@@ -8,7 +8,6 @@ import {
   BARREL_FORK,
   FORKS,
   STONE_FORK,
-  wayAt,
   withWay,
   type Fork,
   type ForkWay,
@@ -1233,25 +1232,6 @@ export function progressAfterSkip(progress: CampaignProgress): CampaignProgress 
 /** The levels of the tutorial: the first part of the campaign. */
 function tutorialLevels(): CampaignLevel[] {
   return CAMPAIGN.filter((part) => part.id === "tutorial").flatMap((part) => part.levels);
-}
-
-/**
- * True while the choice at the fork of a workshop is free: until the player leaves the workshop with "Continue" for
- * the first time. A way that the player took before a reload or a step to the map stays free to change.
- */
-export function wayFreeIn(
-  level: Extract<CampaignLevel, { kind: "workshop" }>,
-  progress: CampaignProgress,
-): boolean {
-  return level.fork !== undefined && !progress.cleared.includes(level.id);
-}
-
-/** True if the player can leave a workshop: it has no fork, or the player took a way of it. */
-export function canLeave(
-  level: Extract<CampaignLevel, { kind: "workshop" }>,
-  progress: CampaignProgress,
-): boolean {
-  return level.fork === undefined || wayAt(progress.forks, level.fork) !== null;
 }
 
 /** True if Seven has only his primary weapon in the level: no gas and no special weapon. */

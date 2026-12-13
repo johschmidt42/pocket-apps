@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CAMPAIGN_LEVELS, progressOfAll } from "../content/campaign.ts";
-import { FORK_WAYS } from "../content/forks.ts";
+import { FORK_WAYS, STONE_FORK } from "../content/forks.ts";
 import { gearOf } from "../content/gear.ts";
 import { TALISMANS } from "../content/talismans.ts";
 import { offersIn } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
-import { BENCH_PLACES, matsOf, placed } from "./bench-places.ts";
+import { BENCH_PLACES, FORK_MATS, matsOf, placed } from "./bench-places.ts";
 
 /** Seven with all things of the campaign. */
 const ALL: CampaignProgress = {
@@ -20,7 +20,7 @@ describe("the places on the workbench", () => {
     for (const { level } of CAMPAIGN_LEVELS) {
       if (level.kind !== "workshop") continue;
       for (const progress of [progressOfAll(), ALL]) {
-        const items = offersIn(level, progress, true).map(({ item }) => item);
+        const items = offersIn(level, progress).map(({ item }) => item);
         const things = placed(items, "shop");
         expect(things.map(({ item }) => item)).toEqual(items);
         expect(new Set(things.map(({ place }) => place)).size).toBe(items.length);
@@ -33,6 +33,18 @@ describe("the places on the workbench", () => {
     const things = placed(items, "gear");
     expect(things.map(({ item }) => item)).toEqual(items);
     expect(new Set(things.map(({ place }) => place)).size).toBe(items.length);
+  });
+
+  it("are the two big ones at a fork, each in the middle of its mat", () => {
+    const things = placed(STONE_FORK.ways, "fork");
+    expect(things).toEqual([
+      { item: "pierce", place: "left" },
+      { item: "split", place: "right" },
+    ]);
+    for (const place of ["left", "right"] as const) {
+      expect(BENCH_PLACES[place].x).toBe(FORK_MATS[place].x);
+    }
+    expect(placed([], "fork")).toEqual([]);
   });
 
   it("leave out a thing without a place in the layout", () => {

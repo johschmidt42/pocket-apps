@@ -21,10 +21,8 @@ import {
   progressAfterSkip,
   canSkipTutorial,
   progressAfterWin,
-  canLeave,
   newPollen,
   pouchPollen,
-  wayFreeIn,
   lessonOf,
   progressBefore,
   progressOfAll,
@@ -84,6 +82,7 @@ import {
   type WeaponName,
 } from "../content/weapons.ts";
 import type { View } from "../render/view.ts";
+import type { Workbench } from "../render/workbench-view.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
 import { bossBar, type BossBar } from "../sim/boss-bar.ts";
 import { isBossKind } from "../sim/boss.ts";
@@ -118,8 +117,10 @@ import { gain } from "../content/slots.ts";
 import { TALISMAN, TALISMANS, type Talisman } from "../content/talismans.ts";
 import {
   offersIn,
+  openForkIn,
   progressAfterBuy,
   withFreeWay,
+  type Shop,
   type WorkbenchItem,
 } from "../content/workshop.ts";
 import {
@@ -263,8 +264,6 @@ export type GameInfo = {
   progress: CampaignProgress;
   /** The level of the campaign that the map shows and that "Start" plays. Null after the last level. */
   level: CampaignLevel | null;
-  /** True while the choice at the fork of the workshop is free (`wayFreeIn()`): the player can change the way for free. */
-  wayFree: boolean;
   /**
    * True while the game asks if the player wants to play a won level again, on the map or after the win (`start()`,
    * `again()`): he starts it with the spots that he has.
@@ -893,7 +892,6 @@ export function createGame(
     mode,
     progress,
     level,
-    wayFree: level?.kind === "workshop" && wayFreeIn(level, progress),
     replayAsked,
     result,
     debug,
@@ -1090,6 +1088,13 @@ export function createGame(
     round.fight === "boss"
       ? BOSS_KINDS[round.boss]
       : (rolled[shownWave] ?? []).flatMap((choice) => KINDS_OF[choice]);
+  /** The things on the bench of a workshop: first the two ways of its fork, then all offers. */
+  const benchOf = (shop: Shop): Pick<Workbench, "layout" | "items"> => {
+    const fork = openForkIn(shop, progress);
+    return fork === null
+      ? { layout: "shop", items: offersIn(shop, progress).map(({ item }) => item) }
+      : { layout: "fork", items: fork.ways };
+  };
   const update = (seconds: number, events: SimEvent[]) => {
     // The setup screen shows the enemies and the primary weapon that the player chose. The gallery shows one figure
     // big.
@@ -1130,8 +1135,7 @@ export function createGame(
       ...(screen === "workshop" && level?.kind === "workshop"
         ? {
             workbench: {
-              layout: "shop" as const,
-              items: offersIn(level, progress, wayFreeIn(level, progress)).map(({ item }) => item),
+              ...benchOf(level),
               taken,
               spots: progress.spots,
               hover: workbenchHover,
@@ -1350,7 +1354,7 @@ export function createGame(
     },
     buy(item) {
       if (screen !== "workshop" || level?.kind !== "workshop") return;
-      const next = progressAfterBuy(level, progress, item, wayFreeIn(level, progress));
+      const next = progressAfterBuy(level, progress, item);
       if (next === progress) return;
       log?.bought(item, progress, next);
       progress = next;
@@ -1377,7 +1381,12 @@ export function createGame(
       workbenchHover = screen === "workshop" || screen === "gear" ? item : null;
     },
     leaveWorkshop() {
-      if (screen !== "workshop" || level?.kind !== "workshop" || !canLeave(level, progress)) return;
+      if (
+        screen !== "workshop" ||
+        level?.kind !== "workshop" ||
+        openForkIn(level, progress) !== null
+      )
+        return;
       workbenchHover = null;
       // The workshop counts as won: the next level opens on the map.
       winLevel(level, 0, false);

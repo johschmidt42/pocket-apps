@@ -4,9 +4,10 @@ import { NO_FORKS, STONE_FORK, WAY_PRICE, WAY_STEP_PRICES } from "./forks.ts";
 import { TALISMAN_PRICES } from "./talismans.ts";
 import { NO_UPGRADES, UPGRADES } from "./upgrades.ts";
 import {
-  canTake,
+  canBuy,
   offersIn,
   ONLY_SPOTS,
+  openForkIn,
   progressAfterBuy,
   SPECIAL_PLACE_PRICE,
   SPECIAL_PRICES,
@@ -44,13 +45,13 @@ const progressWith = (part: Partial<CampaignProgress>): CampaignProgress => ({
 });
 
 /** The state of the offer of a thing, or undefined: not for sale. */
-const stateOf = (shop: Shop, progress: CampaignProgress, item: WorkbenchItem, free = false) =>
-  offersIn(shop, progress, free).find((offer) => offer.item === item)?.state;
+const stateOf = (shop: Shop, progress: CampaignProgress, item: WorkbenchItem) =>
+  offersIn(shop, progress).find((offer) => offer.item === item)?.state;
 
 describe("the offers of a workshop", () => {
   it("show all things, also the ones that Seven cannot buy now, with the pollen that he lacks", () => {
     const progress = progressWith({ pollen: 130 });
-    expect(offersIn(EARLY, progress, false).map(({ item }) => item)).toEqual([
+    expect(offersIn(EARLY, progress).map(({ item }) => item)).toEqual([
       "strength",
       "magazine",
       "blast",
@@ -78,25 +79,22 @@ describe("the offers of a workshop", () => {
     expect(stateOf(EARLY, some, "strength")).toEqual({ kind: "most" });
     expect(stateOf(LATE, some, "strength")).toMatchObject({ kind: "price", price: 300 });
     expect(stateOf(LATE, some, "magazine")).toEqual({ kind: "all" });
-    const strength = offersIn(EARLY, some, false).find(({ item }) => item === "strength");
+    const strength = offersIn(EARLY, some).find(({ item }) => item === "strength");
     expect(strength?.steps).toEqual({ has: 2, here: 2, all: 3 });
   });
 
   it("are only spots in the tutorial", () => {
     const few = progressWith({ spots: 3, pollen: 20 });
-    expect(offersIn({ stock: ONLY_SPOTS }, few, false)).toEqual([
+    expect(offersIn({ stock: ONLY_SPOTS }, few)).toEqual([
       { item: "spot", steps: null, state: { kind: "price", price: 15, missing: 0 } },
     ]);
   });
 
-  it("have the ways of a fork only at the fork or after it", () => {
+  it("have the ways of a fork only after the choice at it", () => {
     expect(stateOf(EARLY, NEW_PROGRESS, "pierce")).toBeUndefined();
-    expect(stateOf(FORK, NEW_PROGRESS, "pierce", true)).toEqual({ kind: "free" });
     const split = progressWith({ ways: { split: 1 }, forks: { ...NO_FORKS, core: "split" } });
-    expect(stateOf(FORK, split, "split", true)).toEqual({ kind: "taken" });
-    expect(stateOf(FORK, split, "pierce", true)).toEqual({ kind: "free" });
-    // Later: the second way for many pollen, and the next step of the own way when the chapter sells it.
-    expect(stateOf(EARLY, split, "pierce")).toMatchObject({ kind: "price", price: WAY_PRICE });
+    // After the choice: the second way for many pollen, and the next step of the own way when the chapter sells it.
+    expect(stateOf(FORK, split, "pierce")).toMatchObject({ kind: "price", price: WAY_PRICE });
     expect(stateOf(EARLY, split, "split")).toEqual({ kind: "most" });
     expect(stateOf(LATE, split, "split")).toMatchObject({ price: WAY_STEP_PRICES[0] });
     const full = progressWith({ ...split, ways: { split: 3 } });
@@ -117,13 +115,12 @@ describe("the offers of a workshop", () => {
     expect(stateOf(EARLY, both, "special-place")).toBeUndefined();
   });
 
-  it("can be taken when they are free, or when Seven has the pollen", () => {
-    const offer = (item: WorkbenchItem, pollen: number, free = false) =>
-      offersIn(FORK, progressWith({ pollen }), free).find((one) => one.item === item)!;
-    expect(canTake(offer("pierce", 0, true))).toBe(true);
-    expect(canTake(offer("silk", SPECIAL_PRICES.silk))).toBe(true);
-    expect(canTake(offer("silk", SPECIAL_PRICES.silk - 1))).toBe(false);
-    expect(canTake(offer("spot", 1000))).toBe(false);
+  it("can be bought when Seven has the pollen", () => {
+    const offer = (item: WorkbenchItem, pollen: number) =>
+      offersIn(EARLY, progressWith({ pollen })).find((one) => one.item === item)!;
+    expect(canBuy(offer("silk", SPECIAL_PRICES.silk))).toBe(true);
+    expect(canBuy(offer("silk", SPECIAL_PRICES.silk - 1))).toBe(false);
+    expect(canBuy(offer("spot", 1000))).toBe(false);
   });
 });
 
@@ -131,7 +128,7 @@ describe("a purchase", () => {
   const RICH = progressWith({ pollen: 1000 });
 
   it("takes the pollen and gives the next step of an upgrade", () => {
-    expect(progressAfterBuy(EARLY, RICH, "strength", false)).toEqual({
+    expect(progressAfterBuy(EARLY, RICH, "strength")).toEqual({
       ...RICH,
       pollen: 1000 - UPGRADES.strength.prices[0]!,
       upgrades: { ...NO_UPGRADES, strength: 1 },
@@ -140,26 +137,26 @@ describe("a purchase", () => {
 
   it("gives a spot, and each next one costs more", () => {
     const few = progressWith({ spots: 3, pollen: 40 });
-    const one = progressAfterBuy(EARLY, few, "spot", false);
+    const one = progressAfterBuy(EARLY, few, "spot");
     expect(one).toEqual({ ...few, spots: 4, pollen: 25 });
-    const two = progressAfterBuy(EARLY, one, "spot", false);
+    const two = progressAfterBuy(EARLY, one, "spot");
     expect(two).toEqual({ ...few, spots: 5, pollen: 5 });
     // 5 pollen are too few for the third one.
-    expect(progressAfterBuy(EARLY, two, "spot", false)).toBe(two);
+    expect(progressAfterBuy(EARLY, two, "spot")).toBe(two);
   });
 
   it("puts a new talisman and a new special weapon on at once, and the second place holds both weapons", () => {
-    const pouch = progressAfterBuy(EARLY, RICH, "pouch", false);
+    const pouch = progressAfterBuy(EARLY, RICH, "pouch");
     expect(pouch.talismans).toEqual({ owned: ["pouch"], worn: ["pouch"], places: 1 });
-    const shell = progressAfterBuy(EARLY, pouch, "eggshell", false);
+    const shell = progressAfterBuy(EARLY, pouch, "eggshell");
     expect(shell.talismans).toEqual({
       owned: ["pouch", "eggshell"],
       worn: ["eggshell"],
       places: 1,
     });
-    const silk = progressAfterBuy(LATE, RICH, "silk", false);
+    const silk = progressAfterBuy(LATE, RICH, "silk");
     expect(silk.specials).toEqual({ owned: ["rocket", "silk"], worn: ["silk"], places: 1 });
-    const two = progressAfterBuy(LATE, silk, "special-place", false);
+    const two = progressAfterBuy(LATE, silk, "special-place");
     expect(two.specials).toEqual({
       owned: ["rocket", "silk"],
       worn: ["silk", "rocket"],
@@ -168,16 +165,24 @@ describe("a purchase", () => {
     expect(two.pollen).toBe(1000 - SPECIAL_PRICES.silk - SPECIAL_PLACE_PRICE);
   });
 
-  it("changes the free way at the fork as often as the player wants, and he keeps only the last one", () => {
-    const pierce = progressAfterBuy(FORK, RICH, "pierce", true);
+  it("is only a way of the fork while it is open: one way for free, then the other one costs many pollen", () => {
+    expect(openForkIn(EARLY, RICH)).toBeNull();
+    expect(openForkIn(FORK, RICH)).toBe(STONE_FORK);
+    expect(progressAfterBuy(FORK, RICH, "strength")).toBe(RICH);
+    const pierce = progressAfterBuy(FORK, RICH, "pierce");
     expect(pierce).toEqual({
       ...RICH,
       ways: { pierce: 1 },
       forks: { ...NO_FORKS, core: "pierce" },
     });
-    expect(progressAfterBuy(FORK, pierce, "pierce", true)).toBe(pierce);
-    const split = progressAfterBuy(FORK, pierce, "split", true);
-    expect(split).toEqual({ ...RICH, ways: { split: 1 }, forks: { ...NO_FORKS, core: "split" } });
+    expect(openForkIn(FORK, pierce)).toBeNull();
+    expect(progressAfterBuy(FORK, pierce, "pierce")).toBe(pierce);
+    expect(progressAfterBuy(FORK, pierce, "split")).toEqual({
+      ...RICH,
+      pollen: 1000 - WAY_PRICE,
+      ways: { pierce: 1, split: 1 },
+      forks: { ...NO_FORKS, core: "split" },
+    });
   });
 
   it("keeps both ways after a purchase of the second one, and a step of the other way puts it into use", () => {
@@ -186,18 +191,18 @@ describe("a purchase", () => {
       ways: { split: 1 },
       forks: { ...NO_FORKS, core: "split" },
     });
-    const both = progressAfterBuy(LATE, split, "pierce", false);
+    const both = progressAfterBuy(LATE, split, "pierce");
     expect(both).toMatchObject({
       pollen: 1000 - WAY_PRICE,
       ways: { split: 1, pierce: 1 },
       forks: { core: "pierce" },
     });
-    const more = progressAfterBuy(LATE, both, "split", false);
+    const more = progressAfterBuy(LATE, both, "split");
     expect(more).toMatchObject({ ways: { split: 2, pierce: 1 }, forks: { core: "split" } });
   });
 
   it("gives nothing that the workshop does not sell", () => {
-    expect(progressAfterBuy(EARLY, RICH, "horn", false)).toBe(RICH);
-    expect(progressAfterBuy(EARLY, RICH, "spot", false)).toBe(RICH);
+    expect(progressAfterBuy(EARLY, RICH, "horn")).toBe(RICH);
+    expect(progressAfterBuy(EARLY, RICH, "spot")).toBe(RICH);
   });
 });

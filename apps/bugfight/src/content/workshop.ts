@@ -68,18 +68,12 @@ export type WorkbenchItem =
 
 /**
  * The state of an offer. The tag at the thing shows it.
- * - "free": one of the two ways of the fork, as long as the choice is free.
  * - "price": for sale. `missing`: the grains that Seven lacks, or 0 if he can buy it.
- * - "taken": the way that he took at the fork. He can still take the other one.
  * - "most": he has all steps that this chapter sells. A later chapter sells more.
  * - "all": there is nothing more to buy.
  */
 export type OfferState =
-  | { kind: "free" }
-  | { kind: "price"; price: number; missing: number }
-  | { kind: "taken" }
-  | { kind: "most" }
-  | { kind: "all" };
+  { kind: "price"; price: number; missing: number } | { kind: "most" } | { kind: "all" };
 
 /** The steps of a thing: the steps that Seven `has`, the steps up to `here` in this chapter, and `all` steps. */
 export type Steps = { has: number; here: number; all: number };
@@ -91,11 +85,15 @@ export type Offer = { item: WorkbenchItem; steps: Steps | null; state: OfferStat
 export type Shop = { stock: Stock; fork?: Fork };
 
 /**
- * All offers of a workshop, in the order of the workbench: also the things that Seven cannot buy now. With `free`, the
- * ways of the fork of the workshop cost nothing (`wayFreeIn()`).
+ * The fork at which the player has to choose one of two ways for free, before the workshop sells anything, or null: the
+ * workshop has no fork, or he chose already. The choice counts at once: from then on, the other way costs `WAY_PRICE`.
  */
-export function offersIn(shop: Shop, progress: CampaignProgress, free: boolean): Offer[] {
-  const { stock } = shop;
+export function openForkIn({ fork }: Shop, { forks }: CampaignProgress): Fork | null {
+  return fork !== undefined && wayAt(forks, fork) === null ? fork : null;
+}
+
+/** All offers of a workshop, in the order of the workbench: also the things that Seven cannot buy now. */
+export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
   const { pollen, upgrades, ways, specials, talismans, spots } = progress;
   const priced = (price: number): OfferState => ({
     kind: "price",
@@ -125,15 +123,10 @@ export function offersIn(shop: Shop, progress: CampaignProgress, free: boolean):
     return stepped(name, { has, here: stock.upgrades[name], all: prices.length }, prices[has]);
   });
 
-  const forWays = FORKS.filter(
-    (fork) => fork === shop.fork || wayAt(progress.forks, fork) !== null,
-  ).flatMap((fork) =>
+  const forWays = FORKS.filter((fork) => wayAt(progress.forks, fork) !== null).flatMap((fork) =>
     fork.ways.map((way): Offer => {
       const has = ways[way] ?? 0;
       const steps = { has, here: Math.max(stock.waySteps[fork.part], 1), all: WAY_STEPS };
-      if (free && fork === shop.fork) {
-        return { item: way, steps, state: { kind: has > 0 ? "taken" : "free" } };
-      }
       return stepped(way, steps, has === 0 ? WAY_PRICE : WAY_STEP_PRICES[has - 1]);
     }),
   );
@@ -160,12 +153,12 @@ export function offersIn(shop: Shop, progress: CampaignProgress, free: boolean):
   ];
 }
 
-/** True if Seven can take the offer now: it is free, or he has the pollen for it. */
-export function canTake({ state }: Offer): boolean {
-  return state.kind === "free" || (state.kind === "price" && state.missing === 0);
+/** True if Seven can buy the offer now: there is one more for sale, and he has the pollen for it. */
+export function canBuy({ state }: Offer): boolean {
+  return state.kind === "price" && state.missing === 0;
 }
 
-/** The ways after a free choice at a fork: the new way in place of the other way of the fork. */
+/** The ways after the choice at a fork: this way, and not the other one of the fork. */
 export function withFreeWay(ways: Ways, way: ForkWay): Ways {
   const others: readonly ForkWay[] = forkOf(way).ways;
   const kept = Object.entries(ways).filter(([name]) => !others.some((other) => other === name));
@@ -189,17 +182,19 @@ function withItem(progress: CampaignProgress, item: WorkbenchItem): CampaignProg
   };
 }
 
-/** The progress after Seven took an offer of the workshop. Without the offer or the pollen for it, the same progress. */
+/**
+ * The progress after Seven got a thing in the workshop. While a fork is open (`openForkIn()`), he gets only one of its
+ * ways, for free. Else he buys an offer. Without the offer or the pollen for it, the progress stays the same.
+ */
 export function progressAfterBuy(
   shop: Shop,
   progress: CampaignProgress,
   item: WorkbenchItem,
-  free: boolean,
 ): CampaignProgress {
-  const offer = offersIn(shop, progress, free).find((one) => one.item === item);
-  if (offer === undefined || !canTake(offer)) return progress;
-  if (offer.state.kind !== "price") {
-    const way = FORKS.flatMap((fork): readonly ForkWay[] => fork.ways).find((one) => one === item);
+  const fork = openForkIn(shop, progress);
+  if (fork !== null) {
+    const ways: readonly ForkWay[] = fork.ways;
+    const way = ways.find((one) => one === item);
     if (way === undefined) return progress;
     return {
       ...progress,
@@ -207,5 +202,7 @@ export function progressAfterBuy(
       forks: withWay(progress.forks, way),
     };
   }
+  const offer = offersIn(shop, progress).find((one) => one.item === item);
+  if (offer?.state.kind !== "price" || !canBuy(offer)) return progress;
   return withItem({ ...progress, pollen: progress.pollen - offer.state.price }, item);
 }

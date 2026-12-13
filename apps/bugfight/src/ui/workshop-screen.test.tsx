@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { NEW_PROGRESS, type WorkshopGreeting } from "../content/campaign.ts";
-import { BARREL_FORK, NO_FORKS, STONE_FORK, WAY_PRICE } from "../content/forks.ts";
+import { NO_FORKS, STONE_FORK, WAY_PRICE } from "../content/forks.ts";
 import { NO_UPGRADES } from "../content/upgrades.ts";
 import { ONLY_SPOTS, type Shop, type Stock } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
@@ -20,8 +20,6 @@ const STOCK: Stock = {
 type View = {
   progress: Partial<CampaignProgress>;
   shop: Shop;
-  wayFree: boolean;
-  canGo: boolean;
   greeting: WorkshopGreeting;
 };
 
@@ -35,8 +33,6 @@ function workshop(first: Partial<View> = {}) {
         greeting="promise"
         shop={{ stock: STOCK }}
         highest={3}
-        wayFree={false}
-        canGo
         {...rest}
         progress={{ ...NEW_PROGRESS, pollen: 155, ...first.progress, ...progress }}
         {...calls}
@@ -148,40 +144,23 @@ it("sells a spot of Seven at its rising price", async () => {
   expect(calls.onBuy).toHaveBeenCalledWith("spot");
 });
 
-it("gives one of the two ways of a fork for free and sells the rest; Continue shows only after the choice", async () => {
-  const { calls, rerender } = workshop({
+it("has other words after the choice at its fork, and a double click there does not leave the workshop", async () => {
+  const { calls } = workshop({
     shop: { stock: STOCK, fork: STONE_FORK },
-    wayFree: true,
-    canGo: false,
-  });
-  expect(screen.getByRole("status")).toHaveTextContent("Choose a way for your stones");
-  expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
-  const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: /^Strength: .* Buy for 150 pollen$/ }));
-  expect(calls.onBuy).toHaveBeenLastCalledWith("strength");
-  // A purchase is not the choice: the hint stays.
-  expect(screen.getByRole("status")).toHaveTextContent("Choose a way for your stones");
-  await user.click(screen.getByRole("button", { name: /^Splitting stones: .* Take it for free$/ }));
-  expect(calls.onBuy).toHaveBeenLastCalledWith("split");
-  // The player took the splitting stones: the other way stays free while the choice is free.
-  rerender({
     progress: { ways: { split: 1 }, forks: { ...NO_FORKS, core: "split" } },
-    canGo: true,
   });
-  expect(screen.getByRole("button", { name: "Splitting stones: Your way" })).toHaveAttribute(
-    "aria-disabled",
-    "true",
+  expect(screen.getByText(/^Good choice!/)).toBeVisible();
+  const user = userEvent.setup();
+  const next = screen.getByRole("button", { name: "Continue" });
+  await user.click(next);
+  expect(calls.onDone).not.toHaveBeenCalled();
+  await vi.waitFor(
+    async () => {
+      await user.click(next);
+      expect(calls.onDone).toHaveBeenCalled();
+    },
+    { timeout: 3000 },
   );
-  expect(
-    screen.getByRole("button", { name: /^Piercing stones: .* Take it for free$/ }),
-  ).toBeVisible();
-  expect(screen.getByRole("button", { name: "Continue" })).toBeVisible();
-});
-
-it("names the choice of the barrel at its fork", () => {
-  workshop({ shop: { stock: STOCK, fork: BARREL_FORK }, wayFree: true, canGo: false });
-  expect(screen.getByRole("status")).toHaveTextContent("Choose a barrel");
-  expect(screen.getByRole("button", { name: /^Long barrel: .* Take it for free$/ })).toBeVisible();
 });
 
 it("sells the other way of a fork and the next steps of a way later, and says what each step does", () => {

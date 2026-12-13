@@ -1,13 +1,13 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import type { WorkbenchItem } from "../content/workshop.ts";
-import { matsOf, type BenchLayout, type BenchZone } from "../render/bench-places.ts";
+import { matsOf, type ZoneLayout, type BenchZone } from "../render/bench-places.ts";
 import { useTexts } from "./texts.ts";
 
 /**
  * The place of the name of each zone: over its mat (`matsOf()`), at the left. The tags of the special weapon hang over the
  * top edge of the mat of the talismans in the workshop: there the name stands upright at the left edge.
  */
-const PLACES: Record<BenchLayout, Record<BenchZone, string>> = {
+const PLACES: Record<ZoneLayout, Record<BenchZone, string>> = {
   shop: {
     weapon: "top-[20.6%] left-[2%]",
     special: "top-[20.6%] left-[52.5%]",
@@ -26,7 +26,7 @@ export function BenchZones({
   layout,
 }: {
   items: readonly WorkbenchItem[];
-  layout: BenchLayout;
+  layout: ZoneLayout;
 }) {
   const texts = useTexts();
   return matsOf(items, layout).map(({ zone }) => (

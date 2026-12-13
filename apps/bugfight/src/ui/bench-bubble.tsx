@@ -3,17 +3,33 @@ import { ACTION_FONT } from "./action-font.ts";
 
 /**
  * The bubble at the top of the workbench: the words of the mechanic, or what the thing under the pointer does. It has one
- * fixed place: the tags stay small, and nothing covers the other things. Its tail points to the figure at its right.
+ * fixed place and size: the tags stay small, and nothing covers the other things. Its tail goes in a bow from its bottom
+ * right corner to the face of the figure at its right (the user, 2026-12-13: the bubble with a small straight tail did not
+ * look as if the spider said it). The bubble and the tail have the dark line of the figures.
  */
 export function BenchBubble({ name, text }: { name: string | null; text: string }) {
   return (
-    <p className="absolute top-[2cqw] right-[21cqw] flex min-h-[7cqw] w-[30cqw] flex-col justify-center rounded-[1.2cqw] bg-[#fdf6e3] px-[1.4cqw] py-[0.8cqw] text-[1.25cqw] leading-snug font-bold text-[#2a1405] shadow-[0_0.3cqw_0.8cqw_rgb(0_0_0/0.5)] after:absolute after:top-[2cqw] after:-right-[1.2cqw] after:border-y-[0.8cqw] after:border-l-[1.4cqw] after:border-y-transparent after:border-l-[#fdf6e3] after:content-['']">
-      {name !== null && (
-        <span className={cn(ACTION_FONT, "-skew-x-6 text-[1.6cqw] text-[#a5482a] italic")}>
-          {name}
-        </span>
-      )}
-      <span>{text}</span>
-    </p>
+    <div className="absolute top-[1.6cqw] right-[21.5cqw] h-[9.2cqw] w-[30cqw]">
+      <p className="flex size-full flex-col justify-center rounded-[1.8cqw] border-[0.22cqw] border-[#1a0a08] bg-[#fdf6e3] px-[1.5cqw] text-[1.25cqw] leading-snug font-bold text-[#2a1405] shadow-[0_0.3cqw_0.8cqw_rgb(0_0_0/0.5)]">
+        {name !== null && (
+          <span className={cn(ACTION_FONT, "-skew-x-6 text-[1.6cqw] text-[#a5482a] italic")}>
+            {name}
+          </span>
+        )}
+        <span>{text}</span>
+      </p>
+      {/* 10 units are 1 cqw. The fill covers the line of the bubble where the tail starts. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 80 70"
+        className="pointer-events-none absolute top-[5cqw] left-[28cqw] h-[7cqw] w-[8cqw]"
+      >
+        <path d="M17 5 C34 14 52 28 68 56 C46 50 24 42 6 37 Z" className="fill-[#fdf6e3]" />
+        <path
+          d="M19.5 6 C36 15 53 29 68 56 C46 50 26 43 8 40.5"
+          className="fill-none stroke-[#1a0a08] stroke-[2.2] [stroke-linejoin:round]"
+        />
+      </svg>
+    </div>
   );
 }

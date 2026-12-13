@@ -18,11 +18,13 @@ import { spider } from "../models/spider.ts";
 import { WORKSHOP_ITEMS } from "../models/workshop-items.ts";
 import {
   BENCH_PLACES,
+  FORK_MATS,
   matsOf,
   placed,
   zoneOf,
   type BenchLayout,
   type BenchPlace,
+  type ZoneLayout,
 } from "./bench-places.ts";
 import { createStand, type Stand } from "./figure-stand.ts";
 import { createGlowTexture } from "./glow-texture.ts";
@@ -38,7 +40,8 @@ import { BENCH_MARGIN, paintWorkbench, WORKBENCH_PICTURE } from "./workbench-pai
  * things (`WORKSHOP_ITEMS`) in three zones, each on its mat (`bench-places.ts`): the HTML of the workshop puts a button
  * with a tag over each one (`ui/workshop-screen.tsx`). The thing under the pointer grows and glows. A thing that the
  * player gets flies to the weapon (a spot, a special weapon and a talisman: to Seven), and sparks (or black paint) burst
- * there. The gear of Seven on the map uses the same bench (`ui/gear-screen.tsx`): nobody sells there.
+ * there. The gear of Seven on the map uses the same bench (`ui/gear-screen.tsx`): nobody sells there. At a fork, the two
+ * ways lie alone on the bench first, without the weapon (`ui/fork-screen.tsx`).
  */
 
 /** What the workbench shows now. */
@@ -63,10 +66,12 @@ export type Workbench = {
 /** The weapon in the middle, the helper at the top right, and Seven: at the bottom right, or in her place in the gear. */
 const WEAPON_STAND: Stand = { x: -190, y: 75, fill: 360 };
 const HELPER_STAND: Stand = { x: 605, y: 190, fill: 270 };
-const SEVEN_STANDS: Record<BenchLayout, Stand> = {
+const SEVEN_STANDS: Record<ZoneLayout, Stand> = {
   shop: { x: 640, y: -140, fill: 210 },
   gear: { x: 610, y: 200, fill: 250 },
 };
+/** The stand of Seven in a layout: at a fork, he stands as in the workshop that comes after it. */
+const sevenIn = (layout: BenchLayout): ZoneLayout => (layout === "fork" ? "shop" : layout);
 
 /**
  * The depths of the parts, from the place of the workbench (`LAYER.workbench`): the bench far behind, the figures far
@@ -137,8 +142,8 @@ export function createWorkbenchView(): WorkbenchView {
   const benchTextures = new Map<string, CanvasTexture>();
   /** The bench with the mats of the zones that have things. */
   const showBench = ({ items, layout }: Workbench) => {
-    const mats = matsOf(items, layout);
-    const key = `${layout} ${mats.map(({ zone, height }) => `${zone} ${String(height)}`).join(" ")}`;
+    const mats = layout === "fork" ? Object.values(FORK_MATS) : matsOf(items, layout);
+    const key = `${layout} ${mats.map(({ x, y, height }) => [x, y, height].join(",")).join(" ")}`;
     let texture = benchTextures.get(key);
     if (texture === undefined) {
       const { width, height } = WORKBENCH_PICTURE;
@@ -183,7 +188,7 @@ export function createWorkbenchView(): WorkbenchView {
   });
   const helper = createStand(figures, HELPER_STAND, { turnShift: 0, speed: 0, tilt: -0.15 });
   const sevenTurn = { turnShift: 0, speed: 0, tilt: -0.1 };
-  const sevens: Record<BenchLayout, BenchStand> = {
+  const sevens: Record<ZoneLayout, BenchStand> = {
     shop: createStand(figures, SEVEN_STANDS.shop, sevenTurn),
     gear: createStand(figures, SEVEN_STANDS.gear, sevenTurn),
   };
@@ -225,7 +230,7 @@ export function createWorkbenchView(): WorkbenchView {
 
   /** The target of a thing: the weapon for its parts, else Seven. */
   const targetOf = (item: WorkbenchItem, layout: BenchLayout): Stand =>
-    zoneOf(item) === "weapon" ? WEAPON_STAND : SEVEN_STANDS[layout];
+    zoneOf(item) === "weapon" ? WEAPON_STAND : SEVEN_STANDS[sevenIn(layout)];
 
   /** Starts the flight of the thing that the player got since the last picture. */
   const watchTaken = ({ taken, items, layout }: Workbench) => {
@@ -260,7 +265,7 @@ export function createWorkbenchView(): WorkbenchView {
         particles.burst(target.x, target.y, flight.item === "spot" ? PAINT : SPARKS);
         if (target !== WEAPON_STAND) {
           sevenBounce = 0;
-          sevens[layout].view()?.play("win");
+          sevens[sevenIn(layout)].view()?.play("win");
         } else {
           weaponBounce = 0;
         }
@@ -296,7 +301,8 @@ export function createWorkbenchView(): WorkbenchView {
       time += seconds;
       age += seconds;
       bench.opacity = ease(Math.min(age / FADE_SECONDS, 1));
-      weapon.update(ARMORY.seeds, seconds, time);
+      if (layout === "fork") weapon.clear();
+      else weapon.update(ARMORY.seeds, seconds, time);
       if (workbench.helper === null) {
         helper.clear();
       } else {
@@ -304,8 +310,9 @@ export function createWorkbenchView(): WorkbenchView {
         // The first picture of the helper: she waves to Seven.
         if (age === seconds) helper.view()?.play("wave");
       }
-      sevens[layout === "shop" ? "gear" : "shop"].clear();
-      sevens[layout].update(workbench.seven, seconds, time, {
+      const seven = sevens[sevenIn(layout)];
+      sevens[layout === "gear" ? "shop" : "gear"].clear();
+      seven.update(workbench.seven, seconds, time, {
         lean: [0, 0],
         look: [-0.4, 0.2],
         spots: workbench.spots,
@@ -324,7 +331,7 @@ export function createWorkbenchView(): WorkbenchView {
       weaponBounce += seconds;
       sevenBounce += seconds;
       bounce(weapon.holder(), weaponBounce);
-      bounce(sevens[layout].holder(), sevenBounce);
+      bounce(seven.holder(), sevenBounce);
       // The glow under the thing under the pointer.
       const under = things.find(({ item }) => item === workbench.hover);
       const hovered = under === undefined ? null : BENCH_PLACES[under.place];

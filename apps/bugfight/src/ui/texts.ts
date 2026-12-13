@@ -1,6 +1,6 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
 import type { Language } from "@pocket-apps/core/language";
-import type { Fork, ForkWay } from "../content/forks.ts";
+import type { ForkWay } from "../content/forks.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import type { BenchZone } from "../render/bench-places.ts";
 import { createContext, useContext } from "react";
@@ -1107,7 +1107,7 @@ const ENGLISH = {
     grains:
       "The seed cracker is down! While the ants sweep up its grains, I make your weapons better. Pollen?",
     ahead: "I ran ahead. The queen is very near: get strong!",
-    fork: "Two ways for your stones! One is a gift. The other one costs many pollen later. And I sell more things!",
+    fork: "I made two kinds of stones for you. One of them is a gift. Which one do you want?",
     barrel:
       "The queen is beaten? My sisters told me! In the forest, the shells are hard. Choose a new barrel!",
     leaves:
@@ -1204,8 +1204,6 @@ const ENGLISH = {
   moreLater: "In the next chapter",
   fullyUpgraded: "Highest step",
   owned: "Yours",
-  wayFree: "Free",
-  wayTaken: "Your way",
   spotsFull: "All spots",
   spotsOwned: (spots: number, most: number) => `Your spots: ${String(spots)} of ${String(most)}`,
   /** The steps of a thing, for a screen reader. */
@@ -1213,12 +1211,17 @@ const ENGLISH = {
   /** A thing on the workbench, for a screen reader: its name, its text and what the click does. */
   buyOffer: (name: string, text: string, pollen: number) =>
     `${name}: ${text} Buy for ${String(pollen)} pollen`,
-  takeWay: (name: string, text: string) => `${name}: ${text} Take it for free`,
-  /** The hint at a fork. */
-  forkHints: {
-    core: "Choose a way for your stones: it is free",
-    barrel: "Choose a barrel: it is free",
-  } satisfies Record<Fork["part"], string>,
+  /** The choice at a fork: its heading, its rule, the word between the two ways, and the tags of the ways. */
+  forkTitle: "Choose one of two",
+  forkRule: (pollen: number) =>
+    `One is yours for free. The other one costs ${String(pollen)} pollen from then on.`,
+  forkOr: "or",
+  forkFree: "Free",
+  forkLater: (pollen: number) => `Later ${String(pollen)} pollen`,
+  /** The button that takes the chosen way. */
+  forkTake: "I take it!",
+  /** The words of the mechanic after the choice: now she sells the other things. */
+  forkChosen: "Good choice! It is yours. Do you have some pollen? I sell more things.",
   /** The gear of Seven, from the map: its button and heading, its hint, and the marks on the tags. */
   gear: "Gear",
   gearHint: "Click a thing to use it. Changing is free.",
@@ -2409,7 +2412,7 @@ const GERMAN: Texts = {
     grains:
       "Der Körnerknacker ist erledigt! Während die Ameisen seine Körner auffegen, mache ich deine Waffen besser. Pollen?",
     ahead: "Ich bin vorausgelaufen. Die Königin ist ganz nah: Mach dich stark!",
-    fork: "Zwei Wege für deine Kerne! Einen schenke ich dir. Der andere kostet später viele Pollen. Und ich verkaufe noch mehr!",
+    fork: "Zwei Sorten Kerne habe ich für dich gemacht. Eine schenke ich dir. Welche willst du?",
     barrel:
       "Die Königin ist besiegt? Meine Schwestern haben es erzählt! Im Wald sind die Panzer hart. Wähle einen neuen Lauf!",
     leaves:
@@ -2495,17 +2498,18 @@ const GERMAN: Texts = {
   moreLater: "Im nächsten Kapitel",
   fullyUpgraded: "Höchste Stufe",
   owned: "Gehört dir",
-  wayFree: "Gratis",
-  wayTaken: "Dein Weg",
   spotsFull: "Alle Lebenspunkte",
   spotsOwned: (spots, most) => `Deine Lebenspunkte: ${String(spots)} von ${String(most)}`,
   stepsOf: (has, all) => `Stufe ${String(has)} von ${String(all)}.`,
   buyOffer: (name, text, pollen) => `${name}: ${text} Kaufen für ${String(pollen)} Pollen`,
-  takeWay: (name, text) => `${name}: ${text} Gratis nehmen`,
-  forkHints: {
-    core: "Wähle einen Weg für deine Kerne: Er ist gratis",
-    barrel: "Wähle einen Lauf: Er ist gratis",
-  },
+  forkTitle: "Wähle eins von beiden",
+  forkRule: (pollen) =>
+    `Eins bekommst du gratis. Das andere kostet danach ${String(pollen)} Pollen.`,
+  forkOr: "oder",
+  forkFree: "Gratis",
+  forkLater: (pollen) => `Später ${String(pollen)} Pollen`,
+  forkTake: "Das nehme ich!",
+  forkChosen: "Gute Wahl! Das gehört jetzt dir. Hast du noch Pollen? Ich verkaufe noch mehr.",
   gear: "Ausrüstung",
   gearHint: "Klick auf ein Ding, um es zu benutzen. Wechseln kostet nichts.",
   worn: "Im Einsatz",

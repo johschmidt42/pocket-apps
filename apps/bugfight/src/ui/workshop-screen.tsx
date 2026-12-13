@@ -6,7 +6,7 @@ import type { WorkshopGreeting } from "../content/campaign.ts";
 import { FORK_WAYS, FORKS, wayAt } from "../content/forks.ts";
 import { PLAYER } from "../content/tuning.ts";
 import {
-  canTake,
+  canBuy,
   offersIn,
   type Offer,
   type Shop,
@@ -27,14 +27,17 @@ import { useUiSound } from "./ui-sound.ts";
 import { wayText } from "./way-text.ts";
 import { WeaponGauges } from "./weapon-gauges.tsx";
 
+/**
+ * After the choice at a fork, "Continue" works only after this time: it comes nearly at the place of the button that takes
+ * the way. With a double click there, the player left the workshop at once, and it opens only once.
+ */
+const CONTINUE_AFTER_MS = 700;
+
 /** The look of an offer on the bench. */
 function lookOf({ state }: Offer): ThingLook {
   switch (state.kind) {
-    case "free":
-      return "gift";
     case "price":
       return state.missing === 0 ? "open" : "poor";
-    case "taken":
     case "most":
     case "all":
       return "done";
@@ -52,8 +55,6 @@ function StateLine({ offer }: { offer: Offer }) {
   const { state } = offer;
   const texts = useTexts();
   switch (state.kind) {
-    case "free":
-      return <span>{texts.wayFree}</span>;
     case "price":
       return state.missing === 0 ? (
         <span className="rounded-full bg-[#2f7d23] px-[0.8cqw] py-[0.1cqw] text-white">
@@ -67,8 +68,6 @@ function StateLine({ offer }: { offer: Offer }) {
           </span>
         </>
       );
-    case "taken":
-      return <DoneMark>{texts.wayTaken}</DoneMark>;
     case "most":
       return (
         <span className="flex items-center justify-center gap-[0.3cqw] text-[1cqw] text-[#ffcf7a]">
@@ -86,15 +85,12 @@ function StateLine({ offer }: { offer: Offer }) {
  * the offers lie on it as things, each in its zone: the "Kernspucker", the special weapon and the talismans. Over each
  * thing lies a button with a tag (`BenchThing`): the player sees at a look what he can buy, what is too dear for him, and
  * what this chapter does not sell. The thing under the pointer grows and glows in the picture, and the mechanic says what
- * it does. The jar at the top left shows the pollen of Seven. At a fork, one of its two ways is free: the player can
- * change it until "Continue", which shows only after the choice.
+ * it does. The jar at the top left shows the pollen of Seven. At a fork, the choice comes before it (`fork-screen.tsx`).
  */
 export function WorkshopScreen({
   greeting,
   shop,
   highest,
-  wayFree,
-  canGo,
   progress,
   onBuy,
   onHover,
@@ -102,16 +98,12 @@ export function WorkshopScreen({
 }: {
   /** What the mechanic says. */
   greeting: WorkshopGreeting;
-  /** What the workshop sells, and its fork. */
+  /** What the workshop sells. After the choice at its fork, the mechanic has other words. */
   shop: Shop;
   /** The highest fire power of this chapter: the label at the weapon shows it. */
   highest: number;
-  /** True while the choice at the fork is free. */
-  wayFree: boolean;
-  /** True if the player can go on: at a fork only after the choice. */
-  canGo: boolean;
   progress: CampaignProgress;
-  /** Seven gets this thing, for its price or for free. */
+  /** Seven buys this thing. */
   onBuy: (item: WorkbenchItem) => void;
   /** The thing under the pointer or with the focus, or null: it grows and glows in the picture. */
   onHover: (item: WorkbenchItem | null) => void;
@@ -121,7 +113,8 @@ export function WorkshopScreen({
   const play = useUiSound();
   const [shown, setShown] = useState<WorkbenchItem | null>(null);
   const [bought, setBought] = useState(false);
-  const offers = offersIn(shop, progress, wayFree);
+  const [openedAt] = useState(() => performance.now());
+  const offers = offersIn(shop, progress);
   const items = offers.map(({ item }) => item);
   const places = new Map(placed(items, "shop").map(({ item, place }) => [item, place]));
 
@@ -142,14 +135,10 @@ export function WorkshopScreen({
     const name = `${texts.itemNames[item]}${used(offer) ? ` (${texts.worn})` : ""}`;
     const text = `${steps === null ? "" : `${texts.stepsOf(steps.has, steps.all)} `}${textOf(offer)}`;
     switch (state.kind) {
-      case "free":
-        return texts.takeWay(name, text);
       case "price":
         return state.missing === 0
           ? texts.buyOffer(name, text, state.price)
           : `${name}: ${text} ${texts.pollenPrice(state.price)}. ${texts.pollenMissing(state.missing)}`;
-      case "taken":
-        return `${name}: ${texts.wayTaken}`;
       case "most":
         return `${name}: ${texts.moreLater}`;
       case "all":
@@ -157,23 +146,20 @@ export function WorkshopScreen({
     }
   };
 
-  /** True for the way of a fork that Seven uses now, when its tag does not say so: he can own both ways. */
-  const used = ({ item, state }: Offer) =>
-    state.kind !== "taken" && FORKS.some((fork) => wayAt(progress.forks, fork) === item);
+  /** True for the way of a fork that Seven uses now: he can own both ways. */
+  const used = ({ item }: Offer) => FORKS.some((fork) => wayAt(progress.forks, fork) === item);
 
   /** The prices of all things that are still for sale. The jar is full when Seven can buy the dearest one. */
   const prices = offers.flatMap(({ state }) => (state.kind === "price" ? [state.price] : []));
   const dearest = Math.max(1, ...prices);
   /** The hint: what the player can do here. */
   const hint = (): string | null => {
-    if (!canGo) return shop.fork === undefined ? null : texts.forkHints[shop.fork.part];
     if (bought) return null;
     if (prices.length === 0) return texts.workshopFull;
-    if (!offers.some((offer) => offer.state.kind === "price" && canTake(offer))) {
-      return texts.workshopPoor;
-    }
+    if (!offers.some(canBuy)) return texts.workshopPoor;
     return offers.length === 1 ? texts.workshopSpotHint : texts.workshopHint;
   };
+  const words = shop.fork === undefined ? texts.workshopGreetings[greeting] : texts.forkChosen;
   const pointed = offers.find(({ item }) => item === shown);
   return (
     <section className="absolute inset-0">
@@ -198,7 +184,7 @@ export function WorkshopScreen({
       <WeaponGauges progress={progress} most={highest} />
       <BenchBubble
         name={pointed === undefined ? null : texts.itemNames[pointed.item]}
-        text={pointed === undefined ? texts.workshopGreetings[greeting] : textOf(pointed)}
+        text={pointed === undefined ? words : textOf(pointed)}
       />
       <ul>
         {offers.map((offer) => {
@@ -215,7 +201,7 @@ export function WorkshopScreen({
               steps={offer.steps}
               used={used(offer)}
               onPick={
-                canTake(offer)
+                canBuy(offer)
                   ? () => {
                       play("upgradeBought");
                       setBought(true);
@@ -233,13 +219,17 @@ export function WorkshopScreen({
           );
         })}
       </ul>
-      {canGo && (
-        <div className="absolute bottom-[2cqw] left-[38%] -translate-x-1/2">
-          <ActionButton main onClick={onDone}>
-            {texts.workshopDone}
-          </ActionButton>
-        </div>
-      )}
+      <div className="absolute bottom-[2cqw] left-[38%] -translate-x-1/2">
+        <ActionButton
+          main
+          onClick={() => {
+            if (shop.fork !== undefined && performance.now() - openedAt < CONTINUE_AFTER_MS) return;
+            onDone();
+          }}
+        >
+          {texts.workshopDone}
+        </ActionButton>
+      </div>
     </section>
   );
 }

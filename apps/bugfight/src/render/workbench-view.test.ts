@@ -98,6 +98,20 @@ describe("the workbench of the workshop", () => {
     view.dispose();
   });
 
+  it("shows the two ways of a fork alone, and after the choice the way flies from its place in the workshop", () => {
+    const view = createWorkbenchView();
+    view.update({ ...WORKBENCH, layout: "fork", items: ["pierce", "split"] }, 0.1);
+    expect(restsAt(view.object, "left")).toBe(true);
+    expect(restsAt(view.object, "right")).toBe(true);
+    const shop: Workbench = { ...WORKBENCH, taken: { item: "split", number: 1 } };
+    view.update(shop, 0.2);
+    expect(restsAt(view.object, "right")).toBe(false);
+    expect(restsAt(view.object, "b2")).toBe(false);
+    for (let frame = 0; frame < 20; frame++) view.update(shop, 0.05);
+    expect(restsAt(view.object, "b2")).toBe(true);
+    view.dispose();
+  });
+
   it("shows the gear of Seven: no helper, and no flight of a thing that he took before the bench opened", () => {
     const view = createWorkbenchView();
     const gear: Workbench = {

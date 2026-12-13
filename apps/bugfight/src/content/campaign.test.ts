@@ -1,4 +1,4 @@
-import { NO_FORKS, STONE_FORK } from "./forks.ts";
+import { STONE_FORK } from "./forks.ts";
 import { FLOOD } from "./flood.ts";
 import { describe, expect, it } from "vitest";
 import {
@@ -10,7 +10,7 @@ import {
 } from "./enemies.ts";
 import { LEAST_SPOTS, spotPrice, UPGRADES } from "./upgrades.ts";
 import { TALISMANS } from "./talismans.ts";
-import { ONLY_SPOTS, progressAfterBuy } from "./workshop.ts";
+import { ONLY_SPOTS } from "./workshop.ts";
 import {
   dropsIn,
   movesOfWave,
@@ -41,8 +41,6 @@ import {
   progressAfterWin,
   progressBefore,
   progressOfAll,
-  canLeave,
-  wayFreeIn,
   wavesOfLevel,
   type CampaignLevel,
 } from "./campaign.ts";
@@ -183,26 +181,6 @@ describe("the campaign", () => {
     // Drops come by chance in chapter 1: the tutorial taught them.
     expect(dropsIn(levelOf("nest-entrance"))).toBe(true);
     expect(onlyPrimaryIn(levelOf("nest-entrance"))).toBe(false);
-  });
-
-  it("lets the player leave a fork only with a way of it, and the choice stays free until he leaves", () => {
-    const fork = levelOf("fork-workshop");
-    const later = levelOf("nest-workshop");
-    if (fork.kind !== "workshop" || later.kind !== "workshop") throw new Error("no workshop");
-    expect(canLeave(fork, NEW_PROGRESS)).toBe(false);
-    expect(wayFreeIn(fork, NEW_PROGRESS)).toBe(true);
-    expect(canLeave(later, NEW_PROGRESS)).toBe(true);
-    expect(wayFreeIn(later, NEW_PROGRESS)).toBe(false);
-    const split = progressAfterBuy(fork, NEW_PROGRESS, "split", true);
-    expect(split).toEqual({
-      ...NEW_PROGRESS,
-      ways: { split: 1 },
-      forks: { ...NO_FORKS, core: "split" },
-    });
-    expect(canLeave(fork, split)).toBe(true);
-    // The choice stays free until the player leaves the workshop with "Continue" (a reload keeps it free).
-    expect(wayFreeIn(fork, split)).toBe(true);
-    expect(wayFreeIn(fork, { ...split, cleared: ["fork-workshop"] })).toBe(false);
   });
 
   it("sells each talisman at least two times, and the second place for a special weapon only from chapter 2 on", () => {

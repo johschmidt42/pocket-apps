@@ -11,17 +11,15 @@ import { OFFER_PLACES } from "./offer-places.ts";
  * How a thing on the workbench shows at a look (the user's wish, 2026-12-13: "Es sollte visuell besser dargestellt werden,
  * was gekauft werden kann und was nicht"):
  * - "open": the player can have it now. Bright paper with a golden edge.
- * - "gift": it is free. Golden paper.
  * - "poor": he has too few pollen. The thing is in the dark, its paper is gray.
  * - "done": he has it, or there is nothing more to buy here. Dark wood with a green mark.
  * - "worn": he uses it now (the gear). Dark wood with a golden edge.
  */
-export type ThingLook = "open" | "gift" | "poor" | "done" | "worn";
+export type ThingLook = "open" | "poor" | "done" | "worn";
 
 /** The tag of each look. */
 const TAGS: Record<ThingLook, string> = {
   open: "bg-[#f8ecd0] text-[#2a1405] outline-[0.18cqw] outline-[#ffc933]",
-  gift: "bg-[#ffd84a] text-[#2a1405] outline-[0.18cqw] outline-[#fff3c0]",
   poor: "bg-[#a89c88] text-[#3a2f24]",
   done: "bg-[#33200f] text-[#e9dcc0]",
   worn: "bg-[#33200f] text-[#e9dcc0] outline-[0.18cqw] outline-[#ffc933]",

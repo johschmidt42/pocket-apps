@@ -2,7 +2,8 @@ import type { FrameLimit } from "../content/frame-limits.ts";
 import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
-import { canLeave, highestFirePower, isClosed, shownLevel } from "../content/campaign.ts";
+import { highestFirePower, isClosed, shownLevel } from "../content/campaign.ts";
+import { openForkIn } from "../content/workshop.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { BoostTimers } from "./boost-timers.tsx";
@@ -13,6 +14,7 @@ import type { Screen } from "../game/flow.ts";
 import type { Game } from "../game/game.ts";
 import { DebugPanel } from "./debug-panel.tsx";
 import { CampaignScreen } from "./campaign-screen.tsx";
+import { ForkScreen } from "./fork-screen.tsx";
 import { GearScreen } from "./gear-screen.tsx";
 import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
@@ -140,6 +142,9 @@ export function Overlay({
   const inGame = IN_GAME.includes(info.screen);
   /** The gear belongs to the chapter of the level on the map. */
   const gearLevel = shownLevel(info.level);
+  /** The workshop that is open, or null. At a fork, the player chooses his way first. */
+  const shop = info.screen === "workshop" && info.level?.kind === "workshop" ? info.level : null;
+  const fork = shop === null ? null : openForkIn(shop, info.progress);
   return (
     <>
       {/* The boss first: its cry makes the field dark, but not the displays over it. */}
@@ -245,13 +250,19 @@ export function Overlay({
           onMap={info.mode === "campaign" ? game.toMap : null}
         />
       )}
-      {info.screen === "workshop" && info.level?.kind === "workshop" && (
+      {shop !== null && fork !== null && (
+        <ForkScreen
+          fork={fork}
+          greeting={shop.greeting ?? "fork"}
+          onTake={game.buy}
+          onHover={game.hoverWorkbench}
+        />
+      )}
+      {shop !== null && fork === null && (
         <WorkshopScreen
-          greeting={info.level.greeting ?? "promise"}
-          shop={info.level}
-          highest={highestFirePower(info.level)}
-          wayFree={info.wayFree}
-          canGo={canLeave(info.level, info.progress)}
+          greeting={shop.greeting ?? "promise"}
+          shop={shop}
+          highest={highestFirePower(shop)}
           progress={info.progress}
           onBuy={game.buy}
           onHover={game.hoverWorkbench}

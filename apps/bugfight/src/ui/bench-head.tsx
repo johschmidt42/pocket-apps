@@ -15,7 +15,8 @@ export function BenchHead({
   title: string;
   /** What the player can do now, or null. */
   hint: string | null;
-  line: string;
+  /** A line about the screen, or null. */
+  line: string | null;
   children?: ReactNode;
 }) {
   return (
@@ -24,7 +25,7 @@ export function BenchHead({
         <h2 className={cn(ACTION_FONT, FIRE_LETTERS, "text-[3.6cqw]")}>{title}</h2>
         {children}
       </div>
-      <p className={cn(LINE, "text-[1.15cqw] text-[#e6d2ad]")}>{line}</p>
+      {line !== null && <p className={cn(LINE, "text-[1.15cqw] text-[#e6d2ad]")}>{line}</p>}
       {hint !== null && (
         <p role="status" className={cn(LINE, "text-[1.35cqw] text-[#ffd83a]")}>
           {hint}

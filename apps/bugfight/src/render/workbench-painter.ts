@@ -4,7 +4,7 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 
 /**
  * The painted workbench of the mechanic, seen from above (`workbench-view.ts`): planks of warm wood with grain and
- * knots, nail heads at their ends, a spool of thread, pins, curls of shavings and a little spilled pollen. The middle
+ * knots, nail heads at their ends, a spool of thread, pins and a little spilled pollen. The middle
  * stays calm: the weapon of Seven lies there. A soft dark falls at the edges.
  */
 
@@ -155,19 +155,6 @@ function paintPin(
   context.restore();
 }
 
-/** A curl of a shaving: a pale ribbon that rolls up. */
-function paintShaving(context: CanvasRenderingContext2D, random: () => number): void {
-  const { width, height } = WORKBENCH_PICTURE;
-  const x = random() * width;
-  const y = random() * height;
-  const size = 14 + random() * 22;
-  context.strokeStyle = "rgba(232, 196, 140, 0.85)";
-  context.lineWidth = 4 + random() * 3;
-  context.beginPath();
-  context.arc(x, y, size, random() * Math.PI, random() * Math.PI + Math.PI * 1.4);
-  context.stroke();
-}
-
 /**
  * A mat of felt under the things of a zone: a soft shade under it, the cloth with a fine weave and a light from the top
  * left, and a seam of stitches along its edge.
@@ -231,11 +218,9 @@ export function paintWorkbench(context: CanvasRenderingContext2D, mats: readonly
       PLANKS[plank % PLANKS.length] ?? "#9a6a3c",
     );
   }
-  for (let shaving = 0; shaving < 14; shaving++) paintShaving(context, random);
   paintSpool(context, 690, 770);
   paintPin(context, 480, 760, -0.3, "#2e7bd6");
   paintPin(context, 460, 820, -0.45, "#f2c230");
-  paintPin(context, 90, 140, 0.4, "#2fa04a");
   // A little pollen, spilled from a jar.
   for (let grain = 0; grain < 60; grain++) {
     const x = 1350 + (random() - 0.5) * 260;

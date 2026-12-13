@@ -1257,9 +1257,9 @@ describe("the campaign", () => {
     expect(game.info().progress.spots).toBe(7);
   });
 
-  it("takes a way at the fork for free, changes it until Continue, and plays the next level with it", async () => {
+  it("takes one way at the fork for free, before anything else, and plays the next level with it", async () => {
     const tutorial = ["first-wings", "toolbox", "rain", "workshop", "mini-boss"];
-    const { game, state } = setup({}, { ...NEW_PROGRESS, cleared: tutorial, pollen: 10 });
+    const { game, state, view } = setup({}, { ...NEW_PROGRESS, cleared: tutorial, pollen: 10 });
     game.openCampaign();
     expect(game.info().level?.id).toBe("fork-workshop");
     // Out of the workshop, the player takes no way.
@@ -1274,18 +1274,28 @@ describe("the campaign", () => {
       { timeout: 5000 },
     );
     game.setTimeFactor(1);
-    expect(game.info().wayFree).toBe(true);
-    // Without a way, the player cannot go on.
+    // The bench shows only the two ways. Without a choice, the player can neither buy nor go on.
+    expect(view.update.mock.lastCall![1].workbench).toMatchObject({
+      layout: "fork",
+      items: ["pierce", "split"],
+    });
+    const before = game.info().progress;
+    game.buy("spot");
+    expect(game.info().progress).toBe(before);
     game.leaveWorkshop();
     expect(game.info().screen).toBe("workshop");
-    game.buy("pierce");
     game.buy("split");
+    // The choice counts at once: the other way costs pollen now.
+    game.buy("pierce");
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall![1].workbench?.layout).toBe("shop");
+    });
     expect(game.info().progress).toMatchObject({
       pollen: 10,
       forks: { core: "split" },
     });
     game.leaveWorkshop();
-    expect(game.info()).toMatchObject({ screen: "campaign", wayFree: false });
+    expect(game.info().screen).toBe("campaign");
     expect(game.info().level?.id).toBe("nest-entrance");
     // The next level: the stones of the "Kernspucker" split.
     expect(state().player.core).toBe("split");
@@ -1315,7 +1325,6 @@ describe("the campaign", () => {
     game.setTimeFactor(1);
     // Seven flew to the workshop with his piercing stones.
     expect(state().player.core).toBe("pierce");
-    expect(game.info().wayFree).toBe(false);
     // Only the other way is for sale.
     game.buy("pierce");
     expect(game.info().progress.pollen).toBe(WAY_PRICE + 5);
@@ -1332,7 +1341,7 @@ describe("the campaign", () => {
     const before = { ...progressBefore("fork-workshop"), pollen: 600 };
     const { game, state } = setup({}, before);
     await openWorkshop(game);
-    for (const item of ["strength", "silk", "eggshell", "split"] as const) game.buy(item);
+    for (const item of ["split", "strength", "silk", "eggshell"] as const) game.buy(item);
     expect(game.info().progress).toMatchObject({
       pollen: 600 - 150 - 90 - 200,
       upgrades: { ...NO_UPGRADES, strength: 1 },
@@ -1768,7 +1777,7 @@ describe("the campaign", () => {
     expect(setup(readOptions("?core=pierce")).game.info().progress.forks.core).toBe("plain");
   });
 
-  it("keeps the choice at the fork free after a reload before Continue", async () => {
+  it("keeps the choice at the fork after a reload before Continue", async () => {
     // The player took a way and then reloaded the page: the way is saved, but the fork is not cleared.
     const tutorial = ["first-wings", "toolbox", "rain", "workshop", "mini-boss"];
     const { game, state } = setup(
@@ -1786,14 +1795,13 @@ describe("the campaign", () => {
       { timeout: 5000 },
     );
     game.setTimeFactor(1);
-    expect(game.info().wayFree).toBe(true);
     game.buy("split");
     expect(game.info().progress).toMatchObject({
       pollen: 10,
-      forks: { core: "split" },
+      forks: { core: "pierce" },
     });
     game.leaveWorkshop();
-    expect(state().player.core).toBe("split");
+    expect(state().player.core).toBe("pierce");
     expect(game.info().progress.cleared).toContain("fork-workshop");
   });
 
