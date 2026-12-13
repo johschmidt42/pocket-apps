@@ -299,10 +299,10 @@ const PLAYER_BITS: Burst = {
   seconds: 0.5,
   fall: 300,
 };
-/** The eggshell around Seven breaks: big cream pieces with a light rim, they fall. */
-const EGGSHELL_BITS: Burst = {
+/** A hit knocks the acorn cap off the head of Seven: chips of brown wood. */
+const ACORN_BITS: Burst = {
   count: 26,
-  colors: [new Color("#f6ecd4"), new Color("#e2d0a8"), new Color("#b99a6a")],
+  colors: [new Color("#c8924f"), new Color("#96652f"), new Color("#e8cf9a")],
   slowest: 160,
   fastest: 620,
   size: 9,
@@ -1173,8 +1173,8 @@ export function createEffects(seed: number): Effects {
           case "wasp-hatched":
             particles.burst(event.x, event.y, HATCH_DUST);
             break;
-          case "eggshell-broken":
-            particles.burst(event.x, event.y, EGGSHELL_BITS);
+          case "acorn-broken":
+            particles.burst(event.x, event.y, ACORN_BITS);
             trauma += TRAUMA.playerHit * 0.6;
             break;
           case "player-hit":

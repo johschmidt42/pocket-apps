@@ -120,15 +120,53 @@ const DAMAGE_OF_CORE: Record<SeedCore, number> = {
 };
 
 /**
- * The splinters of a splitting stone at its hit on an enemy: they fly on up, to the left and to the right, smaller and
- * weaker. They do not hit this enemy again. Each step of the way gives one more splinter.
+ * The turn from straight up to the neighbor of a hit enemy on one side (1: the right), or null: the enemy that stands
+ * next to it at a slant, or, with none there, the one beside it.
  */
-export function splintersOf(seed: Seed, enemyId: number, step = 1): Seed[] {
+function turnToNeighbor(
+  seed: Seed,
+  enemyId: number,
+  enemies: readonly Enemy[],
+  side: 1 | -1,
+): number | null {
+  const { reach, least, slanted, most } = SEED_SHOOTER.split.aim;
+  let best: { turn: number; score: number } | null = null;
+  for (const enemy of enemies) {
+    if (enemy.id === enemyId || enemy.hitPoints <= 0) continue;
+    const across = (enemy.x - seed.x) * side;
+    const up = enemy.y - seed.y;
+    const turn = Math.atan2(across, up);
+    const distance = Math.hypot(across, up);
+    if (distance > reach || turn < least || turn > most) continue;
+    // A neighbor at a slant is always better than one beside it.
+    const score = distance + (turn > slanted ? reach : 0);
+    if (best === null || score < best.score) best = { turn, score };
+  }
+  return best === null ? null : best.turn * side;
+}
+
+/**
+ * The splinters of a splitting stone at its hit on an enemy: they fly on up, to the left and to the right, smaller and
+ * weaker. They do not hit this enemy again. Each step of the way gives one more splinter. The outer two fly to the
+ * neighbors of the enemy in its formation, if there are any (the user, 2026-12-13).
+ */
+export function splintersOf(
+  seed: Seed,
+  enemyId: number,
+  step = 1,
+  enemies: readonly Enemy[] = [],
+): Seed[] {
   const { angle, speed, damage, radius } = SEED_SHOOTER.split;
   const count = ofStep(SEED_SHOOTER.split.count, step);
   const along = Math.hypot(seed.speedX, seed.speedY) * speed;
   return Array.from({ length: count }, (_, index) => {
-    const turn = angle * (2 * (index / (count - 1)) - 1);
+    const aimed =
+      index === 0
+        ? turnToNeighbor(seed, enemyId, enemies, -1)
+        : index === count - 1
+          ? turnToNeighbor(seed, enemyId, enemies, 1)
+          : null;
+    const turn = aimed ?? angle * (2 * (index / (count - 1)) - 1);
     return {
       x: seed.x,
       y: seed.y,

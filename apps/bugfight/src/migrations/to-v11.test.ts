@@ -38,7 +38,7 @@ it("keeps the way that the player used as his own, and gives him the rocket and 
       upgrades: { strength: 2, magazine: 1, blast: 0, charges: 0 },
       ways: { split: 1 },
       specials: { owned: ["rocket"], worn: ["rocket"], places: 1 },
-      talismans: { owned: [], worn: [], places: 1 },
+      talismans: { owned: [], worn: [], places: 2 },
     },
   });
 });

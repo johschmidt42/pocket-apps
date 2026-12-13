@@ -1341,12 +1341,12 @@ describe("the campaign", () => {
     const before = { ...progressBefore("fork-workshop"), pollen: 600 };
     const { game, state } = setup({}, before);
     await openWorkshop(game);
-    for (const item of ["split", "strength", "silk", "eggshell"] as const) game.buy(item);
+    for (const item of ["split", "strength", "silk", "acorn"] as const) game.buy(item);
     expect(game.info().progress).toMatchObject({
       pollen: 600 - 150 - 90 - 200,
       upgrades: { ...NO_UPGRADES, strength: 1 },
       specials: { owned: ["rocket", "silk"], worn: ["silk"], places: 1 },
-      talismans: { owned: ["eggshell"], worn: ["eggshell"], places: 1 },
+      talismans: { owned: ["acorn"], worn: ["acorn"], places: 2 },
       forks: { core: "split" },
     });
     game.leaveWorkshop();
@@ -1357,8 +1357,8 @@ describe("the campaign", () => {
       level: 2,
       core: "split",
       special: "silk",
-      eggshell: true,
-      talismans: ["eggshell"],
+      acorn: true,
+      talismans: ["acorn"],
     });
   });
 

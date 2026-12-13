@@ -45,16 +45,16 @@ describe("the gear in a game", () => {
     });
   });
 
-  it("gives him his talismans: the eggshell is whole, and the wing fills the drum faster", () => {
+  it("gives him his talismans: the acorn is whole, and the wing fills the drum faster", () => {
     const state = createState();
     const wear = (talisman: Talisman) => {
       equip(state, gearWith({ talismans: { owned: [talisman], worn: [talisman], places: 1 } }));
     };
-    wear("eggshell");
-    expect(state.player.eggshell).toBe(true);
+    wear("acorn");
+    expect(state.player.acorn).toBe(true);
     const plain = magazineOfPlayer("seeds", state.player);
     wear("wing");
-    expect(state.player.eggshell).toBe(false);
+    expect(state.player.acorn).toBe(false);
     const fast = magazineOfPlayer("seeds", state.player);
     expect(fast.rounds).toBe(plain.rounds);
     expect(fast.refillSeconds).toBeCloseTo(plain.refillSeconds * TALISMAN.wing.refill);

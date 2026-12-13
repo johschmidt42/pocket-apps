@@ -213,8 +213,8 @@ export type SimEvent =
   | { type: "drop-caught"; kind: DropKind; x: number; y: number }
   /** The shield of dew or the rush of sugar is over. */
   | { type: "boost-ended"; kind: BoostKind }
-  /** The eggshell around Seven (a talisman) took a hit and broke. He lost nothing. */
-  | { type: "eggshell-broken"; x: number; y: number }
+  /** The acorn cap of Seven (a talisman) took a hit and flew off. He lost nothing. */
+  | { type: "acorn-broken"; x: number; y: number }
   /** Seven lost a spot. */
   | { type: "player-hit" }
   /** Seven lost his last spot. The game is lost. */

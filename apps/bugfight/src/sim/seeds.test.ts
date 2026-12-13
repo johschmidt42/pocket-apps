@@ -268,6 +268,40 @@ describe("the steps of the way of the stones", () => {
     expect(splintersOf(seed!, 1, 2)[1]?.speedX).toBeCloseTo(0);
   });
 
+  test.each([1, 3])(
+    "the outer splinters hit the neighbors at a slant of an ant in a block, at step %i",
+    (coreStep) => {
+      const state = createState(1, { ants: { ...FIRST_ANTS, swayDistance: 0 } });
+      // The whole block is in its place, and no ant dies.
+      for (const enemy of state.enemies) {
+        enemy.state = "formation";
+        enemy.hitPoints = 1000;
+      }
+      state.player.core = "split";
+      state.player.coreStep = coreStep;
+      step(state, NO_INPUT);
+      const lowest = Math.min(...state.enemies.map(({ y }) => y));
+      const row = state.enemies.filter(({ y }) => Math.abs(y - lowest) < 1);
+      const target = row.toSorted((one, other) => Math.abs(one.x) - Math.abs(other.x))[0]!;
+      state.player.x = target.x;
+      step(state, { ...FIRE, weapon: "primary" });
+      run(state, 1.2, NO_INPUT);
+      const hit = state.enemies
+        .filter(({ hitPoints }) => hitPoints < 1000)
+        .map(({ x, y }) => [
+          Math.round((x - target.x) / FIRST_ANTS.spacingX),
+          Math.round((y - lowest) / FIRST_ANTS.spacingY),
+        ]);
+      expect(hit).toEqual(
+        expect.arrayContaining([
+          [0, 0],
+          [-1, 1],
+          [1, 1],
+        ]),
+      );
+    },
+  );
+
   test("the horn of the rhino beetle makes the stones stronger, but only with few spots", () => {
     const damageWith = (spots: number) => {
       const state = withSeeds();

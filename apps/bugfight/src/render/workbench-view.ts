@@ -62,6 +62,8 @@ export type Workbench = {
   helper: "spider" | "antspider" | null;
   /** The color of Seven. The mechanic can paint him in another one. */
   seven: SevenColor;
+  /** True while he wears the acorn cap (a talisman): it shows on his head. */
+  cap: boolean;
 };
 
 /** The weapon in the middle, the helper at the top right, and Seven: at the bottom right, or in her place in the gear. */
@@ -326,6 +328,7 @@ export function createWorkbenchView(): WorkbenchView {
         lean: [0, 0],
         look: [-0.4, 0.2],
         spots: workbench.spots,
+        cap: workbench.cap,
       });
       if (color !== null && color !== workbench.seven) {
         const { x, y } = SEVEN_STANDS[sevenIn(layout)];

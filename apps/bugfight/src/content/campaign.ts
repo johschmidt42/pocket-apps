@@ -437,7 +437,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound" },
-        stock: stockOfChapter1("pouch", "eggshell"),
+        stock: stockOfChapter1("pouch", "acorn"),
         form: "entrance",
         greeting: "fork",
         fork: STONE_FORK,
@@ -769,7 +769,7 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "stump", trick: "flip" },
-        stock: stockOfChapter2("amber", "eggshell"),
+        stock: stockOfChapter2("amber", "acorn"),
         form: "leafroad",
         greeting: "leaves",
       },
@@ -1075,6 +1075,17 @@ export function levelToShowIn(
   return part.levels.filter((level) => canPlay(level, progress)).at(-1);
 }
 
+/**
+ * The number of workshops of its part that the player passed before this level, without the fork workshop at the start
+ * of a chapter. After each of these workshops, the fight gets a variation of its music (the user's wish, 2026-12-13).
+ */
+export function workshopsBefore(level: CampaignLevel): number {
+  const { levels } = partOf(level);
+  return levels
+    .slice(0, levels.indexOf(level))
+    .filter((entry) => entry.kind === "workshop" && entry.fork === undefined).length;
+}
+
 /** The moves of the blocks of a wave of a level, or null for the classic block that sways. */
 export function movesOfWave(level: CampaignLevel, index: number): WaveMoves | null {
   return level.kind === "waves" ? (level.moves?.[index] ?? null) : null;
@@ -1216,15 +1227,22 @@ export function canSkipTutorial({ cleared }: CampaignProgress): boolean {
 }
 
 /**
+ * The pollen that Seven has at least after he skips the tutorial (the user, 2026-12-13): the first workshop then has
+ * something for him.
+ */
+export const SKIP_POLLEN = 50;
+
+/**
  * The progress after the player skips the tutorial: all its levels count as won, without their pollen. He can still play
  * them on the map and earn it, but not its workshop and its boss (`isClosed()`). He starts chapter 1 with all spots, as
- * with the heart of its boss.
+ * with the heart of its boss, and with at least `SKIP_POLLEN` pollen.
  */
 export function progressAfterSkip(progress: CampaignProgress): CampaignProgress {
   const missing = tutorialLevels().filter((level) => !progress.cleared.includes(level.id));
   return {
     ...progress,
     cleared: [...progress.cleared, ...missing.map((level) => level.id)],
+    pollen: Math.max(progress.pollen, SKIP_POLLEN),
     spots: PLAYER.spots,
   };
 }

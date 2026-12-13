@@ -11,6 +11,7 @@ const WORKBENCH: Workbench = {
   hover: null,
   helper: "antspider",
   seven: "black-yellow",
+  cap: false,
 };
 
 /** The glow under the thing under the pointer: the mesh of a circle in the workbench. */

@@ -606,6 +606,7 @@ describe("the picture of the game", () => {
       hover: null,
       helper: "spider",
       seven: "black-yellow",
+      cap: false,
     };
     view.update(state, { ...moment, workbench });
     expect(shop.visible).toBe(false);
@@ -2571,6 +2572,29 @@ describe("the picture of the game", () => {
     expect(boosts.getObjectByName("rush")!.visible).toBe(true);
     state.player.shieldTicks = 0;
     state.player.rushTicks = 0;
+
+    // The acorn cap sits on his head. A hit knocks it off: it flies away and is gone after a moment.
+    const worn = () => seven(scene).getObjectByName("cap")!.scale.x;
+    const flying = () => boosts.getObjectByName("cap")!.visible;
+    expect(worn()).toBeLessThan(0.01);
+    state.player.talismans = ["acorn"];
+    state.player.acorn = true;
+    show(view, state, 0.05);
+    expect(worn()).toBe(1);
+    expect(flying()).toBe(false);
+    state.player.acorn = false;
+    show(view, state, 0.05, [{ type: "acorn-broken", x: 0, y: 0 }]);
+    expect(worn()).toBeLessThan(0.01);
+    expect(flying()).toBe(true);
+    show(view, state, 1.2);
+    expect(flying()).toBe(false);
+    // He takes it off in his gear: that is no hit.
+    state.player.acorn = true;
+    show(view, state, 0.05);
+    state.player.acorn = false;
+    state.player.talismans = [];
+    show(view, state, 0.05);
+    expect(flying()).toBe(false);
 
     // Seven has one barrel for each stone of a shot: one at each level.
     const figure = seven(scene);

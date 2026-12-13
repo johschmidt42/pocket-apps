@@ -346,7 +346,7 @@ it("marks a won level with a check, one with all its pollen with a golden check,
   expect(screen.getAllByTestId("cross")).toHaveLength(1);
 });
 
-it("opens the gear as soon as Seven owns more than his first special weapon", async () => {
+it("shows the talismans of Seven and the button of his gear on each map after the tutorial", async () => {
   const onGear = vi.fn();
   const view = (progress: CampaignProgress, level: CampaignLevel | null) => (
     <CampaignScreen
@@ -362,13 +362,17 @@ it("opens the gear as soon as Seven owns more than his first special weapon", as
       onBack={vi.fn()}
     />
   );
-  const progress = progressBefore("nest-entrance");
-  const { rerender } = render(view({ ...progress, ways: {} }, levelOf("nest-entrance")));
+  const progress: CampaignProgress = {
+    ...progressBefore("nest-entrance"),
+    talismans: { owned: ["pouch", "amber"], worn: ["amber"], places: 2 },
+  };
+  const { rerender } = render(view(progressBefore("toolbox"), levelOf("toolbox")));
   expect(screen.queryByRole("button", { name: "Gear" })).not.toBeInTheDocument();
   // Also after the last level, when no level is chosen.
   rerender(view({ ...progress, cleared: [...LEVEL_IDS] }, null));
   expect(screen.getByRole("button", { name: "Gear" })).toBeVisible();
   rerender(view(progress, levelOf("nest-entrance")));
+  expect(screen.getByRole("img", { name: "Talismans: Amber (1 of 2 in use)" })).toBeInTheDocument();
   await userEvent.setup().click(screen.getByRole("button", { name: "Gear" }));
   expect(onGear).toHaveBeenCalledOnce();
 });

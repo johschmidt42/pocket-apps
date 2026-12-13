@@ -111,22 +111,23 @@ export function paintWayEnd(aspect: number): CanvasTexture {
     context.fillStyle = "#000000";
     context.fillRect(0, 0, width, height);
     const radius = height / 2;
-    context.fillStyle = "#ffffff";
-    context.fillRect(0, 0, width - 2 * radius, height);
-    // The round end: its light falls off to its rim, as the band does to its sides.
-    const middle = width - 2 * radius;
-    context.save();
-    context.translate(middle, radius);
-    context.scale(2, 1);
-    const end = context.createRadialGradient(0, 0, 0, 0, 0, radius);
-    end.addColorStop(0, "#ffffff");
-    end.addColorStop(0.45, "#e0e0e0");
-    end.addColorStop(1, "#000000");
-    context.fillStyle = end;
-    context.beginPath();
-    context.rect(0, -radius, radius, height);
-    context.fill();
-    context.restore();
+    const middle = width - radius;
+    /** The light falls off from the middle line to the rim: the same steps along the way and around its end. */
+    const fallOff = (light: CanvasGradient) => {
+      light.addColorStop(0, "#ffffff");
+      light.addColorStop(0.55, "#f0f0f0");
+      light.addColorStop(1, "#000000");
+      return light;
+    };
+    // The two halves of the way, then its round end. (A fall-off that began only at the end showed as a hard edge.)
+    for (const rim of [0, height]) {
+      context.fillStyle = fallOff(context.createLinearGradient(0, radius, 0, rim));
+      context.fillRect(0, Math.min(rim, radius), middle, radius);
+    }
+    context.fillStyle = fallOff(
+      context.createRadialGradient(middle, radius, 0, middle, radius, radius),
+    );
+    context.fillRect(middle, 0, radius, height);
   });
 }
 

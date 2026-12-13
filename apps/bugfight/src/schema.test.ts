@@ -23,7 +23,7 @@ describe("the data file of Bugfight", () => {
       forks: { core: "plain", barrel: "single", drum: "plain" },
       ways: {},
       specials: { owned: ["rocket"], worn: ["rocket"], places: 1 },
-      talismans: { owned: [], worn: [], places: 1 },
+      talismans: { owned: [], worn: [], places: 2 },
       earned: {},
     });
   });

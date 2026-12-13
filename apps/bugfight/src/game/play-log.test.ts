@@ -38,7 +38,7 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   state.over = null;
   log.ended(state, null, after);
 
-  log.happened([{ type: "eggshell-broken", x: 0, y: 0 }], state);
+  log.happened([{ type: "acorn-broken", x: 0, y: 0 }], state);
   log.wore("split", {
     ...after,
     ways: { pierce: 1, split: 2 },
@@ -61,7 +61,7 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   expect(lines[7]).toMatch(/^ {2}10\.0s hit/);
   expect(lines[8]).toMatch(/^LOST after 10\.0s, hits 2, .*fallen \(level: 40\) \| has pollen 14/);
   expect(lines[9]).toMatch(/^LEFT after 10\.0s/);
-  expect(lines[10]).toBe("  10.0s hit: the eggshell broke, 6 spots left");
+  expect(lines[10]).toBe("  10.0s hit: the acorn cap flew off, 6 spots left");
   expect(lines[0]).toMatch(/blast \+0, charges \+0, core plain, .*special rocket, talisman none$/);
   expect(lines[11]).toMatch(
     /^USES split \| .*core split 2, barrel single, drum plain, special silk and rocket, talisman horn$/,

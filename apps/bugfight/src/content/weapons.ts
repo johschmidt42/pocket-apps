@@ -165,7 +165,14 @@ export const SEED_SHOOTER = {
    * to the left and to the right, at `speed` of the speed of the stone, each with `damage` of its damage and `radius`
    * of its radius. `count` grows with each step of the way.
    */
-  split: { count: [2, 3, 4], angle: 0.55, speed: 0.85, damage: 0.5, radius: 0.7 },
+  split: {
+    count: [2, 3, 4],
+    angle: 0.55,
+    speed: 0.85,
+    damage: 0.5,
+    radius: 0.7,
+    aim: { reach: 230, least: 0.2, slanted: 1.15, most: 1.75 },
+  },
   /**
    * The barrels (`SeedBarrel`): a double barrel shoots twice the stones side by side, `gap` times as far apart, each
    * with `damage` of the damage; a long barrel shoots its stones `speed` times as fast, with `damage` of the damage.

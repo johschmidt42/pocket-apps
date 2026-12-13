@@ -2,23 +2,24 @@ import type { Slots } from "./slots.ts";
 
 /**
  * The talismans (the user's wish, 2026-12-13: "sowas wie talismane"): small things that Seven buys in a workshop and
- * wears. He wears one at a time in the chapters 1 and 2; chapter 3 sells the second place (not built yet). The player
+ * wears. He wears two at a time; chapter 3 sells the third place (not built yet). The player
  * changes the worn one on the map and in each workshop ("Gear"). They are a little dearer than the simple upgrades.
  * - "pouch": a pollen pouch. Each won level gives more pollen.
- * - "eggshell": the shell of an egg around Seven at the start of each level. It takes the first hit and breaks.
+ * - "acorn": the cap of an acorn, a helmet. It takes the first hit of each level and flies off. (First, it was an eggshell
+ *   around Seven: it looked silly and took too much room, the user, 2026-12-13.)
  * - "amber": rubbed amber pulls light things. The pollen and the drops fly to Seven from far away.
  * - "wing": the wing of a dragonfly, a fan. The magazine fills again faster.
  * - "clover": a clover with four leaves. The enemies drop more bubbles.
  * - "jelly": royal jelly, the food that makes a queen of a bee. The drops in the bubbles do more.
  * - "horn": the horn of a rhino beetle. With few spots, the stones of Seven hit harder.
  */
-export const TALISMANS = ["pouch", "eggshell", "amber", "wing", "clover", "jelly", "horn"] as const;
+export const TALISMANS = ["pouch", "acorn", "amber", "wing", "clover", "jelly", "horn"] as const;
 export type Talisman = (typeof TALISMANS)[number];
 
 /** The price of each talisman in pollen. */
 export const TALISMAN_PRICES: Record<Talisman, number> = {
   pouch: 120,
-  eggshell: 200,
+  acorn: 200,
   amber: 120,
   wing: 180,
   clover: 160,
@@ -46,5 +47,5 @@ export const TALISMAN = {
   horn: { spots: 2, damage: 1.4 },
 };
 
-/** No talisman, and one place: the start of the campaign. */
-export const NO_TALISMANS: Slots<Talisman> = { owned: [], worn: [], places: 1 };
+/** No talisman, and two places (the user, 2026-12-13; first one): the start of the campaign. */
+export const NO_TALISMANS: Slots<Talisman> = { owned: [], worn: [], places: 2 };

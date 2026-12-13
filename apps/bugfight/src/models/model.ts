@@ -147,6 +147,8 @@ export type FigureInput = {
   barrel?: SeedBarrel;
   /** Only Seven: the level of the fire power. It shows on his weapon. Without it, the level is 1. */
   level?: number;
+  /** Only Seven: true while he wears the cap of an acorn (a talisman) on his head. Without it, false. */
+  cap?: boolean;
   /** Only Seven: the pressure of his gas tank, from 0 (empty) to 1 (full). Without it, the tank is full. */
   pressure?: number;
   /** Only Seven: true while his gas tank is locked (after it was empty). A red light blinks on it. */

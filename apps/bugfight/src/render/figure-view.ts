@@ -36,6 +36,7 @@ export type LiveInput = Pick<
   | "pressure"
   | "locked"
   | "switched"
+  | "cap"
   | "plates"
   | "wear"
   | "angry"

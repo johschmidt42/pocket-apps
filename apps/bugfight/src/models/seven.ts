@@ -2,6 +2,7 @@ import { TRICK_SECONDS } from "../content/campaign.ts";
 import { SHELL_COLORS, type SevenColor, type ShellColors } from "../content/seven-colors.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
 import { barrelOf, DANDELION, SEED_SHOOTER, seedsOf, type WeaponName } from "../content/weapons.ts";
+import { acornCap } from "./talismans.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import {
   addPoses,
@@ -316,6 +317,9 @@ const root: Part = {
       shape: { kind: "sphere", size: HEAD },
       color: BLACK,
       parts: [
+        // The cap of an acorn (a talisman) sits on the back of his head, behind the goggles. It shows only while he wears
+        // it (`cap()`).
+        { ...acornCap("cap", 8.8, 0.5), at: [0, -7.6, 6.6], turn: [0.12, 0, 0] },
         {
           // The strap of the pilot goggles goes around the head.
           name: "strap",
@@ -730,6 +734,11 @@ function gear(input: FigureInput): Pose {
   return pose;
 }
 
+/** The acorn cap shows only while Seven wears it. */
+function cap(input: FigureInput): Pose {
+  return input.cap === true ? {} : { cap: { grow: 0 } };
+}
+
 /**
  * The gas in the tank shows the pressure: it gets shorter from the valve to the back end. While the tank is locked,
  * a red light blinks over it, until the pressure is back.
@@ -1000,7 +1009,14 @@ export const seven: Figure = {
   pose(input) {
     const motion = motionPose(input);
     return {
-      parts: addPoses(motion.parts, gear(input), tank(input), heartbeat(input), switchPop(input)),
+      parts: addPoses(
+        motion.parts,
+        cap(input),
+        gear(input),
+        tank(input),
+        heartbeat(input),
+        switchPop(input),
+      ),
       flash: motion.flash,
     };
   },

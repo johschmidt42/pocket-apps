@@ -24,7 +24,7 @@ const WAYS = ["pierce", "split", "double", "long"];
  * Version 11 (66.0, the user's wishes of 2026-12-13):
  * - The upgrades of the special weapon: none bought yet.
  * - `ways`: the ways that the player owns, with their steps. He has the ways that he used, each at its first step.
- * - The special weapons: he has the chestnut rocket. The talismans: none. One place for each.
+ * - The special weapons: he has the chestnut rocket. One place. The talismans: none, two places.
  */
 export const toV11: Migration = (data) => {
   const old = v10.parse(data);
@@ -37,7 +37,7 @@ export const toV11: Migration = (data) => {
       upgrades: { ...upgrades, blast: 0, charges: 0 },
       ways: Object.fromEntries(used.map((way) => [way, 1])),
       specials: { owned: ["rocket"], worn: ["rocket"], places: 1 },
-      talismans: { owned: [], worn: [], places: 1 },
+      talismans: { owned: [], worn: [], places: 2 },
     },
   };
 };

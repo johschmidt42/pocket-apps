@@ -54,7 +54,7 @@ export const SOUND_NAMES = [
   "sevenWings",
   "pollen",
   "upgradeBought",
-  "eggshellBreak",
+  "acornBreak",
   "sevenPainted",
   "talismanWorn",
   "lootDrop",
@@ -280,8 +280,12 @@ export const SOUND_NAMES = [
   "musicGreenhouse",
   "musicCellar",
   "musicAntnest",
+  "musicAntnestDeep",
+  "musicAntnestAlarm",
   "musicPicnic",
   "musicForest",
+  "musicForestDeep",
+  "musicForestWild",
   "musicCave",
   "musicNight",
   "musicBoss",
@@ -747,8 +751,8 @@ export const SOUNDS = {
   pollen: codeAndTakes(POLLEN, "pollen", [0.29, 0.29, 0.29]), // -36
   // The old sound of a weapon capsule: now a purchase in the workshop.
   upgradeBought: takes("capsule", [0.42, 0.44, 0.41], 0.9), // -31
-  // Seven and his talismans (66.0): his eggshell breaks, he gets a new color or a spot, he puts on a thing that he owns.
-  eggshellBreak: takes("eggshellBreak", [0.78, 0.81, 0.79], 0.8), // -27
+  // Seven and his talismans (66.0): his acorn cap flies off, he gets a new color or a spot, he puts on a thing that he owns.
+  acornBreak: takes("acornBreak", [1.45, 1.27], 0.8), // -27
   sevenPainted: takes("sevenPainted", [0.39, 0.39, 0.36], 0.3), // -32
   talismanWorn: takes("talismanWorn", [0.35, 0.34, 0.32], 0.3), // -34
   // A: each play picks one of the three takes. B to D: one take each.
@@ -1021,8 +1025,13 @@ export const SOUNDS = {
   musicGreenhouse: music("loop-musicGreenhouse-1", 48.082, 0.16), // -34 integrated
   musicCellar: music("loop-musicCellarDark-1", 48.029, 0.24), // -34 integrated (darker: it should sound a little threatening)
   musicAntnest: music("loop-musicAntnestDark-1", 48.082, 0.21), // -34 integrated (darker: it should sound a little threatening)
+  // The variations after the workshops of the chapter (see `FIGHT_VARIATIONS`): the same tempo, other instruments.
+  musicAntnestDeep: music("loop-musicAntnestDeep-2", 48.082, 0.18), // -34 integrated
+  musicAntnestAlarm: music("loop-musicAntnestAlarm-2", 48.082, 0.22), // -34 integrated
   musicPicnic: music("loop-musicPicnic-2", 48.082, 0.16), // -34 integrated
   musicForest: music("loop-musicForest-1", 48.082, 0.16), // -34 integrated
+  musicForestDeep: music("loop-musicForestDeep-1", 48.082, 0.14), // -34 integrated
+  musicForestWild: music("loop-musicForestWild-2", 48.082, 0.13), // -34 integrated
   musicCave: music("loop-musicCaveDark-1", 48.082, 0.3), // -34 integrated (darker: it should sound a little threatening)
   musicNight: music("loop-musicNightDark-1", 48.082, 0.23), // -34 integrated (darker: it should sound a little threatening)
   // The music of the fight with each boss (musicBoss: the big caterpillar). In its last phases it plays faster.

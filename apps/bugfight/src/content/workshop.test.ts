@@ -23,7 +23,7 @@ const EARLY: Shop = {
     waySteps: { core: 1, barrel: 0 },
     specials: ["silk"],
     specialPlaces: 1,
-    talismans: ["pouch", "eggshell"],
+    talismans: ["pouch", "acorn"],
   },
 };
 /** The same workshop at the fork of the stones. */
@@ -57,7 +57,7 @@ describe("the offers of a workshop", () => {
       "blast",
       "silk",
       "pouch",
-      "eggshell",
+      "acorn",
       "spot",
     ]);
     const price = UPGRADES.strength.prices[0]!;
@@ -117,10 +117,10 @@ describe("the offers of a workshop", () => {
 
   it("tell the talisman that Seven wears from one that he only owns", () => {
     const some = progressWith({
-      talismans: { owned: ["pouch", "eggshell"], worn: ["pouch"], places: 1 },
+      talismans: { owned: ["pouch", "acorn"], worn: ["pouch"], places: 1 },
     });
     expect(stateOf(EARLY, some, "pouch")).toEqual({ kind: "owned", worn: true });
-    expect(stateOf(EARLY, some, "eggshell")).toEqual({ kind: "owned", worn: false });
+    expect(stateOf(EARLY, some, "acorn")).toEqual({ kind: "owned", worn: false });
   });
 
   it("can be bought when Seven has the pollen", () => {
@@ -155,12 +155,12 @@ describe("a purchase", () => {
 
   it("puts a new talisman and a new special weapon on at once, and the second place holds both weapons", () => {
     const pouch = progressAfterBuy(EARLY, RICH, "pouch");
-    expect(pouch.talismans).toEqual({ owned: ["pouch"], worn: ["pouch"], places: 1 });
-    const shell = progressAfterBuy(EARLY, pouch, "eggshell");
-    expect(shell.talismans).toEqual({
-      owned: ["pouch", "eggshell"],
-      worn: ["eggshell"],
-      places: 1,
+    expect(pouch.talismans).toEqual({ owned: ["pouch"], worn: ["pouch"], places: 2 });
+    const acorn = progressAfterBuy(EARLY, pouch, "acorn");
+    expect(acorn.talismans).toEqual({
+      owned: ["pouch", "acorn"],
+      worn: ["pouch", "acorn"],
+      places: 2,
     });
     const silk = progressAfterBuy(LATE, RICH, "silk");
     expect(silk.specials).toEqual({ owned: ["rocket", "silk"], worn: ["silk"], places: 1 });

@@ -143,6 +143,7 @@ export function createPlayerView(): PlayerView {
           : {}),
         barrel: player.barrel,
         level: player.level,
+        cap: player.acorn,
         // The gas in the tank on his back shows the pressure, and a red light blinks while the tank is locked.
         pressure: spray.pressure,
         locked: spray.locked,

@@ -1,6 +1,6 @@
 import { AdditiveBlending, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import type { Player } from "../sim/state.ts";
-import { paintBubble, paintEggshell } from "./drop-painter.ts";
+import { paintAcornCap, paintBubble } from "./drop-painter.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { LAYER } from "./stage.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
@@ -9,7 +9,7 @@ import { TICKS_PER_SECOND } from "../sim/field.ts";
  * What a drop gives Seven while it lasts (`content/drops.ts`), around him:
  * - The shield of dew: a clear drop of dew wraps him, a bubble with a light blue film. It wobbles softly. In its last
  *   1.5 seconds it blinks: the player sees that it ends.
- * - The eggshell (a talisman): a ring of speckled shell around him until it takes a hit.
+ * - The acorn cap (a talisman): it sits on his head (`models/seven.ts`). At a hit, it flies off here.
  * - The rush of sugar: a warm glow under him that throbs fast, in the colors of the sugar and of the soap film.
  */
 export type BoostView = {
@@ -20,8 +20,18 @@ export type BoostView = {
 
 /** The radius of the shield of dew: Seven is about 77 field units wide with open wing covers. */
 const SHIELD_RADIUS = 58;
-/** The eggshell is a little larger than the shield of dew: both can be there together. */
-const EGGSHELL_RADIUS = 66;
+/**
+ * The flight of the acorn cap: its radius, the place of the head over the middle of Seven, its speed to the side and up,
+ * its fall, its turns in radians per second, and how long it shows.
+ */
+const CAP = {
+  radius: 13,
+  head: 30,
+  speed: [260, 420],
+  fall: 1100,
+  turn: 13,
+  seconds: 0.95,
+} as const;
 /** The shield blinks in its last seconds, this many times per second. */
 const SHIELD_WARN = { seconds: 1.5, blinksPerSecond: 6 };
 /** The glow of the rush: its radius, and how fast it throbs. */
@@ -41,16 +51,19 @@ export function createBoostView(): BoostView {
   shield.name = "shield";
   // Over Seven: he is in the drop.
   shield.position.z = LAYER.player + 40;
-  const shellTexture = paintEggshell();
-  const shellMaterial = new MeshBasicMaterial({
-    map: shellTexture,
+  const capTexture = paintAcornCap();
+  const capMaterial = new MeshBasicMaterial({
+    map: capTexture,
     transparent: true,
     depthWrite: false,
   });
-  const eggshell = new Mesh(plane, shellMaterial);
-  eggshell.name = "eggshell";
-  // Under Seven, as he sits in it.
-  eggshell.position.z = LAYER.player - 15;
+  const cap = new Mesh(plane, capMaterial);
+  cap.name = "cap";
+  cap.position.z = LAYER.player + 45;
+  cap.visible = false;
+  /** The flight of the cap: the time since it left his head and the place of that, or null. */
+  let flight: { seconds: number; x: number; y: number; side: 1 | -1 } | null = null;
+  let hadCap = false;
   const glowTexture = createGlowTexture();
   const rushMaterial = new MeshBasicMaterial({
     map: glowTexture,
@@ -63,7 +76,7 @@ export function createBoostView(): BoostView {
   rush.name = "rush";
   // Under Seven.
   rush.position.z = LAYER.player - 20;
-  object.add(shield, eggshell, rush);
+  object.add(shield, cap, rush);
   let time = 0;
 
   return {
@@ -79,11 +92,25 @@ export function createBoostView(): BoostView {
       shield.scale.set(SHIELD_RADIUS * (1 + 0.03 * wobble), SHIELD_RADIUS * (1 - 0.03 * wobble), 1);
       shield.position.x = player.x;
       shield.position.y = player.y;
-      eggshell.visible = player.eggshell;
-      eggshell.scale.setScalar(EGGSHELL_RADIUS);
-      eggshell.rotation.z = Math.sin(time * 1.6) * 0.06;
-      eggshell.position.x = player.x;
-      eggshell.position.y = player.y;
+      // He lost the cap: it flies off to the side with more room, turns, and falls out of the picture.
+      // (A new game after he took it off in his gear is no hit.)
+      if (hadCap && !player.acorn && player.talismans.includes("acorn")) {
+        flight = { seconds: 0, x: player.x, y: player.y + CAP.head, side: player.x > 0 ? -1 : 1 };
+      }
+      hadCap = player.acorn;
+      if (flight !== null) {
+        flight.seconds += seconds;
+        const { seconds: since, side } = flight;
+        cap.position.x = flight.x + side * CAP.speed[0] * since;
+        cap.position.y = flight.y + CAP.speed[1] * since - (CAP.fall * since ** 2) / 2;
+        cap.rotation.z = -side * CAP.turn * since;
+        // It comes up to the camera first, then it falls down to the ground.
+        const part = Math.min(since / CAP.seconds, 1);
+        cap.scale.setScalar(CAP.radius * (1 + 0.7 * Math.sin(part * Math.PI) - 0.4 * part));
+        capMaterial.opacity = Math.min((1 - part) * 4, 1);
+        if (part >= 1) flight = null;
+      }
+      cap.visible = flight !== null;
       rush.visible = player.rushTicks > 0;
       const throb = 0.5 + 0.5 * Math.sin(time * RUSH.throbsPerSecond * 2 * Math.PI);
       rush.scale.setScalar(RUSH.radius * (0.9 + 0.15 * throb));
@@ -95,8 +122,8 @@ export function createBoostView(): BoostView {
       plane.dispose();
       shieldTexture.dispose();
       shieldMaterial.dispose();
-      shellTexture.dispose();
-      shellMaterial.dispose();
+      capTexture.dispose();
+      capMaterial.dispose();
       glowTexture.dispose();
       rushMaterial.dispose();
     },

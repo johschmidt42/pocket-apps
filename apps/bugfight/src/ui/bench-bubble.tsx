@@ -1,6 +1,9 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { ACTION_FONT } from "./action-font.ts";
 
+/** A text with more letters than this gets a smaller font: it fits the bubble in both languages. */
+const LONG_TEXT = 130;
+
 /**
  * The bubble at the top of the workbench: the words of the mechanic, or what the thing under the pointer does. It has one
  * fixed place and size: the tags stay small, and nothing covers the other things. Its tail goes in a bow from its bottom
@@ -16,7 +19,7 @@ export function BenchBubble({ name, text }: { name: string | null; text: string 
             {name}
           </span>
         )}
-        <span>{text}</span>
+        <span className={cn(text.length > LONG_TEXT && "text-[1.06cqw]")}>{text}</span>
       </p>
       {/* 10 units are 1 cqw. The fill covers the line of the bubble where the tail starts. */}
       <svg

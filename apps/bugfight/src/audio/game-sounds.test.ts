@@ -1,5 +1,6 @@
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import { describe, expect, it, vi } from "vitest";
+import type { SceneName } from "../content/scenes.ts";
 import { SOUNDS } from "../content/sounds.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { BOSS_CHOICES, BOSS_WAVES, WAVES } from "../content/waves.ts";
@@ -43,6 +44,7 @@ function setup(settings: SoundSettings = DEFAULT_SOUND_SETTINGS) {
         state,
         screen: "playing",
         scene: "garden",
+        variation: 0,
         bossBlast: false,
         levelUnlocked: false,
         ended: false,
@@ -195,6 +197,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "playing",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -232,6 +235,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "playing",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -246,6 +250,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "paused",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -265,6 +270,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "playing",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -283,6 +289,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "playing",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -292,6 +299,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "paused",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -325,6 +333,35 @@ describe("the sounds of the game", () => {
     expect(bass!.volume).toBeCloseTo(SOUNDS.powerThump.a.volume);
   });
 
+  it("plays the next variation of the fight music after each workshop, and the last one stays", () => {
+    const { sustain, frame, state } = setup({ candidates: {}, varied: false });
+    const musicAt = (scene: SceneName, variation: number) => {
+      sustain.mockClear();
+      frame({
+        events: [],
+        state,
+        screen: "playing",
+        scene,
+        variation,
+        bossBlast: false,
+        levelUnlocked: false,
+        ended: false,
+      });
+      return sustain.mock.calls
+        .filter(([sound, level]) => sound.bus === "music" && level > 0)
+        .map(([sound]) => sound);
+    };
+    expect([0, 1, 2, 3].map((variation) => musicAt("antnest", variation))).toEqual([
+      [SOUNDS.musicAntnest.a],
+      [SOUNDS.musicAntnestDeep.a],
+      [SOUNDS.musicAntnestAlarm.a],
+      [SOUNDS.musicAntnestAlarm.a],
+    ]);
+    expect(musicAt("forest", 2)).toEqual([SOUNDS.musicForestWild.a]);
+    // A place with one piece only plays it in each level.
+    expect(musicAt("pond", 2)).toEqual([SOUNDS.musicPond.a]);
+  });
+
   it("plays the epic explosion in the picture in which a dead boss bursts", () => {
     const { play, frame, state } = setup({ candidates: {}, varied: true });
     frame({
@@ -332,6 +369,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "playing",
       scene: "garden",
+      variation: 0,
       bossBlast: true,
       levelUnlocked: false,
       ended: false,
@@ -348,6 +386,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "title",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -360,6 +399,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "campaign",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -370,6 +410,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "playing",
       scene: "pond",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -388,6 +429,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "playing",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -404,6 +446,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "playing",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -414,6 +457,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "won",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -431,6 +475,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "playing",
       scene: "forest",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -462,6 +507,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "playing",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -479,6 +525,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "playing",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -507,6 +554,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "campaign",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: true,
       ended: false,
@@ -518,6 +566,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "campaign",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: true,
@@ -578,6 +627,7 @@ describe("the sounds of the game", () => {
         state,
         screen: "playing",
         scene: "antnest",
+        variation: 0,
         bossBlast: false,
         levelUnlocked: false,
         ended: false,
@@ -604,6 +654,7 @@ describe("the sounds of the game", () => {
         state,
         screen: "playing",
         scene: "forest",
+        variation: 0,
         bossBlast: false,
         levelUnlocked: false,
         ended: false,
@@ -640,6 +691,7 @@ describe("the sounds of the game", () => {
         state,
         screen: "playing",
         scene: "garden",
+        variation: 0,
         bossBlast: false,
         levelUnlocked: false,
         ended: false,
@@ -659,6 +711,7 @@ describe("the sounds of the game", () => {
       state,
       screen: "playing",
       scene: "garden",
+      variation: 0,
       bossBlast: false,
       levelUnlocked: false,
       ended: false,
@@ -675,6 +728,7 @@ describe("the sounds of the game", () => {
         state,
         screen: "playing",
         scene: "garden",
+        variation: 0,
         bossBlast: false,
         levelUnlocked: false,
         ended: false,

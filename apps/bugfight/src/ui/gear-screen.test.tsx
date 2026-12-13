@@ -55,5 +55,12 @@ it("says what the thing under the pointer does, and else how many talismans Seve
 
 it("names the number of places when Seven can wear more talismans", () => {
   gear({ ...PROGRESS, talismans: { ...PROGRESS.talismans, places: 2 } });
-  expect(screen.getByText("You wear 2 talismans.")).toBeVisible();
+  expect(screen.getByText(/^You wear 2 talismans at a time\./)).toBeVisible();
+  expect(screen.getByRole("img", { name: /^Talismans: .* of 2 in use\)$/ })).toBeInTheDocument();
+});
+
+it("changes between the two ways of a fork with the coin between them", async () => {
+  const { onWear } = gear();
+  await userEvent.setup().click(screen.getByRole("button", { name: "Change to: Piercing stones" }));
+  expect(onWear).toHaveBeenCalledExactlyOnceWith("pierce");
 });

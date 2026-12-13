@@ -37,6 +37,8 @@ import {
   openParts,
   partOf,
   progressAfterSkip,
+  SKIP_POLLEN,
+  workshopsBefore,
   canSkipTutorial,
   progressAfterWin,
   progressBefore,
@@ -386,14 +388,47 @@ describe("the campaign", () => {
     };
     expect(canSkipTutorial(before)).toBe(true);
     const after = progressAfterSkip(before);
-    // He starts chapter 1 with all spots, as after the boss of the tutorial.
+    // He starts chapter 1 with all spots, as after the boss of the tutorial, and with pollen for a first upgrade.
     expect(after).toEqual({
       ...before,
       cleared: progressBefore("fork-workshop").cleared,
+      pollen: SKIP_POLLEN,
       spots: 7,
     });
+    // More pollen than that stay.
+    expect(progressAfterSkip({ ...before, pollen: 64 }).pollen).toBe(64);
     expect(nextLevel(after)?.id).toBe("fork-workshop");
     expect(canSkipTutorial(after)).toBe(false);
+  });
+
+  it("gives the levels after each workshop of a chapter the next variation of the music", () => {
+    const turns = CAMPAIGN.flatMap(({ levels }) =>
+      levels
+        .filter(({ kind }) => kind === "waves" || kind === "hazard")
+        .map((level) => [level.id, workshopsBefore(level)]),
+    );
+    expect(Object.fromEntries(turns)).toEqual({
+      rain: 0,
+      "nest-entrance": 0,
+      tunnels: 0,
+      "nuptial-flight": 0,
+      storerooms: 1,
+      "honey-chamber": 1,
+      "fungus-garden": 1,
+      "crumbling-roof": 2,
+      flood: 2,
+      "brood-chambers": 2,
+      "forest-edge": 0,
+      "dead-wood": 0,
+      puffballs: 0,
+      "leaf-road": 0,
+      "mushroom-glade": 1,
+      "egg-thieves": 1,
+      "spider-thicket": 1,
+      "leaf-litter": 2,
+      "ball-rollers": 2,
+      "old-oak": 2,
+    });
   });
 
   it("counts a won level one time, and adds its pollen and its bonus; a replay gives only what is new", () => {

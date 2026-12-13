@@ -376,6 +376,23 @@ the night grew louder over their piece: `loudnorm=I=-16:LRA=1` (cave) and `LRA=3
 | `musicAntnestDark-*` | 1     | `loop-musicAntnestDark-1` | Menacing marching action music for a hand-drawn cartoon shoot em up with insects deep inside an underground ant nest, heavy war drums and a relentless snare march, low brass and tuba in a minor key, a grim army of ants on the move, tense and threatening but still a cartoon, driving, steady tempo, instrumental, no vocals   |
 | `musicNightDark-*`   | 1     | `loop-musicNightDark-1`   | Eerie dark action music for a hand-drawn cartoon shoot em up with insects in a garden at night, a minor key celesta and music box melody, low string tremolo, deep soft drums and a pulsing bass, mysterious and threatening but magical, driving, steady tempo, instrumental, no vocals                                            |
 
+### The variations after a workshop (2026-12-13)
+
+The user's wish of 2026-12-13: after each workshop of a chapter, the music of the levels is a variation
+(`FIGHT_VARIATIONS` in `src/audio/game-sounds.ts`). The first levels of a chapter have the piece of the place. The fork
+workshop at the start of a chapter does not count. The take with the smaller loudness range is in the game, at −34 LUFS.
+
+The way to a variation is a description: the tempo of the piece and its family of style, but other instruments and
+another mood. The reference of the Music API (`conditioning_ref` with the old piece) gave near copies, also at its lowest
+strength. Thus it is not in use.
+
+| Files                 | Takes | Game                       | Prompt                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------- | ----- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `musicAntnestDeep-*`  | 2     | `loop-musicAntnestDeep-2`  | Variation of an action music for a hand-drawn cartoon shoot em up with insects inside a dark underground ant nest, 107 bpm, minor key, sneaky groove deeper in the nest, low pizzicato strings, hollow log drums, marimba runs, contrabassoon and muted brass, dark and earthy but playful, driving, steady tempo, full energy from the first second with no quiet parts, instrumental, no vocals       |
+| `musicAntnestAlarm-*` | 2     | `loop-musicAntnestAlarm-2` | Variation of an action music for a hand-drawn cartoon shoot em up with insects inside a dark underground ant nest, 107 bpm, minor key, alarm in the nest, rushing low string ostinato, heavy war drums and toms, rattling shakers, stabbing trombones and a dark choir pad, urgent and dangerous, driving, steady tempo, full energy from the first second with no quiet parts, instrumental, no vocals |
+| `musicForestDeep-*`   | 2     | `loop-musicForestDeep-1`   | Variation of a lively Celtic action music for a hand-drawn cartoon shoot em up with insects on the floor of a shady forest, 140 bpm, deeper in a misty mushroom glade, plucked harp, low whistle, bass clarinet, frame drum and wooden percussion, mysterious minor key, playful, driving, steady tempo, full energy from the first second with no quiet parts, instrumental, no vocals                 |
+| `musicForestWild-*`   | 2     | `loop-musicForestWild-2`   | Variation of a lively Celtic action music for a hand-drawn cartoon shoot em up with insects on the floor of a shady forest, 140 bpm, a wild chase through dry autumn leaves, fast fiddles, bagpipe drone, big bodhran and stomps, accordion and a hunting horn, bold and breathless, driving, steady tempo, full energy from the first second with no quiet parts, instrumental, no vocals              |
+
 ### The music of the bosses (2026-12-13)
 
 The user's wish of 2026-12-12: each boss has its own battle music. `musicBoss` stays the music of the big caterpillar.
@@ -787,11 +804,12 @@ The sounds of the second mini boss of chapter 2. The loop is made with `make-loo
 
 ## Prompts of the talismans and the paint (2026-12-13)
 
-| Files             | Seconds | Style | Take in the game        | Prompt                                                                                                                  |
-| ----------------- | ------- | ----- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `eggshellBreak-*` | 0.8     | play  | 1 (2 and 3: candidates) | A thin eggshell around a small bug cracks and bursts into pieces, a crisp dry crunch with small shards falling, cartoon |
-| `sevenPainted-*`  | 0.8     | ui    | 1 (2 and 3: candidates) | A quick wet brush stroke of paint with a small happy splat, playful cartoon                                             |
-| `talismanWorn-*`  | 0.7     | ui    | 1 (2 and 3: candidates) | A small wooden and metal charm is hung on a ring, a short soft clink with a warm magic shimmer, cartoon                 |
+| Files             | Seconds | Style | Take in the game                   | Prompt                                                                                                                           |
+| ----------------- | ------- | ----- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `acornBreak-*`    | 0.8     | play  | 1 and 2 (3 is too short)           | A hard hit knocks a small wooden acorn cap off a head, a hollow wooden knock, then it whirls away through the air, funny cartoon |
+| `eggshellBreak-*` | 0.8     | play  | none: the acorn cap took its place | A thin eggshell around a small bug cracks and bursts into pieces, a crisp dry crunch with small shards falling, cartoon          |
+| `sevenPainted-*`  | 0.8     | ui    | 1 (2 and 3: candidates)            | A quick wet brush stroke of paint with a small happy splat, playful cartoon                                                      |
+| `talismanWorn-*`  | 0.7     | ui    | 1 (2 and 3: candidates)            | A small wooden and metal charm is hung on a ring, a short soft clink with a warm magic shimmer, cartoon                          |
 
 ## The wingbeat of the insects (2026-12-03)
 

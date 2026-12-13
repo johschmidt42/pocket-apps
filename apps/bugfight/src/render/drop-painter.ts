@@ -25,62 +25,60 @@ function texture(paint: (context: Context) => void): CanvasTexture {
   return result;
 }
 
-/** The speckles of the eggshell: their angle, their way from the middle (part of the radius) and their size. */
-const SPECKLES = Array.from({ length: 34 }, (_, index) => ({
-  angle: index * 2.4,
-  way: 0.72 + 0.2 * ((index * 7) % 10) * 0.1,
-  size: 1 + ((index * 3) % 4) * 0.7,
-}));
-
-/**
- * The eggshell around Seven (a talisman), seen from above: a broken half of an egg. Its inner edge runs in a zigzag,
- * and in its middle it is open: Seven shows.
- */
-export function paintEggshell(): CanvasTexture {
+/** The cap of an acorn, seen from above: it flies off the head of Seven at a hit (a talisman). */
+export function paintAcornCap(): CanvasTexture {
   return texture((context) => {
     const middle = SIZE / 2;
-    const radius = SIZE / 2 - 5;
-    const light = context.createRadialGradient(
+    const radius = SIZE / 2 - 6;
+    const bowl = context.createRadialGradient(
       middle * 0.75,
       middle * 0.7,
-      radius * 0.5,
+      radius * 0.1,
       middle,
       middle,
       radius,
     );
-    light.addColorStop(0, "#fffaf0");
-    light.addColorStop(0.7, "#f1e3c2");
-    light.addColorStop(1, "#b89763");
-    context.fillStyle = light;
-    context.strokeStyle = "#5a3f22";
-    context.lineWidth = 2.5;
-    context.lineJoin = "round";
+    bowl.addColorStop(0, "#c8924f");
+    bowl.addColorStop(0.75, "#96652f");
+    bowl.addColorStop(1, "#6d441c");
+    context.fillStyle = bowl;
+    context.strokeStyle = "#2a1608";
+    context.lineWidth = 5;
     context.beginPath();
     context.arc(middle, middle, radius, 0, Math.PI * 2);
-    // The inner edge, in the other direction: the middle stays open.
-    for (let tooth = 30; tooth >= 0; tooth--) {
-      const angle = (tooth / 30) * Math.PI * 2;
-      const way = radius * (tooth % 2 === 0 ? 0.78 : 0.64);
-      const x = middle + Math.cos(angle) * way;
-      const y = middle + Math.sin(angle) * way;
-      if (tooth === 30) context.moveTo(x, y);
-      else context.lineTo(x, y);
-    }
-    context.closePath();
-    context.fill("evenodd");
+    context.fill();
     context.stroke();
-    context.fillStyle = "rgba(122, 86, 48, 0.75)";
-    for (const { angle, way, size } of SPECKLES) {
-      context.beginPath();
-      context.arc(
-        middle + Math.cos(angle) * radius * way,
-        middle + Math.sin(angle) * radius * way,
-        size,
-        0,
-        Math.PI * 2,
-      );
-      context.fill();
+    // The scales lie in rings, as on a fir cone.
+    context.strokeStyle = "rgba(62, 34, 12, 0.7)";
+    context.lineWidth = 2.5;
+    for (const [ring, count] of [14, 11, 8].entries()) {
+      const way = radius * (0.8 - ring * 0.23);
+      for (let index = 0; index < count; index++) {
+        const angle = ((index + (ring % 2) / 2) / count) * Math.PI * 2;
+        context.beginPath();
+        context.arc(
+          middle + Math.cos(angle) * way,
+          middle + Math.sin(angle) * way,
+          radius * 0.15,
+          angle - Math.PI / 2,
+          angle + Math.PI / 2,
+        );
+        context.stroke();
+      }
     }
+    // The stem.
+    context.strokeStyle = "#4a2c10";
+    context.lineWidth = radius * 0.17;
+    context.lineCap = "round";
+    context.beginPath();
+    context.moveTo(middle, middle);
+    context.quadraticCurveTo(
+      middle + radius * 0.1,
+      middle - radius * 0.2,
+      middle + radius * 0.3,
+      middle - radius * 0.24,
+    );
+    context.stroke();
   });
 }
 

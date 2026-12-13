@@ -47,7 +47,7 @@ export function blastOf({ upgrades }: Pick<Player, "upgrades">): { size: number;
 /**
  * Gives Seven his gear at the start of a level of the campaign: the upgrades (his fire power starts higher, his
  * magazines hold more rounds and start full), the steps of the ways that he uses, his special weapons with all their
- * charges, and his talismans. The eggshell is whole again in each level.
+ * charges, and his talismans. The acorn cap is back in each level.
  */
 export function equip(state: GameState, gear: Gear): void {
   const { player } = state;
@@ -57,7 +57,7 @@ export function equip(state: GameState, gear: Gear): void {
   player.coreStep = stepAt(forks, ways, STONE_FORK);
   player.barrelStep = stepAt(forks, ways, BARREL_FORK);
   player.talismans = talismans.worn;
-  player.eggshell = talismans.worn.includes("eggshell");
+  player.acorn = talismans.worn.includes("acorn");
   const charges = fullCharges(player);
   const [first = DEFAULT_SPECIAL, ...others] = specials.worn;
   player.special = first;

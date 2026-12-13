@@ -11,9 +11,11 @@ import { BenchHead } from "./bench-head.tsx";
 import { BenchThing } from "./bench-thing.tsx";
 import { BenchZones } from "./bench-zones.tsx";
 import { DoneMark } from "./done-mark.tsx";
+import { TalismanSockets } from "./talisman-sockets.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
 import { wayText } from "./way-text.ts";
+import { WayCoins, WayPatches } from "./way-pairs.tsx";
 import { WeaponGauges } from "./weapon-gauges.tsx";
 
 /**
@@ -41,10 +43,8 @@ export function GearScreen({
   const [shown, setShown] = useState<GearItem | null>(null);
   const gear = gearOf(progress);
   const worn = new Set(gear.filter((one) => one.worn).map(({ item }) => item));
-  const things = placed(
-    gear.map(({ item }) => item),
-    "gear",
-  );
+  const items = gear.map(({ item }) => item);
+  const things = placed(items, "gear");
   /** What a thing does: a way does it at the step that Seven has. */
   const textOf = (item: GearItem) =>
     isOneOf(FORK_WAYS, item)
@@ -53,7 +53,8 @@ export function GearScreen({
   return (
     <section className="absolute inset-0">
       <BenchHead title={texts.gear} hint={null} line={texts.gearHint} />
-      <BenchZones items={things.map(({ item }) => item)} layout="gear" />
+      <BenchZones items={items} layout="gear" />
+      <WayPatches items={items} layout="gear" />
       <WeaponGauges progress={progress} most={highest} />
       <BenchBubble
         name={shown === null ? null : texts.itemNames[shown]}
@@ -88,6 +89,10 @@ export function GearScreen({
           );
         })}
       </ul>
+      <WayCoins items={items} layout="gear" progress={progress} onWear={onWear} />
+      <div className="absolute top-[43.2%] right-[1.6%]">
+        <TalismanSockets talismans={progress.talismans} named={false} />
+      </div>
       <div className="absolute bottom-[2cqw] left-[38%] -translate-x-1/2">
         <ActionButton main sound="uiBack" onClick={onBack}>
           {texts.back}

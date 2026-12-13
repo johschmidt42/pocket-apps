@@ -140,8 +140,8 @@ export type Player = {
   rushTicks: number;
   /** The talismans that he wears (`content/talismans.ts`). None in the free play. */
   talismans: readonly Talisman[];
-  /** True while the eggshell (the talisman) is whole: it takes the next hit. */
-  eggshell: boolean;
+  /** True while he wears the acorn cap (the talisman): it takes the next hit. */
+  acorn: boolean;
 };
 
 /** A special weapon that Seven carries and does not use now, with its charges. */
@@ -2306,7 +2306,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       shieldTicks: 0,
       rushTicks: 0,
       talismans: [],
-      eggshell: false,
+      acorn: false,
     },
     puffs: [],
     seeds: [],

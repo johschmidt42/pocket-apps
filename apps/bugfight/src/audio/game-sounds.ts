@@ -77,6 +77,8 @@ export type SoundFrame = {
   screen: Screen;
   /** The place of the game: its sound lasts under the music. */
   scene: SceneName;
+  /** The variation of the music of the fight (`FIGHT_VARIATIONS`): 0 is the piece of the place itself. */
+  variation: number;
   /** True in the picture in which a dead boss bursts: its big blast, about 2 s after its death (`BOSS_DEATH`). */
   bossBlast: boolean;
   /** True in the first picture of the map after a won level that opened a new level. */
@@ -275,8 +277,12 @@ const LASTING = [
   "musicGreenhouse",
   "musicCellar",
   "musicAntnest",
+  "musicAntnestDeep",
+  "musicAntnestAlarm",
   "musicPicnic",
   "musicForest",
+  "musicForestDeep",
+  "musicForestWild",
   "musicCave",
   "musicNight",
   "musicBoss",
@@ -358,6 +364,23 @@ const FIGHT_MUSIC = {
   night: "musicNight",
 } as const satisfies Record<SceneName, SoundName>;
 
+/**
+ * The variations of the music of a place, in their order: after each workshop of a chapter, the levels get the next one
+ * (the user's wish, 2026-12-13). The last one stays for all later levels.
+ */
+const FIGHT_VARIATIONS = {
+  antnest: ["musicAntnestDeep", "musicAntnestAlarm"],
+  forest: ["musicForestDeep", "musicForestWild"],
+} as const satisfies Partial<Record<SceneName, readonly SoundName[]>>;
+
+/** The piece of the fight at a place, in this variation. */
+function fightMusic(scene: SceneName, variation: number): SoundName {
+  const variations: readonly SoundName[] =
+    scene === "antnest" || scene === "forest" ? FIGHT_VARIATIONS[scene] : [];
+  const pieces = [FIGHT_MUSIC[scene], ...variations];
+  return pieces[Math.min(variation, pieces.length - 1)] ?? FIGHT_MUSIC[scene];
+}
+
 /** The music of the fight with each boss (the user's wish, 2026-12-12: each boss has its own battle music). */
 const BOSS_MUSIC = {
   bigcaterpillar: "musicBoss",
@@ -403,7 +426,12 @@ const MUSIC_FADE = 0.8;
  * The music of a picture, and its level. The game over ends the music: the victory or the defeat plays. `null`: no
  * music.
  */
-function musicOf(state: GameState, screen: Screen, scene: SceneName): [SoundName, number] | null {
+function musicOf(
+  state: GameState,
+  screen: Screen,
+  scene: SceneName,
+  variation: number,
+): [SoundName, number] | null {
   const piece = MUSIC_OF[screen];
   if (piece === null || (piece === "fight" && state.over !== null)) return null;
   const level = screen === "paused" ? PAUSED_MUSIC : 1;
@@ -412,7 +440,7 @@ function musicOf(state: GameState, screen: Screen, scene: SceneName): [SoundName
   if (state.wave.rain !== undefined) return ["musicRain", level];
   // (A crumbling roof keeps the music of the fight.)
   const boss = state.enemies.find(isBoss);
-  if (boss === undefined) return [FIGHT_MUSIC[scene], level];
+  if (boss === undefined) return [fightMusic(scene, variation), level];
   return [BOSS_MUSIC[boss.kind], level];
 }
 
@@ -420,6 +448,7 @@ const MUSIC = [
   "musicMenu",
   "musicMap",
   ...Object.values(FIGHT_MUSIC),
+  ...Object.values(FIGHT_VARIATIONS).flat(),
   ...Object.values(BOSS_MUSIC),
   "musicRain",
 ] as const;
@@ -448,9 +477,14 @@ function groupLevel(count: number, full: number): number {
  * The level of each lasting sound in a picture, from 0 (silent) to 1; a sound without an entry is silent. The sounds of
  * the game last while the game runs, the music follows the screen, and the place sounds in the game and in the pause.
  */
-function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<SoundName, number> {
+function levelsOf(
+  state: GameState,
+  screen: Screen,
+  scene: SceneName,
+  variation: number,
+): Map<SoundName, number> {
   const levels = new Map<SoundName, number>();
-  const music = musicOf(state, screen, scene);
+  const music = musicOf(state, screen, scene, variation);
   if (music !== null) levels.set(...music);
   // In a shower of rain and in the storm of a boss, the sound of the place and of its fliers fades with the clouds,
   // and the sound of the rain comes.
@@ -510,9 +544,9 @@ export function createGameSounds(
   /** The sound that each lasting sound played last: a new choice in the debug panel silences the old one. */
   const lastLasting = new Map<SoundName, Sound>();
   const watch = createWatcher();
-  return ({ events, state, screen, scene, bossBlast, levelUnlocked, ended }) => {
+  return ({ events, state, screen, scene, variation, bossBlast, levelUnlocked, ended }) => {
     const current = settings();
-    const levels = ended ? new Map<SoundName, number>() : levelsOf(state, screen, scene);
+    const levels = ended ? new Map<SoundName, number>() : levelsOf(state, screen, scene, variation);
     for (const name of LASTING) {
       const sound = soundOf(name, candidateIn(current, name));
       const before = lastLasting.get(name);

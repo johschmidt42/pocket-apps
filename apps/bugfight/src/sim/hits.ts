@@ -236,7 +236,7 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
       return [seed];
     case "splitter":
       events.push({ type: "seed-split", x: seed.x, y: seed.y });
-      return splintersOf(seed, enemy.id, state.player.coreStep);
+      return splintersOf(seed, enemy.id, state.player.coreStep, state.enemies);
     // A chili stone sets a living enemy on fire, a resin stone sticks it.
     case "chili":
       if (enemy.hitPoints > 0 && ignite(state, enemy, seed.damage)) {
@@ -518,10 +518,10 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   if (drop !== -1) state.drops.splice(drop, 1);
   player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);
   player.stink = 0;
-  // The eggshell (a talisman) takes the first hit of the level, and breaks: Seven loses nothing.
-  if (player.eggshell) {
-    player.eggshell = false;
-    events.push({ type: "eggshell-broken", x: player.x, y: player.y });
+  // The acorn cap (a talisman) takes the first hit of the level, and flies off: Seven loses nothing.
+  if (player.acorn) {
+    player.acorn = false;
+    events.push({ type: "acorn-broken", x: player.x, y: player.y });
     return;
   }
   // A hit costs only spots. The fire power stays: the user does not want to lose a level.

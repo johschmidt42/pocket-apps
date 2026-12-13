@@ -3,7 +3,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { Lock } from "lucide-react";
 import { useState } from "react";
 import type { WorkshopGreeting } from "../content/campaign.ts";
-import { FORK_WAYS, FORKS, wayAt } from "../content/forks.ts";
+import { FORK_WAYS, FORKS, forkOf, wayAt } from "../content/forks.ts";
 import { PLAYER } from "../content/tuning.ts";
 import {
   canBuy,
@@ -16,7 +16,7 @@ import { placed } from "../render/bench-places.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { PaintPots } from "./paint-pots.tsx";
 import { SevenGear } from "./seven-gear.tsx";
-import { gearOf, isGearItem, type GearItem } from "../content/gear.ts";
+import { isGearItem, type GearItem } from "../content/gear.ts";
 import { PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
@@ -28,6 +28,7 @@ import { DoneMark } from "./done-mark.tsx";
 import { JarPicture } from "./jar-picture.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
+import { WayCoins, WayPatches } from "./way-pairs.tsx";
 import { wayText } from "./way-text.ts";
 import { WeaponGauges } from "./weapon-gauges.tsx";
 
@@ -38,7 +39,7 @@ import { WeaponGauges } from "./weapon-gauges.tsx";
 const CONTINUE_AFTER_MS = 700;
 
 /** The look of an offer on the bench. */
-function lookOf({ state }: Offer): ThingLook {
+function lookOf({ state }: Offer, used: boolean): ThingLook {
   switch (state.kind) {
     case "price":
       return state.missing === 0 ? "open" : "poor";
@@ -46,7 +47,7 @@ function lookOf({ state }: Offer): ThingLook {
       return state.worn ? "worn" : "done";
     case "most":
     case "all":
-      return "done";
+      return used ? "worn" : "done";
   }
 }
 
@@ -56,10 +57,26 @@ function allText({ item, steps }: Offer, texts: ReturnType<typeof useTexts>): st
   return steps === null ? texts.owned : texts.fullyUpgraded;
 }
 
+/** A thing that Seven owns and does not use: a click uses it. */
+function UseMark() {
+  const texts = useTexts();
+  return (
+    <>
+      <DoneMark>{texts.owned}</DoneMark>
+      <span className="rounded-full bg-[#ffd84a] px-[0.8cqw] py-[0.1cqw] text-[#2a1405]">
+        {texts.wear}
+      </span>
+    </>
+  );
+}
+
 /** The line about the state of an offer on its tag: its price, what Seven lacks, or why there is nothing to buy. */
-function StateLine({ offer }: { offer: Offer }) {
+function StateLine({ offer, used, idle }: { offer: Offer; used: boolean; idle: boolean }) {
   const { state } = offer;
   const texts = useTexts();
+  // A way of a fork without a step for sale: only this counts, if Seven uses it (the locks say that more comes later).
+  if (used && state.kind !== "price") return <DoneMark>{texts.worn}</DoneMark>;
+  if (idle) return <UseMark />;
   switch (state.kind) {
     case "price":
       return state.missing === 0 ? (
@@ -82,16 +99,7 @@ function StateLine({ offer }: { offer: Offer }) {
         </span>
       );
     case "owned":
-      return state.worn ? (
-        <DoneMark>{texts.worn}</DoneMark>
-      ) : (
-        <>
-          <DoneMark>{texts.owned}</DoneMark>
-          <span className="rounded-full bg-[#ffd84a] px-[0.8cqw] py-[0.1cqw] text-[#2a1405]">
-            {texts.wear}
-          </span>
-        </>
-      );
+      return state.worn ? <DoneMark>{texts.worn}</DoneMark> : <UseMark />;
     case "all":
       return <DoneMark>{allText(offer, texts)}</DoneMark>;
   }
@@ -153,12 +161,14 @@ export function WorkshopScreen({
     if (item === "spot") {
       return `${texts.itemTexts.spot} ${texts.spotsOwned(progress.spots, PLAYER.spots)}.`;
     }
-    if (isOneOf(FORK_WAYS, item) && steps !== null && steps.has > 0) {
-      return state.kind === "price"
+    if (!isOneOf(FORK_WAYS, item) || steps === null) return texts.itemTexts[item];
+    const text =
+      steps.has > 0 && state.kind === "price"
         ? texts.nextStep(wayText(texts, item, steps.has + 1))
         : wayText(texts, item, steps.has);
-    }
-    return texts.itemTexts[item];
+    // He can own both ways of a fork, but he uses only one of them at a time.
+    const now = wayAt(progress.forks, forkOf(item));
+    return now === null || now === item ? text : `${text} ${texts.oneOfTwo(texts.itemNames[now])}`;
   };
   const labelOf = (offer: Offer): string => {
     const { item, steps, state } = offer;
@@ -170,16 +180,22 @@ export function WorkshopScreen({
           ? texts.buyOffer(name, text, state.price)
           : `${name}: ${text} ${texts.pollenPrice(state.price)}. ${texts.pollenMissing(state.missing)}`;
       case "most":
-        return `${name}: ${texts.moreLater}`;
+        return idle(offer) ? texts.wearItem(name, text) : `${name}: ${texts.moreLater}`;
       case "owned":
         return state.worn ? `${name}: ${texts.worn}` : texts.wearItem(name, text);
       case "all":
-        return `${name}: ${allText(offer, texts)}`;
+        return idle(offer) ? texts.wearItem(name, text) : `${name}: ${allText(offer, texts)}`;
     }
   };
 
   /** True for the way of a fork that Seven uses now: he can own both ways. */
   const used = ({ item }: Offer) => FORKS.some((fork) => wayAt(progress.forks, fork) === item);
+  /** True for a way that he owns and does not use, without a step for sale: a click uses it. */
+  const idle = (offer: Offer) =>
+    isOneOf(FORK_WAYS, offer.item) &&
+    (offer.steps?.has ?? 0) > 0 &&
+    offer.state.kind !== "price" &&
+    !used(offer);
 
   /** The prices of all things that are still for sale. The jar is full when Seven can buy the dearest one. */
   const prices = offers.flatMap(({ state }) => (state.kind === "price" ? [state.price] : []));
@@ -213,6 +229,7 @@ export function WorkshopScreen({
         </p>
       </BenchHead>
       <BenchZones items={items} layout="shop" />
+      <WayPatches items={items} layout="shop" />
       <WeaponGauges
         progress={progress}
         most={highest}
@@ -237,7 +254,7 @@ export function WorkshopScreen({
               place={place}
               name={texts.itemNames[item]}
               label={labelOf(offer)}
-              look={lookOf(offer)}
+              look={lookOf(offer, used(offer))}
               steps={offer.steps}
               used={used(offer)}
               onPick={
@@ -247,7 +264,7 @@ export function WorkshopScreen({
                       setBought(true);
                       onBuy(item);
                     }
-                  : state.kind === "owned" && !state.worn && isGearItem(item)
+                  : isGearItem(item) && ((state.kind === "owned" && !state.worn) || idle(offer))
                     ? () => {
                         play("talismanWorn");
                         onWear(item);
@@ -259,12 +276,18 @@ export function WorkshopScreen({
                 onHover(on ? item : null);
               }}
             >
-              <StateLine offer={offer} />
+              <StateLine offer={offer} used={used(offer)} idle={idle(offer)} />
             </BenchThing>
           );
         })}
       </ul>
-      {gearOf(progress).length > 1 && <SevenGear worn={progress.talismans.worn} onGear={onGear} />}
+      <WayCoins items={items} layout="shop" progress={progress} onWear={onWear} />
+      {/* The workshop of the tutorial sells only spots: Seven has no gear yet. */}
+      {shop.stock.talismans.length > 0 && (
+        <div className="absolute top-[44.2%] left-[90%] -translate-x-1/2">
+          <SevenGear talismans={progress.talismans} onGear={onGear} />
+        </div>
+      )}
       <PaintPots
         color={sevenColor}
         pollen={progress.pollen}

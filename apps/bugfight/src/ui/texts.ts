@@ -167,7 +167,7 @@ const ENGLISH = {
     sevenWings: "Seven's wings",
     pollen: "Pollen",
     upgradeBought: "Upgrade bought",
-    eggshellBreak: "Eggshell breaks",
+    acornBreak: "Acorn cap flies off",
     sevenPainted: "Seven painted",
     talismanWorn: "Talisman put on",
     dropSpot: "Drop: spot",
@@ -358,8 +358,12 @@ const ENGLISH = {
     musicGreenhouse: "Music: Greenhouse",
     musicCellar: "Music: Cellar",
     musicAntnest: "Music: Ant Nest",
+    musicAntnestDeep: "Music: Ant Nest, deeper",
+    musicAntnestAlarm: "Music: Ant Nest, alarm",
     musicPicnic: "Music: Picnic",
     musicForest: "Music: Forest Floor",
+    musicForestDeep: "Music: Forest Floor, deeper",
+    musicForestWild: "Music: Forest Floor, wild",
     musicCave: "Music: Cave",
     musicNight: "Music: Night",
     musicBoss: "Boss music: Big Caterpillar",
@@ -454,7 +458,7 @@ const ENGLISH = {
     sevenWings: "Seven's wings, all the time while the game runs.",
     pollen: "Seven collects pollen.",
     upgradeBought: "The player buys an upgrade in the workshop.",
-    eggshellBreak: "The eggshell (a talisman) takes a hit and breaks.",
+    acornBreak: "The acorn cap (a talisman) takes a hit and flies off.",
     sevenPainted: "Seven gets a new color or a new spot in the workshop.",
     talismanWorn: "Seven uses another talisman or another thing that he owns.",
     dropSpot: "Seven catches a bubble with a spot: a lost spot comes back.",
@@ -647,8 +651,12 @@ const ENGLISH = {
     musicGreenhouse: "The music of the fight at the greenhouse. In the pause it is quieter.",
     musicCellar: "The music of the fight at the cellar. In the pause it is quieter.",
     musicAntnest: "The music of the fight at the ant nest. In the pause it is quieter.",
+    musicAntnestDeep: "The music in the ant nest after the first workshop between the levels.",
+    musicAntnestAlarm: "The music in the ant nest after the second workshop between the levels.",
     musicPicnic: "The music of the fight at the picnic. In the pause it is quieter.",
     musicForest: "The music of the fight at the forest floor. In the pause it is quieter.",
+    musicForestDeep: "The music in the forest after the first workshop between the levels.",
+    musicForestWild: "The music in the forest after the second workshop between the levels.",
     musicCave: "The music of the fight at the cave. In the pause it is quieter.",
     musicNight: "The music of the fight at the night. In the pause it is quieter.",
     musicBoss:
@@ -1171,7 +1179,7 @@ const ENGLISH = {
     silk: "Silk Bomb",
     "special-place": "Double holster",
     pouch: "Pollen pouch",
-    eggshell: "Eggshell",
+    acorn: "Acorn cap",
     amber: "Amber",
     wing: "Dragonfly wing",
     clover: "Lucky clover",
@@ -1197,7 +1205,8 @@ const ENGLISH = {
     "special-place":
       "Carry two special weapons, each with its own charges. The mouse wheel or the key E changes between them.",
     pouch: "Each level that you win gives you 15 % more pollen.",
-    eggshell: "You start each level in an eggshell. It takes the first hit, then it breaks.",
+    acorn:
+      "A helmet. It takes the first hit of each level, then it flies off. In the next level you have it again.",
     amber:
       "A magnet: it pulls pollen and bubbles to you, from 2.4 times as far away as without it. You do not have to fly to each grain.",
     wing: "Your magazine fills again 30 % faster.",
@@ -1254,7 +1263,11 @@ const ENGLISH = {
   paintText: (pollen: number) => `I paint you in this color for ${String(pollen)} pollen.`,
   paintColor: (color: string, pollen: number) => `Color ${color}: ${String(pollen)} pollen`,
   /** The label at Seven in a workshop: the talisman that he wears. */
-  wornTalisman: (names: string[]) => `Talisman: ${names.length === 0 ? "none" : names.join(", ")}`,
+  wornTalismans: (names: string[], places: number) =>
+    `Talismans: ${names.length === 0 ? "none" : names.join(", ")} (${String(names.length)} of ${String(places)} in use)`,
+  /** The coin between the two ways of a fork that Seven owns, and the rule for a way that he does not use. */
+  swapWay: (name: string) => `Change to: ${name}`,
+  oneOfTwo: (name: string) => `Only one of the two at a time: it replaces ${name}.`,
   /** The gear of Seven, from the map and from a workshop: its button and heading, its hint, and the marks on the tags. */
   gear: "Gear",
   gearHint: "Click a thing to use it. Changing is free.",
@@ -1262,7 +1275,9 @@ const ENGLISH = {
   wear: "Use",
   wearItem: (name: string, text: string) => `${name}: ${text} Use it`,
   talismanPlaces: (places: number) =>
-    places === 1 ? "You wear one talisman at a time." : `You wear ${String(places)} talismans.`,
+    places === 1
+      ? "You wear one talisman at a time."
+      : `You wear ${String(places)} talismans at a time. One more takes the place of the oldest one.`,
   /** After a lost level of the campaign: the spots of the next try. */
   nextTrySpots: (spots: number) => `Your next try starts with ${String(spots)} spots.`,
   /** The bar at the top of a level of the campaign: the way to the goal, for a screen reader. */
@@ -1515,7 +1530,7 @@ const GERMAN: Texts = {
     sevenWings: "Flügel von Seven",
     pollen: "Pollen",
     upgradeBought: "Upgrade gekauft",
-    eggshellBreak: "Eierschale bricht",
+    acornBreak: "Eichelhut fliegt weg",
     sevenPainted: "Seven bemalt",
     talismanWorn: "Talisman angelegt",
     dropSpot: "Drop: Lebenspunkt",
@@ -1706,8 +1721,12 @@ const GERMAN: Texts = {
     musicGreenhouse: "Musik: Gewächshaus",
     musicCellar: "Musik: Keller",
     musicAntnest: "Musik: Ameisenbau",
+    musicAntnestDeep: "Musik: Ameisenbau, tiefer",
+    musicAntnestAlarm: "Musik: Ameisenbau, Alarm",
     musicPicnic: "Musik: Picknick",
     musicForest: "Musik: Waldboden",
+    musicForestDeep: "Musik: Waldboden, tiefer",
+    musicForestWild: "Musik: Waldboden, wild",
     musicCave: "Musik: Höhle",
     musicNight: "Musik: Nacht",
     musicBoss: "Boss-Musik: Große Raupe",
@@ -1801,7 +1820,7 @@ const GERMAN: Texts = {
     sevenWings: "Die Flügel von Seven, die ganze Zeit, solange das Spiel läuft.",
     pollen: "Seven sammelt Pollen.",
     upgradeBought: "Der Spieler kauft ein Upgrade in der Werkstatt.",
-    eggshellBreak: "Die Eierschale (ein Talisman) fängt einen Treffer ab und zerbricht.",
+    acornBreak: "Der Eichelhut (ein Talisman) fängt einen Treffer ab und fliegt weg.",
     sevenPainted: "Seven bekommt in der Werkstatt eine neue Farbe oder einen neuen Punkt.",
     talismanWorn: "Seven benutzt einen anderen Talisman oder ein anderes Ding, das ihm gehört.",
     dropSpot:
@@ -2004,8 +2023,12 @@ const GERMAN: Texts = {
     musicGreenhouse: "Die Musik im Kampf am Ort Gewächshaus. In der Pause ist sie leiser.",
     musicCellar: "Die Musik im Kampf am Ort Keller. In der Pause ist sie leiser.",
     musicAntnest: "Die Musik im Kampf am Ort Ameisenbau. In der Pause ist sie leiser.",
+    musicAntnestDeep: "Die Musik im Ameisenbau nach der ersten Werkstatt zwischen den Leveln.",
+    musicAntnestAlarm: "Die Musik im Ameisenbau nach der zweiten Werkstatt zwischen den Leveln.",
     musicPicnic: "Die Musik im Kampf am Ort Picknick. In der Pause ist sie leiser.",
     musicForest: "Die Musik im Kampf am Ort Waldboden. In der Pause ist sie leiser.",
+    musicForestDeep: "Die Musik im Wald nach der ersten Werkstatt zwischen den Leveln.",
+    musicForestWild: "Die Musik im Wald nach der zweiten Werkstatt zwischen den Leveln.",
     musicCave: "Die Musik im Kampf am Ort Höhle. In der Pause ist sie leiser.",
     musicNight: "Die Musik im Kampf am Ort Nacht. In der Pause ist sie leiser.",
     musicBoss:
@@ -2500,7 +2523,7 @@ const GERMAN: Texts = {
     silk: "Seidenbombe",
     "special-place": "Doppelholster",
     pouch: "Pollenbeutel",
-    eggshell: "Eierschale",
+    acorn: "Eichelhut",
     amber: "Bernstein",
     wing: "Libellenflügel",
     clover: "Glücksklee",
@@ -2526,8 +2549,8 @@ const GERMAN: Texts = {
     "special-place":
       "Trage zwei Spezialwaffen, jede mit eigenen Ladungen. Mit dem Mausrad oder der Taste E wechselst du.",
     pouch: "Jedes gewonnene Level gibt dir 15 % mehr Pollen.",
-    eggshell:
-      "Du startest jedes Level in einer Eierschale. Sie fängt den ersten Treffer ab und zerspringt.",
+    acorn:
+      "Ein Helm. Er fängt den ersten Treffer in jedem Level ab, dann fliegt er weg. Im nächsten Level hast du ihn wieder.",
     amber:
       "Ein Magnet: Er zieht Pollen und Blasen zu dir, 2,4-mal so weit wie sonst. Du musst nicht mehr zu jedem Korn hinfliegen.",
     wing: "Dein Magazin füllt sich 30 % schneller.",
@@ -2573,7 +2596,10 @@ const GERMAN: Texts = {
   paintTitle: (pollen) => `Neue Farbe: ${String(pollen)} Pollen`,
   paintText: (pollen) => `Für ${String(pollen)} Pollen male ich dich in dieser Farbe an.`,
   paintColor: (color, pollen) => `Farbe ${color}: ${String(pollen)} Pollen`,
-  wornTalisman: (names) => `Talisman: ${names.length === 0 ? "keiner" : names.join(", ")}`,
+  wornTalismans: (names, places) =>
+    `Talismane: ${names.length === 0 ? "keiner" : names.join(", ")} (${String(names.length)} von ${String(places)} im Einsatz)`,
+  swapWay: (name) => `Wechseln zu: ${name}`,
+  oneOfTwo: (name) => `Nur eins von beiden zur gleichen Zeit: ersetzt ${name}.`,
   gear: "Ausrüstung",
   gearHint: "Klick auf ein Ding, um es zu benutzen. Wechseln kostet nichts.",
   worn: "Im Einsatz",
@@ -2582,7 +2608,7 @@ const GERMAN: Texts = {
   talismanPlaces: (places) =>
     places === 1
       ? "Du trägst einen Talisman gleichzeitig."
-      : `Du trägst ${String(places)} Talismane.`,
+      : `Du trägst ${String(places)} Talismane gleichzeitig. Ein weiterer ersetzt den ältesten.`,
   nextTrySpots: (spots) => `Dein nächster Versuch beginnt mit ${String(spots)} Lebenspunkten.`,
   levelProgress: "Weg zum Ziel",
   pollenSummary: "Deine Pollen",

@@ -13,7 +13,7 @@ const STOCK: Stock = {
   waySteps: { core: 1, barrel: 0 },
   specials: ["silk"],
   specialPlaces: 1,
-  talismans: ["pouch", "eggshell"],
+  talismans: ["pouch", "acorn"],
 };
 
 /** What a test can change in the view of the workshop. */
@@ -106,11 +106,11 @@ it("tells the picture which thing is under the pointer or has the focus, and the
 
 it("names the pollen that Seven lacks for a thing, and a click on it buys nothing", async () => {
   const { calls } = workshop();
-  const shell = screen.getByRole("button", {
-    name: /^Eggshell: .* 200 pollen\. 45 too few$/,
+  const cap = screen.getByRole("button", {
+    name: /^Acorn cap: .* 200 pollen\. 45 too few$/,
   });
-  expect(shell).toHaveAttribute("aria-disabled", "true");
-  await userEvent.setup().click(shell);
+  expect(cap).toHaveAttribute("aria-disabled", "true");
+  await userEvent.setup().click(cap);
   expect(calls.onBuy).not.toHaveBeenCalled();
 });
 
@@ -164,11 +164,13 @@ it("sells a spot of Seven at its rising price", async () => {
 
 it("says which talisman Seven wears, puts another one on with a click, and opens his gear", async () => {
   const { calls } = workshop({
-    progress: { talismans: { owned: ["pouch", "eggshell"], worn: ["eggshell"], places: 1 } },
+    progress: { talismans: { owned: ["pouch", "acorn"], worn: ["acorn"], places: 1 } },
   });
   const user = userEvent.setup();
-  expect(screen.getByText("Talisman: Eggshell")).toBeVisible();
-  expect(screen.getByRole("button", { name: "Eggshell: In use" })).toHaveAttribute(
+  expect(
+    screen.getByRole("img", { name: "Talismans: Acorn cap (1 of 1 in use)" }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Acorn cap: In use" })).toHaveAttribute(
     "aria-disabled",
     "true",
   );
@@ -179,12 +181,26 @@ it("says which talisman Seven wears, puts another one on with a click, and opens
   expect(calls.onGear).toHaveBeenCalledOnce();
 });
 
-it("shows no gear of Seven before he owns more than his first weapon, and no talisman as none", () => {
+it("shows the empty places for talismans too, but no gear in the workshop of the tutorial", () => {
   const { rerender } = workshop();
-  expect(screen.queryByRole("button", { name: "Gear" })).not.toBeInTheDocument();
-  rerender({ progress: { specials: { owned: ["rocket", "silk"], worn: ["silk"], places: 1 } } });
   expect(screen.getByRole("button", { name: "Gear" })).toBeVisible();
-  expect(screen.getByText("Talisman: none")).toBeVisible();
+  expect(screen.getByRole("img", { name: "Talismans: none (0 of 2 in use)" })).toBeInTheDocument();
+  rerender({ shop: { stock: ONLY_SPOTS } });
+  expect(screen.queryByRole("button", { name: "Gear" })).not.toBeInTheDocument();
+});
+
+it("changes between the two ways of a fork with the coin between them, once Seven owns both", async () => {
+  const core = { ...NO_FORKS, core: "pierce" } as const;
+  const { calls, rerender } = workshop({ progress: { ways: { pierce: 1 }, forks: core } });
+  expect(screen.queryByRole("button", { name: /^Change to/ })).not.toBeInTheDocument();
+  rerender({ progress: { ways: { pierce: 1, split: 1 }, forks: core } });
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Change to: Splitting stones" }));
+  expect(calls.onWear).toHaveBeenCalledExactlyOnceWith("split");
+  // With no step for sale, a click on the way itself uses it too.
+  await user.click(screen.getByRole("button", { name: /^Splitting stones: .* Use it$/ }));
+  expect(calls.onWear).toHaveBeenCalledTimes(2);
+  expect(calls.onBuy).not.toHaveBeenCalled();
 });
 
 it("paints Seven in another color for 10 pollen, if he has them", async () => {
@@ -235,7 +251,7 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
   });
   expect(
     screen.getByRole("button", {
-      name: `Splitting stones: Step 0 of 3. Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms. Buy for ${String(WAY_PRICE)} pollen`,
+      name: `Splitting stones: Step 0 of 3. Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms. Only one of the two at a time: it replaces Piercing stones. Buy for ${String(WAY_PRICE)} pollen`,
     }),
   ).toHaveAttribute("aria-disabled", "false");
   expect(

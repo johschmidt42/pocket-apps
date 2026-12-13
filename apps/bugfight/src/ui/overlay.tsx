@@ -248,6 +248,11 @@ export function Overlay({
           onResume={game.resume}
           onQuit={game.quit}
           onMap={info.mode === "campaign" ? game.toMap : null}
+          talismans={
+            info.mode === "campaign" && info.progress.talismans.owned.length > 0
+              ? info.progress.talismans
+              : null
+          }
         />
       )}
       {shop !== null && fork !== null && (

@@ -29,6 +29,7 @@ import {
   type LevelId,
   type PartId,
   shownLevel,
+  workshopsBefore,
   wavesOfLevel,
   type CampaignLevel,
 } from "../content/campaign.ts";
@@ -1044,6 +1045,11 @@ export function createGame(
     const shown = mode === "campaign" ? shownLevel(level) : undefined;
     return shown === undefined ? scene : partOf(shown).scene;
   };
+  /** The variation of the music of the fight: the next one after each workshop of a chapter. */
+  const musicVariation = () => {
+    const shown = mode === "campaign" ? shownLevel(level) : undefined;
+    return shown === undefined ? 0 : workshopsBefore(shown);
+  };
   /** The map shows a level of the campaign: the scene of its part behind it, and a new game of it. */
   const showLevel = () => {
     journey = NO_JOURNEY;
@@ -1132,6 +1138,7 @@ export function createGame(
               hover: workbenchHover,
               helper: null,
               seven: sevenColor,
+              cap: progress.talismans.worn.includes("acorn"),
             },
           }
         : {}),
@@ -1148,6 +1155,7 @@ export function createGame(
                   ? "antspider"
                   : "spider",
               seven: sevenColor,
+              cap: progress.talismans.worn.includes("acorn"),
             },
           }
         : {}),
@@ -1283,6 +1291,7 @@ export function createGame(
       state,
       screen,
       scene: shownScene(),
+      variation: musicVariation(),
       bossBlast,
       levelUnlocked,
       ended: false,
@@ -1579,6 +1588,7 @@ export function createGame(
         state,
         screen,
         scene: shownScene(),
+        variation: musicVariation(),
         bossBlast: false,
         levelUnlocked: false,
         ended: true,

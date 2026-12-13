@@ -461,7 +461,7 @@ export const WORKSHOP_ITEMS = {
   silk: item("item-silk", "Seidenbombe", SPECIAL_FIGURES.silk.spec.root),
   "special-place": item("item-special-place", "Doppelholster", doubleHolster),
   pouch: item("item-pouch", "Pollenbeutel", TALISMAN_PARTS.pouch),
-  eggshell: item("item-eggshell", "Eierschale", TALISMAN_PARTS.eggshell),
+  acorn: item("item-acorn", "Eichelhut", TALISMAN_PARTS.acorn),
   amber: item("item-amber", "Bernstein", TALISMAN_PARTS.amber),
   wing: item("item-wing", "Libellenflügel", TALISMAN_PARTS.wing),
   clover: item("item-clover", "Kleeblatt", TALISMAN_PARTS.clover),

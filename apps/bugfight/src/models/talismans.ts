@@ -55,45 +55,65 @@ const pouch: Part = {
   ],
 };
 
-/** The eggshell: the lower half of a speckled egg with a broken edge. */
-const eggshell: Part = {
-  name: "body",
-  parts: [
-    loop(11),
-    {
-      name: "shell",
-      at: [0, -3, 0],
-      shape: { kind: "sphere", size: [9.5, 11, 9.5] },
-      color: "#f4ead2",
-      shine: 0.5,
-      parts: [
-        ...[
-          [-5, 2, 7.5],
-          [3, -3, 8.6],
-          [5, 4, 6.8],
-          [-2, -7, 6.8],
-          [-1, 6, 7.4],
-        ].map(([x = 0, y = 0, z = 0], index): Part => ({
-          name: `speckle-${String(index)}`,
-          at: [x, y, z],
-          shape: { kind: "sphere", size: [1.3, 1, 0.6] },
-          color: "#9a7650",
-          outline: false,
-        })),
-        // The crack runs around the shell in a zigzag.
-        ...[-1, 0, 1].flatMap((step): Part[] =>
-          ([1, -1] as const).map((side) => ({
-            name: `crack-${String(step)}-${side > 0 ? "up" : "down"}`,
-            at: [step * 5 + side * 1.25, 1.2, 9.2 - Math.abs(step) * 1.6],
-            turn: [0, step * 0.5, side * 0.7],
-            shape: { kind: "capsule", radius: 0.45, length: 3.4 },
-            color: "#6b4a2a",
+/** The rows of scales of the cap of an acorn, from its rim to its stem: the count, the radius and the height. */
+const CAP_SCALES = [
+  { count: 12, radius: 0.86, height: 0.42 },
+  { count: 9, radius: 0.62, height: 0.74 },
+  { count: 6, radius: 0.34, height: 0.94 },
+];
+
+/**
+ * The cap of an acorn: a round brown bowl with rows of scales, a rolled rim and a crooked stem. Its top looks up (+z).
+ * Seven wears it on his head (`seven.ts`), and it lies on the workbench. `height` is the height of the bowl, as a part of
+ * the radius: from above a flat bowl is enough.
+ */
+export function acornCap(name: string, radius: number, height = 0.62): Part {
+  return {
+    name,
+    // The round side of the half ball looks up: from the side, the bowl ends at its rim.
+    shape: { kind: "half", size: [radius * height, radius, radius] },
+    shapeTurn: [0, -Math.PI / 2, 0],
+    color: "#9a6a35",
+    shine: 0.15,
+    parts: [
+      {
+        name: `${name}-rim`,
+        shape: { kind: "torus", radius: radius * 0.96, tube: radius * 0.14 },
+        color: "#7a4e22",
+      },
+      ...CAP_SCALES.flatMap((row, ring) =>
+        Array.from({ length: row.count }, (_, index): Part => {
+          const angle = ((index + (ring % 2) / 2) / row.count) * 2 * Math.PI;
+          return {
+            name: `${name}-scale-${String(ring)}-${String(index)}`,
+            at: [
+              Math.cos(angle) * radius * row.radius,
+              Math.sin(angle) * radius * row.radius,
+              radius * (height - 0.02) * row.height,
+            ],
+            turn: [0, 0, angle],
+            shape: { kind: "sphere", size: [radius * 0.15, radius * 0.19, radius * 0.1] },
+            color: ring % 2 === 0 ? "#c08a4a" : "#ad7839",
             outline: false,
-          })),
-        ),
-      ],
-    },
-  ],
+          };
+        }),
+      ),
+      {
+        name: `${name}-stem`,
+        at: [0, 0, radius * (height - 0.07)],
+        turn: [-0.5, 0.35, 0],
+        shape: { kind: "cylinder", radius: radius * 0.13, length: radius * 0.7 },
+        color: "#5f3c18",
+        shine: 0,
+      },
+    ],
+  };
+}
+
+/** The acorn cap on the bench, from the side: the stem up and the rolled rim down. */
+const acorn: Part = {
+  name: "body",
+  parts: [{ ...acornCap("cap", 12.5, 1), at: [0, -6, 0], turn: [-1.2, 0.18, 0] }],
 };
 
 /** The amber: a drop of clear golden resin with a tiny mosquito in it. */
@@ -316,7 +336,7 @@ const horn: Part = {
 /** The top part of the figure of each talisman. */
 export const TALISMAN_PARTS: Record<Talisman, Part> = {
   pouch,
-  eggshell,
+  acorn,
   amber,
   wing,
   clover,
