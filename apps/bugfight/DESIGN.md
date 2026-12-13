@@ -1754,6 +1754,8 @@ The boss of the ant nest (CAMPAIGN.md). The numbers are in `ANT_QUEEN` and `SOLD
 | 4          | plain          | 2 of 6 | 182 to 185 s | 1 to 2     |
 | 3          | double or long | 4 of 6 | 151 to 158 s | 1 to 2     |
 
+Since the second play-test, the rose chafers come again and again, and they hold 1.7 times as much: with the fire power 4 and the double barrel, the bot wins 4 of 8 games, with the fire power 3 none. The user found the fight good with the fire power 3 (before the chafers got tougher).
+
 A player who does nothing dies after 33 s. A bot that reacts 0.15 s late loses after 56 to 80 s in phase 2 or 3 (against the queen of the ants, a bot that is 0.2 s late loses after 43 to 60 s): for a person, he is about as hard as the queen.
 
 ### The giant centipede, the second mini boss of chapter 2 (2026-12-13)
@@ -1796,7 +1798,7 @@ Each time it loses a part of its life, its last segment breaks off: from 14 segm
 At its death it gets stiff, and its segments burst one after the other from the tail to the head. Segments give no pollen:
 only the boss does.
 
-**Numbers** (`content/centipede.ts`): 2500 hit points. Its head takes 135 % of the damage in a weak moment, else 70 %.
+**Numbers** (`content/centipede.ts`): 3250 hit points (2500 before the user's second play-test: 30 % more). Its head takes 135 % of the damage in a weak moment, else 70 %.
 
 **Rules that came out of the tests.**
 
@@ -1807,13 +1809,13 @@ only the boss does.
 
 **Balance** (the bot, 6 games each, 2026-12-13, fire power 3, 7 spots, about 9 s of the time are the entrance):
 
-| Barrel | Won    | Time       | Spots left |
-| ------ | ------ | ---------- | ---------- |
-| single | 6 of 6 | 89 to 98 s | 2 to 6     |
-| double | 6 of 6 | 69 to 83 s | 3 to 5     |
-| long   | 6 of 6 | 71 to 83 s | 2 to 5     |
+| Barrel | Won    | Time         | Spots left |
+| ------ | ------ | ------------ | ---------- |
+| single | 5 of 6 | 117 to 119 s | 1 to 5     |
+| double | 6 of 6 | 89 to 92 s   | 2 to 5     |
+| long   | 6 of 6 | 88 to 91 s   | 2 to 5     |
 
-With the first 1900 hit points, the double barrel ended the fight at the start of phase 3: its last attacks did not come. A bot that reacts 0.07 s late wins too, one that reacts 0.12 s late loses after about 75 s. It is a little easier than the giant leafcutter with the same test. A player who does nothing dies after about 50 s.
+With the first 1900 hit points, the double barrel ended the fight at the start of phase 3: its last attacks did not come. A player who does nothing dies after about 50 s.
 
 **Files.** `content/centipede.ts` (numbers), `sim/centipede.ts` (moves), `sim/centipede-ways.ts` (ways),
 `sim/centipede-body.ts` (segments), `sim/bot-centipede.ts`, `models/centipede.ts`, `models/centipedesegment.ts`,

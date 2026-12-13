@@ -322,6 +322,7 @@ const CHAPTER_2_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   carpenter: 1.5,
   trapjaw: 1.5,
   beetle: 2,
+  chafer: 1.7,
   weaver: 1.5,
   argiope: 1.5,
   mother: 1.5,

@@ -53,7 +53,8 @@ export type CentipedePhase = {
 export const CENTIPEDE = {
   /** The circle covers the plate of its head. Only its head takes damage: its back is armor. */
   radius: 42,
-  hitPoints: 2500,
+  /** 2500 before the second play-test of 2026-12-13: 30 % more (the user). */
+  hitPoints: 3250,
   entrySeconds: ARRIVAL.seconds,
   /**
    * It lies curled up in a heap of dead leaves near the top edge and gnaws at a leaf. The heap comes with the ground.
