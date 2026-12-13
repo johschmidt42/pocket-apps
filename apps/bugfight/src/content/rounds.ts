@@ -320,6 +320,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     flood: wave.flood,
     puffballs: wave.puffballs,
     eggThieves: wave.eggThieves,
+    rollers: wave.rollers,
   };
   return withoutEmpty(scaledWave);
 }

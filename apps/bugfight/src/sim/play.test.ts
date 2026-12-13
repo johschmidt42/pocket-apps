@@ -470,6 +470,34 @@ test("the bot saves most eggs from the egg thieves, and a player that does nothi
   expect(play(1, () => NO_INPUT, 80, "seeds", wave).state.over).toBe("lost");
 }, 60000);
 
+// The ball rollers of chapter 2: the bot pushes the balls back over their beetles. With the fire power of the level, it lost
+// 1 of 7 spots, rolled over 20 of the 35 beetles and shot 7 (2026-12-13). A player who does nothing died after 38 seconds.
+// One who stays in his place and only shoots lost 4 spots: the small balls out of the sides come under his stones.
+test("the bot wins the ball rollers, and a player that does nothing loses", () => {
+  const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "ball-rollers")?.level;
+  if (level === undefined) throw new Error("No ball rollers.");
+  const [wave = {}] = wavesOfLevel(level);
+  const run = (control: (state: GameState) => Input) => {
+    const state = createState(1, wave);
+    state.round.budget = level.pollen;
+    Object.assign(state.player, { weapon: "seeds", primary: "seeds", level: 3 });
+    Object.assign(state.player, { barrel: "double", core: "pierce" });
+    let bowled = 0;
+    while (state.over === null && state.tick < 90 * TICKS_PER_SECOND) {
+      bowled += step(state, control(state)).filter(({ type }) => type === "bowled").length;
+    }
+    return { state, bowled };
+  };
+  const bot = run(createBot());
+  expect(bot.state.over).toBe("won");
+  expect(bot.state.player.spots).toBeGreaterThanOrEqual(3);
+  expect(bot.bowled).toBeGreaterThan(12);
+  const idle = run(() => NO_INPUT).state;
+  expect(idle.over).toBe("lost");
+  expect(idle.tick / TICKS_PER_SECOND).toBeGreaterThan(25);
+  expect(run(() => ({ ...NO_INPUT, fire: true })).state.player.spots).toBeLessThan(6);
+}, 60000);
+
 // The flood of chapter 1: the bot flies out of the jets and shoots the rafts. With the "Kernspucker", it won with each
 // fire power: with 1, it lost 4 of 7 spots, with 2 (a player at this place), 3 spots, with 3, 1 spot. It shot 10 to 14
 // of the 20 rafts. (The first numbers, with 24 jets and calm ants, cost it at most 1 spot: too easy.) A player who does

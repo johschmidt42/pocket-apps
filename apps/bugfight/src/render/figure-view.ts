@@ -97,6 +97,9 @@ function geometryOf(shape: Shape): BufferGeometry {
       case "picture":
         geometry = new PlaneGeometry(shape.width, shape.height);
         break;
+      case "globe":
+        geometry = new SphereGeometry(shape.radius, 40, 26);
+        break;
     }
     geometries.set(key, geometry);
   }
@@ -124,16 +127,19 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     const vertexColors = part.shape?.kind === "leaf";
     const flashes = part.flash !== false;
     const shine = shineOf(part, figure.spec.shine);
-    const picture = part.shape?.kind === "picture" ? part.shape.picture : null;
+    const globe = part.shape?.kind === "globe";
+    const picture =
+      part.shape?.kind === "picture" || part.shape?.kind === "globe" ? part.shape.picture : null;
     const key = `${surface} ${color} ${String(vertexColors)} ${String(flashes)} ${String(shine)} ${String(picture)}`;
     let material = materials.get(key);
     if (material === undefined) {
       if (picture !== null) {
-        // A painted picture: the light of the figures falls on its colors, with no steps of light on a flat plane.
+        // A painted picture: the light of the figures falls on its colors, with no steps of light on a flat plane. The
+        // picture around a globe is not see-through.
         const toon = toonMaterial("#ffffff", { soft: true, shine: 0 });
         toon.map = pictureTexture(picture);
-        toon.transparent = true;
-        toon.depthWrite = false;
+        toon.transparent = !globe;
+        toon.depthWrite = globe;
         if (flashes) toons.push(toon);
         material = toon;
       } else if (surface === "toon" || surface === "soft") {

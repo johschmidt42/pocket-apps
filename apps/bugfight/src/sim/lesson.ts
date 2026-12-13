@@ -4,6 +4,7 @@ import { showsRoofHint } from "./cavein.ts";
 import { showsEggHint } from "./egg-thieves.ts";
 import { showsFloodHint } from "./flood.ts";
 import { showsPuffHint } from "./puffballs.ts";
+import { showsRollHint, showsStrikeHint } from "./rollers.ts";
 import { showsHoneyHint } from "./honey.ts";
 import { TRICK_SECONDS, type LessonStep, type ShopStand, type Trick } from "../content/campaign.ts";
 import type { Wave } from "../content/waves.ts";
@@ -99,6 +100,8 @@ export type LessonHint =
   | "flood"
   | "puffballs"
   | "eggs"
+  | "rollers"
+  | "strike"
   | "heart";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
@@ -143,6 +146,8 @@ export function lessonHint(state: GameState): LessonHint | null {
   if (showsFloodHint(state)) return "flood";
   if (showsPuffHint(state)) return "puffballs";
   if (showsEggHint(state)) return "eggs";
+  if (showsStrikeHint(state)) return "strike";
+  if (showsRollHint(state)) return "rollers";
   if (lesson === null) return null;
   const step = lesson.steps[lesson.step];
   if (step === undefined) return null;

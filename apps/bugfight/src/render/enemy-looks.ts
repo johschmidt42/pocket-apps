@@ -33,6 +33,11 @@ import { honeypot } from "../models/honeypot.ts";
 import { raft } from "../models/raft.ts";
 import { puffball } from "../models/puffball.ts";
 import { thief } from "../models/thief.ts";
+import { roller, ROLLER_DEATH_SECONDS } from "../models/roller.ts";
+import { ROLL_PICTURES, rollBall } from "../models/rollball.ts";
+import { ROLL_BALL, ROLLERS } from "../content/rollers.ts";
+import { rollBodyOf } from "../sim/rollers.ts";
+import { anglesOf } from "../sim/roll-turn.ts";
 import { thiefWarning } from "../sim/egg-thieves.ts";
 import { PUFFBALL } from "../content/puffballs.ts";
 import { puffBodyOf } from "../sim/puffballs.ts";
@@ -98,7 +103,18 @@ export type Facing = {
 /** The part of the input of the animator that only some kinds have. */
 export type KindInput = Pick<
   FigureInput,
-  "plates" | "wear" | "angry" | "follower" | "light" | "ripe" | "fall" | "rollX" | "rollY"
+  | "plates"
+  | "wear"
+  | "angry"
+  | "follower"
+  | "light"
+  | "ripe"
+  | "fall"
+  | "rollX"
+  | "rollY"
+  | "roll"
+  | "earth"
+  | "hurt"
 >;
 
 /**
@@ -142,6 +158,8 @@ export type EnemyLook<K extends EnemyKindName> = {
   size?: (enemy: EnemyOf<K>) => number;
   /** Optional: how clear the figure is, from 0 to 1 (see `FigureView.fade`). Without it, 1. */
   opacity?: (enemy: EnemyOf<K>) => number;
+  /** Optional: the length of its motion "death", if it is longer than `DEATH_SECONDS` in `enemies-view.ts`. */
+  deathSeconds?: number;
 };
 
 /**
@@ -1462,6 +1480,41 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       size: 7,
       fastest: 480,
     },
+  },
+  // A ball roller stands behind its ball with its head away from it. It is over the ball: its hind legs lie on it.
+  roller: {
+    figure: roller,
+    motion: byState({ pushing: "push", startled: "startled", running: "run" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
+    carrier: null,
+    lantern: null,
+    depth: () => ROLL_BALL.radius + 14,
+    deathSeconds: ROLLER_DEATH_SECONDS,
+    // Chips of its dark covers.
+    splinters: {
+      ...SPLINTERS,
+      count: 9,
+      colors: [new Color("#39435e"), new Color("#8fa3c8"), new Color("#23283c")],
+      size: 6,
+    },
+  },
+  rollball: {
+    figure: rollBall,
+    motion: () => "roll",
+    attackMotions: [],
+    input: (ball) => ({
+      roll: anglesOf(ball.turn),
+      earth: ball.id % ROLL_PICTURES.length,
+      hurt: ball.shakenTicks / ticksOf(ROLLERS.push.shakenSeconds),
+    }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    size: (ball) => rollBodyOf(ball.size).radius / ROLL_BALL.radius,
+    // It never breaks. The list needs its crumbs.
+    splinters: { ...SPLINTERS, colors: [new Color("#8a6040"), new Color("#5c3d28")] },
   },
 };
 

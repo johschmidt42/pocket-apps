@@ -15,7 +15,8 @@ test("no hit hides a motion of the big caterpillar: a hit in its roar keeps the 
   for (const motion of motions) expect(look.attackMotions).toContain(motion);
 });
 
-test.each(ENEMY_KINDS.filter((kind) => !isBossKind(kind)))(
+// No weapon breaks a ball of the ball rollers: it has no death.
+test.each(ENEMY_KINDS.filter((kind) => !isBossKind(kind) && kind !== "rollball"))(
   "the death of %s lasts as long as the dead figure stays: it does not show again",
   (kind) => {
     const death = lookOf(kind).figure.motions.find((motion) => motion.name === "death");

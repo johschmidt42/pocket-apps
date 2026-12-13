@@ -1189,6 +1189,35 @@ const blownPuffball = (
   </>
 );
 
+/** The ball rollers: a dark beetle with long hind legs on its large ball of earth and leaves. */
+const rolledBall = (
+  <>
+    <circle cx="17" cy="24" r="14.5" fill="#8d6a50" stroke={OUTLINE} strokeWidth="1.8" />
+    <ellipse cx="11.5" cy="18.5" rx="5" ry="3.4" fill="#b58f72" />
+    <path d="M7 27 C11 22 17 23 19 28 C15 32 9 32 7 27 Z" fill="#b0572f" />
+    <path d="M7.5 27.2 L18 28" stroke="#e3c3a0" strokeWidth="1" />
+    <path d="M18 15 C23 14 26 17 26 21 C22 22 18 20 18 15 Z" fill="#7d7b45" />
+    <circle cx="22" cy="31" r="2.6" fill="#b9c2cc" stroke={OUTLINE} strokeWidth="1" />
+    {limb("M29 11 L22 8 L17 14", "#7d8ab2", 1.6)}
+    {limb("M32 14 L34 21 L28 25", "#7d8ab2", 1.6)}
+    {limb("M34 8 L37.5 11", "#7d8ab2")}
+    {limb("M30 5.5 L28 2", "#7d8ab2")}
+    <ellipse
+      cx="31"
+      cy="9.5"
+      rx="5.4"
+      ry="6.6"
+      transform="rotate(42 31 9.5)"
+      fill="#39435e"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    <ellipse cx="29" cy="9.8" rx="1.3" ry="2.6" transform="rotate(42 29 9.8)" fill="#8fa3c8" />
+    <circle cx="35.5" cy="5" r="2.1" fill={EYE} stroke={OUTLINE} strokeWidth="0.9" />
+    <circle cx="35.9" cy="4.7" r="1" fill={PUPIL} />
+  </>
+);
+
 /** The eggs of the ladybugs: three golden eggs on a green leaf. */
 const goldenEggs = (
   <>
@@ -1238,6 +1267,7 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "egg-thieves": goldenEggs,
   "spider-thicket": weaver,
   "leaf-litter": hornet,
+  "ball-rollers": rolledBall,
   "old-oak": mortar,
 };
 

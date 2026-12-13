@@ -2,8 +2,9 @@ import { CanvasTexture, LinearFilter, SRGBColorSpace } from "three";
 import type { PictureName } from "../models/model.ts";
 import { EARTHS, paintClodCanvas } from "./clod-painter.ts";
 import { paintPerch } from "./perch-painter.ts";
+import { paintRollBall } from "./roll-ball-painter.ts";
 
-/** The painter of each picture that a figure can show (`PictureShape` in `models/model.ts`). */
+/** The painter of each picture that a figure can show (`PictureShape` and `GlobeShape` in `models/model.ts`). */
 const PAINTERS: Record<PictureName, () => HTMLCanvasElement> = {
   "caterpillar-perch": paintPerch,
   // The big clods of the roof: big painted chunks of loam, red clay, dark humus and gray stone, and a rich one with
@@ -13,6 +14,10 @@ const PAINTERS: Record<PictureName, () => HTMLCanvasElement> = {
   "humus-clod": () => paintClodCanvas(6131, 256, EARTHS.humus),
   "stone-clod": () => paintClodCanvas(7243, 256, EARTHS.stone),
   "rich-clod": () => paintClodCanvas(8353, 256, EARTHS.rich),
+  // The skins of the balls of the ball rollers.
+  "roll-ball-1": () => paintRollBall(9811, 0),
+  "roll-ball-2": () => paintRollBall(9833, 1),
+  "roll-ball-3": () => paintRollBall(9851, 2),
 };
 
 /** Each picture is painted one time: all figures share its texture, as they share their shapes. */

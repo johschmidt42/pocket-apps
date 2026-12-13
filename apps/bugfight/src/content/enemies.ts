@@ -2,6 +2,7 @@ import { ARRIVAL } from "./tuning.ts";
 import { THIEF } from "./egg-thieves.ts";
 import { RAFT } from "./flood.ts";
 import { PUFFBALL } from "./puffballs.ts";
+import { ROLL_BALL, ROLLER } from "./rollers.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
 
@@ -54,6 +55,8 @@ export const ENEMY_KINDS = [
   "raft",
   "puffball",
   "thief",
+  "roller",
+  "rollball",
   "seedcracker",
   "bigseed",
   "giantcutter",
@@ -2678,6 +2681,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   raft: RAFT,
   puffball: PUFFBALL,
   thief: THIEF,
+  roller: ROLLER,
+  rollball: ROLL_BALL,
 };
 
 /** The size and the hit points of a kind of enemy. */

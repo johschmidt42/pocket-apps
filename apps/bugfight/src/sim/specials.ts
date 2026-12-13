@@ -132,6 +132,7 @@ function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]):
     if (enemy.state !== "waiting" && distance < blastRadius + targetRadiusOf(enemy)) {
       const part = Math.min(distance / blastRadius, 1);
       const damage = centerDamage - (centerDamage - edgeDamage) * part;
+      simOf(enemy.kind).push?.(enemy, burst, damage, events);
       // The kind can change the damage of a blast: a boss in its cry takes none.
       if (hurt(state, enemy, damageOf(enemy, "blast", damage), events)) {
         state.rocketKills += 1;

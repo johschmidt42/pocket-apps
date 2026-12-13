@@ -89,6 +89,8 @@ export type SoundFrame = {
  * glowworm female, the ant queen, the ground beetles, and the things as the raindrops and the puffballs.
  */
 const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
+  "roller",
+  "rollball",
   "aphid",
   "raindrop",
   "caterpillar",

@@ -2,6 +2,7 @@ import type { Trick } from "../content/campaign.ts";
 import type { BoostKind, DropKind } from "../content/drops.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { PuffSize } from "../content/puffballs.ts";
+import type { Point } from "./enemy-helpers.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
 
 /**
@@ -33,8 +34,8 @@ export type SimEvent =
   | { type: "fluff-hit"; x: number; y: number }
   /** An enemy took damage and lives on. */
   | { type: "enemy-hit"; id: number; kind: EnemyKindName }
-  /** An enemy is dead. It is no longer in the state. */
-  | { type: "enemy-died"; id: number; kind: EnemyKindName; x: number; y: number }
+  /** An enemy is dead. It is no longer in the state. `push`: the speed of the blow that threw it away, if one did. */
+  | { type: "enemy-died"; id: number; kind: EnemyKindName; x: number; y: number; push?: Point }
   /**
    * A boss rears up and cries out at the end of its entrance: the screen shakes, rays of light burst out of it. `boss`:
    * its kind: each boss has its own cry.
@@ -227,7 +228,15 @@ export type SimEvent =
   /** An egg is back on its leaf. */
   | { type: "egg-home"; x: number; y: number }
   /** A saved egg opens at the end of the level and gives its pollen. */
-  | { type: "egg-open"; x: number; y: number };
+  | { type: "egg-open"; x: number; y: number }
+  /** A weapon pushes a ball of the ball rollers at this place. */
+  | { type: "ball-push"; x: number; y: number }
+  /** Two balls knock into each other with this speed. */
+  | { type: "ball-knock"; x: number; y: number; speed: number }
+  /** A ball ran over a beetle: the number in its chain. */
+  | { type: "bowled"; x: number; y: number; chain: number }
+  /** The balls ran over many beetles in one chain (`ROLLERS.strike`). */
+  | { type: "strike"; x: number; y: number };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

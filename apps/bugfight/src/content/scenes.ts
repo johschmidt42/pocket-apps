@@ -45,6 +45,7 @@ export const FOREST_FORMS = [
   "leafroad",
   "glade",
   "thicket",
+  "litter",
   "oak",
   "sapstump",
 ] as const;

@@ -26,6 +26,7 @@ import {
 import { EGG_THIEVES } from "./egg-thieves.ts";
 import { FLOOD } from "./flood.ts";
 import { PUFFBALLS } from "./puffballs.ts";
+import { ROLLERS } from "./rollers.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
 import {
@@ -86,6 +87,7 @@ export const LEVEL_IDS = [
   "spider-thicket",
   "centipede-workshop",
   "leaf-litter",
+  "ball-rollers",
   "old-oak",
   "beetle-workshop",
   "stag-beetle",
@@ -96,10 +98,19 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * The hazards of the hazard levels: the shower of rain, which lasts `seconds`, the nuptial flight, which lasts until
  * its last swarm is gone (`NUPTIAL` in `content/enemies.ts`), the honey chamber, which lasts until its last pass of
  * honeypot ants is gone (`HONEY`), the flood, which lasts until its last raft is gone (`FLOOD` in `content/flood.ts`),
- * the puffballs, which last until none is left (`PUFFBALLS` in `content/puffballs.ts`), and the egg thieves, which last
- * until the saved eggs are open (`EGG_THIEVES` in `content/egg-thieves.ts`).
+ * the puffballs, which last until none is left (`PUFFBALLS` in `content/puffballs.ts`), the egg thieves, which last
+ * until the saved eggs are open (`EGG_THIEVES` in `content/egg-thieves.ts`), and the ball rollers, which last until the
+ * last ball is gone (`ROLLERS` in `content/rollers.ts`).
  */
-export const HAZARDS = ["rain", "nuptial", "honey", "flood", "puffballs", "eggs"] as const;
+export const HAZARDS = [
+  "rain",
+  "nuptial",
+  "honey",
+  "flood",
+  "puffballs",
+  "eggs",
+  "rollers",
+] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
 /**
@@ -203,7 +214,8 @@ export type LessonStep =
  *   drift down, and jets of water shoot out of the walls. It ends after its last raft. Or it is the puffballs
  *   (`sim/puffballs.ts`): the wind blows them through the field, and a shot one bursts into smaller ones. It ends when
  *   none is left. Or it is the egg thieves (`sim/egg-thieves.ts`): ground beetles steal the eggs of the ladybugs, and
- *   Seven brings them back. Each saved egg gives pollen at the end.
+ *   Seven brings them back. Each saved egg gives pollen at the end. Or it is the ball rollers (`sim/rollers.ts`):
+ *   beetles roll balls of earth down, and Seven pushes the balls back over them. It ends when the last ball is gone.
  * - "boss": a boss fight. Only the boss has pollen: all of it falls when it bursts (`sim/pollen-budget.ts`).
  *   The player beats each boss only one time (`isClosed()`). Each boss drops a heart (`heartOf()`).
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
@@ -256,7 +268,7 @@ export type CampaignLevel = {
   | {
       id: LevelId;
       kind: "hazard";
-      hazard: "nuptial" | "honey" | "flood" | "puffballs" | "eggs";
+      hazard: "nuptial" | "honey" | "flood" | "puffballs" | "eggs" | "rollers";
       form?: SceneForm;
     }
   | {
@@ -806,7 +818,7 @@ export const CAMPAIGN: CampaignPart[] = [
         shop: { x: 480, y: 110, stand: "stump", trick: "twist" },
         offers: ["strength", "magazine"],
         upTo: CHAPTER_2_UPGRADES,
-        form: "thicket",
+        form: "litter",
         greeting: "legs",
       },
       // Over the old leaves: the hornets hunt here for the first time. Real ones nest in hollow oaks and come to their sap.
@@ -815,7 +827,7 @@ export const CAMPAIGN: CampaignPart[] = [
         id: "leaf-litter",
         pollen: 70,
         kind: "waves",
-        form: "thicket",
+        form: "litter",
         waves: [
           ["hornets", "chafers"],
           ["trapjaws", "carpenters"],
@@ -833,6 +845,9 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 1.25,
         onlyPrimary: false,
       },
+      // The third hazard level of the chapter, in the deep litter before the old oak: beetles roll balls of earth and leaves
+      // down. A stone does not break a ball, but it pushes it back: the ball runs over its beetles.
+      { id: "ball-rollers", pollen: 70, kind: "hazard", hazard: "rollers", form: "litter" },
       // At the old oak: the longest level, with nearly all kinds of the chapter.
       {
         id: "old-oak",
@@ -1303,7 +1318,7 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
   }
 }
 
-/** The wave of a hazard level: its rain, its nuptial flight, its honeypot ants, its flood, its puffballs or its egg thieves. */
+/** The wave of a hazard level: its rain, its nuptial flight, its honeypot ants, its flood, its puffballs, its egg thieves or its ball rollers. */
 function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
   switch (level.hazard) {
     case "rain":
@@ -1318,6 +1333,8 @@ function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
       return { puffballs: { balls: PUFFBALLS.balls, gusts: PUFFBALLS.gusts } };
     case "eggs":
       return { eggThieves: { thieves: EGG_THIEVES.thieves } };
+    case "rollers":
+      return { rollers: { balls: ROLLERS.balls, pins: ROLLERS.pins } };
   }
 }
 
