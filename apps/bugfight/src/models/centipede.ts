@@ -19,11 +19,20 @@ import {
   LEG_DARK,
   PLATE_DARK,
   PLATE_LIGHT,
+  SEGMENT_BODY,
+  segmentPose,
   SIZE,
   VENOM,
 } from "./centipedesegment.ts";
-import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
-import { addPoses, bothSides, ease, keys, wave, type Pose } from "./pose.ts";
+import {
+  pair,
+  prefixParts,
+  type Figure,
+  type FigureInput,
+  type FigurePose,
+  type Part,
+} from "./model.ts";
+import { addPoses, bothSides, ease, keys, wave, type Pose, type Vec3 } from "./pose.ts";
 
 // The head of the giant centipede ("Der Riesen-Hundertfüßer", as a Scolopendra), the second mini boss of chapter 2. The
 // player sees it from above: a flat, glossy red-brown plate with the eyes of the bosses and steep black brows, two long
@@ -275,6 +284,17 @@ const HEAD_PART: Part = {
   ],
 };
 
+/**
+ * The first segments behind its head, only for the gallery and the title screen: there it would be a head without a
+ * body. In the game, its segments are enemies of their own. Each one: its place and its turn behind the head.
+ */
+const TRAIL: readonly { prefix: string; at: Vec3; turn: number }[] = [
+  { prefix: "trail1-", at: [0.6, 16, -1.4], turn: -0.08 },
+  { prefix: "trail2-", at: [2.8, 28, -2.8], turn: -0.26 },
+  { prefix: "trail3-", at: [7, 39.4, -4.2], turn: -0.42 },
+  { prefix: "trail4-", at: [12.6, 50.2, -5.6], turn: -0.5 },
+];
+
 const root: Part = {
   name: "figure",
   parts: [
@@ -282,6 +302,12 @@ const root: Part = {
       name: "body",
       parts: [
         LEAF_PART,
+        ...TRAIL.map(({ prefix, at, turn }): Part => ({
+          name: `${prefix}place`,
+          at,
+          turn: [0, 0, turn],
+          parts: [prefixParts(SEGMENT_BODY, prefix)],
+        })),
         ...pair(CLAW_RIGHT),
         // The plate of its neck: the claws sit under it.
         {
@@ -586,10 +612,29 @@ function flinch(hurt: number): Pose {
   );
 }
 
+/** The segments behind its head: in the game (`follower` is known there) they have no size. */
+function trail(input: FigureInput): Pose {
+  if (input.follower !== undefined)
+    return Object.fromEntries(TRAIL.map(({ prefix }) => [`${prefix}place`, { grow: 0 }]));
+  const poses = TRAIL.map(({ prefix }, index) => {
+    const last = index === TRAIL.length - 1;
+    const segment = segmentPose({
+      ...input,
+      gait: input.time * 0.6 - index * 0.17,
+      wear: last ? 1 : 0,
+      ripe: 0,
+    });
+    return Object.fromEntries(
+      Object.entries(segment).map(([name, part]) => [`${prefix}${name}`, part]),
+    );
+  });
+  return addPoses(...poses);
+}
+
 function pose(input: FigureInput): FigurePose {
   const { parts, flash } = motionPose(input);
   return {
-    parts: addPoses(atRest(input.motion), parts, flinch(input.hurt ?? 0), {
+    parts: addPoses(atRest(input.motion), trail(input), parts, flinch(input.hurt ?? 0), {
       figure: { grow: SIZE },
     }),
     // A part of the flash of the other bosses: its face stays clear under a stream of hits.

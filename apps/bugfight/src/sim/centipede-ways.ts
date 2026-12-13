@@ -253,6 +253,12 @@ export type Ring = Point & {
   gap: number;
 };
 
+/**
+ * The gap of its ring does not point up, if possible: its highest direction, as a sine. Seven then leaves the ring at
+ * its side or under it, and he can shoot at its head when it crawls up, dizzy.
+ */
+const GAP_HIGHEST = 0.35;
+
 /** A place is free for Seven if it is this far in the field. */
 const GAP_EDGE = 55;
 
@@ -264,7 +270,8 @@ export function ringRadius(length: number): number {
 
 /**
  * Its ring around `middle`: it comes to the ring along a tangent, runs around it, and stops when its whole body is on it
- * and the gap is at a side with room in the field. It takes the shortest of these ways.
+ * and the gap is at a side with room in the field, not at the top. It takes the shortest of these ways. (There is always
+ * one: in a corner, it is the side to the middle of the field.)
  */
 export function ringAround(from: Point, middle: Point, length: number): Ring {
   const radius = ringRadius(length);
@@ -273,16 +280,18 @@ export function ringAround(from: Point, middle: Point, length: number): Ring {
   const tangent = Math.acos(Math.min(radius / Math.max(far, 1), 1));
   const covered = length / radius + 0.12;
   const halfGap = Math.max(2 * Math.PI - covered, 0.6) / 2;
-  for (let more = 0; more < 2 * Math.PI; more += 0.15) {
-    for (const turn of [1, -1]) {
-      const angle = away + turn * (tangent + covered + more);
-      const gap = angle + turn * halfGap;
-      const reach = radius + 130;
-      const way = { x: middle.x + Math.cos(gap) * reach, y: middle.y + Math.sin(gap) * reach };
-      const free =
-        Math.abs(way.x) < FIELD.width / 2 - GAP_EDGE &&
-        Math.abs(way.y) < FIELD.height / 2 - GAP_EDGE;
-      if (free) return { ...middle, radius, turn, angle, gap };
+  for (const highest of [GAP_HIGHEST, 1]) {
+    for (let more = 0; more < 2 * Math.PI; more += 0.15) {
+      for (const turn of [1, -1]) {
+        const angle = away + turn * (tangent + covered + more);
+        const gap = angle + turn * halfGap;
+        const reach = radius + 130;
+        const way = { x: middle.x + Math.cos(gap) * reach, y: middle.y + Math.sin(gap) * reach };
+        const free =
+          Math.abs(way.x) < FIELD.width / 2 - GAP_EDGE &&
+          Math.abs(way.y) < FIELD.height / 2 - GAP_EDGE;
+        if (free && Math.sin(gap) <= highest) return { ...middle, radius, turn, angle, gap };
+      }
     }
   }
   return { ...middle, radius, turn: 1, angle: away + tangent + covered, gap: Math.PI / 2 };

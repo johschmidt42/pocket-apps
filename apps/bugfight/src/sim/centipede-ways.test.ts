@@ -139,6 +139,8 @@ describe("the ways of the giant centipede", () => {
       };
       expect(Math.abs(out.x)).toBeLessThan(FIELD.width / 2);
       expect(Math.abs(out.y)).toBeLessThan(FIELD.height / 2);
+      // Not at the top, where Seven could not shoot at its head.
+      expect(Math.sin(ring.gap)).toBeLessThan(0.4);
       const way = wayAroundRing({ x: 100, y: 165, ...DOWN }, ring, length);
       const head = way.at(-1)!;
       expect(head.x).toBeCloseTo(seven.x + Math.cos(ring.angle) * ring.radius, 3);

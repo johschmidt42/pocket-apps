@@ -144,7 +144,10 @@ export type FigureInput = {
   wear?: number;
   /** Only the wasp: true after its nest broke. Its eyes glow red. Without it, false. */
   angry?: boolean;
-  /** Only the processionary caterpillar: true for a caterpillar behind the head of its chain. It has no face. */
+  /**
+   * Only the processionary caterpillar: true for a caterpillar behind the head of its chain. It has no face. The head of
+   * the giant centipede gets `false` in the game: its body follows it there. Without it, it shows some segments.
+   */
   follower?: boolean;
   /** Only the firefly: how bright its lantern is, from 0 (dark) to 1 (the peak of a flash). Without it, the motion decides. */
   light?: number;

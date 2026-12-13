@@ -91,114 +91,112 @@ export function leg(name: string, at: Vec3, turn: number, long: number, thick: n
   };
 }
 
-const root: Part = {
-  name: "figure",
+/** The body of a segment. The head shows some of them behind itself in the gallery (`centipede.ts`). */
+export const SEGMENT_BODY: Part = {
+  name: "body",
   parts: [
-    {
-      name: "body",
+    ...pair(leg("walk", [8, 0.5, -1.5], -1.42, 1.15, 1)),
+    // The long legs at its tail: thick, with a thorn.
+    ...pair({
+      name: "tail-right",
+      at: [4.5, 5.5, -1],
+      turn: [0, 0, -0.34],
+      shape: { kind: "capsule", radius: 2.5, length: 9 },
+      shapeAt: [0, 5.5, 0],
+      color: PLATE,
+      shine: 0.5,
       parts: [
-        ...pair(leg("walk", [8, 0.5, -1.5], -1.42, 1.15, 1)),
-        // The long legs at its tail: thick, with a thorn.
-        ...pair({
-          name: "tail-right",
-          at: [4.5, 5.5, -1],
-          turn: [0, 0, -0.34],
-          shape: { kind: "capsule", radius: 2.5, length: 9 },
-          shapeAt: [0, 5.5, 0],
-          color: PLATE,
+        {
+          name: "tail-thorn-right",
+          at: [-1.6, 9, 0.6],
+          turn: [0, 0, 0.8],
+          shape: { kind: "cone", radius: 1, length: 4.4 },
+          shapeAt: [0, 1.8, 0],
+          color: LEG_CLAW,
+          outline: false,
+        },
+        {
+          name: "tail-mid-right",
+          at: [0, 11.5, 0],
+          turn: [0, 0, 0.12],
+          shape: { kind: "capsule", radius: 2, length: 9 },
+          shapeAt: [0, 5, 0],
+          color: LEG,
           shine: 0.5,
           parts: [
             {
-              name: "tail-thorn-right",
-              at: [-1.6, 9, 0.6],
-              turn: [0, 0, 0.8],
-              shape: { kind: "cone", radius: 1, length: 4.4 },
-              shapeAt: [0, 1.8, 0],
-              color: LEG_CLAW,
-              outline: false,
-            },
-            {
-              name: "tail-mid-right",
-              at: [0, 11.5, 0],
-              turn: [0, 0, 0.12],
-              shape: { kind: "capsule", radius: 2, length: 9 },
-              shapeAt: [0, 5, 0],
-              color: LEG,
-              shine: 0.5,
-              parts: [
-                {
-                  name: "tail-end-right",
-                  at: [0, 10.5, 0],
-                  turn: [0, 0, 0.16],
-                  shape: { kind: "cone", radius: 1.7, length: 13 },
-                  shapeAt: [0, 6, 0],
-                  color: LEG_DARK,
-                  shine: 0.4,
-                },
-              ],
+              name: "tail-end-right",
+              at: [0, 10.5, 0],
+              turn: [0, 0, 0.16],
+              shape: { kind: "cone", radius: 1.7, length: 13 },
+              shapeAt: [0, 6, 0],
+              color: LEG_DARK,
+              shine: 0.4,
             },
           ],
-        }),
-        {
-          name: "membrane",
-          at: [0, 0, -1.5],
-          shape: { kind: "sphere", size: [8.6, 9.4, 4] },
-          color: MEMBRANE,
-          shine: 0,
         },
-        // The roots of its legs: small orange knobs at the sides of the plate.
+      ],
+    }),
+    {
+      name: "membrane",
+      at: [0, 0, -1.5],
+      shape: { kind: "sphere", size: [8.6, 9.4, 4] },
+      color: MEMBRANE,
+      shine: 0,
+    },
+    // The roots of its legs: small orange knobs at the sides of the plate.
+    ...pair({
+      name: "knob-right",
+      at: [9.2, 0.4, 0.4],
+      shape: { kind: "sphere", size: [2.6, 3.2, 2.4] },
+      color: LEG_DARK,
+    }),
+    {
+      name: "plate",
+      at: [0, 0, 1.4],
+      shape: { kind: "sphere", size: [10.6, 7.9, 5.4] },
+      color: PLATE,
+      surface: "soft",
+      shine: 0.75,
+      parts: [
+        // The dark rim at the back of the plate, and two grooves along it.
+        ...[-2, -1, 0, 1, 2].map((place): Part => ({
+          name: `rim-${String(place + 2)}`,
+          at: [place * 3.5, 6.3 - Math.abs(place) * 0.95, 3 - Math.abs(place) * 0.35],
+          turn: [0, 0, Math.PI / 2 + place * 0.2],
+          shape: { kind: "capsule", radius: 0.85, length: 2.9 },
+          color: PLATE_DARK,
+          outline: false,
+        })),
         ...pair({
-          name: "knob-right",
-          at: [9.2, 0.4, 0.4],
-          shape: { kind: "sphere", size: [2.6, 3.2, 2.4] },
-          color: LEG_DARK,
+          name: "groove-right",
+          at: [4, -0.4, 4.75],
+          turn: [0, 0, -0.07],
+          shape: { kind: "capsule", radius: 0.5, length: 8 },
+          color: PLATE_DARK,
+          outline: false,
         }),
         {
-          name: "plate",
-          at: [0, 0, 1.4],
-          shape: { kind: "sphere", size: [10.6, 7.9, 5.4] },
-          color: PLATE,
-          surface: "soft",
-          shine: 0.75,
-          parts: [
-            // The dark rim at the back of the plate, and two grooves along it.
-            ...[-2, -1, 0, 1, 2].map((place): Part => ({
-              name: `rim-${String(place + 2)}`,
-              at: [place * 3.5, 6.3 - Math.abs(place) * 0.95, 3 - Math.abs(place) * 0.35],
-              turn: [0, 0, Math.PI / 2 + place * 0.2],
-              shape: { kind: "capsule", radius: 0.85, length: 2.9 },
-              color: PLATE_DARK,
-              outline: false,
-            })),
-            ...pair({
-              name: "groove-right",
-              at: [4, -0.4, 4.75],
-              turn: [0, 0, -0.07],
-              shape: { kind: "capsule", radius: 0.5, length: 8 },
-              color: PLATE_DARK,
-              outline: false,
-            }),
-            {
-              name: "ridge",
-              at: [0, -0.6, 5.1],
-              shape: { kind: "capsule", radius: 0.75, length: 6.4 },
-              color: PLATE_LIGHT,
-              outline: false,
-            },
-            ...pair({
-              name: "edge-right",
-              at: [8.4, -0.6, 2.9],
-              turn: [0, 0, 0.06],
-              shape: { kind: "capsule", radius: 0.6, length: 5 },
-              color: PLATE_LIGHT,
-              outline: false,
-            }),
-          ],
+          name: "ridge",
+          at: [0, -0.6, 5.1],
+          shape: { kind: "capsule", radius: 0.75, length: 6.4 },
+          color: PLATE_LIGHT,
+          outline: false,
         },
+        ...pair({
+          name: "edge-right",
+          at: [8.4, -0.6, 2.9],
+          turn: [0, 0, 0.06],
+          shape: { kind: "capsule", radius: 0.6, length: 5 },
+          color: PLATE_LIGHT,
+          outline: false,
+        }),
       ],
     },
   ],
 };
+
+const root: Part = { name: "figure", parts: [SEGMENT_BODY] };
 
 /** The legs swing this far, and the pair swings against each other. */
 const STRIDE = 0.42;
@@ -245,8 +243,13 @@ function spines(input: FigureInput): Pose {
   return bothSides("spine-walk-right", { grow: ease(glow) * 1.1, turn: [0, 0, tremble] });
 }
 
+/** A segment that crawls: its legs, its tail legs and its spines. */
+export function segmentPose(input: FigureInput): Pose {
+  return addPoses(steps(input), tail(input), spines(input));
+}
+
 function pose(input: FigureInput): FigurePose {
-  const base = addPoses(steps(input), tail(input), spines(input), { figure: { grow: SIZE } });
+  const base = addPoses(segmentPose(input), { figure: { grow: SIZE } });
   if (input.motion !== "death") return { parts: base, flash: 0 };
   // It cracks: it jumps up, turns and is gone.
   const t = input.motionTime;

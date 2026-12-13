@@ -165,7 +165,7 @@ export const CENTIPEDE = {
     },
     3: {
       from: 1 / 3,
-      attacks: ["dive", "venom", "coil", "run", "venom"],
+      attacks: ["dive", "venom", "run", "coil"],
       crawlSpeed: 680,
       runSpeed: 960,
       sweeps: 1,

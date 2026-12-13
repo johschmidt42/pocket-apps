@@ -680,8 +680,8 @@ test("a player who does nothing loses against the stag beetle in 20 to 50 second
 
 /**
  * Games against the giant centipede, the second mini boss of chapter 2. In the balance test of 2026-12-13, the bot won
- * 23 of 24 games with the fire power 3: in about 77 seconds with the single barrel, 66 with the double one and 63 with
- * the long one (about 9 seconds of them are its entrance), with 2 to 7 of its 7 spots left. A player who does nothing
+ * 24 of 24 games with the fire power 3: in about 86 seconds with the single barrel, 65 with the double one and 63 with
+ * the long one (about 9 seconds of them are its entrance), with 2 to 6 of its 7 spots left. A player who does nothing
  * dies after 50 seconds.
  */
 test("the bot beats the giant centipede with the fire power 3, in at least one of two games, through its three phases", () => {

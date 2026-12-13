@@ -1177,7 +1177,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     }),
     // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
     attackMotions: centipede.motions.map((motion) => motion.name),
-    input: (boss) => ({ angry: boss.phase > 1, ...bossInput(boss) }),
+    input: (boss) => ({ angry: boss.phase > 1, follower: false, ...bossInput(boss) }),
     // Its front part rises to the camera: it gets larger. Under the leaves, it is smaller and then out of sight.
     size: (boss) => (1 + 0.2 * boss.raised) * sizeInLeaves(boss.up),
     opacity: (boss) => clearInLeaves(boss.up),

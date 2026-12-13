@@ -174,7 +174,7 @@ export function createEnemiesView(): EnemiesView {
           spots: 0,
           plates: 0,
           wear: 1,
-          ...(entry.boss ? { angry: true, mad: 1 } : {}),
+          ...(entry.boss ? { angry: true, mad: 1, follower: false } : {}),
         });
         entry.figure.object.position.set(x, y, z);
         entry.figure.object.rotation.z = entry.heading;
