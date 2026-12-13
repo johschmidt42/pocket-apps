@@ -20,7 +20,14 @@ function setup() {
   const onBack = vi.fn();
   render(
     <Lab
-      player={{ play, sustain: vi.fn(), setVolume: vi.fn(), duck: vi.fn(), muffle: vi.fn() }}
+      player={{
+        play,
+        sustain: vi.fn(),
+        setPace: vi.fn(),
+        setVolume: vi.fn(),
+        duck: vi.fn(),
+        muffle: vi.fn(),
+      }}
       onBack={onBack}
     />,
   );

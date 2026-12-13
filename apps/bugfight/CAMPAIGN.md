@@ -117,6 +117,7 @@ Notes for when we build it:
 
 - The entrance is short: about 3 seconds (the big caterpillar: about 7 seconds the first time, the user agreed on 2026-12-04). After Seven dies, the boss fight starts again (see "When Seven dies"): then the entrance is shorter. (A click that skips it is not needed: the user found the short entrance short enough.)
 - The sound of the cry comes with the sound of the game (not built yet).
+- **Each boss has its own battle music** (the user's wish of 2026-12-12; built 2026-12-13, `BOSS_MUSIC` in `src/audio/game-sounds.ts`, the prompts in `sound-library/README.md`). It fits the boss: war drums for the bullet ant, a stomping tuba and cracking wood for the seed cracker, a royal fanfare for the queen, a whirling guitar for the giant leafcutter, crawling low strings for the giant centipede, French horns for the stag beetle. In the last third of its phases, the piece goes on 6 % faster.
 
 ## The frame of the campaign (built in version 31.0)
 

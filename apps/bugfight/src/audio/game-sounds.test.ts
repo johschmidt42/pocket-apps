@@ -2,7 +2,7 @@ import { TICKS_PER_SECOND } from "../sim/field.ts";
 import { describe, expect, it, vi } from "vitest";
 import { SOUNDS } from "../content/sounds.ts";
 import type { SimEvent } from "../sim/events.ts";
-import { BOSS_WAVES, WAVES } from "../content/waves.ts";
+import { BOSS_CHOICES, BOSS_WAVES, WAVES } from "../content/waves.ts";
 import { createState, type Beam } from "../sim/state.ts";
 import { isBoss } from "../sim/boss.ts";
 import type { Sound } from "./sound.ts";
@@ -19,19 +19,21 @@ import type { SoundPlayer } from "./player.ts";
 function setup(settings: SoundSettings = DEFAULT_SOUND_SETTINGS) {
   const play = vi.fn<SoundPlayer["play"]>();
   const sustain = vi.fn<SoundPlayer["sustain"]>();
+  const setPace = vi.fn<SoundPlayer["setPace"]>();
   const duck = vi.fn<SoundPlayer["duck"]>();
   const muffle = vi.fn<SoundPlayer["muffle"]>();
   let current = settings;
   let time = 10;
   const state = createState();
   const frame = createGameSounds(
-    { play, sustain, setVolume: vi.fn(), duck, muffle },
+    { play, sustain, setPace, setVolume: vi.fn(), duck, muffle },
     () => current,
     () => time,
   );
   return {
     play,
     sustain,
+    setPace,
     duck,
     muffle,
     /** One picture of a running game with these events. */
@@ -390,7 +392,12 @@ describe("the sounds of the game", () => {
       levelUnlocked: false,
       ended: false,
     });
-    expect(levels()).toMatchObject({ musicFight: 0, musicPond: 0, musicBoss: 1 });
+    expect(levels()).toMatchObject({
+      musicFight: 0,
+      musicPond: 0,
+      musicBoss: 0,
+      musicBossQueen: 1,
+    });
     state.over = "won";
     frame({
       events: [],
@@ -401,7 +408,7 @@ describe("the sounds of the game", () => {
       levelUnlocked: false,
       ended: false,
     });
-    expect(levels()).toMatchObject({ musicFight: 0, musicBoss: 0 });
+    expect(levels()).toMatchObject({ musicFight: 0, musicBossQueen: 0 });
     frame({
       events: [],
       state,
@@ -411,7 +418,7 @@ describe("the sounds of the game", () => {
       levelUnlocked: false,
       ended: false,
     });
-    expect(levels()).toMatchObject({ musicMenu: 0, musicBoss: 0 });
+    expect(levels()).toMatchObject({ musicMenu: 0, musicBossQueen: 0 });
   });
 
   it("gives the fliers of a place their sound, and a wind to the storm of the big caterpillar", () => {
@@ -609,12 +616,22 @@ describe("the sounds of the game", () => {
   });
 
   it.each([
-    { boss: "the queen, the boss of a chapter, in phase 4", wave: BOSS_WAVES.antqueen, phase: 4 },
-    { boss: "a mini boss in its phase 3", wave: BOSS_WAVES.seedcracker, phase: 3 },
+    {
+      boss: "the queen, the boss of a chapter, in phase 4",
+      wave: BOSS_WAVES.antqueen,
+      phase: 4,
+      music: "musicBossQueen",
+    },
+    {
+      boss: "a mini boss in its phase 3",
+      wave: BOSS_WAVES.seedcracker,
+      phase: 3,
+      music: "musicBossSeed",
+    },
   ] as const)(
     "plays the faster boss music in the last third of the phases: $boss",
-    ({ wave, phase }) => {
-      const { sustain, frame, state } = setup({ candidates: {}, varied: true });
+    ({ wave, phase, music }) => {
+      const { sustain, setPace, frame, state } = setup({ candidates: {}, varied: true });
       const boss = createState(1, wave).enemies.find(isBoss)!;
       state.enemies.push(boss);
       Object.assign(boss, { phase });
@@ -627,13 +644,13 @@ describe("the sounds of the game", () => {
         levelUnlocked: false,
         ended: false,
       });
-      expect(sustain).toHaveBeenCalledWith(SOUNDS.musicBossRage.a, 1, 0.8);
-      expect(sustain).toHaveBeenCalledWith(SOUNDS.musicBoss.a, 0, 0.8);
+      expect(sustain).toHaveBeenCalledWith(SOUNDS[music].a, 1, 0.8);
+      expect(setPace).toHaveBeenLastCalledWith(SOUNDS[music].a, 1.06);
     },
   );
 
   it("plays the usual boss music in phase 3 of the queen: she has 5 phases", () => {
-    const { sustain, frame, state } = setup({ candidates: {}, varied: true });
+    const { sustain, setPace, frame, state } = setup({ candidates: {}, varied: true });
     const queen = createState(1, BOSS_WAVES.antqueen).enemies.find(isBoss)!;
     state.enemies.push(queen);
     queen.phase = 3;
@@ -646,6 +663,26 @@ describe("the sounds of the game", () => {
       levelUnlocked: false,
       ended: false,
     });
-    expect(sustain).toHaveBeenCalledWith(SOUNDS.musicBoss.a, 1, 0.8);
+    expect(sustain).toHaveBeenCalledWith(SOUNDS.musicBossQueen.a, 1, 0.8);
+    expect(setPace).toHaveBeenLastCalledWith(SOUNDS.musicBossQueen.a, 1);
+  });
+  it("gives each boss its own music", () => {
+    const pieces = BOSS_CHOICES.map((kind) => {
+      const { sustain, frame, state } = setup({ candidates: {}, varied: true });
+      state.enemies.push(createState(1, BOSS_WAVES[kind]).enemies.find(isBoss)!);
+      frame({
+        events: [],
+        state,
+        screen: "playing",
+        scene: "garden",
+        bossBlast: false,
+        levelUnlocked: false,
+        ended: false,
+      });
+      const playing = sustain.mock.calls.filter(([, level]) => level > 0);
+      return playing.map(([sound]) => nameOf(sound)).filter((name) => name.startsWith("music"));
+    });
+    expect(pieces.every((names) => names.length === 1)).toBe(true);
+    expect(new Set(pieces.flat()).size).toBe(BOSS_CHOICES.length);
   });
 });

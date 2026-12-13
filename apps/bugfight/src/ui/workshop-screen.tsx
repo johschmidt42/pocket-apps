@@ -243,13 +243,13 @@ export function WorkshopScreen({
               onPick={
                 canBuy(offer)
                   ? () => {
-                      play("upgradeBought");
+                      play(item === "spot" ? "sevenPainted" : "upgradeBought");
                       setBought(true);
                       onBuy(item);
                     }
                   : state.kind === "owned" && !state.worn && isGearItem(item)
                     ? () => {
-                        play("uiChoice");
+                        play("talismanWorn");
                         onWear(item);
                       }
                     : null

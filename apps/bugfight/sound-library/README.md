@@ -376,6 +376,23 @@ the night grew louder over their piece: `loudnorm=I=-16:LRA=1` (cave) and `LRA=3
 | `musicAntnestDark-*` | 1     | `loop-musicAntnestDark-1` | Menacing marching action music for a hand-drawn cartoon shoot em up with insects deep inside an underground ant nest, heavy war drums and a relentless snare march, low brass and tuba in a minor key, a grim army of ants on the move, tense and threatening but still a cartoon, driving, steady tempo, instrumental, no vocals   |
 | `musicNightDark-*`   | 1     | `loop-musicNightDark-1`   | Eerie dark action music for a hand-drawn cartoon shoot em up with insects in a garden at night, a minor key celesta and music box melody, low string tremolo, deep soft drums and a pulsing bass, mysterious and threatening but magical, driving, steady tempo, instrumental, no vocals                                            |
 
+### The music of the bosses (2026-12-13)
+
+The user's wish of 2026-12-12: each boss has its own battle music. `musicBoss` stays the music of the big caterpillar.
+The same process as above (`BOSS_MUSIC` in `src/audio/game-sounds.ts`). The first two takes of the stag beetle had quiet
+parts (a loudness range of 11 to 13 LU): takes 3 and 4 ask for full energy from the first second. The volume of each
+loop gives −32 LUFS in the game, 2 dB more than the music of the places. In the last third of the phases of a boss, its
+piece goes on 6 % faster (`setPace()` in `src/audio/player.ts`): no second file.
+
+| Files                  | Takes | Game                        | Prompt                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------- | ----- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `musicBossBullet-*`    | 2     | `loop-musicBossBullet-2`    | Relentless boss battle music for a hand-drawn cartoon game against a giant armored bullet ant, pounding tribal drums and hand percussion, distorted low bass riff, stabbing trombones and a war horn, tense and aggressive but playful, steady tempo, instrumental, no vocals                                                                                                          |
+| `musicBossSeed-*`      | 2     | `loop-musicBossSeed-2`      | Comical heavy boss battle music for a hand-drawn cartoon game against a huge seed cracker ant with giant jaws, stomping tuba and bassoon, cracking wooden percussion and castanets, galloping strings and cheeky brass, clumsy but dangerous, driving, steady tempo, instrumental, no vocals                                                                                           |
+| `musicBossQueen-*`     | 2     | `loop-musicBossQueen-1`     | Majestic menacing boss battle music for a hand-drawn cartoon game against the giant ant queen in her nest, royal brass fanfare in a minor key, marching snare and timpani, fast low string ostinato and a dark choir pad, grand and threatening, driving, steady tempo, instrumental, no vocals                                                                                        |
+| `musicBossCutter-*`    | 2     | `loop-musicBossCutter-2`    | Spinning frantic boss battle music for a hand-drawn cartoon game against a giant leafcutter ant that whirls sharp leaves, fast latin percussion, whirling flamenco guitar, sharp violin runs and staccato trumpets, fiery and dizzy, driving, steady tempo, instrumental, no vocals                                                                                                    |
+| `musicBossCentipede-*` | 2     | `loop-musicBossCentipede-1` | Creepy fast boss battle music for a hand-drawn cartoon game against a giant centipede that burrows under dead leaves, skittering wooden percussion like a hundred legs, crawling chromatic bass clarinet and low cellos, sudden brass stabs, dark and breathless, driving, steady tempo, instrumental, no vocals                                                                       |
+| `musicBossStag-*`      | 4     | `loop-musicBossStag-3`      | (takes 3 and 4) Epic heroic final boss battle music for a hand-drawn cartoon game against a mighty stag beetle knight in an autumn forest, full energy from the first second with no quiet parts, constant huge taiko drums, galloping strings, French horns with a bold minor key theme, clashing metal hits, grand duel, powerful and driving, steady tempo, instrumental, no vocals |
+
 ## Prompts of the feedback of the game (2026-12-03)
 
 The heartbeat in the game is code, not a recording: a loop of a heartbeat stumbles at its seam. The game plays the two
@@ -767,6 +784,14 @@ The sounds of the second mini boss of chapter 2. The loop is made with `make-loo
 | `centipedeBite-*`  | 0.7     | play  | all, A and B | A long armored body tightens with a quick dry creak, then two big hollow poison claws clash together: one hard bright chitin clack with a short wet snap                                   |
 | `centipedeBurst-*` | 1.1     | play  | all, A and B | A giant insect bursts up out of deep dry leaves: a heavy earthy thump, a big rustling splash of leaves and crumbs of soil, a short angry hiss                                              |
 | `centipedeTrail-*` | 6       | loop  | loop-1       | Something long and heavy crawls fast under dry leaves: steady low rustling and scratching of many legs, muffled, tense, no music, no voice                                                 |
+
+## Prompts of the talismans and the paint (2026-12-13)
+
+| Files             | Seconds | Style | Take in the game        | Prompt                                                                                                                  |
+| ----------------- | ------- | ----- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `eggshellBreak-*` | 0.8     | play  | 1 (2 and 3: candidates) | A thin eggshell around a small bug cracks and bursts into pieces, a crisp dry crunch with small shards falling, cartoon |
+| `sevenPainted-*`  | 0.8     | ui    | 1 (2 and 3: candidates) | A quick wet brush stroke of paint with a small happy splat, playful cartoon                                             |
+| `talismanWorn-*`  | 0.7     | ui    | 1 (2 and 3: candidates) | A small wooden and metal charm is hung on a ring, a short soft clink with a warm magic shimmer, cartoon                 |
 
 ## The wingbeat of the insects (2026-12-03)
 

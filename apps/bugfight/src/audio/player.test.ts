@@ -151,6 +151,29 @@ describe("the player of the browser", () => {
     expect(context.sources).toHaveLength(1);
   });
 
+  it("makes a lasting sound faster while it plays, and slower again", async () => {
+    const { context } = stubAudio();
+    const music: Sound = {
+      ...SOUND,
+      layers: [{ kind: "clip", data: "data:audio/mpeg;base64,AQID", start: 0, gain: 1, rate: 2 }],
+    };
+    const player = webAudioPlayer(() => 0.5);
+    await vi.waitFor(() => {
+      player.sustain(music, 1);
+      // Before the loop starts, there is nothing to change.
+      if (context.sources.length === 0) player.setPace(music, 1.5);
+      expect(context.sources).toHaveLength(1);
+    });
+    const speeds = () => context.sources[0]!.playbackRate.planned;
+    player.setPace(music, 1);
+    expect(speeds()).toHaveLength(0);
+    player.setPace(music, 1.5);
+    player.setPace(music, 1.5);
+    expect(speeds()).toMatchObject([{ kind: "target", value: 3 }]);
+    player.setPace(music, 1);
+    expect(speeds().at(-1)).toMatchObject({ kind: "target", value: 2 });
+  });
+
   it("keeps a lasting sound silent if the browser cannot decode its file", async () => {
     const { context } = stubAudio();
     context.decodeFails = true;

@@ -153,15 +153,20 @@ export function playSound(
   }
 }
 
+/** The speed control of a looping clip, and its usual speed. */
+export type LoopSpeed = { control: AudioParam; rate: number };
+
 /**
  * Plays the clips of a sound again and again, without an end, into `output`: a sound that lasts, as the wings of a
- * flying insect. Its tones and noises do not play. The caller sets the volume of `output` and keeps it.
+ * flying insect. Its tones and noises do not play. The caller sets the volume of `output` and keeps it. Returns the
+ * speed control of each clip with its usual speed: the caller can make the sound faster while it plays.
  */
-export function loopSound(mixer: Mixer, sound: Sound, output: AudioNode): void {
+export function loopSound(mixer: Mixer, sound: Sound, output: AudioNode): LoopSpeed[] {
   const { context } = mixer;
   const volume = context.createGain();
   volume.gain.value = sound.volume;
   volume.connect(output);
+  const speeds: LoopSpeed[] = [];
   for (const layer of sound.layers) {
     const buffer = layer.kind === "clip" ? mixer.clips.get(layer.data) : undefined;
     if (layer.kind !== "clip" || buffer === undefined) continue;
@@ -172,6 +177,7 @@ export function loopSound(mixer: Mixer, sound: Sound, output: AudioNode): void {
     source.buffer = buffer;
     source.loop = true;
     source.playbackRate.value = layer.rate;
+    speeds.push({ control: source.playbackRate, rate: layer.rate });
     source.connect(gain);
     if (layer.loop === undefined) {
       source.start(context.currentTime);
@@ -181,6 +187,7 @@ export function loopSound(mixer: Mixer, sound: Sound, output: AudioNode): void {
     source.loopEnd = layer.loop.end;
     source.start(context.currentTime, layer.loop.start);
   }
+  return speeds;
 }
 
 /** A clip plays as it is. Without its decoded file (see `loadClips`), it stays silent. */

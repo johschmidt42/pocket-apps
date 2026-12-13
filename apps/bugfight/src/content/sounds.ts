@@ -54,6 +54,9 @@ export const SOUND_NAMES = [
   "sevenWings",
   "pollen",
   "upgradeBought",
+  "eggshellBreak",
+  "sevenPainted",
+  "talismanWorn",
   "lootDrop",
   "dropAppear",
   "dropSpot",
@@ -282,7 +285,12 @@ export const SOUND_NAMES = [
   "musicCave",
   "musicNight",
   "musicBoss",
-  "musicBossRage",
+  "musicBossBullet",
+  "musicBossSeed",
+  "musicBossQueen",
+  "musicBossCutter",
+  "musicBossCentipede",
+  "musicBossStag",
   "musicRain",
   // The places
   "ambGarden",
@@ -739,6 +747,10 @@ export const SOUNDS = {
   pollen: codeAndTakes(POLLEN, "pollen", [0.29, 0.29, 0.29]), // -36
   // The old sound of a weapon capsule: now a purchase in the workshop.
   upgradeBought: takes("capsule", [0.42, 0.44, 0.41], 0.9), // -31
+  // Seven and his talismans (66.0): his eggshell breaks, he gets a new color or a spot, he puts on a thing that he owns.
+  eggshellBreak: takes("eggshellBreak", [0.78, 0.81, 0.79], 0.8), // -27
+  sevenPainted: takes("sevenPainted", [0.39, 0.39, 0.36], 0.3), // -32
+  talismanWorn: takes("talismanWorn", [0.35, 0.34, 0.32], 0.3), // -34
   // A: each play picks one of the three takes. B to D: one take each.
   sevenHit: {
     a: anyTake("sevenHitThud", [1.12, 1.43, 1.51], 0.5),
@@ -1013,11 +1025,16 @@ export const SOUNDS = {
   musicForest: music("loop-musicForest-1", 48.082, 0.16), // -34 integrated
   musicCave: music("loop-musicCaveDark-1", 48.082, 0.3), // -34 integrated (darker: it should sound a little threatening)
   musicNight: music("loop-musicNightDark-1", 48.082, 0.23), // -34 integrated (darker: it should sound a little threatening)
+  // The music of the fight with each boss (musicBoss: the big caterpillar). In its last phases it plays faster.
   musicBoss: music("loop-musicBoss-2", 48.082, 0.2), // -32 integrated (the whole piece, not its loudest moment)
+  musicBossBullet: music("loop-musicBossBullet-2", 48.082, 0.2), // -32 integrated
+  musicBossSeed: music("loop-musicBossSeed-2", 48.082, 0.23), // -32 integrated
+  musicBossQueen: music("loop-musicBossQueen-1", 48.082, 0.29), // -32 integrated
+  musicBossCutter: music("loop-musicBossCutter-2", 48.082, 0.22), // -32 integrated
+  musicBossCentipede: music("loop-musicBossCentipede-1", 48.082, 0.32), // -32 integrated
+  musicBossStag: music("loop-musicBossStag-3", 48.082, 0.2), // -32 integrated
   // The shower of rain: calm music, quiet under the rain (the user's wish).
   musicRain: music("loop-musicRain-1", 48.082, 0.116), // -40 integrated
-  // The boss music in the last phase of a boss: 6 % faster (and a little higher), as the fight gets hot.
-  musicBossRage: { a: slower(music("loop-musicBoss-2", 48.082, 0.2).a, 1.06) }, // -32 integrated
   // The feedback of the game (group 2 of the list of the missing sounds).
   heartbeat: { a: HEARTBEAT }, // -36
   lootDrop: oneTake("lootDrop-1", 0.14, 0.6), // -42

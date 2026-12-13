@@ -48,7 +48,7 @@ export function PaintPots({
                 aria-disabled={worn || poor}
                 onClick={() => {
                   if (worn || poor) return;
-                  play("upgradeBought");
+                  play("sevenPainted");
                   onPaint(one);
                 }}
                 onPointerEnter={() => {

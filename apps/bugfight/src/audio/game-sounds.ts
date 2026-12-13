@@ -8,6 +8,7 @@ import {
   type SoundName,
 } from "../content/sounds.ts";
 import type { SceneName } from "../content/scenes.ts";
+import type { BossChoice } from "../content/waves.ts";
 import type { Screen } from "../game/flow.ts";
 import { isBoss, isDesperate } from "../sim/boss.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -279,7 +280,12 @@ const LASTING = [
   "musicCave",
   "musicNight",
   "musicBoss",
-  "musicBossRage",
+  "musicBossBullet",
+  "musicBossSeed",
+  "musicBossQueen",
+  "musicBossCutter",
+  "musicBossCentipede",
+  "musicBossStag",
   "musicRain",
   "ambGarden",
   "ambPond",
@@ -352,6 +358,20 @@ const FIGHT_MUSIC = {
   night: "musicNight",
 } as const satisfies Record<SceneName, SoundName>;
 
+/** The music of the fight with each boss (the user's wish, 2026-12-12: each boss has its own battle music). */
+const BOSS_MUSIC = {
+  bigcaterpillar: "musicBoss",
+  bulletant: "musicBossBullet",
+  seedcracker: "musicBossSeed",
+  antqueen: "musicBossQueen",
+  giantcutter: "musicBossCutter",
+  centipede: "musicBossCentipede",
+  stagbeetle: "musicBossStag",
+} as const satisfies Record<BossChoice, SoundName>;
+
+/** In the last third of the phases of a boss, its music plays this many times as fast. */
+const RAGE_PACE = 1.06;
+
 /**
  * The music of each screen. "fight": the music of the place (`FIGHT_MUSIC`), or of the boss while a boss is on the
  * field.
@@ -393,16 +413,14 @@ function musicOf(state: GameState, screen: Screen, scene: SceneName): [SoundName
   // (A crumbling roof keeps the music of the fight.)
   const boss = state.enemies.find(isBoss);
   if (boss === undefined) return [FIGHT_MUSIC[scene], level];
-  // In the last third of its phases, the boss gets the faster music.
-  return [isDesperate(boss) ? "musicBossRage" : "musicBoss", level];
+  return [BOSS_MUSIC[boss.kind], level];
 }
 
 const MUSIC = [
   "musicMenu",
   "musicMap",
   ...Object.values(FIGHT_MUSIC),
-  "musicBoss",
-  "musicBossRage",
+  ...Object.values(BOSS_MUSIC),
   "musicRain",
 ] as const;
 
@@ -501,6 +519,13 @@ export function createGameSounds(
       if (before !== undefined && before !== sound) player.sustain(before, 0);
       lastLasting.set(name, sound);
       player.sustain(sound, levels.get(name) ?? 0, isOneOf(MUSIC, name) ? MUSIC_FADE : undefined);
+    }
+
+    // In the last third of its phases, the music of the boss gets faster.
+    const boss = state.enemies.find(isBoss);
+    if (boss !== undefined) {
+      const name = BOSS_MUSIC[boss.kind];
+      player.setPace(soundOf(name, candidateIn(current, name)), isDesperate(boss) ? RAGE_PACE : 1);
     }
 
     // With few spots, the music is dull, as Seven's heart beats.

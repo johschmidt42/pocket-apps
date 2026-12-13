@@ -74,7 +74,7 @@ export function GearScreen({
                 used
                   ? null
                   : () => {
-                      play("uiChoice");
+                      play("talismanWorn");
                       onWear(item);
                     }
               }

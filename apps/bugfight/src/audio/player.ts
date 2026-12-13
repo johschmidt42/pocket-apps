@@ -7,6 +7,7 @@ import {
   hasClips,
   loadClips,
   loopSound,
+  type LoopSpeed,
   OPEN_MUSIC,
   playSound,
   type Mixer,
@@ -35,6 +36,11 @@ export type SoundPlayer = {
    * would refuse the audio.
    */
   sustain: (sound: Sound, level: number, fade?: number) => void;
+  /**
+   * Plays a lasting sound `pace` times as fast as usual (and a little higher): it goes on at the same place and changes
+   * its speed softly. Call it in each picture, after `sustain`. A sound that does not play stays as it is.
+   */
+  setPace: (sound: Sound, pace: number) => void;
   /** Sets the volume of the music and of the sounds, from 0 to 1. Muted, all is silent. */
   setVolume: (volume: SoundVolume) => void;
   /** Makes the music quieter for a moment, under a big sound: a dip of 6 dB for about `seconds`. */
@@ -51,6 +57,9 @@ const DULL_MUSIC = 700;
 
 /** The volume of the music and of the sounds, and if the game is muted. */
 
+/** The time in which a lasting sound gets to a new speed, in seconds. */
+const PACE_FADE = 0.4;
+
 /** The time in which a new volume fades in, in seconds. */
 const VOLUME_FADE = 0.05;
 
@@ -66,8 +75,11 @@ function activated(): boolean {
 export function webAudioPlayer(random: () => number = Math.random): SoundPlayer {
   let mixer: Mixer | null = null;
   let context: AudioContext | null = null;
-  /** The volume of each lasting sound that plays, and its last level. */
-  const lasting = new Map<Sound, { gain: GainNode; level: number }>();
+  /** The volume and the speed of each lasting sound that plays, its last level and its last pace. */
+  const lasting = new Map<
+    Sound,
+    { gain: GainNode; level: number; speeds: LoopSpeed[]; pace: number }
+  >();
   const loading = new Set<Sound>();
   let volume: SoundVolume = { music: 1, effects: 1, muted: false };
   let dull = false;
@@ -141,9 +153,17 @@ export function webAudioPlayer(random: () => number = Math.random): SoundPlayer 
       const gain = clock.createGain();
       gain.gain.value = 0;
       gain.connect(busOf(ready, sound));
-      loopSound(ready, sound, gain);
+      const speeds = loopSound(ready, sound, gain);
       gain.gain.setTargetAtTime(level, clock.currentTime, fade);
-      lasting.set(sound, { gain, level });
+      lasting.set(sound, { gain, level, speeds, pace: 1 });
+    },
+    setPace(sound, pace) {
+      const playing = lasting.get(sound);
+      if (playing === undefined || playing.pace === pace) return;
+      playing.pace = pace;
+      const { clock } = start();
+      for (const { control, rate } of playing.speeds)
+        control.setTargetAtTime(rate * pace, clock.currentTime, PACE_FADE);
     },
     setVolume(next) {
       volume = next;
