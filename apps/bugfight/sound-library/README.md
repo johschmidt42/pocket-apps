@@ -725,6 +725,15 @@ The sounds of the second hazard level of chapter 2. A saved egg that opens at th
 | `eggHome-*`    | 0.7     | play  | all, A and B | A soft warm sparkling chime as a precious golden egg is safely back in its nest, two rising notes, gentle and happy, cartoon game sound |
 | `eggLost-*`    | 1.0     | play  | all, A and B | A short sad falling tone of a tiny wooden flute, two notes down, something precious is lost, cartoon game sound                         |
 
+## The ball rollers (2026-12-13)
+
+| Files            | Seconds | Style | In the game  | Prompt                                                                                                                                                                                           |
+| ---------------- | ------- | ----- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ballPush-*`     | 0.5     | play  | all, A and B | A small hard seed hits a heavy ball of packed earth and dry leaves: one short, dull, soft thud with a little crumbling soil and a tiny leaf crackle. Dry, close, no echo, no music.              |
+| `ballKnock-*`    | 0.7     | play  | all, A and B | Two heavy balls of packed earth and leaves knock into each other like billiard balls, but made of soil: one deep, round, wooden clonk with a short spray of crumbs. Close, dry, no echo.         |
+| `rollerBowled-*` | 0.8     | play  | all, A and B | Cartoon game sound: a small beetle with a hard shell is bowled over like a bowling pin: a bright hollow shell clack, then a quick funny tumble with a tiny surprised chirp. Playful, not cruel.  |
+| `rollLoop-*`     | 4       | loop  | loop-1       | A heavy ball of earth rolls slowly and steadily over a deep bed of dry autumn leaves: low soft rumble with constant fine leaf crackle. Even volume, seamless loop, no hits, no voices, no music. |
+
 ## The stag beetle (2026-12-13)
 
 The sounds of the boss of chapter 2. The loop of his flight is made with `make-loop.py <take> <loop file> --length 7`.

@@ -99,10 +99,12 @@ type BallStart = {
   cruise: number;
   /** It comes in faster than its cruise by this much. */
   run: number;
+  /** It is hard to push until it is under this height (`rush`). Null: never. */
+  rushTo: number | null;
 };
 
 /** Puts a ball with its beetles into the game. */
-function addBall(state: GameState, { size, at, aim, to, cruise, run }: BallStart): void {
+function addBall(state: GameState, { size, at, aim, to, cruise, run, rushTo }: BallStart): void {
   const id = newId(state);
   const speed = cruise + run;
   const ball: RollBall = {
@@ -117,6 +119,7 @@ function addBall(state: GameState, { size, at, aim, to, cruise, run }: BallStart
     to,
     cruise,
     struck: false,
+    rushTo,
     shakenTicks: 0,
     touchTicks: 0,
     // Each ball starts with another side up.
@@ -157,13 +160,13 @@ function startOf(start: RollStart): BallStart {
   const to = start.to === "seven" ? null : start.to;
   if ("side" in start) {
     return {
-      ...{ size: start.size, to, cruise: speed, run: ROLLERS.entry.speed },
+      ...{ size: start.size, to, cruise: speed, run: ROLLERS.entry.speed, rushTo: null },
       at: { x: start.side * (SIDE + radius + 12), y: start.y },
       aim: { x: -start.side * 0.995, y: -0.1 },
     };
   }
   return {
-    ...{ size: start.size, to, cruise: speed, run: ROLLERS.entry.speed },
+    ...{ size: start.size, to, cruise: speed, run: ROLLERS.entry.speed, rushTo: ROLLERS.rush.line },
     at: { x: start.x, y: TOP + radius + 12 + (start.lift ?? 0) },
     aim: { x: 0, y: -1 },
   };
@@ -180,7 +183,9 @@ function addPins(state: GameState, { size, rows }: RollPins): void {
       const y = TOP + radius + 12 + row * ROLLERS.rowGap;
       const aim = { x: 0, y: -1 };
       const { pinSpeed: cruise, pinRun: run } = ROLLERS;
-      addBall(state, { size, at: { x, y }, aim, to: x, cruise, run });
+      // Until the last row is in the field, no row is easy to push.
+      const rushTo = ROLLERS.rush.pinLine - (rows - 1 - row) * ROLLERS.rowGap;
+      addBall(state, { size, at: { x, y }, aim, to: x, cruise, run, rushTo });
     }
   }
 }
@@ -332,7 +337,8 @@ export function pushBall(ball: RollBall, from: Point, damage: number, events: Si
   const dy = ball.y - from.y;
   const far = Math.hypot(dx, dy);
   const way = far < 1 ? { x: 0, y: 1 } : { x: dx / far, y: dy / far };
-  const speed = Math.min((damage * ROLLERS.push.speed) / mass, ROLLERS.push.most);
+  const share = ball.rushTo === null ? 1 : ROLLERS.rush.share;
+  const speed = share * Math.min((damage * ROLLERS.push.speed) / mass, ROLLERS.push.most);
   ball.speedX += way.x * speed;
   ball.speedY += way.y * speed;
   ball.struck = true;
@@ -436,6 +442,7 @@ export function moveBall(_state: GameState, ball: RollBall): void {
   ball.x += wayX;
   ball.y += wayY;
   ball.turn = rolled(ball.turn, wayX, wayY, radius);
+  if (ball.rushTo !== null && ball.y < ball.rushTo) ball.rushTo = null;
   const most = SIDE - radius;
   // A ball that comes out of a side is still outside: only a ball that rolls out bounces.
   if (Math.abs(ball.x) > most && ball.x * ball.speedX > 0) {

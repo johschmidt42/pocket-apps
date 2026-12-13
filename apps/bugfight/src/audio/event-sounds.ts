@@ -95,11 +95,10 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "egg-home": "eggHome",
   "egg-lost": "eggLost",
   "egg-open": "eggHome",
-  // The ball rollers borrow the sounds of the earth and the seeds until they get their own: a stone pushes a ball, two
-  // balls knock, a ball runs over a beetle, a strike.
-  "ball-push": "caveinCrumb",
-  "ball-knock": "seedBounce",
-  bowled: "armorBroke",
+  // The ball rollers: a stone pushes a ball, two balls knock, a ball runs over a beetle, a strike.
+  "ball-push": "ballPush",
+  "ball-knock": "ballKnock",
+  bowled: "rollerBowled",
   strike: "confettiPop",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",

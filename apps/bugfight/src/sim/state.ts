@@ -1749,6 +1749,8 @@ export type RollBall = EnemyBase & {
   cruise: number;
   /** True after Seven pushed it, or a ball that he pushed knocked into it: it runs over beetles. */
   struck: boolean;
+  /** In its run from the top edge, it is hard to push until it is under this height. Then null. */
+  rushTo: number | null;
   /** The ticks in which its beetles still have a weak grip, after a hit. */
   shakenTicks: number;
   /** The ticks in which it does Seven no harm, after it touched him. */

@@ -210,13 +210,17 @@ The forest floor (`forest`). The user let Claude decide on 2026-12-13: "Work on 
 7. "The Mushroom Glade" ("Die Pilzlichtung"), waves: stink bugs; mortar beetles with flying ants; caterpillars with stink bugs; mortar beetles with wood ants; stink bugs with bombardier beetles.
 8. The second hazard level: "The Egg Thieves" ("Die Eierdiebe"), see "The egg thieves" below.
 9. "The Spider Thicket" ("Das Spinnendickicht"), waves: orb weavers; glowworms with fireflies; spider mothers with peacock caterpillars; wasp spiders with kamikaze ants; orb weavers with fireflies and caterpillars.
-10. "The Old Oak" ("Die alte Eiche"), six waves with nearly all kinds of the chapter: the longest level.
-11. Workshop 2, just before the stag beetle.
-12. "The Stag Beetle" ("Der Hirschkäfer"): the boss fight.
+10. The second mini boss: "The Giant Centipede" ("Der Riesen-Hundertfüßer"), see DESIGN.md. The user missed a second mini boss (2026-12-13); chapter 1 has two.
+11. Workshop 2, just after it.
+12. "The Old Leaves" ("Das alte Laub"), waves: hornets with rose chafers; trap-jaw ants with carpenter ants; army ants with caterpillars; hornets with kamikaze ants; rhinoceros beetles with fire ants and stink bugs. The hornets come for the first time in the campaign: real ones nest in hollow oaks and come to their sap. (The wasps wait for chapter 3, the mosquitoes for chapter 4.)
+13. The third hazard level: "The Ball Rollers" ("Die Pillenwälzer"), see "The ball rollers" below.
+14. "The Old Oak" ("Die alte Eiche"), six waves with nearly all kinds of the chapter: the longest level.
+15. Workshop 3, just before the stag beetle.
+16. "The Stag Beetle" ("Der Hirschkäfer"): the boss fight.
 
 Rules and numbers:
 
-- **At least 3 levels before each boss:** four before the giant leafcutter, four before the stag beetle.
+- **At least 3 levels before each boss:** four before the giant leafcutter, three before the giant centipede, three before the stag beetle.
 - **Balance** (2026-12-13, 4 games of the bot for each level with waves, with the tougher enemies): with the weapons that a player brings (the fire power 3, piercing stones, the double barrel), the bot wins 22 of 24 games, in 1.4 to 2.5 minutes, and about 3 at the old oak. It loses 1 to 6 spots. With the fire power 4, it wins all. The first draft had one wave less in each level and fewer enemies: with a good weapon, a level was over in 50 seconds.
 - **Tougher enemies** (the user, 2026-12-13: the enemies were partly too weak): in chapter 2, some kinds hold more (`CHAPTER_2_TOUGHER` in `src/content/campaign.ts`): the ants 1.5 to 1.7 times, the rhinoceros beetles 2 times, the spiders 1.5 times, the processionary caterpillars 1.6 times, the fireflies 1.3 and the glowworm females 1.5 times. The free play and chapter 1 keep the plain numbers. The rose chafers stay as they are: the user found them good. The processionary caterpillars and the glowworms also got new attacks (see DESIGN.md).
 - **Upgrades:** the workshops sell the next steps: the strength up to 3 (300 pollen), the magazine up to 2 (250). The player brings the steps that he did not buy in chapter 1 with him.
@@ -226,6 +230,7 @@ Rules and numbers:
   - `leafroad`: the pale road of the leafcutter ants, with lines of ants that carry leaves, and gnawed plants at small side paths.
   - `glade`: deep green moss with fairy rings and many kinds of mushrooms, seen from above, in cool mist.
   - `thicket`: blue-green dusk, thorny brambles, webs with dew at the sides, a few weak teal fungi.
+  - `litter`: the deep leaf litter at night. Layers of beech and hornbeam leaves in muted brown, plum and gray, leaf skeletons, beech nuts, snail shells and a feather. Pale shafts of moonlight fall on it.
   - `oak`: huge roots, oak leaves and acorns in the red evening light.
   - `sapstump`: the arena of the stag beetle. Dark earth with sawdust and sap, and on it the stump of an oak as one large picture (`sap-stump-view.ts`). The stump comes with the ground in the arrival, and then it stays.
 - **The workshops** stand on a tree stump (the mound kind "stump", `stump-stand-painter.ts`), as high and as large as the mounds of the ant nest. All colors follow the rule: nothing is pink, nothing is golden (`forest-forms.test.ts`).
@@ -286,7 +291,7 @@ A hazard level makes the game less uniform. Seven dodges things, and sometimes h
 | Vaulted cellar  | Dripping water, a mousetrap                      |
 | Greenhouse      | The gardener sprays poison: clouds to dodge      |
 | Ant nest        | The nuptial flight, the honey chamber, the flood |
-| Forest floor    | The puffballs, the egg thieves                   |
+| Forest floor    | The puffballs, the egg thieves, the ball rollers |
 
 Start with **one kind** of hazard level: dodge things that fall. Only the look changes for each location. Other kinds come later, for example "protect a larva" or "survive for a time". The second kind is the nuptial flight (57.0): a challenge stage, as in the classic shooters. The third kind is the honey chamber (58.0): few big, slow enemies that lay slow drops.
 
@@ -379,6 +384,22 @@ The second hazard level of chapter 2. Claude's idea, after the arcade game "Defe
 - **The bot** with the weapons of chapter 1 saves 11 of 12 eggs after 10 thefts. With the fire power 1, it loses all eggs, but not the level. A player who does nothing dies.
 - **The sounds** (ElevenLabs): the alarm (`eggStolen`), an egg that is saved (`eggHome`) or lost (`eggLost`), and a dead thief (`deathThief`).
 
+### The ball rollers (built on 2026-12-13)
+
+The third hazard level of chapter 2. Claude's idea, after the arcade game "Donkey Kong", bowling and billiards. The numbers are in `src/content/rollers.ts`, the logic is in `src/sim/rollers.ts`.
+
+- **The real animal:** the beetle Sisyphus schaefferi ("Matter Pillenwälzer") lives in Central Europe. It is small and black, with very long bent hind legs. It rolls a ball backwards, often two beetles together. In the game, the balls are of earth and old leaves.
+- **The balls** (the kind `rollball`): the beetles roll them from the top or out of the sides to Seven. There are three sizes: a small, fast one, a middle one, and a big, heavy one with two beetles. A touch costs a spot. Then the ball rolls off to the side and does no harm for 2.5 seconds. The ground stands still in this level.
+- **The push:** no weapon breaks a ball. Each hit pushes it straight away from the place of the hit: a stone in the middle rolls it back up, a stone left of the middle also rolls it to the right. A heavy ball takes more stones. The beetles push against it.
+- **The beetles** (the kind `roller`, 12 hit points): a ball that rolls back runs over all beetles in its way. They fly off, as pins. When the ball rolls off to the side, the beetle is startled, then it fetches a free ball near to it, or it runs at Seven. Then one or two stones stop it.
+- **The knocks:** two balls knock into each other as on a billiard table, and they bounce off the sides of the field.
+- **The order:** 22 balls in 46 seconds. First single ones, then fast small ones, a pair with a big ball, balls out of the sides, rows. The small ones out of the sides come in low: a player who stays in one place cannot shoot them. Near to Seven, a ball keeps its way: he can step aside.
+- **The finale:** ten small balls in four rows come as the pins of a bowling alley, right over Seven. They come in with a run, so that all of them are in the field. One good push on the first one runs over many beetles. Five beetles in a row are a "Strike!".
+- **The pollen:** 70 in all, 2 for each of the 35 beetles. A shot beetle gives 1 grain. One that a ball runs over gives 2, and each further one in a chain 1 more, up to 4. Each beetle that still comes keeps at least 1 grain. A player who rolls over about 25 beetles gets all 70.
+- **The bot** with the weapons of this place (the fire power 3, the double barrel, piercing stones) wins in 65 seconds. It loses 1 spot, rolls over 20 beetles and shoots 7. With the fire power 4, it makes a strike of 10 and gets all pollen. A player who does nothing dies after 38 seconds. A player who stays in his place and only shoots loses 4 of 7 spots.
+- **In its run from the top edge, a ball is hard to push** (12 % of a push) until it is a good way into the field; the finale waits until its last row is in. Else a player with a strong weapon pushed the balls back half behind the progress bar, and nobody saw the strike.
+- **The sounds:** see "The ball rollers" in `sound-library/README.md`. The balls rumble over the leaves as long as one is there.
+
 ### The crumbling roof (built in version 51.0)
 
 The user's wish after the first play of chapter 1 (2026-12-08): a level that is not only waves and not only clods, but a mix. (Some clods fell in the last phase of the queen too: the user wanted more ants there instead, 2026-12-08.) The falls came first in the cave-in (see above). The numbers are in `ROOF`, `CAVEIN` and `CLOD` in `src/content/enemies.ts`, the logic is in `src/sim/cavein.ts`.
@@ -453,8 +474,10 @@ All numbers go into `src/content/tuning.ts`, as today: pollen, the bonus, the dr
   | The Puffballs     | 72     | The Spider Thicket | 80     |
   | The Leaf Road     | 70     | The Old Oak        | 90     |
   | Giant Leafcutter  | 70     | The Stag Beetle    | 120    |
+  | Giant Centipede   | 70     | The Old Leaves     | 70     |
+  | The Ball Rollers  | 70     |                    |        |
 
-  In all: 342 before the first workshop of the forest, 320 more before the second. Together with the 100 of the queen, that is enough for both upgrades (550) and a part of a swap.
+  In all: 342 before the first workshop of the forest, 300 more before the second, 230 more before the third. Together with the 100 of the queen, that is enough for both upgrades (550), the spots and one swap (250).
 
 - **How it falls** (`src/sim/pollen-budget.ts`, `dropShare()` in `src/sim/loot.ts`): each wave has the same part of the sum. Its enemies share it by chance, and the last one drops the rest. A boss keeps all pollen of its level: its helpers and its seeds drop none. Else the player shoots the helpers again and again for their pollen (the user, 2026-12-12; until then, they shared 40 %). The shower falls when the boss bursts, not at the last hit 1.8 seconds before it. In the hazard levels, pollen that Seven does not shoot is lost: the nuptial flight, the honey chamber and the rain give all their pollen only to a perfect player.
 - **A level gives its pollen one time:** a replay gives only what the player missed before (`campaign.earned` in the data file). Else the player could play the first level again and again for an upgrade. The map shows "Pollen from this level: 12 of 20": the sum with both bonuses.

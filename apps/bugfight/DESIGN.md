@@ -1369,6 +1369,17 @@ The thief of the egg thieves, a hazard level of the forest floor (see "The egg t
 - **The look:** seen from above: long green covers with a copper rim and three ribs each (nothing on it is gold: gold is for pollen and eggs), a copper neck shield, long red brown legs, long feelers and big curved jaws. It is the only enemy that runs over the ground with no wings. The legs move in two groups of three, as those of a real beetle.
 - **The warning:** before it squirts, it trembles, opens its jaws and blinks. Before it takes an egg, it stands still.
 
+### The ball roller and its ball (built on 2026-12-13)
+
+The enemies of the ball rollers, a hazard level of the forest floor (see "The ball rollers" in CAMPAIGN.md). They are no choice of the setup. The numbers are in `ROLLERS` and `ROLLER` in `src/content/rollers.ts`, the figures are in `src/models/roller.ts` and `src/models/rollball.ts`.
+
+- **The look of the beetle:** seen from above: a short slate-blue back with a strong shine, a round neck shield, a flat shovel with two teeth at the head, big eyes, and very long bent hind legs. The legs are lighter than the body, and a little pale light lies on the floor around it: else a black beetle does not show on the dark leaves.
+- **Its motions:** it rolls the ball backwards. Its head is away from the ball, the front legs walk on the ground, and the hind legs walk on the ball by turns (`push`). It looks back over its shoulder. Without its ball it hops and looks around (`startled`), then it runs (`run`).
+- **Its death:** a ball throws it up: it spins, flies in the direction of the ball (`push` of the event `enemy-died`) and bounces on its back with its legs in the air.
+- **The look of the ball:** lumps of earth with old leaves, roots and pebbles. The skin is a painted picture around a sphere (the new shape `globe`, `src/render/roll-ball-painter.ts`), in three kinds. Some leaves and twigs and a snail shell stick out of it. A thin pale rim around it makes it easy to see.
+- **How it rolls:** the sim keeps the real turn of each ball as a quaternion (`src/sim/roll-turn.ts`). Thus the picture on the ball moves just as far as the ball, in each direction, also after a knock. On a hit, it dents a little and earth flies.
+- **On the floor** (`src/render/rollers-view.ts`): a soft shade under each ball and a track in the leaves that fades in 5 seconds.
+
 ### The honeypot ant (built in version 58.0)
 
 The enemy of the honey chamber, the second hazard level of the ant nest (see "The honey chamber" in CAMPAIGN.md). It is no choice of the setup. The numbers are in `HONEY` and `HONEYPOT` in `src/content/enemies.ts`, the logic in `src/sim/honey.ts`, the figure in `src/models/honeypot.ts`.

@@ -89,6 +89,27 @@ describe("the ball rollers", () => {
     expect(state.seeds).toHaveLength(0);
   });
 
+  test("in its run from the top edge, a ball is hard to push. The pins wait for their last row", () => {
+    const state = rollGame({ balls: [{ at: 0, size: "middle", x: 100, to: 100 }] });
+    run(state, 0.1);
+    const ball = firstBall(state);
+    expect(ball.rushTo).toBe(ROLLERS.rush.line);
+    const gain = () => {
+      const before = ball.speedY;
+      pushBall(ball, { x: ball.x, y: ball.y - 10 }, 10, []);
+      return ball.speedY - before;
+    };
+    const rushed = gain();
+    runUntil(state, () => ball.y < ROLLERS.rush.line, 5);
+    step(state, NO_INPUT);
+    expect(ball.rushTo).toBeNull();
+    expect(rushed).toBeCloseTo(gain() * ROLLERS.rush.share, 5);
+    const pins = rollGame({ pins: { at: 0, size: "small", rows: 4 } });
+    runUntil(pins, () => ballsOf(pins).some((pin) => pin.rushTo === null), 10);
+    const last = Math.max(...ballsOf(pins).map((pin) => pin.y));
+    expect(last).toBeLessThan(FIELD.height / 2);
+  });
+
   test("a heavy ball takes more stones, and a hit right in the middle pushes it up", () => {
     const state = rollGame({
       balls: [

@@ -77,7 +77,7 @@ export const ROLLERS = {
   /** How a hit moves a ball. */
   push: {
     /** The speed that one point of damage gives a ball of the mass 1. */
-    speed: 6.2,
+    speed: 5.2,
     /** One hit changes the speed by at most this much (the chestnut rocket). */
     most: 420,
     /** After a hit, the beetles lose their grip for this time: they push with `shaken` of their force. */
@@ -99,6 +99,12 @@ export const ROLLERS = {
   sideBounce: 0.7,
   /** The balls come over the top edge faster by this much. It is gone after about `seconds`. */
   entry: { speed: 360, seconds: 1.3 },
+  /**
+   * In its run from the top edge, a ball is hard to push (`share` of a push), until it is under the height `line`. The
+   * last row of the finale: `pinLine`. Else a player with a strong weapon pushes the balls back before they are really in
+   * the field, and nobody sees what they run over.
+   */
+  rush: { share: 0.12, line: 330, pinLine: 400 },
   beetle: {
     /** The middle of the beetle is this far behind the ball: its long hind legs reach that far. */
     reach: 21,

@@ -235,6 +235,10 @@ export const SOUND_NAMES = [
   "jetCrack",
   "jetBurst",
   "windGust",
+  "ballPush",
+  "ballKnock",
+  "rollerBowled",
+  "rollLoop",
   "eggStolen",
   "eggHome",
   "eggLost",
@@ -1089,6 +1093,12 @@ export const SOUNDS = {
   eggLost: takes("eggLost", [0.38, 0.4], 0.4), // -32
   // The puffballs of chapter 2: a gust of wind with dry leaves.
   windGust: takes("windGust", [0.29, 0.3], 0.2), // -34
+  // The ball rollers of chapter 2: a stone hits a ball of earth, two balls knock into each other, and a ball bowls a beetle
+  // over. The balls roll over the leaves as long as one is in the field (`game-sounds.ts`).
+  ballPush: takes("ballPush", [0.35, 0.43], 0.07), // -35
+  ballKnock: takes("ballKnock", [1.02, 0.66], 0.08), // -32
+  rollerBowled: takes("rollerBowled", [0.38, 0.39], 0.08), // -32
+  rollLoop: { a: loopFile("loop-rollLoop-1", 3.4, 0.43) }, // -38, a loop
   // The stag beetle, the boss of chapter 2: his antlers snap shut or stick in the wood, he throws bark, and he stamps on
   // the stump. His drone lasts as long as his flight (`game-sounds.ts`). A plate of his armor breaks off.
   stagSnap: takes("stagSnap", [0.83, 1.18, 0.73], 0.2), // -27

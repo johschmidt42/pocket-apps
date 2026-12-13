@@ -243,6 +243,9 @@ const DUCKS: Partial<Record<SoundName, number>> = {
 /** The number of enemies of the swarm at which its wings have their full volume. */
 const FULL_SWARM = 15;
 
+/** The number of balls of the ball rollers at which they roll with the full volume. */
+const FULL_ROLL = 5;
+
 /** The lasting sounds: the wings of Seven, the swarm, the groups of enemies, the gas and the beam of the Brennglas. */
 const LASTING = [
   "sevenWings",
@@ -294,6 +297,7 @@ const LASTING = [
   "stormWind",
   "whirlLoop",
   "stagDrone",
+  "rollLoop",
 ] as const;
 
 /** The sound of each place: it lasts while the game runs there, under the music. */
@@ -453,6 +457,8 @@ function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<Sound
   if (state.enemies.some(isWhirling)) levels.set("whirlLoop", 1);
   // The stag beetle drones as long as his wing covers are open.
   if (state.enemies.some(isDroning)) levels.set("stagDrone", 1);
+  // The balls of the ball rollers roll over the leaves.
+  levels.set("rollLoop", groupLevel(count(["rollball"]), FULL_ROLL));
   levels.set("rainLoop", weather.patter);
   return levels;
 }
