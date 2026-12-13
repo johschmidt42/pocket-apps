@@ -256,7 +256,7 @@ export const OAK_ART: SceneArt = {
       grow: growOakTwig,
       shade: hsl(16, 40, 3),
     }),
-  blur: (random) => paintShafts(random, { count: 3, hue: 15, saturation: 72, strength: 0.05 }),
+  blur: (random) => paintShafts(random, { count: 3, hue: 18, saturation: 60, strength: 0.028 }),
   haze: new Color(0.032, 0.013, 0.009),
   lights: LIGHTS,
   dust: 0.2,

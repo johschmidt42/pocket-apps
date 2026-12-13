@@ -309,7 +309,7 @@ export const SAPSTUMP_ART: SceneArt = {
       grow: growOakTwig,
       shade: hsl(12, 40, 2),
     }),
-  blur: (random) => paintShafts(random, { count: 2, hue: 13, saturation: 74, strength: 0.05 }),
+  blur: (random) => paintShafts(random, { count: 2, hue: 18, saturation: 60, strength: 0.026 }),
   haze: new Color(0.03, 0.008, 0.006),
   lights: LIGHTS,
   dust: 0.25,

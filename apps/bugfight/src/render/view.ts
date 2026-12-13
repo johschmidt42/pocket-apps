@@ -50,6 +50,7 @@ import { createFallsView } from "./falls-view.ts";
 import { createShellsView } from "./shells-view.ts";
 import { createLeapMarkView } from "./leap-mark-view.ts";
 import { createBossMarksView } from "./boss-marks-view.ts";
+import { createSapStumpView } from "./sap-stump-view.ts";
 import { createLeafPileView } from "./leaf-pile-view.ts";
 import { createBurrowView } from "./burrow-view.ts";
 import { createFloodView } from "./flood-view.ts";
@@ -191,6 +192,7 @@ const SCENE_ORDER = [
   "blades",
   "lesson",
   "shop",
+  "sapStump",
   "seedPile",
   "leafPile",
   "burrow",
@@ -255,6 +257,7 @@ const UPDATE_ORDER = allLayers([
   "blades",
   "lesson",
   "shop",
+  "sapStump",
   "seedPile",
   "leafPile",
   "burrow",
@@ -331,6 +334,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const leapMark = createLeapMarkView();
   const bossMarks = createBossMarksView();
   const leafPile = createLeafPileView();
+  const sapStump = createSapStumpView();
   const burrow = createBurrowView();
   const seedPile = createSeedPileView();
   const flood = createFloodView();
@@ -530,6 +534,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: lanterns.reset,
       dispose: lanterns.dispose,
+    },
+    // The stump of the old oak: the arena of the stag beetle.
+    sapStump: {
+      object: sapStump.object,
+      update: (state) => {
+        sapStump.update(shown === "forest" && shownForm === "sapstump", arrivalOf(state));
+      },
+      reset: null,
+      dispose: sapStump.dispose,
     },
     // The pile of grains of the seed cracker: it comes with the ground, and it sits on it in its entrance. The waiting
     // boss of a new game behind the map of the campaign brings no pile.

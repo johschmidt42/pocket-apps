@@ -5,6 +5,7 @@ import { FOREST_ARTS } from "./forest-forms.ts";
 import { FOREST_ART } from "./forest-painter.ts";
 import { looksGolden, looksPink, type Tone } from "./paint-shapes.ts";
 import { paintSapStump, SAP_STUMP_PICTURE } from "./sap-stump-painter.ts";
+import { createSapStumpView } from "./sap-stump-view.ts";
 
 /** The colors that the painters used: their strings with `hsl(…)`. */
 const colors = new Set<string>();
@@ -100,5 +101,19 @@ describe("the stump of the stag beetle", () => {
     paintSapStump(fakeContext(document.createElement("canvas")));
     expect(colors.size).toBeGreaterThan(50);
     expect(clearColors().filter((tone) => looksPink(tone) || looksGolden(tone))).toEqual([]);
+  });
+
+  it("comes with the ground, and it is painted one time, only if the game needs it", () => {
+    const view = createSapStumpView();
+    view.update(false, 0);
+    expect(view.object.visible).toBe(false);
+    expect(view.object.children).toHaveLength(0);
+    view.update(true, 600);
+    expect(view.object.visible).toBe(true);
+    expect(view.object.position.y).toBe(600);
+    view.update(true, 0);
+    expect(view.object.position.y).toBe(0);
+    expect(view.object.children).toHaveLength(1);
+    view.dispose();
   });
 });
