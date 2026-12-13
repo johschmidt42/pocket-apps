@@ -33,6 +33,7 @@ import {
   wayToPlace,
 } from "./centipede-ways.ts";
 import { clamp, smooth } from "./curves.ts";
+import { isWrapped } from "./cocoons.ts";
 import { setState, ticksOf, type Heading, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -305,11 +306,16 @@ function spitFan(state: GameState, boss: Centipede, events: SimEvent[]): void {
   events.push({ type: "centipede-spit", x: from.x, y: from.y });
 }
 
+/** The direction of its whip after this many seconds: its head swings from side to side. */
+function whipAngle(boss: Centipede, seconds: number): number {
+  const { swing, swingsPerSecond } = BOSS.venom;
+  const turn = 2 * Math.PI * swingsPerSecond * seconds;
+  return -Math.PI / 2 + swing * Math.sin(turn) * sideOf(-boss.x);
+}
+
 /** The drops of its whip leave its claws one by one while its head swings: they fly as a long wave. */
 function spitWhip(state: GameState, boss: Centipede, drop: number, events: SimEvent[]): void {
-  const { swing, swingsPerSecond, dropSeconds } = BOSS.venom;
-  const turn = 2 * Math.PI * swingsPerSecond * drop * dropSeconds;
-  const angle = -Math.PI / 2 + swing * Math.sin(turn) * sideOf(-boss.x);
+  const angle = whipAngle(boss, drop * BOSS.venom.dropSeconds);
   boss.aimX = Math.cos(angle);
   boss.aimY = Math.sin(angle);
   const from = clawsOf(boss);
@@ -334,11 +340,7 @@ function spit(state: GameState, boss: Centipede, events: SimEvent[]): boolean {
     boss.fired += 1;
     return false;
   }
-  const last = {
-    swing: BOSS.venom.swing,
-    turn: seconds * 2 * Math.PI * BOSS.venom.swingsPerSecond,
-  };
-  const angle = -Math.PI / 2 + last.swing * Math.sin(last.turn) * sideOf(-boss.x);
+  const angle = whipAngle(boss, seconds);
   boss.aimX = Math.cos(angle);
   boss.aimY = Math.sin(angle);
   return false;
@@ -399,7 +401,7 @@ function tighten(boss: Centipede): void {
 /** True while its claws clash in the middle of the ring, or while it bursts out of the leaves, and Seven is there. */
 export function centipedeStrikes(state: GameState): boolean {
   return state.enemies.some((enemy) => {
-    if (enemy.kind !== "centipede") return false;
+    if (enemy.kind !== "centipede" || isWrapped(state, enemy)) return false;
     const { coil, dive } = BOSS;
     const reach =
       enemy.state === "biting" && enemy.stateTicks < ticksOf(0.12)

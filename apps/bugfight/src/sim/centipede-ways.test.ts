@@ -21,7 +21,7 @@ import {
 } from "./centipede-ways.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD } from "./field.ts";
-import type { WayPoint } from "./state.ts";
+import { PLAYER_HIT_RADIUS, type WayPoint } from "./state.ts";
 
 const DOWN = { aimX: 0, aimY: -1 };
 const floor = (x: number, y: number): WayPoint => ({ x, y, up: 1 });
@@ -169,13 +169,25 @@ describe("the ways of the giant centipede", () => {
     expect(Math.min(...out.map(({ x }) => x))).toBeLessThan(-150);
     const other = wayOutToPlace(mark, { x: -60, y: -250 }, 0, 165);
     expect(Math.max(...other.map(({ x }) => x))).toBeGreaterThan(150);
-    // Near an edge, there is only room at the other side.
-    const atEdge = wayOutToPlace({ x: 700, y: -250 }, { x: 640, y: -250 }, 0, 165);
-    expect(Math.max(...atEdge.map(({ x }) => x))).toBeLessThan(FIELD.width / 2);
     // The bow of a sea snake: it ends under the leaves again.
     const bow = wayOfBow(mark, { x: 60, y: -250 });
     expect(Math.max(...bow.map(({ up }) => up))).toBe(1);
     expect(bow.at(-1)!.up).toBe(0);
     expect(bow.at(-1)!.x).toBeLessThan(-300);
+  });
+
+  test("a burst near an edge of the field does not run over Seven, who fled to the middle", () => {
+    const fled = 110;
+    for (const x of [-700, -600, -500, 500, 600, 700]) {
+      const mark = { x, y: -200 };
+      const seven = { x: x - Math.sign(x) * fled, y: -110 };
+      for (const points of [wayOutToPlace(mark, seven, 0, 165), wayOfBow(mark, seven)]) {
+        const start = points.slice(0, Math.ceil(points.length / 3));
+        const near = Math.min(...start.map((at) => Math.hypot(at.x - seven.x, at.y - seven.y)));
+        expect(near).toBeGreaterThan(CENTIPEDE.radius + PLAYER_HIT_RADIUS + 20);
+      }
+      const bow = wayOfBow(mark, seven);
+      expect(Math.max(...bow.map((at) => Math.abs(at.x)))).toBeLessThan(FIELD.width / 2 + 120);
+    }
   });
 });

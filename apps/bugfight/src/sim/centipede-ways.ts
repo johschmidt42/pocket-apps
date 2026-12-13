@@ -352,13 +352,15 @@ export function wayDown(from: Heading): WayPoint[] {
 const RISE_LENGTH = 46;
 
 /**
- * The side to which it runs after a burst: away from Seven, so that its long body does not run over him. Near an edge of
- * the field, there is only room at the other side.
+ * The side to which it runs after a burst: away from Seven, so that its long body does not run over him. Also near an
+ * edge of the field: there its way is only steeper.
  */
 function sideOfBurst(mark: Point, seven: Point): number {
-  const away = -sideOf(seven.x, mark.x);
-  return Math.abs(mark.x + away * 300) > SIDE + 60 ? -away : away;
+  return -sideOf(seven.x, mark.x);
 }
+
+/** A bow is this wide, and near an edge of the field at least this wide: a part of it is out of the field then. */
+const BOW = { most: 440, least: 150 };
 
 /** It bursts out at the place of Seven and runs up to its place over him. */
 export function wayOutToPlace(mark: Point, seven: Point, x: number, top: number): WayPoint[] {
@@ -382,11 +384,12 @@ export function wayOutToPlace(mark: Point, seven: Point, x: number, top: number)
 export function wayOfBow(mark: Point, seven: Point): WayPoint[] {
   const side = sideOfBurst(mark, seven);
   const high = Math.min(mark.y + 260, 330);
+  const wide = clamp(SIDE + 60 - side * mark.x, BOW.least, BOW.most);
   const points = [
     mark,
-    { x: mark.x + side * 130, y: high },
-    { x: mark.x + side * 330, y: high - 10 },
-    { x: mark.x + side * 440, y: Math.max(high - 190, -330) },
+    { x: mark.x + side * wide * 0.3, y: high },
+    { x: mark.x + side * wide * 0.75, y: high - 10 },
+    { x: mark.x + side * wide, y: Math.max(high - 190, -330) },
   ];
   const way = curveThrough(points, { x: side * 0.35, y: 0.94 });
   const dig = Math.ceil(BOSS.dive.digLength / STEP);

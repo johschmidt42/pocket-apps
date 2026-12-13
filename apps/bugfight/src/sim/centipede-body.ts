@@ -1,6 +1,7 @@
 import { CENTIPEDE, type CentipedeSegmentGroup } from "../content/centipede.ts";
 import { isCentipedeCalm, shoot, spineTime } from "./centipede.ts";
 import { placeOn } from "./centipede-ways.ts";
+import { isWrapped } from "./cocoons.ts";
 import { ABOVE_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -89,7 +90,8 @@ function moveSpines(
     time !== null && time <= 0
       ? Math.max(1 + time / ticksOf(spines.warnSeconds), 0)
       : Math.max(segment.glow - TICK_SECONDS / GLOW_SECONDS, 0);
-  if (time === 0) shedSpines(state, segment, events);
+  // In silk, its time stands still: it sheds no second time.
+  if (time === 0 && !isWrapped(state, boss)) shedSpines(state, segment, events);
 }
 
 /** Moves one segment for one tick: to its place behind the head. */

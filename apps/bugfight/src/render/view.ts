@@ -320,6 +320,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
    * (0 after the arrival). Null outside such a place.
    */
   let arrived: number | null = null;
+  /** The way of the ground since the end of the last boss fight: the things of the arena lie on it and go with it. */
+  let left = 0;
   const lights = createLights(background.lights);
   const weather = createWeatherView();
   const tree = createTreeView();
@@ -390,11 +392,11 @@ function createView(container: HTMLElement, scene: SceneName): View {
         const since = secondsSinceLeft(state);
         // After the arrival, the ground stands still in the place: it does not creep on.
         const here = inArena(state);
-        const left = here ? arrivalOf(state) : 0;
-        const arriving = here && (left > 0 || arrived !== null);
+        const ahead = here ? arrivalOf(state) : 0;
+        const arriving = here && (ahead > 0 || arrived !== null);
         if (shopScene && since !== null) pace = departPace(since, background.groundSpeed);
         else if (arriving) {
-          const way = arrived === null ? 0 : arrived - left;
+          const way = arrived === null ? 0 : arrived - ahead;
           pace = moment.seconds > 0 ? way / (background.groundSpeed * moment.seconds) : 0;
         } else {
           // The leaves with the eggs of the ladybugs do not move, and the balls of the ball rollers roll on the ground: it
@@ -403,12 +405,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
           const stands = here || eggThieves !== undefined || rolling !== undefined;
           pace = paceToward(pace, stands ? 0 : 1, moment.seconds);
         }
-        arrived = arriving ? left : null;
+        arrived = arriving ? ahead : null;
+        left = here ? 0 : left + pace * background.groundSpeed * moment.seconds;
         background.update(moment.seconds, pace);
       },
       reset: () => {
         pace = 1;
         arrived = null;
+        left = 0;
       },
       dispose: () => {
         background.dispose();
@@ -556,7 +560,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     sapStump: {
       object: sapStump.object,
       update: (state) => {
-        sapStump.update(onStump(), arrivalOf(state));
+        sapStump.update(onStump(), arrivalOf(state) - left);
       },
       reset: null,
       dispose: sapStump.dispose,
@@ -686,6 +690,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       object: centipedeMarks.object,
       update: (state) => {
         centipedeMarks.update(state, arrivalOf(state));
+        centipedeMarks.object.position.y = -left;
       },
       reset: centipedeMarks.reset,
       dispose: centipedeMarks.dispose,

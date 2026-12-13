@@ -1026,6 +1026,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     // Its back takes each hit, with sparks.
     shell: () => true,
     sparks: () => true,
+    solid: true,
     gasProof: () => true,
     silkProof: () => true,
     harmless: (segment) => segment.state === "calm",

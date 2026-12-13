@@ -1769,7 +1769,7 @@ spark off it. Only its head takes damage. Thus the player always asks: where is 
 
 **The figure** (`models/centipede.ts`, `models/centipedesegment.ts`). Seen from above: a flat head plate with the eyes of
 the bosses and steep brows, two thick claws with black tips and a pink drop, two long feelers with rings. Each segment is
-a glossy red-brown plate with a pair of orange-brown legs. The legs move in a wave from the tail to the head. The last
+a glossy red-brown plate with a pair of orange-brown legs. The legs move in a wave from the head to the tail. The last
 segment has the two long tail legs. The head and the segments are separate enemies on one track. In the gallery, the head
 shows four segments behind it.
 
@@ -1801,9 +1801,8 @@ only the boss does.
 **Rules that came out of the tests.**
 
 - The gap of the ring does not point up. Else Seven leaves the ring over it, and he cannot shoot at its head.
-- After a burst, its body goes away from Seven. Else it ran over him, and no player could get out of the way.
-- Each attack must show early. The coil was the last attack of phases 1 and 3 before: a player with the double barrel
-  never saw it.
+- After a burst, its body goes away from Seven. Else it ran over him, and no player could get out of the way. Near an edge of the field it also goes away from him: its way is steeper there.
+- Each attack must show early. The coil was the last attack of phase 1 before: a player with the double barrel never saw it.
 - It is dizzy over Seven, not at the place of the ring: there its head was often beside him or under him.
 
 **Balance** (the bot, 6 games each, 2026-12-13, fire power 3, 7 spots, about 9 s of the time are the entrance):
