@@ -39,21 +39,23 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "brood-chambers": { x: 44, y: 28.5, place: "top-[28.5cqw] left-[44cqw]", size: "step" },
   "queen-workshop": { x: 51.5, y: 25.5, place: "top-[25.5cqw] left-[51.5cqw]", size: "step" },
   queen: { x: 64.5, y: 27, place: "top-[27cqw] left-[64.5cqw]", size: "end" },
-  // Chapter 2: the other way around. Along the bottom to the giant leafcutter in the right curve, back along the top,
-  // then down to the stag beetle in the middle.
+  // Chapter 2: the other way around. Along the bottom to the giant leafcutter in the right curve, back along the top to
+  // the giant centipede in the left curve, then through the middle to the stag beetle.
   "barrel-workshop": { x: 14, y: 38, place: "top-[38cqw] left-[14cqw]", size: "step" },
-  "forest-edge": { x: 27, y: 36, place: "top-[36cqw] left-[27cqw]", size: "step" },
-  "dead-wood": { x: 40, y: 38.5, place: "top-[38.5cqw] left-[40cqw]", size: "step" },
-  puffballs: { x: 53, y: 36, place: "top-[36cqw] left-[53cqw]", size: "step" },
-  "leaf-road": { x: 66, y: 38, place: "top-[38cqw] left-[66cqw]", size: "step" },
-  "giant-leafcutter": { x: 83, y: 30, place: "top-[30cqw] left-[83cqw]", size: "mini" },
-  "leafcutter-workshop": { x: 75, y: 18, place: "top-[18cqw] left-[75cqw]", size: "step" },
-  "mushroom-glade": { x: 61, y: 15, place: "top-[15cqw] left-[61cqw]", size: "step" },
-  "egg-thieves": { x: 47, y: 16, place: "top-[16cqw] left-[47cqw]", size: "step" },
-  "spider-thicket": { x: 33, y: 14.5, place: "top-[14.5cqw] left-[33cqw]", size: "step" },
-  "old-oak": { x: 19, y: 18, place: "top-[18cqw] left-[19cqw]", size: "step" },
-  "beetle-workshop": { x: 25, y: 27, place: "top-[27cqw] left-[25cqw]", size: "step" },
-  "stag-beetle": { x: 43, y: 27, place: "top-[27cqw] left-[43cqw]", size: "end" },
+  "forest-edge": { x: 28.5, y: 36, place: "top-[36cqw] left-[28.5cqw]", size: "step" },
+  "dead-wood": { x: 43, y: 38.5, place: "top-[38.5cqw] left-[43cqw]", size: "step" },
+  puffballs: { x: 57.5, y: 36, place: "top-[36cqw] left-[57.5cqw]", size: "step" },
+  "leaf-road": { x: 71, y: 38, place: "top-[38cqw] left-[71cqw]", size: "step" },
+  "giant-leafcutter": { x: 85, y: 28, place: "top-[28cqw] left-[85cqw]", size: "mini" },
+  "leafcutter-workshop": { x: 72, y: 17, place: "top-[17cqw] left-[72cqw]", size: "step" },
+  "mushroom-glade": { x: 56, y: 15, place: "top-[15cqw] left-[56cqw]", size: "step" },
+  "egg-thieves": { x: 40.5, y: 17, place: "top-[17cqw] left-[40.5cqw]", size: "step" },
+  "spider-thicket": { x: 25, y: 15, place: "top-[15cqw] left-[25cqw]", size: "step" },
+  "centipede-workshop": { x: 21.5, y: 28.5, place: "top-[28.5cqw] left-[21.5cqw]", size: "step" },
+  "leaf-litter": { x: 29, y: 25.5, place: "top-[25.5cqw] left-[29cqw]", size: "step" },
+  "old-oak": { x: 44, y: 25.5, place: "top-[25.5cqw] left-[44cqw]", size: "step" },
+  "beetle-workshop": { x: 51.5, y: 28.5, place: "top-[28.5cqw] left-[51.5cqw]", size: "step" },
+  "stag-beetle": { x: 64.5, y: 27, place: "top-[27cqw] left-[64.5cqw]", size: "end" },
 };
 
 /**

@@ -1036,6 +1036,8 @@ const ENGLISH = {
     "leafcutter-workshop": "Workshop",
     "mushroom-glade": "The Mushroom Glade",
     "spider-thicket": "The Spider Thicket",
+    "centipede-workshop": "Workshop",
+    "leaf-litter": "The Old Leaves",
     "old-oak": "The Old Oak",
     "beetle-workshop": "Workshop",
     "stag-beetle": "The Stag Beetle",
@@ -1064,6 +1066,7 @@ const ENGLISH = {
       "The queen is beaten? My sisters told me! In the forest, the shells are hard. Choose a new barrel!",
     leaves:
       "She cut a whole bush into pieces! I collected the best leaves. Pollen for better weapons?",
+    legs: "So many legs, and not one could kick you! Watch the sky now: hornets hunt over the old leaves.",
     pincers: "Hear the cracking in the old oak? That is the stag beetle. Get strong, then go!",
   } satisfies Record<WorkshopGreeting, string>,
   workshopHint: "Buy an upgrade",
@@ -2248,6 +2251,8 @@ const GERMAN: Texts = {
     "leafcutter-workshop": "Werkstatt",
     "mushroom-glade": "Die Pilzlichtung",
     "spider-thicket": "Das Spinnendickicht",
+    "centipede-workshop": "Werkstatt",
+    "leaf-litter": "Das alte Laub",
     "old-oak": "Die alte Eiche",
     "beetle-workshop": "Werkstatt",
     "stag-beetle": "Der Hirschkäfer",
@@ -2270,6 +2275,7 @@ const GERMAN: Texts = {
       "Die Königin ist besiegt? Meine Schwestern haben es erzählt! Im Wald sind die Panzer hart. Wähle einen neuen Lauf!",
     leaves:
       "Einen ganzen Busch hat sie zerschnitten! Die besten Blätter habe ich eingesammelt. Pollen gegen bessere Waffen?",
+    legs: "So viele Beine, und keins hat dich getreten! Achte jetzt auf den Himmel: Über dem Laub jagen Hornissen.",
     pincers: "Hörst du das Knacken in der alten Eiche? Das ist der Hirschkäfer. Mach dich stark!",
   },
   workshopHint: "Kauf ein Upgrade",

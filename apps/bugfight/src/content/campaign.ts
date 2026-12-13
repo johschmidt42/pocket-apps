@@ -84,6 +84,8 @@ export const LEVEL_IDS = [
   "mushroom-glade",
   "egg-thieves",
   "spider-thicket",
+  "centipede-workshop",
+  "leaf-litter",
   "old-oak",
   "beetle-workshop",
   "stag-beetle",
@@ -143,7 +145,7 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
  * "promise" (the mechanic in the garden), "fork" (her sister at the fork of the stones), "disguise" (her sister in the
  * tunnels, about her false antennas), "grains" (her sister after the seed cracker), "ahead" (her sister just before the
  * queen: she ran ahead). In the forest, the mechanic herself: "barrel" (the fork of the barrel), "leaves" (after the giant
- * leafcutter) and "pincers" (just before the stag beetle).
+ * leafcutter), "legs" (after the giant centipede) and "pincers" (just before the stag beetle).
  */
 export const WORKSHOP_GREETINGS = [
   "promise",
@@ -153,6 +155,7 @@ export const WORKSHOP_GREETINGS = [
   "ahead",
   "barrel",
   "leaves",
+  "legs",
   "pincers",
 ] as const;
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
@@ -312,6 +315,7 @@ const CHAPTER_2_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   processionary: 1.6,
   firefly: 1.3,
   glowworm: 1.5,
+  hornet: 1.5,
 };
 
 export const CAMPAIGN: CampaignPart[] = [
@@ -794,6 +798,41 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 1.3,
         onlyPrimary: false,
       },
+      // The workshop just after the giant centipede.
+      {
+        id: "centipede-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "stump", trick: "twist" },
+        offers: ["strength", "magazine"],
+        upTo: CHAPTER_2_UPGRADES,
+        form: "thicket",
+        greeting: "legs",
+      },
+      // Over the old leaves: the hornets hunt here for the first time. Real ones nest in hollow oaks and come to their sap.
+      // Under the leaves live the earwigs, and the ants walk through them.
+      {
+        id: "leaf-litter",
+        pollen: 70,
+        kind: "waves",
+        form: "thicket",
+        waves: [
+          ["hornets", "chafers"],
+          ["earwigs", "carpenters"],
+          ["armyants", "caterpillars"],
+          ["hornets", "kamikazes"],
+          ["beetles", "fireants", "earwigs"],
+        ],
+        moves: [
+          null,
+          { entry: "rise", motion: "pendulum" },
+          null,
+          { entry: "fountain", motion: "bounce" },
+          { entry: "helix", motion: "sway" },
+        ],
+        amount: 1.25,
+        onlyPrimary: false,
+      },
       // At the old oak: the longest level, with nearly all kinds of the chapter.
       {
         id: "old-oak",
@@ -824,7 +863,7 @@ export const CAMPAIGN: CampaignPart[] = [
         id: "beetle-workshop",
         pollen: 0,
         kind: "workshop",
-        shop: { x: 480, y: 80, stand: "stump", trick: "twist" },
+        shop: { x: 480, y: 80, stand: "stump", trick: "flip" },
         offers: ["strength", "magazine"],
         upTo: CHAPTER_2_UPGRADES,
         form: "oak",

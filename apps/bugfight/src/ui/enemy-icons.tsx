@@ -1237,6 +1237,7 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "mushroom-glade": stinkbug,
   "egg-thieves": goldenEggs,
   "spider-thicket": weaver,
+  "leaf-litter": hornet,
   "old-oak": mortar,
 };
 
