@@ -13,7 +13,7 @@ import type { SoundFrame } from "../audio/game-sounds.ts";
 import type { GameState } from "../sim/state.ts";
 import { DEFAULT_ROUND, RANDOM, roundOf, type Round } from "../content/rounds.ts";
 import { createGame, readOptions, savesWith, type Game, type GameOptions } from "./game.ts";
-import { schema, type CampaignProgress } from "../schema.ts";
+import { schema, type CampaignProgress, type SavedSetup } from "../schema.ts";
 
 let game: Game | undefined;
 
@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 /** A picture without WebGL. It records what the game asks for. */
-function setup(options: GameOptions = {}, progress?: CampaignProgress) {
+function setup(options: GameOptions = {}, progress?: CampaignProgress, saved?: SavedSetup) {
   const container = document.createElement("div");
   document.body.append(container);
   const view = {
@@ -57,7 +57,7 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress) {
     container,
     { seed: 0, ...options },
     createView,
-    undefined,
+    saved,
     progress,
     onFrame,
   );
@@ -645,6 +645,15 @@ describe("the game", () => {
     game.start();
     await untilTick(state, 3);
     expect(game.info().sevenColor).toBe("black-orange");
+  });
+
+  it("starts the picture with the color of Seven from the save game", () => {
+    const { game, view } = setup({}, undefined, {
+      ...schema.initial().setup,
+      sevenColor: "black-yellow",
+    });
+    expect(game.info().sevenColor).toBe("black-yellow");
+    expect(view.setSevenColor).toHaveBeenCalledExactlyOnceWith("black-yellow");
   });
 
   it("goes from the title to the setup or the settings, and back", () => {

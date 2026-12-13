@@ -649,6 +649,8 @@ export function createGame(
   let scene = options.scene ?? saved?.scene ?? DEFAULT_SCENE;
   let sevenColor: SevenColor = saved?.sevenColor ?? DEFAULT_SEVEN_COLOR;
   const view = createView(container, scene);
+  // The picture starts with the default color of Seven: a color of the save game goes to it too.
+  if (sevenColor !== DEFAULT_SEVEN_COLOR) view.setSevenColor(sevenColor);
   if (options.form !== undefined) view.setScene(scene, options.form);
   if (options.hideUi === true) view.hideFigures();
   /** Each game has another seed. Thus the ants spit at other moments. */
