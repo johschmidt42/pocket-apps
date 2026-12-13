@@ -264,6 +264,52 @@ function paintBarkRim(context: Context, random: () => number): void {
   }
 }
 
+/**
+ * A cut disc of wood around (0, 0): the radius of its wood and of the whole trunk with its bark, its heart, its color,
+ * and how large its lines are (1: the arena; smaller for a small disc).
+ */
+export type Disc = { wood: number; edge: number; heart: Point; tone: Tone; scale: number };
+
+/** The year rings of a cut disc and the fine rays from its heart. The heart is a small dark star. */
+export function paintYears(context: Context, random: () => number, disc: Disc): void {
+  const { wood, edge, heart, tone, scale } = disc;
+  // The rays: short fine lines from the heart to the outside.
+  stroke(context, toneColor(tone, 12, 0.22), 1.5 * scale, () => {
+    for (let ray = 0; ray < 620 * scale; ray++) {
+      const angle = random() * FULL;
+      const from = wood * Math.sqrt(between(random, 0.01, 0.9));
+      const start = away(heart, angle, from);
+      const end = away(start, angle, between(random, 18, 64) * scale);
+      context.moveTo(start.x, start.y);
+      context.lineTo(end.x, end.y);
+    }
+  });
+  // The year rings: thin and wide years. Each ring is dark on its outside and has a pale band on its inside.
+  let radius = 9 * scale;
+  while (radius < wood - 6 * scale) {
+    const ring = yearRing(radius, edge, heart, 40 + Math.round(radius / 7)).map((point) => ({
+      x: point.x + between(random, -1.1, 1.1) * scale,
+      y: point.y + between(random, -1.1, 1.1) * scale,
+    }));
+    const strong = random() < 0.22;
+    stroke(context, toneColor(tone, 13, 0.24), 3.4 * scale, () => {
+      traceBlob(
+        context,
+        ring.map((point) => ({ x: point.x * 0.994, y: point.y * 0.994 })),
+        0,
+      );
+    });
+    stroke(context, toneColor(tone, -17, strong ? 0.8 : 0.5), (strong ? 3.2 : 1.9) * scale, () => {
+      traceBlob(context, ring, 0);
+    });
+    // The outer years are thin: an old tree grows slowly.
+    radius += between(random, 9, 22) * (1.15 - (0.5 * radius) / wood) * scale;
+  }
+  fill(context, SHADE(0.7), () => {
+    traceBlob(context, blob(random, heart, 8 * scale, 0.4, 9), 0);
+  });
+}
+
 /** The cut wood: its colors from the dark heart to the pale outer wood, its year rings, its rays and the saw marks. */
 function paintDisc(context: Context, random: () => number): void {
   const edge = yearRing(WOOD_EDGE, EDGE, HEART, 160);
@@ -306,43 +352,7 @@ function paintDisc(context: Context, random: () => number): void {
       context.quadraticCurveTo(0, line + 30, WOOD_EDGE, line + 130);
     }
   });
-  // The rays: short fine lines from the heart to the outside.
-  stroke(context, toneColor(WOOD, 12, 0.22), 1.5, () => {
-    for (let ray = 0; ray < 620; ray++) {
-      const angle = random() * FULL;
-      const from = WOOD_EDGE * Math.sqrt(between(random, 0.01, 0.9));
-      const start = away(HEART, angle, from);
-      const end = away(start, angle, between(random, 18, 64));
-      context.moveTo(start.x, start.y);
-      context.lineTo(end.x, end.y);
-    }
-  });
-  // The year rings: thin and wide years. Each ring is dark on its outside and has a pale band on its inside.
-  let radius = 9;
-  while (radius < WOOD_EDGE - 6) {
-    const part = radius / WOOD_EDGE;
-    const ring = yearRing(radius, EDGE, HEART, 40 + Math.round(radius / 7)).map((point) => ({
-      x: point.x + between(random, -1.1, 1.1),
-      y: point.y + between(random, -1.1, 1.1),
-    }));
-    const strong = random() < 0.22;
-    stroke(context, toneColor(WOOD, 13, 0.24), 3.4, () => {
-      traceBlob(
-        context,
-        ring.map((point) => ({ x: point.x * 0.994, y: point.y * 0.994 })),
-        0,
-      );
-    });
-    stroke(context, toneColor(WOOD, -17, strong ? 0.8 : 0.5), strong ? 3.2 : 1.9, () => {
-      traceBlob(context, ring, 0);
-    });
-    // The outer years are thin: an old tree grows slowly.
-    radius += between(random, 9, 22) * (1.15 - 0.5 * part);
-  }
-  // The heart itself: a small dark star.
-  fill(context, SHADE(0.7), () => {
-    traceBlob(context, blob(random, HEART, 8, 0.4, 9), 0);
-  });
+  paintYears(context, random, { wood: WOOD_EDGE, edge: EDGE, heart: HEART, tone: WOOD, scale: 1 });
   // The light of the evening from the top left, and the shade at the far side.
   fill(
     context,

@@ -192,7 +192,7 @@ function createStand(kind: MechanicStand): Stand {
     case "mound":
     case "stump":
     case "brood": {
-      const moundKind = kind === "brood" ? "brood" : "tunnels";
+      const moundKind = kind === "mound" ? "tunnels" : kind;
       const mound = createMoundView(moundKind);
       return {
         object: mound.object,
