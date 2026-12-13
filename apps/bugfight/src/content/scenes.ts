@@ -37,7 +37,7 @@ export type NestForm = (typeof NEST_FORMS)[number];
 /**
  * The forms of the forest floor: the parts of the forest of chapter 2, from its sunny edge to the old oak. The stag
  * beetle fights in his own arena (`sapstump`). The free play shows the forest with no form. See `FOREST_ARTS` in
- * `render/forest-painter.ts`.
+ * `render/forest-forms.ts`.
  */
 export const FOREST_FORMS = [
   "edge",

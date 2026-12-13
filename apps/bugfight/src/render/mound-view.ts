@@ -67,6 +67,12 @@ const PIXELS_PER_UNIT = 1.4;
 /** The foot of the mound gets clear in this height: it has no edge to the floor. */
 const FOOT_FADE = 30;
 
+/**
+ * The parts of the foot that are clearer than this are not drawn (`withPerspective`). The bark of a stump has a clear edge
+ * to the floor; the earth of a mound goes softly into the earth of the floor.
+ */
+const FOOT_CUT: Record<MoundKind, number> = { tunnels: 0, brood: 0, stump: 0.5 };
+
 /** The light of the lantern: its radius, how bright it is, and how much and how fast it flickers. */
 const LIGHT = { radius: 80, strength: 0.2, flicker: 0.05, speed: [7.3, 11.9] as const };
 
@@ -94,6 +100,18 @@ const PROFILES: Record<MoundKind, [number, number][]> = {
     [0.81, 0.76],
     [0.77, 0.9],
     [0.73, 0.98],
+    [MOUND.radius / MOUND.foot, 1],
+  ],
+  // A trunk: steep sides, wide only at the foot, where the roots begin, and a sharp cut edge.
+  stump: [
+    [0.98, 0],
+    [0.88, 0.06],
+    [0.82, 0.14],
+    [0.78, 0.26],
+    [0.755, 0.42],
+    [0.74, 0.6],
+    [0.73, 0.8],
+    [0.725, 0.97],
     [MOUND.radius / MOUND.foot, 1],
   ],
 };
@@ -155,6 +173,8 @@ function slopeGeometry(kind: MoundKind): BufferGeometry {
 /** The flat top of the mound, with the picture of the top on it. */
 function topGeometry(kind: MoundKind): BufferGeometry {
   const geometry = new CircleGeometry(MOUND.radius, 72);
+  // At its height first: the edge is uneven by its height too (a stump is wider at its foot).
+  geometry.translate(0, 0, MOUND.lift);
   uneven(geometry, kind);
   // The picture covers a square around the middle: each point gets its place in it.
   const position = geometry.getAttribute("position");
@@ -167,7 +187,6 @@ function topGeometry(kind: MoundKind): BufferGeometry {
     );
   }
   uv.needsUpdate = true;
-  geometry.translate(0, 0, MOUND.lift);
   return geometry;
 }
 
@@ -294,6 +313,8 @@ const STUCK = {
     colors: {
       tunnels: ["#5a4634", "#4c3a2a", "#6b5440", "#5d5750"],
       brood: ["#5e3c2c", "#4e2e22", "#704634", "#5d4a46"],
+      // Chips of wood and moss.
+      stump: ["#6e5539", "#54402c", "#4d5a2b", "#826748"],
     },
     seed: 4417,
   },
@@ -469,6 +490,7 @@ export function createMoundView(kind: MoundKind): MoundView {
     new MeshLambertMaterial({ map: slopePicture, transparent: true }),
     haze,
     FOOT_FADE,
+    FOOT_CUT[kind],
   );
   const slope = drawnInFront(new Mesh(slopeGeometry(kind), slopeMaterial));
   slope.name = "mound-slope";

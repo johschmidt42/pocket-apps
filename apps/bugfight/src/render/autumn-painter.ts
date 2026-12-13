@@ -264,7 +264,7 @@ function paintEarth(random: () => number): Painting {
 }
 
 /** How a fallen leaf is drawn: its outline, its middle, its veins and its size. */
-type FallenLeaf = {
+export type FallenLeaf = {
   trace: (context: CanvasRenderingContext2D, shift: number) => void;
   middle: Point;
   veins: Point[][];
@@ -276,7 +276,7 @@ type FallenLeaf = {
  * Paints one fallen leaf: darker at its middle and lighter to its tips, lighter on the side of the sun (top left),
  * light veins and a dark rim.
  */
-function paintFallenLeaf(sheet: Sheet, shape: FallenLeaf, tone: Tone, lit: number): void {
+export function paintFallenLeaf(sheet: Sheet, shape: FallenLeaf, tone: Tone, lit: number): void {
   const { context, tile } = sheet;
   const { middle, reach } = shape;
   const lift = 6 * lit - 1;
@@ -314,7 +314,7 @@ function mapleOnGround(random: () => number, middle: Point, size: number): Falle
 }
 
 /** An oak leaf on the ground, with its round lobes. `size` is its length. */
-function oakOnGround(random: () => number, middle: Point, size: number): FallenLeaf {
+export function oakOnGround(random: () => number, middle: Point, size: number): FallenLeaf {
   const angle = random() * FULL;
   const base = away(middle, angle + Math.PI, size / 2);
   const shape = oakLeaf(base, angle, size, size * between(random, 0.45, 0.55), 4, 36);
@@ -329,7 +329,7 @@ function oakOnGround(random: () => number, middle: Point, size: number): FallenL
 }
 
 /** A long leaf on the ground, as a beech or a cherry has. `size` is its length. */
-function longOnGround(random: () => number, middle: Point, size: number): FallenLeaf {
+export function longOnGround(random: () => number, middle: Point, size: number): FallenLeaf {
   const angle = random() * FULL;
   const base = away(middle, angle + Math.PI, size / 2);
   const bend = between(random, -0.1, 0.1) * size;
@@ -532,7 +532,12 @@ function paintHusk(sheet: Sheet, random: () => number, center: Point, radius: nu
 }
 
 /** Paints an acorn: an oval nut with a scaly cup at its base and a small dark tip. Some acorns lost their cup. */
-function paintAcorn(sheet: Sheet, random: () => number, center: Point, length: number): void {
+export function paintAcorn(
+  sheet: Sheet,
+  random: () => number,
+  center: Point,
+  length: number,
+): void {
   const { context, tile } = sheet;
   const angle = random() * FULL;
   const cup = random() < 0.75;

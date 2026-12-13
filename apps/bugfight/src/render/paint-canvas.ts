@@ -84,7 +84,7 @@ export function fill(
 /** Draws the lines that `trace` adds to the path, with round ends. `width` is in field units. */
 export function stroke(
   context: CanvasRenderingContext2D,
-  color: string,
+  color: string | CanvasGradient,
   width: number,
   trace: () => void,
 ): void {

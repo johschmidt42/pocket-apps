@@ -60,8 +60,18 @@ export function drawnInFront<T extends Mesh>(mesh: T): T {
   return mesh;
 }
 
-/** Makes a material draw with the perspective: the height of a point is its z over the ground of the tree. */
-export function withPerspective<M extends Material>(material: M, haze: Color, footFade = 0): M {
+/**
+ * Makes a material draw with the perspective: the height of a point is its z over the ground of the tree. With `footFade`,
+ * the foot gets clear up to this height. With `footCut` (0 to 1), the parts that are clearer than this are not drawn at
+ * all: a nearly clear part still hides the haze and the light that the scene draws later, and on a pale floor its
+ * outline shows.
+ */
+export function withPerspective<M extends Material>(
+  material: M,
+  haze: Color,
+  footFade = 0,
+  footCut = 0,
+): M {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uHeight = { value: CAMERA_HEIGHT };
     shader.uniforms.uGround = { value: GROUND_Z };
@@ -73,6 +83,7 @@ export function withPerspective<M extends Material>(material: M, haze: Color, fo
     shader.uniforms.uHazeColor = { value: haze };
     shader.uniforms.uHazeHeight = { value: HAZE_HEIGHT };
     shader.uniforms.uFootFade = { value: footFade };
+    shader.uniforms.uFootCut = { value: footCut };
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <common>",
@@ -111,6 +122,7 @@ export function withPerspective<M extends Material>(material: M, haze: Color, fo
         uniform vec3 uHazeColor;
         uniform float uHazeHeight;
         uniform float uFootFade;
+        uniform float uFootCut;
         varying float vLift;
         varying vec2 vSceneUv;
         ${HAZE_OF}`,
@@ -122,7 +134,8 @@ export function withPerspective<M extends Material>(material: M, haze: Color, fo
         float hazeAmount = hazeOf(vSceneUv) * (1.0 - smoothstep(0.0, uHazeHeight, vLift));
         vec3 hazeLight = linearToOutputTexel(vec4(uHazeColor * hazeAmount, 1.0)).rgb;
         gl_FragColor.rgb = gl_FragColor.rgb * (1.0 - hazeAmount) + hazeLight;
-        if (uFootFade > 0.0) gl_FragColor.a *= smoothstep(0.0, uFootFade, vLift);`,
+        if (uFootFade > 0.0) gl_FragColor.a *= smoothstep(0.0, uFootFade, vLift);
+        if (gl_FragColor.a < uFootCut) discard;`,
       );
   };
   material.customProgramCacheKey = () => "bugfight-shop-tree";

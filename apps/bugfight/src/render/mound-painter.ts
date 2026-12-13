@@ -3,6 +3,17 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 import { paintCrumbs } from "./hall-painter.ts";
 import { fill, glow, stroke, traceBlob, traceLine, traceOval } from "./paint-canvas.ts";
 import { away, between, blob, hsl, toneColor, type Point, type Tone } from "./paint-shapes.ts";
+import { trunkEdge } from "./forest-form-shapes.ts";
+import {
+  DRAWER_SIZE,
+  flareAt,
+  paintAcornCup,
+  paintDrawer,
+  paintRimMushrooms,
+  paintStumpBark,
+  paintStumpRoots,
+  paintStumpWood,
+} from "./stump-stand-painter.ts";
 import { liftScale } from "./tree-perspective.ts";
 
 /**
@@ -34,7 +45,7 @@ export const CAP = {
 };
 
 /**
- * The two kinds of mound (the user's wish, 2026-12-09: a workshop in the tunnels and one just before the queen, each
+ * The kinds of mound (the user's wish, 2026-12-09: a workshop in the tunnels and one just before the queen, each
  * with its own shape and its own things):
  * - "tunnels": a round, steep mound. The entrance of her workshop is a hole in the top, with a ladder in it. Pins, a
  *   thimble and a lantern lie on the top.
@@ -42,13 +53,17 @@ export const CAP = {
  *   and redder, and her workshop is an empty pupa case that lies on the top, cut open at its end, with a curtain of
  *   silk in its opening (`mound-view.ts`). A pile of ant eggs, a spool of thread, a burnt match and glowing mushrooms
  *   lie on the top.
+ * - "stump": in the forest (chapter 2), the stump of a tree with bark and moss on its sides and roots that run out on the
+ *   floor. Its top is a cut disc of wood with year rings (`stump-stand-painter.ts`). The entrance is a hollow in the wood.
+ *   An acorn cup full of nails, the drawer of a matchbox, a thimble, a lantern and small mushrooms are on the top.
  */
-export type MoundKind = "tunnels" | "brood";
+export type MoundKind = "tunnels" | "brood" | "stump";
 
 /** The color over the pictures of each kind: the brood chambers have a warm, red light. */
 const TINT: Record<MoundKind, string | null> = {
   tunnels: null,
   brood: "rgba(160, 60, 34, 0.17)",
+  stump: null,
 };
 
 /** The entrance of her workshop into the mound, behind her: a dark hole with a warm light in it. */
@@ -77,6 +92,7 @@ export const WARMTH = {
 export const WARMTHS: Record<MoundKind, typeof WARMTH> = {
   tunnels: WARMTH,
   brood: { ...WARMTH, color: "#ff8a5a" },
+  stump: WARMTH,
 };
 
 /** The lantern of the tunnels: a glass bead with a glowworm in it. */
@@ -92,12 +108,14 @@ const MUSHROOMS = { x: -48, y: 96 };
 export const GLOWS: Record<MoundKind, { x: number; y: number; color: string }> = {
   tunnels: { x: LANTERN.x, y: LANTERN.y, color: "#ffd27a" },
   brood: { x: MUSHROOMS.x, y: MUSHROOMS.y, color: "#a8f0c8" },
+  stump: { x: LANTERN.x, y: LANTERN.y, color: "#ffd27a" },
 };
 
 /** The sign of the workshop: a 3D model (`mound-view.ts`), stuck in a heap of earth at this place on each kind. */
 export const MOUND_SIGNS: Record<MoundKind, { x: number; y: number }> = {
   tunnels: { x: 58, y: 108 },
   brood: { x: -100, y: 40 },
+  stump: { x: 58, y: 108 },
 };
 const THIMBLE = { x: 96, y: -92 };
 const PINS = [
@@ -107,6 +125,11 @@ const PINS = [
 const EGGS = { x: 108, y: -72 };
 /** The spool lies on its side: its middle, and the direction of its axis (radians). */
 const SPOOL = { x: 38, y: 118, turn: 0.35 };
+/** The things on the stump: the drawer of a matchbox (its middle, its direction), and the rest. */
+const DRAWER = { x: 112, y: -70, turn: 0.35 };
+const ACORN_CUP = { x: -8, y: -128 };
+const STUMP_THIMBLE = { x: 50, y: -124 };
+const RIM_MUSHROOMS = { x: -98, y: 62 };
 const MATCH = { from: { x: -6, y: -128 }, to: { x: 62, y: -110 } };
 
 /**
@@ -131,6 +154,14 @@ export const THINGS_ON_TOP: Record<MoundKind, { x: number; y: number; radius: nu
     { ...MATCH.to, radius: 6 },
     { ...MOUND_SIGNS.brood, radius: 36 },
   ],
+  stump: [
+    { ...LANTERN, radius: LANTERN.radius },
+    { ...DRAWER, radius: DRAWER_SIZE.reach },
+    { ...ACORN_CUP, radius: 20 },
+    { ...STUMP_THIMBLE, radius: 16 },
+    { ...RIM_MUSHROOMS, radius: 22 },
+    { ...MOUND_SIGNS.stump, radius: 36 },
+  ],
 };
 
 const FULL = 2 * Math.PI;
@@ -154,12 +185,16 @@ export function edgeOf(angle: number, kind: MoundKind): number {
         0.06 * Math.sin(3 * angle + 1.3) +
         0.03 * Math.sin(7 * angle + 0.4)
       );
+    case "stump":
+      // The edge of a cut trunk. The picture has y down: its angle goes the other way.
+      return trunkEdge(-angle);
   }
 }
 
 /**
  * The slopes of the mound of the brood chambers are lumpy: how far a point of the slope at `angle` and at the part
- * `height` (0 at the foot, 1 at the top) goes out or in, as a part of its radius. None at the foot and at the top.
+ * `height` (0 at the foot, 1 at the top) goes out or in, as a part of its radius. None at the foot and at the top. A
+ * stump is wider at its foot where its roots begin.
  */
 export function lumpOf(angle: number, height: number, kind: MoundKind): number {
   switch (kind) {
@@ -170,6 +205,8 @@ export function lumpOf(angle: number, height: number, kind: MoundKind): number {
         Math.sin(Math.PI * height) *
         (0.05 * Math.sin(6 * angle + 7 * height) + 0.03 * Math.sin(11 * angle - 5 * height + 1))
       );
+    case "stump":
+      return flareAt(-angle, height);
   }
 }
 
@@ -187,6 +224,10 @@ function onTop(point: Point): Point {
  * top, in field units, y down.
  */
 export function paintTop(context: CanvasRenderingContext2D, kind: MoundKind): void {
+  if (kind === "stump") {
+    paintStumpTop(context);
+    return;
+  }
   const random = cosmeticRandom(9157);
   const edge = () => {
     const corners = 72;
@@ -237,6 +278,20 @@ export function paintTop(context: CanvasRenderingContext2D, kind: MoundKind): vo
   tint(context, kind, TOP_REACH);
 }
 
+/** Paints the top of the stump: the cut wood with its bark, the hollow with the ladder, and the things on it. */
+function paintStumpTop(context: CanvasRenderingContext2D): void {
+  const random = cosmeticRandom(9160);
+  const door = { ...onTop(DOOR), wide: DOOR.wide, high: DOOR.high };
+  paintStumpWood(context, random, MOUND.radius, TOP_REACH, door);
+  paintLadder(context, door, random);
+  paintRimMushrooms(context, onTop(RIM_MUSHROOMS), random);
+  paintDrawer(context, onTop(DRAWER), -DRAWER.turn);
+  paintAcornCup(context, onTop(ACORN_CUP));
+  paintThimble(context, onTop(STUMP_THIMBLE));
+  paintLantern(context, onTop(LANTERN));
+  paintCap(context, onTop(CAP));
+}
+
 /** Paints the earth of the slopes, for the whole way around the mound (x) from its foot (bottom) to its top (top). */
 export function paintSlope(
   context: CanvasRenderingContext2D,
@@ -244,6 +299,10 @@ export function paintSlope(
   height: number,
   kind: MoundKind,
 ): void {
+  if (kind === "stump") {
+    paintStumpBark(context, width, height);
+    return;
+  }
   const random = cosmeticRandom(9158);
   const slope = context.createLinearGradient(0, height, 0, 0);
   slope.addColorStop(0, toneColor(EARTH, -6));
@@ -304,6 +363,7 @@ export function paintFoot(context: CanvasRenderingContext2D, kind: MoundKind): v
     }
   });
   context.filter = "none";
+  if (kind === "stump") paintStumpRoots(context, MOUND.foot);
   paintCrumbs(
     context,
     random,

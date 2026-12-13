@@ -1,14 +1,22 @@
 import { expect, test } from "vitest";
-import { CAP, edgeOf, lumpOf, MOUND, PUPA, THINGS_ON_TOP } from "./mound-painter.ts";
+import {
+  CAP,
+  edgeOf,
+  lumpOf,
+  MOUND,
+  PUPA,
+  THINGS_ON_TOP,
+  type MoundKind,
+} from "./mound-painter.ts";
 
 /** How far the edge of the top is from its middle in the direction of a place (y up, from the sister). */
-function room(place: { x: number; y: number }, kind: "tunnels" | "brood") {
+function room(place: { x: number; y: number }, kind: MoundKind) {
   const x = place.x - MOUND.top.x;
   const y = place.y - MOUND.top.y;
   return { distance: Math.hypot(x, y), edge: MOUND.radius * edgeOf(Math.atan2(y, x), kind) };
 }
 
-test.each(["tunnels", "brood"] as const)(
+test.each(["tunnels", "brood", "stump"] as const)(
   "each thing on the top of the mound (%s) lies inside its edge",
   (kind) => {
     for (const thing of [...THINGS_ON_TOP[kind], { ...CAP, radius: CAP.radius * 1.1 }]) {
@@ -36,4 +44,15 @@ test("the slopes of the brood chambers are lumpy, but not at the foot and the to
   expect(Math.max(...lumps)).toBeGreaterThan(0.03);
   for (const height of [0, 1]) expect(Math.abs(lumpOf(1.2, height, "brood"))).toBeLessThan(1e-9);
   expect(lumpOf(1.2, 0.5, "tunnels")).toBe(0);
+});
+
+test("the stump is wider at its foot where its roots begin, and it has no lumps at its top", () => {
+  const steps = Array.from({ length: 72 }, (_, step) => (step / 36) * Math.PI);
+  const foot = steps.map((angle) => lumpOf(angle, 0, "stump"));
+  expect(Math.max(...foot)).toBeGreaterThan(0.1);
+  expect(Math.min(...foot)).toBeGreaterThanOrEqual(0);
+  for (const angle of steps) {
+    expect(lumpOf(angle, 1, "stump")).toBeCloseTo(0, 6);
+    expect(lumpOf(angle, 0.5, "stump")).toBeLessThan(lumpOf(angle, 0, "stump") + 0.02);
+  }
 });

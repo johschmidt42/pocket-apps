@@ -66,8 +66,8 @@ const WALKER_SIZE: Record<Walker, number> = {
 const CELL = 64;
 /**
  * The pictures of the walkers: two steps of the legs of a worker, each with no load, a grain and brood, then two steps
- * of the legs of a small spider, then a water strider that stands and one that rows. The sheet is a power of two wide:
- * 16 pictures (6 are empty).
+ * of the legs of a small spider, then a water strider that stands and one that rows, then two steps of a leafcutter ant
+ * with its piece of a leaf. The sheet is a power of two wide: 16 pictures (4 are empty).
  */
 const SHEET_CELLS = 16;
 /** The first picture of the water strider in the sheet. */
@@ -75,8 +75,9 @@ const STRIDER_CELL = 8;
 /** The first picture of the spider in the sheet. */
 const SPIDER_CELL = 6;
 
-/** The order of the loads in the sheet: no load first. */
-const LOADS: (Load | null)[] = [null, "grain", "brood"];
+/** The first picture of a worker with each load in the sheet, and of a worker with no load (`NO_LOAD_CELL`). */
+const LOAD_CELLS: Record<Load, number> = { grain: 2, brood: 4, leaf: 10 };
+const NO_LOAD_CELL = 0;
 
 const VERTEX = `
   attribute float cell;
@@ -178,7 +179,8 @@ export function paintWorker(
       ],
     ]);
   });
-  if (load !== null) {
+  if (load === "leaf") paintLeafSail(context);
+  else if (load !== null) {
     const tone = LOAD_TONES[load];
     fill(context, toneColor(tone, -14), () => {
       traceOval(
@@ -220,6 +222,50 @@ export function paintWorker(
     }
   });
   context.restore();
+}
+
+/**
+ * Paints the piece of a leaf that a leafcutter ant holds over its head: a half moon, larger than its head, with the
+ * round edge of the leaf at the front, its veins, and a shade on the ant.
+ */
+function paintLeafSail(context: CanvasRenderingContext2D): void {
+  const tone = LOAD_TONES.leaf;
+  const sail = [
+    { x: 15, y: 13 },
+    { x: 18, y: 5.5 },
+    { x: 26, y: 1.5 },
+    { x: 37, y: 2 },
+    { x: 46, y: 6 },
+    { x: 49, y: 14 },
+    { x: 40, y: 16 },
+    { x: 32, y: 14.5 },
+    { x: 23, y: 16.5 },
+  ];
+  const trace = (by: number) => () => {
+    sail.forEach((point, index) => {
+      if (index === 0) context.moveTo(point.x + by, point.y + by);
+      else context.lineTo(point.x + by, point.y + by);
+    });
+    context.closePath();
+  };
+  fill(context, hsl(24, 40, 3, 0.45), trace(2));
+  fill(
+    context,
+    glow(context, { x: 24, y: 4 }, 0, 30, [
+      toneColor(tone, 8),
+      toneColor(tone, 0),
+      toneColor(tone, -12),
+    ]),
+    trace(0),
+  );
+  stroke(context, toneColor(tone, 16, 0.7), 1, () => {
+    context.moveTo(32, 14);
+    context.lineTo(31, 4);
+    context.moveTo(32, 11);
+    context.lineTo(22, 6);
+    context.moveTo(32, 11);
+    context.lineTo(42, 7);
+  });
 }
 
 /**
@@ -418,9 +464,11 @@ function workerSheet(): HTMLCanvasElement {
   canvas.width = CELL * SHEET_CELLS;
   canvas.height = CELL;
   const context = context2d(canvas);
-  LOADS.forEach((load, loadIndex) => {
-    for (const step of [0, 1]) paintWorker(context, (loadIndex * 2 + step) * CELL, step, load);
-  });
+  for (const step of [0, 1]) {
+    paintWorker(context, (NO_LOAD_CELL + step) * CELL, step, null);
+    for (const load of ["grain", "brood", "leaf"] as const)
+      paintWorker(context, (LOAD_CELLS[load] + step) * CELL, step, load);
+  }
   for (const step of [0, 1]) paintSpider(context, (SPIDER_CELL + step) * CELL, step);
   for (const step of [0, 1]) paintStrider(context, (STRIDER_CELL + step) * CELL, step);
   return canvas;
@@ -430,7 +478,7 @@ function workerSheet(): HTMLCanvasElement {
 function cellOf(pose: WorkerPose): number {
   switch (pose.walker) {
     case "ant":
-      return LOADS.indexOf(pose.load) * 2 + pose.step;
+      return (pose.load === null ? NO_LOAD_CELL : LOAD_CELLS[pose.load]) + pose.step;
     case "spider":
       return SPIDER_CELL + pose.step;
     case "strider":
