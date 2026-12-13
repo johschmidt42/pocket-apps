@@ -218,13 +218,16 @@ const DUCKS: Partial<Record<SoundName, number>> = {
   queenRoar: 1.8,
   cutterRoar: 1.8,
   bulletCry: 1.5,
+  stagRoar: 1.8,
   caterpillarRage: 1.5,
   crackerRage: 1.5,
   queenRage: 1.5,
   cutterRage: 1.5,
   bulletRage: 1.3,
+  stagRage: 1.5,
   cutterDeath: 2,
   bulletDeath: 2,
+  stagDeath: 2,
   bossDied: 2.5,
   carriersDown: 1.5,
   sevenDied: 2,
@@ -284,6 +287,7 @@ const LASTING = [
   "gnatWhine",
   "stormWind",
   "whirlLoop",
+  "stagDrone",
 ] as const;
 
 /** The sound of each place: it lasts while the game runs there, under the music. */
@@ -441,8 +445,8 @@ function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<Sound
   if (state.specials.some((shot) => shot.kind === "rocket")) levels.set("rocketWhistle", 1);
   // The whirl of the giant leafcutter lasts as long as her spin and her sweep.
   if (state.enemies.some(isWhirling)) levels.set("whirlLoop", 1);
-  // The stag beetle drones as long as his wing covers are open, with the sound of the rhinoceros beetles.
-  if (state.enemies.some(isDroning)) levels.set("beetleDrone", 1);
+  // The stag beetle drones as long as his wing covers are open.
+  if (state.enemies.some(isDroning)) levels.set("stagDrone", 1);
   levels.set("rainLoop", weather.patter);
   return levels;
 }

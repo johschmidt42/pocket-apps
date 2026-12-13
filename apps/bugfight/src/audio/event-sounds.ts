@@ -110,17 +110,17 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "bullet-sprint": "bulletDash",
   "bullet-brake": "bulletReturn",
   "venom-shot": "venomSpit",
-  // The stag beetle. His own sounds do not exist yet: these are sounds of other enemies until then.
+  // The stag beetle: his quiet moments have sounds of other enemies.
   "stag-open": "jawOpen",
-  "stag-snap": "jawSnap",
-  "stag-stuck": "beetleStuck",
-  "stag-toss": "seedToss",
-  "stag-stamp": "caveinClod",
+  "stag-snap": "stagSnap",
+  "stag-stuck": "stagStuck",
+  "stag-toss": "stagToss",
+  "stag-stamp": "stagStamp",
   "stag-sap": "honeyDrop",
   "stag-wings": "cutterEmerge",
   "stag-charge": "beetleRam",
   "stag-land": "leapLand",
-  "stag-plate": "armorBroke",
+  "stag-plate": "plateBreak",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -244,6 +244,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   // The thin skin of a puffball tears. Its burst has its own event ("puff-burst").
   puffball: "hitPaper",
   thief: "deathThief",
+  // A piece of bark that the stag beetle threw breaks.
+  stagbranch: "branchBreak",
   // A big seed cracks as the grain in the jaws of the seed cracker.
   bigseed: "seedCrack",
   // A leaf blade of the giant leafcutter tears.
@@ -257,6 +259,7 @@ const TRICK_SOUNDS: Record<Trick, SoundName> = { flip: "trickFlip", twist: "tric
 const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   giantcutter: "cutterDeath",
   bulletant: "bulletDeath",
+  stagbeetle: "stagDeath",
 };
 
 /** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
@@ -266,8 +269,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   giantcutter: "cutterRoar",
   bulletant: "bulletCry",
   antqueen: "queenRoar",
-  // Until his own cry exists.
-  stagbeetle: "crackerRoar",
+  stagbeetle: "stagRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -277,7 +279,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   giantcutter: "cutterRage",
   bulletant: "bulletRage",
   antqueen: "queenRage",
-  stagbeetle: "crackerRage",
+  stagbeetle: "stagRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
@@ -341,6 +343,7 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   bossDying: ["bossHit", "enemyDied"],
   cutterDeath: ["bossHit", "enemyDied"],
   bulletDeath: ["bossHit", "enemyDied"],
+  stagDeath: ["bossHit", "enemyDied"],
   deathShell: ["hitShell"],
   nestDeath: ["hitPaper"],
 };

@@ -65,6 +65,7 @@ describe("the cries of a boss", () => {
     ["queenRage", "queenRoar"],
     ["cutterRage", "cutterRoar"],
     ["bulletRage", "bulletCry"],
+    ["stagRage", "stagRoar"],
   ] as const)("%s is a variation of its own roar %s: the same recordings, faster", (rage, roar) => {
     for (const candidate of ["a", "b", "c"] as const) {
       const own = soundOf(roar, candidate).layers[0];

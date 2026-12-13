@@ -38,8 +38,11 @@ import { canvasTexture } from "./tree-perspective.ts";
  */
 export type StagMarksView = {
   object: Group;
-  /** `alpha`: the part of the tick that is over. `arrival`: the way of the ground that is still to come. */
-  update: (state: GameState, alpha: number, arrival: number) => void;
+  /**
+   * `alpha`: the part of the tick that is over. `arrival`: the way of the ground that is still to come. `onStump`: the
+   * floor is his stump (`sap-stump-view.ts`). It has its own sap: then the flow here does not show.
+   */
+  update: (state: GameState, alpha: number, arrival: number, onStump: boolean) => void;
   dispose: () => void;
 };
 
@@ -326,13 +329,14 @@ export function createStagMarksView(): StagMarksView {
 
   return {
     object,
-    update(state, alpha, arrival) {
+    update(state, alpha, arrival, onStump) {
       const boss = state.enemies.find((enemy): enemy is StagBeetle => enemy.kind === "stagbeetle");
       object.visible = boss !== undefined && boss.state !== "waiting";
       if (boss === undefined || !object.visible) return;
       parts ??= create();
       const now = parts;
       const time = state.tick * TICK_SECONDS;
+      now.sapFlow.visible = !onStump;
       now.sapFlow.position.x = 0;
       now.sapFlow.position.y = STAG_BEETLE.entrance.floorY + SAP_OVER + arrival;
       showSnap(now, boss, time);

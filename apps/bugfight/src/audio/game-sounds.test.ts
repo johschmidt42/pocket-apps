@@ -599,7 +599,7 @@ describe("the sounds of the game", () => {
         levelUnlocked: false,
         ended: false,
       });
-      return sustain.mock.calls.find(([sound]) => sound === SOUNDS.beetleDrone.a)?.[1];
+      return sustain.mock.calls.find(([sound]) => sound === SOUNDS.stagDrone.a)?.[1];
     };
     expect(levelOfDrone("charging")).toBe(1);
     expect(levelOfDrone("stuck")).toBe(0);

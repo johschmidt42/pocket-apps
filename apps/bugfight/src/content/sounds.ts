@@ -187,6 +187,8 @@ export const SOUND_NAMES = [
   "cutterRoar",
   "cutterRage",
   "bulletRage",
+  "stagRoar",
+  "stagRage",
   "caterpillarDrum",
   "queenCommand",
   "courtDrum",
@@ -236,6 +238,14 @@ export const SOUND_NAMES = [
   "eggStolen",
   "eggHome",
   "eggLost",
+  "stagSnap",
+  "stagStuck",
+  "stagToss",
+  "stagStamp",
+  "stagDrone",
+  "plateBreak",
+  "branchBreak",
+  "stagDeath",
   "jawOpen",
   "jawDash",
   "jawSnap",
@@ -761,6 +771,8 @@ export const SOUNDS = {
   cutterRoar: takes("cutterRoar", [1.06, 1.05, 1.2], 2.1), // -24
   cutterRage: roarAt("cutterRoar", [1.06, 1.21, 1.35], 1.12, 1.6), // -24
   bulletRage: roarAt("bulletCry", [0.95, 0.95, 1.01], 1.12, 1.6), // -24
+  stagRoar: takes("stagRoar", [0.92, 0.93, 0.93], 2.1), // -24
+  stagRage: roarAt("stagRoar", [0.92, 0.93, 0.93], 1.12, 1.6), // -24
   // A call in a phase is no cry (the user's rule): the big caterpillar drums on its twig, the queen chirps.
   // Chosen by measure (the user left it to the agent): take 3 is a steady roll of 9 knocks, 0.1 s apart; take 1 of the
   // command has its clicks and its chirp, with few deep tones (no growl).
@@ -1077,6 +1089,19 @@ export const SOUNDS = {
   eggLost: takes("eggLost", [0.38, 0.4], 0.4), // -32
   // The puffballs of chapter 2: a gust of wind with dry leaves.
   windGust: takes("windGust", [0.29, 0.3], 0.2), // -34
+  // The stag beetle, the boss of chapter 2: his antlers snap shut or stick in the wood, he throws bark, and he stamps on
+  // the stump. His drone lasts as long as his flight (`game-sounds.ts`). A plate of his armor breaks off.
+  stagSnap: takes("stagSnap", [0.83, 1.18, 0.73], 0.2), // -27
+  stagStuck: takes("stagStuck", [0.52, 0.92, 0.52], 0.5), // -29
+  stagToss: takes("stagToss", [0.41, 0.41, 0.48], 0.2), // -31
+  stagStamp: takes("stagStamp", [1.1, 0.85, 0.93], 0.4), // -27
+  stagDrone: {
+    a: loopFile("loop-stagDrone-1", 7, 1.5),
+    b: loopFile("loop-stagDrone-2", 7, 0.8),
+  }, // -34 and -32, a loop: A hums at 42 Hz, as a real rhinoceros beetle
+  plateBreak: takes("plateBreak", [0.66, 0.7, 1.03], 0.3), // -27
+  branchBreak: takes("branchBreak", [0.55, 0.57, 0.58], 0.1), // -31
+  stagDeath: takes("stagDeath", [0.73, 0.73, 0.74], 2.2), // -26
   // The attack of a trap-jaw ant: it opens its jaws (a warning), jumps in a flash, and snaps. The user did not hear the
   // attack coming (2026-12-12): the first two are new, and the snap is a louder one ("jawSnap" in the sound library
   // was a tiny snap at -35).

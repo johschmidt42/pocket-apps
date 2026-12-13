@@ -35,7 +35,7 @@ function show(changes: Partial<StagBeetle>) {
   const boss = state.enemies.find((enemy): enemy is StagBeetle => enemy.kind === "stagbeetle")!;
   Object.assign(boss, { state: "walking" }, changes);
   const view = createStagMarksView();
-  view.update(state, 0.5, 0);
+  view.update(state, 0.5, 0, false);
   const [sap, crack, lane, ...rest] = view.object.children as Mesh[];
   const arrows = rest.slice(0, 16);
   const [snap, ...rings] = rest.slice(16);
@@ -48,10 +48,10 @@ const visible = (things: readonly { visible: boolean }[]) =>
 describe("the marks of the stag beetle", () => {
   it("show only in his fight, and paint nothing in other games", () => {
     const view = createStagMarksView();
-    view.update(createState(1, FIRST_WAVE), 0, 0);
+    view.update(createState(1, FIRST_WAVE), 0, 0, false);
     expect(view.object.visible).toBe(false);
     // He waits behind the map of the campaign: no flow of sap there.
-    view.update(createState(1, BOSS_WAVES.stagbeetle), 0, 0);
+    view.update(createState(1, BOSS_WAVES.stagbeetle), 0, 0, false);
     expect(view.object.visible).toBe(false);
     expect(view.object.children).toHaveLength(0);
     view.dispose();
@@ -61,8 +61,12 @@ describe("the marks of the stag beetle", () => {
     const { state, view, sap, crack, lane, snap, rings } = show({});
     expect(view.object.visible).toBe(true);
     const { y } = sap.position;
-    view.update(state, 0, 300);
+    view.update(state, 0, 300, false);
     expect(sap.position.y).toBe(y + 300);
+    expect(sap.visible).toBe(true);
+    // On his stump, the picture of the stump has the sap.
+    view.update(state, 0, 300, true);
+    expect(sap.visible).toBe(false);
     expect(visible([crack, lane, snap, ...rings])).toBe(0);
     view.dispose();
   });
@@ -83,7 +87,7 @@ describe("the marks of the stag beetle", () => {
     expect(open).toBeGreaterThan(0.3);
     expect(left!.rotation.z).toBeCloseTo(-open);
     boss.state = "lunging";
-    view.update(state, 0, 0);
+    view.update(state, 0, 0, false);
     expect(Math.abs(right!.rotation.z)).toBeLessThan(0.05);
   });
 
@@ -95,10 +99,10 @@ describe("the marks of the stag beetle", () => {
     expect(material.opacity).toBe(1);
     boss.state = "returning";
     boss.stateTicks = 60;
-    view.update(state, 0, 0);
+    view.update(state, 0, 0, false);
     expect(material.opacity).toBeLessThan(1);
     boss.caught = true;
-    view.update(state, 0, 0);
+    view.update(state, 0, 0, false);
     expect(crack.visible).toBe(false);
   });
 
@@ -112,7 +116,7 @@ describe("the marks of the stag beetle", () => {
     const { x } = arrows[0]!.position;
     state.tick += 12;
     boss.state = "charging";
-    view.update(state, 0, 0);
+    view.update(state, 0, 0, false);
     expect(arrows[0]!.position.x).toBeGreaterThan(x);
   });
 

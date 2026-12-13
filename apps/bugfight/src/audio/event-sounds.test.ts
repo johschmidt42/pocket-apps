@@ -57,6 +57,7 @@ describe("the sound of an event", () => {
   it("gives the two mini boss prototypes their own deaths, and the bullet ant her own cry", () => {
     expect(death("giantcutter")).toBe("cutterDeath");
     expect(death("bulletant")).toBe("bulletDeath");
+    expect(death("stagbeetle")).toBe("stagDeath");
     expect(death("seedcracker")).toBe("bossDying");
     expect(death("leafblade")).toBe("bladeTorn");
   });

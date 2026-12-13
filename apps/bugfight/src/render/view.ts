@@ -365,6 +365,9 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const playerHolder = new Group();
   playerHolder.add(player.object);
 
+  /** True if the floor is the stump of the old oak: the arena of the stag beetle. */
+  const onStump = () => shown === "forest" && shownForm === "sapstump";
+
   const layers: Record<LayerName, Layer> = {
     background: {
       // `setScene` replaces the background. Thus the layer always reads the background of now.
@@ -543,7 +546,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     sapStump: {
       object: sapStump.object,
       update: (state) => {
-        sapStump.update(shown === "forest" && shownForm === "sapstump", arrivalOf(state));
+        sapStump.update(onStump(), arrivalOf(state));
       },
       reset: null,
       dispose: sapStump.dispose,
@@ -654,7 +657,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     stagMarks: {
       object: stagMarks.object,
       update: (state, moment) => {
-        stagMarks.update(state, moment.alpha, arrivalOf(state));
+        stagMarks.update(state, moment.alpha, arrivalOf(state), onStump());
       },
       reset: null,
       dispose: stagMarks.dispose,
