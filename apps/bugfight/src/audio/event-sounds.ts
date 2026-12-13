@@ -110,6 +110,17 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "bullet-sprint": "bulletDash",
   "bullet-brake": "bulletReturn",
   "venom-shot": "venomSpit",
+  // The stag beetle. His own sounds do not exist yet: these are sounds of other enemies until then.
+  "stag-open": "jawOpen",
+  "stag-snap": "jawSnap",
+  "stag-stuck": "beetleStuck",
+  "stag-toss": "seedToss",
+  "stag-stamp": "caveinClod",
+  "stag-sap": "honeyDrop",
+  "stag-wings": "cutterEmerge",
+  "stag-charge": "beetleRam",
+  "stag-land": "leapLand",
+  "stag-plate": "armorBroke",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -150,6 +161,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   aphid: "soft",
   raindrop: "water",
   clod: "earth",
+  stagbranch: "earth",
   caterpillar: "soft",
   peacock: "soft",
   processionary: "soft",
@@ -254,6 +266,8 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   giantcutter: "cutterRoar",
   bulletant: "bulletCry",
   antqueen: "queenRoar",
+  // Until his own cry exists.
+  stagbeetle: "crackerRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -263,6 +277,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   giantcutter: "cutterRage",
   bulletant: "bulletRage",
   antqueen: "queenRage",
+  stagbeetle: "crackerRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */

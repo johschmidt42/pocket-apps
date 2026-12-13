@@ -405,6 +405,7 @@ describe("the campaign", () => {
       ["seed-cracker", "little-heart"],
       ["queen", "heart"],
       ["giant-leafcutter", "little-heart"],
+      ["stag-beetle", "heart"],
     ]);
   });
 

@@ -86,6 +86,7 @@ export const LEVEL_IDS = [
   "spider-thicket",
   "old-oak",
   "beetle-workshop",
+  "stag-beetle",
 ] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
@@ -799,6 +800,15 @@ export const CAMPAIGN: CampaignPart[] = [
         upTo: CHAPTER_2_UPGRADES,
         form: "oak",
         greeting: "pincers",
+      },
+      // The end boss of the chapter: the stag beetle on the stump of the old oak (`content/stagbeetle.ts`).
+      {
+        id: "stag-beetle",
+        pollen: 120,
+        kind: "boss",
+        boss: "stagbeetle",
+        form: "sapstump",
+        drops: 1.75,
       },
     ],
   },

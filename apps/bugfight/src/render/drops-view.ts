@@ -50,6 +50,15 @@ const LEAF = "#6aa83d";
 const LEAF_RIM = "#2c4a1c";
 const LEAF_VEIN = "#c4e89a";
 
+/**
+ * The colors of a drop of sap of the stag beetle: dark, thick resin, red-brown as old amber. It is not golden: golden is
+ * only the pollen. It glows in the pink of the shots of the enemies: it hurts.
+ */
+const SAP_BODY = "#a8480c";
+const SAP_RIM = "#4a1804";
+const SAP_DEEP = "#c9641c";
+const SAP_SHINE = "#ffd9a8";
+
 /** A drop of honey looks a little larger than its hit area, as a raindrop. */
 const HONEY_LOOK_SIZE = 1.2;
 
@@ -61,7 +70,7 @@ const RAIN_LOOK_SIZE = 1.25;
 
 /**
  * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop, the teardrop of honey and the grain of
- * the seed cracker. A drop shows one of them.
+ * the seed cracker and the drop of sap of the stag beetle. A drop shows one of them.
  */
 type DropPicture = {
   group: Group;
@@ -70,6 +79,7 @@ type DropPicture = {
   honey: Group;
   grain: Group;
   leaf: Group;
+  sap: Group;
 };
 
 export function createDropsView(): DropsView {
@@ -110,6 +120,10 @@ export function createDropsView(): DropsView {
   const leafBody = new MeshBasicMaterial({ color: LEAF });
   const leafRim = new MeshBasicMaterial({ color: LEAF_RIM });
   const leafVein = new MeshBasicMaterial({ color: LEAF_VEIN });
+  const sapBody = new MeshBasicMaterial({ color: SAP_BODY });
+  const sapRim = new MeshBasicMaterial({ color: SAP_RIM });
+  const sapDeep = new MeshBasicMaterial({ color: SAP_DEEP });
+  const sapShine = new MeshBasicMaterial({ color: SAP_SHINE });
   /** One picture per drop. The list grows when the sim has more drops. */
   const pictures: DropPicture[] = [];
 
@@ -223,6 +237,39 @@ export function createDropsView(): DropsView {
     return leaf;
   };
 
+  /**
+   * A drop of sap: a heavy, thick teardrop of dark resin with a dark rim, a lighter belly where the light goes through it,
+   * and a strong pink glow around it.
+   */
+  const createSap = (): Group => {
+    const sap = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.setScalar(2.7);
+    halo.position.z = -3;
+    const pinkRim = new Mesh(ball, pink);
+    pinkRim.scale.setScalar(1.2);
+    pinkRim.position.z = -2;
+    const outline = new Group();
+    const rimTip = new Mesh(tip, sapRim);
+    rimTip.position.set(0, TIP.middle, 0);
+    outline.add(new Mesh(ball, sapRim), rimTip);
+    outline.scale.setScalar(1.1);
+    outline.position.set(0, -0.04, -1);
+    const body = new Mesh(ball, sapBody);
+    const point = new Mesh(tip, sapBody);
+    point.position.set(0, TIP.middle, 0);
+    const belly = new Mesh(ball, sapDeep);
+    belly.scale.set(0.62, 0.5, 0.1);
+    belly.position.set(0.1, -0.38, 1.1);
+    const gleam = new Mesh(ball, sapShine);
+    gleam.scale.set(0.2, 0.36, 0.1);
+    gleam.position.set(-0.42, 0.2, 1.3);
+    gleam.rotation.z = 0.35;
+    sap.add(halo, pinkRim, outline, body, point, belly, gleam);
+    sap.scale.setScalar(1.15);
+    return sap;
+  };
+
   const create = (): DropPicture => {
     const group = new Group();
     const shot = createShot();
@@ -230,9 +277,10 @@ export function createDropsView(): DropsView {
     const honey = createHoney();
     const grain = createGrain();
     const leaf = createLeaf();
-    group.add(shot, rain, honey, grain, leaf);
+    const sap = createSap();
+    group.add(shot, rain, honey, grain, leaf, sap);
     object.add(group);
-    return { group, shot, rain, honey, grain, leaf };
+    return { group, shot, rain, honey, grain, leaf, sap };
   };
 
   return {
@@ -253,6 +301,7 @@ export function createDropsView(): DropsView {
         picture.honey.visible = drop.look === "honey";
         picture.grain.visible = drop.look === "grain";
         picture.leaf.visible = drop.look === "leaf";
+        picture.sap.visible = drop.look === "sap";
       });
     },
     dispose() {
@@ -276,6 +325,10 @@ export function createDropsView(): DropsView {
         leafBody,
         leafRim,
         leafVein,
+        sapBody,
+        sapRim,
+        sapDeep,
+        sapShine,
       ])
         material.dispose();
     },

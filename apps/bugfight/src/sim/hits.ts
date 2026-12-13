@@ -29,6 +29,8 @@ import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, stick } from "./core-effects.ts";
 import { isBossKind } from "./boss.ts";
 import { stinkHurts } from "./stink.ts";
+import { snapHurts } from "./stagbeetle.ts";
+import { ringsHurt } from "./year-rings.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 
@@ -493,7 +495,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const stink = stinkHurts(state);
   const fall = fallHurts(state);
   const jet = floodHurts(state);
-  if (drop === -1 && bodies.length === 0 && !blast && !stink && !fall && !jet) return;
+  // The stag beetle: a wave in the year rings, or his antlers that snap shut.
+  const stag = ringsHurt(state) || snapHurts(state);
+  if (drop === -1 && bodies.length === 0 && !blast && !stink && !fall && !jet && !stag) return;
 
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);

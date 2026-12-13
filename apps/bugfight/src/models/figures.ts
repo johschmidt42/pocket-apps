@@ -18,6 +18,8 @@ import { bigSeed } from "./bigseed.ts";
 import { giantCutter } from "./giantcutter.ts";
 import { leafBlade } from "./leafblade.ts";
 import { bulletAnt } from "./bulletant.ts";
+import { stagBeetle } from "./stagbeetle.ts";
+import { stagBranch } from "./stagbranch.ts";
 import { princess } from "./princess.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
@@ -110,4 +112,6 @@ export const FIGURES: Figure[] = [
   antQueen,
   bearer,
   soldier,
+  stagBeetle,
+  stagBranch,
 ];

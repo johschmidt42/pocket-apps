@@ -21,6 +21,7 @@ import { lookOf, PAPER } from "./enemy-looks.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createParticles, type Burst, type Particles } from "./particles.ts";
 import { SPECIAL_LOOKS } from "./special-looks.ts";
+import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { GLOW } from "./stage.ts";
 
 /** The effects of the picture for the events of the sim: particles and the screen shake. */
@@ -633,6 +634,12 @@ const BOSS_SKIN: Burst = {
   fall: 600,
 };
 
+/** A hit on the stag beetle: chips of his chestnut shell. */
+const SHELL_CHIPS: Burst = {
+  ...BOSS_SKIN,
+  colors: [new Color("#8a3b18"), new Color("#c8713a"), new Color("#f0cfa0")],
+};
+
 /** A shot bounces off a boss that nothing can hurt now: short, hard, light sparks. */
 const DEFLECT_SPARKS: Burst = {
   look: "spark",
@@ -985,6 +992,10 @@ export function createEffects(seed: number): Effects {
           emitBurst(event);
           continue;
         }
+        if (isStagEvent(event)) {
+          trauma = Math.max(trauma, stagEffects(event, particles));
+          continue;
+        }
         switch (event.type) {
           case "roof-crack":
             particles.burst(event.x, event.y, ROOF_SAND);
@@ -1110,7 +1121,8 @@ export function createEffects(seed: number): Effects {
               if (enemy.blockTicks > 0) particles.burst(x, y, DEFLECT_SPARKS);
               // A hit that hurt it: bits of its green skin. A hit on its weak spot, its head up, gives bright sparks
               // at its head too, and the screen jumps a little.
-              if (enemy.hitTicks > 0) particles.burst(x, y, BOSS_SKIN);
+              if (enemy.hitTicks > 0)
+                particles.burst(x, y, enemy.kind === "stagbeetle" ? SHELL_CHIPS : BOSS_SKIN);
               if (enemy.hitTicks > 0 && enemy.hitWeak) {
                 const mouth = mouthOf(enemy);
                 particles.burst(mouth.x, mouth.y, WEAK_SPOT_SPARKS);

@@ -1439,6 +1439,53 @@ const bulletAnt = (
   </>
 );
 
+/**
+ * The stag beetle: his great red-brown antlers over his black head, each with an inner tooth and a forked tip, his
+ * angry eyes, his black neck shield and his two chestnut wing covers.
+ */
+const stagBeetle = (
+  <>
+    {both(
+      <>
+        {limb("M13 23 L7.5 20.5 L5 23.5", "#1d1512", 1.3)}
+        {limb("M12.5 28 L7 28.5 L5 32.5", "#1d1512", 1.3)}
+        {limb("M14 33 L10 35.5 L9.5 38.5", "#1d1512", 1.3)}
+        <path
+          d="M14.5 15 Q5 10.5 7.4 3.6 L9.6 1.4 L10 4 L13.4 2.6 Q10.4 6 11 8.2 L14.2 8 L11.6 10.2 Q13.4 12.6 17.6 12.8 Z"
+          fill="#a23a1e"
+          stroke={OUTLINE}
+          strokeWidth="1.3"
+          strokeLinejoin="round"
+        />
+      </>,
+    )}
+    <path
+      d="M20 24 Q11.5 22.5 12 30 Q13.5 38 20 39 Q26.5 38 28 30 Q28.5 22.5 20 24 Z"
+      fill="#8a3f1c"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    <path d="M20 24.5 L20 38.5" stroke={OUTLINE} strokeWidth="1.1" />
+    <path d="M15 28 Q14.6 32 16.6 35" fill="none" stroke="#d98a52" strokeWidth="1.2" />
+    <ellipse
+      cx="20"
+      cy="22.5"
+      rx="8.6"
+      ry="3.8"
+      fill="#1d1512"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <ellipse cx="20" cy="16" rx="8.8" ry="5.2" fill="#2a1a16" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(
+      <>
+        {eye(16.2, 16.4, 2.3)}
+        {brow("M13 12.8 L18.2 14.8")}
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
@@ -1446,4 +1493,5 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   giantcutter: giantCutter,
   bulletant: bulletAnt,
   antqueen: antQueen,
+  stagbeetle: stagBeetle,
 };

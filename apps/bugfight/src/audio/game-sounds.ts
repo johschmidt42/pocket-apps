@@ -14,6 +14,7 @@ import type { SimEvent } from "../sim/events.ts";
 import { FIELD } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
 import type { GameState } from "../sim/state.ts";
+import { isStagOpen } from "../sim/stagbeetle.ts";
 import { weatherOf } from "../sim/weather.ts";
 import { rumbleOf } from "../sim/cavein.ts";
 import { HIDES, soundFor } from "./event-sounds.ts";
@@ -104,6 +105,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "bigseed",
   "leafblade",
   "antqueen",
+  // The stag beetle walks. In his flight, he drones (`isDroning()`).
+  "stagbeetle",
+  "stagbranch",
 ]);
 
 /** True if the enemy flies with wings: then the player hears it in the swarm. */
@@ -385,6 +389,11 @@ function isWhirling(enemy: GameState["enemies"][number]): boolean {
   return enemy.kind === "giantcutter" && (enemy.state === "spinning" || enemy.state === "whirling");
 }
 
+/** True for a stag beetle in his flight: his wings drone deep. */
+function isDroning(enemy: GameState["enemies"][number]): boolean {
+  return enemy.kind === "stagbeetle" && isStagOpen(enemy) && enemy.state !== "stuck";
+}
+
 /** The level of a group of `count` enemies: one enemy is already a third, else the player hears only many. */
 function groupLevel(count: number, full: number): number {
   return count > 0 ? Math.min(0.3 + (0.7 * count) / full, 1) : 0;
@@ -432,6 +441,8 @@ function levelsOf(state: GameState, screen: Screen, scene: SceneName): Map<Sound
   if (state.specials.some((shot) => shot.kind === "rocket")) levels.set("rocketWhistle", 1);
   // The whirl of the giant leafcutter lasts as long as her spin and her sweep.
   if (state.enemies.some(isWhirling)) levels.set("whirlLoop", 1);
+  // The stag beetle drones as long as his wing covers are open, with the sound of the rhinoceros beetles.
+  if (state.enemies.some(isDroning)) levels.set("beetleDrone", 1);
   levels.set("rainLoop", weather.patter);
   return levels;
 }

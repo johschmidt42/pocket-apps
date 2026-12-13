@@ -85,6 +85,26 @@ export type SimEvent =
   | { type: "bullet-brake"; x: number; y: number }
   /** The bullet ant shoots a drop of venom from the tip of her sting, here. */
   | { type: "venom-shot"; x: number; y: number }
+  /** The stag beetle opens his antlers wide for a snap: they creak. */
+  | { type: "stag-open"; x: number; y: number }
+  /** The antlers of the stag beetle snap shut here. */
+  | { type: "stag-snap"; x: number; y: number }
+  /** The antlers of the stag beetle stick in the wood of the stump, here. */
+  | { type: "stag-stuck"; x: number; y: number }
+  /** The stag beetle throws a piece of bark from here. */
+  | { type: "stag-toss"; x: number; y: number }
+  /** The stag beetle stamps on the stump: a wave runs along the year rings from here. */
+  | { type: "stag-stamp"; x: number; y: number }
+  /** The stag beetle flings sap up from here: heavy drops will fall. */
+  | { type: "stag-sap"; x: number; y: number }
+  /** The stag beetle opens his wing covers: he will fly. */
+  | { type: "stag-wings"; x: number; y: number }
+  /** The stag beetle starts a charge along his lane from here. */
+  | { type: "stag-charge"; x: number; y: number }
+  /** The stag beetle lands on his line after his flight. */
+  | { type: "stag-land"; x: number; y: number }
+  /** A plate of the armor of the stag beetle broke off here. */
+  | { type: "stag-plate"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */

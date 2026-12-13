@@ -657,6 +657,27 @@ test("the bot can beat the ant queen with seeds and the fire power 4: it wins at
   expect(wins.length).toBeGreaterThanOrEqual(2);
 }, 30000);
 
+/**
+ * Games against the stag beetle, the boss of chapter 2, with the drops of his level. In the balance test of 2026-12-13,
+ * the bot won 8 of 8 games with the fire power 4 and the plain "Kernspucker", in 96 to 106 seconds, with 3 to 6 of its 7
+ * spots left (with the double barrel: 8 of 8, in 77 seconds). With the fire power 3, it won 4 of 8 with the double
+ * barrel, in about 160 seconds, and none without it. A player who does nothing dies after 33 seconds.
+ */
+test("the bot beats the stag beetle with the fire power 4, in at least two of three games, through his five phases", () => {
+  const wins = [1, 2, 3].filter((seed) => {
+    const { state, seconds } = play(seed, createBot(), 240, "seeds", BOSS_WAVES.stagbeetle, 4);
+    return state.over === "won" && seconds > 60;
+  });
+  expect(wins.length).toBeGreaterThanOrEqual(2);
+});
+
+test("a player who does nothing loses against the stag beetle in 20 to 50 seconds", () => {
+  const { state, seconds } = play(1, () => NO_INPUT, 60, "seeds", BOSS_WAVES.stagbeetle);
+  expect(state.over).toBe("lost");
+  expect(seconds).toBeGreaterThan(20);
+  expect(seconds).toBeLessThan(50);
+});
+
 test.each(BOSS_GAMES)(
   "the bot beats the big caterpillar with $weapon (seed $seed), through its three phases",
   ({ weapon, seed }) => {
