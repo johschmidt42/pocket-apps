@@ -28,7 +28,9 @@ All names come from `@pocket-apps/core/data-file`. The test helpers come from `@
 
 ## What the user sees
 
-`DataFileProvider` shows the header and then one of these screens:
+While the app looks for the storage and reads the file, it shows a bar and what it does, for example "Daten aus Dropbox werden geladen …" (`loading-status.tsx`). After 8 seconds, it offers a new try.
+
+`DataFileProvider` shows the header at once. After the load, one of these screens is below it:
 
 1. On the first visit: "Wo sollen deine Daten liegen?". It shows the storage kinds that this browser offers, in the order of `kinds()`:
    - "Dropbox" with the button "Mit Dropbox verbinden", and "OneDrive" with the button "Mit OneDrive verbinden". All browsers with Web Crypto offer them (on `https` and on `localhost`). The texts say that the user sees the same data on all devices. Dropbox (`RECOMMENDED` in `storage-kinds.ts`) has the badge "Empfohlen" and the main button.
@@ -111,7 +113,7 @@ For example Google Drive:
 
 - The status line under the header shows the icon of the storage kind (`icon` in `STORAGE_TEXTS`: a box for Dropbox, a cloud for OneDrive, a hard disk for a local folder), the name of the folder and the file. On a phone, it shows only the name of the folder. The icon has the title of the kind as its accessible name.
 - The store saves each change automatically after 500 ms. The status line shows "Gespeichert" or "Speichert …".
-- At each save, the store compares the time of the last change of the file with the time when the app read or wrote it (`writeIfUnchanged()`). If the file changed elsewhere (for example on another device), the store does not save. It shows "Nicht gespeichert: Konflikt". The user then loads the other version or saves their own version.
+- At each save, the store compares the time of the last change of the file with the time when the app read or wrote it (`writeIfUnchanged()`). If the file changed elsewhere (for example on another device), the store does not save. It shows "Nicht gespeichert: Konflikt". The user then loads the other version or saves their own version. If a newer app version wrote the file, "Meine Version speichern" does not save: the old shape must not replace the new one. The message then says so, and the user can only load the other version.
 - After a failed save, the store shows an error and tries again after 5 seconds.
 - While a change is not saved, the store warns before the tab closes.
 - A click on the folder and file name in the status line (for example "Pocket Apps Daten / app-ideen/app-ideen.json") shows the raw data. The store reads the file again from the data folder. A dialog shows the JSON text with indents and colors. The user can only read it. If the file does not exist yet, is not JSON or cannot be read, the dialog says so. If a change was not saved at the time of the click, the dialog says that the change is not in the file yet. A broken file has the button "Rohdaten ansehen" in its error message. If the browser lost the access to the folder, the click asks for it again: for a local folder in a Chrome window, for a cloud storage with the login of the provider.
@@ -133,13 +135,13 @@ When the app reads its data file, `loadData()` does these steps:
 
 1. It reads the envelope. It stops with an error if the file is not JSON or has no valid envelope.
 2. It compares `app` with the app ID. It stops with an error for a file of another app.
-3. It compares the schema version of the file with the schema version of the app. It stops with an error if the file is newer.
+3. It compares the schema version of the file with the schema version of the app. It stops with an error if the file is newer. The store then loads the newest version of the app (`updateNow()` in `../app-shell/update.ts`), once per version and browser session. If there is no newer version, the error shows. A click on "Erneut laden" tries the update again.
 4. It runs each missing migration in order, in memory. Example: a file with schema version 1 in an app with schema version 3 runs `migrations[0]` (1 → 2), then `migrations[1]` (2 → 3).
 5. It validates the result with the zod schema. It stops with an error if the data does not match.
 
 On an error, the app shows the message and does not change the file.
 
-If step 4 ran a migration, the store first writes the unchanged old file into the app folder as `<app>/<app>.backup-v<old schema version>.json`. Then it saves the data in the new shape. If the backup file exists, the store adds a number: `<app>/<app>.backup-v1-2.json`, then `-3`, and so on. If the backup fails, the store shows an error and does not change the data file.
+If step 4 ran a migration, the store first writes the unchanged old file into the app folder as `<app>/<app>.backup-v<old schema version>.json`. Then it saves the data in the new shape. If the backup file exists, the store adds a number: `<app>/<app>.backup-v1-2.json`, then `-3`, and so on. If the backup fails, the store shows an error and does not change the data file. During the backup, the loading screen says "Daten werden für die neue Version angepasst …". After the load, a note at the bottom says for 8 seconds that the app converted the data (`migration-notice.tsx`).
 
 To add a migration, follow "Change the data shape" in `AGENTS.md`.
 

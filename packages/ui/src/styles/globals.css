@@ -56,6 +56,18 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --font-sans: ui-sans-serif, system-ui, sans-serif;
+  /* The bar of a wait without a known end: a short piece runs from the left to the right. */
+  --animate-loading-bar: loading-bar 1.4s ease-in-out infinite;
+}
+
+/* For --animate-loading-bar. Not inside @theme: the parser of ESLint does not know it there. */
+@keyframes loading-bar {
+  from {
+    transform: translateX(-70%) scaleX(0.4);
+  }
+  to {
+    transform: translateX(70%) scaleX(0.4);
+  }
 }
 
 :root {

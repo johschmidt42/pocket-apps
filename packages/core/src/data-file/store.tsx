@@ -4,6 +4,7 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { createContext, use, useEffect, useReducer, useState, type ReactNode } from "react";
 import { errorText } from "../error-text.ts";
 import { AppHeader } from "../app-shell/app-header.tsx";
+import { updateNow } from "../app-shell/update.ts";
 import { extraFiles, type ExtraFiles } from "./extra-files.ts";
 import { browserFolderHost } from "./browser-folder.ts";
 import { DataFileStatus } from "./data-file-status.tsx";
@@ -15,14 +16,17 @@ import { LoadingStatus } from "./loading-status.tsx";
 import { serializeEnvelope } from "./envelope.ts";
 import { DataFileError } from "./errors.ts";
 import type { DataFolder, FolderHost } from "./folder.ts";
-import { loadData } from "./migrate.ts";
+import { isFromNewerApp, loadData } from "./migrate.ts";
+import { MigrationNotice } from "./migration-notice.tsx";
 import {
   dataFileReducer,
   type DataFileAction,
+  type LoadStep,
   type ReadyState,
   type SaveStatus,
 } from "./reducer.ts";
 import { currentVersion, type DataSchema } from "./schema.ts";
+import { STORAGE_TEXTS } from "./storage-kinds.ts";
 
 /** What the app components get from `useDataFile()`. */
 export type DataFileApi<T> = {
@@ -56,6 +60,8 @@ export type DataFileStoreOptions = {
   autosaveDelayMs?: number;
   /** Wait time before the next try after a failed save. Default: 5000 ms. */
   retryDelayMs?: number;
+  /** How long the app tells that it converted the data to a new shape. Default: 8000 ms. */
+  noticeMs?: number;
   /**
    * True: the app also works without a data folder, with `initial()` data and without saving.
    * Then a task card above the app asks for the folder. For the launcher. Default: false.
@@ -87,6 +93,19 @@ function errorMessage(error: unknown): string {
   return `Unerwarteter Fehler: ${errorText(error)}`;
 }
 
+function loadingText(step: LoadStep, folder: DataFolder): string {
+  switch (step) {
+    case "reading":
+      return folder.kind === "local"
+        ? "Daten werden geladen …"
+        : `Daten aus ${STORAGE_TEXTS[folder.kind].title} werden geladen …`;
+    case "migrating":
+      return "Daten werden für die neue Version angepasst …";
+    case "updating":
+      return "Neue Version wird geladen …";
+  }
+}
+
 /**
  * Creates the data file store for one app.
  * The data lives in `<schema.app>.json` in the data folder that the person picked.
@@ -101,6 +120,7 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
   const schemaVersion = currentVersion(schema);
   const autosaveDelayMs = options.autosaveDelayMs ?? 500;
   const retryDelayMs = options.retryDelayMs ?? 5000;
+  const noticeMs = options.noticeMs ?? 8000;
   const folderOptional = options.folderOptional ?? false;
   const folderPrompt = options.folderPrompt ?? "card";
   // One `files` object per folder. Then an effect that reads an extra file (for example a photo)
@@ -167,24 +187,45 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
     return moved;
   }
 
-  async function loadFile(folder: DataFolder): Promise<DataFileAction<T>> {
+  /**
+   * Reads the data file. `onStep` tells the next step of the wait. `again`: the user asked for
+   * a new load. `null`: the page reloads now to get a newer version of the app.
+   */
+  async function loadFile(
+    folder: DataFolder,
+    { onStep, again }: { onStep: (step: LoadStep) => void; again: boolean },
+  ): Promise<DataFileAction<T> | null> {
     try {
       const file = await readDataFile(folder);
       if (!file) {
-        return { type: "loaded", data: schema.initial(), needsSave: false, lastModified: null };
+        return { type: "loaded", data: schema.initial(), migrated: false, lastModified: null };
       }
       const result = loadData(file.text, schema);
       if (result.migratedFrom !== null) {
         // Keep the old file before the app writes the new shape. Never overwrite an older backup.
+        // The conversion itself is quick. With a cloud storage, the backup takes a moment.
+        onStep("migrating");
         await folder.write(await freeBackupName(folder, result.migratedFrom), file.text);
       }
       return {
         type: "loaded",
         data: result.data,
-        needsSave: result.migratedFrom !== null,
+        migrated: result.migratedFrom !== null,
         lastModified: file.lastModified,
       };
     } catch (error) {
+      // Another device has a newer version and wrote the file: with a new shape ("too-new"), or
+      // with a value that this version does not know ("invalid-data"). The app started from its
+      // copy on this device, so the web server can have the newer version. An app that works
+      // without its file does not wait for that: the header offers the new version.
+      if (
+        error instanceof DataFileError &&
+        (error.code === "too-new" || error.code === "invalid-data") &&
+        (!folderOptional || again)
+      ) {
+        onStep("updating");
+        if (await updateNow({ again })) return null;
+      }
       return { type: "broken", message: errorMessage(error) };
     }
   }
@@ -204,7 +245,7 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
       );
       dispatch(
         lastModified === "changed"
-          ? { type: "conflict" }
+          ? { type: "conflict", newerFile: false }
           : { type: "saved", data: state.data, lastModified },
       );
     } catch (error) {
@@ -215,15 +256,22 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
   type FileViewProps = { folder: DataFolder; changeFolder: () => void; children: ReactNode };
 
   function FileView({ folder, changeFolder, children }: FileViewProps) {
-    const [state, dispatch] = useReducer(dataFileReducer<T>, { status: "loading" });
+    const [state, dispatch] = useReducer(dataFileReducer<T>, {
+      status: "loading",
+      step: "reading",
+    });
     const [loadCount, setLoadCount] = useState(0);
 
     // The file lives in the data folder (an external system).
     useEffect(() => {
       let active = true;
-      void loadFile(folder).then((action) => {
-        if (active) dispatch(action);
-      });
+      const show = (action: DataFileAction<T> | null) => {
+        if (active && action) dispatch(action);
+      };
+      const onStep = (step: LoadStep) => {
+        show({ type: "loading", step });
+      };
+      void loadFile(folder, { onStep, again: loadCount > 0 }).then(show);
       return () => {
         active = false;
       };
@@ -276,7 +324,7 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
 
     async function reload() {
       await regainAccess();
-      dispatch({ type: "loading" });
+      dispatch({ type: "loading", step: "reading" });
       setLoadCount((count) => count + 1);
     }
 
@@ -298,14 +346,26 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
 
     async function keepMine() {
       try {
-        dispatch({ type: "overwrite", lastModified: await folder.lastModified(fileName) });
+        const file = await folder.read(fileName);
+        // The old shape must not replace the new one: fields of the new version would be lost.
+        dispatch(
+          file && isFromNewerApp(file.text, schema)
+            ? { type: "conflict", newerFile: true }
+            : { type: "overwrite", lastModified: file?.lastModified ?? null },
+        );
       } catch (error) {
         dispatch({ type: "failed", message: errorMessage(error) });
       }
     }
 
     if (state.status === "loading") {
-      return <LoadingStatus />;
+      return (
+        <LoadingStatus
+          text={loadingText(state.step, folder)}
+          // A local folder is quick. A cloud storage always needs a moment.
+          delayed={folder.kind === "local"}
+        />
+      );
     }
     if (state.status === "broken") {
       const problem = (
@@ -369,6 +429,7 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
           fileName={fileName}
           save={state.save}
           error={state.error}
+          newerFile={state.newerFile}
           onRetry={() => void retry()}
           onReload={() => void reload()}
           onKeepMine={() => void keepMine()}
@@ -376,6 +437,7 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
           readRaw={readRaw}
         />
         {children}
+        {state.migration === "saved" && <MigrationNotice durationMs={noticeMs} />}
       </Context>
     );
   }

@@ -4,10 +4,11 @@ import { ArrowLeft } from "lucide-react";
 import { InstallButton } from "./install-button.tsx";
 import { isInstalledApp } from "./install.ts";
 import { ThemeToggle } from "./theme-toggle.tsx";
+import { UpdateButton } from "./update-button.tsx";
 
 /**
- * The top bar of every app: back link, title, version, install button and theme switch. It holds
- * the page's only <h1>. An installed app (its own window) has no back link and no install button.
+ * The top bar of every app: back link, title, version, update button, install button and
+ * theme switch. It holds the page's only <h1>. An installed app (its own window) has no back link and no install button.
  */
 export function AppHeader({ app }: { app: AppInfo }) {
   const installed = isInstalledApp();
@@ -30,6 +31,7 @@ export function AppHeader({ app }: { app: AppInfo }) {
             {app.version}
           </span>
         </div>
+        <UpdateButton />
         {!installed && <InstallButton />}
         <ThemeToggle />
       </div>
