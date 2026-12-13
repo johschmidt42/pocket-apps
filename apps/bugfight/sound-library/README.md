@@ -725,6 +725,23 @@ The sounds of the second hazard level of chapter 2. A saved egg that opens at th
 | `eggHome-*`    | 0.7     | play  | all, A and B | A soft warm sparkling chime as a precious golden egg is safely back in its nest, two rising notes, gentle and happy, cartoon game sound |
 | `eggLost-*`    | 1.0     | play  | all, A and B | A short sad falling tone of a tiny wooden flute, two notes down, something precious is lost, cartoon game sound                         |
 
+## The stag beetle (2026-12-13)
+
+The sounds of the boss of chapter 2. The loop of his flight is made with `make-loop.py <take> <loop file> --length 7`.
+
+| File            | Seconds | Style | Used                                                              | Prompt                                                                                                                                                             |
+| --------------- | ------- | ----- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `stagRoar-*`    | 2.2     | boss  | all, A to C                                                       | A huge armored stag beetle rears up and cries out: a deep rattling wooden bellow like a rutting stag, with a hard chitin creak under it, proud and angry, no words |
+| `stagRage-*`    | 1.9     | boss  | not used: the cry of rage is a faster `stagRoar`, as at each boss | A huge stag beetle flies into a rage: a hoarse rising stag bellow that breaks into a fierce chitin rattle and one hard clash of antlers at its end, no words       |
+| `stagDeath-*`   | 2.0     | boss  | all, A to C                                                       | A giant beetle dies: a long falling hoarse bellow that runs out of breath, its heavy shell creaks and cracks open                                                  |
+| `stagSnap-*`    | 0.7     | boss  | all, A to C                                                       | Two huge horn antlers snap shut with full force: one massive dry clack of hard horn, like two deer antlers that clash, with a short deep thump after it            |
+| `stagStuck-*`   | 1.2     | play  | all, A to C                                                       | The tips of big antlers ram into old oak wood and stick: a splintering wooden thunk, then a short strained creak and a grumpy grunt of a big beetle                |
+| `stagToss-*`    | 0.8     | play  | all, A to C                                                       | A big piece of bark tears off a tree stump with a dry crack and flies away, turning with a heavy fluttering whoosh                                                 |
+| `branchBreak-*` | 0.6     | play  | all, A to C                                                       | A thick piece of dry bark bursts in the air into many small wooden splinters, a crisp dry crack with a light rattle                                                |
+| `stagStamp-*`   | 1.3     | boss  | all, A to C                                                       | A giant beetle stamps on a hollow tree stump: one deep booming wooden drum hit, then a wave of cracking wood runs outwards and away                                |
+| `stagDrone-*`   | 8       | loop  | loop-1 (42 Hz), loop-2                                            | A giant heavy beetle flies at dusk: a very deep loud steady wing drone, low thick buzzing hum with a slow flutter, no music, no voice                              |
+| `plateBreak-*`  | 0.8     | play  | all, A to C                                                       | A thick plate of hard beetle armor cracks and breaks off: a loud crisp shell crack, then heavy pieces clatter on wood                                              |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

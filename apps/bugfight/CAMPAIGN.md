@@ -94,7 +94,7 @@ Ideas for each boss. Each boss fits its location and brings a mechanic of its ow
 
 - **Mini boss of the tutorial: a large caterpillar** (decided on 2026-12-02). It is slow and eats a leaf. Its attacks are few and easy to see. It teaches what a boss is: a bar of its health, a weak spot, and phases. The caterpillars are enemies of the game already.
 - **The queen of the ants** (chapter 1): see "Build chapter 1 first".
-- **A stag beetle** (chapter 2, proposal): it lives in dead wood, as the fallen trunk of the forest floor. Its phases: first its large pincers, then its armor, then it is angry. (An idea of 2026-11-30.)
+- **A stag beetle** (chapter 2, built on 2026-12-13): it lives in dead wood. Its phases: first its large antlers, then its armor, its year rings and its flight, then it is angry. (An idea of 2026-11-30.)
 - **The queen of the wasps, a giant wasp** (chapter 3): the picnic attracts the wasps. The wasps and their nest are enemies of the game already.
 - **A giant mosquito** (chapter 4): it lives at the water of the pond. The mosquitoes and the malaria mosquitoes are enemies of the game already.
 - **A giant woodlouse** (chapter 5, proposal): it lives in the damp cellar (its German name is "Kellerassel", the woodlouse of the cellar). It rolls itself into a ball that cannot be hurt, rolls across the field, and opens again: then it is open to the shots.
@@ -219,7 +219,16 @@ Rules and numbers:
 - **At least 3 levels before each boss:** four before the giant leafcutter, four before the stag beetle.
 - **Balance** (2026-12-13, 6 games of the bot for each level with waves): with the weapons that a player brings (the fire power 3, piercing stones, the double barrel), the bot wins nearly all games, in about 1.4 minutes, and 2.2 at the old oak. It loses 1 to 6 spots. With the fire power 2 and no barrel, it wins 33 of 36 games, in 1.7 to 2.3 minutes, and 3.7 at the old oak. The first draft had one wave less in each level and fewer enemies: with a good weapon, a level was over in 50 seconds.
 - **Upgrades:** the workshops sell the next steps: the strength up to 3 (300 pollen), the magazine up to 2 (250). The player brings the steps that he did not buy in chapter 1 with him.
-- **The forms** (`FOREST_FORMS` in `src/content/scenes.ts`): each level has its own picture of the forest, as in the ant nest: "edge", "deadwood", "leafroad", "glade", "thicket", "oak" and "sapstump".
+- **The forms** (`FOREST_FORMS` in `src/content/scenes.ts`): each level has its own picture of the forest, as in the ant nest. The forest gets darker and deeper from level to level. Each form has its own floor, its own light and its own things in the middle (`FOREST_ARTS` in `src/render/forest-forms.ts`, one painter file for each form). The free play keeps the forest with no form.
+  - `edge`: a sunny meadow with white and blue flowers and a fallen birch; needles only at the left.
+  - `deadwood`: rotten trunks and branches across the floor, bracket fungus, beetle galleries, wood dust.
+  - `leafroad`: the pale road of the leafcutter ants, with lines of ants that carry leaves, and gnawed plants at small side paths.
+  - `glade`: deep green moss with fairy rings and many kinds of mushrooms, seen from above, in cool mist.
+  - `thicket`: blue-green dusk, thorny brambles, webs with dew at the sides, a few weak teal fungi.
+  - `oak`: huge roots, oak leaves and acorns in the red evening light.
+  - `sapstump`: the arena of the stag beetle. Dark earth with sawdust and sap, and on it the stump of an oak as one large picture (`sap-stump-view.ts`). The stump comes with the ground in the arrival, and then it stays.
+- **The workshops** stand on a tree stump (the mound kind "stump", `stump-stand-painter.ts`), as high and as large as the mounds of the ant nest. All colors follow the rule: nothing is pink, nothing is golden (`forest-forms.test.ts`).
+- **The stag beetle:** see "The stag beetle, the boss of chapter 2" in DESIGN.md.
 - **The map:** the path starts at the bottom left and goes to the giant leafcutter in the right curve, then back along the top. The stag beetle sits in the middle.
 
 ## The journey (a test since 2026-12-07, a setting since 53.0)
