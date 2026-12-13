@@ -1,3 +1,4 @@
+import { withLight } from "./with-light.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 
 /**
@@ -68,7 +69,6 @@ function paintDryLeaf(context: Context, random: () => number, leaf: DryLeaf): vo
   context.restore();
 
   context.rotate(angle);
-  context.filter = `brightness(${light.toFixed(2)})`;
   leafOutline(context, long, wide, bend);
   // The light comes from the top left: in the turned leaf, its direction turns back.
   const toLight = { x: Math.cos(-2.3 - angle), y: Math.sin(-2.3 - angle) };
@@ -79,16 +79,16 @@ function paintDryLeaf(context: Context, random: () => number, leaf: DryLeaf): vo
     -toLight.x * reach,
     -toLight.y * reach,
   );
-  gradient.addColorStop(0, tone.lit);
-  gradient.addColorStop(0.5, tone.middle);
-  gradient.addColorStop(1, tone.shade);
+  gradient.addColorStop(0, withLight(tone.lit, light));
+  gradient.addColorStop(0.5, withLight(tone.middle, light));
+  gradient.addColorStop(1, withLight(tone.shade, light));
   context.fillStyle = gradient;
   context.fill();
   context.strokeStyle = "rgba(24, 10, 4, 0.8)";
   context.lineWidth = Math.max(long * 0.018, 1);
   context.stroke();
   // Its veins.
-  context.strokeStyle = tone.vein;
+  context.strokeStyle = withLight(tone.vein, light);
   context.globalAlpha = 0.6;
   context.lineWidth = Math.max(long * 0.022, 1);
   context.beginPath();

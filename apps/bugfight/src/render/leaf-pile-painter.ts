@@ -1,3 +1,4 @@
+import { withLight } from "./with-light.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 
 /**
@@ -33,16 +34,6 @@ function kindOf(roll: number): LeafKind {
     if (roll < sum) return kind;
   }
   return KINDS[0] ?? { lit: "#fff", middle: "#ccc", shade: "#333", vein: "#eee", share: 1 };
-}
-
-/**
- * A color of `#rrggbb` with `light` times its brightness. No `context.filter`: the browser makes a layer of the whole
- * canvas for each piece then, and the game stood still for 1.8 seconds at the start of the fight (2026-12-13).
- */
-export function withLight(color: string, light: number): string {
-  const channel = (from: number) =>
-    String(Math.min(Math.round(parseInt(color.slice(from, from + 2), 16) * light), 255));
-  return `rgb(${channel(1)}, ${channel(3)}, ${channel(5)})`;
 }
 
 /**
