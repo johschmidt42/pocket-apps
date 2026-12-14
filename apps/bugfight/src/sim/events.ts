@@ -124,6 +124,42 @@ export type SimEvent =
   | { type: "centipede-spine"; x: number; y: number }
   /** The last segment of the giant centipede breaks off here. */
   | { type: "centipede-break"; x: number; y: number }
+  /** The Lord of the Flies lands on his cake: a meal starts. */
+  | { type: "flylord-land"; x: number; y: number }
+  /** He claps his wings: his courtiers come out of the cake. */
+  | { type: "flylord-clap"; x: number; y: number }
+  /** He sucks in a mouthful of cream. */
+  | { type: "flylord-slurp"; x: number; y: number }
+  /** The fire spoiled his meal: he chokes. */
+  | { type: "flylord-choke"; x: number; y: number }
+  /** He throws up the cream of his meal. */
+  | { type: "flylord-spew"; x: number; y: number }
+  /** Nobody spoiled his meal: he burps. */
+  | { type: "flylord-burp"; x: number; y: number }
+  /** He jumps up for his belly flop. */
+  | { type: "flylord-jump"; x: number; y: number }
+  /** His belly flop lands here. */
+  | { type: "flylord-flop"; x: number; y: number }
+  /** He starts to roll. */
+  | { type: "flylord-roll"; x: number; y: number }
+  /** He rolls against a wall here. */
+  | { type: "flylord-bounce"; x: number; y: number }
+  /** He darts along the next way of his zigzag. */
+  | { type: "flylord-dash"; x: number; y: number }
+  /** He spits an aimed drop. */
+  | { type: "flylord-spit"; x: number; y: number }
+  /** He spits a blob of cream in a high arc. */
+  | { type: "flylord-lob"; x: number; y: number }
+  /** A blob of cream bursts here. */
+  | { type: "flylord-splat"; x: number; y: number }
+  /** He loses his crown (phase 2). */
+  | { type: "flylord-crown"; x: number; y: number }
+  /** He loses his collar of cake paper (phase 3). */
+  | { type: "flylord-collar"; x: number; y: number }
+  /** He knocks on the cake: the pupae roll out of it. */
+  | { type: "flylord-knock"; x: number; y: number }
+  /** A pupa of him hatches here. */
+  | { type: "flylord-hatch"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */

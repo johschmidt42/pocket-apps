@@ -7,6 +7,7 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
 import { fightCentipede } from "./bot-centipede.ts";
+import { fightFlylord } from "./bot-flylord.ts";
 import { fightStag } from "./bot-stag.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
@@ -231,6 +232,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The giant centipede: out of its ring, off its way and its body, under its head.
     const fromCentipede = fightCentipede(state);
     if (fromCentipede !== undefined) ({ x: wantX, y: wantY } = fromCentipede);
+
+    // The Lord of the Flies: out of his marks and off his ways.
+    const fromFlylord = fightFlylord(state, { x: wantX, y: wantY });
+    if (fromFlylord !== undefined) ({ x: wantX, y: wantY } = fromFlylord);
 
     // An earwig that crawls along its edge to the bot: go away from the edge, to the field.
     // An earwig that snaps or sweeps: get out of its line, down if there is room. When it passes over the bot,

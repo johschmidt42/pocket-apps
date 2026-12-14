@@ -7,6 +7,7 @@ import { cutterCry } from "./giantcutter.ts";
 import { bulletAntCry } from "./bulletant.ts";
 import { stagCry } from "./stagbeetle.ts";
 import { centipedeCry } from "./centipede.ts";
+import { flylordCry } from "./flylord.ts";
 import { isBoss, isDesperate, isEntering, phaseStarts, type Boss } from "./boss.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { GameState } from "./state.ts";
@@ -79,6 +80,8 @@ export function cryLengthOf(boss: Boss): number | null {
       return centipedeCry(boss);
     case "stagbeetle":
       return stagCry(boss);
+    case "flylord":
+      return flylordCry(boss);
   }
 }
 

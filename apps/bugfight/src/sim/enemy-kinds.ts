@@ -251,6 +251,22 @@ import {
 } from "./centipede.ts";
 import { addCentipedeSegments, breakSegments, moveCentipedeSegment } from "./centipede-body.ts";
 import {
+  addFlylord,
+  botIgnoresFlylord,
+  flylordDamage,
+  flylordDied,
+  flylordKeep,
+  flylordLine,
+  flylordParts,
+  flylordRadius,
+  hurtFlylord,
+  isFlylordHarmless,
+  isFlylordUntouchable,
+  moveFlylord,
+} from "./flylord.ts";
+import { addCourtiers, courtierLine, courtiersLeave, moveCourtier } from "./courtiers.ts";
+import { addPupae, movePupa, pupaeHatch } from "./pupae.ts";
+import {
   addStagBeetle,
   botIgnoresStag,
   hurtStagBeetle,
@@ -1032,6 +1048,58 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     harmless: (segment) => segment.state === "calm",
     lootless: true,
     botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // The first mini boss of chapter 3 (see `flylord.ts`). Nothing hurts him in his entrance and his cries. His body grows
+  // and shrinks with his fat. His belly flop and his blobs of cream have their own check in `hits.ts`.
+  flylord: {
+    ...PLAIN,
+    add: addFlylord,
+    move: moveFlylord,
+    damage: (boss, _by, damage) => flylordDamage(boss, damage),
+    gasProof: isFlylordUntouchable,
+    silkProof: isFlylordUntouchable,
+    harmless: isFlylordHarmless,
+    bodyRadius: flylordRadius,
+    targetRadius: flylordRadius,
+    moreBodies: flylordParts,
+    inLine: flylordLine,
+    onHurt: (state, boss, before, events) => {
+      hurtFlylord(state, boss, before, events);
+    },
+    onDeath: flylordDied,
+    lootless: true,
+    botIgnores: botIgnoresFlylord,
+    botKeep: flylordKeep,
+    botWeapon: () => "own",
+  },
+  // His courtiers (see `courtiers.ts`): they catch shots while he eats. They drop nothing.
+  courtier: {
+    ...PLAIN,
+    add: addCourtiers,
+    move: (state, courtier) => {
+      moveCourtier(state, courtier);
+    },
+    startAttacks: (state) => {
+      courtiersLeave(state);
+    },
+    inLine: courtierLine,
+    lootless: true,
+    // The bot stays under the king: its shots hit them too.
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // His pupae (see `pupae.ts`): they hatch if nobody breaks them. They drop nothing.
+  pupa: {
+    ...PLAIN,
+    add: addPupae,
+    move: (_state, pupa) => {
+      movePupa(pupa);
+    },
+    startAttacks: (state, pupae, _group, events) => {
+      pupaeHatch(state, pupae, events);
+    },
+    lootless: true,
     botWeapon: () => "own",
   },
   // The soldiers of the queen (see `soldiers.ts`). They dive at Seven in a straight line.

@@ -6,6 +6,7 @@ import { ROLL_BALL, ROLLER } from "./rollers.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
 import { CENTIPEDE, CENTIPEDE_SEGMENT } from "./centipede.ts";
+import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
 
 /**
  * The kinds of enemies, in the order in which a wave creates them. The ids of the enemies follow this order: the nests
@@ -67,6 +68,9 @@ export const ENEMY_KINDS = [
   "stagbranch",
   "centipede",
   "centipedesegment",
+  "flylord",
+  "courtier",
+  "pupa",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2679,6 +2683,9 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   stagbranch: STAG_BRANCH,
   centipede: CENTIPEDE,
   centipedesegment: CENTIPEDE_SEGMENT,
+  flylord: FLYLORD,
+  courtier: COURTIER,
+  pupa: PUPA,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,
