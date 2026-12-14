@@ -61,6 +61,7 @@ const ENGLISH = {
     antqueen: "The Ant Queen",
     centipede: "The Giant Centipede",
     stagbeetle: "The Stag Beetle",
+    flylord: "The Lord of the Flies",
   } satisfies Record<BossChoice, string>,
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini Boss",
@@ -70,6 +71,7 @@ const ENGLISH = {
     antqueen: "Chapter 1 · The Ant Nest",
     centipede: "Chapter 2 · Mini Boss",
     stagbeetle: "Chapter 2 · The Forest Floor",
+    flylord: "Chapter 3 · Mini Boss",
   } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
   bossCries: (name: string) => `${name} cries out`,
@@ -850,6 +852,9 @@ const ENGLISH = {
     centipedesegment: "Segment of the Centipede",
     stagbeetle: "Stag Beetle",
     stagbranch: "Piece of Bark",
+    flylord: "Lord of the Flies",
+    courtier: "Courtier",
+    pupa: "Fly Pupa",
     soldier: "Soldier Ant",
     bearer: "Carrier Ant",
   }),
@@ -956,6 +961,11 @@ const ENGLISH = {
       "The boss of the forest floor, with the biggest antlers in the wood. He opens them, and their reach shows on the floor: fly out of it, and they stick in the wood. Then hit him. He throws pieces of bark, stamps waves into the year rings (fly through the gaps) and flings heavy drops of sap. In his second phase his armor closes: only his weak moments break the plates. Later he flies along marked lanes. Shoot his soft back while his wing covers are open.",
     stagbranch:
       "A piece of oak bark that the stag beetle throws at you. It turns and catches your shots. A few stones break it.",
+    flylord:
+      "A fat blow fly, the king on his cream cake. Fat, he is slow: he jumps on you with his belly, rolls from wall to wall and spits heavy blobs of cream. Your shots make him thin, and thin he is fast: he darts in a zigzag and spits quickly. When he is hungry, he lands on his cake and eats himself fat again. Keep shooting at him while he eats: he chokes and throws it all up. Then he is weak.",
+    courtier:
+      "A green bottle fly at the court of the Lord of the Flies. It flies around him while he eats and catches your shots. Then it blinks and darts at you in a straight line.",
+    pupa: "The brown barrel in which a maggot turns into a fly. It rolls out of the cake and down the field. Break it, else two flies hatch out of it.",
     antqueen:
       "The boss of the ant nest. Four carrier ants carry her in the cap of an acorn from place to place. She sprays a fan of acid, bursts out rings of acid, rams through the field and commands her soldiers. When her huge back part bends or swells, its pale skin is open: shoot it there. Her carriers wear armor, and a new one comes for a dead one. Shoot all four fast, and she falls.",
     soldier:
@@ -1040,6 +1050,24 @@ const ENGLISH = {
     unfold: "Open wings",
     fly: "Fly",
     fold: "Fold wings",
+    // The Lord of the Flies.
+    feast: "Feast",
+    takeoff: "Take off",
+    gorge: "Gorge",
+    squat: "Crouch",
+    leap: "Leap",
+    flop: "Belly flop",
+    tuck: "Tuck in",
+    gulp: "Gulp",
+    lob: "Spit cream",
+    twitch: "Tremble",
+    dash: "Dash",
+    knock: "Knock",
+    land: "Land",
+    slurp: "Slurp",
+    burp: "Burp",
+    choke: "Choke",
+    sick: "Throw up",
     // The giant centipede.
     gnaw: "Gnaw at a leaf",
     tense: "Lie in wait",
@@ -1458,6 +1486,7 @@ const GERMAN: Texts = {
     antqueen: "Die Ameisenkönigin",
     centipede: "Der Riesen-Hundertfüßer",
     stagbeetle: "Der Hirschkäfer",
+    flylord: "Der Herr der Fliegen",
   },
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini-Boss",
@@ -1467,6 +1496,7 @@ const GERMAN: Texts = {
     antqueen: "Kapitel 1 · Das Ameisennest",
     centipede: "Kapitel 2 · Mini-Boss",
     stagbeetle: "Kapitel 2 · Der Waldboden",
+    flylord: "Kapitel 3 · Mini-Boss",
   },
   bossCries: (name: string) => `${name} schreit`,
   settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", drops: "Drops" },
@@ -2229,6 +2259,9 @@ const GERMAN: Texts = {
     centipedesegment: "Segment des Hundertfüßers",
     stagbeetle: "Hirschkäfer",
     stagbranch: "Rindenstück",
+    flylord: "Herr der Fliegen",
+    courtier: "Höfling",
+    pupa: "Fliegenpuppe",
     soldier: "Soldatin",
     bearer: "Trägerameise",
   },
@@ -2336,6 +2369,11 @@ const GERMAN: Texts = {
       "Der Boss des Waldbodens, mit dem größten Geweih im ganzen Wald. Er öffnet es, und seine Reichweite zeigt sich auf dem Boden: Flieg hinaus, dann steckt es im Holz fest. Jetzt triff ihn. Er wirft Rindenstücke, stampft Wellen in die Jahresringe (flieg durch die Lücken) und schleudert schwere Harztropfen. In seiner zweiten Phase schließt sich sein Panzer: Nur in seinen schwachen Momenten brechen die Platten. Später fliegt er auf markierten Bahnen. Schieß auf seinen weichen Rücken, solange seine Flügeldecken offen sind.",
     stagbranch:
       "Ein Stück Eichenrinde, das der Hirschkäfer nach dir wirft. Es dreht sich und fängt deine Schüsse ab. Ein paar Kerne zerbrechen es.",
+    flylord:
+      "Eine fette Schmeißfliege, der König auf seiner Sahnetorte. Fett ist er langsam: Er springt mit dem Bauch auf dich, rollt von Wand zu Wand und spuckt schwere Sahnekleckse. Deine Schüsse machen ihn dünn, und dünn ist er schnell: Er saust im Zickzack und spuckt hastig. Hat er Hunger, landet er auf seiner Torte und frisst sich wieder fett. Schieß weiter auf ihn, während er frisst: Er verschluckt sich und spuckt alles aus. Dann ist er schwach.",
+    courtier:
+      "Eine grüne Goldfliege am Hof des Herrn der Fliegen. Sie umkreist ihn, während er frisst, und fängt deine Schüsse ab. Dann blinkt sie und saust in gerader Linie auf dich zu.",
+    pupa: "Das braune Fässchen, in dem aus einer Made eine Fliege wird. Es rollt aus der Torte und das Feld hinunter. Zerbrich es, sonst schlüpfen zwei Fliegen daraus.",
     antqueen:
       "Der Boss des Ameisennests. Vier Trägerameisen tragen sie in einem Eichelhütchen von Platz zu Platz. Sie sprüht Säurefächer, schleudert Säureringe, rammt quer durch das Feld und befiehlt ihren Soldatinnen. Biegt sich ihr riesiger Hinterleib oder schwillt er an, liegt seine helle Haut offen: Dort schieß hin. Ihre Träger tragen Panzer, und für einen toten kommt ein neuer. Schieß alle vier schnell ab, dann stürzt sie.",
     soldier:
@@ -2419,6 +2457,23 @@ const GERMAN: Texts = {
     unfold: "Flügel öffnen",
     fly: "Flug",
     fold: "Flügel falten",
+    feast: "Schlemmen",
+    takeoff: "Abheben",
+    gorge: "Verschlingen",
+    squat: "Ducken",
+    leap: "Sprung",
+    flop: "Bauchklatscher",
+    tuck: "Einrollen",
+    gulp: "Aufpumpen",
+    lob: "Sahne spucken",
+    twitch: "Zittern",
+    dash: "Sausen",
+    knock: "Klopfen",
+    land: "Landen",
+    slurp: "Schlürfen",
+    burp: "Rülpsen",
+    choke: "Verschlucken",
+    sick: "Übergeben",
     gnaw: "Blatt nagen",
     tense: "Lauern",
     run: "Rennen",

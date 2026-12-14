@@ -137,6 +137,25 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "centipede-burst": "centipedeBurst",
   "centipede-spine": "leafHit",
   "centipede-break": "plateBreak",
+  // The Lord of the Flies: all sounds are of others until he has his own.
+  "flylord-land": "leapLand",
+  "flylord-clap": "whirlStart",
+  "flylord-slurp": "honeyDrop",
+  "flylord-choke": "stagStuck",
+  "flylord-spew": "burrowBurst",
+  "flylord-burp": "stinkCloud",
+  "flylord-jump": "bossLeap",
+  "flylord-flop": "seedSlam",
+  "flylord-roll": "whirlStart",
+  "flylord-bounce": "ballKnock",
+  "flylord-dash": "bulletDash",
+  "flylord-spit": "venomSpit",
+  "flylord-lob": "mortarShot",
+  "flylord-splat": "mortarBurst",
+  "flylord-crown": "plateBreak",
+  "flylord-collar": "leafTorn",
+  "flylord-knock": "caterpillarDrum",
+  "flylord-hatch": "waspHatched",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -178,6 +197,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   aphid: "soft",
   raindrop: "water",
   clod: "earth",
+  // The pupa of a fly is a hard barrel.
+  pupa: "shell",
   stagbranch: "earth",
   caterpillar: "soft",
   peacock: "soft",
@@ -290,6 +311,8 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   bulletant: "bulletCry",
   antqueen: "queenRoar",
   centipede: "centipedeRoar",
+  // Until he has his own cry.
+  flylord: "caterpillarRoar",
   stagbeetle: "stagRoar",
 };
 
@@ -301,6 +324,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   bulletant: "bulletRage",
   antqueen: "queenRage",
   centipede: "centipedeRage",
+  flylord: "caterpillarRage",
   stagbeetle: "stagRage",
 };
 

@@ -42,7 +42,11 @@ function dangersOf(boss: Flylord): Danger[] {
   const dashes = boss.state === "twitching" || boss.state === "dashing";
   if (rolls || dashes) {
     const keep = flylordRadius(boss) + MARGIN * (rolls ? 1.4 : 1);
-    dangers.push(...waysLeft(boss).slice(0, 2).map((way) => ({ ...way, keep })));
+    dangers.push(
+      ...waysLeft(boss)
+        .slice(0, 2)
+        .map((way) => ({ ...way, keep })),
+    );
   }
   for (const glob of boss.globs) {
     if (glob.ticks < ticksOf(CREAM_GLOB.flightSeconds * 0.25)) continue;

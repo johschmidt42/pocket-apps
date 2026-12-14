@@ -23,6 +23,7 @@ import { createParticles, type Burst, type Particles } from "./particles.ts";
 import { SPECIAL_LOOKS } from "./special-looks.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
+import { creamRain, flylordEffects, flylordSkin, isFlylordEvent } from "./flylord-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { GLOW } from "./stage.ts";
 
@@ -941,6 +942,8 @@ export function createEffects(seed: number): Effects {
       particles.burst(boss.x, boss.y, BOSS_POLLEN);
       const splinters = lookOf(boss.kind).splinters;
       particles.burst(boss.x, boss.y, { ...splinters, count: splinters.count * 4, fastest: 900 });
+      // The Lord of the Flies swelled up as a balloon: his cream rains down.
+      if (boss.kind === "flylord") creamRain(boss.x, boss.y, particles);
       trauma += TRAUMA.bossBlast;
       return false;
     }
@@ -1013,6 +1016,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isStagEvent(event)) {
           trauma = Math.max(trauma, stagEffects(event, particles));
+          continue;
+        }
+        if (isFlylordEvent(event)) {
+          trauma = Math.max(trauma, flylordEffects(event, particles));
           continue;
         }
         if (isRollEvent(event)) {
@@ -1158,9 +1165,11 @@ export function createEffects(seed: number): Effects {
                 particles.burst(
                   x,
                   y,
-                  enemy.kind === "stagbeetle" || enemy.kind === "centipede"
-                    ? SHELL_CHIPS
-                    : BOSS_SKIN,
+                  enemy.kind === "flylord"
+                    ? flylordSkin(enemy.fat)
+                    : enemy.kind === "stagbeetle" || enemy.kind === "centipede"
+                      ? SHELL_CHIPS
+                      : BOSS_SKIN,
                 );
               if (enemy.hitTicks > 0 && enemy.hitWeak) {
                 const mouth = mouthOf(enemy);

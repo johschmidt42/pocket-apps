@@ -933,7 +933,7 @@ function animate(input: FigureInput): Pose {
       return feast(input);
     case "notice":
       return notice(input);
-    case "rise":
+    case "takeoff":
       return rise(input);
     case "roar":
       return roar(input, FLYLORD.roarSeconds);
@@ -987,7 +987,7 @@ export const flylord: Figure = {
     { name: "idle", label: "Schweben", seconds: null },
     { name: "feast", label: "Schlemmen", seconds: null },
     { name: "notice", label: "Bemerken", seconds: FLYLORD.entrance.noticeSeconds },
-    { name: "rise", label: "Abheben", seconds: null },
+    { name: "takeoff", label: "Abheben", seconds: null },
     { name: "roar", label: "Schrei", seconds: FLYLORD.roarSeconds },
     { name: "gorge", label: "Verschlingen", seconds: FLYLORD.rageSeconds },
     { name: "squat", label: "Ducken", seconds: FLYLORD.flop.squatSeconds },

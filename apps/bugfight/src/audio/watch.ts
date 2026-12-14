@@ -88,6 +88,15 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     dipping: "beetleRecoil",
     aiming: "laneWarn",
   },
+  // The Lord of the Flies: each warning has its sound.
+  flylord: {
+    entering: "bossIntro",
+    squatting: "beetleWarn",
+    tucking: "beetleRecoil",
+    gulping: "beetleRecoil",
+    twitching: "laneWarn",
+    dizzy: "cutterDizzy",
+  },
   antqueen: {
     entering: "bossIntro",
     flying: "queenFly",
