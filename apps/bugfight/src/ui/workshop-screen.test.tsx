@@ -5,6 +5,7 @@ import {
   NEW_PROGRESS,
   STOCK_OF_CHAPTER_3,
   STOCK_OF_CHAPTER_4,
+  STOCKS_OF_CHAPTER_5,
   type WorkshopGreeting,
 } from "../content/campaign.ts";
 import { NO_FORKS, STONE_FORK, WAY_PRICE } from "../content/forks.ts";
@@ -15,7 +16,7 @@ import { WorkshopScreen } from "./workshop-screen.tsx";
 
 const STOCK: Stock = {
   upgrades: { strength: 2, magazine: 1, blast: 1, charges: 0 },
-  waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0 },
+  waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0 },
   specials: ["silk"],
   specialPlaces: 1,
   talismans: ["pouch", "acorn"],
@@ -131,7 +132,7 @@ it("tells a thing at the end of this chapter from a thing that Seven has in full
     },
   });
   for (const name of [
-    "More strength: In the next chapter",
+    "More strength: Comes later",
     "Bigger magazine: Highest step",
     "A spot: All spots",
   ]) {
@@ -254,7 +255,7 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
       ways: { pierce: 1 },
       forks: { ...NO_FORKS, core: "pierce" },
     },
-    shop: { stock: { ...STOCK, waySteps: { stones: 3, barrel: 1, drum: 0, coating: 0 } } },
+    shop: { stock: { ...STOCK, waySteps: { stones: 3, barrel: 1, drum: 0, coating: 0, top: 0 } } },
   });
   expect(
     screen.getByRole("button", {
@@ -277,11 +278,11 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
 it("shows all steps of a way in the bubble, also the ones of a later chapter", async () => {
   workshop({
     progress: { ways: { split: 2 }, forks: { ...NO_FORKS, core: "split" } },
-    shop: { stock: { ...STOCK, waySteps: { stones: 2, barrel: 0, drum: 0, coating: 0 } } },
+    shop: { stock: { ...STOCK, waySteps: { stones: 2, barrel: 0, drum: 0, coating: 0, top: 0 } } },
   });
   await userEvent
     .setup()
-    .hover(screen.getByRole("button", { name: "Splitting stones (In use): In the next chapter" }));
+    .hover(screen.getByRole("button", { name: "Splitting stones (In use): Comes later" }));
   for (const step of ["2 splinters, 50 % damage each", "3 splinters", "4 splinters"])
     expect(screen.getByText(step)).toBeVisible();
   expect(screen.getByText("Step 3")).toBeVisible();
@@ -302,14 +303,12 @@ it("has room for the three forks in chapter 3: the drums, the snowberries, and t
     progress: {
       pollen: 400,
       ways: { refill: 1 },
-      forks: { core: "pierce", coat: "none", barrel: "long", drum: "refill" },
+      forks: { core: "pierce", coat: "none", barrel: "long", drum: "refill", top: "none" },
     },
     shop: { stock: { ...STOCK_OF_CHAPTER_3, talismans: ["maple", "nettle"] } },
   });
   // Only one of the two drums works at a time.
-  expect(
-    screen.getByRole("button", { name: "Refill drum (In use): In the next chapter" }),
-  ).toBeVisible();
+  expect(screen.getByRole("button", { name: "Refill drum (In use): Comes later" })).toBeVisible();
   const user = userEvent.setup();
   await user.hover(screen.getByRole("button", { name: /^Finale drum: Step 0 of 3\./ }));
   expect(screen.getByText("last stone bursts: 4 times the damage")).toBeVisible();
@@ -350,7 +349,7 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
     progress: {
       pollen: 600,
       ways: { pierce: 1, resin: 1, double: 2 },
-      forks: { core: "pierce", coat: "resin", barrel: "double", drum: "refill" },
+      forks: { core: "pierce", coat: "resin", barrel: "double", drum: "refill", top: "none" },
       upgrades: { strength: 4, magazine: 3, blast: 0, charges: 0 },
     },
     shop: { stock: { ...STOCK_OF_CHAPTER_4, talismans: ["airbell", "pearl"] } },
@@ -375,4 +374,33 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
     screen.getByRole("button", { name: /^More strength: Step 4 of 5\. .* Buy for 500 pollen$/ }),
   );
   expect(calls.onBuy.mock.calls).toEqual([["pierce"], ["balsam"], ["pearl"], ["strength"]]);
+});
+
+it("sells the attachment in chapter 5: five trays with two ways, and the strength and the magazine as single goods", async () => {
+  const { calls } = workshop({
+    greeting: "head",
+    progress: {
+      pollen: 900,
+      ways: { pierce: 3, chili: 2, long: 3, refill: 2, crank: 1 },
+      forks: { core: "pierce", coat: "chili", barrel: "long", drum: "refill", top: "crank" },
+      talismans: { owned: ["key"], worn: ["key"], places: 3 },
+    },
+    shop: { stock: { ...STOCKS_OF_CHAPTER_5.second, talismans: ["rubber", "pearl"] } },
+  });
+  for (const part of ["Stones", "Coating", "Barrel", "Drum", "Attachment"]) {
+    expect(screen.getByText(part)).toBeVisible();
+  }
+  // The two ways of a fork have an "or" between them. Of the strength and the magazine, he can buy both.
+  expect(screen.getAllByText("or")).toHaveLength(5);
+  expect(screen.getByText("Both work")).toBeVisible();
+  const user = userEvent.setup();
+  // The old key takes 10 % off each price.
+  await user.click(
+    screen.getByRole("button", {
+      name: /^Crank attachment \(In use\): Step 1 of 3\. .* Buy for 252 pollen$/,
+    }),
+  );
+  await user.click(screen.getByRole("button", { name: /^Champagne Cork: .* Buy for 117 pollen$/ }));
+  await user.click(screen.getByRole("button", { name: /^Rubber ring: .* Buy for 144 pollen$/ }));
+  expect(calls.onBuy.mock.calls).toEqual([["crank"], ["cork"], ["rubber"]]);
 });

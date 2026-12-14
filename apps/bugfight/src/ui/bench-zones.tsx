@@ -1,6 +1,6 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import type { WorkbenchItem } from "../content/workshop.ts";
-import { matsOf, type ZoneLayout, type BenchZone } from "../render/bench-places.ts";
+import { placed, zoneOf, type ZoneLayout, type BenchZone } from "../render/bench-places.ts";
 import { useTexts } from "./texts.ts";
 
 /**
@@ -23,12 +23,19 @@ const PLACES: Record<ZoneLayout, Record<BenchZone, string>> = {
     special: "top-[20.6%] left-[52.5%]",
     talisman: "top-[76.5%] left-[50.6%] rotate-180 [writing-mode:vertical-rl]",
   },
+  topped: {
+    weapon: "top-[19.9%] left-[2%]",
+    special: "top-[19.9%] left-[52.5%]",
+    talisman: "top-[64.5%] left-[50.6%] rotate-180 [writing-mode:vertical-rl]",
+  },
   gear: {
-    weapon: "top-[39.6%] left-[1.6%]",
-    special: "top-[20.2%] left-[42%]",
+    weapon: "top-[28.8%] left-[1.6%]",
+    special: "top-[19.7%] left-[42%]",
     talisman: "top-[55%] left-[39.4%] rotate-180 [writing-mode:vertical-rl]",
   },
 };
+
+const ZONES: readonly BenchZone[] = ["weapon", "special", "talisman"];
 
 /** The names of the zones of the workbench: each one stands as a sewn label at the top edge of its mat. */
 export function BenchZones({
@@ -39,8 +46,8 @@ export function BenchZones({
   layout: ZoneLayout;
 }) {
   const texts = useTexts();
-  const zones = matsOf(items, layout).flatMap(({ zone }) => (zone === null ? [] : [zone]));
-  return zones.map((zone) => (
+  const zones = new Set(placed(items, layout).map(({ item }) => zoneOf(item)));
+  return ZONES.filter((zone) => zones.has(zone)).map((zone) => (
     <h3
       key={zone}
       className={cn(

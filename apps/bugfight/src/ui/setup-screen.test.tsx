@@ -64,7 +64,7 @@ const CHOICES = {
     "Night",
   ],
   Weapon: ["Burning Glass", "Seed Spitter", "Dandelion"],
-  Special: ["Chestnut Rocket", "Silk Bomb", "Snowberries", "Touch-me-not"],
+  Special: ["Chestnut Rocket", "Silk Bomb", "Snowberries", "Touch-me-not", "Champagne Cork"],
   Amount: ["Few", "Normal", "Many"],
   Toughness: ["Soft", "Normal", "Tough"],
   Pollen: ["Little", "Normal", "Lots"],

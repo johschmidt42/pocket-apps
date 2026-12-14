@@ -19,6 +19,10 @@ import type { Slots } from "./slots.ts";
  * - "pearl": a river pearl. Each few shots, Seven shoots a pearl in place of a stone: it hits much harder.
  * - "airbell": the diving bell of a water spider. After a hit, a bubble of air protects Seven longer, and bursts
  *   (`sim/airbell.ts`).
+ * - "key": the old key of the cellar. All things in the workshops cost less while he wears it (`priceFor()` in
+ *   `content/workshop.ts`).
+ * - "rubber": the rubber ring of a preserving jar. A stone that hits nothing and leaves the field at the top or at a side
+ *   bounces back one time (`sim/rubber.ts`).
  */
 export const TALISMANS = [
   "pouch",
@@ -32,6 +36,8 @@ export const TALISMANS = [
   "nettle",
   "pearl",
   "airbell",
+  "key",
+  "rubber",
 ] as const;
 export type Talisman = (typeof TALISMANS)[number];
 
@@ -48,6 +54,8 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
   nettle: 140,
   pearl: 180,
   airbell: 140,
+  key: 120,
+  rubber: 160,
 };
 
 /**
@@ -68,6 +76,9 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
  * - `pearl`: each `every`-th shot of Seven is a pearl with `damage` times the damage, `size` times as large.
  * - `airbell`: after a hit, Seven is safe for `safe` times the usual time. At its end, the bubble destroys the enemy shots
  *   in `clear` field units.
+ * - `key.part`: a thing costs this part of its price.
+ * - `rubber`: a stone that comes back has `damage` of its damage. It turns to the nearest enemy that is at most `turn`
+ *   (radians) away from the way of a plain bounce, and at most `reach` field units far.
  */
 export const TALISMAN = {
   pouch: { extra: 0.15 },
@@ -80,6 +91,8 @@ export const TALISMAN = {
   nettle: { clear: 420, radius: 270, damage: 8 },
   pearl: { every: 8, damage: 2.5, size: 1.55 },
   airbell: { safe: 2, clear: 260 },
+  key: { part: 0.9 },
+  rubber: { damage: 0.5, turn: 0.45, reach: 900 },
 };
 
 /** No talisman, and two places (the user, 2026-12-13; first one): the start of the campaign. */

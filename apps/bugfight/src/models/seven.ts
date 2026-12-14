@@ -2,6 +2,7 @@ import { TRICK_SECONDS } from "../content/campaign.ts";
 import { SHELL_COLORS, type SevenColor, type ShellColors } from "../content/seven-colors.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
 import { barrelOf, DANDELION, SEED_SHOOTER, seedsOf, type WeaponName } from "../content/weapons.ts";
+import { SEVEN_CRANK_WHEEL, SEVEN_TOPS, TOP_PART_NAMES } from "./attachments.ts";
 import { acornCap } from "./talismans.ts";
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import {
@@ -442,25 +443,28 @@ const root: Part = {
       // two with the double barrel. A barrel is longer and thicker than the spray nozzle.
       name: "barrel",
       at: [0, 26, -1],
-      parts: Array.from({ length: MOST_BARRELS }, (_, index): Part => {
-        const number = String(index + 1);
-        return {
-          name: `barrel-${number}`,
-          shape: { kind: "cylinder", radius: 2.6, length: 18 },
-          shapeAt: [0, 9, 0],
-          color: GUNMETAL,
-          parts: [
-            {
-              name: `muzzle-${number}`,
-              at: [0, 18, 0],
-              turn: [Math.PI / 2, 0, 0],
-              shape: { kind: "torus", radius: 3, tube: 1.1 },
-              color: BRASS,
-              outline: false,
-            },
-          ],
-        };
-      }),
+      parts: [
+        ...SEVEN_TOPS,
+        ...Array.from({ length: MOST_BARRELS }, (_, index): Part => {
+          const number = String(index + 1);
+          return {
+            name: `barrel-${number}`,
+            shape: { kind: "cylinder", radius: 2.6, length: 18 },
+            shapeAt: [0, 9, 0],
+            color: GUNMETAL,
+            parts: [
+              {
+                name: `muzzle-${number}`,
+                at: [0, 18, 0],
+                turn: [Math.PI / 2, 0, 0],
+                shape: { kind: "torus", radius: 3, tube: 1.1 },
+                color: BRASS,
+                outline: false,
+              },
+            ],
+          };
+        }),
+      ],
     },
     ...pair({
       // The thin wing. At rest it lies straight back. In flight it stands out to the side and beats.
@@ -727,6 +731,13 @@ function gear(input: FigureInput): Pose {
           ? { move, grow: [1, LONG_BARREL, 1] }
           : { move };
   }
+  // The attachment on the barrel, in front of the head: the head covers the lower part of the barrel.
+  const top = input.top ?? "none";
+  const along: Vec3 = [0, kind === "long" ? 9 : 6, 0];
+  for (const each of ["fan", "crank"] as const) {
+    pose[TOP_PART_NAMES[each]] = top === each ? { move: along } : { grow: 0 };
+  }
+  pose[SEVEN_CRANK_WHEEL] = { turn: [0, 0, input.crankTurn ?? 0] };
   for (let stone = 1; stone <= STONES; stone++) {
     // The stones with the low numbers are in the outer ring. They go first.
     if (stone <= STONES - shown) pose[`seed-${String(stone)}`] = { grow: 0 };

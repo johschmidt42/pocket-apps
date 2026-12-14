@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SEED_BARRELS, SEED_COATS, SEED_CORES, SEED_DRUMS } from "./weapons.ts";
+import { SEED_BARRELS, SEED_COATS, SEED_CORES, SEED_DRUMS, SEED_TOPS } from "./weapons.ts";
 
 /**
  * The forks of the "Kernspucker" (CAMPAIGN.md "Upgrades with a choice"). At a fork, the player takes one of two ways
@@ -7,18 +7,19 @@ import { SEED_BARRELS, SEED_COATS, SEED_CORES, SEED_DRUMS } from "./weapons.ts";
  * - The weapon has 3 parts with a way: the core of the stones, the barrel and the drum. Each part has one way at a time.
  * - A later fork can add a second layer to a part (the user, 2026-12-14: an addition to the choice that he made). The
  *   coating of chapter 4 is the second layer of the stones: it comes on top of the core and does not replace it. A layer
- *   has its own fork and its own field in `forksSchema`.
+ *   has its own fork and its own field in `forksSchema`. The attachment of chapter 5 is the second layer of the barrel.
  * - The first choice at a fork is free. In each later workshop, the player can buy the other way of the fork too, for
  *   many pollen (`WAY_PRICE`). He keeps both then, and changes between them on the map for free (2026-12-13).
  * - Each way has 3 steps (2026-12-13, `WAY_STEP_PRICES`): a chapter sells one more step than the chapter before.
  */
 
-/** The ways of the "Kernspucker" that the data file keeps: "plain", "none", "single" and "plain" before a fork. */
+/** The ways of the "Kernspucker" that the data file keeps: "plain", "none", "single", "plain" and "none" before a fork. */
 export const forksSchema = z.object({
   core: z.enum(SEED_CORES),
   coat: z.enum(SEED_COATS),
   barrel: z.enum(SEED_BARRELS),
   drum: z.enum(SEED_DRUMS),
+  top: z.enum(SEED_TOPS),
 });
 export type Forks = z.infer<typeof forksSchema>;
 
@@ -28,6 +29,7 @@ export const NO_FORKS: Forks = {
   coat: "none",
   barrel: "single",
   drum: "plain",
+  top: "none",
 };
 
 /**
@@ -53,7 +55,15 @@ export const DRUM_FORK = { id: "drum", part: "drum", ways: ["refill", "finale"] 
  * tough and armored ones) or resin (it sticks: divers, rammers and crowds).
  */
 export const COATING_FORK = { id: "coating", part: "coat", ways: ["chili", "resin"] } as const;
-export type Fork = typeof STONE_FORK | typeof BARREL_FORK | typeof DRUM_FORK | typeof COATING_FORK;
+
+/**
+ * The fork of the attachment, the fifth fork (chapter 5): it goes on top of the barrel. A fan (two small stones more to the
+ * sides: enemies that stand far apart) or a crank (faster and faster while he fires: tough enemies and bosses).
+ */
+export const TOP_FORK = { id: "top", part: "top", ways: ["fan", "crank"] } as const;
+
+export type Fork =
+  typeof STONE_FORK | typeof BARREL_FORK | typeof DRUM_FORK | typeof COATING_FORK | typeof TOP_FORK;
 /** The name of a fork. */
 export type ForkId = Fork["id"];
 
@@ -63,6 +73,7 @@ export const FORK_WAYS = [
   ...BARREL_FORK.ways,
   ...DRUM_FORK.ways,
   ...COATING_FORK.ways,
+  ...TOP_FORK.ways,
 ] as const;
 export type ForkWay = (typeof FORK_WAYS)[number];
 
@@ -76,8 +87,17 @@ export type Ways = z.infer<typeof waysSchema>;
 /** The most steps of a way. */
 export const WAY_STEPS = 3;
 
-/** The pollen for the steps 2 and 3 of a way. The first one comes with the way. */
-export const WAY_STEP_PRICES = [200, 300];
+/**
+ * The pollen for the steps 2 and 3 of a way of each fork. The first one comes with the way. The attachment of chapter 5 is
+ * dearer: its steps make all shots better, against all enemies.
+ */
+export const WAY_STEP_PRICES: Record<ForkId, readonly [number, number]> = {
+  stones: [200, 300],
+  barrel: [200, 300],
+  drum: [200, 300],
+  coating: [200, 300],
+  top: [280, 400],
+};
 
 /**
  * The most steps of the ways of each fork that a workshop sells. 0: the ways of this fork are not on its bench: the
@@ -86,7 +106,7 @@ export const WAY_STEP_PRICES = [200, 300];
 export type WaySteps = Record<ForkId, number>;
 
 /** The forks of the campaign, in their order. */
-export const FORKS: readonly Fork[] = [STONE_FORK, BARREL_FORK, DRUM_FORK, COATING_FORK];
+export const FORKS: readonly Fork[] = [STONE_FORK, BARREL_FORK, DRUM_FORK, COATING_FORK, TOP_FORK];
 
 /**
  * The pollen for the second way of a fork: very much, more than the pollen of all levels of chapter 1 before the second
@@ -116,6 +136,8 @@ const FORK_OF: Record<ForkWay, Fork> = {
   finale: DRUM_FORK,
   chili: COATING_FORK,
   resin: COATING_FORK,
+  fan: TOP_FORK,
+  crank: TOP_FORK,
 };
 
 /** The fork of a way. */
@@ -123,12 +145,17 @@ export function forkOf(way: ForkWay): Fork {
   return FORK_OF[way];
 }
 
-/**
- * The fork whose way lies under the way of this one, or null: the coating comes on top of the kind of the stones. The
- * workshop and the gear show the two forks side by side.
- */
-export function baseOf(fork: Fork): Fork | null {
-  return fork.id === "coating" ? STONE_FORK : null;
+/** A fork whose way comes on top of the way of another fork, and replaces nothing. */
+export type ForkOnTop = "coating" | "top";
+
+/** The fork whose way lies under the way of such a fork: the coating is on the stones, and the attachment on the barrel. */
+const BASES: Record<ForkOnTop, Fork> = { coating: STONE_FORK, top: BARREL_FORK };
+
+/** The way of Seven that lies under the ways of this fork, with the fork: the fork screen says that he keeps it. */
+export function underOf({ id }: Fork, forks: Forks): { fork: ForkOnTop; way: ForkWay } | null {
+  if (id !== "coating" && id !== "top") return null;
+  const way = wayAt(forks, BASES[id]);
+  return way === null ? null : { fork: id, way };
 }
 
 /** Seven uses this way now: it replaces the way of its part. */

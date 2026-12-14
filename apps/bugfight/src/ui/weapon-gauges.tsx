@@ -14,13 +14,14 @@ const VALUE = "-skew-x-6 text-[1.5cqw] leading-none italic";
 
 /**
  * The place of the label in each layout: under the weapon. In the full workshop, the strength and the magazine lie under the
- * label. With the coating, it stands under the mat of the ways. In the gear, it stands at the left of the weapon, over the mat with the ways.
+ * label. With the coating, it stands under the mat of the ways, and with the attachment under all mats at the left. In the gear, it stands at the left of the weapon, over the mat with the ways.
  */
 const PLACES: Record<ZoneLayout, string> = {
   shop: "top-[66%] left-[38%]",
   full: "top-[44%] left-[38%]",
   coated: "top-[74.6%] left-[37.2%]",
-  gear: "top-[23.5%] left-[15%]",
+  topped: "top-[88.6%] left-[14%]",
+  gear: "top-[18.4%] left-[15%]",
 };
 
 /** The light of the level that the thing under the pointer gives. */

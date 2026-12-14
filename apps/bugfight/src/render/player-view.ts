@@ -45,6 +45,9 @@ const PERCH_SHADE = {
   depth: 40,
 };
 
+/** The wheel of the crank turns this many radians per second at its full speed. */
+const CRANK_SPIN = 24;
+
 /** These motions run to their end. The flight does not replace them. */
 const ONCE = [
   "empty",
@@ -86,6 +89,8 @@ export function createPlayerView(): PlayerView {
   /** The weapon that Seven carried in the last picture, and the time of the last change of the weapon. */
   let lastWeapon: WeaponName | null = null;
   let switchedAt = Number.NEGATIVE_INFINITY;
+  /** The turn of the wheel of his crank, in radians. */
+  let crankTurn = 0;
 
   return {
     object,
@@ -122,6 +127,9 @@ export function createPlayerView(): PlayerView {
       const wanted = player.perched ? "perch" : player.gauges.spray.active ? "spray" : "hover";
       if (!ONCE.includes(figure.motion()) && figure.motion() !== wanted) figure.play(wanted);
 
+      // The wheel of the crank goes around with the speed of his fire.
+      crankTurn -= seconds * CRANK_SPIN * player.crank;
+
       // A new weapon pops up on Seven. The first weapon of a game does not.
       if (lastWeapon !== null && player.weapon !== lastWeapon) switchedAt = time;
       lastWeapon = player.weapon;
@@ -142,6 +150,8 @@ export function createPlayerView(): PlayerView {
           ? { ammo: carried.rounds, ammoFull: magazineOfPlayer(player.weapon, player).rounds }
           : {}),
         barrel: player.barrel,
+        top: player.top,
+        crankTurn,
         level: player.level,
         cap: player.acorn,
         // The gas in the tank on his back shows the pressure, and a red light blinks while the tank is locked.

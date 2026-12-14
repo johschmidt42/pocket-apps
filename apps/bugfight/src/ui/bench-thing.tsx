@@ -29,17 +29,21 @@ const TAGS: Record<ThingLook, string> = {
 };
 
 /** The steps of a thing: a full light for each step that Seven has, an empty one for sale here, a lock for later ones. */
-function StepLights({ steps: { has, here, all } }: { steps: Steps }) {
+function StepLights({ steps: { has, here, all }, small }: { steps: Steps; small: boolean }) {
   return (
     <span aria-hidden="true" className="flex items-center justify-center gap-[0.35cqw]">
       {Array.from({ length: all }, (_, index) => index + 1).map((step) =>
         step > Math.max(here, has) ? (
-          <Lock key={step} className="size-[0.9cqw] opacity-60" />
+          <Lock
+            key={step}
+            className={cn("opacity-60", small ? "size-[0.8cqw]" : "size-[0.9cqw]")}
+          />
         ) : (
           <span
             key={step}
             className={cn(
-              "size-[0.85cqw] rounded-full border-[0.14cqw] border-current",
+              "rounded-full border-[0.14cqw] border-current",
+              small ? "size-[0.75cqw]" : "size-[0.85cqw]",
               step <= has && "border-[#b36a00] bg-[#ffb01f]",
             )}
           />
@@ -61,6 +65,7 @@ export function BenchThing({
   look,
   steps = null,
   used = false,
+  small = false,
   onPick,
   onPoint,
   children,
@@ -73,6 +78,8 @@ export function BenchThing({
   steps?: Steps | null;
   /** Seven uses the thing now: the green ribbon "In use" stands over the tag. It is the one sign for it on the whole bench. */
   used?: boolean;
+  /** True where the rows lie near to each other (`topped`): the tag is a little smaller. */
+  small?: boolean;
   /** The click, or null: the player cannot have the thing now. */
   onPick: (() => void) | null;
   /** The pointer or the focus is on the thing (true), or it leaves. */
@@ -111,20 +118,34 @@ export function BenchThing({
       <div
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute top-full left-1/2 flex w-max -translate-x-1/2 flex-col items-center gap-[0.28cqw] rounded-[0.4cqw] px-[0.6cqw] py-[0.35cqw] text-center text-[1.05cqw] leading-tight font-bold whitespace-nowrap shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]",
+          "pointer-events-none absolute top-full left-1/2 flex w-max -translate-x-1/2 flex-col items-center rounded-[0.4cqw] text-center leading-tight font-bold whitespace-nowrap shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]",
+          small
+            ? "-mt-[0.7cqw] gap-[0.2cqw] px-[0.5cqw] py-[0.25cqw] text-[0.95cqw]"
+            : "gap-[0.28cqw] px-[0.6cqw] py-[0.35cqw] text-[1.05cqw]",
           TAGS[look],
         )}
       >
-        <span className={cn(ACTION_FONT, "-skew-x-6 text-[1.2cqw] leading-none italic")}>
+        <span
+          className={cn(
+            ACTION_FONT,
+            "-skew-x-6 leading-none italic",
+            small ? "text-[1.1cqw]" : "text-[1.2cqw]",
+          )}
+        >
           {name}
         </span>
         {used && (
-          <span className="absolute bottom-full left-1/2 mb-[-0.15cqw] flex -translate-x-1/2 items-center gap-[0.25cqw] rounded-t-[0.5cqw] bg-[#2f7d23] px-[0.8cqw] py-[0.12cqw] text-[0.95cqw] text-white shadow-[0_0.1cqw_0.3cqw_rgb(0_0_0/0.5)]">
-            <Check className="size-[1cqw] stroke-[3.5]" />
+          <span
+            className={cn(
+              "absolute bottom-full left-1/2 mb-[-0.15cqw] flex -translate-x-1/2 items-center gap-[0.25cqw] rounded-t-[0.5cqw] bg-[#2f7d23] text-white shadow-[0_0.1cqw_0.3cqw_rgb(0_0_0/0.5)]",
+              small ? "px-[0.6cqw] text-[0.82cqw]" : "px-[0.8cqw] py-[0.12cqw] text-[0.95cqw]",
+            )}
+          >
+            <Check className={cn("stroke-[3.5]", small ? "size-[0.85cqw]" : "size-[1cqw]")} />
             {texts.worn}
           </span>
         )}
-        {steps !== null && <StepLights steps={steps} />}
+        {steps !== null && <StepLights steps={steps} small={small} />}
         {children}
       </div>
     </li>

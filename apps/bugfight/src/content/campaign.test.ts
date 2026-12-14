@@ -468,6 +468,16 @@ describe("the campaign", () => {
       "day-dance": 2,
       "water-pearl": 2,
       "black-water": 2,
+      "cellar-stairs": 0,
+      pantry: 0,
+      mousetraps: 0,
+      "wine-cellar": 0,
+      "coal-cellar": 1,
+      "coal-chute": 1,
+      "boiler-room": 1,
+      "old-drain": 2,
+      candlelight: 2,
+      "old-vault": 2,
     });
   });
 

@@ -21,6 +21,7 @@ const SMALL_COIN = "size-[2.5cqw] text-[0.85cqw]";
 /** The tray under a pair in each layout, without its place. */
 const BIG_TRAY = "h-[12.7cqw] w-[23.6cqw] -translate-y-[3.5cqw]";
 const MIDDLE_TRAY = "h-[12.7cqw] w-[20.6cqw] -translate-y-[3.5cqw]";
+const LOW_TRAY = "h-[10.8cqw] w-[20.6cqw] -translate-y-[3.5cqw]";
 const SMALL_TRAY = "h-[10.4cqw] w-[17.8cqw] -translate-y-[3.8cqw]";
 
 /** The place of each pair in each layout: its middle, as in `OFFER_PLACES`. */
@@ -40,11 +41,19 @@ const PAIRS: Record<ZoneLayout, Partial<Record<ForkId, PairPlace>>> = {
     barrel: pair("top-[57.22%] left-[11.41%]", MIDDLE_TRAY, MIDDLE_COIN),
     drum: pair("top-[57.22%] left-[33.59%]", MIDDLE_TRAY, MIDDLE_COIN),
   },
+  topped: {
+    stones: pair("top-[31.89%] left-[11.41%]", LOW_TRAY, SMALL_COIN),
+    coating: pair("top-[31.89%] left-[33.59%]", LOW_TRAY, SMALL_COIN),
+    barrel: pair("top-[52.44%] left-[11.41%]", LOW_TRAY, SMALL_COIN),
+    drum: pair("top-[52.44%] left-[33.59%]", LOW_TRAY, SMALL_COIN),
+    top: pair("top-[73.00%] left-[11.41%]", LOW_TRAY, SMALL_COIN),
+  },
   gear: {
-    stones: pair("top-[51.89%] left-[10.44%]", SMALL_TRAY, SMALL_COIN),
-    coating: pair("top-[51.89%] left-[28.69%]", SMALL_TRAY, SMALL_COIN),
-    barrel: pair("top-[72.67%] left-[10.44%]", SMALL_TRAY, SMALL_COIN),
-    drum: pair("top-[72.67%] left-[28.69%]", SMALL_TRAY, SMALL_COIN),
+    stones: pair("top-[40.89%] left-[10.44%]", SMALL_TRAY, SMALL_COIN),
+    coating: pair("top-[40.89%] left-[28.69%]", SMALL_TRAY, SMALL_COIN),
+    barrel: pair("top-[61.11%] left-[10.44%]", SMALL_TRAY, SMALL_COIN),
+    drum: pair("top-[61.11%] left-[28.69%]", SMALL_TRAY, SMALL_COIN),
+    top: pair("top-[81.33%] left-[10.44%]", SMALL_TRAY, SMALL_COIN),
   },
 };
 
@@ -66,7 +75,7 @@ function pairsOf(
 }
 
 /**
- * The tray under the two ways of a fork, with the name of the part: "Stones", "Coating", "Barrel", "Drum". The half with the
+ * The tray under the two ways of a fork, with the name of the part: "Stones", "Coating", "Barrel", "Drum", "Attachment". The half with the
  * way that Seven uses now is lit with a golden frame, and the other half is dark, as at the choice of a fork (the user,
  * 2026-12-14: he did not see at a look what he had chosen, and a "+" between only two of the parts made him wonder about the
  * others). It lies under the tags.
@@ -102,7 +111,12 @@ export function WayTrays({
             )}
           />
         ))}
-        <p className="absolute -top-[0.75cqw] left-1/2 -translate-x-1/2 rounded-[0.3cqw] bg-[#e8d6ad] px-[0.6cqw] py-[0.05cqw] text-[0.9cqw] leading-snug font-bold tracking-[0.08em] text-[#3a2410] uppercase shadow-[0_0.15cqw_0.3cqw_rgb(0_0_0/0.5)]">
+        <p
+          className={cn(
+            "absolute left-1/2 -translate-x-1/2 rounded-[0.3cqw] bg-[#e8d6ad] px-[0.6cqw] py-[0.05cqw] text-[0.9cqw] leading-snug font-bold tracking-[0.08em] text-[#3a2410] uppercase shadow-[0_0.15cqw_0.3cqw_rgb(0_0_0/0.5)]",
+            layout === "topped" ? "-top-[0.45cqw]" : "-top-[0.75cqw]",
+          )}
+        >
           {texts.weaponPartNames[fork.id]}
         </p>
       </div>

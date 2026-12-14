@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import { TALISMAN } from "../content/talismans.ts";
+import { FIRST_ANTS } from "../content/waves.ts";
+import { FIELD } from "./field.ts";
+import type { SimEvent } from "./events.ts";
+import { NO_INPUT } from "./input.ts";
+import { moveSeeds } from "./seeds.ts";
+import { createState, type GameState, type Seed } from "./state.ts";
+import { step } from "./step.ts";
+
+const TOP = FIELD.height / 2;
+const SIDE = FIELD.width / 2;
+
+/** A stone that flies over the edge in the next tick. */
+const stone = (changes: Partial<Seed>): Seed => ({
+  ...{ x: 0, y: TOP - 2, prevX: 0, prevY: TOP - 20, speedX: 0, speedY: 1200 },
+  ...{ radius: 5, damage: 10, kind: "stone", pierce: 0, finale: false, hit: [], ...changes },
+});
+
+/** A game with the rubber ring and one ant far away from the way of the stones. */
+function game(talismans: GameState["player"]["talismans"] = ["rubber"]): GameState {
+  const state = createState(1, { ants: { ...FIRST_ANTS, columns: 1, rows: 1, swayDistance: 0 } });
+  const ant = state.enemies[0]!;
+  ant.state = "formation";
+  ant.x = 700;
+  ant.y = 400;
+  Object.assign(state.player, { talismans });
+  return state;
+}
+
+/** Moves one stone for one tick. */
+function moved(changes: Partial<Seed>, state = game()) {
+  const events: SimEvent[] = [];
+  state.seeds = [stone(changes)];
+  moveSeeds(state, events);
+  return { seed: state.seeds[0], bounced: events.map(({ type }) => type) };
+}
+
+describe("the rubber ring", () => {
+  it("sends a stone that hit nothing back from the top, one time, with half of its damage", () => {
+    const state = game();
+    const { seed, bounced } = moved({}, state);
+    expect(bounced).toEqual(["rubber-bounce"]);
+    expect(seed).toMatchObject({ y: TOP, back: true, damage: 10 * TALISMAN.rubber.damage });
+    expect(seed!.speedY).toBeCloseTo(-1200);
+    // It flies down through the whole field and is gone then: there is no second bounce.
+    const events: SimEvent[] = [];
+    for (let tick = 0; tick < 90; tick++) events.push(...step(state, NO_INPUT));
+    expect(events.some(({ type }) => type === "rubber-bounce")).toBe(false);
+    expect(state.seeds).toEqual([]);
+  });
+
+  it("sends it back from the sides too", () => {
+    const state = game();
+    state.enemies = [];
+    const right = moved({ x: SIDE - 2, y: 0, speedX: 600, speedY: 900 }, state);
+    expect(right.seed!.speedX).toBeCloseTo(-600);
+    expect(right.seed!.speedY).toBeCloseTo(900);
+    const left = moved({ x: 2 - SIDE, y: 0, speedX: -600, speedY: 900 }, state);
+    expect(left.seed!.speedX).toBeCloseTo(600);
+  });
+
+  it("turns a little to the nearest enemy near its way back, and not more", () => {
+    const state = game();
+    const ant = state.enemies[0]!;
+    ant.x = 100;
+    ant.y = TOP - 500;
+    const near = moved({}, state).seed!;
+    expect(Math.atan2(near.speedX, -near.speedY)).toBeCloseTo(Math.atan2(100, 500), 2);
+    expect(Math.hypot(near.speedX, near.speedY)).toBeCloseTo(1200);
+    ant.x = 700;
+    expect(moved({}, state).seed!.speedX).toBeCloseTo(0);
+  });
+
+  it.each([
+    ["without the ring", {}, game([])],
+    ["after a hit", { hit: [7] }, game()],
+    ["after its bounce", { back: true }, game()],
+    ["as a splinter", { kind: "splinter" }, game()],
+  ] as const)("lets a stone go %s", (_, changes, state) => {
+    expect(
+      moved({ ...changes, hit: [...("hit" in changes ? changes.hit : [])] }, state).bounced,
+    ).toEqual([]);
+  });
+
+  it("takes a stone of the fan too", () => {
+    expect(moved({ side: true }).seed).toMatchObject({ side: true, back: true });
+  });
+});

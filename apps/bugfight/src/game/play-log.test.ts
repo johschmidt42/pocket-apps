@@ -41,8 +41,8 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   log.happened([{ type: "acorn-broken", x: 0, y: 0 }], state);
   log.wore("split", {
     ...after,
-    ways: { pierce: 1, split: 2 },
-    forks: { core: "split", coat: "chili", barrel: "single", drum: "plain" },
+    ways: { pierce: 1, split: 2, crank: 1 },
+    forks: { core: "split", coat: "chili", barrel: "single", drum: "plain", top: "crank" },
     specials: { owned: ["rocket", "silk"], worn: ["silk", "rocket"], places: 2 },
     talismans: { owned: ["horn"], worn: ["horn"], places: 1 },
   });
@@ -62,8 +62,10 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   expect(lines[8]).toMatch(/^LOST after 10\.0s, hits 2, .*fallen \(level: 40\) \| has pollen 14/);
   expect(lines[9]).toMatch(/^LEFT after 10\.0s/);
   expect(lines[10]).toBe("  10.0s hit: the acorn cap flew off, 6 spots left");
-  expect(lines[0]).toMatch(/blast \+0, charges \+0, core plain, .*special rocket, talisman none$/);
+  expect(lines[0]).toMatch(
+    /blast \+0, charges \+0, core plain, .*top none, special rocket, talisman none$/,
+  );
   expect(lines[11]).toMatch(
-    /^USES split \| .*core split 2, coat chili, barrel single, drum plain, special silk and rocket, talisman horn$/,
+    /^USES split \| .*core split 2, coat chili, barrel single, drum plain, top crank 1, special silk and rocket, talisman horn$/,
   );
 });

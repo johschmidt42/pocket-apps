@@ -1207,6 +1207,15 @@ Chapter 5, the cellar spiders, the millipedes, the moths and the silverfish (202
 | `deathSilverfish`    | 2     | 0.8     | play | A silverfish dies and melts like a drop of mercury: a small wet metallic blip that falls in pitch, then a tiny trickle that runs into a crack                                                             |
 | `lampFlare`          | 3     | 0.8     | play | An old glass oil lamp flares up bright: a soft quick whoomp of flame with a warm glassy ring that fades, friendly, short, no explosion                                                                    |
 
+Chapter 5, the champagne cork and the rubber ring (2026-12-14):
+
+| Sound          | Takes | Seconds | Bus  | Prompt                                                                                                                                                                         |
+| -------------- | ----- | ------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `corkShot`     | 2     | 1.0     | play | A champagne bottle opens: one loud bright hollow cork pop, very close, then a short burst of fizzing foam that spurts out and fades, playful cartoon style, no glass, no voice |
+| `corkBounce`   | 3     | 0.5     | play | A hard light champagne cork hits something and bounces off: one short dry hollow wooden tock with a tiny springy pling, like a pinball bumper made of wood, quick              |
+| `corkFoam`     | 2     | 0.9     | play | A small soft burst of champagne foam: a short wet puff, then many fine bubbles fizz and die away quickly, light and cheerful                                                   |
+| `rubberBounce` | 3     | 0.5     | play | A small cherry stone bounces off a stretched rubber ring: one short soft springy boing, small, dry and quick, not comic, no echo                                               |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

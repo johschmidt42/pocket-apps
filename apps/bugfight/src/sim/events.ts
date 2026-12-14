@@ -463,6 +463,10 @@ export type SimEvent =
   | { type: "airbell-burst"; x: number; y: number }
   /** A ripe pod of the touch-me-not burst here: its number in the chain, from 1. `size`: its circle, as of a special burst. */
   | { type: "pod-burst"; x: number; y: number; size: number; chain: number }
+  /** A champagne cork bounces: off an enemy that it hit (`hit`), or off the edge of the field. */
+  | { type: "cork-bounce"; x: number; y: number; hit: boolean }
+  /** The rubber ring (a talisman) sends a stone back from the edge of the field. */
+  | { type: "rubber-bounce"; x: number; y: number }
   /** Seven lost a spot. */
   | { type: "player-hit" }
   /** Seven lost his last spot. The game is lost. */
