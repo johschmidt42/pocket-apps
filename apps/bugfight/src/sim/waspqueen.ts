@@ -94,6 +94,14 @@ export function isWaspUntouchable(boss: WaspQueen): boolean {
   return isShielded(boss) || boss.state === "rising" || boss.state === "saluting";
 }
 
+/**
+ * True while her body does not hurt Seven: also while she flies back to her line after her combo. She flies high over the
+ * floor then: she often passes Seven on her way.
+ */
+export function isWaspHarmless(boss: WaspQueen): boolean {
+  return isWaspUntouchable(boss) || boss.state === "returning";
+}
+
 /** True under the cap of her cell: no weapon finds her. */
 export function isUnderCap(boss: WaspQueen): boolean {
   return isEntering(boss);
@@ -187,7 +195,7 @@ export function waspQueenLine(boss: WaspQueen): Heading | null {
 
 /** The distance that the bot keeps from her middle. */
 export function waspQueenKeep(boss: WaspQueen): number | null {
-  return isWaspUntouchable(boss) || boss.state === "lunging" ? null : BOSS.hover.keep;
+  return isWaspHarmless(boss) || boss.state === "lunging" ? null : BOSS.hover.keep;
 }
 
 /** How dark the hall is now (0 to 1): the gloom of the view. */

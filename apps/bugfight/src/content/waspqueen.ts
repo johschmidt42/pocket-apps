@@ -79,7 +79,7 @@ export type WaspPhase = {
 export const WASP_QUEEN = {
   /** The circle covers her breast, her waist and the front of her back part. With the sting she is about 330 units long. */
   radius: 60,
-  hitPoints: 7000,
+  hitPoints: 6100,
   entrySeconds: ARRIVAL.seconds,
   /**
    * Her big capped cell comes with the ground and bulges. Then she cuts its cap open in a clean circle, climbs out and
@@ -145,7 +145,7 @@ export const WASP_QUEEN = {
     // She builds.
     3: {
       from: 0.6,
-      attacks: ["walls", "combo", "parry", "cells", "walls", "volley", "combo"],
+      attacks: ["walls", "combo", "parry", "walls", "volley", "cells", "combo"],
       hoverSeconds: 0.7,
       overlapSeconds: 1.2,
       combo: ["lunge", "lunge", "feint", "lunge"],
@@ -278,7 +278,7 @@ export const COMB = {
  */
 export const PAPER_WALL = {
   radius: 66,
-  hitPoints: 85,
+  hitPoints: 48,
   speed: 112,
   /** A new hexagon unfolds in this time. */
   growSeconds: 0.3,

@@ -269,6 +269,7 @@ import {
   guardDied,
   hurtWaspQueen,
   isParrying,
+  isWaspHarmless,
   isWaspUntouchable,
   isUnderCap,
   moveWaspQueen,
@@ -1005,7 +1006,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     sparks: isParrying,
     gasProof: (boss) => isWaspUntouchable(boss) || isParrying(boss),
     silkProof: (boss) => isWaspUntouchable(boss) || isParrying(boss),
-    harmless: isWaspUntouchable,
+    harmless: isWaspHarmless,
     moreBodies: waspQueenParts,
     // Her lunge goes along a lane: the bot gets out of it.
     inLine: waspQueenLine,

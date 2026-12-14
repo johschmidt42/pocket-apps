@@ -4,7 +4,7 @@ import type { Point } from "./enemy-helpers.ts";
 import { FIELD } from "./field.ts";
 import { WALL_LENGTH, wallX } from "./paper-walls.ts";
 import { PLAYER_HIT_RADIUS, type GameState, type WaspQueen } from "./state.ts";
-import { isParrying, waspLane } from "./waspqueen.ts";
+import { isParrying, isWaspHarmless, waspLane } from "./waspqueen.ts";
 
 /**
  * How the bot (`bot.ts`) fights the wasp queen. So much comes at the same time (the lane of her lunge, the cells, the
@@ -91,7 +91,9 @@ function dangerOf(state: GameState, boss: WaspQueen, to: Point): number {
       if (Math.abs(to.x - enemy.x) < keep && Math.abs(to.y - y) < keep + 30) danger += 900;
     }
   }
-  if (Math.hypot(to.x - boss.x, to.y - boss.y) < WASP_QUEEN.hover.keep - 40) danger += 900;
+  // In her lunge, the lane says it all.
+  const near = Math.hypot(to.x - boss.x, to.y - boss.y) < WASP_QUEEN.hover.keep - 40;
+  if (near && boss.state !== "lunging" && !isWaspHarmless(boss)) danger += 900;
 
   // The stings: the place of each one while the bot flies.
   for (const drop of state.drops) {
@@ -111,7 +113,7 @@ function dangerOf(state: GameState, boss: WaspQueen, to: Point): number {
  * The place under a hole of the next wall of paper, or under the hexagon that the bot tears: the one with the least hit
  * points that is near. Null without a wall over the bot.
  */
-function holeOf(state: GameState): { x: number; open: boolean } | null {
+function holeOf(state: GameState): { x: number } | null {
   const { player } = state;
   const papers = state.enemies.filter(
     (enemy) => enemy.kind === "paperwall" && enemy.y > player.y - 100,
@@ -123,7 +125,7 @@ function holeOf(state: GameState): { x: number; open: boolean } | null {
     const x = wallX(index);
     const paper = row.find((each) => Math.abs(each.x - x) < 30);
     const work = paper === undefined ? 0 : 60 + paper.hitPoints * 3;
-    return { x, open: paper === undefined, cost: work + Math.abs(x - player.x) };
+    return { x, cost: work + Math.abs(x - player.x) };
   }).filter(({ x }) => Math.abs(x) < FIELD.width / 2 - EDGE);
   return places.reduce((best, place) => (place.cost < best.cost ? place : best));
 }
@@ -178,6 +180,13 @@ export function fightWaspQueen(
     if (best === undefined || cost < best.cost) best = { place, cost };
   }
   const place = best?.place ?? goal;
-  const tears = hole !== null && !hole.open && Math.abs(player.x - hole.x) < 60;
+  // It tears the paper over it: also the one of the next wall, through the hole of the first one.
+  const tears =
+    hole !== null &&
+    Math.abs(player.x - hole.x) < 60 &&
+    state.enemies.some(
+      (enemy) =>
+        enemy.kind === "paperwall" && enemy.y > player.y && Math.abs(enemy.x - player.x) < 50,
+    );
   return { ...place, fire: isParrying(boss) ? false : tears ? true : null };
 }
