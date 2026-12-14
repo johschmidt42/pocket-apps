@@ -17,6 +17,7 @@ import { fightStag } from "./bot-stag.ts";
 import { createBottlePilot } from "./bot-bottles.ts";
 import { fightWeather } from "./bot-weather.ts";
 import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
+import { playPearl } from "./bot-pearl.ts";
 import { fightWaspQueen } from "./bot-waspqueen.ts";
 import { createMosquitoPilot } from "./bot-giantmosquito.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
@@ -275,6 +276,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The fly swatter: out of its mark, and before it with the shadow to the flies.
     const fromSwatter = fightSwatter(state);
     if (fromSwatter !== undefined) ({ x: wantX, y: wantY } = fromSwatter);
+    // The water pearl: under the pearl that falls first.
+    const fromPearl = playPearl(state, SPEED);
+    if (fromPearl !== undefined) ({ x: wantX, y: wantY } = fromPearl);
     // The Lord of the Flies: out of his marks and off his ways.
     const fromFlylord = fightFlylord(state, { x: wantX, y: wantY });
     if (fromFlylord !== undefined) ({ x: wantX, y: wantY } = fromFlylord);
@@ -343,7 +347,11 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     return {
       moveX: dx * part,
       moveY: dy * part,
-      fire: fromCaddis?.fire ?? fromWaspQueen?.fire ?? ((aimed && !resting) || emptying),
+      fire:
+        fromPearl?.fire ??
+        fromCaddis?.fire ??
+        fromWaspQueen?.fire ??
+        ((aimed && !resting) || emptying),
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
       // In a lesson, the bot fires its special shot when the group floats at its places.
       special:

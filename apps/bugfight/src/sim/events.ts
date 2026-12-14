@@ -5,6 +5,7 @@ import type { EnemyKindName } from "../content/enemies.ts";
 import type { PuffSize } from "../content/puffballs.ts";
 import type { SwarmAttack } from "../content/flies.ts";
 import type { KernelSize } from "../content/popcorn.ts";
+import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import type { SwatTool } from "../content/swatter.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
@@ -583,6 +584,32 @@ export type SimEvent =
   | { type: "kernel-out"; x: number; y: number }
   /** At the end, a fresh muffin gives its pollen. */
   | { type: "muffin-saved"; x: number; y: number }
+  /** A new pearl rolls off its lotus leaf. */
+  | { type: "pearl-roll"; x: number; y: number }
+  /** The pearl bounces off the back of Seven, or off his lotus leaf (`tray`). */
+  | { type: "pearl-back"; x: number; y: number; tray: boolean }
+  /** The pearl bounces off an edge of the field. */
+  | { type: "pearl-edge"; x: number; y: number }
+  /** A stone pushes the pearl. */
+  | { type: "pearl-push"; x: number; y: number }
+  /** The pearl hits a plant that it does not break now: a bud opens halfway, a shell cracks, a pad throws it back. */
+  | { type: "plant-hit"; x: number; y: number; plant: Plant }
+  /** The pearl breaks a plant: its number in the row since the last touch of Seven, from 1. */
+  | { type: "plant-broken"; x: number; y: number; plant: Plant; row: number }
+  /** A snail eats a plant. */
+  | { type: "snail-bite"; x: number; y: number }
+  /** A pearl bursts under the bottom edge. `last`: no other pearl is left. */
+  | { type: "pearl-burst"; x: number; y: number; last: boolean }
+  /** The net of silk saves a pearl, and tears. */
+  | { type: "pearl-net"; x: number; y: number }
+  /** Seven catches a gift. */
+  | { type: "pearl-gift"; x: number; y: number; gift: PearlGiftName }
+  /** No plant of the picture is left. */
+  | { type: "picture-cleared"; x: number; y: number }
+  /** The current comes: it brings the plants of a picture, or takes the rest of them away. */
+  | { type: "pond-current"; x: number; y: number; away: boolean }
+  /** The great water lily opens. */
+  | { type: "lily-open"; x: number; y: number }
   /** The frog of the pond comes up on its lily pad, and it dives again. */
   | { type: "frog-come"; x: number; y: number }
   | { type: "frog-dive"; x: number; y: number }

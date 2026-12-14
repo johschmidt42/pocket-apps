@@ -21,6 +21,7 @@ import { PUFFBALLS } from "./puffballs.ts";
 import { ROLLERS } from "./rollers.ts";
 import { BOTTLES } from "./bottles.ts";
 import { POPCORN, POPCORN_POLLEN } from "./popcorn.ts";
+import { PEARL } from "./pearl.ts";
 import { FROG } from "./frog.ts";
 import { STORM } from "./storm.ts";
 import { SWATTER, SWATTER_POLLEN } from "./swatter.ts";
@@ -118,8 +119,9 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * last beetle is gone (`ROLLERS` in `content/rollers.ts`), the bottle run, which lasts until its finish (`BOTTLES` in
  * `content/bottles.ts`), the fly swatter, which lasts until its last stroke breaks it (`SWATTER` in
  * `content/swatter.ts`), the popcorn, which lasts until the last kernel is gone and the fresh muffins gave their
- * pollen (`POPCORN` in `content/popcorn.ts`), the pond frog that sees only what moves (`FROG` in `content/frog.ts`), and
- * the thunderstorm, which lasts until its last lightning burned the cattails (`STORM` in `content/storm.ts`).
+ * pollen (`POPCORN` in `content/popcorn.ts`), the pond frog that sees only what moves (`FROG` in `content/frog.ts`),
+ * the thunderstorm, which lasts until its last lightning burned the cattails (`STORM` in `content/storm.ts`), and the
+ * water pearl, which lasts until its last picture is gone (`PEARL` in `content/pearl.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -132,6 +134,7 @@ export const HAZARDS = [
   "bottles",
   "swatter",
   "popcorn",
+  "pearl",
   "frog",
   "storm",
 ] as const;
@@ -257,6 +260,7 @@ export type LessonStep =
  *   its finish.
  *   Or it is the fly swatter (`sim/swatter.ts`): its shadow follows Seven, and it squashes the flies under it. Or it is
  *   the popcorn (`sim/popcorn.ts`): hot kernels fall to the muffins that Seven guards, and a shot one pops those near it.
+ *   Or it is the water pearl (`sim/pearl.ts`): a drop of water bounces off the back of Seven and breaks water plants.
  * - "boss": a boss fight. Only the boss has pollen: all of it falls when it bursts (`sim/pollen-budget.ts`).
  *   The player beats each boss only one time (`isClosed()`). Each boss drops a heart (`heartOf()`).
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
@@ -1646,6 +1650,7 @@ const HAZARD_WAVES: Record<Exclude<Hazard, "rain">, Wave> = {
   bottles: { bottles: { sections: BOTTLES.sections } },
   swatter: { swatter: { swats: SWATTER.swats, flies: SWATTER.flies } },
   popcorn: { popcorn: { kernels: POPCORN.kernels, rattles: POPCORN.rattles } },
+  pearl: { pearl: { pictures: PEARL.pictures } },
   frog: {
     frog: { visits: FROG.visits, swarms: FROG.swarms, nuts: FROG.nuts, baits: FROG.baits },
   },

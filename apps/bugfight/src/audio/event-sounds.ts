@@ -1,6 +1,7 @@
 import type { Trick } from "../content/campaign.ts";
 import type { DropKind } from "../content/drops.ts";
 import type { KernelSize } from "../content/popcorn.ts";
+import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { SoundName } from "../content/sounds.ts";
 import { isBossKind } from "../sim/boss.ts";
@@ -346,6 +347,20 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "dragonfly-beat": "bossSwing",
   "dragonfly-skin-hit": "hitPaper",
   "dragonfly-skin-torn": "silkTorn",
+  // The water pearl. A broken plant has a tone for its number in the row (`ROW_TONES` in `soundFor()`).
+  "pearl-roll": "pearlRoll",
+  "pearl-back": "pearlBack",
+  "pearl-edge": "pearlEdge",
+  "pearl-push": "pearlPush",
+  "plant-hit": "plantKnock",
+  "plant-broken": "pearlTone1",
+  "snail-bite": "snailBite",
+  "pearl-burst": "pearlBurst",
+  "pearl-net": "pearlNet",
+  "pearl-gift": "pearlSplit",
+  "picture-cleared": "pictureCleared",
+  "pond-current": "pondCurrent",
+  "lily-open": "lilyOpens",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -413,6 +428,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   rollball: "earth",
   lazyfly: "soft",
   kernel: "shell",
+  pondtile: "soft",
+  dancemidge: "mosquito",
   midge: "mosquito",
   waternut: "shell",
   cattail: "soft",
@@ -508,6 +525,7 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   thief: "deathThief",
   // The swimmers of the pond.
   whirligig: "deathWhirligig",
+  dancemidge: "deathDancemidge",
   strider: "deathStrider",
   // The guests of the picnic.
   hoverfly: "deathHoverfly",
@@ -527,6 +545,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   midge: "deathMidge",
   cleg: "deathCleg",
   lazyfly: "deathLazyfly",
+  // A stone broke a plant on the pond.
+  pondtile: "leafTorn",
   // A piece of bark that the stag beetle threw breaks.
   stagbranch: "branchBreak",
   // A hexagon of a wall of the wasp queen tears.
@@ -622,6 +642,37 @@ const FINALE_TICKS = [
   "finaleTick5",
 ] as const satisfies readonly SoundName[];
 
+/** The tones of the plants that the pearl breaks in a row: each one is higher. */
+const ROW_TONES = [
+  "pearlTone1",
+  "pearlTone2",
+  "pearlTone3",
+  "pearlTone4",
+  "pearlTone5",
+  "pearlTone6",
+  "pearlTone7",
+  "pearlTone8",
+] as const satisfies SoundName[];
+
+/** The sound of each gift of the water pearl that Seven catches. */
+const PEARL_GIFT_SOUNDS: Record<PearlGiftName, SoundName> = {
+  split: "pearlSplit",
+  steel: "pearlSteel",
+  tray: "trayCaught",
+  net: "netCaught",
+};
+
+/** The sound of a hit of the pearl on a plant that does not break. */
+const PLANT_HITS: Record<Plant, SoundName> = {
+  duckweed: "plantKnock",
+  bud: "budOpen",
+  jelly: "jellyWobble",
+  snail: "shellCrack",
+  petal: "plantKnock",
+  heart: "plantKnock",
+  pad: "padBoing",
+};
+
 /** The tick of the finale drum with `left` stones: higher with fewer stones. */
 function finaleTickOf(left: number): SoundName {
   const step = Math.min(Math.max(FINALE_TICKS.length + 1 - left, 0), FINALE_TICKS.length - 1);
@@ -643,6 +694,13 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "finale-tick") return finaleTickOf(event.left);
   if (event.type === "kernel-pop") return POPS[event.size];
+  if (event.type === "plant-broken")
+    return ROW_TONES[Math.min(event.row, ROW_TONES.length) - 1] ?? "pearlTone1";
+  if (event.type === "plant-hit") return PLANT_HITS[event.plant];
+  if (event.type === "pearl-gift") return PEARL_GIFT_SOUNDS[event.gift];
+  if (event.type === "pearl-back" && event.tray) return "pearlTray";
+  // Another pearl still flies: only a small splash.
+  if (event.type === "pearl-burst" && !event.last) return "pearlBurstSmall";
   if (event.type === "clod-impact") return IMPACTS[event.size];
   if (event.type === "storm-strike" && event.finale) return "stormFinale";
   if (event.type === "giant-mosquito-tone" && event.pitch === "high")
