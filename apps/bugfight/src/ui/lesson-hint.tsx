@@ -60,6 +60,8 @@ const KEYS: Record<Hint, ReactNode> = {
   strike: POLLEN,
   swatter: POLLEN,
   popcorn: POLLEN,
+  frog: POLLEN,
+  storm: POLLEN,
   chain: POLLEN,
   catch: BUBBLE,
   heart: (

@@ -1,6 +1,8 @@
 import { fallHurts } from "./cavein.ts";
 import { floodHurts } from "./flood.ts";
 import { hazardOf } from "./hazards.ts";
+import { tongueHurts } from "./frog.ts";
+import { stormHurts } from "./storm.ts";
 import { swatterHurts } from "./swatter.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
@@ -527,7 +529,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // The giant mosquito: a stab of her needle, a ring of her whine or one of her legs.
   const needle = mosquitoStrikes(state);
   const bosses = antlers || claws || belly || cells || needle;
-  const others = blast || stink || fall || jet || spout || bosses || swatterHurts(state);
+  // The hazard levels: the fly swatter, the tongue of the frog, and the lightning between the cattails.
+  const hazard = swatterHurts(state) || tongueHurts(state) || stormHurts(state);
+  const others = blast || stink || fall || jet || spout || bosses || hazard;
   if (drop === -1 && bodies.length === 0 && !others) return;
 
   needleStole(state, state.drops[drop]);

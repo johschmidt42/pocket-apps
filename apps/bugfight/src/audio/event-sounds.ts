@@ -162,6 +162,26 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "muffin-burnt": "muffinBurnt",
   "kernel-out": "kernelOut",
   "muffin-saved": "muffinSaved",
+  // The frog of the pond.
+  "frog-come": "frogCome",
+  "frog-dive": "frogDive",
+  "frog-open": "frogOpen",
+  "frog-close": "frogClose",
+  "frog-spot": "frogSpot",
+  "frog-tongue": "frogTongue",
+  "frog-gulp": "frogGulp",
+  "frog-croak": "frogCroak",
+  "frog-dazed": "frogDazed",
+  "frog-ouch": "frogOuch",
+  "midge-caught": "midgeCaught",
+  "midges-fly": "midgesFly",
+  "nut-clink": "nutClink",
+  // The thunderstorm: the hum of the cattails, the crack of the lightning, the gust.
+  "cattails-rise": "cattailsRise",
+  "cattail-glow": "cattailGlow",
+  "storm-strike": "stormStrike",
+  "cleg-zapped": "clegZapped",
+  "storm-gust": "stormGust",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",
   "seed-slam": "seedSlam",
@@ -383,6 +403,10 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   rollball: "earth",
   lazyfly: "soft",
   kernel: "shell",
+  midge: "mosquito",
+  waternut: "shell",
+  cattail: "soft",
+  cleg: "wasp",
   wasp: "wasp",
   hornet: "wasp",
   harlequinlead: "shell",
@@ -488,6 +512,10 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   bottle: "glassBreak",
   // A shot kernel pops (the same sound as its event "kernel-pop").
   kernel: "kernelPop",
+  // The head of a cattail bursts into fluff.
+  cattail: "deathCattail",
+  midge: "deathMidge",
+  cleg: "deathCleg",
   lazyfly: "deathLazyfly",
   // A piece of bark that the stag beetle threw breaks.
   stagbranch: "branchBreak",
@@ -605,6 +633,7 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "finale-tick") return finaleTickOf(event.left);
   if (event.type === "kernel-pop") return POPS[event.size];
   if (event.type === "clod-impact") return IMPACTS[event.size];
+  if (event.type === "storm-strike" && event.finale) return "stormFinale";
   if (event.type === "giant-mosquito-tone" && event.pitch === "high")
     return "giantMosquitoToneHigh";
   if (event.type === "giant-mosquito-stab" && event.kind === "stitch") return "giantMosquitoStitch";

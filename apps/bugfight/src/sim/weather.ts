@@ -2,15 +2,17 @@ import { antQueenAlarm } from "./antqueen.ts";
 import { bigCaterpillarStorm } from "./bigcaterpillar.ts";
 import { cloudsOf, rainSoundOf } from "./rain.ts";
 import { stagDusk } from "./stagbeetle.ts";
+import { stormClouds } from "./storm.ts";
 import type { AntQueen, BigCaterpillar, GameState, StagBeetle, WaspQueen } from "./state.ts";
 import { giantMosquitoOf, pondGloom } from "./giantmosquito.ts";
 import { hallGloom } from "./waspqueen.ts";
 
 /**
  * The weather of a game now: the shower of rain (`sim/rain.ts`), the storm of the fight with the big caterpillar
- * (`bigCaterpillarStorm()`), the alarm of the nest in the fight with the queen of the ants (`antQueenAlarm()`), or the
- * dusk of the fight with the stag beetle (`stagDusk()`), the hall of the wasp queen (`hallGloom()`), the pond of the giant mosquito (`pondGloom()`). The
- * view and the sounds follow it. In all other games, the sun shines.
+ * (`bigCaterpillarStorm()`), the alarm of the nest in the fight with the queen of the ants (`antQueenAlarm()`), the dusk
+ * of the fight with the stag beetle (`stagDusk()`), the hall of the wasp queen (`hallGloom()`), the pond of the giant
+ * mosquito (`pondGloom()`), or the thunderstorm of the pond (`stormClouds()`). The view and the sounds follow it. In all
+ * other games, the sun shines.
  */
 export type Weather = {
   /** From 0 (sun) to 1 (the dark of the shower of rain). The storm of a boss can be darker than 1. */
@@ -44,6 +46,10 @@ export function weatherOf(state: GameState): Weather {
   const mosquito = giantMosquitoOf(state);
   if (mosquito !== undefined)
     return { clouds: pondGloom(mosquito), rain: 0, patter: 0, drizzle: 0 };
+  if (state.wave.storm !== undefined) {
+    const storm = stormClouds(state);
+    return { clouds: storm * 0.85, rain: storm * 0.8, patter: 0, drizzle: storm };
+  }
   const rain = rainSoundOf(state);
   return { clouds: cloudsOf(state), rain, patter: rain, drizzle: 0 };
 }

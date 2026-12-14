@@ -41,6 +41,12 @@ import { ROLL_BALL, ROLLERS } from "../content/rollers.ts";
 import { rollBodyOf } from "../sim/rollers.ts";
 import { lazyfly } from "../models/lazyfly.ts";
 import { kernel } from "../models/kernel.ts";
+import { cattail } from "../models/cattail.ts";
+import { cleg } from "../models/cleg.ts";
+import { midge } from "../models/midge.ts";
+import { waternut } from "../models/waternut.ts";
+import { CATTAIL } from "../content/storm.ts";
+import { cattailUnder } from "../sim/storm.ts";
 import { KERNEL, KERNEL_SIZES } from "../content/popcorn.ts";
 import { isSplitting, kernelBodyOf, kernelHeight } from "../sim/popcorn.ts";
 import { anglesOf } from "../sim/roll-turn.ts";
@@ -2703,6 +2709,73 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     // It jumps up to the camera out of the pan.
     size: (enemy) =>
       (kernelBodyOf(enemy.size).radius / KERNEL.radius) * (1 + 0.8 * kernelHeight(enemy)),
+  },
+  // A midge of a swarm of the pond: small, with few parts, because many fly at the same time.
+  midge: {
+    figure: midge,
+    motion: () => "fly",
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 6,
+      colors: [new Color("#c8d46a"), new Color("#eef6f2"), new Color("#e9d9a6")],
+      size: 4,
+    },
+  },
+  // A water caltrop rocks on the water. A stone dents it only a little.
+  waternut: {
+    figure: waternut,
+    motion: () => "drift",
+    attackMotions: [],
+    input: (nut) => ({ hurt: nut.bump }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 9,
+      colors: [new Color("#4b3344"), new Color("#f2d9c4"), new Color("#b58a6a")],
+      size: 7,
+    },
+  },
+  // A cattail: its fluff looks out with each hit. `storm-view.ts` draws its light and the lightning.
+  cattail: {
+    figure: cattail,
+    motion: () => "stand",
+    attackMotions: [],
+    input: (rod) => ({ wear: 1 - rod.hitPoints / CATTAIL.hitPoints, hurt: rod.lean }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    depth: () => -30,
+    // It grows out of the water up to the camera.
+    size: (rod) => 1 - 0.55 * cattailUnder(rod),
+    splinters: {
+      ...SPLINTERS,
+      count: 7,
+      colors: [new Color("#6e3f22"), new Color("#f7ecd4"), new Color("#5f8f3c")],
+      size: 6,
+    },
+  },
+  // A cleg turns with its way: the player sees where it flies, and leads it.
+  cleg: {
+    figure: cleg,
+    motion: () => "fly",
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 13,
+      colors: [new Color("#6d6a66"), new Color("#3fae5a"), new Color("#cfc7b4")],
+      size: 6,
+    },
   },
 };
 

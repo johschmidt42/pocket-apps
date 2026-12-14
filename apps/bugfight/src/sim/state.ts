@@ -30,6 +30,8 @@ import type { BottleThing } from "../content/bottles.ts";
 import type { Course } from "./bottle-course.ts";
 import type { Swat } from "../content/swatter.ts";
 import type { KernelSize } from "../content/popcorn.ts";
+import type { FrogVisit } from "../content/frog.ts";
+import type { StormStrike } from "../content/storm.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
 import type { Circle, Countdown, Point, RowAttack } from "./enemy-helpers.ts";
@@ -3500,6 +3502,124 @@ export type PopBurst = {
 /** A muffin: fresh, burnt by a kernel, or saved: at the end, it gave its pollen. */
 export type Muffin = "fresh" | "burnt" | "saved";
 
+/** A midge of the pond: one of a swarm. See `FROG` in `content/frog.ts` and `frog.ts`. */
+export type Midge = EnemyBase & {
+  kind: "midge";
+  state: "flying";
+  /** The number of its swarm. */
+  swarm: number;
+  /** Two numbers from 0 to 1 that never change: its own way in the dance. */
+  seatA: number;
+  seatB: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** A water caltrop: a hard fruit with horns that drifts down the pond. */
+export type WaterNut = EnemyBase & {
+  kind: "waternut";
+  state: "drifting";
+  homeX: number;
+  speedY: number;
+  /** 1 at the hit of a stone, then it goes to 0. */
+  bump: number;
+};
+
+/** A swarm of midges: its middle. Its midges dance around it. */
+export type MidgeCloud = {
+  number: number;
+  x: number;
+  y: number;
+  /**
+   * - "coming": to the place of its dance. - "dancing": it dances there. - "gathering": it draws together, the warning.
+   * - "flying": through the place where Seven was, and out of the field.
+   */
+  phase: "coming" | "dancing" | "gathering" | "flying";
+  ticks: number;
+  dance: { x: number; y: number; stay: number } | null;
+  wayX: number;
+  wayY: number;
+};
+
+/** The tongue of a frog. */
+export type FrogTongue = {
+  /** - "aim": the mark shows its line. - "out": it shoots out, it hits. - "back": it goes back into the mouth. */
+  phase: "aim" | "out" | "back";
+  ticks: number;
+  aimTicks: number;
+  /** The place where the frog saw a motion. */
+  to: Point;
+  /** True if the motion was Seven, false if it was a midge. */
+  lured: boolean;
+  /** The last moves of the midges on the tongue. Their number is the length of the chain. */
+  caught: Point[];
+  /** True if a water caltrop is on the tongue. */
+  nut: boolean;
+};
+
+/** A giant frog between the water lilies. It is no enemy: no weapon hurts it. */
+export type Frog = {
+  id: number;
+  visit: FrogVisit;
+  /** How much it noticed Seven, from 0 to 1: at 1, its tongue aims. */
+  alarm: number;
+  /** The number of the look now, and how often its tongue aimed at Seven in it. */
+  look: number | null;
+  strikes: number;
+  /** A look that the frog ended early: its number and the time of the end. */
+  shut: { look: number; at: number } | null;
+  tongue: FrogTongue | null;
+  dazedTicks: number;
+  /** The ticks since the last bite while it looks. */
+  hungryTicks: number;
+  /** All midges that it ate, and the ticks in which its throat still swallows. */
+  eaten: number;
+  gulpTicks: number;
+};
+
+/** A cattail in the thunderstorm: a lightning rod. See `STORM` in `content/storm.ts` and `storm.ts`. */
+export type Cattail = EnemyBase & {
+  kind: "cattail";
+  /** - "rising": it comes up out of the water. - "standing": it stands there. - "sinking": the water takes it. */
+  state: "rising" | "standing" | "sinking";
+  /** The number of its group in `STORM.plants`, and its place in the group. */
+  group: number;
+  seat: number;
+  /** Its place without the drift, and how far it leans from a hit (1 at the hit, then it goes to 0). */
+  homeX: number;
+  homeY: number;
+  lean: number;
+};
+
+/** A cleg: a horsefly that hunts Seven before and in a thunderstorm. */
+export type Cleg = EnemyBase & {
+  kind: "cleg";
+  /** - "hunting": it follows Seven. - "crossing": straight across the field. - "fleeing": after the finale. */
+  state: "hunting" | "crossing" | "fleeing";
+  /** The direction of its flight. */
+  aimX: number;
+  aimY: number;
+  phase: number;
+};
+
+/** A lightning over the cattails: its way and its time. It is no enemy. */
+export type StormBolt = {
+  id: number;
+  strike: StormStrike;
+  /** The ids of the cattails in the order of the way. A link goes from `from` to `to`, both numbers in this list. */
+  path: number[];
+  links: { from: number; to: number }[];
+  /** The places of the cattails of the way: also of one that a weapon broke after the strike. */
+  places: Point[];
+  /** - "glow": the cattails hum one after the other. - "bolt": the lightning hits. - "fade": only its light is left. */
+  phase: "glow" | "bolt" | "fade";
+  ticks: number;
+  /** In "glow": the ticks until the lightning comes. */
+  left: number;
+  /** The enemies that it hit: the length of its chain. */
+  hits: number;
+};
+
 export type Enemy =
   | Ant
   | Carpenter
@@ -3562,6 +3682,10 @@ export type Enemy =
   | Chaser
   | LazyFly
   | Kernel
+  | Midge
+  | WaterNut
+  | Cattail
+  | Cleg
   | SeedCracker
   | BigSeed
   | GiantCutter
@@ -3728,6 +3852,33 @@ export type Attacks = {
     wordTicks: number;
     endTicks: number;
     muffins: Muffin[];
+  };
+  /**
+   * The frog: the numbers of the next visit, swarm, caltrop and bait in their lists, the frogs, the swarms, the place of
+   * Seven in the last tick with the length of his last move, and his softened speed.
+   */
+  midge: {
+    nextVisit: number;
+    nextSwarm: number;
+    nextNut: number;
+    nextBait: number;
+    frogs: Frog[];
+    swarms: MidgeCloud[];
+    seven: { x: number; y: number; way: number } | null;
+    speedX: number;
+    speedY: number;
+  };
+  /**
+   * The thunderstorm: the numbers of the next things in their lists, the lightnings now, and the ticks since the last one
+   * of the finale hit (null before).
+   */
+  cattail: {
+    nextPlants: number;
+    nextStrike: number;
+    nextClegs: number;
+    nextGust: number;
+    bolts: StormBolt[];
+    finaleTicks: number | null;
   };
 };
 

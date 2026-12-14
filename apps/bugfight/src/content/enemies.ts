@@ -8,6 +8,8 @@ import { PUFFBALL } from "./puffballs.ts";
 import { ROLL_BALL, ROLLER } from "./rollers.ts";
 import { BOTTLE, CHASER } from "./bottles.ts";
 import { KERNEL } from "./popcorn.ts";
+import { MIDGE, WATER_NUT } from "./frog.ts";
+import { CATTAIL, CLEG } from "./storm.ts";
 import { LAZY_FLY } from "./swatter.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
@@ -88,6 +90,10 @@ export const ENEMY_KINDS = [
   "chaser",
   "lazyfly",
   "kernel",
+  "midge",
+  "waternut",
+  "cattail",
+  "cleg",
   "seedcracker",
   "bigseed",
   "giantcutter",
@@ -2849,6 +2855,10 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   chaser: CHASER,
   lazyfly: LAZY_FLY,
   kernel: KERNEL,
+  midge: MIDGE,
+  waternut: WATER_NUT,
+  cattail: CATTAIL,
+  cleg: CLEG,
 };
 
 /** The size and the hit points of a kind of enemy. */

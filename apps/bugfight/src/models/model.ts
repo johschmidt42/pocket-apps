@@ -219,6 +219,8 @@ export type FigureInput = {
   arm?: number;
   /** Only the big caterpillar: a hit that bounced off makes it shine a little, from 1 to 0. Without it, 0. */
   blocked?: number;
+  /** Only the frog of the pond: how far its mouth is open, from 0 to 1. Without it, the motion decides. */
+  mouth?: number;
   /** Only a big clod of the roof: the part of its fall that is over, from 0 (at the roof) to 1 (on the floor). */
   fall?: number;
 };

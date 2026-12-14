@@ -1053,6 +1053,33 @@ Chapter 4, the Master Builder (2026-12-14):
 | `caddisPlonk`  | 2     | 0.8     | play | A bottle cap is shot off a head: one loud funny metal ping, it spins away with a ringing wobble and falls into water                                                                                                   |
 | `caddisWhirl`  | 2     | 1.6     | boss | A big snail shell spins on the water as a top: a hollow humming whirr that gets faster and higher, with water spraying off in circles                                                                                  |
 
+Chapter 4, the frog and the thunderstorm (2026-12-14):
+
+| Sound          | Takes | Seconds | Bus  | Prompt                                                                                                                                                                        |
+| -------------- | ----- | ------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frogCome`     | 2     | 1.6     | play | A huge frog rises out of a pond: a deep swell of water, then a heavy splash that runs off a broad wet back, big drops fall after it, no voice, no croak                       |
+| `frogDive`     | 2     | 1.4     | play | A huge frog dives into a pond: one fat deep plunge, the water closes with a gulp, a few bubbles rise, no voice                                                                |
+| `frogOpen`     | 2     | 0.6     | play | Warning signal of a cartoon game: two big wet eyelids open with a soft sticky pop-pop, then one short tense high note like a plucked rubber string, clear and quick           |
+| `frogClose`    | 2     | 0.6     | play | All clear signal of a cartoon game: two big wet eyelids close with a soft low smack, then a short relaxed falling wooden note, friendly                                       |
+| `frogSpot`     | 2     | 0.5     | play | A giant frog notices a fly: a short surprised throaty 'hm?' without words, with a quick rising rubbery tick, alarming                                                         |
+| `frogTongue`   | 3     | 0.5     | play | A giant frog shoots out its long sticky tongue: a very fast elastic whip, then a wet slap on water, dry start, hard end                                                       |
+| `frogGulp`     | 2     | 0.7     | play | A giant frog swallows a mouthful of flies: a wet slurp, then one deep comic gulp                                                                                              |
+| `frogCroak`    | 3     | 1.5     | play | A giant happy pond frog croaks once after a good meal: a deep round rolling croak from two swollen air sacs, proud and funny, it echoes a little over the water               |
+| `frogDazed`    | 2     | 1.3     | play | A giant frog is dizzy: a wobbling sinking croak that breaks, with some small wooden bells that go round and round, comic                                                      |
+| `frogOuch`     | 2     | 0.8     | play | A soft wet tongue hits a hard spiky nut: a dry wooden knock, then a short squeezed frog yelp, comic pain                                                                      |
+| `midgeCaught`  | 3     | 0.5     | play | One tiny midge sticks to a wet tongue: a very short sticky pop with a bright tick, soft, pleasant when it repeats fast                                                        |
+| `midgesFly`    | 2     | 1.1     | play | A swarm of tiny midges pulls together and flies off: a thin high whine of many wings that gets denser and rises, light, not harsh                                             |
+| `nutClink`     | 3     | 0.5     | play | A small seed stone bounces off a hard dry water chestnut shell: one short dull wooden clink, no breaking                                                                      |
+| `cattailsRise` | 2     | 1.2     | play | Several tall reeds push up out of a pond one after the other: wet rustling leaves, water drops, small soft plops                                                              |
+| `cattailGlow`  | 3     | 0.5     | play | A cattail gets charged with electricity: a short soft rising hum with fine crackles, one clear note, it repeats many times with a higher pitch                                |
+| `stormStrike`  | 4     | 1.6     | boss | A lightning jumps along a line of reeds over a pond: one dry tearing crack at once, then a short rolling thunder, strong but not painful                                      |
+| `stormFinale`  | 2     | 3.8     | boss | The biggest lightning of a thunderstorm: a hard dry crack, then many fast cracks that run away to all sides, then a long deep thunder that rolls off over the water and fades |
+| `clegZapped`   | 3     | 0.5     | play | A big fly gets zapped by lightning: a short bright electric buzz, a crisp pop, a little puff of ash, comic                                                                    |
+| `stormGust`    | 2     | 1.9     | play | A strong gust of wind with slanted rain passes over a pond: a broad whoosh that swells and fades, reeds hiss, drops patter                                                    |
+| `deathCattail` | 3     | 0.7     | play | A ripe cattail head bursts: a soft dry pop, then a light airy puff of a thousand fluffy seeds                                                                                 |
+| `deathMidge`   | 3     | 0.5     | play | A tiny midge is hit by a small seed: a very short light tick with a thin falling squeak, soft                                                                                 |
+| `deathCleg`    | 3     | 0.5     | play | A horsefly is hit and drops: its deep buzz stutters and falls in pitch, ends with a small plop in water                                                                       |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:
