@@ -19,7 +19,7 @@ const GRAINS: [number, number][] = [
 
 /**
  * The picture of the jar of pollen: a glass with a lid, filled with golden pollen from its bottom. `share` (0 to 1) is
- * how full it is. The end of a won level fills it (`pollen-jar.tsx`); the workshop shows the pollen of Seven in it.
+ * how full it is. The workshop shows the pollen of Seven in it. The end of a won level has its own jar (`cleared-jar.tsx`).
  */
 export function JarPicture({
   share,

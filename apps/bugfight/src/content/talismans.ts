@@ -16,7 +16,8 @@ import type { Slots } from "./slots.ts";
  *   (`sim/maple.ts`).
  * - "nettle": the leaf of a stinging nettle. What hurts Seven burns itself: a hit on him sets off a burst around him
  *   (`sim/nettle.ts`).
- * - "pearl": a river pearl. Each few shots, Seven shoots a pearl in place of a stone: it hits much harder.
+ * - "pearl": a river pearl. Each few shots, Seven shoots a pearl in place of a stone: it hits much harder and takes the enemy
+ *   shots on its way with it, as a mussel wraps each grain of sand.
  * - "airbell": the diving bell of a water spider. After a hit, a bubble of air protects Seven longer, and bursts
  *   (`sim/airbell.ts`).
  * - "key": the old key of the cellar. All things in the workshops cost less while he wears it (`priceFor()` in
@@ -62,7 +63,8 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
  * The values of the talismans.
  * - `pouch.extra`: this part more pollen (the user's choice, 2026-12-13: first 20 %). From the start of chapter 1 to the
  *   end of chapter 2, 15 % are about 250 grains.
- * - `amber.reach`: the magnet of Seven (`LOOT.magnetDistance`) reaches this many times as far.
+ * - `amber.reach`: the magnet of Seven (`LOOT.magnetDistance`) reaches this many times as far (the user, 2026-12-14: twice as
+ *   far as at first).
  * - `wing.refill`: the magazine fills again in this part of the time (the user's choice, 2026-12-13: first 0.6).
  * - `clover.drops`: this many times the chance of a drop.
  * - `jelly.extra`: the shield of dew and the rush of sugar last this part longer. A charge and a spot cannot be a part
@@ -73,24 +75,27 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
  *   times the damage of a stone of Seven.
  * - `nettle`: the burst destroys all enemy shots in `clear` field units, and does `damage` times the damage of a stone of
  *   Seven to each enemy in `radius`.
- * - `pearl`: each `every`-th shot of Seven is a pearl with `damage` times the damage, `size` times as large.
- * - `airbell`: after a hit, Seven is safe for `safe` times the usual time. At its end, the bubble destroys the enemy shots
- *   in `clear` field units.
+ * - `pearl`: each `every`-th shot of Seven is a pearl with `damage` times the damage, `size` times as large. On its way, it
+ *   takes the enemy shots in `wash` field units with it. (First, it only hit harder: the user felt no difference to the
+ *   blast stones of the finale drum, 2026-12-14.)
+ * - `airbell`: after a hit, Seven is safe for `safe` times the usual time. At its end, the bubble bursts in `radius` field
+ *   units: it destroys the enemy shots and does `damage` times the damage of a stone of Seven to each enemy. (First 2 times,
+ *   260 units and no damage: too weak, the user, 2026-12-14.)
  * - `key.part`: a thing costs this part of its price.
  * - `rubber`: a stone that comes back has `damage` of its damage. It turns to the nearest enemy that is at most `turn`
  *   (radians) away from the way of a plain bounce, and at most `reach` field units far.
  */
 export const TALISMAN = {
   pouch: { extra: 0.15 },
-  amber: { reach: 2.4 },
+  amber: { reach: 4.8 },
   wing: { refill: 0.7 },
   clover: { drops: 1.5 },
   jelly: { extra: 0.4 },
   horn: { spots: 2, damage: 1.4 },
   maple: { orbit: 74, seconds: 1.15, radius: 24, restSeconds: 1.6, damage: 3 },
   nettle: { clear: 420, radius: 270, damage: 8 },
-  pearl: { every: 8, damage: 2.5, size: 1.55 },
-  airbell: { safe: 2, clear: 260 },
+  pearl: { every: 8, damage: 2.5, size: 1.55, wash: 62 },
+  airbell: { safe: 2.5, radius: 286, damage: 12 },
   key: { part: 0.9 },
   rubber: { damage: 0.5, turn: 0.45, reach: 900 },
 };

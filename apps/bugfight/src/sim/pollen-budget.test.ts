@@ -91,23 +91,26 @@ describe("the fixed sum of pollen of a level", () => {
     expect(fallen.at(-1)).toBe(33);
   });
 
-  it("keeps pollen for each group of a lesson: the aphids of the second step drop some too", () => {
+  it("keeps pollen for each group of a lesson: the aphids of the later steps drop some too", () => {
     const level = levelOf("toolbox");
     if (level.kind !== "lesson") throw new Error("No lesson.");
     const state = gameOf("toolbox");
     startLesson(state, level.steps);
-    expect(openGrains(state)).toBe(4);
-    state.dropped = 4;
+    expect(openGrains(state)).toBe(3);
+    state.dropped = 3;
     state.lesson!.step = 1;
-    expect(openGrains(state)).toBe(4);
-    // After the lesson, its whole part is open, and the next wave opens its own part.
+    expect(openGrains(state)).toBe(3);
+    state.dropped = 6;
     state.lesson!.step = 2;
-    expect(openGrains(state)).toBe(4);
+    expect(openGrains(state)).toBe(2);
+    // After the lesson, its whole part is open, and the next wave opens its own part.
+    state.lesson!.step = 3;
+    expect(openGrains(state)).toBe(2);
     state.round.number = 2;
-    expect(openGrains(state)).toBe(13);
+    expect(openGrains(state)).toBe(11);
     // A workshop is a lesson without enemies.
     startLesson(state, [{ kind: "visit", x: 0, y: 0 }]);
-    expect(openGrains(state)).toBe(13);
+    expect(openGrains(state)).toBe(11);
   });
 
   test.each(

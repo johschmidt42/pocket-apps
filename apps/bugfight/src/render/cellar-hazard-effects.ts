@@ -15,8 +15,9 @@ const CELLAR_HAZARD_EVENTS = [
   "trap-lands",
   "trap-snap",
   "trap-chain",
-  "trap-full",
-  "traps-clear",
+  "trap-great",
+  "trap-clicks",
+  "trap-push",
   "traps-wake",
   "trap-hops",
   "lid-turns",
@@ -25,6 +26,11 @@ const CELLAR_HAZARD_EVENTS = [
   "cricket-chirp",
   "cricket-nibbles",
   "cricket-caught",
+  "paw-mark",
+  "paw-slam",
+  "paw-caught",
+  "mouse-squeaks",
+  "giant-lands",
   "candle-lit",
   "candle-out",
   "candle-chime",
@@ -139,14 +145,14 @@ const WING_DUST: Burst = {
   seconds: 0.8,
 };
 
-/** The fireworks of a full chain: crumbs of cheese and stars over the whole field. */
-function fireworks(particles: Particles, x: number, y: number, finale: boolean): void {
-  const places = finale ? 9 : 4;
-  particles.burst(x, y, { ...CRUMBS, count: 26, fastest: 820, size: 9, seconds: 0.9 });
-  particles.burst(x, y, { ...STARS, count: 14, fastest: 620 });
+/** The fireworks of the giant trap: crumbs of cheese and stars over the whole field. */
+function fireworks(particles: Particles, x: number, y: number): void {
+  const places = 9;
+  particles.burst(x, y, { ...CRUMBS, count: 46, fastest: 980, size: 10, seconds: 1 });
+  particles.burst(x, y, { ...STARS, count: 20, fastest: 720 });
   for (let index = 0; index < places; index++) {
     const turn = (index / places) * 2 * Math.PI;
-    const at = { x: Math.cos(turn) * (finale ? 520 : 300), y: 130 + Math.sin(turn) * 190 };
+    const at = { x: Math.cos(turn) * 520, y: 130 + Math.sin(turn) * 190 };
     particles.burst(at.x, at.y, { ...CRUMBS, count: 14, fastest: 560, seconds: 0.8 });
     particles.burst(at.x, at.y, STARS);
   }
@@ -161,29 +167,40 @@ export function cellarHazardEffects(event: CellarHazardEvent, particles: Particl
   switch (event.type) {
     case "draft-warn":
     case "draft-blows":
-    case "traps-clear":
     case "dark-comes":
     case "trap-chain":
     case "lid-turns":
     case "cricket-chirp":
+    case "paw-mark":
+    case "mouse-squeaks":
+    case "trap-clicks":
     case "candle-chime":
     case "vault-drip":
       return 0;
     case "great-gust":
       return 0.3;
-    case "trap-full":
-      fireworks(particles, event.x, event.y, event.finale);
-      return event.finale ? 0.6 : 0.3;
+    case "trap-great":
+      burst({ ...CRUMBS, count: 24, fastest: 760, size: 9, seconds: 0.9 });
+      burst({ ...STARS, count: 12, fastest: 620 });
+      return 0.2;
+    case "trap-push":
+      burst({ ...SPLINTERS, count: 2 }, { ...CLINK, count: 3 });
+      return 0.02;
+    case "paw-slam":
+      burst({ ...DUST, count: 26, fastest: 620, size: 24, seconds: 0.6 });
+      return 0.5;
+    case "giant-lands":
+      burst({ ...DUST, count: 20, fastest: 480, size: 20, seconds: 0.55 }, CLINK);
+      return 0.4;
+    case "paw-caught":
+      fireworks(particles, event.x, event.y);
+      return 0.8;
     case "trap-lands":
       burst(DUST);
       return 0.04;
     case "trap-snap":
-      if (event.kind !== "giant") {
-        burst(CRUMBS, SPLINTERS, CLINK);
-        return 0.07;
-      }
-      burst({ ...CRUMBS, count: 40, fastest: 900, size: 10 }, SPLINTERS, STARS);
-      return 0.5;
+      burst(CRUMBS, SPLINTERS, CLINK);
+      return 0.05;
     case "traps-wake":
       return 0.12;
     case "trap-hops":
@@ -200,7 +217,7 @@ export function cellarHazardEffects(event: CellarHazardEvent, particles: Particl
       return 0;
     case "cricket-caught":
       burst(STARS, SPLINTERS);
-      return 0.08;
+      return 0.04;
     case "candle-lit":
       burst(FIRE);
       return 0.03;

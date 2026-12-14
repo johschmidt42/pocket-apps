@@ -38,7 +38,7 @@ describe("the choice of the sounds in the debug panel", () => {
 
     await user.click(screen.getByRole("checkbox", { name: "Variation" }));
     expect(screen.getByRole("checkbox", { name: "Variation" })).not.toBeChecked();
-    await user.click(screen.getByRole("button", { name: "Pollen B" }));
-    expect(play).toHaveBeenLastCalledWith(SOUNDS.pollen.b, { times: 1, varied: false });
+    await user.click(screen.getByRole("button", { name: "Hit B" }));
+    expect(play).toHaveBeenLastCalledWith(SOUNDS.hit.b, { times: 1, varied: false });
   });
 });

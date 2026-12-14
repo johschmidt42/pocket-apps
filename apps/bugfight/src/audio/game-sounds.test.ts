@@ -367,10 +367,10 @@ describe("the sounds of the game", () => {
     expect([0, 1, 2, 3].map((variation) => musicAt("antnest", variation))).toEqual([
       [SOUNDS.musicAntnest.a],
       [SOUNDS.musicAntnestDeep.a],
-      [SOUNDS.musicAntnestAlarm.a],
-      [SOUNDS.musicAntnestAlarm.a],
+      [SOUNDS.musicAntnestHollow.a],
+      [SOUNDS.musicAntnestHollow.a],
     ]);
-    expect(musicAt("forest", 2)).toEqual([SOUNDS.musicForestWild.a]);
+    expect(musicAt("forest", 2)).toEqual([SOUNDS.musicForestBreeze.a]);
     expect(musicAt("picnic", 1)).toEqual([SOUNDS.musicPicnicDusk.a]);
     expect(musicAt("pond", 2)).toEqual([SOUNDS.musicPondNight.a]);
     expect(musicAt("cellar", 1)).toEqual([SOUNDS.musicCellarCoal.a]);
@@ -681,6 +681,40 @@ describe("the sounds of the game", () => {
     expect(levelOfDrone("charging")).toBe(1);
     expect(levelOfDrone("stuck")).toBe(0);
     expect(levelOfDrone("walking")).toBe(0);
+  });
+
+  it("plays the gnawing of the giant centipede in its heap, and then its feet as fast as it runs", () => {
+    const { sustain, frame, state } = setup({ candidates: {}, varied: true });
+    const boss = createState(1, BOSS_WAVES.centipede).enemies.find(
+      (enemy) => enemy.kind === "centipede",
+    )!;
+    state.enemies.push(boss);
+    /** The levels of its sounds in this state, at this speed in field units per second. */
+    const levelsOfBoss = (now: typeof boss.state, speed: number) => {
+      Object.assign(boss, { state: now, prevX: boss.x, prevY: boss.y + speed / TICKS_PER_SECOND });
+      sustain.mockClear();
+      frame({
+        events: [],
+        state,
+        screen: "playing",
+        scene: "forest",
+        variation: 0,
+        bossBlast: false,
+        levelUnlocked: false,
+        ended: false,
+      });
+      const { centipedeGnaw, centipedeWalk, centipedeTrail } = SOUNDS;
+      return [centipedeGnaw, centipedeWalk, centipedeTrail].map(
+        ({ a }) => sustain.mock.calls.find(([sound]) => sound === a)?.[1],
+      );
+    };
+    expect(levelsOfBoss("entering", 0)).toEqual([1, 0, 0]);
+    expect(levelsOfBoss("rising", 620)).toEqual([0, 1, 0]);
+    const [, slow] = levelsOfBoss("crawling", 260);
+    expect(slow).toBeGreaterThan(0.5);
+    expect(slow).toBeLessThan(0.9);
+    expect(levelsOfBoss("gaping", 0)).toEqual([0, 0, 0]);
+    expect(levelsOfBoss("hunting", 300)).toEqual([0, 0, 1]);
   });
 
   it("blows a wind in the bottle run as fast as Seven flies, and rolls each rolling bottle", () => {

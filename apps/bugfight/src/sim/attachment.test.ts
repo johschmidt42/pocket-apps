@@ -150,8 +150,15 @@ describe("the crank on the barrel", () => {
     state.player.gauges.seeds.rounds = 1;
     run(state, 0.8);
     expect(state.player.gauges.seeds.locked).toBe(true);
-    expect(state.player.crank).toBeLessThan(0.85);
-    expect(state.player.crank).toBeGreaterThan(0.5);
+    expect(state.player.crank).toBeLessThan(0.7);
+  });
+
+  it("adds nothing to the rush of sugar", () => {
+    const fired = (gun: Gun) => {
+      const state = game({ ...gun, rushTicks: 100_000 });
+      return shots(run(state, 6));
+    };
+    expect(fired({ top: "crank", topStep: 3 })).toBe(fired({}));
   });
 
   it("does not turn without the crank", () => {

@@ -103,7 +103,7 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   // The giant centipede: its run, its venom and its burst are events.
   centipede: {
     entering: "bossIntro",
-    tensing: "beetleWarn",
+    tensing: "centipedeRattle",
     rearing: "bulletRear",
     eyeing: "laneWarn",
     closing: "jawOpen",

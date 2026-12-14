@@ -2,24 +2,22 @@ import { CANDLES } from "../content/candles.ts";
 import { MOUSETRAPS } from "../content/mousetraps.ts";
 import { bestPlace, nearestGrain } from "./bot-weather.ts";
 import { burning, candleSeconds, chandelierOf, crackOf, draftHalf, wheelTurn } from "./candles.ts";
-import type { Trap } from "./cellar-hazards-state.ts";
+import type { TrapFloor } from "./cellar-hazards-state.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { distanceOf, distanceToLine } from "./geometry.ts";
-import { towardNow, trapFloorOf } from "./mousetraps.ts";
+import { trapFloorOf } from "./trap-chain.ts";
 import type { GameState } from "./state.ts";
-import { isOpen, openTraps, predictChain } from "./trap-chains.ts";
+import { isOpen } from "./trap-ways.ts";
 
-// What the bot does in the two hazard levels of the cellar (chapter 5): it looks for the trap that sets off the longest
-// chain, and it keeps the candles alive.
+// What the bot does in the two hazard levels of the cellar (chapter 5): it fires at the traps and
+// leads the paw of the mouse onto the giant one, and it keeps the candles alive.
 
 /** Where the bot flies, and if it fires. */
 type Plan = Point & { fire: boolean };
 
 /** The height at which it waits under the traps and under the wheel. */
 const LOW = -310;
-/** It needs this time to look at a new picture, as a person. */
-const LOOK_SECONDS = 1;
 /** It fires when its gun is this near under its target. */
 const AIMED = 16;
 
@@ -31,15 +29,23 @@ function nearWay(from: Point, to: Point, at: Point, keep: number): number {
   return gap < keep ? 60 + (keep - gap) * 4 : 0;
 }
 
-/** What a place costs in the level of the mousetraps: the baits, the open traps and the crickets. */
-function trapCost(state: GameState, traps: readonly Trap[], at: Point): number {
+/** What a place costs in the level of the mousetraps: the paw, the baits, the open traps and the crickets. */
+function trapCost(state: GameState, { traps, paws, speed }: TrapFloor, at: Point): number {
   let cost = 0;
+  for (const paw of paws) {
+    const keep = MOUSETRAPS.paw.radius + 42;
+    const gap = distanceOf(paw, at);
+    if (paw.phase === "lock" && gap < keep) cost += 700 + (keep - gap) * 6;
+  }
   for (const { x, y, speedX, speedY } of state.drops)
     cost += nearWay({ x, y }, { x: x + speedX * 0.5, y: y + speedY * 0.5 }, at, 52);
   for (const trap of traps) {
-    if (!isOpen(trap)) continue;
-    const to = trap.phase === "hopping" ? { x: trap.toX, y: trap.toY - 70 } : trap;
-    cost += nearWay(trap, to, at, 84);
+    if (!isOpen(trap) || trap.kind === "giant") continue;
+    const to =
+      trap.phase === "hopping"
+        ? { x: trap.toX, y: trap.toY - 70 }
+        : { x: trap.x, y: trap.y - speed * 0.4 };
+    cost += nearWay(trap, to, at, trap.phase === "hopping" ? 84 : 66);
   }
   for (const enemy of state.enemies) {
     if (enemy.kind !== "cricket") continue;
@@ -52,71 +58,31 @@ function trapCost(state: GameState, traps: readonly Trap[], at: Point): number {
   return cost;
 }
 
-/** The trap that sets off the most others now, and how many. Only a trap that a stone from below reaches. */
-export function bestStart(state: GameState): { trap: Trap; count: number } | null {
-  const floor = trapFloorOf(state);
-  if (floor === null) return null;
-  const { wide, high, top, columns } = MOUSETRAPS.grid;
-  const cellOf = ({ x, y }: Point) => ({
-    column: Math.round(x / wide) + (columns - 1) / 2,
-    row: Math.round((top - y) / high),
-  });
-  const lying = floor.traps.filter(({ phase }) => phase === "lying");
-  const picture = {
-    traps: lying.map((trap) => ({ kind: trap.kind, toward: towardNow(trap), ...cellOf(trap) })),
-    jars: floor.jars.map(cellOf),
-  };
-  let best: { trap: Trap; count: number } | null = null;
-  for (const index of openTraps(picture)) {
-    const trap = lying[index];
-    const count = predictChain(picture, index).length;
-    if (trap !== undefined && count > (best?.count ?? 0)) best = { trap, count };
-  }
-  return best;
-}
-
 /** The mousetraps: undefined in other levels. */
 function playTraps(state: GameState): Plan | undefined {
   const floor = trapFloorOf(state);
   if (floor === null) return undefined;
   const { player } = state;
-  const costOf = (at: Point) => trapCost(state, floor.traps, at);
-  const flying = state.drops.length > 0 || floor.traps.some(({ phase }) => phase === "snapped");
-  const lying = floor.traps.filter(({ phase }) => phase === "lying");
-  const settled = floor.phase === "set" && floor.ticks * TICK_SECONDS > LOOK_SECONDS + 0.9;
-  // The targets that it may shoot at once: what comes at it.
-  const loose = [
-    ...floor.traps.filter(({ phase }) => phase === "hopping" || phase === "rattling"),
+  const costOf = (at: Point) => trapCost(state, floor, at);
+  // It fires at all that is over it.
+  const targets = [
+    ...floor.traps.filter((trap) => isOpen(trap) && trap.kind !== "giant"),
     ...state.enemies,
-  ].filter(
-    (one) => one.y > player.y + 40 && !lying.some((trap) => trap.y < one.y && beside(trap, one)),
-  );
-  const near = loose.toSorted(
-    (one, other) => distanceOf(one, player) - distanceOf(other, player),
-  )[0];
-  const falls = floor.traps.some(({ phase }) => phase === "falling");
-  const free =
-    !flying && !falls && (lying.length === 0 || !lying.some((trap) => beside(trap, player)));
-  const fireAtNear = free && loose.some((one) => Math.abs(one.x - player.x) < 34);
-  if (costOf(player) > 0) return { ...bestPlace(player, DODGE, costOf), fire: fireAtNear };
-  if (flying) return { x: player.x, y: player.y, fire: false };
-  if (settled && lying.length > 0) {
-    const best = bestStart(state);
-    const all = best !== null && best.count >= lying.length;
-    // It waits a moment for a lid that turns, but not for long.
-    const waits = !all && lying.some(({ kind }) => kind === "lid") && floor.ticks < 700;
-    if (best !== null && !waits) {
-      const aimed = Math.abs(best.trap.x - player.x) < AIMED;
-      return { x: best.trap.x, y: Math.min(best.trap.y - 150, LOW), fire: aimed };
-    }
-  }
-  if (near !== undefined) return { x: near.x, y: LOW, fire: fireAtNear };
+  ].filter(({ y }) => y > player.y + 60 && y < FIELD.height / 2 - 10);
+  const fire = targets.some(({ x }) => Math.abs(x - player.x) < 40);
+  if (costOf(player) > 0) return { ...bestPlace(player, DODGE, costOf), fire };
+  // It leads the paw onto the giant trap.
+  const giant = floor.traps.find(({ kind, phase }) => kind === "giant" && phase === "lying");
+  if (giant !== undefined && floor.paws.some(({ phase }) => phase === "follow"))
+    return { x: giant.x, y: giant.y - 80, fire };
   const grain = nearestGrain(state);
-  if (grain !== undefined && costOf(grain) === 0) return { ...grain, fire: false };
-  return { x: player.x, y: LOW, fire: false };
+  if (grain !== undefined && distanceOf(grain, player) < 240 && costOf(grain) === 0)
+    return { ...grain, fire };
+  const next = targets.toSorted(
+    (one, other) => Math.abs(one.x - player.x) - Math.abs(other.x - player.x),
+  )[0];
+  return { x: next?.x ?? player.x, y: LOW, fire };
 }
-
-const beside = (one: Point, other: Point) => Math.abs(one.x - other.x) < 60;
 
 /** The candles: undefined in other levels. */
 function playCandles(state: GameState): Plan | undefined {

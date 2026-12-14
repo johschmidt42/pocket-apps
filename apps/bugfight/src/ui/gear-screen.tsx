@@ -1,11 +1,12 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { useState } from "react";
-import { FORK_WAYS, WAY_STEPS } from "../content/forks.ts";
+import { FORK_WAYS } from "../content/forks.ts";
 import { canTakeOff, gearOf, type GearItem } from "../content/gear.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { placed } from "../render/bench-places.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
+import { BasicsBoard } from "./basics-board.tsx";
 import { BenchBubble } from "./bench-bubble.tsx";
 import { BenchHead } from "./bench-head.tsx";
 import { BenchThing } from "./bench-thing.tsx";
@@ -14,8 +15,8 @@ import { useTexts } from "./texts.ts";
 import { TakeOffMark } from "./take-off-mark.tsx";
 import { useUiSound } from "./ui-sound.ts";
 import { wayText } from "./way-text.ts";
+import { stepsHad, stepValues } from "./step-values.ts";
 import { WayCoins, WayTrays } from "./way-pairs.tsx";
-import { WeaponGauges } from "./weapon-gauges.tsx";
 import { WornGear } from "./worn-gear.tsx";
 import { UseTag } from "./use-tag.tsx";
 
@@ -32,7 +33,7 @@ export function GearScreen({
   onBack,
 }: {
   progress: CampaignProgress;
-  /** The highest fire power of this chapter: the label at the weapon shows it. */
+  /** The highest fire power of this chapter: the board of the basics shows it. */
   highest: number;
   onWear: (item: GearItem) => void;
   /** The thing under the pointer or with the focus, or null: it grows and glows in the picture. */
@@ -51,23 +52,25 @@ export function GearScreen({
     isOneOf(FORK_WAYS, item)
       ? wayText(texts, item, progress.ways[item] ?? 1)
       : texts.itemTexts[item];
-  /** A way of a fork with all its steps, for the bubble. Where the later ones are for sale does not matter here. */
-  const ladder =
-    shown !== null && isOneOf(FORK_WAYS, shown)
-      ? { way: shown, steps: { has: progress.ways[shown] ?? 1, here: WAY_STEPS, all: WAY_STEPS } }
-      : null;
+  /** A thing with all its steps, for the bubble. Where the later ones are for sale does not matter here. */
+  const ladderOf = (item: GearItem) => {
+    const values = stepValues(texts, item);
+    if (values === null) return null;
+    const has = stepsHad(progress, item);
+    return { values, steps: { has, here: values.length, all: values.length } };
+  };
   return (
     <section className="absolute inset-0">
       <BenchHead title={texts.gear} hint={null} line={texts.gearHint} />
       <BenchZones items={items} layout="gear" />
       <WayTrays items={items} layout="gear" progress={progress} />
-      <WeaponGauges progress={progress} most={highest} layout="gear" />
+      <BasicsBoard progress={progress} most={highest} layout="gear" />
       <BenchBubble
         name={shown === null ? null : texts.itemNames[shown]}
         text={
           shown === null ? texts.talismanPlaces(progress.talismans.places) : texts.itemTexts[shown]
         }
-        ladder={ladder}
+        ladder={shown === null ? null : ladderOf(shown)}
       />
       <ul>
         {things.map(({ item, place }) => {

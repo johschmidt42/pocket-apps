@@ -34,12 +34,35 @@ const V12 = {
   frameLimit: "screen",
 };
 
-it("gives the barrel no attachment, and keeps all that Seven has", () => {
+it("gives the barrel no attachment, gives each special weapon the steps of the old special power, and keeps the rest", () => {
   expect(toV13(V12)).toEqual({
     ...V12,
     campaign: {
       ...V12.campaign,
+      upgrades: { strength: 5, magazine: 4, charges: 2 },
+      powers: { rocket: 3, silk: 3, balsam: 3 },
       forks: { core: "pierce", coat: "chili", barrel: "double", drum: "finale", top: "none" },
     },
+  });
+});
+
+it("gives no steps without the old special power", () => {
+  const { campaign } = V12;
+  const plain = { ...V12, campaign: { ...campaign, upgrades: { ...campaign.upgrades, blast: 0 } } };
+  expect(toV13(plain)).toMatchObject({ campaign: { powers: {} } });
+});
+
+it("opens the choice of the first special weapon for a player who was not in the workshop of the tutorial yet", () => {
+  const { campaign } = V12;
+  const rocket = { owned: ["rocket"], worn: ["rocket"], places: 1 };
+  const before = (cleared: string[]) =>
+    toV13({ ...V12, campaign: { ...campaign, cleared, specials: rocket } });
+  for (const cleared of [[], ["first-wings", "toolbox", "rain"]]) {
+    expect(before(cleared)).toMatchObject({
+      campaign: { specials: { owned: [], worn: [], places: 1 } },
+    });
+  }
+  expect(before(["first-wings", "toolbox", "rain", "workshop"])).toMatchObject({
+    campaign: { specials: rocket },
   });
 });

@@ -1,3 +1,4 @@
+import { isOneOf } from "@pocket-apps/core/one-of";
 import { CAMPAIGN, type CampaignLevel, type PartId } from "./campaign.ts";
 import {
   forkOf,
@@ -8,10 +9,11 @@ import {
   type ForkWay,
   type Ways,
 } from "./forks.ts";
+import { FIRST_SPECIALS } from "./gear.ts";
 import { NO_TALISMANS } from "./talismans.ts";
-import { UPGRADES, type UpgradeName } from "./upgrades.ts";
+import { POWER_PRICES, UPGRADES, type UpgradeName } from "./upgrades.ts";
 import { SPECIAL_PRICES } from "./workshop.ts";
-import { DEFAULT_SPECIAL, type SpecialWeapon } from "./weapons.ts";
+import type { SpecialWeapon } from "./weapons.ts";
 
 /**
  * The overview of all that the mechanic sells in the campaign (the user, 2026-12-14: a button in the settings that shows the
@@ -56,11 +58,22 @@ export function stepsOfWay(way: ForkWay, ways: Ways): CatalogStep[] {
   }));
 }
 
-/** The one step of a special weapon. The rocket is there from the start: its price is 0, and it has the first chapter. */
-export function stepsOfSpecial(special: SpecialWeapon): CatalogStep[] {
-  if (special === DEFAULT_SPECIAL) return [{ step: 1, price: 0, part: "chapter1" }];
-  const part = firstPartWith(({ stock }) => stock.specials.includes(special));
-  return [{ step: 1, price: SPECIAL_PRICES[special], part }];
+/**
+ * The steps of a special weapon: the weapon itself, and its power. Seven gets one of `FIRST_SPECIALS` for free in the tutorial,
+ * before the first chapter: it is the first one that he owns. The other one costs its price. `owned`: the special weapons that he has.
+ */
+export function stepsOfSpecial(
+  special: SpecialWeapon,
+  owned: readonly SpecialWeapon[],
+): CatalogStep[] {
+  const isGift = isOneOf(FIRST_SPECIALS, special) && (owned.length === 0 || owned[0] === special);
+  return [isGift ? 0 : SPECIAL_PRICES[special], ...POWER_PRICES].map((price, index) => ({
+    step: index + 1,
+    price,
+    part: firstPartWith(
+      ({ stock }) => stock.specials.includes(special) && stock.powerSteps >= index,
+    ),
+  }));
 }
 
 /** The first chapter with talismans on the bench, and the first one that sells one more loop for them. */

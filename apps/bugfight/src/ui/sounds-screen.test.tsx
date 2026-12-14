@@ -67,16 +67,16 @@ describe("the sound lab", () => {
 
   it("plays the chosen candidate once or five times, with the variation when it is on", async () => {
     const { play, user } = setup();
-    const pollen = screen.getByRole("radiogroup", { name: "Pollen" });
-    await user.click(within(pollen).getByRole("radio", { name: "c" }));
+    const hit = screen.getByRole("radiogroup", { name: "Hit" });
+    await user.click(within(hit).getByRole("radio", { name: "c" }));
     play.mockClear();
 
-    await user.click(screen.getByRole("button", { name: "Play Pollen 5 times" }));
-    expect(play).toHaveBeenLastCalledWith(SOUNDS.pollen.c, { times: 5, varied: true });
+    await user.click(screen.getByRole("button", { name: "Play Hit 5 times" }));
+    expect(play).toHaveBeenLastCalledWith(SOUNDS.hit.c, { times: 5, varied: true });
 
     await user.click(screen.getByRole("radio", { name: "Off" }));
-    await user.click(screen.getByRole("button", { name: "Play Pollen" }));
-    expect(play).toHaveBeenLastCalledWith(SOUNDS.pollen.c, { times: 1, varied: false });
+    await user.click(screen.getByRole("button", { name: "Play Hit" }));
+    expect(play).toHaveBeenLastCalledWith(SOUNDS.hit.c, { times: 1, varied: false });
   });
 
   it("goes back with the button", async () => {

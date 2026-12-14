@@ -390,7 +390,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       // In a lesson, the bot fires its special shot when the group floats at its places.
       special:
         rocket ||
-        (hint === "rocket" &&
+        ((hint === "rocket" || hint === "silk") &&
           state.enemies.length > 0 &&
           state.enemies.every((enemy) => enemy.state === "floating")),
     };
@@ -464,7 +464,8 @@ function groupAhead(state: GameState): number {
   return state.enemies.filter(
     (enemy) =>
       settled(enemy) &&
-      Math.hypot(enemy.x - x, enemy.y - y) < CHESTNUT_ROCKET.blastRadius * blastOf(player).size,
+      Math.hypot(enemy.x - x, enemy.y - y) <
+        CHESTNUT_ROCKET.blastRadius * blastOf(player, "rocket").size,
   ).length;
 }
 

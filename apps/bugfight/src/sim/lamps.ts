@@ -23,11 +23,11 @@ function lampAt(id: number, x: number, y: number, ball: Point | null = null): La
 }
 
 /** The lamp after the last one of a flight: it hangs in the next lane, `gap` over it. */
-function nextLamp(last: Lamp | undefined, first = 0): Lamp {
+function nextLamp(last: Lamp | undefined, { first = 0, gap = LAMPS.gap }: LampPlan): Lamp {
   const id = (last?.id ?? 0) + 1;
   const side = first % 2 === 0 ? 1 : -1;
   const x = side * (LAMPS.lanes[(id - 1 + first) % LAMPS.lanes.length] ?? 0);
-  return lampAt(id, x, last === undefined ? -FIELD.height / 2 + 90 : last.y + LAMPS.gap);
+  return lampAt(id, x, last === undefined ? -FIELD.height / 2 + 90 : last.y + gap);
 }
 
 /** The lamps at the start of a wave with these lamps. */
@@ -36,7 +36,7 @@ export function firstLamps(plan: LampPlan | undefined): Lamp[] {
   if (plan.places !== null)
     return plan.places.map(({ x, y }, index) => lampAt(index + 1, x, y, plan.ball));
   const lamps: Lamp[] = [];
-  while ((lamps.at(-1)?.y ?? -Infinity) < OUTSIDE) lamps.push(nextLamp(lamps.at(-1), plan.first));
+  while ((lamps.at(-1)?.y ?? -Infinity) < OUTSIDE) lamps.push(nextLamp(lamps.at(-1), plan));
   return lamps;
 }
 
@@ -50,12 +50,15 @@ export function moveLamps(state: GameState): void {
   }
   if (state.lamps.length === 0) state.lamps = firstLamps(plan);
   const still = plan.places !== null;
+  // The floor of the mousetraps runs, and its lamps go with it.
+  const { mousetraps } = state.wave;
+  const speed = mousetraps === undefined ? LAMPS.groundSpeed : state.attacks.cricket.speed;
   // The arena comes with the ground (`arrival.ts`). In a new try, it is there at once.
   const coming = still && !state.round.again ? arrivalLeft(state.tick * TICK_SECONDS) : 0;
   for (const lamp of state.lamps) {
     lamp.prevX = lamp.x;
     lamp.prevY = lamp.y;
-    lamp.y = still ? lamp.homeY + coming : lamp.y - LAMPS.groundSpeed * TICK_SECONDS;
+    lamp.y = still ? lamp.homeY + coming : lamp.y - speed * TICK_SECONDS;
     if (lamp.flareTicks > 0) {
       lamp.flareTicks -= 1;
       if (lamp.flareTicks === 0) lamp.restTicks = lamp.ball === null ? REST_TICKS : OFF_TICKS;
@@ -67,8 +70,8 @@ export function moveLamps(state: GameState): void {
   if (still) return;
   state.lamps = state.lamps.filter((lamp) => lamp.y > -OUTSIDE);
   const last = state.lamps.at(-1);
-  if (last === undefined || last.y < OUTSIDE - LAMPS.gap)
-    state.lamps.push(nextLamp(last, plan.first));
+  if (last === undefined || last.y < OUTSIDE - (plan.gap ?? LAMPS.gap))
+    state.lamps.push(nextLamp(last, plan));
 }
 
 /** The candles on the wheel are lamps: the larger the flame, the larger its light. At the end, all of them stand high. */

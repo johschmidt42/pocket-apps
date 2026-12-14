@@ -39,6 +39,8 @@ export type LampPlan = {
    * places. With an odd number, left and right change sides.
    */
   first?: number;
+  /** Optional. In a flight, the next lamp is this far behind the last one (else `LAMPS.gap`). */
+  gap?: number;
 };
 
 export const LAMPS = {

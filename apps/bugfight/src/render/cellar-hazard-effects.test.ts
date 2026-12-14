@@ -19,30 +19,38 @@ describe("the effects of the mousetraps and the candles", () => {
     expect(isCellarHazardEvent({ type: "wave-cleared" })).toBe(false);
   });
 
-  it("has crumbs and splinters for a trap, and more for the giant one", () => {
-    const snap = { type: "trap-snap", ...AT, kind: "single", number: 1 } as const;
-    expect(show(snap).bursts).toBe(3);
-    expect(show({ ...snap, kind: "giant" }).shake).toBeGreaterThan(show(snap).shake * 3);
+  it("has crumbs and splinters for a trap, and more for a great chain and the paw", () => {
+    const snap = show({ type: "trap-snap", ...AT, kind: "single" });
+    const great = show({ type: "trap-great", ...AT, count: 25 });
+    const slam = show({ type: "paw-slam", ...AT });
+    expect(snap.bursts).toBe(3);
+    expect(great.shake).toBeGreaterThan(snap.shake * 3);
+    expect(slam.shake).toBeGreaterThan(great.shake);
   });
 
-  it("fires crumbs over the whole field for a full chain, and more of them at the end", () => {
-    const full = { type: "trap-full", ...AT, count: 7, finale: false } as const;
-    const last = show({ ...full, finale: true });
-    expect(show(full).bursts).toBeGreaterThan(6);
-    expect(last.bursts).toBeGreaterThan(show(full).bursts);
-    expect(last.shake).toBeGreaterThan(show(full).shake);
+  it("fires crumbs over the whole field when the giant trap catches the paw", () => {
+    const caught = show({ type: "paw-caught", ...AT, lured: true });
+    expect(caught.bursts).toBeGreaterThan(12);
+    expect(caught.shake).toBeGreaterThan(show({ type: "giant-lands", ...AT }).shake);
   });
 
   it("has a burst for each thing that happens at a place", () => {
     const loud = [
-      ...(["trap-lands", "trap-hops", "bait-breaks", "jar-clink", "cricket-nibbles"] as const),
+      ...([
+        "trap-lands",
+        "trap-hops",
+        "bait-breaks",
+        "jar-clink",
+        "cricket-nibbles",
+        "trap-push",
+      ] as const),
       ...(["candle-out", "moths-squeak", "vault-drop-hit", "vault-spray"] as const),
       ...(["vault-splash", "dark-bites"] as const),
     ];
     for (const type of loud) expect(show({ type, ...AT }).bursts).toBeGreaterThan(0);
     expect(show({ type: "candle-lit", ...AT, number: 2 }).bursts).toBe(1);
     expect(show({ type: "candle-blaze", ...AT, count: 6 }).bursts).toBe(2);
-    expect(show({ type: "cricket-caught", id: 1, ...AT, chain: 1, number: 2 }).bursts).toBe(2);
+    expect(show({ type: "cricket-caught", id: 1, ...AT }).bursts).toBe(2);
   });
 
   it("only shakes the picture a little for the great gust and the rattling traps", () => {
@@ -54,7 +62,9 @@ describe("the effects of the mousetraps and the candles", () => {
     const quiet: CellarHazardEvent[] = [
       { type: "draft-warn", side: 1, y: 0 },
       { type: "draft-blows", side: 1, y: 0 },
-      { type: "traps-clear" },
+      { type: "trap-clicks", ...AT },
+      { type: "paw-mark", ...AT },
+      { type: "mouse-squeaks", ...AT },
       { type: "dark-comes" },
       { type: "trap-chain", ...AT, chain: 1, number: 2 },
       { type: "lid-turns", ...AT },

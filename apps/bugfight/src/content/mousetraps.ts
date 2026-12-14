@@ -1,9 +1,11 @@
 // The numbers of the mousetraps ("Die Mausefallen"): the first hazard level of chapter 5, in the pantry of the vaulted
-// cellar (2026-12-14). Mousetraps lie on the floor. A trap that something touches snaps, jumps, and flings its bait away in
-// the direction of its board. The bait can set off the next trap: one shot at the right trap, from a safe place, clears the
-// whole floor. The model is the old film with a hundred mousetraps and ping-pong balls, which shows a chain reaction. The
-// crumb thieves are house crickets (Acheta domesticus, in German "Heimchen"): they live in warm cellars and bakeries, and
-// they eat crumbs. See `sim/mousetraps.ts`. All lengths are in field units, all times in seconds.
+// cellar (2026-12-14). Its first form was a puzzle: traps lay still on the floor, and the player looked for the right one.
+// The user: "irgendwie langweilig". Now the floor runs under Seven, and each trap is a weapon. A trap that a stone hits snaps,
+// flings its bait away in the direction of its board, and flies off itself: both bowl the crickets over and set off the next
+// traps. All of it counts in one chain, as long as something snaps. The model is the old film with a hundred mousetraps and
+// ping-pong balls, which shows a chain reaction. The crumb thieves are house crickets (Acheta domesticus, in German
+// "Heimchen"): they live in warm cellars and bakeries, and they eat crumbs. The traps are for the mouse: its paw comes for the
+// cheese. See `sim/mousetraps.ts`. All lengths are in field units, all times in seconds.
 
 import type { LampPlan } from "./lamps.ts";
 
@@ -14,225 +16,396 @@ export type Toward = 1 | 2 | 3 | 4 | 6 | 7 | 8 | 9;
  * The kinds of a trap:
  * - "single": a wedge of cheese. Its tip shows the way of the throw.
  * - "twin": two nuts, to both slants beside the direction of its board.
- * - "rat": a large trap with three nuts: to its left, straight on, and to its right.
- * - "lid": a single trap on the lid of a jam jar. The lid turns, a quarter after each `lidSeconds`.
- * - "giant": the trap of the finale with a whole cheese. It throws in all eight directions.
+ * - "rat": a large trap with three nuts: to its left, straight on, and to its right. It is heavy.
+ * - "lid": a trap on the lid of a jam jar. The lid spins and throws cheese all around, as a firework wheel.
+ * - "giant": the trap of the finale with a whole cheese. Only the mouse is heavy enough for it.
  */
 export const TRAP_KINDS = ["single", "twin", "rat", "lid", "giant"] as const;
 export type TrapKind = (typeof TRAP_KINDS)[number];
 
-/** A place in the table of a picture: the column from the left (0 to 8) and the row from the top (0 to 3). */
+/** A place in a table: the column from the left (0 to 8) and the row from the top. */
 export type TrapCell = { column: number; row: number };
-export type TrapStart = TrapCell & { kind: TrapKind; toward: Toward };
+/** `awake`: it wakes up in the field and hops after Seven. */
+export type TrapStart = TrapCell & { kind: TrapKind; toward: Toward; awake: boolean };
+/** Two crickets that march in this direction. */
+export type CricketStart = TrapCell & { toward: Toward };
 
-/** Crickets that run in after `at` seconds of their picture (`during`), or when the floor is clear (`after`). */
-export type CricketGroup = { at: number; side: 1 | -1; y: number; count: number };
-
-/** One picture: the traps and the jam jars on the floor, and the crickets. */
-export type TrapPicture = {
+/** The things of a table in text. */
+export type TrapTable = {
   traps: readonly TrapStart[];
   jars: readonly TrapCell[];
-  /** The player has this time to find the right trap. Then the traps that are left wake up. */
-  hold: number;
-  /** The crickets that come while the traps lie there: they set them off. */
-  during: readonly CricketGroup[];
-  /** The crickets that come for the crumbs when the floor is clear. They hop at Seven, and they leave the traps alone. */
-  after: readonly CricketGroup[];
-  /** The next picture comes so long after the floor is clear. */
-  rest: number;
+  crickets: readonly CricketStart[];
+  rows: number;
 };
 
-export type MousetrapGroup = { pictures: readonly TrapPicture[] };
-
-const KIND_OF: Record<string, TrapKind> = {
-  s: "single",
-  t: "twin",
-  r: "rat",
-  l: "lid",
-  g: "giant",
+/**
+ * Crickets that hop in after `at` seconds of their stretch, one behind the other: from a side at the height `place`, or from
+ * the top at the x `place`. They march straight on for `march` seconds. Then they hop at Seven, or to the next cheese.
+ */
+export type CricketGroup = {
+  at: number;
+  from: "left" | "right" | "top";
+  place: number;
+  count: number;
+  march: number;
 };
+
+/** The shadow of the paw comes after `at` seconds. It follows Seven, or it goes to the most traps. */
+export type PawStart = {
+  at: number;
+  aim: "seven" | "traps";
+  follow: number;
+  lock: number;
+  turn: number;
+};
+
+/** A part of the way: what falls on the floor at its start, and then the rows that come with the floor. */
+export type TrapStretch = {
+  /** The speed of the floor. */
+  speed: number;
+  falls: TrapTable;
+  rows: TrapTable;
+  crickets: readonly CricketGroup[];
+  paws: readonly PawStart[];
+};
+
+/**
+ * The finale: the floor stands still, and the paw comes `paws.length` times. Before each stroke, the next table of traps
+ * falls. After some strokes, the giant trap falls into the middle (`MOUSETRAPS.giant.after`). The last time, the mouse wants
+ * the cheese.
+ */
+export type TrapFinale = {
+  falls: readonly TrapTable[];
+  crickets: readonly CricketGroup[];
+  paws: readonly Omit<PawStart, "at" | "aim">[];
+};
+
+export type MousetrapGroup = { stretches: readonly TrapStretch[]; finale: TrapFinale };
+
+const KIND_OF: Record<string, TrapKind> = { s: "single", t: "twin", r: "rat", l: "lid" };
 const TOWARDS: Record<string, Toward> = { 1: 1, 2: 2, 3: 3, 4: 4, 6: 6, 7: 7, 8: 8, 9: 9 };
 
 /**
- * The traps and the jars of a small table in text: one line for each row. `s6` is a single trap to the right, `jj` is a
- * jar, and `..` is a free place.
+ * The things of a table in text, as the player sees them: the last line comes first. `s6` is a single trap to the right, `S6`
+ * is one that wakes up, `jj` is a jam jar, `c4` are two crickets that march to the left, and `..` is a free place.
  */
-export function floorOf(...rows: readonly string[]): Pick<TrapPicture, "traps" | "jars"> {
+export function tableOf(...lines: readonly string[]): TrapTable {
   const traps: TrapStart[] = [];
   const jars: TrapCell[] = [];
-  rows.forEach((line, row) => {
+  const crickets: CricketStart[] = [];
+  lines.forEach((line, row) => {
     line.split(" ").forEach((word, column) => {
-      const kind = KIND_OF[word.charAt(0)];
+      const letter = word.charAt(0);
+      const kind = KIND_OF[letter.toLowerCase()];
       const toward = TOWARDS[word.charAt(1)];
       if (word === "jj") jars.push({ column, row });
-      else if (kind !== undefined && toward !== undefined)
-        traps.push({ kind, toward, column, row });
+      else if (toward === undefined) return;
+      else if (letter === "c") crickets.push({ toward, column, row });
+      else if (kind !== undefined)
+        traps.push({ kind, toward, column, row, awake: letter !== letter.toLowerCase() });
     });
   });
-  return { traps, jars };
+  return { traps, jars, crickets, rows: lines.length };
 }
 
-/** The crickets of one side. */
-const thieves = (at: number, side: 1 | -1, y: number, count: number): CricketGroup => ({
-  ...{ at, side, y, count },
-});
+const NOTHING = tableOf();
+
+/** The arm comes from this side: 0 is from below, a quarter turn is from the right. */
+const FROM_RIGHT = Math.PI / 2;
+const FROM_TOP = Math.PI;
+const FROM_LEFT = -Math.PI / 2;
+
+/** Each 8 to 10 seconds, something new comes. */
+const STRETCHES: TrapStretch[] = [
+  // The lesson: a line of crickets comes down behind a trap. One stone, and the cheese bowls all of them over.
+  {
+    speed: 105,
+    falls: tableOf(
+      ".. .. .. .. .. .. .. .. ..",
+      ".. .. s9 .. s8 .. s7 .. ..",
+      ".. .. .. .. .. .. .. .. ..",
+    ),
+    rows: tableOf(
+      "s6 c4 c4 c4 .. s8 .. t8 ..",
+      ".. .. .. .. s9 .. .. .. s7",
+      ".. t8 .. s8 .. c6 c6 c6 s4",
+      "s9 .. .. .. .. .. s8 .. ..",
+      "s6 c4 c4 c4 .. s8 .. .. s7",
+      ".. .. s8 .. .. .. .. .. ..",
+    ),
+    crickets: [
+      { at: 0.1, from: "top", place: 0, count: 6, march: 2.2 },
+      { at: 2.8, from: "left", place: 300, count: 4, march: 2.6 },
+      { at: 5, from: "right", place: 120, count: 4, march: 2.6 },
+    ],
+    paws: [],
+  },
+  // The dominoes: whole rows go off one after the other. The twins and the rat traps spray nuts.
+  {
+    speed: 135,
+    falls: NOTHING,
+    rows: tableOf(
+      "s8 c2 .. s9 r8 s7 .. c2 s8",
+      ".. s9 .. .. .. .. .. s7 ..",
+      "s8 .. t8 .. c2 .. t8 .. s8",
+      ".. c2 .. .. c2 .. .. c2 ..",
+      "s8 s4 s4 s4 s4 s4 s4 s4 ..",
+      ".. .. c2 .. .. .. c2 .. ..",
+      "s9 .. .. .. r8 .. .. .. s7",
+      ".. t8 .. s8 .. s8 .. t8 ..",
+      ".. .. c2 .. c2 .. c2 .. ..",
+      ".. s6 s6 s6 s6 s6 s6 s6 s8",
+    ),
+    crickets: [
+      { at: 1.8, from: "right", place: 60, count: 5, march: 2.2 },
+      { at: 5.2, from: "left", place: 40, count: 6, march: 2.2 },
+    ],
+    paws: [],
+  },
+  // The paw of the mouse. First it wants cheese, far from Seven. Then it follows him: he leads it to the traps.
+  {
+    speed: 110,
+    falls: NOTHING,
+    rows: tableOf(
+      "s9 .. t8 .. s8 .. s8 .. s7",
+      ".. s8 .. s9 .. s7 .. t8 ..",
+      "s8 .. s9 .. r8 .. s7 .. s8",
+      ".. t8 s8 s9 .. s7 s8 t8 ..",
+      "s8 s9 .. .. s8 .. .. s7 s8",
+      "s8 .. t8 s9 .. s7 t8 .. s8",
+      ".. s9 s8 .. t8 .. s8 s7 ..",
+      ".. s8 s9 s7 .. s8 .. .. s7",
+      ".. s9 r8 s8 .. .. s8 t8 ..",
+    ),
+    crickets: [
+      { at: 1.2, from: "left", place: 300, count: 5, march: 1.2 },
+      { at: 4.6, from: "top", place: 420, count: 5, march: 1.6 },
+      { at: 7.4, from: "top", place: -420, count: 5, march: 1.6 },
+    ],
+    paws: [
+      { at: 0.9, aim: "traps", follow: 1.3, lock: 0.9, turn: FROM_LEFT + 0.35 },
+      { at: 4, aim: "seven", follow: 1.6, lock: 0.85, turn: FROM_RIGHT - 0.3 },
+      { at: 7, aim: "seven", follow: 1.4, lock: 0.8, turn: FROM_TOP + 0.4 },
+    ],
+  },
+  // The traps wake up and hunt Seven, and the lids of the jam jars spin as firework wheels. The jars throw the baits back.
+  {
+    speed: 130,
+    falls: NOTHING,
+    rows: tableOf(
+      "s9 .. .. S2 .. S2 .. .. s7",
+      ".. s8 c2 .. t8 .. c2 s8 ..",
+      ".. jj .. .. l8 .. .. jj ..",
+      "S2 .. s9 c2 .. c2 s7 .. S2",
+      ".. s8 .. .. .. .. .. s8 ..",
+      "s8 .. l8 .. t8 .. l8 .. s8",
+      ".. c2 .. .. jj .. .. c2 ..",
+      "s9 .. .. S2 .. S2 .. .. s7",
+      ".. s8 .. .. .. .. .. s8 ..",
+      ".. S2 .. s9 l8 s7 .. S2 ..",
+    ),
+    crickets: [
+      { at: 3, from: "right", place: 280, count: 5, march: 1.6 },
+      { at: 6.4, from: "left", place: 280, count: 5, march: 1.6 },
+    ],
+    paws: [{ at: 6.6, aim: "seven", follow: 1.4, lock: 0.8, turn: FROM_LEFT - 0.25 }],
+  },
+  // The carpet: the floor runs twice as fast, and it is full of traps. Through the middle of it!
+  {
+    speed: 255,
+    falls: NOTHING,
+    rows: tableOf(
+      ".. .. .. .. .. .. .. .. ..",
+      ".. .. .. .. .. .. .. .. ..",
+      "s8 s9 s8 t8 r8 t8 s8 s7 s8",
+      "s9 s8 s8 s9 s8 s7 s8 s8 s7",
+      "s8 s9 t8 s8 c2 s8 t8 s7 s8",
+      "s8 s8 s9 .. s8 .. s7 s8 s8",
+      "s9 t8 s8 s8 c2 s8 s8 t8 s7",
+      "s8 s9 .. s9 s8 s7 .. s7 s8",
+      "s8 s8 s8 c2 r8 c2 s8 s8 s8",
+      "s9 .. s9 s8 .. s8 s7 .. s7",
+      "s8 s8 c2 t8 s8 t8 c2 s8 s8",
+      "s8 s9 s8 .. s9 .. s8 s7 s8",
+      "s9 s8 s8 s8 .. s8 s8 s8 s7",
+      ".. s9 t8 .. s8 .. t8 s7 ..",
+      "s8 .. s8 s9 .. s7 s8 .. s8",
+      ".. s8 .. s8 .. s8 .. s8 ..",
+      "s9 .. .. .. .. .. .. .. s7",
+    ),
+    crickets: [],
+    paws: [],
+  },
+];
+
+const FINALE: TrapFinale = {
+  falls: [
+    tableOf(
+      "s9 .. s3 .. t8 .. s1 .. s7",
+      ".. s8 .. s9 .. s7 .. s8 ..",
+      "s8 .. s9 .. .. .. s7 .. s8",
+    ),
+    tableOf(
+      ".. s9 .. r8 .. r8 .. s7 ..",
+      "s9 .. s8 .. .. .. s8 .. s7",
+      ".. s8 .. .. s8 .. .. s8 ..",
+    ),
+    tableOf(
+      ".. l8 .. t8 .. t8 .. l8 ..",
+      "s9 .. .. .. .. .. .. .. s7",
+      ".. .. r8 .. .. .. r8 .. ..",
+    ),
+    tableOf(
+      "s8 s9 .. s9 .. s7 .. s7 s8",
+      ".. .. S2 .. .. .. S2 .. ..",
+      "s9 .. .. t8 .. t8 .. .. s7",
+    ),
+    tableOf(
+      "s9 t8 s8 s9 .. s7 s8 t8 s7",
+      "s8 .. s9 .. .. .. s7 .. s8",
+      ".. r8 .. s8 .. s8 .. r8 ..",
+    ),
+  ],
+  crickets: [
+    { at: 1.2, from: "left", place: 330, count: 5, march: 2 },
+    { at: 1.8, from: "right", place: 330, count: 5, march: 2 },
+    { at: 5.2, from: "top", place: 0, count: 5, march: 1.2 },
+    { at: 8.4, from: "left", place: -40, count: 4, march: 1.3 },
+    { at: 9, from: "right", place: -40, count: 4, march: 1.3 },
+    { at: 12, from: "top", place: -380, count: 5, march: 1.4 },
+    { at: 12, from: "top", place: 380, count: 5, march: 1.4 },
+  ],
+  paws: [
+    { follow: 1.1, lock: 0.75, turn: FROM_LEFT + 0.3 },
+    { follow: 1, lock: 0.7, turn: FROM_TOP - 0.35 },
+    { follow: 1.8, lock: 0.9, turn: FROM_RIGHT - 0.3 },
+    { follow: 1.6, lock: 0.85, turn: FROM_LEFT + 0.3 },
+    { follow: 1.6, lock: 0.85, turn: FROM_TOP + 0.3 },
+    { follow: 1.5, lock: 1, turn: FROM_RIGHT + 0.2 },
+  ],
+};
 
 export const MOUSETRAPS = {
-  pictures: [
-    // The lesson: a row as of dominoes. Shoot the first one.
-    {
-      ...floorOf(
-        ".. .. .. .. .. .. .. .. ..", //
-        ".. s6 s6 s6 s6 s6 s6 s6 ..",
-      ),
-      hold: 8.5,
-      during: [],
-      after: [thieves(0.2, 1, 60, 3), thieves(1.8, -1, -190, 2)],
-      rest: 3.4,
-    },
-    // A snake: its head is at the top left.
-    {
-      ...floorOf(
-        ".. s6 s6 s6 s6 s2 .. .. ..",
-        ".. .. s2 s4 s4 s4 .. .. ..",
-        ".. .. s6 s6 s6 s6 s9 .. ..",
-      ),
-      hold: 7,
-      during: [],
-      after: [thieves(0.2, -1, -230, 3), thieves(0.9, 1, 170, 3)],
-      rest: 3.4,
-    },
-    // The avalanche: the lonely trap at the side sets off the twins at the top, and the nuts rain down on the field.
-    {
-      ...floorOf(
-        "s6 .. .. .. t2 .. .. .. ..",
-        ".. .. .. t2 .. t2 .. .. ..",
-        ".. .. t2 .. t2 .. t2 .. ..",
-        ".. s2 .. s2 .. s2 .. s2 ..",
-      ),
-      hold: 7,
-      during: [],
-      after: [thieves(0.2, 1, 250, 3), thieves(0.8, -1, -190, 3), thieves(2.3, 1, -230, 2)],
-      rest: 3.5,
-    },
-    // The lid turns: only one of its four directions sets off all the others.
-    {
-      ...floorOf(
-        "s6 .. s6 .. s6 .. s8 .. s2", //
-        ".. .. .. .. .. .. .. .. ..",
-        ".. .. s7 .. l8 .. s9 .. s4",
-      ),
-      hold: 8.5,
-      during: [],
-      after: [thieves(0.2, 1, -230, 3), thieves(0.8, -1, 240, 4), thieves(1.6, -1, -180, 3)],
-      rest: 3.6,
-    },
-    // The jars are walls: the nuts need a way around them.
-    {
-      ...floorOf(
-        ".. s6 .. s2 jj .. s6 .. s2",
-        "s9 .. .. .. jj .. s8 .. ..",
-        ".. jj .. s6 .. s9 .. s1 s4",
-        "s8 .. .. .. .. jj s4 .. ..",
-      ),
-      hold: 8,
-      during: [thieves(5, 1, 280, 2)],
-      after: [thieves(0.2, 1, -200, 3), thieves(1.4, -1, 180, 4), thieves(2.6, -1, -230, 3)],
-      rest: 3.6,
-    },
-    // The thieves are there from the start: be faster, or shoot them first.
-    {
-      ...floorOf(
-        "s6 .. s2 .. t2 .. s2 .. s4",
-        ".. .. .. s1 .. s3 .. .. ..",
-        "s8 .. r8 .. .. .. r8 .. s8",
-        ".. .. .. .. s8 .. .. .. ..",
-      ),
-      hold: 7.5,
-      during: [thieves(2.2, -1, 330, 2), thieves(2.8, 1, 330, 2), thieves(4.8, -1, 200, 3)],
-      after: [thieves(0.2, -1, -180, 3), thieves(0.7, 1, 140, 4), thieves(2.2, 1, -240, 3)],
-      rest: 3.8,
-    },
-    // The finale: the floor is full.
-    {
-      ...floorOf(
-        "s8 t2 s4 s1 s3 s3 s4 t2 s9",
-        "s2 s3 s4 s4 .. s3 s6 s4 s1",
-        "r8 s8 s8 .. g8 .. s4 s8 r2",
-        "s6 s6 t6 s7 .. s4 t8 s9 s8",
-      ),
-      hold: 9,
-      during: [thieves(6, 1, 345, 2)],
-      after: [],
-      rest: 3.6,
-    },
-  ] satisfies TrapPicture[],
-  /** Two bulbs beside the traps: they hang still. */
-  lamps: {
-    kind: "bulb",
-    dark: 0.26,
-    places: [
-      { x: -742, y: 120 },
-      { x: 742, y: 120 },
-    ],
-  } satisfies LampPlan,
-  /**
-   * The table of a picture: the distance of its columns and rows, and the height of its first row. The score board at the
-   * top left must not cover a trap.
-   */
+  stretches: STRETCHES,
+  finale: FINALE,
+  /** The bulbs go with the floor. They are few: between the traps, many of them looked like things to shoot. */
+  lamps: { kind: "bulb", dark: 0.24, places: null, first: 1, gap: 620 } satisfies LampPlan,
+  /** The distance of the columns and rows of a table, and the height of the first row of one that falls. */
   grid: { wide: 160, high: 130, top: 312, columns: 9 },
+  /** The floor gets faster and slower by this in a second. */
+  floorChange: 170,
   /** The traps fall on the floor one after the other, and each one clacks as it lands. */
-  fall: { gap: 0.035, seconds: 0.42 },
-  /** The size of a trap for a stone and for a thrown thing. */
-  radius: { single: 42, twin: 42, lid: 46, rat: 52, giant: 74 } satisfies Record<TrapKind, number>,
+  fall: { gap: 0.03, seconds: 0.42 },
+  /** The size of a trap for a stone, for a bait and for another trap. */
+  radius: { single: 42, twin: 42, lid: 50, rat: 52, giant: 84 } satisfies Record<TrapKind, number>,
   jarRadius: 44,
-  /** The bar of a trap snaps, and after this time the bait flies. */
-  snapSeconds: 0.09,
-  /** A trap that snapped jumps, turns in the air and lies there with its bar shut. Then it is gone. */
-  spent: { jumpSeconds: 0.5, lieSeconds: 0.9 },
-  /** A trap that jumps still stops the stones for this time: a short burst does not set off the next one behind it. */
-  coverSeconds: 0.36,
-  /** What the stones of Seven set off in this time after the first trap of a chain belongs to the same chain. */
-  joinSeconds: 0.6,
-  thing: { speed: 760, radius: 15 },
-  lidSeconds: 1.05,
-  /** Before the traps wake up, they rattle for this time. Then one after the other begins to hop, each `gap` later. */
-  wake: { rattle: 1.3, gap: 0.3 },
-  hop: {
-    rest: 0.3,
-    seconds: 0.34,
-    long: 118,
-    /** It turns to Seven by at most this angle from straight down (in radians). */
-    most: 0.72,
+  /** The bar of a trap snaps, and after this time the bait and the trap fly. */
+  snapSeconds: 0.06,
+  /** Seven flies low over a trap: it clicks, and after this time it snaps. A fast Seven is gone then. */
+  clickSeconds: 0.3,
+  /** An open trap feels Seven at this distance from its middle, and it bites him at this distance. */
+  bite: 42,
+  /**
+   * A trap that snapped flies: `shot` by a stone, `more` for each further stone in the air, `bait` and `trap` by another
+   * thing, `buzz` after Seven flew over it, `caught` with a cricket in its bar, `paw` and `giant` by the mouse. `heavy`: a
+   * rat trap and a lid fly slower.
+   */
+  push: {
+    shot: 640,
+    more: 170,
+    bait: 250,
+    trap: 340,
+    buzz: 430,
+    caught: 150,
+    paw: 780,
+    giant: 900,
   },
-  /** An open trap catches Seven at this distance from its middle. */
-  bite: 40,
-  /** The next picture comes at the latest so long after the traps woke up. */
-  latest: 5.5,
+  heavy: 0.7,
+  /** In the air, it gets slower by this part in a second. It lands under the speed `lands`. */
+  flight: { most: 900, drag: 1.9, lands: 120, least: 0.34, sweeps: 130 },
+  /** A trap that landed lies there with its bar shut. Then it is gone. */
+  lieSeconds: 0.8,
+  /** A bait that comes down is slower: the player can dodge it. `bounces`: so often a jar throws it back. */
+  thing: { speed: 780, down: 470, radius: 15, bounces: 3 },
+  /** The lid spins: a wedge of cheese each `gap` seconds, with this turn (in radians) from one to the next. */
+  lid: { things: 14, gap: 0.085, turn: 0.82 },
+  /** A trap that wakes up rattles under this height for a moment. Then it hops. */
+  wake: { under: 330, rattle: 0.85 },
+  hop: {
+    rest: 0.26,
+    seconds: 0.34,
+    long: 132,
+    /** It turns to Seven by at most this angle from straight down (in radians). */
+    most: 0.85,
+  },
   cricket: {
     hop: 0.27,
     rest: 0.14,
     long: 112,
-    /** A hop of a cricket that the falling traps frighten. */
-    flee: 190,
     /** It nibbles at the cheese for this time, then it sets the trap off. */
     nibble: 0.85,
     gap: 66,
+    /** The crickets of a table march on for this time. */
+    march: 1.3,
+    /** In one hop, it turns to Seven by at most this angle (in radians). */
+    turn: 0.65,
+  },
+  /** The paw of the mouse, seen from above. */
+  paw: {
+    /** It hurts Seven and knocks the crickets out at this distance, and all traps at the distance `shock` fly up. */
+    radius: 112,
+    shock: 250,
+    /**
+     * Its shadow follows its aim: each second this many times its way, with at most this speed. From out of the field, it
+     * comes faster: it is there `there` seconds before it stops.
+     */
+    chase: { rate: 3.2, speed: 820, there: 0.45 },
+    fromOut: 1000,
+    /** It hits at most this far from the middle of the field: the player always sees the whole mark. */
+    most: { x: 670, y: 320 },
+    hurtSeconds: 0.08,
+    lieSeconds: 0.42,
+    liftSeconds: 0.35,
+  },
+  giant: {
+    x: 0,
+    y: 130,
+    /** It falls longer than the other traps. */
+    fall: 0.75,
+    /** The paw is in the giant trap at this distance. */
+    reach: 165,
+    /** The first stroke of the finale begins after this time, and a next one after this time. */
+    first: 1,
+    pause: 0.3,
+    /** It falls after so many strokes, and the next stroke begins after this time. */
+    after: 2,
+    look: 1.1,
+    /** The mouse shakes its paw, then it pulls the trap away. */
+    shakeSeconds: 0.95,
+    pullSpeed: 1500,
+    /** The wave that sets off all that is left runs this fast. */
+    waveSpeed: 1150,
   },
   /**
-   * The grains: one for each third trap of a chain, `full` for a full chain, and `finale` for the last one (no other
-   * thing takes these). Each second shot cricket gives one, and each cricket that a thrown bait knocks out `caught`.
+   * The chain: each snap and each cricket that a trap or a bait knocks out counts. It ends when nothing happens for
+   * `seconds`. Each `great` links, words and a shower of crumbs come.
    */
-  pollen: { every: 3, full: 5, finale: 14, shot: 1, caught: 2 },
-  /** A full chain: its words show for this time. */
-  wordSeconds: 1.9,
-  hintSeconds: 6,
-  /** After the last picture, the crumbs fall, and the level ends. */
-  endSeconds: 3.2,
+  chain: { seconds: 1.5, great: 25 },
+  /**
+   * The grains: one for each `every`th link of the chain, and `great` for each great chain. `lured`: the paw in the giant
+   * trap, if Seven led it there. `cheese`: if the mouse went there alone. No other thing takes the grains of `lured`. The others
+   * come evenly: at each time, only the part of the level that is over is open, and `early` more.
+   */
+  pollen: { every: 3, great: 4, lured: 20, cheese: 8, early: 0.1 },
+  /** The words of a great chain show for this time. */
+  wordSeconds: 1.6,
+  hintSeconds: 4.5,
+  /** After the giant trap snapped, the crumbs fall, and the level ends. */
+  endSeconds: 2.7,
 };
 
 /** A house cricket. */
 export const CRICKET = { radius: 25, hitPoints: 76 };
 
-/** All pollen of the level: the traps give about a third of it, the full chains a half, the crickets the rest. */
+/** All pollen of the level: the chain gives most of it, the giant trap a fifth. */
 export const MOUSETRAPS_POLLEN = 100;

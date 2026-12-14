@@ -94,7 +94,7 @@ export function flyCork(
   );
   const enemy = state.enemies[index];
   if (enemy === undefined) return true;
-  const { power, size } = blastOf(state.player);
+  const { power, size } = blastOf(state.player, "cork");
   const blow = damage * power;
   simOf(enemy.kind).push?.(enemy, shot, blow, events);
   if (hurt(state, enemy, damageOf(enemy, "blast", blow), events)) state.enemies.splice(index, 1);

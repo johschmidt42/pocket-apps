@@ -10,7 +10,7 @@ import {
   PRIMARY_WEAPONS,
   SPECIAL_WEAPONS,
 } from "./content/weapons.ts";
-import { upgradesSchema } from "./content/upgrades.ts";
+import { powersSchema, upgradesSchema } from "./content/upgrades.ts";
 import { forksSchema, waysSchema } from "./content/forks.ts";
 import { slotsSchema } from "./content/slots.ts";
 import { TALISMANS } from "./content/talismans.ts";
@@ -39,7 +39,8 @@ import { FRAME_LIMITS } from "./content/frame-limits.ts";
  *   of its levels, and the steps of the upgrades of the workshop that the player bought (`content/upgrades.ts`), and the
  *   spots of Seven: they stay from level to level, and the player buys more in the workshop, and the ways of the forks
  *   of the "Kernspucker" that he uses (`forks`, with the coating of his stones and the attachment on his barrel), all ways that he owns with their steps (`ways`, `content/forks.ts`), his
- *   special weapons and his talismans (`content/slots.ts`: what he owns, what he carries, and the places), and `shelf`: the
+ *   special weapons and his talismans (`content/slots.ts`: what he owns, what he carries, and the places), `powers`: the steps of
+ *   each special weapon, and `shelf`: the
  *   talismans that the game dealt for the workshop that he visits now (null: none open, `dealTalismans()`), and
  *   `earned`: the grains that he earned in each level, by its id. A level gives its pollen only one time.
  * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if the game is muted (the key M).
@@ -66,6 +67,7 @@ const campaignSchema = z.object({
   forks: forksSchema,
   ways: waysSchema,
   specials: slotsSchema(z.enum(SPECIAL_WEAPONS)),
+  powers: powersSchema,
   talismans: slotsSchema(z.enum(TALISMANS)),
   shelf: z.array(z.enum(TALISMANS)).nullable(),
   earned: z.record(z.string(), count),

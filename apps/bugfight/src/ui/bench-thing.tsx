@@ -28,6 +28,10 @@ const TAGS: Record<ThingLook, string> = {
   aside: "bg-[#33200f] text-[#e9dcc0]/85",
 };
 
+/** The ribbon or the button over the tag. */
+const RIBBON =
+  "absolute bottom-full left-1/2 mb-[-0.15cqw] -translate-x-1/2 rounded-t-[0.5cqw] leading-tight font-bold whitespace-nowrap shadow-[0_0.1cqw_0.3cqw_rgb(0_0_0/0.5)]";
+
 /** The steps of a thing: a full light for each step that Seven has, an empty one for sale here, a lock for later ones. */
 function StepLights({ steps: { has, here, all }, small }: { steps: Steps; small: boolean }) {
   return (
@@ -56,7 +60,8 @@ function StepLights({ steps: { has, here, all }, small }: { steps: Steps; small:
 /**
  * One thing on the workbench: a round button over the thing in the picture (`render/workbench-view.ts`), and a tag of
  * paper on a thread under it with its name, its steps and one line about its state (`children`). What the thing does
- * stands in the bubble of the workbench while the pointer is on it.
+ * stands in the bubble of the workbench while the pointer is on it. A thing that Seven owns and does not use has a button "Use"
+ * at the place of the ribbon "In use" (`onUse`): a click on the thing itself buys its next step.
  */
 export function BenchThing({
   place,
@@ -67,6 +72,7 @@ export function BenchThing({
   used = false,
   small = false,
   onPick,
+  onUse = null,
   onPoint,
   children,
 }: {
@@ -78,10 +84,12 @@ export function BenchThing({
   steps?: Steps | null;
   /** Seven uses the thing now: the green ribbon "In use" stands over the tag. It is the one sign for it on the whole bench. */
   used?: boolean;
-  /** True where the rows lie near to each other (`topped`): the tag is a little smaller. */
+  /** True where the things lie near to each other (`full`, `layered` and the gear): the tag is a little smaller. */
   small?: boolean;
   /** The click, or null: the player cannot have the thing now. */
   onPick: (() => void) | null;
+  /** The click on the button "Use" over the tag, or null without it. `label`: its name for a screen reader. */
+  onUse?: { label: string; pick: () => void } | null;
   /** The pointer or the focus is on the thing (true), or it leaves. */
   onPoint: (on: boolean) => void;
   children: ReactNode;
@@ -116,28 +124,39 @@ export function BenchThing({
         )}
       />
       <div
-        aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute top-full left-1/2 flex w-max -translate-x-1/2 flex-col items-center rounded-[0.4cqw] text-center leading-tight font-bold whitespace-nowrap shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]",
-          small
-            ? "-mt-[0.7cqw] gap-[0.2cqw] px-[0.5cqw] py-[0.25cqw] text-[0.95cqw]"
-            : "gap-[0.28cqw] px-[0.6cqw] py-[0.35cqw] text-[1.05cqw]",
-          TAGS[look],
+          "pointer-events-none absolute top-full left-1/2 w-max -translate-x-1/2",
+          small ? "-mt-[0.7cqw]" : "",
         )}
       >
-        <span
+        <div
+          aria-hidden="true"
           className={cn(
-            ACTION_FONT,
-            "-skew-x-6 leading-none italic",
-            small ? "text-[1.1cqw]" : "text-[1.2cqw]",
+            "flex flex-col items-center rounded-[0.4cqw] text-center leading-tight font-bold whitespace-nowrap shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]",
+            small
+              ? "gap-[0.2cqw] px-[0.5cqw] py-[0.25cqw] text-[0.95cqw]"
+              : "gap-[0.28cqw] px-[0.6cqw] py-[0.35cqw] text-[1.05cqw]",
+            TAGS[look],
           )}
         >
-          {name}
-        </span>
-        {used && (
           <span
             className={cn(
-              "absolute bottom-full left-1/2 mb-[-0.15cqw] flex -translate-x-1/2 items-center gap-[0.25cqw] rounded-t-[0.5cqw] bg-[#2f7d23] text-white shadow-[0_0.1cqw_0.3cqw_rgb(0_0_0/0.5)]",
+              ACTION_FONT,
+              "-skew-x-6 leading-none italic",
+              small ? "text-[1.1cqw]" : "text-[1.2cqw]",
+            )}
+          >
+            {name}
+          </span>
+          {steps !== null && <StepLights steps={steps} small={small} />}
+          {children}
+        </div>
+        {used && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              RIBBON,
+              "flex items-center gap-[0.25cqw] bg-[#2f7d23] text-white",
               small ? "px-[0.6cqw] text-[0.82cqw]" : "px-[0.8cqw] py-[0.12cqw] text-[0.95cqw]",
             )}
           >
@@ -145,8 +164,19 @@ export function BenchThing({
             {texts.worn}
           </span>
         )}
-        {steps !== null && <StepLights steps={steps} small={small} />}
-        {children}
+        {onUse !== null && (
+          <Button
+            aria-label={onUse.label}
+            onClick={onUse.pick}
+            className={cn(
+              RIBBON,
+              "pointer-events-auto h-auto rounded-b-none bg-[#ffd84a] py-[0.12cqw] text-[#2a1405] hover:bg-[#ffe694] pointer-coarse:h-8",
+              small ? "px-[0.7cqw] text-[0.85cqw]" : "px-[0.9cqw] text-[0.95cqw]",
+            )}
+          >
+            {texts.wear}
+          </Button>
+        )}
       </div>
     </li>
   );

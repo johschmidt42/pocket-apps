@@ -37,13 +37,10 @@ function StepCard({
   step: { step, price },
   value,
   has,
-  only,
 }: {
   step: CatalogStep;
   value: string | undefined;
   has: boolean;
-  /** The thing has only one step: then its number says nothing. */
-  only: boolean;
 }) {
   const texts = useTexts();
   return (
@@ -57,13 +54,11 @@ function StepCard({
         {has ? (
           <span className="flex items-center gap-[0.2cqw] text-[#9fe07a]">
             <Check aria-hidden="true" className="size-[1cqw] stroke-[3.5]" />
-            {only ? texts.catalogOwned : texts.catalogStep(step)}
-            {!only && <span className="sr-only">{texts.catalogOwned}</span>}
+            {texts.catalogStep(step)}
+            <span className="sr-only">{texts.catalogOwned}</span>
           </span>
         ) : (
-          <span className="text-[#e6d2ad]">
-            {only ? texts.catalogNew : texts.catalogStep(step)}
-          </span>
+          <span className="text-[#e6d2ad]">{texts.catalogStep(step)}</span>
         )}
         <span className="text-[#ffd83a]">
           {price === 0 ? texts.catalogFree : texts.pollenPrice(price)}
@@ -147,7 +142,6 @@ export function CatalogTable({ groups }: { groups: readonly CatalogGroup[] }) {
                               step={step}
                               value={row.values[index]}
                               has={row.has >= step.step}
-                              only={row.steps.length === 1}
                             />
                           ) : null,
                         )}

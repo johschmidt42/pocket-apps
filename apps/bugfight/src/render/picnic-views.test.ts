@@ -180,4 +180,13 @@ describe("the numbers of a chain", () => {
     expect(seen(numbers.object)).toBe(0);
     numbers.dispose();
   });
+
+  it("paint a long chain without end, and keep only the last pictures", () => {
+    const numbers = createChainNumbers();
+    for (let count = 2; count < 120; count++) numbers.show(1, count, 0, 0);
+    numbers.show(1, 118, 0, 0);
+    numbers.update(0.1);
+    expect(seen(numbers.object)).toBe(1);
+    numbers.dispose();
+  });
 });

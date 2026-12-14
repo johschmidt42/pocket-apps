@@ -9,7 +9,7 @@ import type { Player, Seed } from "./state.ts";
 
 /**
  * The crank for one tick. While the gun fires, it gets to its full speed. In a pause or
- * with an empty drum, it slowly runs down, as a flywheel does: after a reload, it still has more than half of its speed.
+ * with an empty drum, it slowly runs down, as a flywheel does: after a reload, it still has a part of its speed.
  * Without the crank, nothing changes.
  */
 export function turnCrank(player: Player, fires: boolean): void {

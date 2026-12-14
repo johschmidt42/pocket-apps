@@ -15,10 +15,11 @@ import {
   WAY_STEP_PRICES,
 } from "./forks.ts";
 import { TALISMAN_PRICES, TALISMANS } from "./talismans.ts";
-import { NO_UPGRADES, UPGRADE_NAMES, UPGRADES } from "./upgrades.ts";
+import { NO_UPGRADES, POWER_PRICES, UPGRADE_NAMES, UPGRADES } from "./upgrades.ts";
 import {
   canBuy,
   offersIn,
+  openChoiceIn,
   openForkIn,
   priceFor,
   progressAfterBuy,
@@ -36,9 +37,10 @@ import type { CampaignProgress } from "../schema.ts";
 /** A workshop of an early chapter: two steps of the strength, one step of the ways, one place for a special weapon. */
 const EARLY: Shop = {
   stock: {
-    upgrades: { strength: 2, magazine: 1, blast: 1, charges: 0 },
+    upgrades: { strength: 2, magazine: 1, charges: 0 },
     waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0 },
-    specials: ["silk"],
+    specials: ["rocket", "silk"],
+    powerSteps: 1,
     specialPlaces: 1,
     talismans: ["pouch", "acorn"],
     talismanPlaces: 2,
@@ -51,17 +53,21 @@ const FORK: Shop = { ...EARLY, fork: STONE_FORK };
 /** A workshop of a later chapter: one more step of each thing, and the second place. */
 const LATE: Shop = {
   stock: {
-    upgrades: { strength: 3, magazine: 2, blast: 2, charges: 1 },
+    upgrades: { strength: 3, magazine: 2, charges: 1 },
     waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0, top: 0 },
-    specials: ["silk"],
+    specials: ["rocket", "silk"],
+    powerSteps: 2,
     specialPlaces: 2,
     talismans: ["amber"],
     talismanPlaces: 2,
   },
 };
 
+/** Seven took the rocket in the workshop of the tutorial. */
+const ROCKET: CampaignProgress["specials"] = { owned: ["rocket"], worn: ["rocket"], places: 1 };
 const progressWith = (part: Partial<CampaignProgress>): CampaignProgress => ({
   ...NEW_PROGRESS,
+  specials: ROCKET,
   ...part,
 });
 
@@ -99,7 +105,7 @@ describe("the offers of a workshop", () => {
     expect(offersIn(EARLY, progress).map(({ item }) => item)).toEqual([
       "strength",
       "magazine",
-      "blast",
+      "rocket",
       "silk",
       "pouch",
       "acorn",
@@ -120,16 +126,30 @@ describe("the offers of a workshop", () => {
   });
 
   it("tell a step that a later chapter sells from a thing that is at its end", () => {
-    const some = progressWith({ upgrades: { strength: 2, magazine: 2, blast: 0, charges: 0 } });
+    const some = progressWith({ upgrades: { strength: 2, magazine: 2, charges: 0 } });
     expect(stateOf(EARLY, some, "strength")).toEqual({ kind: "most" });
     expect(stateOf(LATE, some, "strength")).toMatchObject({ kind: "price", price: 300 });
     expect(stateOf(LATE, some, "magazine")).toEqual({ kind: "most" });
-    const full = progressWith({ upgrades: { strength: 5, magazine: 4, blast: 3, charges: 2 } });
+    const full = progressWith({ upgrades: { strength: 5, magazine: 4, charges: 2 } });
     for (const name of UPGRADE_NAMES) {
       expect(stateOf(LATE, full, name)).toEqual({ kind: "all" });
     }
     const strength = offersIn(EARLY, some).find(({ item }) => item === "strength");
     expect(strength?.steps).toEqual({ has: 2, here: 2, all: 5 });
+  });
+
+  it("come in the tutorial after a gift: the rocket or the silk bomb for free, and then only spots", () => {
+    const gift: Shop = { ...SPOTS, gift: true };
+    const guest = { ...NEW_PROGRESS, spots: 5, pollen: 30 };
+    expect(openChoiceIn(gift, guest)).toEqual(["rocket", "silk"]);
+    expect(progressAfterBuy(gift, guest, "spot")).toBe(guest);
+    const chosen = progressAfterBuy(gift, guest, "silk");
+    expect(chosen).toEqual({
+      ...guest,
+      specials: { owned: ["silk"], worn: ["silk"], places: 1 },
+    });
+    expect(openChoiceIn(gift, chosen)).toBeNull();
+    expect(progressAfterBuy(gift, chosen, "spot").spots).toBe(6);
   });
 
   it("are only spots in the tutorial", () => {
@@ -151,17 +171,34 @@ describe("the offers of a workshop", () => {
   });
 
   it("have the second place for a special weapon only after Seven has two of them", () => {
-    expect(stateOf(LATE, NEW_PROGRESS, "special-place")).toBeUndefined();
+    expect(stateOf(LATE, progressWith({}), "special-place")).toBeUndefined();
     const specials = { owned: ["rocket" as const, "silk" as const], worn: [], places: 1 };
     const both = progressWith({ specials });
-    expect(stateOf(LATE, both, "silk")).toEqual({ kind: "owned", worn: false });
     expect(stateOf(LATE, both, "special-place")).toMatchObject({ price: SPECIAL_PLACE_PRICE });
     expect(
       stateOf(LATE, progressWith({ specials: { ...specials, places: 2 } }), "special-place"),
     ).toEqual({ kind: "all" });
-    // Chapter 1 sells no second place: the silk bomb stays there as bought.
-    expect(stateOf(EARLY, both, "silk")).toEqual({ kind: "owned", worn: false });
+    // Chapter 1 sells no second place.
     expect(stateOf(EARLY, both, "special-place")).toBeUndefined();
+  });
+
+  it("sell the power of each special weapon as its next steps", () => {
+    const steps = (shop: Shop, progress: CampaignProgress) =>
+      offersIn(shop, progress).find(({ item }) => item === "rocket");
+    expect(steps(EARLY, progressWith({ pollen: 500 }))).toEqual({
+      item: "rocket",
+      steps: { has: 1, here: 2, all: 4 },
+      state: { kind: "price", price: POWER_PRICES[0], missing: 0 },
+    });
+    const strong = progressWith({ pollen: 500, powers: { rocket: 1 } });
+    expect(steps(EARLY, strong)?.state).toEqual({ kind: "most" });
+    expect(steps(LATE, strong)?.state).toMatchObject({ price: POWER_PRICES[1] });
+    expect(steps(LATE, progressWith({ powers: { rocket: 3 } }))?.state).toEqual({ kind: "all" });
+    // The steps of the rocket do not count for the silk bomb.
+    expect(stateOf(EARLY, strong, "silk")).toMatchObject({ price: SPECIAL_PRICES.silk });
+    const bought = progressAfterBuy(LATE, strong, "rocket");
+    expect(bought).toMatchObject({ pollen: 500 - 200, powers: { rocket: 2 }, specials: ROCKET });
+    expect(progressAfterBuy(LATE, strong, "silk").powers).toEqual({ rocket: 1 });
   });
 
   it("tell the talisman that Seven wears from one that he only owns", () => {
@@ -316,7 +353,7 @@ describe("the workshops of chapter 4", () => {
     shelf: ["pearl", "airbell"],
     forks: { core: "pierce", coat: "none", barrel: "double", drum: "refill", top: "none" },
     ways: { pierce: 3, double: 2, refill: 1 },
-    upgrades: { strength: 4, magazine: 3, blast: 2, charges: 1 },
+    upgrades: { strength: 4, magazine: 3, charges: 1 },
   });
 
   it("have the fork of the coating: the way goes on top of his stones", () => {

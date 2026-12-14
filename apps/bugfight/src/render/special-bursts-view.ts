@@ -54,7 +54,7 @@ export function createSpecialBurstsView(): SpecialBurstsView {
         for (const kind of SPECIAL_WEAPONS) {
           if (event.type !== burstTypeOf(kind)) continue;
           const picture = lookOf(kind).add(event.x, event.y);
-          // The look moves its group: the upgrade "blast" makes it larger around its middle.
+          // The look moves its group: the power of the weapon makes it larger around its middle.
           const holder = new Group();
           holder.position.copy(picture.group.position);
           holder.scale.setScalar(event.size);

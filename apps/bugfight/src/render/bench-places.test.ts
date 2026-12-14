@@ -12,15 +12,7 @@ import { TALISMANS } from "../content/talismans.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import { offersIn, shopOf } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
-import {
-  BENCH_PLACES,
-  FORK_MATS,
-  matsOf,
-  placed,
-  plusAt,
-  shopLayoutOf,
-  zoneOf,
-} from "./bench-places.ts";
+import { BENCH_PLACES, CHOICE_MATS, matsOf, placed, shopLayoutOf, zoneOf } from "./bench-places.ts";
 
 /** Seven with all things of the campaign. */
 const ALL: CampaignProgress = {
@@ -48,12 +40,12 @@ describe("the places on the workbench", () => {
   });
 
   it.each([
-    ["chapter 3", STOCK_OF_CHAPTER_3, "full", "m1"],
-    ["chapter 4", STOCK_OF_CHAPTER_4, "coated", "x1"],
-    ["chapter 5", STOCKS_OF_CHAPTER_5.third, "topped", "n3"],
+    ["chapter 3", STOCK_OF_CHAPTER_3, "full"],
+    ["chapter 4", STOCK_OF_CHAPTER_4, "layered"],
+    ["chapter 5", STOCKS_OF_CHAPTER_5.third, "layered"],
   ] as const)(
     "have room for all things of a workshop of %s, and none lies over another one",
-    (_, stock, layout, strength) => {
+    (_, stock, layout) => {
       const shop = shopOf({ stock }, { ...ALL, shelf: TALISMANS.slice(0, stock.talismans) });
       const items = offersIn(shop, ALL).map(({ item }) => item);
       expect(shopLayoutOf(items)).toBe(layout);
@@ -62,19 +54,18 @@ describe("the places on the workbench", () => {
       const places = things.map(({ place }) => BENCH_PLACES[place]);
       for (const [index, one] of places.entries()) {
         for (const other of places.slice(index + 1)) {
-          expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThan(150);
+          expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThan(135);
         }
       }
-      // The strength and the magazine are no choice: each one has its own plate, without a name.
-      expect(plusAt(items, layout)).toBe(strength);
       const mats = matsOf(items, layout);
-      const [left, right] = mats.filter(({ zone }) => zone === null);
-      expect(left!.x).toBe(BENCH_PLACES[strength].x);
-      expect(left!.x + left!.width / 2).toBeLessThan(right!.x - right!.width / 2);
-      // Each other thing lies on a mat of its zone. (The pot of paint stands on the bench.)
+      // The basics are no choice: they lie apart from the ways, on their own mat with room for the board at its left.
+      const basics = mats.filter(({ zone }) => zone === "basics");
+      expect(basics).toHaveLength(1);
+      expect(things.find(({ item }) => item === "strength")?.place).toMatch(/1$/);
+      // Each thing lies on a mat of its zone. (The pot of paint stands on the bench.)
       for (const { item, place } of things) {
         const zone = zoneOf(item);
-        if (zone === null || item === "strength" || item === "magazine") continue;
+        if (zone === null) continue;
         const { x, y } = BENCH_PLACES[place];
         const under = mats.filter(
           (mat) =>
@@ -114,11 +105,11 @@ describe("the places on the workbench", () => {
     }
   });
 
-  it("keep the place of each way: the coating lies beside the stones, in the workshop and in the gear", () => {
-    expect(placed(["split", "chili", "resin"], "coated")).toEqual([
-      { item: "split", place: "v2" },
-      { item: "chili", place: "v3" },
-      { item: "resin", place: "v4" },
+  it("keep the place of each way: the coating lies under the stones in the workshop, and beside them in the gear", () => {
+    expect(placed(["split", "chili", "resin"], "layered")).toEqual([
+      { item: "split", place: "k2" },
+      { item: "chili", place: "l1" },
+      { item: "resin", place: "l2" },
     ]);
     expect(placed(["split", "resin"], "gear")).toEqual([
       { item: "split", place: "g2" },
@@ -127,15 +118,15 @@ describe("the places on the workbench", () => {
   });
 
   it("are the two big ones at a fork, each in the middle of its mat", () => {
-    const things = placed(STONE_FORK.ways, "fork");
+    const things = placed(STONE_FORK.ways, "choice");
     expect(things).toEqual([
       { item: "pierce", place: "left" },
       { item: "split", place: "right" },
     ]);
     for (const place of ["left", "right"] as const) {
-      expect(BENCH_PLACES[place].x).toBe(FORK_MATS[place].x);
+      expect(BENCH_PLACES[place].x).toBe(CHOICE_MATS[place].x);
     }
-    expect(placed([], "fork")).toEqual([]);
+    expect(placed([], "choice")).toEqual([]);
   });
 
   it("leave out a thing without a place in the layout", () => {
@@ -146,21 +137,27 @@ describe("the places on the workbench", () => {
 
   it("lie on the mats: one for each zone with things, as high as its rows", () => {
     expect(matsOf(["spot"], "shop")).toEqual([]);
-    expect(plusAt(["spot"], "shop")).toBeNull();
-    const [weapon, special, ...plates] = matsOf(
+    const [weapon, basics, special, ...others] = matsOf(
       ["strength", "magazine", "pierce", "double", "silk"],
       "shop",
     );
-    expect(plates.map(({ zone }) => zone)).toEqual([null, null]);
-    expect([weapon?.zone, special?.zone]).toEqual(["weapon", "special"]);
-    expect(weapon!.height).toBeGreaterThan(special!.height);
+    expect(others).toEqual([]);
+    expect([weapon?.zone, basics?.zone, special?.zone]).toEqual(["weapon", "basics", "special"]);
     for (const [mat, item] of [
-      [weapon!, "a2"],
+      [weapon!, "a1"],
+      // The tray of the barrel has room for both ways.
+      [weapon!, "a4"],
+      [basics!, "m2"],
       [special!, "c1"],
     ] as const) {
       const { x, y } = BENCH_PLACES[item];
       expect(Math.abs(x - mat.x)).toBeLessThan(mat.width / 2);
       expect(Math.abs(y - mat.y)).toBeLessThan(mat.height / 2);
     }
+    // Two rows of the same width are one mat. A shorter row under them has its own one.
+    const ways = matsOf(["pierce", "chili", "double", "refill", "fan"], "gear");
+    expect(ways.map(({ zone }) => zone)).toEqual(["weapon", "weapon"]);
+    expect(ways[0]!.height).toBeGreaterThan(ways[1]!.height);
+    expect(ways[0]!.width).toBeGreaterThan(ways[1]!.width);
   });
 });

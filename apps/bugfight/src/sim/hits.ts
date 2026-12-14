@@ -4,7 +4,7 @@ import { hazardOf } from "./hazards.ts";
 import { tongueHurts } from "./frog.ts";
 import { stormHurts } from "./storm.ts";
 import { candlesHurt } from "./candles.ts";
-import { trapsHurt } from "./mousetraps.ts";
+import { trapsHurt } from "./trap-hits.ts";
 import { swatterHurts } from "./swatter.ts";
 import { pearlHurts } from "./pearl.ts";
 import { isLessonRunning } from "./lesson.ts";
@@ -25,7 +25,7 @@ import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropClumps, dropLoot } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import { isRushing, isShielded } from "./drops.ts";
-import { makeSafe, passSafeTick } from "./airbell.ts";
+import { makeSafe } from "./airbell.ts";
 import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
@@ -480,7 +480,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const { player } = state;
   if (state.over !== null) return;
   if (player.safeTicks > 0) {
-    passSafeTick(state, events);
+    player.safeTicks -= 1;
     return;
   }
   if (player.immortal) return;
@@ -554,7 +554,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // water pearl that burst.
   const hazard =
     swatterHurts(state) || tongueHurts(state) || stormHurts(state) || pearlHurts(state);
-  // An open mousetrap, and the dark when no candle burns.
+  // An open mousetrap or the paw of the mouse, and the dark when no candle burns.
   const cellar = trapsHurt(state) || candlesHurt(state);
   const others =
     blast || stink || fall || jet || spout || silk || dust || bosses || hazard || cellar;

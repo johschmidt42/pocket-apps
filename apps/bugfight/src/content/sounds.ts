@@ -259,6 +259,17 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "pawSlam",
+  "mouseSqueak",
+  "giantSnap",
+  "giantLands",
+  "pawSniff",
+  "clearedTitle",
+  "bonusShield",
+  "bonusFlower",
+  "clearedPerfect",
+  "centipedeHeap",
+  "centipedeRattle",
   "deathwatchKnock",
   "deathwatchAnswer",
   "deathwatchOut",
@@ -707,6 +718,8 @@ export const SOUND_NAMES = [
   "harvestmanBreak",
   "harvestmanTwitch",
   "centipedeTrail",
+  "centipedeWalk",
+  "centipedeGnaw",
   "ironRollLoop",
   "millipedeCrawl",
   "centipedeDeath",
@@ -735,13 +748,13 @@ export const SOUND_NAMES = [
   "musicCellarVault",
   "musicAntnest",
   "musicAntnestDeep",
-  "musicAntnestAlarm",
+  "musicAntnestHollow",
   "musicPicnic",
   "musicPicnicDusk",
   "musicPicnicWasps",
   "musicForest",
   "musicForestDeep",
-  "musicForestWild",
+  "musicForestBreeze",
   "musicCave",
   "musicNight",
   "musicBoss",
@@ -1186,38 +1199,6 @@ const HIT: Sound = {
   gap: 0.12,
 };
 
-/** The pollen from code, "Shimmer": a soft tone that glides up, with a little sparkle. */
-const POLLEN: Sound = {
-  layers: [
-    {
-      kind: "tone",
-      wave: "sine",
-      from: 880,
-      to: 1760,
-      glide: 0.12,
-      start: 0,
-      attack: 0.01,
-      decay: 0.2,
-      gain: 0.2,
-      vibrato: { rate: 14, depth: 25 },
-    },
-    {
-      kind: "noise",
-      filter: "highpass",
-      from: 7000,
-      to: 9000,
-      q: 0.7,
-      start: 0,
-      attack: 0.01,
-      decay: 0.18,
-      gain: 0.06,
-    },
-  ],
-  variation: { ...OFTEN, pitch: 0.06 },
-  volume: 2.27,
-  gap: 0.15,
-};
-
 /**
  * All sounds with their candidates. The volume of each sound sets its loudness in the mix: the measured maximum
  * momentary loudness of a play, in LUFS, is in the comment. A soft sound of many (a seed that hits) is about -45, the
@@ -1234,7 +1215,8 @@ export const SOUNDS = {
   // A loop: a quarter of the volume of the first try (-12 dB, the wish of the player, two times).
   sevenWings: takes("loop-sevenWings", [0.045, 0.048], 2.4), // -56
   silkBurst: takes("silkBurst", [0.62, 0.71, 0.7], 0.9), // -28
-  pollen: codeAndTakes(POLLEN, "pollen", [0.29, 0.29, 0.29]), // -36
+  // Each play picks one of the five takes (the user, 2026-12-14: the old glide from the code did not fit).
+  pollen: { a: anyTake("pollenPick", [0.57, 0.57, 0.57, 0.57, 0.57], 0.15) }, // -36.5
   // The old sound of a weapon capsule: now a purchase in the workshop.
   upgradeBought: takes("capsule", [0.42, 0.44, 0.41], 0.9), // -31
   // Seven and his talismans (66.0): his acorn cap flies off, he gets a new color or a spot, he puts on a thing that he owns.
@@ -1515,7 +1497,7 @@ export const SOUNDS = {
   musicAntnest: music("loop-musicAntnestDark-1", 48.082, 0.21), // -34 integrated (darker: it should sound a little threatening)
   // The variations after the workshops of the chapter (see `FIGHT_VARIATIONS`): the same tempo, other instruments.
   musicAntnestDeep: music("loop-musicAntnestDeep-2", 48.082, 0.18), // -34 integrated
-  musicAntnestAlarm: music("loop-musicAntnestAlarm-2", 48.082, 0.22), // -34 integrated
+  musicAntnestHollow: music("loop-musicAntnestHollow-2", 48.082, 0.26), // -34 integrated
   musicPicnic: music("loop-musicPicnic-2", 48.082, 0.16), // -34 integrated
   musicPondStorm: music("loop-musicPondStorm-1", 48.082, 0.18), // -34 integrated
   musicPondNight: music("loop-musicPondNight-2", 48.082, 0.17), // -34 integrated
@@ -1523,7 +1505,7 @@ export const SOUNDS = {
   musicPicnicWasps: music("loop-musicPicnicWasps-1", 48.082, 0.16), // -34 integrated
   musicForest: music("loop-musicForest-1", 48.082, 0.16), // -34 integrated
   musicForestDeep: music("loop-musicForestDeep-1", 48.082, 0.14), // -34 integrated
-  musicForestWild: music("loop-musicForestWild-2", 48.082, 0.13), // -34 integrated
+  musicForestBreeze: music("loop-musicForestBreeze-1", 48.082, 0.25), // -34 integrated
   musicCave: music("loop-musicCaveDark-1", 48.082, 0.3), // -34 integrated (darker: it should sound a little threatening)
   musicNight: music("loop-musicNightDark-1", 48.082, 0.23), // -34 integrated (darker: it should sound a little threatening)
   // The music of the fight with each boss (musicBoss: the big caterpillar). In its last phases it plays faster.
@@ -1531,8 +1513,9 @@ export const SOUNDS = {
   musicBossBullet: music("loop-musicBossBullet-2", 48.082, 0.2), // -32 integrated
   musicBossSeed: music("loop-musicBossSeed-2", 48.082, 0.23), // -32 integrated
   musicBossQueen: music("loop-musicBossQueen-1", 48.082, 0.29), // -32 integrated
-  musicBossCutter: music("loop-musicBossCutter-2", 48.082, 0.22), // -32 integrated
-  musicBossCentipede: music("loop-musicBossCentipede-1", 48.082, 0.32), // -32 integrated
+  musicBossCutter: music("loop-musicBossShears-3", 48.082, 0.35), // -32 integrated
+  // The old piece of the giant leafcutter (the user, 2026-12-14: great, but it fits the centipede better).
+  musicBossCentipede: music("loop-musicBossCutter-2", 48.082, 0.22), // -32 integrated
   musicBossStag: music("loop-musicBossStag-3", 48.082, 0.2), // -32 integrated
   musicBossFly: music("loop-musicBossFly-2", 48.082, 0.19), // -32 integrated
   musicBossHarvestman: music("loop-musicBossHarvestman-1", 48.082, 0.21), // -32 integrated
@@ -1653,6 +1636,17 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  pawSlam: takes("pawSlam", [4.06, 3.38, 10.7], 0.5), // -21
+  mouseSqueak: takes("mouseSqueak", [1.14, 1.06, 1.04], 0.5), // -23
+  giantSnap: takes("giantSnap", [2.94, 2.12, 2.84], 1), // -19
+  giantLands: takes("giantLands", [3.04, 2.41, 3.26], 1), // -21
+  pawSniff: takes("pawSniff", [0.58, 0.6, 0.59], 0.5), // -28
+  clearedTitle: takes("clearedTitle", [1.28, 1.44, 1.71], 0.5), // -24
+  bonusShield: takes("bonusShield", [1.48, 1.56, 0.84], 0.5), // -26
+  bonusFlower: takes("bonusFlower", [0.64, 0.95, 1.37], 0.5), // -28
+  clearedPerfect: takes("clearedPerfect", [1.27, 1.51, 0.98], 1), // -24
+  centipedeHeap: takes("centipedeHeap", [0.68, 0.7], 1), // -28
+  centipedeRattle: takes("centipedeRattle", [0.51, 0.46], 0.8), // -31
   deathwatchKnock: takes("deathwatchKnock", [0.58, 0.55, 0.54], 0.08), // -32
   deathwatchAnswer: takes("deathwatchAnswer", [0.37, 0.41], 0.5), // -32
   deathwatchOut: takes("deathwatchOut", [0.63, 0.72], 0.3), // -31
@@ -2101,6 +2095,8 @@ export const SOUNDS = {
   harvestmanBreak: takes("harvestmanBreak", [1.6, 1.24], 0.2), // -26
   harvestmanTwitch: takes("harvestmanTwitch", [0.26, 0.27], 0.1), // -38
   centipedeTrail: { a: loopFile("loop-centipedeTrail-1", 4, 0.6) }, // -33, a loop
+  centipedeWalk: { a: loopFile("loop-centipedeWalk-1", 5.4, 0.73) }, // -35, a loop
+  centipedeGnaw: { a: loopFile("loop-centipedeGnaw-2", 3.4, 0.68) }, // -36, a loop
   ironRollLoop: { a: loopFile("loop-ironRollLoop-1", 5.4, 0.54) }, // -34, a loop
   millipedeCrawl: { a: loopFile("loop-millipedeCrawl-1", 5.4, 0.27) }, // -40, a loop
   centipedeDeath: takes("centipedeDeath", [0.73, 0.74], 2.2), // -26

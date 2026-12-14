@@ -40,7 +40,7 @@ const timeOf = (state: GameState): string => `${(state.tick / TICKS_PER_SECOND).
 
 /** What Seven has: the same words at the start of each game and after each purchase. */
 function kitOf(progress: CampaignProgress): string {
-  const { pollen, spots, upgrades, forks, ways, specials, talismans } = progress;
+  const { pollen, spots, upgrades, powers, forks, ways, specials, talismans } = progress;
   const wayOf = (way: string) => {
     const step = Object.entries(ways).find(([name]) => name === way)?.[1];
     return step === undefined ? way : `${way} ${String(step)}`;
@@ -54,7 +54,7 @@ function kitOf(progress: CampaignProgress): string {
     `barrel ${wayOf(forks.barrel)}`,
     `drum ${wayOf(forks.drum)}`,
     `top ${wayOf(forks.top)}`,
-    `special ${specials.worn.join(" and ")}`,
+    `special ${specials.worn.length === 0 ? "none" : specials.worn.map((one) => `${one} +${String(powers[one] ?? 0)}`).join(" and ")}`,
     `talisman ${talismans.worn.length === 0 ? "none" : talismans.worn.join(" and ")}`,
   ].join(", ");
 }

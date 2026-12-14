@@ -119,7 +119,7 @@ import { equip, fullCharges, magazineOfPlayer } from "../sim/upgrades.ts";
 import { LEAST_SPOTS } from "../content/upgrades.ts";
 import { FORK_WAYS, NO_FORKS, withWay, WAY_STEPS } from "../content/forks.ts";
 import {
-  FIRST_SPECIALS,
+  NO_SPECIALS,
   gearOf,
   progressAfterPick,
   type Gear,
@@ -130,7 +130,7 @@ import { TALISMAN, TALISMANS, type Talisman } from "../content/talismans.ts";
 import {
   dealTalismans,
   offersIn,
-  openForkIn,
+  openChoiceIn,
   shopOf,
   progressAfterBuy,
   priceFor,
@@ -776,11 +776,11 @@ export function createGame(
   /** The weapons of a game: the choices of the setup and the gas, or the weapons of the campaign. */
   const weaponsOfGame = () => (mode === "campaign" ? CAMPAIGN_WEAPONS : { primary, gas: true });
   /**
-   * The gear of Seven in a level of the campaign. A lesson teaches the chestnut rocket: he has it alone there, also when
-   * he plays the lesson again with another special weapon.
+   * The gear of Seven in a level of the campaign. A lesson teaches both first special weapons: he carries them there, also
+   * when he plays the lesson again with his own one.
    */
   const gearOfLevel = (): Gear =>
-    level?.kind === "lesson" ? { ...progress, specials: FIRST_SPECIALS } : progress;
+    level?.kind === "lesson" ? { ...progress, specials: NO_SPECIALS } : progress;
   /** Each game starts with the primary weapon, or with the gas of the option. */
   const startWeapon = (): WeaponName =>
     options.weapon === "spray" ? "spray" : weaponsOfGame().primary;
@@ -1160,10 +1160,10 @@ export function createGame(
     round.fight === "boss"
       ? BOSS_KINDS[round.boss]
       : (rolled[shownWave] ?? []).flatMap((choice) => KINDS_OF[choice]);
-  /** The things on the bench of a workshop: first the two ways of its fork, then all offers. */
+  /** The things on the bench of a workshop: first the two things of its choice, then all offers. */
   const benchOf = (shop: Shop): Pick<Workbench, "layout" | "items"> => {
-    const fork = openForkIn(shop, progress);
-    if (fork !== null) return { layout: "fork", items: fork.ways };
+    const choice = openChoiceIn(shop, progress);
+    if (choice !== null) return { layout: "choice", items: choice };
     const items = offersIn(shop, progress).map(({ item }) => item);
     return { layout: shopLayoutOf(items), items };
   };
@@ -1418,7 +1418,7 @@ export function createGame(
     },
     skipTutorial() {
       if (screen !== "campaign" || !canSkipTutorial(progress)) return;
-      progress = progressAfterSkip(progress);
+      progress = progressAfterSkip(progress, () => random(shelfDice));
       unlockPending = true;
       level = nextLevel(progress) ?? level;
       replayAsked = false;
@@ -1445,8 +1445,8 @@ export function createGame(
       publish();
     },
     openGear() {
-      // At a fork, the player chooses his way first.
-      if (level?.kind === "workshop" && screen === "workshop" && openForkIn(level, progress))
+      // At a choice, the player takes one of the two things first.
+      if (level?.kind === "workshop" && screen === "workshop" && openChoiceIn(level, progress))
         return;
       gearFrom = screen;
       workbenchHover = null;
@@ -1466,7 +1466,7 @@ export function createGame(
     },
     paint(color) {
       if (screen !== "workshop" || level?.kind !== "workshop") return;
-      if (openForkIn(level, progress) !== null) return;
+      if (openChoiceIn(level, progress) !== null) return;
       const price = priceFor(progress, PAINT_PRICE);
       if (color === sevenColor || progress.pollen < price) return;
       const next = { ...progress, pollen: progress.pollen - price };
@@ -1483,7 +1483,7 @@ export function createGame(
       if (
         screen !== "workshop" ||
         level?.kind !== "workshop" ||
-        openForkIn(level, progress) !== null
+        openChoiceIn(level, progress) !== null
       )
         return;
       workbenchHover = null;

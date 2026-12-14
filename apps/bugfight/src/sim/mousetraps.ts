@@ -1,53 +1,41 @@
-import { LAMPS } from "../content/lamps.ts";
 import {
   MOUSETRAPS,
   type CricketGroup,
   type MousetrapGroup,
-  type TrapPicture,
+  type TrapTable,
 } from "../content/mousetraps.ts";
-import type { Jar, Trap, TrapChain, TrapFloor } from "./cellar-hazards-state.ts";
-import { addCrickets, dropCrumbs, isCricketGone, isFed, knockCrickets } from "./crickets.ts";
+import type { Jar, Paw, Trap, TrapFloor } from "./cellar-hazards-state.ts";
+import { addCricket, addCrickets, isCricketGone, isFed, knockCrickets } from "./crickets.ts";
 import { clamp } from "./curves.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { distanceOf } from "./geometry.ts";
-import { sendPollen, isPollenFlying } from "./loot.ts";
-import type { Cricket, Drop, GameState } from "./state.ts";
-import { cellPlace, isOpen, throwsOf, towardAfter, wayOf } from "./trap-chains.ts";
+import { isPollenFlying, sendPollen } from "./loot.ts";
+import { openGrains } from "./pollen-budget.ts";
+import { addPaw, movePaw } from "./mouse-paw.ts";
+import type { Cricket, GameState } from "./state.ts";
+import { tickChain, trapFloorOf, wayOfStretch } from "./trap-chain.ts";
+import { addTrap, isGone, moveTrap, snap, throwBait } from "./traps.ts";
+import { cellPlace, columnPlace, isOpen, throwsOf, wayFrom, wayOf } from "./trap-ways.ts";
 
-// The mousetraps ("Die Mausefallen"): a hazard level in the pantry of the cellar. Pictures of open traps fall on the floor.
-// A trap that something touches snaps and flings its bait away, and the bait sets off the next trap: a chain. The traps
-// that are left wake up and hop at Seven. See `MOUSETRAPS` in `content/mousetraps.ts`.
+// The mousetraps ("Die Mausefallen"): a hazard level in the pantry of the cellar. The floor runs under Seven and brings rows
+// of open traps and lines of crickets. What snaps flies, and it sets off the next things: a chain. At the end, the floor
+// stands still, and Seven leads the paw of the mouse onto the giant trap. See `MOUSETRAPS` in `content/mousetraps.ts`.
 
-/** The seconds since the level started. */
-export function trapSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
+/** A row comes in this far over the top edge. */
+const OVER = FIELD.height / 2 + 80;
 
-/** The first state of the level: the first picture comes in a moment. */
+/** The first state of the level: the first stretch is next. */
 export function firstTrapFloor(): TrapFloor {
   return {
-    ...{ picture: -1, phase: "rest", ticks: 0, left: ticksOf(1) },
-    ...{
-      traps: [],
-      jars: [],
-      chains: 0,
-      thieves: [],
-      wordTicks: 0,
-      full: 0,
-      burst: null,
-      bitten: false,
-    },
+    ...{ phase: "run", stretch: -1, ticks: 0, speed: 0, travelled: 0, way: 0, rows: 0 },
+    ...{ strokes: 0, thieves: [], traps: [], jars: [], paws: [], pause: 0 },
+    ...{ chain: null, chains: 0, longest: 0, wordTicks: 0, bitten: false },
   };
 }
 
-/** The floor of the level, or null in other levels. */
-export function trapFloorOf(state: GameState): TrapFloor | null {
-  return state.wave.mousetraps === undefined ? null : state.attacks.cricket;
-}
-
-/** True until the crumbs of the last picture fell and Seven has his pollen. */
+/** True until the crumbs of the giant trap fell and Seven has his pollen. */
 export function areTrapsThere(state: GameState): boolean {
   const floor = trapFloorOf(state);
   if (floor === null) return false;
@@ -56,448 +44,241 @@ export function areTrapsThere(state: GameState): boolean {
   );
 }
 
-/** The part of the level that is over, from 0 to 1: by its pictures. */
-export function trapPart(state: GameState): number {
+/** The hint of the level now, or null. */
+export function trapHint(
+  state: GameState,
+): "greatchain" | "gianttrap" | "paw" | "mousetraps" | null {
   const floor = trapFloorOf(state);
-  const { pictures = [] } = state.wave.mousetraps ?? {};
-  if (floor === null) return 0;
-  if (floor.phase === "end") return 1;
-  const hold = pictures[floor.picture]?.hold ?? 1;
-  const local = {
-    set: 0.65 * Math.min((floor.ticks * TICK_SECONDS) / hold, 1),
-    loose: 0.65 + 0.2 * Math.min((floor.ticks * TICK_SECONDS) / MOUSETRAPS.latest, 1),
-    rest: 0.85,
-  }[floor.phase];
-  return clamp((floor.picture + local) / pictures.length, 0, 1);
+  if (floor === null || floor.phase === "end") return null;
+  const seconds = floor.ticks / TICKS_PER_SECOND;
+  if (floor.phase === "finale")
+    return floor.traps.some(({ kind }) => kind === "giant") ? "gianttrap" : null;
+  if (floor.wordTicks > 0) return "greatchain";
+  const firstPaw = state.wave.mousetraps?.stretches.findIndex(({ paws }) => paws.length > 0);
+  if (floor.stretch === firstPaw && seconds < MOUSETRAPS.hintSeconds) return "paw";
+  return floor.stretch <= 0 && seconds < MOUSETRAPS.hintSeconds ? "mousetraps" : null;
 }
 
-/** True in the first seconds of the level: its hint shows. */
-export function showsTrapHint(state: GameState): boolean {
-  return trapFloorOf(state) !== null && trapSeconds(state) < MOUSETRAPS.hintSeconds;
+/** The place in the field from which a table of rows comes in: its last line first. */
+function layRow(state: GameState, table: TrapTable, row: number, y: number): void {
+  for (const trap of table.traps)
+    if (trap.row === row) addTrap(state, trap, { x: columnPlace(trap.column), y }, null);
+  for (const jar of table.jars) {
+    if (jar.row !== row) continue;
+    const x = columnPlace(jar.column);
+    state.attacks.cricket.jars.push({ id: state.nextId, x, y, prevX: x, prevY: y });
+    state.nextId += 1;
+  }
+  for (const cricket of table.crickets) {
+    if (cricket.row !== row) continue;
+    const way = wayOf(cricket.toward);
+    const aim = Math.atan2(way.y, way.x);
+    // Two of them, one behind the other. They march when the player sees them.
+    for (const side of [-1, 1])
+      addCricket(
+        state,
+        { x: columnPlace(cricket.column) + way.x * side * 34, y: y + way.y * side * 34 },
+        aim,
+        ticksOf(MOUSETRAPS.cricket.march),
+      );
+  }
 }
 
-/** True for a moment after a full chain: its words show. */
-export function showsFullChain(state: GameState): boolean {
-  return state.attacks.cricket.wordTicks > 0;
-}
-
-/** The direction in which a trap throws now. A lid turns, until it wakes up. */
-export function towardNow(trap: Trap) {
-  return towardAfter(trap, trap.floorTicks * TICK_SECONDS);
-}
-
-/** How far a trap is in its hop: from 0 (it starts) to 1 (it landed, and it rests). */
-export function hopPart({ phase, ticks }: Trap): number {
-  return phase === "hopping" ? Math.min((ticks * TICK_SECONDS) / MOUSETRAPS.hop.seconds, 1) : 1;
-}
-
-/** A trap snaps: it belongs to the chain, and its bait flies in a moment. */
-function snap(state: GameState, trap: Trap, chain: TrapChain, events: SimEvent[]): void {
-  const { pollen } = MOUSETRAPS;
-  Object.assign(trap, { phase: "snapped", ticks: 0, chain });
-  chain.length += 1;
-  if (trap.picture === chain.picture) chain.traps += 1;
-  const { x, y, kind } = trap;
-  events.push({ type: "trap-snap", x, y, kind, number: chain.length });
-  if (chain.shot && chain.length > 1)
-    events.push({ type: "trap-chain", x, y, chain: chain.id, number: chain.length });
-  if (chain.shot && chain.length % pollen.every === 0) dropCrumbs(state, trap, 1);
-  praise(state, trap, chain, events);
-}
-
-/** A chain of one shot that took all traps of its picture: the bonus. */
-function praise(state: GameState, { x, y }: Point, chain: TrapChain, events: SimEvent[]): void {
-  const floor = state.attacks.cricket;
-  const { pictures = [] } = state.wave.mousetraps ?? {};
-  const count = pictures[chain.picture]?.traps.length ?? Infinity;
-  if (!chain.shot || chain.traps < count) return;
-  const finale = chain.picture === pictures.length - 1;
-  const { full, finale: most } = MOUSETRAPS.pollen;
-  floor.wordTicks = ticksOf(MOUSETRAPS.wordSeconds);
-  floor.full += 1;
-  sendPollen(state, x, y, finale ? most : full);
-  events.push({ type: "trap-full", x, y, count, finale });
-}
-
-/** A new chain. `shot`: a weapon of Seven starts it. */
-function newChain(floor: TrapFloor, shot: boolean): TrapChain {
-  floor.chains += 1;
-  return { id: floor.chains, length: 0, picture: floor.picture, traps: 0, shot };
+/** A table of traps falls on the floor, one trap after the other, from the left to the right. */
+function dropTable(state: GameState, { traps }: TrapTable): void {
+  for (const trap of traps)
+    addTrap(
+      state,
+      trap,
+      cellPlace(trap),
+      ticksOf((trap.column * 2 + trap.row) * MOUSETRAPS.fall.gap),
+    );
 }
 
 /**
- * The chain of a weapon of Seven. The stones of one burst are one shot: what they set off in the first moment of a chain
- * belongs to it. Else a player who holds the fire key down gets no full chain.
- */
-function shotChain(state: GameState, floor: TrapFloor): TrapChain {
-  const { burst } = floor;
-  const joins = ticksOf(MOUSETRAPS.joinSeconds);
-  if (burst?.chain.picture === floor.picture && state.tick - burst.tick <= joins)
-    return burst.chain;
-  const chain = newChain(floor, true);
-  floor.burst = { chain, tick: state.tick };
-  return chain;
-}
-
-/** The bait of a trap flies away: one thing in each of its directions. */
-function fling(state: GameState, trap: Trap): void {
-  const { speed, radius } = MOUSETRAPS.thing;
-  const { x, y, kind, chain } = trap;
-  if (chain === null) return;
-  for (const toward of throwsOf(kind, towardNow(trap))) {
-    const way = wayOf(toward);
-    state.drops.push({
-      ...{ x, y, prevX: x, prevY: y },
-      speedX: way.x * speed,
-      speedY: way.y * speed,
-      radius,
-      look: kind === "twin" || kind === "rat" ? "nut" : "cheese",
-      thrown: chain,
-    });
-  }
-}
-
-/** Lays the next picture: its traps and jars fall one after the other, from the left to the right. */
-function lay(state: GameState, floor: TrapFloor, { traps, jars, during }: TrapPicture): void {
-  const { gap } = MOUSETRAPS.fall;
-  const delayOf = (column: number, row: number) => ticksOf((column * 2 + row) * gap);
-  for (const { kind, toward, column, row } of traps) {
-    const { x, y } = cellPlace({ column, row });
-    floor.traps.push({
-      ...{ id: state.nextId, kind, toward, picture: floor.picture, phase: "falling", ticks: 0 },
-      ...{ x, y, prevX: x, prevY: y, fromX: x, fromY: y, toX: x, toY: y },
-      ...{ delay: delayOf(column, row), floorTicks: 0, chain: null },
-    });
-    state.nextId += 1;
-  }
-  for (const { column, row } of jars) {
-    const { x, y } = cellPlace({ column, row });
-    floor.jars.push({
-      id: state.nextId,
-      x,
-      y,
-      ticks: 0,
-      delay: delayOf(column, row),
-      leaving: null,
-    });
-    state.nextId += 1;
-  }
-  floor.thieves.push(...during.map((group) => waitingThieves(group, true)));
-}
-
-const waitingThieves = (group: CricketGroup, hungry: boolean) => ({
-  left: ticksOf(group.at),
-  group,
-  hungry,
-});
-
-/** The traps that can still do something: they are open, or their bait flies soon. */
-const isActive = (trap: Trap) => trap.phase !== "spent";
-
-/**
- * The level for one tick (`startAttacks` of the kind "cricket"): the pictures come and go, the traps fall, wake up and hop,
- * and the crickets run in.
+ * The level for one tick (`startAttacks` of the kind "cricket"): the floor runs, the rows, the crickets and the paw come,
+ * and all traps move.
  */
 export function trapsPlay(
   state: GameState,
   _free: Cricket[],
-  { pictures }: MousetrapGroup,
+  group: MousetrapGroup,
   events: SimEvent[],
 ): void {
   const floor = state.attacks.cricket;
   floor.ticks += 1;
-  floor.wordTicks = Math.max(floor.wordTicks - 1, 0);
-  for (const trap of floor.traps) moveTrap(state, trap, events);
-  for (const jar of floor.jars) moveJar(jar, events);
+  tickChain(state);
+  if (state.over === null) direct(state, floor, group, events);
+  const wanted = floor.phase === "run" ? (group.stretches[floor.stretch]?.speed ?? 0) : 0;
+  const change = MOUSETRAPS.floorChange * TICK_SECONDS * (wanted === 0 ? 1.6 : 1);
+  floor.speed += clamp(wanted - floor.speed, -change, change);
+  const way = floor.speed * TICK_SECONDS;
+  floor.travelled += way;
+  floor.way += way;
+  for (const trap of floor.traps) moveTrap(state, trap, way, events);
   floor.traps = floor.traps.filter((trap) => !isGone(trap));
-  floor.jars = floor.jars.filter(({ leaving }) => leaving === null || leaving < ticksOf(0.6));
+  for (const jar of floor.jars) moveJar(jar, way);
+  floor.jars = floor.jars.filter(({ y }) => y > -OVER);
+  floor.paws = floor.paws.filter((paw) => movePaw(state, paw, events));
+  const caught = floor.paws.find(({ phase }) => phase === "caught");
+  if (caught !== undefined) holdPaw(state, floor, caught);
   state.enemies = state.enemies.filter(
     (enemy) => enemy.kind !== "cricket" || !isCricketGone(enemy),
   );
-  if (state.over !== null) return;
-  for (const thieves of floor.thieves) thieves.left -= 1;
-  for (const { left, group, hungry } of floor.thieves)
-    if (left <= 0) addCrickets(state, group, hungry, events);
-  floor.thieves = floor.thieves.filter(({ left }) => left > 0);
   catchThieves(state, floor, events);
-  direct(state, floor, pictures, events);
 }
 
-/** A cricket that nibbled long enough sets its trap off: the trap catches it, and the bait flies. */
-function catchThieves(state: GameState, floor: TrapFloor, events: SimEvent[]): void {
-  state.enemies = state.enemies.filter((enemy) => {
-    if (enemy.kind !== "cricket" || !isFed(enemy)) return true;
-    const trap = floor.traps.find(({ id }) => id === enemy.trap);
-    if (trap === undefined || !isOpen(trap)) return true;
-    const { id, kind, x, y } = enemy;
-    events.push({ type: "enemy-died", id, kind, x, y });
-    dropCrumbs(state, enemy, MOUSETRAPS.pollen.shot);
-    snap(state, trap, newChain(floor, false), events);
-    return false;
-  });
+function moveJar(jar: Jar, way: number): void {
+  jar.prevX = jar.x;
+  jar.prevY = jar.y;
+  jar.y -= way;
 }
 
-function setPhase(floor: TrapFloor, phase: TrapFloor["phase"]): void {
-  floor.phase = phase;
-  floor.ticks = 0;
-}
-
-/** Goes on to the next part of the level when its time is there. */
+/** Brings what comes now: the next stretch, the rows, the crickets and the paw. */
 function direct(
   state: GameState,
   floor: TrapFloor,
-  pictures: readonly TrapPicture[],
+  { stretches, finale }: MousetrapGroup,
   events: SimEvent[],
 ): void {
-  const picture = pictures[floor.picture];
-  const last = floor.picture === pictures.length - 1;
-  const busy = floor.traps.some(isActive) || state.drops.some(({ thrown }) => thrown !== undefined);
+  const seconds = floor.ticks * TICK_SECONDS;
   switch (floor.phase) {
-    case "rest": {
-      floor.left -= 1;
-      if (floor.left > 0) return;
-      const next = pictures[floor.picture + 1];
-      if (next === undefined) {
-        // The last crickets of the level go first.
-        if (floor.thieves.length === 0 && state.enemies.length === 0) setPhase(floor, "end");
+    case "run": {
+      const now = stretches[floor.stretch];
+      if (now === undefined || floor.way >= wayOfStretch(now)) {
+        const next = stretches[floor.stretch + 1];
+        const rest = now === undefined ? 0 : floor.way - wayOfStretch(now);
+        Object.assign(floor, { ticks: 0, rows: 0, way: rest, strokes: 0 });
+        if (next === undefined) {
+          startFinale(state, floor, finale);
+          return;
+        }
+        floor.stretch += 1;
+        floor.thieves = next.crickets;
+        dropTable(state, next.falls);
         return;
       }
-      floor.picture += 1;
-      setPhase(floor, "set");
-      lay(state, floor, next);
-      return;
-    }
-    case "set":
-      if (!busy) clear(state, picture, events);
-      else if (floor.ticks * TICK_SECONDS >= (picture?.hold ?? 0)) {
-        setPhase(floor, "loose");
-        wake(floor, events);
+      const { high } = MOUSETRAPS.grid;
+      while (floor.rows < now.rows.rows && floor.way >= floor.rows * high) {
+        const row = now.rows.rows - 1 - floor.rows;
+        layRow(state, now.rows, row, OVER - (floor.way - floor.rows * high));
+        floor.rows += 1;
       }
-      return;
-    case "loose":
-      if (!busy || (!last && floor.ticks * TICK_SECONDS >= MOUSETRAPS.latest))
-        clear(state, picture, events);
-      return;
-    case "end":
-      return;
-  }
-}
-
-/** The picture is over: its jars go, the crickets come for the crumbs, and the next picture comes after a rest. */
-function clear(state: GameState, picture: TrapPicture | undefined, events: SimEvent[]): void {
-  const floor = state.attacks.cricket;
-  setPhase(floor, "rest");
-  floor.left = ticksOf(picture?.rest ?? 0);
-  floor.thieves.push(...(picture?.after ?? []).map((group) => waitingThieves(group, false)));
-  for (const jar of floor.jars) jar.leaving ??= 0;
-  // The thieves that are left want no trap of the next picture.
-  for (const enemy of state.enemies) if (enemy.kind === "cricket") enemy.hungry = false;
-  events.push({ type: "traps-clear" });
-}
-
-/** The traps that are left rattle, and then one after the other hops: the lowest one first. */
-function wake(floor: TrapFloor, events: SimEvent[]): void {
-  const { rattle, gap } = MOUSETRAPS.wake;
-  const left = floor.traps.filter(isOpen).toSorted((one, other) => one.y - other.y);
-  left.forEach((trap, index) => {
-    Object.assign(trap, { phase: "rattling", ticks: 0, delay: ticksOf(rattle + index * gap) });
-  });
-  const first = left[0];
-  if (first !== undefined) events.push({ type: "traps-wake", x: first.x, y: first.y });
-}
-
-/** True for a trap that lay there long enough after its jump, or that hopped out of the field. */
-function isGone({ phase, ticks, y }: Trap): boolean {
-  const { jumpSeconds, lieSeconds } = MOUSETRAPS.spent;
-  return (
-    (phase === "spent" && ticks >= ticksOf(jumpSeconds + lieSeconds)) ||
-    (phase === "hopping" && y < -FIELD.height / 2 - 60)
-  );
-}
-
-/** Moves a trap for one tick. */
-function moveTrap(state: GameState, trap: Trap, events: SimEvent[]): void {
-  trap.prevX = trap.x;
-  trap.prevY = trap.y;
-  trap.ticks += 1;
-  switch (trap.phase) {
-    case "falling":
-      if (trap.ticks < trap.delay + ticksOf(MOUSETRAPS.fall.seconds)) return;
-      Object.assign(trap, { phase: "lying", ticks: 0 });
-      events.push({ type: "trap-lands", x: trap.x, y: trap.y });
-      return;
-    case "lying":
-      trap.floorTicks += 1;
-      if (trap.kind === "lid" && trap.floorTicks % ticksOf(MOUSETRAPS.lidSeconds) === 0)
-        events.push({ type: "lid-turns", x: trap.x, y: trap.y });
-      return;
-    case "rattling":
-      if (trap.ticks >= trap.delay) hop(state, trap, events);
-      return;
-    case "hopping": {
-      const part = hopPart(trap);
-      trap.x = trap.fromX + (trap.toX - trap.fromX) * part;
-      trap.y = trap.fromY + (trap.toY - trap.fromY) * part;
-      if (trap.ticks >= ticksOf(MOUSETRAPS.hop.seconds + MOUSETRAPS.hop.rest))
-        hop(state, trap, events);
+      bringCrickets(state, floor, seconds, events);
+      const paw = now.paws[floor.strokes];
+      if (paw === undefined || paw.at > seconds) return;
+      floor.strokes += 1;
+      addPaw(state, { ...paw, aim: paw.aim === "seven" ? "seven" : mostTraps(floor) });
       return;
     }
-    case "snapped":
-      if (trap.ticks < ticksOf(MOUSETRAPS.snapSeconds)) return;
-      fling(state, trap);
-      Object.assign(trap, { phase: "spent", ticks: 0 });
+    case "finale": {
+      bringCrickets(state, floor, seconds, events);
+      if (floor.paws.length > 0) return;
+      floor.pause -= 1;
+      if (floor.pause > 0) return;
+      const paw = finale.paws[floor.strokes];
+      if (paw === undefined) return;
+      const { x, y, after, look, pause } = MOUSETRAPS.giant;
+      if (floor.strokes === after && !floor.traps.some(({ kind }) => kind === "giant")) {
+        addTrap(state, { kind: "giant", toward: 8, awake: false }, { x, y }, 0);
+        floor.pause = ticksOf(look);
+        return;
+      }
+      floor.strokes += 1;
+      floor.pause = ticksOf(pause);
+      // The last time, the mouse cannot resist the cheese.
+      const last = floor.strokes === finale.paws.length;
+      addPaw(state, { ...paw, aim: last ? { x, y } : "seven" });
+      const next = finale.falls[floor.strokes];
+      if (next !== undefined) dropTable(state, next);
       return;
-    case "spent":
+    }
+    case "end":
+      endLevel(state, floor, seconds, events);
       return;
   }
 }
 
-/** A trap starts its next hop: down the field, and a little to Seven. */
-function hop(state: GameState, trap: Trap, events: SimEvent[]): void {
-  const { long, most } = MOUSETRAPS.hop;
-  const { player } = state;
-  const below = trap.y - player.y;
-  const angle = below < 30 ? 0 : clamp(Math.atan2(player.x - trap.x, below), -most, most);
-  const side = FIELD.width / 2 - 40;
-  Object.assign(trap, {
-    ...{ phase: "hopping", ticks: 0, fromX: trap.x, fromY: trap.y },
-    // It hops where its board points: a shot flings its bait that way, to Seven.
-    toward: angle < -0.35 ? 1 : angle > 0.35 ? 3 : 2,
-    kind: trap.kind === "lid" ? "single" : trap.kind,
-    toX: clamp(trap.x + Math.sin(angle) * long, -side, side),
-    toY: trap.y - Math.cos(angle) * long,
-  });
-  events.push({ type: "trap-hops", x: trap.x, y: trap.y });
+function bringCrickets(
+  state: GameState,
+  floor: TrapFloor,
+  seconds: number,
+  events: SimEvent[],
+): void {
+  const here = (group: CricketGroup) => group.at <= seconds;
+  for (const group of floor.thieves) if (here(group)) addCrickets(state, group, events);
+  floor.thieves = floor.thieves.filter((group) => !here(group));
 }
 
-function moveJar(jar: Jar, events: SimEvent[]): void {
-  jar.ticks += 1;
-  if (jar.leaving !== null) jar.leaving += 1;
-  if (jar.ticks === jar.delay + ticksOf(MOUSETRAPS.fall.seconds))
-    events.push({ type: "trap-lands", x: jar.x, y: jar.y });
+/** The floor stops, and the first traps fall. */
+function startFinale(state: GameState, floor: TrapFloor, finale: MousetrapGroup["finale"]): void {
+  floor.phase = "finale";
+  floor.pause = ticksOf(MOUSETRAPS.giant.first);
+  floor.thieves = finale.crickets;
+  const around = finale.falls[0];
+  if (around !== undefined) dropTable(state, around);
 }
 
-/** True while a jar stands on the floor. */
-function stands({ ticks, delay, leaving }: Jar): boolean {
-  return leaving === null && ticks >= delay + ticksOf(MOUSETRAPS.fall.seconds);
+/** The open trap with the most other ones around it, in the upper part of the field: there the cheese is. */
+function mostTraps({ traps }: TrapFloor): Point {
+  const open = traps.filter((trap) => isOpen(trap) && Math.abs(trap.x) < 560 && trap.y > -60);
+  const near = (trap: Trap) =>
+    open.filter((other) => distanceOf(other, trap) < MOUSETRAPS.paw.shock).length;
+  const best = open.toSorted((one, other) => near(other) - near(one))[0];
+  return best === undefined ? { x: 0, y: 120 } : { x: best.x, y: best.y - 70 };
 }
 
-/**
- * What the weapons and the thrown things do to the traps in this tick, and what the traps do to Seven. It comes after
- * all things moved.
- */
-export function trapHits(state: GameState, events: SimEvent[]): void {
-  const floor = trapFloorOf(state);
-  if (floor === null) return;
-  shotsOnThings(state, events);
-  state.seeds = state.seeds.filter((seed) => !stopsShot(state, floor, seed, seed.radius, events));
-  state.fluffs = state.fluffs.filter((fluff) => !stopsShot(state, floor, fluff, 8, events));
-  beamOnTraps(state, floor, events);
-  burstsOnTraps(state, floor, events);
-  state.drops = state.drops.filter((drop) => !thrownHits(state, floor, drop, events));
-  floor.bitten = false;
-  if (state.over !== null) return;
-  for (const trap of floor.traps) {
-    const ready = trap.phase !== "lying" || trap.ticks > ticksOf(0.5);
-    if (!isOpen(trap) || !ready || distanceOf(trap, state.player) > biteOf(trap)) continue;
-    snap(state, trap, newChain(floor, false), events);
-    floor.bitten = true;
+/** The giant trap holds the paw: it goes where the paw goes. In the first tick, it throws all its cheese. */
+function holdPaw(state: GameState, floor: TrapFloor, paw: Paw): void {
+  const giant = floor.traps.find(({ kind }) => kind === "giant");
+  if (giant === undefined) return;
+  if (floor.phase !== "end") {
+    Object.assign(floor, { phase: "end", ticks: 0, thieves: [] });
+    Object.assign(giant, { phase: "snapped", ticks: 0 });
+    for (const toward of throwsOf("giant", 8)) throwBait(state, giant, wayOf(toward), "cheese");
+    const { lured, cheese } = MOUSETRAPS.pollen;
+    const grains = Math.min(paw.aim === "seven" ? lured : cheese, openGrains(state));
+    // In four clumps: all of them fly to Seven.
+    for (let clump = 0; clump < 4; clump++)
+      sendPollen(state, giant.x, giant.y, Math.floor((grains + clump) / 4));
   }
+  // It does not fly off as the other traps do.
+  giant.ticks = 0;
+  giant.x = paw.x;
+  giant.y = paw.y;
 }
 
-/** An open trap catches Seven at this distance. */
-export function biteOf({ kind }: Pick<Trap, "kind">): number {
-  return MOUSETRAPS.bite + MOUSETRAPS.radius[kind] - MOUSETRAPS.radius.single;
-}
-
-/** True if a trap caught Seven in this tick. */
-export function trapsHurt(state: GameState): boolean {
-  return trapFloorOf(state)?.bitten === true;
-}
-
-/** A shot breaks a thrown thing into crumbs: then it sets off no trap any more. */
-function shotsOnThings(state: GameState, events: SimEvent[]): void {
+/** The wave of the giant trap runs over the floor: all that is left goes off. Nothing hurts Seven any more. */
+function endLevel(state: GameState, floor: TrapFloor, seconds: number, events: SimEvent[]): void {
+  const { x, y, waveSpeed } = MOUSETRAPS.giant;
+  const middle = { x, y };
+  const reach = seconds * waveSpeed;
+  if (reach < FIELD.width * 1.1) {
+    knockCrickets(state, { ...middle, radius: reach }, true, events);
+    for (const trap of floor.traps) {
+      if (trap.kind === "giant" || !isOpen(trap) || distanceOf(trap, middle) > reach) continue;
+      const way = wayFrom(middle, trap);
+      snap(state, trap, { way, speed: MOUSETRAPS.push.giant, starts: true }, events);
+    }
+  }
   state.drops = state.drops.filter((drop) => {
-    if (drop.thrown === undefined) return true;
-    const seed = state.seeds.findIndex(
-      (one) => distanceOf(one, drop) < one.radius + drop.radius + 8,
-    );
-    if (seed === -1) return true;
-    state.seeds.splice(seed, 1);
+    if (drop.bounces === undefined || distanceOf(drop, state.player) > 80) return true;
     events.push({ type: "bait-breaks", x: drop.x, y: drop.y });
     return false;
   });
 }
 
-/** A shot at this place: the first trap or jar there stops it. An open trap snaps: a new chain starts. */
-function stopsShot(
-  state: GameState,
-  floor: TrapFloor,
-  shot: Point,
-  size: number,
-  events: SimEvent[],
-): boolean {
-  const { radius, jarRadius, coverSeconds } = MOUSETRAPS;
-  const trap = floor.traps.find(
-    (one) =>
-      (isOpen(one) ||
-        one.phase === "snapped" ||
-        (one.phase === "spent" && one.ticks < ticksOf(coverSeconds))) &&
-      distanceOf(one, shot) < radius[one.kind] + size,
-  );
-  if (trap !== undefined) {
-    if (isOpen(trap)) snap(state, trap, shotChain(state, floor), events);
-    return true;
-  }
-  if (!floor.jars.some((jar) => stands(jar) && distanceOf(jar, shot) < jarRadius + size))
+/** A cricket that nibbled long enough sets its trap off: the trap catches it and flies off with it, and the bait flies. */
+function catchThieves(state: GameState, floor: TrapFloor, events: SimEvent[]): void {
+  state.enemies = state.enemies.filter((enemy) => {
+    if (enemy.kind !== "cricket" || !isFed(enemy)) return true;
+    const trap = floor.traps.find(({ id }) => id === enemy.trap);
+    if (trap === undefined || !isOpen(trap)) return true;
+    const { id, x, y } = enemy;
+    events.push({ type: "cricket-caught", id, x, y });
+    trap.caught = true;
+    const way = { x: id % 4 < 2 ? 0.5 : -0.5, y: 0.87 };
+    snap(state, trap, { way, speed: MOUSETRAPS.push.caught, starts: false }, events);
     return false;
-  events.push({ type: "jar-clink", x: shot.x, y: shot.y });
-  return true;
-}
-
-/** The beam of the burning glass sets off the nearest trap on its line. */
-function beamOnTraps(state: GameState, floor: TrapFloor, events: SimEvent[]): void {
-  const { beam } = state;
-  if (beam === null) return;
-  const trap = floor.traps
-    .filter(
-      (one) =>
-        one.y > beam.fromY &&
-        one.y < beam.toY &&
-        Math.abs(one.x - beam.x) < MOUSETRAPS.radius[one.kind] * 0.7,
-    )
-    .toSorted((one, other) => one.y - other.y)[0];
-  if (trap !== undefined && isOpen(trap)) snap(state, trap, shotChain(state, floor), events);
-}
-
-/** The burst of a special weapon sets off all traps in its reach: one chain. */
-function burstsOnTraps(state: GameState, floor: TrapFloor, events: SimEvent[]): void {
-  for (const burst of state.specialBursts) {
-    const near = floor.traps.filter(
-      (trap) =>
-        isOpen(trap) &&
-        distanceOf(trap, burst) < LAMPS.burstReach * burst.size + MOUSETRAPS.radius[trap.kind],
-    );
-    if (near.length === 0) continue;
-    const chain = shotChain(state, floor);
-    for (const trap of near) snap(state, trap, chain, events);
-  }
-}
-
-/** A thrown thing hits a trap, a jar or a cricket. Returns true if it is gone. A cricket does not stop it. */
-function thrownHits(state: GameState, floor: TrapFloor, drop: Drop, events: SimEvent[]): boolean {
-  const { thrown, radius: size } = drop;
-  if (thrown === undefined) return false;
-  knockCrickets(state, drop, thrown, events);
-  const trap = floor.traps.find(
-    (one) => isOpen(one) && distanceOf(one, drop) < MOUSETRAPS.radius[one.kind] + size,
-  );
-  if (trap !== undefined) {
-    snap(state, trap, thrown, events);
-    return true;
-  }
-  if (!floor.jars.some((jar) => stands(jar) && distanceOf(jar, drop) < MOUSETRAPS.jarRadius + size))
-    return false;
-  events.push({ type: "jar-clink", x: drop.x, y: drop.y });
-  return true;
+  });
 }

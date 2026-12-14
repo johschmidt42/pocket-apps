@@ -28,6 +28,9 @@ describe("the overview of all upgrades", () => {
     const strength = line(/^More strength/).getAllByRole("cell");
     expect(strength[0]).toHaveTextContent("+25 % damage");
     expect(strength[0]).toHaveTextContent("+56 % damage");
+    expect(line(/^Extra charge/).getAllByRole("cell")[1]).toHaveTextContent(
+      "4 charges in each level",
+    );
     expect(screen.queryByText("You have it")).not.toBeInTheDocument();
   });
 
@@ -43,17 +46,17 @@ describe("the overview of all upgrades", () => {
   test("shows the special weapons and the talismans, and goes back", async () => {
     const { user, onBack } = setup({
       ...NEW_PROGRESS,
+      specials: { owned: ["rocket"], worn: ["rocket"], places: 1 },
+      powers: { rocket: 1 },
       talismans: { owned: ["amber"], worn: ["amber"], places: 3 },
     });
     await user.click(screen.getByRole("radio", { name: "Special weapons" }));
-    expect(line(/^Chestnut Rocket/).getAllByRole("cell")[0]).toHaveTextContent("You have it");
+    // The rocket itself is its first step. The next ones are its own power.
+    const rocket = line(/^Chestnut Rocket/).getAllByRole("cell");
+    expect(rocket[0]).toHaveTextContent("Step 1You have itFreeplain strength");
+    expect(rocket[0]).toHaveTextContent("Step 2You have it120 pollen+25 % damage, circle +12 %");
+    expect(rocket[1]).toHaveTextContent("200 pollen+50 % damage, circle +24 %");
     expect(line(/^Snowberries/).getAllByRole("cell")[2]).toHaveTextContent("120 pollen");
-    expect(line(/^Special power/).getAllByRole("cell")[0]).toHaveTextContent(
-      "+25 % effect, +12 % size",
-    );
-    expect(line(/^Extra charge/).getAllByRole("cell")[1]).toHaveTextContent(
-      "4 charges in each level",
-    );
     await user.click(screen.getByRole("radio", { name: "Talismans" }));
     const cards = screen.getAllByRole("listitem");
     // All talismans, and the third loop.

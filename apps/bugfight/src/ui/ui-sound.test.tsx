@@ -7,7 +7,6 @@ import { ActionButton } from "./action-button.tsx";
 import { BackButton } from "./back-button.tsx";
 import { LevelProgress } from "./level-progress.tsx";
 import { MenuChoice } from "./menu-choice.tsx";
-import { PollenJar } from "./pollen-jar.tsx";
 import { UiSoundContext } from "./ui-sound.ts";
 
 /** Renders `ui` with a recorder of the sounds of the menus. */
@@ -66,16 +65,5 @@ describe("the sounds of the menus", () => {
       </UiSoundContext>,
     );
     expect(play.mock.calls).toEqual([["goalPop"]]);
-  });
-
-  it("fills the jar with its sound, and pops the confetti at the end", async () => {
-    const { play } = withSounds(<PollenJar pollen={8} all={10} after={null} />);
-    expect(play).toHaveBeenCalledWith("jarFill");
-    await vi.waitFor(
-      () => {
-        expect(play).toHaveBeenLastCalledWith("confettiPop");
-      },
-      { timeout: 3000 },
-    );
   });
 });

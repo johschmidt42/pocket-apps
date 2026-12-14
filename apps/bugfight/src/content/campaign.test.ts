@@ -199,14 +199,14 @@ describe("the campaign", () => {
     const dealt = shops.map(({ stock }) => stock.talismans);
     expect(dealt).toEqual([0, ...dealt.slice(1).map(() => 2)]);
     expect(dealt.reduce((sum, count) => sum + count)).toBeGreaterThan(TALISMANS.length);
-    const silk = ["silk"];
+    const first = ["rocket", "silk"];
     const specials = {
       tutorial: [],
-      chapter1: silk,
-      chapter2: silk,
-      chapter3: ["silk", "berries"],
-      chapter4: ["silk", "berries", "balsam"],
-      chapter5: ["silk", "berries", "balsam", "cork"],
+      chapter1: first,
+      chapter2: first,
+      chapter3: [...first, "berries"],
+      chapter4: [...first, "berries", "balsam"],
+      chapter5: [...first, "berries", "balsam", "cork"],
     };
     for (const { id, part, stock } of shops) {
       // The user switched the double holster off for now (2026-12-14).
@@ -277,11 +277,11 @@ describe("the campaign", () => {
     expect(spitting?.ants?.calm).toBeUndefined();
   });
 
-  it("has the lesson The Toolbox: a chestnut rocket against a group, a drop, then ants that spit", () => {
+  it("has the lesson The Toolbox: a chestnut rocket and a silk bomb against a group each, a drop, then ants that spit", () => {
     const lesson = levelOf("toolbox");
     expect(lesson.kind).toBe("lesson");
     if (lesson.kind !== "lesson") return;
-    expect(lesson.steps.map((step) => step.kind)).toEqual(["rocket", "catch"]);
+    expect(lesson.steps.map((step) => step.kind)).toEqual(["rocket", "silk", "catch"]);
     // The drops come by chance after this level: it has only its own drop.
     expect(dropsIn(lesson)).toBe(false);
     expect(dropsIn(levelOf("rain"))).toBe(true);
@@ -295,6 +295,8 @@ describe("the campaign", () => {
     expect(progressBefore("mini-boss")).toEqual({
       ...NEW_PROGRESS,
       cleared: ["first-wings", "toolbox", "rain", "workshop"],
+      // He took the rocket in the workshop.
+      specials: { owned: ["rocket"], worn: ["rocket"], places: 1 },
     });
     expect(progressBefore("first-wings")).toEqual(NEW_PROGRESS);
   });
@@ -412,16 +414,22 @@ describe("the campaign", () => {
       earned: { "first-wings": 18 },
     };
     expect(canSkipTutorial(before)).toBe(true);
-    const after = progressAfterSkip(before);
+    const after = progressAfterSkip(before, () => 0.7);
     // He starts chapter 1 with all spots, as after the boss of the tutorial, and with some pollen.
     expect(after).toEqual({
       ...before,
       cleared: progressBefore("fork-workshop").cleared,
       pollen: SKIP_POLLEN,
       spots: 7,
+      // The dice choose his first special weapon.
+      specials: { owned: ["silk"], worn: ["silk"], places: 1 },
     });
+    expect(progressAfterSkip(before, () => 0.2).specials.owned).toEqual(["rocket"]);
+    // He took one in the workshop already: he keeps it.
+    const { specials } = progressAfterSkip(before, () => 0.2);
+    expect(progressAfterSkip({ ...before, specials }, () => 0.7).specials).toEqual(specials);
     // More pollen than that stay.
-    expect(progressAfterSkip({ ...before, pollen: 64 }).pollen).toBe(64);
+    expect(progressAfterSkip({ ...before, pollen: 64 }, () => 0).pollen).toBe(64);
     expect(nextLevel(after)?.id).toBe("fork-workshop");
     expect(canSkipTutorial(after)).toBe(false);
   });
@@ -531,7 +539,7 @@ describe("the campaign", () => {
     expect(levelOf("workshop")).toMatchObject({ stock: ONLY_SPOTS });
     for (const id of ["fork-workshop", "nest-workshop", "cracker-workshop", "queen-workshop"]) {
       expect(levelOf(id)).toMatchObject({
-        stock: { upgrades: { strength: 2, magazine: 1, blast: 1, charges: 0 } },
+        stock: { upgrades: { strength: 2, magazine: 1, charges: 0 } },
       });
     }
     expect(UPGRADES.strength.prices).toEqual([150, 200, 300, 400, 500]);

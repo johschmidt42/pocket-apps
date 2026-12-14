@@ -29,8 +29,10 @@ export const TRAP_FRAMES = {
   jar: 13,
   shadow: 14,
   ring: 15,
+  /** Its bar is shut, with a cricket in it. */
+  caught: 16,
 };
-export const TRAP_FRAME_COUNT = 16;
+export const TRAP_FRAME_COUNT = 17;
 /** Half the side of a picture, in field units. */
 export const TRAP_HALF = 80;
 const SIDE = TRAP_HALF * 2;
@@ -297,10 +299,11 @@ function plate(context: Context, x: number, y: number, to: number): void {
   inked(context, "#c98f2c", 3.4);
 }
 
-function paintSingle(context: Context, mood: "open" | "awake" | "shut"): void {
+function paintSingle(context: Context, mood: "open" | "awake" | "shut" | "caught"): void {
   board(context, SINGLE, 5);
-  if (mood === "shut") {
-    crumbs(context, 0, -24);
+  if (mood === "shut" || mood === "caught") {
+    if (mood === "caught") thief(context);
+    else crumbs(context, 0, -24);
     spring(context, 22, 8, 7);
     bar(context, 22, 8, -34, 6);
     return;
@@ -365,6 +368,53 @@ function paintGiant(context: Context, shut: boolean): void {
   inked(context, CHEESE.base, 5);
   eyes(context, 0, 11, 1.05);
   bar(context, 48, 14, 52, 8);
+}
+
+/** A cricket in the bar of a trap: it lies on its back, its legs stand out to the sides, and stars turn in its eyes. */
+function thief(context: Context): void {
+  for (const side of [-1, 1]) {
+    for (const [fromY, kneeX, kneeY, footX, footY] of [
+      [-28, 27, -44, 36, -30],
+      [-16, 31, -18, 42, -6],
+      [0, 36, -14, 47, 24],
+    ] as const) {
+      context.beginPath();
+      context.moveTo(side * 8, fromY);
+      context.lineTo(side * kneeX, kneeY);
+      context.lineTo(side * footX, footY);
+      stroke(context, LINE, 8);
+      stroke(context, "#d9a45a", 4);
+    }
+    context.beginPath();
+    context.moveTo(side * 5, -46);
+    context.quadraticCurveTo(side * 20, -66, side * 36, -58);
+    stroke(context, LINE, 4);
+  }
+  oval(context, 0, -8, 15, 30);
+  inked(context, "#c98f45", 4.4);
+  for (const y of [-16, -4, 8]) {
+    context.beginPath();
+    context.moveTo(-12, y);
+    context.quadraticCurveTo(0, y + 5, 12, y);
+    stroke(context, "rgba(90,48,20,0.8)", 2.6);
+  }
+  oval(context, 0, -42, 13, 11);
+  inked(context, "#dba65c", 4.4);
+  for (const side of [-1, 1]) {
+    context.beginPath();
+    context.moveTo(side * 6 - 4, -47);
+    context.lineTo(side * 6 + 4, -39);
+    context.moveTo(side * 6 + 4, -47);
+    context.lineTo(side * 6 - 4, -39);
+    stroke(context, LINE, 2.8);
+  }
+}
+
+/** The shut giant trap alone: it hangs on the paw of the mouse (`mouse-paw-view.ts`). */
+export function paintShutGiant(): HTMLCanvasElement {
+  return canvasOf(SIDE, SIDE, 2.5, (context) => {
+    paintGiant(context, true);
+  });
 }
 
 /** The crumbs where the bait lay. */
@@ -512,6 +562,9 @@ export function paintTraps(): HTMLCanvasElement {
     paintShadow,
     (context) => {
       paintLandingMark(context, 62, "rgba(42,20,24,0.75)");
+    },
+    (context) => {
+      paintSingle(context, "caught");
     },
   ];
   return canvasOf(SIDE * TRAP_FRAME_COUNT, SIDE, 1.5, (context) => {

@@ -1,22 +1,20 @@
 import { describe, expect, test } from "vitest";
 import { CANDLES } from "../content/candles.ts";
-import { floorOf } from "../content/mousetraps.ts";
-import { bestStart, fightCellar } from "./bot-cellar.ts";
+import { fightCellar } from "./bot-cellar.ts";
+import { addCricket } from "./crickets.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
-import { createState, type Drop, type GameState } from "./state.ts";
+import { dropPollen } from "./loot.ts";
+import { addPaw } from "./mouse-paw.ts";
+import { createState, type GameState } from "./state.ts";
 import { step } from "./step.ts";
-import { cellPlace } from "./trap-chains.ts";
+import { laidTraps } from "./trap-testing.ts";
+import { cellPlace } from "./trap-ways.ts";
+import { addTrap } from "./traps.ts";
 
 function run(state: GameState, seconds: number): void {
   const end = state.tick + Math.round(seconds * TICKS_PER_SECOND);
   while (state.tick < end) step(state, NO_INPUT);
-}
-function trapGame(...rows: string[]): GameState {
-  const picture = { ...floorOf(...rows), hold: 30, during: [], after: [], rest: 1 };
-  const state = createState(1, { mousetraps: { pictures: [picture, picture] } });
-  run(state, 3.2);
-  return state;
 }
 function candleGame(): GameState {
   const group = { moths: [], drafts: [], drops: [], chimes: [], gust: 90 };
@@ -28,41 +26,58 @@ function candleGame(): GameState {
 describe("the bot at the mousetraps", () => {
   test("has no plan for other levels", () => {
     expect(fightCellar(createState(1))).toBeUndefined();
-    expect(bestStart(createState(1))).toBeNull();
   });
 
-  test("finds the trap with the longest chain, flies under it and fires there", () => {
-    const state = trapGame(".. s6 .. s6 .. s6 .. s8");
-    expect(bestStart(state)).toMatchObject({ count: 4, trap: cellPlace({ column: 1, row: 0 }) });
-    const { x } = cellPlace({ column: 1, row: 0 });
+  test("flies under the nearest trap and fires at it", () => {
+    const state = laidTraps([".. .. .. .. .. .. s8"]);
+    Object.assign(state.player, { x: 100, y: -300 });
+    const { x } = cellPlace({ column: 6, row: 0 });
     expect(fightCellar(state)).toMatchObject({ x, fire: false });
     state.player.x = x;
-    expect(fightCellar(state)).toMatchObject({ fire: true });
+    expect(fightCellar(state)).toMatchObject({ x, fire: true });
   });
 
-  test("waits for a lid that shows the wrong way", () => {
-    const state = trapGame("s8 .. l2 .. s8");
-    state.player.x = cellPlace({ column: 2, row: 0 }).x;
-    expect(fightCellar(state)?.fire).toBe(false);
-  });
-
-  test("flies out of the way of a bait, and looks on while a chain runs", () => {
-    const state = trapGame(".. .. .. .. s2");
-    const bait: Drop = {
-      ...{ x: 0, y: 0, prevX: 0, prevY: 0, speedX: 0, speedY: -760, radius: 15 },
-      ...{ look: "cheese", thrown: { id: 1, length: 1, picture: 0, traps: 1, shot: true } },
+  test("flies out of the way of a bait, a cricket, a trap that hops, and the paw", () => {
+    const state = laidTraps([".."]);
+    Object.assign(state.player, { x: 0, y: -200 });
+    const stays = () => {
+      const plan = fightCellar(state);
+      return Math.hypot((plan?.x ?? 0) - 0, (plan?.y ?? 0) + 200) < 40;
     };
-    state.drops = [bait];
-    expect(Math.abs(fightCellar(state)?.x ?? 0)).toBeGreaterThan(40);
-    state.drops = [{ ...bait, x: 600, prevX: 600 }];
-    expect(fightCellar(state)).toMatchObject({ x: state.player.x, fire: false });
+    const { cricket: floor } = state.attacks;
+    const bait = { x: 0, y: -60, prevX: 0, prevY: -60, speedX: 0, speedY: -470, radius: 15 };
+    state.drops = [{ ...bait, look: "cheese", bounces: 1 }];
+    expect(stays()).toBe(false);
+    state.drops = [];
+    addCricket(state, { x: 0, y: -100 }, -Math.PI / 2, 0);
+    expect(stays()).toBe(false);
+    state.enemies = [];
+    const trap = addTrap(state, { kind: "single", toward: 2, awake: true }, { x: 0, y: -90 }, null);
+    Object.assign(trap, { phase: "hopping", toY: -200 });
+    expect(stays()).toBe(false);
+    floor.traps = [];
+    floor.paws = [
+      {
+        ...{ id: 1, x: 0, y: -200, prevX: 0, prevY: -200, aim: "seven", turn: 0 },
+        ...{ follow: 1, lock: 1, phase: "lock", ticks: 0 },
+      },
+    ];
+    expect(stays()).toBe(false);
   });
 
-  test("collects the pollen when the floor is clear", () => {
-    const state = trapGame("s6");
-    state.attacks.cricket.traps = [];
-    state.loot = [];
-    expect(fightCellar(state)).toMatchObject({ x: state.player.x, fire: false });
+  test("leads the paw onto the giant trap while its shadow follows", () => {
+    const state = laidTraps([".."]);
+    addTrap(state, { kind: "giant", toward: 8, awake: false }, { x: 0, y: 130 }, null);
+    addPaw(state, { aim: "seven", turn: 0, follow: 1, lock: 1 });
+    expect(fightCellar(state)).toMatchObject({ x: 0, y: 50 });
+  });
+
+  test("collects the pollen near it, and waits low when the floor is clear", () => {
+    const state = laidTraps([".."]);
+    Object.assign(state.player, { x: 0, y: -200 });
+    expect(fightCellar(state)).toMatchObject({ x: 0, fire: false });
+    dropPollen(state, 120, -200, 1);
+    expect(fightCellar(state)?.x).toBeCloseTo(120);
   });
 });
 

@@ -1,10 +1,9 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { ACTION_FONT } from "./action-font.ts";
-import type { ForkWay } from "../content/forks.ts";
 import type { Steps } from "../content/workshop.ts";
-import type { StepChange } from "./step-change.ts";
+import { StepLadder } from "./step-ladder.tsx";
+import type { StepChange } from "./step-values.ts";
 import { useTexts } from "./texts.ts";
-import { WayLadder } from "./way-ladder.tsx";
 
 /** A text with more letters than this gets a smaller font: it fits the bubble in both languages. */
 const LONG_TEXT = 130;
@@ -42,8 +41,8 @@ export function BenchBubble({
   text: string;
   /** What the next step of the thing changes: the bubble shows it in place of the text. */
   change?: StepChange | null;
-  /** The way of a fork: the bubble shows all its steps in place of the text. */
-  ladder?: { way: ForkWay; steps: Steps } | null;
+  /** A thing with a ladder of steps: the bubble shows all of them in place of the text. */
+  ladder?: { values: readonly string[]; steps: Steps } | null;
 }) {
   return (
     <div className="absolute top-[1.6cqw] right-[21.5cqw] h-[9.2cqw] w-[30cqw]">
@@ -54,7 +53,7 @@ export function BenchBubble({
           </span>
         )}
         {ladder !== null ? (
-          <WayLadder {...ladder} />
+          <StepLadder {...ladder} />
         ) : change !== null ? (
           <ChangeLines {...change} />
         ) : (

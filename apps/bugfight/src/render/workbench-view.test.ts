@@ -47,7 +47,7 @@ function fakeCanvas(): void {
 describe("the workbench of the workshop", () => {
   beforeEach(fakeCanvas);
 
-  it("shows the bench, the weapon, the helper, Seven and the things; the thing under the pointer glows", () => {
+  it("shows the bench, the helper, Seven and the things; the thing under the pointer glows", () => {
     const view = createWorkbenchView();
     expect(view.object.visible).toBe(false);
     view.update(WORKBENCH, 0.1);
@@ -55,18 +55,18 @@ describe("the workbench of the workshop", () => {
     expect(glowOf(view.object)?.visible).toBe(false);
     view.update({ ...WORKBENCH, hover: "magazine" }, 0.1);
     expect(glowOf(view.object)?.visible).toBe(true);
-    expect(glowOf(view.object)?.position.x).toBe(BENCH_PLACES.b1.x);
+    expect(glowOf(view.object)?.position.x).toBe(BENCH_PLACES.m2.x);
     view.update(null, 0.1);
     expect(view.object.visible).toBe(false);
     view.dispose();
   });
 
-  it("lets a thing that the player got fly to the weapon or to Seven, and back to its place", () => {
+  it("lets a thing that the player got fly to Seven, and back to its place", () => {
     const view = createWorkbenchView();
     view.update(WORKBENCH, 0.1);
     for (const [number, item, place] of [
-      [1, "strength", "a1"],
-      [2, "pouch", "c3"],
+      [1, "strength", "m1"],
+      [2, "pouch", "d1"],
       [3, "spot", "spot"],
     ] as const) {
       expect(restsAt(view.object, place)).toBe(true);
@@ -85,9 +85,10 @@ describe("the workbench of the workshop", () => {
   it("paints the bench again when the mats have more rows, and keeps each painted bench", () => {
     const view = createWorkbenchView();
     const painted = vi.spyOn(HTMLCanvasElement.prototype, "getContext");
-    const early: Workbench = { ...WORKBENCH, items: ["strength", "silk", "pouch"] };
-    // The same zones, but the barrel gives the first mat one more row.
-    const late: Workbench = { ...early, items: ["strength", "double", "silk", "pouch"] };
+    const items = ["pierce", "split", "chili", "resin", "silk", "spot"] as const;
+    const early: Workbench = { ...WORKBENCH, layout: "layered", items };
+    // The same zones, but the touch-me-not gives the mat of the special weapons one more row.
+    const late: Workbench = { ...early, items: [...items, "rocket", "berries", "balsam"] };
     view.update(early, 0.1);
     const first = painted.mock.calls.length;
     view.update(late, 0.1);
@@ -100,15 +101,15 @@ describe("the workbench of the workshop", () => {
 
   it("shows the two ways of a fork alone, and after the choice the way flies from its place in the workshop", () => {
     const view = createWorkbenchView();
-    view.update({ ...WORKBENCH, layout: "fork", items: ["pierce", "split"] }, 0.1);
+    view.update({ ...WORKBENCH, layout: "choice", items: ["pierce", "split"] }, 0.1);
     expect(restsAt(view.object, "left")).toBe(true);
     expect(restsAt(view.object, "right")).toBe(true);
     const shop: Workbench = { ...WORKBENCH, taken: { item: "split", number: 1 } };
     view.update(shop, 0.2);
     expect(restsAt(view.object, "right")).toBe(false);
-    expect(restsAt(view.object, "b2")).toBe(false);
+    expect(restsAt(view.object, "a2")).toBe(false);
     for (let frame = 0; frame < 20; frame++) view.update(shop, 0.05);
-    expect(restsAt(view.object, "b2")).toBe(true);
+    expect(restsAt(view.object, "a2")).toBe(true);
     view.dispose();
   });
 
@@ -118,10 +119,10 @@ describe("the workbench of the workshop", () => {
     view.update(gear, 0.1);
     const worn: Workbench = { ...gear, taken: { item: "silk", number: 1 } };
     view.update(worn, 0.2);
-    expect(restsAt(view.object, "d1")).toBe(false);
-    // In the workshop, another thing lies at the place of the silk bomb: it does not fly.
-    view.update({ ...worn, layout: "shop", items: ["blast", "charges"] }, 0.1);
-    expect(restsAt(view.object, "d1")).toBe(true);
+    expect(restsAt(view.object, "s2")).toBe(false);
+    // In the workshop, the things lie at other places: none of them flies.
+    view.update({ ...worn, layout: "shop", items: ["rocket", "berries"] }, 0.1);
+    expect(restsAt(view.object, "c2")).toBe(true);
     view.dispose();
   });
 

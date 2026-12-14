@@ -38,12 +38,26 @@ describe("the overview of all that the mechanic sells", () => {
     expect(partsOf(stepsOfWay("chili", {}))).toEqual(["chapter4", "chapter5", "chapter5"]);
   });
 
-  test("the rocket is there from the start; the other special weapons and the talismans come later", () => {
-    expect(stepsOfSpecial("rocket")).toEqual([{ step: 1, price: 0, part: "chapter1" }]);
-    expect(stepsOfSpecial("silk")).toEqual([{ step: 1, price: 90, part: "chapter1" }]);
-    expect(stepsOfSpecial("berries")).toEqual([{ step: 1, price: 120, part: "chapter3" }]);
-    expect(stepsOfSpecial("balsam")).toEqual([{ step: 1, price: 120, part: "chapter4" }]);
-    expect(stepsOfSpecial("cork")).toEqual([{ step: 1, price: 130, part: "chapter5" }]);
+  test("one of the first two special weapons is free; the others come later, and each one has its own steps", () => {
+    expect(stepsOfSpecial("rocket", ["rocket"])).toEqual([
+      { step: 1, price: 0, part: "chapter1" },
+      { step: 2, price: 120, part: "chapter1" },
+      { step: 3, price: 200, part: "chapter2" },
+      { step: 4, price: 300, part: "chapter3" },
+    ]);
+    expect(stepsOfSpecial("silk", ["rocket"])[0]).toEqual({ step: 1, price: 90, part: "chapter1" });
+    expect(stepsOfSpecial("silk", [])[0]).toMatchObject({ price: 0 });
+    // With both, only the first one was free.
+    expect(stepsOfSpecial("rocket", ["silk", "rocket"])[0]).toMatchObject({ price: 90 });
+    expect(stepsOfSpecial("silk", ["silk", "rocket"])[0]).toMatchObject({ price: 0 });
+    for (const [special, price, part] of [
+      ["berries", 120, "chapter3"],
+      ["balsam", 120, "chapter4"],
+      ["cork", 130, "chapter5"],
+    ] as const) {
+      expect(stepsOfSpecial(special, [])[0]).toEqual({ step: 1, price, part });
+      expect(partsOf(stepsOfSpecial(special, [])).slice(1)).toEqual([part, part, part]);
+    }
     expect(firstTalismans()).toBe("chapter1");
     expect(firstLoop()).toBe("chapter3");
   });

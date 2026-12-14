@@ -6,7 +6,7 @@ import {
   stepOf,
   TOP_FORK,
 } from "../content/forks.ts";
-import type { Gear } from "../content/gear.ts";
+import { FIRST_SPECIALS, type Gear } from "../content/gear.ts";
 import { TALISMAN } from "../content/talismans.ts";
 import { MAX_LEVEL } from "../content/tuning.ts";
 import { magazineOf } from "../content/upgrades.ts";
@@ -18,6 +18,7 @@ import {
   withDrum,
   type MagazineSpec,
   type MagazineWeapon,
+  type SpecialWeapon,
 } from "../content/weapons.ts";
 import { fullMagazine, type GameState, type Player } from "./state.ts";
 
@@ -45,10 +46,14 @@ export function fullCharges({ upgrades }: Pick<Player, "upgrades">): number {
   return SPECIAL.charges + upgrades.charges;
 }
 
-/** The size of a burst and the strength of its effect, with the steps of the upgrade "blast". */
-export function blastOf({ upgrades }: Pick<Player, "upgrades">): { size: number; power: number } {
+/** The size of the burst of a special weapon and the strength of its effect, with the steps of its power. */
+export function blastOf(
+  { powers }: Pick<Player, "powers">,
+  special: SpecialWeapon,
+): { size: number; power: number } {
   const { radius, power } = SPECIAL.blast;
-  return { size: 1 + radius * upgrades.blast, power: 1 + power * upgrades.blast };
+  const steps = powers[special] ?? 0;
+  return { size: 1 + radius * steps, power: 1 + power * steps };
 }
 
 /**
@@ -58,8 +63,9 @@ export function blastOf({ upgrades }: Pick<Player, "upgrades">): { size: number;
  */
 export function equip(state: GameState, gear: Gear): void {
   const { player } = state;
-  const { upgrades, forks, ways, specials, talismans } = gear;
+  const { upgrades, powers, forks, ways, specials, talismans } = gear;
   player.upgrades = upgrades;
+  player.powers = powers;
   player.level = Math.min(player.level + upgrades.strength, MAX_LEVEL);
   player.coreStep = stepOf(forks, ways, STONE_FORK);
   player.coatStep = stepOf(forks, ways, COATING_FORK);
@@ -70,7 +76,9 @@ export function equip(state: GameState, gear: Gear): void {
   player.acorn = talismans.worn.includes("acorn");
   player.maple = talismans.worn.includes("maple") ? { angle: 0, restTicks: 0 } : null;
   const charges = fullCharges(player);
-  const [first = DEFAULT_SPECIAL, ...others] = specials.worn;
+  // Before he chooses one in the workshop of the tutorial, he tries both.
+  const [first = DEFAULT_SPECIAL, ...others] =
+    specials.owned.length === 0 ? FIRST_SPECIALS : specials.worn;
   player.special = first;
   player.charges = charges;
   player.spareSpecials = others.map((kind) => ({ kind, charges }));

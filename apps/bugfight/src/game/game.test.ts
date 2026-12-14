@@ -129,6 +129,7 @@ describe("the log of the play", () => {
       },
       { timeout: 15000 },
     );
+    game.buy("silk");
     game.buy("spot");
     const text = game.playLog() ?? "";
     expect(text).toMatch(
@@ -1255,6 +1256,17 @@ describe("the campaign", () => {
       { timeout: 5000 },
     );
     game.setTimeFactor(1);
+    // First he takes one of the two special weapons, for free. Until then, he gets nothing else, no color and no gear.
+    game.buy("spot");
+    game.paint("yellow");
+    game.openGear();
+    expect(game.info()).toMatchObject({ screen: "workshop", progress: { spots: 5 } });
+    game.buy("rocket");
+    expect(game.info().progress.specials).toEqual({
+      owned: ["rocket"],
+      worn: ["rocket"],
+      places: 1,
+    });
     game.buy("spot");
     expect(game.info().progress).toMatchObject({ spots: 6, pollen: spotPrice(6) + 5 });
     expect(state().player.spots).toBe(6);
@@ -1286,7 +1298,7 @@ describe("the campaign", () => {
     game.setTimeFactor(1);
     // The bench shows only the two ways. Without a choice, the player can neither buy nor go on.
     expect(view.update.mock.lastCall![1].workbench).toMatchObject({
-      layout: "fork",
+      layout: "choice",
       items: ["pierce", "split"],
     });
     const before = game.info().progress;
@@ -1384,7 +1396,8 @@ describe("the campaign", () => {
   it("keeps the things of chapter 3 over a save and a reload, changes them on the map, and starts the level with them", async () => {
     const owner: CampaignProgress = {
       ...progressBefore("stag-beetle"),
-      upgrades: { strength: 4, magazine: 3, blast: 3, charges: 2 },
+      upgrades: { strength: 4, magazine: 3, charges: 2 },
+      powers: { berries: 3 },
       forks: { core: "pierce", coat: "none", barrel: "long", drum: "refill", top: "none" },
       ways: { pierce: 1, long: 1, refill: 1, finale: 2 },
       specials: { owned: ["rocket", "berries"], worn: ["rocket"], places: 2 },
@@ -1573,7 +1586,7 @@ describe("the campaign", () => {
     expect(game.info()).toMatchObject({ sevenColor: "red", progress: { pollen: 50 } });
   });
 
-  it("gives Seven the chestnut rocket in a lesson, also when he uses the silk bomb", async () => {
+  it("gives Seven both first special weapons in a lesson, also when he has only one of them", async () => {
     const { game, state } = setup(
       {},
       { ...OWNER, specials: { ...OWNER.specials, worn: ["silk"] } },
@@ -1584,7 +1597,10 @@ describe("the campaign", () => {
     });
     game.chooseLevel("toolbox");
     await vi.waitFor(() => {
-      expect(state().player).toMatchObject({ special: "rocket", spareSpecials: [] });
+      expect(state().player).toMatchObject({
+        special: "rocket",
+        spareSpecials: [{ kind: "silk" }],
+      });
     });
   });
 
@@ -1826,6 +1842,10 @@ describe("the campaign", () => {
       },
       { timeout: 15000 },
     );
+    // He takes his first special weapon: before that, the workshop does not let him go.
+    game.leaveWorkshop();
+    expect(game.info().screen).toBe("workshop");
+    game.buy("silk");
     game.leaveWorkshop();
     // He leaves the shop: the game runs again, and the mini boss comes when the tree is gone.
     expect(game.info().screen).toBe("playing");

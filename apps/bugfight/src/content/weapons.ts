@@ -258,10 +258,11 @@ export const SEED_SHOOTER = {
   fan: { angle: 0.3, damage: [0.3, 0.4, 0.5], size: 0.72 },
   /**
    * The crank: while Seven holds the fire, the gun gets faster, up to `faster` more shots per second after `seconds`. In a
-   * pause and while an empty drum fills again, the wheel runs down in `stopSeconds`. It does not stop at once: else the empty
-   * drum takes its gain away at each reload, and the fan is better in all levels and against all bosses (measured).
+   * pause and while an empty drum fills again, the wheel runs down in `stopSeconds`. The rush of sugar replaces it. (First
+   * 30, 45 and 60 % with a wheel that ran for 3 seconds, also on top of the rush: the gun was always fast and much too strong,
+   * the user, 2026-12-14.)
    */
-  crank: { faster: [0.3, 0.45, 0.6], seconds: 1.5, stopSeconds: 3 },
+  crank: { faster: [0.2, 0.28, 0.36], seconds: 2, stopSeconds: 1.5 },
 };
 
 /**
@@ -424,10 +425,10 @@ export type SpecialWeapon = (typeof SPECIAL_WEAPONS)[number];
 export const DEFAULT_SPECIAL: SpecialWeapon = "rocket";
 
 /**
- * What all special weapons share. The upgrades of the workshop make them stronger (`content/upgrades.ts`): each step of
- * "blast" makes the circle of the burst `blast.radius` larger and its effect `blast.power` stronger (the damage of the
+ * What all special weapons share. The workshop makes them stronger (`content/upgrades.ts`): each step of the power of a
+ * special weapon makes the circle of its burst `blast.radius` larger and its effect `blast.power` stronger (the damage of the
  * rocket, the snowberries, the touch-me-not and the cork, the time in the cocoon of the
- * silk bomb). Each step of "charges" gives one more charge.
+ * silk bomb). Each step of "charges" gives one more charge to all of them.
  */
 export const SPECIAL = {
   /** The charges at the start of a level, without upgrades. */
@@ -512,7 +513,7 @@ export const SNOWBERRIES = {
   /**
    * The radius of one pop, and its damage (the same in the whole circle). Measured with one charge into a wave of the
    * toughness of chapter 3 (2026-12-13): nearly twice the kills of a rocket in a swarm of ants, army ants or mosquitoes
-   * (7 to 10 against 4), but no kill of a wood ant or a carpenter ant, which the rocket kills. One step of "Blast", and
+   * (7 to 10 against 4), but no kill of a wood ant or a carpenter ant, which the rocket kills. One step of power, and
    * the wood ants die too. With the damage 45, the berries were twice as good as the rocket everywhere.
    */
   blastRadius: 82,

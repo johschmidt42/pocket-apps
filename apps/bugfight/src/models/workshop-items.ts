@@ -600,74 +600,6 @@ const thirdLoop: Part = {
   ],
 };
 
-/** The upgrade "blast": a small keg of powder with brass hoops and a burning fuse. */
-const powderKeg: Part = {
-  name: "body",
-  parts: [
-    {
-      name: "keg",
-      turn: [0.45, 0, 0.12],
-      shape: { kind: "cylinder", radius: 8.5, length: 17 },
-      color: "#7a2f1c",
-      shine: 0.4,
-      parts: [
-        ...[6, -6].map((y): Part => ({
-          name: `hoop-${y > 0 ? "top" : "bottom"}`,
-          at: [0, y, 0],
-          turn: [Math.PI / 2, 0, 0],
-          shape: { kind: "torus", radius: 8.8, tube: 1.2 },
-          color: "#d9a441",
-          shine: 0.8,
-        })),
-        {
-          name: "lid",
-          at: [0, 8.7, 0],
-          shape: { kind: "cylinder", radius: 7, length: 0.8 },
-          color: "#a5482a",
-          outline: false,
-        },
-        {
-          name: "fuse",
-          at: [0, 9, 0],
-          turn: [0, 0, -0.5],
-          shape: { kind: "capsule", radius: 0.9, length: 7 },
-          shapeAt: [0, 3.5, 0],
-          color: "#e8dcc0",
-          parts: [
-            {
-              name: "spark",
-              at: [0, 8.5, 0],
-              shape: { kind: "sphere", size: [2.6, 2.6, 2.6] },
-              color: "#ffb02e",
-              surface: "flat",
-              outline: false,
-              parts: [
-                {
-                  name: "spark-core",
-                  at: [0, 0, 1.6],
-                  shape: { kind: "sphere", size: [1.3, 1.3, 1.3] },
-                  color: "#fff6c8",
-                  surface: "flat",
-                  outline: false,
-                },
-              ],
-            },
-          ],
-        },
-        // The mark on its belly: a star of a burst.
-        {
-          name: "mark",
-          at: [0, 0, 8.4],
-          shape: { kind: "sphere", size: [3.4, 3.4, 0.8] },
-          color: "#ffd27a",
-          surface: "flat",
-          outline: false,
-        },
-      ],
-    },
-  ],
-};
-
 /** A small chestnut in a loop of a belt. */
 function loopedNut(name: string, x: number): Part {
   return {
@@ -780,7 +712,6 @@ export const WORKSHOP_ITEMS = {
   resin: item("item-resin", "Harzkern", resinStone),
   fan: item("item-fan", "Fächer", FAN_ITEM),
   crank: { ...item("item-crank", "Kurbel", CRANK_ITEM), pose: crankFloat },
-  blast: item("item-blast", "Pulverfass", powderKeg),
   charges: item("item-charges", "Patronengurt", chargeBelt),
   rocket: item("item-rocket", "Kastanien-Rakete", SPECIAL_FIGURES.rocket.spec.root),
   silk: item("item-silk", "Seidenbombe", SPECIAL_FIGURES.silk.spec.root),

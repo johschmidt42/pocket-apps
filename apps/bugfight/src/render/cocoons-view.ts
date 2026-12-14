@@ -71,7 +71,7 @@ function threadsGeometry(): BufferGeometry {
 type Wrap = {
   group: Group;
   threads: Mesh;
-  /** The full time of the cocoon in ticks: the most that this picture saw (the upgrade "blast" makes it longer). */
+  /** The full time of the cocoon in ticks: the most that this picture saw (the power of the silk bomb makes it longer). */
   full: number;
 };
 

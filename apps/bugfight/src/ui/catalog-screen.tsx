@@ -4,15 +4,20 @@ import { stepsOfSpecial, stepsOfUpgrade, stepsOfWay } from "../content/catalog.t
 import { FORKS, WAY_PRICE } from "../content/forks.ts";
 import { PAINT_PRICE } from "../content/seven-colors.ts";
 import { PLAYER } from "../content/tuning.ts";
-import { LEAST_SPOTS, spotPrice, UPGRADES, type UpgradeName } from "../content/upgrades.ts";
+import {
+  LEAST_SPOTS,
+  spotPrice,
+  UPGRADE_NAMES,
+  UPGRADES,
+  type UpgradeName,
+} from "../content/upgrades.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import type { CampaignProgress } from "../schema.ts";
-import { blastOf } from "../sim/upgrades.ts";
 import { CatalogTable, type CatalogGroup, type CatalogRow } from "./catalog-table.tsx";
 import { CatalogTalismans } from "./catalog-talismans.tsx";
 import { MenuChoice } from "./menu-choice.tsx";
 import { MenuScreen } from "./menu-screen.tsx";
-import { moreThanPlain, upgradeValue } from "./step-change.ts";
+import { stepsHad, stepValues, upgradeValue } from "./step-values.ts";
 import { useTexts } from "./texts.ts";
 import { SPECIAL_ICONS } from "./weapon-icons.tsx";
 
@@ -34,12 +39,8 @@ export function CatalogScreen({
   const [page, setPage] = useState<(typeof PAGES)[number]>("weapon");
 
   /** What an upgrade gives with this number of steps, without other things of Seven. */
-  const valueOf = (name: UpgradeName, steps: number): string => {
-    const upgrades = { ...NEW_PROGRESS.upgrades, [name]: steps };
-    if (name !== "blast") return upgradeValue(texts, NEW_PROGRESS, name, upgrades);
-    const { power, size } = blastOf({ upgrades });
-    return texts.catalogPower(moreThanPlain(power), moreThanPlain(size));
-  };
+  const valueOf = (name: UpgradeName, steps: number): string =>
+    upgradeValue(texts, NEW_PROGRESS, name, { ...NEW_PROGRESS.upgrades, [name]: steps });
   const upgradeRow = (name: UpgradeName): CatalogRow => ({
     id: name,
     name: texts.itemNames[name],
@@ -52,9 +53,9 @@ export function CatalogScreen({
   const weapon: CatalogGroup[] = [
     {
       id: "upgrades",
-      title: texts.benchZones.weapon,
+      title: texts.benchZones.basics,
       rule: null,
-      rows: [upgradeRow("strength"), upgradeRow("magazine")],
+      rows: UPGRADE_NAMES.map(upgradeRow),
     },
     ...FORKS.map((fork) => ({
       id: fork.id,
@@ -66,7 +67,7 @@ export function CatalogScreen({
         text: texts.itemTexts[way],
         steps: stepsOfWay(way, progress.ways),
         values: texts.wayValues[way],
-        has: progress.ways[way] ?? 0,
+        has: stepsHad(progress, way),
       })),
     })),
   ];
@@ -84,16 +85,10 @@ export function CatalogScreen({
             {SPECIAL_ICONS[name]}
           </svg>
         ),
-        steps: stepsOfSpecial(name),
-        values: [],
-        has: progress.specials.owned.includes(name) ? 1 : 0,
+        steps: stepsOfSpecial(name, progress.specials.owned),
+        values: stepValues(texts, name) ?? [],
+        has: stepsHad(progress, name),
       })),
-    },
-    {
-      id: "power",
-      title: texts.catalogAllSpecials,
-      rule: null,
-      rows: [upgradeRow("blast"), upgradeRow("charges")],
     },
   ];
 

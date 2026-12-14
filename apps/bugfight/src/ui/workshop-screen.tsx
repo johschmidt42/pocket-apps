@@ -13,7 +13,8 @@ import {
   type Shop,
   type WorkbenchItem,
 } from "../content/workshop.ts";
-import { placed, shopLayoutOf } from "../render/bench-places.ts";
+import { placed, shopLayoutOf, zoneOf } from "../render/bench-places.ts";
+import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { PaintPots } from "./paint-pots.tsx";
 import { SevenGear } from "./seven-gear.tsx";
@@ -21,21 +22,21 @@ import { canTakeOff, isGearItem, type GearItem } from "../content/gear.ts";
 import { PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
+import { BasicsBoard } from "./basics-board.tsx";
 import { BenchBubble } from "./bench-bubble.tsx";
+import { BenchDrawings } from "./bench-drawings.tsx";
 import { BenchHead } from "./bench-head.tsx";
 import { BenchThing, type ThingLook } from "./bench-thing.tsx";
 import { BenchZones } from "./bench-zones.tsx";
-import { BothMark } from "./both-mark.tsx";
 import { DoneMark } from "./done-mark.tsx";
 import { JarPicture } from "./jar-picture.tsx";
+import { LadderLine } from "./ladder-line.tsx";
 import { useTexts } from "./texts.ts";
-import { stepChange, specialOf } from "./step-change.ts";
+import { stepChange, stepValues } from "./step-values.ts";
 import { TakeOffMark } from "./take-off-mark.tsx";
 import { useUiSound } from "./ui-sound.ts";
-import { WayLine } from "./way-line.tsx";
 import { WayCoins, WayTrays } from "./way-pairs.tsx";
 import { wayText } from "./way-text.ts";
-import { WeaponGauges } from "./weapon-gauges.tsx";
 import { UseTag } from "./use-tag.tsx";
 
 /**
@@ -45,14 +46,14 @@ import { UseTag } from "./use-tag.tsx";
 const CONTINUE_AFTER_MS = 700;
 
 /**
- * The look of an offer on the bench. A way of a fork is in the light while Seven uses it, also when its next step is too
- * dear: the pill with the price says that. The other way stands aside.
+ * The look of an offer on the bench. A way of a fork or a special weapon is in the light while Seven uses it, also when its next
+ * step is too dear: the pill with the price says that. The other way stands aside, and a special weapon that he owns and does
+ * not use does, too.
  */
-function lookOf({ item, state }: Offer, used: boolean): ThingLook {
-  if (isOneOf(FORK_WAYS, item)) {
-    if (!used) return "aside";
-    return state.kind === "price" ? "open" : "worn";
-  }
+function lookOf({ item, steps, state }: Offer, used: boolean): ThingLook {
+  if (used) return state.kind === "price" ? "open" : "worn";
+  if (isOneOf(FORK_WAYS, item)) return "aside";
+  if (isOneOf(SPECIAL_WEAPONS, item) && steps !== null && steps.has > 0) return "aside";
   switch (state.kind) {
     case "price":
       return state.missing === 0 ? "open" : "poor";
@@ -117,10 +118,10 @@ function StateLine({ offer }: { offer: Offer }) {
 
 /**
  * The workshop of the mechanic (see CAMPAIGN.md): the workbench (`render/workbench-view.ts`) fills the picture, and
- * the offers lie on it as things, each in its zone: the "Kernspucker", the special weapon and the talismans. Over each
+ * the offers lie on it as things, each in its zone: the ways of the "Kernspucker", the basics, the special weapons and the talismans. Over each
  * thing lies a button with a tag (`BenchThing`): the player sees at a look what he can buy, what is too dear for him, and
  * what this chapter does not sell. The thing under the pointer grows and glows in the picture, and the mechanic says what
- * it does. The jar at the top left shows the pollen of Seven. At a fork, the choice comes before it (`fork-screen.tsx`).
+ * it does. The jar at the top left shows the pollen of Seven. A choice comes before it (`choice-screen.tsx`).
  */
 export function WorkshopScreen({
   greeting,
@@ -139,7 +140,7 @@ export function WorkshopScreen({
   greeting: WorkshopGreeting;
   /** What the workshop sells. After the choice at its fork, the mechanic has other words. */
   shop: Shop;
-  /** The highest fire power of this chapter: the label at the weapon shows it. */
+  /** The highest fire power of this chapter: the board of the basics shows it. */
   highest: number;
   progress: CampaignProgress;
   sevenColor: SevenColor;
@@ -171,9 +172,6 @@ export function WorkshopScreen({
   /** What the next step of a thing changes, if one is for sale: the value now, and the value after it. */
   const changeOf = ({ item, state }: Offer) =>
     state.kind === "price" ? stepChange(texts, progress, item) : null;
-  /** The name of a thing. The special power names the special weapon that it makes stronger now. */
-  const nameOf = (item: WorkbenchItem) =>
-    item === "blast" ? texts.powerOf(texts.itemNames[specialOf(progress)]) : texts.itemNames[item];
   /** What a thing does: for a thing with steps, what its next step changes. Else a way says what the step of Seven does. */
   const textOf = (offer: Offer): string => {
     const { item, steps } = offer;
@@ -186,12 +184,18 @@ export function WorkshopScreen({
     const now = wayAt(progress.forks, forkOf(item));
     return now === null || now === item ? text : `${text} ${texts.oneOfTwo(texts.itemNames[now])}`;
   };
-  /** The way of a fork with all its steps, for the bubble. */
-  const ladderOf = ({ item, steps }: Offer) =>
-    isOneOf(FORK_WAYS, item) && steps !== null ? { way: item, steps } : null;
+  /**
+   * All steps of a thing, for the bubble: of a way of a fork, and of a special weapon that he owns. Before he has the weapon, he
+   * has to know what it does.
+   */
+  const ladderOf = ({ item, steps }: Offer) => {
+    const values = stepValues(texts, item);
+    if (values === null || steps === null) return null;
+    return isOneOf(FORK_WAYS, item) || steps.has > 0 ? { values, steps } : null;
+  };
   const labelOf = (offer: Offer): string => {
     const { item, steps, state } = offer;
-    const name = `${nameOf(item)}${used(offer) ? ` (${texts.worn})` : ""}`;
+    const name = `${texts.itemNames[item]}${used(offer) ? ` (${texts.worn})` : ""}`;
     const change = changeOf(offer);
     const what =
       change === null
@@ -215,14 +219,22 @@ export function WorkshopScreen({
     }
   };
 
-  /** True for the way of a fork that Seven uses now: he can own both ways. */
-  const used = ({ item }: Offer) => FORKS.some((fork) => wayAt(progress.forks, fork) === item);
-  /** True for a way that he owns and does not use, without a step for sale: a click uses it. */
-  const idle = (offer: Offer) =>
-    isOneOf(FORK_WAYS, offer.item) &&
+  /** True for the way of a fork and the special weapon that Seven uses now: he can own more than one. */
+  const used = ({ item }: Offer) =>
+    FORKS.some((fork) => wayAt(progress.forks, fork) === item) ||
+    progress.specials.worn.some((special) => special === item);
+  /** True for such a thing that he owns and does not use. */
+  const aside = (offer: Offer) =>
+    (isOneOf(FORK_WAYS, offer.item) || isOneOf(SPECIAL_WEAPONS, offer.item)) &&
     (offer.steps?.has ?? 0) > 0 &&
-    offer.state.kind !== "price" &&
     !used(offer);
+  /** True for one of these without a step for sale: a click uses it. */
+  const idle = (offer: Offer) => aside(offer) && offer.state.kind !== "price";
+  /** A click uses a thing that he owns. */
+  const use = (item: GearItem) => () => {
+    play("talismanWorn");
+    onWear(item);
+  };
 
   /** The prices of all things that are still for sale. The jar is full when Seven can buy the dearest one. */
   const prices = offers.flatMap(({ state }) => (state.kind === "price" ? [state.price] : []));
@@ -230,7 +242,8 @@ export function WorkshopScreen({
   /** The hint: what the player can do here. */
   const hint = (): string | null => {
     if (bought) return null;
-    if (prices.length === 0) return texts.workshopFull;
+    // In the workshop of the tutorial, the things that she sells later lie on the bench as drawings.
+    if (prices.length === 0) return shop.gift === true ? null : texts.workshopFull;
     if (!offers.some(canBuy)) return texts.workshopPoor;
     return offers.length === 1 ? texts.workshopSpotHint : texts.workshopHint;
   };
@@ -255,18 +268,20 @@ export function WorkshopScreen({
           {progress.pollen}
         </p>
       </BenchHead>
+      {shop.gift === true && <BenchDrawings />}
       <BenchZones items={items} layout={layout} />
       <WayTrays items={items} layout={layout} progress={progress} />
-      <BothMark items={items} layout={layout} />
-      <WeaponGauges
-        progress={progress}
-        most={highest}
-        layout={layout}
-        next={pointed?.state.kind === "price" ? pointed.item : null}
-      />
+      {items.some((item) => zoneOf(item) === "basics") && (
+        <BasicsBoard
+          progress={progress}
+          most={highest}
+          layout={layout}
+          next={pointed?.state.kind === "price" ? pointed.item : null}
+        />
+      )}
       {shownColor === null ? (
         <BenchBubble
-          name={pointed === undefined ? null : nameOf(pointed.item)}
+          name={pointed === undefined ? null : texts.itemNames[pointed.item]}
           text={pointed === undefined ? words : textOf(pointed)}
           change={pointed === undefined ? null : changeOf(pointed)}
           ladder={pointed === undefined ? null : ladderOf(pointed)}
@@ -283,15 +298,15 @@ export function WorkshopScreen({
             <BenchThing
               key={item}
               place={place}
-              // From the coating on, the ways lie nearer to each other: they have short names, as in the gear.
+              // From the third fork on, the ways lie nearer to each other: they have short names, as in the gear.
               name={
-                (layout === "coated" || layout === "topped") && isOneOf(FORK_WAYS, item)
+                layout !== "shop" && isOneOf(FORK_WAYS, item)
                   ? texts.wayShortNames[item]
                   : texts.itemNames[item]
               }
               label={labelOf(offer)}
               look={lookOf(offer, used(offer))}
-              small={layout === "topped"}
+              small={layout !== "shop"}
               steps={offer.steps}
               used={used(offer) || (state.kind === "owned" && state.worn)}
               onPick={
@@ -303,19 +318,22 @@ export function WorkshopScreen({
                     }
                   : isGearItem(item) &&
                       ((state.kind === "owned" && (!state.worn || canTakeOff(item))) || idle(offer))
-                    ? () => {
-                        play("talismanWorn");
-                        onWear(item);
-                      }
+                    ? use(item)
                     : null
+              }
+              // A click on a special weapon buys its next step: the button over the tag uses it. The ways have their coin.
+              onUse={
+                isOneOf(SPECIAL_WEAPONS, item) && aside(offer) && !idle(offer)
+                  ? { label: texts.wearNamed(texts.itemNames[item]), pick: use(item) }
+                  : null
               }
               onPoint={(on) => {
                 setShown(on ? item : null);
                 onHover(on ? item : null);
               }}
             >
-              {isOneOf(FORK_WAYS, item) ? (
-                <WayLine offer={offer} idle={idle(offer)} />
+              {isOneOf(FORK_WAYS, item) || isOneOf(SPECIAL_WEAPONS, item) ? (
+                <LadderLine offer={offer} idle={idle(offer)} />
               ) : (
                 <StateLine offer={offer} />
               )}
@@ -324,8 +342,7 @@ export function WorkshopScreen({
         })}
       </ul>
       <WayCoins items={items} layout={layout} progress={progress} onWear={onWear} />
-      {/* The workshop of the tutorial sells only spots: Seven has no gear yet. */}
-      {shop.stock.specials.length > 0 && (
+      {progress.specials.owned.length > 0 && (
         <div
           className={cn(
             "absolute -translate-x-1/2",
@@ -345,7 +362,7 @@ export function WorkshopScreen({
       <div
         className={cn(
           "absolute left-[38%] -translate-x-1/2",
-          layout === "topped" ? "bottom-[0.8cqw]" : "bottom-[2cqw]",
+          layout === "layered" ? "bottom-[0.8cqw]" : "bottom-[2cqw]",
         )}
       >
         <ActionButton

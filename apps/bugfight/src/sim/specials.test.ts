@@ -243,11 +243,11 @@ test("the net wraps each enemy in its circle, catches the enemy shots and hurts 
   expect(state.drops).toHaveLength(0);
 });
 
-test('with the upgrade "blast", the burst has a larger circle and does more damage', () => {
-  /** The burst of a rocket next to a bombardier, with these steps of the upgrade. */
-  const burst = (blast: number, distance: number) => {
+test("with steps of its power, the burst of the rocket has a larger circle and does more damage", () => {
+  /** The burst of a rocket next to a bombardier, with these steps of its power. */
+  const burst = (steps: number, distance: number) => {
     const state = createState(1, WAVES.all);
-    state.player.upgrades = { ...NO_UPGRADES, blast };
+    state.player.powers = { rocket: steps };
     const bombardier = enemyAt(state, "bombardier", distance, 0);
     const before = bombardier.hitPoints;
     state.specials.push(shotAt("rocket", 0, 0));
@@ -271,9 +271,9 @@ test('with the upgrade "blast", the burst has a larger circle and does more dama
   expect(burst(2, outside).damage).toBeGreaterThan(0);
 });
 
-test('with the upgrade "blast", the net holds the enemies longer', () => {
+test("with a step of its power, the net holds the enemies longer, and the steps of another weapon do not count", () => {
   const state = createState(1, WAVES.all);
-  state.player.upgrades = { ...NO_UPGRADES, blast: 1 };
+  state.player.powers = { silk: 1, rocket: 3 };
   enemyAt(state, "bombardier", 50, 0);
   state.specials.push(shotAt("silk", 0, 0));
   specialHits(state, []);
@@ -365,9 +365,9 @@ test("one handful hurts an enemy only one time, also when some berries pop at it
   expect(1000 - ant.hitPoints).toBeCloseTo(2 * SNOWBERRIES.damage);
 });
 
-test("the upgrade of the blast makes the pops larger and stronger, and a pop destroys the enemy shots in it", () => {
+test("the power of the snowberries makes the pops larger and stronger, and a pop destroys the enemy shots in it", () => {
   const { state, ant } = underAnt(150);
-  state.player.upgrades = { ...NO_UPGRADES, blast: 2 };
+  state.player.powers = { berries: 2 };
   const shot = {
     x: ant.x + 40,
     y: ant.y + 30,

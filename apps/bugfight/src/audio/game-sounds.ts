@@ -14,7 +14,7 @@ import type { Screen } from "../game/flow.ts";
 import { isBoss, isDesperate } from "../sim/boss.ts";
 import { rushSpeed } from "../sim/bottles.ts";
 import type { SimEvent } from "../sim/events.ts";
-import { FIELD } from "../sim/field.ts";
+import { FIELD, TICKS_PER_SECOND } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
 import type { GameState, IronWoodlouse, Player } from "../sim/state.ts";
 import { isDragonflyOpen, isHatching, isLarva } from "../sim/dragonfly-body.ts";
@@ -347,13 +347,13 @@ const LASTING = [
   "musicCellarVault",
   "musicAntnest",
   "musicAntnestDeep",
-  "musicAntnestAlarm",
+  "musicAntnestHollow",
   "musicPicnic",
   "musicPicnicDusk",
   "musicPicnicWasps",
   "musicForest",
   "musicForestDeep",
-  "musicForestWild",
+  "musicForestBreeze",
   "musicCave",
   "musicNight",
   "musicBoss",
@@ -398,6 +398,8 @@ const LASTING = [
   "dragonflyWingLoop",
   "rollLoop",
   "centipedeTrail",
+  "centipedeWalk",
+  "centipedeGnaw",
   "millipedeCrawl",
   "ironRollLoop",
 ] as const;
@@ -452,8 +454,8 @@ const FIGHT_MUSIC = {
  * (the user's wish, 2026-12-13). The last one stays for all later levels.
  */
 const FIGHT_VARIATIONS: Partial<Record<SceneName, readonly SoundName[]>> = {
-  antnest: ["musicAntnestDeep", "musicAntnestAlarm"],
-  forest: ["musicForestDeep", "musicForestWild"],
+  antnest: ["musicAntnestDeep", "musicAntnestHollow"],
+  forest: ["musicForestDeep", "musicForestBreeze"],
   picnic: ["musicPicnicDusk", "musicPicnicWasps"],
   pond: ["musicPondStorm", "musicPondNight"],
   cellar: ["musicCellarCoal", "musicCellarVault"],
@@ -565,6 +567,17 @@ function isBuzzing(enemy: GameState["enemies"][number]): boolean {
   return !isLarva(enemy) && !isDragonflyOpen(enemy);
 }
 
+/** The giant centipede is as loud as this speed (in field units per second) allows: at `full`, all its feet patter. */
+const FOOTSTEPS = { still: 40, full: 520 };
+
+/** The level of the feet of a giant centipede on the leaves: 0 while it stands or is under them. */
+function footstepsOf(boss: Extract<GameState["enemies"][number], { kind: "centipede" }>): number {
+  if (isBurrowing(boss)) return 0;
+  const speed = Math.hypot(boss.x - boss.prevX, boss.y - boss.prevY) * TICKS_PER_SECOND;
+  if (speed < FOOTSTEPS.still) return 0;
+  return 0.35 + 0.65 * Math.min(speed / FOOTSTEPS.full, 1);
+}
+
 /** True for a giant centipede under the leaves: the player hears where it is. */
 function isBurrowing(enemy: GameState["enemies"][number]): boolean {
   return enemy.kind === "centipede" && (enemy.state === "hunting" || enemy.state === "lurking");
@@ -633,6 +646,12 @@ function levelsOf(
   if (state.enemies.some(isBuzzing)) levels.set("dragonflyWingLoop", 1);
   // The giant centipede scratches under the leaves as long as it hunts there.
   if (state.enemies.some(isBurrowing)) levels.set("centipedeTrail", 1);
+  // Before, it gnaws in its heap. On the leaves, its many feet patter as fast as it runs.
+  for (const boss of state.enemies) {
+    if (boss.kind !== "centipede") continue;
+    if (boss.state === "entering") levels.set("centipedeGnaw", 1);
+    levels.set("centipedeWalk", footstepsOf(boss));
+  }
   // The balls of the ball rollers roll over the leaves, the woodlice over the floor of the cellar.
   const rolling = state.enemies.filter(
     (enemy) => isRolling(enemy) || (enemy.kind === "woodlouse" && enemy.state === "rolling"),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { arenaLamps, CELLAR_LAMPS, LAMPS, SWITCHED } from "../content/lamps.ts";
+import { MOUSETRAPS } from "../content/mousetraps.ts";
 import { ROACH_LIGHT } from "../content/roachking.ts";
 import type { SimEvent } from "./events.ts";
 import { CELLAR_FORMS } from "../content/scenes.ts";
@@ -42,6 +43,13 @@ describe("the lamps of the cellar", () => {
     const flights = CELLAR_FORMS.filter((form) => CELLAR_LAMPS[form].places === null);
     const rows = flights.map((form) => firstLamps(CELLAR_LAMPS[form]).map(({ x }) => x));
     expect(new Set(rows.map((row) => row.join())).size).toBe(flights.length);
+  });
+
+  it("hangs them farther apart on the floor of the mousetraps, so that they do not look like traps", () => {
+    const { lamps: plan } = MOUSETRAPS;
+    const [first, second] = firstLamps(plan);
+    expect((second?.y ?? 0) - (first?.y ?? 0)).toBe(plan.gap);
+    expect(plan.gap).toBeGreaterThan(LAMPS.gap);
   });
 
   it("always has some lamps over the floor in a flight, at most 8, and they come down with the ground", () => {

@@ -26,8 +26,8 @@ export type ChainNumbers = {
 /** A number shows for this time. In the last part it fades. */
 const SECONDS = 1.1;
 const FADE = 0.35;
-/** The largest number with its own picture. */
-const MOST = 40;
+/** So many pictures of numbers stay at most: then the oldest one goes. The chain of the mousetraps gets over 100. */
+const MOST = 48;
 const SIZE = { width: 180, height: 110 };
 /** From this length on, a number is golden. */
 const LONG = 5;
@@ -35,7 +35,7 @@ const LONG = 5;
 function paintNumber(count: number): HTMLCanvasElement {
   return canvasOf(SIZE.width, SIZE.height, 1.5, (context) => {
     context.rotate(-0.07);
-    context.font = "italic 84px Impact, Haettenschweiler, sans-serif";
+    context.font = `italic ${count > 99 ? "66" : "84"}px Impact, Haettenschweiler, sans-serif`;
     context.textAlign = "center";
     context.textBaseline = "middle";
     const text = `×${String(count)}`;
@@ -66,11 +66,15 @@ export function createChainNumbers(): ChainNumbers {
   let shown: Shown[] = [];
 
   const textureFor = (count: number): Texture => {
-    const number = Math.min(count, MOST);
-    let texture = textures.get(number);
-    if (texture === undefined) {
-      texture = textureOf(paintNumber(number));
-      textures.set(number, texture);
+    const known = textures.get(count);
+    if (known !== undefined) return known;
+    const texture = textureOf(paintNumber(count));
+    textures.set(count, texture);
+    for (const [number, old] of textures) {
+      if (textures.size <= MOST) break;
+      if (number === count || shown.some(({ material }) => material.map === old)) continue;
+      old.dispose();
+      textures.delete(number);
     }
     return texture;
   };

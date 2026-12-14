@@ -1125,7 +1125,7 @@ The workshops of chapter 3 sell a new fork, a third special weapon, two new tali
 - One charge throws 9 berries in a wide fan. A berry pops at the first enemy that it touches, or at the end of its way. A pop has a radius of 82 units and the damage 22. It destroys the enemy shots in its circle.
 - One handful hurts each enemy only one time. Thus the berries are strong against a cloud of small enemies and weak against one strong enemy.
 - Against army ants, mosquitoes and ants, one charge kills 7 to 10 enemies. A rocket kills about 4. The berries kill no wood ant and no carpenter ant, but the rocket does. With the damage 45, the berries were better than the rocket everywhere.
-- "Special power" makes each pop larger and stronger. With one step, the berries kill wood ants too. "Extra charge" gives one more handful.
+- Its power (a step in the workshop) makes each pop larger and stronger. With one step, the berries kill wood ants too. "Extra charge" gives one more handful.
 
 **The two new talismans** (`src/content/talismans.ts`):
 
@@ -1198,8 +1198,8 @@ In whole levels, the bot is as fast with the pods (1406 seconds) as with the ber
 
 **The two new talismans:**
 
-- **The river pearl** (180 pollen). Each 8th shot is a shining pearl with 2.5 times the damage. That is 19 % more damage at all times. The beetle horn gives 40 % more, but only with at most 2 spots left.
-- **The diving bell** (140 pollen) is the bubble of air of a water spider. After a hit, a bubble protects Seven for two times the usual time. Then it bursts and destroys the enemy shots in 260 units.
+- **The river pearl** (180 pollen). Each 8th shot is a shining pearl with 2.5 times the damage. That is 19 % more damage at all times. It also destroys each enemy shot within 62 units on its way (2026-12-14): the user asked if the pearl and the finale drum do the same thing. Now the pearl opens a way through the shots, and the drum bursts. The beetle horn gives 40 % more, but only with at most 2 spots left.
+- **The diving bell** (140 pollen) is the bubble of air of a water spider. After a hit, a bubble protects Seven for 2.5 times the usual time. Then it bursts, destroys the enemy shots in 286 units and does 12 damage to each enemy in the wave. Until 2026-12-14, it was 2 times, 260 units and no damage: the user did not find it useful, because each hit protects him for a moment anyway.
 - The bot played the same levels with the toughness 1.1 (5 games of each level). Without a talisman, it loses 10.0 spots in 1388 seconds. With the acorn cap: 4.8 spots. With the pearl: 1282 seconds. With the diving bell: 9.8 spots; the bot gets few hits, and the bell helps a player who gets many.
 - A third one, the lotus leaf, is gone: a shot rolled off it, again after each 20 seconds (then 45). The user found it too strong next to the acorn cap, which helps only once in a level (2026-12-14).
 
@@ -1219,8 +1219,8 @@ The workshops of chapter 5 sell an attachment for the barrel, the last steps of 
   - The side stones come once for each shot, not for each stone: a double barrel has two of them, not four.
   - They carry the coating. They have the kind of the stones at its first step: a side stone flies through one enemy, or bursts into two splinters. Thus a fan with splitting stones of the step 3 does not fill the field.
   - They cost no round. Thus the refill drum gives none of them back. They are never the blast stone of the finale drum and never a pearl.
-- **The crank** ("Kurbel-Aufsatz"). While Seven holds the fire, the wheel at the gun turns faster and faster. After 1.5 seconds, the gun fires 30 %, 45 % or 60 % more shots per second. The wheel is a flywheel: in a pause, it needs 3 seconds to stop. The sound of the shot gets up to three half tones higher.
-- **Why a flywheel:** the first plan was that a pause or a reload stops the crank at once. Then the reload took the gain away after each drum, and the bot was faster with the fan in all levels and against all bosses. With the flywheel, the crank still has more than half of its speed after a reload.
+- **The crank** ("Kurbel-Aufsatz"). While Seven holds the fire, the wheel at the gun turns faster and faster. After 2 seconds, the gun fires 20 %, 28 % or 36 % more shots per second. The wheel is a flywheel: in a pause, it needs 1.5 seconds to stop. The rush of sugar and the crank do not multiply: the faster one counts. The sound of the shot gets up to three half tones higher.
+- **Why a flywheel:** the first plan was that a pause or a reload stops the crank at once. Then the reload took the gain away after each drum, and the bot was faster with the fan in all levels and against all bosses. With the flywheel, the crank keeps a part of its speed after a reload.
 - **The balance.** The bot with the fire power 6, piercing stones (step 3) with chili (step 2), and splitting stones with resin, with both barrels (step 3) and two drums (step 2). Waves: the 7 levels with waves of chapter 4 (84 games). Bosses: the dragonfly, the Master Builder, the giant mosquito, the queen of the wasps, the stag beetle and the Lord of the Flies (120 games). The table shows the time as a part of the time without an attachment:
 
 | Attachment    | Waves | Bosses | Sum |
@@ -1232,16 +1232,18 @@ The workshops of chapter 5 sell an attachment for the barrel, the last steps of 
 | Crank, step 2 | 91 %  | 85 %   | 176 |
 | Crank, step 3 | 92 %  | 79 %   | 171 |
 
-Thus both are equal in all. The fan is better against waves, the crank against bosses. With 14 degrees, the two side stones hit a big boss nearly always: the fan needs its 17 degrees.
+- **The crank is weaker now** (2026-12-14). The table shows its first values: 30 %, 45 % and 60 %, full after 1.5 seconds, 3 seconds to stop. The user found it much too strong: it was nearly always at full speed, and with a rush of sugar he fired twice as fast as without both. The bot wins the levels of chapter 5 with the fan and the new crank in about the same time, and loses 2 of 78 games with each.
+
+With the first values, both were equal in all. The fan is better against waves, the crank against bosses. With 14 degrees, the two side stones hit a big boss nearly always: the fan needs its 17 degrees.
 
 **The champagne cork** ("Sektkorken", 130 pollen, `CHAMPAGNE_CORK`). It pops out of a bottle with a bang and foam, and then it is a pinball.
 
 - It does 18 damage at each hit, up to 8 hits in 3.6 seconds. Armor does not stop it. It bounces off each enemy and off the edges of the field. After a bounce, it flies to the nearest enemy in 620 units. An enemy nearer than 130 units counts only when there is no other one: long lines look better, and the eye can follow them.
 - It does not hit the same enemy two times in a row. A single enemy gets a hit, then the cork comes back from an edge.
 - The foam of a hit destroys the enemy shots in 70 units. At the end, the cork bursts in a circle of 120 units with 22 damage.
-- "Special power" makes the damage and the foam larger. The lamps of the cellar flare when the cork flies past them.
+- Its power makes the damage and the foam larger. The lamps of the cellar flare when the cork flies past them.
 - Its own use: single enemies all over the field. It needs no aim. The rocket does up to 100 damage to each enemy of a dense group at once: there it is better.
-- **The balance.** The bot played the 7 levels with waves of chapter 4 with each special weapon (21 games each). It fires 3 to 4 charges in a level. The average time of a level without an upgrade: rocket 229 seconds, snowberries 229, touch-me-not 223, cork 224. With "Special power" step 3: rocket 231, touch-me-not 220, snowberries 218, cork 210. With the first value (34 damage at a hit), the cork was the best one everywhere: 215 seconds without an upgrade. One charge of the cork still does more damage than one of the others, because it needs no aim. But it needs time for it, and many of its hits kill an enemy that is weak already.
+- **The balance.** The bot played the 7 levels with waves of chapter 4 with each special weapon (21 games each). It fires 3 to 4 charges in a level. The average time of a level without an upgrade: rocket 229 seconds, snowberries 229, touch-me-not 223, cork 224. With three steps of power: rocket 231, touch-me-not 220, snowberries 218, cork 210. With the first value (34 damage at a hit), the cork was the best one everywhere: 215 seconds without an upgrade. One charge of the cork still does more damage than one of the others, because it needs no aim. But it needs time for it, and many of its hits kill an enemy that is weak already.
 
 **The two new talismans:**
 
@@ -1249,9 +1251,9 @@ Thus both are equal in all. The fan is better against waves, the crank against b
 - **The rubber ring** (160 pollen). A stone that hit nothing and leaves the field at the top or at the sides bounces back once, with half of its damage (`src/sim/rubber.ts`). It turns a little to the nearest enemy. A stone that hit an enemy does not bounce. Splinters do not bounce. A stone that comes back can refill the drum as each other stone. It is smaller, with a light blue glow and no flame: a red stone that comes down looks as a danger.
 - No new talisman protects Seven: the lotus leaf of chapter 4 was too strong.
 
-**The bench.** A workshop that sells an attachment has the layout "topped" in `src/render/bench-places.ts`: three rows with two columns on the mat of the "Kernspucker". The first row has the stones and their coating, the second one the barrel and the drum, the third one the attachment and the two single goods.
+**The bench.** A workshop that sells an attachment has the layout "layered" in `src/render/bench-places.ts`: the stones and their coating, the barrel and the drum, and the attachment lie in layers on the mat of the "Kernspucker". The two ways of a fork lie on one tray with a golden "or".
 
-- **A choice or a single good** (the user, 2026-12-14: "why are there 5?"). The strength and the magazine lay on one tray as the two ways of a fork. Now this is different in all workshops: the two ways of a fork lie on one tray with a golden "or". The strength and the magazine lie on two small plates of their own, with a green "+" and the words "Both work" between them (`src/ui/both-mark.tsx`).
+- **The basics** (the user, 2026-12-14: the strength and the magazine have to stand apart from the other upgrades). The strength, the magazine and the charges lie on their own mat "Basics", in all workshops. They always work, whatever way Seven took.
 - **The gear** has a place for the attachment, the fifth special weapon and all thirteen talismans.
 
 **The data file.** The attachment is a new field, `forks.top`. Thus the data file has the schema version 13, with a migration (`src/migrations/to-v13.ts`): an old file gets no attachment ("none").
@@ -3152,16 +3154,27 @@ A player who does nothing dies after about 34 s.
 
 ### The two hazards of the cellar (built on 2026-12-14)
 
-"The Mousetraps" ("Die Mausefallen", hazard `mousetraps`, form `pantry`) and "Candlelight" ("Kerzenlicht", hazard `candles`, form `vault`) are two hazard levels for chapter 5. Each one has about 80 seconds and at most 100 grains. The traps and the candles are things, no enemies: their state is in `sim/cellar-hazards-state.ts`.
+"The Mousetraps" ("Die Mausefallen", hazard `mousetraps`, form `pantry`) and "Candlelight" ("Kerzenlicht", hazard `candles`, form `vault`) are two hazard levels for chapter 5. The first one has 60 seconds, the second one about 80. Each one has at most 100 grains. The traps and the candles are things, no enemies: their state is in `sim/cellar-hazards-state.ts`.
 
-**The Mousetraps.** Open traps lie on the floor of the pantry. One shot at the right trap sets off all others. The model is the old film with a hundred mousetraps and ping-pong balls that shows a chain reaction.
+**The Mousetraps** (new form on 2026-12-14). The first form was a puzzle: seven still pictures with traps, one right trap in each, one shot, and then Seven looked on. The user played it: "mouse traps war irgendwie langweilig tbh". The player fired about one time in 8 seconds and waited for the rest. Now the floor runs under Seven, each trap is a weapon, and the chain never has to end. The model is still the old film with a hundred mousetraps and ping-pong balls.
 
-- **The rule:** a trap that something touches snaps, jumps and flings its bait away. The point of its board shows the way of the throw. The bait sets off the next trap. The player sits safely below and looks for the first trap.
-- **The kinds:** the single trap throws one wedge of cheese. The twin throws two nuts to its slants. The rat trap throws three. The trap on a jam jar turns with its lid, a quarter in each second. The giant trap of the finale throws in all eight directions. Jars are walls.
-- **The seven pictures** are small tables in text (`floorOf()` in `content/mousetraps.ts`): a row, a snake, an avalanche, the lid, the jars, the rat traps, and a full floor of 32 traps. A test looks ahead with `predictChain()`: in each picture, at least one trap that a stone from below reaches sets off all others, and at most half of them do.
-- **A full chain** gives 5 grains and fireworks of crumbs, the last one 14. Each third trap of a chain gives one grain. The number at the traps and the rising tones show the chain.
-- **The traps that are left** rattle after 7 to 9 seconds, show their teeth and hop at Seven, one after the other. A painted pink wave shows each landing. A stone stops them, but their bait then flies at Seven. Thus each picture has an end also without the full chain.
-- **The house crickets** (_Acheta domesticus_) live in warm cellars and bakeries and eat crumbs. After a picture, they come for the crumbs and hop at Seven. In the later pictures, hungry ones come during the picture, nibble at the cheese and set a trap off. Then the chain is not full. A flying bait knocks them out: 2 grains.
+- **The rule:** a trap that a stone hits snaps, flings its bait in the direction of its board, and flies off itself, away from the stone. The bait and the trap bowl the crickets over and set off the next traps. A further stone pushes a trap in the air on. There is no wrong shot: each shot does something, and a good one does much more.
+- **The chain** counts each snap and each cricket that a trap or a bait knocks out. It ends when nothing happens for 1.5 seconds. Each third link gives a grain. Each 25th link gives 4 grains and a shower of crumbs. The tones climb with the chain. The pollen opens evenly with the way of the level, so that the start does not take all of it.
+- **The kinds:** the single trap throws one wedge of cheese. The twin throws two nuts to its slants. The rat trap throws three and is heavy. The trap on the lid of a jam jar spins as a firework wheel and throws 14 wedges all around. The jars throw the baits back.
+- **The way** has five stretches and a finale. They are tables in text (`tableOf()` in `content/mousetraps.ts`):
+
+  | Seconds  | What is new                                                                                                  |
+  | -------- | ------------------------------------------------------------------------------------------------------------ |
+  | 0 to 8   | The lesson: a line of crickets comes down behind a trap. One stone bowls the line over.                      |
+  | 8 to 17  | The dominoes: whole rows go off, and the twins and the rat traps spray nuts.                                 |
+  | 17 to 28 | The paw of the mouse: first it slams on the most traps, then its shadow follows Seven. He leads it to traps. |
+  | 28 to 38 | Awake traps hunt Seven, and the lids spin. The jars throw the baits back.                                    |
+  | 38 to 47 | The carpet: the floor runs twice as fast, and it is full of traps.                                           |
+  | 47 to 60 | The finale: the floor stands still. The paw slams two times, and then the giant trap falls.                  |
+
+- **The finale:** only the mouse is heavy enough for the giant trap. The shadow of the paw follows Seven, so he leads it onto the trap. Then the trap shuts, the mouse squeaks, shakes its paw and pulls the trap away, and a wave sets off all that is left. This gives 20 grains. If Seven does not do it, the mouse cannot resist the cheese at its sixth stroke: 8 grains.
+- **Fair:** a trap under Seven clicks and gets pink, and it snaps 0.3 seconds later. It bites only a Seven who stays. A bait that comes down is slower than one that flies up, and a stone breaks it. The shadow of the paw stops at a pink mark for 0.7 to 1 second before the paw slams. Nothing can stop the level: the floor runs on.
+- **The house crickets** (_Acheta domesticus_) live in warm cellars and bakeries and eat crumbs. They march in lines, as pins for the baits. Then each second one hops to a trap and nibbles at the cheese until the bar catches it. The others hop at Seven.
 
 **Candlelight.** An iron wheel with six candles turns slowly in the dark vault. The candles are the only light.
 
@@ -3172,27 +3185,36 @@ A player who does nothing dies after about 34 s.
 - **The pollen:** a moth gives 2 grains. After each wave, each burning candle gives 1, at the end 2. All six at the end give 8 more.
 - **Biology:** the death's-head hawkmoth (_Acherontia atropos_) has the picture of a skull on its back. It flies to light, and it squeaks when something disturbs it.
 
-**Balance** (10 games of the bot with each gun, 2026-12-14; the bot won all 80).
+**Balance** (10 games of the bot with each gun, 2026-12-14; the bot won all games).
 
-| Gun of the bot                            | Traps: grains | Full chains | Spots left | Candles: grains | Spots left |
-| ----------------------------------------- | ------------- | ----------- | ---------- | --------------- | ---------- |
-| Fire power 6, double barrel, chili pierce | 55            | 4.3 of 7    | 6.8        | 70              | 6.2        |
-| Fire power 6, long barrel, resin split    | 49            | 4.1 of 7    | 7.0        | 71              | 6.2        |
-| Fire power 4, double barrel, pierce 1     | 49            | 3.9 of 7    | 6.5        | 54              | 4.3        |
-| Fire power 6, no other parts              | 49            | 4.0 of 7    | 6.5        | 37              | 2.3        |
+| Gun of the bot, the mousetraps                 | Grains | Longest chain | Spots left of 7 |
+| ---------------------------------------------- | ------ | ------------- | --------------- |
+| Fire power 6, double barrel, chili pierce, fan | 76     | 175           | 5.9             |
+| The same with the crank                        | 74     | 170           | 5.3             |
+| Fire power 6, long barrel, resin split         | 72     | 195           | 6.0             |
+| Fire power 4, double barrel, pierce 1          | 71     | 190           | 6.0             |
+| Fire power 6, no other parts                   | 72     | 166           | 5.7             |
 
-A player who does nothing loses after 46 seconds (traps) and 39 seconds (candles). With only the fire key, he loses after 84 to 95 seconds (traps) and about 48 seconds (candles), with about 10 grains. With fire power 3 and no parts, the bot loses the candles: the moths live too long. The bot knows each chain before it shoots. A person must find it.
+| Gun of the bot, the candles               | Grains | Spots left |
+| ----------------------------------------- | ------ | ---------- |
+| Fire power 6, double barrel, chili pierce | 70     | 6.2        |
+| Fire power 6, long barrel, resin split    | 71     | 6.2        |
+| Fire power 4, double barrel, pierce 1     | 54     | 4.3        |
+| Fire power 6, no other parts              | 37     | 2.3        |
+
+A player who does nothing loses after 13 to 15 seconds (traps) and 39 seconds (candles). With only the fire key, he loses after 22 to 24 seconds (traps) and about 48 seconds (candles), with about 10 grains. The mousetraps take 60 seconds. With fire power 3 and no parts, the bot loses the candles: the moths live too long.
 
 **First tries that failed:**
 
-- The crickets of the crumbs also wanted the next traps. They spoiled nearly each chain before the player had a chance. Now the traps that fall frighten them, and they flee with long hops.
-- The next picture waited until the crickets were gone. The level then had 95 seconds.
-- Each stone started its own chain. A player who held the fire key down got no full chain, because the second stone of his burst hit the next trap. Now all stones of the first 0.6 seconds belong to one chain, and a trap that jumps covers the ones behind it for 0.36 seconds.
+- The mousetraps as a puzzle (see above): a chain reaction is fun to start, but not to look at seven times.
+- Many bulbs on the running floor looked like traps. Now they hang far apart.
+- The giant trap lay in the field from the start of the finale. The bot and a fast player ended the level with the first stroke. Now it falls after two strokes.
+- The first long chains took all the pollen of the level. Now it opens evenly with the way of the level.
 - A dashed pink ring showed the places of the drops. It looked technical. Now it is a painted wave (`render/landing-mark.ts`).
 
 **The work for the computer:** each level paints its pictures one time, when it first shows. Two batches of sprites draw all of them. In 70 seconds of each level, no frame took longer than 28 ms (window of 1600 x 960).
 
-**Files.** `content/mousetraps.ts`, `content/candles.ts`, `sim/mousetraps.ts`, `sim/trap-chains.ts`, `sim/crickets.ts`, `sim/candles.ts`, `sim/bot-cellar.ts`, `models/cricket.ts`, `models/hawkmoth.ts`, `render/mousetraps-view.ts`, `render/trap-painter.ts`, `render/candles-view.ts`, `render/candle-painter.ts`, `render/cellar-hazard-effects.ts`. To play them: `?hazard=mousetraps&scene=cellar&form=pantry` and `?hazard=candles&scene=cellar&form=vault`, then "Free play" and "Fight". Their events play sounds of other things at the moment.
+**Files.** `content/mousetraps.ts`, `content/candles.ts`, `sim/mousetraps.ts` (the course), `sim/traps.ts` (one trap), `sim/trap-hits.ts`, `sim/trap-chain.ts`, `sim/trap-ways.ts`, `sim/mouse-paw.ts`, `sim/crickets.ts`, `sim/candles.ts`, `sim/bot-cellar.ts`, `models/cricket.ts`, `models/hawkmoth.ts`, `render/mousetraps-view.ts`, `render/trap-painter.ts`, `render/mouse-paw-view.ts`, `render/paw-painter.ts`, `render/candles-view.ts`, `render/candle-painter.ts`, `render/cellar-hazard-effects.ts`. To play them: `?hazard=mousetraps&scene=cellar&form=pantry` and `?hazard=candles&scene=cellar&form=vault`, then "Free play" and "Fight". Their events play sounds of other things at the moment.
 
 ### Later
 
@@ -3227,6 +3249,13 @@ Not in the prototype. The rules follow the reference game. The numbers come when
 - **History of the cockpit:** from version 11.0 to 51.0, a large board (the user asked for a display that is "much cooler", and gave the design to us) with four instruments: a small ladybug whose spots were the lives, a gauge for the weapon (a pressure gauge with a needle, the drum of a revolver, a dandelion clock, a thermometer) with the keys of the weapons under it, the charges of the special weapon with the key (a mouse and "/ F"), and the level as a big number with ten slanted stripes. It showed all of it twice: once on the board and once on Seven.
 - **The score** at the top left: a golden grain and the number, which pops when it changes.
 - Screens: the menus (see below), a pause, and "won" and "lost" with the buttons "Play again" and "Main menu". The Enter key does the same as the main button of a screen.
+- **The end of a won level of the campaign** (since 2026-12-14, the user's wish: "cooler, more creative", with an own icon and an own animation for each bonus). The screen is a short show (`src/ui/cleared-screen.tsx`, the picture in `cleared-stage.tsx`):
+  - The title falls onto the field and gets flat for a moment. An open jar jumps in, and the collected pollen fly into it. A paper label on the jar shows "40 / 60". The big number under the jar counts all grains in it, with the bonuses.
+  - **No damage:** Seven hides behind a shield of his own back, in his color. A shot bounces off it, and he looks over its edge. **All pollen:** the last grain falls into the middle of a bud, and a daisy opens. **The pollen pouch:** the green pouch falls down, its thread jumps open, and it spits its grains out. The grains of each bonus fly into the jar.
+  - At the end, the lid claps on the jar, all icons jump once, and confetti flies. With no damage and all pollen, the lid is golden, and a red ribbon says "Perfect!". The end of a whole part has no ribbon: its numbers are sums of many levels.
+  - A bonus that Seven did not get is a quiet, dark outline at its place. A boss fight has no outline of the daisy, and the pouch never has one.
+  - The show takes 3.2 seconds with three bonuses, and 1.2 seconds with none. The buttons work from the start. With "less motion" in the system of the player, the end of the show is there at once.
+  - One clock gives the whole picture (`use-show-clock.ts`), as for the figures: each thing is a function of the time. The plan with all moments and sounds is in `cleared-show.ts`. A new sound goes there (`BONUS_SOUNDS` and the names under it).
 - One button in the top right corner of the field: the full screen. It is on all screens of the menus, not during the game, because the browser keeps the mouse pointer then.
 
 ### The menus (built in version 11.0)

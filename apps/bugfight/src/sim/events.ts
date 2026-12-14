@@ -891,28 +891,38 @@ export type SimEvent =
   | { type: "cleg-zapped"; id: number; x: number; y: number; strike: number; count: number }
   /** A gust blows over the pond, to the right (1) or to the left (-1). */
   | { type: "storm-gust"; side: 1 | -1 }
-  /** A mousetrap or a jam jar lands on the floor. */
+  /** A mousetrap lands on the floor. */
   | { type: "trap-lands"; x: number; y: number }
-  /** A mousetrap snaps: its number in its chain, from 1. */
-  | { type: "trap-snap"; x: number; y: number; kind: TrapKind; number: number }
-  /** A chain that Seven started goes on: this trap is its number `number`, from 2. Each one sounds higher. */
+  /** A mousetrap snaps: its bait flies, and it flies off itself. */
+  | { type: "trap-snap"; x: number; y: number; kind: TrapKind }
+  /** The chain goes on: this is its link `number`, from 2. Each one sounds higher. */
   | { type: "trap-chain"; x: number; y: number; chain: number; number: number }
-  /** One shot cleared the whole picture of `count` traps. */
-  | { type: "trap-full"; x: number; y: number; count: number; finale: boolean }
-  /** No open trap is on the floor any more. */
-  | { type: "traps-clear" }
-  /** The traps that are left rattle; then one of them hops. */
+  /** The chain has `count` links: words and a shower of crumbs. */
+  | { type: "trap-great"; x: number; y: number; count: number }
+  /** Seven flew over a trap: it clicks, and it snaps in a moment. */
+  | { type: "trap-clicks"; x: number; y: number }
+  /** A stone hits a trap in the air. */
+  | { type: "trap-push"; x: number; y: number }
+  /** A trap wakes up and rattles. Then it hops. */
   | { type: "traps-wake"; x: number; y: number }
   | { type: "trap-hops"; x: number; y: number }
-  /** The lid with a trap turns by a quarter. */
+  /** The lid with a trap spins and throws a wedge of cheese. */
   | { type: "lid-turns"; x: number; y: number }
-  /** A stone breaks a thrown bait. Something hits a jam jar. */
+  /** A stone breaks a bait. Something hits a jam jar or the giant trap. */
   | { type: "bait-breaks"; x: number; y: number }
   | { type: "jar-clink"; x: number; y: number }
-  /** Crickets come in; one nibbles at a trap; a bait knocks one out: the number in the chain. */
+  /** Crickets come in; one nibbles at a trap; a trap, a bait or the paw knocks one out. */
   | { type: "cricket-chirp"; x: number; y: number }
   | { type: "cricket-nibbles"; x: number; y: number }
-  | { type: "cricket-caught"; id: number; x: number; y: number; chain: number; number: number }
+  | { type: "cricket-caught"; id: number; x: number; y: number }
+  /** The shadow of the paw stops: here it hits. It slams down. The giant trap catches it (`lured`: Seven led it there). */
+  | { type: "paw-mark"; x: number; y: number }
+  | { type: "paw-slam"; x: number; y: number }
+  | { type: "paw-caught"; x: number; y: number; lured: boolean }
+  /** The mouse squeaks: the trap hurts. */
+  | { type: "mouse-squeaks"; x: number; y: number }
+  /** The giant trap lands on the floor. */
+  | { type: "giant-lands"; x: number; y: number }
   /** A candle begins to burn (`number` candles burn then), or it goes out. */
   | { type: "candle-lit"; x: number; y: number; number: number }
   | { type: "candle-out"; x: number; y: number }
@@ -937,8 +947,8 @@ export type SimEvent =
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special
- * weapon gets its own member of the union: a test can find the event of one of them. `size`: its circle, 1 without the
- * upgrade "blast".
+ * weapon gets its own member of the union: a test can find the event of one of them. `size`: its circle, 1 without a
+ * step of its power.
  */
 export type SpecialBurstEvent = {
   [S in SpecialWeapon]: { type: `${S}-burst`; x: number; y: number; size: number };

@@ -4,7 +4,7 @@ import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 import { highestFirePower, isClosed, shownLevel } from "../content/campaign.ts";
 import { gearOf } from "../content/gear.ts";
-import { openForkIn, priceFor, shopOf } from "../content/workshop.ts";
+import { openChoiceIn, openForkIn, priceFor, shopOf, SPECIAL_PRICES } from "../content/workshop.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { BoostTimers } from "./boost-timers.tsx";
@@ -17,7 +17,7 @@ import { DebugPanel } from "./debug-panel.tsx";
 import { CatalogScreen } from "./catalog-screen.tsx";
 import { CampaignScreen } from "./campaign-screen.tsx";
 import { underOf, WAY_PRICE } from "../content/forks.ts";
-import { ForkScreen } from "./fork-screen.tsx";
+import { ChoiceScreen } from "./choice-screen.tsx";
 import { GearScreen } from "./gear-screen.tsx";
 import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
@@ -145,8 +145,9 @@ export function Overlay({
   const inGame = IN_GAME.includes(info.screen);
   /** The gear belongs to the chapter of the level on the map. */
   const gearLevel = shownLevel(info.level);
-  /** The workshop that is open, or null. At a fork, the player chooses his way first. */
+  /** The workshop that is open, or null. At a choice, the player takes one of two things first. */
   const shop = info.screen === "workshop" && info.level?.kind === "workshop" ? info.level : null;
+  const choice = shop === null ? null : openChoiceIn(shop, info.progress);
   const fork = shop === null ? null : openForkIn(shop, info.progress);
   return (
     <>
@@ -254,17 +255,17 @@ export function Overlay({
           gear={info.mode === "campaign" && gearOf(info.progress).length > 1 ? info.progress : null}
         />
       )}
-      {shop !== null && fork !== null && (
-        <ForkScreen
-          fork={fork}
-          greeting={shop.greeting ?? "fork"}
-          under={underOf(fork, info.progress.forks)}
-          later={priceFor(info.progress, WAY_PRICE)}
+      {shop !== null && choice !== null && (
+        <ChoiceScreen
+          items={choice}
+          greeting={fork === null ? "gift" : (shop.greeting ?? "fork")}
+          under={fork === null ? null : underOf(fork, info.progress.forks)}
+          later={priceFor(info.progress, fork === null ? SPECIAL_PRICES.silk : WAY_PRICE)}
           onTake={game.buy}
           onHover={game.hoverWorkbench}
         />
       )}
-      {shop !== null && fork === null && (
+      {shop !== null && choice === null && (
         <WorkshopScreen
           greeting={shop.greeting ?? "promise"}
           shop={shopOf(shop, info.progress)}
@@ -297,6 +298,7 @@ export function Overlay({
               ? {
                   result: info.result,
                   spots: info.progress.spots,
+                  color: info.sevenColor,
                   closed: info.level !== null && isClosed(info.level, info.progress),
                   replayAsked: info.replayAsked,
                   onCancelReplay: game.cancelReplay,

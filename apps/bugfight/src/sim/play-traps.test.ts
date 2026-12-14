@@ -18,9 +18,10 @@ function playHazard(
   hazard: keyof typeof POLLEN,
   seed: number,
   input: (state: GameState) => Input,
+  top: "fan" | "crank" = "fan",
 ): GameState {
   const state = createState(seed, waveOfHazard(hazard), { budget: POLLEN[hazard] });
-  const gun = { level: 6, barrel: "double", core: "pierce", coreStep: 3, coat: "chili" };
+  const gun = { level: 6, barrel: "double", core: "pierce", coreStep: 3, coat: "chili", top };
   Object.assign(state.player, { weapon: "seeds", primary: "seeds", hasGas: false, ...gun });
   while (state.over === null && state.tick < 130 * TICKS_PER_SECOND) step(state, input(state));
   return state;
@@ -28,8 +29,11 @@ function playHazard(
 
 describe.each(["mousetraps", "candles"] as const)("the hazard level %s", (hazard) => {
   test("the bot wins it, and gets a good part of the pollen, but never more than all", () => {
-    const games = [1, 2, 3].map((seed) => playHazard(hazard, seed, createBot()));
-    expect(winsEnough(games, 3, ({ over }) => over === "won")).toBe(true);
+    const games = [
+      ...[1, 2].map((seed) => playHazard(hazard, seed, createBot(), "fan")),
+      ...[3, 4].map((seed) => playHazard(hazard, seed, createBot(), "crank")),
+    ];
+    expect(winsEnough(games, 4, ({ over }) => over === "won")).toBe(true);
     const scores = games.map(({ score }) => score);
     expect(Math.min(...scores)).toBeGreaterThan(POLLEN[hazard] * 0.35);
     expect(Math.max(...games.map(({ dropped }) => dropped))).toBeLessThanOrEqual(POLLEN[hazard]);

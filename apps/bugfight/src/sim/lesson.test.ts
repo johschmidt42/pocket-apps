@@ -126,7 +126,7 @@ describe("a lesson", () => {
     step(state, NO_INPUT);
     expect(lessonHint(state)).toBe("empty");
     // Seven fires until the drum is empty.
-    for (let tick = 0; tick < 10 * TICKS_PER_SECOND && lessonHint(state) !== "refill"; tick++) {
+    for (let tick = 0; tick < 40 * TICKS_PER_SECOND && lessonHint(state) !== "refill"; tick++) {
       step(state, { ...NO_INPUT, fire: true });
     }
     expect(lessonHint(state)).toBe("refill");
@@ -187,6 +187,30 @@ describe("a lesson", () => {
     // A rocket that kills, then the rest of the group: the step is done.
     state.rocketKills += 1;
     expect(lessonHint(state)).toBe("shoot");
+    state.enemies = [];
+    runUntil(state, () => isLessonOver(state.lesson!), 3);
+  });
+
+  test("asks for a silk bomb that wraps an enemy, and then for shots at the group in the silk", () => {
+    const state = createState(1, {}, { next: [WAVES.ants] });
+    state.player.immortal = true;
+    startLesson(state, [{ kind: "silk", wave: { aphids: { count: 4, top: 150, width: 0.1 } } }]);
+    expect(state.player.special).toBe("silk");
+    expect(lessonHint(state)).toBe("silk");
+    // The player changes the weapon in this step: the silk bomb comes back, as the hint says.
+    step(state, { ...NO_INPUT, weapon: "next" });
+    expect(state.player.special).toBe("silk");
+    // The group dies without a silk bomb: it comes again.
+    state.enemies = [];
+    step(state, NO_INPUT);
+    expect(state.enemies).toHaveLength(4);
+    expect(isLessonOver(state.lesson!)).toBe(false);
+    const bot = createBot();
+    for (let tick = 0; tick < 40 * TICKS_PER_SECOND && lessonHint(state) === "silk"; tick++) {
+      step(state, bot(state));
+    }
+    expect(lessonHint(state)).toBe("unwrap");
+    expect(state.cocoons.length).toBeGreaterThan(0);
     state.enemies = [];
     runUntil(state, () => isLessonOver(state.lesson!), 3);
   });

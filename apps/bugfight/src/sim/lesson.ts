@@ -2,7 +2,8 @@ import { hazardOf } from "./hazards.ts";
 import { showsRoofHint } from "./cavein.ts";
 import { TRICK_SECONDS, type LessonStep, type ShopStand, type Trick } from "../content/campaign.ts";
 import type { Wave } from "../content/waves.ts";
-import { refillCharges } from "./specials.ts";
+import { isWrapped } from "./cocoons.ts";
+import { refillCharges, takeSpecial } from "./specials.ts";
 import { boostLasts, heartWaits, pushDrop } from "./drops.ts";
 import { createEnemies } from "./enemies.ts";
 import { smoother } from "./curves.ts";
@@ -79,12 +80,14 @@ const SHORTEST_STEP_SECONDS = 1.2;
 
 /**
  * The hint that the player sees now: the kind of the step, "refill" while the empty magazine fills again, "gas" while
- * Seven does not carry the gas in the step "spray", and "shoot" for the rest of the group after a special shot. The
+ * Seven does not carry the gas in the step "spray", "shoot" for the rest of the group after a rocket, and "unwrap" for the
+ * group in the silk. The
  * step "visit" has no hint: the player does nothing in it.
  */
 export type LessonHint =
   | Exclude<LessonStep["kind"], "visit">
   | "refill"
+  | "unwrap"
   | "gas"
   | "rain"
   | "nuptial"
@@ -102,7 +105,9 @@ export type LessonHint =
   | "frog"
   | "storm"
   | "mousetraps"
-  | "fullchain"
+  | "greatchain"
+  | "paw"
+  | "gianttrap"
   | "candles"
   | "draft"
   | "relight"
@@ -129,6 +134,7 @@ export function startLesson(state: GameState, steps: LessonStep[]): void {
     leftAt: null,
     caught: false,
     rocketKillsBefore: 0,
+    wrapped: false,
   };
   startStep(state, state.lesson);
 }
@@ -164,6 +170,8 @@ export function lessonHint(state: GameState): LessonHint | null {
       return state.player.weapon === "spray" ? "spray" : "gas";
     case "rocket":
       return rocketHit(state, lesson) ? "shoot" : "rocket";
+    case "silk":
+      return lesson.wrapped ? "unwrap" : "silk";
     case "catch":
       return lesson.caught ? "shoot" : "catch";
     case "visit":
@@ -217,8 +225,13 @@ function startStep(state: GameState, lesson: LessonState): void {
       bringWave(state, step.wave);
       return;
     case "rocket":
-      refillCharges(state);
+      takeSpecial(state, "rocket");
       lesson.rocketKillsBefore = state.rocketKills;
+      bringWave(state, step.wave);
+      return;
+    case "silk":
+      takeSpecial(state, "silk");
+      lesson.wrapped = false;
       bringWave(state, step.wave);
       return;
     case "catch":
@@ -459,6 +472,8 @@ function isStepDone(state: GameState, lesson: LessonState, step: LessonStep): bo
       return state.enemies.length === 0;
     case "rocket":
       return state.enemies.length === 0 && rocketHit(state, lesson);
+    case "silk":
+      return state.enemies.length === 0 && lesson.wrapped;
     case "collect":
       return !state.loot.some((piece) => piece.kind === "pollen");
     case "catch":
@@ -506,9 +521,15 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
       events.push({ type: "seven-trick", trick: step.trick });
     }
   }
-  // The step "rocket" teaches the special weapon: it waits for a rocket that hits. A group that is dead without such a
-  // hit comes again. When all rockets missed, Seven gets a new charge.
-  if (step.kind === "rocket" && !rocketHit(state, lesson)) {
+  // The steps "rocket" and "silk" teach the special weapons: they wait for a rocket that hits, or for a wrapped enemy. A group
+  // that is dead without it comes again. When all shots missed, Seven gets new charges.
+  if (state.enemies.some((enemy) => isWrapped(state, enemy))) lesson.wrapped = true;
+  const waits =
+    (step.kind === "rocket" && !rocketHit(state, lesson)) ||
+    (step.kind === "silk" && !lesson.wrapped);
+  if (waits) {
+    // The wheel and E change the special weapon. Here, only the one of the step helps: it comes back into his hand.
+    if (player.special !== step.kind) takeSpecial(state, step.kind);
     if (state.enemies.length === 0) bringWave(state, step.wave);
     if (state.player.charges === 0 && state.specials.length === 0) refillCharges(state);
   }

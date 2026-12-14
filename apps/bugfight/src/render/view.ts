@@ -99,6 +99,7 @@ import { createAmbushView } from "./ambush-view.ts";
 import { createFrogView } from "./frog-view.ts";
 import { createStormView } from "./storm-view.ts";
 import { createMousetrapsView } from "./mousetraps-view.ts";
+import { trapFloorOf } from "../sim/trap-chain.ts";
 import { createCandlesView } from "./candles-view.ts";
 import { createSwatterView } from "./swatter-view.ts";
 import { createWindView } from "./wind-view.ts";
@@ -617,9 +618,11 @@ function createView(container: HTMLElement, scene: SceneName): View {
         }
         arrived = arriving ? ahead : null;
         left = here ? 0 : left + pace * background.groundSpeed * moment.seconds;
-        const { travelled, speed } = state.attacks.bottle;
-        const way = travelled + speed * TICK_SECONDS * (moment.alpha - 1);
-        background.update(moment.seconds, pace, { way: way * TABLE, speed: speed * TABLE });
+        // The floor of the mousetraps runs too, as far as the traps on it.
+        const run = trapFloorOf(state) ?? state.attacks.bottle;
+        const way = run.travelled + run.speed * TICK_SECONDS * (moment.alpha - 1);
+        const table = run === state.attacks.bottle ? TABLE : 1;
+        background.update(moment.seconds, pace, { way: way * table, speed: run.speed * table });
       },
       reset: () => {
         pace = 1;

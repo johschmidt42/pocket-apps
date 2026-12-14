@@ -189,14 +189,9 @@ const ENGLISH = {
   catalogStep: (step: number) => `Step ${String(step)}`,
   catalogFree: "Free",
   /** A thing with one step, in the first chapter that sells it. */
-  catalogNew: "From here on",
   catalogOwned: "You have it",
   catalogFork: (pollen: number) =>
     `Choose one of two for free. The other one costs ${String(pollen)} pollen later. Only one works at a time.`,
-  catalogPower: (more: number, size: number) =>
-    `+${String(more)} % effect, +${String(size)} % size`,
-  /** The group of the upgrades that count for each special weapon. */
-  catalogAllSpecials: "For all special weapons",
   catalogSpecials:
     "You carry one special weapon at a time. You can change it on the map and in each workshop.",
   catalogTalismans: (part: string) =>
@@ -443,13 +438,13 @@ const ENGLISH = {
     musicCellarVault: "Music: Cellar, old vault",
     musicAntnest: "Music: Ant Nest",
     musicAntnestDeep: "Music: Ant Nest, deeper",
-    musicAntnestAlarm: "Music: Ant Nest, alarm",
+    musicAntnestHollow: "Music: Ant Nest, hollow",
     musicPicnic: "Music: Picnic",
     musicPicnicDusk: "Music: Picnic, dusk",
     musicPicnicWasps: "Music: Picnic, wasps",
     musicForest: "Music: Forest Floor",
     musicForestDeep: "Music: Forest Floor, deeper",
-    musicForestWild: "Music: Forest Floor, wild",
+    musicForestBreeze: "Music: Forest Floor, breeze",
     musicCave: "Music: Cave",
     musicNight: "Music: Night",
     musicBoss: "Boss music: Big Caterpillar",
@@ -532,6 +527,17 @@ const ENGLISH = {
     centipedeRun: "Giant centipede runs",
     centipedeBite: "Centipede claws clash",
     centipedeBurst: "Giant centipede bursts out",
+    pawSlam: "The paw slams",
+    mouseSqueak: "The mouse squeaks",
+    giantSnap: "The giant trap snaps",
+    giantLands: "The giant trap lands",
+    pawSniff: "The mouse sniffs",
+    clearedTitle: "The title of a won level",
+    bonusShield: "Bonus: no damage",
+    bonusFlower: "Bonus: all pollen",
+    clearedPerfect: "Perfect!",
+    centipedeHeap: "Centipede out of the leaves",
+    centipedeRattle: "Centipede rattles",
     deathwatchKnock: "Deathwatch knocks",
     deathwatchAnswer: "Deathwatch answers",
     deathwatchOut: "Head breaks through the barrel",
@@ -561,7 +567,7 @@ const ENGLISH = {
     deathwatchDeath: "Deathwatch dies",
     trapLands: "Mousetrap lands",
     trapSnap: "Mousetrap snaps",
-    trapFull: "Full chain of mousetraps",
+    trapFull: "Great chain of mousetraps",
     trapsWake: "Mousetraps wake up",
     trapHops: "Mousetrap hops",
     lidTurns: "Jar lid turns",
@@ -569,7 +575,7 @@ const ENGLISH = {
     jarClink: "Jam jar clinks",
     cricketChirp: "House crickets chirp",
     cricketNibbles: "Cricket nibbles",
-    cricketCaught: "Bait hits a cricket",
+    cricketCaught: "Trap hits a cricket",
     deathCricket: "House cricket dies",
     candleLit: "Candle lights up",
     candleOut: "Candle goes out",
@@ -980,6 +986,8 @@ const ENGLISH = {
     harvestmanBreak: "Leg breaks off",
     harvestmanTwitch: "Lost leg twitches",
     centipedeTrail: "Centipede under the leaves",
+    centipedeWalk: "Centipede walks",
+    centipedeGnaw: "Centipede gnaws",
     ironRollLoop: "Iron ball rolls",
     millipedeCrawl: "Millipedes crawl",
     centipedeDeath: "Giant centipede dies",
@@ -1201,13 +1209,13 @@ const ENGLISH = {
     musicCellarVault: "The music at the cellar after the second workshop between the levels.",
     musicAntnest: "The music of the fight at the ant nest. In the pause it is quieter.",
     musicAntnestDeep: "The music in the ant nest after the first workshop between the levels.",
-    musicAntnestAlarm: "The music in the ant nest after the second workshop between the levels.",
+    musicAntnestHollow: "The music in the ant nest after the second workshop between the levels.",
     musicPicnic: "The music of the fight at the picnic. In the pause it is quieter.",
     musicPicnicDusk: "The music at the picnic after the first workshop between the levels.",
     musicPicnicWasps: "The music at the picnic after the second workshop between the levels.",
     musicForest: "The music of the fight at the forest floor. In the pause it is quieter.",
     musicForestDeep: "The music in the forest after the first workshop between the levels.",
-    musicForestWild: "The music in the forest after the second workshop between the levels.",
+    musicForestBreeze: "The music in the forest after the second workshop between the levels.",
     musicCave: "The music of the fight at the cave. In the pause it is quieter.",
     musicNight: "The music of the fight at the night. In the pause it is quieter.",
     musicBoss:
@@ -1306,6 +1314,17 @@ const ENGLISH = {
     centipedeRun: "The giant centipede runs across the field.",
     centipedeBite: "The ring of the giant centipede is closed, and its claws clash.",
     centipedeBurst: "The giant centipede bursts out of the leaves.",
+    pawSlam: "The paw of the mouse slams on the floor (Mousetraps).",
+    mouseSqueak: "The mouse has its paw in the giant trap.",
+    giantSnap: "The giant mousetrap catches the paw.",
+    giantLands: "The giant mousetrap falls on the floor.",
+    pawSniff: "The shadow of the paw comes: the mouse looks for cheese.",
+    clearedTitle: 'The words "Level cleared" fall onto the field.',
+    bonusShield: "A shot bounces off the shield of Seven, after a level without damage.",
+    bonusFlower: "The daisy opens, after a level with all pollen.",
+    clearedPerfect: 'The ribbon "Perfect!" lands on the jar.',
+    centipedeHeap: "The giant centipede uncurls and runs out of its heap of leaves.",
+    centipedeRattle: "The giant centipede trembles: its run comes.",
     deathwatchKnock:
       "The Deathwatch knocks on the wood from the inside: three times, then its head breaks out there.",
     deathwatchAnswer:
@@ -1337,15 +1356,15 @@ const ENGLISH = {
     deathwatchDeath: "The Deathwatch breaks, and a small cuckoo calls three times.",
     trapLands: "A mousetrap falls on the stone floor.",
     trapSnap: "A mousetrap snaps and flings its bait away.",
-    trapFull: "One shot set off all mousetraps, and crumbs rain down.",
-    trapsWake: "The mousetraps that are left rattle before they hop.",
+    trapFull: "A long chain of mousetraps went off, and crumbs rain down.",
+    trapsWake: "A mousetrap wakes up and rattles before it hops.",
     trapHops: "An awake mousetrap hops at the ladybug.",
     lidTurns: "The lid of a jam jar turns with the trap on it.",
     baitBreaks: "A stone breaks a piece of cheese in the air.",
     jarClink: "A stone or a nut bounces off a jam jar.",
     cricketChirp: "House crickets come for the crumbs.",
     cricketNibbles: "A cricket nibbles at the cheese: the trap snaps soon.",
-    cricketCaught: "A flying bait knocks a cricket out.",
+    cricketCaught: "A trap or a flying bait knocks a cricket out.",
     deathCricket: "A house cricket dies with a last slow chirp.",
     candleLit: "A candle takes fire.",
     candleOut: "A candle goes out and smokes.",
@@ -1534,7 +1553,8 @@ const ENGLISH = {
     deathDancemidge: "A dancing midge is hit: it spins away like the seed of a maple.",
     fireJump: "The fire of the chili jumps from a dead enemy to the next one.",
     pearlShot: "Seven shoots a pearl in place of a stone.",
-    airbellBurst: "The bubble around Seven bursts and takes the shots near him away.",
+    airbellBurst:
+      "The bubble around Seven bursts: the wave hits the enemies near him and washes their shots away.",
     balsamThrow: "Seven throws a pod of touch-me-not.",
     balsamOpen: "The big pod opens and spreads its ripe pods.",
     podBurst: "A ripe pod bursts, and the next one follows.",
@@ -1758,6 +1778,9 @@ const ENGLISH = {
     harvestmanBreak: "A leg of the harvestman breaks off.",
     harvestmanTwitch: "A lost leg of the harvestman jerks on the ground.",
     centipedeTrail: "The giant centipede hunts Seven under the leaves.",
+    centipedeWalk: "The many feet of the giant centipede run over the leaves, as fast as it moves.",
+    centipedeGnaw:
+      "The giant centipede sits in its heap of leaves and gnaws. It does not see Seven yet.",
     ironRollLoop: "The ball of the Iron Woodlouse rolls over the stones.",
     millipedeCrawl: "The hundreds of feet of the millipedes walk over the floor.",
     centipedeDeath: "The giant centipede dies.",
@@ -1994,7 +2017,7 @@ const ENGLISH = {
       "It stands higher than all other things on the pond, so the lightning jumps from one to the next. First it glows. Some stones break it: its fluff flies, and the lightning must take another way.",
     cleg: "A horsefly that flies without a sound. It bites most just before a thunderstorm. It turns slowly: lead it over the glowing lines, and the lightning takes it.",
     cricket:
-      "It lives where it is warm, sings with its wings and eats each crumb. It hops to the next mousetrap and nibbles at the cheese until the trap snaps. Shoot it first, or knock it out with a flying piece of cheese: that gives more pollen.",
+      "It lives where it is warm, sings with its wings and eats each crumb. It hops to the next mousetrap and nibbles at the cheese until the trap snaps. A flying trap or a piece of cheese knocks it out, and the chain gets longer: a long chain gives more pollen.",
     hawkmoth:
       "One of the largest moths of Europe, with the picture of a skull on its back. It flies to light, and it squeaks. Over a candle, it beats its wings until the flame is out. Shoot it before that.",
     lazyfly:
@@ -2508,14 +2531,16 @@ const ENGLISH = {
   bossLevel: "Boss fight",
   /** Under the name of a workshop on the map. */
   workshopLevel: "Buy upgrades",
-  /** Under the name of a workshop that sells only spots. */
-  spotLevel: "Buy spots",
+  /** Under the name of the workshop in which Seven gets his first special weapon. */
+  giftLevel: "Choose a special weapon",
   /** Under the name of a workshop with a fork on the map. */
   forkLevel: "Choose a way",
   /** The workshop of the mechanic: its heading, her words, the hint, and the button that goes on. */
   workshopTitle: "Workshop",
   workshopGreetings: {
-    promise: "For a few pollen, I paint new spots on your wings. I promise!",
+    gift: "You tried the chestnut rocket and the silk bomb, right? One of them is a gift. Which one do you want?",
+    promise:
+      "My sisters and I are working on a few things. Come by soon, and I will show you what I mean.",
     disguise:
       "Psst! With my false antennas, the ants think I am one of them. Pollen for better weapons?",
     grains:
@@ -2552,18 +2577,20 @@ const ENGLISH = {
   /** The hints of a workshop that sells only spots, and of one that has nothing more to sell. */
   workshopSpotHint: "Buy a spot",
   workshopFull: "You have everything that I sell.",
-  /** The label at the weapon: the fire power at the start of a level, and the shots of the magazine. */
-  gaugeStrength: "Your strength",
+  /** The board of the basics: the fire power at the start of a level, the shots of the magazine, and the special charges. */
+  gaugeStrength: "Strength",
   gaugeLevel: (level: number, most: number) => `Level ${String(level)} of ${String(most)}`,
-  gaugeMagazine: "Your magazine",
+  gaugeMagazine: "Magazine",
+  gaugeCharges: "Special charges",
   gaugeRounds: (rounds: number) => `${String(rounds)} shots`,
   workshopPoor: "You have too few pollen for these things. Collect more in the levels.",
   /** Over the button "Continue" of the workshop. */
   workshopOnce: "You visit each workshop only once.",
   workshopDone: "Continue",
-  /** The names of the three mats on the workbench. */
+  /** The names of the mats on the workbench. */
   benchZones: {
     weapon: "Seed Spitter",
+    basics: "Basics",
     special: "Special weapon",
     talisman: "Talismans",
   } satisfies Record<BenchZone, string>,
@@ -2571,7 +2598,6 @@ const ENGLISH = {
   itemNames: {
     strength: "More strength",
     magazine: "Bigger magazine",
-    blast: "Special power",
     charges: "Extra charge",
     pierce: "Piercing stones",
     split: "Splitting stones",
@@ -2608,9 +2634,7 @@ const ENGLISH = {
   itemTexts: {
     strength: "Your stones hit harder: one more level of strength, with 25 % more damage.",
     magazine: "Your primary weapon holds 15 % more shots.",
-    blast:
-      "All your special weapons get 12 % larger and 25 % stronger: more damage, or a longer time in the silk.",
-    charges: "One more charge for your special weapon in each level.",
+    charges: "One more charge for each of your special weapons, in each level.",
     pierce:
       "Each stone flies through the first enemy and hits the next one with 75 % of its damage. Strong against columns and tough enemies.",
     split:
@@ -2628,7 +2652,7 @@ const ENGLISH = {
       "Each stone splashes: the enemies near the hit stick, get slower, and take 30 % more damage. A boss does not stick. Strong against crowds and divers.",
     fan: "Each shot also throws two small stones to the sides, with 30 % of the damage each. They cost no rounds. Strong against wide waves and swarms.",
     crank:
-      "Hold the fire: your gun gets faster and faster, up to 30 % more shots after 1.5 seconds. In a pause, it slowly runs down. Strong against tough enemies and bosses.",
+      "Hold the fire: your gun gets faster and faster, up to 20 % more shots after 2 seconds. In a pause, it runs down. Strong against tough enemies and bosses.",
     rocket: "Flies straight up and bursts at the first enemy: much damage in a big circle.",
     silk: "Wraps all enemies in its net for 3 seconds. They do not move and do not attack. A boss tears the silk sooner.",
     berries:
@@ -2642,7 +2666,7 @@ const ENGLISH = {
     acorn:
       "A helmet. It takes the first hit of each level, then it flies off. In the next level you have it again.",
     amber:
-      "A magnet: it pulls pollen and bubbles to you, from 2.4 times as far away as without it. You do not have to fly to each grain.",
+      "A magnet: it pulls pollen and bubbles to you, from almost 5 times as far away as without it. You do not have to fly to each grain.",
     wing: "Your magazine fills again 30 % faster.",
     clover: "Enemies drop bubbles 50 % more often.",
     jelly:
@@ -2653,9 +2677,9 @@ const ENGLISH = {
     nettle:
       "It stings back: each hit on you sets off a burst. It hurts the enemies near you and destroys the shots around you.",
     pearl:
-      "Each 8th shot is a shining pearl: it hits with 2.5 times the damage. A double shot counts as one shot, and both of its stones are pearls.",
+      "Each 8th shot is a shining pearl. It takes all enemy shots on its way with it, and it hits with 2.5 times the damage.",
     airbell:
-      "A bubble of air, as the water spider makes one. After a hit, it protects you twice as long. Then it bursts and clears away the shots near you.",
+      "A bubble of air, as the water spider makes one. After a hit, it protects you 2.5 times as long. Then it bursts: a wave of water hits the enemies near you hard and washes their shots away.",
     key: "It opens the good drawer: everything in the workshops costs you 10 % less.",
     rubber:
       "The seal of a jam jar. A stone that misses everything bounces back once from the top or from a side, with half of its damage.",
@@ -2698,8 +2722,8 @@ const ENGLISH = {
       "The two small stones hit with 50 % of the damage each.",
     ],
     crank: [
-      "At full speed, your gun shoots 45 % more stones.",
-      "At full speed, your gun shoots 60 % more stones.",
+      "At full speed, your gun shoots 28 % more stones.",
+      "At full speed, your gun shoots 36 % more stones.",
     ],
   } satisfies Record<ForkWay, [string, string]>,
   /**
@@ -2738,13 +2762,13 @@ const ENGLISH = {
       "2 side stones, 40 % damage each",
       "2 side stones, 50 % damage each",
     ],
-    crank: ["up to 30 % more shots", "up to 45 % more shots", "up to 60 % more shots"],
+    crank: ["up to 20 % more shots", "up to 28 % more shots", "up to 36 % more shots"],
   } satisfies Record<ForkWay, [string, string, string]>,
   /** `more`: the percent on top of the plain damage or size. */
   strengthValue: (more: number) => `+${String(more)} % damage`,
   chargesValue: (charges: number) => `${String(charges)} charges in each level`,
-  /** The name of the upgrade with the special weapon that Seven uses now, and its strength. */
-  powerOf: (name: string) => `Special power: ${name}`,
+  /** The power of a special weapon without a step, and with steps. */
+  powerPlain: "plain strength",
   powerValues: {
     rocket: (more: number, size: number) => `+${String(more)} % damage, circle +${String(size)} %`,
     silk: (_: number, size: number, seconds: number) =>
@@ -2768,14 +2792,14 @@ const ENGLISH = {
   buyOffer: (name: string, text: string, pollen: number) =>
     `${name}: ${text} Buy for ${String(pollen)} pollen`,
   /** The choice at a fork: its heading, its rule, the word between the two ways, and the tags of the ways. */
-  forkTitle: "Choose one of two",
-  forkRule: (pollen: number) =>
+  choiceTitle: "Choose one of two",
+  choiceRule: (pollen: number) =>
     `Only one works at a time. The other one costs ${String(pollen)} pollen later.`,
-  forkOr: "or",
-  forkFree: "Free",
-  forkLater: (pollen: number) => `Later ${String(pollen)} pollen`,
+  choiceOr: "or",
+  choiceFree: "Free",
+  choiceLater: (pollen: number) => `Later ${String(pollen)} pollen`,
   /** The button that takes the chosen way. */
-  forkTake: "I take it!",
+  choiceTake: "I take it!",
   /** The words of the mechanic after the choice: now she sells the other things. */
   forkChosen: "Good choice! It is yours. Do you have some pollen? I sell more things.",
   /** The paint pots of a workshop: their name with the price, what one does, and the button of each color. */
@@ -2817,8 +2841,6 @@ const ENGLISH = {
     coating: "Coating",
     top: "Attachment",
   } satisfies Record<ForkId, string>,
-  /** The label of the two things beside the trays: they are no choice, Seven can buy both. */
-  bothWork: "Both work",
   /** The coin between the two ways of a fork that Seven owns, and the rule for a way that he does not use. */
   swapWay: (name: string) => `Change to: ${name}`,
   oneOfTwo: (name: string) => `Only one at a time: it replaces ${name}.`,
@@ -2830,6 +2852,8 @@ const ENGLISH = {
   takeOff: "Take off",
   takeItemOff: (name: string) => `${name}: In use. Take it off`,
   wear: "Use",
+  /** The button over a special weapon that Seven owns and does not use, for a screen reader. */
+  wearNamed: (name: string) => `Use ${name}`,
   wearItem: (name: string, text: string) => `${name}: ${text} Use it`,
   talismanPlaces: (places: number) =>
     places === 1
@@ -2849,6 +2873,8 @@ const ENGLISH = {
     gas: "Take the gas",
     spray: "Fly close and spray the swarm",
     rocket: "Fire a chestnut rocket",
+    silk: "Throw a silk bomb",
+    unwrap: "They are stuck: shoot them!",
     rain: "Dodge the drops, burst the big ones",
     nuptial: "The nuptial flight: shoot the swarms!",
     perfect: "Perfect! The whole swarm!",
@@ -2871,8 +2897,10 @@ const ENGLISH = {
     cleanFloor: "Clean floor!",
     frog: "Don't move while it looks!",
     storm: "Get off the glowing lines!",
-    mousetraps: "One shot, one chain!",
-    fullchain: "All of them with one shot!",
+    mousetraps: "Shoot the traps!",
+    greatchain: "What a chain!",
+    paw: "The mouse wants the cheese!",
+    gianttrap: "Lure the paw onto the giant trap!",
     candles: "Keep the candles burning!",
     draft: "A draft: shield the flames with your body!",
     relight: "Light them all again!",
@@ -2891,6 +2919,8 @@ const ENGLISH = {
     gas: "Key 2 or the mouse wheel",
     spray: "Left mouse button or Space",
     rocket: "Right mouse button or F",
+    silk: "Right mouse button or F",
+    unwrap: "Left mouse button or Space",
     rain: "Big drops give pollen",
     nuptial: "They do not attack, but do not touch them",
     perfect: "Bonus pollen",
@@ -2913,8 +2943,10 @@ const ENGLISH = {
     cleanFloor: "Nothing rolled past you: bonus pollen",
     frog: "Lure its tongue through the midges",
     storm: "Lure the clegs into the lightning",
-    mousetraps: "Find the right trap: the cheese points the way",
-    fullchain: "A full chain gives a lot of pollen",
+    mousetraps: "They fly at the crickets",
+    greatchain: "Keep it going: a long chain gives pollen",
+    paw: "Get out of its shadow",
+    gianttrap: "Its shadow follows you",
     candles: "Shoot through a flame: the stone lights the next wick",
     draft: "Stand between the crack and the candles",
     relight: "Follow the flame, and shoot up through it",
@@ -2949,6 +2981,9 @@ const ENGLISH = {
   } satisfies Record<PartId, string>,
   /** The grains that the pollen pouch (a talisman) added. */
   pouchBonus: (bonus: number) => `Pollen pouch: +${String(bonus)}`,
+  /** The names of the bonuses under their icons, and the word on the ribbon after a level with both bonuses. */
+  bonusNames: { noDamage: "No damage", allPollen: "All pollen", pouch: "Pollen pouch" },
+  perfect: "Perfect!",
   noDamageBonus: (bonus: number) => `No damage bonus: +${String(bonus)}`,
   allPollenBonus: (bonus: number) => `All pollen bonus: +${String(bonus)}`,
   /** After the last level of a part: the next chapter starts with all spots. */
@@ -3150,12 +3185,9 @@ const GERMAN: Texts = {
   catalogLater: "Später",
   catalogStep: (step) => `Stufe ${String(step)}`,
   catalogFree: "Gratis",
-  catalogNew: "Ab hier",
   catalogOwned: "Hast du",
   catalogFork: (pollen) =>
     `Wähle eins von zwei gratis. Das andere kostet später ${String(pollen)} Pollen. Nur eins wirkt zur gleichen Zeit.`,
-  catalogPower: (more, size) => `+${String(more)} % Wirkung, +${String(size)} % Größe`,
-  catalogAllSpecials: "Für alle Spezialwaffen",
   catalogSpecials:
     "Du trägst immer eine Spezialwaffe. Auf der Karte und in jeder Werkstatt kannst du sie wechseln.",
   catalogTalismans: (part) =>
@@ -3389,13 +3421,13 @@ const GERMAN: Texts = {
     musicCellarVault: "Musik: Keller, altes Gewölbe",
     musicAntnest: "Musik: Ameisenbau",
     musicAntnestDeep: "Musik: Ameisenbau, tiefer",
-    musicAntnestAlarm: "Musik: Ameisenbau, Alarm",
+    musicAntnestHollow: "Musik: Ameisenbau, Höhlen",
     musicPicnic: "Musik: Picknick",
     musicPicnicDusk: "Musik: Picknick, Abend",
     musicPicnicWasps: "Musik: Picknick, Wespen",
     musicForest: "Musik: Waldboden",
     musicForestDeep: "Musik: Waldboden, tiefer",
-    musicForestWild: "Musik: Waldboden, wild",
+    musicForestBreeze: "Musik: Waldboden, leichter Wind",
     musicCave: "Musik: Höhle",
     musicNight: "Musik: Nacht",
     musicBoss: "Boss-Musik: Große Raupe",
@@ -3478,6 +3510,17 @@ const GERMAN: Texts = {
     centipedeRun: "Riesen-Hundertfüßer rennt",
     centipedeBite: "Giftklauen schlagen zu",
     centipedeBurst: "Riesen-Hundertfüßer bricht hervor",
+    pawSlam: "Die Pfote schlägt zu",
+    mouseSqueak: "Die Maus quiekt",
+    giantSnap: "Die Riesenfalle schnappt zu",
+    giantLands: "Die Riesenfalle landet",
+    pawSniff: "Die Maus schnuppert",
+    clearedTitle: "Titel nach dem Sieg",
+    bonusShield: "Bonus: kein Schaden",
+    bonusFlower: "Bonus: alle Pollen",
+    clearedPerfect: "Perfekt!",
+    centipedeHeap: "Hundertfüßer aus dem Laub",
+    centipedeRattle: "Hundertfüßer rasselt",
     deathwatchKnock: "Totenuhr klopft",
     deathwatchAnswer: "Totenuhr antwortet",
     deathwatchOut: "Kopf bricht durch das Fass",
@@ -3507,7 +3550,7 @@ const GERMAN: Texts = {
     deathwatchDeath: "Totenuhr stirbt",
     trapLands: "Mausefalle landet",
     trapSnap: "Mausefalle schnappt zu",
-    trapFull: "Volle Mausefallen-Kette",
+    trapFull: "Große Mausefallen-Kette",
     trapsWake: "Mausefallen wachen auf",
     trapHops: "Mausefalle hüpft",
     lidTurns: "Deckel dreht sich",
@@ -3515,7 +3558,7 @@ const GERMAN: Texts = {
     jarClink: "Marmeladenglas klirrt",
     cricketChirp: "Heimchen zirpen",
     cricketNibbles: "Heimchen knabbert",
-    cricketCaught: "Köder trifft Heimchen",
+    cricketCaught: "Falle trifft Heimchen",
     deathCricket: "Heimchen stirbt",
     candleLit: "Kerze geht an",
     candleOut: "Kerze geht aus",
@@ -3926,6 +3969,8 @@ const GERMAN: Texts = {
     harvestmanBreak: "Bein bricht ab",
     harvestmanTwitch: "Abgebrochenes Bein zuckt",
     centipedeTrail: "Hundertfüßer unter dem Laub",
+    centipedeWalk: "Hundertfüßer läuft",
+    centipedeGnaw: "Hundertfüßer knabbert",
     ironRollLoop: "Eisenkugel rollt",
     millipedeCrawl: "Tausendfüßer kriechen",
     centipedeDeath: "Riesen-Hundertfüßer stirbt",
@@ -4156,13 +4201,13 @@ const GERMAN: Texts = {
     musicCellarVault: "Die Musik im Keller nach der zweiten Werkstatt zwischen den Leveln.",
     musicAntnest: "Die Musik im Kampf am Ort Ameisenbau. In der Pause ist sie leiser.",
     musicAntnestDeep: "Die Musik im Ameisenbau nach der ersten Werkstatt zwischen den Leveln.",
-    musicAntnestAlarm: "Die Musik im Ameisenbau nach der zweiten Werkstatt zwischen den Leveln.",
+    musicAntnestHollow: "Die Musik im Ameisenbau nach der zweiten Werkstatt zwischen den Leveln.",
     musicPicnic: "Die Musik im Kampf am Ort Picknick. In der Pause ist sie leiser.",
     musicPicnicDusk: "Die Musik am Picknick nach der ersten Werkstatt zwischen den Leveln.",
     musicPicnicWasps: "Die Musik am Picknick nach der zweiten Werkstatt zwischen den Leveln.",
     musicForest: "Die Musik im Kampf am Ort Waldboden. In der Pause ist sie leiser.",
     musicForestDeep: "Die Musik im Wald nach der ersten Werkstatt zwischen den Leveln.",
-    musicForestWild: "Die Musik im Wald nach der zweiten Werkstatt zwischen den Leveln.",
+    musicForestBreeze: "Die Musik im Wald nach der zweiten Werkstatt zwischen den Leveln.",
     musicCave: "Die Musik im Kampf am Ort Höhle. In der Pause ist sie leiser.",
     musicNight: "Die Musik im Kampf am Ort Nacht. In der Pause ist sie leiser.",
     musicBoss:
@@ -4262,6 +4307,17 @@ const GERMAN: Texts = {
     centipedeBite:
       "Der Ring des Riesen-Hundertfüßers ist zu, und seine Giftklauen schlagen zusammen.",
     centipedeBurst: "Der Riesen-Hundertfüßer bricht aus dem Laub hervor.",
+    pawSlam: "Die Pfote der Maus schlägt auf den Boden (Mausefallen).",
+    mouseSqueak: "Die Maus hat die Pfote in der Riesenfalle.",
+    giantSnap: "Die Riesen-Mausefalle fängt die Pfote.",
+    giantLands: "Die Riesen-Mausefalle fällt auf den Boden.",
+    pawSniff: "Der Schatten der Pfote kommt: Die Maus sucht Käse.",
+    clearedTitle: "Die Worte „Level geschafft“ fallen auf das Feld.",
+    bonusShield: "Ein Schuss prallt am Schild von Seven ab, nach einem Level ohne Schaden.",
+    bonusFlower: "Das Gänseblümchen geht auf, nach einem Level mit allen Pollen.",
+    clearedPerfect: "Das Band „Perfekt!“ landet auf dem Glas.",
+    centipedeHeap: "Der Riesen-Hundertfüßer rollt sich auf und rennt aus seinem Laubhaufen.",
+    centipedeRattle: "Der Riesen-Hundertfüßer zittert: Gleich rennt er los.",
     deathwatchKnock:
       "Die Totenuhr klopft von innen an das Holz: dreimal, dann bricht ihr Kopf dort heraus.",
     deathwatchAnswer:
@@ -4293,15 +4349,15 @@ const GERMAN: Texts = {
     deathwatchDeath: "Die Totenuhr zerbricht, und ein kleiner Kuckuck ruft dreimal.",
     trapLands: "Eine Mausefalle fällt auf den Steinboden.",
     trapSnap: "Eine Mausefalle schnappt zu und schleudert ihren Köder weg.",
-    trapFull: "Ein Schuss hat alle Mausefallen ausgelöst, und es regnet Krümel.",
-    trapsWake: "Die übrigen Mausefallen klappern, bevor sie loshüpfen.",
+    trapFull: "Eine lange Kette von Mausefallen ging los, und es regnet Krümel.",
+    trapsWake: "Eine Mausefalle wacht auf und klappert, bevor sie loshüpft.",
     trapHops: "Eine wache Mausefalle hüpft auf den Marienkäfer zu.",
     lidTurns: "Der Deckel eines Marmeladenglases dreht sich mit der Falle darauf.",
     baitBreaks: "Ein Kern zerbröselt ein Stück Käse in der Luft.",
     jarClink: "Ein Kern oder eine Nuss prallt an einem Marmeladenglas ab.",
     cricketChirp: "Heimchen kommen und wollen die Krümel.",
     cricketNibbles: "Ein Heimchen knabbert am Käse: Gleich schnappt die Falle zu.",
-    cricketCaught: "Ein fliegender Köder haut ein Heimchen um.",
+    cricketCaught: "Eine Falle oder ein fliegender Köder haut ein Heimchen um.",
     deathCricket: "Ein Heimchen stirbt mit einem letzten langsamen Zirpen.",
     candleLit: "Eine Kerze fängt Feuer.",
     candleOut: "Eine Kerze geht aus und raucht.",
@@ -4492,7 +4548,8 @@ const GERMAN: Texts = {
     deathDancemidge: "Eine Zuckmücke ist getroffen: Sie trudelt weg wie ein Ahornsamen.",
     fireJump: "Das Chili-Feuer springt von einem toten Gegner zum nächsten.",
     pearlShot: "Seven schießt eine Perle statt eines Kerns.",
-    airbellBurst: "Die Luftblase um Seven platzt und nimmt die Schüsse in seiner Nähe mit.",
+    airbellBurst:
+      "Die Luftblase um Seven platzt: Die Welle trifft die Gegner in der Nähe und spült ihre Schüsse weg.",
     balsamThrow: "Seven wirft eine Schote Springkraut.",
     balsamOpen: "Die große Schote springt auf und verteilt ihre reifen Kapseln.",
     podBurst: "Eine reife Kapsel platzt, und die nächste folgt.",
@@ -4716,6 +4773,10 @@ const GERMAN: Texts = {
     harvestmanBreak: "Ein Bein des Weberknechts bricht ab.",
     harvestmanTwitch: "Ein abgebrochenes Bein des Weberknechts zuckt am Boden.",
     centipedeTrail: "Der Riesen-Hundertfüßer jagt Seven unter dem Laub.",
+    centipedeWalk:
+      "Die vielen Füße des Riesen-Hundertfüßers laufen über das Laub, so schnell wie er selbst.",
+    centipedeGnaw:
+      "Der Riesen-Hundertfüßer sitzt in seinem Laubhaufen und knabbert. Er sieht Seven noch nicht.",
     ironRollLoop: "Die Kugel der Eisernen Assel rollt über die Steine.",
     millipedeCrawl: "Die vielen hundert Füße der Tausendfüßer laufen über den Boden.",
     centipedeDeath: "Der Riesen-Hundertfüßer stirbt.",
@@ -4946,7 +5007,7 @@ const GERMAN: Texts = {
       "Er ragt höher als alles andere am Teich. Darum springt der Blitz von einem zum nächsten. Vorher leuchtet er. Ein paar Steine brechen ihn: Die Flocken fliegen, und der Blitz muss einen anderen Weg nehmen.",
     cleg: "Eine Bremse, die lautlos fliegt. Kurz vor einem Gewitter sticht sie am meisten. Sie dreht nur langsam: Lock sie über die leuchtenden Linien, dann holt sie der Blitz.",
     cricket:
-      "Es wohnt, wo es warm ist, singt mit den Flügeln und frisst jeden Krümel. Es hüpft zur nächsten Mausefalle und knabbert am Käse, bis sie zuschnappt. Schieß es vorher ab oder triff es mit einem fliegenden Stück Käse: Das gibt mehr Pollen.",
+      "Es wohnt, wo es warm ist, singt mit den Flügeln und frisst jeden Krümel. Es hüpft zur nächsten Mausefalle und knabbert am Käse, bis sie zuschnappt. Eine fliegende Falle oder ein Stück Käse haut es um, und die Kette wird länger: Eine lange Kette gibt mehr Pollen.",
     hawkmoth:
       "Einer der größten Falter Europas, mit dem Bild eines Totenkopfs auf dem Rücken. Er fliegt zum Licht und quiekt. Über einer Kerze schlägt er mit den Flügeln, bis die Flamme aus ist. Schieß ihn vorher ab.",
     lazyfly:
@@ -5446,11 +5507,13 @@ const GERMAN: Texts = {
   goToPart: (name) => `Zu ${name}`,
   bossLevel: "Bosskampf",
   workshopLevel: "Upgrades kaufen",
-  spotLevel: "Lebenspunkte kaufen",
+  giftLevel: "Wähle eine Spezialwaffe",
   forkLevel: "Wähle einen Weg",
   workshopTitle: "Werkstatt",
   workshopGreetings: {
-    promise: "Für ein paar Pollen male ich dir neue Lebenspunkte auf. Versprochen!",
+    gift: "Rakete und Seidenbombe hast du ja schon ausprobiert. Eine davon schenke ich dir. Welche willst du?",
+    promise:
+      "Meine Schwestern und ich arbeiten gerade an ein paar Dingen. Komm bald vorbei, dann zeige ich dir, was ich meine.",
     disguise:
       "Psst! Mit meinen falschen Fühlern halten mich die Ameisen für eine von ihnen. Pollen gegen bessere Waffen?",
     grains:
@@ -5487,18 +5550,23 @@ const GERMAN: Texts = {
   workshopHint: "Kauf ein Upgrade",
   workshopSpotHint: "Kauf einen Lebenspunkt",
   workshopFull: "Du hast alles, was ich verkaufe.",
-  gaugeStrength: "Deine Stärke",
+  gaugeStrength: "Stärke",
   gaugeLevel: (level, most) => `Stufe ${String(level)} von ${String(most)}`,
-  gaugeMagazine: "Dein Magazin",
+  gaugeMagazine: "Magazin",
+  gaugeCharges: "Spezial-Ladungen",
   gaugeRounds: (rounds) => `${String(rounds)} Schuss`,
   workshopPoor: "Für diese Sachen hast du zu wenig Pollen. Sammle mehr in den Leveln.",
   workshopOnce: "Du besuchst jede Werkstatt nur einmal.",
   workshopDone: "Weiter",
-  benchZones: { weapon: "Kernspucker", special: "Spezialwaffe", talisman: "Talismane" },
+  benchZones: {
+    weapon: "Kernspucker",
+    basics: "Grundwerte",
+    special: "Spezialwaffe",
+    talisman: "Talismane",
+  },
   itemNames: {
     strength: "Mehr Stärke",
     magazine: "Größeres Magazin",
-    blast: "Spezialkraft",
     charges: "Extra-Ladung",
     pierce: "Durchschlag-Kerne",
     split: "Splitter-Kerne",
@@ -5535,9 +5603,7 @@ const GERMAN: Texts = {
   itemTexts: {
     strength: "Deine Kerne treffen härter: eine Stufe mehr Stärke, mit 25 % mehr Schaden.",
     magazine: "Deine Hauptwaffe fasst 15 % mehr Schuss.",
-    blast:
-      "Alle deine Spezialwaffen werden 12 % größer und 25 % stärker: mehr Schaden oder längere Zeit in der Seide.",
-    charges: "Eine Ladung mehr für deine Spezialwaffe in jedem Level.",
+    charges: "Eine Ladung mehr für jede deiner Spezialwaffen, in jedem Level.",
     pierce:
       "Jeder Kern fliegt durch den ersten Gegner und trifft den nächsten mit 75 % seines Schadens. Stark gegen Kolonnen und zähe Gegner.",
     split:
@@ -5555,7 +5621,7 @@ const GERMAN: Texts = {
       "Jeder Kern spritzt: Die Gegner um den Treffer kleben, werden langsam und nehmen 30 % mehr Schaden. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
     fan: "Jeder Schuss wirft auch zwei kleine Kerne zur Seite, mit je 30 % des Schadens. Sie kosten keinen Schuss. Stark gegen breite Wellen und Schwärme.",
     crank:
-      "Halte das Feuer: Dein Kernspucker wird immer schneller, bis zu 30 % mehr Schüsse nach 1,5 Sekunden. In einer Pause läuft die Kurbel langsam aus. Stark gegen zähe Gegner und Bosse.",
+      "Halte das Feuer: Dein Kernspucker wird immer schneller, bis zu 20 % mehr Schüsse nach 2 Sekunden. In einer Pause läuft die Kurbel aus. Stark gegen zähe Gegner und Bosse.",
     rocket: "Fliegt geradeaus und platzt am ersten Gegner: viel Schaden in einem großen Kreis.",
     silk: "Wickelt alle Gegner in ihrem Netz 3 Sekunden lang ein. Sie bewegen sich nicht und greifen nicht an. Ein Boss zerreißt die Seide früher.",
     berries:
@@ -5569,7 +5635,7 @@ const GERMAN: Texts = {
     acorn:
       "Ein Helm. Er fängt den ersten Treffer in jedem Level ab, dann fliegt er weg. Im nächsten Level hast du ihn wieder.",
     amber:
-      "Ein Magnet: Er zieht Pollen und Blasen zu dir, 2,4-mal so weit wie sonst. Du musst nicht mehr zu jedem Korn hinfliegen.",
+      "Ein Magnet: Er zieht Pollen und Blasen zu dir, fast 5-mal so weit wie sonst. Du musst nicht mehr zu jedem Korn hinfliegen.",
     wing: "Dein Magazin füllt sich 30 % schneller.",
     clover: "Gegner lassen 50 % öfter Blasen fallen.",
     jelly:
@@ -5580,9 +5646,9 @@ const GERMAN: Texts = {
     nettle:
       "Sie sticht zurück: Jeder Treffer auf dich löst eine Welle aus. Sie verletzt Gegner in der Nähe und zerstört die Schüsse um dich herum.",
     pearl:
-      "Jeder 8. Schuss ist eine schimmernde Perle: Sie trifft mit 2,5-fachem Schaden. Ein Doppelschuss zählt als ein Schuss, und beide Kerne sind Perlen.",
+      "Jeder 8. Schuss ist eine schimmernde Perle. Sie nimmt alle gegnerischen Schüsse auf ihrem Weg mit und trifft mit 2,5-fachem Schaden.",
     airbell:
-      "Eine Luftblase, wie die Wasserspinne sie baut. Nach einem Treffer schützt sie dich doppelt so lange. Dann platzt sie und fegt die Schüsse um dich weg.",
+      "Eine Luftblase, wie die Wasserspinne sie baut. Nach einem Treffer schützt sie dich 2,5-mal so lange. Dann platzt sie: Eine Welle trifft die Gegner um dich hart und spült ihre Schüsse weg.",
     key: "Er öffnet die gute Schublade: In den Werkstätten kostet dich alles 10 % weniger.",
     rubber:
       "Der Gummi vom Einmachglas. Ein Kern, der alles verfehlt, prallt einmal vom oberen Rand oder von der Seite zurück, mit halbem Schaden.",
@@ -5624,8 +5690,8 @@ const GERMAN: Texts = {
       "Die zwei kleinen Kerne treffen mit je 50 % des Schadens.",
     ],
     crank: [
-      "Mit vollem Schwung schießt dein Kernspucker 45 % mehr Kerne.",
-      "Mit vollem Schwung schießt dein Kernspucker 60 % mehr Kerne.",
+      "Mit vollem Schwung schießt dein Kernspucker 28 % mehr Kerne.",
+      "Mit vollem Schwung schießt dein Kernspucker 36 % mehr Kerne.",
     ],
   },
   stepNow: "Jetzt",
@@ -5668,11 +5734,11 @@ const GERMAN: Texts = {
       "2 Seitenkerne mit je 40 % Schaden",
       "2 Seitenkerne mit je 50 % Schaden",
     ],
-    crank: ["bis zu 30 % mehr Schüsse", "bis zu 45 % mehr Schüsse", "bis zu 60 % mehr Schüsse"],
+    crank: ["bis zu 20 % mehr Schüsse", "bis zu 28 % mehr Schüsse", "bis zu 36 % mehr Schüsse"],
   },
   strengthValue: (more) => `+${String(more)} % Schaden`,
   chargesValue: (charges) => `${String(charges)} Ladungen in jedem Level`,
-  powerOf: (name) => `Spezialkraft: ${name}`,
+  powerPlain: "normale Stärke",
   powerValues: {
     rocket: (more, size) => `+${String(more)} % Schaden, Kreis +${String(size)} %`,
     silk: (_, size, seconds) =>
@@ -5690,13 +5756,13 @@ const GERMAN: Texts = {
   spotsOwned: (spots, most) => `Deine Lebenspunkte: ${String(spots)} von ${String(most)}`,
   stepsOf: (has, all) => `Stufe ${String(has)} von ${String(all)}.`,
   buyOffer: (name, text, pollen) => `${name}: ${text} Kaufen für ${String(pollen)} Pollen`,
-  forkTitle: "Wähle eins von beiden",
-  forkRule: (pollen) =>
+  choiceTitle: "Wähle eins von beiden",
+  choiceRule: (pollen) =>
     `Es wirkt immer nur eins. Das andere kostet später ${String(pollen)} Pollen.`,
-  forkOr: "oder",
-  forkFree: "Gratis",
-  forkLater: (pollen) => `Später ${String(pollen)} Pollen`,
-  forkTake: "Das nehme ich!",
+  choiceOr: "oder",
+  choiceFree: "Gratis",
+  choiceLater: (pollen) => `Später ${String(pollen)} Pollen`,
+  choiceTake: "Das nehme ich!",
   forkChosen: "Gute Wahl! Das gehört jetzt dir. Hast du noch Pollen? Ich verkaufe noch mehr.",
   paintTitle: (pollen) => `Neue Farbe: ${String(pollen)} Pollen`,
   paintText: (pollen) => `Für ${String(pollen)} Pollen male ich dich in dieser Farbe an.`,
@@ -5728,7 +5794,6 @@ const GERMAN: Texts = {
     coating: "Überzug",
     top: "Aufsatz",
   },
-  bothWork: "Beides wirkt",
   swapWay: (name) => `Wechseln zu: ${name}`,
   oneOfTwo: (name) => `Nur eins zur gleichen Zeit: ersetzt ${name}.`,
   gear: "Ausrüstung",
@@ -5737,6 +5802,7 @@ const GERMAN: Texts = {
   takeOff: "Ablegen",
   takeItemOff: (name) => `${name}: Im Einsatz. Ablegen`,
   wear: "Benutzen",
+  wearNamed: (name) => `${name} benutzen`,
   wearItem: (name, text) => `${name}: ${text} Benutzen`,
   talismanPlaces: (places) =>
     places === 1
@@ -5755,6 +5821,8 @@ const GERMAN: Texts = {
     gas: "Nimm das Gas",
     spray: "Flieg nah ran und sprüh den Schwarm ein",
     rocket: "Feuer eine Kastanienrakete ab",
+    silk: "Wirf eine Seidenbombe",
+    unwrap: "Sie kleben fest: Schieß sie ab!",
     rain: "Weich den Tropfen aus, schieß die großen ab",
     nuptial: "Hochzeitsflug: Schieß die Schwärme ab!",
     perfect: "Perfekt! Der ganze Schwarm!",
@@ -5778,8 +5846,10 @@ const GERMAN: Texts = {
     cleanFloor: "Besenrein!",
     frog: "Nicht bewegen, solange er schaut!",
     storm: "Weg von den leuchtenden Linien!",
-    mousetraps: "Ein Schuss, eine Kette!",
-    fullchain: "Alle mit einem Schuss!",
+    mousetraps: "Schieß auf die Fallen!",
+    greatchain: "Was für eine Kette!",
+    paw: "Die Maus will den Käse!",
+    gianttrap: "Lock die Pfote auf die Riesenfalle!",
     candles: "Lass die Kerzen nicht ausgehen!",
     draft: "Es zieht: Schütz die Flammen mit deinem Körper!",
     relight: "Zünde alle wieder an!",
@@ -5796,6 +5866,8 @@ const GERMAN: Texts = {
     gas: "Taste 2 oder das Mausrad",
     spray: "Linke Maustaste oder Leertaste",
     rocket: "Rechte Maustaste oder F",
+    silk: "Rechte Maustaste oder F",
+    unwrap: "Linke Maustaste oder Leertaste",
     rain: "Große Tropfen geben Pollen",
     nuptial: "Sie greifen nicht an. Aber berühr sie nicht",
     perfect: "Bonus-Pollen",
@@ -5818,8 +5890,10 @@ const GERMAN: Texts = {
     cleanFloor: "Nichts ist an dir vorbeigerollt: Bonuspollen",
     frog: "Lock seine Zunge durch die Mücken",
     storm: "Lock die Bremsen in den Blitz",
-    mousetraps: "Finde die richtige Falle: Der Käse zeigt den Weg",
-    fullchain: "Eine volle Kette gibt viel Pollen",
+    mousetraps: "Sie fliegen auf die Heimchen",
+    greatchain: "Mach weiter: Eine lange Kette gibt Pollen",
+    paw: "Raus aus ihrem Schatten",
+    gianttrap: "Ihr Schatten folgt dir",
     candles: "Schieß durch eine Flamme: Der Kern zündet den nächsten Docht an",
     draft: "Stell dich zwischen den Riss und die Kerzen",
     relight: "Folge der Flamme und schieß durch sie nach oben",
@@ -5843,6 +5917,8 @@ const GERMAN: Texts = {
     chapter5: "Kapitel 5 geschafft!",
   },
   pouchBonus: (bonus) => `Pollenbeutel: +${String(bonus)}`,
+  bonusNames: { noDamage: "Ohne Schaden", allPollen: "Alle Pollen", pouch: "Pollenbeutel" },
+  perfect: "Perfekt!",
   noDamageBonus: (bonus) => `Bonus ohne Schaden: +${String(bonus)}`,
   allPollenBonus: (bonus) => `Bonus für alle Pollen: +${String(bonus)}`,
   newPollen: (gained) => `Neu für dich: +${String(gained)}`,

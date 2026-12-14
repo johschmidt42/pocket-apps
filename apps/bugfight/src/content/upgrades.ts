@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { MagazineSpec } from "./weapons.ts";
+import { SPECIAL_WEAPONS, type MagazineSpec } from "./weapons.ts";
 
 /**
  * The upgrades of the workshop (see "The workshop and the mechanic" in CAMPAIGN.md). The player buys them with pollen
@@ -7,24 +7,23 @@ import type { MagazineSpec } from "./weapons.ts";
  * - "strength": the fire power starts one level higher for each step.
  * - "magazine": the magazine of the primary weapon (the drum of the "Kernspucker", the clock of the "Pusteblume")
  *   holds `extra` more rounds for each step. It fills in the same time per round.
- * - "blast": the special weapons get stronger (the user's wish, 2026-12-13: "Radius und/oder Stärke"): a larger circle,
- *   and more damage of the rocket or more time in the cocoon (`SPECIAL.blast`).
  * - "charges": one more charge of each special weapon for each step.
+ * All three are general: they count for each weapon of their kind. The power of a special weapon is not one of them: each special
+ * weapon has its own steps (`POWER_PRICES`).
  */
-export const UPGRADE_NAMES = ["strength", "magazine", "blast", "charges"] as const;
+export const UPGRADE_NAMES = ["strength", "magazine", "charges"] as const;
 export type UpgradeName = (typeof UPGRADE_NAMES)[number];
 
 /** The steps of each upgrade that the player bought. The data file keeps them (`schema.ts`). */
 export const upgradesSchema = z.object({
   strength: z.number().int().nonnegative(),
   magazine: z.number().int().nonnegative(),
-  blast: z.number().int().nonnegative(),
   charges: z.number().int().nonnegative(),
 }) satisfies z.ZodType<Record<UpgradeName, number>>;
 export type Upgrades = z.infer<typeof upgradesSchema>;
 
 /** No upgrade bought: the start of the campaign, and each game of the free play. */
-export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0, blast: 0, charges: 0 };
+export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0, charges: 0 };
 
 /**
  * The price of each step in pollen, and the number of steps. A workshop sells the steps up to its stock
@@ -47,15 +46,28 @@ export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0, blast: 0, charg
  * The sums of the levels stay: each player chooses what he wants most.
  *
  * Chapter 3 sells one more step of each again (2026-12-13), and the prices go on as before: the fire power 5 for 400.
- * Chapter 4 sells the fire power 6 for 500 and the fourth step of the magazine for 450 (2026-12-14). The special power and
- * the extra charge stay as they are.
+ * Chapter 4 sells the fire power 6 for 500 and the fourth step of the magazine for 450 (2026-12-14). The extra charge stays as
+ * it is.
  */
 export const UPGRADES: Record<UpgradeName, { prices: number[] }> = {
   strength: { prices: [150, 200, 300, 400, 500] },
   magazine: { prices: [150, 250, 350, 450] },
-  blast: { prices: [120, 200, 300] },
   charges: { prices: [200, 300] },
 };
+
+/**
+ * The power of each special weapon (the user, 2026-12-14: "Special Power sollte nicht allgemein sein, sondern pro special
+ * weapon"; before, one upgrade made all of them stronger, and he did not see what it did): the steps that the player bought for
+ * each one. Each step makes its burst larger and stronger (`SPECIAL.blast`). A weapon that is not here has no step.
+ */
+export const powersSchema = z.partialRecord(
+  z.enum(SPECIAL_WEAPONS),
+  z.number().int().nonnegative(),
+);
+export type Powers = z.infer<typeof powersSchema>;
+
+/** The price of each step of the power of a special weapon, in pollen. */
+export const POWER_PRICES: readonly number[] = [120, 200, 300];
 
 /**
  * Seven starts each level of the campaign with at least this many spots (the user's decision of 2026-12-10). The save

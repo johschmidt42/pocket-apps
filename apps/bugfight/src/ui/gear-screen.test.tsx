@@ -13,6 +13,7 @@ const PROGRESS: CampaignProgress = {
   ...NEW_PROGRESS,
   ways: { pierce: 1, split: 2 },
   forks: { ...NO_FORKS, core: "split" },
+  specials: { owned: ["rocket"], worn: ["rocket"], places: 1 },
   talismans: { owned: ["amber", "wing"], worn: ["wing"], places: 1 },
 };
 
@@ -103,6 +104,7 @@ it("shows the coating beside the stones: he uses one of each, and changes each p
     ways: { pierce: 3, split: 1, chili: 2, resin: 1, double: 1 },
     forks: { ...NO_FORKS, core: "pierce", coat: "chili", barrel: "double" },
     specials: { owned: [...SPECIAL_WEAPONS], worn: ["balsam"], places: 1 },
+    powers: { silk: 2 },
   });
   for (const part of ["Stones", "Coating", "Barrel"]) expect(screen.getByText(part)).toBeVisible();
   expect(screen.queryByText("Drum")).not.toBeInTheDocument();
@@ -117,4 +119,7 @@ it("shows the coating beside the stones: he uses one of each, and changes each p
   await user.hover(screen.getByRole("button", { name: "Chili coating: In use" }));
   expect(screen.getByText("fire: +155 %, jumps to 1 enemy")).toBeVisible();
   expect(screen.getByRole("button", { name: "Touch-me-not: In use" })).toBeInTheDocument();
+  // The bubble shows all steps of a special weapon too.
+  await user.hover(screen.getByRole("button", { name: /^Silk Bomb: .* Use it$/ }));
+  expect(screen.getByText("5.3 s in the silk, net +36 %")).toBeVisible();
 });

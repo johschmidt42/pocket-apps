@@ -4,8 +4,7 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 
 /**
  * The painted workbench of the mechanic, seen from above (`workbench-view.ts`): planks of warm wood with grain and
- * knots, nail heads at their ends, a spool of thread, pins and a little spilled pollen. The middle
- * stays calm: the weapon of Seven lies there. A soft dark falls at the edges.
+ * knots, nail heads at their ends, a spool of thread, pins and a little spilled pollen. A soft dark falls at the edges.
  */
 
 /** The size of the picture in pixels: the shape of the field. */

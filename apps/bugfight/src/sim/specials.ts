@@ -67,6 +67,17 @@ export function refillCharges({ player }: GameState): void {
   player.spareSpecials = player.spareSpecials.map(({ kind }) => ({ kind, charges }));
 }
 
+/** Seven takes this special weapon in his hand, with all charges: the steps "rocket" and "silk" of a lesson. */
+export function takeSpecial(state: GameState, kind: SpecialWeapon): void {
+  const { player } = state;
+  if (player.special !== kind) {
+    const others = player.spareSpecials.filter((spare) => spare.kind !== kind);
+    player.spareSpecials = [...others, { kind: player.special, charges: player.charges }];
+    player.special = kind;
+  }
+  refillCharges(state);
+}
+
 /** Seven takes the next special weapon that he carries. Each one keeps its charges. With one alone, nothing changes. */
 export function switchSpecial(player: Player): void {
   const [next, ...others] = player.spareSpecials;
@@ -148,7 +159,7 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
         kind: shot.kind,
         x: shot.x,
         y: Math.min(shot.y, TOP),
-        ...blastOf(state.player),
+        ...blastOf(state.player, shot.kind),
         ...(shot.handful === undefined ? {} : { hurt: shot.handful.hurt }),
       });
       continue;

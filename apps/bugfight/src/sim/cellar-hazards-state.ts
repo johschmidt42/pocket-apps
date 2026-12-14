@@ -1,81 +1,109 @@
-import type { Toward, TrapKind } from "../content/mousetraps.ts";
-import type { CricketGroup } from "../content/mousetraps.ts";
+import type { CricketGroup, Toward, TrapKind } from "../content/mousetraps.ts";
+import type { Point } from "./enemy-helpers.ts";
 
 // The state of the two hazard levels of the cellar: the mousetraps (`mousetraps.ts`) and the candles (`candles.ts`). The
 // traps and the candles are things, no enemies. `Attacks` in `state.ts` holds them at the kinds of the two levels.
 
-/** A chain of traps: each trap sets off the next ones. */
+/** The chain that runs now: each thing that snaps or that a trap knocks out makes it longer. */
 export type TrapChain = {
   id: number;
-  /** All traps and crickets of it. */
   length: number;
-  /** The number of its picture, and how many traps of this picture are in it. */
-  picture: number;
-  traps: number;
-  /** True if a weapon of Seven started it: only then it can be a full chain. */
-  shot: boolean;
+  /** It ends after these ticks, if nothing more happens. */
+  left: number;
 };
 
 export type Trap = {
   id: number;
   kind: TrapKind;
-  /** The direction of its throw as it lands. The one of a lid turns (`towardNow()`). */
+  /** The direction of its board: there its bait flies. */
   toward: Toward;
-  picture: number;
+  /** It wakes up in the field and hops after Seven. */
+  awake: boolean;
   x: number;
   y: number;
   prevX: number;
   prevY: number;
   /**
-   * - "falling": it comes from above, after `delay` ticks. - "lying": it lies there with open jaws. - "rattling": it wakes
-   *   up, after `delay` ticks it hops. - "hopping": it hops to the place `to` and rests there.
-   * - "snapped": its bar is shut, and its bait flies in a moment. - "spent": it jumps, turns and lies there.
+   * - "falling": it comes from above, after `delay` ticks. - "lying": it lies there with open jaws. - "clicking": Seven flew
+   *   over it, it snaps in a moment. - "rattling": it wakes up. - "hopping": it hops to the place `to` and rests there.
+   * - "snapped": its bar is shut, and it flies in a moment. - "spinning": the lid turns and throws. - "flying": it flies
+   *   with its speed, and it takes along what it meets. - "spent": it lies there and fades.
    */
-  phase: "falling" | "lying" | "rattling" | "hopping" | "snapped" | "spent";
+  phase:
+    | "falling"
+    | "lying"
+    | "clicking"
+    | "rattling"
+    | "hopping"
+    | "snapped"
+    | "spinning"
+    | "flying"
+    | "spent";
   ticks: number;
   delay: number;
-  /** The ticks since it landed, until it snaps. */
-  floorTicks: number;
   fromX: number;
   fromY: number;
   toX: number;
   toY: number;
-  chain: TrapChain | null;
+  /** Its flight after the snap, in field units per second, and its turn in the air in radians. */
+  speedX: number;
+  speedY: number;
+  turn: number;
+  /** A cricket is in its bar. */
+  caught: boolean;
 };
 
-/** A jam jar on the floor: a wall for the baits and for the stones. */
-export type Jar = {
+/** A jam jar on the floor: the baits and the traps bounce off it. */
+export type Jar = { id: number; x: number; y: number; prevX: number; prevY: number };
+
+/** The paw of the mouse over the field. */
+export type Paw = {
   id: number;
   x: number;
   y: number;
-  /** The ticks since it began to fall, and since it left (null before). */
+  prevX: number;
+  prevY: number;
+  /** What it wants: Seven, or a place with traps or with the cheese. */
+  aim: "seven" | Point;
+  /** The direction to its arm: 0 is down, a quarter turn is to the right. */
+  turn: number;
+  follow: number;
+  lock: number;
+  /**
+   * - "follow": only its shadow moves over the floor. - "lock": the mark: here it hits. - "down": it lies on the floor.
+   * - "lift": it goes up again. - "caught": the giant trap has it.
+   */
+  phase: "follow" | "lock" | "down" | "lift" | "caught";
   ticks: number;
-  delay: number;
-  leaving: number | null;
 };
 
 /** The level of the mousetraps. */
 export type TrapFloor = {
-  /** The number of the picture now. -1 before the first one. */
-  picture: number;
-  /**
-   * - "rest": the floor is clear, and the next picture comes after `left` ticks. - "set": the traps lie there. - "loose":
-   *   the traps that are left wake up and hop. - "end": after the last picture.
-   */
-  phase: "rest" | "set" | "loose" | "end";
+  /** - "run": the floor runs, and one stretch comes after the other. - "finale": it stands still. - "end": it is over. */
+  phase: "run" | "finale" | "end";
+  /** The number of the stretch now. -1 before the first one. */
+  stretch: number;
+  /** The ticks since the start of the stretch or of the phase. */
   ticks: number;
-  left: number;
+  /** The speed of the floor, its whole way, and its way in this stretch. */
+  speed: number;
+  travelled: number;
+  way: number;
+  /** The rows of the stretch that came already, and its strokes and crickets that came. */
+  rows: number;
+  strokes: number;
+  thieves: readonly CricketGroup[];
   traps: Trap[];
   jars: Jar[];
-  /** The number of the last chain. */
+  paws: Paw[];
+  /** The ticks until the next stroke of the finale. */
+  pause: number;
+  chain: TrapChain | null;
+  /** The number of all chains, and the longest one. */
   chains: number;
-  /** The crickets that come: each group after its ticks. The hungry ones want the cheese of the traps. */
-  thieves: { left: number; group: CricketGroup; hungry: boolean }[];
-  /** The ticks in which the words of a full chain still show, and the number of the full chains. */
+  longest: number;
+  /** The ticks in which the words of a great chain still show. */
   wordTicks: number;
-  full: number;
-  /** The last chain of a weapon of Seven, and the tick in which it started. */
-  burst: { chain: TrapChain; tick: number } | null;
   /** True in a tick in which a trap caught Seven. */
   bitten: boolean;
 };

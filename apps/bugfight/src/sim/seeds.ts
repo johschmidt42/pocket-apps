@@ -1,10 +1,11 @@
-import { roundsUsed, rushed } from "./drops.ts";
+import { isRushing, roundsUsed, rushed } from "./drops.ts";
 import { TALISMAN } from "../content/talismans.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import { barrelOf, ofStep, seedsOf, SEED_SHOOTER, type SeedCore } from "../content/weapons.ts";
 import { isBossKind } from "./boss.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
+import { clearShots } from "./blast-circle.ts";
 import { cranked, sideStones, turnCrank } from "./attachment.ts";
 import { cycleMagazine } from "./magazine.ts";
 import { bounceBack, canBounce } from "./rubber.ts";
@@ -22,7 +23,11 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
   // In the rush of sugar, it fires faster and does not empty.
   const { seeds: magazine } = player.gauges;
   turnCrank(player, wanted && !magazine.locked && magazine.rounds > 0);
-  const { spec, rest } = cranked(rushed(magazineOfPlayer("seeds", player), player), player);
+  // The rush and the crank do not add up: together, the gun fired twice as fast (the user, 2026-12-14).
+  const bought = magazineOfPlayer("seeds", player);
+  const { spec, rest } = isRushing(player)
+    ? { spec: rushed(bought, player), rest: 0 }
+    : cranked(bought, player);
   const result = cycleMagazine(magazine, spec, wanted, (left) => {
     const plain = seedsOf(player.level);
     const { count, damage, radius, speed, gap } = barrelOf(player.barrel, plain, player.barrelStep);
@@ -284,6 +289,10 @@ export function moveSeeds(state: GameState, events: SimEvent[] = []): void {
     seed.x += seed.speedX * TICK_SECONDS;
     seed.y += seed.speedY * TICK_SECONDS;
     if (canBounce(state, seed)) bounceBack(state, seed, events);
+    // A pearl takes the enemy shots on its way with it.
+    if (seed.pearl === true) {
+      clearShots(state, { x: seed.x, y: seed.y, radius: TALISMAN.pearl.wash });
+    }
     if (Math.abs(seed.y) > top || Math.abs(seed.x) > side) continue;
     state.seeds[kept] = seed;
     kept += 1;

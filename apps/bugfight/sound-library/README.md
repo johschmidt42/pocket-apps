@@ -1371,6 +1371,51 @@ Chapter 5, the Deathwatch (2026-12-14):
 | `deathwatchRage`       | 2     | 1.6     | boss | A giant old beetle flies into a rage: a rough rising chirring scream, its head hammers faster and faster on oak, wood cracks, no words                                                                                              |
 | `deathwatchDeath`      | 2     | 4.2     | boss | A giant clock beetle breaks: springs and cog wheels jump out with metal twangs for two seconds, a little wooden door snaps open, then a small wooden cuckoo calls cuckoo exactly three times, cheerful, a spring wobbles at the end |
 
+## New music after the play test of chapter 5 (2026-12-14)
+
+The user found three pieces wrong at their place. The take with the smallest loudness range plays in the game. The loops are made as in "Steps for music", from an even copy of the take.
+
+- `musicAntnestHollow` replaces `musicAntnestAlarm` in the last levels of the ant nest: the old piece is good for a boss fight, but not for a level. No boss uses it now: it waits for the next one.
+- `musicForestBreeze` replaces `musicForestWild` in the last levels of the forest: the fiddles and the bagpipe were annoying.
+- `musicBossShears` is the new music of the giant leafcutter. Her old piece (`musicBossCutter`) plays for the giant centipede now. The old piece of the centipede (`musicBossCentipede`) is free.
+
+| Piece                  | Takes | Used                        | Prompt                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------- | ----- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `musicAntnestHollow-*` | 3     | `loop-musicAntnestHollow-2` | Level music (not a boss fight) for a hand-drawn cartoon shoot em up with insects deep inside an ant nest, a relaxed but bouncy groove, marimba and kalimba riff, hand drums and shakers like hundreds of small feet, plucked double bass, sneaky clarinet melody, warm and curious with a little danger, light and playful, no drama, no war drums, no choir, 112 bpm, steady tempo, full energy from the first second with no quiet parts, instrumental, no vocals                     |
+| `musicForestBreeze-*`  | 3     | `loop-musicForestBreeze-1`  | Level music for a hand-drawn cartoon shoot em up with insects over dry autumn leaves on a forest floor, easy going folk groove, warm acoustic guitar picking, soft upright bass, brushed drums and woodblocks, a mellow whistling flute melody, a little banjo, sunny and light-footed, pleasant to hear for a long time, no bagpipes, no fiddles, no accordion, 108 bpm, steady tempo, full energy from the first second with no quiet parts, instrumental, no vocals                  |
+| `musicBossShears-*`    | 3     | `loop-musicBossShears-3`    | Boss battle music for a hand-drawn cartoon game against a giant leafcutter ant, queen of a harvest column that marches and cuts leaves with her scissors, a heavy stomping march of an ant army, snipping metal scissors as percussion, big tribal toms, low brass ostinato, growling bass guitar, menacing bassoon and tuba melody, proud and dangerous, jungle colors, driving, 126 bpm, steady tempo, full energy from the first second with no quiet parts, instrumental, no vocals |
+
+### Sounds after the play test of chapter 5 (2026-12-14)
+
+`pollenPick` is the new sound of `pollen`: each play picks one of the five takes. The old glide from the code did not fit. The loops are `loop-centipedeWalk-1` (`--length 5.4`) and `loop-centipedeGnaw-2` (`--length 3.4`).
+
+| Sound             | Takes | Seconds | Bus  | Prompt                                                                                                                                                                                                         |
+| ----------------- | ----- | ------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `centipedeHeap`   | 2     | 1.6     | boss | A giant centipede shoots out of a big heap of dry autumn leaves: an explosion of crunchy rustling leaves, then dozens of hard pointed legs scurry away fast over the leaves                                    |
+| `centipedeRattle` | 2     | 1       | boss | A giant centipede trembles before its attack: its hard shell plates rattle and click against each other faster and faster, a dry threatening rattle that rises                                                 |
+| `pollenPick`      | 5     | 0.5     | play | One tiny soft fluffy ball of flower pollen drops into a small cloth pouch: a very short, soft, round, warm plip with a hint of a tiny wooden kalimba note, gentle and pleasant, no glitter, no chime, no synth |
+| `centipedeWalk`   | 2     | 6       | loop | Dozens of hard pointed insect legs walk fast over dry crunchy autumn leaves in even rolling waves: a dense steady dry patter with crackling leaves, close, no voice, no music                                  |
+| `centipedeGnaw`   | 2     | 4       | loop | A big insect gnaws at a dry leaf: steady small crunchy bites, munching and crackling, a little cute, close, no voice, no music                                                                                 |
+
+The show after a won level:
+
+| Sound            | Takes | Seconds | Bus  | Prompt                                                                                                                                                                     |
+| ---------------- | ----- | ------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clearedTitle`   | 3     | 0.6     | play | A huge heavy wooden title sign drops and lands on soft ground: one deep soft cartoon thud with a short springy wobble after it, dry, no music                              |
+| `bonusShield`    | 3     | 0.8     | play | A small shot bounces off a hard lacquered shell: one bright clean ping, and right after it a tiny cheeky chuckle of a little insect, dry, no music                         |
+| `bonusFlower`    | 3     | 0.7     | play | Soft flower petals pop open one after the other, very fast: a quick run of soft round plucks that goes up, like a tiny wooden kalimba, warm and gentle, no synth, no chime |
+| `clearedPerfect` | 3     | 1.1     | play | A short proud and funny ta-daa: two quick notes of a small warm brass band with a marimba, the second one longer, cartoon style, no drums, no singing                      |
+
+Sounds of the mousetraps
+
+| Sound         | Takes | Seconds | Bus  | Prompt                                                                                                                              |
+| ------------- | ----- | ------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `pawSlam`     | 3     | 0.7     | play | A big soft heavy animal paw slaps down flat on a stone floor: one deep soft thump with a few tiny claw clicks, dry, close, no music |
+| `mouseSqueak` | 3     | 0.6     | play | A big cartoon mouse squeaks once, offended and surprised: one short funny eek, dry, no music                                        |
+| `giantSnap`   | 3     | 1.2     | play | A giant wooden mousetrap snaps shut: one huge metal clang on wood, and the big coil spring rings on and wobbles, dry, no music      |
+| `giantLands`  | 3     | 0.9     | play | A heavy wooden board falls flat on a stone cellar floor: one deep wooden boom, and glass jars rattle shortly, dry, no music         |
+| `pawSniff`    | 3     | 1.0     | play | A big mouse sniffs three times quickly and its fur rustles over a stone floor, close, curious, dry, no music                        |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

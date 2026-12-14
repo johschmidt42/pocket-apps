@@ -1,13 +1,15 @@
 import { TALISMAN } from "../content/talismans.ts";
 import { PLAYER } from "../content/tuning.ts";
-import { clearShots } from "./blast-circle.ts";
+import { seedsOf } from "../content/weapons.ts";
+import { blastEnemies, blastThings } from "./blast-circle.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import type { GameState, Player } from "./state.ts";
 
 /**
  * The diving bell (a talisman): the water spider lives under water in a bubble of air that it spins itself. After a hit, such
- * a bubble wraps Seven. He is safe for a longer time, and at its end the bubble bursts and blows the shots near him away.
+ * a bubble wraps Seven. He is safe for a longer time. At its end the bubble bursts: a ring of water hurts the enemies near him
+ * and washes their shots away.
  */
 
 /** The time that Seven is safe after the last hit, in ticks: longer in the bubble of the diving bell. */
@@ -21,13 +23,18 @@ export function makeSafe(player: Player): void {
   player.safeTicks = safeTicksOf(player);
 }
 
-/** The safe time after a hit for one tick. At its end, the bubble bursts. */
-export function passSafeTick(state: GameState, events: SimEvent[]): void {
+/**
+ * The bubble bursts when the safe time is over. Call it before `burstWithBoss()`: the ring of water can kill a boss. And call
+ * it before `playerHits()`: the ring washes the shots away that would hit Seven in this tick.
+ */
+export function burstBell(state: GameState, events: SimEvent[]): void {
   const { player } = state;
-  player.safeTicks -= 1;
-  if (player.safeTicks > 0 || !player.inAirbell) return;
+  if (!player.inAirbell || player.safeTicks > 0) return;
   player.inAirbell = false;
+  const { radius, damage } = TALISMAN.airbell;
   const { x, y } = player;
-  clearShots(state, { x, y, radius: TALISMAN.airbell.clear });
   events.push({ type: "airbell-burst", x, y });
+  const strength = seedsOf(player.level).damage * damage;
+  blastEnemies(state, { x, y, radius }, () => strength, events);
+  blastThings(state, { x, y, radius }, events);
 }

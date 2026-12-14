@@ -3,32 +3,37 @@ import { MOUSETRAPS } from "../content/mousetraps.ts";
 import type { Jar, Trap } from "../sim/cellar-hazards-state.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
-import { hopPart, trapFloorOf } from "../sim/mousetraps.ts";
 import type { Drop, GameState } from "../sim/state.ts";
-import { turned, wayOf } from "../sim/trap-chains.ts";
+import { trapFloorOf } from "../sim/trap-chain.ts";
+import { fallSeconds, hopPart } from "../sim/traps.ts";
+import { wayOf } from "../sim/trap-ways.ts";
 import { between } from "./between.ts";
 import { textureOf } from "./canvas-of.ts";
 import { createChainNumbers } from "./chain-numbers.ts";
+import { createMousePawView } from "./mouse-paw-view.ts";
 import { createSpriteBatch, type SpriteBatch } from "./sprite-batch.ts";
 import { LAYER } from "./stage.ts";
 import { paintTraps, TRAP_FRAME_COUNT, TRAP_FRAMES, TRAP_HALF } from "./trap-painter.ts";
 
 /**
- * The mousetraps (`sim/mousetraps.ts`): the traps on the floor with their shadows, the jam jars, the lids that turn, the
- * baits that fly, and the number of each chain. The crickets are figures (`models/cricket.ts`).
+ * The mousetraps (`sim/mousetraps.ts`): the traps on the floor and in the air with their shadows, the jam jars, the lids that
+ * spin, the baits that fly, the number of the chain, and the paw of the mouse (`mouse-paw-view.ts`). The crickets are figures
+ * (`models/cricket.ts`).
  */
 export type MousetrapsView = {
   floor: Group;
-  /** Over the enemies: the flying baits and the numbers. */
+  /** Over the enemies: the traps in the air, the baits, the paw and the numbers. */
   over: Group;
   update: (state: GameState, alpha: number, seconds: number, events: readonly SimEvent[]) => void;
   reset: () => void;
   dispose: () => void;
 };
 
-const MOST = { floor: 240, over: 160 };
+const MOST = { floor: 420, over: 420 };
 /** How much larger a kind is than its picture. */
-const SIZE = { single: 1, lid: 1, twin: 1.02, rat: 1.06, giant: 1.16 };
+const SIZE = { single: 1, lid: 1, twin: 1.02, rat: 1.06, giant: 1.3 };
+/** The words at the top cover the field over this height, in the middle of it. */
+const HINT = { half: 440, y: 128 };
 /** A bait leaves so many pale pictures of itself behind. */
 const TRAIL = [0.03, 0.06, 0.09];
 
@@ -37,25 +42,17 @@ const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 /** The turn of a picture that points up, so that it points this way. */
 const turnTo = ({ x, y }: { x: number; y: number }) => Math.atan2(y, x) - Math.PI / 2;
 
-/** The part of a fall, from 0 (high over the floor) to 1 (it landed). */
-function fallPart(ticks: number, delay: number): number {
-  return clamp(((ticks - delay) * TICK_SECONDS) / MOUSETRAPS.fall.seconds);
-}
-
 /** The small jump of a thing that just landed. */
 function settle(seconds: number): number {
   return seconds < 0 ? 0 : 0.16 * Math.exp(-seconds * 9) * Math.cos(seconds * 30);
 }
 
-/** The turn of a trap now. A lid turns softly from one direction to the next one. */
-function facing(trap: Trap): number {
-  const seconds = trap.floorTicks * TICK_SECONDS;
-  if (trap.kind !== "lid") return turnTo(wayOf(trap.toward));
-  const quarter = Math.floor(seconds / MOUSETRAPS.lidSeconds);
-  const part = clamp((seconds / MOUSETRAPS.lidSeconds - quarter) / 0.17);
-  const start = turnTo(wayOf(turned(trap.toward, 0)));
-  const done = quarter === 0 ? 0 : quarter - 1 + part * part * (3 - 2 * part);
-  return start - (done * Math.PI) / 2;
+/** How high a trap flies over the floor, from 0 to 1: the faster, the higher. It starts from the floor. */
+function flightHeight({ speedX, speedY, ticks }: Trap): number {
+  const { least } = MOUSETRAPS.flight;
+  const start = clamp((ticks * TICK_SECONDS) / 0.09);
+  const hop = Math.sin(clamp((ticks * TICK_SECONDS) / least) * Math.PI) * 0.45;
+  return start * Math.max(hop, clamp((Math.hypot(speedX, speedY) - 110) / 620) * 0.85);
 }
 
 export function createMousetrapsView(): MousetrapsView {
@@ -64,7 +61,9 @@ export function createMousetrapsView(): MousetrapsView {
   const over = new Group();
   over.name = "mousetrapsOver";
   const numbers = createChainNumbers();
-  over.add(numbers.object);
+  const paw = createMousePawView();
+  floor.add(paw.floor);
+  over.add(numbers.object, paw.over);
   /** Painted when the level first shows: most games have no mousetraps. */
   let batches: { low: SpriteBatch; high: SpriteBatch; dispose: () => void } | null = null;
   let time = 0;
@@ -99,18 +98,10 @@ export function createMousetrapsView(): MousetrapsView {
     });
   };
 
-  const drawJar = (low: SpriteBatch, { x, y, ticks, delay, leaving }: Jar) => {
-    const part = fallPart(ticks, delay);
-    if (part === 0) return;
-    const gone = leaving === null ? 0 : clamp((leaving * TICK_SECONDS) / 0.5);
-    const height = (1 - part * part) * 1.1 + gone * 0.5;
-    const landed = (ticks - delay) * TICK_SECONDS - MOUSETRAPS.fall.seconds;
-    const half = TRAP_HALF * (1 + 0.9 * height + settle(landed));
-    shade(low, x, y, 0.95, height);
-    low.add({
-      ...{ x, y: y + 26 * height, wide: half, high: half, frame: TRAP_FRAMES.jar },
-      alpha: clamp(part * 4) * (1 - gone),
-    });
+  const drawJar = (low: SpriteBatch, jar: Jar, alpha: number) => {
+    const { x, y } = between(jar, alpha);
+    shade(low, x, y, 0.95, 0);
+    low.add({ x, y, wide: TRAP_HALF, high: TRAP_HALF, frame: TRAP_FRAMES.jar });
   };
 
   const drawTrap = (
@@ -121,7 +112,7 @@ export function createMousetrapsView(): MousetrapsView {
     const { x, y } = between(trap, alpha);
     const seconds = trap.ticks * TICK_SECONDS;
     const size = SIZE[trap.kind];
-    const face = facing(trap);
+    const face = turnTo(wayOf(trap.toward));
     /** Draws the board with all that belongs to it. */
     const draw = (look: {
       batch: SpriteBatch;
@@ -132,6 +123,7 @@ export function createMousetrapsView(): MousetrapsView {
       alpha?: number;
       glow?: number;
       flash?: number;
+      danger?: number;
       dark?: number;
     }) => {
       const { batch, frame, height = 0, spring = 0, turn = 0, ...more } = look;
@@ -140,15 +132,15 @@ export function createMousetrapsView(): MousetrapsView {
       const at = { x, y: y + 34 * height };
       const square = { wide: half * (1 + spring), high: half * (1 - spring) };
       if (trap.kind === "lid")
-        batch.add({ ...at, ...square, turn: (face + turn) * 1, frame: TRAP_FRAMES.lid, ...more });
+        batch.add({ ...at, ...square, turn: face + turn, frame: TRAP_FRAMES.lid, ...more });
       batch.add({ ...at, ...square, turn: face + turn, frame, ...more });
     };
     const open = TRAP_FRAMES.open[trap.kind];
     const awake = TRAP_FRAMES.awake[trap.kind];
-    const shut = TRAP_FRAMES.shut[trap.kind];
+    const shut = trap.caught ? TRAP_FRAMES.caught : TRAP_FRAMES.shut[trap.kind];
     switch (trap.phase) {
       case "falling": {
-        const part = fallPart(trap.ticks, trap.delay);
+        const part = clamp((seconds - trap.delay * TICK_SECONDS) / fallSeconds(trap.kind));
         if (part > 0)
           draw({
             ...{ batch: high, frame: open, height: (1 - part * part) * 1.3 },
@@ -157,15 +149,25 @@ export function createMousetrapsView(): MousetrapsView {
         return;
       }
       case "lying":
-        // The bait rocks a little: the trap is ready.
+        // The bait rocks a little: the trap is ready. The giant one waits for the mouse, and it breathes.
         draw({
-          ...{ batch: low, frame: open, spring: settle(seconds) },
+          ...{ batch: low, frame: trap.awake ? awake : open },
+          spring: settle(seconds) + (trap.kind === "giant" ? 0.025 * Math.sin(time * 5) : 0),
           turn: 0.02 * Math.sin(time * 3 + trap.id * 1.9),
         });
         return;
+      case "clicking": {
+        // It trembles and gets pink: Seven must go on.
+        const near = clamp(seconds / MOUSETRAPS.clickSeconds);
+        draw({
+          ...{ batch: low, frame: open, glow: 0.5 + 0.5 * near, danger: 0.35 + 0.5 * near },
+          ...{ turn: Math.sin(time * 70 + trap.id) * 0.08, spring: 0.08 * near },
+        });
+        return;
+      }
       case "rattling": {
         // It rattles more and more until it hops.
-        const near = clamp(1 - (trap.delay * TICK_SECONDS - seconds) / 1.2);
+        const near = clamp(seconds / MOUSETRAPS.wake.rattle);
         draw({
           ...{ batch: low, frame: awake, glow: 0.25 + 0.45 * near },
           ...{ turn: Math.sin(time * 46 + trap.id) * (0.04 + 0.1 * near), spring: 0.03 * near },
@@ -186,19 +188,26 @@ export function createMousetrapsView(): MousetrapsView {
         return;
       }
       case "snapped":
-        draw({ batch: low, frame: open, spring: -0.1, flash: 0.75 });
+        // The paw of the mouse is in the giant trap: it shows there.
+        if (trap.kind !== "giant") draw({ batch: low, frame: open, spring: -0.1, flash: 0.75 });
+        return;
+      case "spinning":
+        draw({
+          ...{ batch: high, frame: open, height: 0.12, turn: trap.turn },
+          spring: 0.04 * Math.sin(time * 40),
+        });
+        return;
+      case "flying":
+        draw({
+          ...{ batch: high, frame: shut, height: flightHeight(trap), turn: trap.turn },
+          flash: clamp(1 - seconds / 0.1) * 0.8,
+        });
         return;
       case "spent": {
-        const { jumpSeconds, lieSeconds } = MOUSETRAPS.spent;
-        const part = clamp(seconds / jumpSeconds);
-        const gone = clamp((seconds - jumpSeconds - lieSeconds + 0.35) / 0.35);
-        const height = Math.sin(part * Math.PI) * 0.95;
-        // It turns once around in the air. The half turn shows which way: each second trap turns to the left.
-        const spin = (1 - (1 - part) ** 2) * 2 * Math.PI * (trap.id % 2 === 0 ? 1 : -1);
+        const gone = clamp((seconds - MOUSETRAPS.lieSeconds + 0.35) / 0.35);
         draw({
-          ...{ batch: part < 1 ? high : low, frame: shut, height, turn: spin },
-          ...{ spring: settle(seconds - jumpSeconds), alpha: 1 - gone },
-          ...{ flash: clamp(1 - seconds / 0.1) * 0.8, dark: part < 1 ? 0 : 0.3 },
+          ...{ batch: low, frame: shut, turn: trap.turn, spring: settle(seconds) },
+          ...{ alpha: 1 - gone, dark: 0.3 },
         });
       }
     }
@@ -230,23 +239,27 @@ export function createMousetrapsView(): MousetrapsView {
       batches ??= build();
       const { low, high } = batches;
       for (const event of events) {
-        if (event.type === "trap-chain" || event.type === "cricket-caught")
-          numbers.show(event.chain, event.number, event.x, event.y + 34);
+        if (event.type !== "trap-chain") continue;
+        // In the middle, the number stays under the words at the top.
+        const most = Math.abs(event.x) < HINT.half ? HINT.y : Infinity;
+        numbers.show(event.chain, event.number, event.x, Math.min(event.y + 34, most));
       }
       numbers.update(seconds);
       low.begin();
       high.begin();
-      for (const jar of now.jars) drawJar(low, jar);
+      for (const jar of now.jars) drawJar(low, jar, alpha);
       for (const trap of now.traps) drawTrap(batches, trap, alpha);
-      for (const drop of state.drops) if (drop.thrown !== undefined) drawBait(high, drop, alpha);
+      for (const drop of state.drops) if (drop.bounces !== undefined) drawBait(high, drop, alpha);
       low.end();
       high.end();
+      paw.update(now.paws, alpha, seconds);
     },
     reset() {
       numbers.reset();
     },
     dispose() {
       numbers.dispose();
+      paw.dispose();
       batches?.dispose();
     },
   };

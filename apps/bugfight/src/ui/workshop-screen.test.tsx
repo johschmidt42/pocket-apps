@@ -9,22 +9,27 @@ import {
   type WorkshopGreeting,
 } from "../content/campaign.ts";
 import { NO_FORKS, STONE_FORK, WAY_PRICE } from "../content/forks.ts";
+import { NO_SPECIALS } from "../content/gear.ts";
 import { NO_UPGRADES } from "../content/upgrades.ts";
 import { ONLY_SPOTS, shopOf, type Shop, type Stock } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 
 const STOCK: Stock = {
-  upgrades: { strength: 2, magazine: 1, blast: 1, charges: 0 },
+  upgrades: { strength: 2, magazine: 1, charges: 0 },
   waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0 },
-  specials: ["silk"],
+  specials: ["rocket", "silk"],
+  powerSteps: 1,
   specialPlaces: 1,
   talismans: ["pouch", "acorn"],
   talismanPlaces: 2,
 };
 
-/** The workshop of the tutorial sells only spots. */
-const SPOTS = shopOf({ stock: ONLY_SPOTS }, NEW_PROGRESS);
+/** The workshop of the tutorial sells only spots, after its gift. */
+const SPOTS = shopOf({ stock: ONLY_SPOTS, gift: true }, NEW_PROGRESS);
+
+/** Seven took the rocket in the tutorial. */
+const ROCKET: CampaignProgress["specials"] = { owned: ["rocket"], worn: ["rocket"], places: 1 };
 
 /** What a test can change in the view of the workshop. */
 type View = {
@@ -33,7 +38,7 @@ type View = {
   greeting: WorkshopGreeting;
 };
 
-/** A workshop of chapter 1. Seven has 155 pollen and all his spots. The callbacks are mocks. */
+/** A workshop of chapter 1. Seven has 155 pollen, all his spots and the rocket. The callbacks are mocks. */
 function workshop(first: Partial<View> = {}) {
   const calls = {
     onBuy: vi.fn(),
@@ -52,7 +57,13 @@ function workshop(first: Partial<View> = {}) {
         highest={3}
         sevenColor="red"
         {...rest}
-        progress={{ ...NEW_PROGRESS, pollen: 155, ...first.progress, ...progress }}
+        progress={{
+          ...NEW_PROGRESS,
+          pollen: 155,
+          specials: ROCKET,
+          ...first.progress,
+          ...progress,
+        }}
         {...calls}
       />
     );
@@ -80,7 +91,7 @@ async function leave(user: ReturnType<typeof userEvent.setup>, onDone: () => voi
 it("shows the things on the workbench with their prices; a click on one buys it, and Continue goes on", async () => {
   const { calls } = workshop();
   expect(screen.getByRole("heading", { name: "Workshop" })).toBeVisible();
-  for (const zone of ["Seed Spitter", "Special weapon", "Talismans"]) {
+  for (const zone of ["Basics", "Special weapon", "Talismans"]) {
     expect(screen.getByRole("heading", { name: zone })).toBeVisible();
   }
   expect(screen.getByRole("img", { name: "Your pollen: 155" })).toBeVisible();
@@ -127,7 +138,7 @@ it("names the pollen that Seven lacks for a thing, and a click on it buys nothin
 it("tells a thing at the end of this chapter from a thing that Seven has in full", () => {
   workshop({
     progress: {
-      upgrades: { strength: 2, magazine: 4, blast: 0, charges: 0 },
+      upgrades: { strength: 2, magazine: 4, charges: 0 },
       talismans: { owned: ["pouch"], worn: ["pouch"], places: 1 },
     },
   });
@@ -146,7 +157,10 @@ it("says so when the pollen are too few for each thing, or when there is nothing
   rerender({ shop: SPOTS, progress: { pollen: 60 } });
   expect(screen.getByRole("status")).toHaveTextContent("Buy a spot");
   expect(screen.queryByRole("button", { name: /^More strength/ })).not.toBeInTheDocument();
+  // In the tutorial, she only shows drawings of what comes later.
   rerender({ shop: SPOTS, progress: { spots: 7 } });
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  rerender({ shop: shopOf({ stock: ONLY_SPOTS }, NEW_PROGRESS), progress: { spots: 7 } });
   expect(screen.getByRole("status")).toHaveTextContent("You have everything");
 });
 
@@ -189,11 +203,11 @@ it("says which talisman Seven wears, puts another one on with a click, and opens
   expect(calls.onGear).toHaveBeenCalledOnce();
 });
 
-it("shows the empty places for talismans too, but no gear in the workshop of the tutorial", () => {
+it("shows the empty places for talismans too, but no gear before he owns a special weapon", () => {
   const { rerender } = workshop();
   expect(screen.getByRole("button", { name: "Gear" })).toBeVisible();
   expect(screen.getByRole("img", { name: "Talismans: none (0 of 2 in use)" })).toBeInTheDocument();
-  rerender({ shop: SPOTS });
+  rerender({ progress: { specials: NO_SPECIALS } });
   expect(screen.queryByRole("button", { name: "Gear" })).not.toBeInTheDocument();
 });
 
@@ -226,7 +240,7 @@ it("paints Seven in another color for 10 pollen, if he has them", async () => {
   expect(calls.onPaint).toHaveBeenCalledOnce();
 });
 
-it("shows at the weapon what the next step of the strength and of the magazine gives", async () => {
+it("shows on the board what the next step of the strength and of the magazine gives", async () => {
   workshop();
   const user = userEvent.setup();
   await user.hover(screen.getByRole("button", { name: /^Bigger magazine/ }));
@@ -288,7 +302,7 @@ it("shows all steps of a way in the bubble, also the ones of a later chapter", a
   expect(screen.getByText("Step 3")).toBeVisible();
 });
 
-it("shows the strength and the size of the magazine at the weapon, with what the upgrade added", () => {
+it("shows the strength and the size of the magazine on the board, with what the upgrade added", () => {
   const { rerender } = workshop();
   expect(screen.getByText("Level 1 of 3")).toBeVisible();
   expect(screen.getByText("24 shots")).toBeVisible();
@@ -321,27 +335,51 @@ it("has room for the three forks in chapter 3: the drums, the snowberries, and t
   expect(screen.getByRole("button", { name: "Third loop: Yours" })).toBeVisible();
 });
 
-it("shows the special weapon that Seven uses next to his talismans, and what the upgrades do for it", async () => {
-  const late = { ...STOCK.upgrades, blast: 3, charges: 2 };
-  const { rerender } = workshop({ shop: { stock: { ...STOCK, upgrades: late } } });
+it("sells the power of each special weapon as its next steps, and changes to one that he owns", async () => {
+  const late = { ...STOCK, powerSteps: 3 };
+  const { calls, rerender } = workshop({
+    shop: { stock: late },
+    progress: { pollen: 900, powers: { rocket: 1 } },
+  });
   expect(screen.getByRole("img", { name: "Special weapon: Chestnut Rocket" })).toBeInTheDocument();
   const user = userEvent.setup();
-  const power = () => screen.getByRole("button", { name: /^Special power: / });
-  await user.hover(power());
-  expect(screen.getByText("+25 % damage, circle +12 %")).toBeVisible();
-  // He bought the silk bomb: the workshop shows it at once, and the same upgrade makes it stronger.
-  const specials = { owned: ["rocket", "silk"], worn: ["silk"], places: 1 } as const;
-  const upgrades = { ...NO_UPGRADES, blast: 1 };
-  rerender({ progress: { specials: structuredClone(specials) as never, upgrades } });
-  expect(screen.getByRole("img", { name: "Special weapon: Silk Bomb" })).toBeInTheDocument();
-  expect(power()).toHaveAccessibleName(
-    /^Special power: Silk Bomb: .*Now: 3\.8 s in the silk, net \+12 %\. Next step: 4\.5 s in the silk, net \+24 %\./,
+  await user.click(
+    screen.getByRole("button", {
+      name: "Chestnut Rocket (In use): Step 2 of 4. Now: +25 % damage, circle +12 %. Next step: +50 % damage, circle +24 %. Buy for 200 pollen",
+    }),
   );
-  const berries = { owned: ["rocket", "berries"], worn: ["berries"], places: 1 } as const;
-  rerender({ progress: { specials: structuredClone(berries) as never, upgrades } });
-  expect(power()).toHaveAccessibleName(/Now: \+25 % damage, circles \+12 %\./);
-  await user.hover(screen.getByRole("button", { name: /^Extra charge/ }));
+  expect(calls.onBuy).toHaveBeenLastCalledWith("rocket");
+  // All steps stand in the bubble.
+  expect(screen.getByText("+75 % damage, circle +36 %")).toBeVisible();
+  // The silk bomb is not his own yet: the bubble says what it does.
+  await user.hover(screen.getByRole("button", { name: /^Silk Bomb: Step 0 of 4\./ }));
+  expect(screen.queryByText("plain strength")).not.toBeInTheDocument();
+  // He owns both and uses the silk bomb: a click on the rocket buys its next step, and the button over it uses it.
+  const specials: CampaignProgress["specials"] = {
+    owned: ["rocket", "silk"],
+    worn: ["silk"],
+    places: 1,
+  };
+  rerender({ progress: { pollen: 900, specials, powers: { rocket: 1 } } });
+  expect(screen.getByRole("img", { name: "Special weapon: Silk Bomb" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Use Chestnut Rocket" }));
+  expect(calls.onWear).toHaveBeenCalledExactlyOnceWith("rocket");
+  // With all steps, a click on the weapon itself uses it.
+  rerender({ progress: { pollen: 900, specials, powers: { rocket: 3 } } });
+  expect(screen.queryByRole("button", { name: "Use Chestnut Rocket" })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: /^Chestnut Rocket: .* Use it$/ }));
+  expect(calls.onWear).toHaveBeenCalledTimes(2);
+  expect(calls.onBuy).toHaveBeenCalledOnce();
+});
+
+it("shows the charges of the special weapons on the board, and what one more gives", async () => {
+  workshop({
+    shop: { stock: { ...STOCK, upgrades: { ...STOCK.upgrades, charges: 2 } } },
+    progress: { pollen: 300 },
+  });
+  await userEvent.setup().hover(screen.getByRole("button", { name: /^Extra charge/ }));
   expect(screen.getByText("4 charges in each level")).toBeVisible();
+  expect(screen.getByText("→ 4")).toBeVisible();
 });
 
 it("sells the coating in chapter 4: beside the stones, which keep their steps", async () => {
@@ -350,7 +388,7 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
       pollen: 600,
       ways: { pierce: 1, resin: 1, double: 2 },
       forks: { core: "pierce", coat: "resin", barrel: "double", drum: "refill", top: "none" },
-      upgrades: { strength: 4, magazine: 3, blast: 0, charges: 0 },
+      upgrades: { strength: 4, magazine: 3, charges: 0 },
     },
     shop: { stock: { ...STOCK_OF_CHAPTER_4, talismans: ["airbell", "pearl"] } },
   });
@@ -392,7 +430,7 @@ it("sells the attachment in chapter 5: five trays with two ways, and the strengt
   }
   // The two ways of a fork have an "or" between them. Of the strength and the magazine, he can buy both.
   expect(screen.getAllByText("or")).toHaveLength(5);
-  expect(screen.getByText("Both work")).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Basics" })).toBeVisible();
   const user = userEvent.setup();
   // The old key takes 10 % off each price.
   await user.click(

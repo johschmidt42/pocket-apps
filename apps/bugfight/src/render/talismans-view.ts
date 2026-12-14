@@ -228,7 +228,7 @@ export function createTalismansView(): TalismansView {
       if (burst !== null) {
         burst += seconds;
         const out = Math.min(burst / PUSH_SECONDS, 1);
-        push.scale.setScalar(TALISMAN.airbell.clear * (0.22 + 0.78 * (1 - (1 - out) ** 2)));
+        push.scale.setScalar(TALISMAN.airbell.radius * (0.22 + 0.78 * (1 - (1 - out) ** 2)));
         push.rotation.z = out * 0.25;
         pushMaterial.opacity = 0.8 * (1 - out);
         if (out >= 1) burst = null;

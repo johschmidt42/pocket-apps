@@ -423,7 +423,7 @@ import {
   moveCleg,
   stormRages,
 } from "./storm.ts";
-import { cricketDied, moveCricket } from "./crickets.ts";
+import { moveCricket } from "./crickets.ts";
 import { firstTrapFloor, trapsPlay } from "./mousetraps.ts";
 import { candlesPlay, firstChandelier, hawkmothDied, moveHawkmoth } from "./candles.ts";
 import { addRafts, firstFloodAttack, floodFlows, moveRaft, raftDied } from "./flood.ts";
@@ -2648,7 +2648,6 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
       moveCricket(state, one, events);
     },
     startAttacks: trapsPlay,
-    onDeath: cricketDied,
     lootless: true,
     botKeep: () => CRICKET.radius + 55,
     botWeapon: () => "own",

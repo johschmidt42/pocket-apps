@@ -7,7 +7,6 @@ import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
 import { step } from "./step.ts";
-import { NO_UPGRADES } from "../content/upgrades.ts";
 
 /** Ants that stand at these places and hold very much, and Seven with the champagne cork under them. */
 function game(places: readonly (readonly [number, number])[]): GameState {
@@ -83,12 +82,12 @@ describe("the champagne cork", () => {
   });
 
   it("hits harder with the special power, and kills what has no hit points left", () => {
-    const damage = (blast: number) => {
+    const damage = (steps: number) => {
       const state = game([
         [0, 200],
         [300, 200],
       ]);
-      state.player.upgrades = { ...NO_UPGRADES, blast };
+      state.player.powers = { cork: steps };
       flight(state);
       return lost(state).reduce((sum, one) => sum + one, 0);
     };

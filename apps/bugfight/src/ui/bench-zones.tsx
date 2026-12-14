@@ -1,32 +1,36 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import type { WorkbenchItem } from "../content/workshop.ts";
-import { placed, zoneOf, type ZoneLayout, type BenchZone } from "../render/bench-places.ts";
+import {
+  BENCH_ZONES,
+  placed,
+  zoneOf,
+  type ZoneLayout,
+  type BenchZone,
+} from "../render/bench-places.ts";
 import { useTexts } from "./texts.ts";
 
 /**
- * The place of the name of each zone: over its mat (`matsOf()`), at the left. The tags of the special weapon hang over the
- * top edge of the mat of the talismans in the workshop: there the name stands upright at the left edge.
+ * The place of the name of each zone: over its mat (`matsOf()`), at the left. Where the tags of the row before hang over the
+ * top edge of a mat, the name stands upright at its left edge.
  */
-const PLACES: Record<ZoneLayout, Record<BenchZone, string>> = {
+const PLACES: Record<ZoneLayout, Partial<Record<BenchZone, string>>> = {
   shop: {
     weapon: "top-[20.6%] left-[2%]",
+    basics: "top-[51.4%] left-[2%]",
     special: "top-[20.6%] left-[52.5%]",
-    talisman: "top-[76.5%] left-[50.6%] rotate-180 [writing-mode:vertical-rl]",
+    talisman: "top-[51.4%] left-[52.5%]",
   },
   full: {
     weapon: "top-[20.6%] left-[2%]",
-    special: "top-[20.6%] left-[52.5%]",
-    talisman: "top-[76.5%] left-[50.6%] rotate-180 [writing-mode:vertical-rl]",
+    basics: "top-[51.4%] left-[2%]",
+    special: "top-[20.6%] left-[55.6%]",
+    talisman: "top-[51.4%] left-[55.6%]",
   },
-  coated: {
-    weapon: "top-[20.6%] left-[2%]",
-    special: "top-[20.6%] left-[52.5%]",
-    talisman: "top-[76.5%] left-[50.6%] rotate-180 [writing-mode:vertical-rl]",
-  },
-  topped: {
-    weapon: "top-[19.9%] left-[2%]",
-    special: "top-[19.9%] left-[52.5%]",
-    talisman: "top-[64.5%] left-[50.6%] rotate-180 [writing-mode:vertical-rl]",
+  layered: {
+    weapon: "top-[20.5%] left-[2%]",
+    basics: "top-[61.6%] left-[37%]",
+    special: "top-[20.5%] left-[55.6%]",
+    talisman: "top-[64.5%] left-[53.8%] rotate-180 [writing-mode:vertical-rl]",
   },
   gear: {
     weapon: "top-[28.8%] left-[1.6%]",
@@ -34,8 +38,6 @@ const PLACES: Record<ZoneLayout, Record<BenchZone, string>> = {
     talisman: "top-[55%] left-[39.4%] rotate-180 [writing-mode:vertical-rl]",
   },
 };
-
-const ZONES: readonly BenchZone[] = ["weapon", "special", "talisman"];
 
 /** The names of the zones of the workbench: each one stands as a sewn label at the top edge of its mat. */
 export function BenchZones({
@@ -47,7 +49,7 @@ export function BenchZones({
 }) {
   const texts = useTexts();
   const zones = new Set(placed(items, layout).map(({ item }) => zoneOf(item)));
-  return ZONES.filter((zone) => zones.has(zone)).map((zone) => (
+  return BENCH_ZONES.filter((zone) => zones.has(zone)).map((zone) => (
     <h3
       key={zone}
       className={cn(

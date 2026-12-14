@@ -15,7 +15,6 @@ import {
 } from "../content/campaign.ts";
 import { gearOf } from "../content/gear.ts";
 import type { SevenColor } from "../content/seven-colors.ts";
-import { ONLY_SPOTS } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ACTION_FONT, FIRE_LETTERS } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
@@ -29,11 +28,11 @@ import { useUiSound } from "./ui-sound.ts";
 
 /** The line under the name of a workshop: what the player does there. */
 function workshopLine(
-  { fork, stock }: Extract<CampaignLevel, { kind: "workshop" }>,
+  { fork, gift }: Extract<CampaignLevel, { kind: "workshop" }>,
   texts: ReturnType<typeof useTexts>,
 ): string {
   if (fork !== undefined) return texts.forkLevel;
-  return stock === ONLY_SPOTS ? texts.spotLevel : texts.workshopLevel;
+  return gift === true ? texts.giftLevel : texts.workshopLevel;
 }
 
 /** A round button at the side of the path: it goes to the part before or after the part on the map. */

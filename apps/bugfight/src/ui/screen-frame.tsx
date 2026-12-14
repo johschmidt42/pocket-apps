@@ -13,7 +13,6 @@ export function ScreenFrame({
   title,
   logo,
   dim = false,
-  compact = false,
   children,
 }: {
   /** The short line over the title. */
@@ -23,8 +22,6 @@ export function ScreenFrame({
   logo?: ReactNode;
   /** Makes the picture behind the screen darker. */
   dim?: boolean;
-  /** A smaller title and less space between the parts: for a screen with many parts. */
-  compact?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -34,7 +31,7 @@ export function ScreenFrame({
         // edge (9.4 % of the width of the field), his top about 12 %.
         "absolute inset-0 flex flex-col items-center justify-center pb-[13cqw] text-center",
         // The title screen has more parts: they stand closer together.
-        logo === undefined && !compact ? "gap-[2cqw]" : "gap-[1.4cqw]",
+        logo === undefined ? "gap-[2cqw]" : "gap-[1.4cqw]",
         dim && "bg-[rgb(4_12_6/0.6)]",
       )}
     >
@@ -44,9 +41,7 @@ export function ScreenFrame({
         </p>
       )}
       {logo === undefined ? (
-        <h2 className={cn(ACTION_FONT, FIRE_LETTERS, compact ? "text-[6cqw]" : "text-[8cqw]")}>
-          {title}
-        </h2>
+        <h2 className={cn(ACTION_FONT, FIRE_LETTERS, "text-[8cqw]")}>{title}</h2>
       ) : (
         <h2 className="w-[62cqw]">
           <span className="sr-only">{title}</span>

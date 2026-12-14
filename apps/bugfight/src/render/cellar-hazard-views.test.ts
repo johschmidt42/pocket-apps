@@ -1,12 +1,20 @@
 import { Mesh, type Group, type Object3D } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CANDLES, type CandleGroup } from "../content/candles.ts";
-import { floorOf, type TrapPicture } from "../content/mousetraps.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import { createState, type GameState } from "../sim/state.ts";
 import { step } from "../sim/step.ts";
+import {
+  laidTraps,
+  pawStart,
+  shootTrap,
+  stillStretch,
+  trapAt,
+  trapGame,
+} from "../sim/trap-testing.ts";
+import { addTrap } from "../sim/traps.ts";
 import { createCandlesView } from "./candles-view.ts";
 import { createMousetrapsView } from "./mousetraps-view.ts";
 
@@ -49,12 +57,6 @@ beforeEach(() => {
 });
 
 describe("the picture of the mousetraps", () => {
-  const pictureOf = (rows: string[], more: Partial<TrapPicture> = {}): TrapPicture => ({
-    ...floorOf(...rows),
-    ...{ hold: 30, during: [], after: [], rest: 0.4, ...more },
-  });
-  const trapGame = (...pictures: TrapPicture[]) => createState(1, { mousetraps: { pictures } });
-
   it("paints nothing in other levels", () => {
     const paint = fakeCanvas();
     const view = createMousetrapsView();
@@ -65,47 +67,93 @@ describe("the picture of the mousetraps", () => {
     view.dispose();
   });
 
-  it("shows the traps and the jars as they fall, lie, snap and leave", () => {
+  it("shows the traps as they fall, lie, snap and fly off", () => {
     const view = createMousetrapsView();
-    const state = trapGame(pictureOf(["l6 .. r6 jj .. .. .. .. g8"]), pictureOf(["s6"]));
-    play(view, state, 0.8);
-    // An empty batch has one sprite without a size.
-    expect(seen(view.floor)).toBe(1);
-    play(view, state, 0.5);
+    const state = trapGame([stillStretch(["l6 .. r6 .. t8 .. .. .. s8"])]);
+    Object.assign(state.player, { x: -700, y: -380 });
+    play(view, state, 0.2);
     // The shadows of the traps in the air.
     expect(seen(view.floor)).toBeGreaterThan(1);
     play(view, state, 1.5);
     const lying = seen(view.floor);
     expect(lying).toBeGreaterThanOrEqual(8);
-    const { x, y } = state.attacks.cricket.traps[0] ?? { x: 0, y: 0 };
-    state.seeds.push({
-      ...{ x, y: y - 60, prevX: x, prevY: y - 60, speedX: 0, speedY: 900, radius: 7 },
-      ...{ damage: 30, kind: "stone", pierce: 0, hit: [], finale: false },
-    });
+    for (const trap of state.attacks.cricket.traps) shootTrap(state, trap);
     play(view, state, 0.4);
-    // The bait with the pictures behind it, and the trap that jumps.
-    expect(seen(view.over)).toBeGreaterThan(3);
-    play(view, state, 4);
+    // The baits with the pictures behind them, and the traps in the air.
+    expect(seen(view.over)).toBeGreaterThan(10);
+    play(view, state, 3);
+    expect(seen(view.floor)).toBeLessThan(lying);
     view.reset();
     view.dispose();
   });
 
-  it("shows the mark where an awake trap lands, the nuts, and the number of the chain", () => {
+  it("shows the jars, the mark where an awake trap lands, and a cricket in a bar", () => {
     const view = createMousetrapsView();
-    const state = trapGame(pictureOf(["t2 .. s8"], { hold: 1.4 }));
-    play(view, state, 2.6);
-    const rattling = seen(view.floor);
-    expect(rattling).toBeGreaterThan(0);
-    play(view, state, 1.2);
-    expect(state.attacks.cricket.traps.some(({ phase }) => phase === "hopping")).toBe(true);
+    const state = laidTraps([".. .. S8 .. .. .. s8"]);
+    view.update(state, 1, 0.1, []);
+    const before = seen(view.floor);
+    state.attacks.cricket.jars = [{ id: 900, x: 0, y: 200, prevX: 0, prevY: 210 }];
+    view.update(state, 1, 0.1, []);
+    expect(seen(view.floor)).toBeGreaterThan(before);
+    play(view, state, 1);
+    expect(state.attacks.cricket.traps[0]?.phase).toBe("hopping");
+    Object.assign(trapAt(state, 1), { phase: "spent", caught: true });
+    view.update(state, 1, 0.1, []);
+    expect(seen(view.over)).toBeGreaterThan(0);
+    view.dispose();
+  });
+
+  it("shows a trap that clicks, one that rests after its hop, and the giant one that breathes", () => {
+    const view = createMousetrapsView();
+    const state = laidTraps([".. .. s8 .. S8"]);
+    addTrap(state, { kind: "giant", toward: 8, awake: false }, { x: 300, y: 130 }, null);
+    Object.assign(trapAt(state), { phase: "clicking", ticks: 10 });
+    Object.assign(trapAt(state, 1), { phase: "hopping", ticks: 55 });
+    view.update(state, 1, 0.1, []);
+    // One sprite for each of them, at least.
+    expect(seen(view.floor) + seen(view.over)).toBeGreaterThanOrEqual(3);
+    view.dispose();
+  });
+
+  it("shows the number of the chain, under the words in the middle of the field", () => {
+    const view = createMousetrapsView();
+    const state = laidTraps([".."]);
+    view.update(state, 1, 0.01, []);
     const before = seen(view.over);
-    const thrown = { id: 1, length: 1, picture: 0, traps: 1, shot: true };
-    state.drops.push({
-      ...{ x: 300, y: 300, prevX: 300, prevY: 300, speedX: 10, speedY: 0, radius: 15 },
-      ...{ look: "nut", thrown },
-    });
-    view.update(state, 1, 0.01, [{ type: "trap-chain", x: 0, y: 0, chain: 1, number: 4 }]);
-    expect(seen(view.over)).toBeGreaterThan(before);
+    const at = (x: number) => ({ type: "trap-chain", x, y: 420, number: 4 }) as const;
+    view.update(state, 1, 0.01, [
+      { type: "bait-breaks", x: 0, y: 0 },
+      { ...at(0), chain: 1 },
+      { ...at(700), chain: 2 },
+    ]);
+    expect(seen(view.over)).toBe(before + 2);
+    const heights: number[] = [];
+    view.over.getObjectByName("chainNumbers")?.traverse((one) => heights.push(one.position.y));
+    const [middle = 0, side = 0] = heights.slice(1);
+    expect(middle).toBeLessThan(side);
+    view.dispose();
+  });
+
+  it("shows the paw with its shadow and its mark, and the giant trap that holds it", () => {
+    const view = createMousetrapsView();
+    const state = laidTraps([".."], { paws: [pawStart({ at: 1.4 })] });
+    state.player.x = 0;
+    play(view, state, 0.6);
+    const shadow = seen(view.floor) + seen(view.over);
+    play(view, state, 0.9);
+    expect(state.attacks.cricket.paws[0]?.phase).toBe("lock");
+    expect(seen(view.floor) + seen(view.over)).toBeGreaterThan(shadow);
+    play(view, state, 0.4);
+    expect(state.attacks.cricket.paws[0]?.phase).toBe("down");
+    play(view, state, 0.3);
+    const [paw] = state.attacks.cricket.paws;
+    if (paw === undefined) throw new Error("No paw.");
+    addTrap(state, { kind: "giant", toward: 8, awake: false }, paw, null);
+    play(view, state, 0.1);
+    Object.assign(paw, { phase: "caught", ticks: 0 });
+    play(view, state, 1.6);
+    expect(state.attacks.cricket.phase).toBe("end");
+    view.reset();
     view.dispose();
   });
 });

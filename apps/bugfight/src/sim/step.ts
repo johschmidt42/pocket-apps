@@ -1,3 +1,4 @@
+import { burstBell } from "./airbell.ts";
 import { burstWithBoss } from "./boss.ts";
 import { stopAtNets } from "./caddis-nets.ts";
 import { moveLesson, sceneInput } from "./lesson.ts";
@@ -7,7 +8,7 @@ import { moveSkins } from "./mayflies.ts";
 import { woodlouseClashes } from "./woodlouse-balls.ts";
 import { lampHits, moveLamps } from "./lamps.ts";
 import { candleHits } from "./candles.ts";
-import { trapHits } from "./mousetraps.ts";
+import { trapHits } from "./trap-hits.ts";
 import { moveLeaves } from "./leafcutters.ts";
 import { moveShells } from "./mortars.ts";
 import type { SimEvent } from "./events.ts";
@@ -89,6 +90,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   eggBurstHits(state, events);
   circleMaple(state, events);
   stingBack(state, events);
+  burstBell(state, events);
   // A dead boss takes all other enemies with it.
   burstWithBoss(state, events);
   moveLesson(state, events);

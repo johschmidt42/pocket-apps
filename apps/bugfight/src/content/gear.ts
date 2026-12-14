@@ -4,7 +4,7 @@ import { FORK_WAYS, forkOf, withWay } from "./forks.ts";
 import type { WorkbenchItem } from "./workshop.ts";
 import { takeOff, wear, type Slots } from "./slots.ts";
 import { TALISMANS, type Talisman } from "./talismans.ts";
-import { DEFAULT_SPECIAL, SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
+import { SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
 
 /**
  * The gear of Seven: what he owns and what he uses in the next level. The player changes it on the map and in each workshop, for free (the
@@ -12,7 +12,10 @@ import { DEFAULT_SPECIAL, SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.
  */
 
 /** The part of the progress that Seven takes into a level (`equip()` in `sim/upgrades.ts`). */
-export type Gear = Pick<CampaignProgress, "upgrades" | "forks" | "ways" | "specials" | "talismans">;
+export type Gear = Pick<
+  CampaignProgress,
+  "upgrades" | "powers" | "forks" | "ways" | "specials" | "talismans"
+>;
 
 /** A thing that Seven can use or put aside. */
 const GEAR_ITEMS = [...FORK_WAYS, ...SPECIAL_WEAPONS, ...TALISMANS] as const;
@@ -23,12 +26,14 @@ export function isGearItem(item: WorkbenchItem): item is GearItem {
   return isOneOf(GEAR_ITEMS, item);
 }
 
-/** The special weapons at the start of the campaign: the chestnut rocket. */
-export const FIRST_SPECIALS: Slots<SpecialWeapon> = {
-  owned: [DEFAULT_SPECIAL],
-  worn: [DEFAULT_SPECIAL],
-  places: 1,
-};
+/**
+ * The first special weapons (the user's wish, 2026-12-14): Seven tries both in the tutorial, and takes one of them in its
+ * workshop for free. If the player skips the tutorial, the dice decide. The workshops of chapter 1 sell the other one.
+ */
+export const FIRST_SPECIALS = ["rocket", "silk"] as const satisfies readonly SpecialWeapon[];
+
+/** The special weapons at the start of the campaign: none is his own yet. */
+export const NO_SPECIALS: Slots<SpecialWeapon> = { owned: [], worn: [], places: 1 };
 
 /** All things that Seven owns and can use, in a fixed order, and if he uses each one now. */
 export function gearOf(progress: CampaignProgress): { item: GearItem; worn: boolean }[] {

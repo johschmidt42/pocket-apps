@@ -16,44 +16,37 @@ import { useUiSound } from "./ui-sound.ts";
 type PairPlace = { tray: string; coin: string };
 
 const BIG_COIN = "size-[3.9cqw] text-[1.15cqw]";
-const MIDDLE_COIN = "size-[3cqw] text-[0.95cqw]";
 const SMALL_COIN = "size-[2.5cqw] text-[0.85cqw]";
 /** The tray under a pair in each layout, without its place. */
 const BIG_TRAY = "h-[12.7cqw] w-[23.6cqw] -translate-y-[3.5cqw]";
-const MIDDLE_TRAY = "h-[12.7cqw] w-[20.6cqw] -translate-y-[3.5cqw]";
-const LOW_TRAY = "h-[10.8cqw] w-[20.6cqw] -translate-y-[3.5cqw]";
-const SMALL_TRAY = "h-[10.4cqw] w-[17.8cqw] -translate-y-[3.8cqw]";
+const NARROW_TRAY = "h-[11.6cqw] w-[17.1cqw] -translate-y-[3.5cqw]";
+const LOW_TRAY = "h-[10.8cqw] w-[17.1cqw] -translate-y-[3.5cqw]";
+const GEAR_TRAY = "h-[10.4cqw] w-[17.8cqw] -translate-y-[3.8cqw]";
 
 /** The place of each pair in each layout: its middle, as in `OFFER_PLACES`. */
 const PAIRS: Record<ZoneLayout, Partial<Record<ForkId, PairPlace>>> = {
   shop: {
-    stones: pair("top-[57.22%] left-[12.8%]", BIG_TRAY, BIG_COIN),
-    barrel: pair("top-[81.33%] left-[12.8%]", BIG_TRAY, BIG_COIN),
+    stones: pair("top-[33.33%] left-[12.81%]", BIG_TRAY, BIG_COIN),
+    barrel: pair("top-[33.33%] left-[37.81%]", BIG_TRAY, BIG_COIN),
   },
   full: {
-    stones: pair("top-[33.33%] left-[12.8%]", BIG_TRAY, BIG_COIN),
-    barrel: pair("top-[57.22%] left-[12.8%]", BIG_TRAY, BIG_COIN),
-    drum: pair("top-[81.33%] left-[12.8%]", BIG_TRAY, BIG_COIN),
+    stones: pair("top-[33.33%] left-[9.25%]", NARROW_TRAY, SMALL_COIN),
+    barrel: pair("top-[33.33%] left-[27.13%]", NARROW_TRAY, SMALL_COIN),
+    drum: pair("top-[33.33%] left-[45%]", NARROW_TRAY, SMALL_COIN),
   },
-  coated: {
-    stones: pair("top-[33.33%] left-[11.41%]", MIDDLE_TRAY, MIDDLE_COIN),
-    coating: pair("top-[33.33%] left-[33.59%]", MIDDLE_TRAY, MIDDLE_COIN),
-    barrel: pair("top-[57.22%] left-[11.41%]", MIDDLE_TRAY, MIDDLE_COIN),
-    drum: pair("top-[57.22%] left-[33.59%]", MIDDLE_TRAY, MIDDLE_COIN),
-  },
-  topped: {
-    stones: pair("top-[31.89%] left-[11.41%]", LOW_TRAY, SMALL_COIN),
-    coating: pair("top-[31.89%] left-[33.59%]", LOW_TRAY, SMALL_COIN),
-    barrel: pair("top-[52.44%] left-[11.41%]", LOW_TRAY, SMALL_COIN),
-    drum: pair("top-[52.44%] left-[33.59%]", LOW_TRAY, SMALL_COIN),
-    top: pair("top-[73.00%] left-[11.41%]", LOW_TRAY, SMALL_COIN),
+  layered: {
+    stones: pair("top-[31.89%] left-[9.25%]", LOW_TRAY, SMALL_COIN),
+    barrel: pair("top-[31.89%] left-[27.13%]", LOW_TRAY, SMALL_COIN),
+    drum: pair("top-[31.89%] left-[45%]", LOW_TRAY, SMALL_COIN),
+    coating: pair("top-[52.44%] left-[9.25%]", LOW_TRAY, SMALL_COIN),
+    top: pair("top-[52.44%] left-[27.13%]", LOW_TRAY, SMALL_COIN),
   },
   gear: {
-    stones: pair("top-[40.89%] left-[10.44%]", SMALL_TRAY, SMALL_COIN),
-    coating: pair("top-[40.89%] left-[28.69%]", SMALL_TRAY, SMALL_COIN),
-    barrel: pair("top-[61.11%] left-[10.44%]", SMALL_TRAY, SMALL_COIN),
-    drum: pair("top-[61.11%] left-[28.69%]", SMALL_TRAY, SMALL_COIN),
-    top: pair("top-[81.33%] left-[10.44%]", SMALL_TRAY, SMALL_COIN),
+    stones: pair("top-[40.89%] left-[10.44%]", GEAR_TRAY, SMALL_COIN),
+    coating: pair("top-[40.89%] left-[28.69%]", GEAR_TRAY, SMALL_COIN),
+    barrel: pair("top-[61.11%] left-[10.44%]", GEAR_TRAY, SMALL_COIN),
+    drum: pair("top-[61.11%] left-[28.69%]", GEAR_TRAY, SMALL_COIN),
+    top: pair("top-[81.33%] left-[10.44%]", GEAR_TRAY, SMALL_COIN),
   },
 };
 
@@ -114,7 +107,7 @@ export function WayTrays({
         <p
           className={cn(
             "absolute left-1/2 -translate-x-1/2 rounded-[0.3cqw] bg-[#e8d6ad] px-[0.6cqw] py-[0.05cqw] text-[0.9cqw] leading-snug font-bold tracking-[0.08em] text-[#3a2410] uppercase shadow-[0_0.15cqw_0.3cqw_rgb(0_0_0/0.5)]",
-            layout === "topped" ? "-top-[0.45cqw]" : "-top-[0.75cqw]",
+            layout === "layered" ? "-top-[0.45cqw]" : "-top-[0.75cqw]",
           )}
         >
           {texts.weaponPartNames[fork.id]}
@@ -153,7 +146,7 @@ export function WayCoins({
     const look = cn(ACTION_FONT, COIN, coin);
     return other === undefined ? (
       <span key={fork.id} aria-hidden="true" className={cn(look, "pointer-events-none")}>
-        {texts.forkOr}
+        {texts.choiceOr}
       </span>
     ) : (
       <Button
@@ -167,7 +160,7 @@ export function WayCoins({
       >
         <ArrowLeftRight
           aria-hidden="true"
-          className={layout === "gear" ? "size-[1.3cqw]" : "size-[1.9cqw]"}
+          className={layout === "shop" ? "size-[1.9cqw]" : "size-[1.3cqw]"}
         />
       </Button>
     );

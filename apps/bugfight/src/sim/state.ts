@@ -21,7 +21,7 @@ import type { BossHeart, DropKind } from "../content/drops.ts";
 import type { ArmyPath, FlightPath } from "../content/enemies.ts";
 import type { EnemyKindName, MiniBossPhase, PhaseNumber } from "../content/enemies.ts";
 import type { Talisman } from "../content/talismans.ts";
-import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
+import { NO_UPGRADES, type Powers, type Upgrades } from "../content/upgrades.ts";
 import type { PuffSize } from "../content/puffballs.ts";
 import type { CellPattern } from "../content/waspqueen.ts";
 import type { Pitch } from "../content/giantmosquito.ts";
@@ -38,7 +38,7 @@ import type { CoalStuff, FossilName, LumpSize } from "../content/coal.ts";
 import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import type { FrogVisit } from "../content/frog.ts";
 import type { StormStrike } from "../content/storm.ts";
-import type { Chandelier, TrapChain, TrapFloor } from "./cellar-hazards-state.ts";
+import type { Chandelier, TrapFloor } from "./cellar-hazards-state.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
 import type { Circle, Countdown, Point, RowAttack } from "./enemy-helpers.ts";
@@ -111,6 +111,8 @@ export type Player = {
   heading: number;
   /** The upgrades of the workshop that the player bought (`content/upgrades.ts`). None in the free play. */
   upgrades: Upgrades;
+  /** The steps of the power of each special weapon. */
+  powers: Powers;
   /** The level of the fire power, from 1 to `MAX_LEVEL`. */
   level: number;
   /** The weapon that Seven carries: his primary weapon or the gas. */
@@ -231,7 +233,7 @@ export type SpecialBurst = {
   kind: SpecialWeapon;
   x: number;
   y: number;
-  /** The size of its circle and the strength of its effect: 1 without the upgrade "blast". */
+  /** The size of its circle and the strength of its effect: 1 without a step of its power. */
   size: number;
   power: number;
   /** The enemies that the handful of this snowberry hurt already (`Handful`). */
@@ -253,7 +255,7 @@ export type Pod = {
   fuseTicks: number | null;
   /** Its number in the chain, from 1. */
   chain: number;
-  /** The size of its circle and the strength of its seeds: 1 without the upgrade "blast". */
+  /** The size of its circle and the strength of its seeds: 1 without a step of its power. */
   size: number;
   power: number;
 };
@@ -3474,6 +3476,8 @@ export type LessonState = {
   caught: boolean;
   /** The rocket kills of the game at the start of the step "rocket": a rocket that kills more is a hit. */
   rocketKillsBefore: number;
+  /** True after a silk bomb wrapped an enemy in the step "silk". */
+  wrapped: boolean;
 };
 
 /** One enemy of the wave. */
@@ -4669,6 +4673,8 @@ export type Cricket = EnemyBase & {
   kind: "cricket";
   /** - "hopping" and "resting": in turns. - "nibbling": it eats the cheese of a trap, which snaps soon. */
   state: "hopping" | "resting" | "nibbling";
+  /** It marches straight on for these ticks. */
+  march: number;
   /** Its hop, and the direction of its way (in radians). */
   fromX: number;
   fromY: number;
@@ -5120,8 +5126,8 @@ export type Drop = {
    * (`sim/deathwatch.ts`). Without it, the view draws the pink shot of an enemy.
    */
   look?: DropLook;
-  /** Optional. The chain of a bait that a mousetrap threw: "cheese" or "nut" (`mousetraps-view.ts` draws it). */
-  thrown?: TrapChain;
+  /** Optional. A bait that a mousetrap threw ("cheese" or "nut"; `mousetraps-view.ts` draws it). So often a jar throws it back. */
+  bounces?: number;
 };
 
 /** The place and the motion of a piece of loot. */
@@ -5383,6 +5389,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       onlyPrimary: false,
       hasGas: true,
       upgrades: { ...NO_UPGRADES },
+      powers: {},
       perched: false,
       heading: 0,
       charges: SPECIAL.charges,

@@ -14,7 +14,8 @@ import { isShowerRunning, rainPart, showsRainHint } from "./rain.ts";
 import { areRollersComing, rollPart, showsRollHint, showsStrikeHint } from "./rollers.ts";
 import type { GameState } from "./state.ts";
 import { candleHint, candlePart, doCandlesBurn } from "./candles.ts";
-import { areTrapsThere, showsFullChain, showsTrapHint, trapPart } from "./mousetraps.ts";
+import { areTrapsThere, trapHint } from "./mousetraps.ts";
+import { trapPart } from "./trap-chain.ts";
 import { isStormOn, showsStormHint, stormPart } from "./storm.ts";
 import { isSwatterComing, showsSwatterHint, swatterPart } from "./swatter.ts";
 
@@ -148,14 +149,8 @@ const HAZARD_SIMS: Record<HazardGroup, HazardSim> = {
     hint: when(showsStormHint, "storm"),
     stands: true,
   },
-  // Won when the crumbs of the last picture fell. The traps lie on the floor.
-  mousetraps: {
-    running: areTrapsThere,
-    part: trapPart,
-    hint: (state) =>
-      showsFullChain(state) ? "fullchain" : showsTrapHint(state) ? "mousetraps" : null,
-    stands: true,
-  },
+  // Won when the giant trap has the paw and its crumbs fell. The floor goes exactly as far as the traps on it.
+  mousetraps: { running: areTrapsThere, part: trapPart, hint: trapHint, stands: true },
   // Won when all flames stood high at the end. The wheel hangs over the floor.
   candles: { running: doCandlesBurn, part: candlePart, hint: candleHint, stands: true },
   // Won when the last lump of the last load is gone. The lumps roll over the floor.
