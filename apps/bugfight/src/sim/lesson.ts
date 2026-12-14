@@ -112,6 +112,9 @@ export type LessonHint =
   | "nudge"
   | "snails"
   | "lily"
+  | "coal"
+  | "fossil"
+  | "cleanFloor"
   | "heart";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */

@@ -8,6 +8,7 @@ import type { LessonHint } from "./lesson.ts";
 import { isNuptialRunning, nuptialPart, showsNuptialHint, showsPerfectHint } from "./nuptial.ts";
 import { isPopcornPopping, popcornPart, showsChainHint, showsPopcornHint } from "./popcorn.ts";
 import { isPearlPlaying, pearlHint, pearlPart } from "./pearl.ts";
+import { coalHint, coalPart, isCoalComing } from "./coal.ts";
 import { arePuffballsComing, puffPart, showsPuffHint } from "./puffballs.ts";
 import { isShowerRunning, rainPart, showsRainHint } from "./rain.ts";
 import { areRollersComing, rollPart, showsRollHint, showsStrikeHint } from "./rollers.ts";
@@ -49,6 +50,7 @@ export const HAZARD_GROUPS = [
   "storm",
   "mousetraps",
   "candles",
+  "coal",
 ] as const satisfies readonly (keyof Wave)[];
 type HazardGroup = (typeof HAZARD_GROUPS)[number];
 
@@ -156,6 +158,8 @@ const HAZARD_SIMS: Record<HazardGroup, HazardSim> = {
   },
   // Won when all flames stood high at the end. The wheel hangs over the floor.
   candles: { running: doCandlesBurn, part: candlePart, hint: candleHint, stands: true },
+  // Won when the last lump of the last load is gone. The lumps roll over the floor.
+  coal: { running: isCoalComing, part: coalPart, hint: coalHint, stands: true },
 };
 
 /** The hazard of the wave now, or null in a level with waves, a lesson or a boss fight. */

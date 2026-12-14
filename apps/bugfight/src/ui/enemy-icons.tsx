@@ -1,3 +1,4 @@
+import { CoalSign } from "./coal-sign.tsx";
 import { MousetrapSign } from "./mousetrap-sign.tsx";
 import { CandleSign } from "./candle-sign.tsx";
 import { VaultSign } from "./vault-sign.tsx";
@@ -2046,6 +2047,7 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   mousetraps: <MousetrapSign />,
   "wine-cellar": cellarspider,
   "coal-cellar": cockroach,
+  "coal-chute": <CoalSign />,
   "boiler-room": millipede,
   "old-drain": silverfish,
   candlelight: <CandleSign />,

@@ -152,6 +152,7 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "puffball",
   "thief",
   "kernel",
+  "lump",
   // The drop of water and the plants of its level. (Its midges have wings.)
   "pearl",
   "pondtile",

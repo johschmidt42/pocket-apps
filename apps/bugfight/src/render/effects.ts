@@ -28,6 +28,7 @@ import { CADDIS_CHIPS, caddisEffects, isCaddisEvent } from "./caddis-effects.ts"
 import { footBursts, harvestmanEffects, isHarvestmanEvent } from "./harvestman-effects.ts";
 import { WATER_DROPS } from "./water-view.ts";
 import { isPearlEvent, pearlEffects } from "./pearl-effects.ts";
+import { coalEffects, isCoalEvent } from "./coal-effects.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
 import { isPondEvent, pondEffects } from "./pond-weather-effects.ts";
 import { cellarHazardEffects, isCellarHazardEvent } from "./cellar-hazard-effects.ts";
@@ -1224,6 +1225,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isPearlEvent(event)) {
           trauma = Math.max(trauma, pearlEffects(event, particles));
+          continue;
+        }
+        if (isCoalEvent(event)) {
+          trauma = Math.max(trauma, coalEffects(event, particles));
           continue;
         }
         if (isPondEvent(event)) {

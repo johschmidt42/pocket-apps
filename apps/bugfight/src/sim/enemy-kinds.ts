@@ -378,6 +378,17 @@ import {
   striderDied,
 } from "./striders.ts";
 import {
+  addLumps,
+  coalFalls,
+  firstCoalAttack,
+  isRock,
+  lumpBodyOf,
+  lumpDied,
+  lumpHurt,
+  moveLump,
+  pushLump,
+} from "./coal.ts";
+import {
   addKernels,
   firstPopcornAttack,
   kernelBodyOf,
@@ -736,7 +747,15 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    * A hit of a weapon at the place `from` moves the enemy: a ball of the ball rollers rolls away from it. It comes just
    * before the damage. `null`: a hit does not move it.
    */
-  push: ((enemy: EnemyOf<K>, from: Point, damage: number, events: SimEvent[]) => void) | null;
+  push:
+    | ((
+        enemy: EnemyOf<K>,
+        // A stone also tells its way: a lump of coal breaks across it.
+        from: Point & { speedX?: number; speedY?: number },
+        damage: number,
+        events: SimEvent[],
+      ) => void)
+    | null;
   /**
    * True while the enemy stops each stone: no stone pierces it, and none bursts, burns or sticks on it. `null`: never.
    */
@@ -2422,6 +2441,31 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: (kernel) => kernelBodyOf(kernel.size).radius + 50,
     botWeapon: () => "own",
   },
+  // A lump out of the coal chute (see `coal.ts`). Its kind brings the whole level: the loads, the bursts and the fossils.
+  lump: {
+    ...PLAIN,
+    add: addLumps,
+    move: moveLump,
+    startAttacks: coalFalls,
+    push: pushLump,
+    // A new piece is out of reach for a moment: one stone breaks one lump.
+    hidden: (lump) => lump.freshTicks > 0,
+    harmless: (lump) => lump.freshTicks > 0,
+    // The rock and the hard anthracite stop each stone, with sparks. Nothing breaks the rock.
+    solid: (lump) => isRock(lump) || lump.stuff === "anthracite",
+    sparks: (lump) => isRock(lump) || lump.stuff === "anthracite",
+    shell: isRock,
+    gasProof: isRock,
+    onHurt: lumpHurt,
+    onDeath: lumpDied,
+    fuseOver: (lump) => lump.stuff === "briquette" && lump.fuseTicks <= 0,
+    lootless: true,
+    // It hurts Seven only well inside its drawn outline: its flat sides are nearer to its middle than its corners.
+    bodyRadius: (lump) => lumpBodyOf(lump).radius * 0.86,
+    targetRadius: (lump) => lumpBodyOf(lump).radius * 1.04,
+    botIgnores: isRock,
+    botWeapon: () => "own",
+  },
   // The water pearl (see `pearl.ts`). Its kind brings the whole level. No weapon hurts it: a stone pushes it.
   pearl: {
     ...PLAIN,
@@ -2660,6 +2704,7 @@ export function firstAttacks(): Attacks {
     bottle: firstBottleRun(),
     lazyfly: firstSwatterAttack(),
     kernel: firstPopcornAttack(),
+    lump: firstCoalAttack(),
     pearl: firstPearlAttack(),
     midge: firstFrogAttack(),
     cattail: firstStormAttack(),

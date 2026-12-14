@@ -23,6 +23,7 @@ import { fightCellar } from "./bot-cellar.ts";
 import { fightWeather } from "./bot-weather.ts";
 import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
 import { playPearl } from "./bot-pearl.ts";
+import { clearCoal } from "./bot-coal.ts";
 import { fightWaspQueen } from "./bot-waspqueen.ts";
 import { createIronPilot } from "./bot-ironwoodlouse.ts";
 import { createMosquitoPilot } from "./bot-giantmosquito.ts";
@@ -294,6 +295,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The water pearl: under the pearl that falls first.
     const fromPearl = playPearl(state, SPEED);
     if (fromPearl !== undefined) ({ x: wantX, y: wantY } = fromPearl);
+    // The coal chute: where no lump rolls, under the next one.
+    const fromCoal = clearCoal(state, SPEED);
+    if (fromCoal !== undefined) ({ x: wantX, y: wantY } = fromCoal);
     // The Lord of the Flies: out of his marks and off his ways.
     const fromFlylord = fightFlylord(state, { x: wantX, y: wantY });
     if (fromFlylord !== undefined) ({ x: wantX, y: wantY } = fromFlylord);
@@ -371,6 +375,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       fire:
         fromCellar?.fire ??
         fromPearl?.fire ??
+        fromCoal?.fire ??
         fromRoach?.fire ??
         fromCaddis?.fire ??
         fromWaspQueen?.fire ??

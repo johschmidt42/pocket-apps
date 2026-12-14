@@ -9,6 +9,7 @@ import { PUFFBALL } from "./puffballs.ts";
 import { ROLL_BALL, ROLLER } from "./rollers.ts";
 import { BOTTLE, CHASER } from "./bottles.ts";
 import { KERNEL } from "./popcorn.ts";
+import { LUMP } from "./coal.ts";
 import { MIDGE, WATER_NUT } from "./frog.ts";
 import { CATTAIL, CLEG } from "./storm.ts";
 import { HAWKMOTH } from "./candles.ts";
@@ -107,6 +108,7 @@ export const ENEMY_KINDS = [
   "chaser",
   "lazyfly",
   "kernel",
+  "lump",
   "pearl",
   "pondtile",
   "dancemidge",
@@ -2912,6 +2914,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   chaser: CHASER,
   lazyfly: LAZY_FLY,
   kernel: KERNEL,
+  lump: LUMP,
   pearl: PEARL_BODY,
   pondtile: POND_TILE,
   dancemidge: DANCE_MIDGE,

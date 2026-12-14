@@ -6,6 +6,7 @@ import type { EnemyKindName } from "../content/enemies.ts";
 import type { PuffSize } from "../content/puffballs.ts";
 import type { SwarmAttack } from "../content/flies.ts";
 import type { KernelSize } from "../content/popcorn.ts";
+import type { CoalStuff, FossilName, LumpSize } from "../content/coal.ts";
 import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import type { SwatTool } from "../content/swatter.ts";
 import type { Point } from "./enemy-helpers.ts";
@@ -762,6 +763,36 @@ export type SimEvent =
   | { type: "kernel-out"; x: number; y: number }
   /** At the end, a fresh muffin gives its pollen. */
   | { type: "muffin-saved"; x: number; y: number }
+  /** A coal chute rattles: a load comes out of it soon. */
+  | { type: "chute-rattle"; x: number; y: number }
+  /** A lump comes down a coal chute into the field. */
+  | { type: "lump-tip"; x: number; y: number; size: LumpSize }
+  /** A lump breaks. `dust`: it breaks to dust. `last`: it was the last one of its load. */
+  | {
+      type: "lump-break";
+      x: number;
+      y: number;
+      size: LumpSize;
+      stuff: CoalStuff;
+      dust: boolean;
+      last: boolean;
+    }
+  /** A heavy lump bounces off a wall or off another one. */
+  | { type: "lump-bounce"; x: number; y: number }
+  /** A stone pushes a lump of anthracite. */
+  | { type: "lump-push"; x: number; y: number }
+  /** The giant block loses two lumps at its sides. */
+  | { type: "block-crack"; x: number; y: number }
+  /** A briquette bursts. `wild`: by itself, with embers. */
+  | { type: "briquette-burst"; x: number; y: number; wild: boolean }
+  /** The boot that the coal merchant lost gives its help. */
+  | { type: "boot-squeak"; x: number; y: number }
+  /** The slab of a fossil is free. */
+  | { type: "fossil-free"; x: number; y: number }
+  /** Seven caught the slab: the creature wakes. */
+  | { type: "fossil-wake"; x: number; y: number; fossil: FossilName }
+  /** No lump of the load is left. `perfect`: none rolled past Seven. */
+  | { type: "load-done"; x: number; y: number; perfect: boolean }
   /** A new pearl rolls off its lotus leaf. */
   | { type: "pearl-roll"; x: number; y: number }
   /** The pearl bounces off the back of Seven, or off his lotus leaf (`tray`). */

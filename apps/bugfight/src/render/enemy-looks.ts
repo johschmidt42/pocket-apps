@@ -41,6 +41,7 @@ import { ROLL_BALL, ROLLERS } from "../content/rollers.ts";
 import { rollBodyOf } from "../sim/rollers.ts";
 import { lazyfly } from "../models/lazyfly.ts";
 import { kernel } from "../models/kernel.ts";
+import { lump } from "../models/lump.ts";
 import { waterPearl } from "../models/waterpearl.ts";
 import { pondTile } from "../models/pondtile.ts";
 import { danceMidge } from "../models/dancemidge.ts";
@@ -3170,6 +3171,23 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     // It jumps up to the camera out of the pan.
     size: (enemy) =>
       (kernelBodyOf(enemy.size).radius / KERNEL.radius) * (1 + 0.8 * kernelHeight(enemy)),
+  },
+  // A lump out of the coal chute: `coal-view.ts` draws it, and `coal-effects.ts` its chips and its dust.
+  lump: {
+    figure: lump,
+    motion: () => "roll",
+    attackMotions: [],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    ownView: true,
+    splinters: {
+      ...SPLINTERS,
+      count: 3,
+      colors: [new Color("#6d7c9e"), new Color("#a9b8d6"), new Color("#3b4560")],
+      size: 5,
+    },
   },
   // The water pearl and the plants of its level: `pearl-view.ts` draws them.
   pearl: {

@@ -27,6 +27,7 @@ import { PUFFBALLS } from "./puffballs.ts";
 import { ROLLERS } from "./rollers.ts";
 import { BOTTLES } from "./bottles.ts";
 import { POPCORN, POPCORN_POLLEN } from "./popcorn.ts";
+import { COAL, COAL_LAMPS, COAL_POLLEN } from "./coal.ts";
 import { PEARL } from "./pearl.ts";
 import { FROG } from "./frog.ts";
 import { STORM } from "./storm.ts";
@@ -140,6 +141,7 @@ export const LEVEL_IDS = [
   "mousetraps",
   "wine-cellar",
   "coal-cellar",
+  "coal-chute",
   "boiler-room",
   "roach-king",
   "roach-workshop",
@@ -163,8 +165,9 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * pollen (`POPCORN` in `content/popcorn.ts`), the pond frog that sees only what moves (`FROG` in `content/frog.ts`),
  * the thunderstorm, which lasts until its last lightning burned the cattails (`STORM` in `content/storm.ts`), the
  * water pearl, which lasts until its last picture is gone (`PEARL` in `content/pearl.ts`), the mousetraps, which last
- * until the last picture of traps is clear (`MOUSETRAPS` in `content/mousetraps.ts`), and the candles, which last until
- * all flames stand high after the great gust (`CANDLES` in `content/candles.ts`).
+ * until the last picture of traps is clear (`MOUSETRAPS` in `content/mousetraps.ts`), the candles, which last until all
+ * flames stand high after the great gust (`CANDLES` in `content/candles.ts`), and the coal chute, which lasts until the
+ * last lump of its last load is gone (`COAL` in `content/coal.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -182,6 +185,7 @@ export const HAZARDS = [
   "storm",
   "mousetraps",
   "candles",
+  "coal",
 ] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
@@ -1718,6 +1722,8 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 0.7,
         onlyPrimary: false,
       },
+      // The second hazard level: big lumps of coal break into small ones (a tribute to Asteroids).
+      { id: "coal-chute", pollen: COAL_POLLEN, kind: "hazard", hazard: "coal", form: "coal" },
       // The boiler: the millipedes on the warm pipes.
       {
         id: "boiler-room",
@@ -2251,6 +2257,7 @@ const HAZARD_WAVES: Record<Exclude<Hazard, "rain">, Wave> = {
   swatter: { swatter: { swats: SWATTER.swats, flies: SWATTER.flies } },
   popcorn: { popcorn: { kernels: POPCORN.kernels, rattles: POPCORN.rattles } },
   pearl: { pearl: { pictures: PEARL.pictures } },
+  coal: { coal: { loads: COAL.loads }, lamps: COAL_LAMPS },
   frog: {
     frog: { visits: FROG.visits, swarms: FROG.swarms, nuts: FROG.nuts, baits: FROG.baits },
   },

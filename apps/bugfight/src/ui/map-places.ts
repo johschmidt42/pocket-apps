@@ -104,6 +104,7 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   mousetraps: { x: 61, y: 17.5, place: "top-[17.5cqw] left-[61cqw]", size: "step" },
   "wine-cellar": { x: 74.5, y: 15.5, place: "top-[15.5cqw] left-[74.5cqw]", size: "step" },
   "coal-cellar": { x: 62, y: 24.5, place: "top-[24.5cqw] left-[62cqw]", size: "step" },
+  "coal-chute": { x: 47, y: 26, place: "top-[26cqw] left-[47cqw]", size: "step" },
   "boiler-room": { x: 31, y: 24.5, place: "top-[24.5cqw] left-[31cqw]", size: "step" },
   "roach-king": { x: 14, y: 28, place: "top-[28cqw] left-[14cqw]", size: "mini" },
   "roach-workshop": { x: 22.5, y: 36.5, place: "top-[36.5cqw] left-[22.5cqw]", size: "step" },
