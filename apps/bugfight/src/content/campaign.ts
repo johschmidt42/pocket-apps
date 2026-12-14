@@ -1,3 +1,6 @@
+import { PEARL_POLLEN } from "./pearl.ts";
+import { STORM_POLLEN } from "./storm.ts";
+import { FROG_POLLEN } from "./frog.ts";
 import type { BoostKind, BossHeart } from "./drops.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
@@ -6,6 +9,7 @@ import { LEAST_SPOTS, NO_UPGRADES, UPGRADE_NAMES, type Upgrades } from "./upgrad
 import {
   NO_FORKS,
   BARREL_FORK,
+  COATING_FORK,
   DRUM_FORK,
   STONE_FORK,
   withWay,
@@ -107,6 +111,23 @@ export const LEVEL_IDS = [
   "paper-nest",
   "wasp-workshop",
   "wasp-queen",
+  "coating-workshop",
+  "misty-shore",
+  "reeds",
+  "frog",
+  "water-lilies",
+  "emperor-dragonfly",
+  "dragonfly-workshop",
+  "before-storm",
+  "thunderstorm",
+  "wild-brook",
+  "master-builder",
+  "builder-workshop",
+  "day-dance",
+  "water-pearl",
+  "black-water",
+  "mosquito-workshop",
+  "giant-mosquito",
 ] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
@@ -212,7 +233,7 @@ export const WORKSHOP_GREETINGS = [
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
 /** The ids of the parts of the campaign. */
-export const PART_IDS = ["tutorial", "chapter1", "chapter2", "chapter3"] as const;
+export const PART_IDS = ["tutorial", "chapter1", "chapter2", "chapter3", "chapter4"] as const;
 export type PartId = (typeof PART_IDS)[number];
 
 /**
@@ -448,6 +469,31 @@ const CHAPTER_3_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   firefly: 1.7,
   hornet: 2.2,
   wasp: 2.4,
+};
+
+/**
+ * The tougher enemies of chapter 4: Seven brings the fire power 5, the third step of his stones and a coating on them. The
+ * new guests of the pond (from the whirligig beetles to the mayflies) are not in the list: their own life is for this
+ * chapter.
+ */
+const CHAPTER_4_TOUGHER: Partial<Record<EnemyKindName, number>> = {
+  ant: 2.9,
+  fireant: 2.9,
+  leafcutter: 2.9,
+  kamikaze: 2.9,
+  woodant: 2.6,
+  carpenter: 2.6,
+  bombardier: 2,
+  peacock: 2.5,
+  firefly: 2.1,
+  hornet: 2.7,
+  mosquito: 2.5,
+  anopheles: 2,
+  strider: 2.1,
+  hoverfly: 1.3,
+  fruitfly: 1.3,
+  harlequin: 1.25,
+  cuckoowasp: 1.25,
 };
 
 export const CAMPAIGN: CampaignPart[] = [
@@ -1230,6 +1276,224 @@ export const CAMPAIGN: CampaignPart[] = [
       },
       // The end boss of the chapter: the queen of the wasps in her hall of combs.
       { id: "wasp-queen", pollen: 130, kind: "boss", boss: "waspqueen", form: "comb" },
+    ],
+  },
+  {
+    // Chapter 4: the pond (Claude's plan, 2026-12-14; only the end boss is the user's choice). The idea is the surface of the
+    // water: things are over it, on it and under it. The day passes from the misty morning over a thunderstorm to the black
+    // water at night. See "Chapter 4" in CAMPAIGN.md.
+    id: "chapter4",
+    scene: "pond",
+    tougher: CHAPTER_4_TOUGHER,
+    levels: [
+      // The second fork of the stones, the first level of the chapter: a coating on top of them.
+      {
+        id: "coating-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "raft" },
+        stock: STOCK_OF_CHAPTER_4,
+        form: "mist",
+        greeting: "coating",
+        fork: COATING_FORK,
+      },
+      // The misty shore: the things on the surface, the whirligig beetles and the water striders.
+      {
+        id: "misty-shore",
+        pollen: 80,
+        kind: "waves",
+        form: "mist",
+        waves: [
+          ["whirligigs"],
+          ["hoverflies"],
+          ["striders"],
+          ["whirligigs", "fireants"],
+          ["striders", "mosquitoes"],
+        ],
+        moves: [
+          null,
+          { formation: "lily", entry: "skipping", motion: "ringwave" },
+          null,
+          { entry: "surface", motion: "march" },
+          null,
+        ],
+        amount: 1.3,
+        onlyPrimary: false,
+      },
+      // In the reeds: the damselflies between the stalks.
+      {
+        id: "reeds",
+        pollen: 80,
+        kind: "waves",
+        form: "reeds",
+        waves: [
+          ["damselflies"],
+          ["mosquitoes", "leafcutters"],
+          ["damselflies", "whirligigs"],
+          ["carpenters"],
+          ["damselflies", "hoverflies"],
+        ],
+        moves: [
+          null,
+          { entry: "pincer", motion: "sweep" },
+          null,
+          { formation: "fish", entry: "surface", motion: "current" },
+          { entry: "braid", motion: "dart" },
+        ],
+        amount: 1.4,
+        onlyPrimary: false,
+      },
+      // The first hazard level: the frog sees only what moves.
+      { id: "frog", pollen: FROG_POLLEN, kind: "hazard", hazard: "frog", form: "lilies" },
+      // Between the water lilies: the diving beetles come up from below.
+      {
+        id: "water-lilies",
+        pollen: 80,
+        kind: "waves",
+        form: "lilies",
+        waves: [
+          ["divingbeetles"],
+          ["hoverflies"],
+          ["divingbeetles", "mosquitoes"],
+          ["harlequins", "fruitflies"],
+          ["divingbeetles", "leafcutters"],
+        ],
+        moves: [
+          null,
+          { formation: "paperboat", entry: "whirlpool", motion: "tide" },
+          null,
+          null,
+          { entry: "curls", motion: "split" },
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // The first mini boss: the Emperor Dragonfly, first a larva in the water, then a hunter in the air.
+      { id: "emperor-dragonfly", pollen: 90, kind: "boss", boss: "dragonfly", form: "lilies" },
+      {
+        id: "dragonfly-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "raft", trick: "flip" },
+        stock: STOCK_OF_CHAPTER_4,
+        form: "lilies",
+        greeting: "wings",
+      },
+      // Before the storm: the ants swarm, and the hornets hunt them. The first wind drives them over the water.
+      {
+        id: "before-storm",
+        pollen: 80,
+        kind: "waves",
+        form: "storm",
+        waves: [
+          ["ants"],
+          ["hornets", "whirligigs"],
+          ["woodants", "ants"],
+          ["damselflies", "divingbeetles"],
+          ["hornets", "fireants"],
+        ],
+        moves: [
+          { formation: "windmill", entry: "whirlpool", motion: "current" },
+          null,
+          { entry: "skipping", own: { woodants: { entry: "cascade" } }, motion: "bounce" },
+          null,
+          { entry: "helix", motion: "dive" },
+        ],
+        amount: 1.5,
+        onlyPrimary: false,
+      },
+      // The second hazard level: the lightning jumps from cattail to cattail.
+      { id: "thunderstorm", pollen: STORM_POLLEN, kind: "hazard", hazard: "storm", form: "storm" },
+      // The wild brook: the water scorpions wait between drifting leaves.
+      {
+        id: "wild-brook",
+        pollen: 80,
+        kind: "waves",
+        form: "brook",
+        waves: [
+          ["waterscorpions"],
+          ["leafcutters", "striders"],
+          ["waterscorpions", "mosquitoes"],
+          ["carpenters", "bombardiers"],
+          ["waterscorpions", "whirligigs"],
+        ],
+        moves: [
+          null,
+          { entry: "surface", motion: "march" },
+          null,
+          { entry: "snake", motion: "orbit" },
+          null,
+        ],
+        amount: 1.5,
+        onlyPrimary: false,
+      },
+      // The second mini boss: the Master Builder in its house of stones and lost things.
+      { id: "master-builder", pollen: 90, kind: "boss", boss: "caddis", form: "brook" },
+      {
+        id: "builder-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "raft", trick: "twist" },
+        stock: STOCK_OF_CHAPTER_4,
+        form: "brook",
+        greeting: "pebbles",
+      },
+      // The dance of a day: the mayflies have only this evening.
+      {
+        id: "day-dance",
+        pollen: 80,
+        kind: "waves",
+        form: "dusk",
+        waves: [
+          ["mayflies"],
+          ["fireflies", "damselflies"],
+          ["mayflies", "hoverflies"],
+          ["cuckoowasps", "striders"],
+          ["mayflies", "peacocks"],
+        ],
+        moves: [null, null, { entry: "carousel", motion: "breathe" }, null, null],
+        amount: 1.35,
+        onlyPrimary: false,
+      },
+      // The third hazard level: a pearl of water breaks the plants on the pond (a tribute to Breakout and Arkanoid).
+      { id: "water-pearl", pollen: PEARL_POLLEN, kind: "hazard", hazard: "pearl", form: "dusk" },
+      // The black water: the longest level, with nearly all guests of the chapter.
+      {
+        id: "black-water",
+        pollen: 110,
+        kind: "waves",
+        form: "swamp",
+        waves: [
+          ["anopheles"],
+          ["divingbeetles", "waterscorpions"],
+          ["fireants"],
+          ["damselflies", "striders"],
+          ["mayflies", "kamikazes"],
+          ["anopheles", "whirligigs", "waterscorpions"],
+        ],
+        moves: [
+          null,
+          null,
+          { formation: "lily", entry: "whirlpool", motion: "ringwave" },
+          null,
+          { entry: "skipping", motion: "figure8" },
+          null,
+        ],
+        amount: 1.3,
+        onlyPrimary: false,
+      },
+      // The last workshop, just before the giant mosquito.
+      {
+        id: "mosquito-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 80, stand: "raft", trick: "loops" },
+        stock: STOCK_OF_CHAPTER_4,
+        form: "swamp",
+        greeting: "whine",
+      },
+      // The end boss of the chapter (the user's choice): the giant mosquito over the moon in the water.
+      { id: "giant-mosquito", pollen: 140, kind: "boss", boss: "giantmosquito", form: "mirror" },
     ],
   },
 ];

@@ -162,11 +162,11 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "strider-tap": "striderTap",
   spout: "spout",
   // The dancers of the pond. Until they have their own sounds, they play sounds that fit.
-  "damselfly-dodge": "chaferDrop",
-  "mayfly-moult": "hitPaper",
-  "skin-tear": "driftLeafTorn",
-  "mayfly-gather": "dragonflyUnfold",
-  "mayfly-ring": "whirligigThrow",
+  "damselfly-dodge": "damselflyDodge",
+  "mayfly-moult": "mayflyMoult",
+  "skin-tear": "skinTear",
+  "mayfly-gather": "mayflyGather",
+  "mayfly-ring": "mayflyRing",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
   // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
   "pan-rattle": "panRattle",
@@ -536,8 +536,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   dancemidge: "deathDancemidge",
   strider: "deathStrider",
   // The dancers of the pond.
-  damselfly: "deathHoverfly",
-  mayfly: "deathFruitfly",
+  damselfly: "deathDamselfly",
+  mayfly: "deathMayfly",
   // The guests of the picnic.
   hoverfly: "deathHoverfly",
   housefly: "deathHousefly",

@@ -1127,6 +1127,23 @@ Chapter 4, the water pearl (2026-12-14). The game plays all tones of the row fro
 | `lilyOpens`       | 2     | 2.4     | boss | The great water lily opens at last: a deep warm swell, dozens of large silky petals unfold one after the other, then a golden burst of sparkling chimes and a soft sigh of the whole pond, magical and proud |
 | `deathDancemidge` | 2     | 0.5     | play | A tiny midge is hit: one thin high buzz that spins away and stops with a small pop                                                                                                                           |
 
+The dancers of the pond, the damselfly and the mayfly (2026-12-14):
+
+| Sound             | Takes | Seconds | Bus  | Prompt                                                                                                                                                                             |
+| ----------------- | ----- | ------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `damselflyDodge`  | 3     | 0.5     | play | A slim metallic damselfly steps aside in a flash: one very short crisp flick of thin wings and a tiny airy swish to the side, cheeky and quick                                     |
+| `damselflyWinded` | 2     | 1.0     | play | A small insect is out of breath: heavy fluttering wing beats and three fast tiny comic pants, tired, no human voice                                                                |
+| `damselflyWheel`  | 2     | 1.5     | play | Two damselflies circle each other in the air, faster and faster: two thin metallic wing hums that turn around each other and rise in pitch, tight at the end, a warning            |
+| `damselflyDart`   | 2     | 0.9     | play | Two slim insects dart past left and right at the same time: a fast bright double whoosh with a metallic wing buzz that splits to both sides                                        |
+| `deathDamselfly`  | 2     | 0.8     | play | A metallic damselfly dies: a small bright glassy snap, then four stiff wings twirl away like maple seeds with a soft fading flutter                                                |
+| `mayflyMoult`     | 3     | 0.5     | play | A tiny delicate insect slips out of its dry skin: a quick soft papery zip and a small bright shimmer, light and pretty                                                             |
+| `skinTear`        | 2     | 0.5     | play | A thin dry empty insect skin tears: a very short fine crackle of tissue paper and glass, tiny                                                                                      |
+| `mayflyMark`      | 2     | 0.8     | play | A fine insect raises its large wings and hangs still for a moment: a thin glassy tremolo that rises, a small tense warning                                                         |
+| `mayflyFall`      | 2     | 0.7     | play | A fine insect lets itself fall straight down: a soft falling whistle of thin wings that ends in one small light splash on a pond                                                   |
+| `mayflyGather`    | 1     | 1.6     | play | The last mayflies of the evening wind together into one ball of light: a shimmering upward swirl of fine wings and soft glass chimes that closes into one warm round glow, magical |
+| `mayflyRing`      | 2     | 0.6     | play | A ball of light sends out a ring of sparks: a soft round glassy pulse and a quick sparkle that flies out to all sides                                                              |
+| `deathMayfly`     | 3     | 0.5     | play | A tiny pale mayfly dies: a minimal dry paper puff and a falling glitter of wing dust, very short and soft                                                                          |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

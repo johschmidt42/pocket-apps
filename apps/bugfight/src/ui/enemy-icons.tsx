@@ -1,3 +1,6 @@
+import { FrogSign } from "./frog-sign.tsx";
+import { StormSign } from "./storm-sign.tsx";
+import { PearlSign } from "./pearl-sign.tsx";
 import type { ReactNode } from "react";
 import type { LevelId } from "../content/campaign.ts";
 import type { BossChoice, EnemyChoice } from "../content/waves.ts";
@@ -1779,6 +1782,16 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "jam-jars": cuckooWasp,
   "bottle-run": <BottleRunSign />,
   "paper-nest": wasp,
+  "misty-shore": whirligig,
+  reeds: damselfly,
+  frog: <FrogSign />,
+  "water-lilies": divingbeetle,
+  "before-storm": hornet,
+  thunderstorm: <StormSign />,
+  "wild-brook": waterscorpion,
+  "day-dance": mayfly,
+  "water-pearl": <PearlSign />,
+  "black-water": anopheles,
 };
 
 /**

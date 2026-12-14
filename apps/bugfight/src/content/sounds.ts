@@ -259,6 +259,18 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "damselflyDodge",
+  "damselflyWinded",
+  "damselflyWheel",
+  "damselflyDart",
+  "deathDamselfly",
+  "mayflyMoult",
+  "skinTear",
+  "mayflyMark",
+  "mayflyFall",
+  "mayflyGather",
+  "mayflyRing",
+  "deathMayfly",
   "pearlRoll",
   "pearlBack",
   "pearlTray",
@@ -1451,6 +1463,18 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  damselflyDodge: takes("damselflyDodge", [0.4, 0.61, 0.32], 0.08), // -38
+  damselflyWinded: takes("damselflyWinded", [0.23, 0.25], 0.3), // -36
+  damselflyWheel: takes("damselflyWheel", [0.37, 0.37], 0.4), // -32
+  damselflyDart: takes("damselflyDart", [0.42, 0.37], 0.2), // -32
+  deathDamselfly: takes("deathDamselfly", [0.48, 0.35], 0.08), // -34
+  mayflyMoult: takes("mayflyMoult", [0.19, 0.18, 0.22], 0.06), // -38
+  skinTear: takes("skinTear", [0.15, 0.15], 0.06), // -40
+  mayflyMark: takes("mayflyMark", [0.33, 0.33], 0.25), // -34
+  mayflyFall: takes("mayflyFall", [0.26, 0.25], 0.15), // -36
+  mayflyGather: oneTake("mayflyGather-1", 0.56, 0.5), // -30
+  mayflyRing: takes("mayflyRing", [0.33, 0.37], 0.2), // -34
+  deathMayfly: takes("deathMayfly", [0.16, 0.16, 0.16], 0.05), // -40
   pearlRoll: takes("pearlRoll", [0.29, 0.29], 0.3), // -34
   pearlBack: takes("pearlBack", [0.36, 0.35], 0.06), // -34
   pearlTray: takes("pearlTray", [0.71, 0.58], 0.06), // -34

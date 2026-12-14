@@ -1,4 +1,3 @@
-import { isOneOf } from "@pocket-apps/core/one-of";
 import { STONE_FORK } from "./forks.ts";
 import { FLOOD } from "./flood.ts";
 import { describe, expect, it } from "vitest";
@@ -64,15 +63,6 @@ function levelOf(id: string): CampaignLevel {
   return found.level;
 }
 
-/**
- * The moves of the pond (2026-12-14) wait for the levels of chapter 4: these levels are built after the moves. Take each
- * name out of this list when a level uses it. The list is empty when chapter 4 is in the campaign.
- */
-const NOT_YET = {
-  motions: ["ringwave", "tide", "current"],
-  entries: ["surface", "whirlpool", "skipping"],
-} as const;
-
 describe("the campaign", () => {
   it("starts with the tutorial in the garden: two lessons, the shower of rain and the mini boss", () => {
     expect(CAMPAIGN.map((part) => part.id)).toEqual([
@@ -80,6 +70,7 @@ describe("the campaign", () => {
       "chapter1",
       "chapter2",
       "chapter3",
+      "chapter4",
     ]);
     expect(CAMPAIGN[0]?.scene).toBe("garden");
     expect(CAMPAIGN_LEVELS.map(({ level }) => level.id)).toEqual(LEVEL_IDS);
@@ -213,6 +204,7 @@ describe("the campaign", () => {
       chapter1: silk,
       chapter2: silk,
       chapter3: ["silk", "berries"],
+      chapter4: ["silk", "berries", "balsam"],
     };
     for (const { part, stock } of shops) {
       // The user switched the double holster off for now (2026-12-14).
@@ -383,6 +375,9 @@ describe("the campaign", () => {
       ["fly-lord", "little-heart"],
       ["harvestman", "little-heart"],
       ["wasp-queen", "heart"],
+      ["emperor-dragonfly", "little-heart"],
+      ["master-builder", "little-heart"],
+      ["giant-mosquito", "heart"],
     ]);
   });
 
@@ -461,6 +456,16 @@ describe("the campaign", () => {
       "jam-jars": 2,
       "bottle-run": 2,
       "paper-nest": 2,
+      "misty-shore": 0,
+      reeds: 0,
+      frog: 0,
+      "water-lilies": 0,
+      "before-storm": 1,
+      thunderstorm: 1,
+      "wild-brook": 1,
+      "day-dance": 2,
+      "water-pearl": 2,
+      "black-water": 2,
     });
   });
 
@@ -603,17 +608,16 @@ describe("the campaign", () => {
     const all = CAMPAIGN_LEVELS.flatMap(({ level }) =>
       level.kind === "waves" ? (level.moves ?? []) : [],
     ).filter((one) => one !== null);
-    for (const motion of BLOCK_MOTIONS.filter((one) => !isOneOf(NOT_YET.motions, one)))
-      expect(all.map((one) => one.motion)).toContain(motion);
+    for (const motion of BLOCK_MOTIONS) expect(all.map((one) => one.motion)).toContain(motion);
     const ways = all.flatMap((one) => [
       ...("entry" in one ? [one.entry] : []),
       ...Object.values(one.own ?? {}).map((own) => own.entry),
     ]);
-    for (const entry of BLOCK_ENTRIES.filter((one) => !isOneOf(NOT_YET.entries, one)))
-      expect(ways).toContain(entry);
+    for (const entry of BLOCK_ENTRIES) expect(ways).toContain(entry);
     const shapes = ["ring", "wheels", "squads", "checker", "pillars", "coil"] as const;
     const flights = ["windmill", "daisy", "chevrons", "hourglass"] as const;
-    for (const formation of [...shapes, ...flights]) {
+    const things = ["lily", "fish", "paperboat"] as const;
+    for (const formation of [...shapes, ...flights, ...things]) {
       expect(all.map((one) => one.formation)).toContain(formation);
     }
   });

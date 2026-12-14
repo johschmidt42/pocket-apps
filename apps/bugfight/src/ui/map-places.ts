@@ -77,6 +77,25 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "paper-nest": { x: 53, y: 25.5, place: "top-[25.5cqw] left-[53cqw]", size: "step" },
   "wasp-workshop": { x: 45.5, y: 28.5, place: "top-[28.5cqw] left-[45.5cqw]", size: "step" },
   "wasp-queen": { x: 32.5, y: 27, place: "top-[27cqw] left-[32.5cqw]", size: "end" },
+  // Chapter 4: chapter 3 turned over. Along the top to the Emperor Dragonfly in the left curve, back along the bottom to
+  // the Master Builder in the right curve, then through the middle to the giant mosquito.
+  "coating-workshop": { x: 83, y: 15.5, place: "top-[15.5cqw] left-[83cqw]", size: "step" },
+  "misty-shore": { x: 68.5, y: 17.5, place: "top-[17.5cqw] left-[68.5cqw]", size: "step" },
+  reeds: { x: 54, y: 15, place: "top-[15cqw] left-[54cqw]", size: "step" },
+  frog: { x: 39.5, y: 17.5, place: "top-[17.5cqw] left-[39.5cqw]", size: "step" },
+  "water-lilies": { x: 26, y: 15.5, place: "top-[15.5cqw] left-[26cqw]", size: "step" },
+  "emperor-dragonfly": { x: 12, y: 25.5, place: "top-[25.5cqw] left-[12cqw]", size: "mini" },
+  "dragonfly-workshop": { x: 25, y: 36.5, place: "top-[36.5cqw] left-[25cqw]", size: "step" },
+  "before-storm": { x: 41, y: 38.5, place: "top-[38.5cqw] left-[41cqw]", size: "step" },
+  thunderstorm: { x: 56.5, y: 36.5, place: "top-[36.5cqw] left-[56.5cqw]", size: "step" },
+  "wild-brook": { x: 72, y: 38.5, place: "top-[38.5cqw] left-[72cqw]", size: "step" },
+  "master-builder": { x: 85, y: 26.5, place: "top-[26.5cqw] left-[85cqw]", size: "mini" },
+  "builder-workshop": { x: 75.5, y: 25, place: "top-[25cqw] left-[75.5cqw]", size: "step" },
+  "day-dance": { x: 68, y: 28, place: "top-[28cqw] left-[68cqw]", size: "step" },
+  "water-pearl": { x: 60.5, y: 25, place: "top-[25cqw] left-[60.5cqw]", size: "step" },
+  "black-water": { x: 53, y: 28, place: "top-[28cqw] left-[53cqw]", size: "step" },
+  "mosquito-workshop": { x: 45.5, y: 25, place: "top-[25cqw] left-[45.5cqw]", size: "step" },
+  "giant-mosquito": { x: 32.5, y: 26.5, place: "top-[26.5cqw] left-[32.5cqw]", size: "end" },
 };
 
 /**
