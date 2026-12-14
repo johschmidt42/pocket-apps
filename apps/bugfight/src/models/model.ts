@@ -31,7 +31,9 @@ export type PictureName =
   | "roll-ball-3"
   | "paper-hex-1"
   | "paper-hex-2"
-  | "paper-hex-3";
+  | "paper-hex-3"
+  | "roach-crown"
+  | "roach-cloak";
 
 /**
  * A flat painted picture in the plane of x and y, `width` wide and `height` high, with its center at the joint. It
@@ -195,6 +197,8 @@ export type FigureInput = {
   rollY?: number;
   /** Only the woodlouse: true for a pale one (an albino), the cue ball. Without it, false. */
   pale?: boolean;
+  /** Only the cockroach: true for the servant of the Cockroach King: he wears sun glasses. Without it, false. */
+  shades?: boolean;
   /** Only the ball of the ball rollers: its turn in space, as three angles (around x, then y, then z). */
   roll?: Vec3;
   /** Only the big clod of the crumbling roof: its turn in radians. Without it, it turns slowly with the time. */

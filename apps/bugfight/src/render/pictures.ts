@@ -3,6 +3,7 @@ import type { PictureName } from "../models/model.ts";
 import { EARTHS, paintClodCanvas } from "./clod-painter.ts";
 import { paintPaperHex } from "./paper-hex-painter.ts";
 import { paintPerch } from "./perch-painter.ts";
+import { paintCloak, paintCrownCork } from "./roachking-painter.ts";
 import { paintRollBall } from "./roll-ball-painter.ts";
 
 /** The painter of each picture that a figure can show (`PictureShape` and `GlobeShape` in `models/model.ts`). */
@@ -23,6 +24,9 @@ const PAINTERS: Record<PictureName, () => HTMLCanvasElement> = {
   "paper-hex-1": () => paintPaperHex(0),
   "paper-hex-2": () => paintPaperHex(1),
   "paper-hex-3": () => paintPaperHex(2),
+  // The crown cork and the bag of chips of the Cockroach King.
+  "roach-crown": paintCrownCork,
+  "roach-cloak": paintCloak,
 };
 
 /** The pictures that the field shows much smaller than they are: without smaller copies (mipmaps), they flicker. */

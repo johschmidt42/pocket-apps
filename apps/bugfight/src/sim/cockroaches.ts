@@ -373,9 +373,7 @@ const isOnDuty = (roach: Cockroach): boolean => roach.duty !== null && roach.sta
 
 /** The line of its rush, in the warning and while it runs. */
 export function roachLine(roach: Cockroach): Heading | null {
-  return roach.state === "shivering" || roach.state === "rushing" || isOnDuty(roach)
-    ? roach
-    : null;
+  return roach.state === "shivering" || roach.state === "rushing" || isOnDuty(roach) ? roach : null;
 }
 
 export function firstCockroachAttack(): Countdown {

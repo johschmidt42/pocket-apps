@@ -54,9 +54,13 @@ export const LIGHTS: Record<LampKind, Color> = {
   miner: new Color("#e4ecd6"),
   ship: new Color("#f0eaa4"),
   brazier: new Color("#ffc070"),
+  // The big bulb in the hall of the Cockroach King: bright and nearly white.
+  hall: new Color("#ffe9bd"),
 };
 /** How much brighter the floor is under a lamp, as a part of its own light: in the middle of a pool, and in a flare. */
 export const WARM = { calm: 2.5, flare: 2.8 };
+/** The same for a lamp with a switch: its light fills the whole field, and the floor must not get white. */
+const WARM_HALL = 0.75;
 /**
  * How bright the picture of a lamp is. It never gets brighter than it is painted: over 1, the glow of the stage (bloom) makes
  * a white spot of it, and the player does not see the lamp any more. The halo around it shows the flare.
@@ -101,7 +105,7 @@ const FRAGMENT = `
 `;
 
 /** The lamps with no open flame. */
-const STEADY = new Set<LampKind>(["bulb", "ship"]);
+const STEADY = new Set<LampKind>(["bulb", "ship", "hall"]);
 
 /** The flicker of a lamp (a factor near 1): a flame flickers more than a bulb. */
 export function flicker(kind: LampKind, id: number, time: number): number {
@@ -191,8 +195,10 @@ export function createDarkView(): DarkView {
         const lamp = plan === undefined ? undefined : state.lamps[index];
         const thing = things[index];
         const halo = halos[index];
-        if (thing !== undefined) thing.visible = lamp !== undefined;
-        if (halo !== undefined) halo.visible = lamp !== undefined;
+        // A lamp with a switch has its own view, with its cord (`roachking-hall-view.ts`): here it gives only its light.
+        const shows = lamp?.ball === null;
+        if (thing !== undefined) thing.visible = shows;
+        if (halo !== undefined) halo.visible = shows;
         if (lamp === undefined || plan === undefined || thing === undefined || halo === undefined) {
           pool.set(0, 0, 0, 0);
           return;
@@ -200,6 +206,10 @@ export function createDarkView(): DarkView {
         const { x, y } = between(lamp, alpha);
         const flaring = lamp.flareTicks > 0;
         const beat = flicker(plan.kind, lamp.id, time);
+        if (lamp.ball !== null) {
+          pool.set(x, y, lightRadius(lamp) * beat, WARM_HALL * beat);
+          return;
+        }
         pool.set(x, y, lightRadius(lamp) * beat, (flaring ? WARM.flare : WARM.calm) * beat);
         thing.position.x = x;
         thing.position.y = y;

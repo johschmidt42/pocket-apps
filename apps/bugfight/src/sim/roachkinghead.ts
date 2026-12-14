@@ -183,9 +183,8 @@ function point(state: GameState, head: RoachKingHead): void {
 }
 
 /** Enough fire: it does not know any more where Seven is. Its order of this moment is wrong. */
-function getConfused(state: GameState, head: RoachKingHead, events: SimEvent[]): void {
-  const boss = roachKingOf(state);
-  if (boss === undefined || boss.wary || boss.state !== "pawing") return;
+function getConfused(boss: RoachKing, head: RoachKingHead, events: SimEvent[]): void {
+  if (boss.wary) return;
   if (head.confusion < ticksOf(BOSS.order.confuseSeconds)) return;
   boss.wrong = true;
   head.confusion = 0;
@@ -223,8 +222,8 @@ export function moveRoachKingHead(state: GameState, head: RoachKingHead, events:
       return;
     case "pointing":
       point(state, head);
-      getConfused(state, head, events);
-      if (head.state === "pointing" && boss?.state !== "pawing") setState(head, "standing");
+      if (boss?.state !== "pawing") setState(head, "standing");
+      else getConfused(boss, head, events);
       return;
     case "confused":
       if (boss === undefined || (boss.state !== "pawing" && boss.state !== "charging"))

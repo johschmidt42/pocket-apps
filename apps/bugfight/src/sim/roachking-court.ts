@@ -80,9 +80,7 @@ export function sendServant(state: GameState, lamp: Lamp): void {
   const ball = ballOf(lamp);
   const side = ball.x < 0 ? -1 : 1;
   const from = { x: side * (SIDE + 16), y: ball.y - 34 };
-  joinFight(state, [
-    newMember("servant", from, { aimX: -side, aimY: 0 }, 0, SERVANT.hitPoints),
-  ]);
+  joinFight(state, [newMember("servant", from, { aimX: -side, aimY: 0 }, 0, SERVANT.hitPoints)]);
 }
 
 /** True if a servant is on his way to the cord. */
@@ -156,7 +154,14 @@ export function moveCourtRoach(state: GameState, roach: Cockroach, events: SimEv
       if (lamp !== undefined) switchOff(lamp, events);
       leave(roach);
       return;
-    default:
+    case "leaving":
+    case "dashing":
+    case "headless":
+    case "panicking":
+    case "rushing":
+    case "shivering":
+    case "squeezing":
+    case "stopping":
       walk(roach, COURT.fleeSpeed);
       return;
   }
@@ -164,8 +169,7 @@ export function moveCourtRoach(state: GameState, roach: Cockroach, events: SimEv
 
 /** The ones that ran out of the field are gone. */
 export function courtLeaves(state: GameState): void {
-  const isGone = ({ x, y }: Point) =>
-    Math.abs(x) > SIDE + GONE || Math.abs(y) > TOP + GONE;
+  const isGone = ({ x, y }: Point) => Math.abs(x) > SIDE + GONE || Math.abs(y) > TOP + GONE;
   state.enemies = state.enemies.filter(
     (enemy) =>
       enemy.kind !== "cockroach" ||

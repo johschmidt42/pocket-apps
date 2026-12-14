@@ -129,7 +129,10 @@ function between(a: number, b: number, c: number, d: number, part: number): numb
   const third = second * part;
   return (
     0.5 *
-    (2 * b + (c - a) * part + (2 * a - 5 * b + 4 * c - d) * second + (3 * b - a - 3 * c + d) * third)
+    (2 * b +
+      (c - a) * part +
+      (2 * a - 5 * b + 4 * c - d) * second +
+      (3 * b - a - 3 * c + d) * third)
   );
 }
 
@@ -145,8 +148,7 @@ export function flutterAt(boss: RoachKing, seconds: number): Point {
   const at = (index: number): Point => path[clamp(index, 0, path.length - 1)] ?? boss;
   const [a, b, c, d] = [at(corner - 1), at(corner), at(corner + 1), at(corner + 2)];
   // The waves start and end softly: no jump at the start and at the crash.
-  const calm =
-    smooth(Math.min(time * 2, 1)) * smooth(Math.min((path.length - 1 - time) * 2, 1));
+  const calm = smooth(Math.min(time * 2, 1)) * smooth(Math.min((path.length - 1 - time) * 2, 1));
   return {
     x: between(a.x, b.x, c.x, d.x, part) + Math.sin(seconds * 13) * 13 * calm,
     y: between(a.y, b.y, c.y, d.y, part) + Math.cos(seconds * 9.3) * 11 * calm,

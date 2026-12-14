@@ -53,7 +53,8 @@ function dangerAt(state: GameState, boss: RoachKing, place: Point): number {
     const head = headOf(state);
     const mark = { x: head?.markX ?? 0, y: head?.markY ?? 0 };
     const [first] = chargePath(boss, mark, 1);
-    if (first !== undefined) add(BOSS.radius + 75, distanceToLine({ from: boss, to: first }, place));
+    if (first !== undefined)
+      add(BOSS.radius + 75, distanceToLine({ from: boss, to: first }, place));
   }
   if (boss.state === "charging") {
     let from: Point = boss;
@@ -90,7 +91,7 @@ function dangerAt(state: GameState, boss: RoachKing, place: Point): number {
 function goalOf(state: GameState, boss: RoachKing): Point {
   const head = headOf(state);
   const lamp = state.lamps.find(({ ball }) => ball !== null);
-  const ready = lamp !== undefined && lamp.flareTicks === 0 && lamp.restTicks === 0;
+  const ready = lamp?.flareTicks === 0 && lamp.restTicks === 0;
   const busy = isRoachKingUntouchable(boss) || isRoachKingOpen(boss);
   if (ready && !busy && lamp.ball !== null) return { x: lamp.ball.x, y: HEIGHT };
   if (boss.beheaded && boss.state !== "dizzy" && head !== undefined && !boss.wary)

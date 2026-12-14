@@ -32,15 +32,7 @@ export type RoachKingHeadGroup = { count: number };
  * - "curse": the head curses: drops fly at Seven.
  */
 export type RoachKingAttack =
-  | "whip"
-  | "bone"
-  | "potato"
-  | "parade"
-  | "steam"
-  | "flutter"
-  | "stampede"
-  | "charge"
-  | "curse";
+  "whip" | "bone" | "potato" | "parade" | "steam" | "flutter" | "stampede" | "charge" | "curse";
 
 /** One phase of the Cockroach King. */
 export type RoachKingPhase = {
@@ -173,7 +165,13 @@ export const ROACH_KING = {
    * `cornerSeconds`. Each second corner is at the place of Seven. His shadow flies `ahead` seconds before him: it is the
    * warning. At the end he crashes and lies on his back for `upendedSeconds`.
    */
-  flutter: { spreadSeconds: 0.95, cornerSeconds: 0.62, corners: 6, ahead: 0.6, upendedSeconds: 2.3 },
+  flutter: {
+    spreadSeconds: 0.95,
+    cornerSeconds: 0.62,
+    corners: 6,
+    ahead: 0.6,
+    upendedSeconds: 2.3,
+  },
   /** At his death, this many clumps of pollen. */
   lootClumps: 14,
 };
@@ -191,7 +189,7 @@ export const ROACH_KING_HEAD = {
   hop: 150,
   /** It keeps between these heights, and at least this far from Seven. */
   lowest: 10,
-  highest: 250,
+  highest: 170,
   keep: 300,
   edge: 170,
 };
@@ -284,7 +282,7 @@ export const ROACH_SERVANT = {
 /** The light of his hall: one big old lamp at the side, and the ball at its cord: a stone on it switches it on. */
 export const ROACH_LIGHT = {
   kind: "hall",
-  dark: 0.5,
+  dark: 0.64,
   places: [{ x: -420, y: 322 }],
   ball: { x: -560, y: 40 },
 } satisfies LampPlan;
