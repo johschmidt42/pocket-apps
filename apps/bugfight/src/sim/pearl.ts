@@ -210,9 +210,9 @@ function turnPage(state: GameState, group: PearlGroup, events: SimEvent[]): void
       enter("playing");
       return;
     case "playing": {
-      const group = picture.midges[director.nextMidges];
-      if (group !== undefined && now >= ticksOf(group.at)) {
-        addDanceMidges(state, group);
+      const midges = picture.midges[director.nextMidges];
+      if (midges !== undefined && now >= ticksOf(midges.at)) {
+        addDanceMidges(state, midges);
         director.nextMidges += 1;
       }
       if (!tilesOf(state).some(isBreakable)) {
@@ -226,10 +226,14 @@ function turnPage(state: GameState, group: PearlGroup, events: SimEvent[]): void
       return;
     }
     case "cleared":
-      if (now >= ticksOf(PEARL.clearSeconds)) {
-        takeAway(state);
-        enter("leaving");
+      if (now < ticksOf(PEARL.clearSeconds)) return;
+      // The great water lily stays open until the end of the level.
+      if (director.picture === group.pictures.length - 1) {
+        nextPicture(state, group, events);
+        return;
       }
+      takeAway(state);
+      enter("leaving");
       return;
     case "leaving":
       if (now >= ticksOf(PEARL.leave.seconds)) nextPicture(state, group, events);

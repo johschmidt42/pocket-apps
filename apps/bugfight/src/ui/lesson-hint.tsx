@@ -60,6 +60,9 @@ const KEYS: Record<Hint, ReactNode> = {
   strike: POLLEN,
   swatter: POLLEN,
   popcorn: POLLEN,
+  pearl: <Move aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  snails: POLLEN,
+  lily: POLLEN,
   chain: POLLEN,
   catch: BUBBLE,
   heart: (

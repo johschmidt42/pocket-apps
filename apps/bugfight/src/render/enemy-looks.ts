@@ -41,6 +41,9 @@ import { ROLL_BALL, ROLLERS } from "../content/rollers.ts";
 import { rollBodyOf } from "../sim/rollers.ts";
 import { lazyfly } from "../models/lazyfly.ts";
 import { kernel } from "../models/kernel.ts";
+import { waterPearl } from "../models/waterpearl.ts";
+import { pondTile } from "../models/pondtile.ts";
+import { danceMidge } from "../models/dancemidge.ts";
 import { KERNEL, KERNEL_SIZES } from "../content/popcorn.ts";
 import { isSplitting, kernelBodyOf, kernelHeight } from "../sim/popcorn.ts";
 import { anglesOf } from "../sim/roll-turn.ts";
@@ -2418,6 +2421,55 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     // It jumps up to the camera out of the pan.
     size: (enemy) =>
       (kernelBodyOf(enemy.size).radius / KERNEL.radius) * (1 + 0.8 * kernelHeight(enemy)),
+  },
+  // The water pearl and the plants of its level: `pearl-view.ts` draws them.
+  pearl: {
+    figure: waterPearl,
+    motion: () => "roll",
+    attackMotions: [],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    ownView: true,
+    splinters: { ...SPLINTERS, colors: [new Color("#a9e4ff"), new Color("#f0fcff")] },
+  },
+  pondtile: {
+    figure: pondTile,
+    motion: () => "float",
+    attackMotions: [],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    ownView: true,
+    // Bits of leaves and of white petals: a stone broke it.
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#8fd04e"), new Color("#4f9436"), new Color("#eef3ff")],
+      size: 9,
+      fall: 260,
+    },
+  },
+  // It dances with its head up, and it turns down to Seven as it sinks.
+  dancemidge: {
+    figure: danceMidge,
+    motion: byState({ coming: "dance", dancing: "dance", sinking: "sink" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: ({ x, y, state }) => ({
+      front: { x, y, aimX: x, aimY: y + (state === "sinking" ? -100 : 100) },
+      atOnce: false,
+    }),
+    carrier: null,
+    lantern: null,
+    // Bits of its green back, its pale rings and its wings.
+    splinters: {
+      ...SPLINTERS,
+      count: 8,
+      colors: [new Color("#4f9a62"), new Color("#b9ecc0"), new Color("#d8f2f4")],
+      size: 5,
+    },
   },
 };
 

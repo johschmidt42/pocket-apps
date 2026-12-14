@@ -72,6 +72,7 @@ import { createEggsView } from "./eggs-view.ts";
 import { createRollersView } from "./rollers-view.ts";
 import { createBottlesView } from "./bottles-view.ts";
 import { TABLE } from "./bottle-shapes.ts";
+import { createPearlView } from "./pearl-view.ts";
 import { createPopcornView } from "./popcorn-view.ts";
 import { createWaterView } from "./water-view.ts";
 import { createDriftLeavesView } from "./drift-leaves-view.ts";
@@ -227,6 +228,7 @@ const SCENE_ORDER = [
   "bottles",
   "swatter",
   "popcorn",
+  "pearl",
   "water",
   "driftLeaves",
   "ambush",
@@ -257,6 +259,7 @@ const SCENE_ORDER = [
   "carriedEggs",
   "swatterOver",
   "popcornOver",
+  "pearlOver",
   "striderSpouts",
   "shells",
   "drops",
@@ -316,6 +319,7 @@ const UPDATE_ORDER = allLayers([
   "bottles",
   "swatter",
   "popcorn",
+  "pearl",
   "water",
   "driftLeaves",
   "ambush",
@@ -346,6 +350,7 @@ const UPDATE_ORDER = allLayers([
   "carriedEggs",
   "swatterOver",
   "popcornOver",
+  "pearlOver",
   "striderSpouts",
   "shells",
   "drops",
@@ -430,6 +435,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const bottles = createBottlesView();
   const swatter = createSwatterView();
   const popcorn = createPopcornView();
+  const pearl = createPearlView();
   const water = createWaterView();
   const driftLeaves = createDriftLeavesView();
   const ambush = createAmbushView();
@@ -829,6 +835,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: popcorn.reset,
       dispose: popcorn.dispose,
     },
+    // The plants, the shade and the net of the water pearl. It moves the pearl and the gifts too.
+    pearl: {
+      object: pearl.floor,
+      update: (state, moment) => {
+        pearl.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: pearl.reset,
+      dispose: pearl.dispose,
+    },
     // The rings on the surface of the pond.
     water: {
       object: water.object,
@@ -862,6 +877,16 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: null,
       dispose: () => {
         // Nothing: see the popcorn.
+      },
+    },
+    pearlOver: {
+      object: pearl.over,
+      update: () => {
+        // Nothing: see the pearl.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the pearl.
       },
     },
     carriedEggs: {

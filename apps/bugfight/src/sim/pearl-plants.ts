@@ -90,7 +90,7 @@ const signs: Record<string, Plant | undefined> = PEARL.signs;
 /** The plants of a picture: its rows, its pads, and the water lily with its rings of petals. */
 function startsOf({ rows, pads, rings }: PearlPicture): Start[] {
   const starts: Start[] = rows.flatMap((row, line) =>
-    [...row].flatMap((sign, column) => {
+    Array.from(row).flatMap((sign, column) => {
       const plant = signs[sign];
       return plant === undefined ? [] : [{ plant, ...cellAt(column, line) }];
     }),

@@ -1126,6 +1126,9 @@ const ENGLISH = {
     chaser: "Racing Wasp",
     lazyfly: "Lazy Fly",
     kernel: "Hot Kernel",
+    pearl: "Water Pearl",
+    pondtile: "Water Plant",
+    dancemidge: "Dancing Midge",
     carpenter: "Carpenter Ant",
     fireant: "Fire Ant",
     leafcutter: "Leafcutter Ant",
@@ -1258,6 +1261,12 @@ const ENGLISH = {
       "A fly that ate too much cake. It sits on the food of the picnic and rubs its front legs. It does Seven no harm, and it is too slow for the fly swatter. Lead the shadow of the swatter over the flies: a squashed one gives more pollen than a shot one.",
     kernel:
       "A hot kernel of corn out of the pan. It falls to a muffin and burns it. Shoot it: it pops into a soft popcorn, and its burst pops the kernels near to it. Some split in the air into three, and big ones need more stones. Do not touch one.",
+    pearl:
+      "A fat drop of water: on a lotus leaf, water does not stick, so it stays round and rolls off. It bounces off the back of Seven, and the place where it hits him decides its way. It breaks the plants on the water. A stone pushes it away from you. Do not let it fall out at the bottom: the last one costs a spot.",
+    pondtile:
+      "Duckweed, lotus buds, snail eggs, water snails and the petals of the great water lily. The pearl breaks them, and your stones break them slowly. Many hide pollen or a gift in a bubble. A lily pad with a high edge never breaks: it throws the pearl back.",
+    dancemidge:
+      "A male of the midges that do not bite. In the evening, they dance over the water, up and down, until a female comes. One in the way of the pearl pushes it aside. After their dance, they sink down to Seven. Two stones are enough.",
     puffball:
       "A ripe puffball that came loose: the wind blows it through the field, and gusts blow it to the side. A big one bursts into two smaller ones, and each of these into two small ones. Do not touch them. It is a mushroom: only the small ones drop pollen, and the spores do no harm.",
     honeypot:
@@ -1845,6 +1854,9 @@ const ENGLISH = {
     strike: "Strike!",
     swatter: "Get out of the shadow!",
     popcorn: "Shoot the hot kernels! Save the muffins!",
+    pearl: "Catch the pearl with your back!",
+    snails: "Water snails: they eat the duckweed!",
+    lily: "Break off the petals of the water lily!",
     chain: "Chain reaction!",
     catch: "Catch the bubble: a sugar rush!",
     heart: "Catch the heart!",
@@ -1872,6 +1884,9 @@ const ENGLISH = {
     strike: "More pollen for each beetle in a row",
     swatter: "Lead it over the flies for more pollen",
     popcorn: "Chains and saved muffins give pollen",
+    pearl: "The farther out it hits you, the flatter it flies. Stones push it",
+    snails: "Three hits break a shell. All pollen is in it",
+    lily: "Its heart is full of pollen",
     chain: "Each kernel of a chain gives pollen",
     heart: "It gives you all your spots back",
   } satisfies Record<LessonHint, string>,
@@ -3041,6 +3056,9 @@ const GERMAN: Texts = {
     chaser: "Rennwespe",
     lazyfly: "Faule Fliege",
     kernel: "Heißes Maiskorn",
+    pearl: "Wasserperle",
+    pondtile: "Wasserpflanze",
+    dancemidge: "Tanzende Zuckmücke",
     carpenter: "Rossameise",
     fireant: "Feuerameise",
     leafcutter: "Blattschneiderameise",
@@ -3173,6 +3191,12 @@ const GERMAN: Texts = {
       "Eine Fliege, die zu viel Kuchen gegessen hat. Sie sitzt auf dem Essen und reibt sich die Vorderbeine. Sie tut Seven nichts, und für die Fliegenklatsche ist sie zu langsam. Lock den Schatten der Klatsche über die Fliegen: Eine erwischte gibt mehr Pollen als eine abgeschossene.",
     kernel:
       "Ein heißes Maiskorn aus der Pfanne. Es fällt auf einen Muffin und verbrennt ihn. Schieß es ab: Es platzt zu weichem Popcorn, und sein Knall lässt die Körner daneben platzen. Manche teilen sich in der Luft in drei, und große brauchen mehr Kerne. Berühr keins.",
+    pearl:
+      "Ein dicker Wassertropfen: Auf einem Lotusblatt haftet Wasser nicht. Es bleibt rund und rollt ab. Die Perle prallt von Sevens Rücken ab, und die Stelle, an der sie ihn trifft, bestimmt ihren Weg. Sie zerbricht die Pflanzen auf dem Wasser. Ein Kern schubst sie von dir weg. Lass sie unten nicht hinausfallen: Die letzte kostet einen Punkt.",
+    pondtile:
+      "Wasserlinsen, Lotusknospen, Schneckeneier, Wasserschnecken und die Blätter der großen Seerose. Die Perle zerbricht sie, deine Kerne schaffen es nur langsam. In vielen steckt Pollen oder ein Geschenk in einer Blase. Ein Seerosenblatt mit hohem Rand zerbricht nie: Es wirft die Perle zurück.",
+    dancemidge:
+      "Ein Männchen der Zuckmücken, die nicht stechen. Am Abend tanzen sie über dem Wasser auf und ab, bis ein Weibchen kommt. Ist eine der Perle im Weg, lenkt sie sie ab. Nach dem Tanz sinken sie zu Seven herab. Zwei Kerne reichen.",
     puffball:
       "Ein reifer Bovist, der sich gelöst hat: Der Wind treibt ihn durch das Feld, und Böen blasen ihn zur Seite. Ein großer platzt in zwei kleinere, und jeder davon in zwei kleine. Berühr sie nicht. Er ist ein Pilz: Nur die kleinen lassen Pollen fallen, und die Sporen tun nichts.",
     honeypot:
@@ -3720,6 +3744,9 @@ const GERMAN: Texts = {
     strike: "Strike!",
     swatter: "Raus aus dem Schatten!",
     popcorn: "Schieß die heißen Körner ab! Rette die Muffins!",
+    pearl: "Fang die Perle mit deinem Rücken!",
+    snails: "Wasserschnecken: Sie fressen die Wasserlinsen!",
+    lily: "Brich der Seerose die Blätter ab!",
     chain: "Kettenreaktion!",
   },
   lessonKeys: {
@@ -3745,6 +3772,9 @@ const GERMAN: Texts = {
     strike: "Mehr Pollen für jeden Käfer in Folge",
     swatter: "Lock sie über die Fliegen: mehr Pollen",
     popcorn: "Ketten und heile Muffins geben Pollen",
+    pearl: "Je weiter außen sie trifft, desto flacher fliegt sie. Kerne schubsen sie",
+    snails: "Drei Treffer brechen ein Haus. Darin steckt der Pollen",
+    lily: "Ihr Herz ist voller Pollen",
     chain: "Jedes Korn einer Kette gibt Pollen",
     heart: "Es gibt dir alle Lebenspunkte zurück",
   },

@@ -1,6 +1,7 @@
 import type { Trick } from "../content/campaign.ts";
 import type { DropKind } from "../content/drops.ts";
 import type { KernelSize } from "../content/popcorn.ts";
+import type { Plant } from "../content/pearl.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { SoundName } from "../content/sounds.ts";
 import { isBossKind } from "../sim/boss.ts";
@@ -269,6 +270,21 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "dragonfly-beat": "bossSwing",
   "dragonfly-skin-hit": "hitPaper",
   "dragonfly-skin-torn": "silkTorn",
+  // The water pearl. Until it has its own sounds, others that fit play. A broken plant has a tone for its number in the
+  // row (`ROW_TONES` in `soundFor()`).
+  "pearl-roll": "eggDrop",
+  "pearl-back": "webBounce",
+  "pearl-edge": "raindropSplash",
+  "pearl-push": "fluffHit",
+  "plant-hit": "leafHit",
+  "plant-broken": "finaleTick1",
+  "snail-bite": "leafCut",
+  "pearl-burst": "muffinBurnt",
+  "pearl-net": "silkTorn",
+  "pearl-gift": "dropCharge",
+  "picture-cleared": "muffinSaved",
+  "pond-current": "windGust",
+  "lily-open": "bigChain",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -331,6 +347,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   rollball: "earth",
   lazyfly: "soft",
   kernel: "shell",
+  pondtile: "soft",
+  dancemidge: "mosquito",
   wasp: "wasp",
   hornet: "wasp",
   harlequinlead: "shell",
@@ -433,6 +451,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   // A shot kernel pops (the same sound as its event "kernel-pop").
   kernel: "kernelPop",
   lazyfly: "deathLazyfly",
+  // A stone broke a plant on the pond.
+  pondtile: "leafTorn",
   // A piece of bark that the stag beetle threw breaks.
   stagbranch: "branchBreak",
   // A hexagon of a wall of the wasp queen tears.
@@ -522,6 +542,20 @@ const FINALE_TICKS = [
   "finaleTick5",
 ] as const satisfies readonly SoundName[];
 
+/** The tones of the plants that the pearl breaks in a row: each one is higher. */
+const ROW_TONES = FINALE_TICKS;
+
+/** The sound of a hit of the pearl on a plant that does not break. */
+const PLANT_HITS: Record<Plant, SoundName> = {
+  duckweed: "leafHit",
+  bud: "leafHit",
+  jelly: "hitHoney",
+  snail: "cuckooClink",
+  petal: "leafHit",
+  heart: "webBounce",
+  pad: "webBounce",
+};
+
 /** The tick of the finale drum with `left` stones: higher with fewer stones. */
 function finaleTickOf(left: number): SoundName {
   const step = Math.min(Math.max(FINALE_TICKS.length + 1 - left, 0), FINALE_TICKS.length - 1);
@@ -542,6 +576,11 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "finale-tick") return finaleTickOf(event.left);
   if (event.type === "kernel-pop") return POPS[event.size];
+  if (event.type === "plant-broken")
+    return ROW_TONES[Math.min(event.row, ROW_TONES.length) - 1] ?? "finaleTick1";
+  if (event.type === "plant-hit") return PLANT_HITS[event.plant];
+  // Another pearl still flies: only a small splash.
+  if (event.type === "pearl-burst" && !event.last) return "raindropSplash";
   if (event.type === "clod-impact") return IMPACTS[event.size];
   if (event.type === "boss-roar" && isOneOf(BOSS_CHOICES, event.boss))
     return BOSS_ROARS[event.boss];
