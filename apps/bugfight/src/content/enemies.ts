@@ -1,4 +1,5 @@
 import { ARRIVAL } from "./tuning.ts";
+import { DIVING_BEETLE, WATER_SCORPION } from "./ambush.ts";
 import { CUCKOO_WASP } from "./cuckoowasps.ts";
 import { THIEF } from "./egg-thieves.ts";
 import { HARLEQUIN, HARLEQUIN_LEAD } from "./harlequins.ts";
@@ -16,6 +17,7 @@ import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "./waspqueen.ts";
 import { CENTIPEDE, CENTIPEDE_SEGMENT } from "./centipede.ts";
 import { EGG_CLUSTER, FRUIT_FLY, GREENBOTTLE, HOUSEFLY } from "./flies.ts";
 import { HARVESTMAN, HARVESTMAN_FOOT } from "./harvestman.ts";
+import { STRIDER, WHIRLIGIG } from "./swimmers.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
 
 /**
@@ -57,6 +59,10 @@ export const ENEMY_KINDS = [
   "fruitfly",
   "greenbottle",
   "eggcluster",
+  "divingbeetle",
+  "waterscorpion",
+  "whirligig",
+  "strider",
   "weaver",
   "argiope",
   "mother",
@@ -2781,6 +2787,10 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   fruitfly: FRUIT_FLY,
   greenbottle: GREENBOTTLE,
   eggcluster: EGG_CLUSTER,
+  divingbeetle: DIVING_BEETLE,
+  waterscorpion: WATER_SCORPION,
+  whirligig: WHIRLIGIG,
+  strider: STRIDER,
   weaver: WEAVER,
   argiope: ARGIOPE,
   mother: MOTHER,

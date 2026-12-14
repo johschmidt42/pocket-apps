@@ -2,7 +2,7 @@ import { Color, Matrix4, Vector3, type Material } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FIELD } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { createSparksView, makeSparks, sparkAt } from "./sparks-view.ts";
+import { createSparksView, fireflyAt, makeSparks, sparkAt } from "./sparks-view.ts";
 import { LAYER } from "./stage.ts";
 
 const LOOK = { count: 12, color: "#ff5a1c", strength: 0.75 };
@@ -66,5 +66,31 @@ describe("the sparks of the grill", () => {
     );
     view.dispose();
     for (const free of frees) expect(free).toHaveBeenCalledOnce();
+  });
+
+  it("wander as fireflies: they do not rise, they light up softly and stay dark for a while", () => {
+    const poses = makeSparks(cosmeticRandom(5), 30).map((spark) => {
+      const times = Array.from({ length: 80 }, (_, step) => step * 0.1);
+      return times.map((time) => fireflyAt(spark, time));
+    });
+    const all = poses.flat();
+    const dark = all.filter(({ bright }) => bright < 0.02).length / all.length;
+    expect(dark).toBeGreaterThan(0.4);
+    expect(Math.max(...all.map(({ bright }) => bright))).toBeGreaterThan(0.95);
+    // Most of them are at the sides.
+    const sides = all.filter(({ x }) => Math.abs(x) > FIELD.width / 4).length / all.length;
+    expect(sides).toBeGreaterThan(0.6);
+    for (const flight of poses) {
+      flight.slice(1).forEach((pose, index) => {
+        const before = flight[index]!;
+        // Its light changes in small steps. It goes to another place only in the dark.
+        expect(Math.abs(pose.bright - before.bright)).toBeLessThan(0.45);
+        const jumps = Math.hypot(pose.x - before.x, pose.y - before.y) > 30;
+        expect(jumps && before.bright > 0.02).toBe(false);
+      });
+    }
+    const view = createSparksView(cosmeticRandom(5), { ...LOOK, flight: "wander" });
+    expect(view.object.count).toBe(12);
+    view.dispose();
   });
 });

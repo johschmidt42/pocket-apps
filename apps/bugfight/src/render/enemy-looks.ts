@@ -88,6 +88,14 @@ import { housefly, HOUSEFLY_DEATH_SECONDS } from "../models/housefly.ts";
 import { fruitfly } from "../models/fruitfly.ts";
 import { greenbottle, GREENBOTTLE_DEATH_SECONDS } from "../models/greenbottle.ts";
 import { eggcluster } from "../models/eggcluster.ts";
+import { divingbeetle, DIVINGBEETLE_DEATH_SECONDS } from "../models/divingbeetle.ts";
+import { waterscorpion, WATERSCORPION_DEATH_SECONDS } from "../models/waterscorpion.ts";
+import { DIVING_BEETLE } from "../content/ambush.ts";
+import { beetleHeight } from "../sim/divingbeetles.ts";
+import { whirligig, WHIRLIGIG_DEATH_SECONDS } from "../models/whirligig.ts";
+import { strider, STRIDER_DEATH_SECONDS } from "../models/strider.ts";
+import { STRIDER } from "../content/swimmers.ts";
+import { leapOfStrider } from "../sim/striders.ts";
 import { EGG_CLUSTER, GREENBOTTLE } from "../content/flies.ts";
 import { isCharging } from "../sim/houseflies.ts";
 import { hoverfly } from "../models/hoverfly.ts";
@@ -321,6 +329,18 @@ const facingOfPilot = (pilot: Pilot): Facing => ({
 
 /** A cuckoo wasp as a ball and on its back does not turn: the ball rolls, and the dizzy one rocks. */
 const UPRIGHT = { aimX: 0, aimY: 1 };
+/** The motion of a water scorpion for each of its states, and for a twitch in its sleep. */
+const SCORPION_MOTION = byState({
+  waiting: "sleep",
+  drifting: "sleep",
+  twitching: "twitch",
+  raising: "lift",
+  striking: "strike",
+  folding: "retract",
+  swimming: "swim",
+});
+const TWITCHING = { state: "twitching" } as const;
+
 /** The flash of a ball after a hit, in seconds. */
 const CLINK_SECONDS = 0.22;
 
@@ -1013,6 +1033,130 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       fastest: 380,
     },
   },
+  // The diving beetle: a shade under the water, then large and near to the camera in its leap. `ambush-view.ts` draws its
+  // bubbles, its shadow and the light on its store of air.
+  divingbeetle: {
+    figure: divingbeetle,
+    motion: byState({
+      waiting: "plunge",
+      plunging: "plunge",
+      hunting: "hunt",
+      bubbling: "lurk",
+      leaping: "leap",
+      swimming: "swim",
+      sinking: "hunt",
+      rising: "surface",
+      breathing: "breathe",
+    }),
+    attackMotions: ["leap", "surface", "breathe"],
+    input: (enemy) => ({ hurt: enemy.hurtTicks / ticksOf(DIVING_BEETLE.hurtSeconds) }),
+    seenFromAbove: (enemy) => ({
+      front: enemy,
+      atOnce: enemy.state !== "rising" && enemy.state !== "breathing",
+    }),
+    carrier: null,
+    lantern: null,
+    // A shade swims under the leaves and under all the others, a leaping one is over them.
+    depth: (enemy) =>
+      enemy.depth > 0 ? -0.45 * enemy.id - 40 * enemy.depth : 30 * beetleHeight(enemy),
+    size: (enemy) =>
+      1 +
+      beetleHeight(enemy) *
+        (enemy.state === "plunging" ? DIVING_BEETLE.entrySize - 1 : DIVING_BEETLE.leapSize),
+    // A shade, but a dark one: the player must see it on the dark water, also at night.
+    opacity: (enemy) => 1 + 0.75 * enemy.depth,
+    deathSeconds: DIVINGBEETLE_DEATH_SECONDS,
+    // Bits of its olive covers and of its pale rim.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#4c4a26"), new Color("#c9b768"), new Color("#2f2f1a")],
+      size: 7,
+    },
+  },
+  // The water scorpion: a leaf among leaves (`drift-leaves-view.ts`), until it lifts its front legs.
+  waterscorpion: {
+    figure: waterscorpion,
+    motion: (enemy) => SCORPION_MOTION(enemy.twitchTicks > 0 ? TWITCHING : enemy),
+    attackMotions: ["twitch", "lift", "strike", "retract"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: enemy.state !== "swimming" }),
+    carrier: null,
+    lantern: null,
+    // Asleep, it lies between the leaves; awake, it is over them.
+    depth: (enemy) => (enemy.state === "drifting" ? -0.45 * enemy.id : 0),
+    deathSeconds: WATERSCORPION_DEATH_SECONDS,
+    // Scraps of a dead leaf, and the red of its body.
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#7d6138"), new Color("#b39460"), new Color("#b5482a")],
+      fall: 260,
+    },
+  },
+  whirligig: {
+    figure: whirligig,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      whirling: "hover",
+      diving: "submerge",
+      loosing: "spin",
+      skipping: "skip",
+    }),
+    attackMotions: ["spin", "skip"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    ownView: true,
+    deathSeconds: WHIRLIGIG_DEATH_SECONDS,
+    // Bits of its black shell, with the shine of the lacquer.
+    splinters: {
+      ...SPLINTERS,
+      count: 7,
+      colors: [new Color("#1c2340"), new Color("#56639a"), new Color("#e8c25a")],
+      size: 5,
+      fastest: 340,
+      seconds: 0.45,
+    },
+  },
+  strider: {
+    figure: strider,
+    motion: (enemy) => {
+      switch (enemy.state) {
+        case "waiting":
+        case "standing":
+          return "hover";
+        case "entering":
+        case "jerking":
+          return "row";
+        // Its legs are up until its knock.
+        case "raising":
+          return enemy.stateTicks < enemy.lastTicks ? "lift" : "knock";
+        case "crouching":
+          return "crouch";
+        case "leaping":
+          return "leap";
+        case "landed":
+          return "land";
+      }
+    },
+    attackMotions: ["lift", "knock", "crouch", "leap", "land"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: enemy.state === "leaping" }),
+    carrier: null,
+    lantern: null,
+    // High in its leap, it is nearer to the camera.
+    size: (enemy) => 1 + STRIDER.leap.high * leapOfStrider(enemy),
+    deathSeconds: STRIDER_DEATH_SECONDS,
+    // Bits of its brown back and its silver hair.
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#7b5836"), new Color("#f0b45c"), new Color("#dfe9e4")],
+    },
+  },
   weaver: {
     figure: weaver,
     motion: WEB_SPIDER_MOTION,
@@ -1149,7 +1293,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       waiting: "munch",
       entering: "munch",
       noticing: "notice",
-      rising: "rise",
+      rising: "surface",
       roaring: "roar",
       raging: "roar",
       hovering: "idle",
@@ -1233,7 +1377,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       waiting: "cutleaf",
       entering: "cutleaf",
       noticing: "notice",
-      rising: "rise",
+      rising: "surface",
       roaring: "roar",
       raging: "roar",
       gliding: "idle",
@@ -1307,7 +1451,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       waiting: "lurk",
       entering: "lurk",
       noticing: "notice",
-      rising: "rise",
+      rising: "surface",
       roaring: "roar",
       raging: "roar",
       stalking: "idle",
@@ -1363,7 +1507,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       waiting: "lick",
       entering: "lick",
       noticing: "notice",
-      rising: "rise",
+      rising: "surface",
       roaring: "roar",
       raging: "roar",
       walking: "idle",
@@ -1384,7 +1528,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       aiming: "fly",
       charging: "fly",
       arriving: "fly",
-      folding: "fold",
+      folding: "retract",
     }),
     // No hit hides a motion of the boss: he has no motion "hit". He flinches through his input (`hurt`).
     attackMotions: stagBeetle.motions.map((motion) => motion.name),
@@ -1437,7 +1581,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       panting: "pant",
       curling: "curl",
       stinging: "shoot",
-      raising: "raise",
+      raising: "lift",
       parrying: "parry",
       conducting: "conduct",
       building: "build",

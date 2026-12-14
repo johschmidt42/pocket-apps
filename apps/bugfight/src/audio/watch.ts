@@ -58,6 +58,8 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   // The house fly: the fruit flies and the greenbottles have events.
   housefly: { warning: "flyWarn", charging: "houseflyDash", rubbing: "houseflyRub" },
   greenbottle: { opening: "greenbottleBay" },
+  // The last water strider leaps. Its knock is an event.
+  strider: { crouching: "beetleWarn", leaping: "striderLeap" },
   processionary: { crawling: "processionMarch" },
   weaver: SPIDER_STATES,
   argiope: SPIDER_STATES,

@@ -150,8 +150,9 @@ export type Hazard = (typeof HAZARDS)[number];
  *   pupa case with a curtain of silk.
  * - "stump": the stump of a tree in the forest, with the workshop on its cut top.
  * - "basket": a closed picnic basket of wicker at the picnic, with the workshop on its lid.
+ * - "raft": a raft of sticks and bark on the pond, tied with grass. It lies on lily pads and rocks a little on the water.
  */
-export const SHOP_STANDS = ["tree", "mark", "mound", "brood", "stump", "basket"] as const;
+export const SHOP_STANDS = ["tree", "mark", "mound", "brood", "stump", "basket", "raft"] as const;
 export type ShopStand = (typeof SHOP_STANDS)[number];
 
 /**

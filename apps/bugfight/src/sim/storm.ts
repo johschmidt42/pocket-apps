@@ -459,12 +459,6 @@ export function bendCattail(rod: Cattail): void {
   rod.lean = 1;
 }
 
-/** A broken cattail lets its fluff fly. */
-export function cattailDied(state: GameState): void {
-  // Its event comes from `hurt()`. Nothing falls: a cattail has no pollen.
-  state.sinceDrop += 0;
-}
-
 /** Some clegs come in from a side, one after the other. */
 function addClegs(state: GameState, { side, y, count, way }: ClegGroup): void {
   for (let index = 0; index < count; index++) {

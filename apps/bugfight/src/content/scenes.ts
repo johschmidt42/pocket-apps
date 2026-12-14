@@ -87,6 +87,12 @@ export const POND_FORMS = [
 export type PondForm = (typeof POND_FORMS)[number];
 
 /**
+ * The mirror image of the moon in the form `mirror`, when the flight to the arena ended: its middle in the field (y goes
+ * up) and its radius, in field units. The painter puts the moon there, and the boss flies through it.
+ */
+export const POND_MOON = { x: 0, y: -10, radius: 235 };
+
+/**
  * A form of a scene: the place changes from level to level. The ant nest, the forest, the picnic and the pond have forms.
  */
 export const SCENE_FORMS = [

@@ -16,11 +16,13 @@ import {
   type BossInfo,
   type ChapterBossInfo,
 } from "./enemies.ts";
+import type { DivingbeetleGroup, WaterscorpionGroup } from "./ambush.ts";
 import type { CuckooWaspGroup } from "./cuckoowasps.ts";
 import type { HarlequinGroup } from "./harlequins.ts";
 import type { EggThiefGroup } from "./egg-thieves.ts";
 import type { FloodGroup } from "./flood.ts";
 import type { FruitflyGroup, GreenbottleGroup, HouseflyGroup } from "./flies.ts";
+import type { StriderGroup, WhirligigGroup } from "./swimmers.ts";
 import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
 import type { BottlesGroup } from "./bottles.ts";
@@ -129,6 +131,12 @@ export type Wave = {
   houseflies?: HouseflyGroup;
   fruitflies?: FruitflyGroup;
   greenbottles?: GreenbottleGroup;
+  /** The hunters under the water of the pond (see `content/ambush.ts`): diving beetles, water scorpions between leaves. */
+  divingbeetles?: DivingbeetleGroup;
+  waterscorpions?: WaterscorpionGroup;
+  /** The swimmers of the pond (see `content/swimmers.ts`): whirls of whirligig beetles, and water striders. */
+  whirligigs?: WhirligigGroup;
+  striders?: StriderGroup;
   weavers?: WeaverGroup;
   /** The wasp spiders: webs as the ones of the orb weavers. */
   argiopes?: WeaverGroup;
@@ -229,6 +237,10 @@ export const GROUP_OF = {
   fruitfly: "fruitflies",
   greenbottle: "greenbottles",
   eggcluster: "greenbottles",
+  divingbeetle: "divingbeetles",
+  waterscorpion: "waterscorpions",
+  whirligig: "whirligigs",
+  strider: "striders",
   weaver: "weavers",
   argiope: "argiopes",
   mother: "mothers",
@@ -521,6 +533,10 @@ export const ENEMY_CHOICES = [
   "houseflies",
   "fruitflies",
   "greenbottles",
+  "divingbeetles",
+  "waterscorpions",
+  "whirligigs",
+  "striders",
   "all",
 ] as const;
 
@@ -561,6 +577,10 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   houseflies: ["housefly"],
   fruitflies: ["fruitfly"],
   greenbottles: ["greenbottle"],
+  divingbeetles: ["divingbeetle"],
+  waterscorpions: ["waterscorpion"],
+  whirligigs: ["whirligig"],
+  striders: ["strider"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -679,6 +699,14 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   fruitflies: { fruitflies: { count: 60, top: 190 } },
   // 3 greenbottles in a line. They cross the field and drop egg clusters.
   greenbottles: { greenbottles: { count: 3, top: 240 } },
+  // 4 diving beetles. They take turns: there is always one to shoot soon.
+  divingbeetles: { divingbeetles: { count: 4 } },
+  // 7 water scorpions between dead leaves that drift down with the water.
+  waterscorpions: { waterscorpions: { count: 8, flow: 85, leafEvery: 0.55 } },
+  // 38 whirligig beetles in 4 whirls: the base enemy of chapter 4. A shot makes the neighbors dive.
+  whirligigs: { whirligigs: { count: 38, top: 175 } },
+  // 5 water striders. Where their rings cross, the water shoots up.
+  striders: { striders: { count: 5, top: 330 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its

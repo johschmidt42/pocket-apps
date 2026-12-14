@@ -72,6 +72,30 @@ export function sparkAt(spark: Spark, time: number): SparkPose {
   };
 }
 
+/**
+ * A firefly far off at a time: it wanders around its place, lights up softly, goes out, and stays dark for a while. Most
+ * of them are at the sides of the field.
+ */
+export function fireflyAt(spark: Spark, time: number): SparkPose {
+  const lives = time / (spark.life * 1.6) + spark.phase;
+  const round = Math.floor(lives);
+  const part = lives - round;
+  // From the middle to the sides: the place across goes out by its root.
+  const across = ((spark.x / FIELD.width + 0.5 + round * 0.618) % 1) * 2 - 1;
+  const turn = spark.phase * FULL;
+  return {
+    x:
+      (Math.sign(across) * Math.sqrt(Math.abs(across)) * FIELD.width) / 2 +
+      spark.drift * Math.sin(time * 0.5 + turn),
+    y:
+      ((spark.y / FIELD.height + 0.5 + round * 0.382) % 1) * FIELD.height -
+      FIELD.height / 2 +
+      spark.swirl * Math.sin(time * 0.8 + 2 * turn),
+    size: spark.size,
+    bright: Math.sin(Math.PI * Math.min(part * 2.2, 1)) ** 2,
+  };
+}
+
 export type SparksView = {
   object: InstancedMesh;
   /** Puts the sparks at their places. `time` is the time of the background in seconds. */
@@ -98,9 +122,10 @@ export function createSparksView(random: () => number, look: Sparks): SparksView
   const glowing = new Color(look.color);
   const color = new Color();
   const matrix = new Matrix4();
+  const poseAt = look.flight === "wander" ? fireflyAt : sparkAt;
   const update = (time: number) => {
     sparks.forEach((spark, index) => {
-      const { x, y, size, bright } = sparkAt(spark, time);
+      const { x, y, size, bright } = poseAt(spark, time);
       matrix.makeScale(size, size, 1);
       matrix.setPosition(x, y, 0);
       object.setMatrixAt(index, matrix);
