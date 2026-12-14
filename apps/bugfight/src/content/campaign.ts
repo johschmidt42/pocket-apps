@@ -117,8 +117,9 @@ export type Hazard = (typeof HAZARDS)[number];
  * - "brood": the same mound in the brood chambers, just before the queen: redder earth, and the workshop is an empty
  *   pupa case with a curtain of silk.
  * - "stump": the stump of a tree in the forest, with the workshop on its cut top.
+ * - "basket": a closed picnic basket of wicker at the picnic, with the workshop on its lid.
  */
-export const SHOP_STANDS = ["tree", "mark", "mound", "brood", "stump"] as const;
+export const SHOP_STANDS = ["tree", "mark", "mound", "brood", "stump", "basket"] as const;
 export type ShopStand = (typeof SHOP_STANDS)[number];
 
 /**

@@ -1,4 +1,13 @@
 import { SPOTS } from "../sim/lesson.ts";
+import {
+  basketEdge,
+  paintBasketLid,
+  paintBasketNapkin,
+  paintBasketSide,
+  paintCorkscrew,
+  paintJarLid,
+  paintSugar,
+} from "./basket-stand-painter.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { paintCrumbs } from "./hall-painter.ts";
 import { fill, glow, stroke, traceBlob, traceLine, traceOval } from "./paint-canvas.ts";
@@ -56,14 +65,18 @@ export const CAP = {
  * - "stump": in the forest (chapter 2), the stump of a tree with bark and moss on its sides and roots that run out on the
  *   floor. Its top is a cut disc of wood with year rings (`stump-stand-painter.ts`). The entrance is a hollow in the wood.
  *   An acorn cup full of nails, the drawer of a matchbox, a thimble, a lantern and small mushrooms are on the top.
+ * - "basket": at the picnic (chapter 3), a closed basket of wicker, square with round corners, on a checked napkin
+ *   (`basket-stand-painter.ts`). Her entrance is an open hatch in its lid, with the cloth of the lining around it. A
+ *   corkscrew, the lid of a jam jar with small parts in it, cubes of sugar and a lantern are on the top.
  */
-export type MoundKind = "tunnels" | "brood" | "stump";
+export type MoundKind = "tunnels" | "brood" | "stump" | "basket";
 
 /** The color over the pictures of each kind: the brood chambers have a warm, red light. */
 const TINT: Record<MoundKind, string | null> = {
   tunnels: null,
   brood: "rgba(160, 60, 34, 0.17)",
   stump: null,
+  basket: null,
 };
 
 /** The entrance of her workshop into the mound, behind her: a dark hole with a warm light in it. */
@@ -93,10 +106,13 @@ export const WARMTHS: Record<MoundKind, typeof WARMTH> = {
   tunnels: WARMTH,
   brood: { ...WARMTH, color: "#ff8a5a" },
   stump: WARMTH,
+  basket: WARMTH,
 };
 
 /** The lantern of the tunnels: a glass bead with a glowworm in it. */
 const LANTERN = { x: -42, y: 82, radius: 12 };
+/** The same lantern on the basket: at its other side, as the sign of the basket stands to the left. */
+const BASKET_LANTERN = { x: 92, y: 98, radius: 12 };
 
 /** The glowing mushrooms of the brood chambers: small caps that glow pale green. */
 const MUSHROOMS = { x: -48, y: 96 };
@@ -109,6 +125,7 @@ export const GLOWS: Record<MoundKind, { x: number; y: number; color: string }> =
   tunnels: { x: LANTERN.x, y: LANTERN.y, color: "#ffd27a" },
   brood: { x: MUSHROOMS.x, y: MUSHROOMS.y, color: "#a8f0c8" },
   stump: { x: LANTERN.x, y: LANTERN.y, color: "#ffd27a" },
+  basket: { x: BASKET_LANTERN.x, y: BASKET_LANTERN.y, color: "#ffd27a" },
 };
 
 /** The sign of the workshop: a 3D model (`mound-view.ts`), stuck in a heap of earth at this place on each kind. */
@@ -116,6 +133,7 @@ export const MOUND_SIGNS: Record<MoundKind, { x: number; y: number }> = {
   tunnels: { x: 58, y: 108 },
   brood: { x: -100, y: 40 },
   stump: { x: 58, y: 108 },
+  basket: { x: -44, y: 102 },
 };
 const THIMBLE = { x: 96, y: -92 };
 const PINS = [
@@ -130,6 +148,10 @@ const DRAWER = { x: 112, y: -70, turn: 0.35 };
 const ACORN_CUP = { x: -8, y: -128 };
 const STUMP_THIMBLE = { x: 50, y: -124 };
 const RIM_MUSHROOMS = { x: -98, y: 62 };
+/** The things on the basket. */
+const CORKSCREW = { x: 22, y: -112, turn: 0.3 };
+const JAR_LID = { x: 124, y: -84, radius: 34 };
+const SUGAR = { x: -112, y: -114 };
 const MATCH = { from: { x: -6, y: -128 }, to: { x: 62, y: -110 } };
 
 /**
@@ -162,6 +184,13 @@ export const THINGS_ON_TOP: Record<MoundKind, { x: number; y: number; radius: nu
     { ...RIM_MUSHROOMS, radius: 22 },
     { ...MOUND_SIGNS.stump, radius: 36 },
   ],
+  basket: [
+    { ...BASKET_LANTERN, radius: BASKET_LANTERN.radius },
+    { ...CORKSCREW, radius: 56 },
+    { ...JAR_LID, radius: JAR_LID.radius },
+    { ...SUGAR, radius: 26 },
+    { ...MOUND_SIGNS.basket, radius: 36 },
+  ],
 };
 
 const FULL = 2 * Math.PI;
@@ -188,6 +217,8 @@ export function edgeOf(angle: number, kind: MoundKind): number {
     case "stump":
       // The edge of a cut trunk. The picture has y down: its angle goes the other way.
       return trunkEdge(-angle);
+    case "basket":
+      return basketEdge(-angle);
   }
 }
 
@@ -199,6 +230,7 @@ export function edgeOf(angle: number, kind: MoundKind): number {
 export function lumpOf(angle: number, height: number, kind: MoundKind): number {
   switch (kind) {
     case "tunnels":
+    case "basket":
       return 0;
     case "brood":
       return (
@@ -226,6 +258,10 @@ function onTop(point: Point): Point {
 export function paintTop(context: CanvasRenderingContext2D, kind: MoundKind): void {
   if (kind === "stump") {
     paintStumpTop(context);
+    return;
+  }
+  if (kind === "basket") {
+    paintBasketTop(context);
     return;
   }
   const random = cosmeticRandom(9157);
@@ -292,6 +328,19 @@ function paintStumpTop(context: CanvasRenderingContext2D): void {
   paintCap(context, onTop(CAP));
 }
 
+/** Paints the top of the basket: its lid with the open hatch and the ladder in it, and the things on it. */
+function paintBasketTop(context: CanvasRenderingContext2D): void {
+  const random = cosmeticRandom(9170);
+  const door = { ...onTop(DOOR), wide: DOOR.wide, high: DOOR.high };
+  paintBasketLid(context, random, MOUND.radius, TOP_REACH, door);
+  paintLadder(context, door, random);
+  paintSugar(context, onTop(SUGAR));
+  paintCorkscrew(context, onTop(CORKSCREW), -CORKSCREW.turn);
+  paintJarLid(context, onTop(JAR_LID), JAR_LID.radius);
+  paintLantern(context, onTop(BASKET_LANTERN));
+  paintCap(context, onTop(CAP));
+}
+
 /** Paints the earth of the slopes, for the whole way around the mound (x) from its foot (bottom) to its top (top). */
 export function paintSlope(
   context: CanvasRenderingContext2D,
@@ -301,6 +350,10 @@ export function paintSlope(
 ): void {
   if (kind === "stump") {
     paintStumpBark(context, width, height);
+    return;
+  }
+  if (kind === "basket") {
+    paintBasketSide(context, width, height);
     return;
   }
   const random = cosmeticRandom(9158);
@@ -363,6 +416,10 @@ export function paintFoot(context: CanvasRenderingContext2D, kind: MoundKind): v
     }
   });
   context.filter = "none";
+  if (kind === "basket") {
+    paintBasketNapkin(context, MOUND.foot);
+    return;
+  }
   if (kind === "stump") paintStumpRoots(context, MOUND.foot);
   paintCrumbs(
     context,

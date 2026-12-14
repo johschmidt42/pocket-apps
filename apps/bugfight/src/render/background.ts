@@ -23,7 +23,9 @@ import type { PaintLayer, SceneArt } from "./scene-art.ts";
 import { artOf } from "./scenes.ts";
 import { LAYER } from "./stage.ts";
 import { createFliersView } from "./fliers-view.ts";
+import { createSparksView } from "./sparks-view.ts";
 import { createWorkersView } from "./workers-view.ts";
+import { wrap } from "./workers.ts";
 import { HAZE_OF, TO_LINEAR } from "./glsl.ts";
 
 /**
@@ -47,6 +49,11 @@ export type Background = {
    * slowly.
    */
   update: (seconds: number, pace: number) => void;
+  /**
+   * Puts the floor so that the arena of the scene (`SceneArt.arena`) is in the middle of the field after `way` more
+   * field units. A scene with no arena does not change.
+   */
+  aim: (way: number) => void;
   dispose: () => void;
 };
 
@@ -156,7 +163,7 @@ function layersOf(art: SceneArt): LayerArt[] {
   ];
 }
 
-type Layer = { mesh: Mesh; move: (time: number) => void; dispose: () => void };
+type Layer = { mesh: Mesh; tile: number; move: (time: number) => void; dispose: () => void };
 
 function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometry): Layer {
   const texture = new CanvasTexture(painting.canvas);
@@ -186,6 +193,7 @@ function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometr
   mesh.position.z = look.z;
   return {
     mesh,
+    tile: painting.tile,
     move(time) {
       // Only the part after the point: the number stays small, also after hours. Thus the picture never jumps.
       scroll.y = ((time * look.speed) / painting.tile) % 1;
@@ -267,6 +275,10 @@ export function createBackground(
       sway: random() * 2 * Math.PI,
     };
   });
+  // The sparks have their own random numbers: the picture of the other scenes does not change.
+  const sparks =
+    art.sparks === undefined ? null : createSparksView(cosmeticRandom(seed + 1), art.sparks);
+  if (sparks !== null) object.add(sparks.object);
   const matrix = new Matrix4();
   let time = 0;
   let travel = 0;
@@ -291,6 +303,7 @@ export function createBackground(
       for (const layer of layers) layer.move(travel);
       workers?.update(time, travel);
       fliers?.update(time, travel);
+      sparks?.update(time);
       const bottom = -FIELD.height / 2 - 40;
       const drift = Math.max(pace, DUST_LEAST);
       for (const dot of dots) {
@@ -299,10 +312,16 @@ export function createBackground(
       }
       placeDust();
     },
+    aim(way) {
+      const tile = layers[0]?.tile;
+      if (art.arena === undefined || tile === undefined) return;
+      travel = wrap(tile - FIELD.height / 2 - way - art.arena, tile) / art.ground.speed;
+    },
     dispose() {
       for (const layer of layers) layer.dispose();
       workers?.dispose();
       fliers?.dispose();
+      sparks?.dispose();
       geometry.dispose();
       hazeMaterial.dispose();
       dotTexture.dispose();
