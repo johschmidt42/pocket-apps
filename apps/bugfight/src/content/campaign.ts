@@ -11,6 +11,7 @@ import {
   NO_FORKS,
   BARREL_FORK,
   COATING_FORK,
+  TOP_FORK,
   DRUM_FORK,
   STONE_FORK,
   withWay,
@@ -131,6 +132,7 @@ export const LEVEL_IDS = [
   "black-water",
   "mosquito-workshop",
   "giant-mosquito",
+  "attachment-workshop",
   "cellar-stairs",
   "pantry",
   "wine-cellar",
@@ -1585,6 +1587,17 @@ export const CAMPAIGN: CampaignPart[] = [
     scene: "cellar",
     tougher: CHAPTER_5_TOUGHER,
     levels: [
+      // The fifth fork, the first level of the chapter: an attachment on top of the barrel.
+      {
+        id: "attachment-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "barrel" },
+        stock: STOCKS_OF_CHAPTER_5.fork,
+        form: "stairs",
+        greeting: "top",
+        fork: TOP_FORK,
+      },
       // The cellar stairs: the first lamps, and the woodlice, balls for a game of billiards.
       {
         id: "cellar-stairs",
