@@ -28,6 +28,11 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The big pod of the touch-me-not opens, and its ripe pods burst one after the other.
   "balsam-burst": "balsamOpen",
   "pod-burst": "podBurst",
+  // The champagne cork: its pop (`soundFor()`), its bounces and its foam. Own sounds come with the chapter 5.
+  "cork-bounce": "corkBounce",
+  "cork-burst": "corkFoam",
+  // A stone comes back from the edge of the field (the rubber ring).
+  "rubber-bounce": "rubberBounce",
   "loot-collected": "pollen",
   // Each drop has its own sound (`DROP_SOUNDS` in `soundFor()`): this entry is only for the list.
   "drop-caught": "dropRush",
@@ -774,6 +779,7 @@ export function soundFor(event: SimEvent): SoundName {
   // A handful of snowberries and the pod of the touch-me-not fly without a bang.
   if (event.type === "special-fired" && event.kind === "berries") return "berryThrow";
   if (event.type === "special-fired" && event.kind === "balsam") return "balsamThrow";
+  if (event.type === "special-fired" && event.kind === "cork") return "corkShot";
   // One of the swatters is a rolled newspaper; two corks pop at the finish of the bottle run.
   if (event.type === "swat-slam" && event.tool === "paper") return "swatPaper";
   if (event.type === "bottle-pop" && event.party) return "corkParty";

@@ -1,5 +1,6 @@
 import type { WorkbenchItem } from "../content/workshop.ts";
-import { BALSAM_TWIG, BERRY_TWIG, SPECIAL_FIGURES } from "./specials.ts";
+import { CRANK_ITEM, CRANK_WHEEL, FAN_ITEM } from "./attachments.ts";
+import { BALSAM_TWIG, BERRY_TWIG, CORK_BOTTLE, SPECIAL_FIGURES } from "./specials.ts";
 import { TALISMAN_PARTS } from "./talismans.ts";
 import type { Figure, FigureInput, FigurePose, Part } from "./model.ts";
 import { wave } from "./pose.ts";
@@ -7,13 +8,21 @@ import { wave } from "./pose.ts";
 // The things on the workbench of the workshop (`render/workbench-view.ts`): each offer of the mechanic is a thing that
 // the player buys. A glowing cherry stone for the strength, a drum full of stones for a larger magazine, and a pot of
 // black paint with a brush for a spot of Seven. At a fork, its two ways: the piercing and the splitting
-// stone, the double and the long barrel, the refill and the finale drum, or the chili and the resin stone. For the special weapons: a small keg of powder (a stronger burst), a belt with
+// stone, the double and the long barrel, the refill and the finale drum, the chili and the resin stone, or the fan and the crank
+// (`attachments.ts`). For the special weapons: a small keg of powder (a stronger burst), a belt with
 // loops for one more charge, the special weapons themselves, and a double holster for a second one. The talismans are in
 // `talismans.ts`.
 
 /** A thing on the workbench floats a little: it calls the player. */
 function float(input: FigureInput): FigurePose {
   return { parts: { body: { move: [0, wave(input.time, 0.6) * 1.2, 0] } }, flash: 0 };
+}
+
+/** The crank floats too, and its wheel goes around: slowly, then fast, then slowly again. */
+function crankFloat(input: FigureInput): FigurePose {
+  const { parts, flash } = float(input);
+  const turn = -input.time * 2.2 - wave(input.time, 0.22) * 2.4;
+  return { parts: { ...parts, [CRANK_WHEEL]: { turn: [0, 0, turn] } }, flash };
 }
 
 /** The one motion of a thing. */
@@ -769,12 +778,15 @@ export const WORKSHOP_ITEMS = {
   finale: item("item-finale", "Finale-Trommel", finaleDrum),
   chili: item("item-chili", "Chilikern", chiliStone),
   resin: item("item-resin", "Harzkern", resinStone),
+  fan: item("item-fan", "Fächer", FAN_ITEM),
+  crank: { ...item("item-crank", "Kurbel", CRANK_ITEM), pose: crankFloat },
   blast: item("item-blast", "Pulverfass", powderKeg),
   charges: item("item-charges", "Patronengurt", chargeBelt),
   rocket: item("item-rocket", "Kastanien-Rakete", SPECIAL_FIGURES.rocket.spec.root),
   silk: item("item-silk", "Seidenbombe", SPECIAL_FIGURES.silk.spec.root),
   berries: item("item-berries", "Knallerbsen", BERRY_TWIG),
   balsam: item("item-balsam", "Springkraut", BALSAM_TWIG),
+  cork: item("item-cork", "Sektkorken", CORK_BOTTLE),
   "special-place": item("item-special-place", "Doppelholster", doubleHolster),
   pouch: item("item-pouch", "Pollenbeutel", TALISMAN_PARTS.pouch),
   acorn: item("item-acorn", "Eichelhut", TALISMAN_PARTS.acorn),
@@ -787,5 +799,7 @@ export const WORKSHOP_ITEMS = {
   nettle: item("item-nettle", "Brennnessel", TALISMAN_PARTS.nettle),
   pearl: item("item-pearl", "Flussperle", TALISMAN_PARTS.pearl),
   airbell: item("item-airbell", "Taucherglocke", TALISMAN_PARTS.airbell),
+  key: item("item-key", "Alter Schlüssel", TALISMAN_PARTS.key),
+  rubber: item("item-rubber", "Gummiring", TALISMAN_PARTS.rubber),
   "talisman-place": item("item-talisman-place", "Dritte Schlaufe", thirdLoop),
 } satisfies Record<WorkbenchItem, Figure>;

@@ -8,6 +8,7 @@ import { PLAYER } from "../content/tuning.ts";
 import {
   canBuy,
   offersIn,
+  priceFor,
   type Offer,
   type Shop,
   type WorkbenchItem,
@@ -24,6 +25,7 @@ import { BenchBubble } from "./bench-bubble.tsx";
 import { BenchHead } from "./bench-head.tsx";
 import { BenchThing, type ThingLook } from "./bench-thing.tsx";
 import { BenchZones } from "./bench-zones.tsx";
+import { BothMark } from "./both-mark.tsx";
 import { DoneMark } from "./done-mark.tsx";
 import { JarPicture } from "./jar-picture.tsx";
 import { useTexts } from "./texts.ts";
@@ -162,6 +164,7 @@ export function WorkshopScreen({
   const [openedAt] = useState(() => performance.now());
   const offers = offersIn(shop, progress);
   const items = offers.map(({ item }) => item);
+  const paint = priceFor(progress, PAINT_PRICE);
   const layout = shopLayoutOf(items);
   const places = new Map(placed(items, layout).map(({ item, place }) => [item, place]));
 
@@ -254,6 +257,7 @@ export function WorkshopScreen({
       </BenchHead>
       <BenchZones items={items} layout={layout} />
       <WayTrays items={items} layout={layout} progress={progress} />
+      <BothMark items={items} layout={layout} />
       <WeaponGauges
         progress={progress}
         most={highest}
@@ -268,7 +272,7 @@ export function WorkshopScreen({
           ladder={pointed === undefined ? null : ladderOf(pointed)}
         />
       ) : (
-        <BenchBubble name={texts.sevenColorNames[shownColor]} text={texts.paintText(PAINT_PRICE)} />
+        <BenchBubble name={texts.sevenColorNames[shownColor]} text={texts.paintText(paint)} />
       )}
       <ul>
         {offers.map((offer) => {
@@ -279,14 +283,15 @@ export function WorkshopScreen({
             <BenchThing
               key={item}
               place={place}
-              // With the coating, the ways lie nearer to each other: they have short names, as in the gear.
+              // From the coating on, the ways lie nearer to each other: they have short names, as in the gear.
               name={
-                layout === "coated" && isOneOf(FORK_WAYS, item)
+                (layout === "coated" || layout === "topped") && isOneOf(FORK_WAYS, item)
                   ? texts.wayShortNames[item]
                   : texts.itemNames[item]
               }
               label={labelOf(offer)}
               look={lookOf(offer, used(offer))}
+              small={layout === "topped"}
               steps={offer.steps}
               used={used(offer) || (state.kind === "owned" && state.worn)}
               onPick={
@@ -333,10 +338,16 @@ export function WorkshopScreen({
       <PaintPots
         color={sevenColor}
         pollen={progress.pollen}
+        price={paint}
         onPaint={onPaint}
         onPoint={setShownColor}
       />
-      <div className="absolute bottom-[2cqw] left-[38%] -translate-x-1/2">
+      <div
+        className={cn(
+          "absolute left-[38%] -translate-x-1/2",
+          layout === "topped" ? "bottom-[0.8cqw]" : "bottom-[2cqw]",
+        )}
+      >
         <ActionButton
           main
           onClick={() => {

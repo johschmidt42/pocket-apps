@@ -17,7 +17,22 @@ export const DOUBLE = { level: 4, barrel: "double" } as const;
 
 /** The parts of the "Kernspucker" in a test game: the fire power, and the ways with their steps. */
 export type Gun = Partial<
-  Pick<GameState["player"], "level" | "barrel" | "core" | "coreStep" | "coat" | "coatStep">
+  Pick<
+    GameState["player"],
+    | "level"
+    | "barrel"
+    | "barrelStep"
+    | "core"
+    | "coreStep"
+    | "coat"
+    | "coatStep"
+    | "drum"
+    | "drumStep"
+    | "top"
+    | "topStep"
+    | "talismans"
+    | "upgrades"
+  >
 >;
 
 /** Plays a game until it is over or the time ends. Returns the state and the seconds that the game took. */

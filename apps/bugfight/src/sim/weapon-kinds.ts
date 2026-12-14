@@ -23,7 +23,7 @@ export type WeaponSim = {
    */
   fire: (state: GameState, wanted: boolean, events: SimEvent[]) => void;
   /** Moves the shots of the weapon in the air for one tick. `null` for a weapon with no shots in the air. */
-  move: ((state: GameState) => void) | null;
+  move: ((state: GameState, events: SimEvent[]) => void) | null;
   /** The hits of the weapon on the enemies in this tick. */
   hits: (state: GameState, events: SimEvent[]) => void;
 };
@@ -55,8 +55,8 @@ const FIRE_ORDER = allWeapons(["spray", "seeds", "lens", "dandelion"]);
 const HIT_ORDER = allWeapons(["spray", "seeds", "dandelion", "lens"]);
 
 /** Moves the shots of all weapons in the air for one tick. */
-export function moveShots(state: GameState): void {
-  for (const name of HIT_ORDER) WEAPON_SIMS[name].move?.(state);
+export function moveShots(state: GameState, events: SimEvent[]): void {
+  for (const name of HIT_ORDER) WEAPON_SIMS[name].move?.(state, events);
 }
 
 /** All weapons for one tick. If `fires`, the weapon that Seven carries fires. The others fill again. */

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   BARREL_FORK,
-  baseOf,
   COATING_FORK,
   DRUM_FORK,
   FORKS,
@@ -12,6 +11,8 @@ import {
   STONE_FORK,
   WAY_STEP_PRICES,
   WAY_STEPS,
+  TOP_FORK,
+  underOf,
   wayAt,
   withWay,
 } from "./forks.ts";
@@ -19,7 +20,7 @@ import { SEED_SHOOTER } from "./weapons.ts";
 
 describe("the forks of the Kernspucker", () => {
   it("has the fork of the stones first: piercing or splitting stones", () => {
-    expect(FORKS).toEqual([STONE_FORK, BARREL_FORK, DRUM_FORK, COATING_FORK]);
+    expect(FORKS).toEqual([STONE_FORK, BARREL_FORK, DRUM_FORK, COATING_FORK, TOP_FORK]);
     expect(STONE_FORK).toEqual({ id: "stones", part: "core", ways: ["pierce", "split"] });
     expect(forkOf("split")).toBe(STONE_FORK);
     expect(forkOf("long")).toBe(BARREL_FORK);
@@ -27,7 +28,6 @@ describe("the forks of the Kernspucker", () => {
     expect(forkOf("chili")).toBe(COATING_FORK);
     // Each fork has its own field: the coating does not replace the kind of the stones. It lies on top of it.
     expect(new Set(FORKS.map(({ part }) => part)).size).toBe(FORKS.length);
-    expect(FORKS.map(baseOf)).toEqual([null, null, null, STONE_FORK]);
   });
 
   it("knows the way that Seven uses at a fork: a new way replaces the way of its part", () => {
@@ -52,6 +52,20 @@ describe("the forks of the Kernspucker", () => {
     expect(withWay(chili, "resin")).toEqual({ ...NO_FORKS, core: "pierce", coat: "resin" });
   });
 
+  it("puts the attachment on top of the barrel: the fork says which way stays under it", () => {
+    const forks = withWay(withWay(withWay(NO_FORKS, "split"), "long"), "fan");
+    expect(forks).toEqual({ ...NO_FORKS, core: "split", barrel: "long", top: "fan" });
+    expect(FORKS.map((fork) => underOf(fork, forks))).toEqual([
+      null,
+      null,
+      null,
+      { fork: "coating", way: "split" },
+      { fork: "top", way: "long" },
+    ]);
+    // A test start without the earlier forks: nothing lies under it.
+    expect(underOf(TOP_FORK, NO_FORKS)).toBeNull();
+  });
+
   it("knows the step of the way that Seven uses at each fork", () => {
     expect(stepOf(NO_FORKS, {}, STONE_FORK)).toBe(1);
     const split = withWay(NO_FORKS, "split");
@@ -65,7 +79,8 @@ describe("the forks of the Kernspucker", () => {
   });
 
   it("has a value for each step of each way, and a price for each step after the first one", () => {
-    const { pierceThrough, pierceDamage, split, barrels, drums, chili, resin } = SEED_SHOOTER;
+    const { pierceThrough, pierceDamage, split, barrels, drums, chili, resin, fan, crank } =
+      SEED_SHOOTER;
     for (const values of [
       pierceThrough,
       pierceDamage,
@@ -78,10 +93,14 @@ describe("the forks of the Kernspucker", () => {
       chili.jumps,
       resin.splash,
       resin.more,
+      fan.damage,
+      crank.faster,
     ]) {
       expect(values).toHaveLength(WAY_STEPS);
       expect([...values].sort((a, b) => a - b)).toEqual(values);
     }
-    expect(WAY_STEP_PRICES).toHaveLength(WAY_STEPS - 1);
+    for (const prices of Object.values(WAY_STEP_PRICES)) {
+      expect(prices).toHaveLength(WAY_STEPS - 1);
+    }
   });
 });

@@ -13,6 +13,7 @@ import {
   type SeedCoat,
   type SeedCore,
   type SeedDrum,
+  type SeedTop,
   type SpecialWeapon,
   type WeaponName,
 } from "../content/weapons.ts";
@@ -135,6 +136,14 @@ export type Player = {
   /** The drum of the "Kernspucker" (`SEED_DRUMS`) and the step of its way. Its magazine: `magazineOfPlayer()`. */
   drum: SeedDrum;
   drumStep: number;
+  /**
+   * The attachment on the barrel (`SEED_TOPS`) and the step of its way: none, a fan or a crank (`sim/attachment.ts`). `crank`
+   * is the speed of the crank, from 0 to 1. `crankRest`: the part of a tick that the next shot waits longer.
+   */
+  top: SeedTop;
+  topStep: number;
+  crank: number;
+  crankRest: number;
   /** The stones in the refill drum that came back and are fresh: they hit harder, and fly out first. */
   freshStones: number;
   /**
@@ -181,7 +190,7 @@ export type Maple = { angle: number; restTicks: number };
 export type SpareSpecial = { kind: SpecialWeapon; charges: number };
 
 /**
- * A chestnut rocket, a silk bomb, a snowberry or a pod of the touch-me-not in its flight. The rocket flies straight up and
+ * A chestnut rocket, a silk bomb, a snowberry, a pod of the touch-me-not or a champagne cork in its flight. The rocket flies straight up and
  * gets faster. The silk bomb and the pod fly forward in an arc, in a fixed time. The snowberries of one handful fly out in a fan.
  */
 export type SpecialShot = {
@@ -198,7 +207,15 @@ export type SpecialShot = {
   age: number;
   /** Only for a berry of a handful of snowberries. */
   handful?: Handful;
+  /** Only for a champagne cork. */
+  cork?: Cork;
 };
+
+/**
+ * A champagne cork that bounces (`sim/cork.ts`): its speed to the side, the hits that are `left`, and the id of the enemy that it
+ * hit at last (null after a bounce off an edge): it does not hit this one two times in a row.
+ */
+export type Cork = { speedX: number; left: number; last: number | null };
 
 /**
  * A berry of a handful: its speed to the side, the age at which it pops by itself, and the ids of the enemies that the
@@ -377,6 +394,13 @@ export type Seed = {
   glow?: { kind: "ember"; heat: number } | { kind: "fresh" };
   /** Optional. True for a river pearl (a talisman): it is larger, it shines, and it hits harder. */
   pearl?: true;
+  /**
+   * Optional. True for a small stone of the fan, and for its splinters: it cost no round, thus the refill drum gets none back,
+   * and its kind works as at the first step.
+   */
+  side?: boolean;
+  /** Optional. True after the rubber ring (a talisman) sent it back from the edge of the field. */
+  back?: boolean;
 };
 
 /** What all enemies have. */
@@ -4910,6 +4934,10 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       barrelStep: 1,
       drum: "plain",
       drumStep: 1,
+      top: "none",
+      topStep: 1,
+      crank: 0,
+      crankRest: 0,
       freshStones: 0,
       onlyPrimary: false,
       hasGas: true,

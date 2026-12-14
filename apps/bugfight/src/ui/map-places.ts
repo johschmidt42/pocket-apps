@@ -98,6 +98,7 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "giant-mosquito": { x: 32.5, y: 26.5, place: "top-[26.5cqw] left-[32.5cqw]", size: "end" },
   // Chapter 5: the way goes down. Along the top to the Deathwatch in the right curve, back through the middle to the
   // Cockroach King in the left curve, then along the bottom to the Iron Woodlouse.
+  "attachment-workshop": { x: 16, y: 15.5, place: "top-[15.5cqw] left-[16cqw]", size: "step" },
   "cellar-stairs": { x: 31, y: 17.5, place: "top-[17.5cqw] left-[31cqw]", size: "step" },
   pantry: { x: 46, y: 15, place: "top-[15cqw] left-[46cqw]", size: "step" },
   "wine-cellar": { x: 74.5, y: 15.5, place: "top-[15.5cqw] left-[74.5cqw]", size: "step" },

@@ -121,11 +121,16 @@ const BERRIES = [
 /** The outline of the pod of the touch-me-not: a fat spindle with a pointed tip. */
 const POD = "M15 6 Q26 12 24.5 24 Q22 33 15 38.5 Q8 33 5.5 24 Q4 12 15 6 Z";
 
+/** The outline of the champagne cork: a round head over a waist, and a foot that gets wider. */
+const CORK =
+  "M9 13 Q9 5 20 5 Q31 5 31 13 Q31 18 27 20 Q28.5 26 30.5 31 Q29 36 20 36 Q11 36 9.5 31 Q11.5 26 13 20 Q9 18 9 13 Z";
+
 /**
  * The icon of each special weapon, next to its name on the setup screen. The cockpit shows one for each charge. The
  * chestnut rocket is the spiky green shell, open at the top, with the brown nut and its light eye. The silk bomb is a
  * white ball of silk with threads, and the teal band of the mechanic. The snowberries are three white berries on a twig.
- * The touch-me-not is a fat green pod with light ribs, beside its yellow flower.
+ * The touch-me-not is a fat green pod with light ribs, beside its yellow flower. The champagne cork has a golden cap and
+ * bubbles of foam.
  */
 export const SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
   rocket: (
@@ -201,6 +206,28 @@ export const SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
       />
     </>
   ),
+  cork: (
+    <>
+      <g transform="rotate(24 20 20)">
+        <path d={CORK} fill="#dba866" stroke={OUTLINE} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M11.5 11 Q12 6.6 20 6.6 Q28 6.6 28.5 11 Q20 14 11.5 11 Z" fill="#f2c53d" />
+        <path d="M13 20 Q20 23 27 20" fill="none" stroke="#a8703a" strokeWidth="1.8" />
+        <path
+          d="M16 26 h1.6 M22.6 29.5 h1.6 M18.4 32 h1.4 M23.4 24.4 h1.2"
+          stroke="#8a5a2a"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      </g>
+      {[
+        [8.5, 33, 4.6],
+        [15, 37, 3],
+        [4.4, 26.6, 2.6],
+      ].map(([cx, cy, r]) => (
+        <circle key={cx} cx={cx} cy={cy} r={r} fill="#fff6dc" stroke={OUTLINE} strokeWidth="1.4" />
+      ))}
+    </>
+  ),
 };
 
 /** A used charge of each special weapon in the cockpit: only a pale outline of its icon. */
@@ -215,4 +242,14 @@ export const USED_SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
     </>
   ),
   balsam: <path d={POD} fill="none" stroke={PALE} strokeWidth="2" strokeLinejoin="round" />,
+  cork: (
+    <path
+      d={CORK}
+      transform="rotate(24 20 20)"
+      fill="none"
+      stroke={PALE}
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+  ),
 };

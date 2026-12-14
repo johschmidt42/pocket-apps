@@ -49,7 +49,7 @@ export function stepsOfWay(way: ForkWay, ways: Ways): CatalogStep[] {
   const first = passed(ways, fork) && ways[way] === undefined ? WAY_PRICE : 0;
   return Array.from({ length: WAY_STEPS }, (_, index) => ({
     step: index + 1,
-    price: WAY_STEP_PRICES[index - 1] ?? first,
+    price: WAY_STEP_PRICES[fork.id][index - 1] ?? first,
     part: firstPartWith((shop) =>
       index === 0 ? shop.fork?.id === fork.id : shop.stock.waySteps[fork.id] > index,
     ),

@@ -129,5 +129,9 @@ describe("the sound of an event", () => {
     expect(soundFor({ type: "flower-reached", x: 0, y: 0 })).toBe("flowerGlow");
     expect(soundFor({ type: "lesson-step" })).toBe("lessonStep");
     expect(soundFor({ type: "lightning" })).toBe("thunder");
+    // The champagne cork pops; the other special weapons have their own launch.
+    const launch = { type: "special-fired", x: 0, y: 0 } as const;
+    expect(soundFor({ ...launch, kind: "cork" })).toBe("corkShot");
+    expect(soundFor({ ...launch, kind: "rocket" })).not.toBe("corkShot");
   });
 });

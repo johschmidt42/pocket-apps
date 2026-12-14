@@ -570,6 +570,120 @@ const airbell: Part = {
   ],
 };
 
+/** The old key of the cellar: dark brass with a round bow, two rings on its shaft, and a bit with teeth. */
+const key: Part = {
+  name: "body",
+  parts: [
+    loop(13),
+    {
+      name: "key",
+      at: [0, 2, 0],
+      turn: [0, 0, -0.42],
+      parts: [
+        ...(
+          [
+            [-4.3, 5.6],
+            [4.3, 5.6],
+            [0, 10.4],
+          ] as const
+        ).map(([x, y], index): Part => ({
+          name: `bow-${String(index)}`,
+          at: [x, y - 2, 0],
+          shape: { kind: "torus", radius: 3.7, tube: 1.5 },
+          color: "#c8913a",
+          shine: 0.8,
+        })),
+        {
+          name: "shaft",
+          at: [0, -7, 0],
+          shape: { kind: "cylinder", radius: 1.9, length: 19 },
+          color: "#b57f2e",
+          shine: 0.8,
+        },
+        ...[0.6, -3.4].map((y, index): Part => ({
+          name: `shaft-ring-${String(index)}`,
+          at: [0, y, 0],
+          turn: [Math.PI / 2, 0, 0],
+          shape: { kind: "torus", radius: 2.2, tube: 1 },
+          color: "#e9bb62",
+          shine: 0.9,
+        })),
+        ...(
+          [
+            [-9.4, 7.2],
+            [-13, 5.2],
+            [-16, 7.6],
+          ] as const
+        ).map(([y, length], index): Part => ({
+          name: `tooth-${String(index)}`,
+          at: [length / 2 + 0.6, y, 0],
+          turn: [0, 0, Math.PI / 2],
+          shape: { kind: "cylinder", radius: 1.35, length },
+          color: "#b57f2e",
+          shine: 0.6,
+        })),
+        {
+          name: "shaft-end",
+          at: [0, -16.8, 0],
+          shape: { kind: "sphere", size: [2.3, 1.8, 2.3] },
+          color: "#e9bb62",
+          shine: 0.9,
+        },
+      ],
+    },
+  ],
+};
+
+/** The rubber ring of a preserving jar: a thick orange-red ring with its tongue, and a cherry stone that bounces off it. */
+const rubber: Part = {
+  name: "body",
+  parts: [
+    loop(12),
+    {
+      name: "ring",
+      at: [-1.5, -3, 0],
+      turn: [0.28, 0.16, 0],
+      shape: { kind: "torus", radius: 9.2, tube: 2.6 },
+      color: "#e2542c",
+      shine: 0.35,
+      parts: [
+        {
+          name: "ring-light",
+          at: [0, 0, 1.6],
+          shape: { kind: "torus", radius: 9.2, tube: 1.2 },
+          color: "#ff8a5c",
+          outline: false,
+        },
+        {
+          name: "tongue",
+          at: [-9.8, -9, 0],
+          turn: [0, 0, -0.8],
+          shape: { kind: "sphere", size: [3, 5, 1.6] },
+          color: "#e2542c",
+          shine: 0.35,
+        },
+      ],
+    },
+    {
+      name: "stone",
+      at: [12.4, 8.4, 4],
+      turn: [0, 0, -0.8],
+      shape: { kind: "sphere", size: [3, 3.9, 3] },
+      color: "#f3d39a",
+      shine: 0.7,
+    },
+    ...[0.55, 0.05].map((lean, index): Part => ({
+      name: `bounce-${String(index)}`,
+      at: [12.8 - index * 1.2, 0.6 - index * 3.6, 4],
+      turn: [0, 0, lean - 0.5],
+      shape: { kind: "capsule", radius: 0.8, length: 2.6 - index * 0.8 },
+      color: "#ffe9a8",
+      surface: "flat",
+      outline: false,
+    })),
+  ],
+};
+
 /** The top part of the figure of each talisman. */
 export const TALISMAN_PARTS: Record<Talisman, Part> = {
   pouch,
@@ -583,4 +697,6 @@ export const TALISMAN_PARTS: Record<Talisman, Part> = {
   nettle,
   pearl,
   airbell,
+  key,
+  rubber,
 };

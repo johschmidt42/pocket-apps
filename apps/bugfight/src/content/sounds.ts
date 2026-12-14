@@ -259,6 +259,10 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "corkShot",
+  "corkBounce",
+  "corkFoam",
+  "rubberBounce",
   "cellarSpiderLower",
   "cellarSpiderStride",
   "cellarSpiderWhirl",
@@ -1508,6 +1512,10 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  corkShot: takes("corkShot", [0.44, 1.01], 0.2), // -31
+  corkBounce: takes("corkBounce", [0.24, 0.27, 0.4], 0.05), // -37
+  corkFoam: takes("corkFoam", [0.32, 0.32], 0.2), // -35
+  rubberBounce: takes("rubberBounce", [0.24, 0.29, 0.34], 0.07), // -40
   cellarSpiderLower: takes("cellarSpiderLower", [0.3, 0.33], 0.2), // -36
   cellarSpiderStride: takes("cellarSpiderStride", [0.21, 0.47, 0.16], 0.25), // -40
   cellarSpiderWhirl: takes("cellarSpiderWhirl", [0.37, 0.49], 0.15), // -32

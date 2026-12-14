@@ -1,6 +1,6 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
 import type { Language } from "@pocket-apps/core/language";
-import type { ForkId, ForkWay } from "../content/forks.ts";
+import type { ForkId, ForkOnTop, ForkWay } from "../content/forks.ts";
 import type { SpecialWeapon } from "../content/weapons.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import type { BenchZone } from "../render/bench-places.ts";
@@ -38,6 +38,7 @@ const ENGLISH = {
     silk: "Silk Bomb",
     berries: "Snowberries",
     balsam: "Touch-me-not",
+    cork: "Champagne Cork",
   },
   enemies: "Enemies",
   /** The round on the setup screen: the waves, and the settings of the round with their three steps. */
@@ -524,6 +525,10 @@ const ENGLISH = {
     centipedeRun: "Giant centipede runs",
     centipedeBite: "Centipede claws clash",
     centipedeBurst: "Giant centipede bursts out",
+    corkShot: "Champagne cork pops",
+    corkBounce: "Cork bounces",
+    corkFoam: "Cork bursts into foam",
+    rubberBounce: "Stone bounces back",
     cellarSpiderLower: "Cellar spider comes down",
     cellarSpiderStride: "Cellar spider strides",
     cellarSpiderWhirl: "Cellar spider whirls",
@@ -1154,6 +1159,10 @@ const ENGLISH = {
     centipedeRun: "The giant centipede runs across the field.",
     centipedeBite: "The ring of the giant centipede is closed, and its claws clash.",
     centipedeBurst: "The giant centipede bursts out of the leaves.",
+    corkShot: "Seven fires the champagne cork.",
+    corkBounce: "The champagne cork bounces off an enemy or the edge of the field.",
+    corkFoam: "The champagne cork bursts into foam at its end.",
+    rubberBounce: "The rubber ring sends a stone that missed back into the field.",
     cellarSpiderLower: "A cellar spider lets itself down from the vault on its thread.",
     cellarSpiderStride: "A cellar spider walks to its next place on its long legs.",
     cellarSpiderWhirl: "A stone hit a cellar spider: it whirls, and stones fly off it.",
@@ -2141,6 +2150,7 @@ const ENGLISH = {
     "black-water": "The Black Water",
     "mosquito-workshop": "Workshop",
     "giant-mosquito": "The Giant Mosquito",
+    "attachment-workshop": "The Fork",
     "cellar-stairs": "Down the Stairs",
     pantry: "The Pantry",
     "wine-cellar": "The Wine Cellar",
@@ -2189,6 +2199,11 @@ const ENGLISH = {
       "A whole house of pebbles, and you tore it down! Without a permit. I kept the best stones. Pollen for better weapons?",
     whine:
       "Shh! Do you hear the thin whine in the dark? Next to her, nobody can sleep. Take all that you need, and bring us some quiet!",
+    top: "Wait here, my eyes must get used to the dark! I found two attachments for your barrel in the toolbox. One of them is a gift.",
+    clock:
+      "Tick, tock, quiet! The old clock stopped, and you won. Somebody left a bottle of sparkling wine here. Pollen for better weapons?",
+    head: "He had a crown, and then he had no head! I looked for it under the shelf. Now I wish I had not. Pollen?",
+    iron: "Do you hear it roll? That is the Iron Woodlouse. No stone goes through its iron. So make yours harder!",
   } satisfies Record<WorkshopGreeting, string>,
   workshopHint: "Buy an upgrade",
   /** The hints of a workshop that sells only spots, and of one that has nothing more to sell. */
@@ -2223,10 +2238,13 @@ const ENGLISH = {
     finale: "Finale drum",
     chili: "Chili coating",
     resin: "Resin coating",
+    fan: "Fan attachment",
+    crank: "Crank attachment",
     rocket: "Chestnut Rocket",
     silk: "Silk Bomb",
     berries: "Snowberries",
     balsam: "Touch-me-not",
+    cork: "Champagne Cork",
     "special-place": "Double holster",
     pouch: "Pollen pouch",
     acorn: "Acorn cap",
@@ -2239,6 +2257,8 @@ const ENGLISH = {
     nettle: "Nettle leaf",
     pearl: "River pearl",
     airbell: "Diving bell",
+    key: "Old key",
+    rubber: "Rubber ring",
     "talisman-place": "Third loop",
     spot: "A spot",
   } satisfies Record<WorkbenchItem, string>,
@@ -2263,12 +2283,16 @@ const ENGLISH = {
       "Each stone sets the enemy on fire: it burns on, also through its shell. A boss does not burn. Strong against shells and tough enemies.",
     resin:
       "Each stone splashes: the enemies near the hit stick, get slower, and take 30 % more damage. A boss does not stick. Strong against crowds and divers.",
+    fan: "Each shot also throws two small stones to the sides, with 30 % of the damage each. They cost no rounds. Strong against wide waves and swarms.",
+    crank:
+      "Hold the fire: your gun gets faster and faster, up to 30 % more shots after 1.5 seconds. In a pause, it slowly runs down. Strong against tough enemies and bosses.",
     rocket: "Flies straight up and bursts at the first enemy: much damage in a big circle.",
     silk: "Wraps all enemies in its net for 3 seconds. They do not move and do not attack. A boss tears the silk sooner.",
     berries:
       "A handful flies out in a wide fan. Each berry pops at the first enemy, or at the end of its way. Strong against swarms, weak against one tough enemy.",
     balsam:
       "Throw it in the way before the enemies come: 5 ripe pods wait there for 7 seconds. At the lightest touch, one bursts, and its seeds set off the next.",
+    cork: "Pop! It bounces off enemies and walls like a pinball: up to 8 hits. After each one, it looks for the next enemy. At the end, it bursts into foam.",
     "special-place":
       "Carry two special weapons, each with its own charges. The mouse wheel or the key E changes between them.",
     pouch: "Each level that you win gives you 15 % more pollen.",
@@ -2289,6 +2313,9 @@ const ENGLISH = {
       "Each 8th shot is a shining pearl: it hits with 2.5 times the damage. A double shot counts as one shot, and both of its stones are pearls.",
     airbell:
       "A bubble of air, as the water spider makes one. After a hit, it protects you twice as long. Then it bursts and clears away the shots near you.",
+    key: "It opens the good drawer: everything in the workshops costs you 10 % less.",
+    rubber:
+      "The seal of a jam jar. A stone that misses everything bounces back once from the top or from a side, with half of its damage.",
     "talisman-place": "A third loop on your belt: wear three talismans at a time.",
     spot: "One more spot on your wing covers: one more life. Your spots stay from level to level.",
   } satisfies Record<WorkbenchItem, string>,
@@ -2323,6 +2350,14 @@ const ENGLISH = {
       "The splash gets wider, and sticky enemies take 90 % more damage.",
       "The splash gets even wider, and sticky enemies take 180 % more damage.",
     ],
+    fan: [
+      "The two small stones hit with 40 % of the damage each.",
+      "The two small stones hit with 50 % of the damage each.",
+    ],
+    crank: [
+      "At full speed, your gun shoots 45 % more stones.",
+      "At full speed, your gun shoots 60 % more stones.",
+    ],
   } satisfies Record<ForkWay, [string, string]>,
   /**
    * What Seven has now, and what the next step gives (the user, 2026-12-14: he did not see what he had before). Each text is
@@ -2355,6 +2390,12 @@ const ENGLISH = {
       "sticky: 90 % more, wider splash",
       "sticky: 180 % more, wider splash",
     ],
+    fan: [
+      "2 side stones, 30 % damage each",
+      "2 side stones, 40 % damage each",
+      "2 side stones, 50 % damage each",
+    ],
+    crank: ["up to 30 % more shots", "up to 45 % more shots", "up to 60 % more shots"],
   } satisfies Record<ForkWay, [string, string, string]>,
   /** `more`: the percent on top of the plain damage or size. */
   strengthValue: (more: number) => `+${String(more)} % damage`,
@@ -2368,11 +2409,12 @@ const ENGLISH = {
     berries: (more: number, size: number) =>
       `+${String(more)} % damage, circles +${String(size)} %`,
     balsam: (more: number, size: number) => `+${String(more)} % damage, circles +${String(size)} %`,
+    cork: (more: number, size: number) => `+${String(more)} % damage, foam +${String(size)} %`,
   } satisfies Record<SpecialWeapon, (more: number, size: number, seconds: number) => string>,
   /** The marks on the tag of a thing: its price, what Seven lacks, and why there is nothing to buy. */
   pollenPrice: (pollen: number) => `${String(pollen)} pollen`,
   pollenMissing: (pollen: number) => `${String(pollen)} too few`,
-  moreLater: "In the next chapter",
+  moreLater: "Comes later",
   fullyUpgraded: "Highest step",
   owned: "Yours",
   spotsFull: "All spots",
@@ -2401,9 +2443,16 @@ const ENGLISH = {
   wornSpecials: (names: string[]) => `Special weapon: ${names.join(", ")}`,
   wornTalismans: (names: string[], places: number) =>
     `Talismans: ${names.length === 0 ? "none" : names.join(", ")} (${String(names.length)} of ${String(places)} in use)`,
-  /** At the fork of the coating: it comes on top of the stones that Seven uses. */
-  forkOnTop: (name: string) =>
-    `You keep your ${name.toLowerCase()}. The coating comes on top of them.`,
+  /**
+   * At a fork of a part that comes on top of another one, with the name of the way that Seven uses there: the coating on the
+   * stones, the attachment on the barrel.
+   */
+  forkOnTop: {
+    coating: (name: string) =>
+      `You keep your ${name.toLowerCase()}. The coating comes on top of them.`,
+    top: (name: string) =>
+      `You keep your ${name.toLowerCase()}. The attachment comes on top of it.`,
+  } satisfies Record<ForkOnTop, (name: string) => string>,
   /** The ways of the forks where they lie near to each other: in the gear, and in the workshops of chapter 4. */
   wayShortNames: {
     pierce: "Piercing",
@@ -2414,6 +2463,8 @@ const ENGLISH = {
     finale: "Finale",
     chili: "Chili",
     resin: "Resin",
+    fan: "Fan",
+    crank: "Crank",
   } satisfies Record<ForkWay, string>,
   /** The parts of the Seed Spitter with a fork: the names of the trays on the bench. One way of each part works. */
   weaponPartNames: {
@@ -2421,7 +2472,10 @@ const ENGLISH = {
     barrel: "Barrel",
     drum: "Drum",
     coating: "Coating",
+    top: "Attachment",
   } satisfies Record<ForkId, string>,
+  /** The label of the two things beside the trays: they are no choice, Seven can buy both. */
+  bothWork: "Both work",
   /** The coin between the two ways of a fork that Seven owns, and the rule for a way that he does not use. */
   swapWay: (name: string) => `Change to: ${name}`,
   oneOfTwo: (name: string) => `Only one at a time: it replaces ${name}.`,
@@ -2520,7 +2574,7 @@ const ENGLISH = {
   /** The pollen that Seven has, at the jar of the workshop. */
   pollenOwned: (pollen: number) => `Your pollen: ${String(pollen)}`,
   /** The map after the last level. */
-  campaignDone: "Chapter 4 complete! Chapter 5 comes soon.",
+  campaignDone: "Chapter 5 complete! Chapter 6 comes soon.",
   /** The end of a won level of the campaign. */
   levelWon: "Level cleared!",
   /** The title after the last level of a part in one journey. */
@@ -2614,6 +2668,7 @@ const GERMAN: Texts = {
     silk: "Seidenbombe",
     berries: "Knallerbsen",
     balsam: "Springkraut",
+    cork: "Sektkorken",
   },
   enemies: "Gegner",
   waves: "Wellen",
@@ -3055,6 +3110,10 @@ const GERMAN: Texts = {
     centipedeRun: "Riesen-Hundertfüßer rennt",
     centipedeBite: "Giftklauen schlagen zu",
     centipedeBurst: "Riesen-Hundertfüßer bricht hervor",
+    corkShot: "Sektkorken knallt",
+    corkBounce: "Korken prallt ab",
+    corkFoam: "Korken platzt in Schaum",
+    rubberBounce: "Kern prallt zurück",
     cellarSpiderLower: "Zitterspinne kommt herab",
     cellarSpiderStride: "Zitterspinne stelzt",
     cellarSpiderWhirl: "Zitterspinne wirbelt",
@@ -3695,6 +3754,10 @@ const GERMAN: Texts = {
     centipedeBite:
       "Der Ring des Riesen-Hundertfüßers ist zu, und seine Giftklauen schlagen zusammen.",
     centipedeBurst: "Der Riesen-Hundertfüßer bricht aus dem Laub hervor.",
+    corkShot: "Seven schießt den Sektkorken ab.",
+    corkBounce: "Der Sektkorken prallt von einem Gegner oder vom Rand des Feldes ab.",
+    corkFoam: "Der Sektkorken platzt am Ende in Schaum.",
+    rubberBounce: "Der Gummiring schickt einen Kern zurück, der nichts getroffen hat.",
     cellarSpiderLower: "Eine Zitterspinne lässt sich an ihrem Faden vom Gewölbe herab.",
     cellarSpiderStride: "Eine Zitterspinne stelzt auf ihren langen Beinen an einen anderen Platz.",
     cellarSpiderWhirl: "Ein Stein trifft eine Zitterspinne: Sie wirbelt, und Steine prallen ab.",
@@ -4665,6 +4728,7 @@ const GERMAN: Texts = {
     "black-water": "Das schwarze Wasser",
     "mosquito-workshop": "Werkstatt",
     "giant-mosquito": "Die Riesenmücke",
+    "attachment-workshop": "Die Gabelung",
     "cellar-stairs": "Die Kellertreppe",
     pantry: "Die Vorratskammer",
     "wine-cellar": "Der Weinkeller",
@@ -4708,6 +4772,11 @@ const GERMAN: Texts = {
       "Ein ganzes Haus aus Kieseln, und du hast es abgerissen! Ohne Genehmigung. Die besten Steine habe ich aufgehoben. Pollen?",
     whine:
       "Pst! Hörst du das feine Sirren im Dunkeln? Neben der kann keiner schlafen. Nimm, was du brauchst, und sorg für Ruhe!",
+    top: "Warte, meine Augen müssen sich erst an das Dunkel gewöhnen! Im Werkzeugkasten lagen zwei Aufsätze für deinen Lauf. Einen schenke ich dir.",
+    clock:
+      "Tick, tack, Ruhe! Die alte Uhr steht still, und du hast gewonnen. Hier hat jemand eine Flasche Sekt vergessen. Pollen gegen bessere Waffen?",
+    head: "Erst hatte er eine Krone, dann keinen Kopf mehr! Ich habe ihn unter dem Regal gesucht. Hätte ich das bloß gelassen. Pollen?",
+    iron: "Hörst du es rollen? Das ist die Eiserne Assel. Durch ihr Eisen kommt kein Kern. Also mach deine härter!",
   },
   workshopHint: "Kauf ein Upgrade",
   workshopSpotHint: "Kauf einen Lebenspunkt",
@@ -4733,10 +4802,13 @@ const GERMAN: Texts = {
     finale: "Finale-Trommel",
     chili: "Chili-Überzug",
     resin: "Harz-Überzug",
+    fan: "Fächer-Aufsatz",
+    crank: "Kurbel-Aufsatz",
     rocket: "Kastanien-Rakete",
     silk: "Seidenbombe",
     berries: "Knallerbsen",
     balsam: "Springkraut",
+    cork: "Sektkorken",
     "special-place": "Doppelholster",
     pouch: "Pollenbeutel",
     acorn: "Eichelhut",
@@ -4749,6 +4821,8 @@ const GERMAN: Texts = {
     nettle: "Brennnessel",
     pearl: "Flussperle",
     airbell: "Taucherglocke",
+    key: "Alter Schlüssel",
+    rubber: "Gummiring",
     "talisman-place": "Dritte Schlaufe",
     spot: "Ein Lebenspunkt",
   },
@@ -4773,12 +4847,16 @@ const GERMAN: Texts = {
       "Jeder Kern setzt den Gegner in Brand: Er brennt weiter, auch durch seinen Panzer. Ein Boss brennt nicht. Stark gegen Panzer und zähe Gegner.",
     resin:
       "Jeder Kern spritzt: Die Gegner um den Treffer kleben, werden langsam und nehmen 30 % mehr Schaden. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
+    fan: "Jeder Schuss wirft auch zwei kleine Kerne zur Seite, mit je 30 % des Schadens. Sie kosten keinen Schuss. Stark gegen breite Wellen und Schwärme.",
+    crank:
+      "Halte das Feuer: Dein Kernspucker wird immer schneller, bis zu 30 % mehr Schüsse nach 1,5 Sekunden. In einer Pause läuft die Kurbel langsam aus. Stark gegen zähe Gegner und Bosse.",
     rocket: "Fliegt geradeaus und platzt am ersten Gegner: viel Schaden in einem großen Kreis.",
     silk: "Wickelt alle Gegner in ihrem Netz 3 Sekunden lang ein. Sie bewegen sich nicht und greifen nicht an. Ein Boss zerreißt die Seide früher.",
     berries:
       "Eine Handvoll fliegt in einem breiten Fächer. Jede Beere platzt am ersten Gegner oder am Ende ihres Wegs. Stark gegen Schwärme, schwach gegen einen zähen Gegner.",
     balsam:
       "Wirf es in den Weg, bevor die Gegner kommen: 5 reife Schoten warten dort 7 Sekunden. Bei der kleinsten Berührung platzt eine, und ihre Samen zünden die nächste.",
+    cork: "Plopp! Er prallt von Gegnern und Wänden ab wie eine Flipperkugel: bis zu 8 Treffer. Nach jedem sucht er den nächsten Gegner. Am Ende platzt er in Schaum.",
     "special-place":
       "Trage zwei Spezialwaffen, jede mit eigenen Ladungen. Mit dem Mausrad oder der Taste E wechselst du.",
     pouch: "Jedes gewonnene Level gibt dir 15 % mehr Pollen.",
@@ -4799,6 +4877,9 @@ const GERMAN: Texts = {
       "Jeder 8. Schuss ist eine schimmernde Perle: Sie trifft mit 2,5-fachem Schaden. Ein Doppelschuss zählt als ein Schuss, und beide Kerne sind Perlen.",
     airbell:
       "Eine Luftblase, wie die Wasserspinne sie baut. Nach einem Treffer schützt sie dich doppelt so lange. Dann platzt sie und fegt die Schüsse um dich weg.",
+    key: "Er öffnet die gute Schublade: In den Werkstätten kostet dich alles 10 % weniger.",
+    rubber:
+      "Der Gummi vom Einmachglas. Ein Kern, der alles verfehlt, prallt einmal vom oberen Rand oder von der Seite zurück, mit halbem Schaden.",
     "talisman-place": "Eine dritte Schlaufe an deinem Gürtel: Trage drei Talismane gleichzeitig.",
     spot: "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Lebenspunkte bleiben von Level zu Level.",
   },
@@ -4831,6 +4912,14 @@ const GERMAN: Texts = {
     resin: [
       "Das Harz spritzt weiter, und klebrige Gegner nehmen 90 % mehr Schaden.",
       "Das Harz spritzt noch weiter, und klebrige Gegner nehmen 180 % mehr Schaden.",
+    ],
+    fan: [
+      "Die zwei kleinen Kerne treffen mit je 40 % des Schadens.",
+      "Die zwei kleinen Kerne treffen mit je 50 % des Schadens.",
+    ],
+    crank: [
+      "Mit vollem Schwung schießt dein Kernspucker 45 % mehr Kerne.",
+      "Mit vollem Schwung schießt dein Kernspucker 60 % mehr Kerne.",
     ],
   },
   stepNow: "Jetzt",
@@ -4868,6 +4957,12 @@ const GERMAN: Texts = {
       "klebrig: 90 % mehr, spritzt weiter",
       "klebrig: 180 % mehr, spritzt weiter",
     ],
+    fan: [
+      "2 Seitenkerne mit je 30 % Schaden",
+      "2 Seitenkerne mit je 40 % Schaden",
+      "2 Seitenkerne mit je 50 % Schaden",
+    ],
+    crank: ["bis zu 30 % mehr Schüsse", "bis zu 45 % mehr Schüsse", "bis zu 60 % mehr Schüsse"],
   },
   strengthValue: (more) => `+${String(more)} % Schaden`,
   chargesValue: (charges) => `${String(charges)} Ladungen in jedem Level`,
@@ -4878,10 +4973,11 @@ const GERMAN: Texts = {
       `${String(Math.round(seconds * 10) / 10).replace(".", ",")} s in der Seide, Netz +${String(size)} %`,
     berries: (more, size) => `+${String(more)} % Schaden, Kreise +${String(size)} %`,
     balsam: (more, size) => `+${String(more)} % Schaden, Kreise +${String(size)} %`,
+    cork: (more, size) => `+${String(more)} % Schaden, Schaum +${String(size)} %`,
   },
   pollenPrice: (pollen) => `${String(pollen)} Pollen`,
   pollenMissing: (pollen) => `Dir fehlen ${String(pollen)}`,
-  moreLater: "Im nächsten Kapitel",
+  moreLater: "Kommt später",
   fullyUpgraded: "Höchste Stufe",
   owned: "Gehört dir",
   spotsFull: "Du hast alle",
@@ -4902,7 +4998,11 @@ const GERMAN: Texts = {
   wornSpecials: (names) => `Spezialwaffe: ${names.join(", ")}`,
   wornTalismans: (names, places) =>
     `Talismane: ${names.length === 0 ? "keiner" : names.join(", ")} (${String(names.length)} von ${String(places)} im Einsatz)`,
-  forkOnTop: (name) => `Deine ${name} bleiben. Der Überzug kommt oben drauf.`,
+  forkOnTop: {
+    coating: (name) => `Deine ${name} bleiben. Der Überzug kommt oben drauf.`,
+    top: (name) =>
+      `Dein ${name.replace(/^Langer/, "langer")} bleibt. Der Aufsatz kommt oben drauf.`,
+  },
   wayShortNames: {
     pierce: "Durchschlag",
     split: "Splitter",
@@ -4912,8 +5012,17 @@ const GERMAN: Texts = {
     finale: "Finale",
     chili: "Chili",
     resin: "Harz",
+    fan: "Fächer",
+    crank: "Kurbel",
   },
-  weaponPartNames: { stones: "Kerne", barrel: "Lauf", drum: "Trommel", coating: "Überzug" },
+  weaponPartNames: {
+    stones: "Kerne",
+    barrel: "Lauf",
+    drum: "Trommel",
+    coating: "Überzug",
+    top: "Aufsatz",
+  },
+  bothWork: "Beides wirkt",
   swapWay: (name) => `Wechseln zu: ${name}`,
   oneOfTwo: (name) => `Nur eins zur gleichen Zeit: ersetzt ${name}.`,
   gear: "Ausrüstung",
@@ -4999,7 +5108,7 @@ const GERMAN: Texts = {
   levelLabel: (number, name, cleared, full) =>
     `Level ${String(number)}: ${name}${full ? " (geschafft, alle Pollen)" : cleared ? " (geschafft)" : ""}`,
   pollenOwned: (pollen) => `Deine Pollen: ${String(pollen)}`,
-  campaignDone: "Kapitel 4 geschafft! Kapitel 5 kommt bald.",
+  campaignDone: "Kapitel 5 geschafft! Kapitel 6 kommt bald.",
   levelWon: "Level geschafft!",
   partCleared: {
     tutorial: "Tutorial geschafft!",
