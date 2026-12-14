@@ -583,7 +583,7 @@ export function readOptions(search: string): GameOptions {
   const boss = query.get("boss");
   if (boss !== null && isOneOf(BOSS_CHOICES, boss)) options.boss = boss;
   const hazard = query.get("hazard");
-  if (hazard !== null && hazard !== "rain" && isOneOf(HAZARDS, hazard)) options.hazard = hazard;
+  if (hazard !== null && isOneOf(HAZARDS, hazard) && hazard !== "rain") options.hazard = hazard;
   const campaign = query.get("campaign");
   if (campaign === "all" || (campaign !== null && isOneOf(LEVEL_IDS, campaign)))
     options.campaign = campaign;

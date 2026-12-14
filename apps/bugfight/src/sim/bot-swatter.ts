@@ -1,7 +1,7 @@
 import { POPCORN } from "../content/popcorn.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { secondsLeft } from "./popcorn.ts";
+import { kernelHeight, secondsLeft } from "./popcorn.ts";
 import type { Enemy, GameState, Kernel, SwatNow } from "./state.ts";
 import {
   fullestFood,
@@ -103,7 +103,10 @@ export function fightSwatter(state: GameState): Point | undefined {
 /** The most urgent kernel, alone in a list. An empty list in other levels. */
 export function kernelToShoot({ player, enemies }: GameState): Enemy[] {
   const kernels = enemies
-    .filter((enemy): enemy is Kernel => enemy.kind === "kernel" && enemy.y > player.y + 50)
+    .filter(
+      (enemy): enemy is Kernel =>
+        enemy.kind === "kernel" && enemy.y > player.y + 50 && kernelHeight(enemy) === 0,
+    )
     .map((kernel) => ({
       kernel,
       // The giant one needs many stones: it counts early. A near one is faster to reach.

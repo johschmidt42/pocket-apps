@@ -40,7 +40,7 @@ import { rollBodyOf } from "../sim/rollers.ts";
 import { lazyfly } from "../models/lazyfly.ts";
 import { kernel } from "../models/kernel.ts";
 import { KERNEL, KERNEL_SIZES } from "../content/popcorn.ts";
-import { isSplitting, kernelBodyOf } from "../sim/popcorn.ts";
+import { isSplitting, kernelBodyOf, kernelHeight } from "../sim/popcorn.ts";
 import { anglesOf } from "../sim/roll-turn.ts";
 import { thiefWarning } from "../sim/egg-thieves.ts";
 import { PUFFBALL } from "../content/puffballs.ts";
@@ -1657,7 +1657,9 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       colors: [new Color("#b5351b"), new Color("#e8622a"), new Color("#4a1a12")],
       size: 5,
     },
-    size: (enemy) => kernelBodyOf(enemy.size).radius / KERNEL.radius,
+    // It jumps up to the camera out of the pan.
+    size: (enemy) =>
+      (kernelBodyOf(enemy.size).radius / KERNEL.radius) * (1 + 0.8 * kernelHeight(enemy)),
   },
 };
 

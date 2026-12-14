@@ -84,7 +84,7 @@ export const SWATTER = {
     { at: 49.7, tool: "green", move: "sweep", aim: "seven", follow: 1, lock: 0.7, turn: RIGHT },
     { at: 53.6, tool: "red", move: "last", aim: "seven", follow: 2.3, lock: 1.15, turn: UP + 0.25 },
   ] satisfies Swat[],
-  /** 42 flies: they come in groups of four to six, so that there are always some on the food. */
+  /** 50 flies: they come in groups of four to six, so that there are always some on the food. */
   flies: [
     { at: 0.2, food: 0, count: 5 },
     { at: 4.4, food: 3, count: 4 },
@@ -115,7 +115,7 @@ export const SWATTER = {
   /** The shadow follows its aim: each second this many times its way, with at most this speed. */
   chase: { rate: 3.4, speed: 900 },
   /** The hand of the person is not steady: the shadow sways this much. */
-  sway: { x: 70, y: 46, perSecond: 0.33 },
+  sway: { x: 100, y: 84, perSecond: 0.33 },
   /** The place from which a shadow comes is this far out. */
   fromOut: 1000,
   slam: {

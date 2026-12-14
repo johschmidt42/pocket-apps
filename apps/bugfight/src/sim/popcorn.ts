@@ -117,6 +117,14 @@ export function kernelPlace(
   };
 }
 
+/** The height of a kernel that jumps out of the pan, from 0 to 1. Over 0, no weapon and no burst reaches it. */
+export function kernelHeight({ way, from }: Pick<Kernel, "way" | "from">): number {
+  const { hop, pan } = POPCORN;
+  // The pieces of a kernel that split start in the air of the field: they do not jump.
+  if (way >= hop || from.y < pan.y - 60) return 0;
+  return Math.sin((Math.max(way, 0.001) / hop) * Math.PI);
+}
+
 /** True while a kernel blinks: it splits soon. */
 export function isSplitting({ size, way }: Kernel): boolean {
   const { part, warn } = POPCORN.split;
@@ -293,7 +301,8 @@ function tellBurst(state: GameState, one: PopBurst, events: SimEvent[]): void {
 function popNear(state: GameState, one: PopBurst, events: SimEvent[]): void {
   const reach = burstReach(one);
   state.enemies = state.enemies.filter((enemy) => {
-    if (enemy.kind !== "kernel" || one.hit.includes(enemy.id)) return true;
+    if (enemy.kind !== "kernel" || one.hit.includes(enemy.id) || kernelHeight(enemy) > 0)
+      return true;
     const { radius } = kernelBodyOf(enemy.size);
     if (Math.hypot(enemy.x - one.x, enemy.y - one.y) > reach + radius * 0.6) return true;
     one.hit.push(enemy.id);
@@ -347,14 +356,14 @@ function piecesOf(state: GameState, kernel: Kernel): Kernel[] {
 function land(state: GameState, { x, y, size }: Kernel, events: SimEvent[]): void {
   const { muffins } = state.attacks.kernel;
   const reach = size === "giant" ? POPCORN.giantReach : POPCORN.muffinRadius;
-  let burnt = false;
-  POPCORN.muffins.forEach((place, index) => {
-    if (muffins[index] !== "fresh" || Math.abs(place.x - x) > reach) return;
+  const burnt = POPCORN.muffins.flatMap((place, index) =>
+    muffins[index] === "fresh" && Math.abs(place.x - x) <= reach ? [{ place, index }] : [],
+  );
+  for (const { place, index } of burnt) {
     muffins[index] = "burnt";
-    burnt = true;
     events.push({ type: "muffin-burnt", x: place.x, y: place.y });
-  });
-  if (!burnt) events.push({ type: "kernel-out", x, y });
+  }
+  if (burnt.length === 0) events.push({ type: "kernel-out", x, y });
 }
 
 /** The end: after a short rest, one fresh muffin after the other gives its pollen. It flies to Seven. */

@@ -2142,6 +2142,8 @@ export type Attacks = {
     nextFlies: number;
     nextSwat: number;
     swats: SwatNow[];
+    /** A stroke hit Seven: the next one leaves him alone and goes to the flies. */
+    spare: boolean;
     toCome: number;
     brokenTicks: number | null;
   };

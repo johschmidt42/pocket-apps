@@ -44,7 +44,14 @@ function row(
   goals: readonly KernelStart["to"][],
   size: KernelSize = "small",
 ): KernelStart[] {
-  return goals.map((to, index) => ({ at: at + index * gap, size, to, beside: 0, fly }));
+  // A kernel to the middle muffin falls beside its middle: Seven starts there, and it does not hit him at once.
+  return goals.map((to, index) => ({
+    at: at + index * gap,
+    size,
+    to,
+    beside: to === 2 ? 46 : 0,
+    fly,
+  }));
 }
 
 /** A bunch: `count` kernels close together to one goal. One good shot pops all of them. */
@@ -72,7 +79,7 @@ const ROUNDS: readonly { rattle: number; kernels: readonly KernelStart[] }[] = [
       ...row(14.2, 1.1, 5.6, [3, 0]),
       ...bunch(16.6, 2, 4, 5.8),
       ...row(18.4, 1.4, 5.8, [1, 3], "split"),
-      ...row(21, 0.9, 5.2, ["seven", 4]),
+      ...row(21, 0.9, 5.2, [0, 4]),
     ],
   },
   // Two bunches at a time, and the first big one.
@@ -90,26 +97,26 @@ const ROUNDS: readonly { rattle: number; kernels: readonly KernelStart[] }[] = [
   {
     rattle: 41,
     kernels: [
-      ...row(41.8, 0.35, 4.2, [0, 1, 2, 3, 4]),
-      ...row(44, 0.6, 4.4, [1, 3], "split"),
-      ...row(45.2, 0, 6, [0], "big"),
-      ...row(45.4, 0.8, 4.2, ["seven", "seven"]),
-      ...bunch(46.8, 4, 5, 4.8),
-      ...row(48, 0.4, 4.2, [2, 1]),
+      ...row(41.8, 0.45, 5, [0, 1, 2, 3, 4]),
+      ...row(44.4, 0.8, 5.2, [1, 3], "split"),
+      ...row(45.6, 0, 6.6, [0], "big"),
+      ...row(46.6, 1, 4.8, ["seven", 3]),
+      ...bunch(47.4, 4, 5, 5.4),
+      ...row(49.2, 1, 5, [2, 1]),
     ],
   },
   // The finale: the pan boils over. In the middle of it, the giant kernel comes.
   {
-    rattle: 53.4,
+    rattle: 54,
     kernels: [
-      ...bunch(54.4, 0, 5, 5),
-      ...bunch(54.8, 4, 5, 5),
-      ...row(55.6, 0.3, 5, [1, 3, 2], "split"),
-      ...row(57, 0, 9, [2], "giant"),
-      ...bunch(57.4, 1, 6, 5.2),
-      ...bunch(58, 3, 6, 5.2),
-      ...row(59.4, 0.25, 4.8, ["seven", 0, 4, 1, 3]),
-      ...row(60.8, 0.4, 4.8, [0, 4], "split"),
+      ...bunch(55, 0, 5, 5.4),
+      ...bunch(55.6, 4, 5, 5.4),
+      ...row(56.8, 0, 5.8, [2], "split"),
+      ...row(57.6, 0, 8.4, [2], "giant"),
+      ...bunch(58.4, 1, 6, 5.4),
+      ...bunch(59.2, 3, 6, 5.4),
+      ...row(60.6, 0.6, 5.4, ["seven", 0, 4]),
+      ...row(62.6, 1, 5.8, [1, 3], "split"),
     ],
   },
 ];
@@ -120,15 +127,20 @@ export const POPCORN = {
   /** The middle of the pan, and the part of it out of which the kernels jump. */
   pan: { x: 0, y: 402, radius: 148, mouth: 92 },
   /** The muffins, from the left. A kernel burns a muffin when it lands this near to its middle. */
-  muffins: [-600, -300, 0, 300, 600].map((x, index) => ({ x, y: index % 2 === 0 ? -384 : -372 })),
+  muffins: [-480, -240, 0, 240, 480].map((x, index) => ({ x, y: index % 2 === 0 ? -384 : -372 })),
   muffinRadius: 62,
   /** The kernels fly a curve: first to the side, then they fall faster and faster. This far over the pan, it turns. */
   bow: { up: 26, out: 1.06 },
+  /**
+   * In this first part of its flight, a kernel is high over the cloth: it jumps out of the pan to its side, larger in the
+   * picture, and no weapon reaches it. Without this, Seven under the pan pops all kernels before the player sees a chain.
+   */
+  hop: 0.2,
   sizes: {
     small: { radius: 20, target: 27, hitPoints: 5, burst: 105 },
     split: { radius: 25, target: 31, hitPoints: 5, burst: 130 },
-    big: { radius: 42, target: 46, hitPoints: 110, burst: 190 },
-    giant: { radius: 78, target: 80, hitPoints: 520, burst: 1500 },
+    big: { radius: 42, target: 46, hitPoints: 100, burst: 190 },
+    giant: { radius: 78, target: 80, hitPoints: 400, burst: 1500 },
   } satisfies Record<KernelSize, KernelBody>,
   /** A kernel that splits does so in this part of its flight. It blinks for `warn` of it before. */
   split: { part: 0.5, warn: 0.12, pieces: 3 },
@@ -137,11 +149,11 @@ export const POPCORN = {
   /** The burst of another kernel takes this from a big one. */
   burstDamage: 45,
   /** The giant kernel also burns the muffins beside its goal, up to this distance. */
-  giantReach: 340,
+  giantReach: 300,
   /** A kernel that hit Seven pops. This near to him, it counts. */
   sevenReach: 30,
   /** Each further kernel of a chain gives so many grains, but the fresh muffins keep their pollen. */
-  pollen: { chain: 1, muffin: 8 },
+  pollen: { chain: 1, muffin: 9 },
   /** A chain of so many kernels is a big one: the words show for `wordSeconds`. */
   bigChain: 6,
   wordSeconds: 1.8,
@@ -158,4 +170,4 @@ export const KERNEL = {
 };
 
 /** All pollen of the level: half of it is in the muffins, half of it in the chains. */
-export const POPCORN_POLLEN = 80;
+export const POPCORN_POLLEN = 90;

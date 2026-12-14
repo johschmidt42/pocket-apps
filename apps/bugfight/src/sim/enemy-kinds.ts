@@ -205,6 +205,7 @@ import {
   kernelDied,
   kernelsFly,
   moveKernel,
+  kernelHeight,
 } from "./popcorn.ts";
 import {
   addFlies,
@@ -1246,6 +1247,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     move: moveKernel,
     startAttacks: kernelsFly,
     onDeath: kernelDied,
+    hidden: (kernel) => kernelHeight(kernel) > 0,
     // A web of silk does not hold a glowing kernel: it must land.
     silkProof: () => true,
     lootless: true,

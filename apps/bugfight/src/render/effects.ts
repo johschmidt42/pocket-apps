@@ -22,6 +22,7 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createParticles, type Burst, type Particles } from "./particles.ts";
 import { SPECIAL_LOOKS } from "./special-looks.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
+import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { GLOW } from "./stage.ts";
@@ -1017,6 +1018,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isRollEvent(event)) {
           trauma = Math.max(trauma, rollEffects(event, particles));
+          continue;
+        }
+        if (isPicnicEvent(event)) {
+          trauma = Math.max(trauma, picnicEffects(event, particles));
           continue;
         }
         if (isCentipedeEvent(event)) {

@@ -32,7 +32,7 @@ export function addFlies(): void {
 
 /** The first state of the level: the first stroke and the first group of flies are next. */
 export function firstSwatterAttack(): GameState["attacks"]["lazyfly"] {
-  return { nextFlies: 0, nextSwat: 0, swats: [], toCome: 0, brokenTicks: null };
+  return { nextFlies: 0, nextSwat: 0, swats: [], spare: false, toCome: 0, brokenTicks: null };
 }
 
 /** The strokes that are over the field now. */
@@ -305,10 +305,15 @@ export function swatterSwings(
   const over = director.swats.filter((now) => !moveSwat(state, now, events));
   director.swats = director.swats.filter((now) => !over.includes(now));
   if (state.over !== null) return;
+  // The hit of this stroke on Seven counted in the tick before (`playerHits()`).
+  if (state.player.safeTicks > 0 && swatterHurts(state)) director.spare = true;
   const now = swatterSeconds(state);
   for (;;) {
-    const swat = group.swats[director.nextSwat];
-    if (swat === undefined || swat.at > now) break;
+    const next = group.swats[director.nextSwat];
+    if (next === undefined || next.at > now) break;
+    const spared = director.spare && next.aim === "seven" && next.move !== "last";
+    const swat: Swat = spared ? { ...next, aim: "flies" } : next;
+    if (spared) director.spare = false;
     director.swats.push(newSwat(state, swat, director.nextSwat, lastPlaceOf(state, swat.tool)));
     director.nextSwat += 1;
   }
