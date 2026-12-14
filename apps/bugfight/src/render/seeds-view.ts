@@ -100,6 +100,17 @@ const FRESH: Pick<Look, "halo" | "trail"> = {
   trail: { color: new Color("#7fd4ff"), length: 6.5, width: 1.5, opacity: 0.8 },
 };
 
+/**
+ * A stone that the rubber ring (a talisman) sent back: smaller, with a light blue glow and no flame. A red stone that comes down
+ * looks as a danger.
+ */
+const BACK: Pick<Look, "halo" | "trail" | "core"> = {
+  halo: { color: new Color("#8fdcff"), size: 4, opacity: 0.6 },
+  trail: { color: new Color("#7fd4ff"), length: 5, width: 1.3, opacity: 0.6 },
+  core: null,
+};
+const BACK_SIZE = 0.82;
+
 /** A river pearl (a talisman): a white ball with a wide cold shine, a bright spot and a short tail of light. */
 const PEARL: Look = {
   body: new Color("#f7f4ff").multiplyScalar(1.5),
@@ -124,11 +135,12 @@ function emberOf(heat: number): Pick<Look, "halo" | "trail"> {
 
 /**
  * The look of a stone: the color of its kind or of its coating, and what the drum and the river pearl add to it. The flame of
- * the chili stays, also behind a pearl.
+ * the chili stays, also behind a pearl, but not behind a stone that came back.
  */
-function lookOf({ kind, coat, finale, glow, pearl }: Seed): Look {
+function lookOf({ kind, coat, finale, glow, pearl, back }: Seed): Look {
   const plain = { body: SHAPES[kind].body, halo: null, trail: null, core: null, shine: false };
   const look: Look = coat === undefined ? plain : COATS[coat];
+  if (back === true) return { ...look, ...BACK };
   if (pearl === true) return { ...PEARL, trail: look.trail ?? PEARL.trail, core: look.core };
   if (finale) return { ...look, ...FINALE, trail: look.trail ?? FINALE.trail };
   if (glow === undefined) return look;
@@ -241,7 +253,7 @@ export function createSeedsView(): SeedsView {
         const look = lookOf(seed);
         const at = between(seed, alpha);
         picture.group.position.set(at.x, at.y, 0);
-        picture.group.scale.setScalar(seed.radius);
+        picture.group.scale.setScalar(seed.radius * (seed.back === true ? BACK_SIZE : 1));
         picture.group.rotation.z = -Math.atan2(seed.speedX, seed.speedY);
         // A river pearl is a ball: its shine covers the kind of the stone.
         const round = seed.pearl === true;

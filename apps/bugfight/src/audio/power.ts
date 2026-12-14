@@ -19,15 +19,27 @@ export function powerOf(level: number): number {
 export function powered(sound: Sound, power: number): Sound {
   if (power <= 0) return sound;
   const factor = 1 - DEEPER * power;
+  return atPitch({ ...sound, volume: sound.volume * 10 ** ((LOUDER * power) / 20) }, factor);
+}
+
+/** A sound that is `factor` times as high. */
+function atPitch(sound: Sound, factor: number): Sound {
   return {
     ...sound,
-    volume: sound.volume * 10 ** ((LOUDER * power) / 20),
     layers: sound.layers.map((layer): Layer =>
       layer.kind === "clip"
         ? { ...layer, rate: layer.rate * factor }
         : { ...layer, from: layer.from * factor, to: layer.to * factor },
     ),
   };
+}
+
+/** How much higher a shot sounds at the full speed of the crank: three half tones. */
+const HIGHER = 2 ** (3 / 12) - 1;
+
+/** A shot with the crank (from 0 to 1 of its speed): higher and higher. Without it, the shot stays as it is. */
+export function cranked(sound: Sound, crank: number): Sound {
+  return crank <= 0 ? sound : atPitch(sound, 1 + HIGHER * crank);
 }
 
 /** The bass under a shot: its volume grows with the power, from silence at level 1. */

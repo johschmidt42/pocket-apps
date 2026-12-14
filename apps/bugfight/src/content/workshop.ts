@@ -14,7 +14,7 @@ import {
   type WaySteps,
 } from "./forks.ts";
 import { gain, withPlace, type Slots } from "./slots.ts";
-import { NO_TALISMANS, TALISMAN_PRICES, TALISMANS, type Talisman } from "./talismans.ts";
+import { NO_TALISMANS, TALISMAN, TALISMAN_PRICES, TALISMANS, type Talisman } from "./talismans.ts";
 import { PLAYER } from "./tuning.ts";
 import {
   NO_UPGRADES,
@@ -81,7 +81,7 @@ export function shopOf(
 /** A workshop that sells only spots: the one of the tutorial (the user, 2026-12-12). */
 export const ONLY_SPOTS: PlannedStock = {
   upgrades: NO_UPGRADES,
-  waySteps: { stones: 0, barrel: 0, drum: 0, coating: 0 },
+  waySteps: { stones: 0, barrel: 0, drum: 0, coating: 0, top: 0 },
   specials: [],
   specialPlaces: 1,
   talismans: 0,
@@ -94,6 +94,7 @@ export const SPECIAL_PRICES: Record<SpecialWeapon, number> = {
   silk: 90,
   berries: 120,
   balsam: 120,
+  cork: 130,
 };
 
 /** The price of the second place for a special weapon (the user's wish of 2026-12-10: one more each 2 chapters). */
@@ -101,6 +102,18 @@ export const SPECIAL_PLACE_PRICE = 250;
 
 /** The price of the third place for a talisman, from chapter 3 on (the user's wish of 2026-12-13). */
 export const TALISMAN_PLACE_PRICE = 250;
+
+/**
+ * The price of a thing for Seven. With the old key (a talisman that he wears), all things in the workshops cost 10 % less: the
+ * steps, the second ways, the talismans, the spots and the paint. The key itself costs its full price: he wears it only after
+ * he bought it.
+ */
+export function priceFor(
+  { talismans }: Pick<CampaignProgress, "talismans">,
+  price: number,
+): number {
+  return talismans.worn.includes("key") ? Math.round(price * TALISMAN.key.part) : price;
+}
 
 /** A thing on the workbench: each thing that a workshop sells, and each thing that Seven can wear. */
 export type WorkbenchItem =
@@ -140,11 +153,10 @@ export function openForkIn({ fork }: { fork?: Fork }, { ways }: CampaignProgress
 /** All offers of a workshop, in the order of the workbench: also the things that Seven cannot buy now. */
 export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
   const { pollen, upgrades, ways, specials, talismans, spots } = progress;
-  const priced = (price: number): OfferState => ({
-    kind: "price",
-    price,
-    missing: Math.max(price - pollen, 0),
-  });
+  const priced = (full: number): OfferState => {
+    const price = priceFor(progress, full);
+    return { kind: "price", price, missing: Math.max(price - pollen, 0) };
+  };
   /** A thing with steps: the price of the next one, or the mark that there is none here. */
   const stepped = (item: WorkbenchItem, steps: Steps, price: number | undefined): Offer => ({
     item,
@@ -183,7 +195,7 @@ export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
     fork.ways.map((way): Offer => {
       const has = ways[way] ?? 0;
       const steps = { has, here: stock.waySteps[fork.id], all: WAY_STEPS };
-      return stepped(way, steps, has === 0 ? WAY_PRICE : WAY_STEP_PRICES[has - 1]);
+      return stepped(way, steps, has === 0 ? WAY_PRICE : WAY_STEP_PRICES[fork.id][has - 1]);
     }),
   );
 

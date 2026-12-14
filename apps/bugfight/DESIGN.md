@@ -1146,7 +1146,7 @@ The workshops of chapter 4 sell a coating for the stones, one more step of the s
 
 **The coating of the stones** (`COATING_FORK`). Seven dips his stones into something: chili oil or the resin of a pine. The coating goes on top of the stones that he uses (the user, 2026-12-14: an addition to the choice that he made, not a new one). At first, the new way replaced the piercing or the splitting stones. Then a player gave up a way with three steps for a way with one step.
 
-- **Two layers.** `forks.core` is the kind of the stones ("plain", "pierce" or "split"), and `forks.coat` is their coating ("none", "chili" or "resin"). For the player, the weapon still has three parts: stones, barrel and drum. The coating is the second layer of the stones. A later chapter can add a second layer to the barrel or the drum in the same way: a fork with its own field, and `baseOf()` in `src/content/forks.ts` says which fork is under it.
+- **Two layers.** `forks.core` is the kind of the stones ("plain", "pierce" or "split"), and `forks.coat` is their coating ("none", "chili" or "resin"). For the player, the weapon still has three parts: stones, barrel and drum. The coating is the second layer of the stones. A later chapter can add a second layer to the barrel or the drum in the same way: a fork with its own field, and `underOf()` in `src/content/forks.ts` says what is under it. Chapter 5 does this for the barrel.
 - **The steps.** Each coating has its own three steps. The second coating costs 250 pollen, as each second way. The player keeps both, and changes on the map for free. The fork counts as passed when he owns one of the coatings.
 - **The chili** sets each enemy on fire that a stone hits. The fire does 120 %, 155 % or 190 % of the damage of the stone in 1.5 seconds (step 1, 2 or 3), also through armor. From the step 2 on, the fire of a dead enemy jumps to the nearest enemies in 210 units: to one enemy, with the step 3 to two. A fire that jumped can jump again.
 - **The resin** sticks each enemy that a stone hits for 2 seconds: it moves and attacks with 50 % of its speed. The resin splashes on the enemies in 80, 120 or 170 units, and they stick for 2 seconds too. A sticky enemy takes 130 %, 190 % or 280 % of the damage of a stone.
@@ -1208,6 +1208,55 @@ In whole levels, the bot is as fast with the pods (1406 seconds) as with the ber
 **The data file.** The coating is a new field, `forks.coat`. Thus the data file has the schema version 12, with a migration (`src/migrations/to-v12.ts`): an old file gets the coating "none". A file of version 11 could contain the chili or the resin as the kind of the stones, but no workshop sold them. The migration makes such a way the coating of the piercing or the splitting stones that the player owns. The other new things are only new names in lists.
 
 **Logic:** `src/sim/core-effects.ts` (the fire and the resin), `src/sim/pods.ts`, `src/sim/airbell.ts` and `src/sim/seeds.ts` (the pearls). Pictures: `src/render/balsam-look.ts`, `src/render/pods-view.ts`, `src/render/resin-view.ts`, `src/render/talismans-view.ts` and `src/render/shop-effects.ts`. The new events have their own sounds. To test a way, use `?campaign=<level>&core=pierce&coat=chili&steps=3`. The old address `?core=chili` gives plain stones with this coating. To test the pods, add `&special=balsam`.
+
+### The things of the workshops of chapter 5 (2026-12-14)
+
+The workshops of chapter 5 sell an attachment for the barrel, the last steps of the coating and of the drum, a fifth special weapon and two new talismans. `STOCKS_OF_CHAPTER_5` in `src/content/campaign.ts` has one stock for each of the four workshops. Each one has something new. There is no new step of the strength and the magazine: the player has the fire power 6 in the whole chapter.
+
+**The attachment** (`TOP_FORK`, the field `forks.top`). It goes on top of the barrel and replaces nothing. The steps 2 and 3 cost 280 and 400 pollen (the other ways 200 and 300): chapter 5 gives more pollen, and nearly no other step is left to buy.
+
+- **The fan** ("Fächer-Aufsatz"). Each shot also throws one small stone to each side, 17 degrees from straight up, with 30 %, 40 % or 50 % of the damage of a stone (step 1, 2 or 3).
+  - The side stones come once for each shot, not for each stone: a double barrel has two of them, not four.
+  - They carry the coating. They have the kind of the stones at its first step: a side stone flies through one enemy, or bursts into two splinters. Thus a fan with splitting stones of the step 3 does not fill the field.
+  - They cost no round. Thus the refill drum gives none of them back. They are never the blast stone of the finale drum and never a pearl.
+- **The crank** ("Kurbel-Aufsatz"). While Seven holds the fire, the wheel at the gun turns faster and faster. After 1.5 seconds, the gun fires 30 %, 45 % or 60 % more shots per second. The wheel is a flywheel: in a pause, it needs 3 seconds to stop. The sound of the shot gets up to three half tones higher.
+- **Why a flywheel:** the first plan was that a pause or a reload stops the crank at once. Then the reload took the gain away after each drum, and the bot was faster with the fan in all levels and against all bosses. With the flywheel, the crank still has more than half of its speed after a reload.
+- **The balance.** The bot with the fire power 6, piercing stones (step 3) with chili (step 2), and splitting stones with resin, with both barrels (step 3) and two drums (step 2). Waves: the 7 levels with waves of chapter 4 (84 games). Bosses: the dragonfly, the Master Builder, the giant mosquito, the queen of the wasps, the stag beetle and the Lord of the Flies (120 games). The table shows the time as a part of the time without an attachment:
+
+| Attachment    | Waves | Bosses | Sum |
+| ------------- | ----- | ------ | --- |
+| Fan, step 1   | 88 %  | 92 %   | 180 |
+| Fan, step 2   | 87 %  | 90 %   | 177 |
+| Fan, step 3   | 84 %  | 88 %   | 172 |
+| Crank, step 1 | 93 %  | 89 %   | 182 |
+| Crank, step 2 | 91 %  | 85 %   | 176 |
+| Crank, step 3 | 92 %  | 79 %   | 171 |
+
+Thus both are equal in all. The fan is better against waves, the crank against bosses. With 14 degrees, the two side stones hit a big boss nearly always: the fan needs its 17 degrees.
+
+**The champagne cork** ("Sektkorken", 130 pollen, `CHAMPAGNE_CORK`). It pops out of a bottle with a bang and foam, and then it is a pinball.
+
+- It does 18 damage at each hit, up to 8 hits in 3.6 seconds. Armor does not stop it. It bounces off each enemy and off the edges of the field. After a bounce, it flies to the nearest enemy in 620 units. An enemy nearer than 130 units counts only when there is no other one: long lines look better, and the eye can follow them.
+- It does not hit the same enemy two times in a row. A single enemy gets a hit, then the cork comes back from an edge.
+- The foam of a hit destroys the enemy shots in 70 units. At the end, the cork bursts in a circle of 120 units with 22 damage.
+- "Special power" makes the damage and the foam larger. The lamps of the cellar flare when the cork flies past them.
+- Its own use: single enemies all over the field. It needs no aim. The rocket does up to 100 damage to each enemy of a dense group at once: there it is better.
+- **The balance.** The bot played the 7 levels with waves of chapter 4 with each special weapon (21 games each). It fires 3 to 4 charges in a level. The average time of a level without an upgrade: rocket 229 seconds, snowberries 229, touch-me-not 223, cork 224. With "Special power" step 3: rocket 231, touch-me-not 220, snowberries 218, cork 210. With the first value (34 damage at a hit), the cork was the best one everywhere: 215 seconds without an upgrade. One charge of the cork still does more damage than one of the others, because it needs no aim. But it needs time for it, and many of its hits kill an enemy that is weak already.
+
+**The two new talismans:**
+
+- **The old key** (120 pollen). Everything in the workshops costs 10 % less while Seven wears it: the steps, the second ways, the special weapons, the talismans, the spots and the paint (`priceFor()` in `src/content/workshop.ts`). The tags show the new price. Seven puts on a new talisman at once: thus the key first, then the rest. With all places full, the key takes the place of the oldest talisman, and the next talisman that he buys can push the key out. The key itself costs its full price. It pays back after 1200 pollen: a player who finds it early gets a small gain.
+- **The rubber ring** (160 pollen). A stone that hit nothing and leaves the field at the top or at the sides bounces back once, with half of its damage (`src/sim/rubber.ts`). It turns a little to the nearest enemy. A stone that hit an enemy does not bounce. Splinters do not bounce. A stone that comes back can refill the drum as each other stone. It is smaller, with a light blue glow and no flame: a red stone that comes down looks as a danger.
+- No new talisman protects Seven: the lotus leaf of chapter 4 was too strong.
+
+**The bench.** A workshop that sells an attachment has the layout "topped" in `src/render/bench-places.ts`: three rows with two columns on the mat of the "Kernspucker". The first row has the stones and their coating, the second one the barrel and the drum, the third one the attachment and the two single goods.
+
+- **A choice or a single good** (the user, 2026-12-14: "why are there 5?"). The strength and the magazine lay on one tray as the two ways of a fork. Now this is different in all workshops: the two ways of a fork lie on one tray with a golden "or". The strength and the magazine lie on two small plates of their own, with a green "+" and the words "Both work" between them (`src/ui/both-mark.tsx`).
+- **The gear** has a place for the attachment, the fifth special weapon and all thirteen talismans.
+
+**The data file.** The attachment is a new field, `forks.top`. Thus the data file has the schema version 13, with a migration (`src/migrations/to-v13.ts`): an old file gets no attachment ("none").
+
+**Logic:** `src/sim/attachment.ts` (the fan and the crank), `src/sim/cork.ts`, `src/sim/rubber.ts` and `src/sim/seeds.ts`. Pictures: `src/models/attachments.ts`, `src/render/cork-look.ts`, `src/render/player-view.ts` (the wheel of the crank) and `src/render/shop-effects.ts`. The new events play existing sounds until they have their own ones. To test a way, use `?campaign=<level>&barrel=double&top=crank&steps=3`. To test the cork, add `&special=cork`.
 
 ## 9. Enemies and waves
 
@@ -2946,7 +2995,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `autumn`, `greenhouse`, `cellar`, `antnest`, `night`) chooses the scene, `?hazard=bottles` (or each name in `HAZARDS`) puts this hazard into the free play, `?special=silk` (or `rocket`, `berries`, `balsam`) chooses the special weapon, `?core=`, `?coat=`, `?barrel=`, `?drum=`, `?steps=` and `?talisman=` choose the parts of the "Kernspucker", the steps of its ways and a talisman (`readOptions()` in `src/game/game.ts`), `?bot` lets the bot play, `?log` writes a log of the play (see CAMPAIGN.md). `?hide_ui=true` shows only the location: no screens, menus or cockpit on top, and no figures, shots or effects in the picture (for screenshots of a location, the user's idea; `hideFigures` in `src/render/view.ts`).
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `autumn`, `greenhouse`, `cellar`, `antnest`, `night`) chooses the scene, `?hazard=bottles` (or each name in `HAZARDS`) puts this hazard into the free play, `?special=silk` (or `rocket`, `berries`, `balsam`, `cork`) chooses the special weapon, `?core=`, `?coat=`, `?barrel=`, `?drum=`, `?top=`, `?steps=` and `?talisman=` choose the parts of the "Kernspucker", the steps of its ways and a talisman (`readOptions()` in `src/game/game.ts`), `?bot` lets the bot play, `?log` writes a log of the play (see CAMPAIGN.md). `?hide_ui=true` shows only the location: no screens, menus or cockpit on top, and no figures, shots or effects in the picture (for screenshots of a location, the user's idea; `hideFigures` in `src/render/view.ts`).
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

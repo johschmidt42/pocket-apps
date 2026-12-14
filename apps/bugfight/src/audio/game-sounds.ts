@@ -16,13 +16,13 @@ import { rushSpeed } from "../sim/bottles.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { FIELD } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
-import type { GameState } from "../sim/state.ts";
+import type { GameState, Player } from "../sim/state.ts";
 import { isDragonflyOpen, isHatching, isLarva } from "../sim/dragonfly-body.ts";
 import { isStagOpen } from "../sim/stagbeetle.ts";
 import { weatherOf } from "../sim/weather.ts";
 import { rumbleOf } from "../sim/cavein.ts";
 import { HIDES, soundFor } from "./event-sounds.ts";
-import { powered, powerOf, thumpOf } from "./power.ts";
+import { cranked, powered, powerOf, thumpOf } from "./power.ts";
 import type { SoundPlayer } from "./player.ts";
 import type { Sound } from "./sound.ts";
 import { createWatcher } from "./watch.ts";
@@ -221,17 +221,17 @@ function xOf(event: SimEvent, state: GameState): number | null {
 /** The shots that sound deeper and louder at a higher fire power, with a bass under them (see `power.ts`). */
 const POWERED: ReadonlySet<SoundName> = new Set(["spit", "fluff"]);
 
-/** Plays a shot at the fire power of the level: the shot itself, and the bass under it. */
+/** Plays a shot at the fire power of the level: the shot itself, higher with the speed of the crank, and the bass under it. */
 function playShot(
   player: SoundPlayer,
   settings: SoundSettings,
   name: SoundName,
-  level: number,
+  { level, crank }: Pick<Player, "level" | "crank">,
   pan?: number,
 ): void {
   const power = powerOf(level);
   const options = { times: 1, varied: settings.varied, ...(pan !== undefined && { pan }) };
-  player.play(powered(soundOf(name, candidateIn(settings, name)), power), options);
+  player.play(cranked(powered(soundOf(name, candidateIn(settings, name)), power), crank), options);
   if (power > 0) {
     player.play(
       thumpOf(soundOf("powerThump", candidateIn(settings, "powerThump")), power),
@@ -685,7 +685,7 @@ export function createGameSounds(
       if (dip !== undefined) player.duck(dip);
       const x = places.get(name);
       const pan = x === undefined ? undefined : panOf(x);
-      if (POWERED.has(name)) playShot(player, current, name, state.player.level, pan);
+      if (POWERED.has(name)) playShot(player, current, name, state.player, pan);
       else playChosen(player, current, name, pan);
     }
   };

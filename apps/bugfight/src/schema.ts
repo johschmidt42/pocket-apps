@@ -25,6 +25,7 @@ import { toV9 } from "./migrations/to-v9.ts";
 import { toV10 } from "./migrations/to-v10.ts";
 import { toV11 } from "./migrations/to-v11.ts";
 import { toV12 } from "./migrations/to-v12.ts";
+import { toV13 } from "./migrations/to-v13.ts";
 import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
 
@@ -37,7 +38,7 @@ import { FRAME_LIMITS } from "./content/frame-limits.ts";
  *   `content/campaign.ts`), and the pollen that Seven has. An unknown id does no harm: the game asks only for the ids
  *   of its levels, and the steps of the upgrades of the workshop that the player bought (`content/upgrades.ts`), and the
  *   spots of Seven: they stay from level to level, and the player buys more in the workshop, and the ways of the forks
- *   of the "Kernspucker" that he uses (`forks`, with the coating of his stones), all ways that he owns with their steps (`ways`, `content/forks.ts`), his
+ *   of the "Kernspucker" that he uses (`forks`, with the coating of his stones and the attachment on his barrel), all ways that he owns with their steps (`ways`, `content/forks.ts`), his
  *   special weapons and his talismans (`content/slots.ts`: what he owns, what he carries, and the places), and `shelf`: the
  *   talismans that the game dealt for the workshop that he visits now (null: none open, `dealTalismans()`), and
  *   `earned`: the grains that he earned in each level, by its id. A level gives its pollen only one time.
@@ -108,7 +109,7 @@ export const schema = defineDataSchema<BugfightData>({
     frameLimit: "60",
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4, toV5, toV6, toV7, toV8, toV9, toV10, toV11, toV12],
+  migrations: [toV2, toV3, toV4, toV5, toV6, toV7, toV8, toV9, toV10, toV11, toV12, toV13],
 });
 
 /**

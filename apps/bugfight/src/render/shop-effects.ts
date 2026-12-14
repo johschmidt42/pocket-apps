@@ -4,11 +4,18 @@ import type { Burst, Particles } from "./particles.ts";
 import { GLOW } from "./stage.ts";
 
 /**
- * The effects of the things that the workshops of chapter 4 sell: the jump of the fire of the chili stones, the pearls,
- * the diving bell and the pods of the touch-me-not. `effects.ts` calls it for their events.
+ * The effects of the things that the workshops of the chapters 4 and 5 sell: the jump of the fire of the chili stones, the
+ * pearls, the diving bell, the pods of the touch-me-not, the bounces of the champagne cork and of the rubber ring. `effects.ts` calls it for their events.
  */
 
-const SHOP_EVENTS = ["fire-jump", "pearl-shot", "airbell-burst", "pod-burst"] as const;
+const SHOP_EVENTS = [
+  "fire-jump",
+  "pearl-shot",
+  "airbell-burst",
+  "pod-burst",
+  "cork-bounce",
+  "rubber-bounce",
+] as const;
 
 export type ShopEvent = Extract<SimEvent, { type: (typeof SHOP_EVENTS)[number] }>;
 
@@ -64,6 +71,37 @@ const POD_BITS: Burst = {
   seconds: 0.32,
 };
 
+/** The foam and the golden drops where the cork hits an enemy. */
+const CORK_FOAM: Burst = {
+  look: "puff",
+  count: 6,
+  colors: [new Color("#ffffff"), new Color("#fff3cf")],
+  slowest: 40,
+  fastest: 220,
+  size: 14,
+  seconds: 0.32,
+};
+const CORK_DROPS: Burst = {
+  look: "dot",
+  count: 9,
+  colors: [glow("#ffd75a"), new Color("#ffe9a0")],
+  slowest: 160,
+  fastest: 460,
+  size: 5,
+  seconds: 0.4,
+  fall: 380,
+};
+/** A small shine where the rubber ring sends a stone back. */
+const RUBBER_SHINE: Burst = {
+  look: "dot",
+  count: 4,
+  colors: [glow("#ff8a5c"), new Color("#ffd2bd")],
+  slowest: 60,
+  fastest: 190,
+  size: 4,
+  seconds: 0.25,
+};
+
 /** Starts the effects of an event. `muzzle` is the place where the stones of Seven leave his weapon. Returns its shake. */
 export function shopEffects(
   event: ShopEvent,
@@ -96,5 +134,13 @@ export function shopEffects(
     case "pod-burst":
       particles.burst(event.x, event.y, POD_BITS);
       return Math.min(0.06 + 0.03 * event.chain, 0.2);
+    case "cork-bounce":
+      particles.burst(event.x, event.y, CORK_DROPS);
+      if (!event.hit) return 0.03;
+      particles.burst(event.x, event.y, CORK_FOAM);
+      return 0.1;
+    case "rubber-bounce":
+      particles.burst(event.x, event.y, RUBBER_SHINE);
+      return 0;
   }
 }

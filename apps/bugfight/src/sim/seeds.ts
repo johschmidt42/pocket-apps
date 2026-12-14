@@ -5,7 +5,9 @@ import { barrelOf, ofStep, seedsOf, SEED_SHOOTER, type SeedCore } from "../conte
 import { isBossKind } from "./boss.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
+import { cranked, sideStones, turnCrank } from "./attachment.ts";
 import { cycleMagazine } from "./magazine.ts";
+import { bounceBack, canBounce } from "./rubber.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
 import type { Enemy, GameState, Player, Seed } from "./state.ts";
 import { magazineOfPlayer } from "./upgrades.ts";
@@ -18,13 +20,12 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
   const { player } = state;
   const weapon = SEED_SHOOTER;
   // In the rush of sugar, it fires faster and does not empty.
-  const spec = rushed(magazineOfPlayer("seeds", player), player);
-  const result = cycleMagazine(player.gauges.seeds, spec, wanted, (left) => {
-    const { count, damage, radius, speed, gap } = barrelOf(
-      player.barrel,
-      seedsOf(player.level),
-      player.barrelStep,
-    );
+  const { seeds: magazine } = player.gauges;
+  turnCrank(player, wanted && !magazine.locked && magazine.rounds > 0);
+  const { spec, rest } = cranked(rushed(magazineOfPlayer("seeds", player), player), player);
+  const result = cycleMagazine(magazine, spec, wanted, (left) => {
+    const plain = seedsOf(player.level);
+    const { count, damage, radius, speed, gap } = barrelOf(player.barrel, plain, player.barrelStep);
     const used = roundsUsed(player, 1);
     const drum = drumShot(player, used, left);
     const pearl = !drum.finale && shootsPearl(player);
@@ -51,9 +52,22 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         hit: [],
       });
     }
+    state.seeds.push(
+      ...sideStones(player, {
+        y: player.y + MUZZLE_Y,
+        speed,
+        radius: plain.radius,
+        damage: plain.damage * hornFactor(player),
+        kind: KIND_OF_CORE[player.core],
+        ...(player.coat === "none" ? {} : { coat: player.coat }),
+      }),
+    );
     return used;
   });
-  if (result !== null) events.push({ type: "seed-shot" });
+  if (result !== null) {
+    player.crankRest = rest;
+    events.push({ type: "seed-shot" });
+  }
   // The last stones of the finale drum tick higher and higher; when only blast stones are left, the player hears and
   // sees it.
   if (result === "used" && player.drum === "finale") {
@@ -117,11 +131,11 @@ export const FINALE_TICK_STONES = 6;
 
 /**
  * A stone hit an enemy: with the refill drum (`SeedDrum` "refill"), the enemy keeps the stone until its death. The
- * count of a dead enemy goes away. A boss does not die in between: it gives back each `boss`-th shot that hits it.
+ * count of a dead enemy goes away. The small stones of the fan cost no round: they do not count. A boss does not die in between: it gives back each `boss`-th shot that hits it.
  */
 export function countStone(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): void {
   const { player } = state;
-  if (player.drum !== "refill") return;
+  if (player.drum !== "refill" || seed.side === true) return;
   let counted = state.stoneHits.find((candidate) => candidate.id === enemy.id);
   if (counted === undefined) {
     // Before the list grows, it forgets the enemies that died in another way (the gas, a burst).
@@ -141,13 +155,18 @@ export function countStone(state: GameState, seed: Seed, enemy: Enemy, events: S
 /**
  * A stone killed this enemy. The refill drum (`SeedDrum` "refill") gets back the stones in it: 1 for a kill with one
  * stone, at most `most` for a tough enemy, and not more than its full size. The two stones of a double barrel are one
- * round of the drum.
+ * round of the drum. An enemy that only small stones of the fan hit (`seed` is the one that killed it) gives none back.
  */
-export function refundStones(state: GameState, enemy: Enemy, events: SimEvent[]): void {
+export function refundStones(
+  state: GameState,
+  seed: Pick<Seed, "side">,
+  enemy: Enemy,
+  events: SimEvent[],
+): void {
   const { player } = state;
   if (player.drum !== "refill") return;
   const index = state.stoneHits.findIndex((candidate) => candidate.id === enemy.id);
-  const hits = state.stoneHits[index]?.hits ?? 1;
+  const hits = state.stoneHits[index]?.hits ?? (seed.side === true ? 0 : 1);
   if (index >= 0) state.stoneHits.splice(index, 1);
   const rounds = Math.ceil(hits / stonesOfShot(player));
   giveBack(player, Math.min(rounds, SEED_SHOOTER.drums.refill.most), enemy, events);
@@ -245,13 +264,17 @@ export function splintersOf(
       ...(seed.coat === undefined ? {} : { coat: seed.coat }),
       pierce: 0,
       finale: false,
+      ...(seed.side === true ? { side: true } : {}),
       hit: [hit.id],
     };
   });
 }
 
-/** Moves each stone for one tick. A stone out of the field goes away. */
-export function moveSeeds(state: GameState): void {
+/**
+ * Moves each stone for one tick. A stone out of the field goes away. With the rubber ring (a talisman), one that hit nothing
+ * bounces back from the edge (`rubber.ts`).
+ */
+export function moveSeeds(state: GameState, events: SimEvent[] = []): void {
   const top = FIELD.height / 2 + 40;
   const side = FIELD.width / 2 + 40;
   let kept = 0;
@@ -260,7 +283,8 @@ export function moveSeeds(state: GameState): void {
     seed.prevY = seed.y;
     seed.x += seed.speedX * TICK_SECONDS;
     seed.y += seed.speedY * TICK_SECONDS;
-    if (seed.y > top || Math.abs(seed.x) > side) continue;
+    if (canBounce(state, seed)) bounceBack(state, seed, events);
+    if (Math.abs(seed.y) > top || Math.abs(seed.x) > side) continue;
     state.seeds[kept] = seed;
     kept += 1;
   }

@@ -33,6 +33,8 @@ export type LiveInput = Pick<
   | "ammo"
   | "ammoFull"
   | "barrel"
+  | "top"
+  | "crankTurn"
   | "level"
   | "pressure"
   | "locked"

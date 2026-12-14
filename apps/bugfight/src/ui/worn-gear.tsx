@@ -36,13 +36,18 @@ export function WornGear({
   progress: Pick<CampaignProgress, "specials" | "talismans">;
   /** False in a narrow place: without the word "Talismans" in front of the sockets. */
   named?: boolean;
-  /** True where there is no room for two lines: the boards lie side by side, and the special weapon has no name. */
+  /** True beside the bench of the gear: no names, and the boards of two special weapons lie side by side over the talismans. */
   row?: boolean;
 }) {
   const texts = useTexts();
   const { worn, places } = talismans;
   return (
-    <div className={cn("flex w-max items-center", row ? "gap-[0.7cqw]" : "flex-col gap-[0.4cqw]")}>
+    <div
+      className={cn(
+        "flex w-max items-center",
+        row ? "max-w-[10.8cqw] flex-wrap justify-center gap-[0.5cqw]" : "flex-col gap-[0.4cqw]",
+      )}
+    >
       {specials.worn.map((special) => (
         <div
           key={special}

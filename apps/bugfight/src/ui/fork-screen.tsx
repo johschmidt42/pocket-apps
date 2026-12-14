@@ -4,7 +4,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { Check } from "lucide-react";
 import { useState } from "react";
 import type { WorkshopGreeting } from "../content/campaign.ts";
-import { WAY_PRICE, type Fork, type ForkWay } from "../content/forks.ts";
+import type { Fork, ForkOnTop, ForkWay } from "../content/forks.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { ACTION_FONT, FIRE_LETTERS } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
@@ -26,14 +26,17 @@ export function ForkScreen({
   fork,
   greeting,
   under,
+  later,
   onTake,
   onHover,
 }: {
   fork: Fork;
   /** What the mechanic says. */
   greeting: WorkshopGreeting;
-  /** The way under this one, or null: the coating comes on top of his piercing or splitting stones. */
-  under: ForkWay | null;
+  /** The way under this one, or null: the coating comes on top of his stones, the attachment on top of his barrel. */
+  under: { fork: ForkOnTop; way: ForkWay } | null;
+  /** The pollen for the other way, in a later workshop. */
+  later: number;
   /** Seven gets this way, for free. */
   onTake: (way: ForkWay) => void;
   /** The way that grows and glows in the picture, or null. */
@@ -46,8 +49,8 @@ export function ForkScreen({
     <section className="absolute inset-0">
       <BenchHead
         title={texts.forkTitle}
-        hint={texts.forkRule(WAY_PRICE)}
-        line={under === null ? null : texts.forkOnTop(texts.itemNames[under])}
+        hint={texts.forkRule(later)}
+        line={under === null ? null : texts.forkOnTop[under.fork](texts.itemNames[under.way])}
       />
       <BenchBubble name={null} text={texts.workshopGreetings[greeting]} />
       <ToggleGroup
@@ -107,7 +110,7 @@ export function ForkScreen({
                   other ? "bg-[#a89c88] text-[#3a2f24]" : "bg-[#ffd84a] text-[#2a1405]",
                 )}
               >
-                {other ? texts.forkLater(WAY_PRICE) : texts.forkFree}
+                {other ? texts.forkLater(later) : texts.forkFree}
               </span>
               {picked === way && (
                 <span className="absolute -top-[1.2cqw] -right-[1.2cqw] rounded-full bg-[#2f7d23] p-[0.5cqw] text-white shadow-[0_0.2cqw_0.6cqw_rgb(0_0_0/0.6)]">

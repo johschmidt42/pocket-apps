@@ -161,3 +161,17 @@ test("the mirror picture of a part has the other side in each name and the other
     parts: [{ name: "foot-left", at: [-1, 1, 1] }],
   });
 });
+
+test("Seven has the attachment on his gun, and the wheel of the crank turns", () => {
+  const seven = FIGURES.find((figure) => figure.name === "seven")!;
+  const partsWith = (top: "none" | "fan" | "crank") =>
+    seven.pose({ ...INPUT, weapon: "seeds", top, crankTurn: 1.5 }).parts;
+  const shown = (top: "none" | "fan" | "crank") =>
+    ["top-fan", "top-crank"].filter((part) => String(partsWith(top)[part]!.grow) !== "0,0,0");
+  expect(["none", "fan", "crank"].map((top) => shown(top as "fan"))).toEqual([
+    [],
+    ["top-fan"],
+    ["top-crank"],
+  ]);
+  expect(partsWith("crank")["top-wheel"]!.turn).toEqual([0, 0, 1.5]);
+});

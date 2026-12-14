@@ -82,6 +82,7 @@ export function GearScreen({
               place={place}
               name={isOneOf(FORK_WAYS, item) ? texts.wayShortNames[item] : name}
               label={used ? label : texts.wearItem(name, textOf(item))}
+              small
               look={used ? "worn" : isOneOf(FORK_WAYS, item) ? "aside" : "open"}
               used={used}
               onPick={
@@ -104,10 +105,10 @@ export function GearScreen({
         })}
       </ul>
       <WayCoins items={items} layout="gear" progress={progress} onWear={onWear} />
-      <div className="absolute top-[38%] right-[1.6%]">
+      <div className="absolute top-[34.4%] right-[1.6%]">
         <WornGear progress={progress} named={false} row />
       </div>
-      <div className="absolute bottom-[0.7cqw] left-[19.5%] -translate-x-1/2">
+      <div className="absolute bottom-[0.7cqw] left-[28.7%] -translate-x-1/2">
         <ActionButton main sound="uiBack" onClick={onBack}>
           {texts.back}
         </ActionButton>

@@ -2,6 +2,7 @@ import { blastEnemies, blastThings, clearShots } from "./blast-circle.ts";
 import { isWebSpider } from "./weavers.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import {
+  CHAMPAGNE_CORK,
   CHESTNUT_ROCKET,
   SILK_BOMB,
   SNOWBERRIES,
@@ -10,6 +11,7 @@ import {
   type SpecialWeapon,
 } from "../content/weapons.ts";
 import { wrap } from "./cocoons.ts";
+import { corkBurst, flyCork, newCork } from "./cork.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { burstTypeOf, type SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -20,7 +22,7 @@ import type { GameState, Player, SpecialBurst, SpecialShot } from "./state.ts";
 import { blastOf, fullCharges } from "./upgrades.ts";
 
 /**
- * The special weapons: the chestnut rocket, the silk bomb, the snowberries and the touch-me-not. Seven fires one charge per
+ * The special weapons: the chestnut rocket, the silk bomb, the snowberries, the touch-me-not and the champagne cork. Seven fires one charge per
  * press. He has only a few charges: `player.charges`. Each new game fills them; the step "rocket" of a lesson fills them too (`refillCharges()`).
  *
  * The parts that are different for each special weapon are in the record `SPECIAL_SIMS` at the end of this file. The
@@ -94,7 +96,8 @@ export function fireSpecial(state: GameState, wanted: boolean, events: SimEvent[
   const { speed, fan } = SPECIAL_SIMS[kind];
   const hurt: number[] = [];
   const shot = { kind, x, y, prevX: x, prevY: y, startY: y, speedY: speed, age: 0 };
-  if (fan === null) state.specials.push(shot);
+  if (kind === "cork") state.specials.push({ ...shot, cork: newCork() });
+  else if (fan === null) state.specials.push(shot);
   for (const { angle, reach } of fan ?? []) {
     state.specials.push({
       ...shot,
@@ -113,7 +116,7 @@ export function moveSpecials(state: GameState): void {
     shot.age += 1;
     const { speedUp } = SPECIAL_SIMS[shot.kind];
     if (speedUp !== null) shot.speedY = speedUp(shot.speedY);
-    shot.x += (shot.handful?.speedX ?? 0) * TICK_SECONDS;
+    shot.x += (shot.handful?.speedX ?? shot.cork?.speedX ?? 0) * TICK_SECONDS;
     shot.y += shot.speedY * TICK_SECONDS;
   }
 }
@@ -126,17 +129,21 @@ function isAtEnd(shot: SpecialShot): boolean {
 /**
  * The special shots burst: at the first enemy that they touch, or at the end of their way. A rocket hurts all
  * enemies in a big circle, a snowberry in a small one. A silk bomb wraps them. All destroy the enemy shots in their
- * circle. The pod of a touch-me-not opens into mines. Call it before
+ * circle. The pod of a touch-me-not opens into mines. A champagne cork bounces on and bursts at its end. Call it before
  * `blastHits()`: a caterpillar that a rocket kills bursts in the same tick.
  */
 export function specialHits(state: GameState, events: SimEvent[]): void {
   let kept = 0;
   for (const shot of state.specials) {
     const { radius } = SPECIAL_SIMS[shot.kind];
-    const hits = state.enemies.some(
-      (enemy) => isReachable(enemy) && touchesTarget(enemy, shot.x, shot.y, radius),
-    );
-    if (hits || isAtEnd(shot)) {
+    const ends =
+      shot.cork === undefined
+        ? isAtEnd(shot) ||
+          state.enemies.some(
+            (enemy) => isReachable(enemy) && touchesTarget(enemy, shot.x, shot.y, radius),
+          )
+        : !flyCork(state, shot, shot.cork, events);
+    if (ends) {
       state.specialBursts.push({
         kind: shot.kind,
         x: shot.x,
@@ -237,5 +244,14 @@ const SPECIAL_SIMS: Record<SpecialWeapon, SpecialSim> = {
     radius: TOUCH_ME_NOT.radius,
     isAtEnd: (shot) => shot.age >= POD_TICKS,
     burst: openPods,
+  },
+  // The cork flies with a fixed speed and bounces (`flyCork()` in `sim/cork.ts` says when it ends).
+  cork: {
+    speed: CHAMPAGNE_CORK.speed,
+    fan: null,
+    speedUp: null,
+    radius: CHAMPAGNE_CORK.radius,
+    isAtEnd: () => false,
+    burst: corkBurst,
   },
 };

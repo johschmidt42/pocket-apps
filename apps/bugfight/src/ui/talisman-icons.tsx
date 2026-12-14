@@ -310,6 +310,77 @@ const airbell = (
   </>
 );
 
+const key = (
+  <>
+    {loop}
+    <g transform="rotate(38 20 22)">
+      <path
+        d="M20 18 V38 M20 31 H27 M20 36.5 H28.5"
+        fill="none"
+        stroke={OUTLINE}
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M20 18 V38 M20 31 H27 M20 36.5 H28.5"
+        fill="none"
+        stroke="#d9a441"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+      />
+      {[
+        [14.6, 14],
+        [25.4, 14],
+        [20, 7.4],
+      ].map(([cx, cy]) => (
+        <g key={`${String(cx)}-${String(cy)}`} fill="none">
+          <circle cx={cx} cy={cy} r="4.4" stroke={OUTLINE} strokeWidth="6" />
+          <circle cx={cx} cy={cy} r="4.4" stroke="#e9bb62" strokeWidth="2.8" />
+        </g>
+      ))}
+    </g>
+  </>
+);
+
+const rubber = (
+  <>
+    {loop}
+    <path
+      d="M10 31 Q4 34 3 39 Q10 39 14 35 Z"
+      fill="#e2542c"
+      stroke={OUTLINE}
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    <circle cx="18" cy="24" r="11" fill="none" stroke={OUTLINE} strokeWidth="9" />
+    <circle cx="18" cy="24" r="11" fill="none" stroke="#e2542c" strokeWidth="5.4" />
+    <path
+      d="M9.5 19.5 A9.6 9.6 0 0 1 17 14.4"
+      fill="none"
+      stroke="#ffb090"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M32 25 L37 19"
+      stroke="#ffe9a8"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeDasharray="2.5 3.4"
+    />
+    <ellipse
+      cx="34.5"
+      cy="10.5"
+      rx="3.8"
+      ry="4.8"
+      transform="rotate(30 34.5 10.5)"
+      fill="#f3d39a"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+    />
+  </>
+);
+
 export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   pouch,
   acorn,
@@ -322,4 +393,6 @@ export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   nettle,
   pearl,
   airbell,
+  key,
+  rubber,
 };

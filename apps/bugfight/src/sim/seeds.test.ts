@@ -552,7 +552,7 @@ describe("the refill and the finale drums (the fork of chapter 3)", () => {
     const ant = state.enemies[0]!;
     state.stoneHits = [{ id: ant.id, hits: 2 }];
     const events: SimEvent[] = [];
-    refundStones(state, ant, events);
+    refundStones(state, {}, ant, events);
     expect(events).toEqual([{ type: "stones-back", x: ant.x, y: ant.y, stones: 1 }]);
     expect(state.player.gauges.seeds.rounds).toBe(11);
   });
