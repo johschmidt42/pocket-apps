@@ -1213,7 +1213,8 @@ export type BlockStart = {
  * - "sides": each half of the block from its own side edge, all rows at the same time, and in each row the inner
  *   member first.
  * - "fountain": each half of each flight on its own line near the middle of the top edge, the farthest place first.
- * - "burst": all members of a flight at the same time, as one ball.
+ * - "burst": all members of a flight at the same time, as one ball. "carousel": the same, as one ring.
+ * - "cascade", "braid": as "corners", each half on its own path. "curls": as "snake", each flight from one side.
  * - The ways on which the members fly one after the other on one line ("snake", "loop" and the long ways) keep the
  *   room of the kind between two members (`chainGap()`).
  * - A block whose motion brings it into the field (`ownsEntry()`, the flyby and the lanes) has no way in: all members start at once
@@ -1236,7 +1237,11 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
     }
   }
   const flightSide = (member: Member): Side => (member.flight % 2 === 0 ? -1 : 1);
-  const cornerSide = (member: Member): Side => (member.place.x <= 0 ? -1 : 1);
+  // A ring or an hourglass in the motion "swap" starts at the left side of the field: its halves are beside its own
+  // middle.
+  const xs = members.map((member) => member.place.x);
+  const middle = block.motion === "swap" ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0;
+  const cornerSide = (member: Member): Side => (member.place.x <= middle ? -1 : 1);
   const sideOf = (member: Member): Side => {
     switch (block.entry) {
       case "corners":

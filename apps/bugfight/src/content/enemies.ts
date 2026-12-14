@@ -432,10 +432,13 @@ export const HOVERFLY = {
   attackEverySeconds: 1.6,
   /** At most this many are away from their places at the same time. */
   mostShadows: 2,
-  /** It stands this far over Seven, but not higher than `highest`. With less room than `leastOver`, none comes. */
-  over: 265,
-  highest: 400,
-  leastOver: 170,
+  /**
+   * It stands this far over Seven, but not higher than `highest`: under most blocks, where the player sees it alone.
+   * With less room than `leastOver`, none comes.
+   */
+  over: 205,
+  highest: 330,
+  leastOver: 150,
   /**
    * It stands this far at the side of Seven until it strikes. Right over him, it flew into the stones of a player who
    * always fires: it was never a danger (measured 2026-12-14).

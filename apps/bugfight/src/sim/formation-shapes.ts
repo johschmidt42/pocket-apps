@@ -166,8 +166,9 @@ export function daisyPlace(slot: number, count: number, room: number, tick: numb
 
 /**
  * "chevrons": squadrons of five, each one a V with its point down at Seven, side by side. A large block has more rows:
- * the squadrons stand one behind the other, as the stripes on the sleeve of a sergeant. `across` and `up` are the steps of an arm of the V, in rooms; `deep` is the
- * distance of two rows of squadrons, and `apart` the free room between two squadrons in a row.
+ * the squadrons stand one behind the other, as the stripes on the sleeve of a sergeant. `across` and `up` are the steps
+ * of an arm of the V, in rooms; `deep` is the distance of two rows of squadrons, and `apart` the free room between two
+ * squadrons in a row.
  */
 export const CHEVRONS = { size: 5, perRow: 4, across: 0.74, up: 0.72, deep: 1.8, apart: 2 };
 

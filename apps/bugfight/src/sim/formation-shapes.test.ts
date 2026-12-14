@@ -49,14 +49,18 @@ describe("the shapes of chapter 3", () => {
     }
   });
 
-  test.each([3, 10, 18, 25, 40, 54, 60])("the hourglass of %i has a place for each", (count) => {
-    const rows = hourglassRows(count);
-    const middle = (rows.length - 1) / 2;
-    expect(rows[middle]).toBeLessThanOrEqual(2);
-    expect(rows[0]).toBeGreaterThanOrEqual(rows[middle]!);
-    const places = all((slot) => hourglassPlace(slot, count, ROOM), count);
-    expect(new Set(places.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`)).size).toBe(count);
-  });
+  test.each([3, 10, 18, 25, 40, 54, 60])(
+    "the hourglass has a place for each of %i members",
+    (count) => {
+      const rows = hourglassRows(count);
+      const middle = (rows.length - 1) / 2;
+      expect(rows[middle]).toBeLessThanOrEqual(2);
+      expect(rows[0]).toBeGreaterThanOrEqual(rows[middle]!);
+      const places = all((slot) => hourglassPlace(slot, count, ROOM), count);
+      const names = places.map((point) => `${point.x.toFixed(1)} ${point.y.toFixed(1)}`);
+      expect(new Set(names).size).toBe(count);
+    },
+  );
 
   test("the hourglass is wide at the top, narrow in the middle and wide at the bottom", () => {
     expect(hourglassRows(COUNT)).toHaveLength(HOURGLASS.rows[0]!.rows);

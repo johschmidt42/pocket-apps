@@ -38,11 +38,11 @@ const ABDOMEN_MIDDLE = -9.5;
 
 /** The numbers of its bands, from the thorax back: the height `y`, and half of their width along the body. */
 const BANDS = [
-  { y: -2.6, wide: 1.2 },
-  { y: -7.2, wide: 1.7 },
-  { y: -10.4, wide: 0.6 },
-  { y: -13.4, wide: 1.6 },
-  { y: -16.4, wide: 0.6 },
+  { y: -2.8, wide: 1.6 },
+  { y: -7.4, wide: 2.2 },
+  { y: -10.6, wide: 0.7 },
+  { y: -13.8, wide: 2 },
+  { y: -16.8, wide: 0.6 },
   { y: -19, wide: 1.3 },
 ] as const;
 
@@ -255,9 +255,13 @@ function hover(input: FigureInput): Pose {
   );
 }
 
-/** It copies Seven: its legs hang out, its back part is up, and its eyes are wide. `amount`: from 0 to 1. */
+/**
+ * It copies Seven: its legs hang out, its back part is up, and its eyes are wide. It is nearer to the player than its
+ * block: a little larger. `amount`: from 0 to 1.
+ */
 function copying(amount: number): Pose {
   return addPoses(
+    { torso: { grow: 1 + 0.14 * amount } },
     { abdomen: { turn: [0.25 * amount, 0, 0], grow: [1, 1 - 0.08 * amount, 1] } },
     bothSides("eye-right", { grow: 1 + 0.08 * amount }),
     bothSides("leg-front-right", { turn: [0, 0, 0.35 * amount] }),

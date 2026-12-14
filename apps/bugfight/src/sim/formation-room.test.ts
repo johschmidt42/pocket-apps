@@ -111,16 +111,19 @@ const ROUNDING = 1e-6;
 const tooClose = (waves: { name: string; wave: Wave }[], seconds: number): string[] =>
   waves.filter(({ wave }) => leastGap(wave, seconds) < BODY_GAP - 1).map(({ name }) => name);
 
+/** Each kind with each formation. One test for each pair: a test of a whole kind took too long for the CI. */
+const PAIRS = BLOCK_KINDS.flatMap((kind) =>
+  BLOCK_FORMATIONS.map((formation) => ({ kind, formation })),
+);
+
 describe("the room between the members of a formation", () => {
-  test.each(BLOCK_KINDS)(
-    "each formation with each motion keeps the room between two %s ants, at each time",
-    (kind) => {
-      const waves = BLOCK_FORMATIONS.flatMap((formation) =>
-        BLOCK_MOTIONS.map((motion) => ({
-          name: `${formation} ${motion}`,
-          wave: blockWith(kind, { formation, motion }),
-        })),
-      );
+  test.each(PAIRS)(
+    "the formation $formation with each motion keeps the room between two of the kind $kind, at each time",
+    ({ kind, formation }) => {
+      const waves = BLOCK_MOTIONS.map((motion) => ({
+        name: `${formation} ${motion}`,
+        wave: blockWith(kind, { formation, motion }),
+      }));
       expect(tooClose(waves, 20)).toEqual([]);
     },
   );
@@ -163,30 +166,28 @@ describe("the room between the members of a formation", () => {
     expect(tooClose(waves, 20)).toEqual([]);
   });
 
-  test.each(BLOCK_KINDS)(
-    "a block of %s ants keeps each body in the field, with few, usual and many members: in a flyby only while it holds over the field, in the lanes only from top to bottom",
-    (kind) => {
+  test.each(PAIRS)(
+    "a block of the kind $kind in the formation $formation keeps each body in the field, with few, usual and many members: in a flyby only while it holds over the field, in the lanes only from top to bottom",
+    ({ kind, formation }) => {
       const out: string[] = [];
       const radius = bodyOf(kind).radius;
       for (const amount of [0.5, 1, 1.5]) {
         const scaled = waveOfChoices([CHOICE_OF[kind]], amount);
-        for (const formation of BLOCK_FORMATIONS) {
-          for (const motion of BLOCK_MOTIONS) {
-            const wave = withPattern(scaled, { formation, motion });
-            for (let tick = 0; tick <= 20 * TICKS_PER_SECOND; tick += TICKS_PER_SECOND / 4) {
-              if (motion === "flyby" && !holding(tick)) continue;
-              // It stays over the bottom part of the field, where Seven flies: a dive comes near, not down to him.
-              // The rows of the lanes leave the field at the sides and come back at the other side.
-              const outside = placesOf(wave, tick).some(
-                (place) =>
-                  (motion !== "lanes" && Math.abs(place.x) + radius > FIELD.width / 2 + ROUNDING) ||
-                  place.y + radius > FIELD.height / 2 + ROUNDING ||
-                  place.y - radius < LOWEST_BODY - ROUNDING,
-              );
-              if (outside) {
-                out.push(`${kind} ${String(amount)} ${formation} ${motion}`);
-                break;
-              }
+        for (const motion of BLOCK_MOTIONS) {
+          const wave = withPattern(scaled, { formation, motion });
+          for (let tick = 0; tick <= 20 * TICKS_PER_SECOND; tick += TICKS_PER_SECOND / 4) {
+            if (motion === "flyby" && !holding(tick)) continue;
+            // It stays over the bottom part of the field, where Seven flies: a dive comes near, not down to him.
+            // The rows of the lanes leave the field at the sides and come back at the other side.
+            const outside = placesOf(wave, tick).some(
+              (place) =>
+                (motion !== "lanes" && Math.abs(place.x) + radius > FIELD.width / 2 + ROUNDING) ||
+                place.y + radius > FIELD.height / 2 + ROUNDING ||
+                place.y - radius < LOWEST_BODY - ROUNDING,
+            );
+            if (outside) {
+              out.push(`${kind} ${String(amount)} ${formation} ${motion}`);
+              break;
             }
           }
         }

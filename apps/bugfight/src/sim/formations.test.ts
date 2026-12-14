@@ -258,6 +258,14 @@ describe("the ways in of a block", () => {
       expect(xs[index]!).toBeLessThanOrEqual(xs[index - 1]!);
   });
 
+  test("an hourglass that swaps its side starts at the left of the field: still both halves of it fly in", () => {
+    const block: AntGroup = { ...blockOf("hourglass", "braid"), motion: "swap" };
+    const starts = blockStarts(block, "ant");
+    const left = starts.filter((start) => start.side === -1).length;
+    expect(left).toBeGreaterThan(15);
+    expect(left).toBeLessThan(25);
+  });
+
   test.each(["cascade", "carousel", "braid", "curls"] as const)(
     "the way %s is one smooth line: no member jumps, and all are at their places in 16 seconds",
     (entry) => {
