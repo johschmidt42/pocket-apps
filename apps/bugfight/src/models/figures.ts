@@ -22,6 +22,9 @@ import { leafBlade } from "./leafblade.ts";
 import { bulletAnt } from "./bulletant.ts";
 import { stagBeetle } from "./stagbeetle.ts";
 import { stagBranch } from "./stagbranch.ts";
+import { paperWall } from "./paperwall.ts";
+import { waspGuard } from "./waspguard.ts";
+import { waspQueen } from "./waspqueen.ts";
 import { princess } from "./princess.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
@@ -122,4 +125,7 @@ export const FIGURES: Figure[] = [
   centipedeSegment,
   stagBeetle,
   stagBranch,
+  waspQueen,
+  waspGuard,
+  paperWall,
 ];

@@ -28,7 +28,10 @@ export type PictureName =
   | "rich-clod"
   | "roll-ball-1"
   | "roll-ball-2"
-  | "roll-ball-3";
+  | "roll-ball-3"
+  | "paper-hex-1"
+  | "paper-hex-2"
+  | "paper-hex-3";
 
 /**
  * A flat painted picture in the plane of x and y, `width` wide and `height` high, with its center at the joint. It

@@ -61,6 +61,7 @@ const ENGLISH = {
     antqueen: "The Ant Queen",
     centipede: "The Giant Centipede",
     stagbeetle: "The Stag Beetle",
+    waspqueen: "The Wasp Queen",
   } satisfies Record<BossChoice, string>,
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini Boss",
@@ -70,6 +71,7 @@ const ENGLISH = {
     antqueen: "Chapter 1 · The Ant Nest",
     centipede: "Chapter 2 · Mini Boss",
     stagbeetle: "Chapter 2 · The Forest Floor",
+    waspqueen: "Chapter 3 · The Picnic",
   } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
   bossCries: (name: string) => `${name} cries out`,
@@ -850,6 +852,9 @@ const ENGLISH = {
     centipedesegment: "Segment of the Centipede",
     stagbeetle: "Stag Beetle",
     stagbranch: "Piece of Bark",
+    waspqueen: "Wasp Queen",
+    waspguard: "Wasp Guard",
+    paperwall: "Paper Wall",
     soldier: "Soldier Ant",
     bearer: "Carrier Ant",
   }),
@@ -956,6 +961,12 @@ const ENGLISH = {
       "The boss of the forest floor, with the biggest antlers in the wood. He opens them, and their reach shows on the floor: fly out of it, and they stick in the wood. Then hit him. He throws pieces of bark, stamps waves into the year rings (fly through the gaps) and flings heavy drops of sap. In his second phase his armor closes: only his weak moments break the plates. Later he flies along marked lanes. Shoot his soft back while his wing covers are open.",
     stagbranch:
       "A piece of oak bark that the stag beetle throws at you. It turns and catches your shots. A few stones break it.",
+    waspqueen:
+      "The boss of the paper nest, and a fencer. Her sting is her rapier. A lane shows each lunge: fly out of it. She fences in combos, with a feint between the lunges. After a full combo she is out of breath: now hit her. Do not shoot while she holds her parry: your shots come back as stings. The cells of the floor bulge before they burst. She builds walls of paper: shoot a hole into them, or fly through the gap. Her guard flies in a ring, then in a phalanx. In the last phase her nest falls apart.",
+    waspguard:
+      "A young wasp of the guard of the wasp queen, with a paper helmet and its sting as a lance. The guard flies around her in a ring and catches your shots, or it stands in a row: a lane shows each thrust. Shoot it, and the ring has a gap.",
+    paperwall:
+      "A hexagon of chewed wood from the jaws of the wasp queen. It sinks with its wall. A few stones tear it: make a hole and fly through.",
     antqueen:
       "The boss of the ant nest. Four carrier ants carry her in the cap of an acorn from place to place. She sprays a fan of acid, bursts out rings of acid, rams through the field and commands her soldiers. When her huge back part bends or swells, its pale skin is open: shoot it there. Her carriers wear armor, and a new one comes for a dead one. Shoot all four fast, and she falls.",
     soldier:
@@ -1040,6 +1051,16 @@ const ENGLISH = {
     unfold: "Open wings",
     fly: "Fly",
     fold: "Fold wings",
+    // The wasp queen and her guard.
+    salute: "Salute",
+    guard: "En garde",
+    brake: "Brake",
+    pant: "Pant",
+    raise: "Raise the parry",
+    parry: "Parry",
+    conduct: "Conduct",
+    build: "Build",
+    thrust: "Thrust",
     // The giant centipede.
     gnaw: "Gnaw at a leaf",
     tense: "Lie in wait",
@@ -1458,6 +1479,7 @@ const GERMAN: Texts = {
     antqueen: "Die Ameisenkönigin",
     centipede: "Der Riesen-Hundertfüßer",
     stagbeetle: "Der Hirschkäfer",
+    waspqueen: "Die Wespenkönigin",
   },
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini-Boss",
@@ -1467,6 +1489,7 @@ const GERMAN: Texts = {
     antqueen: "Kapitel 1 · Das Ameisennest",
     centipede: "Kapitel 2 · Mini-Boss",
     stagbeetle: "Kapitel 2 · Der Waldboden",
+    waspqueen: "Kapitel 3 · Das Picknick",
   },
   bossCries: (name: string) => `${name} schreit`,
   settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", drops: "Drops" },
@@ -2229,6 +2252,9 @@ const GERMAN: Texts = {
     centipedesegment: "Segment des Hundertfüßers",
     stagbeetle: "Hirschkäfer",
     stagbranch: "Rindenstück",
+    waspqueen: "Wespenkönigin",
+    waspguard: "Wespen-Garde",
+    paperwall: "Papierwand",
     soldier: "Soldatin",
     bearer: "Trägerameise",
   },
@@ -2336,6 +2362,12 @@ const GERMAN: Texts = {
       "Der Boss des Waldbodens, mit dem größten Geweih im ganzen Wald. Er öffnet es, und seine Reichweite zeigt sich auf dem Boden: Flieg hinaus, dann steckt es im Holz fest. Jetzt triff ihn. Er wirft Rindenstücke, stampft Wellen in die Jahresringe (flieg durch die Lücken) und schleudert schwere Harztropfen. In seiner zweiten Phase schließt sich sein Panzer: Nur in seinen schwachen Momenten brechen die Platten. Später fliegt er auf markierten Bahnen. Schieß auf seinen weichen Rücken, solange seine Flügeldecken offen sind.",
     stagbranch:
       "Ein Stück Eichenrinde, das der Hirschkäfer nach dir wirft. Es dreht sich und fängt deine Schüsse ab. Ein paar Kerne zerbrechen es.",
+    waspqueen:
+      "Der Boss des Papiernests, und eine Fechterin. Ihr Stachel ist ihr Degen. Eine Bahn zeigt jeden Ausfall: Flieg hinaus. Sie ficht in Serien, mit einer Finte zwischen den Ausfällen. Nach einer vollen Serie ist sie außer Atem: Jetzt triff sie. Schieß nicht, während sie ihre Parade hält: Deine Schüsse kommen als Stacheln zurück. Die Zellen des Bodens wölben sich, bevor sie platzen. Sie baut Wände aus Papier: Schieß ein Loch hinein oder flieg durch die Lücke. Ihre Garde fliegt im Ring, dann in einer Phalanx. In der letzten Phase fällt ihr Nest auseinander.",
+    waspguard:
+      "Eine junge Wespe aus der Garde der Wespenkönigin, mit einem Helm aus Papier und ihrem Stachel als Lanze. Die Garde fliegt im Ring um sie und fängt deine Schüsse ab, oder sie steht in einer Reihe: Eine Bahn zeigt jeden Stoß. Schieß sie ab, dann hat der Ring eine Lücke.",
+    paperwall:
+      "Ein Sechseck aus zerkautem Holz aus den Kiefern der Wespenkönigin. Es sinkt mit seiner Wand. Ein paar Kerne zerreißen es: Mach ein Loch und flieg hindurch.",
     antqueen:
       "Der Boss des Ameisennests. Vier Trägerameisen tragen sie in einem Eichelhütchen von Platz zu Platz. Sie sprüht Säurefächer, schleudert Säureringe, rammt quer durch das Feld und befiehlt ihren Soldatinnen. Biegt sich ihr riesiger Hinterleib oder schwillt er an, liegt seine helle Haut offen: Dort schieß hin. Ihre Träger tragen Panzer, und für einen toten kommt ein neuer. Schieß alle vier schnell ab, dann stürzt sie.",
     soldier:
@@ -2419,6 +2451,15 @@ const GERMAN: Texts = {
     unfold: "Flügel öffnen",
     fly: "Flug",
     fold: "Flügel falten",
+    salute: "Salut",
+    guard: "En garde",
+    brake: "Bremsen",
+    pant: "Keuchen",
+    raise: "Parade heben",
+    parry: "Parade",
+    conduct: "Dirigieren",
+    build: "Bauen",
+    thrust: "Stoß",
     gnaw: "Blatt nagen",
     tense: "Lauern",
     run: "Rennen",

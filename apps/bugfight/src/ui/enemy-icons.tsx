@@ -1565,6 +1565,54 @@ const giantCentipede = (
   </>
 );
 
+/**
+ * The wasp queen: her yellow face with the angry eyes and the crown of points, her narrow waist, her striped bell, her
+ * long wings, and her sting as a rapier across the picture.
+ */
+const waspQueen = (
+  <>
+    {both(
+      <>
+        <path
+          d="M16.5 18 Q5 17 2.4 28.5 Q3.6 34.5 8 32.5 Q14.4 28 17.4 21 Z"
+          fill="#e9dcc0"
+          stroke={OUTLINE}
+          strokeWidth="1.2"
+          opacity="0.95"
+        />
+        <path d="M15 20 Q8.6 22.5 5.4 29.5" fill="none" stroke="#8f7c5a" strokeWidth="0.9" />
+        {limb("M16.5 9.5 L11.5 5.5 L7 7.5", "#2a2226", 1.2)}
+      </>,
+    )}
+    <path
+      d="M20 23 Q12.6 25.4 14 31 Q16 36 20 38 Q24 36 26 31 Q27.4 25.4 20 23 Z"
+      fill="#f2b21b"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    <path d="M14.4 28 Q20 30.6 25.6 28 L26 30.6 Q20 33.4 14 30.6 Z" fill="#2a2226" />
+    <path d="M16.4 34 Q20 35.6 23.6 34 L20 38 Z" fill="#2a2226" />
+    <ellipse cx="20" cy="19.6" rx="4.6" ry="4" fill="#2a2226" stroke={OUTLINE} strokeWidth="1.3" />
+    <ellipse cx="20" cy="12" rx="7.6" ry="5.8" fill="#f2b21b" stroke={OUTLINE} strokeWidth="1.6" />
+    <path
+      d="M13.2 8.6 L12.2 2.4 L16.2 5.4 L20 0.8 L23.8 5.4 L27.8 2.4 L26.8 8.6 Q20 5.8 13.2 8.6 Z"
+      fill="#2a2226"
+      stroke={OUTLINE}
+      strokeWidth="1"
+      strokeLinejoin="round"
+    />
+    {both(
+      <>
+        {eye(16.6, 12.6, 2.3)}
+        {brow("M13.2 9 L18.4 11")}
+      </>,
+    )}
+    <path d="M32 39 L8.6 15.6" stroke={OUTLINE} strokeWidth="2.6" strokeLinecap="round" />
+    <path d="M32 39 L8.6 15.6" stroke="#ece6da" strokeWidth="1.3" strokeLinecap="round" />
+    <circle cx="30.4" cy="37.4" r="2.2" fill="#2a2226" stroke={OUTLINE} strokeWidth="0.8" />
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
@@ -1574,4 +1622,5 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   antqueen: antQueen,
   centipede: giantCentipede,
   stagbeetle: stagBeetle,
+  waspqueen: waspQueen,
 };

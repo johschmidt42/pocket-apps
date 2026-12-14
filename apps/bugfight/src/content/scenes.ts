@@ -51,8 +51,15 @@ export const FOREST_FORMS = [
 ] as const;
 export type ForestForm = (typeof FOREST_FORMS)[number];
 
-/** A form of a scene: the place changes a little from level to level. Only the ant nest and the forest have forms. */
-export const SCENE_FORMS = [...NEST_FORMS, ...FOREST_FORMS] as const;
+/**
+ * The forms of the picnic: the parts of the meadow of chapter 3. The wasp queen fights in her own arena (`comb`), the
+ * hall of combs in her paper nest. See `PICNIC_ARTS` in `render/picnic-forms.ts`.
+ */
+export const PICNIC_FORMS = ["comb"] as const;
+export type PicnicForm = (typeof PICNIC_FORMS)[number];
+
+/** A form of a scene: the place changes a little from level to level. Only the ant nest, the forest and the picnic have forms. */
+export const SCENE_FORMS = [...NEST_FORMS, ...FOREST_FORMS, ...PICNIC_FORMS] as const;
 export type SceneForm = (typeof SCENE_FORMS)[number];
 
 /** The scene of the first game. */

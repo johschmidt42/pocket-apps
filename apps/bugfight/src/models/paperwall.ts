@@ -25,6 +25,9 @@ const root: Part = {
   })),
 };
 
+/** The length of its flutter at a hit. */
+const HIT_SECONDS = 0.2;
+
 function motionPose({ motion, motionTime }: FigureInput): Pose {
   switch (motion) {
     case "unfold": {
@@ -43,7 +46,7 @@ function motionPose({ motion, motionTime }: FigureInput): Pose {
 
 function pose(input: FigureInput): FigurePose {
   const wear = clamp(Math.round(input.wear ?? 0), 0, PICTURES.length - 1);
-  const hurt = input.hurt ?? 0;
+  const hurt = input.motion === "hit" ? 1 - clamp(input.motionTime / HIT_SECONDS, 0, 1) : 0;
   return {
     parts: addPoses(
       motionPose(input),
@@ -61,6 +64,7 @@ export const paperWall: Figure = {
   motions: [
     { name: "idle", label: "Sinken", seconds: null },
     { name: "unfold", label: "Entfalten", seconds: 0.45 },
+    { name: "hit", label: "Treffer", seconds: HIT_SECONDS },
     { name: "death", label: "Zerreißen", seconds: 0.12 },
   ],
   pose,

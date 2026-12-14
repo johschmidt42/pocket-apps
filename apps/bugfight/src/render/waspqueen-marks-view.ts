@@ -21,7 +21,7 @@ import { waspLane } from "../sim/waspqueen.ts";
 import { createCombCellsMesh } from "./comb-cells-mesh.ts";
 import { paintOpenCell, paintQueenCap, QUEEN_CAP_PICTURE } from "./comb-floor-painter.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { GLOW, LAYER } from "./stage.ts";
+import { LAYER } from "./stage.ts";
 import { canvasTexture } from "./tree-perspective.ts";
 
 /**

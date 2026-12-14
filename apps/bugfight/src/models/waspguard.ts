@@ -163,6 +163,9 @@ const root: Part = {
   ],
 };
 
+/** The length of its flinch at a hit. */
+const HIT_SECONDS = 0.22;
+
 /** It flies: its wings buzz, its legs hang. `front` swings the lance to the front (0 to 1). */
 function fly(input: FigureInput, front: number, beat = 1): Pose {
   const { time } = input;
@@ -210,6 +213,12 @@ function motionPose(input: FigureInput): Pose {
         ),
         { torso: { grow: [0.84, 1.24, 1] } },
       );
+    case "hit": {
+      const squash = 1 - ease(clamp(motionTime / HIT_SECONDS, 0, 1));
+      return addPoses(fly(input, 0), {
+        torso: { grow: [1 + 0.2 * squash, 1 - 0.16 * squash, 1], move: [0, 4 * squash, 0] },
+      });
+    }
     case "death": {
       const part = clamp(motionTime / 0.35, 0, 1);
       return addPoses(fly(input, 0, 0), {
@@ -221,10 +230,15 @@ function motionPose(input: FigureInput): Pose {
   }
 }
 
+function flashOf({ motion, motionTime }: FigureInput): number {
+  if (motion === "death") return 1;
+  return motion === "hit" ? 1 - ease(clamp(motionTime / HIT_SECONDS, 0, 1)) : 0;
+}
+
 function pose(input: FigureInput): FigurePose {
   return {
     parts: addPoses(motionPose(input), { body: { grow: SIZE } }),
-    flash: input.motion === "death" ? 1 : (input.hurt ?? 0),
+    flash: flashOf(input),
   };
 }
 
@@ -237,6 +251,7 @@ export const waspGuard: Figure = {
     { name: "hatch", label: "Schlüpfen", seconds: WASP_GUARD.hatchSeconds },
     { name: "aim", label: "En garde", seconds: WASP_GUARD.aimSeconds },
     { name: "thrust", label: "Stoß", seconds: null },
+    { name: "hit", label: "Treffer", seconds: HIT_SECONDS },
     { name: "death", label: "Tod", seconds: 0.35 },
   ],
   pose,
