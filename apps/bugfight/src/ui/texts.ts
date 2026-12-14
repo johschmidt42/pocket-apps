@@ -6,7 +6,7 @@ import type { WorkbenchItem } from "../content/workshop.ts";
 import type { BenchZone } from "../render/bench-places.ts";
 import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
-import type { Fight } from "../content/rounds.ts";
+import type { Family, Fight } from "../content/rounds.ts";
 import type { LevelId, PartId, WorkshopGreeting } from "../content/campaign.ts";
 import type { CampaignFlow } from "../schema.ts";
 import type { LessonHint } from "../sim/lesson.ts";
@@ -53,6 +53,14 @@ const ENGLISH = {
   emptyWave: "empty",
   /** The choice of the enemies of a wave: at most 3. */
   enemiesOfWave: "Enemies of wave",
+  /** The families of the enemies on the setup screen: it shows one family at a time. */
+  families: "Families of the enemies",
+  familyNames: {
+    ants: "Ants",
+    wings: "Flyers",
+    beetles: "Beetles",
+    crawlers: "Crawlers",
+  } satisfies Record<Family, string>,
   /** The tabs of the round on the setup screen: its waves, or one boss alone. */
   fightKind: "Fight",
   fightNames: { waves: "Waves", boss: "Bosses" } satisfies Record<Fight, string>,
@@ -2533,6 +2541,8 @@ const GERMAN: Texts = {
   sugarRush: "Zuckerrausch",
   emptyWave: "leer",
   enemiesOfWave: "Gegner der Welle",
+  families: "Familien der Gegner",
+  familyNames: { ants: "Ameisen", wings: "Flieger", beetles: "Käfer", crawlers: "Krabbler" },
   fightKind: "Kampf",
   fightNames: { waves: "Wellen", boss: "Bosse" },
   bossOfFight: "Boss des Kampfes",

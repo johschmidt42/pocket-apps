@@ -4,11 +4,15 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import {
+  FAMILIES,
+  FAMILY_CHOICES,
+  familyOf,
   FIGHTS,
   MAX_KINDS,
   RANDOM,
   toggleChoice,
   WAVE_ITEMS,
+  type Family,
   type Round,
   type WaveItem,
 } from "../content/rounds.ts";
@@ -59,7 +63,7 @@ function nameOf(item: GridItem, texts: Texts): string {
 function gridIcon(item: GridItem, texts: Texts): ReactNode {
   return (
     <>
-      <svg viewBox="0 0 40 40" role="presentation" aria-hidden="true" className="size-[2cqw]">
+      <svg viewBox="0 0 40 40" role="presentation" aria-hidden="true" className="size-[2.6cqw]">
         {iconOf(item)}
       </svg>
       <span className="sr-only">{nameOf(item, texts)}</span>
@@ -79,14 +83,12 @@ const WAVE_VALUES = ["0", "1", "2", "3", "4"] as const;
 /**
  * The round on the setup screen. Two tabs at the start of the first row choose what the round fights: its waves or a
  * boss.
- * - Waves: a row of the waves, each with the small icons of its enemies, and under it the grid of the enemies of the
- *   wave that is on, in two rows of 21, with the dice at the end (when the dice gets a third row, the panel is too
- *   high: with each new kind of enemy, check that the grid has room for all choices in two rows). The rows had 14 items
- *   until the guests of the picnic came (2026-12-13: 18), and the ones of the pond (2026-12-14: 21), with a little smaller
- *   icons each time. The next chapter needs another way, for example pages. A click on an enemy
- *   puts it into the wave or takes
- *   it out. A wave has at most `MAX_KINDS` enemies: then the other enemies are off. The dice makes the wave a random
- *   wave (see `rollRound()`). An empty wave is not played.
+ * - Waves: a row of the waves, each with the small icons of its enemies. Under it, the families of the enemies (a
+ *   yellow dot marks a family that has an enemy in the wave), and under them the enemies of the family that is on, in
+ *   one row of 15 with the dice at the end. Until chapter 5, all enemies were in one grid of two rows: with 45 enemies,
+ *   the icons got too small. A click on an enemy puts it into the wave or takes it out. A wave has at most `MAX_KINDS`
+ *   enemies: then the other enemies are off. The dice makes the wave a random wave (see `rollRound()`). An empty wave is
+ *   not played.
  * - Bosses: the grid of the bosses. A click chooses the boss. The round keeps its waves for the next fight with waves.
  * The name of the item under the mouse or under the keyboard shows at the end of the first row (with the bosses: else
  * the name of the boss). The grids have no line of their own for their label: the panel must fit without a scrollbar.
@@ -115,6 +117,9 @@ export function RoundChoice({
   const [focused, setFocused] = useState<GridItem | null>(null);
   const choices = round.waves[shown] ?? [];
   const full = choices.length >= MAX_KINDS;
+  const [family, setFamily] = useState<Family>(() => familyOf(choices[0] ?? RANDOM) ?? "ants");
+  /** The items of the grid of the enemies: the family that is on, and the dice. */
+  const items: readonly WaveItem[] = [...FAMILY_CHOICES[family], RANDOM];
   const named = pointed ?? focused ?? (round.fight === "boss" ? round.boss : null);
   /** The events of an item of a grid that show its name. */
   const naming = (item: GridItem) => ({
@@ -222,7 +227,7 @@ export function RoundChoice({
           <ToggleGroup
             type="single"
             aria-labelledby={bossesId}
-            className="grid w-full grid-cols-21 gap-[0.3cqw]"
+            className="grid w-full grid-cols-15 gap-[0.3cqw]"
             value={round.boss}
             onValueChange={(next) => {
               // A click on the boss that is on gives no value. The choice stays.
@@ -238,6 +243,34 @@ export function RoundChoice({
         </>
       ) : (
         <>
+          <ToggleGroup
+            type="single"
+            aria-label={texts.families}
+            className="flex gap-[0.3cqw]"
+            value={family}
+            onValueChange={(next) => {
+              // A click on the family that is on gives no value. The choice stays.
+              if (!isOneOf(FAMILIES, next)) return;
+              play("uiChoice");
+              setFamily(next);
+            }}
+          >
+            {FAMILIES.map((one) => (
+              <ToggleGroupItem
+                key={one}
+                value={one}
+                className={cn(MENU_ITEM, "gap-[0.4cqw] px-[0.8cqw] py-[0.15cqw] text-[1.05cqw]")}
+              >
+                {texts.familyNames[one]}
+                {choices.some((choice) => familyOf(choice) === one) ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-[0.5cqw] rounded-full border border-black/60 bg-[#ffd83a]"
+                  />
+                ) : null}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
           {/* The label of the grid, for a screen reader. The eyes see the wave that is on. */}
           <p id={enemiesId} className="sr-only">
             {`${texts.enemiesOfWave} ${String(shown + 1)} (${String(choices.length)}/${String(MAX_KINDS)})`}
@@ -245,7 +278,7 @@ export function RoundChoice({
           <ToggleGroup
             type="multiple"
             aria-labelledby={enemiesId}
-            className="grid w-full grid-cols-21 gap-[0.3cqw]"
+            className="grid w-full grid-cols-15 gap-[0.3cqw]"
             value={choices}
             onValueChange={(next) => {
               // One click puts one enemy in or takes one out: the one that differs.
@@ -257,7 +290,7 @@ export function RoundChoice({
               }
             }}
           >
-            {WAVE_ITEMS.map((choice) => (
+            {items.map((choice) => (
               <ToggleGroupItem
                 key={choice}
                 value={choice}
