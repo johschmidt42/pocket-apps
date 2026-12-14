@@ -451,7 +451,7 @@ The first hazard level of chapter 3, on the blanket of the picnic ("Die Fliegenk
 - **Mercy:** after a stroke that hit Seven, the next one goes to the flies.
 - **The pollen:** 90 in all. A shot fly gives 1 grain. A squashed fly gives 2, and each further one of the same stroke 1 more, up to 4. Each fly that still comes keeps 1 grain.
 - **The bot** (fire power 2 to 4) wins in 60 seconds and loses no spot. It squashes 15 to 27 flies, and 84 to 90 grains fall. A player who does nothing loses his 7 spots after 57 seconds.
-- **The sounds** are of other enemies until the hazard gets its own (`src/audio/event-sounds.ts`).
+- **The sounds** are its own (`sound-library/README.md`).
 
 ### The popcorn (built on 2026-12-14)
 
@@ -466,7 +466,7 @@ The second hazard level of chapter 3, at the grill of the picnic ("Popcorn!", th
 - **The order:** five rounds in 64 seconds: single kernels; the first bunch and the first one that splits; two bunches and a big one; a fast round; the finale with the giant kernel. The pan rattles before each round.
 - **The pollen:** 90 in all: 9 in each muffin, and 1 for each kernel of a chain after its first one. The chains cannot take the grains of the fresh muffins.
 - **The bot** wins in 70 seconds and loses no spot. With the fire power 2 or 3, it loses 1 muffin and 72 to 75 grains fall. With the fire power 4, it saves all muffins and 83 to 89 grains fall. Its longest chain has 7 to 16 kernels. A player who does nothing loses all muffins, and his 7 spots after 64 seconds. A player who only shoots from his first place loses 4 muffins.
-- **The sounds** are of other enemies until the hazard gets its own.
+- **The sounds** are its own (`sound-library/README.md`).
 
 ### The crumbling roof (built in version 51.0)
 
@@ -641,18 +641,21 @@ The special weapons (the user's decisions of 2026-12-07 and 2026-12-13): the che
 
 The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways and the special weapon have steps, and there are talismans. One list gives all offers (`offersIn()` in `src/content/workshop.ts`) and one purchase takes them (`progressAfterBuy()`). The `stock` of each workshop level says what it sells. The workshop of the tutorial still sells only spots.
 
-| Thing                      | Chapter 1     | Chapter 2     | Pollen for each step  |
-| -------------------------- | ------------- | ------------- | --------------------- |
-| Strength                   | steps 1 and 2 | step 3        | 150, 200, 300         |
-| Bigger magazine            | step 1        | step 2        | 150, 250              |
-| Blast (the special weapon) | step 1        | step 2        | 120, 200              |
-| Extra charge               | no            | step 1        | 200                   |
-| The stones (a way)         | step 1        | step 2        | fork or 250, 200, 300 |
-| The barrel (a way)         | no            | step 1        | fork or 250, 200, 300 |
-| Silk bomb                  | yes           | yes           | 90                    |
-| Double holster             | no            | yes           | 250                   |
-| Talismans                  | 2 random ones | 2 random ones | 120 to 200            |
-| A spot                     | yes           | yes           | 15 to 30              |
+| Thing                      | Chapter 1     | Chapter 2     | Chapter 3     | Pollen for each step  |
+| -------------------------- | ------------- | ------------- | ------------- | --------------------- |
+| Strength                   | steps 1 and 2 | step 3        | step 4        | 150, 200, 300, 400    |
+| Bigger magazine            | step 1        | step 2        | step 3        | 150, 250, 350         |
+| Blast (the special weapon) | step 1        | step 2        | step 3        | 120, 200, 300         |
+| Extra charge               | no            | step 1        | step 2        | 200, 300              |
+| The stones (a way)         | step 1        | step 2        | step 3        | fork or 250, 200, 300 |
+| The barrel (a way)         | no            | step 1        | step 2        | fork or 250, 200, 300 |
+| The drum (a way)           | no            | no            | step 1        | fork or 250, 200, 300 |
+| Silk bomb                  | yes           | yes           | yes           | 90                    |
+| Snowberries                | no            | no            | yes           | 120                   |
+| Double holster             | no            | yes           | yes           | 250                   |
+| Talismans                  | 2 random ones | 2 random ones | 2 random ones | 120 to 200            |
+| A third talisman           | no            | no            | yes           | 250                   |
+| A spot                     | yes           | yes           | yes           | 15 to 30              |
 
 - **Not all is affordable, on purpose:** the pollen of the levels stay as they are. Chapter 1 gives about 730 pollen and the bonuses. Its things cost about twice as much. Each player builds his own Seven.
 - **The steps of the ways** (`WAY_STEPS`, `WAY_STEP_PRICES` in `src/content/forks.ts`): each chapter sells one more step. The last step of the stones comes in chapter 3, the one of the barrel in chapter 4.

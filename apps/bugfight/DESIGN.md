@@ -1481,7 +1481,7 @@ The things and the wasps of "Der Flaschenslalom", a hazard level of the picnic (
 - **The cost:** all things of one shape are one draw call and one more for the outline. The run holds 60 pictures per second at 1600 x 900, as a level with wasps.
 - **The racing wasp** (the kind `chaser`, 14 hit points, two stones): the wasp with flying goggles and a blue-green scarf that flutters, so that the player knows it from the wasp of the nest. The real animal: in late summer, the workers of the common wasp (Vespula vulgaris) have few larvae left that give them sweet drops. Thus they look for sugar, and they come to each picnic.
 - **The kind `bottle`** has a simple figure for the gallery (`src/models/bottle.ts`). In the game, `bottles-view.ts` draws all things of the run (`ownView` in `enemy-looks.ts`).
-- **The sounds** are sounds of other events for now (`event-sounds.ts`): for example the armor for a clink, the balls for a knock. The wind of the storm blows as fast as Seven flies.
+- **The sounds** are its own (`sound-library/README.md`). The wind of the storm blows as fast as Seven flies.
 - **The sign for the map** is `BottleRunSign` in `src/ui/bottle-run-sign.tsx`.
 
 ### The honeypot ant (built in version 58.0)
@@ -2215,7 +2215,7 @@ At the start of the phases 3 and 5, one drop (a spot, a shield or a rush) falls 
 
 A player who does nothing dies after 54 s. A bot that reacts 0.15 s late loses after 60 to 83 s in phase 3 (against the stag beetle after 61 to 79 s in phase 2).
 
-**Her sounds** are still the sounds of other insects (`audio/event-sounds.ts`). Her music is her own: "musicBossWasp".
+**Her sounds** and her music ("musicBossWasp") are her own.
 
 **Files.** `content/waspqueen.ts` (numbers), `sim/waspqueen.ts` (moves), `sim/comb-cells.ts` (board), `sim/paper-walls.ts`, `sim/wasp-guard.ts`, `sim/bot-waspqueen.ts`, `models/waspqueen.ts`, `models/waspguard.ts`, `models/paperwall.ts`, `render/comb-floor-painter.ts`, `render/comb-cells-mesh.ts`, `render/waspqueen-marks-view.ts`, `render/waspqueen-effects.ts`, `render/picnic-comb-painter.ts`. To play her: `?boss=waspqueen&scene=picnic&form=comb`.
 
