@@ -118,11 +118,11 @@ test("the number of puffs stays small when the player sprays without end", () =>
   const state = withGas();
   state.player.level = 10;
   let most = 0;
-  for (let tick = 0; tick < 30 * TICKS_PER_SECOND; tick++) {
+  for (let tick = 0; tick < 8 * TICKS_PER_SECOND; tick++) {
     step(state, SPRAY);
     most = Math.max(most, state.puffs.length);
   }
-  // 10 streams. An empty tank makes pauses.
+  // 10 streams. An empty tank makes pauses. The first puffs are gone after about a second: 8 s show the most of them.
   const full = 10 * ZITRONELLA.puffsPerSecond * ZITRONELLA.seconds;
   expect(most).toBeLessThanOrEqual(full + 10);
   expect(most).toBeGreaterThan(full * 0.9);
