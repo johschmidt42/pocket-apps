@@ -514,7 +514,8 @@ function pose(input: FigureInput): FigurePose {
     { figure: { grow: SIZE } },
   );
   if (input.motion === "death") return bossDeath(input, parts);
-  return { parts, flash: 0.5 * bossFlash(0, input) };
+  // Its pale body and its wooden legs are light already: a full flash would hide its face.
+  return { parts, flash: 0.3 * bossFlash(0, input) };
 }
 
 export const caddis: Figure = {

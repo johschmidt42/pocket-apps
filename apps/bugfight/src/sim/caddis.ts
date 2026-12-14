@@ -940,7 +940,8 @@ export function hurtCaddis(
   before: number,
   events: SimEvent[],
 ): void {
-  flinch(boss, before, isCaddisOpen(boss) || isNaked(boss));
+  // Only its weak moments flash bright: without a house, each hit counts, and it would be white all the time.
+  flinch(boss, before, isCaddisOpen(boss));
   const house = houseOf(boss);
   if (!nextPhase(boss, events)) return;
   boss.attacks = 0;

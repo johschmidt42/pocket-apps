@@ -451,7 +451,7 @@ export function createCaddisView(): CaddisView {
         : boss.spin + fall * 7 + (dizzy ? Math.sin(time * 2.2) * 0.4 : 0),
       frame: bigFrameOf(cap ? "cap" : "shell"),
       glow: boss.state === "whirling" ? 1 : 0,
-      flash: hit ? 0.35 : 0,
+      flash: hit ? 0.16 : 0,
     });
   };
 
