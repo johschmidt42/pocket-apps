@@ -147,11 +147,11 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "drift-leaf-torn": "driftLeafTorn",
   // The swimmers of the pond. They get their own sounds later: a whirl that winds up, its throw, the dive of many
   // beetles, the knock of a water strider, a spout.
-  "whirligig-spin": "whirlStart",
-  "whirligig-throw": "jawDash",
-  "whirligig-dive": "raindropSplash",
-  "strider-tap": "ballKnock",
-  spout: "jetBurst",
+  "whirligig-spin": "whirligigSpin",
+  "whirligig-throw": "whirligigThrow",
+  "whirligig-dive": "whirligigDive",
+  "strider-tap": "striderTap",
+  spout: "spout",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
   // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
   "pan-rattle": "panRattle",
@@ -396,6 +396,9 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   // The thin skin of a puffball tears. Its burst has its own event ("puff-burst").
   puffball: "hitPaper",
   thief: "deathThief",
+  // The swimmers of the pond.
+  whirligig: "deathWhirligig",
+  strider: "deathStrider",
   // The guests of the picnic.
   hoverfly: "deathHoverfly",
   housefly: "deathHousefly",
@@ -521,6 +524,9 @@ export function soundFor(event: SimEvent): SoundName {
     return BOSS_ROARS[event.boss];
   if (event.type === "boss-rage" && isOneOf(BOSS_CHOICES, event.boss))
     return BOSS_RAGES[event.boss];
+  // The last water strider sends a wave; a large spout throws drops.
+  if (event.type === "strider-tap" && event.hurts) return "striderWave";
+  if (event.type === "spout" && event.size > 1) return "spoutLarge";
   return EVENT_SOUNDS[event.type];
 }
 
