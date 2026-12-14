@@ -1,6 +1,7 @@
+import { paintPictures } from "./picture-sheet.ts";
 import type { CaddisLook } from "../content/caddis.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { context2d, fill, glow, stroke, traceBlob, traceOval } from "./paint-canvas.ts";
+import { fill, glow, stroke, traceBlob, traceOval } from "./paint-canvas.ts";
 import type { Point } from "../sim/enemy-helpers.ts";
 
 /**
@@ -1072,23 +1073,9 @@ export function paintSheet(
   looks: readonly (SmallPicture | BigPicture)[],
   size: number,
 ): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = size * looks.length;
-  canvas.height = size;
-  const context = context2d(canvas);
-  looks.forEach((look, index) => {
-    const part = WHOLE.has(look) ? 1 : FILLS;
-    context.save();
-    context.setTransform(1, 0, 0, 1, index * size, 0);
-    context.beginPath();
-    context.rect(0, 0, size, size);
-    context.clip();
-    context.translate(size / 2, size / 2);
-    context.scale((size / 2) * part, (size / 2) * part);
-    context.lineJoin = "round";
-    context.lineCap = "round";
-    PAINTS[look](context);
-    context.restore();
-  });
-  return canvas;
+  const pictures = looks.map((look) => ({
+    part: WHOLE.has(look) ? 1 : FILLS,
+    paint: PAINTS[look],
+  }));
+  return paintPictures(pictures, size);
 }

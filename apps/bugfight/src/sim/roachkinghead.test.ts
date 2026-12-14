@@ -51,6 +51,10 @@ describe("the head of the Cockroach King", () => {
     expect(countOf(events, "roachking-confused")).toBe(1);
     expect(countOf(events, "roachking-boiler")).toBe(1);
     expect(confusionPart({ ...head, state: "confused" })).toBe(1);
+    // The wrong order is over when the body is not dizzy any more.
+    expect(boss.wrong).toBe(true);
+    runUntil(state, () => boss.state !== "dizzy", 5);
+    expect(boss.wrong).toBe(false);
     // After that it is wary: the same fire does not work for the next order.
     expect(boss.wary).toBe(true);
     boss.count = 0;
@@ -66,6 +70,15 @@ describe("the head of the Cockroach King", () => {
     );
     expect(countOf(next, "roachking-confused")).toBe(0);
     expect(boss.wrong).toBe(false);
+  });
+
+  test("in his cry at the start of phase 2, a hit on the head costs no life, and the head stays off", () => {
+    const { state, boss, head } = strutting(2);
+    boss.state = "raging";
+    const { hitPoints } = boss;
+    hurt(state, head, 100, []);
+    expect(boss.hitPoints).toBe(hitPoints);
+    expect(isHeadAway(head)).toBe(false);
   });
 
   test("the mark of its order follows Seven, then it is fixed", () => {

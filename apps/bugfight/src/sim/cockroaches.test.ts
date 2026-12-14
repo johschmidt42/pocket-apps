@@ -4,6 +4,7 @@ import { CELLAR_LAMPS } from "../content/lamps.ts";
 import { withCrawlers, type CrawlerMoves, type Wave } from "../content/waves.ts";
 import { ignite } from "./core-effects.ts";
 import { ticksOf } from "./enemy-helpers.ts";
+import { FIELD } from "./field.ts";
 import { botIgnores, botKeepOf, isLootless, lineOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { damageOf, hurt } from "./hits.ts";
@@ -120,6 +121,16 @@ describe("the light", () => {
     expect(roach.state).toBe("stopping");
   });
 
+  test("one that got behind Seven runs out of the bottom, and comes in again over him", () => {
+    const { state, roach } = one(300, -330);
+    state.player.y = -140;
+    roach.lastTicks = 1;
+    runUntil(state, () => roach.state === "waiting", 2);
+    expect(roach.y).toBeLessThan(-FIELD.height / 2);
+    runUntil(state, () => roach.state === "squeezing", 2);
+    expect(roach.y).toBeGreaterThan(state.player.y);
+  });
+
   test("a place without lamps is no light for it", () => {
     const { state, roach } = one(0, 150);
     const events = runUntil(state, () => state.tick > 120, 2);
@@ -184,6 +195,13 @@ describe("the body without a head", () => {
     expect(ended.filter(({ type }) => type === "enemy-died")).toHaveLength(1);
   });
 
+  test("the last one of a wave drops all the pollen that is left", () => {
+    const { state, roach } = one(0, 150);
+    Object.assign(state.round, { budget: 7 });
+    behead(state, roach);
+    expect(state.dropped).toBe(7);
+  });
+
   test("a weak hit only hurts it", () => {
     const { state, roach } = one(0, 150);
     hurt(state, roach, 10, []);
@@ -192,7 +210,7 @@ describe("the body without a head", () => {
   });
 
   test("the second stone of the same shot does nothing; a later one ends it, with more pollen", () => {
-    const { state, roach } = one(0, 150);
+    const { state, roach } = one(0, 150, waveOf(2));
     Object.assign(state.round, { budget: 100 });
     behead(state, roach);
     expect(hurt(state, roach, 24, [])).toBe(false);

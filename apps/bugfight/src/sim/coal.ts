@@ -22,7 +22,7 @@ import { ticksOf, type Circle, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import type { LessonHint } from "./lesson.ts";
-import { dropHelp, dropPollen, sendPollen } from "./loot.ts";
+import { dropHelp, dropPollen, sendPollen, isPollenFlying } from "./loot.ts";
 import type { GameState, Lump } from "./state.ts";
 
 // The coal chute ("The Coal Chute"): a hazard level in the coal cellar. Five loads of coal come down a chute, one after the
@@ -54,10 +54,7 @@ const loadOf = (state: GameState): CoalLoad | undefined =>
 /** True until the last lump is gone, the creatures sleep again, and Seven has their pollen. */
 export function isCoalComing(state: GameState): boolean {
   if (state.wave.coal === undefined) return false;
-  return (
-    state.attacks.lump.endTicks < ticksOf(COAL.endSeconds) ||
-    state.loot.some((piece) => piece.kind === "pollen" && piece.homing === true)
-  );
+  return state.attacks.lump.endTicks < ticksOf(COAL.endSeconds) || isPollenFlying(state);
 }
 
 /** The part of the level that is over, from 0 to 1: its loads, and in a load the lumps that came. 0 without coal. */
@@ -158,7 +155,9 @@ export function coalFalls(
   const { broken } = director;
   director.broken = [];
   for (const lump of broken) open(state, lump, events);
-  for (const lump of lumpsClash(free, events)) take(state, lump, events);
+  // A briquette that burst took some lumps with it.
+  const left = free.filter((lump) => state.enemies.includes(lump));
+  for (const lump of lumpsClash(left, events)) take(state, lump, events);
   for (const burst of director.bursts) burst.ticks += 1;
   director.bursts = director.bursts.filter(({ ticks }) => ticks < BURST_TICKS);
   moveWakes(state);

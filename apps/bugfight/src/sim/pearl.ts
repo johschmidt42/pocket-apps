@@ -4,7 +4,7 @@ import { ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import type { LessonHint } from "./lesson.ts";
-import { sendPollen } from "./loot.ts";
+import { sendPollen, isPollenFlying } from "./loot.ts";
 import { addDanceMidges } from "./dance-midges.ts";
 import {
   bounced,
@@ -81,11 +81,7 @@ export function pictureOf(state: GameState): PearlPicture | null {
 export function isPearlPlaying(state: GameState): boolean {
   if (state.wave.pearl === undefined) return false;
   const { phase, phaseTicks } = state.attacks.pearl;
-  return (
-    phase !== "ending" ||
-    phaseTicks < ticksOf(PEARL.endSeconds) ||
-    state.loot.some((piece) => piece.kind === "pollen" && piece.homing === true)
-  );
+  return phase !== "ending" || phaseTicks < ticksOf(PEARL.endSeconds) || isPollenFlying(state);
 }
 
 /** The part of the time of this picture that is over, from 0 to 1. */

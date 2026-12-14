@@ -29,7 +29,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The big pod of the touch-me-not opens, and its ripe pods burst one after the other.
   "balsam-burst": "balsamOpen",
   "pod-burst": "podBurst",
-  // The champagne cork: its pop (`soundFor()`), its bounces and its foam. Own sounds come with the chapter 5.
+  // The champagne cork: its pop (`soundFor()`), its bounces and its foam.
   "cork-bounce": "corkBounce",
   "cork-burst": "corkFoam",
   // A stone comes back from the edge of the field (the rubber ring).
@@ -373,7 +373,6 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "harvestman-squirt": "harvestmanSquirt",
   "harvestman-break": "harvestmanBreak",
   "harvestman-twitch": "harvestmanTwitch",
-  // The Master Builder: each of its moments has its own sound.
   // The Deathwatch: its knocks, its barrel, its clock and its pendulum.
   "deathwatch-knock": "deathwatchKnock",
   "deathwatch-answer": "deathwatchAnswer",
@@ -395,6 +394,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "deathwatch-dead": "deathwatchFall",
   "deathwatch-twitch": "deathwatchTwitch",
   "deathwatch-wake": "deathwatchWake",
+  // The Master Builder: each of its moments has its own sound.
   "caddis-peek": "caddisPeek",
   "caddis-clack": "caddisClack",
   "caddis-off": "caddisOff",
@@ -416,8 +416,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "caddis-hat": "caddisHat",
   "caddis-plonk": "caddisPlonk",
   "caddis-whirl": "caddisWhirl",
-  // The Lord of the Flies: each moment of him has its sound; the clap of his wings is the whirl of the queen of the ants.
-  // The Cockroach King: each moment of him has its sound too.
+  // The Cockroach King and the lamp with the switch in his hall.
   "lamp-switch": "roachLightOn",
   "roachking-wake": "roachKingWake",
   "roachking-lift": "roachWhipLift",
@@ -444,6 +443,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "roachking-boiler": "roachBoiler",
   "roachking-spread": "roachSpread",
   "roachking-crash": "roachCrash",
+  // The Lord of the Flies: each moment of him has its sound; the clap of his wings is the whirl of the queen of the ants.
   "flylord-land": "flylordLand",
   "flylord-clap": "whirlStart",
   "flylord-slurp": "flylordSlurp",
@@ -690,7 +690,6 @@ function hitOf(kind: EnemyKindName): SoundName {
  */
 const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   carpenter: "deathCarpenter",
-  roachking: "roachKingDeath",
   millipede: "millipedeBead",
   cellarspider: "cellarSpiderDeath",
   cockroach: "deathRoach",
@@ -769,6 +768,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   waspqueen: "waspQueenDeath",
   caddis: "caddisDeath",
   deathwatch: "deathwatchDeath",
+  roachking: "roachKingDeath",
   giantmosquito: "giantMosquitoDeath",
   centipede: "centipedeDeath",
   harvestman: "harvestmanDeath",
@@ -965,6 +965,9 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   dragonflyDeath: ["bossHit", "enemyDied"],
   caddisDeath: ["bossHit", "enemyDied"],
   giantMosquitoDeath: ["bossHit", "enemyDied"],
+  deathwatchDeath: ["bossHit", "enemyDied"],
+  roachKingDeath: ["bossHit", "enemyDied"],
+  ironDeath: ["bossHit", "enemyDied"],
   harvestmanDeath: ["bossHit", "enemyDied"],
   flylordDeath: ["bossHit", "enemyDied"],
   waspQueenDeath: ["bossHit", "enemyDied"],

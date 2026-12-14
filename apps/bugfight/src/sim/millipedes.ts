@@ -275,7 +275,10 @@ export function hurtMillipede(
 export function millipedeDied(state: GameState, dead: Millipede): void {
   const body = bodyOfSegment(state, dead);
   // It breaks behind its dead head: no weapon killed it, so `hurt()` gave it no loot.
-  if (dead.state === "bursting" && dead.hitPoints > 0) dropLoot(state, dead.x, dead.y);
+  if (dead.state === "bursting" && dead.hitPoints > 0) {
+    dead.hitPoints = 0;
+    dropLoot(state, dead.x, dead.y);
+  }
   if (body === undefined) return;
   if (!dead.head) {
     body.lostSegments += 1;

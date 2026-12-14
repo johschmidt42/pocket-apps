@@ -3,7 +3,7 @@ import { clamp } from "./curves.ts";
 import { ABOVE_FIELD, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
-import { dropPollen, sendPollen } from "./loot.ts";
+import { dropPollen, sendPollen, isPollenFlying } from "./loot.ts";
 import type { Egg, GameState, Thief } from "./state.ts";
 
 // The egg thieves ("Die Eierdiebe"): a hazard level of the forest floor. Golden ground beetles run to the clutches of
@@ -49,7 +49,7 @@ export function areEggsInDanger(state: GameState): boolean {
     state.attacks.thief.next < eggThieves.thieves.length ||
     eggsOf(state).some((egg) => egg.state !== "lost" && egg.state !== "open") ||
     // The pollen of the last egg is still on its way to Seven.
-    state.loot.some((piece) => piece.kind === "pollen" && piece.homing === true)
+    isPollenFlying(state)
   );
 }
 

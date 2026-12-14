@@ -4191,10 +4191,9 @@ export type CellarSpider = EnemyBase & {
   fromY: number;
   goalX: number;
   goalY: number;
-  /** The middle of its web, and the ticks since it spun it. */
+  /** The middle of its web. */
   webX: number;
   webY: number;
-  webTicks: number;
   /** The ticks that this state lasts (hanging). */
   lastTicks: number;
   /** A weapon touched it in this tick: its next hit makes it whirl. A burst or a fire does not. */

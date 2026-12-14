@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { IRON_WOODLOUSE as BOSS } from "../content/ironwoodlouse.ts";
+import { blastEnemies } from "./blast-circle.ts";
 import { hurt } from "./hits.ts";
 import {
   addIronParts,
@@ -54,6 +55,15 @@ describe("a plate that flies as a disc", () => {
     for (const plate of [3, 4, 5, 6]) boss.plates[plate]!.broken = true;
     ironPartDied(state, state.enemies.filter(isPart).at(-1)!);
     expect(boss.plates[2]).toMatchObject({ broken: false, away: false });
+  });
+
+  it("is back at once when a blast starts the cry of rage of the next phase", () => {
+    const { state, boss } = thrown();
+    boss.hitPoints = BOSS.phases[3].from * BOSS.hitPoints + 1;
+    blastEnemies(state, { x: boss.x, y: boss.y, radius: 160 }, () => 1000, []);
+    expect(boss.state).toBe("raging");
+    runUntil(state, () => !state.enemies.some(isPart), 0.1);
+    expect(boss.plates.every(({ away }) => !away)).toBe(true);
   });
 
   it("goes away without its boss", () => {

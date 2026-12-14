@@ -578,7 +578,10 @@ export function moveRoachKing(
       charge(state, boss, events);
       return;
     case "dizzy":
-      if (after(boss, BOSS.dizzySeconds)) startStrut(boss);
+      if (!after(boss, BOSS.dizzySeconds)) return;
+      // The wrong order is over: the light can make the next one wrong too.
+      boss.wrong = false;
+      startStrut(boss);
       return;
     case "idling": {
       const { warnSeconds, everySeconds, volleys } = BOSS.curse;

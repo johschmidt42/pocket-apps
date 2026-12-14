@@ -1,19 +1,10 @@
+import { lampLightAt } from "./lamps.ts";
 import { SILVERFISH, type SilverfishGroup } from "../content/lightfolk.ts";
 import { clamp } from "./curves.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import {
-  columnNear,
-  corner,
-  flareAt,
-  groundStep,
-  lampLightAt,
-  pointOfWay,
-  rowNear,
-  rowY,
-  straight,
-} from "./joints.ts";
+import { columnNear, corner, groundStep, pointOfWay, rowNear, rowY, straight } from "./joints.ts";
 import { random } from "./random.ts";
 import type { GameState, Shoal, Side, Silverfish } from "./state.ts";
 
@@ -188,7 +179,7 @@ function costOf(state: GameState, shoal: Shoal, dir: Point): number {
         (one, other) => Math.hypot(one.x - x, one.y - y) - Math.hypot(other.x - x, other.y - y),
       )[0];
     const far = lamp === undefined ? 0 : Math.hypot(lamp.x - x, lamp.y - y);
-    return flareAt(state, { x, y }) * lightWay * 2 - far * 2 + high + low * 0.3;
+    return lampLightAt(state, { x, y }, true) * lightWay * 2 - far * 2 + high + low * 0.3;
   }
   const hunts = shoal.ticks >= shoal.lastTicks;
   const wanted = columnNear(state.player.x) + offsetOf(shoal);
@@ -235,7 +226,7 @@ function canRush(state: GameState, shoal: Shoal): boolean {
   // It cannot turn back. Another shoal in the same column is in the way.
   if (shoal.dirY > 0 || y > HIGHEST || y < state.player.y + RUSH_ROOM) return false;
   const reach = offsetOf(shoal) === 0 ? COLUMN_REACH.own : COLUMN_REACH.aside;
-  if (Math.abs(x - state.player.x) > reach || flareAt(state, { x, y }) > SILVERFISH.fear)
+  if (Math.abs(x - state.player.x) > reach || lampLightAt(state, { x, y }, true) > SILVERFISH.fear)
     return false;
   return !shoals.some(
     (other) => other !== shoal && other.lane?.axis === "x" && other.lane.at === x,
@@ -269,10 +260,14 @@ function plan(state: GameState, shoal: Shoal, events: SimEvent[]): void {
       return;
     case "rushing": {
       const { drift } = state.attacks.silverfish;
-      const bright = flareAt(state, {
-        x: crossing.x + shoal.dirX * SILVERFISH.cell.x,
-        y: crossing.y - drift + shoal.dirY * SILVERFISH.cell.y,
-      });
+      const bright = lampLightAt(
+        state,
+        {
+          x: crossing.x + shoal.dirX * SILVERFISH.cell.x,
+          y: crossing.y - drift + shoal.dirY * SILVERFISH.cell.y,
+        },
+        true,
+      );
       // It runs out of the field, unless a flare blocks its lane: a light is a shield.
       if (bright < SILVERFISH.fear) {
         turnTo(shoal, { x: shoal.dirX, y: shoal.dirY });
@@ -377,7 +372,7 @@ function moveShoal(state: GameState, shoal: Shoal, fish: Silverfish[], events: S
       else comeIn(state, shoal, fish);
       return;
     case "warning":
-      if (shoal.lane?.axis === "x" && flareAt(state, place) > SILVERFISH.fear) {
+      if (shoal.lane?.axis === "x" && lampLightAt(state, place, true) > SILVERFISH.fear) {
         flee(state, shoal, events);
         break;
       }
@@ -387,10 +382,10 @@ function moveShoal(state: GameState, shoal: Shoal, fish: Silverfish[], events: S
       events.push({ type: "silverfish-rush", ...place });
       break;
     case "roaming":
-      if (flareAt(state, place) > SILVERFISH.fear) flee(state, shoal, events);
+      if (lampLightAt(state, place, true) > SILVERFISH.fear) flee(state, shoal, events);
       break;
     case "fleeing":
-      if (flareAt(state, place) < SILVERFISH.fear * 0.4) enter(shoal, "roaming");
+      if (lampLightAt(state, place, true) < SILVERFISH.fear * 0.4) enter(shoal, "roaming");
       break;
     case "rushing":
       break;

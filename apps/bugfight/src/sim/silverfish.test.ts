@@ -11,16 +11,14 @@ import { hurt } from "./hits.ts";
 import {
   columnNear,
   corner,
-  flareAt,
   groundStep,
-  lampLightAt,
   laneEnds,
   pointOfWay,
   rowNear,
   rowY,
   straight,
 } from "./joints.ts";
-import { flare } from "./lamps.ts";
+import { flare, lampLightAt } from "./lamps.ts";
 import { headOf, shoalsOf } from "./shoals.ts";
 import { createState, type GameState, type Shoal, type Silverfish } from "./state.ts";
 import { runFor, runUntil } from "./testing.ts";
@@ -183,7 +181,7 @@ describe("the light", () => {
     const now = headOf(shoal);
     const far = Math.hypot(now.x - lamp.x, now.y - state.attacks.silverfish.drift - lamp.y);
     expect(far).toBeGreaterThan(200);
-    expect(flareAt(state, { x: lamp.x, y: lamp.y })).toBe(1);
+    expect(lampLightAt(state, { x: lamp.x, y: lamp.y }, true)).toBe(1);
   });
 
   test("a flare in the lane is a shield: the shoal turns off at the crossing before it", () => {

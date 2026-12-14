@@ -61,7 +61,6 @@ export function addCellarSpiders(group: CellarSpiderGroup, enemies: Enemy[]): vo
       goalY: y,
       webX: x,
       webY: y,
-      webTicks: 0,
       lastTicks: 0,
       touched: false,
       spin: slot % 2 === 0 ? 1 : -1,
@@ -78,7 +77,6 @@ function hang(state: GameState, spider: CellarSpider): void {
   if (Math.hypot(spider.x - spider.webX, spider.y - spider.webY) < 30) return;
   spider.webX = spider.x;
   spider.webY = spider.y;
-  spider.webTicks = 0;
 }
 
 /** It walks to a place on its long legs. */
@@ -150,7 +148,6 @@ export function moveCellarSpider(
   group: CellarSpiderGroup,
   events: SimEvent[],
 ): void {
-  spider.webTicks += 1;
   spider.touched = false;
   switch (spider.state) {
     case "waiting":
@@ -158,7 +155,6 @@ export function moveCellarSpider(
       return;
     case "lowering":
       aimAt(spider, state.player);
-      spider.webTicks = 0;
       if (spider.stateTicks >= ticksOf(CELLAR_SPIDER.lowerSeconds)) hang(state, spider);
       return;
     case "hanging":

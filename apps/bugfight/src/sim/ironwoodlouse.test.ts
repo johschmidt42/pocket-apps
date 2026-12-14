@@ -6,6 +6,8 @@ import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { hurt } from "./hits.ts";
+import { woodlouseClashes } from "./woodlouse-balls.ts";
+import { createState } from "./state.ts";
 import { isIronBall, isIronOpen, isIronUntouchable } from "./iron-armor.ts";
 import { hurtIronTo, ironAttack, ironFight, ironPhase } from "./iron-testing.ts";
 import { ironStrikes } from "./iron-things.ts";
@@ -282,6 +284,24 @@ describe("its well", () => {
     youngHitsIron(boss, boss, events);
     expect(events).toEqual([]);
   });
+
+  it("a ball of its young costs it life, but not in its cry of rage", () => {
+    const { state, boss } = ironPhase(4);
+    const [young] = createState(1, { woodlice: { count: 1, top: 200 } }).enemies;
+    if (young?.kind !== "woodlouse") throw new Error("No woodlouse.");
+    const roll = { state: "rolling", struck: true, speedX: 0, speedY: 700, hitList: [] } as const;
+    state.enemies.push(young);
+    const lossAfterClash = () => {
+      Object.assign(young, { ...roll, x: boss.x, y: boss.y - 90, hitList: [] });
+      const { hitPoints } = boss;
+      woodlouseClashes(state, []);
+      return hitPoints - boss.hitPoints;
+    };
+    boss.state = "raging";
+    expect(lossAfterClash()).toBe(0);
+    boss.state = "rearing";
+    expect(lossAfterClash()).toBeGreaterThan(0);
+  });
 });
 
 describe("its wheel", () => {
@@ -329,7 +349,7 @@ describe("a new phase", () => {
     hurtIronTo(fight, BOSS.phases[3].from - 0.001);
     expect(boss.state).toBe("raging");
     expect(boss.plates.some(({ away }) => away)).toBe(false);
-    expect(state.enemies.filter(isPart)).toHaveLength(0);
+    runUntil(state, () => !state.enemies.some(isPart), 0.1);
     expect(boss.bricks.every(({ ticks, fallTicks }) => ticks >= fallTicks)).toBe(true);
     expect(state.loot.filter(({ kind }) => kind === "drop")).toHaveLength(1);
   });

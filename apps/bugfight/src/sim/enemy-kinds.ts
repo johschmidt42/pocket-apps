@@ -414,7 +414,7 @@ import {
   moveNut,
 } from "./frog.ts";
 import {
-  addCattails,
+  addNothing,
   bendCattail,
   cattailUnder,
   clegDied,
@@ -2614,7 +2614,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // A cattail (see `storm.ts`). Its kind brings the whole level: the cattails, the clegs, the gusts, the lightnings.
   cattail: {
     ...PLAIN,
-    add: addCattails,
+    add: addNothing,
     move: moveCattail,
     startAttacks: stormRages,
     under: cattailUnder,
@@ -2630,7 +2630,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // A cleg: it hunts Seven, and the lightning takes it.
   cleg: {
     ...PLAIN,
-    add: addCattails,
+    add: addNothing,
     move: (state, cleg) => {
       moveCleg(state, cleg);
     },
@@ -2643,7 +2643,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // A house cricket (see `crickets.ts`). Its kind brings the whole level of the mousetraps.
   cricket: {
     ...PLAIN,
-    add: addCattails,
+    add: addNothing,
     move: (state, one, _group, events) => {
       moveCricket(state, one, events);
     },
@@ -2656,7 +2656,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // A death's-head hawkmoth. Its kind brings the whole level of the candles (see `candles.ts`).
   hawkmoth: {
     ...PLAIN,
-    add: addCattails,
+    add: addNothing,
     move: (state, moth) => {
       moveHawkmoth(state, moth);
     },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EnemyKindName } from "../content/enemies.ts";
-import { soundFor } from "./event-sounds.ts";
+import { BOSS_CHOICES } from "../content/waves.ts";
+import { HIDES, soundFor } from "./event-sounds.ts";
 
 const hit = (kind: EnemyKindName) => soundFor({ type: "enemy-hit", id: 1, kind });
 const death = (kind: EnemyKindName) => soundFor({ type: "enemy-died", id: 1, kind, x: 0, y: 0 });
@@ -52,6 +53,15 @@ describe("the sound of an event", () => {
     expect(deaths).not.toContain("enemyDied");
     expect(death("guard")).toBe("deathGuard");
     expect(death("ant")).toBe("enemyDied");
+  });
+
+  it("gives each boss from chapter 2 on its own death, which hides the sound of its last hit", () => {
+    const first = ["bigcaterpillar", "seedcracker", "antqueen"];
+    const later = BOSS_CHOICES.filter((kind) => !first.includes(kind));
+    const deaths = later.map(death);
+    expect(new Set(deaths).size).toBe(later.length);
+    expect(deaths).not.toContain("bossDying");
+    for (const name of deaths) expect(HIDES[name]).toContain("bossHit");
   });
 
   it("gives the two mini boss prototypes their own deaths, and the bullet ant her own cry", () => {

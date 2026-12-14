@@ -7,6 +7,7 @@ import { isReachable, simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
 import { hurt, touchesTarget } from "./hits.ts";
+import { isIronUntouchable } from "./iron-armor.ts";
 import { youngHitsIron } from "./ironwoodlouse.ts";
 import { dropPollen } from "./loot.ts";
 import { lootersLeft, openGrains } from "./pollen-budget.ts";
@@ -29,18 +30,22 @@ export function clashDamage(speed: number): number {
   return CLASH.damage * Math.min(speed / CLASH.fullSpeed, 1);
 }
 
-/** The next clash of the chain: its number, and the pollen that jumps out of it, if the level has some left. */
-function countClash(state: GameState, x: number, y: number): { count: number; grains: number } {
+/** The next clash: its chain, its number in it, and the pollen that jumps out of it, if the level has some left. */
+function countClash(
+  state: GameState,
+  x: number,
+  y: number,
+): { chain: number; count: number; grains: number } {
   const attack = state.attacks.woodlouse;
   if (attack.chain === 0) attack.chains += 1;
   attack.chain += 1;
   attack.chainTicks = ticksOf(CHAIN.seconds);
   const wanted = CHAIN.pollen.find(({ at }) => at === attack.chain)?.grains ?? 0;
-  if (wanted === 0) return { count: attack.chain, grains: 0 };
+  if (wanted === 0) return { chain: attack.chains, count: attack.chain, grains: 0 };
   // Each enemy that still lives keeps about one grain of the pollen of the wave.
   const grains = Math.max(Math.min(wanted, openGrains(state) - lootersLeft(state)), 0);
   if (grains > 0) dropPollen(state, x, y, grains);
-  return { count: attack.chain, grains };
+  return { chain: attack.chains, count: attack.chain, grains };
 }
 
 /** The fire of one ball jumps over to the other one. */
@@ -105,15 +110,12 @@ function clash(state: GameState, one: Woodlouse, other: Woodlouse, events: SimEv
   }
   one.clinkTicks = 0;
   other.clinkTicks = 0;
-  const { chains } = state.attacks.woodlouse;
-  const { count, grains } = countClash(state, at.x, at.y);
+  const clash = countClash(state, at.x, at.y);
   events.push({
     type: "woodlouse-clack",
     ...at,
     speed: nearer,
-    count,
-    chain: count === 1 ? chains + 1 : chains,
-    grains,
+    ...clash,
   });
   shareFire(state, one, other);
   shareFire(state, other, one);
@@ -135,21 +137,19 @@ function hitOthers(state: GameState, ball: Woodlouse, events: SimEvent[]): void 
     if (!touchesTarget(enemy, ball.x, ball.y, BALL.radius)) continue;
     ball.hitList.push({ id: enemy.id, ticks: ticksOf(CLASH.againSeconds) });
     ball.clinkTicks = 0;
-    const { chains } = state.attacks.woodlouse;
-    const { count, grains } = countClash(state, ball.x, ball.y);
+    const clash = countClash(state, ball.x, ball.y);
     events.push({
       type: "woodlouse-clack",
       x: (ball.x + enemy.x) / 2,
       y: (ball.y + enemy.y) / 2,
       speed,
-      count,
-      chain: count === 1 ? chains + 1 : chains,
-      grains,
+      ...clash,
     });
     // The armor of the Iron Woodlouse has one weak point: its own young.
     const iron = enemy.kind === "ironwoodlouse";
     const force = iron ? IRON_WOODLOUSE.young.damage : CLASH.others;
-    const damage = force * Math.min(speed / CLASH.fullSpeed, 1);
+    const safe = iron && isIronUntouchable(enemy);
+    const damage = safe ? 0 : force * Math.min(speed / CLASH.fullSpeed, 1);
     simOf(enemy.kind).push?.(enemy, ball, damage, events);
     if (iron) youngHitsIron(enemy, ball, events);
     if (hurt(state, enemy, damage, events)) {

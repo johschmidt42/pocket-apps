@@ -11,7 +11,7 @@ import { ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { distanceOf } from "./geometry.ts";
-import { dropPollen, sendPollen } from "./loot.ts";
+import { dropPollen, sendPollen, isPollenFlying } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
 import { PLAYER_HIT_RADIUS, type GameState, type Hawkmoth, type Seed } from "./state.ts";
@@ -57,9 +57,7 @@ export function doCandlesBurn(state: GameState): boolean {
   if (wheel === null) return false;
   const { finale } = wheel;
   return (
-    finale?.phase !== "blaze" ||
-    finale.ticks < ticksOf(CANDLES.endSeconds) ||
-    state.loot.some((piece) => piece.kind === "pollen" && piece.homing === true)
+    finale?.phase !== "blaze" || finale.ticks < ticksOf(CANDLES.endSeconds) || isPollenFlying(state)
   );
 }
 
@@ -84,7 +82,8 @@ export function candleHint(state: GameState): "candles" | "draft" | "relight" | 
   const now = candleSeconds(state);
   const { finale } = state.attacks.hawkmoth;
   if (finale !== null) {
-    if (finale.phase === "blaze") return burning(state).length === 6 ? "blaze" : null;
+    if (finale.phase === "blaze")
+      return burning(state).length === CANDLES.wheel.count ? "blaze" : null;
     return finale.phase === "again" ? "relight" : null;
   }
   if (now < CANDLES.hintSeconds) return "candles";

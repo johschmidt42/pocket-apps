@@ -2,7 +2,6 @@ import { LAMPS } from "../content/lamps.ts";
 import { SILVERFISH } from "../content/lightfolk.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD } from "./field.ts";
-import { lightOver, lightRadius } from "./lamps.ts";
 import type { GameState, JointLane, Shoal } from "./state.ts";
 
 // The net of joints in the floor on which the silverfish swim (chapter 5): its columns and its rows, and the points of the
@@ -69,24 +68,6 @@ export function pointOfWay(shoal: Shoal, at: number): Point & { dirX: number; di
     dirX: (to.x - from.x) / length,
     dirY: (to.y - from.y) / length,
   };
-}
-
-/** How bright a lamp in its flare makes a place in the field, from 0 to 1: only this light drives the silverfish away. */
-export function flareAt(state: GameState, { x, y }: Point): number {
-  let light = 0;
-  for (const lamp of state.lamps) {
-    if (lamp.flareTicks === 0) continue;
-    light = Math.max(light, lightOver(Math.hypot(x - lamp.x, y - lamp.y), lightRadius(lamp)));
-  }
-  return light;
-}
-
-/** How bright the lamps make a place: 0 in a place without lamps. By day, a silverfish does not care. */
-export function lampLightAt(state: GameState, { x, y }: Point): number {
-  let light = 0;
-  for (const lamp of state.lamps)
-    light = Math.max(light, lightOver(Math.hypot(x - lamp.x, y - lamp.y), lightRadius(lamp)));
-  return light;
 }
 
 /** The two ends of a lane in the field, the start of the rush first. */

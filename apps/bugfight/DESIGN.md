@@ -2859,7 +2859,7 @@ A player who does nothing dies after 38 to 45 s. A player who only fires and doe
 
 A player who does nothing dies after 31 seconds. A player who only fires and does not move dies after 33 to 40 seconds.
 
-**Its sounds** are borrowed from other insects until its own sounds and its own music are there.
+**Sounds:** it has its own sounds (`deathwatch…`) and its own music (`musicBossDeathwatch`).
 
 **Files.** `content/deathwatch.ts` (numbers), `sim/deathwatch.ts` (moves), `sim/deathwatch-barrel.ts`, `sim/deathwatch-clock.ts`, `sim/deathwatch-flight.ts`, `sim/deathwatch-things.ts` and `sim/deathwatch-parts.ts` (what a stone can hit besides the beetle), `sim/bot-deathwatch.ts`, `models/deathwatch.ts`, `render/deathwatch-view.ts` with its parts (`-barrel-view`, `-clock-view`, `-pendulum-view`, `-end-view`), `render/deathwatch-wood.ts` and `render/deathwatch-painter.ts` (the painted pictures), `render/deathwatch-effects.ts`. To play it: `?boss=deathwatch&scene=cellar&form=wine`.
 
@@ -3060,7 +3060,7 @@ With the fire power 6, the single barrel won 8 of 8 in 175 to 186 s. A player wh
 
 **The work for the computer.** All plates, the ball and the discs are painted one time. The pictures of the floor are painted when the boss comes. In a run of 40 s and in the starts of the phases 2 to 5, no frame was longer than 31 ms (the only ones over 28 ms came at the click on "Fight!" and one time at the break of the well).
 
-**Its sounds and its music** are still the ones of other bosses. The lists for its own ones are ready.
+**Its sounds and its music** are its own (see `sound-library/README.md`).
 
 **Files.** `content/ironwoodlouse.ts` (numbers), `sim/ironwoodlouse.ts` (entrance, attacks, phases), `sim/iron-armor.ts` (plates and gaps), `sim/iron-ways.ts` (ball and wheel), `sim/iron-parts.ts` (discs and old shells), `sim/iron-things.ts` (bricks, rust, flames), `sim/bot-ironwoodlouse.ts`, `models/ironwoodlouse.ts`, `models/ironpart.ts`, `render/iron-painter.ts` (its plates), `render/iron-marks-view.ts` and `render/iron-marks-painter.ts` (crates, cracks, well, flames), `render/iron-effects.ts`; the bricks are in `render/falls-view.ts`. The small woodlice are the ones of the waves (`sim/woodlice.ts`). To play it: `?boss=ironwoodlouse&scene=cellar&form=well`.
 

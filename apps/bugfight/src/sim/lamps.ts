@@ -158,13 +158,22 @@ export function lightOver(distance: number, radius: number): number {
   return 1 - smooth(Math.min(Math.max((distance / radius - 0.5) / 0.5, 0), 1));
 }
 
+/**
+ * How bright the lamps make a place, from 0 to 1. Without lamps, this is 0: by day, the insects that hate the light do not
+ * care. With `flaring`, only the lamps that flare now count.
+ */
+export function lampLightAt(state: GameState, { x, y }: Point, flaring = false): number {
+  let light = 0;
+  for (const lamp of state.lamps) {
+    if (flaring && lamp.flareTicks === 0) continue;
+    light = Math.max(light, lightOver(Math.hypot(x - lamp.x, y - lamp.y), lightRadius(lamp)));
+  }
+  return light;
+}
+
 /** How bright a place is, from 0 (dark) to 1 (in the light of a lamp). A place with no lamps at all is bright. */
 export function lightAt(state: GameState, x: number, y: number): number {
-  if (state.wave.lamps === undefined) return 1;
-  let light = 0;
-  for (const lamp of state.lamps)
-    light = Math.max(light, lightOver(Math.hypot(x - lamp.x, y - lamp.y), lightRadius(lamp)));
-  return light;
+  return state.wave.lamps === undefined ? 1 : lampLightAt(state, { x, y });
 }
 
 /** True if the lamp is in the field: an enemy can go there. */

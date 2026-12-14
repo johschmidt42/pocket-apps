@@ -35,8 +35,8 @@ export function stormSeconds(state: GameState): number {
   return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
 }
 
-/** A wave of the thunderstorm has no enemies at its start: the cattails and the clegs come on time. */
-export function addCattails(): void {
+/** The waves of some hazards have no enemies at their start: the cattails and the clegs, for example, come on time. */
+export function addNothing(): void {
   // Nothing to add.
 }
 

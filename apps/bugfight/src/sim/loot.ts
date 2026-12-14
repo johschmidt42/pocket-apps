@@ -354,3 +354,8 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
   }
   state.loot.length = kept;
 }
+
+/** True while pollen still flies to Seven at the end of a level. */
+export function isPollenFlying(state: GameState): boolean {
+  return state.loot.some((piece) => piece.kind === "pollen" && piece.homing === true);
+}

@@ -9,7 +9,7 @@ import { clamp } from "./curves.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
-import { dropPollen, sendPollen } from "./loot.ts";
+import { dropPollen, sendPollen, isPollenFlying } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
 import type { GameState, Kernel, Muffin, PopBurst } from "./state.ts";
@@ -69,11 +69,7 @@ export function isPopcornPopping(state: GameState): boolean {
   const { next, endTicks } = state.attacks.kernel;
   const { restSeconds, muffinSeconds, pictureSeconds } = POPCORN.end;
   const all = ticksOf(restSeconds + muffinSeconds * POPCORN.muffins.length + pictureSeconds);
-  return (
-    next < popcorn.kernels.length ||
-    endTicks < all ||
-    state.loot.some((piece) => piece.kind === "pollen" && piece.homing === true)
-  );
+  return next < popcorn.kernels.length || endTicks < all || isPollenFlying(state);
 }
 
 /** The part of the level that is over, from 0 to 1, by its time. 0 without popcorn. */

@@ -125,14 +125,17 @@ function takeBack(boss: IronWoodlouse, disc: IronPart): void {
   plate.wear = Math.min(BOSS.plates.hitPoints - disc.hitPoints, BOSS.plates.hitPoints - 1);
 }
 
-/** All discs jump back to their places at once, for its cry of rage. */
+/** All discs jump back to their places, for its cry of rage. `partsLeave()` takes them out of the field in the next tick. */
 export function callDiscsBack(state: GameState, boss: IronWoodlouse): void {
   const discs = state.enemies.filter(
     (enemy): enemy is IronPart => enemy.kind === "ironpart" && enemy.state === "flying",
   );
-  for (const disc of discs) takeBack(boss, disc);
+  for (const disc of discs) {
+    takeBack(boss, disc);
+    // A blast can be the reason: it goes through the enemies now, thus nothing leaves their list here.
+    disc.stateTicks = ticksOf(BOSS.discs.flySeconds);
+  }
   for (const plate of boss.plates) plate.away = false;
-  state.enemies = state.enemies.filter((enemy) => !discs.some(({ id }) => id === enemy.id));
 }
 
 /** Seven shot a disc: its plate is lost. An old shell bursts. */

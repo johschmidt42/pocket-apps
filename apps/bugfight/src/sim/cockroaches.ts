@@ -11,7 +11,8 @@ import {
 } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { lightAt } from "./lamps.ts";
+import { distanceToLine } from "./geometry.ts";
+import { lampLightAt } from "./lamps.ts";
 import { dropLoot, dropPollen } from "./loot.ts";
 import { lootersLeft, openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
@@ -60,11 +61,6 @@ export function addCockroaches(group: CockroachGroup, enemies: Enemy[]): void {
   }
 }
 
-/** How bright it is for a cockroach. A place without lamps is no light for it: it does not panic there. */
-function glareAt(state: GameState, { x, y }: Point): number {
-  return state.wave.lamps === undefined ? 0 : lightAt(state, x, y);
-}
-
 const isAlive = ({ state }: Cockroach): boolean => state !== "headless";
 
 /** True if the body runs on without its head: this enemy is beaten. */
@@ -72,21 +68,13 @@ export function isHeadless(enemy: Enemy): boolean {
   return enemy.kind === "cockroach" && enemy.state === "headless";
 }
 
-/** The least distance of a point to the way from one place to another. */
-function farFromWay(point: Point, from: Point, to: Point): number {
-  const way = { x: to.x - from.x, y: to.y - from.y };
-  const long = Math.max(way.x * way.x + way.y * way.y, 1);
-  const part = clamp(((point.x - from.x) * way.x + (point.y - from.y) * way.y) / long, 0, 1);
-  return Math.hypot(point.x - from.x - way.x * part, point.y - from.y - way.y * part);
-}
-
 /** How bad a place is to lurk at: bright, too near to Seven or too far from him, or next to another cockroach. */
 function badness(state: GameState, roach: Cockroach, place: Point): number {
   const { player } = state;
   const far = Math.hypot(place.x - player.x, place.y - player.y);
-  let bad = glareAt(state, place) * 900 + Math.abs(far - LURK.far) * 0.8;
+  let bad = lampLightAt(state, place) * 900 + Math.abs(far - LURK.far) * 0.8;
   if (place.y < player.y + LURK.above) bad += 600;
-  if (farFromWay(player, roach, place) < LURK.keep) bad += 2000;
+  if (distanceToLine({ from: roach, to: place }, player) < LURK.keep) bad += 2000;
   for (const other of state.enemies) {
     if (other.kind !== "cockroach" || other.id === roach.id || other.state === "waiting") continue;
     if (Math.hypot(other.x - place.x, other.y - place.y) < 80) bad += 220;
@@ -105,8 +93,23 @@ function runTo(roach: Cockroach, goal: Point, to: Cockroach["state"]): void {
   setState(roach, to);
 }
 
-/** The next short run: to the best one of some places around it. */
+/** When it is out of the field, it waits, and then it comes in again through a joint. */
+function leaveField(roach: Cockroach): void {
+  if (Math.abs(roach.x) <= SIDE + OUTSIDE && Math.abs(roach.y) <= TOP + OUTSIDE) return;
+  setState(roach, "waiting");
+  roach.fromSide = false;
+  roach.delayTicks = ticksOf(ATTACK.backSeconds);
+}
+
+/**
+ * The next short run: to the best one of some places around it. Behind Seven, no stone reaches it: from there, it runs out
+ * of the field and comes in again over him.
+ */
 function dashOn(state: GameState, roach: Cockroach): void {
+  if (roach.y < state.player.y) {
+    runTo(roach, { x: roach.x, y: -TOP - 2 * OUTSIDE }, "dashing");
+    return;
+  }
   let best: Point = roach;
   let least = Infinity;
   for (let look = 0; look < LOOKS; look++) {
@@ -135,8 +138,8 @@ function darkPlace(state: GameState, roach: Cockroach): Point {
         x: roach.x + Math.cos(angle) * far,
         y: roach.y + Math.sin(angle) * far,
       });
-      const light = glareAt(state, place);
-      const near = farFromWay(state.player, roach, place) < LURK.keep ? 500 : 0;
+      const light = lampLightAt(state, place);
+      const near = distanceToLine({ from: roach, to: place }, state.player) < LURK.keep ? 500 : 0;
       const bad = far + near + (light > LIGHT.to ? 700 * light : 0);
       if (bad >= least) continue;
       least = bad;
@@ -210,7 +213,7 @@ function comeIn(state: GameState, roach: Cockroach, events: SimEvent[]): void {
 
 /** It is in the light: it drops everything and runs out of it the shortest way. */
 function panics(state: GameState, roach: Cockroach, events: SimEvent[]): boolean {
-  if (glareAt(state, roach) <= LIGHT.from) return false;
+  if (lampLightAt(state, roach) <= LIGHT.from) return false;
   runTo(roach, darkPlace(state, roach), "panicking");
   events.push({ type: "cockroach-panic", x: roach.x, y: roach.y });
   return true;
@@ -242,11 +245,14 @@ export function moveCockroach(
     case "dashing":
       if (panics(state, roach, events)) return;
       if (run(roach, DASH.speed)) stop(state, roach);
+      // It comes in from a side: only the way out of the bottom counts.
+      else if (roach.y < -TOP) leaveField(roach);
       return;
     case "panicking":
       if (!run(roach, LIGHT.speed)) return;
       // The light came after it: it runs on at once.
-      if (glareAt(state, roach) > LIGHT.from) runTo(roach, darkPlace(state, roach), "panicking");
+      if (lampLightAt(state, roach) > LIGHT.from)
+        runTo(roach, darkPlace(state, roach), "panicking");
       else stop(state, roach);
       return;
     case "shivering":
@@ -261,11 +267,7 @@ export function moveCockroach(
       if (panics(state, roach, events)) return;
       roach.x += roach.aimX * ATTACK.speed * TICK_SECONDS;
       roach.y += roach.aimY * ATTACK.speed * TICK_SECONDS;
-      if (Math.abs(roach.x) > SIDE + OUTSIDE || Math.abs(roach.y) > TOP + OUTSIDE) {
-        setState(roach, "waiting");
-        roach.fromSide = false;
-        roach.delayTicks = ticksOf(ATTACK.backSeconds);
-      }
+      leaveField(roach);
       return;
     case "headless":
       runWild(state, roach, events);
@@ -341,8 +343,9 @@ export function popHead(
     type: "cockroach-headless",
     ...{ id: roach.id, x: roach.x, y: roach.y, aimX: roach.aimX, aimY: roach.aimY },
   });
-  if (roach.duty === null) dropLoot(state, roach.x, roach.y);
+  // Without its head, it does not count any more for the rest of the pollen of the wave.
   setState(roach, "headless");
+  if (roach.duty === null) dropLoot(state, roach.x, roach.y);
   const [least, most] = HEADLESS.seconds;
   roach.lastTicks = ticksOf((least ?? 0) + random(state) * ((most ?? 0) - (least ?? 0)));
   roach.hitPoints = HEADLESS.hitPoints;

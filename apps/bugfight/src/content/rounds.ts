@@ -284,9 +284,8 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
  * The groups that have a place in a band across the field (a `top`), from the highest band down. In a mixed wave,
  * each of these groups gets its own band. The other groups have their places at the edges (the earwigs), on their
  * threads (the weavers, the mothers), low on blades of grass (the glowworms), or they come one after the other (the
- * caterpillars). The house flies, the damselflies, the mayflies and the cellar spiders need the whole upper part of the field. The row of the
- * caterpillars). The house flies, the damselflies, the mayflies
- * and the silverfish (on the floor) need the whole upper part of the field. The row of the
+ * caterpillars). The house flies, the damselflies, the mayflies, the cellar spiders and the silverfish (on the floor) need
+ * the whole upper part of the field. The row of the
  * trap-jaw ants is over the blocks: a block can dive or circle down (`BAND_MOTIONS`), and all blocks under it move with it.
  * The wood ants have the highest band of the blocks: their fans aim at Seven, and from high up, the gaps of a fan are wide.
  */

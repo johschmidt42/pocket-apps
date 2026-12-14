@@ -9,7 +9,7 @@ import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
 import { random } from "./random.ts";
 import { courtLeaves } from "./roachking-court.ts";
-import { hurtRoachKing, isLightOn, roachKingOf } from "./roachking.ts";
+import { hurtRoachKing, isLightOn, isRoachKingUntouchable, roachKingOf } from "./roachking.ts";
 import type { Enemy, GameState, RoachKing, RoachKingHead } from "./state.ts";
 
 /**
@@ -259,13 +259,14 @@ export function hurtRoachHead(
   const loss = before - head.hitPoints;
   head.hitPoints = HEAD.hitPoints;
   const boss = roachKingOf(state);
-  if (boss === undefined || loss <= 0) return;
+  // In his cry, nothing hurts him: not through his head either.
+  if (boss === undefined || loss <= 0 || isRoachKingUntouchable(boss)) return;
   head.fireTicks = ticksOf(BOSS.order.fireSeconds);
   const life = boss.hitPoints;
   // His last hit points are in his body.
   boss.hitPoints = Math.max(life - loss, 1);
   hurtRoachKing(state, boss, life, events);
-  if (boss.state === "raging") callBack(head);
+  if (boss.phase === 3 && isRoachKingUntouchable(boss)) callBack(head);
 }
 
 /** The cry of rage at the start of phase 3: it flies back to the neck. */

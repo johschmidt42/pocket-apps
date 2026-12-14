@@ -12,7 +12,7 @@ import { ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { distanceOf } from "./geometry.ts";
-import { sendPollen } from "./loot.ts";
+import { sendPollen, isPollenFlying } from "./loot.ts";
 import type { Cricket, Drop, GameState } from "./state.ts";
 import { cellPlace, isOpen, throwsOf, towardAfter, wayOf } from "./trap-chains.ts";
 
@@ -52,9 +52,7 @@ export function areTrapsThere(state: GameState): boolean {
   const floor = trapFloorOf(state);
   if (floor === null) return false;
   return (
-    floor.phase !== "end" ||
-    floor.ticks < ticksOf(MOUSETRAPS.endSeconds) ||
-    state.loot.some((piece) => piece.kind === "pollen" && piece.homing === true)
+    floor.phase !== "end" || floor.ticks < ticksOf(MOUSETRAPS.endSeconds) || isPollenFlying(state)
   );
 }
 
