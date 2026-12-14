@@ -382,6 +382,53 @@ function paintSugar(context: Context): void {
   sparkle(100, 30, 5);
 }
 
+/** A charge of the snowberries: three white berries on a green twig. */
+function paintBerries(context: Context): void {
+  context.strokeStyle = "#6b8a3a";
+  context.lineWidth = 6;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(64, 66);
+  context.quadraticCurveTo(70, 42, 88, 32);
+  context.stroke();
+  for (const [x, y] of [
+    [49, 60],
+    [80, 64],
+    [62, 80],
+  ] as const) {
+    const white = context.createRadialGradient(x - 5, y - 6, 2, x, y, 17);
+    white.addColorStop(0, "#ffffff");
+    white.addColorStop(1, "#cfdcd2");
+    inked(
+      context,
+      () => {
+        context.beginPath();
+        context.arc(x, y, 16, 0, Math.PI * 2);
+      },
+      white,
+    );
+    context.fillStyle = "#5a4632";
+    context.beginPath();
+    context.arc(x + 3, y + 7, 2.4, 0, Math.PI * 2);
+    context.fill();
+  }
+}
+
+/** A charge of the special weapon of Seven. */
+function paintCharge(context: Context, special: SpecialWeapon): void {
+  switch (special) {
+    case "rocket":
+      paintChestnut(context);
+      return;
+    case "silk":
+      paintSilk(context);
+      return;
+    case "berries":
+      paintBerries(context);
+      return;
+  }
+}
+
 /** What a drop holds. A charge shows the special weapon of Seven. */
 export function paintContent(kind: DropKind, special: SpecialWeapon): CanvasTexture {
   return texture((context) => {
@@ -394,8 +441,7 @@ export function paintContent(kind: DropKind, special: SpecialWeapon): CanvasText
         paintHeart(context);
         return;
       case "charge":
-        if (special === "rocket") paintChestnut(context);
-        else paintSilk(context);
+        paintCharge(context, special);
         return;
       case "shield":
         paintDew(context);

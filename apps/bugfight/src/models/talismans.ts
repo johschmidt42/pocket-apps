@@ -333,6 +333,109 @@ const horn: Part = {
   ],
 };
 
+/** The maple seed: a green nut with one long golden wing with veins. */
+const maple: Part = {
+  name: "body",
+  parts: [
+    loop(11),
+    {
+      name: "nut",
+      at: [-6, -7, 1],
+      shape: { kind: "sphere", size: [6, 5.2, 4.6] },
+      color: "#8fb23c",
+      shine: 0.6,
+      parts: [
+        {
+          name: "nut-light",
+          at: [-1.6, 1.8, 4],
+          shape: { kind: "sphere", size: [1.8, 1.2, 0.6] },
+          color: "#dcf09a",
+          outline: false,
+        },
+      ],
+    },
+    {
+      name: "wing",
+      at: [-4, -5, 0],
+      turn: [0, 0, -0.75],
+      shape: { kind: "sphere", size: [5.6, 13, 0.9] },
+      shapeAt: [0, 12, 0],
+      color: "#ffcf70",
+      shine: 0.5,
+      parts: [
+        {
+          name: "wing-edge",
+          at: [-4, 11, 0.6],
+          turn: [0, 0, 0.12],
+          shape: { kind: "capsule", radius: 0.9, length: 18 },
+          color: "#c07a28",
+          outline: false,
+        },
+        ...[6, 11, 16].map((y): Part => ({
+          name: `vein-${String(y)}`,
+          at: [0.6, y, 1],
+          turn: [0, 0, -0.9],
+          shape: { kind: "capsule", radius: 0.35, length: 6.5 },
+          color: "#a86420",
+          outline: false,
+        })),
+      ],
+    },
+  ],
+};
+
+/** The places of the teeth along one side of the leaf of the nettle: the height and the distance from the middle. */
+const TEETH = [
+  [5, 5.2],
+  [0.5, 7.6],
+  [-4, 8],
+  [-8.5, 6],
+] as const;
+
+/** The leaf of a stinging nettle: a green heart with teeth, light veins and fine stinging hairs. */
+const nettle: Part = {
+  name: "body",
+  parts: [
+    loop(11),
+    {
+      name: "leaf",
+      at: [0, -3, 0],
+      shape: { kind: "sphere", size: [8.4, 12.5, 1.8] },
+      color: "#4f9a34",
+      shine: 0.35,
+      parts: [
+        {
+          name: "rib",
+          at: [0, 0, 1.8],
+          shape: { kind: "capsule", radius: 0.6, length: 20 },
+          color: "#c2ea7a",
+          outline: false,
+        },
+        ...([1, -1] as const).flatMap((side) => {
+          const name = side > 0 ? "right" : "left";
+          return TEETH.flatMap(([y, x], index): Part[] => [
+            {
+              name: `tooth-${name}-${String(index)}`,
+              at: [side * x, y, 0],
+              turn: [0, 0, side * -0.95],
+              shape: { kind: "cone", radius: 2.3, length: 5.4 },
+              color: "#458a2c",
+            },
+            {
+              name: `vein-${name}-${String(index)}`,
+              at: [side * x * 0.45, y - 1, 1.7],
+              turn: [0, 0, side * -0.95],
+              shape: { kind: "capsule", radius: 0.4, length: x * 0.8 },
+              color: "#a5d65c",
+              outline: false,
+            },
+          ]);
+        }),
+      ],
+    },
+  ],
+};
+
 /** The top part of the figure of each talisman. */
 export const TALISMAN_PARTS: Record<Talisman, Part> = {
   pouch,
@@ -342,4 +445,6 @@ export const TALISMAN_PARTS: Record<Talisman, Part> = {
   clover,
   jelly,
   horn,
+  maple,
+  nettle,
 };

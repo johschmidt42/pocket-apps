@@ -258,6 +258,11 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "stoneBack",
+  "berryThrow",
+  "berryPop",
+  "mapleStrike",
+  "nettleBurst",
   "hoverDart",
   "hoverWarn",
   "hoverString",
@@ -1204,6 +1209,11 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  stoneBack: takes("stoneBack", [0.35, 0.26], 0.04), // -40
+  berryThrow: takes("berryThrow", [0.43, 0.32], 0.2), // -36
+  berryPop: takes("berryPop", [0.47, 0.9], 0.04), // -34
+  mapleStrike: takes("mapleStrike", [0.22, 0.26], 0.1), // -38
+  nettleBurst: takes("nettleBurst", [0.42, 0.37], 0.3), // -32
   hoverDart: takes("hoverDart", [0.17, 0.21], 0.15), // -40
   hoverWarn: takes("hoverWarn", [0.25, 0.24], 0.2), // -36
   hoverString: takes("hoverString", [0.52, 0.33], 0.12), // -36

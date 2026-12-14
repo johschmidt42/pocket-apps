@@ -1,20 +1,24 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
-import { FORK_WAYS } from "../content/forks.ts";
+import { DRUM_FORK, FORK_WAYS } from "../content/forks.ts";
 import { TALISMANS } from "../content/talismans.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 
 /**
  * The places of the things on the workbench (`workbench-view.ts`). Each thing has its fixed place in the three zones: the
- * "Kernspucker" at the left, the special weapon and the talismans between the weapon and Seven. Three layouts use the bench:
+ * "Kernspucker" at the left, the special weapon and the talismans between the weapon and Seven. Four layouts use the bench:
  * - "shop": the workshop. The mechanic stands at the top right, Seven at the bottom right.
+ * - "full": the workshop from chapter 3 on, with the ways of three forks. The three pairs of ways fill the left mat. The
+ *   strength and the magazine lie on their own mat under the weapon. The things at the right have three columns.
  * - "gear": the gear of Seven, from the map. Nobody sells there: Seven stands at the top right, and the talismans have
  *   two rows. The button "Gear" of a workshop opens it too.
  * - "fork": the choice at a fork, before the workshop sells anything (the user, 2026-12-13: it has to be clear that he
  *   chooses one of two things). Only the two ways lie on the bench, big, each on its own mat.
  */
-export type BenchLayout = "shop" | "gear" | "fork";
+export type BenchLayout = "shop" | "full" | "gear" | "fork";
 /** The layouts with the three zones. */
 export type ZoneLayout = Exclude<BenchLayout, "fork">;
+/** The layouts of a workshop. */
+export type ShopLayout = Exclude<ZoneLayout, "gear">;
 
 /**
  * The places: the middle of each thing in field units, and how much it fills. The letter is the column, the number is
@@ -31,13 +35,33 @@ export const BENCH_PLACES = {
   d1: { x: 310, y: 150, fill: 92 },
   c2: { x: 120, y: -65, fill: 92 },
   d2: { x: 310, y: -65, fill: 92 },
-  e2: { x: 500, y: -65, fill: 92 },
-  f2: { x: 690, y: -65, fill: 92 },
   c3: { x: 120, y: -282, fill: 92 },
   d3: { x: 310, y: -282, fill: 92 },
-  e3: { x: 500, y: -282, fill: 92 },
-  f3: { x: 690, y: -282, fill: 92 },
   spot: { x: 512, y: -300, fill: 92 },
+  // The full workshop: under the weapon (m), three columns at the right (p, q, r), and the pot of paint next to Seven.
+  m1: { x: -290, y: -110, fill: 92 },
+  m2: { x: -95, y: -110, fill: 92 },
+  p1: { x: 115, y: 150, fill: 92 },
+  q1: { x: 285, y: 150, fill: 92 },
+  r1: { x: 455, y: 150, fill: 92 },
+  p2: { x: 115, y: -65, fill: 92 },
+  q2: { x: 285, y: -65, fill: 92 },
+  r2: { x: 455, y: -65, fill: 92 },
+  p3: { x: 115, y: -282, fill: 92 },
+  q3: { x: 285, y: -282, fill: 92 },
+  r3: { x: 455, y: -282, fill: 92 },
+  pot: { x: 628, y: -65, fill: 88 },
+  // The talismans in the gear: two rows with five places.
+  t1: { x: 100, y: -65, fill: 92 },
+  t2: { x: 252, y: -65, fill: 92 },
+  t3: { x: 404, y: -65, fill: 92 },
+  t4: { x: 556, y: -65, fill: 92 },
+  t5: { x: 708, y: -65, fill: 92 },
+  u1: { x: 100, y: -282, fill: 92 },
+  u2: { x: 252, y: -282, fill: 92 },
+  u3: { x: 404, y: -282, fill: 92 },
+  u4: { x: 556, y: -282, fill: 92 },
+  u5: { x: 708, y: -282, fill: 92 },
   // The two ways of a fork.
   left: { x: -500, y: 110, fill: 190 },
   right: { x: 40, y: 110, fill: 190 },
@@ -51,7 +75,12 @@ export type BenchZone = "weapon" | "special" | "talisman";
 export function zoneOf(item: WorkbenchItem): BenchZone | null {
   if (item === "spot") return null;
   if (item === "strength" || item === "magazine" || isOneOf(FORK_WAYS, item)) return "weapon";
-  return isOneOf(TALISMANS, item) ? "talisman" : "special";
+  return item === "talisman-place" || isOneOf(TALISMANS, item) ? "talisman" : "special";
+}
+
+/** The layout of a workshop with these things: the full one as soon as it has the ways of the drum. */
+export function shopLayoutOf(items: readonly WorkbenchItem[]): ShopLayout {
+  return items.some((item) => isOneOf(DRUM_FORK.ways, item)) ? "full" : "shop";
 }
 
 /**
@@ -60,26 +89,36 @@ export function zoneOf(item: WorkbenchItem): BenchZone | null {
  */
 const ROWS: Record<ZoneLayout, Record<Exclude<BenchZone, "weapon">, readonly BenchPlace[]>> = {
   shop: { special: ["c1", "d1", "c2", "d2"], talisman: ["c3", "d3"] },
-  gear: { special: ["c1", "d1"], talisman: ["c2", "d2", "e2", "f2", "c3", "d3", "e3", "f3"] },
+  full: { special: ["p1", "q1", "r1", "p2", "q2", "r2"], talisman: ["p3", "q3", "r3"] },
+  gear: {
+    special: ["p1", "q1", "r1"],
+    talisman: ["t1", "t2", "t3", "t4", "t5", "u1", "u2", "u3", "u4", "u5"],
+  },
 };
 
-/** The fixed place of each other thing in the workshop: a way always lies at the same place. */
-const SHOP_PLACES: Partial<Record<WorkbenchItem, BenchPlace>> = {
-  strength: "a1",
-  magazine: "b1",
-  pierce: "a2",
-  split: "b2",
-  double: "a3",
-  long: "b3",
-  spot: "spot",
-};
-
-/** The gear has no upgrades: the ways lie one row higher. */
-const GEAR_PLACES: Partial<Record<WorkbenchItem, BenchPlace>> = {
+/** The ways of the three forks, from the top row on. */
+const THREE_FORKS: Partial<Record<WorkbenchItem, BenchPlace>> = {
   pierce: "a1",
   split: "b1",
   double: "a2",
   long: "b2",
+  refill: "a3",
+  finale: "b3",
+};
+
+/** The fixed place of each other thing in each layout: a way always lies at the same place. The gear has no upgrades. */
+const FIXED_PLACES: Record<ZoneLayout, Partial<Record<WorkbenchItem, BenchPlace>>> = {
+  shop: {
+    strength: "a1",
+    magazine: "b1",
+    pierce: "a2",
+    split: "b2",
+    double: "a3",
+    long: "b3",
+    spot: "spot",
+  },
+  full: { ...THREE_FORKS, strength: "m1", magazine: "m2", spot: "pot" },
+  gear: THREE_FORKS,
 };
 
 /** A thing at its place. */
@@ -97,7 +136,7 @@ export function placed<T extends WorkbenchItem>(
       ...(right === undefined ? [] : [{ item: right, place: "right" as const }]),
     ];
   }
-  const fixed = layout === "shop" ? SHOP_PLACES : GEAR_PLACES;
+  const fixed = FIXED_PLACES[layout];
   const counts = { special: 0, talisman: 0 };
   return items.flatMap((item) => {
     const zone = zoneOf(item);
@@ -134,22 +173,30 @@ const MAT_COLORS: Record<BenchZone, string> = {
 /** The left and the right edge of the mat of each zone in each layout. */
 const MAT_SIDES: Record<ZoneLayout, Record<BenchZone, [number, number]>> = {
   shop: { weapon: [-788, -402], special: [22, 408], talisman: [22, 408] },
-  gear: { weapon: [-788, -402], special: [22, 408], talisman: [22, 788] },
+  full: { weapon: [-788, -402], special: [22, 548], talisman: [22, 548] },
+  gear: { weapon: [-788, -402], special: [22, 548], talisman: [22, 788] },
 };
+
+/** The mat under the weapon in the full workshop: the strength and the magazine. */
+const UPGRADE_MAT: BenchMat = { x: -192, y: -155, width: 376, height: 224, color: "#2c4a3e" };
 
 /** A mat goes this far over the middle of its first row, and this far under the middle of its last row. */
 const MAT_EDGE = { over: 95, under: 150 };
 
-/** The mats of the zones that have things now: each one is as high as its rows. */
+/**
+ * The mats of the zones that have things now: each one is as high as its rows. The second mat of the weapon in the full
+ * workshop has no zone: the label of the weapon stands at its first mat.
+ */
 export function matsOf(
   items: readonly WorkbenchItem[],
   layout: ZoneLayout,
-): (BenchMat & { zone: BenchZone })[] {
+): (BenchMat & { zone: BenchZone | null })[] {
   const zones: BenchZone[] = ["weapon", "special", "talisman"];
   const things = placed(items, layout);
-  return zones.flatMap((zone) => {
+  const upgrades = things.some(({ place }) => place === "m1" || place === "m2");
+  const ofZones = zones.flatMap((zone) => {
     const heights = things
-      .filter(({ item }) => zoneOf(item) === zone)
+      .filter(({ item, place }) => zoneOf(item) === zone && place !== "m1" && place !== "m2")
       .map(({ place }) => BENCH_PLACES[place].y);
     if (heights.length === 0) return [];
     const [left, right] = MAT_SIDES[layout][zone];
@@ -166,4 +213,5 @@ export function matsOf(
       },
     ];
   });
+  return upgrades ? [...ofZones, { ...UPGRADE_MAT, zone: null }] : ofZones;
 }

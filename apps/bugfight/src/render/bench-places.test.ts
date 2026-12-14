@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { CAMPAIGN_LEVELS, progressOfAll } from "../content/campaign.ts";
+import { CAMPAIGN_LEVELS, progressOfAll, STOCK_OF_CHAPTER_3 } from "../content/campaign.ts";
 import { FORK_WAYS, STONE_FORK } from "../content/forks.ts";
 import { gearOf } from "../content/gear.ts";
 import { TALISMANS } from "../content/talismans.ts";
 import { offersIn, shopOf } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
-import { BENCH_PLACES, FORK_MATS, matsOf, placed } from "./bench-places.ts";
+import { BENCH_PLACES, FORK_MATS, matsOf, placed, shopLayoutOf } from "./bench-places.ts";
 
 /** Seven with all things of the campaign. */
 const ALL: CampaignProgress = {
   ...progressOfAll(),
   ways: Object.fromEntries(FORK_WAYS.map((way) => [way, 3])),
-  specials: { owned: ["rocket", "silk"], worn: ["silk", "rocket"], places: 2 },
+  specials: { owned: ["rocket", "silk", "berries"], worn: ["silk", "rocket"], places: 2 },
   talismans: { owned: [...TALISMANS], worn: ["horn"], places: 1 },
 };
 
@@ -25,11 +25,35 @@ describe("the places on the workbench", () => {
           shelf: TALISMANS.slice(0, level.stock.talismans),
         });
         const items = offersIn(shop, progress).map(({ item }) => item);
-        const things = placed(items, "shop");
+        const things = placed(items, shopLayoutOf(items));
         expect(things.map(({ item }) => item)).toEqual(items);
         expect(new Set(things.map(({ place }) => place)).size).toBe(items.length);
       }
     }
+  });
+
+  it("have room for all things of a workshop of chapter 3, and none lies over another one", () => {
+    const shop = shopOf(
+      { stock: STOCK_OF_CHAPTER_3 },
+      { ...ALL, shelf: TALISMANS.slice(0, STOCK_OF_CHAPTER_3.talismans) },
+    );
+    const items = offersIn(shop, ALL).map(({ item }) => item);
+    expect(shopLayoutOf(items)).toBe("full");
+    const things = placed(items, "full");
+    expect(things.map(({ item }) => item)).toEqual(items);
+    const places = things.map(({ place }) => BENCH_PLACES[place]);
+    for (const [index, one] of places.entries()) {
+      for (const other of places.slice(index + 1)) {
+        expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThan(150);
+      }
+    }
+    // The strength and the magazine have their own mat under the weapon, without a name.
+    const mats = matsOf(items, "full");
+    expect(mats.map(({ zone }) => zone)).toEqual(["weapon", "special", "talisman", null]);
+    const { x, y } = BENCH_PLACES.m1;
+    const mat = mats.at(-1)!;
+    expect(Math.abs(x - mat.x)).toBeLessThan(mat.width / 2);
+    expect(Math.abs(y - mat.y)).toBeLessThan(mat.height / 2);
   });
 
   it("have room for all the gear that Seven can own", () => {

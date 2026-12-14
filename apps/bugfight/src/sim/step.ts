@@ -11,6 +11,8 @@ import { blastHits, checkWon, playerHits } from "./hits.ts";
 import type { Input } from "./input.ts";
 import { moveLoot, moveShowers } from "./loot.ts";
 import { moveBoosts } from "./drops.ts";
+import { circleMaple } from "./maple.ts";
+import { stingBack } from "./nettle.ts";
 import { nextWave } from "./round.ts";
 import { cuckooBalls } from "./cuckoo-balls.ts";
 import { moveCocoons } from "./cocoons.ts";
@@ -67,6 +69,8 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   blastHits(state, events);
   // The egg clusters that Seven shot in the air burst among the flies.
   eggBurstHits(state, events);
+  circleMaple(state, events);
+  stingBack(state, events);
   // A dead boss takes all other enemies with it.
   burstWithBoss(state, events);
   moveLesson(state, events);

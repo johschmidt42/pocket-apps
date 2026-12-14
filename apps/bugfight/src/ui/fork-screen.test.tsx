@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { BARREL_FORK, STONE_FORK, type Fork } from "../content/forks.ts";
+import { BARREL_FORK, DRUM_FORK, STONE_FORK, type Fork } from "../content/forks.ts";
 import { ForkScreen } from "./fork-screen.tsx";
 
 function fork(shown: Fork = STONE_FORK) {
@@ -48,4 +48,10 @@ it("shows the two barrels at their fork", () => {
   fork(BARREL_FORK);
   expect(screen.getByRole("radio", { name: /^Double barrel/ })).toBeVisible();
   expect(screen.getByRole("radio", { name: /^Long barrel/ })).toBeVisible();
+});
+
+it("shows the two drums at their fork", () => {
+  fork(DRUM_FORK);
+  expect(screen.getByRole("radio", { name: /^Refill drum/ })).toBeVisible();
+  expect(screen.getByRole("radio", { name: /^Finale drum/ })).toBeVisible();
 });

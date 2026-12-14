@@ -21,11 +21,16 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "rocket-burst": "blast",
   blast: "caterpillarBurst",
   "silk-burst": "silkBurst",
+  // Each snowberry pops. The pops of one handful come nearly at the same moment: they give one sound or two.
+  "berries-burst": "berryPop",
   "loot-collected": "pollen",
   // Each drop has its own sound (`DROP_SOUNDS` in `soundFor()`): this entry is only for the list.
   "drop-caught": "dropRush",
   "boost-ended": "boostEnd",
   "acorn-broken": "acornBreak",
+  // The talismans of chapter 3: the winged seed strikes, and the nettle stings back.
+  "maple-strike": "mapleStrike",
+  "nettle-burst": "nettleBurst",
   "player-hit": "sevenHit",
   "player-died": "sevenDied",
   "enemy-hit": "hit",
@@ -178,7 +183,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "finale-tick": "finaleTick1",
   "finale-ready": "weaponReady",
   "finale-blast": "blast",
-  "stones-back": "reloadTick",
+  "stones-back": "stoneBack",
 };
 
 /** The sound of each drop when Seven catches it. */
@@ -392,6 +397,8 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "enemy-hit") return hitOf(event.kind);
   if (event.type === "armor-hit") return event.kind === "bearer" ? "guardHit" : "armorHit";
   if (event.type === "enemy-died") return deathOf(event.kind);
+  // A handful of snowberries flies without a bang.
+  if (event.type === "special-fired" && event.kind === "berries") return "berryThrow";
   if (event.type === "seven-trick") return TRICK_SOUNDS[event.trick];
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "finale-tick") return finaleTickOf(event.left);
@@ -418,6 +425,7 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   bulletDeath: ["bossHit", "enemyDied"],
   stagDeath: ["bossHit", "enemyDied"],
   centipedeDeath: ["bossHit", "enemyDied"],
+  harvestmanDeath: ["bossHit", "enemyDied"],
   deathShell: ["hitShell"],
   nestDeath: ["hitPaper"],
 };

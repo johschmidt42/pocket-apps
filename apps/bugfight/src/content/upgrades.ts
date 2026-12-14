@@ -45,12 +45,14 @@ export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0, blast: 0, charg
  *
  * Since 66.0, the pollen do not buy all: the special weapons, the ways of the forks and the talismans want pollen too.
  * The sums of the levels stay: each player chooses what he wants most.
+ *
+ * Chapter 3 sells one more step of each again (2026-12-13), and the prices go on as before: the fire power 5 for 400.
  */
 export const UPGRADES: Record<UpgradeName, { prices: number[] }> = {
-  strength: { prices: [150, 200, 300] },
-  magazine: { prices: [150, 250] },
-  blast: { prices: [120, 200] },
-  charges: { prices: [200] },
+  strength: { prices: [150, 200, 300, 400] },
+  magazine: { prices: [150, 250, 350] },
+  blast: { prices: [120, 200, 300] },
+  charges: { prices: [200, 300] },
 };
 
 /**

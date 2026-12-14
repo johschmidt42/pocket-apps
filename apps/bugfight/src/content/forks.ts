@@ -33,10 +33,16 @@ export const STONE_FORK = { part: "core", ways: ["pierce", "split"] } as const;
  * barrel (one faster, stronger stone: tough enemies and bosses).
  */
 export const BARREL_FORK = { part: "barrel", ways: ["double", "long"] } as const;
-export type Fork = typeof STONE_FORK | typeof BARREL_FORK;
+
+/**
+ * The fork of the drum, the third fork (chapter 3): a drum that gets stones back from a kill (swarms: it seldom gets
+ * empty), or a drum whose last stones are blast stones (tough enemies and bosses: it wants to get empty).
+ */
+export const DRUM_FORK = { part: "drum", ways: ["refill", "finale"] } as const;
+export type Fork = typeof STONE_FORK | typeof BARREL_FORK | typeof DRUM_FORK;
 
 /** All ways of the forks. */
-export const FORK_WAYS = [...STONE_FORK.ways, ...BARREL_FORK.ways] as const;
+export const FORK_WAYS = [...STONE_FORK.ways, ...BARREL_FORK.ways, ...DRUM_FORK.ways] as const;
 export type ForkWay = (typeof FORK_WAYS)[number];
 
 /**
@@ -56,7 +62,7 @@ export const WAY_STEP_PRICES = [200, 300];
 export type WaySteps = Record<Fork["part"], number>;
 
 /** The forks of the campaign, in their order. */
-export const FORKS: readonly Fork[] = [STONE_FORK, BARREL_FORK];
+export const FORKS: readonly Fork[] = [STONE_FORK, BARREL_FORK, DRUM_FORK];
 
 /**
  * The pollen for the second way of a fork: very much, more than the pollen of all levels of chapter 1 before the second
@@ -76,6 +82,8 @@ const FORK_OF: Record<ForkWay, Fork> = {
   split: STONE_FORK,
   double: BARREL_FORK,
   long: BARREL_FORK,
+  refill: DRUM_FORK,
+  finale: DRUM_FORK,
 };
 
 /** The fork of a way. */

@@ -14,7 +14,7 @@ import {
   type WaySteps,
 } from "./forks.ts";
 import { gain, withPlace, type Slots } from "./slots.ts";
-import { TALISMAN_PRICES, TALISMANS, type Talisman } from "./talismans.ts";
+import { NO_TALISMANS, TALISMAN_PRICES, TALISMANS, type Talisman } from "./talismans.ts";
 import { PLAYER } from "./tuning.ts";
 import {
   NO_UPGRADES,
@@ -37,6 +37,7 @@ import { SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
  * - `waySteps`: the most steps of the ways of each part.
  * - `specials`: the special weapons for sale. `specialPlaces`: the most places for them.
  * - `talismans`: the talismans for sale. The game deals them when the workshop opens (`dealTalismans()`).
+ *   `talismanPlaces`: the most places for them.
  * Each workshop sells spots too, and the second way of each fork that the player passed.
  */
 export type Stock = {
@@ -45,6 +46,7 @@ export type Stock = {
   specials: readonly SpecialWeapon[];
   specialPlaces: number;
   talismans: readonly Talisman[];
+  talismanPlaces: number;
 };
 
 /** The stock of a workshop in the plan of the campaign: only the number of its talismans, not which ones. */
@@ -79,21 +81,25 @@ export function shopOf(
 /** A workshop that sells only spots: the one of the tutorial (the user, 2026-12-12). */
 export const ONLY_SPOTS: PlannedStock = {
   upgrades: NO_UPGRADES,
-  waySteps: { core: 0, barrel: 0 },
+  waySteps: { core: 0, barrel: 0, drum: 0 },
   specials: [],
   specialPlaces: 1,
   talismans: 0,
+  talismanPlaces: NO_TALISMANS.places,
 };
 
 /** The price of each special weapon in pollen. Seven has the rocket from the start. */
-export const SPECIAL_PRICES: Record<SpecialWeapon, number> = { rocket: 90, silk: 90 };
+export const SPECIAL_PRICES: Record<SpecialWeapon, number> = { rocket: 90, silk: 90, berries: 120 };
 
 /** The price of the second place for a special weapon (the user's wish of 2026-12-10: one more each 2 chapters). */
 export const SPECIAL_PLACE_PRICE = 250;
 
+/** The price of the third place for a talisman, from chapter 3 on (the user's wish of 2026-12-13). */
+export const TALISMAN_PLACE_PRICE = 250;
+
 /** A thing on the workbench: each thing that a workshop sells, and each thing that Seven can wear. */
 export type WorkbenchItem =
-  UpgradeName | "spot" | ForkWay | SpecialWeapon | "special-place" | Talisman;
+  UpgradeName | "spot" | ForkWay | SpecialWeapon | "special-place" | Talisman | "talisman-place";
 
 /**
  * The state of an offer. The tag at the thing shows it.
@@ -183,11 +189,18 @@ export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
       : []),
   ];
 
+  const forTalismans = [
+    ...stock.talismans.map((talisman) => slotted(talismans, talisman, TALISMAN_PRICES[talisman])),
+    ...(stock.talismanPlaces > NO_TALISMANS.places
+      ? [single("talisman-place", talismans.places >= stock.talismanPlaces, TALISMAN_PLACE_PRICE)]
+      : []),
+  ];
+
   return [
     ...forUpgrades,
     ...forWays,
     ...forSpecials,
-    ...stock.talismans.map((talisman) => slotted(talismans, talisman, TALISMAN_PRICES[talisman])),
+    ...forTalismans,
     single("spot", spots >= PLAYER.spots, spotPrice(spots)),
   ];
 }
@@ -209,6 +222,7 @@ function withItem(progress: CampaignProgress, item: WorkbenchItem): CampaignProg
   const { upgrades, forks, ways, specials, talismans } = progress;
   if (item === "spot") return { ...progress, spots: progress.spots + 1 };
   if (item === "special-place") return { ...progress, specials: withPlace(specials) };
+  if (item === "talisman-place") return { ...progress, talismans: withPlace(talismans) };
   if (isOneOf(UPGRADE_NAMES, item)) {
     return { ...progress, upgrades: { ...upgrades, [item]: upgrades[item] + 1 } };
   }

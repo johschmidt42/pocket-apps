@@ -43,9 +43,17 @@ export function createSpecialsView(): SpecialsView {
   };
   /** One picture per shot, in the order of the list of the sim. A picture of the wrong kind is made new. */
   let pictures: Picture[] = [];
+  /** The pictures of shots that are gone: a handful of snowberries needs many pictures at once, again and again. */
+  const spares: Picture[] = [];
 
   /** A new picture. `spin` turns the figure. */
   const create = (kind: SpecialWeapon): Picture => {
+    const spare = spares.findIndex((picture) => picture.kind === kind);
+    const [again] = spare < 0 ? [] : spares.splice(spare, 1);
+    if (again !== undefined) {
+      object.add(again.holder);
+      return again;
+    }
     const holder = new Group();
     const spin = new Group();
     const figure = createFigureView(SPECIAL_FIGURES[kind], 0);
@@ -58,7 +66,7 @@ export function createSpecialsView(): SpecialsView {
   };
   const remove = (picture: Picture) => {
     object.remove(picture.holder);
-    picture.figure.dispose();
+    spares.push(picture);
   };
 
   return {
@@ -83,6 +91,8 @@ export function createSpecialsView(): SpecialsView {
     dispose() {
       for (const picture of pictures) remove(picture);
       pictures = [];
+      for (const { figure } of spares) figure.dispose();
+      spares.length = 0;
       for (const look of looks.values()) look.dispose();
       looks.clear();
     },

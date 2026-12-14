@@ -29,6 +29,24 @@ describe("the data file of Bugfight", () => {
     });
   });
 
+  it("keeps the new things of chapter 3: the drums, the snowberries, the talismans and the third place", () => {
+    const campaign = {
+      ...schema.initial().campaign,
+      forks: { core: "pierce", barrel: "long", drum: "finale" },
+      ways: { pierce: 3, long: 2, refill: 1, finale: 2 },
+      upgrades: { strength: 4, magazine: 3, blast: 3, charges: 2 },
+      specials: { owned: ["rocket", "berries"], worn: ["berries"], places: 2 },
+      talismans: {
+        owned: ["maple", "nettle", "horn"],
+        worn: ["maple", "nettle", "horn"],
+        places: 3,
+      },
+      shelf: ["maple", "nettle"],
+    };
+    const file: unknown = JSON.parse(JSON.stringify({ ...schema.initial(), campaign }));
+    expect(schema.validate.parse(file).campaign).toEqual(campaign);
+  });
+
   it("refuses a round with no wave of enemies, too many waves, or an unknown location", () => {
     const initial = schema.initial();
     const round = (waves: string[][]) => ({

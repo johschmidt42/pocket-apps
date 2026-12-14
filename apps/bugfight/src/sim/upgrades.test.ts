@@ -21,11 +21,11 @@ describe("the gear in a game", () => {
     equip(
       state,
       gearWith({
-        ways: { pierce: 3, split: 2, long: 1 },
-        forks: { core: "split", barrel: "long", drum: "plain" },
+        ways: { pierce: 3, split: 2, long: 1, finale: 3 },
+        forks: { core: "split", barrel: "long", drum: "finale" },
       }),
     );
-    expect(state.player).toMatchObject({ coreStep: 2, barrelStep: 1 });
+    expect(state.player).toMatchObject({ coreStep: 2, barrelStep: 1, drumStep: 3 });
   });
 
   it("gives him his special weapons, each with all its charges", () => {

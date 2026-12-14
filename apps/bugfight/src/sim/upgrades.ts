@@ -1,4 +1,4 @@
-import { BARREL_FORK, stepAt, STONE_FORK } from "../content/forks.ts";
+import { BARREL_FORK, DRUM_FORK, stepAt, STONE_FORK } from "../content/forks.ts";
 import type { Gear } from "../content/gear.ts";
 import { TALISMAN } from "../content/talismans.ts";
 import { MAX_LEVEL } from "../content/tuning.ts";
@@ -47,7 +47,7 @@ export function blastOf({ upgrades }: Pick<Player, "upgrades">): { size: number;
 /**
  * Gives Seven his gear at the start of a level of the campaign: the upgrades (his fire power starts higher, his
  * magazines hold more rounds and start full), the steps of the ways that he uses, his special weapons with all their
- * charges, and his talismans. The acorn cap is back in each level.
+ * charges, and his talismans. The acorn cap and the maple seed are back in each level.
  */
 export function equip(state: GameState, gear: Gear): void {
   const { player } = state;
@@ -56,8 +56,10 @@ export function equip(state: GameState, gear: Gear): void {
   player.level = Math.min(player.level + upgrades.strength, MAX_LEVEL);
   player.coreStep = stepAt(forks, ways, STONE_FORK);
   player.barrelStep = stepAt(forks, ways, BARREL_FORK);
+  player.drumStep = stepAt(forks, ways, DRUM_FORK);
   player.talismans = talismans.worn;
   player.acorn = talismans.worn.includes("acorn");
+  player.maple = talismans.worn.includes("maple") ? { angle: 0, restTicks: 0 } : null;
   const charges = fullCharges(player);
   const [first = DEFAULT_SPECIAL, ...others] = specials.worn;
   player.special = first;

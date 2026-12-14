@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BARREL_FORK,
+  DRUM_FORK,
   FORKS,
   forkOf,
   NO_FORKS,
@@ -15,10 +16,11 @@ import { SEED_SHOOTER } from "./weapons.ts";
 
 describe("the forks of the Kernspucker", () => {
   it("has the fork of the stones first: piercing or splitting stones", () => {
-    expect(FORKS).toEqual([STONE_FORK, BARREL_FORK]);
+    expect(FORKS).toEqual([STONE_FORK, BARREL_FORK, DRUM_FORK]);
     expect(STONE_FORK).toEqual({ part: "core", ways: ["pierce", "split"] });
     expect(forkOf("split")).toBe(STONE_FORK);
     expect(forkOf("long")).toBe(BARREL_FORK);
+    expect(forkOf("refill")).toBe(DRUM_FORK);
   });
 
   it("knows the way that Seven uses at a fork: a new way replaces the way of its part", () => {
@@ -41,13 +43,15 @@ describe("the forks of the Kernspucker", () => {
   });
 
   it("has a value for each step of each way, and a price for each step after the first one", () => {
-    const { pierceThrough, pierceDamage, split, barrels } = SEED_SHOOTER;
+    const { pierceThrough, pierceDamage, split, barrels, drums } = SEED_SHOOTER;
     for (const values of [
       pierceThrough,
       pierceDamage,
       split.count,
       barrels.double.damage,
       barrels.long.damage,
+      drums.refill.damage,
+      drums.finale.blasts,
     ]) {
       expect(values).toHaveLength(WAY_STEPS);
       expect([...values].sort((a, b) => a - b)).toEqual(values);

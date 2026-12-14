@@ -27,6 +27,7 @@ import type { SceneName } from "../content/scenes.ts";
 import { BOSS_WAVES, WAVES } from "../content/waves.ts";
 import { createBot } from "../sim/bot.ts";
 import type { SimEvent } from "../sim/events.ts";
+import { pushDrop } from "../sim/drops.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "../sim/field.ts";
 import { ARRIVAL } from "../content/tuning.ts";
 import { NO_INPUT } from "../sim/input.ts";
@@ -46,6 +47,7 @@ import {
   type Nest,
   type Wasp,
   type Weaver,
+  type Seed,
 } from "../sim/state.ts";
 import { ant } from "../models/ant.ts";
 import { beetle } from "../models/beetle.ts";
@@ -60,7 +62,8 @@ import { PICNIC_ARTS } from "./picnic-forms.ts";
 import { LAYER } from "./stage.ts";
 import { PART_PLACES } from "./tree-painter.ts";
 import { webglViewFactory, type View } from "./view.ts";
-import { SEED_SHOOTER } from "../content/weapons.ts";
+import { SEED_SHOOTER, SNOWBERRIES } from "../content/weapons.ts";
+import { TALISMAN } from "../content/talismans.ts";
 import { DROPS } from "../content/drops.ts";
 import type { Workbench } from "./workbench-view.ts";
 
@@ -1544,11 +1547,37 @@ describe("the picture of the game", () => {
     show(view, state, 0.05);
     expect(finale.visible).toBe(false);
     const refills = scene.getObjectByName("refills")!;
-    expect(refills.children).toHaveLength(3);
+    // The three stones, and the light of the drum.
+    expect(refills.children).toHaveLength(4);
     show(view, state, 0.2);
     expect(refills.children.filter((flight) => flight.visible).length).toBeGreaterThan(0);
     show(view, state, 1);
-    expect(refills.children).toHaveLength(0);
+    expect(refills.children).toHaveLength(1);
+    show(view, state, 0.05);
+    expect(refills.children[0]!.visible).toBe(false);
+    // With the step 2 of the way, the stones that come back glow. The light goes out with a new game.
+    state.player.drumStep = 2;
+    show(view, state, 0.05, [{ type: "stones-back", x: 0, y: 200, stones: 1 }]);
+    const halo = refills.children[1]!.children[0]!;
+    expect(halo.scale.x).toBeGreaterThan(20);
+    view.reset();
+    expect(refills.children).toHaveLength(1);
+    // A fresh stone has a light blue glow, an ember a red one: more with more heat.
+    const glowOf = (glow: NonNullable<Seed["glow"]>) => {
+      state.seeds = [{ ...stone, kind: "stone", glow }];
+      show(view, state, 0.05);
+      const mesh = scene.getObjectByName("seeds")!.children[0]!.children[0] as Mesh;
+      return {
+        color: (mesh.material as MeshBasicMaterial).color.clone(),
+        size: mesh.scale.x,
+      };
+    };
+    const fresh = glowOf({ kind: "fresh" });
+    expect(fresh.color.b).toBeGreaterThan(fresh.color.r);
+    const cold = glowOf({ kind: "ember", heat: 0.1 });
+    const hot = glowOf({ kind: "ember", heat: 0.9 });
+    expect(hot.color.r).toBeGreaterThan(hot.color.b);
+    expect(hot.size).toBeGreaterThan(cold.size);
     // A burning ant has a fire of flames.
     state.burns = [{ id: ant!.id, damage: 10, ticks: 200, pulseTicks: 30 }];
     show(view, state, 0.05);
@@ -2323,8 +2352,10 @@ describe("the picture of the game", () => {
       scene.traverse((object) => {
         const geometry = (object as Mesh).geometry as BufferGeometry | undefined;
         if (object.parent?.name === "perch-shade") return;
-        // The mark of the leap and the pile of the seed cracker are hidden without their boss.
-        if (["leap-mark", "seed-pile", "workbench"].includes(object.parent?.name ?? "")) return;
+        // The mark of the leap and the pile of the seed cracker are hidden without their boss, the ring of the nettle
+        // without a hit.
+        if (["leap-mark", "seed-pile", "workbench", "nettle"].includes(object.parent?.name ?? ""))
+          return;
         if (geometry?.type === "RingGeometry" || geometry?.type === "CircleGeometry") {
           found.push(object);
         }
@@ -2446,6 +2477,74 @@ describe("the picture of the game", () => {
     step(state, NO_INPUT);
     view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: false });
     view.dispose();
+  });
+
+  it("shows a handful of snowberries with their shadows, and a pop for each one", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    const group = (name: string) => scene.getObjectByName(name)!;
+    state.player.special = "berries";
+    const fired = step(state, { ...NO_INPUT, special: true });
+    show(view, state, 0.02, fired);
+    const berries = group("specials").children;
+    expect(berries).toHaveLength(SNOWBERRIES.fan.length);
+    const first = berries[0]!;
+    expect(first.getObjectByName("shadow")).toBeDefined();
+    const pops: SimEvent[] = [];
+    while (pops.filter((event) => event.type === "berries-burst").length < berries.length) {
+      pops.push(...step(state, NO_INPUT));
+    }
+    show(view, state, 0.05, pops);
+    expect(group("specials").children).toHaveLength(0);
+    expect(group("special-bursts").children).toHaveLength(SNOWBERRIES.fan.length);
+    show(view, state, 0.5);
+    expect(group("special-bursts").children).toHaveLength(0);
+    // The next handful uses the same pictures again.
+    state.player.specialTicks = 0;
+    step(state, { ...NO_INPUT, special: true });
+    show(view, state, 0.02);
+    expect(group("specials").children).toContain(first);
+    // The drop of a charge shows the berries.
+    pushDrop(state, "charge", 0, 100);
+    show(view, state, 0.02);
+    view.dispose();
+  });
+
+  it("shows the maple seed on its circle, its strike, and the ring of the nettle", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    const named = (name: string) => scene.getObjectByName(name)!;
+    show(view, state, 0.02);
+    expect(named("maple").visible).toBe(false);
+    expect(named("nettle").visible).toBe(false);
+    state.player.maple = { angle: 0, restTicks: 0 };
+    show(view, state, 0.02);
+    expect(named("maple").visible).toBe(true);
+    expect(named("maple").position.x).toBeCloseTo(state.player.x + TALISMAN.maple.orbit);
+    // It struck: it spins away, and its streak is gone.
+    const rest = TALISMAN.maple.restSeconds * TICKS_PER_SECOND;
+    state.player.maple.restTicks = rest - 6;
+    show(view, state, 0.02, [{ type: "maple-strike", x: 0, y: 0 }]);
+    expect(named("maple").position.x).toBeGreaterThan(state.player.x + TALISMAN.maple.orbit);
+    expect(named("maple-streak").visible).toBe(false);
+    state.player.maple.restTicks = rest / 2;
+    show(view, state, 0.02);
+    expect(named("maple").visible).toBe(false);
+    state.player.maple.restTicks = 3;
+    show(view, state, 0.02);
+    expect(named("maple").visible).toBe(true);
+    // The nettle: the ring runs out and goes away.
+    show(view, state, 0.05, [{ type: "nettle-burst", x: 40, y: 0 }]);
+    const small = named("nettle").scale.x;
+    expect(named("nettle").visible).toBe(true);
+    show(view, state, 0.2);
+    expect(named("nettle").scale.x).toBeGreaterThan(small);
+    show(view, state, 0.4);
+    show(view, state, 0.02);
+    expect(named("nettle").visible).toBe(false);
+    show(view, state, 0.05, [{ type: "nettle-burst", x: 40, y: 0 }]);
+    view.reset();
+    expect(named("nettle").visible).toBe(false);
   });
 
   it("shows a silk bomb in its arc with its shadow, the web of its net, and a cocoon until the silk tears", () => {

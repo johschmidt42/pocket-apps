@@ -954,7 +954,7 @@ A new weapon needs:
 
 The compiler shows each missing part.
 
-The special weapons (the chestnut rocket and the silk bomb) have two records of their own. `SPECIAL_SIMS` in `src/sim/specials.ts` has the sim of each one: its speed at the start, its gain of speed, its radius, the end of its way and its burst. The fire, the flight and the hits of all special weapons use it. `SPECIAL_LOOKS` in `src/render/special-looks.ts` has the look of each one: its flight, its burst, its particles, the shake of the screen and the hold of the game. Each look has its own file, for example `src/render/rocket-look.ts`. The type of the event of a burst comes from the name of the weapon: `rocket-burst`, `silk-burst` (`burstTypeOf()` in `src/sim/events.ts`).
+The special weapons (the chestnut rocket, the silk bomb and the snowberries) have two records of their own. `SPECIAL_SIMS` in `src/sim/specials.ts` has the sim of each one: its speed at the start, its gain of speed, its radius, the end of its way and its burst. The fire, the flight and the hits of all special weapons use it. `SPECIAL_LOOKS` in `src/render/special-looks.ts` has the look of each one: its flight, its burst, its particles, the shake of the screen and the hold of the game. Each look has its own file, for example `src/render/rocket-look.ts`. The type of the event of a burst comes from the name of the weapon: `rocket-burst`, `silk-burst`, `berries-burst` (`burstTypeOf()` in `src/sim/events.ts`).
 
 A new special weapon needs:
 
@@ -1028,6 +1028,44 @@ The user asked for special weapons on the right mouse button: a chestnut rocket 
 - **The bot** fires no special weapon in the play tests of the waves: a rocket changes the course of a game much, and the tests of each wave must stay stable. With `createBot({ rockets: true })` (and with `?bot` in the browser), it fires a chestnut rocket at a group of at least 5 enemies that are at their places, at most once in 6 seconds. A play test checks this in the first wave.
 - **The debug panel** has the button "Refill specials".
 - Logic: `src/sim/specials.ts` (the shots, the bursts, the charges) and `src/sim/cocoons.ts` (the cocoons). The numbers are in `SPECIAL`, `CHESTNUT_ROCKET` and `SILK_BOMB` in `src/content/weapons.ts`. The pictures: `src/render/rocket-look.ts` and `src/render/silk-look.ts` (the flight, the burst and the particles of each one), `src/render/specials-view.ts` and `src/render/special-bursts-view.ts` (the views that show them), `src/render/cocoons-view.ts` (the cocoons) and `src/render/effects.ts` (the particles).
+
+### The things of the workshops of chapter 3 (2026-12-14)
+
+The workshops of chapter 3 sell a new fork, a third special weapon, two new talismans and a third place for a talisman. `STOCK_OF_CHAPTER_3` in `src/content/campaign.ts` has the steps that they sell. `src/content/workshop.ts` has the prices.
+
+**The fork of the drum** (`DRUM_FORK`). The first way is free at the fork. The step 2 costs 200 pollen, the step 3 costs 300. The player can buy the other way later, as at the other forks.
+
+- **The refill drum:** a kill gives back the stones that Seven shot at the enemy, at most 3. A boss gives back one stone for every second shot that hits it. From the step 2 on, a stone that came back is fresh: it glows light blue and does 130 % of the damage (step 3: 160 %). The first idea was more stones for each kill. It did nothing, because an enemy that a stone kills gives back all its stones already.
+- **The finale drum:** the last stone of the drum is a blast stone. It does 4 times the damage in a circle of 120 units. The steps 2 and 3 give 2 and 3 blast stones. The stones before them glow more and more, and the clicks of the drum get higher.
+- **The balance:** the refill drum is the better one against swarms and blocks, the finale drum against tough enemies and bosses. The bot measured it with the double barrel at fire power 4 (8 games, seconds until the win):
+
+| Enemies         | Plain drum | Refill, steps 1 / 2 / 3 | Finale, steps 1 / 2 / 3 |
+| --------------- | ---------- | ----------------------- | ----------------------- |
+| Army ants       | 17.0       | 14.4 / 14.1 / 14.0      | 15.9 / 15.5 / 15.8      |
+| A block of ants | 29.3       | 28.0 / 23.2 / 23.0      | 27.6 / 27.0 / 26.7      |
+| Beetles         | 59.5       | 46.7 / 46.0 / 37.3      | 57.6 / 41.3 / 30.6      |
+| Seed cracker    | 95.6       | 84.6 / 79.3 / 73.5      | 81.0 / 74.8 / 70.2      |
+| Bullet ant      | 87.0       | 76.6 / 74.9 / 74.2      | 75.4 / 70.1 / 64.0      |
+
+**The snowberries** ("Knallerbsen", 120 pollen). The white berries of the snowberry bush pop when somebody steps on them.
+
+- One charge throws 9 berries in a wide fan. A berry pops at the first enemy that it touches, or at the end of its way. A pop has a radius of 82 units and the damage 22. It destroys the enemy shots in its circle.
+- One handful hurts each enemy only one time. Thus the berries are strong against a cloud of small enemies and weak against one strong enemy.
+- Against army ants, mosquitoes and ants, one charge kills 7 to 10 enemies. A rocket kills about 4. The berries kill no wood ant and no carpenter ant, but the rocket does. With the damage 45, the berries were better than the rocket everywhere.
+- "Blast" makes each pop larger and stronger. With one step, the berries kill wood ants too. "Extra charge" gives one more handful.
+
+**The two new talismans** (`src/content/talismans.ts`):
+
+- **The maple seed** (200 pollen) flies in circles around Seven. It catches an enemy shot or hits an enemy with the force of 3 stones. Then it spins away and comes back after 1.6 seconds. It helps a player who stays near the enemies.
+- **The nettle leaf** (140 pollen) stings back. When something hits Seven, a burst with the force of 8 stones hurts all enemies in a circle of 270 units. It destroys the enemy shots in a circle of 420 units. It also works when the acorn cap takes the hit. It helps a player who gets many hits.
+
+**The third place for a talisman** ("Third loop", "Dritte Schlaufe", 250 pollen) is one more loop on the belt of Seven. The workshop sells it one time. The gear and the gauges then show three sockets.
+
+**The bench.** All things of chapter 3 do not fit on the old bench. Thus the bench has the layout "full" as soon as it sells a way of the drum (`shopLayoutOf()` in `src/render/bench-places.ts`). The strength and the magazine get their own mat. The benches of the chapters 1 and 2 stay as they were.
+
+**The data file.** The new things are only new names in lists that schema version 11 has. The third place is the number 3 in the field `places`. Thus there is no migration. An app before this version cannot read a file with a new name: it shows an error and does not change the file. The scenes, the enemies and the levels came into the file in the same way.
+
+**Logic:** `src/sim/seeds.ts` (the drums), `src/sim/specials.ts` (the berries), `src/sim/blast-circle.ts` (what each blast of Seven does in its circle), `src/sim/maple.ts` and `src/sim/nettle.ts`. Pictures: `src/render/berries-look.ts`, `src/render/talismans-view.ts`, `src/render/refills-view.ts` and `src/render/finale-view.ts`. The new events play existing sounds (`src/audio/event-sounds.ts`). To test a drum, use `?campaign=<level>&drum=refill&steps=3`.
 
 ## 9. Enemies and waves
 

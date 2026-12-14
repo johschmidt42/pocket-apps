@@ -1,3 +1,4 @@
+import { shopLayoutOf } from "../render/bench-places.ts";
 import { drawsNow, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
 import type { CampaignFlow, CampaignProgress, SavedSetup } from "../schema.ts";
@@ -552,7 +553,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?log`: a log of the play. It is the only option with which the game still saves (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
- * - `?special=silk` (or `rocket`), `?core=pierce` (or `split`, `chili`, `resin`: `SEED_CORES`), `?barrel=double` (or
+ * - `?special=silk` (or `rocket`, `berries`), `?core=pierce` (or `split`, `chili`, `resin`: `SEED_CORES`), `?barrel=double` (or
  *   `long`), `?drum=big` (or `fast`, `refill`, `finale`), `?steps=2` (the step of the ways).
  * - `?talisman=amber` (or another name in `TALISMANS`): Seven wears it in the campaign.
  */
@@ -675,9 +676,8 @@ export function createGame(
   let progress = savedProgress;
   if (options.campaign === "all") progress = progressOfAll();
   else if (options.campaign !== undefined) progress = progressBefore(options.campaign);
-  // A test start of a level of the campaign with "?core=" or "?barrel=": the player took this way at its
-  // fork.
-  for (const way of [options.core, options.barrel]) {
+  // A test start of a level of the campaign with "?core=", "?barrel=" or "?drum=": the player took this way at its fork.
+  for (const way of [options.core, options.barrel, options.drum]) {
     if (options.campaign !== undefined && way !== undefined && isOneOf(FORK_WAYS, way)) {
       const { steps = 1 } = options;
       progress = {
@@ -799,6 +799,7 @@ export function createGame(
     created.player.drum = options.drum ?? forks.drum;
     created.player.coreStep = options.steps ?? 1;
     created.player.barrelStep = options.steps ?? 1;
+    created.player.drumStep = options.steps ?? 1;
     created.player.gauges.seeds = fullMagazine(magazineOfPlayer("seeds", created.player));
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
     created.player.hasGas = weapons.gas && !created.player.onlyPrimary;
@@ -1102,9 +1103,9 @@ export function createGame(
   /** The things on the bench of a workshop: first the two ways of its fork, then all offers. */
   const benchOf = (shop: Shop): Pick<Workbench, "layout" | "items"> => {
     const fork = openForkIn(shop, progress);
-    return fork === null
-      ? { layout: "shop", items: offersIn(shop, progress).map(({ item }) => item) }
-      : { layout: "fork", items: fork.ways };
+    if (fork !== null) return { layout: "fork", items: fork.ways };
+    const items = offersIn(shop, progress).map(({ item }) => item);
+    return { layout: shopLayoutOf(items), items };
   };
   const update = (seconds: number, events: SimEvent[]) => {
     // The setup screen shows the enemies and the primary weapon that the player chose. The gallery shows one figure

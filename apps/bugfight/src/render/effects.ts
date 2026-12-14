@@ -239,7 +239,7 @@ const FIRE_PUFF: Burst = {
   fall: -320,
   look: "puff",
 };
-/** Only the blast stone of the finale drum is left: a ring of hot sparks. */
+/** Only blast stones are left in the finale drum: a ring of hot sparks. */
 const FINALE_READY: Burst = {
   count: 18,
   colors: [glow("#ff7a1a"), glow("#ffd25a")],
@@ -249,7 +249,7 @@ const FINALE_READY: Burst = {
   seconds: 0.3,
   look: "spark",
 };
-/** The blast stone of the finale drum bursts: a ball of fire and a ring of fast sparks. */
+/** A blast stone of the finale drum bursts: a ball of fire and a ring of fast sparks. */
 const FINALE_FIRE: Burst = {
   count: 18,
   colors: [glow("#ff7a1a"), glow("#ffc24a"), glow("#ff3d12")],
@@ -314,6 +314,27 @@ const ACORN_BITS: Burst = {
   seconds: 0.7,
   fall: 420,
   look: "chip",
+};
+/** The maple seed (a talisman) strikes: chips of its golden wing and a light blue glint. */
+const MAPLE_BITS: Burst = {
+  count: 12,
+  colors: [new Color("#ffe2a0"), new Color("#e0a13c"), glow("#a6e6ff")],
+  slowest: 80,
+  fastest: 360,
+  size: 5,
+  seconds: 0.4,
+  fall: 260,
+  look: "chip",
+};
+/** The nettle (a talisman) stings back: its fine hairs fly out in all directions. */
+const NETTLE_HAIRS: Burst = {
+  count: 34,
+  colors: [glow("#d8ff8a"), glow("#8fd63a"), new Color("#f2ffdc")],
+  slowest: 420,
+  fastest: 980,
+  size: 5,
+  seconds: 0.42,
+  look: "spark",
 };
 /** A flower of a lesson bursts into its petals: white and pink, they flutter down slowly. */
 const PETALS: Burst = {
@@ -1214,6 +1235,12 @@ export function createEffects(seed: number): Effects {
             particles.burst(event.x, event.y, ACORN_BITS);
             trauma += TRAUMA.playerHit * 0.6;
             break;
+          case "maple-strike":
+            particles.burst(event.x, event.y, MAPLE_BITS);
+            break;
+          case "nettle-burst":
+            particles.burst(event.x, event.y, NETTLE_HAIRS);
+            break;
           case "player-hit":
             particles.burst(player.x, player.y, PLAYER_BITS);
             trauma += TRAUMA.playerHit;
@@ -1411,18 +1438,18 @@ export function createEffects(seed: number): Effects {
           // The ticks of the finale drum: the glow at the muzzle shows them (`finale-view.ts`).
           case "finale-tick":
             break;
-          // Only the blast stone is left: a ring of hot sparks around the muzzle.
+          // Only blast stones are left: a ring of hot sparks around the muzzle.
           case "finale-ready":
             particles.burst(player.x, player.y + MUZZLE_Y, FINALE_READY);
             break;
-          // The blast stone of the finale drum bursts: a ball of fire, sparks and a shake.
+          // A blast stone of the finale drum bursts: a ball of fire, sparks and a shake.
           case "finale-blast":
             particles.burst(event.x, event.y, FINALE_FIRE);
             particles.burst(event.x, event.y, FINALE_SPARKS);
             particles.burst(event.x, event.y, FIRE_PUFF);
             trauma += TRAUMA.blast;
             break;
-          // A kill gives the refill drum stones back: a golden glint where they come from (`refills-view.ts`).
+          // The refill drum gets stones back: pale chips where they come from (`refills-view.ts`).
           case "stones-back":
             particles.burst(event.x, event.y, STONES_BACK);
             break;

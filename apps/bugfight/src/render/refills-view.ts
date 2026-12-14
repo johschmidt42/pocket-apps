@@ -16,7 +16,8 @@ import { LAYER } from "./stage.ts";
 /**
  * The stones that come back to the refill drum (`SeedDrum` "refill"): at each kill, the stones that hit the enemy fly
  * from it in bows to Seven, one after the other, and spin. At Seven, it pops into his drum. The player sees where his
- * stones come from. They look as the stones that Seven shoots (pale cherry stones with a dark outline and a seam), not
+ * stones come from. At each stone that arrives, his drum lights up for a moment. From the step 2 of the way on, the
+ * stones are fresh and hit harder: then they have a light blue glow, as the shots from them (`seeds-view.ts`). They look as the stones that Seven shoots (pale cherry stones with a dark outline and a seam), not
  * as pollen, which glow gold (the user's wish, 2026-12-10). The sim gave them back already; this is only the picture.
  */
 export type RefillsView = {
@@ -35,6 +36,9 @@ const BOW = 70;
 /** The size of a stone, and of the faint white light behind it (30 % smaller than first: the user's wish). */
 const STONE = 4.9;
 const STREAK = 11;
+
+/** The drum on the back of Seven (`DRUM` in `models/seven.ts`): its place, and its light when a stone arrives. */
+const DRUM = { y: -9, size: 62, seconds: 0.16 };
 
 type Flight = { fromX: number; fromY: number; age: number; side: number; group: Group };
 
@@ -57,13 +61,29 @@ export function createRefillsView(): RefillsView {
     blending: AdditiveBlending,
     depthWrite: false,
   });
+  /** The light of a fresh stone, and of the drum when a stone arrives. */
+  const fresh = new MeshBasicMaterial({
+    map: glowTexture,
+    color: "#8fdcff",
+    transparent: true,
+    opacity: 0.8,
+    blending: AdditiveBlending,
+    depthWrite: false,
+  });
+  const flash = fresh.clone();
+  const drum = new Mesh(plane, flash);
+  drum.name = "drum";
+  drum.visible = false;
+  object.add(drum);
+  /** The time that the light of the drum has left. */
+  let light = 0;
   const flights: Flight[] = [];
 
-  const launch = (x: number, y: number, stones: number) => {
+  const launch = (x: number, y: number, stones: number, isFresh: boolean) => {
     for (let index = 0; index < stones; index++) {
       const group = new Group();
-      const halo = new Mesh(plane, glow);
-      halo.scale.setScalar(STREAK);
+      const halo = new Mesh(plane, isFresh ? fresh : glow);
+      halo.scale.setScalar(isFresh ? STREAK * 2.4 : STREAK);
       const body = new Group();
       body.scale.set(STONE * 0.8, STONE * 1.1, STONE * 0.8);
       const line = new Mesh(seam, seamColor);
@@ -87,7 +107,8 @@ export function createRefillsView(): RefillsView {
     object,
     update(state, events, seconds) {
       for (const event of events) {
-        if (event.type === "stones-back") launch(event.x, event.y, event.stones);
+        if (event.type !== "stones-back") continue;
+        launch(event.x, event.y, event.stones, state.player.drumStep > 1);
       }
       const { x, y } = state.player;
       for (let index = flights.length - 1; index >= 0; index--) {
@@ -98,6 +119,7 @@ export function createRefillsView(): RefillsView {
         if (part >= 1) {
           object.remove(flight.group);
           flights.splice(index, 1);
+          light = DRUM.seconds;
           continue;
         }
         flight.group.visible = part >= 0;
@@ -117,10 +139,17 @@ export function createRefillsView(): RefillsView {
         flight.group.rotation.z = flight.age * 14 * flight.side;
         flight.group.scale.setScalar(part > 0.85 ? (1 - part) / 0.15 : 1);
       }
+      drum.visible = light > 0;
+      const part = light / DRUM.seconds;
+      drum.position.set(x, y + DRUM.y, LAYER.player - LAYER.shots + 15);
+      drum.scale.setScalar(DRUM.size * (1.3 - 0.3 * part));
+      flash.opacity = part;
+      light = Math.max(light - seconds, 0);
     },
     reset() {
       for (const flight of flights) object.remove(flight.group);
       flights.length = 0;
+      light = 0;
     },
     dispose() {
       for (const flight of flights) object.remove(flight.group);
@@ -133,6 +162,8 @@ export function createRefillsView(): RefillsView {
       seamColor.dispose();
       outline.dispose();
       glow.dispose();
+      fresh.dispose();
+      flash.dispose();
     },
   };
 }

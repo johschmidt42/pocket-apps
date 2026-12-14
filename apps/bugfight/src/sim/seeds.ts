@@ -2,6 +2,7 @@ import { roundsUsed, rushed } from "./drops.ts";
 import { TALISMAN } from "../content/talismans.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import { barrelOf, ofStep, seedsOf, SEED_SHOOTER, type SeedCore } from "../content/weapons.ts";
+import { isBossKind } from "./boss.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { cycleMagazine } from "./magazine.ts";
@@ -25,8 +26,7 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
       player.barrelStep,
     );
     const used = roundsUsed(player, 1);
-    // The last shot of the finale drum: blast stones, larger.
-    const finale = player.drum === "finale" && used > 0 && left <= used;
+    const drum = drumShot(player, used, left);
     for (let index = 0; index < count; index++) {
       const x = player.x + (index - (count - 1) / 2) * gap;
       const y = player.y + MUZZLE_Y;
@@ -37,24 +37,56 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         prevY: y,
         speedX: 0,
         speedY: speed,
-        radius: finale ? radius * SEED_SHOOTER.drums.finale.size : radius,
-        damage: damage * DAMAGE_OF_CORE[player.core] * hornFactor(player),
+        radius: drum.finale ? radius * SEED_SHOOTER.drums.finale.size : radius,
+        damage: damage * DAMAGE_OF_CORE[player.core] * hornFactor(player) * drum.damage,
         kind: KIND_OF_CORE[player.core],
         pierce: player.core === "pierce" ? ofStep(weapon.pierceThrough, player.coreStep) : 0,
-        finale,
+        finale: drum.finale,
+        ...(drum.glow === null ? {} : { glow: drum.glow }),
         hit: [],
       });
     }
     return used;
   });
   if (result !== null) events.push({ type: "seed-shot" });
-  // The last stones of the finale drum tick higher and higher; when only the blast stone is left, the player hears
-  // and sees it.
-  const left = player.gauges.seeds.rounds;
-  if (result === "used" && player.drum === "finale" && left <= FINALE_TICK_STONES) {
-    events.push(left === 1 ? { type: "finale-ready" } : { type: "finale-tick", left });
+  // The last stones of the finale drum tick higher and higher; when only blast stones are left, the player hears and
+  // sees it.
+  if (result === "used" && player.drum === "finale") {
+    const toBlast = toFirstBlast(player, player.gauges.seeds.rounds);
+    if (toBlast === 1) events.push({ type: "finale-ready" });
+    else if (toBlast > 1 && toBlast <= FINALE_TICK_STONES) {
+      events.push({ type: "finale-tick", left: toBlast });
+    }
   }
   if (result === "emptied") events.push({ type: "drum-empty" });
+}
+
+/** What the drum does with a shot of the "Kernspucker" (`SeedDrum`). */
+type DrumShot = { finale: boolean; damage: number; glow: NonNullable<Seed["glow"]> | null };
+
+/** The number of the first blast stone of the finale drum, counted from the next shot (1). 0 or less: one is gone. */
+export function toFirstBlast(player: Pick<Player, "drumStep">, rounds: number): number {
+  return rounds - ofStep(SEED_SHOOTER.drums.finale.blasts, player.drumStep) + 1;
+}
+
+/**
+ * The shot of a drum with `left` rounds. The last shots of the finale drum are blast stones, and the stones before them
+ * glow more and more. The refill drum shoots the stones that came back first: from the step 2 on, they hit harder.
+ */
+function drumShot(player: Player, used: number, left: number): DrumShot {
+  const plain = { finale: false, damage: 1, glow: null };
+  // In the rush of sugar, the drum gives no round.
+  if (used === 0) return plain;
+  if (player.drum === "finale") {
+    const toBlast = toFirstBlast(player, left);
+    if (toBlast <= 1) return { ...plain, finale: true };
+    const heat = 1 - (toBlast - 1) / FINALE_TICK_STONES;
+    return heat <= 0 ? plain : { ...plain, glow: { kind: "ember", heat } };
+  }
+  if (player.freshStones <= 0) return plain;
+  player.freshStones -= 1;
+  const damage = ofStep(SEED_SHOOTER.drums.refill.damage, player.drumStep);
+  return damage === 1 ? plain : { ...plain, damage, glow: { kind: "fresh" } };
 }
 
 /** The horn of the rhino beetle (a talisman): with few spots, the stones of Seven hit harder. */
@@ -63,30 +95,36 @@ function hornFactor({ talismans, spots }: Player): number {
   return talismans.includes("horn") && spots <= horn.spots ? horn.damage : 1;
 }
 
-/** The finale drum ticks from this number of stones left (the glow of `render/finale-view.ts` starts there too). */
+/** The finale drum ticks from this number on before its first blast stone (its glow starts there too). */
 export const FINALE_TICK_STONES = 6;
 
 /**
  * A stone hit an enemy: with the refill drum (`SeedDrum` "refill"), the enemy keeps the stone until its death. The
- * count of a dead enemy goes away.
+ * count of a dead enemy goes away. A boss does not die in between: it gives back each `boss`-th shot that hits it.
  */
-export function countStone(state: GameState, enemy: Enemy): void {
-  if (state.player.drum !== "refill") return;
-  const counted = state.stoneHits.find((candidate) => candidate.id === enemy.id);
-  if (counted !== undefined) {
-    counted.hits += 1;
-    return;
+export function countStone(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): void {
+  const { player } = state;
+  if (player.drum !== "refill") return;
+  let counted = state.stoneHits.find((candidate) => candidate.id === enemy.id);
+  if (counted === undefined) {
+    // Before the list grows, it forgets the enemies that died in another way (the gas, a burst).
+    state.stoneHits = state.stoneHits.filter((hits) =>
+      state.enemies.some((candidate) => candidate.id === hits.id),
+    );
+    counted = { id: enemy.id, hits: 0 };
+    state.stoneHits.push(counted);
   }
-  // Before the list grows, it forgets the enemies that died in another way (the gas, a burst).
-  state.stoneHits = state.stoneHits.filter((hits) =>
-    state.enemies.some((candidate) => candidate.id === hits.id),
-  );
-  state.stoneHits.push({ id: enemy.id, hits: 1 });
+  counted.hits += 1;
+  if (!isBossKind(enemy.kind)) return;
+  if (counted.hits < SEED_SHOOTER.drums.refill.boss * stonesOfShot(player)) return;
+  counted.hits = 0;
+  giveBack(player, 1, seed, events);
 }
 
 /**
  * A stone killed this enemy. The refill drum (`SeedDrum` "refill") gets back the stones in it: 1 for a kill with one
- * stone, at most `most` for a tough enemy, and not more than its full size.
+ * stone, at most `most` for a tough enemy, and not more than its full size. The two stones of a double barrel are one
+ * round of the drum.
  */
 export function refundStones(state: GameState, enemy: Enemy, events: SimEvent[]): void {
   const { player } = state;
@@ -94,12 +132,28 @@ export function refundStones(state: GameState, enemy: Enemy, events: SimEvent[])
   const index = state.stoneHits.findIndex((candidate) => candidate.id === enemy.id);
   const hits = state.stoneHits[index]?.hits ?? 1;
   if (index >= 0) state.stoneHits.splice(index, 1);
+  const rounds = Math.ceil(hits / stonesOfShot(player));
+  giveBack(player, Math.min(rounds, SEED_SHOOTER.drums.refill.most), enemy, events);
+}
+
+/** The stones of one shot: two with the double barrel. */
+function stonesOfShot({ barrel }: Player): number {
+  return barrel === "double" ? 2 : 1;
+}
+
+/** These stones fly back from this place into the drum, but not more than it can hold. They are fresh. */
+function giveBack(
+  player: Player,
+  wanted: number,
+  { x, y }: { x: number; y: number },
+  events: SimEvent[],
+): void {
   const magazine = player.gauges.seeds;
-  const full = magazineOfPlayer("seeds", player).rounds;
-  const stones = Math.min(hits, SEED_SHOOTER.drums.refill.most, full - magazine.rounds);
+  const stones = Math.min(wanted, magazineOfPlayer("seeds", player).rounds - magazine.rounds);
   if (stones <= 0) return;
   magazine.rounds += stones;
-  events.push({ type: "stones-back", x: enemy.x, y: enemy.y, stones });
+  player.freshStones += stones;
+  events.push({ type: "stones-back", x, y, stones });
 }
 
 /** The kind of a new stone for each kind of the stones of the player. */

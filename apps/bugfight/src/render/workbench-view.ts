@@ -67,14 +67,27 @@ export type Workbench = {
 };
 
 /** The weapon in the middle, the helper at the top right, and Seven: at the bottom right, or in her place in the gear. */
-const WEAPON_STAND: Stand = { x: -190, y: 75, fill: 360 };
-const HELPER_STAND: Stand = { x: 605, y: 190, fill: 270 };
-const SEVEN_STANDS: Record<ZoneLayout, Stand> = {
-  shop: { x: 640, y: -152, fill: 205 },
-  gear: { x: 610, y: 200, fill: 250 },
+const STANDS: Record<ZoneLayout, { weapon: Stand; helper: Stand; seven: Stand }> = {
+  shop: {
+    weapon: { x: -190, y: 75, fill: 360 },
+    helper: { x: 605, y: 190, fill: 270 },
+    seven: { x: 640, y: -152, fill: 205 },
+  },
+  // The things have more room: the figures are smaller and stand at the edge.
+  full: {
+    weapon: { x: -190, y: 170, fill: 235 },
+    helper: { x: 672, y: 222, fill: 200 },
+    seven: { x: 738, y: -62, fill: 116 },
+  },
+  gear: {
+    weapon: { x: -190, y: 75, fill: 360 },
+    helper: { x: 605, y: 190, fill: 270 },
+    seven: { x: 672, y: 200, fill: 225 },
+  },
 };
-/** The stand of Seven in a layout: at a fork, he stands as in the workshop that comes after it. */
-const sevenIn = (layout: BenchLayout): ZoneLayout => (layout === "fork" ? "shop" : layout);
+const ZONE_LAYOUTS = ["shop", "full", "gear"] as const satisfies readonly ZoneLayout[];
+/** The stands of a layout: at a fork, the figures stand as in a small workshop. */
+const standsIn = (layout: BenchLayout): ZoneLayout => (layout === "fork" ? "shop" : layout);
 
 /**
  * The depths of the parts, from the place of the workbench (`LAYER.workbench`): the bench far behind, the figures far
@@ -183,17 +196,22 @@ export function createWorkbenchView(): WorkbenchView {
 
   // The weapon sways a little around a view from the side and the front: turned all around, it showed only its edge
   // at times.
-  const weapon = createStand(figures, WEAPON_STAND, {
-    turnShift: 0.75,
-    speed: 0.7,
-    tilt: -0.45,
-    sway: 0.45,
+  const castOf = (layout: ZoneLayout) => ({
+    weapon: createStand(figures, STANDS[layout].weapon, {
+      turnShift: 0.75,
+      speed: 0.7,
+      tilt: -0.45,
+      sway: 0.45,
+    }),
+    helper: createStand(figures, STANDS[layout].helper, { turnShift: 0, speed: 0, tilt: -0.15 }),
+    seven: createStand(figures, STANDS[layout].seven, { turnShift: 0, speed: 0, tilt: -0.1 }),
   });
-  const helper = createStand(figures, HELPER_STAND, { turnShift: 0, speed: 0, tilt: -0.15 });
-  const sevenTurn = { turnShift: 0, speed: 0, tilt: -0.1 };
-  const sevens: Record<ZoneLayout, BenchStand> = {
-    shop: createStand(figures, SEVEN_STANDS.shop, sevenTurn),
-    gear: createStand(figures, SEVEN_STANDS.gear, sevenTurn),
+  const casts = { shop: castOf("shop"), full: castOf("full"), gear: castOf("gear") };
+  const clearCast = (layout: ZoneLayout) => {
+    const { weapon, helper, seven } = casts[layout];
+    weapon.clear();
+    helper.clear();
+    seven.clear();
   };
   /** The stand of each place. Each thing sways to and fro at its own speed: from behind, nobody knew it. */
   const stands = new Map<BenchPlace, BenchStand>();
@@ -227,9 +245,7 @@ export function createWorkbenchView(): WorkbenchView {
 
   const clear = () => {
     color = null;
-    weapon.clear();
-    helper.clear();
-    for (const stand of Object.values(sevens)) stand.clear();
+    ZONE_LAYOUTS.forEach(clearCast);
     for (const stand of stands.values()) stand.clear();
     particles.reset();
     flights.length = 0;
@@ -239,7 +255,7 @@ export function createWorkbenchView(): WorkbenchView {
 
   /** The target of a thing: the weapon for its parts, else Seven. */
   const targetOf = (item: WorkbenchItem, layout: BenchLayout): Stand =>
-    zoneOf(item) === "weapon" ? WEAPON_STAND : SEVEN_STANDS[sevenIn(layout)];
+    STANDS[standsIn(layout)][zoneOf(item) === "weapon" ? "weapon" : "seven"];
 
   /** Starts the flight of the thing that the player got since the last picture. */
   const watchTaken = ({ taken, items, layout }: Workbench) => {
@@ -253,6 +269,7 @@ export function createWorkbenchView(): WorkbenchView {
 
   /** Moves each flight: to its target, a burst there, and back to its place. */
   const fly = (seconds: number, layout: BenchLayout) => {
+    const cast = casts[standsIn(layout)];
     for (const flight of flights) {
       flight.age += seconds;
       const holder = standAt(flight.place).holder();
@@ -272,13 +289,13 @@ export function createWorkbenchView(): WorkbenchView {
       if (!flight.burst) {
         flight.burst = true;
         particles.burst(target.x, target.y, flight.item === "spot" ? PAINT : SPARKS);
-        if (target !== WEAPON_STAND) {
+        if (zoneOf(flight.item) !== "weapon") {
           sevenBounce = 0;
-          sevens[sevenIn(layout)].view()?.play("win");
+          cast.seven.view()?.play("win");
         } else {
           weaponBounce = 0;
         }
-        helper.view()?.play("work");
+        cast.helper.view()?.play("work");
       }
       holder.position.set(place.x, place.y, 0);
       holder.scale.multiplyScalar(ease(Math.min((flight.age - FLY_SECONDS) / BACK_SECONDS, 1)));
@@ -313,6 +330,9 @@ export function createWorkbenchView(): WorkbenchView {
       time += seconds;
       age += seconds;
       bench.opacity = ease(Math.min(age / FADE_SECONDS, 1));
+      const now = standsIn(layout);
+      const { weapon, helper, seven } = casts[now];
+      for (const other of ZONE_LAYOUTS) if (other !== now) clearCast(other);
       if (layout === "fork") weapon.clear();
       else weapon.update(ARMORY.seeds, seconds, time);
       if (workbench.helper === null) {
@@ -322,8 +342,6 @@ export function createWorkbenchView(): WorkbenchView {
         // The first picture of the helper: she waves to Seven.
         if (age === seconds) helper.view()?.play("wave");
       }
-      const seven = sevens[sevenIn(layout)];
-      sevens[layout === "gear" ? "shop" : "gear"].clear();
       seven.update(SEVEN_FIGURES[workbench.seven], seconds, time, {
         lean: [0, 0],
         look: [-0.4, 0.2],
@@ -331,7 +349,7 @@ export function createWorkbenchView(): WorkbenchView {
         cap: workbench.cap,
       });
       if (color !== null && color !== workbench.seven) {
-        const { x, y } = SEVEN_STANDS[sevenIn(layout)];
+        const { x, y } = STANDS[now].seven;
         const { shell, spots } = SHELL_COLORS[workbench.seven];
         particles.burst(x, y, {
           ...PAINT,

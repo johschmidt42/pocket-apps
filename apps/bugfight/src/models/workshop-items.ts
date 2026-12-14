@@ -1,5 +1,5 @@
 import type { WorkbenchItem } from "../content/workshop.ts";
-import { SPECIAL_FIGURES } from "./specials.ts";
+import { BERRY_TWIG, SPECIAL_FIGURES } from "./specials.ts";
 import { TALISMAN_PARTS } from "./talismans.ts";
 import type { Figure, FigureInput, FigurePose, Part } from "./model.ts";
 import { wave } from "./pose.ts";
@@ -7,7 +7,7 @@ import { wave } from "./pose.ts";
 // The things on the workbench of the workshop (`render/workbench-view.ts`): each offer of the mechanic is a thing that
 // the player buys. A glowing cherry stone for the strength, a drum full of stones for a larger magazine, and a pot of
 // black paint with a brush for a spot of Seven. At a fork, its two ways: the piercing and the splitting
-// stone, or the double and the long barrel. For the special weapons: a small keg of powder (a stronger burst), a belt with
+// stone, the double and the long barrel, or the refill and the finale drum. For the special weapons: a small keg of powder (a stronger burst), a belt with
 // loops for one more charge, the special weapons themselves, and a double holster for a second one. The talismans are in
 // `talismans.ts`.
 
@@ -281,6 +281,145 @@ const longBarrel: Part = {
   parts: [brassBarrel("barrel", 0, 29, 4), breech(7, -15)],
 };
 
+/** The drum of a way: from the front, with a brass rim and six chambers. `chamber` fills each one. */
+function revolverDrum(color: string, chamber: (index: number) => Part): Part {
+  return {
+    name: "drum",
+    at: [0, -1, 0],
+    turn: [Math.PI / 2 - 0.3, 0, 0],
+    shape: { kind: "cylinder", radius: 12, length: 8 },
+    color,
+    shine: 0.6,
+    parts: [
+      {
+        name: "rim",
+        at: [0, 4, 0],
+        turn: [Math.PI / 2, 0, 0],
+        shape: { kind: "torus", radius: 11.6, tube: 1.2 },
+        color: "#d9a441",
+        shine: 0.9,
+      },
+      {
+        name: "pin",
+        at: [0, 4.4, 0],
+        shape: { kind: "cylinder", radius: 2.2, length: 1.4 },
+        color: "#d9a441",
+        outline: false,
+      },
+      ...Array.from({ length: 6 }, (_, index) => chamber(index)),
+    ],
+  };
+}
+
+/** The place of a chamber on the front of the drum. The first one is at the top. */
+function chamberAt(index: number): [number, number, number] {
+  const angle = (index / 6) * 2 * Math.PI;
+  return [Math.sin(angle) * 7.3, 4.4, -Math.cos(angle) * 7.3];
+}
+
+/** A glowing thing with no shade, as the heart of the strength. */
+function glowing(name: string, at: [number, number, number], size: number, color: string): Part {
+  return {
+    name,
+    at,
+    shape: { kind: "sphere", size: [size, size, size] },
+    color,
+    surface: "flat",
+    outline: false,
+  };
+}
+
+/**
+ * The refill drum (a way of the fork of the drum): pale stones in its chambers, and two stones that fly back to it in a
+ * light blue bow.
+ */
+const refillDrum: Part = {
+  name: "body",
+  parts: [
+    revolverDrum("#41566b", (index) => ({
+      name: `stone-${String(index)}`,
+      at: chamberAt(index),
+      shape: { kind: "sphere", size: [2.6, 2, 2.6] },
+      color: "#f3d39a",
+      outline: false,
+    })),
+    ...[0, 1, 2, 3, 4, 5].map((index) => {
+      const angle = 2.5 - index * 0.36;
+      return glowing(
+        `bow-${String(index)}`,
+        [Math.cos(angle) * 15, 2 + Math.sin(angle) * 13, 3],
+        0.9 + index * 0.16,
+        "#8fdcff",
+      );
+    }),
+    {
+      name: "flying-stone",
+      at: [13, 10, 4],
+      turn: [0, 0, 0.6],
+      shape: { kind: "sphere", size: [2.8, 3.8, 2.8] },
+      color: "#f3d39a",
+    },
+  ],
+};
+
+/** The finale drum (the other way): dark iron, dull stones, and one blast stone at the top that glows and sparks. */
+const finaleDrum: Part = {
+  name: "body",
+  parts: [
+    revolverDrum("#4a2a2a", (index) =>
+      index === 0
+        ? glowing("blast-stone", chamberAt(0), 4, "#ff8a1c")
+        : {
+            name: `stone-${String(index)}`,
+            at: chamberAt(index),
+            shape: { kind: "sphere", size: [2.4, 1.8, 2.4] },
+            color: "#8a5a3a",
+            outline: false,
+          },
+    ),
+    glowing("blast-core", [0, 7.2, 8.6], 2.1, "#fff1a8"),
+    ...[-0.9, -0.3, 0.3, 0.9].map((lean, index): Part => ({
+      name: `spark-${String(index)}`,
+      at: [Math.sin(lean) * 8, 8 + Math.cos(lean) * 7.5, 6],
+      turn: [0, 0, -lean],
+      shape: { kind: "capsule", radius: 0.9, length: 4 },
+      color: "#ffd25a",
+      surface: "flat",
+      outline: false,
+    })),
+  ],
+};
+
+/** The third place for a talisman: three loops of red thread on a belt. The third one shines. */
+const thirdLoop: Part = {
+  name: "body",
+  parts: [
+    {
+      name: "belt",
+      at: [0, 6, 0],
+      shape: { kind: "sphere", size: [17, 3.4, 2.2] },
+      color: "#8a5430",
+      shine: 0.3,
+    },
+    ...[-10, 0, 10].map((x): Part => ({
+      name: `loop-${String(x)}`,
+      at: [x, -2, 2],
+      shape: { kind: "torus", radius: 4.4, tube: 1.4 },
+      color: x === 10 ? "#ffd83a" : "#c8323a",
+      shine: 0.6,
+    })),
+    ...[0, Math.PI / 2].map((lean): Part => ({
+      name: `plus-${lean === 0 ? "up" : "across"}`,
+      at: [11, 15, 4],
+      turn: [0, 0, lean],
+      shape: { kind: "capsule", radius: 1.2, length: 6 },
+      color: "#ffd83a",
+      surface: "flat",
+      outline: false,
+    })),
+  ],
+};
+
 /** The upgrade "blast": a small keg of powder with brass hoops and a burning fuse. */
 const powderKeg: Part = {
   name: "body",
@@ -455,10 +594,13 @@ export const WORKSHOP_ITEMS = {
   split: item("item-split", "Splitterkern", splitStone),
   double: item("item-double", "Doppellauf", doubleBarrel),
   long: item("item-long", "Langer Lauf", longBarrel),
+  refill: item("item-refill", "Nachfüll-Trommel", refillDrum),
+  finale: item("item-finale", "Finale-Trommel", finaleDrum),
   blast: item("item-blast", "Pulverfass", powderKeg),
   charges: item("item-charges", "Patronengurt", chargeBelt),
   rocket: item("item-rocket", "Kastanien-Rakete", SPECIAL_FIGURES.rocket.spec.root),
   silk: item("item-silk", "Seidenbombe", SPECIAL_FIGURES.silk.spec.root),
+  berries: item("item-berries", "Knallerbsen", BERRY_TWIG),
   "special-place": item("item-special-place", "Doppelholster", doubleHolster),
   pouch: item("item-pouch", "Pollenbeutel", TALISMAN_PARTS.pouch),
   acorn: item("item-acorn", "Eichelhut", TALISMAN_PARTS.acorn),
@@ -467,4 +609,7 @@ export const WORKSHOP_ITEMS = {
   clover: item("item-clover", "Kleeblatt", TALISMAN_PARTS.clover),
   jelly: item("item-jelly", "Gelée royale", TALISMAN_PARTS.jelly),
   horn: item("item-horn", "Käferhorn", TALISMAN_PARTS.horn),
+  maple: item("item-maple", "Ahornsamen", TALISMAN_PARTS.maple),
+  nettle: item("item-nettle", "Brennnessel", TALISMAN_PARTS.nettle),
+  "talisman-place": item("item-talisman-place", "Dritte Schlaufe", thirdLoop),
 } satisfies Record<WorkbenchItem, Figure>;

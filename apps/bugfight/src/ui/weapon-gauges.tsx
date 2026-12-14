@@ -1,6 +1,7 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { NO_UPGRADES } from "../content/upgrades.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
+import type { ZoneLayout } from "../render/bench-places.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { magazineOfPlayer } from "../sim/upgrades.ts";
 import { ACTION_FONT } from "./action-font.ts";
@@ -23,11 +24,13 @@ export function WeaponGauges({
   progress,
   most,
   next = null,
+  layout,
 }: {
   progress: CampaignProgress;
   most: number;
   /** The thing under the pointer that Seven can buy: the label shows what the strength or the magazine is with it. */
   next?: WorkbenchItem | null;
+  layout: ZoneLayout;
 }) {
   const texts = useTexts();
   const { upgrades, forks, talismans } = progress;
@@ -48,7 +51,13 @@ export function WeaponGauges({
     talismans: [],
   }).rounds;
   return (
-    <dl className="absolute top-[66%] left-[38%] flex w-max -translate-x-1/2 gap-[1.5cqw] rounded-[0.5cqw] bg-[#2a1405]/85 px-[1cqw] py-[0.8cqw] text-[#f3e7c9] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]">
+    <dl
+      className={cn(
+        "absolute left-[38%] flex w-max -translate-x-1/2 gap-[1.5cqw] rounded-[0.5cqw] bg-[#2a1405]/85 px-[1cqw] py-[0.8cqw] text-[#f3e7c9] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]",
+        // In the full workshop, the strength and the magazine lie under the label.
+        layout === "full" ? "top-[44%]" : "top-[66%]",
+      )}
+    >
       <div className="flex flex-col gap-[0.4cqw]">
         <dt className={NAME}>{texts.gaugeStrength}</dt>
         <dd className="flex items-center gap-[0.7cqw]">
