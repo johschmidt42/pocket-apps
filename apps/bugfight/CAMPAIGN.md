@@ -694,7 +694,7 @@ The special weapons (the user's decisions of 2026-12-07 and 2026-12-13): the che
   - The drum: a larger drum, or a fast reload; later 2 stones back for each kill, or 5 strong stones after a pause.
   - **The player visits each workshop only one time** (the user, 2026-12-12): what he does not buy there, he buys in the next one.
   - **The fork workshop is the first level of each chapter** (the user's decision, 2026-12-10): the player chooses his new way before the chapter and plays the whole chapter with it. Since 66.0, it is a workshop as all others, with one thing for free (the user, 2026-12-13). A choice as strong as the piercing or the splitting stones comes at most once in each chapter (the user, 2026-12-10: they look very strong). The strength stays as a simple step.
-  - **At most 3 ways at the same time** (the user, 2026-12-12): one for each part of the "Kernspucker": the core of the stones, the barrel and the drum. Chapters 1 to 3 open one part each (chapter 1: the stones). From chapter 4, a new fork extends the way of a part and does not replace it (the user's idea, 2026-12-14): the chili or the resin is a coating on top of the piercing or the splitting stones (`COATING_FORK`). Thus each choice stays noticeable, and the bot can check all combinations. The fire power stays the simple step that grows with the chapters.
+  - **At most 3 ways at the same time** (the user, 2026-12-12): one for each part of the "Kernspucker": the core of the stones, the barrel and the drum. Chapters 1 to 3 open one part each (chapter 1: the stones). From chapter 4, a new fork extends the way of a part and does not replace it (the user's idea, 2026-12-14): the chili or the resin is a coating on top of the piercing or the splitting stones (`COATING_FORK`). In chapter 5, a fan or a crank goes on top of the barrel in the same way (`TOP_FORK`, 2026-12-14): the fan throws two small stones more to the sides (better against waves), and the crank makes the gun faster while it fires (better against bosses). The details and the numbers are in DESIGN.md, "The things of the workshops of chapter 5". Thus each choice stays noticeable, and the bot can check all combinations. The fire power stays the simple step that grows with the chapters.
   - **The second way costs many pollen** (the user, 2026-12-12: "muss aber teuer sein", then "viel teurer"): the first choice at a fork is free, and it counts at once (until 66.0, the player could change it for free until "Continue"). From then on, each workshop sells the other way of each fork that the player passed, for 250 pollen (`WAY_PRICE` in `src/content/forks.ts`). Since 66.0, the player keeps both ways then and changes between them on the map for free ("The gear"). To test it at once: `?campaign=nest-workshop&core=pierce&pollen=300`.
   - **Each way has 3 steps** (Claude's decision after the user's question, 2026-12-13): see "What a workshop sells".
   - **Built in 65.0** (2026-12-12): the fork of the stones in chapter 1 (`STONE_FORK`, the level "fork-workshop"). The data file keeps the ways (`campaign.forks`, schema version 10: the core, the barrel and the drum; "plain", "single" and "plain" before a fork). Each game of the campaign starts with them; the address options `?core=`, `?barrel=` and `?drum=` go on top. On the workbench, the two ways are a long red-brown piercing stone with a point, and a cherry stone in two halves with a bright gap. A taken way flies to the weapon with sparks, as a bought upgrade. The map says "Choose a way" ("Wähle einen Weg") under its name. An old save game in the middle of chapter 1 gets the fork as its next level: then it goes on where it was.
@@ -711,28 +711,40 @@ The special weapons (the user's decisions of 2026-12-07 and 2026-12-13): the che
 
 The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways and the special weapon have steps, and there are talismans. One list gives all offers (`offersIn()` in `src/content/workshop.ts`) and one purchase takes them (`progressAfterBuy()`). The `stock` of each workshop level says what it sells. The workshop of the tutorial still sells only spots.
 
-| Thing               | Chapter 1     | Chapter 2     | Chapter 3     | Chapter 4     | Pollen for each step    |
-| ------------------- | ------------- | ------------- | ------------- | ------------- | ----------------------- |
-| Strength            | steps 1 and 2 | step 3        | step 4        | step 5        | 150, 200, 300, 400, 500 |
-| Bigger magazine     | step 1        | step 2        | step 3        | step 4        | 150, 250, 350, 450      |
-| Special power       | step 1        | step 2        | step 3        | no new step   | 120, 200, 300           |
-| Extra charge        | no            | step 1        | step 2        | no new step   | 200, 300                |
-| The stones (a way)  | step 1        | step 2        | step 3        | no new step   | fork or 250, 200, 300   |
-| The barrel (a way)  | no            | step 1        | step 2        | step 3        | fork or 250, 200, 300   |
-| The drum (a way)    | no            | no            | step 1        | step 2        | fork or 250, 200, 300   |
-| The coating (a way) | no            | no            | no            | step 1        | fork or 250, 200, 300   |
-| Silk bomb           | yes           | yes           | yes           | yes           | 90                      |
-| Snowberries         | no            | no            | yes           | yes           | 120                     |
-| Touch-me-not        | no            | no            | no            | yes           | 120                     |
-| Talismans           | 2 random ones | 2 random ones | 2 random ones | 2 random ones | 120 to 200              |
-| A third talisman    | no            | no            | yes           | yes           | 250                     |
-| A spot              | yes           | yes           | yes           | yes           | 15 to 30                |
+| Thing                  | Chapter 1     | Chapter 2     | Chapter 3     | Chapter 4     | Chapter 5     | Pollen for each step    |
+| ---------------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ----------------------- |
+| Strength               | steps 1 and 2 | step 3        | step 4        | step 5        | no new step   | 150, 200, 300, 400, 500 |
+| Bigger magazine        | step 1        | step 2        | step 3        | step 4        | no new step   | 150, 250, 350, 450      |
+| Special power          | step 1        | step 2        | step 3        | no new step   | no new step   | 120, 200, 300           |
+| Extra charge           | no            | step 1        | step 2        | no new step   | no new step   | 200, 300                |
+| The stones (a way)     | step 1        | step 2        | step 3        | no new step   | no new step   | fork or 250, 200, 300   |
+| The barrel (a way)     | no            | step 1        | step 2        | step 3        | no new step   | fork or 250, 200, 300   |
+| The drum (a way)       | no            | no            | step 1        | step 2        | step 3        | fork or 250, 200, 300   |
+| The coating (a way)    | no            | no            | no            | step 1        | steps 2 and 3 | fork or 250, 200, 300   |
+| The attachment (a way) | no            | no            | no            | no            | steps 1 to 3  | fork or 250, 280, 400   |
+| Silk bomb              | yes           | yes           | yes           | yes           | yes           | 90                      |
+| Snowberries            | no            | no            | yes           | yes           | yes           | 120                     |
+| Touch-me-not           | no            | no            | no            | yes           | yes           | 120                     |
+| Champagne cork         | no            | no            | no            | no            | yes           | 130                     |
+| Talismans              | 2 random ones | 2 random ones | 2 random ones | 2 random ones | 2 random ones | 120 to 200              |
+| A third talisman       | no            | no            | yes           | yes           | yes           | 250                     |
+| A spot                 | yes           | yes           | yes           | yes           | yes           | 15 to 30                |
+
+The four workshops of chapter 5 differ (`STOCKS_OF_CHAPTER_5` in `src/content/campaign.ts`, 2026-12-14): each one has something new.
+
+| Workshop of chapter 5   | Attachment   | Coating      | Drum         | Champagne cork |
+| ----------------------- | ------------ | ------------ | ------------ | -------------- |
+| The fork                | free choice  | up to step 2 | up to step 3 | no             |
+| 1, after the Deathwatch | no new step  | up to step 2 | up to step 3 | yes            |
+| 2, after the King       | up to step 2 | up to step 3 | up to step 3 | yes            |
+| 3, before the end boss  | up to step 3 | up to step 3 | up to step 3 | yes            |
 
 - **Not all is affordable, on purpose:** the pollen of the levels stay as they are. Chapter 1 gives about 730 pollen and the bonuses. Its things cost about twice as much. Each player builds his own Seven.
 - **The steps of the ways** (`WAY_STEPS`, `WAY_STEP_PRICES` in `src/content/forks.ts`): each chapter sells one more step. The last step of the stones comes in chapter 3, the one of the barrel in chapter 4.
   - Piercing stones: through 1, 2, 3 enemies, with 75 %, 85 %, 100 % of the damage after each one. (With more enemies alone, the steps 2 and 3 changed nearly nothing for the bot.)
   - Splitting stones: 2, 3, 4 splinters. The outer two fly to the neighbors at a slant of the hit enemy, if it has any within 230 units, else to the sides as before (`turnToNeighbor()` in `src/sim/seeds.ts`; the user, 2026-12-13: a hit on an ant of a formation must also hit its neighbor at a slant).
   - Double barrel: 70 %, 80 %, 90 % of the damage for each of the two stones. Long barrel: 140 %, 160 %, 180 %.
+  - Fan: 30 %, 40 %, 50 % of the damage for each of the two side stones. Crank: up to 30 %, 45 %, 60 % more shots per second. Their steps cost 280 and 400 pollen.
   - Measured with the bot: the steps of the stones help against groups (the block of flying ants with piercing stones: 15 s, 11 s, 9 s), not against a single boss. The steps of the barrel help against all.
 - **The special weapon gets stronger** (`SPECIAL.blast`): each step of "Special power" ("Spezialkraft", first "Blast") makes the circle 12 % larger and the effect 25 % stronger: more damage of the rocket, a longer time in the silk. "Extra charge" ("Extra-Ladung") gives 4 charges in place of 3. Both count for each special weapon. The user did not see this for the silk bomb (2026-12-14: "wieso kann ich meine silk bomb nicht aufrüsten?"): the bubble names the special weapon in use now and gives its values, for example "Special power: Silk Bomb", now 3 s in the silk, next step 3.8 s.
 - **The silk bomb holds a boss for a shorter time** (the user, 2026-12-14): 40 % of the time (`SILK_BOMB.bossPart`), 1.2 seconds without an upgrade and 2.1 seconds with all steps. Before, five charges with all steps held a boss for 26 seconds: more than a quarter of a fight.
@@ -745,6 +757,8 @@ The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways 
   - Lucky clover ("Glücksklee", 160): the enemies drop bubbles 50 % more often.
   - Royal jelly ("Gelée royale", 160; the user's idea of 2026-12-13): the drops do more. The shield and the rush last 40 % longer. A charge and a spot count twice with a chance of 40 %.
   - Beetle horn ("Käferhorn", 160): with one or two spots left, the stones hit 40 % harder.
+  - The old key ("Der alte Schlüssel", 120; 2026-12-14): everything in the workshops costs 10 % less while Seven wears it. The tags show the new price.
+  - The rubber ring ("Der Gummiring", 160; 2026-12-14): a stone that misses bounces back once from the top or the sides, with half of its damage.
 - **The gear** ("Ausrüstung", `src/content/gear.ts`, `src/ui/gear-screen.tsx`): a button on the map opens the workbench with all that Seven owns. A click uses a thing, for free: the other way of a fork, a special weapon, a talisman. A click on a talisman in use takes it off, and its place stays empty (the user, 2026-12-14: `progressAfterPick()`). What he buys in a workshop is in use at once, also a way with a new step. A workshop opens the gear too, with the button "Gear" over Seven; "Back" then goes back to the workshop.
 - **The gear in use is always in view** (the user, 2026-12-13: he did not see where his gear is; `src/ui/worn-gear.tsx`): the special weapon (the user, 2026-12-14), and a round socket for each place, with the icon of the talisman or a plus. The map shows them next to Seven with the button "Gear" (not in the tutorial), and so do the workshop, the gear and the pause.
 - **A new color for Seven** (the user, 2026-12-13; `src/ui/paint-pots.tsx`): each workshop shows the six colors at the bottom right. A click paints Seven for 10 pollen (`PAINT_PRICE`). This is the only place for it (the user, 2026-12-13): the settings had the color for free before.
@@ -756,14 +770,15 @@ The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways 
   - a talisman or a special weapon that he owns: "In use" ("Im Einsatz"), or "Yours" ("Gehört dir") with "Use it" ("Benutzen"): a click changes to it, for free;
   - the green ribbon "In use" on the top of a tag: the way that he uses now;
   - dark wood without an edge: the other way of a fork, also when he can buy its next step. Its price is green or red, as at the other things.
-- **Only one way of a fork at a time** (the user, 2026-12-13: the workshop did not show it; `src/ui/way-pairs.tsx`): the two ways of a fork lie on one tray with the name of the part: "Stones", "Coating", "Barrel" or "Drum". The half with the way that he uses is lit with a golden frame and has a green ribbon "In use". The other half is dark. Between them lies a golden coin "or" ("oder"). As soon as Seven owns both, the coin is a button that changes to the other one. (Since 2026-12-14: before, a "+" between the stones and the coating, and a small check mark for the way in use, were not clear to the user.)
+- **Only one way of a fork at a time** (the user, 2026-12-13: the workshop did not show it; `src/ui/way-pairs.tsx`): the two ways of a fork lie on one tray with the name of the part: "Stones", "Coating", "Barrel", "Drum" or "Attachment". The half with the way that he uses is lit with a golden frame and has a green ribbon "In use". The other half is dark. Between them lies a golden coin "or" ("oder"). As soon as Seven owns both, the coin is a button that changes to the other one. (Since 2026-12-14: before, a "+" between the stones and the coating, and a small check mark for the way in use, were not clear to the user.)
+  - **The strength and the magazine are no choice** (2026-12-14; they looked like a fifth pair of ways): each one lies on its own small plate. Between them stands a green "+" with "Both work" ("Beides wirkt"; `src/ui/both-mark.tsx`).
   - The bubble shows two values for each thing with steps: "Now" and, in green, "Next step" (the user, 2026-12-14: he saw only the next one; `src/ui/step-change.ts`).
   - All steps of a way show at once (the user, 2026-12-14: "soll man gleich alle Stufen und was die machen können sehen können?"): he keeps a way for long, thus he sees where it goes. The two cards of a fork name the steps 2 and 3. In the workshop and in the gear, the bubble shows the three steps of the way under the pointer (`src/ui/way-ladder.tsx`): a check mark for the ones that Seven has, green for the next one for sale, a lock for the ones of a later chapter. The upgrades in plain steps (strength, magazine) keep "Now" and "Next step": all their steps do the same thing.
   - The gear of Seven next to the button "Gear" has two boards (the user, 2026-12-14): the special weapon on a burgundy one with its name, the talismans on a blue one under it, in the colors of their mats (`src/ui/worn-gear.tsx`).
   - The thing under the pointer shows what it would change: the next light of the strength is green, or the magazine shows "28 → 31" (`src/ui/weapon-gauges.tsx`).
 - **The choice at a fork comes first** (`src/ui/fork-screen.tsx`; the user, 2026-12-13: "Es muss dem Nutzer klar werden, dass man sich zwischen 2 Sachen entscheiden muss"): "Choose one of two" ("Wähle eins von beiden"). Only the two ways lie on the bench, big, each on its own mat with its name and what it does, and "or" between them. A click only picks a way: its card gets a golden edge and a check mark, the other one goes dark and shows "Later 250 pollen". The button "I take it!" ("Das nehme ich!") takes it. Then the normal workshop opens, and the way flies to the weapon. Until then, the workshop sells nothing and the player cannot go on (`openForkIn()` in `src/content/workshop.ts`). "Continue" works only 0.7 seconds after the workshop opens, also after the gear: it comes nearly at the same place, and a double click must not leave the workshop.
 - **The overview of all upgrades** (the user, 2026-12-14; `src/ui/catalog-screen.tsx`): the button "All upgrades" ("Alle Upgrades") in the settings. Three pages: the "Kernspucker", the special weapons and the talismans. A table has a line for each thing and a column for each chapter. Each step stands with its price in the first chapter that sells it, and "Later" holds the steps that no chapter sells yet. What Seven has is gold. All of it comes from the plan of the campaign (`src/content/catalog.ts`): a new stock of a workshop changes it.
-- **To test it at once:** `?campaign=fork-workshop&pollen=400`, or `?campaign=leafcutter-workshop&core=pierce&steps=2&barrel=double&special=silk&talisman=amber&pollen=900`. For the coating: `?campaign=dragonfly-workshop&coat=resin&pollen=900`.
+- **To test it at once:** `?campaign=fork-workshop&pollen=400`, or `?campaign=leafcutter-workshop&core=pierce&steps=2&barrel=double&special=silk&talisman=amber&pollen=900`. For the coating: `?campaign=dragonfly-workshop&coat=resin&pollen=900`. For the attachment, add `&top=fan` or `&top=crank`.
 - **Later** (the user, 2026-12-13): each upgrade and each talisman shows on the "Kernspucker" and on Seven (a bigger drum, a double barrel, the talisman on his body). The function comes first.
 
 ### The workbench (built in version 60.0)

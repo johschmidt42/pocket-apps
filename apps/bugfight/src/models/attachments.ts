@@ -211,16 +211,16 @@ export const SEVEN_CRANK_WHEEL = "top-wheel";
 export const SEVEN_TOPS: Part[] = [
   {
     name: TOP_PART_NAMES.fan,
-    at: [0, 8, 1],
+    at: [0, 7, 4],
     parts: [
-      nozzle("top-nozzle-left", [-3, 0, 0], -0.6, 1.9),
-      nozzle("top-nozzle-right", [3, 0, 0], 0.6, 1.9),
+      nozzle("top-nozzle-left", [-4, 0, 0], -0.7, 2.7),
+      nozzle("top-nozzle-right", [4, 0, 0], 0.7, 2.7),
       {
         name: "top-collar",
-        at: [0, 0, 0.6],
+        at: [0, 0, 1.6],
         turn: [0, 0, Math.PI / 2],
-        shape: { kind: "capsule", radius: 3, length: 7 },
-        color: "#2f7fa6",
+        shape: { kind: "capsule", radius: 3.4, length: 8 },
+        color: "#4fb0cf",
         shine: 0.7,
       },
     ],
@@ -228,6 +228,17 @@ export const SEVEN_TOPS: Part[] = [
   {
     name: TOP_PART_NAMES.crank,
     at: [0, 7, 3.4],
-    parts: [wheel(SEVEN_CRANK_WHEEL, [0, 0, 0], 4.6, 7.6)],
+    parts: [
+      {
+        // The axle: it also joins the two barrels of the double barrel.
+        name: "top-axle",
+        at: [0, 0, -1.6],
+        turn: [0, 0, Math.PI / 2],
+        shape: { kind: "capsule", radius: 2.2, length: 13 },
+        color: IRON,
+        shine: 0.6,
+      },
+      wheel(SEVEN_CRANK_WHEEL, [0, 0, 1], 5.6, 8.6),
+    ],
   },
 ];

@@ -8,6 +8,7 @@ import { OPEN_TICKS, openPods, STAY_TICKS } from "../sim/pods.ts";
 import { POD_TICKS } from "../sim/specials.ts";
 import { createState } from "../sim/state.ts";
 import { BALSAM_LOOK } from "./balsam-look.ts";
+import { CORK_LOOK } from "./cork-look.ts";
 import { createPodsView, tensionOf } from "./pods-view.ts";
 import { createResinView } from "./resin-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
@@ -75,6 +76,31 @@ describe("the pods of the touch-me-not in the picture", () => {
     expect(spin.scale.x).toBeLessThan(high);
     flight.dispose();
     const burst = BALSAM_LOOK.burst();
+    const picture = burst.add(5, 6);
+    expect(picture.move(0.1)).toBe(true);
+    expect(picture.move(1)).toBe(false);
+    picture.dispose();
+    burst.dispose();
+  });
+});
+
+describe("the champagne cork in the picture", () => {
+  it("tumbles with a streak behind it, and ends in a cloud of foam", () => {
+    const flight = CORK_LOOK.flight();
+    const [holder, spin] = [new Group(), new Group()];
+    const move = flight.dress(holder, spin);
+    const shot = { speedY: 0, cork: { speedX: -900 } } as Parameters<typeof move>[0];
+    move(shot, 0, 0.01);
+    const streak = named(holder, "streak");
+    const short = streak.scale.x;
+    const turned = spin.rotation.z;
+    move(shot, 0, 1);
+    // The cork flies to the left: the streak turns with it.
+    expect(Math.abs(streak.rotation.z)).toBeCloseTo(Math.PI);
+    expect(streak.scale.x).toBeGreaterThan(short);
+    expect(spin.rotation.z).not.toBe(turned);
+    flight.dispose();
+    const burst = CORK_LOOK.burst();
     const picture = burst.add(5, 6);
     expect(picture.move(0.1)).toBe(true);
     expect(picture.move(1)).toBe(false);
@@ -161,6 +187,19 @@ describe("the talismans of chapter 4 in the picture", () => {
     expect(halos).toEqual([false, true, true]);
     const cores = view.object.children.map((picture) => picture.children[3]!.visible);
     expect(cores).toEqual([false, false, true]);
+    view.dispose();
+  });
+
+  it("show a stone that the rubber ring sent back smaller, and without the flame of the chili", () => {
+    const view = createSeedsView();
+    const stone = {
+      ...{ x: 0, y: 0, prevX: 0, prevY: 0, speedX: 0, speedY: 1700, radius: 7, damage: 8 },
+      ...({ pierce: 0, finale: false, hit: [], kind: "stone", coat: "chili" } as const),
+    };
+    view.update([stone, { ...stone, speedY: -1700, back: true }], 1);
+    const [first, back] = view.object.children;
+    expect(back!.scale.x).toBeLessThan(first!.scale.x);
+    expect([first, back].map((picture) => picture!.children[3]!.visible)).toEqual([true, false]);
     view.dispose();
   });
 });

@@ -731,9 +731,9 @@ function gear(input: FigureInput): Pose {
           ? { move, grow: [1, LONG_BARREL, 1] }
           : { move };
   }
-  // The attachment on the barrel. On a long one, it sits nearer to the muzzle.
+  // The attachment on the barrel, in front of the head: the head covers the lower part of the barrel.
   const top = input.top ?? "none";
-  const along: Vec3 = [0, kind === "long" ? 9 : 0, 0];
+  const along: Vec3 = [0, kind === "long" ? 9 : 6, 0];
   for (const each of ["fan", "crank"] as const) {
     pose[TOP_PART_NAMES[each]] = top === each ? { move: along } : { grow: 0 };
   }
