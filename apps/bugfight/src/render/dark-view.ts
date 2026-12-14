@@ -39,8 +39,10 @@ export const MOST_LAMPS = 8;
 
 /** The dark lies over the floor, the haze and the dust, and under the marks (`LAYER.mark`). */
 const DARK_DEPTH = LAYER.dust + 15;
-/** The lamps hang over the figures (at 0) and under the shots. */
+/** In a flight, the lamps hang over the figures (at 0) and under the shots. */
 const LAMP_DEPTH = 130;
+/** In an arena, the lamps stand on the floor: the boss goes over them. */
+const ARENA_LAMP_DEPTH = DARK_DEPTH + 5;
 
 /** The dark of the cellar is blue, and the light of each kind of lamp has its own warm color. */
 const NIGHT = new Color("#1b2a55");
@@ -201,13 +203,12 @@ export function createDarkView(): DarkView {
         const flaring = lamp.flareTicks > 0;
         const beat = flicker(plan.kind, lamp.id, time);
         pool.set(x, y, lightRadius(lamp) * beat, (flaring ? WARM.flare : WARM.calm) * beat);
-        thing.position.x = x;
-        thing.position.y = y;
+        const depth = plan.places === null ? LAMP_DEPTH : ARENA_LAMP_DEPTH;
+        thing.position.set(x, y, depth);
         thing.scale.setScalar(flaring ? 1.08 * beat : 1);
         thing.material.map = pictures.get(plan.kind) ?? null;
         thing.material.color.setScalar(strengthOf(lamp, LAMP_LIGHT));
-        halo.position.x = x;
-        halo.position.y = y;
+        halo.position.set(x, y, depth - 1);
         halo.scale.setScalar(0.8 + 0.5 * (lightRadius(lamp) / LAMPS.flareRadius));
         halo.material.color.copy(LIGHTS[plan.kind]);
         halo.material.opacity = strengthOf(lamp, HALO) * beat;

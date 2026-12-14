@@ -430,6 +430,8 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     bearers: wave.bearers,
     stagBeetle: wave.stagBeetle,
     stagBranches: wave.stagBranches,
+    ironWoodlouse: wave.ironWoodlouse,
+    ironParts: wave.ironParts,
     centipede: wave.centipede,
     centipedeSegments: wave.centipedeSegments,
     harvestman: wave.harvestman,

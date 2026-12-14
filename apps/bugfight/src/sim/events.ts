@@ -118,6 +118,70 @@ export type SimEvent =
   | { type: "stag-land"; x: number; y: number }
   /** A plate of the armor of the stag beetle broke off here. */
   | { type: "stag-plate"; x: number; y: number }
+  /** The heap of crates of the Iron Woodlouse rattles, here. */
+  | { type: "iron-rattle"; x: number; y: number }
+  /** The iron ball breaks through the crates, here. */
+  | { type: "iron-crates"; x: number; y: number }
+  /** The Iron Woodlouse turns round: its plates slide over each other. */
+  | { type: "iron-turn"; x: number; y: number }
+  /** The Iron Woodlouse rolls up, or unrolls. */
+  | { type: "iron-curl"; x: number; y: number }
+  /** The iron ball spins on the spot: it scrapes sparks off the stone. */
+  | { type: "iron-wind"; x: number; y: number }
+  /** The iron ball rolls off from here, in this direction. */
+  | { type: "iron-roll"; x: number; y: number; aimX: number; aimY: number }
+  /** The iron ball bounces off a wall here. */
+  | { type: "iron-bounce"; x: number; y: number }
+  /** The iron ball stands: it is dizzy. */
+  | { type: "iron-dizzy"; x: number; y: number }
+  /** The Iron Woodlouse rears up: a slam comes. */
+  | { type: "iron-rear"; x: number; y: number }
+  /** The Iron Woodlouse lands with its whole weight here. */
+  | { type: "iron-slam"; x: number; y: number }
+  /** A brick of the vault lands here. */
+  | { type: "iron-brick"; x: number; y: number }
+  /** The Iron Woodlouse lifts its plates: the rust comes. */
+  | { type: "iron-shake"; x: number; y: number }
+  /** A ring or a row of needles of rust flies from here. */
+  | { type: "iron-rust"; x: number; y: number }
+  /** A plate flies off as a disc from here. */
+  | { type: "iron-disc"; x: number; y: number }
+  /** A disc is back in its place. */
+  | { type: "iron-catch"; x: number; y: number }
+  /** The plates stand up side by side as a wall. */
+  | { type: "iron-wall"; x: number; y: number }
+  /** A plate gets the next crack here: `part` of its life is gone. */
+  | { type: "iron-crack"; x: number; y: number; part: number }
+  /** A plate breaks off here for the whole fight. */
+  | { type: "iron-break"; x: number; y: number }
+  /** The old shell of one half splits: the Iron Woodlouse moults. */
+  | { type: "iron-strain"; x: number; y: number }
+  /** The old shell slips off and lies here. */
+  | { type: "iron-moult"; x: number; y: number }
+  /** An old shell bursts under the iron ball, or under the stones of Seven. */
+  | { type: "iron-shell"; x: number; y: number }
+  /** The Iron Woodlouse leaps off the ground here. */
+  | { type: "iron-leap"; x: number; y: number }
+  /** The cover of the well breaks. */
+  | { type: "iron-well"; x: number; y: number }
+  /** The Iron Woodlouse knocks: its young come out of the well. */
+  | { type: "iron-call"; x: number; y: number }
+  /** A ball of its young hits the Iron Woodlouse here. */
+  | { type: "iron-young"; x: number; y: number }
+  /** The Iron Woodlouse starts to drink. */
+  | { type: "iron-drink"; x: number; y: number }
+  /** The water mended a plate of the Iron Woodlouse. */
+  | { type: "iron-mend"; x: number; y: number }
+  /** The Iron Woodlouse chokes on the water: its gaps are open. */
+  | { type: "iron-choke"; x: number; y: number }
+  /** A lamp dazzles the Iron Woodlouse: its gaps are open. */
+  | { type: "iron-dazzle"; x: number; y: number }
+  /** The iron ball starts to glow. */
+  | { type: "iron-heat"; x: number; y: number }
+  /** The glowing wheel starts to run. */
+  | { type: "iron-wheel"; x: number; y: number }
+  /** The wheel stands at its line again and hisses. */
+  | { type: "iron-cool"; x: number; y: number }
   /** The giant centipede uncurls and runs out of its heap of leaves, here. */
   | { type: "centipede-uncurl"; x: number; y: number }
   /** The giant centipede starts to run: across the field, or around Seven. */

@@ -41,6 +41,7 @@ import { isShopEvent, shopEffects } from "./shop-effects.ts";
 import { createGuestTrails, guestEffects, isGuestEvent } from "./guest-effects.ts";
 import { ambushEffects, isAmbushEvent } from "./ambush-effects.ts";
 import { EGG_SPLAT, flyEffects, GREEN_SPLASH, isFlyEvent } from "./fly-effects.ts";
+import { IRON_PLATES, IRON_WOODLOUSE } from "../content/ironwoodlouse.ts";
 import { EGG_CLUSTER } from "../content/flies.ts";
 import { GREENBOTTLE_POP_SECONDS } from "../models/greenbottle.ts";
 import {
@@ -51,6 +52,7 @@ import {
   isDragonflyEvent,
 } from "./dragonfly-effects.ts";
 import { creamRain, flylordEffects, flylordSkin, isFlylordEvent } from "./flylord-effects.ts";
+import { ironEffects, ironFallsApart, ironStroke, isIronEvent } from "./iron-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { isWaspQueenEvent, PAPER_COLORS, waspQueenEffects } from "./waspqueen-effects.ts";
 import {
@@ -752,6 +754,10 @@ const WALL_SCRAPS: Burst = { ...BOSS_SKIN, count: 4, size: 5, fall: 260, colors:
 /** The chips that a hit knocks off each boss. A boss without an entry has a green skin. */
 const BOSS_CHIPS: Partial<Record<EnemyKindName, Burst>> = {
   stagbeetle: SHELL_CHIPS,
+  ironwoodlouse: {
+    ...BOSS_SKIN,
+    colors: [new Color("#7d97b4"), new Color("#b9d0e4"), new Color("#c4672f")],
+  },
   centipede: SHELL_CHIPS,
   harvestman: SHELL_CHIPS,
   caddis: {
@@ -1058,6 +1064,20 @@ export function createEffects(seed: number): Effects {
       trauma = Math.max(trauma, mosquitoDeath(boss, before, boss.seconds, end, particles));
       return part < 1;
     }
+    // The Iron Woodlouse loses one plate at each stroke. Then its armor falls apart.
+    if (boss.kind === "ironwoodlouse") {
+      const stroke = BOSS_DEATH.blastSeconds / (IRON_PLATES + 0.5);
+      const before = Math.floor((boss.seconds - seconds) / stroke);
+      if (Math.floor(boss.seconds / stroke) > before && part < 1) {
+        const at = boss.x + (before - (IRON_PLATES - 1) / 2) * IRON_WOODLOUSE.body.gap;
+        trauma = Math.max(trauma, ironStroke(at, boss.y, part, particles));
+      }
+      if (part < 1) return true;
+      ironFallsApart(boss.x, boss.y, particles);
+      particles.burst(boss.x, boss.y, BOSS_POLLEN);
+      trauma += TRAUMA.bossBlast * 0.7;
+      return false;
+    }
     if (part >= 1) {
       if (falls) fallIntoWater(boss.x, boss.y, particles);
       else {
@@ -1138,6 +1158,10 @@ export function createEffects(seed: number): Effects {
       for (const event of events) {
         if (isSpecialBurst(event)) {
           emitBurst(event);
+          continue;
+        }
+        if (isIronEvent(event)) {
+          trauma = Math.max(trauma, ironEffects(event, particles));
           continue;
         }
         if (isStagEvent(event)) {

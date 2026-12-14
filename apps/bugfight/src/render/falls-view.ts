@@ -11,6 +11,9 @@ import {
   Vector3,
 } from "three";
 import { CAVEIN } from "../content/enemies.ts";
+import { IRON_WOODLOUSE } from "../content/ironwoodlouse.ts";
+import { ironBossOf } from "../sim/iron-parts.ts";
+import { BRICK_PICTURE, paintBrickRubble, paintVaultBrick } from "./iron-marks-painter.ts";
 import { clodImpactRadius } from "../sim/cavein.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
 import { fallTurn } from "../models/clod.ts";
@@ -170,6 +173,21 @@ function rubbleTexture(): CanvasTexture {
 const CRUMB_EARTHS = [EARTHS.loam, EARTHS.clay, EARTHS.humus, EARTHS.sand, EARTHS.stone];
 /** The number of painted kinds of crumbs: each fall shows one of them (by its `look`). */
 const CRUMB_KINDS = CRUMB_EARTHS.length * 2;
+/** The painted bricks of the vault of the cellar, and the most of them in the picture. */
+const BRICK_KINDS = 4;
+const MOST_BRICKS = 40;
+
+/** A picture of a painter that paints around (0, 0). */
+function centered(
+  size: { width: number; height: number },
+  paint: (context: CanvasRenderingContext2D) => void,
+): CanvasTexture {
+  return texture(size.width, size.height, (context) => {
+    context.translate(size.width / 2, size.height / 2);
+    paint(context);
+  });
+}
+
 /** The grains of sand that trickle behind one fall. */
 const TRAIL = 5;
 
@@ -190,6 +208,12 @@ export function createFallsView(): FallsView {
     timeFillTexture(),
     ...crumbTextures,
   ];
+  const brickTextures = Array.from({ length: BRICK_KINDS }, (_, kind) =>
+    centered(BRICK_PICTURE, (context) => {
+      paintVaultBrick(context, kind);
+    }),
+  );
+  const brickRubbleTexture = centered(BRICK_PICTURE, paintBrickRubble);
   const [shadowMap, sandMap, rubbleMap, timeFillMap] = textures;
   if (
     shadowMap === undefined ||
@@ -203,12 +227,15 @@ export function createFallsView(): FallsView {
   const rubble = quads(rubbleMap, MOST.shadows, geometry);
   const timeFills = quads(timeFillMap, MOST.shadows, geometry);
   const crumbs = crumbTextures.map((map) => quads(map, MOST.crumbs, geometry));
+  const bricks = brickTextures.map((map) => quads(map, MOST_BRICKS, geometry));
+  const brickRubble = quads(brickRubbleTexture, MOST_BRICKS, geometry);
   const sand = quads(sandMap, MOST.crumbs * TRAIL, geometry);
   shadows.mesh.position.z = SHADOW_DEPTH;
   rubble.mesh.position.z = SHADOW_DEPTH + 5;
   timeFills.mesh.position.z = SHADOW_DEPTH + 8;
+  brickRubble.mesh.position.z = SHADOW_DEPTH + 5;
   sand.mesh.position.z = FALL_DEPTH - 2;
-  for (const one of crumbs) one.mesh.position.z = FALL_DEPTH;
+  for (const one of [...crumbs, ...bricks]) one.mesh.position.z = FALL_DEPTH;
   object.add(
     shadows.mesh,
     rubble.mesh,
@@ -216,7 +243,11 @@ export function createFallsView(): FallsView {
     timeFills.mesh,
     ...crumbs.map((one) => one.mesh),
   );
-  const all = [shadows, rubble, sand, timeFills, ...crumbs];
+  const vault = new Group();
+  vault.name = "bricks";
+  vault.add(brickRubble.mesh, ...bricks.map((one) => one.mesh));
+  object.add(vault);
+  const all = [shadows, rubble, brickRubble, sand, timeFills, ...crumbs, ...bricks];
 
   const matrix = new Matrix4();
   const turn = new Quaternion();
@@ -291,6 +322,28 @@ export function createFallsView(): FallsView {
         if (kind !== undefined)
           put(kind.mesh, fallX, fallY, fallTurn(fall.look, fall.ticks * TICK_SECONDS), wide, wide);
       }
+      // The bricks of the vault: the Iron Woodlouse shakes them loose.
+      for (const brick of ironBossOf(state)?.bricks ?? []) {
+        // Its turn did not come yet.
+        if (brick.ticks < 0) continue;
+        const spin = brick.look * Math.PI * 2;
+        if (brick.ticks >= brick.fallTicks) {
+          const age = (brick.ticks - brick.fallTicks) / ticksOf(IRON_WOODLOUSE.brick.rubbleSeconds);
+          const wide = brick.radius * 1.15 * Math.min((1 - age) * 3, 1);
+          put(brickRubble.mesh, brick.x, brick.y, spin, wide, wide);
+          continue;
+        }
+        const part = brick.ticks / brick.fallTicks;
+        const high = 1 - ease(part);
+        const x = brick.x + LIFT.x * high;
+        const y = brick.y + LIFT.y * high;
+        trail(x, y, 1, brick.look);
+        shadowAndFill(brick.x, brick.y, brick.radius, part);
+        const wide = brick.radius * (1 + 0.45 * high);
+        const kind = bricks[Math.floor(brick.look * 97) % BRICK_KINDS];
+        const turn = spin + 3.5 * high * (brick.look > 0.5 ? 1 : -1);
+        if (kind !== undefined) put(kind.mesh, x, y, turn, wide, wide);
+      }
       // The shadows and the fills of time of the big clods: as wide as the place where they hurt (each clod has its own
       // size). Sand trickles from the roof over them.
       for (const enemy of state.enemies) {
@@ -306,7 +359,7 @@ export function createFallsView(): FallsView {
     },
     dispose() {
       geometry.dispose();
-      for (const map of textures) map.dispose();
+      for (const map of [...textures, ...brickTextures, brickRubbleTexture]) map.dispose();
       for (const one of all) one.material.dispose();
     },
   };

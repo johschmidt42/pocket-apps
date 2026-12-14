@@ -1967,6 +1967,43 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("draws the bricks that the Iron Woodlouse shakes out of the vault, and their rubble", () => {
+    const { view, scene } = createView();
+    const state = createState(1, BOSS_WAVES.ironwoodlouse);
+    const boss = state.enemies.find((enemy) => enemy.kind === "ironwoodlouse")!;
+    const brick = (ticks: number) => ({
+      x: 10,
+      y: 20,
+      radius: 46,
+      ticks,
+      fallTicks: 60,
+      look: 0.3,
+    });
+    // One waits for its turn, two fall, and one is rubble.
+    boss.bricks = [brick(-5), brick(10), brick(50), brick(70)];
+    show(view, state, 1 / 60);
+    const [rubble, ...kinds] = scene.getObjectByName("bricks")!.children as InstancedMesh[];
+    expect(rubble!.count).toBe(1);
+    expect(kinds.reduce((sum, { count }) => sum + count, 0)).toBe(2);
+    boss.bricks = [];
+    show(view, state, 1 / 60);
+    expect(rubble!.count).toBe(0);
+    view.dispose();
+  });
+
+  it("lets the Iron Woodlouse lose its plates in seven strokes at its death", () => {
+    const { view } = createView();
+    const state = createState(1, BOSS_WAVES.ironwoodlouse);
+    const { id } = state.enemies.find((enemy) => enemy.kind === "ironwoodlouse")!;
+    state.enemies = [];
+    const died = { type: "enemy-died", id, kind: "ironwoodlouse", x: 0, y: 200 } as const;
+    expect(() => {
+      show(view, state, 1 / 60, [died]);
+      for (let frame = 0; frame < 45; frame++) show(view, state, 0.1);
+    }).not.toThrow();
+    view.dispose();
+  });
+
   it("draws the bubble of a mortar beetle larger in the middle of its flight, and a ring at its target", () => {
     const { view, scene } = createView();
     const state = createState(1, WAVES.mortars);

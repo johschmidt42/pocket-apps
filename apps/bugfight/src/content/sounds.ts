@@ -620,6 +620,7 @@ export const SOUND_NAMES = [
   "musicBossHarvestman",
   "musicBossWasp",
   "musicBossCaddis",
+  "musicBossWoodlouse",
   "musicBossMosquito",
   "musicBossDragonfly",
   "musicRain",
@@ -1400,6 +1401,7 @@ export const SOUNDS = {
   musicBossHarvestman: music("loop-musicBossHarvestman-1", 48.082, 0.21), // -32 integrated
   musicBossWasp: music("loop-musicBossWasp-1", 48.082, 0.22), // -32 integrated
   musicBossCaddis: music("loop-musicBossCaddis-1", 48.082, 0.26), // -32 integrated
+  musicBossWoodlouse: music("loop-musicBossWoodlouse-1", 48.082, 0.25), // -32 integrated
   musicBossMosquito: music("loop-musicBossMosquito-1", 48.082, 0.175), // -32 integrated
   musicBossDragonfly: music("loop-musicBossDragonfly-2", 48.082, 0.2), // -32 integrated
   // The shower of rain: calm music, quiet under the rain (the user's wish).

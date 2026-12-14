@@ -61,6 +61,7 @@ import { createCaddisView } from "./caddis-view.ts";
 import { createHarvestmanLegsView } from "./harvestman-legs-view.ts";
 import { createHarvestmanMarksView } from "./harvestman-marks-view.ts";
 import { createStagMarksView } from "./stag-marks-view.ts";
+import { createIronMarksView } from "./iron-marks-view.ts";
 import { createCreamCakeView } from "./cream-cake-view.ts";
 import { createDragonflyMarksView } from "./dragonfly-marks-view.ts";
 import { createFlylordMarksView } from "./flylord-marks-view.ts";
@@ -264,6 +265,7 @@ const SCENE_ORDER = [
   "leapMark",
   "bossMarks",
   "stagMarks",
+  "ironMarks",
   "waspQueenMarks",
   "mosquitoMirror",
   "mosquitoMarks",
@@ -381,6 +383,7 @@ const UPDATE_ORDER = allLayers([
   "leapMark",
   "bossMarks",
   "stagMarks",
+  "ironMarks",
   "waspQueenMarks",
   "mosquitoMirror",
   "mosquitoMarks",
@@ -490,6 +493,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const leapMark = createLeapMarkView();
   const bossMarks = createBossMarksView();
   const stagMarks = createStagMarksView();
+  const ironMarks = createIronMarksView();
   const waspQueenMarks = createWaspQueenMarksView();
   const mosquitoMirror = createMosquitoMirrorView();
   const mosquitoMarks = createMosquitoMarksView();
@@ -1225,6 +1229,17 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: stagMarks.dispose,
+    },
+    // The crates, the open well, the cracks, the shadow and the flames of the Iron Woodlouse.
+    ironMarks: {
+      object: ironMarks.object,
+      update: (state, { events, seconds, alpha }) => {
+        // After its death, the open well goes away with the ground.
+        ironMarks.object.position.y = -left;
+        ironMarks.update(state, events, seconds, alpha);
+      },
+      reset: ironMarks.reset,
+      dispose: ironMarks.dispose,
     },
     // The caps of the cells, the lane and the other marks of the attacks of the wasp queen.
     waspQueenMarks: {
