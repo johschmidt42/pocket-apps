@@ -1,3 +1,4 @@
+import { distanceToLine } from "./geometry.ts";
 import { DRAGONFLY as BOSS } from "../content/dragonfly.ts";
 import { after, ARM_START, alongBody, dragonflyOf } from "./dragonfly-body.ts";
 import { huntMark } from "./dragonfly-hunt.ts";
@@ -28,16 +29,6 @@ const SEES_SECONDS = 0.18;
 /** With this many drops this near, it looks for a way through all of them. Else it dodges one drop as usual. */
 const MANY_DROPS = 3;
 const NEAR_DROPS = 120;
-
-/** The distance of a place to a line between two points. */
-function distanceTo({ from, to }: Danger, place: Point): number {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const long = dx * dx + dy * dy;
-  const part = long === 0 ? 0 : ((place.x - from.x) * dx + (place.y - from.y) * dy) / long;
-  const on = Math.min(Math.max(part, 0), 1);
-  return Math.hypot(place.x - from.x - dx * on, place.y - from.y - dy * on);
-}
 
 /** All areas that the attacks of the Emperor Dragonfly will hit soon. */
 function dangersOf(boss: Dragonfly): Danger[] {
@@ -71,7 +62,7 @@ export function fightDragonfly(state: GameState, want: Point): Point | undefined
   const { player } = state;
   const dangerAt = (place: Point, seconds: number) => {
     let sum = 0;
-    for (const danger of dangers) sum += Math.max(danger.keep - distanceTo(danger, place), 0);
+    for (const danger of dangers) sum += Math.max(danger.keep - distanceToLine(danger, place), 0);
     sum += Math.max(Math.abs(place.x) - (FIELD.width / 2 - EDGE), 0) * 3;
     sum += Math.max(Math.abs(place.y) - (FIELD.height / 2 - EDGE), 0) * 3;
     for (const drop of state.drops) {

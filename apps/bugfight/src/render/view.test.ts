@@ -359,6 +359,22 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("moves the floor to the arena of a boss in a journey, in the dark, also when the picture stays the same", () => {
+    const { view, scene } = createView();
+    view.setScene("picnic", "cake");
+    const [ground] = sceneLayers(scene);
+    const middle = () => (3200 + 3200 - FIELD.height / 2 - movedDown(ground!)) % 3200;
+    // The level before: the flight goes on over the picture of the arena.
+    live(view, createState(1), 7);
+    view.passTo("picnic", "cake");
+    expect(scene.getObjectByName("passage")!.visible).toBe(false);
+    view.passTo("picnic", "cake", true);
+    expect(scene.getObjectByName("passage")!.visible).toBe(true);
+    live(view, createState(1, BOSS_WAVES.seedcracker), ARRIVAL.seconds + 1);
+    expect(Math.abs(middle() - PICNIC_ARTS.cake.arena!)).toBeLessThan(30);
+    view.dispose();
+  });
+
   it("puts the fight with the big caterpillar under an old tree: roots, a bough, and light through the crown", () => {
     const { view, scene } = createView();
     const [ground, plants] = sceneLayers(scene);

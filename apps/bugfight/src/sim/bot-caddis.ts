@@ -1,3 +1,4 @@
+import { distanceToLine } from "./geometry.ts";
 import { CADDIS as BOSS } from "../content/caddis.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
 import { isCaddisHarmless, isCaddisOpen, isCaddisUntouchable } from "./caddis.ts";
@@ -91,18 +92,6 @@ function dangerOf(thing: CaddisThing, boss: Caddis): Danger | null {
   }
 }
 
-/** How near a place is to a way: the shortest distance to its line from `from` to `to`. */
-function farFromLine(place: Point, from: Point, to: Point): number {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const part = clamp(
-    ((place.x - from.x) * dx + (place.y - from.y) * dy) / Math.max(dx * dx + dy * dy, 1),
-    0,
-    1,
-  );
-  return Math.hypot(place.x - from.x - dx * part, place.y - from.y - dy * part);
-}
-
 /** Half the width of the lane of the roll. */
 const LANE = (BOSS.house.columns * BOSS.house.apart) / 2 + 45;
 
@@ -116,9 +105,9 @@ function harmOfBoss(parts: readonly CaddisPart[], boss: Caddis, place: Point): n
     const from = houseOf(boss);
     const next = boss.path[boss.leg];
     const after = boss.path[boss.leg + 1];
-    if (next !== undefined) near(farFromLine(place, from, next), LANE + 30, 900);
+    if (next !== undefined) near(distanceToLine({ from, to: next }, place), LANE + 30, 900);
     if (next !== undefined && after !== undefined)
-      near(farFromLine(place, next, after), LANE + 30, 350);
+      near(distanceToLine({ from: next, to: after }, place), LANE + 30, 350);
   }
   if (boss.state === "coiling" || boss.state === "darting")
     for (let index = boss.leg; index < boss.path.length; index += 3) {

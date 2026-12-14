@@ -1,3 +1,4 @@
+import { alongLine, distanceToLine } from "./geometry.ts";
 import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "../content/waspqueen.ts";
 import { BOARD, burstTimes, cellAt, cellCenter, cellsApart } from "./comb-cells.ts";
 import type { Point } from "./enemy-helpers.ts";
@@ -31,24 +32,6 @@ const STAY_SECONDS = 0.5;
 /** It looks this far ahead on the way of a sting, in these steps. */
 const STING_STEPS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6];
 
-/** The distance of a point from the line between two points. */
-function fromLine(point: Point, from: Point, to: Point): number {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const length = dx * dx + dy * dy;
-  if (length === 0) return Math.hypot(point.x - from.x, point.y - from.y);
-  const part = ((point.x - from.x) * dx + (point.y - from.y) * dy) / length;
-  const near = Math.min(Math.max(part, 0), 1);
-  return Math.hypot(point.x - from.x - dx * near, point.y - from.y - dy * near);
-}
-
-/** The place of the bot on its way to `to` after some seconds. */
-function onWay(from: Point, to: Point, seconds: number): Point {
-  const way = Math.hypot(to.x - from.x, to.y - from.y);
-  const part = way < 1 ? 1 : Math.min((seconds * SPEED) / way, 1);
-  return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
-}
-
 /** The danger of a place and of the way to it: 0 for a safe one. */
 function dangerOf(state: GameState, boss: WaspQueen, to: Point): number {
   const { player } = state;
@@ -62,7 +45,10 @@ function dangerOf(state: GameState, boss: WaspQueen, to: Point): number {
     if (burst > arrive - 0.3 && burst < arrive + STAY_SECONDS) danger += 1000;
   for (const part of [0.15, 0.35, 0.65]) {
     const seconds = arrive * part;
-    for (const burst of burstTimes(boss.cells, cellAt(onWay(player, to, seconds))))
+    for (const burst of burstTimes(
+      boss.cells,
+      cellAt(alongLine({ from: player, to }, seconds * SPEED)),
+    ))
       if (Math.abs(burst - seconds) < 0.12) danger += 700;
   }
 
@@ -73,7 +59,7 @@ function dangerOf(state: GameState, boss: WaspQueen, to: Point): number {
       x: lane.to.x + boss.aimX * WASP_QUEEN.parts.sting,
       y: lane.to.y + boss.aimY * WASP_QUEEN.parts.sting,
     };
-    const off = fromLine(to, boss, tip);
+    const off = distanceToLine({ from: boss, to: tip }, to);
     if (off < LANE_KEEP) danger += 1500 + (LANE_KEEP - off) * 5;
   }
 
@@ -99,7 +85,7 @@ function dangerOf(state: GameState, boss: WaspQueen, to: Point): number {
   for (const drop of state.drops) {
     const keep = drop.radius + PLAYER_HIT_RADIUS + MARGIN;
     const hits = STING_STEPS.some((seconds) => {
-      const at = onWay(player, to, seconds);
+      const at = alongLine({ from: player, to }, seconds * SPEED);
       const x = drop.x + drop.speedX * seconds;
       const y = drop.y + drop.speedY * seconds;
       return Math.hypot(at.x - x, at.y - y) < keep;

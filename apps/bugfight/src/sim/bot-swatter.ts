@@ -1,3 +1,4 @@
+import { distanceOf } from "./geometry.ts";
 import { POPCORN } from "../content/popcorn.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -22,8 +23,6 @@ const EDGE = 40;
 /** It gets out this long before the shadow stops: a person sees it coming too. */
 const EARLY_SECONDS = 0.1;
 
-const far = (one: Point, other: Point) => Math.hypot(one.x - other.x, one.y - other.y);
-
 const isInside = ({ x, y }: Point) =>
   Math.abs(x) < FIELD.width / 2 - EDGE && Math.abs(y) < FIELD.height / 2 - EDGE;
 
@@ -43,14 +42,14 @@ function isUnder(now: SwatNow, at: Point): boolean {
     return Math.abs(at.y - now.y) < swatArea(now.swat).half + MARGIN;
   }
   const hole = swatHole(now.swat);
-  const inHole = hole !== null && far(inField(now, hole), at) < HOLE_MARGIN;
+  const inHole = hole !== null && distanceOf(inField(now, hole), at) < HOLE_MARGIN;
   return !inHole && (underSwat(now, at, MARGIN) || isInHole(now, at));
 }
 
 /** True in the outer part of the hole: too near to its edge. */
 function isInHole(now: SwatNow, at: Point): boolean {
   const hole = swatHole(now.swat);
-  return hole !== null && far(inField(now, hole), at) < hole.radius;
+  return hole !== null && distanceOf(inField(now, hole), at) < hole.radius;
 }
 
 /** The ways out of a stroke: over its sides, or into its hole. */
@@ -88,7 +87,7 @@ export function fightSwatter(state: GameState): Point | undefined {
       .flatMap((now) => waysOut(now, player))
       .filter(isInside)
       .filter((place) => !dangers.some((now) => isUnder(now, place)))
-      .toSorted((one, other) => far(one, player) - far(other, player))[0];
+      .toSorted((one, other) => distanceOf(one, player) - distanceOf(other, player))[0];
     if (free !== undefined) return free;
   }
   if (dangers.length > 0) return { x: player.x, y: player.y };

@@ -146,6 +146,8 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "pondtile",
   // The two swimmers of the pond stay on the water.
   "whirligig",
+  "divingbeetle",
+  "waterscorpion",
   "strider",
 ]);
 

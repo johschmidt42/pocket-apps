@@ -745,7 +745,7 @@ Chapter 3 of the campaign is at the picnic. Each level shows its own part of it,
 
 - **The rules of the colors.** Nothing is pink (the enemy shots) and nothing is golden (the pollen). A unit test reads all colors that the painters use. Red and cream things are the risk here. Thus the cream, the red flesh of the melon and the cherries are at the sides, and they are darker and duller than in nature. The middle of each form is calm and dark: there, the light seeds of Seven and the red enemies are easy to see.
 - **The light of the figures.** Each form has its own light (`SceneLights`). No channel is brighter than the day (3.1), and the brightest channel has at least two thirds of it. A unit test checks both.
-- **The arena of a boss** (`arena` in `SceneArt`). The cake and the grill are also arenas. The floor flies on behind the map, so the fight was at any place of the tile. Now the view moves the floor at the first tick of a new boss fight (`aim` in `background.ts`): the flight of 1100 units always ends over the cake or the grill. The map closes in the same moment, so nobody sees a jump. After a death, the floor stays where it is. A workshop and a journey do not move the floor.
+- **The arena of a boss** (`arena` in `SceneArt`). The cake and the grill are also arenas. The floor flies on behind the map, so the fight was at any place of the tile. Now the view moves the floor at the first tick of a new boss fight (`aim` in `background.ts`): the flight of 1100 units always ends over the cake or the grill. The map closes in the same moment, so nobody sees a jump. After a death, the floor stays where it is. A workshop does not move the floor. In a journey, the floor moves while the passage to the fight is dark.
 - **The sparks of the grill** (`sparks` in `SceneArt`, `src/render/sparks-view.ts`). 26 small dots rise and swirl behind all figures, in one mesh. They are deep orange and 5 to 11 units large: the pollen is larger and golden.
 - **The paper of the wasps.** A wasp chews wood and pulls each ball out to one thin band. Each band has the color of its wood. `paperBands` gives each shell bands of 4 to 12 % of its radius, and two bands next to each other never have the same color. A row of shells lies over the row above it, and the rows go on over the edge of the tile: the skin has no seam.
 - **The small wasps** (the walker "wasp" in `workers.ts`, `src/render/wasp-walker.ts`) walk alone on the paper, stop and work. They are dark and dull, 38 units large, and they have no outline: nobody takes them for enemies.
@@ -1108,7 +1108,7 @@ The workshops of chapter 3 sell a new fork, a third special weapon, two new tali
 
 ### The things of the workshops of chapter 4 (2026-12-14)
 
-The workshops of chapter 4 sell a coating for the stones, one more step of the strength and of the magazine, a fourth special weapon and three new talismans. `STOCK_OF_CHAPTER_4` in `src/content/campaign.ts` has the steps that they sell. The ways of the first three forks stay on the bench: a player who has the step 1 of his piercing stones can still improve them.
+The workshops of chapter 4 sell a coating for the stones, one more step of the strength and of the magazine, a fourth special weapon and the talismans. Three talismans are new: each workshop of the game can deal them. `STOCK_OF_CHAPTER_4` in `src/content/campaign.ts` has the steps that they sell. The ways of the first three forks stay on the bench: a player who has the step 1 of his piercing stones can still improve them.
 
 **The coating of the stones** (`COATING_FORK`). Seven dips his stones into something: chili oil or the resin of a pine. The coating goes on top of the stones that he uses (the user, 2026-12-14: an addition to the choice that he made, not a new one). At first, the new way replaced the piercing or the splitting stones. Then a player gave up a way with three steps for a way with one step.
 
@@ -1164,16 +1164,16 @@ In whole levels, the bot is as fast with the pods (1406 seconds) as with the ber
 
 **The three new talismans:**
 
-- **The lotus leaf** (180 pollen). Nothing sticks to a lotus leaf. Each 20 seconds, one shot rolls off Seven as a pearl of water. Nothing hurts him for the next 0.4 second, so that a close volley rolls off completely. The leaf does not help against bodies and bursts. A pearl on the leaf shows that it is ready. The leaf takes the shot before the acorn cap does.
+- **The lotus leaf** (180 pollen). Nothing sticks to a lotus leaf. Each 20 seconds, one shot rolls off Seven as a pearl of water. No other shot hurts him for the next 0.4 second, so that a close volley rolls off completely. The leaf does not help against bodies and bursts. A pearl on the leaf shows that it is ready. The leaf takes the shot before the acorn cap does.
 - **The river pearl** (180 pollen). Each 8th shot is a shining pearl with 2.5 times the damage. That is 19 % more damage at all times. The beetle horn gives 40 % more, but only with at most 2 spots left.
-- **The air bell** (140 pollen) is the diving bell of a water spider. After a hit, a bubble protects Seven for two times the usual time. Then it bursts and destroys the enemy shots in 260 units.
-- The bot played the same levels with the toughness 1.1 (5 games of each level). Without a talisman, it loses 10.0 spots in 1388 seconds. With the lotus leaf: 6.2 spots. With the acorn cap: 4.8 spots. With the pearl: 1282 seconds. With the air bell: 9.8 spots; the bot gets few hits, and the bell helps a player who gets many.
+- **The diving bell** (140 pollen) is the bubble of air of a water spider. After a hit, a bubble protects Seven for two times the usual time. Then it bursts and destroys the enemy shots in 260 units.
+- The bot played the same levels with the toughness 1.1 (5 games of each level). Without a talisman, it loses 10.0 spots in 1388 seconds. With the lotus leaf: 6.2 spots. With the acorn cap: 4.8 spots. With the pearl: 1282 seconds. With the diving bell: 9.8 spots; the bot gets few hits, and the bell helps a player who gets many.
 
 **The gear** has a place for the two kinds of stones and the two coatings, four special weapons and all twelve talismans. The stones and the coatings share one row, as on the bench. The places are in `src/render/bench-places.ts`.
 
 **The data file.** The coating is a new field, `forks.coat`. Thus the data file has the schema version 12, with a migration (`src/migrations/to-v12.ts`): an old file gets the coating "none". A file of version 11 could contain the chili or the resin as the kind of the stones, but no workshop sold them. The migration makes such a way the coating of the piercing or the splitting stones that the player owns. The other new things are only new names in lists.
 
-**Logic:** `src/sim/core-effects.ts` (the fire and the resin), `src/sim/pods.ts`, `src/sim/lotus.ts`, `src/sim/airbell.ts` and `src/sim/seeds.ts` (the pearls). Pictures: `src/render/balsam-look.ts`, `src/render/pods-view.ts`, `src/render/resin-view.ts`, `src/render/talismans-view.ts` and `src/render/shop-effects.ts`. The new events play existing sounds. To test a way, use `?campaign=<level>&core=pierce&coat=chili&steps=3`. The old address `?core=chili` gives plain stones with this coating. To test the pods, add `&special=balsam`.
+**Logic:** `src/sim/core-effects.ts` (the fire and the resin), `src/sim/pods.ts`, `src/sim/lotus.ts`, `src/sim/airbell.ts` and `src/sim/seeds.ts` (the pearls). Pictures: `src/render/balsam-look.ts`, `src/render/pods-view.ts`, `src/render/resin-view.ts`, `src/render/talismans-view.ts` and `src/render/shop-effects.ts`. The new events have their own sounds. To test a way, use `?campaign=<level>&core=pierce&coat=chili&steps=3`. The old address `?core=chili` gives plain stones with this coating. To test the pods, add `&special=balsam`.
 
 ## 9. Enemies and waves
 
@@ -1936,7 +1936,7 @@ The second hunter from under the water ("Water Scorpions", "Wasserskorpione"; th
 - **A good eye pays:** the first hit on a sleeping one takes 130 more of its 290 hit points.
 - **The strike:** when Seven is nearer than 165 units, it lifts its front legs, its eyes light up, and a pink cone fills for 0.55 second. Then the legs shoot out, 160 units far. It is one hit, never a hold: the player keeps the control.
 - **Awake** (after a hit, a strike or a way through the whole field), it shows the red under its wings, swims in jerks to Seven and strikes again and again. Two of them never lift their legs within 0.45 second.
-- **The flow:** `flow` is the speed of the water in the wave: 85 in the still pond, up to 150 in a fast brook. With 50 to 150, the bot needed 16 to 20 seconds.
+- **The flow:** `flow` is the speed of the water in the wave: 85 in the still pond, 135 in the wild brook. With 50 to 150, the bot needed 16 to 20 seconds.
 - **The balance** (the bot, fire power 5, the double barrel): 14 to 22 seconds and no hit. The bot knows which leaf is alive: a player needs longer. In the mixes with known enemies: 10 to 31 seconds and 0 to 2 hits. Together with the diving beetles, it is hard: 21 to 30 seconds and 1 to 4 hits, and the bot lost 1 of 16 games. A player who does nothing, or only stands still and fires, loses.
 
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)
@@ -2324,7 +2324,7 @@ The fly swatter and the popcorn are the hazard levels of chapter 3. Their rules,
 
 **The work for the computer:** the sprites are in one sheet, the bands and the lightnings are two meshes. In 68 seconds of each level, one frame took longer than 28 ms (about 45 ms, window of 1600 x 960): the first cattails of the storm, if it is the first game after the page opened. The computer then prepares the colors of the figures. In the second game, this frame is gone. No enemy is there at this time.
 
-**Sounds:** each event has its own line in `audio/event-sounds.ts`, with an old sound that fits until the own sounds come.
+**Sounds:** each event has its own sound (`audio/event-sounds.ts`, `sound-library/README.md`).
 
 **Files.** `content/frog.ts`, `content/storm.ts` (numbers), `sim/frog.ts`, `sim/storm.ts` (logic), `sim/bot-weather.ts` (the bot in both), `models/pondfrog.ts`, `models/midge.ts`, `models/waternut.ts`, `models/cattail.ts`, `models/cleg.ts`, `render/frog-painter.ts`, `render/frog-view.ts`, `render/storm-painter.ts`, `render/storm-view.ts`, `render/pond-weather-effects.ts`. To play them in the free play: `?hazard=frog&scene=pond&form=lilies` and `?hazard=storm&scene=pond&form=storm`. The hint shows only in the campaign.
 
@@ -2701,7 +2701,7 @@ Three simple players show the limits (8 games with each gun):
 
 **The work for the computer.** `render/sprites.ts` draws flat pictures new in each frame and uses its meshes again. All pictures of the level are painted one time, in 11 ms. In a test of 60 seconds (3,605 frames), one frame was late: 32 ms, at the click on "Fight". In the level itself, no frame was late.
 
-**Files.** `content/pearl.ts` (numbers and pictures), `sim/pearl.ts` (the level), `sim/pearl-physics.ts`, `sim/pearl-plants.ts`, `sim/dance-midges.ts`, `sim/bot-pearl.ts`, `models/waterpearl.ts`, `models/pondtile.ts`, `models/dancemidge.ts`, `render/pearl-view.ts`, `render/pearl-painter.ts`, `render/pearl-plant-painter.ts`, `render/pearl-effects.ts`, `render/sprites.ts`, `ui/pearl-sign.tsx` (the sign for the map). To play it: `?hazard=pearl&scene=pond&form=dusk&level=5&barrel=double&core=chili`, then "Free play" and "Fight". Its own sounds do not exist yet: other sounds that fit play for its events.
+**Files.** `content/pearl.ts` (numbers and pictures), `sim/pearl.ts` (the level), `sim/pearl-physics.ts`, `sim/pearl-plants.ts`, `sim/dance-midges.ts`, `sim/bot-pearl.ts`, `models/waterpearl.ts`, `models/pondtile.ts`, `models/dancemidge.ts`, `render/pearl-view.ts`, `render/pearl-painter.ts`, `render/pearl-plant-painter.ts`, `render/pearl-effects.ts`, `render/sprites.ts`, `ui/pearl-sign.tsx` (the sign for the map). To play it: `?hazard=pearl&scene=pond&form=dusk&level=5&barrel=double&core=chili`, then "Free play" and "Fight". It has its own sounds.
 
 ### Later
 

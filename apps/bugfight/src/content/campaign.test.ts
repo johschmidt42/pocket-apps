@@ -579,6 +579,12 @@ describe("the campaign", () => {
     });
   });
 
+  it("lets the water flow faster in the wild brook than in the pond", () => {
+    const flows = (id: string) =>
+      wavesOfLevel(levelOf(id)).flatMap((wave) => wave.waterscorpions?.flow ?? []);
+    expect(Math.min(...flows("wild-brook"))).toBeGreaterThan(Math.max(...flows("black-water")));
+  });
+
   it("gives each wave of a level of the chapters its own motion and its own way in", () => {
     for (const { part, level } of CAMPAIGN_LEVELS) {
       if (part.id === "tutorial" || level.kind !== "waves") continue;

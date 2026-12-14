@@ -1,3 +1,4 @@
+import { distanceOf } from "./geometry.ts";
 import { STRIDER } from "../content/swimmers.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -89,7 +90,9 @@ export function spoutsOf(knocks: Knock[], goal: Point, older: Knock[] = []): Spo
   });
   // The spout at the goal is a large one. Each `largeEvery`-th moment after it, the lowest spout is a large one too: thus
   // they wander away from the goal, and none of them comes between the striders.
-  const meet = -(spouts.toSorted((one, other) => far(one, goal) - far(other, goal))[0]?.ticks ?? 0);
+  const meet = -(
+    spouts.toSorted((one, other) => distanceOf(one, goal) - distanceOf(other, goal))[0]?.ticks ?? 0
+  );
   const step = every * STRIDER.spout.largeEvery;
   for (const at of [meet, meet + step, meet + 2 * step]) {
     const [lowest] = spouts
@@ -99,8 +102,6 @@ export function spoutsOf(knocks: Knock[], goal: Point, older: Knock[] = []): Spo
   }
   return spouts;
 }
-
-const far = (one: Point, other: Point) => Math.hypot(one.x - other.x, one.y - other.y);
 
 /** Adds the spouts at the places where two rings cross at the tick `at`. Two of them at one place are one spout. */
 function addSpouts(spouts: Spout[], one: Knock, other: Knock, at: number): void {

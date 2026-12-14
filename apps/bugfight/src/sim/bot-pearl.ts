@@ -1,3 +1,4 @@
+import { distanceOf } from "./geometry.ts";
 import { PEARL } from "../content/pearl.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD } from "./field.ts";
@@ -19,8 +20,6 @@ const OFFSETS = [-0.75, -0.5, -0.28, -0.1, 0.1, 0.28, 0.5, 0.75];
 const MIDGE_KEEP = 78;
 /** The step of the look ahead along the way of a pearl, and its length. */
 const LOOK = { step: 16, most: 90 };
-
-const far = (one: Point, other: Point) => Math.hypot(one.x - other.x, one.y - other.y);
 
 /** How good the way of a pearl from this place is: what it would hit first. */
 function worthOf(state: GameState, from: Point, way: Point): number {
@@ -89,12 +88,14 @@ export function playPearl(
   // Pollen and gifts on the way, if there is time to be back.
   const errand = [...state.attacks.pearl.gifts, ...state.loot]
     .filter(
-      (thing) => far(thing, player) + far(thing, want) < (Math.min(seconds, 1.6) - 0.05) * speed,
+      (thing) =>
+        distanceOf(thing, player) + distanceOf(thing, want) <
+        (Math.min(seconds, 1.6) - 0.05) * speed,
     )
-    .toSorted((one, other) => far(one, player) - far(other, player))[0];
+    .toSorted((one, other) => distanceOf(one, player) - distanceOf(other, player))[0];
   const goal = errand === undefined ? want : { x: errand.x, y: Math.min(errand.y, 60) };
   const midge = state.enemies.find(
-    (enemy) => enemy.kind === "dancemidge" && far(enemy, player) < MIDGE_KEEP,
+    (enemy) => enemy.kind === "dancemidge" && distanceOf(enemy, player) < MIDGE_KEEP,
   );
   if (midge !== undefined && seconds > 0.3) {
     goal.x = player.x + (player.x >= midge.x ? 150 : -150);

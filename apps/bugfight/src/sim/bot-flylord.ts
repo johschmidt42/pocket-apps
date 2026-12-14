@@ -1,3 +1,4 @@
+import { distanceToLine } from "./geometry.ts";
 import { CREAM_GLOB, FLYLORD as BOSS } from "../content/flylord.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD } from "./field.ts";
@@ -20,16 +21,6 @@ const MARGIN = 40;
 /** The bot looks for a place in this many directions, at these distances. */
 const DIRECTIONS = 16;
 const DISTANCES = [90, 180, 300];
-
-/** The distance of a place to a line between two points. */
-function distanceTo({ from, to }: Danger, place: Point): number {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const long = dx * dx + dy * dy;
-  const part = long === 0 ? 0 : ((place.x - from.x) * dx + (place.y - from.y) * dy) / long;
-  const on = Math.min(Math.max(part, 0), 1);
-  return Math.hypot(place.x - from.x - dx * on, place.y - from.y - dy * on);
-}
 
 /** All areas that the attacks of the Lord of the Flies will hit soon. */
 function dangersOf(boss: Flylord): Danger[] {
@@ -65,7 +56,7 @@ export function fightFlylord(state: GameState, want: Point): Point | undefined {
   const { player } = state;
   const dangerAt = (place: Point) => {
     let sum = 0;
-    for (const danger of dangers) sum += Math.max(danger.keep - distanceTo(danger, place), 0);
+    for (const danger of dangers) sum += Math.max(danger.keep - distanceToLine(danger, place), 0);
     sum += Math.max(Math.abs(place.x) - (FIELD.width / 2 - EDGE), 0) * 3;
     sum += Math.max(Math.abs(place.y) - (FIELD.height / 2 - EDGE), 0) * 3;
     // The drops of cream in the air.

@@ -1,16 +1,9 @@
+import { distanceOf, distanceToLine } from "./geometry.ts";
 import { FROG } from "../content/frog.ts";
 import { STORM } from "../content/storm.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import {
-  farFromLine,
-  frogSeconds,
-  frogsOf,
-  isWatching,
-  mouthOf,
-  onTongue,
-  secondsToLook,
-} from "./frog.ts";
+import { frogSeconds, frogsOf, isWatching, mouthOf, onTongue, secondsToLook } from "./frog.ts";
 import type { Cleg, FrogTongue, GameState, Midge } from "./state.ts";
 import { boltsOf } from "./storm.ts";
 
@@ -23,8 +16,6 @@ const PACE = 520;
 const SEES_AFTER = 0.24;
 /** It stays this far inside of the field. */
 const EDGE = 50;
-
-const far = (one: Point, other: Point) => Math.hypot(one.x - other.x, one.y - other.y);
 
 const isInside = ({ x, y }: Point) =>
   Math.abs(x) < FIELD.width / 2 - EDGE && Math.abs(y) < FIELD.height / 2 - EDGE;
@@ -56,7 +47,7 @@ function bestPlace(from: Point, steps: readonly number[], costOf: (at: Point) =>
 function nearestGrain(state: GameState): Point | undefined {
   return state.loot
     .filter((grain) => isInside(grain))
-    .toSorted((one, other) => far(one, state.player) - far(other, state.player))[0];
+    .toSorted((one, other) => distanceOf(one, state.player) - distanceOf(other, state.player))[0];
 }
 
 /** What a place costs because of the midges and the caltrops: their way in the next moment counts. */
@@ -69,7 +60,7 @@ function swarmCost(state: GameState, at: Point): number {
       x: enemy.x + (enemy.x - enemy.prevX) * ticks,
       y: enemy.y + (enemy.y - enemy.prevY) * ticks,
     };
-    const near = farFromLine(enemy, next, at) - (enemy.kind === "midge" ? 10 : 34);
+    const near = distanceToLine({ from: enemy, to: next }, at) - (enemy.kind === "midge" ? 10 : 34);
     if (near < 46) cost += (46 - near) * 2;
   }
   return cost;
@@ -102,8 +93,10 @@ function underFrog(state: GameState): Point | undefined {
     const lure = frogs.some(
       (frog) =>
         isWatching(frog, now) &&
-        swarm.filter((midge) => farFromLine(mouthOf(frog), player, midge) < FROG.tongue.half + 30)
-          .length >= 4,
+        swarm.filter(
+          (midge) =>
+            distanceToLine({ from: mouthOf(frog), to: player }, midge) < FROG.tongue.half + 30,
+        ).length >= 4,
     );
     if (lure) return { x: player.x + (state.tick % 30 < 15 ? 60 : -60), y: player.y };
     if (swarmCost(state, player) < 30) return { x: player.x, y: player.y };
@@ -111,7 +104,8 @@ function underFrog(state: GameState): Point | undefined {
   }
   if (costOf(player) > 20) return bestPlace(player, [60, 110, 170, 240], costOf);
   const grain = nearestGrain(state);
-  if (grain !== undefined && far(grain, player) < PACE * secondsToLook(state) + 60) return grain;
+  if (grain !== undefined && distanceOf(grain, player) < PACE * secondsToLook(state) + 60)
+    return grain;
   return undefined;
 }
 
@@ -125,7 +119,7 @@ function underStorm(state: GameState): Point | undefined {
   );
   const costOf = (at: Point) => {
     let cost = 0;
-    const seconds = far(at, player) / PACE;
+    const seconds = distanceOf(at, player) / PACE;
     for (const bolt of bolts) {
       const left = bolt.phase === "glow" ? bolt.left * TICK_SECONDS : 0;
       // A long time before the lightning, the bot does not mind its line, as a player.
@@ -135,29 +129,32 @@ function underStorm(state: GameState): Point | undefined {
           const one = bolt.places[from] ?? at;
           const other = bolt.places[to] ?? at;
           // On the way there, the bot crosses the line only if it has the time.
-          const way = left < seconds + 0.1 ? farFromLine(player, at, midOf(one, other, at)) : 999;
-          return Math.min(farFromLine(one, other, at) - STORM.half, way);
+          const way =
+            left < seconds + 0.1
+              ? distanceToLine({ from: player, to: at }, midOf(one, other, at))
+              : 999;
+          return Math.min(distanceToLine({ from: one, to: other }, at) - STORM.half, way);
         }),
-        ...bolt.places.map((place) => far(place, at) - STORM.rod),
+        ...bolt.places.map((place) => distanceOf(place, at) - STORM.rod),
         999,
       );
       if (gap < 34) cost += 300 + (34 - gap) * 4;
     }
     for (const cleg of clegs) {
       const next = { x: cleg.x + cleg.aimX * 60, y: cleg.y + cleg.aimY * 60 };
-      const near = farFromLine(cleg, next, at);
+      const near = distanceToLine({ from: cleg, to: next }, at);
       if (near < 72) cost += (72 - near) * 5;
     }
     for (const drop of state.drops) {
       const next = { x: drop.x + drop.speedX * 0.45, y: drop.y + drop.speedY * 0.45 };
-      const near = farFromLine(drop, next, at);
+      const near = distanceToLine({ from: drop, to: next }, at);
       if (near < 44) cost += (44 - near) * 5;
     }
     return cost;
   };
   if (costOf(player) > 15) return bestPlace(player, [50, 90, 140, 200, 270], costOf);
   const grain = nearestGrain(state);
-  if (grain !== undefined && far(grain, player) < 330 && costOf(grain) < 15) return grain;
+  if (grain !== undefined && distanceOf(grain, player) < 330 && costOf(grain) < 15) return grain;
   return undefined;
 }
 

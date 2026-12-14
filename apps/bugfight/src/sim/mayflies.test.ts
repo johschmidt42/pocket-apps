@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { MAYFLY } from "../content/dancers.ts";
 import { WAVES } from "../content/waves.ts";
+import { wrap } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
@@ -188,6 +189,29 @@ describe("the ball of light", () => {
     const { ball } = state.attacks.mayfly;
     for (const fly of fliesOf(state))
       expect(Math.hypot(fly.x - ball!.x, fly.y - ball!.y)).toBeLessThan(MAYFLY.ball.radius + 30);
+  });
+
+  test("a swarm in silk does not end in a ball of light: it goes on when the silk tears", () => {
+    const state = game();
+    const isBack = ({ state: now }: Mayfly) => now !== "waiting" && now !== "rising";
+    runUntil(state, () => fliesOf(state).every(isBack), 8);
+    const flies = fliesOf(state);
+    for (const fly of flies.slice(4)) wrap(state, fly);
+    const events = runUntil(state, () => state.cocoons.length === 0, 8);
+    expect(events.some(({ type }) => type === "mayfly-gather")).toBe(false);
+    runUntil(state, () => is(state, "falling"), 8);
+    expect(is(state, "falling")).toBe(true);
+  });
+
+  test("the ball of light is gone with its last mayfly", () => {
+    const state = game();
+    const [inBall, other] = fliesOf(state);
+    state.enemies = [inBall!, other!];
+    inBall!.state = "gathering";
+    state.attacks.mayfly.ball = { x: 0, y: MAYFLY.ball.height };
+    state.enemies.shift();
+    runUntil(state, () => state.attacks.mayfly.ball === null, 1);
+    expect(state.attacks.mayfly.ball).toBeNull();
   });
 
   test("the attacks stop after the end of the game", () => {

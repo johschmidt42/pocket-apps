@@ -489,7 +489,6 @@ const CHAPTER_4_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   hornet: 2.7,
   mosquito: 2.5,
   anopheles: 2,
-  strider: 2.1,
   hoverfly: 1.3,
   fruitfly: 1.3,
   harlequin: 1.25,
@@ -1317,7 +1316,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "surface", motion: "march" },
           null,
         ],
-        amount: 1.3,
+        amount: 1.4,
         onlyPrimary: false,
       },
       // In the reeds: the damselflies between the stalks.
@@ -1874,6 +1873,9 @@ function calmed(wave: Wave): Wave {
   return wave.ants === undefined ? wave : { ...wave, ants: { ...wave.ants, calm: true } };
 }
 
+/** The speed of the water in the wild brook: there, the dead leaves and the water scorpions drift faster than in the pond. */
+const BROOK_FLOW = 135;
+
 /** The waves of a level, in their order: the waves of its choices of the enemies, or its boss. */
 export function wavesOfLevel(level: CampaignLevel): Wave[] {
   switch (level.kind) {
@@ -1881,6 +1883,8 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
       return choiceWaves(level.waves, level.amount).map((wave, index) => {
         const moves = movesOfWave(level, index);
         const moved = moves === null ? wave : withMoves(wave, moves);
+        if (level.form === "brook" && moved.waterscorpions !== undefined)
+          return { ...moved, waterscorpions: { ...moved.waterscorpions, flow: BROOK_FLOW } };
         return level.roof === true ? { ...moved, cavein: ROOF.waves } : moved;
       });
     case "lesson": {

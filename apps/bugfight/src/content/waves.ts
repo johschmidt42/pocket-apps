@@ -786,7 +786,7 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   greenbottles: { greenbottles: { count: 3, top: 240 } },
   // 4 diving beetles. They take turns: there is always one to shoot soon.
   divingbeetles: { divingbeetles: { count: 4 } },
-  // 7 water scorpions between dead leaves that drift down with the water.
+  // 8 water scorpions between dead leaves that drift down with the water.
   waterscorpions: { waterscorpions: { count: 8, flow: 85, leafEvery: 0.55 } },
   // 38 whirligig beetles in 4 whirls: the base enemy of chapter 4. A shot makes the neighbors dive.
   whirligigs: { whirligigs: { count: 38, top: 175 } },

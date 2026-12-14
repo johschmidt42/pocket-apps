@@ -1,3 +1,4 @@
+import { distanceOf, distanceToLine } from "./geometry.ts";
 import {
   CATTAIL,
   CLEG,
@@ -13,7 +14,6 @@ import { clamp, smooth } from "./curves.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
-import { farFromLine } from "./frog.ts";
 import { dropPollen } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
@@ -112,8 +112,6 @@ function rods(state: GameState): Cattail[] {
   return state.enemies.filter(isCattail).filter(({ state: now }) => now === "standing");
 }
 
-const far = (one: Point, other: Point) => Math.hypot(one.x - other.x, one.y - other.y);
-
 /** The way of a lightning: the cattails and the links between them, as numbers in the list of the cattails. */
 type Way = Pick<StormBolt, "path" | "links">;
 
@@ -124,8 +122,8 @@ function chainFrom(all: Cattail[], start: Cattail[], links: number): Cattail[] {
     const last = path.at(-1);
     if (last === undefined) break;
     const next = all
-      .filter((rod) => !path.includes(rod) && far(rod, last) <= STORM.reach)
-      .toSorted((one, other) => far(one, last) - far(other, last))[0];
+      .filter((rod) => !path.includes(rod) && distanceOf(rod, last) <= STORM.reach)
+      .toSorted((one, other) => distanceOf(one, last) - distanceOf(other, last))[0];
     if (next === undefined) break;
     path.push(next);
   }
@@ -135,7 +133,7 @@ function chainFrom(all: Cattail[], start: Cattail[], links: number): Cattail[] {
 /** The distance from a place to the lines between these cattails. */
 function farFromPath(path: Cattail[], at: Point): number {
   return Math.min(
-    ...path.map((rod, index) => farFromLine(rod, path[index + 1] ?? rod, at)),
+    ...path.map((rod, index) => distanceToLine({ from: rod, to: path[index + 1] ?? rod }, at)),
     Infinity,
   );
 }
@@ -146,7 +144,7 @@ function lineWay(path: Cattail[]): Way {
     path: path.map(({ id }) => id),
     links: path.flatMap((rod, index) => {
       const next = path[index + 1];
-      return next === undefined || far(rod, next) > STORM.reach
+      return next === undefined || distanceOf(rod, next) > STORM.reach
         ? []
         : [{ from: index, to: index + 1 }];
     }),
@@ -165,8 +163,8 @@ function treeWay(all: Cattail[]): Way {
     const next = tree
       .flatMap((rod, from) =>
         all
-          .filter((other) => !tree.includes(other) && far(rod, other) <= STORM.reach)
-          .map((other) => ({ from, other, long: far(rod, other) + from * 3 })),
+          .filter((other) => !tree.includes(other) && distanceOf(rod, other) <= STORM.reach)
+          .map((other) => ({ from, other, long: distanceOf(rod, other) + from * 3 })),
       )
       .toSorted((one, other) => one.long - other.long)[0];
     if (next === undefined) return { path: tree.map(({ id }) => id), links };
@@ -235,9 +233,9 @@ export function onBolt(bolt: StormBolt, at: Point, radius: number): boolean {
       return (
         one !== undefined &&
         other !== undefined &&
-        farFromLine(one, other, at) < STORM.half + radius
+        distanceToLine({ from: one, to: other }, at) < STORM.half + radius
       );
-    }) || places.some((place) => far(place, at) < STORM.rod + radius)
+    }) || places.some((place) => distanceOf(place, at) < STORM.rod + radius)
   );
 }
 

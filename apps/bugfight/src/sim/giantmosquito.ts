@@ -1,3 +1,5 @@
+import { isWrapped } from "./cocoons.ts";
+import { distanceToLine } from "./geometry.ts";
 import {
   GIANT_MOSQUITO as BOSS,
   WATER_MOON,
@@ -453,15 +455,6 @@ export function legLanes(boss: GiantMosquito): LegLane[] {
   });
 }
 
-/** The distance of a point from the line between two points. */
-export function fromLine(point: Point, from: Point, to: Point): number {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const part = ((point.x - from.x) * dx + (point.y - from.y) * dy) / (dx * dx + dy * dy);
-  const near = clamp(part, 0, 1);
-  return Math.hypot(point.x - from.x - dx * near, point.y - from.y - dy * near);
-}
-
 /** True if this leg slaps on the water now. */
 export function isSlapping(boss: GiantMosquito, lane: LegLane): boolean {
   const ticks = boss.stateTicks - lane.after;
@@ -472,7 +465,8 @@ function legsHurt(boss: GiantMosquito, player: Point): boolean {
   if (boss.state !== "slapping") return false;
   const keep = BOSS.legs.half + PLAYER_HIT_RADIUS * 0.8;
   return legLanes(boss).some(
-    (lane) => isSlapping(boss, lane) && fromLine(player, lane.from, lane.to) < keep,
+    (lane) =>
+      isSlapping(boss, lane) && distanceToLine({ from: lane.from, to: lane.to }, player) < keep,
   );
 }
 
@@ -617,6 +611,8 @@ function spillAll(state: GameState, boss: GiantMosquito, events: SimEvent[]): vo
     boss.stolen -= 1;
     pushDrop(state, "spot", clamp(boss.x, -SIDE, SIDE), Math.min(boss.y, 250));
   }
+  // She can spill while her needle sticks in a leaf: it comes free, and the leaf sinks.
+  freePads(boss);
   setState(boss, "spilling");
   events.push({ type: "giant-mosquito-spill", x: boss.x, y: boss.y });
 }
@@ -942,7 +938,8 @@ export function giantMosquitoOf(state: GameState): GiantMosquito | undefined {
 /** True if a stab of her needle, a ring of her whine or one of her legs hits Seven. */
 export function mosquitoStrikes(state: GameState): boolean {
   const boss = giantMosquitoOf(state);
-  if (boss === undefined) return false;
+  // In the silk, her attack stands still: it does not hurt all the time.
+  if (boss === undefined || isWrapped(state, boss)) return false;
   const { player } = state;
   return marksHurt(boss, player) || songHurts(boss, player) || legsHurt(boss, player);
 }

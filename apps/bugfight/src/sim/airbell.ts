@@ -10,10 +10,15 @@ import type { GameState, Player } from "./state.ts";
  * a bubble wraps Seven. He is safe for a longer time, and at its end the bubble bursts and blows the shots near him away.
  */
 
+/** The time that Seven is safe after the last hit, in ticks: longer in the bubble of the diving bell. */
+export function safeTicksOf({ inAirbell }: Pick<Player, "inAirbell">): number {
+  return ticksOf(PLAYER.safeSeconds * (inAirbell ? TALISMAN.airbell.safe : 1));
+}
+
 /** A hit on Seven: for some time, nothing hurts him. With the diving bell, the bubble wraps him, and the time is longer. */
 export function makeSafe(player: Player): void {
   player.inAirbell = player.talismans.includes("airbell");
-  player.safeTicks = ticksOf(PLAYER.safeSeconds * (player.inAirbell ? TALISMAN.airbell.safe : 1));
+  player.safeTicks = safeTicksOf(player);
 }
 
 /** The safe time after a hit for one tick. At its end, the bubble bursts. */

@@ -80,7 +80,7 @@ export const WAY_STEPS = 3;
 export const WAY_STEP_PRICES = [200, 300];
 
 /**
- * The most steps of the ways of each fork that a workshop sells. 0: the ways of this fork are not on its bench. Either the
+ * The most steps of the ways of each fork that a workshop sells. 0: the ways of this fork are not on its bench: the
  * fork comes later.
  */
 export type WaySteps = Record<ForkId, number>;

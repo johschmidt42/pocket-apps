@@ -130,9 +130,10 @@ export type View = {
   setScene: (scene: SceneName, form?: SceneForm | null) => void;
   /**
    * The same as `setScene`, but softly, in the flight of a journey: the floor gets dark, the new picture comes, and the
-   * floor gets light again (`passage-view.ts`). Nothing happens when the picture is the same.
+   * floor gets light again (`passage-view.ts`). When the picture is the same, this happens only with `toBoss`: the floor
+   * moves to the arena of the boss while it is dark.
    */
-  passTo: (scene: SceneName, form?: SceneForm | null) => void;
+  passTo: (scene: SceneName, form?: SceneForm | null, toBoss?: boolean) => void;
   /** Gives Seven another color of his back. */
   setSevenColor: (color: SevenColor) => void;
   /**
@@ -419,7 +420,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
    * (0 after the arrival). Null outside such a place.
    */
   let arrived: number | null = null;
-  /** True from the start of a new game until its first tick. */
+  /** True until the first picture of a new game with a tick, and until the one after the dark of a passage. */
   let fresh = true;
   /** The way of the ground since the end of the last boss fight: the things of the arena lie on it and go with it. */
   let left = 0;
@@ -526,7 +527,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
         const ahead = here ? arrivalOf(state) : 0;
         const arriving = here && (ahead > 0 || arrived !== null);
         // A new fight with a boss: its arena lies on the large thing of the floor (the cake, the grill). In the flight of a
-        // journey, the floor does not jump.
+        // journey, the floor jumps in the dark of the passage.
         if (fresh && here && !shopScene && ahead > 0) background.aim(ahead);
         if (state.tick > 0) fresh = false;
         if (shopScene && since !== null) pace = departPace(since, background.groundSpeed);
@@ -1389,10 +1390,12 @@ function createView(container: HTMLElement, scene: SceneName): View {
       passage.cancel();
       paintScene(next, form);
     },
-    passTo(next, form = null) {
-      if (next === shown && form === shownForm) return;
+    passTo(next, form = null, toBoss = false) {
+      const same = next === shown && form === shownForm;
+      if (same && !toBoss) return;
       passage.start(() => {
-        paintScene(next, form);
+        if (!same) paintScene(next, form);
+        fresh = true;
       });
     },
     dispose() {

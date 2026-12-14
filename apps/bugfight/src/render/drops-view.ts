@@ -89,10 +89,8 @@ const RAIN_LOOK_SIZE = 1.25;
 /**
  * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop, the teardrop of honey, the grain of the
  * seed cracker, the drop of sap of the stag beetle, the spine of the giant centipede, the shining splinter of a
- * cuckoo wasp, the cream of the Lord of the Flies, the water and the petals of the Emperor Dragonfly, and the needles
- * and the midges of the giant mosquito. A drop shows one of them.
- * cuckoo wasp, the cream of the Lord of the Flies, the water and the petals of the Emperor Dragonfly, and the gravel of the
- * Master Builder. A drop shows one of them.
+ * cuckoo wasp, the cream of the Lord of the Flies, the water and the petals of the Emperor Dragonfly, the needles
+ * and the midges of the giant mosquito, and the gravel of the Master Builder. A drop shows one of them.
  */
 type DropPicture = {
   group: Group;

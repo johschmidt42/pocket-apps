@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { CADDIS as BOSS, type CaddisAttack } from "../content/caddis.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
 import { cryLengthOf } from "./boss-bar.ts";
-import { isCoreProof } from "./boss.ts";
+import { isCoatProof } from "./boss.ts";
 import {
   caddisDamage,
   caddisRadius,
@@ -132,8 +132,9 @@ describe("the house of the Master Builder takes the shots", () => {
     expect(partDamage(part, "blast", 10)).toBeLessThan(partDamage(part, "stone", 10));
     part.open = true;
     expect(partDamage(part, "stone", 10)).toBe(10 * BOSS.damage.open);
-    expect(isCoreProof("caddispart")).toBe(true);
-    expect(isCoreProof("ant")).toBe(false);
+    expect(isCoatProof("caddispart")).toBe(true);
+    expect(isCoatProof("mosquitodouble")).toBe(true);
+    expect(isCoatProof("ant")).toBe(false);
   });
 
   test("its head is hard with a house, and soft without one", () => {

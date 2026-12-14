@@ -1048,7 +1048,7 @@ export function createGame(
     level = next;
     games += 1;
     // In chapter 1, each level has its own part of the nest: Seven flies through a dark passage to it.
-    view.passTo(partOf(next).scene, formOf(next));
+    view.passTo(partOf(next).scene, formOf(next), next.kind === "boss");
     Object.assign(state, stateOfGame());
     state.player.level = startLevel();
     equip(state, gearOfLevel());

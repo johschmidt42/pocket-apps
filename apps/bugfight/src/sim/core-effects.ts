@@ -1,7 +1,8 @@
+import { blastEnemies } from "./blast-circle.ts";
 import { isReachable, isUnderWater, simOf } from "./enemy-kinds.ts";
 import { bodyOf } from "../content/enemies.ts";
 import { ofStep, SEED_SHOOTER } from "../content/weapons.ts";
-import { isCoreProof } from "./boss.ts";
+import { isCoatProof } from "./boss.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -26,7 +27,7 @@ const SPLASH_TICKS = ticksOf(SEED_SHOOTER.resin.splashSeconds);
  * burn (the user's wish, 2026-12-10). Returns true if the enemy burns.
  */
 export function ignite(state: GameState, enemy: Enemy, damage: number): boolean {
-  if (isCoreProof(enemy.kind)) return false;
+  if (isCoatProof(enemy.kind)) return false;
   const added = damage * ofStep(SEED_SHOOTER.chili.burn, state.player.coatStep);
   const burn = state.burns.find((candidate) => candidate.id === enemy.id);
   if (burn === undefined) {
@@ -79,7 +80,7 @@ export function jumpFire(state: GameState, dead: Enemy, events: SimEvent[]): voi
  * (the user's wish, 2026-12-10). Returns true if the enemy sticks.
  */
 export function stick(state: GameState, enemy: Enemy, ticks = STICKY_TICKS): boolean {
-  if (isCoreProof(enemy.kind)) return false;
+  if (isCoatProof(enemy.kind)) return false;
   const sticky = state.sticky.find((candidate) => candidate.id === enemy.id);
   if (sticky === undefined) state.sticky.push({ id: enemy.id, ticks, carry: 0 });
   else sticky.ticks = Math.max(sticky.ticks, ticks);
@@ -177,21 +178,13 @@ export function movesNow(state: GameState, enemy: Enemy): boolean {
 }
 
 /**
- * A blast stone of the finale drum bursts: each enemy in its radius (but not one that waits out of the field) takes
- * `damage` times the damage of the stone. A kill gives the refill drum nothing: the two drums are two ways.
+ * A blast stone of the finale drum bursts: each enemy in its radius takes `damage` times the damage of the stone, as from
+ * the other blasts of Seven: a boss in its cry takes none. A kill gives the refill drum nothing: the two drums are two
+ * ways.
  */
 export function finaleBlast(state: GameState, seed: Seed, events: SimEvent[]): void {
   const { radius, damage } = SEED_SHOOTER.drums.finale;
-  events.push({ type: "finale-blast", x: seed.x, y: seed.y });
-  let kept = 0;
-  for (const enemy of state.enemies) {
-    const near =
-      Math.hypot(enemy.x - seed.x, enemy.y - seed.y) < radius + bodyOf(enemy.kind).radius;
-    if (near && isReachable(enemy))
-      simOf(enemy.kind).push?.(enemy, seed, seed.damage * damage, events);
-    if (isReachable(enemy) && near && hurt(state, enemy, seed.damage * damage, events)) continue;
-    state.enemies[kept] = enemy;
-    kept += 1;
-  }
-  state.enemies.length = kept;
+  const { x, y } = seed;
+  events.push({ type: "finale-blast", x, y });
+  blastEnemies(state, { x, y, radius }, () => seed.damage * damage, events);
 }

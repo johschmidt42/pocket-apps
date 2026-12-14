@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { DRAGONFLY as BOSS, type DragonflyAttack } from "../content/dragonfly.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
+import { safeTicksOf } from "./airbell.ts";
 import { cryLengthOf } from "./boss-bar.ts";
 import {
   alongBody,
@@ -144,6 +145,18 @@ describe("the larva", () => {
     runUntil(state, () => boss.state === "reeling" || boss.state === "stuck", 3);
     expect(boss.state).toBe("reeling");
     expect(state.player.spots).toBe(spots - 1);
+  });
+
+  test("with the diving bell of Seven, a hit long ago does not fold the arm back", () => {
+    const { state, boss } = inPhase(1);
+    boss.masks = 1;
+    startAttack(state, boss, "mask");
+    runUntil(state, () => boss.state === "shooting", 2);
+    // In the bubble, he is safe for a longer time than after a plain hit.
+    Object.assign(state.player, { immortal: false, inAirbell: true });
+    state.player.safeTicks = safeTicksOf(state.player) - 30;
+    runUntil(state, () => boss.state === "reeling" || boss.state === "stuck", 3);
+    expect(boss.state).toBe("stuck");
   });
 
   test("its jets shoot fans out of its tail and push it away; each next fan is turned", () => {

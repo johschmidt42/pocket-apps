@@ -321,6 +321,8 @@ describe("the sounds of the game", () => {
       "rollball",
       "kernel",
       "pearl",
+      "divingbeetle",
+      "waterscorpion",
     ] as const)
       expect(hasWings(kind)).toBe(false);
   });

@@ -5,7 +5,6 @@ import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import {
   bumpNut,
-  farFromLine,
   frogHeight,
   frogLength,
   frogLids,
@@ -256,8 +255,6 @@ describe("the tongue", () => {
     expect(from.y).toBeCloseTo(FROG.seats.top.y - FROG.mouth);
     const end = tongueEnd({ visit: VISIT }, { to: { x: 0, y: -100 } });
     expect(end.y).toBeCloseTo(-100 - FROG.tongue.past);
-    expect(farFromLine({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 5, y: 3 })).toBe(3);
-    expect(farFromLine({ x: 1, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 5 })).toBe(4);
   });
 });
 

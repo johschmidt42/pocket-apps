@@ -1,8 +1,8 @@
+import { alongLine, distanceToLine } from "./geometry.ts";
 import { GIANT_MOSQUITO as BOSS, HATCHLING, LILY_PAD } from "../content/giantmosquito.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import {
-  fromLine,
   giantMosquitoKeep,
   giantMosquitoOf,
   legLanes,
@@ -43,13 +43,6 @@ const HIT = 2200;
 /** True if something hits this place in this time from now (seconds). */
 type Danger = (at: Point, seconds: number) => boolean;
 
-/** The place of the bot on its way to `to` after some seconds. */
-function onWay(from: Point, to: Point, seconds: number): Point {
-  const way = Math.hypot(to.x - from.x, to.y - from.y);
-  const part = way < 1 ? 1 : Math.min((seconds * SPEED) / way, 1);
-  return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
-}
-
 /** The marks that strike soon and near. A mark that still follows Seven says nothing yet. */
 function markDangers(boss: GiantMosquito, player: Point): Danger[] {
   const { radius, strikeSeconds, lockSeconds } = BOSS.stab;
@@ -81,7 +74,7 @@ function legDangers(boss: GiantMosquito): Danger[] {
     return (at, seconds) =>
       seconds > start - STEP &&
       seconds < start + slapSeconds + STEP &&
-      fromLine(at, from, to) < half + PLAYER_HIT_RADIUS + MARGIN;
+      distanceToLine({ from, to }, at) < half + PLAYER_HIT_RADIUS + MARGIN;
   });
 }
 
@@ -154,7 +147,7 @@ function costOf(player: Point, to: Point, dangers: readonly Danger[]): number {
     return 3 * HIT;
   let cost = 0;
   for (const seconds of TIMES) {
-    const at = onWay(player, to, seconds);
+    const at = alongLine({ from: player, to }, seconds * SPEED);
     if (dangers.some((hits) => hits(at, seconds))) cost += HIT * (1 - seconds / 2);
   }
   return cost;

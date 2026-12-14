@@ -536,7 +536,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const others = blast || stink || fall || jet || spout || bosses || hazard;
   if (drop === -1 && bodies.length === 0 && !others) return;
 
-  needleStole(state, state.drops[drop]);
+  const hitBy = state.drops[drop];
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);
   makeSafe(player);
@@ -549,6 +549,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     events.push({ type: "acorn-broken", x: player.x, y: player.y });
     return;
   }
+  needleStole(state, hitBy);
   // A hit costs only spots. The fire power stays: the user does not want to lose a level.
   // A burst or the sting of some kinds (the hornet) costs more spots.
   // When several enemies touch him, the most costly sting counts.

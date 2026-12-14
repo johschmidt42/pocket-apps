@@ -1804,7 +1804,7 @@ describe("the campaign", () => {
     expect(game.info().hud.checkpoint).toBe(1);
     expect(game.info().progress.cleared).toContain("rain");
     // The picture passes softly to the place of the next level (in the tutorial, the same garden).
-    expect(view.passTo).toHaveBeenCalledWith("garden", null);
+    expect(view.passTo).toHaveBeenCalledWith("garden", null, false);
     // Seven flies to the shop by himself: the workshop opens.
     await vi.waitFor(
       () => {

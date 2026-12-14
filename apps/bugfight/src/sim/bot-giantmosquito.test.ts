@@ -3,7 +3,8 @@ import { GIANT_MOSQUITO as BOSS, HATCHLING } from "../content/giantmosquito.ts";
 import { createMosquitoPilot } from "./bot-giantmosquito.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import { inPhase } from "./giantmosquito-testing.ts";
-import { fromLine, legLanes } from "./giantmosquito.ts";
+import { distanceToLine } from "./geometry.ts";
+import { legLanes } from "./giantmosquito.ts";
 import { pushMark } from "./mosquito-stabs.ts";
 import { sing, startSong } from "./mosquito-song.ts";
 import { createState } from "./state.ts";
@@ -62,7 +63,7 @@ describe("the bot against the giant mosquito", () => {
     const lane = legLanes(game.boss)[2]!;
     const on = { x: (lane.from.x + lane.to.x) / 2, y: (lane.from.y + lane.to.y) / 2 };
     Object.assign(game.state.player, on);
-    expect(fromLine(choice(game), lane.from, lane.to)).toBeGreaterThan(BOSS.legs.half);
+    expect(distanceToLine(lane, choice(game))).toBeGreaterThan(BOSS.legs.half);
     Object.assign(game.state.player, WANT);
     Object.assign(game.boss, { state: "opening", fired: 0, markX: 0, markY: -300 });
     game.boss.stateTicks = ticksOf(BOSS.needles.openSeconds);

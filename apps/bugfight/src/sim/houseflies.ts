@@ -1,13 +1,6 @@
+import { distanceToLine } from "./geometry.ts";
 import { HOUSEFLY, type HouseflyGroup } from "../content/flies.ts";
-import {
-  aimAt,
-  RETRY_SECONDS,
-  setState,
-  ticksOf,
-  type Countdown,
-  type Point,
-} from "./enemy-helpers.ts";
-import { clamp } from "./curves.ts";
+import { aimAt, RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
@@ -75,15 +68,6 @@ export function isCharging(fly: Housefly): boolean {
   return fly.state === "warning" || fly.state === "charging";
 }
 
-/** The distance of a point from the straight way between two points. */
-function wayDistance(point: Point, from: Point, to: Point): number {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const length = Math.max(dx * dx + dy * dy, 1);
-  const part = clamp(((point.x - from.x) * dx + (point.y - from.y) * dy) / length, 0, 1);
-  return Math.hypot(from.x + dx * part - point.x, from.y + dy * part - point.y);
-}
-
 /**
  * A new place for a dash: in its area, in the distance of a dash, not near the place of another fly, and not through
  * Seven.
@@ -107,7 +91,7 @@ function chooseGoal(state: GameState, fly: Housefly, group: HouseflyGroup): void
     );
     const far = Math.hypot(x - fly.x, y - fly.y);
     if (!free || far < HOUSEFLY.dashLeast * 0.7) continue;
-    if (wayDistance(state.player, fly, goal) > CLEAR_OF_SEVEN) break;
+    if (distanceToLine({ from: fly, to: goal }, state.player) > CLEAR_OF_SEVEN) break;
   }
   fly.goalX = goal.x;
   fly.goalY = goal.y;

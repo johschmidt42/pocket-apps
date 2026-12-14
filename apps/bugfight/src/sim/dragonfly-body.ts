@@ -1,5 +1,5 @@
+import { safeTicksOf } from "./airbell.ts";
 import { DRAGONFLY as BOSS, type DragonflyPhase } from "../content/dragonfly.ts";
-import { PLAYER } from "../content/tuning.ts";
 import { isShielded } from "./boss.ts";
 import { clamp } from "./curves.ts";
 import { ticksOf, type Circle, type Point } from "./enemy-helpers.ts";
@@ -246,7 +246,7 @@ export function pushFan(
 
 /** True if something hit Seven just before this tick. */
 export function justHit(state: GameState): boolean {
-  return state.player.safeTicks >= ticksOf(PLAYER.safeSeconds) - 1;
+  return state.player.safeTicks >= safeTicksOf(state.player) - 1;
 }
 
 /** The point on the line from `from` along (`x`, `y`) where it leaves the field (`margin` before its edge): its distance. */

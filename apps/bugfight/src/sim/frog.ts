@@ -1,3 +1,4 @@
+import { distanceToLine } from "./geometry.ts";
 import {
   baitGrains,
   FROG,
@@ -171,15 +172,6 @@ export function tongueOut({ phase, ticks }: Pick<FrogTongue, "phase" | "ticks">)
   return 1 - smooth(seconds / backSeconds);
 }
 
-/** The distance from a place to the line between two points. */
-export function farFromLine(from: Point, to: Point, at: Point): number {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const long = dx * dx + dy * dy;
-  const part = long === 0 ? 0 : clamp(((at.x - from.x) * dx + (at.y - from.y) * dy) / long, 0, 1);
-  return Math.hypot(from.x + dx * part - at.x, from.y + dy * part - at.y);
-}
-
 /** True if a circle at this place touches the tongue when it is so far out. */
 export function onTongue(
   frog: Pick<Frog, "visit">,
@@ -193,7 +185,7 @@ export function onTongue(
   const tip = { x: from.x + (end.x - from.x) * out, y: from.y + (end.y - from.y) * out };
   const { half, tip: round } = FROG.tongue;
   return (
-    farFromLine(from, tip, at) < half + radius ||
+    distanceToLine({ from, to: tip }, at) < half + radius ||
     Math.hypot(tip.x - at.x, tip.y - at.y) < round + radius
   );
 }
@@ -360,7 +352,7 @@ function preyOf(state: GameState, frog: Frog): Midge | undefined {
       Math.abs(enemy.y) < FIELD.height / 2 - 20 &&
       Math.hypot(enemy.x - from.x, enemy.y - from.y) > 120 &&
       (frog.visit.gentle !== true ||
-        farFromLine(from, tongueEnd(frog, { to: enemy }), state.player) > 150),
+        distanceToLine({ from, to: tongueEnd(frog, { to: enemy }) }, state.player) > 150),
   );
   return midges[Math.floor(random(state) * midges.length)];
 }

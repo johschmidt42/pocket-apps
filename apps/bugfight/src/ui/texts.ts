@@ -2055,7 +2055,7 @@ const ENGLISH = {
     spot: "A spot",
   } satisfies Record<WorkbenchItem, string>,
   itemTexts: {
-    strength: "Your stones hit harder: one more level of strength, with 30 % more damage.",
+    strength: "Your stones hit harder: one more level of strength, with 25 % more damage.",
     magazine: "Your primary weapon holds 15 % more shots.",
     blast:
       "All your special weapons get 12 % larger and 25 % stronger: more damage, or a longer time in the silk.",
@@ -4383,7 +4383,7 @@ const GERMAN: Texts = {
     spot: "Ein Lebenspunkt",
   },
   itemTexts: {
-    strength: "Deine Kerne treffen härter: eine Stufe mehr Stärke, mit 30 % mehr Schaden.",
+    strength: "Deine Kerne treffen härter: eine Stufe mehr Stärke, mit 25 % mehr Schaden.",
     magazine: "Deine Hauptwaffe fasst 15 % mehr Schuss.",
     blast:
       "Alle deine Spezialwaffen werden 12 % größer und 25 % stärker: mehr Schaden oder längere Zeit in der Seide.",

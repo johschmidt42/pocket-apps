@@ -4,7 +4,10 @@ import {
   WATER_MOON,
   type MosquitoAttack,
 } from "../content/giantmosquito.ts";
+import { SEED_SHOOTER } from "../content/weapons.ts";
 import { cryLengthOf } from "./boss-bar.ts";
+import { wrap } from "./cocoons.ts";
+import { finaleBlast } from "./core-effects.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { countOf, inPhase, mosquitoFight, startAttack } from "./giantmosquito-testing.ts";
@@ -28,7 +31,7 @@ import {
 import { hurt } from "./hits.ts";
 import { livingDoubles } from "./mosquito-brood.ts";
 import { ticksLeft } from "./mosquito-stabs.ts";
-import { createState, type LilyPad } from "./state.ts";
+import { createState, type LilyPad, type Seed } from "./state.ts";
 import { runUntil } from "./testing.ts";
 
 const PHASE_NUMBERS = [1, 2, 3, 4, 5] as const;
@@ -302,6 +305,15 @@ describe("the thirst", () => {
     runUntil(state, () => boss.state === "hovering");
   });
 
+  test("a spill while her needle sticks in a leaf: the leaf sinks", () => {
+    const { state, boss } = inPhase(5);
+    Object.assign(boss, { state: "stuck", belly: 1, healed: 100 });
+    boss.pads = [{ ...pad(0, 0), hole: { x: 0, y: 0 } }];
+    hurt(state, boss, BOSS.hitPoints * BOSS.drink.spill + 1, []);
+    expect(boss.state).toBe("spilling");
+    expect(boss.pads[0]?.sinkTicks).toBe(1);
+  });
+
   test("the light in her belly runs out", () => {
     const { state, boss } = inPhase(5);
     Object.assign(boss, { belly: 0.2, healed: 50, attackTicks: 10_000 });
@@ -312,6 +324,39 @@ describe("the thirst", () => {
 });
 
 describe("the fight with the giant mosquito", () => {
+  test("in the silk, her needle does not hurt", () => {
+    const { state, boss } = inPhase(1);
+    startAttack(state, boss, "sting");
+    runUntil(state, () => mosquitoStrikes(state), 4);
+    expect(mosquitoStrikes(state)).toBe(true);
+    wrap(state, boss);
+    expect(mosquitoStrikes(state)).toBe(false);
+  });
+
+  test("the acorn cap takes the needle: she steals no spot", () => {
+    const { state, boss } = inPhase(1);
+    const { x, y, spots } = Object.assign(state.player, { immortal: false, acorn: true });
+    const still = { prevX: x, prevY: y, speedX: 0, speedY: 0, radius: 10 };
+    state.drops = [{ ...still, x, y, look: "needle" }];
+    const events = runUntil(state, () => !state.player.acorn, 0.1);
+    expect(countOf(events, "acorn-broken")).toBe(1);
+    expect(state.player.spots).toBe(spots);
+    expect(boss.stolen).toBe(0);
+  });
+
+  test("the blast stone of the finale drum does nothing to her while she is mist", () => {
+    const { state, boss } = inPhase(4);
+    const seed = { x: boss.x, y: boss.y, damage: 20 } as Seed;
+    const losses = (["misting", "hovering"] as const).map((now) => {
+      const before = Object.assign(boss, { state: now }).hitPoints;
+      finaleBlast(state, seed, []);
+      return before - boss.hitPoints;
+    });
+    expect(losses[0]).toBe(0);
+    expect(losses[1]).toBeGreaterThan(0);
+    expect(losses[1]).toBeLessThan(20 * SEED_SHOOTER.drums.finale.damage);
+  });
+
   test("her needle keeps a spot that it took, but not a spit of it", () => {
     const { state, boss } = inPhase(1);
     const drop = { x: 0, y: 0, prevX: 0, prevY: 0, speedX: 0, speedY: 0, radius: 10 };

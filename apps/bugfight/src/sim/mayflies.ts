@@ -384,17 +384,22 @@ export function moveSwarmOfMayflies(
   events: SimEvent[],
 ): void {
   const attack = state.attacks.mayfly;
-  if (attack.ball !== null) {
-    if (free.length > 0) moveBall(state, attack.ball, events);
+  const all = state.enemies.filter((enemy) => enemy.kind === "mayfly");
+  const isInBall = (fly: Mayfly) => fly.state === "gathering";
+  if (attack.ball !== null && all.some(isInBall)) {
+    if (free.some(isInBall)) moveBall(state, attack.ball, events);
     return;
   }
+  // The ball is gone, but mayflies that were in silk can still be there.
+  attack.ball = null;
   const last = Math.min(MAYFLY.ball.from, Math.max(Math.floor(group.count / 4), 1));
-  const ready = free.every((fly) => fly.state === "dancing");
-  if (free.length > 0 && free.length <= last && ready) {
+  // The ones in silk count too: else the ball comes while most of the swarm is still there.
+  const ready = free.length === all.length && free.every((fly) => fly.state === "dancing");
+  if (free.length > 0 && all.length <= last && ready) {
     gather(state, free, events);
     return;
   }
-  if (state.over !== null || free.length <= last) return;
+  if (state.over !== null || free.length === 0 || all.length <= last) return;
   attack.ticks -= 1;
   if (attack.ticks <= 0) startFall(state, free);
 }
