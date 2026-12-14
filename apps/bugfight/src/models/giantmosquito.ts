@@ -1007,7 +1007,7 @@ const DIM = 0.7;
 /** The pose with its size. */
 function pose(input: FigureInput): FigurePose {
   const { parts, flash } = motionPose(input);
-  const grown = parts["figure"]?.grow === 0 ? {} : { figure: { grow: SIZE } };
+  const grown = parts.figure?.grow === 0 ? {} : { figure: { grow: SIZE } };
   return {
     parts: addPoses(parts, changes(input), flinch(input.hurt ?? 0), grown),
     flash: bossFlash(flash, { ...input, hurt: (input.hurt ?? 0) * DIM }),

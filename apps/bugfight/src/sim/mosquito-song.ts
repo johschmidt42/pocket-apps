@@ -11,12 +11,41 @@ import { PLAYER_HIT_RADIUS, type GameState, type GiantMosquito, type SongRing } 
  * song go to and fro in front of Seven, step by step, as a melody: nobody needs the sound to follow it.
  */
 
-/** The gap of the next tone looks to a point one step to a side. Near the edge, it turns back. */
-function stepGap(state: GameState, boss: GiantMosquito): void {
+/** The seconds until a ring with this start comes to the point of its gap. */
+function secondsTo(ring: Pick<SongRing, "x" | "y" | "pitch" | "radius">, gapX: number): number {
+  const far = Math.hypot(gapX - ring.x, BOSS.whine.gapY - ring.y);
+  return (far - ring.radius) / BOSS.whine.speed[ring.pitch];
+}
+
+/**
+ * How many units Seven misses between the gap of a new ring and the gaps of the rings on their way: 0 if he comes from each
+ * one to the next one in time. A high tone is faster than a low one, and the two voices sing from two places: so two rings
+ * can come at the same time.
+ */
+function missOf(boss: GiantMosquito, next: Omit<SongRing, "gap">): number {
+  const { pace, calmSeconds } = BOSS.whine;
+  const at = secondsTo(next, next.gapX);
+  const misses = boss.rings.map((ring) => {
+    const own = secondsTo(ring, ring.gapX);
+    if (own < -calmSeconds) return 0;
+    const reach = Math.max(Math.abs(own - at) - calmSeconds, 0) * pace;
+    return Math.max(Math.abs(ring.gapX - next.gapX) - reach, 0);
+  });
+  return Math.max(0, ...misses);
+}
+
+/** The gap of the next tone looks to a point one step to a side, if Seven can come there in time. */
+function stepGap(state: GameState, boss: GiantMosquito, next: Omit<SongRing, "gap">): void {
   const { step, most } = BOSS.whine;
-  const way = random(state) < 0.5 ? -1 : 1;
-  const next = boss.gapX + way * step;
-  boss.gapX = Math.abs(next) > most ? boss.gapX - way * step : next;
+  const way = random(state) < 0.5 ? -step : step;
+  const points = [
+    boss.gapX + way,
+    boss.gapX - way,
+    boss.gapX,
+    ...boss.rings.map(({ gapX }) => gapX),
+  ].filter((x) => Math.abs(x) <= most);
+  const misses = points.map((gapX) => missOf(boss, { ...next, gapX }));
+  boss.gapX = points[misses.indexOf(Math.min(...misses))] ?? boss.gapX;
 }
 
 /** A new song starts: the gap of its first tone looks to the place of Seven. */
@@ -35,15 +64,10 @@ export function sing(
   echo: boolean,
   events: SimEvent[],
 ): void {
-  if (boss.fired > 0) stepGap(state, boss);
-  boss.rings.push({
-    x: from.x,
-    y: from.y,
-    radius: BOSS.whine.from,
-    pitch,
-    gap: Math.atan2(BOSS.whine.gapY - from.y, boss.gapX - from.x),
-    echo,
-  });
+  const ring = { x: from.x, y: from.y, radius: BOSS.whine.from, pitch, echo, gapX: boss.gapX };
+  if (boss.fired > 0) stepGap(state, boss, ring);
+  const { gapX } = boss;
+  boss.rings.push({ ...ring, gapX, gap: Math.atan2(BOSS.whine.gapY - from.y, gapX - from.x) });
   events.push({ type: "giant-mosquito-tone", x: from.x, y: from.y, pitch, echo });
 }
 

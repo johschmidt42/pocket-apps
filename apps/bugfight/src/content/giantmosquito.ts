@@ -232,7 +232,9 @@ export const GIANT_MOSQUITO = {
    * Her whine: she breathes in for `breathSeconds`, then a tone comes in each `beatSeconds`. A ring starts with the radius
    * `from` and grows until it is out of the field (`reach`). Its line is `half` wide to each side. Each gap looks at a point
    * at the height `gapY`: the point of the first tone is near Seven, and each next one is `step` away from the one before,
-   * but not more than `most` from the middle. Thus both voices sing one melody, and Seven follows it to and fro.
+   * but not more than `most` from the middle. Thus both voices sing one melody, and Seven follows it to and fro. Two rings
+   * can come at nearly the same time: then their gaps are so near that Seven comes from one to the other one at `pace`,
+   * with `calmSeconds` to spare.
    */
   whine: {
     breathSeconds: 0.85,
@@ -243,7 +245,9 @@ export const GIANT_MOSQUITO = {
     from: 60,
     gapY: -270,
     step: 215,
-    most: 560,
+    most: 520,
+    pace: 520,
+    calmSeconds: 0.14,
     half: 7,
     reach: 1500,
     /** In a duet, she sings from this far to a side, and her mirror image from the other side. */

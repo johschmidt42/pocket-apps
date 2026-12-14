@@ -122,28 +122,23 @@ export function isMosquitoUntouchable(boss: GiantMosquito): boolean {
 
 /** True while her body does not hurt Seven: she flies high over the water, or she is out of breath. */
 export function isMosquitoHarmless(boss: GiantMosquito): boolean {
-  switch (boss.state) {
-    case "returning":
-    case "threading":
-    case "sewing":
-    case "panting":
-      return true;
-    default:
-      return isMosquitoUntouchable(boss);
-  }
+  return HIGH_STATES.includes(boss.state) || isMosquitoUntouchable(boss);
 }
+
+/** Her states in which she flies high over the water, or is out of breath. */
+const HIGH_STATES: readonly GiantMosquito["state"][] = [
+  "returning",
+  "threading",
+  "sewing",
+  "panting",
+];
+
+/** Her weak moments. */
+const OPEN_STATES: readonly GiantMosquito["state"][] = ["stuck", "dizzy", "spilling", "panting"];
 
 /** True in her weak moments. */
 export function isMosquitoOpen(boss: GiantMosquito): boolean {
-  switch (boss.state) {
-    case "stuck":
-    case "dizzy":
-    case "spilling":
-    case "panting":
-      return true;
-    default:
-      return false;
-  }
+  return OPEN_STATES.includes(boss.state);
 }
 
 /** From this part on, her belly glows: it is a bigger and softer target. */
@@ -198,7 +193,7 @@ function entranceOf(state: GameState) {
 export type MirrorImage = Point & { aimX: number; aimY: number; part: number };
 
 /** Her mirror image lies this far under her, when she hovers. At a stab, she is nearly at the water. */
-const IMAGE = { high: 165, low: 45 };
+const IMAGE = { high: 165, near: 72, low: 45 };
 
 /** The way of her mirror image in the entrance, before she is there: through the moon, and back into it. */
 const GLIDE_WAY = [
@@ -253,24 +248,21 @@ export function mirrorOf(state: GameState, boss: GiantMosquito): MirrorImage | n
 
 /** How far her mirror image is from her: she is near the water at a stab, in a weak moment, and while she drinks. */
 function imageDepth(boss: GiantMosquito): number {
-  switch (boss.state) {
-    case "descending":
-      return IMAGE.high + (1 - boss.up) * 60;
-    case "striking":
-    case "thrusting":
-    case "stuck":
-    case "spilling":
-    case "dizzy":
-    case "sewing":
-      return IMAGE.low;
-    case "gliding":
-    case "sinking":
-    case "drinking":
-      return IMAGE.low * 1.6;
-    default:
-      return IMAGE.high;
-  }
+  if (boss.state === "descending") return IMAGE.high + (1 - boss.up) * 60;
+  if (LOW_STATES.includes(boss.state)) return IMAGE.low;
+  return NEAR_STATES.includes(boss.state) ? IMAGE.near : IMAGE.high;
 }
+
+/** Her states in which she is at the water, and in which she is near it. */
+const LOW_STATES: readonly GiantMosquito["state"][] = [
+  "striking",
+  "thrusting",
+  "stuck",
+  "spilling",
+  "dizzy",
+  "sewing",
+];
+const NEAR_STATES: readonly GiantMosquito["state"][] = ["gliding", "sinking", "drinking"];
 
 /** The farthest that she hovers to the side. */
 const SIDE = FIELD.width / 2 - BOSS.hover.edge;

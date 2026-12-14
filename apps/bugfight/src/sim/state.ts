@@ -1537,6 +1537,8 @@ export type SongRing = {
   radius: number;
   pitch: Pitch;
   gap: number;
+  /** The point at the height `gapY` to which its gap looks. */
+  gapX: number;
   /** True if her mirror image sang it. */
   echo: boolean;
 };
