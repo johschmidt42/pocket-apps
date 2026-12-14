@@ -133,7 +133,7 @@ test.describe("rezepte in Chrome and Edge", () => {
 });
 
 test.describe("rezepte with the AI", () => {
-  test("reads a recipe from a text, and saves it after the user checks it", async ({
+  test("reads a recipe from a text and a PDF file, and saves it after the user checks it", async ({
     page,
     pageErrors,
   }) => {
@@ -160,10 +160,17 @@ test.describe("rezepte with the AI", () => {
     await openWithFolder(page);
 
     // Without a key, the dialog first asks for the AI setup.
-    await page.getByRole("button", { name: "Rezept mit KI lesen" }).click();
-    const read = await setUpAi(page, "Rezept mit KI lesen");
+    await page.getByRole("button", { name: "Neues Rezept" }).click();
+    await page.getByRole("button", { name: "Mit KI ausfüllen" }).click();
+    const read = await setUpAi(page, "Rezept mit KI ausfüllen");
 
     await read.getByLabel("Text des Rezepts").fill("Pfannkuchen für 2: 1 cup Milch, 2 Eier");
+    await read.getByLabel("PDF-Datei").setInputFiles({
+      name: "rezept.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF"),
+    });
+    await expect(read.getByText("rezept.pdf")).toBeVisible();
     await read.getByRole("button", { name: "Rezept lesen" }).click();
 
     await expect(page.getByRole("heading", { level: 2, name: "Neues Rezept" })).toBeVisible();
@@ -174,6 +181,7 @@ test.describe("rezepte with the AI", () => {
     await expect(page.getByLabel("Zutaten")).toHaveValue("250 ml Milch\n2 Eier");
     expect(requests).toHaveLength(1);
     expect(requests[0]).toContain("1 cup Milch");
+    expect(requests[0]).toContain("JVBERg==");
 
     // A reload at once after a change keeps the form, the notice and the cost.
     await page.getByLabel("Name").fill("Dünne Pfannkuchen");
@@ -210,6 +218,23 @@ test.describe("rezepte on a phone", () => {
     await page.getByRole("button", { name: "Bearbeiten" }).tap();
     await expect(page.getByLabel("Name")).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("keeps the AI dialog narrow with a long file name", async ({ page, pageErrors }) => {
+    await fakeClaude(page, { status: "no_recipe", message: null, recipe: null });
+    await openWithFolder(page);
+    await page.getByRole("button", { name: "Neues Rezept" }).tap();
+    await page.getByRole("button", { name: "Mit KI ausfüllen" }).tap();
+    const read = await setUpAi(page, "Rezept mit KI ausfüllen");
+
+    const name = `${"Rezepte ".repeat(12)}.pdf`;
+    await read
+      .getByLabel("PDF-Datei")
+      .setInputFiles({ name, mimeType: "application/pdf", buffer: Buffer.from("%PDF") });
+
+    await expect(read.getByText(name)).toBeVisible();
+    expect(await read.evaluate((box) => box.scrollWidth - box.clientWidth)).toBeLessThanOrEqual(0);
     expect(pageErrors).toEqual([]);
   });
 

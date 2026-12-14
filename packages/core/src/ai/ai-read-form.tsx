@@ -2,17 +2,18 @@ import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Label } from "@pocket-apps/ui/components/label";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
-import { Camera, ImageIcon, LoaderCircle, Sparkles, X } from "lucide-react";
+import { Camera, FileText, ImageIcon, LoaderCircle, Sparkles, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { CameraButton } from "../camera-button.tsx";
 import { FileButton } from "../file-button.tsx";
 import { AiDataNotice } from "./ai-data-notice.tsx";
 import type { AiMessage } from "./ask.ts";
 import { imageForAi, imageMessage, type AiImage } from "./images.ts";
+import { pdfForAi, pdfMessage, type AiPdf } from "./pdfs.ts";
 import type { AiProvider } from "./settings.ts";
 import { newId } from "../new-id.ts";
 
-/** The message of the user: the text and the photos. */
+/** The message of the user: the text, the photos and the PDF file. */
 export type AiUserMessage = Extract<AiMessage, { role: "user" }>;
 
 export type AiReadFormProps = {
@@ -28,6 +29,11 @@ export type AiReadFormProps = {
   photoText: string;
   /** The user can add at most this many photos. */
   maxPhotos: number;
+  /**
+   * The text of the message when the user gives only a PDF file, for example "Hier ist ein PDF mit
+   * dem Rezept." With this text, the form also takes one PDF file. Without it, only photos.
+   */
+  pdfText?: string | undefined;
   /** What the request sends, for `AiDataNotice`, for example "dein Text und deine Fotos". */
   data: string;
   /** The status while the request runs, for example "Die KI liest das Rezept …". */
@@ -43,12 +49,15 @@ export type AiReadFormProps = {
 
 type Photo = { id: string; name: string; image: AiImage };
 
+type Pdf = { name: string; pdf: AiPdf };
+
 type Phase = { kind: "idle" } | { kind: "reading" } | { kind: "error"; message: string };
 
 /**
- * One request to the AI from a text and photos, without a chat: for example "Rezept mit KI lesen".
- * The form has the text field, the buttons for photos, the notice of the data, and a spinner with
- * "Abbrechen" while the request runs. After an error, the text and the photos stay.
+ * One request to the AI from a text, photos and (with `pdfText`) a PDF file, without a chat: for
+ * example "Rezept mit KI lesen". The form has the text field, the buttons for the files, the notice
+ * of the data, and a spinner with "Abbrechen" while the request runs. After an error, the text and
+ * the files stay.
  * Use it inside `AiGate`: it gives the provider.
  */
 export function AiReadForm({
@@ -57,6 +66,7 @@ export function AiReadForm({
   placeholder,
   photoText,
   maxPhotos,
+  pdfText,
   data,
   readingText,
   submitLabel,
@@ -65,6 +75,7 @@ export function AiReadForm({
   const textId = useId();
   const [text, setText] = useState("");
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [pdf, setPdf] = useState<Pdf | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [inputError, setInputError] = useState<string | null>(null);
   const request = useRef<AbortController | null>(null);
@@ -78,14 +89,16 @@ export function AiReadForm({
 
   async function send() {
     const trimmed = text.trim();
+    const filesText = [pdf && pdfText, photos.length > 0 && photoText].filter(Boolean).join(" ");
     setPhase({ kind: "reading" });
     const controller = new AbortController();
     request.current = controller;
     const error = await read(
       {
         role: "user",
-        text: trimmed === "" ? photoText : trimmed,
+        text: trimmed === "" ? filesText : trimmed,
         ...(photos.length > 0 && { images: photos.map((photo) => photo.image) }),
+        ...(pdf && { pdfs: [pdf.pdf] }),
       },
       controller.signal,
     );
@@ -104,17 +117,33 @@ export function AiReadForm({
     );
   }
 
+  async function addPdf(file: File) {
+    const check = await pdfForAi(file);
+    if (check.kind !== "ok") {
+      setInputError(pdfMessage(check));
+      return;
+    }
+    setInputError(null);
+    setPdf({ name: file.name, pdf: check.pdf });
+  }
+
+  const takesPdf = pdfText !== undefined;
   const reading = phase.kind === "reading";
   const full = photos.length >= maxPhotos;
 
   return (
     <form
-      className="flex flex-col gap-4"
+      // `min-w-0`: a dialog is a grid. Without it, a long file name makes the dialog too wide.
+      className="flex min-w-0 flex-col gap-4"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (text.trim() === "" && photos.length === 0) {
-          setInputError("Gib einen Text ein, oder wähle ein Foto.");
+        if (text.trim() === "" && photos.length === 0 && pdf === null) {
+          setInputError(
+            takesPdf
+              ? "Gib einen Text ein, oder wähle ein Foto oder ein PDF."
+              : "Gib einen Text ein, oder wähle ein Foto.",
+          );
           return;
         }
         setInputError(null);
@@ -159,10 +188,46 @@ export function AiReadForm({
             <ImageIcon data-icon="inline-start" />
             Foto wählen
           </FileButton>
-          <span className="text-xs text-muted-foreground">Bis zu {maxPhotos} Fotos</span>
+          {takesPdf && (
+            <FileButton
+              variant="outline"
+              size="sm"
+              accept="application/pdf"
+              inputLabel="PDF-Datei"
+              disabled={reading || pdf !== null}
+              onFile={(file) => void addPdf(file)}
+            >
+              <FileText data-icon="inline-start" />
+              PDF wählen
+            </FileButton>
+          )}
+          <span className="text-xs text-muted-foreground">
+            Bis zu {maxPhotos} Fotos{takesPdf && " und 1 PDF"}
+          </span>
         </div>
-        {photos.length > 0 && (
-          <ul aria-label="Gewählte Fotos" className="flex flex-col gap-1">
+        {(photos.length > 0 || pdf) && (
+          <ul
+            aria-label={takesPdf ? "Gewählte Dateien" : "Gewählte Fotos"}
+            className="flex flex-col gap-1"
+          >
+            {pdf && (
+              <li className="flex min-w-0 items-center gap-1 text-sm">
+                <FileText aria-hidden="true" className="size-4 shrink-0" />
+                <span className="truncate">{pdf.name}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`${pdf.name} entfernen`}
+                  disabled={reading}
+                  onClick={() => {
+                    setPdf(null);
+                  }}
+                >
+                  <X />
+                </Button>
+              </li>
+            )}
             {photos.map((photo) => (
               <li key={photo.id} className="flex min-w-0 items-center gap-1 text-sm">
                 <ImageIcon aria-hidden="true" className="size-4 shrink-0" />
