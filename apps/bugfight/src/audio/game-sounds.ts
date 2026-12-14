@@ -209,9 +209,12 @@ function playShot(
  * to its full volume at `full` enemies. The swarm is all other enemies with wings: the ants, the fireflies.
  */
 const GROUPS = {
-  mosquitoBuzz: { kinds: ["mosquito", "anopheles"], full: 8 },
+  mosquitoBuzz: { kinds: ["mosquito", "anopheles", "housefly"], full: 8 },
   waspBuzz: { kinds: ["wasp", "hornet"], full: 6 },
-  beetleDrone: { kinds: ["beetle", "chafer", "bombardier", "mortar", "stinkbug"], full: 6 },
+  beetleDrone: {
+    kinds: ["beetle", "chafer", "bombardier", "mortar", "stinkbug", "greenbottle"],
+    full: 6,
+  },
   spiderCrawl: { kinds: ["weaver", "argiope", "mother"], full: 4 },
   spiderlingPatter: { kinds: ["spiderling"], full: 10 },
 } satisfies Record<string, { kinds: readonly EnemyKindName[]; full: number }>;

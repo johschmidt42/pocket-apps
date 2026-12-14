@@ -99,6 +99,9 @@ const ENEMIES = [
   "Orb Weavers",
   "Wasp Spiders",
   "Spider Mothers",
+  "House Flies",
+  "Fruit Flies",
+  "Greenbottles",
   "Random",
 ];
 

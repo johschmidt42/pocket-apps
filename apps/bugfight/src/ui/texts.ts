@@ -116,6 +116,9 @@ const ENGLISH = {
     weavers: "Orb Weavers",
     argiopes: "Wasp Spiders",
     mothers: "Spider Mothers",
+    houseflies: "House Flies",
+    fruitflies: "Fruit Flies",
+    greenbottles: "Greenbottles",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -821,6 +824,10 @@ const ENGLISH = {
     wasp: "Wasp",
     nest: "Wasp Nest",
     hornet: "Hornet",
+    housefly: "House Fly",
+    fruitfly: "Fruit Fly",
+    greenbottle: "Greenbottle",
+    eggcluster: "Egg Cluster",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
     mother: "Spider Mother",
@@ -911,6 +918,14 @@ const ENGLISH = {
       "Pumps itself up and lobs stink bombs at Seven. Its clouds stay. Even dead, it leaves a big cloud.",
     wasp: "Swarms around its nest. It buzzes, then hunts Seven on a curve. A hook to the side makes it fly past.",
     nest: "Paper in layers. A wasp crawls out every few seconds. Break it, and its wasps go into a rage.",
+    housefly:
+      "It sees your stone in slow motion and jumps aside. Then it is out of breath and cannot jump: shoot again, at once. It also sees nothing while it rubs its front legs. When it blinks and buzzes, it dashes at you.",
+    fruitfly:
+      "One is nothing. A cloud is one living thing, and its shape tells its attack: an arrow shoots across the field, a ring with a gap gets tight, a wave sweeps down on your side. A stone goes through several flies.",
+    greenbottle:
+      "A fat bomber in shiny green. It crosses the field in a line and drops egg clusters: fly in the lanes between them. While its bomb bay is open, a hit hurts it twice as much.",
+    eggcluster:
+      "It falls from a greenbottle. On the ground it bursts into three pieces that fly up. Shoot it in the air: then it bursts among the flies and hurts them, not you.",
     hornet:
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
@@ -952,6 +967,10 @@ const ENGLISH = {
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
+    land: "Land",
+    rub: "Rub its legs",
+    winded: "Out of breath",
+    bay: "Open the bay",
     hover: "Hover",
     fall: "Fall",
     idle: "Ready",
@@ -1492,6 +1511,9 @@ const GERMAN: Texts = {
     weavers: "Kreuzspinnen",
     argiopes: "Wespenspinnen",
     mothers: "Spinnenmütter",
+    houseflies: "Stubenfliegen",
+    fruitflies: "Fruchtfliegen",
+    greenbottles: "Schmeißfliegen",
     all: "Alle",
   },
   figures: "Figuren",
@@ -2187,6 +2209,10 @@ const GERMAN: Texts = {
     wasp: "Wespe",
     nest: "Wespennest",
     hornet: "Hornisse",
+    housefly: "Stubenfliege",
+    fruitfly: "Fruchtfliege",
+    greenbottle: "Schmeißfliege",
+    eggcluster: "Eipaket",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
     mother: "Spinnenmutter",
@@ -2278,6 +2304,14 @@ const GERMAN: Texts = {
       "Pumpt sich auf und wirft Stinkbomben auf Seven. Ihre Wolken bleiben. Noch tot hinterlässt sie eine große Wolke.",
     wasp: "Schwärmt um ihr Nest. Sie summt und jagt Seven dann im Bogen. Ein Haken zur Seite lässt sie vorbeifliegen.",
     nest: "Papier in Schichten. Alle paar Sekunden kriecht eine Wespe heraus. Zerstörst du es, werden seine Wespen rasend.",
+    housefly:
+      "Sie sieht deinen Kern in Zeitlupe und springt zur Seite. Danach ist sie außer Atem und kann nicht springen: Schieß sofort noch einmal. Auch beim Beinereiben sieht sie nichts. Blinkt und summt sie, rast sie auf dich zu.",
+    fruitfly:
+      "Eine allein ist nichts. Eine Wolke ist ein einziges Wesen, und ihre Form verrät ihren Angriff: Ein Pfeil schießt quer durchs Feld, ein Ring mit einer Lücke zieht sich zu, eine Welle fegt auf deiner Seite herunter. Ein Kern geht durch mehrere Fliegen.",
+    greenbottle:
+      "Ein dicker Bomber in glänzendem Grün. Sie überfliegt das Feld in einer Reihe und wirft Eipakete ab: Flieg in den Gassen dazwischen. Ist ihre Klappe offen, tut ihr ein Treffer doppelt so weh.",
+    eggcluster:
+      "Es fällt aus einer Schmeißfliege. Am Boden platzt es in drei Stücke, die nach oben fliegen. Schieß es in der Luft ab: Dann platzt es zwischen den Fliegen und trifft sie, nicht dich.",
     hornet:
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Lebenspunkte.",
     weaver:
@@ -2318,6 +2352,10 @@ const GERMAN: Texts = {
       "Eine Trägerin der Ameisenkönigin: eine Flugameise mit Panzer am Rand ihres Eichelhütchens. Ihr Panzer fängt den Großteil jedes Treffers ab. Berühre sie nicht. Mit weniger Trägern fliegt die Königin langsamer, und nach wenigen Sekunden kommt ein neuer Träger. Ohne Träger stürzt sie aus dem Bild und kommt kurz danach mit vier neuen von unten wieder.",
   },
   motionNames: {
+    land: "Landen",
+    rub: "Beine reiben",
+    winded: "Außer Atem",
+    bay: "Klappe öffnen",
     hover: "Schweben",
     fall: "Fallen",
     idle: "Bereit",

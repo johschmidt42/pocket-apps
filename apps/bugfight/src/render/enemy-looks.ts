@@ -62,6 +62,12 @@ import { ticksOf } from "../sim/enemy-helpers.ts";
 import { isDesperate, type Boss } from "../sim/boss.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
 import { hornet } from "../models/hornet.ts";
+import { housefly, HOUSEFLY_DEATH_SECONDS } from "../models/housefly.ts";
+import { fruitfly } from "../models/fruitfly.ts";
+import { greenbottle, GREENBOTTLE_DEATH_SECONDS } from "../models/greenbottle.ts";
+import { eggcluster } from "../models/eggcluster.ts";
+import { EGG_CLUSTER, GREENBOTTLE } from "../content/flies.ts";
+import { isCharging } from "../sim/houseflies.ts";
 import { mosquito } from "../models/mosquito.ts";
 import { peacock } from "../models/peacock.ts";
 import { processionary } from "../models/processionary.ts";
@@ -162,6 +168,11 @@ export type EnemyLook<K extends EnemyKindName> = {
   size?: (enemy: EnemyOf<K>) => number;
   /** Optional: how clear the figure is, from 0 to 1 (see `FigureView.fade`). Without it, 1. */
   opacity?: (enemy: EnemyOf<K>) => number;
+  /**
+   * Optional: true for a kind whose flies are so many that one view draws them all at once (the fruit flies,
+   * `fruitflies-view.ts`). `enemies-view.ts` leaves them out. Its figure is only for the gallery and the setup.
+   */
+  drawnTogether?: boolean;
   /** Optional: the length of its motion "death", if it is longer than `DEATH_SECONDS` in `enemies-view.ts`. */
   deathSeconds?: number;
 };
@@ -769,6 +780,100 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 16,
       colors: [new Color("#f2ac16"), new Color("#6a2817"), new Color("#e0b37a")],
+    },
+  },
+  housefly: {
+    figure: housefly,
+    motion: byState({
+      waiting: "hover",
+      flying: "hover",
+      hanging: "hover",
+      landing: "land",
+      rubbing: "rub",
+      jumping: "jump",
+      winded: "winded",
+      warning: "warn",
+      charging: "rush",
+      leaving: "rush",
+    }),
+    attackMotions: ["warn", "rush"],
+    input: null,
+    // It turns at once: its dashes are sharp.
+    seenFromAbove: (enemy) => ({
+      front: enemy,
+      atOnce: isCharging(enemy) || enemy.state === "flying" || enemy.state === "leaving",
+    }),
+    carrier: null,
+    lantern: null,
+    deathSeconds: HOUSEFLY_DEATH_SECONDS,
+    // Grey bits of its body and red bits of its eyes.
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#8b92a0"), new Color("#d2381f"), new Color("#e3edf2")],
+    },
+  },
+  fruitfly: {
+    figure: fruitfly,
+    motion: () => "hover",
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    drawnTogether: true,
+    // Only a few crumbs: many of them die at once.
+    splinters: {
+      ...SPLINTERS,
+      count: 4,
+      colors: [new Color("#f0bd62"), new Color("#d88f3c"), new Color("#e5231b")],
+      size: 4,
+      slowest: 60,
+      fastest: 240,
+      seconds: 0.4,
+    },
+  },
+  greenbottle: {
+    figure: greenbottle,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      turning: "hover",
+      running: "hover",
+      opening: "bay",
+    }),
+    attackMotions: ["bay"],
+    input: (enemy) => ({
+      ripe:
+        enemy.state === "opening" ? enemy.stateTicks / ticksOf(GREENBOTTLE.openSeconds * 0.6) : 0,
+    }),
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: enemy.state !== "turning" }),
+    carrier: null,
+    lantern: null,
+    deathSeconds: GREENBOTTLE_DEATH_SECONDS,
+    // Bits of its green shell. The wet splash comes when it pops (`fly-effects.ts`).
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#23a65c"), new Color("#b8d94a"), new Color("#0d6b58")],
+    },
+  },
+  eggcluster: {
+    figure: eggcluster,
+    motion: () => "fall",
+    attackMotions: [],
+    // It is ripe at the ground.
+    input: (enemy) => ({ ripe: clamp(1 - (enemy.y - EGG_CLUSTER.ground) / 330, 0, 1) }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Pale bits of eggs.
+    splinters: {
+      ...SPLINTERS,
+      count: 12,
+      colors: [new Color("#f6efd8"), new Color("#e3d5ae"), new Color("#ff8ab8")],
+      size: 7,
+      fastest: 380,
     },
   },
   weaver: {

@@ -18,6 +18,7 @@ import {
 } from "./enemies.ts";
 import type { EggThiefGroup } from "./egg-thieves.ts";
 import type { FloodGroup } from "./flood.ts";
+import type { FruitflyGroup, GreenbottleGroup, HouseflyGroup } from "./flies.ts";
 import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
@@ -103,6 +104,10 @@ export type Wave = {
   /** The nests and their wasps. */
   wasps?: WaspGroup;
   hornets?: HornetGroup;
+  /** The flies of the picnic (see `content/flies.ts`): the house flies, a cloud of fruit flies, the bombers. */
+  houseflies?: HouseflyGroup;
+  fruitflies?: FruitflyGroup;
+  greenbottles?: GreenbottleGroup;
   weavers?: WeaverGroup;
   /** The wasp spiders: webs as the ones of the orb weavers. */
   argiopes?: WeaverGroup;
@@ -174,6 +179,10 @@ export const GROUP_OF = {
   nest: "wasps",
   wasp: "wasps",
   hornet: "hornets",
+  housefly: "houseflies",
+  fruitfly: "fruitflies",
+  greenbottle: "greenbottles",
+  eggcluster: "greenbottles",
   weaver: "weavers",
   argiope: "argiopes",
   mother: "mothers",
@@ -430,6 +439,9 @@ export const ENEMY_CHOICES = [
   "weavers",
   "argiopes",
   "mothers",
+  "houseflies",
+  "fruitflies",
+  "greenbottles",
   "all",
 ] as const;
 
@@ -464,6 +476,9 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   weavers: ["weaver", "ant"],
   argiopes: ["argiope", "ant"],
   mothers: ["mother"],
+  houseflies: ["housefly"],
+  fruitflies: ["fruitfly"],
+  greenbottles: ["greenbottle"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -570,6 +585,12 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   },
   // Three spider mothers on their threads, each with her egg sac.
   mothers: { mothers: { count: 3 } },
+  // 8 house flies. Each one jumps aside from a stone, and then hangs without breath.
+  houseflies: { houseflies: { count: 8, top: 340 } },
+  // One cloud of 55 fruit flies. Its shape tells its attack.
+  fruitflies: { fruitflies: { count: 55, top: 190 } },
+  // 3 greenbottles in a line. They cross the field and drop egg clusters.
+  greenbottles: { greenbottles: { count: 3, top: 240 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its

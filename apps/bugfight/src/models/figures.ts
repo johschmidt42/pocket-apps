@@ -48,6 +48,10 @@ import { soldier } from "./soldier.ts";
 import { bigCaterpillar } from "./bigcaterpillar.ts";
 import type { Figure } from "./model.ts";
 import { hornet } from "./hornet.ts";
+import { housefly } from "./housefly.ts";
+import { fruitfly } from "./fruitfly.ts";
+import { greenbottle } from "./greenbottle.ts";
+import { eggcluster } from "./eggcluster.ts";
 import { mosquito } from "./mosquito.ts";
 import { nest } from "./nest.ts";
 import { scarab } from "./scarab.ts";
@@ -104,6 +108,10 @@ export const FIGURES: Figure[] = [
   wasp,
   nest,
   hornet,
+  housefly,
+  fruitfly,
+  greenbottle,
+  eggcluster,
   weaver,
   argiope,
   mother,

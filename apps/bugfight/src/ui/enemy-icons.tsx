@@ -781,6 +781,124 @@ const wasp = waspIcon({ dark: "#1c1a20", gold: "#ffc61a", legs: "#f0b21c", wings
 /** The hornet: gold and chestnut brown, with brown legs and wings. */
 const hornet = waspIcon({ dark: "#6a2817", gold: "#f2ac16", legs: "#b8642a", wings: "#a8652e" });
 
+/** The colors of a fly icon: the three flies of the picnic share the shape. `wide`: how fat its back part is. */
+type FlyColors = {
+  body: string;
+  back: string;
+  mark: string;
+  eyes: string;
+  legs: string;
+  wide: number;
+};
+
+/** A fly from above: huge red eyes, a short thick body and only two wings. */
+function flyIcon({ body, back, mark, eyes, legs, wide }: FlyColors, more: ReactNode = null) {
+  return (
+    <>
+      {both(
+        <>
+          {limb("M16.5 13.5 L10.5 10 L9.5 3.5", legs, 1.4)}
+          {limb("M15.5 18 L7.5 18.5 L3.5 23", legs, 1.4)}
+          {limb("M16 22 L9.5 28.5 L9 35", legs, 1.4)}
+        </>,
+      )}
+      <ellipse
+        cx="20"
+        cy="27.5"
+        rx={wide}
+        ry="9.5"
+        fill={back}
+        stroke={OUTLINE}
+        strokeWidth="1.7"
+      />
+      <path
+        d={`M${String(20 - wide * 0.82)} 25.5 Q20 28 ${String(20 + wide * 0.82)} 25.5 M${String(20 - wide * 0.72)} 31 Q20 33.5 ${String(20 + wide * 0.72)} 31`}
+        fill="none"
+        stroke={mark}
+        strokeWidth="1.8"
+      />
+      {more}
+      <circle cx="20" cy="17" r="6.3" fill={body} stroke={OUTLINE} strokeWidth="1.7" />
+      <path
+        d="M18.2 13.2 L18.2 21 M21.8 13.2 L21.8 21"
+        stroke={mark}
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      {both(
+        <>
+          <ellipse
+            cx="11.5"
+            cy="25.5"
+            rx="4"
+            ry="10"
+            transform="rotate(32 11.5 25.5)"
+            fill="#eaf3f5"
+            fillOpacity="0.78"
+            stroke={OUTLINE}
+            strokeWidth="1.2"
+          />
+          <ellipse
+            cx="15.4"
+            cy="8.6"
+            rx="4.4"
+            ry="5.2"
+            transform="rotate(16 15.4 8.6)"
+            fill={eyes}
+            stroke={OUTLINE}
+            strokeWidth="1.6"
+          />
+          <circle cx="14.4" cy="6.6" r="1.2" fill={EYE} />
+        </>,
+      )}
+    </>
+  );
+}
+
+/** The house fly: grey, with brick red eyes. */
+const housefly = flyIcon({
+  body: "#8b92a0",
+  back: "#b0a58e",
+  mark: "#3a3b42",
+  eyes: "#d2381f",
+  legs: "#4b4d5a",
+  wide: 7,
+});
+
+/** One fruit fly, small: honey brown with bright red eyes. */
+const tinyFly = flyIcon({
+  body: "#d88f3c",
+  back: "#f0bd62",
+  mark: "#6b3518",
+  eyes: "#e5231b",
+  legs: "#8a5526",
+  wide: 7,
+});
+
+/** A cloud of fruit flies: five of them, as an arrow. */
+const fruitflies = (
+  <>
+    <g transform="translate(12 -1) scale(0.42)">{tinyFly}</g>
+    <g transform="translate(2 10) scale(0.42)">{tinyFly}</g>
+    <g transform="translate(22 10) scale(0.42)">{tinyFly}</g>
+    <g transform="translate(-2 23) scale(0.42)">{tinyFly}</g>
+    <g transform="translate(26 23) scale(0.42)">{tinyFly}</g>
+  </>
+);
+
+/** The greenbottle: fat and shiny green, with a glowing egg cluster under its back part. */
+const greenbottle = flyIcon(
+  {
+    body: "#23a65c",
+    back: "#23a65c",
+    mark: "#c8e65a",
+    eyes: "#a3271f",
+    legs: "#2d4f4a",
+    wide: 9.5,
+  },
+  <circle cx="20" cy="36" r="3" fill="#ff2e88" stroke={OUTLINE} strokeWidth="1.3" />,
+);
+
 /** The orb weaver from above: a big round back part in rust brown with the dark leaf band and the pale cross. */
 const weaver = (
   <>
@@ -1036,6 +1154,9 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   weavers: weaver,
   argiopes: argiope,
   mothers: mother,
+  houseflies: housefly,
+  fruitflies,
+  greenbottles: greenbottle,
   all,
 };
 

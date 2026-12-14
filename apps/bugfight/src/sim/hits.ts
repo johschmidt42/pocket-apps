@@ -224,6 +224,11 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
     seed.finale = false;
     finaleBlast(state, seed, events);
   }
+  // A stone goes on through some tiny enemies (the fruit flies), before its core works.
+  if (seed.hit.length + 1 < simOf(enemy.kind).flimsy) {
+    seed.hit.push(enemy.id);
+    return [seed];
+  }
   // A solid thing stops each stone.
   if (simOf(enemy.kind).solid) return [];
   switch (seed.kind) {

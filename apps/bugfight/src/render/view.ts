@@ -14,6 +14,7 @@ import { createArmoryView, type Armory } from "./armory-view.ts";
 import { createWorkbenchView, type Workbench } from "./workbench-view.ts";
 import { createBeamView } from "./beam-view.ts";
 import { createFluffView } from "./fluff-view.ts";
+import { createFruitfliesView } from "./fruitflies-view.ts";
 import { createBurnsView } from "./burns-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
 import { createEffects } from "./effects.ts";
@@ -208,6 +209,7 @@ const SCENE_ORDER = [
   "stagMarks",
   "centipedeMarks",
   "enemies",
+  "fruitflies",
   "leaves",
   "falls",
   "lanterns",
@@ -276,6 +278,7 @@ const UPDATE_ORDER = allLayers([
   "stagMarks",
   "centipedeMarks",
   "enemies",
+  "fruitflies",
   "leaves",
   "falls",
   "lanterns",
@@ -331,6 +334,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const gas = createGasView();
   const beam = createBeamView();
   const fluffs = createFluffView();
+  const fruitflies = createFruitfliesView();
   const stink = createStinkView();
   const webs = createWebView();
   const threads = createThreadsView();
@@ -457,6 +461,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: enemies.reset,
       dispose: enemies.dispose,
+    },
+    fruitflies: {
+      object: fruitflies.object,
+      update: (state, moment) => {
+        fruitflies.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: fruitflies.reset,
+      dispose: fruitflies.dispose,
     },
     showcase: {
       object: showcase.object,
