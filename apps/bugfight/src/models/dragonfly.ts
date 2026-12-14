@@ -339,6 +339,14 @@ function asLarva(input: FigureInput, open: number, ...poses: Pose[]): Pose {
   );
 }
 
+/**
+ * A pose of the larva with the line of light on its back. It replaces the size 0 of `asLarva`: sizes of two poses
+ * multiply, thus a second size could not show the line.
+ */
+function withCrack(pose: Pose, wide: number, long: number): Pose {
+  return { ...pose, ...forLarva({ crack: { grow: [wide, long, 1] } }) };
+}
+
 /** Its face. */
 function look(input: FigureInput, mood: Mood): Pose {
   return face(input, mood, EYES);
@@ -548,18 +556,19 @@ function burst(input: FigureInput): Pose {
 function swell(input: FigureInput): Pose {
   const up = cryPart(input, DRAGONFLY.rageSeconds);
   const part = Math.min(input.motionTime / DRAGONFLY.rageSeconds, 1);
-  return addPoses(screech(input, up), forLarva({ crack: { grow: [0.3 * part, 0.6 * part, 1] } }));
+  return withCrack(screech(input, up), 0.3 * part, 0.6 * part);
 }
 
 /** It climbs on the lily pad, leg by leg, tired and heavy. */
 function climb(input: FigureInput): Pose {
   const { motionTime: t } = input;
   const part = ease(t / DRAGONFLY.hatch.climbSeconds);
-  return addPoses(
+  return withCrack(
     asLarva(input, 0, row(input, 2.6, 2.4), waggle(0.1 * wave(t, 2.4)), look(input, DAZED), {
       body: { turn: [0, 0, 0.07 * wave(t, 2.4)] },
     }),
-    forLarva({ crack: { grow: [0.3 + 0.2 * part, 0.6 + 0.2 * part, 1] } }),
+    0.3 + 0.2 * part,
+    0.6 + 0.2 * part,
   );
 }
 
@@ -568,13 +577,14 @@ function crack(input: FigureInput): Pose {
   const part = Math.min(input.motionTime / DRAGONFLY.hatch.crackSeconds, 1);
   const throb = Math.max(wave(input.motionTime, 2.4), 0) * part;
   const shake = wave(input.time, 21) * part * part;
-  return addPoses(
+  return withCrack(
     asLarva(input, 0, look(input, mixMood(DAZED, SURPRISED, part)), {
       body: { move: [1.5 * shake, 0, 0], turn: [0, 0, 0.03 * shake] },
       back: { grow: [1 + 0.16 * part + 0.07 * throb, 1 + 0.1 * part, 1.2] },
       belly: { grow: [1 - 0.12 * part, 1, 1] },
     }),
-    forLarva({ crack: { grow: [0.5 + 1.1 * part + 0.3 * throb, 0.8 + 0.5 * part, 1] } }),
+    0.5 + 1.1 * part + 0.3 * throb,
+    0.8 + 0.5 * part,
   );
 }
 
