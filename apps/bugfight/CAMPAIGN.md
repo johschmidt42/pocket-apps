@@ -84,7 +84,7 @@ The campaign goes from the earth up, and it ends at night in the garden, where i
 | Chapter 2 | Forest floor (`forest`)        | A stag beetle                           | Claude's choice, 2026-12-13             |
 | Chapter 3 | Picnic (`picnic`)              | The queen of the wasps, a giant wasp    | Decided                                 |
 | Chapter 4 | Pond (`pond`)                  | A giant mosquito                        | Decided                                 |
-| Chapter 5 | Vaulted cellar (`cellar`)      | A giant woodlouse                       | Proposal                                |
+| Chapter 5 | Vaulted cellar (`cellar`)      | The Iron Woodlouse                      | Claude's choice, 2026-12-14             |
 | Chapter 6 | Greenhouse (`greenhouse`)      | A praying mantis                        | Proposal                                |
 | Chapter 7 | Sunflower field (`sunflowers`) | A grasshopper                           | Proposal                                |
 | Chapter 8 | Cave (`cave`)                  | A giant spider                          | Decided                                 |
@@ -97,7 +97,7 @@ Ideas for each boss. Each boss fits its location and brings a mechanic of its ow
 - **A stag beetle** (chapter 2, built on 2026-12-13): it lives in dead wood. Its phases: first its large antlers, then its armor, its year rings and its flight, then it is angry. (An idea of 2026-11-30.)
 - **The queen of the wasps, a giant wasp** (chapter 3): the picnic attracts the wasps. The wasps and their nest are enemies of the game already.
 - **A giant mosquito** (chapter 4): it lives at the water of the pond. The mosquitoes and the malaria mosquitoes are enemies of the game already.
-- **A giant woodlouse** (chapter 5, proposal): it lives in the damp cellar (its German name is "Kellerassel", the woodlouse of the cellar). It rolls itself into a ball that cannot be hurt, rolls across the field, and opens again: then it is open to the shots.
+- **A giant woodlouse** (chapter 5, built on 2026-12-14): it lives in the damp cellar (its German name is "Kellerassel", the woodlouse of the cellar). It rolls itself into a ball, and its iron plates stop the stones. Its gaps open after a roll, in the light of a lamp, and when Seven sends its own young back at it.
 - **A praying mantis** (chapter 6, proposal): it lives in the warm greenhouse. It hides as a stem among the plants and strikes fast. It never holds Seven: the user does not want a loss of control.
 - **A grasshopper** (chapter 7, proposal): it jumps from flower to flower of the sunflower field and kicks.
 - **A giant spider** (chapter 8): the cave is full of spiders. The cocoons of the cave (a shot cocoon releases spiderlings) and the spider mothers fit this chapter.
@@ -309,7 +309,7 @@ Rules and numbers:
 - **The music:** three pieces for the levels, and one for each boss.
 - **The map:** chapter 3 turned over. The path goes along the top to the dragonfly in the left curve, back along the bottom to the Master Builder in the right curve, and then through the middle. The giant mosquito sits in the middle.
 
-## Chapter 5 (in work since 2026-12-14)
+## Chapter 5 (built on 2026-12-14)
 
 The vaulted cellar (`cellar`). The user after chapter 4: "Die Level machen brutal Spaß". He started this chapter on 2026-12-14 ("Ich bin gespannt!") and decided nothing in it: everything here is Claude's choice until he plays it.
 
@@ -332,6 +332,17 @@ The vaulted cellar (`cellar`). The user after chapter 4: "Die Level machen bruta
 14. "The Old Vault" ("Das alte Gewölbe"), six waves in `vault` with nearly all guests of the chapter: the longest level.
 15. Workshop 3.
 16. "The Iron Woodlouse" ("Die Eiserne Assel"): the boss fight with 5 phases, in `well`, on the round cover of the old well.
+
+Rules and numbers:
+
+- **New enemies:** the woodlouse, the cockroach, the cellar spider, the millipede, the meal moth and the silverfish. The house cricket and the death's-head hawkmoth come only in their hazard levels. See their sections in [DESIGN.md](DESIGN.md).
+- **The lamps** are in each level (`src/sim/lamps.ts`). They hang at other places in each form of the cellar. The Cockroach King has a lamp of his own, with a switch.
+- **Tougher enemies:** the known kinds have up to 3.4 times their life (`CHAPTER_5_TOUGHER`). The new kinds got their own life for this chapter.
+- **Balance** (2026-12-14, the bot): with the fire power 6, the third steps of the stones and the barrel, and the fan, it won all games of all 13 levels with a fight. The levels with waves take 60 to 110 seconds, the hazard levels 74 to 87, the Deathwatch about 75, the Cockroach King about 55 and the Iron Woodlouse about 100. With a weaker gun (the fire power 5, the second steps), it won too, in 70 to 150 seconds.
+- **A bug that the bot found:** a cockroach that got behind Seven stayed there for minutes: no stone reached it, and it did not attack. Now it runs out of the bottom and comes in again over him.
+- **The workshops** stand on a barrel (the stand "barrel"). Each of the four workshops has something new. See "What a workshop sells".
+- **The music:** three pieces for the levels (the cellar, the coal after the first workshop, the vault after the second), and one for each boss.
+- **The map:** as in chapter 1, but with one more row: along the top to the Deathwatch at the right, back through the middle to the Cockroach King at the left, and along the bottom to the Iron Woodlouse.
 
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
@@ -384,7 +395,7 @@ A hazard level makes the game less uniform. Seven dodges things, and sometimes h
 | Sunflower field | Falling seeds, a bird that pecks                 |
 | Garden at night | Moths around a lamp, a bat                       |
 | Autumn garden   | Falling chestnuts and acorns                     |
-| Vaulted cellar  | Dripping water, a mousetrap                      |
+| Vaulted cellar  | The mousetraps, the coal chute, the candles      |
 | Greenhouse      | The gardener sprays poison: clouds to dodge      |
 | Ant nest        | The nuptial flight, the honey chamber, the flood |
 | Forest floor    | The puffballs, the egg thieves, the ball rollers |
