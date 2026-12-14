@@ -6,6 +6,7 @@ import {
   Mesh,
   MeshBasicMaterial,
 } from "three";
+import { BOSS_DEATH } from "../content/boss-death.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { Burst } from "./particles.ts";
 import { LAYER } from "./stage.ts";
@@ -31,6 +32,8 @@ const RING = { seconds: 0.95, from: 14, to: 92 };
 /** A splash makes this many rings, one after the other. */
 const SPLASH_RINGS = 3;
 const SPLASH_GAP = 0.13;
+/** The rings where a dead boss sinks. */
+const DEATH_RINGS = 5;
 
 /** The arcs of a ring: their start and their length, in parts of a full turn, and their radius. */
 const ARCS = [
@@ -117,6 +120,11 @@ export function createWaterView(): WaterView {
     update(seconds, events) {
       for (const event of events) {
         if (event.type === "water-ring") start(event.x, event.y, event.size, 0);
+        // The dead Emperor Dragonfly falls into the water at the moment of the blast of the other bosses.
+        if (event.type === "enemy-died" && event.kind === "dragonfly") {
+          for (let index = 0; index < DEATH_RINGS; index++)
+            start(event.x, event.y, 4.4 - 0.5 * index, BOSS_DEATH.blastSeconds + index * 0.22);
+        }
         if (event.type !== "water-splash") continue;
         for (let index = 0; index < SPLASH_RINGS; index++) {
           start(event.x, event.y, event.size * (1.25 - 0.25 * index), index * SPLASH_GAP);

@@ -17,6 +17,7 @@ import type { SimEvent } from "../sim/events.ts";
 import { FIELD } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
 import type { GameState } from "../sim/state.ts";
+import { isDragonflyOpen, isLarva } from "../sim/dragonfly-body.ts";
 import { isStagOpen } from "../sim/stagbeetle.ts";
 import { weatherOf } from "../sim/weather.ts";
 import { rumbleOf } from "../sim/cavein.ts";
@@ -131,6 +132,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "puffball",
   "thief",
   "kernel",
+  // The two swimmers of the pond stay on the water.
+  "whirligig",
+  "strider",
 ]);
 
 /** True if the enemy flies with wings: then the player hears it in the swarm. */
@@ -246,6 +250,7 @@ const DUCKS: Partial<Record<SoundName, number>> = {
   bulletCry: 1.5,
   stagRoar: 1.8,
   centipedeRoar: 1.8,
+  dragonflyRoar: 1.8,
   caterpillarRage: 1.5,
   crackerRage: 1.5,
   queenRage: 1.5,
@@ -253,10 +258,12 @@ const DUCKS: Partial<Record<SoundName, number>> = {
   bulletRage: 1.3,
   stagRage: 1.5,
   centipedeRage: 1.5,
+  dragonflyRage: 1.5,
   cutterDeath: 2,
   bulletDeath: 2,
   stagDeath: 2,
   centipedeDeath: 2,
+  dragonflyDeath: 2,
   bossDied: 2.5,
   carriersDown: 1.5,
   sevenDied: 2,
@@ -286,6 +293,8 @@ const LASTING = [
   "musicMap",
   "musicFight",
   "musicPond",
+  "musicPondStorm",
+  "musicPondNight",
   "musicSunflowers",
   "musicAutumn",
   "musicGreenhouse",
@@ -311,6 +320,7 @@ const LASTING = [
   "musicBossFly",
   "musicBossHarvestman",
   "musicBossWasp",
+  "musicBossDragonfly",
   "musicRain",
   "ambGarden",
   "ambPond",
@@ -334,6 +344,7 @@ const LASTING = [
   "stormWind",
   "whirlLoop",
   "stagDrone",
+  "dragonflyWingLoop",
   "rollLoop",
   "centipedeTrail",
 ] as const;
@@ -387,16 +398,16 @@ const FIGHT_MUSIC = {
  * The variations of the music of a place, in their order: after each workshop of a chapter, the levels get the next one
  * (the user's wish, 2026-12-13). The last one stays for all later levels.
  */
-const FIGHT_VARIATIONS = {
+const FIGHT_VARIATIONS: Partial<Record<SceneName, readonly SoundName[]>> = {
   antnest: ["musicAntnestDeep", "musicAntnestAlarm"],
   forest: ["musicForestDeep", "musicForestWild"],
   picnic: ["musicPicnicDusk", "musicPicnicWasps"],
-} as const satisfies Partial<Record<SceneName, readonly SoundName[]>>;
+  pond: ["musicPondStorm", "musicPondNight"],
+};
 
 /** The piece of the fight at a place, in this variation. */
 function fightMusic(scene: SceneName, variation: number): SoundName {
-  const variations: readonly SoundName[] =
-    scene === "antnest" || scene === "forest" || scene === "picnic" ? FIGHT_VARIATIONS[scene] : [];
+  const variations: readonly SoundName[] = FIGHT_VARIATIONS[scene] ?? [];
   const pieces = [FIGHT_MUSIC[scene], ...variations];
   return pieces[Math.min(variation, pieces.length - 1)] ?? FIGHT_MUSIC[scene];
 }
@@ -413,6 +424,8 @@ const BOSS_MUSIC = {
   stagbeetle: "musicBossStag",
   flylord: "musicBossFly",
   waspqueen: "musicBossWasp",
+  // A stand-in: its own piece comes with the sounds of chapter 4.
+  dragonfly: "musicBossDragonfly",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /** In the last third of the phases of a boss, its music plays this many times as fast. */
@@ -486,6 +499,11 @@ function isDroning(enemy: GameState["enemies"][number]): boolean {
   return enemy.kind === "stagbeetle" && isStagOpen(enemy) && enemy.state !== "stuck";
 }
 
+/** True for the Emperor Dragonfly in the air: no larva, and no rest on a lily pad. */
+function isBuzzing(enemy: GameState["enemies"][number]): boolean {
+  return enemy.kind === "dragonfly" && !isLarva(enemy) && !isDragonflyOpen(enemy);
+}
+
 /** True for a giant centipede under the leaves: the player hears where it is. */
 function isBurrowing(enemy: GameState["enemies"][number]): boolean {
   return enemy.kind === "centipede" && (enemy.state === "hunting" || enemy.state === "lurking");
@@ -550,6 +568,8 @@ function levelsOf(
   if (state.enemies.some(isWhirling)) levels.set("whirlLoop", 1);
   // The stag beetle drones as long as his wing covers are open.
   if (state.enemies.some(isDroning)) levels.set("stagDrone", 1);
+  // The Emperor Dragonfly: four wings buzz as long as it stands in the air.
+  if (state.enemies.some(isBuzzing)) levels.set("dragonflyWingLoop", 1);
   // The giant centipede scratches under the leaves as long as it hunts there.
   if (state.enemies.some(isBurrowing)) levels.set("centipedeTrail", 1);
   // The balls of the ball rollers roll over the leaves.

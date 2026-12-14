@@ -9,21 +9,25 @@ import {
   Mesh,
   MeshBasicMaterial,
   NoColorSpace,
+  type Object3D,
   PlaneGeometry,
   RepeatWrapping,
   ShaderMaterial,
   Vector2,
+  Vector3,
 } from "three";
 import { FIELD } from "../sim/field.ts";
 import type { SceneForm, SceneName } from "../content/scenes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import type { SceneLights } from "./lights.ts";
-import { paintDot, type Painting } from "./paint-canvas.ts";
-import type { PaintLayer, SceneArt } from "./scene-art.ts";
+import { FULL, paintDot, type Painting } from "./paint-canvas.ts";
+import { SCENE_SCALE, type PaintLayer, type SceneArt, type Sway } from "./scene-art.ts";
 import { artOf } from "./scenes.ts";
 import { LAYER } from "./stage.ts";
 import { createFliersView } from "./fliers-view.ts";
 import { createSparksView } from "./sparks-view.ts";
+import { createFilmsView } from "./water-films-view.ts";
+import { createDriftersView, createFishView, createMarksView } from "./water-things-view.ts";
 import { createWorkersView } from "./workers-view.ts";
 import { wrap } from "./workers.ts";
 import { HAZE_OF, TO_LINEAR } from "./glsl.ts";
@@ -57,8 +61,7 @@ export type Background = {
   dispose: () => void;
 };
 
-/** The scene is a little larger than the field: thus the screen shake does not show its edge. */
-export const SCENE_SCALE = 1.05;
+export { SCENE_SCALE };
 
 /** The speed of the smallest dots of dust in field units per second. Larger dots are nearer and faster. */
 const DUST_SPEED = 70;
@@ -87,14 +90,26 @@ const VERTEX = `
 // Shows one painted layer. The layer repeats in the direction of the flight, and "scroll" moves it.
 // The picture has its colors multiplied by its alpha (as the canvas keeps them). Thus the soft edge
 // of a shape has no dark line. The shader divides, converts the color and multiplies again.
+// With SWAY, two waves that run in two directions bend the picture: "sway" is how far (in parts of the picture), "wave" is
+// the size of the field in waves and the turn of the waves now.
 const FRAGMENT = `
   uniform sampler2D map;
   uniform vec2 scroll;
   uniform float opacity;
+  #ifdef SWAY
+    uniform vec2 sway;
+    uniform vec3 wave;
+  #endif
   varying vec2 vUv;
   ${TO_LINEAR}
   void main() {
-    vec4 paint = texture2D(map, vec2(vUv.x, vUv.y * scroll.x + scroll.y));
+    vec2 at = vec2(vUv.x, vUv.y * scroll.x + scroll.y);
+    #ifdef SWAY
+      vec2 turn = vUv * wave.xy;
+      at.x += sway.x * (sin(turn.y + 0.35 * turn.x + wave.z) + 0.5 * sin(1.9 * turn.y - 0.8 * turn.x - 1.3 * wave.z));
+      at.y += sway.y * (sin(turn.x - 0.3 * turn.y - 0.9 * wave.z) + 0.5 * sin(1.7 * turn.x + 0.9 * turn.y + 1.2 * wave.z));
+    #endif
+    vec4 paint = texture2D(map, at);
     vec3 color = toLinear(paint.rgb / max(paint.a, 0.001));
     float alpha = paint.a * opacity;
     gl_FragColor = vec4(color * alpha, alpha);
@@ -135,6 +150,9 @@ export function streakOf(x: number, size: number, fast: number): { wide: number;
   return { wide: size * stays * (1 - 0.8 * fast), high: size * stays * (1 + 7 * fast) };
 }
 
+/** The waves of a sway run at 1, 1.3, 0.9 and 1.2 times its pace: after ten turns, all of them start again. */
+const SWAY_TURNS = 10;
+
 /** How a layer shows and moves. */
 type LayerLook = {
   /** The distance from the camera, see `LAYER`. */
@@ -146,6 +164,8 @@ type LayerLook = {
   opacity: number;
   /** In a rush, it goes so many times as far as the table. */
   rush: number;
+  /** How it sways under moving water or in the wind, if it does. */
+  sway?: Sway | undefined;
 };
 
 /** One layer of a scene: its painter and how it shows and moves. */
@@ -188,9 +208,9 @@ const BLUR_LOOK: LayerLook = {
  */
 function layersOf(art: SceneArt): LayerArt[] {
   return [
-    { paint: art.ground.paint, look: groundLook(art.ground.speed) },
-    { paint: art.plants.paint, look: plantsLook(art.plants.speed) },
-    { paint: art.near, look: NEAR_LOOK },
+    { paint: art.ground.paint, look: { ...groundLook(art.ground.speed), sway: art.water?.ground } },
+    { paint: art.plants.paint, look: { ...plantsLook(art.plants.speed), sway: art.water?.plants } },
+    { paint: art.near, look: { ...NEAR_LOOK, sway: art.water?.near } },
     { paint: art.blur, look: BLUR_LOOK },
   ];
 }
@@ -199,8 +219,19 @@ type Layer = {
   mesh: Mesh;
   tile: number;
   move: (time: number, rush: Rush) => void;
+  /** Moves its sway on. `time` is the time of the scene in seconds. */
+  swing: (time: number) => void;
   dispose: () => void;
 };
+
+/** The values of the shader for a sway: how far, and the waves over the field (their turn is the last value). */
+function swayUniforms(sway: Sway, tile: number) {
+  const waves = FULL / sway.length;
+  return {
+    sway: { value: new Vector2(sway.x / FIELD.width, sway.y / tile) },
+    wave: { value: new Vector3(FIELD.width * waves, FIELD.height * waves, 0) },
+  };
+}
 
 function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometry): Layer {
   const texture = new CanvasTexture(painting.canvas);
@@ -214,16 +245,19 @@ function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometr
   texture.minFilter = LinearFilter;
   // x: the part of the tile that the field shows. y: how far the layer moved, in tiles.
   const scroll = new Vector2(FIELD.height / painting.tile, 0);
+  const swaying = look.sway === undefined ? null : swayUniforms(look.sway, painting.tile);
   const material = new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     transparent: look.transparent,
     premultipliedAlpha: true,
     depthWrite: !look.transparent,
+    defines: swaying === null ? {} : { SWAY: "" },
     uniforms: {
       map: { value: texture },
       scroll: { value: scroll },
       opacity: { value: look.opacity },
+      ...swaying,
     },
   });
   const mesh = new Mesh(geometry, material);
@@ -241,11 +275,53 @@ function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometr
       mesh.visible = stays > 0;
       material.uniforms.opacity = { value: look.opacity * stays };
     },
+    swing(time) {
+      if (swaying === null || look.sway === undefined) return;
+      swaying.wave.value.z = ((time / look.sway.seconds) % SWAY_TURNS) * FULL;
+    },
     dispose() {
       texture.dispose();
       material.dispose();
     },
   };
+}
+
+/** A moving part of the water, and the speed of the layer that it goes with. */
+type WaterPart = {
+  object: Object3D;
+  speed: number;
+  update: (time: number, way: number) => void;
+  dispose: () => void;
+};
+
+/** The moving water of a scene (`SceneArt.water`): its fish, its films, the marks on it and what drifts on it. */
+function createWater(art: SceneArt, seed: number): WaterPart[] {
+  const { water } = art;
+  if (water === undefined) return [];
+  const parts: WaterPart[] = [];
+  // Each part has its own random numbers: a change of one does not change the others.
+  if (water.films !== undefined) {
+    parts.push({
+      ...createFilmsView(water.films, cosmeticRandom(seed + 2)),
+      speed: art.ground.speed,
+    });
+  }
+  if (water.fish !== undefined) {
+    parts.push({ ...createFishView(cosmeticRandom(seed + 3), water.fish), speed: 0 });
+  }
+  if (water.marks !== undefined) {
+    parts.push({
+      ...createMarksView(cosmeticRandom(seed + 4), water.marks),
+      speed: art.plants.speed,
+    });
+  }
+  if (water.drifters !== undefined) {
+    parts.push({
+      ...createDriftersView(cosmeticRandom(seed + 5), water.drifters),
+      speed: art.plants.speed,
+    });
+  }
+  return parts;
 }
 
 /**
@@ -322,6 +398,8 @@ export function createBackground(
   const sparks =
     art.sparks === undefined ? null : createSparksView(cosmeticRandom(seed + 1), art.sparks);
   if (sparks !== null) object.add(sparks.object);
+  const water = createWater(art, seed);
+  for (const part of water) object.add(part.object);
   const matrix = new Matrix4();
   let time = 0;
   let travel = 0;
@@ -345,11 +423,15 @@ export function createBackground(
       time += seconds;
       travel += seconds * pace;
       sparks?.update(time);
-      for (const layer of layers) layer.move(travel, rush);
+      for (const layer of layers) {
+        layer.move(travel, rush);
+        layer.swing(time);
+      }
       // The walkers and the fliers are on the table and over it: it takes them along.
       const along = rush.way / SCENE_SCALE / art.ground.speed;
       workers?.update(time, travel + along);
       fliers?.update(time, travel + along);
+      for (const part of water) part.update(time, (travel + along) * part.speed);
       const bottom = -FIELD.height / 2 - 40;
       const drift = Math.max(pace, DUST_LEAST);
       for (const dot of dots) {
@@ -368,6 +450,7 @@ export function createBackground(
       workers?.dispose();
       fliers?.dispose();
       sparks?.dispose();
+      for (const part of water) part.dispose();
       geometry.dispose();
       hazeMaterial.dispose();
       dotTexture.dispose();

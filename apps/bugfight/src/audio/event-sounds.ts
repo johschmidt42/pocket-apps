@@ -137,6 +137,21 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The surface of the pond: something dives or comes up, or steps on it.
   "water-splash": "raindropSplash",
   "water-ring": "raindropSplash",
+  // The hunters under the pond. Until they have their own sounds, they play sounds that fit.
+  "beetle-bubbles": "beetleBubbles",
+  "beetle-leap": "beetleLeap",
+  "beetle-gasp": "beetleGasp",
+  "scorpion-found": "scorpionFound",
+  "scorpion-raise": "scorpionRaise",
+  "scorpion-strike": "scorpionStrike",
+  "drift-leaf-torn": "driftLeafTorn",
+  // The swimmers of the pond. They get their own sounds later: a whirl that winds up, its throw, the dive of many
+  // beetles, the knock of a water strider, a spout.
+  "whirligig-spin": "whirligigSpin",
+  "whirligig-throw": "whirligigThrow",
+  "whirligig-dive": "whirligigDive",
+  "strider-tap": "striderTap",
+  spout: "spout",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
   // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
   "pan-rattle": "panRattle",
@@ -234,6 +249,26 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "flylord-collar": "flylordCollar",
   "flylord-knock": "flylordKnock",
   "flylord-hatch": "pupaHatch",
+  // The Emperor Dragonfly: some smaller sounds are of other insects.
+  "dragonfly-dive": "raindropSplash",
+  "dragonfly-bubble": "eggDrop",
+  "dragonfly-boil": "dragonflyBoil",
+  "dragonfly-surge": "dragonflySurge",
+  "dragonfly-mask": "dragonflyMask",
+  "dragonfly-clack": "dragonflyClack",
+  "dragonfly-jet": "dragonflyJet",
+  "dragonfly-crack": "roofCrack",
+  "dragonfly-hatch": "dragonflyHatch",
+  "dragonfly-unfold": "dragonflyUnfold",
+  "dragonfly-lock": "dragonflyLock",
+  "dragonfly-strike": "dragonflyStrike",
+  "dragonfly-dart": "hoverDart",
+  "dragonfly-perch": "leapLand",
+  "dragonfly-fan": "bossSpit",
+  "dragonfly-wind": "dragonflyWind",
+  "dragonfly-beat": "bossSwing",
+  "dragonfly-skin-hit": "hitPaper",
+  "dragonfly-skin-torn": "silkTorn",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -305,6 +340,10 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   fruitfly: "mosquito",
   greenbottle: "sac",
   eggcluster: "sac",
+  divingbeetle: "shell",
+  waterscorpion: "shell",
+  whirligig: "shell",
+  strider: "spider",
   bottle: "shell",
   chaser: "wasp",
   mosquito: "mosquito",
@@ -377,6 +416,9 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   // The thin skin of a puffball tears. Its burst has its own event ("puff-burst").
   puffball: "hitPaper",
   thief: "deathThief",
+  // The swimmers of the pond.
+  whirligig: "deathWhirligig",
+  strider: "deathStrider",
   // The guests of the picnic.
   hoverfly: "deathHoverfly",
   housefly: "deathHousefly",
@@ -413,6 +455,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   centipede: "centipedeDeath",
   harvestman: "harvestmanDeath",
   flylord: "flylordDeath",
+  dragonfly: "dragonflyDeath",
 };
 
 /** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
@@ -427,6 +470,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   flylord: "flylordRoar",
   stagbeetle: "stagRoar",
   waspqueen: "waspQueenRoar",
+  dragonfly: "dragonflyRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -441,6 +485,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   flylord: "flylordRage",
   stagbeetle: "stagRage",
   waspqueen: "waspQueenRage",
+  dragonfly: "dragonflyRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
@@ -502,6 +547,9 @@ export function soundFor(event: SimEvent): SoundName {
     return BOSS_ROARS[event.boss];
   if (event.type === "boss-rage" && isOneOf(BOSS_CHOICES, event.boss))
     return BOSS_RAGES[event.boss];
+  // The last water strider sends a wave; a large spout throws drops.
+  if (event.type === "strider-tap" && event.hurts) return "striderWave";
+  if (event.type === "spout" && event.size > 1) return "spoutLarge";
   return EVENT_SOUNDS[event.type];
 }
 
@@ -520,6 +568,7 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   bulletDeath: ["bossHit", "enemyDied"],
   stagDeath: ["bossHit", "enemyDied"],
   centipedeDeath: ["bossHit", "enemyDied"],
+  dragonflyDeath: ["bossHit", "enemyDied"],
   harvestmanDeath: ["bossHit", "enemyDied"],
   flylordDeath: ["bossHit", "enemyDied"],
   waspQueenDeath: ["bossHit", "enemyDied"],
