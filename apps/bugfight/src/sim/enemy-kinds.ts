@@ -260,6 +260,22 @@ import {
   moveGreenbottle,
 } from "./greenbottles.ts";
 import { clusterLine, eggclusterDied, isOnGround, moveEggcluster } from "./egg-clusters.ts";
+import {
+  addKernels,
+  firstPopcornAttack,
+  kernelBodyOf,
+  kernelDied,
+  kernelsFly,
+  moveKernel,
+  kernelHeight,
+} from "./popcorn.ts";
+import {
+  addFlies,
+  firstSwatterAttack,
+  lazyFlyDied,
+  moveLazyFly,
+  swatterSwings,
+} from "./swatter.ts";
 import { addRafts, firstFloodAttack, floodFlows, moveRaft, raftDied } from "./flood.ts";
 import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
 import {
@@ -1496,6 +1512,34 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: () => CHASER.radius + 45,
     botWeapon: () => "own",
   },
+  // A lazy fly of the picnic (see `swatter.ts`). Its kind brings the whole level: the flies and the strokes of the fly
+  // swatter. It does Seven no harm: only the swatter does.
+  lazyfly: {
+    ...PLAIN,
+    add: addFlies,
+    move: moveLazyFly,
+    startAttacks: swatterSwings,
+    onDeath: lazyFlyDied,
+    harmless: () => true,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // A hot kernel of corn (see `popcorn.ts`). Its kind brings the whole level: the kernels, their bursts and the muffins.
+  kernel: {
+    ...PLAIN,
+    add: addKernels,
+    move: moveKernel,
+    startAttacks: kernelsFly,
+    onDeath: kernelDied,
+    hidden: (kernel) => kernelHeight(kernel) > 0,
+    // A web of silk does not hold a glowing kernel: it must land.
+    silkProof: () => true,
+    lootless: true,
+    bodyRadius: (kernel) => kernelBodyOf(kernel.size).radius,
+    targetRadius: (kernel) => kernelBodyOf(kernel.size).target,
+    botKeep: (kernel) => kernelBodyOf(kernel.size).radius + 50,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -1570,5 +1614,7 @@ export function firstAttacks(): Attacks {
     thief: firstThiefAttack(),
     roller: firstRollAttack(),
     bottle: firstBottleRun(),
+    lazyfly: firstSwatterAttack(),
+    kernel: firstPopcornAttack(),
   };
 }

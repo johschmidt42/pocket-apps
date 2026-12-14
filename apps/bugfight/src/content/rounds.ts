@@ -343,6 +343,8 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     eggThieves: wave.eggThieves,
     rollers: wave.rollers,
     bottles: wave.bottles,
+    swatter: wave.swatter,
+    popcorn: wave.popcorn,
   };
   return withoutEmpty(scaledWave);
 }

@@ -4,6 +4,8 @@ import type { BoostKind, DropKind } from "../content/drops.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { PuffSize } from "../content/puffballs.ts";
 import type { SwarmAttack } from "../content/flies.ts";
+import type { KernelSize } from "../content/popcorn.ts";
+import type { SwatTool } from "../content/swatter.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
 
@@ -326,7 +328,33 @@ export type SimEvent =
   | { type: "chaser-buzz"; x: number; y: number }
   | { type: "chaser-dash"; x: number; y: number }
   /** A wasp of the chase flew into the thing `id`. */
-  | { type: "chaser-crash"; id: number; x: number; y: number };
+  | { type: "chaser-crash"; id: number; x: number; y: number }
+  /** The shadow of the fly swatter stops: the mark. */
+  | { type: "swat-mark"; x: number; y: number }
+  /** The fly swatter or the newspaper slams down. `last`: the stroke that breaks the swatter. */
+  | { type: "swat-slam"; x: number; y: number; tool: SwatTool; last: boolean }
+  /** The fly swatter starts its sweep through the field. */
+  | { type: "swat-sweep"; x: number; y: number }
+  /** The last stroke breaks the fly swatter. */
+  | { type: "swat-broken"; x: number; y: number }
+  /** The swatter squashed a fly: its number in this stroke. */
+  | { type: "fly-squashed"; id: number; x: number; y: number; count: number }
+  /** The pan of the popcorn rattles: a round of kernels comes. */
+  | { type: "pan-rattle"; x: number; y: number }
+  /** A kernel jumps out of the pan. */
+  | { type: "kernel-jump"; x: number; y: number }
+  /** A kernel splits in the air. */
+  | { type: "kernel-split"; x: number; y: number }
+  /** A kernel pops: its number in the chain, from 1. */
+  | { type: "kernel-pop"; x: number; y: number; size: KernelSize; number: number }
+  /** A chain of kernels is a big one now (`POPCORN.bigChain`). */
+  | { type: "big-chain"; x: number; y: number }
+  /** A kernel burns a muffin. */
+  | { type: "muffin-burnt"; x: number; y: number }
+  /** A kernel goes out on the cloth. */
+  | { type: "kernel-out"; x: number; y: number }
+  /** At the end, a fresh muffin gives its pollen. */
+  | { type: "muffin-saved"; x: number; y: number };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

@@ -6,6 +6,8 @@ import { RAFT } from "./flood.ts";
 import { PUFFBALL } from "./puffballs.ts";
 import { ROLL_BALL, ROLLER } from "./rollers.ts";
 import { BOTTLE, CHASER } from "./bottles.ts";
+import { KERNEL } from "./popcorn.ts";
+import { LAZY_FLY } from "./swatter.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
 import { CENTIPEDE, CENTIPEDE_SEGMENT } from "./centipede.ts";
@@ -73,6 +75,8 @@ export const ENEMY_KINDS = [
   "rollball",
   "bottle",
   "chaser",
+  "lazyfly",
+  "kernel",
   "seedcracker",
   "bigseed",
   "giantcutter",
@@ -2791,6 +2795,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   rollball: ROLL_BALL,
   bottle: BOTTLE,
   chaser: CHASER,
+  lazyfly: LAZY_FLY,
+  kernel: KERNEL,
 };
 
 /** The size and the hit points of a kind of enemy. */

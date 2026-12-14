@@ -166,10 +166,12 @@ describe("the options in the address", () => {
     expect(readOptions("?scene=picnic")).toMatchObject({ scene: "picnic" });
     expect(readOptions("?scene=cave")).toMatchObject({ scene: "cave" });
     expect(readOptions("?scene=forest")).toMatchObject({ scene: "forest" });
-    expect(readOptions("?hazard=bottles")).toMatchObject({ hazard: "bottles" });
-    expect(readOptions("?hazard=lava")).not.toHaveProperty("hazard");
     expect(readOptions("?hide_ui=true")).toMatchObject({ hideUi: true });
     expect(readOptions("?boss=bigcaterpillar")).toMatchObject({ boss: "bigcaterpillar" });
+    expect(readOptions("?hazard=popcorn")).toMatchObject({ hazard: "popcorn" });
+    expect(readOptions("?hazard=lava")).not.toHaveProperty("hazard");
+    // The rain has no wave of its own: its level says how long it is.
+    expect(readOptions("?hazard=rain").hazard).toBeUndefined();
     expect(readOptions("?boss=dragon")).not.toHaveProperty("boss");
     expect(readOptions("?core=split")).toMatchObject({ core: "split" });
     expect(readOptions("?core=pierce")).toMatchObject({ core: "pierce" });
@@ -413,6 +415,14 @@ describe("the game", () => {
     const { game } = setup({ boss: "bigcaterpillar" });
     expect(game.info().round).toMatchObject({ fight: "boss", boss: "bigcaterpillar" });
     expect(game.info().hud.boss).toBeNull();
+  });
+
+  it("plays a hazard of the campaign in the free play with the option `hazard`", async () => {
+    const { game, view } = setup({ hazard: "popcorn" });
+    game.start();
+    await vi.waitFor(() => {
+      expect(view.update.mock.lastCall?.[0].wave.popcorn?.rattles).toHaveLength(5);
+    });
   });
 
   it("lets the player build the round on the setup screen, and keeps it for the next game", async () => {

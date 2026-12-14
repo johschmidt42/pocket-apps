@@ -426,6 +426,36 @@ The third hazard level of chapter 2. Claude's idea, after the arcade game "Donke
 - **In its run from the top edge, a ball is hard to push** (12 % of a push) until it is a good way into the field; the finale waits until its last row is in. Else a player with a strong weapon pushed the balls back half behind the progress bar, and nobody saw the strike.
 - **The sounds:** see "The ball rollers" in `sound-library/README.md`. The balls rumble over the leaves as long as one is there.
 
+### The fly swatter (built on 2026-12-14)
+
+The first hazard level of chapter 3, on the blanket of the picnic ("Die Fliegenklatsche", the hazard `swatter`). The numbers are in `src/content/swatter.ts`, the logic is in `src/sim/swatter.ts`.
+
+- **The idea:** a person hits at the flies, and Seven is in the middle of them. The rule for the player: get out of the shadow. The clever player leads the shadow over the flies.
+- **The real animal:** a house fly feels the wind of a flat hand and is gone in a tenth of a second. A swatter has holes, so that the air goes through it. The lazy flies here ate too much cake.
+- **A stroke:** the large, soft shadow of the swatter follows Seven with a delay. It stops and gets small, sharp and dark, with a pink rim: the mark. After 0.55 to 1.15 seconds the swatter slams down. It hurts for 0.08 seconds.
+- **The round hole:** the head (350 x 390 units) has one large hole (radius 74) with a pale blue light. Seven is safe in it. This is the quick way out in the fast part of the level.
+- **The lazy flies** (the kind `lazyfly`, 26 hit points): 50 flies come in 11 groups and sit on five pieces of food. They do Seven no harm. A stroke also scares the flies beside it: they fly to another food.
+- **The order:** 20 strokes in 57 seconds. The first one hits the flies, far from Seven: it tells the rule without words. New moves: two slams in a row (18 s), a sweep out of the side with a lane of arrows (22 s), a rolled-up newspaper with three strokes and no hole (36 s), a red and a green swatter in turn (44 s). The last stroke has a larger head and a longer mark, and it breaks the swatter. The person pulls back only the handle, and a fly sits down on the broken head.
+- **Mercy:** after a stroke that hit Seven, the next one goes to the flies.
+- **The pollen:** 90 in all. A shot fly gives 1 grain. A squashed fly gives 2, and each further one of the same stroke 1 more, up to 4. Each fly that still comes keeps 1 grain.
+- **The bot** (fire power 2 to 4) wins in 60 seconds and loses no spot. It squashes 15 to 27 flies, and 84 to 90 grains fall. A player who does nothing loses his 7 spots after 57 seconds.
+- **The sounds** are of other enemies until the hazard gets its own (`src/audio/event-sounds.ts`).
+
+### The popcorn (built on 2026-12-14)
+
+The second hazard level of chapter 3, at the grill of the picnic ("Popcorn!", the hazard `popcorn`), after the arcade game "Missile Command". The numbers are in `src/content/popcorn.ts`, the logic is in `src/sim/popcorn.ts`.
+
+- **The idea:** hot kernels of corn jump out of a pan and fall to five muffins. Seven guards the muffins. A shot kernel pops, and its burst pops the kernels near it: a chain.
+- **The real thing:** a kernel of corn has a drop of water in its hard shell. At 180 degrees, the steam breaks the shell, and the starch foams up to 40 times its size.
+- **The kernels** (the kind `kernel`) glow dark red and leave smoke: golden things are pollen. A small one needs one stone. One with seams blinks and splits into three in the middle of its way. A big one with a black crust has 100 hit points, the giant one with a face has 400. A kernel that touches Seven costs a spot and pops on him.
+- **The jump:** in the first 20 % of its way, a kernel is high over the cloth, and no weapon reaches it. Without this, Seven stood under the pan and popped each kernel at once.
+- **The bursts:** the orange rim shows the reach (105 units for a small kernel, 130 for one with seams, 190 for a big one). The burst of the giant kernel reaches all kernels in the field. A number shows the length of the chain. From 6 kernels on, the words "Chain reaction!" show.
+- **The muffins:** a pink ring closes around a muffin while a kernel falls to it. A hit burns the muffin: it is black and smokes. The next kernels take the nearest fresh muffin. The level is not lost without muffins. At the end, each fresh muffin gets a crown of popcorn and gives its pollen.
+- **The order:** five rounds in 64 seconds: single kernels; the first bunch and the first one that splits; two bunches and a big one; a fast round; the finale with the giant kernel. The pan rattles before each round.
+- **The pollen:** 90 in all: 9 in each muffin, and 1 for each kernel of a chain after its first one. The chains cannot take the grains of the fresh muffins.
+- **The bot** wins in 70 seconds and loses no spot. With the fire power 2 or 3, it loses 1 muffin and 72 to 75 grains fall. With the fire power 4, it saves all muffins and 83 to 89 grains fall. Its longest chain has 7 to 16 kernels. A player who does nothing loses all muffins, and his 7 spots after 64 seconds. A player who only shoots from his first place loses 4 muffins.
+- **The sounds** are of other enemies until the hazard gets its own.
+
 ### The crumbling roof (built in version 51.0)
 
 The user's wish after the first play of chapter 1 (2026-12-08): a level that is not only waves and not only clods, but a mix. (Some clods fell in the last phase of the queen too: the user wanted more ants there instead, 2026-12-08.) The falls came first in the cave-in (see above). The numbers are in `ROOF`, `CAVEIN` and `CLOD` in `src/content/enemies.ts`, the logic is in `src/sim/cavein.ts`.

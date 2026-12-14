@@ -39,6 +39,10 @@ import { roller, ROLLER_DEATH_SECONDS } from "../models/roller.ts";
 import { ROLL_PICTURES, rollBall } from "../models/rollball.ts";
 import { ROLL_BALL, ROLLERS } from "../content/rollers.ts";
 import { rollBodyOf } from "../sim/rollers.ts";
+import { lazyfly } from "../models/lazyfly.ts";
+import { kernel } from "../models/kernel.ts";
+import { KERNEL, KERNEL_SIZES } from "../content/popcorn.ts";
+import { isSplitting, kernelBodyOf, kernelHeight } from "../sim/popcorn.ts";
 import { anglesOf } from "../sim/roll-turn.ts";
 import { thiefWarning } from "../sim/egg-thieves.ts";
 import { PUFFBALL } from "../content/puffballs.ts";
@@ -1944,6 +1948,48 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     size: (ball) => rollBodyOf(ball.size).radius / ROLL_BALL.radius,
     // It never breaks. The list needs its crumbs.
     splinters: { ...SPLINTERS, colors: [new Color("#8a6040"), new Color("#5c3d28")] },
+  },
+  // A lazy fly turns with its way. On the food, it sits under the flies in the air. `swatter-view.ts` draws a squashed one.
+  lazyfly: {
+    figure: lazyfly,
+    motion: byState({ flying: "fly", sitting: "sit", leaving: "leave" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
+    carrier: null,
+    lantern: null,
+    depth: (enemy) => (enemy.state === "sitting" ? -20 : 0),
+    // Its belly, its wings, and the cream that it ate.
+    splinters: {
+      ...SPLINTERS,
+      count: 13,
+      colors: [new Color("#5f7396"), new Color("#dfeaf2"), new Color("#fff6e4")],
+      size: 6,
+    },
+  },
+  // A hot kernel of corn. `popcorn-view.ts` draws its glow, its smoke and the popcorn that it pops into.
+  kernel: {
+    figure: kernel,
+    motion: () => "fly",
+    attackMotions: [],
+    input: (enemy) => ({
+      earth: KERNEL_SIZES.indexOf(enemy.size),
+      ripe: isSplitting(enemy) ? 1 : 0,
+      wear: 1 - enemy.hitPoints / kernelBodyOf(enemy.size).hitPoints,
+    }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Scraps of its red shell.
+    splinters: {
+      ...SPLINTERS,
+      count: 6,
+      colors: [new Color("#b5351b"), new Color("#e8622a"), new Color("#4a1a12")],
+      size: 5,
+    },
+    // It jumps up to the camera out of the pan.
+    size: (enemy) =>
+      (kernelBodyOf(enemy.size).radius / KERNEL.radius) * (1 + 0.8 * kernelHeight(enemy)),
   },
 };
 

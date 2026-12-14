@@ -25,6 +25,8 @@ import type { RollSize } from "../content/rollers.ts";
 import type { SwarmAttack, SwarmShape } from "../content/flies.ts";
 import type { BottleThing } from "../content/bottles.ts";
 import type { Course } from "./bottle-course.ts";
+import type { Swat } from "../content/swatter.ts";
+import type { KernelSize } from "../content/popcorn.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
 import type { Countdown, Point, RowAttack } from "./enemy-helpers.ts";
@@ -2403,6 +2405,85 @@ export type Eggcluster = EnemyBase & {
 
 /** The burst of an egg cluster that Seven shot: it hurts the enemies near it, after `ticks`. */
 export type EggBurst = { x: number; y: number; ticks: number };
+/**
+ * A lazy fly of the picnic: it sits on the food, and the fly swatter hits it. See `SWATTER` in `content/swatter.ts` and
+ * `swatter.ts`. `aimX` and `aimY` are the direction of its head.
+ */
+export type LazyFly = EnemyBase & {
+  kind: "lazyfly";
+  /** - "flying": to its place on a food. - "sitting": it sits there. - "leaving": it flies away at the end. */
+  state: "flying" | "sitting" | "leaving";
+  aimX: number;
+  aimY: number;
+  /** The number of its food, and its place there. */
+  food: number;
+  seatX: number;
+  seatY: number;
+  /** It sits for this number of ticks. */
+  sitTicks: number;
+};
+
+/** A stroke of the fly swatter or the newspaper over the field. It is no enemy. */
+export type SwatNow = {
+  /** Its number in the list of the level. */
+  index: number;
+  swat: Swat;
+  /** The place of the flies that it wants, if it does not want Seven. */
+  aim: Point;
+  /** The middle of the head. */
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /**
+   * - "follow": only its shadow moves over the cloth. - "lock": the shadow stands still and gets dark: the mark.
+   * - "down": it hit, and it lies on the cloth. - "lift": it goes up again. - "sweep": it goes through the field.
+   */
+  phase: "follow" | "lock" | "down" | "lift" | "sweep";
+  /** The ticks since the phase began. */
+  ticks: number;
+  /** The flies that it squashed. */
+  hits: number;
+};
+
+/**
+ * A hot kernel of corn that flies out of the pan to a muffin. See `POPCORN` in `content/popcorn.ts` and `popcorn.ts`. Its
+ * way is a curve with one bend.
+ */
+export type Kernel = EnemyBase & {
+  kind: "kernel";
+  state: "flying";
+  size: KernelSize;
+  from: Point;
+  bend: Point;
+  goal: Point;
+  /** The number of the muffin to which it falls. Null: to Seven, or to the cloth. */
+  muffin: number | null;
+  /** The part of its flight that is over, from 0 to 1, and the length of the flight. */
+  way: number;
+  flyTicks: number;
+  /** The chain of the burst that popped it. Null: a weapon popped it, and it starts a new chain. */
+  chain: PopChain | null;
+};
+
+/** A chain of kernels that pop each other: the number of its kernels so far. */
+export type PopChain = { id: number; length: number };
+
+/** The burst of a popped kernel: it grows and pops the kernels in its reach. */
+export type PopBurst = {
+  x: number;
+  y: number;
+  size: KernelSize;
+  chain: PopChain;
+  /** The number of its kernel in the chain, from 1. */
+  number: number;
+  ticks: number;
+  /** The ids of the kernels that it reached already. */
+  hit: number[];
+};
+
+/** A muffin: fresh, burnt by a kernel, or saved: at the end, it gave its pollen. */
+export type Muffin = "fresh" | "burnt" | "saved";
 
 export type Enemy =
   | Ant
@@ -2460,6 +2541,8 @@ export type Enemy =
   | RollBall
   | Bottle
   | Chaser
+  | LazyFly
+  | Kernel
   | SeedCracker
   | BigSeed
   | GiantCutter
@@ -2567,6 +2650,31 @@ export type Attacks = {
     helped: boolean;
     stoodTicks: number;
     dashTicks: number;
+  };
+  /**
+   * The fly swatter: the numbers of the next group of flies and of the next stroke in their lists, the strokes over the
+   * field, the flies that still come, and the ticks since the last stroke broke the swatter (null before).
+   */
+  lazyfly: {
+    nextFlies: number;
+    nextSwat: number;
+    swats: SwatNow[];
+    /** A stroke hit Seven: the next one leaves him alone and goes to the flies. */
+    spare: boolean;
+    toCome: number;
+    brokenTicks: number | null;
+  };
+  /**
+   * The popcorn: the number of the next kernel in its list, the bursts now, the number of the chains so far, the ticks in
+   * which the words of a big chain still show, the ticks since the last kernel is gone, and the muffins from the left.
+   */
+  kernel: {
+    next: number;
+    bursts: PopBurst[];
+    chains: number;
+    wordTicks: number;
+    endTicks: number;
+    muffins: Muffin[];
   };
 };
 

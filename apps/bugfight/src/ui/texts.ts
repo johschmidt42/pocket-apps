@@ -916,6 +916,8 @@ const ENGLISH = {
     rollball: "Ball of Earth",
     bottle: "Bottle",
     chaser: "Racing Wasp",
+    lazyfly: "Lazy Fly",
+    kernel: "Hot Kernel",
     carpenter: "Carpenter Ant",
     fireant: "Fire Ant",
     leafcutter: "Leafcutter Ant",
@@ -1033,6 +1035,10 @@ const ENGLISH = {
       "A small dark beetle with very long hind legs. It rolls a ball of earth and leaves backwards down to Seven. Push the ball back: it runs over the beetle. Without its ball, the beetle runs at Seven, and one or two stones stop it.",
     rollball:
       "A ball of earth and old leaves that the ball rollers roll. No weapon breaks it, but each hit pushes it away. Hit it left of its middle, and it also rolls to the right. A ball that rolls back runs over all beetles in its way.",
+    lazyfly:
+      "A fly that ate too much cake. It sits on the food of the picnic and rubs its front legs. It does Seven no harm, and it is too slow for the fly swatter. Lead the shadow of the swatter over the flies: a squashed one gives more pollen than a shot one.",
+    kernel:
+      "A hot kernel of corn out of the pan. It falls to a muffin and burns it. Shoot it: it pops into a soft popcorn, and its burst pops the kernels near to it. Some split in the air into three, and big ones need more stones. Do not touch one.",
     puffball:
       "A ripe puffball that came loose: the wind blows it through the field, and gusts blow it to the side. A big one bursts into two smaller ones, and each of these into two small ones. Do not touch them. It is a mushroom: only the small ones drop pollen, and the spores do no harm.",
     honeypot:
@@ -1167,6 +1173,7 @@ const ENGLISH = {
     plunge: "Dive",
     drop: "Drop",
     sit: "Sit",
+    leave: "Fly away",
     lower: "Descend",
     spin: "Spin",
     threat: "Threat",
@@ -1493,6 +1500,9 @@ const ENGLISH = {
     rollers: "Shoot the balls back up!",
     bottles: "Dodge the bottles!",
     strike: "Strike!",
+    swatter: "Get out of the shadow!",
+    popcorn: "Shoot the hot kernels! Save the muffins!",
+    chain: "Chain reaction!",
     catch: "Catch the bubble: a sugar rush!",
     heart: "Catch the heart!",
   } satisfies Record<LessonHint, string>,
@@ -1517,6 +1527,9 @@ const ENGLISH = {
     rollers: "Bowl the beetles over for more pollen",
     bottles: "The pollen shows the way. Glasses break",
     strike: "More pollen for each beetle in a row",
+    swatter: "Lead it over the flies for more pollen",
+    popcorn: "Chains and saved muffins give pollen",
+    chain: "Each kernel of a chain gives pollen",
     heart: "It gives you all your spots back",
   } satisfies Record<LessonHint, string>,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
@@ -2475,6 +2488,8 @@ const GERMAN: Texts = {
     rollball: "Erdkugel",
     bottle: "Flasche",
     chaser: "Rennwespe",
+    lazyfly: "Faule Fliege",
+    kernel: "Heißes Maiskorn",
     carpenter: "Rossameise",
     fireant: "Feuerameise",
     leafcutter: "Blattschneiderameise",
@@ -2592,6 +2607,10 @@ const GERMAN: Texts = {
       "Ein kleiner dunkler Käfer mit sehr langen Hinterbeinen. Er rollt rückwärts eine Kugel aus Erde und Laub auf Seven zu. Schieb die Kugel zurück: Sie rollt ihn um. Ohne Kugel rennt er auf Seven los. Ein oder zwei Kerne halten ihn auf.",
     rollball:
       "Eine Kugel aus Erde und altem Laub, die die Pillenwälzer rollen. Keine Waffe zerbricht sie, aber jeder Treffer schiebt sie weg. Triffst du sie links von der Mitte, rollt sie auch nach rechts. Eine Kugel, die zurückrollt, rollt alle Käfer auf ihrem Weg um.",
+    lazyfly:
+      "Eine Fliege, die zu viel Kuchen gegessen hat. Sie sitzt auf dem Essen und reibt sich die Vorderbeine. Sie tut Seven nichts, und für die Fliegenklatsche ist sie zu langsam. Lock den Schatten der Klatsche über die Fliegen: Eine erwischte gibt mehr Pollen als eine abgeschossene.",
+    kernel:
+      "Ein heißes Maiskorn aus der Pfanne. Es fällt auf einen Muffin und verbrennt ihn. Schieß es ab: Es platzt zu weichem Popcorn, und sein Knall lässt die Körner daneben platzen. Manche teilen sich in der Luft in drei, und große brauchen mehr Kerne. Berühr keins.",
     puffball:
       "Ein reifer Bovist, der sich gelöst hat: Der Wind treibt ihn durch das Feld, und Böen blasen ihn zur Seite. Ein großer platzt in zwei kleinere, und jeder davon in zwei kleine. Berühr sie nicht. Er ist ein Pilz: Nur die kleinen lassen Pollen fallen, und die Sporen tun nichts.",
     honeypot:
@@ -2726,6 +2745,7 @@ const GERMAN: Texts = {
     plunge: "Sturzflug",
     drop: "Fallen",
     sit: "Sitzen",
+    leave: "Wegfliegen",
     lower: "Abseilen",
     spin: "Spinnen",
     threat: "Drohen",
@@ -3017,6 +3037,9 @@ const GERMAN: Texts = {
     rollers: "Schieß die Kugeln zurück!",
     bottles: "Weiche den Flaschen aus!",
     strike: "Strike!",
+    swatter: "Raus aus dem Schatten!",
+    popcorn: "Schieß die heißen Körner ab! Rette die Muffins!",
+    chain: "Kettenreaktion!",
   },
   lessonKeys: {
     fly: "Maus oder WASD",
@@ -3039,6 +3062,9 @@ const GERMAN: Texts = {
     rollers: "Umgerollte Käfer geben mehr Pollen",
     bottles: "Der Pollen zeigt den Weg. Gläser zerbrechen",
     strike: "Mehr Pollen für jeden Käfer in Folge",
+    swatter: "Lock sie über die Fliegen: mehr Pollen",
+    popcorn: "Ketten und heile Muffins geben Pollen",
+    chain: "Jedes Korn einer Kette gibt Pollen",
     heart: "Es gibt dir alle Lebenspunkte zurück",
   },
   pollenJar: (pollen, all) => `Pollen gesammelt: ${String(pollen)} von ${String(all)}`,

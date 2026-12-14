@@ -58,6 +58,9 @@ const KEYS: Record<Hint, ReactNode> = {
   rollers: POLLEN,
   bottles: POLLEN,
   strike: POLLEN,
+  swatter: POLLEN,
+  popcorn: POLLEN,
+  chain: POLLEN,
   catch: BUBBLE,
   heart: (
     <Heart aria-hidden="true" className="size-[2cqw] shrink-0 fill-[#e3262e] text-[#ff8a7a]" />

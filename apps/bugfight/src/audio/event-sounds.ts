@@ -1,5 +1,6 @@
 import type { Trick } from "../content/campaign.ts";
 import type { DropKind } from "../content/drops.ts";
+import type { KernelSize } from "../content/popcorn.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { SoundName } from "../content/sounds.ts";
 import { isBossKind } from "../sim/boss.ts";
@@ -127,6 +128,23 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "chaser-buzz": "waspHunt",
   "chaser-dash": "jawDash",
   "chaser-crash": "rollerBowled",
+  // The fly swatter: the mark, the slam, the sweep from the side, the crack of its handle, and a squashed fly. The
+  // sounds are of other enemies until the hazard gets its own.
+  "swat-mark": "laneWarn",
+  "swat-slam": "leapLand",
+  "swat-sweep": "bladeThrow",
+  "swat-broken": "branchBreak",
+  "fly-squashed": "hitSquish",
+  // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
+  // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
+  "pan-rattle": "ballKnock",
+  "kernel-jump": "seedToss",
+  "kernel-split": "seedCrack",
+  "kernel-pop": "goalPop",
+  "big-chain": "confettiPop",
+  "muffin-burnt": "eggLost",
+  "kernel-out": "seedBounce",
+  "muffin-saved": "eggHome",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",
   "seed-slam": "seedSlam",
@@ -237,6 +255,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   thief: "shell",
   roller: "shell",
   rollball: "earth",
+  lazyfly: "soft",
+  kernel: "shell",
   wasp: "wasp",
   hornet: "wasp",
   harlequinlead: "shell",
@@ -329,6 +349,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   cuckoowasp: "deathCuckoo",
   // A thing of the bottle run breaks: the same sound as its own event ("bottle-break").
   bottle: "armorBroke",
+  // A shot kernel pops (the same sound as its event "kernel-pop").
+  kernel: "goalPop",
   // A piece of bark that the stag beetle threw breaks.
   stagbranch: "branchBreak",
   // A big seed cracks as the grain in the jaws of the seed cracker.
@@ -391,6 +413,14 @@ const IMPACTS: Record<1 | 3, SoundName> = {
   3: "caveinClod",
 };
 
+/** The pop of each size of kernel: the giant one is a blast. */
+const POPS: Record<KernelSize, SoundName> = {
+  small: "goalPop",
+  split: "goalPop",
+  big: "clodBurst",
+  giant: "blast",
+};
+
 /** The ticks of the finale drum, from 6 stones left (the lowest) to 2 (the highest). */
 const FINALE_TICKS = [
   "finaleTick1",
@@ -416,6 +446,7 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "seven-trick") return TRICK_SOUNDS[event.trick];
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "finale-tick") return finaleTickOf(event.left);
+  if (event.type === "kernel-pop") return POPS[event.size];
   if (event.type === "clod-impact") return IMPACTS[event.size];
   if (event.type === "boss-roar" && isOneOf(BOSS_CHOICES, event.boss))
     return BOSS_ROARS[event.boss];

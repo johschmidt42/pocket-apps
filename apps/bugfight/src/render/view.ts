@@ -64,6 +64,8 @@ import { createEggsView } from "./eggs-view.ts";
 import { createRollersView } from "./rollers-view.ts";
 import { createBottlesView } from "./bottles-view.ts";
 import { TABLE } from "./bottle-shapes.ts";
+import { createPopcornView } from "./popcorn-view.ts";
+import { createSwatterView } from "./swatter-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
@@ -210,6 +212,8 @@ const SCENE_ORDER = [
   "eggs",
   "rollers",
   "bottles",
+  "swatter",
+  "popcorn",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -229,6 +233,8 @@ const SCENE_ORDER = [
   "specialBursts",
   "jets",
   "carriedEggs",
+  "swatterOver",
+  "popcornOver",
   "shells",
   "drops",
   "seeds",
@@ -283,6 +289,8 @@ const UPDATE_ORDER = allLayers([
   "eggs",
   "rollers",
   "bottles",
+  "swatter",
+  "popcorn",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -302,6 +310,8 @@ const UPDATE_ORDER = allLayers([
   "specials",
   "jets",
   "carriedEggs",
+  "swatterOver",
+  "popcornOver",
   "shells",
   "drops",
   "seeds",
@@ -376,6 +386,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const eggs = createEggsView();
   const rollers = createRollersView();
   const bottles = createBottlesView();
+  const swatter = createSwatterView();
+  const popcorn = createPopcornView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const refills = createRefillsView();
@@ -426,12 +438,13 @@ function createView(container: HTMLElement, scene: SceneName): View {
           const way = arrived === null ? 0 : arrived - ahead;
           pace = moment.seconds > 0 ? way / (background.groundSpeed * moment.seconds) : 0;
         } else {
-          // The leaves with the eggs of the ladybugs do not move, and the balls of the ball rollers roll on the ground: it
-          // stands still there.
-          // In the bottle run, the table goes exactly as far as the things on it (below).
+          // The leaves with the eggs of the ladybugs do not move, the balls of the ball rollers roll on the ground, and
+          // the food and the muffins of the picnic lie on its blanket: the ground stands still there. In the bottle run,
+          // the table goes exactly as far as the things on it (below).
           const { eggThieves, rollers: rolling, bottles: run } = state.wave;
+          const { swatter: swats, popcorn: pops } = state.wave;
           const stands =
-            here || eggThieves !== undefined || rolling !== undefined || run !== undefined;
+            here || [eggThieves, rolling, run, swats, pops].some((group) => group !== undefined);
           pace = paceToward(pace, stands ? 0 : 1, moment.seconds);
         }
         arrived = arriving ? ahead : null;
@@ -668,6 +681,44 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: rollers.reset,
       dispose: rollers.dispose,
+    },
+    // The food of the lazy flies, and the marks of the fly swatter. It moves the swatter and its shadow too.
+    swatter: {
+      object: swatter.floor,
+      update: (state, moment) => {
+        swatter.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: swatter.reset,
+      dispose: swatter.dispose,
+    },
+    swatterOver: {
+      object: swatter.over,
+      update: () => {
+        // Nothing: see the swatter.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the swatter.
+      },
+    },
+    // The pan, the muffins and the popcorn. It moves the bursts of the kernels too.
+    popcorn: {
+      object: popcorn.floor,
+      update: (state, moment) => {
+        popcorn.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: popcorn.reset,
+      dispose: popcorn.dispose,
+    },
+    popcornOver: {
+      object: popcorn.over,
+      update: () => {
+        // Nothing: see the popcorn.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the popcorn.
+      },
     },
     carriedEggs: {
       object: eggs.carried,
