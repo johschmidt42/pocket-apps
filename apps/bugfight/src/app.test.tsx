@@ -416,11 +416,18 @@ describe("bugfight", () => {
     // Many of them.
     await user.click(screen.getByRole("radio", { name: "Many" }));
     expect(panel).toHaveTextContent("Enemies24");
-    // A second wave: the first wave stays the first one in the game.
-    await user.click(screen.getByRole("radio", { name: "Wave 2: empty" }));
+  });
+
+  it("lets the player add a second wave on the setup screen", async () => {
+    window.history.replaceState(null, "", "?debug");
+    const { user } = setup();
+    const panel = await screen.findByRole("complementary", { name: "Debug" });
+    await user.click(screen.getByRole("button", { name: "Free Play" }));
+    // The first wave stays the first one in the game.
+    await user.click(await screen.findByRole("radio", { name: "Wave 2: empty" }));
     await user.click(screen.getByRole("button", { name: "Stink Bugs" }));
     expect(screen.getByRole("radio", { name: "Wave 2: Stink Bugs" })).toBeChecked();
-    expect(panel).toHaveTextContent("Enemies24");
+    expect(panel).toHaveTextContent("Enemies40");
 
     // The choice is only on the setup screen.
     await user.click(screen.getByRole("button", { name: "Fight!" }));
