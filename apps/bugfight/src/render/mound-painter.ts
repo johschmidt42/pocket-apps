@@ -23,6 +23,16 @@ import {
   paintStumpRoots,
   paintStumpWood,
 } from "./stump-stand-painter.ts";
+import { at } from "./picnic-form-kit.ts";
+import {
+  paintMusselBowl,
+  paintPaddle,
+  paintRaft,
+  paintRaftPads,
+  paintRopeCoil,
+  paintShellHut,
+  raftEdge,
+} from "./raft-stand-painter.ts";
 import { liftScale } from "./tree-perspective.ts";
 
 /**
@@ -68,8 +78,11 @@ export const CAP = {
  * - "basket": at the picnic (chapter 3), a closed basket of wicker, square with round corners, on a checked napkin
  *   (`basket-stand-painter.ts`). Her entrance is an open hatch in its lid, with the cloth of the lining around it. A
  *   corkscrew, the lid of a jam jar with small parts in it, cubes of sugar and a lantern are on the top.
+ * - "raft": on the pond (chapter 4), a raft of sticks and birch bark, tied with grass (`raft-stand-painter.ts`). It has no
+ *   mound under it: it floats on lily pads, and the surface of the water is nearly as high as its top. Her workshop is
+ *   the empty shell of a pond snail. Half a mussel with small parts, a coil of rope, a paddle and a lantern are on it.
  */
-export type MoundKind = "tunnels" | "brood" | "stump" | "basket";
+export type MoundKind = "tunnels" | "brood" | "stump" | "basket" | "raft";
 
 /** The color over the pictures of each kind: the brood chambers have a warm, red light. */
 const TINT: Record<MoundKind, string | null> = {
@@ -77,6 +90,7 @@ const TINT: Record<MoundKind, string | null> = {
   brood: "rgba(160, 60, 34, 0.17)",
   stump: null,
   basket: null,
+  raft: null,
 };
 
 /** The entrance of her workshop into the mound, behind her: a dark hole with a warm light in it. */
@@ -107,12 +121,16 @@ export const WARMTHS: Record<MoundKind, typeof WARMTH> = {
   brood: { ...WARMTH, color: "#ff8a5a" },
   stump: WARMTH,
   basket: WARMTH,
+  raft: WARMTH,
 };
 
 /** The lantern of the tunnels: a glass bead with a glowworm in it. */
 const LANTERN = { x: -42, y: 82, radius: 12 };
 /** The same lantern on the basket: at its other side, as the sign of the basket stands to the left. */
 const BASKET_LANTERN = { x: 92, y: 98, radius: 12 };
+
+/** The same lantern on the raft: behind the shell. */
+const RAFT_LANTERN = { x: 92, y: 118, radius: 12 };
 
 /** The glowing mushrooms of the brood chambers: small caps that glow pale green. */
 const MUSHROOMS = { x: -48, y: 96 };
@@ -126,6 +144,7 @@ export const GLOWS: Record<MoundKind, { x: number; y: number; color: string }> =
   brood: { x: MUSHROOMS.x, y: MUSHROOMS.y, color: "#a8f0c8" },
   stump: { x: LANTERN.x, y: LANTERN.y, color: "#ffd27a" },
   basket: { x: BASKET_LANTERN.x, y: BASKET_LANTERN.y, color: "#ffd27a" },
+  raft: { x: RAFT_LANTERN.x, y: RAFT_LANTERN.y, color: "#ffd27a" },
 };
 
 /** The sign of the workshop: a 3D model (`mound-view.ts`), stuck in a heap of earth at this place on each kind. */
@@ -134,6 +153,7 @@ export const MOUND_SIGNS: Record<MoundKind, { x: number; y: number }> = {
   brood: { x: -100, y: 40 },
   stump: { x: 58, y: 108 },
   basket: { x: -44, y: 102 },
+  raft: { x: -30, y: 108 },
 };
 const THIMBLE = { x: 96, y: -92 };
 const PINS = [
@@ -152,6 +172,11 @@ const RIM_MUSHROOMS = { x: -98, y: 62 };
 const CORKSCREW = { x: 22, y: -112, turn: 0.3 };
 const JAR_LID = { x: 124, y: -84, radius: 34 };
 const SUGAR = { x: -112, y: -114 };
+/** The things on the raft: the shell (the middle of its opening, and the direction of its tip), and the rest. */
+const SHELL = { x: 66, y: 16, turn: 0.3, length: 122, high: 43 };
+const MUSSEL = { x: 122, y: -84, turn: -0.5 };
+const ROPE = { x: 46, y: -128 };
+const PADDLE = { x: -66, y: -134, turn: 0.12 };
 const MATCH = { from: { x: -6, y: -128 }, to: { x: 62, y: -110 } };
 
 /**
@@ -191,6 +216,19 @@ export const THINGS_ON_TOP: Record<MoundKind, { x: number; y: number; radius: nu
     { ...SUGAR, radius: 26 },
     { ...MOUND_SIGNS.basket, radius: 36 },
   ],
+  raft: [
+    { ...RAFT_LANTERN, radius: RAFT_LANTERN.radius },
+    { ...SHELL, radius: 40 },
+    {
+      x: SHELL.x + Math.cos(SHELL.turn) * SHELL.length * 0.5,
+      y: SHELL.y + Math.sin(SHELL.turn) * SHELL.length * 0.5,
+      radius: SHELL.high,
+    },
+    { ...MUSSEL, radius: 32 },
+    { ...ROPE, radius: 28 },
+    { ...PADDLE, radius: 54 },
+    { ...MOUND_SIGNS.raft, radius: 36 },
+  ],
 };
 
 const FULL = 2 * Math.PI;
@@ -219,6 +257,8 @@ export function edgeOf(angle: number, kind: MoundKind): number {
       return trunkEdge(-angle);
     case "basket":
       return basketEdge(-angle);
+    case "raft":
+      return raftEdge(-angle, MOUND.radius);
   }
 }
 
@@ -231,6 +271,7 @@ export function lumpOf(angle: number, height: number, kind: MoundKind): number {
   switch (kind) {
     case "tunnels":
     case "basket":
+    case "raft":
       return 0;
     case "brood":
       return (
@@ -262,6 +303,10 @@ export function paintTop(context: CanvasRenderingContext2D, kind: MoundKind): vo
   }
   if (kind === "basket") {
     paintBasketTop(context);
+    return;
+  }
+  if (kind === "raft") {
+    paintRaftTop(context);
     return;
   }
   const random = cosmeticRandom(9157);
@@ -341,6 +386,26 @@ function paintBasketTop(context: CanvasRenderingContext2D): void {
   paintCap(context, onTop(CAP));
 }
 
+/** Paints the top of the raft: its sticks and its deck, the shell with the workshop in it, and the things on it. */
+function paintRaftTop(context: CanvasRenderingContext2D): void {
+  const random = cosmeticRandom(9180);
+  paintRaft(context, random);
+  at(context, onTop(PADDLE), -PADDLE.turn, () => {
+    paintPaddle(context);
+  });
+  at(context, onTop(ROPE), 0, () => {
+    paintRopeCoil(context);
+  });
+  at(context, onTop(MUSSEL), -MUSSEL.turn, () => {
+    paintMusselBowl(context, random);
+  });
+  paintLantern(context, onTop(RAFT_LANTERN));
+  at(context, onTop(SHELL), -SHELL.turn, () => {
+    paintShellHut(context, random);
+  });
+  paintCap(context, onTop(CAP));
+}
+
 /** Paints the earth of the slopes, for the whole way around the mound (x) from its foot (bottom) to its top (top). */
 export function paintSlope(
   context: CanvasRenderingContext2D,
@@ -399,10 +464,14 @@ export function paintSlope(
 }
 
 /**
- * The shade of the mound on the floor, at its foot: soft, larger at its bottom right (the light comes from the top
+ * The shade of the mound on the floor, at its foot (the raft: the lily pads that carry it): soft, larger at its bottom right (the light comes from the top
  * left), with crumbs that rolled down. `context` has its origin at the middle of the foot, in field units, y down.
  */
 export function paintFoot(context: CanvasRenderingContext2D, kind: MoundKind): void {
+  if (kind === "raft") {
+    paintRaftPads(context);
+    return;
+  }
   const random = cosmeticRandom(9159);
   context.filter = "blur(22px)";
   fill(context, hsl(20, 30, 3, 0.7), () => {
