@@ -143,7 +143,7 @@ export const cattail: Figure = {
   motions: [
     { name: "stand", label: "Stehen", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.25 },
-    { name: "death", label: "Tod", seconds: 0.25 },
+    { name: "death", label: "Tod", seconds: 0.5 },
   ],
   pose,
 };

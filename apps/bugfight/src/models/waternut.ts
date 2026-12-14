@@ -119,7 +119,7 @@ export const waternut: Figure = {
   motions: [
     { name: "drift", label: "Treiben", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.2 },
-    { name: "death", label: "Tod", seconds: 0.4 },
+    { name: "death", label: "Tod", seconds: 0.5 },
   ],
   pose,
 };

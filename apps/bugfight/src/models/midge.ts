@@ -167,7 +167,7 @@ export const midge: Figure = {
   motions: [
     { name: "fly", label: "Fliegen", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.15 },
-    { name: "death", label: "Tod", seconds: 0.35 },
+    { name: "death", label: "Tod", seconds: 0.5 },
   ],
   pose,
 };

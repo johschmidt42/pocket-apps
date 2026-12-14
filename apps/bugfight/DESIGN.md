@@ -2181,6 +2181,41 @@ The fly swatter and the popcorn are the hazard levels of chapter 3. Their rules,
 
 **Files.** `content/swatter.ts`, `content/popcorn.ts` (numbers), `sim/swatter.ts`, `sim/popcorn.ts` (logic), `sim/bot-swatter.ts` (the bot in both), `models/lazyfly.ts`, `models/kernel.ts`, `render/swatter-painter.ts`, `render/swatter-view.ts`, `render/popcorn-painter.ts`, `render/popcorn-view.ts`, `render/popcorn-pieces.ts`, `render/chain-numbers.ts`, `render/picnic-effects.ts`. To play them in the free play: `?hazard=swatter&scene=picnic` and `?hazard=popcorn&scene=picnic`. The option takes each hazard in `HAZARDS` but the rain.
 
+### The two hazards of the pond (built on 2026-12-14)
+
+"Don't Move!" ("Nicht bewegen!", hazard `frog`, form `lilies`) and "The Thunderstorm" ("Das Gewitter", hazard `storm`, form `storm`) are two hazard levels for chapter 4. Each one has about 70 seconds and at most 100 grains.
+
+**Don't Move!** A giant pond frog comes up between the water lilies and looks for prey. The eye of a real frog sees only what moves.
+
+- **The rule:** while its eyes are open, Seven stands still and shoots. While they are closed, he flies. The frog counts the way of Seven: after 95 units it knows his place. The way fades by 80 units in each second. Thus a hand that trembles does no harm, and the mouse and the keyboard have the same rule.
+- **The signal:** the lids open slowly for half a second, with a sound. The player looks at Seven, not at the frog. Thus a ring around Seven shows the same: it closes in gold before a look, it fills with pink while the frog notices him, and it opens in pale blue when he can fly.
+- **The tongue:** a mark and a lane show its way for 0.6 seconds, for the second time in the same look for 0.44 seconds. While the tongue is out, the frog sees nothing: Seven can always leave the mark. A hit costs one spot. It never holds him.
+- **Why the player moves on purpose:** the tongue takes all midges on its lane. If Seven lured it, their pollen flies to him. With 5 midges at one time, the frog croaks and closes its eyes. A water caltrop in its mouth gives 5 grains, and the frog sees stars for 2.4 seconds.
+- **Why a player who stands still loses:** swarms of midges dance, draw together and fly through the place of Seven. The caltrops drift down, and no stone breaks them: a stone only pushes them back, with a "clink". The pollen on the water falls on the other side of the field.
+- **The curve:** one calm frog at the top (a lesson, its own meals keep away from Seven), then one at the left and one at the right with long and short looks, then one that blinks with half its lids (it still sees), then two frogs in turn, and both together at the end.
+
+**The Thunderstorm.** Cattails stand in the dark water. They are the lightning rods.
+
+- **The rule:** the cattails of a way light up one after the other. A pink band on the water shows the way between them. After about one second, the lightning jumps along the bands. It hurts Seven and the clegs (horseflies) on its way.
+- **The player changes the net:** some volleys break a cattail, and its head bursts into fluff. Then the lightning takes another way. A new band shows for at least 0.75 seconds. Thus no shot makes a surprise.
+- **Why the player takes a risk:** the clegs hunt Seven, but they turn slowly. He can lead them over a band. The first cleg of a lightning gives 2 grains, each next one gives 1 more, up to 5. A shot cleg gives 1.
+- **The curve:** single ways, a net, a ring that closes around Seven, a wave from side to side, two lightnings at the same time. At the end, a huge lightning starts in the middle and runs out over all cattails. Then the rain stops, and the fluff floats over the pond. Gusts bend the rain, push the clegs and let big drops fall.
+- **No flash.** Some people do not tolerate fast bright light. The lightning itself is bright, but the whole picture gets only a little lighter (2 %), in 0.07 seconds, and it fades for half a second. At least 0.5 seconds are between two lights. Never make this stronger. The power comes from the sound, a small shake and the fluff.
+
+**Balance** (fire power 5, with chili and the double barrel, resin and the long barrel, or pierce and the double barrel). The bot won all 24 games of the frog and all 36 games of the storm. It kept 4 to 7 spots, about 6 on average. It got 61 to 94 grains (frog) and 47 to 81 grains (storm). A player who does nothing loses after 28 seconds (frog) and 24 seconds (storm). With only the fire key, he loses after 30 and 24 seconds, with 4 and 11 grains. The bot sees each band after 0.24 seconds and makes no mistakes with the ring. A person is slower: the levels are harder for him than these numbers say.
+
+**First tries that failed:**
+
+- The light over the whole picture was four times as strong. It looked like a flash.
+- The clegs came only in small groups. The bot then lost no spot in half of its games.
+- The bands of the finale went away at the start of the lightning. Then nobody could see where it still comes. Now a band stays pink until the lightning gets there.
+
+**The work for the computer:** the sprites are in one sheet, the bands and the lightnings are two meshes. In 68 seconds of each level, one frame took longer than 28 ms (about 45 ms, window of 1600 x 960): the first cattails of the storm, if it is the first game after the page opened. The computer then prepares the colors of the figures. In the second game, this frame is gone. No enemy is there at this time.
+
+**Sounds:** each event has its own line in `audio/event-sounds.ts`, with an old sound that fits until the own sounds come.
+
+**Files.** `content/frog.ts`, `content/storm.ts` (numbers), `sim/frog.ts`, `sim/storm.ts` (logic), `sim/bot-weather.ts` (the bot in both), `models/pondfrog.ts`, `models/midge.ts`, `models/waternut.ts`, `models/cattail.ts`, `models/cleg.ts`, `render/frog-painter.ts`, `render/frog-view.ts`, `render/storm-painter.ts`, `render/storm-view.ts`, `render/pond-weather-effects.ts`. To play them in the free play: `?hazard=frog&scene=pond&form=lilies` and `?hazard=storm&scene=pond&form=storm`. The hint shows only in the campaign.
+
 ### The Lord of the Flies, the first mini boss of chapter 3 (2026-12-14)
 
 **The animal.** A fly tastes with its feet. It spits on its food to make it soft, then it sucks it up with a mouth like a
