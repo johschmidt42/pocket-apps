@@ -214,10 +214,26 @@ function dropPetal(state: GameState): void {
   state.drops.push({ x, y, prevX: x, prevY: y, speedX: 0, speedY, radius, look: "petal" });
 }
 
-/** One tick of an attack of the dragonfly. Returns true when the attack is over. */
+/** The states of an attack of the dragonfly. */
+export type FlyMove =
+  | "tracking"
+  | "locked"
+  | "striking"
+  | "stopping"
+  | "settling"
+  | "basking"
+  | "starting"
+  | "darting"
+  | "glaring"
+  | "backing"
+  | "going"
+  | "beating";
+
+/** One tick of an attack of the dragonfly. Returns true when the attack is over. `move` is its state now. */
 export function flyAttack(
   state: GameState,
   boss: Dragonfly,
+  move: FlyMove,
   group: DragonflyGroup,
   events: SimEvent[],
 ): boolean {
@@ -225,7 +241,7 @@ export function flyAttack(
   const { player } = state;
   const seconds = boss.stateTicks * TICK_SECONDS;
   const phase = dragonflyPhase(boss);
-  switch (boss.state) {
+  switch (move) {
     case "tracking":
       leadMark(state, boss);
       turnTo(boss, boss.markX - boss.x, boss.markY - boss.y, 11);
@@ -316,8 +332,6 @@ export function flyAttack(
         events.push({ type: "water-ring", x: boss.x, y: boss.y, size: 3.4 });
       }
       return after(boss, wind.beatSeconds);
-    default:
-      return false;
   }
 }
 

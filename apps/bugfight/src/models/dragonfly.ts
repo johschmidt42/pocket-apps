@@ -965,8 +965,8 @@ function animate(input: FigureInput): Pose {
       return hatch(input);
     case "unfold":
       return unfold(input);
-    case "hover":
-      return hover(input);
+    case "swim":
+      return swim(input);
     case "track":
       return track(input);
     case "pull":
@@ -990,7 +990,7 @@ function animate(input: FigureInput): Pose {
     case "rage":
       return rage(input);
     default:
-      return swim(input);
+      return hover(input);
   }
 }
 

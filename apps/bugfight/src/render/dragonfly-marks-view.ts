@@ -420,6 +420,10 @@ function warmUp(object: Group, parts: Parts): () => void {
   const hidden = object.children.filter((mesh) => !mesh.visible);
   for (const mesh of [...hidden, dots, strokes]) {
     mesh.visible = true;
+    // Without this, three.js does not draw what is out of the picture, and the shaders are not ready.
+    mesh.traverse((part) => {
+      part.frustumCulled = false;
+    });
     mesh.position.x += FAR_AWAY;
   }
   return () => {

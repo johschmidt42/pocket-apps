@@ -170,7 +170,6 @@ export const DRAGONFLY = {
   skin: {
     radius: 74,
     catches: 14,
-    restSeconds: 2.2,
     speedX: 22,
     speedY: -46,
     sway: 34,

@@ -413,7 +413,8 @@ const BOSS_MUSIC = {
   stagbeetle: "musicBossStag",
   flylord: "musicBossFly",
   waspqueen: "musicBossWasp",
-  dragonfly: "musicBossCentipede",
+  // A stand-in: its own piece comes with the sounds of chapter 4.
+  dragonfly: "musicForestWild",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /** In the last third of the phases of a boss, its music plays this many times as fast. */

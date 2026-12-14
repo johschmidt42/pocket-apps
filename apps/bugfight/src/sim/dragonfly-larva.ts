@@ -206,16 +206,32 @@ function swimBack(boss: Dragonfly, group: DragonflyGroup): void {
   setState(boss, "swimming");
 }
 
-/** One tick of an attack of the larva. Returns true when the attack is over. */
+/** The states of an attack of the larva. */
+export type LarvaMove =
+  | "masking"
+  | "shooting"
+  | "snapping"
+  | "stuck"
+  | "reeling"
+  | "sucking"
+  | "jetting"
+  | "diving"
+  | "stalking"
+  | "boiling"
+  | "surging"
+  | "swimming";
+
+/** One tick of an attack of the larva. Returns true when the attack is over. `move` is its state now. */
 export function larvaAttack(
   state: GameState,
   boss: Dragonfly,
+  move: LarvaMove,
   group: DragonflyGroup,
   events: SimEvent[],
 ): boolean {
   const { mask, surge } = BOSS;
   const seconds = boss.stateTicks * TICK_SECONDS;
-  switch (boss.state) {
+  switch (move) {
     case "masking": {
       const aim = maskAimSeconds(boss);
       if (seconds < aim - mask.lockSeconds) aimMask(state, boss);
@@ -304,7 +320,5 @@ export function larvaAttack(
       turnTo(boss, state.player.x - boss.x, state.player.y - boss.y, 3.4);
       if (each(boss, 0.25)) events.push({ type: "water-ring", x: boss.x, y: boss.y, size: 1.4 });
       return after(boss, surge.backSeconds);
-    default:
-      return false;
   }
 }

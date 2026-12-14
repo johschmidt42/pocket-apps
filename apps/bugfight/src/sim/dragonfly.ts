@@ -312,12 +312,33 @@ export function moveDragonfly(
       boss.attackTicks -= 1;
       if (boss.attackTicks <= 0) attack(state, boss, group, events);
       return;
-    default: {
-      const over = isLarva(boss)
-        ? larvaAttack(state, boss, group, events)
-        : flyAttack(state, boss, group, events);
-      if (over) rest(boss);
-    }
+    case "masking":
+    case "shooting":
+    case "snapping":
+    case "stuck":
+    case "reeling":
+    case "sucking":
+    case "jetting":
+    case "diving":
+    case "stalking":
+    case "boiling":
+    case "surging":
+    case "swimming":
+      if (larvaAttack(state, boss, boss.state, group, events)) rest(boss);
+      return;
+    case "tracking":
+    case "locked":
+    case "striking":
+    case "stopping":
+    case "settling":
+    case "basking":
+    case "starting":
+    case "darting":
+    case "glaring":
+    case "backing":
+    case "going":
+    case "beating":
+      if (flyAttack(state, boss, boss.state, group, events)) rest(boss);
   }
 }
 
