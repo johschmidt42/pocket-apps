@@ -102,7 +102,7 @@ it("tells the picture which thing is under the pointer or has the focus, and the
   const { calls } = workshop();
   const user = userEvent.setup();
   const strength = screen.getByRole("button", { name: /^More strength:/ });
-  const text = "125 % damage";
+  const text = "+25 % damage";
   expect(screen.queryByText(text)).not.toBeInTheDocument();
   await user.hover(strength);
   expect(calls.onHover).toHaveBeenLastCalledWith("strength");
@@ -263,13 +263,13 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
   ).toHaveAttribute("aria-disabled", "false");
   expect(
     screen.getByRole("button", {
-      name: "Piercing stones (In use): Step 1 of 3. Now: 1 enemy, then 75 % damage. Next step: 2 enemies, 85 % damage. Buy for 200 pollen",
+      name: "Piercing stones (In use): Step 1 of 3. Now: through 1 enemy, keeps 75 % damage. Next step: through 2 enemies, keeps 85 %. Buy for 200 pollen",
     }),
   ).toBeVisible();
   rerender({ progress: { ways: { pierce: 2 } } });
   expect(
     screen.getByRole("button", {
-      name: /^Piercing stones \(In use\): Step 2 of 3\. Now: 2 enemies, 85 % damage\. Next step: 3 enemies, full damage\./,
+      name: /^Piercing stones \(In use\): Step 2 of 3\. Now: through 2 enemies, keeps 85 %\. Next step: through 3 enemies, full damage\./,
     }),
   ).toBeVisible();
 });
@@ -328,18 +328,18 @@ it("shows the special weapon that Seven uses next to his talismans, and what the
   const user = userEvent.setup();
   const power = () => screen.getByRole("button", { name: /^Special power: / });
   await user.hover(power());
-  expect(screen.getByText("125 % damage, circle 112 %")).toBeVisible();
+  expect(screen.getByText("+25 % damage, circle +12 %")).toBeVisible();
   // He bought the silk bomb: the workshop shows it at once, and the same upgrade makes it stronger.
   const specials = { owned: ["rocket", "silk"], worn: ["silk"], places: 1 } as const;
   const upgrades = { ...NO_UPGRADES, blast: 1 };
   rerender({ progress: { specials: structuredClone(specials) as never, upgrades } });
   expect(screen.getByRole("img", { name: "Special weapon: Silk Bomb" })).toBeInTheDocument();
   expect(power()).toHaveAccessibleName(
-    /^Special power: Silk Bomb: .*Now: 3\.8 s in the silk, net 112 %\. Next step: 4\.5 s in the silk, net 124 %\./,
+    /^Special power: Silk Bomb: .*Now: 3\.8 s in the silk, net \+12 %\. Next step: 4\.5 s in the silk, net \+24 %\./,
   );
   const berries = { owned: ["rocket", "berries"], worn: ["berries"], places: 1 } as const;
   rerender({ progress: { specials: structuredClone(berries) as never, upgrades } });
-  expect(power()).toHaveAccessibleName(/Now: 125 % damage, circles 112 %\./);
+  expect(power()).toHaveAccessibleName(/Now: \+25 % damage, circles \+12 %\./);
   await user.hover(screen.getByRole("button", { name: /^Extra charge/ }));
   expect(screen.getByText("4 charges in each level")).toBeVisible();
 });
@@ -354,7 +354,8 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
     },
     shop: { stock: { ...STOCK_OF_CHAPTER_4, talismans: ["lotus", "pearl"] } },
   });
-  expect(screen.getByText("Goes on top")).toBeVisible();
+  // Each part has its own tray with its name.
+  for (const part of ["Stones", "Coating", "Barrel"]) expect(screen.getByText(part)).toBeVisible();
   const user = userEvent.setup();
   await user.hover(screen.getByRole("button", { name: /^Chili coating: Step 0 of 3\./ }));
   expect(screen.getByText(/Only one at a time: it replaces Resin coating\./)).toBeVisible();

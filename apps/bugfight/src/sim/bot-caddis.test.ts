@@ -3,7 +3,7 @@ import { CADDIS as BOSS } from "../content/caddis.ts";
 import { BOSS_WAVES, FIRST_WAVE } from "../content/waves.ts";
 import { fightCaddis } from "./bot-caddis.ts";
 import { caddisOf, fitPiece, houseOf, setHouse } from "./caddis-house.ts";
-import { laySticks, throwDisc, throwStone, flickMarble, bringThing } from "./caddis-things.ts";
+import { heaveLead, throwDisc, throwStone, flickMarble, bringThing } from "./caddis-things.ts";
 import { step } from "./step.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, type Caddis } from "./state.ts";
@@ -88,7 +88,9 @@ describe("the bot against the Master Builder", () => {
     ).toBeGreaterThan(30);
     expect(
       away(({ state: now }) => {
-        laySticks(now, { x: 0, y: -80 }, -100);
+        heaveLead(now, { x: 0, y: 190 });
+        for (let tick = 0; tick < 50; tick++) step(now, NO_INPUT);
+        Object.assign(now.player, { x: 0, y: -120 });
         now.drops.push({ x: 0, y: -80, prevX: 0, prevY: -80, speedX: 0, speedY: -200, radius: 12 });
       }),
     ).toBeGreaterThan(30);

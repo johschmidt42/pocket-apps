@@ -1144,6 +1144,13 @@ The dancers of the pond, the damselfly and the mayfly (2026-12-14):
 | `mayflyRing`      | 2     | 0.6     | play | A ball of light sends out a ring of sparks: a soft round glassy pulse and a quick sparkle that flies out to all sides                                                              |
 | `deathMayfly`     | 3     | 0.5     | play | A tiny pale mayfly dies: a minimal dry paper puff and a falling glitter of wing dust, very short and soft                                                                          |
 
+The wrecking ball of the Master Builder (the lead on a thread), in place of its row of sticks (`caddisSticks-*` stay here; the game no longer uses them):
+
+| Sound         | Takes | Seconds | Bus  | Prompt                                                                                                                                                                     |
+| ------------- | ----- | ------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `caddisWreck` | 2     | 0.9     | play | A small insect heaves a heavy lead fishing weight out of shallow water: a strained wet pull, dripping water, and a silk thread that creaks tight under the load, a warning |
+| `caddisSweep` | 3     | 0.7     | play | A heavy lead weight on a thread swings past close by in one big arc: a deep round heavy whoosh that swells and passes, with a fine spray of water drops                    |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

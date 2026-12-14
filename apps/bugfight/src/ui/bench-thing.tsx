@@ -6,6 +6,7 @@ import type { Steps } from "../content/workshop.ts";
 import type { BenchPlace } from "../render/bench-places.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { OFFER_PLACES } from "./offer-places.ts";
+import { useTexts } from "./texts.ts";
 
 /**
  * How a thing on the workbench shows at a look (the user's wish, 2026-12-13: "Es sollte visuell besser dargestellt werden,
@@ -14,8 +15,9 @@ import { OFFER_PLACES } from "./offer-places.ts";
  * - "poor": he has too few pollen. The thing is in the dark, its paper is gray.
  * - "done": he has it, or there is nothing more to buy here. Dark wood with a green mark.
  * - "worn": he uses it now. Dark wood with a golden edge.
+ * - "aside": the way of a fork that he does not use now. Dark wood without an edge: the other way is the one in the light.
  */
-export type ThingLook = "open" | "poor" | "done" | "worn";
+export type ThingLook = "open" | "poor" | "done" | "worn" | "aside";
 
 /** The tag of each look. */
 const TAGS: Record<ThingLook, string> = {
@@ -23,6 +25,7 @@ const TAGS: Record<ThingLook, string> = {
   poor: "bg-[#a89c88] text-[#3a2f24]",
   done: "bg-[#33200f] text-[#e9dcc0]",
   worn: "bg-[#33200f] text-[#e9dcc0] outline-[0.18cqw] outline-[#ffc933]",
+  aside: "bg-[#33200f] text-[#e9dcc0]/85",
 };
 
 /** The steps of a thing: a full light for each step that Seven has, an empty one for sale here, a lock for later ones. */
@@ -68,7 +71,7 @@ export function BenchThing({
   label: string;
   look: ThingLook;
   steps?: Steps | null;
-  /** Seven uses the thing now: a green check mark stands at the corner of the tag. */
+  /** Seven uses the thing now: the green ribbon "In use" stands over the tag. It is the one sign for it on the whole bench. */
   used?: boolean;
   /** The click, or null: the player cannot have the thing now. */
   onPick: (() => void) | null;
@@ -76,6 +79,7 @@ export function BenchThing({
   onPoint: (on: boolean) => void;
   children: ReactNode;
 }) {
+  const texts = useTexts();
   const { place: at, size } = OFFER_PLACES[place];
   return (
     <li className={cn("absolute -translate-1/2", at)}>
@@ -115,8 +119,9 @@ export function BenchThing({
           {name}
         </span>
         {used && (
-          <span className="absolute -top-[0.9cqw] -right-[0.7cqw] rounded-full bg-[#2f7d23] p-[0.25cqw] text-white shadow-[0_0.1cqw_0.3cqw_rgb(0_0_0/0.5)]">
-            <Check className="size-[1.1cqw]" />
+          <span className="absolute bottom-full left-1/2 mb-[-0.15cqw] flex -translate-x-1/2 items-center gap-[0.25cqw] rounded-t-[0.5cqw] bg-[#2f7d23] px-[0.8cqw] py-[0.12cqw] text-[0.95cqw] text-white shadow-[0_0.1cqw_0.3cqw_rgb(0_0_0/0.5)]">
+            <Check className="size-[1cqw] stroke-[3.5]" />
+            {texts.worn}
           </span>
         )}
         {steps !== null && <StepLights steps={steps} />}

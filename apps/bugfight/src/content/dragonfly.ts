@@ -72,9 +72,9 @@ export const DRAGONFLY = {
   mouthY: -66,
   /**
    * The part of the damage that it takes: the armor of the larva, its weak moment with the arm stretched out, the
-   * hatching (a reward for fire), the dragonfly, and its rest on the lily pad.
+   * dragonfly, and its rest on the lily pad. In its hatching, nothing hurts it.
    */
-  damage: { larva: 0.8, stuck: 2, hatching: 1.5, fly: 1, basking: 2 },
+  damage: { larva: 0.8, stuck: 2, fly: 1, basking: 2 },
   /** The lily pads of its arena: the last one, in the middle, is the place of the hatching. */
   pads: [
     { x: -490, y: 190, radius: 138 },

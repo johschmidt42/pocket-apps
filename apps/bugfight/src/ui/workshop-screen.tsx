@@ -30,7 +30,8 @@ import { useTexts } from "./texts.ts";
 import { stepChange, specialOf } from "./step-change.ts";
 import { TakeOffMark } from "./take-off-mark.tsx";
 import { useUiSound } from "./ui-sound.ts";
-import { WayCoins, WayPatches } from "./way-pairs.tsx";
+import { WayLine } from "./way-line.tsx";
+import { WayCoins, WayTrays } from "./way-pairs.tsx";
 import { wayText } from "./way-text.ts";
 import { WeaponGauges } from "./weapon-gauges.tsx";
 
@@ -40,8 +41,15 @@ import { WeaponGauges } from "./weapon-gauges.tsx";
  */
 const CONTINUE_AFTER_MS = 700;
 
-/** The look of an offer on the bench. */
-function lookOf({ state }: Offer, used: boolean): ThingLook {
+/**
+ * The look of an offer on the bench. A way of a fork is in the light while Seven uses it, also when its next step is too
+ * dear: the pill with the price says that. The other way stands aside.
+ */
+function lookOf({ item, state }: Offer, used: boolean): ThingLook {
+  if (isOneOf(FORK_WAYS, item)) {
+    if (!used) return "aside";
+    return state.kind === "price" ? "open" : "worn";
+  }
   switch (state.kind) {
     case "price":
       return state.missing === 0 ? "open" : "poor";
@@ -49,7 +57,7 @@ function lookOf({ state }: Offer, used: boolean): ThingLook {
       return state.worn ? "worn" : "done";
     case "most":
     case "all":
-      return used ? "worn" : "done";
+      return "done";
   }
 }
 
@@ -72,24 +80,10 @@ function UseMark() {
   );
 }
 
-/** A thing that Seven uses now. A talisman has the mark that a click takes it off. */
-function WornMark({ item }: { item: WorkbenchItem }) {
-  const texts = useTexts();
-  return (
-    <>
-      <DoneMark>{texts.worn}</DoneMark>
-      {isGearItem(item) && canTakeOff(item) && <TakeOffMark />}
-    </>
-  );
-}
-
 /** The line about the state of an offer on its tag: its price, what Seven lacks, or why there is nothing to buy. */
-function StateLine({ offer, used, idle }: { offer: Offer; used: boolean; idle: boolean }) {
-  const { state } = offer;
+function StateLine({ offer }: { offer: Offer }) {
+  const { item, state } = offer;
   const texts = useTexts();
-  // A way of a fork without a step for sale: only this counts, if Seven uses it (the locks say that more comes later).
-  if (used && state.kind !== "price") return <DoneMark>{texts.worn}</DoneMark>;
-  if (idle) return <UseMark />;
   switch (state.kind) {
     case "price":
       return state.missing === 0 ? (
@@ -112,7 +106,9 @@ function StateLine({ offer, used, idle }: { offer: Offer; used: boolean; idle: b
         </span>
       );
     case "owned":
-      return state.worn ? <WornMark item={offer.item} /> : <UseMark />;
+      // The ribbon over the tag says that he uses it. A click takes a talisman off.
+      if (!state.worn) return <UseMark />;
+      return isGearItem(item) && canTakeOff(item) ? <TakeOffMark /> : null;
     case "all":
       return <DoneMark>{allText(offer, texts)}</DoneMark>;
   }
@@ -255,7 +251,7 @@ export function WorkshopScreen({
         </p>
       </BenchHead>
       <BenchZones items={items} layout={layout} />
-      <WayPatches items={items} layout={layout} />
+      <WayTrays items={items} layout={layout} progress={progress} />
       <WeaponGauges
         progress={progress}
         most={highest}
@@ -289,7 +285,7 @@ export function WorkshopScreen({
               label={labelOf(offer)}
               look={lookOf(offer, used(offer))}
               steps={offer.steps}
-              used={used(offer)}
+              used={used(offer) || (state.kind === "owned" && state.worn)}
               onPick={
                 canBuy(offer)
                   ? () => {
@@ -310,7 +306,11 @@ export function WorkshopScreen({
                 onHover(on ? item : null);
               }}
             >
-              <StateLine offer={offer} used={used(offer)} idle={idle(offer)} />
+              {isOneOf(FORK_WAYS, item) ? (
+                <WayLine offer={offer} idle={idle(offer)} />
+              ) : (
+                <StateLine offer={offer} />
+              )}
             </BenchThing>
           );
         })}

@@ -7,6 +7,7 @@
  *   it.
  * - "settings": the language and the way to the figures.
  * - "figures": the figures of the game in 3D.
+ * - "catalog": the overview of all upgrades, special weapons and talismans.
  * - "sounds": the sound lab: the candidates of the sounds of the game.
  * - "gear": the gear of Seven, from the map or from a workshop: he changes the ways, the special weapons and the talismans that he owns.
  * - "workshop": the workshop of the mechanic, after Seven flew to her shop: the player buys upgrades.
@@ -17,6 +18,7 @@ export type Screen =
   | "setup"
   | "settings"
   | "figures"
+  | "catalog"
   | "sounds"
   | "playing"
   | "gear"
@@ -31,9 +33,9 @@ export type Screen =
  * - "map": back to the map of the campaign, from the pause, after a level, or out of the workshop.
  * - "shop": Seven is at the shop of the mechanic: the workshop opens.
  * - "leave": out of the workshop, the journey goes on (the setting "One flight"): the game runs again.
- * - "figures", "sounds": the buttons of the settings that open the figures and the sound lab.
+ * - "figures", "catalog", "sounds": the buttons of the settings that open the figures, the overview and the sound lab.
  * - "gear": the button of the map and of a workshop that opens the gear of Seven. "bench": back from it to the workshop.
- * - "back": one step back in the menus: to the title, from the figures or the sound lab to the settings, or from the
+ * - "back": one step back in the menus: to the title, from the figures, the overview or the sound lab to the settings, or from the
  *   gear to the map.
  * - "start": the button of the setup or of the map. "again": the button after a game. Both start a new game.
  * - "pause", "resume": the Esc key and the button of the pause.
@@ -46,6 +48,7 @@ export type FlowEvent =
   | "setup"
   | "settings"
   | "figures"
+  | "catalog"
   | "sounds"
   | "back"
   | "start"
@@ -78,6 +81,8 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
       return screen === "title" ? "settings" : screen;
     case "figures":
       return screen === "settings" ? "figures" : screen;
+    case "catalog":
+      return screen === "settings" ? "catalog" : screen;
     case "sounds":
       return screen === "settings" ? "sounds" : screen;
     case "gear":
@@ -86,7 +91,7 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
       return screen === "gear" ? "workshop" : screen;
     case "back":
       if (screen === "gear") return "campaign";
-      if (screen === "figures" || screen === "sounds") return "settings";
+      if (screen === "figures" || screen === "catalog" || screen === "sounds") return "settings";
       return screen === "setup" || screen === "settings" || screen === "campaign"
         ? "title"
         : screen;

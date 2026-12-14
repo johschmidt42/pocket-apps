@@ -231,7 +231,7 @@ describe("the attacks with a house", () => {
     expect(countOf(events, "caddis-clack")).toBeGreaterThanOrEqual(2);
   });
 
-  test("it throws two buttons, flicks its marble, and lays a row of sticks", () => {
+  test("it throws two buttons, and flicks its marble", () => {
     const button = attacking(2, "button");
     runUntil(button.state, () => button.things().length > 0);
     expect(button.things().map(({ side }) => side)).toEqual([-1, 1]);
@@ -240,10 +240,22 @@ describe("the attacks with a house", () => {
     expect(marble.boss.holds).toBe("marble");
     const thrown = runUntil(marble.state, () => marble.things().length > 0);
     expect(countOf(thrown, "caddis-marble")).toBe(1);
-    const sticks = attacking(2, "sticks");
-    runUntil(sticks.state, isIn(sticks, "laying"));
-    expect(sticks.things().length).toBeGreaterThan(8);
-    runUntil(sticks.state, isIn(sticks, "crawling"));
+  });
+
+  test("it swings its lead and goes on after the throw; when the fire tears the thread, it is dizzy", () => {
+    const swung = attacking(2, "wreck");
+    const events = runUntil(swung.state, () => swung.things()[0]?.state === "flung", 12);
+    expect(countOf(events, "caddis-wreck")).toBe(1);
+    expect(countOf(events, "caddis-sweep")).toBe(BOSS.wreck.swings);
+    runUntil(swung.state, isIn(swung, "crawling"));
+    const torn = attacking(2, "wreck");
+    runUntil(torn.state, () => torn.things()[0]?.state === "sweeping");
+    // Seven shot it down.
+    torn.state.enemies = torn.state.enemies.filter(({ kind }) => kind !== "caddisthing");
+    const fall = runUntil(torn.state, isIn(torn, "dizzy"));
+    expect(countOf(fall, "caddis-plonk")).toBe(1);
+    expect(isCaddisOpen(torn.boss)).toBe(true);
+    runUntil(torn.state, isIn(torn, "crawling"));
   });
 });
 

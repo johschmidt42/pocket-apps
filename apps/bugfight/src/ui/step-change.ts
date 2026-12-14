@@ -12,13 +12,14 @@ export type StepChange = { now: string; next: string };
 
 type Texts = ReturnType<typeof useTexts>;
 
-const percentOf = (part: number) => Math.round(part * 100);
+/** How many percent more than the plain value 1 this is. */
+export const moreThanPlain = (part: number) => Math.round((part - 1) * 100);
 
 /** The special weapon that Seven uses now. */
 export const specialOf = ({ specials }: CampaignProgress) => specials.worn[0] ?? DEFAULT_SPECIAL;
 
 /** What an upgrade gives with these steps, in one short line. */
-function upgradeValue(
+export function upgradeValue(
   texts: Texts,
   progress: CampaignProgress,
   name: keyof Upgrades,
@@ -27,7 +28,7 @@ function upgradeValue(
   switch (name) {
     case "strength":
       return texts.strengthValue(
-        percentOf(seedsOf(1 + upgrades.strength).damage / seedsOf(1).damage),
+        moreThanPlain(seedsOf(1 + upgrades.strength).damage / seedsOf(1).damage),
       );
     case "magazine": {
       const player = { upgrades, drum: progress.forks.drum, talismans: progress.talismans.worn };
@@ -36,7 +37,7 @@ function upgradeValue(
     case "blast": {
       const { size, power } = blastOf({ upgrades });
       const value = texts.powerValues[specialOf(progress)];
-      return value(percentOf(power), percentOf(size), SILK_BOMB.wrapSeconds * power);
+      return value(moreThanPlain(power), moreThanPlain(size), SILK_BOMB.wrapSeconds * power);
     }
     case "charges":
       return texts.chargesValue(fullCharges({ upgrades }));

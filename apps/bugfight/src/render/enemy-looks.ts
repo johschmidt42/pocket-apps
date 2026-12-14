@@ -2109,7 +2109,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       dizzy: "dizzy",
       spinning: "spin",
       building: "spin",
-      laying: "throw",
+      wrecking: "throw",
       swimming: "swim",
       coiling: "coil",
       darting: "dart",

@@ -1,4 +1,4 @@
-import { InstancedMesh, Texture, type Mesh } from "three";
+import { InstancedBufferGeometry, InstancedMesh, Texture, type Mesh } from "three";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { WAVES } from "../content/waves.ts";
 import { createState, type GameState } from "../sim/state.ts";
@@ -26,7 +26,9 @@ function countOf(view: View, name: string): number {
   const groups = [view.water, view.object, view.over];
   const mesh = groups.map((group) => group?.getObjectByName(name)).find((one) => one !== undefined);
   if (mesh instanceof InstancedMesh) return mesh.count;
-  return (mesh as Mesh).geometry.drawRange.count;
+  const { geometry } = mesh as Mesh;
+  if (geometry instanceof InstancedBufferGeometry) return geometry.instanceCount;
+  return geometry.drawRange.count;
 }
 
 describe("the pictures and the lines", () => {
@@ -150,7 +152,7 @@ describe("the water of the water striders", () => {
     view.update(state, 0.5, 0.016);
     runUntil(state, () => state.enemies[0]!.state === "crouching", 9);
     view.update(state, 0.5, 0.016);
-    expect(countOf(view, "strider-foam")).toBe(1);
+    expect(countOf(view, "strider-marks")).toBe(1);
     view.dispose();
   });
 });

@@ -107,12 +107,13 @@ const EFFECTS: Record<CaddisEvent["type"], { bursts: readonly Burst[]; trauma: n
   "caddis-disc": { bursts: [{ ...CLINK, count: 10 }], trauma: 0.1 },
   "caddis-marble": { bursts: [{ ...CLINK, count: 10 }], trauma: 0.1 },
   "caddis-bounce": { bursts: [{ ...CLINK, count: 9 }], trauma: 0.1 },
-  "caddis-sticks": {
+  "caddis-wreck": { bursts: [{ ...SILK, count: 8 }, CLINK], trauma: 0.14 },
+  "caddis-sweep": {
     bursts: [
-      { ...MUD, count: 8 },
-      { ...SPLASH, count: 8 },
+      { ...SPLASH, count: 16, fastest: 420 },
+      { ...MUD, count: 5 },
     ],
-    trauma: 0.12,
+    trauma: 0.16,
   },
   "caddis-burst": {
     bursts: [

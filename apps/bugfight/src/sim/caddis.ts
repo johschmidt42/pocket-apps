@@ -39,8 +39,9 @@ import {
   bringThing,
   dropFallen,
   flickMarble,
+  heaveLead,
   isLoose,
-  laySticks,
+  leadOf,
   reelIn,
   sinkThings,
   throwDisc,
@@ -50,6 +51,7 @@ import {
   dartEnd,
   dartWay,
   followPath,
+  handOf,
   logWay,
   loopEnd,
   marbleWay,
@@ -307,11 +309,6 @@ function nextAttack(boss: Caddis): CaddisAttack {
   return attacks[(boss.attacks - 1) % attacks.length] ?? "skip";
 }
 
-/** The place where it holds a thing before a throw: over its head, away from Seven. Thus its angry face shows. */
-export function handOf(boss: Point): Point {
-  return { x: boss.x, y: boss.y + 44 };
-}
-
 /** Its next attack, or it mends its house first. */
 function attack(state: GameState, boss: Caddis, group: CaddisGroup, events: SimEvent[]): void {
   const missing = boss.pieces.filter(({ look }) => look === null).length;
@@ -345,8 +342,8 @@ function attack(state: GameState, boss: Caddis, group: CaddisGroup, events: SimE
       boss.holds = "marble";
       setState(boss, "winding");
       return;
-    case "sticks":
-      boss.holds = "stick";
+    case "wreck":
+      boss.holds = "lead";
       setState(boss, "winding");
       return;
     case "log": {
@@ -396,15 +393,15 @@ const LOCK_PART = 0.6;
 
 /** The time of the warning of its throw. */
 function windSeconds(boss: Caddis): number {
-  const { skip, button, marble, sticks } = BOSS.wind;
+  const { skip, button, marble, wreck } = BOSS.wind;
   switch (boss.attack) {
     case "button":
     case "cap":
       return button;
     case "marble":
       return marble;
-    case "sticks":
-      return sticks;
+    case "wreck":
+      return wreck;
     case "skip":
     case "net":
     case "gravel":
@@ -422,7 +419,7 @@ export function windPart(boss: Caddis): number {
 }
 
 /** It lifts the thing over its head. Its mark follows Seven, then it stands still. */
-function wind(state: GameState, boss: Caddis, group: CaddisGroup, events: SimEvent[]): void {
+function wind(state: GameState, boss: Caddis, events: SimEvent[]): void {
   const part = windPart(boss);
   const { player } = state;
   if (part < LOCK_PART) {
@@ -449,11 +446,11 @@ function wind(state: GameState, boss: Caddis, group: CaddisGroup, events: SimEve
       boss.path = [];
       events.push({ type: "caddis-marble", ...hand });
       break;
-    case "sticks":
-      laySticks(state, hand, group.top - BOSS.sticks.under);
-      events.push({ type: "caddis-sticks", ...hand });
+    case "wreck":
+      heaveLead(state, boss);
+      events.push({ type: "caddis-wreck", ...hand });
       boss.holds = null;
-      setState(boss, "laying");
+      setState(boss, "wrecking");
       return;
     case "skip":
     case "net":
@@ -492,6 +489,15 @@ function throwThings(state: GameState, boss: Caddis, events: SimEvent[]): void {
     if (after(boss, everySeconds * boss.fired)) throwSkip(state, boss, events);
     if (boss.fired === stones) boss.holds = null;
   } else if (after(boss, everySeconds * (stones - 1) + BOSS.wind.afterSeconds)) startCrawl(boss);
+}
+
+/** It swings its lead for one tick. When the fire tore the thread, it falls back and is dizzy. */
+function wreck(state: GameState, boss: Caddis, events: SimEvent[]): void {
+  const lead = leadOf(state);
+  if (lead === undefined) {
+    events.push({ type: "caddis-plonk", x: boss.x, y: boss.y });
+    setState(boss, "dizzy");
+  } else if (lead.state === "flung") setState(boss, "throwing");
 }
 
 /** The direction of its house for a way of the log: across the way, with its head on the same side as now. */
@@ -801,7 +807,7 @@ export function moveCaddis(
       if (after(boss, BOSS.mend.seconds)) startCrawl(boss);
       return;
     case "winding":
-      wind(state, boss, group, events);
+      wind(state, boss, events);
       return;
     case "throwing":
       throwThings(state, boss, events);
@@ -841,8 +847,8 @@ export function moveCaddis(
     case "building":
       build(state, boss, events);
       return;
-    case "laying":
-      if (after(boss, BOSS.sticks.laySeconds + BOSS.sticks.afterSeconds)) startCrawl(boss);
+    case "wrecking":
+      wreck(state, boss, events);
       return;
     case "swimming":
       swim(state, boss, group);

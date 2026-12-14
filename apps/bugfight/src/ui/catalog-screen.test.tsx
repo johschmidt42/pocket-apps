@@ -1,0 +1,66 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, test, vi } from "vitest";
+import { NEW_PROGRESS, progressBefore } from "../content/campaign.ts";
+import type { CampaignProgress } from "../schema.ts";
+import { CatalogScreen } from "./catalog-screen.tsx";
+
+function setup(progress: CampaignProgress) {
+  const onBack = vi.fn();
+  render(<CatalogScreen progress={progress} onBack={onBack} />);
+  return { onBack, user: userEvent.setup() };
+}
+
+/** The line of a thing in the table. */
+const line = (name: RegExp) => within(screen.getByRole("row", { name }));
+
+describe("the overview of all upgrades", () => {
+  test("shows each step of the Seed Spitter with its price in its chapter", () => {
+    setup(NEW_PROGRESS);
+    expect(screen.getAllByRole("columnheader").map((head) => head.textContent)).toEqual(
+      expect.arrayContaining(["Chapter 1 · The Ant Nest", "Chapter 4 · The Pond", "Later"]),
+    );
+    const stones = line(/^Piercing stones/).getAllByRole("cell");
+    expect(stones[0]).toHaveTextContent("Step 1Freethrough 1 enemy");
+    expect(stones[1]).toHaveTextContent("Step 2200 pollenthrough 2 enemies, keeps 85 %");
+    expect(stones[3]).toHaveTextContent("");
+    const strength = line(/^More strength/).getAllByRole("cell");
+    expect(strength[0]).toHaveTextContent("+25 % damage");
+    expect(strength[0]).toHaveTextContent("+56 % damage");
+    expect(screen.queryByText("You have it")).not.toBeInTheDocument();
+  });
+
+  test("marks what Seven has, and shows the price of the other way after the fork", () => {
+    setup({ ...progressBefore("reeds"), ways: { pierce: 2 } });
+    const stones = line(/^Piercing stones/).getAllByRole("cell");
+    expect(stones[0]).toHaveTextContent("You have it");
+    expect(stones[1]).toHaveTextContent("You have it");
+    expect(stones[2]).not.toHaveTextContent("You have it");
+    expect(line(/^Splitting stones/).getAllByRole("cell")[0]).toHaveTextContent("250 pollen");
+  });
+
+  test("shows the special weapons and the talismans, and goes back", async () => {
+    const { user, onBack } = setup({
+      ...NEW_PROGRESS,
+      talismans: { owned: ["amber"], worn: ["amber"], places: 3 },
+    });
+    await user.click(screen.getByRole("radio", { name: "Special weapons" }));
+    expect(line(/^Chestnut Rocket/).getAllByRole("cell")[0]).toHaveTextContent("You have it");
+    expect(line(/^Snowberries/).getAllByRole("cell")[2]).toHaveTextContent("120 pollen");
+    expect(line(/^Special power/).getAllByRole("cell")[0]).toHaveTextContent(
+      "+25 % effect, +12 % size",
+    );
+    expect(line(/^Extra charge/).getAllByRole("cell")[1]).toHaveTextContent(
+      "4 charges in each level",
+    );
+    await user.click(screen.getByRole("radio", { name: "Talismans" }));
+    const cards = screen.getAllByRole("listitem");
+    expect(cards).toHaveLength(13);
+    expect(cards.find((card) => card.textContent.includes("Amber"))).toHaveTextContent(
+      "You have it",
+    );
+    expect(cards.at(-1)).toHaveTextContent("From Chapter 3 · The Picnic on, for 250 pollen.");
+    await user.click(screen.getByRole("button", { name: /Back/ }));
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+});

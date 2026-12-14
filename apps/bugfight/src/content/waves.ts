@@ -784,16 +784,17 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   fruitflies: { fruitflies: { count: 60, top: 190 } },
   // 3 greenbottles in a line. They cross the field and drop egg clusters.
   greenbottles: { greenbottles: { count: 3, top: 240 } },
-  // 4 diving beetles. They take turns: there is always one to shoot soon.
-  divingbeetles: { divingbeetles: { count: 4 } },
-  // 8 water scorpions between dead leaves that drift down with the water.
-  waterscorpions: { waterscorpions: { count: 8, flow: 85, leafEvery: 0.55 } },
+  // 3 diving beetles (the user, 2026-12-14: 4 were too many). They take turns: there is always one to shoot soon.
+  divingbeetles: { divingbeetles: { count: 3 } },
+  // 6 water scorpions (the user, 2026-12-14: 8 were too many) between dead leaves that drift down with the water.
+  waterscorpions: { waterscorpions: { count: 6, flow: 85, leafEvery: 0.55 } },
   // 38 whirligig beetles in 4 whirls: the base enemy of chapter 4. A shot makes the neighbors dive.
   whirligigs: { whirligigs: { count: 38, top: 175 } },
   // 5 water striders. Where their rings cross, the water shoots up.
   striders: { striders: { count: 5, top: 330 } },
-  // 6 damselflies. They step aside from a stone, but only twice. Two of them draw a wheel and dart through the field.
-  damselflies: { damselflies: { count: 6, top: 360 } },
+  // 4 damselflies (the user, 2026-12-14: 6 were too many). They step aside from a stone, but only twice. Two of them draw
+  // a wheel and dart through the field.
+  damselflies: { damselflies: { count: 4, top: 360 } },
   // 36 mayflies in 6 columns. The first hit takes only their skin.
   mayflies: { mayflies: { count: 36, top: 370 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle

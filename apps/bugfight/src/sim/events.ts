@@ -305,8 +305,9 @@ export type SimEvent =
   | { type: "caddis-marble"; x: number; y: number }
   /** The marble bounces off an edge of the field. */
   | { type: "caddis-bounce"; x: number; y: number }
-  /** It lays a row of sticks across the brook. */
-  | { type: "caddis-sticks"; x: number; y: number }
+  /** It heaves its lead into the air: its wrecking ball. And each sweep of it starts. */
+  | { type: "caddis-wreck"; x: number; y: number }
+  | { type: "caddis-sweep"; x: number; y: number }
   /** Its house bursts (phase 3). */
   | { type: "caddis-burst"; x: number; y: number }
   /** Without its house, it darts off. */

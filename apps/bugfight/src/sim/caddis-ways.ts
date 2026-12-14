@@ -12,6 +12,11 @@ import { FIELD } from "./field.ts";
 const WIDE = FIELD.width / 2;
 const HIGH = FIELD.height / 2;
 
+/** The place where it holds a thing before a throw: over its head, away from Seven. Thus its angry face shows. */
+export function handOf(boss: Point): Point {
+  return { x: boss.x, y: boss.y + 44 };
+}
+
 /** The landings of a stone from `from`: one of them is at `to`. It skips on past it until it sinks or leaves the field. */
 export function skipWay(from: Point, to: Point): Point[] {
   const { hop, most } = BOSS.skip;

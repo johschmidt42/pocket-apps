@@ -84,7 +84,7 @@ it("shows the things of chapter 3: both drums with a coin, three special weapons
   expect(onWear.mock.calls).toEqual([["finale"], ["berries"]]);
   // A way says what its step does.
   await user.hover(screen.getByRole("button", { name: "Refill drum: In use" }));
-  expect(screen.getByText(/glow blue and hit with 130 %/)).toBeVisible();
+  expect(screen.getByText(/glow blue and hit 30 % harder/)).toBeVisible();
 });
 
 it("takes off a talisman that Seven wears with a click, and shows his special weapon next to them", async () => {
@@ -103,7 +103,8 @@ it("shows the coating beside the stones: he uses one of each, and changes each p
     forks: { ...NO_FORKS, core: "pierce", coat: "chili", barrel: "double" },
     specials: { owned: [...SPECIAL_WEAPONS], worn: ["balsam"], places: 1 },
   });
-  expect(screen.getByText("Goes on top")).toBeVisible();
+  for (const part of ["Stones", "Coating", "Barrel"]) expect(screen.getByText(part)).toBeVisible();
+  expect(screen.queryByText("Drum")).not.toBeInTheDocument();
   for (const name of ["Piercing stones: In use", "Chili coating: In use"]) {
     expect(screen.getByRole("button", { name })).toBeInTheDocument();
   }

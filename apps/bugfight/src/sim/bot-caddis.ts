@@ -3,7 +3,9 @@ import { CADDIS as BOSS } from "../content/caddis.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
 import { isCaddisHarmless, isCaddisOpen, isCaddisUntouchable } from "./caddis.ts";
 import { caddisOf, frontPiece, houseOf, isNaked } from "./caddis-house.ts";
-import { loopPlace, rowSpeed, thingRadius } from "./caddis-things.ts";
+import { loopPlace, thingRadius } from "./caddis-things.ts";
+import { handOf } from "./caddis-ways.ts";
+import { leadPlace } from "./caddis-wreck.ts";
 import { clamp } from "./curves.ts";
 import { ticksOf, type Circle, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -18,7 +20,7 @@ import {
 /**
  * How the bot (`bot.ts`) fights the Master Builder: it aims at the holes of the house, and at the weakest piece if there is
  * none. It keeps off the lane of the roll, the landings of the stones, the loop of the button, the way of the marble, and
- * the wave of a dart, and it flies through the gap of the sticks. It looks at some places around it and takes the best one.
+ * the arcs of the lead and the wave of a dart. It looks at some places around it and takes the best one.
  */
 
 /** The bot stays this far from the edges of the field. */
@@ -76,15 +78,18 @@ function dangerOf(thing: CaddisThing, boss: Caddis): Danger | null {
         ...onPath(thing, thing.path, thing.leg, BOSS.marble.speed * time),
         radius,
       });
-    case "floating":
-    case "laying": {
-      // A row in the current: the bot flies to the gap early, so it counts as longer than it is.
-      return (time) => ({
-        x: thing.state === "laying" ? thing.toX : thing.x,
-        y: (thing.state === "laying" ? thing.toY : thing.y) - rowSpeed(thing) * time,
-        radius: radius + 6,
-      });
+    case "hanging":
+    case "sweeping": {
+      const { swing } = thing;
+      if (swing === null) return null;
+      const hand = handOf(boss);
+      return (time) => ({ ...leadPlace(thing, swing, hand, time / TICK_SECONDS), radius });
     }
+    case "flung":
+      return (time) => ({
+        ...onPath(thing, thing.path, thing.leg, BOSS.wreck.flingSpeed * time),
+        radius,
+      });
     case "flying":
     case "drifting":
     case "reeling":

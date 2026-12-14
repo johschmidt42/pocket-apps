@@ -33,8 +33,8 @@ const uniformsOf = (object: Object3D) => (object as Mesh<never, ShaderMaterial>)
 function show(phase: PhaseNumber) {
   const { state, boss } = inPhase(phase);
   const view = createMosquitoMirrorView();
-  const draw = (events: Parameters<typeof view.update>[1] = [], seconds = 1 / 60) => {
-    view.update(state, events, seconds);
+  const draw = (events: Parameters<typeof view.update>[1] = [], seconds = 1 / 60, ground = 0) => {
+    view.update(state, events, seconds, ground);
   };
   draw();
   const { children } = view.object;
@@ -50,7 +50,7 @@ function show(phase: PhaseNumber) {
 describe("the mirror image of the giant mosquito", () => {
   it("shows only in her fight, and paints nothing in other games", () => {
     const view = createMosquitoMirrorView();
-    view.update(createState(1, FIRST_WAVE), [], 0);
+    view.update(createState(1, FIRST_WAVE), [], 0, 0);
     expect(view.object.visible).toBe(false);
     expect(view.object.children).toHaveLength(0);
     view.reset();
@@ -140,6 +140,27 @@ describe("the mirror image of the giant mosquito", () => {
     view.reset();
     expect(view.object.visible).toBe(false);
     view.dispose();
+  });
+
+  it("comes with the ground and stays behind with it after the fight: the glints never fly with Seven", () => {
+    const { state, draw, moon, ripple, pads, view } = show(1);
+    draw([], 1 / 60, 500);
+    expect(moon.position.y).toBe(WATER_MOON.y + 500);
+    // The light gets strong only after a moment: in a journey, the picture changes after the start of the fight.
+    expect(uniformsOf(moon).shine!.value).toBeLessThan(0.01);
+    draw([], 3);
+    expect(uniformsOf(moon).shine!.value).toBe(1);
+    const death = { type: "enemy-died", id: 1, kind: "giantmosquito", x: 10, y: 20 } as const;
+    state.enemies = [];
+    draw([death]);
+    const pad = pads[0]!.position.y;
+    draw([], 1, -100);
+    draw([], 1, -300);
+    expect(moon.position.y).toBe(WATER_MOON.y - 300);
+    expect(ripple.position.y).toBe(20 - 300);
+    expect(pads[0]!.position.y).toBe(pad - 300);
+    draw([], 1, -4000);
+    expect(view.object.visible).toBe(false);
   });
 
   it("draws its figure into a picture, and leaves the renderer as it was", () => {

@@ -10,12 +10,11 @@ import { BenchBubble } from "./bench-bubble.tsx";
 import { BenchHead } from "./bench-head.tsx";
 import { BenchThing } from "./bench-thing.tsx";
 import { BenchZones } from "./bench-zones.tsx";
-import { DoneMark } from "./done-mark.tsx";
 import { useTexts } from "./texts.ts";
 import { TakeOffMark } from "./take-off-mark.tsx";
 import { useUiSound } from "./ui-sound.ts";
 import { wayText } from "./way-text.ts";
-import { WayCoins, WayPatches } from "./way-pairs.tsx";
+import { WayCoins, WayTrays } from "./way-pairs.tsx";
 import { WeaponGauges } from "./weapon-gauges.tsx";
 import { WornGear } from "./worn-gear.tsx";
 
@@ -55,7 +54,7 @@ export function GearScreen({
     <section className="absolute inset-0">
       <BenchHead title={texts.gear} hint={null} line={texts.gearHint} />
       <BenchZones items={items} layout="gear" />
-      <WayPatches items={items} layout="gear" />
+      <WayTrays items={items} layout="gear" progress={progress} />
       <WeaponGauges progress={progress} most={highest} layout="gear" />
       <BenchBubble
         name={shown === null ? null : texts.itemNames[shown]}
@@ -74,7 +73,8 @@ export function GearScreen({
               place={place}
               name={isOneOf(FORK_WAYS, item) ? texts.wayShortNames[item] : name}
               label={used ? label : texts.wearItem(name, textOf(item))}
-              look={used ? "worn" : "open"}
+              look={used ? "worn" : isOneOf(FORK_WAYS, item) ? "aside" : "open"}
+              used={used}
               onPick={
                 used && !loose
                   ? null
@@ -88,7 +88,11 @@ export function GearScreen({
                 onHover(on ? item : null);
               }}
             >
-              {used ? <DoneMark>{texts.worn}</DoneMark> : <span>{texts.wear}</span>}
+              {!used && (
+                <span className="rounded-full bg-[#ffd84a] px-[0.8cqw] py-[0.1cqw] text-[#2a1405]">
+                  {texts.wear}
+                </span>
+              )}
               {loose && <TakeOffMark />}
             </BenchThing>
           );

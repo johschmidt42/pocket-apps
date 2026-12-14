@@ -624,6 +624,17 @@ describe("the game", () => {
     expect(onFrame.mock.lastCall![0]).toMatchObject({ events: [], ended: true });
   });
 
+  it("opens the overview of all upgrades only from the settings, and goes back to the settings", () => {
+    const { game } = setup();
+    game.openCatalog();
+    expect(game.info().screen).toBe("title");
+    game.openSettings();
+    game.openCatalog();
+    expect(game.info().screen).toBe("catalog");
+    game.back();
+    expect(game.info().screen).toBe("settings");
+  });
+
   it("opens the sound lab only from the settings, and goes back to the settings", () => {
     const { game } = setup();
     game.openSounds();

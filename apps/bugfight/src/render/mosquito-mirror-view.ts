@@ -44,7 +44,8 @@ import { canvasTexture } from "./tree-perspective.ts";
  */
 export type MosquitoMirrorView = {
   object: Group;
-  update: (state: GameState, events: readonly SimEvent[], seconds: number) => void;
+  /** `ground`: the way of the ground that is still to come, or less than 0: the way that it made since the end of the fight. */
+  update: (state: GameState, events: readonly SimEvent[], seconds: number, ground: number) => void;
   reset: () => void;
   dispose: () => void;
 };
@@ -93,11 +94,15 @@ const IMAGE_FRAGMENT = /* glsl */ `
   }
 `;
 
-/** The light on the moon. `sip`: the seconds since her last sip. `drunk`: how red it is, from 0 to 1. */
+/**
+ * The light on the moon. `sip`: the seconds since her last sip. `drunk`: how red it is, from 0 to 1. `shine`: how strong all
+ * of it is, from 0 to 1.
+ */
 const MOON_FRAGMENT = /* glsl */ `
   uniform float time;
   uniform float sip;
   uniform float drunk;
+  uniform float shine;
   varying vec2 vUv;
   void main() {
     vec2 p = (vUv - 0.5) * 2.6;
@@ -116,7 +121,7 @@ const MOON_FRAGMENT = /* glsl */ `
     float swirl = sin(angle * 5.0 + far * 11.0 - time * 2.4) * 0.5 + 0.5;
     float red = drunk * (1.0 - smoothstep(0.0, 0.45 + 0.5 * drunk * (0.5 + 0.5 * swirl), far)) * inside;
     light += vec3(0.75, 0.03, 0.06) * red;
-    gl_FragColor = vec4(light, 1.0);
+    gl_FragColor = vec4(light * shine, 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -292,7 +297,12 @@ function createPads(plane: PlaneGeometry) {
 function create(object: Group) {
   const plane = new PlaneGeometry(1, 1);
   const image = createImage(plane);
-  const moonLook = { time: { value: 0 }, sip: { value: 9 }, drunk: { value: 0 } };
+  const moonLook = {
+    time: { value: 0 },
+    sip: { value: 9 },
+    drunk: { value: 0 },
+    shine: { value: 0 },
+  };
   const moonMaterial = new ShaderMaterial({
     vertexShader: PLANE_VERTEX,
     fragmentShader: MOON_FRAGMENT,
@@ -391,6 +401,9 @@ const SINK_SECONDS = BOSS_DEATH.blastSeconds;
 /** The last rings start this long after her death, and run out in this time over a plane of this size. */
 const RIPPLE = { after: 1.5, seconds: 3.2, size: 1250 };
 
+/** The light on the moon gets strong in this time: in a journey, the fight starts before the picture changes to her pond. */
+const SHINE_SECONDS = 2;
+
 /** The mirror image is this strong. In the mist it is clearer: the player looks for it. */
 const imagePart = (boss: GiantMosquito) => (SEEN_STATES.includes(boss.state) ? 1 : 0.64);
 
@@ -416,6 +429,9 @@ export function createMosquitoMirrorView(): MosquitoMirrorView {
   let tremble = 0;
   let sip = 9;
   let drunk = 0;
+  let shine = 0;
+  /** The way of the ground in the last picture after her death: the leaves go with it. */
+  let before = 0;
   /** After her death: where she died, with the direction of her head, and the seconds since. */
   let dead: { x: number; y: number; turn: number; seconds: number } | null = null;
 
@@ -450,13 +466,13 @@ export function createMosquitoMirrorView(): MosquitoMirrorView {
   };
 
   /** After her death: the mirror image waits for her under the water. She sinks into it, and both are gone. */
-  const showDead = ({ image, ripple, rippleLook }: Parts, seconds: number) => {
+  const showDead = ({ image, ripple, rippleLook }: Parts, seconds: number, ground: number) => {
     if (dead === null) return;
     dead.seconds += seconds;
     const age = dead.seconds - RIPPLE.after;
     ripple.visible = age > 0 && age < RIPPLE.seconds;
     ripple.position.x = dead.x;
-    ripple.position.y = dead.y;
+    ripple.position.y = dead.y + ground;
     rippleLook.age.value = age;
     const part = clamp(dead.seconds / SINK_SECONDS, 0, 1);
     image.mesh.visible = part < 1;
@@ -466,13 +482,13 @@ export function createMosquitoMirrorView(): MosquitoMirrorView {
     image.figure.object.rotation.z = dead.turn;
     const from = place ?? dead;
     image.mesh.position.x = from.x + (dead.x - from.x) * part ** 2;
-    image.mesh.position.y = from.y + (dead.y - from.y) * part ** 2;
+    image.mesh.position.y = from.y + (dead.y - from.y) * part ** 2 + ground;
     image.uniforms.part.value = 0.85 * (1 - part ** 4);
   };
 
   return {
     object,
-    update(state, events, seconds) {
+    update(state, events, seconds, ground) {
       const boss = state.enemies.find(
         (enemy): enemy is GiantMosquito => enemy.kind === "giantmosquito",
       );
@@ -482,7 +498,7 @@ export function createMosquitoMirrorView(): MosquitoMirrorView {
         if (event.type === "enemy-died" && event.kind === "giantmosquito" && parts !== null)
           dead = { x: event.x, y: event.y, turn: parts.image.figure.object.rotation.z, seconds: 0 };
       }
-      if (boss !== undefined) dead = null;
+      if (boss !== undefined || ground < -2 * FIELD.height) dead = null;
       object.visible = (boss !== undefined && boss.state !== "waiting") || dead !== null;
       if (!object.visible) return;
       parts ??= create(object);
@@ -497,6 +513,11 @@ export function createMosquitoMirrorView(): MosquitoMirrorView {
       parts.moonLook.time.value = time;
       parts.moonLook.sip.value = sip;
       parts.moonLook.drunk.value = drunk;
+      shine = Math.min(shine + seconds / SHINE_SECONDS, 1);
+      parts.moonLook.shine.value = shine ** 2;
+      // The moon is a thing of the ground: it comes with it, and stays behind when Seven flies on (the user, 2026-12-14: its
+      // glints flew with him).
+      parts.moon.position.y = WATER_MOON.y + ground;
       parts.mistLook.time.value = time;
       if (boss === undefined) {
         parts.mistLook.strength.value *= Math.exp(-1.6 * seconds);
@@ -504,9 +525,12 @@ export function createMosquitoMirrorView(): MosquitoMirrorView {
           material.opacity *= Math.exp(-1.2 * seconds);
           holeMaterial.opacity = material.opacity;
         }
-        showDead(parts, seconds);
+        for (const { group } of parts.pads) group.position.y -= before - ground;
+        before = ground;
+        showDead(parts, seconds, ground);
         return;
       }
+      before = 0;
       parts.ripple.visible = false;
       parts.mistLook.strength.value = mistOf(boss);
       showPads(parts, boss.pads, boss, time);
@@ -518,6 +542,7 @@ export function createMosquitoMirrorView(): MosquitoMirrorView {
       tremble = 0;
       sip = 9;
       drunk = 0;
+      shine = 0;
       object.visible = false;
     },
     dispose() {

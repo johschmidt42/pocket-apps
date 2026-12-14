@@ -362,6 +362,16 @@ describe("bugfight", () => {
     expect(within(limit).getByRole("radio", { name: "Maximum" })).toBeChecked();
   });
 
+  it("opens the overview of all upgrades from the settings, and goes back", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(await screen.findByRole("button", { name: "All upgrades" }));
+    expect(await screen.findByRole("heading", { name: "All upgrades" })).toBeVisible();
+    expect(screen.getByRole("row", { name: /^Piercing stones/ })).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(await screen.findByRole("heading", { name: "Settings" })).toBeVisible();
+  });
+
   it("opens the sound lab from the settings, and goes back", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));

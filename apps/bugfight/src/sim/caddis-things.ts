@@ -1,6 +1,7 @@
 import { CADDIS as BOSS, CADDIS_THING as THING, type CaddisLook } from "../content/caddis.ts";
 import { caddisOf, fitPiece, houseOf, isNaked, lifeOf, pieceAt } from "./caddis-house.ts";
-import { followPath, loopAt } from "./caddis-ways.ts";
+import { followPath, handOf, loopAt } from "./caddis-ways.ts";
+import { isFlungOut, swingLead, swingThrough } from "./caddis-wreck.ts";
 import { clamp, smooth } from "./curves.ts";
 import { joinFight, setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -11,7 +12,7 @@ import type { Caddis, CaddisThing, GameState } from "./state.ts";
 /**
  * All that lies in the water or flies in the fight with the Master Builder (`caddis.ts`): the pieces that a shot broke off
  * its house, the pieces that it pulls back with a thread of silk, its skipping stones, its button, its marble and its
- * sticks. Seven can destroy each one. The loose pieces do not hurt: they are its building stones. See `CADDIS_THING`.
+ * lead. Seven can destroy each one. The loose pieces do not hurt: they are its building stones. See `CADDIS_THING`.
  */
 
 /** A wave of the Master Builder has no things at its start. */
@@ -51,6 +52,7 @@ function newThing(
     side: 1,
     slot: -1,
     drift: THING.drift,
+    swing: null,
     ...more,
   };
 }
@@ -138,28 +140,26 @@ export function flickMarble(state: GameState, from: Point, way: Point[]): void {
   ]);
 }
 
-/** A row of sticks flies from its head to its places across the brook, with one gap near Seven. */
-export function laySticks(state: GameState, from: Point, y: number): void {
-  const { apart, gap, reach } = BOSS.sticks;
-  const most = FIELD.width / 2 - gap;
-  const middle = clamp(state.player.x + (random(state) * 2 - 1) * reach, -most, most);
-  const count = Math.ceil(FIELD.width / apart) + 1;
-  const sticks: CaddisThing[] = [];
-  for (let index = 0; index < count; index++) {
-    const x = (index - (count - 1) / 2) * apart;
-    if (Math.abs(x - middle) < gap / 2 + THING.stick.radius * 0.7) continue;
-    sticks.push(
-      newThing("stick", "laying", from, {
-        toX: x,
-        toY: y + (index % 2 === 0 ? 9 : -9),
-        hitPoints: THING.stick.hitPoints,
-        // They come to rest across the brook, each one a little askew.
-        spin: (random(state) - 0.5) * 0.7 - 4 * Math.PI,
-        turning: (4 * Math.PI) / BOSS.sticks.laySeconds,
-      }),
-    );
-  }
-  joinFight(state, sticks);
+/** Its wrecking ball: it heaves the lead to the side that is far from Seven. The first arc goes through him. */
+export function heaveLead(state: GameState, boss: Point): void {
+  const hand = handOf(boss);
+  const side = state.player.x > hand.x ? 1 : -1;
+  const from = -side * BOSS.wreck.widest;
+  joinFight(state, [
+    newThing("lead", "hanging", hand, {
+      side,
+      spin: from,
+      swing: swingThrough(hand, state.player, side, { long: THING.lead.radius, from }),
+      hitPoints: THING.lead.hitPoints,
+    }),
+  ]);
+}
+
+/** The lead of its wrecking ball, if it is there. */
+export function leadOf({ enemies }: GameState): CaddisThing | undefined {
+  return enemies.find(
+    (enemy): enemy is CaddisThing => enemy.kind === "caddisthing" && enemy.look === "lead",
+  );
 }
 
 /** True while a thread can pull the thing to the house. */
@@ -227,12 +227,6 @@ export function loopPlace(thing: CaddisThing, home: Point, ahead = 0): Point {
   return { x: out.x + (home.x - thing.fromX) * back, y: out.y + (home.y - thing.fromY) * back };
 }
 
-/** The speed of a row of sticks now. */
-export function rowSpeed(thing: CaddisThing): number {
-  const { slow, fast, fasterSeconds } = BOSS.sticks;
-  return slow + (fast - slow) * partOf(thing, fasterSeconds);
-}
-
 /** Moves a thing for one tick. */
 export function moveCaddisThing(state: GameState, thing: CaddisThing, events: SimEvent[]): void {
   const boss = caddisOf(state);
@@ -274,20 +268,12 @@ export function moveCaddisThing(state: GameState, thing: CaddisThing, events: Si
         events.push({ type: "water-ring", ...at, size: 0.9 });
       }
       return;
-    case "laying": {
-      const part = partOf(thing, BOSS.sticks.laySeconds);
-      const way = smooth(part);
-      thing.x = thing.fromX + (thing.toX - thing.fromX) * way;
-      thing.y = thing.fromY + (thing.toY - thing.fromY) * way;
-      thing.high = 4 * part * (1 - part);
-      if (part < 1) return;
-      thing.turning = 0;
-      setState(thing, "floating");
-      events.push({ type: "water-ring", x: thing.x, y: thing.y, size: 0.8 });
+    case "hanging":
+    case "sweeping":
+      swingLead(state, thing, boss, events);
       return;
-    }
-    case "floating":
-      thing.y -= rowSpeed(thing) * TICK_SECONDS;
+    case "flung":
+      followPath(thing, BOSS.wreck.flingSpeed * TICK_SECONDS);
       return;
   }
 }
@@ -303,10 +289,12 @@ function isOver(thing: CaddisThing): boolean {
     case "looping":
       return thing.stateTicks >= ticksOf(BOSS.button.loopSeconds);
     case "drifting":
-    case "floating":
       return thing.y < -FIELD.height / 2 - 60;
+    case "flung":
+      return isFlungOut(thing);
     case "flying":
-    case "laying":
+    case "hanging":
+    case "sweeping":
       return false;
   }
 }
@@ -351,14 +339,15 @@ const HURTS: ReadonlySet<CaddisThing["state"]> = new Set([
   "hopping",
   "looping",
   "bouncing",
-  "floating",
+  "hanging",
+  "sweeping",
+  "flung",
 ]);
 /** Higher than this, a skipping stone flies over Seven. */
 const OVER_SEVEN = 0.4;
 
 /** True while a thing can hurt Seven on its way: the view gives it a pink rim. */
-export const isWeapon = (thing: CaddisThing): boolean =>
-  HURTS.has(thing.state) || thing.state === "laying";
+export const isWeapon = (thing: CaddisThing): boolean => HURTS.has(thing.state);
 
 /** True while a thing does not hurt Seven. */
 export function isThingHarmless(thing: CaddisThing): boolean {
@@ -374,9 +363,10 @@ export function thingRadius(thing: Pick<CaddisThing, "look" | "state">): number 
       return thing.look === "cap" ? THING.cap.radius : THING.button.radius;
     case "bouncing":
       return THING.marble.radius;
-    case "laying":
-    case "floating":
-      return THING.stick.radius;
+    case "hanging":
+    case "sweeping":
+    case "flung":
+      return THING.lead.radius;
     case "flying":
     case "drifting":
     case "reeling":

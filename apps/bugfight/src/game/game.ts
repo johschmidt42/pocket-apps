@@ -332,7 +332,7 @@ export type Game = {
   /** The workshop and the gear: the thing on the workbench under the pointer (or with the focus), or null. It grows and glows. */
   hoverWorkbench: (item: WorkbenchItem | null) => void;
   openSettings: () => void;
-  /** One step back in the menus: to the title, from the figures or the sound lab to the settings, or from the gear to the map or the workshop. */
+  /** One step back in the menus: to the title, from the figures, the overview or the sound lab to the settings, or from the gear to the map or the workshop. */
   back: () => void;
   /**
    * Starts the game from the setup or the map. Start, again and resume ask for the pointer lock. Call them in a click.
@@ -368,6 +368,8 @@ export type Game = {
   setFirePower: (level: number) => void;
   /** Opens the gallery of the figures. Only in the settings. `back()` goes back to the settings. */
   openFigures: () => void;
+  /** Opens the overview of all upgrades. Only in the settings. `back()` goes back to the settings. */
+  openCatalog: () => void;
   /** Opens the sound lab. Only in the settings. `back()` goes back to the settings. */
   openSounds: () => void;
   /** The gallery: shows another figure, plays another motion, sets the speed of the motions. */
@@ -1558,6 +1560,9 @@ export function createGame(
     },
     openFigures() {
       change("figures");
+    },
+    openCatalog() {
+      change("catalog");
     },
     openSounds() {
       change("sounds");

@@ -24,7 +24,7 @@ export const SMALL = [
   "marble",
   "glass",
   "cap",
-  "stick",
+  "lead",
   "hole",
   "mortar",
   "segment",
@@ -544,36 +544,48 @@ const paintCap: Paint = (context) => {
   });
 };
 
-/** The picture of a stick is this much lower than it is wide: thus its glow lies around it. */
-export const STICK_HIGH = 0.5;
-
-/** A long stick with a side twig and one leaf. */
-const paintStick: Paint = (context) => {
-  context.scale(1, 1 / STICK_HIGH);
-  stroke(context, LINE, 0.16, () => {
-    context.moveTo(0.1, 0);
-    context.lineTo(0.42, -0.34);
-  });
-  stroke(context, "#8a6238", 0.07, () => {
-    context.moveTo(0.1, 0);
-    context.lineTo(0.42, -0.34);
-  });
-  fill(context, LINE, () => {
-    traceOval(context, { x: 0.58, y: -0.45 }, 0.27, 0.17, -0.6, 0);
-  });
-  fill(context, "#7fa64a", () => {
-    traceOval(context, { x: 0.58, y: -0.45 }, 0.21, 0.115, -0.6, 0);
-  });
-  paintWood(context, { x: -0.86, y: 0.06 }, { x: 0.86, y: -0.02 }, 0.24, [
-    "#7c5633",
-    "#b58a55",
-    "#ecd2a8",
-  ]);
-  stroke(context, "rgba(50,30,16,0.65)", 0.035, () => {
-    context.moveTo(-0.6, 0.1);
-    context.lineTo(-0.2, 0.09);
-    context.moveTo(-0.02, 0.08);
-    context.lineTo(0.4, 0.05);
+/** The lead of an angler: a heavy pear of dull gray metal with an eye of wire at its top. The thread runs through the eye. */
+const paintLead: Paint = (context) => {
+  const eye = () => {
+    context.arc(0, -0.78, 0.15, 0, 2 * Math.PI);
+  };
+  stroke(context, LINE, 0.17, eye);
+  stroke(context, "#c9a45a", 0.08, eye);
+  const body = () => {
+    context.moveTo(0, -0.68);
+    context.bezierCurveTo(0.3, -0.62, 0.36, -0.36, 0.56, -0.16);
+    context.bezierCurveTo(0.96, 0.24, 0.72, 0.94, 0, 0.94);
+    context.bezierCurveTo(-0.72, 0.94, -0.96, 0.24, -0.56, -0.16);
+    context.bezierCurveTo(-0.36, -0.36, -0.3, -0.62, 0, -0.68);
+    context.closePath();
+  };
+  stroke(context, LINE, 0.1, body);
+  fill(
+    context,
+    glow(context, { x: -0.26, y: 0.1 }, 0.05, 1.05, ["#c3ccd2", "#7d8a94", "#39434e"]),
+    body,
+  );
+  inside(context, body, () => {
+    // A ridge of the mold, dents and scratches of many stones.
+    stroke(context, "rgba(24,30,38,0.4)", 0.045, () => {
+      context.moveTo(0.1, -0.6);
+      context.quadraticCurveTo(0.24, 0.2, 0.06, 0.94);
+    });
+    stroke(context, "rgba(224,232,236,0.55)", 0.035, () => {
+      context.moveTo(-0.5, 0.52);
+      context.lineTo(-0.2, 0.66);
+      context.moveTo(0.3, 0.02);
+      context.lineTo(0.52, 0.18);
+      context.moveTo(0.34, 0.5);
+      context.lineTo(0.5, 0.42);
+    });
+    fill(context, "rgba(30,36,44,0.4)", () => {
+      traceOval(context, { x: 0.36, y: 0.66 }, 0.13, 0.08, -0.5, 0);
+      traceOval(context, { x: -0.16, y: -0.3 }, 0.07, 0.05, 0.4, 0);
+    });
+    fill(context, "rgba(255,255,255,0.75)", () => {
+      traceOval(context, { x: -0.36, y: 0.06 }, 0.11, 0.24, 0.35, 0);
+    });
   });
 };
 
@@ -1015,7 +1027,7 @@ const PAINTS: Record<SmallPicture | BigPicture, Paint> = {
   marble: paintMarble,
   glass: paintGlass,
   cap: paintCap,
-  stick: paintStick,
+  lead: paintLead,
   hole: paintHole,
   mortar: paintMortar,
   segment: paintSegment,

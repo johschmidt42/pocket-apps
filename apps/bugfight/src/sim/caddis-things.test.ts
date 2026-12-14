@@ -6,15 +6,15 @@ import { netsOf, spinNet, stopAtNets } from "./caddis-nets.ts";
 import {
   bringThing,
   flickMarble,
+  heaveLead,
   isThingHarmless,
-  laySticks,
   loopPlace,
   reelIn,
   thingRadius,
   throwDisc,
   throwStone,
 } from "./caddis-things.ts";
-import { marbleWay, skipWay } from "./caddis-ways.ts";
+import { handOf, marbleWay, skipWay } from "./caddis-ways.ts";
 import { FIELD } from "./field.ts";
 import { hurt } from "./hits.ts";
 import { createState, type CaddisThing } from "./state.ts";
@@ -76,21 +76,41 @@ describe("the things of the Master Builder", () => {
     expect(events.at(-1)).toBeDefined();
   });
 
-  test("the row of sticks has one gap that Seven can reach and fly through, and leaves with the brook", () => {
-    const { state, things } = fight();
-    laySticks(state, { x: 0, y: 200 }, 100);
-    const places = things()
-      .map(({ toX }) => toX)
-      .sort((one, other) => one - other);
-    const gaps = places.slice(1).map((x, index) => x - places[index]!);
-    const open = Math.max(...gaps);
-    expect(open - 2 * THING.stick.radius).toBeGreaterThan(60);
-    expect(gaps.filter((gap) => gap > BOSS.sticks.apart * 1.5)).toHaveLength(1);
-    expect(thingRadius(things()[0]!)).toBe(THING.stick.radius);
-    expect(isThingHarmless(things()[0]!)).toBe(true);
-    runUntil(state, () => things().every((thing) => thing.state === "floating"));
-    expect(isThingHarmless(things()[0]!)).toBe(false);
-    runUntil(state, () => things().length === 0);
+  test("the lead swings through the place of Seven, throws drops, and at last it flies at him", () => {
+    const { state, boss, things } = fight();
+    Object.assign(state.player, { x: boss.x + 150, y: -150 });
+    // It stands still while it swings.
+    boss.state = "wrecking";
+    heaveLead(state, boss);
+    const lead = () => things()[0]!;
+    expect(thingRadius(lead())).toBe(THING.lead.radius);
+    // It starts on the side that is far from Seven.
+    expect(lead().swing!.from).toBeLessThan(0);
+    const nearest: number[] = [];
+    const longest = () => Math.hypot(lead().x - handOf(boss).x, lead().y - handOf(boss).y);
+    for (let swing = 0; swing < BOSS.wreck.swings; swing++) {
+      runUntil(state, () => lead().state === "sweeping");
+      expect(isThingHarmless(lead())).toBe(false);
+      state.drops = [];
+      let near = Infinity;
+      runUntil(state, () => {
+        near = Math.min(near, Math.hypot(lead().x - state.player.x, lead().y - state.player.y));
+        return lead().state === "hanging";
+      });
+      nearest.push(near);
+      expect(state.drops.length).toBeGreaterThan(0);
+      expect(longest()).toBeLessThanOrEqual(BOSS.wreck.longest + 1);
+    }
+    expect(Math.max(...nearest)).toBeLessThan(45);
+    runUntil(state, () => lead().state === "flung");
+    expect(lead().swing).toBeNull();
+    let near = Infinity;
+    runUntil(state, () => {
+      if (things().length === 0) return true;
+      near = Math.min(near, Math.hypot(lead().x - state.player.x, lead().y - state.player.y));
+      return false;
+    });
+    expect(near).toBeLessThan(45);
   });
 
   test("a thing of the brook comes fast, then it drifts; a thread pulls it to its place", () => {

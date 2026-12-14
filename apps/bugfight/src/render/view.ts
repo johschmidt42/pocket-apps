@@ -1076,7 +1076,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
     mosquitoMirror: {
       object: mosquitoMirror.object,
       update: (state, { events, seconds }) => {
-        mosquitoMirror.update(state, events, seconds);
+        mosquitoMirror.update(state, events, seconds, arrivalOf(state) - left);
       },
       reset: mosquitoMirror.reset,
       dispose: mosquitoMirror.dispose,

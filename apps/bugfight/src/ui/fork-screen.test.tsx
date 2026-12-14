@@ -65,7 +65,9 @@ it("shows the two drums at their fork", () => {
 
 it("says at the fork of the coating that it goes on top of his stones", async () => {
   const { onTake } = fork(COATING_FORK, "split");
-  expect(screen.getByText("It goes on top of your stones: Splitting stones.")).toBeVisible();
+  expect(
+    screen.getByText("You keep your splitting stones. The coating comes on top of them."),
+  ).toBeVisible();
   const user = userEvent.setup();
   await user.click(screen.getByRole("radio", { name: /^Resin coating/ }));
   await user.click(screen.getByRole("button", { name: "I take it!" }));

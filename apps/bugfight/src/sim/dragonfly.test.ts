@@ -238,15 +238,31 @@ describe("the hatching", () => {
     expect(boss.skin).not.toBeNull();
   });
 
-  test("fire counts in it, but no phase starts in it", () => {
+  test("nothing hurts it, from its cry of rage to its first flight", () => {
+    const { state, boss } = hatching();
+    const states = new Set<string>();
+    const { hitPoints } = boss;
+    runUntil(
+      state,
+      () => {
+        if (boss.state === "starting") return true;
+        states.add(boss.state);
+        expect(dragonflyDamage(boss, 10)).toBe(0);
+        return false;
+      },
+      9,
+    );
+    expect([...states]).toEqual(["raging", "climbing", "cracking", "hatching", "unfolding"]);
+    expect(boss.hitPoints).toBe(hitPoints);
+    expect(dragonflyDamage(boss, 10)).toBe(10 * BOSS.damage.fly);
+  });
+
+  test("a new phase after it starts with another cry of rage", () => {
     const { state, boss } = hatching();
     runUntil(state, () => boss.state === "hatching", 5);
     expect(isHatching(boss)).toBe(true);
-    expect(dragonflyDamage(boss, 10)).toBe(10 * BOSS.damage.hatching);
-    boss.hitPoints = BOSS.hitPoints * BOSS.phases[3].from + 1;
-    hurt(state, boss, 10, []);
-    expect(boss).toMatchObject({ state: "hatching", phase: 2 });
     runUntil(state, () => boss.state === "hovering", 5);
+    boss.hitPoints = BOSS.hitPoints * BOSS.phases[3].from;
     hurt(state, boss, 1, []);
     expect(boss).toMatchObject({ state: "raging", phase: 3 });
     expect(isLarva(boss)).toBe(false);

@@ -12,9 +12,12 @@ import { MENU_PANEL, MENU_SCROLL } from "./choice-style.ts";
 export function MenuScreen({
   title,
   onBack,
+  wide = false,
   children,
 }: {
   title: string;
+  /** True for a wide panel over the whole field, for a table. It covers the figures and Seven. */
+  wide?: boolean;
   onBack: () => void;
   children: ReactNode;
 }) {
@@ -23,9 +26,12 @@ export function MenuScreen({
     <>
       <section
         aria-labelledby={titleId}
-        className="absolute inset-0 flex items-center justify-center pt-[3cqw] pb-[12cqw]"
+        className={cn(
+          "absolute inset-0 flex items-center justify-center pt-[3cqw]",
+          wide ? "pt-[5cqw] pb-[2cqw]" : "pb-[12cqw]",
+        )}
       >
-        <div className={cn(MENU_PANEL, "max-h-full w-[50cqw]")}>
+        <div className={cn(MENU_PANEL, "max-h-full", wide ? "w-[90cqw]" : "w-[50cqw]")}>
           <div className={MENU_SCROLL}>
             <h2
               id={titleId}

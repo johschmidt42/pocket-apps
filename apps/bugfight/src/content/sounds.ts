@@ -259,6 +259,8 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "caddisWreck",
+  "caddisSweep",
   "damselflyDodge",
   "damselflyWinded",
   "damselflyWheel",
@@ -350,7 +352,6 @@ export const SOUND_NAMES = [
   "caddisDisc",
   "caddisMarble",
   "caddisBounce",
-  "caddisSticks",
   "caddisCoil",
   "caddisDart",
   "caddisPant",
@@ -1463,6 +1464,8 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  caddisWreck: takes("caddisWreck", [0.42, 0.42], 0.5), // -31
+  caddisSweep: takes("caddisSweep", [0.42, 0.53, 0.71], 0.2), // -31
   damselflyDodge: takes("damselflyDodge", [0.4, 0.61, 0.32], 0.08), // -38
   damselflyWinded: takes("damselflyWinded", [0.23, 0.25], 0.3), // -36
   damselflyWheel: takes("damselflyWheel", [0.37, 0.37], 0.4), // -32
@@ -1554,7 +1557,6 @@ export const SOUNDS = {
   caddisDisc: takes("caddisDisc", [0.74, 0.37], 0.2), // -32
   caddisMarble: takes("caddisMarble", [0.55, 0.76], 0.2), // -32
   caddisBounce: takes("caddisBounce", [0.25, 0.28, 0.38], 0.06), // -36
-  caddisSticks: takes("caddisSticks", [0.46, 0.49], 0.3), // -32
   caddisCoil: takes("caddisCoil", [0.4, 0.43], 0.3), // -32
   caddisDart: takes("caddisDart", [0.5, 0.49], 0.15), // -32
   caddisPant: takes("caddisPant", [0.23, 0.25], 0.5), // -36

@@ -34,7 +34,7 @@ export const CADDIS_LOOKS = [
   "marble",
   "glass",
   "cap",
-  "stick",
+  "lead",
 ] as const;
 export type CaddisLook = (typeof CADDIS_LOOKS)[number];
 
@@ -45,7 +45,7 @@ export type CaddisLook = (typeof CADDIS_LOOKS)[number];
  * - "net": it spins a net of silk across the field and builds behind it.
  * - "button": it throws a big button that comes back, as a boomerang. It puts it on its house when it comes back.
  * - "marble": it flicks a marble that bounces off the edges of the field.
- * - "sticks": it lays a row of sticks across the brook, with one gap. The current takes the row down.
+ * - "wreck": it swings the lead of an angler on a thread of silk through the field, as a wrecking ball. Then it lets go.
  *
  * Without its house:
  * - "dart": it darts through the field in waves, as a snake swims. The wave shows before.
@@ -54,7 +54,7 @@ export type CaddisLook = (typeof CADDIS_LOOKS)[number];
  * - "top": it puts on a snail shell and spins across the field as a top.
  */
 export type CaddisAttack =
-  "skip" | "log" | "net" | "button" | "marble" | "sticks" | "dart" | "gravel" | "cap" | "top";
+  "skip" | "log" | "net" | "button" | "marble" | "wreck" | "dart" | "gravel" | "cap" | "top";
 
 /** One phase of the Master Builder. */
 export type CaddisPhase = {
@@ -151,7 +151,7 @@ export const CADDIS = {
     },
     2: {
       from: 0.7,
-      attacks: ["net", "button", "sticks", "marble", "log", "button", "skip"],
+      attacks: ["net", "button", "wreck", "marble", "log", "button", "skip"],
       crawlSeconds: 0.8,
       crawlSpeed: 120,
       threads: 3,
@@ -171,7 +171,7 @@ export const CADDIS = {
     },
   } satisfies Record<MiniBossPhase, CaddisPhase>,
   /** Before a throw, it lifts the thing over its head and shows the way of it. */
-  wind: { skip: 0.8, button: 0.95, marble: 0.95, sticks: 0.5, afterSeconds: 0.35 },
+  wind: { skip: 0.8, button: 0.95, marble: 0.95, wreck: 0.7, afterSeconds: 0.35 },
   /**
    * Its skipping stones: one each `everySeconds`. A stone makes a hop of about `hop` units in `hopSeconds`, at most
    * `most` hops, and one landing is at the place of Seven. The next stones land up to `beside` beside him. In its flight it
@@ -204,19 +204,26 @@ export const CADDIS = {
   /** Its marble: its speed, and how often it bounces before it sinks. */
   marble: { speed: 640, bounces: 5 },
   /**
-   * Its sticks: they fly to their places in `laySeconds`, `under` its house, `apart` from each other. One gap of `gap` units
-   * is at most `reach` beside Seven. Then the current takes the row down: from `slow` to `fast` in `fasterSeconds`.
+   * Its wrecking ball: the lead of an angler on a thread. It hangs at one side for `hangSeconds`, and the arc of the next
+   * swing shows: it goes through the place of Seven, until the part `lock` of this time. Then it sweeps through the arc in
+   * `sweepSeconds`, up to `beyond` radians past him and at least `least` radians far, and throws `drops` drops to the
+   * outside. After `swings` swings it lets go: the lead flies at Seven at `flingSpeed`. The thread is from `shortest` to
+   * `longest` units long. Enough fire on the lead tears the thread: then the larva falls back and is dizzy.
    */
-  sticks: {
-    laySeconds: 0.95,
-    under: 190,
-    apart: 104,
-    gap: 230,
-    reach: 330,
-    slow: 90,
-    fast: 290,
-    fasterSeconds: 1.6,
-    afterSeconds: 0.9,
+  wreck: {
+    swings: 4,
+    hangSeconds: 0.62,
+    lock: 0.55,
+    sweepSeconds: 0.62,
+    beyond: 0.7,
+    least: 1,
+    widest: 1.4,
+    shortest: 185,
+    longest: 640,
+    drops: 5,
+    dropSpeed: 150,
+    dropRadius: 11,
+    flingSpeed: 900,
   },
   /**
    * Its darts: `count` waves, one after the other. The wave shows for `coilSeconds`. With the current (down) it swims at
@@ -298,7 +305,7 @@ export const PIECE_LIFE: Record<CaddisLook, number> = {
   marble: 1.1,
   glass: 0.75,
   cap: 1.3,
-  stick: 0.65,
+  lead: 1.4,
 };
 
 /**
@@ -317,7 +324,7 @@ export const CADDIS_THING = {
   button: { radius: 46, hitPoints: 150 },
   cap: { radius: 62, hitPoints: 260 },
   marble: { radius: 36, hitPoints: 170 },
-  stick: { radius: 46, hitPoints: 58 },
+  lead: { radius: 48, hitPoints: 420 },
 };
 
 /**

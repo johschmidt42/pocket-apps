@@ -1874,7 +1874,7 @@ A few large striders on the water ("Water Striders", "Wasserläufer"; the choice
 
 - **The real animal:** a water strider stands on the skin of the water and makes a dimple under each foot. It sends ripples to the others as signals, and it feels the waves of its prey.
 - **The concert:** three striders (two, when fewer than 4 live) lift their front legs, then each one knocks at its own time. The rings do no harm. The times are such that all rings meet at the place of Seven. Each second concert meets ahead of him, where he is after one second: to fly on in one direction is no way out.
-- **The crossings:** one spout comes each 0.24 second at each place where two rings cross, also with a ring of the concert before. Thus a short wall of water runs along a curve through the place of Seven. The foam at each place grows for 0.8 second: white first, then thick and pink, then the water shoots up for 0.45 second.
+- **The crossings:** one spout comes each 0.24 second at each place where two rings cross, also with a ring of the concert before. Thus a short wall of water runs along a curve through the place of Seven. The foam at each place grows for 0.8 second: first the water boils in a pink ring of foam, then it shoots up for 0.45 second. The pictures are painted as the figures are (dark lines, flat colors, a pink rim) and not as a soft glow (`src/render/strider-spouts.ts`): the user found the first ones strange beside the other art (2026-12-14).
 - **The large spouts:** the one at the meeting point and two later ones are 1.5 times as large. Each one throws 9 drops to all sides, and one of them flies at Seven.
 - **A dead strider** breaks its ring: the ring fades, and its spouts do not come. The others find new partners.
 - **The last one alone** sends, by turns, a high pink wave with one gap, or it leaps at Seven. A mark shows the place of the landing.
@@ -1889,7 +1889,7 @@ A few large striders on the water ("Water Striders", "Wasserläufer"; the choice
 
 ### The damselfly (built on 2026-12-14 for chapter 4)
 
-A slim dancer of blue metal ("Damselflies", "Prachtlibellen"; the choice `damselflies`, 6 of them). Its one idea: **it steps aside from a stone, but it can do that only twice.** The numbers are in `DAMSELFLY` in `src/content/dancers.ts`. The sim is in `src/sim/damselflies.ts`, the figure in `src/models/damselfly.ts`, the marks in `src/render/damselfly-marks-view.ts`.
+A slim dancer of blue metal ("Damselflies", "Prachtlibellen"; the choice `damselflies`, 4 of them; first 6: the user wanted about 70 % of the dancers and the hunters under the water, 2026-12-14). Its one idea: **it steps aside from a stone, but it can do that only twice.** The numbers are in `DAMSELFLY` in `src/content/dancers.ts`. The sim is in `src/sim/damselflies.ts`, the figure in `src/models/damselfly.ts`, the marks in `src/render/damselfly-marks-view.ts`.
 
 - **The real animal:** a banded demoiselle sits on a reed and opens its dark wings in a flash as a signal. It flies in jerks, also to the sides and backward, and two males fight in circling dances.
 - **The breath:** two light blue shines on its chest are its breaths. A stone that comes at it (250 units ahead) costs one breath: the damselfly steps 108 units aside in 0.09 second and leaves afterimages. Two stones side by side cost both breaths at once. Without breath, it hangs still for 1.25 seconds with heavy wings, a light blue ring closes around it, and each hit counts double. After a step, it sees no stone for 0.2 second: a fast second stone, or one that waits where it lands, hits it.
@@ -1913,7 +1913,7 @@ The swarm of the evening ("Mayflies", "Eintagsfliegen"; the choice `mayflies`, 3
 
 ### The diving beetle (built on 2026-12-14 for chapter 4)
 
-The first hunter from under the water ("Diving Beetles", "Gelbrandkäfer"; the choice `divingbeetles`, 4 beetles). Its one idea: **it hunts as a shade under you, and it must breathe.** The numbers are in `DIVING_BEETLE` in `src/content/ambush.ts`, the logic in `src/sim/divingbeetles.ts`, the figure in `src/models/divingbeetle.ts`, the marks in `src/render/ambush-marks.ts` and `src/render/ambush-view.ts`.
+The first hunter from under the water ("Diving Beetles", "Gelbrandkäfer"; the choice `divingbeetles`, 3 beetles; first 4). Its one idea: **it hunts as a shade under you, and it must breathe.** The numbers are in `DIVING_BEETLE` in `src/content/ambush.ts`, the logic in `src/sim/divingbeetles.ts`, the figure in `src/models/divingbeetle.ts`, the marks in `src/render/ambush-marks.ts` and `src/render/ambush-view.ts`.
 
 - **The real animal:** a diving beetle (Dytiscus marginalis) carries its air under its wing covers, as a diver carries his bottle, and comes up with its tail first to fill it again.
 - **The way in:** it flies in, large and near to the camera, and drops into the water with a splash.
@@ -1928,7 +1928,7 @@ The first hunter from under the water ("Diving Beetles", "Gelbrandkäfer"; the c
 
 ### The water scorpion and the dead leaves (built on 2026-12-14 for chapter 4)
 
-The second hunter from under the water ("Water Scorpions", "Wasserskorpione"; the choice `waterscorpions`, 8 of them). Its one idea: **which of the leaves is alive?** The numbers are in `WATER_SCORPION` and `DRIFT_LEAF` in `src/content/ambush.ts`, the logic in `src/sim/waterscorpions.ts` and `src/sim/drift-leaves.ts`, the figure in `src/models/waterscorpion.ts`, the leaves in `src/render/drift-leaf-shapes.ts`, `drift-leaf-painter.ts` and `drift-leaves-view.ts`.
+The second hunter from under the water ("Water Scorpions", "Wasserskorpione"; the choice `waterscorpions`, 6 of them; first 8). Its one idea: **which of the leaves is alive?** The numbers are in `WATER_SCORPION` and `DRIFT_LEAF` in `src/content/ambush.ts`, the logic in `src/sim/waterscorpions.ts` and `src/sim/drift-leaves.ts`, the figure in `src/models/waterscorpion.ts`, the leaves in `src/render/drift-leaf-shapes.ts`, `drift-leaf-painter.ts` and `drift-leaves-view.ts`.
 
 - **The real animal:** a water scorpion (Nepa cinerea) is no scorpion but a bug. It lies in wait as a dead leaf, breathes through a tube at its tail, and its front legs shut as pocket knives.
 - **The leaves:** alder, willow and oak, and two half rotten ones with holes. They drift down the field with the water and harm nobody. A shot leaf takes one stone, turns and goes down. Each sixth leaf hides a grain of pollen. They do not hold the wave: when the last water scorpion is dead, they go down.
@@ -2489,7 +2489,7 @@ A player who does nothing dies after 54 s. A bot that reacts 0.15 s late loses a
 **Its phases** (at two thirds and one third of its hit points):
 
 1. The larva: mask, jet, surge. Its armor takes 20 % of the damage.
-2. The hatching and the hunter. It climbs on the pad, a line of light opens on its back, the dragonfly comes out, and its wings unfold. This scene takes 5.2 s. Nothing attacks Seven in it, and each shot does 1.5 times its damage: a reward for fire. No new phase starts in the scene. The empty skin stays. It drifts through the field and catches up to 14 drops: a cover for Seven. A flight of the dragonfly tears it.
+2. The hatching and the hunter. It climbs on the pad, a line of light opens on its back, the dragonfly comes out, and its wings unfold. This scene takes 5.2 s. Nothing attacks Seven in it, and no shot hurts it (the user, 2026-12-14; before, each shot did 1.5 times its damage). The empty skin stays. It drifts through the field and catches up to 14 drops: a cover for Seven. A flight of the dragonfly tears it.
 3. The king of the air: longer chains, shorter marks, and the wind. At the start of this phase, one drop (a spot, a shield or a rush) falls for Seven.
 
 **Its death.** It falls, its four wings come off and turn down as maple seeds, and its body sinks with a high splash and rings on the water. There is no fire: the splash takes the place of the blast of the other bosses.
@@ -2497,7 +2497,7 @@ A player who does nothing dies after 54 s. A bot that reacts 0.15 s late loses a
 **Rules that came out of the tests.**
 
 - The larva was too easy at first: the bot was never hit. Now its mask shoots up to three times, and its jets come in threes.
-- The white flash of a hit is weaker here. In the hatching, the flash of a weak spot hid the whole scene.
+- The white flash of a hit is weaker here. While a shot could hurt it in the hatching, the flash hid the whole scene.
 - The view draws all its marks one time, out of the picture, at the start of the fight (`warmUp()`). three.js does not draw what is out of the picture, so these marks need `frustumCulled = false`. Without it, the game stopped for 82 to 137 ms at the first lane.
 
 **Balance** (the bot, 8 games each, 2026-12-14, fire power 5, 7 spots, chili stones, with the entrance of about 8 s). A boss does not burn and does not stick, so the resin and the chili give the same numbers:
@@ -2507,6 +2507,8 @@ A player who does nothing dies after 54 s. A bot that reacts 0.15 s late loses a
 | single | 8 of 8 | 122 to 129 s | 125 s | 3 to 5     |
 | double | 8 of 8 | 79 to 105 s  | 91 s  | 3 to 5     |
 | long   | 8 of 8 | 78 to 103 s  | 88 s  | 3 to 6     |
+
+This was before its hatching was safe. Now the double barrel needs 89 to 115 s (102 s on average), and the bot wins 8 of 8 games.
 
 A player who does nothing dies after 27 s. Most hits on the bot come from the fans of the retreat.
 
@@ -2596,18 +2598,18 @@ A player who does nothing dies after 25 to 30 s. The bot (`sim/bot-giantmosquito
 
 **Its attacks.** No attack comes two times in a row.
 
-| Attack | Phase | Warning                                                                                           | Danger                                                                                       | The way out                                                                                                |
-| ------ | ----- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Skip   | 1, 2  | It lifts a flat stone for 0.8 s. Rings show each landing.                                         | 4 or 5 stones skip over the water. A stone hurts only where it lands.                        | Stay out of the rings. Between two rings, the stone flies over Seven.                                      |
-| Log    | 1, 2  | It pulls its head in for 1.05 s. A dark lane shows the next way.                                  | Its house rolls through the lane and back, 2 or 4 ways.                                      | Leave the lane. Then it is dizzy for 2.2 s, weak pieces fall off, and its holes take 1.5 times the damage. |
-| Net    | 2     | Its threads run for 0.95 s.                                                                       | No danger. The net stops the shots and the way of Seven. It builds behind the net.           | Cut a piece of the net with a few hits. The net never holds Seven: he slides along it, as at the edge.     |
-| Button | 2     | It lifts the button for 0.95 s. Dots show the loop.                                               | Two buttons fly as boomerangs, one on each side. A button that comes back closes a hole.     | Stay inside or outside of the loop. Enough fire breaks the button.                                         |
-| Sticks | 2     | It throws sticks. They need 0.95 s to their places. Dots show their columns: the gap has no dots. | The current takes the row down, faster and faster.                                           | Fly through the gap, or shoot a new one.                                                                   |
-| Marble | 2     | Dots show the whole way of the marble for 0.95 s.                                                 | It bounces off the edges five times.                                                         | Read the way, or break the marble.                                                                         |
-| Dart   | 3     | It coils up for 0.85 s. Dots show the wave.                                                       | It darts down past Seven, and back up.                                                       | Leave the wave. Then it pants for 1.7 s: its weak moment.                                                  |
-| Cap    | 3     | It crawls under a bottle cap for 0.7 s.                                                           | It throws stones out of it. Then it throws the cap as a boomerang.                           | 230 damage knock the cap off. Then the larva is dazed for 2 s.                                             |
-| Top    | 3     | It puts on a snail shell for 0.75 s.                                                              | It spins after Seven for 4.4 s. Gravel flies off it in two arms.                             | Fly away from it, between the arms. Then it is dizzy for 2.1 s.                                            |
-| Gravel | 3     | It turns its back to Seven for 0.75 s.                                                            | It kicks five fans of eight or nine stones. Each fan flies through the gaps of the last one. | Fly through a gap.                                                                                         |
+| Attack | Phase | Warning                                                                                                                                          | Danger                                                                                                                                                   | The way out                                                                                                                                                                              |
+| ------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skip   | 1, 2  | It lifts a flat stone for 0.8 s. Rings show each landing.                                                                                        | 4 or 5 stones skip over the water. A stone hurts only where it lands.                                                                                    | Stay out of the rings. Between two rings, the stone flies over Seven.                                                                                                                    |
+| Log    | 1, 2  | It pulls its head in for 1.05 s. A dark lane shows the next way.                                                                                 | Its house rolls through the lane and back, 2 or 4 ways.                                                                                                  | Leave the lane. Then it is dizzy for 2.2 s, weak pieces fall off, and its holes take 1.5 times the damage.                                                                               |
+| Net    | 2     | Its threads run for 0.95 s.                                                                                                                      | No danger. The net stops the shots and the way of Seven. It builds behind the net.                                                                       | Cut a piece of the net with a few hits. The net never holds Seven: he slides along it, as at the edge.                                                                                   |
+| Button | 2     | It lifts the button for 0.95 s. Dots show the loop.                                                                                              | Two buttons fly as boomerangs, one on each side. A button that comes back closes a hole.                                                                 | Stay inside or outside of the loop. Enough fire breaks the button.                                                                                                                       |
+| Wreck  | 2     | It heaves the lead of an angler out of the water for 0.7 s. Then the lead hangs at one side for 0.62 s, and dots show the arc of its next swing. | It swings the lead on a thread of silk through the place of Seven, four times, and drops fly to the outside. Then it lets go, and the lead flies at him. | Go nearer to the hand, or past the end of the arc: the arc stands still for the last 0.28 s. Enough fire on the lead tears the thread: then the larva falls back and is dizzy for 2.2 s. |
+| Marble | 2     | Dots show the whole way of the marble for 0.95 s.                                                                                                | It bounces off the edges five times.                                                                                                                     | Read the way, or break the marble.                                                                                                                                                       |
+| Dart   | 3     | It coils up for 0.85 s. Dots show the wave.                                                                                                      | It darts down past Seven, and back up.                                                                                                                   | Leave the wave. Then it pants for 1.7 s: its weak moment.                                                                                                                                |
+| Cap    | 3     | It crawls under a bottle cap for 0.7 s.                                                                                                          | It throws stones out of it. Then it throws the cap as a boomerang.                                                                                       | 230 damage knock the cap off. Then the larva is dazed for 2 s.                                                                                                                           |
+| Top    | 3     | It puts on a snail shell for 0.75 s.                                                                                                             | It spins after Seven for 4.4 s. Gravel flies off it in two arms.                                                                                         | Fly away from it, between the arms. Then it is dizzy for 2.1 s.                                                                                                                          |
+| Gravel | 3     | It turns its back to Seven for 0.75 s.                                                                                                           | It kicks five fans of eight or nine stones. Each fan flies through the gaps of the last one.                                                             | Fly through a gap.                                                                                                                                                                       |
 
 **Its phases** (at 70 % and 38 % of its hit points):
 
@@ -2637,11 +2639,13 @@ In its weak moments, a touch of it does not hurt. So the player can go near and 
 
 This was with 4800 hit points. In the campaign, the player also has the third step of his stones: the fight took only 49 s. Now the larva has 6600 hit points and each piece of its case 88 (before: 72). With the weapons of chapter 4, the bot won 24 of 24 games in 51 to 94 s, mostly in about 65 s.
 
+The wrecking ball took the place of a row of sticks with one gap (the user, 2026-12-14: "kann weg und mit was anderem ersetzt werden (andere gefährliche attacke)"). With it, the second step of the piercing stones and the double barrel, the bot won 8 of 8 games in 58 to 76 s and kept 3 to 5 spots.
+
 A player who does nothing dies after 38 to 45 s. A player who only fires and does not move dies after 58 to 97 s, in phase 2. Most hits on the bot come from the darts and the snail shell, and in phase 1 from the stones.
 
 **Its sounds and its music** are its own (see `sound-library/README.md`).
 
-**Files.** `content/caddis.ts` (numbers), `sim/caddis.ts` (entrance, attacks, phases), `sim/caddis-house.ts` (places of the pieces), `sim/caddis-parts.ts` (its targets), `sim/caddis-things.ts`, `sim/caddis-nets.ts`, `sim/caddis-ways.ts` (the ways of its attacks as pure numbers), `sim/bot-caddis.ts`, `models/caddis.ts`, `render/caddis-painter.ts`, `render/caddis-view.ts`, `render/caddis-marks.ts`, `render/caddis-effects.ts`. To play it: `?boss=caddis&scene=pond&form=brook`.
+**Files.** `content/caddis.ts` (numbers), `sim/caddis.ts` (entrance, attacks, phases), `sim/caddis-house.ts` (places of the pieces), `sim/caddis-parts.ts` (its targets), `sim/caddis-things.ts`, `sim/caddis-wreck.ts` (the wrecking ball), `sim/caddis-nets.ts`, `sim/caddis-ways.ts` (the ways of its attacks as pure numbers), `sim/bot-caddis.ts`, `models/caddis.ts`, `render/caddis-painter.ts`, `render/caddis-view.ts`, `render/caddis-marks.ts`, `render/caddis-effects.ts`. To play it: `?boss=caddis&scene=pond&form=brook`.
 
 ### The water pearl, the third hazard of chapter 4 (built on 2026-12-14)
 

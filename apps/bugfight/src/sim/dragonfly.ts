@@ -346,8 +346,7 @@ export function moveDragonfly(
 const RAGE_LOW = 110;
 
 /**
- * After a hit: it flinches. A new phase starts with a cry of rage. In the hatching, no phase starts: first its new body is
- * ready. At the start of the last phase, a drop falls for Seven.
+ * After a hit: it flinches. A new phase starts with a cry of rage. At the start of the last phase, a drop falls for Seven.
  */
 export function hurtDragonfly(
   state: GameState,
@@ -355,9 +354,8 @@ export function hurtDragonfly(
   before: number,
   events: SimEvent[],
 ): void {
-  // In the hatching, the strong flash of a weak spot would hide the scene.
-  flinch(boss, before, isDragonflyOpen(boss) && !isHatching(boss));
-  if (isHatching(boss) || !nextPhase(boss, events)) return;
+  flinch(boss, before, isDragonflyOpen(boss));
+  if (!nextPhase(boss, events)) return;
   boss.attacks = 0;
   boss.hunts = 0;
   boss.fired = 0;

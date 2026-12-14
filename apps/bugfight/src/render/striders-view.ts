@@ -3,19 +3,20 @@ import { STRIDER } from "../content/swimmers.ts";
 import { clamp } from "../models/pose.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
-import type { GameState, Spout, StriderRing } from "../sim/state.ts";
+import type { GameState, StriderRing } from "../sim/state.ts";
 import { RING_FADE_SECONDS, ringSize, shownSpouts } from "../sim/strider-rings.ts";
 import { landingOf } from "../sim/striders.ts";
 import { canvasOf, textureOf } from "./canvas-of.ts";
-import { createSpriteBatch, type SpriteBatch } from "./sprite-batch.ts";
+import { createSpriteBatch } from "./sprite-batch.ts";
 import { LAYER } from "./stage.ts";
+import { createStriderSpouts } from "./strider-spouts.ts";
 import { createWaterLines, type Tint, type WaterLines } from "./water-lines.ts";
 
 /**
  * The water of the water striders (`sim/strider-rings.ts`): their rings, the foam where two rings cross soon, the spouts,
  * the wave of the last strider with its gap, and the mark of its leap. A ring has a wobbly line as a brush paints it, and a
  * second thin one inside: a perfect circle looked foreign to the user. A ring is pale: it does no harm. All that hurts has
- * the pink glow: the foam gets bright, thick and pink before the water shoots up.
+ * the pink glow: the water boils and gets a pink edge before it shoots up (`strider-spouts.ts`).
  */
 export type StridersView = {
   /** The rings, the foam and the mark on the water: under the enemies. */
@@ -26,13 +27,10 @@ export type StridersView = {
   dispose: () => void;
 };
 
+/** The picture of the mark has this many units. */
 const TILE = 128;
-/** The pictures on the sheet. */
-const FOAM = 0;
-const CROWNS = [1, 2];
-const MARK = 3;
-const FRAMES = 4;
-const MOST_SPRITES = 120;
+/** No more striders leap at the same time. */
+const MOST_MARKS = 4;
 /** A ring has this many parts. */
 const STEPS = 88;
 const MOST_PARTS = STEPS * 26;
@@ -47,76 +45,6 @@ const clear = ([red, green, blue, alpha]: Tint, part: number): Tint => [
   blue,
   alpha * part,
 ];
-
-/** Paints a closed shape with lobes: `lobes` waves on its edge, `deep` of its radius. */
-function lobed(
-  context: CanvasRenderingContext2D,
-  radius: number,
-  lobes: number,
-  deep: number,
-  seed: number,
-): void {
-  context.beginPath();
-  for (let step = 0; step <= 160; step++) {
-    const angle = (step / 160) * 2 * Math.PI;
-    const own = 0.5 + 0.5 * Math.sin(lobes * angle + seed);
-    const other = Math.sin(3 * angle + seed * 2.3) * 0.06;
-    const at = radius * (1 - deep + deep * own ** 1.6 + other);
-    context.lineTo(Math.cos(angle) * at, Math.sin(angle) * at);
-  }
-  context.closePath();
-}
-
-function dots(
-  context: CanvasRenderingContext2D,
-  count: number,
-  far: [number, number],
-  size: [number, number],
-  seed: number,
-): void {
-  for (let index = 0; index < count; index++) {
-    const angle = (index / count) * 2 * Math.PI + Math.sin(index * 4.7 + seed) * 0.3;
-    const part = 0.5 + 0.5 * Math.sin(index * 7.9 + seed);
-    const at = far[0] + (far[1] - far[0]) * part;
-    const radius = size[0] + (size[1] - size[0]) * (0.5 + 0.5 * Math.sin(index * 3.3 + seed));
-    context.beginPath();
-    context.arc(Math.cos(angle) * at, Math.sin(angle) * at, radius, 0, 2 * Math.PI);
-    context.stroke();
-    context.fill();
-  }
-}
-
-/** A patch of thick foam: many bubbles in a heap. */
-function paintFoam(context: CanvasRenderingContext2D): void {
-  context.fillStyle = "rgba(214, 244, 240, 0.5)";
-  lobed(context, 45, 9, 0.2, 0.4);
-  context.fill();
-  context.strokeStyle = "#7fb9bb";
-  context.lineWidth = 2.5;
-  context.fillStyle = "#f3fffc";
-  dots(context, 17, [26, 38], [5, 9.5], 1.3);
-  dots(context, 11, [7, 24], [6, 10.5], 4.1);
-}
-
-/** The water that shoots up, from above: a crown of tongues, and a bright column in its middle. */
-function paintCrown(context: CanvasRenderingContext2D, seed: number): void {
-  context.strokeStyle = "#0c3540";
-  context.lineWidth = 7;
-  lobed(context, 56, 11, 0.42, seed);
-  context.stroke();
-  context.fillStyle = "#74c9cf";
-  context.fill();
-  lobed(context, 44, 11, 0.4, seed + 0.25);
-  context.fillStyle = "#b9ecea";
-  context.fill();
-  lobed(context, 27, 7, 0.3, seed + 1);
-  context.fillStyle = "#ffffff";
-  context.fill();
-  context.strokeStyle = "#0c3540";
-  context.lineWidth = 3;
-  context.fillStyle = "#eafcfa";
-  dots(context, 9, [50, 57], [2.5, 4.5], seed);
-}
 
 /** The mark of the leap: four thick arcs of a brush. */
 function paintMark(context: CanvasRenderingContext2D): void {
@@ -133,29 +61,6 @@ function paintMark(context: CanvasRenderingContext2D): void {
       context.stroke();
     }
   }
-}
-
-function paintSheet() {
-  return textureOf(
-    canvasOf(TILE * FRAMES, TILE, 1.5, (context) => {
-      const pictures = [
-        paintFoam,
-        (one: CanvasRenderingContext2D) => {
-          paintCrown(one, 0.3);
-        },
-        (one: CanvasRenderingContext2D) => {
-          paintCrown(one, 2.2);
-        },
-        paintMark,
-      ];
-      pictures.forEach((paint, index) => {
-        context.save();
-        context.translate(TILE * (index - (FRAMES - 1) / 2), 0);
-        paint(context);
-        context.restore();
-      });
-    }),
-  );
 }
 
 /** One closed wobbly line around a point. `width` and `tint` depend on the angle. Returns no point in a gap. */
@@ -193,8 +98,8 @@ function drawRing(lines: WaterLines, ring: StriderRing, radius: number, fade: nu
   // It fades on its way out: the next concert is near then.
   const shine = fade * (radius < 330 ? 1 : clamp(1 - (radius - 330) / 560, 0.16, 1));
   drawRound(lines, ring, radius, (angle) => ({
-    half: 4.2 * brush(angle, seed),
-    color: clear(PALE, 0.82 * shine),
+    half: 3.6 * brush(angle, seed),
+    color: clear(PALE, 0.62 * shine),
   }));
   for (const [back, part] of [
     [16, 0.42],
@@ -242,67 +147,15 @@ export function createStridersView(): StridersView {
   const over = new Group();
   over.name = "strider-spouts";
   over.position.z = LAYER.shots - 20;
-  const sheet = paintSheet();
+  const sheet = textureOf(canvasOf(TILE, TILE, 1.5, paintMark));
   const lines = createWaterLines("strider-rings", MOST_PARTS);
-  const foam = createSpriteBatch({
-    name: "strider-foam",
-    sheet,
-    frames: FRAMES,
-    most: MOST_SPRITES,
-  });
-  const crowns = createSpriteBatch({
-    name: "strider-crowns",
-    sheet,
-    frames: FRAMES,
-    most: MOST_SPRITES,
-  });
-  foam.object.position.z = 1;
-  water.add(lines.object, foam.object);
-  over.add(crowns.object);
+  const marks = createSpriteBatch({ name: "strider-marks", sheet, most: MOST_MARKS });
+  const spouts = createStriderSpouts();
+  spouts.boil.mesh.position.z = 1;
+  marks.object.position.z = 2;
+  water.add(lines.object, spouts.boil.mesh, marks.object);
+  over.add(spouts.splash.mesh);
   let time = 0;
-
-  /** The foam at a crossing that comes: bigger, thicker, brighter and more pink until the water shoots up. */
-  const drawFoam = (batch: SpriteBatch, spout: Spout, ticks: number) => {
-    const part = clamp(1 + ticks / ticksOf(STRIDER.spout.markSeconds), 0, 1);
-    const radius = STRIDER.spout.radius * spout.size;
-    const tremble = 1 + 0.07 * part * Math.sin(time * 34 + spout.x);
-    const size = radius * (0.5 + 0.9 * part) * tremble;
-    const turn = spout.x * 0.7 + time * 0.5;
-    const { x, y } = spout;
-    // In the last third of its time, it gets pink: now it is dangerous.
-    const danger = clamp((part - 0.5) / 0.4, 0, 1);
-    batch.add({
-      x,
-      y,
-      wide: size,
-      high: size,
-      turn,
-      frame: FOAM,
-      alpha: 0.35 + 0.65 * part,
-      glow: danger,
-      danger: danger * 0.85,
-    });
-  };
-
-  const drawCrown = (spout: Spout, ticks: number) => {
-    const part = ticks / ticksOf(STRIDER.spout.seconds);
-    const radius = STRIDER.spout.radius * spout.size;
-    // It shoots up in a moment, hangs, and falls back.
-    const up = part < 0.16 ? 0.5 + 4.2 * part : 1.17 - 0.2 * clamp((part - 0.16) / 0.3, 0, 1);
-    const size = radius * 1.3 * up;
-    const frame = CROWNS[Math.floor(time * 14) % CROWNS.length] ?? 1;
-    crowns.add({
-      x: spout.x,
-      y: spout.y,
-      wide: size,
-      high: size,
-      turn: spout.y * 0.9 + part * 0.5,
-      frame,
-      alpha: 1 - clamp((part - 0.72) / 0.28, 0, 1) ** 2,
-      glow: 0.8,
-      flash: 1 - clamp(part * 7, 0, 1),
-    });
-  };
 
   return {
     water,
@@ -310,8 +163,10 @@ export function createStridersView(): StridersView {
     update(state, alpha, seconds) {
       time += seconds;
       lines.begin();
-      foam.begin();
-      crowns.begin();
+      marks.begin();
+      spouts.boil.clear();
+      spouts.splash.clear();
+      spouts.time.value = time;
       for (const ring of state.attacks.strider.rings) {
         const ticks = ring.ticks + alpha - 1;
         if (ticks <= 0) continue;
@@ -325,8 +180,14 @@ export function createStridersView(): StridersView {
       }
       for (const spout of shownSpouts(state)) {
         const ticks = spout.ticks + alpha - 1;
-        if (ticks < 0) drawFoam(foam, spout, ticks);
-        else drawCrown(spout, ticks);
+        const radius = STRIDER.spout.radius * spout.size;
+        if (ticks >= 0) {
+          spouts.addSplash(spout, radius, clamp(ticks / ticksOf(STRIDER.spout.seconds), 0, 1));
+          continue;
+        }
+        const part = clamp(1 + ticks / ticksOf(STRIDER.spout.markSeconds), 0, 1);
+        // In the last third of its time, it gets a pink edge: now it is dangerous.
+        spouts.addBoil(spout, radius, part, clamp((part - 0.5) / 0.3, 0, 1));
       }
       for (const enemy of state.enemies) {
         const mark = enemy.kind === "strider" ? landingOf(enemy) : null;
@@ -334,16 +195,17 @@ export function createStridersView(): StridersView {
         const beat = 1 + 0.06 * Math.sin(time * 22);
         const size = (STRIDER.leap.reach / 54) * 64 * beat;
         const turn = time * 1.4;
-        foam.add({ ...mark, wide: size, high: size, turn, frame: MARK, glow: 0.7 });
+        marks.add({ ...mark, wide: size, high: size, turn, glow: 0.7 });
       }
       lines.end();
-      foam.end();
-      crowns.end();
+      marks.end();
+      spouts.boil.done();
+      spouts.splash.done();
     },
     dispose() {
       lines.dispose();
-      foam.dispose();
-      crowns.dispose();
+      marks.dispose();
+      spouts.dispose();
       sheet.dispose();
     },
   };

@@ -14,6 +14,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { Screen } from "../game/flow.ts";
 import type { Game } from "../game/game.ts";
 import { DebugPanel } from "./debug-panel.tsx";
+import { CatalogScreen } from "./catalog-screen.tsx";
 import { CampaignScreen } from "./campaign-screen.tsx";
 import { baseOf, wayAt } from "../content/forks.ts";
 import { ForkScreen } from "./fork-screen.tsx";
@@ -213,6 +214,7 @@ export function Overlay({
           language={language}
           onLanguage={onLanguageChange}
           onFigures={game.openFigures}
+          onCatalog={game.openCatalog}
           onSounds={game.openSounds}
           onBack={game.back}
           saveGame={saveGame}
@@ -237,6 +239,7 @@ export function Overlay({
           onBack={game.back}
         />
       )}
+      {info.screen === "catalog" && <CatalogScreen progress={info.progress} onBack={game.back} />}
       {info.screen === "sounds" && (
         <SoundsScreen
           player={soundPlayer}

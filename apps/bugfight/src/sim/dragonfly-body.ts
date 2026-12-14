@@ -36,7 +36,7 @@ const LARVA: ReadonlySet<State> = new Set([
   "cracking",
 ]);
 
-/** It climbs out of the water and out of its skin: a reward for fire. */
+/** It climbs out of the water and out of its skin: nothing hurts it. */
 const HATCHING: ReadonlySet<State> = new Set(["climbing", "cracking", "hatching", "unfolding"]);
 
 /** The arm is out: it lies on the water, or it shoots. */
@@ -53,8 +53,8 @@ const CALM: ReadonlySet<State> = new Set([
   "swimming",
 ]);
 
-/** Its weak moments: the arm lies on the water, it hatches, or it cools down. */
-const OPEN: ReadonlySet<State> = new Set(["stuck", "cracking", "hatching", "unfolding", "basking"]);
+/** Its weak moments: the arm lies on the water, or it cools down. */
+const OPEN: ReadonlySet<State> = new Set(["stuck", "basking"]);
 
 /** The rules of its phase now. */
 export function dragonflyPhase(boss: Dragonfly): DragonflyPhase {
@@ -86,13 +86,15 @@ export function isDragonflyHarmless(boss: Dragonfly): boolean {
   return isShielded(boss) || CALM.has(boss.state);
 }
 
-/** The part of the damage of a hit that it takes. Nothing in its entrance and its cries. */
+/**
+ * The part of the damage of a hit that it takes. Nothing in its entrance, its cries and its hatching (the user, 2026-12-14:
+ * the change to the dragonfly is a scene, no moment for fire).
+ */
 export function dragonflyDamage(boss: Dragonfly, damage: number): number {
-  const { larva, stuck, hatching, fly, basking } = BOSS.damage;
-  if (isShielded(boss)) return 0;
+  const { larva, stuck, fly, basking } = BOSS.damage;
+  if (isShielded(boss) || isHatching(boss)) return 0;
   if (boss.state === "stuck") return damage * stuck;
   if (boss.state === "basking") return damage * basking;
-  if (isHatching(boss)) return damage * hatching;
   return damage * (isLarva(boss) ? larva : fly);
 }
 

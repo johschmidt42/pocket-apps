@@ -2276,7 +2276,7 @@ export type Caddis = EnemyBase &
      * - "dizzy": its weak moment after its roll, and after its whirl.
      * - "spinning": it spins its net.
      * - "building": it builds behind its net.
-     * - "laying": its sticks fly to their places.
+     * - "wrecking": it swings the lead on its thread through the field.
      * - "swimming": without a house: it swims and waits for its next attack.
      * - "coiling": the wave of its next dart shows.
      * - "darting": it darts along the wave.
@@ -2307,7 +2307,7 @@ export type Caddis = EnemyBase &
       | "dizzy"
       | "spinning"
       | "building"
-      | "laying"
+      | "wrecking"
       | "swimming"
       | "coiling"
       | "darting"
@@ -2396,11 +2396,20 @@ export type CaddisThing = EnemyBase & {
    * - "hopping": a skipping stone. It hurts where it lands.
    * - "looping": a button flies its loop and comes back.
    * - "bouncing": the marble.
-   * - "laying": a stick flies to its place in the row. It hurts nobody.
-   * - "floating": a row of sticks in the current.
+   * - "hanging": the lead hangs at the end of its swing, on its thread. The thread gets longer or shorter.
+   * - "sweeping": the lead sweeps through its arc.
+   * - "flung": the lead flies off its thread at Seven.
    */
   state:
-    "flying" | "drifting" | "reeling" | "hopping" | "looping" | "bouncing" | "laying" | "floating";
+    | "flying"
+    | "drifting"
+    | "reeling"
+    | "hopping"
+    | "looping"
+    | "bouncing"
+    | "hanging"
+    | "sweeping"
+    | "flung";
   /** Its start and the end of its way. For a loop, the end is its farthest point. */
   fromX: number;
   fromY: number;
@@ -2420,7 +2429,15 @@ export type CaddisThing = EnemyBase & {
   slot: number;
   /** The speed of the brook for it, in units per second. */
   drift: number;
+  /** The swing of the lead on its thread, or null. */
+  swing: LeadSwing | null;
 };
+
+/**
+ * A swing of the lead of the Master Builder (`sim/caddis-wreck.ts`): the length of its thread now and in the sweep, and the
+ * angles of its arc in radians, from straight down to the right.
+ */
+export type LeadSwing = { long: number; goal: number; from: number; to: number };
 
 /** A piece of a net of the Master Builder. See `CADDIS_NET` and `sim/caddis-nets.ts`. */
 export type CaddisNet = EnemyBase & {

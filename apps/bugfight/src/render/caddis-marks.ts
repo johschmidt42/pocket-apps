@@ -2,8 +2,9 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import { CADDIS, CADDIS_THING } from "../content/caddis.ts";
 import { houseOf } from "../sim/caddis-house.ts";
 import { loopPlace } from "../sim/caddis-things.ts";
-import { loopAt, loopEnd, skipWay } from "../sim/caddis-ways.ts";
-import { handOf, windPart } from "../sim/caddis.ts";
+import { handOf, loopAt, loopEnd, skipWay } from "../sim/caddis-ways.ts";
+import { isLastHang, onThread } from "../sim/caddis-wreck.ts";
+import { windPart } from "../sim/caddis.ts";
 import type { Point } from "../sim/enemy-helpers.ts";
 import { TICK_SECONDS, TICKS_PER_SECOND } from "../sim/field.ts";
 import type { Caddis, CaddisThing, GameState } from "../sim/state.ts";
@@ -12,7 +13,7 @@ import type { Sprite } from "./sprite-batch.ts";
 
 /**
  * The marks of the attacks of the Master Builder on the water, in the pink of all enemy danger: the rings where a stone
- * lands, the dots along the loop of a button, the way of the marble and the wave of a dart, the lane of the roll, and the
+ * lands, the dots along the loop of a button, the way of the marble, the arc of the lead and the wave of a dart, the lane of the roll, and the
  * rays of the gravel. Each one shows before something can hurt Seven.
  */
 
@@ -92,7 +93,7 @@ function windMarks(state: GameState, boss: Caddis, time: number): Sprite[] {
     }
     case "marble":
       return dotsAlong([hand, ...boss.path], alpha, time * 300);
-    case "sticks":
+    case "wreck":
     case "net":
     case "gravel":
     case "dart":
@@ -145,6 +146,29 @@ function gravelMarks(state: GameState, boss: Caddis, time: number): Sprite[] {
   });
 }
 
+/** The arc of the next sweep of the lead: dots along its middle, and fine ones at its two edges. Or its flight at Seven. */
+function leadMarks(thing: CaddisThing, boss: Caddis, time: number): Sprite[] {
+  const { swing } = thing;
+  if (swing === null) return [];
+  const { hangSeconds, lock } = CADDIS.wreck;
+  const hangs = thing.state === "hanging";
+  const part = hangs ? (thing.stateTicks * TICK_SECONDS) / hangSeconds : 1;
+  const alpha = part < lock ? 0.35 + 0.5 * part : 0.95;
+  if (isLastHang(thing)) return dotsAlong([thing, ...thing.path], alpha, time * 420, 10);
+  const hand = handOf(boss);
+  // In the sweep, the arc behind the lead is over.
+  const from = hangs ? swing.from : thing.spin;
+  const arc = (long: number) =>
+    Array.from({ length: 25 }, (_, step) =>
+      onThread(hand, from + ((swing.to - from) * step) / 24, long),
+    );
+  const { radius } = CADDIS_THING.lead;
+  return [
+    ...dotsAlong(arc(swing.goal), alpha, hangs ? time * 420 : 0, 11),
+    ...[-radius, radius].flatMap((aside) => dotsAlong(arc(swing.goal + aside), alpha * 0.4, 0, 5)),
+  ];
+}
+
 /** The marks of a thing on its way. */
 function thingMarks(thing: CaddisThing, boss: Caddis, time: number): Sprite[] {
   switch (thing.state) {
@@ -161,21 +185,14 @@ function thingMarks(thing: CaddisThing, boss: Caddis, time: number): Sprite[] {
     }
     case "bouncing":
       return dotsAlong([thing, ...thing.path.slice(thing.leg)], 0.6, GAP * 0.9, 7);
-    case "laying": {
-      const run = (time * 160) % 40;
-      return [0, 1, 2].map((step): Sprite => ({
-        x: thing.toX,
-        y: thing.toY - 34 - step * 40 - run,
-        wide: 7 / FILLS,
-        high: 7 / FILLS,
-        frame: DOT,
-        alpha: 0.75 - step * 0.22,
-      }));
-    }
+    case "hanging":
+    case "sweeping":
+      return leadMarks(thing, boss, time);
+    case "flung":
+      return dotsAlong([thing, ...thing.path.slice(thing.leg)], 0.6, GAP * 0.9, 8);
     case "flying":
     case "drifting":
     case "reeling":
-    case "floating":
       return [];
   }
 }

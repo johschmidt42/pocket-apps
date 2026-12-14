@@ -17,7 +17,7 @@ import type { SimEvent } from "../sim/events.ts";
 import { FIELD } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
 import type { GameState } from "../sim/state.ts";
-import { isDragonflyOpen, isLarva } from "../sim/dragonfly-body.ts";
+import { isDragonflyOpen, isHatching, isLarva } from "../sim/dragonfly-body.ts";
 import { isStagOpen } from "../sim/stagbeetle.ts";
 import { weatherOf } from "../sim/weather.ts";
 import { rumbleOf } from "../sim/cavein.ts";
@@ -463,6 +463,7 @@ const MUSIC_OF: Record<Screen, "musicMenu" | "musicMap" | "fight" | null> = {
   setup: "musicMenu",
   settings: "musicMenu",
   figures: "musicMenu",
+  catalog: "musicMenu",
   // No music in the sound lab: it would play under the sounds that the player compares.
   sounds: null,
   campaign: "musicMap",
@@ -522,9 +523,10 @@ function isDroning(enemy: GameState["enemies"][number]): boolean {
   return enemy.kind === "stagbeetle" && isStagOpen(enemy) && enemy.state !== "stuck";
 }
 
-/** True for the Emperor Dragonfly in the air: no larva, and no rest on a lily pad. */
+/** True for the Emperor Dragonfly in the air: no larva, no fresh dragonfly on its skin, and no rest on a lily pad. */
 function isBuzzing(enemy: GameState["enemies"][number]): boolean {
-  return enemy.kind === "dragonfly" && !isLarva(enemy) && !isDragonflyOpen(enemy);
+  if (enemy.kind !== "dragonfly" || isHatching(enemy)) return false;
+  return !isLarva(enemy) && !isDragonflyOpen(enemy);
 }
 
 /** True for a giant centipede under the leaves: the player hears where it is. */

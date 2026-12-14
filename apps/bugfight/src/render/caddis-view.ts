@@ -19,7 +19,8 @@ import {
   tubeRadius,
 } from "../sim/caddis-house.ts";
 import { isWeapon, thingRadius } from "../sim/caddis-things.ts";
-import { handOf, windPart } from "../sim/caddis.ts";
+import { handOf } from "../sim/caddis-ways.ts";
+import { windPart } from "../sim/caddis.ts";
 import { smooth } from "../sim/curves.ts";
 import { ticksOf, type Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -27,15 +28,7 @@ import { TICK_SECONDS } from "../sim/field.ts";
 import type { Caddis, CaddisNet, CaddisPart, CaddisThing, GameState } from "../sim/state.ts";
 import { between } from "./between.ts";
 import { caddisMarks } from "./caddis-marks.ts";
-import {
-  BIG,
-  bigFrameOf,
-  FILLS,
-  frameOf,
-  paintSheet,
-  SMALL,
-  STICK_HIGH,
-} from "./caddis-painter.ts";
+import { BIG, bigFrameOf, FILLS, frameOf, paintSheet, SMALL } from "./caddis-painter.ts";
 import { textureOf } from "./canvas-of.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createSpriteBatch, type SpriteBatch } from "./sprite-batch.ts";
@@ -300,12 +293,12 @@ export function createCaddisView(): CaddisView {
   };
 
   /** A thread of silk from one point to the other. */
-  const thread = (sheets: Batches, from: Point, to: Point, alpha = 0.9) => {
+  const thread = (sheets: Batches, from: Point, to: Point, alpha = 0.9, thick = 3.4) => {
     sheets.high.add({
       x: (from.x + to.x) / 2,
       y: (from.y + to.y) / 2,
       wide: Math.hypot(to.x - from.x, to.y - from.y) / 2,
-      high: 3.4,
+      high: thick,
       turn: Math.atan2(to.y - from.y, to.x - from.x),
       frame: frameOf("thread"),
       alpha,
@@ -314,7 +307,7 @@ export function createCaddisView(): CaddisView {
 
   const showThing = (sheets: Batches, thing: CaddisThing, head: Point, alpha: number) => {
     const at = between(thing, alpha);
-    const lies = thing.state === "drifting" || thing.state === "floating";
+    const lies = thing.state === "drifting";
     const disc = thing.state === "looping";
     const size = (thingRadius(thing) * (disc ? 1.02 : 1.12) * (1 + 0.5 * thing.high)) / FILLS;
     const high = thing.high * 34;
@@ -328,13 +321,13 @@ export function createCaddisView(): CaddisView {
       alpha: 0.42,
     });
     if (thing.state === "reeling") thread(sheets, head, at);
+    if (thing.swing !== null) thread(sheets, handOf(head), at, 1, 5);
     const sheet = disc ? sheets.top : lies ? sheets.low : sheets.high;
-    const stick = thing.look === "stick" ? 1.42 : 1;
     sheet.add({
       x: at.x,
       y: at.y + high,
-      wide: size * stick,
-      high: size * stick * (thing.look === "stick" ? STICK_HIGH : 1),
+      wide: size,
+      high: size,
       turn: thing.spin,
       frame: disc ? bigFrameOf(thing.look === "cap" ? "cap" : "button") : frameOf(thing.look),
       glow: isWeapon(thing) ? 1 : 0,
@@ -400,11 +393,11 @@ export function createCaddisView(): CaddisView {
     const at = { x: hand.x + shake, y: hand.y + 8 * part };
     const grow = Math.min(0.4 + part * 2, 1);
     const big = boss.holds === "button" || boss.holds === "cap";
-    const { stone, marble, stick, button, cap } = CADDIS_THING;
+    const { stone, marble, lead, button, cap } = CADDIS_THING;
     const radius: Partial<Record<CaddisLook, number>> = {
       slate: stone.radius * 1.12,
       marble: marble.radius,
-      stick: stick.radius * 1.4,
+      lead: lead.radius,
       button: button.radius,
       cap: cap.radius,
     };
@@ -415,7 +408,6 @@ export function createCaddisView(): CaddisView {
     else
       sheets.high.add({
         ...sprite,
-        high: size * (boss.holds === "stick" ? STICK_HIGH : 1),
         frame: frameOf(boss.holds),
       });
   };

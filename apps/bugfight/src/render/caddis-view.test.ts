@@ -116,8 +116,8 @@ describe("the pictures of the Master Builder", () => {
       [2, "button", "winding"],
       [2, "button", "throwing"],
       [2, "marble", "throwing"],
-      [2, "sticks", "winding"],
-      [2, "sticks", "laying"],
+      [2, "wreck", "winding"],
+      [2, "wreck", "wrecking"],
       [3, "dart", "darting"],
       [3, "cap", "capping"],
       [3, "cap", "hiding"],
@@ -136,7 +136,7 @@ describe("the pictures of the Master Builder", () => {
     view.dispose();
   });
 
-  test("a net flashes at a hit; in the water, the row of sticks and the marble have marks", () => {
+  test("a net flashes at a hit; in the water, the arc of the lead has marks", () => {
     const view = createCaddisView();
     const net = attacking(2, "net");
     until(net, "building");
@@ -149,13 +149,26 @@ describe("the pictures of the Master Builder", () => {
       [],
     );
     expect(picture(view, net.state).net).toBe(still.net);
-    const sticks = attacking(2, "sticks");
-    runUntil(sticks.state, () =>
-      sticks.state.enemies.some(
-        (enemy) => enemy.kind === "caddisthing" && enemy.state === "floating",
-      ),
+    const wreck = attacking(2, "wreck");
+    const lead = () => wreck.state.enemies.find((enemy) => enemy.kind === "caddisthing");
+    const seen = new Set<string>();
+    let fewest = Infinity;
+    runUntil(
+      wreck.state,
+      () => {
+        const now = lead()?.state;
+        if (now === undefined) return false;
+        seen.add(now);
+        // Near the end of a sweep, only the last dots of the arc are there.
+        if (now === "hanging")
+          fewest = Math.min(fewest, caddisMarks(wreck.state, wreck.boss).length);
+        picture(view, wreck.state);
+        return now === "flung";
+      },
+      12,
     );
-    expect(picture(view, sticks.state).high + picture(view, sticks.state).low).toBeGreaterThan(20);
+    expect(fewest).toBeGreaterThan(10);
+    expect(seen).toEqual(new Set(["hanging", "sweeping", "flung"]));
     view.dispose();
   });
 

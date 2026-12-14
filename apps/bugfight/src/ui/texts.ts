@@ -1,6 +1,6 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
 import type { Language } from "@pocket-apps/core/language";
-import type { ForkWay } from "../content/forks.ts";
+import type { ForkId, ForkWay } from "../content/forks.ts";
 import type { SpecialWeapon } from "../content/weapons.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import type { BenchZone } from "../render/bench-places.ts";
@@ -154,6 +154,34 @@ const ENGLISH = {
   frontView: "Front view",
   /** The settings: the label over the way to the figures, and what the figures show. */
   extras: "Extras",
+  /** The overview of all that the mechanic sells: its button, its three pages, and its table. */
+  catalog: "All upgrades",
+  catalogInfo: "What each one does, its steps and prices, and the chapter in which it comes.",
+  catalogPage: "Show",
+  catalogPages: {
+    weapon: "Seed Spitter",
+    special: "Special weapons",
+    talisman: "Talismans",
+  } satisfies Record<"weapon" | "special" | "talisman", string>,
+  catalogThing: "Upgrade",
+  catalogLater: "Later",
+  catalogStep: (step: number) => `Step ${String(step)}`,
+  catalogFree: "Free",
+  /** A thing with one step, in the first chapter that sells it. */
+  catalogNew: "From here on",
+  catalogOwned: "You have it",
+  catalogFork: (pollen: number) =>
+    `Choose one of two for free. The other one costs ${String(pollen)} pollen later. Only one works at a time.`,
+  catalogPower: (more: number, size: number) =>
+    `+${String(more)} % effect, +${String(size)} % size`,
+  /** The group of the upgrades that count for each special weapon. */
+  catalogAllSpecials: "For all special weapons",
+  catalogSpecials:
+    "You carry one special weapon at a time. You can change it on the map and in each workshop.",
+  catalogTalismans: (part: string) =>
+    `From ${part} on, each workshop lays out two random talismans that you do not have yet. You wear two at a time.`,
+  catalogLoop: (part: string, pollen: number) => `From ${part} on, for ${String(pollen)} pollen.`,
+  catalogSpots: "Each workshop also sells spots (15 to 30 pollen) and a new color (10 pollen).",
   figuresInfo: "Each figure of the game in 3D, with its motions.",
   /** The settings: the way to the sound lab, and what it does. */
   sounds: "Sound lab",
@@ -477,6 +505,8 @@ const ENGLISH = {
     centipedeRun: "Giant centipede runs",
     centipedeBite: "Centipede claws clash",
     centipedeBurst: "Giant centipede bursts out",
+    caddisWreck: "Master Builder heaves the lead",
+    caddisSweep: "Lead sweeps past",
     damselflyDodge: "Damselfly steps aside",
     damselflyWinded: "Damselfly is out of breath",
     damselflyWheel: "Damselflies draw their wheel",
@@ -568,7 +598,6 @@ const ENGLISH = {
     caddisDisc: "Button flies",
     caddisMarble: "Marble flicked",
     caddisBounce: "Marble bounces",
-    caddisSticks: "Row of sticks",
     caddisCoil: "Larva coils up",
     caddisDart: "Larva darts",
     caddisPant: "Larva pants",
@@ -1064,6 +1093,8 @@ const ENGLISH = {
     centipedeRun: "The giant centipede runs across the field.",
     centipedeBite: "The ring of the giant centipede is closed, and its claws clash.",
     centipedeBurst: "The giant centipede bursts out of the leaves.",
+    caddisWreck: "The Master Builder lifts the lead of an angler: its wrecking ball.",
+    caddisSweep: "The lead of the Master Builder sweeps through the field on its thread.",
     damselflyDodge: "A damselfly steps aside from a stone and loses a breath.",
     damselflyWinded: "A damselfly used both breaths and hangs in the air.",
     damselflyWheel: "Two damselflies circle each other before their dart.",
@@ -1156,7 +1187,6 @@ const ENGLISH = {
     caddisDisc: "A button flies in a loop and comes back.",
     caddisMarble: "The Master Builder flicks its marble.",
     caddisBounce: "The marble bounces off the edge of the field.",
-    caddisSticks: "A row of sticks lies across the brook, with one gap.",
     caddisCoil: "Warning: the larva without a house is about to dart.",
     caddisDart: "The larva without a house darts past Seven.",
     caddisPant: "The larva is out of breath: its weak moment.",
@@ -2066,7 +2096,7 @@ const ENGLISH = {
       "Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms.",
     double:
       "Two stones side by side with 70 % of the damage each. Strong against swarms and wide blocks.",
-    long: "The stones fly 25 % faster and hit with 140 % of the damage. Strong against shells and bosses.",
+    long: "The stones fly 25 % faster and hit 40 % harder. Strong against shells and bosses.",
     refill:
       "The stones in a beaten enemy fly back into your drum, up to three. A boss gives back every second shot. Strong against swarms and blocks.",
     finale:
@@ -2094,7 +2124,7 @@ const ENGLISH = {
       "Bubbles do more: the shield of dew and the sugar rush last 40 % longer. A charge or a spot counts twice with a chance of 40 %.",
     horn: "With one or two spots left, your stones hit 40 % harder.",
     maple:
-      "A winged seed flies in circles around you. It catches an enemy shot or hits an enemy. Then it needs 1.6 seconds to come back.",
+      "A winged seed flies in circles around you. It catches an enemy shot or hits an enemy. It comes back after 1.6 seconds, again and again.",
     nettle:
       "It stings back: each hit on you sets off a burst. It hurts the enemies near you and destroys the shots around you.",
     lotus:
@@ -2117,12 +2147,12 @@ const ENGLISH = {
       "Your two stones hit with 90 % of the damage each.",
     ],
     long: [
-      "Your stones hit with 160 % of the damage.",
-      "Your stones hit with 180 % of the damage.",
+      "Your stones hit 60 % harder than plain ones.",
+      "Your stones hit 80 % harder than plain ones.",
     ],
     refill: [
-      "Stones that came back glow blue and hit with 130 % of the damage.",
-      "Stones that came back hit with 160 % of the damage.",
+      "Stones that came back glow blue and hit 30 % harder.",
+      "Stones that came back glow blue and hit 60 % harder.",
     ],
     finale: [
       "The last two stones of your drum are blast stones.",
@@ -2144,15 +2174,19 @@ const ENGLISH = {
   stepNow: "Now",
   stepNext: "Next step",
   wayValues: {
-    pierce: ["1 enemy, then 75 % damage", "2 enemies, 85 % damage", "3 enemies, full damage"],
+    pierce: [
+      "through 1 enemy, keeps 75 % damage",
+      "through 2 enemies, keeps 85 %",
+      "through 3 enemies, full damage",
+    ],
     split: ["2 splinters", "3 splinters", "4 splinters"],
     double: [
       "2 stones, 70 % damage each",
       "2 stones, 80 % damage each",
       "2 stones, 90 % damage each",
     ],
-    long: ["140 % damage", "160 % damage", "180 % damage"],
-    refill: ["3 stones come back", "stones back: 130 % damage", "stones back: 160 % damage"],
+    long: ["+40 % damage", "+60 % damage", "+80 % damage"],
+    refill: ["3 stones come back", "… and hit 30 % harder", "… and hit 60 % harder"],
     finale: ["1 blast stone", "2 blast stones", "3 blast stones"],
     chili: [
       "fire: 120 % damage",
@@ -2165,20 +2199,19 @@ const ENGLISH = {
       "sticky: 180 % more, wider splash",
     ],
   } satisfies Record<ForkWay, [string, string, string]>,
-  strengthValue: (percent: number) => `${String(percent)} % damage`,
+  /** `more`: the percent on top of the plain damage or size. */
+  strengthValue: (more: number) => `+${String(more)} % damage`,
   chargesValue: (charges: number) => `${String(charges)} charges in each level`,
   /** The name of the upgrade with the special weapon that Seven uses now, and its strength. */
   powerOf: (name: string) => `Special power: ${name}`,
   powerValues: {
-    rocket: (percent: number, size: number) =>
-      `${String(percent)} % damage, circle ${String(size)} %`,
+    rocket: (more: number, size: number) => `+${String(more)} % damage, circle +${String(size)} %`,
     silk: (_: number, size: number, seconds: number) =>
-      `${String(Math.round(seconds * 10) / 10)} s in the silk, net ${String(size)} %`,
-    berries: (percent: number, size: number) =>
-      `${String(percent)} % damage, circles ${String(size)} %`,
-    balsam: (percent: number, size: number) =>
-      `${String(percent)} % damage, circles ${String(size)} %`,
-  } satisfies Record<SpecialWeapon, (percent: number, size: number, seconds: number) => string>,
+      `${String(Math.round(seconds * 10) / 10)} s in the silk, net +${String(size)} %`,
+    berries: (more: number, size: number) =>
+      `+${String(more)} % damage, circles +${String(size)} %`,
+    balsam: (more: number, size: number) => `+${String(more)} % damage, circles +${String(size)} %`,
+  } satisfies Record<SpecialWeapon, (more: number, size: number, seconds: number) => string>,
   /** The marks on the tag of a thing: its price, what Seven lacks, and why there is nothing to buy. */
   pollenPrice: (pollen: number) => `${String(pollen)} pollen`,
   pollenMissing: (pollen: number) => `${String(pollen)} too few`,
@@ -2212,7 +2245,8 @@ const ENGLISH = {
   wornTalismans: (names: string[], places: number) =>
     `Talismans: ${names.length === 0 ? "none" : names.join(", ")} (${String(names.length)} of ${String(places)} in use)`,
   /** At the fork of the coating: it comes on top of the stones that Seven uses. */
-  forkOnTop: (name: string) => `It goes on top of your stones: ${name}.`,
+  forkOnTop: (name: string) =>
+    `You keep your ${name.toLowerCase()}. The coating comes on top of them.`,
   /** The ways of the forks where they lie near to each other: in the gear, and in the workshops of chapter 4. */
   wayShortNames: {
     pierce: "Piercing",
@@ -2224,8 +2258,13 @@ const ENGLISH = {
     chili: "Chili",
     resin: "Resin",
   } satisfies Record<ForkWay, string>,
-  /** The label at the coating of the stones: Seven uses one of them together with his stones. */
-  onTop: "Goes on top",
+  /** The parts of the Seed Spitter with a fork: the names of the trays on the bench. One way of each part works. */
+  weaponPartNames: {
+    stones: "Stones",
+    barrel: "Barrel",
+    drum: "Drum",
+    coating: "Coating",
+  } satisfies Record<ForkId, string>,
   /** The coin between the two ways of a fork that Seven owns, and the rule for a way that he does not use. */
   swapWay: (name: string) => `Change to: ${name}`,
   oneOfTwo: (name: string) => `Only one at a time: it replaces ${name}.`,
@@ -2515,6 +2554,27 @@ const GERMAN: Texts = {
   figureSpeed: "Tempo",
   frontView: "Vorderansicht",
   extras: "Extras",
+  catalog: "Alle Upgrades",
+  catalogInfo: "Was jedes kann, seine Stufen und Preise, und in welchem Kapitel es kommt.",
+  catalogPage: "Anzeigen",
+  catalogPages: { weapon: "Kernspucker", special: "Spezialwaffen", talisman: "Talismane" },
+  catalogThing: "Upgrade",
+  catalogLater: "Später",
+  catalogStep: (step) => `Stufe ${String(step)}`,
+  catalogFree: "Gratis",
+  catalogNew: "Ab hier",
+  catalogOwned: "Hast du",
+  catalogFork: (pollen) =>
+    `Wähle eins von zwei gratis. Das andere kostet später ${String(pollen)} Pollen. Nur eins wirkt zur gleichen Zeit.`,
+  catalogPower: (more, size) => `+${String(more)} % Wirkung, +${String(size)} % Größe`,
+  catalogAllSpecials: "Für alle Spezialwaffen",
+  catalogSpecials:
+    "Du trägst immer eine Spezialwaffe. Auf der Karte und in jeder Werkstatt kannst du sie wechseln.",
+  catalogTalismans: (part) =>
+    `Ab ${part} legt jede Werkstatt zwei zufällige Talismane aus, die du noch nicht hast. Du trägst zwei zur gleichen Zeit.`,
+  catalogLoop: (part, pollen) => `Ab ${part}, für ${String(pollen)} Pollen.`,
+  catalogSpots:
+    "Jede Werkstatt verkauft auch Punkte (15 bis 30 Pollen) und eine neue Farbe (10 Pollen).",
   figuresInfo: "Jede Figur des Spiels in 3D, mit ihren Bewegungen.",
   sounds: "Klanglabor",
   soundsInfo: "Hör dir die Kandidaten jedes Klangs an und wähle einen.",
@@ -2825,6 +2885,8 @@ const GERMAN: Texts = {
     centipedeRun: "Riesen-Hundertfüßer rennt",
     centipedeBite: "Giftklauen schlagen zu",
     centipedeBurst: "Riesen-Hundertfüßer bricht hervor",
+    caddisWreck: "Baumeister wuchtet das Blei hoch",
+    caddisSweep: "Blei schwingt vorbei",
     damselflyDodge: "Prachtlibelle weicht aus",
     damselflyWinded: "Prachtlibelle ist außer Atem",
     damselflyWheel: "Prachtlibellen drehen ihr Rad",
@@ -2916,7 +2978,6 @@ const GERMAN: Texts = {
     caddisDisc: "Knopf fliegt",
     caddisMarble: "Murmel geschnippt",
     caddisBounce: "Murmel prallt ab",
-    caddisSticks: "Reihe aus Stöcken",
     caddisCoil: "Larve spannt sich",
     caddisDart: "Larve schießt los",
     caddisPant: "Larve schnauft",
@@ -3422,6 +3483,8 @@ const GERMAN: Texts = {
     centipedeBite:
       "Der Ring des Riesen-Hundertfüßers ist zu, und seine Giftklauen schlagen zusammen.",
     centipedeBurst: "Der Riesen-Hundertfüßer bricht aus dem Laub hervor.",
+    caddisWreck: "Der Baumeister hebt das Blei eines Anglers hoch: seine Abrissbirne.",
+    caddisSweep: "Das Blei des Baumeisters schwingt an seinem Faden durch das Feld.",
     damselflyDodge: "Eine Prachtlibelle weicht einem Kern aus und verliert einen Atemzug.",
     damselflyWinded: "Eine Prachtlibelle hat beide Atemzüge verbraucht und hängt in der Luft.",
     damselflyWheel: "Zwei Prachtlibellen umkreisen sich, bevor sie losschießen.",
@@ -3514,7 +3577,6 @@ const GERMAN: Texts = {
     caddisDisc: "Ein Knopf fliegt eine Schleife und kommt zurück.",
     caddisMarble: "Der Baumeister schnippt seine Murmel.",
     caddisBounce: "Die Murmel prallt vom Rand des Feldes ab.",
-    caddisSticks: "Eine Reihe aus Stöcken liegt quer im Bach, mit einer Lücke.",
     caddisCoil: "Warnung: Die Larve ohne Haus schießt gleich los.",
     caddisDart: "Die Larve ohne Haus schießt an Seven vorbei.",
     caddisPant: "Die Larve ist außer Atem: ihr schwacher Moment.",
@@ -4394,7 +4456,7 @@ const GERMAN: Texts = {
       "Jeder Kern zerplatzt beim Treffer in zwei Splitter mit je 50 % seines Schadens. Stark gegen Blöcke und Schwärme.",
     double:
       "Zwei Kerne nebeneinander mit je 70 % des Schadens. Stark gegen Schwärme und breite Blöcke.",
-    long: "Die Kerne fliegen 25 % schneller und treffen mit 140 % des Schadens. Stark gegen Panzer und Bosse.",
+    long: "Die Kerne fliegen 25 % schneller und treffen 40 % härter. Stark gegen Panzer und Bosse.",
     refill:
       "Die Kerne in einem besiegten Gegner fliegen zurück in deine Trommel, bis zu drei. Ein Boss gibt jeden zweiten Schuss zurück. Stark gegen Schwärme und Blöcke.",
     finale:
@@ -4422,7 +4484,7 @@ const GERMAN: Texts = {
       "Blasen wirken stärker: Tauschild und Zuckerrausch halten 40 % länger. Ladungen und Lebenspunkte zählen mit 40 % Chance doppelt.",
     horn: "Mit einem oder zwei Lebenspunkten treffen deine Kerne 40 % härter.",
     maple:
-      "Ein Flügelsamen kreist um dich. Er fängt einen Schuss ab oder trifft einen Gegner. Nach 1,6 Sekunden ist er wieder da.",
+      "Ein Flügelsamen kreist um dich. Er fängt einen Schuss ab oder trifft einen Gegner. Nach 1,6 Sekunden ist er wieder da, immer wieder.",
     nettle:
       "Sie sticht zurück: Jeder Treffer auf dich löst eine Welle aus. Sie verletzt Gegner in der Nähe und zerstört die Schüsse um dich herum.",
     lotus:
@@ -4444,12 +4506,12 @@ const GERMAN: Texts = {
       "Deine zwei Kerne treffen mit je 90 % des Schadens.",
     ],
     long: [
-      "Deine Kerne treffen mit 160 % des Schadens.",
-      "Deine Kerne treffen mit 180 % des Schadens.",
+      "Deine Kerne treffen 60 % härter als normale.",
+      "Deine Kerne treffen 80 % härter als normale.",
     ],
     refill: [
-      "Zurückgeholte Kerne leuchten blau und treffen mit 130 % des Schadens.",
-      "Zurückgeholte Kerne treffen mit 160 % des Schadens.",
+      "Zurückgeholte Kerne leuchten blau und treffen 30 % härter.",
+      "Zurückgeholte Kerne leuchten blau und treffen 60 % härter.",
     ],
     finale: [
       "Die letzten zwei Kerne deiner Trommel sind Sprengkerne.",
@@ -4468,9 +4530,9 @@ const GERMAN: Texts = {
   stepNext: "Nächste Stufe",
   wayValues: {
     pierce: [
-      "1 Gegner, danach 75 % Schaden",
-      "2 Gegner, je 85 % Schaden",
-      "3 Gegner, voller Schaden",
+      "durch 1 Gegner, behält 75 % Schaden",
+      "durch 2 Gegner, behält je 85 %",
+      "durch 3 Gegner, voller Schaden",
     ],
     split: ["2 Splitter", "3 Splitter", "4 Splitter"],
     double: [
@@ -4478,8 +4540,8 @@ const GERMAN: Texts = {
       "2 Kerne mit je 80 % Schaden",
       "2 Kerne mit je 90 % Schaden",
     ],
-    long: ["140 % Schaden", "160 % Schaden", "180 % Schaden"],
-    refill: ["3 Kerne kommen zurück", "Kerne zurück: 130 % Schaden", "Kerne zurück: 160 % Schaden"],
+    long: ["+40 % Schaden", "+60 % Schaden", "+80 % Schaden"],
+    refill: ["3 Kerne kommen zurück", "… und treffen 30 % härter", "… und treffen 60 % härter"],
     finale: ["1 Sprengkern", "2 Sprengkerne", "3 Sprengkerne"],
     chili: [
       "Feuer: 120 % Schaden",
@@ -4492,15 +4554,15 @@ const GERMAN: Texts = {
       "klebrig: 180 % mehr, spritzt weiter",
     ],
   },
-  strengthValue: (percent) => `${String(percent)} % Schaden`,
+  strengthValue: (more) => `+${String(more)} % Schaden`,
   chargesValue: (charges) => `${String(charges)} Ladungen in jedem Level`,
   powerOf: (name) => `Spezialkraft: ${name}`,
   powerValues: {
-    rocket: (percent, size) => `${String(percent)} % Schaden, Kreis ${String(size)} %`,
+    rocket: (more, size) => `+${String(more)} % Schaden, Kreis +${String(size)} %`,
     silk: (_, size, seconds) =>
-      `${String(Math.round(seconds * 10) / 10).replace(".", ",")} s in der Seide, Netz ${String(size)} %`,
-    berries: (percent, size) => `${String(percent)} % Schaden, Kreise ${String(size)} %`,
-    balsam: (percent, size) => `${String(percent)} % Schaden, Kreise ${String(size)} %`,
+      `${String(Math.round(seconds * 10) / 10).replace(".", ",")} s in der Seide, Netz +${String(size)} %`,
+    berries: (more, size) => `+${String(more)} % Schaden, Kreise +${String(size)} %`,
+    balsam: (more, size) => `+${String(more)} % Schaden, Kreise +${String(size)} %`,
   },
   pollenPrice: (pollen) => `${String(pollen)} Pollen`,
   pollenMissing: (pollen) => `Dir fehlen ${String(pollen)}`,
@@ -4525,7 +4587,7 @@ const GERMAN: Texts = {
   wornSpecials: (names) => `Spezialwaffe: ${names.join(", ")}`,
   wornTalismans: (names, places) =>
     `Talismane: ${names.length === 0 ? "keiner" : names.join(", ")} (${String(names.length)} von ${String(places)} im Einsatz)`,
-  forkOnTop: (name) => `Kommt oben auf deine Kerne: ${name}.`,
+  forkOnTop: (name) => `Deine ${name} bleiben. Der Überzug kommt oben drauf.`,
   wayShortNames: {
     pierce: "Durchschlag",
     split: "Splitter",
@@ -4536,7 +4598,7 @@ const GERMAN: Texts = {
     chili: "Chili",
     resin: "Harz",
   },
-  onTop: "Kommt obendrauf",
+  weaponPartNames: { stones: "Kerne", barrel: "Lauf", drum: "Trommel", coating: "Überzug" },
   swapWay: (name) => `Wechseln zu: ${name}`,
   oneOfTwo: (name) => `Nur eins zur gleichen Zeit: ersetzt ${name}.`,
   gear: "Ausrüstung",
