@@ -2716,6 +2716,96 @@ export type Roller = EnemyBase & {
   fetched: boolean;
 };
 
+/** A diving beetle: a shade under the water, a leap out of it, and a weak moment when it breathes. */
+export type Divingbeetle = EnemyBase & {
+  kind: "divingbeetle";
+  /**
+   * - "waiting": out of the field, before its start.
+   * - "plunging": its way in: it drops out of the air into the water.
+   * - "hunting": a shade that swims around the place of Seven.
+   * - "bubbling": under Seven: its bubbles rise (the warning). At the end, its place stays.
+   * - "leaping": it shoots up out of the water, over the field, and falls back.
+   * - "swimming": on the surface, with its hard back up.
+   * - "sinking": it has no air left: it goes down and swims to its place to breathe.
+   * - "rising": it comes up, tail first. - "breathing": it hangs at the surface with its silver bubble.
+   */
+  state:
+    | "waiting"
+    | "plunging"
+    | "hunting"
+    | "bubbling"
+    | "leaping"
+    | "swimming"
+    | "sinking"
+    | "rising"
+    | "breathing";
+  /** The direction of its head: a vector of length 1. */
+  aimX: number;
+  aimY: number;
+  /** How deep it is, from 0 (on the surface or over it) to 1. */
+  depth: number;
+  /** The start and the end of its way in and of its leap, and the place where it breathes. */
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  /** The leaps until its air is used up. */
+  air: number;
+  /** Its number in its group, from 0: each one swims at another place around Seven. */
+  slot: number;
+  /** The ticks in which it still shows the last hit. While it breathes, its figure flashes and keeps its pose. */
+  hurtTicks: number;
+};
+
+/** A water scorpion: it drifts as a dead leaf, strikes with its front legs, and swims in jerks when it is awake. */
+export type Waterscorpion = EnemyBase & {
+  kind: "waterscorpion";
+  /**
+   * - "waiting": out of the field, before its start. - "drifting": it sleeps as a leaf on the water.
+   * - "raising": it lifts its front legs, and its eyes light up (the warning). - "striking": its legs shoot out.
+   * - "folding": it folds its legs. - "swimming": awake, it swims in jerks.
+   */
+  state: "waiting" | "drifting" | "raising" | "striking" | "folding" | "swimming";
+  /** The direction of its head: a vector of length 1. */
+  aimX: number;
+  aimY: number;
+  /** Its drift as a leaf: its lane, the phase of its sway, and its turn in a second (radians). */
+  lane: number;
+  phase: number;
+  spin: number;
+  /** The speed of its jerks. */
+  speedX: number;
+  speedY: number;
+  /** The ticks in which it twitches, because a stone passed near. */
+  twitchTicks: number;
+  /** The ticks until it can strike again. */
+  restTicks: number;
+  /** The side of Seven to which it swims. */
+  side: 1 | -1;
+};
+
+/** A dead leaf on the water. It looks as a water scorpion, but it is only a leaf (`sim/drift-leaves.ts`). */
+export type DriftLeaf = {
+  id: number;
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The number of its picture in `DRIFT_LEAVES`. */
+  look: number;
+  lane: number;
+  phase: number;
+  /** Its turn now, and its turn in a second (radians). */
+  turn: number;
+  spin: number;
+  /** Its own part of the speed of the water. */
+  pace: number;
+  /** The ticks since a shot hit it: it turns and goes down. Null before. */
+  sunkTicks: number | null;
+  /** True if it hides a grain of pollen. */
+  loaded: boolean;
+};
+
 /** A house fly: it dashes, lands, rubs its front legs and jumps aside from a stone. */
 export type Housefly = EnemyBase & {
   kind: "housefly";
@@ -2986,6 +3076,8 @@ export type Enemy =
   | Fruitfly
   | Greenbottle
   | Eggcluster
+  | Divingbeetle
+  | Waterscorpion
   | Weaver
   | Argiope
   | Mother
@@ -3079,6 +3171,13 @@ export type Attacks = {
   fruitfly: { swarms: FlySwarm[] };
   /** The carpet of the line of greenbottles: the columns of the run `run` start from this x. */
   greenbottle: { run: number; anchorX: number };
+  /** After `ticks`, the next diving beetle comes up under Seven. `hiddenTicks`: since the last one was in reach. */
+  divingbeetle: { ticks: number; hiddenTicks: number };
+  /**
+   * The water scorpions: no one strikes for `ticks`, the next dead leaf drifts in after `leafTicks`, the leaves on the
+   * water, and the number of the leaves so far.
+   */
+  waterscorpion: { ticks: number; leafTicks: number; leaves: DriftLeaf[]; count: number };
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
   /** After `ticks`, the next wasp spider can bite. */

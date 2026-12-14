@@ -1,4 +1,4 @@
-import { isReachable, simOf } from "./enemy-kinds.ts";
+import { isReachable, isUnderWater, simOf } from "./enemy-kinds.ts";
 import { bodyOf } from "../content/enemies.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
 import { isBossKind } from "./boss.ts";
@@ -49,7 +49,8 @@ export function stick(state: GameState, enemy: Enemy): boolean {
 
 /**
  * Each fire burns for one tick. At each pulse, it does a part of its damage: the damage that is left, shared over the
- * pulses that are left. A fire on a dead enemy is gone; an enemy that the fire kills is gone too.
+ * pulses that are left. A fire on a dead enemy is gone; an enemy that the fire kills is gone too. An enemy that dives into
+ * the pond puts its fire out.
  */
 export function burnEnemies(state: GameState, events: SimEvent[]): void {
   let kept = 0;
@@ -57,6 +58,8 @@ export function burnEnemies(state: GameState, events: SimEvent[]): void {
     const index = state.enemies.findIndex((enemy) => enemy.id === burn.id);
     const enemy = state.enemies[index];
     if (enemy === undefined) continue;
+    // Water puts out a fire: an enemy that dives burns no more.
+    if (isUnderWater(enemy)) continue;
     burn.ticks -= 1;
     burn.pulseTicks -= 1;
     if (burn.pulseTicks <= 0 || burn.ticks <= 0) {

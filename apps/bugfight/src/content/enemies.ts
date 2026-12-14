@@ -1,4 +1,5 @@
 import { ARRIVAL } from "./tuning.ts";
+import { DIVING_BEETLE, WATER_SCORPION } from "./ambush.ts";
 import { CUCKOO_WASP } from "./cuckoowasps.ts";
 import { THIEF } from "./egg-thieves.ts";
 import { HARLEQUIN, HARLEQUIN_LEAD } from "./harlequins.ts";
@@ -56,6 +57,8 @@ export const ENEMY_KINDS = [
   "fruitfly",
   "greenbottle",
   "eggcluster",
+  "divingbeetle",
+  "waterscorpion",
   "weaver",
   "argiope",
   "mother",
@@ -2780,6 +2783,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   fruitfly: FRUIT_FLY,
   greenbottle: GREENBOTTLE,
   eggcluster: EGG_CLUSTER,
+  divingbeetle: DIVING_BEETLE,
+  waterscorpion: WATER_SCORPION,
   weaver: WEAVER,
   argiope: ARGIOPE,
   mother: MOTHER,

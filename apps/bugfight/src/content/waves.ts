@@ -16,6 +16,7 @@ import {
   type BossInfo,
   type ChapterBossInfo,
 } from "./enemies.ts";
+import type { DivingbeetleGroup, WaterscorpionGroup } from "./ambush.ts";
 import type { CuckooWaspGroup } from "./cuckoowasps.ts";
 import type { HarlequinGroup } from "./harlequins.ts";
 import type { EggThiefGroup } from "./egg-thieves.ts";
@@ -134,6 +135,9 @@ export type Wave = {
   houseflies?: HouseflyGroup;
   fruitflies?: FruitflyGroup;
   greenbottles?: GreenbottleGroup;
+  /** The hunters under the water of the pond (see `content/ambush.ts`): diving beetles, water scorpions between leaves. */
+  divingbeetles?: DivingbeetleGroup;
+  waterscorpions?: WaterscorpionGroup;
   weavers?: WeaverGroup;
   /** The wasp spiders: webs as the ones of the orb weavers. */
   argiopes?: WeaverGroup;
@@ -235,6 +239,8 @@ export const GROUP_OF = {
   fruitfly: "fruitflies",
   greenbottle: "greenbottles",
   eggcluster: "greenbottles",
+  divingbeetle: "divingbeetles",
+  waterscorpion: "waterscorpions",
   weaver: "weavers",
   argiope: "argiopes",
   mother: "mothers",
@@ -527,6 +533,8 @@ export const ENEMY_CHOICES = [
   "houseflies",
   "fruitflies",
   "greenbottles",
+  "divingbeetles",
+  "waterscorpions",
   "all",
 ] as const;
 
@@ -567,6 +575,8 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   houseflies: ["housefly"],
   fruitflies: ["fruitfly"],
   greenbottles: ["greenbottle"],
+  divingbeetles: ["divingbeetle"],
+  waterscorpions: ["waterscorpion"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -685,6 +695,10 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   fruitflies: { fruitflies: { count: 60, top: 190 } },
   // 3 greenbottles in a line. They cross the field and drop egg clusters.
   greenbottles: { greenbottles: { count: 3, top: 240 } },
+  // 4 diving beetles. They take turns: there is always one to shoot soon.
+  divingbeetles: { divingbeetles: { count: 4 } },
+  // 7 water scorpions between dead leaves that drift down with the water.
+  waterscorpions: { waterscorpions: { count: 8, flow: 85, leafEvery: 0.55 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its

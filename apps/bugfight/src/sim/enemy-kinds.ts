@@ -259,6 +259,28 @@ import {
   greenbottleDamage,
   moveGreenbottle,
 } from "./greenbottles.ts";
+import {
+  addDivingbeetles,
+  beetleHit,
+  firstBeetleLeap,
+  isBreathing,
+  isCovered,
+  moveDivingbeetle,
+  startBeetleLeaps,
+} from "./divingbeetles.ts";
+import {
+  addWaterscorpions,
+  clawsOf,
+  firstScorpionStrike,
+  isAsleep,
+  moveScorpionPond,
+  moveWaterscorpion,
+  scorpionHit,
+  strikePart,
+  strikeWarning,
+  wakeScorpion,
+} from "./waterscorpions.ts";
+import { DIVING_BEETLE, WATER_SCORPION } from "../content/ambush.ts";
 import { clusterLine, eggclusterDied, isOnGround, moveEggcluster } from "./egg-clusters.ts";
 import {
   addKernels,
@@ -1019,6 +1041,49 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botIgnores: (cluster) => clusterLine(cluster) !== null,
     botWeapon: () => "own",
   },
+  // The diving beetle hunts as a shade under the water, leaps out of it, and must breathe (see `divingbeetles.ts`).
+  divingbeetle: {
+    ...PLAIN,
+    add: addDivingbeetles,
+    move: moveDivingbeetle,
+    startAttacks: startBeetleLeaps,
+    under: (beetle) => beetle.depth,
+    damage: (beetle, _by, damage) => beetleHit(beetle, damage),
+    onHurt: (_state, beetle) => {
+      beetle.hurtTicks = ticksOf(DIVING_BEETLE.hurtSeconds);
+    },
+    sparks: (beetle) => isCovered(beetle),
+    // On the surface, it is slow: its body hurts only in the air.
+    harmless: (beetle) => beetle.state !== "leaping" && beetle.state !== "plunging",
+    // The bot leaves the place of the bubbles, and does not fly into the leap.
+    botKeep: (beetle) =>
+      beetle.state === "bubbling"
+        ? DIVING_BEETLE.circle + 20
+        : beetle.state === "leaping"
+          ? DIVING_BEETLE.radius + 70
+          : null,
+    botIgnores: (beetle) => beetle.depth > 0.4 && !isBreathing(beetle),
+    botWeapon: () => "own",
+  },
+  // The water scorpion drifts as a dead leaf and strikes with its front legs (see `waterscorpions.ts`).
+  waterscorpion: {
+    ...PLAIN,
+    add: addWaterscorpions,
+    move: moveWaterscorpion,
+    startAttacks: moveScorpionPond,
+    damage: (scorpion, _by, damage) => scorpionHit(scorpion, damage),
+    onHurt: (_state, scorpion, _before, events) => {
+      wakeScorpion(scorpion, events);
+    },
+    // A leaf on the water does not hurt: only its strike does, and the body of an awake one.
+    harmless: isAsleep,
+    moreBodies: clawsOf,
+    botKeep: (scorpion) =>
+      strikeWarning(scorpion) > 0 || strikePart(scorpion) > 0 ? WATER_SCORPION.reach + 45 : null,
+    // The bot does not shoot down the field: it waits until a leaf comes back.
+    botIgnores: (scorpion) => isAsleep(scorpion) && (scorpion.y < -110 || scorpion.y > 440),
+    botWeapon: () => "own",
+  },
   weaver: {
     ...PLAIN,
     add: addWeavers,
@@ -1766,6 +1831,8 @@ export function firstAttacks(): Attacks {
     housefly: firstHouseflyAttack(),
     fruitfly: { swarms: [] },
     greenbottle: firstCarpet(),
+    divingbeetle: firstBeetleLeap(),
+    waterscorpion: firstScorpionStrike(),
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),
     raindrop: firstLightning(),

@@ -362,8 +362,9 @@ describe("the sounds of the game", () => {
     ]);
     expect(musicAt("forest", 2)).toEqual([SOUNDS.musicForestWild.a]);
     expect(musicAt("picnic", 1)).toEqual([SOUNDS.musicPicnicDusk.a]);
+    expect(musicAt("pond", 2)).toEqual([SOUNDS.musicPondNight.a]);
     // A place with one piece only plays it in each level.
-    expect(musicAt("pond", 2)).toEqual([SOUNDS.musicPond.a]);
+    expect(musicAt("garden", 2)).toEqual([SOUNDS.musicFight.a]);
   });
 
   it("plays the epic explosion in the picture in which a dead boss bursts", () => {

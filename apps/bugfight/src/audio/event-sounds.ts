@@ -137,6 +137,14 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The surface of the pond: something dives or comes up, or steps on it.
   "water-splash": "raindropSplash",
   "water-ring": "raindropSplash",
+  // The hunters under the pond. Until they have their own sounds, they play sounds that fit.
+  "beetle-bubbles": "beetleBubbles",
+  "beetle-leap": "beetleLeap",
+  "beetle-gasp": "beetleGasp",
+  "scorpion-found": "scorpionFound",
+  "scorpion-raise": "scorpionRaise",
+  "scorpion-strike": "scorpionStrike",
+  "drift-leaf-torn": "driftLeafTorn",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
   // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
   "pan-rattle": "panRattle",
@@ -305,6 +313,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   fruitfly: "mosquito",
   greenbottle: "sac",
   eggcluster: "sac",
+  divingbeetle: "shell",
+  waterscorpion: "shell",
   bottle: "shell",
   chaser: "wasp",
   mosquito: "mosquito",
