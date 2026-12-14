@@ -8,7 +8,6 @@ import { wave } from "./pose.ts";
 
 const SHELL = "#8a4423";
 const SHELL_DARK = "#4f2413";
-const SHELL_LIGHT = "#cf8350";
 const CREAM = "#fdf1dc";
 const RIM = "#ff2e88";
 const INSIDE = "#ff5a4a";
@@ -67,15 +66,6 @@ const root: Part = {
           outline: false,
         })),
       ],
-    },
-    // The gloss stays on top: the light does not turn with the barrel.
-    {
-      name: "gloss",
-      at: [-4, 10, 21],
-      turn: [0, 0, Math.PI / 2 + 0.06],
-      shape: { kind: "capsule", radius: 1.8, length: 34 },
-      color: SHELL_LIGHT,
-      outline: false,
     },
     {
       name: "crack",

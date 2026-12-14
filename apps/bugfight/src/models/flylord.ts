@@ -29,7 +29,7 @@ const BLUE_DARK = "#0f1a36";
 const BLUE_LIGHT = "#5f93d6";
 const THORAX = "#202c47";
 const STRIPE = "#7f97b8";
-const SKIN = "#d8c9a8";
+const SKIN = "#b9b4bd";
 const EYE = "#9c1730";
 const EYE_DARK = "#6d0c20";
 const EYE_LIGHT = "#e8637a";
@@ -203,7 +203,7 @@ const CROWN_POINTS = [-0.62, -0.31, 0, 0.31, 0.62];
  */
 const CROWN: Part = {
   name: "crown",
-  at: [0, -11.5, 15],
+  at: [0, 3.2, 14],
   turn: [0, 0, 0.1],
   parts: [
     ...CROWN_POINTS.map((angle, index): Part => ({
@@ -336,8 +336,8 @@ const HEAD_PART: Part = {
     // His cheeks: they get thick and green while he chokes.
     ...pair({
       name: "cheek-right",
-      at: [6.6, -15.6, 6.4],
-      shape: { kind: "sphere", size: [4.6, 3.8, 3] },
+      at: [8.6, -18, 6.4],
+      shape: { kind: "sphere", size: [6.4, 4.8, 4] },
       color: SICK,
       shine: 0.6,
     }),
@@ -345,8 +345,8 @@ const HEAD_PART: Part = {
     ...pair({
       name: "brow-right",
       at: [8.4, -1, 17],
-      turn: [0, 0, -1.12],
-      shape: { kind: "capsule", radius: 1.9, length: 10 },
+      turn: [0, 0, -1.3],
+      shape: { kind: "capsule", radius: 2, length: 10.5 },
       color: BROW,
       outline: false,
     }),
@@ -434,7 +434,7 @@ function fatPose(fat: number, jiggle = 0, round = 0): Pose {
   const plates = Object.fromEntries(
     PLATES.map((_, index): [string, PartPose] => [
       `plate-${String(index)}`,
-      { grow: [1, 1 - 0.36 * fat, 1] },
+      { grow: [1, 1 - 0.2 * fat, 1] },
     ]),
   );
   return addPoses(
@@ -488,7 +488,6 @@ function alive(input: FigureInput, fat = fatOf(input), jiggle = 0): Pose {
     dress(input),
     fatPose(fat, jiggle + 0.18 * breath),
     sickPose(input, input.sick ?? 0),
-    { throat: { grow: 0 } },
     bothSides("feeler-right", swing(1.9, 0, 0.14), swing(1.9, 0.35, 0.14)),
     bothSides("leg-mid-right", swing(0.9, 0.1, 0.08), swing(0.9, 0.5, 0.08)),
     bothSides("leg-rear-right", swing(0.8, 0.3, 0.1), swing(0.8, 0.7, 0.1)),
@@ -698,7 +697,7 @@ function tucked(part: number): Pose {
     bothSides("leg-mid-right", fold),
     bothSides("leg-rear-right", fold),
     bothSides("wing-right", { turn: [0, 0, 0.42 * part], grow: 1 - 0.35 * part }),
-    { head: { move: [0, 5 * part, 0] } },
+    { head: { move: [0, 13 * part, -2 * part] }, belly: { move: [0, -9 * part, 0] } },
   );
 }
 
@@ -708,7 +707,6 @@ function tuck(input: FigureInput): Pose {
   const rock = Math.sin(part * part * 22) * 0.45 * part;
   return addPoses(
     addPoses(dress(input), fatPose(fatOf(input), 0, part), sickPose(input, 0)),
-    { throat: { grow: 0 } },
     tucked(ease(part * 1.6)),
     trunk(0.5),
     look(input, mixMood(ANGRY, FURIOUS, part)),
@@ -720,7 +718,6 @@ function tuck(input: FigureInput): Pose {
 function roll(input: FigureInput): Pose {
   return addPoses(
     addPoses(dress(input), fatPose(fatOf(input), 0, 1), sickPose(input, 0)),
-    { throat: { grow: 0 } },
     tucked(1),
     trunk(0.5),
     look(input, FURIOUS),

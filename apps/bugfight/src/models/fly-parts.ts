@@ -74,8 +74,8 @@ export function sponge(look: SpongeLook, at: Vec3): Part {
           })),
           {
             name: "throat",
-            at: [0, -0.4, 3],
-            shape: { kind: "sphere", size: [4.8, 3.3, 0.8] },
+            at: [0, -0.2, 4.4],
+            shape: { kind: "sphere", size: [4.4, 2.9, 0.8] },
             color: look.throat,
             surface: "flat",
             outline: false,
