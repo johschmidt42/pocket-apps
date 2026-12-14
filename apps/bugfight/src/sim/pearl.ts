@@ -104,22 +104,27 @@ export function pearlPart(state: GameState): number {
   return clamp((Math.max(picture, 0) + picturePart(state)) / pearl.pictures.length, 0, 1);
 }
 
-/** The hint now: the rule at the start, then the idea of the snails and of the lily when they come. */
+const HINTS: Record<PearlPicture["name"], LessonHint> = {
+  carpet: "pearl",
+  lotus: "nudge",
+  snails: "snails",
+  lily: "lily",
+};
+
+/** The hint now: one rule or idea at the start of each picture. */
 export function pearlHint(state: GameState): LessonHint | null {
   const picture = pictureOf(state);
   const { phase, phaseTicks } = state.attacks.pearl;
   const seconds = phaseTicks / TICKS_PER_SECOND + (phase === "coming" ? 0 : PEARL.come.seconds);
   if (picture === null || (phase !== "coming" && phase !== "playing")) return null;
   if (seconds > PEARL.hintSeconds) return null;
-  if (picture.name === "carpet") return "pearl";
-  if (picture.name === "snails") return "snails";
-  return picture.name === "lily" ? "lily" : null;
+  return HINTS[picture.name];
 }
 
 /** How strong the current pulls now, from 0 to 1: it warns the player in the last seconds of a picture. */
 export function currentPull(state: GameState): number {
   const { phase, phaseTicks } = state.attacks.pearl;
-  if (state.wave.pearl === undefined) return 0;
+  if (pictureOf(state) === null) return 0;
   if (phase === "leaving" || phase === "coming") return 1;
   const left = (pictureOf(state)?.seconds ?? 0) - phaseTicks / TICKS_PER_SECOND;
   return phase === "playing" ? smooth(1 - left / PEARL.leave.warnSeconds) * 0.6 : 0;

@@ -6,10 +6,10 @@ import { addPoses, bothSides, ease, keys, wave, type Pose, type Vec3 } from "./p
 // them it hears the females), a humped green back, a long thin belly with pale rings, two narrow wings that are shorter
 // than the belly, and six thin legs. It holds the first pair up in front of it, as the real one does.
 
-const BACK = "#4f9a62";
+const BACK = "#6cc27c";
 const BACK_LINE = "#24503c";
-const BELLY = "#3c7a64";
-const RING = "#b9ecc0";
+const BELLY = "#57a886";
+const RING = "#dcffd9";
 const LEG = "#1d3434";
 const EYE = "#f6fff2";
 const PUPIL = "#14231f";
@@ -154,7 +154,7 @@ const root: Part = {
 };
 
 /** The midge is this much bigger than its parts. */
-const SIZE = 1.12;
+const SIZE = 1.5;
 
 /** It flies: its wings beat so fast that they flicker, and its feelers swing with the dance. `wild` 1: it sinks down. */
 function flying({ time }: FigureInput, wild: number): Pose {

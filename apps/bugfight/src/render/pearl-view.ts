@@ -84,6 +84,9 @@ const WATER_LIGHT = "#58bdf2";
 const STEEL_LIGHT = "#dfe9ff";
 const GOLD = "#ffc83a";
 
+/** A ring on the water is a little flat, at each turn. */
+const LYING: readonly Stretch[] = [{ angle: 0, along: 1.16 }];
+
 const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 /** A spring that swings out: 1 at the start. */
 const spring = (age: number, fast: number, wild: number) =>
@@ -107,6 +110,8 @@ function paintRing(): HTMLCanvasElement {
   return canvasOf(140, 140, 1.6, (context) => {
     const points = waterRing(1.3);
     context.fillStyle = "#e8f8ff";
+    context.strokeStyle = "#e8f8ff";
+    context.lineWidth = 2.4;
     context.beginPath();
     for (let index = 0; index < points.length; index += 9) {
       for (const corner of [0, 3, 6]) {
@@ -118,6 +123,7 @@ function paintRing(): HTMLCanvasElement {
       context.closePath();
     }
     context.fill();
+    context.stroke();
   });
 }
 
@@ -408,7 +414,8 @@ export function createPearlView(): PearlView {
       const wobble = hit < 0.9 ? 0.26 * spring(hit, 6.5, 27) : 0;
       const breath = 0.014 * Math.sin(time * 2.3 + tile.id);
       const stretch: Stretch[] = [{ angle: Math.PI / 2, along: 1 - wobble + breath }];
-      const light = hit < 0.07 ? 1.7 : 1;
+      // The white petals are bright already.
+      const light = hit > 0.07 ? 1 : tile.plant === "petal" || tile.plant === "bud" ? 1.15 : 1.6;
       const before = faces.get(tile.id) ?? tile.side;
       const face = before + Math.min(Math.max(tile.side - before, -seconds * 7), seconds * 7);
       looks.set(tile.id, face);
@@ -492,8 +499,9 @@ export function createPearlView(): PearlView {
       });
       const ring = 190 - 96 * near;
       low.show(things.ring, {
-        ...{ ...place, z: HIGH.shade + 1, wide: ring, high: ring * 0.72 },
-        ...{ turn: time * 0.8, opacity: 0.2 + 0.75 * near, color: "#bfeaff" },
+        ...{ ...place, z: HIGH.shade + 1, wide: ring, high: ring },
+        ...{ turn: time * 0.8, stretch: LYING },
+        ...{ opacity: 0.3 + 0.7 * near, color: "#d6f3ff", light: 1.1 },
       });
     }
   };
@@ -516,7 +524,7 @@ export function createPearlView(): PearlView {
             },
             {
               angle: Math.atan2(pearl.speedY, pearl.speedX),
-              along: 1 + 0.13 * clamp(speed / 700) * clamp(age / 0.2),
+              along: 1 + 0.07 * clamp(speed / 700) * clamp(age / 0.2),
             },
           ];
     const trail = trails.get(pearl.id)?.places ?? [];

@@ -101,6 +101,7 @@ export type LessonHint =
   | "popcorn"
   | "chain"
   | "pearl"
+  | "nudge"
   | "snails"
   | "lily"
   | "heart";

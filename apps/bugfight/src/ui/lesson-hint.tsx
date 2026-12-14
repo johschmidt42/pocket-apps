@@ -61,6 +61,7 @@ const KEYS: Record<Hint, ReactNode> = {
   swatter: POLLEN,
   popcorn: POLLEN,
   pearl: <Move aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  nudge: <MouseButton side="left" />,
   snails: POLLEN,
   lily: POLLEN,
   chain: POLLEN,
