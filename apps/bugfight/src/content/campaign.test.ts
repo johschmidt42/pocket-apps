@@ -7,7 +7,6 @@ import {
   BLOCK_ENTRIES,
   BLOCK_MOTIONS,
   type BlockEntry,
-  type BlockMotion,
 } from "./enemies.ts";
 import { LEAST_SPOTS, spotPrice, UPGRADES } from "./upgrades.ts";
 import { TALISMANS } from "./talismans.ts";
@@ -66,7 +65,12 @@ function levelOf(id: string): CampaignLevel {
 
 describe("the campaign", () => {
   it("starts with the tutorial in the garden: two lessons, the shower of rain and the mini boss", () => {
-    expect(CAMPAIGN.map((part) => part.id)).toEqual(["tutorial", "chapter1", "chapter2"]);
+    expect(CAMPAIGN.map((part) => part.id)).toEqual([
+      "tutorial",
+      "chapter1",
+      "chapter2",
+      "chapter3",
+    ]);
     expect(CAMPAIGN[0]?.scene).toBe("garden");
     expect(CAMPAIGN_LEVELS.map(({ level }) => level.id)).toEqual(LEVEL_IDS);
     expect(levelOf("mini-boss")).toEqual({
@@ -193,10 +197,17 @@ describe("the campaign", () => {
     const dealt = shops.map(({ stock }) => stock.talismans);
     expect(dealt).toEqual([0, ...dealt.slice(1).map(() => 2)]);
     expect(dealt.reduce((sum, count) => sum + count)).toBeGreaterThan(TALISMANS.length);
-    const places = { tutorial: 1, chapter1: 1, chapter2: 2 };
+    const places = { tutorial: 1, chapter1: 1, chapter2: 2, chapter3: 2 };
+    const silk = ["silk"];
+    const specials = {
+      tutorial: [],
+      chapter1: silk,
+      chapter2: silk,
+      chapter3: ["silk", "berries"],
+    };
     for (const { part, stock } of shops) {
       expect(stock.specialPlaces).toBe(places[part]);
-      expect(stock.specials).toEqual(part === "tutorial" ? [] : ["silk"]);
+      expect(stock.specials).toEqual(specials[part]);
     }
   });
 
@@ -359,6 +370,9 @@ describe("the campaign", () => {
       ["giant-leafcutter", "little-heart"],
       ["giant-centipede", "little-heart"],
       ["stag-beetle", "heart"],
+      ["fly-lord", "little-heart"],
+      ["harvestman", "little-heart"],
+      ["wasp-queen", "heart"],
     ]);
   });
 
@@ -427,6 +441,16 @@ describe("the campaign", () => {
       "leaf-litter": 2,
       "ball-rollers": 2,
       "old-oak": 2,
+      "picnic-lawn": 0,
+      "picnic-blanket": 0,
+      "fly-swatter": 0,
+      "cream-cake": 0,
+      melon: 1,
+      grill: 1,
+      popcorn: 1,
+      "jam-jars": 2,
+      "bottle-run": 2,
+      "paper-nest": 2,
     });
   });
 
@@ -565,24 +589,19 @@ describe("the campaign", () => {
         expect(BAND_MOTIONS).toContain(one.motion);
       });
     }
-    // The levels get a mix: chapter 1 uses each motion, each new way in and each new formation.
+    // The levels get a mix: the chapters use each motion, each new way in and each new formation.
     const all = CAMPAIGN_LEVELS.flatMap(({ level }) =>
       level.kind === "waves" ? (level.moves ?? []) : [],
     ).filter((one) => one !== null);
-    // The moves of 2026-12-13 are for chapter 3. Its levels are not in the campaign yet: then this list goes away.
-    const waiting: readonly string[] = [
-      ...(["dart", "swap", "march", "scatter"] satisfies BlockMotion[]),
-      ...(["cascade", "carousel", "braid", "curls"] satisfies BlockEntry[]),
-    ];
-    for (const motion of BLOCK_MOTIONS.filter((one) => !waiting.includes(one)))
-      expect(all.map((one) => one.motion)).toContain(motion);
+    for (const motion of BLOCK_MOTIONS) expect(all.map((one) => one.motion)).toContain(motion);
     const ways = all.flatMap((one) => [
       ...("entry" in one ? [one.entry] : []),
       ...Object.values(one.own ?? {}).map((own) => own.entry),
     ]);
-    for (const entry of BLOCK_ENTRIES.filter((one) => !waiting.includes(one)))
-      expect(ways).toContain(entry);
-    for (const formation of ["ring", "wheels", "squads", "checker", "pillars", "coil"] as const) {
+    for (const entry of BLOCK_ENTRIES) expect(ways).toContain(entry);
+    const shapes = ["ring", "wheels", "squads", "checker", "pillars", "coil"] as const;
+    const flights = ["windmill", "daisy", "chevrons", "hourglass"] as const;
+    for (const formation of [...shapes, ...flights]) {
       expect(all.map((one) => one.formation)).toContain(formation);
     }
   });

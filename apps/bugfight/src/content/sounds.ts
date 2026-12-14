@@ -258,6 +258,24 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "waspQueenRoar",
+  "waspQueenRage",
+  "waspQueenDeath",
+  "waspQueenCut",
+  "waspQueenEmerge",
+  "waspQueenSalute",
+  "waspQueenGuard",
+  "waspQueenLunge",
+  "waspQueenFeint",
+  "waspQueenVolley",
+  "waspQueenParry",
+  "waspQueenRiposte",
+  "waspQueenCall",
+  "waspQueenBuild",
+  "waspQueenCell",
+  "waspGuardThrust",
+  "waspGuardHatch",
+  "waspQueenPant",
   "bottleClink",
   "glassBreak",
   "bottleKnock",
@@ -1255,6 +1273,24 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  waspQueenRoar: takes("waspQueenRoar", [1.16, 1.17], 1), // -22
+  waspQueenRage: takes("waspQueenRage", [1.07, 1.16], 1), // -23
+  waspQueenDeath: takes("waspQueenDeath", [1.51, 1.54], 1), // -20
+  waspQueenCut: takes("waspQueenCut", [0.51, 0.53], 1), // -29
+  waspQueenEmerge: takes("waspQueenEmerge", [0.89, 0.85], 1), // -28
+  waspQueenSalute: oneTake("waspQueenSalute-1", 0.57, 1), // -29
+  waspQueenGuard: takes("waspQueenGuard", [0.37, 0.41], 0.2), // -32
+  waspQueenLunge: takes("waspQueenLunge", [0.59, 0.7], 0.1), // -28
+  waspQueenFeint: takes("waspQueenFeint", [0.3, 0.34], 0.1), // -34
+  waspQueenVolley: takes("waspQueenVolley", [0.49, 0.67], 0.1), // -31
+  waspQueenParry: oneTake("waspQueenParry-1", 1.54, 0.3), // -29
+  waspQueenRiposte: takes("waspQueenRiposte", [0.52, 0.39], 0.05), // -33
+  waspQueenCall: takes("waspQueenCall", [0.51, 0.54], 0.3), // -29
+  waspQueenBuild: takes("waspQueenBuild", [0.31, 0.3], 0.05), // -34
+  waspQueenCell: takes("waspQueenCell", [0.56, 0.47], 0.05), // -31
+  waspGuardThrust: takes("waspGuardThrust", [0.57, 0.52], 0.2), // -30
+  waspGuardHatch: oneTake("waspGuardHatch-1", 0.38, 0.3), // -32
+  waspQueenPant: takes("waspQueenPant", [0.33, 0.33], 0.5), // -33
   bottleClink: takes("bottleClink", [0.33, 0.43], 0.06), // -37
   glassBreak: takes("glassBreak", [0.6, 0.55], 0.1), // -31
   bottleKnock: takes("bottleKnock", [0.52, 0.64], 0.3), // -30

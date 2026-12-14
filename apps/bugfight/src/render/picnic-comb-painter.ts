@@ -69,10 +69,10 @@ function paintNothing(): Painting {
 /** The lights of the hall: the day shines through the paper walls, warm and dull, with a cool light from the door. */
 const LIGHTS: SceneLights = {
   beams: [
-    { color: "#fff0d8", strength: 2.3, from: [-0.7, 0.7, 0.9] },
-    { color: "#cfdcf0", strength: 0.5, from: [0.8, -0.4, 0.8] },
+    { color: "#fff0d8", strength: 2, from: [-0.7, 0.7, 0.9] },
+    { color: "#cfdcf0", strength: 0.45, from: [0.8, -0.4, 0.8] },
   ],
-  around: { color: "#f0e8e0", strength: 1 },
+  around: { color: "#f0e8e0", strength: 0.9 },
 };
 
 /** The form "comb": the hall of combs in the nest of the wasp queen. */

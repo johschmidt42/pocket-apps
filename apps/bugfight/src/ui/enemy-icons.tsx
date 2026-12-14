@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import type { LevelId } from "../content/campaign.ts";
 import type { BossChoice, EnemyChoice } from "../content/waves.ts";
+import { BottleRunSign } from "./bottle-run-sign.tsx";
+import { PopcornSign } from "./popcorn-sign.tsx";
+import { SwatterSign } from "./swatter-sign.tsx";
 
 // The icons of the enemies on the setup screen, in a box of 40 by 40 units. Each kind has the colors of its figure
 // (`src/models/`) and the dark outline of the cockpit icons. The head is at the top. A leg or a feeler is a line in
@@ -1549,6 +1552,16 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "leaf-litter": hornet,
   "ball-rollers": rolledBall,
   "old-oak": mortar,
+  "picnic-lawn": hoverfly,
+  "picnic-blanket": fruitflies,
+  "fly-swatter": <SwatterSign />,
+  "cream-cake": greenbottle,
+  melon: harlequin,
+  grill: firefly,
+  popcorn: <PopcornSign />,
+  "jam-jars": cuckooWasp,
+  "bottle-run": <BottleRunSign />,
+  "paper-nest": wasp,
 };
 
 /**

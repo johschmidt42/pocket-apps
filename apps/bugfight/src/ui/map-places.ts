@@ -58,6 +58,25 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "old-oak": { x: 44, y: 25.5, place: "top-[25.5cqw] left-[44cqw]", size: "step" },
   "beetle-workshop": { x: 51.5, y: 28.5, place: "top-[28.5cqw] left-[51.5cqw]", size: "step" },
   "stag-beetle": { x: 64.5, y: 27, place: "top-[27cqw] left-[64.5cqw]", size: "end" },
+  // Chapter 3: chapter 2 in a mirror. Along the bottom to the Lord of the Flies in the left curve, back along the top to
+  // the harvestman in the right curve, then through the middle to the wasp queen.
+  "drum-workshop": { x: 83, y: 38, place: "top-[38cqw] left-[83cqw]", size: "step" },
+  "picnic-lawn": { x: 68.5, y: 36, place: "top-[36cqw] left-[68.5cqw]", size: "step" },
+  "picnic-blanket": { x: 54, y: 38.5, place: "top-[38.5cqw] left-[54cqw]", size: "step" },
+  "fly-swatter": { x: 39.5, y: 36, place: "top-[36cqw] left-[39.5cqw]", size: "step" },
+  "cream-cake": { x: 26, y: 38, place: "top-[38cqw] left-[26cqw]", size: "step" },
+  "fly-lord": { x: 12, y: 28, place: "top-[28cqw] left-[12cqw]", size: "mini" },
+  "fly-workshop": { x: 25, y: 17, place: "top-[17cqw] left-[25cqw]", size: "step" },
+  melon: { x: 41, y: 15, place: "top-[15cqw] left-[41cqw]", size: "step" },
+  grill: { x: 56.5, y: 17, place: "top-[17cqw] left-[56.5cqw]", size: "step" },
+  popcorn: { x: 72, y: 15, place: "top-[15cqw] left-[72cqw]", size: "step" },
+  harvestman: { x: 85, y: 27, place: "top-[27cqw] left-[85cqw]", size: "mini" },
+  "harvestman-workshop": { x: 75.5, y: 28.5, place: "top-[28.5cqw] left-[75.5cqw]", size: "step" },
+  "jam-jars": { x: 68, y: 25.5, place: "top-[25.5cqw] left-[68cqw]", size: "step" },
+  "bottle-run": { x: 60.5, y: 28.5, place: "top-[28.5cqw] left-[60.5cqw]", size: "step" },
+  "paper-nest": { x: 53, y: 25.5, place: "top-[25.5cqw] left-[53cqw]", size: "step" },
+  "wasp-workshop": { x: 45.5, y: 28.5, place: "top-[28.5cqw] left-[45.5cqw]", size: "step" },
+  "wasp-queen": { x: 32.5, y: 27, place: "top-[27cqw] left-[32.5cqw]", size: "end" },
 };
 
 /**

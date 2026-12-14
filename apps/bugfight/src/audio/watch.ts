@@ -82,7 +82,7 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     entering: "bossIntro",
     aiming: "laneWarn",
     returning: "bulletDash",
-    panting: "bulletPant",
+    panting: "waspQueenPant",
     rearing: "bulletRear",
   },
   // The giant centipede: its run, its venom and its burst are events.
@@ -122,7 +122,7 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   },
   // The wasp queen: most of her moments are events.
   waspqueen: { entering: "bossIntro", panting: "bulletPant", curling: "queenSwell" },
-  waspguard: { hatching: "nestHatch", aiming: "mosquitoWarn" },
+  waspguard: { hatching: "waspGuardHatch", aiming: "mosquitoWarn" },
   antqueen: {
     entering: "bossIntro",
     flying: "queenFly",

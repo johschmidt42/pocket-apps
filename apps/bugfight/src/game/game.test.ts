@@ -1609,8 +1609,8 @@ describe("the campaign", () => {
     const { game } = setup(readOptions("?campaign=all"));
     expect(game.info().progress).toMatchObject({
       cleared: [...LEVEL_IDS],
-      upgrades: { strength: 3, magazine: 2 },
-      forks: { core: "pierce", barrel: "double" },
+      upgrades: { strength: 4, magazine: 3 },
+      forks: { core: "pierce", barrel: "double", drum: "refill" },
     });
     game.openCampaign();
     game.chooseLevel("queen-workshop");

@@ -6,6 +6,7 @@ import { LEAST_SPOTS, NO_UPGRADES, UPGRADE_NAMES, type Upgrades } from "./upgrad
 import {
   NO_FORKS,
   BARREL_FORK,
+  DRUM_FORK,
   FORKS,
   STONE_FORK,
   withWay,
@@ -20,8 +21,8 @@ import { FLOOD } from "./flood.ts";
 import { PUFFBALLS } from "./puffballs.ts";
 import { ROLLERS } from "./rollers.ts";
 import { BOTTLES } from "./bottles.ts";
-import { POPCORN } from "./popcorn.ts";
-import { SWATTER } from "./swatter.ts";
+import { POPCORN, POPCORN_POLLEN } from "./popcorn.ts";
+import { SWATTER, SWATTER_POLLEN } from "./swatter.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
 import {
@@ -87,6 +88,23 @@ export const LEVEL_IDS = [
   "old-oak",
   "beetle-workshop",
   "stag-beetle",
+  "drum-workshop",
+  "picnic-lawn",
+  "picnic-blanket",
+  "fly-swatter",
+  "cream-cake",
+  "fly-lord",
+  "fly-workshop",
+  "melon",
+  "grill",
+  "popcorn",
+  "harvestman",
+  "harvestman-workshop",
+  "jam-jars",
+  "bottle-run",
+  "paper-nest",
+  "wasp-workshop",
+  "wasp-queen",
 ] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
@@ -181,7 +199,7 @@ export const WORKSHOP_GREETINGS = [
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
 /** The ids of the parts of the campaign. */
-export const PART_IDS = ["tutorial", "chapter1", "chapter2"] as const;
+export const PART_IDS = ["tutorial", "chapter1", "chapter2", "chapter3"] as const;
 export type PartId = (typeof PART_IDS)[number];
 
 /**
@@ -376,6 +394,29 @@ const CHAPTER_2_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   firefly: 1.3,
   glowworm: 1.5,
   hornet: 1.5,
+};
+
+/**
+ * The tougher enemies of chapter 3, as in chapter 2: Seven brings the fire power 4, two forks and the special weapons. The
+ * new guests of the picnic (hover flies, flies, harlequins, cuckoo wasps) are not in the list: their own life is for this
+ * chapter.
+ */
+const CHAPTER_3_TOUGHER: Partial<Record<EnemyKindName, number>> = {
+  ant: 2,
+  fireant: 2,
+  leafcutter: 2,
+  armyant: 2,
+  kamikaze: 2,
+  woodant: 1.8,
+  carpenter: 1.8,
+  trapjaw: 1.8,
+  beetle: 2.2,
+  chafer: 2,
+  caterpillar: 1.6,
+  peacock: 1.6,
+  firefly: 1.5,
+  hornet: 1.8,
+  wasp: 1.5,
 };
 
 export const CAMPAIGN: CampaignPart[] = [
@@ -933,6 +974,231 @@ export const CAMPAIGN: CampaignPart[] = [
         boss: "stagbeetle",
         form: "sapstump",
       },
+    ],
+  },
+  {
+    // Chapter 3: the picnic (Claude's plan, 2026-12-13; the user let Claude decide). The chapter of the good fliers: the
+    // food pulls hover flies, house flies, fruit flies, greenbottles, harlequin ladybugs and wasps. The day passes from noon
+    // on the lawn to the dusk at the grill, and the last levels are in the paper nest of the wasps. See "Chapter 3" in
+    // CAMPAIGN.md.
+    id: "chapter3",
+    scene: "picnic",
+    tougher: CHAPTER_3_TOUGHER,
+    levels: [
+      // The fork of the drum, the first level of the chapter.
+      {
+        id: "drum-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "basket" },
+        stock: STOCK_OF_CHAPTER_3,
+        form: "lawn",
+        greeting: "drum",
+        fork: DRUM_FORK,
+      },
+      // On the lawn at noon: the hover flies, the base enemy of the chapter, and the first house flies.
+      {
+        id: "picnic-lawn",
+        pollen: 70,
+        kind: "waves",
+        form: "lawn",
+        waves: [
+          ["hoverflies"],
+          ["houseflies"],
+          ["hoverflies", "chafers"],
+          ["houseflies", "fireants"],
+          ["hoverflies", "peacocks"],
+        ],
+        moves: [
+          { formation: "daisy", entry: "carousel", motion: "scatter" },
+          null,
+          { entry: "cascade", motion: "dart" },
+          { entry: "braid", motion: "march" },
+          { entry: "curls", motion: "sway" },
+        ],
+        amount: 1.2,
+        onlyPrimary: false,
+      },
+      // Over the blanket: ants from the lawn carry the crumbs away, and the first cloud of fruit flies comes.
+      {
+        id: "picnic-blanket",
+        pollen: 80,
+        kind: "waves",
+        form: "blanket",
+        waves: [
+          ["houseflies", "leafcutters"],
+          ["fruitflies"],
+          ["armyants", "hoverflies"],
+          ["fruitflies", "carpenters"],
+          ["houseflies", "hoverflies", "caterpillars"],
+        ],
+        moves: [
+          { entry: "cascade", motion: "bounce" },
+          null,
+          { entry: "helix", motion: "orbit" },
+          { entry: "pincer", motion: "dive" },
+          { entry: "braid", motion: "dart" },
+        ],
+        amount: 1.2,
+        onlyPrimary: false,
+      },
+      // The first hazard level: a person hits at the flies.
+      {
+        id: "fly-swatter",
+        pollen: SWATTER_POLLEN,
+        kind: "hazard",
+        hazard: "swatter",
+        form: "blanket",
+      },
+      // Over the cream cake: the greenbottles and their bombs.
+      {
+        id: "cream-cake",
+        pollen: 80,
+        kind: "waves",
+        form: "cake",
+        waves: [
+          ["greenbottles"],
+          ["fruitflies", "hoverflies"],
+          ["greenbottles", "houseflies"],
+          ["kamikazes", "chafers"],
+          ["greenbottles", "fruitflies", "fireants"],
+        ],
+        moves: [
+          null,
+          { entry: "curls", motion: "figure8" },
+          null,
+          { entry: "heart", motion: "sweep" },
+          { entry: "cascade", motion: "march" },
+        ],
+        amount: 1.25,
+        onlyPrimary: false,
+      },
+      // The mini boss: the Lord of the Flies. He brings his own cake: thus the form is the blanket, not the cake.
+      { id: "fly-lord", pollen: 80, kind: "boss", boss: "flylord", form: "blanket" },
+      {
+        id: "fly-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "basket", trick: "flip" },
+        stock: STOCK_OF_CHAPTER_3,
+        form: "cake",
+        greeting: "flies",
+      },
+      // At the melon: the harlequin ladybugs, the rivals of Seven.
+      {
+        id: "melon",
+        pollen: 80,
+        kind: "waves",
+        form: "melon",
+        waves: [
+          ["harlequins"],
+          ["fruitflies", "stinkbugs"],
+          ["harlequins", "hoverflies"],
+          ["houseflies", "trapjaws"],
+          ["harlequins", "greenbottles"],
+        ],
+        moves: [null, null, { entry: "braid", motion: "split" }, null, null],
+        amount: 1.25,
+        onlyPrimary: false,
+      },
+      // At the grill in the dusk: the light of the embers pulls the fireflies and the hornets.
+      {
+        id: "grill",
+        pollen: 80,
+        kind: "waves",
+        form: "grill",
+        waves: [
+          ["fireants"],
+          ["hornets", "houseflies"],
+          ["bombardiers", "hoverflies"],
+          ["harlequins", "fireflies"],
+          ["hornets", "greenbottles", "woodants"],
+        ],
+        moves: [
+          { formation: "windmill", entry: "curls", motion: "orbit" },
+          null,
+          { entry: "swoop", motion: "split" },
+          null,
+          { entry: "helix", motion: "figure8" },
+        ],
+        amount: 1.3,
+        onlyPrimary: false,
+      },
+      // The second hazard level: hot kernels fly out of the pan on the grill.
+      { id: "popcorn", pollen: POPCORN_POLLEN, kind: "hazard", hazard: "popcorn", form: "grill" },
+      // The second mini boss: the harvestman on his eight legs.
+      { id: "harvestman", pollen: 80, kind: "boss", boss: "harvestman", form: "grill" },
+      {
+        id: "harvestman-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "basket", trick: "twist" },
+        stock: STOCK_OF_CHAPTER_3,
+        form: "grill",
+        greeting: "stilts",
+      },
+      // Between the jam jars: the wasps with their nests, for the first time in the campaign, and the cuckoo wasps.
+      {
+        id: "jam-jars",
+        pollen: 80,
+        kind: "waves",
+        form: "jars",
+        waves: [
+          ["wasps"],
+          ["cuckoowasps"],
+          ["hoverflies"],
+          ["wasps", "fruitflies"],
+          ["cuckoowasps", "kamikazes"],
+        ],
+        moves: [
+          null,
+          null,
+          { formation: "hourglass", entry: "cascade", motion: "swap" },
+          null,
+          { entry: "spiral", motion: "dart" },
+        ],
+        amount: 1.25,
+        onlyPrimary: false,
+      },
+      // The third hazard level: the fast flight between the bottles.
+      { id: "bottle-run", pollen: 80, kind: "hazard", hazard: "bottles", form: "jars" },
+      // In the paper nest: the longest level.
+      {
+        id: "paper-nest",
+        pollen: 100,
+        kind: "waves",
+        form: "paper",
+        waves: [
+          ["hoverflies"],
+          ["wasps", "harlequins"],
+          ["greenbottles", "carpenters"],
+          ["hornets", "fruitflies"],
+          ["cuckoowasps", "houseflies"],
+          ["wasps", "hornets", "hoverflies"],
+        ],
+        moves: [
+          { formation: "chevrons", entry: "carousel", motion: "march" },
+          null,
+          { entry: "braid", motion: "dive" },
+          null,
+          null,
+          { entry: "curls", motion: "dart" },
+        ],
+        amount: 1.35,
+        onlyPrimary: false,
+      },
+      // The last workshop, just before the queen of the wasps.
+      {
+        id: "wasp-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 80, stand: "basket", trick: "loops" },
+        stock: STOCK_OF_CHAPTER_3,
+        form: "paper",
+        greeting: "sting",
+      },
+      // The end boss of the chapter: the queen of the wasps in her hall of combs.
+      { id: "wasp-queen", pollen: 130, kind: "boss", boss: "waspqueen", form: "comb" },
     ],
   },
 ];
