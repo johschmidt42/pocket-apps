@@ -56,6 +56,7 @@ const KEYS: Record<Hint, ReactNode> = {
   puffballs: POLLEN,
   eggs: POLLEN,
   rollers: POLLEN,
+  bottles: POLLEN,
   strike: POLLEN,
   catch: BUBBLE,
   heart: (

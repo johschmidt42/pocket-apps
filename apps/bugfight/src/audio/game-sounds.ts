@@ -94,6 +94,7 @@ export type SoundFrame = {
 const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "roller",
   "rollball",
+  "bottle",
   "aphid",
   "raindrop",
   "caterpillar",

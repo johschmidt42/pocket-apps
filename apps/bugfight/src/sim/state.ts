@@ -22,6 +22,8 @@ import type { Talisman } from "../content/talismans.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import type { PuffSize } from "../content/puffballs.ts";
 import type { RollSize } from "../content/rollers.ts";
+import type { BottleThing } from "../content/bottles.ts";
+import type { Course } from "./bottle-course.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
 import type { Countdown, Point, RowAttack } from "./enemy-helpers.ts";
@@ -1927,6 +1929,48 @@ export type Roller = EnemyBase & {
   fetched: boolean;
 };
 
+/**
+ * A thing on the table in the bottle run: a bottle, a jar, a glass or a wind light. See `BOTTLES` in `content/bottles.ts`
+ * and `bottles.ts`.
+ */
+export type Bottle = EnemyBase & {
+  kind: "bottle";
+  /**
+   * - "standing": it stands on the table. - "rolling": it lies on its side and rolls across. - "knocked": Seven flew into
+   * it, it falls over and does no harm. - "flying": its cork popped, it flies up the field and breaks all in its lane.
+   */
+  state: "standing" | "rolling" | "knocked" | "flying";
+  thing: BottleThing;
+  /** It goes this far to the side on each unit of the way. */
+  slant: number;
+  /** The direction of its neck when it lies, falls or flies. */
+  aimX: number;
+  aimY: number;
+  /** The damage that shook a bottle of sparkling wine. At `BOTTLES.fizz`, its cork pops. */
+  fizz: number;
+  /** True for the bottles at the finish: their corks pop by themselves. */
+  party: boolean;
+  /** True after its cork popped. */
+  popped: boolean;
+  /** Its own speed while it slides ("knocked") or flies. */
+  speedX: number;
+  speedY: number;
+};
+
+/** A wasp that chases Seven in the bottle run. `aimX` and `aimY` are the direction of its head. */
+export type Chaser = EnemyBase & {
+  kind: "chaser";
+  /**
+   * - "coming": under the bottom edge, only its mark shows. - "hunting": it follows Seven. - "buzzing": it holds its line
+   * (the warning). - "dashing": it shoots up the field. - "leaving": the run ends, it turns back.
+   */
+  state: "coming" | "hunting" | "buzzing" | "dashing" | "leaving";
+  /** Its place in the troop. */
+  seat: number;
+  aimX: number;
+  aimY: number;
+};
+
 export type Enemy =
   | Ant
   | Carpenter
@@ -1973,6 +2017,8 @@ export type Enemy =
   | Thief
   | Roller
   | RollBall
+  | Bottle
+  | Chaser
   | SeedCracker
   | BigSeed
   | GiantCutter
@@ -2050,6 +2096,21 @@ export type Attacks = {
     chainTicks: number;
     strikeTicks: number;
   };
+  /**
+   * The bottle run: its course (null until its first tick), the numbers of the next thing, the next grains and the next
+   * troop in it, the way that the run went and its speed now, the ticks since it stands at the finish, and the ticks until
+   * the next wasp buzzes.
+   */
+  bottle: {
+    course: Course | null;
+    nextThing: number;
+    nextGrain: number;
+    nextTroop: number;
+    travelled: number;
+    speed: number;
+    stoodTicks: number;
+    dashTicks: number;
+  };
 };
 
 /** A burst of a caterpillar in this tick. */
@@ -2104,6 +2165,8 @@ export type Pollen = LootMotion & {
   restTicks: number;
   /** True for pollen that Seven earned already: it flies to him from any distance (`sendPollen()`). */
   homing?: boolean;
+  /** True for pollen that lies on the ground and moves with it at `speedY` (the bottle run): it does not fall. */
+  lies?: boolean;
 };
 
 /** A drop in its bubble (`content/drops.ts`). It sinks and sways around `homeX`. */

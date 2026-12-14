@@ -179,6 +179,14 @@ export function dropPollen(state: GameState, x: number, y: number, grains: numbe
   pushPollen(state, x, y, grains, { x: pop.x * jump, y: pop.y * jump });
 }
 
+/** Pollen that lies on the ground in the bottle run: it moves with the ground until Seven takes it. */
+export function layPollen(state: GameState, x: number, y: number, grains: number): void {
+  const before = state.loot.length;
+  pushPollen(state, x, y, grains, { x: 0, y: 0 });
+  const clump = state.loot[before];
+  if (clump?.kind === "pollen") clump.lies = true;
+}
+
 /**
  * Pollen that Seven earned already (a saved egg of the ladybugs): the clump pops up and flies to him from any distance.
  */
@@ -327,6 +335,9 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
       piece.x += dx * part;
       piece.y += dy * part;
       if (piece.kind === "drop") piece.homeX += dx * part;
+    } else if (piece.kind === "pollen" && piece.lies === true) {
+      piece.y += piece.speedY * TICK_SECONDS;
+      if (piece.y < -FIELD.height / 2 - 2 * piece.radius) continue;
     } else if (piece.kind === "drop") {
       if (!sink(piece)) continue;
     } else if (piece.restTicks > 0) {

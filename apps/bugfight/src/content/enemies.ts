@@ -3,6 +3,7 @@ import { THIEF } from "./egg-thieves.ts";
 import { RAFT } from "./flood.ts";
 import { PUFFBALL } from "./puffballs.ts";
 import { ROLL_BALL, ROLLER } from "./rollers.ts";
+import { BOTTLE, CHASER } from "./bottles.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
 import { CENTIPEDE, CENTIPEDE_SEGMENT } from "./centipede.ts";
@@ -58,6 +59,8 @@ export const ENEMY_KINDS = [
   "thief",
   "roller",
   "rollball",
+  "bottle",
+  "chaser",
   "seedcracker",
   "bigseed",
   "giantcutter",
@@ -2690,6 +2693,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   thief: THIEF,
   roller: ROLLER,
   rollball: ROLL_BALL,
+  bottle: BOTTLE,
+  chaser: CHASER,
 };
 
 /** The size and the hit points of a kind of enemy. */

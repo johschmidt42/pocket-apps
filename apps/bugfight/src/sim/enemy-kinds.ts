@@ -177,6 +177,21 @@ import {
 import { THIEF } from "../content/egg-thieves.ts";
 import { RAFT } from "../content/flood.ts";
 import { ROLLER } from "../content/rollers.ts";
+import { CHASER } from "../content/bottles.ts";
+import {
+  addBottles,
+  bottleEnds,
+  bottleRadius,
+  bottlesRush,
+  chaserDied,
+  clink,
+  firstBottleRun,
+  glassHurt,
+  isSolid,
+  isThick,
+  moveBottle,
+  moveChaser,
+} from "./bottles.ts";
 import {
   addRollers,
   firstRollAttack,
@@ -1212,6 +1227,41 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: (ball) => (isBallComing(ball) ? rollBodyOf(ball.size).radius + 65 : null),
     botWeapon: () => "own",
   },
+  // A thing on the table in the bottle run (see `bottles.ts`). Its kind brings the whole level: the run, the things, the
+  // grains and the wasps. No weapon breaks a thick one; a thin glass breaks. The bot finds its way in `bot-bottles.ts`.
+  bottle: {
+    ...PLAIN,
+    add: addBottles,
+    move: moveBottle,
+    startAttacks: bottlesRush,
+    hidden: (bottle) => !isSolid(bottle),
+    push: clink,
+    solid: true,
+    shell: isThick,
+    onHurt: glassHurt,
+    silkProof: () => true,
+    harmless: (bottle) => !isSolid(bottle),
+    lootless: true,
+    moreBodies: bottleEnds,
+    targetRadius: bottleRadius,
+    bodyRadius: bottleRadius,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // A wasp that chases Seven in the bottle run.
+  chaser: {
+    ...PLAIN,
+    add: addBottles,
+    move: (state, chaser, _group, events) => {
+      moveChaser(state, chaser, events);
+    },
+    onDeath: chaserDied,
+    lootless: true,
+    hidden: (chaser) => chaser.state === "coming",
+    harmless: (chaser) => chaser.state === "coming",
+    botKeep: () => CHASER.radius + 45,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -1275,5 +1325,6 @@ export function firstAttacks(): Attacks {
     puffball: firstPuffAttack(),
     thief: firstThiefAttack(),
     roller: firstRollAttack(),
+    bottle: firstBottleRun(),
   };
 }

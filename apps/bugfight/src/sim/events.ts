@@ -1,3 +1,4 @@
+import type { BottleThing } from "../content/bottles.ts";
 import type { Trick } from "../content/campaign.ts";
 import type { BoostKind, DropKind } from "../content/drops.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
@@ -256,7 +257,21 @@ export type SimEvent =
   /** A ball ran over a beetle: the number in its chain. */
   | { type: "bowled"; x: number; y: number; chain: number }
   /** The balls ran over many beetles in one chain (`ROLLERS.strike`). */
-  | { type: "strike"; x: number; y: number };
+  | { type: "strike"; x: number; y: number }
+  /** A weapon hits a thick thing of the bottle run at this place: it clinks and swings. `foam`: a sparkling wine. */
+  | { type: "bottle-clink"; id: number; x: number; y: number; foam: boolean }
+  /** A thing of the bottle run breaks: a glass that Seven shot, or all in the lane of a bottle that flies off. */
+  | { type: "bottle-break"; x: number; y: number; thing: BottleThing }
+  /** Seven flew into a thing of the bottle run: it falls over. */
+  | { type: "bottle-knock"; id: number; x: number; y: number }
+  /** The cork of a bottle of sparkling wine pops. At the finish (`party`), the bottle stays. Else it flies off. */
+  | { type: "bottle-pop"; x: number; y: number; party: boolean }
+  /** A troop of wasps comes from behind. One of them buzzes, then it shoots up the field. */
+  | { type: "chasers-come"; x: number; y: number }
+  | { type: "chaser-buzz"; x: number; y: number }
+  | { type: "chaser-dash"; x: number; y: number }
+  /** A wasp of the chase flew into the thing `id`. */
+  | { type: "chaser-crash"; id: number; x: number; y: number };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special
