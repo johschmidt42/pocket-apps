@@ -1159,15 +1159,9 @@ function chainGap(block: AntGroup, kind: BlockKind): number {
     before = point;
   }
   const least = roomOf(kind) / slowest;
-  switch (block.entry) {
-    case "braid":
-      // A string flies through the gaps of the other one, at a slant: they need more room.
-      return least * BRAID.loose;
-    case "curls":
-      return betweenKnots(least, seconds);
-    default:
-      return least;
-  }
+  // A string of the braid flies through the gaps of the other one, at a slant: they need more room.
+  if (block.entry === "braid") return least * BRAID.loose;
+  return block.entry === "curls" ? betweenKnots(least, seconds) : least;
 }
 
 /**

@@ -1,9 +1,11 @@
 import { describe, expect, test } from "vitest";
 import type { AntGroup, BlockFormation, BlockMotion } from "../content/enemies.ts";
-import { FIRST_ANTS } from "../content/waves.ts";
+import { FIRST_ANTS, WAVES, withPattern } from "../content/waves.ts";
+import { DART, MARCH, SCATTER, SWAP } from "./block-steps.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { blockStarts, placeOf } from "./formations.ts";
-import { FLYBY, inView, ownsEntry, volleyOf } from "./motions.ts";
+import { FLYBY, inView, isCrossing, ownsEntry, tickMarch, volleyOf } from "./motions.ts";
+import { createState } from "./state.ts";
 
 const blockOf = (motion: BlockMotion, formation: BlockFormation = "block"): AntGroup => ({
   ...FIRST_ANTS,
@@ -133,6 +135,80 @@ describe("the motions of a block", () => {
 });
 
 describe("the formations of turning circles", () => {
+  test("dart: the block stands still, then it is at another place in a moment", () => {
+    const block = blockOf("dart");
+    expect(at(block, 3, 1, 0.1)).toEqual(at(block, 3, 1, 1.1));
+    const cycle = DART.standSeconds + DART.windSeconds + DART.dartSeconds;
+    const one = at(block, 3, 1, DART.standSeconds);
+    const two = at(block, 3, 1, cycle + 0.1);
+    expect(Math.hypot(two.x - one.x, two.y - one.y)).toBeGreaterThan(90);
+    // Before the dart, it pulls back: away from its next place.
+    const back = at(block, 3, 1, DART.standSeconds + DART.windSeconds);
+    expect(Math.sign(back.y - one.y) * Math.sign(two.y - one.y)).not.toBe(1);
+  });
+
+  test("march: hops to the edge, a step down there, the rows one after the other; after the last step it climbs", () => {
+    const block = blockOf("march");
+    const points = track(block, 0, 3, 40);
+    const steps = new Set(points.map((point) => Math.round(point.y)));
+    expect(steps.size).toBeGreaterThanOrEqual(MARCH.levels + 1);
+    const ys = points.map((point) => point.y);
+    const lowest = ys.indexOf(Math.min(...ys));
+    expect(Math.max(...ys.slice(lowest))).toBeCloseTo(ys[0]!, 3);
+    // The bottom row starts its hop first.
+    const moved = (row: number) =>
+      at(block, 0, row, 0.06 * MARCH.hopSeconds).x - at(block, 0, row, 0).x;
+    expect(moved(3)).toBeGreaterThan(moved(0));
+  });
+
+  test("march: its clock runs faster with fewer members, and the blocks with other motions do not count", () => {
+    const marchedIn = (kept: number) => {
+      const state = createState(1, withPattern(WAVES.ants, { motion: "march" }));
+      state.enemies = state.enemies.slice(0, kept);
+      for (let tick = 0; tick < 100; tick++) tickMarch(state);
+      return state.round.marchTicks;
+    };
+    expect(marchedIn(40)).toBeCloseTo(100, 3);
+    expect(marchedIn(1)).toBeGreaterThan(230);
+    const still = createState(1, WAVES.ants);
+    tickMarch(still);
+    expect(still.round.marchTicks).toBe(0);
+  });
+
+  test("swap: the two halves change places, and change back the next time", () => {
+    const block = blockOf("swap");
+    const cycle = SWAP.restSeconds + 2 * SWAP.openSeconds + SWAP.crossSeconds;
+    // Compare with another member that stays in step: the sway is the same for both.
+    const apart = (seconds: number) => at(block, 9, 0, seconds).x - at(block, 0, 0, seconds).x;
+    expect(apart(0)).toBeCloseTo(9 * FIRST_ANTS.spacingX, 3);
+    expect(apart(cycle)).toBeCloseTo(-FIRST_ANTS.spacingX, 3);
+    expect(apart(2 * cycle)).toBeCloseTo(9 * FIRST_ANTS.spacingX, 3);
+  });
+
+  test("swap: a formation without straight rows flies to the other side as a whole", () => {
+    const ring = blockOf("swap", "ring");
+    const xs = track(ring, 0, 0, 10).map((point) => point.x);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(200);
+  });
+
+  test("scatter: the block bursts apart into a cloud and comes together in mirrored places", () => {
+    const block = blockOf("scatter");
+    const { restSeconds, outSeconds, cloudSeconds, backSeconds } = SCATTER;
+    const apart = (seconds: number) => at(block, 9, 0, seconds).x - at(block, 0, 0, seconds).x;
+    const cycle = restSeconds + outSeconds + cloudSeconds + backSeconds;
+    expect(apart(1)).toBeCloseTo(9 * FIRST_ANTS.spacingX, 3);
+    expect(apart(cycle + 1)).toBeCloseTo(-9 * FIRST_ANTS.spacingX, 3);
+    // In the cloud, a row is no longer straight.
+    const cloud = restSeconds + outSeconds + 1;
+    const row = Array.from({ length: 10 }, (_, column) =>
+      Math.round(at(block, column, 1, cloud).y),
+    );
+    expect(new Set(row).size).toBeGreaterThan(5);
+    expect(isCrossing("scatter", cloud * TICKS_PER_SECOND)).toBe(false);
+    expect(isCrossing("scatter", (restSeconds + 0.3) * TICKS_PER_SECOND)).toBe(true);
+    expect(isCrossing("sway", 300)).toBe(false);
+  });
+
   test("the wheels turn as one, neighbors the other way; the squads turn too", () => {
     for (const formation of ["wheels", "squads"] as const) {
       const block = { ...blockOf("sway", formation), swayDistance: 0 };

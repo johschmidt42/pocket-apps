@@ -10,10 +10,11 @@ import type { Enemy, GameState, Hoverfly } from "./state.ts";
 // The hover fly ("Schwebfliege", chapter 3): harmless, but dressed as a wasp. No insect hovers better: it stands still
 // in the air, then it darts so fast that the eye loses it. A male shadows his rival and copies each of his moves.
 //
-// Its idea is the shadow. In turns, the hover fly at its place nearest over Seven darts over him and copies his moves
-// to the left and to the right, a moment later. It blinks (the warning): now it flies to the place where Seven will be
-// if he flies on as he does. Then it stands still and shoots a string of drops straight down, and darts back. Seven
-// changes his direction at the last moment, or he shoots it: it is over him, an easy target. Away from its block, it
+// Its idea is the shadow. In turns, the hover fly at its place nearest over Seven darts to a place beside his line of
+// fire and copies his moves to the left and to the right, a moment later. It blinks (the warning). At the end of the
+// blinking, it darts over the place where Seven will be if he flies on as he does. There it stands still, shoots a
+// string of drops straight down, and darts back. Seven changes his direction at the last moment. Or he shoots it: when
+// he turns around, his shadow comes a moment too late and is in his line of fire, and it stands still when it shoots. Away from its block, it
 // does nothing else: the block itself does not shoot. See `HOVERFLY` in `content/enemies.ts`.
 
 /** Adds the block of hover flies of a wave to the list. All wait out of the field. */
@@ -76,9 +77,9 @@ function watch(state: GameState, fly: Hoverfly): void {
   fly.paceX += (now - fly.paceX) * Math.min(TICK_SECONDS / HOVERFLY.watchSeconds, 1);
 }
 
-/** It flies after a place to the side, and to its height over Seven. It is `lagSeconds` behind. */
-function follow(state: GameState, fly: Hoverfly, x: number): void {
-  const share = 1 - Math.exp(-TICK_SECONDS / HOVERFLY.lagSeconds);
+/** It flies after a place to the side, and to its height over Seven. It is `lag` seconds behind. */
+function follow(state: GameState, fly: Hoverfly, x: number, lag: number): void {
+  const share = 1 - Math.exp(-TICK_SECONDS / lag);
   fly.x += (inside(x) - fly.x) * share;
   // It is slow up and down: Seven can fly up to it, and he sees that it stands there.
   fly.y += (heightOver(state) - fly.y) * share * 0.3;
@@ -135,17 +136,23 @@ export function moveHoverfly(
       return;
     }
     case "shadowing":
-      follow(state, fly, state.player.x + fly.aside);
+      follow(state, fly, state.player.x + fly.aside, HOVERFLY.lagSeconds);
       if (fly.stateTicks < ticksOf(HOVERFLY.shadowSeconds)) return;
       setState(fly, "warning");
       events.push({ type: "hover-warn", x: fly.x, y: fly.y });
       return;
     case "warning": {
-      // It no longer copies him: it goes to the place where he will be when its drops arrive.
-      const { leadSeconds, mostLead } = HOVERFLY;
+      const { leadSeconds, mostLead, lagSeconds, strikeLagSeconds, strikeSeconds } = HOVERFLY;
+      const left = ticksOf(HOVERFLY.warnSeconds) - fly.stateTicks;
+      if (left > ticksOf(strikeSeconds)) {
+        follow(state, fly, state.player.x + fly.aside, lagSeconds);
+        return;
+      }
+      // It no longer copies him: it darts to the place where he will be when its drops arrive.
+      if (left === ticksOf(strikeSeconds)) events.push({ type: "hover-dart", x: fly.x, y: fly.y });
       const lead = clamp(fly.paceX * leadSeconds, -mostLead, mostLead);
-      follow(state, fly, state.player.x + lead);
-      if (fly.stateTicks >= ticksOf(HOVERFLY.warnSeconds)) setState(fly, "shooting");
+      follow(state, fly, state.player.x + lead, strikeLagSeconds);
+      if (left <= 0) setState(fly, "shooting");
       return;
     }
     case "shooting": {
@@ -191,7 +198,7 @@ export function firstHoverflyAttack(): Countdown {
 
 /**
  * The hover flies shadow Seven one after the other. When it is time, the one at its place nearest over him darts, if
- * not too many are away. A second one stands at his side until it warns. While Seven flies so high that a hover fly
+ * not too many are away. Two of them stand at his two sides. While Seven flies so high that a hover fly
  * has no room over him, none comes. `free` are the hover flies that are not wrapped.
  */
 export function startHoverflyAttacks(
@@ -219,9 +226,13 @@ export function startHoverflyAttacks(
     attack.ticks = ticksOf(RETRY_SECONDS);
     return;
   }
-  // The second one comes from the side of its own place.
-  const others = away.filter((fly) => fly.state !== "returning").length;
-  nearest.aside = others === 0 ? 0 : HOVERFLY.asideDistance * (nearest.x < state.player.x ? -1 : 1);
+  // It comes to the side of its own place, but not between Seven and a near side edge. A second one takes the other side.
+  const other = away.find((fly) => fly.state !== "returning");
+  const own = nearest.x < state.player.x ? -1 : 1;
+  const wanted = other === undefined ? own : -Math.sign(other.aside);
+  const aside = wanted * HOVERFLY.asideDistance;
+  const hasSide = inside(state.player.x + aside) === state.player.x + aside;
+  nearest.aside = hasSide ? aside : -aside;
   dart(nearest, "darting", events);
   attack.ticks = ticksOf(HOVERFLY.attackEverySeconds);
 }

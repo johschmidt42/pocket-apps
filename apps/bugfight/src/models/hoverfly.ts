@@ -232,7 +232,21 @@ function hover(input: FigureInput): Pose {
       // It steers with its back part: small, quick corrections.
       abdomen: { turn: [0, 0, wave(time, 0.7) * 0.06 + wave(time, 1.9, 0.3) * 0.03] },
       // It turns its head a little, then holds it: it looks around.
-      head: { turn: [0, 0, keys([[0, -0.1], [0.12, 0.1], [1.4, 0.1], [1.52, -0.1]], time % 2.8)] },
+      head: {
+        turn: [
+          0,
+          0,
+          keys(
+            [
+              [0, -0.1],
+              [0.12, 0.1],
+              [1.4, 0.1],
+              [1.52, -0.1],
+            ],
+            time % 2.8,
+          ),
+        ],
+      },
     },
     bothSides("wing-right", blur(0)),
     bothSides("knob-right", swing(17, 0, 0.3), swing(17, 0.5, 0.3)),

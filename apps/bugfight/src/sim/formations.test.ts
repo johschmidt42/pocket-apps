@@ -258,6 +258,29 @@ describe("the ways in of a block", () => {
       expect(xs[index]!).toBeLessThanOrEqual(xs[index - 1]!);
   });
 
+  test.each(["cascade", "carousel", "braid", "curls"] as const)(
+    "the way %s is one smooth line: no member jumps, and all are at their places in 16 seconds",
+    (entry) => {
+      const block = blockOf("block", entry);
+      for (const start of blockStarts(block, "ant").filter((_, index) => index % 7 === 0)) {
+        const one = { ...start, kind: "ant" as const, stateTicks: 0 };
+        const place = placeOf(block, one, 0);
+        let last = entryOf(block, one, place).point;
+        let fastest = 0;
+        let ticks = 0;
+        for (let arrived = false; !arrived; ticks += 4) {
+          const now = entryOf(block, { ...one, stateTicks: ticks }, place);
+          fastest = Math.max(fastest, Math.hypot(now.point.x - last.x, now.point.y - last.y) / 4);
+          last = now.point;
+          arrived = now.arrived;
+        }
+        // In units per tick: 20 are 2400 units per second.
+        expect(fastest).toBeLessThan(20);
+        expect((start.delayTicks + ticks) / TICKS_PER_SECOND).toBeLessThan(16);
+      }
+    },
+  );
+
   test("the wings of an odd block keep the middle column in the middle of the gap", () => {
     const block = { ...blockOf("wings"), columns: 9, swayDistance: 0 };
     expect(placeOf(block, member(4, 0), 0).x).toBeCloseTo(0, 6);

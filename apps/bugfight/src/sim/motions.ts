@@ -358,10 +358,7 @@ export function placeInMotion(
       const apart = Math.min(SPLIT.apart, sideRoom(extent)) * open;
       // One half bobs up, the other one down: the lower half stays over the part of Seven (with many members, a block
       // is lower). The bands of a mixed wave bob in step: they have room under them.
-      // The upper half stays under the top edge.
-      const radius = extent.margin - BODY_GAP / 2;
-      const up = Math.max(FIELD.height / 2 - radius - extent.highest, 0);
-      const most = Math.min(SPLIT.bob, downRoom(extent), up);
+      const most = Math.min(SPLIT.bob, downRoom(extent), splitUp(block, extent));
       const bob = turning ? 0 : most * open * Math.sin(cycleAngle(SPLIT.bobSeconds));
       const fromMiddle = shape.x - extent.middle.x;
       const half = clamp(fromMiddle / SPLIT.soft, -1, 1);
@@ -440,6 +437,14 @@ export function placeInMotion(
       };
     }
   }
+}
+
+/**
+ * How far the upper half of a split can bob up: the high formations of `FREE_FORMATIONS` stay under the top edge. The
+ * other ones have room there, and the bands of a mixed wave must bob by the same height.
+ */
+function splitUp(block: AntGroup, extent: Extent): number {
+  return isOneOf(FREE_FORMATIONS, block.formation) ? upRoom(extent) : SPLIT.bob;
 }
 
 /** The formations that stand still, but have no columns and no straight rows: `column` says nothing about a place. */

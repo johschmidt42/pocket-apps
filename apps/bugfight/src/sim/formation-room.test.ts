@@ -104,6 +104,9 @@ const blockWith = (kind: BlockKind, pattern: Partial<AntGroup>): Wave =>
 const crosses = (wave: Wave, tick: number): boolean =>
   membersOf(wave).some(({ block }) => isCrossing(block.motion, tick));
 
+/** Some motions use their room to its very edge: the last digit of a sum is then a little over it. */
+const ROUNDING = 1e-6;
+
 /** The names of the waves whose bodies come closer than the gap (with half a unit of rounding). */
 const tooClose = (waves: { name: string; wave: Wave }[], seconds: number): string[] =>
   waves.filter(({ wave }) => leastGap(wave, seconds) < BODY_GAP - 1).map(({ name }) => name);
@@ -176,9 +179,9 @@ describe("the room between the members of a formation", () => {
               // The rows of the lanes leave the field at the sides and come back at the other side.
               const outside = placesOf(wave, tick).some(
                 (place) =>
-                  (motion !== "lanes" && Math.abs(place.x) + radius > FIELD.width / 2) ||
-                  place.y + radius > FIELD.height / 2 ||
-                  place.y - radius < LOWEST_BODY,
+                  (motion !== "lanes" && Math.abs(place.x) + radius > FIELD.width / 2 + ROUNDING) ||
+                  place.y + radius > FIELD.height / 2 + ROUNDING ||
+                  place.y - radius < LOWEST_BODY - ROUNDING,
               );
               if (outside) {
                 out.push(`${kind} ${String(amount)} ${formation} ${motion}`);

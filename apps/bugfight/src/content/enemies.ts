@@ -419,9 +419,9 @@ export const KAMIKAZE = {
 
 /**
  * The hover fly ("Schwebfliege"): the base enemy of chapter 3. It is harmless, but dressed as a wasp, and the best
- * hoverer of all insects. In turns, the one nearest over Seven darts over him and copies his moves: the shadow. Then it
- * blinks, flies to the place where he will be if he flies on, stands still and shoots a string of drops straight
- * down. See `sim/hoverflies.ts`. All lengths are in field units, all times in seconds.
+ * hoverer of all insects. In turns, the one nearest over Seven darts to a place beside his line of fire and copies his
+ * moves: the shadow. It blinks, darts over the place where he will be if he flies on, stands still and shoots a string
+ * of drops straight down. See `sim/hoverflies.ts`. All lengths are in field units, all times in seconds.
  */
 export const HOVERFLY = {
   radius: 19,
@@ -436,8 +436,11 @@ export const HOVERFLY = {
   over: 265,
   highest: 400,
   leastOver: 170,
-  /** A second one stands this far at the side of Seven until it warns. */
-  asideDistance: 110,
+  /**
+   * It stands this far at the side of Seven until it strikes. Right over him, it flew into the stones of a player who
+   * always fires: it was never a danger (measured 2026-12-14).
+   */
+  asideDistance: 130,
   /** The dart to Seven, and the dart back: so fast that the eye loses it. */
   dartSeconds: 0.24,
   returnSeconds: 0.3,
@@ -445,17 +448,20 @@ export const HOVERFLY = {
   shadowSeconds: 1.1,
   lagSeconds: 0.13,
   /**
-   * It blinks for this time. Now it goes to the place where Seven will be after `leadSeconds` (at most `mostLead` to
-   * the side) if he flies on. It knows his speed from the last `watchSeconds`.
+   * It blinks for this time. In the last `strikeSeconds` of it, it darts (`strikeLagSeconds` behind) to the place where
+   * Seven will be after `leadSeconds` (at most `mostLead` to the side) if he flies on. It knows his speed from the last
+   * `watchSeconds`.
    */
-  warnSeconds: 0.55,
+  warnSeconds: 0.6,
+  strikeSeconds: 0.2,
+  strikeLagSeconds: 0.045,
   leadSeconds: 0.5,
   mostLead: 190,
   watchSeconds: 0.15,
   /** The string: this many drops, one behind the other. After the last one, it rests for a moment, still. */
   string: {
     drops: 4,
-    firstSeconds: 0.14,
+    firstSeconds: 0.06,
     everySeconds: 0.1,
     restSeconds: 0.3,
     speed: 460,

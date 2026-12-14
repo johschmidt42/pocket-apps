@@ -167,6 +167,7 @@ import { addBearers, isBearerGone, moveBearer } from "./bearers.ts";
 import {
   addHoverflies,
   firstHoverflyAttack,
+  isShadowing,
   moveHoverfly,
   startHoverflyAttacks,
 } from "./hoverflies.ts";
@@ -523,8 +524,8 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     // It stands still over the place where its string falls: the bot leaves that line. It does not flee before: the
     // hover fly would follow it.
     inLine: (fly) => (fly.state === "shooting" ? fly : null),
-    // In its dart, no weapon follows it.
-    botIgnores: (fly) => fly.state === "darting" || fly.state === "returning",
+    // The bot does not hunt a shadow: it keeps its distance to him, and the two flew from edge to edge for ever.
+    botIgnores: (fly) => isShadowing(fly) && fly.state !== "shooting",
     botWeapon: () => "own",
   },
   // The trap-jaw ant floats in a row, and in turns jumps near Seven and snaps: its ring of shock hurts him (see

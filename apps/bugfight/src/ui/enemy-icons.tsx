@@ -335,15 +335,7 @@ const hoverfly = (
         {limb("M15.5 23 L10.5 26 L9.5 30", "#8a6a34", 1.3)}
       </>,
     )}
-    <ellipse
-      cx="20"
-      cy="28.5"
-      rx="7.2"
-      ry="10"
-      fill="#ffb21e"
-      stroke={OUTLINE}
-      strokeWidth="1.8"
-    />
+    <ellipse cx="20" cy="28.5" rx="7.2" ry="10" fill="#ffb21e" stroke={OUTLINE} strokeWidth="1.8" />
     <path
       d="M13.4 25.6 Q20 27.4 26.6 25.6 M13.6 31.4 Q20 33.2 26.4 31.4"
       fill="none"
