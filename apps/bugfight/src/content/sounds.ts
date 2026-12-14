@@ -258,6 +258,13 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "beetleBubbles",
+  "beetleLeap",
+  "beetleGasp",
+  "scorpionFound",
+  "scorpionRaise",
+  "scorpionStrike",
+  "driftLeafTorn",
   "waspQueenRoar",
   "waspQueenRage",
   "waspQueenDeath",
@@ -1277,6 +1284,13 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  beetleBubbles: takes("beetleBubbles", [0.29, 0.3], 0.25), // -34
+  beetleLeap: takes("beetleLeap", [0.52, 0.43], 0.12), // -32
+  beetleGasp: takes("beetleGasp", [0.29, 0.29], 0.25), // -34
+  scorpionFound: takes("scorpionFound", [0.48, 0.49], 0.15), // -34
+  scorpionRaise: takes("scorpionRaise", [0.37, 0.36], 0.15), // -32
+  scorpionStrike: takes("scorpionStrike", [1.24, 0.96], 0.12), // -32
+  driftLeafTorn: takes("driftLeafTorn", [0.16, 0.16], 0.1), // -40
   waspQueenRoar: takes("waspQueenRoar", [1.16, 1.17], 1), // -22
   waspQueenRage: takes("waspQueenRage", [1.07, 1.16], 1), // -23
   waspQueenDeath: takes("waspQueenDeath", [1.51, 1.54], 1), // -20

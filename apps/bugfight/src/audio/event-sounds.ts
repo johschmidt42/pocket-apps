@@ -138,13 +138,13 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "water-splash": "raindropSplash",
   "water-ring": "raindropSplash",
   // The hunters under the pond. Until they have their own sounds, they play sounds that fit.
-  "beetle-bubbles": "flylordSlurp",
-  "beetle-leap": "jetBurst",
-  "beetle-gasp": "bulletPant",
-  "scorpion-found": "armorBroke",
-  "scorpion-raise": "jawOpen",
-  "scorpion-strike": "jawSnap",
-  "drift-leaf-torn": "leafTorn",
+  "beetle-bubbles": "beetleBubbles",
+  "beetle-leap": "beetleLeap",
+  "beetle-gasp": "beetleGasp",
+  "scorpion-found": "scorpionFound",
+  "scorpion-raise": "scorpionRaise",
+  "scorpion-strike": "scorpionStrike",
+  "drift-leaf-torn": "driftLeafTorn",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
   // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
   "pan-rattle": "panRattle",
