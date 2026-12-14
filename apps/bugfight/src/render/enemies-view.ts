@@ -112,9 +112,9 @@ export function createEnemiesView(): EnemiesView {
           seconds: 0,
           heading: headings.get(event.id) ?? 0,
           boss: isBossKind(event.kind),
-          length: isBossKind(event.kind)
-            ? BOSS_DEATH_MOTION_SECONDS
-            : (lookOf(event.kind).deathSeconds ?? DEATH_SECONDS),
+          length:
+            lookOf(event.kind).deathSeconds ??
+            (isBossKind(event.kind) ? BOSS_DEATH_MOTION_SECONDS : DEATH_SECONDS),
           push: event.push ?? { x: 0, y: 0 },
           stiff,
         });

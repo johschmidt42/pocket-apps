@@ -1964,6 +1964,61 @@ const flylord = (
 );
 
 /**
+ * The Emperor Dragonfly: a blue abdomen with a black line, a green breast, four clear wings, and huge eyes that meet on its
+ * head.
+ */
+const dragonfly = (
+  <>
+    {both(
+      <>
+        <path
+          d="M18 19 Q8 10 1.6 13.4 Q1.4 18.4 17.6 21.4 Z"
+          fill="#d8f4f4"
+          stroke={OUTLINE}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M18 22 Q6 21 3 27.4 Q7 31.6 18 25.6 Z"
+          fill="#d8f4f4"
+          stroke={OUTLINE}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <path d="M16.6 19.4 Q9 14.6 3.4 15.4" fill="none" stroke="#27506a" strokeWidth="0.8" />
+        <path d="M16.6 24 Q9 24.4 5.6 27.6" fill="none" stroke="#27506a" strokeWidth="0.8" />
+      </>,
+    )}
+    <path
+      d="M17.4 25 L17.8 37 Q20 39.6 22.2 37 L22.6 25 Z"
+      fill="#2aa5e8"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    <path d="M20 27 L20 37" stroke="#16202e" strokeWidth="1.4" />
+    <path d="M17.8 29.4 L22.2 29.4 M17.8 33 L22.2 33" stroke="#16202e" strokeWidth="0.8" />
+    <ellipse cx="20" cy="21.4" rx="4.8" ry="5.6" fill="#7fc23a" stroke={OUTLINE} strokeWidth="1.4" />
+    <ellipse cx="20" cy="15.4" rx="3.6" ry="2.6" fill="#d6ef86" stroke={OUTLINE} strokeWidth="1" />
+    {both(
+      <>
+        <ellipse
+          cx="15.4"
+          cy="9.6"
+          rx="5.2"
+          ry="6"
+          fill="#1590a8"
+          stroke={OUTLINE}
+          strokeWidth="1.4"
+        />
+        {eye(16.2, 10.4, 2.4)}
+        {brow("M12 6 L18.4 8.4")}
+      </>,
+    )}
+  </>
+);
+
+/**
  * The wasp queen: her yellow face with the angry eyes and the crown of points, her narrow waist, her striped bell, her
  * long wings, and her sting as a rapier across the picture.
  */
@@ -2023,4 +2078,5 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   stagbeetle: stagBeetle,
   flylord,
   waspqueen: waspQueen,
+  dragonfly,
 };
