@@ -23,7 +23,7 @@ describe("Trainingsbuch: the list of workouts", () => {
     const fran = within(girls).getByRole("button", { name: "Fran Noch nicht gemacht" });
     expect(fran).toHaveAccessibleDescription(/^21-15-9 reps for time of/);
     expect(fran).toHaveAccessibleDescription(/Übungen: Thruster, Pull-up$/);
-    expect(fran).toHaveTextContent("For Time");
+    expect(fran).toHaveTextContent("For Time · ca. 5–10 min");
     expect(screen.getByRole("region", { name: "Hero" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Open 2026" })).toBeInTheDocument();
 
@@ -33,6 +33,38 @@ describe("Trainingsbuch: the list of workouts", () => {
     expect(screen.getByRole("button", { name: "Fran Noch nicht gemacht" })).toBeInTheDocument();
     await user.type(screen.getByRole("searchbox", { name: "Suchen" }), " zzz");
     expect(screen.getByText("Kein Workout passt zu „thruster pull zzz“.")).toBeInTheDocument();
+  });
+
+  it("shows the usual duration with a suggested time cap, the official time cap or the length", async () => {
+    const { user } = await openApp();
+
+    await user.click(card("Fran"));
+    const fran = screen.getByRole("complementary", { name: "Dauer" });
+    expect(fran).toHaveTextContent("ca. 5–10 min");
+    expect(fran).toHaveTextContent("Vorschlag für den Time Cap: 12 min");
+    await user.click(screen.getByRole("button", { name: "Alle Workouts" }));
+
+    // Lynne has rests as needed: no time cap.
+    await user.click(card("Lynne"));
+    const lynne = screen.getByRole("complementary", { name: "Dauer" });
+    expect(lynne).toHaveTextContent(/^Dauerca. 20–40 min$/);
+    await user.click(screen.getByRole("button", { name: "Alle Workouts" }));
+
+    // An AMRAP is always as long as its minutes.
+    await user.click(card("Cindy"));
+    expect(screen.getByRole("complementary", { name: "Dauer" })).toHaveTextContent(/^Dauer20 min$/);
+    await user.click(screen.getByRole("button", { name: "Alle Workouts" }));
+
+    // An Open workout with an official time cap.
+    await user.click(card("Open 24.1"));
+    expect(screen.getByRole("complementary", { name: "Time Cap" })).toHaveTextContent(
+      /^Time Cap15 min$/,
+    );
+    await user.click(screen.getByRole("button", { name: "Alle Workouts" }));
+
+    // No source has a credible time for Feeks.
+    await user.click(card("Feeks"));
+    expect(screen.queryByRole("complementary", { name: "Dauer" })).not.toBeInTheDocument();
   });
 
   it("shows The Girls in four groups, in the order of the poster", async () => {
