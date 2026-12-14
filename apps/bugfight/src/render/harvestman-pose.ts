@@ -161,8 +161,9 @@ export function lyingLeg(place: Point & { angle: number }, curl: number): Joint[
 /** A leg of the dead harvestman: it gives way, and the whole leg lies on the ground. */
 export function fallenLeg(joints: readonly Joint[], side: number): Joint[] {
   return joints.map((joint, index) => {
-    const aside = side * (index === 2 ? 46 : index === 4 ? -34 : 0);
-    return { x: joint.x * 1.04 + aside * 0.6, y: joint.y - 18 + aside * 0.4, h: 7 };
+    // The knee breaks to one side, the ankle to the other one: a zigzag on the ground.
+    const aside = side * (index === 2 ? 95 : index === 4 ? -60 : index > 4 ? -20 : 0);
+    return { x: joint.x * 0.94 + aside * 0.7, y: joint.y * 0.94 - 12 + aside * 0.7, h: 7 };
   });
 }
 

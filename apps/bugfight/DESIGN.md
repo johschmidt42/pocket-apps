@@ -1826,6 +1826,65 @@ With the first 1900 hit points, the double barrel ended the fight at the start o
 
 **Its sounds** are its own (`sound-library/README.md`): its two cries, its run, its claws, its burst out of the leaves, its scratching under the leaves and its death. Its venom and its breaking plates borrow the sounds of others.
 
+### The harvestman, the second mini boss of chapter 3 (2026-12-14)
+
+The harvestman ("Der Weberknecht") is a giant on stilts: the tripods of "War of the Worlds", seen from above. Its small
+round body hangs high over the field. Its eight feet stand in the field, and Seven flies between its legs. Test it with
+`?boss=harvestman&scene=picnic`.
+
+**Biology.** A harvestman (Leiobunum) is no spider: its body is one round piece, and it has no web and no poison. Its two
+eyes sit on a small turret. The second pair of legs are its longest legs: they are its feelers. It squirts a bad smell
+from two glands at its sides. When an enemy grabs a leg, the leg breaks off. It twitches for minutes: the enemy looks at
+the leg, and the harvestman gets away.
+
+**What hurts.** The rule is always the same: pink hurts, brown does not.
+
+- A foot on the ground is pink and has a thin pink ring. A foot in the air is brown: nothing touches it.
+- The knees and the thighs are high over Seven. They are larger there, and their shadows are far away. They never hurt.
+- The body hurts only when it drops.
+- A lost leg is pink while it twitches. A dashed mark shows its next place.
+
+**Its life.** Shots at its body count for 75 %, and for 135 % while it sits low. Shots at a foot on the ground count for
+60 %. Thus each shot counts. At 5/6, 2/3, 1/2 and 1/3 of its life, a leg breaks off: the one that took the most shots. Two
+legs always stay on each side. The other legs share the place of the lost one.
+
+**Its entrance.** Eight tall grass stems stand at the sides of the field. They tremble and get brown: they are its legs.
+Its body comes down over the top edge, very large and near to the camera. Its feet step to their places, its eyes look at
+Seven, and it cries out. In a new try, the entrance takes 1.6 seconds.
+
+| Attack               | What the player sees                                                                                 | The way out                                                                   |
+| -------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Stamp                | A dashed ring follows Seven. It gets full and stands still for 0.36 seconds, then a foot comes down. | Keep flying, then turn away from the full ring.                               |
+| Sweep                | A band with arrows shows the way of a long leg. After 1.05 seconds, the leg runs along it.           | Fly out of the band, to the inside or to the outside.                         |
+| Plunge               | The body hangs over Seven with a large ring, then it drops.                                          | Fly out of the ring. Then the body sits low for 2.3 seconds: its weak moment. |
+| Walk (from phase 2)  | It walks to both sides of the field. Its feet come down in a rhythm, each with its ring.             | Fly between the rings, in its rhythm.                                         |
+| Stink (from phase 2) | Its two glands swell. Two jets of drops swing from side to side and cross.                           | Fly with the gap between the jets.                                            |
+
+**Its phases.** With each phase it has fewer legs, stands lower and is faster.
+
+1. 100 % to 67 %, eight to seven legs: three stamps, one sweep, the plunge.
+2. 67 % to 33 %, six to five legs: the walk, the stink, two sweeps (one from each side), and drops fly off its plunge.
+3. 33 % to 0 %, four legs: it limps (a long beat, then a short one). A second foot stamps beside each one. It drops two
+   times, and aimed drops fly out of its stink.
+
+**Its death.** Its legs give way one after the other and lie on the ground in a zigzag. Its body shakes and bursts, then
+its feet.
+
+**Balance** (the bot, 2026-12-14, 8 games for each barrel, fire power 4, `core=pierce`). 3800 hit points. A player who does
+nothing dies after 31 seconds. The times have about 10 seconds of entrance in them.
+
+| Barrel | Won    | Seconds  | Spots left of 7 |
+| ------ | ------ | -------- | --------------- |
+| Single | 7 of 8 | 75 to 85 | 2 to 5          |
+| Double | 8 of 8 | 58 to 63 | 3 to 5          |
+| Long   | 8 of 8 | 54 to 61 | 3 to 6          |
+
+**Files.** `content/harvestman.ts` (all numbers), `sim/harvestman.ts` (its body and its attacks), `sim/harvestman-legs.ts`
+(steps, sweeps and lost legs), `sim/harvestman-feet.ts` (each foot is a target), `sim/bot-harvestman.ts` (the bot),
+`models/harvestman.ts` (the body), `render/harvestman-pose.ts` (the joints of its legs, with the perspective of the tall
+things), `render/harvestman-legs-view.ts` (all legs are one shape: two draw calls), `render/harvestman-marks-view.ts` and
+`render/harvestman-effects.ts`. Its sounds and its music are borrowed until it has its own.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:

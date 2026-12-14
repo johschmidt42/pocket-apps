@@ -739,6 +739,25 @@ test("a player who does nothing loses against the giant centipede in 30 to 65 se
   expect(seconds).toBeLessThan(65);
 });
 
+/**
+ * Games against the harvestman, the second mini boss of chapter 3. In the balance test of 2026-12-14, the bot won 23 of
+ * 24 games with the fire power 4: in about 80 seconds with the single barrel, and 60 with the double and the long one
+ * (about 10 seconds of them are its entrance), with 2 to 6 of its 7 spots left. A player who does nothing dies after 31
+ * seconds.
+ */
+test("the bot beats the harvestman with the fire power 4, through its three phases", () => {
+  const { state, seconds } = play(1, createBot(), 120, "seeds", BOSS_WAVES.harvestman, DOUBLE);
+  expect(state.over).toBe("won");
+  expect(seconds).toBeGreaterThan(45);
+});
+
+test("a player who does nothing loses against the harvestman in 20 to 50 seconds", () => {
+  const { state, seconds } = play(1, () => NO_INPUT, 60, "seeds", BOSS_WAVES.harvestman);
+  expect(state.over).toBe("lost");
+  expect(seconds).toBeGreaterThan(20);
+  expect(seconds).toBeLessThan(50);
+});
+
 test.each(BOSS_GAMES)(
   "the bot beats the big caterpillar with $weapon (seed $seed), through its three phases",
   ({ weapon, seed }) => {

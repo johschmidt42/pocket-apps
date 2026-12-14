@@ -243,9 +243,12 @@ export function createHarvestmanMarksView(): HarvestmanMarksView {
       const boss = state.enemies.find((enemy): enemy is Harvestman => enemy.kind === "harvestman");
       object.visible = boss !== undefined && boss.state !== "waiting";
       if (boss === undefined || !object.visible) return;
+      const first = parts === null;
       parts ??= create();
       const { bands, bars, rings } = parts;
       for (const { mesh } of [...bands, ...bars, ...rings]) mesh.visible = false;
+      // In the first picture, each kind of mark shows with no size: else its shader costs time in the first attack.
+      if (first) for (const mark of [bands[0], bars[0]]) mark?.show(0, 0, 1, {});
       const time = state.tick * TICK_SECONDS;
       bands.forEach((band, index) => {
         const sweep = boss.sweeps[index];
