@@ -57,7 +57,7 @@ export function isBossKind(kind: Enemy["kind"]): boolean {
 
 /**
  * True if the coatings of the stones do not work on it, as on a boss: it does not burn and does not stick. Also the house of
- * the Master Builder: the flames hid its holes. And the plants of the water pearl: they are wet, and flames on all of them
+ * the Master Builder and the barrel of the Deathwatch: the flames hid the holes. And the plants of the water pearl: they are wet, and flames on all of them
  * would hide what is in them. And the doubles of the giant mosquito: the real one does not burn, so the flames would
  * show the doubles. And the head of the Cockroach King: his life is the one of a boss.
  */
@@ -65,6 +65,7 @@ export function isCoatProof(kind: Enemy["kind"]): boolean {
   return (
     isBossKind(kind) ||
     kind === "caddispart" ||
+    kind === "deathwatchpart" ||
     kind === "pondtile" ||
     kind === "mosquitodouble" ||
     kind === "roachkinghead"

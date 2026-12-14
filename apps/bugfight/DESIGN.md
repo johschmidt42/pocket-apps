@@ -2811,6 +2811,58 @@ A player who does nothing dies after 38 to 45 s. A player who only fires and doe
 
 **Files.** `content/caddis.ts` (numbers), `sim/caddis.ts` (entrance, attacks, phases), `sim/caddis-house.ts` (places of the pieces), `sim/caddis-parts.ts` (its targets), `sim/caddis-things.ts`, `sim/caddis-wreck.ts` (the wrecking ball), `sim/caddis-nets.ts`, `sim/caddis-ways.ts` (the ways of its attacks as pure numbers), `sim/bot-caddis.ts`, `models/caddis.ts`, `render/caddis-painter.ts`, `render/caddis-view.ts`, `render/caddis-marks.ts`, `render/caddis-effects.ts`. To play it: `?boss=caddis&scene=pond&form=brook`.
 
+### The Deathwatch, the first mini boss of chapter 5 (2026-12-14)
+
+"The Deathwatch" ("Die Totenuhr", kind and boss choice `deathwatch`), in the cellar form `wine`. **The idea: it fights as a clock.** Knock, knock, knock, strike: each attack has a beat that the player sees. No attack needs the sound.
+
+**The biology.** The deathwatch beetle (_Xestobium rufovillosum_) lives for years in old oak. It knocks with its head on the wood, 6 to 10 times in a second, to call a mate, and the mate answers. In silent nights people heard it in the beams and thought that it counts the hours to a death. It also answers to a pencil that taps, and in danger it plays dead. All of this is in the fight.
+
+**Its look.** A giant brown beetle as an old monk: a hood over its head, a rope around its body, pale checkered tufts of hair. Its eyes shine in the dark.
+
+**The entrance.** The barrel comes with the ground. Two eyes open in the hole of a knot. It knocks three times, its head breaks through the staves, and it cries out.
+
+**Phase 1, the barrel** (until 72 % of its life). The barrel turns slowly. A stone breaks its staves (21 pieces with 210 hit points each) and hurts the beetle behind them.
+
+- _Knock:_ three knocks at one place. The crack there grows at each knock and glows pink. Then its head breaks out and spits a fan of 5 or 7 splinters. It stays for 1.45 seconds: its weak moment. It does this at two places.
+- _Cork:_ the barrel turns its bung to Seven. The cork flies at him and bounces 6 times. A stone pushes it away or breaks it. Then the wine spouts out of two holes while the barrel turns a little more than one time.
+- _Listen:_ its feelers come out of the bung. If Seven hits one place of the barrel three times, it thinks that he is its mate: it answers there at once, hearts rise, and it spits nothing for 2.5 seconds. Nobody tells the player. Without an answer, it comes out with its fan.
+
+**Phase 2, the clock** (until 42 %). The barrel bursts. Its lid falls on the floor as the face of a clock, then two hands and twelve nails. The beetle sits in the middle and turns against the long hand: its hood turns the stones away (35 % of the damage, sparks), its side takes 90 %, and its back end takes 30 % more damage.
+
+- The hands tremble for 0.5 seconds, then they jump to the next nail. That nail glows before. Before the hands change their direction, they tremble longer. The hands hurt and stop stones. The short hand goes against the long one. At the lower edge of the field, Seven is below the tip of the long hand.
+- Each third beat it kicks 5 splinters out of the wood.
+- At the end of a round, both hands run to the hour and **the clock strikes it**: 3, 4, then 5 rings of shock with three gaps each. The nails that do not glow show the gaps. From ring to ring, the gaps move on by one nail. Its back end is to Seven while it strikes: a chance for a brave player.
+
+**Phase 3, the flight.** It tears itself off the clock and flies. A pendulum comes down from the vault: an iron disc with a face on a chain. It needs always 1.75 seconds for a swing, and only its chain gets longer or shorter. A groove in the floor shows its next way.
+
+- _Ram:_ it hums, curls up and flies 130 units past the place of Seven. Its aim is fixed for the last 0.34 seconds. It gets stuck in the floor for 1.9 seconds: its weak moment. While it is stuck or flies up again, its body does not hurt.
+- _Ride:_ it rides on the pendulum for two swings and kicks splinters off it. Then it is dizzy for 1.7 seconds.
+- _Chime:_ four arms of splinters that turn, twelve times.
+- _It plays dead_ one time, at 15 % of its life. It falls on its back much too grandly, and the pendulum hangs still. A shot wakes it: two rings of 18 splinters. After 1.9 seconds a leg twitches: then it lies open for 3.4 seconds and takes double damage.
+
+**Its end.** It breaks as a clock. Its two wing covers open as doors, and a small wooden cuckoo comes out on a spring and calls three times.
+
+**Why this way.**
+
+- The hour of the clock has a use: the player can count the strikes, and the place of the hands shows how many come.
+- The pendulum is a thing with weight, but it is not the wrecking ball of the Master Builder: it never aims. The player learns its time and uses it.
+- A hit through a hole hurts more than a hit on a stave, and it breaks the next stave behind the hole. Thus the barrel falls apart where the player shoots.
+- All marks are things of the world: cracks, nails, the trembling hands, the groove of the chain.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 6, 12 200 hit points, pierce core and chili stones of step 3, 7 spots):
+
+| Barrel | Won    | Time         | Mean  | Spots left |
+| ------ | ------ | ------------ | ----- | ---------- |
+| single | 7 of 8 | 139 to 161 s | 152 s | 0 to 5     |
+| double | 8 of 8 | 78 to 97 s   | 84 s  | 3 to 6     |
+| long   | 8 of 8 | 79 to 85 s   | 82 s  | 3 to 6     |
+
+A player who does nothing dies after 31 seconds. A player who only fires and does not move dies after 33 to 40 seconds.
+
+**Its sounds** are borrowed from other insects until its own sounds and its own music are there.
+
+**Files.** `content/deathwatch.ts` (numbers), `sim/deathwatch.ts` (moves), `sim/deathwatch-barrel.ts`, `sim/deathwatch-clock.ts`, `sim/deathwatch-flight.ts`, `sim/deathwatch-things.ts` and `sim/deathwatch-parts.ts` (what a stone can hit besides the beetle), `sim/bot-deathwatch.ts`, `models/deathwatch.ts`, `render/deathwatch-view.ts` with its parts (`-barrel-view`, `-clock-view`, `-pendulum-view`, `-end-view`), `render/deathwatch-wood.ts` and `render/deathwatch-painter.ts` (the painted pictures), `render/deathwatch-effects.ts`. To play it: `?boss=deathwatch&scene=cellar&form=wine`.
+
 ### The water pearl, the third hazard of chapter 4 (built on 2026-12-14)
 
 A fat, shining drop of water bounces through the field. Seven is the paddle. The level is a tribute to the old games "Breakout" and "Arkanoid", as the popcorn is one to "Missile Command". Its place is the pond in the evening (form `dusk`).

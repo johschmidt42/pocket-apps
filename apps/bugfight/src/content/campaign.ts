@@ -140,6 +140,8 @@ export const LEVEL_IDS = [
   "pantry",
   "mousetraps",
   "wine-cellar",
+  "deathwatch",
+  "deathwatch-workshop",
   "coal-cellar",
   "coal-chute",
   "boiler-room",
@@ -1691,6 +1693,17 @@ export const CAMPAIGN: CampaignPart[] = [
         ],
         amount: 1.15,
         onlyPrimary: false,
+      },
+      // The first mini boss: the Deathwatch in its barrel fights as a clock.
+      { id: "deathwatch", pollen: 90, kind: "boss", boss: "deathwatch", form: "wine" },
+      {
+        id: "deathwatch-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "barrel", trick: "flip" },
+        stock: STOCKS_OF_CHAPTER_5.first,
+        form: "wine",
+        greeting: "clock",
       },
       // The coal cellar: the cockroaches run from the light.
       {

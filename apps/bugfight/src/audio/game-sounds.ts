@@ -19,6 +19,7 @@ import { FEW_SPOTS } from "../content/tuning.ts";
 import type { GameState, IronWoodlouse, Player } from "../sim/state.ts";
 import { isDragonflyOpen, isHatching, isLarva } from "../sim/dragonfly-body.ts";
 import { isStagOpen } from "../sim/stagbeetle.ts";
+import { isDeathwatchFlying } from "../sim/deathwatch.ts";
 import { weatherOf } from "../sim/weather.ts";
 import { rumbleOf } from "../sim/cavein.ts";
 import { HIDES, soundFor } from "./event-sounds.ts";
@@ -138,6 +139,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "caddispart",
   "caddisthing",
   "caddisnet",
+  // The Deathwatch sits in its barrel and on its clock. In its flight, it drones (`isDroning()`).
+  "deathwatch",
+  "deathwatchpart",
   // The stag beetle walks. In his flight, he drones (`isDroning()`).
   "stagbeetle",
   "stagbranch",
@@ -363,6 +367,7 @@ const LASTING = [
   "musicBossHarvestman",
   "musicBossWasp",
   "musicBossCaddis",
+  "musicBossDeathwatch",
   "musicBossRoach",
   "musicBossWoodlouse",
   "musicBossMosquito",
@@ -473,6 +478,7 @@ const BOSS_MUSIC = {
   // The Cockroach King has no music of his own yet: the dark piece of the cellar plays.
   roachking: "musicBossRoach",
   caddis: "musicBossCaddis",
+  deathwatch: "musicBossDeathwatch",
   stagbeetle: "musicBossStag",
   flylord: "musicBossFly",
   waspqueen: "musicBossWasp",
@@ -548,8 +554,9 @@ function isWhirling(enemy: GameState["enemies"][number]): boolean {
   return enemy.kind === "giantcutter" && (enemy.state === "spinning" || enemy.state === "whirling");
 }
 
-/** True for a stag beetle in his flight: his wings drone deep. */
+/** True for a stag beetle or a Deathwatch in the flight: the wings drone deep. */
 function isDroning(enemy: GameState["enemies"][number]): boolean {
+  if (enemy.kind === "deathwatch") return isDeathwatchFlying(enemy);
   return enemy.kind === "stagbeetle" && isStagOpen(enemy) && enemy.state !== "stuck";
 }
 

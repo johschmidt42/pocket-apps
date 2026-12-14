@@ -107,6 +107,9 @@ import { LAYER } from "./stage.ts";
 import { centipede } from "../models/centipede.ts";
 import { centipedeSegment } from "../models/centipedesegment.ts";
 import { caddis } from "../models/caddis.ts";
+import { deathwatch } from "../models/deathwatch.ts";
+import { deathwatchPart } from "../models/deathwatch-part.ts";
+import { clockTremble } from "./deathwatch-pose.ts";
 import { caddisNet, caddisPart, caddisThing } from "../models/caddis-parts.ts";
 import { caddisHeadTurn, caddisSize } from "./caddis-pose.ts";
 import { harvestman, LEG, LEG_CREAM, LEG_DARK, SHELL, SHELL_DARK } from "../models/harvestman.ts";
@@ -342,6 +345,41 @@ const IRON_HIGH = 0.35;
 function byState<S extends string>(motions: Record<S, string>): (enemy: { state: S }) => string {
   return (enemy) => motions[enemy.state];
 }
+
+/** The motion of the Deathwatch for each state. */
+const DEATHWATCH_MOTIONS: Record<EnemyOf<"deathwatch">["state"], string> = {
+  waiting: "inside",
+  entering: "inside",
+  noticing: "inside",
+  roaring: "roar",
+  raging: "rage",
+  inside: "inside",
+  knocking: "inside",
+  peeking: "peek",
+  lovesick: "love",
+  ducking: "inside",
+  listening: "inside",
+  corking: "inside",
+  spouting: "inside",
+  bursting: "tick",
+  ticking: "tick",
+  striking: "strike",
+  tearing: "tearoff",
+  rising: "fly",
+  hovering: "fly",
+  humming: "hum",
+  ramming: "ram",
+  stuck: "stuck",
+  centering: "fly",
+  chiming: "chime",
+  boarding: "fly",
+  riding: "ride",
+  dizzy: "dizzy",
+  falling: "fall",
+  feigning: "lie",
+  exposed: "twitch",
+  waking: "wake",
+};
 
 /** The splinters of a dead ant, in the colors of its body. They fall. The other kinds change only some values. */
 const SPLINTERS: Burst = {
@@ -2286,6 +2324,57 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
         new Color("#ff2e88"),
       ],
     },
+  },
+  // The Deathwatch. `deathwatch-view.ts` draws its barrel, its clock and its pendulum.
+  deathwatch: {
+    figure: deathwatch,
+    motion: (boss) =>
+      boss.state === "raging" && boss.barrel !== null ? "inside" : DEATHWATCH_MOTIONS[boss.state],
+    attackMotions: deathwatch.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      wear: boss.state === "raging" ? boss.phase - 2 : boss.phase - 1,
+      ripe: clockTremble(boss),
+      ...bossInput(boss),
+    }),
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    // Splinters of oak, its checkered hairs and pieces of its hood.
+    splinters: {
+      ...SPLINTERS,
+      count: 56,
+      size: 11,
+      fastest: 700,
+      seconds: 1.1,
+      colors: [
+        new Color("#c79a66"),
+        new Color("#6d4630"),
+        new Color("#cbbd98"),
+        new Color("#57372a"),
+        new Color("#a9b4bd"),
+      ],
+    },
+  },
+  // Its barrel, the hands of its clock, its cork and its pendulum: painted pictures of `deathwatch-view.ts`.
+  deathwatchpart: {
+    figure: deathwatchPart,
+    motion: () => "rest",
+    attackMotions: ["rest"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 12,
+      size: 7,
+      colors: [new Color("#d9b98a"), new Color("#b08a5c")],
+    },
+    ownView: true,
   },
   // The head of the Master Builder. `caddis-view.ts` draws its house, its soft body and all its things.
   caddis: {

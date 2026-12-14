@@ -1,4 +1,5 @@
 import {
+  DoubleSide,
   DynamicDrawUsage,
   InstancedBufferAttribute,
   InstancedMesh,
@@ -130,6 +131,8 @@ export function createSpriteBatch({
     fragmentShader: FRAGMENT,
     transparent: true,
     depthWrite: false,
+    // A picture with a negative width is the mirror picture.
+    side: DoubleSide,
     blending: light ? AdditiveBlending : NormalBlending,
     uniforms: { sheet: { value: sheet }, frames: { value: frames }, gloss: { value: gloss } },
   });

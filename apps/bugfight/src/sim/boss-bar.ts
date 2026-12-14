@@ -10,6 +10,7 @@ import { giantMosquitoCry } from "./giantmosquito.ts";
 import { waspQueenCry } from "./waspqueen.ts";
 import { centipedeCry } from "./centipede.ts";
 import { caddisCry } from "./caddis.ts";
+import { deathwatchCry } from "./deathwatch.ts";
 import { harvestmanCry } from "./harvestman.ts";
 import { flylordCry } from "./flylord.ts";
 import { ironCry } from "./ironwoodlouse.ts";
@@ -97,6 +98,8 @@ export function cryLengthOf(boss: Boss): number | null {
       return roachKingCry(boss);
     case "caddis":
       return caddisCry(boss);
+    case "deathwatch":
+      return deathwatchCry(boss);
     case "dragonfly":
       return dragonflyCry(boss);
     case "giantmosquito":

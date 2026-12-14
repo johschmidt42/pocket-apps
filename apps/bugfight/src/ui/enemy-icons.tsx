@@ -2400,6 +2400,42 @@ const giantCentipede = (
   </>
 );
 
+/** The Deathwatch: an angry face in a monk's hood looks out of the face of a clock with two hands and nails. */
+const deathwatch = (
+  <>
+    <circle cx="20" cy="19" r="17" fill="#5d6670" stroke={OUTLINE} strokeWidth="1.6" />
+    <circle cx="20" cy="19" r="14.4" fill="#b98a56" stroke={OUTLINE} strokeWidth="1" />
+    {Array.from({ length: 12 }, (_, hour) => (hour * Math.PI) / 6).map((angle) => (
+      <circle
+        key={angle}
+        cx={20 + Math.sin(angle) * 12}
+        cy={19 - Math.cos(angle) * 12}
+        r="1.1"
+        fill="#dfe6ea"
+        stroke={OUTLINE}
+        strokeWidth="0.6"
+      />
+    ))}
+    {limb("M20 19 L30.4 7.6", "#4a2d20", 2)}
+    {limb("M20 19 L10.6 12.4", "#4a2d20", 2)}
+    <path
+      d="M8.6 34.6 C7.6 21 12.4 13.4 20 12 C27.6 13.4 32.4 21 31.4 34.6 Z"
+      fill="#57372a"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    <ellipse cx="20" cy="27.2" rx="8.6" ry="8.8" fill="#8a6148" stroke={OUTLINE} strokeWidth="1" />
+    <ellipse cx="20" cy="28.4" rx="7" ry="7.2" fill="#2a1914" />
+    {both(
+      <>
+        {eye(16.8, 27.8, 2.3)}
+        {brow("M13.2 23.8 L18.8 26")}
+      </>,
+    )}
+    {limb("M10 35.4 L30 35.4", "#bdb29a", 1.6)}
+  </>
+);
+
 /** The Master Builder: an angry brown head with gray brows looks out of its house of stones, a button and a shell. */
 const caddis = (
   <>
@@ -2786,6 +2822,7 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   antqueen: antQueen,
   centipede: giantCentipede,
   harvestman,
+  deathwatch,
   caddis,
   stagbeetle: stagBeetle,
   ironwoodlouse: ironWoodlouse,

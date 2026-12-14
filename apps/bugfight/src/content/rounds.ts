@@ -445,6 +445,8 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     caddisParts: wave.caddisParts,
     caddisThings: wave.caddisThings,
     caddisNets: wave.caddisNets,
+    deathwatch: wave.deathwatch,
+    deathwatchParts: wave.deathwatchParts,
     waspQueen: wave.waspQueen,
     paperWalls: wave.paperWalls,
     waspGuards: wave.waspGuards,

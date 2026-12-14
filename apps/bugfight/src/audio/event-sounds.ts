@@ -1,3 +1,4 @@
+import type { LumpSize } from "../content/coal.ts";
 import type { Trick } from "../content/campaign.ts";
 import type { DropKind } from "../content/drops.ts";
 import type { KernelSize } from "../content/popcorn.ts";
@@ -373,6 +374,27 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "harvestman-break": "harvestmanBreak",
   "harvestman-twitch": "harvestmanTwitch",
   // The Master Builder: each of its moments has its own sound.
+  // The Deathwatch: its knocks, its barrel, its clock and its pendulum.
+  "deathwatch-knock": "flylordKnock",
+  "deathwatch-answer": "glowwormCall",
+  "deathwatch-out": "branchBreak",
+  "deathwatch-spit": "caddisKick",
+  "deathwatch-stave": "caddisOff",
+  "deathwatch-cork": "corkPop",
+  "deathwatch-bounce": "caddisBounce",
+  "deathwatch-spout": "spoutLarge",
+  "deathwatch-burst": "caddisBurst",
+  "deathwatch-thud": "seedSlam",
+  "deathwatch-tick": "louseTick",
+  "deathwatch-strike": "stagStamp",
+  "deathwatch-tear": "caddisBurst",
+  "deathwatch-ram": "beetleRam",
+  "deathwatch-crash": "stagStuck",
+  "deathwatch-swing": "caddisSweep",
+  "deathwatch-chime": "harvestmanStamp",
+  "deathwatch-dead": "harvestmanPlunge",
+  "deathwatch-twitch": "harvestmanTwitch",
+  "deathwatch-wake": "harvestmanWake",
   "caddis-peek": "caddisPeek",
   "caddis-clack": "caddisClack",
   "caddis-off": "caddisOff",
@@ -546,6 +568,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   earwig: "shell",
   centipedesegment: "shell",
   harvestmanfoot: "shell",
+  deathwatchpart: "shell",
   roachking: "shell",
   roachkinghead: "shell",
   caddispart: "shell",
@@ -745,6 +768,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   stagbeetle: "stagDeath",
   waspqueen: "waspQueenDeath",
   caddis: "caddisDeath",
+  deathwatch: "stagDeath",
   giantmosquito: "giantMosquitoDeath",
   centipede: "centipedeDeath",
   harvestman: "harvestmanDeath",
@@ -763,6 +787,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   centipede: "centipedeRoar",
   harvestman: "harvestmanRoar",
   caddis: "caddisRoar",
+  deathwatch: "caddisRoar",
   flylord: "flylordRoar",
   stagbeetle: "stagRoar",
   waspqueen: "waspQueenRoar",
@@ -782,6 +807,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   centipede: "centipedeRage",
   harvestman: "harvestmanRage",
   caddis: "caddisRage",
+  deathwatch: "caddisRage",
   flylord: "flylordRage",
   stagbeetle: "stagRage",
   waspqueen: "waspQueenRage",
@@ -816,9 +842,11 @@ const POPS: Record<KernelSize, SoundName> = {
   giant: "kernelPopGiant",
 };
 
-/** The fall of a small lump of coal and of the giant block out of the chute. */
-const LUMP_TIPS: Record<"small" | "block", SoundName> = {
+/** The fall of each size of lump of coal out of the chute. Many small lumps rain at the same time: they only knock. */
+const LUMP_TIPS: Record<LumpSize, SoundName> = {
   small: "coalBounce",
+  middle: "coalTip",
+  big: "coalTip",
   block: "coalTipBlock",
 };
 
@@ -890,9 +918,9 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "finale-tick") return finaleTickOf(event.left);
   if (event.type === "kernel-pop") return POPS[event.size];
-  // Many small lumps rain at the same time: they only knock on the floor.
-  if (event.type === "lump-tip" && event.size !== "big") return LUMP_TIPS[event.size];
-  if (event.type === "lump-break" && event.size !== "small") return "coalBreakBig";
+  if (event.type === "lump-tip") return LUMP_TIPS[event.size];
+  if (event.type === "lump-break" && (event.size === "big" || event.size === "block"))
+    return "coalBreakBig";
   // Some lumps rolled past Seven: a calmer sound.
   if (event.type === "load-done" && !event.perfect) return "pictureCleared";
   if (event.type === "plant-broken") return toneOf(event.row);

@@ -103,6 +103,8 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   pantry: { x: 46, y: 15, place: "top-[15cqw] left-[46cqw]", size: "step" },
   mousetraps: { x: 61, y: 17.5, place: "top-[17.5cqw] left-[61cqw]", size: "step" },
   "wine-cellar": { x: 74.5, y: 15.5, place: "top-[15.5cqw] left-[74.5cqw]", size: "step" },
+  deathwatch: { x: 86, y: 23, place: "top-[23cqw] left-[86cqw]", size: "mini" },
+  "deathwatch-workshop": { x: 77, y: 25.5, place: "top-[25.5cqw] left-[77cqw]", size: "step" },
   "coal-cellar": { x: 62, y: 24.5, place: "top-[24.5cqw] left-[62cqw]", size: "step" },
   "coal-chute": { x: 47, y: 26, place: "top-[26cqw] left-[47cqw]", size: "step" },
   "boiler-room": { x: 31, y: 24.5, place: "top-[24.5cqw] left-[31cqw]", size: "step" },

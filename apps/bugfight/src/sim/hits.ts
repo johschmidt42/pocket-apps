@@ -38,6 +38,7 @@ import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
 import { centipedeStrikes } from "./centipede.ts";
 import { flylordStrikes } from "./flylord.ts";
+import { strikesHurt } from "./deathwatch-clock.ts";
 import { roachKingStrikes } from "./roachking.ts";
 import { ringsHurt } from "./year-rings.ts";
 import { cellsHurt } from "./comb-cells.ts";
@@ -542,11 +543,13 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const dust = dustHurts(state);
   // The giant mosquito: a stab of her needle, a ring of her whine or one of her legs.
   const needle = mosquitoStrikes(state);
+  // The Deathwatch: a ring of shock of its clock.
+  const strikes = strikesHurt(state);
   // The Iron Woodlouse: a brick of the vault, or the burning track of its wheel.
   const iron = ironStrikes(state);
   // The Cockroach King: his antenna, his bones and potatoes, or the steam of his pipes.
   const whip = roachKingStrikes(state);
-  const bosses = antlers || claws || belly || cells || needle || iron || whip;
+  const bosses = antlers || claws || belly || cells || needle || strikes || iron || whip;
   // The hazard levels: the fly swatter, the tongue of the frog, the lightning between the cattails, and the last
   // water pearl that burst.
   const hazard =

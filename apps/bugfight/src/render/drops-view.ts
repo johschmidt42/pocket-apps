@@ -76,6 +76,11 @@ const SHARD_METAL = "#39e3d0";
 /** The colors of a grain of gravel of the Master Builder: a gray stone in the pink of the shots of the enemies. */
 const GRAVEL_STONE = "#8f8676";
 const GRAVEL_LIGHT = "#d3c9b2";
+/** The colors of a splinter of oak and of the wine of the Deathwatch, in the pink of the shots of the enemies. */
+const SPLINTER_OAK = "#d0a063";
+const SPLINTER_LIGHT = "#fbe6bf";
+const WINE_BODY = "#6d1022";
+const WINE_SHINE = "#ffb9c2";
 
 /** The colors of a needle of rust of the Iron Woodlouse. Around it is the pink of the shots of the enemies. */
 const RUST_BODY = "#8c3a16";
@@ -94,7 +99,8 @@ const RAIN_LOOK_SIZE = 1.25;
  * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop, the teardrop of honey, the grain of the
  * seed cracker, the drop of sap of the stag beetle, the spine of the giant centipede, the shining splinter of a
  * cuckoo wasp, the cream of the Lord of the Flies, the water and the petals of the Emperor Dragonfly, the needles
- * and the midges of the giant mosquito, and the gravel of the Master Builder. A drop shows one of them.
+ * and the midges of the giant mosquito, the gravel of the Master Builder, and the splinters and the wine of the
+ * Deathwatch. A drop shows one of them.
  */
 type DropPicture = {
   group: Group;
@@ -108,6 +114,8 @@ type DropPicture = {
   shard: Group;
   cream: Group;
   gravel: Group;
+  splinter: Group;
+  wine: Group;
   rust: Group;
   jet: Group;
   petal: Group;
@@ -162,6 +170,10 @@ export function createDropsView(): DropsView {
   const midgeBody = new MeshBasicMaterial({ color: "#1c1626" });
   const gravelStone = new MeshBasicMaterial({ color: GRAVEL_STONE });
   const gravelLight = new MeshBasicMaterial({ color: GRAVEL_LIGHT });
+  const splinterOak = new MeshBasicMaterial({ color: SPLINTER_OAK });
+  const splinterLight = new MeshBasicMaterial({ color: SPLINTER_LIGHT });
+  const wineBody = new MeshBasicMaterial({ color: WINE_BODY });
+  const wineShine = new MeshBasicMaterial({ color: WINE_SHINE });
   const rustBody = new MeshBasicMaterial({ color: RUST_BODY });
   const rustLight = new MeshBasicMaterial({ color: RUST_LIGHT });
   const spineRoot = new MeshBasicMaterial({ color: SPINE_ROOT });
@@ -401,6 +413,53 @@ export function createDropsView(): DropsView {
     return drop;
   };
 
+  /** A splinter of oak: a spear with a broken end, in a thick pink rim and a pink glow. Its point is in front. */
+  const createSplinter = (): Group => {
+    const drop = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.set(2.9, 4, 1);
+    halo.position.z = -3;
+    const spear = (material: MeshBasicMaterial, wide: number, long: number, z: number) => {
+      const front = new Mesh(tip, material);
+      front.scale.set(wide, long, wide);
+      front.rotation.z = Math.PI;
+      front.position.set(0, -TIP.middle * long * 0.8, z);
+      const end = new Mesh(ball, material);
+      end.scale.set(wide * 0.72, long * 0.95, 0.5);
+      end.position.set(0, long * 0.45, z);
+      const barb = new Mesh(ball, material);
+      barb.scale.set(wide * 0.3, long * 0.5, 0.4);
+      barb.position.set(wide * 0.5, long * 1.05, z);
+      barb.rotation.z = -0.35;
+      drop.add(front, end, barb);
+    };
+    spear(pink, 1.05, 1.36, -2);
+    spear(splinterOak, 0.62, 1.08, 0);
+    const light = new Mesh(ball, splinterLight);
+    light.scale.set(0.13, 1.1, 0.3);
+    light.position.set(-0.18, 0.1, 1.2);
+    drop.add(halo, light);
+    return drop;
+  };
+
+  /** A drop of wine: dark red with a bright shine, in a pink rim and a pink glow. */
+  const createWine = (): Group => {
+    const drop = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.setScalar(3.1);
+    halo.position.z = -3;
+    const outline = new Mesh(ball, pink);
+    outline.scale.set(1.24, 1.5, 1);
+    outline.position.z = -2;
+    const body = new Mesh(ball, wineBody);
+    body.scale.set(0.92, 1.16, 1);
+    const gleam = new Mesh(ball, wineShine);
+    gleam.scale.set(0.26, 0.42, 0.2);
+    gleam.position.set(-0.32, 0.2, 1.2);
+    drop.add(halo, outline, body, gleam);
+    return drop;
+  };
+
   /** A drop of the jet of the dragonfly larva: hard, light water with a tail, in a thick pink rim and a pink glow. */
   const createJet = (): Group => {
     const jet = new Group();
@@ -513,6 +572,8 @@ export function createDropsView(): DropsView {
     const shard = createShard();
     const cream = createCream();
     const gravel = createGravel();
+    const splinter = createSplinter();
+    const wine = createWine();
     const rust = createRust();
     const jet = createJet();
     const petal = createPetal();
@@ -529,6 +590,8 @@ export function createDropsView(): DropsView {
       shard,
       cream,
       gravel,
+      splinter,
+      wine,
       rust,
       jet,
       petal,
@@ -563,6 +626,8 @@ export function createDropsView(): DropsView {
         picture.shard.visible = drop.look === "shard";
         picture.cream.visible = drop.look === "cream";
         picture.gravel.visible = drop.look === "gravel";
+        picture.splinter.visible = drop.look === "splinter";
+        picture.wine.visible = drop.look === "wine";
         picture.rust.visible = drop.look === "rust";
         picture.jet.visible = drop.look === "jet";
         picture.petal.visible = drop.look === "petal";
@@ -607,6 +672,10 @@ export function createDropsView(): DropsView {
         midgeBody,
         gravelStone,
         gravelLight,
+        splinterOak,
+        splinterLight,
+        wineBody,
+        wineShine,
         rustBody,
         rustLight,
       ])

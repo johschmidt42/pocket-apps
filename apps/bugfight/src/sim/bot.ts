@@ -12,6 +12,7 @@ import { dancerZones } from "./bot-dancers.ts";
 import { lightfolkZones } from "./bot-lightfolk.ts";
 import { dodgeWave, swimmerZones } from "./bot-swimmers.ts";
 import { fightCaddis } from "./bot-caddis.ts";
+import { fightDeathwatch } from "./bot-deathwatch.ts";
 import { dodgeRope, loopZones } from "./bot-longlegs.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightDragonfly } from "./bot-dragonfly.ts";
@@ -307,6 +308,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The Master Builder: under a hole of its house, off its ways and its things.
     const fromCaddis = fightCaddis(state);
     if (fromCaddis !== undefined) ({ x: wantX, y: wantY } = fromCaddis);
+    // The Deathwatch: under its head, between the hands of its clock, through the gaps of its strikes, off its pendulum.
+    const fromDeathwatch = fightDeathwatch(state);
+    if (fromDeathwatch !== undefined) ({ x: wantX, y: wantY } = fromDeathwatch);
     // The Emperor Dragonfly: off the line of its arm, out of the boiling water, off the line of its flight.
     const fromDragonfly = fightDragonfly(state, { x: wantX, y: wantY });
     if (fromDragonfly !== undefined) ({ x: wantX, y: wantY } = fromDragonfly);
@@ -378,6 +382,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
         fromCoal?.fire ??
         fromRoach?.fire ??
         fromCaddis?.fire ??
+        fromDeathwatch?.fire ??
         fromWaspQueen?.fire ??
         fromIron?.fire ??
         ((aimed && !resting) || emptying),
