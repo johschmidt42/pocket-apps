@@ -2295,6 +2295,58 @@ const stagBeetle = (
 );
 
 /**
+ * The Iron Woodlouse: a huge old knight of steel with rust at the edges of its plates, a crack, two long antennas, and small
+ * wise eyes under white brows.
+ */
+const ironWoodlouse = (
+  <>
+    {both(
+      <>
+        {limb("M9 15 L3.6 12.6 M7.6 20 L2 19.4 M7.6 25 L2 26 M9 30 L3.6 33", "#46566e", 1.9)}
+        {limb("M16 6.6 L11.6 1.8 L6 3.4", "#46566e", 1.4)}
+        {limb("M18.4 5 L17 1.6", "#46566e", 1.1)}
+      </>,
+    )}
+    <ellipse cx="20" cy="22.6" rx="14" ry="16" fill="#ffb493" stroke={OUTLINE} strokeWidth="1.8" />
+    <g fill="#7d97b4" stroke={OUTLINE} strokeWidth="0.9" strokeLinejoin="round">
+      <path d="M10 15 Q20 8.6 30 15 L29.6 18.6 Q20 13.4 10.4 18.6 Z" />
+      <path d="M7.2 20 Q20 12.8 32.8 20 L32.8 23.6 Q20 17.6 7.2 23.6 Z" />
+      <path d="M6.6 25 Q20 18 33.4 25 L32.8 28.6 Q20 22.8 7.2 28.6 Z" />
+      <path d="M8 30 Q20 23.6 32 30 L30.4 33.2 Q20 28 9.6 33.2 Z" />
+      <path d="M11.4 34.4 Q20 29.4 28.6 34.4 L25 37.4 Q20 34.6 15 37.4 Z" />
+    </g>
+    <path
+      d="M9 18 Q10 17.4 12 17 M30.6 23 Q29 21.6 27 21 M8.4 28 Q10 27 13 26.4 M29.4 32.4 Q27 30.8 25 30.4"
+      fill="none"
+      stroke="#c4672f"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+    <path d="M22 19.6 L24 21.6 L22.6 23.4 L25 26" fill="none" stroke="#1c2638" strokeWidth="1" />
+    <path
+      d="M14 14.4 Q12.6 22 14.4 31"
+      fill="none"
+      stroke="#e6f2fb"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    <ellipse cx="20" cy="8.8" rx="7.6" ry="4.8" fill="#7d97b4" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(
+      <>
+        {eye(16.6, 9, 2.1)}
+        <path
+          d="M13 5.8 L18.6 6.8"
+          stroke="#f0f5fa"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          fill="none"
+        />
+      </>,
+    )}
+  </>
+);
+
+/**
  * The giant centipede: its round red-brown head with the angry eyes, two long feelers, its poison claws with pink drops,
  * and its body of plates with many orange legs that winds away behind it.
  */
@@ -2698,6 +2750,63 @@ const waspQueen = (
   </>
 );
 
+/**
+ * The Cockroach King: a flat face with a moustache and angry brows, two very long antennas, a crown of a silver crown cork,
+ * and the blue bag of chips as his cloak.
+ */
+const roachKing = (
+  <>
+    {both(
+      <path
+        d="M16.5 12 Q9 1 2 6 Q-1 12 5 17"
+        fill="none"
+        stroke="#7a3c1f"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />,
+    )}
+    <path
+      d="M11 20 Q3 28 3.5 38 L8 35.6 L12 38.6 L16 35.6 L20 38.8 L24 35.6 L28 38.6 L32 35.6 L36.5 38 Q37 28 29 20 Z"
+      fill="#2c62b8"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M12 24 Q8 29 8 34 M28 24 Q32 29 32 34"
+      fill="none"
+      stroke="#8fc0f2"
+      strokeWidth="1.2"
+    />
+    <ellipse cx="20" cy="31" rx="6.4" ry="4" fill="#c23a30" stroke="#eef2f6" strokeWidth="1.1" />
+    <ellipse cx="20" cy="31.2" rx="3" ry="1.8" fill="#dcb274" />
+    <path
+      d="M9 18 Q9 10.5 20 10.5 Q31 10.5 31 18 Q30 25.5 20 26.6 Q10 25.5 9 18 Z"
+      fill="#b9632f"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    <path
+      d="M11.4 11.6 L10.4 4 L13.8 6.4 L16 2.6 L18.6 5.6 L21.4 2.2 L23.8 5.6 L26.6 3 L29.8 4.6 L28.6 11.6 Q20 14.4 11.4 11.6 Z"
+      fill="#b9c4cc"
+      stroke={OUTLINE}
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+    />
+    <path d="M12 9.6 Q20 12.4 28.4 9.6" fill="none" stroke="#c23a30" strokeWidth="1.5" />
+    {both(
+      <>
+        {eye(15.8, 17, 2.8)}
+        {brow("M12 13.4 L18.4 15.4")}
+        <path
+          d="M19.6 21 Q15 19.8 12 23.6 Q9.4 24.4 8 22.4 Q9 27 13.6 26 Q17.6 25 19.6 22.8 Z"
+          fill="#2a120c"
+        />
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
@@ -2710,7 +2819,9 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   deathwatch,
   caddis,
   stagbeetle: stagBeetle,
+  ironwoodlouse: ironWoodlouse,
   flylord,
+  roachking: roachKing,
   waspqueen: waspQueen,
   dragonfly,
   giantmosquito: giantMosquito,

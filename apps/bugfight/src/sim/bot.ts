@@ -17,12 +17,14 @@ import { dodgeRope, loopZones } from "./bot-longlegs.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightDragonfly } from "./bot-dragonfly.ts";
 import { fightFlylord } from "./bot-flylord.ts";
+import { fightRoachKing } from "./bot-roachking.ts";
 import { fightStag } from "./bot-stag.ts";
 import { createBottlePilot } from "./bot-bottles.ts";
 import { fightWeather } from "./bot-weather.ts";
 import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
 import { playPearl } from "./bot-pearl.ts";
 import { fightWaspQueen } from "./bot-waspqueen.ts";
+import { createIronPilot } from "./bot-ironwoodlouse.ts";
 import { createMosquitoPilot } from "./bot-giantmosquito.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
@@ -115,6 +117,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
   let rocketTicks = 0;
   const throughBottles = createBottlePilot();
   const aroundMosquito = createMosquitoPilot();
+  const aroundIron = createIronPilot();
   return (state) => {
     const { player } = state;
     own ??= player.weapon;
@@ -274,6 +277,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const fromMosquito = aroundMosquito(state, { x: targetX, y: height });
     if (fromMosquito !== undefined) ({ x: wantX, y: wantY } = fromMosquito);
 
+    // The Iron Woodlouse: off the ways of its ball, its discs and its bricks, under the plate that it can hurt best.
+    const fromIron = aroundIron(state);
+    if (fromIron !== undefined) ({ x: wantX, y: wantY } = fromIron);
+
     // The giant centipede: out of its ring, off its way and its body, under its head.
     const fromCentipede = fightCentipede(state);
     if (fromCentipede !== undefined) ({ x: wantX, y: wantY } = fromCentipede);
@@ -290,6 +297,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The Lord of the Flies: out of his marks and off his ways.
     const fromFlylord = fightFlylord(state, { x: wantX, y: wantY });
     if (fromFlylord !== undefined) ({ x: wantX, y: wantY } = fromFlylord);
+    // The Cockroach King: off the way of his antenna, his body and his steam, under his head or his belly, and at the switch.
+    const fromRoach = fightRoachKing(state);
+    if (fromRoach !== undefined) ({ x: wantX, y: wantY } = fromRoach);
     // The Master Builder: under a hole of its house, off its ways and its things.
     const fromCaddis = fightCaddis(state);
     if (fromCaddis !== undefined) ({ x: wantX, y: wantY } = fromCaddis);
@@ -360,9 +370,11 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       moveY: dy * part,
       fire:
         fromPearl?.fire ??
+        fromRoach?.fire ??
         fromCaddis?.fire ??
         fromDeathwatch?.fire ??
         fromWaspQueen?.fire ??
+        fromIron?.fire ??
         ((aimed && !resting) || emptying),
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
       // In a lesson, the bot fires its special shot when the group floats at its places.

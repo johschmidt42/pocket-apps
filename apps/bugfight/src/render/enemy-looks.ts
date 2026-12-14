@@ -64,10 +64,25 @@ import { leafBlade } from "../models/leafblade.ts";
 import { bulletAnt } from "../models/bulletant.ts";
 import { stagBeetle } from "../models/stagbeetle.ts";
 import { stagBranch } from "../models/stagbranch.ts";
+import { IRON_DEATH_SECONDS, ironWoodlouse } from "../models/ironwoodlouse.ts";
+import { ironPart } from "../models/ironpart.ts";
+import {
+  cracksOf,
+  isBare,
+  isIronBall,
+  isIronOpen,
+  isSoftPlate,
+  softness,
+} from "../sim/iron-armor.ts";
 import { flylord } from "../models/flylord.ts";
+import { roachKing } from "../models/roachking.ts";
+import { roachKingHead } from "../models/roachkinghead.ts";
 import { courtier } from "../models/courtier.ts";
 import { pupa } from "../models/pupa.ts";
 import { FLYLORD } from "../content/flylord.ts";
+import { ROACH_KING } from "../content/roachking.ts";
+import { peekPart } from "../sim/roachking-court.ts";
+import { confusionPart } from "../sim/roachkinghead.ts";
 import { chokePart, flopHeight } from "../sim/flylord.ts";
 import { dragonfly, DRAGONFLY_DEATH_SECONDS } from "../models/dragonfly.ts";
 import { isLarva } from "../sim/dragonfly-body.ts";
@@ -200,6 +215,9 @@ export type KindInput = Pick<
   | "fat"
   | "sick"
   | "stolen"
+  | "iron"
+  | "shades"
+  | "tilt"
 >;
 
 /**
@@ -315,6 +333,9 @@ function bossInput(boss: Boss): { hurt: number; blocked: number; mad: number } {
     mad: isDesperate(boss) ? 1 : 0,
   };
 }
+
+/** In a leap, the Iron Woodlouse looks larger by this part at its highest place: it is near the camera. */
+const IRON_HIGH = 0.35;
 
 /** The motion for each state of the sim, as a function. The compiler shows a state that has no motion. */
 function byState<S extends string>(motions: Record<S, string>): (enemy: { state: S }) => string {
@@ -1390,9 +1411,16 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       shivering: "shiver",
       rushing: "rush",
       headless: "headless",
+      peeking: "feel",
+      marching: "run",
+      fetching: "run",
+      pulling: "panic",
+      leaving: "panic",
     }),
     attackMotions: ["shiver", "rush", "headless", "squeeze"],
-    input: null,
+    input: (roach) => ({ shades: roach.duty === "servant" }),
+    // One of the court that looks out of its pipe: only its antennas and its head show.
+    size: (roach) => (roach.duty === "file" ? 0.45 + 0.55 * peekPart(roach) ** 2 : 1),
     seenFromAbove: (roach) => ({ front: roach, atOnce: true }),
     carrier: null,
     lantern: null,
@@ -2409,6 +2437,93 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ],
     },
   },
+  // The second mini boss of chapter 5. In phase 2 this is his body: the crown sits on his neck. In phase 3 his head is on the
+  // wrong way round. His long antennas are in `roachking-feelers.ts`.
+  roachking: {
+    figure: roachKing,
+    motion: byState({
+      waiting: "sleep",
+      entering: "sleep",
+      noticing: "wake",
+      rising: "strut",
+      roaring: "roar",
+      raging: "rage",
+      strutting: "strut",
+      winding: "lift",
+      whipping: "whip",
+      tangled: "tangled",
+      rummaging: "rummage",
+      throwing: "throw",
+      commanding: "command",
+      stamping: "stamp",
+      cowering: "cower",
+      pawing: "paw",
+      charging: "run",
+      dizzy: "dizzy",
+      idling: "scratch",
+      spreading: "spread",
+      fluttering: "flutter",
+      upended: "upended",
+      returning: "strut",
+    }),
+    attackMotions: roachKing.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      follower: boss.beheaded,
+      tilt: boss.side,
+      // He loses his cloak when his head comes back.
+      wear: boss.phase === 3 && !boss.beheaded ? 1 : (boss.phase - 1) / 3,
+      ...bossInput(boss),
+    }),
+    size: (boss) => 1 - ROACH_KING.entrance.sitting * (1 - boss.up),
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: boss.state === "charging" || boss.state === "fluttering",
+    }),
+    carrier: null,
+    lantern: null,
+    // Pieces of his brown shell, of his blue bag and of his silver crown.
+    splinters: {
+      ...SPLINTERS,
+      count: 46,
+      size: 11,
+      fastest: 700,
+      seconds: 1.1,
+      colors: [
+        new Color("#8a4322"),
+        new Color("#3a1a12"),
+        new Color("#e2955a"),
+        new Color("#2c62b8"),
+        new Color("#b9c4cc"),
+      ],
+    },
+  },
+  // His head in phase 2: it stands on its antennas and always looks down the screen, so that the player can read its face.
+  roachkinghead: {
+    figure: roachKingHead,
+    motion: byState({
+      waiting: "stand",
+      popping: "pop",
+      standing: "stand",
+      hopping: "hop",
+      pointing: "point",
+      confused: "confused",
+      blinded: "blinded",
+      cursing: "curse",
+      returning: "pop",
+    }),
+    attackMotions: roachKingHead.motions.map((motion) => motion.name),
+    input: (head) => ({ sick: confusionPart(head) }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      size: 8,
+      colors: [new Color("#b9632f"), new Color("#e2955a"), new Color("#26100b")],
+    },
+  },
   // The columns of its house, its soft body, its things and its nets: painted pictures of `caddis-view.ts`.
   caddispart: {
     figure: caddisPart,
@@ -2478,6 +2593,110 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     },
   },
   // A piece of bark that the stag beetle throws: it turns along its spin, and it bursts into splinters of wood.
+  // The boss of chapter 5. The player sees it from above, and broadside: its head is to the left or to the right. As a ball it
+  // has no head: then it stands upright, and only its skin turns.
+  ironwoodlouse: {
+    figure: ironWoodlouse,
+    motion: byState({
+      waiting: "ball",
+      entering: "ball",
+      noticing: "notice",
+      rising: "walk",
+      roaring: "roar",
+      raging: "roar",
+      walking: "walk",
+      turning: "turn",
+      curling: "curl",
+      winding: "ball",
+      rolling: "ball",
+      homing: "ball",
+      dizzy: "dizzy",
+      unrolling: "curl",
+      rearing: "rear",
+      slamming: "slam",
+      shaking: "brace",
+      spiking: "spike",
+      bracing: "brace",
+      throwing: "walk",
+      spreading: "wall",
+      pushing: "wall",
+      retreating: "wall",
+      straining: "moult",
+      leaping: "ball",
+      knocking: "knock",
+      bending: "walk",
+      drinking: "drink",
+      choking: "choke",
+      heating: "ball",
+      wheeling: "ball",
+      cooling: "dizzy",
+    }),
+    // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
+    attackMotions: ironWoodlouse.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      roll: anglesOf(boss.roll),
+      iron: {
+        curl: boss.curl,
+        bend: boss.bend,
+        spread: boss.spread,
+        open: isIronOpen(boss) ? 1 : 0,
+        heat: boss.heat,
+        plates: boss.plates.map((plate, index) => ({
+          cracks: cracksOf(plate),
+          bare: isBare(plate),
+          soft: isSoftPlate(boss, index) ? softness(boss) : 0,
+        })),
+      },
+      ...bossInput(boss),
+    }),
+    // In the air, it is near the camera.
+    size: (boss) => 1 + IRON_HIGH * boss.air,
+    seenFromAbove: (boss) => ({
+      // On its back it lies broadside at once, also while its sim still opens the ball.
+      front:
+        isIronBall(boss) && boss.state !== "dizzy" && boss.state !== "cooling"
+          ? { x: boss.x, y: boss.y, aimX: 0, aimY: 1 }
+          : { x: boss.x, y: boss.y, aimX: boss.aimX, aimY: boss.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    deathSeconds: IRON_DEATH_SECONDS,
+    // Pieces of steel and flakes of rust.
+    splinters: {
+      ...SPLINTERS,
+      count: 48,
+      size: 12,
+      fastest: 720,
+      seconds: 1.1,
+      colors: [
+        new Color("#7d97b4"),
+        new Color("#b9d0e4"),
+        new Color("#3c4a60"),
+        new Color("#c4672f"),
+      ],
+    },
+  },
+  ironpart: {
+    figure: ironPart,
+    motion: (part) =>
+      part.state === "flying" ? "fly" : part.plate === 0 ? "shellfront" : "shellback",
+    attackMotions: ["shellfront", "shellback"],
+    input: null,
+    seenFromAbove: (part) => ({
+      front: { x: part.x, y: part.y, aimX: Math.cos(part.spin), aimY: Math.sin(part.spin) },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 22,
+      size: 9,
+      colors: [new Color("#7d97b4"), new Color("#3c4a60"), new Color("#c4672f")],
+    },
+  },
   stagbranch: {
     figure: stagBranch,
     motion: byState({ flying: "fly" }),

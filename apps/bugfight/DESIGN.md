@@ -2923,6 +2923,165 @@ Three simple players show the limits (8 games with each gun):
 
 **Files.** `content/pearl.ts` (numbers and pictures), `sim/pearl.ts` (the level), `sim/pearl-physics.ts`, `sim/pearl-plants.ts`, `sim/dance-midges.ts`, `sim/bot-pearl.ts`, `models/waterpearl.ts`, `models/pondtile.ts`, `models/dancemidge.ts`, `render/pearl-view.ts`, `render/pearl-painter.ts`, `render/pearl-plant-painter.ts`, `render/pearl-effects.ts`, `render/sprites.ts`, `ui/pearl-sign.tsx` (the sign for the map). To play it: `?hazard=pearl&scene=pond&form=dusk&level=5&barrel=double&core=chili`, then "Free play" and "Fight". It has its own sounds.
 
+### The Iron Woodlouse, the boss of chapter 5 (2026-12-14)
+
+**The animal.** A woodlouse is a crustacean: it breathes with gills on its belly, so it needs water. A pill woodlouse rolls up into a perfect ball. It moults in two halves: the back half first, the front half some days later. The mothers carry their young in a pouch of water. A blue woodlouse is a sick one: it has a virus. This one is a legend: it is blue because it is made of iron. All parts of the fight come from this.
+
+**The idea.** You open a suit of armor. It does not ram (stag beetle), and it has no long body that one cuts (centipede). It walks broadside over Seven. Thus he sees its seven plates side by side, and he picks one with his place. Each hit wears the plate above him. After 330 points of damage, the plate breaks off and stays off: the player chooses where he opens the armor.
+
+**Its arena** is the round stone cover of the old well (the form "well" of the cellar) with its three lamps. The vault over it takes part: each time its weight lands, bricks fall.
+
+**Its entrance.** A heap of crates comes with the ground and stands on the cover. It rattles three times, stronger each time. Then an iron ball breaks through it, rolls down to the middle and stands. The ball unrolls, sees Seven, walks up to its line and cries out. Its cry starts after 9.6 s, with the time in which the ground comes. In a new try there are no crates, and it starts after 1.4 s.
+
+**The armor** (`sim/iron-armor.ts`):
+
+| What the hit finds                                                                                       | Part of the damage |
+| -------------------------------------------------------------------------------------------------------- | ------------------ |
+| A closed plate. From phase 2 on, the hit also wears the plate.                                           | 20 %               |
+| An open gap: it turns round, rears up, is dizzy, shoots rust, chokes or cools down, or a lamp dazzled it | 140 %              |
+| A bare place: the plate is broken, or it flies as a disc                                                 | 105 %              |
+| The soft half after the moult: fresh, and then less each second                                          | 120 to 45 %        |
+| The glowing iron                                                                                         | 60 %               |
+
+Chili and resin wear a plate 1.35 times as fast (heat makes the iron soft, and the resin tears off the rust). Each bomb finds the plate that is nearest to it, as a stone does. Gas hurts it only in an open gap, or after the third plate is gone. At least two plates always stay. When a lamp flares up near it, the light dazzles it: its gaps open for 1.3 s.
+
+**Its attacks.** No attack comes two times in a row.
+
+| Attack | Warning                                                                                      | Danger                                                                                                                      | The way out, and what it gives                                                                                                                      |
+| ------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Roll   | It rolls up, spins on the spot, scrapes sparks and draws back as a slingshot. No line shows. | The ball rolls at Seven and bounces off the walls as a billiard ball, 2 to 4 times. At each bounce, some bricks come loose. | Leave its way. Then it lies dizzy for 2.3 s with open gaps.                                                                                         |
+| Bank   | The same, but it looks at a wall.                                                            | It hits Seven after the bounce.                                                                                             | The same.                                                                                                                                           |
+| Slam   | It rears up. Its belly is bare.                                                              | 9 to 12 bricks fall out of the vault. Their shadows grow on the floor. One always falls on Seven.                           | Fly between two shadows: they are never nearer than 122 units.                                                                                      |
+| Discs  | It braces, and its plates lift.                                                              | 3 or 4 plates fly to Seven as discs and come back in a loop.                                                                | It is bare where a plate is away. A disc that Seven shoots down is lost for good.                                                                   |
+| Rust   | Its plates tremble, and rust trickles.                                                       | 3 or 4 rings of 40 needles of rust, each with 4 gaps.                                                                       | One gap is always near Seven. Its plates stay open the whole time.                                                                                  |
+| Wall   | Its plates stand up side by side as the shields of knights.                                  | The wall pushes down to Seven for 3.8 s. Needles fall out of the joints.                                                    | The safe place is under a plate, not under a joint. The needles stop at a place without a plate. A hit wears a plate of the wall 1.5 times as fast. |
+| Call   | It knocks on the open well.                                                                  | 8 small woodlice come out and roll up.                                                                                      | A stone sends one at its mother: this takes 170 hit points and opens its gaps.                                                                      |
+| Drink  | It turns its head to the water and bends down.                                               | After 2.8 s, one plate is whole again.                                                                                      | Its wet face is bare. 170 hit points of damage or a ball of its young make it choke: its gaps are open for 1.9 s.                                   |
+| Wheel  | It spins until its plates glow.                                                              | It runs 1.5 times around the arena as a burning wheel, into the middle and out again. Its track burns for a moment.         | Stay in the middle and follow the gap. At the two ends it gets slower and opens. Then it leaps over the well and cools down in steam for 2.3 s.     |
+
+**Its phases** (at 80, 60, 40 and 20 % of its hit points, each with its cry of rage and one new idea):
+
+1. The ball. Roll, bank and slam.
+2. The plates. Discs, rust and the wall. From now on, the plates wear and break. The vault crumbles: one brick falls on Seven each 3 s, and faster in each later phase.
+3. The moult. It strains, and the old shell of the back half slips off. This half is pale and soft. It gets dark and hard again in 12 s: this is the countdown that one sees. It holds its iron half over Seven, so he must fly out to the side. Then the front half moults. The old shells lie in the arena. They stop stones and needles, and the ball breaks them.
+4. The well. It leaps up and breaks through the cover. Cold mist rises. It walks behind the water now. This is the idea of the first level of the chapter again: the small woodlice are billiard balls, and they are the best weapon.
+5. Red hot. The wheel, and all earlier ideas in short form and faster.
+
+At the start of the phases 3 and 5, one drop falls for Seven. A new phase calls all discs back and stops all bricks in the air.
+
+**Its death.** The armor bursts plate by plate, in seven strokes. Then the last of it falls apart in a cloud of dust, and the pollen falls. What is left is a tiny, pale, embarrassed woodlouse. It looks around and runs away. There is no ball of fire as with other bosses: the player must see who was in the armor.
+
+**Rules that came out of the tests.**
+
+- The player must have a way to do damage for most of the time. A gap, a bare place or a soft half is there for 60 % of the time in phase 1 and for 85 to 96 % in the later phases. A test checks that it is more than 40 % in each phase.
+- One brick of the crumbling vault always falls on Seven: thus he never stands still for long, also in a quiet moment.
+- A slow turn to the goal shows the aim of the ball better than a line on the floor.
+- The glowing ball is red. The first one looked golden, and gold is only for pollen.
+- White flashes of hits on the large pale half hurt the eyes. They have 40 % of the strength now.
+- The last part of a flame does not burn Seven: it looks as if it is out.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 5, 7 spots, chili seeds step 1, times with the entrance and the first cry):
+
+| Barrel | Won    | Time         | Mean  | Spots left |
+| ------ | ------ | ------------ | ----- | ---------- |
+| single | 8 of 8 | 198 to 216 s | 207 s | 4 to 7     |
+| double | 8 of 8 | 149 to 162 s | 157 s | 4 to 7     |
+| long   | 8 of 8 | 150 to 164 s | 157 s | 5 to 6     |
+
+With the fire power 6, the single barrel won 8 of 8 in 175 to 186 s. A player who does nothing dies after about 56 s, and a player who only fires after about 55 s. Most hits on the bot come while it throws its discs. The bot (`sim/bot-ironwoodlouse.ts`) looks 0.48 s ahead and thinks again each 0.32 s.
+
+**The work for the computer.** All plates, the ball and the discs are painted one time. The pictures of the floor are painted when the boss comes. In a run of 40 s and in the starts of the phases 2 to 5, no frame was longer than 31 ms (the only ones over 28 ms came at the click on "Fight!" and one time at the break of the well).
+
+**Its sounds and its music** are still the ones of other bosses. The lists for its own ones are ready.
+
+**Files.** `content/ironwoodlouse.ts` (numbers), `sim/ironwoodlouse.ts` (entrance, attacks, phases), `sim/iron-armor.ts` (plates and gaps), `sim/iron-ways.ts` (ball and wheel), `sim/iron-parts.ts` (discs and old shells), `sim/iron-things.ts` (bricks, rust, flames), `sim/bot-ironwoodlouse.ts`, `models/ironwoodlouse.ts`, `models/ironpart.ts`, `render/iron-painter.ts` (its plates), `render/iron-marks-view.ts` and `render/iron-marks-painter.ts` (crates, cracks, well, flames), `render/iron-effects.ts`; the bricks are in `render/falls-view.ts`. The small woodlice are the ones of the waves (`sim/woodlice.ts`). To play it: `?boss=ironwoodlouse&scene=cellar&form=well`.
+
+### The Cockroach King, the second mini boss of chapter 5 (2026-12-14)
+
+**The animal.** A cockroach runs away from the light. Its antennas are longer than its body. It eats all leftovers: glue,
+soap, old beer. It squeezes through a gap of 3 mm. Without its head, it lives on for a week or more, because it breathes
+through holes in its sides. The head alone moves its antennas for some hours. All moves of the boss come from this.
+
+**The idea of the fight.** He loses his head, and both parts fight on. The second idea is the light switch: the cellar is
+his, the light is the player's.
+
+**The figure** (`models/roachking.ts`, `models/roachkinghead.ts`). A fat, vain cockroach, seen from above. He has a
+moustache and steep brows, a bent crown cork as his crown (dull silver, not golden) and a torn blue bag of chips as his
+cloak. His two long antennas are bands that the view computes in each picture (`render/roachking-feelers.ts`,
+`render/ribbons.ts`). In phase 3 the cloak is torn off, and his face looks over his back.
+
+**His hall** (`render/roachking-hall-view.ts`). It belongs to the boss, not to the scene: a big boiler at the top, hot pipes
+around the field with six holes for his court and ten valves, and one big lamp. It belongs to the form `boiler` of the
+cellar, and it comes in with the ground.
+
+**The light switch** (`sim/lamps.ts`, the new lamp kind `hall` with a `ball`). The hall is dark. The ball at the cord of the
+lamp shines golden when the switch is ready. A stone on it switches the big light on for at most 7.5 s:
+
+- The king covers his eyes and stops each attack. He takes 35 % more damage.
+- The small cockroaches run out of the field and hurt nobody.
+- In phase 2 the light blinds the head: the body runs against the boiler at once.
+- In phase 3 the king falls out of the air.
+- His own fish bone, which comes back to him in the light, hits him.
+- After 1.9 s a servant with sun glasses runs to the cord and switches the light off. Who shoots him has more light, until the next one comes. Then the switch rests for 6.5 s.
+
+**His entrance.** The light is on. He sleeps on the warm floor under his bag, and only his crown looks out. The servant
+switches the light off. He jerks awake, sees Seven, gets up and cries out. In a new try the light is off, and all is short.
+
+**His attacks.** An attack never comes two times in a row.
+
+| Attack            | Phase | Warning                                                                                     | Danger                                                                            | The way out                                                                           |
+| ----------------- | ----- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Whip              | 1, 3  | For 0.82 s, one antenna goes up, gets longer and turns pink. The next two: 0.52 s.          | It sweeps over one half of the field, at the side where Seven is. Three sweeps.   | Go to the other half. After that his antennas are in a knot for 1.9 s: a weak moment. |
+| Fish bones        | 1, 3  | He looks for something in his bag.                                                          | 3 bones fly in a loop through the place of Seven and come back to him.            | Leave the loop, and do not go back too early.                                         |
+| Moldy potatoes    | 1     | The same. A soft pink spot shows each next landing.                                         | 3 potatoes hop after Seven three times. Then they burst into 11 drops.            | Lead them away.                                                                       |
+| Parade            | 1, 2  | He points. Antennas and heads look out of the holes for 0.95 s.                             | Files of 5 small cockroaches run down the field. One file starts over Seven.      | Go between the files, or shoot a gap.                                                 |
+| Steam             | 1, 2  | He stamps. A valve hisses for 1.15 s, and thin wisps show the whole way.                    | 4 jets of steam from different sides for about 1 s.                               | Leave the wisps.                                                                      |
+| Run of the body   | 2     | For 1.15 s the head points at Seven with one antenna. A dark lane shows the first two ways. | The body runs five ways from edge to edge. The head swears at each second bounce. | Leave the lane. Or confuse the head (see below).                                      |
+| Curses            | 2     | A bubble with signs (lightning, spiral, star, skull) over the head.                         | 4 fans of 5 drops. Each second fan has its gap where Seven is.                    | Keep in motion in small steps.                                                        |
+| Staggering flight | 3     | He opens his wings for 0.95 s. His shadow with a pink rim flies 0.6 s before him.           | He flies in wild curves. Each second corner is at the place of Seven.             | Leave the shadow. He crashes and lies on his back for 2.3 s: a weak moment.           |
+| Stampede          | 3     | As the parade.                                                                              | Four rows run in from both sides, faster.                                         | The rows have gaps between them.                                                      |
+
+**His phases** (at 66 % and 33 % of his hit points, each with his cry of rage):
+
+1. The king with his antennas and his leftovers.
+2. With a plop, his head comes off. The body runs around without a plan, the crown on its neck. The head stands on its
+   antennas as on stilts, hops and swears. Both are targets, and they share one life. Much fire on the head while it points
+   confuses it. Then its order is wrong, the body runs against the boiler with a loud gong, and it is dizzy for 2.5 s. The boiler
+   keeps the dent. After a wrong order, the next one is right in any case.
+3. His head is back, but the wrong way round. He walks backwards, and his sweeps go from the middle to the side: the other way than
+   before. The boiler gets too hot: the pipes glow red, and a valve blows by itself each 2.3 s. A sure help drop comes at the start.
+
+**His death.** The light goes on and stays on. He bursts, and his crown falls down, rolls in a curve and lies still. Only the
+boss gives pollen: his court gives none.
+
+**Numbers** (`content/roachking.ts`): 6650 hit points. At other times he takes 80 % of the damage, in a weak moment 150 %.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 6, 7 spots, "pierce" and "chili" with 3 steps; about 11 s of the time are the entrance):
+
+| Barrel | Won    | Time        | Spots left        |
+| ------ | ------ | ----------- | ----------------- |
+| single | 8 of 8 | 96 to 110 s | 2 to 5 (avg. 3.5) |
+| double | 8 of 8 | 70 to 91 s  | 4 to 6 (avg. 4.9) |
+| long   | 8 of 8 | 72 to 84 s  | 4 to 7 (avg. 5.1) |
+
+A player who does nothing dies after about 34 s.
+
+**Rules that came out of the tests.**
+
+- The body without a head never bounces straight up and down: else it runs two times on the same line.
+- In phase 3 the sweep starts at the middle, and the player must cross it. Thus he gets 25 % more time.
+- The head stays lower than the lamp: else the lamp hides it.
+- The antennas come out from under his head. Only a danger, a knot and the cover for his eyes lie over his face. Else they hide the moustache.
+- The pictures of the hall are painted when it shows the first time, while it is still out of the field. In the three phases, no frame took longer than 28 ms, except one at the start of the game (37 ms).
+
+**Files.** `content/roachking.ts` (numbers), `sim/roachking.ts` (moves), `sim/roachkinghead.ts`, `sim/roachking-ways.ts`,
+`sim/roachking-things.ts` (bones, potatoes, steam), `sim/roachking-court.ts`, `sim/bot-roachking.ts`, `models/roachking.ts`,
+`models/roachkinghead.ts`, `models/roachking-parts.ts`, `render/roachking-painter.ts`, `render/roachking-hall-view.ts`,
+`render/roachking-feelers.ts`, `render/roachking-feelers-view.ts`, `render/roachking-things-view.ts`,
+`render/roachking-effects.ts`. To play it: `?boss=roachking&scene=cellar&form=boiler`.
+
+**Sounds:** he has no sounds and no music of his own yet. Sounds of other enemies play, and the dark piece of the cellar.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:

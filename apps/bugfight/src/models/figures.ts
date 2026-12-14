@@ -31,11 +31,15 @@ import { bigSeed } from "./bigseed.ts";
 import { giantCutter } from "./giantcutter.ts";
 import { leafBlade } from "./leafblade.ts";
 import { bulletAnt } from "./bulletant.ts";
+import { ironPart } from "./ironpart.ts";
+import { ironWoodlouse } from "./ironwoodlouse.ts";
 import { stagBeetle } from "./stagbeetle.ts";
 import { stagBranch } from "./stagbranch.ts";
 import { dragonfly } from "./dragonfly.ts";
 import { dragonSkin } from "./dragonfly-larva.ts";
 import { flylord } from "./flylord.ts";
+import { roachKing } from "./roachking.ts";
+import { roachKingHead } from "./roachkinghead.ts";
 import { courtier } from "./courtier.ts";
 import { pupa } from "./pupa.ts";
 import { paperWall } from "./paperwall.ts";
@@ -211,7 +215,11 @@ export const FIGURES: Figure[] = [
   caddisNet,
   stagBeetle,
   stagBranch,
+  ironWoodlouse,
+  ironPart,
   flylord,
+  roachKing,
+  roachKingHead,
   dragonfly,
   dragonSkin,
   courtier,

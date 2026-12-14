@@ -516,6 +516,27 @@ import {
   isDragonflyHarmless,
   isDragonflyUntouchable,
 } from "./dragonfly-body.ts";
+import {
+  addRoachKing,
+  botIgnoresRoachKing,
+  hurtRoachKing,
+  isRoachKingHarmless,
+  isRoachKingUntouchable,
+  moveRoachKing,
+  roachKingDamage,
+  roachKingDied,
+  roachKingKeep,
+  roachKingParts,
+} from "./roachking.ts";
+import {
+  addRoachKingHead,
+  hurtRoachHead,
+  isHeadAway,
+  moveRoachKingHead,
+  roachHeadDamage,
+  tendHead,
+} from "./roachkinghead.ts";
+import { isCourtHarmless } from "./roachking-court.ts";
 import { addCourtiers, courtierLine, courtiersLeave, moveCourtier } from "./courtiers.ts";
 import { addPupae, movePupa, pupaeHatch } from "./pupae.ts";
 import {
@@ -576,6 +597,31 @@ import {
 import { addPaperWalls, movePaper, papersLeave } from "./paper-walls.ts";
 import { addWaspGuards, guardLine, moveWaspGuard } from "./wasp-guard.ts";
 import {
+  hitIron,
+  ironDamage,
+  ironParts,
+  ironRadius,
+  ironSparks,
+  isIronBall,
+  isIronOpen,
+  isIronUntouchable,
+  platesLeft,
+  wearPlate,
+} from "./iron-armor.ts";
+import {
+  addIronParts,
+  ironPartDied,
+  ironPartRadius,
+  moveIronPart,
+  partsLeave,
+} from "./iron-parts.ts";
+import {
+  addIronWoodlouse,
+  hurtIronWoodlouse,
+  ironWoodlouseDied,
+  moveIronWoodlouse,
+} from "./ironwoodlouse.ts";
+import {
   addStagBranches,
   branchEnds,
   branchesLeave,
@@ -631,7 +677,7 @@ import {
   partCircles,
   partDamage as deathwatchPartDamage,
   partRadius,
-  partsLeave,
+  partsLeave as deathwatchPartsLeave,
   partSparks,
   strikePart as hitDeathwatchPart,
 } from "./deathwatch-parts.ts";
@@ -1328,7 +1374,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     shell: (roach, damage, events, state) => popHead(state, roach, damage, events),
     onDeath: endRun,
     fuseOver: isRunOver,
-    harmless: (roach) => roach.state === "squeezing",
+    harmless: (roach) => roach.state === "squeezing" || isCourtHarmless(roach),
     inLine: roachLine,
     // The body without a head is beaten already: the bot only keeps away from it.
     botIgnores: isHeadless,
@@ -1676,6 +1722,36 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: stagKeep,
     botWeapon: () => "own",
   },
+  // The boss of chapter 5 (see `ironwoodlouse.ts` and `iron-armor.ts`). Nothing hurts it in its entrance, in its cries and
+  // high in the air. The plate that a hit finds decides how much goes through. Its bricks and its flames have their own check
+  // in `hits.ts`.
+  ironwoodlouse: {
+    ...PLAIN,
+    add: addIronWoodlouse,
+    move: moveIronWoodlouse,
+    push: hitIron,
+    shell: (boss, _damage, events, state) => {
+      // Each hit wears the plate. It never takes the hit away from the body.
+      wearPlate(state, boss, events);
+      return false;
+    },
+    damage: (boss, _by, damage) => ironDamage(boss, damage),
+    sparks: ironSparks,
+    gasProof: (boss) => isIronUntouchable(boss) || (!isIronOpen(boss) && platesLeft(boss) > 4),
+    silkProof: (boss) => isIronUntouchable(boss) || isIronBall(boss) || boss.state === "pushing",
+    harmless: isIronUntouchable,
+    moreBodies: ironParts,
+    moreTargets: ironParts,
+    bodyRadius: ironRadius,
+    targetRadius: ironRadius,
+    onHurt: (state, boss, before, events) => {
+      hurtIronWoodlouse(state, boss, before, events);
+    },
+    onDeath: ironWoodlouseDied,
+    lootless: true,
+    botIgnores: isIronUntouchable,
+    botWeapon: () => "own",
+  },
   // The boss of chapter 3 (see `waspqueen.ts`). Nothing hurts her in her entrance and her cries. In her parry, each hit
   // comes back. The cells of her board have their own check in `hits.ts`.
   waspqueen: {
@@ -1813,6 +1889,24 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     lootless: true,
     botWeapon: () => "own",
   },
+  // The flying plates and the old shell of the Iron Woodlouse (see `iron-parts.ts`). They catch the shots. They drop nothing.
+  ironpart: {
+    ...PLAIN,
+    add: addIronParts,
+    move: (state, part) => {
+      moveIronPart(state, part);
+    },
+    startAttacks: (state, _free, _group, events) => {
+      partsLeave(state, events);
+    },
+    // An old shell lies on the floor: Seven flies over it.
+    harmless: (part) => part.state === "lying",
+    targetRadius: ironPartRadius,
+    onDeath: ironPartDied,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
   // The pieces of bark that the stag beetle throws (see `stagbranches.ts`). They catch the shots. They drop nothing.
   stagbranch: {
     ...PLAIN,
@@ -1932,6 +2026,44 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     lootless: true,
     botIgnores: botIgnoresFlylord,
     botKeep: flylordKeep,
+    botWeapon: () => "own",
+  },
+  // The second mini boss of chapter 5 (see `roachking.ts`): the king, and in phase 2 his body without a head. His antennas, his
+  // things and his steam have their own check in `hits.ts`.
+  roachking: {
+    ...PLAIN,
+    add: addRoachKing,
+    move: moveRoachKing,
+    damage: (boss, _by, damage) => roachKingDamage(boss, damage),
+    gasProof: isRoachKingUntouchable,
+    silkProof: isRoachKingUntouchable,
+    harmless: isRoachKingHarmless,
+    moreBodies: roachKingParts,
+    onHurt: hurtRoachKing,
+    onDeath: roachKingDied,
+    lootless: true,
+    botIgnores: botIgnoresRoachKing,
+    botKeep: roachKingKeep,
+    botWeapon: () => "own",
+  },
+  // His head (see `roachkinghead.ts`): in phase 2 it is off, and a target with the same life.
+  roachkinghead: {
+    ...PLAIN,
+    add: addRoachKingHead,
+    move: (state, head, _group, events) => {
+      moveRoachKingHead(state, head, events);
+    },
+    startAttacks: (state) => {
+      tendHead(state);
+    },
+    hidden: isHeadAway,
+    damage: (head, _by, damage) => roachHeadDamage(head, damage),
+    onHurt: hurtRoachHead,
+    gasProof: isHeadAway,
+    silkProof: () => true,
+    harmless: isHeadAway,
+    lootless: true,
+    botIgnores: () => true,
     botWeapon: () => "own",
   },
   // The first mini boss of chapter 4 (see `dragonfly.ts`). It changes its body: first the larva in the water, then the
@@ -2094,7 +2226,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
       moveDeathwatchPart(state, part, events);
     },
     startAttacks: (state, _parts, _group, events) => {
-      partsLeave(state, events);
+      deathwatchPartsLeave(state, events);
     },
     push: hitDeathwatchPart,
     solid: () => true,
@@ -2513,6 +2645,7 @@ export function isLootless(enemy: Enemy): boolean {
   if (enemy.kind === "fruitfly") return !enemy.loaded;
   // A cockroach drops its loot when its head pops off.
   if (isHeadless(enemy)) return true;
+  if (enemy.kind === "cockroach" && enemy.duty !== null) return true;
   return simOf(enemy.kind).lootless || (enemy.kind === "firefly" && enemy.called);
 }
 

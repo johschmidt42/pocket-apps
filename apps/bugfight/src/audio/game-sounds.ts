@@ -16,7 +16,7 @@ import { rushSpeed } from "../sim/bottles.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { FIELD } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
-import type { GameState, Player } from "../sim/state.ts";
+import type { GameState, IronWoodlouse, Player } from "../sim/state.ts";
 import { isDragonflyOpen, isHatching, isLarva } from "../sim/dragonfly-body.ts";
 import { isStagOpen } from "../sim/stagbeetle.ts";
 import { isDeathwatchFlying } from "../sim/deathwatch.ts";
@@ -101,6 +101,12 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   // The woodlice and the cockroaches run over the floor of the cellar.
   "woodlouse",
   "cockroach",
+  // The Iron Woodlouse walks and rolls.
+  "ironwoodlouse",
+  "ironpart",
+  // Their king flies only in phase 3, and his wings rattle.
+  "roachking",
+  "roachkinghead",
   "bottle",
   "waternut",
   "silverfish",
@@ -309,6 +315,9 @@ const FULL_ROLL = 5;
 /** This many millipedes walk at full volume. */
 const FULL_MILLIPEDES = 3;
 
+/** The states in which the Iron Woodlouse rolls over the floor. */
+const IRON_ROLLS: ReadonlySet<IronWoodlouse["state"]> = new Set(["rolling", "homing", "wheeling"]);
+
 /** The lasting sounds: the wings of Seven, the swarm, the groups of enemies, the gas and the beam of the Brennglas. */
 const LASTING = [
   "sevenWings",
@@ -356,6 +365,7 @@ const LASTING = [
   "musicBossHarvestman",
   "musicBossWasp",
   "musicBossCaddis",
+  "musicBossWoodlouse",
   "musicBossMosquito",
   "musicBossDragonfly",
   "musicRain",
@@ -385,6 +395,7 @@ const LASTING = [
   "rollLoop",
   "centipedeTrail",
   "millipedeCrawl",
+  "ironRollLoop",
 ] as const;
 
 /** The sound of each place: it lasts while the game runs there, under the music. */
@@ -460,6 +471,8 @@ const BOSS_MUSIC = {
   giantcutter: "musicBossCutter",
   centipede: "musicBossCentipede",
   harvestman: "musicBossHarvestman",
+  // The Cockroach King has no music of his own yet: the dark piece of the cellar plays.
+  roachking: "musicCellarVault",
   caddis: "musicBossCaddis",
   deathwatch: "musicBossStag",
   stagbeetle: "musicBossStag",
@@ -467,6 +480,7 @@ const BOSS_MUSIC = {
   waspqueen: "musicBossWasp",
   dragonfly: "musicBossDragonfly",
   giantmosquito: "musicBossMosquito",
+  ironwoodlouse: "musicBossWoodlouse",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /** In the last third of the phases of a boss, its music plays this many times as fast. */
@@ -621,6 +635,11 @@ function levelsOf(
     (enemy) => isRolling(enemy) || (enemy.kind === "woodlouse" && enemy.state === "rolling"),
   ).length;
   levels.set("rollLoop", groupLevel(count(["rollball"]) + rolling, FULL_ROLL));
+  // The iron ball of the Iron Woodlouse.
+  const iron = state.enemies.some(
+    (enemy) => enemy.kind === "ironwoodlouse" && IRON_ROLLS.has(enemy.state),
+  );
+  if (iron) levels.set("ironRollLoop", 1);
   // The hundreds of feet of the millipedes, as long as one is on the floor.
   levels.set("millipedeCrawl", groupLevel(count(["millipede"]), FULL_MILLIPEDES));
   // In the bottle run, the wind rushes past Seven, as fast as he flies.

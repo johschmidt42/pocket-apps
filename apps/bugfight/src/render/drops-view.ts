@@ -82,6 +82,10 @@ const SPLINTER_LIGHT = "#fbe6bf";
 const WINE_BODY = "#6d1022";
 const WINE_SHINE = "#ffb9c2";
 
+/** The colors of a needle of rust of the Iron Woodlouse. Around it is the pink of the shots of the enemies. */
+const RUST_BODY = "#8c3a16";
+const RUST_LIGHT = "#f0934a";
+
 /** A drop of honey looks a little larger than its hit area, as a raindrop. */
 const HONEY_LOOK_SIZE = 1.2;
 
@@ -112,6 +116,7 @@ type DropPicture = {
   gravel: Group;
   splinter: Group;
   wine: Group;
+  rust: Group;
   jet: Group;
   petal: Group;
   needle: Group;
@@ -169,6 +174,8 @@ export function createDropsView(): DropsView {
   const splinterLight = new MeshBasicMaterial({ color: SPLINTER_LIGHT });
   const wineBody = new MeshBasicMaterial({ color: WINE_BODY });
   const wineShine = new MeshBasicMaterial({ color: WINE_SHINE });
+  const rustBody = new MeshBasicMaterial({ color: RUST_BODY });
+  const rustLight = new MeshBasicMaterial({ color: RUST_LIGHT });
   const spineRoot = new MeshBasicMaterial({ color: SPINE_ROOT });
   const jetBody = new MeshBasicMaterial({ color: JET_BODY });
   const petalEdge = new MeshBasicMaterial({ color: PETAL_EDGE });
@@ -513,6 +520,24 @@ export function createDropsView(): DropsView {
     return needle;
   };
 
+  /** A needle of rust: a flake of old iron, pointed at both ends, with a lit side, in a pink rim and a pink glow. */
+  const createRust = (): Group => {
+    const rust = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.set(2.5, 3.9, 1);
+    halo.position.z = -3;
+    const rim = new Mesh(ball, pink);
+    rim.scale.set(0.86, 1.95, 1);
+    rim.position.z = -2;
+    const body = new Mesh(ball, rustBody);
+    body.scale.set(0.56, 1.62, 1);
+    const light = new Mesh(ball, rustLight);
+    light.scale.set(0.2, 1.1, 0.4);
+    light.position.set(-0.16, 0.1, 1);
+    rust.add(halo, rim, body, light);
+    return rust;
+  };
+
   /** A midge out of a burst double: a small dark fly with two light wings, in the pink glow of the shots. */
   const createMidge = (): Group => {
     const midge = new Group();
@@ -549,6 +574,7 @@ export function createDropsView(): DropsView {
     const gravel = createGravel();
     const splinter = createSplinter();
     const wine = createWine();
+    const rust = createRust();
     const jet = createJet();
     const petal = createPetal();
     const needle = createNeedle();
@@ -566,6 +592,7 @@ export function createDropsView(): DropsView {
       gravel,
       splinter,
       wine,
+      rust,
       jet,
       petal,
       needle,
@@ -601,6 +628,7 @@ export function createDropsView(): DropsView {
         picture.gravel.visible = drop.look === "gravel";
         picture.splinter.visible = drop.look === "splinter";
         picture.wine.visible = drop.look === "wine";
+        picture.rust.visible = drop.look === "rust";
         picture.jet.visible = drop.look === "jet";
         picture.petal.visible = drop.look === "petal";
         // A petal rocks to and fro as it falls: its turn comes from its height, so it needs no time.
@@ -648,6 +676,8 @@ export function createDropsView(): DropsView {
         splinterLight,
         wineBody,
         wineShine,
+        rustBody,
+        rustLight,
       ])
         material.dispose();
     },

@@ -1,8 +1,17 @@
 import { CanvasTexture, LinearFilter, SRGBColorSpace } from "three";
 import type { PictureName } from "../models/model.ts";
 import { EARTHS, paintClodCanvas } from "./clod-painter.ts";
+import {
+  paintIronBall,
+  paintIronBelly,
+  paintIronCracks,
+  paintIronDisc,
+  paintIronHusk,
+  paintIronPlate,
+} from "./iron-painter.ts";
 import { paintPaperHex } from "./paper-hex-painter.ts";
 import { paintPerch } from "./perch-painter.ts";
+import { paintCloak, paintCrownCork } from "./roachking-painter.ts";
 import { paintRollBall } from "./roll-ball-painter.ts";
 
 /** The painter of each picture that a figure can show (`PictureShape` and `GlobeShape` in `models/model.ts`). */
@@ -23,10 +32,41 @@ const PAINTERS: Record<PictureName, () => HTMLCanvasElement> = {
   "paper-hex-1": () => paintPaperHex(0),
   "paper-hex-2": () => paintPaperHex(1),
   "paper-hex-3": () => paintPaperHex(2),
+  // The Iron Woodlouse: its plates of steel, the soft ones after its moult, their cracks, its belly, the skins of its ball,
+  // a plate that flies, and its two old shells.
+  "iron-plate": () => paintIronPlate("plate", false),
+  "iron-head": () => paintIronPlate("head", false),
+  "iron-tail": () => paintIronPlate("tail", false),
+  "iron-plate-pale": () => paintIronPlate("plate", true),
+  "iron-head-pale": () => paintIronPlate("head", true),
+  "iron-tail-pale": () => paintIronPlate("tail", true),
+  "iron-cracks-1": () => paintIronCracks(1),
+  "iron-cracks-2": () => paintIronCracks(2),
+  "iron-cracks-3": () => paintIronCracks(3),
+  "iron-belly": paintIronBelly,
+  "iron-ball-cold": () => paintIronBall("cold"),
+  "iron-ball-warm": () => paintIronBall("warm"),
+  "iron-ball-hot": () => paintIronBall("hot"),
+  "iron-disc": paintIronDisc,
+  "iron-husk-front": () => paintIronHusk(false),
+  "iron-husk-back": () => paintIronHusk(true),
+  // The crown cork and the bag of chips of the Cockroach King.
+  "roach-crown": paintCrownCork,
+  "roach-cloak": paintCloak,
 };
 
 /** The pictures that the field shows much smaller than they are: without smaller copies (mipmaps), they flicker. */
-const SHRUNK: ReadonlySet<PictureName> = new Set(["roll-ball-1", "roll-ball-2", "roll-ball-3"]);
+const SHRUNK: ReadonlySet<PictureName> = new Set([
+  "roll-ball-1",
+  "roll-ball-2",
+  "roll-ball-3",
+  "iron-ball-cold",
+  "iron-ball-warm",
+  "iron-ball-hot",
+  "iron-plate",
+  "iron-head",
+  "iron-tail",
+]);
 
 /** Each picture is painted one time: all figures share its texture, as they share their shapes. */
 const textures = new Map<PictureName, CanvasTexture>();

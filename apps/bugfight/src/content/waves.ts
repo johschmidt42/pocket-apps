@@ -40,6 +40,12 @@ import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { HARVESTMAN, type HarvestmanFootGroup, type HarvestmanGroup } from "./harvestman.ts";
 import { DRAGONFLY, type DragonflyGroup } from "./dragonfly.ts";
+import {
+  ROACH_KING,
+  ROACH_LIGHT,
+  type RoachKingGroup,
+  type RoachKingHeadGroup,
+} from "./roachking.ts";
 import { FLYLORD, type CourtierGroup, type FlylordGroup, type PupaGroup } from "./flylord.ts";
 import {
   CADDIS,
@@ -49,6 +55,7 @@ import {
   type CaddisThingGroup,
 } from "./caddis.ts";
 import { DEATHWATCH, type DeathwatchGroup, type DeathwatchPartGroup } from "./deathwatch.ts";
+import { IRON_WOODLOUSE, type IronPartGroup, type IronWoodlouseGroup } from "./ironwoodlouse.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
   WASP_QUEEN,
@@ -196,12 +203,18 @@ export type Wave = {
   /** The stag beetle: the boss of chapter 2 (see `content/stagbeetle.ts`), and the pieces of bark that he throws. */
   stagBeetle?: StagBeetleGroup;
   stagBranches?: StagBranchGroup;
+  /** The Iron Woodlouse: the boss of chapter 5, its flying plates and its old shells (see `content/ironwoodlouse.ts`). */
+  ironWoodlouse?: IronWoodlouseGroup;
+  ironParts?: IronPartGroup;
   /** The giant centipede: a mini boss of chapter 2 (see `content/centipede.ts`), and the segments of its body. */
   centipede?: CentipedeGroup;
   centipedeSegments?: CentipedeSegmentGroup;
   /** The harvestman: a mini boss of chapter 3 (see `content/harvestman.ts`), and its eight feet. */
   harvestman?: HarvestmanGroup;
   harvestmanFeet?: HarvestmanFootGroup;
+  /** The Cockroach King: a mini boss of chapter 5 (see `content/roachking.ts`), and his head. */
+  roachKing?: RoachKingGroup;
+  roachKingHead?: RoachKingHeadGroup;
   /** The Lord of the Flies: a mini boss of chapter 3 (see `content/flylord.ts`), his courtiers and his pupae. */
   flylord?: FlylordGroup;
   courtiers?: CourtierGroup;
@@ -345,11 +358,15 @@ export const GROUP_OF = {
   leafblade: "leafBlades",
   bulletant: "bulletAnt",
   stagbeetle: "stagBeetle",
+  ironwoodlouse: "ironWoodlouse",
+  ironpart: "ironParts",
   stagbranch: "stagBranches",
   centipede: "centipede",
   centipedesegment: "centipedeSegments",
   harvestman: "harvestman",
   harvestmanfoot: "harvestmanFeet",
+  roachking: "roachKing",
+  roachkinghead: "roachKingHead",
   flylord: "flylord",
   courtier: "courtiers",
   pupa: "pupae",
@@ -907,6 +924,8 @@ export const BOSS_CHOICES = [
   "dragonfly",
   "giantmosquito",
   "deathwatch",
+  "roachking",
+  "ironwoodlouse",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -920,6 +939,7 @@ export const CHAPTER_BOSSES = [
   "stagbeetle",
   "waspqueen",
   "giantmosquito",
+  "ironwoodlouse",
 ] as const satisfies BossChoice[];
 export type ChapterBoss = (typeof CHAPTER_BOSSES)[number];
 
@@ -939,6 +959,8 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   dragonfly: ["dragonfly"],
   giantmosquito: ["giantmosquito"],
   deathwatch: ["deathwatch"],
+  ironwoodlouse: ["ironwoodlouse"],
+  roachking: ["roachking"],
 };
 
 /** The wave of each boss fight. */
@@ -989,6 +1011,19 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   },
   // Its barrel comes with it. The hands, the cork and the pendulum come only in the fight.
   deathwatch: { deathwatch: { top: 185 }, deathwatchParts: { count: 1 } },
+  // Its young come only out of the well, and its plates and shells only in the fight.
+  ironwoodlouse: {
+    ironWoodlouse: { top: 185 },
+    ironParts: { count: 0 },
+    woodlice: { count: 0, top: 70 },
+  },
+  // His court comes only when he calls it. He brings the big lamp of his hall: its switch is part of the fight.
+  roachking: {
+    roachKing: { top: 165 },
+    roachKingHead: { count: 1 },
+    cockroaches: { count: 0 },
+    lamps: ROACH_LIGHT,
+  },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -1009,4 +1044,6 @@ export const BOSS_INFO: {
   dragonfly: DRAGONFLY,
   giantmosquito: GIANT_MOSQUITO,
   deathwatch: DEATHWATCH,
+  ironwoodlouse: IRON_WOODLOUSE,
+  roachking: ROACH_KING,
 };

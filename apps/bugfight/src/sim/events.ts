@@ -117,6 +117,70 @@ export type SimEvent =
   | { type: "stag-land"; x: number; y: number }
   /** A plate of the armor of the stag beetle broke off here. */
   | { type: "stag-plate"; x: number; y: number }
+  /** The heap of crates of the Iron Woodlouse rattles, here. */
+  | { type: "iron-rattle"; x: number; y: number }
+  /** The iron ball breaks through the crates, here. */
+  | { type: "iron-crates"; x: number; y: number }
+  /** The Iron Woodlouse turns round: its plates slide over each other. */
+  | { type: "iron-turn"; x: number; y: number }
+  /** The Iron Woodlouse rolls up, or unrolls. */
+  | { type: "iron-curl"; x: number; y: number }
+  /** The iron ball spins on the spot: it scrapes sparks off the stone. */
+  | { type: "iron-wind"; x: number; y: number }
+  /** The iron ball rolls off from here, in this direction. */
+  | { type: "iron-roll"; x: number; y: number; aimX: number; aimY: number }
+  /** The iron ball bounces off a wall here. */
+  | { type: "iron-bounce"; x: number; y: number }
+  /** The iron ball stands: it is dizzy. */
+  | { type: "iron-dizzy"; x: number; y: number }
+  /** The Iron Woodlouse rears up: a slam comes. */
+  | { type: "iron-rear"; x: number; y: number }
+  /** The Iron Woodlouse lands with its whole weight here. */
+  | { type: "iron-slam"; x: number; y: number }
+  /** A brick of the vault lands here. */
+  | { type: "iron-brick"; x: number; y: number }
+  /** The Iron Woodlouse lifts its plates: the rust comes. */
+  | { type: "iron-shake"; x: number; y: number }
+  /** A ring or a row of needles of rust flies from here. */
+  | { type: "iron-rust"; x: number; y: number }
+  /** A plate flies off as a disc from here. */
+  | { type: "iron-disc"; x: number; y: number }
+  /** A disc is back in its place. */
+  | { type: "iron-catch"; x: number; y: number }
+  /** The plates stand up side by side as a wall. */
+  | { type: "iron-wall"; x: number; y: number }
+  /** A plate gets the next crack here: `part` of its life is gone. */
+  | { type: "iron-crack"; x: number; y: number; part: number }
+  /** A plate breaks off here for the whole fight. */
+  | { type: "iron-break"; x: number; y: number }
+  /** The old shell of one half splits: the Iron Woodlouse moults. */
+  | { type: "iron-strain"; x: number; y: number }
+  /** The old shell slips off and lies here. */
+  | { type: "iron-moult"; x: number; y: number }
+  /** An old shell bursts under the iron ball, or under the stones of Seven. */
+  | { type: "iron-shell"; x: number; y: number }
+  /** The Iron Woodlouse leaps off the ground here. */
+  | { type: "iron-leap"; x: number; y: number }
+  /** The cover of the well breaks. */
+  | { type: "iron-well"; x: number; y: number }
+  /** The Iron Woodlouse knocks: its young come out of the well. */
+  | { type: "iron-call"; x: number; y: number }
+  /** A ball of its young hits the Iron Woodlouse here. */
+  | { type: "iron-young"; x: number; y: number }
+  /** The Iron Woodlouse starts to drink. */
+  | { type: "iron-drink"; x: number; y: number }
+  /** The water mended a plate of the Iron Woodlouse. */
+  | { type: "iron-mend"; x: number; y: number }
+  /** The Iron Woodlouse chokes on the water: its gaps are open. */
+  | { type: "iron-choke"; x: number; y: number }
+  /** A lamp dazzles the Iron Woodlouse: its gaps are open. */
+  | { type: "iron-dazzle"; x: number; y: number }
+  /** The iron ball starts to glow. */
+  | { type: "iron-heat"; x: number; y: number }
+  /** The glowing wheel starts to run. */
+  | { type: "iron-wheel"; x: number; y: number }
+  /** The wheel stands at its line again and hisses. */
+  | { type: "iron-cool"; x: number; y: number }
   /** The giant centipede uncurls and runs out of its heap of leaves, here. */
   | { type: "centipede-uncurl"; x: number; y: number }
   /** The giant centipede starts to run: across the field, or around Seven. */
@@ -592,6 +656,46 @@ export type SimEvent =
   | { type: "water-ring"; x: number; y: number; size: number }
   /** A lamp of the cellar flares up: a stone or a burst hit it. */
   | { type: "lamp-flare"; x: number; y: number }
+  /** The big lamp with a switch: a stone on its ball switches it on, a servant of the Cockroach King switches it off. */
+  | { type: "lamp-switch"; x: number; y: number; on: boolean }
+  /** The Cockroach King (`roachking.ts`) wakes up. */
+  | { type: "roachking-wake"; x: number; y: number }
+  /** He lifts an antenna, and it sweeps over the field to `side`. */
+  | { type: "roachking-lift"; x: number; y: number }
+  | { type: "roachking-whip"; x: number; y: number }
+  /** His antennas are in a knot. */
+  | { type: "roachking-tangle"; x: number; y: number }
+  /** He throws a fish bone or a moldy potato. */
+  | { type: "roachking-throw"; x: number; y: number }
+  /** His own bone hits him. */
+  | { type: "roachking-bonk"; x: number; y: number }
+  /** A potato hops, and bursts. */
+  | { type: "roachking-hop"; x: number; y: number }
+  | { type: "roachking-splat"; x: number; y: number }
+  /** He calls his court. A file of small cockroaches looks out of its pipe. */
+  | { type: "roachking-command"; x: number; y: number }
+  | { type: "roachking-squad"; x: number; y: number }
+  /** He stamps on the pipes. A valve hisses (the warning), then it blows. */
+  | { type: "roachking-stamp"; x: number; y: number }
+  | { type: "roachking-hiss"; x: number; y: number }
+  | { type: "roachking-steam"; x: number; y: number }
+  /** The light goes on: he covers his eyes. */
+  | { type: "roachking-cower"; x: number; y: number }
+  /** His head comes off, and it comes back, the wrong way round. */
+  | { type: "roachking-plop"; x: number; y: number }
+  | { type: "roachking-join"; x: number; y: number }
+  /** His head hops, gives an order, gets confused, and curses. */
+  | { type: "roachking-stilt"; x: number; y: number }
+  | { type: "roachking-order"; x: number; y: number }
+  | { type: "roachking-confused"; x: number; y: number }
+  | { type: "roachking-curse"; x: number; y: number }
+  /** His body runs, bounces off an edge, and runs against the boiler. */
+  | { type: "roachking-charge"; x: number; y: number }
+  | { type: "roachking-bounce"; x: number; y: number }
+  | { type: "roachking-boiler"; x: number; y: number }
+  /** He spreads his wings, and he crashes on his back. */
+  | { type: "roachking-spread"; x: number; y: number }
+  | { type: "roachking-crash"; x: number; y: number }
   /** A damselfly steps aside from a stone: from here to `toX`, `toY`, in a flash. */
   | { type: "damselfly-dodge"; x: number; y: number; toX: number; toY: number }
   /** A mayfly leaps out of its skin. */

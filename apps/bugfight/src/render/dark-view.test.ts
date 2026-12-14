@@ -1,6 +1,6 @@
 import { Mesh, type MeshBasicMaterial, type PlaneGeometry } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { arenaLamps, CELLAR_LAMPS, LAMP_KINDS } from "../content/lamps.ts";
+import { arenaLamps, CELLAR_LAMPS, LAMP_KINDS, type LampPlan } from "../content/lamps.ts";
 import { moveLamps } from "../sim/lamps.ts";
 import { createState } from "../sim/state.ts";
 import { createDarkView, flicker, LIGHTS } from "./dark-view.ts";
@@ -61,6 +61,18 @@ describe("the dark of the cellar", () => {
     expect(flare).toBeGreaterThan(2 * calm);
     expect(rest).toBeLessThan(calm);
     view.dispose();
+  });
+
+  it("hangs the lamps over the figures in a flight, and stands them on the floor in an arena", () => {
+    const depthOf = (lamps: LampPlan) => {
+      const view = createDarkView();
+      const state = createState(1, { lamps }, { again: true });
+      moveLamps(state);
+      view.update(state, 1, 0);
+      return view.object.getObjectByName("halo")!.position.z;
+    };
+    expect(depthOf(CELLAR_LAMPS.wine)).toBeGreaterThan(0);
+    expect(depthOf(arenaLamps(CELLAR_LAMPS.wine))).toBeLessThan(0);
   });
 
   it("gives each kind of lamp its own light, always warm or white: no blue and no pink", () => {

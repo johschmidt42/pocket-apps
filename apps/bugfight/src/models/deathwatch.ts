@@ -879,7 +879,7 @@ export const deathwatch: Figure = {
     { name: "fall", label: "Umfallen", seconds: dead.fallSeconds },
     { name: "lie", label: "Stellt sich tot", seconds: null },
     { name: "twitch", label: "Bein zuckt", seconds: null },
-    { name: "wake", label: "Geweckt", seconds: dead.wakeSeconds },
+    { name: "wake", label: "Aufwachen", seconds: dead.wakeSeconds },
     { name: "death", label: "Tod", seconds: BOSS_DEATH_MOTION_SECONDS },
   ],
   pose,

@@ -374,6 +374,33 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "caddis-plonk": "caddisPlonk",
   "caddis-whirl": "caddisWhirl",
   // The Lord of the Flies: each moment of him has its sound; the clap of his wings is the whirl of the queen of the ants.
+  // The Cockroach King has no sounds of his own yet: he plays sounds of other enemies that fit.
+  "lamp-switch": "caddisClack",
+  "roachking-wake": "roachPanic",
+  "roachking-lift": "beetleWarn",
+  "roachking-whip": "caddisSweep",
+  "roachking-tangle": "caddisDizzy",
+  "roachking-throw": "caddisThrow",
+  "roachking-bonk": "caddisKnock",
+  "roachking-hop": "caddisBounce",
+  "roachking-splat": "flylordSplat",
+  "roachking-command": "whirlStart",
+  "roachking-squad": "roachSqueeze",
+  "roachking-stamp": "flylordKnock",
+  "roachking-hiss": "bombardierAim",
+  "roachking-steam": "acidSpray",
+  "roachking-cower": "roachPanic",
+  "roachking-plop": "roachPop",
+  "roachking-join": "caddisPlonk",
+  "roachking-stilt": "caddisSkip",
+  "roachking-order": "laneWarn",
+  "roachking-confused": "caddisDizzy",
+  "roachking-curse": "flylordSpit",
+  "roachking-charge": "roachRush",
+  "roachking-bounce": "roachBump",
+  "roachking-boiler": "caddisBurst",
+  "roachking-spread": "beetleWarn",
+  "roachking-crash": "flylordFlop",
   "flylord-land": "flylordLand",
   "flylord-clap": "whirlStart",
   "flylord-slurp": "flylordSlurp",
@@ -441,6 +468,39 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "finale-ready": "weaponReady",
   "finale-blast": "blast",
   "stones-back": "stoneBack",
+  // The Iron Woodlouse: its ball, its plates, its moult, the well and its wheel.
+  "iron-rattle": "ironRattle",
+  "iron-crates": "ironCrates",
+  "iron-turn": "ironTurn",
+  "iron-curl": "ironCurl",
+  "iron-wind": "ironWind",
+  "iron-roll": "ironLaunch",
+  "iron-bounce": "ironBounce",
+  "iron-dizzy": "ironDizzy",
+  "iron-rear": "ironRear",
+  "iron-slam": "ironSlam",
+  "iron-brick": "ironBrick",
+  "iron-shake": "ironShake",
+  "iron-rust": "ironRust",
+  "iron-disc": "ironDisc",
+  "iron-catch": "ironCatch",
+  "iron-wall": "ironWall",
+  "iron-crack": "ironCrack",
+  "iron-break": "ironBreak",
+  "iron-strain": "ironStrain",
+  "iron-moult": "ironMoult",
+  "iron-shell": "ironShell",
+  "iron-leap": "ironLeap",
+  "iron-well": "ironWell",
+  "iron-call": "ironCall",
+  "iron-young": "ironYoung",
+  "iron-drink": "ironDrink",
+  "iron-mend": "ironMend",
+  "iron-choke": "ironChoke",
+  "iron-dazzle": "ironDazzle",
+  "iron-heat": "ironHeat",
+  "iron-wheel": "ironWheel",
+  "iron-cool": "ironCool",
 };
 
 /** The sound of each drop when Seven catches it. */
@@ -466,6 +526,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   centipedesegment: "shell",
   harvestmanfoot: "shell",
   deathwatchpart: "shell",
+  roachking: "shell",
+  roachkinghead: "shell",
   caddispart: "shell",
   caddisthing: "shell",
   caddisnet: "paper",
@@ -507,6 +569,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   cuckoowasp: "shell",
   woodlouse: "shell",
   cockroach: "shell",
+  ironwoodlouse: "shell",
+  ironpart: "shell",
   housefly: "wasp",
   fruitfly: "mosquito",
   greenbottle: "sac",
@@ -637,6 +701,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   paperwall: "hitPaper",
   // A big seed cracks as the grain in the jaws of the seed cracker.
   bigseed: "seedCrack",
+  // A plate or an old shell of the Iron Woodlouse breaks.
+  ironpart: "ironBreak",
   // A leaf blade of the giant leafcutter tears.
   leafblade: "bladeTorn",
 };
@@ -657,6 +723,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   harvestman: "harvestmanDeath",
   flylord: "flylordDeath",
   dragonfly: "dragonflyDeath",
+  ironwoodlouse: "ironDeath",
 };
 
 /** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
@@ -675,6 +742,8 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   waspqueen: "waspQueenRoar",
   dragonfly: "dragonflyRoar",
   giantmosquito: "giantMosquitoRoar",
+  ironwoodlouse: "ironRoar",
+  roachking: "flylordRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -693,6 +762,8 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   waspqueen: "waspQueenRage",
   dragonfly: "dragonflyRage",
   giantmosquito: "giantMosquitoRage",
+  ironwoodlouse: "ironRage",
+  roachking: "flylordRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */

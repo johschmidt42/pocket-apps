@@ -27,6 +27,7 @@ import type { CellPattern } from "../content/waspqueen.ts";
 import type { Pitch } from "../content/giantmosquito.ts";
 import type { CaddisAttack, CaddisLook } from "../content/caddis.ts";
 import type { ClockMove, DeathwatchAttack } from "../content/deathwatch.ts";
+import type { IronAttack } from "../content/ironwoodlouse.ts";
 import type { RollSize } from "../content/rollers.ts";
 import type { SwarmAttack, SwarmShape } from "../content/flies.ts";
 import type { BottleThing } from "../content/bottles.ts";
@@ -1884,6 +1885,168 @@ export type StagBranch = EnemyBase & {
   turnSide: number;
 };
 
+/** One of the seven plates of the Iron Woodlouse. */
+export type IronPlate = {
+  /** The damage on it so far. At `IRON_WOODLOUSE.plates.hitPoints` it breaks off. */
+  wear: number;
+  /** It broke off: the place stays bare for the rest of the fight. */
+  broken: boolean;
+  /** It flies as a disc now: the place is bare until it comes back. */
+  away: boolean;
+};
+
+/** A flame on the track of the wheel of the Iron Woodlouse, and the ticks that it still burns. */
+export type IronFlame = { x: number; y: number; ticks: number };
+
+/**
+ * The Iron Woodlouse: the boss of chapter 5. See `IRON_WOODLOUSE` in `content/ironwoodlouse.ts` and `sim/ironwoodlouse.ts`.
+ */
+export type IronWoodlouse = EnemyBase &
+  BossParts<PhaseNumber> &
+  FloorWay & {
+    kind: "ironwoodlouse";
+    /**
+     * - "waiting": over the field, before its start.
+     * - "entering": a heap of crates comes with the ground and rattles. Then the iron ball breaks through it, rolls down and
+     *   stands. Nothing hurts it.
+     * - "noticing": it unrolls and sees Seven. Nothing hurts it.
+     * - "rising": it walks up to its line. Nothing hurts it.
+     * - "roaring": its first cry. Nothing hurts it.
+     * - "raging": its cry of rage at the start of each next phase. Nothing hurts it.
+     * - "walking": it walks over Seven, broadside, and waits for its next attack.
+     * - "turning": it turns round. Its body bends: the gaps between its plates are open.
+     * - "curling": it rolls up.
+     * - "winding": the ball spins on the spot, aims and draws back.
+     * - "rolling": the ball rolls and bounces off the walls.
+     * - "homing": after its last bounce, it rolls home in a curve: its gaps are open.
+     * - "dizzy": it lies there, half open: its weak moment.
+     * - "unrolling": it stands up on its legs again.
+     * - "rearing": it lifts its front up: its belly is bare. A slam comes.
+     * - "slamming": its front falls. Then it stands for a moment, with open gaps.
+     * - "shaking": its plates lift: the rust comes.
+     * - "spiking": rings of needles of rust fly from under its plates. Its gaps are open.
+     * - "bracing": it braces: some of its plates will fly.
+     * - "throwing": its plates fly as discs. It waits until the last one is back or lost.
+     * - "spreading": its plates stand up side by side: the wall.
+     * - "pushing": the wall pushes down.
+     * - "retreating": the wall goes back and closes.
+     * - "straining": one half of its shell splits: it moults. Its gaps are open.
+     * - "leaping": the ball is in the air: to the cover of the well, or from its wheel to its line.
+     * - "knocking": it knocks on the water: its young come out of the well.
+     * - "bending": it bends down to the water.
+     * - "drinking": it drinks. Nothing but its face is open.
+     * - "choking": something disturbed its drink: it coughs, with open gaps.
+     * - "heating": the ball spins on the spot and starts to glow.
+     * - "wheeling": the glowing wheel runs around the arena.
+     * - "cooling": it lies at its line and cools down, with open gaps.
+     */
+    state:
+      | "waiting"
+      | "entering"
+      | "noticing"
+      | "rising"
+      | "roaring"
+      | "raging"
+      | "walking"
+      | "turning"
+      | "curling"
+      | "winding"
+      | "rolling"
+      | "homing"
+      | "dizzy"
+      | "unrolling"
+      | "rearing"
+      | "slamming"
+      | "shaking"
+      | "spiking"
+      | "bracing"
+      | "throwing"
+      | "spreading"
+      | "pushing"
+      | "retreating"
+      | "straining"
+      | "leaping"
+      | "knocking"
+      | "bending"
+      | "drinking"
+      | "choking"
+      | "heating"
+      | "wheeling"
+      | "cooling";
+    /** The ticks to its next attack, the number of its attacks in this phase, and the attack that comes now. */
+    attackTicks: number;
+    attacks: number;
+    next: IronAttack | null;
+    /** The rings, the discs, the rows of needles, the young or the bounces of this attack that came so far. */
+    fired: number;
+    /** The direction of its head (a unit vector). It walks broadside: to the left or to the right. */
+    aimX: number;
+    aimY: number;
+    /** The angles of a turn: from where, and how far (radians). */
+    turnFrom: number;
+    turnBy: number;
+    /** The shape of its body now: see `IronShape`. */
+    curl: number;
+    bend: number;
+    spread: number;
+    /** How high it is over the ground in a leap (0 to 1). In the air it hurts nobody. */
+    air: number;
+    /** The speed of its ball, and how the ball is turned now. */
+    speedX: number;
+    speedY: number;
+    roll: Turn;
+    /** Its seven plates, from the head to the tail. */
+    plates: IronPlate[];
+    /** The plate that the last hit found, true if it found a joint of its wall, and its force that still wears the plate. */
+    hitPlate: number;
+    hitJoint: boolean;
+    hitForce: number;
+    /** The ticks that its gaps stay open after a bounce, a ball of its young or a flare of a lamp. */
+    openTicks: number;
+    /** The ticks until a lamp can dazzle it again. */
+    dazzleTicks: number;
+    /** The half that is soft after its moult, and the ticks until it is hard again. */
+    soft: "none" | "front" | "back";
+    softTicks: number;
+    /** The moults in this phase: the back half comes first. */
+    moults: number;
+    /** The bricks that fall from the vault, and their rubble. */
+    bricks: Fall[];
+    /** True from phase 4 on: the cover of the well is broken. */
+    well: boolean;
+    /** The damage since it started to drink. */
+    disturbed: number;
+    /** How much it glows, from 0 to 1. */
+    heat: number;
+    /** The way of its wheel so far, in laps, and the side to which it runs (1 or -1). */
+    lap: number;
+    lapSide: number;
+    /** The flames on the track of its wheel. */
+    flames: IronFlame[];
+    /** The side of the gap of the next ring of rust: 1 or -1. */
+    gapSide: number;
+  };
+
+/** A plate of the Iron Woodlouse that flies as a disc, or an old shell that lies in the arena. See `sim/iron-parts.ts`. */
+export type IronPart = EnemyBase & {
+  kind: "ironpart";
+  /**
+   * - "flying": a disc on its loop: to the place of Seven, and back.
+   * - "lying": an old shell on the floor.
+   */
+  state: "flying" | "lying";
+  /** The number of its plate (0 to 6). An old shell has the number of its half: 0 the front, 1 the back. */
+  plate: number;
+  /** The start of its loop, its far end, and the side to which it is wide (1 or -1). */
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  side: number;
+  /** Its turn in radians. */
+  spin: number;
+};
+
 /** A point of a way of the giant centipede: `up` is the height there, 1 on the floor and 0 under the leaves. */
 export type WayPoint = { x: number; y: number; up: number };
 
@@ -2088,6 +2251,158 @@ export type Flylord = EnemyBase &
     /** His blobs of cream in the air. They fly on while he does other things. */
     globs: CreamGlob[];
   };
+
+/** A fish bone of the Cockroach King in its loop (`roachking-things.ts`): its start, the place that it flies through, and its side. */
+export type RoachBone = {
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  /** 1 or -1: the side to which its loop goes. */
+  side: number;
+  ticks: number;
+};
+
+/** A moldy potato of the Cockroach King: one hop after the other. */
+export type RoachPotato = {
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  /** The hops that it made, and the ticks of the hop now. */
+  hops: number;
+  ticks: number;
+};
+
+/** A valve of the pipes of the boiler room that hisses or blows: its number in `ROACH_STEAM.valves`. */
+export type SteamJet = { valve: number; ticks: number };
+
+/**
+ * The Cockroach King: the second mini boss of chapter 5. See `ROACH_KING` in `content/roachking.ts` and `sim/roachking.ts`. In
+ * phase 2 this is his body: his head is an enemy of its own (`RoachKingHead`).
+ */
+export type RoachKing = EnemyBase &
+  BossParts &
+  FloorWay & {
+    kind: "roachking";
+    /**
+     * - "waiting": over the field, before his start.
+     * - "entering": he sleeps on the warm floor under his cloak. A servant switches the light off. Nothing hurts him.
+     * - "noticing": he wakes up and sees Seven. Nothing hurts him.
+     * - "rising": he gets up to his line. Nothing hurts him.
+     * - "roaring": he cries out. Nothing hurts him.
+     * - "raging": his cry of rage at the start of phase 2 (his head comes off) and of phase 3 (it comes back, the wrong way
+     *   round). Nothing hurts him.
+     * - "strutting": he walks up and down. The body without a head stands.
+     * - "winding": he lifts an antenna.
+     * - "whipping": it sweeps over the field.
+     * - "tangled": his antennas are in a knot: his weak moment.
+     * - "rummaging": he looks for something under his cloak.
+     * - "throwing": he throws bones or potatoes.
+     * - "commanding": he points: his court comes.
+     * - "stamping": he stamps on the pipes: the valves hiss.
+     * - "cowering": the light is on: he covers his eyes. He does nothing.
+     * - "pawing": the body waits for the order of the head, and turns to its way.
+     * - "charging": it runs, and bounces off the edges.
+     * - "dizzy": it ran against the boiler: its weak moment.
+     * - "idling": the head curses: the body scratches itself.
+     * - "spreading": he spreads his wings.
+     * - "fluttering": he flies in staggering curves.
+     * - "upended": he crashed and lies on his back: his weak moment.
+     * - "returning": he walks back to his line.
+     */
+    state:
+      | "waiting"
+      | "entering"
+      | "noticing"
+      | "rising"
+      | "roaring"
+      | "raging"
+      | "strutting"
+      | "winding"
+      | "whipping"
+      | "tangled"
+      | "rummaging"
+      | "throwing"
+      | "commanding"
+      | "stamping"
+      | "cowering"
+      | "pawing"
+      | "charging"
+      | "dizzy"
+      | "idling"
+      | "spreading"
+      | "fluttering"
+      | "upended"
+      | "returning";
+    /** The direction of the front of his body (a unit vector). In phase 3 he walks backwards: his back part is at Seven. */
+    aimX: number;
+    aimY: number;
+    /** The ticks to his next attack, and the attacks of this phase so far. */
+    attackTicks: number;
+    count: number;
+    /** The sweeps, bones, potatoes or calls of this attack so far. */
+    fired: number;
+    /** What he throws now. */
+    gift: "bone" | "potato";
+    /** The side of the antenna that sweeps: 1 is the right half of the field, -1 the left one. */
+    side: 1 | -1;
+    /** The corners of the run of the body or of his flight, and the next one of them. */
+    path: Point[];
+    leg: number;
+    /** True when the order of the head is wrong: the body runs against the boiler. */
+    wrong: boolean;
+    /** True when his head is off his body. */
+    beheaded: boolean;
+    /** True after a wrong order: the next one is right in any case. */
+    wary: boolean;
+    /** The ticks to the next valve that blows by itself (phase 3). */
+    hotTicks: number;
+    /** The ticks until the next servant comes to the cord, while the light is on. */
+    servantTicks: number;
+    /** The dents that he made in his boiler. */
+    dents: number;
+    bones: RoachBone[];
+    potatoes: RoachPotato[];
+    jets: SteamJet[];
+  };
+
+/** The head of the Cockroach King. See `ROACH_KING_HEAD` and `sim/roachkinghead.ts`. */
+export type RoachKingHead = EnemyBase & {
+  kind: "roachkinghead";
+  /**
+   * - "waiting": it sits on his body: it is no target of its own. - "popping": it flies off his neck. - "standing": on its
+   *   antennas, as on stilts. - "hopping": to a new place. - "pointing": it shows the body where to run. - "confused": too much
+   *   fire: it points at the boiler. - "blinded": the light is on: it covers its eyes. - "cursing": it curses at Seven.
+   * - "returning": it flies back to his neck.
+   */
+  state:
+    | "waiting"
+    | "popping"
+    | "standing"
+    | "hopping"
+    | "pointing"
+    | "confused"
+    | "blinded"
+    | "cursing"
+    | "returning";
+  /** Where it looks (a unit vector). */
+  aimX: number;
+  aimY: number;
+  /** Its hop now: from a place to the next one. */
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  /** The place that it shows to the body. */
+  markX: number;
+  markY: number;
+  /** The ticks that the last hit still counts as fire, and its confusion so far, in ticks of fire. */
+  fireTicks: number;
+  confusion: number;
+  /** The volleys of its curses so far. */
+  fired: number;
+};
 
 /**
  * The empty skin of the larva of the Emperor Dragonfly: it drifts over the field and catches the drops of the dragonfly.
@@ -3719,6 +4034,10 @@ export type Cockroach = EnemyBase & {
    * - "waiting": under the floor, before its start, or after it ran out of the field. - "squeezing": it comes out of its
    *   joint. - "stopping": it stands, and its antennas feel around. - "dashing": a short run. - "panicking": it runs out of
    *   the light. - "shivering": the warning. - "rushing": it runs over the place of Seven. - "headless": the body runs on.
+   *
+   * Only with a `duty`: - "peeking": its antennas feel out of the pipe or around the corner (the warning). - "marching": it
+   *   runs straight on in its file. - "fetching": the servant runs to the ball. - "pulling": he pulls it. - "leaving": it runs
+   *   out of the field.
    */
   state:
     | "waiting"
@@ -3728,7 +4047,17 @@ export type Cockroach = EnemyBase & {
     | "panicking"
     | "shivering"
     | "rushing"
-    | "headless";
+    | "headless"
+    | "peeking"
+    | "marching"
+    | "fetching"
+    | "pulling"
+    | "leaving";
+  /**
+   * Its duty at the court of the Cockroach King (`roachking-court.ts`), or null for a free one: "file" marches in a file through
+   * the field, "servant" switches the light off. It drops nothing.
+   */
+  duty: "file" | "servant" | null;
   /** The end of its run. */
   goalX: number;
   goalY: number;
@@ -4395,11 +4724,15 @@ export type Enemy =
   | BulletAnt
   | StagBeetle
   | StagBranch
+  | IronWoodlouse
+  | IronPart
   | Centipede
   | CentipedeSegment
   | Harvestman
   | HarvestmanFoot
   | Flylord
+  | RoachKing
+  | RoachKingHead
   | Dragonfly
   | Courtier
   | Pupa
@@ -4663,7 +4996,8 @@ export type DropLook =
   | "midge"
   | "gravel"
   | "splinter"
-  | "wine";
+  | "wine"
+  | "rust";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
@@ -4686,8 +5020,9 @@ export type Drop = {
    * (`sim/centipede.ts`), "shard" for a shining splinter of a cuckoo wasp (`sim/cuckoowasps.ts`). Without it, the view draws the pink shot of an enemy.
    * (`sim/centipede.ts`), "cream" for a drop of cream of the Lord of the Flies (`sim/flylord.ts`), "jet" for a drop of
    * pond water of the Emperor Dragonfly, "petal" for a petal of a water lily in its wind (`sim/dragonfly-hunt.ts`), and
-   * "gravel" for a grain of gravel of the Master Builder (`sim/caddis.ts`). Without it, the view draws the pink shot of
-   * an enemy. "splinter" for a splinter of oak and "wine" for a drop of wine of the Deathwatch (`sim/deathwatch.ts`).
+   * "gravel" for a grain of gravel of the Master Builder (`sim/caddis.ts`), "rust" for a needle of rust of the Iron
+   * Woodlouse (`sim/ironwoodlouse.ts`), "splinter" for a splinter of oak and "wine" for a drop of wine of the Deathwatch
+   * (`sim/deathwatch.ts`). Without it, the view draws the pink shot of an enemy.
    */
   look?: DropLook;
 };
@@ -4750,6 +5085,13 @@ export type Lamp = {
   /** The ticks that are left of its flare, and of its rest after it. */
   flareTicks: number;
   restTicks: number;
+  /**
+   * The ball at the cord of a lamp with a switch (`SWITCHED`), or null. Only for such a lamp: how bright it is now, from 0 to
+   * 1. The ball swings for `swingTicks` more.
+   */
+  ball: Point | null;
+  shine: number;
+  swingTicks: number;
 };
 
 export type GameState = {

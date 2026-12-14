@@ -1,11 +1,13 @@
 import { WOODLOUSE } from "../content/crawlers.ts";
+import { IRON_WOODLOUSE } from "../content/ironwoodlouse.ts";
 import { isWrapped } from "./cocoons.ts";
 import { ignite, stick } from "./core-effects.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
-import { hurt, targetRadiusOf } from "./hits.ts";
+import { hurt, touchesTarget } from "./hits.ts";
+import { youngHitsIron } from "./ironwoodlouse.ts";
 import { dropPollen } from "./loot.ts";
 import { lootersLeft, openGrains } from "./pollen-budget.ts";
 import type { Enemy, GameState, Woodlouse } from "./state.ts";
@@ -130,7 +132,7 @@ function hitOthers(state: GameState, ball: Woodlouse, events: SimEvent[]): void 
     const dx = ball.x - enemy.x;
     const dy = ball.y - enemy.y;
     const far = Math.hypot(dx, dy);
-    if (far >= BALL.radius + targetRadiusOf(enemy)) continue;
+    if (!touchesTarget(enemy, ball.x, ball.y, BALL.radius)) continue;
     ball.hitList.push({ id: enemy.id, ticks: ticksOf(CLASH.againSeconds) });
     ball.clinkTicks = 0;
     const { chains } = state.attacks.woodlouse;
@@ -144,8 +146,12 @@ function hitOthers(state: GameState, ball: Woodlouse, events: SimEvent[]): void 
       chain: count === 1 ? chains + 1 : chains,
       grains,
     });
-    const damage = CLASH.others * Math.min(speed / CLASH.fullSpeed, 1);
+    // The armor of the Iron Woodlouse has one weak point: its own young.
+    const iron = enemy.kind === "ironwoodlouse";
+    const force = iron ? IRON_WOODLOUSE.young.damage : CLASH.others;
+    const damage = force * Math.min(speed / CLASH.fullSpeed, 1);
     simOf(enemy.kind).push?.(enemy, ball, damage, events);
+    if (iron) youngHitsIron(enemy, ball, events);
     if (hurt(state, enemy, damage, events)) {
       state.enemies.splice(state.enemies.indexOf(enemy), 1);
       continue;
