@@ -2871,6 +2871,74 @@ Three simple players show the limits (8 games with each gun):
 
 **Files.** `content/pearl.ts` (numbers and pictures), `sim/pearl.ts` (the level), `sim/pearl-physics.ts`, `sim/pearl-plants.ts`, `sim/dance-midges.ts`, `sim/bot-pearl.ts`, `models/waterpearl.ts`, `models/pondtile.ts`, `models/dancemidge.ts`, `render/pearl-view.ts`, `render/pearl-painter.ts`, `render/pearl-plant-painter.ts`, `render/pearl-effects.ts`, `render/sprites.ts`, `ui/pearl-sign.tsx` (the sign for the map). To play it: `?hazard=pearl&scene=pond&form=dusk&level=5&barrel=double&core=chili`, then "Free play" and "Fight". It has its own sounds.
 
+### The coal chute, the second hazard of chapter 5 (built on 2026-12-14)
+
+The coal merchant tips five loads of coal through a hatch into the cellar. The lumps roll over the floor. A shot lump breaks: a big one into three, a middle one into two, a small one into dust. The level is a tribute to the old game "Asteroids". Its place is the coal cellar (form `coal`).
+
+**Biology.** Coal is a forest of 300 million years ago. In the air of that time there was much more oxygen. Thus a millipede got as long as a car (_Arthropleura_), and a dragonfly as large as a gull (_Meganeura_). Their prints are in the lumps.
+
+**The idea.** In "Asteroids", the player makes his own danger: each shot gives more and faster pieces. Here he also decides where they go.
+
+- A lump breaks across the way of the stone. Its pieces fly to the left and to the right, and away from Seven.
+- A stone that hits the left side of a lump pushes the pieces to the right.
+- There is no way around the edge of the field, as in the old game. The lumps bounce off the walls and off each other. The floor slopes down: each lump leaves at the bottom.
+
+**The things in the coal.**
+
+| Thing      | Look                         | What it does                                                                                                                                                             |
+| ---------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Coal       | blue-black, light rim        | Breaks into smaller lumps.                                                                                                                                               |
+| Briquette  | brick that glows orange      | A stone makes it burst: the burst breaks all coal in 205 units. After 6.5 seconds, it bursts by itself and throws nine embers. It blinks faster in the last 2.6 seconds. |
+| Anthracite | ice blue, hard glints        | Stones push it. When it is fast, it smashes the coal that it hits. It breaks after about 560 damage.                                                                     |
+| Pyrite     | pale metal faces, not golden | Breaks into nine sparks. They fly as splinters of Seven, to the sides and up.                                                                                            |
+| Rock       | gray-brown, large            | Nothing breaks it. It is a shelter in the rain of small lumps.                                                                                                           |
+| Boot       | a lost boot                  | Help and three grains of pollen are in it.                                                                                                                               |
+
+**The five loads.** Each chute rattles and throws dust for 1.5 seconds before its first lump.
+
+| Load | Chutes           | Idea                                                                                                                                                        |
+| ---- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | top              | The lesson: three big lumps, one after the other. The last one has the print of a fern.                                                                     |
+| 2    | left             | A stream of middle lumps with two briquettes. Whoever waits for the briquette clears the row.                                                               |
+| 3    | three at the top | A rain of 46 small lumps. The large rock goes first, and Seven can fly under it.                                                                            |
+| 4    | left and right   | Two streams meet in the middle. It has the print of the millipede and the boot.                                                                             |
+| 5    | top, very wide   | One giant block (radius 176). It loses two big lumps at each quarter of its life, gets smaller, and breaks into four. The great dragonfly is in its middle. |
+
+**The fossils.** A print is pale on the split face of a lump. The lump with a print slides and does not roll, so that the player always sees it. The piece that flies ahead keeps the print. The last piece sets its slab free. The slab sinks in a light blue bubble. When Seven catches it, the creature wakes for a moment, gives its pollen and breaks the coal that it touches:
+
+- The fern unrolls its fronds in a circle of 430 units.
+- The millipede runs through the whole field in front of Seven, with 15 parts.
+- The dragonfly flies in wide bows through the field.
+
+**Fair rules.**
+
+- No shot of the player hurts him. A new piece is harmless for 0.1 seconds, and no stone hits it in this time: one stone breaks one lump, and a piercing stone breaks the next lump on its way.
+- No stone hits a lump that is still in its chute. Before this rule, the bot waited at the mouth of the chute and broke each lump there.
+- A lump hurts Seven only inside 86 % of its radius. Stones hit it at 104 %.
+- With 84 lumps in the field, a middle lump breaks to dust. The most that the bot saw was 50.
+- A lump that aims at Seven looks ahead along its bent way (`aimOf()`). The straight way ended 100 to 300 units under him, because of the slope.
+
+**Pollen:** 108 grains. Each big lump gives 1, the last piece of a load 2 (it glows golden), a clean floor 5 for each load (one less for each lump that rolls past), the bombs up to 10, and the fossils 8, 9 and 14.
+
+**Balance** (fire power 6, all ways with 3 steps, 2026-12-14). The bot played 10 games with each gun. It won all 60, in 81 to 98 seconds, with all 7 spots: it sees 0.8 seconds ahead. A bot whose hands are 0.2 seconds late is nearer to a person (8 games with each gun).
+
+| Gun of the bot           | Pollen | With 0.2 seconds of delay      |
+| ------------------------ | ------ | ------------------------------ |
+| Double barrel, pierce    | 49 %   | 7 of 8 won, 4.0 hits in a game |
+| Long barrel, pierce      | 47 %   | 5 of 8 won, 5.5 hits           |
+| Double barrel, split     | 59 %   | 7 of 8 won, 4.1 hits           |
+| Single barrel, pierce    | 31 %   | 5 of 8 won, 4.9 hits           |
+| Double barrel with fan   | 54 %   | 8 of 8 won, 2.9 hits           |
+| Double barrel with crank | 53 %   | 5 of 8 won, 5.3 hits           |
+
+One who does nothing is out after 50 seconds. One who only stands in the middle and fires survives with 2 or 3 spots, but he gets only 0 to 5 grains.
+
+**The look.** Dark coal on a dark floor: each lump has a light rim around its dark outline, a deep shade under it, and a pale trail of dust. The lumps are real solids with flat faces (`render/coal-geometry.ts`): when they roll, the faces turn through the light of the lamps and flash. The shader adds three steps of light, strokes of a brush and a light line on the edges. Everything that helps is light blue. Pyrite is pale, so that nobody takes it for pollen.
+
+**The work for the computer.** All lumps of one shape are three draw calls (`render/coal-lump-mesh.ts`). All flat pictures are painted one time, when the level first shows.
+
+**Files.** `content/coal.ts` (numbers and loads), `sim/coal.ts` (the level), `sim/coal-lumps.ts` (how lumps roll and break), `sim/coal-fossils.ts`, `sim/bot-coal.ts`, `models/lump.ts`, `render/coal-view.ts`, `render/coal-lump-mesh.ts`, `render/coal-geometry.ts`, `render/coal-creatures.ts`, `render/coal-painter.ts`, `render/coal-effects.ts`. To play it: `?hazard=coal&scene=cellar&form=coal&level=6&barrel=double&core=pierce&steps=3`, then "Free play" and "Fight".
+
 ### The Iron Woodlouse, the boss of chapter 5 (2026-12-14)
 
 **The animal.** A woodlouse is a crustacean: it breathes with gills on its belly, so it needs water. A pill woodlouse rolls up into a perfect ball. It moults in two halves: the back half first, the front half some days later. The mothers carry their young in a pouch of water. A blue woodlouse is a sick one: it has a virus. This one is a legend: it is blue because it is made of iron. All parts of the fight come from this.

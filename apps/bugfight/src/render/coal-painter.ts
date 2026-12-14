@@ -456,13 +456,17 @@ export function paintBlast(): HTMLCanvasElement {
   const size = COAL_PICTURE.blast;
   return canvasOf(size, size, 1, (context) => {
     const random = cosmeticRandom(88);
-    const tongues = 17;
-    const reaches = Array.from({ length: tongues }, () => 0.8 + 0.2 * random());
-    const flame = (far: number, between: number, turn: number) => {
+    const tongues = 13;
+    const reaches = Array.from(
+      { length: tongues },
+      (_, index) => (index % 3 === 0 ? 0.92 : 0.68) + 0.08 * random(),
+    );
+    // Each layer takes other tongues as its long ones: the fire has no even teeth.
+    const flame = (far: number, between: number, turn: number, shift: number) => {
       context.beginPath();
       for (let index = 0; index <= tongues; index++) {
         const middle = turn + (index / tongues) * FULL;
-        const reach = far * (reaches[index % tongues] ?? 1);
+        const reach = far * (reaches[(index + shift) % tongues] ?? 1);
         const low = between * far;
         const half = (0.5 / tongues) * FULL;
         if (index === 0)
@@ -485,16 +489,16 @@ export function paintBlast(): HTMLCanvasElement {
     };
     const most = size / 2 - 8;
     const layers = [
-      { far: most, between: 0.7, color: "rgba(196,52,14,", thin: 0.12, thick: 0.85 },
-      { far: most * 0.88, between: 0.72, color: "rgba(255,122,30,", thin: 0.16, thick: 0.95 },
-      { far: most * 0.72, between: 0.74, color: "rgba(255,206,92,", thin: 0.3, thick: 0.9 },
+      { far: most, between: 0.56, color: "rgba(196,52,14,", thin: 0.12, thick: 0.85 },
+      { far: most * 0.88, between: 0.58, color: "rgba(255,122,30,", thin: 0.16, thick: 0.95 },
+      { far: most * 0.72, between: 0.6, color: "rgba(255,206,92,", thin: 0.3, thick: 0.9 },
     ];
     for (const [index, { far, between, color, thin, thick }] of layers.entries()) {
       const heat = context.createRadialGradient(0, 0, far * 0.2, 0, 0, far);
       heat.addColorStop(0, `${color}${String(thin)})`);
       heat.addColorStop(0.62, `${color}${String((thin + thick) / 2)})`);
       heat.addColorStop(1, `${color}${String(thick)})`);
-      flame(far, between, index * 0.13);
+      flame(far, between, index * 0.13, index);
       context.fillStyle = heat;
       context.fill();
     }
