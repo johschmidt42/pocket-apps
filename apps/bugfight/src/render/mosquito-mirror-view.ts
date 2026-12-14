@@ -157,9 +157,9 @@ const RIPPLE_FRAGMENT = /* glsl */ `
     for (int index = 0; index < 4; index++) {
       float own = age - float(index) * 0.3;
       float at = own * 0.36;
-      light += step(0.0, own) * (1.0 - smoothstep(0.0, 0.016 + 0.012 * at, abs(far - at + wobble))) * (1.0 - smoothstep(0.2, 0.95, at));
+      light += step(0.0, own) * (1.0 - smoothstep(0.0, 0.009 + 0.011 * at, abs(far - at + wobble))) * (1.0 - smoothstep(0.2, 0.95, at));
     }
-    gl_FragColor = vec4(vec3(0.6, 0.75, 1.0) * light * 0.7, 1.0);
+    gl_FragColor = vec4(vec3(0.6, 0.75, 1.0) * light * 0.5, 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -412,6 +412,7 @@ export function createMosquitoMirrorView(): MosquitoMirrorView {
   let parts: Parts | null = null;
   /** The place of her mirror image in the last picture: it glides to its next place. */
   let place: { x: number; y: number } | null = null;
+  let warm = false;
   let tremble = 0;
   let sip = 9;
   let drunk = 0;
@@ -425,8 +426,11 @@ export function createMosquitoMirrorView(): MosquitoMirrorView {
   /** Her mirror image in the fight. */
   const showImage = ({ image }: Parts, state: GameState, boss: GiantMosquito, seconds: number) => {
     const now = mirrorOf(state, boss);
-    image.mesh.visible = now !== null;
+    // Before it comes, the first picture draws it one time, clear as glass: the graphics card gets its shaders early.
+    image.mesh.visible = now !== null || !warm;
+    warm = true;
     if (now === null) {
+      image.uniforms.part.value = 0;
       place = null;
       return;
     }

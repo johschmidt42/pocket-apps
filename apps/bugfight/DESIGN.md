@@ -2258,6 +2258,66 @@ A player who does nothing dies after 54 s. A bot that reacts 0.15 s late loses a
 
 **Files.** `content/waspqueen.ts` (numbers), `sim/waspqueen.ts` (moves), `sim/comb-cells.ts` (board), `sim/paper-walls.ts`, `sim/wasp-guard.ts`, `sim/bot-waspqueen.ts`, `models/waspqueen.ts`, `models/waspguard.ts`, `models/paperwall.ts`, `render/comb-floor-painter.ts`, `render/comb-cells-mesh.ts`, `render/waspqueen-marks-view.ts`, `render/waspqueen-effects.ts`, `render/picnic-comb-painter.ts`. To play her: `?boss=waspqueen&scene=picnic&form=comb`.
 
+### The giant mosquito, the boss of chapter 4 (2026-12-14)
+
+**The animal.** Only the female mosquito drinks blood: she needs it for her eggs. Her proboscis is a sheath with six fine needles, and she spits into the wound before she drinks. Her eggs swim as a raft on still water, and her larvae hang head down under the surface. Males and females tune the tones of their wings to each other: a real duet. All parts of the fight come from this.
+
+**The idea.** She is the vampire of the pond, and the still water is her stage. The player fights with her needle, her mirror image and her whine. She must feel different from the other end bosses: she does not rule (ant queen), she does not ram (stag beetle) and she does not fence (wasp queen). She is elegant, quiet and eerie.
+
+**The figure** (`models/giantmosquito.ts`). Seen from above: a slim, hunchbacked, black body with a silver lyre on the breast, six endless curved legs with white bands, feathered antennas, narrow wings with scales, and a long needle in its sheath. Her belly is transparent. It fills with red light when she has drunk. Real mosquitoes with this pattern are the tiger mosquito and its relatives.
+
+**Her arena** is the black water with the mirror image of the moon (the form "mirror" of the pond). `render/mosquito-mirror-view.ts` draws her mirror image on the water: it is a live picture of her figure, so it moves as she does.
+
+**Her entrance.** First nobody is there: only the moon comes with the ground. Then her mirror image glides through the moon, turns and waits in it. The player sees it before he sees her. Then she comes down out of the dark, unfolds her legs and cries out. The entrance takes 7.4 s, and 1.75 s in a new try.
+
+**Her attacks.** No attack comes two times in a row.
+
+| Attack  | Warning                                                                                                 | Danger                                                                                                                                                                     | The way out                                                                                                                                                                           |
+| ------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sting   | A mark follows Seven and stands still for the last 0.3 s. It shows for 1.15 s in phase 1, then shorter. | Her needle strikes there, 3 to 5 times in a rhythm. From phase 2 on, each stab throws a star of 6 to 9 drops of spit. Seven is always in the middle between two of them.   | Leave the mark. Or lure it onto a leaf of a water lily: the needle sticks in it for 2.9 s. This is her weak moment, it ends the rhythm, and there is no spit.                         |
+| Needles | Her sheath bends back and six fine pink lines show for 0.95 s (the next volleys 0.62 s).                | Six needles come from far apart to the place of Seven, 2 to 4 times.                                                                                                       | Leave the point where the lines meet.                                                                                                                                                 |
+| Rafts   | She glides across the field, low over the water.                                                        | Three rafts of eggs. After 2.9 s, four larvae jerk out of each one. They hang at the surface for 2 s. Then young mosquitoes fly up and sting along a line.                 | Shoot the rafts early, or the larvae while they hang. No stone reaches a larva that swims deep.                                                                                       |
+| Legs    | Her legs open as a fan of six lanes for 1.05 s (the next fans 0.66 s).                                  | The legs slap on the water, one after the other, 2 to 4 times.                                                                                                             | Stand between two lanes. Each next fan is turned by half a gap.                                                                                                                       |
+| Whine   | She folds her wings and breathes in for 0.85 s.                                                         | Each tone is a ring with a gap. A high tone is fast, pink, and its gap is narrow. A low one is slow, violet, and its gap is wide. Her mirror image sings each second tone. | Fly from gap to gap. Bright dots show the ends of the gap. The code checks that Seven can come from each gap to the next one in time. Nobody needs the sound.                         |
+| Mirror  | Mist rises, and there are four of her. They change places four times.                                   | Marks in a row on the height of Seven: all four stab together, two times. A double that dies bursts into nine midges.                                                      | Only the real one has a mirror image. Who finds her and shoots her (2.6 % of her hit points) makes her dizzy for 2.5 s: a weak moment. Up and down beside the row, the water is free. |
+| Drink   | She flies to the moon and puts her needle into it.                                                      | She drinks for 3.2 s and gets at most 3.5 % of her hit points back, never more than the start of the phase. At each of three sips, the moon swings as a low tone.          | Her full belly is a larger target and takes more damage. Enough hits on it: she spills all that she drank, and she is weak for 2.4 s.                                                 |
+| Seams   | Rows of marks over the whole field for 1.15 s.                                                          | She sews one row after the other, first down, then across.                                                                                                                 | The lanes between the rows are free. After it she is out of breath for 1.5 s.                                                                                                         |
+
+**The stolen spot.** A spot that her needle takes shines in her belly (at most three). When she spills, one of them comes back.
+
+**Her phases** (at 80, 60, 40 and 20 % of her hit points, each with her cry of rage and a change that one sees):
+
+1. The sting. She is slim and proud.
+2. The raft. Her belly is full of eggs.
+3. The whine. Her belly stays full, and the pond gets darker.
+4. The mirror. Mist lies on the water. It is always under Seven, the shots and the marks: it hides nothing that hurts. Her wings lost some scales.
+5. The thirst. The mist gets thin. Her wings are torn and a leg is broken. When she has drunk, her belly glows red.
+
+At the start of the phases 3 and 5, one drop (a spot, a shield or a rush) falls for Seven. All her pollen comes at her death.
+
+**Her death.** Her belly swells and bursts as a firework of bright red juice. She folds up and sinks into her own mirror image. Four rings run over the water, it gets quiet, and the moon is calm. Then the pollen falls. She has no blast of fire as the other bosses.
+
+**Rules that came out of the tests.**
+
+- A high tone overtakes a low one, and the two voices sing from two places. In the first version, two rings with different gaps came at the same time, and no way was free. Now each new gap is picked so that Seven can come there in time (`missOf()` in `sim/mosquito-song.ts`).
+- A ring that passed Seven gets thin. Else the next ones are hard to see in a long duet.
+- The marks of the seams close with a small ring. With the large ring of a stab, one did not see the free lanes.
+- The mirror image is strong only when it says something (entrance, whine, mirror). Else it is weaker than she is.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 5, 7 spots, chili seeds, times with the entrance and the first cry):
+
+| Barrel | Won    | Time         | Mean  | Spots left |
+| ------ | ------ | ------------ | ----- | ---------- |
+| single | 8 of 8 | 212 to 256 s | 231 s | 1 to 6     |
+| double | 8 of 8 | 151 to 187 s | 172 s | 3 to 6     |
+| long   | 8 of 8 | 153 to 180 s | 168 s | 3 to 5     |
+
+A player who does nothing dies after 25 to 30 s. The bot (`sim/bot-giantmosquito.ts`) looks only 0.48 s ahead and thinks again each 0.25 s. A bot that looks 0.84 s ahead and reacts after 0.1 s wins 8 of 8 and keeps 6 or 7 spots: thus each attack has a way out.
+
+**Her sounds** are stand-ins: sounds of other bosses. Her own music comes later.
+
+**Files.** `content/giantmosquito.ts` (numbers), `sim/giantmosquito.ts` (moves), `sim/mosquito-stabs.ts` (marks, leaves, seams), `sim/mosquito-song.ts` (rings), `sim/mosquito-mirror.ts` (dance), `sim/mosquito-brood.ts` (rafts, larvae, young mosquitoes, doubles), `sim/bot-giantmosquito.ts`, `models/giantmosquito.ts`, `models/eggraft.ts`, `models/wriggler.ts`, `models/hatchling.ts`, `render/mosquito-marks-view.ts`, `render/mosquito-mirror-view.ts`, `render/giantmosquito-effects.ts`. To play her: `?boss=giantmosquito&scene=pond&form=mirror`.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:
