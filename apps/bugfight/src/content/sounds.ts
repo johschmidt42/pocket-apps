@@ -387,6 +387,8 @@ export const SOUND_NAMES = [
   "musicMap",
   "musicFight",
   "musicPond",
+  "musicPondStorm",
+  "musicPondNight",
   "musicSunflowers",
   "musicAutumn",
   "musicGreenhouse",
@@ -1146,6 +1148,8 @@ export const SOUNDS = {
   musicAntnestDeep: music("loop-musicAntnestDeep-2", 48.082, 0.18), // -34 integrated
   musicAntnestAlarm: music("loop-musicAntnestAlarm-2", 48.082, 0.22), // -34 integrated
   musicPicnic: music("loop-musicPicnic-2", 48.082, 0.16), // -34 integrated
+  musicPondStorm: music("loop-musicPondStorm-1", 48.082, 0.18), // -34 integrated
+  musicPondNight: music("loop-musicPondNight-2", 48.082, 0.17), // -34 integrated
   musicPicnicDusk: music("loop-musicPicnicDusk-2", 48.082, 0.15), // -34 integrated
   musicPicnicWasps: music("loop-musicPicnicWasps-1", 48.082, 0.16), // -34 integrated
   musicForest: music("loop-musicForest-1", 48.082, 0.16), // -34 integrated

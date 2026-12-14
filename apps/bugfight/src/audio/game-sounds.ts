@@ -286,6 +286,8 @@ const LASTING = [
   "musicMap",
   "musicFight",
   "musicPond",
+  "musicPondStorm",
+  "musicPondNight",
   "musicSunflowers",
   "musicAutumn",
   "musicGreenhouse",
@@ -387,16 +389,16 @@ const FIGHT_MUSIC = {
  * The variations of the music of a place, in their order: after each workshop of a chapter, the levels get the next one
  * (the user's wish, 2026-12-13). The last one stays for all later levels.
  */
-const FIGHT_VARIATIONS = {
+const FIGHT_VARIATIONS: Partial<Record<SceneName, readonly SoundName[]>> = {
   antnest: ["musicAntnestDeep", "musicAntnestAlarm"],
   forest: ["musicForestDeep", "musicForestWild"],
   picnic: ["musicPicnicDusk", "musicPicnicWasps"],
-} as const satisfies Partial<Record<SceneName, readonly SoundName[]>>;
+  pond: ["musicPondStorm", "musicPondNight"],
+};
 
 /** The piece of the fight at a place, in this variation. */
 function fightMusic(scene: SceneName, variation: number): SoundName {
-  const variations: readonly SoundName[] =
-    scene === "antnest" || scene === "forest" || scene === "picnic" ? FIGHT_VARIATIONS[scene] : [];
+  const variations: readonly SoundName[] = FIGHT_VARIATIONS[scene] ?? [];
   const pieces = [FIGHT_MUSIC[scene], ...variations];
   return pieces[Math.min(variation, pieces.length - 1)] ?? FIGHT_MUSIC[scene];
 }
