@@ -3,6 +3,14 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-14: The unit tests run in three parts in the CI
+
+- **Context:** `CI - Test` hit its limit of 10 minutes two times on 2026-12-14. One runner has few cores and is about ten times slower than the computer of the project owner. The tests of `bugfight` grow with each chapter of the game.
+- **Decision:** Three runners work at the same time. Each one runs a third of the test files (`pnpm coverage:part --shard=1/3`) and uploads its report. A last job joins the reports and the coverage (`pnpm coverage:merge`).
+- **Decision:** One part alone cannot reach the thresholds of the coverage. Thus `vitest.config.ts` checks them only without `--shard`: in `pnpm coverage` on a computer, and in the last job for all tests together. The thresholds did not change.
+- **Rejected:** A higher time limit: the next chapter would hit it again, and each release would wait longer.
+- **Consequence:** If the parts get too slow, change the number of the parts in `ci-test.yml`. One test file runs on one runner: split a file that takes minutes.
+
 ## 2026-12-14: The usual duration of a workout (trainingsbuch)
 
 - **Context:** The user wants to see how long a workout takes. 238 of the built-in workouts have no time cap and no length. The official pages give a time for only a few of them. The user does not want numbers that we estimate.
