@@ -12,17 +12,9 @@ import {
   type BlockKind,
 } from "../content/enemies.ts";
 import { waveOfChoices } from "../content/rounds.ts";
-import {
-  BLOCK_PATTERNS,
-  groupOf,
-  WAVES,
-  withMoves,
-  withPattern,
-  type EnemyChoice,
-  type Wave,
-} from "../content/waves.ts";
+import { groupOf, withMoves, withPattern, type EnemyChoice, type Wave } from "../content/waves.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
-import { blockStarts, placeOf, type BlockStart } from "./formations.ts";
+import { blockStarts, placeOf, type InBlock } from "./formations.ts";
 import { FLYBY, isCrossing, LOWEST_BODY } from "./motions.ts";
 
 // The rule of the room (the user, 2026-12-10: the ants were sometimes much too close): no two members of a formation
@@ -40,49 +32,84 @@ const CHOICE_OF = {
   hoverfly: "hoverflies",
 } as const satisfies Record<BlockKind, EnemyChoice>;
 
-/** The blocks of a wave with their places at the start, once for each wave: a test asks for them in each tick. */
-const MEMBERS = new WeakMap<Wave, { kind: BlockKind; block: AntGroup; starts: BlockStart[] }[]>();
-function membersOf(wave: Wave): { kind: BlockKind; block: AntGroup; starts: BlockStart[] }[] {
+/** The blocks of a wave with their members, once for each wave: a test asks for them in each tick. */
+type Blocks = { kind: BlockKind; block: AntGroup; members: InBlock[] }[];
+const MEMBERS = new WeakMap<Wave, Blocks>();
+function membersOf(wave: Wave): Blocks {
   const known = MEMBERS.get(wave);
   if (known !== undefined) return known;
-  const members = BLOCK_KINDS.flatMap((kind) => {
+  const blocks = BLOCK_KINDS.flatMap((kind) => {
     const block = groupOf(wave, kind);
-    return block === undefined ? [] : [{ kind, block, starts: blockStarts(block, kind) }];
+    if (block === undefined) return [];
+    const members = blockStarts(block, kind).map(({ column, row, side }) => ({
+      kind,
+      column,
+      row,
+      side,
+      stateTicks: 0,
+    }));
+    return [{ kind, block, members }];
   });
-  MEMBERS.set(wave, members);
-  return members;
-}
-
-/** The places of all members of the blocks of a wave at a tick, each with its kind. */
-function placesOf(wave: Wave, tick: number): { kind: BlockKind; x: number; y: number }[] {
-  return membersOf(wave).flatMap(({ kind, block, starts }) =>
-    starts.map((start) => ({ kind, ...placeOf(block, { ...start, kind, stateTicks: 0 }, tick) })),
-  );
+  MEMBERS.set(wave, blocks);
+  return blocks;
 }
 
 /**
- * The least room between two bodies at their places, over the first `seconds` of the wave: the gap that is left, up to
- * `BODY_GAP`. Two members that are farther apart from left to right than two of the largest bodies and the gap cannot
- * be too close: the test compares only nearer members (the places sorted from left to right). Else the test took more
- * than 5 seconds in the CI.
+ * The places of all members of the blocks of a wave at a tick, in arrays that the next call uses again: `x`, `y` and the
+ * radius of each body. The tests ask for millions of places: an object for each of them took half of their time.
  */
-const NEAR = 2 * Math.max(...BLOCK_KINDS.map((kind) => bodyOf(kind).radius)) + BODY_GAP;
-function leastGap(wave: Wave, seconds: number): number {
+const MOST = 400;
+const PLACES = {
+  count: 0,
+  x: new Float64Array(MOST),
+  y: new Float64Array(MOST),
+  radius: new Float64Array(MOST),
+};
+function placesOf(wave: Wave, tick: number): typeof PLACES {
+  let count = 0;
+  for (const { kind, block, members } of membersOf(wave)) {
+    const { radius } = bodyOf(kind);
+    for (const member of members) {
+      const place = placeOf(block, member, tick);
+      PLACES.x[count] = place.x;
+      PLACES.y[count] = place.y;
+      PLACES.radius[count] = radius;
+      count += 1;
+    }
+  }
+  if (count > MOST) throw new Error("The arrays of the places are too short.");
+  PLACES.count = count;
+  return PLACES;
+}
+
+/** The least room between two bodies: the gap that is left, up to `BODY_GAP`. Only near ones need their true distance. */
+function gapIn({ count, x, y, radius }: typeof PLACES): number {
   let least: number = BODY_GAP;
-  for (let tick = 0; tick <= seconds * TICKS_PER_SECOND; tick += TICKS_PER_SECOND / 4) {
-    if (crosses(wave, tick)) continue;
-    const places = placesOf(wave, tick).sort((a, b) => a.x - b.x);
-    for (let index = 0; index < places.length; index++) {
-      const one = places[index]!;
-      for (let other = index + 1; other < places.length; other++) {
-        const two = places[other]!;
-        if (two.x - one.x >= NEAR) break;
-        const between = Math.hypot(one.x - two.x, one.y - two.y);
-        least = Math.min(least, between - bodyOf(one.kind).radius - bodyOf(two.kind).radius);
-      }
+  for (let one = 0; one < count; one++) {
+    const oneX = x[one]!;
+    const oneY = y[one]!;
+    const oneRadius = radius[one]!;
+    for (let two = one + 1; two < count; two++) {
+      const bodies = oneRadius + radius[two]!;
+      const dx = oneX - x[two]!;
+      const dy = oneY - y[two]!;
+      const near = dx * dx + dy * dy;
+      if (near < (bodies + least) ** 2) least = Math.sqrt(near) - bodies;
     }
   }
   return least;
+}
+
+/** The times at which a test looks at a wave: four in each second. */
+const ticksIn = (seconds: number): number[] =>
+  Array.from({ length: seconds * 4 + 1 }, (_, step) => (step * TICKS_PER_SECOND) / 4);
+
+/** The least room between two bodies at their places, over the first `seconds` of the wave. */
+function leastGap(wave: Wave, seconds: number): number {
+  const gaps = ticksIn(seconds)
+    .filter((tick) => !crosses(wave, tick))
+    .map((tick) => gapIn(placesOf(wave, tick)));
+  return Math.min(BODY_GAP, ...gaps);
 }
 
 /** True while a block that flies by holds over the field. */
@@ -91,10 +118,6 @@ function holding(tick: number): boolean {
   const at = (tick / TICKS_PER_SECOND) % (inSeconds + holdSeconds + outSeconds + awaySeconds);
   return at >= inSeconds && at <= inSeconds + holdSeconds;
 }
-
-/** The free-play wave of a kind, with a pattern for its block. */
-const blockWith = (kind: BlockKind, pattern: Partial<AntGroup>): Wave =>
-  withPattern(WAVES[CHOICE_OF[kind]], pattern);
 
 /**
  * True while a block of the wave flies through itself: in "scatter", the members burst apart and come together again,
@@ -116,28 +139,41 @@ const PAIRS = BLOCK_KINDS.flatMap((kind) =>
   BLOCK_FORMATIONS.map((formation) => ({ kind, formation })),
 );
 
-describe("the room between the members of a formation", () => {
-  test.each(PAIRS)(
-    "the formation $formation with each motion keeps the room between two of the kind $kind, at each time",
-    ({ kind, formation }) => {
-      const waves = BLOCK_MOTIONS.map((motion) => ({
-        name: `${formation} ${motion}`,
-        wave: blockWith(kind, { formation, motion }),
-      }));
-      expect(tooClose(waves, 20)).toEqual([]);
-    },
-  );
+/** True if a body of the wave is out of its part of the field, or under it, where Seven flies. */
+function outside({ count, x, y, radius }: typeof PLACES, inLanes: boolean): boolean {
+  for (let one = 0; one < count; one++) {
+    const body = radius[one]!;
+    // The rows of the lanes leave the field at the sides and come back at the other side.
+    if (!inLanes && Math.abs(x[one]!) + body > FIELD.width / 2 + ROUNDING) return true;
+    if (y[one]! + body > FIELD.height / 2 + ROUNDING) return true;
+    // It stays over the bottom part of the field, where Seven flies: a dive comes near, not down to him.
+    if (y[one]! - body < LOWEST_BODY - ROUNDING) return true;
+  }
+  return false;
+}
 
-  test.each(BLOCK_KINDS)(
-    "the patterns of the free play keep the room between %s ants, with few and with many members",
-    (kind) => {
-      const waves = [0.5, 1.5].flatMap((amount) =>
-        BLOCK_PATTERNS.map((pattern) => ({
-          name: `${kind} ${String(amount)} ${JSON.stringify(pattern)}`,
-          wave: withPattern(waveOfChoices([CHOICE_OF[kind]], amount), pattern),
-        })),
-      );
-      expect(tooClose(waves, 12)).toEqual([]);
+describe("the room between the members of a formation", () => {
+  // One test for both rules: they need the same places, and these take nearly all of the time (2026-12-14: before, this
+  // file took 55 s in the CI). The patterns of the
+  // free play are pairs of these formations and motions: they need no own test.
+  test.each(PAIRS)(
+    "the formation $formation of the kind $kind with each motion, with usual, few and many members: each two keep their room, and each body stays in the field (in a flyby only while it holds over the field, in the lanes only from top to bottom)",
+    ({ kind, formation }) => {
+      const wrong = new Set<string>();
+      for (const amount of [1, 0.5, 1.5]) {
+        const scaled = waveOfChoices([CHOICE_OF[kind]], amount);
+        for (const motion of BLOCK_MOTIONS) {
+          const wave = withPattern(scaled, { formation, motion });
+          const name = `${kind} ${String(amount)} ${formation} ${motion}`;
+          for (const tick of ticksIn(20)) {
+            const places = placesOf(wave, tick);
+            if (!crosses(wave, tick) && gapIn(places) < BODY_GAP - 1) wrong.add(`${name}: room`);
+            if (motion === "flyby" && !holding(tick)) continue;
+            if (outside(places, motion === "lanes")) wrong.add(`${name}: field`);
+          }
+        }
+      }
+      expect([...wrong].join()).toBe("");
     },
   );
 
@@ -165,36 +201,6 @@ describe("the room between the members of a formation", () => {
     );
     expect(tooClose(waves, 20)).toEqual([]);
   });
-
-  test.each(PAIRS)(
-    "a block of the kind $kind in the formation $formation keeps each body in the field, with few, usual and many members: in a flyby only while it holds over the field, in the lanes only from top to bottom",
-    ({ kind, formation }) => {
-      const out: string[] = [];
-      const radius = bodyOf(kind).radius;
-      for (const amount of [0.5, 1, 1.5]) {
-        const scaled = waveOfChoices([CHOICE_OF[kind]], amount);
-        for (const motion of BLOCK_MOTIONS) {
-          const wave = withPattern(scaled, { formation, motion });
-          for (let tick = 0; tick <= 20 * TICKS_PER_SECOND; tick += TICKS_PER_SECOND / 4) {
-            if (motion === "flyby" && !holding(tick)) continue;
-            // It stays over the bottom part of the field, where Seven flies: a dive comes near, not down to him.
-            // The rows of the lanes leave the field at the sides and come back at the other side.
-            const outside = placesOf(wave, tick).some(
-              (place) =>
-                (motion !== "lanes" && Math.abs(place.x) + radius > FIELD.width / 2 + ROUNDING) ||
-                place.y + radius > FIELD.height / 2 + ROUNDING ||
-                place.y - radius < LOWEST_BODY - ROUNDING,
-            );
-            if (outside) {
-              out.push(`${kind} ${String(amount)} ${formation} ${motion}`);
-              break;
-            }
-          }
-        }
-      }
-      expect(out).toEqual([]);
-    },
-  );
 
   test("the room of a kind is its two radii and the gap", () => {
     expect(roomOf("ant")).toBe(2 * bodyOf("ant").radius + BODY_GAP);

@@ -31,6 +31,7 @@ import {
 import { ownsEntry, placeInMotion, turnedPoint, type Extent } from "./motions.ts";
 import { alongPath, pathLength, samplePath, type SampledPath } from "./paths.ts";
 import {
+  inWhirlpool,
   offPath,
   SKIPPING,
   skippingPoint,
@@ -41,7 +42,7 @@ import {
   WHIRLPOOL,
   whirlpoolPoint,
 } from "./pond-ways.ts";
-import type { GameState, Side } from "./state.ts";
+import type { Enemy, GameState, Side } from "./state.ts";
 
 /**
  * The formations and the ways in of a block: the kinds of `BLOCK_KINDS`. A block has `columns × rows` places. Its
@@ -389,6 +390,12 @@ const RING_SPACING = 80;
 /** A ring turns one time in this time per ring from the middle: the outer rings turn slower. */
 const RING_TURN_SECONDS = 9;
 
+/**
+ * One number for two sizes, as the key of a store. Each member asks the stores in each tick: a key of text took a third of
+ * the time of a ring.
+ */
+const keyOf = (one: number, two: number): number => one * 100_003 + two;
+
 /** An ellipse as a table of its points, evenly along its length, from its top to the left. */
 type Ellipse = { points: Point[]; length: number };
 const ELLIPSE_STEPS = 720;
@@ -396,11 +403,11 @@ const ELLIPSE_STEPS = 720;
  * The ellipses that the game made, by their size. Each member of a ring needs them in each tick. Without this store,
  * one game with a ring took more than 3 minutes, not 0.1 seconds (measured on 2026-12-11).
  */
-const ELLIPSES = new Map<string, Ellipse>();
+const ELLIPSES = new Map<number, Ellipse>();
 
 /** The ellipse with the half width `wide` and the half height `high`, with its points evenly along its length. */
 function ellipseOf(wide: number, high: number): Ellipse {
-  const key = `${String(wide)}:${String(high)}`;
+  const key = keyOf(wide, high);
   const known = ELLIPSES.get(key);
   if (known !== undefined) return known;
   const fine: Point[] = [];
@@ -452,7 +459,7 @@ function ringRoom(ring: number, room: number): number {
 const middleOf = (block: AntGroup): number => (block.columns - 1) / 2;
 
 /** The places in each ring, by the number of members and the room: each member of a ring needs them in each tick. */
-const RING_COUNTS = new Map<string, number[]>();
+const RING_COUNTS = new Map<number, number[]>();
 
 /**
  * The number of places in each ring of the formation "ring", from the inner ring out, for a room (the room of the
@@ -460,7 +467,7 @@ const RING_COUNTS = new Map<string, number[]>();
  * length.
  */
 export function ringCounts(count: number, room = roomOf("ant")): number[] {
-  const key = `${String(count)}:${String(room)}`;
+  const key = keyOf(count, room);
   const known = RING_COUNTS.get(key);
   if (known !== undefined) return known;
   const rooms: number[] = [];
@@ -623,9 +630,9 @@ const COIL = {
 };
 
 /** The places on a coil of `count` members for a room, from the middle out, around the point (0, 0). */
-const COILS = new Map<string, Point[]>();
+const COILS = new Map<number, Point[]>();
 function coilPoints(count: number, room: number): Point[] {
-  const key = `${String(count)}:${String(room)}`;
+  const key = keyOf(count, room);
   const known = COILS.get(key);
   if (known !== undefined) return known;
   // The radius grows by `wind` in each full turn: two windings are a little more than a room apart.
@@ -653,9 +660,10 @@ function coilPlace(block: AntGroup, slot: number, room: number, tick: number): P
   const first = Math.ceil((coil * count) / coils);
   const members = Math.ceil(((coil + 1) * count) / coils) - first;
   const point = coilPoints(members, room)[slot - first] ?? { x: 0, y: 0 };
-  // The radius of the largest coil: its outer winding stays under the top edge.
-  const largest = coilPoints(Math.ceil(count / coils), room);
-  const radius = Math.max(...largest.map((one) => Math.hypot(one.x, one.y))) + room / 2;
+  // The radius of the largest coil: its outer winding stays under the top edge. The line winds out: its last point is the
+  // farthest one.
+  const outer = coilPoints(Math.ceil(count / coils), room).at(-1) ?? { x: 0, y: 0 };
+  const radius = Math.hypot(outer.x, outer.y) + room / 2;
   const middle = {
     x: (coil - (coils - 1) / 2) * (2 * radius + COIL.gap),
     y: FIELD.height / 2 - COIL.top - radius,
@@ -1070,7 +1078,7 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
       // It comes up at its place: only its depth changes (`surfaceDepth()`).
       return place;
     case "whirlpool":
-      return whirlpoolPoint(slotOf(block, member), place, part);
+      return whirlpoolPoint(inWhirlpool(block, member).arm, place, part);
     case "skipping":
       return skippingPoint(slotOf(block, member), place, roomOf(member.kind), part);
     case "rise": {
@@ -1152,7 +1160,7 @@ export function entryOf(
  * makes there. At the end, it is in the state "formation". All kinds of blocks use it.
  */
 export function enterBlock(
-  member: InBlock & { x: number; y: number; state: string; depth?: number },
+  member: Extract<Enemy, { kind: BlockKind }>,
   block: AntGroup,
   place: Point,
   events: SimEvent[],
@@ -1166,7 +1174,7 @@ export function enterBlock(
 
 /** The rings and splashes of a member on a way over or out of the water. */
 function onWater(
-  member: InBlock & { x: number; y: number; depth?: number },
+  member: Extract<Enemy, { kind: BlockKind }>,
   block: AntGroup,
   events: SimEvent[],
 ): void {
@@ -1378,6 +1386,8 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
     same: (other: Member) => boolean,
     before: (a: Member, b: Member) => number,
   ): number => members.filter(same).sort(before).indexOf(member);
+  const farOf = ({ place }: Member) => Math.hypot(place.x - ownMiddle.x, place.y - ownMiddle.y);
+  const nearest = Math.min(...members.map(farOf));
   const orderOf = (member: Member): number => {
     const side = sideOf(member);
     switch (block.entry) {
@@ -1404,12 +1414,10 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
       case "carousel":
         // The whole ball (or ring) comes at once.
         return 0;
-      case "surface": {
-        const far = Math.hypot(member.place.x - ownMiddle.x, member.place.y - ownMiddle.y);
-        return (far / roomOf(kind)) * SURFACE.perRoom;
-      }
+      case "surface":
+        return ((farOf(member) - nearest) / roomOf(kind)) * SURFACE.perRoom;
       case "whirlpool":
-        return Math.floor(slotOf(block, member) / WHIRLPOOL.arms);
+        return inWhirlpool(block, member).order;
       case "skipping":
         return Math.floor(slotOf(block, member) / SKIPPING.packet);
       case "snake":

@@ -47,7 +47,7 @@ import {
 } from "../content/scenes.ts";
 import { levelOf, MOST_FIRE_POWER } from "../content/tuning.ts";
 import {
-  BLOCK_PATTERNS,
+  patternsOn,
   BOSS_CHOICES,
   BOSS_KINDS,
   ENEMY_CHOICES,
@@ -766,9 +766,10 @@ export function createGame(
   const stateOfGame = (again = false) => {
     // A level of the campaign names the moves of its waves itself (`moves` in `content/campaign.ts`). The pattern of
     // the address goes on top, also in the campaign.
+    const patterns = patternsOn(scene);
     const patterned = wavesOfGame().map((wave, index) =>
       withPattern(withRows(wave, options.rows), {
-        ...(mode === "campaign" ? {} : BLOCK_PATTERNS[(games - 1 + index) % BLOCK_PATTERNS.length]),
+        ...(mode === "campaign" ? {} : patterns[(games - 1 + index) % patterns.length]),
         ...options.pattern,
       }),
     );

@@ -112,11 +112,11 @@ describe("the formations of a block", () => {
 });
 
 describe("the ways in of a block", () => {
-  test("each way starts out of the field and ends at the place", () => {
+  test('each way starts out of the field and ends at the place; only the way "surface" starts under the water at the place', () => {
     for (const entry of BLOCK_ENTRIES) {
       const block = blockOf("block", entry);
       for (const start of blockStarts(block, "ant")) {
-        expect(outOfField(start.start)).toBe(true);
+        expect(outOfField(start.start)).toBe(entry !== "surface");
         const place = placeOf(block, { ...start, kind: "ant", stateTicks: 0 }, 0);
         expect(entryStart(block, { ...start, kind: "ant", stateTicks: 0 }, place)).toEqual(
           start.start,
@@ -266,7 +266,7 @@ describe("the ways in of a block", () => {
     expect(left).toBeLessThan(25);
   });
 
-  test.each(["cascade", "carousel", "braid", "curls"] as const)(
+  test.each(["cascade", "carousel", "braid", "curls", "whirlpool", "skipping"] as const)(
     "the way %s is one smooth line: no member jumps, and all are at their places in 16 seconds",
     (entry) => {
       const block = blockOf("block", entry);

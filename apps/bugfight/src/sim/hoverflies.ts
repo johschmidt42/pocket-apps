@@ -183,7 +183,6 @@ function lookDown(fly: Hoverfly): void {
   fly.aimY = -1;
 }
 
-
 /** The first shadow comes after a time. */
 export function firstHoverflyAttack(): Countdown {
   return { ticks: ticksOf(HOVERFLY.firstAttackSeconds) };

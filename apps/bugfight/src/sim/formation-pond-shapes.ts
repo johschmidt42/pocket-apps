@@ -196,22 +196,23 @@ export function fishPlace(slot: number, count: number, room: number, tick: numbe
  * "paperboat": a boat of folded paper, as children let it swim on a pond: a pointed sail over a wide hull that gets
  * narrower to its bottom. Each row is half a place to the side of the row over it, and `down` rooms lower: a member is a
  * room from its neighbors at a slant. The boat rocks on the waves: it tilts by `tilt` radians in `seconds`, and it bobs
- * by `bob` rooms.
+ * by `bob` rooms. The hull has at most `rows` rows with at most `widest` members.
  */
-export const PAPER_BOAT = { down: 0.875, tilt: 0.17, seconds: 3.8, bob: 0.22, rows: 3 };
+export const PAPER_BOAT = { down: 0.875, tilt: 0.17, seconds: 3.8, bob: 0.22, rows: 4, widest: 17 };
 
-/** A place on the boat, in rooms from the middle of the top row of the hull. */
-const BOATS = new Map<number, Point[]>();
+/** The boats that the game planned, by their number of members. `high`: the height of the top of the sail, in rooms. */
+const BOATS = new Map<number, Boat>();
+type Boat = { places: Point[]; high: number };
 
-/** The places of a boat of `count` members. */
-export function boatPlaces(count: number): Point[] {
+/** A boat of `count` members: its places, in rooms from the middle of the top row of the hull. */
+export function boatOf(count: number): Boat {
   const known = BOATS.get(count);
   if (known !== undefined) return known;
   // The sail has `sail` rows (1, 2, 3 …), the hull `rows` rows with `wide` members in its top row. Two rows in a row have
   // an even and an odd number of members: so each one is half a place to the side of the one over it.
   let best = { sail: 1, wide: 2, rows: 1, cost: Infinity };
-  for (let sail = 1; sail <= 6; sail++) {
-    for (let wide = sail + 1; wide <= 14; wide += 2) {
+  for (let sail = 1; sail <= 5; sail++) {
+    for (let wide = sail + 1; wide <= PAPER_BOAT.widest; wide += 2) {
       for (let rows = 1; rows <= PAPER_BOAT.rows; rows++) {
         const spare = (sail * (sail + 1)) / 2 + rows * wide - (rows * (rows - 1)) / 2 - count;
         if (spare < 0 || spare > wide - rows) continue;
@@ -238,17 +239,17 @@ export function boatPlaces(count: number): Point[] {
     else last.pop();
   }
   places.push(...last);
-  BOATS.set(count, places);
-  return places;
+  const boat = { places, high: Math.max(...places.map((place) => place.y)) };
+  BOATS.set(count, boat);
+  return boat;
 }
 
 export function paperBoatPlace(slot: number, count: number, room: number, tick: number): Point {
-  const places = boatPlaces(count);
+  const { places, high } = boatOf(count);
   const { x, y } = places[slot] ?? { x: 0, y: 0 };
   const wave = 2 * Math.PI * turnsAt(tick, PAPER_BOAT.seconds);
   const tilt = PAPER_BOAT.tilt * Math.sin(wave);
   const bob = PAPER_BOAT.bob * Math.sin(wave * 2 + 0.6);
-  const high = Math.max(...places.map((place) => place.y));
   return {
     x: (x * Math.cos(tilt) - y * Math.sin(tilt)) * room,
     y: TOP + (x * Math.sin(tilt) + y * Math.cos(tilt) + bob - PAPER_BOAT.bob - high) * room,

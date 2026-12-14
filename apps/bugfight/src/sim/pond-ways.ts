@@ -16,7 +16,13 @@ import type { Side } from "./state.ts";
  * - `rises`: until this part of its time, it waits deep in the water under its rings. Then it rises.
  * - `rings`: the parts of its time at which a ring shows.
  */
-export const SURFACE = { rises: 0.45, rings: [0.02, 0.3], breaks: 0.72, perRoom: 1.5, splash: 0.62 };
+export const SURFACE = {
+  rises: 0.45,
+  rings: [0.02, 0.3],
+  breaks: 0.72,
+  perRoom: 1.5,
+  splash: 0.62,
+};
 
 /** The depth of a member on the way "surface": 1 is deep in the water, 0 is on the surface. */
 export function surfaceDepth(part: number): number {
@@ -73,17 +79,52 @@ export function offPath(end: Point, before: Point, place: Point, part: number): 
   };
 }
 
-/** The point of the member number `slot` on the way "whirlpool". */
-export function whirlpoolPoint(slot: number, place: Point, part: number): Point {
-  const path = WHIRL_ARMS[slot % WHIRLPOOL.arms] ?? { points: [], lengths: [] };
+/**
+ * The place of a member in the whirlpool: its arm and its number in the arm. The arms take the left, the middle and the
+ * right columns: each arm throws its members to the side to which it turns.
+ */
+export function inWhirlpool(
+  { columns }: { columns: number },
+  { column, row }: { column: number; row: number },
+): { arm: number; order: number } {
+  const { arms } = WHIRLPOOL;
+  const third = Math.floor((column * arms) / columns);
+  const first = Math.ceil((third * columns) / arms);
+  const inRow = Math.ceil(((third + 1) * columns) / arms) - first;
+  return { arm: ARM_OF[third] ?? 0, order: row * inRow + column - first };
+}
+
+/** The arm of the left, the middle and the right columns. The first arm ends at the bottom and turns to the left. */
+const ARM_OF = [0, 2, 1];
+
+/** A point as its angle and its distance around the eye of the whirlpool. */
+function around({ x, y }: Point): { angle: number; radius: number } {
+  const { middle, wide, high } = WHIRLPOOL;
+  const dx = (x - middle.x) / wide;
+  const dy = (y - middle.y) / high;
+  return { angle: Math.atan2(dy, dx), radius: Math.hypot(dx, dy) };
+}
+
+/** The point of a member of an arm on the way "whirlpool". */
+export function whirlpoolPoint(arm: number, place: Point, part: number): Point {
+  const path = WHIRL_ARMS[arm] ?? { points: [], lengths: [] };
   const { leave } = WHIRLPOOL;
   if (part <= leave) return alongPath(path, part / leave);
-  return offPath(
-    alongPath(path, 1),
-    alongPath(path, 0.97),
-    place,
-    (part - leave) / (1 - leave),
-  );
+  // It goes on around the eye in its way, and out to the distance of its place: so it never crosses the eye.
+  const end = around(alongPath(path, 1));
+  const there = around(place);
+  const full = 2 * Math.PI;
+  // How far it still turns (the whirlpool turns clockwise): from a quarter back to three quarters on.
+  const turn = ((((end.angle - there.angle + full / 4) % full) + full) % full) - full / 4;
+  const out = (part - leave) / (1 - leave);
+  // It starts at the speed of the funnel and gets slower.
+  const angle = end.angle - turn * (1 - (1 - out) ** 2);
+  const radius = end.radius + (there.radius - end.radius) * smooth(out);
+  const { middle, wide, high } = WHIRLPOOL;
+  return {
+    x: middle.x + Math.cos(angle) * radius * wide,
+    y: middle.y + Math.sin(angle) * radius * high,
+  };
 }
 
 /**

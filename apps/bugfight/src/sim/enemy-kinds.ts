@@ -718,8 +718,8 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   kamikaze: {
     ...PLAIN,
     add: addKamikazes,
-    move: (state, ant, block) => {
-      moveKamikaze(state, ant, block);
+    move: (state, ant, block, events) => {
+      moveKamikaze(state, ant, block, events);
     },
     startAttacks: startKamikazeAttacks,
     onDeath: burstRing,
@@ -1863,10 +1863,10 @@ export function botKeepOf(enemy: Enemy): number | null {
 
 /**
  * True while the bot does not take the enemy as its target (see `botIgnores`). It also ignores each member of a block
- * that waits out of the field (a block that flies by).
+ * that waits out of the field (a block that flies by), or under the water (the way in "surface").
  */
 export function botIgnores(enemy: Enemy): boolean {
-  if (isOneOf(BLOCK_KINDS, enemy.kind) && awayInBlock(enemy)) return true;
+  if (isOneOf(BLOCK_KINDS, enemy.kind) && (awayInBlock(enemy) || isUnderWater(enemy))) return true;
   return simOf(enemy.kind).botIgnores?.(enemy) === true;
 }
 

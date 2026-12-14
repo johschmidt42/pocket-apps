@@ -1,5 +1,6 @@
 import { KAMIKAZE, type AntGroup } from "../content/enemies.ts";
 import { RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
+import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { blockStarts, enterBlock, motionTick, placeOf } from "./formations.ts";
 import { mayAttack } from "./motions.ts";
@@ -68,7 +69,12 @@ function dive(state: GameState, ant: Kamikaze): void {
 }
 
 /** Moves one kamikaze ant for one tick: on its way in, at its place, while it swells, and in its dive. */
-export function moveKamikaze(state: GameState, ant: Kamikaze, block: AntGroup): void {
+export function moveKamikaze(
+  state: GameState,
+  ant: Kamikaze,
+  block: AntGroup,
+  events: SimEvent[],
+): void {
   if (ant.state === "diving") {
     dive(state, ant);
     return;

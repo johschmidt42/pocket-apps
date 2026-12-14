@@ -23,6 +23,7 @@ import type { EggThiefGroup } from "./egg-thieves.ts";
 import type { FloodGroup } from "./flood.ts";
 import type { FruitflyGroup, GreenbottleGroup, HouseflyGroup } from "./flies.ts";
 import type { StriderGroup, WhirligigGroup } from "./swimmers.ts";
+import type { SceneName } from "./scenes.ts";
 import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
 import type { BottlesGroup } from "./bottles.ts";
@@ -392,7 +393,33 @@ export const BLOCK_PATTERNS: readonly BlockPattern[] = [
   { formation: "hourglass", entry: "pincer", flights: 1, motion: "split" },
   { formation: "wings", entry: "braid", flights: 1, motion: "dart" },
   { formation: "block", entry: "curls", flights: 1, motion: "scatter" },
+  // The moves of the pond that fit in each place (2026-12-14). The ways over the water are in `POND_PATTERNS`.
+  { formation: "lily", entry: "whirlpool", flights: 1, motion: "current" },
+  { formation: "fish", entry: "sides", flights: 1, motion: "ringwave" },
+  { formation: "paperboat", entry: "curls", flights: 1, motion: "tide" },
 ];
+
+/**
+ * The patterns of the pond (chapter 4, 2026-12-14): the first ones of the free play on the water. Their ways in need water
+ * (`WATER_ENTRIES`), or their shapes look best on it.
+ */
+export const POND_PATTERNS: readonly BlockPattern[] = [
+  { formation: "lily", entry: "surface", flights: 1, motion: "ringwave" },
+  { formation: "fish", entry: "skipping", flights: 1, motion: "current" },
+  { formation: "paperboat", entry: "whirlpool", flights: 1, motion: "tide" },
+  { formation: "ring", entry: "surface", flights: 1, motion: "orbit" },
+  { formation: "checker", entry: "skipping", flights: 1, motion: "current" },
+  { formation: "paperboat", entry: "surface", flights: 1, motion: "pendulum" },
+  { formation: "fish", entry: "whirlpool", flights: 1, motion: "figure8" },
+  { formation: "block", entry: "surface", flights: 2, motion: "tide" },
+  { formation: "lily", entry: "skipping", flights: 1, motion: "ripple" },
+];
+
+/** The patterns of the free play in a scene, in the order of the games: on the pond, its own ones come first. */
+export function patternsOn(scene: SceneName): readonly BlockPattern[] {
+  return scene === "pond" ? ON_THE_POND : BLOCK_PATTERNS;
+}
+const ON_THE_POND = [...POND_PATTERNS, ...BLOCK_PATTERNS];
 
 /** The group of a wave of each kind of block. */
 type BlockGroup = (typeof GROUP_OF)[BlockKind];

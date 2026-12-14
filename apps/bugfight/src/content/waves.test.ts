@@ -1,6 +1,22 @@
 import { describe, expect, test } from "vitest";
-import { BAND_MOTIONS, BLOCK_ENTRIES, BLOCK_FORMATIONS, BLOCK_MOTIONS } from "./enemies.ts";
-import { BLOCK_PATTERNS, blocksIn, WAVES, withMoves, withPattern } from "./waves.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
+import {
+  BAND_MOTIONS,
+  BLOCK_ENTRIES,
+  BLOCK_FORMATIONS,
+  BLOCK_MOTIONS,
+  WATER_ENTRIES,
+} from "./enemies.ts";
+import { SCENES, type SceneName } from "./scenes.ts";
+import {
+  BLOCK_PATTERNS,
+  blocksIn,
+  patternsOn,
+  POND_PATTERNS,
+  WAVES,
+  withMoves,
+  withPattern,
+} from "./waves.ts";
 import { WAVE_ITEMS } from "./rounds.ts";
 
 describe("the patterns of a block", () => {
@@ -60,24 +76,35 @@ describe("the patterns of a block", () => {
       flights: 1,
       motion: "sway",
     });
+    const all = [...BLOCK_PATTERNS, ...POND_PATTERNS];
     const count = (key: "formation" | "motion", value: string) =>
-      BLOCK_PATTERNS.filter((pattern) => pattern[key] === value).length;
+      all.filter((pattern) => pattern[key] === value).length;
     for (const formation of BLOCK_FORMATIONS)
       expect(count("formation", formation)).toBeGreaterThanOrEqual(2);
     // A flyby and the lanes have no way in: their entry does not count.
     for (const entry of BLOCK_ENTRIES) {
-      const real = BLOCK_PATTERNS.filter((one) => "entry" in one && one.entry === entry);
+      const real = all.filter((one) => "entry" in one && one.entry === entry);
       expect(real.length).toBeGreaterThanOrEqual(2);
     }
     for (const motion of BLOCK_MOTIONS) expect(count("motion", motion)).toBeGreaterThanOrEqual(2);
-    // No two patterns are the same, and two patterns in a row have other motions.
-    const names = BLOCK_PATTERNS.map((pattern) => JSON.stringify(pattern));
+    // No two patterns are the same, and two patterns in a row have other motions, in each scene.
+    const names = all.map((pattern) => JSON.stringify(pattern));
     expect(new Set(names).size).toBe(names.length);
-    BLOCK_PATTERNS.forEach((pattern, index) => {
-      const next = BLOCK_PATTERNS[(index + 1) % BLOCK_PATTERNS.length];
-      expect(next?.motion).not.toBe(pattern.motion);
-    });
+    for (const patterns of [patternsOn("garden"), patternsOn("pond")]) {
+      patterns.forEach((pattern, index) => {
+        const next = patterns[(index + 1) % patterns.length];
+        expect(next?.motion).not.toBe(pattern.motion);
+      });
+    }
     expect(BAND_MOTIONS).not.toContain("pendulum");
+  });
+
+  test("a way in that needs water comes only on the pond; there, the patterns of the pond come first", () => {
+    const wet = (scene: SceneName) =>
+      patternsOn(scene).filter((one) => "entry" in one && isOneOf(WATER_ENTRIES, one.entry));
+    for (const scene of SCENES.filter((one) => one !== "pond")) expect(wet(scene)).toEqual([]);
+    expect(wet("pond").length).toBeGreaterThan(4);
+    expect(patternsOn("pond").slice(0, POND_PATTERNS.length)).toEqual(POND_PATTERNS);
   });
 });
 
