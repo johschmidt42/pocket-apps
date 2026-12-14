@@ -398,8 +398,7 @@ const BOSS_MUSIC = {
   giantcutter: "musicBossCutter",
   centipede: "musicBossCentipede",
   stagbeetle: "musicBossStag",
-  // Until his own music is mapped.
-  flylord: "musicBoss",
+  flylord: "musicBossFly",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /** In the last third of the phases of a boss, its music plays this many times as fast. */
