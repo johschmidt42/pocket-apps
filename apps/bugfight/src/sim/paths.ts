@@ -45,8 +45,14 @@ export function samplePath(through: Point[]): SampledPath {
 export function alongPath(path: SampledPath, part: number): Point {
   const total = path.lengths[path.lengths.length - 1] ?? 0;
   const wanted = Math.min(Math.max(part, 0), 1) * total;
+  // The first point of the path that is not before the wanted length (a search in halves: a path has hundreds of points).
   let index = 1;
-  while (index < path.lengths.length - 1 && (path.lengths[index] ?? 0) < wanted) index += 1;
+  let last = Math.max(path.lengths.length - 1, 1);
+  while (index < last) {
+    const middle = (index + last) >> 1;
+    if ((path.lengths[middle] ?? 0) < wanted) index = middle + 1;
+    else last = middle;
+  }
   const before = path.lengths[index - 1] ?? 0;
   const span = (path.lengths[index] ?? before) - before;
   const from = path.points[index - 1] ?? { x: 0, y: 0 };

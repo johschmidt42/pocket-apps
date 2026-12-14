@@ -1,6 +1,6 @@
 import { CARPENTER, type AntGroup } from "../content/enemies.ts";
 import { spitStep } from "./ants.ts";
-import { blockStarts, entryOf, motionTick, placeOf } from "./formations.ts";
+import { blockStarts, enterBlock, motionTick, placeOf } from "./formations.ts";
 import { mayAttack } from "./motions.ts";
 import {
   restartOverPlace,
@@ -82,10 +82,10 @@ export function moveCarpenter(
     case "waiting":
       if (carpenter.stateTicks < carpenter.delayTicks) return;
       setState(carpenter, "entering");
-      enter(carpenter, block, place);
+      enterBlock(carpenter, block, place, events);
       return;
     case "entering":
-      enter(carpenter, block, place);
+      enterBlock(carpenter, block, place, events);
       return;
     case "formation":
       carpenter.x = place.x;
@@ -136,10 +136,3 @@ export function moveCarpenter(
   }
 }
 
-/** The way in to the place, as the flying ants fly it. */
-function enter(carpenter: Carpenter, block: AntGroup, place: { x: number; y: number }): void {
-  const { point, arrived } = entryOf(block, carpenter, place);
-  carpenter.x = point.x;
-  carpenter.y = point.y;
-  if (arrived) setState(carpenter, "formation");
-}

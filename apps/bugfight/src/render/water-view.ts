@@ -23,7 +23,7 @@ export type WaterView = {
 };
 
 /** At most so many rings at a time: a new one takes the place of the oldest one. */
-const MOST_RINGS = 48;
+const MOST_RINGS = 96;
 /** The color of the light on a small wave. */
 const FOAM = "#cfe9e4";
 /** How long a ring grows, and its size in field units at its end, for the size 1. */

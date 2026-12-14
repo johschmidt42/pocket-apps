@@ -147,10 +147,13 @@ export const BLOCK_FORMATIONS = [
   "daisy",
   "chevrons",
   "hourglass",
+  "lily",
+  "fish",
+  "paperboat",
 ] as const;
 export type BlockFormation = (typeof BLOCK_FORMATIONS)[number];
 
-/** The formations that turn: the places of their members go round. */
+/** The formations that turn: the places of their members go round, or they rock and swing on the water. */
 export const TURNING_FORMATIONS = [
   "ring",
   "wheels",
@@ -158,6 +161,9 @@ export const TURNING_FORMATIONS = [
   "coil",
   "windmill",
   "daisy",
+  "lily",
+  "fish",
+  "paperboat",
 ] as const satisfies BlockFormation[];
 
 /**
@@ -187,14 +193,23 @@ export const BLOCK_ENTRIES = [
   "carousel",
   "braid",
   "curls",
+  "surface",
+  "whirlpool",
+  "skipping",
 ] as const;
 export type BlockEntry = (typeof BLOCK_ENTRIES)[number];
 
 /**
  * The ways in for one block of a wave at most: in "burst", the block comes as one ball in the middle of the field, in
- * "carousel" as one large ring around it. Two balls or two rings would fly in each other.
+ * "carousel" as one large ring around it, in "whirlpool" as one funnel. Two of them would fly in each other.
  */
-export const LONE_ENTRIES = ["burst", "carousel"] as const satisfies BlockEntry[];
+export const LONE_ENTRIES = ["burst", "carousel", "whirlpool"] as const satisfies BlockEntry[];
+
+/**
+ * The ways in that need water: the members come up out of it, or they skip over it as a flat stone. The free play takes
+ * them only on the pond.
+ */
+export const WATER_ENTRIES = ["surface", "skipping"] as const satisfies BlockEntry[];
 
 /** The formations for a block in its band of a mixed wave: straight rows, as high as the plain block. */
 export const BAND_FORMATIONS = ["block", "checker", "pillars"] as const satisfies BlockFormation[];
@@ -218,6 +233,9 @@ export const BLOCK_MOTIONS = [
   "swap",
   "march",
   "scatter",
+  "ringwave",
+  "tide",
+  "current",
 ] as const;
 export type BlockMotion = (typeof BLOCK_MOTIONS)[number];
 
@@ -232,7 +250,8 @@ export type EnteringMotion = (typeof ENTERING_MOTIONS)[number];
  * The motions that move all blocks of a mixed wave in step: each block has its own band (`content/rounds.ts`), and
  * these motions move the bands up and down by the same distance at the same time. Thus the bands do not meet. The
  * pendulum tilts each block around its own middle, "ripple" lifts each column on its own, "breathe" makes the block
- * larger, "swap" opens its rows, and "scatter" uses the whole field: these are only for a block alone.
+ * larger, "swap" opens its rows, "scatter" uses the whole field, and "ringwave", "tide" and "current" stretch the block:
+ * these are only for a block alone.
  */
 export const BAND_MOTIONS = [
   "sway",

@@ -24,6 +24,7 @@ import {
 import { clamp, smooth } from "./curves.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
+import { inCurrent, inRingwave, inTide, type Room } from "./pond-motions.ts";
 import type { GameState } from "./state.ts";
 
 /**
@@ -192,6 +193,11 @@ function upRoom(extent: Extent): number {
   return Math.max(FIELD.height / 2 - EDGE - extent.margin - extent.highest, 0);
 }
 
+/** The room of a block to each side and down. */
+function roomAround(extent: Extent): Room {
+  return { side: sideRoom(extent), down: downRoom(extent) };
+}
+
 /** A number from -1 to 1 that goes up and down along straight lines: 1 at 0, -1 at 0.5, 1 again at 1. */
 function zigzag(part: number): number {
   return 4 * Math.abs(part - Math.floor(part) - 0.5) - 1;
@@ -297,6 +303,9 @@ function flybyOffset(seconds: number, drift: number): Point {
  *   formation that is not in straight rows, changes its side as a whole.
  * - "march": it hops from edge to edge, a step down at each edge (`MARCH`).
  * - "scatter": it bursts apart into a cloud and comes together again in mirrored places (`SCATTER`).
+ * - "ringwave": rings run through it from its middle, as on water (`RINGWAVE` in `pond-motions.ts`).
+ * - "tide": it flows to one side, piles up there and flows back (`TIDE`).
+ * - "current": it streams along a lying S, and its rows follow one after the other (`CURRENT`).
  * No motion moves a block higher than its shape: the top row stays under the top edge.
  */
 export function placeInMotion(
@@ -420,6 +429,15 @@ export function placeInMotion(
       const later = Math.min(rows * ROW_LAG, 1 - MARCH.move);
       const offset = marchOffset(seconds, sideRoom(extent), downRoom(extent), later);
       return { x: shape.x + offset.x, y: shape.y + offset.y };
+    }
+    case "ringwave":
+      return inRingwave(shape, extent, roomAround(extent), seconds);
+    case "tide":
+      return inTide(shape, extent, roomAround(extent), seconds);
+    case "current": {
+      const inRows = isOneOf(ROW_FORMATIONS, block.formation);
+      const rowsUnder = inRows ? block.rows - 1 - slot.row : null;
+      return inCurrent(shape, extent, roomAround(extent), rowsUnder, seconds);
     }
     case "swap":
       return inSwap(block, extent, shape, slot, seconds, shapeAt, sway);

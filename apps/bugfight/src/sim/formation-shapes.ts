@@ -8,13 +8,13 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
  */
 
 /** The highest place of these shapes: they are tall, and the motions that go down need room under them. */
-const TOP = FIELD.height / 2 - 60;
+export const TOP = FIELD.height / 2 - 60;
 
 /** The whole turns of a shape at a tick, if one turn takes `seconds`. */
-const turnsAt = (tick: number, seconds: number): number => (tick * TICK_SECONDS) / seconds;
+export const turnsAt = (tick: number, seconds: number): number => (tick * TICK_SECONDS) / seconds;
 
 /** The members of `count` spread evenly over `groups`: the group of a slot, its number in it, and the members of it. */
-function inGroup(
+export function inGroup(
   slot: number,
   count: number,
   groups: number,

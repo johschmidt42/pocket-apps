@@ -2,13 +2,15 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import {
   roomOf,
   TURNING_FORMATIONS,
+  WATER_ENTRIES,
   type AntGroup,
   type BlockEntry,
   type BlockFormation,
   type BlockKind,
 } from "../content/enemies.ts";
 import { clamp, smooth } from "./curves.ts";
-import { ticksOf, type Point } from "./enemy-helpers.ts";
+import { setState, ticksOf, type Point } from "./enemy-helpers.ts";
+import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import {
   chevronPlace,
@@ -18,8 +20,27 @@ import {
   WINDMILL,
   windmillPlace,
 } from "./formation-shapes.ts";
+import {
+  FISH,
+  fishPlace,
+  LILY,
+  lilyPlace,
+  PAPER_BOAT,
+  paperBoatPlace,
+} from "./formation-pond-shapes.ts";
 import { ownsEntry, placeInMotion, turnedPoint, type Extent } from "./motions.ts";
 import { alongPath, pathLength, samplePath, type SampledPath } from "./paths.ts";
+import {
+  offPath,
+  SKIPPING,
+  skippingPoint,
+  stoneSide,
+  SURFACE,
+  surfaceDepth,
+  TOUCHES,
+  WHIRLPOOL,
+  whirlpoolPoint,
+} from "./pond-ways.ts";
 import type { GameState, Side } from "./state.ts";
 
 /**
@@ -77,6 +98,9 @@ const ENTRY: Record<BlockEntry, { time: number; evenSpeed: boolean; gap: number 
   carousel: { time: 4.2, evenSpeed: true, gap: 0 },
   braid: { time: 3.2, evenSpeed: true, gap: 1.2 },
   curls: { time: 3.3, evenSpeed: true, gap: 1.2 },
+  surface: { time: 1.35, evenSpeed: true, gap: 1 },
+  whirlpool: { time: 3.4, evenSpeed: true, gap: 1.2 },
+  skipping: { time: 2, evenSpeed: true, gap: 2 },
 };
 
 /** The long ways in: each member follows one long path through the field, and takes its place only at its end. */
@@ -116,6 +140,8 @@ export const LOW_WAYS = [
   "carousel",
   "braid",
   "curls",
+  "whirlpool",
+  "skipping",
 ] as const satisfies BlockEntry[];
 
 /** The way "braid": its middle line, how far a string goes up and down from it, the length of one wave, and the factor of
@@ -349,13 +375,7 @@ function pathEntryPoint(entry: PathEntry, side: Side, place: Point, part: number
   if (part <= leave) return mirror(alongPath(path, part / leave));
   const end = mirror(alongPath(path, 1));
   const before = mirror(alongPath(path, 0.97));
-  const ahead = { x: end.x + (end.x - before.x) * 3, y: end.y + (end.y - before.y) * 3 };
-  const t = smooth((part - leave) / (1 - leave));
-  const rest = 1 - t;
-  return {
-    x: rest * rest * end.x + 2 * rest * t * ahead.x + t * t * place.x,
-    y: rest * rest * end.y + 2 * rest * t * ahead.y + t * t * place.y,
-  };
+  return offPath(end, before, place, (part - leave) / (1 - leave));
 }
 
 /**
@@ -717,6 +737,12 @@ function shapePlace(block: AntGroup, member: InBlock, tick: number): Point {
       return chevronPlace(slot, block.columns * block.rows, room);
     case "hourglass":
       return hourglassPlace(slot, block.columns * block.rows, room);
+    case "lily":
+      return lilyPlace(slot, block.columns * block.rows, room, tick);
+    case "fish":
+      return fishPlace(slot, block.columns * block.rows, room, tick);
+    case "paperboat":
+      return paperBoatPlace(slot, block.columns * block.rows, room, tick);
   }
 }
 
@@ -725,6 +751,9 @@ const TURN_SAMPLES: Partial<Record<BlockFormation, number>> = {
   coil: COIL.turnSeconds,
   windmill: WINDMILL.turnSeconds,
   daisy: DAISY.turnSeconds,
+  lily: LILY.rockSeconds,
+  fish: FISH.swingSeconds,
+  paperboat: PAPER_BOAT.seconds,
 };
 
 /**
@@ -958,6 +987,7 @@ const sidesStart = (side: Side, place: Point): Point => ({
  * - "fountain": near the middle of the top edge straight down, then out and up to its place (`FOUNTAIN`).
  * - "burst": in a ball to the middle of the field, then out to its place (`BURST`).
  * - "carousel": in a large ring that turns, then off at its top to its place (`CAROUSEL`).
+ * - "surface", "whirlpool", "skipping": the ways of the pond (`pond-ways.ts`).
  */
 function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number): Point {
   const side = member.side;
@@ -1036,6 +1066,13 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
       return burstPoint(block, member, place, part);
     case "carousel":
       return carouselPoint(block, member, place, part);
+    case "surface":
+      // It comes up at its place: only its depth changes (`surfaceDepth()`).
+      return place;
+    case "whirlpool":
+      return whirlpoolPoint(slotOf(block, member), place, part);
+    case "skipping":
+      return skippingPoint(slotOf(block, member), place, roomOf(member.kind), part);
     case "rise": {
       // The members of a column rise as one train under their places, each row the room of a row behind the row over
       // it: the head of the train peeks, the rest waits under the edge. It moves to the sides with the block.
@@ -1077,6 +1114,10 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
   }
 }
 
+/** The number of a member in its block, row by row. */
+const slotOf = (block: AntGroup, member: { column: number; row: number }): number =>
+  member.row * block.columns + member.column;
+
 /** The start of the way in of a member, out of the field. It waits there. */
 export function entryStart(block: AntGroup, member: InBlock, place: Point): Point {
   return entryPoint(block, member, place, 0);
@@ -1107,6 +1148,54 @@ export function entryOf(
 }
 
 /**
+ * One tick of the way in of a member, in the state "entering": its point, its depth in the water and the rings that it
+ * makes there. At the end, it is in the state "formation". All kinds of blocks use it.
+ */
+export function enterBlock(
+  member: InBlock & { x: number; y: number; state: string; depth?: number },
+  block: AntGroup,
+  place: Point,
+  events: SimEvent[],
+): void {
+  const { point, arrived } = entryOf(block, member, place);
+  member.x = point.x;
+  member.y = point.y;
+  if (!ownsEntry(block.motion)) onWater(member, block, events);
+  if (arrived) setState(member, "formation");
+}
+
+/** The rings and splashes of a member on a way over or out of the water. */
+function onWater(
+  member: InBlock & { x: number; y: number; depth?: number },
+  block: AntGroup,
+  events: SimEvent[],
+): void {
+  if (!isOneOf(WATER_ENTRIES, block.entry)) return;
+  const ticks = entryTicksOf(block);
+  const now = member.stateTicks / ticks;
+  const before = (member.stateTicks - 1) / ticks;
+  const passes = (part: number) => before < part && now >= part;
+  const { x, y, kind } = member;
+  const size = roomOf(kind) / roomOf("ant");
+  if (block.entry === "surface") {
+    member.depth = surfaceDepth(now);
+    if (SURFACE.rings.some(passes)) events.push({ type: "water-ring", x, y, size: size * 0.8 });
+    if (passes(SURFACE.breaks))
+      events.push({ type: "water-splash", x, y, size: size * SURFACE.splash });
+    return;
+  }
+  if (!TOUCHES.some(passes)) return;
+  // The middle of the stone makes the splash, the ones around it only rings.
+  const leads = slotOf(block, member) % SKIPPING.packet === 0;
+  events.push({
+    type: leads ? "water-splash" : "water-ring",
+    x,
+    y: y - roomOf(kind) * 0.2,
+    size: size * (leads ? 1 : 0.6),
+  });
+}
+
+/**
  * The part of each way on which all members of a side fly on one line, one after the other: "snake" until the first
  * member leaves the line, "loop" until the end of the loop, the long ways until they leave their paths. 0 for the ways
  * on which each member has its own line.
@@ -1130,12 +1219,16 @@ function sharedPart(entry: BlockEntry): number {
       return PATH_POINTS[entry].leave;
     case "fountain":
       return FOUNTAIN.line;
+    case "whirlpool":
+      return WHIRLPOOL.leave;
     case "corners":
     case "rain":
     case "rise":
     case "sides":
     case "burst":
     case "carousel":
+    case "surface":
+    case "skipping":
       return 0;
   }
 }
@@ -1215,6 +1308,8 @@ export type BlockStart = {
  * - "fountain": each half of each flight on its own line near the middle of the top edge, the farthest place first.
  * - "burst": all members of a flight at the same time, as one ball. "carousel": the same, as one ring.
  * - "cascade", "braid": as "corners", each half on its own path. "curls": as "snake", each flight from one side.
+ * - "surface": as a wave from the middle of the block to its edge. "whirlpool": in three arms, the top rows first.
+ *   "skipping": some members together as one flat stone, in turns from the left and from the right.
  * - The ways on which the members fly one after the other on one line ("snake", "loop" and the long ways) keep the
  *   room of the kind between two members (`chainGap()`).
  * - A block whose motion brings it into the field (`ownsEntry()`, the flyby and the lanes) has no way in: all members start at once
@@ -1237,10 +1332,16 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
     }
   }
   const flightSide = (member: Member): Side => (member.flight % 2 === 0 ? -1 : 1);
-  // A ring or an hourglass in the motion "swap" starts at the left side of the field: its halves are beside its own
-  // middle.
+  // A ring or an hourglass in the motion "swap", and each block in the motion "tide", starts at the left side of the
+  // field: its halves are beside its own middle.
   const xs = members.map((member) => member.place.x);
-  const middle = block.motion === "swap" ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0;
+  const ys = members.map((member) => member.place.y);
+  const atSide = block.motion === "swap" || block.motion === "tide";
+  const ownMiddle = {
+    x: (Math.min(...xs) + Math.max(...xs)) / 2,
+    y: (Math.min(...ys) + Math.max(...ys)) / 2,
+  };
+  const middle = atSide ? ownMiddle.x : 0;
   const cornerSide = (member: Member): Side => (member.place.x <= middle ? -1 : 1);
   const sideOf = (member: Member): Side => {
     switch (block.entry) {
@@ -1258,7 +1359,11 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
       case "cascade":
       case "carousel":
       case "braid":
+      case "surface":
+      case "whirlpool":
         return cornerSide(member);
+      case "skipping":
+        return stoneSide(slotOf(block, member));
       case "snake":
       case "rain":
       case "zigzag":
@@ -1299,6 +1404,14 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
       case "carousel":
         // The whole ball (or ring) comes at once.
         return 0;
+      case "surface": {
+        const far = Math.hypot(member.place.x - ownMiddle.x, member.place.y - ownMiddle.y);
+        return (far / roomOf(kind)) * SURFACE.perRoom;
+      }
+      case "whirlpool":
+        return Math.floor(slotOf(block, member) / WHIRLPOOL.arms);
+      case "skipping":
+        return Math.floor(slotOf(block, member) / SKIPPING.packet);
       case "snake":
       case "zigzag":
       case "curls":

@@ -1,7 +1,7 @@
 import { WOODANT, type AntGroup } from "../content/enemies.ts";
 import { RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { blockStarts, entryOf, motionTick, placeOf } from "./formations.ts";
+import { blockStarts, enterBlock, motionTick, placeOf } from "./formations.ts";
 import { mayAttack } from "./motions.ts";
 import type { Enemy, GameState, WoodAnt } from "./state.ts";
 
@@ -75,10 +75,7 @@ export function moveWoodAnt(
     setState(ant, "entering");
   }
   if (ant.state === "entering") {
-    const { point, arrived } = entryOf(block, ant, place);
-    ant.x = point.x;
-    ant.y = point.y;
-    if (arrived) setState(ant, "formation");
+    enterBlock(ant, block, place, events);
     return;
   }
   ant.x = place.x;

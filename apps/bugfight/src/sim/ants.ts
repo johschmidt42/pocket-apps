@@ -1,7 +1,7 @@
 import { ANT, type AntGroup } from "../content/enemies.ts";
 import { setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
-import { blockStarts, entryOf, motionTick, placeOf } from "./formations.ts";
+import { blockStarts, enterBlock, motionTick, placeOf } from "./formations.ts";
 import { mayAttack, volleyOf } from "./motions.ts";
 import type { SimEvent } from "./events.ts";
 import { random } from "./random.ts";
@@ -55,10 +55,7 @@ export function moveInBlock(
     setState(ant, "entering");
   }
   if (ant.state === "entering") {
-    const { point, arrived } = entryOf(block, ant, place);
-    ant.x = point.x;
-    ant.y = point.y;
-    if (arrived) setState(ant, "formation");
+    enterBlock(ant, block, place, events);
     return;
   }
 

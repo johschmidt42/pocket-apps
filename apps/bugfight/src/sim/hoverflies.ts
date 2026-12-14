@@ -3,7 +3,7 @@ import { clamp, smooth, smoother } from "./curves.ts";
 import { aimAt, RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { blockStarts, entryOf, motionTick, placeOf } from "./formations.ts";
+import { blockStarts, enterBlock, motionTick, placeOf } from "./formations.ts";
 import { mayAttack } from "./motions.ts";
 import type { Enemy, GameState, Hoverfly } from "./state.ts";
 
@@ -115,10 +115,10 @@ export function moveHoverfly(
     case "waiting":
       if (fly.stateTicks < fly.delayTicks) return;
       setState(fly, "entering");
-      enter(fly, block, place);
+      enterBlock(fly, block, place, events);
       return;
     case "entering":
-      enter(fly, block, place);
+      enterBlock(fly, block, place, events);
       return;
     case "formation":
       fly.x = place.x;
@@ -183,13 +183,6 @@ function lookDown(fly: Hoverfly): void {
   fly.aimY = -1;
 }
 
-/** The way in to the place, as the flying ants fly it. */
-function enter(fly: Hoverfly, block: AntGroup, place: { x: number; y: number }): void {
-  const { point, arrived } = entryOf(block, fly, place);
-  fly.x = point.x;
-  fly.y = point.y;
-  if (arrived) setState(fly, "formation");
-}
 
 /** The first shadow comes after a time. */
 export function firstHoverflyAttack(): Countdown {
