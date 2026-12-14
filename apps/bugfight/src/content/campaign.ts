@@ -140,6 +140,8 @@ export const LEVEL_IDS = [
   "boiler-room",
   "old-drain",
   "old-vault",
+  "woodlouse-workshop",
+  "iron-woodlouse",
 ] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
@@ -1766,6 +1768,18 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 1,
         onlyPrimary: false,
       },
+      // The last workshop, just before the Iron Woodlouse.
+      {
+        id: "woodlouse-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 80, stand: "barrel", trick: "loops" },
+        stock: STOCKS_OF_CHAPTER_5.third,
+        form: "vault",
+        greeting: "iron",
+      },
+      // The end boss of the chapter: the Iron Woodlouse on the cover of the old well.
+      { id: "iron-woodlouse", pollen: 150, kind: "boss", boss: "ironwoodlouse", form: "well" },
     ],
   },
 ];

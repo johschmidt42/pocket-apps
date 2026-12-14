@@ -421,38 +421,38 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "finale-blast": "blast",
   "stones-back": "stoneBack",
   // The Iron Woodlouse: its ball, its plates, its moult, the well and its wheel.
-  "iron-rattle": "panRattle",
-  "iron-crates": "caddisWreck",
-  "iron-turn": "caddisTwist",
-  "iron-curl": "louseCurl",
-  "iron-wind": "louseWind",
-  "iron-roll": "beetleRam",
-  "iron-bounce": "stagStamp",
-  "iron-dizzy": "cutterDizzy",
-  "iron-rear": "bossRear",
-  "iron-slam": "harvestmanStamp",
-  "iron-brick": "caveinClod",
-  "iron-shake": "caddisClack",
-  "iron-rust": "cuckooFan",
-  "iron-disc": "bladeThrow",
-  "iron-catch": "ringCatch",
-  "iron-wall": "caddisKnock",
-  "iron-crack": "louseClack",
-  "iron-break": "plateBreak",
-  "iron-strain": "roofCrack",
-  "iron-moult": "mayflyMoult",
-  "iron-shell": "branchBreak",
-  "iron-leap": "bossLeap",
-  "iron-well": "caveinClod",
-  "iron-call": "flylordKnock",
-  "iron-young": "rollerBowled",
-  "iron-drink": "flylordSlurp",
-  "iron-mend": "waspQueenBuild",
-  "iron-choke": "flylordChoke",
-  "iron-dazzle": "frogDazed",
-  "iron-heat": "lensHot",
-  "iron-wheel": "fireJump",
-  "iron-cool": "stinkCloud",
+  "iron-rattle": "ironRattle",
+  "iron-crates": "ironCrates",
+  "iron-turn": "ironTurn",
+  "iron-curl": "ironCurl",
+  "iron-wind": "ironWind",
+  "iron-roll": "ironLaunch",
+  "iron-bounce": "ironBounce",
+  "iron-dizzy": "ironDizzy",
+  "iron-rear": "ironRear",
+  "iron-slam": "ironSlam",
+  "iron-brick": "ironBrick",
+  "iron-shake": "ironShake",
+  "iron-rust": "ironRust",
+  "iron-disc": "ironDisc",
+  "iron-catch": "ironCatch",
+  "iron-wall": "ironWall",
+  "iron-crack": "ironCrack",
+  "iron-break": "ironBreak",
+  "iron-strain": "ironStrain",
+  "iron-moult": "ironMoult",
+  "iron-shell": "ironShell",
+  "iron-leap": "ironLeap",
+  "iron-well": "ironWell",
+  "iron-call": "ironCall",
+  "iron-young": "ironYoung",
+  "iron-drink": "ironDrink",
+  "iron-mend": "ironMend",
+  "iron-choke": "ironChoke",
+  "iron-dazzle": "ironDazzle",
+  "iron-heat": "ironHeat",
+  "iron-wheel": "ironWheel",
+  "iron-cool": "ironCool",
 };
 
 /** The sound of each drop when Seven catches it. */
@@ -651,7 +651,7 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   // A big seed cracks as the grain in the jaws of the seed cracker.
   bigseed: "seedCrack",
   // A plate or an old shell of the Iron Woodlouse breaks.
-  ironpart: "plateBreak",
+  ironpart: "ironBreak",
   // A leaf blade of the giant leafcutter tears.
   leafblade: "bladeTorn",
 };
@@ -671,7 +671,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   harvestman: "harvestmanDeath",
   flylord: "flylordDeath",
   dragonfly: "dragonflyDeath",
-  ironwoodlouse: "stagDeath",
+  ironwoodlouse: "ironDeath",
 };
 
 /** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
@@ -689,7 +689,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   waspqueen: "waspQueenRoar",
   dragonfly: "dragonflyRoar",
   giantmosquito: "giantMosquitoRoar",
-  ironwoodlouse: "stagRage",
+  ironwoodlouse: "ironRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -707,7 +707,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   waspqueen: "waspQueenRage",
   dragonfly: "dragonflyRage",
   giantmosquito: "giantMosquitoRage",
-  ironwoodlouse: "centipedeRage",
+  ironwoodlouse: "ironRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
