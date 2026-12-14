@@ -148,11 +148,11 @@ const RAFT = { sides: [8, 16], pads: 25, padsSize: 720 };
  * go the other way, and farther.
  */
 const ROCK = {
-  reach: { x: 1.3, y: 1 },
-  turn: 0.009,
-  lean: 0.03,
+  reach: { x: 1.9, y: 1.5 },
+  turn: 0.014,
+  lean: 0.045,
   speeds: [0.83, 1.07, 0.61] as const,
-  pads: { reach: 2.4, turn: 0.014 },
+  pads: { reach: 3.4, turn: 0.022 },
 };
 
 function texture(canvas: HTMLCanvasElement): CanvasTexture {

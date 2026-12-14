@@ -362,11 +362,11 @@ export function paintPaddle(context: Context): void {
 
 /** The lily pads that carry the raft: their middle from the middle of the raft, their radius, and where their cut is. */
 const PADS: [x: number, y: number, radius: number, notch: number][] = [
-  [-176, -120, 146, 3.9],
-  [186, 128, 150, 0.7],
-  [168, -152, 124, 5.4],
-  [-158, 150, 132, 2.5],
-  [10, 20, 196, 1.5],
+  [-170, -112, 158, 0.5],
+  [178, 138, 146, 1.1],
+  [176, -158, 116, 2.2],
+  [-166, 156, 124, 3.3],
+  [0, 26, 192, 0],
 ];
 
 /** The water and the lily pads under the raft, with the shade of the raft on them. */
