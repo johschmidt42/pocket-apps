@@ -243,6 +243,7 @@ import {
   puffBodyOf,
 } from "./puffballs.ts";
 import { FRUIT_FLY } from "../content/flies.ts";
+import { STRIDER } from "../content/swimmers.ts";
 import {
   addHouseflies,
   firstHouseflyAttack,
@@ -282,6 +283,22 @@ import {
 } from "./waterscorpions.ts";
 import { DIVING_BEETLE, WATER_SCORPION } from "../content/ambush.ts";
 import { clusterLine, eggclusterDied, isOnGround, moveEggcluster } from "./egg-clusters.ts";
+import {
+  addWhirligigs,
+  depthOfWhirligig,
+  frightenWhirl,
+  lineOfWhirligig,
+  moveWhirligig,
+} from "./whirligigs.ts";
+import { firstWhirls, moveWhirls } from "./whirls.ts";
+import {
+  addStriders,
+  firstConcert,
+  landingOf,
+  moveStrider,
+  startConcerts,
+  striderDied,
+} from "./striders.ts";
 import {
   addKernels,
   firstPopcornAttack,
@@ -598,6 +615,8 @@ const PLAIN = {
   botKeep: null,
 };
 
+/** A water strider in its leap is over Seven for this time. */
+const LEAP_HIGH_TICKS = ticksOf(STRIDER.leap.flightSeconds * 0.75);
 /** The bot keeps this distance from a house fly that flies away after its attack. */
 const HOUSEFLY_KEEP = 115;
 /** The bot keeps this much more than the radius of a ball of a guard ant from it. */
@@ -1083,6 +1102,36 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     // The bot does not shoot down the field: it waits until a leaf comes back.
     botIgnores: (scorpion) => isAsleep(scorpion) && (scorpion.y < -110 || scorpion.y > 440),
     botWeapon: () => "own",
+  },
+  // The whirligig beetles in their whirls (see `whirligigs.ts`). The whirls move in `startAttacks` (see `whirls.ts`).
+  whirligig: {
+    ...PLAIN,
+    add: addWhirligigs,
+    move: moveWhirligig,
+    startAttacks: moveWhirls,
+    under: depthOfWhirligig,
+    // A hit frightens the ones around it: they dive.
+    onHurt: (state, beetle, _before, events) => {
+      frightenWhirl(state, beetle, events);
+    },
+    // Its whirl throws it: it skips over the water in a straight line.
+    inLine: lineOfWhirligig,
+    botIgnores: (beetle) => beetle.state === "diving" || beetle.state === "skipping",
+    botWeapon: () => "own",
+  },
+  // The water striders (see `striders.ts`). Their rings and spouts are in `strider-rings.ts`.
+  strider: {
+    ...PLAIN,
+    add: addStriders,
+    move: moveStrider,
+    startAttacks: startConcerts,
+    // Without it, its ring breaks.
+    onDeath: striderDied,
+    // High in its leap, it is over Seven: only its landing hurts. The bot leaves the mark of the landing.
+    harmless: (strider) => strider.state === "leaping" && strider.stateTicks < LEAP_HIGH_TICKS,
+    botKeep: (strider) => (strider.state === "landed" ? STRIDER.leap.reach + 50 : null),
+    botIgnores: (strider) => landingOf(strider) !== null,
+    botWeapon: () => "primary",
   },
   weaver: {
     ...PLAIN,
@@ -1833,6 +1882,8 @@ export function firstAttacks(): Attacks {
     greenbottle: firstCarpet(),
     divingbeetle: firstBeetleLeap(),
     waterscorpion: firstScorpionStrike(),
+    whirligig: firstWhirls(),
+    strider: firstConcert(),
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),
     raindrop: firstLightning(),

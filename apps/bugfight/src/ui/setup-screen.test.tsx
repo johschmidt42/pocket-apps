@@ -107,6 +107,8 @@ const ENEMIES = [
   "Greenbottles",
   "Diving Beetles",
   "Water Scorpions",
+  "Whirligigs",
+  "Water Striders",
   "Random",
 ];
 

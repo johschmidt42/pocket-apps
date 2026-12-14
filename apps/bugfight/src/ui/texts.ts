@@ -131,6 +131,8 @@ const ENGLISH = {
     greenbottles: "Greenbottles",
     divingbeetles: "Diving Beetles",
     waterscorpions: "Water Scorpions",
+    whirligigs: "Whirligigs",
+    striders: "Water Striders",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -1105,6 +1107,8 @@ const ENGLISH = {
     eggcluster: "Egg Cluster",
     divingbeetle: "Diving Beetle",
     waterscorpion: "Water Scorpion",
+    whirligig: "Whirligig Beetle",
+    strider: "Water Strider",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
     mother: "Spider Mother",
@@ -1231,6 +1235,10 @@ const ENGLISH = {
       "It hunts under you as a shade: no shot reaches it there. Where its bubbles rise, it shoots up out of the water: get away, then shoot it in the air. On the surface, its hard back takes most of a hit. After two leaps, it has no air left: it hangs at the surface with a silver bubble at its tail. Now each hit counts double.",
     waterscorpion:
       "Which of the dead leaves is alive? It breathes through a tube at its tail, with small bubbles, and it twitches when a stone passes. Your first hit on a sleeping one hurts it much more. Come near, and it lifts its front legs, then it strikes: get out of its reach.",
+    whirligig:
+      "It whirls in wild circles with its friends. A hit frightens the ones around it: they dive, and their bubbles show you where they come up. When a whirl turns faster and faster, it throws a beetle or drops at you.",
+    strider:
+      "It knocks on the water, and its rings do no harm. But where two rings cross, the water shoots up: the bright foam shows you the place. The last one alone sends a wave with a gap, or it leaps at you.",
     hornet:
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
@@ -1289,6 +1297,11 @@ const ENGLISH = {
   motionNames: names({
     land: "Land",
     rub: "Rub its legs",
+    submerge: "Go under water",
+    skip: "Skip over the water",
+    row: "Row",
+    lift: "Lift its legs",
+    crouch: "Duck",
     winded: "Out of breath",
     bay: "Open the bay",
     swim: "Swim",
@@ -1296,7 +1309,6 @@ const ENGLISH = {
     surface: "Come up",
     breathe: "Breathe",
     sleep: "Sleep",
-    lift: "Raise its legs",
     strike: "Strike",
     retract: "Fold its legs",
     hover: "Hover",
@@ -1974,6 +1986,8 @@ const GERMAN: Texts = {
     greenbottles: "Schmeißfliegen",
     divingbeetles: "Gelbrandkäfer",
     waterscorpions: "Wasserskorpione",
+    whirligigs: "Taumelkäfer",
+    striders: "Wasserläufer",
     all: "Alle",
   },
   figures: "Figuren",
@@ -2938,6 +2952,8 @@ const GERMAN: Texts = {
     eggcluster: "Eipaket",
     divingbeetle: "Gelbrandkäfer",
     waterscorpion: "Wasserskorpion",
+    whirligig: "Taumelkäfer",
+    strider: "Wasserläufer",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
     mother: "Spinnenmutter",
@@ -3065,6 +3081,10 @@ const GERMAN: Texts = {
       "Er jagt als Schatten unter dir: Dort erreicht ihn kein Schuss. Wo seine Blasen aufsteigen, schießt er aus dem Wasser: Flieg weg und triff ihn in der Luft. An der Oberfläche fängt sein harter Rücken den Großteil jedes Treffers ab. Nach zwei Sprüngen hat er keine Luft mehr: Er hängt mit einer Silberblase am Hinterleib an der Oberfläche. Jetzt zählt jeder Treffer doppelt.",
     waterscorpion:
       "Welches der welken Blätter lebt? Er atmet durch ein Rohr am Hinterleib, an dem kleine Blasen aufsteigen, und zuckt, wenn ein Kern vorbeifliegt. Dein erster Treffer tut einem schlafenden viel mehr weh. Kommst du ihm nahe, hebt er die Vorderbeine, dann schlägt er zu: Flieg aus seiner Reichweite.",
+    whirligig:
+      "Er kreiselt mit seinen Freunden in wilden Kreisen. Ein Treffer erschreckt alle um ihn herum: Sie tauchen ab, und ihre Blasen zeigen dir, wo sie auftauchen. Dreht sich ein Wirbel immer schneller, schleudert er einen Käfer oder Tropfen auf dich.",
+    strider:
+      "Er klopft aufs Wasser, und seine Ringe tun dir nichts. Aber wo sich zwei Ringe kreuzen, schießt das Wasser hoch: Der helle Schaum zeigt dir die Stelle. Der letzte allein schickt eine Welle mit einer Lücke oder springt dich an.",
     hornet:
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Lebenspunkte.",
     weaver:
@@ -3123,6 +3143,11 @@ const GERMAN: Texts = {
     airshow: "Flugschau",
     land: "Landen",
     rub: "Beine reiben",
+    submerge: "Abtauchen",
+    skip: "Übers Wasser hüpfen",
+    row: "Rudern",
+    lift: "Ausholen",
+    crouch: "Lauern",
     winded: "Außer Atem",
     bay: "Klappe öffnen",
     swim: "Schwimmen",
@@ -3130,7 +3155,6 @@ const GERMAN: Texts = {
     surface: "Auftauchen",
     breathe: "Luft holen",
     sleep: "Schlafen",
-    lift: "Beine heben",
     strike: "Zuschlagen",
     retract: "Beine einklappen",
     hover: "Schweben",

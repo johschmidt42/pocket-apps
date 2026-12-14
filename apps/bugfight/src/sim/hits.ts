@@ -25,6 +25,7 @@ import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./stat
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, stick } from "./core-effects.ts";
 import { isBossKind } from "./boss.ts";
+import { striderWaterHurts } from "./strider-rings.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
 import { centipedeStrikes } from "./centipede.ts";
@@ -512,7 +513,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // The wasp queen: a cell of her board bursts under Seven.
   const cells = cellsHurt(state);
   const bosses = antlers || claws || belly || cells;
-  const others = blast || stink || fall || jet || bosses || swatterHurts(state);
+  // The water striders: a spout where two rings cross, or the wave of the last one.
+  const spout = striderWaterHurts(state);
+  const others = blast || stink || fall || jet || spout || bosses || swatterHurts(state);
   if (drop === -1 && bodies.length === 0 && !others) return;
 
   // The drop that hit Seven is gone.

@@ -145,6 +145,13 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "scorpion-raise": "scorpionRaise",
   "scorpion-strike": "scorpionStrike",
   "drift-leaf-torn": "driftLeafTorn",
+  // The swimmers of the pond. They get their own sounds later: a whirl that winds up, its throw, the dive of many
+  // beetles, the knock of a water strider, a spout.
+  "whirligig-spin": "whirlStart",
+  "whirligig-throw": "jawDash",
+  "whirligig-dive": "raindropSplash",
+  "strider-tap": "ballKnock",
+  spout: "jetBurst",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
   // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
   "pan-rattle": "panRattle",
@@ -315,6 +322,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   eggcluster: "sac",
   divingbeetle: "shell",
   waterscorpion: "shell",
+  whirligig: "shell",
+  strider: "spider",
   bottle: "shell",
   chaser: "wasp",
   mosquito: "mosquito",
