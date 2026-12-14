@@ -721,6 +721,7 @@ function pant(input: FigureInput): Pose {
   return addPoses(
     alive(input, 1 - 0.7 * down),
     face(input, mixMood(restMood(input), DAZED, down), FACE),
+    bothSides("lid-right", { move: [0, (-3.4 - 0.5 * breath) * FACE * down, 0] }),
     blade({ swing: TRAIL.swing - 0.1 * down + 0.015 * breath, wrist: -0.5 * down }),
     wings(input, -0.42 * down, 0),
     {

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { InstancedBufferGeometry, type Mesh, type ShaderMaterial } from "three";
+import type { InstancedBufferGeometry, Mesh, ShaderMaterial } from "three";
 import { COMB, WASP_GUARD, WASP_QUEEN } from "../content/waspqueen.ts";
 import { BOSS_WAVES, FIRST_WAVE } from "../content/waves.ts";
 import { QUEEN_CELL } from "../sim/comb-cells.ts";
@@ -50,11 +50,14 @@ function show(changes: Partial<WaspQueen>) {
     view.update(state, arrival, left);
   };
   draw();
+  // The first picture draws each mark far away: the graphics card gets its shaders before the fight.
+  const warm = view.object.children.every((mesh) => mesh.visible);
+  draw();
   const [cells, lane, ...rest] = view.object.children as Mesh<never, ShaderMaterial>[];
   const thrusts = rest.slice(0, WASP_GUARD.count);
   const [parry, open, cap, cut, day, scraps] = rest.slice(WASP_GUARD.count);
   return {
-    ...{ state, boss, view, draw, cells: cells!, lane: lane!, thrusts, parry: parry! },
+    ...{ warm, state, boss, view, draw, cells: cells!, lane: lane!, thrusts, parry: parry! },
     ...{ open: open!, cap: cap!, cut: cut!, day: day!, scraps: scraps! },
   };
 }
@@ -120,6 +123,13 @@ describe("the marks of the wasp queen", () => {
     boss.state = "hovering";
     draw();
     expect(parry.visible).toBe(false);
+  });
+
+  it("draws each mark one time before the fight, then only the marks that she needs", () => {
+    const { warm, view } = show({});
+    expect(warm).toBe(true);
+    expect(view.object.children.filter((mesh) => mesh.visible)).toHaveLength(1);
+    expect(view.object.children.every((mesh) => Math.abs(mesh.position.x) < 900)).toBe(true);
   });
 
   it("each wasp of the phalanx has a lane", () => {

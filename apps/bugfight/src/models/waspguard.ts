@@ -9,7 +9,7 @@ import { addPoses, bothSides, clamp, ease, wave, type Pose, type Vec3 } from "./
 const BLACK = "#241c24";
 const YELLOW = "#f2ac14";
 const ORANGE = "#e8761c";
-const WING = "#8f5a2a";
+const WING = "#d9a868";
 const STEEL = "#e4ebf4";
 const HELMET = "#e9dfc9";
 const HELMET_LINE = "#a3967c";

@@ -333,6 +333,27 @@ function create(object: Group) {
 
 type Parts = ReturnType<typeof create>;
 
+/** A cell that bulges: one is enough to compile the shader of the cells. */
+const ONE_CELL: BurstingCell = { q: 0, r: 0, ticks: 1, burstAt: 2, broken: false };
+const FAR_AWAY = 9000;
+
+/**
+ * Draws each mark one time, far out of the picture: then the graphics card has all shaders before the fight. Else the
+ * game stutters at the first lane, the first parry and the first cell. Returns the way back: call it in the next picture.
+ */
+function warmUp(object: Group, { cells }: Parts): () => void {
+  cells.update([ONE_CELL], 0);
+  const hidden = object.children.filter((mesh) => !mesh.visible || mesh === cells.mesh);
+  for (const mesh of hidden) {
+    mesh.visible = true;
+    mesh.frustumCulled = false;
+    mesh.position.x += FAR_AWAY;
+  }
+  return () => {
+    for (const mesh of hidden) mesh.position.x -= FAR_AWAY;
+  };
+}
+
 function showLane({ lane }: Parts, boss: WaspQueen, time: number): void {
   const now = waspLane(boss);
   lane.mesh.visible = false;
@@ -470,6 +491,8 @@ export function createWaspQueenMarksView(): WaspQueenMarksView {
   object.visible = false;
   /** The pictures are painted when she shows the first time: most games do not have her. */
   let parts: Parts | null = null;
+  /** The way back after `warmUp()`: only in the picture after it. */
+  let cool: (() => void) | null = null;
   /** The hall as she left it at her death. */
   let after: { cells: readonly BurstingCell[]; tick: number; day: number } | null = null;
 
@@ -492,6 +515,8 @@ export function createWaspQueenMarksView(): WaspQueenMarksView {
   return {
     object,
     update(state, arrival, left) {
+      cool?.();
+      cool = null;
       const boss = state.enemies.find((enemy): enemy is WaspQueen => enemy.kind === "waspqueen");
       if (boss === undefined) {
         if (left === null) after = null;
@@ -501,6 +526,7 @@ export function createWaspQueenMarksView(): WaspQueenMarksView {
       object.visible = boss.state !== "waiting";
       if (!object.visible) return;
       object.position.y = 0;
+      const fresh = parts === null;
       parts ??= create(object);
       const time = state.tick * TICK_SECONDS;
       parts.cells.update(boss.cells, time);
@@ -514,6 +540,7 @@ export function createWaspQueenMarksView(): WaspQueenMarksView {
         tick: state.tick,
         day: dayOf(boss),
       };
+      if (fresh) cool = warmUp(object, parts);
     },
     reset() {
       after = null;
