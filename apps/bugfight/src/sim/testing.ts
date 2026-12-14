@@ -16,3 +16,11 @@ export function runUntil(state: GameState, done: () => boolean, mostSeconds = 30
   }
   throw new Error(`Not done after ${String(mostSeconds)} seconds.`);
 }
+
+/** Runs the sim with no input for this time. Returns the events of the ticks that ran. */
+export function runFor(state: GameState, seconds: number): SimEvent[] {
+  const events: SimEvent[] = [];
+  for (let tick = 0; tick < seconds * TICKS_PER_SECOND; tick++)
+    events.push(...step(state, NO_INPUT));
+  return events;
+}

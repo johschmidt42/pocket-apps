@@ -83,6 +83,8 @@ import { divingbeetle } from "./divingbeetle.ts";
 import { waterscorpion } from "./waterscorpion.ts";
 import { greenbottle } from "./greenbottle.ts";
 import { eggcluster } from "./eggcluster.ts";
+import { mealmoth } from "./mealmoth.ts";
+import { silverfish } from "./silverfish.ts";
 import { whirligig } from "./whirligig.ts";
 import { strider } from "./strider.ts";
 import { damselfly } from "./damselfly.ts";
@@ -172,6 +174,8 @@ export const FIGURES: Figure[] = [
   divingbeetle,
   waterscorpion,
   whirligig,
+  mealmoth,
+  silverfish,
   strider,
   damselfly,
   mayfly,

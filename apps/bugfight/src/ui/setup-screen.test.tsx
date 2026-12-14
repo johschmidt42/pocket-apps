@@ -115,6 +115,8 @@ const ENEMIES = [
   "Cockroaches",
   "Cellar Spiders",
   "Millipedes",
+  "Meal Moths",
+  "Silverfish",
   "Random",
 ];
 

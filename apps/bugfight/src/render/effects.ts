@@ -31,6 +31,7 @@ import { isPearlEvent, pearlEffects } from "./pearl-effects.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
 import { isPondEvent, pondEffects } from "./pond-weather-effects.ts";
 import { isLonglegsEvent, longlegsEffects } from "./longlegs-effects.ts";
+import { isLightfolkEvent, lightfolkEffects } from "./lightfolk-effects.ts";
 import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
 import { crawlerEffects, crawlerTrails, isCrawlerEvent } from "./crawler-effects.ts";
 import { dancerEffects, isDancerEvent } from "./dancer-effects.ts";
@@ -1209,6 +1210,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isSwimmerEvent(event)) {
           trauma = Math.max(trauma, swimmerEffects(event, particles));
+          continue;
+        }
+        if (isLightfolkEvent(event)) {
+          trauma = Math.max(trauma, lightfolkEffects(event, particles));
           continue;
         }
         if (isCentipedeEvent(event)) {

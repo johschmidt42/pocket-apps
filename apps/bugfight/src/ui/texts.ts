@@ -150,6 +150,8 @@ const ENGLISH = {
     cockroaches: "Cockroaches",
     cellarspiders: "Cellar Spiders",
     millipedes: "Millipedes",
+    mealmoths: "Meal Moths",
+    silverfish: "Silverfish",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -1513,6 +1515,8 @@ const ENGLISH = {
     cockroach: "Cockroach",
     cellarspider: "Cellar Spider",
     millipede: "Millipede",
+    mealmoth: "Meal Moth",
+    silverfish: "Silverfish",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
     mother: "Spider Mother",
@@ -1680,6 +1684,10 @@ const ENGLISH = {
       "Your first stone makes it whirl: the next stones fly off to the sides. Shoot at another one, and come back when its eyes are crossed: then each hit counts more. Its loops of silk close fast, so leave the ring in time. Two of them swing a thread as a skipping rope: slip through while it is high.",
     millipede:
       "It is slow, it eats old leaves, and it wants no fight. But its long body is a wall that catches your stones. Break a gap into it and shoot through, before the rest closes up. In danger, it rolls up and sprays its juice in three arms: turn with them, and aim at the middle, where its head is.",
+    mealmoth:
+      "It cannot leave a light alone. Shoot a lamp, and all moths around it spiral into the light, close together and dazzled: wait a moment, then shoot. When a small group winds itself up in a cloud of dust, it flies at you in a line. Its trail of dust hurts as long as it has a pink rim.",
+    silverfish:
+      "It swims in the joints of the floor, and it turns only at a crossing. When the scales glitter in a joint, a shoal shoots through it: move out of that lane and shoot along it. It is afraid of light: a lamp that flares chases all of them out. Your first hits take its silver, then it is slow.",
     hornet:
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
@@ -2611,6 +2619,8 @@ const GERMAN: Texts = {
     cockroaches: "Küchenschaben",
     cellarspiders: "Zitterspinnen",
     millipedes: "Tausendfüßer",
+    mealmoths: "Mehlmotten",
+    silverfish: "Silberfischchen",
     all: "Alle",
   },
   figures: "Figuren",
@@ -3956,6 +3966,8 @@ const GERMAN: Texts = {
     cockroach: "Küchenschabe",
     cellarspider: "Zitterspinne",
     millipede: "Tausendfüßer",
+    mealmoth: "Mehlmotte",
+    silverfish: "Silberfischchen",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
     mother: "Spinnenmutter",
@@ -4124,6 +4136,10 @@ const GERMAN: Texts = {
       "Dein erster Kern bringt sie zum Wirbeln: Die nächsten Kerne fliegen zur Seite weg. Schieß solange auf eine andere und komm zurück, wenn sie schielt: Dann zählt jeder Treffer mehr. Ihre Schlingen aus Seide ziehen sich schnell zu, also verlass den Ring rechtzeitig. Zwei von ihnen schwingen einen Faden als Springseil: Schlüpf durch, solange er oben ist.",
     millipede:
       "Er ist langsam, frisst altes Laub und will keinen Streit. Aber sein langer Körper ist eine Wand, die deine Kerne fängt. Brich eine Lücke hinein und schieß hindurch, bevor der Rest aufschließt. Bei Gefahr rollt er sich ein und sprüht seinen Saft in drei Armen: Dreh dich mit ihnen und ziel auf die Mitte, denn dort ist sein Kopf.",
+    mealmoth:
+      "Sie kann kein Licht in Ruhe lassen. Schieß auf eine Lampe, und alle Motten ringsum kreisen geblendet und dicht gedrängt ins Licht: Warte kurz, dann schieß. Dreht sich eine kleine Gruppe in einer Staubwolke ein, fliegt sie in einer Reihe auf dich zu. Ihre Staubspur tut weh, solange sie einen rosa Rand hat.",
+    silverfish:
+      "Es schwimmt in den Fugen des Bodens und biegt nur an Kreuzungen ab. Glitzern Schuppen in einer Fuge, schießt gleich ein Schwarm hindurch: Flieg aus dieser Bahn und schieß an ihr entlang. Es fürchtet das Licht: Flammt eine Lampe auf, fliehen alle. Deine ersten Treffer nehmen ihm das Silber, dann ist es langsam.",
     hornet:
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Lebenspunkte.",
     weaver:

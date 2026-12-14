@@ -27,6 +27,7 @@ import type { FruitflyGroup, GreenbottleGroup, HouseflyGroup } from "./flies.ts"
 import type { DamselflyGroup, MayflyGroup } from "./dancers.ts";
 import type { CellarSpiderGroup, MillipedeGroup } from "./longlegs.ts";
 import type { StriderGroup, WhirligigGroup } from "./swimmers.ts";
+import type { MealmothGroup, SilverfishGroup } from "./lightfolk.ts";
 import type { SceneName } from "./scenes.ts";
 import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
@@ -170,6 +171,9 @@ export type Wave = {
   /** The cellar spiders and the millipedes (see `content/longlegs.ts`). */
   cellarSpiders?: CellarSpiderGroup;
   millipedes?: MillipedeGroup;
+  /** Two kinds of the cellar (see `content/lightfolk.ts`): the meal moths love the light, the silverfish hate it. */
+  mealmoths?: MealmothGroup;
+  silverfish?: SilverfishGroup;
   weavers?: WeaverGroup;
   /** The wasp spiders: webs as the ones of the orb weavers. */
   argiopes?: WeaverGroup;
@@ -298,6 +302,8 @@ export const GROUP_OF = {
   cockroach: "cockroaches",
   cellarspider: "cellarSpiders",
   millipede: "millipedes",
+  mealmoth: "mealmoths",
+  silverfish: "silverfish",
   weaver: "weavers",
   argiope: "argiopes",
   mother: "mothers",
@@ -665,6 +671,8 @@ export const ENEMY_CHOICES = [
   "cockroaches",
   "cellarspiders",
   "millipedes",
+  "mealmoths",
+  "silverfish",
   "all",
 ] as const;
 
@@ -715,6 +723,8 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   cockroaches: ["cockroach"],
   cellarspiders: ["cellarspider"],
   millipedes: ["millipede"],
+  mealmoths: ["mealmoth"],
+  silverfish: ["silverfish"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -854,6 +864,10 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   cellarspiders: { cellarSpiders: { count: 5, top: 320 } },
   // 3 millipedes of 20 segments: slow walls that catch the stones.
   millipedes: { millipedes: { count: 3, length: 20, top: 325 } },
+  // 30 meal moths in 6 flocks around the lamps. A flare draws them into its light.
+  mealmoths: { mealmoths: { count: 30, top: 230 } },
+  // 10 silverfish in 3 shoals, on the joints of the floor.
+  silverfish: { silverfish: { count: 10 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its

@@ -28,6 +28,7 @@ import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, jumpFire, splash, stickyFactor } from "./core-effects.ts";
+import { dustHurts } from "./moth-dust.ts";
 import { striderWaterHurts } from "./strider-rings.ts";
 import { whirlOff } from "./cellarspiders.ts";
 import { silkHurts } from "./silk-loops.ts";
@@ -531,6 +532,8 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const spout = striderWaterHurts(state);
   // The cellar spiders: a loop of silk that closes around him, or the rope near the floor.
   const silk = silkHurts(state);
+  // The dust behind a line of meal moths.
+  const dust = dustHurts(state);
   // The giant mosquito: a stab of her needle, a ring of her whine or one of her legs.
   const needle = mosquitoStrikes(state);
   const bosses = antlers || claws || belly || cells || needle;
@@ -538,7 +541,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // water pearl that burst.
   const hazard =
     swatterHurts(state) || tongueHurts(state) || stormHurts(state) || pearlHurts(state);
-  const others = blast || stink || fall || jet || spout || silk || bosses || hazard;
+  const others = blast || stink || fall || jet || spout || silk || dust || bosses || hazard;
   if (drop === -1 && bodies.length === 0 && !others) return;
 
   const hitBy = state.drops[drop];

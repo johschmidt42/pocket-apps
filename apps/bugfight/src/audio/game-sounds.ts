@@ -102,6 +102,7 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "cockroach",
   "bottle",
   "waternut",
+  "silverfish",
   "cattail",
   "aphid",
   "raindrop",
