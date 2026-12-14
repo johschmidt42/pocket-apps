@@ -216,17 +216,17 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "muffin-saved": "muffinSaved",
   // The coal chute: it rattles, a lump comes down, breaks (see `soundFor`), bounces, and a stone clinks on the anthracite.
   // The block cracks, a briquette bursts, the boot squeaks, and a fossil gets free and wakes.
-  "chute-rattle": "panRattle",
-  "lump-tip": "caveinCrumb",
-  "lump-break": "caveinCrumb",
-  "lump-bounce": "seedBounce",
-  "lump-push": "nutClink",
-  "block-crack": "branchBreak",
-  "briquette-burst": "kernelPopBig",
-  "boot-squeak": "jellyWobble",
-  "fossil-free": "budOpen",
-  "fossil-wake": "lilyOpens",
-  "load-done": "pictureCleared",
+  "chute-rattle": "coalChute",
+  "lump-tip": "coalTip",
+  "lump-break": "coalBreak",
+  "lump-bounce": "coalBounce",
+  "lump-push": "coalClink",
+  "block-crack": "coalCrack",
+  "briquette-burst": "briquetteBurst",
+  "boot-squeak": "bootSqueak",
+  "fossil-free": "fossilFree",
+  "fossil-wake": "fossilWake",
+  "load-done": "cleanFloor",
   // The frog of the pond.
   "frog-come": "frogCome",
   "frog-dive": "frogDive",
@@ -248,34 +248,34 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "cleg-zapped": "clegZapped",
   "storm-gust": "stormGust",
   // The mousetraps: a trap lands, snaps, wakes up and hops, a full chain, the baits, the crickets.
-  "trap-lands": "caddisClack",
-  "trap-snap": "stagSnap",
+  "trap-lands": "trapLands",
+  "trap-snap": "trapSnap",
   "trap-chain": "pearlTone1",
-  "trap-full": "bigChain",
+  "trap-full": "trapFull",
   "traps-clear": "pictureCleared",
-  "traps-wake": "panRattle",
-  "trap-hops": "kernelJump",
-  "lid-turns": "louseTick",
-  "bait-breaks": "kernelSplit",
-  "jar-clink": "nutClink",
-  "cricket-chirp": "cattailGlow",
-  "cricket-nibbles": "snailBite",
-  "cricket-caught": "midgeCaught",
+  "traps-wake": "trapsWake",
+  "trap-hops": "trapHops",
+  "lid-turns": "lidTurns",
+  "bait-breaks": "baitBreaks",
+  "jar-clink": "jarClink",
+  "cricket-chirp": "cricketChirp",
+  "cricket-nibbles": "cricketNibbles",
+  "cricket-caught": "cricketCaught",
   // The candles: a flame comes and goes, the moths squeak, the drafts, the drops of water, the great gust, the dark.
-  "candle-lit": "fireJump",
-  "candle-out": "kernelOut",
-  "candle-chime": "muffinSaved",
-  "candle-blaze": "lilyOpens",
-  "moths-squeak": "midgesFly",
-  "draft-warn": "dragonflyWind",
-  "draft-blows": "windGust",
-  "vault-drip": "raindropSplash",
-  "vault-drop-hit": "jellyWobble",
-  "vault-spray": "pearlBurstSmall",
-  "vault-splash": "spout",
-  "great-gust": "stormGust",
-  "dark-comes": "centipedeRoar",
-  "dark-bites": "stagSnap",
+  "candle-lit": "candleLit",
+  "candle-out": "candleOut",
+  "candle-chime": "candleChime",
+  "candle-blaze": "candleBlaze",
+  "moths-squeak": "hawkmothSqueak",
+  "draft-warn": "draftWarn",
+  "draft-blows": "draftBlows",
+  "vault-drip": "vaultDrip",
+  "vault-drop-hit": "vaultDropHit",
+  "vault-spray": "vaultSpray",
+  "vault-splash": "vaultSplash",
+  "great-gust": "greatGust",
+  "dark-comes": "darkComes",
+  "dark-bites": "darkBites",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",
   "seed-slam": "seedSlam",
@@ -713,13 +713,13 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   // A shot kernel pops (the same sound as its event "kernel-pop").
   kernel: "kernelPop",
   // A lump of coal breaks (the same sound as its event "lump-break").
-  lump: "caveinCrumb",
+  lump: "coalBreak",
   // The head of a cattail bursts into fluff.
   cattail: "deathCattail",
   midge: "deathMidge",
   cleg: "deathCleg",
-  cricket: "deathWhirligig",
-  hawkmoth: "deathFruitfly",
+  cricket: "deathCricket",
+  hawkmoth: "deathHawkmoth",
   lazyfly: "deathLazyfly",
   // A stone broke a plant on the pond.
   pondtile: "leafTorn",
@@ -816,6 +816,12 @@ const POPS: Record<KernelSize, SoundName> = {
   giant: "kernelPopGiant",
 };
 
+/** The fall of a small lump of coal and of the giant block out of the chute. */
+const LUMP_TIPS: Record<"small" | "block", SoundName> = {
+  small: "coalBounce",
+  block: "coalTipBlock",
+};
+
 /** The ticks of the finale drum, from 6 stones left (the lowest) to 2 (the highest). */
 const FINALE_TICKS = [
   "finaleTick1",
@@ -884,7 +890,11 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "finale-tick") return finaleTickOf(event.left);
   if (event.type === "kernel-pop") return POPS[event.size];
-  if (event.type === "lump-break" && event.size === "block") return "caveinClod";
+  // Many small lumps rain at the same time: they only knock on the floor.
+  if (event.type === "lump-tip" && event.size !== "big") return LUMP_TIPS[event.size];
+  if (event.type === "lump-break" && event.size !== "small") return "coalBreakBig";
+  // Some lumps rolled past Seven: a calmer sound.
+  if (event.type === "load-done" && !event.perfect) return "pictureCleared";
   if (event.type === "plant-broken") return toneOf(event.row);
   // The first clash is only a clack. With the second one, the chain starts to sing.
   if (event.type === "woodlouse-clack" && event.count > 1) return toneOf(event.count - 1);

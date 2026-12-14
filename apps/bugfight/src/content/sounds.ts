@@ -259,6 +259,46 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "trapLands",
+  "trapSnap",
+  "trapFull",
+  "trapsWake",
+  "trapHops",
+  "lidTurns",
+  "baitBreaks",
+  "jarClink",
+  "cricketChirp",
+  "cricketNibbles",
+  "cricketCaught",
+  "deathCricket",
+  "candleLit",
+  "candleOut",
+  "candleChime",
+  "candleBlaze",
+  "hawkmothSqueak",
+  "deathHawkmoth",
+  "draftWarn",
+  "draftBlows",
+  "vaultDrip",
+  "vaultDropHit",
+  "vaultSpray",
+  "vaultSplash",
+  "greatGust",
+  "darkComes",
+  "darkBites",
+  "coalChute",
+  "coalTip",
+  "coalTipBlock",
+  "coalBreak",
+  "coalBreakBig",
+  "coalCrack",
+  "coalBounce",
+  "coalClink",
+  "briquetteBurst",
+  "bootSqueak",
+  "fossilFree",
+  "fossilWake",
+  "cleanFloor",
   "roachKingWake",
   "roachKingRoar",
   "roachKingRage",
@@ -1584,6 +1624,46 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  trapLands: takes("trapLands", [0.24, 0.79], 0.05), // -38
+  trapSnap: takes("trapSnap", [0.54, 1.03, 0.37], 0.05), // -34
+  trapFull: takes("trapFull", [0.6, 0.58], 0.5), // -28
+  trapsWake: takes("trapsWake", [0.39, 0.42], 0.5), // -32
+  trapHops: takes("trapHops", [0.32, 0.48, 0.28], 0.07), // -38
+  lidTurns: takes("lidTurns", [0.18, 0.18], 0.2), // -39
+  baitBreaks: takes("baitBreaks", [0.26, 0.19], 0.06), // -38
+  jarClink: takes("jarClink", [0.32, 0.23, 0.37], 0.08), // -37
+  cricketChirp: takes("cricketChirp", [0.26, 0.26], 0.4), // -35
+  cricketNibbles: takes("cricketNibbles", [0.21, 0.22], 0.2), // -37
+  cricketCaught: takes("cricketCaught", [0.27, 0.34], 0.08), // -35
+  deathCricket: takes("deathCricket", [0.2, 0.16], 0.06), // -39
+  candleLit: takes("candleLit", [0.31, 0.27, 0.31], 0.08), // -35
+  candleOut: takes("candleOut", [0.29, 0.3, 0.49], 0.1), // -35
+  candleChime: takes("candleChime", [0.41, 0.38], 0.5), // -32
+  candleBlaze: takes("candleBlaze", [0.58, 0.59], 0.5), // -28
+  hawkmothSqueak: takes("hawkmothSqueak", [0.26, 0.29], 0.3), // -35
+  deathHawkmoth: takes("deathHawkmoth", [0.24, 0.22], 0.06), // -38
+  draftWarn: takes("draftWarn", [0.41, 0.4], 0.3), // -32
+  draftBlows: takes("draftBlows", [0.26, 0.26], 0.4), // -35
+  vaultDrip: takes("vaultDrip", [0.32, 0.37], 0.12), // -36
+  vaultDropHit: takes("vaultDropHit", [0.42, 0.65], 0.06), // -39
+  vaultSpray: takes("vaultSpray", [0.29, 0.42], 0.08), // -37
+  vaultSplash: takes("vaultSplash", [0.43, 0.55, 0.48], 0.08), // -34
+  greatGust: takes("greatGust", [0.69, 0.61], 0.5), // -28
+  darkComes: takes("darkComes", [0.46, 0.45], 0.5), // -30
+  darkBites: takes("darkBites", [0.69, 0.79], 0.4), // -29
+  coalChute: takes("coalChute", [0.38, 0.38], 0.4), // -32
+  coalTip: takes("coalTip", [0.28, 0.24, 0.25], 0.12), // -36
+  coalTipBlock: takes("coalTipBlock", [0.58, 0.59], 0.5), // -28
+  coalBreak: takes("coalBreak", [0.3, 0.46, 0.43, 0.39], 0.05), // -36
+  coalBreakBig: takes("coalBreakBig", [0.87, 0.4, 0.44], 0.1), // -32
+  coalCrack: takes("coalCrack", [0.66, 0.59], 0.3), // -28
+  coalBounce: takes("coalBounce", [0.23, 0.33, 0.35], 0.15), // -40
+  coalClink: takes("coalClink", [0.37, 0.43, 0.67], 0.08), // -36
+  briquetteBurst: takes("briquetteBurst", [0.78, 1.28, 0.8], 0.1), // -28
+  bootSqueak: takes("bootSqueak", [0.55, 0.37], 0.3), // -32
+  fossilFree: takes("fossilFree", [0.85, 0.72], 0.3), // -32
+  fossilWake: takes("fossilWake", [0.6, 0.58], 0.5), // -28
+  cleanFloor: takes("cleanFloor", [0.38, 0.39], 0.5), // -32
   roachKingWake: takes("roachKingWake", [0.37, 0.37], 0.5), // -32
   roachKingRoar: takes("roachKingRoar", [0.59, 0.58], 0.5), // -28
   roachKingRage: takes("roachKingRage", [0.59, 0.59], 0.5), // -28
