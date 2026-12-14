@@ -1382,6 +1382,21 @@ The enemies of the ball rollers, a hazard level of the forest floor (see "The ba
 - **How it rolls:** the sim keeps the real turn of each ball as a quaternion (`src/sim/roll-turn.ts`). Thus the picture on the ball moves just as far as the ball, in each direction, also after a knock. On a hit, it dents a little and earth flies.
 - **On the floor** (`src/render/rollers-view.ts`): a soft shade under each ball and a track in the leaves that fades in 5 seconds.
 
+### The bottle run: the bottles and the racing wasp (built on 2026-12-14)
+
+The things and the wasps of "Der Flaschenslalom", a hazard level of the picnic (see "The bottle run" in CAMPAIGN.md for the play and the balance). The numbers are in `BOTTLES` in `src/content/bottles.ts`.
+
+- **The parts:** `src/sim/bottle-course.ts` lays the course (which thing stands where), `src/sim/bottles.ts` does the run, `src/sim/bottle-way.ts` searches a free way. The bot uses the same search as the test of the fair courses.
+- **Why the ground moves:** in all other levels, the enemies move and the floor is slow. Here all things stand on the table, and the table moves at one speed (`rushSpeed()`). In each picture, the background goes as far as the things (`Rush` in `background.ts`). Thus no thing slides over the floor. The large blurred leaves go away in a rush. The dust gets long thin lines, only at the two sides: the middle stays calm for the eyes.
+- **Real height** (`bottle-shapes.ts`, `bottle-material.ts`): the camera looks straight down from 1500 units, with a perspective. Seven flies at 150 units, at the shoulder of a bottle. There, a thing is in the picture exactly where the sim has it: the circle that hurts is the circle that the player sees, with a fine bright line. The foot is nearer to the middle of the picture, the neck leans outward over Seven. While he flies past, the bottle turns its side to him.
+- **The glass:** each thing is a profile that turns around its axis (`bottle-geometry.ts`), in one shader. Dark wine stands in the bottle, and the edge of the glass shines in its own color. A long light of the sky, a hard spot of the moon and a small warm spot of the lanterns slide over it. The wind lights have a flame, a warm pool of light on the table, and they warm the glass around them. The bottles are green, brown and blue, the jars have jam in three colors and a cloth with checks.
+- **Its motions:** a hit thing swings and stops, a touched one falls over, a rolling one turns as far as it rolls, and foam drives a popped one.
+- **The cost:** all things of one shape are one draw call and one more for the outline. The run holds 60 pictures per second at 1600 x 900, as a level with wasps.
+- **The racing wasp** (the kind `chaser`, 14 hit points, two stones): the wasp with flying goggles and a blue-green scarf that flutters, so that the player knows it from the wasp of the nest. The real animal: in late summer, the workers of the common wasp (Vespula vulgaris) have few larvae left that give them sweet drops. Thus they look for sugar, and they come to each picnic.
+- **The kind `bottle`** has a simple figure for the gallery (`src/models/bottle.ts`). In the game, `bottles-view.ts` draws all things of the run (`ownView` in `enemy-looks.ts`).
+- **The sounds** are sounds of other events for now (`event-sounds.ts`): for example the armor for a clink, the balls for a knock. The wind of the storm blows as fast as Seven flies.
+- **The sign for the map** is `BottleRunSign` in `src/ui/bottle-run-sign.tsx`.
+
 ### The honeypot ant (built in version 58.0)
 
 The enemy of the honey chamber, the second hazard level of the ant nest (see "The honey chamber" in CAMPAIGN.md). It is no choice of the setup. The numbers are in `HONEY` and `HONEYPOT` in `src/content/enemies.ts`, the logic in `src/sim/honey.ts`, the figure in `src/models/honeypot.ts`.

@@ -30,10 +30,10 @@ const root: Part = {
           at: [0, -18, 0],
           shape: { kind: "capsule", radius: 17, length: 36 },
           color: GLASS,
-          shine: 0.9,
+          shine: 0.35,
         },
         round("foot", -51, [14, 4, 14], DARK),
-        round("shoulder", 14, [13, 14, 13], GLASS),
+        round("shoulder", 10, [14.5, 19, 14.5], GLASS),
         {
           name: "neck",
           at: [0, 32, 0],
@@ -49,21 +49,21 @@ const root: Part = {
         },
         {
           name: "label",
-          at: [0, -20, 9.6],
-          shape: { kind: "sphere", size: [13.6, 15, 9] },
+          at: [0, -19, 0],
+          shape: { kind: "cylinder", radius: 17.4, length: 25 },
           color: LABEL,
           outline: false,
           parts: [
             {
               name: "seal",
-              at: [0, 4, 8],
+              at: [0, 3.5, 16.6],
               shape: { kind: "sphere", size: [5, 5, 1.6] },
               color: INK,
               outline: false,
             },
             {
               name: "line",
-              at: [0, -5.5, 7.6],
+              at: [0, -7, 16.6],
               shape: { kind: "sphere", size: [7, 1.1, 1.2] },
               color: INK,
               outline: false,
