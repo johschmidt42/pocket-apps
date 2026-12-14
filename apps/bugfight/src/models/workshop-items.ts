@@ -1,5 +1,5 @@
 import type { WorkbenchItem } from "../content/workshop.ts";
-import { BERRY_TWIG, SPECIAL_FIGURES } from "./specials.ts";
+import { BALSAM_TWIG, BERRY_TWIG, SPECIAL_FIGURES } from "./specials.ts";
 import { TALISMAN_PARTS } from "./talismans.ts";
 import type { Figure, FigureInput, FigurePose, Part } from "./model.ts";
 import { wave } from "./pose.ts";
@@ -7,7 +7,7 @@ import { wave } from "./pose.ts";
 // The things on the workbench of the workshop (`render/workbench-view.ts`): each offer of the mechanic is a thing that
 // the player buys. A glowing cherry stone for the strength, a drum full of stones for a larger magazine, and a pot of
 // black paint with a brush for a spot of Seven. At a fork, its two ways: the piercing and the splitting
-// stone, the double and the long barrel, or the refill and the finale drum. For the special weapons: a small keg of powder (a stronger burst), a belt with
+// stone, the double and the long barrel, the refill and the finale drum, or the chili and the resin stone. For the special weapons: a small keg of powder (a stronger burst), a belt with
 // loops for one more charge, the special weapons themselves, and a double holster for a second one. The talismans are in
 // `talismans.ts`.
 
@@ -219,6 +219,156 @@ const splitStone: Part = {
     },
     splinter("splinter-right", 1),
     splinter("splinter-left", -1),
+  ],
+};
+
+/** A tongue of the flame over the chili stone: it stands on its foot, with a hotter one in front of it. */
+function tongue(name: string, x: number, y: number, lean: number, length: number): Part {
+  return {
+    name,
+    at: [x, y, -1],
+    turn: [0, 0, lean],
+    shape: { kind: "cone", radius: length * 0.3, length },
+    shapeAt: [0, length / 2, 0],
+    color: "#ff4a12",
+    surface: "flat",
+    outline: false,
+    parts: [
+      {
+        name: `${name}-hot`,
+        at: [0, 0, 2],
+        shape: { kind: "cone", radius: length * 0.19, length: length * 0.66 },
+        shapeAt: [0, length * 0.33, 0],
+        color: "#ffc233",
+        surface: "flat",
+        outline: false,
+      },
+    ],
+  };
+}
+
+/** The chili stone: a red-hot cherry stone in a flame, with a red chili pod bound in front of it. */
+const chiliStone: Part = {
+  name: "body",
+  parts: [
+    tongue("flame-left", -5.5, -1, 0.34, 14),
+    tongue("flame-right", 5.5, -1, -0.34, 13),
+    tongue("flame-middle", 0, 2, 0.04, 19),
+    {
+      name: "stone",
+      at: [0, -4, 2],
+      shape: { kind: "sphere", size: [8.4, 9, 7.4] },
+      color: "#e2401c",
+      shine: 0.8,
+      parts: [
+        {
+          name: "ember",
+          at: [0, 2.4, 5.6],
+          shape: { kind: "sphere", size: [4.6, 4, 1.8] },
+          color: "#ff9a2c",
+          surface: "flat",
+          outline: false,
+        },
+      ],
+    },
+    // The chili: three pieces of a bow, thinner and thinner to its tip, with a green cap.
+    {
+      name: "chili",
+      at: [-7.5, -9.5, 8.5],
+      turn: [0, 0, -1.15],
+      shape: { kind: "capsule", radius: 2.7, length: 4 },
+      color: "#d3161a",
+      shine: 0.9,
+      parts: [
+        {
+          name: "chili-middle",
+          at: [0.6, 5, 0],
+          turn: [0, 0, 0.35],
+          shape: { kind: "capsule", radius: 2.2, length: 4.4 },
+          color: "#d3161a",
+          shine: 0.9,
+          parts: [
+            {
+              name: "chili-tip",
+              at: [-0.6, 4.6, 0],
+              turn: [0, 0, 0.45],
+              shape: { kind: "cone", radius: 1.9, length: 7 },
+              shapeAt: [0, 1.6, 0],
+              color: "#d3161a",
+              shine: 0.9,
+            },
+          ],
+        },
+        {
+          name: "chili-cap",
+          at: [0, -3.8, 0],
+          shape: { kind: "sphere", size: [2.6, 1.9, 2.6] },
+          color: "#4d8a24",
+        },
+        {
+          name: "chili-stalk",
+          at: [-0.5, -6.8, 0],
+          turn: [0, 0, -0.4],
+          shape: { kind: "capsule", radius: 0.8, length: 3.4 },
+          color: "#4d8a24",
+        },
+      ],
+    },
+  ],
+};
+
+/** The resin stone: a dark cherry stone under a thick coat of clear golden resin that runs down in drips. */
+const resinStone: Part = {
+  name: "body",
+  parts: [
+    {
+      name: "stone",
+      at: [0, -2, 0],
+      shape: { kind: "sphere", size: [8.6, 11, 7.6] },
+      color: "#8a5426",
+      shine: 0.3,
+    },
+    {
+      name: "coat",
+      at: [0, 3.6, 1.2],
+      shape: { kind: "sphere", size: [10.2, 8.2, 8.6] },
+      color: "#ffae1f",
+      shine: 1,
+      parts: [
+        {
+          name: "coat-light",
+          at: [-3.8, 3.2, 7],
+          turn: [0, 0, 0.6],
+          shape: { kind: "sphere", size: [2, 3.2, 0.7] },
+          color: "#fff3c4",
+          surface: "flat",
+          outline: false,
+        },
+      ],
+    },
+    ...(
+      [
+        [-6, -4.5, 5.5],
+        [-0.6, -7, 8.5],
+        [5.6, -3.5, 4.5],
+      ] as const
+    ).flatMap(([x, y, length], index): Part[] => [
+      {
+        name: `drip-${String(index)}`,
+        at: [x, y, 5.4],
+        shape: { kind: "capsule", radius: 1.9, length },
+        color: "#ffae1f",
+        shine: 0.9,
+        outline: false,
+      },
+      {
+        name: `drop-${String(index)}`,
+        at: [x, y - length / 2 - 1.2, 5.6],
+        shape: { kind: "sphere", size: [2.6, 3, 2.6] },
+        color: "#ffc14a",
+        shine: 1,
+      },
+    ]),
   ],
 };
 
@@ -596,11 +746,14 @@ export const WORKSHOP_ITEMS = {
   long: item("item-long", "Langer Lauf", longBarrel),
   refill: item("item-refill", "Nachfüll-Trommel", refillDrum),
   finale: item("item-finale", "Finale-Trommel", finaleDrum),
+  chili: item("item-chili", "Chilikern", chiliStone),
+  resin: item("item-resin", "Harzkern", resinStone),
   blast: item("item-blast", "Pulverfass", powderKeg),
   charges: item("item-charges", "Patronengurt", chargeBelt),
   rocket: item("item-rocket", "Kastanien-Rakete", SPECIAL_FIGURES.rocket.spec.root),
   silk: item("item-silk", "Seidenbombe", SPECIAL_FIGURES.silk.spec.root),
   berries: item("item-berries", "Knallerbsen", BERRY_TWIG),
+  balsam: item("item-balsam", "Springkraut", BALSAM_TWIG),
   "special-place": item("item-special-place", "Doppelholster", doubleHolster),
   pouch: item("item-pouch", "Pollenbeutel", TALISMAN_PARTS.pouch),
   acorn: item("item-acorn", "Eichelhut", TALISMAN_PARTS.acorn),
@@ -611,5 +764,8 @@ export const WORKSHOP_ITEMS = {
   horn: item("item-horn", "Käferhorn", TALISMAN_PARTS.horn),
   maple: item("item-maple", "Ahornsamen", TALISMAN_PARTS.maple),
   nettle: item("item-nettle", "Brennnessel", TALISMAN_PARTS.nettle),
+  lotus: item("item-lotus", "Lotusblatt", TALISMAN_PARTS.lotus),
+  pearl: item("item-pearl", "Flussperle", TALISMAN_PARTS.pearl),
+  airbell: item("item-airbell", "Taucherglocke", TALISMAN_PARTS.airbell),
   "talisman-place": item("item-talisman-place", "Dritte Schlaufe", thirdLoop),
 } satisfies Record<WorkbenchItem, Figure>;

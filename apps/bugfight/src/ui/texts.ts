@@ -33,7 +33,7 @@ const ENGLISH = {
   weaponNames: { lens: "Burning Glass", seeds: "Seed Spitter", dandelion: "Dandelion" },
   /** The choice of the special weapon on the setup screen. */
   special: "Special",
-  specialNames: { rocket: "Chestnut Rocket", silk: "Silk Bomb", berries: "Snowberries" },
+  specialNames: { rocket: "Chestnut Rocket", silk: "Silk Bomb", berries: "Snowberries", balsam: "Touch-me-not" },
   enemies: "Enemies",
   /** The round on the setup screen: the waves, and the settings of the round with their three steps. */
   waves: "Waves",
@@ -1512,6 +1512,14 @@ const ENGLISH = {
     stilts: "Eight legs like stilts, and you brought him down! I hid under a cup. A small one.",
     sting:
       "Do you hear the humming behind the walls? That is the queen of the wasps. Take all that you need, and come back!",
+    coating:
+      "Careful, my raft is only bark! Here at the pond, I dip your stones: in chili or in resin. One of them is a gift.",
+    wings:
+      "Forwards, backwards, sideways: the Emperor Dragonfly could do it all. Now he knows down, too. Pollen for better weapons?",
+    pebbles:
+      "A whole house of pebbles, and you tore it down! Without a permit. I kept the best stones. Pollen for better weapons?",
+    whine:
+      "Shh! Do you hear the thin whine in the dark? Next to her, nobody can sleep. Take all that you need, and bring us some quiet!",
   } satisfies Record<WorkshopGreeting, string>,
   workshopHint: "Buy an upgrade",
   /** The hints of a workshop that sells only spots, and of one that has nothing more to sell. */
@@ -1544,9 +1552,12 @@ const ENGLISH = {
     long: "Long barrel",
     refill: "Refill drum",
     finale: "Finale drum",
+    chili: "Chili stones",
+    resin: "Resin stones",
     rocket: "Chestnut Rocket",
     silk: "Silk Bomb",
     berries: "Snowberries",
+    balsam: "Touch-me-not",
     "special-place": "Double holster",
     pouch: "Pollen pouch",
     acorn: "Acorn cap",
@@ -1557,6 +1568,9 @@ const ENGLISH = {
     horn: "Beetle horn",
     maple: "Maple seed",
     nettle: "Nettle leaf",
+    lotus: "Lotus leaf",
+    pearl: "River pearl",
+    airbell: "Diving bell",
     "talisman-place": "Third loop",
     spot: "A spot",
   } satisfies Record<WorkbenchItem, string>,
@@ -1577,10 +1591,16 @@ const ENGLISH = {
       "The stones in a beaten enemy fly back into your drum, up to three. A boss gives back every second shot. Strong against swarms and blocks.",
     finale:
       "The last stone of your drum is a blast stone: it bursts and hits all enemies near it with 4 times the damage. Strong against tough enemies and bosses.",
+    chili:
+      "Each stone sets the enemy on fire: it burns on, also through its shell. A boss does not burn. Strong against shells and tough enemies.",
+    resin:
+      "Each stone splashes: the enemies near the hit stick, get slower, and take 25 % more damage. A boss does not stick. Strong against crowds and divers.",
     rocket: "Flies straight up and bursts at the first enemy: much damage in a big circle.",
     silk: "Wraps all enemies in its net for 3 seconds. They do not move and do not attack. A boss tears the silk sooner.",
     berries:
       "A handful flies out in a wide fan. Each berry pops at the first enemy, or at the end of its way. Strong against swarms, weak against one tough enemy.",
+    balsam:
+      "Throw it in the way before the enemies come: 5 ripe pods wait there for 7 seconds. At the lightest touch, one bursts, and its seeds set off the next.",
     "special-place":
       "Carry two special weapons, each with its own charges. The mouse wheel or the key E changes between them.",
     pouch: "Each level that you win gives you 15 % more pollen.",
@@ -1597,6 +1617,11 @@ const ENGLISH = {
       "A winged seed flies in circles around you. It catches an enemy shot or hits an enemy. Then it needs 1.6 seconds to come back.",
     nettle:
       "It stings back: each hit on you sets off a burst. It hurts the enemies near you and destroys the shots around you.",
+    lotus:
+      "Nothing sticks to it: a shot that hits you rolls off as a pearl of water. After 20 seconds, the leaf is ready again. It does not help against bodies and bursts.",
+    pearl: "Each 8th shot is a shining pearl: it hits with 2.5 times the damage.",
+    airbell:
+      "A bubble of air, as the water spider makes one. After a hit, it protects you twice as long. Then it bursts and clears away the shots near you.",
     "talisman-place": "A third loop on your belt: wear three talismans at a time.",
     spot: "One more spot on your wing covers: one more life. Your spots stay from level to level.",
   } satisfies Record<WorkbenchItem, string>,
@@ -1623,6 +1648,14 @@ const ENGLISH = {
       "The last two stones of your drum are blast stones.",
       "The last three stones of your drum are blast stones.",
     ],
+    chili: [
+      "The fire burns stronger, and it jumps from a burnt enemy to the next one.",
+      "The fire burns even stronger, and it jumps from a burnt enemy to the next two.",
+    ],
+    resin: [
+      "The splash gets wider, and sticky enemies take 40 % more damage.",
+      "The splash gets even wider, and sticky enemies take 55 % more damage.",
+    ],
   } satisfies Record<ForkWay, [string, string]>,
   /**
    * What Seven has now, and what the next step gives (the user, 2026-12-14: he did not see what he had before). Each text is
@@ -1641,6 +1674,12 @@ const ENGLISH = {
     long: ["140 % damage", "160 % damage", "180 % damage"],
     refill: ["3 stones come back", "stones back: 130 % damage", "stones back: 160 % damage"],
     finale: ["1 blast stone", "2 blast stones", "3 blast stones"],
+    chili: ["fire: CH1 % damage", "fire: CH2 %, jumps to 1 enemy", "fire: CH3 %, jumps to 2 enemies"],
+    resin: [
+      "sticky: 25 % more damage",
+      "sticky: 40 % more, wider splash",
+      "sticky: 55 % more, wider splash",
+    ],
   } satisfies Record<ForkWay, [string, string, string]>,
   strengthValue: (percent: number) => `${String(percent)} % damage`,
   chargesValue: (charges: number) => `${String(charges)} charges in each level`,
@@ -1652,6 +1691,8 @@ const ENGLISH = {
     silk: (_: number, size: number, seconds: number) =>
       `${String(Math.round(seconds * 10) / 10)} s in the silk, net ${String(size)} %`,
     berries: (percent: number, size: number) =>
+      `${String(percent)} % damage, circles ${String(size)} %`,
+    balsam: (percent: number, size: number) =>
       `${String(percent)} % damage, circles ${String(size)} %`,
   } satisfies Record<SpecialWeapon, (percent: number, size: number, seconds: number) => string>,
   /** The marks on the tag of a thing: its price, what Seven lacks, and why there is nothing to buy. */
@@ -1686,9 +1727,13 @@ const ENGLISH = {
   wornSpecials: (names: string[]) => `Special weapon: ${names.join(", ")}`,
   wornTalismans: (names: string[], places: number) =>
     `Talismans: ${names.length === 0 ? "none" : names.join(", ")} (${String(names.length)} of ${String(places)} in use)`,
+  /** At the second fork of the stones: the new way replaces the stones that Seven uses, but he keeps them. */
+  forkKeeps: (name: string) => `Replaces your ${name}. You keep them in your gear.`,
+  /** The mark of a part of the weapon in the gear with more than two ways: only one of them works at a time. */
+  onlyOne: "One at a time",
   /** The coin between the two ways of a fork that Seven owns, and the rule for a way that he does not use. */
   swapWay: (name: string) => `Change to: ${name}`,
-  oneOfTwo: (name: string) => `Only one of the two at a time: it replaces ${name}.`,
+  oneOfTwo: (name: string) => `Only one at a time: it replaces ${name}.`,
   /** The gear of Seven, from the map and from a workshop: its button and heading, its hint, and the marks on the tags. */
   gear: "Gear",
   gearHint: "Click a thing to use it. Changing is free.",
@@ -1859,7 +1904,7 @@ const GERMAN: Texts = {
   weapon: "Waffe",
   weaponNames: { lens: "Brennglas", seeds: "Kernspucker", dandelion: "Pusteblume" },
   special: "Spezial",
-  specialNames: { rocket: "Kastanien-Rakete", silk: "Seidenbombe", berries: "Knallerbsen" },
+  specialNames: { rocket: "Kastanien-Rakete", silk: "Seidenbombe", berries: "Knallerbsen", balsam: "Springkraut" },
   enemies: "Gegner",
   waves: "Wellen",
   wave: "Welle",
@@ -3296,6 +3341,14 @@ const GERMAN: Texts = {
       "Acht Beine wie Stelzen, und du hast ihn umgeworfen! Ich saß unter einer Tasse. Einer kleinen.",
     sting:
       "Hörst du das Summen hinter den Wänden? Das ist die Königin der Wespen. Nimm, was du brauchst, und komm heil zurück!",
+    coating:
+      "Vorsicht, mein Floß ist nur Rinde! Hier am Teich tauche ich deine Kerne ein: in Chili oder in Harz. Eins schenke ich dir.",
+    wings:
+      "Vorwärts, rückwärts, seitwärts: Die Königslibelle konnte alles. Jetzt kann sie auch abwärts. Pollen gegen bessere Waffen?",
+    pebbles:
+      "Ein ganzes Haus aus Kieseln, und du hast es abgerissen! Ohne Genehmigung. Die besten Steine habe ich aufgehoben. Pollen?",
+    whine:
+      "Pst! Hörst du das feine Sirren im Dunkeln? Neben der kann keiner schlafen. Nimm, was du brauchst, und sorg für Ruhe!",
   },
   workshopHint: "Kauf ein Upgrade",
   workshopSpotHint: "Kauf einen Lebenspunkt",
@@ -3319,9 +3372,12 @@ const GERMAN: Texts = {
     long: "Langer Lauf",
     refill: "Nachfüll-Trommel",
     finale: "Finale-Trommel",
+    chili: "Chili-Kerne",
+    resin: "Harz-Kerne",
     rocket: "Kastanien-Rakete",
     silk: "Seidenbombe",
     berries: "Knallerbsen",
+    balsam: "Springkraut",
     "special-place": "Doppelholster",
     pouch: "Pollenbeutel",
     acorn: "Eichelhut",
@@ -3332,6 +3388,9 @@ const GERMAN: Texts = {
     horn: "Käferhorn",
     maple: "Ahornsamen",
     nettle: "Brennnessel",
+    lotus: "Lotusblatt",
+    pearl: "Flussperle",
+    airbell: "Taucherglocke",
     "talisman-place": "Dritte Schlaufe",
     spot: "Ein Lebenspunkt",
   },
@@ -3352,10 +3411,16 @@ const GERMAN: Texts = {
       "Die Kerne in einem besiegten Gegner fliegen zurück in deine Trommel, bis zu drei. Ein Boss gibt jeden zweiten Schuss zurück. Stark gegen Schwärme und Blöcke.",
     finale:
       "Der letzte Kern deiner Trommel ist ein Sprengkern: Er platzt und trifft alle Gegner in der Nähe mit 4-fachem Schaden. Stark gegen zähe Gegner und Bosse.",
+    chili:
+      "Jeder Kern setzt den Gegner in Brand: Er brennt weiter, auch durch seinen Panzer. Ein Boss brennt nicht. Stark gegen Panzer und zähe Gegner.",
+    resin:
+      "Jeder Kern spritzt: Die Gegner um den Treffer kleben, werden langsam und nehmen 25 % mehr Schaden. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
     rocket: "Fliegt geradeaus und platzt am ersten Gegner: viel Schaden in einem großen Kreis.",
     silk: "Wickelt alle Gegner in ihrem Netz 3 Sekunden lang ein. Sie bewegen sich nicht und greifen nicht an. Ein Boss zerreißt die Seide früher.",
     berries:
       "Eine Handvoll fliegt in einem breiten Fächer. Jede Beere platzt am ersten Gegner oder am Ende ihres Wegs. Stark gegen Schwärme, schwach gegen einen zähen Gegner.",
+    balsam:
+      "Wirf es in den Weg, bevor die Gegner kommen: 5 reife Schoten warten dort 7 Sekunden. Bei der kleinsten Berührung platzt eine, und ihre Samen zünden die nächste.",
     "special-place":
       "Trage zwei Spezialwaffen, jede mit eigenen Ladungen. Mit dem Mausrad oder der Taste E wechselst du.",
     pouch: "Jedes gewonnene Level gibt dir 15 % mehr Pollen.",
@@ -3372,6 +3437,11 @@ const GERMAN: Texts = {
       "Ein Flügelsamen kreist um dich. Er fängt einen Schuss ab oder trifft einen Gegner. Nach 1,6 Sekunden ist er wieder da.",
     nettle:
       "Sie sticht zurück: Jeder Treffer auf dich löst eine Welle aus. Sie verletzt Gegner in der Nähe und zerstört die Schüsse um dich herum.",
+    lotus:
+      "Nichts bleibt daran haften: Ein Schuss, der dich trifft, rollt als Wasserperle ab. Nach 20 Sekunden ist das Blatt wieder bereit. Gegen Körper und Explosionen hilft es nicht.",
+    pearl: "Jeder 8. Schuss ist eine schimmernde Perle: Sie trifft mit 2,5-fachem Schaden.",
+    airbell:
+      "Eine Luftblase, wie die Wasserspinne sie baut. Nach einem Treffer schützt sie dich doppelt so lange. Dann platzt sie und fegt die Schüsse um dich weg.",
     "talisman-place": "Eine dritte Schlaufe an deinem Gürtel: Trage drei Talismane gleichzeitig.",
     spot: "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Lebenspunkte bleiben von Level zu Level.",
   },
@@ -3397,6 +3467,14 @@ const GERMAN: Texts = {
       "Die letzten zwei Kerne deiner Trommel sind Sprengkerne.",
       "Die letzten drei Kerne deiner Trommel sind Sprengkerne.",
     ],
+    chili: [
+      "Das Feuer brennt stärker und springt von einem verbrannten Gegner auf den nächsten.",
+      "Das Feuer brennt noch stärker und springt von einem verbrannten Gegner auf die nächsten zwei.",
+    ],
+    resin: [
+      "Das Harz spritzt weiter, und klebrige Gegner nehmen 40 % mehr Schaden.",
+      "Das Harz spritzt noch weiter, und klebrige Gegner nehmen 55 % mehr Schaden.",
+    ],
   },
   stepNow: "Jetzt",
   stepNext: "Nächste Stufe",
@@ -3415,6 +3493,12 @@ const GERMAN: Texts = {
     long: ["140 % Schaden", "160 % Schaden", "180 % Schaden"],
     refill: ["3 Kerne kommen zurück", "Kerne zurück: 130 % Schaden", "Kerne zurück: 160 % Schaden"],
     finale: ["1 Sprengkern", "2 Sprengkerne", "3 Sprengkerne"],
+    chili: ["Feuer: CH1 % Schaden", "Feuer: CH2 %, springt auf 1 Gegner", "Feuer: CH3 %, springt auf 2 Gegner"],
+    resin: [
+      "klebrig: 25 % mehr Schaden",
+      "klebrig: 40 % mehr, spritzt weiter",
+      "klebrig: 55 % mehr, spritzt weiter",
+    ],
   },
   strengthValue: (percent) => `${String(percent)} % Schaden`,
   chargesValue: (charges) => `${String(charges)} Ladungen in jedem Level`,
@@ -3424,6 +3508,7 @@ const GERMAN: Texts = {
     silk: (_, size, seconds) =>
       `${String(Math.round(seconds * 10) / 10).replace(".", ",")} s in der Seide, Netz ${String(size)} %`,
     berries: (percent, size) => `${String(percent)} % Schaden, Kreise ${String(size)} %`,
+    balsam: (percent, size) => `${String(percent)} % Schaden, Kreise ${String(size)} %`,
   },
   pollenPrice: (pollen) => `${String(pollen)} Pollen`,
   pollenMissing: (pollen) => `Dir fehlen ${String(pollen)}`,
@@ -3448,8 +3533,10 @@ const GERMAN: Texts = {
   wornSpecials: (names) => `Spezialwaffe: ${names.join(", ")}`,
   wornTalismans: (names, places) =>
     `Talismane: ${names.length === 0 ? "keiner" : names.join(", ")} (${String(names.length)} von ${String(places)} im Einsatz)`,
+  forkKeeps: (name) => `Ersetzt deine ${name}. Sie bleiben in deiner Ausrüstung.`,
+  onlyOne: "Nur eins zur gleichen Zeit",
   swapWay: (name) => `Wechseln zu: ${name}`,
-  oneOfTwo: (name) => `Nur eins von beiden zur gleichen Zeit: ersetzt ${name}.`,
+  oneOfTwo: (name) => `Nur eins zur gleichen Zeit: ersetzt ${name}.`,
   gear: "Ausrüstung",
   gearHint: "Klick auf ein Ding, um es zu benutzen. Wechseln kostet nichts.",
   worn: "Im Einsatz",

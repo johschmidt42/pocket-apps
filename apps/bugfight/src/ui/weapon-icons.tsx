@@ -118,10 +118,14 @@ const BERRIES = [
   { x: 19, y: 30, r: 8.4 },
 ];
 
+/** The outline of the pod of the touch-me-not: a fat spindle with a pointed tip. */
+const POD = "M15 6 Q26 12 24.5 24 Q22 33 15 38.5 Q8 33 5.5 24 Q4 12 15 6 Z";
+
 /**
  * The icon of each special weapon, next to its name on the setup screen. The cockpit shows one for each charge. The
  * chestnut rocket is the spiky green shell, open at the top, with the brown nut and its light eye. The silk bomb is a
  * white ball of silk with threads, and the teal band of the mechanic. The snowberries are three white berries on a twig.
+ * The touch-me-not is a fat green pod with light ribs, beside its yellow flower.
  */
 export const SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
   rocket: (
@@ -170,6 +174,33 @@ export const SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
       ))}
     </>
   ),
+  balsam: (
+    <>
+      <path
+        d="M15 8 Q22 1 31 5"
+        fill="none"
+        stroke="#6b8a3a"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M31 4 Q39 7 36 14 Q40 20 34 23 Q30 27 26.5 22 Q22 18 26 13 Q25 6 31 4 Z"
+        fill="#ffd52e"
+        stroke={OUTLINE}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <ellipse cx="31" cy="14" rx="2.3" ry="3" fill="#7a3a08" />
+      <path d={POD} fill="#9ccb3a" stroke={OUTLINE} strokeWidth="2" strokeLinejoin="round" />
+      <path
+        d="M15 11 Q16.5 22 15 33 M10.5 14 Q8 22 12 31 M19.5 14 Q23 22 18.5 31"
+        fill="none"
+        stroke="#e6f5a4"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </>
+  ),
 };
 
 /** A used charge of each special weapon in the cockpit: only a pale outline of its icon. */
@@ -183,4 +214,5 @@ export const USED_SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
       ))}
     </>
   ),
+  balsam: <path d={POD} fill="none" stroke={PALE} strokeWidth="2" strokeLinejoin="round" />,
 };

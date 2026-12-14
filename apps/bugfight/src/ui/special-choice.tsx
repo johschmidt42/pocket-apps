@@ -5,8 +5,8 @@ import { useTexts } from "./texts.ts";
 import { SPECIAL_ICONS } from "./weapon-icons.tsx";
 
 /**
- * The choice of the special weapon on the setup screen: the chestnut rocket, the silk bomb or the snowberries. The
- * weapon turns under the panel, beside the primary weapon. In the game, the right mouse button fires it.
+ * The choice of the special weapon on the setup screen: the chestnut rocket, the silk bomb, the snowberries or the
+ * touch-me-not. The weapon turns under the panel, beside the primary weapon. In the game, the right mouse button fires it.
  */
 export function SpecialChoice({
   special,
@@ -25,7 +25,7 @@ export function SpecialChoice({
       icons={SPECIAL_ICONS}
       iconsAbove
       smallNames
-      columns={3}
+      columns={4}
       value={special}
       onChange={onChange}
     />

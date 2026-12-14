@@ -436,6 +436,189 @@ const nettle: Part = {
   ],
 };
 
+/** A pearl of water or of a mussel: a shining ball with a bright spot. */
+function shiningBall(
+  name: string,
+  at: [number, number, number],
+  radius: number,
+  color: string,
+): Part {
+  return {
+    name,
+    at,
+    shape: { kind: "sphere", size: [radius, radius, radius] },
+    color,
+    shine: 1,
+    parts: [
+      {
+        name: `${name}-light`,
+        at: [-radius * 0.36, radius * 0.4, radius * 0.8],
+        shape: { kind: "sphere", size: [radius * 0.3, radius * 0.24, radius * 0.14] },
+        color: "#ffffff",
+        surface: "flat",
+        outline: false,
+      },
+    ],
+  };
+}
+
+/** The lotus leaf: a round blue-green leaf with a wavy edge, light veins from its middle, and pearls of water on it. */
+const lotus: Part = {
+  name: "body",
+  parts: [
+    loop(11),
+    {
+      name: "leaf",
+      at: [0, -3, 0],
+      shape: { kind: "sphere", size: [13, 12.4, 1.8] },
+      color: "#3f9c74",
+      shine: 0.2,
+      parts: [
+        // The wavy edge: lighter lobes that stand out a little.
+        ...Array.from({ length: 9 }, (_, index): Part => {
+          const angle = (index / 9) * 2 * Math.PI + 0.3;
+          return {
+            name: `lobe-${String(index)}`,
+            at: [Math.cos(angle) * 10.4, Math.sin(angle) * 9.9, 0.5],
+            shape: { kind: "sphere", size: [4, 4, 1.5] },
+            color: "#52b388",
+            shine: 0.2,
+            outline: false,
+          };
+        }),
+        ...Array.from({ length: 9 }, (_, index): Part => {
+          const angle = (index / 9) * 2 * Math.PI + 0.3;
+          return {
+            name: `vein-${String(index)}`,
+            at: [Math.cos(angle) * 5.6, Math.sin(angle) * 5.3, 2.1],
+            turn: [0, 0, angle - Math.PI / 2],
+            shape: { kind: "capsule", radius: 0.45, length: 8.6 },
+            color: "#bff0cf",
+            outline: false,
+          };
+        }),
+        {
+          name: "middle",
+          at: [0, 0, 2.2],
+          shape: { kind: "sphere", size: [1.7, 1.7, 0.8] },
+          color: "#d8f7dc",
+          outline: false,
+        },
+        shiningBall("water", [3.6, -3.4, 4.6], 4.4, "#a6e6ff"),
+        shiningBall("water-small", [-5.4, 4, 3.2], 2.1, "#b8ecff"),
+      ],
+    },
+  ],
+};
+
+/** The river pearl: an open river mussel, dark outside and shining inside, with a big white pearl in it. */
+const pearl: Part = {
+  name: "body",
+  parts: [
+    loop(11.5),
+    {
+      name: "upper-shell",
+      at: [0, 3, -2.4],
+      turn: [-0.5, 0, 0],
+      shape: { kind: "sphere", size: [13, 8.6, 2.6] },
+      color: "#4a4a34",
+      shine: 0.5,
+      parts: [
+        {
+          name: "upper-inside",
+          at: [0, -0.4, 1.5],
+          shape: { kind: "sphere", size: [11.2, 7, 1.8] },
+          color: "#d5dcf0",
+          shine: 0.9,
+          outline: false,
+        },
+      ],
+    },
+    {
+      name: "lower-shell",
+      at: [0, -7, 1.2],
+      turn: [0.75, 0, 0],
+      shape: { kind: "sphere", size: [13, 8, 2.8] },
+      color: "#5b593c",
+      shine: 0.5,
+      parts: [
+        {
+          name: "lower-inside",
+          at: [0, 0.5, 1.6],
+          shape: { kind: "sphere", size: [11.2, 6.6, 1.8] },
+          color: "#eef1fb",
+          shine: 0.9,
+          outline: false,
+        },
+      ],
+    },
+    shiningBall("pearl", [0, -4, 6.6], 5.6, "#f6f3ff"),
+  ],
+};
+
+/** The diving bell of the water spider: a silver bubble of air in a net of silk, between two stems of waterweed. */
+const airbell: Part = {
+  name: "body",
+  parts: [
+    loop(11),
+    ...([1, -1] as const).flatMap((side): Part[] => {
+      const name = side > 0 ? "right" : "left";
+      return [
+        {
+          name: `weed-${name}`,
+          at: [side * 11, -3.5, -2],
+          turn: [0, 0, side * -0.12],
+          shape: { kind: "capsule", radius: 1.2, length: 20 },
+          color: "#3f8a4c",
+        },
+        ...[6, 0, -6].map((y): Part => ({
+          name: `weed-${name}-leaf-${String(y)}`,
+          at: [side * 13, y - 3, -1],
+          turn: [0, 0, side * (-0.9 - y * 0.03)],
+          shape: { kind: "sphere", size: [1.3, 4.4, 0.8] },
+          color: "#62b35e",
+          outline: false,
+        })),
+      ];
+    }),
+    {
+      name: "bubble",
+      at: [0, -3.4, 0],
+      shape: { kind: "sphere", size: [9.6, 10.4, 8.6] },
+      color: "#8fd6f2",
+      shine: 1,
+      parts: [
+        {
+          name: "bubble-light",
+          at: [-3.8, 4.4, 6.8],
+          turn: [0, 0, 0.7],
+          shape: { kind: "sphere", size: [1.7, 3.1, 0.6] },
+          color: "#ffffff",
+          surface: "flat",
+          outline: false,
+        },
+        {
+          name: "bubble-glow",
+          at: [3, -4.4, 6.6],
+          turn: [0, 0, 0.7],
+          shape: { kind: "sphere", size: [1.2, 2.6, 0.6] },
+          color: "#d8f6ff",
+          surface: "flat",
+          outline: false,
+        },
+        // The threads of silk that hold the bubble.
+        ...([-0.75, 0, 0.75] as const).map((lean, index): Part => ({
+          name: `silk-${String(index)}`,
+          turn: [1.35, lean, 0],
+          shape: { kind: "torus", radius: 9.8, tube: 0.5 },
+          color: "#ffffff",
+          outline: false,
+        })),
+      ],
+    },
+  ],
+};
+
 /** The top part of the figure of each talisman. */
 export const TALISMAN_PARTS: Record<Talisman, Part> = {
   pouch,
@@ -447,4 +630,7 @@ export const TALISMAN_PARTS: Record<Talisman, Part> = {
   horn,
   maple,
   nettle,
+  lotus,
+  pearl,
+  airbell,
 };

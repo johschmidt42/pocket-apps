@@ -219,15 +219,37 @@ export const SEED_SHOOTER = {
    * 2026-12-10): a chili stone hits it with the full damage. Measured with the bot (2026-12-10): strong against tough
    * and armored enemies (rhino beetles 10.4 s against 21.1 s plain, guard ants 12.2 s against 33.0 s at fire power 3),
    * a little slower against swarms of weak ants and mosquitoes.
+   *
+   * The fork of chapter 4 (2026-12-14), each way with 3 steps: `burn` grows with each step. From the step 2 on, the fire
+   * jumps from an enemy that dies in it to the nearest `jumps` enemies in `jumpReach`, with `jumpBurn` times the damage of
+   * the stone.
    */
-  chili: { damage: 0.8, burn: 1, seconds: 2, pulsesPerSecond: 4 },
+  chili: {
+    damage: 0.8,
+    burn: [1, 1.4, 1.8],
+    seconds: 2,
+    pulsesPerSecond: 4,
+    jumps: [0, 1, 2],
+    jumpReach: 210,
+    jumpBurn: 1,
+  },
   /**
    * The resin stone (`SeedCore` "resin"): its hit has `damage` of the damage, and sticks the enemy for `seconds`. A
    * sticky enemy moves and attacks with `slow` of its speed. A boss does not stick (the user's wish, 2026-12-10).
    * Measured with the bot (2026-12-10, fire power 3): as fast as plain, but safer against waves with divers. Thus the
    * chili stone kills bosses faster, the resin stone keeps Seven alive in the waves.
+   *
+   * The fork of chapter 4 (2026-12-14), each way with 3 steps: the stone splashes, and each enemy in `splash` sticks too,
+   * but only for `splashSeconds`. A sticky enemy takes `more` times the damage of a stone.
    */
-  resin: { damage: 1, seconds: 1.5, slow: 0.35 },
+  resin: {
+    damage: 1,
+    seconds: 1.5,
+    slow: 0.35,
+    splash: [70, 95, 120],
+    splashSeconds: 0.9,
+    more: [1.2, 1.35, 1.5],
+  },
 };
 
 /**
@@ -368,10 +390,10 @@ export function lensOf(level: number): { damage: number; halfWidth: number; focu
 }
 
 /**
- * The special weapons. The player chooses one of them on the setup screen: the chestnut rocket, the silk bomb or the
- * snowberries. Seven fires it with the right mouse button (or the key F). He has only a few charges.
+ * The special weapons. The player chooses one of them on the setup screen: the chestnut rocket, the silk bomb, the
+ * snowberries or the touch-me-not. Seven fires it with the right mouse button (or the key F). He has only a few charges.
  */
-export const SPECIAL_WEAPONS = ["rocket", "silk", "berries"] as const;
+export const SPECIAL_WEAPONS = ["rocket", "silk", "berries", "balsam"] as const;
 export type SpecialWeapon = (typeof SPECIAL_WEAPONS)[number];
 /** The special weapon of a new game: the chestnut rocket. */
 export const DEFAULT_SPECIAL: SpecialWeapon = "rocket";
@@ -379,7 +401,7 @@ export const DEFAULT_SPECIAL: SpecialWeapon = "rocket";
 /**
  * What all special weapons share. The upgrades of the workshop make them stronger (`content/upgrades.ts`): each step of
  * "blast" makes the circle of the burst `blast.radius` larger and its effect `blast.power` stronger (the damage of the
- * rocket and of the snowberries, the time in the cocoon of the silk bomb). Each step of "charges" gives one more charge.
+ * rocket, the snowberries and the touch-me-not, the time in the cocoon of the silk bomb). Each step of "charges" gives one more charge.
  */
 export const SPECIAL = {
   /** The charges at the start of a level, without upgrades. */
@@ -471,11 +493,46 @@ export const SNOWBERRIES = {
   damage: 22,
 };
 
+/**
+ * The touch-me-not ("Springkraut", from chapter 4 on). Its ripe pods burst at the lightest touch and fling their seeds
+ * several meters. Seven throws one big pod. At the end of its way (or at an enemy), it opens into `pods` ripe pods, which
+ * stay in the field as mines. A pod bursts when an enemy touches it, or at the end of its time. Its seeds hurt all enemies
+ * in a circle, destroy the enemy shots there, and touch the other pods: a chain. Its own use: Seven puts it in the way
+ * before the enemies come.
+ */
+export const TOUCH_ME_NOT = {
+  /** The way forward of the big pod, and the time of its flight. */
+  reach: 330,
+  seconds: 0.5,
+  /** The radius of the big pod: it opens when it touches the body of an enemy. */
+  radius: 13,
+  /** The ripe pods: their places around the place where the big pod opened, and the time until they hang there. */
+  places: [
+    { x: 0, y: 48 },
+    { x: -104, y: 10 },
+    { x: 104, y: 10 },
+    { x: -190, y: -42 },
+    { x: 190, y: -42 },
+  ],
+  openSeconds: 0.35,
+  /** A pod that nothing touches bursts after this time. In the last `warnSeconds`, it trembles. */
+  staySeconds: 7,
+  warnSeconds: 0.9,
+  /** A pod bursts when the body of an enemy comes this near to its middle. */
+  touchRadius: 20,
+  /** The circle that the seeds of one pod reach, and their damage (the same in the whole circle). */
+  blastRadius: 112,
+  damage: 40,
+  /** The seeds need this time to the next pod: the chain runs from pod to pod, and the player sees it. */
+  chainSeconds: 0.11,
+};
+
 /** The game holds for this time at the burst of each special weapon: only the rocket does. */
 export const SPECIAL_HIT_STOP_SECONDS: Record<SpecialWeapon, number | null> = {
   rocket: 0.06,
   silk: null,
   berries: null,
+  balsam: null,
 };
 
 /**

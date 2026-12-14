@@ -234,8 +234,10 @@ export type SimEvent =
   | { type: "seed-split"; x: number; y: number }
   /** A chili stone sets an enemy on fire. */
   | { type: "seed-burn"; x: number; y: number }
-  /** A resin stone sticks an enemy. */
-  | { type: "seed-stick"; x: number; y: number }
+  /** The fire of a chili stone jumps from a dead enemy to another one. */
+  | { type: "fire-jump"; fromX: number; fromY: number; x: number; y: number }
+  /** A resin stone splashes on an enemy: the enemies in this radius stick too. */
+  | { type: "seed-stick"; x: number; y: number; radius: number }
   /** The finale drum: a tick that climbs to its first blast stone. This stone is the number `left` from now (6 to 2). */
   | { type: "finale-tick"; left: number }
   /** Only blast stones are left in the finale drum: the next shot is a blast. */
@@ -323,6 +325,14 @@ export type SimEvent =
   | { type: "maple-strike"; x: number; y: number }
   /** The leaf of the nettle (a talisman) stings back after a hit on Seven: a burst around him. */
   | { type: "nettle-burst"; x: number; y: number }
+  /** A shot rolled off the lotus leaf of Seven (a talisman) here, as a pearl of water. */
+  | { type: "lotus-pearl"; x: number; y: number }
+  /** Seven shot a pearl in place of a stone (a talisman). */
+  | { type: "pearl-shot" }
+  /** The bubble of the diving bell (a talisman) burst around Seven: the shots near him are gone. */
+  | { type: "airbell-burst"; x: number; y: number }
+  /** A ripe pod of the touch-me-not burst here: its number in the chain, from 1. `size`: its circle, as of a special burst. */
+  | { type: "pod-burst"; x: number; y: number; size: number; chain: number }
   /** Seven lost a spot. */
   | { type: "player-hit" }
   /** Seven lost his last spot. The game is lost. */
