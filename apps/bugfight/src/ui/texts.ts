@@ -60,6 +60,7 @@ const ENGLISH = {
     bulletant: "The Bullet Ant",
     antqueen: "The Ant Queen",
     centipede: "The Giant Centipede",
+    harvestman: "The Harvestman",
     stagbeetle: "The Stag Beetle",
   } satisfies Record<BossChoice, string>,
   bossTitles: {
@@ -69,6 +70,7 @@ const ENGLISH = {
     bulletant: "Chapter 1 · Mini Boss",
     antqueen: "Chapter 1 · The Ant Nest",
     centipede: "Chapter 2 · Mini Boss",
+    harvestman: "Chapter 3 · Mini Boss",
     stagbeetle: "Chapter 2 · The Forest Floor",
   } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
@@ -835,6 +837,8 @@ const ENGLISH = {
     bulletant: "Bullet Ant",
     centipede: "Giant Centipede",
     centipedesegment: "Segment of the Centipede",
+    harvestman: "Harvestman",
+    harvestmanfoot: "Leg of the Harvestman",
     stagbeetle: "Stag Beetle",
     stagbranch: "Piece of Bark",
     soldier: "Soldier Ant",
@@ -935,6 +939,10 @@ const ENGLISH = {
       "A sharp leaf blade of the giant leafcutter. It flies in an arc and whirls. Two stones tear it.",
     bulletant:
       "The ant with the most painful sting in the world: big, black and fast. She lurks in her burrow, then she hunts you. A line shows her sprint, then she shoots along it. Her sting costs two spots. She also shoots venom from her sting. The less life she has, the faster she gets. Hit her while she pants after her sprints.",
+    harvestman:
+      "A giant on stilts: a small round body high over the field, on eight legs of immense length. It is no spider. Its feet hurt: fly between them. A ring on the ground shows where a foot stamps down, a band shows where a leg sweeps. Shoot its body or its feet: both count. A lost leg twitches on the ground for a while. Hit its body when it dropped and sits low: then it takes more damage.",
+    harvestmanfoot:
+      "A foot of the harvestman. On the ground it hurts you, high in the air it does not. Shots at it count for the life of the harvestman. If a foot takes enough shots, its leg breaks off.",
     centipede:
       "A giant centipede, the fast hunter of the night. Its back is armor: hit its head. Pink feet show its way before it runs. It winds a ring around you: fly out through the gap, then it is dizzy. It dives into the leaves and bursts out under you. When it rises and opens its claws, it takes more damage.",
     centipedesegment:
@@ -998,6 +1006,7 @@ const ENGLISH = {
     charge: "Pump up",
     release: "Stink bomb",
     hang: "Hang",
+    stand: "Stand",
     hatch: "Hatch",
     crack: "Cracks",
     emerge: "Crawl out",
@@ -1444,6 +1453,7 @@ const GERMAN: Texts = {
     bulletant: "Die Patronenameise",
     antqueen: "Die Ameisenkönigin",
     centipede: "Der Riesen-Hundertfüßer",
+    harvestman: "Der Weberknecht",
     stagbeetle: "Der Hirschkäfer",
   },
   bossTitles: {
@@ -1453,6 +1463,7 @@ const GERMAN: Texts = {
     bulletant: "Kapitel 1 · Mini-Boss",
     antqueen: "Kapitel 1 · Das Ameisennest",
     centipede: "Kapitel 2 · Mini-Boss",
+    harvestman: "Kapitel 3 · Mini-Boss",
     stagbeetle: "Kapitel 2 · Der Waldboden",
   },
   bossCries: (name: string) => `${name} schreit`,
@@ -2201,6 +2212,8 @@ const GERMAN: Texts = {
     bulletant: "Patronenameise",
     centipede: "Riesen-Hundertfüßer",
     centipedesegment: "Segment des Hundertfüßers",
+    harvestman: "Weberknecht",
+    harvestmanfoot: "Bein des Weberknechts",
     stagbeetle: "Hirschkäfer",
     stagbranch: "Rindenstück",
     soldier: "Soldatin",
@@ -2302,6 +2315,10 @@ const GERMAN: Texts = {
       "Eine scharfe Blattklinge der Riesen-Blattschneiderin. Sie fliegt im Bogen und wirbelt. Zwei Kerne zerreißen sie.",
     bulletant:
       "Die Ameise mit dem schmerzhaftesten Stich der Welt: groß, schwarz und schnell. Sie lauert in ihrem Erdloch, dann jagt sie dich. Eine Linie zeigt ihren Sprint, dann schießt sie entlang der Linie. Ihr Stich kostet zwei Lebenspunkte. Sie schießt auch Gift aus ihrem Stachel. Je weniger Leben sie hat, desto schneller wird sie. Triff sie, während sie nach ihren Sprints keucht.",
+    harvestman:
+      "Ein Riese auf Stelzen: ein kleiner runder Körper hoch über dem Feld, auf acht endlos langen Beinen. Er ist keine Spinne. Seine Füße tun weh: Flieg zwischen ihnen hindurch. Ein Ring am Boden zeigt, wo ein Fuß aufstampft, ein Band zeigt, wo ein Bein fegt. Schieß auf seinen Körper oder auf seine Füße: Beides zählt. Ein verlorenes Bein zuckt noch eine Weile am Boden. Triff seinen Körper, wenn er sich fallen ließ und tief sitzt: Dann nimmt er mehr Schaden.",
+    harvestmanfoot:
+      "Ein Fuß des Weberknechts. Am Boden tut er dir weh, hoch in der Luft nicht. Schüsse auf ihn zählen für das Leben des Weberknechts. Bekommt ein Fuß genug Treffer ab, bricht sein Bein ab.",
     centipede:
       "Ein riesiger Hundertfüßer, der schnelle Jäger der Nacht. Sein Rücken ist gepanzert: Triff seinen Kopf. Pinke Fußspuren zeigen seinen Weg, bevor er losrennt. Er schlingt einen Ring um dich: Flieg durch die Lücke hinaus, dann ist er schwindelig. Er taucht ins Laub und bricht unter dir heraus. Wenn er sich aufrichtet und die Klauen öffnet, nimmt er mehr Schaden.",
     centipedesegment:
@@ -2364,6 +2381,7 @@ const GERMAN: Texts = {
     charge: "Aufpumpen",
     release: "Stinkbombe",
     hang: "Hängen",
+    stand: "Stehen",
     hatch: "Schlüpfen",
     crack: "Risse",
     emerge: "Herauskriechen",

@@ -137,6 +137,15 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "centipede-burst": "centipedeBurst",
   "centipede-spine": "leafHit",
   "centipede-break": "plateBreak",
+  // The harvestman has borrowed sounds (until it has its own).
+  "harvestman-wake": "roofCrack",
+  "harvestman-step": "caveinCrumb",
+  "harvestman-stamp": "stagStamp",
+  "harvestman-sweep": "bulletDash",
+  "harvestman-plunge": "leapLand",
+  "harvestman-squirt": "venomSpit",
+  "harvestman-break": "branchBreak",
+  "harvestman-twitch": "spiderScuttle",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -173,6 +182,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   mortar: "shell",
   earwig: "shell",
   centipedesegment: "shell",
+  harvestmanfoot: "shell",
   guard: "shell",
   stinkbug: "shell",
   aphid: "soft",
@@ -290,6 +300,8 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   bulletant: "bulletCry",
   antqueen: "queenRoar",
   centipede: "centipedeRoar",
+  // Borrowed until it has a cry of its own.
+  harvestman: "stagRoar",
   stagbeetle: "stagRoar",
 };
 
@@ -301,6 +313,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   bulletant: "bulletRage",
   antqueen: "queenRage",
   centipede: "centipedeRage",
+  harvestman: "stagRage",
   stagbeetle: "stagRage",
 };
 
