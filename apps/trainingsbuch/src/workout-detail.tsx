@@ -6,6 +6,7 @@ import { ArrowLeft, MessageSquareText, Pencil, Plus, Sparkles, Trash2, Trophy } 
 import { useState } from "react";
 import { AiChatDialog } from "./ai-chat-dialog.tsx";
 import { formatDay, formatShortDay } from "./dates.ts";
+import { DurationInfo } from "./duration-info.tsx";
 import { DivisionBadge } from "./division-badge.tsx";
 import { ExerciseSection } from "./exercise-section.tsx";
 import { ListToggles } from "./list-toggles.tsx";
@@ -104,30 +105,33 @@ export function WorkoutDetail({
           <ListToggles inLists={inLists} onToggle={onToggleList} />
         </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <aside aria-label="Dein Bestwert" className="flex flex-col gap-1">
-            <p className="flex items-center gap-1.5 text-xs font-semibold tracking-widest text-muted-foreground uppercase">
-              <Trophy aria-hidden="true" className="size-3.5" />
-              Bestwert
-            </p>
-            {best ? (
-              <>
-                <p className="text-5xl leading-none font-black tracking-tight tabular-nums">
-                  {formatScore(best.score)}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {[
-                    best.division === null ? null : DIVISION_LABELS[best.division],
-                    formatShortDay(best.date),
-                    results.length === 1 ? "1 Versuch" : `${String(results.length)} Versuche`,
-                  ]
-                    .filter((part) => part !== null)
-                    .join(" · ")}
-                </p>
-              </>
-            ) : (
-              <p className="text-2xl font-bold">Noch kein Ergebnis</p>
-            )}
-          </aside>
+          <div className="flex flex-wrap gap-x-12 gap-y-4">
+            <aside aria-label="Dein Bestwert" className="flex flex-col gap-1">
+              <p className="flex items-center gap-1.5 text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+                <Trophy aria-hidden="true" className="size-3.5" />
+                Bestwert
+              </p>
+              {best ? (
+                <>
+                  <p className="text-5xl leading-none font-black tracking-tight tabular-nums">
+                    {formatScore(best.score)}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {[
+                      best.division === null ? null : DIVISION_LABELS[best.division],
+                      formatShortDay(best.date),
+                      results.length === 1 ? "1 Versuch" : `${String(results.length)} Versuche`,
+                    ]
+                      .filter((part) => part !== null)
+                      .join(" · ")}
+                  </p>
+                </>
+              ) : (
+                <p className="text-2xl font-bold">Noch kein Ergebnis</p>
+              )}
+            </aside>
+            <DurationInfo workout={workout} />
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button size="lg" onClick={onAddResult}>
               <Plus data-icon="inline-start" />

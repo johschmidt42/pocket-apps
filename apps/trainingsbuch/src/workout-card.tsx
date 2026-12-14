@@ -10,6 +10,7 @@ import {
   Weight,
 } from "lucide-react";
 import { useId } from "react";
+import { durationOf, formatRange } from "./durations.ts";
 import { ExerciseIcon } from "./exercise-icon.tsx";
 import { EXERCISE_NAMES } from "./exercises.ts";
 import type { List } from "./lists.ts";
@@ -67,6 +68,7 @@ export function WorkoutCard({ workout, results, inLists, display, onOpen }: Work
   const names = workout.exercises.map((exercise) => EXERCISE_NAMES[exercise]);
   const colors = CATEGORY_COLORS[workout.category];
   const FormatIcon = FORMAT_ICONS[workout.scoreType];
+  const duration = durationOf(workout);
 
   return (
     <button
@@ -82,8 +84,11 @@ export function WorkoutCard({ workout, results, inLists, display, onOpen }: Work
       />
       <span className="flex flex-1 flex-col gap-2 p-4">
         <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          <FormatIcon aria-hidden="true" className="size-3.5" />
-          {formatLabel(workout)}
+          <FormatIcon aria-hidden="true" className="size-3.5 shrink-0" />
+          <span>
+            {formatLabel(workout)}
+            {duration && ` · ${formatRange(duration)}`}
+          </span>
           {(inLists.favorites || inLists.upNext) && (
             <span aria-hidden="true" className="ml-auto flex items-center gap-1.5 text-foreground">
               {inLists.upNext && <ListCheck className="size-4" />}

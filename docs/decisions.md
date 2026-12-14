@@ -3,6 +3,19 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-14: The usual duration of a workout (trainingsbuch)
+
+- **Context:** The user wants to see how long a workout takes. 238 of the built-in workouts have no time cap and no length. The official pages give a time for only a few of them. The user does not want numbers that we estimate.
+- **Decision:** The app shows a range ("ca. 19–25 min"), not an average. The times of people differ much, so one number looks more exact than it is.
+- **Decision:** All numbers come from published sources. They are in `durations.ts`, with one table for each source: times that users posted on crossfit.com (21 workouts, the best source), przilla.app (183) and musclefitprogram.com (33).
+- **Decision:** For 18 workouts, we compared the two websites with the posted times. The middle value of przilla.app is off by 9 % (median), the one of musclefitprogram.com by 13 %. Thus przilla.app is the normal choice. We take the other website only where a time of przilla.app does not fit the reps, the loads and the distances of the workout, and the other time does.
+- **Decision:** "feeks" has no duration: both websites give less time than its 7.2 km of sprints need.
+- **Decision:** The time cap for these workouts is a suggestion, and the app calls it so ("Vorschlag für den Time Cap"). The official workouts have none, also Open 14.5, 15.5 and 16.5. Thus the score type stays `time`, and the result form does not ask for reps at the cap.
+- **Decision:** The detail page shows an official time cap or a fixed length in the same field. Before, it was only in the small line above the name.
+- **Consequence:** A new built-in workout without a time cap needs a row in `durations.ts`. A test checks this. Compare the description of the source with ours: some names stand for two different workouts (Martin, Paul, Pat).
+- **Limit:** The websites do not say how they get their levels. They can be estimates of their authors.
+- **Limit:** crossfit.com stopped the automatic requests (403) after about 20 workouts. Do not collect the other times with a script.
+
 ## 2026-12-12: Apps start from the copy on the device (vite-config, core)
 
 - **Context:** On a phone, an installed app showed only its icon for some time. The service worker waited for the web server, up to 3 s, before it gave the copy. In this time, no page exists, so no progress bar can show. On the Android emulator with a connection that hangs, the icon stayed for about 3.5 s.
