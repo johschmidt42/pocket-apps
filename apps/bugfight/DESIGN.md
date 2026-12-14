@@ -791,6 +791,40 @@ Chapter 4 of the campaign is at the pond. Each level shows its own part of it, a
 - **It floats.** The other stands are high things on the floor. The raft has the same height for Seven, but no sides down to the floor: its lily pads lie 25 units under its top, with the same perspective. Two dark pictures under the top are the wet lower side of the sticks.
 - **It rocks** (`ROCK` in `mound-view.ts`): at most 1.9 units to the sides, 0.014 in its turn and 0.045 in its lean. The pads go the other way and farther. The mechanic rocks with the raft. It must stay little, because Seven stands still on it.
 
+### The forms of the cellar (built on 2026-12-14)
+
+Chapter 5 of the campaign is in the vaulted cellar. Each level shows its own room of it. The list is `CELLAR_FORMS` in `src/content/scenes.ts`. The pictures are in `src/render/cellar-forms.ts`. Each form has its own painter (`cellar-<form>-painter.ts`), and most have a second file with their things (`cellar-<form>-things.ts`). The tools that all of them use are in `cellar-form-kit.ts`. The free play shows the old cellar with no form, as before. To see a form: `?scene=cellar&form=wine&hide_ui=true`.
+
+**The idea: the way down into the house.** Seven comes in through the door, flies through the rooms and ends at the well. All is seen straight from above: no wall, no shelf and no barrel shows its side. The player must know each room in one second. Thus the rooms differ in four things: the floor, the things on it, the color of the light, and what moves.
+
+| Form     | The floor                                          | The things on it                                                               | Lamp, color of its light   | What moves                                           |
+| -------- | -------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------- | ---------------------------------------------------- |
+| `stairs` | Worn steps of gray stone, right across the field   | A doormat, a broom, clay pots, boots, dead leaves, moss                        | Bulb, warm                 | Spiders. Cool daylight from the open door behind us  |
+| `pantry` | Cream and clay tiles, laid at 45 degrees           | Flour with the prints of mice, sacks, cheese, jars, onions, grain              | Bulb, warm                 | Ants and flies                                       |
+| `wine`   | Cobbles in bows                                    | A row of barrels at each side, racks with bottles, taps with bowls, red stains | Lantern, orange            | Flies                                                |
+| `coal`   | Trodden coal dust with clods, a rut and prints     | Black heaps with flat, shiny faces, shovels, a sieve, a wheelbarrow, planks    | Lamp of a miner, white     | The coal glitters                                    |
+| `boiler` | Steel plates with rivets and a tread               | Gratings with fire under them, pipes of iron and copper, valves, gauges        | Stove, red                 | Steam, and 16 sparks                                 |
+| `drain`  | A channel with green water between ledges of brick | Gutters with pipes, lids, moss                                                 | Lamp of a ship, pale green | Light and clouds go through the water, 12 pipes drip |
+| `vault`  | Large old flagstones with carved signs and letters | The feet of columns, bones, chains, a chest, candles                           | Candle, pale yellow        | Nearly nothing: webs out of focus go by              |
+| `well`   | Rings of wedge stones around the well              | The cover of the well: stone with iron, four chains, a cold glow at its edge   | Brazier, orange            | Cold, slow sparks                                    |
+
+- **The story in the stones.** The letters in `vault` tell of the boss before he comes: "HIC DORMIT ASELLUS MAGNUS" (here sleeps the great woodlouse) and "NOLI EXCITARE" (do not wake him). One of the signs is a rolled up woodlouse. The letters are Latin, so that the game needs no second picture for German.
+- **The daylight in `stairs`** comes from the bottom of the field and fades to the top. The plan was the other way around. But we fly down the steps: the door is behind us, and it gets darker in front of us.
+- **The arenas.** `wine` and `boiler` have a calm middle for a boss. In `well`, the cover lies in the middle of the field when the flight ends. Its place is `WELL_COVER` in `src/content/scenes.ts` (x 0, y 0, radius 315): the painter and the boss read the same numbers.
+- **The speed.** The ground and the things go at 28 in all rooms, because the things lie on the floor, and the lamps go with the floor too (`LAMPS.groundSpeed`).
+- **The colors.** Nothing is pink (the enemy shots) and nothing is golden (the pollen). Tests check the painted colors and the colors of the films. The stones of `vault` and `well` have a hue of 219 to 240. The first stones were more violet, and the warm light of a candle made them pink.
+- **The floors are lighter than in the old cellar.** The dark cover (`dark-view.ts`) lies over them, and it takes light away outside the pools. A dark floor under it was only black. Now the things can still be seen in the dark, and the pools show their colors.
+
+**The lamps** (`src/content/lamps.ts`, `lamp-painter.ts`, `dark-view.ts`). There are seven kinds in place of three: the lantern, the lamp of a miner, the lamp of a ship and the brazier are new. Each room has its own kind and its own darkness (`CELLAR_LAMPS`), from 0.3 on the stairs to 0.54 in the vault. Each kind has its own color of the light. A bulb and the lamp of a ship shine steadily, a flame flickers.
+
+- **The halo** is a soft light around the lamp. It is small in the calm light and large in a flare, and it shows that the lamp burns, not the floor.
+- **No burned out pictures.** A flare made light floors white at first. Now the light multiplies the floor by 2.8 at most (`WARM`, 2.5 in the calm light), and the lamp itself never gets brighter than its picture: it is darker in its rest and in the calm light.
+- **The lamps in an arena** (`ARENA_LAMPS`): the upper lamp stands at y 368, not 330. Thus it does not stand on the cover of the well.
+
+**The barrel** (the stand "barrel" in `SHOP_STANDS`, the kind "barrel" of `mound-painter.ts`, `src/render/barrel-stand-painter.ts`) is the place of the workshops of this chapter. It is a wine barrel that stands upright, with 27 staves, a belly and iron hoops. On its head there are a bench with a vice, a hammer, a nut and a drawing, a green tin lamp that hangs over it, a can with tools, corks and a candle. Crates and small kegs stand at its foot. The spider is the mechanic of the first workshop there.
+
+**The numbers.** Painting time of all layers at the start of a scene, on the computer of the user while other sessions used it: stairs 149, pantry 144, wine 109, coal 105, boiler 66, drain 65, vault 83 and well 107 ms. The pond in the same run: lilies 171 and brook 176 ms. In a game of 9 seconds with the bot, the mean picture took 5 to 9 ms (the pond 4 to 8 ms, the picnic 9 ms). Most runs had no picture or one picture over 28 ms, and the brook of the pond had 5 to 16. One run of `wine` and one of `coal` had many (28 to 38 ms) while other programs used the computer. Three more runs of each had none or one.
+
 ### The painted cave (built in version 26.0)
 
 The tenth scene is a cave on the ground, seen from above: a long cave under rocks and roots, where many spiders live. Daylight falls in through gaps in the roof. The user asked for it before the winter: "a location on the ground, a kind of cave, but light comes in from outside", with many spiders. It is the home of the cocoons that come later as a part of the game (a shot cocoon releases spiderlings, see the plan of the campaign). The painter (`src/render/cave-painter.ts`) was written in the main session.

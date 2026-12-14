@@ -188,13 +188,13 @@ function shadeStep(sheet: Sheet, random: Random, top: number, step: number): voi
     fill(context, hsl(28, 14, 19), () => {
       traceLine(context, [...line(-9), ...line(1).reverse()], 0, true);
     });
-    stroke(context, hsl(212, 26, 80, 0.2), 34, () => {
+    stroke(context, hsl(212, 24, 74, 0.16), 34, () => {
       traceLine(context, line(20), 0);
     });
-    stroke(context, hsl(206, 24, 84, 0.34), 12, () => {
+    stroke(context, hsl(206, 22, 76, 0.26), 12, () => {
       traceLine(context, line(8), 0);
     });
-    stroke(context, hsl(200, 22, 92, 0.6), 3, () => {
+    stroke(context, hsl(202, 20, 80, 0.42), 3, () => {
       traceLine(context, line(2.5), 0);
     });
     for (const [lift, part] of [
