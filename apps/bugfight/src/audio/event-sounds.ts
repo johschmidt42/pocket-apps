@@ -36,9 +36,9 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "enemy-spit": "enemySpit",
   "enemy-dive": "enemyDive",
   // The hover fly (its own sounds come later): a fast whir, a thin tick as it blinks, its string of drops.
-  "hover-dart": "mosquitoDive",
-  "hover-warn": "laneWarn",
-  "hover-string": "acidSpray",
+  "hover-dart": "hoverDart",
+  "hover-warn": "hoverWarn",
+  "hover-string": "hoverString",
   "carriers-down": "carriersDown",
   "acid-drip": "acidDrip",
   "frass-drop": "frassDrop",
@@ -106,12 +106,12 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   bowled: "rollerBowled",
   strike: "confettiPop",
   // The flies of the picnic (2026-12-13): sounds of other enemies, until they have their own.
-  "fly-jump": "chaferDrop",
-  "swarm-form": "waspsAngry",
-  "swarm-warn": "laneWarn",
-  "swarm-strike": "hornetHunt",
-  "egg-drop": "frassDrop",
-  "egg-burst": "eggsacBurst",
+  "fly-jump": "houseflyJump",
+  "swarm-form": "swarmForm",
+  "swarm-warn": "swarmWarn",
+  "swarm-strike": "swarmStrike",
+  "egg-drop": "eggDrop",
+  "egg-burst": "eggBurst",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",
   "seed-slam": "seedSlam",
@@ -148,24 +148,24 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "centipede-burst": "centipedeBurst",
   "centipede-spine": "leafHit",
   "centipede-break": "plateBreak",
-  // The guests of the picnic. Their own sounds come later: these are fitting sounds of other insects.
-  "harlequin-shot": "enemySpit",
-  "harlequin-command": "fireantAlarm",
-  "cuckoo-fan": "bladeThrow",
-  "cuckoo-curl": "guardRoll",
-  "cuckoo-clink": "ringCatch",
-  "cuckoo-bounce": "seedBounce",
-  "cuckoo-strike": "ballKnock",
-  "cuckoo-open": "guardDazed",
-  // The harvestman has borrowed sounds (until it has its own).
-  "harvestman-wake": "roofCrack",
-  "harvestman-step": "caveinCrumb",
-  "harvestman-stamp": "stagStamp",
-  "harvestman-sweep": "bulletDash",
-  "harvestman-plunge": "leapLand",
-  "harvestman-squirt": "venomSpit",
-  "harvestman-break": "branchBreak",
-  "harvestman-twitch": "spiderScuttle",
+  // The guests of the picnic.
+  "harlequin-shot": "harlequinShot",
+  "harlequin-command": "harlequinCommand",
+  "cuckoo-fan": "cuckooFan",
+  "cuckoo-curl": "cuckooCurl",
+  "cuckoo-clink": "cuckooClink",
+  "cuckoo-bounce": "cuckooBounce",
+  "cuckoo-strike": "cuckooStrike",
+  "cuckoo-open": "cuckooOpen",
+  // The harvestman.
+  "harvestman-wake": "harvestmanWake",
+  "harvestman-step": "harvestmanStep",
+  "harvestman-stamp": "harvestmanStamp",
+  "harvestman-sweep": "harvestmanSweep",
+  "harvestman-plunge": "harvestmanPlunge",
+  "harvestman-squirt": "harvestmanSquirt",
+  "harvestman-break": "harvestmanBreak",
+  "harvestman-twitch": "harvestmanTwitch",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -301,6 +301,15 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   // The thin skin of a puffball tears. Its burst has its own event ("puff-burst").
   puffball: "hitPaper",
   thief: "deathThief",
+  // The guests of the picnic.
+  hoverfly: "deathHoverfly",
+  housefly: "deathHousefly",
+  fruitfly: "deathFruitfly",
+  greenbottle: "deathGreenbottle",
+  eggcluster: "eggBurst",
+  harlequin: "deathHarlequin",
+  harlequinlead: "deathHarlequinLead",
+  cuckoowasp: "deathCuckoo",
   // A piece of bark that the stag beetle threw breaks.
   stagbranch: "branchBreak",
   // A big seed cracks as the grain in the jaws of the seed cracker.
@@ -318,6 +327,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   bulletant: "bulletDeath",
   stagbeetle: "stagDeath",
   centipede: "centipedeDeath",
+  harvestman: "harvestmanDeath",
 };
 
 /** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
@@ -329,7 +339,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   antqueen: "queenRoar",
   centipede: "centipedeRoar",
   // Borrowed until it has a cry of its own.
-  harvestman: "stagRoar",
+  harvestman: "harvestmanRoar",
   stagbeetle: "stagRoar",
 };
 
@@ -341,7 +351,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   bulletant: "bulletRage",
   antqueen: "queenRage",
   centipede: "centipedeRage",
-  harvestman: "stagRage",
+  harvestman: "harvestmanRage",
   stagbeetle: "stagRage",
 };
 

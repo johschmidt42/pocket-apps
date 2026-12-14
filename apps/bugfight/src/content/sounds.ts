@@ -258,6 +258,49 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "hoverDart",
+  "hoverWarn",
+  "hoverString",
+  "deathHoverfly",
+  "houseflyJump",
+  "flyWarn",
+  "houseflyRub",
+  "houseflyDash",
+  "deathHousefly",
+  "swarmForm",
+  "swarmWarn",
+  "swarmStrike",
+  "deathFruitfly",
+  "greenbottleBay",
+  "eggDrop",
+  "eggBurst",
+  "deathGreenbottle",
+  "harlequinShow",
+  "harlequinCommand",
+  "harlequinDive",
+  "harlequinShot",
+  "harlequinFurious",
+  "harlequinConfused",
+  "deathHarlequin",
+  "deathHarlequinLead",
+  "cuckooFan",
+  "cuckooCurl",
+  "cuckooClink",
+  "cuckooBounce",
+  "cuckooStrike",
+  "cuckooOpen",
+  "deathCuckoo",
+  "harvestmanRoar",
+  "harvestmanRage",
+  "harvestmanDeath",
+  "harvestmanWake",
+  "harvestmanStep",
+  "harvestmanStamp",
+  "harvestmanSweep",
+  "harvestmanPlunge",
+  "harvestmanSquirt",
+  "harvestmanBreak",
+  "harvestmanTwitch",
   "centipedeTrail",
   "centipedeDeath",
   "jawOpen",
@@ -1161,6 +1204,49 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  hoverDart: takes("hoverDart", [0.17, 0.21], 0.15), // -40
+  hoverWarn: takes("hoverWarn", [0.25, 0.24], 0.2), // -36
+  hoverString: takes("hoverString", [0.52, 0.33], 0.12), // -36
+  deathHoverfly: takes("deathHoverfly", [0.29, 0.26], 0.06), // -36
+  houseflyJump: takes("houseflyJump", [0.28, 0.23], 0.1), // -38
+  flyWarn: takes("flyWarn", [0.16, 0.16], 0.4), // -40
+  houseflyRub: takes("houseflyRub", [0.095, 0.094], 0.5), // -44
+  houseflyDash: takes("houseflyDash", [0.31, 0.29], 0.3), // -34
+  deathHousefly: takes("deathHousefly", [0.24, 0.37], 0.06), // -36
+  swarmForm: takes("swarmForm", [0.24, 0.24], 0.5), // -36
+  swarmWarn: takes("swarmWarn", [0.33, 0.36], 0.3), // -33
+  swarmStrike: takes("swarmStrike", [0.38, 0.37], 0.3), // -32
+  deathFruitfly: takes("deathFruitfly", [0.12, 0.13], 0.04), // -42
+  greenbottleBay: takes("greenbottleBay", [1.13, 0.37], 0.2), // -37
+  eggDrop: takes("eggDrop", [0.3, 0.19], 0.1), // -38
+  eggBurst: takes("eggBurst", [0.67, 0.6], 0.08), // -33
+  deathGreenbottle: takes("deathGreenbottle", [0.42, 0.5], 0.1), // -31
+  harlequinShow: takes("harlequinShow", [0.37, 0.36], 1.5), // -32
+  harlequinCommand: takes("harlequinCommand", [0.29, 0.31], 0.3), // -34
+  harlequinDive: takes("harlequinDive", [0.31, 0.3], 0.2), // -34
+  harlequinShot: takes("harlequinShot", [0.82, 0.86], 0.04), // -36
+  harlequinFurious: takes("harlequinFurious", [0.4, 0.32], 0.3), // -33
+  harlequinConfused: takes("harlequinConfused", [0.29, 0.29], 1), // -34
+  deathHarlequin: takes("deathHarlequin", [0.35, 0.32], 0.08), // -33
+  deathHarlequinLead: takes("deathHarlequinLead", [0.48, 0.48], 0.2), // -30
+  cuckooFan: takes("cuckooFan", [0.26, 0.26], 0.1), // -35
+  cuckooCurl: takes("cuckooCurl", [0.37, 0.26], 0.1), // -36
+  cuckooClink: takes("cuckooClink", [0.29, 0.23], 0.05), // -38
+  cuckooBounce: takes("cuckooBounce", [0.24, 0.48], 0.08), // -38
+  cuckooStrike: takes("cuckooStrike", [0.82, 0.75], 0.1), // -31
+  cuckooOpen: takes("cuckooOpen", [0.35, 0.28], 0.1), // -36
+  deathCuckoo: takes("deathCuckoo", [0.38, 0.36], 0.08), // -33
+  harvestmanRoar: takes("harvestmanRoar", [1.18, 1.18], 1), // -22
+  harvestmanRage: takes("harvestmanRage", [1.03, 1.03], 1), // -23
+  harvestmanDeath: takes("harvestmanDeath", [1.54, 1.47], 1), // -20
+  harvestmanWake: takes("harvestmanWake", [0.63, 0.62], 1), // -28
+  harvestmanStep: takes("harvestmanStep", [0.26, 0.34], 0.05), // -40
+  harvestmanStamp: takes("harvestmanStamp", [0.69, 0.65], 0.08), // -28
+  harvestmanSweep: takes("harvestmanSweep", [0.55, 0.53], 0.3), // -29
+  harvestmanPlunge: takes("harvestmanPlunge", [0.97, 0.78], 0.3), // -27
+  harvestmanSquirt: takes("harvestmanSquirt", [0.59, 0.57], 0.1), // -34
+  harvestmanBreak: takes("harvestmanBreak", [1.6, 1.24], 0.2), // -26
+  harvestmanTwitch: takes("harvestmanTwitch", [0.26, 0.27], 0.1), // -38
   centipedeTrail: { a: loopFile("loop-centipedeTrail-1", 4, 0.6) }, // -33, a loop
   centipedeDeath: takes("centipedeDeath", [0.73, 0.74], 2.2), // -26
   // The attack of a trap-jaw ant: it opens its jaws (a warning), jumps in a flash, and snaps. The user did not hear the
