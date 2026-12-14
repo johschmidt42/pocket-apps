@@ -1,4 +1,5 @@
 import { LAMPS, type LampPlan } from "../content/lamps.ts";
+import { CHAMPAGNE_CORK } from "../content/weapons.ts";
 import { arrivalLeft } from "./arrival.ts";
 import { smooth } from "./curves.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
@@ -64,13 +65,14 @@ export function flare(lamp: Lamp, events: SimEvent[]): void {
   events.push({ type: "lamp-flare", x: lamp.x, y: lamp.y });
 }
 
-/** The stones and the bursts of the special weapons make the lamps flare. The stones fly on. */
+/** The stones, the champagne corks and the bursts of the special weapons make the lamps flare. The stones and corks fly on. */
 export function lampHits(state: GameState, events: SimEvent[]): void {
   for (const lamp of state.lamps) {
     const near = (thing: Point, radius: number) =>
       Math.hypot(thing.x - lamp.x, thing.y - lamp.y) < LAMPS.hitRadius + radius;
     const hit =
       state.seeds.some((seed) => near(seed, seed.radius)) ||
+      state.specials.some((shot) => shot.cork !== undefined && near(shot, CHAMPAGNE_CORK.radius)) ||
       state.specialBursts.some((burst) => near(burst, LAMPS.burstReach * burst.size));
     if (hit) flare(lamp, events);
   }

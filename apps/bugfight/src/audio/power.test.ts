@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_LEVEL } from "../content/tuning.ts";
-import { powered, powerOf, thumpOf } from "./power.ts";
+import { cranked, powered, powerOf, thumpOf } from "./power.ts";
 import type { Sound } from "./sound.ts";
 
 const SHOT: Sound = {
@@ -38,6 +38,18 @@ describe("the fire power in the sound of a shot", () => {
     expect(tone).toMatchObject({ kind: "tone" });
     expect(tone!.kind === "tone" && tone!.from).toBeCloseTo(300 * 0.82);
     expect(clip!.kind === "clip" && clip!.rate).toBeCloseTo(0.82);
+  });
+
+  it("makes a shot higher with the speed of the crank, up to three half tones", () => {
+    expect(cranked(SHOT, 0)).toBe(SHOT);
+    const rates = [0.5, 1].map((crank) => {
+      const { layers, volume } = cranked(SHOT, crank);
+      expect(volume).toBe(SHOT.volume);
+      return layers.map((layer) => (layer.kind === "clip" ? layer.rate : layer.from / 300));
+    });
+    expect(rates[1]).toEqual([1, 1].map(() => expect.closeTo(2 ** (3 / 12), 5) as number));
+    expect(rates[0]![0]).toBeGreaterThan(1);
+    expect(rates[0]![0]).toBeLessThan(rates[1]![0]!);
   });
 
   it("gives the bass the volume of the power", () => {

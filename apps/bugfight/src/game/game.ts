@@ -74,6 +74,7 @@ import {
   PRIMARY_WEAPONS,
   SEED_BARRELS,
   SEED_COATS,
+  SEED_TOPS,
   SEED_CORES,
   SEED_DRUMS,
   SPECIAL_HIT_STOP_SECONDS,
@@ -84,6 +85,7 @@ import {
   type SeedCoat,
   type SeedCore,
   type SeedDrum,
+  type SeedTop,
   type PrimaryWeapon,
   type SpecialWeapon,
   type WeaponName,
@@ -128,6 +130,7 @@ import {
   openForkIn,
   shopOf,
   progressAfterBuy,
+  priceFor,
   withFreeWay,
   type Shop,
   type WorkbenchItem,
@@ -463,6 +466,8 @@ export type GameOptions = {
   barrel?: SeedBarrel;
   /** The drum of the "Kernspucker" (a prototype of the upgrades): plain, big or fast. */
   drum?: SeedDrum;
+  /** The attachment on the barrel: none, a fan or a crank. */
+  top?: SeedTop;
   /** The step of all these ways, from 1 to `WAY_STEPS`. */
   steps?: number;
   /** A talisman that Seven owns and wears in the campaign. */
@@ -566,9 +571,10 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?log`: a log of the play. It is the only option with which the game still saves (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
- * - `?special=silk` (or `rocket`, `berries`, `balsam`), `?core=pierce` (or `split`), `?coat=chili` (or `resin`: the
+ * - `?special=silk` (or `rocket`, `berries`, `balsam`, `cork`), `?core=pierce` (or `split`), `?coat=chili` (or `resin`: the
  *   coating on top of the stones; the old `?core=chili` gives plain stones with it), `?barrel=double` (or `long`),
- *   `?drum=big` (or `fast`, `refill`, `finale`), `?steps=2` (the step of the ways).
+ *   `?drum=big` (or `fast`, `refill`, `finale`), `?top=fan` (or `crank`: the attachment), `?steps=2` (the step of the
+ *   ways).
  * - `?talisman=amber` (or another name in `TALISMANS`): Seven wears it in the campaign.
  */
 export function readOptions(search: string): GameOptions {
@@ -617,6 +623,8 @@ export function readOptions(search: string): GameOptions {
   if (barrel !== null && isOneOf(SEED_BARRELS, barrel)) options.barrel = barrel;
   const drum = query.get("drum");
   if (drum !== null && isOneOf(SEED_DRUMS, drum)) options.drum = drum;
+  const top = query.get("top");
+  if (top !== null && isOneOf(SEED_TOPS, top)) options.top = top;
   const steps = numberOf(query, "steps");
   if (steps !== undefined) options.steps = Math.min(Math.max(Math.round(steps), 1), WAY_STEPS);
   const talisman = query.get("talisman");
@@ -699,8 +707,9 @@ export function createGame(
   let progress = savedProgress;
   if (options.campaign === "all") progress = progressOfAll();
   else if (options.campaign !== undefined) progress = progressBefore(options.campaign);
-  // A test start of a level of the campaign with "?core=", "?coat=", "?barrel=" or "?drum=": the player took this way at its fork.
-  for (const way of [options.core, options.coat, options.barrel, options.drum]) {
+  // A test start of a level of the campaign with "?core=", "?coat=", "?barrel=", "?drum=" or "?top=": the player took this way
+  // at its fork.
+  for (const way of [options.core, options.coat, options.barrel, options.drum, options.top]) {
     if (options.campaign !== undefined && way !== undefined && isOneOf(FORK_WAYS, way)) {
       const { steps = 1 } = options;
       progress = {
@@ -827,10 +836,12 @@ export function createGame(
     created.player.coat = options.coat ?? forks.coat;
     created.player.barrel = options.barrel ?? forks.barrel;
     created.player.drum = options.drum ?? forks.drum;
+    created.player.top = options.top ?? forks.top;
     created.player.coreStep = options.steps ?? 1;
     created.player.coatStep = options.steps ?? 1;
     created.player.barrelStep = options.steps ?? 1;
     created.player.drumStep = options.steps ?? 1;
+    created.player.topStep = options.steps ?? 1;
     created.player.gauges.seeds = fullMagazine(magazineOfPlayer("seeds", created.player));
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
     created.player.hasGas = weapons.gas && !created.player.onlyPrimary;
@@ -1438,8 +1449,9 @@ export function createGame(
     paint(color) {
       if (screen !== "workshop" || level?.kind !== "workshop") return;
       if (openForkIn(level, progress) !== null) return;
-      if (color === sevenColor || progress.pollen < PAINT_PRICE) return;
-      const next = { ...progress, pollen: progress.pollen - PAINT_PRICE };
+      const price = priceFor(progress, PAINT_PRICE);
+      if (color === sevenColor || progress.pollen < price) return;
+      const next = { ...progress, pollen: progress.pollen - price };
       log?.bought(`paint ${color}`, progress, next);
       progress = next;
       sevenColor = color;

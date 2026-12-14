@@ -5,8 +5,8 @@ import { useTexts } from "./texts.ts";
 import { SPECIAL_ICONS } from "./weapon-icons.tsx";
 
 /**
- * The choice of the special weapon on the setup screen: the chestnut rocket, the silk bomb, the snowberries or the
- * touch-me-not. Four names do not fit beside the primary weapons: the line of the label shows the name of the weapon that is
+ * The choice of the special weapon on the setup screen: the chestnut rocket, the silk bomb, the snowberries, the
+ * touch-me-not or the champagne cork. Five names do not fit beside the primary weapons: the line of the label shows the name of the weapon that is
  * on or under the mouse. The weapon turns under the panel, beside the primary weapon. In the game, the right mouse button fires it.
  */
 export function SpecialChoice({
@@ -25,7 +25,7 @@ export function SpecialChoice({
       names={texts.specialNames}
       icons={SPECIAL_ICONS}
       iconsOnly
-      columns={4}
+      columns={5}
       value={special}
       onChange={onChange}
     />

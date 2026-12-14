@@ -184,6 +184,9 @@ describe("the options in the address", () => {
     expect(readOptions("?core=pierce")).toMatchObject({ core: "pierce" });
     expect(readOptions("?core=split&coat=chili")).toMatchObject({ core: "split", coat: "chili" });
     expect(readOptions("?coat=mud").coat).toBeUndefined();
+    expect(readOptions("?top=fan").top).toBe("fan");
+    expect(readOptions("?top=crank").top).toBe("crank");
+    expect(readOptions("?top=hat").top).toBeUndefined();
     // The old addresses: plain stones with the coating.
     expect(readOptions("?core=chili")).toMatchObject({ core: "plain", coat: "chili" });
     expect(readOptions("?core=resin")).toMatchObject({ core: "plain", coat: "resin" });
@@ -1382,7 +1385,7 @@ describe("the campaign", () => {
     const owner: CampaignProgress = {
       ...progressBefore("stag-beetle"),
       upgrades: { strength: 4, magazine: 3, blast: 3, charges: 2 },
-      forks: { core: "pierce", coat: "none", barrel: "long", drum: "refill" },
+      forks: { core: "pierce", coat: "none", barrel: "long", drum: "refill", top: "none" },
       ways: { pierce: 1, long: 1, refill: 1, finale: 2 },
       specials: { owned: ["rocket", "berries"], worn: ["rocket"], places: 2 },
       talismans: { owned: ["maple", "nettle", "horn"], worn: ["horn"], places: 3 },
@@ -1420,7 +1423,7 @@ describe("the campaign", () => {
       {
         ...progressBefore("drum-workshop"),
         pollen: 0,
-        forks: { core: "pierce", coat: "none", barrel: "double", drum: "refill" },
+        forks: { core: "pierce", coat: "none", barrel: "double", drum: "refill", top: "none" },
         ways: { pierce: 3, double: 2, refill: 1 },
       },
     );
@@ -1428,7 +1431,7 @@ describe("the campaign", () => {
     game.buy("chili");
     const chosen = {
       pollen: 0,
-      forks: { core: "pierce", coat: "chili", barrel: "double", drum: "refill" },
+      forks: { core: "pierce", coat: "chili", barrel: "double", drum: "refill", top: "none" },
       ways: { pierce: 3, chili: 1, double: 2, refill: 1 },
     };
     expect(game.info().progress).toMatchObject(chosen);

@@ -57,7 +57,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
     if (input.weapon === "primary") player.weapon = player.primary;
   }
   moveLamps(state);
-  moveShots(state);
+  moveShots(state, events);
   // The weapon that Seven does not use fills again in this time.
   fireWeapons(state, alive && input.fire, events);
   moveSpecials(state);

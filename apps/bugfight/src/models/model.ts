@@ -1,4 +1,4 @@
-import type { SeedBarrel, WeaponName } from "../content/weapons.ts";
+import type { SeedBarrel, SeedTop, WeaponName } from "../content/weapons.ts";
 import type { Pose, Vec3 } from "./pose.ts";
 
 /**
@@ -150,6 +150,10 @@ export type FigureInput = {
   ammoFull?: number;
   /** Only Seven: the barrel of the "Kernspucker". Without it, the single barrel. */
   barrel?: SeedBarrel;
+  /** Only Seven: the attachment on the barrel. Without it, none. */
+  top?: SeedTop;
+  /** Only Seven: the turn of his crank so far, in radians. Without it, 0. */
+  crankTurn?: number;
   /** Only Seven: the level of the fire power. It shows on his weapon. Without it, the level is 1. */
   level?: number;
   /** Only Seven: true while he wears the cap of an acorn (a talisman) on his head. Without it, false. */

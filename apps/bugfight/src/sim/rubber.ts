@@ -1,0 +1,60 @@
+import { TALISMAN } from "../content/talismans.ts";
+import { isReachable, simOf } from "./enemy-kinds.ts";
+import type { SimEvent } from "./events.ts";
+import { FIELD } from "./field.ts";
+import type { GameState, Seed } from "./state.ts";
+
+/**
+ * The rubber ring (the talisman "rubber"): a stone that hit nothing and reaches the top or a side of the field bounces back one
+ * time, with a part of its damage. A plain bounce sends a stone that flew straight up back on its own way, where it just met
+ * nobody. Thus it turns a little to the nearest enemy.
+ */
+
+const TOP = FIELD.height / 2;
+const SIDE = FIELD.width / 2;
+
+/** The smallest turn from one direction to another one, from -π to π. */
+function turnBetween(from: number, to: number): number {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+}
+
+/** The direction to the nearest enemy near this direction, or the direction itself. Both are angles from straight up. */
+function aimed(state: GameState, { x, y }: Seed, direction: number): number {
+  const { turn, reach } = TALISMAN.rubber;
+  let best = direction;
+  let least = reach;
+  for (const enemy of state.enemies) {
+    if (!isReachable(enemy) || simOf(enemy.kind).solid?.(enemy) === true) continue;
+    const distance = Math.hypot(enemy.x - x, enemy.y - y);
+    const there = Math.atan2(enemy.x - x, enemy.y - y);
+    if (distance >= least || Math.abs(turnBetween(direction, there)) > turn) continue;
+    least = distance;
+    best = there;
+  }
+  return best;
+}
+
+/** True if the stone is at the edge of the field and the ring can send it back: it bounced not yet and hit nothing. */
+export function canBounce(state: GameState, seed: Seed): boolean {
+  if (!state.player.talismans.includes("rubber")) return false;
+  if (seed.y <= TOP && Math.abs(seed.x) <= SIDE) return false;
+  return seed.back !== true && seed.kind !== "splinter" && seed.hit.length === 0;
+}
+
+/** The stone bounces off the edge of the field. */
+export function bounceBack(state: GameState, seed: Seed, events: SimEvent[]): void {
+  const speedX = Math.abs(seed.x) > SIDE ? -seed.speedX : seed.speedX;
+  const speedY = seed.y > TOP ? -seed.speedY : seed.speedY;
+  seed.x = Math.min(Math.max(seed.x, -SIDE), SIDE);
+  seed.y = Math.min(seed.y, TOP);
+  // The picture shows no jump from the place behind the edge.
+  seed.prevX = seed.x;
+  seed.prevY = seed.y;
+  const direction = aimed(state, seed, Math.atan2(speedX, speedY));
+  const speed = Math.hypot(speedX, speedY);
+  seed.speedX = Math.sin(direction) * speed;
+  seed.speedY = Math.cos(direction) * speed;
+  seed.damage *= TALISMAN.rubber.damage;
+  seed.back = true;
+  events.push({ type: "rubber-bounce", x: seed.x, y: seed.y });
+}

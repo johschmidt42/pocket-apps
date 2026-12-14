@@ -215,8 +215,8 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         catchInDrift(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
-      killed: (_, enemy) => {
-        refundStones(state, enemy, events);
+      killed: (seed, enemy) => {
+        refundStones(state, seed, enemy, events);
       },
     },
     events,
@@ -248,17 +248,19 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
   // A solid thing stops each stone.
   if (simOf(enemy.kind).solid?.(enemy) === true) return [];
   coat(state, seed, enemy, events);
+  // The kind of a small stone of the fan works as at the first step.
+  const step = seed.side === true ? 1 : state.player.coreStep;
   switch (seed.kind) {
     case "piercer":
       if (seed.pierce <= 0) return [];
       seed.pierce -= 1;
-      seed.damage *= ofStep(SEED_SHOOTER.pierceDamage, state.player.coreStep);
+      seed.damage *= ofStep(SEED_SHOOTER.pierceDamage, step);
       seed.hit.push(enemy.id);
       events.push({ type: "seed-pierce", x: seed.x, y: seed.y });
       return [seed];
     case "splitter":
       events.push({ type: "seed-split", x: seed.x, y: seed.y });
-      return splintersOf(seed, enemy, state.player.coreStep, state.enemies);
+      return splintersOf(seed, enemy, step, state.enemies);
     case "stone":
     case "splinter":
       return [];

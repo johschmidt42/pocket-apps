@@ -165,7 +165,7 @@ describe("the talismans of chapter 4 in the picture", () => {
   });
 });
 
-describe("the effects of the things of chapter 4", () => {
+describe("the effects of the things of the chapters 4 and 5", () => {
   it("know their events, and each one has particles", () => {
     expect(isShopEvent({ type: "player-hit" })).toBe(false);
     const events: ShopEvent[] = [
@@ -173,6 +173,9 @@ describe("the effects of the things of chapter 4", () => {
       { type: "pearl-shot" },
       { type: "airbell-burst", x: 1, y: 2 },
       { type: "pod-burst", x: 1, y: 2, size: 1, chain: 1 },
+      { type: "cork-bounce", x: 1, y: 2, hit: true },
+      { type: "cork-bounce", x: 1, y: 2, hit: false },
+      { type: "rubber-bounce", x: 1, y: 2 },
     ];
     for (const event of events) {
       expect(isShopEvent(event)).toBe(true);

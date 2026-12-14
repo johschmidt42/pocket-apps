@@ -1,19 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
+import type { underOf } from "../content/forks.ts";
 import {
   BARREL_FORK,
   COATING_FORK,
   DRUM_FORK,
   STONE_FORK,
   type Fork,
-  type ForkWay,
+  TOP_FORK,
 } from "../content/forks.ts";
 import { ForkScreen } from "./fork-screen.tsx";
 
-function fork(shown: Fork = STONE_FORK, under: ForkWay | null = null) {
+function fork(shown: Fork = STONE_FORK, under: ReturnType<typeof underOf> = null) {
   const calls = { onTake: vi.fn(), onHover: vi.fn() };
-  render(<ForkScreen fork={shown} greeting="fork" under={under} {...calls} />);
+  render(<ForkScreen fork={shown} greeting="fork" under={under} later={250} {...calls} />);
   return calls;
 }
 
@@ -68,7 +69,7 @@ it("shows the two drums at their fork", () => {
 });
 
 it("says at the fork of the coating that it goes on top of his stones", async () => {
-  const { onTake } = fork(COATING_FORK, "split");
+  const { onTake } = fork(COATING_FORK, { fork: "coating", way: "split" });
   expect(
     screen.getByText("You keep your splitting stones. The coating comes on top of them."),
   ).toBeVisible();
@@ -76,4 +77,13 @@ it("says at the fork of the coating that it goes on top of his stones", async ()
   await user.click(screen.getByRole("radio", { name: /^Resin coating/ }));
   await user.click(screen.getByRole("button", { name: "I take it!" }));
   expect(onTake).toHaveBeenCalledExactlyOnceWith("resin");
+});
+
+it("says at the fork of the attachment that it goes on top of his barrel", () => {
+  fork(TOP_FORK, { fork: "top", way: "long" });
+  expect(
+    screen.getByText("You keep your long barrel. The attachment comes on top of it."),
+  ).toBeVisible();
+  expect(screen.getByRole("radio", { name: /^Fan attachment/ })).toBeVisible();
+  expect(screen.getByRole("radio", { name: /^Crank attachment/ })).toBeVisible();
 });

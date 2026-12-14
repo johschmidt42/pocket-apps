@@ -210,7 +210,9 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
  * leafcutter), "legs" (after the giant centipede) and "pincers" (just before the stag beetle). At the picnic: "drum" (the
  * fork of the drum on the lawn), "flies" (after the Lord of the Flies), "stilts" (after the harvestman) and "sting" (just
  * before the queen of the wasps). At the pond: "coating" (the fork of the coating, on a raft of bark), "wings" (after
- * the Emperor Dragonfly), "pebbles" (after the Master Builder) and "whine" (just before the giant mosquito).
+ * the Emperor Dragonfly), "pebbles" (after the Master Builder) and "whine" (just before the giant mosquito). In the cellar:
+ * "top" (the fork of the attachment, on the stairs), "clock" (after the Deathwatch), "head" (after the Cockroach King) and
+ * "iron" (just before the Iron Woodlouse).
  */
 export const WORKSHOP_GREETINGS = [
   "promise",
@@ -230,6 +232,10 @@ export const WORKSHOP_GREETINGS = [
   "wings",
   "pebbles",
   "whine",
+  "top",
+  "clock",
+  "head",
+  "iron",
 ] as const;
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
@@ -379,7 +385,7 @@ const CHAPTER_4_UPGRADES: Upgrades = { strength: 5, magazine: 4, blast: 3, charg
 /** The stock of a workshop of chapter 1. The silk bomb is for sale from its first workshop on (the user, 2026-12-13). */
 const STOCK_OF_CHAPTER_1: PlannedStock = {
   upgrades: CHAPTER_1_UPGRADES,
-  waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0 },
+  waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0 },
   specials: ["silk"],
   specialPlaces: 1,
   talismans: 2,
@@ -389,7 +395,7 @@ const STOCK_OF_CHAPTER_1: PlannedStock = {
 /** The stock of a workshop of chapter 2: one more step of each thing, and the second place for a special weapon. */
 const STOCK_OF_CHAPTER_2: PlannedStock = {
   upgrades: CHAPTER_2_UPGRADES,
-  waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0 },
+  waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0, top: 0 },
   specials: ["silk"],
   specialPlaces: 1,
   talismans: 2,
@@ -402,7 +408,7 @@ const STOCK_OF_CHAPTER_2: PlannedStock = {
  */
 export const STOCK_OF_CHAPTER_3: PlannedStock = {
   upgrades: CHAPTER_3_UPGRADES,
-  waySteps: { stones: 3, barrel: 2, drum: 1, coating: 0 },
+  waySteps: { stones: 3, barrel: 2, drum: 1, coating: 0, top: 0 },
   specials: ["silk", "berries"],
   specialPlaces: 1,
   talismans: 2,
@@ -416,12 +422,40 @@ export const STOCK_OF_CHAPTER_3: PlannedStock = {
  */
 export const STOCK_OF_CHAPTER_4: PlannedStock = {
   upgrades: CHAPTER_4_UPGRADES,
-  waySteps: { stones: 3, barrel: 3, drum: 2, coating: 1 },
+  waySteps: { stones: 3, barrel: 3, drum: 2, coating: 1, top: 0 },
   specials: ["silk", "berries", "balsam"],
   specialPlaces: 1,
   talismans: 2,
   talismanPlaces: 3,
 };
+
+/**
+ * The stocks of the four workshops of chapter 5 (2026-12-14). New: the attachment on the barrel, the last steps of the coating
+ * and the drum, and the champagne cork. The chapter sells its steps one workshop after the other: in each one, something is
+ * new. The strength and the magazine have no new step: the fire power 6 is the one of the whole chapter.
+ * - `fork`: the first level of the chapter, with the fork of the attachment (`TOP_FORK`).
+ * - `first`: after the first mini boss. The cork is new.
+ * - `second`: after the second mini boss. The step 2 of the attachment and the step 3 of the coating are new.
+ * - `third`: before the end boss. The step 3 of the attachment is new.
+ */
+const CHAPTER_5_FORK: PlannedStock = {
+  upgrades: CHAPTER_4_UPGRADES,
+  waySteps: { stones: 3, barrel: 3, drum: 3, coating: 2, top: 1 },
+  specials: ["silk", "berries", "balsam"],
+  specialPlaces: 1,
+  talismans: 2,
+  talismanPlaces: 3,
+};
+const CHAPTER_5_FIRST: PlannedStock = {
+  ...CHAPTER_5_FORK,
+  specials: ["silk", "berries", "balsam", "cork"],
+};
+export const STOCKS_OF_CHAPTER_5 = {
+  fork: CHAPTER_5_FORK,
+  first: CHAPTER_5_FIRST,
+  second: { ...CHAPTER_5_FIRST, waySteps: { stones: 3, barrel: 3, drum: 3, coating: 3, top: 2 } },
+  third: { ...CHAPTER_5_FIRST, waySteps: { stones: 3, barrel: 3, drum: 3, coating: 3, top: 3 } },
+} satisfies Record<string, PlannedStock>;
 
 /**
  * The tougher enemies of chapter 2 (the user, 2026-12-13: the ants, the rhinoceros beetles and the spiders died too fast
