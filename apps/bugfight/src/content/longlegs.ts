@@ -102,7 +102,7 @@ export const MILLIPEDE = {
   spacing: 31,
   hitPoints: 150,
   /** Its head. When the head dies, the whole animal falls apart, from the front to the back. */
-  headHitPoints: 1500,
+  headHitPoints: 1250,
   /** It comes over the edge fast, then it crawls slowly. A new one comes after this time. */
   entrySpeed: 330,
   speed: 92,
@@ -139,7 +139,7 @@ export const MILLIPEDE = {
     pitch: 46,
     inner: 10,
     swellSeconds: 0.6,
-    spraySeconds: 4.2,
+    spraySeconds: 3.6,
     turns: 1,
     arms: 3,
     everySeconds: 0.12,

@@ -67,7 +67,7 @@ export type IronPhase = {
 export const IRON_WOODLOUSE = {
   /** The circle of its middle plate, and of its ball. The whole animal is about 380 units long. */
   radius: 100,
-  hitPoints: 16500,
+  hitPoints: 20000,
   /** It rolls in from far over the top edge. */
   entryReach: 120,
   entrySeconds: ARRIVAL.seconds,

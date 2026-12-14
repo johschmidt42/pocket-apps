@@ -1643,7 +1643,7 @@ export const CAMPAIGN: CampaignPart[] = [
           null,
           { woodlice: "break" },
         ],
-        amount: 0.7,
+        amount: 1.05,
         onlyPrimary: false,
       },
       // The pantry: the moths in the light. A lamp that flares draws them into one place.
@@ -1667,7 +1667,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "pincer", motion: "figure8" },
         ],
         crawlers: [null, null, null, { woodlice: "rows" }, null],
-        amount: 1.25,
+        amount: 1.7,
         onlyPrimary: false,
       },
       // The first hazard level: the mousetraps, a chain reaction that Seven sets off.
@@ -1691,7 +1691,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["silverfish", "mealmoths"],
           ["cellarspiders", "silverfish"],
         ],
-        amount: 1.15,
+        amount: 1.3,
         onlyPrimary: false,
       },
       // The first mini boss: the Deathwatch in its barrel fights as a clock.
@@ -1732,7 +1732,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { woodlice: "rows" },
           { cockroaches: "joints", woodlice: "caravans" },
         ],
-        amount: 0.7,
+        amount: 0.85,
         onlyPrimary: false,
       },
       // The second hazard level: big lumps of coal break into small ones (a tribute to Asteroids).
@@ -1746,13 +1746,19 @@ export const CAMPAIGN: CampaignPart[] = [
         waves: [
           ["millipedes"],
           ["fireflies"],
-          ["millipedes", "mosquitoes"],
+          ["millipedes", "hoverflies"],
           ["fireants", "cockroaches"],
           ["millipedes", "fireflies"],
         ],
-        moves: [null, null, null, { entry: "heart", motion: "dive" }, null],
+        moves: [
+          null,
+          null,
+          { entry: "braid", motion: "swap" },
+          { entry: "heart", motion: "dive" },
+          null,
+        ],
         crawlers: [null, null, null, { cockroaches: "sides" }, null],
-        amount: 1,
+        amount: 0.8,
         onlyPrimary: false,
       },
       // The second mini boss: the Cockroach King loses his head, and both parts fight on.
@@ -1780,7 +1786,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["millipedes", "silverfish"],
         ],
         crawlers: [null, null, { cockroaches: "sides" }, null, null],
-        amount: 1,
+        amount: 1.15,
         onlyPrimary: false,
       },
       // The third hazard level: Seven keeps the candles burning.
@@ -1821,7 +1827,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { cockroaches: "joints" },
           { cockroaches: "mixed" },
         ],
-        amount: 1,
+        amount: 1.15,
         onlyPrimary: false,
       },
       // The last workshop, just before the Iron Woodlouse.
