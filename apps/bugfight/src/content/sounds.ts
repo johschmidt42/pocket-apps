@@ -258,6 +258,16 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "whirligigSpin",
+  "whirligigThrow",
+  "whirligigDive",
+  "deathWhirligig",
+  "striderTap",
+  "striderWave",
+  "spout",
+  "spoutLarge",
+  "striderLeap",
+  "deathStrider",
   "beetleBubbles",
   "beetleLeap",
   "beetleGasp",
@@ -1284,6 +1294,16 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  whirligigSpin: takes("whirligigSpin", [0.25, 0.24], 0.2), // -36
+  whirligigThrow: takes("whirligigThrow", [0.47, 0.34], 0.1), // -34
+  whirligigDive: takes("whirligigDive", [0.28, 0.26], 0.15), // -38
+  deathWhirligig: takes("deathWhirligig", [0.37, 0.25], 0.05), // -38
+  striderTap: takes("striderTap", [0.46, 0.28], 0.08), // -36
+  striderWave: takes("striderWave", [0.61, 0.52], 0.2), // -30
+  spout: takes("spout", [0.27, 0.26], 0.08), // -37
+  spoutLarge: takes("spoutLarge", [0.47, 0.45], 0.12), // -32
+  striderLeap: takes("striderLeap", [0.32, 0.36], 0.12), // -34
+  deathStrider: takes("deathStrider", [0.5, 0.43], 0.1), // -34
   beetleBubbles: takes("beetleBubbles", [0.29, 0.3], 0.25), // -34
   beetleLeap: takes("beetleLeap", [0.52, 0.43], 0.12), // -32
   beetleGasp: takes("beetleGasp", [0.29, 0.29], 0.25), // -34
