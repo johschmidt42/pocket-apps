@@ -19,7 +19,7 @@ export type MayflyGroup = { count: number; top: number };
 export const DAMSELFLY = {
   radius: 24,
   /** About 10 shots of the fire power 5, and half of them while it is out of breath. */
-  hitPoints: 250,
+  hitPoints: 290,
   entryGapSeconds: 0.4,
   entrySeconds: 1.1,
   /** It comes in this many jerks. */
@@ -45,7 +45,7 @@ export const DAMSELFLY = {
    * before the end. Then the two lines of their dart show (the warning).
    */
   firstAttackSeconds: 2.4,
-  attackEverySeconds: 2.5,
+  attackEverySeconds: 1.9,
   /** At most so many of them attack at a time. */
   mostAttacking: 4,
   wheel: {
@@ -105,13 +105,13 @@ export const MAYFLY = {
    * place of Seven), then they fall straight down. On the water, they lie with open wings for a moment.
    */
   firstAttackSeconds: 3,
-  attackEverySeconds: 1.35,
+  attackEverySeconds: 1.5,
   /** So many fall at a time: one for each `perFaller` mayflies that live, at least one. */
   perFaller: 9,
   fall: {
     warnSeconds: 0.75,
     speed: 980,
-    apart: 150,
+    apart: 175,
     over: 330,
     restSeconds: 0.6,
     backSeconds: 0.9,

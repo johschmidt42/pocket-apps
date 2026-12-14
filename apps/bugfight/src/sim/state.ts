@@ -2934,10 +2934,19 @@ export type Mayfly = EnemyBase & {
   /**
    * - "waiting": under the water, before its start. - "rising": its rings show, then it comes up. - "dancing": in its
    *   column. - "moulting": it leaps out of its skin. - "hanging": at the top with raised wings (the warning).
-   * - "falling": straight down at the mark. - "resting": on the water with open wings. - "gathering": in the ball of light.
+   * - "falling": straight down at the mark. - "resting": on the water with open wings.
+   * - "climbing": back up to its column. - "gathering": in the ball of light.
    */
   state:
-    "waiting" | "rising" | "dancing" | "moulting" | "hanging" | "falling" | "resting" | "gathering";
+    | "waiting"
+    | "rising"
+    | "dancing"
+    | "moulting"
+    | "hanging"
+    | "falling"
+    | "resting"
+    | "climbing"
+    | "gathering";
   /** Its column, and its place in the column from 0. */
   column: number;
   place: number;

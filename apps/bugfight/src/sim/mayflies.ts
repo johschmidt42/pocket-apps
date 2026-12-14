@@ -1,6 +1,6 @@
 import { MAYFLY, type MayflyGroup } from "../content/dancers.ts";
 import { clamp, smooth } from "./curves.ts";
-import { setState, ticksOf, type Circle, type Point } from "./enemy-helpers.ts";
+import { setState, ticksOf, type Circle, type Heading, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
@@ -95,6 +95,11 @@ export function isMoulting(fly: Mayfly): boolean {
   return fly.state === "moulting";
 }
 
+/** True while its body does not hurt: tired on the water, and on its way back up. */
+export function isTired(fly: Mayfly): boolean {
+  return fly.state === "resting" || fly.state === "climbing";
+}
+
 /** It comes up out of the water: first two rings show the place, then it breaks the surface. */
 function rise(fly: Mayfly, events: SimEvent[]): void {
   const ring = ticksOf(MAYFLY.ringSeconds);
@@ -154,7 +159,11 @@ export function moveMayfly(
       return;
     }
     case "resting":
-      if (fly.stateTicks >= ticksOf(fall.restSeconds)) setState(fly, "dancing");
+      if (fly.stateTicks >= ticksOf(fall.restSeconds)) setState(fly, "climbing");
+      return;
+    case "climbing":
+      flyTo(fly, inDance(state, fly, group.top));
+      if (fly.stateTicks >= ticksOf(fall.backSeconds)) setState(fly, "dancing");
       return;
     case "gathering":
       flyTo(fly, inBall(state, fly));
@@ -276,6 +285,11 @@ export function markOfMayfly(fly: Mayfly): Point | null {
 export function warnOfMayfly(fly: Mayfly): number {
   if (fly.state === "falling") return 1;
   return fly.state === "hanging" ? fly.stateTicks / ticksOf(MAYFLY.fall.warnSeconds) : 0;
+}
+
+/** The line of its fall, from the second half of its warning on. Null at other times. */
+export function fallLine(fly: Mayfly): Heading | null {
+  return warnOfMayfly(fly) < 0.5 ? null : { x: fly.markX, y: fly.y, aimX: 0, aimY: -1 };
 }
 
 /** The next ones fall: the first one at the place of Seven, the next ones beside him. */

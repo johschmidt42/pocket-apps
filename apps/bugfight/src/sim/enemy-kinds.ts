@@ -257,7 +257,8 @@ import {
   depthOfMayfly,
   firstMayflies,
   isMoulting,
-  markOfMayfly,
+  isTired,
+  fallLine,
   moult,
   moveMayfly,
   moveSwarmOfMayflies,
@@ -1185,7 +1186,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: (fly, _by, damage) => damselflyDamage(fly, damage),
     inLine: dartLine,
     botIgnores: (fly) => fly.state === "darting" || fly.state === "returning",
-    botWeapon: () => "own",
+    botWeapon: () => "primary",
   },
   // The mayflies in their columns (see `mayflies.ts`). Their skins are in `state.attacks.mayfly`.
   mayfly: {
@@ -1195,12 +1196,12 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     startAttacks: moveSwarmOfMayflies,
     hidden: isMoulting,
     under: depthOfMayfly,
+    harmless: isTired,
     // The first hit takes only its skin.
     shell: (fly, _damage, events, state) => moult(state, fly, events),
-    // On its way down, it falls straight at its mark.
-    inLine: (fly) =>
-      markOfMayfly(fly) === null ? null : { x: fly.markX, y: fly.y, aimX: 0, aimY: -1 },
-    botWeapon: () => "own",
+    // It falls straight down at its mark. The bot leaves the line only just before.
+    inLine: fallLine,
+    botWeapon: () => "primary",
   },
   weaver: {
     ...PLAIN,
