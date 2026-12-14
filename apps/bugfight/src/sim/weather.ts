@@ -2,12 +2,13 @@ import { antQueenAlarm } from "./antqueen.ts";
 import { bigCaterpillarStorm } from "./bigcaterpillar.ts";
 import { cloudsOf, rainSoundOf } from "./rain.ts";
 import { stagDusk } from "./stagbeetle.ts";
-import type { AntQueen, BigCaterpillar, GameState, StagBeetle } from "./state.ts";
+import type { AntQueen, BigCaterpillar, GameState, StagBeetle, WaspQueen } from "./state.ts";
+import { hallGloom } from "./waspqueen.ts";
 
 /**
  * The weather of a game now: the shower of rain (`sim/rain.ts`), the storm of the fight with the big caterpillar
  * (`bigCaterpillarStorm()`), the alarm of the nest in the fight with the queen of the ants (`antQueenAlarm()`), or the
- * dusk of the fight with the stag beetle (`stagDusk()`). The
+ * dusk of the fight with the stag beetle (`stagDusk()`), the hall of the wasp queen (`hallGloom()`). The
  * view and the sounds follow it. In all other games, the sun shines.
  */
 export type Weather = {
@@ -37,6 +38,8 @@ export function weatherOf(state: GameState): Weather {
   if (stag !== undefined) {
     return { clouds: stagDusk(stag), rain: 0, patter: 0, drizzle: 0 };
   }
+  const wasp = state.enemies.find((enemy): enemy is WaspQueen => enemy.kind === "waspqueen");
+  if (wasp !== undefined) return { clouds: hallGloom(wasp), rain: 0, patter: 0, drizzle: 0 };
   const rain = rainSoundOf(state);
   return { clouds: cloudsOf(state), rain, patter: rain, drizzle: 0 };
 }

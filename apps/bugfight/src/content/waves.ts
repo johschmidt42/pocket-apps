@@ -23,6 +23,12 @@ import type { RollerGroup } from "./rollers.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
+  WASP_QUEEN,
+  type PaperWallGroup,
+  type WaspGuardGroup,
+  type WaspQueenGroup,
+} from "./waspqueen.ts";
+import {
   BULLET_ANT,
   GIANT_CUTTER,
   type BulletAntGroup,
@@ -127,6 +133,10 @@ export type Wave = {
   /** The giant centipede: a mini boss of chapter 2 (see `content/centipede.ts`), and the segments of its body. */
   centipede?: CentipedeGroup;
   centipedeSegments?: CentipedeSegmentGroup;
+  /** The wasp queen: the boss of chapter 3 (see `content/waspqueen.ts`), her walls of paper and her guard. */
+  waspQueen?: WaspQueenGroup;
+  paperWalls?: PaperWallGroup;
+  waspGuards?: WaspGuardGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -203,6 +213,9 @@ export const GROUP_OF = {
   stagbranch: "stagBranches",
   centipede: "centipede",
   centipedesegment: "centipedeSegments",
+  waspqueen: "waspQueen",
+  paperwall: "paperWalls",
+  waspguard: "waspGuards",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -596,6 +609,7 @@ export const BOSS_CHOICES = [
   "antqueen",
   "centipede",
   "stagbeetle",
+  "waspqueen",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -604,7 +618,11 @@ export type BossChoice = (typeof BOSS_CHOICES)[number];
  * The bosses at the end of a chapter: each one has 5 phases (`ChapterBossInfo`). The other bosses are mini bosses
  * with 3 phases. A new boss of a chapter goes into this list, and its state has `BossParts<PhaseNumber>`.
  */
-export const CHAPTER_BOSSES = ["antqueen", "stagbeetle"] as const satisfies BossChoice[];
+export const CHAPTER_BOSSES = [
+  "antqueen",
+  "stagbeetle",
+  "waspqueen",
+] as const satisfies BossChoice[];
 export type ChapterBoss = (typeof CHAPTER_BOSSES)[number];
 
 /** The kinds of enemies of each boss: the setup shows them at its sides. */
@@ -616,6 +634,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   antqueen: ["antqueen"],
   centipede: ["centipede"],
   stagbeetle: ["stagbeetle"],
+  waspqueen: ["waspqueen"],
 };
 
 /** The wave of each boss fight. */
@@ -642,6 +661,8 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     stagBranches: { count: 0 },
     chafers: { count: 0, top: STAG_BEETLE.chafers.top },
   },
+  // Her walls of paper come only when she builds them, and her guard only when she calls it.
+  waspqueen: { waspQueen: { top: 205 }, paperWalls: { count: 0 }, waspGuards: { count: 0 } },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -655,4 +676,5 @@ export const BOSS_INFO: {
   antqueen: ANT_QUEEN,
   centipede: CENTIPEDE,
   stagbeetle: STAG_BEETLE,
+  waspqueen: WASP_QUEEN,
 };

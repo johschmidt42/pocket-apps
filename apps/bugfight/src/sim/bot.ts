@@ -8,6 +8,7 @@ import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
 import { fightCentipede } from "./bot-centipede.ts";
 import { fightStag } from "./bot-stag.ts";
+import { fightWaspQueen } from "./bot-waspqueen.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
@@ -145,6 +146,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       hint === "gas" || hint === "spray" ? "spray" : weaponFor(target, own, player.primary);
     const weapon = wanted === "spray" && !player.hasGas ? player.primary : wanted;
     const aimed = nearest < 50;
+    const targetX = wantX;
     if (weapon === "spray" && wantY === height) {
       const column = targets.filter((enemy) => Math.abs(enemy.x - wantX) < COLUMN_WIDTH);
       const lowest = Math.min(...column.map((enemy) => enemy.y));
@@ -228,6 +230,13 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const fromStag = fightStag(state, { x: wantX, y: wantY });
     if (fromStag !== undefined) ({ x: wantX, y: wantY } = fromStag);
 
+    // The wasp queen: the safest place, a hole in her wall of paper, and no shot at her parry.
+    const fromWaspQueen = fightWaspQueen(state, {
+      x: targetX,
+      y: height,
+    });
+    if (fromWaspQueen !== undefined) ({ x: wantX, y: wantY } = fromWaspQueen);
+
     // The giant centipede: out of its ring, off its way and its body, under its head.
     const fromCentipede = fightCentipede(state);
     if (fromCentipede !== undefined) ({ x: wantX, y: wantY } = fromCentipede);
@@ -282,7 +291,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     return {
       moveX: dx * part,
       moveY: dy * part,
-      fire: (aimed && !resting) || emptying,
+      fire: fromWaspQueen?.fire ?? ((aimed && !resting) || emptying),
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
       // In a lesson, the bot fires its special shot when the group floats at its places.
       special:

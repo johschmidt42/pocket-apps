@@ -264,6 +264,23 @@ import {
   stagParts,
 } from "./stagbeetle.ts";
 import {
+  addWaspQueen,
+  botIgnoresWaspQueen,
+  guardDied,
+  hurtWaspQueen,
+  isParrying,
+  isWaspUntouchable,
+  isUnderCap,
+  moveWaspQueen,
+  waspQueenDamage,
+  waspQueenDied,
+  waspQueenKeep,
+  waspQueenLine,
+  waspQueenParts,
+} from "./waspqueen.ts";
+import { addPaperWalls, movePaper, papersLeave } from "./paper-walls.ts";
+import { addWaspGuards, guardLine, moveWaspGuard } from "./wasp-guard.ts";
+import {
   addStagBranches,
   branchEnds,
   branchesLeave,
@@ -975,6 +992,60 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     lootless: true,
     botIgnores: botIgnoresStag,
     botKeep: stagKeep,
+    botWeapon: () => "own",
+  },
+  // The boss of chapter 3 (see `waspqueen.ts`). Nothing hurts her in her entrance and her cries. In her parry, each hit
+  // comes back. The cells of her board have their own check in `hits.ts`.
+  waspqueen: {
+    ...PLAIN,
+    add: addWaspQueen,
+    move: moveWaspQueen,
+    hidden: isUnderCap,
+    damage: (boss, _by, damage) => waspQueenDamage(boss, damage),
+    sparks: isParrying,
+    gasProof: (boss) => isWaspUntouchable(boss) || isParrying(boss),
+    silkProof: (boss) => isWaspUntouchable(boss) || isParrying(boss),
+    harmless: isWaspUntouchable,
+    moreBodies: waspQueenParts,
+    // Her lunge goes along a lane: the bot gets out of it.
+    inLine: waspQueenLine,
+    onHurt: (state, boss, before, events) => {
+      hurtWaspQueen(state, boss, before, events);
+    },
+    onDeath: waspQueenDied,
+    lootless: true,
+    botIgnores: botIgnoresWaspQueen,
+    botKeep: waspQueenKeep,
+    botWeapon: () => "own",
+  },
+  // The hexagons of her walls of paper (see `paper-walls.ts`). They catch the shots. They drop nothing.
+  paperwall: {
+    ...PLAIN,
+    add: addPaperWalls,
+    move: (_state, wall) => {
+      movePaper(wall);
+    },
+    startAttacks: (state, _free, _group, events) => {
+      papersLeave(state, events);
+    },
+    lootless: true,
+    // The bot looks for its hole itself (`bot-waspqueen.ts`).
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // Her guard (see `wasp-guard.ts`): it flies in formation around her. It drops nothing.
+  waspguard: {
+    ...PLAIN,
+    add: addWaspGuards,
+    move: (state, guard, _group, events) => {
+      moveWaspGuard(state, guard, events);
+    },
+    inLine: guardLine,
+    onDeath: (state, guard) => {
+      guardDied(state, guard.id);
+    },
+    lootless: true,
+    botIgnores: (guard) => guard.state === "hatching" || guard.state === "thrusting",
     botWeapon: () => "own",
   },
   // The pieces of bark that the stag beetle throws (see `stagbranches.ts`). They catch the shots. They drop nothing.

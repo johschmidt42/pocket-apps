@@ -33,6 +33,7 @@ import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
 import { centipedeStrikes } from "./centipede.ts";
 import { ringsHurt } from "./year-rings.ts";
+import { cellsHurt } from "./comb-cells.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 
@@ -511,7 +512,8 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // The stag beetle: a wave in the year rings, or his antlers that snap shut.
   const stag = ringsHurt(state) || snapHurts(state);
   // The giant centipede: its claws clash in its ring, or it bursts out of the leaves.
-  const strike = stag || centipedeStrikes(state);
+  // The wasp queen: a cell of her board bursts under Seven.
+  const strike = stag || centipedeStrikes(state) || cellsHurt(state);
   if (drop === -1 && bodies.length === 0 && !blast && !stink && !fall && !jet && !strike) return;
 
   // The drop that hit Seven is gone.

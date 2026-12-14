@@ -120,6 +120,32 @@ export type SimEvent =
   | { type: "centipede-lurk"; x: number; y: number }
   /** The giant centipede bursts out of the leaves here. */
   | { type: "centipede-burst"; x: number; y: number }
+  /** The wasp queen starts to cut the cap of her cell open, here. */
+  | { type: "wasp-queen-cut"; x: number; y: number }
+  /** The cap of her cell flies off: she climbs out, here. */
+  | { type: "wasp-queen-emerge"; x: number; y: number }
+  /** She salutes with her sting, as a fencer. */
+  | { type: "wasp-queen-salute"; x: number; y: number }
+  /** She stands en garde: the lane of a lunge shows. */
+  | { type: "wasp-queen-guard"; x: number; y: number }
+  /** She lunges from here. */
+  | { type: "wasp-queen-lunge"; x: number; y: number }
+  /** She only twitched: a feint. */
+  | { type: "wasp-queen-feint"; x: number; y: number }
+  /** She shoots a fan of stings from here. */
+  | { type: "wasp-queen-volley"; x: number; y: number }
+  /** She crosses her sting and her wings: her parry starts. */
+  | { type: "wasp-queen-parry"; x: number; y: number }
+  /** A hit on her parry comes back as a sting. */
+  | { type: "wasp-queen-riposte"; x: number; y: number }
+  /** She calls the cells, or her guard. */
+  | { type: "wasp-queen-call"; x: number; y: number }
+  /** A hexagon of paper unfolds here. */
+  | { type: "wasp-queen-build"; x: number; y: number }
+  /** A cap of the comb bursts here. `first`: the first cap of this tick: only it has a sound. */
+  | { type: "wasp-queen-cell"; x: number; y: number; first: boolean }
+  /** Her guard shoots or thrusts, here. */
+  | { type: "wasp-queen-thrust"; x: number; y: number }
   /** A segment of the giant centipede sheds its spines. */
   | { type: "centipede-spine"; x: number; y: number }
   /** The last segment of the giant centipede breaks off here. */

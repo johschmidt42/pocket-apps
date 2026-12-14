@@ -5,6 +5,7 @@ import { PUFFBALL } from "./puffballs.ts";
 import { ROLL_BALL, ROLLER } from "./rollers.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
+import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "./waspqueen.ts";
 import { CENTIPEDE, CENTIPEDE_SEGMENT } from "./centipede.ts";
 
 /**
@@ -67,6 +68,9 @@ export const ENEMY_KINDS = [
   "stagbranch",
   "centipede",
   "centipedesegment",
+  "waspqueen",
+  "paperwall",
+  "waspguard",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2679,6 +2683,9 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   stagbranch: STAG_BRANCH,
   centipede: CENTIPEDE,
   centipedesegment: CENTIPEDE_SEGMENT,
+  waspqueen: WASP_QUEEN,
+  paperwall: PAPER_WALL,
+  waspguard: WASP_GUARD,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,
