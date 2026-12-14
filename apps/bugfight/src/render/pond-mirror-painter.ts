@@ -21,7 +21,16 @@ import {
   type Painting,
   type Sheet,
 } from "./paint-canvas.ts";
-import { away, between, blob, hsl, leaf, wrapShifts, type Point, type Tone } from "./paint-shapes.ts";
+import {
+  away,
+  between,
+  blob,
+  hsl,
+  leaf,
+  wrapShifts,
+  type Point,
+  type Tone,
+} from "./paint-shapes.ts";
 import { paintFar, paintNearby, shoreOf } from "./pond-form-kit.ts";
 import { paintReeds } from "./pond-plants.ts";
 import { SCENE_SCALE, type SceneArt } from "./scene-art.ts";
