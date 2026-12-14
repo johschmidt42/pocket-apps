@@ -247,20 +247,20 @@ export function paintTongueLane(): HTMLCanvasElement {
 export function paintGaze(): HTMLCanvasElement {
   const size = FROG_PICTURE.gaze;
   return canvasOf(size, size, 1, (context) => {
-    const { width, height } = context.canvas;
-    const picture = context.createImageData(width, height);
-    for (let row = 0; row < height; row++) {
-      for (let column = 0; column < width; column++) {
-        const along = 1 - row / (height - 1);
-        const half = 0.12 + 0.36 * along;
-        const aside = Math.abs(column / (width - 1) - 0.5) / half;
-        const across = Math.max(1 - aside, 0);
-        const light = across ** 0.8 * (1 - along) ** 0.8 * Math.min(along * 8, 1);
-        const at = (row * width + column) * 4;
-        picture.data.set([255, 255, 255, Math.round(light * 255)], at);
+    const rows = 128;
+    for (let row = 0; row < rows; row++) {
+      // From the eyes at the lower edge (0) to the far end (1).
+      const along = 1 - (row + 0.5) / rows;
+      const half = (0.12 + 0.36 * along) * size;
+      const light = (1 - along) ** 0.8 * Math.min(along * 8, 1);
+      const band = context.createLinearGradient(-half, 0, half, 0);
+      for (let stop = 0; stop <= 8; stop++) {
+        const across = 1 - Math.abs(stop / 4 - 1);
+        band.addColorStop(stop / 8, `rgba(255,255,255,${(light * across ** 0.8).toFixed(3)})`);
       }
+      context.fillStyle = band;
+      context.fillRect(-size / 2, (row / rows - 0.5) * size, size, size / rows);
     }
-    context.putImageData(picture, 0, 0);
   });
 }
 

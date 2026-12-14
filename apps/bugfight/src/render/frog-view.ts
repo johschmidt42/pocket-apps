@@ -469,7 +469,7 @@ export function createFrogView(): FrogView {
       else free += seconds;
       watched = looking.length > 0;
       watch += ((watched ? 1 : 0) - watch) * (1 - Math.exp(-seconds * 9));
-      veil.material.opacity = 0.04 * watch;
+      veil.material.opacity = 0.03 * watch;
       showRing(ring, state, state.player, looking);
       numbers.update(seconds);
     },

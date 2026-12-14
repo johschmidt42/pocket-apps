@@ -42,6 +42,8 @@ export type StormView = {
 const LIGHT = { most: 0.022, riseSeconds: 0.07, fallSeconds: 0.55, restSeconds: 0.5 };
 /** A zapped cleg stays for this time. */
 const ZAP_SECONDS = 0.42;
+/** The arms of the huge lightning of the finale. */
+const STRIKE_ARMS = 7;
 const MOST_FLUFF = 190;
 const MOST_STREAKS = 110;
 const RANDOM = cosmeticRandom(77);
@@ -128,7 +130,7 @@ export function createStormView(): StormView {
     light.position.z = LAYER.flash;
     floor.add(bands.object, glows.object);
     over.add(flashes.object, things.object, light);
-    return { sheet, glows, things, bands, flashes, plane, material };
+    return { sheet, glows, things, bands, flashes, plane, material, light };
   };
 
   /** A crooked line between two places. It moves softly: no wild flicker. */
@@ -200,13 +202,12 @@ export function createStormView(): StormView {
     const reached = reachedOf(bolt);
     if (huge && phase === "bolt") showStrike(places[0], seconds, parts);
     links.forEach(({ from, to }, index) => {
-      if (phase === "bolt" && to >= reached) return;
       const one = places[from];
       const other = places[to];
       if (one === undefined || other === undefined) return;
       const pairOf: [Point, Point] = [one, other];
       const seed = bolt.id * 13 + index;
-      if (phase === "glow") {
+      if (phase === "glow" || to >= reached) {
         if (to >= lit) {
           // The spark feels its way to the next cattail.
           const part = clamp(seconds / strike.step - from, 0, 1);
@@ -246,19 +247,17 @@ export function createStormView(): StormView {
     if (at === undefined) return;
     const open = ease(seconds / 0.12);
     const alpha = clamp(1 - seconds / 0.9, 0, 1);
-    const size = 130 + 210 * open;
-    parts.glows.add({
-      ...at,
-      wide: size * 1.5,
-      high: size * 1.5,
-      frame: STORM_FRAMES.light,
-      alpha,
-    });
-    for (const turn of [0, 0.9])
-      parts.things.add({
-        ...{ ...at, wide: size * (1 - 0.35 * turn), high: size * (1 - 0.35 * turn) },
-        ...{ turn: turn + seconds * 0.6, frame: STORM_FRAMES.star, alpha },
-      });
+    const size = 160 + 260 * open;
+    parts.glows.add({ ...at, wide: size, high: size, frame: STORM_FRAMES.light, alpha });
+    for (let arm = 0; arm < STRIKE_ARMS; arm++) {
+      const turn = (arm / STRIKE_ARMS) * Math.PI * 2 + 0.3 * Math.sin(arm * 2.3);
+      const long = (150 + 70 * Math.sin(arm * 1.7) ** 2) * open;
+      const end = { x: at.x + Math.cos(turn) * long, y: at.y + Math.sin(turn) * long };
+      crooked(parts.flashes, [at, end], arm + 40, 20, [
+        [11 * alpha, faded(VIOLET, 0.7 * alpha)],
+        [5 * alpha, faded(WHITE, alpha)],
+      ]);
+    }
   };
 
   const hear = (events: readonly SimEvent[]) => {
@@ -375,7 +374,7 @@ export function createStormView(): StormView {
       over.visible = show;
       if (!show) return;
       scene ??= build();
-      const { glows, things, bands, flashes, material } = scene;
+      const { glows, things, bands, flashes, material, light } = scene;
       time += seconds;
       sinceLight += seconds;
       hear(events);
@@ -390,6 +389,7 @@ export function createStormView(): StormView {
       const up = clamp(sinceLight / riseSeconds, 0, 1);
       const down = clamp(1 - (sinceLight - riseSeconds) / fallSeconds, 0, 1);
       material.opacity = most * strong * up * down * down;
+      light.visible = material.opacity > 0.0005;
       numbers.update(seconds);
     },
     reset() {
