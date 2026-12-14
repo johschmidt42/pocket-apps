@@ -24,6 +24,7 @@ import { createParticles, puffsIn, type Burst, type Particles } from "./particle
 import { SPECIAL_LOOKS } from "./special-looks.ts";
 import { bottleEffects, isBottleEvent } from "./bottle-effects.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
+import { CADDIS_CHIPS, caddisEffects, isCaddisEvent } from "./caddis-effects.ts";
 import { footBursts, harvestmanEffects, isHarvestmanEvent } from "./harvestman-effects.ts";
 import { WATER_DROPS } from "./water-view.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
@@ -733,6 +734,11 @@ const BOSS_CHIPS: Partial<Record<EnemyKindName, Burst>> = {
   stagbeetle: SHELL_CHIPS,
   centipede: SHELL_CHIPS,
   harvestman: SHELL_CHIPS,
+  caddis: {
+    ...BOSS_SKIN,
+    colors: [new Color("#f6ead0"), new Color("#e2c89c"), new Color("#c99d6b")],
+  },
+  caddispart: { ...CADDIS_CHIPS, count: 4, size: 6 },
   waspqueen: WASP_CHIPS,
   giantmosquito: MOSQUITO_CHIPS,
   mosquitodouble: MOSQUITO_CHIPS,
@@ -1167,6 +1173,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isHarvestmanEvent(event)) {
           trauma = Math.max(trauma, harvestmanEffects(event, particles));
+          continue;
+        }
+        if (isCaddisEvent(event)) {
+          trauma = Math.max(trauma, caddisEffects(event, particles));
           continue;
         }
         switch (event.type) {

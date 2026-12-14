@@ -2000,6 +2000,64 @@ const giantCentipede = (
   </>
 );
 
+/** The Master Builder: an angry brown head with gray brows looks out of its house of stones, a button and a shell. */
+const caddis = (
+  <>
+    {both(
+      <>
+        {limb("M15 25 L8.5 27 L7.5 34.5", "#9c6636", 1.8)}
+        {limb("M14 21 L6 20.5 L3 27", "#9c6636", 1.8)}
+      </>,
+    )}
+    <rect
+      x="8"
+      y="2"
+      width="24"
+      height="17"
+      rx="6"
+      fill="#6d5b45"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    {[
+      { x: 13.2, y: 7, r: 4.3, color: "#b3a58c" },
+      { x: 21.4, y: 6.4, r: 3.6, color: "#5d7186" },
+      { x: 28, y: 8, r: 3.4, color: "#8e4a36" },
+      { x: 12.4, y: 14.4, r: 3.4, color: "#a8683a" },
+      { x: 20, y: 13.6, r: 4.4, color: "#5f9ff0" },
+      { x: 27.6, y: 14.6, r: 3.4, color: "#b3a58c" },
+    ].map(({ x, y, r, color }) => (
+      <circle
+        key={color + String(x)}
+        cx={x}
+        cy={y}
+        r={r}
+        fill={color}
+        stroke={OUTLINE}
+        strokeWidth="1.1"
+      />
+    ))}
+    <circle cx="18.6" cy="13.6" r="0.8" fill={OUTLINE} />
+    <circle cx="21.4" cy="13.6" r="0.8" fill={OUTLINE} />
+    <ellipse
+      cx="20"
+      cy="25.6"
+      rx="8.8"
+      ry="7.8"
+      fill="#8a5228"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    {both(
+      <>
+        {eye(16.4, 26, 2.4)}
+        {brow("M12.4 21.6 L18.8 24")}
+        <path d="M18 32.4 L16.4 36.6 L19.4 34" fill="#33170f" stroke={OUTLINE} strokeWidth="0.8" />
+      </>,
+    )}
+  </>
+);
+
 /** The harvestman: a small round body with two angry eyes, high between the knees of its eight long, thin legs. */
 const harvestman = (
   <>
@@ -2270,6 +2328,7 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   antqueen: antQueen,
   centipede: giantCentipede,
   harvestman,
+  caddis,
   stagbeetle: stagBeetle,
   flylord,
   waspqueen: waspQueen,

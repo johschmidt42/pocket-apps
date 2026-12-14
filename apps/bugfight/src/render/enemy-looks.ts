@@ -78,6 +78,9 @@ import { PAPER_COLORS } from "./waspqueen-effects.ts";
 import { LAYER } from "./stage.ts";
 import { centipede } from "../models/centipede.ts";
 import { centipedeSegment } from "../models/centipedesegment.ts";
+import { caddis } from "../models/caddis.ts";
+import { caddisNet, caddisPart, caddisThing } from "../models/caddis-parts.ts";
+import { caddisHeadTurn, caddisSize } from "./caddis-pose.ts";
 import { harvestman, LEG, LEG_CREAM, LEG_DARK, SHELL, SHELL_DARK } from "../models/harvestman.ts";
 import { harvestmanFoot } from "../models/harvestmanfoot.ts";
 import { bodySize } from "./harvestman-pose.ts";
@@ -2006,6 +2009,122 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
         new Color("#ff2e88"),
       ],
     },
+  },
+  // The head of the Master Builder. `caddis-view.ts` draws its house, its soft body and all its things.
+  caddis: {
+    figure: caddis,
+    motion: byState({
+      waiting: "work",
+      entering: "work",
+      noticing: "notice",
+      rising: "tuck",
+      roaring: "roar",
+      raging: "rage",
+      crawling: "crawl",
+      turning: "crawl",
+      mending: "spin",
+      winding: "wind",
+      throwing: "throw",
+      tucking: "tuck",
+      rolling: "tuck",
+      knocking: "tuck",
+      dizzy: "dizzy",
+      spinning: "spin",
+      building: "spin",
+      laying: "throw",
+      swimming: "swim",
+      coiling: "coil",
+      darting: "dart",
+      panting: "pant",
+      backing: "coil",
+      kicking: "kick",
+      capping: "tuck",
+      hiding: "wind",
+      dazed: "dizzy",
+      shelling: "tuck",
+      whirling: "tuck",
+    }),
+    attackMotions: caddis.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      follower: false,
+      turn: caddisHeadTurn(boss),
+      ...bossInput(boss),
+    }),
+    size: caddisSize,
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    // Rags of its cocoon, and all that it built with.
+    splinters: {
+      ...SPLINTERS,
+      count: 60,
+      size: 11,
+      fastest: 700,
+      seconds: 1.1,
+      colors: [
+        new Color("#fffdf4"),
+        new Color("#ece2cb"),
+        new Color("#b3a58c"),
+        new Color("#5d7186"),
+        new Color("#5f9ff0"),
+        new Color("#8e4a36"),
+      ],
+    },
+  },
+  // The columns of its house, its soft body, its things and its nets: painted pictures of `caddis-view.ts`.
+  caddispart: {
+    figure: caddisPart,
+    motion: () => "rest",
+    attackMotions: ["rest"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 10,
+      size: 7,
+      colors: [new Color("#f3e6c6"), new Color("#cfae86")],
+    },
+    ownView: true,
+  },
+  caddisthing: {
+    figure: caddisThing,
+    motion: () => "rest",
+    attackMotions: ["rest"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 12,
+      size: 6,
+      fastest: 360,
+      colors: [new Color("#b3a58c"), new Color("#5d7186"), new Color("#d9c7a0")],
+    },
+    ownView: true,
+  },
+  caddisnet: {
+    figure: caddisNet,
+    motion: () => "rest",
+    attackMotions: ["rest"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      size: 5,
+      fastest: 300,
+      colors: [new Color("#ffffff"), new Color("#f6f3e4"), new Color("#cfe3dc")],
+    },
+    ownView: true,
   },
   // A foot of the harvestman: a target. `harvestman-legs-view.ts` draws it with its leg, so it has no size here.
   harvestmanfoot: {

@@ -19,6 +19,7 @@ import { HARVESTMAN, HARVESTMAN_FOOT } from "./harvestman.ts";
 import { STRIDER, WHIRLIGIG } from "./swimmers.ts";
 import { DRAGONFLY } from "./dragonfly.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
+import { CADDIS, CADDIS_NET, CADDIS_PART, CADDIS_THING } from "./caddis.ts";
 
 /**
  * The kinds of enemies, in the order in which a wave creates them. The ids of the enemies follow this order: the nests
@@ -101,6 +102,10 @@ export const ENEMY_KINDS = [
   "flylord",
   "courtier",
   "pupa",
+  "caddis",
+  "caddispart",
+  "caddisthing",
+  "caddisnet",
   "waspqueen",
   "paperwall",
   "waspguard",
@@ -2816,6 +2821,10 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   flylord: FLYLORD,
   courtier: COURTIER,
   pupa: PUPA,
+  caddis: CADDIS,
+  caddispart: CADDIS_PART,
+  caddisthing: CADDIS_THING,
+  caddisnet: CADDIS_NET,
   waspqueen: WASP_QUEEN,
   paperwall: PAPER_WALL,
   waspguard: WASP_GUARD,

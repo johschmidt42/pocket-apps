@@ -9,6 +9,7 @@ import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
 import { fightCentipede } from "./bot-centipede.ts";
 import { dodgeSwarms } from "./bot-flies.ts";
 import { dodgeWave, swimmerZones } from "./bot-swimmers.ts";
+import { fightCaddis } from "./bot-caddis.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightDragonfly } from "./bot-dragonfly.ts";
 import { fightFlylord } from "./bot-flylord.ts";
@@ -276,6 +277,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The Lord of the Flies: out of his marks and off his ways.
     const fromFlylord = fightFlylord(state, { x: wantX, y: wantY });
     if (fromFlylord !== undefined) ({ x: wantX, y: wantY } = fromFlylord);
+    // The Master Builder: under a hole of its house, off its ways and its things.
+    const fromCaddis = fightCaddis(state);
+    if (fromCaddis !== undefined) ({ x: wantX, y: wantY } = fromCaddis);
     // The Emperor Dragonfly: off the line of its arm, out of the boiling water, off the line of its flight.
     const fromDragonfly = fightDragonfly(state, { x: wantX, y: wantY });
     if (fromDragonfly !== undefined) ({ x: wantX, y: wantY } = fromDragonfly);
@@ -334,7 +338,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     return {
       moveX: dx * part,
       moveY: dy * part,
-      fire: fromWaspQueen?.fire ?? ((aimed && !resting) || emptying),
+      fire: fromCaddis?.fire ?? fromWaspQueen?.fire ?? ((aimed && !resting) || emptying),
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
       // In a lesson, the bot fires its special shot when the group floats at its places.
       special:

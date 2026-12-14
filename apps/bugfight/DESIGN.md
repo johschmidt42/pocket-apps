@@ -2429,6 +2429,71 @@ A player who does nothing dies after 25 to 30 s. The bot (`sim/bot-giantmosquito
 
 **Files.** `content/giantmosquito.ts` (numbers), `sim/giantmosquito.ts` (moves), `sim/mosquito-stabs.ts` (marks, leaves, seams), `sim/mosquito-song.ts` (rings), `sim/mosquito-mirror.ts` (dance), `sim/mosquito-brood.ts` (rafts, larvae, young mosquitoes, doubles), `sim/bot-giantmosquito.ts`, `models/giantmosquito.ts`, `models/eggraft.ts`, `models/wriggler.ts`, `models/hatchling.ts`, `render/mosquito-marks-view.ts`, `render/mosquito-mirror-view.ts`, `render/giantmosquito-effects.ts`. To play her: `?boss=giantmosquito&scene=pond&form=mirror`.
 
+### The Master Builder, the second mini boss of chapter 4 (2026-12-14)
+
+**The animal.** Larvae of caddisflies live in brooks. They build a case of pebbles, snail shells and sticks around their soft body, and they glue it with silk. Scientists gave them gold and glass, and they built with that too. Some kinds spin nets across the current. At the end the larva closes its case, sleeps as a pupa, and a small brown insect flies out. All parts of the fight come from this.
+
+**The idea.** You take a house apart, and it builds it up again with the things that you shot off. The larva is a grumpy craftsman, and Seven disturbs it at work. Its house has 24 pieces, and each piece has its own life. Only through a hole does a shot hurt its soft body.
+
+**The game with the pieces.**
+
+- A shot breaks a piece off. The piece falls into the water and drifts down with the brook. It hurts nobody.
+- The boss throws threads of silk and pulls loose pieces into its holes. A piece that it glued on again has 75 % of its life.
+- The player chooses: shoot into the hole now, or destroy the loose piece so that the hole stays open.
+- A hole that takes much damage, or stays open for 4 s, turns away: the house rolls its fullest row to Seven.
+- When a piece breaks, the glue of the pieces beside it tears. So the second hole in a row comes faster than the first one.
+
+**The figure.** The head is a figure (`models/caddis.ts`): sticks and a leaf on it, big angry eyes, six legs. The rest is painted one time on two sheets (`render/caddis-painter.ts`), and five instanced meshes draw it. The lost things are a button, a marble, blue glass, a bottle cap and a coin. The coin is dull silver: gold is for pollen.
+
+**Its entrance.** A heap of pretty stones lies in the brook. The head comes out, fits the last piece, and looks at its work. Then it sees Seven, pulls its head in, crawls to its line and cries out. Nothing hurts Seven or the boss before. A new try has a short entrance.
+
+**Its attacks.** No attack comes two times in a row.
+
+| Attack | Phase | Warning                                                                                           | Danger                                                                                       | The way out                                                                                                |
+| ------ | ----- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Skip   | 1, 2  | It lifts a flat stone for 0.8 s. Rings show each landing.                                         | 4 or 5 stones skip over the water. A stone hurts only where it lands.                        | Stay out of the rings. Between two rings, the stone flies over Seven.                                      |
+| Log    | 1, 2  | It pulls its head in for 1.05 s. A dark lane shows the next way.                                  | Its house rolls through the lane and back, 2 or 4 ways.                                      | Leave the lane. Then it is dizzy for 2.2 s, weak pieces fall off, and its holes take 1.5 times the damage. |
+| Net    | 2     | Its threads run for 0.95 s.                                                                       | No danger. The net stops the shots and the way of Seven. It builds behind the net.           | Cut a piece of the net with a few hits. The net never holds Seven: he slides along it, as at the edge.     |
+| Button | 2     | It lifts the button for 0.95 s. Dots show the loop.                                               | Two buttons fly as boomerangs, one on each side. A button that comes back closes a hole.     | Stay inside or outside of the loop. Enough fire breaks the button.                                         |
+| Sticks | 2     | It throws sticks. They need 0.95 s to their places. Dots show their columns: the gap has no dots. | The current takes the row down, faster and faster.                                           | Fly through the gap, or shoot a new one.                                                                   |
+| Marble | 2     | Dots show the whole way of the marble for 0.95 s.                                                 | It bounces off the edges five times.                                                         | Read the way, or break the marble.                                                                         |
+| Dart   | 3     | It coils up for 0.85 s. Dots show the wave.                                                       | It darts down past Seven, and back up.                                                       | Leave the wave. Then it pants for 1.7 s: its weak moment.                                                  |
+| Cap    | 3     | It crawls under a bottle cap for 0.7 s.                                                           | It throws stones out of it. Then it throws the cap as a boomerang.                           | 230 damage knock the cap off. Then the larva is dazed for 2 s.                                             |
+| Top    | 3     | It puts on a snail shell for 0.75 s.                                                              | It spins after Seven for 4.4 s. Gravel flies off it in two arms.                             | Fly away from it, between the arms. Then it is dizzy for 2.1 s.                                            |
+| Gravel | 3     | It turns its back to Seven for 0.75 s.                                                            | It kicks five fans of eight or nine stones. Each fan flies through the gaps of the last one. | Fly through a gap.                                                                                         |
+
+**Its phases** (at 70 % and 38 % of its hit points):
+
+1. The house: stones and the log.
+2. The builder: in its cry of rage, it builds a new house of lost things in all places. Now it knows all its tricks.
+3. Without a house: the case bursts with a big bang, and its pieces fly to the camera. What is left is a soft white larva, small, fast and very angry. Each shot counts, with 0.6 times the damage, and with 1.5 times in its weak moments. One drop (a spot, a shield or a rush) falls for Seven.
+
+In its weak moments, a touch of it does not hurt. So the player can go near and fire.
+
+**Its death.** It wraps itself in silk. The cocoon sleeps with closed eyes, shakes and bursts. A small plain caddisfly comes out, looks at Seven and flies off. The pollen falls.
+
+**Rules that came out of the tests.**
+
+- The stones got into a hole only in the middle of it. Now a piece is a smaller target (25) than the hole (29).
+- The flames of the chili stones hid the holes. The house does not burn and does not stick now (`isCoreProof()` in `sim/boss.ts`), and a chili stone has the full damage of a plain one, as on a boss.
+- It held its stone before its face. Now it holds it over its head: the player reads its face.
+- Only its weak moments flash bright. Without a house each shot hits, and it was white all the time.
+- Four darts one after the other took a third of the last phase. Now there are two, and the list has two turns of them.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 5, 7 spots, chili stones, with the entrance):
+
+| Barrel | Won    | Time        | Mean  | Spots left |
+| ------ | ------ | ----------- | ----- | ---------- |
+| single | 7 of 8 | 99 to 109 s | 104 s | 0 to 5     |
+| double | 8 of 8 | 69 to 86 s  | 79 s  | 4 to 6     |
+| long   | 8 of 8 | 76 to 84 s  | 79 s  | 2 to 5     |
+
+A player who does nothing dies after 38 to 45 s. A player who only fires and does not move dies after 58 to 97 s, in phase 2. Most hits on the bot come from the darts and the snail shell, and in phase 1 from the stones.
+
+**Its sounds and its music** are stand-ins of other enemies until its own sounds are ready.
+
+**Files.** `content/caddis.ts` (numbers), `sim/caddis.ts` (entrance, attacks, phases), `sim/caddis-house.ts` (places of the pieces), `sim/caddis-parts.ts` (its targets), `sim/caddis-things.ts`, `sim/caddis-nets.ts`, `sim/caddis-ways.ts` (the ways of its attacks as pure numbers), `sim/bot-caddis.ts`, `models/caddis.ts`, `render/caddis-painter.ts`, `render/caddis-view.ts`, `render/caddis-marks.ts`, `render/caddis-effects.ts`. To play it: `?boss=caddis&scene=pond&form=brook`.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:
