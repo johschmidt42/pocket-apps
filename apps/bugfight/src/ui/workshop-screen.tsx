@@ -3,7 +3,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { Lock } from "lucide-react";
 import { useState } from "react";
 import type { WorkshopGreeting } from "../content/campaign.ts";
-import { FORK_WAYS, FORKS, forkOf, wayAt } from "../content/forks.ts";
+import { FORK_WAYS, FORKS, forkOf, wayAt, wayOfPart } from "../content/forks.ts";
 import { PLAYER } from "../content/tuning.ts";
 import {
   canBuy,
@@ -35,8 +35,8 @@ import { wayText } from "./way-text.ts";
 import { WeaponGauges } from "./weapon-gauges.tsx";
 
 /**
- * "Continue" works only after this time: it comes at the place of "Back" in the gear, and nearly at the place of the button
- * that takes the way of a fork. With a double click there, the player left the workshop at once, and it opens only once.
+ * "Continue" works only after this time: it comes nearly at the place of the button that takes the way
+ * of a fork. With a double click there, the player left the workshop at once, and it opens only once.
  */
 const CONTINUE_AFTER_MS = 700;
 
@@ -184,8 +184,9 @@ export function WorkshopScreen({
     }
     if (!isOneOf(FORK_WAYS, item) || steps === null) return texts.itemTexts[item];
     const text = wayText(texts, item, steps.has);
-    // He can own both ways of a fork, but he uses only one of them at a time.
-    const now = wayAt(progress.forks, forkOf(item));
+    // He can own several ways of a part, but he uses only one of them at a time: the chili stones replace also the piercing
+    // stones of the first fork.
+    const now = wayOfPart(progress.forks, forkOf(item).part);
     return now === null || now === item ? text : `${text} ${texts.oneOfTwo(texts.itemNames[now])}`;
   };
   const labelOf = (offer: Offer): string => {

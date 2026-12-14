@@ -63,7 +63,7 @@ export function playLevel(
   chapter: PartId,
   level: CampaignLevel,
   seed: number,
-  gun: Partial<Pick<GameState["player"], "level" | "barrel" | "core">>,
+  gun: Partial<Pick<GameState["player"], "level" | "barrel" | "core" | "coreStep">>,
 ) {
   const [first = {}, ...next] = wavesOfLevel(level);
   const tougher = CAMPAIGN.find((part) => part.id === chapter)?.tougher ?? {};

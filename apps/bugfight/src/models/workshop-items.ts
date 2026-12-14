@@ -222,28 +222,33 @@ const splitStone: Part = {
   ],
 };
 
-/** A tongue of the flame over the chili stone: it stands on its foot, with a hotter one in front of it. */
-function tongue(name: string, x: number, y: number, lean: number, length: number): Part {
-  return {
-    name,
-    at: [x, y, -1],
-    turn: [0, 0, lean],
-    shape: { kind: "cone", radius: length * 0.3, length },
-    shapeAt: [0, length / 2, 0],
-    color: "#ff4a12",
+/** A tongue of the flame behind the chili stone: round at its foot, with a bent tip, and a hotter one in front of it. */
+function tongue(name: string, x: number, y: number, lean: number, size: number): Part {
+  const flame = (part: string, color: string, scale: number, z: number): Part => ({
+    name: part,
+    at: [0, 0, z],
+    shape: { kind: "sphere", size: [size * 0.4 * scale, size * 0.52 * scale, size * 0.3 * scale] },
+    color,
     surface: "flat",
     outline: false,
     parts: [
       {
-        name: `${name}-hot`,
-        at: [0, 0, 2],
-        shape: { kind: "cone", radius: length * 0.19, length: length * 0.66 },
-        shapeAt: [0, length * 0.33, 0],
-        color: "#ffc233",
+        name: `${part}-tip`,
+        at: [0, size * 0.2 * scale, 0],
+        turn: [0, 0, -lean * 0.9],
+        shape: { kind: "cone", radius: size * 0.36 * scale, length: size * 0.95 * scale },
+        shapeAt: [0, size * 0.44 * scale, 0],
+        color,
         surface: "flat",
         outline: false,
       },
     ],
+  });
+  return {
+    name,
+    at: [x, y, -1],
+    turn: [0, 0, lean],
+    parts: [flame(`${name}-out`, "#ff4a12", 1, 0), flame(`${name}-hot`, "#ffb52e", 0.62, 4)],
   };
 }
 
@@ -251,15 +256,15 @@ function tongue(name: string, x: number, y: number, lean: number, length: number
 const chiliStone: Part = {
   name: "body",
   parts: [
-    tongue("flame-left", -5.5, -1, 0.34, 14),
-    tongue("flame-right", 5.5, -1, -0.34, 13),
-    tongue("flame-middle", 0, 2, 0.04, 19),
+    tongue("flame-left", -6.5, 0, 0.5, 12),
+    tongue("flame-right", 6.8, -0.5, -0.55, 11),
+    tongue("flame-middle", 0.4, 3.4, -0.16, 14.5),
     {
       name: "stone",
       at: [0, -4, 2],
       shape: { kind: "sphere", size: [8.4, 9, 7.4] },
       color: "#e2401c",
-      shine: 0.8,
+      shine: 0.1,
       parts: [
         {
           name: "ember",
@@ -317,58 +322,74 @@ const chiliStone: Part = {
   ],
 };
 
-/** The resin stone: a dark cherry stone under a thick coat of clear golden resin that runs down in drips. */
+/** A drip of resin: it starts wide in the coat, gets thin, and ends in a heavy drop. */
+function drip(name: string, x: number, top: number, length: number, size: number): Part {
+  return {
+    name,
+    at: [x, top, 5.2],
+    turn: [0, 0, Math.PI],
+    shape: { kind: "cone", radius: size * 1.5, length: length * 1.5 },
+    shapeAt: [0, length * 0.55, 0],
+    color: "#f7a51d",
+    outline: false,
+    parts: [
+      {
+        name: `${name}-drop`,
+        at: [0, length, 0.4],
+        shape: { kind: "sphere", size: [size, size * 1.2, size] },
+        color: "#ffb52e",
+        shine: 0.7,
+      },
+    ],
+  };
+}
+
+/** The resin stone: a dark cherry stone in a thick golden coat that runs down over it and lies in a puddle under it. */
 const resinStone: Part = {
   name: "body",
   parts: [
     {
-      name: "stone",
-      at: [0, -2, 0],
-      shape: { kind: "sphere", size: [8.6, 11, 7.6] },
-      color: "#8a5426",
-      shine: 0.3,
+      name: "puddle",
+      at: [0.6, -12.6, 0.5],
+      shape: { kind: "sphere", size: [12.4, 3, 6] },
+      color: "#ee9a17",
+      shine: 0.5,
     },
     {
-      name: "coat",
-      at: [0, 3.6, 1.2],
-      shape: { kind: "sphere", size: [10.2, 8.2, 8.6] },
-      color: "#ffae1f",
-      shine: 1,
-      parts: [
-        {
-          name: "coat-light",
-          at: [-3.8, 3.2, 7],
-          turn: [0, 0, 0.6],
-          shape: { kind: "sphere", size: [2, 3.2, 0.7] },
-          color: "#fff3c4",
-          surface: "flat",
-          outline: false,
-        },
-      ],
+      name: "stone",
+      at: [0, -1, 0],
+      turn: [0, 0, 0.16],
+      shape: { kind: "sphere", size: [9.4, 12, 8] },
+      color: "#5e3617",
+      shine: 0.25,
     },
+    // The coat: three lumps at different heights, so that its edge is uneven.
     ...(
       [
-        [-6, -4.5, 5.5],
-        [-0.6, -7, 8.5],
-        [5.6, -3.5, 4.5],
+        ["coat", -0.5, 6.6, 1.6, 9.8, 6.4],
+        ["coat-left", -5.4, 2.4, 2.2, 5.4, 6.6],
+        ["coat-right", 5.2, 4.2, 2, 5.2, 5.4],
       ] as const
-    ).flatMap(([x, y, length], index): Part[] => [
-      {
-        name: `drip-${String(index)}`,
-        at: [x, y, 5.4],
-        shape: { kind: "capsule", radius: 1.9, length },
-        color: "#ffae1f",
-        shine: 0.9,
-        outline: false,
-      },
-      {
-        name: `drop-${String(index)}`,
-        at: [x, y - length / 2 - 1.2, 5.6],
-        shape: { kind: "sphere", size: [2.6, 3, 2.6] },
-        color: "#ffc14a",
-        shine: 1,
-      },
-    ]),
+    ).map(([name, x, y, z, wide, high]): Part => ({
+      name,
+      at: [x, y, z],
+      shape: { kind: "sphere", size: [wide, high, 7.6] },
+      color: "#ffae1f",
+      shine: 0.15,
+      outline: name === "coat",
+    })),
+    {
+      name: "coat-light",
+      at: [-4.6, 7.6, 9],
+      turn: [0, 0, -0.9],
+      shape: { kind: "sphere", size: [1.5, 4, 0.7] },
+      color: "#fff3c4",
+      surface: "flat",
+      outline: false,
+    },
+    drip("drip-left", -6.2, -1, 7.5, 2.4),
+    drip("drip-middle", 0.4, 1.6, 6, 2.1),
+    drip("drip-right", 6, 0.6, 9.5, 2.5),
   ],
 };
 

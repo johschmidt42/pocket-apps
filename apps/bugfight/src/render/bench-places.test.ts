@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { CAMPAIGN_LEVELS, progressOfAll, STOCK_OF_CHAPTER_3 } from "../content/campaign.ts";
+import {
+  CAMPAIGN_LEVELS,
+  progressOfAll,
+  STOCK_OF_CHAPTER_3,
+  STOCK_OF_CHAPTER_4,
+} from "../content/campaign.ts";
 import { FORK_WAYS, STONE_FORK } from "../content/forks.ts";
 import { gearOf } from "../content/gear.ts";
 import { TALISMANS } from "../content/talismans.ts";
+import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import { offersIn, shopOf } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { BENCH_PLACES, FORK_MATS, matsOf, placed, shopLayoutOf } from "./bench-places.ts";
@@ -11,7 +17,7 @@ import { BENCH_PLACES, FORK_MATS, matsOf, placed, shopLayoutOf } from "./bench-p
 const ALL: CampaignProgress = {
   ...progressOfAll(),
   ways: Object.fromEntries(FORK_WAYS.map((way) => [way, 3])),
-  specials: { owned: ["rocket", "silk", "berries"], worn: ["silk", "rocket"], places: 2 },
+  specials: { owned: [...SPECIAL_WEAPONS], worn: ["silk", "rocket"], places: 2 },
   talismans: { owned: [...TALISMANS], worn: ["horn"], places: 1 },
 };
 
@@ -32,11 +38,11 @@ describe("the places on the workbench", () => {
     }
   });
 
-  it("have room for all things of a workshop of chapter 3, and none lies over another one", () => {
-    const shop = shopOf(
-      { stock: STOCK_OF_CHAPTER_3 },
-      { ...ALL, shelf: TALISMANS.slice(0, STOCK_OF_CHAPTER_3.talismans) },
-    );
+  it.each([
+    ["chapter 3", STOCK_OF_CHAPTER_3],
+    ["chapter 4", STOCK_OF_CHAPTER_4],
+  ])("have room for all things of a workshop of %s, and none lies over another one", (_, stock) => {
+    const shop = shopOf({ stock }, { ...ALL, shelf: TALISMANS.slice(0, stock.talismans) });
     const items = offersIn(shop, ALL).map(({ item }) => item);
     expect(shopLayoutOf(items)).toBe("full");
     const things = placed(items, "full");
@@ -61,6 +67,34 @@ describe("the places on the workbench", () => {
     const things = placed(items, "gear");
     expect(things.map(({ item }) => item)).toEqual(items);
     expect(new Set(things.map(({ place }) => place)).size).toBe(items.length);
+    // The four kinds of stones lie side by side in one row, the pairs of the barrel and the drum in the next one.
+    expect(things.slice(0, 8)).toEqual([
+      { item: "pierce", place: "g1" },
+      { item: "split", place: "g2" },
+      { item: "double", place: "h1" },
+      { item: "long", place: "h2" },
+      { item: "refill", place: "h3" },
+      { item: "finale", place: "h4" },
+      { item: "chili", place: "g3" },
+      { item: "resin", place: "g4" },
+    ]);
+    const places = things.map(({ place }) => BENCH_PLACES[place]);
+    for (const [index, one] of places.entries()) {
+      for (const other of places.slice(index + 1)) {
+        expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThan(140);
+      }
+    }
+  });
+
+  it("show the chili and the resin stones in the place of the first fork, and the gear packs his stones from the left", () => {
+    expect(placed(["chili", "resin"], "full")).toEqual([
+      { item: "chili", place: "a1" },
+      { item: "resin", place: "b1" },
+    ]);
+    expect(placed(["split", "resin"], "gear")).toEqual([
+      { item: "split", place: "g1" },
+      { item: "resin", place: "g2" },
+    ]);
   });
 
   it("are the two big ones at a fork, each in the middle of its mat", () => {
@@ -77,7 +111,7 @@ describe("the places on the workbench", () => {
 
   it("leave out a thing without a place in the layout", () => {
     expect(placed(["strength", "pierce", "spot"], "gear")).toEqual([
-      { item: "pierce", place: "a1" },
+      { item: "pierce", place: "g1" },
     ]);
   });
 

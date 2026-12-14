@@ -15,6 +15,7 @@ import type { Screen } from "../game/flow.ts";
 import type { Game } from "../game/game.ts";
 import { DebugPanel } from "./debug-panel.tsx";
 import { CampaignScreen } from "./campaign-screen.tsx";
+import { wayOfPart } from "../content/forks.ts";
 import { ForkScreen } from "./fork-screen.tsx";
 import { GearScreen } from "./gear-screen.tsx";
 import { EndScreen } from "./end-screen.tsx";
@@ -254,6 +255,7 @@ export function Overlay({
         <ForkScreen
           fork={fork}
           greeting={shop.greeting ?? "fork"}
+          before={wayOfPart(info.progress.forks, fork.part)}
           onTake={game.buy}
           onHover={game.hoverWorkbench}
         />

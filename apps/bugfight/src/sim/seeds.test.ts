@@ -399,7 +399,7 @@ describe("the chili and the resin stones (a prototype of the upgrades)", () => {
     // The fire burns all of its damage in its time, in pulses.
     run(state, chili.seconds + 0.5, NO_INPUT);
     expect(state.burns).toHaveLength(0);
-    expect(1000 - ant!.hitPoints).toBeCloseTo(direct * (1 + chili.burn));
+    expect(1000 - ant!.hitPoints).toBeCloseTo(direct * (1 + chili.burn[0]!));
   });
 
   test("a resin stone sticks the ant until the resin dries", () => {
@@ -410,7 +410,8 @@ describe("the chili and the resin stones (a prototype of the upgrades)", () => {
     expect(count(events, "seed-stick")).toBe(1);
     const [ant] = hurtAnts(state);
     expect(1000 - ant!.hitPoints).toBeCloseTo(SEED_SHOOTER.damage * SEED_SHOOTER.resin.damage);
-    expect(state.sticky).toEqual([expect.objectContaining({ id: ant!.id })]);
+    // The ant behind it sticks too: the resin splashes.
+    expect(state.sticky.map(({ id }) => id)).toContain(ant!.id);
     // The resin dries.
     run(state, SEED_SHOOTER.resin.seconds, NO_INPUT);
     expect(state.sticky).toHaveLength(0);
@@ -575,5 +576,51 @@ describe("the refill and the finale drums (the fork of chapter 3)", () => {
     step(state, FIRE);
     run(state, 0.5, NO_INPUT);
     expect(state.stoneHits.some((hits) => hits.id === 999)).toBe(false);
+  });
+});
+
+describe("the river pearl (a talisman)", () => {
+  /** Shoots until this number of shots left the weapon. Returns the stones of each shot. */
+  function shots(state: GameState, count: number) {
+    const all: { damage: number; radius: number; pearl: boolean }[][] = [];
+    state.enemies = state.enemies.slice(0, 1);
+    for (let tick = 0; all.length < count && tick < 2000; tick++) {
+      const before = new Set(state.seeds);
+      step(state, FIRE);
+      const fresh = state.seeds.filter((seed) => !before.has(seed));
+      if (fresh.length === 0) continue;
+      all.push(
+        fresh.map(({ damage, radius, pearl }) => ({ damage, radius, pearl: pearl === true })),
+      );
+    }
+    return all;
+  }
+
+  test("each eighth shot is a pearl: larger and stronger, also with both stones of a double barrel", () => {
+    const { every, damage, size } = TALISMAN.pearl;
+    for (const barrel of ["single", "double"] as const) {
+      const state = createState();
+      state.player.talismans = ["pearl"];
+      state.player.barrel = barrel;
+      const all = shots(state, 2 * every);
+      const pearls = all.flatMap((stones, index) =>
+        stones.some(({ pearl }) => pearl) ? [index + 1] : [],
+      );
+      expect(pearls).toEqual([every, 2 * every]);
+      const [plain] = all[0]!;
+      for (const stone of all[every - 1]!) {
+        expect(stone.pearl).toBe(true);
+        expect(stone.damage).toBeCloseTo(plain!.damage * damage);
+        expect(stone.radius).toBeCloseTo(plain!.radius * size);
+      }
+    }
+  });
+
+  test("there are no pearls without it", () => {
+    expect(
+      shots(createState(), 10)
+        .flat()
+        .some(({ pearl }) => pearl),
+    ).toBe(false);
   });
 });

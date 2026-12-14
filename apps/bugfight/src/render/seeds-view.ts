@@ -97,6 +97,16 @@ const FRESH: Pick<Look, "halo" | "trail"> = {
   trail: { color: new Color("#7fd4ff"), length: 6.5, width: 1.5, opacity: 0.8 },
 };
 
+/** A river pearl (a talisman): a white ball with a wide cold shine, a bright spot and a short tail of light. */
+const PEARL: Look = {
+  body: new Color("#f7f4ff").multiplyScalar(1.5),
+  length: 1,
+  halo: { color: new Color("#b9c9ff"), size: 5.2, opacity: 0.85 },
+  trail: { color: new Color("#dfe6ff"), length: 6, width: 1.9, opacity: 0.75 },
+  core: null,
+  shine: true,
+};
+
 /** The last stones of the finale drum before its blast stones glow like embers: more with each shot. */
 function emberOf(heat: number): Pick<Look, "halo" | "trail"> {
   return {
@@ -110,9 +120,13 @@ function emberOf(heat: number): Pick<Look, "halo" | "trail"> {
   };
 }
 
-/** The look of a stone: of its kind, and what the drum adds to it. The flame of a chili stone stays. */
-function lookOf({ kind, finale, glow }: Seed): Look {
+/**
+ * The look of a stone: of its kind, and what the drum and the river pearl add to it. The flame of a chili stone stays, also
+ * behind a pearl.
+ */
+function lookOf({ kind, finale, glow, pearl }: Seed): Look {
   const look = LOOKS[kind];
+  if (pearl === true) return { ...PEARL, trail: look.trail ?? PEARL.trail, core: look.core };
   if (finale) return { ...look, ...FINALE, trail: look.trail ?? FINALE.trail };
   if (glow === undefined) return look;
   const { halo, trail } = glow.kind === "fresh" ? FRESH : emberOf(glow.heat);
@@ -141,6 +155,7 @@ export function createSeedsView(): SeedsView {
       blending: AdditiveBlending,
       depthWrite: false,
     });
+  const pearlBody = new MeshBasicMaterial({ color: PEARL.body });
   const finaleBody = new MeshBasicMaterial({ color: FINALE.body });
   const shine = new MeshBasicMaterial({ color: new Color("#fffbe8").multiplyScalar(1.4) });
   const pictures: Picture[] = [];
@@ -183,9 +198,10 @@ export function createSeedsView(): SeedsView {
         picture.group.scale.setScalar(seed.radius);
         picture.group.rotation.z = -Math.atan2(seed.speedX, seed.speedY);
         // A stone is longer than it is wide, in the direction of its flight.
-        picture.shape.scale.set(0.8, look.length, 0.8);
-        picture.body.material =
-          (seed.finale ? finaleBody : bodies.get(seed.kind)) ?? picture.body.material;
+        const width = seed.pearl === true ? 1 : 0.8;
+        picture.shape.scale.set(width, look.length, width);
+        const special = seed.finale ? finaleBody : seed.pearl === true ? pearlBody : null;
+        picture.body.material = special ?? bodies.get(seed.kind) ?? picture.body.material;
         picture.shine.visible = look.shine;
         // The flame flickers on its way: its beat comes from the place of the stone.
         const flicker = 1 + 0.18 * Math.sin(at.y * 0.09 + at.x * 0.05);
@@ -205,6 +221,7 @@ export function createSeedsView(): SeedsView {
       flameTexture.dispose();
       shine.dispose();
       finaleBody.dispose();
+      pearlBody.dispose();
       for (const material of bodies.values()) material.dispose();
       for (const { halo, trail, core } of pictures) {
         for (const mesh of [halo, trail, core]) {

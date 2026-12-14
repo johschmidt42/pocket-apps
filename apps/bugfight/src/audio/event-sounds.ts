@@ -24,6 +24,9 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "silk-burst": "silkBurst",
   // Each snowberry pops. The pops of one handful come nearly at the same moment: they give one sound or two.
   "berries-burst": "berryPop",
+  // The big pod of the touch-me-not opens, and its ripe pods burst one after the other.
+  "balsam-burst": "berryPop",
+  "pod-burst": "berryPop",
   "loot-collected": "pollen",
   // Each drop has its own sound (`DROP_SOUNDS` in `soundFor()`): this entry is only for the list.
   "drop-caught": "dropRush",
@@ -32,6 +35,11 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The talismans of chapter 3: the winged seed strikes, and the nettle stings back.
   "maple-strike": "mapleStrike",
   "nettle-burst": "nettleBurst",
+  // The talismans of chapter 4: a shot rolls off the lotus leaf, a pearl flies, the bubble of the diving bell bursts.
+  // They play sounds of other events until they have their own.
+  "lotus-pearl": "webBounce",
+  "pearl-shot": "bottleClink",
+  "airbell-burst": "deathPuffball",
   "player-hit": "sevenHit",
   "player-died": "sevenDied",
   "enemy-hit": "hit",
@@ -256,6 +264,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // A hiss when a chili stone sets an enemy on fire, a sticky splat when a resin stone hits.
   "seed-burn": "lensHot",
   "seed-stick": "hitHoney",
+  // The fire of the chili stones jumps to the next enemy.
+  "fire-jump": "lensHot",
   // The blast stone of the finale drum bursts; a kill gives the refill drum stones back.
   // Each tick of the finale drum is higher (`FINALE_TICKS` in `soundFor()`): this entry is only for the list.
   "finale-tick": "finaleTick1",
@@ -510,8 +520,10 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "enemy-hit") return hitOf(event.kind);
   if (event.type === "armor-hit") return event.kind === "bearer" ? "guardHit" : "armorHit";
   if (event.type === "enemy-died") return deathOf(event.kind);
-  // A handful of snowberries flies without a bang.
-  if (event.type === "special-fired" && event.kind === "berries") return "berryThrow";
+  // A handful of snowberries and the pod of the touch-me-not fly without a bang.
+  if (event.type === "special-fired" && (event.kind === "berries" || event.kind === "balsam")) {
+    return "berryThrow";
+  }
   // One of the swatters is a rolled newspaper; two corks pop at the finish of the bottle run.
   if (event.type === "swat-slam" && event.tool === "paper") return "swatPaper";
   if (event.type === "bottle-pop" && event.party) return "corkParty";

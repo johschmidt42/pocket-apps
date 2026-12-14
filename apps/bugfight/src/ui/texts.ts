@@ -33,7 +33,12 @@ const ENGLISH = {
   weaponNames: { lens: "Burning Glass", seeds: "Seed Spitter", dandelion: "Dandelion" },
   /** The choice of the special weapon on the setup screen. */
   special: "Special",
-  specialNames: { rocket: "Chestnut Rocket", silk: "Silk Bomb", berries: "Snowberries", balsam: "Touch-me-not" },
+  specialNames: {
+    rocket: "Chestnut Rocket",
+    silk: "Silk Bomb",
+    berries: "Snowberries",
+    balsam: "Touch-me-not",
+  },
   enemies: "Enemies",
   /** The round on the setup screen: the waves, and the settings of the round with their three steps. */
   waves: "Waves",
@@ -1641,7 +1646,7 @@ const ENGLISH = {
     spot: "A spot",
   } satisfies Record<WorkbenchItem, string>,
   itemTexts: {
-    strength: "Your stones hit harder: one more level of strength, with 25 % more damage.",
+    strength: "Your stones hit harder: one more level of strength, with 30 % more damage.",
     magazine: "Your primary weapon holds 15 % more shots.",
     blast:
       "All your special weapons get 12 % larger and 25 % stronger: more damage, or a longer time in the silk.",
@@ -1660,7 +1665,7 @@ const ENGLISH = {
     chili:
       "Each stone sets the enemy on fire: it burns on, also through its shell. A boss does not burn. Strong against shells and tough enemies.",
     resin:
-      "Each stone splashes: the enemies near the hit stick, get slower, and take 25 % more damage. A boss does not stick. Strong against crowds and divers.",
+      "Each stone splashes: the enemies near the hit stick, get slower, and take 30 % more damage. A boss does not stick. Strong against crowds and divers.",
     rocket: "Flies straight up and bursts at the first enemy: much damage in a big circle.",
     silk: "Wraps all enemies in its net for 3 seconds. They do not move and do not attack. A boss tears the silk sooner.",
     berries:
@@ -1719,8 +1724,8 @@ const ENGLISH = {
       "The fire burns even stronger, and it jumps from a burnt enemy to the next two.",
     ],
     resin: [
-      "The splash gets wider, and sticky enemies take 40 % more damage.",
-      "The splash gets even wider, and sticky enemies take 55 % more damage.",
+      "The splash gets wider, and sticky enemies take 45 % more damage.",
+      "The splash gets even wider, and sticky enemies take 60 % more damage.",
     ],
   } satisfies Record<ForkWay, [string, string]>,
   /**
@@ -1740,11 +1745,15 @@ const ENGLISH = {
     long: ["140 % damage", "160 % damage", "180 % damage"],
     refill: ["3 stones come back", "stones back: 130 % damage", "stones back: 160 % damage"],
     finale: ["1 blast stone", "2 blast stones", "3 blast stones"],
-    chili: ["fire: CH1 % damage", "fire: CH2 %, jumps to 1 enemy", "fire: CH3 %, jumps to 2 enemies"],
+    chili: [
+      "fire: 150 % damage",
+      "fire: 165 %, jumps to 1 enemy",
+      "fire: 180 %, jumps to 2 enemies",
+    ],
     resin: [
-      "sticky: 25 % more damage",
-      "sticky: 40 % more, wider splash",
-      "sticky: 55 % more, wider splash",
+      "sticky: 30 % more damage",
+      "sticky: 45 % more, wider splash",
+      "sticky: 60 % more, wider splash",
     ],
   } satisfies Record<ForkWay, [string, string, string]>,
   strengthValue: (percent: number) => `${String(percent)} % damage`,
@@ -1795,8 +1804,19 @@ const ENGLISH = {
     `Talismans: ${names.length === 0 ? "none" : names.join(", ")} (${String(names.length)} of ${String(places)} in use)`,
   /** At the second fork of the stones: the new way replaces the stones that Seven uses, but he keeps them. */
   forkKeeps: (name: string) => `Replaces your ${name}. You keep them in your gear.`,
+  /** The ways of the forks in the gear: four kinds of stones lie side by side there. The bubble has the full name. */
+  wayShortNames: {
+    pierce: "Piercing",
+    split: "Splitting",
+    double: "Double barrel",
+    long: "Long barrel",
+    refill: "Refill",
+    finale: "Finale",
+    chili: "Chili",
+    resin: "Resin",
+  } satisfies Record<ForkWay, string>,
   /** The mark of a part of the weapon in the gear with more than two ways: only one of them works at a time. */
-  onlyOne: "One at a time",
+  onlyOne: "Only one at a time",
   /** The coin between the two ways of a fork that Seven owns, and the rule for a way that he does not use. */
   swapWay: (name: string) => `Change to: ${name}`,
   oneOfTwo: (name: string) => `Only one at a time: it replaces ${name}.`,
@@ -1970,7 +1990,12 @@ const GERMAN: Texts = {
   weapon: "Waffe",
   weaponNames: { lens: "Brennglas", seeds: "Kernspucker", dandelion: "Pusteblume" },
   special: "Spezial",
-  specialNames: { rocket: "Kastanien-Rakete", silk: "Seidenbombe", berries: "Knallerbsen", balsam: "Springkraut" },
+  specialNames: {
+    rocket: "Kastanien-Rakete",
+    silk: "Seidenbombe",
+    berries: "Knallerbsen",
+    balsam: "Springkraut",
+  },
   enemies: "Gegner",
   waves: "Wellen",
   wave: "Welle",
@@ -3527,7 +3552,7 @@ const GERMAN: Texts = {
     spot: "Ein Lebenspunkt",
   },
   itemTexts: {
-    strength: "Deine Kerne treffen härter: eine Stufe mehr Stärke, mit 25 % mehr Schaden.",
+    strength: "Deine Kerne treffen härter: eine Stufe mehr Stärke, mit 30 % mehr Schaden.",
     magazine: "Deine Hauptwaffe fasst 15 % mehr Schuss.",
     blast:
       "Alle deine Spezialwaffen werden 12 % größer und 25 % stärker: mehr Schaden oder längere Zeit in der Seide.",
@@ -3546,7 +3571,7 @@ const GERMAN: Texts = {
     chili:
       "Jeder Kern setzt den Gegner in Brand: Er brennt weiter, auch durch seinen Panzer. Ein Boss brennt nicht. Stark gegen Panzer und zähe Gegner.",
     resin:
-      "Jeder Kern spritzt: Die Gegner um den Treffer kleben, werden langsam und nehmen 25 % mehr Schaden. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
+      "Jeder Kern spritzt: Die Gegner um den Treffer kleben, werden langsam und nehmen 30 % mehr Schaden. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
     rocket: "Fliegt geradeaus und platzt am ersten Gegner: viel Schaden in einem großen Kreis.",
     silk: "Wickelt alle Gegner in ihrem Netz 3 Sekunden lang ein. Sie bewegen sich nicht und greifen nicht an. Ein Boss zerreißt die Seide früher.",
     berries:
@@ -3604,8 +3629,8 @@ const GERMAN: Texts = {
       "Das Feuer brennt noch stärker und springt von einem verbrannten Gegner auf die nächsten zwei.",
     ],
     resin: [
-      "Das Harz spritzt weiter, und klebrige Gegner nehmen 40 % mehr Schaden.",
-      "Das Harz spritzt noch weiter, und klebrige Gegner nehmen 55 % mehr Schaden.",
+      "Das Harz spritzt weiter, und klebrige Gegner nehmen 45 % mehr Schaden.",
+      "Das Harz spritzt noch weiter, und klebrige Gegner nehmen 60 % mehr Schaden.",
     ],
   },
   stepNow: "Jetzt",
@@ -3625,11 +3650,15 @@ const GERMAN: Texts = {
     long: ["140 % Schaden", "160 % Schaden", "180 % Schaden"],
     refill: ["3 Kerne kommen zurück", "Kerne zurück: 130 % Schaden", "Kerne zurück: 160 % Schaden"],
     finale: ["1 Sprengkern", "2 Sprengkerne", "3 Sprengkerne"],
-    chili: ["Feuer: CH1 % Schaden", "Feuer: CH2 %, springt auf 1 Gegner", "Feuer: CH3 %, springt auf 2 Gegner"],
+    chili: [
+      "Feuer: 150 % Schaden",
+      "Feuer: 165 %, springt auf 1 Gegner",
+      "Feuer: 180 %, springt auf 2 Gegner",
+    ],
     resin: [
-      "klebrig: 25 % mehr Schaden",
-      "klebrig: 40 % mehr, spritzt weiter",
-      "klebrig: 55 % mehr, spritzt weiter",
+      "klebrig: 30 % mehr Schaden",
+      "klebrig: 45 % mehr, spritzt weiter",
+      "klebrig: 60 % mehr, spritzt weiter",
     ],
   },
   strengthValue: (percent) => `${String(percent)} % Schaden`,
@@ -3666,6 +3695,16 @@ const GERMAN: Texts = {
   wornTalismans: (names, places) =>
     `Talismane: ${names.length === 0 ? "keiner" : names.join(", ")} (${String(names.length)} von ${String(places)} im Einsatz)`,
   forkKeeps: (name) => `Ersetzt deine ${name}. Sie bleiben in deiner Ausrüstung.`,
+  wayShortNames: {
+    pierce: "Durchschlag",
+    split: "Splitter",
+    double: "Doppellauf",
+    long: "Langer Lauf",
+    refill: "Nachfüllen",
+    finale: "Finale",
+    chili: "Chili",
+    resin: "Harz",
+  },
   onlyOne: "Nur eins zur gleichen Zeit",
   swapWay: (name) => `Wechseln zu: ${name}`,
   oneOfTwo: (name) => `Nur eins zur gleichen Zeit: ersetzt ${name}.`,

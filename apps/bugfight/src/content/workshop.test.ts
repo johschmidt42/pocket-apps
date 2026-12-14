@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { NEW_PROGRESS, STOCK_OF_CHAPTER_3 } from "./campaign.ts";
-import { DRUM_FORK, NO_FORKS, STONE_FORK, WAY_PRICE, WAY_STEP_PRICES } from "./forks.ts";
+import { NEW_PROGRESS, STOCK_OF_CHAPTER_3, STOCK_OF_CHAPTER_4 } from "./campaign.ts";
+import {
+  COATING_FORK,
+  DRUM_FORK,
+  NO_FORKS,
+  STONE_FORK,
+  WAY_PRICE,
+  WAY_STEP_PRICES,
+} from "./forks.ts";
 import { TALISMAN_PRICES, TALISMANS } from "./talismans.ts";
 import { NO_UPGRADES, UPGRADE_NAMES, UPGRADES } from "./upgrades.ts";
 import {
@@ -23,7 +30,7 @@ import type { CampaignProgress } from "../schema.ts";
 const EARLY: Shop = {
   stock: {
     upgrades: { strength: 2, magazine: 1, blast: 1, charges: 0 },
-    waySteps: { core: 1, barrel: 0, drum: 0 },
+    waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0 },
     specials: ["silk"],
     specialPlaces: 1,
     talismans: ["pouch", "acorn"],
@@ -38,7 +45,7 @@ const FORK: Shop = { ...EARLY, fork: STONE_FORK };
 const LATE: Shop = {
   stock: {
     upgrades: { strength: 3, magazine: 2, blast: 2, charges: 1 },
-    waySteps: { core: 2, barrel: 1, drum: 0 },
+    waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0 },
     specials: ["silk"],
     specialPlaces: 2,
     talismans: ["amber"],
@@ -62,7 +69,7 @@ describe("the talismans of a workshop", () => {
   it("are a random hand of the ones that Seven does not own, and each one comes only once", () => {
     const owner = progressWith({ talismans: { owned: ["pouch", "horn"], worn: [], places: 2 } });
     expect(dealTalismans(owner, 2, always(0))).toEqual(["acorn", "amber"]);
-    expect(dealTalismans(owner, 2, always(0.99))).toEqual(["nettle", "maple"]);
+    expect(dealTalismans(owner, 2, always(0.99))).toEqual(["airbell", "pearl"]);
     expect(dealTalismans(owner, 0, always(0))).toEqual([]);
     const collector = progressWith({
       talismans: { owned: TALISMANS.filter((one) => one !== "wing"), worn: [], places: 2 },
@@ -110,12 +117,12 @@ describe("the offers of a workshop", () => {
     expect(stateOf(EARLY, some, "strength")).toEqual({ kind: "most" });
     expect(stateOf(LATE, some, "strength")).toMatchObject({ kind: "price", price: 300 });
     expect(stateOf(LATE, some, "magazine")).toEqual({ kind: "most" });
-    const full = progressWith({ upgrades: { strength: 4, magazine: 3, blast: 3, charges: 2 } });
+    const full = progressWith({ upgrades: { strength: 5, magazine: 4, blast: 3, charges: 2 } });
     for (const name of UPGRADE_NAMES) {
       expect(stateOf(LATE, full, name)).toEqual({ kind: "all" });
     }
     const strength = offersIn(EARLY, some).find(({ item }) => item === "strength");
-    expect(strength?.steps).toEqual({ has: 2, here: 2, all: 4 });
+    expect(strength?.steps).toEqual({ has: 2, here: 2, all: 5 });
   });
 
   it("are only spots in the tutorial", () => {
@@ -292,5 +299,65 @@ describe("the workshops of chapter 3", () => {
     expect(worn).toMatchObject({ pollen: 0, talismans: { places: 3 } });
     expect(stateOf(shopOf(plan, worn), worn, "talisman-place")).toEqual({ kind: "all" });
     expect(stateOf(LATE, worn, "talisman-place")).toBeUndefined();
+  });
+});
+
+describe("the workshops of chapter 4", () => {
+  const plan = { stock: STOCK_OF_CHAPTER_4, fork: COATING_FORK };
+  const PIERCER = progressWith({
+    pollen: 0,
+    shelf: ["lotus", "airbell"],
+    forks: { core: "pierce", barrel: "double", drum: "refill" },
+    ways: { pierce: 3, double: 2, refill: 1 },
+    upgrades: { strength: 4, magazine: 3, blast: 2, charges: 1 },
+  });
+  const itemsFor = (progress: CampaignProgress) =>
+    offersIn(shopOf(plan, progress), progress).map(({ item }) => item);
+
+  it("have a second fork of the stones: the new way replaces the old one, which stays in his gear", () => {
+    const shop = shopOf(plan, PIERCER);
+    expect(openForkIn(shop, PIERCER)).toBe(COATING_FORK);
+    const chosen = progressAfterBuy(shop, PIERCER, "chili");
+    expect(chosen).toMatchObject({
+      forks: { core: "chili", barrel: "double", drum: "refill" },
+      ways: { pierce: 3, chili: 1, double: 2, refill: 1 },
+      pollen: 0,
+    });
+    expect(openForkIn(shop, chosen)).toBeNull();
+  });
+
+  it("keep the fork passed when he goes back to his piercing stones", () => {
+    const back = progressWith({
+      ...PIERCER,
+      ways: { ...PIERCER.ways, chili: 1 },
+    });
+    expect(back.forks.core).toBe("pierce");
+    expect(openForkIn(shopOf(plan, back), back)).toBeNull();
+    // The bench sells both ways of the second fork, and nothing of the first one.
+    expect(stateOf(shopOf(plan, back), back, "chili")).toEqual({ kind: "most" });
+    expect(stateOf(shopOf(plan, back), back, "resin")).toMatchObject({ price: WAY_PRICE });
+    expect(itemsFor(back)).not.toContain("pierce");
+    expect(itemsFor(back)).not.toContain("split");
+  });
+
+  it("sell one more step of the strength, the magazine, the barrel and the drum, and the touch-me-not", () => {
+    const rich = progressWith({ ...PIERCER, pollen: 2000, ways: { ...PIERCER.ways, resin: 1 } });
+    const shop = shopOf(plan, rich);
+    expect(stateOf(shop, rich, "strength")).toMatchObject({ price: 500 });
+    expect(stateOf(shop, rich, "magazine")).toMatchObject({ price: 450 });
+    expect(stateOf(shop, rich, "double")).toMatchObject({ price: WAY_STEP_PRICES[1] });
+    expect(stateOf(shop, rich, "refill")).toMatchObject({ price: WAY_STEP_PRICES[0] });
+    expect(stateOf(shop, rich, "airbell")).toMatchObject({ price: TALISMAN_PRICES.airbell });
+    const armed = progressAfterBuy(shop, rich, "balsam");
+    expect(armed).toMatchObject({ pollen: 1880, specials: { worn: ["balsam"] } });
+    const strong = progressAfterBuy(shop, armed, "strength");
+    expect(stateOf(shop, strong, "strength")).toEqual({ kind: "all" });
+  });
+
+  it("have no chili and no resin stones before the second fork", () => {
+    const early = shopOf({ stock: STOCK_OF_CHAPTER_3 }, PIERCER);
+    const items = offersIn(early, PIERCER).map(({ item }) => item);
+    expect(items).toContain("split");
+    expect(items).not.toContain("chili");
   });
 });

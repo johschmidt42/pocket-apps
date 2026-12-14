@@ -1,11 +1,18 @@
-import { NO_FORKS, WAY_PRICE } from "../content/forks.ts";
+import { COATING_FORK, NO_FORKS, WAY_PRICE } from "../content/forks.ts";
 import { TALISMAN } from "../content/talismans.ts";
 import userEvent from "@testing-library/user-event";
 import { LEAST_SPOTS, NO_UPGRADES, spotPrice, UPGRADES } from "../content/upgrades.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
-import { LEVEL_IDS, NEW_PROGRESS, progressBefore } from "../content/campaign.ts";
+import {
+  CAMPAIGN_LEVELS,
+  LEVEL_IDS,
+  NEW_PROGRESS,
+  progressBefore,
+  STOCK_OF_CHAPTER_4,
+} from "../content/campaign.ts";
 import { NO_DAMAGE_BONUS } from "../content/tuning.ts";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { openForkIn } from "../content/workshop.ts";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { SceneName } from "../content/scenes.ts";
 import type { Part } from "../models/model.ts";
 import type { Moment, View } from "../render/view.ts";
@@ -1388,6 +1395,53 @@ describe("the campaign", () => {
     expect([player.special, ...player.spareSpecials.map(({ kind }) => kind)]).toContain("berries");
   });
 
+  it("takes the second fork of the stones: he flies on with it, and changes back on the map, also after a reload", async () => {
+    // The workshop of chapter 3 gets the stock of chapter 4 for this test.
+    const { level } = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "drum-workshop")!;
+    const before = { ...level };
+    Object.assign(level, { stock: STOCK_OF_CHAPTER_4, fork: COATING_FORK });
+    onTestFinished(() => void Object.assign(level, before));
+    const { game, state } = setup(
+      {},
+      {
+        ...progressBefore("drum-workshop"),
+        pollen: 0,
+        forks: { core: "pierce", barrel: "double", drum: "refill" },
+        ways: { pierce: 3, double: 2, refill: 1 },
+      },
+    );
+    await openWorkshop(game);
+    game.buy("chili");
+    const chosen = {
+      pollen: 0,
+      forks: { core: "chili", barrel: "double", drum: "refill" },
+      ways: { pierce: 3, chili: 1, double: 2, refill: 1 },
+    };
+    expect(game.info().progress).toMatchObject(chosen);
+    // A reload before "Continue": the choice counts, and the fork does not open again.
+    const reload = (): CampaignProgress =>
+      schema.validate.parse(
+        JSON.parse(JSON.stringify({ ...schema.initial(), campaign: game.info().progress })),
+      ).campaign;
+    expect(reload()).toMatchObject(chosen);
+    expect(openForkIn({ fork: COATING_FORK }, reload())).toBeNull();
+    game.leaveWorkshop();
+    game.start();
+    await untilTick(state, 1);
+    expect(state().player).toMatchObject({ core: "chili", coreStep: 1, barrelStep: 2 });
+
+    // On the map after a reload, he goes back to his piercing stones for free. They have all their steps.
+    const second = setup({}, reload());
+    second.game.openCampaign();
+    second.game.openGear();
+    second.game.wear("pierce");
+    expect(second.game.info().progress).toMatchObject({ ...chosen, forks: { core: "pierce" } });
+    second.game.back();
+    second.game.start();
+    await untilTick(second.state, 1);
+    expect(second.state().player).toMatchObject({ core: "pierce", coreStep: 3 });
+  });
+
   it("starts a test of the drums with their way and their step", () => {
     const options = readOptions("?campaign=stag-beetle&drum=finale&steps=3&special=berries");
     const { game } = setup(options);
@@ -1859,7 +1913,13 @@ describe("the campaign", () => {
     const tutorial = ["first-wings", "toolbox", "rain", "workshop", "mini-boss"];
     const { game, state } = setup(
       {},
-      { ...NEW_PROGRESS, cleared: tutorial, pollen: 10, forks: { ...NO_FORKS, core: "pierce" } },
+      {
+        ...NEW_PROGRESS,
+        cleared: tutorial,
+        pollen: 10,
+        forks: { ...NO_FORKS, core: "pierce" },
+        ways: { pierce: 1 },
+      },
     );
     game.openCampaign();
     expect(game.info().level?.id).toBe("fork-workshop");

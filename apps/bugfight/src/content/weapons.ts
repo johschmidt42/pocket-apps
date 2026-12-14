@@ -222,12 +222,15 @@ export const SEED_SHOOTER = {
    *
    * The fork of chapter 4 (2026-12-14), each way with 3 steps: `burn` grows with each step. From the step 2 on, the fire
    * jumps from an enemy that dies in it to the nearest `jumps` enemies in `jumpReach`, with `jumpBurn` times the damage of
-   * the stone.
+   * the stone. Measured with the bot (2026-12-14): the seven levels of chapter 3, all enemies 1.4 times as tough, fire
+   * power 5, four games each; the seconds of all levels, with the double and the long barrel. The piercing stones with
+   * their step 3: 1513 and 1585 s; chili with its first step: 1616 and 1711 s, with its step 3: 1243 and 1346 s. It loses
+   * as few spots. Thus the first step is a real choice, and the next ones are worth their pollen.
    */
   chili: {
-    damage: 0.8,
-    burn: [1, 1.4, 1.8],
-    seconds: 2,
+    damage: 1.2,
+    burn: [1.5, 1.65, 1.8],
+    seconds: 1.5,
     pulsesPerSecond: 4,
     jumps: [0, 1, 2],
     jumpReach: 210,
@@ -240,15 +243,18 @@ export const SEED_SHOOTER = {
    * chili stone kills bosses faster, the resin stone keeps Seven alive in the waves.
    *
    * The fork of chapter 4 (2026-12-14), each way with 3 steps: the stone splashes, and each enemy in `splash` sticks too,
-   * but only for `splashSeconds`. A sticky enemy takes `more` times the damage of a stone.
+   * but only for `splashSeconds`. A sticky enemy takes `more` times the damage of a stone. The same games as for the
+   * chili stone: 1489 and 1702 s with the first step, 1402 and 1543 s with the step 3, and fewer lost spots than the
+   * piercing stones (11.8 and 22.0 against 20.0 and 18.3). A stone hits a boss with the
+   * plain damage.
    */
   resin: {
-    damage: 1,
+    damage: 1.2,
     seconds: 1.5,
     slow: 0.35,
-    splash: [70, 95, 120],
+    splash: [95, 115, 135],
     splashSeconds: 0.9,
-    more: [1.2, 1.35, 1.5],
+    more: [1.3, 1.45, 1.6],
   },
 };
 

@@ -211,12 +211,12 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
 }
 
 /**
- * The damage of a stone on an enemy. A boss does not burn: a chili stone hits it with the full damage of a plain stone.
+ * The damage of a stone on an enemy. A boss does not burn and does not stick: a chili or a resin stone hits it as a plain one.
  * An enemy in resin takes more.
  */
 function strikeOf(state: GameState, seed: Seed, enemy: Enemy): number {
-  return seed.kind === "chili" && isBossKind(enemy.kind)
-    ? seed.damage / SEED_SHOOTER.chili.damage
+  return (seed.kind === "chili" || seed.kind === "resin") && isBossKind(enemy.kind)
+    ? seed.damage / SEED_SHOOTER[seed.kind].damage
     : seed.damage * stickyFactor(state, enemy);
 }
 

@@ -7,7 +7,6 @@ import {
   NO_FORKS,
   BARREL_FORK,
   DRUM_FORK,
-  FORKS,
   STONE_FORK,
   withWay,
   type Fork,
@@ -1295,6 +1294,13 @@ function withOwnWay(progress: CampaignProgress, way: ForkWay): CampaignProgress 
   };
 }
 
+/** The first way of each fork in the workshops of these levels, in their order. */
+function firstWays(levels: readonly CampaignLevel[]): ForkWay[] {
+  return levels.flatMap((level) =>
+    level.kind === "workshop" && level.fork !== undefined ? [level.fork.ways[0]] : [],
+  );
+}
+
 /**
  * The progress of a player who won all levels before this level, with no pollen: for tests of a later level. From the
  * parts before its part, he has all upgrades. In the part of the level, he has bought nothing. He has the first way of each
@@ -1308,9 +1314,7 @@ export function progressBefore(id: LevelId): CampaignProgress {
   const part = CAMPAIGN_LEVELS[index]?.part;
   const before = CAMPAIGN_LEVELS.slice(0, index);
   const past = before.filter((entry) => entry.part !== part).map(({ level }) => level);
-  const ways = before.flatMap(({ level }) =>
-    level.kind === "workshop" && level.fork !== undefined ? [level.fork.ways[0]] : [],
-  );
+  const ways = firstWays(before.map(({ level }) => level));
   return ways.reduce<CampaignProgress>(withOwnWay, {
     ...NEW_PROGRESS,
     cleared: before.map(({ level }) => level.id),
@@ -1320,7 +1324,7 @@ export function progressBefore(id: LevelId): CampaignProgress {
 
 /**
  * The progress of a player who won all levels (`?campaign=all`): for tests of the whole map. The workshops are closed
- * then, so he has all their upgrades, and a way of the first fork.
+ * then, so he has all their upgrades, and the first way of each fork.
  */
 export function progressOfAll(): CampaignProgress {
   const all: CampaignProgress = {
@@ -1335,7 +1339,10 @@ export function progressOfAll(): CampaignProgress {
     ),
     upgrades: upgradesSoldIn(CAMPAIGN_LEVELS.map(({ level }) => level)),
   };
-  return FORKS.reduce((progress, fork) => withOwnWay(progress, fork.ways[0]), all);
+  return firstWays(CAMPAIGN_LEVELS.map(({ level }) => level)).reduce<CampaignProgress>(
+    withOwnWay,
+    all,
+  );
 }
 
 /** The next level to play: the first level that the player has not won. Null after the last level. */

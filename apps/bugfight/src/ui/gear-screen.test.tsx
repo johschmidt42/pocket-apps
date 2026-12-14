@@ -4,6 +4,7 @@ import { expect, it, vi } from "vitest";
 import { NEW_PROGRESS } from "../content/campaign.ts";
 import { NO_FORKS } from "../content/forks.ts";
 import { TALISMANS } from "../content/talismans.ts";
+import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { GearScreen } from "./gear-screen.tsx";
 
@@ -93,4 +94,23 @@ it("takes off a talisman that Seven wears with a click, and shows his special we
     .click(screen.getByRole("button", { name: "Dragonfly wing: In use. Take it off" }));
   expect(onWear).toHaveBeenCalledExactlyOnceWith("wing");
   expect(screen.getByRole("img", { name: "Special weapon: Chestnut Rocket" })).toBeInTheDocument();
+});
+
+it("shows four kinds of stones in one row of which only one works: a click on another one uses it", async () => {
+  const { onWear } = gear({
+    ...PROGRESS,
+    ways: { pierce: 3, split: 1, chili: 2, resin: 1, double: 1 },
+    forks: { ...NO_FORKS, core: "chili", barrel: "double" },
+    specials: { owned: [...SPECIAL_WEAPONS], worn: ["balsam"], places: 1 },
+  });
+  expect(screen.getByText("Only one at a time")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Chili stones: In use" })).toBeInTheDocument();
+  // No coin changes between more than two of them.
+  expect(screen.queryByRole("button", { name: /^Change to:/ })).not.toBeInTheDocument();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: /^Piercing stones: .* Use it$/ }));
+  expect(onWear).toHaveBeenCalledExactlyOnceWith("pierce");
+  await user.hover(screen.getByRole("button", { name: "Chili stones: In use" }));
+  expect(screen.getByText(/jumps from a burnt enemy to the next one/)).toBeVisible();
+  expect(screen.getByRole("button", { name: "Touch-me-not: In use" })).toBeInTheDocument();
 });

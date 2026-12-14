@@ -1,3 +1,4 @@
+import { isOneOf } from "@pocket-apps/core/one-of";
 import { z } from "zod";
 import { SEED_BARRELS, SEED_CORES, SEED_DRUMS } from "./weapons.ts";
 
@@ -46,8 +47,7 @@ export const DRUM_FORK = { id: "drum", part: "drum", ways: ["refill", "finale"] 
  * ones) or a resin stone (it sticks: divers, rammers and crowds).
  */
 export const COATING_FORK = { id: "coating", part: "core", ways: ["chili", "resin"] } as const;
-export type Fork =
-  typeof STONE_FORK | typeof BARREL_FORK | typeof DRUM_FORK | typeof COATING_FORK;
+export type Fork = typeof STONE_FORK | typeof BARREL_FORK | typeof DRUM_FORK | typeof COATING_FORK;
 /** The name of a fork. Two forks can have the same part. */
 export type ForkId = Fork["id"];
 
@@ -119,6 +119,11 @@ const FORK_OF: Record<ForkWay, Fork> = {
   chili: COATING_FORK,
   resin: COATING_FORK,
 };
+
+/** True for a way of this part of the weapon, of whichever fork. */
+export function isWayOfPart(item: string, part: Fork["part"]): item is ForkWay {
+  return isOneOf(FORK_WAYS, item) && FORK_OF[item].part === part;
+}
 
 /** The fork of a way. */
 export function forkOf(way: ForkWay): Fork {

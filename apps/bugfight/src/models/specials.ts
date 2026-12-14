@@ -246,7 +246,11 @@ function ripePod(name: string, at: Vec3, turn: Vec3, size: number): Part {
         name: `${name}-rib-${String(index)}`,
         at: [Math.sin(lean) * size * 0.4, 0, Math.cos(lean) * size * 0.4],
         turn: [0, 0, -lean * 0.12],
-        shape: { kind: "capsule", radius: size * 0.05, length: size * (1.25 - Math.abs(lean) * 0.5) },
+        shape: {
+          kind: "capsule",
+          radius: size * 0.05,
+          length: size * (1.25 - Math.abs(lean) * 0.5),
+        },
         color: "#e3f29a",
         outline: false,
       })),

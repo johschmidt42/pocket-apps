@@ -72,7 +72,7 @@ export function GearScreen({
             <BenchThing
               key={item}
               place={place}
-              name={name}
+              name={isOneOf(FORK_WAYS, item) ? texts.wayShortNames[item] : name}
               label={used ? label : texts.wearItem(name, textOf(item))}
               look={used ? "worn" : "open"}
               onPick={
@@ -95,10 +95,10 @@ export function GearScreen({
         })}
       </ul>
       <WayCoins items={items} layout="gear" progress={progress} onWear={onWear} />
-      <div className="absolute top-[43.2%] right-[1.6%]">
+      <div className="absolute top-[38%] right-[1.6%]">
         <WornGear progress={progress} named={false} />
       </div>
-      <div className="absolute bottom-[2cqw] left-[38%] -translate-x-1/2">
+      <div className="absolute bottom-[0.7cqw] left-[19.5%] -translate-x-1/2">
         <ActionButton main sound="uiBack" onClick={onBack}>
           {texts.back}
         </ActionButton>

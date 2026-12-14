@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { NEW_PROGRESS, STOCK_OF_CHAPTER_3, type WorkshopGreeting } from "../content/campaign.ts";
+import {
+  NEW_PROGRESS,
+  STOCK_OF_CHAPTER_3,
+  STOCK_OF_CHAPTER_4,
+  type WorkshopGreeting,
+} from "../content/campaign.ts";
 import { NO_FORKS, STONE_FORK, WAY_PRICE } from "../content/forks.ts";
 import { NO_UPGRADES } from "../content/upgrades.ts";
 import { ONLY_SPOTS, shopOf, type Shop, type Stock } from "../content/workshop.ts";
@@ -10,7 +15,7 @@ import { WorkshopScreen } from "./workshop-screen.tsx";
 
 const STOCK: Stock = {
   upgrades: { strength: 2, magazine: 1, blast: 1, charges: 0 },
-  waySteps: { core: 1, barrel: 0, drum: 0 },
+  waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0 },
   specials: ["silk"],
   specialPlaces: 1,
   talismans: ["pouch", "acorn"],
@@ -82,7 +87,7 @@ it("shows the things on the workbench with their prices; a click on one buys it,
   const user = userEvent.setup();
   await user.click(
     screen.getByRole("button", {
-      name: "Bigger magazine: Step 0 of 3. Now: 24 shots. Next step: 28 shots. Buy for 150 pollen",
+      name: "Bigger magazine: Step 0 of 4. Now: 24 shots. Next step: 28 shots. Buy for 150 pollen",
     }),
   );
   expect(calls.onBuy).toHaveBeenCalledWith("magazine");
@@ -121,7 +126,7 @@ it("names the pollen that Seven lacks for a thing, and a click on it buys nothin
 it("tells a thing at the end of this chapter from a thing that Seven has in full", () => {
   workshop({
     progress: {
-      upgrades: { strength: 2, magazine: 3, blast: 0, charges: 0 },
+      upgrades: { strength: 2, magazine: 4, blast: 0, charges: 0 },
       talismans: { owned: ["pouch"], worn: ["pouch"], places: 1 },
     },
   });
@@ -249,11 +254,11 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
       ways: { pierce: 1 },
       forks: { ...NO_FORKS, core: "pierce" },
     },
-    shop: { stock: { ...STOCK, waySteps: { core: 3, barrel: 1, drum: 0 } } },
+    shop: { stock: { ...STOCK, waySteps: { stones: 3, barrel: 1, drum: 0, coating: 0 } } },
   });
   expect(
     screen.getByRole("button", {
-      name: `Splitting stones: Step 0 of 3. Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms. Only one of the two at a time: it replaces Piercing stones. Buy for ${String(WAY_PRICE)} pollen`,
+      name: `Splitting stones: Step 0 of 3. Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms. Only one at a time: it replaces Piercing stones. Buy for ${String(WAY_PRICE)} pollen`,
     }),
   ).toHaveAttribute("aria-disabled", "false");
   expect(
@@ -272,7 +277,7 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
 it("says what the own step of a way does when this chapter sells no more steps", async () => {
   workshop({
     progress: { ways: { split: 2 }, forks: { ...NO_FORKS, core: "split" } },
-    shop: { stock: { ...STOCK, waySteps: { core: 2, barrel: 0, drum: 0 } } },
+    shop: { stock: { ...STOCK, waySteps: { stones: 2, barrel: 0, drum: 0, coating: 0 } } },
   });
   await userEvent
     .setup()
@@ -337,4 +342,26 @@ it("shows the special weapon that Seven uses next to his talismans, and what the
   expect(power()).toHaveAccessibleName(/Now: 125 % damage, circles 112 %\./);
   await user.hover(screen.getByRole("button", { name: /^Extra charge/ }));
   expect(screen.getByText("4 charges in each level")).toBeVisible();
+});
+
+it("sells the second fork of the stones in chapter 4: the new stones replace the ones of the first fork", async () => {
+  const { calls } = workshop({
+    progress: {
+      pollen: 600,
+      ways: { pierce: 3, resin: 1, double: 2 },
+      forks: { core: "pierce", barrel: "double", drum: "refill" },
+      upgrades: { strength: 4, magazine: 3, blast: 0, charges: 0 },
+    },
+    shop: { stock: { ...STOCK_OF_CHAPTER_4, talismans: ["lotus", "pearl"] } },
+  });
+  expect(screen.queryByRole("button", { name: /^Piercing stones/ })).not.toBeInTheDocument();
+  const user = userEvent.setup();
+  await user.hover(screen.getByRole("button", { name: /^Chili stones: Step 0 of 3\./ }));
+  expect(screen.getByText(/Only one at a time: it replaces Piercing stones\./)).toBeVisible();
+  await user.click(screen.getByRole("button", { name: /^Touch-me-not: .* Buy for 120 pollen$/ }));
+  await user.click(screen.getByRole("button", { name: /^River pearl: .* Buy for 180 pollen$/ }));
+  await user.click(
+    screen.getByRole("button", { name: /^More strength: Step 4 of 5\. .* Buy for 500 pollen$/ }),
+  );
+  expect(calls.onBuy.mock.calls).toEqual([["balsam"], ["pearl"], ["strength"]]);
 });

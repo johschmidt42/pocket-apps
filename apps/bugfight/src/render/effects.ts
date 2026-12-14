@@ -28,6 +28,7 @@ import { WATER_DROPS } from "./water-view.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
 import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
+import { isShopEvent, shopEffects } from "./shop-effects.ts";
 import { createGuestTrails, guestEffects, isGuestEvent } from "./guest-effects.ts";
 import { ambushEffects, isAmbushEvent } from "./ambush-effects.ts";
 import { EGG_SPLAT, flyEffects, GREEN_SPLASH, isFlyEvent } from "./fly-effects.ts";
@@ -1108,6 +1109,11 @@ export function createEffects(seed: number): Effects {
         }
         if (isPicnicEvent(event)) {
           trauma = Math.max(trauma, picnicEffects(event, particles));
+          continue;
+        }
+        if (isShopEvent(event)) {
+          const muzzle = { x: player.x, y: player.y + MUZZLE_Y };
+          trauma = Math.max(trauma, shopEffects(event, particles, muzzle));
           continue;
         }
         if (isSwimmerEvent(event)) {
