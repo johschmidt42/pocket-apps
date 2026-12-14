@@ -319,6 +319,8 @@ const LASTING = [
   "musicAutumn",
   "musicGreenhouse",
   "musicCellar",
+  "musicCellarCoal",
+  "musicCellarVault",
   "musicAntnest",
   "musicAntnestDeep",
   "musicAntnestAlarm",
@@ -425,6 +427,7 @@ const FIGHT_VARIATIONS: Partial<Record<SceneName, readonly SoundName[]>> = {
   forest: ["musicForestDeep", "musicForestWild"],
   picnic: ["musicPicnicDusk", "musicPicnicWasps"],
   pond: ["musicPondStorm", "musicPondNight"],
+  cellar: ["musicCellarCoal", "musicCellarVault"],
 };
 
 /** The piece of the fight at a place, in this variation. */

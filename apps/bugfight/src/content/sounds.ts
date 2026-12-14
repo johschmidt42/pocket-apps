@@ -551,6 +551,8 @@ export const SOUND_NAMES = [
   "musicAutumn",
   "musicGreenhouse",
   "musicCellar",
+  "musicCellarCoal",
+  "musicCellarVault",
   "musicAntnest",
   "musicAntnestDeep",
   "musicAntnestAlarm",
@@ -1325,6 +1327,8 @@ export const SOUNDS = {
   musicAutumn: music("loop-musicAutumn-2", 48.029, 0.2), // -34 integrated
   musicGreenhouse: music("loop-musicGreenhouse-1", 48.082, 0.16), // -34 integrated
   musicCellar: music("loop-musicCellarDark-1", 48.029, 0.24), // -34 integrated (darker: it should sound a little threatening)
+  musicCellarCoal: music("loop-musicCellarCoal-2", 48.082, 0.21), // -34 integrated
+  musicCellarVault: music("loop-musicCellarVault-2", 48.082, 0.14), // -34 integrated
   musicAntnest: music("loop-musicAntnestDark-1", 48.082, 0.21), // -34 integrated (darker: it should sound a little threatening)
   // The variations after the workshops of the chapter (see `FIGHT_VARIATIONS`): the same tempo, other instruments.
   musicAntnestDeep: music("loop-musicAntnestDeep-2", 48.082, 0.18), // -34 integrated
