@@ -306,6 +306,7 @@ import { DIVING_BEETLE, WATER_SCORPION } from "../content/ambush.ts";
 import {
   addCellarSpiders,
   firstSilk,
+  isWhirling,
   moveCellarSpider,
   spiderDamage,
   startleSpider,
@@ -1322,7 +1323,8 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     damage: spiderDamage,
     // High up on its thread, it is over Seven.
     harmless: (spider) => spider.state === "lowering",
-    botIgnores: (spider) => spider.state === "whirling",
+    // The bot aims at it again before the whirl ends: it waits for its breath, and does not fly to the next one.
+    botIgnores: isWhirling,
     botWeapon: () => "primary",
   },
   // The millipedes (see `millipedes.ts`): each segment is an enemy, and the head moves them all.

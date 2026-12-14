@@ -160,6 +160,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "whirligig-throw": "whirligigThrow",
   "whirligig-dive": "whirligigDive",
   "strider-tap": "striderTap",
+  spout: "spout",
   // The cellar spider whirls, a stone flies off with a ping, its loops and its rope.
   "whirl-start": "cutterFan",
   "whirl-ping": "bottleClink",
@@ -172,7 +173,6 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "millipede-roll": "guardRoll",
   "millipede-spray": "acidDrip",
   "millipede-falls": "branchBreak",
-  spout: "spout",
   // The dancers of the pond.
   "damselfly-dodge": "damselflyDodge",
   "mayfly-moult": "mayflyMoult",

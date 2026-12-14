@@ -378,3 +378,8 @@ export function whirlOff(state: GameState, events: SimEvent[]): void {
     }
   }
 }
+
+/** True in the first half of its whirl: a stone that starts now comes too early. */
+export function isWhirling(spider: CellarSpider): boolean {
+  return spider.state === "whirling" && spider.stateTicks < ticksOf(whirl.seconds) / 2;
+}
