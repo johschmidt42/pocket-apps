@@ -147,6 +147,22 @@ export type SimEvent =
   | { type: "cuckoo-strike"; x: number; y: number }
   /** The ball of a cuckoo wasp opens here: the wasp is dizzy. */
   | { type: "cuckoo-open"; x: number; y: number }
+  /** The grass stems at the sides tremble: they are the legs of the harvestman. Here its body comes down. */
+  | { type: "harvestman-wake"; x: number; y: number }
+  /** A foot of the harvestman comes down here in a step. */
+  | { type: "harvestman-step"; x: number; y: number }
+  /** A foot of the harvestman stamps down here, at the place of Seven. */
+  | { type: "harvestman-stamp"; x: number; y: number }
+  /** A leg of the harvestman starts to sweep across the field from here. */
+  | { type: "harvestman-sweep"; x: number; y: number }
+  /** The body of the harvestman drops to the ground here. */
+  | { type: "harvestman-plunge"; x: number; y: number }
+  /** The stink glands of the harvestman squirt. */
+  | { type: "harvestman-squirt"; x: number; y: number }
+  /** A leg of the harvestman breaks off: its foot was here. */
+  | { type: "harvestman-break"; x: number; y: number }
+  /** A lost leg of the harvestman jerks on the ground. */
+  | { type: "harvestman-twitch"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */

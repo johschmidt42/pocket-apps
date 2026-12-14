@@ -95,6 +95,15 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     closing: "jawOpen",
     dizzy: "cutterDizzy",
   },
+  // The harvestman: its feet, its drops and its stink are events.
+  harvestman: {
+    entering: "bossIntro",
+    sweeping: "laneWarn",
+    hunting: "bossRear",
+    springing: "bossLeap",
+    sitting: "cutterDizzy",
+    swelling: "stinkCharge",
+  },
   // The stag beetle: most of his moments are events. A lane of his flight has the warning of a lane.
   stagbeetle: {
     entering: "bossIntro",

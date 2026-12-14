@@ -298,6 +298,28 @@ import {
 } from "./centipede.ts";
 import { addCentipedeSegments, breakSegments, moveCentipedeSegment } from "./centipede-body.ts";
 import {
+  addHarvestman,
+  botIgnoresHarvestman,
+  harvestmanDamage,
+  harvestmanDied,
+  harvestmanReach,
+  hurtHarvestman,
+  isHarvestmanCalm,
+  isHarvestmanHarmless,
+  isHarvestmanHidden,
+  moveHarvestman,
+} from "./harvestman.ts";
+import {
+  addHarvestmanFeet,
+  clearFeet,
+  footDamage,
+  footReach,
+  hurtFoot,
+  isFootHarmless,
+  isFootHidden,
+  moveHarvestmanFoot,
+} from "./harvestman-feet.ts";
+import {
   addStagBeetle,
   botIgnoresStag,
   hurtStagBeetle,
@@ -1201,6 +1223,47 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     gasProof: () => true,
     silkProof: () => true,
     harmless: (segment) => segment.state === "calm",
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // The second mini boss of chapter 3 (see `harvestman.ts`): its body, high over the field. It hurts Seven only when it
+  // drops.
+  harvestman: {
+    ...PLAIN,
+    add: addHarvestman,
+    move: moveHarvestman,
+    hidden: isHarvestmanHidden,
+    damage: (boss, _by, damage) => harvestmanDamage(boss, damage),
+    gasProof: isHarvestmanCalm,
+    silkProof: isHarvestmanCalm,
+    harmless: isHarvestmanHarmless,
+    bodyRadius: harvestmanReach,
+    onHurt: hurtHarvestman,
+    onDeath: harvestmanDied,
+    lootless: true,
+    botIgnores: botIgnoresHarvestman,
+    botWeapon: () => "own",
+  },
+  // Its feet (see `harvestman-feet.ts`): a hit counts for its life. A lost leg twitches on the ground.
+  harvestmanfoot: {
+    ...PLAIN,
+    add: addHarvestmanFeet,
+    move: (state, foot) => {
+      moveHarvestmanFoot(state, foot);
+    },
+    startAttacks: (state, feet, _group, events) => {
+      clearFeet(state, feet, events);
+    },
+    hidden: isFootHidden,
+    damage: (foot, _by, damage) => footDamage(foot, damage),
+    sparks: (foot) => foot.state === "calm",
+    onHurt: hurtFoot,
+    gasProof: (foot) => foot.state === "calm",
+    silkProof: () => true,
+    harmless: isFootHarmless,
+    bodyRadius: footReach,
+    moreBodies: (foot) => foot.line.map((part) => ({ ...part, radius: part.radius / 0.8 })),
     lootless: true,
     botIgnores: () => true,
     botWeapon: () => "own",

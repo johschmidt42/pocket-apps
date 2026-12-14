@@ -24,6 +24,7 @@ import type { FruitflyGroup, GreenbottleGroup, HouseflyGroup } from "./flies.ts"
 import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
+import { HARVESTMAN, type HarvestmanFootGroup, type HarvestmanGroup } from "./harvestman.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
   BULLET_ANT,
@@ -140,6 +141,9 @@ export type Wave = {
   /** The giant centipede: a mini boss of chapter 2 (see `content/centipede.ts`), and the segments of its body. */
   centipede?: CentipedeGroup;
   centipedeSegments?: CentipedeSegmentGroup;
+  /** The harvestman: a mini boss of chapter 3 (see `content/harvestman.ts`), and its eight feet. */
+  harvestman?: HarvestmanGroup;
+  harvestmanFeet?: HarvestmanFootGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -224,6 +228,8 @@ export const GROUP_OF = {
   stagbranch: "stagBranches",
   centipede: "centipede",
   centipedesegment: "centipedeSegments",
+  harvestman: "harvestman",
+  harvestmanfoot: "harvestmanFeet",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -654,6 +660,7 @@ export const BOSS_CHOICES = [
   "bulletant",
   "antqueen",
   "centipede",
+  "harvestman",
   "stagbeetle",
 ] as const;
 
@@ -674,6 +681,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   bulletant: ["bulletant"],
   antqueen: ["antqueen"],
   centipede: ["centipede"],
+  harvestman: ["harvestman"],
   stagbeetle: ["stagbeetle"],
 };
 
@@ -695,6 +703,8 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   antqueen: { antQueen: { top: 180 }, soldiers: { count: 0 }, bearers: { count: 4 } },
   // Its body comes with its head.
   centipede: { centipede: { top: 165 }, centipedeSegments: { count: CENTIPEDE.body.most } },
+  // Its feet come with its body.
+  harvestman: { harvestman: { top: 205 }, harvestmanFeet: { count: 8 } },
   // His pieces of bark come only when he throws them, and the rose chafers from phase 2.
   stagbeetle: {
     stagBeetle: { top: 210 },
@@ -713,5 +723,6 @@ export const BOSS_INFO: {
   bulletant: BULLET_ANT,
   antqueen: ANT_QUEEN,
   centipede: CENTIPEDE,
+  harvestman: HARVESTMAN,
   stagbeetle: STAG_BEETLE,
 };

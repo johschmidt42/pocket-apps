@@ -8,6 +8,7 @@ import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
 import { fightCentipede } from "./bot-centipede.ts";
 import { dodgeSwarms } from "./bot-flies.ts";
+import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightStag } from "./bot-stag.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
@@ -236,6 +237,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The giant centipede: out of its ring, off its way and its body, under its head.
     const fromCentipede = fightCentipede(state);
     if (fromCentipede !== undefined) ({ x: wantX, y: wantY } = fromCentipede);
+
+    // The harvestman: off the marks of its feet, out of the band of its sweep, under its body.
+    const fromHarvestman = fightHarvestman(state);
+    if (fromHarvestman !== undefined) ({ x: wantX, y: wantY } = fromHarvestman);
 
     // An earwig that crawls along its edge to the bot: go away from the edge, to the field.
     // An earwig that snaps or sweeps: get out of its line, down if there is room. When it passes over the bot,

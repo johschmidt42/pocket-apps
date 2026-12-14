@@ -113,6 +113,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   // The giant centipede runs.
   "centipede",
   "centipedesegment",
+  // The harvestman walks on its long legs.
+  "harvestman",
+  "harvestmanfoot",
   // The stag beetle walks. In his flight, he drones (`isDroning()`).
   "stagbeetle",
   "stagbranch",
@@ -398,6 +401,7 @@ const BOSS_MUSIC = {
   antqueen: "musicBossQueen",
   giantcutter: "musicBossCutter",
   centipede: "musicBossCentipede",
+  harvestman: "musicBossHarvestman",
   stagbeetle: "musicBossStag",
 } as const satisfies Record<BossChoice, SoundName>;
 
