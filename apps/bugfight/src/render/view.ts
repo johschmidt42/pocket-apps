@@ -85,6 +85,7 @@ import { createRollersView } from "./rollers-view.ts";
 import { createBottlesView } from "./bottles-view.ts";
 import { TABLE } from "./bottle-shapes.ts";
 import { createPearlView } from "./pearl-view.ts";
+import { createCoalView } from "./coal-view.ts";
 import { createPopcornView } from "./popcorn-view.ts";
 import { createDarkView } from "./dark-view.ts";
 import { createWaterView } from "./water-view.ts";
@@ -247,6 +248,7 @@ const SCENE_ORDER = [
   "frog",
   "storm",
   "popcorn",
+  "coal",
   "pearl",
   "water",
   "driftLeaves",
@@ -293,6 +295,7 @@ const SCENE_ORDER = [
   "frogOver",
   "stormOver",
   "popcornOver",
+  "coalOver",
   "pearlOver",
   "striderSpouts",
   "mayflies",
@@ -362,6 +365,7 @@ const UPDATE_ORDER = allLayers([
   "frog",
   "storm",
   "popcorn",
+  "coal",
   "pearl",
   "water",
   "driftLeaves",
@@ -407,6 +411,7 @@ const UPDATE_ORDER = allLayers([
   "frogOver",
   "stormOver",
   "popcornOver",
+  "coalOver",
   "pearlOver",
   "striderSpouts",
   "mayflies",
@@ -509,6 +514,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const frog = createFrogView();
   const storm = createStormView();
   const popcorn = createPopcornView();
+  const coal = createCoalView();
   const pearl = createPearlView();
   const dark = createDarkView();
   const water = createWaterView();
@@ -1082,6 +1088,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: popcorn.reset,
       dispose: popcorn.dispose,
     },
+    // The lumps of the coal chute with their dust. It moves the chutes, the bursts and the creatures too.
+    coal: {
+      object: coal.floor,
+      update: (state, moment) => {
+        coal.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: coal.reset,
+      dispose: coal.dispose,
+    },
     // The plants, the shade and the net of the water pearl. It moves the pearl and the gifts too.
     pearl: {
       object: pearl.floor,
@@ -1124,6 +1139,16 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: null,
       dispose: () => {
         // Nothing: see the popcorn.
+      },
+    },
+    coalOver: {
+      object: coal.over,
+      update: () => {
+        // Nothing: see the coal.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the coal.
       },
     },
     pearlOver: {

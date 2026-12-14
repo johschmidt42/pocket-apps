@@ -26,6 +26,7 @@ import { PUFFBALLS } from "./puffballs.ts";
 import { ROLLERS } from "./rollers.ts";
 import { BOTTLES } from "./bottles.ts";
 import { POPCORN, POPCORN_POLLEN } from "./popcorn.ts";
+import { COAL, COAL_LAMPS } from "./coal.ts";
 import { PEARL } from "./pearl.ts";
 import { FROG } from "./frog.ts";
 import { STORM } from "./storm.ts";
@@ -153,6 +154,7 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * pollen (`POPCORN` in `content/popcorn.ts`), the pond frog that sees only what moves (`FROG` in `content/frog.ts`),
  * the thunderstorm, which lasts until its last lightning burned the cattails (`STORM` in `content/storm.ts`), and the
  * water pearl, which lasts until its last picture is gone (`PEARL` in `content/pearl.ts`).
+ * The coal chute lasts until the last lump of its last load is gone (`COAL` in `content/coal.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -168,6 +170,7 @@ export const HAZARDS = [
   "pearl",
   "frog",
   "storm",
+  "coal",
 ] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
@@ -2153,6 +2156,7 @@ const HAZARD_WAVES: Record<Exclude<Hazard, "rain">, Wave> = {
   swatter: { swatter: { swats: SWATTER.swats, flies: SWATTER.flies } },
   popcorn: { popcorn: { kernels: POPCORN.kernels, rattles: POPCORN.rattles } },
   pearl: { pearl: { pictures: PEARL.pictures } },
+  coal: { coal: { loads: COAL.loads }, lamps: COAL_LAMPS },
   frog: {
     frog: { visits: FROG.visits, swarms: FROG.swarms, nuts: FROG.nuts, baits: FROG.baits },
   },

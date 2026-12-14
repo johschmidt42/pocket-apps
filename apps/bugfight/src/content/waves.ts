@@ -33,6 +33,7 @@ import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
 import type { BottlesGroup } from "./bottles.ts";
 import type { PopcornGroup } from "./popcorn.ts";
+import type { CoalGroup } from "./coal.ts";
 import type { PearlGroup } from "./pearl.ts";
 import type { FrogGroup } from "./frog.ts";
 import type { StormGroup } from "./storm.ts";
@@ -249,6 +250,8 @@ export type Wave = {
   swatter?: SwatterGroup;
   /** The popcorn: only in its hazard level of chapter 3 (see `content/campaign.ts`). */
   popcorn?: PopcornGroup;
+  /** The loads of the coal chute: only in its hazard level of chapter 5 (see `content/coal.ts`). */
+  coal?: CoalGroup;
   /** The water pearl: only in its hazard level of chapter 4 (see `content/campaign.ts`). */
   pearl?: PearlGroup;
   /** The pond frog that sees only what moves: only in its hazard level of chapter 4 (see `content/frog.ts`). */
@@ -328,6 +331,7 @@ export const GROUP_OF = {
   chaser: "bottles",
   lazyfly: "swatter",
   kernel: "popcorn",
+  lump: "coal",
   pearl: "pearl",
   pondtile: "pearl",
   dancemidge: "pearl",

@@ -209,6 +209,19 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "muffin-burnt": "muffinBurnt",
   "kernel-out": "kernelOut",
   "muffin-saved": "muffinSaved",
+  // The coal chute: it rattles, a lump comes down, breaks (see `soundFor`), bounces, and a stone clinks on the anthracite.
+  // The block cracks, a briquette bursts, the boot squeaks, and a fossil gets free and wakes.
+  "chute-rattle": "panRattle",
+  "lump-tip": "caveinCrumb",
+  "lump-break": "caveinCrumb",
+  "lump-bounce": "seedBounce",
+  "lump-push": "nutClink",
+  "block-crack": "branchBreak",
+  "briquette-burst": "kernelPopBig",
+  "boot-squeak": "jellyWobble",
+  "fossil-free": "budOpen",
+  "fossil-wake": "lilyOpens",
+  "load-done": "pictureCleared",
   // The frog of the pond.
   "frog-come": "frogCome",
   "frog-dive": "frogDive",
@@ -467,6 +480,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   rollball: "earth",
   lazyfly: "soft",
   kernel: "shell",
+  lump: "shell",
   pondtile: "soft",
   dancemidge: "mosquito",
   midge: "mosquito",
@@ -597,6 +611,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   bottle: "glassBreak",
   // A shot kernel pops (the same sound as its event "kernel-pop").
   kernel: "kernelPop",
+  // A lump of coal breaks (the same sound as its event "lump-break").
+  lump: "caveinCrumb",
   // The head of a cattail bursts into fluff.
   cattail: "deathCattail",
   midge: "deathMidge",
@@ -756,6 +772,7 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "finale-tick") return finaleTickOf(event.left);
   if (event.type === "kernel-pop") return POPS[event.size];
+  if (event.type === "lump-break" && event.size === "block") return "caveinClod";
   if (event.type === "plant-broken") return toneOf(event.row);
   // The first clash is only a clack. With the second one, the chain starts to sing.
   if (event.type === "woodlouse-clack" && event.count > 1) return toneOf(event.count - 1);

@@ -31,6 +31,7 @@ import type { BottleThing } from "../content/bottles.ts";
 import type { Course } from "./bottle-course.ts";
 import type { Swat } from "../content/swatter.ts";
 import type { KernelSize } from "../content/popcorn.ts";
+import type { CoalStuff, FossilName, LumpSize } from "../content/coal.ts";
 import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import type { FrogVisit } from "../content/frog.ts";
 import type { StormStrike } from "../content/storm.ts";
@@ -3926,6 +3927,45 @@ export type PopBurst = {
 /** A muffin: fresh, burnt by a kernel, or saved: at the end, it gave its pollen. */
 export type Muffin = "fresh" | "burnt" | "saved";
 
+/** A lump out of the coal chute. It rolls over the floor and breaks. See `COAL` in `content/coal.ts` and `coal.ts`. */
+export type Lump = EnemyBase & {
+  kind: "lump";
+  state: "rolling";
+  stuff: CoalStuff;
+  size: LumpSize;
+  speedX: number;
+  speedY: number;
+  /** The print of a creature in it, or null. */
+  fossil: FossilName | null;
+  /** A new piece: no stone reaches it, and it does not hurt, until these ticks are over. */
+  freshTicks: number;
+  /** Only a briquette: the ticks until it bursts by itself. */
+  fuseTicks: number;
+  /** The way of the last stone that hit it (a unit vector), and how far beside its middle, from -1 to 1 (1: at its left). */
+  struck: { x: number; y: number; side: number } | null;
+  /** Only the block: how many times it lost lumps at its sides. */
+  shed: number;
+  /** True for the last lump of its load: it glows and pays. */
+  last: boolean;
+  /** It breaks to dust: something stronger than a stone hit it. */
+  crushed: boolean;
+};
+
+/** The burst of a briquette. `wild`: it burst by itself. */
+export type CoalBurst = Point & { ticks: number; wild: boolean };
+
+/** The slab of a fossil that is free. It sinks in a bubble until Seven catches it. */
+export type FossilSlab = Point & {
+  id: number;
+  fossil: FossilName;
+  prevX: number;
+  prevY: number;
+  ticks: number;
+};
+
+/** A creature of the coal that Seven woke at this place. `side`: the side from which it comes. */
+export type FossilWake = Point & { id: number; fossil: FossilName; ticks: number; side: 1 | -1 };
+
 /** The water pearl: a fat drop of water that bounces through the field. See `PEARL` in `content/pearl.ts` and `pearl.ts`. */
 export type Pearl = EnemyBase & {
   kind: "pearl";
@@ -4180,6 +4220,7 @@ export type Enemy =
   | Chaser
   | LazyFly
   | Kernel
+  | Lump
   | Pearl
   | PondTile
   | DanceMidge
@@ -4385,6 +4426,26 @@ export type Attacks = {
     wordTicks: number;
     endTicks: number;
     muffins: Muffin[];
+  };
+  /**
+   * The coal chute: the number of the load now and its ticks, the number of its next lump, the ticks of the rest after it
+   * (null while it runs), the lumps that rolled past Seven, the lumps that broke in the last tick, the bursts, the free
+   * slabs, the creatures that are awake, the pollen of the bursts so far, the ticks in which the words "clean floor" show,
+   * and the ticks since the last lump is gone.
+   */
+  lump: {
+    load: number;
+    loadTicks: number;
+    next: number;
+    restTicks: number | null;
+    escaped: number;
+    broken: Lump[];
+    bursts: CoalBurst[];
+    slabs: FossilSlab[];
+    wakes: FossilWake[];
+    bombed: number;
+    cleanTicks: number;
+    endTicks: number;
   };
   /** The water pearl: the picture now, and what the gifts do. */
   pearl: {
