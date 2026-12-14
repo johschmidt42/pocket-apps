@@ -272,6 +272,48 @@ export function paintRivets(context: Context, places: Point[], size: number, ton
   }
 }
 
+/** Paints a wet place on a hard floor: a soft dark film with some drops next to it, and a dull light on its rim. */
+export function paintWet(context: Context, random: Random, size: number): void {
+  const flat = between(random, 0.55, 0.8);
+  const shape = blob(random, ORIGIN, size, 0.2, 12, flat, random() * FULL);
+  const trace =
+    (part: number, by = 0) =>
+    () => {
+      traceBlob(
+        context,
+        shape.map(({ x, y }) => ({ x: x * part + by, y: y * part + by * 1.2 })),
+        0,
+      );
+    };
+  for (let step = 0; step < 7; step++) fill(context, shade(0.042), trace(1.1 - step * 0.045));
+  stroke(context, hsl(205, 22, 78, 0.07), size * 0.06, trace(0.86, size * 0.012));
+  const streaks = Array.from({ length: 3 }, (_, index) => ({
+    x: size * between(random, -0.4, 0),
+    y: size * (index * 0.14 - 0.3),
+    long: size * between(random, 0.16, 0.34),
+  }));
+  fill(context, hsl(205, 24, 84, 0.16), () => {
+    for (const { x, y, long } of streaks) traceOval(context, { x, y }, long, size * 0.028, -0.4, 0);
+  });
+  for (let drop = 0; drop < 6; drop++) {
+    const place = away(ORIGIN, random() * FULL, size * between(random, 1, 1.4));
+    const own = size * between(random, 0.03, 0.08);
+    fill(context, shade(0.2), () => {
+      traceOval(context, place, own, own * 0.85, 0, 0);
+    });
+    fill(context, hsl(205, 24, 84, 0.3), () => {
+      traceOval(
+        context,
+        { x: place.x - own * 0.3, y: place.y - own * 0.3 },
+        own * 0.3,
+        own * 0.2,
+        0,
+        0,
+      );
+    });
+  }
+}
+
 /** The old wax of a candle: a dull cream, darker than the stones of Seven. */
 const WAX: Tone = { hue: 38, saturation: 20, lightness: 60 };
 
