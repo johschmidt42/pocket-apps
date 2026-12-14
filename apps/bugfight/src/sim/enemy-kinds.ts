@@ -276,6 +276,25 @@ import {
   moveLazyFly,
   swatterSwings,
 } from "./swatter.ts";
+import {
+  addMidges,
+  bumpNut,
+  firstFrogAttack,
+  frogLooks,
+  midgeDied,
+  moveMidge,
+  moveNut,
+} from "./frog.ts";
+import {
+  addCattails,
+  bendCattail,
+  cattailUnder,
+  clegDied,
+  firstStormAttack,
+  moveCattail,
+  moveCleg,
+  stormRages,
+} from "./storm.ts";
 import { addRafts, firstFloodAttack, floodFlows, moveRaft, raftDied } from "./flood.ts";
 import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
 import {
@@ -1687,6 +1706,60 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: (kernel) => kernelBodyOf(kernel.size).radius + 50,
     botWeapon: () => "own",
   },
+  // A midge in a swarm (see `frog.ts`). Its kind brings the whole level: the frogs, the swarms, the caltrops, the bait.
+  midge: {
+    ...PLAIN,
+    add: addMidges,
+    move: moveMidge,
+    startAttacks: frogLooks,
+    onDeath: midgeDied,
+    lootless: true,
+    botKeep: () => MIDGE.radius + 32,
+    botWeapon: () => "own",
+  },
+  // A water caltrop that drifts over the pond: no weapon breaks it, each stone pushes it back.
+  waternut: {
+    ...PLAIN,
+    add: addMidges,
+    move: moveNut,
+    push: bumpNut,
+    solid: () => true,
+    shell: () => true,
+    silkProof: () => true,
+    lootless: true,
+    botIgnores: () => true,
+    botKeep: () => WATER_NUT.radius + 45,
+    botWeapon: () => "own",
+  },
+  // A cattail (see `storm.ts`). Its kind brings the whole level: the cattails, the clegs, the gusts, the lightnings.
+  cattail: {
+    ...PLAIN,
+    add: addCattails,
+    move: moveCattail,
+    startAttacks: stormRages,
+    under: cattailUnder,
+    onHurt: (_state, rod) => {
+      bendCattail(rod);
+    },
+    harmless: () => true,
+    lootless: true,
+    silkProof: () => true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // A cleg: it hunts Seven, and the lightning takes it.
+  cleg: {
+    ...PLAIN,
+    add: addCattails,
+    move: (state, cleg) => {
+      moveCleg(state, cleg);
+    },
+    onDeath: clegDied,
+    lootless: true,
+    harmless: (cleg) => cleg.state === "fleeing",
+    botKeep: () => CLEG.radius + 50,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -1778,5 +1851,7 @@ export function firstAttacks(): Attacks {
     bottle: firstBottleRun(),
     lazyfly: firstSwatterAttack(),
     kernel: firstPopcornAttack(),
+    midge: firstFrogAttack(),
+    cattail: firstStormAttack(),
   };
 }

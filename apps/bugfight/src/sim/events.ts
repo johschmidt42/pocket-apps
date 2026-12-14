@@ -422,7 +422,41 @@ export type SimEvent =
   /** A kernel goes out on the cloth. */
   | { type: "kernel-out"; x: number; y: number }
   /** At the end, a fresh muffin gives its pollen. */
-  | { type: "muffin-saved"; x: number; y: number };
+  | { type: "muffin-saved"; x: number; y: number }
+  /** The frog of the pond comes up on its lily pad, and it dives again. */
+  | { type: "frog-come"; x: number; y: number }
+  | { type: "frog-dive"; x: number; y: number }
+  /** The frog opens its eyes: it looks now. It closes them again. */
+  | { type: "frog-open"; x: number; y: number }
+  | { type: "frog-close"; x: number; y: number }
+  /** The frog saw something: its tongue aims at this place. `lured`: at Seven, not at midges that it took by itself. */
+  | { type: "frog-spot"; x: number; y: number; lured: boolean }
+  /** The tongue shoots out of its mouth, and it comes back with `count` midges. */
+  | { type: "frog-tongue"; x: number; y: number }
+  | { type: "frog-gulp"; x: number; y: number; count: number }
+  /** The frog had enough: it croaks. A water caltrop in its mouth: it sees stars. */
+  | { type: "frog-croak"; x: number; y: number }
+  | { type: "frog-dazed"; x: number; y: number }
+  /** The tongue took the water caltrop `id`. */
+  | { type: "frog-ouch"; id: number; x: number; y: number }
+  /** The tongue caught a midge: its number on this tongue. `lured`: Seven led the tongue there. */
+  | { type: "midge-caught"; id: number; x: number; y: number; count: number; lured: boolean }
+  /** A swarm of midges comes into the field. */
+  | { type: "midges-fly"; x: number; y: number }
+  /** A stone clinks on a water caltrop. */
+  | { type: "nut-clink"; id: number; x: number; y: number }
+  /** A group of cattails rises out of the pond. */
+  | { type: "cattails-rise"; x: number; y: number }
+  /** The next cattail on the way of a lightning begins to glow: its number on the way, from 1. */
+  | { type: "cattail-glow"; x: number; y: number; number: number }
+  /** A lightning jumps along `count` cattails. `finale`: the last one, from the middle out over all of them. */
+  | { type: "storm-strike"; x: number; y: number; count: number; finale: boolean }
+  /** A lightning took a cleg: its number on this lightning. */
+  | { type: "cleg-zapped"; id: number; x: number; y: number; count: number }
+  /** A cattail breaks: its fluff flies over the pond. */
+  | { type: "cattail-burst"; x: number; y: number }
+  /** A gust blows over the pond, to the right (1) or to the left (-1). */
+  | { type: "storm-gust"; side: 1 | -1 };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

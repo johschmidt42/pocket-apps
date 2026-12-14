@@ -25,6 +25,8 @@ import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
 import type { BottlesGroup } from "./bottles.ts";
 import type { PopcornGroup } from "./popcorn.ts";
+import type { FrogGroup } from "./frog.ts";
+import type { StormGroup } from "./storm.ts";
 import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { HARVESTMAN, type HarvestmanFootGroup, type HarvestmanGroup } from "./harvestman.ts";
@@ -186,6 +188,10 @@ export type Wave = {
   swatter?: SwatterGroup;
   /** The popcorn: only in its hazard level of chapter 3 (see `content/campaign.ts`). */
   popcorn?: PopcornGroup;
+  /** The pond frog that sees only what moves: only in its hazard level of chapter 4 (see `content/frog.ts`). */
+  frog?: FrogGroup;
+  /** The thunderstorm over the cattails: only in its hazard level of chapter 4 (see `content/storm.ts`). */
+  storm?: StormGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -247,6 +253,10 @@ export const GROUP_OF = {
   chaser: "bottles",
   lazyfly: "swatter",
   kernel: "popcorn",
+  midge: "frog",
+  waternut: "frog",
+  cattail: "storm",
+  cleg: "storm",
   seedcracker: "seedCracker",
   bigseed: "bigSeeds",
   giantcutter: "giantCutter",
