@@ -19,6 +19,7 @@ import { EGG_THIEVES } from "./egg-thieves.ts";
 import { FLOOD } from "./flood.ts";
 import { PUFFBALLS } from "./puffballs.ts";
 import { ROLLERS } from "./rollers.ts";
+import { BOTTLES } from "./bottles.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
 import {
@@ -92,8 +93,9 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * its last swarm is gone (`NUPTIAL` in `content/enemies.ts`), the honey chamber, which lasts until its last pass of
  * honeypot ants is gone (`HONEY`), the flood, which lasts until its last raft is gone (`FLOOD` in `content/flood.ts`),
  * the puffballs, which last until none is left (`PUFFBALLS` in `content/puffballs.ts`), the egg thieves, which last
- * until the saved eggs are open (`EGG_THIEVES` in `content/egg-thieves.ts`), and the ball rollers, which last until the
- * last beetle is gone (`ROLLERS` in `content/rollers.ts`).
+ * until the saved eggs are open (`EGG_THIEVES` in `content/egg-thieves.ts`), the ball rollers, which last until the
+ * last beetle is gone (`ROLLERS` in `content/rollers.ts`), and the bottle run, which lasts until its finish (`BOTTLES` in
+ * `content/bottles.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -103,6 +105,7 @@ export const HAZARDS = [
   "puffballs",
   "eggs",
   "rollers",
+  "bottles",
 ] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
@@ -216,6 +219,8 @@ export type LessonStep =
  *   none is left. Or it is the egg thieves (`sim/egg-thieves.ts`): ground beetles steal the eggs of the ladybugs, and
  *   Seven brings them back. Each saved egg gives pollen at the end. Or it is the ball rollers (`sim/rollers.ts`):
  *   beetles roll balls of earth down, and Seven pushes the balls back over them. It ends when the last beetle is gone.
+ *   Or it is the bottle run (`sim/bottles.ts`): Seven races over the set table, between bottles and glasses. It ends at
+ *   its finish.
  * - "boss": a boss fight. Only the boss has pollen: all of it falls when it bursts (`sim/pollen-budget.ts`).
  *   The player beats each boss only one time (`isClosed()`). Each boss drops a heart (`heartOf()`).
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
@@ -268,7 +273,7 @@ export type CampaignLevel = {
   | {
       id: LevelId;
       kind: "hazard";
-      hazard: "nuptial" | "honey" | "flood" | "puffballs" | "eggs" | "rollers";
+      hazard: "nuptial" | "honey" | "flood" | "puffballs" | "eggs" | "rollers" | "bottles";
       form?: SceneForm;
     }
   | {
@@ -1314,8 +1319,10 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
   }
 }
 
-/** The wave of a hazard level: its rain, its nuptial flight, its honeypot ants, its flood, its puffballs, its egg thieves or its ball rollers. */
-function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
+/** The wave of a hazard level: its rain, its nuptial flight, its honeypot ants, its flood, its puffballs, its egg thieves, its ball rollers or its bottle run. */
+export function hazardWave(
+  level: { hazard: "rain"; seconds: number } | { hazard: Exclude<Hazard, "rain"> },
+): Wave {
   switch (level.hazard) {
     case "rain":
       return { rain: { seconds: level.seconds } };
@@ -1331,6 +1338,8 @@ function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
       return { eggThieves: { thieves: EGG_THIEVES.thieves } };
     case "rollers":
       return { rollers: { balls: ROLLERS.balls, pins: ROLLERS.pins } };
+    case "bottles":
+      return { bottles: { sections: BOTTLES.sections } };
   }
 }
 

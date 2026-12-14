@@ -62,6 +62,8 @@ import { createBurrowView } from "./burrow-view.ts";
 import { createFloodView } from "./flood-view.ts";
 import { createEggsView } from "./eggs-view.ts";
 import { createRollersView } from "./rollers-view.ts";
+import { createBottlesView } from "./bottles-view.ts";
+import { TABLE } from "./bottle-shapes.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
 import { createLanternsView } from "./lanterns-view.ts";
@@ -207,6 +209,7 @@ const SCENE_ORDER = [
   "wind",
   "eggs",
   "rollers",
+  "bottles",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -279,6 +282,7 @@ const UPDATE_ORDER = allLayers([
   "wind",
   "eggs",
   "rollers",
+  "bottles",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -371,6 +375,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const wind = createWindView();
   const eggs = createEggsView();
   const rollers = createRollersView();
+  const bottles = createBottlesView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const refills = createRefillsView();
@@ -423,13 +428,17 @@ function createView(container: HTMLElement, scene: SceneName): View {
         } else {
           // The leaves with the eggs of the ladybugs do not move, and the balls of the ball rollers roll on the ground: it
           // stands still there.
-          const { eggThieves, rollers: rolling } = state.wave;
-          const stands = here || eggThieves !== undefined || rolling !== undefined;
+          // In the bottle run, the table goes exactly as far as the things on it (below).
+          const { eggThieves, rollers: rolling, bottles: run } = state.wave;
+          const stands =
+            here || eggThieves !== undefined || rolling !== undefined || run !== undefined;
           pace = paceToward(pace, stands ? 0 : 1, moment.seconds);
         }
         arrived = arriving ? ahead : null;
         left = here ? 0 : left + pace * background.groundSpeed * moment.seconds;
-        background.update(moment.seconds, pace);
+        const { travelled, speed } = state.attacks.bottle;
+        const way = travelled + speed * TICK_SECONDS * (moment.alpha - 1);
+        background.update(moment.seconds, pace, { way: way * TABLE, speed: speed * TABLE });
       },
       reset: () => {
         pace = 1;
@@ -643,6 +652,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       dispose: eggs.dispose,
     },
     // The shades and the tracks of the balls that the ball rollers roll.
+    // The things of the bottle run.
+    bottles: {
+      object: bottles.object,
+      update: (state, moment) => {
+        bottles.update(state, moment, background.haze);
+      },
+      reset: bottles.reset,
+      dispose: bottles.dispose,
+    },
     rollers: {
       object: rollers.object,
       update: (state, moment) => {

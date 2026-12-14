@@ -31,6 +31,8 @@ import { soldier } from "../models/soldier.ts";
 import { drone } from "../models/drone.ts";
 import { honeypot } from "../models/honeypot.ts";
 import { raft } from "../models/raft.ts";
+import { bottle } from "../models/bottle.ts";
+import { chaser } from "../models/chaser.ts";
 import { puffball } from "../models/puffball.ts";
 import { thief } from "../models/thief.ts";
 import { roller, ROLLER_DEATH_SECONDS } from "../models/roller.ts";
@@ -183,6 +185,8 @@ export type EnemyLook<K extends EnemyKindName> = {
   drawnTogether?: boolean;
   /** Optional: the length of its motion "death", if it is longer than `DEATH_SECONDS` in `enemies-view.ts`. */
   deathSeconds?: number;
+  /** Optional: true for a kind that a view of its own draws in the game (the bottles of the bottle run): no figure there. */
+  ownView?: true;
 };
 
 /**
@@ -1845,6 +1849,42 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       fastest: 380,
     },
     size: (enemy) => puffBodyOf(enemy.size).radius / PUFFBALL.radius,
+  },
+  // The bottle run: `bottles-view.ts` draws the bottles as glass. Their splinters come from `bottle-effects.ts`.
+  bottle: {
+    figure: bottle,
+    motion: () => "stand",
+    attackMotions: [],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 8,
+      colors: [new Color("#e8f8ff"), new Color("#a9d8ea")],
+    },
+    ownView: true,
+  },
+  // The racing wasp of the bottle run: it looks up the way.
+  chaser: {
+    figure: chaser,
+    motion: byState({
+      coming: "hunt",
+      hunting: "hover",
+      buzzing: "buzz",
+      dashing: "hunt",
+      leaving: "hover",
+    }),
+    attackMotions: ["buzz"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#ffc61a"), new Color("#1c1a20"), new Color("#2fa8a0")],
+    },
   },
   // A golden ground beetle runs over the ground: its figure turns with its way. `eggs-view.ts` draws the egg in its jaws.
   thief: {

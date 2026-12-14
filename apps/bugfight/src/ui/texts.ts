@@ -914,6 +914,8 @@ const ENGLISH = {
     thief: "Golden Ground Beetle",
     roller: "Ball Roller",
     rollball: "Ball of Earth",
+    bottle: "Bottle",
+    chaser: "Racing Wasp",
     carpenter: "Carpenter Ant",
     fireant: "Fire Ant",
     leafcutter: "Leafcutter Ant",
@@ -1023,6 +1025,10 @@ const ENGLISH = {
     raft: "A living raft of fire ants: in a flood, they hold on to each other and float, with their brood in the middle. It drifts down, and its ants spit at Seven. It takes many stones. Then it falls apart, and its pollen falls.",
     thief:
       "A fast hunter of the forest floor, green and gold. It cannot fly: it runs down to the eggs of the ladybugs, takes one in its jaws and runs back up with it. On its way, it squirts acid at Seven. Shoot it: the egg falls. Pick it up and bring it back to a leaf.",
+    bottle:
+      "A bottle on the picnic blanket. No stone breaks it: fly around it. Thin glasses break. Shoot the golden foil of a bottle of sparkling wine: its cork pops, and the bottle sweeps its lane clear.",
+    chaser:
+      "A wasp that loves sweet drinks. It chases you, buzzes, then shoots up the field past you. Lead it into a bottle: that gives more pollen than a shot.",
     roller:
       "A small dark beetle with very long hind legs. It rolls a ball of earth and leaves backwards down to Seven. Push the ball back: it runs over the beetle. Without its ball, the beetle runs at Seven, and one or two stones stop it.",
     rollball:
@@ -1485,6 +1491,7 @@ const ENGLISH = {
     puffballs: "Puffballs in the wind: big ones burst into smaller ones!",
     eggs: "Protect the eggs! Bring stolen ones back!",
     rollers: "Shoot the balls back up!",
+    bottles: "Dodge the bottles!",
     strike: "Strike!",
     catch: "Catch the bubble: a sugar rush!",
     heart: "Catch the heart!",
@@ -1508,6 +1515,7 @@ const ENGLISH = {
     puffballs: "Only the small ones have pollen",
     eggs: "Each saved egg gives pollen at the end",
     rollers: "Bowl the beetles over for more pollen",
+    bottles: "The pollen shows the way. Glasses break",
     strike: "More pollen for each beetle in a row",
     heart: "It gives you all your spots back",
   } satisfies Record<LessonHint, string>,
@@ -2465,6 +2473,8 @@ const GERMAN: Texts = {
     thief: "Goldlaufkäfer",
     roller: "Matter Pillenwälzer",
     rollball: "Erdkugel",
+    bottle: "Flasche",
+    chaser: "Rennwespe",
     carpenter: "Rossameise",
     fireant: "Feuerameise",
     leafcutter: "Blattschneiderameise",
@@ -2574,6 +2584,10 @@ const GERMAN: Texts = {
     raft: "Ein lebendes Floß aus Feuerameisen: Bei Hochwasser halten sie sich aneinander fest und schwimmen, die Brut in der Mitte. Es treibt nach unten, und seine Ameisen spucken auf Seven. Es braucht viele Kerne. Dann zerfällt es, und sein Pollen fällt herab.",
     thief:
       "Ein schneller Jäger des Waldbodens, grün und golden. Er kann nicht fliegen: Er läuft hinunter zu den Eiern der Marienkäfer, nimmt eins in die Kiefer und läuft damit wieder hinauf. Unterwegs spritzt er Säure auf Seven. Schieß ihn ab: Das Ei fällt. Heb es auf und bring es zurück auf ein Blatt.",
+    bottle:
+      "Eine Flasche auf der Picknickdecke. Kein Stein zerbricht sie: Weiche ihr aus. Dünne Gläser zerbrechen. Schieß auf die goldene Folie einer Sektflasche: Der Korken knallt, und die Flasche fegt ihre Bahn frei.",
+    chaser:
+      "Eine Wespe, die süße Getränke liebt. Sie jagt dir nach, summt und schießt dann an dir vorbei nach vorn. Locke sie in eine Flasche: Das gibt mehr Pollen als ein Treffer.",
     roller:
       "Ein kleiner dunkler Käfer mit sehr langen Hinterbeinen. Er rollt rückwärts eine Kugel aus Erde und Laub auf Seven zu. Schieb die Kugel zurück: Sie rollt ihn um. Ohne Kugel rennt er auf Seven los. Ein oder zwei Kerne halten ihn auf.",
     rollball:
@@ -3001,6 +3015,7 @@ const GERMAN: Texts = {
     puffballs: "Boviste im Wind: Große platzen in kleinere!",
     eggs: "Beschütz die Eier! Bring gestohlene zurück!",
     rollers: "Schieß die Kugeln zurück!",
+    bottles: "Weiche den Flaschen aus!",
     strike: "Strike!",
   },
   lessonKeys: {
@@ -3022,6 +3037,7 @@ const GERMAN: Texts = {
     puffballs: "Nur die kleinen haben Pollen",
     eggs: "Jedes gerettete Ei gibt am Ende Pollen",
     rollers: "Umgerollte Käfer geben mehr Pollen",
+    bottles: "Der Pollen zeigt den Weg. Gläser zerbrechen",
     strike: "Mehr Pollen für jeden Käfer in Folge",
     heart: "Es gibt dir alle Lebenspunkte zurück",
   },

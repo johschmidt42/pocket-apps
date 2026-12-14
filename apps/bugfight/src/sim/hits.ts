@@ -6,6 +6,7 @@ import { areEggsInDanger } from "./egg-thieves.ts";
 import { isHoneyRunning } from "./honey.ts";
 import { arePuffballsComing } from "./puffballs.ts";
 import { areRollersComing } from "./rollers.ts";
+import { isBottleRunOn } from "./bottles.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import {
@@ -411,9 +412,9 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
  * example when the last enemy burst by itself). In a hazard level, pollen that Seven did not shoot is lost.
  */
 function dropRest(state: GameState): void {
-  const { rain, nuptial, honey, flood, puffballs, eggThieves, rollers } = state.wave;
+  const { rain, nuptial, honey, flood, puffballs, eggThieves, rollers, bottles } = state.wave;
   if (state.round.budget === null || rain !== undefined) return;
-  const hazards = [nuptial, honey, flood, puffballs, eggThieves, rollers];
+  const hazards = [nuptial, honey, flood, puffballs, eggThieves, rollers, bottles];
   if (hazards.some((hazard) => hazard !== undefined)) return;
   dropClumps(state, 0, FIELD.height * 0.15, openGrains(state));
 }
@@ -428,8 +429,9 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
     round.next.length > 0
       ? state.enemies.filter((enemy) => !round.staying.includes(enemy.kind))
       : state.enemies;
-  // A ball without its beetles rolls out by itself: it does not hold the end of the level of the ball rollers.
-  const fighting = holding.filter(({ kind }) => kind !== "rollball");
+  // A ball without its beetles rolls out by itself: it does not hold the end of the level of the ball rollers. The
+  // bottles on the table are no enemies.
+  const fighting = holding.filter(({ kind }) => kind !== "rollball" && kind !== "bottle");
   if (fighting.length > 0 || state.over !== null || round.breakTicks > 0) return;
   // A lesson waits for its steps: its waves come after them.
   if (isLessonRunning(state)) return;
@@ -447,6 +449,8 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   if (areEggsInDanger(state)) return;
   // The level of the ball rollers is won when all beetles are gone and no more come.
   if (areRollersComing(state)) return;
+  // The bottle run is won at its finish.
+  if (isBottleRunOn(state)) return;
   if (round.next.length > 0) {
     round.breakTicks = ticksOf(
       state.enemies.length > 0 ? STAYING_BREAK_SECONDS : WAVE_BREAK_SECONDS,

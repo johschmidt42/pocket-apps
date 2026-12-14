@@ -1,4 +1,5 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
+import { BOTTLES } from "../content/bottles.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import {
   DEFAULT_CANDIDATES,
@@ -11,6 +12,7 @@ import type { SceneName } from "../content/scenes.ts";
 import type { BossChoice } from "../content/waves.ts";
 import type { Screen } from "../game/flow.ts";
 import { isBoss, isDesperate } from "../sim/boss.ts";
+import { rushSpeed } from "../sim/bottles.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { FIELD } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
@@ -94,6 +96,7 @@ export type SoundFrame = {
 const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "roller",
   "rollball",
+  "bottle",
   "aphid",
   "raindrop",
   "caterpillar",
@@ -481,6 +484,11 @@ function isBurrowing(enemy: GameState["enemies"][number]): boolean {
   return enemy.kind === "centipede" && (enemy.state === "hunting" || enemy.state === "lurking");
 }
 
+/** True for a bottle that rolls over the table. */
+function isRolling(enemy: GameState["enemies"][number]): boolean {
+  return enemy.kind === "bottle" && enemy.state === "rolling";
+}
+
 /** The level of a group of `count` enemies: one enemy is already a third, else the player hears only many. */
 function groupLevel(count: number, full: number): number {
   return count > 0 ? Math.min(0.3 + (0.7 * count) / full, 1) : 0;
@@ -538,7 +546,11 @@ function levelsOf(
   // The giant centipede scratches under the leaves as long as it hunts there.
   if (state.enemies.some(isBurrowing)) levels.set("centipedeTrail", 1);
   // The balls of the ball rollers roll over the leaves.
-  levels.set("rollLoop", groupLevel(count(["rollball"]), FULL_ROLL));
+  const rolling = state.enemies.filter(isRolling).length;
+  levels.set("rollLoop", groupLevel(count(["rollball"]) + rolling, FULL_ROLL));
+  // In the bottle run, the wind rushes past Seven, as fast as he flies.
+  const rush = rushSpeed(state) / BOTTLES.speed;
+  if (rush > 0) levels.set("stormWind", 0.55 * rush);
   levels.set("rainLoop", weather.patter);
   return levels;
 }

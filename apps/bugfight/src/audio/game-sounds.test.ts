@@ -1,3 +1,6 @@
+import { BOTTLES } from "../content/bottles.ts";
+import { NO_INPUT } from "../sim/input.ts";
+import { step } from "../sim/step.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import { describe, expect, it, vi } from "vitest";
 import type { SceneName } from "../content/scenes.ts";
@@ -665,6 +668,33 @@ describe("the sounds of the game", () => {
     expect(levelOfDrone("charging")).toBe(1);
     expect(levelOfDrone("stuck")).toBe(0);
     expect(levelOfDrone("walking")).toBe(0);
+  });
+
+  it("blows a wind in the bottle run as fast as Seven flies, and rolls each rolling bottle", () => {
+    const { sustain, frame } = setup({ candidates: {}, varied: true });
+    const run = createState(1, { bottles: { sections: BOTTLES.sections } });
+    while (run.attacks.bottle.speed < BOTTLES.speed / 2) step(run, NO_INPUT);
+    const levelNow = (sound: unknown) => {
+      sustain.mockClear();
+      frame({
+        events: [],
+        state: run,
+        screen: "playing",
+        scene: "picnic",
+        variation: 0,
+        bossBlast: false,
+        levelUnlocked: false,
+        ended: false,
+      });
+      return sustain.mock.calls.find(([each]) => each === sound)?.[1];
+    };
+    expect(levelNow(SOUNDS.stormWind.a)).toBeCloseTo(0.28, 1);
+    expect(levelNow(SOUNDS.rollLoop.a)).toBe(0);
+    run.player.immortal = true;
+    const rolls = () =>
+      run.enemies.some((enemy) => enemy.kind === "bottle" && enemy.state === "rolling");
+    while (!rolls()) step(run, NO_INPUT);
+    expect(levelNow(SOUNDS.rollLoop.a)).toBeGreaterThan(0.2);
   });
 
   it.each([

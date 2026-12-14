@@ -117,6 +117,16 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "swarm-strike": "swarmStrike",
   "egg-drop": "eggDrop",
   "egg-burst": "eggBurst",
+  // The bottle run borrows its sounds until it gets its own (2026-12-13): a stone clinks on thick glass, a thing breaks,
+  // falls over, a cork pops, and the wasps of the chase.
+  "bottle-clink": "armorHit",
+  "bottle-break": "armorBroke",
+  "bottle-knock": "ballKnock",
+  "bottle-pop": "goalPop",
+  "chasers-come": "waspsAngry",
+  "chaser-buzz": "waspHunt",
+  "chaser-dash": "jawDash",
+  "chaser-crash": "rollerBowled",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",
   "seed-slam": "seedSlam",
@@ -236,6 +246,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   fruitfly: "mosquito",
   greenbottle: "sac",
   eggcluster: "sac",
+  bottle: "shell",
+  chaser: "wasp",
   mosquito: "mosquito",
   anopheles: "mosquito",
   hoverfly: "mosquito",
@@ -315,6 +327,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   harlequin: "deathHarlequin",
   harlequinlead: "deathHarlequinLead",
   cuckoowasp: "deathCuckoo",
+  // A thing of the bottle run breaks: the same sound as its own event ("bottle-break").
+  bottle: "armorBroke",
   // A piece of bark that the stag beetle threw breaks.
   stagbranch: "branchBreak",
   // A big seed cracks as the grain in the jaws of the seed cracker.

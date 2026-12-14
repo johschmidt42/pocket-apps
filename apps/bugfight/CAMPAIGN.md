@@ -471,6 +471,20 @@ The user wanted the player to see that the fight is under a tree, and that the c
   - No click skips the entrance: the user found it short enough (2026-12-04).
 - **The shadow of the crown in a lightning:** the clouds give no sharp shadow. In a lightning, the light falls through the gaps of the crown: for a moment, the player sees the dappled shadow of the whole crown, with its limbs and leaves, on the ground and on the figures. Under the tree, only 30 % of the light of a lightning reaches the whole picture; the rest falls through the gaps.
 
+### The bottle run (built on 2026-12-14)
+
+"Der Flaschenslalom", the third hazard of chapter 3. All other levels stand nearly still over a slow ground. Here Seven races: he flies low over the picnic in the blue evening, and bottles, jam jars, wine glasses and wind lights rush at him. The rule needs one sentence: "Dodge the bottles!"
+
+- **The run:** 58 seconds, with one speed (520 units per second). It starts softly in 2.6 seconds and brakes at the finish. Its sections: an easy start, two lanes, a slalom and gates (the dice choose their order), the forest of bottles, the chase, the finish. The dice also mirror each section and move its gaps. Thus no run is the same.
+- **What is solid:** the circle of a thing at the height of Seven (the shoulder of a bottle, with a fine bright line). The neck is higher: it leans over him and does no harm. A touch costs one spot, the thing falls over, and the flight goes on. Seven never loses the control.
+- **The things:** a thick bottle, a jar and a wind light clink and swing: no stone breaks them. A thin glass breaks by one stone and opens a way. A bottle of sparkling wine with its golden foil pops after about three stones: it flies off as a rocket and breaks all in its lane. Bottles on their side roll across the way.
+- **The chase:** two troops of four racing wasps come from behind (pink marks at the edge). They follow Seven. One after the other, they buzz (a pink lane shows the way), then shoot up past him. A wasp that he leads into a bottle gives 2 grains, a shot one gives 1.
+- **The pollen:** 80 grains in all (`bottlePollen()`). 64 lie on the way: they show the best line, and the risky places have more. 12 of them are the prize in the narrow street of lights at the finish. 16 come from the wasps. One sure drop comes before the forest.
+- **The finish:** the run stops between two bottles of sparkling wine. Their corks pop, foam and paper snippets fly, and the level is won.
+- **Fair:** a test searches a way through 10 courses, from the start to the finish, with a margin of 22 units, at a calm speed and without a stone.
+- **Balance:** in 8 runs with the fire power of the chapter, the bot lost no spot and took 53 to 67 grains. A hasty pilot lost 0 to 2 of 7 spots, a sloppy one 4 to 6 (1 of 8 died). A player who does nothing dies after 20 to 27 seconds.
+- **For the developer:** `?hazard=bottles&scene=picnic` plays the run in the free play. The numbers are in `BOTTLES` in `src/content/bottles.ts`. The picture is described in DESIGN.md ("The bottle run").
+
 ## Numbers
 
 All numbers go into `src/content/tuning.ts`, as today: pollen, the bonus, the drop rates, the time of a shield or a rush, the prices and the steps of the upgrades. We find them while we build chapter 1.

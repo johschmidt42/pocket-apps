@@ -10,6 +10,7 @@ import { fightCentipede } from "./bot-centipede.ts";
 import { dodgeSwarms } from "./bot-flies.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightStag } from "./bot-stag.ts";
+import { createBottlePilot } from "./bot-bottles.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
@@ -99,6 +100,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
   let own: WeaponName | null = null;
   /** The ticks until the bot can fire the next rocket. */
   let rocketTicks = 0;
+  const throughBottles = createBottlePilot();
   return (state) => {
     const { player } = state;
     own ??= player.weapon;
@@ -146,7 +148,8 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const wanted =
       hint === "gas" || hint === "spray" ? "spray" : weaponFor(target, own, player.primary);
     const weapon = wanted === "spray" && !player.hasGas ? player.primary : wanted;
-    const aimed = nearest < 50;
+    // In the bottle run, it fires all the time: the glasses in the way break.
+    const aimed = nearest < 50 || state.wave.bottles !== undefined;
     if (weapon === "spray" && wantY === height) {
       const column = targets.filter((enemy) => Math.abs(enemy.x - wantX) < COLUMN_WIDTH);
       const lowest = Math.min(...column.map((enemy) => enemy.y));
@@ -278,6 +281,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       wantY = goal.y;
     }
     const emptying = hint === "empty";
+
+    // The bottle run: along the best way between the things.
+    const pilot = throughBottles(state);
+    if (pilot !== undefined) ({ x: wantX, y: wantY } = pilot);
 
     wantX = outOfRisingLanes(state, wantX);
     const away = awayFromStink(state, wantX, wantY);

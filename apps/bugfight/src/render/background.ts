@@ -45,10 +45,10 @@ export type Background = {
   groundSpeed: number;
   /**
    * Moves the background by this time. `pace` (0 to 1) is the part of the full speed of the flight: 0 in the arena of
-   * a boss. The layers and the floor move at this part of their speeds. The walkers walk on, and the dust drifts on
-   * slowly.
+   * a boss. `rush` is the fast flight of the bottle run. The layers and the floor move at this part of their speeds. The
+   * walkers walk on, and the dust drifts on slowly.
    */
-  update: (seconds: number, pace: number) => void;
+  update: (seconds: number, pace: number, rush?: Rush) => void;
   /**
    * Puts the floor so that the arena of the scene (`SceneArt.arena`) is in the middle of the field after `way` more
    * field units. A scene with no arena does not change.
@@ -119,6 +119,22 @@ const HAZE_FRAGMENT = `
   }
 `;
 
+/**
+ * The fast flight of the bottle run (`bottles-view.ts`), on top of the slow one. `way`: how far the table went in all, in
+ * field units of the picture. `speed`: its speed now, in field units per second.
+ */
+export type Rush = { way: number; speed: number };
+const NO_RUSH: Rush = { way: 0, speed: 0 };
+/** At this speed of a rush, the dust is all streaks at the two sides, and the blurred leaves are gone. */
+const FULL_RUSH = 300;
+
+/** The size of a dot of dust in a rush (`fast` from 0 to 1): a long line at the sides, nothing in the middle. */
+export function streakOf(x: number, size: number, fast: number): { wide: number; high: number } {
+  const edge = Math.min(Math.max((Math.abs(x) - 480) / 200, 0), 1);
+  const stays = 1 - fast * (1 - edge);
+  return { wide: size * stays * (1 - 0.8 * fast), high: size * stays * (1 + 7 * fast) };
+}
+
 /** How a layer shows and moves. */
 type LayerLook = {
   /** The distance from the camera, see `LAYER`. */
@@ -128,6 +144,8 @@ type LayerLook = {
   /** False for the ground: it hides all that is behind it. */
   transparent: boolean;
   opacity: number;
+  /** In a rush, it goes so many times as far as the table. */
+  rush: number;
 };
 
 /** One layer of a scene: its painter and how it shows and moves. */
@@ -139,6 +157,7 @@ const groundLook = (speed: number): LayerLook => ({
   speed,
   transparent: false,
   opacity: 1,
+  rush: 1,
 });
 /** The plants layer: its speed depends on the scene. The two nearer layers look the same in each scene. */
 const plantsLook = (speed: number): LayerLook => ({
@@ -146,9 +165,22 @@ const plantsLook = (speed: number): LayerLook => ({
   speed,
   transparent: true,
   opacity: 1,
+  rush: 1,
 });
-const NEAR_LOOK: LayerLook = { z: LAYER.nearPlants, speed: 85, transparent: true, opacity: 0.9 };
-const BLUR_LOOK: LayerLook = { z: LAYER.leaves, speed: 190, transparent: true, opacity: 1 };
+const NEAR_LOOK: LayerLook = {
+  z: LAYER.nearPlants,
+  speed: 85,
+  transparent: true,
+  opacity: 0.9,
+  rush: 1.12,
+};
+const BLUR_LOOK: LayerLook = {
+  z: LAYER.leaves,
+  speed: 190,
+  transparent: true,
+  opacity: 1,
+  rush: 1.3,
+};
 
 /**
  * The four layers of a scene from far to near. All layers are behind the gas and the figures: they never hide the fight.
@@ -163,7 +195,12 @@ function layersOf(art: SceneArt): LayerArt[] {
   ];
 }
 
-type Layer = { mesh: Mesh; tile: number; move: (time: number) => void; dispose: () => void };
+type Layer = {
+  mesh: Mesh;
+  tile: number;
+  move: (time: number, rush: Rush) => void;
+  dispose: () => void;
+};
 
 function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometry): Layer {
   const texture = new CanvasTexture(painting.canvas);
@@ -194,9 +231,15 @@ function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometr
   return {
     mesh,
     tile: painting.tile,
-    move(time) {
+    move(time, rush) {
       // Only the part after the point: the number stays small, also after hours. Thus the picture never jumps.
-      scroll.y = ((time * look.speed) / painting.tile) % 1;
+      const way = time * look.speed + (rush.way * look.rush) / SCENE_SCALE;
+      scroll.y = (way / painting.tile) % 1;
+      // The large blurred leaves would wipe over the picture in a rush: they go.
+      if (look.z !== LAYER.leaves) return;
+      const stays = 1 - Math.min(rush.speed / FULL_RUSH, 1);
+      mesh.visible = stays > 0;
+      material.uniforms.opacity = { value: look.opacity * stays };
     },
     dispose() {
       texture.dispose();
@@ -282,35 +325,38 @@ export function createBackground(
   const matrix = new Matrix4();
   let time = 0;
   let travel = 0;
-  const placeDust = () => {
+  const placeDust = (fast: number) => {
     dots.forEach((dot, index) => {
-      matrix.makeScale(dot.size, dot.size, 1);
+      const { wide, high } = streakOf(dot.x, dot.size, fast);
+      matrix.makeScale(wide, high, 1);
       matrix.setPosition(dot.x + Math.sin(time * 0.6 + dot.sway) * 14, dot.y, 0);
       dust.setMatrixAt(index, matrix);
     });
     dust.instanceMatrix.needsUpdate = true;
   };
-  placeDust();
+  placeDust(0);
 
   return {
     object,
     haze: art.haze,
     lights: art.lights,
     groundSpeed: art.ground.speed,
-    update(seconds, pace) {
+    update(seconds, pace, rush = NO_RUSH) {
       time += seconds;
       travel += seconds * pace;
-      for (const layer of layers) layer.move(travel);
-      workers?.update(time, travel);
-      fliers?.update(time, travel);
       sparks?.update(time);
+      for (const layer of layers) layer.move(travel, rush);
+      // The walkers and the fliers are on the table and over it: it takes them along.
+      const along = rush.way / SCENE_SCALE / art.ground.speed;
+      workers?.update(time, travel + along);
+      fliers?.update(time, travel + along);
       const bottom = -FIELD.height / 2 - 40;
       const drift = Math.max(pace, DUST_LEAST);
       for (const dot of dots) {
-        dot.y -= dot.speed * seconds * drift;
+        dot.y -= (dot.speed * drift + rush.speed * 1.4) * seconds;
         if (dot.y < bottom) dot.y += FIELD.height + 80;
       }
-      placeDust();
+      placeDust(Math.min(rush.speed / FULL_RUSH, 1));
     },
     aim(way) {
       const tile = layers[0]?.tile;

@@ -21,6 +21,7 @@ import { lookOf, PAPER } from "./enemy-looks.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createParticles, puffsIn, type Burst, type Particles } from "./particles.ts";
 import { SPECIAL_LOOKS } from "./special-looks.ts";
+import { bottleEffects, isBottleEvent } from "./bottle-effects.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
 import { footBursts, harvestmanEffects, isHarvestmanEvent } from "./harvestman-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
@@ -1053,6 +1054,10 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, flyEffects(event, particles));
           continue;
         }
+        if (isBottleEvent(event)) {
+          trauma = Math.max(trauma, bottleEffects(event, particles));
+          continue;
+        }
         if (isRollEvent(event)) {
           trauma = Math.max(trauma, rollEffects(event, particles));
           continue;
@@ -1345,6 +1350,9 @@ export function createEffects(seed: number): Effects {
             break;
           // The flare of the fireflies shows the volley: no particles, so the player sees the drops. The other events
           // have no effect. The spit, the dive and the fall are for the sound: the picture shows them already.
+          case "chasers-come":
+          case "chaser-buzz":
+          case "chaser-dash":
           case "firefly-volley":
           case "glowworm-call":
           case "tank-empty":
