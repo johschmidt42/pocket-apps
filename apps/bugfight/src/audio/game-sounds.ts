@@ -97,6 +97,9 @@ export type SoundFrame = {
 const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "roller",
   "rollball",
+  // The woodlice and the cockroaches run over the floor of the cellar.
+  "woodlouse",
+  "cockroach",
   "bottle",
   "waternut",
   "cattail",
@@ -600,8 +603,10 @@ function levelsOf(
   if (state.enemies.some(isBuzzing)) levels.set("dragonflyWingLoop", 1);
   // The giant centipede scratches under the leaves as long as it hunts there.
   if (state.enemies.some(isBurrowing)) levels.set("centipedeTrail", 1);
-  // The balls of the ball rollers roll over the leaves.
-  const rolling = state.enemies.filter(isRolling).length;
+  // The balls of the ball rollers roll over the leaves, the woodlice over the floor of the cellar.
+  const rolling = state.enemies.filter(
+    (enemy) => isRolling(enemy) || (enemy.kind === "woodlouse" && enemy.state === "rolling"),
+  ).length;
   levels.set("rollLoop", groupLevel(count(["rollball"]) + rolling, FULL_ROLL));
   // In the bottle run, the wind rushes past Seven, as fast as he flies.
   const rush = rushSpeed(state) / BOTTLES.speed;

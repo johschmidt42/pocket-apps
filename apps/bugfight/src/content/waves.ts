@@ -19,6 +19,7 @@ import {
 } from "./enemies.ts";
 import type { DivingbeetleGroup, WaterscorpionGroup } from "./ambush.ts";
 import type { CuckooWaspGroup } from "./cuckoowasps.ts";
+import type { CockroachEntry, CockroachGroup, WoodlouseEntry, WoodlouseGroup } from "./crawlers.ts";
 import type { HarlequinGroup } from "./harlequins.ts";
 import type { EggThiefGroup } from "./egg-thieves.ts";
 import type { FloodGroup } from "./flood.ts";
@@ -162,6 +163,9 @@ export type Wave = {
   /** The dancers of the pond (see `content/dancers.ts`): damselflies, and the columns of the mayflies. */
   damselflies?: DamselflyGroup;
   mayflies?: MayflyGroup;
+  /** The runners on the floor of the cellar (see `content/crawlers.ts`): the woodlice and the cockroaches. */
+  woodlice?: WoodlouseGroup;
+  cockroaches?: CockroachGroup;
   weavers?: WeaverGroup;
   /** The wasp spiders: webs as the ones of the orb weavers. */
   argiopes?: WeaverGroup;
@@ -286,6 +290,8 @@ export const GROUP_OF = {
   strider: "striders",
   damselfly: "damselflies",
   mayfly: "mayflies",
+  woodlouse: "woodlice",
+  cockroach: "cockroaches",
   weaver: "weavers",
   argiope: "argiopes",
   mother: "mothers",
@@ -582,6 +588,32 @@ export function withMoves(wave: Wave, moves: WaveMoves): Wave {
   return moved;
 }
 
+/** How the runners on the floor of a wave come in (`content/crawlers.ts`): the woodlice and the cockroaches. */
+export type CrawlerMoves = { woodlice?: WoodlouseEntry; cockroaches?: CockroachEntry };
+
+/** The wave with these ways in for its runners on the floor. A kind that is not in the wave or in the moves stays. */
+export function withCrawlers(wave: Wave, moves: CrawlerMoves): Wave {
+  const { woodlice, cockroaches } = wave;
+  return {
+    ...wave,
+    ...(woodlice !== undefined &&
+      moves.woodlice !== undefined && { woodlice: { ...woodlice, entry: moves.woodlice } }),
+    ...(cockroaches !== undefined &&
+      moves.cockroaches !== undefined && {
+        cockroaches: { ...cockroaches, entry: moves.cockroaches },
+      }),
+  };
+}
+
+/** The ways in of the runners in the free play, one after the other: each game and each wave takes the next one. */
+export const CRAWLER_PATTERNS: readonly CrawlerMoves[] = [
+  { woodlice: "mixed", cockroaches: "mixed" },
+  { woodlice: "break", cockroaches: "sides" },
+  { woodlice: "rows", cockroaches: "joints" },
+  { woodlice: "caravans", cockroaches: "mixed" },
+  { woodlice: "rack", cockroaches: "joints" },
+];
+
 /** The enemies that the player can choose on the title screen of the demo. */
 export const ENEMY_CHOICES = [
   "ants",
@@ -623,6 +655,8 @@ export const ENEMY_CHOICES = [
   "striders",
   "damselflies",
   "mayflies",
+  "woodlice",
+  "cockroaches",
   "all",
 ] as const;
 
@@ -669,6 +703,8 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   striders: ["strider"],
   damselflies: ["damselfly"],
   mayflies: ["mayfly"],
+  woodlice: ["woodlouse"],
+  cockroaches: ["cockroach"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -800,6 +836,10 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   damselflies: { damselflies: { count: 4, top: 360 } },
   // 36 mayflies in 6 columns. The first hit takes only their skin.
   mayflies: { mayflies: { count: 36, top: 370 } },
+  // 26 woodlice: a triangle of 15 balls rolls in, then two lines walk in from the sides. The base enemy of chapter 5.
+  woodlice: { woodlice: { count: 26, top: 350 } },
+  // 12 cockroaches. In the light of a lamp, they panic.
+  cockroaches: { cockroaches: { count: 12 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its

@@ -17,6 +17,7 @@ import { createBeamView } from "./beam-view.ts";
 import { createFluffView } from "./fluff-view.ts";
 import { createFruitfliesView } from "./fruitflies-view.ts";
 import { createWhirligigsView } from "./whirligigs-view.ts";
+import { createCrawlersView } from "./crawlers-view.ts";
 import { createStridersView } from "./striders-view.ts";
 import { createDamselflyMarksView } from "./damselfly-marks-view.ts";
 import { createMayfliesView } from "./mayflies-view.ts";
@@ -250,6 +251,7 @@ const SCENE_ORDER = [
   "striderWater",
   "damselflyMarks",
   "mayflyWater",
+  "crawlerFloor",
   "resin",
   "leapMark",
   "bossMarks",
@@ -285,6 +287,7 @@ const SCENE_ORDER = [
   "pearlOver",
   "striderSpouts",
   "mayflies",
+  "crawlers",
   "shells",
   "drops",
   "pods",
@@ -356,6 +359,7 @@ const UPDATE_ORDER = allLayers([
   "striderWater",
   "damselflyMarks",
   "mayflyWater",
+  "crawlerFloor",
   "resin",
   "leapMark",
   "bossMarks",
@@ -390,6 +394,7 @@ const UPDATE_ORDER = allLayers([
   "pearlOver",
   "striderSpouts",
   "mayflies",
+  "crawlers",
   "shells",
   "drops",
   "pods",
@@ -440,6 +445,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const fluffs = createFluffView();
   const fruitflies = createFruitfliesView();
   const whirligigs = createWhirligigsView();
+  const crawlers = createCrawlersView();
   const striders = createStridersView();
   const damselflyMarks = createDamselflyMarksView();
   const mayflies = createMayfliesView();
@@ -675,6 +681,25 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: null,
       dispose: () => {
         // Nothing: see the mayflies.
+      },
+    },
+    // The numbers of the chains of the woodlice, and the heads of the cockroaches. It moves their shades on the floor too.
+    crawlers: {
+      object: crawlers.over,
+      update: (state, moment) => {
+        crawlers.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: crawlers.reset,
+      dispose: crawlers.dispose,
+    },
+    crawlerFloor: {
+      object: crawlers.floor,
+      update: () => {
+        // Nothing: see the crawlers.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the crawlers.
       },
     },
     // The rings, the foam and the marks of the water striders. It moves their spouts too.

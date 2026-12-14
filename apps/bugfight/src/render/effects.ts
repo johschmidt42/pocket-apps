@@ -31,6 +31,7 @@ import { isPearlEvent, pearlEffects } from "./pearl-effects.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
 import { isPondEvent, pondEffects } from "./pond-weather-effects.ts";
 import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
+import { crawlerEffects, crawlerTrails, isCrawlerEvent } from "./crawler-effects.ts";
 import { dancerEffects, isDancerEvent } from "./dancer-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
 import { isShopEvent, shopEffects } from "./shop-effects.ts";
@@ -1180,6 +1181,10 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, picnicEffects(event, particles));
           continue;
         }
+        if (isCrawlerEvent(event)) {
+          trauma = Math.max(trauma, crawlerEffects(event, particles));
+          continue;
+        }
         if (isDancerEvent(event)) {
           trauma = Math.max(trauma, dancerEffects(event, particles));
           continue;
@@ -1682,6 +1687,7 @@ export function createEffects(seed: number): Effects {
       });
       emitStink(state, seconds);
       guests.emit(state, events, time, seconds);
+      crawlerTrails(state, particles, time, seconds);
       emitTrails(state, seconds);
       emitCoreMarks(state, time, seconds, particles, burned);
       // An angry wasp (its nest is gone) leaves a trail of hot red sparks: the player sees its rage.

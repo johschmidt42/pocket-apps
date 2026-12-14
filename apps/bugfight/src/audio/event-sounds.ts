@@ -165,6 +165,17 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "damselfly-dodge": "damselflyDodge",
   "mayfly-moult": "mayflyMoult",
   "skin-tear": "skinTear",
+  // The runners of the cellar. A clash of two woodlice has a tone for its number in the chain (see `soundFor()`).
+  "woodlouse-curl": "cuckooCurl",
+  "woodlouse-push": "cuckooClink",
+  "woodlouse-clack": "ballKnock",
+  "woodlouse-tick": "cuckooBounce",
+  "woodlouse-open": "cuckooOpen",
+  "cockroach-squeeze": "spiderScuttle",
+  "cockroach-panic": "harlequinConfused",
+  "cockroach-rush": "houseflyDash",
+  "cockroach-headless": "corkPop",
+  "cockroach-bump": "bottleKnock",
   "mayfly-gather": "mayflyGather",
   "mayfly-ring": "mayflyRing",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
@@ -446,6 +457,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   harlequinlead: "shell",
   harlequin: "shell",
   cuckoowasp: "shell",
+  woodlouse: "shell",
+  cockroach: "shell",
   housefly: "wasp",
   fruitfly: "mosquito",
   greenbottle: "sac",
@@ -654,7 +667,7 @@ const FINALE_TICKS = [
   "finaleTick5",
 ] as const satisfies readonly SoundName[];
 
-/** The tones of the plants that the pearl breaks in a row: each one is higher. */
+/** The tones of a chain: the plants that the pearl breaks in a row, the clashes of the woodlice. Each one is higher. */
 const ROW_TONES = [
   "pearlTone1",
   "pearlTone2",
@@ -665,6 +678,11 @@ const ROW_TONES = [
   "pearlTone7",
   "pearlTone8",
 ] as const satisfies SoundName[];
+
+/** The tone of the number `row` in a chain: after the last tone, it stays. */
+function toneOf(row: number): SoundName {
+  return ROW_TONES[Math.min(row, ROW_TONES.length) - 1] ?? "pearlTone1";
+}
 
 /** The sound of each gift of the water pearl that Seven catches. */
 const PEARL_GIFT_SOUNDS: Record<PearlGiftName, SoundName> = {
@@ -706,8 +724,9 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "finale-tick") return finaleTickOf(event.left);
   if (event.type === "kernel-pop") return POPS[event.size];
-  if (event.type === "plant-broken")
-    return ROW_TONES[Math.min(event.row, ROW_TONES.length) - 1] ?? "pearlTone1";
+  if (event.type === "plant-broken") return toneOf(event.row);
+  // The first clash is only a clack. With the second one, the chain starts to sing.
+  if (event.type === "woodlouse-clack" && event.count > 1) return toneOf(event.count - 1);
   if (event.type === "plant-hit") return PLANT_HITS[event.plant];
   if (event.type === "pearl-gift") return PEARL_GIFT_SOUNDS[event.gift];
   if (event.type === "pearl-back" && event.tray) return "pearlTray";

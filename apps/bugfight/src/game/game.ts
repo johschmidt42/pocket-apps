@@ -53,6 +53,8 @@ import {
   BOSS_KINDS,
   ENEMY_CHOICES,
   KINDS_OF,
+  CRAWLER_PATTERNS,
+  withCrawlers,
   withPattern,
   type PatternParts,
   type Wave,
@@ -65,7 +67,8 @@ import {
   wavesOfFight,
   type Round,
 } from "../content/rounds.ts";
-import type { BossChoice, EnemyChoice } from "../content/waves.ts";
+import type { BossChoice, CrawlerMoves, EnemyChoice } from "../content/waves.ts";
+import { COCKROACH_ENTRIES, WOODLOUSE_ENTRIES } from "../content/crawlers.ts";
 import { BLOCK_ENTRIES, BLOCK_FORMATIONS, BLOCK_MOTIONS } from "../content/enemies.ts";
 import {
   DEFAULT_PRIMARY,
@@ -451,6 +454,8 @@ export type GameOptions = {
   special?: SpecialWeapon;
   /** The kind of the stones of the "Kernspucker" (a prototype of the upgrades): plain, piercing or splitting. */
   core?: SeedCore;
+  /** The way in of the runners on the floor (the woodlice, the cockroaches). */
+  crawlers?: CrawlerMoves;
   /** The coating of the stones, on top of their kind: none, chili or resin. */
   coat?: SeedCoat;
   /**
@@ -566,6 +571,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?log`: a log of the play. It is the only option with which the game still saves (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
+ * - `?crawl=rack` (`WOODLOUSE_ENTRIES` or `COCKROACH_ENTRIES`): the way in of the runners on the floor.
  * - `?special=silk` (or `rocket`, `berries`, `balsam`), `?core=pierce` (or `split`), `?coat=chili` (or `resin`: the
  *   coating on top of the stones; the old `?core=chili` gives plain stones with it), `?barrel=double` (or `long`),
  *   `?drum=big` (or `fast`, `refill`, `finale`), `?steps=2` (the step of the ways).
@@ -602,6 +608,13 @@ export function readOptions(search: string): GameOptions {
   if (scene !== null && isOneOf(SCENES, scene)) options.scene = scene;
   const form = query.get("form");
   if (form !== null && isOneOf(SCENE_FORMS, form)) options.form = form;
+  const crawl = query.get("crawl");
+  if (crawl !== null) {
+    options.crawlers = {
+      ...(isOneOf(WOODLOUSE_ENTRIES, crawl) && { woodlice: crawl }),
+      ...(isOneOf(COCKROACH_ENTRIES, crawl) && { cockroaches: crawl }),
+    };
+  }
   const special = query.get("special");
   if (special !== null && isOneOf(SPECIAL_WEAPONS, special)) options.special = special;
   const core = query.get("core");
@@ -783,8 +796,13 @@ export function createGame(
     // the address goes on top, also in the campaign.
     const patterns = patternsOn(scene);
     // The free play in a form of the cellar (`?form=`) has its lamps too. A level has them already.
-    const inPlace = wavesOfGame().map((wave) =>
-      withLamps(wave, options.form, mode !== "campaign" && round.fight === "boss"),
+    const inPlace = wavesOfGame().map((wave, index) =>
+      withCrawlers(withLamps(wave, options.form, mode !== "campaign" && round.fight === "boss"), {
+        ...(mode === "campaign"
+          ? {}
+          : CRAWLER_PATTERNS[(games - 1 + index) % CRAWLER_PATTERNS.length]),
+        ...options.crawlers,
+      }),
     );
     const patterned = inPlace.map((wave, index) =>
       withPattern(withRows(wave, options.rows), {

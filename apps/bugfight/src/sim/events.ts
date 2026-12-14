@@ -576,6 +576,37 @@ export type SimEvent =
   | { type: "whirligig-throw"; x: number; y: number }
   /** A hit frightens the beetles around it: `count` of them dive at once. */
   | { type: "whirligig-dive"; x: number; y: number; count: number }
+  /** A woodlouse rolls up into a ball, with a "pling". */
+  | { type: "woodlouse-curl"; x: number; y: number }
+  /** A weapon pushes the ball of a woodlouse at this place. */
+  | { type: "woodlouse-push"; x: number; y: number }
+  /**
+   * Two balls that Seven set off clash here with this speed: the number `count` in the chain `chain`. `grains`: the pollen
+   * that jumps out, 0 for most clashes.
+   */
+  | {
+      type: "woodlouse-clack";
+      x: number;
+      y: number;
+      speed: number;
+      count: number;
+      chain: number;
+      grains: number;
+    }
+  /** Two balls touch that Seven did not set off, or a ball bounces off an edge of the field: no harm. */
+  | { type: "woodlouse-tick"; x: number; y: number; speed: number }
+  /** A woodlouse unrolls. */
+  | { type: "woodlouse-open"; x: number; y: number }
+  /** A cockroach squeezes out of a joint of the floor. */
+  | { type: "cockroach-squeeze"; x: number; y: number }
+  /** The light of a lamp hits a cockroach: it panics. */
+  | { type: "cockroach-panic"; x: number; y: number }
+  /** A cockroach rushes at Seven. */
+  | { type: "cockroach-rush"; x: number; y: number }
+  /** The head of a cockroach pops off (its direction is `aimX`, `aimY`), and its body runs on. */
+  | { type: "cockroach-headless"; id: number; x: number; y: number; aimX: number; aimY: number }
+  /** The body without a head bumps into something. */
+  | { type: "cockroach-bump"; x: number; y: number }
   /** A water strider knocks on the water. `hurts`: the ring of the last one, with a gap. */
   | { type: "strider-tap"; x: number; y: number; hurts: boolean }
   /** Two rings cross: the water shoots up. */

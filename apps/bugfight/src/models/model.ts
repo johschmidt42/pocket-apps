@@ -193,6 +193,8 @@ export type FigureInput = {
   /** Only the puffball: how far it rolled, in radians, around the axis to the side and around the axis up. */
   rollX?: number;
   rollY?: number;
+  /** Only the woodlouse: true for a pale one (an albino), the cue ball. Without it, false. */
+  pale?: boolean;
   /** Only the ball of the ball rollers: its turn in space, as three angles (around x, then y, then z). */
   roll?: Vec3;
   /** Only the big clod of the crumbling roof: its turn in radians. Without it, it turns slowly with the time. */

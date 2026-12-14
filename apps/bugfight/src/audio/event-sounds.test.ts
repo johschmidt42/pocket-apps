@@ -98,6 +98,13 @@ describe("the sound of an event", () => {
     expect(tick(1)).toBe("finaleTick5");
   });
 
+  it("gives each clash in a chain of the woodlice a higher tone, after a first clack", () => {
+    const tones = [1, 2, 3, 30].map((count) =>
+      soundFor({ type: "woodlouse-clack", x: 0, y: 0, speed: 300, count, chain: 1, grains: 0 }),
+    );
+    expect(tones).toEqual(["ballKnock", "pearlTone1", "pearlTone2", "pearlTone8"]);
+  });
+
   it("gives the water pearl a higher tone for each plant in a row, and each plant its own hit", () => {
     const at = { x: 0, y: 0 };
     const tones = [1, 2, 5, 9].map((row) =>

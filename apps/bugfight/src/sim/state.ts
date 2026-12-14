@@ -3367,6 +3367,74 @@ export type Damselfly = EnemyBase & {
   aimY: number;
 };
 
+/**
+ * A woodlouse: it marches in a line, and a hit rolls it up into a ball of billiards. See `WOODLOUSE` in
+ * `content/crawlers.ts`.
+ */
+export type Woodlouse = EnemyBase & {
+  kind: "woodlouse";
+  /**
+   * - "waiting": out of the field, before its start, or after it rolled out at the bottom. - "walking": it marches in its
+   *   line. - "winding": it is a ball that shakes and winds up (the warning). - "rolling": a ball that rolls.
+   * - "resting": a ball that stands still. - "opening": it unrolls.
+   */
+  state: "waiting" | "walking" | "winding" | "rolling" | "resting" | "opening";
+  /** Its line, and its place in the line: lower numbers walk before it. */
+  line: number;
+  place: number;
+  /** The next point of the march of its line (`laneOf()`). Only the first one of a line looks at it. */
+  leg: number;
+  /** The speed of the ball. */
+  speedX: number;
+  speedY: number;
+  /** The turn of the ball in space. */
+  turn: Turn;
+  /** A ball at rest unrolls after this number of ticks. */
+  restTicks: number;
+  /** It rolls because of Seven: only then a clash hurts, and counts in the chain. */
+  struck: boolean;
+  /** It rolls at Seven in its attack: nothing slows it down. */
+  bowling: boolean;
+  /** The other enemies that this ball hit, with the ticks until it can hit them again. */
+  hitList: { id: number; ticks: number }[];
+  /** The ticks since a weapon or a clash hit it: the view flashes it, and two hits at once make one sound. */
+  clinkTicks: number;
+  /** A pale one, the cue ball of the way in "break". */
+  pale: boolean;
+  aimX: number;
+  aimY: number;
+};
+
+/** A cockroach: it flees the light, and its body runs on without its head. See `COCKROACH` in `content/crawlers.ts`. */
+export type Cockroach = EnemyBase & {
+  kind: "cockroach";
+  /**
+   * - "waiting": under the floor, before its start, or after it ran out of the field. - "squeezing": it comes out of its
+   *   joint. - "stopping": it stands, and its antennas feel around. - "dashing": a short run. - "panicking": it runs out of
+   *   the light. - "shivering": the warning. - "rushing": it runs over the place of Seven. - "headless": the body runs on.
+   */
+  state:
+    | "waiting"
+    | "squeezing"
+    | "stopping"
+    | "dashing"
+    | "panicking"
+    | "shivering"
+    | "rushing"
+    | "headless";
+  /** The end of its run. */
+  goalX: number;
+  goalY: number;
+  /** The ticks that this state lasts (a stop, the run without the head). */
+  lastTicks: number;
+  /** It comes in out of a side, not through a joint of the floor. */
+  fromSide: boolean;
+  /** A number from 0 to 1 that never changes: its own curves and its own trembling. */
+  phase: number;
+  aimX: number;
+  aimY: number;
+};
+
 /** A mayfly: the first hit takes only its skin. See `MAYFLY` in `content/dancers.ts`. */
 export type Mayfly = EnemyBase & {
   kind: "mayfly";
@@ -3871,6 +3939,8 @@ export type Enemy =
   | Strider
   | Damselfly
   | Mayfly
+  | Woodlouse
+  | Cockroach
   | Weaver
   | Argiope
   | Mother
@@ -4002,6 +4072,13 @@ export type Attacks = {
    * middle of the ball of light, once the last ones gather.
    */
   mayfly: { ticks: number; skins: MayflySkin[]; ball: Point | null; turned: number };
+  /**
+   * The woodlice: after `ticks`, the next ones roll at Seven. The clashes of the chain that runs now, the ticks until it
+   * ends, and the number of the chains so far.
+   */
+  woodlouse: { ticks: number; chain: number; chainTicks: number; chains: number };
+  /** After `ticks`, the next cockroaches rush at Seven. */
+  cockroach: Countdown;
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
   /** After `ticks`, the next wasp spider can bite. */

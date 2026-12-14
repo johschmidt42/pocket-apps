@@ -1498,6 +1498,81 @@ const mayfly = (
   </>
 );
 
+/** The woodlouse from above: seven shiny plates and fourteen short legs. */
+const woodlouse = (
+  <>
+    {both(
+      <>
+        {limb("M10 13 L5 11 M9 18 L3.6 17.4 M9 23 L3.6 24 M10 28 L5 30.4", "#3b4a66", 1.5)}
+        {limb("M16 6.5 L12.5 3 L9 4", "#3b4a66", 1.2)}
+      </>,
+    )}
+    <ellipse cx="20" cy="22" rx="12" ry="15.6" fill="#2c3a52" stroke={OUTLINE} strokeWidth="1.8" />
+    <g fill="#6f8db0">
+      <path d="M11.5 14.6 Q20 10 28.5 14.6 L28 16.6 Q20 12.4 12 16.6 Z" />
+      <path d="M9.4 19 Q20 14 30.6 19 L30.6 21.4 Q20 16.6 9.4 21.4 Z" />
+      <path d="M9 23.8 Q20 19 31 23.8 L30.6 26.2 Q20 21.6 9.4 26.2 Z" />
+      <path d="M10 28.4 Q20 24 30 28.4 L28.8 30.8 Q20 26.6 11.2 30.8 Z" />
+      <path d="M12.4 32.6 Q20 29 27.6 32.6 L25 35 Q20 32.4 15 35 Z" />
+    </g>
+    <path
+      d="M16 15 Q14.4 23 16 31.6"
+      fill="none"
+      stroke="#d6e9f6"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    />
+    <circle cx="25" cy="20.4" r="1.2" fill="#ffe9a8" />
+    <circle cx="25.2" cy="25.2" r="1.2" fill="#ffe9a8" />
+    <ellipse cx="20" cy="8.6" rx="7" ry="4.4" fill="#6f8db0" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(<>{eye(16.6, 7.8, 2.3)}</>)}
+  </>
+);
+
+/** The cockroach from above: flat and brown, with antennas as long as its body. */
+const cockroach = (
+  <>
+    {both(
+      <>
+        {limb("M17.5 8 C14 4 8 2.6 2.6 6.6", "#5a2c18", 1)}
+        {limb("M13 17 L7.4 15 L5 11", "#8a4522", 1.5)}
+        {limb("M12.4 22 L6 23.4 L2.6 28", "#8a4522", 1.5)}
+        {limb("M13 27 L7.6 31 L6 37", "#8a4522", 1.5)}
+        {limb("M18 36 L16.4 39", "#8a4522", 1)}
+      </>,
+    )}
+    <ellipse
+      cx="20"
+      cy="25.4"
+      rx="8.4"
+      ry="12.4"
+      fill="#8a4522"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+    />
+    <path
+      d="M14 20 Q12.6 27 16 34"
+      fill="none"
+      stroke="#e79a52"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    <path d="M20.6 17 Q21.6 27 20 37.4" fill="none" stroke={OUTLINE} strokeWidth="1.2" />
+    <ellipse
+      cx="20"
+      cy="14.6"
+      rx="7.8"
+      ry="5.2"
+      fill="#d98a44"
+      stroke={OUTLINE}
+      strokeWidth="1.7"
+    />
+    {both(<ellipse cx="17.2" cy="14.8" rx="1.5" ry="2.6" fill="#3a1a12" />)}
+    <ellipse cx="20" cy="8.8" rx="4.6" ry="3.2" fill="#b4602c" stroke={OUTLINE} strokeWidth="1.5" />
+    {both(<>{eye(17, 8, 2.1)}</>)}
+  </>
+);
+
 /** The icon of each choice of the enemies, next to its name. */
 export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   ants: ant,
@@ -1539,6 +1614,8 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   striders: strider,
   damselflies: damselfly,
   mayflies: mayfly,
+  woodlice: woodlouse,
+  cockroaches: cockroach,
   all,
 };
 

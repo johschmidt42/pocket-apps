@@ -4,6 +4,7 @@ import { moveLesson, sceneInput } from "./lesson.ts";
 import { nextWeapon } from "../content/weapons.ts";
 import { moveDrops, moveEnemies } from "./enemies.ts";
 import { moveSkins } from "./mayflies.ts";
+import { woodlouseClashes } from "./woodlouse-balls.ts";
 import { lampHits, moveLamps } from "./lamps.ts";
 import { moveLeaves } from "./leafcutters.ts";
 import { moveShells } from "./mortars.ts";
@@ -67,6 +68,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   drySticky(state);
   moveEnemies(state, events);
   cuckooBalls(state, events);
+  woodlouseClashes(state, events);
   moveDrops(state);
   moveLeaves(state);
   moveSkins(state, events);

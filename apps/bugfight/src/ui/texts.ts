@@ -146,6 +146,8 @@ const ENGLISH = {
     striders: "Water Striders",
     damselflies: "Damselflies",
     mayflies: "Mayflies",
+    woodlice: "Woodlice",
+    cockroaches: "Cockroaches",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -1477,6 +1479,8 @@ const ENGLISH = {
     strider: "Water Strider",
     damselfly: "Damselfly",
     mayfly: "Mayfly",
+    woodlouse: "Woodlouse",
+    cockroach: "Cockroach",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
     mother: "Spider Mother",
@@ -1636,6 +1640,10 @@ const ENGLISH = {
       "It steps aside from your stone in a flash. But each stone costs it one of its two breaths: the blue shines on its back. When both are out, it hangs there and pants: now each hit counts double. Two of them draw a wheel in the air, then they dart down on both sides of it: the place between their lines is safe.",
     mayfly:
       "It lives for one evening, and it dances. Your first hit takes only its skin: the empty skin sinks slowly and catches your stones. Shoot past it, or tear it. When a mayfly raises its wings over you, it falls on the mark. The last ones wind together into a ball of light.",
+    woodlouse:
+      "No insect at all, but a crab that lives on land: it breathes with gills, and it loves a damp cellar. Hit it, and it rolls up into a ball and rolls off, away from your stone. A ball knocks the others away, and each clash hurts both. Make a long chain: it pays in pollen. But look out for a ball with a pink rim: it rolls at you. Shoot it back.",
+    cockroach:
+      "One of the fastest runners of all insects, and it hates the light. In the dark, it sneaks near to you in short runs, shivers, and rushes at you. Hit a lamp: in its light, the cockroaches panic, run away and take more damage. Without its head, it runs on for a moment. It is beaten then, but do not stand in its way. One more hit gives you a little more pollen.",
     hornet:
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
@@ -1712,6 +1720,17 @@ const ENGLISH = {
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
+    // The runners of the cellar.
+    walk: "Walk",
+    windup: "Wind up",
+    bowl: "Roll at Seven",
+    balled: "Look out of the ball",
+    unroll: "Unroll",
+    feel: "Feel around",
+    squeeze: "Squeeze out",
+    panic: "Panic",
+    shiver: "Shiver",
+    headless: "Headless",
     swim: "Swim",
     strain: "Pull at its arm",
     suck: "Suck in water",
@@ -2548,6 +2567,8 @@ const GERMAN: Texts = {
     striders: "Wasserläufer",
     damselflies: "Prachtlibellen",
     mayflies: "Eintagsfliegen",
+    woodlice: "Asseln",
+    cockroaches: "Küchenschaben",
     all: "Alle",
   },
   figures: "Figuren",
@@ -3861,6 +3882,8 @@ const GERMAN: Texts = {
     strider: "Wasserläufer",
     damselfly: "Prachtlibelle",
     mayfly: "Eintagsfliege",
+    woodlouse: "Assel",
+    cockroach: "Küchenschabe",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
     mother: "Spinnenmutter",
@@ -4021,6 +4044,10 @@ const GERMAN: Texts = {
       "Sie weicht deinem Kern blitzschnell aus. Aber jeder Kern kostet sie einen von zwei Atemzügen: die blauen Lichter auf ihrem Rücken. Sind beide aus, hängt sie keuchend in der Luft, und jeder Treffer zählt doppelt. Zwei von ihnen zeichnen ein Rad in die Luft, dann schießen sie links und rechts davon herab: Zwischen ihren Bahnen bist du sicher.",
     mayfly:
       "Sie lebt einen Abend lang, und sie tanzt. Dein erster Treffer nimmt ihr nur die Haut: Die leere Hülle sinkt langsam und fängt deine Kerne ab. Schieß daran vorbei oder zerreiß sie. Stellt eine Eintagsfliege über dir die Flügel auf, stürzt sie auf die Markierung. Die letzten winden sich zu einer Lichtkugel zusammen.",
+    woodlouse:
+      "Gar kein Insekt, sondern ein Krebs, der an Land lebt: Sie atmet mit Kiemen und liebt feuchte Keller. Triffst du sie, rollt sie sich zur Kugel ein und rollt davon, weg von deinem Kern. Eine Kugel stößt die anderen an, und jeder Zusammenstoß schadet beiden. Eine lange Kette bringt dir Pollen. Aber Achtung bei einer Kugel mit rosa Rand: Sie rollt auf dich zu. Schieß sie zurück.",
+    cockroach:
+      "Sie gehört zu den schnellsten Läufern unter den Insekten, und sie hasst das Licht. Im Dunkeln schleicht sie sich in kurzen Sprints an, zittert und stürmt auf dich los. Triff eine Lampe: Im Licht geraten die Schaben in Panik, rennen weg und nehmen mehr Schaden. Ohne Kopf läuft sie noch kurz weiter. Dann ist sie besiegt, aber steh ihr nicht im Weg. Ein weiterer Treffer bringt dir etwas mehr Pollen.",
     hornet:
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Lebenspunkte.",
     weaver:
@@ -4096,6 +4123,16 @@ const GERMAN: Texts = {
       "Eine Trägerin der Ameisenkönigin: eine Flugameise mit Panzer am Rand ihres Eichelhütchens. Ihr Panzer fängt den Großteil jedes Treffers ab. Berühre sie nicht. Mit weniger Trägern fliegt die Königin langsamer, und nach wenigen Sekunden kommt ein neuer Träger. Ohne Träger stürzt sie aus dem Bild und kommt kurz danach mit vier neuen von unten wieder.",
   },
   motionNames: {
+    walk: "Laufen",
+    windup: "Ausholen",
+    bowl: "Auf Seven zurollen",
+    balled: "Aus der Kugel gucken",
+    unroll: "Aufrollen",
+    feel: "Tasten",
+    squeeze: "Herausquetschen",
+    panic: "Panik",
+    shiver: "Zittern",
+    headless: "Kopflos",
     swim: "Schwimmen",
     strain: "Am Fangarm zerren",
     suck: "Wasser einsaugen",

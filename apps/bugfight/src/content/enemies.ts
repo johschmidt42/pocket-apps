@@ -1,6 +1,7 @@
 import { ARRIVAL } from "./tuning.ts";
 import { DIVING_BEETLE, WATER_SCORPION } from "./ambush.ts";
 import { CUCKOO_WASP } from "./cuckoowasps.ts";
+import { COCKROACH, WOODLOUSE } from "./crawlers.ts";
 import { THIEF } from "./egg-thieves.ts";
 import { HARLEQUIN, HARLEQUIN_LEAD } from "./harlequins.ts";
 import { RAFT } from "./flood.ts";
@@ -70,6 +71,8 @@ export const ENEMY_KINDS = [
   "strider",
   "damselfly",
   "mayfly",
+  "woodlouse",
+  "cockroach",
   "weaver",
   "argiope",
   "mother",
@@ -2832,6 +2835,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   strider: STRIDER,
   damselfly: DAMSELFLY,
   mayfly: MAYFLY,
+  woodlouse: WOODLOUSE,
+  cockroach: COCKROACH,
   weaver: WEAVER,
   argiope: ARGIOPE,
   mother: MOTHER,
