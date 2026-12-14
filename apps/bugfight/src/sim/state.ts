@@ -2558,6 +2558,96 @@ export type Roller = EnemyBase & {
   fetched: boolean;
 };
 
+/** A diving beetle: a shade under the water, a leap out of it, and a weak moment when it breathes. */
+export type Divingbeetle = EnemyBase & {
+  kind: "divingbeetle";
+  /**
+   * - "waiting": out of the field, before its start.
+   * - "plunging": its way in: it drops out of the air into the water.
+   * - "hunting": a shade that swims around the place of Seven.
+   * - "bubbling": under Seven: its bubbles rise (the warning). At the end, its place stays.
+   * - "leaping": it shoots up out of the water, over the field, and falls back.
+   * - "swimming": on the surface, with its hard back up.
+   * - "sinking": it has no air left: it goes down and swims to its place to breathe.
+   * - "rising": it comes up, tail first. - "breathing": it hangs at the surface with its silver bubble.
+   */
+  state:
+    | "waiting"
+    | "plunging"
+    | "hunting"
+    | "bubbling"
+    | "leaping"
+    | "swimming"
+    | "sinking"
+    | "rising"
+    | "breathing";
+  /** The direction of its head: a vector of length 1. */
+  aimX: number;
+  aimY: number;
+  /** How deep it is, from 0 (on the surface or over it) to 1. */
+  depth: number;
+  /** The start and the end of its way in and of its leap, and the place where it breathes. */
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  /** The leaps until its air is used up. */
+  air: number;
+  /** Its number in its group, from 0: each one swims at another place around Seven. */
+  slot: number;
+  /** The ticks in which it still shows the last hit. While it breathes, its figure flashes and keeps its pose. */
+  hurtTicks: number;
+};
+
+/** A water scorpion: it drifts as a dead leaf, strikes with its front legs, and swims in jerks when it is awake. */
+export type Waterscorpion = EnemyBase & {
+  kind: "waterscorpion";
+  /**
+   * - "waiting": out of the field, before its start. - "drifting": it sleeps as a leaf on the water.
+   * - "raising": it lifts its front legs, and its eyes light up (the warning). - "striking": its legs shoot out.
+   * - "folding": it folds its legs. - "swimming": awake, it swims in jerks.
+   */
+  state: "waiting" | "drifting" | "raising" | "striking" | "folding" | "swimming";
+  /** The direction of its head: a vector of length 1. */
+  aimX: number;
+  aimY: number;
+  /** Its drift as a leaf: its lane, the phase of its sway, and its turn in a second (radians). */
+  lane: number;
+  phase: number;
+  spin: number;
+  /** The speed of its jerks. */
+  speedX: number;
+  speedY: number;
+  /** The ticks in which it twitches, because a stone passed near. */
+  twitchTicks: number;
+  /** The ticks until it can strike again. */
+  restTicks: number;
+  /** The side of Seven to which it swims. */
+  side: 1 | -1;
+};
+
+/** A dead leaf on the water. It looks as a water scorpion, but it is only a leaf (`sim/drift-leaves.ts`). */
+export type DriftLeaf = {
+  id: number;
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The number of its picture in `DRIFT_LEAVES`. */
+  look: number;
+  lane: number;
+  phase: number;
+  /** Its turn now, and its turn in a second (radians). */
+  turn: number;
+  spin: number;
+  /** Its own part of the speed of the water. */
+  pace: number;
+  /** The ticks since a shot hit it: it turns and goes down. Null before. */
+  sunkTicks: number | null;
+  /** True if it hides a grain of pollen. */
+  loaded: boolean;
+};
+
 /** A house fly: it dashes, lands, rubs its front legs and jumps aside from a stone. */
 export type Housefly = EnemyBase & {
   kind: "housefly";
@@ -2613,6 +2703,123 @@ export type Fruitfly = EnemyBase & {
   loaded: boolean;
   aimX: number;
   aimY: number;
+};
+
+/** A whirligig beetle: one of the beetles of a whirl (`Whirl`). See `WHIRLIGIG` in `content/swimmers.ts`. */
+export type Whirligig = EnemyBase & {
+  kind: "whirligig";
+  /**
+   * - "waiting": out of the field, before its start. - "entering": in the curling line, on its way in.
+   * - "whirling": on the water, at its place in its whirl. - "diving": under the water, after a fright or a skip.
+   * - "loosing": its whirl throws it next: the line is fixed. - "skipping": it skips over the water at Seven.
+   */
+  state: "waiting" | "entering" | "whirling" | "diving" | "loosing" | "skipping";
+  /** The number of its whirl. */
+  whirl: number;
+  /** Its place in the whirl: its angle (in turns) and how far out it is (1: the outer ring). Both glide. */
+  part: number;
+  far: number;
+  /** A number from 0 to 1 that never changes: its own wobble. */
+  phase: number;
+  speedX: number;
+  speedY: number;
+  /** Its place in the whirl in the last tick: it follows the motion of the whirl. */
+  goalX: number;
+  goalY: number;
+  /** The ticks until it can dive again. */
+  breathTicks: number;
+  /** The length of its dive in ticks. */
+  diveTicks: number;
+  /** The start, the direction and the length of its skip over the water. */
+  fromX: number;
+  fromY: number;
+  lineX: number;
+  lineY: number;
+  lineLength: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** A whirl of whirligig beetles: it turns around its middle and wanders over the water. */
+export type Whirl = {
+  number: number;
+  /** Its place on the way of the whirls, in radians. */
+  way: number;
+  /** It turns to the left (1) or to the right (-1). */
+  spin: Side;
+  x: number;
+  y: number;
+  /** Its turn now, in turns, and its turns in a second. */
+  turn: number;
+  pace: number;
+  /** Its radius now: it glides. */
+  radius: number;
+  /**
+   * "roaming": it wanders. "spinning": faster and faster (the warning). "locking": the line of the skip is fixed.
+   * "spraying": its drops fly off.
+   */
+  phase: "roaming" | "spinning" | "locking" | "spraying";
+  ticks: number;
+  /** It flees from a hit for this number of ticks. */
+  fleeTicks: number;
+  /** It exchanges no members for this number of ticks. */
+  meetTicks: number;
+  /** The direction of its drops (radians). */
+  aim: number;
+};
+
+/** A water strider: it stands on the water and knocks. See `STRIDER` in `content/swimmers.ts`. */
+export type Strider = EnemyBase & {
+  kind: "strider";
+  /**
+   * - "waiting": out of the field, before its start. - "entering": it comes in, in jerks. - "standing": it stands still.
+   * - "jerking": it glides to its next place. - "raising": its front legs are up, then it knocks (the warning).
+   * - "crouching": the last one, before its leap. - "leaping": in the air. - "landed": near Seven, it gets its breath.
+   */
+  state:
+    | "waiting"
+    | "entering"
+    | "standing"
+    | "jerking"
+    | "raising"
+    | "crouching"
+    | "leaping"
+    | "landed";
+  fromX: number;
+  fromY: number;
+  goalX: number;
+  goalY: number;
+  /** The ticks that this state lasts (standing, raising). */
+  lastTicks: number;
+  /** The ticks that Seven is under it, and the ticks until it can jerk aside again. */
+  watchedTicks: number;
+  shyTicks: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** A ring on the water from the knock of a strider. `gap`: the ring of the last strider hurts, but not in its gap. */
+export type StriderRing = {
+  owner: number;
+  x: number;
+  y: number;
+  /** The ticks since the knock. Under 0, it comes later. */
+  ticks: number;
+  gap: number | null;
+  /** Its strider is dead: the ring fades for this number of ticks. Null: it lives. */
+  fadeTicks: number | null;
+};
+
+/** A spout of water where two rings cross. */
+export type Spout = {
+  /** The striders whose rings make it. */
+  owners: number[];
+  x: number;
+  y: number;
+  /** The ticks since the water shot up. Under 0, its foam grows. */
+  ticks: number;
+  /** 1, or larger at the place where all rings of a concert meet: that one throws drops. */
+  size: number;
 };
 
 /** A cloud of fruit flies: it moves as one living thing. Its shape tells its attack. */
@@ -2828,6 +3035,10 @@ export type Enemy =
   | Fruitfly
   | Greenbottle
   | Eggcluster
+  | Divingbeetle
+  | Waterscorpion
+  | Whirligig
+  | Strider
   | Weaver
   | Argiope
   | Mother
@@ -2917,6 +3128,24 @@ export type Attacks = {
   fruitfly: { swarms: FlySwarm[] };
   /** The carpet of the line of greenbottles: the columns of the run `run` start from this x. */
   greenbottle: { run: number; anchorX: number };
+  /** After `ticks`, the next diving beetle comes up under Seven. `hiddenTicks`: since the last one was in reach. */
+  divingbeetle: { ticks: number; hiddenTicks: number };
+  /**
+   * The water scorpions: no one strikes for `ticks`, the next dead leaf drifts in after `leafTicks`, the leaves on the
+   * water, and the number of the leaves so far.
+   */
+  waterscorpion: { ticks: number; leafTicks: number; leaves: DriftLeaf[]; count: number };
+  /** The whirls, the ticks until the next one throws, and the number of the throws so far. */
+  whirligig: { ticks: number; throws: number; whirls: Whirl[] };
+  /** The ticks until the next concert of the water striders, the number of the concerts, the rings and the spouts now. */
+  strider: {
+    ticks: number;
+    concerts: number;
+    rings: StriderRing[];
+    spouts: Spout[];
+    /** The place of Seven in the last tick, and his way in a tick. */
+    seven: { x: number; y: number; paceX: number; paceY: number };
+  };
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
   /** After `ticks`, the next wasp spider can bite. */

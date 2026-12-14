@@ -26,12 +26,14 @@ import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./stat
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, jumpFire, splash, stickyFactor } from "./core-effects.ts";
 import { isBossKind } from "./boss.ts";
+import { striderWaterHurts } from "./strider-rings.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
 import { centipedeStrikes } from "./centipede.ts";
 import { flylordStrikes } from "./flylord.ts";
 import { ringsHurt } from "./year-rings.ts";
 import { cellsHurt } from "./comb-cells.ts";
+import { catchInDrift } from "./drift-leaves.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 
@@ -194,7 +196,10 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         simOf(enemy.kind).push?.(enemy, seed, seed.damage, events);
         return damageOf(enemy, "stone", strikeOf(state, seed, enemy));
       },
-      caught: (seed) => catchSeed(state, seed, events) || catchInLeaf(state, seed, events),
+      caught: (seed) =>
+        catchSeed(state, seed, events) ||
+        catchInLeaf(state, seed, events) ||
+        catchInDrift(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
       killed: (_, enemy) => {
@@ -274,6 +279,7 @@ export function fluffHits(state: GameState, events: SimEvent[]): void {
         simOf(enemy.kind).push?.(enemy, fluff, fluff.damage, events);
         return damageOf(enemy, "fluff", fluff.damage);
       },
+      caught: (fluff) => catchInDrift(state, { ...fluff, radius: DANDELION.radius }, events),
     },
     events,
   );
@@ -513,7 +519,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // The wasp queen: a cell of her board bursts under Seven.
   const cells = cellsHurt(state);
   const bosses = antlers || claws || belly || cells;
-  const others = blast || stink || fall || jet || bosses || swatterHurts(state);
+  // The water striders: a spout where two rings cross, or the wave of the last one.
+  const spout = striderWaterHurts(state);
+  const others = blast || stink || fall || jet || spout || bosses || swatterHurts(state);
   if (drop === -1 && bodies.length === 0 && !others) return;
 
   // The drop that hit Seven is gone.

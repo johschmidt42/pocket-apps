@@ -22,6 +22,7 @@ import {
   Vector2,
   Vector3,
 } from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { context2d } from "./paint-canvas.ts";
 import {
@@ -38,6 +39,7 @@ import {
   paintTop,
   TOP_REACH,
 } from "./mound-painter.ts";
+import { paintRaftUnderside } from "./raft-stand-painter.ts";
 import { SIGN_BOARD_SIZE, signGeometries, signTexture } from "./shop-sign.ts";
 import { drawnInFront, GROUND_Z, withPerspective } from "./tree-perspective.ts";
 
@@ -71,7 +73,13 @@ const FOOT_FADE = 30;
  * The parts of the foot that are clearer than this are not drawn (`withPerspective`). The bark of a stump has a clear edge
  * to the floor; the earth of a mound goes softly into the earth of the floor.
  */
-const FOOT_CUT: Record<MoundKind, number> = { tunnels: 0, brood: 0, stump: 0.5, basket: 0.5 };
+const FOOT_CUT: Record<MoundKind, number> = {
+  tunnels: 0,
+  brood: 0,
+  stump: 0.5,
+  basket: 0.5,
+  raft: 0.1,
+};
 
 /** The light of the lantern: its radius, how bright it is, and how much and how fast it flickers. */
 const LIGHT = { radius: 80, strength: 0.2, flicker: 0.05, speed: [7.3, 11.9] as const };
@@ -80,7 +88,7 @@ const LIGHT = { radius: 80, strength: 0.2, flicker: 0.05, speed: [7.3, 11.9] as 
  * The way from the foot to the top of each kind: the radius at each part of the height. The mound of the tunnels is
  * steep and gets round at the top. The mound of the brood chambers has a wide foot and a round belly.
  */
-const PROFILES: Record<MoundKind, [number, number][]> = {
+const PROFILES: Record<Exclude<MoundKind, "raft">, [number, number][]> = {
   tunnels: [
     [1, 0],
     [0.97, 0.08],
@@ -128,6 +136,25 @@ const PROFILES: Record<MoundKind, [number, number][]> = {
   ],
 };
 
+/**
+ * The raft has no slopes: under its top are two dark pictures of its lower side (`sides`, their depth under the top), and
+ * the lily pads that carry it (`pads`). Their size is in field units.
+ */
+const RAFT = { sides: [8, 16], pads: 25, padsSize: 720 };
+
+/**
+ * The raft rocks on the water: how far it goes (field units), turns and leans (radians), and how fast each of them is
+ * (radians per second). It is little: Seven and the mechanic stand on it, and he stays at his place. The pads under it
+ * go the other way, and farther.
+ */
+const ROCK = {
+  reach: { x: 1.9, y: 1.5 },
+  turn: 0.014,
+  lean: 0.045,
+  speeds: [0.83, 1.07, 0.61] as const,
+  pads: { reach: 3.4, turn: 0.022 },
+};
+
 function texture(canvas: HTMLCanvasElement): CanvasTexture {
   const result = new CanvasTexture(canvas);
   result.colorSpace = SRGBColorSpace;
@@ -172,6 +199,12 @@ function uneven(geometry: BufferGeometry, kind: MoundKind): void {
 
 /** The slopes of the mound: a shape turned around its upright axis, from the floor to the edge of its top. */
 function slopeGeometry(kind: MoundKind): BufferGeometry {
+  if (kind === "raft") {
+    const sides = RAFT.sides.map((under) =>
+      new PlaneGeometry(2 * TOP_REACH, 2 * TOP_REACH).translate(0, 0, MOUND.lift - under),
+    );
+    return mergeGeometries(sides.toReversed());
+  }
   const points = PROFILES[kind].map(
     ([radius, height]) => new Vector2(radius * MOUND.foot, height * MOUND.lift),
   );
@@ -184,6 +217,10 @@ function slopeGeometry(kind: MoundKind): BufferGeometry {
 
 /** The flat top of the mound, with the picture of the top on it. */
 function topGeometry(kind: MoundKind): BufferGeometry {
+  if (kind === "raft") {
+    // The whole square: the picture itself ends at the uneven ends of the sticks.
+    return new PlaneGeometry(2 * TOP_REACH, 2 * TOP_REACH).translate(0, 0, MOUND.lift);
+  }
   const geometry = new CircleGeometry(MOUND.radius, 72);
   // At its height first: the edge is uneven by its height too (a stump is wider at its foot).
   geometry.translate(0, 0, MOUND.lift);
@@ -329,6 +366,8 @@ const STUCK = {
       stump: ["#6e5539", "#54402c", "#4d5a2b", "#826748"],
       // Crumbs of bread and of sugar.
       basket: ["#8a6b4c", "#6d4f36", "#a08d78", "#99a0a8"],
+      // Chips of bark and moss.
+      raft: ["#6b5540", "#52402f", "#56632f", "#8b7f6e"],
     },
     seed: 4417,
   },
@@ -472,7 +511,8 @@ export function createMoundView(kind: MoundKind): MoundView {
   mound.position.set(MOUND.top.x, MOUND.top.y, 0);
   object.add(mound);
 
-  const footSize = MOUND.foot * 3;
+  const raft = kind === "raft";
+  const footSize = raft ? RAFT.padsSize : MOUND.foot * 3;
   const footPicture = painted(
     footSize,
     footSize,
@@ -486,20 +526,26 @@ export function createMoundView(kind: MoundKind): MoundView {
     transparent: true,
     depthWrite: false,
   });
-  const foot = new Mesh(new PlaneGeometry(footSize, footSize), footMaterial);
+  const footGeometry = new PlaneGeometry(footSize, footSize);
+  // The foot lies flat on the floor. The pads of the raft lie on the water, just under its top.
+  if (raft) {
+    footGeometry.translate(0, 0, MOUND.lift - RAFT.pads);
+    withPerspective(footMaterial, haze);
+  }
+  const foot = new Mesh(footGeometry, footMaterial);
+  if (raft) drawnInFront(foot);
   foot.name = "mound-foot";
   mound.add(foot);
 
-  const slopePicture = painted(
-    1024 / PIXELS_PER_UNIT,
-    256 / PIXELS_PER_UNIT,
-    { x: 0, y: 0 },
-    (context) => {
-      paintSlope(context, 1024 / PIXELS_PER_UNIT, 256 / PIXELS_PER_UNIT, kind);
-    },
-  );
-  slopePicture.wrapS = RepeatWrapping;
-  slopePicture.repeat.set(3, 1);
+  const slopePicture = raft
+    ? painted(2 * TOP_REACH, 2 * TOP_REACH, { x: TOP_REACH, y: TOP_REACH }, paintRaftUnderside)
+    : painted(1024 / PIXELS_PER_UNIT, 256 / PIXELS_PER_UNIT, { x: 0, y: 0 }, (context) => {
+        paintSlope(context, 1024 / PIXELS_PER_UNIT, 256 / PIXELS_PER_UNIT, kind);
+      });
+  if (!raft) {
+    slopePicture.wrapS = RepeatWrapping;
+    slopePicture.repeat.set(3, 1);
+  }
   const slopeMaterial = withPerspective(
     new MeshLambertMaterial({ map: slopePicture, transparent: true }),
     haze,
@@ -518,7 +564,12 @@ export function createMoundView(kind: MoundKind): MoundView {
       paintTop(context, kind);
     },
   );
-  const topMaterial = withPerspective(new MeshLambertMaterial({ map: topPicture }), haze);
+  const topMaterial = withPerspective(
+    new MeshLambertMaterial({ map: topPicture, transparent: raft }),
+    haze,
+    0,
+    raft ? FOOT_CUT.raft : 0,
+  );
   const top = drawnInFront(new Mesh(topGeometry(kind), topMaterial));
   top.name = "mound-top";
   mound.add(top);
@@ -545,6 +596,38 @@ export function createMoundView(kind: MoundKind): MoundView {
   const light = drawnInFront(new Mesh(lightGeometry, lightMaterial));
   light.name = "lantern-light";
   object.add(light);
+  // All that rocks on the water: the raft with the things on it, but not the pads under it.
+  const deck = new Group();
+  deck.name = "mound-deck";
+  if (raft) {
+    const floating = new Group();
+    floating.position.copy(mound.position);
+    floating.add(slope, top);
+    deck.add(floating, sign.object, light);
+    object.add(deck);
+  }
+  /** How far the raft is from its place now. The mechanic on it goes with it. */
+  const sway = { x: 0, y: 0 };
+  const rock = (time: number) => {
+    const [across, along, around] = ROCK.speeds;
+    sway.x = ROCK.reach.x * Math.sin(time * across);
+    sway.y = ROCK.reach.y * Math.sin(time * along + 1);
+    const lean = {
+      x: ROCK.lean * Math.sin(time * along + 2.2),
+      y: ROCK.lean * Math.sin(time * across + 1.3),
+    };
+    // It leans around its own height, not around the floor far under it.
+    deck.rotation.set(lean.x, lean.y, ROCK.turn * Math.sin(time * around));
+    deck.position.set(
+      sway.x - MOUND.lift * Math.sin(lean.y),
+      sway.y + MOUND.lift * Math.sin(lean.x),
+      0,
+    );
+    const { reach, turn } = ROCK.pads;
+    foot.position.x = -reach * Math.sin(time * across - 0.6);
+    foot.position.y = -reach * Math.sin(time * along + 0.4);
+    foot.rotation.z = turn * Math.sin(time * around + 2);
+  };
 
   return {
     object,
@@ -554,9 +637,14 @@ export function createMoundView(kind: MoundKind): MoundView {
       const x = shop.x / MOUND_SCALE;
       const y = shop.y / MOUND_SCALE + left;
       object.position.set(x, y, GROUND_Z);
-      return { x: x * MOUND_SCALE, y: y * MOUND_SCALE, scale: MOUND_SCALE };
+      return {
+        x: (x + sway.x) * MOUND_SCALE,
+        y: (y + sway.y) * MOUND_SCALE,
+        scale: MOUND_SCALE,
+      };
     },
     update(time) {
+      if (raft) rock(time);
       const [slow, fast] = LIGHT.speed;
       lightMaterial.opacity =
         LIGHT.strength +

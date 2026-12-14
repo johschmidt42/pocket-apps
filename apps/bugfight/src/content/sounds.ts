@@ -258,6 +258,23 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "whirligigSpin",
+  "whirligigThrow",
+  "whirligigDive",
+  "deathWhirligig",
+  "striderTap",
+  "striderWave",
+  "spout",
+  "spoutLarge",
+  "striderLeap",
+  "deathStrider",
+  "beetleBubbles",
+  "beetleLeap",
+  "beetleGasp",
+  "scorpionFound",
+  "scorpionRaise",
+  "scorpionStrike",
+  "driftLeafTorn",
   "waspQueenRoar",
   "waspQueenRage",
   "waspQueenDeath",
@@ -387,6 +404,8 @@ export const SOUND_NAMES = [
   "musicMap",
   "musicFight",
   "musicPond",
+  "musicPondStorm",
+  "musicPondNight",
   "musicSunflowers",
   "musicAutumn",
   "musicGreenhouse",
@@ -1146,6 +1165,8 @@ export const SOUNDS = {
   musicAntnestDeep: music("loop-musicAntnestDeep-2", 48.082, 0.18), // -34 integrated
   musicAntnestAlarm: music("loop-musicAntnestAlarm-2", 48.082, 0.22), // -34 integrated
   musicPicnic: music("loop-musicPicnic-2", 48.082, 0.16), // -34 integrated
+  musicPondStorm: music("loop-musicPondStorm-1", 48.082, 0.18), // -34 integrated
+  musicPondNight: music("loop-musicPondNight-2", 48.082, 0.17), // -34 integrated
   musicPicnicDusk: music("loop-musicPicnicDusk-2", 48.082, 0.15), // -34 integrated
   musicPicnicWasps: music("loop-musicPicnicWasps-1", 48.082, 0.16), // -34 integrated
   musicForest: music("loop-musicForest-1", 48.082, 0.16), // -34 integrated
@@ -1273,6 +1294,23 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  whirligigSpin: takes("whirligigSpin", [0.25, 0.24], 0.2), // -36
+  whirligigThrow: takes("whirligigThrow", [0.47, 0.34], 0.1), // -34
+  whirligigDive: takes("whirligigDive", [0.28, 0.26], 0.15), // -38
+  deathWhirligig: takes("deathWhirligig", [0.37, 0.25], 0.05), // -38
+  striderTap: takes("striderTap", [0.46, 0.28], 0.08), // -36
+  striderWave: takes("striderWave", [0.61, 0.52], 0.2), // -30
+  spout: takes("spout", [0.27, 0.26], 0.08), // -37
+  spoutLarge: takes("spoutLarge", [0.47, 0.45], 0.12), // -32
+  striderLeap: takes("striderLeap", [0.32, 0.36], 0.12), // -34
+  deathStrider: takes("deathStrider", [0.5, 0.43], 0.1), // -34
+  beetleBubbles: takes("beetleBubbles", [0.29, 0.3], 0.25), // -34
+  beetleLeap: takes("beetleLeap", [0.52, 0.43], 0.12), // -32
+  beetleGasp: takes("beetleGasp", [0.29, 0.29], 0.25), // -34
+  scorpionFound: takes("scorpionFound", [0.48, 0.49], 0.15), // -34
+  scorpionRaise: takes("scorpionRaise", [0.37, 0.36], 0.15), // -32
+  scorpionStrike: takes("scorpionStrike", [1.24, 0.96], 0.12), // -32
+  driftLeafTorn: takes("driftLeafTorn", [0.16, 0.16], 0.1), // -40
   waspQueenRoar: takes("waspQueenRoar", [1.16, 1.17], 1), // -22
   waspQueenRage: takes("waspQueenRage", [1.07, 1.16], 1), // -23
   waspQueenDeath: takes("waspQueenDeath", [1.51, 1.54], 1), // -20

@@ -16,6 +16,8 @@ import { createWorkbenchView, type Workbench } from "./workbench-view.ts";
 import { createBeamView } from "./beam-view.ts";
 import { createFluffView } from "./fluff-view.ts";
 import { createFruitfliesView } from "./fruitflies-view.ts";
+import { createWhirligigsView } from "./whirligigs-view.ts";
+import { createStridersView } from "./striders-view.ts";
 import { createBurnsView } from "./burns-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
 import { createEffects } from "./effects.ts";
@@ -71,6 +73,8 @@ import { createBottlesView } from "./bottles-view.ts";
 import { TABLE } from "./bottle-shapes.ts";
 import { createPopcornView } from "./popcorn-view.ts";
 import { createWaterView } from "./water-view.ts";
+import { createDriftLeavesView } from "./drift-leaves-view.ts";
+import { createAmbushView } from "./ambush-view.ts";
 import { createSwatterView } from "./swatter-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
@@ -223,6 +227,10 @@ const SCENE_ORDER = [
   "swatter",
   "popcorn",
   "water",
+  "driftLeaves",
+  "ambush",
+  "whirligigWater",
+  "striderWater",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -232,6 +240,7 @@ const SCENE_ORDER = [
   "flylordMarks",
   "enemies",
   "fruitflies",
+  "whirligigs",
   "harvestmanLegs",
   "leaves",
   "falls",
@@ -246,6 +255,7 @@ const SCENE_ORDER = [
   "carriedEggs",
   "swatterOver",
   "popcornOver",
+  "striderSpouts",
   "shells",
   "drops",
   "seeds",
@@ -305,6 +315,10 @@ const UPDATE_ORDER = allLayers([
   "swatter",
   "popcorn",
   "water",
+  "driftLeaves",
+  "ambush",
+  "whirligigWater",
+  "striderWater",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -314,6 +328,7 @@ const UPDATE_ORDER = allLayers([
   "flylordMarks",
   "enemies",
   "fruitflies",
+  "whirligigs",
   "harvestmanLegs",
   "leaves",
   "falls",
@@ -328,6 +343,7 @@ const UPDATE_ORDER = allLayers([
   "carriedEggs",
   "swatterOver",
   "popcornOver",
+  "striderSpouts",
   "shells",
   "drops",
   "seeds",
@@ -376,6 +392,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const beam = createBeamView();
   const fluffs = createFluffView();
   const fruitflies = createFruitfliesView();
+  const whirligigs = createWhirligigsView();
+  const striders = createStridersView();
   const stink = createStinkView();
   const webs = createWebView();
   const threads = createThreadsView();
@@ -409,6 +427,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const swatter = createSwatterView();
   const popcorn = createPopcornView();
   const water = createWaterView();
+  const driftLeaves = createDriftLeavesView();
+  const ambush = createAmbushView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const refills = createRefillsView();
@@ -531,6 +551,44 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: fruitflies.reset,
       dispose: fruitflies.dispose,
+    },
+    // The whirligig beetles. It moves their wakes and marks on the water too.
+    whirligigs: {
+      object: whirligigs.object,
+      update: (state, moment) => {
+        whirligigs.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: whirligigs.reset,
+      dispose: whirligigs.dispose,
+    },
+    whirligigWater: {
+      object: whirligigs.water,
+      update: () => {
+        // Nothing: see the whirligig beetles.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the whirligig beetles.
+      },
+    },
+    // The rings, the foam and the marks of the water striders. It moves their spouts too.
+    striderWater: {
+      object: striders.water,
+      update: (state, moment) => {
+        striders.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: striders.dispose,
+    },
+    striderSpouts: {
+      object: striders.over,
+      update: () => {
+        // Nothing: see the water of the striders.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the water of the striders.
+      },
     },
     showcase: {
       object: showcase.object,
@@ -766,6 +824,22 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: water.reset,
       dispose: water.dispose,
+    },
+    driftLeaves: {
+      object: driftLeaves.object,
+      update: (state, moment) => {
+        driftLeaves.update(state.attacks.waterscorpion.leaves, moment.alpha);
+      },
+      reset: null,
+      dispose: driftLeaves.dispose,
+    },
+    ambush: {
+      object: ambush.object,
+      update: (state, moment) => {
+        ambush.update(state, moment.alpha, moment.seconds);
+      },
+      reset: ambush.reset,
+      dispose: ambush.dispose,
     },
     popcornOver: {
       object: popcorn.over,

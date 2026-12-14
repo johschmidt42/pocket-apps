@@ -26,8 +26,10 @@ import { isRollEvent, rollEffects } from "./roller-effects.ts";
 import { footBursts, harvestmanEffects, isHarvestmanEvent } from "./harvestman-effects.ts";
 import { WATER_DROPS } from "./water-view.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
+import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
 import { createGuestTrails, guestEffects, isGuestEvent } from "./guest-effects.ts";
+import { ambushEffects, isAmbushEvent } from "./ambush-effects.ts";
 import { EGG_SPLAT, flyEffects, GREEN_SPLASH, isFlyEvent } from "./fly-effects.ts";
 import { EGG_CLUSTER } from "../content/flies.ts";
 import { GREENBOTTLE_POP_SECONDS } from "../models/greenbottle.ts";
@@ -1076,6 +1078,10 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, stagEffects(event, particles));
           continue;
         }
+        if (isAmbushEvent(event)) {
+          trauma = Math.max(trauma, ambushEffects(event, particles));
+          continue;
+        }
         if (isFlyEvent(event)) {
           trauma = Math.max(trauma, flyEffects(event, particles));
           continue;
@@ -1102,6 +1108,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isPicnicEvent(event)) {
           trauma = Math.max(trauma, picnicEffects(event, particles));
+          continue;
+        }
+        if (isSwimmerEvent(event)) {
+          trauma = Math.max(trauma, swimmerEffects(event, particles));
           continue;
         }
         if (isCentipedeEvent(event)) {
