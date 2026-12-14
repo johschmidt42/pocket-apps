@@ -1518,9 +1518,17 @@ export type WaspGuard = EnemyBase & {
 
 /**
  * One mark of the needle of the giant mosquito on the water (`sim/mosquito-stabs.ts`). It strikes `at` ticks after it came,
- * and hurts for a moment. `stitch`: true for a stitch of her seams. They tear the leaves, and no needle sticks.
+ * and hurts for a moment. `kind`: a "stab" of her alone can stick in a leaf. A "stitch" of her seams and the stabs of the
+ * "dance" in the mist tear the leaf. `slot`: the place of the dancer that strikes here (0 for the others).
  */
-export type NeedleMark = { x: number; y: number; ticks: number; at: number; stitch: boolean };
+export type NeedleMark = {
+  x: number;
+  y: number;
+  ticks: number;
+  at: number;
+  kind: "stab" | "stitch" | "dance";
+  slot: number;
+};
 
 /** A ring of her whine (`sim/mosquito-song.ts`). `gap`: the angle of the middle of its gap. */
 export type SongRing = {
@@ -1641,6 +1649,8 @@ export type GiantMosquito = EnemyBase &
     rings: SongRing[];
     toneTicks: number;
     gapX: number;
+    /** The height of her line. */
+    homeY: number;
     /** Her place in the row of the mirror, and the damage that she took since the dance began. */
     place: MirrorPlace;
     found: number;
@@ -3158,7 +3168,8 @@ export type Attacks = {
 export type Blast = { x: number; y: number };
 
 /** The looks of a drop that is not a shot of an enemy. */
-export type DropLook = "water" | "honey" | "grain" | "leaf" | "sap" | "spine" | "shard" | "cream" | "needle" | "midge";
+export type DropLook =
+  "water" | "honey" | "grain" | "leaf" | "sap" | "spine" | "shard" | "cream" | "needle" | "midge";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a

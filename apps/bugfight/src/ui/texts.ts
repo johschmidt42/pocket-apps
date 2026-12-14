@@ -65,6 +65,7 @@ const ENGLISH = {
     stagbeetle: "The Stag Beetle",
     flylord: "The Lord of the Flies",
     waspqueen: "The Wasp Queen",
+    giantmosquito: "The Giant Mosquito",
   } satisfies Record<BossChoice, string>,
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini Boss",
@@ -77,6 +78,7 @@ const ENGLISH = {
     stagbeetle: "Chapter 2 · The Forest Floor",
     flylord: "Chapter 3 · Mini Boss",
     waspqueen: "Chapter 3 · The Picnic",
+    giantmosquito: "Chapter 4 · The Pond",
   } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
   bossCries: (name: string) => `${name} cries out`,
@@ -1107,6 +1109,11 @@ const ENGLISH = {
     waspqueen: "Wasp Queen",
     waspguard: "Wasp Guard",
     paperwall: "Paper Wall",
+    giantmosquito: "Giant Mosquito",
+    mosquitodouble: "Mirror Double",
+    eggraft: "Egg Raft",
+    wriggler: "Mosquito Larva",
+    hatchling: "Young Mosquito",
     soldier: "Soldier Ant",
     bearer: "Carrier Ant",
   }),
@@ -1252,6 +1259,16 @@ const ENGLISH = {
       "A young wasp of the guard of the wasp queen, with a paper helmet and its sting as a lance. The guard flies around her in a ring and catches your shots, or it stands in a row: a lane shows each thrust. Shoot it, and the ring has a gap.",
     paperwall:
       "A hexagon of chewed wood from the jaws of the wasp queen. It sinks with its wall. A few stones tear it: make a hole and fly through.",
+    giantmosquito:
+      "The boss of the pond: a vampire in black and silver. The mark of her needle follows you, then it stands still: fly away from it. Lure it onto a leaf of a water lily: her needle sticks, and you can hit her hard. She lays rafts of eggs, slaps with her long legs, and her whine runs over the water as rings with a gap. In the mist there are four of her: only the real one has a mirror image. In the last phase she drinks the light of the moon. It heals her, but her glowing belly is a big target: hit it until she spills it all.",
+    mosquitodouble:
+      "A trick of the mist: it flies and stabs as the giant mosquito, but it has no mirror image on the water. Shoot it, and it bursts into a swarm of midges.",
+    eggraft:
+      "The eggs of a mosquito stick together and swim as a little boat. When the raft trembles, the larvae come. Sink it before.",
+    wriggler:
+      "It jerks through the water, deep down: your shots do not reach it there. Then it hangs head down under the surface and breathes through a tube. Shoot it now, before it turns into a mosquito.",
+    hatchling:
+      "It climbs out of its old skin and dries its wings on the water. Then it flies up, turns to you, blinks and stings along a straight line.",
     antqueen:
       "The boss of the ant nest. Four carrier ants carry her in the cap of an acorn from place to place. She sprays a fan of acid, bursts out rings of acid, rams through the field and commands her soldiers. When her huge back part bends or swells, its pale skin is open: shoot it there. Her carriers wear armor, and a new one comes for a dead one. Shoot all four fast, and she falls.",
     soldier:
@@ -1371,6 +1388,20 @@ const ENGLISH = {
     conduct: "Conduct",
     build: "Build",
     thrust: "Thrust",
+    // The giant mosquito, her rafts and her children.
+    descend: "Unfold her legs",
+    stab: "Stab",
+    trapped: "Needle sticks",
+    needles: "Six needles",
+    glide: "Glide",
+    fan: "Raise her legs",
+    slap: "Slap her legs",
+    breathe: "Breathe in",
+    sing: "Whine",
+    drink: "Drink",
+    sew: "Sew",
+    swim: "Swim",
+    dry: "Dry its wings",
     // The giant centipede.
     gnaw: "Gnaw at a leaf",
     tense: "Lie in wait",
@@ -1882,6 +1913,7 @@ const GERMAN: Texts = {
     stagbeetle: "Der Hirschkäfer",
     flylord: "Der Herr der Fliegen",
     waspqueen: "Die Wespenkönigin",
+    giantmosquito: "Die Riesenmücke",
   },
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini-Boss",
@@ -1894,6 +1926,7 @@ const GERMAN: Texts = {
     stagbeetle: "Kapitel 2 · Der Waldboden",
     flylord: "Kapitel 3 · Mini-Boss",
     waspqueen: "Kapitel 3 · Das Picknick",
+    giantmosquito: "Kapitel 4 · Der Teich",
   },
   bossCries: (name: string) => `${name} schreit`,
   settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", drops: "Drops" },
@@ -2906,6 +2939,11 @@ const GERMAN: Texts = {
     waspqueen: "Wespenkönigin",
     waspguard: "Wespen-Garde",
     paperwall: "Papierwand",
+    giantmosquito: "Riesenmücke",
+    mosquitodouble: "Spiegel-Doppelgängerin",
+    eggraft: "Eierfloß",
+    wriggler: "Mückenlarve",
+    hatchling: "Jungmücke",
     soldier: "Soldatin",
     bearer: "Trägerameise",
   },
@@ -3052,6 +3090,16 @@ const GERMAN: Texts = {
       "Eine junge Wespe aus der Garde der Wespenkönigin, mit einem Helm aus Papier und ihrem Stachel als Lanze. Die Garde fliegt im Ring um sie und fängt deine Schüsse ab, oder sie steht in einer Reihe: Eine Bahn zeigt jeden Stoß. Schieß sie ab, dann hat der Ring eine Lücke.",
     paperwall:
       "Ein Sechseck aus zerkautem Holz aus den Kiefern der Wespenkönigin. Es sinkt mit seiner Wand. Ein paar Kerne zerreißen es: Mach ein Loch und flieg hindurch.",
+    giantmosquito:
+      "Der Boss des Teichs: eine Vampirin in Schwarz und Silber. Das Zeichen ihres Rüssels folgt dir, dann steht es still: Flieg davon weg. Locke es auf ein Seerosenblatt: Ihr Rüssel bleibt stecken, und du triffst sie hart. Sie legt Eierflöße, schlägt mit ihren langen Beinen, und ihr Sirren läuft in Ringen mit einer Lücke über das Wasser. Im Nebel sind es vier: Nur die echte hat ein Spiegelbild. In der letzten Phase trinkt sie das Licht des Mondes. Das heilt sie, aber ihr glühender Bauch ist ein großes Ziel: Triff ihn, bis sie alles verliert.",
+    mosquitodouble:
+      "Ein Trugbild im Nebel: Es fliegt und sticht wie die Riesenmücke, aber es hat kein Spiegelbild auf dem Wasser. Schieß darauf, und es zerplatzt in einen Schwarm kleiner Mücken.",
+    eggraft:
+      "Die Eier einer Mücke kleben zusammen und schwimmen wie ein kleines Boot. Wenn das Floß zittert, kommen die Larven. Versenke es vorher.",
+    wriggler:
+      "Sie zuckt durch das Wasser, tief unten: Dort treffen deine Schüsse sie nicht. Dann hängt sie kopfüber unter der Oberfläche und atmet durch ein Rohr. Schieß jetzt, bevor eine Mücke aus ihr wird.",
+    hatchling:
+      "Sie steigt aus ihrer alten Haut und trocknet ihre Flügel auf dem Wasser. Dann fliegt sie hoch, dreht sich zu dir, blinkt und sticht auf einer geraden Linie zu.",
     antqueen:
       "Der Boss des Ameisennests. Vier Trägerameisen tragen sie in einem Eichelhütchen von Platz zu Platz. Sie sprüht Säurefächer, schleudert Säureringe, rammt quer durch das Feld und befiehlt ihren Soldatinnen. Biegt sich ihr riesiger Hinterleib oder schwillt er an, liegt seine helle Haut offen: Dort schieß hin. Ihre Träger tragen Panzer, und für einen toten kommt ein neuer. Schieß alle vier schnell ab, dann stürzt sie.",
     soldier:
@@ -3168,6 +3216,20 @@ const GERMAN: Texts = {
     conduct: "Dirigieren",
     build: "Bauen",
     thrust: "Stoß",
+    // Die Riesenmücke, ihre Flöße und ihre Kinder.
+    descend: "Beine entfalten",
+    stab: "Zustechen",
+    trapped: "Rüssel steckt fest",
+    needles: "Sechs Nadeln",
+    glide: "Gleiten",
+    fan: "Beine heben",
+    slap: "Beine schlagen",
+    breathe: "Einatmen",
+    sing: "Sirren",
+    drink: "Trinken",
+    sew: "Nähen",
+    swim: "Schwimmen",
+    dry: "Flügel trocknen",
     gnaw: "Blatt nagen",
     tense: "Lauern",
     run: "Rennen",

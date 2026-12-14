@@ -126,6 +126,8 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "pupa",
   // A hexagon of a paper wall.
   "paperwall",
+  "eggraft",
+  "wriggler",
   // The things and the runners of the hazard levels.
   "raft",
   "puffball",
@@ -413,6 +415,8 @@ const BOSS_MUSIC = {
   stagbeetle: "musicBossStag",
   flylord: "musicBossFly",
   waspqueen: "musicBossWasp",
+  // Until her own piece is there.
+  giantmosquito: "musicBossWasp",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /** In the last third of the phases of a boss, its music plays this many times as fast. */

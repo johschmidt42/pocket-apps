@@ -23,8 +23,14 @@ const FADE_SECONDS = 0.3;
 const PAD_APART = LILY_PAD.radius * 2 + 60;
 
 /** A new mark on the water: her needle strikes there after `seconds`. */
-export function pushMark(boss: GiantMosquito, at: Point, seconds: number, stitch: boolean): void {
-  boss.marks.push({ x: at.x, y: at.y, ticks: 0, at: ticksOf(seconds), stitch });
+export function pushMark(
+  boss: GiantMosquito,
+  at: Point,
+  seconds: number,
+  kind: NeedleMark["kind"],
+  slot = 0,
+): void {
+  boss.marks.push({ x: at.x, y: at.y, ticks: 0, at: ticksOf(seconds), kind, slot });
 }
 
 /** The ticks until this mark strikes: 0 and less, when it struck. */
@@ -44,10 +50,15 @@ export function moveMarks(boss: GiantMosquito, events: SimEvent[]): void {
     mark.ticks += 1;
     if (mark.ticks !== mark.at) continue;
     const pad = padAt(boss, mark);
-    if (pad !== undefined && mark.stitch) sinkPad(pad, mark);
-    events.push({ type: "giant-mosquito-stab", x: mark.x, y: mark.y, stitch: mark.stitch });
+    if (pad !== undefined && mark.kind !== "stab") sinkPad(pad, mark);
+    events.push({ type: "giant-mosquito-stab", x: mark.x, y: mark.y, kind: mark.kind });
     if (pad === undefined)
-      events.push({ type: "water-ring", x: mark.x, y: mark.y, size: mark.stitch ? 0.7 : 1.3 });
+      events.push({
+        type: "water-ring",
+        x: mark.x,
+        y: mark.y,
+        size: mark.kind === "stitch" ? 0.7 : 1.3,
+      });
   }
   boss.marks = boss.marks.filter((mark) => ticksLeft(mark) > -ticksOf(FADE_SECONDS));
 }
@@ -65,15 +76,26 @@ export function padAt(boss: GiantMosquito, { x, y }: Point): LilyPad | undefined
   return boss.pads.find(
     (pad) =>
       pad.sinkTicks === 0 &&
+      pad.hole === null &&
       pad.ticks >= ticksOf(LILY_PAD.growSeconds) &&
       Math.hypot(pad.x - x, pad.y - y) < LILY_PAD.radius,
   );
 }
 
-/** Her needle tore a hole into the leaf: it sinks. */
-export function sinkPad(pad: LilyPad, at: Point): void {
+/** Her needle makes a hole in the leaf. The leaf holds still while the needle is in it. */
+export function pierce(pad: LilyPad, at: Point): void {
   pad.hole = { x: at.x - pad.x, y: at.y - pad.y };
+}
+
+/** Her needle tears the leaf: it sinks. */
+export function sinkPad(pad: LilyPad, at: Point): void {
+  pierce(pad, at);
   pad.sinkTicks = 1;
+}
+
+/** Her needle comes free: the leaf with the hole sinks. */
+export function freePads(boss: GiantMosquito): void {
+  for (const pad of boss.pads) if (pad.hole !== null && pad.sinkTicks === 0) pad.sinkTicks = 1;
 }
 
 /** How far a leaf is up at the surface: it comes up out of the deep and sinks back, from 0 to 1. */
@@ -174,7 +196,8 @@ export function seamOf(player: Point, across: boolean): Stitch[] {
     for (let index = 0; index <= perRow; index++) {
       const way = row % 2 === 0 ? 1 : -1;
       const at = way * (along - (index * 2 * along) / perRow);
-      const after = row * ((2 * along) / speed + turnSeconds) + (index * 2 * along) / perRow / speed;
+      const after =
+        row * ((2 * along) / speed + turnSeconds) + (index * 2 * along) / perRow / speed;
       stitches.push(across ? { x: -at, y: rowAt, after } : { x: rowAt, y: at, after });
     }
   }

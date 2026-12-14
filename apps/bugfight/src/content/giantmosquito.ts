@@ -249,7 +249,8 @@ export const GIANT_MOSQUITO = {
     side: 370,
   },
   /**
-   * The mirror: the mist rises for `mistSeconds`, and she becomes four in a row (`apart`). They change places in pairs,
+   * The mirror: the mist rises for `mistSeconds`, and she becomes four in a row (`apart`). They hold still for one step:
+   * look for the mirror image. Then they change places in pairs,
    * `swaps` times (`swapSeconds` each). Then the marks of all show for `aimSeconds`, in a row, `markApart` from each other,
    * one of them on Seven. They stab `stabs` times. Who takes `find` (a part of her hit points) from the real one before, has
    * found her: the doubles are gone, and she is dizzy for `foundSeconds`.
@@ -263,6 +264,7 @@ export const GIANT_MOSQUITO = {
     bow: 78,
     aimSeconds: 1.05,
     nextAimSeconds: 0.8,
+    restSeconds: 0.32,
     stabs: 2,
     markApart: 190,
     find: 0.026,

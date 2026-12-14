@@ -156,6 +156,56 @@ export type SimEvent =
   | { type: "wasp-queen-cell"; x: number; y: number; first: boolean }
   /** Her guard shoots or thrusts, here. */
   | { type: "wasp-queen-thrust"; x: number; y: number }
+  /** The giant mosquito: only her mirror image glides through the moon in the water. */
+  | { type: "giant-mosquito-image"; x: number; y: number }
+  /** She herself comes down out of the dark. */
+  | { type: "giant-mosquito-descend"; x: number; y: number }
+  /** The mark of her next stab shows here. */
+  | { type: "giant-mosquito-aim"; x: number; y: number }
+  /** Her needle strikes the water here. */
+  | { type: "giant-mosquito-stab"; x: number; y: number; kind: "stab" | "stitch" | "dance" }
+  /** Her needle sticks in a leaf of a water lily here. */
+  | { type: "giant-mosquito-stuck"; x: number; y: number }
+  /** Her needle comes free again. */
+  | { type: "giant-mosquito-free"; x: number; y: number }
+  /** Her sheath bends back: her six needles open. */
+  | { type: "giant-mosquito-open"; x: number; y: number }
+  /** Her six needles fly. */
+  | { type: "giant-mosquito-needles"; x: number; y: number }
+  /** She glides over the water to lay her rafts. */
+  | { type: "giant-mosquito-glide"; x: number; y: number }
+  /** A raft of eggs drops out of her here. */
+  | { type: "giant-mosquito-raft"; x: number; y: number }
+  /** The larvae jerk out of a raft here. */
+  | { type: "giant-mosquito-hatch"; x: number; y: number }
+  /** A young mosquito climbs out of its larva here. */
+  | { type: "giant-mosquito-fly"; x: number; y: number }
+  /** A young mosquito stings from here. */
+  | { type: "giant-mosquito-dart"; x: number; y: number }
+  /** Her legs open as a fan. */
+  | { type: "giant-mosquito-raise"; x: number; y: number }
+  /** One of her legs slaps on the water, from here to there. */
+  | { type: "giant-mosquito-slap"; x: number; y: number; toX: number; toY: number }
+  /** She breathes in: her song comes. */
+  | { type: "giant-mosquito-breathe"; x: number; y: number }
+  /** A tone of her whine. `echo`: her mirror image sings it. */
+  | { type: "giant-mosquito-tone"; x: number; y: number; pitch: "high" | "low"; echo: boolean }
+  /** The mist rises: she becomes four. */
+  | { type: "giant-mosquito-mist"; x: number; y: number }
+  /** The four change places. */
+  | { type: "giant-mosquito-swap"; x: number; y: number }
+  /** Seven found the real one: the doubles fade. */
+  | { type: "giant-mosquito-found"; x: number; y: number }
+  /** She flies to the moon in the water to drink. */
+  | { type: "giant-mosquito-drink"; x: number; y: number }
+  /** She takes a sip: the moon swings. */
+  | { type: "giant-mosquito-sip"; x: number; y: number }
+  /** She spills all that she drank. */
+  | { type: "giant-mosquito-spill"; x: number; y: number }
+  /** The rows of her seams show: she starts here. */
+  | { type: "giant-mosquito-thread"; x: number; y: number }
+  /** She is out of breath after her seams. */
+  | { type: "giant-mosquito-tired"; x: number; y: number }
   /** A segment of the giant centipede sheds its spines. */
   | { type: "centipede-spine"; x: number; y: number }
   /** The last segment of the giant centipede breaks off here. */

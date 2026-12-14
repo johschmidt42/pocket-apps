@@ -31,6 +31,10 @@ import { pupa } from "./pupa.ts";
 import { paperWall } from "./paperwall.ts";
 import { waspGuard } from "./waspguard.ts";
 import { waspQueen } from "./waspqueen.ts";
+import { giantMosquito } from "./giantmosquito.ts";
+import { eggRaft } from "./eggraft.ts";
+import { wriggler } from "./wriggler.ts";
+import { hatchling } from "./hatchling.ts";
 import { princess } from "./princess.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
@@ -161,4 +165,8 @@ export const FIGURES: Figure[] = [
   waspQueen,
   waspGuard,
   paperWall,
+  giantMosquito,
+  eggRaft,
+  wriggler,
+  hatchling,
 ];

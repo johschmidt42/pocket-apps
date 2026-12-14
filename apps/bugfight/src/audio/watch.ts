@@ -122,6 +122,8 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   },
   // The wasp queen: most of her moments are events.
   waspqueen: { entering: "bossIntro", panting: "waspQueenPant", curling: "queenSwell" },
+  hatchling: { aiming: "mosquitoWarn" },
+  giantmosquito: { entering: "bossIntro" },
   waspguard: { hatching: "waspGuardHatch", aiming: "mosquitoWarn" },
   antqueen: {
     entering: "bossIntro",
