@@ -1,5 +1,7 @@
 import { ARRIVAL } from "./tuning.ts";
+import { CUCKOO_WASP } from "./cuckoowasps.ts";
 import { THIEF } from "./egg-thieves.ts";
+import { HARLEQUIN, HARLEQUIN_LEAD } from "./harlequins.ts";
 import { RAFT } from "./flood.ts";
 import { PUFFBALL } from "./puffballs.ts";
 import { ROLL_BALL, ROLLER } from "./rollers.ts";
@@ -38,6 +40,9 @@ export const ENEMY_KINDS = [
   "nest",
   "wasp",
   "hornet",
+  "harlequinlead",
+  "harlequin",
+  "cuckoowasp",
   "weaver",
   "argiope",
   "mother",
@@ -2661,6 +2666,9 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   nest: NEST,
   wasp: WASP,
   hornet: HORNET,
+  harlequinlead: HARLEQUIN_LEAD,
+  harlequin: HARLEQUIN,
+  cuckoowasp: CUCKOO_WASP,
   weaver: WEAVER,
   argiope: ARGIOPE,
   mother: MOTHER,

@@ -80,6 +80,8 @@ describe("the patterns of a block", () => {
   });
 });
 
-test("all choices of the enemies fit in two rows of 14 on the setup screen: a third row makes the panel too high", () => {
-  expect(ENEMY_CHOICES.length).toBeLessThanOrEqual(2 * 14);
+// The rows had 14 items until chapter 3. With the harlequin ladybugs and the cuckoo wasps, the grid got 17 columns with
+// smaller icons (`round-choice.tsx`): the rule is the same, two rows and no third one.
+test("all choices of the enemies fit in two rows of 17 on the setup screen: a third row makes the panel too high", () => {
+  expect(ENEMY_CHOICES.length).toBeLessThanOrEqual(2 * 17);
 });

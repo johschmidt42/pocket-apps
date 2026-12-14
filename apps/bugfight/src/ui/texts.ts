@@ -113,6 +113,8 @@ const ENGLISH = {
     stinkbugs: "Stink Bugs",
     wasps: "Wasps",
     hornets: "Hornets",
+    harlequins: "Harlequins",
+    cuckoowasps: "Cuckoo Wasps",
     weavers: "Orb Weavers",
     argiopes: "Wasp Spiders",
     mothers: "Spider Mothers",
@@ -834,6 +836,9 @@ const ENGLISH = {
     wasp: "Wasp",
     nest: "Wasp Nest",
     hornet: "Hornet",
+    harlequin: "Harlequin",
+    harlequinlead: "Harlequin Leader",
+    cuckoowasp: "Cuckoo Wasp",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
     mother: "Spider Mother",
@@ -924,6 +929,12 @@ const ENGLISH = {
       "Pumps itself up and lobs stink bombs at Seven. Its clouds stay. Even dead, it leaves a big cloud.",
     wasp: "Swarms around its nest. It buzzes, then hunts Seven on a curve. A hook to the side makes it fly past.",
     nest: "Paper in layers. A wasp crawls out every few seconds. Break it, and its wasps go into a rage.",
+    harlequin:
+      "The harlequin ladybug, your rival. A squad flies an air show, then pairs dive from both sides and fire three aimed shots. When one of a pair dies, its wing mate gets furious and attacks at once. Get out of the line when the muzzle glows.",
+    harlequinlead:
+      "The leader of the squad: black with orange spots, with a white scarf. He sends the pairs. When he dies, his squad staggers for a while: a good moment for you.",
+    cuckoowasp:
+      "A jewel that shines blue green and ruby red. A hit rolls it up into a ball of armor: no shot hurts it, but each one pushes it. Push the ball into other insects: it hurts them, and it knocks another cuckoo wasp dizzy. When the ball opens, its soft belly is open: each hit counts double.",
     hornet:
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
@@ -966,6 +977,7 @@ const ENGLISH = {
   /** The name of each motion of the figures. */
   motionNames: names({
     hover: "Hover",
+    airshow: "Air show",
     fall: "Fall",
     idle: "Ready",
     wave: "Wave",
@@ -1502,6 +1514,8 @@ const GERMAN: Texts = {
     stinkbugs: "Stinkwanzen",
     wasps: "Wespen",
     hornets: "Hornissen",
+    harlequins: "Harlekine",
+    cuckoowasps: "Goldwespen",
     weavers: "Kreuzspinnen",
     argiopes: "Wespenspinnen",
     mothers: "Spinnenmütter",
@@ -2213,6 +2227,9 @@ const GERMAN: Texts = {
     wasp: "Wespe",
     nest: "Wespennest",
     hornet: "Hornisse",
+    harlequin: "Harlekin",
+    harlequinlead: "Harlekin-Anführer",
+    cuckoowasp: "Goldwespe",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
     mother: "Spinnenmutter",
@@ -2304,6 +2321,12 @@ const GERMAN: Texts = {
       "Pumpt sich auf und wirft Stinkbomben auf Seven. Ihre Wolken bleiben. Noch tot hinterlässt sie eine große Wolke.",
     wasp: "Schwärmt um ihr Nest. Sie summt und jagt Seven dann im Bogen. Ein Haken zur Seite lässt sie vorbeifliegen.",
     nest: "Papier in Schichten. Alle paar Sekunden kriecht eine Wespe heraus. Zerstörst du es, werden seine Wespen rasend.",
+    harlequin:
+      "Der Asiatische Marienkäfer, dein Rivale. Die Staffel fliegt eine Flugschau. Dann stürzen Paare von beiden Seiten herab und feuern drei gezielte Schüsse. Stirbt einer aus dem Paar, wird sein Partner wütend und greift sofort an. Flieg aus der Linie, wenn die Mündung glüht.",
+    harlequinlead:
+      "Der Anführer der Staffel: schwarz mit orangen Punkten und weißem Schal. Er schickt die Paare los. Stirbt er, taumelt seine Staffel eine Weile: ein guter Moment für dich.",
+    cuckoowasp:
+      "Ein Juwel, das blaugrün und rubinrot glänzt. Ein Treffer rollt sie zu einer Panzerkugel ein: Kein Schuss verletzt sie, aber jeder stößt sie an. Stoße die Kugel in andere Insekten: Das verletzt sie, und eine andere Goldwespe wird davon benommen. Öffnet sich die Kugel, liegt ihr weicher Bauch frei: Dann zählt jeder Treffer doppelt.",
     hornet:
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Lebenspunkte.",
     weaver:
@@ -2344,6 +2367,7 @@ const GERMAN: Texts = {
       "Eine Trägerin der Ameisenkönigin: eine Flugameise mit Panzer am Rand ihres Eichelhütchens. Ihr Panzer fängt den Großteil jedes Treffers ab. Berühre sie nicht. Mit weniger Trägern fliegt die Königin langsamer, und nach wenigen Sekunden kommt ein neuer Träger. Ohne Träger stürzt sie aus dem Bild und kommt kurz danach mit vier neuen von unten wieder.",
   },
   motionNames: {
+    airshow: "Flugschau",
     hover: "Schweben",
     fall: "Fallen",
     idle: "Bereit",

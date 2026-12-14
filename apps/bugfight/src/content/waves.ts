@@ -16,6 +16,8 @@ import {
   type BossInfo,
   type ChapterBossInfo,
 } from "./enemies.ts";
+import type { CuckooWaspGroup } from "./cuckoowasps.ts";
+import type { HarlequinGroup } from "./harlequins.ts";
 import type { EggThiefGroup } from "./egg-thieves.ts";
 import type { FloodGroup } from "./flood.ts";
 import type { PuffballGroup } from "./puffballs.ts";
@@ -103,6 +105,10 @@ export type Wave = {
   /** The nests and their wasps. */
   wasps?: WaspGroup;
   hornets?: HornetGroup;
+  /** The harlequin ladybugs: squads with a leader (see `content/harlequins.ts`). */
+  harlequins?: HarlequinGroup;
+  /** The cuckoo wasps (see `content/cuckoowasps.ts`). */
+  cuckoowasps?: CuckooWaspGroup;
   weavers?: WeaverGroup;
   /** The wasp spiders: webs as the ones of the orb weavers. */
   argiopes?: WeaverGroup;
@@ -174,6 +180,9 @@ export const GROUP_OF = {
   nest: "wasps",
   wasp: "wasps",
   hornet: "hornets",
+  harlequinlead: "harlequins",
+  harlequin: "harlequins",
+  cuckoowasp: "cuckoowasps",
   weaver: "weavers",
   argiope: "argiopes",
   mother: "mothers",
@@ -427,6 +436,8 @@ export const ENEMY_CHOICES = [
   "stinkbugs",
   "wasps",
   "hornets",
+  "harlequins",
+  "cuckoowasps",
   "weavers",
   "argiopes",
   "mothers",
@@ -461,6 +472,8 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   stinkbugs: ["stinkbug"],
   wasps: ["wasp", "nest"],
   hornets: ["hornet"],
+  harlequins: ["harlequinlead", "harlequin"],
+  cuckoowasps: ["cuckoowasp"],
   weavers: ["weaver", "ant"],
   argiopes: ["argiope", "ant"],
   mothers: ["mother"],
@@ -541,6 +554,10 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   wasps: { wasps: { nests: 1, top: 290, wasps: 4 } },
   // 4 hornets, each at its own station. Each one hunts alone, two passes in one attack.
   hornets: { hornets: { count: 4, top: 300 } },
+  // One squad of harlequin ladybugs: the leader and three pairs. They attack in pairs, from both sides.
+  harlequins: { harlequins: { count: 7, top: 320 } },
+  // 5 cuckoo wasps. A hit rolls one up into a ball that bounces through the field.
+  cuckoowasps: { cuckoowasps: { count: 5, top: 250 } },
   // Two orb weavers with one web each, and a small block of ants behind the webs (higher up). The player sees at once
   // what the webs are for. The block sways less, so that the webs cover most of it.
   weavers: {

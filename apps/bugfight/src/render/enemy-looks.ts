@@ -61,6 +61,8 @@ import { ANT_QUEEN, BOSS_RULES, EGGSAC, SEED_CRACKER } from "../content/enemies.
 import { ticksOf } from "../sim/enemy-helpers.ts";
 import { isDesperate, type Boss } from "../sim/boss.ts";
 import type { Figure, FigureInput } from "../models/model.ts";
+import { cuckoowasp } from "../models/cuckoowasp.ts";
+import { harlequin, HARLEQUIN_DEATH_SECONDS, harlequinLead } from "../models/harlequin.ts";
 import { hornet } from "../models/hornet.ts";
 import { mosquito } from "../models/mosquito.ts";
 import { peacock } from "../models/peacock.ts";
@@ -80,9 +82,11 @@ import type { Heading, Point } from "../sim/enemy-helpers.ts";
 import { lineOf, type EnemyOf } from "../sim/enemy-kinds.ts";
 import { raftWarning } from "../sim/flood.ts";
 import { honeyWarning } from "../sim/honey.ts";
+import type { Pilot } from "../sim/harlequins.ts";
 import { isHornetHunting } from "../sim/hornets.ts";
 import { ANCHOR_TOP } from "../sim/webs.ts";
 import { isHunting } from "../sim/wasps.ts";
+import { JEWEL_SPLINTERS } from "./guest-effects.ts";
 import type { Burst } from "./particles.ts";
 
 /**
@@ -260,6 +264,31 @@ const WEB_SPIDER_MOTION = byState({
   running: "spin",
   mending: "mend",
 });
+
+/** The motions of a harlequin ladybug, and of its leader ("commanding" is only his). */
+const SQUAD_MOTIONS = {
+  waiting: "hover",
+  showing: "airshow",
+  joining: "roll",
+  holding: "hover",
+  signaling: "warn",
+  diving: "plunge",
+  aiming: "aim",
+  firing: "shoot",
+  looping: "airshow",
+  confused: "reel",
+};
+
+/** A harlequin in its formation turns slowly to Seven. In all its flights, the figure follows its curve at once. */
+const facingOfPilot = (pilot: Pilot): Facing => ({
+  front: pilot,
+  atOnce: pilot.state !== "holding" && pilot.state !== "signaling",
+});
+
+/** A cuckoo wasp as a ball and on its back does not turn: the ball rolls, and the dizzy one rocks. */
+const UPRIGHT = { aimX: 0, aimY: 1 };
+/** The flash of a ball after a hit, in seconds. */
+const CLINK_SECONDS = 0.22;
 
 /** The colors of the paper of a wasp nest: grey, light and dark. */
 export const PAPER = [new Color("#b9b3a6"), new Color("#d3cdbf"), new Color("#8c8576")];
@@ -770,6 +799,62 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       count: 16,
       colors: [new Color("#f2ac16"), new Color("#6a2817"), new Color("#e0b37a")],
     },
+  },
+  harlequinlead: {
+    figure: harlequinLead,
+    motion: byState({ ...SQUAD_MOTIONS, commanding: "command" }),
+    // A hit does not hide his flights, his warnings and his burst.
+    attackMotions: ["roll", "warn", "plunge", "aim", "shoot", "command"],
+    input: (enemy) => ({ angry: enemy.furious }),
+    seenFromAbove: facingOfPilot,
+    carrier: null,
+    lantern: null,
+    deathSeconds: HARLEQUIN_DEATH_SECONDS,
+    // Black and orange, and bits of his white scarf.
+    splinters: {
+      ...SPLINTERS,
+      count: 20,
+      colors: [new Color("#26222e"), new Color("#ff7416"), new Color("#fdf8ee")],
+    },
+  },
+  harlequin: {
+    figure: harlequin,
+    motion: byState(SQUAD_MOTIONS),
+    attackMotions: ["roll", "warn", "plunge", "aim", "shoot", "reel"],
+    input: (enemy) => ({ angry: enemy.furious }),
+    seenFromAbove: facingOfPilot,
+    carrier: null,
+    lantern: null,
+    deathSeconds: HARLEQUIN_DEATH_SECONDS,
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#ff8a1c"), new Color("#1d1a22"), new Color("#fff3d6")],
+    },
+  },
+  cuckoowasp: {
+    figure: cuckoowasp,
+    motion: byState({
+      waiting: "fly",
+      entering: "fly",
+      gliding: "fly",
+      aiming: "aim",
+      balled: "roll",
+      dizzy: "dizzy",
+      recovering: "fly",
+    }),
+    attackMotions: ["aim", "roll"],
+    input: (enemy) => ({
+      roll: anglesOf(enemy.turn),
+      hurt: clamp(1 - enemy.clinkTicks / ticksOf(CLINK_SECONDS), 0, 1),
+    }),
+    seenFromAbove: (enemy) =>
+      enemy.state === "balled" || enemy.state === "dizzy"
+        ? { front: { x: enemy.x, y: enemy.y, ...UPRIGHT }, atOnce: true }
+        : { front: enemy, atOnce: true },
+    carrier: null,
+    lantern: null,
+    // It breaks as a jewel.
+    splinters: JEWEL_SPLINTERS,
   },
   weaver: {
     figure: weaver,

@@ -781,6 +781,117 @@ const wasp = waspIcon({ dark: "#1c1a20", gold: "#ffc61a", legs: "#f0b21c", wings
 /** The hornet: gold and chestnut brown, with brown legs and wings. */
 const hornet = waspIcon({ dark: "#6a2817", gold: "#f2ac16", legs: "#b8642a", wings: "#a8652e" });
 
+/**
+ * The harlequin ladybug from above: orange covers with many spots, swept back, the black "M" on its white neck shield,
+ * mean eyes and its gun.
+ */
+const harlequin = (
+  <>
+    {both(
+      <>
+        {limb("M16 8 L12.5 3.5", "#2a2028", 1.4)}
+        {limb("M11 15 L5.5 12 L4 14", "#2a2028", 1.5)}
+        {limb("M9 23 L4 24.5", "#2a2028", 1.5)}
+      </>,
+    )}
+    <rect x="18.2" y="1.6" width="3.6" height="7" rx="1" fill="#5d6675" stroke={OUTLINE} />
+    {both(
+      <>
+        <path
+          d="M19.4 17 Q7 17.5 5.6 28 Q5.4 35.5 11.5 38 Q18 36 19.4 26 Z"
+          fill="#ff8a1c"
+          stroke={OUTLINE}
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+        <g fill={OUTLINE}>
+          <circle cx="15.6" cy="21" r="1.5" />
+          <circle cx="10.4" cy="22.6" r="1.5" />
+          <circle cx="13.4" cy="26.8" r="2" />
+          <circle cx="8.6" cy="29" r="1.5" />
+          <circle cx="12.6" cy="33" r="1.6" />
+        </g>
+        <path d="M9 24.6 Q7.6 27 7.6 29" stroke="#ffd9a0" strokeWidth="1.2" fill="none" />
+      </>,
+    )}
+    <ellipse cx="20" cy="14.6" rx="9.4" ry="5" fill="#fff3d6" stroke={OUTLINE} strokeWidth="1.6" />
+    <path
+      d="M15.4 17 L16 13 L20 16 L24 13 L24.6 17"
+      fill="none"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <ellipse cx="20" cy="8.4" rx="6" ry="3.9" fill="#26222e" stroke={OUTLINE} strokeWidth="1.5" />
+    {both(
+      <>
+        <path d="M14.8 6 L19 8.8 Q17.4 10.6 15.4 9.6 Z" fill={EYE} />
+        <circle cx="17" cy="8.6" r="0.9" fill={PUPIL} />
+        <path d="M14.2 5.6 L19 8.4" stroke="#ff7416" strokeWidth="1.4" strokeLinecap="round" />
+      </>,
+    )}
+  </>
+);
+
+/** The cuckoo wasp from above: a blue green front and a ruby red back part, with the glints of metal. */
+const cuckooWasp = (
+  <>
+    {both(
+      <>
+        {limb("M17.5 6 L14.5 2 L10.5 2.6", "#123a5c", 1.3)}
+        {limb("M14 14 L8.5 11 L6 13", "#123a5c", 1.4)}
+        {limb("M13.5 18 L7.5 20 L5.5 24", "#123a5c", 1.4)}
+        <ellipse
+          cx="9.6"
+          cy="24.5"
+          rx="3.4"
+          ry="9"
+          transform="rotate(38 9.6 24.5)"
+          fill="#cfe6ee"
+          fillOpacity="0.85"
+          stroke={OUTLINE}
+          strokeWidth="1.2"
+        />
+      </>,
+    )}
+    <path
+      d="M20 20 Q28.6 21 28.4 28 Q27.4 35 20 38.4 Q12.6 35 11.6 28 Q11.4 21 20 20 Z"
+      fill="#d81e4c"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M12.2 28.4 Q20 31.6 27.8 28.4 M14.4 33.4 Q20 35.8 25.6 33.4"
+      stroke="#7d0f36"
+      strokeWidth="1.3"
+      fill="none"
+    />
+    <ellipse cx="17.2" cy="25.6" rx="3" ry="1.9" fill="#ff8a5c" />
+    <ellipse
+      cx="20"
+      cy="16.4"
+      rx="7.8"
+      ry="6.6"
+      fill="#0fa3a6"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+    />
+    <path d="M14.6 19.6 Q20 22.4 25.4 19.6" stroke="#3a4bc4" strokeWidth="2" fill="none" />
+    <ellipse cx="18" cy="14.4" rx="3.4" ry="2.2" fill="#3fe0b4" />
+    <circle cx="16.8" cy="13.8" r="0.9" fill="#f6fffb" />
+    <ellipse cx="20" cy="8.4" rx="6" ry="4" fill="#0fa3a6" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(
+      <>
+        <ellipse cx="15.8" cy="7.8" rx="2" ry="2.3" fill={EYE} stroke={OUTLINE} strokeWidth="0.9" />
+        <circle cx="16.2" cy="7" r="1" fill={PUPIL} />
+        <path d="M13.6 8.8 L17.8 10.2" stroke="#3a4bc4" strokeWidth="1.5" strokeLinecap="round" />
+      </>,
+    )}
+  </>
+);
+
 /** The orb weaver from above: a big round back part in rust brown with the dark leaf band and the pale cross. */
 const weaver = (
   <>
@@ -1033,6 +1144,8 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   stinkbugs: stinkbug,
   wasps: wasp,
   hornets: hornet,
+  harlequins: harlequin,
+  cuckoowasps: cuckooWasp,
   weavers: weaver,
   argiopes: argiope,
   mothers: mother,

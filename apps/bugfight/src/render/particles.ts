@@ -52,6 +52,14 @@ export function particleLookOf(burst: Burst): ParticleLook {
   return glows ? "spark" : "chip";
 }
 
+/**
+ * The number of puffs from `time` to `time + seconds`, at this rate per second. The count comes from the time, not
+ * from the frames: the same number per second at each frame rate.
+ */
+export function puffsIn(time: number, seconds: number, perSecond: number): number {
+  return Math.floor((time + seconds) * perSecond) - Math.floor(time * perSecond);
+}
+
 /** Sparks and splinters. They are cosmetic: the sim does not know them. */
 export type Particles = {
   object: InstancedMesh;

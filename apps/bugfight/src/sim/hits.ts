@@ -225,7 +225,7 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
     finaleBlast(state, seed, events);
   }
   // A solid thing stops each stone.
-  if (simOf(enemy.kind).solid) return [];
+  if (simOf(enemy.kind).solid?.(enemy) === true) return [];
   switch (seed.kind) {
     case "piercer":
       if (seed.pierce <= 0) return [];

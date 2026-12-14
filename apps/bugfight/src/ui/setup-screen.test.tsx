@@ -96,6 +96,8 @@ const ENEMIES = [
   "Stink Bugs",
   "Wasps",
   "Hornets",
+  "Harlequins",
+  "Cuckoo Wasps",
   "Orb Weavers",
   "Wasp Spiders",
   "Spider Mothers",
@@ -236,9 +238,9 @@ it("shows the name of the enemy under the mouse or under the keyboard at the end
   });
   expect(shown()).toBe("Hornets");
   await user.keyboard("{ArrowRight}");
-  expect(shown()).toBe("Orb Weavers");
+  expect(shown()).toBe("Harlequins");
   act(() => {
-    screen.getByRole("button", { name: "Orb Weavers" }).blur();
+    screen.getByRole("button", { name: "Harlequins" }).blur();
   });
   expect(shown()).toBe("");
 });

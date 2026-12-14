@@ -44,6 +44,18 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   wasp: { buzzing: "mosquitoWarn", hunting: "waspHunt" },
   // The hornet turns back with a short whoosh (the sound of a chafer that drops).
   hornet: { buzzing: "mosquitoWarn", hunting: "hornetHunt", turning: "chaferDrop" },
+  harlequinlead: {
+    showing: "hornetHunt",
+    signaling: "beetleWarn",
+    diving: "enemyDive",
+    aiming: "mosquitoWarn",
+  },
+  harlequin: {
+    signaling: "mosquitoWarn",
+    diving: "mosquitoDive",
+    confused: "cutterDizzy",
+  },
+  cuckoowasp: { aiming: "mosquitoWarn" },
   processionary: { crawling: "processionMarch" },
   weaver: SPIDER_STATES,
   argiope: SPIDER_STATES,

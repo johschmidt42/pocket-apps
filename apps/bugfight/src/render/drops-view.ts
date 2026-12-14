@@ -62,6 +62,9 @@ const SAP_SHINE = "#ffd9a8";
 /** The dark root of a spine of the giant centipede. The rest of it is as pink as the shots of the enemies. */
 const SPINE_ROOT = "#6b1030";
 
+/** The metal of a splinter of a cuckoo wasp. Around it is the pink of the shots of the enemies: it hurts. */
+const SHARD_METAL = "#39e3d0";
+
 /** A drop of honey looks a little larger than its hit area, as a raindrop. */
 const HONEY_LOOK_SIZE = 1.2;
 
@@ -73,7 +76,8 @@ const RAIN_LOOK_SIZE = 1.25;
 
 /**
  * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop, the teardrop of honey, the grain of the
- * seed cracker, the drop of sap of the stag beetle and the spine of the giant centipede. A drop shows one of them.
+ * seed cracker, the drop of sap of the stag beetle, the spine of the giant centipede and the shining splinter of a cuckoo
+ * wasp. A drop shows one of them.
  */
 type DropPicture = {
   group: Group;
@@ -84,6 +88,7 @@ type DropPicture = {
   leaf: Group;
   sap: Group;
   spine: Group;
+  shard: Group;
 };
 
 export function createDropsView(): DropsView {
@@ -129,6 +134,7 @@ export function createDropsView(): DropsView {
   const sapDeep = new MeshBasicMaterial({ color: SAP_DEEP });
   const sapShine = new MeshBasicMaterial({ color: SAP_SHINE });
   const spineRoot = new MeshBasicMaterial({ color: SPINE_ROOT });
+  const shardMetal = new MeshBasicMaterial({ color: new Color(SHARD_METAL) });
   /** One picture per drop. The list grows when the sim has more drops. */
   const pictures: DropPicture[] = [];
 
@@ -296,6 +302,32 @@ export function createDropsView(): DropsView {
     return spine;
   };
 
+  /**
+   * A splinter of a cuckoo wasp: a long, flat diamond of blue green metal with a hot edge on one side, in a rim and a
+   * glow of the pink of the shots of the enemies.
+   */
+  const createShard = (): Group => {
+    const shard = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.set(2.4, 3.2, 1);
+    halo.position.z = -2;
+    // A square on its corner, made long: a diamond.
+    const diamond = (material: MeshBasicMaterial, wide: number, long: number, z: number) => {
+      const turned = new Group();
+      const face = new Mesh(square, material);
+      face.rotation.z = Math.PI / 4;
+      face.scale.setScalar(Math.SQRT1_2);
+      turned.add(face);
+      turned.scale.set(wide, long, 1);
+      turned.position.z = z;
+      return turned;
+    };
+    const edge = diamond(white, 0.2, 1.15, 2);
+    edge.position.x = -0.14;
+    shard.add(halo, diamond(pink, 0.95, 1.95, 0), diamond(shardMetal, 0.55, 1.4, 1), edge);
+    return shard;
+  };
+
   const create = (): DropPicture => {
     const group = new Group();
     const shot = createShot();
@@ -305,9 +337,10 @@ export function createDropsView(): DropsView {
     const leaf = createLeaf();
     const sap = createSap();
     const spine = createSpine();
-    group.add(shot, rain, honey, grain, leaf, sap, spine);
+    const shard = createShard();
+    group.add(shot, rain, honey, grain, leaf, sap, spine, shard);
     object.add(group);
-    return { group, shot, rain, honey, grain, leaf, sap, spine };
+    return { group, shot, rain, honey, grain, leaf, sap, spine, shard };
   };
 
   return {
@@ -330,6 +363,7 @@ export function createDropsView(): DropsView {
         picture.leaf.visible = drop.look === "leaf";
         picture.sap.visible = drop.look === "sap";
         picture.spine.visible = drop.look === "spine";
+        picture.shard.visible = drop.look === "shard";
       });
     },
     dispose() {
@@ -358,6 +392,7 @@ export function createDropsView(): DropsView {
         sapDeep,
         sapShine,
         spineRoot,
+        shardMetal,
       ])
         material.dispose();
     },

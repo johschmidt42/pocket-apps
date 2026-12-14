@@ -19,10 +19,11 @@ import { FIELD } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
 import { lookOf, PAPER } from "./enemy-looks.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { createParticles, type Burst, type Particles } from "./particles.ts";
+import { createParticles, puffsIn, type Burst, type Particles } from "./particles.ts";
 import { SPECIAL_LOOKS } from "./special-looks.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
+import { createGuestTrails, guestEffects, isGuestEvent } from "./guest-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { GLOW } from "./stage.ts";
 
@@ -811,14 +812,6 @@ const LENS_STEAM: Burst = {
   fall: -140,
 };
 
-/**
- * The number of puffs from `time` to `time + seconds`, at this rate per second. The count comes from the time, not
- * from the frames: the same number per second at each frame rate.
- */
-function puffsIn(time: number, seconds: number, perSecond: number): number {
-  return Math.floor((time + seconds) * perSecond) - Math.floor(time * perSecond);
-}
-
 /** The embers and the smoke at the hot spot of the beam, per second at full focus. */
 const BEAM_SPARKS_PER_SECOND = 36;
 /** The hot spot throws small glowing embers that fall. */
@@ -917,6 +910,7 @@ function emitCoreMarks(
 
 export function createEffects(seed: number): Effects {
   const particles = createParticles(seed);
+  const guests = createGuestTrails(particles);
   const random = cosmeticRandom(seed + 1);
   let trauma = 0;
   let time = 0;
@@ -1017,6 +1011,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isRollEvent(event)) {
           trauma = Math.max(trauma, rollEffects(event, particles));
+          continue;
+        }
+        if (isGuestEvent(event)) {
+          trauma = Math.max(trauma, guestEffects(event, particles));
           continue;
         }
         if (isCentipedeEvent(event)) {
@@ -1445,6 +1443,7 @@ export function createEffects(seed: number): Effects {
         return false;
       });
       emitStink(state, seconds);
+      guests.emit(state, events, time, seconds);
       emitTrails(state, seconds);
       emitCoreMarks(state, time, seconds, particles, burned);
       // An angry wasp (its nest is gone) leaves a trail of hot red sparks: the player sees its rage.
@@ -1467,6 +1466,7 @@ export function createEffects(seed: number): Effects {
       dyingBosses = [];
       waiting = [];
       burned.clear();
+      guests.reset();
       particles.reset();
     },
     dispose: particles.dispose,

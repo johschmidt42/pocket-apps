@@ -124,6 +124,22 @@ export type SimEvent =
   | { type: "centipede-spine"; x: number; y: number }
   /** The last segment of the giant centipede breaks off here. */
   | { type: "centipede-break"; x: number; y: number }
+  /** A harlequin ladybug fires one shot of its burst from here, in this direction. */
+  | { type: "harlequin-shot"; x: number; y: number; aimX: number; aimY: number }
+  /** The leader of a squad of harlequin ladybugs sends a pair. */
+  | { type: "harlequin-command"; x: number; y: number }
+  /** A cuckoo wasp shoots its fan of shining splinters from here. */
+  | { type: "cuckoo-fan"; x: number; y: number }
+  /** A hit rolls a cuckoo wasp up into a ball of armor. */
+  | { type: "cuckoo-curl"; x: number; y: number }
+  /** A weapon hits the ball of a cuckoo wasp here: it does no harm, but it pushes the ball. */
+  | { type: "cuckoo-clink"; x: number; y: number }
+  /** The ball of a cuckoo wasp bounces off an edge of the field here. */
+  | { type: "cuckoo-bounce"; x: number; y: number }
+  /** The ball of a cuckoo wasp hits another enemy here. */
+  | { type: "cuckoo-strike"; x: number; y: number }
+  /** The ball of a cuckoo wasp opens here: the wasp is dizzy. */
+  | { type: "cuckoo-open"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */
