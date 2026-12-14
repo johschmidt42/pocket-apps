@@ -3,7 +3,7 @@ import type { CampaignProgress } from "../schema.ts";
 import {
   FORKS,
   forkOf,
-  wayAt,
+  passed,
   WAY_PRICE,
   WAY_STEP_PRICES,
   WAY_STEPS,
@@ -34,11 +34,11 @@ import { SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
 /**
  * The stock of a workshop.
  * - `upgrades`: the most steps of each upgrade that it sells. 0: not for sale.
- * - `waySteps`: the most steps of the ways of each part.
+ * - `waySteps`: the most steps of the ways of each fork. 0: they are not on the bench.
  * - `specials`: the special weapons for sale. `specialPlaces`: the most places for them.
  * - `talismans`: the talismans for sale. The game deals them when the workshop opens (`dealTalismans()`).
  *   `talismanPlaces`: the most places for them.
- * Each workshop sells spots too, and the second way of each fork that the player passed.
+ * Each workshop sells spots too, and the second way of each fork on its bench that the player passed.
  */
 export type Stock = {
   upgrades: Upgrades;
@@ -81,7 +81,7 @@ export function shopOf(
 /** A workshop that sells only spots: the one of the tutorial (the user, 2026-12-12). */
 export const ONLY_SPOTS: PlannedStock = {
   upgrades: NO_UPGRADES,
-  waySteps: { core: 0, barrel: 0, drum: 0 },
+  waySteps: { stones: 0, barrel: 0, drum: 0, coating: 0 },
   specials: [],
   specialPlaces: 1,
   talismans: 0,
@@ -89,7 +89,12 @@ export const ONLY_SPOTS: PlannedStock = {
 };
 
 /** The price of each special weapon in pollen. Seven has the rocket from the start. */
-export const SPECIAL_PRICES: Record<SpecialWeapon, number> = { rocket: 90, silk: 90, berries: 120 };
+export const SPECIAL_PRICES: Record<SpecialWeapon, number> = {
+  rocket: 90,
+  silk: 90,
+  berries: 120,
+  balsam: 120,
+};
 
 /** The price of the second place for a special weapon (the user's wish of 2026-12-10: one more each 2 chapters). */
 export const SPECIAL_PLACE_PRICE = 250;
@@ -125,10 +130,11 @@ export type Shop = { stock: Stock; fork?: Fork };
 
 /**
  * The fork at which the player has to choose one of two ways for free, before the workshop sells anything, or null: the
- * workshop has no fork, or he chose already. The choice counts at once: from then on, the other way costs `WAY_PRICE`.
+ * workshop has no fork, or he owns one of its ways already (he need not use it: on the map, he can change back to the
+ * stones of an earlier fork). The choice counts at once: from then on, the other way costs `WAY_PRICE`.
  */
-export function openForkIn({ fork }: { fork?: Fork }, { forks }: CampaignProgress): Fork | null {
-  return fork !== undefined && wayAt(forks, fork) === null ? fork : null;
+export function openForkIn({ fork }: { fork?: Fork }, { ways }: CampaignProgress): Fork | null {
+  return fork !== undefined && !passed(ways, fork) ? fork : null;
 }
 
 /** All offers of a workshop, in the order of the workbench: also the things that Seven cannot buy now. */
@@ -172,10 +178,11 @@ export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
     return stepped(name, { has, here: stock.upgrades[name], all: prices.length }, prices[has]);
   });
 
-  const forWays = FORKS.filter((fork) => wayAt(progress.forks, fork) !== null).flatMap((fork) =>
+  const onBench = FORKS.filter((fork) => stock.waySteps[fork.id] > 0 && passed(ways, fork));
+  const forWays = onBench.flatMap((fork) =>
     fork.ways.map((way): Offer => {
       const has = ways[way] ?? 0;
-      const steps = { has, here: Math.max(stock.waySteps[fork.part], 1), all: WAY_STEPS };
+      const steps = { has, here: stock.waySteps[fork.id], all: WAY_STEPS };
       return stepped(way, steps, has === 0 ? WAY_PRICE : WAY_STEP_PRICES[has - 1]);
     }),
   );

@@ -41,6 +41,8 @@ import { createPlayerView } from "./player-view.ts";
 import { createLootView } from "./loot-view.ts";
 import { createFinaleView } from "./finale-view.ts";
 import { createRefillsView } from "./refills-view.ts";
+import { createPodsView } from "./pods-view.ts";
+import { createResinView } from "./resin-view.ts";
 import { createTalismansView } from "./talismans-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
 import { createShowcaseView } from "./showcase-view.ts";
@@ -239,6 +241,7 @@ const SCENE_ORDER = [
   "ambush",
   "whirligigWater",
   "striderWater",
+  "resin",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -272,6 +275,7 @@ const SCENE_ORDER = [
   "striderSpouts",
   "shells",
   "drops",
+  "pods",
   "seeds",
   "refills",
   "finale",
@@ -335,6 +339,7 @@ const UPDATE_ORDER = allLayers([
   "ambush",
   "whirligigWater",
   "striderWater",
+  "resin",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -368,6 +373,7 @@ const UPDATE_ORDER = allLayers([
   "striderSpouts",
   "shells",
   "drops",
+  "pods",
   "seeds",
   "refills",
   "finale",
@@ -471,6 +477,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const specialBursts = createSpecialBurstsView();
   const cocoons = createCocoonsView();
   const burns = createBurnsView();
+  const pods = createPodsView();
+  const resin = createResinView();
   const gallery = createGalleryView();
   const armory = createArmoryView();
   const workbench = createWorkbenchView();
@@ -1068,6 +1076,22 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: drops.dispose,
+    },
+    pods: {
+      object: pods.object,
+      update: (state, moment) => {
+        pods.update(state, moment.events, moment.alpha, moment.seconds);
+      },
+      reset: pods.reset,
+      dispose: pods.dispose,
+    },
+    resin: {
+      object: resin.object,
+      update: (state, moment) => {
+        resin.update(state, moment.events, moment.alpha, moment.seconds);
+      },
+      reset: resin.reset,
+      dispose: resin.dispose,
     },
     seeds: {
       object: seeds.object,

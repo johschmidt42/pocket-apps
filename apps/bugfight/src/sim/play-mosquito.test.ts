@@ -13,7 +13,7 @@ vi.setConfig({ testTimeout: 60_000 });
 // the single barrel, 8 of 8 in about 231 seconds. A player who does nothing died after about 26 seconds. A long game can
 // end in another way on the Linux of the CI: the test asks for 2 wins of 3 known games.
 test("the bot beats the giant mosquito with the fire power 5 and the double barrel in most games", () => {
-  const gun = { level: 5, barrel: "double", core: "chili" } as const;
+  const gun = { level: 5, barrel: "double", core: "pierce", coreStep: 3, coat: "chili" } as const;
   const won = (seed: number) =>
     play(seed, createBot(), 260, "seeds", BOSS_WAVES.giantmosquito, gun).state.over === "won";
   expect(winsEnough([1, 3, 5], 2, won)).toBe(true);

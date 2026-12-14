@@ -9,7 +9,7 @@ import { play, winsEnough } from "./play-testing.ts";
 
 vi.setConfig({ testTimeout: 60_000 });
 
-const CHAPTER_4 = { level: 5, barrel: "double", core: "chili" } as const;
+const CHAPTER_4 = { level: 5, barrel: "double", coat: "chili" } as const;
 
 describe("the swimmers of the pond", () => {
   test.each([

@@ -6,6 +6,7 @@ import {
   SILK_BOMB,
   SNOWBERRIES,
   SPECIAL,
+  TOUCH_ME_NOT,
   type SpecialWeapon,
 } from "../content/weapons.ts";
 import { wrap } from "./cocoons.ts";
@@ -14,12 +15,13 @@ import { burstTypeOf, type SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
 import { targetRadiusOf, touch, touchesTarget } from "./hits.ts";
+import { openPods } from "./pods.ts";
 import type { GameState, Player, SpecialBurst, SpecialShot } from "./state.ts";
 import { blastOf, fullCharges } from "./upgrades.ts";
 
 /**
- * The special weapons: the chestnut rocket, the silk bomb and the snowberries. Seven fires one charge per press. He has only a few
- * charges: `player.charges`. Each new game fills them; the step "rocket" of a lesson fills them too (`refillCharges()`).
+ * The special weapons: the chestnut rocket, the silk bomb, the snowberries and the touch-me-not. Seven fires one charge per
+ * press. He has only a few charges: `player.charges`. Each new game fills them; the step "rocket" of a lesson fills them too (`refillCharges()`).
  *
  * The parts that are different for each special weapon are in the record `SPECIAL_SIMS` at the end of this file. The
  * fire, the flight and the hits of all special weapons use it.
@@ -50,8 +52,9 @@ export type SpecialSim = {
   burst: (state: GameState, burst: SpecialBurst, events: SimEvent[]) => void;
 };
 
-/** The flight of a silk bomb takes this number of ticks. */
+/** The flight of a silk bomb and of the big pod of a touch-me-not takes this number of ticks. */
 export const SILK_TICKS = ticksOf(SILK_BOMB.seconds);
+export const POD_TICKS = ticksOf(TOUCH_ME_NOT.seconds);
 /** A shot that leaves the field at the top bursts there. */
 const TOP = FIELD.height / 2 + 30;
 
@@ -123,7 +126,7 @@ function isAtEnd(shot: SpecialShot): boolean {
 /**
  * The special shots burst: at the first enemy that they touch, or at the end of their way. A rocket hurts all
  * enemies in a big circle, a snowberry in a small one. A silk bomb wraps them. All destroy the enemy shots in their
- * circle. Call it before
+ * circle. The pod of a touch-me-not opens into mines. Call it before
  * `blastHits()`: a caterpillar that a rocket kills bursts in the same tick.
  */
 export function specialHits(state: GameState, events: SimEvent[]): void {
@@ -225,5 +228,14 @@ const SPECIAL_SIMS: Record<SpecialWeapon, SpecialSim> = {
     radius: SNOWBERRIES.radius,
     isAtEnd: ({ age, handful }) => age >= (handful?.life ?? 0),
     burst: berryBurst,
+  },
+  // The big pod of the touch-me-not flies forward as the silk bomb does. It opens into the ripe pods (`sim/pods.ts`).
+  balsam: {
+    speed: TOUCH_ME_NOT.reach / TOUCH_ME_NOT.seconds,
+    fan: null,
+    speedUp: null,
+    radius: TOUCH_ME_NOT.radius,
+    isAtEnd: (shot) => shot.age >= POD_TICKS,
+    burst: openPods,
   },
 };

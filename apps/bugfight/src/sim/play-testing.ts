@@ -15,6 +15,11 @@ import { step } from "./step.ts";
 /** What a player has at the end of chapter 2: the fire power 4 and the double barrel. */
 export const DOUBLE = { level: 4, barrel: "double" } as const;
 
+/** The parts of the "Kernspucker" in a test game: the fire power, and the ways with their steps. */
+export type Gun = Partial<
+  Pick<GameState["player"], "level" | "barrel" | "core" | "coreStep" | "coat" | "coatStep">
+>;
+
 /** Plays a game until it is over or the time ends. Returns the state and the seconds that the game took. */
 export function play(
   seed: number,
@@ -22,7 +27,7 @@ export function play(
   mostSeconds: number,
   weapon: WeaponName = "seeds",
   wave: Wave = FIRST_WAVE,
-  gun: Partial<Pick<GameState["player"], "level" | "barrel" | "core">> = {},
+  gun: Gun = {},
 ) {
   const state = createState(seed, wave);
   Object.assign(state.player, gun);
@@ -59,12 +64,7 @@ export function waveLevelsOf(chapter: PartId): { id: string; level: CampaignLeve
  * The bot plays a level with waves as the campaign does: with the drops and the tougher enemies of its chapter, the
  * "Kernspucker" with these parts, the chestnut rocket and no gas.
  */
-export function playLevel(
-  chapter: PartId,
-  level: CampaignLevel,
-  seed: number,
-  gun: Partial<Pick<GameState["player"], "level" | "barrel" | "core">>,
-) {
+export function playLevel(chapter: PartId, level: CampaignLevel, seed: number, gun: Gun) {
   const [first = {}, ...next] = wavesOfLevel(level);
   const tougher = CAMPAIGN.find((part) => part.id === chapter)?.tougher ?? {};
   const state = createState(seed, first, { next, drops: 1, tougher });

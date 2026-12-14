@@ -259,6 +259,13 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "fireJump",
+  "lotusPearl",
+  "pearlShot",
+  "airbellBurst",
+  "balsamThrow",
+  "balsamOpen",
+  "podBurst",
   "frogCome",
   "frogDive",
   "frogOpen",
@@ -1393,6 +1400,13 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  fireJump: takes("fireJump", [0.21, 0.37], 0.06), // -37
+  lotusPearl: takes("lotusPearl", [0.33, 0.37], 0.06), // -36
+  pearlShot: takes("pearlShot", [0.33, 0.41], 0.1), // -35
+  airbellBurst: takes("airbellBurst", [0.8, 0.48], 0.3), // -30
+  balsamThrow: takes("balsamThrow", [0.51, 0.4], 0.15), // -34
+  balsamOpen: takes("balsamOpen", [0.58, 0.99], 0.15), // -32
+  podBurst: takes("podBurst", [0.35, 0.35, 0.31], 0.05), // -34
   frogCome: takes("frogCome", [0.46, 0.46], 0.8), // -30
   frogDive: takes("frogDive", [0.41, 0.49], 0.8), // -31
   frogOpen: takes("frogOpen", [0.45, 0.37], 0.3), // -32

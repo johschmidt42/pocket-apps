@@ -55,8 +55,8 @@ export function SetupScreen({
       <div className="flex flex-col gap-[0.45cqw]">
         <SceneChoice scene={scene} onChange={onScene} />
         {/* The two weapons share one row: the panel does not get taller. A gap with a thin line divides the two
-            choices, so that the player sees which buttons belong together. The parts of the row are 3 to 2, as the
-            3 primary weapons and the 2 special weapons: each item has about the same width. */}
+            choices, so that the player sees which buttons belong together. The parts of the row are 3 to 2: the 3
+            primary weapons have their names in the items, the 4 special weapons show only their pictures. */}
         <div className="grid grid-cols-[3fr_auto_2fr] gap-[0.8cqw]">
           <WeaponChoice weapon={weapon} onChange={onWeapon} />
           <div aria-hidden="true" className="w-[0.12cqw] self-stretch bg-[#ff9a1f]/40" />

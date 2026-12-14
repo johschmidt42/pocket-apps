@@ -2,7 +2,7 @@ import type { SpecialWeapon } from "../content/weapons.ts";
 import type { Figure, FigurePose, Part } from "./model.ts";
 import type { Vec3 } from "./pose.ts";
 
-// The special weapons of Seven: the chestnut rocket, the silk bomb and the snowberries. The game shows them in their flight, and the
+// The special weapons of Seven: the chestnut rocket, the silk bomb, the snowberries and the touch-me-not. The game shows them in their flight, and the
 // setup screen shows the chosen one on its stand. +z is up to the camera. The views turn them.
 
 const SHELL = "#5d9a2c";
@@ -232,5 +232,135 @@ export const BERRY_TWIG_FIGURE: Figure = {
   pose: still,
 };
 
+/** A ripe pod of the touch-me-not: a fat green spindle with light ribs and a small tip. It is under great tension. */
+function ripePod(name: string, at: Vec3, turn: Vec3, size: number): Part {
+  return {
+    name,
+    at,
+    turn,
+    shape: { kind: "sphere", size: [size * 0.44, size, size * 0.44] },
+    color: "#9ccb3a",
+    shine: 0.7,
+    parts: [
+      ...[-0.62, 0, 0.62].map((lean, index): Part => ({
+        name: `${name}-rib-${String(index)}`,
+        at: [Math.sin(lean) * size * 0.4, 0, Math.cos(lean) * size * 0.4],
+        turn: [0, 0, -lean * 0.12],
+        shape: {
+          kind: "capsule",
+          radius: size * 0.05,
+          length: size * (1.25 - Math.abs(lean) * 0.5),
+        },
+        color: "#e3f29a",
+        outline: false,
+      })),
+      {
+        name: `${name}-tip`,
+        at: [0, -size * 0.98, 0],
+        turn: [0, 0, Math.PI],
+        shape: { kind: "cone", radius: size * 0.14, length: size * 0.4 },
+        color: "#5f8f2a",
+        outline: false,
+      },
+      {
+        name: `${name}-cap`,
+        at: [0, size * 0.95, 0],
+        shape: { kind: "sphere", size: [size * 0.2, size * 0.16, size * 0.2] },
+        color: "#5f8f2a",
+        outline: false,
+      },
+    ],
+  };
+}
+
+/** The big pod of the touch-me-not in its flight. */
+const balsam: Figure = {
+  name: "special-balsam",
+  label: "Springkraut-Schote",
+  spec: { root: ripePod("body", [0, 0, 0], [0, 0, 0], 15) },
+  motions: [{ name: "still", label: "Ruhe", seconds: null }],
+  pose: still,
+};
+
+/**
+ * A twig of the touch-me-not: a yellow flower with its hanging lip and its curled spur, red dots in its throat, and two
+ * ripe pods on thin stalks.
+ */
+export const BALSAM_TWIG: Part = {
+  name: "body",
+  parts: [
+    {
+      name: "stalk",
+      at: [0, 12, -3],
+      turn: [0, 0, 1.35],
+      shape: { kind: "capsule", radius: 1.1, length: 22 },
+      color: "#7fa63c",
+    },
+    ...[
+      { name: "thread-left", at: [-8, 9, -2] satisfies Vec3, lean: -0.15 },
+      { name: "thread-right", at: [9.5, 8, -2] satisfies Vec3, lean: 0.2 },
+    ].map(({ name, at, lean }): Part => ({
+      name,
+      at,
+      turn: [0, 0, lean],
+      shape: { kind: "capsule", radius: 0.6, length: 8 },
+      color: "#7fa63c",
+      outline: false,
+    })),
+    ripePod("pod-left", [-9, -4, 1], [0, 0, 0.14], 10.5),
+    ripePod("pod-right", [11, -2, 0], [0, 0, -0.2], 8.5),
+    {
+      name: "flower",
+      at: [1, 0, 5],
+      shape: { kind: "sphere", size: [4.6, 5, 4] },
+      color: "#ffd52e",
+      shine: 0.3,
+      parts: [
+        ...([1, -1] as const).map((side): Part => ({
+          name: `lip-${side > 0 ? "right" : "left"}`,
+          at: [side * 3.4, -5, 1],
+          turn: [0, 0, side * 0.5],
+          shape: { kind: "sphere", size: [3.9, 4.8, 1.4] },
+          color: "#ffe25a",
+          shine: 0.2,
+        })),
+        {
+          name: "hood",
+          at: [0, 5, 0.6],
+          shape: { kind: "sphere", size: [4.2, 2.8, 2] },
+          color: "#ffcb1a",
+        },
+        {
+          name: "throat",
+          at: [0, -0.4, 3.4],
+          shape: { kind: "sphere", size: [2, 2.4, 0.9] },
+          color: "#7a3a08",
+          outline: false,
+        },
+        ...[
+          [-1.9, -3.4],
+          [1.8, -3.6],
+          [0, -4.6],
+        ].map(([x = 0, y = 0], index): Part => ({
+          name: `dot-${String(index)}`,
+          at: [x, y, 3.2],
+          shape: { kind: "sphere", size: [0.7, 0.7, 0.4] },
+          color: "#d8431f",
+          outline: false,
+        })),
+      ],
+    },
+  ],
+};
+
+/** The same twig on the stand of the setup screen. */
+export const BALSAM_TWIG_FIGURE: Figure = {
+  name: "special-balsam-twig",
+  label: "Springkraut",
+  spec: { root: BALSAM_TWIG },
+  motions: [{ name: "still", label: "Ruhe", seconds: null }],
+  pose: still,
+};
+
 /** The figure of each special weapon. */
-export const SPECIAL_FIGURES: Record<SpecialWeapon, Figure> = { rocket, silk, berries };
+export const SPECIAL_FIGURES: Record<SpecialWeapon, Figure> = { rocket, silk, berries, balsam };

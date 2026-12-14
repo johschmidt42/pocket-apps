@@ -50,6 +50,7 @@ function kitOf(progress: CampaignProgress): string {
     `spots ${String(spots)}`,
     ...UPGRADE_NAMES.map((name) => `${name} +${String(upgrades[name])}`),
     `core ${wayOf(forks.core)}`,
+    `coat ${wayOf(forks.coat)}`,
     `barrel ${wayOf(forks.barrel)}`,
     `drum ${forks.drum}`,
     `special ${specials.worn.join(" and ")}`,

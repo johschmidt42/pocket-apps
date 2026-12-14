@@ -1080,6 +1080,18 @@ Chapter 4, the frog and the thunderstorm (2026-12-14):
 | `deathMidge`   | 3     | 0.5     | play | A tiny midge is hit by a small seed: a very short light tick with a thin falling squeak, soft                                                                                 |
 | `deathCleg`    | 3     | 0.5     | play | A horsefly is hit and drops: its deep buzz stutters and falls in pitch, ends with a small plop in water                                                                       |
 
+Chapter 4, the things of the workshops (2026-12-14):
+
+| Sound          | Takes | Seconds | Bus  | Prompt                                                                                                                                               |
+| -------------- | ----- | ------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fireJump`     | 2     | 0.6     | play | A small flame leaps from one burning beetle to the next: a quick soft whoosh of fire that rises, ends with a tiny crackle, dry and light, no voice   |
+| `lotusPearl`   | 2     | 0.6     | play | A fat drop of water rolls off a waxy leaf: one clear round plip that bounces up, with a soft rubbery slide before it, cute and friendly, no echo     |
+| `pearlShot`    | 2     | 0.5     | play | A smooth river pearl shoots out of a little wooden cannon: a soft pop with a bright glassy ring on top, short, precious, no music                    |
+| `airbellBurst` | 2     | 0.9     | play | A big bubble of air bursts under water: a round wobbling bloop that swells, then a soft wide pop with a puff of air and a few small bubbles after it |
+| `balsamThrow`  | 2     | 0.5     | play | Somebody throws a small plump plant pod: a light airy swish that tumbles, with a faint leafy rustle, no impact                                       |
+| `balsamOpen`   | 2     | 0.6     | play | A big green plant pod opens in the air: a juicy snap, then five small soft rustles that spread out to the left and the right                         |
+| `podBurst`     | 3     | 0.5     | play | A ripe seed pod of touch-me-not bursts at a touch: one quick juicy snap like a green bean, with a tight spray of tiny dry seeds, very short          |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:

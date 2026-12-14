@@ -10,6 +10,7 @@ import {
   type MagazineSpec,
   type PrimaryWeapon,
   type SeedBarrel,
+  type SeedCoat,
   type SeedCore,
   type SeedDrum,
   type SpecialWeapon,
@@ -121,6 +122,9 @@ export type Player = {
   special: SpecialWeapon;
   /** The kind of the stones of the "Kernspucker" (`SEED_CORES`): plain, piercing or splitting. */
   core: SeedCore;
+  /** The coating of the stones (`SEED_COATS`), on top of their kind: none, chili or resin, and the step of its way. */
+  coat: SeedCoat;
+  coatStep: number;
   /** The barrel of the "Kernspucker" (`SEED_BARRELS`): single, double or long. */
   barrel: SeedBarrel;
   /** The step of the way of the stones and of the barrel, from 1 (`WAY_STEPS` in `content/forks.ts`). */
@@ -159,6 +163,12 @@ export type Player = {
   maple: Maple | null;
   /** True after a hit on Seven with the leaf of the nettle (a talisman): it bursts in the next tick (`sim/nettle.ts`). */
   nettleStings: boolean;
+  /** The lotus leaf (a talisman, `sim/lotus.ts`): the ticks until it takes a shot again (0: it is ready). Null without it. */
+  lotus: { restTicks: number } | null;
+  /** The shots since the last pearl (the talisman "pearl"). */
+  pearlShots: number;
+  /** True while the bubble of the diving bell (a talisman) is around him after a hit (`sim/airbell.ts`). */
+  inAirbell: boolean;
 };
 
 /**
@@ -171,8 +181,8 @@ export type Maple = { angle: number; restTicks: number };
 export type SpareSpecial = { kind: SpecialWeapon; charges: number };
 
 /**
- * A chestnut rocket, a silk bomb or a snowberry in its flight. The rocket flies straight up and gets faster. The silk
- * bomb flies forward in an arc, in a fixed time. The snowberries of one handful fly out in a fan.
+ * A chestnut rocket, a silk bomb, a snowberry or a pod of the touch-me-not in its flight. The rocket flies straight up and
+ * gets faster. The silk bomb and the pod fly forward in an arc, in a fixed time. The snowberries of one handful fly out in a fan.
  */
 export type SpecialShot = {
   kind: SpecialWeapon;
@@ -208,6 +218,26 @@ export type SpecialBurst = {
   hurt?: number[];
 };
 
+/** A ripe pod of the touch-me-not that hangs in the field (`sim/pods.ts`). */
+export type Pod = {
+  x: number;
+  y: number;
+  /** The place where the big pod opened, and the place where this pod hangs. */
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  /** The ticks since the big pod opened. */
+  age: number;
+  /** The ticks until the seeds of another pod set it off, or null. */
+  fuseTicks: number | null;
+  /** Its number in the chain, from 1. */
+  chain: number;
+  /** The size of its circle and the strength of its seeds: 1 without the upgrade "blast". */
+  size: number;
+  power: number;
+};
+
 /**
  * The silk around a wrapped enemy. While `wrapTicks` is over 0, the enemy does not move and does not attack. Then the
  * silk tears, and the enemy glides back into its path for `settleTicks`.
@@ -225,6 +255,8 @@ export type Burn = {
   id: number;
   /** The damage that the fire still does. */
   damage: number;
+  /** The damage of its strongest stone: a fire that jumps to another enemy starts with it. */
+  stone: number;
   /** The ticks until the fire is out: it burns all of its damage in this time. */
   ticks: number;
   /** The ticks until its next pulse. */
@@ -329,7 +361,9 @@ export type Seed = {
    * - "splitter": it bursts at its first hit into splinters.
    * - "splinter": a piece of a splitter. It is gone at its first hit.
    */
-  kind: "stone" | "piercer" | "splitter" | "splinter" | "chili" | "resin";
+  kind: "stone" | "piercer" | "splitter" | "splinter";
+  /** Optional. The coating of the stone: chili sets an enemy on fire, resin sticks it (`SeedCoat`). A splinter keeps it. */
+  coat?: Exclude<SeedCoat, "none">;
   /** The enemies that it can still fly through (a piercer). */
   pierce: number;
   /** The ids of the enemies that it hit already: it flies through them and does not hit them again. */
@@ -341,6 +375,8 @@ export type Seed = {
    * stones (`heat` from 0 to 1), "fresh" for a stone that came back to the refill drum and hits harder.
    */
   glow?: { kind: "ember"; heat: number } | { kind: "fresh" };
+  /** Optional. True for a river pearl (a talisman): it is larger, it shines, and it hits harder. */
+  pearl?: true;
 };
 
 /** What all enemies have. */
@@ -4032,8 +4068,10 @@ export type GameState = {
   blasts: Blast[];
   /** The bursts of the egg clusters that Seven shot in the air. */
   eggBursts: EggBurst[];
-  /** The chestnut rockets, the silk bombs and the snowberries in their flight. */
+  /** The chestnut rockets, the silk bombs, the snowberries and the big pods in their flight. */
   specials: SpecialShot[];
+  /** The ripe pods of the touch-me-not that hang in the field. */
+  pods: Pod[];
   /** The bursts of the special shots in this tick. `step()` empties the list at the start of each tick. */
   specialBursts: SpecialBurst[];
   /** The wrapped enemies. */
@@ -4145,6 +4183,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       special: DEFAULT_SPECIAL,
       core: "plain",
       barrel: "single",
+      coat: "none",
+      coatStep: 1,
       coreStep: 1,
       barrelStep: 1,
       drum: "plain",
@@ -4164,6 +4204,9 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       acorn: false,
       maple: null,
       nettleStings: false,
+      lotus: null,
+      pearlShots: 0,
+      inAirbell: false,
     },
     puffs: [],
     seeds: [],
@@ -4191,6 +4234,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     blasts: [],
     eggBursts: [],
     specials: [],
+    pods: [],
     specialBursts: [],
     cocoons: [],
     burns: [],

@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { FIRST_ANTS, BOSS_WAVES } from "../content/waves.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
-import { burnEnemies, drySticky, ignite, movesNow, speedShare, stick } from "./core-effects.ts";
+import {
+  burnEnemies,
+  drySticky,
+  ignite,
+  movesNow,
+  speedShare,
+  splash,
+  splashRadius,
+  stick,
+  stickyFactor,
+} from "./core-effects.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { createState, type GameState } from "./state.ts";
@@ -33,13 +43,13 @@ describe("the fire of the chili stones", () => {
     );
     const burned = 1000 - ant.hitPoints;
     expect(burned).toBeGreaterThan(0);
-    expect(burned).toBeLessThan(10 * SEED_SHOOTER.chili.burn);
+    expect(burned).toBeLessThan(10 * SEED_SHOOTER.chili.burn[0]!);
     ignite(state, ant, 10);
     burn(state, SEED_SHOOTER.chili.seconds - 0.1);
     expect(state.burns).toHaveLength(1);
     burn(state, 0.2);
     expect(state.burns).toHaveLength(0);
-    expect(1000 - ant.hitPoints).toBeCloseTo(20 * SEED_SHOOTER.chili.burn);
+    expect(1000 - ant.hitPoints).toBeCloseTo(20 * SEED_SHOOTER.chili.burn[0]!);
   });
 
   it("kills an enemy, which is then gone; the fire of a dead enemy is gone too", () => {
@@ -90,5 +100,81 @@ describe("the resin of the resin stones", () => {
     state.enemies.length = 0;
     drySticky(state);
     expect(state.sticky).toHaveLength(0);
+  });
+});
+
+/** A row of ants with this distance. All of them have these hit points. */
+function row(count: number, distance: number, hitPoints: number): GameState {
+  const state = createState(1, { ants: { ...FIRST_ANTS, columns: count, rows: 1 } });
+  state.enemies.forEach((enemy, index) => {
+    Object.assign(enemy, { state: "hovering", x: index * distance - 300, y: 100, hitPoints });
+  });
+  return state;
+}
+
+describe("the steps of the chili", () => {
+  it.each([
+    [1, 0],
+    [2, 1],
+    [3, 2],
+  ])("with the step %i, the fire of a dead enemy jumps to %i near enemies", (coatStep, jumps) => {
+    const state = row(5, 60, 1000);
+    state.player.coatStep = coatStep;
+    const [first] = state.enemies;
+    first!.hitPoints = 1;
+    ignite(state, first!, 20);
+    const events = burn(state, 0.5);
+    const jumped = events.filter((event) => event.type === "fire-jump");
+    expect(jumped).toHaveLength(jumps);
+    // The nearest ones burn now.
+    const near = state.enemies.slice(0, jumps).map(({ id }) => id);
+    expect(state.burns.map(({ id }) => id)).toEqual(near);
+  });
+
+  it("burn stronger with each step, and the fire does not jump over a wide gap", () => {
+    const burnOf = (coatStep: number) => {
+      const state = oneAnt(1000);
+      state.player.coatStep = coatStep;
+      ignite(state, state.enemies[0]!, 10);
+      return state.burns[0]!.damage;
+    };
+    expect(burnOf(2)).toBeGreaterThan(burnOf(1));
+    expect(burnOf(3)).toBeGreaterThan(burnOf(2));
+    const wide = row(2, SEED_SHOOTER.chili.jumpReach + 50, 1000);
+    wide.player.coatStep = 3;
+    wide.enemies[0]!.hitPoints = 1;
+    ignite(wide, wide.enemies[0]!, 20);
+    expect(burn(wide, 0.5).some((event) => event.type === "fire-jump")).toBe(false);
+  });
+});
+
+describe("the steps of the resin", () => {
+  it("splash on the enemies near the hit: more of them with each step, and they take more damage", () => {
+    const stuckWith = (coatStep: number) => {
+      const state = row(12, 25, 1000);
+      state.player.coatStep = coatStep;
+      const [hit] = state.enemies;
+      const events: SimEvent[] = [];
+      splash(state, { x: hit!.x, y: hit!.y } as GameState["seeds"][number], hit!, events);
+      expect(events).toEqual([
+        { type: "seed-stick", x: hit!.x, y: hit!.y, radius: splashRadius(state) },
+      ]);
+      expect(stickyFactor(state, hit!)).toBe(SEED_SHOOTER.resin.more[coatStep - 1]);
+      expect(stickyFactor(state, state.enemies.at(-1)!)).toBe(1);
+      return state.sticky.length;
+    };
+    expect(stuckWith(1)).toBeGreaterThan(1);
+    expect(stuckWith(3)).toBeGreaterThan(stuckWith(1));
+  });
+
+  it("splash from a boss too: the boss does not stick, the ants next to it do", () => {
+    const state = createState(1, BOSS_WAVES.seedcracker);
+    const boss = state.enemies.find((enemy) => enemy.kind === "seedcracker")!;
+    const ants = row(1, 0, 1000).enemies;
+    Object.assign(boss, { state: "hovering", x: 0, y: 100 });
+    Object.assign(ants[0]!, { id: 9999, x: 60, y: 100 });
+    state.enemies = [boss, ...ants];
+    splash(state, { x: 0, y: 100 } as GameState["seeds"][number], boss, []);
+    expect(state.sticky.map(({ id }) => id)).toEqual([9999]);
   });
 });

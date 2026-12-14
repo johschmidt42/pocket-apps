@@ -22,10 +22,26 @@ describe("the gear in a game", () => {
       state,
       gearWith({
         ways: { pierce: 3, split: 2, long: 1, finale: 3 },
-        forks: { core: "split", barrel: "long", drum: "finale" },
+        forks: { core: "split", coat: "none", barrel: "long", drum: "finale" },
       }),
     );
     expect(state.player).toMatchObject({ coreStep: 2, barrelStep: 1, drumStep: 3 });
+  });
+
+  it("gives him the step of the stones and the step of their coating", () => {
+    const ways = { pierce: 3, chili: 1, resin: 2, double: 2 };
+    for (const [coat, coatStep] of [
+      ["none", 1],
+      ["chili", 1],
+      ["resin", 2],
+    ] as const) {
+      const state = createState();
+      equip(
+        state,
+        gearWith({ ways, forks: { core: "pierce", coat, barrel: "double", drum: "plain" } }),
+      );
+      expect(state.player).toMatchObject({ coreStep: 3, coatStep, barrelStep: 2, drumStep: 1 });
+    }
   });
 
   it("gives him his special weapons, each with all its charges", () => {
@@ -50,7 +66,10 @@ describe("the gear in a game", () => {
     const wear = (talisman: Talisman) => {
       equip(state, gearWith({ talismans: { owned: [talisman], worn: [talisman], places: 1 } }));
     };
+    wear("lotus");
+    expect(state.player.lotus).toEqual({ restTicks: 0 });
     wear("acorn");
+    expect(state.player.lotus).toBeNull();
     expect(state.player.acorn).toBe(true);
     const plain = magazineOfPlayer("seeds", state.player);
     wear("wing");

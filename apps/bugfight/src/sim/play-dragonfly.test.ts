@@ -12,7 +12,7 @@ vi.setConfig({ testTimeout: 60_000 });
 // with the long barrel 88 seconds and 4.3 spots; with the single barrel 125 seconds and 3.8 spots. A player who does
 // nothing lost after 27 seconds. A long game can end in another way on the Linux of the CI: the test asks for 2 wins of 3.
 test("the bot beats the Emperor Dragonfly with the fire power 5 and the double barrel in most games", () => {
-  const gun = { level: 5, barrel: "double", core: "chili" } as const;
+  const gun = { level: 5, barrel: "double", coat: "chili" } as const;
   const won = (seed: number) =>
     play(seed, createBot(), 200, "seeds", BOSS_WAVES.dragonfly, gun).state.over === "won";
   expect(winsEnough([3, 5, 6], 2, won)).toBe(true);

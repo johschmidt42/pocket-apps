@@ -47,10 +47,12 @@ export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0, blast: 0, charg
  * The sums of the levels stay: each player chooses what he wants most.
  *
  * Chapter 3 sells one more step of each again (2026-12-13), and the prices go on as before: the fire power 5 for 400.
+ * Chapter 4 sells the fire power 6 for 500 and the fourth step of the magazine for 450 (2026-12-14). The special power and
+ * the extra charge stay as they are.
  */
 export const UPGRADES: Record<UpgradeName, { prices: number[] }> = {
-  strength: { prices: [150, 200, 300, 400] },
-  magazine: { prices: [150, 250, 350] },
+  strength: { prices: [150, 200, 300, 400, 500] },
+  magazine: { prices: [150, 250, 350, 450] },
   blast: { prices: [120, 200, 300] },
   charges: { prices: [200, 300] },
 };

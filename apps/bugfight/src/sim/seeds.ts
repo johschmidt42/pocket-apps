@@ -27,6 +27,9 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
     );
     const used = roundsUsed(player, 1);
     const drum = drumShot(player, used, left);
+    const pearl = !drum.finale && shootsPearl(player);
+    if (pearl) events.push({ type: "pearl-shot" });
+    const { damage: harder, size } = pearl ? TALISMAN.pearl : { damage: 1, size: 1 };
     for (let index = 0; index < count; index++) {
       const x = player.x + (index - (count - 1) / 2) * gap;
       const y = player.y + MUZZLE_Y;
@@ -37,12 +40,14 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         prevY: y,
         speedX: 0,
         speedY: speed,
-        radius: drum.finale ? radius * SEED_SHOOTER.drums.finale.size : radius,
-        damage: damage * DAMAGE_OF_CORE[player.core] * hornFactor(player) * drum.damage,
+        radius: drum.finale ? radius * SEED_SHOOTER.drums.finale.size : radius * size,
+        damage: damage * hornFactor(player) * drum.damage * harder,
         kind: KIND_OF_CORE[player.core],
+        ...(player.coat === "none" ? {} : { coat: player.coat }),
         pierce: player.core === "pierce" ? ofStep(weapon.pierceThrough, player.coreStep) : 0,
         finale: drum.finale,
         ...(drum.glow === null ? {} : { glow: drum.glow }),
+        ...(pearl ? { pearl } : {}),
         hit: [],
       });
     }
@@ -93,6 +98,18 @@ function drumShot(player: Player, used: number, left: number): DrumShot {
 function hornFactor({ talismans, spots }: Player): number {
   const { horn } = TALISMAN;
   return talismans.includes("horn") && spots <= horn.spots ? horn.damage : 1;
+}
+
+/**
+ * The river pearl (a talisman): true if this shot is a pearl. The two stones of a double barrel are one shot. A blast stone
+ * of the finale drum is never a pearl: the pearl waits for the next shot.
+ */
+function shootsPearl(player: Player): boolean {
+  if (!player.talismans.includes("pearl")) return false;
+  player.pearlShots += 1;
+  if (player.pearlShots < TALISMAN.pearl.every) return false;
+  player.pearlShots = 0;
+  return true;
 }
 
 /** The finale drum ticks from this number on before its first blast stone (its glow starts there too). */
@@ -161,17 +178,6 @@ const KIND_OF_CORE: Record<SeedCore, Seed["kind"]> = {
   plain: "stone",
   pierce: "piercer",
   split: "splitter",
-  chili: "chili",
-  resin: "resin",
-};
-
-/** The damage of a stone of each kind, as a part of the damage of a plain stone. */
-const DAMAGE_OF_CORE: Record<SeedCore, number> = {
-  plain: 1,
-  pierce: 1,
-  split: 1,
-  chili: SEED_SHOOTER.chili.damage,
-  resin: SEED_SHOOTER.resin.damage,
 };
 
 /**
@@ -236,6 +242,7 @@ export function splintersOf(
       radius: seed.radius * radius,
       damage: seed.damage * damage,
       kind: "splinter",
+      ...(seed.coat === undefined ? {} : { coat: seed.coat }),
       pierce: 0,
       finale: false,
       hit: [hit.id],

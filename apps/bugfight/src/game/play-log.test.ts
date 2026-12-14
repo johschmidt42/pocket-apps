@@ -42,7 +42,7 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   log.wore("split", {
     ...after,
     ways: { pierce: 1, split: 2 },
-    forks: { core: "split", barrel: "single", drum: "plain" },
+    forks: { core: "split", coat: "chili", barrel: "single", drum: "plain" },
     specials: { owned: ["rocket", "silk"], worn: ["silk", "rocket"], places: 2 },
     talismans: { owned: ["horn"], worn: ["horn"], places: 1 },
   });
@@ -64,6 +64,6 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   expect(lines[10]).toBe("  10.0s hit: the acorn cap flew off, 6 spots left");
   expect(lines[0]).toMatch(/blast \+0, charges \+0, core plain, .*special rocket, talisman none$/);
   expect(lines[11]).toMatch(
-    /^USES split \| .*core split 2, barrel single, drum plain, special silk and rocket, talisman horn$/,
+    /^USES split \| .*core split 2, coat chili, barrel single, drum plain, special silk and rocket, talisman horn$/,
   );
 });

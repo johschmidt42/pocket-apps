@@ -16,6 +16,11 @@ import type { Slots } from "./slots.ts";
  *   (`sim/maple.ts`).
  * - "nettle": the leaf of a stinging nettle. What hurts Seven burns itself: a hit on him sets off a burst around him
  *   (`sim/nettle.ts`).
+ * - "lotus": a leaf of the lotus. Nothing sticks to it: from time to time, a shot rolls off Seven as a pearl of water
+ *   (`sim/lotus.ts`).
+ * - "pearl": a river pearl. Each few shots, Seven shoots a pearl in place of a stone: it hits much harder.
+ * - "airbell": the diving bell of a water spider. After a hit, a bubble of air protects Seven longer, and bursts
+ *   (`sim/airbell.ts`).
  */
 export const TALISMANS = [
   "pouch",
@@ -27,6 +32,9 @@ export const TALISMANS = [
   "horn",
   "maple",
   "nettle",
+  "lotus",
+  "pearl",
+  "airbell",
 ] as const;
 export type Talisman = (typeof TALISMANS)[number];
 
@@ -41,6 +49,9 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
   horn: 160,
   maple: 200,
   nettle: 140,
+  lotus: 180,
+  pearl: 180,
+  airbell: 140,
 };
 
 /**
@@ -58,6 +69,11 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
  *   times the damage of a stone of Seven.
  * - `nettle`: the burst destroys all enemy shots in `clear` field units, and does `damage` times the damage of a stone of
  *   Seven to each enemy in `radius`.
+ * - `lotus`: the leaf takes one shot each `restSeconds`. Then nothing hurts Seven for `safeSeconds`: the next shot of a
+ *   close volley would hit him at the same place.
+ * - `pearl`: each `every`-th shot of Seven is a pearl with `damage` times the damage, `size` times as large.
+ * - `airbell`: after a hit, Seven is safe for `safe` times the usual time. At its end, the bubble destroys the enemy shots
+ *   in `clear` field units.
  */
 export const TALISMAN = {
   pouch: { extra: 0.15 },
@@ -68,6 +84,9 @@ export const TALISMAN = {
   horn: { spots: 2, damage: 1.4 },
   maple: { orbit: 74, seconds: 1.15, radius: 24, restSeconds: 1.6, damage: 3 },
   nettle: { clear: 420, radius: 270, damage: 8 },
+  lotus: { restSeconds: 20, safeSeconds: 0.4 },
+  pearl: { every: 8, damage: 2.5, size: 1.55 },
+  airbell: { safe: 2, clear: 260 },
 };
 
 /** No talisman, and two places (the user, 2026-12-13; first one): the start of the campaign. */

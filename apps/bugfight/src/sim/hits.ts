@@ -9,7 +9,6 @@ import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import {
   GAS_HITS_PER_SECOND,
   MUZZLE_Y,
-  PLAYER,
   STAYING_BREAK_SECONDS,
   WAVE_BREAK_SECONDS,
 } from "../content/tuning.ts";
@@ -22,11 +21,12 @@ import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropClumps, dropLoot } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import { isRushing, isShielded } from "./drops.ts";
+import { makeSafe, passSafeTick } from "./airbell.ts";
+import { rollsOff } from "./lotus.ts";
 import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
-import { finaleBlast, ignite, stick } from "./core-effects.ts";
-import { isCoreProof } from "./boss.ts";
+import { finaleBlast, ignite, jumpFire, splash, stickyFactor } from "./core-effects.ts";
 import { striderWaterHurts } from "./strider-rings.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
@@ -73,6 +73,7 @@ export function hurt(state: GameState, enemy: Enemy, damage: number, events: Sim
     events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
     if (!isLootless(enemy)) dropLoot(state, enemy.x, enemy.y);
     sim.onDeath?.(state, enemy);
+    jumpFire(state, enemy, events);
     return true;
   }
   events.push({ type: "enemy-hit", id: enemy.id, kind: enemy.kind });
@@ -204,7 +205,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         }
         countStone(state, seed, enemy, events);
         simOf(enemy.kind).push?.(enemy, seed, seed.damage, events);
-        return damageOf(enemy, "stone", strikeOf(seed, enemy));
+        return damageOf(enemy, "stone", seed.damage * stickyFactor(state, enemy));
       },
       caught: (seed) =>
         catchSeed(state, seed, events) ||
@@ -220,18 +221,16 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
   );
 }
 
-/**
- * The damage of a stone on an enemy. A boss does not burn: a chili stone hits it with the full damage of a plain stone.
- */
-function strikeOf(seed: Seed, enemy: Enemy): number {
-  return seed.kind === "chili" && isCoreProof(enemy.kind)
-    ? seed.damage / SEED_SHOOTER.chili.damage
-    : seed.damage;
+/** The coating of a stone works on an enemy that it hit: chili sets a living one on fire, resin splashes. */
+function coat(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): void {
+  if (seed.coat === "resin") splash(state, seed, enemy, events);
+  if (seed.coat !== "chili" || enemy.hitPoints <= 0) return;
+  if (ignite(state, enemy, seed.damage)) events.push({ type: "seed-burn", x: seed.x, y: seed.y });
 }
 
 /**
- * A stone after its hit on an enemy: a piercing stone flies on through it (once), a splitting stone bursts into
- * splinters, a chili stone sets it on fire, a resin stone sticks it. Only the piercing stone and the splinters fly on.
+ * A stone after its hit on an enemy: its coating works, then its kind: a piercing stone flies on through it, a splitting
+ * stone bursts into splinters. Only the piercing stone and the splinters fly on.
  */
 function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): Seed[] {
   // A blast stone of the finale drum bursts at its first hit.
@@ -246,6 +245,7 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
   }
   // A solid thing stops each stone.
   if (simOf(enemy.kind).solid?.(enemy) === true) return [];
+  coat(state, seed, enemy, events);
   switch (seed.kind) {
     case "piercer":
       if (seed.pierce <= 0) return [];
@@ -257,17 +257,6 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
     case "splitter":
       events.push({ type: "seed-split", x: seed.x, y: seed.y });
       return splintersOf(seed, enemy, state.player.coreStep, state.enemies);
-    // A chili stone sets a living enemy on fire, a resin stone sticks it.
-    case "chili":
-      if (enemy.hitPoints > 0 && ignite(state, enemy, seed.damage)) {
-        events.push({ type: "seed-burn", x: seed.x, y: seed.y });
-      }
-      return [];
-    case "resin":
-      if (enemy.hitPoints > 0 && stick(state, enemy)) {
-        events.push({ type: "seed-stick", x: seed.x, y: seed.y });
-      }
-      return [];
     case "stone":
     case "splinter":
       return [];
@@ -469,7 +458,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const { player } = state;
   if (state.over !== null) return;
   if (player.safeTicks > 0) {
-    player.safeTicks -= 1;
+    passSafeTick(state, events);
     return;
   }
   if (player.immortal) return;
@@ -483,9 +472,14 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     return;
   }
 
-  const drop = state.drops.findIndex((candidate) =>
+  const touching = state.drops.findIndex((candidate) =>
     touch(candidate.x, candidate.y, player.x, player.y, candidate.radius + PLAYER_HIT_RADIUS),
   );
+  // The lotus leaf (a talisman): the shot rolls off before anything else takes it, also the acorn cap.
+  const shot = state.drops[touching];
+  const rolled = shot !== undefined && rollsOff(player, shot, events);
+  if (rolled) state.drops.splice(touching, 1);
+  const drop = rolled ? -1 : touching;
   // A wrapped enemy cannot attack: its body in the silk does not hurt.
   const bodies = state.enemies.filter(
     (enemy) =>
@@ -537,7 +531,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   needleStole(state, state.drops[drop]);
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);
-  player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);
+  makeSafe(player);
   player.stink = 0;
   // The nettle (a talisman) stings back at each hit, also at one that the acorn cap takes.
   player.nettleStings = player.talismans.includes("nettle");

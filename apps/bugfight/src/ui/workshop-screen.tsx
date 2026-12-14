@@ -35,8 +35,8 @@ import { wayText } from "./way-text.ts";
 import { WeaponGauges } from "./weapon-gauges.tsx";
 
 /**
- * "Continue" works only after this time: it comes at the place of "Back" in the gear, and nearly at the place of the button
- * that takes the way of a fork. With a double click there, the player left the workshop at once, and it opens only once.
+ * "Continue" works only after this time: it comes nearly at the place of the button that takes the way
+ * of a fork. With a double click there, the player left the workshop at once, and it opens only once.
  */
 const CONTINUE_AFTER_MS = 700;
 
@@ -280,7 +280,12 @@ export function WorkshopScreen({
             <BenchThing
               key={item}
               place={place}
-              name={texts.itemNames[item]}
+              // With the coating, the ways lie nearer to each other: they have short names, as in the gear.
+              name={
+                layout === "coated" && isOneOf(FORK_WAYS, item)
+                  ? texts.wayShortNames[item]
+                  : texts.itemNames[item]
+              }
               label={labelOf(offer)}
               look={lookOf(offer, used(offer))}
               steps={offer.steps}
@@ -316,7 +321,7 @@ export function WorkshopScreen({
         <div
           className={cn(
             "absolute -translate-x-1/2",
-            layout === "full" ? "top-[37%] left-[91.3%]" : "top-[44.2%] left-[90%]",
+            layout !== "shop" ? "top-[37%] left-[91.3%]" : "top-[44.2%] left-[90%]",
           )}
         >
           <SevenGear progress={progress} named={false} onGear={onGear} />

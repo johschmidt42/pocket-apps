@@ -993,7 +993,7 @@ A new weapon needs:
 
 The compiler shows each missing part.
 
-The special weapons (the chestnut rocket, the silk bomb and the snowberries) have two records of their own. `SPECIAL_SIMS` in `src/sim/specials.ts` has the sim of each one: its speed at the start, its gain of speed, its radius, the end of its way and its burst. The fire, the flight and the hits of all special weapons use it. `SPECIAL_LOOKS` in `src/render/special-looks.ts` has the look of each one: its flight, its burst, its particles, the shake of the screen and the hold of the game. Each look has its own file, for example `src/render/rocket-look.ts`. The type of the event of a burst comes from the name of the weapon: `rocket-burst`, `silk-burst`, `berries-burst` (`burstTypeOf()` in `src/sim/events.ts`).
+The special weapons (the chestnut rocket, the silk bomb, the snowberries and the touch-me-not) have two records of their own. `SPECIAL_SIMS` in `src/sim/specials.ts` has the sim of each one: its speed at the start, its gain of speed, its radius, the end of its way and its burst. The fire, the flight and the hits of all special weapons use it. `SPECIAL_LOOKS` in `src/render/special-looks.ts` has the look of each one: its flight, its burst, its particles, the shake of the screen and the hold of the game. Each look has its own file, for example `src/render/rocket-look.ts`. The type of the event of a burst comes from the name of the weapon: `rocket-burst`, `silk-burst`, `berries-burst` (`burstTypeOf()` in `src/sim/events.ts`).
 
 A new special weapon needs:
 
@@ -1004,7 +1004,7 @@ A new special weapon needs:
 - Its icon and its used icon in `src/ui/weapon-icons.tsx` (`SPECIAL_ICONS`, `USED_SPECIAL_ICONS`), and its name in `specialNames` in `src/ui/texts.ts`.
 - For the campaign: its price in `SPECIAL_PRICES` and its place in the stock of the workshops (`src/content/workshop.ts`, `src/content/campaign.ts`), its thing in `WORKSHOP_ITEMS`, and its text in `itemTexts`.
 
-The compiler shows each missing part. Only the bot knows the chestnut rocket by name: it fires only rockets.
+The compiler shows each missing part. Only the bot knows the silk bomb by name: it fires each special weapon but this one.
 
 ### The choice of the primary weapon (built in version 13.0)
 
@@ -1105,6 +1105,75 @@ The workshops of chapter 3 sell a new fork, a third special weapon, two new tali
 **The data file.** The new things are only new names in lists that schema version 11 has. The third place is the number 3 in the field `places`. Thus there is no migration. An app before this version cannot read a file with a new name: it shows an error and does not change the file. The scenes, the enemies and the levels came into the file in the same way.
 
 **Logic:** `src/sim/seeds.ts` (the drums), `src/sim/specials.ts` (the berries), `src/sim/blast-circle.ts` (what each blast of Seven does in its circle), `src/sim/maple.ts` and `src/sim/nettle.ts`. Pictures: `src/render/berries-look.ts`, `src/render/talismans-view.ts`, `src/render/refills-view.ts` and `src/render/finale-view.ts`. The new events play existing sounds (`src/audio/event-sounds.ts`). To test a drum, use `?campaign=<level>&drum=refill&steps=3`.
+
+### The things of the workshops of chapter 4 (2026-12-14)
+
+The workshops of chapter 4 sell a coating for the stones, one more step of the strength and of the magazine, a fourth special weapon and three new talismans. `STOCK_OF_CHAPTER_4` in `src/content/campaign.ts` has the steps that they sell. The ways of the first three forks stay on the bench: a player who has the step 1 of his piercing stones can still improve them.
+
+**The coating of the stones** (`COATING_FORK`). Seven dips his stones into something: chili oil or the resin of a pine. The coating goes on top of the stones that he uses (the user, 2026-12-14: an addition to the choice that he made, not a new one). At first, the new way replaced the piercing or the splitting stones. Then a player gave up a way with three steps for a way with one step.
+
+- **Two layers.** `forks.core` is the kind of the stones ("plain", "pierce" or "split"), and `forks.coat` is their coating ("none", "chili" or "resin"). For the player, the weapon still has three parts: stones, barrel and drum. The coating is the second layer of the stones. A later chapter can add a second layer to the barrel or the drum in the same way: a fork with its own field, and `baseOf()` in `src/content/forks.ts` says which fork is under it.
+- **The steps.** Each coating has its own three steps. The second coating costs 250 pollen, as each second way. The player keeps both, and changes on the map for free. The fork counts as passed when he owns one of the coatings.
+- **The chili** sets each enemy on fire that a stone hits. The fire does 120 %, 155 % or 190 % of the damage of the stone in 1.5 seconds (step 1, 2 or 3), also through armor. From the step 2 on, the fire of a dead enemy jumps to the nearest enemies in 210 units: to one enemy, with the step 3 to two. A fire that jumped can jump again.
+- **The resin** sticks each enemy that a stone hits for 2 seconds: it moves and attacks with 50 % of its speed. The resin splashes on the enemies in 80, 120 or 170 units, and they stick for 2 seconds too. A sticky enemy takes 130 %, 190 % or 280 % of the damage of a stone.
+- **The four pairs.** Piercing stones with chili set a whole row on fire. Piercing stones with resin stick a row. With splitting stones, each splinter carries the coating too: the splinters spread the fire, or stick a group. A coating works on plain stones too (the options of the address).
+- **A boss** does not burn and does not stick (the user's wish). Thus a coating gives no gain against a boss, only against its helpers.
+- **The look.** The shape shows the kind of the stone, and the color shows the coating (`src/render/seeds-view.ts`). A plain stone is an egg, a piercing stone a long spike, a splitting stone two halves with a gap, a splinter one slim half. The chili makes it red-hot, with a trail of flame: a splitting stone pulls two trails. The resin makes it a golden drop with a bright shine and a short tail.
+- **The balance.** The bot played the seven levels with waves of chapter 3 with the toughness 1.4 and the fire power 5 (4 games of each level). The stones under the coating have all three steps. The table has the sum of the seconds, the sum of the lost spots, and how much faster the bot is than with the same stones without a coating:
+
+| Stones                    | Double barrel      | Long barrel        |
+| ------------------------- | ------------------ | ------------------ |
+| Piercing                  | 1513 / 20.0        | 1585 / 18.3        |
+| Piercing + chili, step 1  | 1286 / 12.3 (15 %) | 1389 / 15.0 (12 %) |
+| Piercing + chili, step 2  | 1109 / 9.8 (27 %)  | 1182 / 9.8 (25 %)  |
+| Piercing + chili, step 3  | 1010 / 6.5 (33 %)  | 1088 / 8.0 (31 %)  |
+| Piercing + resin, step 1  | 1247 / 13.5 (18 %) | 1389 / 17.0 (13 %) |
+| Piercing + resin, step 2  | 1082 / 9.3 (29 %)  | 1200 / 12.5 (24 %) |
+| Piercing + resin, step 3  | 1039 / 7.8 (31 %)  | 1117 / 9.5 (30 %)  |
+| Splitting                 | 1345 / 10.3        | 1361 / 12.0        |
+| Splitting + chili, step 1 | 1059 / 7.8 (21 %)  | 1113 / 7.0 (18 %)  |
+| Splitting + chili, step 2 | 1002 / 8.3 (26 %)  | 984 / 4.3 (28 %)   |
+| Splitting + chili, step 3 | 929 / 6.3 (31 %)   | 928 / 9.0 (32 %)   |
+| Splitting + resin, step 1 | 1094 / 9.0 (19 %)  | 1167 / 9.3 (16 %)  |
+| Splitting + resin, step 2 | 1036 / 6.8 (23 %)  | 1081 / 10.0 (22 %) |
+| Splitting + resin, step 3 | 956 / 6.3 (29 %)   | 1008 / 5.0 (27 %)  |
+
+The splitting stones were already 11 % to 14 % faster than the piercing stones before the coating. The coating makes this difference smaller, but not zero.
+
+**The bench.** A workshop that sells a coating has its own layout ("coated" in `src/render/bench-places.ts`). The stones and their coatings lie in one row, with a green plus between them and the words "Goes on top" ("Kommt obendrauf"). The fork screen says on which stones the coating goes. The names are short there, as in the gear.
+
+**The steps of the upgrades.** The step 5 of the strength costs 500 pollen, the step 4 of the magazine costs 450.
+
+**The touch-me-not** ("Springkraut", 120 pollen). The ripe pods of this plant burst at the lightest touch and fling their seeds several meters.
+
+- One charge throws a big pod 330 units forward. It opens into 5 ripe pods that hang in the field in a bow, 380 units wide. They stay for 7 seconds. In the last 0.9 second, they tremble.
+- A pod bursts when an enemy touches it. Its seeds do 40 damage in a circle of 112 units, destroy the enemy shots there, and set off the next pods after 0.11 second. Thus a chain runs through the row.
+- Its own use: the player throws it before the enemies come, into the way of a dive or a flyby. The other special weapons work at once.
+- **The balance.** The average kills of one charge with no shot of Seven (30 throws, toughness 1.4):
+
+| Enemies         | Rocket | Snowberries | Touch-me-not |
+| --------------- | ------ | ----------- | ------------ |
+| A block of ants | 2.7    | 6.4         | 6.1          |
+| Army ants       | 1.6    | 0           | 5.1          |
+| Wood ants       | 3.0    | 0           | 5.0          |
+| Mosquitoes      | 2.9    | 1.0         | 1.8          |
+| Kamikaze ants   | 2.6    | 0.8         | 3.8          |
+| Fruit flies     | 14.4   | 16.4        | 33.8         |
+
+In whole levels, the bot is as fast with the pods (1406 seconds) as with the berries (1400) and a little faster than with the rocket (1446). It loses more spots with the pods (16.8) than with the berries (9.8): the pods do not help at once when an enemy is already near Seven.
+
+**The three new talismans:**
+
+- **The lotus leaf** (180 pollen). Nothing sticks to a lotus leaf. Each 20 seconds, one shot rolls off Seven as a pearl of water. Nothing hurts him for the next 0.4 second, so that a close volley rolls off completely. The leaf does not help against bodies and bursts. A pearl on the leaf shows that it is ready. The leaf takes the shot before the acorn cap does.
+- **The river pearl** (180 pollen). Each 8th shot is a shining pearl with 2.5 times the damage. That is 19 % more damage at all times. The beetle horn gives 40 % more, but only with at most 2 spots left.
+- **The air bell** (140 pollen) is the diving bell of a water spider. After a hit, a bubble protects Seven for two times the usual time. Then it bursts and destroys the enemy shots in 260 units.
+- The bot played the same levels with the toughness 1.1 (5 games of each level). Without a talisman, it loses 10.0 spots in 1388 seconds. With the lotus leaf: 6.2 spots. With the acorn cap: 4.8 spots. With the pearl: 1282 seconds. With the air bell: 9.8 spots; the bot gets few hits, and the bell helps a player who gets many.
+
+**The gear** has a place for the two kinds of stones and the two coatings, four special weapons and all twelve talismans. The stones and the coatings share one row, as on the bench. The places are in `src/render/bench-places.ts`.
+
+**The data file.** The coating is a new field, `forks.coat`. Thus the data file has the schema version 12, with a migration (`src/migrations/to-v12.ts`): an old file gets the coating "none". A file of version 11 could contain the chili or the resin as the kind of the stones, but no workshop sold them. The migration makes such a way the coating of the piercing or the splitting stones that the player owns. The other new things are only new names in lists.
+
+**Logic:** `src/sim/core-effects.ts` (the fire and the resin), `src/sim/pods.ts`, `src/sim/lotus.ts`, `src/sim/airbell.ts` and `src/sim/seeds.ts` (the pearls). Pictures: `src/render/balsam-look.ts`, `src/render/pods-view.ts`, `src/render/resin-view.ts`, `src/render/talismans-view.ts` and `src/render/shop-effects.ts`. The new events play existing sounds. To test a way, use `?campaign=<level>&core=pierce&coat=chili&steps=3`. The old address `?core=chili` gives plain stones with this coating. To test the pods, add `&special=balsam`.
 
 ## 9. Enemies and waves
 
@@ -2653,7 +2722,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `autumn`, `greenhouse`, `cellar`, `antnest`, `night`) chooses the scene, `?hazard=bottles` (or each name in `HAZARDS`) puts this hazard into the free play, `?special=silk` (or `rocket`) chooses the special weapon, `?core=`, `?barrel=`, `?drum=`, `?steps=` and `?talisman=` choose the parts of the "Kernspucker", the steps of its ways and a talisman (`readOptions()` in `src/game/game.ts`), `?bot` lets the bot play, `?log` writes a log of the play (see CAMPAIGN.md). `?hide_ui=true` shows only the location: no screens, menus or cockpit on top, and no figures, shots or effects in the picture (for screenshots of a location, the user's idea; `hideFigures` in `src/render/view.ts`).
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `autumn`, `greenhouse`, `cellar`, `antnest`, `night`) chooses the scene, `?hazard=bottles` (or each name in `HAZARDS`) puts this hazard into the free play, `?special=silk` (or `rocket`, `berries`, `balsam`) chooses the special weapon, `?core=`, `?coat=`, `?barrel=`, `?drum=`, `?steps=` and `?talisman=` choose the parts of the "Kernspucker", the steps of its ways and a talisman (`readOptions()` in `src/game/game.ts`), `?bot` lets the bot play, `?log` writes a log of the play (see CAMPAIGN.md). `?hide_ui=true` shows only the location: no screens, menus or cockpit on top, and no figures, shots or effects in the picture (for screenshots of a location, the user's idea; `hideFigures` in `src/render/view.ts`).
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

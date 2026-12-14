@@ -414,6 +414,46 @@ function paintBerries(context: Context): void {
   }
 }
 
+/** A charge of the touch-me-not: a fat green pod with light ribs on its stalk. */
+function paintBalsam(context: Context): void {
+  context.save();
+  context.translate(64, 66);
+  context.rotate(0.35);
+  context.strokeStyle = "#6b8a3a";
+  context.lineWidth = 6;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(0, -26);
+  context.quadraticCurveTo(2, -38, 12, -42);
+  context.stroke();
+  const green = context.createRadialGradient(-6, -10, 2, 0, 0, 32);
+  green.addColorStop(0, "#f0f9b0");
+  green.addColorStop(0.45, "#b4d84c");
+  green.addColorStop(1, "#6f9c2c");
+  inked(
+    context,
+    () => {
+      context.beginPath();
+      context.moveTo(0, -30);
+      context.bezierCurveTo(18, -24, 22, 4, 13, 14);
+      context.bezierCurveTo(8, 22, 3, 24, 0, 34);
+      context.bezierCurveTo(-3, 24, -8, 22, -13, 14);
+      context.bezierCurveTo(-22, 4, -18, -24, 0, -30);
+      context.closePath();
+    },
+    green,
+  );
+  context.strokeStyle = "rgba(58, 92, 18, 0.7)";
+  context.lineWidth = 2.6;
+  for (const bend of [-11, 0, 11]) {
+    context.beginPath();
+    context.moveTo(0, -26);
+    context.quadraticCurveTo(bend, -2, 0, 28);
+    context.stroke();
+  }
+  context.restore();
+}
+
 /** A charge of the special weapon of Seven. */
 function paintCharge(context: Context, special: SpecialWeapon): void {
   switch (special) {
@@ -425,6 +465,9 @@ function paintCharge(context: Context, special: SpecialWeapon): void {
       return;
     case "berries":
       paintBerries(context);
+      return;
+    case "balsam":
+      paintBalsam(context);
       return;
   }
 }

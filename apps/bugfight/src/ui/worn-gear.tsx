@@ -34,11 +34,20 @@ export function WornGear({
   const texts = useTexts();
   const { worn, places } = talismans;
   return (
-    <div className="flex items-center gap-[0.9cqw] rounded-[0.6cqw] bg-[#2a1405]/85 px-[0.8cqw] py-[0.25cqw] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]">
+    <div
+      className={cn(
+        "flex items-center rounded-[0.6cqw] bg-[#2a1405]/85 py-[0.25cqw] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]",
+        // Next to Seven in a workshop, five sockets have little room.
+        named ? "gap-[0.9cqw] px-[0.8cqw]" : "gap-[0.5cqw] px-[0.5cqw]",
+      )}
+    >
       <div
         role="img"
         aria-label={texts.wornSpecials(specials.worn.map((special) => texts.itemNames[special]))}
-        className="flex items-center gap-[0.6cqw] border-r-[0.15cqw] border-[#e6d2ad]/50 pr-[0.9cqw]"
+        className={cn(
+          "flex items-center border-r-[0.15cqw] border-[#e6d2ad]/50",
+          named ? "gap-[0.6cqw] pr-[0.9cqw]" : "gap-[0.3cqw] pr-[0.5cqw]",
+        )}
       >
         {specials.worn.map((special) => (
           <Socket key={special} look="border-[#ff9a5a] bg-[#4a2a14]">
@@ -54,7 +63,7 @@ export function WornGear({
           worn.map((talisman) => texts.itemNames[talisman]),
           places,
         )}
-        className="flex items-center gap-[0.6cqw]"
+        className={cn("flex items-center", named ? "gap-[0.6cqw]" : "gap-[0.3cqw]")}
       >
         {named && (
           <span aria-hidden="true" className="text-[1.05cqw] font-bold text-[#f3e7c9]">

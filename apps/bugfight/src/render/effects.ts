@@ -31,6 +31,7 @@ import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
 import { isPondEvent, pondEffects } from "./pond-weather-effects.ts";
 import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
+import { isShopEvent, shopEffects } from "./shop-effects.ts";
 import { createGuestTrails, guestEffects, isGuestEvent } from "./guest-effects.ts";
 import { ambushEffects, isAmbushEvent } from "./ambush-effects.ts";
 import { EGG_SPLAT, flyEffects, GREEN_SPLASH, isFlyEvent } from "./fly-effects.ts";
@@ -959,8 +960,8 @@ type DyingBoss = {
 };
 
 /**
- * The marks of the chili and the resin stones: sparks fly from each chili stone on its way, embers rise from each
- * burning enemy, and each pulse of a fire (its damage got less: `burned` keeps the damage of the last picture) throws
+ * The marks of the coating of the stones: sparks fly from each stone with chili on its way (not from its many
+ * splinters), embers rise from each burning enemy, and each pulse of a fire (its damage got less: `burned` keeps the damage of the last picture) throws
  * a burst of flame, so that the player sees the fire hurt. Resin drips from each sticky enemy.
  */
 function emitCoreMarks(
@@ -973,7 +974,8 @@ function emitCoreMarks(
   const sparks = puffsIn(time, seconds, CHILI_SPARKS_PER_SECOND);
   if (sparks > 0) {
     for (const seed of state.seeds) {
-      if (seed.kind === "chili") particles.burst(seed.x, seed.y - seed.radius * 2, CHILI_SPARKS);
+      if (seed.coat !== "chili" || seed.kind === "splinter") continue;
+      particles.burst(seed.x, seed.y - seed.radius * 2, CHILI_SPARKS);
     }
   }
   const burning = new Set<number>();
@@ -1166,6 +1168,11 @@ export function createEffects(seed: number): Effects {
         }
         if (isPondEvent(event)) {
           trauma = Math.max(trauma, pondEffects(event, particles));
+          continue;
+        }
+        if (isShopEvent(event)) {
+          const muzzle = { x: player.x, y: player.y + MUZZLE_Y };
+          trauma = Math.max(trauma, shopEffects(event, particles, muzzle));
           continue;
         }
         if (isSwimmerEvent(event)) {
