@@ -146,6 +146,8 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     twitching: "laneWarn",
     dizzy: "cutterDizzy",
   },
+  // The Cockroach King: all other moments are events.
+  roachking: { entering: "bossIntro", rummaging: "beetleRecoil", upended: "cutterDizzy" },
   // The wasp queen: most of her moments are events.
   waspqueen: { entering: "bossIntro", panting: "waspQueenPant", curling: "queenSwell" },
   // The Emperor Dragonfly: the warnings of the larva, and the rest on the lily pad. The rest of its moments are events.

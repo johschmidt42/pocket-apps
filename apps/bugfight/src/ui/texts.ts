@@ -80,6 +80,7 @@ const ENGLISH = {
     stagbeetle: "The Stag Beetle",
     flylord: "The Lord of the Flies",
     waspqueen: "The Wasp Queen",
+    roachking: "The Cockroach King",
     dragonfly: "The Emperor Dragonfly",
     giantmosquito: "The Giant Mosquito",
     ironwoodlouse: "The Iron Woodlouse",
@@ -96,6 +97,7 @@ const ENGLISH = {
     stagbeetle: "Chapter 2 · The Forest Floor",
     flylord: "Chapter 3 · Mini Boss",
     waspqueen: "Chapter 3 · The Picnic",
+    roachking: "Chapter 5 · Mini Boss",
     dragonfly: "Chapter 4 · Mini Boss",
     giantmosquito: "Chapter 4 · The Pond",
     ironwoodlouse: "Chapter 5 · The Vaulted Cellar",
@@ -1694,6 +1696,8 @@ const ENGLISH = {
     courtier: "Courtier",
     pupa: "Fly Pupa",
     waspqueen: "Wasp Queen",
+    roachking: "Cockroach King",
+    roachkinghead: "Head of the Cockroach King",
     dragonfly: "Emperor Dragonfly",
     waspguard: "Wasp Guard",
     paperwall: "Paper Wall",
@@ -1892,6 +1896,10 @@ const ENGLISH = {
     courtier:
       "A green bottle fly at the court of the Lord of the Flies. It flies around him while he eats and catches your shots. Then it blinks and darts at you in a straight line.",
     pupa: "The brown barrel in which a maggot turns into a fly. It rolls out of the cake and down the field. Break it, else two flies hatch out of it.",
+    roachking:
+      "A fat, vain cockroach with a crown cork on his head and a bag of chips as his cloak. He sweeps his long antennas over half of the field: go to the other half. After the last sweep they are in a knot: now hit him. He throws bones that come back, and potatoes that hop after you. He hates the light: shoot the ball at the cord of the big lamp. Then he covers his eyes, until his servant switches it off. Without his head, his body runs on. At the end, his head is on the wrong way round.",
+    roachkinghead:
+      "It came off with a plop, and it still gives orders. It stands on its antennas and shows the body where to run. Shoot it long enough while it points, and it gets confused: the body runs against the boiler and is dizzy.",
     dragonfly:
       "The king of the air over the pond. It starts as a larva in the water: it shoots out its long arm with two hooks, swims with a jet out of its tail, and bursts out of the water where the bubbles boil. Fly off the line: then its arm lies on the water, and each shot at it counts double. Then it hatches on a lily pad. The dragonfly does not chase you. It flies to the place where you will be: change your direction when the mark closes. After its flights it cools down on a lily pad. Then hit it.",
     waspqueen:
@@ -2107,6 +2115,25 @@ const ENGLISH = {
     reel: "Reel",
     dizzy: "Dizzy",
     hit: "Hit",
+    // The Cockroach King and his head.
+    strut: "Strut",
+    wake: "Wake up",
+    whip: "Whip",
+    tangled: "In a knot",
+    rummage: "Rummage",
+    throw: "Throw",
+    cower: "Cover its eyes",
+    paw: "Paw the floor",
+    scratch: "Scratch",
+    spread: "Spread its wings",
+    flutter: "Flutter",
+    upended: "On its back",
+    pop: "Plop off",
+    hop: "Hop",
+    point: "Give an order",
+    confused: "Confused",
+    blinded: "Blinded",
+    curse: "Curse",
     death: "Death",
   }),
   /** The names of the locations. */
@@ -2773,6 +2800,7 @@ const GERMAN: Texts = {
     stagbeetle: "Der Hirschkäfer",
     flylord: "Der Herr der Fliegen",
     waspqueen: "Die Wespenkönigin",
+    roachking: "Der Schabenkönig",
     dragonfly: "Die Königslibelle",
     giantmosquito: "Die Riesenmücke",
     ironwoodlouse: "Die Eiserne Assel",
@@ -2789,6 +2817,7 @@ const GERMAN: Texts = {
     stagbeetle: "Kapitel 2 · Der Waldboden",
     flylord: "Kapitel 3 · Mini-Boss",
     waspqueen: "Kapitel 3 · Das Picknick",
+    roachking: "Kapitel 5 · Mini-Boss",
     dragonfly: "Kapitel 4 · Mini-Boss",
     giantmosquito: "Kapitel 4 · Der Teich",
     ironwoodlouse: "Kapitel 5 · Der Gewölbekeller",
@@ -4363,6 +4392,8 @@ const GERMAN: Texts = {
     courtier: "Höfling",
     pupa: "Fliegenpuppe",
     waspqueen: "Wespenkönigin",
+    roachking: "Schabenkönig",
+    roachkinghead: "Kopf des Schabenkönigs",
     dragonfly: "Königslibelle",
     waspguard: "Wespen-Garde",
     paperwall: "Papierwand",
@@ -4562,6 +4593,10 @@ const GERMAN: Texts = {
     courtier:
       "Eine grüne Goldfliege am Hof des Herrn der Fliegen. Sie umkreist ihn, während er frisst, und fängt deine Schüsse ab. Dann blinkt sie und saust in gerader Linie auf dich zu.",
     pupa: "Das braune Fässchen, in dem aus einer Made eine Fliege wird. Es rollt aus der Torte und das Feld hinunter. Zerbrich es, sonst schlüpfen zwei Fliegen daraus.",
+    roachking:
+      "Eine fette, eitle Schabe mit einem Kronkorken auf dem Kopf und einer Chipstüte als Umhang. Er fegt mit seinen langen Fühlern über das halbe Feld: Flieg in die andere Hälfte. Nach dem letzten Hieb sind sie verknotet: Jetzt triff ihn. Er wirft Gräten, die zurückkommen, und Kartoffeln, die dir nachhüpfen. Er hasst das Licht: Schieß auf die Kugel an der Schnur der großen Lampe. Dann hält er sich die Augen zu, bis sein Diener sie ausmacht. Ohne Kopf läuft sein Körper weiter. Am Ende sitzt der Kopf verkehrt herum.",
+    roachkinghead:
+      "Er ist mit einem Plopp abgegangen, und er gibt noch immer Befehle. Er steht auf seinen Fühlern und zeigt dem Körper, wohin er rennen soll. Schieß lange genug auf ihn, während er zeigt, dann kommt er durcheinander: Der Körper rennt gegen den Kessel, und ihm wird schwindelig.",
     dragonfly:
       "Der König der Lüfte über dem Teich. Er beginnt als Larve im Wasser: Er schießt seinen langen Fangarm mit zwei Haken heraus, schwimmt mit einem Wasserstrahl aus seinem Schwanz und bricht dort aus dem Wasser, wo die Blasen brodeln. Flieg aus der Linie: Dann liegt sein Arm auf dem Wasser, und jeder Schuss darauf zählt doppelt. Danach schlüpft er auf einem Seerosenblatt. Die Libelle jagt dir nicht nach. Sie fliegt dorthin, wo du gleich sein wirst: Ändere deine Richtung, wenn sich die Marke schließt. Nach ihren Flügen kühlt sie sich auf einem Seerosenblatt ab. Dann triff sie.",
     waspqueen:
@@ -4771,6 +4806,25 @@ const GERMAN: Texts = {
     gape: "Außer Atem",
     reel: "Taumeln",
     dizzy: "Schwindelig",
+    // The Cockroach King and his head.
+    strut: "Stolzieren",
+    wake: "Aufwachen",
+    whip: "Peitschen",
+    tangled: "Verknotet",
+    rummage: "Kramen",
+    throw: "Werfen",
+    cower: "Augen zuhalten",
+    paw: "Scharren",
+    scratch: "Kratzen",
+    spread: "Flügel spreizen",
+    flutter: "Flattern",
+    upended: "Auf dem Rücken",
+    pop: "Abplopfen",
+    hop: "Hüpfen",
+    point: "Befehl geben",
+    confused: "Verwirrt",
+    blinded: "Geblendet",
+    curse: "Fluchen",
     death: "Tod",
   },
   sceneNames: {

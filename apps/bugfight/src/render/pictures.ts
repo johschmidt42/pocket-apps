@@ -11,6 +11,7 @@ import {
 } from "./iron-painter.ts";
 import { paintPaperHex } from "./paper-hex-painter.ts";
 import { paintPerch } from "./perch-painter.ts";
+import { paintCloak, paintCrownCork } from "./roachking-painter.ts";
 import { paintRollBall } from "./roll-ball-painter.ts";
 
 /** The painter of each picture that a figure can show (`PictureShape` and `GlobeShape` in `models/model.ts`). */
@@ -49,6 +50,9 @@ const PAINTERS: Record<PictureName, () => HTMLCanvasElement> = {
   "iron-disc": paintIronDisc,
   "iron-husk-front": () => paintIronHusk(false),
   "iron-husk-back": () => paintIronHusk(true),
+  // The crown cork and the bag of chips of the Cockroach King.
+  "roach-crown": paintCrownCork,
+  "roach-cloak": paintCloak,
 };
 
 /** The pictures that the field shows much smaller than they are: without smaller copies (mipmaps), they flicker. */

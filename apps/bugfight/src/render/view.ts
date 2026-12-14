@@ -65,6 +65,9 @@ import { createIronMarksView } from "./iron-marks-view.ts";
 import { createCreamCakeView } from "./cream-cake-view.ts";
 import { createDragonflyMarksView } from "./dragonfly-marks-view.ts";
 import { createFlylordMarksView } from "./flylord-marks-view.ts";
+import { createRoachKingFeelersView } from "./roachking-feelers-view.ts";
+import { createRoachKingHallView } from "./roachking-hall-view.ts";
+import { createRoachKingThingsView } from "./roachking-things-view.ts";
 import { createWaspQueenMarksView } from "./waspqueen-marks-view.ts";
 import { createMosquitoMarksView } from "./mosquito-marks-view.ts";
 import { createMosquitoMirrorView } from "./mosquito-mirror-view.ts";
@@ -235,6 +238,7 @@ const SCENE_ORDER = [
   "shop",
   "sapStump",
   "creamCake",
+  "roachKingHall",
   "combFloor",
   "seedPile",
   "leafPile",
@@ -270,6 +274,8 @@ const SCENE_ORDER = [
   "centipedeMarks",
   "harvestmanMarks",
   "flylordMarks",
+  "roachKingThings",
+  "roachKingFeelers",
   "dragonflyMarks",
   "millipedes",
   "enemies",
@@ -351,6 +357,7 @@ const UPDATE_ORDER = allLayers([
   "shop",
   "sapStump",
   "creamCake",
+  "roachKingHall",
   "combFloor",
   "seedPile",
   "leafPile",
@@ -386,6 +393,8 @@ const UPDATE_ORDER = allLayers([
   "centipedeMarks",
   "harvestmanMarks",
   "flylordMarks",
+  "roachKingThings",
+  "roachKingFeelers",
   "dragonflyMarks",
   "millipedes",
   "enemies",
@@ -500,6 +509,9 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const sapStump = createSapStumpView();
   const creamCake = createCreamCakeView();
   const flylordMarks = createFlylordMarksView();
+  const roachKingHall = createRoachKingHallView();
+  const roachKingThings = createRoachKingThingsView();
+  const roachKingFeelers = createRoachKingFeelersView();
   const dragonflyMarks = createDragonflyMarksView();
   const combFloor = createCombFloorView();
   const burrow = createBurrowView();
@@ -937,6 +949,33 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: flylordMarks.dispose,
+    },
+    // The boiler and the pipes of the Cockroach King, and his lamp with the ball at its cord.
+    roachKingHall: {
+      object: roachKingHall.object,
+      update: (state, moment) => {
+        roachKingHall.update(state, moment.seconds, arrivalOf(state) - left);
+      },
+      reset: roachKingHall.reset,
+      dispose: roachKingHall.dispose,
+    },
+    // His bones, his potatoes, his steam and the marks of his ways.
+    roachKingThings: {
+      object: roachKingThings.object,
+      update: (state, moment) => {
+        roachKingThings.update(state, moment.seconds, arrivalOf(state) - left);
+      },
+      reset: roachKingThings.reset,
+      dispose: roachKingThings.dispose,
+    },
+    // His two long antennas.
+    roachKingFeelers: {
+      object: roachKingFeelers.object,
+      update: (state, moment) => {
+        roachKingFeelers.update(state, moment.seconds);
+      },
+      reset: roachKingFeelers.reset,
+      dispose: roachKingFeelers.dispose,
     },
     // The lily pads and the marks of the Emperor Dragonfly.
     dragonflyMarks: {

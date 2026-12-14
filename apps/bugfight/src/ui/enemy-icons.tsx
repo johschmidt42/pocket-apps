@@ -2714,6 +2714,63 @@ const waspQueen = (
   </>
 );
 
+/**
+ * The Cockroach King: a flat face with a moustache and angry brows, two very long antennas, a crown of a silver crown cork,
+ * and the blue bag of chips as his cloak.
+ */
+const roachKing = (
+  <>
+    {both(
+      <path
+        d="M16.5 12 Q9 1 2 6 Q-1 12 5 17"
+        fill="none"
+        stroke="#7a3c1f"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />,
+    )}
+    <path
+      d="M11 20 Q3 28 3.5 38 L8 35.6 L12 38.6 L16 35.6 L20 38.8 L24 35.6 L28 38.6 L32 35.6 L36.5 38 Q37 28 29 20 Z"
+      fill="#2c62b8"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M12 24 Q8 29 8 34 M28 24 Q32 29 32 34"
+      fill="none"
+      stroke="#8fc0f2"
+      strokeWidth="1.2"
+    />
+    <ellipse cx="20" cy="31" rx="6.4" ry="4" fill="#c23a30" stroke="#eef2f6" strokeWidth="1.1" />
+    <ellipse cx="20" cy="31.2" rx="3" ry="1.8" fill="#dcb274" />
+    <path
+      d="M9 18 Q9 10.5 20 10.5 Q31 10.5 31 18 Q30 25.5 20 26.6 Q10 25.5 9 18 Z"
+      fill="#b9632f"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    <path
+      d="M11.4 11.6 L10.4 4 L13.8 6.4 L16 2.6 L18.6 5.6 L21.4 2.2 L23.8 5.6 L26.6 3 L29.8 4.6 L28.6 11.6 Q20 14.4 11.4 11.6 Z"
+      fill="#b9c4cc"
+      stroke={OUTLINE}
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+    />
+    <path d="M12 9.6 Q20 12.4 28.4 9.6" fill="none" stroke="#c23a30" strokeWidth="1.5" />
+    {both(
+      <>
+        {eye(15.8, 17, 2.8)}
+        {brow("M12 13.4 L18.4 15.4")}
+        <path
+          d="M19.6 21 Q15 19.8 12 23.6 Q9.4 24.4 8 22.4 Q9 27 13.6 26 Q17.6 25 19.6 22.8 Z"
+          fill="#2a120c"
+        />
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
@@ -2727,6 +2784,7 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   stagbeetle: stagBeetle,
   ironwoodlouse: ironWoodlouse,
   flylord,
+  roachking: roachKing,
   waspqueen: waspQueen,
   dragonfly,
   giantmosquito: giantMosquito,

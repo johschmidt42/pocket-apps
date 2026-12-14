@@ -2944,6 +2944,92 @@ With the fire power 6, the single barrel won 8 of 8 in 175 to 186 s. A player wh
 
 **Files.** `content/ironwoodlouse.ts` (numbers), `sim/ironwoodlouse.ts` (entrance, attacks, phases), `sim/iron-armor.ts` (plates and gaps), `sim/iron-ways.ts` (ball and wheel), `sim/iron-parts.ts` (discs and old shells), `sim/iron-things.ts` (bricks, rust, flames), `sim/bot-ironwoodlouse.ts`, `models/ironwoodlouse.ts`, `models/ironpart.ts`, `render/iron-painter.ts` (its plates), `render/iron-marks-view.ts` and `render/iron-marks-painter.ts` (crates, cracks, well, flames), `render/iron-effects.ts`; the bricks are in `render/falls-view.ts`. The small woodlice are the ones of the waves (`sim/woodlice.ts`). To play it: `?boss=ironwoodlouse&scene=cellar&form=well`.
 
+### The Cockroach King, the second mini boss of chapter 5 (2026-12-14)
+
+**The animal.** A cockroach runs away from the light. Its antennas are longer than its body. It eats all leftovers: glue,
+soap, old beer. It squeezes through a gap of 3 mm. Without its head, it lives on for a week or more, because it breathes
+through holes in its sides. The head alone moves its antennas for some hours. All moves of the boss come from this.
+
+**The idea of the fight.** He loses his head, and both parts fight on. The second idea is the light switch: the cellar is
+his, the light is the player's.
+
+**The figure** (`models/roachking.ts`, `models/roachkinghead.ts`). A fat, vain cockroach, seen from above. He has a
+moustache and steep brows, a bent crown cork as his crown (dull silver, not golden) and a torn blue bag of chips as his
+cloak. His two long antennas are bands that the view computes in each picture (`render/roachking-feelers.ts`,
+`render/ribbons.ts`). In phase 3 the cloak is torn off, and his face looks over his back.
+
+**His hall** (`render/roachking-hall-view.ts`). It belongs to the boss, not to the scene: a big boiler at the top, hot pipes
+around the field with six holes for his court and ten valves, and one big lamp. It belongs to the form `boiler` of the
+cellar, and it comes in with the ground.
+
+**The light switch** (`sim/lamps.ts`, the new lamp kind `hall` with a `ball`). The hall is dark. The ball at the cord of the
+lamp shines golden when the switch is ready. A stone on it switches the big light on for at most 7.5 s:
+
+- The king covers his eyes and stops each attack. He takes 35 % more damage.
+- The small cockroaches run out of the field and hurt nobody.
+- In phase 2 the light blinds the head: the body runs against the boiler at once.
+- In phase 3 the king falls out of the air.
+- His own fish bone, which comes back to him in the light, hits him.
+- After 1.9 s a servant with sun glasses runs to the cord and switches the light off. Who shoots him has more light, until the next one comes. Then the switch rests for 6.5 s.
+
+**His entrance.** The light is on. He sleeps on the warm floor under his bag, and only his crown looks out. The servant
+switches the light off. He jerks awake, sees Seven, gets up and cries out. In a new try the light is off, and all is short.
+
+**His attacks.** An attack never comes two times in a row.
+
+| Attack            | Phase | Warning                                                                                     | Danger                                                                            | The way out                                                                           |
+| ----------------- | ----- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Whip              | 1, 3  | For 0.82 s, one antenna goes up, gets longer and turns pink. The next two: 0.52 s.          | It sweeps over one half of the field, at the side where Seven is. Three sweeps.   | Go to the other half. After that his antennas are in a knot for 1.9 s: a weak moment. |
+| Fish bones        | 1, 3  | He looks for something in his bag.                                                          | 3 bones fly in a loop through the place of Seven and come back to him.            | Leave the loop, and do not go back too early.                                         |
+| Moldy potatoes    | 1     | The same. A soft pink spot shows each next landing.                                         | 3 potatoes hop after Seven three times. Then they burst into 11 drops.            | Lead them away.                                                                       |
+| Parade            | 1, 2  | He points. Antennas and heads look out of the holes for 0.95 s.                             | Files of 5 small cockroaches run down the field. One file starts over Seven.      | Go between the files, or shoot a gap.                                                 |
+| Steam             | 1, 2  | He stamps. A valve hisses for 1.15 s, and thin wisps show the whole way.                    | 4 jets of steam from different sides for about 1 s.                               | Leave the wisps.                                                                      |
+| Run of the body   | 2     | For 1.15 s the head points at Seven with one antenna. A dark lane shows the first two ways. | The body runs five ways from edge to edge. The head swears at each second bounce. | Leave the lane. Or confuse the head (see below).                                      |
+| Curses            | 2     | A bubble with signs (lightning, spiral, star, skull) over the head.                         | 4 fans of 5 drops. Each second fan has its gap where Seven is.                    | Keep in motion in small steps.                                                        |
+| Staggering flight | 3     | He opens his wings for 0.95 s. His shadow with a pink rim flies 0.6 s before him.           | He flies in wild curves. Each second corner is at the place of Seven.             | Leave the shadow. He crashes and lies on his back for 2.3 s: a weak moment.           |
+| Stampede          | 3     | As the parade.                                                                              | Four rows run in from both sides, faster.                                         | The rows have gaps between them.                                                      |
+
+**His phases** (at 66 % and 33 % of his hit points, each with his cry of rage):
+
+1. The king with his antennas and his leftovers.
+2. With a plop, his head comes off. The body runs around without a plan, the crown on its neck. The head stands on its
+   antennas as on stilts, hops and swears. Both are targets, and they share one life. Much fire on the head while it points
+   confuses it. Then its order is wrong, the body runs against the boiler with a loud gong, and it is dizzy for 2.5 s. The boiler
+   keeps the dent. After a wrong order, the next one is right in any case.
+3. His head is back, but the wrong way round. He walks backwards, and his sweeps go from the middle to the side: the other way than
+   before. The boiler gets too hot: the pipes glow red, and a valve blows by itself each 2.3 s. A sure help drop comes at the start.
+
+**His death.** The light goes on and stays on. He bursts, and his crown falls down, rolls in a curve and lies still. Only the
+boss gives pollen: his court gives none.
+
+**Numbers** (`content/roachking.ts`): 6650 hit points. At other times he takes 80 % of the damage, in a weak moment 150 %.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 6, 7 spots, "pierce" and "chili" with 3 steps; about 11 s of the time are the entrance):
+
+| Barrel | Won    | Time        | Spots left        |
+| ------ | ------ | ----------- | ----------------- |
+| single | 8 of 8 | 96 to 110 s | 2 to 5 (avg. 3.5) |
+| double | 8 of 8 | 70 to 91 s  | 4 to 6 (avg. 4.9) |
+| long   | 8 of 8 | 72 to 84 s  | 4 to 7 (avg. 5.1) |
+
+A player who does nothing dies after about 34 s.
+
+**Rules that came out of the tests.**
+
+- The body without a head never bounces straight up and down: else it runs two times on the same line.
+- In phase 3 the sweep starts at the middle, and the player must cross it. Thus he gets 25 % more time.
+- The head stays lower than the lamp: else the lamp hides it.
+- The antennas come out from under his head. Only a danger, a knot and the cover for his eyes lie over his face. Else they hide the moustache.
+- The pictures of the hall are painted when it shows the first time, while it is still out of the field. In the three phases, no frame took longer than 28 ms, except one at the start of the game (37 ms).
+
+**Files.** `content/roachking.ts` (numbers), `sim/roachking.ts` (moves), `sim/roachkinghead.ts`, `sim/roachking-ways.ts`,
+`sim/roachking-things.ts` (bones, potatoes, steam), `sim/roachking-court.ts`, `sim/bot-roachking.ts`, `models/roachking.ts`,
+`models/roachkinghead.ts`, `models/roachking-parts.ts`, `render/roachking-painter.ts`, `render/roachking-hall-view.ts`,
+`render/roachking-feelers.ts`, `render/roachking-feelers-view.ts`, `render/roachking-things-view.ts`,
+`render/roachking-effects.ts`. To play it: `?boss=roachking&scene=cellar&form=boiler`.
+
+**Sounds:** he has no sounds and no music of his own yet. Sounds of other enemies play, and the dark piece of the cellar.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:

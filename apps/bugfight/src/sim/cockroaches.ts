@@ -15,6 +15,7 @@ import { lightAt } from "./lamps.ts";
 import { dropLoot, dropPollen } from "./loot.ts";
 import { lootersLeft, openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
+import { moveCourtRoach } from "./roachking-court.ts";
 import type { Cockroach, Enemy, GameState } from "./state.ts";
 
 // The cockroach ("Küchenschabe", chapter 5): short fast runs in the dark, a rush at Seven, panic in the light, and a body
@@ -51,7 +52,7 @@ export function addCockroaches(group: CockroachGroup, enemies: Enemy[]): void {
       stateTicks: 0,
       delayTicks: ticksOf(0.2 + index * COCKROACH.entryGapSeconds),
       gasTicks: 0,
-      ...{ goalX: 0, goalY: 0, lastTicks: 0 },
+      ...{ goalX: 0, goalY: 0, lastTicks: 0, duty: null },
       fromSide: isFromSide(group.entry ?? "mixed", index),
       phase: (index * 0.618) % 1,
       ...{ aimX: -side, aimY: 0 },
@@ -222,6 +223,11 @@ export function moveCockroach(
   _group: CockroachGroup,
   events: SimEvent[],
 ): void {
+  // The court of the Cockroach King goes its own ways, until its head is off.
+  if (isOnDuty(roach)) {
+    moveCourtRoach(state, roach, events);
+    return;
+  }
   switch (roach.state) {
     case "waiting":
       if (roach.stateTicks >= roach.delayTicks) comeIn(state, roach, events);
@@ -263,6 +269,13 @@ export function moveCockroach(
       return;
     case "headless":
       runWild(state, roach, events);
+      return;
+    // Only the court has these states.
+    case "peeking":
+    case "marching":
+    case "fetching":
+    case "pulling":
+    case "leaving":
       return;
   }
 }
@@ -328,7 +341,7 @@ export function popHead(
     type: "cockroach-headless",
     ...{ id: roach.id, x: roach.x, y: roach.y, aimX: roach.aimX, aimY: roach.aimY },
   });
-  dropLoot(state, roach.x, roach.y);
+  if (roach.duty === null) dropLoot(state, roach.x, roach.y);
   setState(roach, "headless");
   const [least, most] = HEADLESS.seconds;
   roach.lastTicks = ticksOf((least ?? 0) + random(state) * ((most ?? 0) - (least ?? 0)));
@@ -345,7 +358,7 @@ export function popHead(
 /** A hit on the body that still runs: a little more pollen, if the level has some left. */
 export function endRun(state: GameState, roach: Cockroach): void {
   // It fell over by itself.
-  if (isRunOver(roach)) return;
+  if (isRunOver(roach) || roach.duty !== null) return;
   const spare = openGrains(state) - lootersLeft(state);
   if (spare > 0) dropPollen(state, roach.x, roach.y, Math.min(HEADLESS.pollen, spare));
 }
@@ -355,9 +368,12 @@ export function roachDamage(roach: Cockroach, damage: number): number {
   return roach.state === "panicking" ? damage * LIGHT.damage : damage;
 }
 
+/** True for one of the court of the Cockroach King that still has its head. */
+const isOnDuty = (roach: Cockroach): boolean => roach.duty !== null && roach.state !== "headless";
+
 /** The line of its rush, in the warning and while it runs. */
 export function roachLine(roach: Cockroach): Heading | null {
-  return roach.state === "shivering" || roach.state === "rushing" ? roach : null;
+  return roach.state === "shivering" || roach.state === "rushing" || isOnDuty(roach) ? roach : null;
 }
 
 export function firstCockroachAttack(): Countdown {

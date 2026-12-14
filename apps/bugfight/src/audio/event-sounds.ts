@@ -353,6 +353,33 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "caddis-plonk": "caddisPlonk",
   "caddis-whirl": "caddisWhirl",
   // The Lord of the Flies: each moment of him has its sound; the clap of his wings is the whirl of the queen of the ants.
+  // The Cockroach King has no sounds of his own yet: he plays sounds of other enemies that fit.
+  "lamp-switch": "caddisClack",
+  "roachking-wake": "roachPanic",
+  "roachking-lift": "beetleWarn",
+  "roachking-whip": "caddisSweep",
+  "roachking-tangle": "caddisDizzy",
+  "roachking-throw": "caddisThrow",
+  "roachking-bonk": "caddisKnock",
+  "roachking-hop": "caddisBounce",
+  "roachking-splat": "flylordSplat",
+  "roachking-command": "whirlStart",
+  "roachking-squad": "roachSqueeze",
+  "roachking-stamp": "flylordKnock",
+  "roachking-hiss": "bombardierAim",
+  "roachking-steam": "acidSpray",
+  "roachking-cower": "roachPanic",
+  "roachking-plop": "roachPop",
+  "roachking-join": "caddisPlonk",
+  "roachking-stilt": "caddisSkip",
+  "roachking-order": "laneWarn",
+  "roachking-confused": "caddisDizzy",
+  "roachking-curse": "flylordSpit",
+  "roachking-charge": "roachRush",
+  "roachking-bounce": "roachBump",
+  "roachking-boiler": "caddisBurst",
+  "roachking-spread": "beetleWarn",
+  "roachking-crash": "flylordFlop",
   "flylord-land": "flylordLand",
   "flylord-clap": "whirlStart",
   "flylord-slurp": "flylordSlurp",
@@ -477,6 +504,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   earwig: "shell",
   centipedesegment: "shell",
   harvestmanfoot: "shell",
+  roachking: "shell",
+  roachkinghead: "shell",
   caddispart: "shell",
   caddisthing: "shell",
   caddisnet: "paper",
@@ -690,6 +719,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   dragonfly: "dragonflyRoar",
   giantmosquito: "giantMosquitoRoar",
   ironwoodlouse: "ironRoar",
+  roachking: "flylordRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -708,6 +738,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   dragonfly: "dragonflyRage",
   giantmosquito: "giantMosquitoRage",
   ironwoodlouse: "ironRage",
+  roachking: "flylordRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */

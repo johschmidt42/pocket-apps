@@ -52,6 +52,7 @@ import {
 } from "./dragonfly-effects.ts";
 import { creamRain, flylordEffects, flylordSkin, isFlylordEvent } from "./flylord-effects.ts";
 import { ironEffects, ironFallsApart, ironStroke, isIronEvent } from "./iron-effects.ts";
+import { isRoachKingEvent, roachKingEffects, roachKingSkin } from "./roachking-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { isWaspQueenEvent, PAPER_COLORS, waspQueenEffects } from "./waspqueen-effects.ts";
 import {
@@ -772,6 +773,7 @@ const BOSS_CHIPS: Partial<Record<EnemyKindName, Burst>> = {
 /** The bits of a hit on a boss: some bosses change their body in the fight. */
 function chipsOf(boss: Boss): Burst {
   if (boss.kind === "flylord") return flylordSkin(boss.fat);
+  if (boss.kind === "roachking") return roachKingSkin(boss.phase);
   if (boss.kind === "dragonfly") return dragonflyChips(isLarva(boss));
   return BOSS_CHIPS[boss.kind] ?? BOSS_SKIN;
 }
@@ -1185,6 +1187,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isFlylordEvent(event)) {
           trauma = Math.max(trauma, flylordEffects(event, particles));
+          continue;
+        }
+        if (isRoachKingEvent(event)) {
+          trauma = Math.max(trauma, roachKingEffects(event, particles));
           continue;
         }
         if (isGiantMosquitoEvent(event)) {

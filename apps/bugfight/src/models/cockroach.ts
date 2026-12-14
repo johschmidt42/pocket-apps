@@ -60,6 +60,40 @@ function leg(name: string, at: Vec3, upper: number, lower: number, length: numbe
 
 /** The head with its antennas: they are as long as its body. It also flies off alone (`roachHead`). */
 const headParts: Part[] = [
+  {
+    // The sun glasses of the servant of the Cockroach King (`shades` in the input).
+    name: "glasses",
+    at: [0, 2.4, 5.4],
+    parts: [
+      ...pair({
+        name: "lens-right",
+        at: [4.4, 0, 0],
+        shape: { kind: "sphere", size: [4.2, 3.7, 0.9] },
+        color: PUPIL,
+        surface: "flat",
+        outline: false,
+        parts: [
+          {
+            name: "lens-glint-right",
+            at: [-1.2, 1.2, 0.9],
+            turn: [0, 0, 0.8],
+            shape: { kind: "capsule", radius: 0.5, length: 2.4 },
+            color: STAR,
+            surface: "flat",
+            outline: false,
+          },
+        ],
+      }),
+      {
+        name: "bridge",
+        turn: [0, 0, Math.PI / 2],
+        shape: { kind: "capsule", radius: 0.8, length: 4 },
+        color: PUPIL,
+        surface: "flat",
+        outline: false,
+      },
+    ],
+  },
   ...pair({
     name: "eye-right",
     at: [4, 1.6, 3],
@@ -507,7 +541,11 @@ export const cockroach: Figure = {
     { name: "hit", label: "Treffer", seconds: 0.25 },
     { name: "death", label: "Tod", seconds: COCKROACH_DEATH_SECONDS },
   ],
-  pose,
+  // Only the servant of the Cockroach King wears the sun glasses.
+  pose: (input) => {
+    const { parts, flash } = pose(input);
+    return { parts: addPoses(parts, { glasses: { grow: input.shades === true ? 1 : 0 } }), flash };
+  },
 };
 
 /** The head alone after it popped off: it looks around, and its antennas still feel. It is drawn larger than on the body. */
@@ -523,6 +561,7 @@ export const roachHead: Figure = {
     const aside = Math.sign(wave(time, 1.3)) * 1.3;
     return {
       parts: addPoses(
+        { glasses: { grow: 0 } },
         feel(time, 2.4, 0.9),
         bothSides("pupil-right", { move: [aside, 0, 0] }, { move: [-aside, 0, 0] }),
         bothSides("eye-right", { grow: [1.2, time % 0.9 < 0.09 ? 0.2 : 1.2, 1] }),

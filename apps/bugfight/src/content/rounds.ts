@@ -436,6 +436,8 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     centipedeSegments: wave.centipedeSegments,
     harvestman: wave.harvestman,
     harvestmanFeet: wave.harvestmanFeet,
+    roachKing: wave.roachKing,
+    roachKingHead: wave.roachKingHead,
     flylord: wave.flylord,
     courtiers: wave.courtiers,
     pupae: wave.pupae,

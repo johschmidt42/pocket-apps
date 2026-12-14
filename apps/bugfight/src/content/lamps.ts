@@ -15,6 +15,7 @@ export const LAMP_KINDS = [
   "miner",
   "ship",
   "brazier",
+  "hall",
 ] as const;
 export type LampKind = (typeof LAMP_KINDS)[number];
 
@@ -28,6 +29,11 @@ export type LampPlan = {
    * one lamp after the other comes down the field with the ground, at the places of `LAMPS.lanes`.
    */
   places: { x: number; y: number }[] | null;
+  /**
+   * The lamp has a switch: a ball at the end of a cord, at this place. A stone on the ball switches the lamp on. It is dark
+   * before that (`SWITCHED`). Without it, a lamp always shines, and a stone on the lamp makes it flare.
+   */
+  ball?: { x: number; y: number };
   /**
    * Optional. In a flight, the number of the first lane (`LAMPS.lanes`), so that the lamps of each place hang at other
    * places. With an odd number, left and right change sides.
@@ -56,6 +62,22 @@ export const LAMPS = {
   lanes: [-430, 350, -90, 590, -620, 160, -300, 470],
   /** The lamps go with the floor of the cellar: the speed of its ground (28) times the scale of the scene (1.05). */
   groundSpeed: 29.4,
+} as const;
+
+/**
+ * A big lamp with a switch (the hall of the Cockroach King): it is dark until a stone hits the ball at its cord. Then its light
+ * fills the whole field, for `seconds` at most, if nobody switches it off before. After that, the switch rests.
+ */
+export const SWITCHED = {
+  radius: 2700,
+  seconds: 7.5,
+  restSeconds: 6.5,
+  growSeconds: 0.3,
+  fadeSeconds: 0.22,
+  /** A stone at this distance from the ball hits it. */
+  hitRadius: 46,
+  /** The ball swings for this time after a hit. */
+  swingSeconds: 1.1,
 } as const;
 
 /** Two lamps at the sides and one far up: the middle of the arena is free for the boss, and the cover of the well too. */

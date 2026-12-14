@@ -103,6 +103,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   // The Iron Woodlouse walks and rolls.
   "ironwoodlouse",
   "ironpart",
+  // Their king flies only in phase 3, and his wings rattle.
+  "roachking",
+  "roachkinghead",
   "bottle",
   "waternut",
   "silverfish",
@@ -464,6 +467,8 @@ const BOSS_MUSIC = {
   giantcutter: "musicBossCutter",
   centipede: "musicBossCentipede",
   harvestman: "musicBossHarvestman",
+  // The Cockroach King has no music of his own yet: the dark piece of the cellar plays.
+  roachking: "musicCellarVault",
   caddis: "musicBossCaddis",
   stagbeetle: "musicBossStag",
   flylord: "musicBossFly",
