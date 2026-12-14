@@ -1284,6 +1284,95 @@ const all = (
   </>
 );
 
+/** The whirligig beetle from above: a black drop of lacquer with split eyes, in its curling wake. */
+const whirligig = (
+  <>
+    <path
+      d="M6 27 C2 12 16 2 29 6 C38 9 40 22 34 30"
+      fill="none"
+      stroke="#bfe6e0"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    <path
+      d="M11 33 C17 39 27 39 32 34"
+      fill="none"
+      stroke="#bfe6e0"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+    {both(
+      <>
+        {limb("M14 19 L8.5 21", "#d89a3a", 2.2)}
+        {limb("M14.5 25 L9.5 29", "#d89a3a", 2.2)}
+        {limb("M17 11 L14 7.5 L16 4", "#d89a3a", 1.5)}
+      </>,
+    )}
+    <path
+      d="M20 9.5 C28 9.5 29.5 22 26.5 28 C24.5 32 21.5 34 20 35.5 C18.5 34 15.5 32 13.5 28 C10.5 22 12 9.5 20 9.5 Z"
+      fill="#1f2746"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+    />
+    <path d="M20 17 L20 33" stroke="#56639a" strokeWidth="1" />
+    <ellipse
+      cx="16.6"
+      cy="20.5"
+      rx="1.7"
+      ry="4.2"
+      fill="#dbe8ff"
+      transform="rotate(12 16.6 20.5)"
+    />
+    {both(
+      <>
+        <circle cx="14.4" cy="13.4" r="2.2" fill="#8fd05a" stroke={OUTLINE} strokeWidth="0.9" />
+        {eye(17.2, 11.8, 2.6)}
+      </>,
+    )}
+  </>
+);
+
+/** The water strider from above: a thin body on four very long legs, a dimple in the water under each foot. */
+const strider = (
+  <>
+    {both(
+      <>
+        <ellipse
+          cx="5"
+          cy="9.5"
+          rx="3.8"
+          ry="2.7"
+          fill="#174a52"
+          stroke="#bfe6e0"
+          strokeWidth="1"
+        />
+        <ellipse
+          cx="6"
+          cy="34.5"
+          rx="3.8"
+          ry="2.7"
+          fill="#174a52"
+          stroke="#bfe6e0"
+          strokeWidth="1"
+        />
+        {limb("M18.5 17 L9 17.5 L5 9.5", "#8a6a48", 1.3)}
+        {limb("M18.5 20 L9.5 25 L6 34.5", "#8a6a48", 1.3)}
+        {limb("M18.5 13 L14.5 8.5 L17 4.5", "#d9a05a", 1.4)}
+      </>,
+    )}
+    <ellipse cx="20" cy="24" rx="4" ry="12" fill="#dfe9e4" stroke={OUTLINE} strokeWidth="1.5" />
+    <ellipse cx="20" cy="23.5" rx="2.5" ry="10.5" fill="#7b5836" />
+    <path
+      d="M18.4 22 H21.6 M18.4 26 H21.6 M18.8 30 H21.2"
+      stroke="#c98f4e"
+      strokeWidth="1.1"
+      strokeLinecap="round"
+    />
+    <circle cx="20" cy="11.5" r="3.6" fill="#7b5836" stroke={OUTLINE} strokeWidth="1.5" />
+    {both(<>{eye(17.1, 10.6, 2.4)}</>)}
+  </>
+);
+
 /** The icon of each choice of the enemies, next to its name. */
 export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   ants: ant,
@@ -1319,6 +1408,8 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   houseflies: housefly,
   fruitflies,
   greenbottles: greenbottle,
+  whirligigs: whirligig,
+  striders: strider,
   all,
 };
 

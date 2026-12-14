@@ -105,6 +105,8 @@ const ENEMIES = [
   "House Flies",
   "Fruit Flies",
   "Greenbottles",
+  "Whirligigs",
+  "Water Striders",
   "Random",
 ];
 

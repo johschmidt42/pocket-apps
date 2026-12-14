@@ -407,6 +407,15 @@ export type SimEvent =
    */
   | { type: "water-splash"; x: number; y: number; size: number }
   | { type: "water-ring"; x: number; y: number; size: number }
+  /** A whirl of whirligig beetles turns faster and faster: it throws soon. Then it throws a beetle or drops of water. */
+  | { type: "whirligig-spin"; x: number; y: number }
+  | { type: "whirligig-throw"; x: number; y: number }
+  /** A hit frightens the beetles around it: `count` of them dive at once. */
+  | { type: "whirligig-dive"; x: number; y: number; count: number }
+  /** A water strider knocks on the water. `hurts`: the ring of the last one, with a gap. */
+  | { type: "strider-tap"; x: number; y: number; hurts: boolean }
+  /** Two rings cross: the water shoots up. */
+  | { type: "spout"; x: number; y: number; size: number }
   /** The pan of the popcorn rattles: a round of kernels comes. */
   | { type: "pan-rattle"; x: number; y: number }
   /** A kernel jumps out of the pan. */

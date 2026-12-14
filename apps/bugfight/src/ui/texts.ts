@@ -129,6 +129,8 @@ const ENGLISH = {
     houseflies: "House Flies",
     fruitflies: "Fruit Flies",
     greenbottles: "Greenbottles",
+    whirligigs: "Whirligigs",
+    striders: "Water Striders",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -1083,6 +1085,8 @@ const ENGLISH = {
     fruitfly: "Fruit Fly",
     greenbottle: "Greenbottle",
     eggcluster: "Egg Cluster",
+    whirligig: "Whirligig Beetle",
+    strider: "Water Strider",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
     mother: "Spider Mother",
@@ -1205,6 +1209,10 @@ const ENGLISH = {
       "A fat bomber in shiny green. It crosses the field in a line and drops egg clusters: fly in the lanes between them. While its bomb bay is open, a hit hurts it twice as much.",
     eggcluster:
       "It falls from a greenbottle. On the ground it bursts into three pieces that fly up. Shoot it in the air: then it bursts among the flies and hurts them, not you.",
+    whirligig:
+      "It whirls in wild circles with its friends. A hit frightens the ones around it: they dive, and their bubbles show you where they come up. When a whirl turns faster and faster, it throws a beetle or drops at you.",
+    strider:
+      "It knocks on the water, and its rings do no harm. But where two rings cross, the water shoots up: the bright foam shows you the place. The last one alone sends a wave with a gap, or it leaps at you.",
     hornet:
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
@@ -1263,6 +1271,11 @@ const ENGLISH = {
   motionNames: names({
     land: "Land",
     rub: "Rub its legs",
+    submerge: "Go under water",
+    skip: "Skip over the water",
+    row: "Row",
+    lift: "Lift its legs",
+    crouch: "Duck",
     winded: "Out of breath",
     bay: "Open the bay",
     hover: "Hover",
@@ -1938,6 +1951,8 @@ const GERMAN: Texts = {
     houseflies: "Stubenfliegen",
     fruitflies: "Fruchtfliegen",
     greenbottles: "Schmeißfliegen",
+    whirligigs: "Taumelkäfer",
+    striders: "Wasserläufer",
     all: "Alle",
   },
   figures: "Figuren",
@@ -2882,6 +2897,8 @@ const GERMAN: Texts = {
     fruitfly: "Fruchtfliege",
     greenbottle: "Schmeißfliege",
     eggcluster: "Eipaket",
+    whirligig: "Taumelkäfer",
+    strider: "Wasserläufer",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
     mother: "Spinnenmutter",
@@ -3005,6 +3022,10 @@ const GERMAN: Texts = {
       "Ein dicker Bomber in glänzendem Grün. Sie überfliegt das Feld in einer Reihe und wirft Eipakete ab: Flieg in den Gassen dazwischen. Ist ihre Klappe offen, tut ihr ein Treffer doppelt so weh.",
     eggcluster:
       "Es fällt aus einer Schmeißfliege. Am Boden platzt es in drei Stücke, die nach oben fliegen. Schieß es in der Luft ab: Dann platzt es zwischen den Fliegen und trifft sie, nicht dich.",
+    whirligig:
+      "Er kreiselt mit seinen Freunden in wilden Kreisen. Ein Treffer erschreckt alle um ihn herum: Sie tauchen ab, und ihre Blasen zeigen dir, wo sie auftauchen. Dreht sich ein Wirbel immer schneller, schleudert er einen Käfer oder Tropfen auf dich.",
+    strider:
+      "Er klopft aufs Wasser, und seine Ringe tun dir nichts. Aber wo sich zwei Ringe kreuzen, schießt das Wasser hoch: Der helle Schaum zeigt dir die Stelle. Der letzte allein schickt eine Welle mit einer Lücke oder springt dich an.",
     hornet:
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Lebenspunkte.",
     weaver:
@@ -3063,6 +3084,11 @@ const GERMAN: Texts = {
     airshow: "Flugschau",
     land: "Landen",
     rub: "Beine reiben",
+    submerge: "Abtauchen",
+    skip: "Übers Wasser hüpfen",
+    row: "Rudern",
+    lift: "Ausholen",
+    crouch: "Lauern",
     winded: "Außer Atem",
     bay: "Klappe öffnen",
     hover: "Schweben",

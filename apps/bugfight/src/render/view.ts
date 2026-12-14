@@ -16,6 +16,8 @@ import { createWorkbenchView, type Workbench } from "./workbench-view.ts";
 import { createBeamView } from "./beam-view.ts";
 import { createFluffView } from "./fluff-view.ts";
 import { createFruitfliesView } from "./fruitflies-view.ts";
+import { createWhirligigsView } from "./whirligigs-view.ts";
+import { createStridersView } from "./striders-view.ts";
 import { createBurnsView } from "./burns-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
 import { createEffects } from "./effects.ts";
@@ -223,6 +225,8 @@ const SCENE_ORDER = [
   "swatter",
   "popcorn",
   "water",
+  "whirligigWater",
+  "striderWater",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -232,6 +236,7 @@ const SCENE_ORDER = [
   "flylordMarks",
   "enemies",
   "fruitflies",
+  "whirligigs",
   "harvestmanLegs",
   "leaves",
   "falls",
@@ -246,6 +251,7 @@ const SCENE_ORDER = [
   "carriedEggs",
   "swatterOver",
   "popcornOver",
+  "striderSpouts",
   "shells",
   "drops",
   "seeds",
@@ -305,6 +311,8 @@ const UPDATE_ORDER = allLayers([
   "swatter",
   "popcorn",
   "water",
+  "whirligigWater",
+  "striderWater",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -314,6 +322,7 @@ const UPDATE_ORDER = allLayers([
   "flylordMarks",
   "enemies",
   "fruitflies",
+  "whirligigs",
   "harvestmanLegs",
   "leaves",
   "falls",
@@ -328,6 +337,7 @@ const UPDATE_ORDER = allLayers([
   "carriedEggs",
   "swatterOver",
   "popcornOver",
+  "striderSpouts",
   "shells",
   "drops",
   "seeds",
@@ -376,6 +386,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const beam = createBeamView();
   const fluffs = createFluffView();
   const fruitflies = createFruitfliesView();
+  const whirligigs = createWhirligigsView();
+  const striders = createStridersView();
   const stink = createStinkView();
   const webs = createWebView();
   const threads = createThreadsView();
@@ -531,6 +543,44 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: fruitflies.reset,
       dispose: fruitflies.dispose,
+    },
+    // The whirligig beetles. It moves their wakes and marks on the water too.
+    whirligigs: {
+      object: whirligigs.object,
+      update: (state, moment) => {
+        whirligigs.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: whirligigs.reset,
+      dispose: whirligigs.dispose,
+    },
+    whirligigWater: {
+      object: whirligigs.water,
+      update: () => {
+        // Nothing: see the whirligig beetles.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the whirligig beetles.
+      },
+    },
+    // The rings, the foam and the marks of the water striders. It moves their spouts too.
+    striderWater: {
+      object: striders.water,
+      update: (state, moment) => {
+        striders.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: striders.dispose,
+    },
+    striderSpouts: {
+      object: striders.over,
+      update: () => {
+        // Nothing: see the water of the striders.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the water of the striders.
+      },
     },
     showcase: {
       object: showcase.object,

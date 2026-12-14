@@ -26,6 +26,7 @@ import { isRollEvent, rollEffects } from "./roller-effects.ts";
 import { footBursts, harvestmanEffects, isHarvestmanEvent } from "./harvestman-effects.ts";
 import { WATER_DROPS } from "./water-view.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
+import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
 import { createGuestTrails, guestEffects, isGuestEvent } from "./guest-effects.ts";
 import { EGG_SPLAT, flyEffects, GREEN_SPLASH, isFlyEvent } from "./fly-effects.ts";
@@ -1102,6 +1103,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isPicnicEvent(event)) {
           trauma = Math.max(trauma, picnicEffects(event, particles));
+          continue;
+        }
+        if (isSwimmerEvent(event)) {
+          trauma = Math.max(trauma, swimmerEffects(event, particles));
           continue;
         }
         if (isCentipedeEvent(event)) {

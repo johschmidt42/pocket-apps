@@ -131,6 +131,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "puffball",
   "thief",
   "kernel",
+  // The two swimmers of the pond stay on the water.
+  "whirligig",
+  "strider",
 ]);
 
 /** True if the enemy flies with wings: then the player hears it in the swarm. */

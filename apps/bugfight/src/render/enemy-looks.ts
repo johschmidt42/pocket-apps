@@ -88,6 +88,10 @@ import { housefly, HOUSEFLY_DEATH_SECONDS } from "../models/housefly.ts";
 import { fruitfly } from "../models/fruitfly.ts";
 import { greenbottle, GREENBOTTLE_DEATH_SECONDS } from "../models/greenbottle.ts";
 import { eggcluster } from "../models/eggcluster.ts";
+import { whirligig, WHIRLIGIG_DEATH_SECONDS } from "../models/whirligig.ts";
+import { strider, STRIDER_DEATH_SECONDS } from "../models/strider.ts";
+import { STRIDER } from "../content/swimmers.ts";
+import { leapOfStrider } from "../sim/striders.ts";
 import { EGG_CLUSTER, GREENBOTTLE } from "../content/flies.ts";
 import { isCharging } from "../sim/houseflies.ts";
 import { hoverfly } from "../models/hoverfly.ts";
@@ -1011,6 +1015,69 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       colors: [new Color("#f6efd8"), new Color("#e3d5ae"), new Color("#ff8ab8")],
       size: 7,
       fastest: 380,
+    },
+  },
+  whirligig: {
+    figure: whirligig,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      whirling: "hover",
+      diving: "submerge",
+      loosing: "spin",
+      skipping: "skip",
+    }),
+    attackMotions: ["spin", "skip"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    ownView: true,
+    deathSeconds: WHIRLIGIG_DEATH_SECONDS,
+    // Bits of its black shell, with the shine of the lacquer.
+    splinters: {
+      ...SPLINTERS,
+      count: 7,
+      colors: [new Color("#1c2340"), new Color("#56639a"), new Color("#e8c25a")],
+      size: 5,
+      fastest: 340,
+      seconds: 0.45,
+    },
+  },
+  strider: {
+    figure: strider,
+    motion: (enemy) => {
+      switch (enemy.state) {
+        case "waiting":
+        case "standing":
+          return "hover";
+        case "entering":
+        case "jerking":
+          return "row";
+        // Its legs are up until its knock.
+        case "raising":
+          return enemy.stateTicks < enemy.lastTicks ? "lift" : "knock";
+        case "crouching":
+          return "crouch";
+        case "leaping":
+          return "leap";
+        case "landed":
+          return "land";
+      }
+    },
+    attackMotions: ["lift", "knock", "crouch", "leap", "land"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: enemy.state === "leaping" }),
+    carrier: null,
+    lantern: null,
+    // High in its leap, it is nearer to the camera.
+    size: (enemy) => 1 + STRIDER.leap.high * leapOfStrider(enemy),
+    deathSeconds: STRIDER_DEATH_SECONDS,
+    // Bits of its brown back and its silver hair.
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#7b5836"), new Color("#f0b45c"), new Color("#dfe9e4")],
     },
   },
   weaver: {

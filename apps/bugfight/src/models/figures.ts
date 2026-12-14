@@ -65,6 +65,8 @@ import { housefly } from "./housefly.ts";
 import { fruitfly } from "./fruitfly.ts";
 import { greenbottle } from "./greenbottle.ts";
 import { eggcluster } from "./eggcluster.ts";
+import { whirligig } from "./whirligig.ts";
+import { strider } from "./strider.ts";
 import { mosquito } from "./mosquito.ts";
 import { nest } from "./nest.ts";
 import { scarab } from "./scarab.ts";
@@ -135,6 +137,8 @@ export const FIGURES: Figure[] = [
   fruitfly,
   greenbottle,
   eggcluster,
+  whirligig,
+  strider,
   weaver,
   argiope,
   mother,

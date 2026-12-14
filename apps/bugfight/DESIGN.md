@@ -1728,6 +1728,36 @@ The third fly ("Greenbottles", "Schmeißfliegen"; the choice `greenbottles`, 3 f
 - **The toughness:** 96 hit points. At its death, it swells and bursts with a green splash and a wobble: funny, not disgusting.
 - **The balance:** 21 seconds with the stones, 31 with the dandelion (0.5 lost spots), 13 with the burning glass, 19 with the gas. The rose chafers need 18 and 21 seconds with the stones and the dandelion.
 
+### The whirligig beetle (built on 2026-12-14)
+
+The base enemy of the pond ("Whirligigs", "Taumelkäfer"; the choice `whirligigs`, 38 beetles). Its one idea: **a hit makes the neighbors dive.** The numbers are in `WHIRLIGIG` in `src/content/swimmers.ts`. The whirls are in `src/sim/whirls.ts`, one beetle in `src/sim/whirligigs.ts`, the picture in `src/render/whirligigs-view.ts`.
+
+- **The real animal:** a whirligig beetle whirls in wild circles on the water, in groups. Its eyes are split: one half looks over the water, one half under it. When it gets a fright, it dives with a silver bubble of air at its tail.
+- **The whirls:** no block, but 4 whirls of 8 to 12 beetles. They wander on one wide figure of eight. Where two whirls meet, they exchange members. A whirl with 3 beetles or fewer joins the other one, and a whirl with 15 or more splits.
+- **The entrance:** the beetles come as curling lines from both sides and wind up into their whirls.
+- **The dive:** a hit frightens each beetle in a circle of 100 units. It dives for 0.75 to 1.05 seconds, and its whirl flees. A dark shade with a silver bubble and a trail of bubbles show where they come up. Then they must breathe for 1.5 seconds: this is the moment for the next shot. The hit beetle itself stays up.
+- **Never tedious:** the last 6 beetles are out of breath. They do not dive any more and stay in one whirl.
+- **The gas** comes without a sound and without a wave: it frightens nobody. In the first version, it did, and the bot lost each game with the gas at the fire power 1. Now it wins 3 of 3.
+- **The sling:** a whirl turns faster and faster for 1.05 seconds. Its wake gets tight, bright and pink. Then, by turns, it throws one beetle that skips over the water like a flat stone (marks show each place where it touches the water), or a fan of 5 drops. A fright stops the throw.
+- **The balance:** 24 hit points. With the strength of chapter 4 (fire power 5, chili), the bot wins in 13 to 28 seconds with 4 to 7 spots left. A player who does nothing loses in 25 seconds.
+
+### The water strider (built on 2026-12-14)
+
+A few large striders on the water ("Water Striders", "Wasserläufer"; the choice `striders`, 5 striders). Its one idea: **where two rings cross, the water shoots up.** The numbers are in `STRIDER` in `src/content/swimmers.ts`. The rings and the spouts are in `src/sim/strider-rings.ts`, the strider in `src/sim/striders.ts`, the picture of the water in `src/render/striders-view.ts`.
+
+- **The real animal:** a water strider stands on the skin of the water and makes a dimple under each foot. It sends ripples to the others as signals, and it feels the waves of its prey.
+- **The concert:** three striders (two, when fewer than 4 live) lift their front legs, then each one knocks at its own time. The rings do no harm. The times are such that all rings meet at the place of Seven. Each second concert meets ahead of him, where he is after one second: to fly on in one direction is no way out.
+- **The crossings:** one spout comes each 0.24 second at each place where two rings cross, also with a ring of the concert before. Thus a short wall of water runs along a curve through the place of Seven. The foam at each place grows for 0.8 second: white first, then thick and pink, then the water shoots up for 0.45 second.
+- **The large spouts:** the one at the meeting point and two later ones are 1.5 times as large. Each one throws 9 drops to all sides, and one of them flies at Seven.
+- **A dead strider** breaks its ring: the ring fades, and its spouts do not come. The others find new partners.
+- **The last one alone** sends, by turns, a high pink wave with one gap, or it leaps at Seven. A mark shows the place of the landing.
+- **It jerks aside** when Seven is under it for 1.1 seconds, then not again for 3.4 seconds.
+- **The balance:** 270 hit points. At the fire power 5 (chili), the bot wins in 13 to 35 seconds with 5 to 7 spots left. A player who does nothing loses in 22 to 24 seconds. At the fire power 1, the bot wins 2 of 3 games with the stones. With 320 hit points, it lost all 3.
+- **A perfect bot is no measure for the danger.** In the first version, it lost no spot, but it also loses none against the hover flies or the mosquitoes. Thus we let it see the game 0.4 to 0.55 second late, as a person does. Then it lost 1.0 to 1.9 spots against the hover flies and 0 against the first striders. The large spouts with their drops came from this measure. With 320 hit points, it lost 0.5 to 0.8 spots. With the 270 hit points of now, it loses 0.1 to 0.3: for more danger in a level, give the striders more life or a partner kind.
+- **In mixed waves:** with the hover flies, the bot wins in 22 to 29 seconds (4 to 6 spots left), with the mosquitoes in 14 to 24 (4 to 7). The whirligigs need 18 to 27 seconds with the ants and 17 to 26 with the mosquitoes. Whirligigs and striders together are hard: 24 to 43 seconds, 2 to 7 spots left.
+
+**The pictures of the swimmers** are two small tools for things on the water: `src/render/sprite-batch.ts` (many painted pictures from one sheet in one draw call, with a pink glow, a flash and a depth under the water) and `src/render/water-lines.ts` (painted lines that change in each picture: the wakes and the rings). Both swimmers belong on the water: use them only in the scene `pond`.
+
 **The grid of the enemies** has 18 columns on two rows since the new enemies of chapter 3, with icons of 2.2 in place of 2.5 `cqw`. With 14 columns, the grid had three rows, and the panel was too high for a window of 1280 × 720.
 
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)

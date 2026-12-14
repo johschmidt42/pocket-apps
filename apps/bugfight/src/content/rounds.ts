@@ -196,6 +196,8 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
   houseflies: ["houseflies"],
   fruitflies: ["fruitflies"],
   greenbottles: ["greenbottles"],
+  whirligigs: ["whirligigs"],
+  striders: ["striders"],
   all: ["ants", "mosquitoes", "caterpillars", "earwigs", "beetles", "bombardiers"],
 };
 
@@ -231,6 +233,9 @@ const BANDED: GroupKey[] = [
   "fireflies",
   "mosquitoes",
   "anopheles",
+  // They swim on the water, under all that flies.
+  "striders",
+  "whirligigs",
 ];
 
 /** The height of each band, for 2 and for 3 groups in bands. One group keeps its own height. */
@@ -311,6 +316,8 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     houseflies: withCount(wave.houseflies),
     fruitflies: withCount(wave.fruitflies),
     greenbottles: withCount(wave.greenbottles),
+    whirligigs: withCount(wave.whirligigs),
+    striders: withCount(wave.striders),
     weavers: withCount(wave.weavers),
     argiopes: withCount(wave.argiopes),
     mothers: withCount(wave.mothers),
