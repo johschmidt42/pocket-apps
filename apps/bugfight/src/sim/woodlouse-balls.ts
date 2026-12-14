@@ -41,11 +41,11 @@ function countClash(
   attack.chain += 1;
   attack.chainTicks = ticksOf(CHAIN.seconds);
   const wanted = CHAIN.pollen.find(({ at }) => at === attack.chain)?.grains ?? 0;
-  if (wanted === 0) return { chain: attack.chains, count: attack.chain, grains: 0 };
+  if (wanted === 0) return { count: attack.chain, chain: attack.chains, grains: 0 };
   // Each enemy that still lives keeps about one grain of the pollen of the wave.
   const grains = Math.max(Math.min(wanted, openGrains(state) - lootersLeft(state)), 0);
   if (grains > 0) dropPollen(state, x, y, grains);
-  return { chain: attack.chains, count: attack.chain, grains };
+  return { count: attack.chain, chain: attack.chains, grains };
 }
 
 /** The fire of one ball jumps over to the other one. */
