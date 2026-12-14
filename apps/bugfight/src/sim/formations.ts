@@ -35,6 +35,7 @@ import {
   offPath,
   SKIPPING,
   skippingPoint,
+  stoneGap,
   stoneSide,
   SURFACE,
   surfaceDepth,
@@ -101,7 +102,7 @@ const ENTRY: Record<BlockEntry, { time: number; evenSpeed: boolean; gap: number 
   curls: { time: 3.3, evenSpeed: true, gap: 1.2 },
   surface: { time: 1.35, evenSpeed: true, gap: 1 },
   whirlpool: { time: 3.4, evenSpeed: true, gap: 1.2 },
-  skipping: { time: 2, evenSpeed: true, gap: 2 },
+  skipping: { time: 1.75, evenSpeed: true, gap: 1 },
 };
 
 /** The long ways in: each member follows one long path through the field, and takes its place only at its end. */
@@ -1246,9 +1247,10 @@ function sharedPart(entry: BlockEntry): number {
  * a member flies the room of its kind (`roomOf()`) where the line is slowest. 0 for the other ways.
  */
 function chainGap(block: AntGroup, kind: BlockKind): number {
+  const seconds = block.entrySeconds * ENTRY[block.entry].time;
+  if (block.entry === "skipping") return stoneGap(roomOf(kind), seconds);
   const shared = sharedPart(block.entry);
   if (shared === 0) return 0;
-  const seconds = block.entrySeconds * ENTRY[block.entry].time;
   const member: InBlock = { kind, column: 0, row: 0, side: -1, stateTicks: 0 };
   const steps = 120;
   let slowest = Infinity;

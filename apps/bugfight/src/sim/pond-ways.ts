@@ -134,13 +134,15 @@ export function whirlpoolPoint(arm: number, place: Point, part: number): Point {
  * stone breaks apart, and each member flies up to its place.
  * - `low`: the height of the line of the stones from the left and from the right: they pass each other.
  * - `arc`: the height of the first hop.
+ * - `apart`: two stones from one side are this many rooms apart: the player sees each stone for itself.
  * - `leave`: at this part of its time, a member leaves the stone.
  */
 export const SKIPPING = {
   packet: 5,
   hops: [470, 400, 300, 200],
   low: { left: -300, right: -110 },
-  arc: 125,
+  arc: 160,
+  apart: 4.4,
   leave: 0.74,
 };
 
@@ -153,6 +155,10 @@ const STONE: readonly Point[] = [
   { x: 0.55, y: -0.62 },
 ];
 const HOPS_LENGTH = SKIPPING.hops.reduce((sum, hop) => sum + hop, 0);
+
+/** The least time between two stones, in seconds: they come in turns from the two sides. `seconds`: the time of the way. */
+export const stoneGap = (room: number, seconds: number): number =>
+  (SKIPPING.apart * room * SKIPPING.leave * seconds) / HOPS_LENGTH / 2;
 
 /** The parts of the time of the way at which the stone touches the water. */
 export const TOUCHES: readonly number[] = SKIPPING.hops.map(
