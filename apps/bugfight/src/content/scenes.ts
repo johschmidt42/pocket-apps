@@ -93,6 +93,12 @@ export type PondForm = (typeof POND_FORMS)[number];
 export const POND_MOON = { x: 0, y: -10, radius: 235 };
 
 /**
+ * The stone cover of the old well, in the arena of the last boss of the cellar (form "well"), in field units: its middle and
+ * its radius. The picture of the floor has it exactly here when the fight runs.
+ */
+export const WELL_COVER = { x: 0, y: 0, radius: 315 } as const;
+
+/**
  * The forms of the cellar: the places of chapter 5. The way goes down, from the last daylight on the stairs to the old
  * vault under the house. The giant woodlouse fights in its own arena (`well`), on the round cover of the old well. The
  * free play shows the cellar with no form. Each form has its own lamps and its own dark (`CELLAR_LAMPS` in `lamps.ts`).

@@ -79,6 +79,7 @@ const FOOT_CUT: Record<MoundKind, number> = {
   stump: 0.5,
   basket: 0.5,
   raft: 0.1,
+  barrel: 0,
 };
 
 /** The light of the lantern: its radius, how bright it is, and how much and how fast it flickers. */
@@ -132,6 +133,17 @@ const PROFILES: Record<Exclude<MoundKind, "raft">, [number, number][]> = {
     [0.745, 0.9],
     [0.755, 0.94],
     [0.74, 0.985],
+    [MOUND.radius / MOUND.foot, 1],
+  ],
+  // The belly of a barrel: thick in its middle, with upright ends.
+  barrel: [
+    [0.76, 0],
+    [0.82, 0.14],
+    [0.865, 0.32],
+    [0.875, 0.5],
+    [0.85, 0.68],
+    [0.79, 0.84],
+    [0.735, 0.95],
     [MOUND.radius / MOUND.foot, 1],
   ],
 };
@@ -368,6 +380,8 @@ const STUCK = {
       basket: ["#8a6b4c", "#6d4f36", "#a08d78", "#99a0a8"],
       // Chips of bark and moss.
       raft: ["#6b5540", "#52402f", "#56632f", "#8b7f6e"],
+      // Sawdust, chips of cork and of oak.
+      barrel: ["#7a5c3e", "#5a4430", "#927250", "#6a5a4c"],
     },
     seed: 4417,
   },

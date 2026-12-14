@@ -1,9 +1,9 @@
 import { Mesh, type MeshBasicMaterial, type PlaneGeometry } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { arenaLamps, CELLAR_LAMPS } from "../content/lamps.ts";
+import { arenaLamps, CELLAR_LAMPS, LAMP_KINDS } from "../content/lamps.ts";
 import { moveLamps } from "../sim/lamps.ts";
 import { createState } from "../sim/state.ts";
-import { createDarkView, flicker } from "./dark-view.ts";
+import { createDarkView, flicker, LIGHTS } from "./dark-view.ts";
 
 beforeEach(() => {
   // jsdom has no 2D canvas.
@@ -37,7 +37,39 @@ describe("the dark of the cellar", () => {
     state.lamps[0]!.flareTicks = 100;
     view.update(state, 1, 0.1);
     expect(light()).toBeGreaterThan(calm);
+    // Not brighter than it is painted: else the glow of the stage makes a white spot of it.
+    expect(light()).toBeLessThanOrEqual(1);
     view.dispose();
+  });
+
+  it("puts a halo around each lamp: strong in a flare, weak in the rest after it", () => {
+    const view = createDarkView();
+    const state = createState(1, { lamps: arenaLamps(CELLAR_LAMPS.wine) }, { again: true });
+    moveLamps(state);
+    const halo = () => {
+      view.update(state, 1, 0);
+      const mesh = view.object.getObjectByName("halo") as Mesh<PlaneGeometry, MeshBasicMaterial>;
+      expect(mesh.visible).toBe(true);
+      expect(mesh.position.x).toBe(state.lamps[0]!.x);
+      return mesh.material.opacity;
+    };
+    const calm = halo();
+    state.lamps[0]!.flareTicks = 200;
+    const flare = halo();
+    Object.assign(state.lamps[0]!, { flareTicks: 0, restTicks: 600 });
+    const rest = halo();
+    expect(flare).toBeGreaterThan(2 * calm);
+    expect(rest).toBeLessThan(calm);
+    view.dispose();
+  });
+
+  it("gives each kind of lamp its own light, always warm or white: no blue and no pink", () => {
+    for (const kind of LAMP_KINDS) {
+      const { r, g, b } = LIGHTS[kind];
+      expect(Math.min(r, g)).toBeGreaterThan(b);
+    }
+    const lights = LAMP_KINDS.map((kind) => LIGHTS[kind].getHexString());
+    expect(new Set(lights).size).toBe(LAMP_KINDS.length);
   });
 
   it("flickers only a little", () => {

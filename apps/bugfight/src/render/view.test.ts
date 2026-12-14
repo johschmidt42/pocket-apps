@@ -582,6 +582,22 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows a wine barrel in the cellar, with the bench of the jumping spider on it", () => {
+    const { view, scene } = createView("cellar");
+    const shop = scene.getObjectByName("shop")!;
+    const state = createState();
+    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "barrel" }]);
+    state.tick = 12;
+    view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    const barrel = shop.getObjectByName("workshop-mound")!;
+    for (const part of ["mound-foot", "mound-slope", "mound-top", "mound-sign", "lantern-light"]) {
+      expect(barrel.getObjectByName(part)).toBeDefined();
+    }
+    expect(shop.getObjectByName("mechanic")).toBeDefined();
+    expect(shop.getObjectByName("headband")).toBeUndefined();
+    view.dispose();
+  });
+
   it("shows a raft on the pond that rocks a little, and the mechanic rocks with it", () => {
     const { view, scene } = createView("pond");
     const shop = scene.getObjectByName("shop")!;

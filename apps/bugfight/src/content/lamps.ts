@@ -7,7 +7,15 @@ import { CELLAR_FORMS, type CellarForm, type SceneForm } from "./scenes.ts";
  * shines as before. The enemies of the cellar seek the light or flee from it: thus a lamp is a tool of the player. Outside
  * the pools it is darker, but the dark never hides Seven, a shot or a warning (the user's rule: no blinding).
  */
-export const LAMP_KINDS = ["bulb", "candle", "stove"] as const;
+export const LAMP_KINDS = [
+  "bulb",
+  "candle",
+  "stove",
+  "lantern",
+  "miner",
+  "ship",
+  "brazier",
+] as const;
 export type LampKind = (typeof LAMP_KINDS)[number];
 
 /** The lamps of a place. */
@@ -45,23 +53,23 @@ export const LAMPS = {
   groundSpeed: 29.4,
 } as const;
 
-/** Two lamps at the sides and one far up: the middle of the arena is free for the boss. */
-const ARENA = [
+/** Two lamps at the sides and one far up: the middle of the arena is free for the boss, and the cover of the well too. */
+export const ARENA_LAMPS = [
   { x: -470, y: 60 },
   { x: 470, y: 60 },
-  { x: 0, y: 330 },
+  { x: 0, y: 368 },
 ];
 
 /** The lamps of each form of the cellar: from the daylight on the stairs to the candles of the old vault. */
 export const CELLAR_LAMPS: Record<CellarForm, LampPlan> = {
   stairs: { kind: "bulb", dark: 0.3, places: null },
   pantry: { kind: "bulb", dark: 0.42, places: null },
-  wine: { kind: "candle", dark: 0.52, places: null },
-  coal: { kind: "bulb", dark: 0.58, places: null },
-  boiler: { kind: "stove", dark: 0.55, places: null },
-  drain: { kind: "bulb", dark: 0.52, places: null },
-  vault: { kind: "candle", dark: 0.62, places: null },
-  well: { kind: "candle", dark: 0.5, places: ARENA },
+  wine: { kind: "lantern", dark: 0.5, places: null },
+  coal: { kind: "miner", dark: 0.5, places: null },
+  boiler: { kind: "stove", dark: 0.46, places: null },
+  drain: { kind: "ship", dark: 0.48, places: null },
+  vault: { kind: "candle", dark: 0.54, places: null },
+  well: { kind: "brazier", dark: 0.44, places: ARENA_LAMPS },
 };
 
 /** A wave in this form of a place: the cellar gives it its lamps, unless the wave brings its own ones. */
@@ -77,5 +85,5 @@ export function withLamps<T extends { lamps?: LampPlan }>(
 
 /** The lamps of a form in the fight with a boss: they stand in the arena. */
 export function arenaLamps(plan: LampPlan): LampPlan {
-  return plan.places === null ? { ...plan, places: ARENA } : plan;
+  return plan.places === null ? { ...plan, places: ARENA_LAMPS } : plan;
 }

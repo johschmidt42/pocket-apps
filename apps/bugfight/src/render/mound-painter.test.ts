@@ -17,7 +17,7 @@ function room(place: { x: number; y: number }, kind: MoundKind) {
   return { distance: Math.hypot(x, y), edge: MOUND.radius * edgeOf(Math.atan2(y, x), kind) };
 }
 
-test.each(["tunnels", "brood", "stump", "basket", "raft"] as const)(
+test.each(["tunnels", "brood", "stump", "basket", "raft", "barrel"] as const)(
   "each thing on the top of the mound (%s) lies inside its edge",
   (kind) => {
     for (const thing of [...THINGS_ON_TOP[kind], { ...CAP, radius: CAP.radius * 1.1 }]) {
@@ -76,4 +76,11 @@ test("the raft is a turned rectangle, and its picture has room for the ends of i
   // The sticks are 197 long at most from the middle.
   expect(197 + 8).toBeLessThan(TOP_REACH);
   expect(lumpOf(1.2, 0.5, "raft")).toBe(0);
+});
+
+test("the barrel is nearly round, with a small flat side for each stave", () => {
+  const edges = Array.from({ length: 720 }, (_, step) => edgeOf((step / 360) * Math.PI, "barrel"));
+  expect(Math.min(...edges)).toBeGreaterThan(0.97);
+  expect(Math.max(...edges)).toBeLessThan(1.02);
+  expect(lumpOf(1.2, 0.5, "barrel")).toBe(0);
 });

@@ -253,6 +253,7 @@ export const SPOTS: Record<ShopStand, { x: number; y: number }> = {
   stump: { x: -100, y: -52 },
   basket: { x: -100, y: -52 },
   raft: { x: -100, y: -52 },
+  barrel: { x: -100, y: -52 },
   mark: { x: 0, y: 0 },
 };
 
@@ -283,6 +284,7 @@ export const FLIGHTS: Record<ShopStand, { seconds: number; swing: number }> = {
   stump: { seconds: 4, swing: 110 },
   basket: { seconds: 4, swing: 110 },
   raft: { seconds: 4, swing: 110 },
+  barrel: { seconds: 4, swing: 110 },
 };
 
 /**
