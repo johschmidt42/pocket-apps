@@ -1,5 +1,7 @@
 import type { CellarForm } from "../content/scenes.ts";
 import { CELLAR_ART } from "./cellar-painter.ts";
+import { PANTRY_ART } from "./cellar-pantry-painter.ts";
+import { STAIRS_ART } from "./cellar-stairs-painter.ts";
 import type { SceneArt } from "./scene-art.ts";
 
 /**
@@ -7,8 +9,8 @@ import type { SceneArt } from "./scene-art.ts";
  * campaign. Today, each form shows the cellar of the free play (`cellar-painter.ts`).
  */
 export const CELLAR_ARTS: Record<CellarForm, SceneArt> = {
-  stairs: CELLAR_ART,
-  pantry: CELLAR_ART,
+  stairs: STAIRS_ART,
+  pantry: PANTRY_ART,
   wine: CELLAR_ART,
   coal: CELLAR_ART,
   boiler: CELLAR_ART,

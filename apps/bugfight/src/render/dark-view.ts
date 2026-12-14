@@ -43,13 +43,13 @@ const LAMP_DEPTH = 130;
 
 /** The dark of the cellar is blue, and the light of each kind of lamp has its own warm color. */
 const NIGHT = new Color("#1b2a55");
-const LIGHTS: Record<LampKind, Color> = {
+export const LIGHTS: Record<LampKind, Color> = {
   bulb: new Color("#ffd58a"),
   candle: new Color("#ffb765"),
   stove: new Color("#ff8a45"),
 };
 /** How much brighter the floor is under a lamp, as a part of its own light: in the middle of a pool, and in a flare. */
-const WARM = { calm: 3, flare: 4.2 };
+export const WARM = { calm: 3, flare: 4.2 };
 
 const VERTEX = `
   varying vec2 at;
