@@ -1,6 +1,8 @@
 import type { CellarForm } from "../content/scenes.ts";
 import { CELLAR_ART } from "./cellar-painter.ts";
+import { COAL_ART } from "./cellar-coal-painter.ts";
 import { PANTRY_ART } from "./cellar-pantry-painter.ts";
+import { WINE_ART } from "./cellar-wine-painter.ts";
 import { STAIRS_ART } from "./cellar-stairs-painter.ts";
 import type { SceneArt } from "./scene-art.ts";
 
@@ -11,8 +13,8 @@ import type { SceneArt } from "./scene-art.ts";
 export const CELLAR_ARTS: Record<CellarForm, SceneArt> = {
   stairs: STAIRS_ART,
   pantry: PANTRY_ART,
-  wine: CELLAR_ART,
-  coal: CELLAR_ART,
+  wine: WINE_ART,
+  coal: COAL_ART,
   boiler: CELLAR_ART,
   drain: CELLAR_ART,
   vault: CELLAR_ART,
