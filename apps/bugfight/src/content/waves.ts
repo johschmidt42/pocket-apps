@@ -587,8 +587,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   mothers: { mothers: { count: 3 } },
   // 8 house flies. Each one jumps aside from a stone, and then hangs without breath.
   houseflies: { houseflies: { count: 8, top: 340 } },
-  // One cloud of 55 fruit flies. Its shape tells its attack.
-  fruitflies: { fruitflies: { count: 55, top: 190 } },
+  // One cloud of 60 fruit flies. Its shape tells its attack.
+  fruitflies: { fruitflies: { count: 60, top: 190 } },
   // 3 greenbottles in a line. They cross the field and drop egg clusters.
   greenbottles: { greenbottles: { count: 3, top: 240 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle

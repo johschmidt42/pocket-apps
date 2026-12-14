@@ -1,6 +1,6 @@
-import { flight, flyRoot, onItsBack, type FlyLook } from "./fly.ts";
-import type { Figure, FigureInput, FigurePose, Part } from "./model.ts";
-import { addPoses, ease } from "./pose.ts";
+import { abdomenBand, flight, flyRoot, onItsBack, type FlyLook } from "./fly.ts";
+import type { Figure, FigureInput, FigurePose } from "./model.ts";
+import { addPoses, ease, type Vec3 } from "./pose.ts";
 
 // The fruit fly, alone and large: the gallery and the setup show it. In the game, a fruit fly is tiny, and there are many:
 // `render/fruitflies-view.ts` draws a whole cloud as small painted pictures in the same colors. Its marks: a honey
@@ -17,18 +17,11 @@ export const FRUIT_FLY_COLORS = {
   vein: "#b39a72",
 };
 
-function bands(): Part[] {
-  return [0, 1, 2].map((row) => ({
-    name: `band-${String(row)}`,
-    at: [0, -5.5 - row * 4.6, 0],
-    shape: {
-      kind: "sphere",
-      size: [8.3 - row * 0.9 - row * row * 0.35, 1.25, 7.1 - row * 0.8 - row * row * 0.3],
-    },
-    color: FRUIT_FLY_COLORS.band,
-    outline: false,
-  }));
-}
+const ABDOMEN: Vec3 = [8, 11.5, 6.8];
+
+const BANDS = [-4, -9, -14].map((y, row) =>
+  abdomenBand(`band-${String(row)}`, ABDOMEN, y, FRUIT_FLY_COLORS.band, 1.5),
+);
 
 const LOOK: FlyLook = {
   thorax: FRUIT_FLY_COLORS.body,
@@ -41,9 +34,9 @@ const LOOK: FlyLook = {
   vein: FRUIT_FLY_COLORS.vein,
   belly: "#f7d79a",
   thoraxSize: [9, 9, 7],
-  abdomenSize: [8, 11.5, 6.8],
+  abdomenSize: ABDOMEN,
   legWidth: 0.9,
-  marks: bands(),
+  marks: BANDS,
 };
 
 function pose(input: FigureInput): FigurePose {

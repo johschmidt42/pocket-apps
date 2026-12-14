@@ -1546,6 +1546,49 @@ The last of the four new ants (the user's choice, 2026-12-07): the trap-jaw ant 
 - **The look:** the figure of the bombardier with olive covers, rust ribs and a dark red head, and a wide iron barrel at the tip of its back part that jumps back at the bang (`models/mortar.ts`). The bubbles and the rings are in `render/shells-view.ts`: the bubble is hot pink, as all enemy shots, and larger in the middle of its flight.
 - **The numbers:** 56 hit points (the bombardier has 48). The bot needs 14 to 15 seconds (against the bombardiers: 7 to 12) and loses up to 2 spots. A player who stands still loses in about 17 seconds.
 
+### The house fly (built on 2026-12-14)
+
+The first of the three flies for the picnic ("House Flies", "Stubenfliegen"; the choice `houseflies`, 8 flies). Its one idea: **it jumps aside from a stone.** The numbers are in `HOUSEFLY` in `src/content/flies.ts`, the logic in `src/sim/houseflies.ts`, the figure in `src/models/housefly.ts`.
+
+- **The real animal:** a house fly sees about four times as many pictures in a second as a human. For it, a swatter moves in slow motion, and it takes off in a tenth of a second.
+- **The flight:** it dashes (720 units per second) with sharp turns and hangs in the air for a moment between two dashes. After 3 to 5 dashes it lands and rubs its front legs for 1.5 to 2.4 seconds.
+- **The jump:** it sees a stone that comes to it within 250 units and jumps 125 units to the side in 0.11 second. Then it is out of breath for 1 second: it does not move and cannot jump. Its wings beat slowly, its legs hang, and drops of sweat fly off its head: this is the sign. The second stone hits.
+- **When it does not jump:** out of breath, while it rubs its legs, and in its own warning. The burning glass also hits it: it sees only things that fly. Thus the limit of the dodge is clear: one jump, then one second of rest.
+- **The attack:** it turns to Seven, buzzes and blinks for 0.6 second, then it dashes through his place (900 units per second) and leaves low to the side. At most 2 attack at the same time. The first build let them fly straight up after the dash: they hit Seven from below, and nobody could see it come.
+- **The toughness:** 16 hit points, two cherry stones. It must be weak, because each hit needs two shots.
+- **The balance** (the bot, amount 1, 12 games for each weapon): 15 seconds with the stones, 16 with the dandelion, 21 with the burning glass, with 0.3 to 0.6 lost spots. The hornets need 13 to 19 seconds. With the gas, the bot needs 42 seconds and loses 2 spots (at most 5 of 7): the gas reaches only near, and the flies dash away from there.
+
+### The fruit flies (built on 2026-12-14)
+
+The second fly ("Fruit Flies", "Fruchtfliegen"; the choice `fruitflies`, 60 flies). Its one idea: **the cloud is one living thing, and its shape tells the attack.** The numbers are in `FRUIT_FLY` in `src/content/flies.ts`. The cloud is in `src/sim/fly-swarms.ts`, one fly in `src/sim/fruitflies.ts`, the picture in `src/render/fruitflies-view.ts`.
+
+- **The real animal:** fruit flies smell a ripe fruit from far away and come in a cloud. Wild fruit flies have bright red eyes.
+- **At rest:** the cloud is a whirl or a long winding ribbon. It flies around Seven, not through him.
+- **The three attacks.** Each one takes about 1.1 seconds to make its shape (a pale pink glow), then it stands still and blinks for 0.6 second, then it strikes. It never makes the same attack two times in a row.
+  - **The arrow** gathers at the side of the field that is farther from Seven and follows his height. When it blinks, it does not follow him any more. It shoots across the field. The answer: fly up or down.
+  - **The ring** closes around Seven. One gap stays open, to the side with more room. Then it gets tight. The answer: out through the gap. Each shot fly makes the ring thinner, because the others share its room.
+  - **The wave** is a wall at the top edge on the side of Seven, with a curl at its open end. It sweeps down out of the field. The answer: go to the other side.
+- **The cloud lives:** each fly follows its place in the shape with its own speed and jumps out of the way of a stone. Thus the cloud opens around a shot and closes again.
+- **Many small targets:** a fly has 3 hit points. A stone flies on and takes up to 4 flies (`flimsy` in `enemy-kinds.ts`). A weapon hits a fly in a larger circle (14) than the body that hurts Seven (9).
+- **The pollen:** only each third fly carries pollen (`loaded`). Else one cloud would pay more than a wave of ants.
+- **The end:** when 9 flies or 22 % are left, they are frightened: a small whirl that trembles and does not attack. The last flies are no long hunt.
+- **The speed:** all flies are one mesh with one painted sheet (`InstancedMesh`), so a cloud is one draw call. A wave with more than 75 flies has two clouds, and only one attacks at a time. The mesh always draws one fly of size 0. Without it, the graphics card got ready at the first cloud, and one frame took 40 to 50 milliseconds.
+- **The balance:** 12 seconds with the stones, 18 with the dandelion, 13 with the burning glass, 12 with the gas. Only the gas loses spots (0.6), because the player must be near.
+
+### The greenbottle (built on 2026-12-14)
+
+The third fly ("Greenbottles", "Schmeißfliegen"; the choice `greenbottles`, 3 flies). Its one idea: **bomb runs.** The numbers are in `GREENBOTTLE` and `EGG_CLUSTER` in `src/content/flies.ts`, the logic in `src/sim/greenbottles.ts`, `src/sim/egg-clusters.ts` and `src/sim/egg-bursts.ts`, the figures in `src/models/greenbottle.ts` and `src/models/eggcluster.ts`.
+
+- **The real animal:** a greenbottle is often the first guest at a picnic. It lays its eggs on the food in clusters of up to 200.
+- **The run:** they dive in from the top, leave at a side and come back as a line of bombers, high over Seven (290 units per second). They turn outside of the field and come back from the other side.
+- **The carpet:** the flies of a line share the columns of one carpet. One column is over the place of Seven at the start of the run, and the columns are 215 units apart. The lane between two columns is always free. Before each drop, the back part opens and blinks for 0.5 second. While it is open, a hit hurts two times as much.
+- **The egg cluster** falls faster and faster and bursts on the ground. Three pieces fly up, so the lane beside stays free near the ground.
+- **The trick:** a cluster that a shot hits in the air bursts early. Its burst (115 units, 26 damage) hurts the flies near it and lights other clusters, but not Seven. The best shot hits a cluster directly under its fly.
+- **The toughness:** 96 hit points. At its death, it swells and bursts with a green splash and a wobble: funny, not disgusting.
+- **The balance:** 21 seconds with the stones, 31 with the dandelion (0.5 lost spots), 13 with the burning glass, 19 with the gas. The rose chafers need 18 and 21 seconds with the stones and the dandelion.
+
+**The grid of the enemies** has 17 columns on two rows since these three flies. With 14 columns, the grid had three rows, and the panel was too high for a window of 1280 × 720.
+
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)
 
 - For the demo, the setup screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes), "Caterpillars" (14, one after the other), "Earwigs" (6, 3 at each edge), "Rhino Beetles" (3 in a row; German "Nashornkäfer"), "Bombardiers" (4 in a row; German "Bombardierkäfer"), "Stink Bugs" (4; German "Stinkwanzen"), "Wasps" (one nest and 4 wasps; German "Wespen"), "Orb Weavers" (2 weavers with their webs and 12 ants behind them; German "Kreuzspinnen") and "All" (30 ants in 3 rows, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs and 1 beetle under the block, 2 bombardiers high over the squads). Version 6.0 had "Both" in place of "All". Since 16.0, each variant is an item next to its model kind: "Carpenter Ants" (16; "Rossameisen"), "Rose Chafers" (7; "Rosenkäfer") and "Hornets" (4; "Hornissen"). Since 17.0, "Processionaries" (2 chains of 14; "Prozessionsspinner") follows "Caterpillars". Since 18.0, "Fireflies" (16; "Glühwürmchen") follows "Mosquitoes": 15 items in 3 rows of 5. Since 19.0, "Malaria Mosquitoes" (16; "Malariamücken") follows "Mosquitoes", "Peacock Larvae" (12; "Pfauenraupen") follows "Caterpillars", and "Wasp Spiders" (2 spiders with 12 ants; "Wespenspinnen") follows "Orb Weavers": 18 items. With 4 rows of 5, the panel was 43 pixels too high for a window of 1280 × 720, and in 6 columns, some names were too long. Since 21.0, "Fire Ants" (40; "Feuerameisen") and "Leafcutter Ants" (32; "Blattschneiderameisen") follow "Carpenter Ants": 22 items. Since 22.0, "Mortar Beetles" (4; "Mörserkäfer") follows "Bombardiers": 23 items. Since 20.0, the enemies are a grid of icons only, 8 in a row (`iconsOnly` of `MenuChoice`): up to 24 items fit in 3 rows. The user wants the demo to show all enemies to try them out. The name of the chosen item shows next to the label, and the name of the item under the mouse or under the keyboard while it is there. The big figures at the sides of the panel show the chosen enemies. A screen reader reads the name of each item. The names have their full length again. "All" stays the known mix without the variants: the variants are for the harder waves of the campaign, and "All" keeps its balance and its speed in software WebGL.

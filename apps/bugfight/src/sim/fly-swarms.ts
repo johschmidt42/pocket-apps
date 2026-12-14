@@ -150,10 +150,11 @@ export function placeInShape(
       const { lagSeconds } = FRUIT_FLY.ribbon;
       const head = wayOf(group, swarm, swarm.clock);
       const own = wayOf(group, swarm, swarm.clock - fly.part * lagSeconds * RIBBON_HURRY);
+      // Across its way, the ribbon is wide: the flies lie beside each other.
       const wave = Math.sin(fly.part * 8 - time * 5) * 34 * Math.min(fly.part * 3, 1);
       return {
-        x: swarm.x + own.x - head.x + shakeX,
-        y: swarm.y + own.y - head.y + wave + aside * 20 + shakeY,
+        x: swarm.x + own.x - head.x + (fly.phase - 0.5) * 50 + shakeX,
+        y: swarm.y + own.y - head.y + wave + aside * 38 + shakeY,
       };
     }
     case "ball": {

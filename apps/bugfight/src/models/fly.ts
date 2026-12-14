@@ -47,6 +47,26 @@ export function abdomenMiddle(size: Vec3): number {
   return -size[1] * 0.72;
 }
 
+/** A band around the abdomen at the height `y` (behind its joint), a little larger than the abdomen there. */
+export function abdomenBand(
+  name: string,
+  size: Vec3,
+  y: number,
+  color: string,
+  width: number,
+  over = 0.35,
+): Part {
+  const along = (y - abdomenMiddle(size)) / size[1];
+  const part = Math.sqrt(Math.max(1 - along * along, 0.05));
+  return {
+    name,
+    at: [0, y, 0],
+    shape: { kind: "sphere", size: [size[0] * part + over, width, size[2] * part + over] },
+    color,
+    outline: false,
+  };
+}
+
 /** A leg with a knee and a foot. The angles are for the right side: a negative angle points out to the right. */
 function leg(look: FlyLook, name: string, at: Vec3, upper: number, knee: number, long = 1): Part {
   const thigh = 10 * long;

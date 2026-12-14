@@ -141,7 +141,7 @@ export const GREENBOTTLE = {
   hitPoints: 96,
   /** They come in from the top in a V: this far apart. */
   entryGapSeconds: 0.28,
-  entrySpeed: 430,
+  entrySpeed: 520,
   entryTurn: 2.6,
   /** A run: this fast, in a line with this gap, at these heights over the height of the group, one after the other. */
   runSpeed: 290,

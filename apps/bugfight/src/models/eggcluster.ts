@@ -32,7 +32,7 @@ export function eggParts(prefix: string, size = 1): Part[] {
     {
       name: `${prefix}core`,
       at: [0, 0, 5 * size],
-      shape: { kind: "sphere", size: [6 * size, 6.5 * size, 4 * size] },
+      shape: { kind: "sphere", size: [4.4 * size, 4.8 * size, 4 * size] },
       color: GLOW_PINK,
       surface: "flat",
     },

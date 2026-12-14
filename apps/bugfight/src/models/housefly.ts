@@ -45,6 +45,9 @@ function marks(): Part[] {
   ];
 }
 
+/** The figure is larger than its hit area: its eyes and its legs must be easy to see. */
+const SIZE = 1.2;
+
 /** The length of its death. */
 export const HOUSEFLY_DEATH_SECONDS = 0.85;
 
@@ -70,7 +73,7 @@ function rub(time: number): Pose {
     },
     // The legs reach forward, and the shins meet in front of the head. They slide along each other.
     bothSides("leg-front-right", legs(1), legs(-1)),
-    bothSides("shin-front-right", { turn: [0, 0, 0.35 + stroke * 0.12], grow: [1, 1.1, 1] }),
+    bothSides("shin-front-right", { turn: [0, 0, 0.35 + stroke * 0.12], grow: [1.3, 1.2, 1.3] }),
     bothSides("wing-right", { turn: [0, 0, wave(time, 0.9) * 0.03] }),
   );
 }
@@ -110,7 +113,7 @@ function winded(time: number, t: number): Pose {
     bothSides("leg-rear-right", { turn: [0, 0, -0.35] }),
     bothSides("sweat-right", {
       move: [drop * 7, drop * 7, 0],
-      grow: Math.sin(Math.PI * drop) * 1.25,
+      grow: Math.sin(Math.PI * drop) * 1.9,
     }),
   );
 }
@@ -158,7 +161,7 @@ function charge(time: number, t: number): Pose {
   );
 }
 
-function pose(input: FigureInput): FigurePose {
+function motionOf(input: FigureInput): FigurePose {
   const { time, motionTime: t } = input;
   switch (input.motion) {
     case "rub":
@@ -214,6 +217,11 @@ function pose(input: FigureInput): FigurePose {
     default:
       return { parts: flight(time), flash: 0 };
   }
+}
+
+function pose(input: FigureInput): FigurePose {
+  const { parts, flash } = motionOf(input);
+  return { parts: addPoses(parts, { torso: { grow: SIZE } }), flash };
 }
 
 export const housefly: Figure = {

@@ -1,5 +1,13 @@
 import { eggParts } from "./eggcluster.ts";
-import { abdomenMiddle, AWAKE, flight, flyRoot, wingsOpen, type FlyLook } from "./fly.ts";
+import {
+  abdomenBand,
+  abdomenMiddle,
+  AWAKE,
+  flight,
+  flyRoot,
+  wingsOpen,
+  type FlyLook,
+} from "./fly.ts";
 import type { Figure, FigureInput, FigurePose, Part } from "./model.ts";
 import {
   addPoses,
@@ -26,17 +34,6 @@ const MIDDLE = abdomenMiddle(ABDOMEN);
 
 /** The bomb bay: two flaps over the end of the back part, and the eggs between them. */
 function bay(): Part[] {
-  const band = (number: number, y: number): Part => {
-    const part = Math.sqrt(Math.max(1 - ((y - MIDDLE) / 17) ** 2, 0.05));
-    return {
-      name: `band-${String(number)}`,
-      at: [0, y, 0],
-      shape: { kind: "sphere", size: [15 * part + 0.35, 1.5, 12 * part + 0.35] },
-      color: DEEP,
-      shine: 0.9,
-      outline: false,
-    };
-  };
   const flap = (side: 1 | -1): Part => ({
     name: side === 1 ? "flap-right" : "flap-left",
     at: [side * 2, MIDDLE - 4, 1],
@@ -46,8 +43,9 @@ function bay(): Part[] {
     shine: 0.9,
   });
   return [
-    band(1, MIDDLE + 9),
-    band(2, MIDDLE + 3),
+    // They lie over the flaps: gold and deep green.
+    abdomenBand("band-1", ABDOMEN, MIDDLE + 10, GOLD, 1.5, 0.9),
+    abdomenBand("band-2", ABDOMEN, MIDDLE + 4.5, DEEP, 1.9, 0.9),
     {
       name: "bay-dark",
       at: [0, MIDDLE - 9, 5],
@@ -109,7 +107,7 @@ function heavyFlight(time: number): Pose {
   });
 }
 
-function pose(input: FigureInput): FigurePose {
+function motionOf(input: FigureInput): FigurePose {
   const { time, motionTime: t } = input;
   const part = openingOf(input);
   const base = addPoses(heavyFlight(time), open(part, time));
@@ -175,13 +173,21 @@ function pose(input: FigureInput): FigurePose {
             }),
           ),
         ),
-        flash: balloon > 1.3 ? 0.6 : 1 - ease(t / 0.15),
+        flash: balloon > 1.3 ? 0.25 : 1 - ease(t / 0.15),
       };
     }
     default:
       // "hover" and "bay": the bay itself comes from `open()`. Before the drop, it blinks.
-      return { parts: base, flash: part > 0.15 ? Math.max(wave(time, 6), 0) * 0.4 * part : 0 };
+      return { parts: base, flash: part > 0.15 ? Math.max(wave(time, 6), 0) * 0.28 * part : 0 };
   }
+}
+
+/** The figure is larger than its hit area: a fat bomber. */
+const SIZE = 1.18;
+
+function pose(input: FigureInput): FigurePose {
+  const { parts, flash } = motionOf(input);
+  return { parts: addPoses(parts, { torso: { grow: SIZE } }), flash };
 }
 
 export const greenbottle: Figure = {

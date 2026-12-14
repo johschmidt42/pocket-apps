@@ -19,7 +19,7 @@ const DIVE_TO = 60;
 /** It sways up and down on its run by this much. */
 const SWAY = 9;
 /** The first run starts this long after the start of the wave. */
-const FIRST_RUN_SECONDS = 3.6;
+const FIRST_RUN_SECONDS = 4.1;
 
 /** The height of a run of the fly at this place of the line. */
 function heightOf(group: GreenbottleGroup, slot: number, run: number): number {
@@ -154,6 +154,7 @@ export function moveGreenbottle(
       fly.lineTicks = Math.max(
         state.round.startTick +
           ticksOf(FIRST_RUN_SECONDS + (fly.slot * GREENBOTTLE.lineGap) / GREENBOTTLE.runSpeed) -
+          ticksOf(GREENBOTTLE.turnSeconds) -
           state.tick,
         0,
       );

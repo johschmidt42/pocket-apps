@@ -218,7 +218,9 @@ export function createFruitfliesView(): FruitfliesView {
   object.instanceMatrix.setUsage(DynamicDrawUsage);
   object.position.z = DEPTH;
   object.frustumCulled = false;
-  object.count = 0;
+  // With no fly, it draws one of size 0: the graphics card gets ready before the first cloud comes, not in the fight.
+  object.setMatrixAt(0, new Matrix4().makeScale(0, 0, 0));
+  object.count = 1;
 
   const matrix = new Matrix4();
   const size = new Vector3(1, 1, 1);
@@ -283,13 +285,13 @@ export function createFruitfliesView(): FruitfliesView {
         const wings = Math.floor(time * BEATS + enemy.phase * 8) % WINGS.length;
         show(at.x, at.y, angle, 1 - stretch * 0.5, 1 + stretch, { wings, ...look });
       }
+      if (count === 0) show(0, 0, 0, 0, 0, { wings: 0, glow: 0, flash: 0 });
       object.count = count;
       object.instanceMatrix.needsUpdate = true;
       flyData.needsUpdate = true;
     },
     reset() {
       dying = [];
-      object.count = 0;
     },
     dispose() {
       geometry.dispose();
