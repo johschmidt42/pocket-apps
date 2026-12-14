@@ -454,6 +454,65 @@ function paintBalsam(context: Context): void {
   context.restore();
 }
 
+/** A charge of the champagne cork: the cork with its golden cap, and bubbles of foam. */
+function paintCork(context: Context): void {
+  context.save();
+  context.translate(64, 64);
+  context.rotate(0.4);
+  const brown = context.createLinearGradient(-24, 0, 24, 0);
+  brown.addColorStop(0, "#f0c98c");
+  brown.addColorStop(1, "#b97d3d");
+  inked(
+    context,
+    () => {
+      context.beginPath();
+      context.moveTo(-21, -16);
+      context.bezierCurveTo(-21, -42, 21, -42, 21, -16);
+      context.bezierCurveTo(21, -7, 16, -4, 13, -2);
+      context.bezierCurveTo(15, 10, 18, 18, 19, 24);
+      context.bezierCurveTo(14, 34, -14, 34, -19, 24);
+      context.bezierCurveTo(-18, 18, -15, 10, -13, -2);
+      context.bezierCurveTo(-16, -4, -21, -7, -21, -16);
+      context.closePath();
+    },
+    brown,
+  );
+  context.fillStyle = "#f2c53d";
+  context.beginPath();
+  context.ellipse(0, -27, 15, 7, 0, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = "rgba(110, 66, 24, 0.75)";
+  context.lineWidth = 3;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(-12, -2);
+  context.quadraticCurveTo(0, 4, 12, -2);
+  for (const [x, y] of [
+    [-7, 11],
+    [5, 17],
+    [-2, 24],
+  ] as const) {
+    context.moveTo(x, y);
+    context.lineTo(x + 3, y);
+  }
+  context.stroke();
+  context.restore();
+  for (const [x, y, radius] of [
+    [38, 92, 9],
+    [55, 101, 6],
+    [29, 78, 5],
+  ] as const) {
+    inked(
+      context,
+      () => {
+        context.beginPath();
+        context.arc(x, y, radius, 0, Math.PI * 2);
+      },
+      "#fff6dc",
+    );
+  }
+}
+
 /** A charge of the special weapon of Seven. */
 function paintCharge(context: Context, special: SpecialWeapon): void {
   switch (special) {
@@ -468,6 +527,9 @@ function paintCharge(context: Context, special: SpecialWeapon): void {
       return;
     case "balsam":
       paintBalsam(context);
+      return;
+    case "cork":
+      paintCork(context);
       return;
   }
 }

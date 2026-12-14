@@ -11,6 +11,7 @@ import {
   NO_FORKS,
   BARREL_FORK,
   COATING_FORK,
+  TOP_FORK,
   DRUM_FORK,
   STONE_FORK,
   withWay,
@@ -131,6 +132,14 @@ export const LEVEL_IDS = [
   "black-water",
   "mosquito-workshop",
   "giant-mosquito",
+  "attachment-workshop",
+  "cellar-stairs",
+  "pantry",
+  "wine-cellar",
+  "coal-cellar",
+  "boiler-room",
+  "old-drain",
+  "old-vault",
 ] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
@@ -222,7 +231,9 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
  * leafcutter), "legs" (after the giant centipede) and "pincers" (just before the stag beetle). At the picnic: "drum" (the
  * fork of the drum on the lawn), "flies" (after the Lord of the Flies), "stilts" (after the harvestman) and "sting" (just
  * before the queen of the wasps). At the pond: "coating" (the fork of the coating, on a raft of bark), "wings" (after
- * the Emperor Dragonfly), "pebbles" (after the Master Builder) and "whine" (just before the giant mosquito).
+ * the Emperor Dragonfly), "pebbles" (after the Master Builder) and "whine" (just before the giant mosquito). In the cellar:
+ * "top" (the fork of the attachment, on the stairs), "clock" (after the Deathwatch), "head" (after the Cockroach King) and
+ * "iron" (just before the Iron Woodlouse).
  */
 export const WORKSHOP_GREETINGS = [
   "promise",
@@ -242,11 +253,22 @@ export const WORKSHOP_GREETINGS = [
   "wings",
   "pebbles",
   "whine",
+  "top",
+  "clock",
+  "head",
+  "iron",
 ] as const;
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
 /** The ids of the parts of the campaign. */
-export const PART_IDS = ["tutorial", "chapter1", "chapter2", "chapter3", "chapter4"] as const;
+export const PART_IDS = [
+  "tutorial",
+  "chapter1",
+  "chapter2",
+  "chapter3",
+  "chapter4",
+  "chapter5",
+] as const;
 export type PartId = (typeof PART_IDS)[number];
 
 /**
@@ -393,7 +415,7 @@ const CHAPTER_4_UPGRADES: Upgrades = { strength: 5, magazine: 4, blast: 3, charg
 /** The stock of a workshop of chapter 1. The silk bomb is for sale from its first workshop on (the user, 2026-12-13). */
 const STOCK_OF_CHAPTER_1: PlannedStock = {
   upgrades: CHAPTER_1_UPGRADES,
-  waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0 },
+  waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0 },
   specials: ["silk"],
   specialPlaces: 1,
   talismans: 2,
@@ -403,7 +425,7 @@ const STOCK_OF_CHAPTER_1: PlannedStock = {
 /** The stock of a workshop of chapter 2: one more step of each thing, and the second place for a special weapon. */
 const STOCK_OF_CHAPTER_2: PlannedStock = {
   upgrades: CHAPTER_2_UPGRADES,
-  waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0 },
+  waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0, top: 0 },
   specials: ["silk"],
   specialPlaces: 1,
   talismans: 2,
@@ -416,7 +438,7 @@ const STOCK_OF_CHAPTER_2: PlannedStock = {
  */
 export const STOCK_OF_CHAPTER_3: PlannedStock = {
   upgrades: CHAPTER_3_UPGRADES,
-  waySteps: { stones: 3, barrel: 2, drum: 1, coating: 0 },
+  waySteps: { stones: 3, barrel: 2, drum: 1, coating: 0, top: 0 },
   specials: ["silk", "berries"],
   specialPlaces: 1,
   talismans: 2,
@@ -430,12 +452,40 @@ export const STOCK_OF_CHAPTER_3: PlannedStock = {
  */
 export const STOCK_OF_CHAPTER_4: PlannedStock = {
   upgrades: CHAPTER_4_UPGRADES,
-  waySteps: { stones: 3, barrel: 3, drum: 2, coating: 1 },
+  waySteps: { stones: 3, barrel: 3, drum: 2, coating: 1, top: 0 },
   specials: ["silk", "berries", "balsam"],
   specialPlaces: 1,
   talismans: 2,
   talismanPlaces: 3,
 };
+
+/**
+ * The stocks of the four workshops of chapter 5 (2026-12-14). New: the attachment on the barrel, the last steps of the coating
+ * and the drum, and the champagne cork. The chapter sells its steps one workshop after the other: in each one, something is
+ * new. The strength and the magazine have no new step: the fire power 6 is the one of the whole chapter.
+ * - `fork`: the first level of the chapter, with the fork of the attachment (`TOP_FORK`).
+ * - `first`: after the first mini boss. The cork is new.
+ * - `second`: after the second mini boss. The step 2 of the attachment and the step 3 of the coating are new.
+ * - `third`: before the end boss. The step 3 of the attachment is new.
+ */
+const CHAPTER_5_FORK: PlannedStock = {
+  upgrades: CHAPTER_4_UPGRADES,
+  waySteps: { stones: 3, barrel: 3, drum: 3, coating: 2, top: 1 },
+  specials: ["silk", "berries", "balsam"],
+  specialPlaces: 1,
+  talismans: 2,
+  talismanPlaces: 3,
+};
+const CHAPTER_5_FIRST: PlannedStock = {
+  ...CHAPTER_5_FORK,
+  specials: ["silk", "berries", "balsam", "cork"],
+};
+export const STOCKS_OF_CHAPTER_5 = {
+  fork: CHAPTER_5_FORK,
+  first: CHAPTER_5_FIRST,
+  second: { ...CHAPTER_5_FIRST, waySteps: { stones: 3, barrel: 3, drum: 3, coating: 3, top: 2 } },
+  third: { ...CHAPTER_5_FIRST, waySteps: { stones: 3, barrel: 3, drum: 3, coating: 3, top: 3 } },
+} satisfies Record<string, PlannedStock>;
 
 /**
  * The tougher enemies of chapter 2 (the user, 2026-12-13: the ants, the rhinoceros beetles and the spiders died too fast
@@ -508,6 +558,25 @@ const CHAPTER_4_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   fruitfly: 1.3,
   harlequin: 1.25,
   cuckoowasp: 1.25,
+};
+
+/**
+ * The tougher enemies of chapter 5: Seven brings the fire power 6, the third step of two forks, his coating and a new
+ * attachment. The new guests of the cellar (from the woodlice to the silverfish) are not in the list: their own life is
+ * for this chapter.
+ */
+const CHAPTER_5_TOUGHER: Partial<Record<EnemyKindName, number>> = {
+  ant: 3.4,
+  fireant: 3.4,
+  leafcutter: 3.4,
+  carpenter: 3.1,
+  mosquito: 3,
+  anopheles: 2.4,
+  hoverfly: 1.8,
+  fruitfly: 1.8,
+  housefly: 1.4,
+  greenbottle: 1.4,
+  firefly: 2.5,
 };
 
 export const CAMPAIGN: CampaignPart[] = [
@@ -1508,6 +1577,195 @@ export const CAMPAIGN: CampaignPart[] = [
       },
       // The end boss of the chapter (the user's choice): the giant mosquito over the moon in the water.
       { id: "giant-mosquito", pollen: 140, kind: "boss", boss: "giantmosquito", form: "mirror" },
+    ],
+  },
+  {
+    // Chapter 5: the vaulted cellar (Claude's plan, 2026-12-14). The idea is light and dark: the lamps are a tool of the
+    // player. The way goes down, from the last daylight at the stairs to the old vault under the house. See "Chapter 5"
+    // in CAMPAIGN.md.
+    id: "chapter5",
+    scene: "cellar",
+    tougher: CHAPTER_5_TOUGHER,
+    levels: [
+      // The fifth fork, the first level of the chapter: an attachment on top of the barrel.
+      {
+        id: "attachment-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "barrel" },
+        stock: STOCKS_OF_CHAPTER_5.fork,
+        form: "stairs",
+        greeting: "top",
+        fork: TOP_FORK,
+      },
+      // The cellar stairs: the first lamps, and the woodlice, balls for a game of billiards.
+      {
+        id: "cellar-stairs",
+        pollen: 80,
+        kind: "waves",
+        form: "stairs",
+        waves: [
+          ["woodlice"],
+          ["hoverflies"],
+          ["woodlice", "ants"],
+          ["fruitflies", "leafcutters"],
+          ["woodlice"],
+        ],
+        moves: [
+          null,
+          { formation: "chevrons", entry: "cascade", motion: "ringwave" },
+          { entry: "sides", motion: "march" },
+          { entry: "curls", motion: "bounce" },
+          null,
+        ],
+        crawlers: [
+          { woodlice: "rack" },
+          null,
+          { woodlice: "caravans" },
+          null,
+          { woodlice: "break" },
+        ],
+        amount: 0.7,
+        onlyPrimary: false,
+      },
+      // The pantry: the moths in the light. A lamp that flares draws them into one place.
+      {
+        id: "pantry",
+        pollen: 80,
+        kind: "waves",
+        form: "pantry",
+        waves: [
+          ["mealmoths"],
+          ["leafcutters"],
+          ["mealmoths", "fruitflies"],
+          ["houseflies", "woodlice"],
+          ["mealmoths", "hoverflies"],
+        ],
+        moves: [
+          null,
+          { formation: "hourglass", entry: "zigzag", motion: "tide" },
+          null,
+          null,
+          { entry: "pincer", motion: "figure8" },
+        ],
+        crawlers: [null, null, null, { woodlice: "rows" }, null],
+        amount: 1.25,
+        onlyPrimary: false,
+      },
+      // The wine cellar: the cellar spiders on their long legs, and the silverfish in the joints of the floor.
+      {
+        id: "wine-cellar",
+        pollen: 80,
+        kind: "waves",
+        form: "wine",
+        waves: [
+          ["silverfish"],
+          ["mosquitoes"],
+          ["cellarspiders"],
+          ["silverfish", "mealmoths"],
+          ["cellarspiders", "silverfish"],
+        ],
+        amount: 1.15,
+        onlyPrimary: false,
+      },
+      // The coal cellar: the cockroaches run from the light.
+      {
+        id: "coal-cellar",
+        pollen: 80,
+        kind: "waves",
+        form: "coal",
+        waves: [
+          ["cockroaches"],
+          ["fireants"],
+          ["cockroaches", "ants"],
+          ["woodlice", "carpenters"],
+          ["cockroaches", "woodlice"],
+        ],
+        moves: [
+          null,
+          { formation: "squads", entry: "carousel", motion: "current" },
+          { entry: "snake", motion: "sweep" },
+          { entry: "rise", motion: "split" },
+          null,
+        ],
+        crawlers: [
+          { cockroaches: "joints" },
+          null,
+          { cockroaches: "sides" },
+          { woodlice: "rows" },
+          { cockroaches: "joints", woodlice: "caravans" },
+        ],
+        amount: 0.7,
+        onlyPrimary: false,
+      },
+      // The boiler: the millipedes on the warm pipes.
+      {
+        id: "boiler-room",
+        pollen: 80,
+        kind: "waves",
+        form: "boiler",
+        waves: [
+          ["millipedes"],
+          ["fireflies"],
+          ["millipedes", "mosquitoes"],
+          ["fireants", "cockroaches"],
+          ["millipedes", "fireflies"],
+        ],
+        moves: [null, null, null, { entry: "heart", motion: "dive" }, null],
+        crawlers: [null, null, null, { cockroaches: "sides" }, null],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // The old drain: all that likes it wet and dirty.
+      {
+        id: "old-drain",
+        pollen: 80,
+        kind: "waves",
+        form: "drain",
+        waves: [
+          ["silverfish", "anopheles"],
+          ["greenbottles"],
+          ["cellarspiders", "cockroaches"],
+          ["mosquitoes", "houseflies"],
+          ["millipedes", "silverfish"],
+        ],
+        crawlers: [null, null, { cockroaches: "sides" }, null, null],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // The old vault: the longest level, with nearly all guests of the chapter.
+      {
+        id: "old-vault",
+        pollen: 110,
+        kind: "waves",
+        form: "vault",
+        waves: [
+          ["mealmoths", "silverfish"],
+          ["ants"],
+          ["cellarspiders", "woodlice"],
+          ["millipedes", "fruitflies"],
+          ["cockroaches", "anopheles"],
+          ["mealmoths", "cellarspiders", "cockroaches"],
+        ],
+        moves: [
+          null,
+          { formation: "daisy", entry: "whirlpool", motion: "ripple" },
+          null,
+          null,
+          null,
+          null,
+        ],
+        crawlers: [
+          null,
+          null,
+          { woodlice: "rack" },
+          null,
+          { cockroaches: "joints" },
+          { cockroaches: "mixed" },
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
     ],
   },
 ];

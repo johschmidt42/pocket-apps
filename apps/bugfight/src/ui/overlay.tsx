@@ -4,7 +4,7 @@ import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 import { highestFirePower, isClosed, shownLevel } from "../content/campaign.ts";
 import { gearOf } from "../content/gear.ts";
-import { openForkIn, shopOf } from "../content/workshop.ts";
+import { openForkIn, priceFor, shopOf } from "../content/workshop.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { BoostTimers } from "./boost-timers.tsx";
@@ -16,7 +16,7 @@ import type { Game } from "../game/game.ts";
 import { DebugPanel } from "./debug-panel.tsx";
 import { CatalogScreen } from "./catalog-screen.tsx";
 import { CampaignScreen } from "./campaign-screen.tsx";
-import { baseOf, wayAt } from "../content/forks.ts";
+import { underOf, WAY_PRICE } from "../content/forks.ts";
 import { ForkScreen } from "./fork-screen.tsx";
 import { GearScreen } from "./gear-screen.tsx";
 import { EndScreen } from "./end-screen.tsx";
@@ -148,8 +148,6 @@ export function Overlay({
   /** The workshop that is open, or null. At a fork, the player chooses his way first. */
   const shop = info.screen === "workshop" && info.level?.kind === "workshop" ? info.level : null;
   const fork = shop === null ? null : openForkIn(shop, info.progress);
-  /** The fork whose way lies under the ways of this one: the coating comes on top of the stones. */
-  const under = fork === null ? null : baseOf(fork);
   return (
     <>
       {/* The boss first: its cry makes the field dark, but not the displays over it. */}
@@ -260,7 +258,8 @@ export function Overlay({
         <ForkScreen
           fork={fork}
           greeting={shop.greeting ?? "fork"}
-          under={under === null ? null : wayAt(info.progress.forks, under)}
+          under={underOf(fork, info.progress.forks)}
+          later={priceFor(info.progress, WAY_PRICE)}
           onTake={game.buy}
           onHover={game.hoverWorkbench}
         />

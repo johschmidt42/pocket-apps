@@ -17,7 +17,6 @@ import {
   withMoves,
   withPattern,
 } from "./waves.ts";
-import { WAVE_ITEMS } from "./rounds.ts";
 
 describe("the patterns of a block", () => {
   test("a wave of one block alone gets the pattern", () => {
@@ -106,11 +105,4 @@ describe("the patterns of a block", () => {
     expect(wet("pond").length).toBeGreaterThan(4);
     expect(patternsOn("pond").slice(0, POND_PATTERNS.length)).toEqual(POND_PATTERNS);
   });
-});
-
-// The rows had 14 items until chapter 3, then 18, and 21 with the enemies of the pond, with smaller icons each time
-// (`round-choice.tsx`): the rule is the same, two rows and no third one. The next chapter needs another way.
-test("all choices of the enemies fit in two rows of 21 on the setup screen: a third row makes the panel too high", () => {
-  // With the dice at the end.
-  expect(WAVE_ITEMS.length).toBeLessThanOrEqual(2 * 21);
 });

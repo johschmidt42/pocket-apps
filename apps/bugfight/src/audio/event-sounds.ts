@@ -28,6 +28,11 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The big pod of the touch-me-not opens, and its ripe pods burst one after the other.
   "balsam-burst": "balsamOpen",
   "pod-burst": "podBurst",
+  // The champagne cork: its pop (`soundFor()`), its bounces and its foam. Own sounds come with the chapter 5.
+  "cork-bounce": "corkBounce",
+  "cork-burst": "corkFoam",
+  // A stone comes back from the edge of the field (the rubber ring).
+  "rubber-bounce": "rubberBounce",
   "loot-collected": "pollen",
   // Each drop has its own sound (`DROP_SOUNDS` in `soundFor()`): this entry is only for the list.
   "drop-caught": "dropRush",
@@ -145,7 +150,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "water-splash": "raindropSplash",
   "water-ring": "raindropSplash",
   // The lamps of the cellar: the light flares up with a soft call of light.
-  "lamp-flare": "glowwormCall",
+  "lamp-flare": "lampFlare",
   // The hunters under the pond.
   "beetle-bubbles": "beetleBubbles",
   "beetle-leap": "beetleLeap",
@@ -161,6 +166,18 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "whirligig-dive": "whirligigDive",
   "strider-tap": "striderTap",
   spout: "spout",
+  // The cellar spider whirls, a stone flies off with a ping, its loops and its rope.
+  "whirl-start": "cellarSpiderWhirl",
+  "whirl-ping": "whirlPing",
+  "loop-throw": "lassoThrow",
+  "loop-land": "lassoLand",
+  "loop-shut": "lassoShut",
+  "rope-slap": "ropeSlap",
+  "rope-torn": "ropeTorn",
+  // The millipede rolls up, sprays and falls apart.
+  "millipede-roll": "millipedeRoll",
+  "millipede-spray": "millipedeSpray",
+  "millipede-falls": "millipedeFalls",
   // The dancers of the pond.
   "damselfly-dodge": "damselflyDodge",
   "mayfly-moult": "mayflyMoult",
@@ -178,6 +195,15 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "cockroach-bump": "roachBump",
   "mayfly-gather": "mayflyGather",
   "mayfly-ring": "mayflyRing",
+  // The meal moths: a flare draws many, a flock winds up, its line flies off.
+  "moth-lure": "mothLure",
+  "moth-gather": "mothGather",
+  "moth-line": "mothLine",
+  // The silverfish: the glitter in a lane, the rush, the flight from a light, the scales that fly.
+  "silverfish-glint": "silverGlint",
+  "silverfish-rush": "silverRush",
+  "silverfish-flee": "silverFlee",
+  "silverfish-scales": "silverScales",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
   // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
   "pan-rattle": "panRattle",
@@ -496,8 +522,12 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   waterscorpion: "shell",
   whirligig: "shell",
   strider: "spider",
+  cellarspider: "spider",
+  millipede: "shell",
   damselfly: "wasp",
   mayfly: "mosquito",
+  mealmoth: "soft",
+  silverfish: "shell",
   bottle: "shell",
   chaser: "wasp",
   mosquito: "mosquito",
@@ -557,6 +587,8 @@ function hitOf(kind: EnemyKindName): SoundName {
  */
 const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   carpenter: "deathCarpenter",
+  millipede: "millipedeBead",
+  cellarspider: "cellarSpiderDeath",
   cockroach: "deathRoach",
   woodlouse: "deathLouse",
   fireant: "deathFireant",
@@ -583,6 +615,9 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   // The dancers of the pond.
   damselfly: "deathDamselfly",
   mayfly: "deathMayfly",
+  // The folk of the cellar.
+  mealmoth: "deathMoth",
+  silverfish: "deathSilverfish",
   // The guests of the picnic.
   hoverfly: "deathHoverfly",
   housefly: "deathHousefly",
@@ -750,6 +785,7 @@ export function soundFor(event: SimEvent): SoundName {
   // A handful of snowberries and the pod of the touch-me-not fly without a bang.
   if (event.type === "special-fired" && event.kind === "berries") return "berryThrow";
   if (event.type === "special-fired" && event.kind === "balsam") return "balsamThrow";
+  if (event.type === "special-fired" && event.kind === "cork") return "corkShot";
   // One of the swatters is a rolled newspaper; two corks pop at the finish of the bottle run.
   if (event.type === "swat-slam" && event.tool === "paper") return "swatPaper";
   if (event.type === "bottle-pop" && event.party) return "corkParty";

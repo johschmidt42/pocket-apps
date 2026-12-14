@@ -245,6 +245,23 @@ export const SEED_SHOOTER = {
     splashSeconds: 2,
     more: [1.3, 1.9, 2.8],
   },
+  /**
+   * The attachments on the barrel (`SeedTop`, the fork of chapter 5). They go on top of the barrel, the stones, the coating
+   * and the drum, and replace none of them.
+   *
+   * The fan: each shot also throws a small stone to each side, `angle` (radians, 17 degrees) from straight up, with `damage` of the
+   * damage of a plain stone and `size` of its radius. A double barrel throws them one time for each shot, not for each
+   * stone. They have the coating, and the kind of the stones at its first step: a side stone flies through one enemy, or
+   * bursts into two splinters. They cost no round, thus the refill drum gets none of them back. They are never a blast stone
+   * of the finale drum and never a pearl.
+   */
+  fan: { angle: 0.3, damage: [0.3, 0.4, 0.5], size: 0.72 },
+  /**
+   * The crank: while Seven holds the fire, the gun gets faster, up to `faster` more shots per second after `seconds`. In a
+   * pause and while an empty drum fills again, the wheel runs down in `stopSeconds`. It does not stop at once: else the empty
+   * drum takes its gain away at each reload, and the fan is better in all levels and against all bosses (measured).
+   */
+  crank: { faster: [0.3, 0.45, 0.6], seconds: 1.5, stopSeconds: 3 },
 };
 
 /**
@@ -279,6 +296,13 @@ export type SeedBarrel = (typeof SEED_BARRELS)[number];
  */
 export const SEED_DRUMS = ["plain", "big", "fast", "refill", "finale"] as const;
 export type SeedDrum = (typeof SEED_DRUMS)[number];
+
+/**
+ * The attachment on the barrel (the fork of chapter 5): "none", "fan" (two small stones more to the sides: strong against
+ * enemies that stand far apart) or "crank" (the gun gets faster while it fires: strong against tough enemies and bosses).
+ */
+export const SEED_TOPS = ["none", "fan", "crank"] as const;
+export type SeedTop = (typeof SEED_TOPS)[number];
 
 /** The magazine of the "Kernspucker" with its drum: more stones, or a faster fill. */
 export function withDrum(spec: MagazineSpec, drum: SeedDrum): MagazineSpec {
@@ -391,9 +415,10 @@ export function lensOf(level: number): { damage: number; halfWidth: number; focu
 
 /**
  * The special weapons. The player chooses one of them on the setup screen: the chestnut rocket, the silk bomb, the
- * snowberries or the touch-me-not. Seven fires it with the right mouse button (or the key F). He has only a few charges.
+ * snowberries, the touch-me-not or the champagne cork. Seven fires it with the right mouse button (or the key F). He has
+ * only a few charges.
  */
-export const SPECIAL_WEAPONS = ["rocket", "silk", "berries", "balsam"] as const;
+export const SPECIAL_WEAPONS = ["rocket", "silk", "berries", "balsam", "cork"] as const;
 export type SpecialWeapon = (typeof SPECIAL_WEAPONS)[number];
 /** The special weapon of a new game: the chestnut rocket. */
 export const DEFAULT_SPECIAL: SpecialWeapon = "rocket";
@@ -401,7 +426,8 @@ export const DEFAULT_SPECIAL: SpecialWeapon = "rocket";
 /**
  * What all special weapons share. The upgrades of the workshop make them stronger (`content/upgrades.ts`): each step of
  * "blast" makes the circle of the burst `blast.radius` larger and its effect `blast.power` stronger (the damage of the
- * rocket, the snowberries and the touch-me-not, the time in the cocoon of the silk bomb). Each step of "charges" gives one more charge.
+ * rocket, the snowberries, the touch-me-not and the cork, the time in the cocoon of the
+ * silk bomb). Each step of "charges" gives one more charge.
  */
 export const SPECIAL = {
   /** The charges at the start of a level, without upgrades. */
@@ -531,12 +557,39 @@ export const TOUCH_ME_NOT = {
   chainSeconds: 0.11,
 };
 
+/**
+ * The champagne cork ("Sektkorken", from chapter 5 on). A cork flies out of a bottle with up to 40 km/h: the gas in the
+ * wine has three times the pressure of a car tire. It pops off with a bang and foam, and then it is a pinball: it bounces
+ * off each enemy that it hits and off the edges of the field. After a bounce, it seeks the next enemy. Its own use: single
+ * enemies all over the field, also behind each other.
+ */
+export const CHAMPAGNE_CORK = {
+  speed: 1150,
+  /** The radius of the cork: it bounces when it touches the body of an enemy. */
+  radius: 17,
+  /** The hits on enemies, each with this damage. After the last one, or at the end of its time, it bursts. */
+  bounces: 8,
+  damage: 18,
+  seconds: 3.6,
+  /**
+   * After a bounce, it seeks the nearest enemy in `reach`. One nearer than `least` counts only without another one: the
+   * cork flies in long lines that the eye can follow.
+   */
+  seek: { reach: 620, least: 130 },
+  /** The foam of a bounce destroys the enemy shots in this radius. */
+  foamRadius: 70,
+  /** The burst of foam at its end: its radius, and its damage (the same in the whole circle). */
+  blastRadius: 120,
+  blastDamage: 22,
+};
+
 /** The game holds for this time at the burst of each special weapon: only the rocket does. */
 export const SPECIAL_HIT_STOP_SECONDS: Record<SpecialWeapon, number | null> = {
   rocket: 0.06,
   silk: null,
   berries: null,
   balsam: null,
+  cork: null,
 };
 
 /**

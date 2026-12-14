@@ -13,7 +13,7 @@ const partsOf = (steps: { part: string | null }[]) => steps.map(({ part }) => pa
 
 describe("the overview of all that the mechanic sells", () => {
   test("each step of an upgrade stands in the first chapter that sells it", () => {
-    expect(CATALOG_PARTS).toEqual(["chapter1", "chapter2", "chapter3", "chapter4"]);
+    expect(CATALOG_PARTS).toEqual(["chapter1", "chapter2", "chapter3", "chapter4", "chapter5"]);
     expect(partsOf(stepsOfUpgrade("strength"))).toEqual([
       "chapter1",
       "chapter1",
@@ -35,7 +35,7 @@ describe("the overview of all that the mechanic sells", () => {
     ]);
     expect(stepsOfWay("split", { pierce: 2 })[0]).toMatchObject({ price: 250 });
     expect(stepsOfWay("pierce", { pierce: 2 })[0]).toMatchObject({ price: 0 });
-    expect(partsOf(stepsOfWay("chili", {}))).toEqual(["chapter4", null, null]);
+    expect(partsOf(stepsOfWay("chili", {}))).toEqual(["chapter4", "chapter5", "chapter5"]);
   });
 
   test("the rocket is there from the start; the other special weapons and the talismans come later", () => {
@@ -43,6 +43,7 @@ describe("the overview of all that the mechanic sells", () => {
     expect(stepsOfSpecial("silk")).toEqual([{ step: 1, price: 90, part: "chapter1" }]);
     expect(stepsOfSpecial("berries")).toEqual([{ step: 1, price: 120, part: "chapter3" }]);
     expect(stepsOfSpecial("balsam")).toEqual([{ step: 1, price: 120, part: "chapter4" }]);
+    expect(stepsOfSpecial("cork")).toEqual([{ step: 1, price: 130, part: "chapter5" }]);
     expect(firstTalismans()).toBe("chapter1");
     expect(firstLoop()).toBe("chapter3");
   });

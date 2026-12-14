@@ -1,3 +1,4 @@
+import { VaultSign } from "./vault-sign.tsx";
 import { FrogSign } from "./frog-sign.tsx";
 import { StormSign } from "./storm-sign.tsx";
 import { PearlSign } from "./pearl-sign.tsx";
@@ -1464,6 +1465,171 @@ const damselfly = (
   </>
 );
 
+/** The cellar spider from above: eight long thin legs with dark knees around a tiny pale body. */
+const cellarspider = (
+  <>
+    {both(
+      <>
+        {limb("M18 15 L10.5 8 L13 1.5", "#cdb48c", 1.3)}
+        {limb("M17 17 L7 12 L1.8 6", "#cdb48c", 1.3)}
+        {limb("M17 20 L6.5 24 L1.8 31.5", "#cdb48c", 1.3)}
+        {limb("M18 22 L11 30 L12.5 38.5", "#cdb48c", 1.3)}
+        <circle cx="10.5" cy="8" r="1.6" fill="#3a2430" />
+        <circle cx="7" cy="12" r="1.6" fill="#3a2430" />
+        <circle cx="6.5" cy="24" r="1.6" fill="#3a2430" />
+        <circle cx="11" cy="30" r="1.6" fill="#3a2430" />
+      </>,
+    )}
+    <ellipse
+      cx="20"
+      cy="24.5"
+      rx="4.2"
+      ry="6.6"
+      fill="#c8b596"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    <path d="M18.4 22.5 H21.6 M18.6 26 H21.4" stroke="#7d6450" strokeWidth="1.3" />
+    <circle cx="20" cy="15.5" r="5" fill="#d9c7a6" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(<>{eye(17.4, 13.8, 2.7)}</>)}
+  </>
+);
+
+/** The millipede from above, rolled up: round black beads with pale rings, its small legs at the rim, its head inside. */
+const millipede = (
+  <>
+    <circle
+      cx="20"
+      cy="20"
+      r="15.4"
+      fill="none"
+      stroke="#f4e3c2"
+      strokeWidth="6"
+      strokeDasharray="1.2 2.1"
+    />
+    <path
+      d="M31 35 C38 30 38.5 14 29.5 7.5 C19 0 4.5 7 4.8 20.5 C5 31 16 36.5 24 32.5 C31.5 28.5 31 18 24 15.5"
+      fill="none"
+      stroke={OUTLINE}
+      strokeWidth="9.4"
+      strokeLinecap="round"
+    />
+    <path
+      d="M31 35 C38 30 38.5 14 29.5 7.5 C19 0 4.5 7 4.8 20.5 C5 31 16 36.5 24 32.5 C31.5 28.5 31 18 24 15.5"
+      fill="none"
+      stroke="#57447a"
+      strokeWidth="6.6"
+      strokeLinecap="round"
+    />
+    <path
+      d="M31 35 C38 30 38.5 14 29.5 7.5 C19 0 4.5 7 4.8 20.5 C5 31 16 36.5 24 32.5 C31.5 28.5 31 18 24 15.5"
+      fill="none"
+      stroke="#f0dcae"
+      strokeWidth="6.6"
+      strokeDasharray="1.5 4.2"
+    />
+    <circle cx="20" cy="18" r="6.4" fill="#3b2c4d" stroke={OUTLINE} strokeWidth="1.6" />
+    {eye(17.4, 17.4, 2.6)}
+    {eye(22.4, 16.4, 2.6)}
+  </>
+);
+/** The meal moth from above: wings of silver and copper, feathered antennas and big eyes. */
+const mealmoth = (
+  <>
+    {both(
+      <>
+        <path
+          d="M17.5 8.5 C15 4.5 12 2.6 9 2.4 M15.6 5.9 L15.4 2.6 M13.4 4 L12.4 1.2 M14.6 5 L11.4 5.6"
+          fill="none"
+          stroke="#7a4a35"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+        />
+        <path
+          d="M17 22 C11 22 6 27 8.5 31.5 C12 34.5 17 30 18 26 Z"
+          fill="#b9bac8"
+          stroke={OUTLINE}
+          strokeWidth="1.4"
+        />
+        <path
+          d="M17 14 C12 9.5 4 10.5 1.8 15 C1 21 5 26 9 26 C13.5 25.5 16.5 22.5 17.5 19.5 Z"
+          fill="#a8623d"
+          stroke={OUTLINE}
+          strokeWidth="1.6"
+        />
+        <path
+          d="M17 14.6 C14.5 12.6 12.4 12 10.6 12 L9.6 24.8 C13.5 24 16.4 22 17.4 19.3 Z"
+          fill="#d3d6df"
+        />
+        <path d="M10.6 12 C8.6 16 8.4 20.6 9.6 25" fill="none" stroke="#4c2724" strokeWidth="1.7" />
+        <path d="M5.4 12.4 C4 16 4.4 21 6.4 24.2" fill="none" stroke="#5d2f2b" strokeWidth="1.3" />
+      </>,
+    )}
+    <ellipse cx="20" cy="27" rx="4" ry="8.4" fill="#c9b7a1" stroke={OUTLINE} strokeWidth="1.6" />
+    <path d="M16.8 26.5 H23.2 M17.2 30 H22.8" stroke="#b3a291" strokeWidth="1.3" />
+    <ellipse
+      cx="20"
+      cy="17.6"
+      rx="5.4"
+      ry="5.6"
+      fill="#e6ddce"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    <ellipse cx="20" cy="11" rx="4.8" ry="4" fill="#e6ddce" stroke={OUTLINE} strokeWidth="1.5" />
+    {both(<>{eye(16.2, 9.8, 2.9)}</>)}
+  </>
+);
+
+/** The silverfish from above: a drop of silver with two feelers and three threads at its tail. */
+const silverfish = (
+  <>
+    <path
+      d="M20 29 L20 39.4 M20 29 C18 33.5 15.5 36 12.6 38 M20 29 C22 33.5 24.5 36 27.4 38"
+      fill="none"
+      stroke={OUTLINE}
+      strokeWidth="2.8"
+      strokeLinecap="round"
+    />
+    <path
+      d="M20 29 L20 39 M20 29 C18 33.5 15.5 36 12.8 37.8 M20 29 C22 33.5 24.5 36 27.2 37.8"
+      fill="none"
+      stroke="#b9c4d6"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    />
+    {both(
+      <path
+        d="M17.6 6.5 C16 3 12 1.4 7 2.4 M14.8 12 L11 10.6 M14.2 16 L10 16.4 M15 20 L11.4 22.4"
+        fill="none"
+        stroke="#8d99b0"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />,
+    )}
+    <path
+      d="M20 4.5 C25.6 4.5 27 9 27 14 C27 20.5 23.6 26.5 20 33 C16.4 26.5 13 20.5 13 14 C13 9 14.4 4.5 20 4.5 Z"
+      fill="#cfd9e6"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+    />
+    <path
+      d="M13.6 13 C16 16 24 16 26.4 13 M14.4 18 C17 20.6 23 20.6 25.6 18 M16 23 C18 25 22 25 24 23 M18 27.6 C19 28.6 21 28.6 22 27.6"
+      fill="none"
+      stroke="#7f8fa8"
+      strokeWidth="1.5"
+    />
+    <path
+      d="M17 9.6 C16.2 12 16.6 17 18 21"
+      fill="none"
+      stroke="#ffffff"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    {both(<>{eye(16.4, 7.8, 2.1)}</>)}
+  </>
+);
+
 /** The mayfly from above: large pale wings and three long threads at its tail. */
 const mayfly = (
   <>
@@ -1616,6 +1782,10 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   mayflies: mayfly,
   woodlice: woodlouse,
   cockroaches: cockroach,
+  cellarspiders: cellarspider,
+  millipedes: millipede,
+  mealmoths: mealmoth,
+  silverfish,
   all,
 };
 
@@ -1869,6 +2039,13 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "day-dance": mayfly,
   "water-pearl": <PearlSign />,
   "black-water": anopheles,
+  "cellar-stairs": woodlouse,
+  pantry: mealmoth,
+  "wine-cellar": cellarspider,
+  "coal-cellar": cockroach,
+  "boiler-room": millipede,
+  "old-drain": silverfish,
+  "old-vault": <VaultSign />,
 };
 
 /**

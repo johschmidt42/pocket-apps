@@ -13,6 +13,7 @@ import {
   type SeedCoat,
   type SeedCore,
   type SeedDrum,
+  type SeedTop,
   type SpecialWeapon,
   type WeaponName,
 } from "../content/weapons.ts";
@@ -134,6 +135,14 @@ export type Player = {
   /** The drum of the "Kernspucker" (`SEED_DRUMS`) and the step of its way. Its magazine: `magazineOfPlayer()`. */
   drum: SeedDrum;
   drumStep: number;
+  /**
+   * The attachment on the barrel (`SEED_TOPS`) and the step of its way: none, a fan or a crank (`sim/attachment.ts`). `crank`
+   * is the speed of the crank, from 0 to 1. `crankRest`: the part of a tick that the next shot waits longer.
+   */
+  top: SeedTop;
+  topStep: number;
+  crank: number;
+  crankRest: number;
   /** The stones in the refill drum that came back and are fresh: they hit harder, and fly out first. */
   freshStones: number;
   /**
@@ -180,7 +189,7 @@ export type Maple = { angle: number; restTicks: number };
 export type SpareSpecial = { kind: SpecialWeapon; charges: number };
 
 /**
- * A chestnut rocket, a silk bomb, a snowberry or a pod of the touch-me-not in its flight. The rocket flies straight up and
+ * A chestnut rocket, a silk bomb, a snowberry, a pod of the touch-me-not or a champagne cork in its flight. The rocket flies straight up and
  * gets faster. The silk bomb and the pod fly forward in an arc, in a fixed time. The snowberries of one handful fly out in a fan.
  */
 export type SpecialShot = {
@@ -197,7 +206,15 @@ export type SpecialShot = {
   age: number;
   /** Only for a berry of a handful of snowberries. */
   handful?: Handful;
+  /** Only for a champagne cork. */
+  cork?: Cork;
 };
+
+/**
+ * A champagne cork that bounces (`sim/cork.ts`): its speed to the side, the hits that are `left`, and the id of the enemy that it
+ * hit at last (null after a bounce off an edge): it does not hit this one two times in a row.
+ */
+export type Cork = { speedX: number; left: number; last: number | null };
 
 /**
  * A berry of a handful: its speed to the side, the age at which it pops by itself, and the ids of the enemies that the
@@ -376,6 +393,13 @@ export type Seed = {
   glow?: { kind: "ember"; heat: number } | { kind: "fresh" };
   /** Optional. True for a river pearl (a talisman): it is larger, it shines, and it hits harder. */
   pearl?: true;
+  /**
+   * Optional. True for a small stone of the fan, and for its splinters: it cost no round, thus the refill drum gets none back,
+   * and its kind works as at the first step.
+   */
+  side?: boolean;
+  /** Optional. True after the rubber ring (a talisman) sent it back from the edge of the field. */
+  back?: boolean;
 };
 
 /** What all enemies have. */
@@ -3478,6 +3502,112 @@ export type Whirl = {
   aim: number;
 };
 
+/** A meal moth: one of the moths of a flock (`MothFlock`). See `MEAL_MOTH` in `content/lightfolk.ts`. */
+export type Mealmoth = EnemyBase & {
+  kind: "mealmoth";
+  /**
+   * - "waiting": out of the field, before its start. - "circling": around the light of its flock, or on its way to it.
+   * - "lured": a flare draws it into its light; dazzled, it does not hurt. - "lining": its flock winds up tight (the
+   *   warning). - "diving": on the winding line through the place of Seven.
+   */
+  state: "waiting" | "circling" | "lured" | "lining" | "diving";
+  /** The number of its flock, and its place in the order of the flock: the first one leads the line. */
+  flock: number;
+  place: number;
+  /** Two numbers from 0 to 1 that never change: its own flutter, and its own ring around the light. */
+  phase: number;
+  depth: number;
+  /** Its place without its flutter, its speed there, and the size of its flutter now. */
+  baseX: number;
+  baseY: number;
+  speedX: number;
+  speedY: number;
+  flit: number;
+  /** The light that draws it: the id of a lamp, or -1 and less for the leader of a flock (`lightOf()`). Null: none. */
+  lure: number | null;
+  /** The ticks in which it is dizzy after a flare, and in which no flare draws it. */
+  dizzyTicks: number;
+  fullTicks: number;
+  /** True for the leader in a place without lamps: it has the moon in its eyes. */
+  moon: boolean;
+  /** The start and the direction of its line. */
+  lineX: number;
+  lineY: number;
+  wayX: number;
+  wayY: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** A flock of meal moths: the light that it circles now, and its attack. */
+export type MothFlock = {
+  number: number;
+  /** The id of its lamp. Null in a place without lamps: there, its leader is the light. */
+  lamp: number | null;
+  /** The place of its light. */
+  x: number;
+  y: number;
+  /** The moths circle to the left (1) or to the right (-1). */
+  spin: Side;
+  phase: "roaming" | "gathering" | "diving";
+  ticks: number;
+  /** The moon in the eyes of its leader: the ticks of its flare and of its rest. */
+  flareTicks: number;
+  restTicks: number;
+};
+
+/** A puff of dust of the meal moths. `age` in ticks. */
+export type MothDust = { id: number; x: number; y: number; age: number };
+
+/** A silverfish: one of the fish of a shoal (`Shoal`). See `SILVERFISH` in `content/lightfolk.ts`. */
+export type Silverfish = EnemyBase & {
+  kind: "silverfish";
+  /** "waiting": out of the field, before its start. "swimming": on the way of its shoal. */
+  state: "waiting" | "swimming";
+  shoal: number;
+  /** Its way behind the head of its shoal, and its place on the way of the shoal (as `crawled`). */
+  behind: number;
+  at: number;
+  /** A number from 0 to 1 that never changes: its own wriggle. */
+  phase: number;
+  /** True after it lost its silver scales: it is dull, and its shoal is slower. */
+  dull: boolean;
+  aimX: number;
+  aimY: number;
+};
+
+/** A column (x) or a row (y, on the ground) of the net of joints, with the direction of a rush on it. */
+export type JointLane = { axis: "x" | "y"; at: number; sign: Side };
+
+/**
+ * A shoal of silverfish. Its head runs on the net of joints and draws its way (`trail`); each fish is on this way, `behind`
+ * the head. All places of a shoal are on the ground: the net goes down with it (`attacks.silverfish.drift`).
+ */
+export type Shoal = {
+  number: number;
+  /**
+   * - "hidden": out of the field. - "roaming": through the upper rows. - "warning": it stops, and its lane glitters.
+   * - "rushing": straight on its lane. - "fleeing": away from a light.
+   */
+  state: "hidden" | "roaming" | "warning" | "rushing" | "fleeing";
+  ticks: number;
+  /** The length of this state in ticks: out of the field, the warning, and the least time of its roaming. */
+  lastTicks: number;
+  /** The way of the head, from its oldest point to its newest, and the points that are next. */
+  trail: TrailPoint[];
+  ahead: Point[];
+  crawled: number;
+  /** The next crossing in front of its head (column, row), and the direction of the head. */
+  column: number;
+  row: number;
+  dirX: number;
+  dirY: number;
+  /** The lane of its rush. */
+  lane: JointLane | null;
+  /** The number of its rushes so far. */
+  rushes: number;
+};
+
 /** A damselfly: it steps aside from two stones, then it is out of breath. See `DAMSELFLY` in `content/dancers.ts`. */
 export type Damselfly = EnemyBase & {
   kind: "damselfly";
@@ -3700,6 +3830,111 @@ export type Spout = {
   ticks: number;
   /** 1, or larger at the place where all rings of a concert meet: that one throws drops. */
   size: number;
+};
+
+/** A cellar spider: it hangs in its loose web and whirls when a stone hits it. See `CELLAR_SPIDER` in `content/longlegs.ts`. */
+export type CellarSpider = EnemyBase & {
+  kind: "cellarspider";
+  /**
+   * - "waiting": over the vault, before its start. - "lowering": it comes down on its thread. - "hanging": in its web.
+   * - "striding": on its long legs to its next place, or to its post for the rope. - "whirling": its body whirls: stones fly
+   * off. - "dizzy": it hangs still, and a hit counts more. - "winding": it whirls a loop of silk over its head (the warning).
+   * - "roping": it holds one end of the rope.
+   */
+  state:
+    "waiting" | "lowering" | "hanging" | "striding" | "whirling" | "dizzy" | "winding" | "roping";
+  fromX: number;
+  fromY: number;
+  goalX: number;
+  goalY: number;
+  /** The middle of its web, and the ticks since it spun it. */
+  webX: number;
+  webY: number;
+  webTicks: number;
+  /** The ticks that this state lasts (hanging). */
+  lastTicks: number;
+  /** A weapon touched it in this tick: its next hit makes it whirl. A burst or a fire does not. */
+  touched: boolean;
+  /** It whirls to the left (1) or to the right (-1). */
+  spin: Side;
+  aimX: number;
+  aimY: number;
+};
+
+/** A loop of silk of a cellar spider: it flies to its place, lies there open, and closes. */
+export type SilkLoop = {
+  /** The spider that holds its thread. */
+  owner: number;
+  fromX: number;
+  fromY: number;
+  x: number;
+  y: number;
+  /** How far its flight bends to the side. */
+  bend: number;
+  /** The ticks since it left the spider. */
+  ticks: number;
+  /** Its spider lost the thread: the loop falls apart since this number of ticks. Null: it holds. */
+  slackTicks: number | null;
+};
+
+/** The skipping rope of two cellar spiders. */
+export type SilkRope = {
+  left: number;
+  right: number;
+  /** "walking": both go to their posts. "stretching": the thread flies over and trembles. "swinging". "falling": it tore. */
+  phase: "walking" | "stretching" | "swinging" | "falling";
+  ticks: number;
+  /** The turn of the rope in radians: 0 is on the floor, half a turn is high over Seven. */
+  turn: number;
+  /** The height of both ends in the field. */
+  y: number;
+};
+
+/** A segment of a millipede, or its head. See `MILLIPEDE` in `content/longlegs.ts`. */
+export type Millipede = EnemyBase & {
+  kind: "millipede";
+  /**
+   * - "waiting": out of the field. - "crawling". - "curled": in the spiral. - "bursting": its head is dead, and it breaks
+   * after `lastTicks`.
+   */
+  state: "waiting" | "crawling" | "curled" | "bursting";
+  /** The number of its animal, from 0. */
+  body: number;
+  head: boolean;
+  /** Its way behind the head. */
+  behind: number;
+  lastTicks: number;
+  /** Only while it is curled: the middle of its spiral. The stones that fly at it pass over the outer turns. */
+  middleX: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** A whole millipede: the way of its head, and its spiral. The segments read their places from it. */
+export type MillipedeBody = {
+  id: number;
+  /** The way of the head, as the trail of a chain (`Chain`). */
+  trail: TrailPoint[];
+  crawled: number;
+  heading: number;
+  /** The row of its way, the direction to the next row, and the side to which it crawls. */
+  row: number;
+  down: Side;
+  side: Side;
+  /** "crawling", or a step of the spiral: it rolls up, it swells and sprays, and it unrolls. */
+  mode: "crawling" | "rolling" | "spraying" | "unrolling";
+  modeTicks: number;
+  /** The ticks since its last spiral. */
+  calmTicks: number;
+  /** The segments and the part of the life of its head that it lost since then. */
+  lostSegments: number;
+  lostHead: number;
+  /** The length of its body that is in the spiral, from the head on. */
+  wound: number;
+  /** The middle of the spiral lies on this side of its way: to the left (1) or to the right (-1). */
+  curl: Side;
+  /** The turn of the spiral while it sprays, in radians. */
+  turn: number;
 };
 
 /** A cloud of fruit flies: it moves as one living thing. Its shape tells its attack. */
@@ -4107,6 +4342,10 @@ export type Enemy =
   | Mayfly
   | Woodlouse
   | Cockroach
+  | CellarSpider
+  | Millipede
+  | Mealmoth
+  | Silverfish
   | Weaver
   | Argiope
   | Mother
@@ -4247,6 +4486,24 @@ export type Attacks = {
   woodlouse: { ticks: number; chain: number; chainTicks: number; chains: number };
   /** After `ticks`, the next cockroaches rush at Seven. */
   cockroach: Countdown;
+  /**
+   * The cellar spiders: the ticks until the next lasso and until the next rope, the number of the throws, the loops of silk
+   * and the rope now, and the place of Seven in the last tick with his way in a tick.
+   */
+  cellarspider: {
+    ticks: number;
+    ropeTicks: number;
+    throws: number;
+    loops: SilkLoop[];
+    rope: SilkRope | null;
+    seven: { x: number; y: number; paceX: number; paceY: number };
+  };
+  /** The whole millipedes: each one moves its segments. */
+  millipede: { bodies: MillipedeBody[] };
+  /** After `ticks`, the next flock of meal moths attacks. The flocks, the dust behind their lines, and its next id. */
+  mealmoth: { ticks: number; flocks: MothFlock[]; dust: MothDust[]; nextDust: number };
+  /** After `ticks`, the next shoal of silverfish rushes. `drift`: how far the ground went down. */
+  silverfish: { ticks: number; drift: number; shoals: Shoal[] };
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
   /** After `ticks`, the next wasp spider can bite. */
@@ -4671,6 +4928,10 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       barrelStep: 1,
       drum: "plain",
       drumStep: 1,
+      top: "none",
+      topStep: 1,
+      crank: 0,
+      crankRest: 0,
       freshStones: 0,
       onlyPrimary: false,
       hasGas: true,

@@ -38,6 +38,12 @@ describe("the lamps of the cellar", () => {
     expect(lightAt(state, 0, 0)).toBe(1);
   });
 
+  it("hangs the lamps of each place of the flight at other places", () => {
+    const flights = CELLAR_FORMS.filter((form) => CELLAR_LAMPS[form].places === null);
+    const rows = flights.map((form) => firstLamps(CELLAR_LAMPS[form]).map(({ x }) => x));
+    expect(new Set(rows.map((row) => row.join())).size).toBe(flights.length);
+  });
+
   it("always has some lamps over the floor in a flight, at most 8, and they come down with the ground", () => {
     const state = flight();
     moveLamps(state);

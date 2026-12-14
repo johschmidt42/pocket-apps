@@ -21,6 +21,10 @@ import { createCrawlersView } from "./crawlers-view.ts";
 import { createStridersView } from "./striders-view.ts";
 import { createDamselflyMarksView } from "./damselfly-marks-view.ts";
 import { createMayfliesView } from "./mayflies-view.ts";
+import { createCellarSpidersView } from "./cellarspiders-view.ts";
+import { createMillipedesView } from "./millipedes-view.ts";
+import { createMealmothsView } from "./mealmoths-view.ts";
+import { createSilverfishView } from "./silverfish-view.ts";
 import { createBurnsView } from "./burns-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
 import { createEffects } from "./effects.ts";
@@ -256,6 +260,8 @@ const SCENE_ORDER = [
   "damselflyMarks",
   "mayflyWater",
   "crawlerFloor",
+  "cellarSpiderFloor",
+  "silverfishFloor",
   "resin",
   "leapMark",
   "bossMarks",
@@ -269,9 +275,12 @@ const SCENE_ORDER = [
   "roachKingThings",
   "roachKingFeelers",
   "dragonflyMarks",
+  "millipedes",
   "enemies",
   "fruitflies",
   "whirligigs",
+  "silverfish",
+  "mealmothDust",
   "harvestmanLegs",
   "caddis",
   "leaves",
@@ -294,6 +303,8 @@ const SCENE_ORDER = [
   "striderSpouts",
   "mayflies",
   "crawlers",
+  "cellarSpiderSilk",
+  "mealmoths",
   "shells",
   "drops",
   "pods",
@@ -367,6 +378,8 @@ const UPDATE_ORDER = allLayers([
   "damselflyMarks",
   "mayflyWater",
   "crawlerFloor",
+  "cellarSpiderFloor",
+  "silverfishFloor",
   "resin",
   "leapMark",
   "bossMarks",
@@ -380,9 +393,12 @@ const UPDATE_ORDER = allLayers([
   "roachKingThings",
   "roachKingFeelers",
   "dragonflyMarks",
+  "millipedes",
   "enemies",
   "fruitflies",
   "whirligigs",
+  "silverfish",
+  "mealmothDust",
   "harvestmanLegs",
   "caddis",
   "leaves",
@@ -404,6 +420,8 @@ const UPDATE_ORDER = allLayers([
   "striderSpouts",
   "mayflies",
   "crawlers",
+  "cellarSpiderSilk",
+  "mealmoths",
   "shells",
   "drops",
   "pods",
@@ -458,6 +476,10 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const striders = createStridersView();
   const damselflyMarks = createDamselflyMarksView();
   const mayflies = createMayfliesView();
+  const cellarSpiders = createCellarSpidersView();
+  const millipedes = createMillipedesView();
+  const mealmoths = createMealmothsView();
+  const silverfish = createSilverfishView();
   const stink = createStinkView();
   const webs = createWebView();
   const threads = createThreadsView();
@@ -712,6 +734,72 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: null,
       dispose: () => {
         // Nothing: see the crawlers.
+      },
+    },
+    // The silk of the cellar spiders. It moves their webs on the floor too.
+    cellarSpiderSilk: {
+      object: cellarSpiders.object,
+      update: (state, moment) => {
+        cellarSpiders.update(state, moment.alpha, moment.seconds);
+      },
+      reset: cellarSpiders.reset,
+      dispose: cellarSpiders.dispose,
+    },
+    cellarSpiderFloor: {
+      object: cellarSpiders.floor,
+      update: () => {
+        // Nothing: see the silk of the cellar spiders.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the silk of the cellar spiders.
+      },
+    },
+    // The millipedes: their beads and their legs.
+    millipedes: {
+      object: millipedes.object,
+      update: (state, moment) => {
+        millipedes.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: millipedes.reset,
+      dispose: millipedes.dispose,
+    },
+    // The meal moths. It moves their dust too.
+    mealmoths: {
+      object: mealmoths.object,
+      update: (state, moment) => {
+        mealmoths.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: mealmoths.reset,
+      dispose: mealmoths.dispose,
+    },
+    mealmothDust: {
+      object: mealmoths.dust,
+      update: () => {
+        // Nothing: see the meal moths.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the meal moths.
+      },
+    },
+    // The silverfish. It moves the shimmer in the joints of the floor too.
+    silverfish: {
+      object: silverfish.object,
+      update: (state, moment) => {
+        silverfish.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: silverfish.reset,
+      dispose: silverfish.dispose,
+    },
+    silverfishFloor: {
+      object: silverfish.floor,
+      update: () => {
+        // Nothing: see the silverfish.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the silverfish.
       },
     },
     // The rings, the foam and the marks of the water striders. It moves their spouts too.

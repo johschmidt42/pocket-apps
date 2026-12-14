@@ -1146,7 +1146,7 @@ The workshops of chapter 4 sell a coating for the stones, one more step of the s
 
 **The coating of the stones** (`COATING_FORK`). Seven dips his stones into something: chili oil or the resin of a pine. The coating goes on top of the stones that he uses (the user, 2026-12-14: an addition to the choice that he made, not a new one). At first, the new way replaced the piercing or the splitting stones. Then a player gave up a way with three steps for a way with one step.
 
-- **Two layers.** `forks.core` is the kind of the stones ("plain", "pierce" or "split"), and `forks.coat` is their coating ("none", "chili" or "resin"). For the player, the weapon still has three parts: stones, barrel and drum. The coating is the second layer of the stones. A later chapter can add a second layer to the barrel or the drum in the same way: a fork with its own field, and `baseOf()` in `src/content/forks.ts` says which fork is under it.
+- **Two layers.** `forks.core` is the kind of the stones ("plain", "pierce" or "split"), and `forks.coat` is their coating ("none", "chili" or "resin"). For the player, the weapon still has three parts: stones, barrel and drum. The coating is the second layer of the stones. A later chapter can add a second layer to the barrel or the drum in the same way: a fork with its own field, and `underOf()` in `src/content/forks.ts` says what is under it. Chapter 5 does this for the barrel.
 - **The steps.** Each coating has its own three steps. The second coating costs 250 pollen, as each second way. The player keeps both, and changes on the map for free. The fork counts as passed when he owns one of the coatings.
 - **The chili** sets each enemy on fire that a stone hits. The fire does 120 %, 155 % or 190 % of the damage of the stone in 1.5 seconds (step 1, 2 or 3), also through armor. From the step 2 on, the fire of a dead enemy jumps to the nearest enemies in 210 units: to one enemy, with the step 3 to two. A fire that jumped can jump again.
 - **The resin** sticks each enemy that a stone hits for 2 seconds: it moves and attacks with 50 % of its speed. The resin splashes on the enemies in 80, 120 or 170 units, and they stick for 2 seconds too. A sticky enemy takes 130 %, 190 % or 280 % of the damage of a stone.
@@ -1208,6 +1208,55 @@ In whole levels, the bot is as fast with the pods (1406 seconds) as with the ber
 **The data file.** The coating is a new field, `forks.coat`. Thus the data file has the schema version 12, with a migration (`src/migrations/to-v12.ts`): an old file gets the coating "none". A file of version 11 could contain the chili or the resin as the kind of the stones, but no workshop sold them. The migration makes such a way the coating of the piercing or the splitting stones that the player owns. The other new things are only new names in lists.
 
 **Logic:** `src/sim/core-effects.ts` (the fire and the resin), `src/sim/pods.ts`, `src/sim/airbell.ts` and `src/sim/seeds.ts` (the pearls). Pictures: `src/render/balsam-look.ts`, `src/render/pods-view.ts`, `src/render/resin-view.ts`, `src/render/talismans-view.ts` and `src/render/shop-effects.ts`. The new events have their own sounds. To test a way, use `?campaign=<level>&core=pierce&coat=chili&steps=3`. The old address `?core=chili` gives plain stones with this coating. To test the pods, add `&special=balsam`.
+
+### The things of the workshops of chapter 5 (2026-12-14)
+
+The workshops of chapter 5 sell an attachment for the barrel, the last steps of the coating and of the drum, a fifth special weapon and two new talismans. `STOCKS_OF_CHAPTER_5` in `src/content/campaign.ts` has one stock for each of the four workshops. Each one has something new. There is no new step of the strength and the magazine: the player has the fire power 6 in the whole chapter.
+
+**The attachment** (`TOP_FORK`, the field `forks.top`). It goes on top of the barrel and replaces nothing. The steps 2 and 3 cost 280 and 400 pollen (the other ways 200 and 300): chapter 5 gives more pollen, and nearly no other step is left to buy.
+
+- **The fan** ("Fächer-Aufsatz"). Each shot also throws one small stone to each side, 17 degrees from straight up, with 30 %, 40 % or 50 % of the damage of a stone (step 1, 2 or 3).
+  - The side stones come once for each shot, not for each stone: a double barrel has two of them, not four.
+  - They carry the coating. They have the kind of the stones at its first step: a side stone flies through one enemy, or bursts into two splinters. Thus a fan with splitting stones of the step 3 does not fill the field.
+  - They cost no round. Thus the refill drum gives none of them back. They are never the blast stone of the finale drum and never a pearl.
+- **The crank** ("Kurbel-Aufsatz"). While Seven holds the fire, the wheel at the gun turns faster and faster. After 1.5 seconds, the gun fires 30 %, 45 % or 60 % more shots per second. The wheel is a flywheel: in a pause, it needs 3 seconds to stop. The sound of the shot gets up to three half tones higher.
+- **Why a flywheel:** the first plan was that a pause or a reload stops the crank at once. Then the reload took the gain away after each drum, and the bot was faster with the fan in all levels and against all bosses. With the flywheel, the crank still has more than half of its speed after a reload.
+- **The balance.** The bot with the fire power 6, piercing stones (step 3) with chili (step 2), and splitting stones with resin, with both barrels (step 3) and two drums (step 2). Waves: the 7 levels with waves of chapter 4 (84 games). Bosses: the dragonfly, the Master Builder, the giant mosquito, the queen of the wasps, the stag beetle and the Lord of the Flies (120 games). The table shows the time as a part of the time without an attachment:
+
+| Attachment    | Waves | Bosses | Sum |
+| ------------- | ----- | ------ | --- |
+| Fan, step 1   | 88 %  | 92 %   | 180 |
+| Fan, step 2   | 87 %  | 90 %   | 177 |
+| Fan, step 3   | 84 %  | 88 %   | 172 |
+| Crank, step 1 | 93 %  | 89 %   | 182 |
+| Crank, step 2 | 91 %  | 85 %   | 176 |
+| Crank, step 3 | 92 %  | 79 %   | 171 |
+
+Thus both are equal in all. The fan is better against waves, the crank against bosses. With 14 degrees, the two side stones hit a big boss nearly always: the fan needs its 17 degrees.
+
+**The champagne cork** ("Sektkorken", 130 pollen, `CHAMPAGNE_CORK`). It pops out of a bottle with a bang and foam, and then it is a pinball.
+
+- It does 18 damage at each hit, up to 8 hits in 3.6 seconds. Armor does not stop it. It bounces off each enemy and off the edges of the field. After a bounce, it flies to the nearest enemy in 620 units. An enemy nearer than 130 units counts only when there is no other one: long lines look better, and the eye can follow them.
+- It does not hit the same enemy two times in a row. A single enemy gets a hit, then the cork comes back from an edge.
+- The foam of a hit destroys the enemy shots in 70 units. At the end, the cork bursts in a circle of 120 units with 22 damage.
+- "Special power" makes the damage and the foam larger. The lamps of the cellar flare when the cork flies past them.
+- Its own use: single enemies all over the field. It needs no aim. The rocket does up to 100 damage to each enemy of a dense group at once: there it is better.
+- **The balance.** The bot played the 7 levels with waves of chapter 4 with each special weapon (21 games each). It fires 3 to 4 charges in a level. The average time of a level without an upgrade: rocket 229 seconds, snowberries 229, touch-me-not 223, cork 224. With "Special power" step 3: rocket 231, touch-me-not 220, snowberries 218, cork 210. With the first value (34 damage at a hit), the cork was the best one everywhere: 215 seconds without an upgrade. One charge of the cork still does more damage than one of the others, because it needs no aim. But it needs time for it, and many of its hits kill an enemy that is weak already.
+
+**The two new talismans:**
+
+- **The old key** (120 pollen). Everything in the workshops costs 10 % less while Seven wears it: the steps, the second ways, the special weapons, the talismans, the spots and the paint (`priceFor()` in `src/content/workshop.ts`). The tags show the new price. Seven puts on a new talisman at once: thus the key first, then the rest. With all places full, the key takes the place of the oldest talisman, and the next talisman that he buys can push the key out. The key itself costs its full price. It pays back after 1200 pollen: a player who finds it early gets a small gain.
+- **The rubber ring** (160 pollen). A stone that hit nothing and leaves the field at the top or at the sides bounces back once, with half of its damage (`src/sim/rubber.ts`). It turns a little to the nearest enemy. A stone that hit an enemy does not bounce. Splinters do not bounce. A stone that comes back can refill the drum as each other stone. It is smaller, with a light blue glow and no flame: a red stone that comes down looks as a danger.
+- No new talisman protects Seven: the lotus leaf of chapter 4 was too strong.
+
+**The bench.** A workshop that sells an attachment has the layout "topped" in `src/render/bench-places.ts`: three rows with two columns on the mat of the "Kernspucker". The first row has the stones and their coating, the second one the barrel and the drum, the third one the attachment and the two single goods.
+
+- **A choice or a single good** (the user, 2026-12-14: "why are there 5?"). The strength and the magazine lay on one tray as the two ways of a fork. Now this is different in all workshops: the two ways of a fork lie on one tray with a golden "or". The strength and the magazine lie on two small plates of their own, with a green "+" and the words "Both work" between them (`src/ui/both-mark.tsx`).
+- **The gear** has a place for the attachment, the fifth special weapon and all thirteen talismans.
+
+**The data file.** The attachment is a new field, `forks.top`. Thus the data file has the schema version 13, with a migration (`src/migrations/to-v13.ts`): an old file gets no attachment ("none").
+
+**Logic:** `src/sim/attachment.ts` (the fan and the crank), `src/sim/cork.ts`, `src/sim/rubber.ts` and `src/sim/seeds.ts`. Pictures: `src/models/attachments.ts`, `src/render/cork-look.ts`, `src/render/player-view.ts` (the wheel of the crank) and `src/render/shop-effects.ts`. The new events play existing sounds until they have their own ones. To test a way, use `?campaign=<level>&barrel=double&top=crank&steps=3`. To test the cork, add `&special=cork`.
 
 ## 9. Enemies and waves
 
@@ -1999,6 +2048,61 @@ The fast hunter of the dark ("Cockroaches", "Küchenschaben"; the choice `cockro
 - **The ways in:** `joints` (it squeezes out of the joints of the floor in 0.85 second), `sides` and `mixed`.
 - **The balance** (the bot, fire power 6): 4 to 49 seconds and 0 to 3 hits. Together with woodlice, it is hard: with 14 woodlice and 6 cockroaches, the bot won 4 of 5 games, with and without lamps. With 10 woodlice, 5 cockroaches and a row of ants, it won 5 of 5 without lamps and 3 of 5 in the coal cellar. A player who does nothing loses after 22 to 25 seconds. One who stands still and fires won 7 of 12 games against cockroaches alone.
 
+### The cellar spider (built on 2026-12-14 for chapter 5)
+
+The dancer of the cellar ("Cellar Spiders", "Zitterspinnen"; the choice `cellarspiders`, 5 of them). Its one idea: **hit it before it whirls, or wait for its breath.** The numbers are in `CELLAR_SPIDER` in `src/content/longlegs.ts`. One spider is in `src/sim/cellarspiders.ts`, its loops and its rope are in `src/sim/silk-loops.ts`. The figure is in `src/models/cellarspider.ts`, the webs and the silk are in `src/render/cellarspiders-view.ts`.
+
+- **The real animal:** a cellar spider (Pholcus phalangioides) whirls its body in its web when something touches it, so fast that an enemy sees only a blur.
+- **The whirl:** the first stone hurts it and makes it whirl for 1.2 seconds. Stones fly off with a ping, to the side, and can hit another enemy. Then it is dizzy for 2 seconds and takes +50 % damage. At most 2 whirl at the same time: there is always another target. A burst and a fire hurt it in the whirl too, and do not make it whirl. A stone and the beam do it no harm in the whirl. Resin makes the whirl four times as short.
+- **The lasso:** it swings a loop of silk over its head for 0.7 second. The loop flies to Seven, lies open for 0.45 second and closes. Only the closing ring hurts. It never holds Seven. With 3 spiders or more, two throw: the second loop lies on the side to which Seven flies. A hit on the thrower lets its loop go slack.
+- **The skipping rope** (rare: first after 8.5 seconds, then 14 seconds after the last one, only with 3 spiders or more): two spiders go to the sides of the field and swing a thread between them down the field. It hurts only near the floor. High up, it passes over Seven. When one of the two whirls, the rope tears. The others throw nothing while it swings.
+- **The entrance:** they come down from the vault on a thread, with a shadow that gets sharp. Then each one spins a loose web. They change their places on their long legs. In the dark, their eyes shine and a glint runs along their threads.
+- **The bot** aims at a whirling spider again in the second half of the whirl. In the first version, it flew to the next spider each time, came too late each time, and needed up to 2 minutes. Thus a player who stays and waits is faster than one who chases.
+- **The balance:** 560 hit points. With fire power 6 and the double barrel, the bot wins in 30 to 39 seconds, with chili in 13 to 27 seconds, with resin in 12 seconds, with 5 to 7 spots left. A player who does nothing loses in 20 seconds.
+
+### The millipede (built on 2026-12-14 for chapter 5)
+
+The wall of the cellar ("Millipedes", "Tausendfüßer"; the choice `millipedes`, 3 of them with 20 segments each). Its one idea: **a living wall that is slow, and opens where you break it.** The numbers are in `MILLIPEDE` in `src/content/longlegs.ts`. Its way is in `src/sim/millipede-way.ts`, the animal in `src/sim/millipedes.ts`. The head is in `src/models/millipede.ts`, the beads and the legs are in `src/render/millipedes-view.ts`.
+
+- **The real animal:** a millipede has two pairs of legs on each ring of its body, and they walk in waves. In danger it rolls up into a spiral, and many kinds let a stinking juice out of pores at their sides.
+- **Not a small centipede:** it is slow, does not bite and does not hunt. It crawls from edge to edge, one row lower each time, down to 150 units under the middle of the field, and up again. It catches the stones for all that is behind it.
+- **The gap:** each segment has its own 150 hit points. A broken one leaves a gap, and the body behind it closes up slowly, in about 1 second. This is the window for the shots at the enemies behind the wall.
+- **The spiral:** after 4 lost segments, after a quarter of the life of its head, when Seven is near its head, or after a calm time, it rolls up. Its pores glow, then it sprays three arms of drops that turn. Only one at a time rolls up, and it rests for 8 seconds after it.
+- **The open middle:** a stone that flies at the middle of the spiral passes over the outer turns and hits the head. There, a hit counts 2 times. A light blue ring shows the place.
+- **Its death:** the head has 1500 hit points. Without it, the whole animal falls apart, from the front to the back. Each segment leaves its pollen.
+- **The picture:** hundreds of legs are one batch of copies (`src/render/part-batch.ts`), and the beads another one. 60 segments with their 240 legs cost no slow frame (median 16.6 ms, 99 % under 19 ms).
+- **The balance:** with fire power 6 and the double barrel with split or pierce, the bot wins in 33 to 47 seconds with 4 to 7 spots left, with chili or resin in 11 to 39 seconds. The single barrel is too weak for them. A player who does nothing loses in 57 seconds alone with them, and in 16 to 20 seconds in the mixed waves. With fireflies or mosquitoes behind the wall, the bot wins in 26 to 44 seconds with 2 to 5 spots left. Together with the cellar spiders, they are very hard: 44 to 57 seconds, and the bot lost 1 of 9 games.
+
+### The meal moth (built on 2026-12-14 for chapter 5)
+
+The swarm of the pantry ("Meal Moths", "Mehlmotten"; the choice `mealmoths`, 30 moths). Its one idea: **the lamp is the bait.** The numbers are in `MEAL_MOTH` in `src/content/lightfolk.ts`. The flocks and their attacks are in `src/sim/moth-flocks.ts`, one moth in `src/sim/mealmoths.ts`, the dust in `src/sim/moth-dust.ts`, the picture in `src/render/mealmoths-view.ts`.
+
+- **The real animal:** a moth flies straight because it keeps the moon at a fixed angle. With a near lamp, the same angle makes a spiral into the light. Its wings have scales that come off as dust.
+- **The flight:** each moth really flies in this way (`flyRound()`): it keeps the light at an angle to its way. Thus the circles and the spirals come by themselves.
+- **The flocks:** 6 flocks of 5 moths. Each flock circles a calm lamp in wide rings (72 to 165 units) with a soft zigzag. When the lamp comes down too low, the flock flies to the next one. At most 2 flocks share one lamp, if there are enough lamps.
+- **The bait:** a stone on a lamp makes it flare. All moths in 520 units turn to it and spiral into a tight ball. There, they are dazzled: they do not attack, and they do not hurt. Seven waits a moment, then he shoots into the ball.
+- **The limit of the feast:** a flare draws 4 to 16 moths, not the whole wave. In the games of the bot, it is 7 most of the time. It is more when Seven waits until two flocks circle the lamp. After the light, a moth is dizzy for 0.9 seconds, and for 4 seconds no flare draws it. The lamp itself must rest too.
+- **The line:** each 2.1 seconds, one flock at a calm lamp winds up tight in a cloud of dust and gets pink (0.95 seconds). Then its moths fly one behind the other on a winding line through the place of Seven. A flare also draws them out of the attack: this is the second way to answer it.
+- **The dust hurts, but only with its pink rim.** A trail that hurts nobody looked like a danger and was none. Now, the trail is a wall across the field for 1.2 seconds. Then its rim goes, the dust gets thin, and Seven can fly through it. It never hides him: it is behind all figures.
+- **Without lamps** (the free play in the garden), the first moth of each flock has the moon in its eyes, and the others circle it. A hit on it makes its light flare up and draws the moths around it. It takes only 45 % of the damage, so that the light does not go out at once.
+- **The last 6 moths** stay in one flock and attack faster. No hunt after single moths.
+- **The death:** it folds its wings and lets itself fall, as real moths do at the cry of a bat. Scales puff out.
+- **The balance:** 42 hit points: one shot of the fire power 6. With the strength of chapter 5, the bot wins in 7 to 22 seconds. A bot that reacts 0.2 seconds late loses up to 5 of 7 spots. A player who does nothing loses all 7 spots in 15 to 21 seconds.
+
+### The silverfish (built on 2026-12-14 for chapter 5)
+
+The hunter in the joints ("Silverfish", "Silberfischchen"; the choice `silverfish`, 10 fish). Its one idea: **it swims in the joints of the floor, as in an old game with a maze.** The numbers are in `SILVERFISH` in `src/content/lightfolk.ts`. The net is in `src/sim/joints.ts`, the shoals in `src/sim/shoals.ts`, one fish in `src/sim/silverfish.ts`, the picture in `src/render/silverfish-view.ts`.
+
+- **The real animal:** silverfish are older than the dinosaurs. They have no wings, they eat paper and glue, they lose their scales when something grabs them, and they run from the light into the next crack.
+- **The net:** it has its own columns (each 160 units) and rows (each 150 units). It lies on the ground and goes down with it. It does not follow the painted slabs: thus it works on each floor. The silver shimmers in the joint where a shoal runs.
+- **The shoals:** 3 shoals of 3 or 4 fish, one behind the other. A shoal turns only at a crossing, on a round corner.
+- **The hunt:** each shoal wants another column: the one of Seven, or the one at his left or right. Thus they cut off his way. At its crossing, a shoal stops, and scales glitter in the whole lane (0.62 seconds). Then it rushes down the lane. By turns, it comes back through the row of Seven from the farther side (0.85 seconds of warning).
+- **The way out:** between two lanes is always enough room. And a shoal in its lane is a gift: a stone along the lane hits all of them.
+- **The light:** a shoal roams around the pools of the lamps. A flare chases it away, also out of its warning. A flare in its lane is a shield: the shoal turns off at the crossing before it.
+- **The silver scales:** under 62 % of its life, a fish loses its silver. It is dull from then on, and its shoal is slower (a dull shoal: 30 % slower). This shows the damage. It takes no more hits than before.
+- **The death:** it melts as a drop of silver that runs into the joint.
+- **The balance:** 280 hit points. With the strength of chapter 5, the bot wins in 11 to 21 seconds. A bot that reacts 0.2 seconds late loses 1 to 3 spots. A player who does nothing loses all 7 spots in 41 to 44 seconds. In the first version with 150 hit points, the bot won in 7 seconds, and an idle player lived for 72 seconds: the rushes missed him too often.
+
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)
 
 - For the demo, the setup screen has a choice: "Ants" (the block of 40), "Mosquitoes" (4 squads, 16 mosquitoes), "Caterpillars" (14, one after the other), "Earwigs" (6, 3 at each edge), "Rhino Beetles" (3 in a row; German "Nashornkäfer"), "Bombardiers" (4 in a row; German "Bombardierkäfer"), "Stink Bugs" (4; German "Stinkwanzen"), "Wasps" (one nest and 4 wasps; German "Wespen"), "Orb Weavers" (2 weavers with their webs and 12 ants behind them; German "Kreuzspinnen") and "All" (30 ants in 3 rows, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs and 1 beetle under the block, 2 bombardiers high over the squads). Version 6.0 had "Both" in place of "All". Since 16.0, each variant is an item next to its model kind: "Carpenter Ants" (16; "Rossameisen"), "Rose Chafers" (7; "Rosenkäfer") and "Hornets" (4; "Hornissen"). Since 17.0, "Processionaries" (2 chains of 14; "Prozessionsspinner") follows "Caterpillars". Since 18.0, "Fireflies" (16; "Glühwürmchen") follows "Mosquitoes": 15 items in 3 rows of 5. Since 19.0, "Malaria Mosquitoes" (16; "Malariamücken") follows "Mosquitoes", "Peacock Larvae" (12; "Pfauenraupen") follows "Caterpillars", and "Wasp Spiders" (2 spiders with 12 ants; "Wespenspinnen") follows "Orb Weavers": 18 items. With 4 rows of 5, the panel was 43 pixels too high for a window of 1280 × 720, and in 6 columns, some names were too long. Since 21.0, "Fire Ants" (40; "Feuerameisen") and "Leafcutter Ants" (32; "Blattschneiderameisen") follow "Carpenter Ants": 22 items. Since 22.0, "Mortar Beetles" (4; "Mörserkäfer") follows "Bombardiers": 23 items. Since 20.0, the enemies are a grid of icons only, 8 in a row (`iconsOnly` of `MenuChoice`): up to 24 items fit in 3 rows. The user wants the demo to show all enemies to try them out. The name of the chosen item shows next to the label, and the name of the item under the mouse or under the keyboard while it is there. The big figures at the sides of the panel show the chosen enemies. A screen reader reads the name of each item. The names have their full length again. "All" stays the known mix without the variants: the variants are for the harder waves of the campaign, and "All" keeps its balance and its speed in software WebGL.
@@ -2767,6 +2871,92 @@ Three simple players show the limits (8 games with each gun):
 
 **Files.** `content/pearl.ts` (numbers and pictures), `sim/pearl.ts` (the level), `sim/pearl-physics.ts`, `sim/pearl-plants.ts`, `sim/dance-midges.ts`, `sim/bot-pearl.ts`, `models/waterpearl.ts`, `models/pondtile.ts`, `models/dancemidge.ts`, `render/pearl-view.ts`, `render/pearl-painter.ts`, `render/pearl-plant-painter.ts`, `render/pearl-effects.ts`, `render/sprites.ts`, `ui/pearl-sign.tsx` (the sign for the map). To play it: `?hazard=pearl&scene=pond&form=dusk&level=5&barrel=double&core=chili`, then "Free play" and "Fight". It has its own sounds.
 
+### The Cockroach King, the second mini boss of chapter 5 (2026-12-14)
+
+**The animal.** A cockroach runs away from the light. Its antennas are longer than its body. It eats all leftovers: glue,
+soap, old beer. It squeezes through a gap of 3 mm. Without its head, it lives on for a week or more, because it breathes
+through holes in its sides. The head alone moves its antennas for some hours. All moves of the boss come from this.
+
+**The idea of the fight.** He loses his head, and both parts fight on. The second idea is the light switch: the cellar is
+his, the light is the player's.
+
+**The figure** (`models/roachking.ts`, `models/roachkinghead.ts`). A fat, vain cockroach, seen from above. He has a
+moustache and steep brows, a bent crown cork as his crown (dull silver, not golden) and a torn blue bag of chips as his
+cloak. His two long antennas are bands that the view computes in each picture (`render/roachking-feelers.ts`,
+`render/ribbons.ts`). In phase 3 the cloak is torn off, and his face looks over his back.
+
+**His hall** (`render/roachking-hall-view.ts`). It belongs to the boss, not to the scene: a big boiler at the top, hot pipes
+around the field with six holes for his court and ten valves, and one big lamp. It belongs to the form `boiler` of the
+cellar, and it comes in with the ground.
+
+**The light switch** (`sim/lamps.ts`, the new lamp kind `hall` with a `ball`). The hall is dark. The ball at the cord of the
+lamp shines golden when the switch is ready. A stone on it switches the big light on for at most 7.5 s:
+
+- The king covers his eyes and stops each attack. He takes 35 % more damage.
+- The small cockroaches run out of the field and hurt nobody.
+- In phase 2 the light blinds the head: the body runs against the boiler at once.
+- In phase 3 the king falls out of the air.
+- His own fish bone, which comes back to him in the light, hits him.
+- After 1.9 s a servant with sun glasses runs to the cord and switches the light off. Who shoots him has more light, until the next one comes. Then the switch rests for 6.5 s.
+
+**His entrance.** The light is on. He sleeps on the warm floor under his bag, and only his crown looks out. The servant
+switches the light off. He jerks awake, sees Seven, gets up and cries out. In a new try the light is off, and all is short.
+
+**His attacks.** An attack never comes two times in a row.
+
+| Attack            | Phase | Warning                                                                                     | Danger                                                                            | The way out                                                                           |
+| ----------------- | ----- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Whip              | 1, 3  | For 0.82 s, one antenna goes up, gets longer and turns pink. The next two: 0.52 s.          | It sweeps over one half of the field, at the side where Seven is. Three sweeps.   | Go to the other half. After that his antennas are in a knot for 1.9 s: a weak moment. |
+| Fish bones        | 1, 3  | He looks for something in his bag.                                                          | 3 bones fly in a loop through the place of Seven and come back to him.            | Leave the loop, and do not go back too early.                                         |
+| Moldy potatoes    | 1     | The same. A soft pink spot shows each next landing.                                         | 3 potatoes hop after Seven three times. Then they burst into 11 drops.            | Lead them away.                                                                       |
+| Parade            | 1, 2  | He points. Antennas and heads look out of the holes for 0.95 s.                             | Files of 5 small cockroaches run down the field. One file starts over Seven.      | Go between the files, or shoot a gap.                                                 |
+| Steam             | 1, 2  | He stamps. A valve hisses for 1.15 s, and thin wisps show the whole way.                    | 4 jets of steam from different sides for about 1 s.                               | Leave the wisps.                                                                      |
+| Run of the body   | 2     | For 1.15 s the head points at Seven with one antenna. A dark lane shows the first two ways. | The body runs five ways from edge to edge. The head swears at each second bounce. | Leave the lane. Or confuse the head (see below).                                      |
+| Curses            | 2     | A bubble with signs (lightning, spiral, star, skull) over the head.                         | 4 fans of 5 drops. Each second fan has its gap where Seven is.                    | Keep in motion in small steps.                                                        |
+| Staggering flight | 3     | He opens his wings for 0.95 s. His shadow with a pink rim flies 0.6 s before him.           | He flies in wild curves. Each second corner is at the place of Seven.             | Leave the shadow. He crashes and lies on his back for 2.3 s: a weak moment.           |
+| Stampede          | 3     | As the parade.                                                                              | Four rows run in from both sides, faster.                                         | The rows have gaps between them.                                                      |
+
+**His phases** (at 66 % and 33 % of his hit points, each with his cry of rage):
+
+1. The king with his antennas and his leftovers.
+2. With a plop, his head comes off. The body runs around without a plan, the crown on its neck. The head stands on its
+   antennas as on stilts, hops and swears. Both are targets, and they share one life. Much fire on the head while it points
+   confuses it. Then its order is wrong, the body runs against the boiler with a loud gong, and it is dizzy for 2.5 s. The boiler
+   keeps the dent. After a wrong order, the next one is right in any case.
+3. His head is back, but the wrong way round. He walks backwards, and his sweeps go from the middle to the side: the other way than
+   before. The boiler gets too hot: the pipes glow red, and a valve blows by itself each 2.3 s. A sure help drop comes at the start.
+
+**His death.** The light goes on and stays on. He bursts, and his crown falls down, rolls in a curve and lies still. Only the
+boss gives pollen: his court gives none.
+
+**Numbers** (`content/roachking.ts`): 6650 hit points. At other times he takes 80 % of the damage, in a weak moment 150 %.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 6, 7 spots, "pierce" and "chili" with 3 steps; about 11 s of the time are the entrance):
+
+| Barrel | Won    | Time        | Spots left        |
+| ------ | ------ | ----------- | ----------------- |
+| single | 8 of 8 | 96 to 110 s | 2 to 5 (avg. 3.5) |
+| double | 8 of 8 | 70 to 91 s  | 4 to 6 (avg. 4.9) |
+| long   | 8 of 8 | 72 to 84 s  | 4 to 7 (avg. 5.1) |
+
+A player who does nothing dies after about 34 s.
+
+**Rules that came out of the tests.**
+
+- The body without a head never bounces straight up and down: else it runs two times on the same line.
+- In phase 3 the sweep starts at the middle, and the player must cross it. Thus he gets 25 % more time.
+- The head stays lower than the lamp: else the lamp hides it.
+- The antennas come out from under his head. Only a danger, a knot and the cover for his eyes lie over his face. Else they hide the moustache.
+- The pictures of the hall are painted when it shows the first time, while it is still out of the field. In the three phases, no frame took longer than 28 ms, except one at the start of the game (37 ms).
+
+**Files.** `content/roachking.ts` (numbers), `sim/roachking.ts` (moves), `sim/roachkinghead.ts`, `sim/roachking-ways.ts`,
+`sim/roachking-things.ts` (bones, potatoes, steam), `sim/roachking-court.ts`, `sim/bot-roachking.ts`, `models/roachking.ts`,
+`models/roachkinghead.ts`, `models/roachking-parts.ts`, `render/roachking-painter.ts`, `render/roachking-hall-view.ts`,
+`render/roachking-feelers.ts`, `render/roachking-feelers-view.ts`, `render/roachking-things-view.ts`,
+`render/roachking-effects.ts`. To play it: `?boss=roachking&scene=cellar&form=boiler`.
+
+**Sounds:** he has no sounds and no music of his own yet. Sounds of other enemies play, and the dark piece of the cellar.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:
@@ -2891,7 +3081,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `autumn`, `greenhouse`, `cellar`, `antnest`, `night`) chooses the scene, `?hazard=bottles` (or each name in `HAZARDS`) puts this hazard into the free play, `?special=silk` (or `rocket`, `berries`, `balsam`) chooses the special weapon, `?core=`, `?coat=`, `?barrel=`, `?drum=`, `?steps=` and `?talisman=` choose the parts of the "Kernspucker", the steps of its ways and a talisman (`readOptions()` in `src/game/game.ts`), `?bot` lets the bot play, `?log` writes a log of the play (see CAMPAIGN.md). `?hide_ui=true` shows only the location: no screens, menus or cockpit on top, and no figures, shots or effects in the picture (for screenshots of a location, the user's idea; `hideFigures` in `src/render/view.ts`).
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `autumn`, `greenhouse`, `cellar`, `antnest`, `night`) chooses the scene, `?hazard=bottles` (or each name in `HAZARDS`) puts this hazard into the free play, `?special=silk` (or `rocket`, `berries`, `balsam`, `cork`) chooses the special weapon, `?core=`, `?coat=`, `?barrel=`, `?drum=`, `?top=`, `?steps=` and `?talisman=` choose the parts of the "Kernspucker", the steps of its ways and a talisman (`readOptions()` in `src/game/game.ts`), `?bot` lets the bot play, `?log` writes a log of the play (see CAMPAIGN.md). `?hide_ui=true` shows only the location: no screens, menus or cockpit on top, and no figures, shots or effects in the picture (for screenshots of a location, the user's idea; `hideFigures` in `src/render/view.ts`).
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

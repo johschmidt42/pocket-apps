@@ -6,6 +6,9 @@ import {
   roundOf,
   toggleChoice,
   WAVE_CHOICES,
+  FAMILIES,
+  FAMILY_CHOICES,
+  familyOf,
   waveOfChoices,
   wavesOfFight,
   wavesOfRound,
@@ -190,5 +193,19 @@ describe("the waves of a round", () => {
     const waves = wavesOfRound([["ants"], [], ["wasps"], [], ["hornets"]], DEFAULT_ROUND.settings);
     expect(waves).toHaveLength(3);
     expect(Object.keys(waves[2]!)).toEqual(["hornets"]);
+  });
+});
+
+describe("the families of the setup screen", () => {
+  test("each choice of a wave is in one family, and the dice is in none", () => {
+    const all = FAMILIES.flatMap((family) => FAMILY_CHOICES[family]);
+    expect(all.toSorted()).toEqual(WAVE_CHOICES.toSorted());
+    expect(familyOf("wasps")).toBe("wings");
+    expect(familyOf(RANDOM)).toBeNull();
+  });
+
+  // A second row makes the panel too high (`round-choice.tsx`). A family that is too long needs to be split.
+  test("a family and the dice fit in one row of 15", () => {
+    for (const family of FAMILIES) expect(FAMILY_CHOICES[family].length).toBeLessThanOrEqual(14);
   });
 });

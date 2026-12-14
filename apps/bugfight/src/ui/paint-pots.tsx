@@ -1,6 +1,6 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { PAINT_PRICE, SEVEN_COLORS, type SevenColor } from "../content/seven-colors.ts";
+import { SEVEN_COLORS, type SevenColor } from "../content/seven-colors.ts";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
@@ -12,26 +12,29 @@ import { useUiSound } from "./ui-sound.ts";
 export function PaintPots({
   color,
   pollen,
+  price,
   onPaint,
   onPoint,
 }: {
   /** The color of Seven now. */
   color: SevenColor;
   pollen: number;
+  /** The pollen for one color. */
+  price: number;
   onPaint: (color: SevenColor) => void;
   /** The color under the pointer or with the focus, or null. */
   onPoint: (color: SevenColor | null) => void;
 }) {
   const texts = useTexts();
   const play = useUiSound();
-  const poor = pollen < PAINT_PRICE;
+  const poor = pollen < price;
   return (
     <section
-      aria-label={texts.paintTitle(PAINT_PRICE)}
+      aria-label={texts.paintTitle(price)}
       className="absolute top-[78.5%] right-[0.5%] flex flex-col items-center gap-[0.3cqw] rounded-[0.5cqw] bg-[#2a1405]/85 p-[0.45cqw] text-[#f3e7c9] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]"
     >
       <p aria-hidden="true" className="text-[0.88cqw] leading-tight font-bold">
-        {texts.paintTitle(PAINT_PRICE)}
+        {texts.paintTitle(price)}
       </p>
       <ul className="grid grid-cols-3 gap-[0.25cqw]">
         {SEVEN_COLORS.map((one) => {
@@ -44,7 +47,7 @@ export function PaintPots({
             <li key={one}>
               <Button
                 variant="ghost"
-                aria-label={worn ? `${name}: ${texts.worn}` : texts.paintColor(name, PAINT_PRICE)}
+                aria-label={worn ? `${name}: ${texts.worn}` : texts.paintColor(name, price)}
                 aria-disabled={worn || poor}
                 onClick={() => {
                   if (worn || poor) return;

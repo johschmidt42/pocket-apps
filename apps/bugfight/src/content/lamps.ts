@@ -34,6 +34,11 @@ export type LampPlan = {
    * before that (`SWITCHED`). Without it, a lamp always shines, and a stone on the lamp makes it flare.
    */
   ball?: { x: number; y: number };
+  /**
+   * Optional. In a flight, the number of the first lane (`LAMPS.lanes`), so that the lamps of each place hang at other
+   * places. With an odd number, left and right change sides.
+   */
+  first?: number;
 };
 
 export const LAMPS = {
@@ -85,12 +90,12 @@ export const ARENA_LAMPS = [
 /** The lamps of each form of the cellar: from the daylight on the stairs to the candles of the old vault. */
 export const CELLAR_LAMPS: Record<CellarForm, LampPlan> = {
   stairs: { kind: "bulb", dark: 0.3, places: null },
-  pantry: { kind: "bulb", dark: 0.42, places: null },
-  wine: { kind: "lantern", dark: 0.5, places: null },
-  coal: { kind: "miner", dark: 0.5, places: null },
-  boiler: { kind: "stove", dark: 0.46, places: null },
-  drain: { kind: "ship", dark: 0.48, places: null },
-  vault: { kind: "candle", dark: 0.54, places: null },
+  pantry: { kind: "bulb", dark: 0.42, places: null, first: 1 },
+  wine: { kind: "lantern", dark: 0.5, places: null, first: 2 },
+  coal: { kind: "miner", dark: 0.5, places: null, first: 3 },
+  boiler: { kind: "stove", dark: 0.46, places: null, first: 4 },
+  drain: { kind: "ship", dark: 0.48, places: null, first: 5 },
+  vault: { kind: "candle", dark: 0.54, places: null, first: 6 },
   well: { kind: "brazier", dark: 0.44, places: ARENA_LAMPS },
 };
 

@@ -406,8 +406,11 @@ describe("bugfight", () => {
     expect(panel).toHaveTextContent("Enemies40");
 
     // Mosquitoes into the first wave, the ants out of it.
+    await user.click(screen.getByRole("radio", { name: "Flyers" }));
     await user.click(screen.getByRole("button", { name: "Mosquitoes" }));
+    await user.click(screen.getByRole("radio", { name: "Ants" }));
     await user.click(screen.getByRole("button", { name: "Ants" }));
+    await user.click(screen.getByRole("radio", { name: "Flyers" }));
     expect(screen.getByRole("button", { name: "Mosquitoes" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -425,6 +428,7 @@ describe("bugfight", () => {
     await user.click(screen.getByRole("button", { name: "Free Play" }));
     // The first wave stays the first one in the game.
     await user.click(await screen.findByRole("radio", { name: "Wave 2: empty" }));
+    await user.click(screen.getByRole("radio", { name: "Beetles" }));
     await user.click(screen.getByRole("button", { name: "Stink Bugs" }));
     expect(screen.getByRole("radio", { name: "Wave 2: Stink Bugs" })).toBeChecked();
     expect(panel).toHaveTextContent("Enemies40");
@@ -551,7 +555,7 @@ describe("the language", () => {
     await user.click(await screen.findByRole("button", { name: "Freies Spiel" }));
     expect(await screen.findByRole("heading", { name: "Wähle deinen Kampf" })).toBeVisible();
     expect(screen.getByRole("radiogroup", { name: "Wellen" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Mücken" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Ameisen" })).toBeVisible();
     expect(screen.getByRole("radiogroup", { name: "Ort" })).toBeVisible();
     expect(screen.getByRole("radio", { name: "Teich" })).toBeVisible();
     expect(screen.getByRole("radio", { name: "Sonnenblumen" })).toBeVisible();

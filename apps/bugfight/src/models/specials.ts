@@ -362,5 +362,137 @@ export const BALSAM_TWIG_FIGURE: Figure = {
   pose: still,
 };
 
+/** The cork of a bottle of sparkling wine: a round head, a waist, and a foot that gets wider. `size` is the radius of its head. */
+function corkOf(name: string, at: Vec3, turn: Vec3, size: number): Part {
+  return {
+    name,
+    at,
+    turn,
+    shape: { kind: "sphere", size: [size, size * 0.72, size] },
+    shapeAt: [0, size * 0.75, 0],
+    color: "#dba866",
+    shine: 0.2,
+    parts: [
+      {
+        name: `${name}-waist`,
+        at: [0, -size * 0.1, 0],
+        shape: { kind: "cylinder", radius: size * 0.66, length: size * 1.1 },
+        color: "#c58c4b",
+        shine: 0.1,
+      },
+      {
+        name: `${name}-foot`,
+        at: [0, -size * 0.85, 0],
+        shape: { kind: "sphere", size: [size * 0.9, size * 0.55, size * 0.9] },
+        color: "#dba866",
+        shine: 0.1,
+      },
+      // The cap of metal with its star on the head.
+      {
+        name: `${name}-cap`,
+        at: [0, size * 1.32, 0],
+        shape: { kind: "sphere", size: [size * 0.62, size * 0.26, size * 0.62] },
+        color: "#e8b93c",
+        shine: 0.9,
+        outline: false,
+      },
+      // Some dark pores in the cork.
+      ...[
+        [-0.45, 0.6, 0.82],
+        [0.4, 0.85, 0.82],
+        [0.1, -0.15, 0.64],
+        [-0.3, -0.85, 0.78],
+      ].map(([x = 0, y = 0, z = 0], index): Part => ({
+        name: `${name}-pore-${String(index)}`,
+        at: [x * size, y * size, z * size],
+        shape: { kind: "sphere", size: [size * 0.11, size * 0.07, size * 0.07] },
+        color: "#8a5a2a",
+        surface: "flat",
+        outline: false,
+      })),
+    ],
+  };
+}
+
+/** The champagne cork in its flight. It turns around its middle. */
+const cork: Figure = {
+  name: "special-cork",
+  label: "Sektkorken",
+  spec: { root: corkOf("body", [0, 0, 0], [0, 0, 0], 12) },
+  motions: [{ name: "still", label: "Ruhe", seconds: null }],
+  pose: still,
+};
+
+/** A bubble of the foam at the mouth of the bottle. */
+function foam(name: string, at: Vec3, size: number): Part {
+  return {
+    name,
+    at,
+    shape: { kind: "sphere", size: [size, size, size] },
+    color: "#fff6dc",
+    shine: 0.5,
+  };
+}
+
+/** The neck of a green bottle with golden foil: its cork flies off with a lot of foam. */
+export const CORK_BOTTLE: Part = {
+  name: "body",
+  parts: [
+    {
+      name: "bottle",
+      at: [-3, -7, 0],
+      turn: [0, 0, -0.42],
+      shape: { kind: "cylinder", radius: 5, length: 13 },
+      color: "#2c7a3c",
+      shine: 1,
+      parts: [
+        {
+          name: "shoulder",
+          at: [0, -7, 0],
+          shape: { kind: "sphere", size: [9, 7, 8] },
+          color: "#2c7a3c",
+          shine: 1,
+        },
+        {
+          name: "foil",
+          at: [0, 3.4, 0],
+          shape: { kind: "cylinder", radius: 5.5, length: 8 },
+          color: "#f0bf3e",
+          shine: 1,
+        },
+        {
+          name: "lip",
+          at: [0, 7.8, 0],
+          turn: [Math.PI / 2, 0, 0],
+          shape: { kind: "torus", radius: 4.8, tube: 1.5 },
+          color: "#ffdc72",
+          shine: 1,
+        },
+        foam("foam-1", [0, 9.6, 1], 4.4),
+        foam("foam-2", [-4.4, 8.6, 2.4], 3),
+        foam("foam-3", [4.2, 9, 2.6], 3.2),
+        foam("foam-4", [-5.8, 4.4, 3], 2.1),
+        foam("foam-5", [1.4, 13.4, 0], 2.4),
+      ],
+    },
+    corkOf("cork", [8, 12.6, 2], [0, 0, -0.75], 5.6),
+  ],
+};
+
+/** The same bottle on the stand of the setup screen. */
+export const CORK_BOTTLE_FIGURE: Figure = {
+  name: "special-cork-bottle",
+  label: "Sektkorken",
+  spec: { root: CORK_BOTTLE },
+  motions: [{ name: "still", label: "Ruhe", seconds: null }],
+  pose: still,
+};
+
 /** The figure of each special weapon. */
-export const SPECIAL_FIGURES: Record<SpecialWeapon, Figure> = { rocket, silk, berries, balsam };
+export const SPECIAL_FIGURES: Record<SpecialWeapon, Figure> = {
+  rocket,
+  silk,
+  berries,
+  balsam,
+  cork,
+};

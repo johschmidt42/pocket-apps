@@ -64,64 +64,82 @@ const CHOICES = {
     "Night",
   ],
   Weapon: ["Burning Glass", "Seed Spitter", "Dandelion"],
-  Special: ["Chestnut Rocket", "Silk Bomb", "Snowberries", "Touch-me-not"],
+  Special: ["Chestnut Rocket", "Silk Bomb", "Snowberries", "Touch-me-not", "Champagne Cork"],
   Amount: ["Few", "Normal", "Many"],
   Toughness: ["Soft", "Normal", "Tough"],
   Pollen: ["Little", "Normal", "Lots"],
   Drops: ["Rare", "Normal", "Often"],
 };
 
-const ENEMIES = [
-  "Ants",
-  "Carpenter Ants",
-  "Fire Ants",
-  "Leafcutter Ants",
-  "Wood Ants",
-  "Army Ants",
-  "Kamikaze Ants",
-  "Trap-Jaw Ants",
-  "Guard Ants",
-  "Hover Flies",
-  "Mosquitoes",
-  "Malaria Mosquitoes",
-  "Fireflies",
-  "Glowworms",
-  "Caterpillars",
-  "Peacock Larvae",
-  "Processionaries",
-  "Earwigs",
-  "Rhino Beetles",
-  "Rose Chafers",
-  "Bombardiers",
-  "Mortar Beetles",
-  "Stink Bugs",
-  "Wasps",
-  "Hornets",
-  "Harlequins",
-  "Cuckoo Wasps",
-  "Orb Weavers",
-  "Wasp Spiders",
-  "Spider Mothers",
-  "House Flies",
-  "Fruit Flies",
-  "Greenbottles",
-  "Diving Beetles",
-  "Water Scorpions",
-  "Whirligigs",
-  "Water Striders",
-  "Damselflies",
-  "Mayflies",
-  "Woodlice",
-  "Cockroaches",
-  "Random",
-];
+/** The enemies of each family, in the order of the grid. The dice is at the end of each family. */
+const ENEMIES = {
+  Ants: [
+    "Ants",
+    "Carpenter Ants",
+    "Fire Ants",
+    "Leafcutter Ants",
+    "Wood Ants",
+    "Army Ants",
+    "Kamikaze Ants",
+    "Trap-Jaw Ants",
+    "Guard Ants",
+  ],
+  Flyers: [
+    "Hover Flies",
+    "Mosquitoes",
+    "Malaria Mosquitoes",
+    "Wasps",
+    "Hornets",
+    "Cuckoo Wasps",
+    "House Flies",
+    "Fruit Flies",
+    "Greenbottles",
+    "Damselflies",
+    "Mayflies",
+    "Meal Moths",
+  ],
+  Beetles: [
+    "Rhino Beetles",
+    "Rose Chafers",
+    "Bombardiers",
+    "Mortar Beetles",
+    "Stink Bugs",
+    "Harlequins",
+    "Fireflies",
+    "Glowworms",
+    "Diving Beetles",
+    "Water Scorpions",
+    "Whirligigs",
+    "Water Striders",
+  ],
+  Crawlers: [
+    "Caterpillars",
+    "Peacock Larvae",
+    "Processionaries",
+    "Earwigs",
+    "Orb Weavers",
+    "Wasp Spiders",
+    "Spider Mothers",
+    "Cellar Spiders",
+    "Woodlice",
+    "Cockroaches",
+    "Millipedes",
+    "Silverfish",
+  ],
+};
+
+/** The button of a family of enemies. */
+const family = (name: keyof typeof ENEMIES) =>
+  within(screen.getByRole("radiogroup", { name: "Families of the enemies" })).getByRole("radio", {
+    name,
+  });
 
 /** The grid of the enemies of the wave that is on. */
 const enemyGrid = (wave = 1) =>
   screen.getByRole("toolbar", { name: `Enemies of wave ${String(wave)} (1/3)` });
 
-it("shows an icon in each item of each choice, and the name stays the name of the item", () => {
-  renderSetup(TEXTS.en);
+it("shows an icon in each item of each choice, and the name stays the name of the item", async () => {
+  const { user } = renderSetup(TEXTS.en);
   for (const [label, names] of Object.entries(CHOICES)) {
     const radios = within(screen.getByRole("radiogroup", { name: label })).getAllByRole("radio");
     expect(radios.map((radio) => radio.textContent)).toEqual(names);
@@ -133,23 +151,32 @@ it("shows an icon in each item of each choice, and the name stays the name of th
       expect(icon).not.toBeEmptyDOMElement();
     }
   }
-  const enemies = within(enemyGrid()).getAllByRole("button");
-  expect(enemies.map((enemy) => enemy.textContent)).toEqual(ENEMIES);
+  // One family at a time: at first the one of the enemies of the wave.
+  expect(family("Ants")).toBeChecked();
+  for (const name of ["Flyers", "Beetles", "Crawlers", "Ants"] as const) {
+    await user.click(family(name));
+    const enemies = within(enemyGrid()).getAllByRole("button");
+    expect(enemies.map((enemy) => enemy.textContent)).toEqual([...ENEMIES[name], "Random"]);
+  }
+  // A click on the family that is on keeps it.
+  await user.click(family("Ants"));
+  expect(family("Ants")).toBeChecked();
   // "All" is not a choice: the player builds a wave of up to 3 enemies.
   expect(screen.queryByRole("button", { name: "All" })).not.toBeInTheDocument();
 });
 
-it("keeps the German names as the names of the items", () => {
-  renderSetup(TEXTS.de);
+it("keeps the German names as the names of the items", async () => {
+  const { user } = renderSetup(TEXTS.de);
   expect(screen.getByRole("radio", { name: "Nacht" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Ameisenbau" })).not.toBeChecked();
   expect(screen.getByRole("radio", { name: "Brennglas" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Seidenbombe" })).toBeChecked();
+  expect(screen.getByRole("button", { name: "Ameisen" })).toHaveAttribute("aria-pressed", "true");
+  await user.click(screen.getByRole("radio", { name: "Käfer" }));
   expect(screen.getByRole("button", { name: "Bombardierkäfer" })).toHaveAttribute(
     "aria-pressed",
     "false",
   );
-  expect(screen.getByRole("button", { name: "Ameisen" })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("radio", { name: "Viele" })).not.toBeChecked();
   expect(screen.getByRole("radio", { name: "Welle 1: Ameisen" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Welle 2: leer" })).not.toBeChecked();
@@ -178,14 +205,17 @@ it("switches between the waves and the bosses: a click on a boss chooses it, and
 it("builds a round: up to 3 enemies in a wave, and up to 5 waves", async () => {
   const { rounds, user } = renderSetup(TEXTS.en);
   // Wave 1 has the ants. Two more enemies make it full: the others are off, its own enemies stay on.
+  await user.click(family("Flyers"));
   await user.click(within(enemyGrid()).getByRole("button", { name: "Mosquitoes" }));
+  await user.click(family("Beetles"));
   await user.click(screen.getByRole("button", { name: "Rhino Beetles" }));
+  await user.click(family("Flyers"));
   const grid = screen.getByRole("toolbar", { name: "Enemies of wave 1 (3/3)" });
   expect(within(grid).getByRole("button", { name: "Wasps" })).toHaveAttribute(
     "aria-disabled",
     "true",
   );
-  expect(within(grid).getByRole("button", { name: "Ants" })).toHaveAttribute(
+  expect(within(grid).getByRole("button", { name: "Mosquitoes" })).toHaveAttribute(
     "aria-disabled",
     "false",
   );
@@ -227,10 +257,11 @@ it("makes a wave random with the dice, and a full wave still takes the dice", as
   expect(rounds.at(-1)!.waves[0]).toEqual(["random"]);
   expect(screen.getByRole("radio", { name: "Wave 1: Random" })).toBeChecked();
   // An enemy replaces the dice.
+  await user.click(family("Flyers"));
   await user.click(screen.getByRole("button", { name: "Hornets" }));
   expect(rounds.at(-1)!.waves[0]).toEqual(["hornets"]);
   await user.click(screen.getByRole("button", { name: "Wasps" }));
-  await user.click(screen.getByRole("button", { name: "Ants" }));
+  await user.click(screen.getByRole("button", { name: "Mosquitoes" }));
   expect(screen.getByRole("button", { name: "Random" })).toHaveAttribute("aria-disabled", "false");
   await user.click(screen.getByRole("button", { name: "Random" }));
   expect(rounds.at(-1)!.waves[0]).toEqual(["random"]);
@@ -241,18 +272,20 @@ it("shows the name of the enemy under the mouse or under the keyboard at the end
   const shown = () =>
     screen.getByText(/.*/, { selector: "span[aria-hidden='true'].truncate" }).textContent;
   expect(shown()).toBe("");
+  await user.click(family("Crawlers"));
   await user.hover(screen.getByRole("button", { name: "Wasp Spiders" }));
   expect(shown()).toBe("Wasp Spiders");
   await user.unhover(screen.getByRole("button", { name: "Wasp Spiders" }));
   expect(shown()).toBe("");
+  await user.click(family("Flyers"));
   act(() => {
     screen.getByRole("button", { name: "Hornets" }).focus();
   });
   expect(shown()).toBe("Hornets");
   await user.keyboard("{ArrowRight}");
-  expect(shown()).toBe("Harlequins");
+  expect(shown()).toBe("Cuckoo Wasps");
   act(() => {
-    screen.getByRole("button", { name: "Harlequins" }).blur();
+    screen.getByRole("button", { name: "Cuckoo Wasps" }).blur();
   });
   expect(shown()).toBe("");
 });

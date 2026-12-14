@@ -324,10 +324,41 @@ import {
   wakeScorpion,
 } from "./waterscorpions.ts";
 import { DIVING_BEETLE, WATER_SCORPION } from "../content/ambush.ts";
+import {
+  addCellarSpiders,
+  firstSilk,
+  isWhirling,
+  moveCellarSpider,
+  spiderDamage,
+  startleSpider,
+  startSilk,
+  touchSpider,
+} from "./cellarspiders.ts";
+import {
+  addMillipedes,
+  firstMillipedes,
+  hurtMillipede,
+  isBroken,
+  isFlownOver,
+  millipedeDamage,
+  millipedeDied,
+  moveMillipede,
+} from "./millipedes.ts";
 import { clusterLine, eggclusterDied, isOnGround, moveEggcluster } from "./egg-clusters.ts";
 import { moveDanceMidge } from "./dance-midges.ts";
 import { addPearls, firstPearlAttack, movePearl, pearlsPlay, pushPearl } from "./pearl.ts";
 import { isAdrift, isBreakable, movePlant, plantBroke, plantShapeOf } from "./pearl-plants.ts";
+import { MEAL_MOTH } from "../content/lightfolk.ts";
+import { addMealmoths, lineOfMoth, moveMealmoth } from "./mealmoths.ts";
+import { firstMothAttack, flareMoon, moveFlocks } from "./moth-flocks.ts";
+import { firstShoals, moveShoals } from "./shoals.ts";
+import {
+  addSilverfish,
+  backOfSilverfish,
+  isSilverfishOut,
+  moveSilverfish,
+  scalesFly,
+} from "./silverfish.ts";
 import {
   addWhirligigs,
   depthOfWhirligig,
@@ -685,6 +716,11 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    * this many. 0: a stone stops at its first hit, as usual.
    */
   flimsy: number;
+  /**
+   * True if a shot at this x flies over the enemy now, for example over the outer turns of a millipede that is rolled up.
+   * `null`: each shot that touches it hits it.
+   */
+  flownOver: ((enemy: EnemyOf<K>, x: number) => boolean) | null;
   /** A shell that takes a hit before the body. Returns true if it took the hit: then the body is not hurt. */
   shell:
     ((enemy: EnemyOf<K>, damage: number, events: SimEvent[], state: GameState) => boolean) | null;
@@ -759,6 +795,7 @@ const PLAIN = {
   push: null,
   solid: null,
   flimsy: 0,
+  flownOver: null,
   shell: null,
   onHurt: null,
   onDeath: null,
@@ -1296,6 +1333,36 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: (roach) => (isHeadless(roach) ? COCKROACH.radius + 70 : null),
     botWeapon: () => "own",
   },
+  // The meal moths around the lamps (see `mealmoths.ts`). Their flocks move in `startAttacks` (see `moth-flocks.ts`). The bot
+  // gets out of their line and their dust (`bot-lightfolk.ts`).
+  mealmoth: {
+    ...PLAIN,
+    add: addMealmoths,
+    move: moveMealmoth,
+    startAttacks: moveFlocks,
+    targetRadius: () => MEAL_MOTH.targetRadius,
+    // The leader with the moon in its eyes is tougher, and a hit makes its light flare up.
+    damage: (moth, _by, damage) => (moth.moon ? damage * MEAL_MOTH.moon.damage : damage),
+    onHurt: flareMoon,
+    // Dazzled by a flare, it attacks nobody.
+    harmless: (moth) => moth.state === "lured",
+    inLine: lineOfMoth,
+    botWeapon: () => "own",
+  },
+  // The silverfish on the joints of the floor (see `silverfish.ts`). Their shoals move in `startAttacks` (see `shoals.ts`).
+  silverfish: {
+    ...PLAIN,
+    add: addSilverfish,
+    move: moveSilverfish,
+    startAttacks: moveShoals,
+    onHurt: (_state, fish, _before, events) => {
+      scalesFly(fish, events);
+    },
+    moreBodies: backOfSilverfish,
+    moreTargets: backOfSilverfish,
+    botIgnores: isSilverfishOut,
+    botWeapon: () => "own",
+  },
   // The whirligig beetles in their whirls (see `whirligigs.ts`). The whirls move in `startAttacks` (see `whirls.ts`).
   whirligig: {
     ...PLAIN,
@@ -1350,6 +1417,38 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     shell: (fly, _damage, events, state) => moult(state, fly, events),
     // It falls straight down at its mark. The bot leaves the line only just before.
     inLine: fallLine,
+    botWeapon: () => "primary",
+  },
+  // The cellar spiders (see `cellarspiders.ts`). Their loops and their rope are in `silk-loops.ts`.
+  cellarspider: {
+    ...PLAIN,
+    add: addCellarSpiders,
+    move: moveCellarSpider,
+    startAttacks: startSilk,
+    push: touchSpider,
+    // A stone makes it whirl. A burst and a fire do not.
+    onHurt: (state, spider, _before, events) => {
+      startleSpider(state, spider, events);
+    },
+    damage: spiderDamage,
+    // High up on its thread, it is over Seven.
+    harmless: (spider) => spider.state === "lowering",
+    // The bot aims at it again before the whirl ends: it waits for its breath, and does not fly to the next one.
+    botIgnores: isWhirling,
+    botWeapon: () => "primary",
+  },
+  // The millipedes (see `millipedes.ts`): each segment is an enemy, and the head moves them all.
+  millipede: {
+    ...PLAIN,
+    add: addMillipedes,
+    move: moveMillipede,
+    onHurt: hurtMillipede,
+    onDeath: millipedeDied,
+    fuseOver: isBroken,
+    flownOver: isFlownOver,
+    harmless: (segment) => segment.state === "bursting",
+    damage: millipedeDamage,
+    botIgnores: (segment) => segment.state === "bursting",
     botWeapon: () => "primary",
   },
   weaver: {
@@ -2441,6 +2540,10 @@ export function firstAttacks(): Attacks {
     mayfly: firstMayflies(),
     woodlouse: firstWoodlouseAttack(),
     cockroach: firstCockroachAttack(),
+    cellarspider: firstSilk(),
+    millipede: firstMillipedes(),
+    mealmoth: firstMothAttack(),
+    silverfish: firstShoals(),
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),
     raindrop: firstLightning(),

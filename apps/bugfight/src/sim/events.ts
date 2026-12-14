@@ -462,6 +462,10 @@ export type SimEvent =
   | { type: "airbell-burst"; x: number; y: number }
   /** A ripe pod of the touch-me-not burst here: its number in the chain, from 1. `size`: its circle, as of a special burst. */
   | { type: "pod-burst"; x: number; y: number; size: number; chain: number }
+  /** A champagne cork bounces: off an enemy that it hit (`hit`), or off the edge of the field. */
+  | { type: "cork-bounce"; x: number; y: number; hit: boolean }
+  /** The rubber ring (a talisman) sends a stone back from the edge of the field. */
+  | { type: "rubber-bounce"; x: number; y: number }
   /** Seven lost a spot. */
   | { type: "player-hit" }
   /** Seven lost his last spot. The game is lost. */
@@ -647,10 +651,36 @@ export type SimEvent =
   | { type: "cockroach-headless"; id: number; x: number; y: number; aimX: number; aimY: number }
   /** The body without a head bumps into something. */
   | { type: "cockroach-bump"; x: number; y: number }
+  /** A flare draws `count` meal moths into its light. */
+  | { type: "moth-lure"; x: number; y: number; count: number }
+  /** A flock of meal moths winds up tight and gathers dust: it attacks soon. Then it flies off in a line. */
+  | { type: "moth-gather"; x: number; y: number }
+  | { type: "moth-line"; x: number; y: number }
+  /** The lane of a shoal of silverfish glitters: it rushes soon. Then it rushes. */
+  | { type: "silverfish-glint"; x: number; y: number }
+  | { type: "silverfish-rush"; x: number; y: number }
+  /** A shoal of silverfish flees from a light. */
+  | { type: "silverfish-flee"; x: number; y: number }
+  /** A silverfish loses its silver scales: it is dull now. */
+  | { type: "silverfish-scales"; x: number; y: number }
   /** A water strider knocks on the water. `hurts`: the ring of the last one, with a gap. */
   | { type: "strider-tap"; x: number; y: number; hurts: boolean }
   /** Two rings cross: the water shoots up. */
   | { type: "spout"; x: number; y: number; size: number }
+  /** A cellar spider starts to whirl. Then a stone flies off its whirl to the side (`angle`, in radians). */
+  | { type: "whirl-start"; x: number; y: number }
+  | { type: "whirl-ping"; x: number; y: number; angle: number }
+  /** A cellar spider throws its loop of silk. The loop lands, then it closes. */
+  | { type: "loop-throw"; x: number; y: number }
+  | { type: "loop-land"; x: number; y: number }
+  | { type: "loop-shut"; x: number; y: number }
+  /** The skipping rope of two cellar spiders slaps on the floor, or it tears. */
+  | { type: "rope-slap"; x: number; y: number }
+  | { type: "rope-torn"; x: number; y: number }
+  /** A millipede rolls up, sprays its juice, or falls apart because its head is dead. */
+  | { type: "millipede-roll"; x: number; y: number }
+  | { type: "millipede-spray"; x: number; y: number }
+  | { type: "millipede-falls"; x: number; y: number }
   /** The pan of the popcorn rattles: a round of kernels comes. */
   | { type: "pan-rattle"; x: number; y: number }
   /** A kernel jumps out of the pan. */

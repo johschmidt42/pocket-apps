@@ -85,13 +85,24 @@ const STANDS: Record<ZoneLayout, { weapon: Stand; helper: Stand; seven: Stand }>
     helper: { x: 672, y: 222, fill: 200 },
     seven: { x: 738, y: -109, fill: 116 },
   },
+  topped: {
+    weapon: { x: -150, y: 335, fill: 190 },
+    helper: { x: 672, y: 222, fill: 200 },
+    seven: { x: 738, y: -109, fill: 116 },
+  },
   gear: {
-    weapon: { x: -262, y: 200, fill: 215 },
+    weapon: { x: -250, y: 232, fill: 140 },
     helper: { x: 605, y: 190, fill: 270 },
-    seven: { x: 672, y: 212, fill: 210 },
+    seven: { x: 690, y: 232, fill: 178 },
   },
 };
-const ZONE_LAYOUTS = ["shop", "full", "coated", "gear"] as const satisfies readonly ZoneLayout[];
+const ZONE_LAYOUTS = [
+  "shop",
+  "full",
+  "coated",
+  "topped",
+  "gear",
+] as const satisfies readonly ZoneLayout[];
 /** The stands of a layout: at a fork, the figures stand as in a small workshop. */
 const standsIn = (layout: BenchLayout): ZoneLayout => (layout === "fork" ? "shop" : layout);
 
@@ -216,6 +227,7 @@ export function createWorkbenchView(): WorkbenchView {
     shop: castOf("shop"),
     full: castOf("full"),
     coated: castOf("coated"),
+    topped: castOf("topped"),
     gear: castOf("gear"),
   };
   const clearCast = (layout: ZoneLayout) => {

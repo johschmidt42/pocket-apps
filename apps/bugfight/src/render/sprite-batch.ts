@@ -36,6 +36,8 @@ export type Sprite = {
   sink?: number;
   /** How pink its colors are: it will hurt soon. From 0 to 1. */
   danger?: number;
+  /** How deep it is in the dark of the cellar: its colors get dark and blue, from 0 to 1. */
+  dark?: number;
 };
 
 export type SpriteBatch = {
@@ -48,11 +50,11 @@ export type SpriteBatch = {
 
 const VERTEX = /* glsl */ `
   attribute vec4 look;
-  attribute vec2 more;
+  attribute vec3 more;
   varying vec2 vPlace;
   varying vec2 vTurned;
   varying vec4 vLook;
-  varying vec2 vMore;
+  varying vec3 vMore;
   void main() {
     vPlace = position.xy;
     vLook = look;
@@ -62,7 +64,8 @@ const VERTEX = /* glsl */ `
   }
 `;
 
-// `look`: the picture, the clearness, the pink glow, the white flash. `more`: the depth under the water, how pink it is.
+// `look`: the picture, the clearness, the pink glow, the white flash. `more`: the depth under the water, how
+// pink it is, and the dark of the cellar.
 const FRAGMENT = /* glsl */ `
   uniform sampler2D sheet;
   uniform float frames;
@@ -70,7 +73,7 @@ const FRAGMENT = /* glsl */ `
   varying vec2 vPlace;
   varying vec2 vTurned;
   varying vec4 vLook;
-  varying vec2 vMore;
+  varying vec3 vMore;
   void main() {
     vec2 uv = vec2( ( vLook.x + vPlace.x * 0.5 + 0.5 ) / frames, vPlace.y * 0.5 + 0.5 );
     vec4 paint = texture2D( sheet, uv );
@@ -84,6 +87,7 @@ const FRAGMENT = /* glsl */ `
     body = mix( body, vec3( 0.82, 0.93, 1.0 ), glint * 0.95 );
     body = mix( body, vec3( 0.01, 0.07, 0.09 ), vMore.x * 0.74 );
     body = mix( body, body * vec3( 1.3, 0.36, 0.6 ), vMore.y );
+    body = mix( body, vec3( 0.003, 0.004, 0.014 ), vMore.z );
     body = mix( body, vec3( 1.0, 0.97, 0.95 ), vLook.w * 0.85 );
     float halo = vLook.z * pow( max( 1.0 - length( vPlace ), 0.0 ), 1.5 );
     float alpha = paint.a + halo * ( 1.0 - paint.a );
@@ -116,7 +120,7 @@ export function createSpriteBatch({
   // A square from -1 to 1. The size and the turn are in the matrix of each picture.
   const geometry = new PlaneGeometry(2, 2);
   const look = new InstancedBufferAttribute(new Float32Array(most * 4), 4);
-  const more = new InstancedBufferAttribute(new Float32Array(most * 2), 2);
+  const more = new InstancedBufferAttribute(new Float32Array(most * 3), 3);
   look.setUsage(DynamicDrawUsage);
   more.setUsage(DynamicDrawUsage);
   geometry.setAttribute("look", look);
@@ -145,7 +149,7 @@ export function createSpriteBatch({
     matrix.setPosition(x, y, 0);
     object.setMatrixAt(count, matrix);
     look.setXYZW(count, frame, alpha, glow, sprite.flash ?? 0);
-    more.setXY(count, sprite.sink ?? 0, sprite.danger ?? 0);
+    more.setXYZ(count, sprite.sink ?? 0, sprite.danger ?? 0, sprite.dark ?? 0);
     count += 1;
   };
   const end = () => {

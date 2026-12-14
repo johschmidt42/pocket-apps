@@ -16,13 +16,13 @@ import { rushSpeed } from "../sim/bottles.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { FIELD } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
-import type { GameState } from "../sim/state.ts";
+import type { GameState, Player } from "../sim/state.ts";
 import { isDragonflyOpen, isHatching, isLarva } from "../sim/dragonfly-body.ts";
 import { isStagOpen } from "../sim/stagbeetle.ts";
 import { weatherOf } from "../sim/weather.ts";
 import { rumbleOf } from "../sim/cavein.ts";
 import { HIDES, soundFor } from "./event-sounds.ts";
-import { powered, powerOf, thumpOf } from "./power.ts";
+import { cranked, powered, powerOf, thumpOf } from "./power.ts";
 import type { SoundPlayer } from "./player.ts";
 import type { Sound } from "./sound.ts";
 import { createWatcher } from "./watch.ts";
@@ -105,6 +105,7 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "roachkinghead",
   "bottle",
   "waternut",
+  "silverfish",
   "cattail",
   "aphid",
   "raindrop",
@@ -155,6 +156,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "divingbeetle",
   "waterscorpion",
   "strider",
+  // The two kinds of the cellar with very long or many legs.
+  "cellarspider",
+  "millipede",
 ]);
 
 /** True if the enemy flies with wings: then the player hears it in the swarm. */
@@ -220,17 +224,17 @@ function xOf(event: SimEvent, state: GameState): number | null {
 /** The shots that sound deeper and louder at a higher fire power, with a bass under them (see `power.ts`). */
 const POWERED: ReadonlySet<SoundName> = new Set(["spit", "fluff"]);
 
-/** Plays a shot at the fire power of the level: the shot itself, and the bass under it. */
+/** Plays a shot at the fire power of the level: the shot itself, higher with the speed of the crank, and the bass under it. */
 function playShot(
   player: SoundPlayer,
   settings: SoundSettings,
   name: SoundName,
-  level: number,
+  { level, crank }: Pick<Player, "level" | "crank">,
   pan?: number,
 ): void {
   const power = powerOf(level);
   const options = { times: 1, varied: settings.varied, ...(pan !== undefined && { pan }) };
-  player.play(powered(soundOf(name, candidateIn(settings, name)), power), options);
+  player.play(cranked(powered(soundOf(name, candidateIn(settings, name)), power), crank), options);
   if (power > 0) {
     player.play(
       thumpOf(soundOf("powerThump", candidateIn(settings, "powerThump")), power),
@@ -301,6 +305,8 @@ const FULL_SWARM = 15;
 
 /** The number of balls of the ball rollers at which they roll with the full volume. */
 const FULL_ROLL = 5;
+/** This many millipedes walk at full volume. */
+const FULL_MILLIPEDES = 3;
 
 /** The lasting sounds: the wings of Seven, the swarm, the groups of enemies, the gas and the beam of the Brennglas. */
 const LASTING = [
@@ -377,6 +383,7 @@ const LASTING = [
   "dragonflyWingLoop",
   "rollLoop",
   "centipedeTrail",
+  "millipedeCrawl",
 ] as const;
 
 /** The sound of each place: it lasts while the game runs there, under the music. */
@@ -613,6 +620,8 @@ function levelsOf(
     (enemy) => isRolling(enemy) || (enemy.kind === "woodlouse" && enemy.state === "rolling"),
   ).length;
   levels.set("rollLoop", groupLevel(count(["rollball"]) + rolling, FULL_ROLL));
+  // The hundreds of feet of the millipedes, as long as one is on the floor.
+  levels.set("millipedeCrawl", groupLevel(count(["millipede"]), FULL_MILLIPEDES));
   // In the bottle run, the wind rushes past Seven, as fast as he flies.
   const rush = rushSpeed(state) / BOTTLES.speed;
   if (rush > 0) levels.set("stormWind", 0.55 * rush);
@@ -681,7 +690,7 @@ export function createGameSounds(
       if (dip !== undefined) player.duck(dip);
       const x = places.get(name);
       const pan = x === undefined ? undefined : panOf(x);
-      if (POWERED.has(name)) playShot(player, current, name, state.player.level, pan);
+      if (POWERED.has(name)) playShot(player, current, name, state.player, pan);
       else playChosen(player, current, name, pan);
     }
   };

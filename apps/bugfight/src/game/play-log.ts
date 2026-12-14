@@ -52,7 +52,8 @@ function kitOf(progress: CampaignProgress): string {
     `core ${wayOf(forks.core)}`,
     `coat ${wayOf(forks.coat)}`,
     `barrel ${wayOf(forks.barrel)}`,
-    `drum ${forks.drum}`,
+    `drum ${wayOf(forks.drum)}`,
+    `top ${wayOf(forks.top)}`,
     `special ${specials.worn.join(" and ")}`,
     `talisman ${talismans.worn.length === 0 ? "none" : talismans.worn.join(" and ")}`,
   ].join(", ");

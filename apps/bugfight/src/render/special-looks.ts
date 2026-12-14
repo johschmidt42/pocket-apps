@@ -3,6 +3,7 @@ import type { SpecialWeapon } from "../content/weapons.ts";
 import type { SpecialShot } from "../sim/state.ts";
 import { BALSAM_LOOK } from "./balsam-look.ts";
 import { BERRIES_LOOK } from "./berries-look.ts";
+import { CORK_LOOK } from "./cork-look.ts";
 import type { Burst } from "./particles.ts";
 import { ROCKET_LOOK } from "./rocket-look.ts";
 import { SILK_LOOK } from "./silk-look.ts";
@@ -12,7 +13,7 @@ import { SILK_LOOK } from "./silk-look.ts";
  * The record connects the special weapons to the parts of the picture that all of them share: `specials-view.ts`
  * (the shots in their flight), `special-bursts-view.ts` (the bursts), `effects.ts` (the particles and the shake) and
  * the hold of the game in `game/game.ts`. Each special weapon has its own file: `rocket-look.ts`,
- * `silk-look.ts`, `berries-look.ts` and `balsam-look.ts`.
+ * `silk-look.ts`, `berries-look.ts`, `balsam-look.ts` and `cork-look.ts`.
  *
  * A new special weapon needs its own file and its entry here. The compiler shows a missing entry and each missing
  * field.
@@ -70,4 +71,5 @@ export const SPECIAL_LOOKS: Record<SpecialWeapon, SpecialLook> = {
   silk: SILK_LOOK,
   berries: BERRIES_LOOK,
   balsam: BALSAM_LOOK,
+  cork: CORK_LOOK,
 };

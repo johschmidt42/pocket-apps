@@ -28,7 +28,10 @@ import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, jumpFire, splash, stickyFactor } from "./core-effects.ts";
+import { dustHurts } from "./moth-dust.ts";
 import { striderWaterHurts } from "./strider-rings.ts";
+import { whirlOff } from "./cellarspiders.ts";
+import { silkHurts } from "./silk-loops.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
 import { centipedeStrikes } from "./centipede.ts";
@@ -171,6 +174,7 @@ function shotHits<T extends Shot>(
     const index = state.enemies.findIndex(
       (enemy) =>
         isReachable(enemy) &&
+        simOf(enemy.kind).flownOver?.(enemy, shot.x) !== true &&
         rules.passes?.(shot, enemy) !== true &&
         touchesTarget(enemy, shot.x, shot.y, rules.radius(shot)),
     );
@@ -197,6 +201,7 @@ function shotHits<T extends Shot>(
  * stone: it sticks there and tears the web a little. A stone flies through a hole in the web.
  */
 export function seedHits(state: GameState, events: SimEvent[]): void {
+  whirlOff(state, events);
   shotHits(
     state,
     state.seeds,
@@ -217,8 +222,8 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         catchInDrift(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
-      killed: (_, enemy) => {
-        refundStones(state, enemy, events);
+      killed: (seed, enemy) => {
+        refundStones(state, seed, enemy, events);
       },
     },
     events,
@@ -250,17 +255,19 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
   // A solid thing stops each stone.
   if (simOf(enemy.kind).solid?.(enemy) === true) return [];
   coat(state, seed, enemy, events);
+  // The kind of a small stone of the fan works as at the first step.
+  const step = seed.side === true ? 1 : state.player.coreStep;
   switch (seed.kind) {
     case "piercer":
       if (seed.pierce <= 0) return [];
       seed.pierce -= 1;
-      seed.damage *= ofStep(SEED_SHOOTER.pierceDamage, state.player.coreStep);
+      seed.damage *= ofStep(SEED_SHOOTER.pierceDamage, step);
       seed.hit.push(enemy.id);
       events.push({ type: "seed-pierce", x: seed.x, y: seed.y });
       return [seed];
     case "splitter":
       events.push({ type: "seed-split", x: seed.x, y: seed.y });
-      return splintersOf(seed, enemy, state.player.coreStep, state.enemies);
+      return splintersOf(seed, enemy, step, state.enemies);
     case "stone":
     case "splinter":
       return [];
@@ -526,6 +533,10 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const cells = cellsHurt(state);
   // The water striders: a spout where two rings cross, or the wave of the last one.
   const spout = striderWaterHurts(state);
+  // The cellar spiders: a loop of silk that closes around him, or the rope near the floor.
+  const silk = silkHurts(state);
+  // The dust behind a line of meal moths.
+  const dust = dustHurts(state);
   // The giant mosquito: a stab of her needle, a ring of her whine or one of her legs.
   const needle = mosquitoStrikes(state);
   // The Cockroach King: his antenna, his bones and potatoes, or the steam of his pipes.
@@ -535,7 +546,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // water pearl that burst.
   const hazard =
     swatterHurts(state) || tongueHurts(state) || stormHurts(state) || pearlHurts(state);
-  const others = blast || stink || fall || jet || spout || bosses || hazard;
+  const others = blast || stink || fall || jet || spout || silk || dust || bosses || hazard;
   if (drop === -1 && bodies.length === 0 && !others) return;
 
   const hitBy = state.drops[drop];

@@ -1,4 +1,5 @@
 import { LAMPS, SWITCHED, type LampPlan } from "../content/lamps.ts";
+import { CHAMPAGNE_CORK } from "../content/weapons.ts";
 import { arrivalLeft } from "./arrival.ts";
 import { clamp, smooth } from "./curves.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
@@ -21,9 +22,10 @@ function lampAt(id: number, x: number, y: number, ball: Point | null = null): La
 }
 
 /** The lamp after the last one of a flight: it hangs in the next lane, `gap` over it. */
-function nextLamp(last: Lamp | undefined): Lamp {
+function nextLamp(last: Lamp | undefined, first = 0): Lamp {
   const id = (last?.id ?? 0) + 1;
-  const x = LAMPS.lanes[(id - 1) % LAMPS.lanes.length] ?? 0;
+  const side = first % 2 === 0 ? 1 : -1;
+  const x = side * (LAMPS.lanes[(id - 1 + first) % LAMPS.lanes.length] ?? 0);
   return lampAt(id, x, last === undefined ? -FIELD.height / 2 + 90 : last.y + LAMPS.gap);
 }
 
@@ -33,7 +35,7 @@ export function firstLamps(plan: LampPlan | undefined): Lamp[] {
   if (plan.places !== null)
     return plan.places.map(({ x, y }, index) => lampAt(index + 1, x, y, plan.ball));
   const lamps: Lamp[] = [];
-  while ((lamps.at(-1)?.y ?? -Infinity) < OUTSIDE) lamps.push(nextLamp(lamps.at(-1)));
+  while ((lamps.at(-1)?.y ?? -Infinity) < OUTSIDE) lamps.push(nextLamp(lamps.at(-1), plan.first));
   return lamps;
 }
 
@@ -60,7 +62,8 @@ export function moveLamps(state: GameState): void {
   if (still) return;
   state.lamps = state.lamps.filter((lamp) => lamp.y > -OUTSIDE);
   const last = state.lamps.at(-1);
-  if (last === undefined || last.y < OUTSIDE - LAMPS.gap) state.lamps.push(nextLamp(last));
+  if (last === undefined || last.y < OUTSIDE - LAMPS.gap)
+    state.lamps.push(nextLamp(last, plan.first));
 }
 
 /** Makes a lamp flare, if it is ready: it does not flare and does not rest. */
@@ -89,8 +92,8 @@ export function switchOff(lamp: Lamp, events: SimEvent[]): void {
 }
 
 /**
- * The stones and the bursts of the special weapons make the lamps flare. A lamp with a switch: they must hit the ball at its
- * cord. The stones fly on.
+ * The stones, the champagne corks and the bursts of the special weapons make the lamps flare. A lamp with a switch: they must
+ * hit the ball at its cord. The stones and corks fly on.
  */
 export function lampHits(state: GameState, events: SimEvent[]): void {
   for (const lamp of state.lamps) {
@@ -101,6 +104,7 @@ export function lampHits(state: GameState, events: SimEvent[]): void {
       Math.hypot(thing.x - at.x, thing.y - at.y) < reach + radius;
     const hit =
       state.seeds.some((seed) => near(seed, seed.radius)) ||
+      state.specials.some((shot) => shot.cork !== undefined && near(shot, CHAMPAGNE_CORK.radius)) ||
       state.specialBursts.some((burst) => near(burst, LAMPS.burstReach * burst.size));
     if (!hit) continue;
     if (ball === null) flare(lamp, events);
