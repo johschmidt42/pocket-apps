@@ -66,6 +66,8 @@ import { antQueen } from "./antqueen.ts";
 import { centipede } from "./centipede.ts";
 import { centipedeSegment } from "./centipedesegment.ts";
 import { caddis } from "./caddis.ts";
+import { deathwatch } from "./deathwatch.ts";
+import { deathwatchPart } from "./deathwatch-part.ts";
 import { caddisNet, caddisPart, caddisThing } from "./caddis-parts.ts";
 import { harvestman } from "./harvestman.ts";
 import { harvestmanFoot } from "./harvestmanfoot.ts";
@@ -201,6 +203,8 @@ export const FIGURES: Figure[] = [
   centipedeSegment,
   harvestman,
   harvestmanFoot,
+  deathwatch,
+  deathwatchPart,
   caddis,
   caddisPart,
   caddisThing,

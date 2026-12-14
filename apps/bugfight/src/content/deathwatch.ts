@@ -107,7 +107,7 @@ export const DEATHWATCH = {
     end: 100,
     rows: 7,
     columns: 3,
-    stave: 70,
+    stave: 210,
     turnSpeed: 0.13,
     swaySeconds: 13,
   },

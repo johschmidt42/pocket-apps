@@ -124,6 +124,14 @@ export function pieceAt({ u, v }: OnBarrel): number {
   return row * columns + column;
 }
 
+/** The next whole piece behind a hole, across the barrel. Without one, the hole itself. */
+export function nextPiece({ staves }: Pick<DeathwatchBarrel, "staves">, hole: number): number {
+  const side = hole < (rows * columns) / 2 ? 1 : -1;
+  for (let index = hole; index >= 0 && index < staves.length; index += side * columns)
+    if ((staves[index] ?? 0) > 0) return index;
+  return hole;
+}
+
 /** The middle of a piece of a stave on the barrel. */
 export function middleOfPiece(index: number): OnBarrel {
   const u = (((index % columns) + 0.5) / columns) * 2 * half - half;

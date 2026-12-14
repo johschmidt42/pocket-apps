@@ -129,6 +129,16 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     dazed: "caddisDizzy",
     panting: "caddisPant",
   },
+  // The Deathwatch: its knocks and the ticks of its clock are events.
+  deathwatch: {
+    entering: "bossIntro",
+    listening: "frogOpen",
+    lovesick: "caddisDizzy",
+    humming: "beetleWarn",
+    stuck: "beetleStuck",
+    dizzy: "caddisDizzy",
+    exposed: "harvestmanTwitch",
+  },
   // The stag beetle: most of his moments are events. A lane of his flight has the warning of a lane.
   stagbeetle: {
     entering: "bossIntro",

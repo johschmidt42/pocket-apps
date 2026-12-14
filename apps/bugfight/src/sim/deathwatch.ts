@@ -114,6 +114,19 @@ const OPEN: ReadonlySet<Deathwatch["state"]> = new Set(["lovesick", "stuck", "di
 
 export const isDeathwatchOpen = (boss: Deathwatch): boolean => OPEN.has(boss.state);
 
+/** The states in which its wings beat. */
+const FLYING: ReadonlySet<Deathwatch["state"]> = new Set([
+  "rising",
+  "hovering",
+  "humming",
+  "ramming",
+  "centering",
+  "chiming",
+  "boarding",
+]);
+
+export const isDeathwatchFlying = (boss: Deathwatch): boolean => FLYING.has(boss.state);
+
 /** The states in which its head is out of the barrel. */
 const HEAD_OUT: ReadonlySet<Deathwatch["state"]> = new Set(["roaring", "peeking", "lovesick"]);
 
@@ -548,7 +561,8 @@ function tick(
   if (result !== "hour") return;
   clock.shift = random(state) < 0.5 ? -1 : 1;
   // The first gap is not far from Seven, but he must move.
-  clock.gap = hourOf(state.player) + (random(state) < 0.5 ? -1 : 1) * (0.5 + 0.4 * random(state));
+  // It is at a nail: the nails that do not glow show the way out.
+  clock.gap = Math.round(hourOf(state.player) + (random(state) < 0.5 ? -0.75 : 0.75));
   setState(boss, "striking");
 }
 

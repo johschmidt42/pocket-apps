@@ -76,6 +76,7 @@ const ENGLISH = {
     centipede: "The Giant Centipede",
     harvestman: "The Harvestman",
     caddis: "The Master Builder",
+    deathwatch: "The Deathwatch",
     stagbeetle: "The Stag Beetle",
     flylord: "The Lord of the Flies",
     waspqueen: "The Wasp Queen",
@@ -91,6 +92,7 @@ const ENGLISH = {
     centipede: "Chapter 2 · Mini Boss",
     harvestman: "Chapter 3 · Mini Boss",
     caddis: "Chapter 4 · Mini Boss",
+    deathwatch: "Chapter 5 · Mini Boss",
     stagbeetle: "Chapter 2 · The Forest Floor",
     flylord: "Chapter 3 · Mini Boss",
     waspqueen: "Chapter 3 · The Picnic",
@@ -1595,6 +1597,8 @@ const ENGLISH = {
     centipedesegment: "Segment of the Centipede",
     harvestman: "Harvestman",
     harvestmanfoot: "Leg of the Harvestman",
+    deathwatch: "Deathwatch",
+    deathwatchpart: "Clock of the Deathwatch",
     caddis: "Master Builder",
     caddispart: "House of the Master Builder",
     caddisthing: "Building Stone",
@@ -1776,6 +1780,10 @@ const ENGLISH = {
       "The ant with the most painful sting in the world: big, black and fast. She lurks in her burrow, then she hunts you. A line shows her sprint, then she shoots along it. Her sting costs two spots. She also shoots venom from her sting. The less life she has, the faster she gets. Hit her while she pants after her sprints.",
     harvestman:
       "A giant on stilts: a small round body high over the field, on eight legs of immense length. It is no spider. Its feet hurt: fly between them. A ring on the ground shows where a foot stamps down, a band shows where a leg sweeps. Shoot its body or its feet: both count. A lost leg twitches on the ground for a while. Hit its body when it dropped and sits low: then it takes more damage.",
+    deathwatch:
+      "A giant beetle that lives in old oak and knocks with its head. It knocks three times, then it breaks out at that place. On the clock, its hood stops your shots: hit its back end. When it plays dead, do not shoot: wait until a leg twitches. Now and then it listens: what happens when you knock too?",
+    deathwatchpart:
+      "The barrel, the cork, the hands of the clock and the pendulum. Your shots break the staves of the barrel. The hands and the pendulum hold all shots: they hurt you when you touch them.",
     caddis:
       "A giant caddisfly larva that builds its house out of all that the brook brings. Shoot pieces off the house: only in a hole you can hurt it. It pulls the pieces out of the water and puts them on again. Thus shoot the loose pieces too. After its roll it is dizzy.",
     caddispart:
@@ -2004,6 +2012,17 @@ const ENGLISH = {
     dizzy: "Dizzy",
     hit: "Hit",
     death: "Death",
+    inside: "In the Barrel",
+    peek: "Look Out",
+    love: "In Love",
+    tick: "Tick",
+    hum: "Aim",
+    chime: "Chime",
+    ride: "Ride",
+    lie: "Play Dead",
+    wake: "Woken",
+    tearoff: "Tear Off",
+    rest: "Rest",
   }),
   /** The names of the locations. */
   sceneNames: {
@@ -2618,6 +2637,7 @@ const GERMAN: Texts = {
     centipede: "Der Riesen-Hundertfüßer",
     harvestman: "Der Weberknecht",
     caddis: "Der Baumeister",
+    deathwatch: "Die Totenuhr",
     stagbeetle: "Der Hirschkäfer",
     flylord: "Der Herr der Fliegen",
     waspqueen: "Die Wespenkönigin",
@@ -2633,6 +2653,7 @@ const GERMAN: Texts = {
     centipede: "Kapitel 2 · Mini-Boss",
     harvestman: "Kapitel 3 · Mini-Boss",
     caddis: "Kapitel 4 · Mini-Boss",
+    deathwatch: "Kapitel 5 · Mini-Boss",
     stagbeetle: "Kapitel 2 · Der Waldboden",
     flylord: "Kapitel 3 · Mini-Boss",
     waspqueen: "Kapitel 3 · Das Picknick",
@@ -4111,6 +4132,8 @@ const GERMAN: Texts = {
     centipedesegment: "Segment des Hundertfüßers",
     harvestman: "Weberknecht",
     harvestmanfoot: "Bein des Weberknechts",
+    deathwatch: "Totenuhr",
+    deathwatchpart: "Uhrwerk der Totenuhr",
     caddis: "Baumeister",
     caddispart: "Haus des Baumeisters",
     caddisthing: "Baustein",
@@ -4293,6 +4316,10 @@ const GERMAN: Texts = {
       "Die Ameise mit dem schmerzhaftesten Stich der Welt: groß, schwarz und schnell. Sie lauert in ihrem Erdloch, dann jagt sie dich. Eine Linie zeigt ihren Sprint, dann schießt sie entlang der Linie. Ihr Stich kostet zwei Lebenspunkte. Sie schießt auch Gift aus ihrem Stachel. Je weniger Leben sie hat, desto schneller wird sie. Triff sie, während sie nach ihren Sprints keucht.",
     harvestman:
       "Ein Riese auf Stelzen: ein kleiner runder Körper hoch über dem Feld, auf acht endlos langen Beinen. Er ist keine Spinne. Seine Füße tun weh: Flieg zwischen ihnen hindurch. Ein Ring am Boden zeigt, wo ein Fuß aufstampft, ein Band zeigt, wo ein Bein fegt. Schieß auf seinen Körper oder auf seine Füße: Beides zählt. Ein verlorenes Bein zuckt noch eine Weile am Boden. Triff seinen Körper, wenn er sich fallen ließ und tief sitzt: Dann nimmt er mehr Schaden.",
+    deathwatch:
+      "Ein riesiger Käfer, der in alter Eiche lebt und mit dem Kopf klopft. Er klopft dreimal, dann bricht er an dieser Stelle heraus. Auf der Uhr hält seine Kapuze deine Schüsse auf: Triff ihn hinten. Stellt er sich tot, dann schieß nicht: Warte, bis ein Bein zuckt. Manchmal lauscht er: Was passiert, wenn du auch klopfst?",
+    deathwatchpart:
+      "Das Fass, der Korken, die Zeiger der Uhr und das Pendel. Deine Schüsse brechen die Dauben aus dem Fass. Zeiger und Pendel halten alle Schüsse ab: Eine Berührung tut dir weh.",
     caddis:
       "Eine riesige Köcherfliegenlarve, die ihr Haus aus allem baut, was der Bach bringt. Schieß Teile aus dem Haus heraus: Nur in einem Loch kannst du sie verletzen. Sie zieht die Teile aus dem Wasser und setzt sie wieder ein. Schieß also auch auf die losen Teile. Nach ihrem Rollen ist sie schwindelig.",
     caddispart:
@@ -4515,6 +4542,17 @@ const GERMAN: Texts = {
     reel: "Taumeln",
     dizzy: "Schwindelig",
     death: "Tod",
+    inside: "Im Fass",
+    peek: "Kopf heraus",
+    love: "Verliebt",
+    tick: "Ticken",
+    hum: "Zielen",
+    chime: "Zwölf Schläge",
+    ride: "Auf dem Pendel",
+    lie: "Totstellen",
+    wake: "Geweckt",
+    tearoff: "Losreißen",
+    rest: "Ruhe",
   },
   sceneNames: {
     garden: "Garten",

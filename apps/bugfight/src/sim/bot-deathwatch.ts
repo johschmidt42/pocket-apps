@@ -1,7 +1,14 @@
 import { DEATHWATCH as BOSS } from "../content/deathwatch.ts";
 import { clamp } from "./curves.ts";
 import { circlesOf, headAt, isInReach, PLACES } from "./deathwatch-barrel.ts";
-import { handCircles, handsAhead, hourOf, hourVector, strikeTouches, toGap } from "./deathwatch-clock.ts";
+import {
+  handCircles,
+  handsAhead,
+  hourOf,
+  hourVector,
+  strikeTouches,
+  toGap,
+} from "./deathwatch-clock.ts";
 import { discAhead, discOf } from "./deathwatch-flight.ts";
 import { deathwatchOf, isDeathwatchHarmless, isDeathwatchUntouchable } from "./deathwatch.ts";
 import type { Circle, Point } from "./enemy-helpers.ts";
@@ -26,8 +33,8 @@ const LOOKS = [0, 0.08, 0.17, 0.27, 0.38, 0.5, 0.65, 0.85, 1.1];
 /** It keeps this much more than needed from a danger. */
 const MARGIN = 20;
 
-/** A place on the other side than the way of the last tick is so much worse. */
-const TURN_BACK = 45;
+/** A place on its left is so much worse: else the bot changes its mind in each tick, and stays in the middle. */
+const LEFT = 45;
 
 /** All that hurts at a time from now, as circles. */
 function dangersAt(state: GameState, boss: Deathwatch, time: number): Circle[] {
@@ -130,7 +137,6 @@ export function fightDeathwatch(state: GameState): (Point & { fire: boolean }) |
   const fire =
     !asleep && !isDeathwatchUntouchable(boss) && Math.abs(player.x - aim.x) < BOSS.radius + 25;
   const times = LOOKS.map((time) => ({ time, circles: dangersAt(state, boss, time) }));
-  const went = player.x - player.prevX || 1;
   let best: Point = player;
   let least = Infinity;
   const look = (place: Point) => {
@@ -138,8 +144,7 @@ export function fightDeathwatch(state: GameState): (Point & { fire: boolean }) |
     const far = Math.hypot(place.x - player.x, place.y - player.y);
     const arrive = far / SPEED;
     let harm = Math.abs(place.x - wish.x) * 0.8 + Math.abs(place.y - wish.y) * 0.3;
-    // It goes on to the same side: else it changes its mind in each tick, and stays in the middle.
-    harm += (place.x - player.x) * went < 0 ? TURN_BACK : 0;
+    if (place.x < player.x) harm += LEFT;
     if (harm < least) harm += harmOfRam(boss, place);
     for (const { time, circles } of times) {
       if (harm >= least) return;

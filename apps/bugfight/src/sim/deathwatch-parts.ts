@@ -8,6 +8,7 @@ import {
   circlesOf,
   middleOfPiece,
   nearestPlace,
+  nextPiece,
   pieceAt,
   toBarrel,
   toField,
@@ -181,15 +182,18 @@ export function hurtPart(
     const place = nearestPlace(barrel, struck);
     boss.knocks[place] = (boss.knocks[place] ?? 0) + 1;
   }
-  const index = pieceAt(toBarrel(barrel, struck));
-  const life = barrel.staves[index] ?? 0;
+  const first = pieceAt(toBarrel(barrel, struck));
   const { stave, hole } = BOSS.damage;
+  const isHole = (barrel.staves[first] ?? 0) <= 0;
+  // Through a hole, the stone goes on to the next stave behind it.
+  const index = isHole ? nextPiece(barrel, first) : first;
+  const life = barrel.staves[index] ?? 0;
   if (life > 0) {
     barrel.staves[index] = Math.max(life - loss, 0);
     if (loss >= life)
       events.push({ type: "deathwatch-stave", ...toField(barrel, middleOfPiece(index)) });
   }
-  hurtInBarrel(state, boss, loss * (life > 0 ? stave : hole), events);
+  hurtInBarrel(state, boss, loss * (isHole ? hole : stave), events);
 }
 
 /** True when a thing is gone: its part of the fight is over, or the cork hit its last edge. */
@@ -210,7 +214,11 @@ function isGone(part: DeathwatchPart, boss: Deathwatch): boolean {
 /** The things for one tick (`startAttacks` of their kind): some are gone. At a new phase, the field is clear. */
 export function partsLeave(state: GameState, events: SimEvent[]): void {
   const boss = deathwatchOf(state);
-  if (boss === undefined) return;
+  if (boss === undefined) {
+    // It is dead: its pendulum falls down. The view lets the disc lie there.
+    state.enemies = state.enemies.filter((enemy) => enemy.kind !== "deathwatchpart");
+    return;
+  }
   if (boss.state === "raging" && boss.stateTicks === 0) state.drops = [];
   if (boss.state === "falling" && boss.stateTicks === 0) state.drops = [];
   if (!state.enemies.some((enemy) => enemy.kind === "deathwatchpart" && isGone(enemy, boss)))

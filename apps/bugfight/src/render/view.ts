@@ -58,6 +58,7 @@ import { createSpecialsView } from "./specials-view.ts";
 import { createStage } from "./stage.ts";
 import { createCentipedeMarksView } from "./centipede-marks-view.ts";
 import { createCaddisView } from "./caddis-view.ts";
+import { createDeathwatchView } from "./deathwatch-view.ts";
 import { createHarvestmanLegsView } from "./harvestman-legs-view.ts";
 import { createHarvestmanMarksView } from "./harvestman-marks-view.ts";
 import { createStagMarksView } from "./stag-marks-view.ts";
@@ -221,6 +222,7 @@ const SCENE_ORDER = [
   "armory",
   "workbench",
   "background",
+  "deathwatchFloor",
   "dark",
   "court",
   "tree",
@@ -277,6 +279,7 @@ const SCENE_ORDER = [
   "mealmothDust",
   "harvestmanLegs",
   "caddis",
+  "deathwatch",
   "leaves",
   "falls",
   "lanterns",
@@ -337,6 +340,7 @@ function allLayers<const T extends readonly LayerName[]>(order: T & AllLayers<T>
 const UPDATE_ORDER = allLayers([
   "background",
   "passage",
+  "deathwatchFloor",
   "dark",
   "lamps",
   "court",
@@ -392,6 +396,7 @@ const UPDATE_ORDER = allLayers([
   "mealmothDust",
   "harvestmanLegs",
   "caddis",
+  "deathwatch",
   "leaves",
   "falls",
   "lanterns",
@@ -492,6 +497,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const harvestmanMarks = createHarvestmanMarksView();
   const harvestmanLegs = createHarvestmanLegsView();
   const caddis = createCaddisView();
+  const deathwatch = createDeathwatchView();
   const leafPile = createLeafPileView();
   const sapStump = createSapStumpView();
   const creamCake = createCreamCakeView();
@@ -1262,6 +1268,26 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: caddis.reset,
       dispose: caddis.dispose,
+    },
+    // The clock of the Deathwatch on the floor, under the dark of the cellar. `deathwatch` updates it.
+    deathwatchFloor: {
+      object: deathwatch.floor,
+      update: () => {
+        // Nothing: see `deathwatch`.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see `deathwatch`.
+      },
+    },
+    // Its barrel, the hands of its clock, its pendulum and the cuckoo at its end.
+    deathwatch: {
+      object: deathwatch.object,
+      update: (state, moment) => {
+        deathwatch.update(state, moment);
+      },
+      reset: deathwatch.reset,
+      dispose: deathwatch.dispose,
     },
     shells: {
       object: shells.object,
