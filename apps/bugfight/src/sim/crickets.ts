@@ -135,7 +135,7 @@ export function knockCrickets(
       return true;
     const { id, x, y } = enemy;
     chain.length += 1;
-    events.push({ type: "cricket-caught", id, x, y, number: chain.length });
+    events.push({ type: "cricket-caught", id, x, y, chain: chain.id, number: chain.length });
     dropCrumbs(state, enemy, MOUSETRAPS.pollen.caught);
     return false;
   });

@@ -155,7 +155,7 @@ function playCandles(state: GameState): Plan | undefined {
   // A moth that beats its wings goes first.
   const worst = moths.toSorted((one, other) => rank(one, player) - rank(other, player))[0];
   const draft = wheel.drafts[0];
-  if (draft !== undefined && (worst === undefined || worst.state !== "fanning")) {
+  if (draft !== undefined && worst?.state !== "fanning") {
     const crack = crackOf(draft);
     const hit = wheel.candles.some(
       ({ x, y, flame }) =>

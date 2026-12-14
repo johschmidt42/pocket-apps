@@ -717,7 +717,7 @@ export type SimEvent =
   /** A mousetrap snaps: its number in its chain, from 1. */
   | { type: "trap-snap"; x: number; y: number; kind: TrapKind; number: number }
   /** A chain that Seven started goes on: this trap is its number `number`, from 2. Each one sounds higher. */
-  | { type: "trap-chain"; x: number; y: number; number: number }
+  | { type: "trap-chain"; x: number; y: number; chain: number; number: number }
   /** One shot cleared the whole picture of `count` traps. */
   | { type: "trap-full"; x: number; y: number; count: number; finale: boolean }
   /** No open trap is on the floor any more. */
@@ -733,7 +733,7 @@ export type SimEvent =
   /** Crickets come in; one nibbles at a trap; a bait knocks one out: the number in the chain. */
   | { type: "cricket-chirp"; x: number; y: number }
   | { type: "cricket-nibbles"; x: number; y: number }
-  | { type: "cricket-caught"; id: number; x: number; y: number; number: number }
+  | { type: "cricket-caught"; id: number; x: number; y: number; chain: number; number: number }
   /** A candle begins to burn (`number` candles burn then), or it goes out. */
   | { type: "candle-lit"; x: number; y: number; number: number }
   | { type: "candle-out"; x: number; y: number }

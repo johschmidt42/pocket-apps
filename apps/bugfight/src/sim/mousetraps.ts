@@ -93,7 +93,7 @@ function snap(state: GameState, trap: Trap, chain: TrapChain, events: SimEvent[]
   const { x, y, kind } = trap;
   events.push({ type: "trap-snap", x, y, kind, number: chain.length });
   if (chain.shot && chain.length > 1)
-    events.push({ type: "trap-chain", x, y, number: chain.length });
+    events.push({ type: "trap-chain", x, y, chain: chain.id, number: chain.length });
   if (chain.shot && chain.length % pollen.every === 0) dropCrumbs(state, trap, 1);
   praise(state, trap, chain, events);
 }
