@@ -30,6 +30,7 @@ import { WATER_DROPS } from "./water-view.ts";
 import { isPearlEvent, pearlEffects } from "./pearl-effects.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
 import { isPondEvent, pondEffects } from "./pond-weather-effects.ts";
+import { cellarHazardEffects, isCellarHazardEvent } from "./cellar-hazard-effects.ts";
 import { isLonglegsEvent, longlegsEffects } from "./longlegs-effects.ts";
 import { isLightfolkEvent, lightfolkEffects } from "./lightfolk-effects.ts";
 import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
@@ -1227,6 +1228,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isPondEvent(event)) {
           trauma = Math.max(trauma, pondEffects(event, particles));
+          continue;
+        }
+        if (isCellarHazardEvent(event)) {
+          trauma = Math.max(trauma, cellarHazardEffects(event, particles));
           continue;
         }
         if (isShopEvent(event)) {

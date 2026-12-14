@@ -1,5 +1,7 @@
 import { MIDGE, WATER_NUT } from "../content/frog.ts";
 import { CLEG } from "../content/storm.ts";
+import { CRICKET } from "../content/mousetraps.ts";
+import { HAWKMOTH } from "../content/candles.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import type { Circle } from "./enemy-helpers.ts";
 import {
@@ -410,6 +412,9 @@ import {
   moveCleg,
   stormRages,
 } from "./storm.ts";
+import { cricketDied, moveCricket } from "./crickets.ts";
+import { firstTrapFloor, trapsPlay } from "./mousetraps.ts";
+import { candlesPlay, firstChandelier, hawkmothDied, moveHawkmoth } from "./candles.ts";
 import { addRafts, firstFloodAttack, floodFlows, moveRaft, raftDied } from "./flood.ts";
 import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
 import {
@@ -2523,6 +2528,32 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: () => CLEG.radius + 50,
     botWeapon: () => "own",
   },
+  // A house cricket (see `crickets.ts`). Its kind brings the whole level of the mousetraps.
+  cricket: {
+    ...PLAIN,
+    add: addCattails,
+    move: (state, one, _group, events) => {
+      moveCricket(state, one, events);
+    },
+    startAttacks: trapsPlay,
+    onDeath: cricketDied,
+    lootless: true,
+    botKeep: () => CRICKET.radius + 55,
+    botWeapon: () => "own",
+  },
+  // A death's-head hawkmoth. Its kind brings the whole level of the candles (see `candles.ts`).
+  hawkmoth: {
+    ...PLAIN,
+    add: addCattails,
+    move: (state, moth) => {
+      moveHawkmoth(state, moth);
+    },
+    startAttacks: candlesPlay,
+    onDeath: hawkmothDied,
+    lootless: true,
+    botKeep: () => HAWKMOTH.radius + 45,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -2632,5 +2663,7 @@ export function firstAttacks(): Attacks {
     pearl: firstPearlAttack(),
     midge: firstFrogAttack(),
     cattail: firstStormAttack(),
+    cricket: firstTrapFloor(),
+    hawkmoth: firstChandelier(),
   };
 }

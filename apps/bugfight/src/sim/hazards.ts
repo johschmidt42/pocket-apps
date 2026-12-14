@@ -12,6 +12,8 @@ import { arePuffballsComing, puffPart, showsPuffHint } from "./puffballs.ts";
 import { isShowerRunning, rainPart, showsRainHint } from "./rain.ts";
 import { areRollersComing, rollPart, showsRollHint, showsStrikeHint } from "./rollers.ts";
 import type { GameState } from "./state.ts";
+import { candleHint, candlePart, doCandlesBurn } from "./candles.ts";
+import { areTrapsThere, showsFullChain, showsTrapHint, trapPart } from "./mousetraps.ts";
 import { isStormOn, showsStormHint, stormPart } from "./storm.ts";
 import { isSwatterComing, showsSwatterHint, swatterPart } from "./swatter.ts";
 
@@ -45,6 +47,8 @@ export const HAZARD_GROUPS = [
   "pearl",
   "frog",
   "storm",
+  "mousetraps",
+  "candles",
 ] as const satisfies readonly (keyof Wave)[];
 type HazardGroup = (typeof HAZARD_GROUPS)[number];
 
@@ -142,6 +146,16 @@ const HAZARD_SIMS: Record<HazardGroup, HazardSim> = {
     hint: when(showsStormHint, "storm"),
     stands: true,
   },
+  // Won when the crumbs of the last picture fell. The traps lie on the floor.
+  mousetraps: {
+    running: areTrapsThere,
+    part: trapPart,
+    hint: (state) =>
+      showsFullChain(state) ? "fullchain" : showsTrapHint(state) ? "mousetraps" : null,
+    stands: true,
+  },
+  // Won when all flames stood high at the end. The wheel hangs over the floor.
+  candles: { running: doCandlesBurn, part: candlePart, hint: candleHint, stands: true },
 };
 
 /** The hazard of the wave now, or null in a level with waves, a lesson or a boss fight. */

@@ -36,6 +36,7 @@ import type { KernelSize } from "../content/popcorn.ts";
 import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import type { FrogVisit } from "../content/frog.ts";
 import type { StormStrike } from "../content/storm.ts";
+import type { Chandelier, TrapChain, TrapFloor } from "./cellar-hazards-state.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
 import type { Circle, Countdown, Point, RowAttack } from "./enemy-helpers.ts";
@@ -401,6 +402,8 @@ export type Seed = {
   side?: boolean;
   /** Optional. True after the rubber ring (a talisman) sent it back from the edge of the field. */
   back?: boolean;
+  /** Optional. True for a stone that flew through the flame of a candle: it lights a wick (`candles.ts`). */
+  burning?: true;
 };
 
 /** What all enemies have. */
@@ -4445,6 +4448,31 @@ export type Cleg = EnemyBase & {
   phase: number;
 };
 
+/** A house cricket in the level of the mousetraps: it steals the cheese. See `crickets.ts`. */
+export type Cricket = EnemyBase & {
+  kind: "cricket";
+  /** - "hopping" and "resting": in turns. - "nibbling": it eats the cheese of a trap, which snaps soon. */
+  state: "hopping" | "resting" | "nibbling";
+  /** Its hop, and the direction of its way (in radians). */
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  aim: number;
+  /** A hungry one wants a trap. It has the id of this trap, or null: then it hops at Seven. */
+  hungry: boolean;
+  trap: number | null;
+};
+
+/** A death's-head hawkmoth in the level of the candles: it fans the flames out. See `candles.ts`. */
+export type Hawkmoth = EnemyBase & {
+  kind: "hawkmoth";
+  state: "flying" | "fanning";
+  /** The number of the candle that it wants, or null. */
+  candle: number | null;
+  phase: number;
+};
+
 /** A lightning over the cattails: its way and its time. It is no enemy. */
 export type StormBolt = {
   id: number;
@@ -4540,6 +4568,8 @@ export type Enemy =
   | WaterNut
   | Cattail
   | Cleg
+  | Cricket
+  | Hawkmoth
   | SeedCracker
   | BigSeed
   | GiantCutter
@@ -4796,6 +4826,9 @@ export type Attacks = {
     bolts: StormBolt[];
     finaleTicks: number | null;
   };
+  /** The mousetraps on the floor, and the candles on their wheel. */
+  cricket: TrapFloor;
+  hawkmoth: Chandelier;
 };
 
 /** A burst of a caterpillar in this tick. */
@@ -4816,7 +4849,9 @@ export type DropLook =
   | "needle"
   | "midge"
   | "gravel"
-  | "rust";
+  | "rust"
+  | "cheese"
+  | "nut";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
@@ -4843,6 +4878,8 @@ export type Drop = {
    * Woodlouse (`sim/ironwoodlouse.ts`). Without it, the view draws the pink shot of an enemy.
    */
   look?: DropLook;
+  /** Optional. The chain of a bait that a mousetrap threw: "cheese" or "nut" (`mousetraps-view.ts` draws it). */
+  thrown?: TrapChain;
 };
 
 /** The place and the motion of a piece of loot. */
@@ -4910,6 +4947,8 @@ export type Lamp = {
   ball: Point | null;
   shine: number;
   swingTicks: number;
+  /** Optional. The light of a candle on the wheel (`candles.ts`): a part of the usual radius. No stone makes it flare. */
+  glow?: number;
 };
 
 export type GameState = {

@@ -3,6 +3,8 @@ import { floodHurts } from "./flood.ts";
 import { hazardOf } from "./hazards.ts";
 import { tongueHurts } from "./frog.ts";
 import { stormHurts } from "./storm.ts";
+import { candlesHurt } from "./candles.ts";
+import { trapsHurt } from "./mousetraps.ts";
 import { swatterHurts } from "./swatter.ts";
 import { pearlHurts } from "./pearl.ts";
 import { isLessonRunning } from "./lesson.ts";
@@ -549,7 +551,10 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // water pearl that burst.
   const hazard =
     swatterHurts(state) || tongueHurts(state) || stormHurts(state) || pearlHurts(state);
-  const others = blast || stink || fall || jet || spout || silk || dust || bosses || hazard;
+  // An open mousetrap, and the dark when no candle burns.
+  const cellar = trapsHurt(state) || candlesHurt(state);
+  const others =
+    blast || stink || fall || jet || spout || silk || dust || bosses || hazard || cellar;
   if (drop === -1 && bodies.length === 0 && !others) return;
 
   const hitBy = state.drops[drop];

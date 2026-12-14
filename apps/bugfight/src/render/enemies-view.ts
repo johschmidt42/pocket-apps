@@ -1,4 +1,4 @@
-import { lightAt } from "../sim/lamps.ts";
+import { darkOf, lightAt } from "../sim/lamps.ts";
 import { Group } from "three";
 import { BOSS_DEATH_MOTION_SECONDS } from "../models/boss-death.ts";
 import { clamp } from "../models/pose.ts";
@@ -167,7 +167,8 @@ export function createEnemiesView(): EnemiesView {
         const under = underOf(enemy);
         figure.sink(under);
         const { lamps } = state.wave;
-        if (lamps !== undefined) figure.shade(lamps.dark * (1 - lightAt(state, enemy.x, enemy.y)));
+        if (lamps !== undefined)
+          figure.shade(darkOf(state) * (1 - lightAt(state, enemy.x, enemy.y)));
         if (under > 0) {
           figure.object.scale.multiplyScalar(1 - 0.14 * under);
           figure.fade((opacity ?? 1) * (1 - 0.5 * under));

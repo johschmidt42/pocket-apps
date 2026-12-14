@@ -1,6 +1,7 @@
 import { LAMPS, SWITCHED, type LampPlan } from "../content/lamps.ts";
 import { CHAMPAGNE_CORK } from "../content/weapons.ts";
 import { arrivalLeft } from "./arrival.ts";
+import { nightOf } from "./candles.ts";
 import { clamp, smooth } from "./curves.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -43,6 +44,10 @@ export function firstLamps(plan: LampPlan | undefined): Lamp[] {
 export function moveLamps(state: GameState): void {
   const plan = state.wave.lamps;
   if (plan === undefined) return;
+  if (state.wave.candles !== undefined) {
+    state.lamps = candleLamps(state);
+    return;
+  }
   if (state.lamps.length === 0) state.lamps = firstLamps(plan);
   const still = plan.places !== null;
   // The arena comes with the ground (`arrival.ts`). In a new try, it is there at once.
@@ -64,6 +69,23 @@ export function moveLamps(state: GameState): void {
   const last = state.lamps.at(-1);
   if (last === undefined || last.y < OUTSIDE - LAMPS.gap)
     state.lamps.push(nextLamp(last, plan.first));
+}
+
+/** The candles on the wheel are lamps: the larger the flame, the larger its light. At the end, all of them stand high. */
+function candleLamps(state: GameState): Lamp[] {
+  const { candles, finale } = state.attacks.hawkmoth;
+  const high = finale?.phase === "blaze" ? 0.75 * smooth((finale.ticks * TICK_SECONDS) / 0.5) : 0;
+  return candles.map(({ id, x, y, prevX, prevY, flame }) => ({
+    ...{ id: id + 1, x, y, prevX, prevY, homeY: y, flareTicks: 0, restTicks: 0 },
+    ...{ ball: null, shine: 0, swingTicks: 0 },
+    glow: flame > 0 ? 0.6 + 0.45 * flame + high : 0,
+  }));
+}
+
+/** How dark the floor is outside the light now. 0 in a place without lamps. With fewer candles on the wheel, it is darker. */
+export function darkOf(state: GameState): number {
+  const { lamps, candles } = state.wave;
+  return candles === undefined ? (lamps?.dark ?? 0) : nightOf(state);
 }
 
 /** Makes a lamp flare, if it is ready: it does not flare and does not rest. */
@@ -97,6 +119,7 @@ export function switchOff(lamp: Lamp, events: SimEvent[]): void {
  */
 export function lampHits(state: GameState, events: SimEvent[]): void {
   for (const lamp of state.lamps) {
+    if (lamp.glow !== undefined) continue;
     const { ball } = lamp;
     const at = ball ?? lamp;
     const reach = ball === null ? LAMPS.hitRadius : SWITCHED.hitRadius;
@@ -116,6 +139,7 @@ export function lampHits(state: GameState, events: SimEvent[]): void {
 export function lightRadius(lamp: Lamp): number {
   if (lamp.ball !== null) return SWITCHED.radius * smooth(lamp.shine);
   const { radius, flareRadius, restRadius, growSeconds, fadeSeconds } = LAMPS;
+  if (lamp.glow !== undefined) return radius * lamp.glow;
   if (lamp.flareTicks > 0) {
     const grown = smooth(Math.min((FLARE_TICKS - lamp.flareTicks) / ticksOf(growSeconds), 1));
     const left = smooth(Math.min(lamp.flareTicks / ticksOf(fadeSeconds), 1));

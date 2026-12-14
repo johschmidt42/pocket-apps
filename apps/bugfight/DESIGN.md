@@ -3028,7 +3028,51 @@ A player who does nothing dies after about 34 s.
 `render/roachking-feelers.ts`, `render/roachking-feelers-view.ts`, `render/roachking-things-view.ts`,
 `render/roachking-effects.ts`. To play it: `?boss=roachking&scene=cellar&form=boiler`.
 
-**Sounds:** he has no sounds and no music of his own yet. Sounds of other enemies play, and the dark piece of the cellar.
+**Sounds:** he has his own sounds (`roach…`) and his own music (`musicBossRoach`).
+
+### The two hazards of the cellar (built on 2026-12-14)
+
+"The Mousetraps" ("Die Mausefallen", hazard `mousetraps`, form `pantry`) and "Candlelight" ("Kerzenlicht", hazard `candles`, form `vault`) are two hazard levels for chapter 5. Each one has about 80 seconds and at most 100 grains. The traps and the candles are things, no enemies: their state is in `sim/cellar-hazards-state.ts`.
+
+**The Mousetraps.** Open traps lie on the floor of the pantry. One shot at the right trap sets off all others. The model is the old film with a hundred mousetraps and ping-pong balls that shows a chain reaction.
+
+- **The rule:** a trap that something touches snaps, jumps and flings its bait away. The point of its board shows the way of the throw. The bait sets off the next trap. The player sits safely below and looks for the first trap.
+- **The kinds:** the single trap throws one wedge of cheese. The twin throws two nuts to its slants. The rat trap throws three. The trap on a jam jar turns with its lid, a quarter in each second. The giant trap of the finale throws in all eight directions. Jars are walls.
+- **The seven pictures** are small tables in text (`floorOf()` in `content/mousetraps.ts`): a row, a snake, an avalanche, the lid, the jars, the rat traps, and a full floor of 32 traps. A test looks ahead with `predictChain()`: in each picture, at least one trap that a stone from below reaches sets off all others, and at most half of them do.
+- **A full chain** gives 5 grains and fireworks of crumbs, the last one 14. Each third trap of a chain gives one grain. The number at the traps and the rising tones show the chain.
+- **The traps that are left** rattle after 7 to 9 seconds, show their teeth and hop at Seven, one after the other. A painted pink wave shows each landing. A stone stops them, but their bait then flies at Seven. Thus each picture has an end also without the full chain.
+- **The house crickets** (_Acheta domesticus_) live in warm cellars and bakeries and eat crumbs. After a picture, they come for the crumbs and hop at Seven. In the later pictures, hungry ones come during the picture, nibble at the cheese and set a trap off. Then the chain is not full. A flying bait knocks them out: 2 grains.
+
+**Candlelight.** An iron wheel with six candles turns slowly in the dark vault. The candles are the only light.
+
+- **The rule:** a stone that flies through a flame takes fire, and it lights each dead wick behind it. The wheel turns, so that each flame comes by under each dead candle. A pale blue star over a dead wick shows the moment.
+- **What puts the candles out:** a hawkmoth fans a flame out in 1.9 seconds. A draft from a crack in the wall needs 1.1 seconds. Seven shields the flames with his body: he feels no push and no harm. A drop of water puts out a candle at once, and it hurts Seven. Stones break it in the air.
+- **The dark:** with fewer flames, the floor gets darker (0.5 to 0.8), and more eyes look out of it. It never hides Seven, a shot or a warning. With no flame, jaws of shadow close around Seven for 1.5 seconds and bite: one spot. Then one candle burns again.
+- **The curve:** only moths; the drafts; the drops; all together. Then a great gust leaves one candle, the wheel turns nearly twice as fast, and the player has 12 seconds to light the others. At the end, all flames stand high and burn the moths that are left.
+- **The pollen:** a moth gives 2 grains. After each wave, each burning candle gives 1, at the end 2. All six at the end give 8 more.
+- **Biology:** the death's-head hawkmoth (_Acherontia atropos_) has the picture of a skull on its back. It flies to light, and it squeaks when something disturbs it.
+
+**Balance** (10 games of the bot with each gun, 2026-12-14; the bot won all 80).
+
+| Gun of the bot                            | Traps: grains | Full chains | Spots left | Candles: grains | Spots left |
+| ----------------------------------------- | ------------- | ----------- | ---------- | --------------- | ---------- |
+| Fire power 6, double barrel, chili pierce | 55            | 4.3 of 7    | 6.8        | 70              | 6.2        |
+| Fire power 6, long barrel, resin split    | 49            | 4.1 of 7    | 7.0        | 71              | 6.2        |
+| Fire power 4, double barrel, pierce 1     | 49            | 3.9 of 7    | 6.5        | 54              | 4.3        |
+| Fire power 6, no other parts              | 49            | 4.0 of 7    | 6.5        | 37              | 2.3        |
+
+A player who does nothing loses after 46 seconds (traps) and 39 seconds (candles). With only the fire key, he loses after 84 to 95 seconds (traps) and about 48 seconds (candles), with about 10 grains. With fire power 3 and no parts, the bot loses the candles: the moths live too long. The bot knows each chain before it shoots. A person must find it.
+
+**First tries that failed:**
+
+- The crickets of the crumbs also wanted the next traps. They spoiled nearly each chain before the player had a chance. Now the traps that fall frighten them, and they flee with long hops.
+- The next picture waited until the crickets were gone. The level then had 95 seconds.
+- Each stone started its own chain. A player who held the fire key down got no full chain, because the second stone of his burst hit the next trap. Now all stones of the first 0.6 seconds belong to one chain, and a trap that jumps covers the ones behind it for 0.36 seconds.
+- A dashed pink ring showed the places of the drops. It looked technical. Now it is a painted wave (`render/landing-mark.ts`).
+
+**The work for the computer:** each level paints its pictures one time, when it first shows. Two batches of sprites draw all of them. In 70 seconds of each level, no frame took longer than 28 ms (window of 1600 x 960).
+
+**Files.** `content/mousetraps.ts`, `content/candles.ts`, `sim/mousetraps.ts`, `sim/trap-chains.ts`, `sim/crickets.ts`, `sim/candles.ts`, `sim/bot-cellar.ts`, `models/cricket.ts`, `models/hawkmoth.ts`, `render/mousetraps-view.ts`, `render/trap-painter.ts`, `render/candles-view.ts`, `render/candle-painter.ts`, `render/cellar-hazard-effects.ts`. To play them: `?hazard=mousetraps&scene=cellar&form=pantry` and `?hazard=candles&scene=cellar&form=vault`, then "Free play" and "Fight". Their events play sounds of other things at the moment.
 
 ### Later
 

@@ -96,6 +96,8 @@ import { createDriftLeavesView } from "./drift-leaves-view.ts";
 import { createAmbushView } from "./ambush-view.ts";
 import { createFrogView } from "./frog-view.ts";
 import { createStormView } from "./storm-view.ts";
+import { createMousetrapsView } from "./mousetraps-view.ts";
+import { createCandlesView } from "./candles-view.ts";
 import { createSwatterView } from "./swatter-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
@@ -251,6 +253,8 @@ const SCENE_ORDER = [
   "swatter",
   "frog",
   "storm",
+  "mousetraps",
+  "candles",
   "popcorn",
   "pearl",
   "water",
@@ -300,6 +304,8 @@ const SCENE_ORDER = [
   "swatterOver",
   "frogOver",
   "stormOver",
+  "mousetrapsOver",
+  "candlesOver",
   "popcornOver",
   "pearlOver",
   "striderSpouts",
@@ -370,6 +376,8 @@ const UPDATE_ORDER = allLayers([
   "swatter",
   "frog",
   "storm",
+  "mousetraps",
+  "candles",
   "popcorn",
   "pearl",
   "water",
@@ -418,6 +426,8 @@ const UPDATE_ORDER = allLayers([
   "swatterOver",
   "frogOver",
   "stormOver",
+  "mousetrapsOver",
+  "candlesOver",
   "popcornOver",
   "pearlOver",
   "striderSpouts",
@@ -524,6 +534,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const swatter = createSwatterView();
   const frog = createFrogView();
   const storm = createStormView();
+  const mousetraps = createMousetrapsView();
+  const candles = createCandlesView();
   const popcorn = createPopcornView();
   const pearl = createPearlView();
   const dark = createDarkView();
@@ -1095,6 +1107,44 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: null,
       dispose: () => {
         // Nothing: see the storm.
+      },
+    },
+    // The mousetraps on the floor of the pantry. It moves the flying baits too.
+    mousetraps: {
+      object: mousetraps.floor,
+      update: (state, moment) => {
+        mousetraps.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: mousetraps.reset,
+      dispose: mousetraps.dispose,
+    },
+    mousetrapsOver: {
+      object: mousetraps.over,
+      update: () => {
+        // Nothing: see the mousetraps.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the mousetraps.
+      },
+    },
+    // The wheel with the candles, the drafts and the eyes in the dark. It moves the flames and the drops too.
+    candles: {
+      object: candles.floor,
+      update: (state, moment) => {
+        candles.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: candles.reset,
+      dispose: candles.dispose,
+    },
+    candlesOver: {
+      object: candles.over,
+      update: () => {
+        // Nothing: see the candles.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the candles.
       },
     },
     // The food of the lazy flies, and the marks of the fly swatter. It moves the swatter and its shadow too.
