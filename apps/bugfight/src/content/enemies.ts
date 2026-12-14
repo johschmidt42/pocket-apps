@@ -14,6 +14,7 @@ import { CATTAIL, CLEG } from "./storm.ts";
 import { LAZY_FLY } from "./swatter.ts";
 import { DANCE_MIDGE, PEARL_BODY, POND_TILE } from "./pearl.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
+import { IRON_PART, IRON_WOODLOUSE } from "./ironwoodlouse.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
 import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "./waspqueen.ts";
 import { EGG_RAFT, GIANT_MOSQUITO, HATCHLING, MOSQUITO_DOUBLE, WRIGGLER } from "./giantmosquito.ts";
@@ -116,6 +117,8 @@ export const ENEMY_KINDS = [
   "leafblade",
   "bulletant",
   "stagbeetle",
+  "ironwoodlouse",
+  "ironpart",
   "stagbranch",
   "centipede",
   "centipedesegment",
@@ -2862,6 +2865,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   leafblade: LEAF_BLADE,
   bulletant: BULLET_ANT,
   stagbeetle: STAG_BEETLE,
+  ironwoodlouse: IRON_WOODLOUSE,
+  ironpart: IRON_PART,
   stagbranch: STAG_BRANCH,
   centipede: CENTIPEDE,
   centipedesegment: CENTIPEDE_SEGMENT,

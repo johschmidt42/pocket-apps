@@ -48,6 +48,7 @@ import {
   type CaddisPartGroup,
   type CaddisThingGroup,
 } from "./caddis.ts";
+import { IRON_WOODLOUSE, type IronPartGroup, type IronWoodlouseGroup } from "./ironwoodlouse.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
   WASP_QUEEN,
@@ -195,6 +196,9 @@ export type Wave = {
   /** The stag beetle: the boss of chapter 2 (see `content/stagbeetle.ts`), and the pieces of bark that he throws. */
   stagBeetle?: StagBeetleGroup;
   stagBranches?: StagBranchGroup;
+  /** The Iron Woodlouse: the boss of chapter 5, its flying plates and its old shells (see `content/ironwoodlouse.ts`). */
+  ironWoodlouse?: IronWoodlouseGroup;
+  ironParts?: IronPartGroup;
   /** The giant centipede: a mini boss of chapter 2 (see `content/centipede.ts`), and the segments of its body. */
   centipede?: CentipedeGroup;
   centipedeSegments?: CentipedeSegmentGroup;
@@ -341,6 +345,8 @@ export const GROUP_OF = {
   leafblade: "leafBlades",
   bulletant: "bulletAnt",
   stagbeetle: "stagBeetle",
+  ironwoodlouse: "ironWoodlouse",
+  ironpart: "ironParts",
   stagbranch: "stagBranches",
   centipede: "centipede",
   centipedesegment: "centipedeSegments",
@@ -900,6 +906,7 @@ export const BOSS_CHOICES = [
   "caddis",
   "dragonfly",
   "giantmosquito",
+  "ironwoodlouse",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -913,6 +920,7 @@ export const CHAPTER_BOSSES = [
   "stagbeetle",
   "waspqueen",
   "giantmosquito",
+  "ironwoodlouse",
 ] as const satisfies BossChoice[];
 export type ChapterBoss = (typeof CHAPTER_BOSSES)[number];
 
@@ -931,6 +939,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   caddis: ["caddis"],
   dragonfly: ["dragonfly"],
   giantmosquito: ["giantmosquito"],
+  ironwoodlouse: ["ironwoodlouse"],
 };
 
 /** The wave of each boss fight. */
@@ -979,6 +988,12 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     wrigglers: { count: 0 },
     hatchlings: { count: 0 },
   },
+  // Its young come only out of the well, and its plates and shells only in the fight.
+  ironwoodlouse: {
+    ironWoodlouse: { top: 185 },
+    ironParts: { count: 0 },
+    woodlice: { count: 0, top: 70 },
+  },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -998,4 +1013,5 @@ export const BOSS_INFO: {
   caddis: CADDIS,
   dragonfly: DRAGONFLY,
   giantmosquito: GIANT_MOSQUITO,
+  ironwoodlouse: IRON_WOODLOUSE,
 };

@@ -41,6 +41,7 @@ import { cellsHurt } from "./comb-cells.ts";
 import { catchInDrift } from "./drift-leaves.ts";
 import { burnSkins, catchInSkin } from "./mayflies.ts";
 import { mosquitoStrikes, needleStole } from "./giantmosquito.ts";
+import { ironStrikes } from "./iron-things.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 
@@ -538,7 +539,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const dust = dustHurts(state);
   // The giant mosquito: a stab of her needle, a ring of her whine or one of her legs.
   const needle = mosquitoStrikes(state);
-  const bosses = antlers || claws || belly || cells || needle;
+  // The Iron Woodlouse: a brick of the vault, or the burning track of its wheel.
+  const iron = ironStrikes(state);
+  const bosses = antlers || claws || belly || cells || needle || iron;
   // The hazard levels: the fly swatter, the tongue of the frog, the lightning between the cattails, and the last
   // water pearl that burst.
   const hazard =

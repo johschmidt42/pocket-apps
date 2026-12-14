@@ -16,7 +16,7 @@ import { rushSpeed } from "../sim/bottles.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { FIELD } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
-import type { GameState, Player } from "../sim/state.ts";
+import type { GameState, IronWoodlouse, Player } from "../sim/state.ts";
 import { isDragonflyOpen, isHatching, isLarva } from "../sim/dragonfly-body.ts";
 import { isStagOpen } from "../sim/stagbeetle.ts";
 import { weatherOf } from "../sim/weather.ts";
@@ -100,6 +100,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   // The woodlice and the cockroaches run over the floor of the cellar.
   "woodlouse",
   "cockroach",
+  // The Iron Woodlouse walks and rolls.
+  "ironwoodlouse",
+  "ironpart",
   "bottle",
   "waternut",
   "silverfish",
@@ -305,6 +308,9 @@ const FULL_ROLL = 5;
 /** This many millipedes walk at full volume. */
 const FULL_MILLIPEDES = 3;
 
+/** The states in which the Iron Woodlouse rolls over the floor. */
+const IRON_ROLLS: ReadonlySet<IronWoodlouse["state"]> = new Set(["rolling", "homing", "wheeling"]);
+
 /** The lasting sounds: the wings of Seven, the swarm, the groups of enemies, the gas and the beam of the Brennglas. */
 const LASTING = [
   "sevenWings",
@@ -462,6 +468,7 @@ const BOSS_MUSIC = {
   waspqueen: "musicBossWasp",
   dragonfly: "musicBossDragonfly",
   giantmosquito: "musicBossMosquito",
+  ironwoodlouse: "musicCellarVault",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /** In the last third of the phases of a boss, its music plays this many times as fast. */
@@ -612,7 +619,10 @@ function levelsOf(
   if (state.enemies.some(isBurrowing)) levels.set("centipedeTrail", 1);
   // The balls of the ball rollers roll over the leaves, the woodlice over the floor of the cellar.
   const rolling = state.enemies.filter(
-    (enemy) => isRolling(enemy) || (enemy.kind === "woodlouse" && enemy.state === "rolling"),
+    (enemy) =>
+      isRolling(enemy) ||
+      (enemy.kind === "woodlouse" && enemy.state === "rolling") ||
+      (enemy.kind === "ironwoodlouse" && IRON_ROLLS.has(enemy.state)),
   ).length;
   levels.set("rollLoop", groupLevel(count(["rollball"]) + rolling, FULL_ROLL));
   // The hundreds of feet of the millipedes, as long as one is on the floor.
