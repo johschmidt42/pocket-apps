@@ -126,6 +126,7 @@ export function createEnemiesView(): EnemiesView {
         if (shown !== undefined) shown.object.visible = enemy.state !== "waiting";
         if (enemy.state === "waiting") continue;
         const look = lookOf(enemy.kind);
+        if (look.ownView === true) continue;
         const figure = figureOf(enemy);
         const wanted = look.motion(enemy);
         const now = figure.motion();

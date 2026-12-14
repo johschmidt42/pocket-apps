@@ -1,7 +1,7 @@
 import { BackSide, Color, ShaderMaterial, Vector2, Vector3 } from "three";
 import { FIELD } from "../sim/field.ts";
 import { SCENE_SCALE } from "./background.ts";
-import { CAMERA, FLIGHT } from "./bottle-shapes.ts";
+import { CAMERA, DEPTH, FLIGHT } from "./bottle-shapes.ts";
 import { HAZE_OF } from "./glsl.ts";
 
 /**
@@ -10,9 +10,6 @@ import { HAZE_OF } from "./glsl.ts";
  * wine inside. The camera looks down with a perspective (`bottle-shapes.ts`): the glints slide over a bottle while Seven
  * flies by.
  */
-
-/** The depth of a thing: its foot over the haze of the scene, its body under the figures (at 0), its neck over Seven. */
-const DEPTH = { foot: -185, slope: 0.85, over: 205, overZ: 362, overSlope: 0.22 };
 
 const PROJECT = `
   uniform float camera;
@@ -106,18 +103,24 @@ const FRAGMENT = `
     vec3 mirror = reflect(-v, n);
     float glint = dot(mirror, light);
     if (glass) {
-      float rim = pow(1.0 - facing, 2.2);
-      // The light goes through the thin rim: it is bright and more green than the body.
-      paint = mix(paint, base * 2.6 + vec3(0.05, 0.1, 0.1), rim * 0.75);
-      // The light of the sky in the shoulder: a soft broad spot, and a hard one in it.
-      paint += vec3(0.5, 0.62, 0.72) * 0.22 * smoothstep(0.55, 0.6, glint);
-      paint += vec3(0.95, 0.98, 1.0) * 0.8 * smoothstep(0.945, 0.96, glint);
-      // A second, small glint on the other side: the light of the lanterns.
-      paint += vec3(1.0, 0.72, 0.4) * 0.5 * smoothstep(0.95, 0.965, dot(mirror, normalize(vec3(0.75, -0.5, 0.62))));
+      float rim = pow(1.0 - facing, 3.0);
+      // Dark wine stands in the glass. At its edge, the light goes through: there the glass shines in its own color.
+      float edge = smoothstep(0.35, 0.95, 1.0 - facing);
+      paint = base * (clear > 0.5 ? 1.0 : mix(0.5, 1.75, edge)) * mix(0.82, 1.0, level);
+      paint += base * 1.6 * smoothstep(0.3, 0.75, -sun) * edge;
+      // A long light of the sky on the side to the moon, with a gap, as on a drawn bottle. It slides as the bottle turns.
+      float side = dot(normalize(n.xy + vec2(0.0001)), normalize(light.xy));
+      float upright = 1.0 - smoothstep(0.35, 0.6, abs(n.z));
+      float gap = smoothstep(0.0, 3.0, abs(vTurn.y - 128.0) - 5.0);
+      float streak = smoothstep(0.93, 0.95, side) * upright * gap * smoothstep(14.0, 18.0, vTurn.y);
+      paint += vec3(0.62, 0.76, 0.86) * 0.5 * streak * (1.0 - step(0.5, clear));
+      // The hard spot of the moon on the shoulder, and a small warm one on the other side: the lanterns.
+      paint += vec3(0.95, 0.98, 1.0) * 0.95 * smoothstep(0.955, 0.965, glint);
+      paint += vec3(1.0, 0.66, 0.32) * 0.6 * smoothstep(0.965, 0.975, dot(mirror, normalize(vec3(0.75, -0.5, 0.62))));
       // The circle at the height of Seven: a fine bright line around the shoulder. It is what is solid.
       paint += vec3(0.55, 0.72, 0.78) * 0.5 * (1.0 - smoothstep(1.5, 3.5, abs(vLift - ${FLIGHT.toFixed(1)} - 2.0)));
       if (clear > 0.5) {
-        alpha = 0.1 + 0.75 * rim + 0.8 * smoothstep(0.945, 0.96, glint) + 0.12 * smoothstep(0.55, 0.6, glint);
+        alpha = 0.07 + 0.6 * rim + 0.85 * smoothstep(0.955, 0.965, glint) + 0.4 * streak;
         alpha = clamp(alpha, 0.0, 0.92);
       }
     } else if (foil) {
@@ -129,7 +132,9 @@ const FRAGMENT = `
       paint += vec3(1.0) * 0.18 * smoothstep(0.93, 0.95, glint);
     }
     // The warm light of a candle from inside and from below.
-    paint += vec3(1.0, 0.55, 0.18) * vState.y * (0.25 + 0.5 * (1.0 - facing));
+    // It makes the own color of a thing warmer, and the edge of the glass burns.
+    paint += base * vec3(1.5, 0.85, 0.45) * vState.y * 0.7;
+    if (glass) paint += vec3(1.0, 0.5, 0.14) * vState.y * 0.55 * smoothstep(0.55, 1.0, 1.0 - facing);
     paint = min(paint, vec3(0.97));
     float haze = hazeOf(vScene) * (1.0 - smoothstep(0.0, 210.0, vLift));
     gl_FragColor = vec4(paint * (1.0 - haze) + hazeColor * haze, alpha);
@@ -167,7 +172,11 @@ function viewUniforms() {
 }
 
 /** The paint of the things: `clear` for thin glass that shows what is behind it. */
-export function bottleMaterial(clear: boolean, time: { value: number }, haze: Color): ShaderMaterial {
+export function bottleMaterial(
+  clear: boolean,
+  time: { value: number },
+  haze: Color,
+): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,

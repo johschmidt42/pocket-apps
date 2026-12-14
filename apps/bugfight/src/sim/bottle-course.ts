@@ -198,7 +198,11 @@ function forest(draft: Draft): number {
   for (let row = 0; row < rows; row++) {
     const way = 100 + (row * (length - 200)) / rows;
     for (let column = -3; column <= 3; column++) {
-      const x = clamp(column * 248 + (row % 2 === 0 ? 0 : 124) + from(random, -38, 38), -WIDE, WIDE);
+      const x = clamp(
+        column * 248 + (row % 2 === 0 ? 0 : 124) + from(random, -38, 38),
+        -WIDE,
+        WIDE,
+      );
       const thing = random() < 0.12 ? "glass" : random() < 0.08 ? "sparkling" : thick(random);
       const at = way + from(random, -40, 40);
       // The free way and its margin. The way is at a slant: the things just before and behind count too.

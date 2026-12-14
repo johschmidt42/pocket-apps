@@ -21,6 +21,7 @@ import { lookOf, PAPER } from "./enemy-looks.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createParticles, type Burst, type Particles } from "./particles.ts";
 import { SPECIAL_LOOKS } from "./special-looks.ts";
+import { bottleEffects, isBottleEvent } from "./bottle-effects.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
@@ -1013,6 +1014,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isStagEvent(event)) {
           trauma = Math.max(trauma, stagEffects(event, particles));
+          continue;
+        }
+        if (isBottleEvent(event)) {
+          trauma = Math.max(trauma, bottleEffects(event, particles));
           continue;
         }
         if (isRollEvent(event)) {

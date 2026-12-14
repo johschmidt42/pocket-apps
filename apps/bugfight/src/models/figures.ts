@@ -55,6 +55,8 @@ import { seven } from "./seven.ts";
 import { spider } from "./spider.ts";
 import { antSpider } from "./antspider.ts";
 import { stinkbug } from "./stinkbug.ts";
+import { bottle } from "./bottle.ts";
+import { chaser } from "./chaser.ts";
 import { wasp } from "./wasp.ts";
 import { weaver } from "./weaver.ts";
 
@@ -80,6 +82,8 @@ export const FIGURES: Figure[] = [
   thief,
   roller,
   rollBall,
+  bottle,
+  chaser,
   carpenter,
   fireant,
   leafcutter,

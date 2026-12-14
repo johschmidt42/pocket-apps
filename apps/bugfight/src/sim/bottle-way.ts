@@ -34,8 +34,7 @@ const PRIZE_REACH = 45;
 const CLOSED = 1000;
 
 const xOf = (cell: number) => -SIDE + cell * CELL;
-const cellOf = (x: number) =>
-  Math.min(Math.max(Math.round((x + SIDE) / CELL), 0), CELLS - 1);
+const cellOf = (x: number) => Math.min(Math.max(Math.round((x + SIDE) / CELL), 0), CELLS - 1);
 
 /** The cells that are closed at this time, and the worth of the prizes that pass Seven between this step and the next. */
 function costsAt({ y, hurdles, prizes }: WaySearch, seconds: number): Float64Array {

@@ -16,8 +16,7 @@ export const BOTTLE_THINGS = ["wine", "jar", "light", "glass", "sparkling", "rol
 export type BottleThing = (typeof BOTTLE_THINGS)[number];
 
 /** The parts of the run. Each one has its own pattern of things (`sim/bottle-course.ts`). */
-export type BottleSection =
-  "start" | "lanes" | "slalom" | "gates" | "forest" | "chase" | "finish";
+export type BottleSection = "start" | "lanes" | "slalom" | "gates" | "forest" | "chase" | "finish";
 
 /**
  * The run in a wave: its sections, one after the other. The sections in one list come in a random order, and the dice
@@ -28,8 +27,7 @@ export type BottlesGroup = { sections: readonly (BottleSection | readonly Bottle
 export const BOTTLES = {
   /** An easy start with two lanes, then a slalom and gates in a random order, the forest of bottles, the wasps, the finish. */
   sections: ["start", "lanes", ["slalom", "gates"], "forest", "chase", "finish"] satisfies (
-    | BottleSection
-    | BottleSection[]
+    BottleSection | BottleSection[]
   )[],
   /** The one speed of the ground and of all things on it. It comes softly in the first seconds and goes softly at the end. */
   speed: 520,

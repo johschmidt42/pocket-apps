@@ -25,6 +25,9 @@ import {
   lessonOf,
   progressBefore,
   progressOfAll,
+  HAZARDS,
+  hazardWave,
+  type Hazard,
   LEVEL_IDS,
   type LevelId,
   type PartId,
@@ -429,6 +432,8 @@ export type GameOptions = {
    * and the picture goes on.
    */
   journey?: boolean;
+  /** The free play has this hazard in place of its enemies (`?hazard=bottles`), for tests of a hazard level. */
+  hazard?: Hazard;
   /** The scene at the start. */
   scene?: SceneName;
   /**
@@ -581,6 +586,8 @@ export function readOptions(search: string): GameOptions {
     options.campaign = campaign;
   const pollen = numberOf(query, "pollen");
   if (pollen !== undefined) options.pollen = Math.max(Math.round(pollen), 0);
+  const hazard = query.get("hazard");
+  if (hazard !== null && isOneOf(HAZARDS, hazard)) options.hazard = hazard;
   const scene = query.get("scene");
   if (scene !== null && isOneOf(SCENES, scene)) options.scene = scene;
   const form = query.get("form");
@@ -742,6 +749,9 @@ export function createGame(
   /** The waves of a game: the waves of the level of the campaign, or the round of the setup with its dice rolled. */
   const wavesOfGame = (): Wave[] => {
     if (mode === "campaign" && level !== null) return wavesOfLevel(level);
+    const { hazard } = options;
+    if (hazard !== undefined)
+      return [hazardWave(hazard === "rain" ? { hazard, seconds: 35 } : { hazard })];
     // The dice of the random waves: each game rolls them again, with its own seed.
     const dice = { seed: games * 7919 };
     rolled = rollRound(round, () => random(dice));

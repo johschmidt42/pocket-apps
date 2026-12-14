@@ -1297,7 +1297,9 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
 }
 
 /** The wave of a hazard level: its rain, its nuptial flight, its honeypot ants, its flood, its puffballs, its egg thieves, its ball rollers or its bottle run. */
-function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
+export function hazardWave(
+  level: { hazard: "rain"; seconds: number } | { hazard: Exclude<Hazard, "rain"> },
+): Wave {
   switch (level.hazard) {
     case "rain":
       return { rain: { seconds: level.seconds } };

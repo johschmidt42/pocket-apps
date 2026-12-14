@@ -23,7 +23,10 @@ function hurdlesOf(state: GameState): Hurdle[] {
     if (enemy.kind === "bottle") {
       if (!isSolid(enemy) || enemy.y < state.player.y - 150) return [];
       const speed = { speedX: enemy.slant * rush, speedY: -rush };
-      const circles = [{ x: enemy.x, y: enemy.y, radius: bottleRadius(enemy) }, ...bottleEnds(enemy)];
+      const circles = [
+        { x: enemy.x, y: enemy.y, radius: bottleRadius(enemy) },
+        ...bottleEnds(enemy),
+      ];
       return circles.map(({ x, y, radius }) => ({
         ...{ x, y, ...speed },
         keep: radius * 0.8 + PLAYER_HIT_RADIUS + MARGIN,

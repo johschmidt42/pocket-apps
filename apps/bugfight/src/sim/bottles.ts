@@ -51,8 +51,7 @@ function runSeconds(state: GameState): number {
 /** True until the run stands at its finish: the level is not won before. */
 export function isBottleRunOn(state: GameState): boolean {
   return (
-    state.wave.bottles !== undefined &&
-    state.attacks.bottle.stoodTicks < ticksOf(TABLEAU_SECONDS)
+    state.wave.bottles !== undefined && state.attacks.bottle.stoodTicks < ticksOf(TABLEAU_SECONDS)
   );
 }
 
@@ -384,7 +383,14 @@ function crash(state: GameState, chaser: Chaser, thing: Bottle, events: SimEvent
   chaser.hitPoints = 0;
   const { id, x, y } = chaser;
   sendPollen(state, x, y, BOTTLES.chaser.pollen.crashed);
-  events.push({ type: "enemy-died", id, kind: "chaser", x, y, push: { x: 0, y: -rushSpeed(state) } });
+  events.push({
+    type: "enemy-died",
+    id,
+    kind: "chaser",
+    x,
+    y,
+    push: { x: 0, y: -rushSpeed(state) },
+  });
   events.push({ type: "chaser-crash", id: thing.id, x, y });
   if (thing.thing === "glass") breakApart(thing, events);
 }

@@ -41,7 +41,32 @@ export type TurnedPart = {
 /** A thing: its solid parts and its clear parts (thin glass). */
 export type BottleShape = { solid: TurnedPart[]; clear: TurnedPart[] };
 
-const GREEN = "#245a3a";
+/** The glass and what is in it get their color from each thing (`TINTS`). */
+const TINTED = "#ffffff";
+
+/** The colors of the bottles and the jars: one of them for each thing. */
+export const TINTS: Record<BottleThing, readonly string[]> = {
+  wine: ["#1f6238", "#6b3a14", "#1d5064"],
+  rolling: ["#1f6238", "#6b3a14"],
+  jar: ["#6a1f4e", "#8c2a1c", "#3c2570"],
+  light: [TINTED],
+  glass: [TINTED],
+  sparkling: ["#2c5a30"],
+};
+
+/** The depth of a point of a thing in the picture: its foot is over the haze of the scene, its body is under the figures
+ * (at 0), and what is higher than Seven flies is in front of him. */
+export const DEPTH = { foot: -185, slope: 0.85, over: 205, overZ: 362, overSlope: 0.22 };
+
+/** Where the camera sees a point over the table, and how large a thing looks there. */
+export function seenAt(x: number, y: number, height: number) {
+  const scale = scaleAt(height);
+  const z =
+    height > DEPTH.over
+      ? DEPTH.overZ + (height - DEPTH.over) * DEPTH.overSlope
+      : DEPTH.foot + height * DEPTH.slope;
+  return { x: x * scale, y: y * scale, z, scale };
+}
 
 /** The body of a bottle from its foot to the top of its neck. */
 const WINE_BODY: [number, number][] = [
@@ -99,7 +124,7 @@ export const CORK: TurnedPart[] = [
 
 const WINE: BottleShape = {
   solid: [
-    { points: WINE_BODY, color: GREEN, stuff: "glass" },
+    { points: WINE_BODY, color: TINTED, stuff: "glass" },
     {
       points: [
         [56.8, 42],
@@ -141,7 +166,7 @@ export const BOTTLE_SHAPES: Record<BottleThing, BottleShape> = {
           [75, 120],
           [72, 138],
         ],
-        color: "#5b1f4a",
+        color: TINTED,
         stuff: "glass",
       },
       // The cloth over the lid, with a frill under its string.
@@ -279,7 +304,7 @@ export const BOTTLE_SHAPES: Record<BottleThing, BottleShape> = {
   },
   sparkling: {
     solid: [
-      { points: SPARKLING_BODY, color: "#2c4a2a", stuff: "glass" },
+      { points: SPARKLING_BODY, color: TINTED, stuff: "glass" },
       {
         points: [
           [62.8, 36],
