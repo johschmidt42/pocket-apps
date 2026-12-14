@@ -86,7 +86,7 @@ export function fillEach<Item>(
  */
 export function paintShade(context: Context, outline: Point[], by: number, alpha: number): void {
   const size = Math.max(...outline.map(({ x, y }) => Math.hypot(x, y)));
-  const steps = 7;
+  const steps = Math.min(Math.max(Math.round(by / 4), 7), 22);
   for (let step = 0; step < steps; step++) {
     const part = step / (steps - 1);
     const grow = 1 + ((1 - 1.6 * part) * by * 0.5) / size;
