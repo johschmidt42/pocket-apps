@@ -14,13 +14,14 @@ import {
   softGround,
   stroke,
   traceBlob,
+  traceLeaf,
   traceLine,
   traceOval,
   WIDTH,
   type Painting,
   type Sheet,
 } from "./paint-canvas.ts";
-import { away, between, blob, hsl, wrapShifts, type Point, type Tone } from "./paint-shapes.ts";
+import { away, between, blob, hsl, leaf, wrapShifts, type Point, type Tone } from "./paint-shapes.ts";
 import { paintFar, paintNearby, shoreOf } from "./pond-form-kit.ts";
 import { paintReeds } from "./pond-plants.ts";
 import { SCENE_SCALE, type SceneArt } from "./scene-art.ts";
@@ -34,10 +35,10 @@ import { cloudPattern, starPattern } from "./water-patterns.ts";
  */
 
 const NIGHT: Tone = { hue: 224, saturation: 34, lightness: 11 };
-const MOON: Tone = { hue: 212, saturation: 16, lightness: 56 };
+const MOON: Tone = { hue: 212, saturation: 15, lightness: 61 };
 const BLACK: Tone = { hue: 224, saturation: 34, lightness: 5 };
 /** The light of the moon on the edges of the reeds and the trees. */
-const RIM: Tone = { hue: 212, saturation: 20, lightness: 30 };
+const RIM: Tone = { hue: 212, saturation: 22, lightness: 42 };
 
 /** The middle of the arena: the place in the tile that is in the middle of the field in the fight. */
 const ARENA = 1600;
@@ -259,7 +260,7 @@ function paintRing(random: () => number): Painting {
         lean,
         0.85,
         {
-          ...{ tone: BLACK, tip: { hue: 216, saturation: 24, lightness: 13 } },
+          ...{ tone: BLACK, tip: { hue: 214, saturation: 26, lightness: 20 } },
           ...{
             blades: 15,
             cattails: random() < 0.45 ? 2 : 0,
@@ -334,18 +335,17 @@ function paintTips(random: () => number): Painting {
   );
 }
 
-/** The nearest layer: faint night air at the sides. A dark leaf would wipe over the moon. */
-function paintAir(random: () => number): Painting {
-  return paintFar(4000, 8, (sheet) => {
-    for (let index = 0; index < 5; index++) {
-      const at = {
-        x: index % 2 === 0 ? between(random, -80, 200) : WIDTH - between(random, -80, 200),
-        y: ((index + random()) * sheet.tile) / 5,
-      };
-      const shape = blob(random, at, between(random, 220, 340), 0.3, 9, 0.5);
-      fill(sheet.context, hsl(216, 30, 40, 0.06), () => {
-        for (const shift of wrapShifts(at.y, 360, sheet.tile))
-          traceBlob(sheet.context, shape, shift);
+/** The nearest layer: black reeds far out of focus, only at the two edges. Farther in, they would wipe over the moon. */
+function paintEdge(random: () => number): Painting {
+  return paintFar(4000, 4, (sheet) => {
+    for (let index = 0; index < 8; index++) {
+      const right = index % 2 === 1;
+      const base = { x: right ? WIDTH + 190 : -190, y: ((index + random()) * sheet.tile) / 8 };
+      const turn = (right ? Math.PI : 0) + between(random, -0.5, 0.5);
+      const shape = leaf(base, turn, between(random, 300, 400), between(random, 60, 110), 30);
+      fill(sheet.context, hsl(226, 44, 3, 0.7), () => {
+        for (const shift of wrapShifts(base.y, 430, sheet.tile))
+          traceLeaf(sheet.context, shape, shift);
       });
     }
   });
@@ -367,7 +367,7 @@ export const MIRROR_ART: SceneArt = {
   workers: null,
   fliers: null,
   near: paintTips,
-  blur: paintAir,
+  blur: paintEdge,
   haze: new Color(0.006, 0.01, 0.027),
   lights: LIGHTS,
   dust: 0.05,
@@ -382,7 +382,7 @@ export const MIRROR_ART: SceneArt = {
           { x: 5, y: 2 },
           { x: 0, y: 0 },
         ],
-        ...{ color: "#a9bbdc", strength: 0.5, from: 0.06, to: 0.9, mode: "light", over: "ground" },
+        ...{ color: "#a9bbdc", strength: 0.62, from: 0.06, to: 0.9, mode: "light", over: "ground" },
       },
       {
         ...{ pattern: cloudPattern, join: "both", size: { x: 1700, y: 640 }, flow: 1 },
