@@ -100,7 +100,7 @@ const LOADS: readonly CoalLoad[] = [
   },
   // The stream from the left: middle lumps in a row, with two briquettes in it. Whoever waits for the briquette clears the row.
   {
-    chutes: [{ side: "left", at: 250, wide: 130 }],
+    chutes: [{ side: "left", at: 140, wide: 130 }],
     most: 16,
     lumps: [
       ...row(WARN, 0.62, 5, coal("middle"), [-6, -24, 4, -14, -32], [0, 0.6, -0.5]),
@@ -205,6 +205,8 @@ export const COAL = {
   burst: { aside: 165, ahead: 95, push: 130, keep: 0.35 },
   /** A new piece is out of reach for this moment: one stone breaks only one lump, and then the next one on its way. */
   freshSeconds: 0.1,
+  /** A chute reaches so far into the field. No stone hits a lump in it: else Seven waits at its mouth and breaks them all. */
+  chuteLength: 130,
   /** With more lumps than this in the field, a middle lump breaks to dust. */
   mostLumps: 84,
   /**

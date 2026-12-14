@@ -22,7 +22,7 @@ type Threat = Point & { speedX: number; speedY: number; radius: number };
 
 /** The places at which a lump is worth a stone: the small ones first, a big one only when the field is nearly clear. */
 function worthOf(lump: Lump, few: boolean): number {
-  if (isRock(lump) || lump.y > FIELD.height / 2 - 10) return -1;
+  if (isRock(lump) || lump.freshTicks > 20 || lump.y > FIELD.height / 2 - 10) return -1;
   const low = 1 - (lump.y + FIELD.height / 2) / FIELD.height;
   const size = lump.stuff === "coal" ? lump.size : "middle";
   const first = { small: 1.1, middle: 1, big: few ? 0.8 : 0.35, block: 0.5 }[size];
@@ -101,6 +101,7 @@ export function clearCoal(
   const inLine = lumps.some(
     (lump) =>
       !isRock(lump) &&
+      lump.freshTicks < 30 &&
       lump.y > player.y + 20 &&
       lump.y < FIELD.height / 2 &&
       Math.abs(meetX(lump, player.y) - player.x) < lumpBodyOf(lump).radius + 4,

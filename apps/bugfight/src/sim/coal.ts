@@ -130,14 +130,16 @@ function tip(state: GameState, load: CoalLoad, start: LumpStart, events: SimEven
     start.aims === true
       ? aimOf({ x, y }, state.player, { straight, speed, fast })
       : straight + ((start.turn ?? 0) * Math.PI) / 180;
-  state.enemies.push(
-    newLump(
-      state,
-      { stuff, size, fossil },
-      { x, y, speedX: Math.cos(turn) * fast, speedY: Math.sin(turn) * fast },
-      false,
-    ),
+  const lump = newLump(
+    state,
+    { stuff, size, fossil },
+    { x, y, speedX: Math.cos(turn) * fast, speedY: Math.sin(turn) * fast },
+    false,
   );
+  // In the chute, the iron covers it. The two giants fill their chute: a stone hits them at once.
+  const giant = stuff === "rock" || size === "block";
+  if (!giant) lump.freshTicks = ticksOf((COAL.chuteLength + radius) / fast);
+  state.enemies.push(lump);
   events.push({ type: "lump-tip", x: at.x, y: at.y, size });
 }
 

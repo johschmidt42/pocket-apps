@@ -3937,7 +3937,7 @@ export type Lump = EnemyBase & {
   speedY: number;
   /** The print of a creature in it, or null. */
   fossil: FossilName | null;
-  /** A new piece: no stone reaches it, and it does not hurt, until these ticks are over. */
+  /** A new piece, or a lump in its chute: no stone reaches it, and it does not hurt, until these ticks are over. */
   freshTicks: number;
   /** Only a briquette: the ticks until it bursts by itself. */
   fuseTicks: number;
