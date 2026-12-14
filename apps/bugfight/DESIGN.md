@@ -2316,6 +2316,59 @@ A player who does nothing dies after 54 s. A bot that reacts 0.15 s late loses a
 
 **Files.** `content/waspqueen.ts` (numbers), `sim/waspqueen.ts` (moves), `sim/comb-cells.ts` (board), `sim/paper-walls.ts`, `sim/wasp-guard.ts`, `sim/bot-waspqueen.ts`, `models/waspqueen.ts`, `models/waspguard.ts`, `models/paperwall.ts`, `render/comb-floor-painter.ts`, `render/comb-cells-mesh.ts`, `render/waspqueen-marks-view.ts`, `render/waspqueen-effects.ts`, `render/picnic-comb-painter.ts`. To play her: `?boss=waspqueen&scene=picnic&form=comb`.
 
+### The Emperor Dragonfly, the first mini boss of chapter 4 (2026-12-14)
+
+**The animal.** The Emperor Dragonfly (Anax imperator) changes its body in its life. The larva lives in the water. It shoots out a folding mask with two hooks to catch its prey, and it swims with a jet of water out of its tail. Then it climbs out of the water, its skin splits, and the dragonfly comes out. The dragonfly does not chase its prey: it flies to the place where the prey will be. It moves its four wings one by one, so it can stand in the air and fly backwards. In the heat it holds its abdomen straight up to the sun (the "obelisk"). All parts of the fight come from this.
+
+**The idea.** The boss changes its body in the fight: you fight a larva in the water, then the dragonfly that comes out of it. The wasp queen fences along lanes that go through Seven. The dragonfly aims ahead of him: who flies on without a change gets hit. Who changes his direction is safe.
+
+**The figures** (`models/dragonfly-larva.ts`, `models/dragonfly.ts`). The larva is wide, with an armor in olive and brown, spikes at its sides and big eyes. The dragonfly is blue with a green breast, and it has four long clear wings. Both are seen from above. They are one figure: a pose shows one of the two bodies.
+
+**Its arena** has three lily pads. They belong to the boss (`render/lily-pad-painter.ts`), not to the place. The larva pushes them away. The hatching is on the pad in the middle. The dragonfly cools down on one of the three.
+
+**Its entrance.** A shade swims in under the water, and bubbles show its way. The water boils, then the larva breaks the surface and cries out. Nothing hurts Seven or the boss before.
+
+**Its attacks.** No attack comes two times in a row.
+
+| Attack  | Phase | Warning                                                                                                                      | Danger                                                                                                | The way out                                                                                                                          |
+| ------- | ----- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Mask    | 1     | A lane with joints shows for 0.85 s (the next shots 0.5 s). It is fixed for the last 0.3 s.                                  | The arm shoots out, 260 units past Seven. Eight drops splash up where the hooks hit the water.        | Leave the lane. After the last shot, the arm lies on the water for 2.2 s: each shot at it counts, with double damage.                |
+| Jet     | 1     | It turns its tail to Seven for 1 s. Rows of dots show the fan.                                                               | Three fans of nine drops. Each fan is turned by half a gap. Each jet pushes the larva away.           | Fly through a gap.                                                                                                                   |
+| Surge   | 1     | It dives and follows Seven as a shade. Then the water boils in a pink ring for 0.75 s. The ring stays at its place.          | It bursts out in a circle of 138 units, with 13 drops to all sides. Each second surge has two bursts. | Leave the ring, then fly between two drops.                                                                                          |
+| Hunt    | 2, 3  | Seven hexagons (the facets of its eye) run ahead of Seven. They light up one by one and close. Then a lane shows for 0.32 s. | It shoots through the mark, 2 to 4 times in a row. After each flight it flings 5 to 7 drops back.     | Change the direction when the hexagons close. After the last flight it cools down on a pad for 1.9 to 2.2 s and takes double damage. |
+| Retreat | 2, 3  | It darts in front of Seven and glares at him for 0.45 s.                                                                     | It flies backwards and throws 6 or 7 fans.                                                            | Fly through the gaps and go on with the fire.                                                                                        |
+| Wind    | 3     | It flies to the middle and beats its wings. Light strokes and rings show the wind.                                           | Petals fall slowly for 4.2 s. The wind carries them to and fro in curves.                             | Read the curves. The wind never moves Seven.                                                                                         |
+
+**Its phases** (at two thirds and one third of its hit points):
+
+1. The larva: mask, jet, surge. Its armor takes 20 % of the damage.
+2. The hatching and the hunter. It climbs on the pad, a line of light opens on its back, the dragonfly comes out, and its wings unfold. This scene takes 5.2 s. Nothing attacks Seven in it, and each shot does 1.5 times its damage: a reward for fire. No new phase starts in the scene. The empty skin stays. It drifts through the field and catches up to 14 drops: a cover for Seven. A flight of the dragonfly tears it.
+3. The king of the air: longer chains, shorter marks, and the wind. At the start of this phase, one drop (a spot, a shield or a rush) falls for Seven.
+
+**Its death.** It falls, its four wings come off and turn down as maple seeds, and its body sinks with a high splash and rings on the water. There is no fire: the splash takes the place of the blast of the other bosses.
+
+**Rules that came out of the tests.**
+
+- The larva was too easy at first: the bot was never hit. Now its mask shoots up to three times, and its jets come in threes.
+- The white flash of a hit is weaker here. In the hatching, the flash of a weak spot hid the whole scene.
+- The view draws all its marks one time, out of the picture, at the start of the fight (`warmUp()`). three.js does not draw what is out of the picture, so these marks need `frustumCulled = false`. Without it, the game stopped for 82 to 137 ms at the first lane.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 5, 7 spots, chili stones, with the entrance of about 8 s). A boss does not burn and does not stick, so the resin and the chili give the same numbers:
+
+| Barrel | Won    | Time         | Mean  | Spots left |
+| ------ | ------ | ------------ | ----- | ---------- |
+| single | 8 of 8 | 122 to 129 s | 125 s | 3 to 5     |
+| double | 8 of 8 | 79 to 105 s  | 91 s  | 3 to 5     |
+| long   | 8 of 8 | 78 to 103 s  | 88 s  | 3 to 6     |
+
+A player who does nothing dies after 27 s. Most hits on the bot come from the fans of the retreat.
+
+**Its sounds** are stand-ins of other enemies until its own sounds are ready. Its music is a stand-in too.
+
+**A part for other enemies.** `moreTargets` in `sim/enemy-kinds.ts` gives an enemy more places where a shot hits it, besides its middle. The dragonfly uses it for the long arm and for its abdomen.
+
+**Files.** `content/dragonfly.ts` (numbers), `sim/dragonfly.ts` (entrance, phases, hatching, skin), `sim/dragonfly-larva.ts`, `sim/dragonfly-hunt.ts`, `sim/dragonfly-body.ts`, `sim/bot-dragonfly.ts`, `models/dragonfly-larva.ts`, `models/dragonfly.ts`, `render/dragonfly-marks-view.ts`, `render/dragonfly-effects.ts`, `render/lily-pad-painter.ts`. To play it: `?boss=dragonfly&scene=pond&form=lilies`.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:

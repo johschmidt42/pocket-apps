@@ -60,12 +60,15 @@ import { courtier } from "../models/courtier.ts";
 import { pupa } from "../models/pupa.ts";
 import { FLYLORD } from "../content/flylord.ts";
 import { chokePart, flopHeight } from "../sim/flylord.ts";
+import { dragonfly, DRAGONFLY_DEATH_SECONDS } from "../models/dragonfly.ts";
+import { isLarva } from "../sim/dragonfly-body.ts";
 import { paperWall } from "../models/paperwall.ts";
 import { waspGuard } from "../models/waspguard.ts";
 import { waspQueen } from "../models/waspqueen.ts";
 import { PAPER_WALL, WASP_QUEEN } from "../content/waspqueen.ts";
 import { isUnderCap } from "../sim/waspqueen.ts";
 import { PAPER_COLORS } from "./waspqueen-effects.ts";
+import { LAYER } from "./stage.ts";
 import { centipede } from "../models/centipede.ts";
 import { centipedeSegment } from "../models/centipedesegment.ts";
 import { harvestman, LEG, LEG_CREAM, LEG_DARK, SHELL, SHELL_DARK } from "../models/harvestman.ts";
@@ -118,6 +121,7 @@ import { lineOf, type EnemyOf } from "../sim/enemy-kinds.ts";
 import { raftWarning } from "../sim/flood.ts";
 import { honeyWarning } from "../sim/honey.ts";
 import type { Pilot } from "../sim/harlequins.ts";
+import type { Dragonfly } from "../sim/state.ts";
 import { isHornetHunting } from "../sim/hornets.ts";
 import { ANCHOR_TOP } from "../sim/webs.ts";
 import { isHunting } from "../sim/wasps.ts";
@@ -145,6 +149,7 @@ export type Facing = {
 export type KindInput = Pick<
   FigureInput,
   | "plates"
+  | "arm"
   | "wear"
   | "angry"
   | "follower"
@@ -306,6 +311,48 @@ const WEB_SPIDER_MOTION = byState({
   running: "spin",
   mending: "mend",
 });
+
+/** Deep in the water, the larva is under the lily pads of its arena (`dragonfly-marks-view.ts`). */
+const UNDER_PADS = LAYER.mark - 66;
+
+/** The motion of the Emperor Dragonfly in each state. (Its cry of rage as a larva has its own motion.) */
+const DRAGONFLY_MOTIONS = {
+  waiting: "submerge",
+  entering: "submerge",
+  noticing: "submerge",
+  roaring: "roar",
+  raging: "rage",
+  floating: "swim",
+  masking: "aim",
+  shooting: "shoot",
+  snapping: "fold",
+  stuck: "strain",
+  reeling: "fold",
+  sucking: "suck",
+  jetting: "jet",
+  diving: "submerge",
+  stalking: "submerge",
+  boiling: "submerge",
+  surging: "surge",
+  swimming: "swim",
+  climbing: "climb",
+  cracking: "crack",
+  hatching: "hatch",
+  unfolding: "unfold",
+  starting: "hover",
+  hovering: "hover",
+  tracking: "track",
+  locked: "pull",
+  striking: "strike",
+  stopping: "stop",
+  settling: "settle",
+  basking: "bask",
+  darting: "dart",
+  glaring: "glare",
+  backing: "back",
+  going: "dart",
+  beating: "beat",
+} satisfies Record<Dragonfly["state"], string>;
 
 /** The motions of a harlequin ladybug, and of its leader ("commanding" is only his). */
 const SQUAD_MOTIONS = {
@@ -1897,6 +1944,37 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
         new Color("#fdf1dc"),
         new Color("#f4e3c4"),
         new Color("#9c1730"),
+      ],
+    },
+  },
+  // The first mini boss of chapter 4: first the larva in the water, then the dragonfly (one figure with two bodies). The sim
+  // turns it, so the figure follows at once.
+  dragonfly: {
+    figure: dragonfly,
+    motion: (boss) =>
+      boss.state === "raging" && isLarva(boss) ? "swell" : DRAGONFLY_MOTIONS[boss.state],
+    attackMotions: dragonfly.motions.map((motion) => motion.name),
+    input: (boss) => ({ angry: boss.phase > 1, arm: boss.arm, ...bossInput(boss) }),
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: true,
+    }),
+    depth: (boss) => (boss.deep > 0.5 ? UNDER_PADS : 0),
+    carrier: null,
+    lantern: null,
+    deathSeconds: DRAGONFLY_DEATH_SECONDS,
+    // Blue and green pieces of its armor, and clear pieces of its wings.
+    splinters: {
+      ...SPLINTERS,
+      count: 34,
+      size: 9,
+      fastest: 520,
+      seconds: 1,
+      colors: [
+        new Color("#2aa5e8"),
+        new Color("#9be4ff"),
+        new Color("#7fc23a"),
+        new Color("#d8f4f4"),
       ],
     },
   },

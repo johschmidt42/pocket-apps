@@ -25,6 +25,8 @@ import { leafBlade } from "./leafblade.ts";
 import { bulletAnt } from "./bulletant.ts";
 import { stagBeetle } from "./stagbeetle.ts";
 import { stagBranch } from "./stagbranch.ts";
+import { dragonfly } from "./dragonfly.ts";
+import { dragonSkin } from "./dragonfly-larva.ts";
 import { flylord } from "./flylord.ts";
 import { courtier } from "./courtier.ts";
 import { pupa } from "./pupa.ts";
@@ -164,6 +166,8 @@ export const FIGURES: Figure[] = [
   stagBeetle,
   stagBranch,
   flylord,
+  dragonfly,
+  dragonSkin,
   courtier,
   pupa,
   waspQueen,
