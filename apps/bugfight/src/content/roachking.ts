@@ -120,6 +120,8 @@ export const ROACH_KING = {
   whip: {
     windSeconds: 0.82,
     nextWindSeconds: 0.52,
+    /** In phase 3 the sweep starts at the middle: Seven must cross it, so he gets this much more time. */
+    twisted: 1.25,
     sweepSeconds: 0.45,
     length: 990,
     radius: 11,

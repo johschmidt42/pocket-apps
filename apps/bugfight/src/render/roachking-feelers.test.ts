@@ -1,9 +1,9 @@
 import type { Mesh } from "three";
 import { describe, expect, it } from "vitest";
 import { BOSS_DEATH } from "../content/boss-death.ts";
-import { ROACH_KING } from "../content/roachking.ts";
 import { FIRST_WAVE } from "../content/waves.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
+import { windSeconds } from "../sim/roachking.ts";
 import { strutting } from "../sim/roachking-testing.ts";
 import { whipCurve } from "../sim/roachking-ways.ts";
 import { createState, type RoachKing, type RoachKingHead } from "../sim/state.ts";
@@ -66,7 +66,7 @@ describe("the curves of his antennas", () => {
       const { state, boss } = strutting(phase);
       const at = (part: number) => {
         Object.assign(boss, { state: "winding", side: 1, fired: 0 });
-        boss.stateTicks = ticksOf(ROACH_KING.whip.windSeconds * part);
+        boss.stateTicks = ticksOf(windSeconds(boss) * part);
         return feelersOf(state)[0]!;
       };
       const [early, late] = [at(0.1), at(1)];

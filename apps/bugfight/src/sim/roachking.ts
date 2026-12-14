@@ -221,9 +221,10 @@ function startWhip(state: GameState, boss: RoachKing, events: SimEvent[]): void 
   events.push({ type: "roachking-lift", x: boss.x + boss.side * 80, y: boss.y });
 }
 
-/** The seconds in which he lifts his antenna: longer for the first sweep. */
+/** The seconds in which he lifts his antenna: longer for the first sweep, and in phase 3 (the way out is longer there). */
 export function windSeconds(boss: RoachKing): number {
-  return boss.fired === 0 ? BOSS.whip.windSeconds : BOSS.whip.nextWindSeconds;
+  const { windSeconds: first, nextWindSeconds: next, twisted } = BOSS.whip;
+  return (boss.fired === 0 ? first : next) * (boss.phase === 3 ? twisted : 1);
 }
 
 /** The corners of his flight: each second one is at the place of Seven, the others are wild. The last one is his crash. */
