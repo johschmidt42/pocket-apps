@@ -477,8 +477,8 @@ describe("the campaign", () => {
         stock: { upgrades: { strength: 2, magazine: 1, blast: 1, charges: 0 } },
       });
     }
-    expect(UPGRADES.strength.prices).toEqual([150, 200, 300]);
-    expect(UPGRADES.magazine.prices).toEqual([150, 250]);
+    expect(UPGRADES.strength.prices).toEqual([150, 200, 300, 400]);
+    expect(UPGRADES.magazine.prices).toEqual([150, 250, 350]);
   });
 
   it("names the highest fire power of a chapter, and in the tutorial the one of chapter 1", () => {

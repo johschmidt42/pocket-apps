@@ -1345,6 +1345,47 @@ describe("the campaign", () => {
     });
   });
 
+  it("keeps the things of chapter 3 over a save and a reload, changes them on the map, and starts the level with them", async () => {
+    const owner: CampaignProgress = {
+      ...progressBefore("stag-beetle"),
+      upgrades: { strength: 4, magazine: 3, blast: 3, charges: 2 },
+      forks: { core: "pierce", barrel: "long", drum: "refill" },
+      ways: { pierce: 1, long: 1, refill: 1, finale: 2 },
+      specials: { owned: ["rocket", "berries"], worn: ["rocket"], places: 2 },
+      talismans: { owned: ["maple", "nettle", "horn"], worn: ["horn"], places: 3 },
+    };
+    const first = setup({}, owner).game;
+    first.openCampaign();
+    first.openGear();
+    for (const item of ["finale", "berries", "maple", "nettle"] as const) first.wear(item);
+    const saved = schema.validate.parse(
+      JSON.parse(JSON.stringify({ ...schema.initial(), campaign: first.info().progress })),
+    ).campaign;
+    const { game, state } = setup({}, saved);
+    game.openCampaign();
+    expect(game.info().progress).toMatchObject({
+      forks: { drum: "finale" },
+      specials: { worn: expect.arrayContaining(["berries", "rocket"]) as unknown },
+      talismans: { worn: expect.arrayContaining(["maple", "nettle", "horn"]) as unknown },
+    });
+    game.start();
+    await untilTick(state, 1);
+    const { player } = state();
+    expect(player).toMatchObject({ level: 5, drum: "finale", drumStep: 2, charges: 5 });
+    expect(player.maple).not.toBeNull();
+    expect([player.special, ...player.spareSpecials.map(({ kind }) => kind)]).toContain("berries");
+  });
+
+  it("starts a test of the drums with their way and their step", () => {
+    const options = readOptions("?campaign=stag-beetle&drum=finale&steps=3&special=berries");
+    const { game } = setup(options);
+    expect(game.info().progress).toMatchObject({
+      forks: { drum: "finale" },
+      ways: { finale: 3 },
+      specials: { worn: expect.arrayContaining(["berries"]) as unknown },
+    });
+  });
+
   it("changes the gear on the map for free, and the next level starts with it, also after a reload", async () => {
     const { game, state } = setup({}, OWNER);
     game.openCampaign();

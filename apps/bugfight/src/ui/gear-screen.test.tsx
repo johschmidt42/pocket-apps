@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { NEW_PROGRESS } from "../content/campaign.ts";
 import { NO_FORKS } from "../content/forks.ts";
+import { TALISMANS } from "../content/talismans.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { GearScreen } from "./gear-screen.tsx";
 
@@ -63,4 +64,24 @@ it("changes between the two ways of a fork with the coin between them", async ()
   const { onWear } = gear();
   await userEvent.setup().click(screen.getByRole("button", { name: "Change to: Piercing stones" }));
   expect(onWear).toHaveBeenCalledExactlyOnceWith("pierce");
+});
+
+it("shows the things of chapter 3: both drums with a coin, three special weapons and three worn talismans", async () => {
+  const { onWear } = gear({
+    ...PROGRESS,
+    ways: { refill: 2, finale: 1 },
+    forks: { ...NO_FORKS, drum: "refill" },
+    specials: { owned: ["rocket", "silk", "berries"], worn: ["silk", "rocket"], places: 2 },
+    talismans: { owned: [...TALISMANS], worn: ["maple", "nettle", "wing"], places: 3 },
+  });
+  expect(
+    screen.getByRole("img", { name: /Maple seed, Nettle leaf, Dragonfly wing \(3 of 3/ }),
+  ).toBeVisible();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Change to: Finale drum" }));
+  await user.click(screen.getByRole("button", { name: /^Snowberries: .* Use it$/ }));
+  expect(onWear.mock.calls).toEqual([["finale"], ["berries"]]);
+  // A way says what its step does.
+  await user.hover(screen.getByRole("button", { name: "Refill drum: In use" }));
+  expect(screen.getByText(/glow blue and hit with 130 %/)).toBeVisible();
 });

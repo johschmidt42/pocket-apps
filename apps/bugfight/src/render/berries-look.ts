@@ -115,7 +115,7 @@ function starGeometry(): RingGeometry {
 function berryBurst(): BurstLook {
   const glowTexture = createGlowTexture();
   const square = new PlaneGeometry(2, 2);
-  const ring = new RingGeometry(0.88, 1, 40);
+  const ring = new RingGeometry(0.91, 1, 40);
   const star = starGeometry();
   const radius = SNOWBERRIES.blastRadius;
   return {
@@ -130,7 +130,7 @@ function berryBurst(): BurstLook {
         depthWrite: false,
       });
       const white = new MeshBasicMaterial({
-        color: new Color("#ffffff").multiplyScalar(1.2),
+        color: new Color("#dff3e6").multiplyScalar(0.82),
         transparent: true,
         depthWrite: false,
       });
@@ -149,8 +149,8 @@ function berryBurst(): BurstLook {
           light.scale.setScalar(radius * (0.6 + 0.6 * ease(flashPart)));
           edge.scale.setScalar(radius * (0.3 + 0.7 * out));
           skin.scale.setScalar(radius * (0.25 + 0.5 * out) * (1 - 0.5 * part));
-          flash.opacity = 0.9 * (1 - part);
-          white.opacity = 0.95 * (1 - part * part);
+          flash.opacity = 0.4 * (1 - part);
+          white.opacity = 0.85 * (1 - part * part);
           return seconds < POP_SECONDS;
         },
         dispose() {

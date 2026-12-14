@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { NEW_PROGRESS, type WorkshopGreeting } from "../content/campaign.ts";
+import { NEW_PROGRESS, STOCK_OF_CHAPTER_3, type WorkshopGreeting } from "../content/campaign.ts";
 import { NO_FORKS, STONE_FORK, WAY_PRICE } from "../content/forks.ts";
 import { NO_UPGRADES } from "../content/upgrades.ts";
 import { ONLY_SPOTS, shopOf, type Shop, type Stock } from "../content/workshop.ts";
@@ -82,7 +82,7 @@ it("shows the things on the workbench with their prices; a click on one buys it,
   const user = userEvent.setup();
   await user.click(
     screen.getByRole("button", {
-      name: "Bigger magazine: Step 0 of 2. Your primary weapon holds 15 % more shots. Buy for 150 pollen",
+      name: "Bigger magazine: Step 0 of 3. Your primary weapon holds 15 % more shots. Buy for 150 pollen",
     }),
   );
   expect(calls.onBuy).toHaveBeenCalledWith("magazine");
@@ -121,7 +121,7 @@ it("names the pollen that Seven lacks for a thing, and a click on it buys nothin
 it("tells a thing at the end of this chapter from a thing that Seven has in full", () => {
   workshop({
     progress: {
-      upgrades: { strength: 2, magazine: 2, blast: 0, charges: 0 },
+      upgrades: { strength: 2, magazine: 3, blast: 0, charges: 0 },
       talismans: { owned: ["pouch"], worn: ["pouch"], places: 1 },
     },
   });
@@ -289,4 +289,31 @@ it("shows the strength and the size of the magazine at the weapon, with what the
   rerender({ progress: { upgrades: { ...NO_UPGRADES, strength: 2, magazine: 1 } } });
   expect(screen.getByText("Level 3 of 3")).toBeVisible();
   expect(screen.getByText("+4")).toBeVisible();
+});
+
+it("has room for the three forks in chapter 3: the drums, the snowberries, and the third loop for a talisman", async () => {
+  const { calls, rerender } = workshop({
+    greeting: "drum",
+    progress: {
+      pollen: 400,
+      ways: { refill: 1 },
+      forks: { core: "pierce", barrel: "long", drum: "refill" },
+    },
+    shop: { stock: { ...STOCK_OF_CHAPTER_3, talismans: ["maple", "nettle"] } },
+  });
+  // Only one of the two drums works at a time.
+  expect(
+    screen.getByRole("button", { name: "Refill drum (In use): In the next chapter" }),
+  ).toBeVisible();
+  const user = userEvent.setup();
+  await user.hover(screen.getByRole("button", { name: /^Finale drum: Step 0 of 3\./ }));
+  expect(
+    screen.getByText(/it bursts and hits all enemies near it.*it replaces Refill drum\./),
+  ).toBeVisible();
+  await user.click(screen.getByRole("button", { name: /^Snowberries: .* Buy for 120 pollen$/ }));
+  await user.click(screen.getByRole("button", { name: /^Third loop: .* Buy for 250 pollen$/ }));
+  expect(calls.onBuy.mock.calls).toEqual([["berries"], ["talisman-place"]]);
+  rerender({ progress: { talismans: { owned: ["maple"], worn: ["maple"], places: 3 } } });
+  expect(screen.getByRole("img", { name: "Talismans: Maple seed (1 of 3 in use)" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Third loop: Yours" })).toBeVisible();
 });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { NEW_PROGRESS } from "./campaign.ts";
-import { NO_FORKS, STONE_FORK, WAY_PRICE, WAY_STEP_PRICES } from "./forks.ts";
+import { NEW_PROGRESS, STOCK_OF_CHAPTER_3 } from "./campaign.ts";
+import { DRUM_FORK, NO_FORKS, STONE_FORK, WAY_PRICE, WAY_STEP_PRICES } from "./forks.ts";
 import { TALISMAN_PRICES, TALISMANS } from "./talismans.ts";
-import { NO_UPGRADES, UPGRADES } from "./upgrades.ts";
+import { NO_UPGRADES, UPGRADE_NAMES, UPGRADES } from "./upgrades.ts";
 import {
   canBuy,
   offersIn,
@@ -14,6 +14,7 @@ import {
   type WorkbenchItem,
   dealTalismans,
   ONLY_SPOTS,
+  TALISMAN_PLACE_PRICE,
   shopOf,
 } from "./workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
@@ -61,7 +62,7 @@ describe("the talismans of a workshop", () => {
   it("are a random hand of the ones that Seven does not own, and each one comes only once", () => {
     const owner = progressWith({ talismans: { owned: ["pouch", "horn"], worn: [], places: 2 } });
     expect(dealTalismans(owner, 2, always(0))).toEqual(["acorn", "amber"]);
-    expect(dealTalismans(owner, 2, always(0.99))).toEqual(["jelly", "clover"]);
+    expect(dealTalismans(owner, 2, always(0.99))).toEqual(["nettle", "maple"]);
     expect(dealTalismans(owner, 0, always(0))).toEqual([]);
     const collector = progressWith({
       talismans: { owned: TALISMANS.filter((one) => one !== "wing"), worn: [], places: 2 },
@@ -108,9 +109,13 @@ describe("the offers of a workshop", () => {
     const some = progressWith({ upgrades: { strength: 2, magazine: 2, blast: 0, charges: 0 } });
     expect(stateOf(EARLY, some, "strength")).toEqual({ kind: "most" });
     expect(stateOf(LATE, some, "strength")).toMatchObject({ kind: "price", price: 300 });
-    expect(stateOf(LATE, some, "magazine")).toEqual({ kind: "all" });
+    expect(stateOf(LATE, some, "magazine")).toEqual({ kind: "most" });
+    const full = progressWith({ upgrades: { strength: 4, magazine: 3, blast: 3, charges: 2 } });
+    for (const name of UPGRADE_NAMES) {
+      expect(stateOf(LATE, full, name)).toEqual({ kind: "all" });
+    }
     const strength = offersIn(EARLY, some).find(({ item }) => item === "strength");
-    expect(strength?.steps).toEqual({ has: 2, here: 2, all: 3 });
+    expect(strength?.steps).toEqual({ has: 2, here: 2, all: 4 });
   });
 
   it("are only spots in the tutorial", () => {
@@ -242,5 +247,50 @@ describe("a purchase", () => {
   it("gives nothing that the workshop does not sell", () => {
     expect(progressAfterBuy(EARLY, RICH, "horn")).toBe(RICH);
     expect(progressAfterBuy(EARLY, RICH, "spot")).toBe(RICH);
+  });
+});
+
+describe("the workshops of chapter 3", () => {
+  const plan = { stock: STOCK_OF_CHAPTER_3, fork: DRUM_FORK };
+  /** Seven at the first workshop of chapter 3, with these pollen. */
+  const guest = (pollen: number) =>
+    progressWith({
+      pollen,
+      shelf: ["maple", "nettle"],
+      forks: { core: "pierce", barrel: "long", drum: "plain" },
+      ways: { pierce: 2, long: 1 },
+    });
+  const buy = (progress: CampaignProgress, ...items: WorkbenchItem[]) =>
+    items.reduce((now, item) => progressAfterBuy(shopOf(plan, now), now, item), progress);
+
+  it("give one drum at the fork, and sell the other one and all new things after it", () => {
+    const chosen = buy(guest(0), "refill");
+    expect(chosen).toMatchObject({ forks: { drum: "refill" }, ways: { refill: 1 }, pollen: 0 });
+    const items = offersIn(shopOf(plan, chosen), chosen).map(({ item }) => item);
+    expect(items).toEqual(
+      expect.arrayContaining(["refill", "finale", "berries", "maple", "nettle", "talisman-place"]),
+    );
+    expect(stateOf(shopOf(plan, chosen), chosen, "refill")).toEqual({ kind: "most" });
+    const rich = buy({ ...chosen, pollen: WAY_PRICE + 120 }, "finale", "berries");
+    expect(rich).toMatchObject({
+      pollen: 0,
+      forks: { drum: "finale" },
+      ways: { refill: 1, finale: 1 },
+      specials: { owned: ["rocket", "berries"], worn: ["berries"] },
+    });
+  });
+
+  it("sell the third place for a talisman one time: then Seven wears three", () => {
+    const ready = { ...buy(guest(0), "finale"), pollen: TALISMAN_PLACE_PRICE + 200 + 140 };
+    const worn = buy(
+      { ...ready, talismans: { owned: ["amber"], worn: ["amber"], places: 2 } },
+      "talisman-place",
+      "maple",
+      "nettle",
+    );
+    expect(worn.talismans.worn).toHaveLength(3);
+    expect(worn).toMatchObject({ pollen: 0, talismans: { places: 3 } });
+    expect(stateOf(shopOf(plan, worn), worn, "talisman-place")).toEqual({ kind: "all" });
+    expect(stateOf(LATE, worn, "talisman-place")).toBeUndefined();
   });
 });

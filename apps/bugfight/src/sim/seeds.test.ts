@@ -6,7 +6,7 @@ import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
-import { shoot, splintersOf } from "./seeds.ts";
+import { countStone, refundStones, shoot, splintersOf } from "./seeds.ts";
 import { TALISMAN } from "../content/talismans.ts";
 import { step } from "./step.ts";
 
@@ -437,7 +437,7 @@ describe("the chili and the resin stones (a prototype of the upgrades)", () => {
   });
 });
 
-describe("the refill and the finale drums (a prototype of the upgrades)", () => {
+describe("the refill and the finale drums (the fork of chapter 3)", () => {
   test("the last shot of the finale drum is a blast stone: it bursts and hurts each enemy near it", () => {
     const state = twoInLine("plain");
     state.player.drum = "finale";
@@ -465,6 +465,28 @@ describe("the refill and the finale drums (a prototype of the upgrades)", () => 
     );
   });
 
+  test("each step of the finale drum gives one more blast stone, and the stones before them glow more and more", () => {
+    for (const [index, blasts] of SEED_SHOOTER.drums.finale.blasts.entries()) {
+      const state = withSeeds();
+      state.enemies[0]!.hitPoints = 100_000;
+      state.player.drum = "finale";
+      state.player.drumStep = index + 1;
+      state.player.gauges.seeds.rounds = blasts + 3;
+      const drum: GameState["seeds"] = [];
+      for (let tick = 0; tick < 1.5 * TICKS_PER_SECOND && drum.length < blasts + 3; tick++) {
+        // A copy: a blast stone that burst is a plain one.
+        if (count(step(state, FIRE), "seed-shot") > 0) drum.push({ ...state.seeds.at(-1)! });
+      }
+      expect(drum.map(({ finale }) => finale)).toEqual([
+        ...[false, false, false],
+        ...Array.from({ length: blasts }, () => true),
+      ]);
+      const heats = drum.flatMap(({ glow }) => (glow?.kind === "ember" ? [glow.heat] : []));
+      expect(heats).toHaveLength(3);
+      expect(heats).toEqual([...heats].sort((a, b) => a - b));
+    }
+  });
+
   test("a plain drum shoots no blast stone", () => {
     const state = withSeeds();
     state.player.gauges.seeds.rounds = 1;
@@ -486,6 +508,58 @@ describe("the refill and the finale drums (a prototype of the upgrades)", () => 
     expect(back(2)).toBe(2);
     expect(back(5)).toBe(SEED_SHOOTER.drums.refill.most);
     expect(back(2, "plain")).toBeUndefined();
+  });
+
+  test("the two stones of a double barrel are one stone of the drum: a kill gives back no more than Seven shot", () => {
+    const state = twoInLine("plain");
+    state.player.drum = "refill";
+    state.player.barrel = "double";
+    state.player.gauges.seeds.rounds = 10;
+    for (const ant of state.enemies) ant.hitPoints = 1;
+    const ant = state.enemies[0]!;
+    state.stoneHits = [{ id: ant.id, hits: 2 }];
+    const events: SimEvent[] = [];
+    refundStones(state, ant, events);
+    expect(events).toEqual([{ type: "stones-back", x: ant.x, y: ant.y, stones: 1 }]);
+    expect(state.player.gauges.seeds.rounds).toBe(11);
+  });
+
+  test("a boss gives back each second shot that hits it", () => {
+    const state = createState(1, BOSS_WAVES.seedcracker);
+    const boss = state.enemies[0]!;
+    state.player.drum = "refill";
+    state.player.gauges.seeds.rounds = 4;
+    const seed = { x: 5, y: 60 } as GameState["seeds"][number];
+    const events: SimEvent[] = [];
+    for (let hit = 0; hit < 5; hit++) countStone(state, seed, boss, events);
+    expect(SEED_SHOOTER.drums.refill.boss).toBe(2);
+    expect(events).toEqual([
+      { type: "stones-back", x: 5, y: 60, stones: 1 },
+      { type: "stones-back", x: 5, y: 60, stones: 1 },
+    ]);
+    expect(state.player.gauges.seeds.rounds).toBe(6);
+  });
+
+  test("a stone that came back hits harder from the step 2 on, and glows; in the sugar rush it stays in the drum", () => {
+    const shot = (drumStep: number, rushTicks = 0) => {
+      const state = withSeeds();
+      state.player.drum = "refill";
+      state.player.drumStep = drumStep;
+      state.player.freshStones = 1;
+      state.player.rushTicks = rushTicks;
+      step(state, FIRE);
+      return { seed: state.seeds[0]!, fresh: state.player.freshStones };
+    };
+    const plain = shot(1);
+    expect(plain.seed.glow).toBeUndefined();
+    expect(plain.fresh).toBe(0);
+    const { damage } = SEED_SHOOTER.drums.refill;
+    for (const at of [2, 3]) {
+      const { seed } = shot(at);
+      expect(seed.glow).toEqual({ kind: "fresh" });
+      expect(seed.damage / plain.seed.damage).toBeCloseTo(damage[at - 1]!);
+    }
+    expect(shot(3, 60)).toMatchObject({ fresh: 1 });
   });
 
   test("a full refill drum gets no stones back, and the counts of the dead enemies go away", () => {

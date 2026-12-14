@@ -1,11 +1,12 @@
 import {
   AdditiveBlending,
+  BufferGeometry,
+  Float32BufferAttribute,
   Color,
   Group,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
-  RingGeometry,
 } from "three";
 import { TALISMAN } from "../content/talismans.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
@@ -21,7 +22,7 @@ import { paintMapleSeed } from "./talisman-painter.ts";
  * The talismans that work around Seven in the fight:
  * - The maple seed: a winged seed that spins and flies in circles around him, with a light blue streak behind it: it
  *   helps. After a strike, it spins away and gets small. It comes back with a small swing.
- * - The nettle: after a hit on Seven, a bright green ring runs out from him with fine needles on it, to the edge of
+ * - The nettle: after a hit on Seven, a loose wreath of green needles flies out from him, to the edge of
  *   the circle in which the enemy shots vanish.
  */
 export type TalismansView = {
@@ -33,13 +34,15 @@ export type TalismansView = {
 };
 
 /** The length of the seed in field units, its turns per second, and the length of its streak along the circle. */
-const SEED = { length: 46, turns: 3.2, streak: [26, 92] } as const;
+const SEED = { length: 46, turns: 3.2, streak: [17, 66] } as const;
+/** The middle of the streak is this far behind the seed, in radians of the circle. */
+const STREAK_BEHIND = 0.48;
 /** The seed needs this time to spin away after a strike, and this time to come back, in seconds. */
 const AWAY_SECONDS = 0.35;
 const BACK_SECONDS = 0.3;
-/** The ring of the nettle runs out in this time. It has this many needles. */
+/** The wreath of the nettle flies out in this time. It has this many needles. */
 const RING_SECONDS = 0.42;
-const NEEDLES = 26;
+const NEEDLES = 46;
 
 const REST_TICKS = ticksOf(TALISMAN.maple.restSeconds);
 
@@ -49,6 +52,29 @@ export function swingOf(restTicks: number): { out: number; size: number } {
   if (restTicks > 0 && away < 1) return { out: 1 + away * 1.1, size: 1 - away };
   const back = restTicks / TICKS_PER_SECOND / BACK_SECONDS;
   return back < 1 ? { out: 1 + back * 0.5, size: 1 - back } : { out: 1, size: 0 };
+}
+
+/**
+ * The needles of the nettle in one circle with the radius 1, each one a thin spike with its tip outward. No two
+ * neighbors are the same: they differ in their length, their distance and their direction. `half` is the half of their
+ * width, `more` makes them longer at both ends (for the dark edge behind them).
+ */
+function needlesOf(half: number, more: number): BufferGeometry {
+  const points: number[] = [];
+  for (let index = 0; index < NEEDLES; index++) {
+    const wild = (salt: number) => (Math.sin(index * 12.9 + salt * 78.2) * 43758.5) % 1;
+    const angle = ((index + wild(1) * 0.35) / NEEDLES) * 2 * Math.PI;
+    const lean = angle + wild(2) * 0.35;
+    const length = 0.1 + Math.abs(wild(3)) * 0.1 + more * 2;
+    const from = 0.84 + wild(4) * 0.06 - more;
+    const x = Math.cos(angle) * from;
+    const y = Math.sin(angle) * from;
+    const [alongX, alongY] = [Math.cos(lean), Math.sin(lean)];
+    points.push(x - alongY * -half, y + alongX * -half, 0);
+    points.push(x + alongX * length, y + alongY * length, 0);
+    points.push(x - alongY * half, y + alongX * half, 0);
+  }
+  return new BufferGeometry().setAttribute("position", new Float32BufferAttribute(points, 3));
 }
 
 export function createTalismansView(): TalismansView {
@@ -69,7 +95,7 @@ export function createTalismansView(): TalismansView {
     map: streakTexture,
     color: new Color("#a6e6ff"),
     transparent: true,
-    opacity: 0.7,
+    opacity: 0.6,
     blending: AdditiveBlending,
     depthWrite: false,
   });
@@ -77,24 +103,20 @@ export function createTalismansView(): TalismansView {
   streak.name = "maple-streak";
   streak.position.z = LAYER.player + 29;
 
-  const ring = new RingGeometry(0.93, 1, 72);
-  const needle = new PlaneGeometry(0.012, 0.16);
+  const needles = needlesOf(0.009, 0);
+  const edges = needlesOf(0.018, 0.02);
   const green = new MeshBasicMaterial({
-    color: new Color("#b4f25a").multiplyScalar(1.5),
+    color: new Color("#b4f25a").multiplyScalar(1.3),
     transparent: true,
     depthWrite: false,
   });
+  const dark = new MeshBasicMaterial({ color: "#1f3a12", transparent: true, depthWrite: false });
   const sting = new Group();
   sting.name = "nettle";
   sting.position.z = LAYER.player - 15;
-  sting.add(new Mesh(ring, green));
-  for (let index = 0; index < NEEDLES; index++) {
-    const mesh = new Mesh(needle, green);
-    const angle = (index / NEEDLES) * 2 * Math.PI;
-    mesh.position.set(Math.cos(angle) * 0.9, Math.sin(angle) * 0.9, 0);
-    mesh.rotation.z = angle - Math.PI / 2;
-    sting.add(mesh);
-  }
+  const inner = new Mesh(needles, green);
+  inner.position.z = 1;
+  sting.add(new Mesh(edges, dark), inner);
   sting.visible = false;
   object.add(streak, seed, sting);
   /** The time since the nettle stung, or null. */
@@ -118,10 +140,10 @@ export function createTalismansView(): TalismansView {
         seed.rotation.z = -time * SEED.turns * 2 * Math.PI;
         seed.scale.set(SEED.length * size, (SEED.length / 2) * size, 1);
         // The streak lies behind the seed, along its circle.
-        const behind = placeOfMaple(player, { angle: maple.angle - 0.6 });
+        const behind = placeOfMaple(player, { angle: maple.angle - STREAK_BEHIND });
         streak.position.x = behind.x;
         streak.position.y = behind.y;
-        streak.rotation.z = maple.angle - 0.6;
+        streak.rotation.z = maple.angle - STREAK_BEHIND + Math.PI;
         streak.scale.set(SEED.streak[0], SEED.streak[1], 1);
       }
 
@@ -141,7 +163,8 @@ export function createTalismansView(): TalismansView {
         1,
       );
       sting.rotation.z = part * 0.35;
-      green.opacity = 0.95 * (1 - part * part);
+      green.opacity = 1 - part * part;
+      dark.opacity = green.opacity;
       if (part >= 1) stung = null;
     },
     reset() {
@@ -154,8 +177,9 @@ export function createTalismansView(): TalismansView {
       seedMaterial.dispose();
       streakTexture.dispose();
       streakMaterial.dispose();
-      ring.dispose();
-      needle.dispose();
+      needles.dispose();
+      edges.dispose();
+      dark.dispose();
       green.dispose();
     },
   };

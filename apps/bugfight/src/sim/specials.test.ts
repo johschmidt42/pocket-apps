@@ -1,7 +1,13 @@
 import { expect, test } from "vitest";
 import { ANT, BEETLE, BOMBARDIER, CATERPILLAR, EARWIG, NEST, STINK } from "../content/enemies.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
-import { CHESTNUT_ROCKET, SILK_BOMB, SPECIAL, type SpecialWeapon } from "../content/weapons.ts";
+import {
+  CHESTNUT_ROCKET,
+  SILK_BOMB,
+  SNOWBERRIES,
+  SPECIAL,
+  type SpecialWeapon,
+} from "../content/weapons.ts";
 import { FIRST_ANTS, WAVES } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -306,4 +312,74 @@ test("a refill fills all special weapons, with the charges of the upgrade", () =
   refillCharges(state);
   expect(state.player.charges).toBe(SPECIAL.charges + 1);
   expect(state.player.spareSpecials).toEqual([{ kind: "silk", charges: SPECIAL.charges + 1 }]);
+});
+
+/** One ant that stands still, with many hit points, and Seven with the snowberries under it. */
+function underAnt(away: number): { state: GameState; ant: Enemy } {
+  const state = createState(1, { ants: { ...FIRST_ANTS, columns: 1, rows: 1, swayDistance: 0 } });
+  const ant = state.enemies[0]!;
+  ant.state = "formation";
+  step(state, NO_INPUT);
+  ant.hitPoints = 1000;
+  state.player.special = "berries";
+  state.player.x = ant.x;
+  state.player.y = ant.y - MUZZLE_Y - away;
+  return { state, ant };
+}
+
+/** Seven throws a handful, and the berries pop. Returns all events. */
+const throwOne = (state: GameState) => [...step(state, PRESS), ...run(state, TICKS_PER_SECOND)];
+
+const popsIn = (events: SimEvent[]) =>
+  events.flatMap((event) => (event.type === "berries-burst" ? [event] : []));
+
+test("a press throws a handful of snowberries in a fan: each one pops at the end of its way", () => {
+  const state = createState();
+  state.enemies = [];
+  state.player.special = "berries";
+  const { x, y } = state.player;
+  step(state, PRESS);
+  expect(state.specials).toHaveLength(SNOWBERRIES.fan.length);
+  expect(state.player.charges).toBe(SPECIAL.charges - 1);
+  const pops = popsIn(run(state, TICKS_PER_SECOND));
+  expect(pops).toHaveLength(SNOWBERRIES.fan.length);
+  // They pop far to the left and to the right, each near the end of its way.
+  const ways = pops.map((pop) => Math.hypot(pop.x - x, pop.y - y - MUZZLE_Y)).sort((a, b) => a - b);
+  const reaches = SNOWBERRIES.fan.map(({ reach }) => reach).sort((a, b) => a - b);
+  ways.forEach((way, index) => {
+    expect(Math.abs(way - reaches[index]!)).toBeLessThan(20);
+  });
+  expect(Math.max(...pops.map((pop) => pop.x - x))).toBeGreaterThan(220);
+  expect(Math.min(...pops.map((pop) => pop.x - x))).toBeLessThan(-220);
+});
+
+test("one handful hurts an enemy only one time, also when some berries pop at it", () => {
+  const { state, ant } = underAnt(100);
+  const events = throwOne(state);
+  expect(
+    popsIn(events).filter((pop) => Math.hypot(pop.x - ant.x, pop.y - ant.y) < 60).length,
+  ).toBeGreaterThan(1);
+  expect(1000 - ant.hitPoints).toBeCloseTo(SNOWBERRIES.damage);
+  // The next handful hurts it again.
+  throwOne(state);
+  expect(1000 - ant.hitPoints).toBeCloseTo(2 * SNOWBERRIES.damage);
+});
+
+test("the upgrade of the blast makes the pops larger and stronger, and a pop destroys the enemy shots in it", () => {
+  const { state, ant } = underAnt(150);
+  state.player.upgrades = { ...NO_UPGRADES, blast: 2 };
+  const shot = {
+    x: ant.x + 40,
+    y: ant.y + 30,
+    prevX: 0,
+    prevY: 0,
+    speedX: 0,
+    speedY: 0,
+    radius: 8,
+  };
+  state.drops = [shot] as GameState["drops"];
+  const events = throwOne(state);
+  expect(popsIn(events)[0]?.size).toBeCloseTo(1 + 2 * SPECIAL.blast.radius);
+  expect(1000 - ant.hitPoints).toBeCloseTo(SNOWBERRIES.damage * (1 + 2 * SPECIAL.blast.power));
+  expect(state.drops).toHaveLength(0);
 });
