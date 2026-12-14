@@ -462,6 +462,7 @@ function keepPace(state: GameState, pearl: Pearl): void {
     pearl.speedX = speed.x;
     pearl.speedY = speed.y;
   }
+  toLastPlants(state, pearl);
   const now = Math.max(Math.hypot(pearl.speedX, pearl.speedY), 1);
   const next =
     now > pearl.cruise
@@ -472,6 +473,28 @@ function keepPace(state: GameState, pearl: Pearl): void {
   const steep = now > pearl.cruise * 0.7 ? steepened(speed) : speed;
   pearl.speedX = steep.x;
   pearl.speedY = steep.y;
+}
+
+/** The last plants of a picture pull a pearl that flies up: it turns a little to the nearest one. */
+function toLastPlants(state: GameState, pearl: Pearl): void {
+  const { few, turn } = PEARL.ball.last;
+  if (pearl.speedY <= 0 || state.attacks.pearl.phase !== "playing") return;
+  const plants = tilesOf(state).filter(isBreakable);
+  if (plants.length > few) return;
+  const farTo = ({ x, y }: Point) => Math.hypot(x - pearl.x, y - pearl.y);
+  const nearest = plants
+    .filter(({ y }) => y > pearl.y)
+    .toSorted((one, other) => farTo(one) - farTo(other))[0];
+  if (nearest === undefined) return;
+  const way = { x: nearest.x - pearl.x, y: nearest.y - pearl.y };
+  const aside = Math.atan2(
+    pearl.speedX * way.y - pearl.speedY * way.x,
+    pearl.speedX * way.x + pearl.speedY * way.y,
+  );
+  const most = turn * TICK_SECONDS;
+  const speed = turned(speedOf(pearl), clamp(aside, -most, most));
+  pearl.speedX = speed.x;
+  pearl.speedY = speed.y;
 }
 
 /** Moves a pearl for one tick. On its leaf, it sways with it. */

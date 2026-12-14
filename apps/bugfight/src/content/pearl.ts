@@ -77,7 +77,7 @@ const PICTURES: readonly PearlPicture[] = [
   {
     name: "carpet",
     seconds: 25,
-    rows: ["...ddddddddd...", "..ddddddddddd..", "...ddd.d.ddd...", "....d.....d...."],
+    rows: ["....ddddddd....", "...ddddddddd...", "...dd.ddd.dd...", "....d.....d...."],
     pads: [],
     rings: [],
     midges: [],
@@ -87,8 +87,8 @@ const PICTURES: readonly PearlPicture[] = [
   },
   {
     name: "lotus",
-    seconds: 26,
-    rows: ["..d.b..b..b.d..", "...b..b.b..b...", "..d..b...b..d..", "......ddd......"],
+    seconds: 27,
+    rows: ["..d.b..b..b.d..", "...b..b.b..b...", "..d..b...b..d..", ".......d......."],
     pads: [
       { x: -330, y: 62, reach: 210, seconds: 6.4, phase: 0 },
       { x: 330, y: 62, reach: 210, seconds: 6.4, phase: 0.5 },
@@ -103,11 +103,11 @@ const PICTURES: readonly PearlPicture[] = [
     name: "snails",
     seconds: 27,
     rows: [
-      "s.ddddd.jddddd.",
+      "s.dddd..j.ddd..",
       "...............",
-      ".dddddj.ddddd.s",
+      "..ddd.j..dddd.s",
       "...............",
-      "s.dddd.j.dddd..",
+      "s..ddd...jddd..",
     ],
     pads: [],
     rings: [],
@@ -121,7 +121,7 @@ const PICTURES: readonly PearlPicture[] = [
   },
   {
     name: "lily",
-    seconds: 32,
+    seconds: 34,
     rows: [],
     pads: [],
     rings: [
@@ -162,7 +162,7 @@ export const PEARL = {
   ball: {
     radius: 26,
     /** Its speed at the start, and how much faster it gets: each second, and at each touch of Seven. */
-    start: 400,
+    start: 430,
     perSecond: 7,
     perTouch: 9,
     /** With a new picture, it keeps this part of its speed, but not less than at the start. */
@@ -171,6 +171,11 @@ export const PEARL = {
     steep: 0.32,
     /** After so many bounces with no plant and no Seven, it turns by chance: no endless way. */
     endless: 9,
+    /**
+     * The last plants pull the pearl a little: with at most `few` plants left, a pearl that flies up turns to the
+     * nearest one, so fast (radians per second). Nobody likes the hunt for the last one.
+     */
+    last: { few: 4, turn: 1.1 },
     /** A speed that is too high or too low goes back to its own one so fast. */
     relax: { down: 420, up: 260 },
   },
