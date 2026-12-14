@@ -24,6 +24,7 @@ import type { EggThiefGroup } from "./egg-thieves.ts";
 import type { FloodGroup } from "./flood.ts";
 import type { FruitflyGroup, GreenbottleGroup, HouseflyGroup } from "./flies.ts";
 import type { DamselflyGroup, MayflyGroup } from "./dancers.ts";
+import type { CellarSpiderGroup, MillipedeGroup } from "./longlegs.ts";
 import type { StriderGroup, WhirligigGroup } from "./swimmers.ts";
 import type { SceneName } from "./scenes.ts";
 import type { PuffballGroup } from "./puffballs.ts";
@@ -162,6 +163,9 @@ export type Wave = {
   /** The dancers of the pond (see `content/dancers.ts`): damselflies, and the columns of the mayflies. */
   damselflies?: DamselflyGroup;
   mayflies?: MayflyGroup;
+  /** The cellar spiders and the millipedes (see `content/longlegs.ts`). */
+  cellarSpiders?: CellarSpiderGroup;
+  millipedes?: MillipedeGroup;
   weavers?: WeaverGroup;
   /** The wasp spiders: webs as the ones of the orb weavers. */
   argiopes?: WeaverGroup;
@@ -286,6 +290,8 @@ export const GROUP_OF = {
   strider: "striders",
   damselfly: "damselflies",
   mayfly: "mayflies",
+  cellarspider: "cellarSpiders",
+  millipede: "millipedes",
   weaver: "weavers",
   argiope: "argiopes",
   mother: "mothers",
@@ -623,6 +629,8 @@ export const ENEMY_CHOICES = [
   "striders",
   "damselflies",
   "mayflies",
+  "cellarspiders",
+  "millipedes",
   "all",
 ] as const;
 
@@ -669,6 +677,8 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   striders: ["strider"],
   damselflies: ["damselfly"],
   mayflies: ["mayfly"],
+  cellarspiders: ["cellarspider"],
+  millipedes: ["millipede"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -800,6 +810,10 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   damselflies: { damselflies: { count: 4, top: 360 } },
   // 36 mayflies in 6 columns. The first hit takes only their skin.
   mayflies: { mayflies: { count: 36, top: 370 } },
+  // 5 cellar spiders. A hit makes one whirl: the stones fly off, then it is dizzy.
+  cellarspiders: { cellarSpiders: { count: 5, top: 320 } },
+  // 3 millipedes of 20 segments: slow walls that catch the stones.
+  millipedes: { millipedes: { count: 3, length: 20, top: 325 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its

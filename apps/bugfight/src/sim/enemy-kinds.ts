@@ -303,6 +303,25 @@ import {
   wakeScorpion,
 } from "./waterscorpions.ts";
 import { DIVING_BEETLE, WATER_SCORPION } from "../content/ambush.ts";
+import {
+  addCellarSpiders,
+  firstSilk,
+  moveCellarSpider,
+  spiderDamage,
+  startleSpider,
+  startSilk,
+  touchSpider,
+} from "./cellarspiders.ts";
+import {
+  addMillipedes,
+  firstMillipedes,
+  hurtMillipede,
+  isBroken,
+  isFlownOver,
+  millipedeDamage,
+  millipedeDied,
+  moveMillipede,
+} from "./millipedes.ts";
 import { clusterLine, eggclusterDied, isOnGround, moveEggcluster } from "./egg-clusters.ts";
 import { moveDanceMidge } from "./dance-midges.ts";
 import { addPearls, firstPearlAttack, movePearl, pearlsPlay, pushPearl } from "./pearl.ts";
@@ -643,6 +662,11 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    * this many. 0: a stone stops at its first hit, as usual.
    */
   flimsy: number;
+  /**
+   * True if a shot at this x flies over the enemy now, for example over the outer turns of a millipede that is rolled up.
+   * `null`: each shot that touches it hits it.
+   */
+  flownOver: ((enemy: EnemyOf<K>, x: number) => boolean) | null;
   /** A shell that takes a hit before the body. Returns true if it took the hit: then the body is not hurt. */
   shell:
     ((enemy: EnemyOf<K>, damage: number, events: SimEvent[], state: GameState) => boolean) | null;
@@ -717,6 +741,7 @@ const PLAIN = {
   push: null,
   solid: null,
   flimsy: 0,
+  flownOver: null,
   shell: null,
   onHurt: null,
   onDeath: null,
@@ -1281,6 +1306,37 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     shell: (fly, _damage, events, state) => moult(state, fly, events),
     // It falls straight down at its mark. The bot leaves the line only just before.
     inLine: fallLine,
+    botWeapon: () => "primary",
+  },
+  // The cellar spiders (see `cellarspiders.ts`). Their loops and their rope are in `silk-loops.ts`.
+  cellarspider: {
+    ...PLAIN,
+    add: addCellarSpiders,
+    move: moveCellarSpider,
+    startAttacks: startSilk,
+    push: touchSpider,
+    // A stone makes it whirl. A burst and a fire do not.
+    onHurt: (state, spider, _before, events) => {
+      startleSpider(state, spider, events);
+    },
+    damage: spiderDamage,
+    // High up on its thread, it is over Seven.
+    harmless: (spider) => spider.state === "lowering",
+    botIgnores: (spider) => spider.state === "whirling",
+    botWeapon: () => "primary",
+  },
+  // The millipedes (see `millipedes.ts`): each segment is an enemy, and the head moves them all.
+  millipede: {
+    ...PLAIN,
+    add: addMillipedes,
+    move: moveMillipede,
+    onHurt: hurtMillipede,
+    onDeath: millipedeDied,
+    fuseOver: isBroken,
+    flownOver: isFlownOver,
+    harmless: (segment) => segment.state === "bursting",
+    damage: millipedeDamage,
+    botIgnores: (segment) => segment.state === "bursting",
     botWeapon: () => "primary",
   },
   weaver: {
@@ -2329,6 +2385,8 @@ export function firstAttacks(): Attacks {
     strider: firstConcert(),
     damselfly: firstWheel(),
     mayfly: firstMayflies(),
+    cellarspider: firstSilk(),
+    millipede: firstMillipedes(),
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),
     raindrop: firstLightning(),

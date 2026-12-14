@@ -146,6 +146,8 @@ const ENGLISH = {
     striders: "Water Striders",
     damselflies: "Damselflies",
     mayflies: "Mayflies",
+    cellarspiders: "Cellar Spiders",
+    millipedes: "Millipedes",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -1473,6 +1475,8 @@ const ENGLISH = {
     strider: "Water Strider",
     damselfly: "Damselfly",
     mayfly: "Mayfly",
+    cellarspider: "Cellar Spider",
+    millipede: "Millipede",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
     mother: "Spider Mother",
@@ -1632,6 +1636,10 @@ const ENGLISH = {
       "It steps aside from your stone in a flash. But each stone costs it one of its two breaths: the blue shines on its back. When both are out, it hangs there and pants: now each hit counts double. Two of them draw a wheel in the air, then they dart down on both sides of it: the place between their lines is safe.",
     mayfly:
       "It lives for one evening, and it dances. Your first hit takes only its skin: the empty skin sinks slowly and catches your stones. Shoot past it, or tear it. When a mayfly raises its wings over you, it falls on the mark. The last ones wind together into a ball of light.",
+    cellarspider:
+      "Your first stone makes it whirl: the next stones fly off to the sides. Shoot at another one, and come back when its eyes are crossed: then each hit counts more. Its loops of silk close fast, so leave the ring in time. Two of them swing a thread as a skipping rope: slip through while it is high.",
+    millipede:
+      "It is slow, it eats old leaves, and it wants no fight. But its long body is a wall that catches your stones. Break a gap into it and shoot through, before the rest closes up. In danger, it rolls up and sprays its juice in three arms: turn with them, and aim at the middle, where its head is.",
     hornet:
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
@@ -1735,6 +1743,10 @@ const ENGLISH = {
     row: "Row",
     lift: "Lift its legs",
     crouch: "Duck",
+    whirl: "Whirl",
+    lasso: "Whirl the lasso",
+    rope: "Swing the rope",
+    stride: "Walk on stilts",
     winded: "Out of breath",
     bay: "Open the bay",
     lurk: "Lurk",
@@ -2544,6 +2556,8 @@ const GERMAN: Texts = {
     striders: "Wasserläufer",
     damselflies: "Prachtlibellen",
     mayflies: "Eintagsfliegen",
+    cellarspiders: "Zitterspinnen",
+    millipedes: "Tausendfüßer",
     all: "Alle",
   },
   figures: "Figuren",
@@ -3853,6 +3867,8 @@ const GERMAN: Texts = {
     strider: "Wasserläufer",
     damselfly: "Prachtlibelle",
     mayfly: "Eintagsfliege",
+    cellarspider: "Zitterspinne",
+    millipede: "Tausendfüßer",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
     mother: "Spinnenmutter",
@@ -4013,6 +4029,10 @@ const GERMAN: Texts = {
       "Sie weicht deinem Kern blitzschnell aus. Aber jeder Kern kostet sie einen von zwei Atemzügen: die blauen Lichter auf ihrem Rücken. Sind beide aus, hängt sie keuchend in der Luft, und jeder Treffer zählt doppelt. Zwei von ihnen zeichnen ein Rad in die Luft, dann schießen sie links und rechts davon herab: Zwischen ihren Bahnen bist du sicher.",
     mayfly:
       "Sie lebt einen Abend lang, und sie tanzt. Dein erster Treffer nimmt ihr nur die Haut: Die leere Hülle sinkt langsam und fängt deine Kerne ab. Schieß daran vorbei oder zerreiß sie. Stellt eine Eintagsfliege über dir die Flügel auf, stürzt sie auf die Markierung. Die letzten winden sich zu einer Lichtkugel zusammen.",
+    cellarspider:
+      "Dein erster Kern bringt sie zum Wirbeln: Die nächsten Kerne fliegen zur Seite weg. Schieß solange auf eine andere und komm zurück, wenn sie schielt: Dann zählt jeder Treffer mehr. Ihre Schlingen aus Seide ziehen sich schnell zu, also verlass den Ring rechtzeitig. Zwei von ihnen schwingen einen Faden als Springseil: Schlüpf durch, solange er oben ist.",
+    millipede:
+      "Er ist langsam, frisst altes Laub und will keinen Streit. Aber sein langer Körper ist eine Wand, die deine Kerne fängt. Brich eine Lücke hinein und schieß hindurch, bevor der Rest aufschließt. Bei Gefahr rollt er sich ein und sprüht seinen Saft in drei Armen: Dreh dich mit ihnen und ziel auf die Mitte, denn dort ist sein Kopf.",
     hornet:
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Lebenspunkte.",
     weaver:
@@ -4116,6 +4136,10 @@ const GERMAN: Texts = {
     row: "Rudern",
     lift: "Ausholen",
     crouch: "Lauern",
+    whirl: "Wirbeln",
+    lasso: "Lasso schwingen",
+    rope: "Seil schwingen",
+    stride: "Staksen",
     winded: "Außer Atem",
     bay: "Klappe öffnen",
     lurk: "Lauern",

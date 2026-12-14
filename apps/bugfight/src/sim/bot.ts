@@ -11,6 +11,7 @@ import { dodgeSwarms } from "./bot-flies.ts";
 import { dancerZones } from "./bot-dancers.ts";
 import { dodgeWave, swimmerZones } from "./bot-swimmers.ts";
 import { fightCaddis } from "./bot-caddis.ts";
+import { dodgeRope, loopZones } from "./bot-longlegs.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightDragonfly } from "./bot-dragonfly.ts";
 import { fightFlylord } from "./bot-flylord.ts";
@@ -252,6 +253,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const throughWave = dodgeWave(state);
     if (throughWave !== undefined) ({ x: wantX, y: wantY } = throughWave);
 
+    // The cellar spiders: through under their rope.
+    const underRope = dodgeRope(state, { x: wantX, y: wantY });
+    if (underRope !== undefined) ({ x: wantX, y: wantY } = underRope);
+
     // The stag beetle: out of the reach of his antlers, through the gaps of his waves, low under him.
     const fromStag = fightStag(state, { x: wantX, y: wantY });
     if (fromStag !== undefined) ({ x: wantX, y: wantY } = fromStag);
@@ -446,6 +451,8 @@ function stinkZones(state: GameState): Zone[] {
     ...swimmerZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
     // The lines of the damselflies after their wheel.
     ...dancerZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
+    // The loops of the cellar spiders.
+    ...loopZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
     // A young cloud still grows: the bot keeps away from its full size.
     ...state.clouds.map((cloud) => ({
       x: cloud.x,

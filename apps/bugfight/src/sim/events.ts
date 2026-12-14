@@ -580,6 +580,20 @@ export type SimEvent =
   | { type: "strider-tap"; x: number; y: number; hurts: boolean }
   /** Two rings cross: the water shoots up. */
   | { type: "spout"; x: number; y: number; size: number }
+  /** A cellar spider starts to whirl. Then a stone flies off its whirl to the side (`angle`, in radians). */
+  | { type: "whirl-start"; x: number; y: number }
+  | { type: "whirl-ping"; x: number; y: number; angle: number }
+  /** A cellar spider throws its loop of silk. The loop lands, then it closes. */
+  | { type: "loop-throw"; x: number; y: number }
+  | { type: "loop-land"; x: number; y: number }
+  | { type: "loop-shut"; x: number; y: number }
+  /** The skipping rope of two cellar spiders slaps on the floor, or it tears. */
+  | { type: "rope-slap"; x: number; y: number }
+  | { type: "rope-torn"; x: number; y: number }
+  /** A millipede rolls up, sprays its juice, or falls apart because its head is dead. */
+  | { type: "millipede-roll"; x: number; y: number }
+  | { type: "millipede-spray"; x: number; y: number }
+  | { type: "millipede-falls"; x: number; y: number }
   /** The pan of the popcorn rattles: a round of kernels comes. */
   | { type: "pan-rattle"; x: number; y: number }
   /** A kernel jumps out of the pan. */

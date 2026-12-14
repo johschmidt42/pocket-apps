@@ -149,6 +149,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "divingbeetle",
   "waterscorpion",
   "strider",
+  // The two kinds of the cellar with very long or many legs.
+  "cellarspider",
+  "millipede",
 ]);
 
 /** True if the enemy flies with wings: then the player hears it in the swarm. */

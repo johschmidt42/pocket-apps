@@ -1464,6 +1464,75 @@ const damselfly = (
   </>
 );
 
+/** The cellar spider from above: eight long thin legs with dark knees around a tiny pale body. */
+const cellarspider = (
+  <>
+    {both(
+      <>
+        {limb("M18 15 L10.5 8 L13 1.5", "#cdb48c", 1.3)}
+        {limb("M17 17 L7 12 L1.8 6", "#cdb48c", 1.3)}
+        {limb("M17 20 L6.5 24 L1.8 31.5", "#cdb48c", 1.3)}
+        {limb("M18 22 L11 30 L12.5 38.5", "#cdb48c", 1.3)}
+        <circle cx="10.5" cy="8" r="1.6" fill="#3a2430" />
+        <circle cx="7" cy="12" r="1.6" fill="#3a2430" />
+        <circle cx="6.5" cy="24" r="1.6" fill="#3a2430" />
+        <circle cx="11" cy="30" r="1.6" fill="#3a2430" />
+      </>,
+    )}
+    <ellipse
+      cx="20"
+      cy="24.5"
+      rx="4.2"
+      ry="6.6"
+      fill="#c8b596"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    <path d="M18.4 22.5 H21.6 M18.6 26 H21.4" stroke="#7d6450" strokeWidth="1.3" />
+    <circle cx="20" cy="15.5" r="5" fill="#d9c7a6" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(<>{eye(17.4, 13.8, 2.7)}</>)}
+  </>
+);
+
+/** The millipede from above, rolled up: round black beads with pale rings, its small legs at the rim, its head inside. */
+const millipede = (
+  <>
+    <circle
+      cx="20"
+      cy="20"
+      r="15.4"
+      fill="none"
+      stroke="#f4e3c2"
+      strokeWidth="6"
+      strokeDasharray="1.2 2.1"
+    />
+    <path
+      d="M31 35 C38 30 38.5 14 29.5 7.5 C19 0 4.5 7 4.8 20.5 C5 31 16 36.5 24 32.5 C31.5 28.5 31 18 24 15.5"
+      fill="none"
+      stroke={OUTLINE}
+      strokeWidth="9.4"
+      strokeLinecap="round"
+    />
+    <path
+      d="M31 35 C38 30 38.5 14 29.5 7.5 C19 0 4.5 7 4.8 20.5 C5 31 16 36.5 24 32.5 C31.5 28.5 31 18 24 15.5"
+      fill="none"
+      stroke="#57447a"
+      strokeWidth="6.6"
+      strokeLinecap="round"
+    />
+    <path
+      d="M31 35 C38 30 38.5 14 29.5 7.5 C19 0 4.5 7 4.8 20.5 C5 31 16 36.5 24 32.5 C31.5 28.5 31 18 24 15.5"
+      fill="none"
+      stroke="#f0dcae"
+      strokeWidth="6.6"
+      strokeDasharray="1.5 4.2"
+    />
+    <circle cx="20" cy="18" r="6.4" fill="#3b2c4d" stroke={OUTLINE} strokeWidth="1.6" />
+    {eye(17.4, 17.4, 2.6)}
+    {eye(22.4, 16.4, 2.6)}
+  </>
+);
+
 /** The mayfly from above: large pale wings and three long threads at its tail. */
 const mayfly = (
   <>
@@ -1539,6 +1608,8 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   striders: strider,
   damselflies: damselfly,
   mayflies: mayfly,
+  cellarspiders: cellarspider,
+  millipedes: millipede,
   all,
 };
 

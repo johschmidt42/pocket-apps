@@ -20,6 +20,8 @@ import { createWhirligigsView } from "./whirligigs-view.ts";
 import { createStridersView } from "./striders-view.ts";
 import { createDamselflyMarksView } from "./damselfly-marks-view.ts";
 import { createMayfliesView } from "./mayflies-view.ts";
+import { createCellarSpidersView } from "./cellarspiders-view.ts";
+import { createMillipedesView } from "./millipedes-view.ts";
 import { createBurnsView } from "./burns-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
 import { createEffects } from "./effects.ts";
@@ -250,6 +252,7 @@ const SCENE_ORDER = [
   "striderWater",
   "damselflyMarks",
   "mayflyWater",
+  "cellarSpiderFloor",
   "resin",
   "leapMark",
   "bossMarks",
@@ -261,6 +264,7 @@ const SCENE_ORDER = [
   "harvestmanMarks",
   "flylordMarks",
   "dragonflyMarks",
+  "millipedes",
   "enemies",
   "fruitflies",
   "whirligigs",
@@ -285,6 +289,7 @@ const SCENE_ORDER = [
   "pearlOver",
   "striderSpouts",
   "mayflies",
+  "cellarSpiderSilk",
   "shells",
   "drops",
   "pods",
@@ -356,6 +361,7 @@ const UPDATE_ORDER = allLayers([
   "striderWater",
   "damselflyMarks",
   "mayflyWater",
+  "cellarSpiderFloor",
   "resin",
   "leapMark",
   "bossMarks",
@@ -367,6 +373,7 @@ const UPDATE_ORDER = allLayers([
   "harvestmanMarks",
   "flylordMarks",
   "dragonflyMarks",
+  "millipedes",
   "enemies",
   "fruitflies",
   "whirligigs",
@@ -390,6 +397,7 @@ const UPDATE_ORDER = allLayers([
   "pearlOver",
   "striderSpouts",
   "mayflies",
+  "cellarSpiderSilk",
   "shells",
   "drops",
   "pods",
@@ -443,6 +451,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const striders = createStridersView();
   const damselflyMarks = createDamselflyMarksView();
   const mayflies = createMayfliesView();
+  const cellarSpiders = createCellarSpidersView();
+  const millipedes = createMillipedesView();
   const stink = createStinkView();
   const webs = createWebView();
   const threads = createThreadsView();
@@ -676,6 +686,34 @@ function createView(container: HTMLElement, scene: SceneName): View {
       dispose: () => {
         // Nothing: see the mayflies.
       },
+    },
+    // The silk of the cellar spiders. It moves their webs on the floor too.
+    cellarSpiderSilk: {
+      object: cellarSpiders.object,
+      update: (state, moment) => {
+        cellarSpiders.update(state, moment.alpha, moment.seconds);
+      },
+      reset: cellarSpiders.reset,
+      dispose: cellarSpiders.dispose,
+    },
+    cellarSpiderFloor: {
+      object: cellarSpiders.floor,
+      update: () => {
+        // Nothing: see the silk of the cellar spiders.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the silk of the cellar spiders.
+      },
+    },
+    // The millipedes: their beads and their legs.
+    millipedes: {
+      object: millipedes.object,
+      update: (state, moment) => {
+        millipedes.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: millipedes.reset,
+      dispose: millipedes.dispose,
     },
     // The rings, the foam and the marks of the water striders. It moves their spouts too.
     striderWater: {
