@@ -215,10 +215,21 @@ export function litOf({ phase, ticks, strike, path }: StormBolt): number {
   return Math.min(Math.floor((ticks * TICK_SECONDS) / strike.step) + 1, path.length);
 }
 
+/**
+ * The number of the cattails that a lightning reached. It takes all of its way at once. Only the finale starts in the middle
+ * and runs out from cattail to cattail.
+ */
+export function reachedOf({ phase, ticks, strike, path }: StormBolt): number {
+  if (phase !== "bolt" || strike.way.kind !== "tree") return path.length;
+  return Math.min(Math.floor((ticks * TICK_SECONDS) / STORM.runSeconds) + 1, path.length);
+}
+
 /** True if a circle at this place is on the way of a lightning. */
-export function onBolt({ places, links }: StormBolt, at: Point, radius: number): boolean {
+export function onBolt(bolt: StormBolt, at: Point, radius: number): boolean {
+  const reached = reachedOf(bolt);
+  const places = bolt.places.slice(0, reached);
   return (
-    links.some(({ from, to }) => {
+    bolt.links.some(({ from, to }) => {
       const one = places[from];
       const other = places[to];
       return (
@@ -311,6 +322,7 @@ function moveBolt(state: GameState, bolt: StormBolt, events: SimEvent[]): void {
   if (bolt.phase === "fade") return;
   if (bolt.phase === "bolt") {
     burn(state, bolt, events);
+    if (strike.way.kind === "tree") burstRods(state, bolt.path.slice(0, reachedOf(bolt)), events);
     if (bolt.ticks >= ticksOf(strike.hold)) Object.assign(bolt, { phase: "fade", ticks: 0 });
     return;
   }
@@ -337,7 +349,7 @@ function moveBolt(state: GameState, bolt: StormBolt, events: SimEvent[]): void {
   if (bolt.places.length > 0 || finale)
     events.push({ type: "storm-strike", ...first, count: bolt.places.length, finale });
   burn(state, bolt, events);
-  if (finale) endStorm(state, events);
+  if (finale) state.attacks.cattail.finaleTicks = 0;
 }
 
 /** The lightning takes the clegs on its way: each one gives more pollen than the one before. */
@@ -354,7 +366,7 @@ function burn(state: GameState, bolt: StormBolt, events: SimEvent[]): void {
     bolt.hits += 1;
     const grains = Math.min(first + bolt.hits - 1, most, spareGrains(state));
     if (grains > 0) dropPollen(state, x, y, grains);
-    events.push({ type: "cleg-zapped", id, x, y, count: bolt.hits });
+    events.push({ type: "cleg-zapped", id, x, y, strike: bolt.id, count: bolt.hits });
   }
 }
 
@@ -366,14 +378,21 @@ function spareGrains(state: GameState): number {
   return Math.max(openGrains(state) - (toCome + living) * STORM.pollen.shot, STORM.pollen.shot);
 }
 
-/** The finale burns all cattails: their fluff flies over the pond. */
-function endStorm(state: GameState, events: SimEvent[]): void {
-  state.attacks.cattail.finaleTicks = 0;
-  for (const { id, x, y } of state.enemies.filter(isCattail)) {
+/** The finale burns the cattails that it reaches: their fluff flies over the pond. */
+function burstRods(state: GameState, path: number[], events: SimEvent[]): void {
+  const reached = new Set(path);
+  const gone = state.enemies.filter((enemy) => isCattail(enemy) && reached.has(enemy.id));
+  if (gone.length === 0) return;
+  for (const { id, x, y } of gone) {
     events.push({ type: "enemy-died", id, kind: "cattail", x, y });
-    events.push({ type: "cattail-burst", x, y });
   }
-  state.enemies = state.enemies.filter((enemy) => !isCattail(enemy));
+  state.enemies = state.enemies.filter((enemy) => !gone.includes(enemy));
+}
+
+/** True after the last lightning ran over the field: the cattails that it did not reach go down. */
+function isFinaleOver(state: GameState): boolean {
+  const { finaleTicks, bolts } = state.attacks.cattail;
+  return finaleTicks !== null && bolts.every(({ phase }) => phase === "fade");
 }
 
 /** What is over: the old cattails go down, and the clegs fly away after the finale. */
@@ -381,7 +400,7 @@ function leaveStorm(state: GameState, { plants }: StormGroup): void {
   const now = stormSeconds(state);
   for (const enemy of state.enemies) {
     if (!isCattail(enemy) || enemy.state !== "standing") continue;
-    if (now < (plants[enemy.group]?.until ?? Infinity)) continue;
+    if (now < (plants[enemy.group]?.until ?? Infinity) && !isFinaleOver(state)) continue;
     enemy.state = "sinking";
     enemy.stateTicks = 0;
   }
@@ -430,7 +449,7 @@ function addPlants(
 
 /** Moves a cattail for one tick: it comes up, it goes down, and the cattails of a ring come nearer to each other. */
 export function moveCattail(
-  state: GameState,
+  _state: GameState,
   rod: Cattail,
   { plants }: StormGroup,
   events: SimEvent[],

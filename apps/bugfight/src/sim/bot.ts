@@ -13,6 +13,7 @@ import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightFlylord } from "./bot-flylord.ts";
 import { fightStag } from "./bot-stag.ts";
 import { createBottlePilot } from "./bot-bottles.ts";
+import { fightWeather } from "./bot-weather.ts";
 import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
 import { fightWaspQueen } from "./bot-waspqueen.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
@@ -306,6 +307,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       wantY = goal.y;
     }
     const emptying = hint === "empty";
+
+    // The frog and the thunderstorm of the pond: still while the frog looks, off the lines of the lightning.
+    const fromWeather = fightWeather(state);
+    if (fromWeather !== undefined) ({ x: wantX, y: wantY } = fromWeather);
 
     // The bottle run: along the best way between the things.
     const pilot = throughBottles(state);

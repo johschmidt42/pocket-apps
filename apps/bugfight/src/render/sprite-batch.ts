@@ -7,6 +7,8 @@ import {
   ShaderMaterial,
   Vector3,
   type Texture,
+  AdditiveBlending,
+  NormalBlending,
 } from "three";
 
 /**
@@ -100,6 +102,7 @@ export function createSpriteBatch({
   frames = 1,
   most,
   gloss = 0,
+  light = false,
 }: {
   name: string;
   sheet: Texture;
@@ -107,6 +110,8 @@ export function createSpriteBatch({
   most: number;
   /** The glint of lacquer on the pictures, from 0 to 1. */
   gloss?: number;
+  /** True for pictures of light: they make what is under them brighter. */
+  light?: boolean;
 }): SpriteBatch {
   // A square from -1 to 1. The size and the turn are in the matrix of each picture.
   const geometry = new PlaneGeometry(2, 2);
@@ -121,6 +126,7 @@ export function createSpriteBatch({
     fragmentShader: FRAGMENT,
     transparent: true,
     depthWrite: false,
+    blending: light ? AdditiveBlending : NormalBlending,
     uniforms: { sheet: { value: sheet }, frames: { value: frames }, gloss: { value: gloss } },
   });
   const object = new InstancedMesh(geometry, material, most);

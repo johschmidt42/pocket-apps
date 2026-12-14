@@ -473,10 +473,8 @@ export type SimEvent =
   | { type: "cattail-glow"; x: number; y: number; number: number }
   /** A lightning jumps along `count` cattails. `finale`: the last one, from the middle out over all of them. */
   | { type: "storm-strike"; x: number; y: number; count: number; finale: boolean }
-  /** A lightning took a cleg: its number on this lightning. */
-  | { type: "cleg-zapped"; id: number; x: number; y: number; count: number }
-  /** A cattail breaks: its fluff flies over the pond. */
-  | { type: "cattail-burst"; x: number; y: number }
+  /** A lightning (the number `strike`) took a cleg: `count` is the number of this cleg on it. */
+  | { type: "cleg-zapped"; id: number; x: number; y: number; strike: number; count: number }
   /** A gust blows over the pond, to the right (1) or to the left (-1). */
   | { type: "storm-gust"; side: 1 | -1 };
 

@@ -177,12 +177,11 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "midge-caught": "flySquashed",
   "midges-fly": "swarmForm",
   "nut-clink": "cuckooClink",
-  // The thunderstorm: the hum of the cattails, the crack of the lightning, the fluff, the gust.
+  // The thunderstorm: the hum of the cattails, the crack of the lightning, the gust.
   "cattails-rise": "leafHit",
   "cattail-glow": "lensHot",
   "storm-strike": "thunder",
   "cleg-zapped": "deathFirefly",
-  "cattail-burst": "fluff",
   "storm-gust": "windGust",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",
@@ -438,6 +437,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   bottle: "glassBreak",
   // A shot kernel pops (the same sound as its event "kernel-pop").
   kernel: "kernelPop",
+  // The head of a cattail bursts into fluff.
+  cattail: "fluff",
   lazyfly: "deathLazyfly",
   // A piece of bark that the stag beetle threw breaks.
   stagbranch: "branchBreak",

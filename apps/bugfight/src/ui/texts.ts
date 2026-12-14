@@ -1093,6 +1093,11 @@ const ENGLISH = {
     chaser: "Racing Wasp",
     lazyfly: "Lazy Fly",
     kernel: "Hot Kernel",
+    midge: "Midge",
+    waternut: "Water Caltrop",
+    pondfrog: "Pond Frog",
+    cattail: "Cattail",
+    cleg: "Cleg",
     carpenter: "Carpenter Ant",
     fireant: "Fire Ant",
     leafcutter: "Leafcutter Ant",
@@ -1220,6 +1225,15 @@ const ENGLISH = {
       "A small dark beetle with very long hind legs. It rolls a ball of earth and leaves backwards down to Seven. Push the ball back: it runs over the beetle. Without its ball, the beetle runs at Seven, and one or two stones stop it.",
     rollball:
       "A ball of earth and old leaves that the ball rollers roll. No weapon breaks it, but each hit pushes it away. Hit it left of its middle, and it also rolls to the right. A ball that rolls back runs over all beetles in its way.",
+    midge:
+      "A midge of the pond. It does not bite. It dances in a swarm over the water, and the swarm flies at the place of Seven. The frog likes it very much.",
+    waternut:
+      "The fruit of a water plant, with four hard horns. No stone breaks it, but each stone pushes it back. The frog does not like it at all: it sees stars.",
+    pondfrog:
+      "The giant of the pond. It sees only what moves. While its eyes are open, do not move: its tongue is faster than each wing. Stones do not interest it. Lead its tongue through a swarm of midges, and you get their pollen.",
+    cattail:
+      "It stands higher than all other things on the pond, so the lightning jumps from one to the next. First it glows. Some stones break it: its fluff flies, and the lightning must take another way.",
+    cleg: "A horsefly that flies without a sound. It bites most just before a thunderstorm. It turns slowly: lead it over the glowing lines, and the lightning takes it.",
     lazyfly:
       "A fly that ate too much cake. It sits on the food of the picnic and rubs its front legs. It does Seven no harm, and it is too slow for the fly swatter. Lead the shadow of the swatter over the flies: a squashed one gives more pollen than a shot one.",
     kernel:
@@ -1398,6 +1412,9 @@ const ENGLISH = {
     mend: "Mend",
     // The stag beetle.
     lick: "Lick sap",
+    look: "Look",
+    croak: "Croak",
+    drift: "Drift",
     notice: "Notice",
     rise: "March",
     open: "Open antlers",
@@ -1795,6 +1812,8 @@ const ENGLISH = {
     strike: "Strike!",
     swatter: "Get out of the shadow!",
     popcorn: "Shoot the hot kernels! Save the muffins!",
+    frog: "Don't move while it looks!",
+    storm: "Get off the glowing lines!",
     chain: "Chain reaction!",
     catch: "Catch the bubble: a sugar rush!",
     heart: "Catch the heart!",
@@ -1822,6 +1841,8 @@ const ENGLISH = {
     strike: "More pollen for each beetle in a row",
     swatter: "Lead it over the flies for more pollen",
     popcorn: "Chains and saved muffins give pollen",
+    frog: "Lure its tongue through the midges",
+    storm: "Lure the clegs into the lightning",
     chain: "Each kernel of a chain gives pollen",
     heart: "It gives you all your spots back",
   } satisfies Record<LessonHint, string>,
@@ -2958,6 +2979,11 @@ const GERMAN: Texts = {
     chaser: "Rennwespe",
     lazyfly: "Faule Fliege",
     kernel: "Heißes Maiskorn",
+    midge: "Zuckmücke",
+    waternut: "Wassernuss",
+    pondfrog: "Teichfrosch",
+    cattail: "Rohrkolben",
+    cleg: "Regenbremse",
     carpenter: "Rossameise",
     fireant: "Feuerameise",
     leafcutter: "Blattschneiderameise",
@@ -3085,6 +3111,15 @@ const GERMAN: Texts = {
       "Ein kleiner dunkler Käfer mit sehr langen Hinterbeinen. Er rollt rückwärts eine Kugel aus Erde und Laub auf Seven zu. Schieb die Kugel zurück: Sie rollt ihn um. Ohne Kugel rennt er auf Seven los. Ein oder zwei Kerne halten ihn auf.",
     rollball:
       "Eine Kugel aus Erde und altem Laub, die die Pillenwälzer rollen. Keine Waffe zerbricht sie, aber jeder Treffer schiebt sie weg. Triffst du sie links von der Mitte, rollt sie auch nach rechts. Eine Kugel, die zurückrollt, rollt alle Käfer auf ihrem Weg um.",
+    midge:
+      "Eine Zuckmücke vom Teich. Sie sticht nicht. Sie tanzt im Schwarm über dem Wasser, und der Schwarm fliegt auf Sevens Platz zu. Der Frosch mag sie sehr.",
+    waternut:
+      "Die Frucht einer Wasserpflanze mit vier harten Hörnern. Kein Stein knackt sie, aber jeder Stein schiebt sie zurück. Dem Frosch schmeckt sie gar nicht: Er sieht Sterne.",
+    pondfrog:
+      "Der Riese vom Teich. Er sieht nur, was sich bewegt. Solange seine Augen offen sind, beweg dich nicht: Seine Zunge ist schneller als jeder Flügel. Steine sind ihm egal. Lock seine Zunge durch einen Mückenschwarm, und du bekommst den Pollen.",
+    cattail:
+      "Er ragt höher als alles andere am Teich. Darum springt der Blitz von einem zum nächsten. Vorher leuchtet er. Ein paar Steine brechen ihn: Die Flocken fliegen, und der Blitz muss einen anderen Weg nehmen.",
+    cleg: "Eine Bremse, die lautlos fliegt. Kurz vor einem Gewitter sticht sie am meisten. Sie dreht nur langsam: Lock sie über die leuchtenden Linien, dann holt sie der Blitz.",
     lazyfly:
       "Eine Fliege, die zu viel Kuchen gegessen hat. Sie sitzt auf dem Essen und reibt sich die Vorderbeine. Sie tut Seven nichts, und für die Fliegenklatsche ist sie zu langsam. Lock den Schatten der Klatsche über die Fliegen: Eine erwischte gibt mehr Pollen als eine abgeschossene.",
     kernel:
@@ -3263,6 +3298,9 @@ const GERMAN: Texts = {
     mend: "Flicken",
     hit: "Treffer",
     lick: "Saft lecken",
+    look: "Schauen",
+    croak: "Quaken",
+    drift: "Treiben",
     notice: "Bemerken",
     rise: "Marschieren",
     open: "Geweih öffnen",
@@ -3620,6 +3658,8 @@ const GERMAN: Texts = {
     strike: "Strike!",
     swatter: "Raus aus dem Schatten!",
     popcorn: "Schieß die heißen Körner ab! Rette die Muffins!",
+    frog: "Nicht bewegen, solange er schaut!",
+    storm: "Weg von den leuchtenden Linien!",
     chain: "Kettenreaktion!",
   },
   lessonKeys: {
@@ -3645,6 +3685,8 @@ const GERMAN: Texts = {
     strike: "Mehr Pollen für jeden Käfer in Folge",
     swatter: "Lock sie über die Fliegen: mehr Pollen",
     popcorn: "Ketten und heile Muffins geben Pollen",
+    frog: "Lock seine Zunge durch die Mücken",
+    storm: "Lock die Bremsen in den Blitz",
     chain: "Jedes Korn einer Kette gibt Pollen",
     heart: "Es gibt dir alle Lebenspunkte zurück",
   },

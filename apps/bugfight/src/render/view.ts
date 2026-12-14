@@ -75,6 +75,8 @@ import { createPopcornView } from "./popcorn-view.ts";
 import { createWaterView } from "./water-view.ts";
 import { createDriftLeavesView } from "./drift-leaves-view.ts";
 import { createAmbushView } from "./ambush-view.ts";
+import { createFrogView } from "./frog-view.ts";
+import { createStormView } from "./storm-view.ts";
 import { createSwatterView } from "./swatter-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
@@ -225,6 +227,8 @@ const SCENE_ORDER = [
   "rollers",
   "bottles",
   "swatter",
+  "frog",
+  "storm",
   "popcorn",
   "water",
   "driftLeaves",
@@ -254,6 +258,8 @@ const SCENE_ORDER = [
   "jets",
   "carriedEggs",
   "swatterOver",
+  "frogOver",
+  "stormOver",
   "popcornOver",
   "striderSpouts",
   "shells",
@@ -313,6 +319,8 @@ const UPDATE_ORDER = allLayers([
   "rollers",
   "bottles",
   "swatter",
+  "frog",
+  "storm",
   "popcorn",
   "water",
   "driftLeaves",
@@ -342,6 +350,8 @@ const UPDATE_ORDER = allLayers([
   "jets",
   "carriedEggs",
   "swatterOver",
+  "frogOver",
+  "stormOver",
   "popcornOver",
   "striderSpouts",
   "shells",
@@ -425,6 +435,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const rollers = createRollersView();
   const bottles = createBottlesView();
   const swatter = createSwatterView();
+  const frog = createFrogView();
+  const storm = createStormView();
   const popcorn = createPopcornView();
   const water = createWaterView();
   const driftLeaves = createDriftLeavesView();
@@ -787,6 +799,44 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: rollers.reset,
       dispose: rollers.dispose,
+    },
+    // The frog of the pond on its lily pads, and its gaze. It moves its tongue too.
+    frog: {
+      object: frog.floor,
+      update: (state, moment) => {
+        frog.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: frog.reset,
+      dispose: frog.dispose,
+    },
+    frogOver: {
+      object: frog.over,
+      update: () => {
+        // Nothing: see the frog.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the frog.
+      },
+    },
+    // The glowing cattails of the thunderstorm. It moves the lightning, the fluff and the rain too.
+    storm: {
+      object: storm.floor,
+      update: (state, moment) => {
+        storm.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: storm.reset,
+      dispose: storm.dispose,
+    },
+    stormOver: {
+      object: storm.over,
+      update: () => {
+        // Nothing: see the storm.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the storm.
+      },
     },
     // The food of the lazy flies, and the marks of the fly swatter. It moves the swatter and its shadow too.
     swatter: {

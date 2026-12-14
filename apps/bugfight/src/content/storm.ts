@@ -247,7 +247,7 @@ export const STORM = {
     chain(54.6, 7, "seven", 0.85),
     chain(55, 7, "away", 0.85, 0.9),
     // The finale.
-    { at: 60.4, way: { kind: "tree" }, step: 0.09, charge: 1.7, hold: 0.6 },
+    { at: 60.4, way: { kind: "tree" }, step: 0.09, charge: 1.7, hold: 1 },
   ] satisfies StormStrike[],
   clegs: [
     { at: 1.1, side: -1, y: 205, count: 5, way: "line" },
@@ -284,6 +284,8 @@ export const STORM = {
   rod: 46,
   /** A cleg on its way: the lightning reaches a little more of it than of Seven. */
   sticky: 18,
+  /** The finale reaches one more cattail after each of these times. */
+  runSeconds: 0.035,
   /** The light of a lightning fades in this time. */
   fadeSeconds: 0.4,
   /** A cattail comes up in this time, and it goes down in this time. Rings show its place `rings` seconds before. */
