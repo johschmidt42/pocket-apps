@@ -1,6 +1,6 @@
 import { lessonHint } from "./lesson.ts";
 import { bodyOf, MORTAR, STINK } from "../content/enemies.ts";
-import { CHESTNUT_ROCKET, type WeaponName } from "../content/weapons.ts";
+import { CHESTNUT_ROCKET, SEED_SHOOTER, type WeaponName } from "../content/weapons.ts";
 import { isArmored } from "./earwigs.ts";
 import { botIgnores, botKeepOf, lineOf, simOf } from "./enemy-kinds.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -8,6 +8,7 @@ import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
 import { fightCentipede } from "./bot-centipede.ts";
 import { fightStag } from "./bot-stag.ts";
+import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
@@ -121,7 +122,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // A female of the fireflies is open only for a short time: she comes first then.
     const callers = all.filter((enemy) => enemy.kind === "glowworm");
     const balls = ballToPush(state, all);
-    const targets = [spiders, robbers, callers, balls].find((some) => some.length > 0) ?? all;
+    const kernels = kernelToShoot(state);
+    const targets =
+      [spiders, robbers, callers, balls, kernels].find((some) => some.length > 0) ?? all;
     // It guards the eggs of the ladybugs from a lower place.
     const height = eggsOf(state).length > 0 ? EGG_HEIGHT : HEIGHT;
     let wantX = player.x;
@@ -129,10 +132,11 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     let nearest = Infinity;
     let target: Enemy | undefined;
     for (const enemy of targets) {
-      const distance = Math.abs(enemy.x - player.x);
+      const x = enemy.kind === "kernel" ? meetX(enemy, player.y, SEED_SHOOTER.speed) : enemy.x;
+      const distance = Math.abs(x - player.x);
       if (distance < nearest) {
         nearest = distance;
-        wantX = enemy.x;
+        wantX = x;
         target = enemy;
       }
       // An enemy on its way in comes near: go down, out of its way.
@@ -231,6 +235,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The giant centipede: out of its ring, off its way and its body, under its head.
     const fromCentipede = fightCentipede(state);
     if (fromCentipede !== undefined) ({ x: wantX, y: wantY } = fromCentipede);
+
+    // The fly swatter: out of its mark, and before it with the shadow to the flies.
+    const fromSwatter = fightSwatter(state);
+    if (fromSwatter !== undefined) ({ x: wantX, y: wantY } = fromSwatter);
 
     // An earwig that crawls along its edge to the bot: go away from the edge, to the field.
     // An earwig that snaps or sweeps: get out of its line, down if there is room. When it passes over the bot,

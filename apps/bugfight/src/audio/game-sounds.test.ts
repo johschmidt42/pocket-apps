@@ -310,7 +310,7 @@ describe("the sounds of the game", () => {
   it("hears the wings of an ant, not of a caterpillar", () => {
     expect(hasWings("ant")).toBe(true);
     expect(hasWings("caterpillar")).toBe(false);
-    for (const kind of ["raft", "puffball", "thief", "roller", "rollball"] as const)
+    for (const kind of ["raft", "puffball", "thief", "roller", "rollball", "kernel"] as const)
       expect(hasWings(kind)).toBe(false);
   });
 

@@ -25,11 +25,14 @@ import {
   lessonOf,
   progressBefore,
   progressOfAll,
+  HAZARDS,
+  type Hazard,
   LEVEL_IDS,
   type LevelId,
   type PartId,
   shownLevel,
   workshopsBefore,
+  waveOfHazard,
   wavesOfLevel,
   type CampaignLevel,
 } from "../content/campaign.ts";
@@ -416,6 +419,8 @@ export type GameOptions = {
   enemies?: EnemyChoice;
   /** A boss fight at the start, in place of the enemies. */
   boss?: BossChoice;
+  /** A hazard of the campaign in each game of the free play, in place of its round (`?hazard=popcorn`): for tests. */
+  hazard?: Exclude<Hazard, "rain">;
   /**
    * The campaign starts at this level: all levels before it count as won. "all": all levels are won. For tests of a
    * later level.
@@ -547,6 +552,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * Reads the options from the address:
  * - `?debug`, `?hit`, `?bot`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?pollen=60`, `?flow=journey`.
  * - `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`).
+ * - `?hazard=popcorn` (or another name in `HAZARDS`, not the rain): the free play plays this hazard of the campaign.
  * - `?scene=pond` (or another name in `SCENES`), `?form=fungus` (or another name in `SCENE_FORMS`).
  * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?campaign=all`: all levels are won.
  * - `?log`: a log of the play. It is the only option with which the game still saves (`savesWith()`).
@@ -576,6 +582,8 @@ export function readOptions(search: string): GameOptions {
   if (enemies !== null && isOneOf(ENEMY_CHOICES, enemies)) options.enemies = enemies;
   const boss = query.get("boss");
   if (boss !== null && isOneOf(BOSS_CHOICES, boss)) options.boss = boss;
+  const hazard = query.get("hazard");
+  if (hazard !== null && hazard !== "rain" && isOneOf(HAZARDS, hazard)) options.hazard = hazard;
   const campaign = query.get("campaign");
   if (campaign === "all" || (campaign !== null && isOneOf(LEVEL_IDS, campaign)))
     options.campaign = campaign;
@@ -742,6 +750,7 @@ export function createGame(
   /** The waves of a game: the waves of the level of the campaign, or the round of the setup with its dice rolled. */
   const wavesOfGame = (): Wave[] => {
     if (mode === "campaign" && level !== null) return wavesOfLevel(level);
+    if (options.hazard !== undefined) return [waveOfHazard(options.hazard)];
     // The dice of the random waves: each game rolls them again, with its own seed.
     const dice = { seed: games * 7919 };
     rolled = rollRound(round, () => random(dice));

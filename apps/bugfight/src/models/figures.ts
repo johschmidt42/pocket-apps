@@ -15,6 +15,8 @@ import { puffball } from "./puffball.ts";
 import { thief } from "./thief.ts";
 import { roller } from "./roller.ts";
 import { rollBall } from "./rollball.ts";
+import { lazyfly } from "./lazyfly.ts";
+import { kernel } from "./kernel.ts";
 import { seedCracker } from "./seedcracker.ts";
 import { bigSeed } from "./bigseed.ts";
 import { giantCutter } from "./giantcutter.ts";
@@ -80,6 +82,8 @@ export const FIGURES: Figure[] = [
   thief,
   roller,
   rollBall,
+  lazyfly,
+  kernel,
   carpenter,
   fireant,
   leafcutter,

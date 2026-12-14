@@ -120,6 +120,7 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "raft",
   "puffball",
   "thief",
+  "kernel",
 ]);
 
 /** True if the enemy flies with wings: then the player hears it in the swarm. */

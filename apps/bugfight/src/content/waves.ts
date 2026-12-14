@@ -20,6 +20,8 @@ import type { EggThiefGroup } from "./egg-thieves.ts";
 import type { FloodGroup } from "./flood.ts";
 import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
+import type { PopcornGroup } from "./popcorn.ts";
+import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
@@ -145,6 +147,10 @@ export type Wave = {
   eggThieves?: EggThiefGroup;
   /** The ball rollers: only in their hazard level of chapter 2 (see `content/campaign.ts`). */
   rollers?: RollerGroup;
+  /** The fly swatter and the lazy flies: only in their hazard level of chapter 3 (see `content/campaign.ts`). */
+  swatter?: SwatterGroup;
+  /** The popcorn: only in its hazard level of chapter 3 (see `content/campaign.ts`). */
+  popcorn?: PopcornGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -194,6 +200,8 @@ export const GROUP_OF = {
   thief: "eggThieves",
   roller: "rollers",
   rollball: "rollers",
+  lazyfly: "swatter",
+  kernel: "popcorn",
   seedcracker: "seedCracker",
   bigseed: "bigSeeds",
   giantcutter: "giantCutter",

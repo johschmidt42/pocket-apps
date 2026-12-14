@@ -5,6 +5,8 @@ import { thiefPart } from "./egg-thieves.ts";
 import { honeyPart } from "./honey.ts";
 import { puffPart } from "./puffballs.ts";
 import { rollPart } from "./rollers.ts";
+import { popcornPart } from "./popcorn.ts";
+import { swatterPart } from "./swatter.ts";
 import { isLessonOver, lessonPart } from "./lesson.ts";
 import { createEnemies } from "./enemies.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
@@ -54,6 +56,8 @@ export function roundProgress(state: GameState): number {
   if (state.wave.puffballs !== undefined) return (number - 1 + puffPart(state)) / count;
   if (state.wave.eggThieves !== undefined) return (number - 1 + thiefPart(state)) / count;
   if (state.wave.rollers !== undefined) return (number - 1 + rollPart(state)) / count;
+  if (state.wave.swatter !== undefined) return (number - 1 + swatterPart(state)) / count;
+  if (state.wave.popcorn !== undefined) return (number - 1 + popcornPart(state)) / count;
   if (breakTicks > 0) return number / count;
   // The big clods of a crumbling roof come and go: they do not count.
   const living = state.enemies.filter((enemy) => enemy.kind !== "clod").length;

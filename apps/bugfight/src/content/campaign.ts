@@ -19,6 +19,8 @@ import { EGG_THIEVES } from "./egg-thieves.ts";
 import { FLOOD } from "./flood.ts";
 import { PUFFBALLS } from "./puffballs.ts";
 import { ROLLERS } from "./rollers.ts";
+import { POPCORN } from "./popcorn.ts";
+import { SWATTER } from "./swatter.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
 import {
@@ -92,8 +94,10 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * its last swarm is gone (`NUPTIAL` in `content/enemies.ts`), the honey chamber, which lasts until its last pass of
  * honeypot ants is gone (`HONEY`), the flood, which lasts until its last raft is gone (`FLOOD` in `content/flood.ts`),
  * the puffballs, which last until none is left (`PUFFBALLS` in `content/puffballs.ts`), the egg thieves, which last
- * until the saved eggs are open (`EGG_THIEVES` in `content/egg-thieves.ts`), and the ball rollers, which last until the
- * last beetle is gone (`ROLLERS` in `content/rollers.ts`).
+ * until the saved eggs are open (`EGG_THIEVES` in `content/egg-thieves.ts`), the ball rollers, which last until the
+ * last beetle is gone (`ROLLERS` in `content/rollers.ts`), the fly swatter, which lasts until its last stroke breaks it
+ * (`SWATTER` in `content/swatter.ts`), and the popcorn, which lasts until the last kernel is gone and the fresh muffins
+ * gave their pollen (`POPCORN` in `content/popcorn.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -103,6 +107,8 @@ export const HAZARDS = [
   "puffballs",
   "eggs",
   "rollers",
+  "swatter",
+  "popcorn",
 ] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
@@ -209,6 +215,8 @@ export type LessonStep =
  *   none is left. Or it is the egg thieves (`sim/egg-thieves.ts`): ground beetles steal the eggs of the ladybugs, and
  *   Seven brings them back. Each saved egg gives pollen at the end. Or it is the ball rollers (`sim/rollers.ts`):
  *   beetles roll balls of earth down, and Seven pushes the balls back over them. It ends when the last beetle is gone.
+ *   Or it is the fly swatter (`sim/swatter.ts`): its shadow follows Seven, and it squashes the flies under it. Or it is
+ *   the popcorn (`sim/popcorn.ts`): hot kernels fall to the muffins that Seven guards, and a shot one pops those near it.
  * - "boss": a boss fight. Only the boss has pollen: all of it falls when it bursts (`sim/pollen-budget.ts`).
  *   The player beats each boss only one time (`isClosed()`). Each boss drops a heart (`heartOf()`).
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
@@ -261,7 +269,7 @@ export type CampaignLevel = {
   | {
       id: LevelId;
       kind: "hazard";
-      hazard: "nuptial" | "honey" | "flood" | "puffballs" | "eggs" | "rollers";
+      hazard: Exclude<Hazard, "rain">;
       form?: SceneForm;
     }
   | {
@@ -1291,11 +1299,19 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
   }
 }
 
-/** The wave of a hazard level: its rain, its nuptial flight, its honeypot ants, its flood, its puffballs, its egg thieves or its ball rollers. */
+/** The wave of a hazard level: the rain lasts as long as its level says, each other hazard has its own wave. */
 function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
-  switch (level.hazard) {
-    case "rain":
-      return { rain: { seconds: level.seconds } };
+  return level.hazard === "rain"
+    ? { rain: { seconds: level.seconds } }
+    : waveOfHazard(level.hazard);
+}
+
+/**
+ * The wave of a hazard: its nuptial flight, its honeypot ants, its flood, its puffballs, its egg thieves, its ball
+ * rollers, its fly swatter or its popcorn. The free play takes it for `?hazard=` (`game.ts`).
+ */
+export function waveOfHazard(hazard: Exclude<Hazard, "rain">): Wave {
+  switch (hazard) {
     case "nuptial":
       return { nuptial: { swarms: NUPTIAL.swarms } };
     case "honey":
@@ -1308,6 +1324,10 @@ function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
       return { eggThieves: { thieves: EGG_THIEVES.thieves } };
     case "rollers":
       return { rollers: { balls: ROLLERS.balls, pins: ROLLERS.pins } };
+    case "swatter":
+      return { swatter: { swats: SWATTER.swats, flies: SWATTER.flies } };
+    case "popcorn":
+      return { popcorn: { kernels: POPCORN.kernels, rattles: POPCORN.rattles } };
   }
 }
 

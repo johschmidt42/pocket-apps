@@ -198,6 +198,21 @@ import {
   puffballsFly,
   puffBodyOf,
 } from "./puffballs.ts";
+import {
+  addKernels,
+  firstPopcornAttack,
+  kernelBodyOf,
+  kernelDied,
+  kernelsFly,
+  moveKernel,
+} from "./popcorn.ts";
+import {
+  addFlies,
+  firstSwatterAttack,
+  lazyFlyDied,
+  moveLazyFly,
+  swatterSwings,
+} from "./swatter.ts";
 import { addRafts, firstFloodAttack, floodFlows, moveRaft, raftDied } from "./flood.ts";
 import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
 import {
@@ -1212,6 +1227,33 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: (ball) => (isBallComing(ball) ? rollBodyOf(ball.size).radius + 65 : null),
     botWeapon: () => "own",
   },
+  // A lazy fly of the picnic (see `swatter.ts`). Its kind brings the whole level: the flies and the strokes of the fly
+  // swatter. It does Seven no harm: only the swatter does.
+  lazyfly: {
+    ...PLAIN,
+    add: addFlies,
+    move: moveLazyFly,
+    startAttacks: swatterSwings,
+    onDeath: lazyFlyDied,
+    harmless: () => true,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // A hot kernel of corn (see `popcorn.ts`). Its kind brings the whole level: the kernels, their bursts and the muffins.
+  kernel: {
+    ...PLAIN,
+    add: addKernels,
+    move: moveKernel,
+    startAttacks: kernelsFly,
+    onDeath: kernelDied,
+    // A web of silk does not hold a glowing kernel: it must land.
+    silkProof: () => true,
+    lootless: true,
+    bodyRadius: (kernel) => kernelBodyOf(kernel.size).radius,
+    targetRadius: (kernel) => kernelBodyOf(kernel.size).target,
+    botKeep: (kernel) => kernelBodyOf(kernel.size).radius + 50,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -1275,5 +1317,7 @@ export function firstAttacks(): Attacks {
     puffball: firstPuffAttack(),
     thief: firstThiefAttack(),
     roller: firstRollAttack(),
+    lazyfly: firstSwatterAttack(),
+    kernel: firstPopcornAttack(),
   };
 }
