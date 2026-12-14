@@ -152,7 +152,7 @@ export const CADDIS = {
       crawlSpeed: 120,
       threads: 3,
       stones: 5,
-      ways: 3,
+      ways: 4,
       buttons: 2,
     },
     3: {
@@ -219,7 +219,7 @@ export const CADDIS = {
    * `down`, against it at `up`. The wave is `wide` to each side and `long`. Then it pants: its weak moment.
    */
   dart: {
-    count: 3,
+    count: 4,
     coilSeconds: 0.62,
     down: 1050,
     up: 760,
@@ -265,7 +265,7 @@ export const CADDIS = {
     dropRadius: 11,
     dizzySeconds: 2.1,
   },
-  /** Its gills and its pieces stay this far in the field. */
+  /** At its death, this many clumps of pollen. */
   lootClumps: 14,
 };
 
