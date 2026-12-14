@@ -94,6 +94,8 @@ type DropPicture = {
   spine: Group;
   shard: Group;
   cream: Group;
+  needle: Group;
+  midge: Group;
 };
 
 export function createDropsView(): DropsView {
@@ -140,6 +142,7 @@ export function createDropsView(): DropsView {
   const sapShine = new MeshBasicMaterial({ color: SAP_SHINE });
   const creamBody = new MeshBasicMaterial({ color: CREAM_BODY });
   const creamShade = new MeshBasicMaterial({ color: CREAM_SHADE });
+  const midgeBody = new MeshBasicMaterial({ color: "#1c1626" });
   const spineRoot = new MeshBasicMaterial({ color: SPINE_ROOT });
   const shardMetal = new MeshBasicMaterial({ color: new Color(SHARD_METAL) });
   /** One picture per drop. The list grows when the sim has more drops. */
@@ -357,6 +360,42 @@ export function createDropsView(): DropsView {
     return drop;
   };
 
+  /** One of the six needles of the giant mosquito: a long, fine needle of light with a pink halo. It points to its flight. */
+  const createNeedle = (): Group => {
+    const needle = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.set(2.6, 6.4, 1);
+    halo.position.z = -3;
+    const rim = new Mesh(ball, pink);
+    rim.scale.set(0.5, 3.1, 1);
+    rim.position.z = -1;
+    const core = new Mesh(ball, white);
+    core.scale.set(0.24, 2.8, 1);
+    needle.add(halo, rim, core);
+    return needle;
+  };
+  /** A midge out of a burst double: a small dark fly with two light wings, in the pink glow of the shots. */
+  const createMidge = (): Group => {
+    const midge = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.setScalar(3.4);
+    halo.position.z = -3;
+    const rim = new Mesh(ball, pink);
+    rim.scale.set(0.85, 1.15, 1);
+    rim.position.z = -2;
+    const body = new Mesh(ball, midgeBody);
+    body.scale.set(0.55, 0.9, 1);
+    for (const side of [-1, 1]) {
+      const wing = new Mesh(ball, white);
+      wing.scale.set(0.85, 0.36, 1);
+      wing.position.set(side * 0.85, 0.2, -1);
+      wing.rotation.z = side * 0.5;
+      midge.add(wing);
+    }
+    midge.add(halo, rim, body);
+    return midge;
+  };
+
   const create = (): DropPicture => {
     const group = new Group();
     const shot = createShot();
@@ -368,9 +407,11 @@ export function createDropsView(): DropsView {
     const spine = createSpine();
     const shard = createShard();
     const cream = createCream();
-    group.add(shot, rain, honey, grain, leaf, sap, spine, shard, cream);
+    const needle = createNeedle();
+    const midge = createMidge();
+    group.add(shot, rain, honey, grain, leaf, sap, spine, shard, cream, needle, midge);
     object.add(group);
-    return { group, shot, rain, honey, grain, leaf, sap, spine, shard, cream };
+    return { group, shot, rain, honey, grain, leaf, sap, spine, shard, cream, needle, midge };
   };
 
   return {
@@ -395,6 +436,8 @@ export function createDropsView(): DropsView {
         picture.spine.visible = drop.look === "spine";
         picture.shard.visible = drop.look === "shard";
         picture.cream.visible = drop.look === "cream";
+        picture.needle.visible = drop.look === "needle";
+        picture.midge.visible = drop.look === "midge";
       });
     },
     dispose() {
@@ -426,6 +469,7 @@ export function createDropsView(): DropsView {
         shardMetal,
         creamBody,
         creamShade,
+        midgeBody,
       ])
         material.dispose();
     },

@@ -1,4 +1,5 @@
 import type { PhaseNumber } from "./enemies.ts";
+import { POND_MOON } from "./scenes.ts";
 import { ARRIVAL } from "./tuning.ts";
 
 // The numbers of the giant mosquito ("Die Riesenmücke"), the boss at the end of chapter 4 (the pond): the vampire of the
@@ -310,10 +311,10 @@ export const GIANT_MOSQUITO = {
 };
 
 /**
- * The mirror image of the moon in the black water: its middle and its radius. Her mirror image glides through it before
- * she comes, and she drinks out of it.
+ * The mirror image of the moon in the black water: its middle and its radius. The painter of the arena puts it there. Her
+ * mirror image glides through it before she comes, and she drinks out of it.
  */
-export const WATER_MOON = { x: 0, y: -10, radius: 235 };
+export const WATER_MOON = POND_MOON;
 
 /**
  * A leaf of a water lily that drifts through the arena at `speed`. The middle of a mark must be nearer than `radius` to its
