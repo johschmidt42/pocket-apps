@@ -1510,7 +1510,7 @@ const ENGLISH = {
       "The Lord of the Flies is down, and the cake is ours! I saved you a crumb. Pollen for better weapons?",
     stilts: "Eight legs like stilts, and you brought him down! I hid under a cup. A small one.",
     sting:
-      "Do you hear the humming in the bin? That is the queen of the wasps. Take all that you need, and come back!",
+      "Do you hear the humming behind the walls? That is the queen of the wasps. Take all that you need, and come back!",
   } satisfies Record<WorkshopGreeting, string>,
   workshopHint: "Buy an upgrade",
   /** The hints of a workshop that sells only spots, and of one that has nothing more to sell. */
@@ -3262,7 +3262,7 @@ const GERMAN: Texts = {
     stilts:
       "Acht Beine wie Stelzen, und du hast ihn umgeworfen! Ich saß unter einer Tasse. Einer kleinen.",
     sting:
-      "Hörst du das Summen im Mülleimer? Das ist die Königin der Wespen. Nimm, was du brauchst, und komm heil zurück!",
+      "Hörst du das Summen hinter den Wänden? Das ist die Königin der Wespen. Nimm, was du brauchst, und komm heil zurück!",
   },
   workshopHint: "Kauf ein Upgrade",
   workshopSpotHint: "Kauf einen Lebenspunkt",
