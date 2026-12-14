@@ -6,6 +6,7 @@ import { leafcutter } from "./leafcutter.ts";
 import { woodant } from "./woodant.ts";
 import { armyant } from "./armyant.ts";
 import { kamikaze } from "./kamikaze.ts";
+import { hoverfly } from "./hoverfly.ts";
 import { trapjaw } from "./trapjaw.ts";
 import { clod } from "./clod.ts";
 import { drone } from "./drone.ts";
@@ -86,6 +87,7 @@ export const FIGURES: Figure[] = [
   woodant,
   armyant,
   kamikaze,
+  hoverfly,
   trapjaw,
   mosquito,
   anopheles,

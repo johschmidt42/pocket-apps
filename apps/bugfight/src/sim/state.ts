@@ -510,6 +510,43 @@ export type Kamikaze = Omit<Ant, "kind" | "state"> & {
 };
 
 /**
+ * A hover fly of a block. In turns, it darts over Seven, copies his moves, blinks and shoots a string of drops down.
+ * See `hoverflies.ts`.
+ */
+export type Hoverfly = Omit<Ant, "kind" | "state"> & {
+  kind: "hoverfly";
+  /**
+   * - "waiting", "entering", "formation": as the flying ant.
+   * - "darting": in its dart from its place (`fromX`, `fromY`) over Seven.
+   * - "shadowing": over Seven. It copies his moves to the sides.
+   * - "warning": it blinks and flies to the place where Seven will be if he flies on.
+   * - "shooting": it stands still and shoots its string.
+   * - "returning": in its dart back to its place.
+   */
+  state:
+    | "waiting"
+    | "entering"
+    | "formation"
+    | "darting"
+    | "shadowing"
+    | "warning"
+    | "shooting"
+    | "returning";
+  /** The direction of its head, as a vector of length 1. */
+  aimX: number;
+  aimY: number;
+  /** The start of its dart. */
+  fromX: number;
+  fromY: number;
+  /** It stands this far at the side of Seven while it shadows him: a second one is not on top of the first one. */
+  aside: number;
+  /** The place of Seven from left to right in the last tick. */
+  seenX: number;
+  /** The speed of Seven to the side, as it sees it, in field units per second. */
+  paceX: number;
+};
+
+/**
  * A trap-jaw ant in its row. In turns, it jumps to a place near Seven and snaps there. See `trapjaws.ts`.
  * - "waiting", "entering", "floating": out of the field, on its way in, at its place in the row.
  * - "cocking": at its place, it opens its jaws wide: the warning.
@@ -1935,6 +1972,7 @@ export type Enemy =
   | WoodAnt
   | ArmyAnt
   | Kamikaze
+  | Hoverfly
   | Trapjaw
   | Mosquito
   | Anopheles
@@ -2010,6 +2048,8 @@ export type Attacks = {
   woodant: Countdown;
   /** After `ticks`, the next kamikaze ant swells and dives. */
   kamikaze: Countdown;
+  /** After `ticks`, the next hover fly darts over Seven. */
+  hoverfly: Countdown;
   /** After `ticks`, the next trap-jaw ant opens its jaws and jumps. */
   trapjaw: Countdown;
   /** After `ticks`, a stink bug lobs the next stink bomb. */
@@ -2239,6 +2279,8 @@ export type RoundState = {
   heart: BossHeart | null;
   /** The tick at which this wave started. */
   startTick: number;
+  /** The clock of the blocks that march, in ticks: it runs faster with fewer members (`tickMarch()`). */
+  marchTicks: number;
 };
 
 /** The radius of the hit area of Seven. It is much smaller than his picture, as usual in the genre. */
@@ -2354,6 +2396,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       heart: rules.heart ?? null,
       breakTicks: 0,
       startTick: 0,
+      marchTicks: 0,
     },
     over: null,
   };

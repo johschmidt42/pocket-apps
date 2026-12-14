@@ -4,11 +4,20 @@ import {
   TURNING_FORMATIONS,
   type AntGroup,
   type BlockEntry,
+  type BlockFormation,
   type BlockKind,
 } from "../content/enemies.ts";
 import { clamp, smooth } from "./curves.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
+import {
+  chevronPlace,
+  DAISY,
+  daisyPlace,
+  hourglassPlace,
+  WINDMILL,
+  windmillPlace,
+} from "./formation-shapes.ts";
 import { ownsEntry, placeInMotion, turnedPoint, type Extent } from "./motions.ts";
 import { alongPath, pathLength, samplePath, type SampledPath } from "./paths.ts";
 import type { GameState, Side } from "./state.ts";
@@ -20,9 +29,12 @@ import type { GameState, Side } from "./state.ts";
  * functions of the group, the kind, the place in the block and the time since the start of the wave.
  */
 
-/** The ticks since the start of the wave: the motions of a block start with its wave. */
-export function waveTick(state: GameState): number {
-  return state.tick - state.round.startTick;
+/**
+ * The time of the motion of a block: the ticks since the start of the wave, or the clock of the march, which runs
+ * faster with fewer members (`tickMarch()`).
+ */
+export function motionTick(state: GameState, block: AntGroup): number {
+  return block.motion === "march" ? state.round.marchTicks : state.tick - state.round.startTick;
 }
 
 /**
@@ -61,12 +73,25 @@ const ENTRY: Record<BlockEntry, { time: number; evenSpeed: boolean; gap: number 
   eight: { time: 4, evenSpeed: true, gap: 1.2 },
   pincer: { time: 2.8, evenSpeed: true, gap: 1.2 },
   burst: { time: 2.6, evenSpeed: true, gap: 0 },
+  cascade: { time: 2.9, evenSpeed: true, gap: 1.2 },
+  carousel: { time: 4.2, evenSpeed: true, gap: 0 },
+  braid: { time: 3.2, evenSpeed: true, gap: 1.2 },
+  curls: { time: 3.3, evenSpeed: true, gap: 1.2 },
 };
 
 /** The long ways in: each member follows one long path through the field, and takes its place only at its end. */
 type PathEntry = Extract<
   BlockEntry,
-  "swoop" | "spiral" | "zigzag" | "helix" | "heart" | "eight" | "pincer"
+  | "swoop"
+  | "spiral"
+  | "zigzag"
+  | "helix"
+  | "heart"
+  | "eight"
+  | "pincer"
+  | "cascade"
+  | "braid"
+  | "curls"
 >;
 
 /**
@@ -87,7 +112,37 @@ export const LOW_WAYS = [
   "heart",
   "eight",
   "pincer",
+  "cascade",
+  "carousel",
+  "braid",
+  "curls",
 ] as const satisfies BlockEntry[];
+
+/** The way "braid": its middle line, how far a string goes up and down from it, the length of one wave, and the factor of
+ * the gap between two members. */
+const BRAID = { middle: -190, high: 92, wave: 540, loose: 1.3 };
+
+/** One string of the braid from the left edge to the right: the two strings are opposite waves. */
+function braidString(side: Side): Point[] {
+  return Array.from({ length: 24 }, (_, step) => {
+    const x = -920 + step * 60;
+    return {
+      x,
+      y: BRAID.middle + side * BRAID.high * Math.sin((2 * Math.PI * (x - 460)) / BRAID.wave),
+    };
+  });
+}
+
+/** The way "curls": the number of the curls, their radius, the way from one to the next, and their middle line. */
+const CURLS = { loops: 3, steps: 16, radius: 145, apart: 370, from: -700, middle: -75 };
+
+/** A point on the curls at an angle: 0 is the top before the first curl. The curls hang down. */
+function onCurl(angle: number): Point {
+  return {
+    x: CURLS.from + (CURLS.apart * angle) / (2 * Math.PI) + CURLS.radius * Math.sin(angle),
+    y: CURLS.middle + CURLS.radius * Math.cos(angle),
+  };
+}
 
 /** The middle of the spiral of the way "spiral". */
 const SPIRAL_MIDDLE: Point = { x: 0, y: -30 };
@@ -108,8 +163,14 @@ const SPIRAL_MIDDLE: Point = { x: 0, y: -30 };
  * - "eight": the two sides fly a large lying eight through the field, in opposite ways.
  * - "pincer": the two sides come down along the side edges as the jaws of an ant, close along the bottom edge and turn
  *   up in front of the middle. A gap stays between them: there, Seven is safe.
+ * - "cascade" (with "braid", "curls" and "carousel" new on 2026-12-13): the two sides flow down wide stairs to the
+ *   middle, as water over steps, and rise in two columns side by side.
+ * - "braid": both halves come from the left, as two strings that weave through each other across the field. At the
+ *   right, the string of the right half bends up to its places; the other one turns back over the braid to the left.
+ *   `right` is the path of the right half: it is not a mirror picture.
+ * - "curls": a flight comes from one side and draws three curls that hang down, as the cord of an old telephone.
  */
-const PATH_POINTS: Record<PathEntry, { points: Point[]; leave: number }> = {
+const PATH_POINTS: Record<PathEntry, { points: Point[]; right?: Point[]; leave: number }> = {
   swoop: {
     points: [
       { x: -920, y: 300 },
@@ -213,6 +274,50 @@ const PATH_POINTS: Record<PathEntry, { points: Point[]; leave: number }> = {
     ],
     leave: 0.86,
   },
+  cascade: {
+    points: [
+      { x: -920, y: 335 },
+      ...[0, 1, 2].flatMap((step) => [
+        { x: -790 + step * 225, y: 335 - step * 190 },
+        { x: -640 + step * 225, y: 326 - step * 190 },
+        { x: -595 + step * 225, y: 240 - step * 190 },
+      ]),
+      { x: -125, y: -235 },
+      { x: -65, y: -240 },
+      { x: -55, y: -120 },
+      { x: -70, y: 60 },
+    ],
+    leave: 0.86,
+  },
+  braid: {
+    points: [
+      ...braidString(-1),
+      { x: 590, y: BRAID.middle + 60 },
+      { x: 600, y: BRAID.middle + 190 },
+      { x: 450, y: BRAID.middle + 215 },
+      { x: 200, y: BRAID.middle + 205 },
+      { x: -60, y: BRAID.middle + 220 },
+    ],
+    right: [
+      ...braidString(1),
+      { x: 590, y: BRAID.middle + 60 },
+      { x: 660, y: BRAID.middle + 230 },
+      { x: 600, y: BRAID.middle + 400 },
+    ],
+    leave: 0.88,
+  },
+  curls: {
+    points: [
+      { x: -920, y: CURLS.middle + CURLS.radius },
+      ...Array.from({ length: CURLS.loops * CURLS.steps + 1 }, (_, step) =>
+        onCurl((2 * Math.PI * step) / CURLS.steps),
+      ),
+      { x: 560, y: CURLS.middle + CURLS.radius + 60 },
+      { x: 600, y: CURLS.middle + CURLS.radius + 190 },
+      { x: 420, y: CURLS.middle + CURLS.radius + 240 },
+    ],
+    leave: 0.88,
+  },
 };
 
 const SAMPLED: Record<PathEntry, SampledPath> = {
@@ -223,16 +328,24 @@ const SAMPLED: Record<PathEntry, SampledPath> = {
   heart: samplePath(PATH_POINTS.heart.points),
   eight: samplePath(PATH_POINTS.eight.points),
   pincer: samplePath(PATH_POINTS.pincer.points),
+  cascade: samplePath(PATH_POINTS.cascade.points),
+  braid: samplePath(PATH_POINTS.braid.points),
+  curls: samplePath(PATH_POINTS.curls.points),
 };
+
+/** The path of the right half of the braid. */
+const BRAID_RIGHT = samplePath(PATH_POINTS.braid.right ?? []);
 
 /**
  * The point of a member on a long way in: on the path (mirrored for a member from the right), then from the end of
  * the path on a soft curve to its place.
  */
 function pathEntryPoint(entry: PathEntry, side: Side, place: Point, part: number): Point {
-  const { leave } = PATH_POINTS[entry];
-  const path = SAMPLED[entry];
-  const mirror = (point: Point): Point => ({ x: -side * point.x, y: point.y });
+  const path = entry === "braid" && side === 1 ? BRAID_RIGHT : SAMPLED[entry];
+  // The two strings of the braid have other lengths, but one speed: the shorter one leaves its path earlier.
+  const leave = (PATH_POINTS[entry].leave * pathLength(path)) / pathLength(SAMPLED[entry]);
+  const mirror = (point: Point): Point =>
+    entry === "braid" ? point : { x: -side * point.x, y: point.y };
   if (part <= leave) return mirror(alongPath(path, part / leave));
   const end = mirror(alongPath(path, 1));
   const before = mirror(alongPath(path, 0.97));
@@ -596,8 +709,23 @@ function shapePlace(block: AntGroup, member: InBlock, tick: number): Point {
     }
     case "coil":
       return coilPlace(block, slot, room, tick);
+    case "windmill":
+      return windmillPlace(slot, block.columns * block.rows, room, tick);
+    case "daisy":
+      return daisyPlace(slot, block.columns * block.rows, room, tick);
+    case "chevrons":
+      return chevronPlace(slot, block.columns * block.rows, room);
+    case "hourglass":
+      return hourglassPlace(slot, block.columns * block.rows, room);
   }
 }
+
+/** The times of one turn at which the extent of a formation looks at its places. Without them: only the start. */
+const TURN_SAMPLES: Partial<Record<BlockFormation, number>> = {
+  coil: COIL.turnSeconds,
+  windmill: WINDMILL.turnSeconds,
+  daisy: DAISY.turnSeconds,
+};
 
 /**
  * The extents of the shapes of the blocks, for each kind: the motions need them for each member in each tick. Without
@@ -610,13 +738,14 @@ function extentOf(block: AntGroup, kind: BlockKind): Extent {
   const known = EXTENTS.get(block)?.get(kind);
   if (known !== undefined) return known;
   const places: Point[] = [];
-  // A coil shows its whole width only in a turn: its places at some times of the turn.
+  // A coil, a windmill and a daisy show their whole width only in a turn: their places at some times of the turn.
+  const turnSeconds = TURN_SAMPLES[block.formation];
   const ticks =
-    block.formation === "coil"
-      ? Array.from({ length: COIL.samples }, (_, part) =>
-          ticksOf((part * COIL.turnSeconds) / COIL.samples),
-        )
-      : [0];
+    turnSeconds === undefined
+      ? [0]
+      : Array.from({ length: COIL.samples }, (_, part) =>
+          ticksOf((part * turnSeconds) / COIL.samples),
+        );
   for (const tick of ticks) {
     for (let row = 0; row < block.rows; row++) {
       for (let column = 0; column < block.columns; column++) {
@@ -656,6 +785,7 @@ export function placeOf(block: AntGroup, member: InBlock, tick: number): Point {
     shapePlace(block, member, tick),
     member,
     tick,
+    (slot) => shapePlace(block, { ...member, ...slot }, tick),
   );
 }
 
@@ -750,8 +880,63 @@ function burstPoint(block: AntGroup, member: InBlock, place: Point, part: number
   return { x: from.x + (place.x - from.x) * ease, y: from.y + (place.y - from.y) * ease };
 }
 
+/**
+ * The way "carousel": the block comes as one large flat ring that turns. It sinks from over the top edge (until `down`,
+ * slower and slower: the warning) to `middle`. Then it gives its members off one by one: on the upper side of the ring,
+ * each one leaves it under its own place and flies up (`peel`). The ring turns `turns` times from `from` to `to`.
+ * Seven is safe in the ring and under it.
+ */
+const CAROUSEL = {
+  wide: 715,
+  high: 155,
+  middle: -95,
+  down: 0.3,
+  from: 0.28,
+  to: 0.86,
+  turns: 1.5,
+  peel: 0.14,
+};
+
+/** The part of an ellipse, from its top to the left, over which a point with this x is: from -0.25 to 0.25. */
+function partOver(ellipse: Ellipse, x: number): number {
+  let left = 0.25;
+  let right = -0.25;
+  for (let step = 0; step < 14; step++) {
+    const middle = (left + right) / 2;
+    if (onEllipse(ellipse, middle).x < x) left = middle;
+    else right = middle;
+  }
+  return (left + right) / 2;
+}
+
+/** The point of a member on the way "carousel" (`CAROUSEL`). */
+function carouselPoint(block: AntGroup, member: InBlock, place: Point, part: number): Point {
+  const { wide, high, middle, down, from, to, turns, peel } = CAROUSEL;
+  // The seats in the ring: row by row, and in each row from the right. Thus a member leaves after the one over it.
+  const seat =
+    (member.row * block.columns + block.columns - 1 - member.column) / (block.rows * block.columns);
+  const ring = ellipseOf(wide, high);
+  const above = FIELD.height / 2 + high + roomOf(member.kind);
+  const speed = turns / (to - from);
+  const inRing = (at: number): Point => {
+    const sunk = 1 - (1 - Math.min(at / down, 1)) ** 2.4;
+    const { x, y } = onEllipse(ring, (at - from) * speed - 0.25 - seat);
+    return { x, y: above + (middle - above) * sunk + y };
+  };
+  const leaves = from + (partOver(ring, place.x) + 0.25 + seat) / speed;
+  if (part <= leaves) return inRing(part);
+  const start = inRing(leaves);
+  return bezier(
+    start,
+    { x: start.x - 70, y: start.y + 30 },
+    { x: place.x, y: (start.y + place.y) / 2 },
+    place,
+    1 - (1 - Math.min((part - leaves) / peel, 1)) ** 1.8,
+  );
+}
+
 /** The ways in on which the two sides cross each other more than one time. */
-const CROSSING_WAYS = ["helix", "eight"] as const satisfies BlockEntry[];
+const CROSSING_WAYS = ["helix", "eight", "braid"] as const satisfies BlockEntry[];
 
 /** The start of the way "sides": out of the field at its side edge, a little over the height of its place. */
 const sidesStart = (side: Side, place: Point): Point => ({
@@ -772,6 +957,7 @@ const sidesStart = (side: Side, place: Point): Point => ({
  * - "sides": from its side edge, nearly level, on a soft curve to its place.
  * - "fountain": near the middle of the top edge straight down, then out and up to its place (`FOUNTAIN`).
  * - "burst": in a ball to the middle of the field, then out to its place (`BURST`).
+ * - "carousel": in a large ring that turns, then off at its top to its place (`CAROUSEL`).
  */
 function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number): Point {
   const side = member.side;
@@ -842,9 +1028,14 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
     case "heart":
     case "eight":
     case "pincer":
+    case "cascade":
+    case "braid":
+    case "curls":
       return pathEntryPoint(block.entry, side, place, part);
     case "burst":
       return burstPoint(block, member, place, part);
+    case "carousel":
+      return carouselPoint(block, member, place, part);
     case "rise": {
       // The members of a column rise as one train under their places, each row the room of a row behind the row over
       // it: the head of the train peeks, the rest waits under the edge. It moves to the sides with the block.
@@ -933,6 +1124,9 @@ function sharedPart(entry: BlockEntry): number {
     case "heart":
     case "eight":
     case "pincer":
+    case "cascade":
+    case "braid":
+    case "curls":
       return PATH_POINTS[entry].leave;
     case "fountain":
       return FOUNTAIN.line;
@@ -941,6 +1135,7 @@ function sharedPart(entry: BlockEntry): number {
     case "rise":
     case "sides":
     case "burst":
+    case "carousel":
       return 0;
   }
 }
@@ -963,7 +1158,40 @@ function chainGap(block: AntGroup, kind: BlockKind): number {
     slowest = Math.min(slowest, speed);
     before = point;
   }
-  return roomOf(kind) / slowest;
+  const least = roomOf(kind) / slowest;
+  switch (block.entry) {
+    case "braid":
+      // A string flies through the gaps of the other one, at a slant: they need more room.
+      return least * BRAID.loose;
+    case "curls":
+      return betweenKnots(least, seconds);
+    default:
+      return least;
+  }
+}
+
+/**
+ * The gap in the way "curls", at least `least` seconds: at the knot of each curl, the chain flies through itself. With
+ * this gap, the members at the end of the curl pass through the knot in the middle between two members at its start.
+ * `seconds`: the time of the whole way.
+ */
+function betweenKnots(least: number, seconds: number): number {
+  const { lengths } = SAMPLED.curls;
+  const length = pathLength(SAMPLED.curls);
+  const { points } = SAMPLED.curls;
+  // The knot of the first curl: the first two parts of the path at one point, with the bottom of the curl between them.
+  const perStep = (points.length - 1) / (PATH_POINTS.curls.points.length - 1);
+  const bottom = Math.round(perStep * (1 + CURLS.steps / 2));
+  let out = 1;
+  while (
+    out < bottom - 1 &&
+    (points[bottom + out]?.x ?? -Infinity) < (points[bottom - out]?.x ?? Infinity)
+  )
+    out += 1;
+  const around = ((lengths[bottom + out] ?? 0) - (lengths[bottom - out] ?? 0)) / length;
+  const time = around * PATH_POINTS.curls.leave * seconds;
+  const between = Math.max(Math.floor(time / least - 0.5), 0) + 0.5;
+  return Math.max(time / between, least);
 }
 
 /** A place in a block, with the start of its way in and its delay. */
@@ -1028,10 +1256,14 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
       case "sides":
       case "fountain":
       case "burst":
+      case "cascade":
+      case "carousel":
+      case "braid":
         return cornerSide(member);
       case "snake":
       case "rain":
       case "zigzag":
+      case "curls":
       case "rise":
         return flightSide(member);
     }
@@ -1053,6 +1285,8 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
       case "heart":
       case "eight":
       case "pincer":
+      case "cascade":
+      case "braid":
         // Row by row, and in each row the outer member first at each corner. Where the two sides cross, the right one
         // comes half a step later: it flies through the gaps of the left one.
         return (
@@ -1063,10 +1297,12 @@ export function blockStarts(block: AntGroup, kind: BlockKind): BlockStart[] {
           ) + (side === 1 && isOneOf(CROSSING_WAYS, block.entry) ? 0.5 : 0)
         );
       case "burst":
-        // The whole ball comes at once.
+      case "carousel":
+        // The whole ball (or ring) comes at once.
         return 0;
       case "snake":
       case "zigzag":
+      case "curls":
         // The farthest place first.
         return rankOf(
           member,

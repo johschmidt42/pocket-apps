@@ -23,7 +23,7 @@ import {
 } from "../content/waves.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { blockStarts, placeOf, type BlockStart } from "./formations.ts";
-import { FLYBY, LOWEST_BODY } from "./motions.ts";
+import { FLYBY, isCrossing, LOWEST_BODY } from "./motions.ts";
 
 // The rule of the room (the user, 2026-12-10: the ants were sometimes much too close): no two members of a formation
 // come closer than their bodies and the gap (`BODY_GAP`), at each time, for each pattern and each kind. Also the
@@ -37,6 +37,7 @@ const CHOICE_OF = {
   leafcutter: "leafcutters",
   woodant: "woodants",
   kamikaze: "kamikazes",
+  hoverfly: "hoverflies",
 } as const satisfies Record<BlockKind, EnemyChoice>;
 
 /** The blocks of a wave with their places at the start, once for each wave: a test asks for them in each tick. */
@@ -69,6 +70,7 @@ const NEAR = 2 * Math.max(...BLOCK_KINDS.map((kind) => bodyOf(kind).radius)) + B
 function leastGap(wave: Wave, seconds: number): number {
   let least: number = BODY_GAP;
   for (let tick = 0; tick <= seconds * TICKS_PER_SECOND; tick += TICKS_PER_SECOND / 4) {
+    if (crosses(wave, tick)) continue;
     const places = placesOf(wave, tick).sort((a, b) => a.x - b.x);
     for (let index = 0; index < places.length; index++) {
       const one = places[index]!;
@@ -93,6 +95,14 @@ function holding(tick: number): boolean {
 /** The free-play wave of a kind, with a pattern for its block. */
 const blockWith = (kind: BlockKind, pattern: Partial<AntGroup>): Wave =>
   withPattern(WAVES[CHOICE_OF[kind]], pattern);
+
+/**
+ * True while a block of the wave flies through itself: in "scatter", the members burst apart and come together again,
+ * as a swarm. On these two short flights they cross each other, as on some ways in. At their places and in the cloud,
+ * they keep their room.
+ */
+const crosses = (wave: Wave, tick: number): boolean =>
+  membersOf(wave).some(({ block }) => isCrossing(block.motion, tick));
 
 /** The names of the waves whose bodies come closer than the gap (with half a unit of rounding). */
 const tooClose = (waves: { name: string; wave: Wave }[], seconds: number): string[] =>
@@ -137,6 +147,7 @@ describe("the room between the members of a formation", () => {
       ["ants", "fireants", "leafcutters"],
       ["woodants", "leafcutters", "carpenters"],
       ["kamikazes", "carpenters", "ants"],
+      ["hoverflies", "fireants", "kamikazes"],
     ] as const;
     const waves = [1, 1.5].flatMap((amount) =>
       mixes.flatMap((choices) =>

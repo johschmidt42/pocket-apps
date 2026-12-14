@@ -35,6 +35,10 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "silk-torn": "silkTorn",
   "enemy-spit": "enemySpit",
   "enemy-dive": "enemyDive",
+  // The hover fly (its own sounds come later): a fast whir, a thin tick as it blinks, its string of drops.
+  "hover-dart": "mosquitoDive",
+  "hover-warn": "laneWarn",
+  "hover-string": "acidSpray",
   "carriers-down": "carriersDown",
   "acid-drip": "acidDrip",
   "frass-drop": "frassDrop",
@@ -196,6 +200,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   hornet: "wasp",
   mosquito: "mosquito",
   anopheles: "mosquito",
+  hoverfly: "mosquito",
   firefly: "light",
   glowworm: "light",
 };

@@ -97,6 +97,7 @@ const ENGLISH = {
     armyants: "Army Ants",
     kamikazes: "Kamikaze Ants",
     trapjaws: "Trap-Jaw Ants",
+    hoverflies: "Hover Flies",
     mosquitoes: "Mosquitoes",
     anopheles: "Malaria Mosquitoes",
     fireflies: "Fireflies",
@@ -804,6 +805,7 @@ const ENGLISH = {
     armyant: "Army Ant",
     kamikaze: "Kamikaze Ant",
     trapjaw: "Trap-Jaw Ant",
+    hoverfly: "Hover Fly",
     mosquito: "Tiger Mosquito",
     anopheles: "Malaria Mosquito",
     firefly: "Firefly",
@@ -865,6 +867,8 @@ const ENGLISH = {
       "Big and deep red, with a black back part. It does not spit down: it rears up, bends its back part forward, aims at Seven and sprays a fan of acid. Find the gap in the fan, or get out of it.",
     leafcutter:
       "Cuts pieces of leaves and lets them fall. The leaves sail down as a curtain and catch your stones. Find the gaps, burn the leaves with the glass, or use the gas: it goes through.",
+    hoverfly:
+      "A harmless fly dressed as a wasp. One of them darts over Seven and copies each of his moves. It blinks, aims at the place where he flies to, and shoots a string of drops down. Turn around at the last moment, or shoot it: it stands still over you.",
     mosquito: "Aims at Seven in a squad, blinks, and stings in a straight line.",
     anopheles:
       "Brown, with spotted wings and two long feelers beside its sting. Its sting has a kink: after a short dive, it turns to you again, blinks and dives on.",
@@ -1473,6 +1477,7 @@ const GERMAN: Texts = {
     armyants: "Wanderameisen",
     kamikazes: "Kamikaze-Ameisen",
     trapjaws: "Schnappkieferameisen",
+    hoverflies: "Schwebfliegen",
     mosquitoes: "Mücken",
     anopheles: "Malariamücken",
     fireflies: "Glühwürmchen",
@@ -2170,6 +2175,7 @@ const GERMAN: Texts = {
     armyant: "Wanderameise",
     kamikaze: "Kamikaze-Ameise",
     trapjaw: "Schnappkieferameise",
+    hoverfly: "Schwebfliege",
     mosquito: "Tigermücke",
     anopheles: "Malariamücke",
     firefly: "Glühwürmchen",
@@ -2230,6 +2236,8 @@ const GERMAN: Texts = {
       "Groß und dunkelrot, mit schwarzem Hinterleib. Sie spuckt nicht nach unten: Sie richtet sich auf, biegt den Hinterleib nach vorn, zielt auf Seven und sprüht einen Fächer aus Säure. Such die Lücke im Fächer, oder flieg aus ihm heraus.",
     leafcutter:
       "Schneidet Blattstücke ab und lässt sie fallen. Die Blätter segeln als Vorhang herab und fangen deine Kerne. Such die Lücken, verbrenn die Blätter mit dem Glas, oder nimm das Gas: Es zieht hindurch.",
+    hoverfly:
+      "Eine harmlose Fliege im Kostüm einer Wespe. Eine von ihnen schießt blitzschnell über Seven und macht ihm jede Bewegung nach. Sie blinkt, zielt dorthin, wohin er fliegt, und schießt eine Kette von Tropfen nach unten. Dreh im letzten Moment um, oder schieß sie ab: Sie steht still über dir.",
     mosquito: "Zielt im Trupp auf Seven, blinkt und sticht in gerader Linie zu.",
     anopheles:
       "Braun, mit gefleckten Flügeln und zwei langen Tastern neben dem Stachel. Ihr Stich hat einen Knick: Nach einem kurzen Sturz dreht sie sich wieder zu dir, blinkt und sticht weiter.",

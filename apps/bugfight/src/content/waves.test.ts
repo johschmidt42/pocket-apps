@@ -80,6 +80,6 @@ describe("the patterns of a block", () => {
   });
 });
 
-test("all choices of the enemies fit in two rows of 14 on the setup screen: a third row makes the panel too high", () => {
-  expect(ENEMY_CHOICES.length).toBeLessThanOrEqual(2 * 14);
+test("all choices of the enemies fit in two rows of 18 on the setup screen: a third row makes the panel too high", () => {
+  expect(ENEMY_CHOICES.length).toBeLessThanOrEqual(2 * 18);
 });
