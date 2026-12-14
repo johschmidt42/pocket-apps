@@ -70,6 +70,7 @@ import { greenbottle, GREENBOTTLE_DEATH_SECONDS } from "../models/greenbottle.ts
 import { eggcluster } from "../models/eggcluster.ts";
 import { EGG_CLUSTER, GREENBOTTLE } from "../content/flies.ts";
 import { isCharging } from "../sim/houseflies.ts";
+import { hoverfly } from "../models/hoverfly.ts";
 import { mosquito } from "../models/mosquito.ts";
 import { peacock } from "../models/peacock.ts";
 import { processionary } from "../models/processionary.ts";
@@ -424,6 +425,35 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 14,
       colors: [new Color("#b8862e"), new Color("#ffd92a"), new Color("#7a4a14")],
+    },
+  },
+  hoverfly: {
+    figure: hoverfly,
+    motion: byState({
+      waiting: "hover",
+      entering: "enter",
+      formation: "hover",
+      darting: "enter",
+      shadowing: "shadow",
+      warning: "warn",
+      shooting: "shoot",
+      returning: "enter",
+    }),
+    attackMotions: ["shadow", "warn", "shoot"],
+    input: null,
+    // Over Seven, its head points straight down at once: there its drops fall.
+    seenFromAbove: (enemy) => ({
+      front: enemy,
+      atOnce: enemy.state === "warning" || enemy.state === "shooting",
+    }),
+    carrier: null,
+    lantern: null,
+    deathSeconds: 0.6,
+    // Its costume: orange and black, and the bronze of the fly under it.
+    splinters: {
+      ...SPLINTERS,
+      count: 13,
+      colors: [new Color("#ffb21e"), new Color("#1e1a1c"), new Color("#6f6a2c")],
     },
   },
   trapjaw: {

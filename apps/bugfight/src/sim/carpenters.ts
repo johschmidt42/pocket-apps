@@ -1,6 +1,6 @@
 import { CARPENTER, type AntGroup } from "../content/enemies.ts";
 import { spitStep } from "./ants.ts";
-import { blockStarts, entryOf, placeOf, waveTick } from "./formations.ts";
+import { blockStarts, entryOf, motionTick, placeOf } from "./formations.ts";
 import { mayAttack } from "./motions.ts";
 import {
   restartOverPlace,
@@ -77,7 +77,7 @@ export function moveCarpenter(
   block: AntGroup,
   events: SimEvent[],
 ): void {
-  const place = placeOf(block, carpenter, waveTick(state));
+  const place = placeOf(block, carpenter, motionTick(state, block));
   switch (carpenter.state) {
     case "waiting":
       if (carpenter.stateTicks < carpenter.delayTicks) return;

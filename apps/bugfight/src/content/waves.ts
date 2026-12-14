@@ -83,6 +83,8 @@ export type Wave = {
   armyants?: ArmyGroup;
   /** The block of kamikaze ants: a block as the one of the flying ants. */
   kamikazes?: AntGroup;
+  /** The block of hover flies: a block as the one of the flying ants. */
+  hoverflies?: AntGroup;
   /** The trap-jaw ants: a loose row. */
   trapjaws?: TrapjawGroup;
   mosquitoes?: MosquitoGroup;
@@ -167,6 +169,7 @@ export const GROUP_OF = {
   woodant: "woodants",
   armyant: "armyants",
   kamikaze: "kamikazes",
+  hoverfly: "hoverflies",
   trapjaw: "trapjaws",
   mosquito: "mosquitoes",
   anopheles: "anopheles",
@@ -319,6 +322,20 @@ export const BLOCK_PATTERNS: readonly BlockPattern[] = [
   { formation: "wheels", entry: "pincer", flights: 1, motion: "sway" },
   { formation: "block", entry: "heart", flights: 2, motion: "pendulum" },
   { formation: "wheels", entry: "eight", flights: 1, motion: "orbit" },
+  // The new ones of 2026-12-13 (the user's wish for chapter 3: other attack formations too).
+  { formation: "windmill", entry: "carousel", flights: 1, motion: "march" },
+  { formation: "daisy", entry: "curls", flights: 1, motion: "scatter" },
+  { formation: "chevrons", entry: "cascade", flights: 1, motion: "dart" },
+  { formation: "hourglass", entry: "braid", flights: 1, motion: "swap" },
+  { formation: "block", entry: "cascade", flights: 1, motion: "march" },
+  { formation: "windmill", entry: "curls", flights: 1, motion: "dart" },
+  { formation: "ring", entry: "carousel", flights: 1, motion: "scatter" },
+  { formation: "checker", entry: "braid", flights: 1, motion: "swap" },
+  { formation: "daisy", entry: "fountain", flights: 1, motion: "breathe" },
+  { formation: "chevrons", entry: "swoop", flights: 1, motion: "march" },
+  { formation: "hourglass", entry: "pincer", flights: 1, motion: "split" },
+  { formation: "wings", entry: "braid", flights: 1, motion: "dart" },
+  { formation: "block", entry: "curls", flights: 1, motion: "scatter" },
 ];
 
 /** The group of a wave of each kind of block. */
@@ -430,6 +447,7 @@ export const ENEMY_CHOICES = [
   "kamikazes",
   "trapjaws",
   "guards",
+  "hoverflies",
   "mosquitoes",
   "anopheles",
   "fireflies",
@@ -467,6 +485,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   woodants: ["woodant"],
   armyants: ["armyant"],
   kamikazes: ["kamikaze"],
+  hoverflies: ["hoverfly"],
   trapjaws: ["trapjaw"],
   mosquitoes: ["mosquito"],
   anopheles: ["anopheles"],
@@ -517,6 +536,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   kamikazes: {
     kamikazes: { ...FIRST_ANTS, columns: 6, rows: 3, spacingX: 150, spacingY: 95, top: 330 },
   },
+  // 40 hover flies in a block as the one of the flying ants: the base enemy of chapter 3.
+  hoverflies: { hoverflies: FIRST_ANTS },
   // 2 columns of 18 army ants.
   armyants: { armyants: { columns: 2, length: 18 } },
   // 24 wood ants in 3 rows of 8: they are big, and each one sprays a fan.

@@ -23,6 +23,7 @@ export const ENEMY_KINDS = [
   "woodant",
   "armyant",
   "kamikaze",
+  "hoverfly",
   "trapjaw",
   "mosquito",
   "anopheles",
@@ -97,6 +98,7 @@ export const BLOCK_KINDS = [
   "leafcutter",
   "woodant",
   "kamikaze",
+  "hoverfly",
 ] as const;
 export type BlockKind = (typeof BLOCK_KINDS)[number];
 
@@ -123,6 +125,10 @@ export const BLOCK_FORMATIONS = [
   "checker",
   "pillars",
   "coil",
+  "windmill",
+  "daisy",
+  "chevrons",
+  "hourglass",
 ] as const;
 export type BlockFormation = (typeof BLOCK_FORMATIONS)[number];
 
@@ -132,6 +138,8 @@ export const TURNING_FORMATIONS = [
   "wheels",
   "squads",
   "coil",
+  "windmill",
+  "daisy",
 ] as const satisfies BlockFormation[];
 
 /**
@@ -157,14 +165,18 @@ export const BLOCK_ENTRIES = [
   "eight",
   "pincer",
   "burst",
+  "cascade",
+  "carousel",
+  "braid",
+  "curls",
 ] as const;
 export type BlockEntry = (typeof BLOCK_ENTRIES)[number];
 
 /**
- * The ways in for one block of a wave at most: in "burst", the block comes as one ball in the middle of the field. Two
- * balls would fly in each other.
+ * The ways in for one block of a wave at most: in "burst", the block comes as one ball in the middle of the field, in
+ * "carousel" as one large ring around it. Two balls or two rings would fly in each other.
  */
-export const LONE_ENTRIES = ["burst"] as const satisfies BlockEntry[];
+export const LONE_ENTRIES = ["burst", "carousel"] as const satisfies BlockEntry[];
 
 /** The formations for a block in its band of a mixed wave: straight rows, as high as the plain block. */
 export const BAND_FORMATIONS = ["block", "checker", "pillars"] as const satisfies BlockFormation[];
@@ -184,6 +196,10 @@ export const BLOCK_MOTIONS = [
   "bounce",
   "sweep",
   "breathe",
+  "dart",
+  "swap",
+  "march",
+  "scatter",
 ] as const;
 export type BlockMotion = (typeof BLOCK_MOTIONS)[number];
 
@@ -197,8 +213,8 @@ export type EnteringMotion = (typeof ENTERING_MOTIONS)[number];
 /**
  * The motions that move all blocks of a mixed wave in step: each block has its own band (`content/rounds.ts`), and
  * these motions move the bands up and down by the same distance at the same time. Thus the bands do not meet. The
- * pendulum tilts each block around its own middle, "ripple" lifts each column on its own and "breathe" makes the block
- * larger: these are only for a block alone.
+ * pendulum tilts each block around its own middle, "ripple" lifts each column on its own, "breathe" makes the block
+ * larger, "swap" opens its rows, and "scatter" uses the whole field: these are only for a block alone.
  */
 export const BAND_MOTIONS = [
   "sway",
@@ -210,6 +226,8 @@ export const BAND_MOTIONS = [
   "lanes",
   "bounce",
   "sweep",
+  "dart",
+  "march",
 ] as const satisfies BlockMotion[];
 
 /**
@@ -407,6 +425,61 @@ export const KAMIKAZE = {
   burstDistance: 95,
   /** Its ring: this many drops, at this speed. (The user found 10 drops too many.) */
   ring: { drops: 7, speed: 230, radius: 8 },
+};
+
+/**
+ * The hover fly ("Schwebfliege"): the base enemy of chapter 3. It is harmless, but dressed as a wasp, and the best
+ * hoverer of all insects. In turns, the one nearest over Seven darts to a place beside his line of fire and copies his
+ * moves: the shadow. It blinks, darts over the place where he will be if he flies on, stands still and shoots a string
+ * of drops straight down. See `sim/hoverflies.ts`. All lengths are in field units, all times in seconds.
+ */
+export const HOVERFLY = {
+  radius: 19,
+  /** Two cherry stones at level 1, as a fire ant. */
+  hitPoints: 12,
+  /** The first shadow comes after this time, then one each `attackEverySeconds`. */
+  firstAttackSeconds: 1.6,
+  attackEverySeconds: 1.6,
+  /** At most this many are away from their places at the same time. */
+  mostShadows: 2,
+  /**
+   * It stands this far over Seven, but not higher than `highest`: under most blocks, where the player sees it alone.
+   * With less room than `leastOver`, none comes.
+   */
+  over: 205,
+  highest: 330,
+  leastOver: 150,
+  /**
+   * It stands this far at the side of Seven until it strikes. Right over him, it flew into the stones of a player who
+   * always fires: it was never a danger (measured 2026-12-14).
+   */
+  asideDistance: 130,
+  /** The dart to Seven, and the dart back: so fast that the eye loses it. */
+  dartSeconds: 0.24,
+  returnSeconds: 0.3,
+  /** It copies his moves for this time, and it is this far behind. */
+  shadowSeconds: 1.1,
+  lagSeconds: 0.13,
+  /**
+   * It blinks for this time. In the last `strikeSeconds` of it, it darts (`strikeLagSeconds` behind) to the place where
+   * Seven will be after `leadSeconds` (at most `mostLead` to the side) if he flies on. It knows his speed from the last
+   * `watchSeconds`.
+   */
+  warnSeconds: 0.6,
+  strikeSeconds: 0.2,
+  strikeLagSeconds: 0.045,
+  leadSeconds: 0.5,
+  mostLead: 190,
+  watchSeconds: 0.15,
+  /** The string: this many drops, one behind the other. After the last one, it rests for a moment, still. */
+  string: {
+    drops: 4,
+    firstSeconds: 0.06,
+    everySeconds: 0.1,
+    restSeconds: 0.3,
+    speed: 460,
+    radius: 8,
+  },
 };
 
 /** The trap-jaw ants of a wave: `count` in a loose row at the height `top`. */
@@ -2653,6 +2726,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   woodant: WOODANT,
   armyant: ARMYANT,
   kamikaze: KAMIKAZE,
+  hoverfly: HOVERFLY,
   trapjaw: TRAPJAW,
   mosquito: MOSQUITO,
   anopheles: ANOPHELES,

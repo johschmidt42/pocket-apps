@@ -1,7 +1,7 @@
 import { KAMIKAZE, type AntGroup } from "../content/enemies.ts";
 import { RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { blockStarts, entryOf, placeOf, waveTick } from "./formations.ts";
+import { blockStarts, entryOf, motionTick, placeOf } from "./formations.ts";
 import { mayAttack } from "./motions.ts";
 import type { Enemy, GameState, Kamikaze } from "./state.ts";
 
@@ -73,7 +73,7 @@ export function moveKamikaze(state: GameState, ant: Kamikaze, block: AntGroup): 
     dive(state, ant);
     return;
   }
-  const place = placeOf(block, ant, waveTick(state));
+  const place = placeOf(block, ant, motionTick(state, block));
   if (ant.state === "waiting") {
     if (ant.stateTicks < ant.delayTicks) return;
     setState(ant, "entering");

@@ -316,6 +316,52 @@ const anopheles = mosquitoIcon(
   ),
 );
 
+/** The hover fly from above: two huge red eyes, one pair of clear wings, and the bands of a wasp on its back part. */
+const hoverfly = (
+  <>
+    {both(
+      <>
+        <ellipse
+          cx="8.6"
+          cy="18.6"
+          rx="8"
+          ry="3.6"
+          transform="rotate(-14 8.6 18.6)"
+          fill="#e3edf5"
+          fillOpacity="0.9"
+          stroke={OUTLINE}
+          strokeWidth="1.2"
+        />
+        {limb("M15.5 23 L10.5 26 L9.5 30", "#8a6a34", 1.3)}
+      </>,
+    )}
+    <ellipse cx="20" cy="28.5" rx="7.2" ry="10" fill="#ffb21e" stroke={OUTLINE} strokeWidth="1.8" />
+    <path
+      d="M13.4 25.6 Q20 27.4 26.6 25.6 M13.6 31.4 Q20 33.2 26.4 31.4"
+      fill="none"
+      stroke="#1e1a1c"
+      strokeWidth="2.6"
+    />
+    <path d="M16.4 36 Q20 37 23.6 36" fill="none" stroke="#1e1a1c" strokeWidth="1.8" />
+    <ellipse cx="20" cy="17.2" rx="6" ry="5.6" fill="#6f6a2c" stroke={OUTLINE} strokeWidth="1.6" />
+    <path d="M16.2 20.6 Q20 23 23.8 20.6" fill="none" stroke="#ffe04a" strokeWidth="2" />
+    {both(
+      <>
+        <ellipse
+          cx="15.8"
+          cy="9"
+          rx="4.6"
+          ry="5.2"
+          fill="#b5341c"
+          stroke={OUTLINE}
+          strokeWidth="1.6"
+        />
+        <ellipse cx="14.8" cy="6.6" rx="1.5" ry="1.2" fill="#ff8a5a" />
+      </>,
+    )}
+  </>
+);
+
 /** The segments of the caterpillar from its tail up to its head: the place, the size and the side of its spot. */
 const SEGMENTS = [
   { x: 15.5, y: 35.2, r: 3.9, spot: -1 },
@@ -1245,6 +1291,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   armyants: armyant,
   kamikazes: kamikaze,
   trapjaws: trapjaw,
+  hoverflies: hoverfly,
   mosquitoes: mosquito,
   anopheles,
   fireflies: firefly,

@@ -81,6 +81,7 @@ const ENEMIES = [
   "Kamikaze Ants",
   "Trap-Jaw Ants",
   "Guard Ants",
+  "Hover Flies",
   "Mosquitoes",
   "Malaria Mosquitoes",
   "Fireflies",

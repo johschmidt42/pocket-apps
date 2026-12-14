@@ -1,14 +1,26 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import {
+  BLOCK_KINDS,
   BODY_GAP,
   ENTERING_MOTIONS,
   ROW_FORMATIONS,
   TURNING_FORMATIONS,
   type AntGroup,
+  type BlockFormation,
   type BlockKind,
   type BlockMotion,
 } from "../content/enemies.ts";
 import { groupOf } from "../content/waves.ts";
+import {
+  DART,
+  dartOffset,
+  MARCH,
+  marchOffset,
+  marchRate,
+  SCATTER,
+  scatterAt,
+  swapAt,
+} from "./block-steps.ts";
 import { clamp, smooth } from "./curves.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -161,7 +173,9 @@ export function volleyOf(block: AntGroup): number {
 
 /** How far the block can move to each side: each body stays in the field. `halfWidth`: a block that is larger now. */
 function sideRoom(extent: Extent, halfWidth = extent.halfWidth): number {
-  return Math.max(FIELD.width / 2 - EDGE - extent.margin - halfWidth, 0);
+  // A shape that is not in the middle (a formation that is not full) has less room at one side.
+  const off = Math.abs(extent.middle.x);
+  return Math.max(FIELD.width / 2 - EDGE - extent.margin - halfWidth - (off < 1 ? 0 : off), 0);
 }
 
 /**
@@ -263,7 +277,8 @@ function flybyOffset(seconds: number, drift: number): Point {
 
 /**
  * The place of a member of a block, moved by the motion of the block. `shape` is its place in the shape of the
- * formation, `slot` its column and its row in the block, `tick` the ticks since the start of the wave.
+ * formation, `slot` its column and its row in the block, `tick` the ticks since the start of the wave. `shapeAt` gives
+ * the place of another member in the shape: in "swap", a member flies there.
  * - "sway": to the left and to the right (`swayDistance`, `swaySeconds`).
  * - "orbit": the whole block flies in a circle: each member circles in step with the others.
  * - "figure8": the whole block flies a figure eight.
@@ -277,6 +292,11 @@ function flybyOffset(seconds: number, drift: number): Point {
  * - "bounce": it flies at a slant and bounces back from the edges (`BOUNCE`).
  * - "sweep": from side edge to side edge, a step lower at each turn, then back up (`SWEEP`).
  * - "breathe": it sways and gets larger and smaller again (`BREATHE`).
+ * - "dart": it stands still, then darts to its next place (`DART` in `block-steps.ts`).
+ * - "swap": its two halves change places through each other (`SWAP`). A block whose rows have no room to open, and a
+ *   formation that is not in straight rows, changes its side as a whole.
+ * - "march": it hops from edge to edge, a step down at each edge (`MARCH`).
+ * - "scatter": it bursts apart into a cloud and comes together again in mirrored places (`SCATTER`).
  * No motion moves a block higher than its shape: the top row stays under the top edge.
  */
 export function placeInMotion(
@@ -285,6 +305,7 @@ export function placeInMotion(
   shape: Point,
   slot: { column: number; row: number },
   tick: number,
+  shapeAt: (slot: { column: number; row: number }) => Point,
 ): Point {
   const seconds = tick * TICK_SECONDS;
   const reach = Math.min(block.swayDistance, sideRoom(extent));
@@ -337,7 +358,7 @@ export function placeInMotion(
       const apart = Math.min(SPLIT.apart, sideRoom(extent)) * open;
       // One half bobs up, the other one down: the lower half stays over the part of Seven (with many members, a block
       // is lower). The bands of a mixed wave bob in step: they have room under them.
-      const most = Math.min(SPLIT.bob, downRoom(extent));
+      const most = Math.min(SPLIT.bob, downRoom(extent), splitUp(block, extent));
       const bob = turning ? 0 : most * open * Math.sin(cycleAngle(SPLIT.bobSeconds));
       const fromMiddle = shape.x - extent.middle.x;
       const half = clamp(fromMiddle / SPLIT.soft, -1, 1);
@@ -353,11 +374,12 @@ export function placeInMotion(
       return { x: shape.x + offset.x, y: shape.y + Math.max(offset.y, -downRoom(extent)) };
     }
     case "ripple": {
-      const phase = cycleAngle(RIPPLE.seconds) - (turning ? 0 : slot.column * RIPPLE.step);
-      return {
-        x: shape.x + sway,
-        y: shape.y - Math.min(RIPPLE.high, downRoom(extent)) * (0.5 - 0.5 * Math.cos(phase)),
-      };
+      // The chevrons and the hourglass have no columns: the wave runs from side to side, lower and longer.
+      const free = isOneOf(FREE_FORMATIONS, block.formation);
+      const along = free ? (shape.x / (2 * extent.margin)) * 0.4 : slot.column * RIPPLE.step;
+      const phase = cycleAngle(RIPPLE.seconds) - (turning ? 0 : along);
+      const high = Math.min(free ? RIPPLE.high * 0.6 : RIPPLE.high, downRoom(extent));
+      return { x: shape.x + sway, y: shape.y - high * (0.5 - 0.5 * Math.cos(phase)) };
     }
     case "lanes": {
       const loop = FIELD.width + 2 * (extent.halfWidth + extent.margin + LANES.pad);
@@ -388,5 +410,152 @@ export function placeInMotion(
         y: extent.highest + (shape.y - extent.highest) * scale,
       };
     }
+    case "dart": {
+      const offset = dartOffset(seconds, sideRoom(extent), Math.min(DART.depth, downRoom(extent)));
+      return { x: shape.x + offset.x, y: shape.y + offset.y };
+    }
+    case "march": {
+      // The rows hop one after the other, from the bottom row up.
+      const rows = isOneOf(ROW_FORMATIONS, block.formation) ? block.rows - 1 - slot.row : 0;
+      const later = Math.min(rows * ROW_LAG, 1 - MARCH.move);
+      const offset = marchOffset(seconds, sideRoom(extent), downRoom(extent), later);
+      return { x: shape.x + offset.x, y: shape.y + offset.y };
+    }
+    case "swap":
+      return inSwap(block, extent, shape, slot, seconds, shapeAt, sway);
+    case "scatter": {
+      const { apart, mirrored } = scatterAt(seconds, chanceOf(slot));
+      const home = {
+        x: (mirrored ? 2 * extent.middle.x - shape.x : shape.x) + sway,
+        y: shape.y,
+      };
+      if (apart <= 0) return home;
+      const cloud = cloudPlace(block, extent, slot, seconds);
+      return {
+        x: home.x + (cloud.x - home.x) * apart,
+        y: home.y + (cloud.y - home.y) * apart,
+      };
+    }
   }
+}
+
+/**
+ * How far the upper half of a split can bob up: the high formations of `FREE_FORMATIONS` stay under the top edge. The
+ * other ones have room there, and the bands of a mixed wave must bob by the same height.
+ */
+function splitUp(block: AntGroup, extent: Extent): number {
+  return isOneOf(FREE_FORMATIONS, block.formation) ? upRoom(extent) : SPLIT.bob;
+}
+
+/** The formations that stand still, but have no columns and no straight rows: `column` says nothing about a place. */
+const FREE_FORMATIONS = ["chevrons", "hourglass"] as const satisfies BlockFormation[];
+
+/** In the march, a row hops this part of a hop later than the row under it. */
+const ROW_LAG = 0.09;
+
+/** A fixed number from 0 to 1 for a place in a block: it looks like chance. */
+function chanceOf({ column, row }: { column: number; row: number }, salt = 0): number {
+  const mixed = Math.sin(column * 12.9898 + row * 78.233 + salt * 37.719) * 43758.5453;
+  return mixed - Math.floor(mixed);
+}
+
+/**
+ * The place of a member in the motion "swap". The rows open to two rooms, and one half sinks by one room: then each row
+ * of it flies through the gap between two rows of the other half, and all keep their room. The top row stays at its
+ * height. Each half keeps its order: a member flies to the place of the member as many columns farther as the other
+ * half has.
+ */
+function inSwap(
+  block: AntGroup,
+  extent: Extent,
+  shape: Point,
+  slot: { column: number; row: number },
+  seconds: number,
+  shapeAt: (slot: { column: number; row: number }) => Point,
+  sway: number,
+): Point {
+  const { open, over, sinks } = swapAt(seconds);
+  const room = 2 * extent.margin;
+  const high = block.rows > 1 ? (extent.highest - extent.lowest) / (block.rows - 1) : 2 * room;
+  const opened = Math.max(2 * room - high, 0);
+  const inRows = isOneOf(ROW_FORMATIONS, block.formation);
+  if (!inRows || block.columns < 2 || opened * (block.rows - 1) + room > downRoom(extent)) {
+    // The whole block changes its side on a bow: lowest in the middle of its way.
+    const dip = Math.min(SIDE_DIP, downRoom(extent)) * Math.sin(Math.PI * over);
+    return { x: shape.x + sideRoom(extent) * (2 * smooth(over) - 1), y: shape.y - dip };
+  }
+  const left = Math.floor(block.columns / 2);
+  const isLeft = slot.column < left;
+  const other = shapeAt({
+    row: slot.row,
+    column: slot.column + (isLeft ? block.columns - left : -left),
+  });
+  const down = open * (opened * slot.row + (isLeft === sinks < 0 ? room : 0));
+  return { x: shape.x + (other.x - shape.x) * over + sway, y: shape.y - down };
+}
+
+/** The depth of the bow of a block that changes its side as a whole. */
+const SIDE_DIP = 110;
+
+/**
+ * The place of a member in the cloud of the motion "scatter": the members in their order, each one anywhere in its own
+ * cell of a grid over the upper field. The cells have room for a body and more, so that two members keep their room.
+ * Each member floats a little in its cell, and each cloud is another one (`seconds` chooses it).
+ */
+function cloudPlace(
+  block: AntGroup,
+  extent: Extent,
+  slot: { column: number; row: number },
+  seconds: number,
+): Point {
+  const room = 2 * extent.margin;
+  const count = block.columns * block.rows;
+  const wide = FIELD.width - 2 * EDGE - room;
+  // A shape that turns counts as a little higher than it is: the cloud stays under the top edge.
+  const top = Math.min(extent.highest, FIELD.height / 2 - EDGE - extent.margin);
+  const high = top - extent.lowest + downRoom(extent);
+  // As many rows as fit, but a row with at least 5 members.
+  const most = Math.max(Math.floor(high / (room * SCATTER.cell)) + 1, 1);
+  const rows = clamp(Math.ceil(count / 5), 1, most);
+  const number = slot.row * block.columns + slot.column;
+  const row = Math.floor((number * rows) / count);
+  const first = Math.ceil((row * count) / rows);
+  const inRow = Math.ceil(((row + 1) * count) / rows) - first;
+  const cellX = wide / inRow;
+  const cellY = rows > 1 ? high / (rows - 1) : 0;
+  const { turn } = scatterAt(seconds, 0);
+  const angle = 2 * Math.PI * (chanceOf(slot, turn) + seconds * 0.35);
+  const float = 0.25;
+  // The free part of a cell: half of it to each side. The rows at the top and at the bottom stay in their cells.
+  const freeX = Math.max((cellX - room) / 2, 0);
+  const freeY = Math.max((cellY - room) / 2, 0);
+  const part = (salt: number) => (2 * chanceOf(slot, turn * 3 + salt) - 1) * (1 - float);
+  const up = clamp(part(1) * freeY + Math.sin(angle) * float * freeY, -freeY, freeY);
+  const y = top - row * cellY + up;
+  return {
+    x:
+      (number - first + 0.5) * cellX - wide / 2 + part(2) * freeX + Math.cos(angle) * float * freeX,
+    y: clamp(y, top - high, top),
+  };
+}
+
+/** True while the members of a block cross each other in their flight (the motion "scatter"). */
+export function isCrossing(motion: BlockMotion, tick: number): boolean {
+  return motion === "scatter" && scatterAt(tick * TICK_SECONDS, 0).flying;
+}
+
+/**
+ * The clock of the motion "march" runs one tick: faster with fewer members. All marching blocks of a wave have one
+ * clock: they march in step.
+ */
+export function tickMarch(state: GameState): void {
+  let living = 0;
+  let all = 0;
+  for (const kind of BLOCK_KINDS) {
+    const block = groupOf(state.wave, kind);
+    if (block?.motion !== "march") continue;
+    all += block.columns * block.rows;
+    for (const enemy of state.enemies) if (enemy.kind === kind) living += 1;
+  }
+  if (all > 0) state.round.marchTicks += marchRate(living, all);
 }

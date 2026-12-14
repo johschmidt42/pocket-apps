@@ -186,6 +186,13 @@ import {
 } from "./antqueen.ts";
 import { addSoldiers, moveSoldier, soldierLine } from "./soldiers.ts";
 import { addBearers, isBearerGone, moveBearer } from "./bearers.ts";
+import {
+  addHoverflies,
+  firstHoverflyAttack,
+  isShadowing,
+  moveHoverfly,
+  startHoverflyAttacks,
+} from "./hoverflies.ts";
 import { addMortars, firstMortarAttack, moveMortar, startMortarAttacks } from "./mortars.ts";
 import { addArgiopes, firstArgiopeAttack, moveArgiope, startArgiopeAttacks } from "./argiopes.ts";
 import { dropWeb } from "./webs.ts";
@@ -561,6 +568,19 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     // No line for its dive: its way bends after Seven, and it bursts near him. A step to the side does not help. The
     // bot shoots it instead, so that it bursts far from him. (With the line, the bot lost 3.2 to 4.4 spots in a game,
     // not 0.6 to 1.3.)
+    botWeapon: () => "own",
+  },
+  // The hover fly flies in a block, and shadows Seven in turns (see `hoverflies.ts`).
+  hoverfly: {
+    ...PLAIN,
+    add: addHoverflies,
+    move: moveHoverfly,
+    startAttacks: startHoverflyAttacks,
+    // It stands still over the place where its string falls: the bot leaves that line. It does not flee before: the
+    // hover fly would follow it.
+    inLine: (fly) => (fly.state === "shooting" ? fly : null),
+    // The bot does not hunt a shadow: it keeps its distance to him, and the two flew from edge to edge for ever.
+    botIgnores: (fly) => isShadowing(fly) && fly.state !== "shooting",
     botWeapon: () => "own",
   },
   // The trap-jaw ant floats in a row, and in turns jumps near Seven and snaps: its ring of shock hurts him (see
@@ -1417,6 +1437,7 @@ export function firstAttacks(): Attacks {
     guard: firstGuardAttack(),
     woodant: firstWoodAntAttack(),
     kamikaze: firstKamikazeAttack(),
+    hoverfly: firstHoverflyAttack(),
     trapjaw: firstTrapjawAttack(),
     stinkbug: firstStinkbugAttack(),
     wasp: firstWaspAttack(),

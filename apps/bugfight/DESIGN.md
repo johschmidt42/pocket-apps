@@ -1196,7 +1196,7 @@ Decision: the group of a block (`AntGroup`) has three fields more. They are pure
   - The ways take 1, 1.7, 0.8 and 1.6 times `entrySeconds`. A member does not attack on its way, as before.
 - **The flights** (`flights`): the block comes in one or more flights, each some rows from the top. A block has at most one flight per row. The patterns use 1 or 2 flights. A flight starts when the last member of the flight before it has done 70 % of its way in. With the snake and the rain, the flights come in turns from the left and from the right. With the corners and the loop, each flight comes from both corners.
 - **Side and order from the place:** the side and the order of the start of a member come from its place in the formation at the start, not from its column. In a ring, the column says nothing about the place: a member from the left corner flies to a place at the left.
-- **The order of the games:** `BLOCK_PATTERNS` in `content/waves.ts` held 8 patterns (20 since 2026-12-10, 36 since 2026-12-11, 46 since 2026-12-12, see "Motions, more formations and more ways in" and "A larger palette of formations" below). Each new game takes the next one, so that each game looks new: the classic block from the corners, the wedge as a snake in 2 flights, the ring with loops, the wings as rain in 2 flights, the block with loops in 2 flights, the wedge as rain, the ring as a snake in 2 flights, and the wings from the corners in 2 flights. Each formation and each way in comes two times, each time with another partner. A fixed order and not chance: each pattern is tested by eye, and no pattern comes two times in a row.
+- **The order of the games:** `BLOCK_PATTERNS` in `content/waves.ts` held 8 patterns (20 since 2026-12-10, 36 since 2026-12-11, 46 since 2026-12-12, 59 since 2026-12-13, see "Motions, more formations and more ways in" and "A larger palette of formations" below). Each new game takes the next one, so that each game looks new: the classic block from the corners, the wedge as a snake in 2 flights, the ring with loops, the wings as rain in 2 flights, the block with loops in 2 flights, the wedge as rain, the ring as a snake in 2 flights, and the wings from the corners in 2 flights. Each formation and each way in comes two times, each time with another partner. A fixed order and not chance: each pattern is tested by eye, and no pattern comes two times in a row.
 - **Only a block alone:** a mixed wave keeps its block (the webs of the weavers are in front of their small block, and "All" puts the other enemies around the block). The campaign can later give each level its own pattern.
 - **Options:** `?formation=ring`, `?entry=loop` and `?flights=2` in the address fix the pattern for each game.
 
@@ -1270,6 +1270,30 @@ The user missed variety in the ways in of chapter 1. The paths are in `PATH_POIN
 - `burst`: the block comes as one ball that turns, pulls itself together in the middle of the field (the warning), and bursts: each member flies out to its place. Only one block of a wave can have it (`LONE_ENTRIES`).
 - In a mixed wave of the campaign, each kind can have its own way in and its own rows (`own` of `WaveMoves`, `BAND_FORMATIONS`).
 - The free play rotates through 46 patterns: 10 new ones at the end.
+
+### New choreography for chapter 3 (built on 2026-12-13)
+
+The user wished for other attack formations in chapter 3 too. A block has 4 more formations, 4 more ways in and 4 more motions. Each kind of block can use them. The shapes are in `src/sim/formation-shapes.ts`, the time plans of the motions in `src/sim/block-steps.ts`, the paths in `src/sim/formations.ts`.
+
+- **Formations:**
+  - `windmill`: up to 3 mills side by side, with 4 to 6 straight arms. One turn takes 12 seconds. Two neighbors turn in opposite ways, and the arms of one go through the gaps of the other.
+  - `daisy`: 1 to 3 flowers that turn. The petals turn one way, the heart turns faster. A flower has 5 petals, not 6: six pointed petals are a star that means something else.
+  - `chevrons`: squadrons of 5, each one a V with its point down at Seven. Big ants have fewer squadrons side by side and more rows.
+  - `hourglass`: 3, 5 or 7 rows, wide, narrow in the middle, wide again.
+- **Ways in:**
+  - `cascade`: both halves come down large steps from the top corners, as water.
+  - `carousel`: the whole block turns in one flat ring around the field. Then each member leaves the ring under its own place. Only one block of a wave can have it (`LONE_ENTRIES`).
+  - `braid`: two strings come low from the sides and weave through each other. Both fly at the same speed.
+  - `curls`: one chain draws three curls next to each other, as a lasso.
+- **Motions:**
+  - `dart`: the block stands still for 1.15 seconds, pulls back a little (the warning), and darts to its next place in 0.3 seconds.
+  - `swap`: the rows open, and the two halves fly through each other to the other side. A formation without straight rows flies to the other side as a whole, on a bow.
+  - `march`: the steps of Space Invaders. The block hops to the edge, makes a step down and hops back, the bottom row first. After 4 steps down, it climbs back up. With fewer members, its clock runs faster (up to 2.6 times). Its lowest body stays over `LOWEST_BODY`.
+  - `scatter`: the block bursts apart into a loose cloud, hangs there for 2.2 seconds and comes together again in mirrored places.
+- **In a band of a mixed wave:** the ways in `cascade`, `braid` and `curls`, and the motions `dart` and `march` work. The carousel, `swap` and `scatter` are only for a block alone. The four formations are too high for a band.
+- **The rule of the room** stays: no two members come nearer than their bodies and the gap, for each kind, each formation and each motion (`formation-room.test.ts`). One exception: on the two short flights of `scatter` (0.8 and 1.3 seconds), the members cross each other, as a swarm does.
+- **The old motions got two small rules:** a formation that is not in the middle stays in the field at both sides, and the upper half of the chevrons and of the hourglass stays under the top edge in `split`. A comparison of 78 waves of chapters 1 and 2 before and after shows the same moves; only the wheels of one wave sway a little less.
+- The free play rotates through 59 patterns: 13 new ones at the end.
 
 ### Variants of a kind (built in version 16.0)
 
@@ -1519,6 +1543,19 @@ The third of the four new ants (the user's choice, 2026-12-07): the kamikaze ant
 - **The look:** the figure of the flying ant, in a dull ochre, with a big back part with two bright yellow bands of poison (`models/kamikaze.ts`). The motion "swell": its back part grows and blinks faster and faster; "dive": it leans forward, its back part big. The bot does not step out of the line of a dive: the dive bends after Seven, and the ant bursts near him. The bot shoots it, so that it bursts far from him. (A wrong line, a place in place of a direction, hid this until 2026-12-11. With the right line, the bot lost 3.2 to 4.4 spots in a game, not 0.6 to 1.3, and lost 30 of 384 games, not 2.)
 - **In chapter 1** (CAMPAIGN.md): alone in the first wave of "The Fungus Garden", and mixed in "The Brood Chambers".
 
+### The hover fly (built on 2026-12-13)
+
+The base enemy of chapter 3 is the hover fly ("Schwebfliege", `hoverfly`, the choice `hoverflies`), as the flying ant is the one of chapter 1. The numbers are in `HOVERFLY` in `src/content/enemies.ts`, the logic is in `src/sim/hoverflies.ts`, the figure in `src/models/hoverfly.ts`.
+
+- **The real animal:** a hover fly is harmless, but it wears the bands of a wasp: birds leave it alone. No insect hovers better. A male shadows a rival in the air and copies each of its moves.
+- **The idea, the shadow:** the block of 40 does not shoot. In turns (each 1.6 seconds, at most two at a time), the hover fly nearest over Seven darts to a place beside his line of fire, 205 units over him. It copies his moves for 1.1 seconds, 0.13 seconds behind. It blinks for 0.6 seconds (the warning). At the end of the blinking, it darts over the place where Seven will be in half a second if he flies on. There it stands still and shoots 4 drops straight down. Then it darts back.
+- **The answer:** turn around at the last moment. Or shoot it: when Seven turns around, his shadow comes a moment too late and is in his line of fire; and it stands still when it shoots.
+- **Why beside him:** at first, the shadow stood right over Seven. It flew into his stones before it shot: a player who only stood still and fired lost no spot.
+- **Balance** (2 stones per fly, as a fire ant; the bot, 8 games per weapon): it wins each game. The times against the hover flies, and in brackets against the same block of fire ants: cherry stones 43 (40) seconds, burning glass 63 (34), dandelion 28 (28), gas 48 (55). It keeps 6 to 7 spots (fire ants: 5 to 7). A player who stands still and fires loses in 26 seconds. A player who flies slowly from side to side loses too. A player who changes his direction often loses nothing.
+- **The bot** does not hunt a shadow. Else the last fly and the bot flew from edge to edge for ever: the fly keeps its distance.
+- **The look:** from above: two huge red brown eyes that meet on the head, one pair of clear wings, the two small knobs of a fly behind them, no waist, and an orange back part with black bands. It stands still in the air, only its wings flicker. It looks at Seven. When it dies, its costume bursts: the black bands fly off.
+- **The sounds** play existing ones for now: the dive of the mosquito (`hover-dart`), the lane warning (`hover-warn`) and the spray of acid (`hover-string`).
+
 ### The trap-jaw ant (built in version 50.0)
 
 The last of the four new ants (the user's choice, 2026-12-07): the trap-jaw ant ("Schnappkieferameise", `trapjaw`). The numbers are in `TRAPJAW` in `src/content/enemies.ts`, the logic in `src/sim/trapjaws.ts`, the figure in `src/models/trapjaw.ts`.
@@ -1613,7 +1650,7 @@ The third fly ("Greenbottles", "Schmeißfliegen"; the choice `greenbottles`, 3 f
 - **The toughness:** 96 hit points. At its death, it swells and bursts with a green splash and a wobble: funny, not disgusting.
 - **The balance:** 21 seconds with the stones, 31 with the dandelion (0.5 lost spots), 13 with the burning glass, 19 with the gas. The rose chafers need 18 and 21 seconds with the stones and the dandelion.
 
-**The grid of the enemies** has 17 columns on two rows since the new enemies of chapter 3, with icons of 2.2 in place of 2.5 `cqw`. With 14 columns, the grid had three rows, and the panel was too high for a window of 1280 × 720.
+**The grid of the enemies** has 18 columns on two rows since the new enemies of chapter 3, with icons of 2.2 in place of 2.5 `cqw`. With 14 columns, the grid had three rows, and the panel was too high for a window of 1280 × 720.
 
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)
 

@@ -85,6 +85,7 @@ export function nextWave(state: GameState): void {
   round.startCount = state.enemies.length;
   round.number += 1;
   round.startTick = state.tick;
+  round.marchTicks = 0;
 }
 
 /**

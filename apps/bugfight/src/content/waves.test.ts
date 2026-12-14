@@ -81,9 +81,9 @@ describe("the patterns of a block", () => {
   });
 });
 
-// The rows had 14 items until chapter 3. With the new enemies of the picnic, the grid got 17 columns with
+// The rows had 14 items until chapter 3. With the new enemies of the picnic, the grid got 18 columns with
 // smaller icons (`round-choice.tsx`): the rule is the same, two rows and no third one.
-test("all choices of the enemies fit in two rows of 17 on the setup screen: a third row makes the panel too high", () => {
+test("all choices of the enemies fit in two rows of 18 on the setup screen: a third row makes the panel too high", () => {
   // With the dice at the end.
-  expect(WAVE_ITEMS.length).toBeLessThanOrEqual(2 * 17);
+  expect(WAVE_ITEMS.length).toBeLessThanOrEqual(2 * 18);
 });

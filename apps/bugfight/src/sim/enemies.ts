@@ -10,7 +10,7 @@ import { movesNow } from "./core-effects.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { ownsEntry } from "./motions.ts";
+import { ownsEntry, tickMarch } from "./motions.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { Enemy, GameState } from "./state.ts";
@@ -75,6 +75,7 @@ function queueBlocks(wave: Wave, enemies: Enemy[]): void {
  * wasps, wasps hunt, and weavers spin, bite and mend.
  */
 export function moveEnemies(state: GameState, events: SimEvent[]): void {
+  tickMarch(state);
   for (const kind of ENEMY_KINDS) startAttacks(state, kind, events);
   for (const enemy of state.enemies) {
     enemy.prevX = enemy.x;

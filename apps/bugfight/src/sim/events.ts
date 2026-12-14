@@ -55,6 +55,12 @@ export type SimEvent =
   | { type: "court-drum"; tremble: boolean }
   /** An ant spat a drop from here. */
   | { type: "enemy-spit"; x: number; y: number }
+  /** A hover fly darts from here: over Seven, or back to its place. */
+  | { type: "hover-dart"; x: number; y: number }
+  /** A hover fly over Seven blinks: it shoots soon. */
+  | { type: "hover-warn"; x: number; y: number }
+  /** A hover fly shoots its string of drops from here. */
+  | { type: "hover-string"; x: number; y: number }
   /** An enemy (a carpenter ant, a soldier of the queen) starts its dive at Seven. */
   | { type: "enemy-dive"; id: number }
   /** The big caterpillar drops a ball of frass from here (in its phase 3). */

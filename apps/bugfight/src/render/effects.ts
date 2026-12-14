@@ -537,6 +537,17 @@ const GRAIN_SHELLS: Burst = {
   fall: 0,
 };
 
+/** A hover fly darts away: a few golden glints stay where it was. */
+const DART_GLINTS: Burst = {
+  count: 7,
+  colors: [new Color("#ffe04a"), new Color("#fff3c4"), new Color("#ffb21e")],
+  slowest: 30,
+  fastest: 130,
+  size: 6,
+  seconds: 0.35,
+  fall: 0,
+};
+
 /** A splitting stone of the "Kernspucker" bursts: a few small pale chips. */
 const STONE_CHIPS: Burst = { ...GRAIN_SHELLS, count: 6, fastest: 260, size: 4, seconds: 0.35 };
 
@@ -1294,6 +1305,10 @@ export function createEffects(seed: number): Effects {
             particles.burst(event.x, event.y, PETALS);
             particles.burst(event.x, event.y, { ...LOOT_SPARKS, count: 14, fastest: 420 });
             break;
+          // A hover fly darts: where it was, some glints stay in the air.
+          case "hover-dart":
+            particles.burst(event.x, event.y, DART_GLINTS);
+            break;
           // The flare of the fireflies shows the volley: no particles, so the player sees the drops. The other events
           // have no effect. The spit, the dive and the fall are for the sound: the picture shows them already.
           case "firefly-volley":
@@ -1304,6 +1319,8 @@ export function createEffects(seed: number): Effects {
           case "wave-done":
           case "wave-cleared":
           case "lesson-step":
+          case "hover-warn": // The figure of the hover fly blinks and jerks.
+          case "hover-string":
           case "enemy-spit":
           case "enemy-dive":
           case "carriers-down":

@@ -424,6 +424,23 @@ test.each(WEAPON_SEEDS)(
 );
 
 test.each(WEAPON_SEEDS)(
+  "the bot wins against the hover flies with $weapon (seed $seed): it leaves the line of their strings",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.hoverflies);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(5);
+    expect(seconds).toBeGreaterThan(15);
+    expect(seconds).toBeLessThan(100);
+  },
+);
+
+test("a player that does nothing loses against the hover flies, also if he always fires", () => {
+  expect(play(1, () => NO_INPUT, 120, "seeds", WAVES.hoverflies).state.over).toBe("lost");
+  const fires = play(1, () => ({ ...NO_INPUT, fire: true }), 120, "seeds", WAVES.hoverflies);
+  expect(fires.state.over).toBe("lost");
+});
+
+test.each(WEAPON_SEEDS)(
   "the bot wins against the wood ants with $weapon (seed $seed): it gets out of their fans of acid",
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.woodants);

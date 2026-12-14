@@ -1,7 +1,7 @@
 import { ANT, type AntGroup } from "../content/enemies.ts";
 import { setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
-import { blockStarts, entryOf, placeOf, waveTick } from "./formations.ts";
+import { blockStarts, entryOf, motionTick, placeOf } from "./formations.ts";
 import { mayAttack, volleyOf } from "./motions.ts";
 import type { SimEvent } from "./events.ts";
 import { random } from "./random.ts";
@@ -46,7 +46,7 @@ export function moveInBlock(
   spitEverySeconds: number,
   events: SimEvent[],
 ): void {
-  const place = placeOf(block, ant, waveTick(state));
+  const place = placeOf(block, ant, motionTick(state, block));
   // A block that flies by spits a short volley while it is over the field, and nothing out of it.
   const every = spitEverySeconds / volleyOf(block);
 
