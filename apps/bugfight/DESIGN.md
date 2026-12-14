@@ -752,6 +752,45 @@ Chapter 3 of the campaign is at the picnic. Each level shows its own part of it,
 - **The basket** (the stand "basket" in `SHOP_STANDS`, the kind "basket" of `mound-painter.ts`, `src/render/basket-stand-painter.ts`) is the place of the workshops of this chapter. It is a picnic basket of wicker on a checked napkin, as high and as large as the stump. The entrance is an open hatch in its lid, with the cloth of the lining around it, a ladder and a warm light. A corkscrew, the lid of a jam jar with screws, two cubes of sugar and a lantern lie on the lid. The mechanic of the first workshop stands there. A turned over teacup was the other idea. From above, a cup is only a ring in a ring: the basket shows better what it is.
 - **The cost.** The sheets have the same sizes as in the forest: 1024 x 2048 pixels for the floor, 2048 x 4096 for the things, 512 x 1024 and 256 x 512 for the two near layers. Thus each form needs the same memory. A form paints in 225 to 410 ms, once at the start of its level (jars 245, grill 235, melon 225, cake 275, blanket 320, paper 400, lawn 405; the forms of the forest need 190 to 365 ms, measured in the same run). In the flight, the levels have no frame over 28 ms that the levels of the forest do not have.
 
+### The forms of the pond (built on 2026-12-14)
+
+Chapter 4 of the campaign is at the pond. Each level shows its own part of it, as the levels of the picnic do. The list is `POND_FORMS` in `src/content/scenes.ts`. The pictures are `POND_ARTS` in `src/render/pond-forms.ts`. Each form has its own painter (`pond-<form>-painter.ts`). The free play shows the pond with no form, as before. To see a form: `?scene=pond&form=mist&hide_ui=true`.
+
+**The idea: one day at the water.** The light changes from form to form. The player must know each place in one second. Thus the forms differ in five things: the floor, the things on it, the light, the haze and the way the water moves.
+
+| Form     | Time of the day | What it shows                                                                      | How it moves                                                   |
+| -------- | --------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `mist`   | Early morning   | The shore: wet stones, roots, webs with dew                                        | Banks of mist drift to the side                                |
+| `reeds`  | Forenoon        | A channel: reeds and cattails at both sides, sand with ripples, snail shells       | A net of light on the sand, small fish, reeds in the wind      |
+| `lilies` | Noon            | Large pads, white and pale violet flowers, deep turquoise water                    | A net of light, a large dull carp glides by                    |
+| `storm`  | Thunderstorm    | Steel blue waves, torn leaves, broken cattails, foam                               | Rows of waves, dark squalls, rings of rain, leaves in the wind |
+| `brook`  | After the rain  | A fast brook: amber gravel in the middle, green channels, round stones with foam   | Streaks, leaves, sticks and foam go down the field             |
+| `dusk`   | Evening         | The sky in the water: bands of copper and violet, black reeds, leaves of the lotus | Slow ripples, gnats, fireflies far off                         |
+| `swamp`  | Night           | Black water, carpets of duckweed, dead wood, mushrooms with a cold light           | Night mist, bubbles of gas at the sides                        |
+| `mirror` | Night           | Still black water: a huge pale moon, a ring of black reeds and dead trees          | Stars and clouds drift through the mirror, nothing else moves  |
+
+- **The three arenas.** `lilies` is the arena of the dragonfly: no pad lies in the middle there. `brook` is the arena of the caddisfly: a wide bed of fine gravel, and no stone is nearer to the middle than 300 units (a test checks it). `mirror` is the arena of the giant mosquito.
+- **The moon** (`POND_MOON` in `src/content/scenes.ts`) lies at x 0, y -10 in the field and has a radius of 235. The boss flies through it. Thus the painter and the boss read the same numbers. All layers of `mirror` have one speed (30): else the ring would not stand around the moon when the flight ends. The moon is a dull blue gray, so that shots and figures show on it.
+- **The colors.** Nothing is pink (the enemy shots) and nothing is golden (the pollen); tests check the painted colors and the colors of the films. Copper and violet mix to pink. Thus a band of slate blue lies between them in `dusk`. The hearts of the white flowers are dull ocher.
+- **The dark forms** take their numbers from the night garden. In the picture of the game, the middle of `swamp` has a lightness of 18 to 20 % and a saturation of 15 to 16 %, and its edges have 14 to 15 %. The middle is the lightest part: dark enemies show on it.
+- **The speed of the surface.** The ground under the water goes at 30, all that floats goes at 35. This is the factor of the perspective of the workshop (`MOUND_SCALE`, 1.17). Thus the raft floats together with the pads around it. In `brook`, the stones stand on the ground: both layers go at 30.
+
+**The moving water.** A painted tile that only scrolls looks like a floor, not like water. Thus a scene can have `water` (`SceneWater` in `src/render/scene-art.ts`). Each part is optional, and the other scenes did not change:
+
+- `ground`, `plants`, `near`: a **sway**. Two waves in the shader bend the picture of a layer a little, as moving water or wind does.
+- `films`: a **film** is one small gray pattern on a plane (`water-patterns.ts`, `water-films-view.ts`). It shows the pattern two times, at two sizes and with two ways, and joins them. "least" makes a net of light that dances, "both" makes clouds that change. All films are behind the figures: the mist never hides an enemy or a shot.
+- `marks`: the rings of the rain (21 units) and the bubbles of the swamp (13 units). They are small and faint, because large rings on the water are a warning (`water-view.ts`). The bubbles stay in the outer thirds of the field.
+- `fish` and `drifters`: fish under the water, and leaves, sticks and foam on it. Each kind is one mesh with many copies.
+- The fireflies of `dusk` are sparks with `flight: "wander"`: they light up, go out and stay dark for a while.
+
+**The numbers.** Painting time of all layers at the start of a scene, the middle of three runs, on the computer of the user while other sessions used it: mist 162, reeds 161, lilies 175, storm 115, brook 195, dusk 123, swamp 240 and mirror 184 ms. The forms of the picnic in the same run: jars 182, paper 338 and lawn 342 ms. The first carpet of duckweed took 580 ms: one path had all plants, and a canvas is slow with many shapes in one path. Now a path has 40 plants (190 ms). In a game with the bot, the pictures took as long as at the picnic, and no form had more long pictures (over 28 ms) than the garden.
+
+**The raft** (the stand "raft" in `SHOP_STANDS`, the kind "raft" of `mound-painter.ts`, `src/render/raft-stand-painter.ts`) is the place of the workshops of this chapter: nine sticks with their bark, tied to two cross sticks with blades of grass, with a piece of birch bark as the deck.
+
+- **Her workshop** is the empty shell of a pond snail, with the warm light in its opening. Half a mussel with nuts, a coil of grass rope, a paddle (the stick of an ice cream) and the lantern lie on the raft. The mechanic of the first workshop stands there.
+- **It floats.** The other stands are high things on the floor. The raft has the same height for Seven, but no sides down to the floor: its lily pads lie 25 units under its top, with the same perspective. Two dark pictures under the top are the wet lower side of the sticks.
+- **It rocks** (`ROCK` in `mound-view.ts`): at most 1.9 units to the sides, 0.014 in its turn and 0.045 in its lean. The pads go the other way and farther. The mechanic rocks with the raft. It must stay little, because Seven stands still on it.
+
 ### The painted cave (built in version 26.0)
 
 The tenth scene is a cave on the ground, seen from above: a long cave under rocks and roots, where many spiders live. Daylight falls in through gaps in the roof. The user asked for it before the winter: "a location on the ground, a kind of cave, but light comes in from outside", with many spiders. It is the home of the cocoons that come later as a part of the game (a shot cocoon releases spiderlings, see the plan of the campaign). The painter (`src/render/cave-painter.ts`) was written in the main session.

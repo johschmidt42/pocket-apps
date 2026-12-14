@@ -417,6 +417,9 @@ export function paintNearby(
   return { canvas: soften(sheet, look.soft ?? 1.1), tile };
 }
 
+/** So many plants of duckweed are in one path of the canvas. */
+const PLANTS_IN_PATH = 40;
+
 /**
  * A carpet of duckweed: thousands of small round leaves in three greens. `dense` (0 to 1) says where they float. Only the
  * outer parts of the field have carpets: the leaves look for their places there.
@@ -448,33 +451,26 @@ export function paintCarpet(
     );
     tone.list.push({ at, size: between(random, ...look.sizes) });
   }
-  // A plant has two or three leaves next to each other.
-  const trace = (list: { at: Point; size: number }[], grow: number, by: Point) => {
-    for (const { at, size } of list) {
-      for (const shift of wrapShifts(at.y, size * 3, tile)) {
-        const x = at.x + by.x;
-        const y = at.y + by.y;
-        traceOval(context, { x, y }, size * grow, size * grow * 0.8, size, shift);
-        traceOval(
-          context,
-          { x: x + size * 1.3, y: y + size * 0.5 },
-          size * 0.8 * grow,
-          size * 0.66 * grow,
-          0,
-          shift,
-        );
-      }
+  // A plant has two leaves next to each other. One path with all of them is slow: the canvas looks for each place where
+  // two shapes of a path cross (580 ms for the carpets of the swamp). Thus a path has only `PLANTS_IN_PATH` plants.
+  const paint = (list: { at: Point; size: number }[], color: string, grow: number, by: Point) => {
+    for (let start = 0; start < list.length; start += PLANTS_IN_PATH) {
+      fill(context, color, () => {
+        for (const { at, size } of list.slice(start, start + PLANTS_IN_PATH)) {
+          for (const shift of wrapShifts(at.y, size * 3, tile)) {
+            const x = at.x + by.x;
+            const y = at.y + by.y;
+            const second = { x: x + size * 1.3, y: y + size * 0.5 };
+            traceOval(context, { x, y }, size * grow, size * grow * 0.8, size, shift);
+            traceOval(context, second, size * 0.8 * grow, size * 0.66 * grow, 0, shift);
+          }
+        }
+      });
     }
   };
-  fill(context, look.shade, () => {
-    for (const { list } of groups) trace(list, 1.15, { x: 2.5, y: 3.5 });
-  });
+  for (const { list } of groups) paint(list, look.shade, 1.15, { x: 2.5, y: 3.5 });
   for (const { tone, list } of groups) {
-    fill(context, toneColor(tone, 0), () => {
-      trace(list, 1, ORIGIN);
-    });
-    fill(context, toneColor(tone, 9, 0.7), () => {
-      trace(list, 0.4, { x: -1, y: -1.2 });
-    });
+    paint(list, toneColor(tone, 0), 1, ORIGIN);
+    paint(list, toneColor(tone, 9, 0.7), 0.4, { x: -1, y: -1.2 });
   }
 }

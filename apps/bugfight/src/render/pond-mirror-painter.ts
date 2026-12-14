@@ -57,6 +57,8 @@ const MIDDLE: Point = {
   x: WIDTH / 2 + POND_MOON.x / SCENE_SCALE,
   y: ARENA - POND_MOON.y / SCENE_SCALE,
 };
+/** The moon in the tile of the ground, for the test that compares it with `POND_MOON`. */
+export const MIRROR_MOON = { ...MIDDLE, radius: MOON_RADIUS };
 /** All layers of the arena go at one speed: then the ring stands around the moon when the flight ends. */
 const SPEED = 30;
 
@@ -364,7 +366,7 @@ function paintEdge(random: () => number): Painting {
 const LIGHTS: SceneLights = {
   beams: [
     { color: "#e4edff", strength: 1.95, from: [-0.6, 0.8, 1] },
-    { color: "#9fc0f0", strength: 0.75, from: [0.2, -1, -0.4] },
+    { color: "#9fc0f0", strength: 0.5, from: [0.2, -1, -0.4] },
   ],
   around: { color: "#c6d2f2", strength: 0.8 },
 };

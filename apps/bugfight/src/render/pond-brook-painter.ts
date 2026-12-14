@@ -446,5 +446,5 @@ export const BROOK_ART: SceneArt = {
   },
 };
 
-/** A line of the stream that the tests check: the stones keep the middle of the arena free. */
+/** The stones in the tile, for the test that checks that the middle of the arena is free. */
 export const BROOK_ROCKS = ROCKS.map(([x, y, size]) => ({ center: { x, y }, radius: size }));
