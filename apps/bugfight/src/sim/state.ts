@@ -1939,6 +1939,8 @@ export type Dragonfly = EnemyBase &
     /** The number of its hunts and of its shots of the mask so far: the next ones are longer. */
     hunts: number;
     masks: number;
+    /** The surges so far. */
+    surges: number;
     /** The shots, the jets, the flights or the fans of this attack that came so far. */
     fired: number;
     /** How deep the larva is in the water: 0 on it, 1 deep. */

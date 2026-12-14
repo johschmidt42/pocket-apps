@@ -55,7 +55,7 @@ export const DRAGONFLY = {
   /** The circle of the larva, and of the breast of the dragonfly (`flyRadius`). */
   radius: 78,
   flyRadius: 64,
-  hitPoints: 8300,
+  hitPoints: 7600,
   entrySeconds: ARRIVAL.seconds,
   /**
    * Its entrance: a shade swims in under the water and around the field, with bubbles over it (the arrival and
@@ -90,10 +90,11 @@ export const DRAGONFLY = {
    * arm shoots out in `outSeconds`, `beyond` past Seven, at most `most` long. Its line hurts in the width `half` at both
    * sides. After a miss, it lies on the water for `stuckSeconds`: each shot at it counts. Then it folds back in
    * `backSeconds`. After a hit, it folds back at once. `shots`: the shots in one attack; only the last one gets stuck.
+   * The hooks hit the water so hard that `spray` drops fly off to all sides.
    */
   mask: {
-    aimSeconds: 0.95,
-    nextAimSeconds: 0.62,
+    aimSeconds: 0.85,
+    nextAimSeconds: 0.5,
     lockSeconds: 0.3,
     outSeconds: 0.14,
     beyond: 260,
@@ -105,7 +106,10 @@ export const DRAGONFLY = {
     stuckSeconds: 2.2,
     snapSeconds: 0.3,
     backSeconds: 0.45,
-    shots: [1, 2, 3],
+    shots: [2, 1, 3],
+    spray: 8,
+    spraySpeed: 235,
+    sprayRadius: 11,
   },
   /**
    * The jets: it turns its tail to Seven for `turnSeconds` and sucks in water for `suckSeconds` (the fan shows). Then
@@ -118,21 +122,22 @@ export const DRAGONFLY = {
     nextSuckSeconds: 0.34,
     afterSeconds: 0.42,
     jets: 3,
-    drops: 11,
-    apart: 0.17,
+    drops: 9,
+    apart: 0.2,
     speed: 350,
     radius: 12,
     push: 620,
     drag: 2.6,
     tail: 96,
     lowest: 40,
-    highest: 330,
+    highest: 260,
     side: 600,
   },
   /**
    * The surge: it dives in `diveSeconds`, follows Seven deep in the water at `stalkSpeed` for `stalkSeconds`, then the
    * bubbles boil at its place for `boilSeconds`: the mark is fixed. It bursts out in the circle `reach`, for
-   * `hitSeconds`, and `drops` drops fly off. Then it swims back to its line in `backSeconds`.
+   * `hitSeconds`, and `drops` drops fly off. `bursts`: the bursts in one
+   * attack; it dives again after `againSeconds`. Then it swims back to its line in `backSeconds`.
    */
   surge: {
     diveSeconds: 0.5,
@@ -141,7 +146,9 @@ export const DRAGONFLY = {
     boilSeconds: 0.75,
     reach: 138,
     hitSeconds: 0.12,
-    drops: 16,
+    bursts: [1, 2],
+    againSeconds: 0.35,
+    drops: 13,
     dropSpeed: 270,
     dropRadius: 12,
     restSeconds: 0.9,
@@ -230,7 +237,7 @@ export const DRAGONFLY = {
     1: {
       from: 1,
       attacks: ["mask", "jet", "surge"],
-      pauseSeconds: 0.7,
+      pauseSeconds: 0.5,
       flights: [0],
       aimSeconds: 0,
       nextAimSeconds: 0,
@@ -242,10 +249,10 @@ export const DRAGONFLY = {
     2: {
       from: 2 / 3,
       attacks: ["hunt", "retreat"],
-      pauseSeconds: 0.8,
-      flights: [1, 2],
-      aimSeconds: 1.15,
-      nextAimSeconds: 0.85,
+      pauseSeconds: 0.6,
+      flights: [2, 3],
+      aimSeconds: 1,
+      nextAimSeconds: 0.7,
       stopDrops: 5,
       fans: 6,
       fanDrops: 7,
@@ -260,7 +267,7 @@ export const DRAGONFLY = {
       nextAimSeconds: 0.45,
       stopDrops: 7,
       fans: 7,
-      fanDrops: 9,
+      fanDrops: 8,
       baskSeconds: 2.2,
     },
   } satisfies Record<MiniBossPhase, DragonflyPhase>,

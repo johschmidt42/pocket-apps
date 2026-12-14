@@ -37,6 +37,11 @@ export function startJet(boss: Dragonfly): void {
 }
 
 export function startSurge(boss: Dragonfly, events: SimEvent[]): void {
+  boss.surges += 1;
+  dive(boss, events);
+}
+
+function dive(boss: Dragonfly, events: SimEvent[]): void {
   setState(boss, "diving");
   events.push({ type: "water-splash", x: boss.x, y: boss.y, size: 2 });
   events.push({ type: "dragonfly-dive", x: boss.x, y: boss.y });
@@ -46,6 +51,12 @@ export function startSurge(boss: Dragonfly, events: SimEvent[]): void {
 export function shotsOf(boss: Dragonfly): number {
   const { shots } = BOSS.mask;
   return shots[(boss.masks - 1) % shots.length] ?? 1;
+}
+
+/** The bursts out of the water of the attack now. */
+function burstsOf(boss: Dragonfly): number {
+  const { bursts } = BOSS.surge;
+  return bursts[(boss.surges - 1) % bursts.length] ?? 1;
 }
 
 /** The seconds in which it aims its mask now. */
@@ -171,6 +182,7 @@ export function bubble(
 function burstOut(state: GameState, boss: Dragonfly, events: SimEvent[]): void {
   const { drops, dropSpeed, dropRadius, reach } = BOSS.surge;
   boss.deep = 0;
+  boss.fired += 1;
   setState(boss, "surging");
   const turn = random(state) * Math.PI;
   const apart = (2 * Math.PI) / drops;
@@ -221,6 +233,16 @@ export function larvaAttack(
       const last = boss.fired + 1 >= shotsOf(boss);
       setState(boss, last ? "stuck" : "snapping");
       const at = clawOf(boss);
+      pushFan(
+        state,
+        at,
+        random(state) * Math.PI,
+        mask.spray,
+        (2 * Math.PI) / mask.spray,
+        mask.spraySpeed,
+        mask.sprayRadius,
+        "jet",
+      );
       events.push({ type: "dragonfly-clack", ...at });
       events.push({ type: "water-splash", ...at, size: 1.2 });
       return false;
@@ -270,7 +292,9 @@ export function larvaAttack(
       return false;
     case "surging":
       turnTo(boss, state.player.x - boss.x, state.player.y - boss.y, 3);
-      if (after(boss, surge.restSeconds)) swimBack(boss, group);
+      if (boss.fired < burstsOf(boss)) {
+        if (after(boss, surge.againSeconds)) dive(boss, events);
+      } else if (after(boss, surge.restSeconds)) swimBack(boss, group);
       return false;
     case "swimming":
       moveOnWay(boss, surge.backSeconds);

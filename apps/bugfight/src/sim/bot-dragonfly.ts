@@ -25,6 +25,10 @@ const DISTANCES = [90, 180, 300];
 /** As a player, the bot needs this time to see that a line is fixed. */
 const SEES_SECONDS = 0.18;
 
+/** With this many drops this near, it looks for a way through all of them. Else it dodges one drop as usual. */
+const MANY_DROPS = 3;
+const NEAR_DROPS = 120;
+
 /** The distance of a place to a line between two points. */
 function distanceTo({ from, to }: Danger, place: Point): number {
   const dx = to.x - from.x;
@@ -60,10 +64,10 @@ export function fightDragonfly(state: GameState, want: Point): Point | undefined
   const boss = dragonflyOf(state);
   if (boss === undefined) return undefined;
   const dangers = dangersOf(boss);
-  const near = state.drops.some(
-    (drop) => Math.hypot(drop.x - state.player.x, drop.y - state.player.y) < 190,
+  const near = state.drops.filter(
+    (drop) => Math.hypot(drop.x - state.player.x, drop.y - state.player.y) < NEAR_DROPS,
   );
-  if (dangers.length === 0 && !near) return undefined;
+  if (dangers.length === 0 && near.length < MANY_DROPS) return undefined;
   const { player } = state;
   const dangerAt = (place: Point, seconds: number) => {
     let sum = 0;

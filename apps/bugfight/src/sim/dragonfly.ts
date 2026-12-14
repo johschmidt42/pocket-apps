@@ -66,6 +66,7 @@ export function addDragonfly(_group: DragonflyGroup, enemies: Enemy[]): void {
     attacks: 0,
     hunts: 0,
     masks: 0,
+    surges: 0,
     fired: 0,
     deep: 1,
     arm: 0,
