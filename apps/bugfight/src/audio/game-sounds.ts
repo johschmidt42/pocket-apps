@@ -426,8 +426,8 @@ const BOSS_MUSIC = {
   giantcutter: "musicBossCutter",
   centipede: "musicBossCentipede",
   harvestman: "musicBossHarvestman",
-  // Until its own music comes: the music of the other big worker.
-  caddis: "musicBossCutter",
+  // A stand-in: its own piece comes with the sounds of chapter 4.
+  caddis: "musicForestWild",
   stagbeetle: "musicBossStag",
   flylord: "musicBossFly",
   waspqueen: "musicBossWasp",

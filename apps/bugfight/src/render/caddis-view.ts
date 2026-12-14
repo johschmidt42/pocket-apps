@@ -24,14 +24,7 @@ import { smooth } from "../sim/curves.ts";
 import { ticksOf, type Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
-import type {
-  Caddis,
-  CaddisLook,
-  CaddisNet,
-  CaddisPart,
-  CaddisThing,
-  GameState,
-} from "../sim/state.ts";
+import type { Caddis, CaddisNet, CaddisPart, CaddisThing, GameState } from "../sim/state.ts";
 import { between } from "./between.ts";
 import { caddisMarks } from "./caddis-marks.ts";
 import {
@@ -521,13 +514,14 @@ export function createCaddisView(): CaddisView {
       const part = end.seconds / blastSeconds;
       const wraps = smooth(Math.min(part * 2.2, 1));
       const shake = 7 * part * part;
-      const size = (112 * (0.75 + 0.25 * wraps) * (1 + 0.12 * part)) / FILLS;
+      const size = (150 * (0.75 + 0.25 * wraps) * (1 + 0.12 * part)) / FILLS;
       sheets.top.add({
         x: end.x + Math.sin(time * 83) * shake,
-        y: end.y + Math.sin(time * 71) * shake,
+        y: end.y + 14 + Math.sin(time * 71) * shake,
         wide: size * (0.2 + 0.8 * wraps),
         high: size,
-        turn: upright(end.turn),
+        // Its eyes are closed, and they look down at Seven.
+        turn: -Math.PI / 2 + Math.sin(time * 13) * 0.05,
         frame: bigFrameOf("cocoon"),
         alpha: Math.min(part * 6, 1),
         flash: Math.sin(time * (14 + 46 * part)) > 0.4 ? part * 0.8 : 0,

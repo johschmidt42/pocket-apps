@@ -13,12 +13,12 @@ const SILK = "#f6f3e4";
 const MOTIONS = [
   { name: "rest", label: "Ruhe", seconds: null },
   { name: "hit", label: "Treffer", seconds: 0.2 },
-  { name: "death", label: "Tod", seconds: 0.4 },
+  { name: "death", label: "Tod", seconds: 0.5 },
 ];
 
 /** It breathes a little, flashes at a hit, and shrinks at its end. */
 function pose({ time, motion, motionTime }: FigureInput): FigurePose {
-  const grow = motion === "death" ? Math.max(1 - motionTime / 0.4, 0) : 1 + 0.02 * wave(time, 0.8);
+  const grow = motion === "death" ? Math.max(1 - motionTime / 0.5, 0) : 1 + 0.02 * wave(time, 0.8);
   const flash = motion === "hit" ? Math.max(1 - motionTime / 0.14, 0) * 0.7 : 0;
   return { parts: { figure: { grow } }, flash };
 }
