@@ -181,12 +181,12 @@ function death(t: number): FigurePose {
 function pose(input: FigureInput): FigurePose {
   const { time, motionTime: t } = input;
   switch (input.motion) {
-    case "aim":
+    case "flare":
       return {
         parts: addPoses({ torso: { move: [wave(t, 14) * 0.8, 0, 0] } }, shape(ease(t / 0.2), 0.6)),
         flash: Math.max(wave(t * t * 2 + t, 1), 0) * 0.5,
       };
-    case "dive":
+    case "fall":
       return {
         parts: addPoses({ torso: { grow: [0.85, 1.2, 1] } }, shape(1, 1)),
         flash: 0,
@@ -211,8 +211,8 @@ export const mayfly: Figure = {
   spec: { root, shine: 0.2 },
   motions: [
     { name: "hover", label: "Tanz", seconds: null },
-    { name: "aim", label: "Flügel hoch", seconds: null },
-    { name: "dive", label: "Fall", seconds: null },
+    { name: "flare", label: "Flügel hoch", seconds: null },
+    { name: "fall", label: "Fall", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.22 },
     { name: "death", label: "Tod", seconds: MAYFLY_DEATH_SECONDS },
   ],

@@ -1397,6 +1397,25 @@ The user wished for other attack formations in chapter 3 too. A block has 4 more
 - **The old motions got two small rules:** a formation that is not in the middle stays in the field at both sides, and the upper half of the chevrons and of the hourglass stays under the top edge in `split`. A comparison of 78 waves of chapters 1 and 2 before and after shows the same moves; only the wheels of one wave sway a little less.
 - The free play rotates through 59 patterns: 13 new ones at the end.
 
+### The moves of the pond for a block (built on 2026-12-14)
+
+Chapter 4 plays on the water, so its blocks of ants and hover flies move as water and as the things on it. A block has 3 more formations, 3 more ways in and 3 more motions. Each kind of block can use them. The shapes are in `src/sim/formation-pond-shapes.ts`, the ways in in `src/sim/pond-ways.ts`, the motions in `src/sim/pond-motions.ts`.
+
+- **Formations:**
+  - `lily`: the round leaf of a water lily with its notch, as arcs around a middle. The notch points down at Seven. A large block has a small leaf at each side. The leaves rock on the water, to and fro in 7 seconds.
+  - `fish`: a fish that swims to the right, in 5 to 14 columns. Its body swings, and its tail swings the most.
+  - `paperboat`: a boat of folded paper, as children let it swim on a pond: a pointed sail over a wide hull. It tilts and bobs on the waves.
+- **Ways in:**
+  - `surface`: each member comes up out of the water at its own place. First two rings and a dark shade show the place (the warning), then it breaks the surface with a splash. The block comes as a wave from its middle. A member under the water hurts nobody, and no weapon reaches it.
+  - `whirlpool`: three arms wind around the middle of the field in an ever narrower funnel. At the eye, each member is thrown out to its place. The eye stays empty: there, Seven is safe, as in the eye of a storm. Only one block of a wave can have it (`LONE_ENTRIES`).
+  - `skipping`: flat stones that a child throws over the pond. Five members fly as one stone, from the left and from the right in turns. The stone makes four hops, each one shorter, and each touch makes rings. Then it breaks apart.
+- **Motions:**
+  - `ringwave`: a stone fell into the water. Each 2.1 seconds, a ring runs from the middle of the block to its edge, and each member steps outward and back when the ring passes it.
+  - `tide`: the block flows to one side, piles up there down to Seven, and flows back. The members at the front leave first and arrive first.
+  - `current`: the block streams along a lying S and back, as reeds in a brook. The lowest row goes first, and the block bends.
+- **Where:** `surface` and `skipping` need water (`WATER_ENTRIES`). In the free play they come only on the pond: there, 9 patterns of the pond come first (`POND_PATTERNS`, `patternsOn()`). All other scenes get 3 new patterns with the moves that need no water. The three motions are only for a block alone.
+- **The rule of the room** stays: no two members come nearer than their bodies and the gap (`formation-room.test.ts`). Now one test checks the room and the edges of the field at the same time. Thus it takes less time than before, with 46 % more pairs of a formation and a motion.
+
 ### Variants of a kind (built in version 16.0)
 
 The user asked for one or two variants of the known kinds, for example black ants or hornets. A variant must differ in play, not only in color: another attack, more danger, or another armor. The player must know it at a glance: by its color, its size or its shape.
@@ -1798,6 +1817,30 @@ A few large striders on the water ("Water Striders", "Wasserläufer"; the choice
 **The pictures of the swimmers** are two small tools for things on the water: `src/render/sprite-batch.ts` (many painted pictures from one sheet in one draw call, with a pink glow, a flash and a depth under the water) and `src/render/water-lines.ts` (painted lines that change in each picture: the wakes and the rings). Both swimmers belong on the water: use them only in the scene `pond`.
 
 **The grid of the enemies** has 18 columns on two rows since the new enemies of chapter 3, with icons of 2.2 in place of 2.5 `cqw`. With 14 columns, the grid had three rows, and the panel was too high for a window of 1280 × 720.
+
+### The damselfly (built on 2026-12-14 for chapter 4)
+
+A slim dancer of blue metal ("Damselflies", "Prachtlibellen"; the choice `damselflies`, 6 of them). Its one idea: **it steps aside from a stone, but it can do that only twice.** The numbers are in `DAMSELFLY` in `src/content/dancers.ts`. The sim is in `src/sim/damselflies.ts`, the figure in `src/models/damselfly.ts`, the marks in `src/render/damselfly-marks-view.ts`.
+
+- **The real animal:** a banded demoiselle sits on a reed and opens its dark wings in a flash as a signal. It flies in jerks, also to the sides and backward, and two males fight in circling dances.
+- **The breath:** two light blue shines on its chest are its breaths. A stone that comes at it (250 units ahead) costs one breath: the damselfly steps 108 units aside in 0.09 second and leaves afterimages. Two stones side by side cost both breaths at once. Without breath, it hangs still for 1.25 seconds with heavy wings, a light blue ring closes around it, and each hit counts double. After a step, it sees no stone for 0.2 second: a fast second stone, or one that waits where it lands, hits it.
+- **What it cannot leave:** a blast, the splinters, the gas and the beam. So short aimed bursts are better than fire without a pause, and a double barrel takes its breath with one shot.
+- **The wheel:** each 1.9 seconds, the two nearest ones fly to a point over Seven and circle each other for 1.5 seconds, faster and faster. They draw a wheel of light in the air. They see only each other: in the wheel, each stone hits. For the last 0.7 second, the wheel stands still, and two pink lines show the way of their dart. Then they dart down in mirror pictures and along the bottom edge to both sides. One line goes through the place of Seven. The place between the lines is safe. The last damselfly dances alone. At most 4 attack at a time.
+- **The death:** its four wings break off and twirl away as the seeds of a maple.
+- **The balance (bot, seconds):** with the fire power 5, 19 to 30 with the double barrel and chili, 22 to 29 with the long one and chili, 18 to 24 with resin, 19 to 40 with split, 27 to 44 with pierce, 25 to 43 with no core. The bot keeps 6 or 7 spots. It is tougher for a weak gun: 46 to 62 with the single barrel, and 83 to more than 120 at the fire power 1. A player who does nothing is dead after 16 seconds.
+- **Why a breath and not chance:** an enemy that leaves a shot by chance feels unfair, and an enemy that always leaves it is tedious. The player can count two shines.
+
+### The mayfly (built on 2026-12-14 for chapter 4)
+
+The swarm of the evening ("Mayflies", "Eintagsfliegen"; the choice `mayflies`, 36 of them in 6 columns). Its one idea: **the first hit takes only its skin.** The numbers are in `MAYFLY` in `src/content/dancers.ts`. The sim is in `src/sim/mayflies.ts`, the picture in `src/render/mayflies-view.ts` and `src/render/mayfly-painter.ts`. The figure in `src/models/mayfly.ts` is only for the gallery and the setup.
+
+- **The real animal:** the mayfly is the only insect that moults one more time with finished wings. It lives for one evening to dance: the swarm rises steeply and sinks slowly, again and again.
+- **The skin:** the first hit does no harm, however strong it is. The mayfly leaps up out of its skin, and no weapon reaches it for 0.22 second. Then it dances on, bright and blue-white, 1.35 times as fast. Its empty skin is glass: it swings and sinks, and it catches one stone and tears. After 5.5 seconds, it melts. A burst, the gas and the beam tear all skins in their way. So the player shoots past the skins, or clears them.
+- **The dance:** rings show the places, then the swarm comes up out of the water column by column. A dance takes 3.1 seconds: 27 % of it up, the rest down. Each column is a little behind its neighbor: the swarm dances as a wave of music.
+- **The fall:** each 1.5 seconds, one mayfly for each 9 that live hangs over Seven with raised wings (0.75 second), and a pink mark closes on the water. Then it falls straight down. One mark lies at the place of Seven, the others 175 units beside it. A hit in the warning takes its skin and stops its fall. On the water, it rests for 0.6 second and hurts nobody.
+- **The end:** the last 7 drop their skins and wind together into one ball of light. It follows Seven slowly and sends a ring of 11 sparks with a gap each 1.5 seconds. Thus nobody hunts single mayflies.
+- **The balance (bot, seconds):** with the fire power 5, 19 to 27 with the double barrel and chili, 24 to 32 with the long one, 25 to 29 with resin, 14 to 21 with pierce, 11 to 19 with split, 35 to 46 with the single barrel. At the fire power 1, 46 to 59. The bot keeps 6 or 7 spots. A player who does nothing is dead after 15 seconds.
+- **The picture:** all mayflies, skins and lights are in one mesh (one draw call). In the skin they are grey and dull, after the moult bright with a soft light: the player sees at once which one the next stone kills. The light is white and blue, not golden: gold is pollen.
 
 ### The diving beetle (built on 2026-12-14 for chapter 4)
 

@@ -158,7 +158,7 @@ export type FigureInput = {
   locked?: boolean;
   /** Only Seven: the seconds since he took the weapon that he carries. Without it, he took it long ago. */
   switched?: number;
-  /** Only the damselfly: its breaths, the shines on its back (0 to 2). At 0, it is winded. Without it, 2. */
+  /** Only the damselfly: its breaths, the shines on its back (0 to 2). At 0, it is winded. Without it, the motion decides. */
   breath?: number;
   /** Only the rhinoceros beetle: the plates of armor that it has left. Without it, it has all plates. */
   plates?: number;

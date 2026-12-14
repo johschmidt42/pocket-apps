@@ -366,7 +366,8 @@ function death(t: number): FigurePose {
 }
 
 function pose(input: FigureInput): FigurePose {
-  const { time, motionTime: t, breath: left = 2 } = input;
+  const { time, motionTime: t } = input;
+  const left = input.breath ?? (input.motion === "winded" ? 0 : 2);
   const shines = breaths(left, time);
   const withShines = (parts: Pose, flash = 0): FigurePose => ({
     parts: addPoses(parts, shines),
