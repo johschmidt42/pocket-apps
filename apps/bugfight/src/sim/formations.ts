@@ -1157,7 +1157,7 @@ export function entryOf(
 }
 
 /**
- * One tick of the way in of a member, in the state "entering": its point, its depth in the water and the rings that it
+ * One tick of the way in of a member, in the state "entering": its point, how deep it is (`sunk`), and the rings that it
  * makes there. At the end, it is in the state "formation". All kinds of blocks use it.
  */
 export function enterBlock(
@@ -1187,7 +1187,7 @@ function onWater(
   const { x, y, kind } = member;
   const size = roomOf(kind) / roomOf("ant");
   if (block.entry === "surface") {
-    member.depth = surfaceDepth(now);
+    member.sunk = surfaceDepth(now);
     if (SURFACE.rings.some(passes)) events.push({ type: "water-ring", x, y, size: size * 0.8 });
     if (passes(SURFACE.breaks))
       events.push({ type: "water-splash", x, y, size: size * SURFACE.splash });

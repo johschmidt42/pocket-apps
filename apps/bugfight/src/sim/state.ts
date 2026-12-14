@@ -357,7 +357,7 @@ type EnemyBase = {
    * How deep it is in the water, from 0 (over it) to 1, while it comes up there in the way in "surface". Without it: 0. A
    * kind that dives by itself says its depth in its `under` (`enemy-kinds.ts`).
    */
-  depth?: number;
+  sunk?: number;
 };
 
 /** A point of the way of the head of a chain: its place and its way from the start of the chain. */

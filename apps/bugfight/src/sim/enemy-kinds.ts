@@ -1926,7 +1926,7 @@ const UNDER_WATER = 0.4;
 
 /** How deep the enemy is under the water now, from 0 to 1 (see `under`). */
 export function underOf(enemy: Enemy): number {
-  return simOf(enemy.kind).under?.(enemy) ?? enemy.depth ?? 0;
+  return simOf(enemy.kind).under?.(enemy) ?? enemy.sunk ?? 0;
 }
 
 /** True if the enemy is so deep in the water that no weapon reaches it and its body does not hurt. */
