@@ -18,6 +18,7 @@ import { fightStag } from "./bot-stag.ts";
 import { createBottlePilot } from "./bot-bottles.ts";
 import { fightWeather } from "./bot-weather.ts";
 import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
+import { playPearl } from "./bot-pearl.ts";
 import { fightWaspQueen } from "./bot-waspqueen.ts";
 import { createMosquitoPilot } from "./bot-giantmosquito.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
@@ -97,8 +98,8 @@ function weaponFor(target: Enemy | undefined, own: WeaponName, primary: WeaponNa
  * a beetle, from a caterpillar that swells, from the line of an earwig and from the stink clouds. It gets away from the
  * wasps (see `bot-wasps.ts`) and from the bite of an orb weaver. It changes the weapon for some kinds of enemies (see
  * `weaponFor()`). While an orb weaver lives, it is the target: the bot shoots a hole into the web under it.
- * With `rockets`, it fires a chestnut rocket or a handful of snowberries at a close group of enemies. Without it, it never uses the special
- * weapon: the play tests of each wave stay the same.
+ * With `rockets`, it fires its special weapon at a close group of enemies: a chestnut rocket, a handful of snowberries or
+ * the pods of the touch-me-not. Without it, it never uses the special weapon: the play tests of each wave stay the same.
  */
 export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
   state: GameState,
@@ -276,6 +277,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The fly swatter: out of its mark, and before it with the shadow to the flies.
     const fromSwatter = fightSwatter(state);
     if (fromSwatter !== undefined) ({ x: wantX, y: wantY } = fromSwatter);
+    // The water pearl: under the pearl that falls first.
+    const fromPearl = playPearl(state, SPEED);
+    if (fromPearl !== undefined) ({ x: wantX, y: wantY } = fromPearl);
     // The Lord of the Flies: out of his marks and off his ways.
     const fromFlylord = fightFlylord(state, { x: wantX, y: wantY });
     if (fromFlylord !== undefined) ({ x: wantX, y: wantY } = fromFlylord);
@@ -344,7 +348,11 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     return {
       moveX: dx * part,
       moveY: dy * part,
-      fire: fromCaddis?.fire ?? fromWaspQueen?.fire ?? ((aimed && !resting) || emptying),
+      fire:
+        fromPearl?.fire ??
+        fromCaddis?.fire ??
+        fromWaspQueen?.fire ??
+        ((aimed && !resting) || emptying),
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
       // In a lesson, the bot fires its special shot when the group floats at its places.
       special:

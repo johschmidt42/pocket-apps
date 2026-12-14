@@ -259,6 +259,43 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "pearlRoll",
+  "pearlBack",
+  "pearlTray",
+  "pearlEdge",
+  "pearlPush",
+  "pearlTone1",
+  "pearlTone2",
+  "pearlTone3",
+  "pearlTone4",
+  "pearlTone5",
+  "pearlTone6",
+  "pearlTone7",
+  "pearlTone8",
+  "budOpen",
+  "plantKnock",
+  "jellyWobble",
+  "shellCrack",
+  "padBoing",
+  "snailBite",
+  "pearlBurst",
+  "pearlBurstSmall",
+  "pearlNet",
+  "pearlSplit",
+  "pearlSteel",
+  "trayCaught",
+  "netCaught",
+  "pictureCleared",
+  "pondCurrent",
+  "lilyOpens",
+  "deathDancemidge",
+  "fireJump",
+  "lotusPearl",
+  "pearlShot",
+  "airbellBurst",
+  "balsamThrow",
+  "balsamOpen",
+  "podBurst",
   "frogCome",
   "frogDive",
   "frogOpen",
@@ -769,6 +806,27 @@ function tickAt(step: number, volume: number): Candidates {
     variation: { ...RECORDED, pitch: 0 },
   });
   return { a: at(1), b: at(2), c: at(3) };
+}
+
+/** Two clean tones of the marimba, with the pitch of each recording in hertz, and the first tone of the row: a G. */
+const ROW_TAKES = [
+  { file: "pearlTone7-1", pitch: 1004 },
+  { file: "pearlTone8-1", pitch: 1289 },
+] as const;
+const ROW_PITCH = 784;
+
+/**
+ * The tone of a plant that the water pearl breaks, this many half tones over the first one of the row (`pearlTone1` to
+ * `pearlTone8`). A prompt for a note does not give that note. Thus all tones come from two takes: each one plays at the
+ * speed that gives the right pitch. Its pitch does not vary.
+ */
+function rowToneAt(halfTones: number, volume: number): Candidates {
+  const pitch = ROW_PITCH * 2 ** (halfTones / 12);
+  const at = (take: (typeof ROW_TAKES)[number]): Sound => ({
+    ...slower(recording(take.file, volume, 0.04), pitch / take.pitch),
+    variation: { ...RECORDED, pitch: 0 },
+  });
+  return { a: at(ROW_TAKES[0]), b: at(ROW_TAKES[1]) };
 }
 
 /** One take of a prompt as the only candidate. The other takes stay in the library. */
@@ -1393,6 +1451,43 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  pearlRoll: takes("pearlRoll", [0.29, 0.29], 0.3), // -34
+  pearlBack: takes("pearlBack", [0.36, 0.35], 0.06), // -34
+  pearlTray: takes("pearlTray", [0.71, 0.58], 0.06), // -34
+  pearlEdge: takes("pearlEdge", [0.72, 0.31], 0.06), // -40
+  pearlPush: takes("pearlPush", [0.22, 0.25], 0.08), // -38
+  pearlTone1: rowToneAt(0, 0.48), // -34
+  pearlTone2: rowToneAt(2, 0.53), // -34
+  pearlTone3: rowToneAt(4, 0.57), // -34
+  pearlTone4: rowToneAt(7, 0.64), // -34
+  pearlTone5: rowToneAt(9, 0.69), // -34
+  pearlTone6: rowToneAt(12, 0.77), // -34
+  pearlTone7: rowToneAt(14, 0.82), // -34
+  pearlTone8: rowToneAt(16, 0.89), // -34
+  budOpen: takes("budOpen", [0.48, 0.51], 0.08), // -35
+  plantKnock: takes("plantKnock", [0.52, 0.23], 0.06), // -38
+  jellyWobble: takes("jellyWobble", [0.3, 0.34], 0.08), // -36
+  shellCrack: takes("shellCrack", [0.33, 0.34], 0.08), // -35
+  padBoing: takes("padBoing", [0.55, 0.42], 0.06), // -34
+  snailBite: takes("snailBite", [0.23, 0.21], 0.2), // -38
+  pearlBurst: takes("pearlBurst", [0.81, 0.68], 0.3), // -29
+  pearlBurstSmall: takes("pearlBurstSmall", [0.28, 0.27], 0.1), // -37
+  pearlNet: takes("pearlNet", [0.65, 0.56], 0.3), // -32
+  pearlSplit: takes("pearlSplit", [0.37, 0.39], 0.2), // -32
+  pearlSteel: takes("pearlSteel", [0.87, 0.63], 0.2), // -32
+  trayCaught: takes("trayCaught", [0.57, 0.56], 0.2), // -33
+  netCaught: takes("netCaught", [0.38, 0.41], 0.2), // -33
+  pictureCleared: takes("pictureCleared", [0.56, 0.45], 0.5), // -30
+  pondCurrent: takes("pondCurrent", [0.31, 0.3], 0.5), // -34
+  lilyOpens: takes("lilyOpens", [0.67, 0.58], 1), // -28
+  deathDancemidge: takes("deathDancemidge", [0.28, 0.7], 0.06), // -38
+  fireJump: takes("fireJump", [0.21, 0.37], 0.06), // -37
+  lotusPearl: takes("lotusPearl", [0.33, 0.37], 0.06), // -36
+  pearlShot: takes("pearlShot", [0.33, 0.41], 0.1), // -35
+  airbellBurst: takes("airbellBurst", [0.8, 0.48], 0.3), // -30
+  balsamThrow: takes("balsamThrow", [0.51, 0.4], 0.15), // -34
+  balsamOpen: takes("balsamOpen", [0.58, 0.99], 0.15), // -32
+  podBurst: takes("podBurst", [0.35, 0.35, 0.31], 0.05), // -34
   frogCome: takes("frogCome", [0.46, 0.46], 0.8), // -30
   frogDive: takes("frogDive", [0.41, 0.49], 0.8), // -31
   frogOpen: takes("frogOpen", [0.45, 0.37], 0.3), // -32

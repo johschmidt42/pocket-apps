@@ -25,12 +25,15 @@ const CARDS = ["left-[5%]", "left-[38.75%]"];
 export function ForkScreen({
   fork,
   greeting,
+  under,
   onTake,
   onHover,
 }: {
   fork: Fork;
   /** What the mechanic says. */
   greeting: WorkshopGreeting;
+  /** The way under this one, or null: the coating comes on top of his piercing or splitting stones. */
+  under: ForkWay | null;
   /** Seven gets this way, for free. */
   onTake: (way: ForkWay) => void;
   /** The way that grows and glows in the picture, or null. */
@@ -41,7 +44,11 @@ export function ForkScreen({
   const [picked, setPicked] = useState<ForkWay | null>(null);
   return (
     <section className="absolute inset-0">
-      <BenchHead title={texts.forkTitle} hint={texts.forkRule(WAY_PRICE)} line={null} />
+      <BenchHead
+        title={texts.forkTitle}
+        hint={texts.forkRule(WAY_PRICE)}
+        line={under === null ? null : texts.forkOnTop(texts.itemNames[under])}
+      />
       <BenchBubble name={null} text={texts.workshopGreetings[greeting]} />
       <ToggleGroup
         type="single"

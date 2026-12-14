@@ -376,6 +376,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     bottles: wave.bottles,
     swatter: wave.swatter,
     popcorn: wave.popcorn,
+    pearl: wave.pearl,
     frog: wave.frog,
     storm: wave.storm,
   };

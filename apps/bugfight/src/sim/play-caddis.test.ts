@@ -13,7 +13,7 @@ vi.setConfig({ testTimeout: 60_000 });
 // spots. A player who does nothing lost after 38 to 45 seconds. A long game can end in another way on the Linux of the CI:
 // the test asks for 2 wins of 3.
 test("the bot beats the Master Builder with the fire power 5 and the double barrel in most games", () => {
-  const gun = { level: 5, barrel: "double", core: "chili" } as const;
+  const gun = { level: 5, barrel: "double", core: "pierce", coreStep: 3, coat: "chili" } as const;
   const won = (seed: number) =>
     play(seed, createBot(), 200, "seeds", BOSS_WAVES.caddis, gun).state.over === "won";
   expect(winsEnough([1, 2, 3], 2, won)).toBe(true);

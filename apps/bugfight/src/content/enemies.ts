@@ -11,6 +11,7 @@ import { KERNEL } from "./popcorn.ts";
 import { MIDGE, WATER_NUT } from "./frog.ts";
 import { CATTAIL, CLEG } from "./storm.ts";
 import { LAZY_FLY } from "./swatter.ts";
+import { DANCE_MIDGE, PEARL_BODY, POND_TILE } from "./pearl.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
 import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "./waspqueen.ts";
@@ -93,6 +94,9 @@ export const ENEMY_KINDS = [
   "chaser",
   "lazyfly",
   "kernel",
+  "pearl",
+  "pondtile",
+  "dancemidge",
   "midge",
   "waternut",
   "cattail",
@@ -2879,6 +2883,9 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   chaser: CHASER,
   lazyfly: LAZY_FLY,
   kernel: KERNEL,
+  pearl: PEARL_BODY,
+  pondtile: POND_TILE,
+  dancemidge: DANCE_MIDGE,
   midge: MIDGE,
   waternut: WATER_NUT,
   cattail: CATTAIL,

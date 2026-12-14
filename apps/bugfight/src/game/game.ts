@@ -72,6 +72,7 @@ import {
   isMagazineWeapon,
   PRIMARY_WEAPONS,
   SEED_BARRELS,
+  SEED_COATS,
   SEED_CORES,
   SEED_DRUMS,
   SPECIAL_HIT_STOP_SECONDS,
@@ -79,6 +80,7 @@ import {
   WEAPONS,
   type MagazineWeapon,
   type SeedBarrel,
+  type SeedCoat,
   type SeedCore,
   type SeedDrum,
   type PrimaryWeapon,
@@ -446,6 +448,8 @@ export type GameOptions = {
   special?: SpecialWeapon;
   /** The kind of the stones of the "Kernspucker" (a prototype of the upgrades): plain, piercing or splitting. */
   core?: SeedCore;
+  /** The coating of the stones, on top of their kind: none, chili or resin. */
+  coat?: SeedCoat;
   /**
    * The base of the random numbers: each game starts its random numbers at this number plus its number in the session.
    * Without it, each session has its own random base: the same level plays different after a reload (the user saw the
@@ -456,7 +460,7 @@ export type GameOptions = {
   barrel?: SeedBarrel;
   /** The drum of the "Kernspucker" (a prototype of the upgrades): plain, big or fast. */
   drum?: SeedDrum;
-  /** The step of the ways of `core` and `barrel`, from 1 to `WAY_STEPS`. */
+  /** The step of all these ways, from 1 to `WAY_STEPS`. */
   steps?: number;
   /** A talisman that Seven owns and wears in the campaign. */
   talisman?: Talisman;
@@ -559,8 +563,9 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?log`: a log of the play. It is the only option with which the game still saves (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
- * - `?special=silk` (or `rocket`, `berries`), `?core=pierce` (or `split`, `chili`, `resin`: `SEED_CORES`), `?barrel=double` (or
- *   `long`), `?drum=big` (or `fast`, `refill`, `finale`), `?steps=2` (the step of the ways).
+ * - `?special=silk` (or `rocket`, `berries`, `balsam`), `?core=pierce` (or `split`), `?coat=chili` (or `resin`: the
+ *   coating on top of the stones; the old `?core=chili` gives plain stones with it), `?barrel=double` (or `long`),
+ *   `?drum=big` (or `fast`, `refill`, `finale`), `?steps=2` (the step of the ways).
  * - `?talisman=amber` (or another name in `TALISMANS`): Seven wears it in the campaign.
  */
 export function readOptions(search: string): GameOptions {
@@ -598,6 +603,13 @@ export function readOptions(search: string): GameOptions {
   if (special !== null && isOneOf(SPECIAL_WEAPONS, special)) options.special = special;
   const core = query.get("core");
   if (core !== null && isOneOf(SEED_CORES, core)) options.core = core;
+  const coat = query.get("coat");
+  if (coat !== null && isOneOf(SEED_COATS, coat)) options.coat = coat;
+  // The chili and the resin were kinds of stones at first: the old address gives plain stones with this coating.
+  if (core === "chili" || core === "resin") {
+    options.core = "plain";
+    options.coat ??= core;
+  }
   const barrel = query.get("barrel");
   if (barrel !== null && isOneOf(SEED_BARRELS, barrel)) options.barrel = barrel;
   const drum = query.get("drum");
@@ -684,8 +696,8 @@ export function createGame(
   let progress = savedProgress;
   if (options.campaign === "all") progress = progressOfAll();
   else if (options.campaign !== undefined) progress = progressBefore(options.campaign);
-  // A test start of a level of the campaign with "?core=", "?barrel=" or "?drum=": the player took this way at its fork.
-  for (const way of [options.core, options.barrel, options.drum]) {
+  // A test start of a level of the campaign with "?core=", "?coat=", "?barrel=" or "?drum=": the player took this way at its fork.
+  for (const way of [options.core, options.coat, options.barrel, options.drum]) {
     if (options.campaign !== undefined && way !== undefined && isOneOf(FORK_WAYS, way)) {
       const { steps = 1 } = options;
       progress = {
@@ -805,9 +817,11 @@ export function createGame(
     // In the campaign, the ways of the forks that the player took (`content/forks.ts`). The address options go on top.
     const forks = mode === "campaign" ? progress.forks : NO_FORKS;
     created.player.core = options.core ?? forks.core;
+    created.player.coat = options.coat ?? forks.coat;
     created.player.barrel = options.barrel ?? forks.barrel;
     created.player.drum = options.drum ?? forks.drum;
     created.player.coreStep = options.steps ?? 1;
+    created.player.coatStep = options.steps ?? 1;
     created.player.barrelStep = options.steps ?? 1;
     created.player.drumStep = options.steps ?? 1;
     created.player.gauges.seeds = fullMagazine(magazineOfPlayer("seeds", created.player));

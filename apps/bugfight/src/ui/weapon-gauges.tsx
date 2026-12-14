@@ -12,6 +12,17 @@ const NAME = "text-[1.15cqw] font-bold";
 /** A value on the label. */
 const VALUE = "-skew-x-6 text-[1.5cqw] leading-none italic";
 
+/**
+ * The place of the label in each layout: under the weapon. In the full workshop, the strength and the magazine lie under the
+ * label. With the coating, it stands under the mat of the ways. In the gear, it stands at the left of the weapon, over the mat with the ways.
+ */
+const PLACES: Record<ZoneLayout, string> = {
+  shop: "top-[66%] left-[38%]",
+  full: "top-[44%] left-[38%]",
+  coated: "top-[74.6%] left-[37.2%]",
+  gear: "top-[23.5%] left-[15%]",
+};
+
 /** The light of the level that the thing under the pointer gives. */
 const GAIN_LIGHT = "animate-pulse border-[#9fe07a] bg-[#9fe07a] shadow-[0_0_0.8cqw_#5fd030]";
 
@@ -53,21 +64,20 @@ export function WeaponGauges({
   return (
     <dl
       className={cn(
-        "absolute left-[38%] flex w-max -translate-x-1/2 gap-[1.5cqw] rounded-[0.5cqw] bg-[#2a1405]/85 px-[1cqw] py-[0.8cqw] text-[#f3e7c9] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]",
-        // In the full workshop, the strength and the magazine lie under the label.
-        layout === "full" ? "top-[44%]" : "top-[66%]",
+        "absolute flex w-max -translate-x-1/2 gap-[1.2cqw] rounded-[0.5cqw] bg-[#2a1405]/85 px-[1cqw] py-[0.8cqw] text-[#f3e7c9] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]",
+        PLACES[layout],
       )}
     >
       <div className="flex flex-col gap-[0.4cqw]">
         <dt className={NAME}>{texts.gaugeStrength}</dt>
         <dd className="flex items-center gap-[0.7cqw]">
           <span className={cn(ACTION_FONT, VALUE)}>{texts.gaugeLevel(level, most)}</span>
-          <span aria-hidden="true" className="flex gap-[0.35cqw]">
+          <span aria-hidden="true" className="flex gap-[0.28cqw]">
             {Array.from({ length: most }, (_, index) => index + 1).map((step) => (
               <span
                 key={step}
                 className={cn(
-                  "h-[1.3cqw] w-[0.7cqw] rounded-[0.2cqw] border-[0.12cqw] border-[#ffd83a]/70",
+                  "h-[1.3cqw] w-[0.55cqw] rounded-[0.18cqw] border-[0.12cqw] border-[#ffd83a]/70",
                   step <= level && "bg-[#ffd83a] shadow-[0_0_0.6cqw_#ff9a1f]",
                   step === level + 1 && next === "strength" && GAIN_LIGHT,
                 )}

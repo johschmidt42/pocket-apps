@@ -250,6 +250,87 @@ const nettle = (
   </>
 );
 
+const lotus = (
+  <>
+    {loop}
+    <path
+      d="M20 9 Q25 7 28 11 Q34 11 34 17 Q38 21 35 26 Q35 32 29 33 Q25 38 20 36 Q15 38 11 33 Q5 32 5 26 Q2 21 6 17 Q6 11 12 11 Q15 7 20 9 Z"
+      fill="#3f9c74"
+      stroke={OUTLINE}
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M20 22 L20 12 M20 22 L30 16 M20 22 L32 25 M20 22 L24 33 M20 22 L13 32 M20 22 L8 25 M20 22 L10 15"
+      stroke="#bff0cf"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+    <circle cx="25" cy="27" r="5.4" fill="#a6e6ff" stroke={OUTLINE} strokeWidth="1.6" />
+    <circle cx="23.2" cy="25" r="1.6" fill="#ffffff" />
+  </>
+);
+
+const pearl = (
+  <>
+    {loop}
+    <path
+      d="M4 20 Q6 8 20 8 Q34 8 36 20 Q28 25 20 25 Q12 25 4 20 Z"
+      fill="#4a4a34"
+      stroke={OUTLINE}
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    <path d="M7 19.5 Q10 12 20 12 Q30 12 33 19.5 Q26 23 20 23 Q14 23 7 19.5 Z" fill="#d5dcf0" />
+    <path
+      d="M3 23 Q10 20 20 20 Q30 20 37 23 Q34 37 20 37 Q6 37 3 23 Z"
+      fill="#5b593c"
+      stroke={OUTLINE}
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    <path d="M6.5 24.5 Q20 20 33.5 24.5 Q30 33 20 33 Q10 33 6.5 24.5 Z" fill="#eef1fb" />
+    <circle cx="20" cy="23" r="7" fill="#fbf9ff" stroke={OUTLINE} strokeWidth="1.8" />
+    <path d="M24 27 A5.4 5.4 0 0 1 17 27.6" fill="none" stroke="#c9c2e6" strokeWidth="1.8" />
+    <circle cx="17.6" cy="20.4" r="1.9" fill="#ffffff" />
+  </>
+);
+
+const airbell = (
+  <>
+    {loop}
+    <path
+      d="M6 38 Q3 24 7 12 M6 30 L2 26 M6 22 L2 18 M34 38 Q37 24 33 12 M34 30 L38 26 M34 22 L38 18"
+      fill="none"
+      stroke="#3f8a4c"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+    />
+    <ellipse
+      cx="20"
+      cy="23.5"
+      rx="12.5"
+      ry="13.5"
+      fill="#8fd6f2"
+      stroke={OUTLINE}
+      strokeWidth="2"
+    />
+    <path
+      d="M8.5 18 Q20 24 31.5 18 M8.5 29 Q20 35 31.5 29 M14 11.6 Q10 23 14 35.4 M26 11.6 Q30 23 26 35.4"
+      fill="none"
+      stroke="#f2fbff"
+      strokeWidth="1.1"
+    />
+    <path
+      d="M12 21 Q12 15.5 17 13.8"
+      fill="none"
+      stroke="#ffffff"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+    />
+  </>
+);
+
 export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   pouch,
   acorn,
@@ -260,4 +341,7 @@ export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   horn,
   maple,
   nettle,
+  lotus,
+  pearl,
+  airbell,
 };

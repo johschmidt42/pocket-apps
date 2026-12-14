@@ -64,7 +64,7 @@ const CHOICES = {
     "Night",
   ],
   Weapon: ["Burning Glass", "Seed Spitter", "Dandelion"],
-  Special: ["Chestnut Rocket", "Silk Bomb", "Snowberries"],
+  Special: ["Chestnut Rocket", "Silk Bomb", "Snowberries", "Touch-me-not"],
   Amount: ["Few", "Normal", "Many"],
   Toughness: ["Soft", "Normal", "Tough"],
   Pollen: ["Little", "Normal", "Lots"],
@@ -259,10 +259,10 @@ it("shows the name of a step of a setting as a tooltip, and no name next to the 
   renderSetup(TEXTS.en);
   expect(screen.getByRole("radio", { name: "Few" })).toHaveAttribute("title", "Few");
   expect(screen.getByRole("radio", { name: "Often" })).toHaveAttribute("title", "Often");
-  // The row of the settings has no names next to its labels. Only the location (a row of icons) shows the name of
-  // the chosen location next to its label: `renderSetup` gives the scene "night".
+  // The row of the settings has no names next to its labels. Only the location and the special weapon (rows of icons)
+  // show the name of their choice next to their label: `renderSetup` gives the scene "night".
   const names = screen.queryAllByText(/.+/, { selector: "p + span[aria-hidden='true']" });
-  expect(names.map((name) => name.textContent)).toEqual(["Night"]);
+  expect(names.map((name) => name.textContent)).toEqual(["Night", "Silk Bomb"]);
   // The other choices keep no tooltip.
   expect(screen.getByRole("radio", { name: "Pond" })).not.toHaveAttribute("title");
 });

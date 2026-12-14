@@ -171,8 +171,9 @@ export function createPlayerView(): PlayerView {
         dead += seconds;
         figure.object.visible = dead < DEATH_SECONDS;
       } else {
-        // After the motion of the hit, Seven blinks until he can take damage again.
-        const blinks = player.safeTicks > 0 && figure.motion() !== "hit";
+        // After the motion of the hit, Seven blinks until he can take damage again. In the bubble of the diving bell he
+        // does not blink: the bubble shows it.
+        const blinks = player.safeTicks > 0 && !player.inAirbell && figure.motion() !== "hit";
         figure.object.visible = !blinks || Math.floor(time * BLINKS_PER_SECOND * 2) % 2 === 0;
       }
     },

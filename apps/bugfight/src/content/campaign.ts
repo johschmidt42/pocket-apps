@@ -7,7 +7,6 @@ import {
   NO_FORKS,
   BARREL_FORK,
   DRUM_FORK,
-  FORKS,
   STONE_FORK,
   withWay,
   type Fork,
@@ -22,6 +21,7 @@ import { PUFFBALLS } from "./puffballs.ts";
 import { ROLLERS } from "./rollers.ts";
 import { BOTTLES } from "./bottles.ts";
 import { POPCORN, POPCORN_POLLEN } from "./popcorn.ts";
+import { PEARL } from "./pearl.ts";
 import { FROG } from "./frog.ts";
 import { STORM } from "./storm.ts";
 import { SWATTER, SWATTER_POLLEN } from "./swatter.ts";
@@ -119,8 +119,9 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * last beetle is gone (`ROLLERS` in `content/rollers.ts`), the bottle run, which lasts until its finish (`BOTTLES` in
  * `content/bottles.ts`), the fly swatter, which lasts until its last stroke breaks it (`SWATTER` in
  * `content/swatter.ts`), the popcorn, which lasts until the last kernel is gone and the fresh muffins gave their
- * pollen (`POPCORN` in `content/popcorn.ts`), the pond frog that sees only what moves (`FROG` in `content/frog.ts`), and
- * the thunderstorm, which lasts until its last lightning burned the cattails (`STORM` in `content/storm.ts`).
+ * pollen (`POPCORN` in `content/popcorn.ts`), the pond frog that sees only what moves (`FROG` in `content/frog.ts`),
+ * the thunderstorm, which lasts until its last lightning burned the cattails (`STORM` in `content/storm.ts`), and the
+ * water pearl, which lasts until its last picture is gone (`PEARL` in `content/pearl.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -133,6 +134,7 @@ export const HAZARDS = [
   "bottles",
   "swatter",
   "popcorn",
+  "pearl",
   "frog",
   "storm",
 ] as const;
@@ -185,7 +187,8 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
  * queen: she ran ahead). In the forest, the mechanic herself: "barrel" (the fork of the barrel), "leaves" (after the giant
  * leafcutter), "legs" (after the giant centipede) and "pincers" (just before the stag beetle). At the picnic: "drum" (the
  * fork of the drum on the lawn), "flies" (after the Lord of the Flies), "stilts" (after the harvestman) and "sting" (just
- * before the queen of the wasps).
+ * before the queen of the wasps). At the pond: "coating" (the fork of the coating, on a raft of bark), "wings" (after
+ * the Emperor Dragonfly), "pebbles" (after the Master Builder) and "whine" (just before the giant mosquito).
  */
 export const WORKSHOP_GREETINGS = [
   "promise",
@@ -201,6 +204,10 @@ export const WORKSHOP_GREETINGS = [
   "flies",
   "stilts",
   "sting",
+  "coating",
+  "wings",
+  "pebbles",
+  "whine",
 ] as const;
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
@@ -253,6 +260,7 @@ export type LessonStep =
  *   its finish.
  *   Or it is the fly swatter (`sim/swatter.ts`): its shadow follows Seven, and it squashes the flies under it. Or it is
  *   the popcorn (`sim/popcorn.ts`): hot kernels fall to the muffins that Seven guards, and a shot one pops those near it.
+ *   Or it is the water pearl (`sim/pearl.ts`): a drop of water bounces off the back of Seven and breaks water plants.
  * - "boss": a boss fight. Only the boss has pollen: all of it falls when it bursts (`sim/pollen-budget.ts`).
  *   The player beats each boss only one time (`isClosed()`). Each boss drops a heart (`heartOf()`).
  * - "workshop": no enemies, and the player controls nothing: a tree comes in at the right, the mechanic waves out of
@@ -344,11 +352,12 @@ export type CampaignPart = {
 const CHAPTER_1_UPGRADES: Upgrades = { strength: 2, magazine: 1, blast: 1, charges: 0 };
 const CHAPTER_2_UPGRADES: Upgrades = { strength: 3, magazine: 2, blast: 2, charges: 1 };
 const CHAPTER_3_UPGRADES: Upgrades = { strength: 4, magazine: 3, blast: 3, charges: 2 };
+const CHAPTER_4_UPGRADES: Upgrades = { strength: 5, magazine: 4, blast: 3, charges: 2 };
 
 /** The stock of a workshop of chapter 1. The silk bomb is for sale from its first workshop on (the user, 2026-12-13). */
 const STOCK_OF_CHAPTER_1: PlannedStock = {
   upgrades: CHAPTER_1_UPGRADES,
-  waySteps: { core: 1, barrel: 0, drum: 0 },
+  waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0 },
   specials: ["silk"],
   specialPlaces: 1,
   talismans: 2,
@@ -358,7 +367,7 @@ const STOCK_OF_CHAPTER_1: PlannedStock = {
 /** The stock of a workshop of chapter 2: one more step of each thing, and the second place for a special weapon. */
 const STOCK_OF_CHAPTER_2: PlannedStock = {
   upgrades: CHAPTER_2_UPGRADES,
-  waySteps: { core: 2, barrel: 1, drum: 0 },
+  waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0 },
   specials: ["silk"],
   specialPlaces: 1,
   talismans: 2,
@@ -371,8 +380,22 @@ const STOCK_OF_CHAPTER_2: PlannedStock = {
  */
 export const STOCK_OF_CHAPTER_3: PlannedStock = {
   upgrades: CHAPTER_3_UPGRADES,
-  waySteps: { core: 3, barrel: 2, drum: 1 },
+  waySteps: { stones: 3, barrel: 2, drum: 1, coating: 0 },
   specials: ["silk", "berries"],
+  specialPlaces: 1,
+  talismans: 2,
+  talismanPlaces: 3,
+};
+
+/**
+ * The stock of a workshop of chapter 4: one more step of the strength, the magazine, the barrel and the drum, the coating
+ * of the stones (their second layer), and the touch-me-not. The kinds of stones stay on the bench: a player with only one
+ * step of them can still buy the others.
+ */
+export const STOCK_OF_CHAPTER_4: PlannedStock = {
+  upgrades: CHAPTER_4_UPGRADES,
+  waySteps: { stones: 3, barrel: 3, drum: 2, coating: 1 },
+  specials: ["silk", "berries", "balsam"],
   specialPlaces: 1,
   talismans: 2,
   talismanPlaces: 3,
@@ -1281,6 +1304,13 @@ function withOwnWay(progress: CampaignProgress, way: ForkWay): CampaignProgress 
   };
 }
 
+/** The first way of each fork in the workshops of these levels, in their order. */
+function firstWays(levels: readonly CampaignLevel[]): ForkWay[] {
+  return levels.flatMap((level) =>
+    level.kind === "workshop" && level.fork !== undefined ? [level.fork.ways[0]] : [],
+  );
+}
+
 /**
  * The progress of a player who won all levels before this level, with no pollen: for tests of a later level. From the
  * parts before its part, he has all upgrades. In the part of the level, he has bought nothing. He has the first way of each
@@ -1294,9 +1324,7 @@ export function progressBefore(id: LevelId): CampaignProgress {
   const part = CAMPAIGN_LEVELS[index]?.part;
   const before = CAMPAIGN_LEVELS.slice(0, index);
   const past = before.filter((entry) => entry.part !== part).map(({ level }) => level);
-  const ways = before.flatMap(({ level }) =>
-    level.kind === "workshop" && level.fork !== undefined ? [level.fork.ways[0]] : [],
-  );
+  const ways = firstWays(before.map(({ level }) => level));
   return ways.reduce<CampaignProgress>(withOwnWay, {
     ...NEW_PROGRESS,
     cleared: before.map(({ level }) => level.id),
@@ -1306,7 +1334,7 @@ export function progressBefore(id: LevelId): CampaignProgress {
 
 /**
  * The progress of a player who won all levels (`?campaign=all`): for tests of the whole map. The workshops are closed
- * then, so he has all their upgrades, and a way of the first fork.
+ * then, so he has all their upgrades, and the first way of each fork.
  */
 export function progressOfAll(): CampaignProgress {
   const all: CampaignProgress = {
@@ -1321,7 +1349,10 @@ export function progressOfAll(): CampaignProgress {
     ),
     upgrades: upgradesSoldIn(CAMPAIGN_LEVELS.map(({ level }) => level)),
   };
-  return FORKS.reduce((progress, fork) => withOwnWay(progress, fork.ways[0]), all);
+  return firstWays(CAMPAIGN_LEVELS.map(({ level }) => level)).reduce<CampaignProgress>(
+    withOwnWay,
+    all,
+  );
 }
 
 /** The next level to play: the first level that the player has not won. Null after the last level. */
@@ -1619,6 +1650,7 @@ const HAZARD_WAVES: Record<Exclude<Hazard, "rain">, Wave> = {
   bottles: { bottles: { sections: BOTTLES.sections } },
   swatter: { swatter: { swats: SWATTER.swats, flies: SWATTER.flies } },
   popcorn: { popcorn: { kernels: POPCORN.kernels, rattles: POPCORN.rattles } },
+  pearl: { pearl: { pictures: PEARL.pictures } },
   frog: {
     frog: { visits: FROG.visits, swarms: FROG.swarms, nuts: FROG.nuts, baits: FROG.baits },
   },

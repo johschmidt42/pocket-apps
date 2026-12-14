@@ -1,6 +1,7 @@
 import type { Trick } from "../content/campaign.ts";
 import type { DropKind } from "../content/drops.ts";
 import type { KernelSize } from "../content/popcorn.ts";
+import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { SoundName } from "../content/sounds.ts";
 import { isBossKind } from "../sim/boss.ts";
@@ -24,6 +25,9 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "silk-burst": "silkBurst",
   // Each snowberry pops. The pops of one handful come nearly at the same moment: they give one sound or two.
   "berries-burst": "berryPop",
+  // The big pod of the touch-me-not opens, and its ripe pods burst one after the other.
+  "balsam-burst": "balsamOpen",
+  "pod-burst": "podBurst",
   "loot-collected": "pollen",
   // Each drop has its own sound (`DROP_SOUNDS` in `soundFor()`): this entry is only for the list.
   "drop-caught": "dropRush",
@@ -32,6 +36,11 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The talismans of chapter 3: the winged seed strikes, and the nettle stings back.
   "maple-strike": "mapleStrike",
   "nettle-burst": "nettleBurst",
+  // The talismans of chapter 4: a shot rolls off the lotus leaf, a pearl flies, the bubble of the diving bell bursts.
+  // They play sounds of other events until they have their own.
+  "lotus-pearl": "lotusPearl",
+  "pearl-shot": "pearlShot",
+  "airbell-burst": "airbellBurst",
   "player-hit": "sevenHit",
   "player-died": "sevenDied",
   "enemy-hit": "hit",
@@ -344,6 +353,20 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "dragonfly-beat": "bossSwing",
   "dragonfly-skin-hit": "hitPaper",
   "dragonfly-skin-torn": "silkTorn",
+  // The water pearl. A broken plant has a tone for its number in the row (`ROW_TONES` in `soundFor()`).
+  "pearl-roll": "pearlRoll",
+  "pearl-back": "pearlBack",
+  "pearl-edge": "pearlEdge",
+  "pearl-push": "pearlPush",
+  "plant-hit": "plantKnock",
+  "plant-broken": "pearlTone1",
+  "snail-bite": "snailBite",
+  "pearl-burst": "pearlBurst",
+  "pearl-net": "pearlNet",
+  "pearl-gift": "pearlSplit",
+  "picture-cleared": "pictureCleared",
+  "pond-current": "pondCurrent",
+  "lily-open": "lilyOpens",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -351,6 +374,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // A hiss when a chili stone sets an enemy on fire, a sticky splat when a resin stone hits.
   "seed-burn": "lensHot",
   "seed-stick": "hitHoney",
+  // The fire of the chili stones jumps to the next enemy.
+  "fire-jump": "fireJump",
   // The blast stone of the finale drum bursts; a kill gives the refill drum stones back.
   // Each tick of the finale drum is higher (`FINALE_TICKS` in `soundFor()`): this entry is only for the list.
   "finale-tick": "finaleTick1",
@@ -409,6 +434,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   rollball: "earth",
   lazyfly: "soft",
   kernel: "shell",
+  pondtile: "soft",
+  dancemidge: "mosquito",
   midge: "mosquito",
   waternut: "shell",
   cattail: "soft",
@@ -506,6 +533,7 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   thief: "deathThief",
   // The swimmers of the pond.
   whirligig: "deathWhirligig",
+  dancemidge: "deathDancemidge",
   strider: "deathStrider",
   // The dancers of the pond.
   damselfly: "deathHoverfly",
@@ -528,6 +556,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   midge: "deathMidge",
   cleg: "deathCleg",
   lazyfly: "deathLazyfly",
+  // A stone broke a plant on the pond.
+  pondtile: "leafTorn",
   // A piece of bark that the stag beetle threw breaks.
   stagbranch: "branchBreak",
   // A hexagon of a wall of the wasp queen tears.
@@ -623,6 +653,37 @@ const FINALE_TICKS = [
   "finaleTick5",
 ] as const satisfies readonly SoundName[];
 
+/** The tones of the plants that the pearl breaks in a row: each one is higher. */
+const ROW_TONES = [
+  "pearlTone1",
+  "pearlTone2",
+  "pearlTone3",
+  "pearlTone4",
+  "pearlTone5",
+  "pearlTone6",
+  "pearlTone7",
+  "pearlTone8",
+] as const satisfies SoundName[];
+
+/** The sound of each gift of the water pearl that Seven catches. */
+const PEARL_GIFT_SOUNDS: Record<PearlGiftName, SoundName> = {
+  split: "pearlSplit",
+  steel: "pearlSteel",
+  tray: "trayCaught",
+  net: "netCaught",
+};
+
+/** The sound of a hit of the pearl on a plant that does not break. */
+const PLANT_HITS: Record<Plant, SoundName> = {
+  duckweed: "plantKnock",
+  bud: "budOpen",
+  jelly: "jellyWobble",
+  snail: "shellCrack",
+  petal: "plantKnock",
+  heart: "plantKnock",
+  pad: "padBoing",
+};
+
 /** The tick of the finale drum with `left` stones: higher with fewer stones. */
 function finaleTickOf(left: number): SoundName {
   const step = Math.min(Math.max(FINALE_TICKS.length + 1 - left, 0), FINALE_TICKS.length - 1);
@@ -634,8 +695,9 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "enemy-hit") return hitOf(event.kind);
   if (event.type === "armor-hit") return event.kind === "bearer" ? "guardHit" : "armorHit";
   if (event.type === "enemy-died") return deathOf(event.kind);
-  // A handful of snowberries flies without a bang.
+  // A handful of snowberries and the pod of the touch-me-not fly without a bang.
   if (event.type === "special-fired" && event.kind === "berries") return "berryThrow";
+  if (event.type === "special-fired" && event.kind === "balsam") return "balsamThrow";
   // One of the swatters is a rolled newspaper; two corks pop at the finish of the bottle run.
   if (event.type === "swat-slam" && event.tool === "paper") return "swatPaper";
   if (event.type === "bottle-pop" && event.party) return "corkParty";
@@ -643,6 +705,13 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "finale-tick") return finaleTickOf(event.left);
   if (event.type === "kernel-pop") return POPS[event.size];
+  if (event.type === "plant-broken")
+    return ROW_TONES[Math.min(event.row, ROW_TONES.length) - 1] ?? "pearlTone1";
+  if (event.type === "plant-hit") return PLANT_HITS[event.plant];
+  if (event.type === "pearl-gift") return PEARL_GIFT_SOUNDS[event.gift];
+  if (event.type === "pearl-back" && event.tray) return "pearlTray";
+  // Another pearl still flies: only a small splash.
+  if (event.type === "pearl-burst" && !event.last) return "pearlBurstSmall";
   if (event.type === "clod-impact") return IMPACTS[event.size];
   if (event.type === "storm-strike" && event.finale) return "stormFinale";
   if (event.type === "giant-mosquito-tone" && event.pitch === "high")

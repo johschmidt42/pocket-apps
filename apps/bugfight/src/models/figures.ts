@@ -23,6 +23,9 @@ import { pondFrog } from "./pondfrog.ts";
 import { waternut } from "./waternut.ts";
 import { lazyfly } from "./lazyfly.ts";
 import { kernel } from "./kernel.ts";
+import { waterPearl } from "./waterpearl.ts";
+import { pondTile } from "./pondtile.ts";
+import { danceMidge } from "./dancemidge.ts";
 import { seedCracker } from "./seedcracker.ts";
 import { bigSeed } from "./bigseed.ts";
 import { giantCutter } from "./giantcutter.ts";
@@ -122,6 +125,9 @@ export const FIGURES: Figure[] = [
   chaser,
   lazyfly,
   kernel,
+  waterPearl,
+  pondTile,
+  danceMidge,
   midge,
   waternut,
   pondFrog,

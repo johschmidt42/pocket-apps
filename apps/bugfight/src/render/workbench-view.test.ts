@@ -151,9 +151,9 @@ describe("the workbench of the workshop", () => {
       taken: { item: "split", number: 4 },
     };
     view.update(gear, 0.2);
-    expect(restsAt(view.object, "b1")).toBe(true);
+    expect(restsAt(view.object, "g2")).toBe(true);
     view.update({ ...gear, taken: { item: "split", number: 5 } }, 0.2);
-    expect(restsAt(view.object, "b1")).toBe(false);
+    expect(restsAt(view.object, "g2")).toBe(false);
     view.dispose();
   });
 });

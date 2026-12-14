@@ -79,13 +79,19 @@ const STANDS: Record<ZoneLayout, { weapon: Stand; helper: Stand; seven: Stand }>
     helper: { x: 672, y: 222, fill: 200 },
     seven: { x: 738, y: -62, fill: 116 },
   },
+  // The two layers of the stones fill the place of the weapon: it stands small at the top.
+  coated: {
+    weapon: { x: -150, y: 335, fill: 190 },
+    helper: { x: 672, y: 222, fill: 200 },
+    seven: { x: 738, y: -62, fill: 116 },
+  },
   gear: {
-    weapon: { x: -190, y: 75, fill: 360 },
+    weapon: { x: -262, y: 200, fill: 215 },
     helper: { x: 605, y: 190, fill: 270 },
-    seven: { x: 672, y: 200, fill: 225 },
+    seven: { x: 672, y: 212, fill: 210 },
   },
 };
-const ZONE_LAYOUTS = ["shop", "full", "gear"] as const satisfies readonly ZoneLayout[];
+const ZONE_LAYOUTS = ["shop", "full", "coated", "gear"] as const satisfies readonly ZoneLayout[];
 /** The stands of a layout: at a fork, the figures stand as in a small workshop. */
 const standsIn = (layout: BenchLayout): ZoneLayout => (layout === "fork" ? "shop" : layout);
 
@@ -206,7 +212,12 @@ export function createWorkbenchView(): WorkbenchView {
     helper: createStand(figures, STANDS[layout].helper, { turnShift: 0, speed: 0, tilt: -0.15 }),
     seven: createStand(figures, STANDS[layout].seven, { turnShift: 0, speed: 0, tilt: -0.1 }),
   });
-  const casts = { shop: castOf("shop"), full: castOf("full"), gear: castOf("gear") };
+  const casts = {
+    shop: castOf("shop"),
+    full: castOf("full"),
+    coated: castOf("coated"),
+    gear: castOf("gear"),
+  };
   const clearCast = (layout: ZoneLayout) => {
     const { weapon, helper, seven } = casts[layout];
     weapon.clear();

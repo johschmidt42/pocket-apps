@@ -43,6 +43,8 @@ import { createPlayerView } from "./player-view.ts";
 import { createLootView } from "./loot-view.ts";
 import { createFinaleView } from "./finale-view.ts";
 import { createRefillsView } from "./refills-view.ts";
+import { createPodsView } from "./pods-view.ts";
+import { createResinView } from "./resin-view.ts";
 import { createTalismansView } from "./talismans-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
 import { createShowcaseView } from "./showcase-view.ts";
@@ -77,6 +79,7 @@ import { createEggsView } from "./eggs-view.ts";
 import { createRollersView } from "./rollers-view.ts";
 import { createBottlesView } from "./bottles-view.ts";
 import { TABLE } from "./bottle-shapes.ts";
+import { createPearlView } from "./pearl-view.ts";
 import { createPopcornView } from "./popcorn-view.ts";
 import { createWaterView } from "./water-view.ts";
 import { createDriftLeavesView } from "./drift-leaves-view.ts";
@@ -236,6 +239,7 @@ const SCENE_ORDER = [
   "frog",
   "storm",
   "popcorn",
+  "pearl",
   "water",
   "driftLeaves",
   "ambush",
@@ -243,6 +247,7 @@ const SCENE_ORDER = [
   "striderWater",
   "damselflyMarks",
   "mayflyWater",
+  "resin",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -273,10 +278,12 @@ const SCENE_ORDER = [
   "frogOver",
   "stormOver",
   "popcornOver",
+  "pearlOver",
   "striderSpouts",
   "mayflies",
   "shells",
   "drops",
+  "pods",
   "seeds",
   "refills",
   "finale",
@@ -335,6 +342,7 @@ const UPDATE_ORDER = allLayers([
   "frog",
   "storm",
   "popcorn",
+  "pearl",
   "water",
   "driftLeaves",
   "ambush",
@@ -342,6 +350,7 @@ const UPDATE_ORDER = allLayers([
   "striderWater",
   "damselflyMarks",
   "mayflyWater",
+  "resin",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -372,10 +381,12 @@ const UPDATE_ORDER = allLayers([
   "frogOver",
   "stormOver",
   "popcornOver",
+  "pearlOver",
   "striderSpouts",
   "mayflies",
   "shells",
   "drops",
+  "pods",
   "seeds",
   "refills",
   "finale",
@@ -464,6 +475,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const frog = createFrogView();
   const storm = createStormView();
   const popcorn = createPopcornView();
+  const pearl = createPearlView();
   const water = createWaterView();
   const driftLeaves = createDriftLeavesView();
   const ambush = createAmbushView();
@@ -481,6 +493,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const specialBursts = createSpecialBurstsView();
   const cocoons = createCocoonsView();
   const burns = createBurnsView();
+  const pods = createPodsView();
+  const resin = createResinView();
   const gallery = createGalleryView();
   const armory = createArmoryView();
   const workbench = createWorkbenchView();
@@ -929,6 +943,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: popcorn.reset,
       dispose: popcorn.dispose,
     },
+    // The plants, the shade and the net of the water pearl. It moves the pearl and the gifts too.
+    pearl: {
+      object: pearl.floor,
+      update: (state, moment) => {
+        pearl.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: pearl.reset,
+      dispose: pearl.dispose,
+    },
     // The rings on the surface of the pond.
     water: {
       object: water.object,
@@ -962,6 +985,16 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: null,
       dispose: () => {
         // Nothing: see the popcorn.
+      },
+    },
+    pearlOver: {
+      object: pearl.over,
+      update: () => {
+        // Nothing: see the pearl.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the pearl.
       },
     },
     carriedEggs: {
@@ -1106,6 +1139,22 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: drops.dispose,
+    },
+    pods: {
+      object: pods.object,
+      update: (state, moment) => {
+        pods.update(state, moment.events, moment.alpha, moment.seconds);
+      },
+      reset: pods.reset,
+      dispose: pods.dispose,
+    },
+    resin: {
+      object: resin.object,
+      update: (state, moment) => {
+        resin.update(state, moment.events, moment.alpha, moment.seconds);
+      },
+      reset: resin.reset,
+      dispose: resin.dispose,
     },
     seeds: {
       object: seeds.object,

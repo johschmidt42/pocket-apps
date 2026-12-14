@@ -15,6 +15,8 @@ import { moveLoot, moveShowers } from "./loot.ts";
 import { moveBoosts } from "./drops.ts";
 import { circleMaple } from "./maple.ts";
 import { stingBack } from "./nettle.ts";
+import { dryLotus } from "./lotus.ts";
+import { movePods, podHits } from "./pods.ts";
 import { nextWave } from "./round.ts";
 import { cuckooBalls } from "./cuckoo-balls.ts";
 import { moveCocoons } from "./cocoons.ts";
@@ -58,6 +60,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   // The weapon that Seven does not use fills again in this time.
   fireWeapons(state, alive && input.fire, events);
   moveSpecials(state);
+  movePods(state);
   fireSpecial(state, alive && input.special && !player.onlyPrimary, events);
   moveCocoons(state, events);
   drySticky(state);
@@ -72,6 +75,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   burnEnemies(state, events);
   // A rocket can kill a caterpillar: its burst comes in the same tick.
   specialHits(state, events);
+  podHits(state, events);
   blastHits(state, events);
   // The egg clusters that Seven shot in the air burst among the flies.
   eggBurstHits(state, events);
@@ -85,6 +89,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   moveShowers(state);
   moveLoot(state, events);
   moveBoosts(state.player, events);
+  dryLotus(state.player);
   playerHits(state, events);
   state.tick += 1;
   return events;

@@ -993,7 +993,7 @@ A new weapon needs:
 
 The compiler shows each missing part.
 
-The special weapons (the chestnut rocket, the silk bomb and the snowberries) have two records of their own. `SPECIAL_SIMS` in `src/sim/specials.ts` has the sim of each one: its speed at the start, its gain of speed, its radius, the end of its way and its burst. The fire, the flight and the hits of all special weapons use it. `SPECIAL_LOOKS` in `src/render/special-looks.ts` has the look of each one: its flight, its burst, its particles, the shake of the screen and the hold of the game. Each look has its own file, for example `src/render/rocket-look.ts`. The type of the event of a burst comes from the name of the weapon: `rocket-burst`, `silk-burst`, `berries-burst` (`burstTypeOf()` in `src/sim/events.ts`).
+The special weapons (the chestnut rocket, the silk bomb, the snowberries and the touch-me-not) have two records of their own. `SPECIAL_SIMS` in `src/sim/specials.ts` has the sim of each one: its speed at the start, its gain of speed, its radius, the end of its way and its burst. The fire, the flight and the hits of all special weapons use it. `SPECIAL_LOOKS` in `src/render/special-looks.ts` has the look of each one: its flight, its burst, its particles, the shake of the screen and the hold of the game. Each look has its own file, for example `src/render/rocket-look.ts`. The type of the event of a burst comes from the name of the weapon: `rocket-burst`, `silk-burst`, `berries-burst` (`burstTypeOf()` in `src/sim/events.ts`).
 
 A new special weapon needs:
 
@@ -1004,7 +1004,7 @@ A new special weapon needs:
 - Its icon and its used icon in `src/ui/weapon-icons.tsx` (`SPECIAL_ICONS`, `USED_SPECIAL_ICONS`), and its name in `specialNames` in `src/ui/texts.ts`.
 - For the campaign: its price in `SPECIAL_PRICES` and its place in the stock of the workshops (`src/content/workshop.ts`, `src/content/campaign.ts`), its thing in `WORKSHOP_ITEMS`, and its text in `itemTexts`.
 
-The compiler shows each missing part. Only the bot knows the chestnut rocket by name: it fires only rockets.
+The compiler shows each missing part. Only the bot knows the silk bomb by name: it fires each special weapon but this one.
 
 ### The choice of the primary weapon (built in version 13.0)
 
@@ -1105,6 +1105,75 @@ The workshops of chapter 3 sell a new fork, a third special weapon, two new tali
 **The data file.** The new things are only new names in lists that schema version 11 has. The third place is the number 3 in the field `places`. Thus there is no migration. An app before this version cannot read a file with a new name: it shows an error and does not change the file. The scenes, the enemies and the levels came into the file in the same way.
 
 **Logic:** `src/sim/seeds.ts` (the drums), `src/sim/specials.ts` (the berries), `src/sim/blast-circle.ts` (what each blast of Seven does in its circle), `src/sim/maple.ts` and `src/sim/nettle.ts`. Pictures: `src/render/berries-look.ts`, `src/render/talismans-view.ts`, `src/render/refills-view.ts` and `src/render/finale-view.ts`. The new events play existing sounds (`src/audio/event-sounds.ts`). To test a drum, use `?campaign=<level>&drum=refill&steps=3`.
+
+### The things of the workshops of chapter 4 (2026-12-14)
+
+The workshops of chapter 4 sell a coating for the stones, one more step of the strength and of the magazine, a fourth special weapon and three new talismans. `STOCK_OF_CHAPTER_4` in `src/content/campaign.ts` has the steps that they sell. The ways of the first three forks stay on the bench: a player who has the step 1 of his piercing stones can still improve them.
+
+**The coating of the stones** (`COATING_FORK`). Seven dips his stones into something: chili oil or the resin of a pine. The coating goes on top of the stones that he uses (the user, 2026-12-14: an addition to the choice that he made, not a new one). At first, the new way replaced the piercing or the splitting stones. Then a player gave up a way with three steps for a way with one step.
+
+- **Two layers.** `forks.core` is the kind of the stones ("plain", "pierce" or "split"), and `forks.coat` is their coating ("none", "chili" or "resin"). For the player, the weapon still has three parts: stones, barrel and drum. The coating is the second layer of the stones. A later chapter can add a second layer to the barrel or the drum in the same way: a fork with its own field, and `baseOf()` in `src/content/forks.ts` says which fork is under it.
+- **The steps.** Each coating has its own three steps. The second coating costs 250 pollen, as each second way. The player keeps both, and changes on the map for free. The fork counts as passed when he owns one of the coatings.
+- **The chili** sets each enemy on fire that a stone hits. The fire does 120 %, 155 % or 190 % of the damage of the stone in 1.5 seconds (step 1, 2 or 3), also through armor. From the step 2 on, the fire of a dead enemy jumps to the nearest enemies in 210 units: to one enemy, with the step 3 to two. A fire that jumped can jump again.
+- **The resin** sticks each enemy that a stone hits for 2 seconds: it moves and attacks with 50 % of its speed. The resin splashes on the enemies in 80, 120 or 170 units, and they stick for 2 seconds too. A sticky enemy takes 130 %, 190 % or 280 % of the damage of a stone.
+- **The four pairs.** Piercing stones with chili set a whole row on fire. Piercing stones with resin stick a row. With splitting stones, each splinter carries the coating too: the splinters spread the fire, or stick a group. A coating works on plain stones too (the options of the address).
+- **A boss** does not burn and does not stick (the user's wish). Thus a coating gives no gain against a boss, only against its helpers.
+- **The look.** The shape shows the kind of the stone, and the color shows the coating (`src/render/seeds-view.ts`). A plain stone is an egg, a piercing stone a long spike, a splitting stone two halves with a gap, a splinter one slim half. The chili makes it red-hot, with a trail of flame: a splitting stone pulls two trails. The resin makes it a golden drop with a bright shine and a short tail.
+- **The balance.** The bot played the seven levels with waves of chapter 3 with the toughness 1.4 and the fire power 5 (4 games of each level). The stones under the coating have all three steps. The table has the sum of the seconds, the sum of the lost spots, and how much faster the bot is than with the same stones without a coating:
+
+| Stones                    | Double barrel      | Long barrel        |
+| ------------------------- | ------------------ | ------------------ |
+| Piercing                  | 1513 / 20.0        | 1585 / 18.3        |
+| Piercing + chili, step 1  | 1286 / 12.3 (15 %) | 1389 / 15.0 (12 %) |
+| Piercing + chili, step 2  | 1109 / 9.8 (27 %)  | 1182 / 9.8 (25 %)  |
+| Piercing + chili, step 3  | 1010 / 6.5 (33 %)  | 1088 / 8.0 (31 %)  |
+| Piercing + resin, step 1  | 1247 / 13.5 (18 %) | 1389 / 17.0 (13 %) |
+| Piercing + resin, step 2  | 1082 / 9.3 (29 %)  | 1200 / 12.5 (24 %) |
+| Piercing + resin, step 3  | 1039 / 7.8 (31 %)  | 1117 / 9.5 (30 %)  |
+| Splitting                 | 1345 / 10.3        | 1361 / 12.0        |
+| Splitting + chili, step 1 | 1059 / 7.8 (21 %)  | 1113 / 7.0 (18 %)  |
+| Splitting + chili, step 2 | 1002 / 8.3 (26 %)  | 984 / 4.3 (28 %)   |
+| Splitting + chili, step 3 | 929 / 6.3 (31 %)   | 928 / 9.0 (32 %)   |
+| Splitting + resin, step 1 | 1094 / 9.0 (19 %)  | 1167 / 9.3 (16 %)  |
+| Splitting + resin, step 2 | 1036 / 6.8 (23 %)  | 1081 / 10.0 (22 %) |
+| Splitting + resin, step 3 | 956 / 6.3 (29 %)   | 1008 / 5.0 (27 %)  |
+
+The splitting stones were already 11 % to 14 % faster than the piercing stones before the coating. The coating makes this difference smaller, but not zero.
+
+**The bench.** A workshop that sells a coating has its own layout ("coated" in `src/render/bench-places.ts`). The stones and their coatings lie in one row, with a green plus between them and the words "Goes on top" ("Kommt obendrauf"). The fork screen says on which stones the coating goes. The names are short there, as in the gear.
+
+**The steps of the upgrades.** The step 5 of the strength costs 500 pollen, the step 4 of the magazine costs 450.
+
+**The touch-me-not** ("Springkraut", 120 pollen). The ripe pods of this plant burst at the lightest touch and fling their seeds several meters.
+
+- One charge throws a big pod 330 units forward. It opens into 5 ripe pods that hang in the field in a bow, 380 units wide. They stay for 7 seconds. In the last 0.9 second, they tremble.
+- A pod bursts when an enemy touches it. Its seeds do 40 damage in a circle of 112 units, destroy the enemy shots there, and set off the next pods after 0.11 second. Thus a chain runs through the row.
+- Its own use: the player throws it before the enemies come, into the way of a dive or a flyby. The other special weapons work at once.
+- **The balance.** The average kills of one charge with no shot of Seven (30 throws, toughness 1.4):
+
+| Enemies         | Rocket | Snowberries | Touch-me-not |
+| --------------- | ------ | ----------- | ------------ |
+| A block of ants | 2.7    | 6.4         | 6.1          |
+| Army ants       | 1.6    | 0           | 5.1          |
+| Wood ants       | 3.0    | 0           | 5.0          |
+| Mosquitoes      | 2.9    | 1.0         | 1.8          |
+| Kamikaze ants   | 2.6    | 0.8         | 3.8          |
+| Fruit flies     | 14.4   | 16.4        | 33.8         |
+
+In whole levels, the bot is as fast with the pods (1406 seconds) as with the berries (1400) and a little faster than with the rocket (1446). It loses more spots with the pods (16.8) than with the berries (9.8): the pods do not help at once when an enemy is already near Seven.
+
+**The three new talismans:**
+
+- **The lotus leaf** (180 pollen). Nothing sticks to a lotus leaf. Each 20 seconds, one shot rolls off Seven as a pearl of water. Nothing hurts him for the next 0.4 second, so that a close volley rolls off completely. The leaf does not help against bodies and bursts. A pearl on the leaf shows that it is ready. The leaf takes the shot before the acorn cap does.
+- **The river pearl** (180 pollen). Each 8th shot is a shining pearl with 2.5 times the damage. That is 19 % more damage at all times. The beetle horn gives 40 % more, but only with at most 2 spots left.
+- **The air bell** (140 pollen) is the diving bell of a water spider. After a hit, a bubble protects Seven for two times the usual time. Then it bursts and destroys the enemy shots in 260 units.
+- The bot played the same levels with the toughness 1.1 (5 games of each level). Without a talisman, it loses 10.0 spots in 1388 seconds. With the lotus leaf: 6.2 spots. With the acorn cap: 4.8 spots. With the pearl: 1282 seconds. With the air bell: 9.8 spots; the bot gets few hits, and the bell helps a player who gets many.
+
+**The gear** has a place for the two kinds of stones and the two coatings, four special weapons and all twelve talismans. The stones and the coatings share one row, as on the bench. The places are in `src/render/bench-places.ts`.
+
+**The data file.** The coating is a new field, `forks.coat`. Thus the data file has the schema version 12, with a migration (`src/migrations/to-v12.ts`): an old file gets the coating "none". A file of version 11 could contain the chili or the resin as the kind of the stones, but no workshop sold them. The migration makes such a way the coating of the piercing or the splitting stones that the player owns. The other new things are only new names in lists.
+
+**Logic:** `src/sim/core-effects.ts` (the fire and the resin), `src/sim/pods.ts`, `src/sim/lotus.ts`, `src/sim/airbell.ts` and `src/sim/seeds.ts` (the pearls). Pictures: `src/render/balsam-look.ts`, `src/render/pods-view.ts`, `src/render/resin-view.ts`, `src/render/talismans-view.ts` and `src/render/shop-effects.ts`. The new events play existing sounds. To test a way, use `?campaign=<level>&core=pierce&coat=chili&steps=3`. The old address `?core=chili` gives plain stones with this coating. To test the pods, add `&special=balsam`.
 
 ## 9. Enemies and waves
 
@@ -1827,7 +1896,7 @@ A slim dancer of blue metal ("Damselflies", "Prachtlibellen"; the choice `damsel
 - **What it cannot leave:** a blast, the splinters, the gas and the beam. So short aimed bursts are better than fire without a pause, and a double barrel takes its breath with one shot.
 - **The wheel:** each 1.9 seconds, the two nearest ones fly to a point over Seven and circle each other for 1.5 seconds, faster and faster. They draw a wheel of light in the air. They see only each other: in the wheel, each stone hits. For the last 0.7 second, the wheel stands still, and two pink lines show the way of their dart. Then they dart down in mirror pictures and along the bottom edge to both sides. One line goes through the place of Seven. The place between the lines is safe. The last damselfly dances alone. At most 4 attack at a time.
 - **The death:** its four wings break off and twirl away as the seeds of a maple.
-- **The balance (bot, seconds):** with the fire power 5, 19 to 30 with the double barrel and chili, 22 to 29 with the long one and chili, 18 to 24 with resin, 19 to 40 with split, 27 to 44 with pierce, 25 to 43 with no core. The bot keeps 6 or 7 spots. It is tougher for a weak gun: 46 to 62 with the single barrel, and 83 to more than 120 at the fire power 1. A player who does nothing is dead after 16 seconds.
+- **The balance (bot, seconds):** with the fire power 5 and a coating, 13 to 18 with the double barrel and chili, 15 to 33 with the long one and chili, 18 to 22 with resin, 10 to 18 with a core of step 3 too. Without a coating, 25 to 43, also with the pierce or the split core. The bot keeps 6 or 7 spots. It is tougher for a weak gun: 46 to 62 with the single barrel, and 83 to more than 120 at the fire power 1. A player who does nothing is dead after 16 seconds.
 - **Why a breath and not chance:** an enemy that leaves a shot by chance feels unfair, and an enemy that always leaves it is tedious. The player can count two shines.
 
 ### The mayfly (built on 2026-12-14 for chapter 4)
@@ -1839,7 +1908,7 @@ The swarm of the evening ("Mayflies", "Eintagsfliegen"; the choice `mayflies`, 3
 - **The dance:** rings show the places, then the swarm comes up out of the water column by column. A dance takes 3.1 seconds: 27 % of it up, the rest down. Each column is a little behind its neighbor: the swarm dances as a wave of music.
 - **The fall:** each 1.5 seconds, one mayfly for each 9 that live hangs over Seven with raised wings (0.75 second), and a pink mark closes on the water. Then it falls straight down. One mark lies at the place of Seven, the others 175 units beside it. A hit in the warning takes its skin and stops its fall. On the water, it rests for 0.6 second and hurts nobody.
 - **The end:** the last 7 drop their skins and wind together into one ball of light. It follows Seven slowly and sends a ring of 11 sparks with a gap each 1.5 seconds. Thus nobody hunts single mayflies.
-- **The balance (bot, seconds):** with the fire power 5, 19 to 27 with the double barrel and chili, 24 to 32 with the long one, 25 to 29 with resin, 14 to 21 with pierce, 11 to 19 with split, 35 to 46 with the single barrel. At the fire power 1, 46 to 59. The bot keeps 6 or 7 spots. A player who does nothing is dead after 15 seconds.
+- **The balance (bot, seconds):** with the fire power 5, 19 to 24 with the double barrel and chili, 21 to 26 with the long one and chili, 23 to 33 with resin, 11 to 24 with the pierce or the split core, 35 to 46 with the single barrel. At the fire power 1, 46 to 59. The bot keeps 5 to 7 spots. A player who does nothing is dead after 15 seconds.
 - **The picture:** all mayflies, skins and lights are in one mesh (one draw call). In the skin they are grey and dull, after the moult bright with a soft light: the player sees at once which one the next stone kills. The light is white and blue, not golden: gold is pollen.
 
 ### The diving beetle (built on 2026-12-14 for chapter 4)
@@ -2572,6 +2641,66 @@ A player who does nothing dies after 38 to 45 s. A player who only fires and doe
 
 **Files.** `content/caddis.ts` (numbers), `sim/caddis.ts` (entrance, attacks, phases), `sim/caddis-house.ts` (places of the pieces), `sim/caddis-parts.ts` (its targets), `sim/caddis-things.ts`, `sim/caddis-nets.ts`, `sim/caddis-ways.ts` (the ways of its attacks as pure numbers), `sim/bot-caddis.ts`, `models/caddis.ts`, `render/caddis-painter.ts`, `render/caddis-view.ts`, `render/caddis-marks.ts`, `render/caddis-effects.ts`. To play it: `?boss=caddis&scene=pond&form=brook`.
 
+### The water pearl, the third hazard of chapter 4 (built on 2026-12-14)
+
+A fat, shining drop of water bounces through the field. Seven is the paddle. The level is a tribute to the old games "Breakout" and "Arkanoid", as the popcorn is one to "Missile Command". Its place is the pond in the evening (form `dusk`).
+
+**Biology.** A leaf of the lotus has tiny bumps of wax. Water touches nearly nothing there: it stays a round pearl and rolls off (the lotus effect).
+
+**The rules.**
+
+- The pearl bounces off the back of Seven. The place of the touch decides its way: the farther out, the flatter it flies (up to 62 degrees from straight up).
+- At the top lie plants. The pearl breaks them. What is in a plant shows on it: golden grains, or a gift in a bubble.
+- A pearl that falls out at the bottom bursts. The last one costs a spot. Then a fish tips a lotus leaf, and a new pearl rolls off it.
+- A stone pushes the pearl away and a little up: five to eight stones turn a pearl that falls. It is the rescue from far away. Stones also break plants, but a layer needs about two seconds of fire. The pearl needs one hit.
+- In a row without a touch of Seven, each plant gives a higher tone. From the third plant on, the number shows.
+
+**The four pictures.** The current brings each one from a side. When its time is over, the current takes the rest away: there is no long hunt for the last plant. Four seconds before that, the plants shake and lines run over the water.
+
+| Picture | Time | Idea                                                                                                          |
+| ------- | ---- | ------------------------------------------------------------------------------------------------------------- |
+| carpet  | 25 s | Only duckweed: the lesson.                                                                                    |
+| lotus   | 27 s | Lotus buds need two hits: half open, then they bloom. Two pads with a high edge throw the pearl back, faster. |
+| snails  | 27 s | Water snails crawl along their rows, eat the duckweed and lay eggs. They keep the pollen that they ate.       |
+| lily    | 34 s | The great water lily: two rings of petals turn around its closed heart. Without the last petal, it opens.     |
+
+**The gifts.** Each one sinks in a light blue bubble. "Split" makes three pearls of each one (at most 6). "Steel" makes the pearl heavy: it flies through all plants for 6.5 seconds. "Tray" gives Seven a wide lotus leaf for 10 seconds. "Net" is a net of spider silk at the bottom that saves one pearl.
+
+**The dancing midges** (`dancemidge`) are the danger for a player who only waits. Real males of the non-biting midges dance in a column over the water in the evening. Here, a column stands in the way of the pearl for 4.5 seconds and pushes it aside. Then the midges sink down to Seven, and a touch costs a spot. Two stones kill one.
+
+**Fair physics** (`sim/pearl-physics.ts`).
+
+- Each thing is a box with round corners. Thus each touch has one clear direction, and the pearl never sticks to a corner.
+- The pearl moves at most 8 units in one tick. Only a fast mouse moves Seven farther: for him, the whole way of both counts.
+- At least 32 % of the speed always goes up or down: no flat way from side to side. After 9 bounces with no plant and no Seven, the pearl turns by chance.
+- The last four plants pull a pearl that flies up a little. Before this rule, the bot missed the last one to three plants in most pictures.
+- The pearl starts with 430 units per second. Time and each touch make it faster, up to 560 in the first picture and 690 in the last one. With the widest angle, it moves 610 units to the side in a second. The keys move Seven 900: he can reach each pearl.
+- A wobbly ring and a dark shade show the place where it lands, up to 1.5 seconds before.
+
+**No fire and no resin on the plants.** The plants are wet. In the first try, chili stones set the whole carpet on fire, and the flames hid the pollen and the gifts. A chili stone has the full damage of a plain one on them (`isCoreProof()` in `sim/boss.ts`).
+
+**Pollen:** 110 grains. 67 are in the plants (12 to 20 in each picture), and 43 are for pictures with no plant left (5, 7, 7, and 24 for the lily).
+
+**Balance** (fire power 5, 2026-12-14). The bot played 12 games with each gun and won all 36.
+
+| Gun of the bot               | Pollen |
+| ---------------------------- | ------ |
+| Double barrel, chili step 1  | 63 %   |
+| Long barrel, resin step 1    | 61 %   |
+| Double barrel, pierce step 3 | 67 %   |
+
+Three simple players show the limits (8 games with each gun):
+
+- One who does nothing is out after 47 seconds.
+- One who only stands and fires is out after 56 to 83 seconds, with 5 to 7 % of the pollen.
+- One who always flies right under the pearl and fires survives, but gets only 20 to 24 %. The pearl then flies up and down in its own hole. Thus the aim is worth it.
+
+**The look.** The pearl is the brightest thing in the dark water: it has its own light, and the light grows in a long row. It is pressed flat at each touch and springs back, but the shine on it stays at the top left. The flowers are white and pale blue, because pink is danger. Gold is only pollen: it also shines through the gaps of the closed lily.
+
+**The work for the computer.** `render/sprites.ts` draws flat pictures new in each frame and uses its meshes again. All pictures of the level are painted one time, in 11 ms. In a test of 60 seconds (3,605 frames), one frame was late: 32 ms, at the click on "Fight". In the level itself, no frame was late.
+
+**Files.** `content/pearl.ts` (numbers and pictures), `sim/pearl.ts` (the level), `sim/pearl-physics.ts`, `sim/pearl-plants.ts`, `sim/dance-midges.ts`, `sim/bot-pearl.ts`, `models/waterpearl.ts`, `models/pondtile.ts`, `models/dancemidge.ts`, `render/pearl-view.ts`, `render/pearl-painter.ts`, `render/pearl-plant-painter.ts`, `render/pearl-effects.ts`, `render/sprites.ts`, `ui/pearl-sign.tsx` (the sign for the map). To play it: `?hazard=pearl&scene=pond&form=dusk&level=5&barrel=double&core=chili`, then "Free play" and "Fight". Its own sounds do not exist yet: other sounds that fit play for its events.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:
@@ -2696,7 +2825,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `autumn`, `greenhouse`, `cellar`, `antnest`, `night`) chooses the scene, `?hazard=bottles` (or each name in `HAZARDS`) puts this hazard into the free play, `?special=silk` (or `rocket`) chooses the special weapon, `?core=`, `?barrel=`, `?drum=`, `?steps=` and `?talisman=` choose the parts of the "Kernspucker", the steps of its ways and a talisman (`readOptions()` in `src/game/game.ts`), `?bot` lets the bot play, `?log` writes a log of the play (see CAMPAIGN.md). `?hide_ui=true` shows only the location: no screens, menus or cockpit on top, and no figures, shots or effects in the picture (for screenshots of a location, the user's idea; `hideFigures` in `src/render/view.ts`).
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `autumn`, `greenhouse`, `cellar`, `antnest`, `night`) chooses the scene, `?hazard=bottles` (or each name in `HAZARDS`) puts this hazard into the free play, `?special=silk` (or `rocket`, `berries`, `balsam`) chooses the special weapon, `?core=`, `?coat=`, `?barrel=`, `?drum=`, `?steps=` and `?talisman=` choose the parts of the "Kernspucker", the steps of its ways and a talisman (`readOptions()` in `src/game/game.ts`), `?bot` lets the bot play, `?log` writes a log of the play (see CAMPAIGN.md). `?hide_ui=true` shows only the location: no screens, menus or cockpit on top, and no figures, shots or effects in the picture (for screenshots of a location, the user's idea; `hideFigures` in `src/render/view.ts`).
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

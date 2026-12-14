@@ -10,6 +10,7 @@ import {
   type MagazineSpec,
   type PrimaryWeapon,
   type SeedBarrel,
+  type SeedCoat,
   type SeedCore,
   type SeedDrum,
   type SpecialWeapon,
@@ -30,6 +31,7 @@ import type { BottleThing } from "../content/bottles.ts";
 import type { Course } from "./bottle-course.ts";
 import type { Swat } from "../content/swatter.ts";
 import type { KernelSize } from "../content/popcorn.ts";
+import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import type { FrogVisit } from "../content/frog.ts";
 import type { StormStrike } from "../content/storm.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
@@ -121,6 +123,9 @@ export type Player = {
   special: SpecialWeapon;
   /** The kind of the stones of the "Kernspucker" (`SEED_CORES`): plain, piercing or splitting. */
   core: SeedCore;
+  /** The coating of the stones (`SEED_COATS`), on top of their kind: none, chili or resin, and the step of its way. */
+  coat: SeedCoat;
+  coatStep: number;
   /** The barrel of the "Kernspucker" (`SEED_BARRELS`): single, double or long. */
   barrel: SeedBarrel;
   /** The step of the way of the stones and of the barrel, from 1 (`WAY_STEPS` in `content/forks.ts`). */
@@ -159,6 +164,12 @@ export type Player = {
   maple: Maple | null;
   /** True after a hit on Seven with the leaf of the nettle (a talisman): it bursts in the next tick (`sim/nettle.ts`). */
   nettleStings: boolean;
+  /** The lotus leaf (a talisman, `sim/lotus.ts`): the ticks until it takes a shot again (0: it is ready). Null without it. */
+  lotus: { restTicks: number } | null;
+  /** The shots since the last pearl (the talisman "pearl"). */
+  pearlShots: number;
+  /** True while the bubble of the diving bell (a talisman) is around him after a hit (`sim/airbell.ts`). */
+  inAirbell: boolean;
 };
 
 /**
@@ -171,8 +182,8 @@ export type Maple = { angle: number; restTicks: number };
 export type SpareSpecial = { kind: SpecialWeapon; charges: number };
 
 /**
- * A chestnut rocket, a silk bomb or a snowberry in its flight. The rocket flies straight up and gets faster. The silk
- * bomb flies forward in an arc, in a fixed time. The snowberries of one handful fly out in a fan.
+ * A chestnut rocket, a silk bomb, a snowberry or a pod of the touch-me-not in its flight. The rocket flies straight up and
+ * gets faster. The silk bomb and the pod fly forward in an arc, in a fixed time. The snowberries of one handful fly out in a fan.
  */
 export type SpecialShot = {
   kind: SpecialWeapon;
@@ -208,6 +219,26 @@ export type SpecialBurst = {
   hurt?: number[];
 };
 
+/** A ripe pod of the touch-me-not that hangs in the field (`sim/pods.ts`). */
+export type Pod = {
+  x: number;
+  y: number;
+  /** The place where the big pod opened, and the place where this pod hangs. */
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  /** The ticks since the big pod opened. */
+  age: number;
+  /** The ticks until the seeds of another pod set it off, or null. */
+  fuseTicks: number | null;
+  /** Its number in the chain, from 1. */
+  chain: number;
+  /** The size of its circle and the strength of its seeds: 1 without the upgrade "blast". */
+  size: number;
+  power: number;
+};
+
 /**
  * The silk around a wrapped enemy. While `wrapTicks` is over 0, the enemy does not move and does not attack. Then the
  * silk tears, and the enemy glides back into its path for `settleTicks`.
@@ -225,6 +256,8 @@ export type Burn = {
   id: number;
   /** The damage that the fire still does. */
   damage: number;
+  /** The damage of its strongest stone: a fire that jumps to another enemy starts with it. */
+  stone: number;
   /** The ticks until the fire is out: it burns all of its damage in this time. */
   ticks: number;
   /** The ticks until its next pulse. */
@@ -329,7 +362,9 @@ export type Seed = {
    * - "splitter": it bursts at its first hit into splinters.
    * - "splinter": a piece of a splitter. It is gone at its first hit.
    */
-  kind: "stone" | "piercer" | "splitter" | "splinter" | "chili" | "resin";
+  kind: "stone" | "piercer" | "splitter" | "splinter";
+  /** Optional. The coating of the stone: chili sets an enemy on fire, resin sticks it (`SeedCoat`). A splinter keeps it. */
+  coat?: Exclude<SeedCoat, "none">;
   /** The enemies that it can still fly through (a piercer). */
   pierce: number;
   /** The ids of the enemies that it hit already: it flies through them and does not hit them again. */
@@ -341,6 +376,8 @@ export type Seed = {
    * stones (`heat` from 0 to 1), "fresh" for a stone that came back to the refill drum and hits harder.
    */
   glow?: { kind: "ember"; heat: number } | { kind: "fresh" };
+  /** Optional. True for a river pearl (a talisman): it is larger, it shines, and it hits harder. */
+  pearl?: true;
 };
 
 /** What all enemies have. */
@@ -3595,6 +3632,72 @@ export type PopBurst = {
 /** A muffin: fresh, burnt by a kernel, or saved: at the end, it gave its pollen. */
 export type Muffin = "fresh" | "burnt" | "saved";
 
+/** The water pearl: a fat drop of water that bounces through the field. See `PEARL` in `content/pearl.ts` and `pearl.ts`. */
+export type Pearl = EnemyBase & {
+  kind: "pearl";
+  /** - "rolling": it still lies on the lotus leaf that brings it. - "bouncing": it is in the game. */
+  state: "rolling" | "bouncing";
+  speedX: number;
+  speedY: number;
+  /** Its own speed: it gets higher and higher. After a push, the pearl goes back to it. */
+  cruise: number;
+  /** The side of the field from which its leaf comes. */
+  side: 1 | -1;
+  /** The bounces since the last plant or the last touch of Seven. */
+  idle: number;
+  /** A stone pushed it: in these ticks, it does not go back to its own speed. */
+  pushTicks: number;
+  /** The last bounce: the direction away from the thing that it hit, and the ticks since then. The picture squeezes it. */
+  dent: { x: number; y: number; ticks: number };
+};
+
+/** A thing in the water that the pearl hits (`PLANTS` in `content/pearl.ts`). See `pearl-plants.ts`. */
+export type PondTile = EnemyBase & {
+  kind: "pondtile";
+  /** - "coming": the current brings it. - "resting": at its place. - "leaving": the current takes it away. */
+  state: "coming" | "resting" | "leaving";
+  plant: Plant;
+  /** The hits of the pearl that it takes in all. */
+  layers: number;
+  /** Its place without the current. A petal has its turn around the heart too. */
+  homeX: number;
+  homeY: number;
+  ring: { angle: number; radius: number; turn: number } | null;
+  pad: { middle: number; reach: number; seconds: number; phase: number } | null;
+  /** The side to which a snail crawls, the plants that it ate, and the ticks in which it chews or hides. */
+  side: 1 | -1;
+  eaten: number;
+  chewTicks: number;
+  hideTicks: number;
+  /** The grains of pollen and the gifts in it. A snail takes those of the plants that it eats. */
+  grains: number;
+  gifts: PearlGiftName[];
+  /** The ticks since its last hit. The picture shakes it. */
+  hitTicks: number;
+};
+
+/** A dancing midge (a non-biting one: "Zuckmücke"). See `dance-midges.ts`. */
+export type DanceMidge = EnemyBase & {
+  kind: "dancemidge";
+  /** - "coming": to its swarm. - "dancing": up and down in it. - "sinking": down through the field, to Seven. */
+  state: "coming" | "dancing" | "sinking";
+  homeX: number;
+  homeY: number;
+  side: 1 | -1;
+  seat: number;
+};
+
+/** A gift out of a plant: it sinks in its bubble. */
+export type PearlGift = {
+  gift: PearlGiftName;
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  homeX: number;
+  ticks: number;
+};
+
 /** A midge of the pond: one of a swarm. See `FROG` in `content/frog.ts` and `frog.ts`. */
 export type Midge = EnemyBase & {
   kind: "midge";
@@ -3777,6 +3880,9 @@ export type Enemy =
   | Chaser
   | LazyFly
   | Kernel
+  | Pearl
+  | PondTile
+  | DanceMidge
   | Midge
   | WaterNut
   | Cattail
@@ -3954,6 +4060,32 @@ export type Attacks = {
     wordTicks: number;
     endTicks: number;
     muffins: Muffin[];
+  };
+  /** The water pearl: the picture now, and what the gifts do. */
+  pearl: {
+    /** The number of the picture in the list of the group. -1 before the first tick. */
+    picture: number;
+    /**
+     * - "coming": the current brings the plants. - "playing". - "cleared": no plant is left. - "leaving": the time is over,
+     * the current takes the rest away. - "ending": after the last picture.
+     */
+    phase: "coming" | "playing" | "cleared" | "leaving" | "ending";
+    phaseTicks: number;
+    /** The number of the next group of midges of this picture. */
+    nextMidges: number;
+    /** The plants that the pearls broke since the last touch of Seven. */
+    row: number;
+    gifts: PearlGift[];
+    trayTicks: number;
+    steelTicks: number;
+    net: boolean;
+    /** True in the tick in which the last pearl burst: it costs Seven a spot. */
+    burst: boolean;
+    /** The pictures in which no plant was left. */
+    cleared: number;
+    /** The place of Seven one tick before: the pearl also bounces off him when he moves far in one tick. */
+    sevenX: number;
+    sevenY: number;
   };
   /**
    * The frog: the numbers of the next visit, swarm, caltrop and bait in their lists, the frogs, the swarms, the place of
@@ -4134,8 +4266,10 @@ export type GameState = {
   blasts: Blast[];
   /** The bursts of the egg clusters that Seven shot in the air. */
   eggBursts: EggBurst[];
-  /** The chestnut rockets, the silk bombs and the snowberries in their flight. */
+  /** The chestnut rockets, the silk bombs, the snowberries and the big pods in their flight. */
   specials: SpecialShot[];
+  /** The ripe pods of the touch-me-not that hang in the field. */
+  pods: Pod[];
   /** The bursts of the special shots in this tick. `step()` empties the list at the start of each tick. */
   specialBursts: SpecialBurst[];
   /** The wrapped enemies. */
@@ -4247,6 +4381,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       special: DEFAULT_SPECIAL,
       core: "plain",
       barrel: "single",
+      coat: "none",
+      coatStep: 1,
       coreStep: 1,
       barrelStep: 1,
       drum: "plain",
@@ -4266,6 +4402,9 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       acorn: false,
       maple: null,
       nettleStings: false,
+      lotus: null,
+      pearlShots: 0,
+      inAirbell: false,
     },
     puffs: [],
     seeds: [],
@@ -4293,6 +4432,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     blasts: [],
     eggBursts: [],
     specials: [],
+    pods: [],
     specialBursts: [],
     cocoons: [],
     burns: [],
