@@ -1,5 +1,4 @@
 import type { CellarForm } from "../content/scenes.ts";
-import { CELLAR_ART } from "./cellar-painter.ts";
 import { BOILER_ART } from "./cellar-boiler-painter.ts";
 import { COAL_ART } from "./cellar-coal-painter.ts";
 import { DRAIN_ART } from "./cellar-drain-painter.ts";
@@ -12,7 +11,9 @@ import type { SceneArt } from "./scene-art.ts";
 
 /**
  * The art of each form of the cellar (see `CELLAR_FORMS` in `content/scenes.ts`): the stations of chapter 5 of the
- * campaign. Today, each form shows the cellar of the free play (`cellar-painter.ts`).
+ * campaign. The way goes down, and each place has its own floor, light and haze: worn steps in the last daylight, a warm
+ * checkerboard of tiles, cobbles between barrels, black coal, iron over the fire, a green drain, carved flagstones and the
+ * round cover of the old well. The free play shows the cellar with no form (`cellar-painter.ts`).
  */
 export const CELLAR_ARTS: Record<CellarForm, SceneArt> = {
   stairs: STAIRS_ART,

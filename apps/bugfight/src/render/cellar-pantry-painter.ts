@@ -158,7 +158,7 @@ function paintFlour(sheet: Sheet, random: Random): void {
       const place = away({ x, y }, random() * FULL, reach * 0.75 * random());
       const size = reach * between(random, 0.12, 0.4);
       const shape = blob(random, place, size, 0.35, 9, between(random, 0.5, 1), random() * 3);
-      fill(soft.context, FLOUR(0.11), () => {
+      fill(soft.context, FLOUR(0.065), () => {
         for (const shift of wrapShifts(place.y, size * 1.4, sheet.tile))
           traceBlob(soft.context, shape, shift);
       });
@@ -172,7 +172,7 @@ function paintFlour(sheet: Sheet, random: Random): void {
       size: 0.8 + 2.6 * random() ** 3,
     }));
     for (const shift of wrapShifts(y, reach * 1.6, tile)) {
-      fillEach(context, FLOUR(0.5), dust, ({ at: place, size }) => {
+      fillEach(context, FLOUR(0.3), dust, ({ at: place, size }) => {
         traceOval(context, place, size, size * 0.8, 0, shift);
       });
     }

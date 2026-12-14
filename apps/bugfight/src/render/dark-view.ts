@@ -1,4 +1,5 @@
 import {
+  AdditiveBlending,
   Color,
   CustomBlending,
   Group,
@@ -16,7 +17,7 @@ import { lightRadius } from "../sim/lamps.ts";
 import type { GameState, Lamp } from "../sim/state.ts";
 import { between } from "./between.ts";
 import { textureOf } from "./canvas-of.ts";
-import { LAMP_PICTURE, paintLamp } from "./lamp-painter.ts";
+import { HALO_PICTURE, LAMP_PICTURE, paintHalo, paintLamp } from "./lamp-painter.ts";
 import { LAYER } from "./stage.ts";
 
 /**
@@ -45,11 +46,24 @@ const LAMP_DEPTH = 130;
 const NIGHT = new Color("#1b2a55");
 export const LIGHTS: Record<LampKind, Color> = {
   bulb: new Color("#ffd58a"),
-  candle: new Color("#ffb765"),
-  stove: new Color("#ff8a45"),
+  // More yellow than a real candle: on the blue stone of the vault, orange light looks pink, as an enemy shot.
+  candle: new Color("#ffcb74"),
+  stove: new Color("#ff9c50"),
+  lantern: new Color("#ffbd6c"),
+  // The gas light of a miner is nearly white and a little green.
+  miner: new Color("#e4ecd6"),
+  ship: new Color("#f0eaa4"),
+  brazier: new Color("#ffc070"),
 };
 /** How much brighter the floor is under a lamp, as a part of its own light: in the middle of a pool, and in a flare. */
-export const WARM = { calm: 3, flare: 4.2 };
+export const WARM = { calm: 2.5, flare: 2.8 };
+/**
+ * How bright the picture of a lamp is. It never gets brighter than it is painted: over 1, the glow of the stage (bloom) makes
+ * a white spot of it, and the player does not see the lamp any more. The halo around it shows the flare.
+ */
+const LAMP_LIGHT = { rest: 0.5, calm: 0.84, flare: 1 };
+/** How strong the halo is: in the rest, in the calm light, and in a flare. */
+const HALO = { rest: 0.05, calm: 0.2, flare: 0.62 };
 
 const VERTEX = `
   varying vec2 at;
@@ -86,9 +100,12 @@ const FRAGMENT = `
   }
 `;
 
+/** The lamps with no open flame. */
+const STEADY = new Set<LampKind>(["bulb", "ship"]);
+
 /** The flicker of a lamp (a factor near 1): a flame flickers more than a bulb. */
 export function flicker(kind: LampKind, id: number, time: number): number {
-  const strength = kind === "bulb" ? 0.008 : 0.028;
+  const strength = STEADY.has(kind) ? 0.008 : 0.028;
   const wave = Math.sin(time * 7.3 + id * 2.1) + 0.6 * Math.sin(time * 12.7 + id * 4.7);
   return 1 + strength * wave;
 }
@@ -133,14 +150,32 @@ export function createDarkView(): DarkView {
     lamps.add(mesh);
     return mesh;
   });
+  const ring = textureOf(paintHalo());
+  const around = new PlaneGeometry(HALO_PICTURE, HALO_PICTURE);
+  const halos = things.map(() => {
+    const mesh = new Mesh(
+      around,
+      new MeshBasicMaterial({
+        ...{ map: ring, transparent: true, depthWrite: false },
+        blending: AdditiveBlending,
+      }),
+    );
+    mesh.name = "halo";
+    mesh.position.z = LAMP_DEPTH - 1;
+    mesh.visible = false;
+    object.add(mesh);
+    return mesh;
+  });
   let time = 0;
 
-  /** How bright the lamp itself is: it glows in its flare, and it is weak in its rest. */
-  const brightness = (lamp: Lamp) => {
-    if (lamp.flareTicks > 0) return 1.4;
-    return (
-      0.55 + 0.5 * ((lightRadius(lamp) - LAMPS.restRadius) / (LAMPS.radius - LAMPS.restRadius))
-    );
+  /** A value of a lamp now: full in its flare, weak in its rest, and it grows slowly back after it. */
+  const strengthOf = (lamp: Lamp, look: { rest: number; calm: number; flare: number }) => {
+    const { radius, flareRadius, restRadius } = LAMPS;
+    const light = lightRadius(lamp);
+    if (light <= radius) {
+      return look.rest + (look.calm - look.rest) * ((light - restRadius) / (radius - restRadius));
+    }
+    return look.calm + (look.flare - look.calm) * ((light - radius) / (flareRadius - radius));
   };
 
   return {
@@ -155,8 +190,10 @@ export function createDarkView(): DarkView {
       pools.forEach((pool, index) => {
         const lamp = plan === undefined ? undefined : state.lamps[index];
         const thing = things[index];
+        const halo = halos[index];
         if (thing !== undefined) thing.visible = lamp !== undefined;
-        if (lamp === undefined || plan === undefined || thing === undefined) {
+        if (halo !== undefined) halo.visible = lamp !== undefined;
+        if (lamp === undefined || plan === undefined || thing === undefined || halo === undefined) {
           pool.set(0, 0, 0, 0);
           return;
         }
@@ -168,7 +205,12 @@ export function createDarkView(): DarkView {
         thing.position.y = y;
         thing.scale.setScalar(flaring ? 1.08 * beat : 1);
         thing.material.map = pictures.get(plan.kind) ?? null;
-        thing.material.color.setScalar(brightness(lamp));
+        thing.material.color.setScalar(strengthOf(lamp, LAMP_LIGHT));
+        halo.position.x = x;
+        halo.position.y = y;
+        halo.scale.setScalar(0.8 + 0.5 * (lightRadius(lamp) / LAMPS.flareRadius));
+        halo.material.color.copy(LIGHTS[plan.kind]);
+        halo.material.opacity = strengthOf(lamp, HALO) * beat;
       });
     },
     dispose() {
@@ -176,6 +218,9 @@ export function createDarkView(): DarkView {
       material.dispose();
       geometry.dispose();
       for (const thing of things) thing.material.dispose();
+      for (const halo of halos) halo.material.dispose();
+      around.dispose();
+      ring.dispose();
       for (const map of pictures.values()) map.dispose();
     },
   };

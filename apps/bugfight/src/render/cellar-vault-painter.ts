@@ -241,13 +241,13 @@ function paintThings(random: Random): Painting {
     paintMouseBones(context, own, 220);
   });
   for (const [x, y, size] of [
-    [300, 2330, 36],
-    [372, 2402, 25],
-    [262, 2432, 20],
-    [1330, 1010, 32],
-    [1288, 1082, 21],
-    [230, 1900, 24],
-    [1370, 120, 28],
+    [300, 2330, 26],
+    [356, 2388, 18],
+    [272, 2408, 15],
+    [1330, 1010, 24],
+    [1296, 1068, 16],
+    [250, 1960, 20],
+    [1330, 60, 22],
   ] as const) {
     put({ x, y }, random() * 3, size * 5, (context, own) => {
       paintCandleStump(context, own, size);

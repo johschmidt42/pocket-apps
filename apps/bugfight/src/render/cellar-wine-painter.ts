@@ -245,7 +245,7 @@ function paintSmallThings(put: ReturnType<typeof putOn>, random: Random): void {
     [1260, 190, 26],
   ] as const) {
     put({ x, y }, random() * 3, 130, (context, own) => {
-      paintCandleStump(context, own, size);
+      paintCandleStump(context, own, size * 0.75);
     });
   }
   put({ x: 640, y: 2080 }, 0, 80, (context, own) => {

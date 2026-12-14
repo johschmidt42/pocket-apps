@@ -43,7 +43,7 @@ import {
 import { within } from "./picnic-form-kit.ts";
 import { paintNearby } from "./pond-form-kit.ts";
 import type { SceneArt } from "./scene-art.ts";
-import { netPattern, streakPattern } from "./water-patterns.ts";
+import { cloudPattern, netPattern } from "./water-patterns.ts";
 
 /**
  * The painter of the form "drain" of the cellar: the old drain of the house, seen from above. Dark green water flows slowly
@@ -511,27 +511,29 @@ export const DRAIN_ART: SceneArt = {
     ground: { x: 2.5, y: 2, length: 260, seconds: 4.6 },
     films: [
       {
-        ...{ pattern: netPattern, join: "least", size: { x: 620, y: 760 } },
+        // The green of the water: soft banks that move slowly over the bricks.
+        ...{ pattern: cloudPattern, join: "both", size: { x: 900, y: 1400 } },
         ...{
           drifts: [
-            { x: 6, y: -26 },
-            { x: -9, y: -38 },
+            { x: 4, y: -30 },
+            { x: -7, y: -44 },
           ],
           flow: 1,
         },
-        ...{ color: "#8fd0b0", strength: 0.34, from: 0.12, to: 0.62 },
-        ...{ mode: "light", over: "ground" },
+        ...{ color: "#0b3a2a", strength: 0.5, from: 0.08, to: 0.7 },
+        ...{ mode: "cover", over: "ground" },
       },
       {
-        ...{ pattern: streakPattern, join: "one", size: { x: 900, y: 1300 } },
+        // The net of light of small waves, pulled long by the stream.
+        ...{ pattern: netPattern, join: "least", size: { x: 520, y: 1150 } },
         ...{
           drifts: [
-            { x: 0, y: -60 },
-            { x: 0, y: -60 },
+            { x: 5, y: -52 },
+            { x: -6, y: -70 },
           ],
           flow: 1,
         },
-        ...{ color: "#a9d8c2", strength: 0.2, from: 0.1, to: 0.8 },
+        ...{ color: "#79b394", strength: 0.2, from: 0.06, to: 0.8 },
         ...{ mode: "light", over: "ground" },
       },
     ],

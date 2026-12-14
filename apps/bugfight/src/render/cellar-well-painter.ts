@@ -189,7 +189,7 @@ function paintCandles(sheet: Sheet, random: Random): void {
     [5.84, 742, 18],
   ] as const) {
     put(away(MIDDLE, angle, far), random() * 3, size * 5, (context, own) => {
-      paintCandleStump(context, own, size);
+      paintCandleStump(context, own, size * 0.72);
     });
   }
   for (const [x, y, size] of [
@@ -200,7 +200,7 @@ function paintCandles(sheet: Sheet, random: Random): void {
     [340, 2780, 26],
   ] as const) {
     put({ x, y }, random() * 3, size * 5, (context, own) => {
-      paintCandleStump(context, own, size);
+      paintCandleStump(context, own, size * 0.72);
     });
   }
 }

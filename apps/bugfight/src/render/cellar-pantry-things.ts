@@ -489,7 +489,7 @@ export function paintGrainSpill(
   center: Point,
   look: { count: number; reach: number; flat: number; angle: number },
 ): void {
-  const tone: Tone = { hue: 33, saturation: 34, lightness: 49 };
+  const tone: Tone = { hue: 29, saturation: 28, lightness: 42 };
   const seeds = Array.from({ length: look.count }, () => {
     const far = look.reach * random() ** 1.7;
     const turn = random() * FULL;
