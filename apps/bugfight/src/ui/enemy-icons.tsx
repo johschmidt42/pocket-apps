@@ -1,3 +1,4 @@
+import { VaultSign } from "./vault-sign.tsx";
 import { FrogSign } from "./frog-sign.tsx";
 import { StormSign } from "./storm-sign.tsx";
 import { PearlSign } from "./pearl-sign.tsx";
@@ -2038,6 +2039,13 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "day-dance": mayfly,
   "water-pearl": <PearlSign />,
   "black-water": anopheles,
+  "cellar-stairs": woodlouse,
+  pantry: mealmoth,
+  "wine-cellar": cellarspider,
+  "coal-cellar": cockroach,
+  "boiler-room": millipede,
+  "old-drain": silverfish,
+  "old-vault": <VaultSign />,
 };
 
 /**
