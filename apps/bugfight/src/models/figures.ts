@@ -47,6 +47,8 @@ import { guard } from "./guard.ts";
 import { soldier } from "./soldier.ts";
 import { bigCaterpillar } from "./bigcaterpillar.ts";
 import type { Figure } from "./model.ts";
+import { cuckoowasp } from "./cuckoowasp.ts";
+import { harlequin, harlequinLead } from "./harlequin.ts";
 import { hornet } from "./hornet.ts";
 import { mosquito } from "./mosquito.ts";
 import { nest } from "./nest.ts";
@@ -104,6 +106,9 @@ export const FIGURES: Figure[] = [
   wasp,
   nest,
   hornet,
+  harlequin,
+  harlequinLead,
+  cuckoowasp,
   weaver,
   argiope,
   mother,

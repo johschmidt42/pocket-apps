@@ -881,6 +881,86 @@ export type Hornet = EnemyBase & {
   aimY: number;
 };
 
+/** What the leader and the others of a squad of harlequin ladybugs share (see `sim/harlequins.ts`). */
+type SquadMember = EnemyBase & {
+  /** The number of its squad in the wave, from 0, and its place in it: 0 is the leader, 1 and 2 are the first pair. */
+  squad: number;
+  member: number;
+  /** The place from which it fires in this attack. */
+  spotX: number;
+  spotY: number;
+  /** The shots that are left in this burst. */
+  shots: number;
+  /** True after its wing mate died, until the end of the attack that it starts then. */
+  furious: boolean;
+  /** The direction of its flight and of its head: a vector of length 1. */
+  aimX: number;
+  aimY: number;
+};
+
+/**
+ * The states of a harlequin ladybug:
+ * - "waiting": out of the field, before its start.
+ * - "showing": the air show: the V, the row and the loop.
+ * - "joining": it flies from the end of the show to its place.
+ * - "holding": it holds its place in the formation and looks at Seven.
+ * - "signaling": the warning: it opens its wing covers, shakes and blinks.
+ * - "diving": on a curve to its place beside and over Seven.
+ * - "aiming": it brakes and turns to Seven, and its gun glows.
+ * - "firing": its burst.
+ * - "looping": the loop back to its place.
+ * - "confused": its leader died: it staggers in small circles.
+ */
+export type SquadState =
+  | "waiting"
+  | "showing"
+  | "joining"
+  | "holding"
+  | "signaling"
+  | "diving"
+  | "aiming"
+  | "firing"
+  | "looping"
+  | "confused";
+
+/** A harlequin ladybug: the rival of Seven. */
+export type Harlequin = SquadMember & { kind: "harlequin"; state: SquadState };
+
+/** The leader of a squad. "commanding": he sends a pair. */
+export type HarlequinLead = SquadMember & {
+  kind: "harlequinlead";
+  state: SquadState | "commanding";
+};
+
+/** A cuckoo wasp: a hit rolls it up into a ball of armor. */
+export type CuckooWasp = EnemyBase & {
+  kind: "cuckoowasp";
+  /**
+   * - "waiting": over the field, before its start.
+   * - "entering": it comes down in a spiral.
+   * - "gliding": it flies its long curves.
+   * - "aiming": it brakes, turns to Seven and shines. Then it shoots a fan of splinters.
+   * - "balled": a ball of armor that bounces.
+   * - "dizzy": it floats on its back and shows its soft belly.
+   * - "recovering": it flies up to its curve again.
+   */
+  state: "waiting" | "entering" | "gliding" | "aiming" | "balled" | "dizzy" | "recovering";
+  slot: number;
+  /** The speed of the ball, and then of the dizzy wasp. */
+  speedX: number;
+  speedY: number;
+  /** The ticks until the ball opens. */
+  ballTicks: number;
+  /** The turn of the rolling ball. */
+  turn: Turn;
+  /** The enemies that this ball hit, with the ticks until it can hit them again. */
+  struck: { id: number; ticks: number }[];
+  /** The ticks since a weapon or an edge hit the ball: the view flashes it, and two hits at once make one sound. */
+  clinkTicks: number;
+  aimX: number;
+  aimY: number;
+};
+
 /** An orb weaver: a garden spider. It spins a web that is cover, sits in it, bites and mends. */
 export type Weaver = EnemyBase & {
   kind: "weaver";
@@ -1953,6 +2033,9 @@ export type Enemy =
   | Nest
   | Wasp
   | Hornet
+  | HarlequinLead
+  | Harlequin
+  | CuckooWasp
   | Weaver
   | Argiope
   | Mother
@@ -2018,6 +2101,10 @@ export type Attacks = {
   wasp: Countdown;
   /** After `ticks`, the hornet that patrolled longest buzzes. */
   hornet: Countdown;
+  /** After `ticks`, the leader of a squad sends the next pair, or the next one of a squad without a leader attacks. */
+  harlequin: Countdown;
+  /** After `ticks`, the next cuckoo wasp aims and shoots its fan. */
+  cuckoowasp: Countdown;
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
   /** After `ticks`, the next wasp spider can bite. */
@@ -2056,7 +2143,7 @@ export type Attacks = {
 export type Blast = { x: number; y: number };
 
 /** The looks of a drop that is not a shot of an enemy. */
-export type DropLook = "water" | "honey" | "grain" | "leaf" | "sap" | "spine";
+export type DropLook = "water" | "honey" | "grain" | "leaf" | "sap" | "spine" | "shard";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
@@ -2076,7 +2163,7 @@ export type Drop = {
    * for a drop of honey of a honeypot ant (`sim/honey.ts`), "grain" for a grain of the rain of the seed cracker
    * (`sim/seedcracker.ts`), "leaf" for a piece of leaf of the giant leafcutter (`sim/giantcutter.ts`), "sap"
    * for a drop of sap of the stag beetle (`sim/stagbeetle.ts`), "spine" for a spine of the legs of the giant centipede
-   * (`sim/centipede.ts`). Without it, the view draws the pink shot of an enemy.
+   * (`sim/centipede.ts`), "shard" for a shining splinter of a cuckoo wasp (`sim/cuckoowasps.ts`). Without it, the view draws the pink shot of an enemy.
    */
   look?: DropLook;
 };

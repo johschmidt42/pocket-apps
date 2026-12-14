@@ -11,6 +11,7 @@ import type { Input } from "./input.ts";
 import { moveLoot, moveShowers } from "./loot.ts";
 import { moveBoosts } from "./drops.ts";
 import { nextWave } from "./round.ts";
+import { cuckooBalls } from "./cuckoo-balls.ts";
 import { moveCocoons } from "./cocoons.ts";
 import { clamp } from "./curves.ts";
 import { burnEnemies, drySticky } from "./core-effects.ts";
@@ -53,6 +54,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   moveCocoons(state, events);
   drySticky(state);
   moveEnemies(state, events);
+  cuckooBalls(state, events);
   moveDrops(state);
   moveLeaves(state);
   moveShells(state, events);

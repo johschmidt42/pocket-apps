@@ -136,7 +136,7 @@ function turnToNeighbor(
   let best: { turn: number; score: number } | null = null;
   for (const enemy of enemies) {
     if (enemy.id === hit.id || enemy.hitPoints <= 0) continue;
-    if (!isReachable(enemy) || simOf(enemy.kind).solid) continue;
+    if (!isReachable(enemy) || simOf(enemy.kind).solid?.(enemy) === true) continue;
     const across = (enemy.x - hit.x) * side;
     const up = enemy.y - hit.y;
     const turn = Math.atan2(across, up);

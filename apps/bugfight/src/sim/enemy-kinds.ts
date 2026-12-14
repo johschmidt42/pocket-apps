@@ -107,6 +107,28 @@ import {
 import { ticksOf, type Heading, type Point } from "./enemy-helpers.ts";
 import { awayInBlock } from "./motions.ts";
 import type { SimEvent } from "./events.ts";
+import {
+  addCuckooWasps,
+  cuckooLine,
+  curlCuckoo,
+  firstCuckooAttack,
+  isCuckooBall,
+  isCuckooHarmless,
+  moveCuckooWasp,
+  pushCuckoo,
+  startCuckooAttacks,
+} from "./cuckoowasps.ts";
+import {
+  addHarlequinLeads,
+  addHarlequins,
+  firstHarlequinAttack,
+  harlequinDied,
+  harlequinLeadDied,
+  harlequinLine,
+  moveHarlequin,
+  startHarlequinAttacks,
+} from "./harlequins.ts";
+import { CUCKOO_WASP } from "../content/cuckoowasps.ts";
 import { addHornets, firstHornetAttack, moveHornet, startHornetAttacks } from "./hornets.ts";
 import {
   addMosquitoes,
@@ -338,8 +360,10 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    * before the damage. `null`: a hit does not move it.
    */
   push: ((enemy: EnemyOf<K>, from: Point, damage: number, events: SimEvent[]) => void) | null;
-  /** True for a thing that stops each stone: no stone pierces it, and none bursts, burns or sticks on it. */
-  solid: boolean;
+  /**
+   * True while the enemy stops each stone: no stone pierces it, and none bursts, burns or sticks on it. `null`: never.
+   */
+  solid: ((enemy: EnemyOf<K>) => boolean) | null;
   /** A shell that takes a hit before the body. Returns true if it took the hit: then the body is not hurt. */
   shell: ((enemy: EnemyOf<K>, damage: number, events: SimEvent[]) => boolean) | null;
   /** Comes after each hit on the body, also after the last one. `before` is the hit points before the hit. */
@@ -405,7 +429,7 @@ const PLAIN = {
   hidden: null,
   shield: null,
   push: null,
-  solid: false,
+  solid: null,
   shell: null,
   onHurt: null,
   onDeath: null,
@@ -429,6 +453,11 @@ const PLAIN = {
 
 /** The bot keeps this much more than the radius of a ball of a guard ant from it. */
 const GUARD_KEEP = 140;
+
+/** The bot keeps this much more than the radius of the ball of a cuckoo wasp from it. */
+const CUCKOO_KEEP = 110;
+/** The bot keeps this distance from a harlequin ladybug that dives or staggers. */
+const HARLEQUIN_KEEP = 100;
 
 /** The bot keeps this distance to the circle of the burst of a caterpillar. */
 const BLAST_MARGIN = 40;
@@ -754,6 +783,54 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     // A hornet is one tough target: the bot takes its primary weapon, as against a beetle.
     botWeapon: () => "primary",
   },
+  // The leader of a squad of harlequin ladybugs. He shares the moves of the others (see `harlequins.ts`).
+  harlequinlead: {
+    ...PLAIN,
+    add: addHarlequinLeads,
+    move: moveHarlequin,
+    inLine: harlequinLine,
+    // Without him, the squad is disordered for a while.
+    onDeath: harlequinLeadDied,
+    botKeep: (lead) => (lead.state === "diving" ? HARLEQUIN_KEEP : null),
+    botWeapon: () => "primary",
+  },
+  harlequin: {
+    ...PLAIN,
+    add: addHarlequins,
+    move: moveHarlequin,
+    startAttacks: startHarlequinAttacks,
+    inLine: harlequinLine,
+    // Its wing mate gets furious.
+    onDeath: harlequinDied,
+    // The bot keeps out of the way of a dive and of one that staggers. It does not chase one in its loop.
+    botKeep: (pilot) =>
+      pilot.state === "diving" || pilot.state === "confused" ? HARLEQUIN_KEEP : null,
+    botIgnores: (pilot) => pilot.state === "looping" || pilot.state === "showing",
+    botWeapon: () => "primary",
+  },
+  // A hit rolls the cuckoo wasp up into a ball that bounces (see `cuckoowasps.ts` and `cuckoo-balls.ts`).
+  cuckoowasp: {
+    ...PLAIN,
+    add: addCuckooWasps,
+    move: moveCuckooWasp,
+    startAttacks: startCuckooAttacks,
+    inLine: cuckooLine,
+    push: pushCuckoo,
+    // As a ball, nothing gets through its armor. A stone bounces off with sparks and pushes it.
+    solid: isCuckooBall,
+    shell: isCuckooBall,
+    sparks: isCuckooBall,
+    gasProof: isCuckooBall,
+    silkProof: isCuckooBall,
+    onHurt: (_state, wasp, before, events) => {
+      curlCuckoo(wasp, before, events);
+    },
+    harmless: isCuckooHarmless,
+    // The bot does not aim at a ball: it keeps away from it.
+    botIgnores: isCuckooBall,
+    botKeep: (wasp) => (isCuckooBall(wasp) ? CUCKOO_WASP.ballRadius + CUCKOO_KEEP : null),
+    botWeapon: () => "primary",
+  },
   weaver: {
     ...PLAIN,
     add: addWeavers,
@@ -1026,7 +1103,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     // Its back takes each hit, with sparks.
     shell: () => true,
     sparks: () => true,
-    solid: true,
+    solid: () => true,
     gasProof: () => true,
     silkProof: () => true,
     harmless: (segment) => segment.state === "calm",
@@ -1200,7 +1277,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     add: addRollers,
     move: moveBall,
     push: pushBall,
-    solid: true,
+    solid: () => true,
     // Earth does not mind a stone: no hit counts, and no web of silk holds it.
     shell: () => true,
     silkProof: () => true,
@@ -1266,6 +1343,8 @@ export function firstAttacks(): Attacks {
     stinkbug: firstStinkbugAttack(),
     wasp: firstWaspAttack(),
     hornet: firstHornetAttack(),
+    harlequin: firstHarlequinAttack(),
+    cuckoowasp: firstCuckooAttack(),
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),
     raindrop: firstLightning(),

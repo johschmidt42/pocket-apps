@@ -137,6 +137,15 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "centipede-burst": "centipedeBurst",
   "centipede-spine": "leafHit",
   "centipede-break": "plateBreak",
+  // The guests of the picnic. Their own sounds come later: these are fitting sounds of other insects.
+  "harlequin-shot": "enemySpit",
+  "harlequin-command": "fireantAlarm",
+  "cuckoo-fan": "bladeThrow",
+  "cuckoo-curl": "guardRoll",
+  "cuckoo-clink": "ringCatch",
+  "cuckoo-bounce": "seedBounce",
+  "cuckoo-strike": "ballKnock",
+  "cuckoo-open": "guardDazed",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -194,6 +203,9 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   rollball: "earth",
   wasp: "wasp",
   hornet: "wasp",
+  harlequinlead: "shell",
+  harlequin: "shell",
+  cuckoowasp: "shell",
   mosquito: "mosquito",
   anopheles: "mosquito",
   firefly: "light",

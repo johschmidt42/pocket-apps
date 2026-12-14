@@ -96,6 +96,8 @@ const ENEMIES = [
   "Stink Bugs",
   "Wasps",
   "Hornets",
+  "Harlequins",
+  "Cuckoo Wasps",
   "Orb Weavers",
   "Wasp Spiders",
   "Spider Mothers",
