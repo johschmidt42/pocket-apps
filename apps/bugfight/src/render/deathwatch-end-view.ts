@@ -85,7 +85,7 @@ export function createDeathwatchEnd(): DeathwatchEnd {
   /** The disc fell on the floor. */
   const showFallen = (sheets: DeathwatchSheets, disc: Point, t: number) => {
     const part = Math.min(t / 0.45, 1);
-    const size = ((BOSS.pendulum.radius * (1.25 - 0.3 * part * part)) / FILLS) * 1;
+    const size = (BOSS.pendulum.radius * (1.25 - 0.3 * part * part)) / FILLS;
     sheets.lowBig.add({
       x: disc.x,
       y: disc.y - 24 * part * part,

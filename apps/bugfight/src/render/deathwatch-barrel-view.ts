@@ -101,7 +101,7 @@ export function showBarrel(
       dark,
     });
   }
-  showKnocks(sheets, boss, shown, time);
+  showKnocks(sheets, boss, shown, time, state.round.again);
   showEyes(sheets, state, boss, shown, time);
   showBung(sheets, boss, shown, dark, time);
   if (boss.out > 0.1) showBreach(sheets, boss, shown, dark);
@@ -159,13 +159,16 @@ function showKnocks(
   boss: Deathwatch,
   barrel: DeathwatchBarrel,
   time: number,
+  again: boolean,
 ): void {
   const enters = boss.state === "noticing";
   if (boss.state !== "knocking" && !enters) return;
+  const { entrance, knock } = BOSS;
+  const beat = (again ? entrance.again : entrance).knockSeconds / (knock.beats + 1);
   const { count, since } = enters
     ? {
-        count: Math.floor(secondsOf(boss) / (BOSS.entrance.knockSeconds / 4)),
-        since: secondsOf(boss) % (BOSS.entrance.knockSeconds / 4),
+        count: Math.floor(secondsOf(boss) / beat),
+        since: secondsOf(boss) % beat,
       }
     : knocksNow(boss);
   const place = PLACES[boss.place];
