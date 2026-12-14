@@ -194,7 +194,8 @@ describe("the talismans of chapter 4 in the picture", () => {
     const view = createSeedsView();
     const stone = {
       ...{ x: 0, y: 0, prevX: 0, prevY: 0, speedX: 0, speedY: 1700, radius: 7, damage: 8 },
-      ...({ pierce: 0, finale: false, hit: [], kind: "stone", coat: "chili" } as const),
+      ...{ pierce: 0, finale: false, hit: [] },
+      ...({ kind: "stone", coat: "chili" } as const),
     };
     view.update([stone, { ...stone, speedY: -1700, back: true }], 1);
     const [first, back] = view.object.children;
