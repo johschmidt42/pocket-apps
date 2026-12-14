@@ -138,6 +138,8 @@ export const LEVEL_IDS = [
   "wine-cellar",
   "coal-cellar",
   "boiler-room",
+  "roach-king",
+  "roach-workshop",
   "old-drain",
   "old-vault",
   "woodlouse-workshop",
@@ -1717,6 +1719,17 @@ export const CAMPAIGN: CampaignPart[] = [
         crawlers: [null, null, null, { cockroaches: "sides" }, null],
         amount: 1,
         onlyPrimary: false,
+      },
+      // The second mini boss: the Cockroach King loses his head, and both parts fight on.
+      { id: "roach-king", pollen: 90, kind: "boss", boss: "roachking", form: "boiler" },
+      {
+        id: "roach-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "barrel", trick: "twist" },
+        stock: STOCKS_OF_CHAPTER_5.second,
+        form: "boiler",
+        greeting: "head",
       },
       // The old drain: all that likes it wet and dirty.
       {

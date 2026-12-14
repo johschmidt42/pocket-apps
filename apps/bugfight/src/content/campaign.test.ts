@@ -194,7 +194,7 @@ describe("the campaign", () => {
 
   it("deals two talismans in each workshop after the tutorial, enough for all of them, and sells no second place for a special weapon", () => {
     const shops = CAMPAIGN_LEVELS.flatMap(({ part, level }) =>
-      level.kind === "workshop" ? [{ part: part.id, stock: level.stock }] : [],
+      level.kind === "workshop" ? [{ id: level.id, part: part.id, stock: level.stock }] : [],
     );
     const dealt = shops.map(({ stock }) => stock.talismans);
     expect(dealt).toEqual([0, ...dealt.slice(1).map(() => 2)]);
@@ -206,12 +206,14 @@ describe("the campaign", () => {
       chapter2: silk,
       chapter3: ["silk", "berries"],
       chapter4: ["silk", "berries", "balsam"],
-      chapter5: ["silk", "berries", "balsam"],
+      chapter5: ["silk", "berries", "balsam", "cork"],
     };
-    for (const { part, stock } of shops) {
+    for (const { id, part, stock } of shops) {
       // The user switched the double holster off for now (2026-12-14).
       expect(stock.specialPlaces).toBe(1);
-      expect(stock.specials).toEqual(specials[part]);
+      // The corks come after the fork of chapter 5.
+      const known = specials[part].filter((s) => s !== "cork" || id !== "attachment-workshop");
+      expect(stock.specials).toEqual(known);
     }
   });
 
@@ -380,6 +382,9 @@ describe("the campaign", () => {
       ["emperor-dragonfly", "little-heart"],
       ["master-builder", "little-heart"],
       ["giant-mosquito", "heart"],
+      ["deathwatch", "little-heart"],
+      ["roach-king", "little-heart"],
+      ["iron-woodlouse", "heart"],
     ]);
   });
 

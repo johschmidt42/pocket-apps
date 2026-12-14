@@ -259,6 +259,38 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "roachKingWake",
+  "roachKingRoar",
+  "roachKingRage",
+  "roachKingDeath",
+  "roachLightOn",
+  "roachLightOff",
+  "roachWhipLift",
+  "roachWhip",
+  "roachKnot",
+  "roachRummage",
+  "roachThrow",
+  "roachBonk",
+  "roachPotatoHop",
+  "roachPotatoSplat",
+  "roachKingCommand",
+  "roachSquad",
+  "roachStamp",
+  "roachHiss",
+  "roachSteam",
+  "roachCower",
+  "roachPlop",
+  "roachJoin",
+  "roachStilt",
+  "roachOrder",
+  "roachConfused",
+  "roachCurse",
+  "roachCharge",
+  "roachBounce",
+  "roachBoiler",
+  "roachSpread",
+  "roachCrash",
+  "roachUpended",
   "ironRoar",
   "ironRage",
   "ironDeath",
@@ -656,6 +688,7 @@ export const SOUND_NAMES = [
   "musicBossHarvestman",
   "musicBossWasp",
   "musicBossCaddis",
+  "musicBossRoach",
   "musicBossWoodlouse",
   "musicBossMosquito",
   "musicBossDragonfly",
@@ -1437,6 +1470,7 @@ export const SOUNDS = {
   musicBossHarvestman: music("loop-musicBossHarvestman-1", 48.082, 0.21), // -32 integrated
   musicBossWasp: music("loop-musicBossWasp-1", 48.082, 0.22), // -32 integrated
   musicBossCaddis: music("loop-musicBossCaddis-1", 48.082, 0.26), // -32 integrated
+  musicBossRoach: music("loop-musicBossRoach-1", 48.082, 0.18), // -32 integrated
   musicBossWoodlouse: music("loop-musicBossWoodlouse-1", 48.082, 0.25), // -32 integrated
   musicBossMosquito: music("loop-musicBossMosquito-1", 48.082, 0.175), // -32 integrated
   musicBossDragonfly: music("loop-musicBossDragonfly-2", 48.082, 0.2), // -32 integrated
@@ -1550,6 +1584,38 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  roachKingWake: takes("roachKingWake", [0.37, 0.37], 0.5), // -32
+  roachKingRoar: takes("roachKingRoar", [0.59, 0.58], 0.5), // -28
+  roachKingRage: takes("roachKingRage", [0.59, 0.59], 0.5), // -28
+  roachKingDeath: takes("roachKingDeath", [0.59, 0.58], 0.5), // -28
+  roachLightOn: takes("roachLightOn", [0.93, 0.97], 0.2), // -32
+  roachLightOff: takes("roachLightOff", [0.48, 0.85], 0.2), // -36
+  roachWhipLift: takes("roachWhipLift", [0.37, 0.38], 0.2), // -32
+  roachWhip: takes("roachWhip", [0.5, 0.52], 0.2), // -32
+  roachKnot: takes("roachKnot", [0.38, 0.4], 0.5), // -32
+  roachRummage: takes("roachRummage", [0.29, 0.24], 0.3), // -36
+  roachThrow: takes("roachThrow", [0.33, 0.26], 0.15), // -36
+  roachBonk: takes("roachBonk", [1.11, 0.74], 0.2), // -32
+  roachPotatoHop: takes("roachPotatoHop", [0.36, 0.42], 0.1), // -36
+  roachPotatoSplat: takes("roachPotatoSplat", [0.65, 0.52], 0.15), // -32
+  roachKingCommand: takes("roachKingCommand", [0.41, 0.39], 0.5), // -32
+  roachSquad: takes("roachSquad", [0.25, 0.23], 0.2), // -36
+  roachStamp: takes("roachStamp", [0.48, 0.59], 0.3), // -32
+  roachHiss: takes("roachHiss", [0.38, 0.4], 0.15), // -32
+  roachSteam: takes("roachSteam", [0.37, 0.37], 0.15), // -32
+  roachCower: takes("roachCower", [0.37, 0.37], 0.5), // -32
+  roachPlop: takes("roachPlop", [0.71, 0.63], 0.5), // -28
+  roachJoin: takes("roachJoin", [0.62, 0.65], 0.5), // -28
+  roachStilt: takes("roachStilt", [0.16, 0.2], 0.12), // -40
+  roachOrder: takes("roachOrder", [0.37, 0.4], 0.2), // -32
+  roachConfused: takes("roachConfused", [0.4, 0.41], 0.3), // -32
+  roachCurse: takes("roachCurse", [0.34, 0.33], 0.15), // -34
+  roachCharge: takes("roachCharge", [0.43, 0.39], 0.2), // -32
+  roachBounce: takes("roachBounce", [0.71, 0.97], 0.12), // -32
+  roachBoiler: takes("roachBoiler", [0.68, 0.69], 0.5), // -28
+  roachSpread: takes("roachSpread", [0.37, 0.37], 0.3), // -32
+  roachCrash: takes("roachCrash", [0.59, 0.65], 0.5), // -28
+  roachUpended: takes("roachUpended", [0.23, 0.23], 0.5), // -36
   ironRoar: takes("ironRoar", [0.6, 0.58], 0.5), // -28
   ironRage: takes("ironRage", [0.59, 0.6], 0.5), // -28
   ironDeath: takes("ironDeath", [0.59, 0.58], 0.5), // -28

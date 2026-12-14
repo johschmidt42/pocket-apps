@@ -353,33 +353,33 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "caddis-plonk": "caddisPlonk",
   "caddis-whirl": "caddisWhirl",
   // The Lord of the Flies: each moment of him has its sound; the clap of his wings is the whirl of the queen of the ants.
-  // The Cockroach King has no sounds of his own yet: he plays sounds of other enemies that fit.
-  "lamp-switch": "caddisClack",
-  "roachking-wake": "roachPanic",
-  "roachking-lift": "beetleWarn",
-  "roachking-whip": "caddisSweep",
-  "roachking-tangle": "caddisDizzy",
-  "roachking-throw": "caddisThrow",
-  "roachking-bonk": "caddisKnock",
-  "roachking-hop": "caddisBounce",
-  "roachking-splat": "flylordSplat",
-  "roachking-command": "whirlStart",
-  "roachking-squad": "roachSqueeze",
-  "roachking-stamp": "flylordKnock",
-  "roachking-hiss": "bombardierAim",
-  "roachking-steam": "acidSpray",
-  "roachking-cower": "roachPanic",
-  "roachking-plop": "roachPop",
-  "roachking-join": "caddisPlonk",
-  "roachking-stilt": "caddisSkip",
-  "roachking-order": "laneWarn",
-  "roachking-confused": "caddisDizzy",
-  "roachking-curse": "flylordSpit",
-  "roachking-charge": "roachRush",
-  "roachking-bounce": "roachBump",
-  "roachking-boiler": "caddisBurst",
-  "roachking-spread": "beetleWarn",
-  "roachking-crash": "flylordFlop",
+  // The Cockroach King: each moment of him has its sound too.
+  "lamp-switch": "roachLightOn",
+  "roachking-wake": "roachKingWake",
+  "roachking-lift": "roachWhipLift",
+  "roachking-whip": "roachWhip",
+  "roachking-tangle": "roachKnot",
+  "roachking-throw": "roachThrow",
+  "roachking-bonk": "roachBonk",
+  "roachking-hop": "roachPotatoHop",
+  "roachking-splat": "roachPotatoSplat",
+  "roachking-command": "roachKingCommand",
+  "roachking-squad": "roachSquad",
+  "roachking-stamp": "roachStamp",
+  "roachking-hiss": "roachHiss",
+  "roachking-steam": "roachSteam",
+  "roachking-cower": "roachCower",
+  "roachking-plop": "roachPlop",
+  "roachking-join": "roachJoin",
+  "roachking-stilt": "roachStilt",
+  "roachking-order": "roachOrder",
+  "roachking-confused": "roachConfused",
+  "roachking-curse": "roachCurse",
+  "roachking-charge": "roachCharge",
+  "roachking-bounce": "roachBounce",
+  "roachking-boiler": "roachBoiler",
+  "roachking-spread": "roachSpread",
+  "roachking-crash": "roachCrash",
   "flylord-land": "flylordLand",
   "flylord-clap": "whirlStart",
   "flylord-slurp": "flylordSlurp",
@@ -622,6 +622,7 @@ function hitOf(kind: EnemyKindName): SoundName {
  */
 const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   carpenter: "deathCarpenter",
+  roachking: "roachKingDeath",
   millipede: "millipedeBead",
   cellarspider: "cellarSpiderDeath",
   cockroach: "deathRoach",
@@ -719,7 +720,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   dragonfly: "dragonflyRoar",
   giantmosquito: "giantMosquitoRoar",
   ironwoodlouse: "ironRoar",
-  roachking: "flylordRoar",
+  roachking: "roachKingRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -738,7 +739,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   dragonfly: "dragonflyRage",
   giantmosquito: "giantMosquitoRage",
   ironwoodlouse: "ironRage",
-  roachking: "flylordRage",
+  roachking: "roachKingRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
@@ -825,6 +826,7 @@ export function soundFor(event: SimEvent): SoundName {
   // A handful of snowberries and the pod of the touch-me-not fly without a bang.
   if (event.type === "special-fired" && event.kind === "berries") return "berryThrow";
   if (event.type === "special-fired" && event.kind === "balsam") return "balsamThrow";
+  if (event.type === "lamp-switch" && !event.on) return "roachLightOff";
   if (event.type === "special-fired" && event.kind === "cork") return "corkShot";
   // One of the swatters is a rolled newspaper; two corks pop at the finish of the bottle run.
   if (event.type === "swat-slam" && event.tool === "paper") return "swatPaper";

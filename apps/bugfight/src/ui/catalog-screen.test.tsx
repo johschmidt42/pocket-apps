@@ -19,7 +19,7 @@ describe("the overview of all upgrades", () => {
   test("shows each step of the Seed Spitter with its price in its chapter", () => {
     setup(NEW_PROGRESS);
     expect(screen.getAllByRole("columnheader").map((head) => head.textContent)).toEqual(
-      expect.arrayContaining(["Chapter 1 · The Ant Nest", "Chapter 4 · The Pond", "Later"]),
+      expect.arrayContaining(["Chapter 1 · The Ant Nest", "Chapter 5 · The Vaulted Cellar"]),
     );
     const stones = line(/^Piercing stones/).getAllByRole("cell");
     expect(stones[0]).toHaveTextContent("Step 1Freethrough 1 enemy");

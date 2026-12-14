@@ -361,6 +361,7 @@ const LASTING = [
   "musicBossHarvestman",
   "musicBossWasp",
   "musicBossCaddis",
+  "musicBossRoach",
   "musicBossWoodlouse",
   "musicBossMosquito",
   "musicBossDragonfly",
@@ -468,7 +469,7 @@ const BOSS_MUSIC = {
   centipede: "musicBossCentipede",
   harvestman: "musicBossHarvestman",
   // The Cockroach King has no music of his own yet: the dark piece of the cellar plays.
-  roachking: "musicCellarVault",
+  roachking: "musicBossRoach",
   caddis: "musicBossCaddis",
   stagbeetle: "musicBossStag",
   flylord: "musicBossFly",
