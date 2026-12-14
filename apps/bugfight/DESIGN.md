@@ -1189,14 +1189,14 @@ The workshops of chapter 5 sell an attachment for the barrel, the last steps of 
 - **Why a flywheel:** the first plan was that a pause or a reload stops the crank at once. Then the reload took the gain away after each drum, and the bot was faster with the fan in all levels and against all bosses. With the flywheel, the crank still has more than half of its speed after a reload.
 - **The balance.** The bot with the fire power 6, piercing stones (step 3) with chili (step 2), and splitting stones with resin, with both barrels (step 3) and two drums (step 2). Waves: the 7 levels with waves of chapter 4 (84 games). Bosses: the dragonfly, the Master Builder, the giant mosquito, the queen of the wasps, the stag beetle and the Lord of the Flies (120 games). The table shows the time as a part of the time without an attachment:
 
-| Attachment    | Waves | Bosses | Sum  |
-| ------------- | ----- | ------ | ---- |
-| Fan, step 1   | 88 %  | 92 %   | 180  |
-| Fan, step 2   | 87 %  | 90 %   | 177  |
-| Fan, step 3   | 84 %  | 88 %   | 172  |
-| Crank, step 1 | 93 %  | 89 %   | 182  |
-| Crank, step 2 | 91 %  | 85 %   | 176  |
-| Crank, step 3 | 92 %  | 79 %   | 171  |
+| Attachment    | Waves | Bosses | Sum |
+| ------------- | ----- | ------ | --- |
+| Fan, step 1   | 88 %  | 92 %   | 180 |
+| Fan, step 2   | 87 %  | 90 %   | 177 |
+| Fan, step 3   | 84 %  | 88 %   | 172 |
+| Crank, step 1 | 93 %  | 89 %   | 182 |
+| Crank, step 2 | 91 %  | 85 %   | 176 |
+| Crank, step 3 | 92 %  | 79 %   | 171 |
 
 Thus both are equal in all. The fan is better against waves, the crank against bosses. With 14 degrees, the two side stones hit a big boss nearly always: the fan needs its 17 degrees.
 
@@ -1212,7 +1212,7 @@ Thus both are equal in all. The fan is better against waves, the crank against b
 **The two new talismans:**
 
 - **The old key** (120 pollen). Everything in the workshops costs 10 % less while Seven wears it: the steps, the second ways, the special weapons, the talismans, the spots and the paint (`priceFor()` in `src/content/workshop.ts`). The tags show the new price. Seven puts on a new talisman at once: thus the key first, then the rest. With all places full, the key takes the place of the oldest talisman, and the next talisman that he buys can push the key out. The key itself costs its full price. It pays back after 1200 pollen: a player who finds it early gets a small gain.
-- **The rubber ring** (160 pollen). A stone that hit nothing and leaves the field at the top or at the sides bounces back once, with half of its damage (`src/sim/rubber.ts`). It turns a little to the nearest enemy. A stone that hit an enemy does not bounce. Splinters do not bounce. A stone that comes back can refill the drum as each other stone.
+- **The rubber ring** (160 pollen). A stone that hit nothing and leaves the field at the top or at the sides bounces back once, with half of its damage (`src/sim/rubber.ts`). It turns a little to the nearest enemy. A stone that hit an enemy does not bounce. Splinters do not bounce. A stone that comes back can refill the drum as each other stone. It is smaller, with a light blue glow and no flame: a red stone that comes down looks as a danger.
 - No new talisman protects Seven: the lotus leaf of chapter 4 was too strong.
 
 **The bench.** A workshop that sells an attachment has the layout "topped" in `src/render/bench-places.ts`: three rows with two columns on the mat of the "Kernspucker". The first row has the stones and their coating, the second one the barrel and the drum, the third one the attachment and the two single goods.

@@ -765,7 +765,7 @@ The four workshops of chapter 5 differ (`STOCKS_OF_CHAPTER_5` in `src/content/ca
 - **What the player sees** (the user: "Es sollte visuell besser dargestellt werden, was gekauft werden kann und was nicht"): each thing has a tag with its steps (a full light, an empty one, or a lock for a step of a later chapter) and one line about its state (`ThingLook` in `src/ui/bench-thing.tsx`):
   - bright paper with a golden edge and a green price: he can buy it;
   - the thing in the dark, gray paper, the price and a red "45 too few": too few pollen;
-  - dark wood with a lock, "In the next chapter": the highest step of this chapter;
+  - dark wood with a lock, "Comes later": the highest step that this workshop sells (2026-12-14; first "In the next chapter", which is wrong where a later workshop of the same chapter sells the next step);
   - dark wood with a green check mark: he has it;
   - a talisman or a special weapon that he owns: "In use" ("Im Einsatz"), or "Yours" ("Gehört dir") with "Use it" ("Benutzen"): a click changes to it, for free;
   - the green ribbon "In use" on the top of a tag: the way that he uses now;
