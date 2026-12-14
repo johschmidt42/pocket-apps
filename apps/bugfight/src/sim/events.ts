@@ -548,6 +548,46 @@ export type SimEvent =
   | { type: "water-ring"; x: number; y: number; size: number }
   /** A lamp of the cellar flares up: a stone or a burst hit it. */
   | { type: "lamp-flare"; x: number; y: number }
+  /** The big lamp with a switch: a stone on its ball switches it on, a servant of the Cockroach King switches it off. */
+  | { type: "lamp-switch"; x: number; y: number; on: boolean }
+  /** The Cockroach King (`roachking.ts`) wakes up. */
+  | { type: "roachking-wake"; x: number; y: number }
+  /** He lifts an antenna, and it sweeps over the field to `side`. */
+  | { type: "roachking-lift"; x: number; y: number }
+  | { type: "roachking-whip"; x: number; y: number }
+  /** His antennas are in a knot. */
+  | { type: "roachking-tangle"; x: number; y: number }
+  /** He throws a fish bone or a moldy potato. */
+  | { type: "roachking-throw"; x: number; y: number }
+  /** His own bone hits him. */
+  | { type: "roachking-bonk"; x: number; y: number }
+  /** A potato hops, and bursts. */
+  | { type: "roachking-hop"; x: number; y: number }
+  | { type: "roachking-splat"; x: number; y: number }
+  /** He calls his court. A file of small cockroaches looks out of its pipe. */
+  | { type: "roachking-command"; x: number; y: number }
+  | { type: "roachking-squad"; x: number; y: number }
+  /** He stamps on the pipes. A valve hisses (the warning), then it blows. */
+  | { type: "roachking-stamp"; x: number; y: number }
+  | { type: "roachking-hiss"; x: number; y: number }
+  | { type: "roachking-steam"; x: number; y: number }
+  /** The light goes on: he covers his eyes. */
+  | { type: "roachking-cower"; x: number; y: number }
+  /** His head comes off, and it comes back, the wrong way round. */
+  | { type: "roachking-plop"; x: number; y: number }
+  | { type: "roachking-join"; x: number; y: number }
+  /** His head hops, gives an order, gets confused, and curses. */
+  | { type: "roachking-stilt"; x: number; y: number }
+  | { type: "roachking-order"; x: number; y: number }
+  | { type: "roachking-confused"; x: number; y: number }
+  | { type: "roachking-curse"; x: number; y: number }
+  /** His body runs, bounces off an edge, and runs against the boiler. */
+  | { type: "roachking-charge"; x: number; y: number }
+  | { type: "roachking-bounce"; x: number; y: number }
+  | { type: "roachking-boiler"; x: number; y: number }
+  /** He spreads his wings, and he crashes on his back. */
+  | { type: "roachking-spread"; x: number; y: number }
+  | { type: "roachking-crash"; x: number; y: number }
   /** A damselfly steps aside from a stone: from here to `toX`, `toY`, in a flash. */
   | { type: "damselfly-dodge"; x: number; y: number; toX: number; toY: number }
   /** A mayfly leaps out of its skin. */

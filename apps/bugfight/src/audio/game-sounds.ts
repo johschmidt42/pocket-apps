@@ -100,6 +100,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   // The woodlice and the cockroaches run over the floor of the cellar.
   "woodlouse",
   "cockroach",
+  // Their king flies only in phase 3, and his wings rattle.
+  "roachking",
+  "roachkinghead",
   "bottle",
   "waternut",
   "cattail",
@@ -449,6 +452,8 @@ const BOSS_MUSIC = {
   giantcutter: "musicBossCutter",
   centipede: "musicBossCentipede",
   harvestman: "musicBossHarvestman",
+  // The Cockroach King has no music of his own yet.
+  roachking: "musicBossFly",
   caddis: "musicBossCaddis",
   stagbeetle: "musicBossStag",
   flylord: "musicBossFly",

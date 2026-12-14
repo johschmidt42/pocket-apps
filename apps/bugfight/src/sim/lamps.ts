@@ -1,6 +1,6 @@
-import { LAMPS, type LampPlan } from "../content/lamps.ts";
+import { LAMPS, SWITCHED, type LampPlan } from "../content/lamps.ts";
 import { arrivalLeft } from "./arrival.ts";
-import { smooth } from "./curves.ts";
+import { clamp, smooth } from "./curves.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -13,9 +13,11 @@ import type { GameState, Lamp } from "./state.ts";
 const OUTSIDE = FIELD.height / 2 + LAMPS.radius;
 const FLARE_TICKS = ticksOf(LAMPS.flareSeconds);
 const REST_TICKS = ticksOf(LAMPS.restSeconds);
+const OFF_TICKS = ticksOf(SWITCHED.restSeconds);
 
-function lampAt(id: number, x: number, y: number): Lamp {
-  return { id, x, y, prevX: x, prevY: y, homeY: y, flareTicks: 0, restTicks: 0 };
+function lampAt(id: number, x: number, y: number, ball: Point | null = null): Lamp {
+  const light = { flareTicks: 0, restTicks: 0, shine: 0, swingTicks: 0 };
+  return { id, x, y, prevX: x, prevY: y, homeY: y, ball, ...light };
 }
 
 /** The lamp after the last one of a flight: it hangs in the next lane, `gap` over it. */
@@ -28,7 +30,8 @@ function nextLamp(last: Lamp | undefined): Lamp {
 /** The lamps at the start of a wave with these lamps. */
 export function firstLamps(plan: LampPlan | undefined): Lamp[] {
   if (plan === undefined) return [];
-  if (plan.places !== null) return plan.places.map(({ x, y }, index) => lampAt(index + 1, x, y));
+  if (plan.places !== null)
+    return plan.places.map(({ x, y }, index) => lampAt(index + 1, x, y, plan.ball));
   const lamps: Lamp[] = [];
   while ((lamps.at(-1)?.y ?? -Infinity) < OUTSIDE) lamps.push(nextLamp(lamps.at(-1)));
   return lamps;
@@ -48,8 +51,11 @@ export function moveLamps(state: GameState): void {
     lamp.y = still ? lamp.homeY + coming : lamp.y - LAMPS.groundSpeed * TICK_SECONDS;
     if (lamp.flareTicks > 0) {
       lamp.flareTicks -= 1;
-      if (lamp.flareTicks === 0) lamp.restTicks = REST_TICKS;
+      if (lamp.flareTicks === 0) lamp.restTicks = lamp.ball === null ? REST_TICKS : OFF_TICKS;
     } else if (lamp.restTicks > 0) lamp.restTicks -= 1;
+    const grow = lamp.flareTicks > 0 ? 1 / SWITCHED.growSeconds : -1 / SWITCHED.fadeSeconds;
+    lamp.shine = clamp(lamp.shine + grow * TICK_SECONDS, 0, 1);
+    lamp.swingTicks = Math.max(lamp.swingTicks - 1, 0);
   }
   if (still) return;
   state.lamps = state.lamps.filter((lamp) => lamp.y > -OUTSIDE);
@@ -64,20 +70,47 @@ export function flare(lamp: Lamp, events: SimEvent[]): void {
   events.push({ type: "lamp-flare", x: lamp.x, y: lamp.y });
 }
 
-/** The stones and the bursts of the special weapons make the lamps flare. The stones fly on. */
+/** Switches a lamp with a switch on, if its switch does not rest. The ball swings in any case. */
+function pullBall(lamp: Lamp, ball: Point, events: SimEvent[]): void {
+  if (lamp.swingTicks === 0) lamp.swingTicks = ticksOf(SWITCHED.swingSeconds);
+  if (lamp.flareTicks > 0 || lamp.restTicks > 0) return;
+  lamp.flareTicks = ticksOf(SWITCHED.seconds);
+  events.push({ type: "lamp-switch", x: ball.x, y: ball.y, on: true });
+}
+
+/** Switches a lamp off. Its switch rests for some time. */
+export function switchOff(lamp: Lamp, events: SimEvent[]): void {
+  if (lamp.flareTicks === 0) return;
+  lamp.flareTicks = 0;
+  lamp.restTicks = OFF_TICKS;
+  lamp.swingTicks = ticksOf(SWITCHED.swingSeconds);
+  const { x, y } = lamp.ball ?? lamp;
+  events.push({ type: "lamp-switch", x, y, on: false });
+}
+
+/**
+ * The stones and the bursts of the special weapons make the lamps flare. A lamp with a switch: they must hit the ball at its
+ * cord. The stones fly on.
+ */
 export function lampHits(state: GameState, events: SimEvent[]): void {
   for (const lamp of state.lamps) {
+    const { ball } = lamp;
+    const at = ball ?? lamp;
+    const reach = ball === null ? LAMPS.hitRadius : SWITCHED.hitRadius;
     const near = (thing: Point, radius: number) =>
-      Math.hypot(thing.x - lamp.x, thing.y - lamp.y) < LAMPS.hitRadius + radius;
+      Math.hypot(thing.x - at.x, thing.y - at.y) < reach + radius;
     const hit =
       state.seeds.some((seed) => near(seed, seed.radius)) ||
       state.specialBursts.some((burst) => near(burst, LAMPS.burstReach * burst.size));
-    if (hit) flare(lamp, events);
+    if (!hit) continue;
+    if (ball === null) flare(lamp, events);
+    else pullBall(lamp, ball, events);
   }
 }
 
 /** The radius of the pool of light of a lamp now. */
 export function lightRadius(lamp: Lamp): number {
+  if (lamp.ball !== null) return SWITCHED.radius * smooth(lamp.shine);
   const { radius, flareRadius, restRadius, growSeconds, fadeSeconds } = LAMPS;
   if (lamp.flareTicks > 0) {
     const grown = smooth(Math.min((FLARE_TICKS - lamp.flareTicks) / ticksOf(growSeconds), 1));
@@ -93,6 +126,7 @@ export function lightRadius(lamp: Lamp): number {
 
 /** How bright the light of a lamp is at this distance, from 0 to 1: full in the inner half, then softly down to nothing. */
 export function lightOver(distance: number, radius: number): number {
+  if (radius <= 0) return 0;
   return 1 - smooth(Math.min(Math.max((distance / radius - 0.5) / 0.5, 0), 1));
 }
 
