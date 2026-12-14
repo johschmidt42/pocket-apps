@@ -152,17 +152,17 @@ function moveJets(boss: RoachKing, events: SimEvent[]): void {
   boss.jets = boss.jets.filter((jet) => jet.ticks < end);
 }
 
-/** How far a place is inside the steam of a jet with the full length: less than 0 outside of it. */
+/** How far a place is inside the steam of a jet as you see it, with its full length: less than 0 outside of it. */
 export function insideSteam(jet: SteamJet, place: Point): number {
   const valve = STEAM.valves[jet.valve];
   if (valve === undefined) return -Infinity;
-  const { length, hurts, near, far } = STEAM;
+  const { length, near, far } = STEAM;
   const dx = place.x - valve.x;
   const dy = place.y - valve.y;
   const along = dx * Math.cos(valve.angle) + dy * Math.sin(valve.angle);
   const beside = Math.abs(dy * Math.cos(valve.angle) - dx * Math.sin(valve.angle));
   const part = clamp(along / length, 0, 1);
-  return Math.min(near + (far - near) * part - beside, along + near, hurts - along);
+  return Math.min(near + (far - near) * part - beside, along + near, length - along);
 }
 
 /** True while the steam of a jet hurts at this place: it grows out of its valve. */
@@ -170,9 +170,9 @@ export function steamHurts(jet: SteamJet, place: Point): boolean {
   const seconds = blowingSeconds(jet);
   const valve = STEAM.valves[jet.valve];
   if (seconds < 0 || valve === undefined) return false;
-  const reach = STEAM.length * clamp(seconds / STEAM.growSeconds, 0, 1);
+  const reach = Math.min(STEAM.length * clamp(seconds / STEAM.growSeconds, 0, 1), STEAM.hurts);
   const along = Math.hypot(place.x - valve.x, place.y - valve.y);
-  // The last wisps do not hurt.
+  // The last wisps and the thin ones at its end do not hurt.
   if (seconds > STEAM.blowSeconds - 0.12 || along > reach) return false;
   return insideSteam(jet, place) > -PLAYER_HIT_RADIUS * 0.4;
 }

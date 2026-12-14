@@ -85,6 +85,11 @@ describe("the steam of his pipes", () => {
     expect(countOf(events, "roachking-steam")).toBe(1);
     expect(steamHurts(boss.jets[0]!, place)).toBe(true);
     expect(steamHurts(boss.jets[0]!, { x: x + 400, y: y + 120 })).toBe(false);
+    // You see the thin wisps at its end, but they do not hurt.
+    const wisps = { x: x + STEAM.hurts + 40, y };
+    expect(insideSteam(boss.jets[0]!, wisps)).toBeGreaterThan(0);
+    expect(steamHurts(boss.jets[0]!, wisps)).toBe(false);
+    expect(steamHurts(boss.jets[0]!, { x: x + STEAM.hurts - 40, y })).toBe(true);
     expect(insideSteam(boss.jets[0]!, { x: x - 200, y })).toBeLessThan(0);
     runUntil(state, () => boss.jets.length === 0, 3);
   });
