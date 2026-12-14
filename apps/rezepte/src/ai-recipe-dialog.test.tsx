@@ -1,6 +1,6 @@
 import type { AiRequest, AiResult, AskAi } from "@pocket-apps/core/ai";
 import { createMemoryFolder, createMemoryFolderHost } from "@pocket-apps/core/data-file/testing";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "./app.tsx";
@@ -74,16 +74,22 @@ async function openApp(ask: ReturnType<typeof fakeAsk>, recipes: Recipe[] = [SOU
   return { folder, user };
 }
 
-function dialog() {
-  return within(screen.getByRole("dialog", { name: "Rezept mit KI lesen" }));
+/** Opens "Neues Rezept" and there the dialog of the AI. */
+async function openAi(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("button", { name: "Neues Rezept" }));
+  await user.click(screen.getByRole("button", { name: "Mit KI ausfüllen" }));
 }
 
-describe("Rezept mit KI lesen", () => {
+function dialog() {
+  return within(screen.getByRole("dialog", { name: "Rezept mit KI ausfüllen" }));
+}
+
+describe("Rezept mit KI ausfüllen", () => {
   it("reads a pasted text, fills the form of a new recipe and saves it after a check", async () => {
     const ask = fakeAsk(ok(PANCAKES));
     const { folder, user } = await openApp(ask);
 
-    await user.click(screen.getByRole("button", { name: "Rezept mit KI lesen" }));
+    await openAi(user);
     expect(dialog().getByText(/Diese Daten gehen an Claude/)).toBeInTheDocument();
     await user.click(dialog().getByLabelText("Text des Rezepts"));
     await user.paste("Pfannkuchen: 250 ml Milch, 2 Eier …");
@@ -92,6 +98,7 @@ describe("Rezept mit KI lesen", () => {
     expect(await screen.findByRole("heading", { name: "Neues Rezept" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByText("Von der KI gelesen")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mit KI ausfüllen" })).not.toBeInTheDocument();
     expect(screen.getByText("ca. 1,1 US-Cent")).toBeInTheDocument();
     expect(screen.getByLabelText("Name")).toHaveValue("Pfannkuchen");
     expect(screen.getByLabelText("Name")).toHaveFocus();
@@ -125,7 +132,7 @@ describe("Rezept mit KI lesen", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)" }));
     const ask = fakeAsk(ok(PANCAKES));
     const { user } = await openApp(ask);
-    await user.click(screen.getByRole("button", { name: "Rezept mit KI lesen" }));
+    await openAi(user);
 
     const photo = (name: string) => new File([new Uint8Array([1, 2])], name, { type: "image/png" });
     await user.upload(dialog().getByLabelText("Foto-Datei"), photo("seite-1.png"));
@@ -141,22 +148,39 @@ describe("Rezept mit KI lesen", () => {
     expect(message && "images" in message ? message.images : []).toHaveLength(2);
   });
 
-  it("asks for a text or a photo first", async () => {
+  it("sends a PDF file", async () => {
+    const ask = fakeAsk(ok(PANCAKES));
+    const { user } = await openApp(ask);
+    await openAi(user);
+
+    await user.upload(
+      dialog().getByLabelText("PDF-Datei"),
+      new File(["%PDF"], "rezept.pdf", { type: "application/pdf" }),
+    );
+    await user.click(dialog().getByRole("button", { name: "Rezept lesen" }));
+
+    await screen.findByText("Von der KI gelesen");
+    expect(ask.mock.calls[0]?.[0].messages).toEqual([
+      { role: "user", text: "Hier ist ein PDF mit dem Rezept.", pdfs: [{ base64: "JVBERg==" }] },
+    ]);
+  });
+
+  it("asks for a text, a photo or a PDF first", async () => {
     const ask = fakeAsk();
     const { user } = await openApp(ask);
-    await user.click(screen.getByRole("button", { name: "Rezept mit KI lesen" }));
+    await openAi(user);
 
     await user.click(dialog().getByRole("button", { name: "Rezept lesen" }));
 
     expect(dialog().getByRole("alert")).toHaveTextContent(
-      "Gib einen Text ein, oder wähle ein Foto.",
+      "Gib einen Text ein, oder wähle ein Foto oder ein PDF.",
     );
     expect(ask).not.toHaveBeenCalled();
   });
 
   it("shows a message for a file that is not an image", async () => {
     const { user } = await openApp(fakeAsk());
-    await user.click(screen.getByRole("button", { name: "Rezept mit KI lesen" }));
+    await openAi(user);
     const anyFile = userEvent.setup({ applyAccept: false });
 
     await anyFile.upload(
@@ -165,7 +189,7 @@ describe("Rezept mit KI lesen", () => {
     );
 
     expect(dialog().getByRole("alert")).toBeInTheDocument();
-    expect(dialog().queryByRole("list", { name: "Gewählte Fotos" })).not.toBeInTheDocument();
+    expect(dialog().queryByRole("list", { name: "Gewählte Dateien" })).not.toBeInTheDocument();
   });
 
   it("shows the message of the AI when the input has no recipe", async () => {
@@ -174,7 +198,7 @@ describe("Rezept mit KI lesen", () => {
       ok({ status: "no_recipe", message: null, recipe: null }),
     );
     const { user } = await openApp(ask);
-    await user.click(screen.getByRole("button", { name: "Rezept mit KI lesen" }));
+    await openAi(user);
     await user.type(dialog().getByLabelText("Text des Rezepts"), "Milch, Brot");
 
     await user.click(dialog().getByRole("button", { name: "Rezept lesen" }));
@@ -189,7 +213,7 @@ describe("Rezept mit KI lesen", () => {
   it("does not open a recipe without a name", async () => {
     const noName = { ...PANCAKES, recipe: { ...PANCAKES.recipe!, title: "  " } };
     const { user } = await openApp(fakeAsk(ok(noName)));
-    await user.click(screen.getByRole("button", { name: "Rezept mit KI lesen" }));
+    await openAi(user);
     await user.type(dialog().getByLabelText("Text des Rezepts"), "Etwas");
 
     await user.click(dialog().getByRole("button", { name: "Rezept lesen" }));
@@ -201,7 +225,7 @@ describe("Rezept mit KI lesen", () => {
 
   it("shows the message of a failed request and keeps the text", async () => {
     const { user } = await openApp(fakeAsk({ kind: "offline" }));
-    await user.click(screen.getByRole("button", { name: "Rezept mit KI lesen" }));
+    await openAi(user);
     await user.type(dialog().getByLabelText("Text des Rezepts"), "Brot backen");
 
     await user.click(dialog().getByRole("button", { name: "Rezept lesen" }));
@@ -220,7 +244,7 @@ describe("Rezept mit KI lesen", () => {
         }),
     );
     const { user } = await openApp(ask);
-    await user.click(screen.getByRole("button", { name: "Rezept mit KI lesen" }));
+    await openAi(user);
     await user.type(dialog().getByLabelText("Text des Rezepts"), "Brot backen");
     await user.click(dialog().getByRole("button", { name: "Rezept lesen" }));
     expect(dialog().getByRole("status")).toHaveTextContent("Die KI liest das Rezept …");
@@ -234,7 +258,7 @@ describe("Rezept mit KI lesen", () => {
   it("closes with the × button, and a new recipe after that starts empty", async () => {
     const ask = fakeAsk(ok(PANCAKES));
     const { user } = await openApp(ask);
-    await user.click(screen.getByRole("button", { name: "Rezept mit KI lesen" }));
+    await openAi(user);
     await user.type(dialog().getByLabelText("Text des Rezepts"), "Pfannkuchen");
     await user.click(dialog().getByRole("button", { name: "Rezept lesen" }));
     await screen.findByText("Von der KI gelesen");
@@ -246,7 +270,7 @@ describe("Rezept mit KI lesen", () => {
     expect(screen.queryByText("Von der KI gelesen")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Abbrechen" }));
-    await user.click(await screen.findByRole("button", { name: "Rezept mit KI lesen" }));
+    await openAi(user);
     await user.click(dialog().getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -259,7 +283,7 @@ describe("Rezept mit KI lesen", () => {
       <App folderHost={createMemoryFolderHost({ saved: folder })} ask={ask as unknown as AskAi} />
     );
     const { unmount } = render(app());
-    await user.click(await screen.findByRole("button", { name: "Rezept mit KI lesen" }));
+    await openAi(user);
     await user.type(dialog().getByLabelText("Text des Rezepts"), "Pfannkuchen");
     await user.click(dialog().getByRole("button", { name: "Rezept lesen" }));
     await user.type(await screen.findByLabelText("Name"), " mit Zimt");
@@ -275,11 +299,46 @@ describe("Rezept mit KI lesen", () => {
     expect(ask).toHaveBeenCalledTimes(1);
   });
 
-  it("offers the AI on the start screen without recipes", async () => {
-    const { user } = await openApp(fakeAsk(), []);
+  it("asks before the AI replaces what the user typed", async () => {
+    const confirm = vi
+      .spyOn(window, "confirm")
+      .mockReturnValueOnce(false)
+      .mockReturnValueOnce(true);
+    const ask = fakeAsk(ok(PANCAKES));
+    const { user } = await openApp(ask);
+    await user.click(screen.getByRole("button", { name: "Neues Rezept" }));
+    await user.type(screen.getByLabelText("Name"), "Brot");
 
-    await user.click(screen.getByRole("button", { name: "Mit KI lesen" }));
+    await user.click(screen.getByRole("button", { name: "Mit KI ausfüllen" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Name")).toHaveValue("Brot");
 
-    expect(screen.getByRole("dialog", { name: "Rezept mit KI lesen" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Mit KI ausfüllen" }));
+    expect(confirm).toHaveBeenCalledTimes(2);
+    await user.type(dialog().getByLabelText("Text des Rezepts"), "Pfannkuchen");
+    await user.click(dialog().getByRole("button", { name: "Rezept lesen" }));
+
+    await screen.findByText("Von der KI gelesen");
+    expect(screen.getByLabelText("Name")).toHaveValue("Pfannkuchen");
+  });
+
+  it("closes the dialog with the back button of the browser", async () => {
+    const { user } = await openApp(fakeAsk());
+    await openAi(user);
+
+    act(() => {
+      window.history.back();
+    });
+
+    expect(await screen.findByRole("heading", { name: "Alle Rezepte" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("offers no AI for a recipe that exists", async () => {
+    const { user } = await openApp(fakeAsk());
+    await user.click(screen.getByRole("button", { name: /Linsensuppe/ }));
+    await user.click(screen.getByRole("button", { name: "Bearbeiten" }));
+
+    expect(screen.queryByRole("button", { name: "Mit KI ausfüllen" })).not.toBeInTheDocument();
   });
 });

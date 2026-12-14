@@ -68,7 +68,7 @@ else if (result.kind !== "canceled") show(aiMessage(result)); // a German messag
 
 `aiMessage(result)` gives the German message for each failure.
 
-## One request from a text and photos
+## One request from a text, photos and a PDF file
 
 Use `AiReadForm` when the AI reads something once, without a chat. For example, it reads a recipe or a workout, and the answer fills a form. The user checks the form and saves. `AiReadForm` shows the text field, the buttons "Foto aufnehmen" and "Foto wählen", the list of photos, the `AiDataNotice`, and a spinner with "Abbrechen" while the request runs. Put it inside `AiGate`.
 
@@ -79,7 +79,8 @@ Use `AiReadForm` when the AI reads something once, without a chat. For example, 
   placeholder="z. B. aus einer Webseite kopiert"
   photoText="Hier sind Fotos des Rezepts." // the text of a message with only photos
   maxPhotos={3}
-  data="dein Text und deine Fotos" // for AiDataNotice
+  pdfText="Hier ist ein PDF mit dem Rezept." // optional: the form also takes one PDF file
+  data="dein Text, deine Fotos und dein PDF" // for AiDataNotice
   readingText="Die KI liest das Rezept …"
   submitLabel="Rezept lesen"
   read={async (message, signal) => {
@@ -92,7 +93,7 @@ Use `AiReadForm` when the AI reads something once, without a chat. For example, 
 />
 ```
 
-`read` returns a German error message, or `null`. After an error, the form shows the message and keeps the text and the photos. Show the cost of the request with `AiUsageSummary` above the filled form. See `apps/rezepte/src/ai-recipe-dialog.tsx` and `apps/trainingsbuch/src/ai-workout-reader.tsx`.
+`read` returns a German error message, or `null`. After an error, the form shows the message and keeps the text and the files. Show the cost of the request with `AiUsageSummary` above the filled form. See `apps/rezepte/src/ai-recipe-dialog.tsx` and `apps/trainingsbuch/src/ai-workout-reader.tsx`.
 
 ## Conversations
 
@@ -138,7 +139,7 @@ It returns:
 - `{ kind: "ok", pdf }`: put `pdf` into `pdfs` of the message of the user. The provider gets the PDF files before the images and the text.
 - `{ kind: "wrong-type" }` or `{ kind: "too-large" }`: `pdfMessage(check)` gives the German message.
 
-`AiReadForm` takes only photos. For a PDF file, the app shows its own `FileButton`.
+`AiReadForm` takes one PDF file if the app gives `pdfText`. The text goes to the AI when the user types no text. Without `pdfText`, the form takes only photos.
 
 ## Notices and cost
 

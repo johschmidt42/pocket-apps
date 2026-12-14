@@ -3,10 +3,9 @@ import { useSubPage } from "@pocket-apps/core/sub-page";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { newId } from "@pocket-apps/core/new-id";
-import { AiReadNotice } from "./ai-read-notice.tsx";
-import { AiRecipeDialog } from "./ai-recipe-dialog.tsx";
+import { NewRecipe } from "./new-recipe.tsx";
 import { readOpenForm, type OpenForm } from "./open-form.ts";
-import { emptyDraft, fromDraft, toDraft, type RecipeDraft } from "./recipe-draft.ts";
+import { fromDraft, toDraft, type RecipeDraft } from "./recipe-draft.ts";
 import { RecipeDetail } from "./recipe-detail.tsx";
 import { RecipeEditor } from "./recipe-editor.tsx";
 import { RecipeList } from "./recipe-list.tsx";
@@ -30,8 +29,7 @@ export type RecipeBookViewProps = {
 };
 
 /**
- * The whole app: the list, one open recipe, the form of a new or a changed recipe, and the dialog
- * "Rezept mit KI lesen".
+ * The whole app: the list, one open recipe, and the form of a new or a changed recipe.
  */
 export function RecipeBookView({ ask }: RecipeBookViewProps) {
   const { data, update } = useDataFile();
@@ -40,17 +38,12 @@ export function RecipeBookView({ ask }: RecipeBookViewProps) {
   const { page, data: pageData, open, back, setData } = useSubPage();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<string[]>([]);
-  const [aiOpen, setAiOpen] = useState(false);
 
   const knownLabels = allLabels(data.recipes);
   // A label of the filter that no recipe has any more (after a change) filters nothing.
   const activeFilter = filter.filter((label) => hasLabel(knownLabels, label));
   const recipe = data.recipes.find((item) => item.id === page) ?? null;
   const form = readOpenForm(pageData);
-
-  function keepForm(draft: RecipeDraft) {
-    setData({ draft, aiUsage: form?.aiUsage ?? null } satisfies OpenForm);
-  }
 
   function saveNew(draft: RecipeDraft) {
     const id = newId();
@@ -82,20 +75,18 @@ export function RecipeBookView({ ask }: RecipeBookViewProps) {
   function content() {
     if (page === NEW_PAGE) {
       return (
-        <RecipeEditor
-          key={NEW_PAGE}
-          heading="Neues Rezept"
+        <NewRecipe
+          form={form}
           titleInputId={TITLE_INPUT_ID}
-          initial={form?.draft ?? emptyDraft()}
           knownLabels={knownLabels}
-          notice={form?.aiUsage && <AiReadNotice usage={form.aiUsage} />}
+          ask={ask}
+          onChange={setData}
           onSave={saveNew}
           onCancel={() => {
             // The form goes away: "forward" must not show it again.
             setData(null);
             back();
           }}
-          onChange={keepForm}
         />
       );
     }
@@ -112,7 +103,9 @@ export function RecipeBookView({ ask }: RecipeBookViewProps) {
             saveEdit(recipe, draft);
           }}
           onCancel={cancelEdit}
-          onChange={keepForm}
+          onChange={(draft) => {
+            setData({ draft, aiUsage: null } satisfies OpenForm);
+          }}
         />
       );
     }
@@ -155,30 +148,9 @@ export function RecipeBookView({ ask }: RecipeBookViewProps) {
           open(NEW_PAGE);
           focusElement(TITLE_INPUT_ID);
         }}
-        onAi={() => {
-          setAiOpen(true);
-        }}
       />
     );
   }
 
-  return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
-      {content()}
-      <AiRecipeDialog
-        open={aiOpen}
-        knownLabels={knownLabels}
-        ask={ask}
-        onRead={(form) => {
-          setAiOpen(false);
-          open(NEW_PAGE, form);
-          // As for a new recipe without the AI: the cursor is in the name.
-          focusElement(TITLE_INPUT_ID);
-        }}
-        onClose={() => {
-          setAiOpen(false);
-        }}
-      />
-    </main>
-  );
+  return <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4">{content()}</main>;
 }
