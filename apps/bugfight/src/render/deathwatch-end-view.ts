@@ -22,6 +22,8 @@ type Piece = Point & {
   seconds: number;
 };
 const PIECE_SECONDS = 1.5;
+/** The doors of the cuckoo are never higher than this in the field. */
+const HIGHEST = 130;
 
 /** The cuckoo: how far it is out of its door, from 0 to 1, and if its beak is open. `t` starts with the first call. */
 export function cuckooAt(t: number): { out: number; calls: boolean; over: boolean } {
@@ -177,7 +179,8 @@ export function createDeathwatchEnd(): DeathwatchEnd {
       }
     },
     die(at, disc) {
-      end = { x: at.x, y: at.y, seconds: 0, disc };
+      // The cuckoo needs room over it: the bar of the boss is there.
+      end = { x: at.x, y: Math.min(at.y, HIGHEST), seconds: 0, disc };
     },
     show(sheets, seconds, time) {
       showPieces(sheets, seconds);

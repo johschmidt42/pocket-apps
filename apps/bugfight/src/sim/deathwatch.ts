@@ -134,11 +134,12 @@ const HEAD_OUT: ReadonlySet<Deathwatch["state"]> = new Set(["roaring", "peeking"
 export const isInBarrel = (boss: Deathwatch): boolean =>
   boss.barrel !== null && !HEAD_OUT.has(boss.state);
 
-/** True while its body does not hurt Seven. */
+/** True while its body does not hurt Seven. Who sat on it while it was stuck can fly away while it rises. */
 export const isDeathwatchHarmless = (boss: Deathwatch): boolean =>
   isDeathwatchUntouchable(boss) ||
   isDeathwatchOpen(boss) ||
   boss.state === "feigning" ||
+  boss.state === "rising" ||
   isInBarrel(boss);
 
 /** The radius of its body, and of its head when it looks out of the barrel. */
@@ -708,7 +709,11 @@ function ride(state: GameState, boss: Deathwatch, events: SimEvent[]): void {
   if (boss.state === "boarding") {
     const left = Math.max(ticksOf(boardSeconds) - boss.stateTicks, 0);
     // It flies to the place where the disc will be.
-    if (disc !== undefined) Object.assign(boss, pointTo(discAhead(disc, left)));
+    if (disc !== undefined) {
+      const at = discAhead(disc, left);
+      boss.toX = at.x;
+      boss.toY = at.y + BOSS.ride.sits;
+    }
     if (moveOnWay(boss, boardSeconds) >= 1) setState(boss, "riding");
     return;
   }
@@ -718,11 +723,11 @@ function ride(state: GameState, boss: Deathwatch, events: SimEvent[]): void {
     return;
   }
   if (disc !== undefined) {
-    boss.x = disc.x;
-    boss.y = disc.y;
-    // Its head is up, along the chain.
+    // Its head is up, along the chain. It sits on the upper part of the disc.
     boss.aimX = -Math.sin(disc.turn);
     boss.aimY = Math.cos(disc.turn);
+    boss.x = disc.x + boss.aimX * BOSS.ride.sits;
+    boss.y = disc.y + boss.aimY * BOSS.ride.sits;
     if (boss.stateTicks % ticksOf(everySeconds) === 0) {
       throwFan(state, boss, state.player, { splinters, apart, speed, radius });
       events.push({ type: "deathwatch-spit", x: boss.x, y: boss.y });
@@ -732,8 +737,6 @@ function ride(state: GameState, boss: Deathwatch, events: SimEvent[]): void {
   setWay(boss, { x: inside(boss.x * 0.35, 200), y: 40 });
   setState(boss, "dizzy");
 }
-
-const pointTo = ({ x, y }: Point): { toX: number; toY: number } => ({ toX: x, toY: y });
 
 /** It plays dead. A shot that hits it too early wakes it. */
 function playDead(state: GameState, boss: Deathwatch, events: SimEvent[]): void {

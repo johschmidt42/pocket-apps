@@ -850,7 +850,7 @@ function pose(input: FigureInput): FigurePose {
   }
   return {
     parts: addPoses(base, moving(input), flinch(input.hurt ?? 0), size),
-    flash: bossFlash(0, { ...input, hurt: (input.hurt ?? 0) * 0.8 }),
+    flash: bossFlash(0, { ...input, hurt: (input.hurt ?? 0) * 0.55 }),
   };
 }
 

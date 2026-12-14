@@ -30,7 +30,7 @@ function showGroove(sheets: DeathwatchSheets, length: number, part: number): voi
       x,
       y,
       wide: CUT * 0.66,
-      high: 13 + 4 * Math.sin(index * 2.1),
+      high: 20 + 5 * Math.sin(index * 2.1),
       turn: angle + Math.sin(index * 3.7) * 0.05,
       frame: frameOf("scratch"),
       alpha: 0.95 * Math.min(part * 3, 1),

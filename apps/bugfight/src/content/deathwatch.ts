@@ -64,7 +64,7 @@ export const DEATHWATCH = {
   /** Its body in the flight and on the clock, and its head when it looks out of the barrel. */
   radius: 66,
   headRadius: 58,
-  hitPoints: 12500,
+  hitPoints: 12800,
   entrySeconds: ARRIVAL.seconds,
   /**
    * Its entrance: the barrel comes with the ground. Nothing moves. Then it knocks three times from the inside, its eyes
@@ -87,12 +87,12 @@ export const DEATHWATCH = {
     hole: 0.8,
     head: 1.2,
     lovesick: 1.9,
-    hood: 0.3,
-    side: 0.8,
+    hood: 0.35,
+    side: 0.9,
     back: 1.3,
     flight: 1,
     open: 1.8,
-    dead: 2.4,
+    dead: 2,
   },
   /**
    * The barrel: its place, half its length, its radius in the middle and at its ends. It has `rows` staves that the camera
@@ -163,7 +163,7 @@ export const DEATHWATCH = {
     nails: 258,
     burstSeconds: 2.6,
     /** A beat: the hand trembles, then it jumps. */
-    step: { wait: 0.46, jump: 0.14 },
+    step: { wait: 0.5, jump: 0.14 },
     /** Before the hands change their direction, and before they run to twelve, they tremble longer. */
     turn: { wait: 0.75, jump: 0.15 },
     race: { wait: 0.8, jump: 0.5 },
@@ -174,7 +174,7 @@ export const DEATHWATCH = {
     /** The first hour of the hands. */
     start: { long: 1, short: 9 },
     /** It kicks a fan of splinters out of the wood each so many beats. */
-    kick: { every: 4, splinters: 5, apart: 0.36, speed: 280, radius: 12 },
+    kick: { every: 3, splinters: 5, apart: 0.36, speed: 280, radius: 12 },
     rounds: [
       { runs: [8], strikes: 3 },
       { runs: [5, -4, 2], strikes: 4 },
@@ -214,8 +214,8 @@ export const DEATHWATCH = {
    * gets stuck in the floor for `stuckSeconds`: its weak moment.
    */
   ram: {
-    humSeconds: 0.85,
-    lockSeconds: 0.26,
+    humSeconds: 0.95,
+    lockSeconds: 0.34,
     speed: 1250,
     beyond: 130,
     half: 60,
@@ -238,11 +238,12 @@ export const DEATHWATCH = {
     afterSeconds: 0.5,
   },
   /**
-   * The ride: it flies to the disc in `boardSeconds`, rides for `swings` swings, and kicks `splinters` splinters off it each
+   * The ride: it flies to the disc in `boardSeconds`, sits on it `sits` over its middle, rides for `swings` swings, and kicks `splinters` splinters off it each
    * `everySeconds`. Then it is dizzy for `dizzySeconds`.
    */
   ride: {
     boardSeconds: 0.6,
+    sits: 62,
     swings: 2,
     everySeconds: 0.3,
     splinters: 3,
@@ -258,7 +259,7 @@ export const DEATHWATCH = {
    * Seven waits, its leg twitches, and it lies open for `openSeconds`.
    */
   dead: {
-    from: 0.2,
+    from: 0.15,
     fallSeconds: 0.8,
     stillSeconds: 1.9,
     openSeconds: 3.4,
@@ -270,8 +271,8 @@ export const DEATHWATCH = {
   },
   phases: {
     1: { from: 1, attacks: ["knock", "cork", "listen"], pauseSeconds: 0.45 },
-    2: { from: 0.68, attacks: [], pauseSeconds: 0 },
-    3: { from: 0.38, attacks: ["ram", "chime", "ram", "ride", "chime"], pauseSeconds: 0.5 },
+    2: { from: 0.72, attacks: [], pauseSeconds: 0 },
+    3: { from: 0.42, attacks: ["ram", "ride", "chime"], pauseSeconds: 0.5 },
   } satisfies Record<MiniBossPhase, DeathwatchPhase>,
   /** At its death, this many clumps of pollen. */
   lootClumps: 14,

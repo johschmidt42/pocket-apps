@@ -26,7 +26,7 @@ import { PLAYER_HIT_RADIUS, type Deathwatch, type GameState } from "./state.ts";
 const EDGE = 22;
 /** The bot looks at places in this many directions, in these distances. */
 const DIRECTIONS = 16;
-const DISTANCES = [35, 85, 160, 260];
+const DISTANCES = [35, 85, 160, 260, 420];
 /** It flies so fast (`bot.ts`), and it looks at the dangers so long after it is at a place, in seconds. */
 const SPEED = 700;
 const LOOKS = [0, 0.08, 0.17, 0.27, 0.38, 0.5, 0.65, 0.85, 1.1];
@@ -93,6 +93,22 @@ function harmOfRam(boss: Deathwatch, place: Point): number {
   return free < 0 ? 600 - free * 4 : 0;
 }
 
+/** It keeps so far from the middle of the way of the ram. */
+const BESIDE_RAM = BOSS.radius + PLAYER_HIT_RADIUS + 45;
+
+/** The place beside the way of the ram, on the side on which the bot is. Near the edge, it is the side of the middle. */
+function besideRam(boss: Deathwatch, player: Point): Point | undefined {
+  if (boss.state !== "humming" && boss.state !== "ramming") return undefined;
+  const far = Math.max(Math.hypot(boss.toX - boss.x, boss.toY - boss.y), 1);
+  const across = { x: -(boss.toY - boss.y) / far, y: (boss.toX - boss.x) / far };
+  const off = (player.x - boss.x) * across.x + (player.y - boss.y) * across.y;
+  const edge = FIELD.width / 2 - 200;
+  const side = Math.abs(player.x) > edge ? -Math.sign(player.x * across.x) : off < 0 ? -1 : 1;
+  const way = side * BESIDE_RAM - off;
+  if (way * side < 0) return player;
+  return { x: player.x + across.x * way, y: player.y + across.y * way };
+}
+
 /** Where its head is, or will be: the bot waits under it. */
 function aimOf(boss: Deathwatch): Point {
   const { barrel } = boss;
@@ -107,6 +123,37 @@ function aimOf(boss: Deathwatch): Point {
 /** The bot waits this far below the beetle on the clock, and it waits for the rings of shock on this circle. */
 const UNDER = 330;
 const RING_SIDE = 375;
+
+/** The bot looks so far ahead for the long hand, in seconds, and keeps so many hours away from it. */
+const HAND_LOOKS = [0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6];
+const HOURS_FREE = 1.1;
+/** At the lower edge of the field, the bot is below the tip of the long hand: it waits there while the hand passes the 6. */
+const UNDER_TIP = -426;
+const PASSES = 1.6;
+
+/** The place under the clock to which the long hand does not come soon, as near to the middle as possible. */
+function besideHand(boss: Deathwatch, player: Point): Point | undefined {
+  const { clock } = boss;
+  if (clock === null || boss.state !== "ticking") return undefined;
+  const hands = HAND_LOOKS.map((time) => handsAhead(clock, time / TICK_SECONDS).long);
+  if (hands.slice(0, 5).some((hand) => Math.abs((((hand % 12) + 12) % 12) - 6) < PASSES))
+    return { x: BOSS.clock.x, y: UNDER_TIP };
+  const now = hourOf(player);
+  let best = 6;
+  let least = Infinity;
+  for (let hour = 3.6; hour < 8.5; hour += 0.3) {
+    let harm = Math.abs(hour - 6) * 0.6 + Math.abs(hour - now) * 0.25;
+    for (const [index, hand] of hands.entries()) {
+      const apart = Math.abs(((((hand - hour + 6) % 12) + 12) % 12) - 6);
+      if (apart < HOURS_FREE) harm += (HOURS_FREE - apart + 1) * (2 - index * 0.15);
+    }
+    if (harm >= least) continue;
+    least = harm;
+    best = hour;
+  }
+  const at = hourVector(best);
+  return { x: BOSS.clock.x + at.x * RING_SIDE, y: BOSS.clock.y + at.y * RING_SIDE };
+}
 
 /** The place in the gap of the ring that comes next, or of the next ring that the clock strikes. */
 function gapPlace(boss: Deathwatch, player: Point): Point | undefined {
@@ -128,10 +175,12 @@ export function fightDeathwatch(state: GameState): (Point & { fire: boolean }) |
   const maxX = FIELD.width / 2 - EDGE;
   const maxY = FIELD.height / 2 - EDGE;
   const aim = aimOf(boss);
-  const wish = gapPlace(boss, player) ?? {
-    x: clamp(aim.x, -maxX, maxX),
-    y: clamp(aim.y - (boss.clock === null ? 280 : UNDER), -maxY + 60, -150),
-  };
+  const wish = gapPlace(boss, player) ??
+    besideHand(boss, player) ??
+    besideRam(boss, player) ?? {
+      x: clamp(aim.x, -maxX, maxX),
+      y: clamp(aim.y - (boss.clock === null ? 280 : UNDER), -maxY + 60, -150),
+    };
   // It does not wake a beetle that plays dead.
   const asleep = boss.state === "falling" || boss.state === "feigning";
   const fire =
