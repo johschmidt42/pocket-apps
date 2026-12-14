@@ -78,7 +78,7 @@ export type CaddisPhase = {
 export const CADDIS = {
   /** The circle of its head. The other targets are the columns of its house (`CADDIS_PART`). */
   radius: 40,
-  hitPoints: 5000,
+  hitPoints: 4750,
   entrySeconds: ARRIVAL.seconds,
   /**
    * A heap of pretty stones lies on the gravel bed: its house. Then its head comes out, and it fits one more piece, steps
@@ -224,7 +224,7 @@ export const CADDIS = {
    */
   dart: {
     count: 4,
-    coilSeconds: 0.75,
+    coilSeconds: 0.85,
     down: 960,
     up: 760,
     wide: 85,
