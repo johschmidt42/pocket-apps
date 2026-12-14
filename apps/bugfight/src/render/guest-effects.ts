@@ -1,4 +1,5 @@
 import { Color } from "three";
+import { CUCKOO_WASP } from "../content/cuckoowasps.ts";
 import { HARLEQUIN_DEATH_SECONDS } from "../models/harlequin.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
@@ -151,25 +152,25 @@ const SHOW_PER_SECOND = 46;
 
 /** A cuckoo wasp sparkles as a jewel in the sun, and its ball leaves a trail of light. */
 const SPARKLE: Burst = {
-  look: "star",
-  count: 1,
+  look: "spark",
+  count: 2,
   colors: [glow("#ffffff"), glow("#b9fff0"), glow("#ffd0d8")],
-  slowest: 0,
-  fastest: 20,
-  size: 8,
-  seconds: 0.3,
+  slowest: 10,
+  fastest: 60,
+  size: 2.6,
+  seconds: 0.4,
 };
 const SPARKLES_PER_SECOND = 5;
 const BALL_TRAIL: Burst = {
   look: "dot",
   count: 1,
-  colors: [glow("#8ff0ff"), glow("#5fe0d0")],
+  colors: [new Color("#8ff0ff"), new Color("#4fc9c4"), new Color("#f08aa4")],
   slowest: 4,
-  fastest: 30,
-  size: 8,
-  seconds: 0.34,
+  fastest: 26,
+  size: 7,
+  seconds: 0.3,
 };
-const BALL_TRAIL_PER_SECOND = 60;
+const BALL_TRAIL_PER_SECOND = 40;
 
 /** The smoke of a harlequin that was shot down, for the time of its death: it falls as a plane. */
 const DOWN_SMOKE: Burst = {
@@ -228,7 +229,11 @@ export function createGuestTrails(particles: Particles): GuestTrails {
           }
         } else if (enemy.kind === "cuckoowasp") {
           if (enemy.state === "balled") {
-            if (trail > 0) particles.burst(enemy.x, enemy.y, { ...BALL_TRAIL, count: trail });
+            // The trail starts behind the ball: the ball itself stays clear.
+            const speed = Math.max(Math.hypot(enemy.speedX, enemy.speedY), 1);
+            const x = enemy.x - (enemy.speedX / speed) * CUCKOO_WASP.ballRadius;
+            const y = enemy.y - (enemy.speedY / speed) * CUCKOO_WASP.ballRadius;
+            if (trail > 0) particles.burst(x, y, { ...BALL_TRAIL, count: trail });
           } else if (sparkle > 0 && enemy.state !== "waiting" && enemy.state !== "dizzy") {
             const turn = time * 9 + enemy.id * 2.1;
             particles.burst(enemy.x + Math.cos(turn) * 16, enemy.y + Math.sin(turn) * 16, SPARKLE);

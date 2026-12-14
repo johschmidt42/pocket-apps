@@ -31,10 +31,10 @@ export const HARLEQUIN = {
     loopX: 150,
     loopRadius: 150,
     /** The V: each pair is this far behind the pair before it, and this far to the side. */
-    behind: 40,
-    side: 40,
+    behind: 52,
+    side: 46,
     /** In the row, each one is this far behind the one before it. */
-    row: 48,
+    row: 72,
     /** The change from the V to the row takes this way. */
     change: 320,
   },

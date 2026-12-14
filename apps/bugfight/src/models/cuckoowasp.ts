@@ -87,7 +87,7 @@ function plate(number: number, at: Vec3, size: Vec3): Part {
     color: DEEP_RUBY,
     parts: [
       step(`${name}-ruby`, [0, 0.6, c * 0.3], [a * 0.84, b * 0.8, c * 0.78], RUBY),
-      step(`${name}-bright`, [-a * 0.2, 1, c * 0.62], [a * 0.42, b * 0.5, c * 0.46], BRIGHT_RUBY),
+      step(`${name}-lit`, [-a * 0.2, 1, c * 0.62], [a * 0.42, b * 0.5, c * 0.46], BRIGHT_RUBY),
     ],
   };
 }
@@ -137,7 +137,7 @@ const flying: Part = {
       parts: [
         step("thorax-violet", [0, -5, 4.6], [7, 3.4, 3], VIOLET),
         step("thorax-teal", [0, 1.4, 2.6], [8.8, 7.6, 6.6], TEAL),
-        step("thorax-bright", [-1.6, 2.6, 5.6], [5, 4.6, 3.8], BRIGHT_TEAL),
+        step("thorax-lit", [-1.6, 2.6, 5.6], [5, 4.6, 3.8], BRIGHT_TEAL),
         glint("thorax-glint", [-3.6, 2.6, 9.4], 0.35, 4.4, 1.1),
         {
           // The seam between the neck shield and the middle of the thorax.
@@ -156,7 +156,7 @@ const flying: Part = {
       color: DEEP_TEAL,
       parts: [
         step("head-teal", [0, 0.4, 2.2], [6.2, 3.8, 3.9], TEAL),
-        step("head-bright", [0, -0.4, 4.4], [2.8, 2, 1.6], BRIGHT_TEAL),
+        step("head-lit", [0, -0.4, 4.4], [2.8, 2, 1.6], BRIGHT_TEAL),
         ...pair({
           name: "eye-right",
           at: [5.6, 1.4, 2.8],
@@ -441,7 +441,7 @@ function flight(input: FigureInput): Pose {
       abdomen: { turn: [0, 0, wave(time, 1.5) * 0.12], grow: [1, 1 + wave(time, 2.4) * 0.03, 1] },
       "ruby-glint": { move: [4 + slide * 4, slide * 1.5, 0] },
       "thorax-glint": { move: [3.4 + slide * 3.6, -slide, 0] },
-      "thorax-bright": { move: [1.6 + slide * 1.8, 0, 0] },
+      "thorax-lit": { move: [1.6 + slide * 1.8, 0, 0] },
     },
     bothSides("wing-right", { turn: [0, wave(time, 24) * 0.7, wave(time, 24, 0.25) * 0.18] }),
     bothSides("hindwing-right", {
@@ -506,7 +506,7 @@ function pose(input: FigureInput): FigurePose {
           },
           bothSides("wing-right", { turn: [0, 0, 0.75 * up] }),
         ),
-        0.65 * shine,
+        0.42 * shine,
       );
     }
     case "roll": {

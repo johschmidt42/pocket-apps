@@ -251,10 +251,11 @@ function rootOf(cover: string, spot: string, spots: Spot[], extra: Part[]): Part
                 ],
               }),
               ...pair({
-                // The mean brow: low in the middle, high at the side. It covers the back half of the eye.
+                // The mean brow over the back half of the eye. Its inner end points forward: the head mostly points
+                // down to Seven, and there the brow must be low in the middle.
                 name: "brow-right",
-                at: [4, 0.4, 7.2],
-                turn: [0, 0, -1.05],
+                at: [4.4, -0.6, 7.2],
+                turn: [0, 0, 1.08],
                 shape: { kind: "capsule", radius: 1.35, length: 5.4 },
                 color: cover === ORANGE ? "#b8480c" : FLAME,
                 outline: false,
@@ -334,7 +335,7 @@ function rage(input: FigureInput): Pose {
   return addPoses(
     { torso: { move: [wave(input.time, 21) * 0.7, 0, 0] } },
     bothSides("rage-right", { grow: 1 + 0.12 * wave(input.time, 4) }),
-    bothSides("brow-right", { turn: [0, 0, 0.18], move: [-0.4, 0.5, 0] }),
+    bothSides("brow-right", { turn: [0, 0, -0.16], move: [-0.4, 0.5, 0] }),
   );
 }
 
@@ -368,7 +369,7 @@ function poseOf(size: number, own: (input: FigureInput) => Pose = () => ({})) {
       case "warn": {
         // The warning: its covers snap open, it rears back, shakes and blinks.
         const up = ease(t / 0.14);
-        const blink = wave(t, 6, 0.25) > 0 ? 0.6 : 0;
+        const blink = wave(t, 6, 0.25) > 0 ? 0.4 : 0;
         return on(
           0.35 + 0.85 * up,
           {
@@ -427,7 +428,7 @@ function poseOf(size: number, own: (input: FigureInput) => Pose = () => ({})) {
           torso: { turn: [0, wave(t, 1.6) * 0.45, wave(t, 2.3) * 0.35] },
           "cover-right": { turn: [0, 0, 0.4 + wave(t, 3) * 0.4] },
           "cover-left": { turn: [0, 0, -0.4 - wave(t, 3, 0.5) * 0.4] },
-          ...bothSides("brow-right", { turn: [0, 0, -0.75], move: [0, -1.6, 0] }),
+          ...bothSides("brow-right", { turn: [0, 0, 0.9], move: [0, -1.8, 0] }),
           ...bothSides("eye-right", { grow: 1.25 }),
           ...bothSides(
             "pupil-right",
@@ -459,7 +460,7 @@ function poseOf(size: number, own: (input: FigureInput) => Pose = () => ({})) {
           {
             torso: { turn: [0.5 * part, 0, 4 * t + 13 * t * t], grow: shrink },
             "cover-right": { move: [46 * part, -20 * part, 6], turn: [0, 5 * part, 5 * part] },
-            ...bothSides("brow-right", { turn: [0, 0, -0.75], move: [0, -1.6, 0] }),
+            ...bothSides("brow-right", { turn: [0, 0, 0.9], move: [0, -1.8, 0] }),
           },
           1 - ease(t / 0.15),
         );

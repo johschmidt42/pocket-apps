@@ -122,6 +122,47 @@ test.each(WEAPON_SEEDS)(
 );
 
 test.each(WEAPON_SEEDS)(
+  "the bot wins against the harlequin ladybugs with $weapon (seed $seed): it leaves the line of each burst",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.harlequins);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(5);
+    expect(seconds).toBeGreaterThan(8);
+    expect(seconds).toBeLessThan(60);
+  },
+);
+
+test.each(WEAPON_SEEDS)(
+  "the bot wins against the cuckoo wasps with $weapon (seed $seed): it waits until each ball opens",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.cuckoowasps);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(5);
+    expect(seconds).toBeGreaterThan(5);
+    expect(seconds).toBeLessThan(60);
+  },
+);
+
+// The double barrel of chapter 3 pushes a ball with two stones at once: it must not be a nuisance.
+test.each(["harlequins", "cuckoowasps"] as const)(
+  "the bot wins against the %s with the double barrel",
+  (choice) => {
+    const { state, seconds } = play(1, createBot(), 60, "seeds", WAVES[choice], DOUBLE);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(5);
+    expect(seconds).toBeLessThan(25);
+  },
+);
+
+test.each(["harlequins", "cuckoowasps"] as const)(
+  "a player that does nothing loses against the %s",
+  (choice) => {
+    const { state } = play(1, () => NO_INPUT, 60, "seeds", WAVES[choice]);
+    expect(state.over).toBe("lost");
+  },
+);
+
+test.each(WEAPON_SEEDS)(
   "the bot wins against the rose chafers with $weapon (seed $seed): it leaves each drop, and the lens takes the gas",
   ({ weapon, seed }) => {
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.chafers);
