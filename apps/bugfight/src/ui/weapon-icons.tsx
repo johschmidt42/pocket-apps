@@ -111,10 +111,17 @@ const dandelion = (
 /** The icon of each primary weapon, next to its name. */
 export const WEAPON_ICONS: Record<PrimaryWeapon, ReactNode> = { lens, seeds, dandelion };
 
+/** The three snowberries of the icon: the front one lies over the others. */
+const BERRIES = [
+  { x: 11.5, y: 20, r: 8 },
+  { x: 28.5, y: 22, r: 8 },
+  { x: 19, y: 30, r: 8.4 },
+];
+
 /**
  * The icon of each special weapon, next to its name on the setup screen. The cockpit shows one for each charge. The
  * chestnut rocket is the spiky green shell, open at the top, with the brown nut and its light eye. The silk bomb is a
- * white ball of silk with threads, and the teal band of the mechanic.
+ * white ball of silk with threads, and the teal band of the mechanic. The snowberries are three white berries on a twig.
  */
 export const SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
   rocket: (
@@ -138,10 +145,42 @@ export const SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
       <circle cx="21.5" cy="12" r="2.6" fill="#38d9c3" stroke="#0d5c56" strokeWidth="1" />
     </>
   ),
+  berries: (
+    <>
+      <path
+        d="M20 22 Q22 10 32 5 M24 13 Q16 12 13 8"
+        fill="none"
+        stroke="#6b8a3a"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path d="M32 5 Q39 8 36 15 Q29 14 32 5 Z" fill="#8fbf4e" stroke={OUTLINE} strokeWidth="1.5" />
+      {BERRIES.map(({ x, y, r }) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r={r} fill="#fbfdf8" stroke={OUTLINE} strokeWidth="2" />
+          <path
+            d={`M${String(x - r * 0.5)} ${String(y - r * 0.1)} q0.6 -3.4 4 -3.8`}
+            fill="none"
+            stroke="#c3d6cc"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          <circle cx={x + 1.6} cy={y + r * 0.45} r="1.3" fill="#5a4632" />
+        </g>
+      ))}
+    </>
+  ),
 };
 
 /** A used charge of each special weapon in the cockpit: only a pale outline of its icon. */
 export const USED_SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
   rocket: <polygon points={SHELL} fill="none" stroke={PALE} strokeWidth="2" />,
   silk: <circle cx="20" cy="20" r="15" fill="none" stroke={PALE} strokeWidth="2" />,
+  berries: (
+    <>
+      {BERRIES.map(({ x, y, r }) => (
+        <circle key={x} cx={x} cy={y} r={r} fill="none" stroke={PALE} strokeWidth="2" />
+      ))}
+    </>
+  ),
 };

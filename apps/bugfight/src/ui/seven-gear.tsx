@@ -10,15 +10,18 @@ import { useTexts } from "./texts.ts";
  */
 export function SevenGear({
   talismans,
+  named = true,
   onGear,
 }: {
   talismans: Slots<Talisman>;
+  /** False without the word "Talismans" in front of the sockets: three of them are wide. */
+  named?: boolean;
   onGear: () => void;
 }) {
   const texts = useTexts();
   return (
     <div className="flex w-max flex-col items-center gap-[0.3cqw]">
-      <TalismanSockets talismans={talismans} />
+      <TalismanSockets talismans={talismans} named={named} />
       <ActionButton onClick={onGear}>{texts.gear}</ActionButton>
     </div>
   );

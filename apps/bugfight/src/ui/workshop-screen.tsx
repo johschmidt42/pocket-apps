@@ -12,7 +12,7 @@ import {
   type Shop,
   type WorkbenchItem,
 } from "../content/workshop.ts";
-import { placed } from "../render/bench-places.ts";
+import { placed, shopLayoutOf } from "../render/bench-places.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { PaintPots } from "./paint-pots.tsx";
 import { SevenGear } from "./seven-gear.tsx";
@@ -154,7 +154,8 @@ export function WorkshopScreen({
   const [openedAt] = useState(() => performance.now());
   const offers = offersIn(shop, progress);
   const items = offers.map(({ item }) => item);
-  const places = new Map(placed(items, "shop").map(({ item, place }) => [item, place]));
+  const layout = shopLayoutOf(items);
+  const places = new Map(placed(items, layout).map(({ item, place }) => [item, place]));
 
   /** What a thing does: for a way that Seven has, what its next step does, or what his step does if none is for sale. */
   const textOf = ({ item, steps, state }: Offer): string => {
@@ -228,11 +229,12 @@ export function WorkshopScreen({
           {progress.pollen}
         </p>
       </BenchHead>
-      <BenchZones items={items} layout="shop" />
-      <WayPatches items={items} layout="shop" />
+      <BenchZones items={items} layout={layout} />
+      <WayPatches items={items} layout={layout} />
       <WeaponGauges
         progress={progress}
         most={highest}
+        layout={layout}
         next={pointed?.state.kind === "price" ? pointed.item : null}
       />
       {shownColor === null ? (
@@ -281,11 +283,20 @@ export function WorkshopScreen({
           );
         })}
       </ul>
-      <WayCoins items={items} layout="shop" progress={progress} onWear={onWear} />
+      <WayCoins items={items} layout={layout} progress={progress} onWear={onWear} />
       {/* The workshop of the tutorial sells only spots: Seven has no gear yet. */}
       {shop.stock.specials.length > 0 && (
-        <div className="absolute top-[44.2%] left-[90%] -translate-x-1/2">
-          <SevenGear talismans={progress.talismans} onGear={onGear} />
+        <div
+          className={cn(
+            "absolute -translate-x-1/2",
+            layout === "full" ? "top-[37%] left-[92%]" : "top-[44.2%] left-[90%]",
+          )}
+        >
+          <SevenGear
+            talismans={progress.talismans}
+            named={progress.talismans.places < 3}
+            onGear={onGear}
+          />
         </div>
       )}
       <PaintPots

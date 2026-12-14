@@ -13,10 +13,15 @@ const PLACES: Record<ZoneLayout, Record<BenchZone, string>> = {
     special: "top-[20.6%] left-[52.5%]",
     talisman: "top-[76.5%] left-[50.6%] rotate-180 [writing-mode:vertical-rl]",
   },
+  full: {
+    weapon: "top-[20.6%] left-[2%]",
+    special: "top-[20.6%] left-[52.5%]",
+    talisman: "top-[76.5%] left-[50.6%] rotate-180 [writing-mode:vertical-rl]",
+  },
   gear: {
     weapon: "top-[20.6%] left-[2%]",
     special: "top-[20.6%] left-[52.5%]",
-    talisman: "top-[44.6%] left-[76%]",
+    talisman: "top-[76%] left-[50%] rotate-180 [writing-mode:vertical-rl]",
   },
 };
 
@@ -29,7 +34,8 @@ export function BenchZones({
   layout: ZoneLayout;
 }) {
   const texts = useTexts();
-  return matsOf(items, layout).map(({ zone }) => (
+  const zones = matsOf(items, layout).flatMap(({ zone }) => (zone === null ? [] : [zone]));
+  return zones.map((zone) => (
     <h3
       key={zone}
       className={cn(

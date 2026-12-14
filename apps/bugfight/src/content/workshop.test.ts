@@ -22,10 +22,11 @@ import type { CampaignProgress } from "../schema.ts";
 const EARLY: Shop = {
   stock: {
     upgrades: { strength: 2, magazine: 1, blast: 1, charges: 0 },
-    waySteps: { core: 1, barrel: 0 },
+    waySteps: { core: 1, barrel: 0, drum: 0 },
     specials: ["silk"],
     specialPlaces: 1,
     talismans: ["pouch", "acorn"],
+    talismanPlaces: 2,
   },
 };
 /** The workshop of the tutorial sells only spots. */
@@ -36,10 +37,11 @@ const FORK: Shop = { ...EARLY, fork: STONE_FORK };
 const LATE: Shop = {
   stock: {
     upgrades: { strength: 3, magazine: 2, blast: 2, charges: 1 },
-    waySteps: { core: 2, barrel: 1 },
+    waySteps: { core: 2, barrel: 1, drum: 0 },
     specials: ["silk"],
     specialPlaces: 2,
     talismans: ["amber"],
+    talismanPlaces: 2,
   },
 };
 

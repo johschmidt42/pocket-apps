@@ -55,7 +55,7 @@ export function GearScreen({
       <BenchHead title={texts.gear} hint={null} line={texts.gearHint} />
       <BenchZones items={items} layout="gear" />
       <WayPatches items={items} layout="gear" />
-      <WeaponGauges progress={progress} most={highest} />
+      <WeaponGauges progress={progress} most={highest} layout="gear" />
       <BenchBubble
         name={shown === null ? null : texts.itemNames[shown]}
         text={shown === null ? texts.talismanPlaces(progress.talismans.places) : textOf(shown)}

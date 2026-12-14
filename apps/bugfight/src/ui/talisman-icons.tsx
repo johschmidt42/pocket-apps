@@ -193,6 +193,63 @@ const horn = (
   </>
 );
 
+const maple = (
+  <>
+    {loop}
+    <path
+      d="M13 27 Q18 12 34 9 Q39 20 30 28 Q24 33 17 33 Z"
+      fill="#ffd98a"
+      stroke={OUTLINE}
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M17 26 Q22 15 33 11 M22 20 Q27 23 28 28 M27 15 Q32 18 33 23 M19 25 Q22 27 23 31"
+      fill="none"
+      stroke="#a86420"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+    <ellipse
+      cx="13"
+      cy="30"
+      rx="7"
+      ry="6"
+      transform="rotate(-30 13 30)"
+      fill="#8fb23c"
+      stroke={OUTLINE}
+      strokeWidth="2"
+    />
+    <ellipse cx="11.5" cy="28.5" rx="2.4" ry="1.6" fill="#dcf09a" />
+  </>
+);
+
+const nettle = (
+  <>
+    {loop}
+    <path
+      d="M20 9 L24 14 L28 15 L28 20 L32 23 L29 27 L29 32 L24 33 L20 38 L16 33 L11 32 L11 27 L8 23 L12 20 L12 15 L16 14 Z"
+      fill="#4f9a34"
+      stroke={OUTLINE}
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M20 12 V35 M20 20 L26 17 M20 20 L14 17 M20 27 L27 24 M20 27 L13 24"
+      fill="none"
+      stroke="#c2ea7a"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+    <path
+      d="M33 14 L36 11 M34.5 25 L38 25.5 M7 14 L4 11 M5.5 25 L2 25.5"
+      stroke="#d8ff8a"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+  </>
+);
+
 export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   pouch,
   acorn,
@@ -201,4 +258,6 @@ export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   clover,
   jelly,
   horn,
+  maple,
+  nettle,
 };

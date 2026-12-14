@@ -1,10 +1,14 @@
 import { Group } from "three";
 import type { PrimaryWeapon, SpecialWeapon } from "../content/weapons.ts";
 import { ARMORY } from "../models/armory.ts";
-import { SPECIAL_FIGURES } from "../models/specials.ts";
+import { BERRY_TWIG_FIGURE, SPECIAL_FIGURES } from "../models/specials.ts";
+import type { Figure } from "../models/model.ts";
 import { FIELD } from "../sim/field.ts";
 import { createStand } from "./figure-stand.ts";
 import { LAYER } from "./stage.ts";
+
+/** The figure of each special weapon on its stand: a whole twig of snowberries, not one berry. */
+const STANDS: Record<SpecialWeapon, Figure> = { ...SPECIAL_FIGURES, berries: BERRY_TWIG_FIGURE };
 
 /** The weapons that the setup screen shows: the primary weapon and the special weapon. */
 export type Armory = { primary: PrimaryWeapon; special: SpecialWeapon };
@@ -64,7 +68,7 @@ export function createArmoryView(): ArmoryView {
         return;
       }
       primary.update(ARMORY[armory.primary], seconds, time);
-      special.update(SPECIAL_FIGURES[armory.special], seconds, time);
+      special.update(STANDS[armory.special], seconds, time);
     },
     dispose: clear,
   };

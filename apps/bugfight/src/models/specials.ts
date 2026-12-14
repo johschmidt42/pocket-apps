@@ -2,7 +2,7 @@ import type { SpecialWeapon } from "../content/weapons.ts";
 import type { Figure, FigurePose, Part } from "./model.ts";
 import type { Vec3 } from "./pose.ts";
 
-// The special weapons of Seven: the chestnut rocket and the silk bomb. The game shows them in their flight, and the
+// The special weapons of Seven: the chestnut rocket, the silk bomb and the snowberries. The game shows them in their flight, and the
 // setup screen shows the chosen one on its stand. +z is up to the camera. The views turn them.
 
 const SHELL = "#5d9a2c";
@@ -160,5 +160,77 @@ const silk: Figure = {
   pose: still,
 };
 
+/** A snowberry: a white, soft berry with a dark tip, the rest of its flower. */
+function snowberry(name: string, at: Vec3, radius: number): Part {
+  return {
+    name,
+    at,
+    shape: { kind: "sphere", size: [radius, radius, radius] },
+    color: "#fbfdf8",
+    shine: 0.5,
+    parts: [
+      {
+        name: `${name}-tip`,
+        at: [radius * 0.25, -radius * 0.45, radius * 0.86],
+        shape: { kind: "sphere", size: [radius * 0.2, radius * 0.2, radius * 0.14] },
+        color: "#5a4632",
+        outline: false,
+      },
+    ],
+  };
+}
+
+/** One berry of a handful: the shot in its flight. The setup screen and the workbench show a twig (`BERRY_TWIG`). */
+const berries: Figure = {
+  name: "special-berries",
+  label: "Knallerbse",
+  spec: { root: snowberry("body", [0, 0, 0], 8.5) },
+  motions: [{ name: "still", label: "Ruhe", seconds: null }],
+  pose: still,
+};
+
+/** A leaf of the twig of the snowberry bush. */
+function twigLeaf(name: string, at: Vec3, lean: number): Part {
+  return {
+    name,
+    at,
+    turn: [0, 0, lean],
+    shape: { kind: "sphere", size: [3.6, 6.4, 1.1] },
+    shapeAt: [0, 6, 0],
+    color: "#7fb045",
+    shine: 0.3,
+  };
+}
+
+/** A twig of the snowberry bush with a thick bunch of white berries and two leaves. */
+export const BERRY_TWIG: Part = {
+  name: "body",
+  parts: [
+    {
+      name: "twig",
+      at: [2, 8, -2],
+      turn: [0, 0, -0.45],
+      shape: { kind: "capsule", radius: 1.1, length: 16 },
+      color: "#8a6a3a",
+    },
+    twigLeaf("leaf-right", [4, 10, -2], -1.25),
+    twigLeaf("leaf-left", [1, 9, -2], 1.1),
+    snowberry("berry-1", [-7.5, 2, 0], 5.8),
+    snowberry("berry-2", [7, 1, 0], 6),
+    snowberry("berry-3", [0, 4.5, 2], 5.4),
+    snowberry("berry-4", [-4.2, -6.5, 3], 6.2),
+    snowberry("berry-5", [5, -8, 2], 5.6),
+  ],
+};
+
+/** The same twig on the stand of the setup screen. */
+export const BERRY_TWIG_FIGURE: Figure = {
+  name: "special-berries-twig",
+  label: "Knallerbsen",
+  spec: { root: BERRY_TWIG },
+  motions: [{ name: "still", label: "Ruhe", seconds: null }],
+  pose: still,
+};
+
 /** The figure of each special weapon. */
-export const SPECIAL_FIGURES: Record<SpecialWeapon, Figure> = { rocket, silk };
+export const SPECIAL_FIGURES: Record<SpecialWeapon, Figure> = { rocket, silk, berries };

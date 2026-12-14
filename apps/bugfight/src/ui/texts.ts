@@ -32,7 +32,7 @@ const ENGLISH = {
   weaponNames: { lens: "Burning Glass", seeds: "Seed Spitter", dandelion: "Dandelion" },
   /** The choice of the special weapon on the setup screen. */
   special: "Special",
-  specialNames: { rocket: "Chestnut Rocket", silk: "Silk Bomb" },
+  specialNames: { rocket: "Chestnut Rocket", silk: "Silk Bomb", berries: "Snowberries" },
   enemies: "Enemies",
   /** The round on the setup screen: the waves, and the settings of the round with their three steps. */
   waves: "Waves",
@@ -1157,6 +1157,12 @@ const ENGLISH = {
       "She cut a whole bush into pieces! I collected the best leaves. Pollen for better weapons?",
     legs: "So many legs, and not one could kick you! Watch the sky now: hornets hunt over the old leaves.",
     pincers: "Hear the cracking in the old oak? That is the stag beetle. Get strong, then go!",
+    drum: "A blanket full of cake! The flies smelled it first. I made two new drums for you: one is a gift.",
+    flies:
+      "The Lord of the Flies is down, and the cake is ours! I saved you a crumb. Pollen for better weapons?",
+    stilts: "Eight legs like stilts, and you brought him down! I hid under a cup. A small one.",
+    sting:
+      "Do you hear the humming in the bin? That is the queen of the wasps. Take all that you need, and come back!",
   } satisfies Record<WorkshopGreeting, string>,
   workshopHint: "Buy an upgrade",
   /** The hints of a workshop that sells only spots, and of one that has nothing more to sell. */
@@ -1187,8 +1193,11 @@ const ENGLISH = {
     split: "Splitting stones",
     double: "Double barrel",
     long: "Long barrel",
+    refill: "Refill drum",
+    finale: "Finale drum",
     rocket: "Chestnut Rocket",
     silk: "Silk Bomb",
+    berries: "Snowberries",
     "special-place": "Double holster",
     pouch: "Pollen pouch",
     acorn: "Acorn cap",
@@ -1197,13 +1206,16 @@ const ENGLISH = {
     clover: "Lucky clover",
     jelly: "Royal jelly",
     horn: "Beetle horn",
+    maple: "Maple seed",
+    nettle: "Nettle leaf",
+    "talisman-place": "Third loop",
     spot: "A spot",
   } satisfies Record<WorkbenchItem, string>,
   itemTexts: {
     strength: "Your stones hit harder: one more level of strength, with 25 % more damage.",
     magazine: "Your primary weapon holds 15 % more shots.",
     blast:
-      "Your special weapon reaches 12 % farther and is 25 % stronger: more damage of the rocket, a longer time in the silk.",
+      "Your special weapon reaches 12 % farther and is 25 % stronger: more damage, or a longer time in the silk.",
     charges: "One more charge for your special weapon in each level.",
     pierce:
       "Each stone flies through the first enemy and hits the next one with 75 % of its damage. Strong against columns and tough enemies.",
@@ -1212,8 +1224,14 @@ const ENGLISH = {
     double:
       "Two stones side by side with 70 % of the damage each. Strong against swarms and wide blocks.",
     long: "The stones fly 25 % faster and hit with 140 % of the damage. Strong against shells and bosses.",
+    refill:
+      "The stones in a beaten enemy fly back into your drum, up to three. A boss gives back every second shot. Strong against swarms and blocks.",
+    finale:
+      "The last stone of your drum is a blast stone: it bursts and hits all enemies near it with 4 times the damage. Strong against tough enemies and bosses.",
     rocket: "Flies straight up and bursts at the first enemy: much damage in a big circle.",
     silk: "Wraps all enemies in its net for some seconds. They do not move and do not attack.",
+    berries:
+      "A handful flies out in a wide fan. Each berry pops at the first enemy, or at the end of its way. Strong against swarms, weak against one tough enemy.",
     "special-place":
       "Carry two special weapons, each with its own charges. The mouse wheel or the key E changes between them.",
     pouch: "Each level that you win gives you 15 % more pollen.",
@@ -1226,6 +1244,11 @@ const ENGLISH = {
     jelly:
       "Bubbles do more: the shield of dew and the sugar rush last 40 % longer. A charge or a spot counts twice with a chance of 40 %.",
     horn: "With one or two spots left, your stones hit 40 % harder.",
+    maple:
+      "A winged seed flies in circles around you. It catches an enemy shot or hits an enemy. Then it needs 1.6 seconds to come back.",
+    nettle:
+      "It stings back: each hit on you sets off a burst. It hurts the enemies near you and destroys the shots around you.",
+    "talisman-place": "A third loop on your belt: wear three talismans at a time.",
     spot: "One more spot on your wing covers: one more life. Your spots stay from level to level.",
   } satisfies Record<WorkbenchItem, string>,
   /** What the steps 2 and 3 of a way do. */
@@ -1242,6 +1265,14 @@ const ENGLISH = {
     long: [
       "Your stones hit with 160 % of the damage.",
       "Your stones hit with 180 % of the damage.",
+    ],
+    refill: [
+      "Stones that came back glow blue and hit with 130 % of the damage.",
+      "Stones that came back hit with 160 % of the damage.",
+    ],
+    finale: [
+      "The last two stones of your drum are blast stones.",
+      "The last three stones of your drum are blast stones.",
     ],
   } satisfies Record<ForkWay, [string, string]>,
   /** What the next step of a way does. */
@@ -1438,7 +1469,7 @@ const GERMAN: Texts = {
   weapon: "Waffe",
   weaponNames: { lens: "Brennglas", seeds: "Kernspucker", dandelion: "Pusteblume" },
   special: "Spezial",
-  specialNames: { rocket: "Kastanien-Rakete", silk: "Seidenbombe" },
+  specialNames: { rocket: "Kastanien-Rakete", silk: "Seidenbombe", berries: "Knallerbsen" },
   enemies: "Gegner",
   waves: "Wellen",
   wave: "Welle",
@@ -2522,6 +2553,13 @@ const GERMAN: Texts = {
       "Einen ganzen Busch hat sie zerschnitten! Die besten Blätter habe ich eingesammelt. Pollen gegen bessere Waffen?",
     legs: "So viele Beine, und keins hat dich getreten! Achte jetzt auf den Himmel: Über dem Laub jagen Hornissen.",
     pincers: "Hörst du das Knacken in der alten Eiche? Das ist der Hirschkäfer. Mach dich stark!",
+    drum: "Eine Decke voller Kuchen! Die Fliegen waren schneller. Zwei neue Trommeln habe ich gebaut: Eine schenke ich dir.",
+    flies:
+      "Der Herr der Fliegen ist erledigt, der Kuchen gehört uns! Einen Krümel habe ich dir aufgehoben. Pollen gegen bessere Waffen?",
+    stilts:
+      "Acht Beine wie Stelzen, und du hast ihn umgeworfen! Ich saß unter einer Tasse. Einer kleinen.",
+    sting:
+      "Hörst du das Summen im Mülleimer? Das ist die Königin der Wespen. Nimm, was du brauchst, und komm heil zurück!",
   },
   workshopHint: "Kauf ein Upgrade",
   workshopSpotHint: "Kauf einen Lebenspunkt",
@@ -2543,8 +2581,11 @@ const GERMAN: Texts = {
     split: "Splitter-Kerne",
     double: "Doppellauf",
     long: "Langer Lauf",
+    refill: "Nachfüll-Trommel",
+    finale: "Finale-Trommel",
     rocket: "Kastanien-Rakete",
     silk: "Seidenbombe",
+    berries: "Knallerbsen",
     "special-place": "Doppelholster",
     pouch: "Pollenbeutel",
     acorn: "Eichelhut",
@@ -2553,13 +2594,16 @@ const GERMAN: Texts = {
     clover: "Glücksklee",
     jelly: "Gelée royale",
     horn: "Käferhorn",
+    maple: "Ahornsamen",
+    nettle: "Brennnessel",
+    "talisman-place": "Dritte Schlaufe",
     spot: "Ein Lebenspunkt",
   },
   itemTexts: {
     strength: "Deine Kerne treffen härter: eine Stufe mehr Stärke, mit 25 % mehr Schaden.",
     magazine: "Deine Hauptwaffe fasst 15 % mehr Schuss.",
     blast:
-      "Deine Spezialwaffe reicht 12 % weiter und ist 25 % stärker: mehr Schaden der Rakete, längere Zeit in der Seide.",
+      "Deine Spezialwaffe reicht 12 % weiter und ist 25 % stärker: mehr Schaden oder längere Zeit in der Seide.",
     charges: "Eine Ladung mehr für deine Spezialwaffe in jedem Level.",
     pierce:
       "Jeder Kern fliegt durch den ersten Gegner und trifft den nächsten mit 75 % seines Schadens. Stark gegen Kolonnen und zähe Gegner.",
@@ -2568,8 +2612,14 @@ const GERMAN: Texts = {
     double:
       "Zwei Kerne nebeneinander mit je 70 % des Schadens. Stark gegen Schwärme und breite Blöcke.",
     long: "Die Kerne fliegen 25 % schneller und treffen mit 140 % des Schadens. Stark gegen Panzer und Bosse.",
+    refill:
+      "Die Kerne in einem besiegten Gegner fliegen zurück in deine Trommel, bis zu drei. Ein Boss gibt jeden zweiten Schuss zurück. Stark gegen Schwärme und Blöcke.",
+    finale:
+      "Der letzte Kern deiner Trommel ist ein Sprengkern: Er platzt und trifft alle Gegner in der Nähe mit 4-fachem Schaden. Stark gegen zähe Gegner und Bosse.",
     rocket: "Fliegt geradeaus und platzt am ersten Gegner: viel Schaden in einem großen Kreis.",
     silk: "Wickelt alle Gegner in ihrem Netz für einige Sekunden ein. Sie bewegen sich nicht und greifen nicht an.",
+    berries:
+      "Eine Handvoll fliegt in einem breiten Fächer. Jede Beere platzt am ersten Gegner oder am Ende ihres Wegs. Stark gegen Schwärme, schwach gegen einen zähen Gegner.",
     "special-place":
       "Trage zwei Spezialwaffen, jede mit eigenen Ladungen. Mit dem Mausrad oder der Taste E wechselst du.",
     pouch: "Jedes gewonnene Level gibt dir 15 % mehr Pollen.",
@@ -2582,6 +2632,11 @@ const GERMAN: Texts = {
     jelly:
       "Blasen wirken stärker: Tauschild und Zuckerrausch halten 40 % länger. Ladungen und Lebenspunkte zählen mit 40 % Chance doppelt.",
     horn: "Mit einem oder zwei Lebenspunkten treffen deine Kerne 40 % härter.",
+    maple:
+      "Ein Flügelsamen kreist um dich. Er fängt einen Schuss ab oder trifft einen Gegner. Nach 1,6 Sekunden ist er wieder da.",
+    nettle:
+      "Sie sticht zurück: Jeder Treffer auf dich löst eine Welle aus. Sie verletzt Gegner in der Nähe und zerstört die Schüsse um dich herum.",
+    "talisman-place": "Eine dritte Schlaufe an deinem Gürtel: Trage drei Talismane gleichzeitig.",
     spot: "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Lebenspunkte bleiben von Level zu Level.",
   },
   wayStepTexts: {
@@ -2598,6 +2653,14 @@ const GERMAN: Texts = {
       "Deine Kerne treffen mit 160 % des Schadens.",
       "Deine Kerne treffen mit 180 % des Schadens.",
     ],
+    refill: [
+      "Zurückgeholte Kerne leuchten blau und treffen mit 130 % des Schadens.",
+      "Zurückgeholte Kerne treffen mit 160 % des Schadens.",
+    ],
+    finale: [
+      "Die letzten zwei Kerne deiner Trommel sind Sprengkerne.",
+      "Die letzten drei Kerne deiner Trommel sind Sprengkerne.",
+    ],
   },
   nextStep: (text) => `Nächste Stufe: ${text}`,
   pollenPrice: (pollen) => `${String(pollen)} Pollen`,
@@ -2605,7 +2668,7 @@ const GERMAN: Texts = {
   moreLater: "Im nächsten Kapitel",
   fullyUpgraded: "Höchste Stufe",
   owned: "Gehört dir",
-  spotsFull: "Alle Lebenspunkte",
+  spotsFull: "Du hast alle",
   spotsOwned: (spots, most) => `Deine Lebenspunkte: ${String(spots)} von ${String(most)}`,
   stepsOf: (has, all) => `Stufe ${String(has)} von ${String(all)}.`,
   buyOffer: (name, text, pollen) => `${name}: ${text} Kaufen für ${String(pollen)} Pollen`,

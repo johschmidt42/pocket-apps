@@ -102,7 +102,7 @@ function berryFlight(): FlightLook {
 /** A star of torn skin: a ring with points, one geometry for all pops. Its radius is 1. */
 function starGeometry(): RingGeometry {
   const star = new RingGeometry(0.2, 1, STAR_POINTS * 2, 1);
-  const { position } = star.attributes;
+  const position = star.getAttribute("position");
   // The outer corners are in the second half of the list: each second one goes to the middle.
   for (let index = STAR_POINTS * 2 + 1; index < position.count; index++) {
     if (index % 2 === 0) continue;

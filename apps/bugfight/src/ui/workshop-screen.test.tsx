@@ -10,10 +10,11 @@ import { WorkshopScreen } from "./workshop-screen.tsx";
 
 const STOCK: Stock = {
   upgrades: { strength: 2, magazine: 1, blast: 1, charges: 0 },
-  waySteps: { core: 1, barrel: 0 },
+  waySteps: { core: 1, barrel: 0, drum: 0 },
   specials: ["silk"],
   specialPlaces: 1,
   talismans: ["pouch", "acorn"],
+  talismanPlaces: 2,
 };
 
 /** The workshop of the tutorial sells only spots. */
@@ -250,7 +251,7 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
       ways: { pierce: 1 },
       forks: { ...NO_FORKS, core: "pierce" },
     },
-    shop: { stock: { ...STOCK, waySteps: { core: 3, barrel: 1 } } },
+    shop: { stock: { ...STOCK, waySteps: { core: 3, barrel: 1, drum: 0 } } },
   });
   expect(
     screen.getByRole("button", {
@@ -273,7 +274,7 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
 it("says what the own step of a way does when this chapter sells no more steps", async () => {
   workshop({
     progress: { ways: { split: 2 }, forks: { ...NO_FORKS, core: "split" } },
-    shop: { stock: { ...STOCK, waySteps: { core: 2, barrel: 0 } } },
+    shop: { stock: { ...STOCK, waySteps: { core: 2, barrel: 0, drum: 0 } } },
   });
   await userEvent
     .setup()
