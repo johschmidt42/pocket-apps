@@ -2159,6 +2159,66 @@ A player who does nothing dies after about 29 s.
 
 **His sounds** borrow the sounds of others for now. His music is his own (`musicBossFly`).
 
+### The wasp queen, the boss of chapter 3 (2026-12-14)
+
+**The animal.** She is a paper wasp (Polistes). In spring she is alone: she chews old wood and builds the first comb with her own jaws. The cells are exact hexagons. Her workers hatch from cells with white caps. Paper wasps fight real duels for their rank. A wasp can sting again and again. In autumn the state falls apart. All parts of the fight come from this.
+
+**The idea.** She is a fencer, and the fight is a duel. The floor plays along: it is her board. She must feel different from the other end bosses: the ant queen is a fat mother who is carried, the stag beetle is strong and slow. She is slim, proud and fast.
+
+**The figure** (`models/waspqueen.ts`). Seen from above: black and deep yellow, a narrow waist, four long amber wings, long legs with orange feet, a crown of light paper points and the eyes of the bosses with brows. Her sting is a rapier of steel with a guard. At rest it trails behind her. To fence, she swings her back part under her body, so that the blade points past her head at Seven: a real wasp stings in this way. She is about 330 units long with the blade.
+
+**Her arena** is the hall of combs in her paper nest (the form "comb" of the picnic, `render/comb-floor-view.ts`). The floor has 80 cells, each with a cap of gray, beige and brown paper. They lie exactly where the board of the sim has them (`sim/comb-cells.ts`). Nothing in the hall is pink or golden.
+
+**Her entrance.** Over the comb in the middle, a big cap with a double wall bulges as a heart beats. She cuts it open from inside in one clean circle. The cap flies off, she climbs out, unfolds her wings, salutes with her sting and cries out. Nothing hurts Seven or her before.
+
+**Her attacks.** No attack comes two times in a row.
+
+| Attack  | Warning                                                                                                                                           | Danger                                                                                   | The way out                                                                                                                  |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Combo   | She stands en garde. A pink lane shows for 1 s in phase 1 and 0.8 s in phase 5 (the next lanes 0.8 to 0.56 s). It is fixed 0.32 s before the end. | She lunges along the lane at 1700 units a second. A feint shows only a white thread.     | Leave the lane. After the last lunge she flies back (she hurts nobody then) and is out of breath for 2.3 s: the weak moment. |
+| Volley  | She curls her back part under her for 0.75 s.                                                                                                     | Two or three fans of 5 to 7 stings. Each second fan is turned by half a gap.             | Fly through a gap.                                                                                                           |
+| Parry   | She raises her sting for 0.5 s. Then a cold blue cross shines before her crossed wings for 1.7 s.                                                 | Each shot comes back as a sting, with sparks. At most one in 0.2 s.                      | Do not shoot. If no shot comes, she drops her guard: a weak moment of 1.1 s.                                                 |
+| Cells   | The caps of a pattern bulge, and pink light shines out of their cracks, for 1.25 to 1.05 s.                                                       | A jet comes out of each of these cells for 0.24 s.                                       | Fly over a cell that stays calm: there is always one at most two cells away.                                                 |
+| Walls   | She flies along the top edge and lays 11 hexagons of paper.                                                                                       | The wall sinks through the field and catches the shots. In phase 3 two walls come.       | Tear a hole with a few stones. Her own lunges tear the paper too.                                                            |
+| Guard   | Eight cells around her cell bulge.                                                                                                                | Eight wasps with paper helmets hatch. They fly in a ring around her and catch the shots. | Shoot them: each dead wasp leaves a gap. The death of the last one shocks her: a weak moment of 1.7 s.                       |
+| Fan     | The guard opens under her as a fan.                                                                                                               | Each wasp shoots two stings along its ray.                                               | Fly between the rays.                                                                                                        |
+| Phalanx | The guard stands abreast. A lane shows under each wasp for 1.2 s.                                                                                 | All thrust down together.                                                                | Stand between two lanes, or under a dead wasp.                                                                               |
+
+**The patterns of the cells** (`CellPattern`): stripes (each second stripe, on another axis at each beat), thirds (two of three colors of the board burst), rings (around her cell), chase (the cell under Seven and three beside it, eight times), and wave (through the hall from side to side, one lane stays free).
+
+**Her phases** (at 80, 60, 40 and 20 % of her hit points, each with her cry of rage and a change that one sees):
+
+1. The duel: lunge, lunge. Volley and parry.
+2. The combs open: the cells join, and she fences while they burst. Three lunges.
+3. She builds. The combo is lunge, lunge, feint, lunge. Her crown is broken. The hall gets darker.
+4. She calls her guard. Her wings are torn. It is darkest now. While she fences, the guard waits in two columns at the top edge.
+5. The nest falls apart. A cell that bursts stays open: one sees the meadow in autumn far below. Cool light falls in, and scraps of paper blow through the hall. Her crown is gone. Four lunges with a feint, and waves of cells.
+
+At the start of the phases 3 and 5, one drop (a spot, a shield or a rush) falls for Seven. All her pollen comes at her death.
+
+**Her death.** She salutes for the last time. Then she turns into gray paper, from her head to her tail, and the paper tears. The open floor and the light stay until the ground goes on.
+
+**Rules that came out of the tests.**
+
+- The light of the cells is weak on purpose. In the first version the jets were brighter, and the whole screen was pink: one saw neither Seven nor a free cell.
+- The sparks of a hit on her face are few. Else they hide her tired eyes in the weak moment.
+- Her walls close the field from edge to edge. In the first version, one hexagon was missing at the end of each wall: a free way out in the corner.
+- The view draws all her marks one time, out of the picture, at the start of the fight (`warmUp()`). Else the game stuttered for 45 to 83 ms at the first lane, the first parry and the first cell.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 4, 7 spots, piercing stones):
+
+| Barrel | Won    | Time         | Mean  | Spots left |
+| ------ | ------ | ------------ | ----- | ---------- |
+| single | 8 of 8 | 142 to 161 s | 155 s | 2 to 6     |
+| double | 8 of 8 | 112 to 119 s | 114 s | 3 to 6     |
+| long   | 8 of 8 | 108 to 120 s | 115 s | 3 to 6     |
+
+A player who does nothing dies after 54 s. A bot that reacts 0.15 s late loses after 60 to 83 s in phase 3 (against the stag beetle after 61 to 79 s in phase 2).
+
+**Her sounds** are still the sounds of other insects (`audio/event-sounds.ts`). Her music is her own: "musicBossWasp".
+
+**Files.** `content/waspqueen.ts` (numbers), `sim/waspqueen.ts` (moves), `sim/comb-cells.ts` (board), `sim/paper-walls.ts`, `sim/wasp-guard.ts`, `sim/bot-waspqueen.ts`, `models/waspqueen.ts`, `models/waspguard.ts`, `models/paperwall.ts`, `render/comb-floor-painter.ts`, `render/comb-cells-mesh.ts`, `render/waspqueen-marks-view.ts`, `render/waspqueen-effects.ts`, `render/picnic-comb-painter.ts`. To play her: `?boss=waspqueen&scene=picnic&form=comb`.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:

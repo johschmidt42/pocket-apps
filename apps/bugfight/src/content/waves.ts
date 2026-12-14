@@ -31,6 +31,12 @@ import { HARVESTMAN, type HarvestmanFootGroup, type HarvestmanGroup } from "./ha
 import { FLYLORD, type CourtierGroup, type FlylordGroup, type PupaGroup } from "./flylord.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
+  WASP_QUEEN,
+  type PaperWallGroup,
+  type WaspGuardGroup,
+  type WaspQueenGroup,
+} from "./waspqueen.ts";
+import {
   BULLET_ANT,
   GIANT_CUTTER,
   type BulletAntGroup,
@@ -152,6 +158,10 @@ export type Wave = {
   flylord?: FlylordGroup;
   courtiers?: CourtierGroup;
   pupae?: PupaGroup;
+  /** The wasp queen: the boss of chapter 3 (see `content/waspqueen.ts`), her walls of paper and her guard. */
+  waspQueen?: WaspQueenGroup;
+  paperWalls?: PaperWallGroup;
+  waspGuards?: WaspGuardGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -251,6 +261,9 @@ export const GROUP_OF = {
   flylord: "flylord",
   courtier: "courtiers",
   pupa: "pupae",
+  waspqueen: "waspQueen",
+  paperwall: "paperWalls",
+  waspguard: "waspGuards",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -684,6 +697,7 @@ export const BOSS_CHOICES = [
   "harvestman",
   "stagbeetle",
   "flylord",
+  "waspqueen",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -692,7 +706,11 @@ export type BossChoice = (typeof BOSS_CHOICES)[number];
  * The bosses at the end of a chapter: each one has 5 phases (`ChapterBossInfo`). The other bosses are mini bosses
  * with 3 phases. A new boss of a chapter goes into this list, and its state has `BossParts<PhaseNumber>`.
  */
-export const CHAPTER_BOSSES = ["antqueen", "stagbeetle"] as const satisfies BossChoice[];
+export const CHAPTER_BOSSES = [
+  "antqueen",
+  "stagbeetle",
+  "waspqueen",
+] as const satisfies BossChoice[];
 export type ChapterBoss = (typeof CHAPTER_BOSSES)[number];
 
 /** The kinds of enemies of each boss: the setup shows them at its sides. */
@@ -706,6 +724,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   harvestman: ["harvestman"],
   stagbeetle: ["stagbeetle"],
   flylord: ["flylord"],
+  waspqueen: ["waspqueen"],
 };
 
 /** The wave of each boss fight. */
@@ -736,6 +755,8 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   },
   // His courtiers and his pupae come only when he calls them.
   flylord: { flylord: { top: 205 }, courtiers: { count: 0 }, pupae: { count: 0 } },
+  // Her walls of paper come only when she builds them, and her guard only when she calls it.
+  waspqueen: { waspQueen: { top: 205 }, paperWalls: { count: 0 }, waspGuards: { count: 0 } },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -751,4 +772,5 @@ export const BOSS_INFO: {
   harvestman: HARVESTMAN,
   stagbeetle: STAG_BEETLE,
   flylord: FLYLORD,
+  waspqueen: WASP_QUEEN,
 };

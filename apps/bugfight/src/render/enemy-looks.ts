@@ -60,6 +60,12 @@ import { courtier } from "../models/courtier.ts";
 import { pupa } from "../models/pupa.ts";
 import { FLYLORD } from "../content/flylord.ts";
 import { chokePart, flopHeight } from "../sim/flylord.ts";
+import { paperWall } from "../models/paperwall.ts";
+import { waspGuard } from "../models/waspguard.ts";
+import { waspQueen } from "../models/waspqueen.ts";
+import { PAPER_WALL, WASP_QUEEN } from "../content/waspqueen.ts";
+import { isUnderCap } from "../sim/waspqueen.ts";
+import { PAPER_COLORS } from "./waspqueen-effects.ts";
 import { centipede } from "../models/centipede.ts";
 import { centipedeSegment } from "../models/centipedesegment.ts";
 import { harvestman, LEG, LEG_CREAM, LEG_DARK, SHELL, SHELL_DARK } from "../models/harvestman.ts";
@@ -1412,6 +1418,103 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
         new Color("#e08a3c"),
         new Color("#3d2a2c"),
       ],
+    },
+  },
+  waspqueen: {
+    figure: waspQueen,
+    motion: byState({
+      waiting: "climb",
+      entering: "climb",
+      noticing: "climb",
+      rising: "climb",
+      saluting: "salute",
+      roaring: "roar",
+      raging: "roar",
+      hovering: "idle",
+      aiming: "guard",
+      lunging: "lunge",
+      feinting: "lunge",
+      recovering: "brake",
+      returning: "idle",
+      panting: "pant",
+      curling: "curl",
+      stinging: "shoot",
+      raising: "raise",
+      parrying: "parry",
+      conducting: "conduct",
+      building: "build",
+      commanding: "command",
+    }),
+    // No hit hides a motion of the boss: she has no motion "hit". She flinches through her input (`hurt`).
+    attackMotions: waspQueen.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      // Her crown breaks, then her wings tear, then her crown is gone.
+      wear: Math.max(0, boss.phase - 2),
+      ...bossInput(boss),
+    }),
+    size: (boss) => 1 - WASP_QUEEN.entrance.sitting * (1 - boss.up),
+    // Under the cap of her cell, only the cap shows.
+    opacity: (boss) => (isUnderCap(boss) ? 0 : 1),
+    // She flies over her walls and her guard.
+    depth: () => 20,
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: lineOf(boss) !== null,
+    }),
+    carrier: null,
+    lantern: null,
+    // Her body becomes gray paper that tears: the scraps blow away. A few chips of black and yellow are between them.
+    splinters: {
+      ...SPLINTERS,
+      count: 60,
+      size: 12,
+      fastest: 620,
+      seconds: 1.5,
+      fall: 120,
+      colors: [...PAPER_COLORS, new Color("#2a2226"), new Color("#f2b21b")],
+    },
+  },
+  // One wasp of her guard.
+  waspguard: {
+    figure: waspGuard,
+    motion: byState({
+      waiting: "hatch",
+      hatching: "hatch",
+      flying: "idle",
+      aiming: "aim",
+      thrusting: "thrust",
+    }),
+    attackMotions: ["hatch", "aim", "thrust"],
+    input: null,
+    seenFromAbove: (enemy) => ({
+      front: { x: enemy.x, y: enemy.y, aimX: -enemy.aimX, aimY: -enemy.aimY },
+      atOnce: enemy.state === "thrusting",
+    }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#f2b21b"), new Color("#2a2226"), new Color("#cfc6b6")],
+    },
+  },
+  // One hexagon of her paper walls: the less life it has, the more torn it is.
+  paperwall: {
+    figure: paperWall,
+    motion: byState({ waiting: "unfold", building: "unfold", sinking: "idle" }),
+    attackMotions: ["unfold"],
+    input: (enemy) => ({ wear: Math.floor(3 * (1 - enemy.hitPoints / PAPER_WALL.hitPoints)) }),
+    depth: () => -30,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      size: 9,
+      seconds: 0.9,
+      fall: 260,
+      colors: PAPER_COLORS,
     },
   },
   // The head of the giant centipede. Its segments are enemies of their own.

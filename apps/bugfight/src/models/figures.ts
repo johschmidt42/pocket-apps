@@ -28,6 +28,9 @@ import { stagBranch } from "./stagbranch.ts";
 import { flylord } from "./flylord.ts";
 import { courtier } from "./courtier.ts";
 import { pupa } from "./pupa.ts";
+import { paperWall } from "./paperwall.ts";
+import { waspGuard } from "./waspguard.ts";
+import { waspQueen } from "./waspqueen.ts";
 import { princess } from "./princess.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
@@ -155,4 +158,7 @@ export const FIGURES: Figure[] = [
   flylord,
   courtier,
   pupa,
+  waspQueen,
+  waspGuard,
+  paperWall,
 ];

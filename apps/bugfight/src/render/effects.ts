@@ -32,6 +32,7 @@ import { EGG_CLUSTER } from "../content/flies.ts";
 import { GREENBOTTLE_POP_SECONDS } from "../models/greenbottle.ts";
 import { creamRain, flylordEffects, flylordSkin, isFlylordEvent } from "./flylord-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
+import { isWaspQueenEvent, PAPER_COLORS, waspQueenEffects } from "./waspqueen-effects.ts";
 import { GLOW } from "./stage.ts";
 
 /** The effects of the picture for the events of the sim: particles and the screen shake. */
@@ -696,6 +697,23 @@ const SHELL_CHIPS: Burst = {
   colors: [new Color("#8a3b18"), new Color("#c8713a"), new Color("#f0cfa0")],
 };
 
+/** A hit on the wasp queen: chips of her black shell and her deep yellow marks. */
+const WASP_CHIPS: Burst = {
+  ...BOSS_SKIN,
+  colors: [new Color("#2a2226"), new Color("#f2b21b"), new Color("#ffe08a")],
+};
+
+/** A hit on a hexagon of a paper wall: small scraps of gray paper. */
+const WALL_SCRAPS: Burst = { ...BOSS_SKIN, count: 4, size: 5, fall: 260, colors: PAPER_COLORS };
+
+/** The chips that a hit knocks off each boss. A boss without an entry has a green skin. */
+const BOSS_CHIPS: Partial<Record<EnemyKindName, Burst>> = {
+  stagbeetle: SHELL_CHIPS,
+  centipede: SHELL_CHIPS,
+  harvestman: SHELL_CHIPS,
+  waspqueen: WASP_CHIPS,
+};
+
 /** A shot bounces off a boss that nothing can hurt now: short, hard, light sparks. */
 const DEFLECT_SPARKS: Burst = {
   look: "spark",
@@ -717,6 +735,9 @@ const WEAK_SPOT_SPARKS: Burst = {
   size: 4,
   seconds: 0.3,
 };
+
+/** The weak spot of the wasp queen is her face: few sparks, that fly away fast. Her tired eyes must stay visible. */
+const FACE_SPARKS: Burst = { ...WEAK_SPOT_SPARKS, count: 4, size: 3, slowest: 420, fastest: 760 };
 
 /** A dead boss bursts into a shower of golden pollen dust. The pollen that Seven can collect falls as loot. */
 const BOSS_POLLEN: Burst = {
@@ -1066,6 +1087,10 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, flylordEffects(event, particles));
           continue;
         }
+        if (isWaspQueenEvent(event)) {
+          trauma = Math.max(trauma, waspQueenEffects(event, particles));
+          continue;
+        }
         if (isRollEvent(event)) {
           trauma = Math.max(trauma, rollEffects(event, particles));
           continue;
@@ -1218,6 +1243,7 @@ export function createEffects(seed: number): Effects {
               particles.burst(enemy.x, enemy.y, HIT_SPARKS);
             }
             if (enemy?.kind === "nest") particles.burst(enemy.x, enemy.y, PAPER_SCRAPS);
+            if (enemy?.kind === "paperwall") particles.burst(enemy.x, enemy.y, WALL_SCRAPS);
             if (enemy !== undefined && isBoss(enemy)) {
               // A place on its body: the hits do not all spark at the same point.
               const side = (time * 977) % 1;
@@ -1227,21 +1253,15 @@ export function createEffects(seed: number): Effects {
               if (enemy.blockTicks > 0) particles.burst(x, y, DEFLECT_SPARKS);
               // A hit that hurt it: bits of its green skin. A hit on its weak spot, its head up, gives bright sparks
               // at its head too, and the screen jumps a little.
-              if (enemy.hitTicks > 0)
-                particles.burst(
-                  x,
-                  y,
-                  enemy.kind === "flylord"
-                    ? flylordSkin(enemy.fat)
-                    : enemy.kind === "stagbeetle" ||
-                        enemy.kind === "centipede" ||
-                        enemy.kind === "harvestman"
-                      ? SHELL_CHIPS
-                      : BOSS_SKIN,
-                );
+              if (enemy.hitTicks > 0) {
+                const chips =
+                  enemy.kind === "flylord" ? flylordSkin(enemy.fat) : BOSS_CHIPS[enemy.kind];
+                particles.burst(x, y, chips ?? BOSS_SKIN);
+              }
               if (enemy.hitTicks > 0 && enemy.hitWeak) {
                 const mouth = mouthOf(enemy);
-                particles.burst(mouth.x, mouth.y, WEAK_SPOT_SPARKS);
+                const sparks = enemy.kind === "waspqueen" ? FACE_SPARKS : WEAK_SPOT_SPARKS;
+                particles.burst(mouth.x, mouth.y, sparks);
                 trauma += TRAUMA.weakSpot;
               }
             }

@@ -1,9 +1,12 @@
 import { Color } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PICNIC_FORMS } from "../content/scenes.ts";
+import { paintCombFloor, paintOpenCell, paintQueenCap } from "./comb-floor-painter.ts";
+import { createCombFloorView } from "./comb-floor-view.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { DAY_LIGHTS, type SceneLights } from "./lights.ts";
 import { looksGolden, looksPink, type Tone } from "./paint-shapes.ts";
+import { paintPaperHex } from "./paper-hex-painter.ts";
 import { PICNIC_ARTS } from "./picnic-forms.ts";
 import { PICNIC_ART } from "./picnic-painter.ts";
 
@@ -91,6 +94,8 @@ function mostLight(lights: SceneLights): number[] {
   return sum.toArray();
 }
 
+const pinkOrGolden = () => clearColors().filter((tone) => looksPink(tone) || looksGolden(tone));
+
 describe("the forms of the picnic", () => {
   it.each(PICNIC_FORMS)("paints the form %s: nothing in it is pink or golden", (form) => {
     const art = PICNIC_ARTS[form];
@@ -100,7 +105,7 @@ describe("the forms of the picnic", () => {
     );
     for (const { tile } of layers) expect(tile).toBeGreaterThan(900);
     expect(colors.size).toBeGreaterThan(50);
-    expect(clearColors().filter((tone) => looksPink(tone) || looksGolden(tone))).toEqual([]);
+    expect(pinkOrGolden()).toEqual([]);
     // The small animals: they walk and fly in the tile of their floor.
     const tile = layers[0]?.tile;
     expect([tile, undefined]).toContain(art.workers?.().tile);
@@ -131,5 +136,28 @@ describe("the forms of the picnic", () => {
   it("has sparks only over the grill", () => {
     const glowing = PICNIC_FORMS.filter((form) => PICNIC_ARTS[form].sparks !== undefined);
     expect(glowing).toEqual(["grill"]);
+  });
+});
+
+describe("the hall of combs", () => {
+  it("is gray and brown paper: nothing is pink or golden", () => {
+    const context = fakeContext(document.createElement("canvas"));
+    for (const paint of [paintCombFloor, paintQueenCap, paintOpenCell]) paint(context);
+    for (const wear of [0, 1, 2] as const) paintPaperHex(wear);
+    expect(colors.size).toBeGreaterThan(50);
+    expect(pinkOrGolden()).toEqual([]);
+  });
+
+  it("comes with the ground, and it is painted one time, only if the game needs it", () => {
+    const view = createCombFloorView();
+    view.update(false, 0);
+    expect(view.object.visible).toBe(false);
+    expect(view.object.children).toHaveLength(0);
+    view.update(true, 600);
+    expect(view.object.visible).toBe(true);
+    expect(view.object.position.y).toBe(600);
+    view.update(true, 0);
+    expect(view.object.children).toHaveLength(1);
+    view.dispose();
   });
 });

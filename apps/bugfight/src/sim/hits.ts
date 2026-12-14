@@ -37,6 +37,7 @@ import { snapHurts } from "./stagbeetle.ts";
 import { centipedeStrikes } from "./centipede.ts";
 import { flylordStrikes } from "./flylord.ts";
 import { ringsHurt } from "./year-rings.ts";
+import { cellsHurt } from "./comb-cells.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 
@@ -540,7 +541,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // The giant centipede: its claws clash in its ring, or it bursts out of the leaves.
   const claws = stag || centipedeStrikes(state);
   // The Lord of the Flies: his belly flop lands, or one of his blobs of cream bursts.
-  const strike = claws || flylordStrikes(state);
+  const belly = flylordStrikes(state);
+  // The wasp queen: a cell of her board bursts under Seven.
+  const strike = claws || belly || cellsHurt(state);
   const swat = swatterHurts(state);
   const others = blast || stink || fall || jet || strike || swat;
   if (drop === -1 && bodies.length === 0 && !others) return;

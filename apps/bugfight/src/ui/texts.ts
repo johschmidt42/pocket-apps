@@ -63,6 +63,7 @@ const ENGLISH = {
     harvestman: "The Harvestman",
     stagbeetle: "The Stag Beetle",
     flylord: "The Lord of the Flies",
+    waspqueen: "The Wasp Queen",
   } satisfies Record<BossChoice, string>,
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini Boss",
@@ -74,6 +75,7 @@ const ENGLISH = {
     harvestman: "Chapter 3 · Mini Boss",
     stagbeetle: "Chapter 2 · The Forest Floor",
     flylord: "Chapter 3 · Mini Boss",
+    waspqueen: "Chapter 3 · The Picnic",
   } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
   bossCries: (name: string) => `${name} cries out`,
@@ -1065,6 +1067,9 @@ const ENGLISH = {
     flylord: "Lord of the Flies",
     courtier: "Courtier",
     pupa: "Fly Pupa",
+    waspqueen: "Wasp Queen",
+    waspguard: "Wasp Guard",
+    paperwall: "Paper Wall",
     soldier: "Soldier Ant",
     bearer: "Carrier Ant",
   }),
@@ -1204,6 +1209,12 @@ const ENGLISH = {
     courtier:
       "A green bottle fly at the court of the Lord of the Flies. It flies around him while he eats and catches your shots. Then it blinks and darts at you in a straight line.",
     pupa: "The brown barrel in which a maggot turns into a fly. It rolls out of the cake and down the field. Break it, else two flies hatch out of it.",
+    waspqueen:
+      "The boss of the paper nest, and a fencer. Her sting is her rapier. A lane shows each lunge: fly out of it. She fences in combos, with a feint between the lunges. After a full combo she is out of breath: now hit her. Do not shoot while she holds her parry: your shots come back as stings. The cells of the floor bulge before they burst. She builds walls of paper: shoot a hole into them and fly through. Her own lunges tear them too. Her guard flies in a ring, then in a phalanx. In the last phase her nest falls apart.",
+    waspguard:
+      "A young wasp of the guard of the wasp queen, with a paper helmet and its sting as a lance. The guard flies around her in a ring and catches your shots, or it stands in a row: a lane shows each thrust. Shoot it, and the ring has a gap.",
+    paperwall:
+      "A hexagon of chewed wood from the jaws of the wasp queen. It sinks with its wall. A few stones tear it: make a hole and fly through.",
     antqueen:
       "The boss of the ant nest. Four carrier ants carry her in the cap of an acorn from place to place. She sprays a fan of acid, bursts out rings of acid, rams through the field and commands her soldiers. When her huge back part bends or swells, its pale skin is open: shoot it there. Her carriers wear armor, and a new one comes for a dead one. Shoot all four fast, and she falls.",
     soldier:
@@ -1313,6 +1324,16 @@ const ENGLISH = {
     burp: "Burp",
     choke: "Choke",
     sick: "Throw up",
+    // The wasp queen and her guard.
+    salute: "Salute",
+    guard: "En garde",
+    brake: "Brake",
+    pant: "Pant",
+    raise: "Raise the parry",
+    parry: "Parry",
+    conduct: "Conduct",
+    build: "Build",
+    thrust: "Thrust",
     // The giant centipede.
     gnaw: "Gnaw at a leaf",
     tense: "Lie in wait",
@@ -1772,6 +1793,7 @@ const GERMAN: Texts = {
     harvestman: "Der Weberknecht",
     stagbeetle: "Der Hirschkäfer",
     flylord: "Der Herr der Fliegen",
+    waspqueen: "Die Wespenkönigin",
   },
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini-Boss",
@@ -1783,6 +1805,7 @@ const GERMAN: Texts = {
     harvestman: "Kapitel 3 · Mini-Boss",
     stagbeetle: "Kapitel 2 · Der Waldboden",
     flylord: "Kapitel 3 · Mini-Boss",
+    waspqueen: "Kapitel 3 · Das Picknick",
   },
   bossCries: (name: string) => `${name} schreit`,
   settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", drops: "Drops" },
@@ -2756,6 +2779,9 @@ const GERMAN: Texts = {
     flylord: "Herr der Fliegen",
     courtier: "Höfling",
     pupa: "Fliegenpuppe",
+    waspqueen: "Wespenkönigin",
+    waspguard: "Wespen-Garde",
+    paperwall: "Papierwand",
     soldier: "Soldatin",
     bearer: "Trägerameise",
   },
@@ -2896,6 +2922,12 @@ const GERMAN: Texts = {
     courtier:
       "Eine grüne Goldfliege am Hof des Herrn der Fliegen. Sie umkreist ihn, während er frisst, und fängt deine Schüsse ab. Dann blinkt sie und saust in gerader Linie auf dich zu.",
     pupa: "Das braune Fässchen, in dem aus einer Made eine Fliege wird. Es rollt aus der Torte und das Feld hinunter. Zerbrich es, sonst schlüpfen zwei Fliegen daraus.",
+    waspqueen:
+      "Der Boss des Papiernests, und eine Fechterin. Ihr Stachel ist ihr Degen. Eine Bahn zeigt jeden Ausfall: Flieg hinaus. Sie ficht in Serien, mit einer Finte zwischen den Ausfällen. Nach einer vollen Serie ist sie außer Atem: Jetzt triff sie. Schieß nicht, während sie ihre Parade hält: Deine Schüsse kommen als Stacheln zurück. Die Zellen des Bodens wölben sich, bevor sie platzen. Sie baut Wände aus Papier: Schieß ein Loch hinein und flieg hindurch. Auch ihre eigenen Ausfälle zerreißen sie. Ihre Garde fliegt im Ring, dann in einer Phalanx. In der letzten Phase fällt ihr Nest auseinander.",
+    waspguard:
+      "Eine junge Wespe aus der Garde der Wespenkönigin, mit einem Helm aus Papier und ihrem Stachel als Lanze. Die Garde fliegt im Ring um sie und fängt deine Schüsse ab, oder sie steht in einer Reihe: Eine Bahn zeigt jeden Stoß. Schieß sie ab, dann hat der Ring eine Lücke.",
+    paperwall:
+      "Ein Sechseck aus zerkautem Holz aus den Kiefern der Wespenkönigin. Es sinkt mit seiner Wand. Ein paar Kerne zerreißen es: Mach ein Loch und flieg hindurch.",
     antqueen:
       "Der Boss des Ameisennests. Vier Trägerameisen tragen sie in einem Eichelhütchen von Platz zu Platz. Sie sprüht Säurefächer, schleudert Säureringe, rammt quer durch das Feld und befiehlt ihren Soldatinnen. Biegt sich ihr riesiger Hinterleib oder schwillt er an, liegt seine helle Haut offen: Dort schieß hin. Ihre Träger tragen Panzer, und für einen toten kommt ein neuer. Schieß alle vier schnell ab, dann stürzt sie.",
     soldier:
@@ -3003,6 +3035,15 @@ const GERMAN: Texts = {
     burp: "Rülpsen",
     choke: "Verschlucken",
     sick: "Übergeben",
+    salute: "Salut",
+    guard: "En garde",
+    brake: "Bremsen",
+    pant: "Keuchen",
+    raise: "Parade heben",
+    parry: "Parade",
+    conduct: "Dirigieren",
+    build: "Bauen",
+    thrust: "Stoß",
     gnaw: "Blatt nagen",
     tense: "Lauern",
     run: "Rennen",

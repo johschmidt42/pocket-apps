@@ -1,6 +1,7 @@
 import type { PicnicForm } from "../content/scenes.ts";
 import { BLANKET_ART } from "./picnic-blanket-painter.ts";
 import { CAKE_ART } from "./picnic-cake-painter.ts";
+import { COMB_ART } from "./picnic-comb-painter.ts";
 import { GRILL_ART } from "./picnic-grill-painter.ts";
 import { JARS_ART } from "./picnic-jars-painter.ts";
 import { LAWN_ART } from "./picnic-lawn-painter.ts";
@@ -21,4 +22,5 @@ export const PICNIC_ARTS: Record<PicnicForm, SceneArt> = {
   grill: GRILL_ART,
   jars: JARS_ART,
   paper: PAPER_ART,
+  comb: COMB_ART,
 };

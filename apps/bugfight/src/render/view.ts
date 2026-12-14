@@ -50,6 +50,8 @@ import { createHarvestmanMarksView } from "./harvestman-marks-view.ts";
 import { createStagMarksView } from "./stag-marks-view.ts";
 import { createCreamCakeView } from "./cream-cake-view.ts";
 import { createFlylordMarksView } from "./flylord-marks-view.ts";
+import { createWaspQueenMarksView } from "./waspqueen-marks-view.ts";
+import { createCombFloorView } from "./comb-floor-view.ts";
 import { createStinkView } from "./stink-view.ts";
 import { createThreadsView } from "./threads-view.ts";
 import { createBladesView } from "./blades-view.ts";
@@ -207,6 +209,7 @@ const SCENE_ORDER = [
   "shop",
   "sapStump",
   "creamCake",
+  "combFloor",
   "seedPile",
   "leafPile",
   "burrow",
@@ -220,6 +223,7 @@ const SCENE_ORDER = [
   "leapMark",
   "bossMarks",
   "stagMarks",
+  "waspQueenMarks",
   "centipedeMarks",
   "harvestmanMarks",
   "flylordMarks",
@@ -286,6 +290,7 @@ const UPDATE_ORDER = allLayers([
   "shop",
   "sapStump",
   "creamCake",
+  "combFloor",
   "seedPile",
   "leafPile",
   "burrow",
@@ -299,6 +304,7 @@ const UPDATE_ORDER = allLayers([
   "leapMark",
   "bossMarks",
   "stagMarks",
+  "waspQueenMarks",
   "centipedeMarks",
   "harvestmanMarks",
   "flylordMarks",
@@ -380,6 +386,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const leapMark = createLeapMarkView();
   const bossMarks = createBossMarksView();
   const stagMarks = createStagMarksView();
+  const waspQueenMarks = createWaspQueenMarksView();
   const centipedeMarks = createCentipedeMarksView();
   const harvestmanMarks = createHarvestmanMarksView();
   const harvestmanLegs = createHarvestmanLegsView();
@@ -387,6 +394,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const sapStump = createSapStumpView();
   const creamCake = createCreamCakeView();
   const flylordMarks = createFlylordMarksView();
+  const combFloor = createCombFloorView();
   const burrow = createBurrowView();
   const seedPile = createSeedPileView();
   const flood = createFloodView();
@@ -420,6 +428,9 @@ function createView(container: HTMLElement, scene: SceneName): View {
 
   /** True if the floor is the stump of the old oak: the arena of the stag beetle. */
   const onStump = () => shown === "forest" && shownForm === "sapstump";
+
+  /** True if the floor is the hall of combs: the arena of the wasp queen. */
+  const onComb = () => shown === "picnic" && shownForm === "comb";
 
   const layers: Record<LayerName, Layer> = {
     background: {
@@ -644,6 +655,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: null,
       dispose: flylordMarks.dispose,
     },
+    // The floor of the hall of combs: the arena of the wasp queen.
+    combFloor: {
+      object: combFloor.object,
+      update: (state) => {
+        combFloor.update(onComb(), arrivalOf(state) - left);
+      },
+      reset: null,
+      dispose: combFloor.dispose,
+    },
     // The pile of grains of the seed cracker: it comes with the ground, and it sits on it in its entrance. The waiting
     // boss of a new game behind the map of the campaign brings no pile.
     seedPile: {
@@ -810,6 +830,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: stagMarks.dispose,
+    },
+    // The caps of the cells, the lane and the other marks of the attacks of the wasp queen.
+    waspQueenMarks: {
+      object: waspQueenMarks.object,
+      update: (state) => {
+        waspQueenMarks.update(state, arrivalOf(state), onComb() ? left : null);
+      },
+      reset: waspQueenMarks.reset,
+      dispose: waspQueenMarks.dispose,
     },
     // The heap of leaves of the giant centipede, the footprints of its next way, its ring, its burst and its holes.
     centipedeMarks: {

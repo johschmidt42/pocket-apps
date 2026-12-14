@@ -853,6 +853,24 @@ test("a player who does nothing loses against the stag beetle in 20 to 50 second
 });
 
 /**
+ * Games against the wasp queen, the boss of chapter 3. In the balance test of 2026-12-14, the bot won 24 of 24 games
+ * with the fire power 4: in about 155 seconds with the single barrel, 114 with the double and 115 with the long one,
+ * with 2 to 6 of its 7 spots left. A player who does nothing dies after 54 seconds.
+ */
+test("the bot beats the wasp queen with the fire power 4 and the double barrel, through her five phases", () => {
+  const { state, seconds } = play(1, createBot(), 240, "seeds", BOSS_WAVES.waspqueen, DOUBLE);
+  expect(state.over).toBe("won");
+  expect(seconds).toBeGreaterThan(70);
+});
+
+test("a player who does nothing loses against the wasp queen in 25 to 75 seconds", () => {
+  const { state, seconds } = play(1, () => NO_INPUT, 90, "seeds", BOSS_WAVES.waspqueen);
+  expect(state.over).toBe("lost");
+  expect(seconds).toBeGreaterThan(25);
+  expect(seconds).toBeLessThan(75);
+});
+
+/**
  * Games against the giant centipede, the second mini boss of chapter 2. In the balance test of 2026-12-13, the bot won
  * 17 of 18 games with the fire power 3: in about 118 seconds with the single barrel, and 90 with the double and the long
  * one (about 9 seconds of them are its entrance), with 1 to 5 of its 7 spots left. A player who does nothing dies after

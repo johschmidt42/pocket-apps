@@ -1,6 +1,7 @@
 import { CanvasTexture, LinearFilter, SRGBColorSpace } from "three";
 import type { PictureName } from "../models/model.ts";
 import { EARTHS, paintClodCanvas } from "./clod-painter.ts";
+import { paintPaperHex } from "./paper-hex-painter.ts";
 import { paintPerch } from "./perch-painter.ts";
 import { paintRollBall } from "./roll-ball-painter.ts";
 
@@ -18,6 +19,10 @@ const PAINTERS: Record<PictureName, () => HTMLCanvasElement> = {
   "roll-ball-1": () => paintRollBall(9811, 0),
   "roll-ball-2": () => paintRollBall(9833, 1),
   "roll-ball-3": () => paintRollBall(9851, 2),
+  // The hexagons of the walls of the wasp queen: whole, torn, and almost gone.
+  "paper-hex-1": () => paintPaperHex(0),
+  "paper-hex-2": () => paintPaperHex(1),
+  "paper-hex-3": () => paintPaperHex(2),
 };
 
 /** The pictures that the field shows much smaller than they are: without smaller copies (mipmaps), they flicker. */

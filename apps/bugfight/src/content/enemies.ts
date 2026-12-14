@@ -10,6 +10,7 @@ import { KERNEL } from "./popcorn.ts";
 import { LAZY_FLY } from "./swatter.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
+import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "./waspqueen.ts";
 import { CENTIPEDE, CENTIPEDE_SEGMENT } from "./centipede.ts";
 import { EGG_CLUSTER, FRUIT_FLY, GREENBOTTLE, HOUSEFLY } from "./flies.ts";
 import { HARVESTMAN, HARVESTMAN_FOOT } from "./harvestman.ts";
@@ -92,6 +93,9 @@ export const ENEMY_KINDS = [
   "flylord",
   "courtier",
   "pupa",
+  "waspqueen",
+  "paperwall",
+  "waspguard",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2789,6 +2793,9 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   flylord: FLYLORD,
   courtier: COURTIER,
   pupa: PUPA,
+  waspqueen: WASP_QUEEN,
+  paperwall: PAPER_WALL,
+  waspguard: WASP_GUARD,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,

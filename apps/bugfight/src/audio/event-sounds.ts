@@ -170,6 +170,20 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "stag-charge": "beetleRam",
   "stag-land": "leapLand",
   "stag-plate": "plateBreak",
+  // The wasp queen: all her sounds are of other insects until she has her own.
+  "wasp-queen-cut": "leafCut",
+  "wasp-queen-emerge": "cutterEmerge",
+  "wasp-queen-salute": "cutterWhet",
+  "wasp-queen-guard": "laneWarn",
+  "wasp-queen-lunge": "bulletDash",
+  "wasp-queen-feint": "bossSwing",
+  "wasp-queen-volley": "bladeThrow",
+  "wasp-queen-parry": "jawOpen",
+  "wasp-queen-riposte": "beamGlance",
+  "wasp-queen-call": "waspsAngry",
+  "wasp-queen-build": "bladeTorn",
+  "wasp-queen-cell": "deathPuffball",
+  "wasp-queen-thrust": "hornetHunt",
   // The giant centipede: some smaller sounds are of other bosses.
   "centipede-uncurl": "spiderScuttle",
   "centipede-run": "centipedeRun",
@@ -262,6 +276,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   // The pupa of a fly is a hard barrel.
   pupa: "shell",
   stagbranch: "earth",
+  waspguard: "wasp",
+  paperwall: "paper",
   caterpillar: "soft",
   peacock: "soft",
   processionary: "soft",
@@ -374,6 +390,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   lazyfly: "deathLazyfly",
   // A piece of bark that the stag beetle threw breaks.
   stagbranch: "branchBreak",
+  // A hexagon of a wall of the wasp queen tears.
+  paperwall: "hitPaper",
   // A big seed cracks as the grain in the jaws of the seed cracker.
   bigseed: "seedCrack",
   // A leaf blade of the giant leafcutter tears.
@@ -388,6 +406,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   giantcutter: "cutterDeath",
   bulletant: "bulletDeath",
   stagbeetle: "stagDeath",
+  waspqueen: "cutterDeath",
   centipede: "centipedeDeath",
   harvestman: "harvestmanDeath",
   flylord: "flylordDeath",
@@ -404,6 +423,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   harvestman: "harvestmanRoar",
   flylord: "flylordRoar",
   stagbeetle: "stagRoar",
+  waspqueen: "queenRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -417,6 +437,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   harvestman: "harvestmanRage",
   flylord: "flylordRage",
   stagbeetle: "stagRage",
+  waspqueen: "queenRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
