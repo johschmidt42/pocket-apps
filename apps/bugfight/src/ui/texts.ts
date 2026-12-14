@@ -2555,7 +2555,7 @@ const ENGLISH = {
   /** The pollen that Seven has, at the jar of the workshop. */
   pollenOwned: (pollen: number) => `Your pollen: ${String(pollen)}`,
   /** The map after the last level. */
-  campaignDone: "Chapter 4 complete! Chapter 5 comes soon.",
+  campaignDone: "Chapter 5 complete! Chapter 6 comes soon.",
   /** The end of a won level of the campaign. */
   levelWon: "Level cleared!",
   /** The title after the last level of a part in one journey. */
@@ -5070,7 +5070,7 @@ const GERMAN: Texts = {
   levelLabel: (number, name, cleared, full) =>
     `Level ${String(number)}: ${name}${full ? " (geschafft, alle Pollen)" : cleared ? " (geschafft)" : ""}`,
   pollenOwned: (pollen) => `Deine Pollen: ${String(pollen)}`,
-  campaignDone: "Kapitel 4 geschafft! Kapitel 5 kommt bald.",
+  campaignDone: "Kapitel 5 geschafft! Kapitel 6 kommt bald.",
   levelWon: "Level geschafft!",
   partCleared: {
     tutorial: "Tutorial geschafft!",
