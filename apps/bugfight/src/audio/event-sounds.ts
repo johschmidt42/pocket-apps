@@ -41,7 +41,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "silk-torn": "silkTorn",
   "enemy-spit": "enemySpit",
   "enemy-dive": "enemyDive",
-  // The hover fly (its own sounds come later): a fast whir, a thin tick as it blinks, its string of drops.
+  // The hover fly: a fast whir, a thin tick as it blinks, its string of drops.
   "hover-dart": "hoverDart",
   "hover-warn": "hoverWarn",
   "hover-string": "hoverString",
@@ -212,7 +212,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "harvestman-squirt": "harvestmanSquirt",
   "harvestman-break": "harvestmanBreak",
   "harvestman-twitch": "harvestmanTwitch",
-  // The Lord of the Flies: all sounds are of others until he has his own.
+  // The Lord of the Flies: each moment of him has its sound; the clap of his wings is the whirl of the queen of the ants.
   "flylord-land": "flylordLand",
   "flylord-clap": "whirlStart",
   "flylord-slurp": "flylordSlurp",

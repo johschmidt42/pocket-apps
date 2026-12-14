@@ -1,4 +1,4 @@
-import { PAPER_WALL, WASP_QUEEN } from "../content/waspqueen.ts";
+import { COMB, PAPER_WALL, WASP_QUEEN } from "../content/waspqueen.ts";
 import { joinFight, OUT_OF_FIELD, setState, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -17,7 +17,7 @@ export function addPaperWalls(): void {
 export const WALL_LENGTH = 11;
 
 /** The distance of two hexagons of a wall: the rows of her comb have the same one. */
-const APART = 152.4;
+const APART = Math.sqrt(3) * COMB.size;
 
 /** The place of a hexagon in its wall along the field. */
 export function wallX(index: number): number {

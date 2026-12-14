@@ -171,6 +171,24 @@ describe("the watcher of the sounds", () => {
     expect(next()).toEqual([]);
   });
 
+  it("gives each boss its own pant, and a harlequin its fury after the death of its wing mate", () => {
+    const state = createState(1, WAVES.harlequins);
+    state.enemies.push(...createState(1, BOSS_WAVES.bulletant).enemies);
+    state.enemies.push(...createState(1, BOSS_WAVES.waspqueen).enemies);
+    state.enemies.forEach((enemy, index) => (enemy.id = index + 1));
+    const next = watching(state);
+    enemyOf(state, "bulletant").state = "panting";
+    expect(next()).toEqual(["bulletPant"]);
+    enemyOf(state, "waspqueen").state = "panting";
+    expect(next()).toEqual(["waspQueenPant"]);
+    const [calm, furious] = state.enemies.filter((enemy) => enemy.kind === "harlequin");
+    calm!.state = "signaling";
+    expect(next()).toEqual(["mosquitoWarn"]);
+    furious!.furious = true;
+    furious!.state = "signaling";
+    expect(next()).toEqual(["harlequinFurious"]);
+  });
+
   it("hears the beam glance off a rose chafer, a chain that crawls in, and a new egg sac", () => {
     const state = createState(1, WAVES.processionaries);
     state.beam = { mirror: false } as GameState["beam"];

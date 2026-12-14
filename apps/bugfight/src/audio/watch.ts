@@ -82,7 +82,7 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     entering: "bossIntro",
     aiming: "laneWarn",
     returning: "bulletDash",
-    panting: "waspQueenPant",
+    panting: "bulletPant",
     rearing: "bulletRear",
   },
   // The giant centipede: its run, its venom and its burst are events.
@@ -121,7 +121,7 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     dizzy: "cutterDizzy",
   },
   // The wasp queen: most of her moments are events.
-  waspqueen: { entering: "bossIntro", panting: "bulletPant", curling: "queenSwell" },
+  waspqueen: { entering: "bossIntro", panting: "waspQueenPant", curling: "queenSwell" },
   waspguard: { hatching: "waspGuardHatch", aiming: "mosquitoWarn" },
   antqueen: {
     entering: "bossIntro",
@@ -279,7 +279,10 @@ export function createWatcher(): (state: GameState, screen: Screen) => Heard[] {
         was === undefined ? ARRIVAL_SOUNDS[enemy.kind] : STATE_SOUNDS[enemy.kind]?.[enemy.state];
       // A processionary caterpillar that calms down after a wave of hairs does not come in again.
       const calms = was === "bristling";
-      if (sound !== undefined && was !== enemy.state && !calms) hear(sound, enemy.x);
+      // A harlequin whose wing mate died signals in fury.
+      const furious = enemy.kind === "harlequin" && enemy.furious && enemy.state === "signaling";
+      const own = furious ? "harlequinFurious" : sound;
+      if (own !== undefined && was !== enemy.state && !calms) hear(own, enemy.x);
       // A spider mother swings through the middle under her anchor: there she is fastest, and her thread whooshes.
       const side = now.sides.get(enemy.id);
       const wasSide = before.sides.get(enemy.id);

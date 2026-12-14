@@ -537,15 +537,15 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const fall = fallHurts(state);
   const jet = floodHurts(state);
   // The stag beetle: a wave in the year rings, or his antlers that snap shut.
-  const stag = ringsHurt(state) || snapHurts(state);
+  const antlers = ringsHurt(state) || snapHurts(state);
   // The giant centipede: its claws clash in its ring, or it bursts out of the leaves.
-  const claws = stag || centipedeStrikes(state);
+  const claws = centipedeStrikes(state);
   // The Lord of the Flies: his belly flop lands, or one of his blobs of cream bursts.
   const belly = flylordStrikes(state);
   // The wasp queen: a cell of her board bursts under Seven.
-  const strike = claws || belly || cellsHurt(state);
-  const swat = swatterHurts(state);
-  const others = blast || stink || fall || jet || strike || swat;
+  const cells = cellsHurt(state);
+  const bosses = antlers || claws || belly || cells;
+  const others = blast || stink || fall || jet || bosses || swatterHurts(state);
   if (drop === -1 && bodies.length === 0 && !others) return;
 
   // The drop that hit Seven is gone.

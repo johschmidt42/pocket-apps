@@ -3099,7 +3099,6 @@ export type GameState = {
   blasts: Blast[];
   /** The bursts of the egg clusters that Seven shot in the air. */
   eggBursts: EggBurst[];
-  /** The chestnut rockets and the silk bombs in their flight. */
   /** The chestnut rockets, the silk bombs and the snowberries in their flight. */
   specials: SpecialShot[];
   /** The bursts of the special shots in this tick. `step()` empties the list at the start of each tick. */

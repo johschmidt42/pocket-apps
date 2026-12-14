@@ -2067,7 +2067,7 @@ nothing dies after 31 seconds. The times have about 10 seconds of entrance in th
 (steps, sweeps and lost legs), `sim/harvestman-feet.ts` (each foot is a target), `sim/bot-harvestman.ts` (the bot),
 `models/harvestman.ts` (the body), `render/harvestman-pose.ts` (the joints of its legs, with the perspective of the tall
 things), `render/harvestman-legs-view.ts` (all legs are one shape: two draw calls), `render/harvestman-marks-view.ts` and
-`render/harvestman-effects.ts`. It has its own battle music. Its other sounds are borrowed until it has its own.
+`render/harvestman-effects.ts`. It has its own battle music. It has its own sounds too.
 
 ### The two hazards of the picnic (built on 2026-12-14)
 
@@ -2157,7 +2157,7 @@ A player who does nothing dies after about 29 s.
 `models/courtier.ts`, `models/pupa.ts`, `render/cream-cake-painter.ts`, `render/cream-cake-view.ts`,
 `render/flylord-marks-view.ts`, `render/flylord-effects.ts`. To play it: `?boss=flylord&scene=picnic`.
 
-**His sounds** borrow the sounds of others for now. His music is his own (`musicBossFly`).
+**His sounds** and his music (`musicBossFly`) are his own.
 
 ### The wasp queen, the boss of chapter 3 (2026-12-14)
 

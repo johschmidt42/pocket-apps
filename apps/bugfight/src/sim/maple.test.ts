@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TALISMAN } from "../content/talismans.ts";
+import { WAVES } from "../content/waves.ts";
 import { seedsOf } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -70,6 +71,22 @@ describe("the maple seed", () => {
     ant.hitPoints = 1;
     expect(circle(state).map(({ type }) => type)).toEqual(["enemy-died", "maple-strike"]);
     expect(state.enemies).toEqual([]);
+  });
+
+  it("hits a cuckoo wasp in its flight, but not one that is a hard ball", () => {
+    const state = withMaple();
+    const wasp = createState(1, WAVES.cuckoowasps).enemies.find(
+      ({ kind }) => kind === "cuckoowasp",
+    );
+    if (wasp?.kind !== "cuckoowasp") throw new Error("No cuckoo wasp.");
+    wasp.x = state.player.x + orbit;
+    wasp.y = state.player.y;
+    state.enemies = [wasp];
+    wasp.state = "balled";
+    expect(circle(state)).toEqual([]);
+    state.player.maple = { angle: 0, restTicks: 0 };
+    wasp.state = "gliding";
+    expect(circle(state).map(({ type }) => type)).toContain("maple-strike");
   });
 
   it("does nothing without the talisman, and after the last spot of Seven", () => {

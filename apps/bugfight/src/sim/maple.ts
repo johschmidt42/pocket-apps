@@ -47,7 +47,7 @@ function hitEnemy(state: GameState, x: number, y: number, events: SimEvent[]): b
   const index = state.enemies.findIndex(
     (enemy) =>
       isReachable(enemy) &&
-      !simOf(enemy.kind).solid &&
+      simOf(enemy.kind).solid?.(enemy) !== true &&
       touch(enemy.x, enemy.y, x, y, TALISMAN.maple.radius + targetRadiusOf(enemy)),
   );
   const enemy = state.enemies[index];

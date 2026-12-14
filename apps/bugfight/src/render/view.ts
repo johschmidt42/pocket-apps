@@ -710,7 +710,6 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: null,
       dispose: eggs.dispose,
     },
-    // The shades and the tracks of the balls that the ball rollers roll.
     // The things of the bottle run.
     bottles: {
       object: bottles.object,
@@ -720,6 +719,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: bottles.reset,
       dispose: bottles.dispose,
     },
+    // The shades and the tracks of the balls that the ball rollers roll.
     rollers: {
       object: rollers.object,
       update: (state, moment) => {

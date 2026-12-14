@@ -195,14 +195,12 @@ export type EnemyLook<K extends EnemyKindName> = {
   size?: (enemy: EnemyOf<K>) => number;
   /** Optional: how clear the figure is, from 0 to 1 (see `FigureView.fade`). Without it, 1. */
   opacity?: (enemy: EnemyOf<K>) => number;
-  /**
-   * Optional: true for a kind whose flies are so many that one view draws them all at once (the fruit flies,
-   * `fruitflies-view.ts`). `enemies-view.ts` leaves them out. Its figure is only for the gallery and the setup.
-   */
-  drawnTogether?: boolean;
   /** Optional: the length of its motion "death", if it is longer than `DEATH_SECONDS` in `enemies-view.ts`. */
   deathSeconds?: number;
-  /** Optional: true for a kind that a view of its own draws in the game (the bottles of the bottle run): no figure there. */
+  /**
+   * Optional: true for a kind that a view of its own draws in the game: the bottles of the bottle run, and the fruit flies,
+   * which are too many for a figure each (`fruitflies-view.ts`). The figure is only for the gallery and the setup.
+   */
   ownView?: true;
 };
 
@@ -960,7 +958,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
     carrier: null,
     lantern: null,
-    drawnTogether: true,
+    ownView: true,
     // Only a few crumbs: many of them die at once.
     splinters: {
       ...SPLINTERS,

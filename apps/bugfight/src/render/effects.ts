@@ -1384,11 +1384,11 @@ export function createEffects(seed: number): Effects {
             break;
           // The flare of the fireflies shows the volley: no particles, so the player sees the drops. The other events
           // have no effect. The spit, the dive and the fall are for the sound: the picture shows them already.
+          case "firefly-volley":
+          case "glowworm-call":
           case "chasers-come":
           case "chaser-buzz":
           case "chaser-dash":
-          case "firefly-volley":
-          case "glowworm-call":
           case "tank-empty":
           case "drum-empty":
           case "special-empty":
