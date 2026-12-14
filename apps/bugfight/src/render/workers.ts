@@ -18,10 +18,10 @@ export type Load = "grain" | "brood" | "leaf";
 
 /**
  * Who walks on a trail: a worker ant (the ant nest, the picnic and more), a small spider (the cave, the night, the
- * autumn garden, the cellar), or a water strider (the pond). A spider and a water strider walk alone: their trail has
- * one walker.
+ * autumn garden, the cellar), a water strider (the pond), or a small wasp on its nest of paper (the picnic). All but the
+ * ants walk alone: their trail has one walker.
  */
-export type Walker = "ant" | "spider" | "strider";
+export type Walker = "ant" | "spider" | "strider" | "wasp";
 
 /**
  * How a walker moves. `null`: at a steady speed, as the ants. Else in dashes, as a spider: it runs for `run` seconds,
@@ -271,6 +271,15 @@ export const STRIDER_LOOK: LoneLook = {
   speed: { least: 140, most: 200 },
   run: { least: 0.12, most: 0.25 },
   pause: { least: 0.4, most: 1.8 },
+};
+
+/** A wasp on its nest: it walks a short way over the paper, stops and works on it, and walks on. */
+export const WASP_LOOK: LoneLook = {
+  walker: "wasp",
+  reach: { least: 70, most: 140 },
+  speed: { least: 34, most: 52 },
+  run: { least: 0.8, most: 2.2 },
+  pause: { least: 1, most: 3.5 },
 };
 
 /** A random value of the span. */
