@@ -25,8 +25,8 @@ export type AiRecipeDialogProps = {
 const MAX_PHOTOS = 3;
 
 /**
- * "Rezept mit KI lesen": the user pastes a text or adds photos of a recipe. The AI reads it, and
- * the app shows it in the form of a new recipe. The user checks it there before saving.
+ * "Rezept mit KI ausfüllen": the user pastes a text, or adds photos or a PDF file of a recipe. The AI
+ * reads it, and the app shows it in the form of a new recipe. The user checks it there before saving.
  */
 export function AiRecipeDialog({ open, knownLabels, ask, onRead, onClose }: AiRecipeDialogProps) {
   return (
@@ -38,7 +38,7 @@ export function AiRecipeDialog({ open, knownLabels, ask, onRead, onClose }: AiRe
     >
       <DialogContent
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
-        // A click outside must not lose the text or the photos by mistake. Escape and × close it.
+        // A click outside must not lose the text or the files by mistake. Escape and × close it.
         onInteractOutside={(event) => {
           event.preventDefault();
         }}
@@ -47,9 +47,9 @@ export function AiRecipeDialog({ open, knownLabels, ask, onRead, onClose }: AiRe
         {open && (
           <AiGate
             ask={ask}
-            title="Rezept mit KI lesen"
-            description="Füg den Text eines Rezepts ein, oder wähle Fotos davon. Du prüfst das Rezept, bevor die App es speichert."
-            feature="liest Rezepte aus Text oder Fotos"
+            title="Rezept mit KI ausfüllen"
+            description="Füg den Text eines Rezepts ein, oder wähle Fotos oder ein PDF davon. Du prüfst das Rezept, bevor die App es speichert."
+            feature="liest Rezepte aus Text, Fotos oder einem PDF"
           >
             {(ai) => (
               <ReadForm
@@ -103,7 +103,8 @@ function ReadForm({
       placeholder="z. B. aus einer Webseite kopiert"
       photoText="Hier sind Fotos des Rezepts."
       maxPhotos={MAX_PHOTOS}
-      data="dein Text, deine Fotos und deine Labels"
+      pdfText="Hier ist ein PDF mit dem Rezept."
+      data="dein Text, deine Fotos, dein PDF und deine Labels"
       readingText="Die KI liest das Rezept …"
       submitLabel="Rezept lesen"
       read={read}

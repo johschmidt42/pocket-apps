@@ -1,4 +1,4 @@
-// The logic of "Rezept mit KI lesen": the shape of the AI answer, the instructions for the AI and
+// The logic of "Rezept mit KI ausfüllen": the shape of the AI answer, the instructions for the AI and
 // the form that the answer gives. The dialog is in ai-recipe-dialog.tsx.
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { z } from "zod";
@@ -53,7 +53,8 @@ export function buildInstructions(knownLabels: readonly string[]): string {
       ? "The user has no labels yet."
       : `Prefer these labels of the user when they fit: ${knownLabels.join(", ")}.`;
   return [
-    "You read one cooking recipe from the text and the photos of the user, and give it back as data for a recipe app.",
+    "You read one cooking recipe from the text, the photos and the PDF file of the user, and give it back as data for a recipe app.",
+    "If the source has several recipes, take the one that the text of the user names. If the text names none, take the first one.",
     "Write everything in German. Translate a recipe in another language. Keep the words of a German source: do not rephrase them.",
     "Take only what the source says. Do not invent ingredients, steps, a time or servings.",
     `Units: use only ${UNITS.join(", ")}, or no unit. Convert units of other countries: 1 cup = 240 ml (or grams for flour, sugar and similar, if you know the weight), 1 oz = 28 g, 1 lb = 454 g, 1 fl oz = 30 ml, tbsp = EL, tsp = TL, pinch = Prise. Round to a useful amount. "Stück" only when the source says piece; else no unit, for example 2 Eier.`,

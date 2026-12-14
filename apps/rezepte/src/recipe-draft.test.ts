@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { digitsOnly, emptyDraft, fromDraft, toDraft } from "./recipe-draft.ts";
+import { digitsOnly, emptyDraft, fromDraft, isEmptyDraft, toDraft } from "./recipe-draft.ts";
 
 const EMPTY_DRAFT = { ...emptyDraft(), steps: [] };
 import type { Recipe } from "./schema.ts";
+
+describe("isEmptyDraft", () => {
+  it("is true only without any text and label", () => {
+    expect(isEmptyDraft(emptyDraft())).toBe(true);
+    expect(isEmptyDraft({ ...emptyDraft(), title: "  " })).toBe(true);
+    expect(isEmptyDraft({ ...emptyDraft(), notes: "Mit Zitrone." })).toBe(false);
+    expect(isEmptyDraft({ ...emptyDraft(), labels: ["vegan"] })).toBe(false);
+    expect(isEmptyDraft({ ...emptyDraft(), steps: [{ id: "s1", text: "Kochen." }] })).toBe(false);
+  });
+});
 
 describe("fromDraft", () => {
   it("reads all fields of the form", () => {

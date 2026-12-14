@@ -40,6 +40,15 @@ export function emptyDraft(): RecipeDraft {
   };
 }
 
+/** True if the user typed nothing into the form yet. */
+export function isEmptyDraft(draft: RecipeDraft): boolean {
+  const { labels, steps, ...texts } = draft;
+  return (
+    labels.length === 0 &&
+    [...Object.values(texts), ...steps.map((step) => step.text)].every((text) => text.trim() === "")
+  );
+}
+
 export function toDraft(recipe: Recipe): RecipeDraft {
   return {
     title: recipe.title,
