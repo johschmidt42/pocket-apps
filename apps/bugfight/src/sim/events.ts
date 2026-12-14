@@ -228,6 +228,46 @@ export type SimEvent =
   | { type: "flylord-knock"; x: number; y: number }
   /** A pupa of him hatches here. */
   | { type: "flylord-hatch"; x: number; y: number }
+  /** The head of the Master Builder comes out of its house, in its entrance. */
+  | { type: "caddis-peek"; x: number; y: number }
+  /** It puts a piece on its house here. */
+  | { type: "caddis-clack"; x: number; y: number }
+  /** A shot breaks a piece off its house here. */
+  | { type: "caddis-off"; x: number; y: number }
+  /** It turns another row of its house to Seven. */
+  | { type: "caddis-twist"; x: number; y: number }
+  /** A thread of silk pulls a piece out of the water here. */
+  | { type: "caddis-thread"; x: number; y: number }
+  /** It throws a skipping stone. */
+  | { type: "caddis-throw"; x: number; y: number }
+  /** A skipping stone lands on the water here. */
+  | { type: "caddis-skip"; x: number; y: number }
+  /** It rolls off as a log. */
+  | { type: "caddis-roll"; x: number; y: number }
+  /** Its house knocks against the edge of the field. */
+  | { type: "caddis-knock"; x: number; y: number }
+  /** It spins a net across the field. */
+  | { type: "caddis-net"; x: number; y: number }
+  /** It throws its button, or its bottle cap: it comes back. */
+  | { type: "caddis-disc"; x: number; y: number }
+  /** It flicks its marble. */
+  | { type: "caddis-marble"; x: number; y: number }
+  /** The marble bounces off an edge of the field. */
+  | { type: "caddis-bounce"; x: number; y: number }
+  /** It lays a row of sticks across the brook. */
+  | { type: "caddis-sticks"; x: number; y: number }
+  /** Its house bursts (phase 3). */
+  | { type: "caddis-burst"; x: number; y: number }
+  /** Without its house, it darts off. */
+  | { type: "caddis-dart"; x: number; y: number }
+  /** It kicks up a fan of gravel. */
+  | { type: "caddis-kick"; x: number; y: number }
+  /** It puts on a bottle cap or a snail shell. */
+  | { type: "caddis-hat"; x: number; y: number }
+  /** The fire knocks its bottle cap off. */
+  | { type: "caddis-plonk"; x: number; y: number }
+  /** It spins off as a top. */
+  | { type: "caddis-whirl"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */

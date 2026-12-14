@@ -29,6 +29,13 @@ import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { HARVESTMAN, type HarvestmanFootGroup, type HarvestmanGroup } from "./harvestman.ts";
 import { FLYLORD, type CourtierGroup, type FlylordGroup, type PupaGroup } from "./flylord.ts";
+import {
+  CADDIS,
+  type CaddisGroup,
+  type CaddisNetGroup,
+  type CaddisPartGroup,
+  type CaddisThingGroup,
+} from "./caddis.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
   WASP_QUEEN,
@@ -158,6 +165,11 @@ export type Wave = {
   flylord?: FlylordGroup;
   courtiers?: CourtierGroup;
   pupae?: PupaGroup;
+  /** The Master Builder: a mini boss of chapter 4 (see `content/caddis.ts`), the columns of its house, its things, its nets. */
+  caddis?: CaddisGroup;
+  caddisParts?: CaddisPartGroup;
+  caddisThings?: CaddisThingGroup;
+  caddisNets?: CaddisNetGroup;
   /** The wasp queen: the boss of chapter 3 (see `content/waspqueen.ts`), her walls of paper and her guard. */
   waspQueen?: WaspQueenGroup;
   paperWalls?: PaperWallGroup;
@@ -261,6 +273,10 @@ export const GROUP_OF = {
   flylord: "flylord",
   courtier: "courtiers",
   pupa: "pupae",
+  caddis: "caddis",
+  caddispart: "caddisParts",
+  caddisthing: "caddisThings",
+  caddisnet: "caddisNets",
   waspqueen: "waspQueen",
   paperwall: "paperWalls",
   waspguard: "waspGuards",
@@ -698,6 +714,7 @@ export const BOSS_CHOICES = [
   "stagbeetle",
   "flylord",
   "waspqueen",
+  "caddis",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -725,6 +742,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   stagbeetle: ["stagbeetle"],
   flylord: ["flylord"],
   waspqueen: ["waspqueen"],
+  caddis: ["caddis"],
 };
 
 /** The wave of each boss fight. */
@@ -757,6 +775,13 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   flylord: { flylord: { top: 205 }, courtiers: { count: 0 }, pupae: { count: 0 } },
   // Her walls of paper come only when she builds them, and her guard only when she calls it.
   waspqueen: { waspQueen: { top: 205 }, paperWalls: { count: 0 }, waspGuards: { count: 0 } },
+  // The columns of its house come with it. Its things and its nets come only in the fight.
+  caddis: {
+    caddis: { top: 190 },
+    caddisParts: { count: CADDIS.house.columns },
+    caddisThings: { count: 0 },
+    caddisNets: { count: 0 },
+  },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -773,4 +798,5 @@ export const BOSS_INFO: {
   stagbeetle: STAG_BEETLE,
   flylord: FLYLORD,
   waspqueen: WASP_QUEEN,
+  caddis: CADDIS,
 };
