@@ -46,6 +46,8 @@ export function createCreamCakeView(): CreamCakeView {
   } | null = null;
   /** The last stage of this game. The dead boss is not in the field any more: the cake stays as it is. */
   let stage: CakeStage = 0;
+  /** The stages that the graphics card has already. A picture goes to the card when it shows the first time: that takes time. */
+  let sent = 0;
 
   const paint = () => {
     const { width, height, units } = CAKE_PICTURE;
@@ -60,6 +62,7 @@ export function createCreamCakeView(): CreamCakeView {
         depthWrite: false,
       });
       const mesh = new Mesh(plane, material);
+      mesh.position.z = -each * 0.1;
       object.add(mesh);
       return { texture, material, mesh };
     });
@@ -71,15 +74,17 @@ export function createCreamCakeView(): CreamCakeView {
     update(state, arrival) {
       // The waiting boss of a new game behind the map of the campaign brings no cake.
       const boss = flylordOf(state);
-      object.visible =
-        state.wave.flylord !== undefined && (boss?.state !== "waiting");
+      object.visible = state.wave.flylord !== undefined && boss?.state !== "waiting";
       if (!object.visible) return;
       picture ??= paint();
       stage = stageOf(state) ?? stage;
       object.position.y = FLYLORD.cake.y + arrival;
+      // While the cake comes into the field, each next picture shows for one frame under the whole cake. Then no frame of
+      // the fight waits for it.
       picture.stages.forEach(({ mesh }, index) => {
-        mesh.visible = index === stage;
+        mesh.visible = index === stage || index === sent;
       });
+      if (sent < STAGES.length) sent += 1;
     },
     reset() {
       stage = 0;

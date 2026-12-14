@@ -1826,6 +1826,81 @@ With the first 1900 hit points, the double barrel ended the fight at the start o
 
 **Its sounds** are its own (`sound-library/README.md`): its two cries, its run, its claws, its burst out of the leaves, its scratching under the leaves and its death. Its venom and its breaking plates borrow the sounds of others.
 
+### The Lord of the Flies, the first mini boss of chapter 3 (2026-12-14)
+
+**The animal.** A fly tastes with its feet. It spits on its food to make it soft, then it sucks it up with a mouth like a
+sponge. To land on a ceiling, it turns over in the flight. Its maggot turns into a fly in its own old skin: a hard, brown
+barrel (the pupa). A blow fly smells food from more than a kilometer away. All moves of the boss come from this.
+
+**The idea of the fight.** He eats himself fat, and the player shoots him thin. His fat (`fat`, 0 to 1) is the center of
+the fight. The player sees it, because the body of the boss grows and shrinks:
+
+- **Fat**, he is large and slow. His fat is a cushion: he takes only 62 % of the damage. He uses his heavy attacks. The belly flop and the roll end in a weak moment.
+- **Thin**, he is small, fast and nervous. He takes 95 % of the damage. He uses his fast attacks.
+- 760 hit points of damage shoot all fat off him. Then he is thin until his next meal.
+
+**The figure** (`models/flylord.ts`). Seen from above: a dark blue body with light stripes, two large red eyes with steep
+brows, a sponge mouth, a crown of biscuit with cherries, and a collar of cake paper. The cream is on his belly and his
+feet. He loses his crown at phase 2 and his collar at phase 3.
+
+**Its place.** The giant cream cake (`render/cream-cake-view.ts`) lies at the top of the field, on a blue plate. In each
+cry of rage he sucks in a large piece of it, and the plate shows. The cake belongs to the boss, not to the scene. Thus
+the fight works in each place. It belongs on the picnic.
+
+**His entrance.** The player sees the cake with a black heap on it. The heap rubs its front legs. Then he turns round, sees
+Seven, flies up and cries out. The entrance lasts about 10 seconds. In a new try it is short.
+
+**His attacks.** An attack never comes two times in a row.
+
+| Attack      | Body | Warning                                                                          | Danger                                                                                      | The way out                                                             |
+| ----------- | ---- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Belly flop  | fat  | He crouches. A ring closes around Seven. It is fixed for the last 0.4 s.         | He lands in the circle (158 units), and 14 drops fly to all sides. In phase 3: three jumps. | Leave the circle. He then lies flat for 1.7 s: the weak moment.         |
+| Roll        | fat  | For 1.15 s, a dark lane with pink dots shows the whole way.                      | He rolls from wall to wall. 5 drops fly off each wall.                                      | Fly out of the lane. At the end he is dizzy for 1.9 s: the weak moment. |
+| Cream blobs | fat  | A ring shows where each blob lands, 1.45 s before.                               | 4 to 6 blobs fly in high arcs. Each one bursts into 6 drops. The first one flies to Seven.  | Leave the rings.                                                        |
+| Dash        | thin | For 0.95 s, a dotted zigzag shows his way, as a child draws the flight of a fly. | He darts along it. The first line goes through the place of Seven.                          | Leave the line. The dots come in his order.                             |
+| Aimed spits | thin | He jerks to a new place and looks at Seven for 0.42 s.                           | 4 to 6 fast drops, one from each place. In phase 3: two at a time.                          | Keep in motion.                                                         |
+| Pupae       | thin | He knocks on the cake.                                                           | 2 or 3 brown pupae roll over the field. After 4.2 s, two flies hatch out of each one.       | Break them before they hatch. They tremble for the last second.         |
+
+**His meal.** After three attacks he turns over in the flight and lands on his cake. He eats for about 3.5 s and gets
+fat. His courtiers (2 to 4 small flies in paper collars) come out of the cake. They fly around him and catch shots. Then
+one after the other blinks and darts at Seven. The player can spoil the meal: 1.9 s of fire on him make him choke. His
+cheeks get thick and green to show it. Then he throws up all the cream, and he is thin and open for 2.5 s. Only the time
+of the fire counts, not the weapon. Thus the choke works with each upgrade. If nobody spoils the meal, he burps.
+
+**His phases** (at 2/3 and 1/3 of his hit points, each with his cry of rage: he is fat again):
+
+1. Fat: belly flop, blobs. Thin: spits, dash.
+2. Fat: roll, blobs, belly flop. Thin: pupae, spits, dash.
+3. Fat: three belly flops, roll (three walls), blobs. Thin: dash, spits, pupae. A sure help drop comes at the start.
+
+**His death.** He swells up as a balloon and bursts. Cream rains down on the field. The ruin of the cake stays. Only the
+boss gives pollen: the courtiers and the pupae give none.
+
+**Numbers** (`content/flylord.ts`): 2500 hit points. He takes 150 % of the damage in a weak moment.
+
+**Rules that came out of the tests.**
+
+- The first attack of each phase is a new one. Else a strong weapon ends the phase before the player sees it.
+- The cream of the cake is a dull, warm gray. Thus the pink drops stay clear on it. The cream that only shows has no pink.
+- The three pictures of the cake go to the graphics card while the cake comes into the field. Before, the first cry of rage had one frame of 96 ms.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 4, 7 spots, the seed core "pierce", about 10 s of the time are the entrance):
+
+| Barrel | Won    | Time       | Spots left        |
+| ------ | ------ | ---------- | ----------------- |
+| single | 8 of 8 | 83 to 98 s | 4 to 6 (avg. 4.5) |
+| double | 8 of 8 | 67 to 73 s | 3 to 6 (avg. 4.8) |
+| long   | 8 of 8 | 64 to 75 s | 2 to 6 (avg. 4.6) |
+
+A player who does nothing dies after about 29 s.
+
+**Files.** `content/flylord.ts` (numbers), `sim/flylord.ts` (moves), `sim/flylord-ways.ts` (roll and dash),
+`sim/cream-globs.ts`, `sim/courtiers.ts`, `sim/pupae.ts`, `sim/bot-flylord.ts`, `models/flylord.ts`, `models/fly-parts.ts`,
+`models/courtier.ts`, `models/pupa.ts`, `render/cream-cake-painter.ts`, `render/cream-cake-view.ts`,
+`render/flylord-marks-view.ts`, `render/flylord-effects.ts`. To play it: `?boss=flylord&scene=picnic`.
+
+**His sounds** borrow the sounds of others for now. His music is his own (`musicBossFly`).
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:

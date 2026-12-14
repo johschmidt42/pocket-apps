@@ -69,7 +69,7 @@ export const FLYLORD = {
   fatRadius: 106,
   /** His head reaches out of the circle: its middle is this far in front of him. */
   head: { reach: 62, perFat: 18, radius: 40 },
-  hitPoints: 2800,
+  hitPoints: 2500,
   entrySeconds: ARRIVAL.seconds,
   /**
    * He sits on his cake, his back to Seven, and eats. He rubs his front legs. Then he sees Seven, turns round, takes off
@@ -125,7 +125,7 @@ export const FLYLORD = {
       courtiers: 2,
       flops: 1,
       walls: 2,
-      globs: 3,
+      globs: 4,
       corners: 3,
       shots: 4,
       pupae: 0,
@@ -140,7 +140,7 @@ export const FLYLORD = {
       courtiers: 3,
       flops: 1,
       walls: 2,
-      globs: 4,
+      globs: 5,
       corners: 4,
       shots: 5,
       pupae: 2,
@@ -155,7 +155,7 @@ export const FLYLORD = {
       courtiers: 4,
       flops: 3,
       walls: 3,
-      globs: 5,
+      globs: 6,
       corners: 6,
       shots: 6,
       pupae: 3,
@@ -170,7 +170,7 @@ export const FLYLORD = {
    */
   meal: {
     landSeconds: 0.85,
-    crumbSeconds: 0.62,
+    crumbSeconds: 0.5,
     crumbSpeed: 215,
     crumbRadius: 13,
     crumbSpread: 0.75,
@@ -249,7 +249,7 @@ export const FLYLORD = {
    */
   spit: {
     aimSeconds: 0.42,
-    speed: 440,
+    speed: 490,
     radius: 13,
     fan: { 1: 1, 2: 1, 3: 2 } satisfies Record<MiniBossPhase, number>,
     apart: 0.3,
@@ -270,7 +270,7 @@ export const CREAM_GLOB = {
   radius: 24,
   reach: 72,
   drops: 6,
-  dropSpeed: 215,
+  dropSpeed: 245,
   dropRadius: 11,
 };
 
