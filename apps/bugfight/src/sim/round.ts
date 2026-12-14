@@ -1,3 +1,4 @@
+import { isHeadless } from "./cockroaches.ts";
 import { hazardOf } from "./hazards.ts";
 import { isLessonOver, lessonPart } from "./lesson.ts";
 import { createEnemies } from "./enemies.ts";
@@ -42,8 +43,10 @@ export function roundProgress(state: GameState): number {
   const hazard = hazardOf(state);
   if (hazard !== null) return (number - 1 + hazard.part(state)) / count;
   if (breakTicks > 0) return number / count;
-  // The big clods of a crumbling roof come and go: they do not count.
-  const living = state.enemies.filter((enemy) => enemy.kind !== "clod").length;
+  // The big clods of a crumbling roof come and go: they do not count. A cockroach without its head is beaten.
+  const living = state.enemies.filter(
+    (enemy) => enemy.kind !== "clod" && !isHeadless(enemy),
+  ).length;
   const dead = startCount === 0 ? 0 : Math.min(Math.max(1 - living / startCount, 0), 1);
   return (number - 1 + dead) / count;
 }

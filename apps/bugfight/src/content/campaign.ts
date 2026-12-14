@@ -34,10 +34,12 @@ import type { SceneForm, SceneName } from "./scenes.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
 import {
   BOSS_WAVES,
+  withCrawlers,
   withMoves,
   type BossChoice,
   type EnemyChoice,
   type Wave,
+  type CrawlerMoves,
   type WaveMoves,
 } from "./waves.ts";
 import type { PrimaryWeapon } from "./weapons.ts";
@@ -317,6 +319,8 @@ export type CampaignLevel = {
        * same motion or the same way in. In a mixed wave, a kind can have its own way in (`own`, 2026-12-12).
        */
       moves?: (WaveMoves | null)[];
+      /** Optional. The way in of the runners on the floor of each wave (null: "mixed"): `content/crawlers.ts`. */
+      crawlers?: (CrawlerMoves | null)[];
       /** Optional. True if the roof crumbles in each wave: big clods and crumbs fall (`ROOF.waves`). */
       roof?: boolean;
     }
@@ -1890,7 +1894,8 @@ function plainWavesOf(level: CampaignLevel): Wave[] {
     case "waves":
       return choiceWaves(level.waves, level.amount).map((wave, index) => {
         const moves = movesOfWave(level, index);
-        const moved = moves === null ? wave : withMoves(wave, moves);
+        const ran = withCrawlers(wave, level.crawlers?.[index] ?? {});
+        const moved = moves === null ? ran : withMoves(ran, moves);
         if (level.form === "brook" && moved.waterscorpions !== undefined)
           return { ...moved, waterscorpions: { ...moved.waterscorpions, flow: BROOK_FLOW } };
         return level.roof === true ? { ...moved, cavein: ROOF.waves } : moved;

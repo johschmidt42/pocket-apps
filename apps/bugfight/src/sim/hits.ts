@@ -14,6 +14,7 @@ import {
   WAVE_BREAK_SECONDS,
 } from "../content/tuning.ts";
 import { BURNING_GLASS, DANDELION, lensOf, ofStep, SEED_SHOOTER } from "../content/weapons.ts";
+import { isHeadless } from "./cockroaches.ts";
 import { isWrapped } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { isLootless, isReachable, isUnderWater, simOf, type HitBy } from "./enemy-kinds.ts";
@@ -436,8 +437,10 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
       ? state.enemies.filter((enemy) => !round.staying.includes(enemy.kind))
       : state.enemies;
   // A ball without its beetles rolls out by itself: it does not hold the end of the level of the ball rollers. The
-  // bottles on the table are no enemies.
-  const fighting = holding.filter(({ kind }) => kind !== "rollball" && kind !== "bottle");
+  // bottles on the table are no enemies. A cockroach without its head is beaten: it falls over soon.
+  const fighting = holding.filter(
+    (enemy) => enemy.kind !== "rollball" && enemy.kind !== "bottle" && !isHeadless(enemy),
+  );
   if (fighting.length > 0 || state.over !== null || round.breakTicks > 0) return;
   // A lesson waits for its steps: its waves come after them.
   if (isLessonRunning(state)) return;
@@ -445,7 +448,9 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   if (hazardOf(state)?.running(state) === true) return;
   if (round.next.length > 0) {
     round.breakTicks = ticksOf(
-      state.enemies.length > 0 ? STAYING_BREAK_SECONDS : WAVE_BREAK_SECONDS,
+      state.enemies.some((enemy) => !isHeadless(enemy))
+        ? STAYING_BREAK_SECONDS
+        : WAVE_BREAK_SECONDS,
     );
     events.push({ type: "wave-done", number: round.number });
     return;

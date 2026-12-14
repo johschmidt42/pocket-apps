@@ -130,6 +130,7 @@ import {
   moveHarlequin,
   startHarlequinAttacks,
 } from "./harlequins.ts";
+import { COCKROACH } from "../content/crawlers.ts";
 import { CUCKOO_WASP } from "../content/cuckoowasps.ts";
 import { addHornets, firstHornetAttack, moveHornet, startHornetAttacks } from "./hornets.ts";
 import {
@@ -246,6 +247,26 @@ import {
 } from "./puffballs.ts";
 import { FRUIT_FLY } from "../content/flies.ts";
 import { STRIDER } from "../content/swimmers.ts";
+import {
+  addCockroaches,
+  endRun,
+  firstCockroachAttack,
+  isHeadless,
+  isRunOver,
+  moveCockroach,
+  popHead,
+  roachDamage,
+  roachLine,
+  startCockroachAttacks,
+} from "./cockroaches.ts";
+import {
+  addWoodlice,
+  firstWoodlouseAttack,
+  moveWoodlouse,
+  pushWoodlouse,
+  startWoodlouseAttacks,
+  woodlouseLine,
+} from "./woodlice.ts";
 import {
   addDamselflies,
   damselflyDamage,
@@ -1225,6 +1246,33 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
       strikeWarning(scorpion) > 0 || strikePart(scorpion) > 0 ? WATER_SCORPION.reach + 45 : null,
     // The bot does not shoot down the field: it waits until a leaf comes back.
     botIgnores: (scorpion) => isAsleep(scorpion) && (scorpion.y < -110 || scorpion.y > 440),
+    botWeapon: () => "own",
+  },
+  // The woodlice (see `woodlice.ts`): a hit rolls them up. What their balls do to the others is in `woodlouse-balls.ts`.
+  woodlouse: {
+    ...PLAIN,
+    add: addWoodlice,
+    move: moveWoodlouse,
+    startAttacks: startWoodlouseAttacks,
+    push: pushWoodlouse,
+    inLine: woodlouseLine,
+    botWeapon: () => "own",
+  },
+  // The cockroaches (see `cockroaches.ts`): at their end, the head pops off, and the body runs on for a moment.
+  cockroach: {
+    ...PLAIN,
+    add: addCockroaches,
+    move: moveCockroach,
+    startAttacks: startCockroachAttacks,
+    damage: (roach, _by, damage) => roachDamage(roach, damage),
+    shell: (roach, damage, events, state) => popHead(state, roach, damage, events),
+    onDeath: endRun,
+    fuseOver: isRunOver,
+    harmless: (roach) => roach.state === "squeezing",
+    inLine: roachLine,
+    // The body without a head is beaten already: the bot only keeps away from it.
+    botIgnores: isHeadless,
+    botKeep: (roach) => (isHeadless(roach) ? COCKROACH.radius + 70 : null),
     botWeapon: () => "own",
   },
   // The whirligig beetles in their whirls (see `whirligigs.ts`). The whirls move in `startAttacks` (see `whirls.ts`).
@@ -2296,6 +2344,8 @@ export function isReachable(enemy: Enemy): boolean {
  */
 export function isLootless(enemy: Enemy): boolean {
   if (enemy.kind === "fruitfly") return !enemy.loaded;
+  // A cockroach drops its loot when its head pops off.
+  if (isHeadless(enemy)) return true;
   return simOf(enemy.kind).lootless || (enemy.kind === "firefly" && enemy.called);
 }
 
@@ -2329,6 +2379,8 @@ export function firstAttacks(): Attacks {
     strider: firstConcert(),
     damselfly: firstWheel(),
     mayfly: firstMayflies(),
+    woodlouse: firstWoodlouseAttack(),
+    cockroach: firstCockroachAttack(),
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),
     raindrop: firstLightning(),
