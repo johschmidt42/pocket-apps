@@ -318,42 +318,61 @@ export function paintDewThread(
   }
 }
 
-/** Foam on the water around a center: a soft pale veil with many tiny bubbles in it, dense in the middle of the patch. */
+/**
+ * Foam on the water around a center: clots of many tiny bubbles in a soft pale veil. The clots lie at random places, and
+ * each is dense in its middle: thus the patch has no clean edge. `bend` curves a long streak.
+ */
 export function paintFoam(
   context: Context,
   random: Random,
   reach: Point,
   count: number,
   tone: Tone,
+  bend = 0,
 ): void {
   const least = Math.min(reach.x, reach.y);
-  const spot = () => {
+  const clots = Array.from({ length: 9 }, () => {
     const angle = random() * FULL;
-    const far = Math.sqrt(random() * random());
-    return { x: Math.cos(angle) * reach.x * far, y: Math.sin(angle) * reach.y * far };
-  };
-  for (let veil = 0; veil < 9; veil++) {
-    const center = spot();
-    const size = least * between(random, 0.35, 0.95);
-    const shape = blob(random, center, size, 0.4, 9, 1, 0);
-    fill(context, toneColor(tone, 0, 0.07), () => {
-      traceBlob(
-        context,
-        shape.map(({ x, y }) => ({ x: center.x + ((x - center.x) * reach.x) / least, y })),
-        0,
-      );
-    });
+    const far = 0.8 * Math.sqrt(random());
+    const part = Math.cos(angle) * far;
+    return {
+      x: part * reach.x,
+      y: Math.sin(angle) * far * reach.y + bend * Math.sin(part * 2.6),
+      wide: (0.14 + 0.2 * random()) * Math.min(reach.x, least * 4),
+      high: (0.16 + 0.3 * random()) * Math.min(reach.y, least * 4),
+    };
+  });
+  // Around 0 and dense there: the sum of three random numbers.
+  const soft = () => (random() + random() + random() - 1.5) * 1.5;
+  for (const { x, y, wide, high } of clots) {
+    const size = Math.min(wide, high) * 1.7;
+    const shape = blob(random, { x: 0, y: 0 }, size, 0.4, 9, 1, 0);
+    for (const [grow, alpha] of [
+      [1.3, 0.05],
+      [0.8, 0.07],
+    ] as const) {
+      fill(context, toneColor(tone, 0, alpha), () => {
+        const at = (point: Point) => ({
+          x: x + (point.x * grow * wide) / Math.min(wide, high),
+          y: y + (point.y * grow * high) / Math.min(wide, high),
+        });
+        traceBlob(context, shape.map(at), 0);
+      });
+    }
   }
   const unit = Math.min(Math.sqrt(least / 14), 1.5);
   for (const [color, size, part] of [
-    [toneColor(tone, -8, 0.3), 2.7, 1],
-    [toneColor(tone, 4, 0.42), 1.5, 1.5],
-    [toneColor(tone, 12, 0.6), 0.9, 1.5],
+    [toneColor(tone, -8, 0.2), 2.7, 1],
+    [toneColor(tone, 2, 0.28), 1.6, 1.4],
+    [toneColor(tone, 10, 0.42), 0.9, 1.4],
   ] as const) {
     fill(context, color, () => {
       for (let index = 0; index < count * part; index++) {
+        const clot = clots[index % clots.length];
+        if (clot === undefined) return;
+        const at = { x: clot.x + soft() * clot.wide, y: clot.y + soft() * clot.high };
         const far = size * unit * between(random, 0.5, 1.3);
-        traceOval(context, spot(), far, far * 0.85, 0, 0);
+        traceOval(context, at, far, far * 0.85, 0, 0);
       }
     });
   }

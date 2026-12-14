@@ -151,12 +151,11 @@ export function paintWaterLily(
       const base = away(ORIGIN, angle, radius * 0.06);
       const petal = (width: number, part: number) =>
         blade(base, angle, size * part, radius * 0.08, radius * width, 0);
-      return { angle, whole: petal(wide, 1), shine: petal(wide * 0.34, 0.86) };
+      return { whole: petal(wide, 1), shine: petal(wide * 0.34, 0.86) };
     });
     // Each ring throws a little shade on the ring under it.
     fill(context, hsl(look.outer.hue, 30, 12, 0.3), () => {
-      for (const { angle, whole } of petals) {
-        angle;
+      for (const { whole } of petals) {
         traceBlade(context, whole, radius * 0.045);
       }
     });

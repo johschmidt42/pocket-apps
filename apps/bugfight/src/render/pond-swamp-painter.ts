@@ -23,6 +23,7 @@ import {
   soften,
   softGround,
   stroke,
+  traceBlob,
   traceLine,
   traceOval,
   WIDTH,
@@ -32,6 +33,7 @@ import {
 import {
   away,
   between,
+  blob,
   hsl,
   pick,
   toneColor,
@@ -174,7 +176,7 @@ function paintBlackWater(random: () => number): Painting {
 /** A group of small mushrooms with a cold light, around the origin: pale caps that are lightest at their rim. */
 function paintGlowCaps(context: Context, random: () => number, count: number, size: number): void {
   const caps = Array.from({ length: count }, (_, index) => ({
-    at: away({ x: 0, y: 0 }, index * 2.4, size * 0.72 * Math.sqrt(index)),
+    at: away({ x: 0, y: 0 }, index * 2.4, size * 0.95 * Math.sqrt(index)),
     radius: size * between(random, 0.45, 1) * (1 - 0.03 * index),
   })).sort((one, other) => one.at.y - other.at.y);
   for (const { at, radius } of caps) {
@@ -188,34 +190,29 @@ function paintGlowCaps(context: Context, random: () => number, count: number, si
         0,
       );
     });
-    // A thin cap that glows at its rim: its middle is dark, with a small knob.
-    fill(
-      context,
-      glow(context, at, 0, radius, [
-        toneColor(COLD, -24),
-        toneColor(COLD, -20),
-        toneColor(COLD, -9),
-        toneColor(COLD, 8),
-      ]),
-      () => {
-        traceOval(context, at, radius, radius * 0.92, 0, 0);
-      },
-    );
-    stroke(context, toneColor(COLD, -26, 0.5), radius * 0.05, () => {
-      for (let gill = 0; gill < 15; gill++) {
-        const angle = (gill / 15) * Math.PI * 2 + radius;
-        traceLine(context, [away(at, angle, radius * 0.3), away(at, angle, radius * 0.93)], 0);
+    // The cap of a bonnet: a wavy edge, fine grooves from its middle to its edge, and a dark tip.
+    const colors = [
+      toneColor(COLD, -12),
+      toneColor(COLD, 4),
+      toneColor(COLD, 0),
+      toneColor(COLD, -16),
+    ];
+    const tip = {
+      x: at.x - radius * between(random, 0, 0.2),
+      y: at.y - radius * between(random, 0, 0.24),
+    };
+    const cap = blob(random, at, radius, 0.12, 13, between(random, 0.84, 1), random());
+    fill(context, glow(context, tip, 0, radius * 1.15, colors), () => {
+      traceBlob(context, cap, 0);
+    });
+    stroke(context, toneColor(COLD, -22, 0.55), radius * 0.07, () => {
+      for (let groove = 0; groove < 13; groove++) {
+        const angle = (groove / 13) * Math.PI * 2 + radius;
+        traceLine(context, [away(tip, angle, radius * 0.34), away(at, angle, radius * 0.84)], 0);
       }
     });
-    fill(context, toneColor(COLD, -13), () => {
-      traceOval(
-        context,
-        { x: at.x - radius * 0.04, y: at.y - radius * 0.05 },
-        radius * 0.17,
-        radius * 0.15,
-        0,
-        0,
-      );
+    fill(context, toneColor(COLD, -20, 0.8), () => {
+      traceOval(context, tip, radius * 0.15, radius * 0.13, 0, 0);
     });
   }
 }
@@ -254,9 +251,9 @@ function paintSwamp(random: () => number): Painting {
   shine(sheet, 0.3, "source-atop");
   for (const { at, reach } of LAMPS) {
     for (const [far, count, size] of [
-      [0, 9, reach * 0.075],
-      [0.36, 5, reach * 0.05],
-      [0.5, 3, reach * 0.044],
+      [0, 9, reach * 0.1],
+      [0.36, 5, reach * 0.07],
+      [0.5, 3, reach * 0.06],
     ] as const) {
       const place = away(at, random() * 6.3, reach * far);
       drawTurned(sheet, random, place, 0, 80, (context, own) => {

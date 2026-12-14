@@ -111,17 +111,25 @@ function paintBed(random: () => number): Painting {
 function paintWreck(random: () => number): Painting {
   const sheet = thingsSheet();
   // Streaks of foam along the wind.
-  for (let index = 0; index < 34; index++) {
+  for (let index = 0; index < 30; index++) {
     const at = { x: random() * WIDTH, y: random() * FORM_TILE };
-    const long = between(random, 70, 260);
+    const long = between(random, 40, 130);
     drawTurned(
       sheet,
       random,
       at,
-      WIND + between(random, -0.12, 0.12),
-      long * 1.1,
+      WIND + between(random, -0.35, 0.35),
+      long * 1.4,
       (context, own) => {
-        paintFoam(context, own, { x: long, y: between(own, 7, 20) }, Math.round(long * 0.5), FOAM);
+        const reach = { x: long, y: long * between(own, 0.14, 0.3) };
+        paintFoam(
+          context,
+          own,
+          reach,
+          Math.round(long * 0.9),
+          FOAM,
+          long * between(own, -0.3, 0.3),
+        );
       },
     );
   }

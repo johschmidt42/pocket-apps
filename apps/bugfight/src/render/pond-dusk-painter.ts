@@ -81,15 +81,15 @@ function paintSkyWater(random: () => number): Painting {
     ],
     (under) => {
       for (const { y, high, tones } of BANDS) {
-        for (let index = 0; index < 46; index++) {
-          const at = {
-            x: between(random, -100, WIDTH + 100),
-            y: y + (random() + random() - 1) * high * 0.72,
-          };
-          const wide = between(random, 150, 420);
+        for (let index = 0; index < 84; index++) {
+          // Far from the middle of the band, the pieces are thin: its edge frays into ripples.
+          const off = random() + random() - 1;
+          const at = { x: between(random, -100, WIDTH + 100), y: y + off * high * 1.12 };
+          const wide = between(random, 120, 400);
+          const flat = between(random, 0.1, 0.2) * (1.15 - Math.abs(off));
           const tone = tones[index % tones.length] ?? SLATE;
-          const shape = blob(random, at, wide, 0.25, 10, between(random, 0.1, 0.2), 0);
-          fill(under.context, toneColor(tone, 0, 0.42), () => {
+          const shape = blob(random, at, wide, 0.25, 10, flat, 0);
+          fill(under.context, toneColor(tone, 0, 0.34), () => {
             for (const shift of wrapShifts(at.y, wide, FORM_TILE))
               traceBlob(under.context, shape, shift);
           });
