@@ -18,6 +18,8 @@ import { roller } from "./roller.ts";
 import { rollBall } from "./rollball.ts";
 import { cattail } from "./cattail.ts";
 import { cleg } from "./cleg.ts";
+import { cricket } from "./cricket.ts";
+import { hawkmoth } from "./hawkmoth.ts";
 import { midge } from "./midge.ts";
 import { pondFrog } from "./pondfrog.ts";
 import { waternut } from "./waternut.ts";
@@ -139,6 +141,8 @@ export const FIGURES: Figure[] = [
   pondFrog,
   cattail,
   cleg,
+  cricket,
+  hawkmoth,
   carpenter,
   fireant,
   leafcutter,

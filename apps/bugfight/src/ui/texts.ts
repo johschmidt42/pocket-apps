@@ -1473,6 +1473,8 @@ const ENGLISH = {
     pondfrog: "Pond Frog",
     cattail: "Cattail",
     cleg: "Cleg",
+    cricket: "House Cricket",
+    hawkmoth: "Death's-Head Hawkmoth",
     carpenter: "Carpenter Ant",
     fireant: "Fire Ant",
     leafcutter: "Leafcutter Ant",
@@ -1627,6 +1629,10 @@ const ENGLISH = {
     cattail:
       "It stands higher than all other things on the pond, so the lightning jumps from one to the next. First it glows. Some stones break it: its fluff flies, and the lightning must take another way.",
     cleg: "A horsefly that flies without a sound. It bites most just before a thunderstorm. It turns slowly: lead it over the glowing lines, and the lightning takes it.",
+    cricket:
+      "It lives where it is warm, sings with its wings and eats each crumb. It hops to the next mousetrap and nibbles at the cheese until the trap snaps. Shoot it first, or knock it out with a flying piece of cheese: that gives more pollen.",
+    hawkmoth:
+      "One of the largest moths of Europe, with the picture of a skull on its back. It flies to light, and it squeaks. Over a candle, it beats its wings until the flame is out. Shoot it before that.",
     lazyfly:
       "A fly that ate too much cake. It sits on the food of the picnic and rubs its front legs. It does Seven no harm, and it is too slow for the fly swatter. Lead the shadow of the swatter over the flies: a squashed one gives more pollen than a shot one.",
     kernel:
@@ -2382,6 +2388,12 @@ const ENGLISH = {
     lily: "Break off the petals of the water lily!",
     frog: "Don't move while it looks!",
     storm: "Get off the glowing lines!",
+    mousetraps: "One shot, one chain!",
+    fullchain: "All of them with one shot!",
+    candles: "Keep the candles burning!",
+    draft: "A draft: shield the flames with your body!",
+    relight: "Light them all again!",
+    blaze: "All six candles burn!",
     chain: "Chain reaction!",
     catch: "Catch the bubble: a sugar rush!",
     heart: "Catch the heart!",
@@ -2415,6 +2427,12 @@ const ENGLISH = {
     lily: "Its heart is full of pollen",
     frog: "Lure its tongue through the midges",
     storm: "Lure the clegs into the lightning",
+    mousetraps: "Find the right trap: the cheese points the way",
+    fullchain: "A full chain gives a lot of pollen",
+    candles: "Shoot through a flame: the stone lights the next wick",
+    draft: "Stand between the crack and the candles",
+    relight: "Follow the flame, and shoot up through it",
+    blaze: "Each flame gives pollen",
     chain: "Each kernel of a chain gives pollen",
     heart: "It gives you all your spots back",
   } satisfies Record<LessonHint, string>,
@@ -3924,6 +3942,8 @@ const GERMAN: Texts = {
     pondfrog: "Teichfrosch",
     cattail: "Rohrkolben",
     cleg: "Regenbremse",
+    cricket: "Heimchen",
+    hawkmoth: "Totenkopfschwärmer",
     carpenter: "Rossameise",
     fireant: "Feuerameise",
     leafcutter: "Blattschneiderameise",
@@ -4078,6 +4098,10 @@ const GERMAN: Texts = {
     cattail:
       "Er ragt höher als alles andere am Teich. Darum springt der Blitz von einem zum nächsten. Vorher leuchtet er. Ein paar Steine brechen ihn: Die Flocken fliegen, und der Blitz muss einen anderen Weg nehmen.",
     cleg: "Eine Bremse, die lautlos fliegt. Kurz vor einem Gewitter sticht sie am meisten. Sie dreht nur langsam: Lock sie über die leuchtenden Linien, dann holt sie der Blitz.",
+    cricket:
+      "Es wohnt, wo es warm ist, singt mit den Flügeln und frisst jeden Krümel. Es hüpft zur nächsten Mausefalle und knabbert am Käse, bis sie zuschnappt. Schieß es vorher ab oder triff es mit einem fliegenden Stück Käse: Das gibt mehr Pollen.",
+    hawkmoth:
+      "Einer der größten Falter Europas, mit dem Bild eines Totenkopfs auf dem Rücken. Er fliegt zum Licht und quiekt. Über einer Kerze schlägt er mit den Flügeln, bis die Flamme aus ist. Schieß ihn vorher ab.",
     lazyfly:
       "Eine Fliege, die zu viel Kuchen gegessen hat. Sie sitzt auf dem Essen und reibt sich die Vorderbeine. Sie tut Seven nichts, und für die Fliegenklatsche ist sie zu langsam. Lock den Schatten der Klatsche über die Fliegen: Eine erwischte gibt mehr Pollen als eine abgeschossene.",
     kernel:
@@ -4787,6 +4811,12 @@ const GERMAN: Texts = {
     lily: "Brich der Seerose die Blätter ab!",
     frog: "Nicht bewegen, solange er schaut!",
     storm: "Weg von den leuchtenden Linien!",
+    mousetraps: "Ein Schuss, eine Kette!",
+    fullchain: "Alle mit einem Schuss!",
+    candles: "Lass die Kerzen nicht ausgehen!",
+    draft: "Es zieht: Schütz die Flammen mit deinem Körper!",
+    relight: "Zünde alle wieder an!",
+    blaze: "Alle sechs Kerzen brennen!",
     chain: "Kettenreaktion!",
   },
   lessonKeys: {
@@ -4818,6 +4848,12 @@ const GERMAN: Texts = {
     lily: "Ihr Herz ist voller Pollen",
     frog: "Lock seine Zunge durch die Mücken",
     storm: "Lock die Bremsen in den Blitz",
+    mousetraps: "Finde die richtige Falle: Der Käse zeigt den Weg",
+    fullchain: "Eine volle Kette gibt viel Pollen",
+    candles: "Schieß durch eine Flamme: Der Kern zündet den nächsten Docht an",
+    draft: "Stell dich zwischen den Riss und die Kerzen",
+    relight: "Folge der Flamme und schieß durch sie nach oben",
+    blaze: "Jede Flamme gibt Pollen",
     chain: "Jedes Korn einer Kette gibt Pollen",
     heart: "Es gibt dir alle Lebenspunkte zurück",
   },

@@ -13,7 +13,7 @@ import {
 } from "three";
 import { LAMP_KINDS, LAMPS, type LampKind } from "../content/lamps.ts";
 import { FIELD } from "../sim/field.ts";
-import { lightRadius } from "../sim/lamps.ts";
+import { darkOf, lightRadius } from "../sim/lamps.ts";
 import type { GameState, Lamp } from "../sim/state.ts";
 import { between } from "./between.ts";
 import { textureOf } from "./canvas-of.ts";
@@ -185,14 +185,15 @@ export function createDarkView(): DarkView {
       time += seconds;
       const plan = state.wave.lamps;
       cover.visible = plan !== undefined;
-      dark.value = plan?.dark ?? 0;
+      dark.value = darkOf(state);
       if (plan !== undefined) warm.value.copy(LIGHTS[plan.kind]);
       pools.forEach((pool, index) => {
         const lamp = plan === undefined ? undefined : state.lamps[index];
         const thing = things[index];
         const halo = halos[index];
-        if (thing !== undefined) thing.visible = lamp !== undefined;
-        if (halo !== undefined) halo.visible = lamp !== undefined;
+        // The candles on the wheel have their own picture (`candles-view.ts`).
+        if (thing !== undefined) thing.visible = lamp !== undefined && lamp.glow === undefined;
+        if (halo !== undefined) halo.visible = lamp !== undefined && lamp.glow !== 0;
         if (lamp === undefined || plan === undefined || thing === undefined || halo === undefined) {
           pool.set(0, 0, 0, 0);
           return;

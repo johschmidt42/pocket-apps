@@ -11,6 +11,8 @@ import { BOTTLE, CHASER } from "./bottles.ts";
 import { KERNEL } from "./popcorn.ts";
 import { MIDGE, WATER_NUT } from "./frog.ts";
 import { CATTAIL, CLEG } from "./storm.ts";
+import { HAWKMOTH } from "./candles.ts";
+import { CRICKET } from "./mousetraps.ts";
 import { LAZY_FLY } from "./swatter.ts";
 import { DANCE_MIDGE, PEARL_BODY, POND_TILE } from "./pearl.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
@@ -110,6 +112,8 @@ export const ENEMY_KINDS = [
   "waternut",
   "cattail",
   "cleg",
+  "cricket",
+  "hawkmoth",
   "seedcracker",
   "bigseed",
   "giantcutter",
@@ -2905,6 +2909,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   waternut: WATER_NUT,
   cattail: CATTAIL,
   cleg: CLEG,
+  cricket: CRICKET,
+  hawkmoth: HAWKMOTH,
 };
 
 /** The size and the hit points of a kind of enemy. */

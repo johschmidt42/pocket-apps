@@ -229,6 +229,35 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "storm-strike": "stormStrike",
   "cleg-zapped": "clegZapped",
   "storm-gust": "stormGust",
+  // The mousetraps: a trap lands, snaps, wakes up and hops, a full chain, the baits, the crickets.
+  "trap-lands": "caddisClack",
+  "trap-snap": "stagSnap",
+  "trap-chain": "pearlTone1",
+  "trap-full": "bigChain",
+  "traps-clear": "pictureCleared",
+  "traps-wake": "panRattle",
+  "trap-hops": "kernelJump",
+  "lid-turns": "louseTick",
+  "bait-breaks": "kernelSplit",
+  "jar-clink": "nutClink",
+  "cricket-chirp": "cattailGlow",
+  "cricket-nibbles": "snailBite",
+  "cricket-caught": "midgeCaught",
+  // The candles: a flame comes and goes, the moths squeak, the drafts, the drops of water, the great gust, the dark.
+  "candle-lit": "fireJump",
+  "candle-out": "kernelOut",
+  "candle-chime": "muffinSaved",
+  "candle-blaze": "lilyOpens",
+  "moths-squeak": "midgesFly",
+  "draft-warn": "dragonflyWind",
+  "draft-blows": "windGust",
+  "vault-drip": "raindropSplash",
+  "vault-drop-hit": "jellyWobble",
+  "vault-spray": "pearlBurstSmall",
+  "vault-splash": "spout",
+  "great-gust": "stormGust",
+  "dark-comes": "centipedeRoar",
+  "dark-bites": "stagSnap",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",
   "seed-slam": "seedSlam",
@@ -473,6 +502,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   waternut: "shell",
   cattail: "soft",
   cleg: "wasp",
+  cricket: "shell",
+  hawkmoth: "soft",
   wasp: "wasp",
   hornet: "wasp",
   harlequinlead: "shell",
@@ -599,6 +630,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   cattail: "deathCattail",
   midge: "deathMidge",
   cleg: "deathCleg",
+  cricket: "deathWhirligig",
+  hawkmoth: "deathFruitfly",
   lazyfly: "deathLazyfly",
   // A stone broke a plant on the pond.
   pondtile: "leafTorn",
@@ -757,6 +790,7 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "plant-broken") return toneOf(event.row);
   // The first clash is only a clack. With the second one, the chain starts to sing.
   if (event.type === "woodlouse-clack" && event.count > 1) return toneOf(event.count - 1);
+  if (event.type === "trap-chain") return toneOf(event.number - 1);
   if (event.type === "plant-hit") return PLANT_HITS[event.plant];
   if (event.type === "pearl-gift") return PEARL_GIFT_SOUNDS[event.gift];
   if (event.type === "pearl-back" && event.tray) return "pearlTray";

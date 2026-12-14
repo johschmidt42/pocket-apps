@@ -27,7 +27,11 @@ const WAYS = Array.from({ length: 16 }, (_, index) => {
 });
 
 /** The place with the lowest cost: here, or near here. Each step costs a little too. */
-function bestPlace(from: Point, steps: readonly number[], costOf: (at: Point) => number): Point {
+export function bestPlace(
+  from: Point,
+  steps: readonly number[],
+  costOf: (at: Point) => number,
+): Point {
   let best: Point = { x: from.x, y: from.y };
   let lowest = costOf(best);
   for (const step of steps) {
@@ -44,7 +48,7 @@ function bestPlace(from: Point, steps: readonly number[], costOf: (at: Point) =>
 }
 
 /** The grain that is the nearest one. */
-function nearestGrain(state: GameState): Point | undefined {
+export function nearestGrain(state: GameState): Point | undefined {
   return state.loot
     .filter((grain) => isInside(grain))
     .toSorted((one, other) => distanceOf(one, state.player) - distanceOf(other, state.player))[0];

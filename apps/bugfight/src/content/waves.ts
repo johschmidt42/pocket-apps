@@ -36,6 +36,8 @@ import type { PopcornGroup } from "./popcorn.ts";
 import type { PearlGroup } from "./pearl.ts";
 import type { FrogGroup } from "./frog.ts";
 import type { StormGroup } from "./storm.ts";
+import type { CandleGroup } from "./candles.ts";
+import type { MousetrapGroup } from "./mousetraps.ts";
 import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { HARVESTMAN, type HarvestmanFootGroup, type HarvestmanGroup } from "./harvestman.ts";
@@ -255,6 +257,10 @@ export type Wave = {
   frog?: FrogGroup;
   /** The thunderstorm over the cattails: only in its hazard level of chapter 4 (see `content/storm.ts`). */
   storm?: StormGroup;
+  /** The mousetraps: only in their hazard level of chapter 5 (see `content/mousetraps.ts`). */
+  mousetraps?: MousetrapGroup;
+  /** The candles on their wheel: only in their hazard level of chapter 5 (see `content/candles.ts`). */
+  candles?: CandleGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -335,6 +341,8 @@ export const GROUP_OF = {
   waternut: "frog",
   cattail: "storm",
   cleg: "storm",
+  cricket: "mousetraps",
+  hawkmoth: "candles",
   seedcracker: "seedCracker",
   bigseed: "bigSeeds",
   giantcutter: "giantCutter",

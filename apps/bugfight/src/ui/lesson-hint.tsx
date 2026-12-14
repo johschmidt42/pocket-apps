@@ -66,6 +66,12 @@ const KEYS: Record<Hint, ReactNode> = {
   lily: POLLEN,
   frog: POLLEN,
   storm: POLLEN,
+  mousetraps: POLLEN,
+  fullchain: POLLEN,
+  candles: POLLEN,
+  draft: <ShieldAlert aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  relight: POLLEN,
+  blaze: POLLEN,
   chain: POLLEN,
   catch: BUBBLE,
   heart: (

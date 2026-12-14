@@ -29,6 +29,8 @@ import { POPCORN, POPCORN_POLLEN } from "./popcorn.ts";
 import { PEARL } from "./pearl.ts";
 import { FROG } from "./frog.ts";
 import { STORM } from "./storm.ts";
+import { CANDLES } from "./candles.ts";
+import { MOUSETRAPS } from "./mousetraps.ts";
 import { SWATTER, SWATTER_POLLEN } from "./swatter.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
@@ -144,8 +146,10 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * `content/bottles.ts`), the fly swatter, which lasts until its last stroke breaks it (`SWATTER` in
  * `content/swatter.ts`), the popcorn, which lasts until the last kernel is gone and the fresh muffins gave their
  * pollen (`POPCORN` in `content/popcorn.ts`), the pond frog that sees only what moves (`FROG` in `content/frog.ts`),
- * the thunderstorm, which lasts until its last lightning burned the cattails (`STORM` in `content/storm.ts`), and the
- * water pearl, which lasts until its last picture is gone (`PEARL` in `content/pearl.ts`).
+ * the thunderstorm, which lasts until its last lightning burned the cattails (`STORM` in `content/storm.ts`), the
+ * water pearl, which lasts until its last picture is gone (`PEARL` in `content/pearl.ts`), the mousetraps, which last
+ * until the last picture of traps is clear (`MOUSETRAPS` in `content/mousetraps.ts`), and the candles, which last until
+ * all flames stand high after the great gust (`CANDLES` in `content/candles.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -161,6 +165,8 @@ export const HAZARDS = [
   "pearl",
   "frog",
   "storm",
+  "mousetraps",
+  "candles",
 ] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
@@ -1952,6 +1958,18 @@ const HAZARD_WAVES: Record<Exclude<Hazard, "rain">, Wave> = {
       clegs: STORM.clegs,
       gusts: STORM.gusts,
     },
+  },
+  // Both bring their own light: the bulbs beside the traps hang still, and the candles are the lamps.
+  mousetraps: { mousetraps: { pictures: MOUSETRAPS.pictures }, lamps: MOUSETRAPS.lamps },
+  candles: {
+    candles: {
+      moths: CANDLES.moths,
+      drafts: CANDLES.drafts,
+      drops: CANDLES.drops,
+      chimes: CANDLES.chimes,
+      gust: CANDLES.gust,
+    },
+    lamps: CANDLES.lamps,
   },
 };
 

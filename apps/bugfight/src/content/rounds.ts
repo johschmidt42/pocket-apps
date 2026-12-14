@@ -399,6 +399,8 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     pearl: wave.pearl,
     frog: wave.frog,
     storm: wave.storm,
+    mousetraps: wave.mousetraps,
+    candles: wave.candles,
   };
   return withoutEmpty(scaledWave);
 }

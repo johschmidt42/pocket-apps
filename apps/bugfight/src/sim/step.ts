@@ -6,6 +6,8 @@ import { moveDrops, moveEnemies } from "./enemies.ts";
 import { moveSkins } from "./mayflies.ts";
 import { woodlouseClashes } from "./woodlouse-balls.ts";
 import { lampHits, moveLamps } from "./lamps.ts";
+import { candleHits } from "./candles.ts";
+import { trapHits } from "./mousetraps.ts";
 import { moveLeaves } from "./leafcutters.ts";
 import { moveShells } from "./mortars.ts";
 import type { SimEvent } from "./events.ts";
@@ -79,6 +81,8 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   // A rocket can kill a caterpillar: its burst comes in the same tick.
   specialHits(state, events);
   lampHits(state, events);
+  trapHits(state, events);
+  candleHits(state, events);
   podHits(state, events);
   blastHits(state, events);
   // The egg clusters that Seven shot in the air burst among the flies.

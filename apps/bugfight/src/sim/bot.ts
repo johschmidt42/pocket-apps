@@ -18,6 +18,7 @@ import { fightDragonfly } from "./bot-dragonfly.ts";
 import { fightFlylord } from "./bot-flylord.ts";
 import { fightStag } from "./bot-stag.ts";
 import { createBottlePilot } from "./bot-bottles.ts";
+import { fightCellar } from "./bot-cellar.ts";
 import { fightWeather } from "./bot-weather.ts";
 import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
 import { playPearl } from "./bot-pearl.ts";
@@ -336,6 +337,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The frog and the thunderstorm of the pond: still while the frog looks, off the lines of the lightning.
     const fromWeather = fightWeather(state);
     if (fromWeather !== undefined) ({ x: wantX, y: wantY } = fromWeather);
+    // The mousetraps and the candles of the cellar: under the right trap, and under the flames.
+    const fromCellar = fightCellar(state);
+    if (fromCellar !== undefined) ({ x: wantX, y: wantY } = fromCellar);
 
     // The bottle run: along the best way between the things.
     const pilot = throughBottles(state);
@@ -355,6 +359,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       moveX: dx * part,
       moveY: dy * part,
       fire:
+        fromCellar?.fire ??
         fromPearl?.fire ??
         fromCaddis?.fire ??
         fromWaspQueen?.fire ??

@@ -1,3 +1,4 @@
+import type { TrapKind } from "../content/mousetraps.ts";
 import type { BottleThing } from "../content/bottles.ts";
 import type { Trick } from "../content/campaign.ts";
 import type { BoostKind, DropKind } from "../content/drops.ts";
@@ -710,7 +711,50 @@ export type SimEvent =
   /** A lightning (the number `strike`) took a cleg: `count` is the number of this cleg on it. */
   | { type: "cleg-zapped"; id: number; x: number; y: number; strike: number; count: number }
   /** A gust blows over the pond, to the right (1) or to the left (-1). */
-  | { type: "storm-gust"; side: 1 | -1 };
+  | { type: "storm-gust"; side: 1 | -1 }
+  /** A mousetrap or a jam jar lands on the floor. */
+  | { type: "trap-lands"; x: number; y: number }
+  /** A mousetrap snaps: its number in its chain, from 1. */
+  | { type: "trap-snap"; x: number; y: number; kind: TrapKind; number: number }
+  /** A chain that Seven started goes on: this trap is its number `number`, from 2. Each one sounds higher. */
+  | { type: "trap-chain"; x: number; y: number; number: number }
+  /** One shot cleared the whole picture of `count` traps. */
+  | { type: "trap-full"; x: number; y: number; count: number; finale: boolean }
+  /** No open trap is on the floor any more. */
+  | { type: "traps-clear" }
+  /** The traps that are left rattle; then one of them hops. */
+  | { type: "traps-wake"; x: number; y: number }
+  | { type: "trap-hops"; x: number; y: number }
+  /** The lid with a trap turns by a quarter. */
+  | { type: "lid-turns"; x: number; y: number }
+  /** A stone breaks a thrown bait. Something hits a jam jar. */
+  | { type: "bait-breaks"; x: number; y: number }
+  | { type: "jar-clink"; x: number; y: number }
+  /** Crickets come in; one nibbles at a trap; a bait knocks one out: the number in the chain. */
+  | { type: "cricket-chirp"; x: number; y: number }
+  | { type: "cricket-nibbles"; x: number; y: number }
+  | { type: "cricket-caught"; id: number; x: number; y: number; number: number }
+  /** A candle begins to burn (`number` candles burn then), or it goes out. */
+  | { type: "candle-lit"; x: number; y: number; number: number }
+  | { type: "candle-out"; x: number; y: number }
+  /** The end of a wave: the burning candles give their pollen. The end of the level: all flames stand high. */
+  | { type: "candle-chime"; x: number; y: number; count: number }
+  | { type: "candle-blaze"; x: number; y: number; count: number }
+  /** Hawkmoths fly in: they squeak. */
+  | { type: "moths-squeak"; x: number; y: number }
+  /** Dust and leaves come out of a crack: a draft comes. Then it blows. */
+  | { type: "draft-warn"; side: 1 | -1; y: number }
+  | { type: "draft-blows"; side: 1 | -1; y: number }
+  /** A drop of water falls from the vault, a stone hits it, it bursts in the air, or it lands. */
+  | { type: "vault-drip"; x: number; y: number }
+  | { type: "vault-drop-hit"; x: number; y: number }
+  | { type: "vault-spray"; x: number; y: number }
+  | { type: "vault-splash"; x: number; y: number }
+  /** The great gust puts out nearly all candles. */
+  | { type: "great-gust" }
+  /** No candle burns: the dark comes nearer, and then it bites. */
+  | { type: "dark-comes" }
+  | { type: "dark-bites"; x: number; y: number };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

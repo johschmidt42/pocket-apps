@@ -46,6 +46,9 @@ import { pondTile } from "../models/pondtile.ts";
 import { danceMidge } from "../models/dancemidge.ts";
 import { cattail } from "../models/cattail.ts";
 import { cleg } from "../models/cleg.ts";
+import { cricket, CRICKET_COLORS } from "../models/cricket.ts";
+import { hawkmoth, HAWKMOTH_COLORS } from "../models/hawkmoth.ts";
+import { cricketHop } from "../sim/crickets.ts";
 import { midge } from "../models/midge.ts";
 import { waternut } from "../models/waternut.ts";
 import { CATTAIL } from "../content/storm.ts";
@@ -3063,6 +3066,53 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       count: 13,
       colors: [new Color("#6d6a66"), new Color("#3fae5a"), new Color("#cfc7b4")],
       size: 6,
+    },
+  },
+  // A house cricket of the mousetraps: in its hop, it comes up to the camera.
+  cricket: {
+    figure: cricket,
+    motion: byState({ hopping: "hop", resting: "sit", nibbling: "nibble" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (one) => ({
+      front: { x: one.x, y: one.y, aimX: Math.cos(one.aim), aimY: Math.sin(one.aim) },
+      atOnce: false,
+    }),
+    carrier: null,
+    lantern: null,
+    deathSeconds: 0.8,
+    size: (one) => 1.12 + 0.3 * Math.sin(cricketHop(one) * Math.PI),
+    splinters: {
+      ...SPLINTERS,
+      count: 10,
+      colors: [
+        new Color(CRICKET_COLORS.straw),
+        new Color(CRICKET_COLORS.band),
+        new Color(CRICKET_COLORS.crumb),
+      ],
+      size: 6,
+    },
+  },
+  // A death's-head hawkmoth of the candles.
+  hawkmoth: {
+    figure: hawkmoth,
+    motion: byState({ flying: "fly", fanning: "fan" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    deathSeconds: 0.9,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [
+        new Color(HAWKMOTH_COLORS.wingLight),
+        new Color(HAWKMOTH_COLORS.yellow),
+        new Color(HAWKMOTH_COLORS.skull),
+      ],
+      size: 6,
+      fall: 120,
     },
   },
 };
