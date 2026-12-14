@@ -1,6 +1,7 @@
 import type { TrapKind } from "../content/mousetraps.ts";
 import { canvasOf } from "./canvas-of.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import { paintLandingMark } from "./landing-mark.ts";
 import { FULL } from "./paint-canvas.ts";
 
 /**
@@ -467,17 +468,6 @@ function paintShadow(context: Context): void {
   context.fillRect(-TRAP_HALF, -TRAP_HALF, SIDE, SIDE);
 }
 
-/** The ring of a place where something lands: painted strokes with round ends. */
-function paintRing(context: Context): void {
-  for (let part = 0; part < 7; part++) {
-    const from = (part / 7) * FULL;
-    context.beginPath();
-    context.arc(0, 0, 62 + (part % 2) * 2, from, from + 0.62);
-    stroke(context, "rgba(42,20,24,0.75)", 13);
-    stroke(context, "#ffffff", 7.5);
-  }
-}
-
 /** All pictures side by side. */
 export function paintTraps(): HTMLCanvasElement {
   const paints: ((context: Context) => void)[] = [
@@ -520,7 +510,9 @@ export function paintTraps(): HTMLCanvasElement {
     paintLid,
     paintJar,
     paintShadow,
-    paintRing,
+    (context) => {
+      paintLandingMark(context, 62, "rgba(42,20,24,0.75)");
+    },
   ];
   return canvasOf(SIDE * TRAP_FRAME_COUNT, SIDE, 1.5, (context) => {
     paints.forEach((paint, index) => {

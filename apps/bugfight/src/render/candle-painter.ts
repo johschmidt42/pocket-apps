@@ -1,6 +1,7 @@
 import { CANDLES } from "../content/candles.ts";
 import { canvasOf } from "./canvas-of.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import { paintLandingMark } from "./landing-mark.ts";
 import { FULL } from "./paint-canvas.ts";
 
 /**
@@ -240,17 +241,6 @@ function drop(context: Context): void {
   context.fill();
 }
 
-/** The ring of the place where a drop lands: painted strokes with round ends. */
-function ring(context: Context): void {
-  for (let part = 0; part < 6; part++) {
-    const from = (part / 6) * FULL;
-    context.beginPath();
-    context.arc(0, 0, 50 + (part % 2) * 2, from, from + 0.72);
-    stroke(context, "rgba(30,8,26,0.8)", 13);
-    stroke(context, "#ffffff", 7.5);
-  }
-}
-
 function shadow(context: Context): void {
   const soft = context.createRadialGradient(0, 0, 10, 0, 0, 60);
   soft.addColorStop(0, "rgba(6,4,18,0.7)");
@@ -389,7 +379,9 @@ export function paintCandles(): HTMLCanvasElement {
     }),
     smoke,
     drop,
-    ring,
+    (context) => {
+      paintLandingMark(context, 50, "rgba(30,8,26,0.8)");
+    },
     shadow,
     wind,
     (context) => {

@@ -418,6 +418,15 @@ export function candleHits(state: GameState, events: SimEvent[]): void {
       ({ x, y }) => Math.abs(x - beam.x) < radius && y > beam.fromY && y < beam.toY,
     );
     if (drop !== undefined) drop.hitPoints -= hitPoints * TICK_SECONDS * 4;
+    // The burning glass lights each wick on its line.
+    for (const candle of wheel.candles)
+      if (
+        !isLit(candle) &&
+        Math.abs(candle.x - beam.x) < radius &&
+        candle.y > beam.fromY &&
+        candle.y < beam.toY
+      )
+        light(candle, events, burning(state).length + 1);
   }
   for (const seed of state.seeds) touchFlames(state, wheel, seed, events);
   wheel.drops = wheel.drops.filter(({ hitPoints, x, y }) => {

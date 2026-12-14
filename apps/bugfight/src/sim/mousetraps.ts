@@ -29,7 +29,16 @@ export function trapSeconds(state: GameState): number {
 export function firstTrapFloor(): TrapFloor {
   return {
     ...{ picture: -1, phase: "rest", ticks: 0, left: ticksOf(1) },
-    ...{ traps: [], jars: [], chains: 0, thieves: [], wordTicks: 0, full: 0, bitten: false },
+    ...{
+      traps: [],
+      jars: [],
+      chains: 0,
+      thieves: [],
+      wordTicks: 0,
+      full: 0,
+      burst: null,
+      bitten: false,
+    },
   };
 }
 
@@ -118,6 +127,20 @@ function newChain(floor: TrapFloor, shot: boolean): TrapChain {
   return { id: floor.chains, length: 0, picture: floor.picture, traps: 0, shot };
 }
 
+/**
+ * The chain of a weapon of Seven. The stones of one burst are one shot: what they set off in the first moment of a chain
+ * belongs to it. Else a player who holds the fire key down gets no full chain.
+ */
+function shotChain(state: GameState, floor: TrapFloor): TrapChain {
+  const { burst } = floor;
+  const joins = ticksOf(MOUSETRAPS.joinSeconds);
+  if (burst?.chain.picture === floor.picture && state.tick - burst.tick <= joins)
+    return burst.chain;
+  const chain = newChain(floor, true);
+  floor.burst = { chain, tick: state.tick };
+  return chain;
+}
+
 /** The bait of a trap flies away: one thing in each of its directions. */
 function fling(state: GameState, trap: Trap): void {
   const { speed, radius } = MOUSETRAPS.thing;
@@ -161,10 +184,14 @@ function lay(state: GameState, floor: TrapFloor, { traps, jars, during }: TrapPi
     });
     state.nextId += 1;
   }
-  floor.thieves.push(...during.map((group) => waitingThieves(group)));
+  floor.thieves.push(...during.map((group) => waitingThieves(group, true)));
 }
 
-const waitingThieves = (group: CricketGroup) => ({ left: ticksOf(group.at), group });
+const waitingThieves = (group: CricketGroup, hungry: boolean) => ({
+  left: ticksOf(group.at),
+  group,
+  hungry,
+});
 
 /** The traps that can still do something: they are open, or their bait flies soon. */
 const isActive = (trap: Trap) => trap.phase !== "spent";
@@ -191,7 +218,8 @@ export function trapsPlay(
   );
   if (state.over !== null) return;
   for (const thieves of floor.thieves) thieves.left -= 1;
-  for (const { left, group } of floor.thieves) if (left <= 0) addCrickets(state, group, events);
+  for (const { left, group, hungry } of floor.thieves)
+    if (left <= 0) addCrickets(state, group, hungry, events);
   floor.thieves = floor.thieves.filter(({ left }) => left > 0);
   catchThieves(state, floor, events);
   direct(state, floor, pictures, events);
@@ -242,7 +270,7 @@ function direct(
       return;
     }
     case "set":
-      if (!busy) clear(floor, picture, events);
+      if (!busy) clear(state, picture, events);
       else if (floor.ticks * TICK_SECONDS >= (picture?.hold ?? 0)) {
         setPhase(floor, "loose");
         wake(floor, events);
@@ -250,7 +278,7 @@ function direct(
       return;
     case "loose":
       if (!busy || (!last && floor.ticks * TICK_SECONDS >= MOUSETRAPS.latest))
-        clear(floor, picture, events);
+        clear(state, picture, events);
       return;
     case "end":
       return;
@@ -258,11 +286,14 @@ function direct(
 }
 
 /** The picture is over: its jars go, the crickets come for the crumbs, and the next picture comes after a rest. */
-function clear(floor: TrapFloor, picture: TrapPicture | undefined, events: SimEvent[]): void {
+function clear(state: GameState, picture: TrapPicture | undefined, events: SimEvent[]): void {
+  const floor = state.attacks.cricket;
   setPhase(floor, "rest");
   floor.left = ticksOf(picture?.rest ?? 0);
-  floor.thieves.push(...(picture?.after ?? []).map((group) => waitingThieves(group)));
+  floor.thieves.push(...(picture?.after ?? []).map((group) => waitingThieves(group, false)));
   for (const jar of floor.jars) jar.leaving ??= 0;
+  // The thieves that are left want no trap of the next picture.
+  for (const enemy of state.enemies) if (enemy.kind === "cricket") enemy.hungry = false;
   events.push({ type: "traps-clear" });
 }
 
@@ -417,7 +448,7 @@ function stopsShot(
       distanceOf(one, shot) < radius[one.kind] + size,
   );
   if (trap !== undefined) {
-    if (isOpen(trap)) snap(state, trap, newChain(floor, true), events);
+    if (isOpen(trap)) snap(state, trap, shotChain(state, floor), events);
     return true;
   }
   if (!floor.jars.some((jar) => stands(jar) && distanceOf(jar, shot) < jarRadius + size))
@@ -438,7 +469,7 @@ function beamOnTraps(state: GameState, floor: TrapFloor, events: SimEvent[]): vo
         Math.abs(one.x - beam.x) < MOUSETRAPS.radius[one.kind] * 0.7,
     )
     .toSorted((one, other) => one.y - other.y)[0];
-  if (trap !== undefined && isOpen(trap)) snap(state, trap, newChain(floor, true), events);
+  if (trap !== undefined && isOpen(trap)) snap(state, trap, shotChain(state, floor), events);
 }
 
 /** The burst of a special weapon sets off all traps in its reach: one chain. */
@@ -450,7 +481,7 @@ function burstsOnTraps(state: GameState, floor: TrapFloor, events: SimEvent[]): 
         distanceOf(trap, burst) < LAMPS.burstReach * burst.size + MOUSETRAPS.radius[trap.kind],
     );
     if (near.length === 0) continue;
-    const chain = newChain(floor, true);
+    const chain = shotChain(state, floor);
     for (const trap of near) snap(state, trap, chain, events);
   }
 }

@@ -25,7 +25,7 @@ export type TrapKind = (typeof TRAP_KINDS)[number];
 export type TrapCell = { column: number; row: number };
 export type TrapStart = TrapCell & { kind: TrapKind; toward: Toward };
 
-/** Crickets that run in after `at` seconds of their picture (`with`), or when the floor is clear (`after`). */
+/** Crickets that run in after `at` seconds of their picture (`during`), or when the floor is clear (`after`). */
 export type CricketGroup = { at: number; side: 1 | -1; y: number; count: number };
 
 /** One picture: the traps and the jam jars on the floor, and the crickets. */
@@ -36,7 +36,7 @@ export type TrapPicture = {
   hold: number;
   /** The crickets that come while the traps lie there: they set them off. */
   during: readonly CricketGroup[];
-  /** The crickets that come for the crumbs when the floor is clear. */
+  /** The crickets that come for the crumbs when the floor is clear. They hop at Seven, and they leave the traps alone. */
   after: readonly CricketGroup[];
   /** The next picture comes so long after the floor is clear. */
   rest: number;
@@ -88,7 +88,7 @@ export const MOUSETRAPS = {
       hold: 8.5,
       during: [],
       after: [thieves(0.2, 1, 60, 3), thieves(1.8, -1, -190, 2)],
-      rest: 3,
+      rest: 3.4,
     },
     // A snake: its head is at the top left.
     {
@@ -100,7 +100,7 @@ export const MOUSETRAPS = {
       hold: 7,
       during: [],
       after: [thieves(0.2, -1, 230, 3), thieves(0.9, 1, -170, 3)],
-      rest: 3,
+      rest: 3.4,
     },
     // The avalanche: the lonely trap at the side sets off the twins at the top, and the nuts rain down on the field.
     {
@@ -113,7 +113,7 @@ export const MOUSETRAPS = {
       hold: 7,
       during: [],
       after: [thieves(0.2, 1, 250, 3), thieves(0.8, -1, -190, 3), thieves(2.3, 1, -230, 2)],
-      rest: 3.2,
+      rest: 3.5,
     },
     // The lid turns: only one of its four directions sets off all the others.
     {
@@ -125,7 +125,7 @@ export const MOUSETRAPS = {
       hold: 8.5,
       during: [],
       after: [thieves(0.2, -1, 260, 4), thieves(0.9, 1, -180, 3), thieves(2.4, -1, -230, 3)],
-      rest: 3.4,
+      rest: 3.6,
     },
     // The jars are walls: the nuts need a way around them.
     {
@@ -138,7 +138,7 @@ export const MOUSETRAPS = {
       hold: 8,
       during: [thieves(5, 1, 280, 2)],
       after: [thieves(0.2, 1, -200, 3), thieves(1.4, -1, 180, 4), thieves(2.6, -1, -230, 3)],
-      rest: 3.4,
+      rest: 3.6,
     },
     // The thieves are there from the start: be faster, or shoot them first.
     {
@@ -149,7 +149,7 @@ export const MOUSETRAPS = {
         ".. .. .. .. s8 .. .. .. ..",
       ),
       hold: 7.5,
-      during: [thieves(1.2, -1, 330, 2), thieves(1.8, 1, 330, 2), thieves(4.5, -1, 200, 3)],
+      during: [thieves(2.2, -1, 330, 2), thieves(2.8, 1, 330, 2), thieves(4.8, -1, 200, 3)],
       after: [thieves(0.2, -1, -180, 3), thieves(0.7, 1, 140, 4), thieves(2.2, 1, -240, 3)],
       rest: 3.8,
     },
@@ -189,6 +189,8 @@ export const MOUSETRAPS = {
   spent: { jumpSeconds: 0.5, lieSeconds: 0.9 },
   /** A trap that jumps still stops the stones for this time: a short burst does not set off the next one behind it. */
   coverSeconds: 0.36,
+  /** What the stones of Seven set off in this time after the first trap of a chain belongs to the same chain. */
+  joinSeconds: 0.6,
   thing: { speed: 760, radius: 15 },
   lidSeconds: 1.05,
   /** Before the traps wake up, they rattle for this time. Then one after the other begins to hop, each `gap` later. */
@@ -206,8 +208,10 @@ export const MOUSETRAPS = {
   latest: 5.5,
   cricket: {
     hop: 0.27,
-    rest: 0.2,
+    rest: 0.14,
     long: 112,
+    /** A hop of a cricket that the falling traps frighten. */
+    flee: 190,
     /** It nibbles at the cheese for this time, then it sets the trap off. */
     nibble: 0.85,
     gap: 66,

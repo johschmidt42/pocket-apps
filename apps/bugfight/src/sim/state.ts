@@ -4106,7 +4106,8 @@ export type Cricket = EnemyBase & {
   toX: number;
   toY: number;
   aim: number;
-  /** The id of the trap that it wants, or null: then it hops at Seven. */
+  /** A hungry one wants a trap. It has the id of this trap, or null: then it hops at Seven. */
+  hungry: boolean;
   trap: number | null;
 };
 

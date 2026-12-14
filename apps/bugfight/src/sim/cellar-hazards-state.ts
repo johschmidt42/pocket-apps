@@ -69,11 +69,13 @@ export type TrapFloor = {
   jars: Jar[];
   /** The number of the last chain. */
   chains: number;
-  /** The crickets that come: each group after its ticks. */
-  thieves: { left: number; group: CricketGroup }[];
+  /** The crickets that come: each group after its ticks. The hungry ones want the cheese of the traps. */
+  thieves: { left: number; group: CricketGroup; hungry: boolean }[];
   /** The ticks in which the words of a full chain still show, and the number of the full chains. */
   wordTicks: number;
   full: number;
+  /** The last chain of a weapon of Seven, and the tick in which it started. */
+  burst: { chain: TrapChain; tick: number } | null;
   /** True in a tick in which a trap caught Seven. */
   bitten: boolean;
 };

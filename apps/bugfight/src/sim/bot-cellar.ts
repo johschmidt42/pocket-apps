@@ -94,7 +94,9 @@ function playTraps(state: GameState): Plan | undefined {
   const near = loose.toSorted(
     (one, other) => distanceOf(one, player) - distanceOf(other, player),
   )[0];
-  const free = !flying && (lying.length === 0 || !lying.some((trap) => beside(trap, player)));
+  const falls = floor.traps.some(({ phase }) => phase === "falling");
+  const free =
+    !flying && !falls && (lying.length === 0 || !lying.some((trap) => beside(trap, player)));
   const fireAtNear = free && loose.some((one) => Math.abs(one.x - player.x) < 34);
   if (costOf(player) > 0) return { ...bestPlace(player, DODGE, costOf), fire: fireAtNear };
   if (flying) return { x: player.x, y: player.y, fire: false };

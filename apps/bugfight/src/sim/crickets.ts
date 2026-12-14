@@ -11,13 +11,14 @@ import { random } from "./random.ts";
 import type { Cricket, GameState } from "./state.ts";
 import { isOpen } from "./trap-chains.ts";
 
-// The house crickets of the mousetraps: they hop to the next open trap, nibble at its cheese and set it off. With no trap on
-// the floor, they hop at Seven. A thrown bait knocks them out. See `mousetraps.ts`.
+// The house crickets of the mousetraps: the hungry ones hop to the next open trap, nibble at its cheese and set it off. The
+// others hop at Seven. A thrown bait knocks them out. See `mousetraps.ts`.
 
 /** Some crickets hop in from a side, one after the other. */
 export function addCrickets(
   state: GameState,
   { side, y, count }: CricketGroup,
+  hungry: boolean,
   events: SimEvent[],
 ): void {
   const edge = side * (FIELD.width / 2 + 40);
@@ -31,7 +32,15 @@ export function addCrickets(
       hitPoints: CRICKET.hitPoints,
       state: "resting",
       ...{ stateTicks: 0, delayTicks: 0, gasTicks: 0 },
-      ...{ fromX: x, fromY: high, toX: x, toY: high, aim: Math.atan2(0, -side), trap: null },
+      ...{
+        fromX: x,
+        fromY: high,
+        toX: x,
+        toY: high,
+        aim: Math.atan2(0, -side),
+        hungry,
+        trap: null,
+      },
     });
     state.nextId += 1;
   }
@@ -88,12 +97,26 @@ export function moveCricket(state: GameState, cricket: Cricket, events: SimEvent
   }
 }
 
+/** The traps that fall frighten the crickets that came for the crumbs: the player can look at the new picture in peace. */
+function isScared({ attacks }: GameState, { hungry }: Cricket): boolean {
+  return !hungry && attacks.cricket.phase !== "rest";
+}
+
 /** The next hop: to the trap that it wants, else in a wide curve at Seven, and then out at the bottom. */
 function nextHop(state: GameState, cricket: Cricket): void {
-  const { long } = MOUSETRAPS.cricket;
+  const { long, flee } = MOUSETRAPS.cricket;
   const { player } = state;
   const inField = Math.abs(cricket.x) < FIELD.width / 2;
-  const trap = inField ? trapFor(state, cricket) : undefined;
+  if (isScared(state, cricket)) {
+    // With long hops to the nearest side, and out.
+    cricket.aim = cricket.x < 0 ? Math.PI : 0;
+    Object.assign(cricket, {
+      ...{ state: "hopping", stateTicks: 0, trap: null, fromX: cricket.x, fromY: cricket.y },
+      ...{ toX: cricket.x + Math.cos(cricket.aim) * flee, toY: cricket.y },
+    });
+    return;
+  }
+  const trap = cricket.hungry && inField ? trapFor(state, cricket) : undefined;
   let goal: Point = { x: player.x, y: player.y };
   if (trap !== undefined) goal = trap;
   const far = distanceOf(goal, cricket);
