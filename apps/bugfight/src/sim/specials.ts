@@ -1,20 +1,24 @@
-import { tearLeaves } from "./leafcutters.ts";
+import { blastEnemies, blastThings, clearShots } from "./blast-circle.ts";
 import { isWebSpider } from "./weavers.ts";
-import { STINK, WEAVER } from "../content/enemies.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
-import { CHESTNUT_ROCKET, SILK_BOMB, SPECIAL, type SpecialWeapon } from "../content/weapons.ts";
+import {
+  CHESTNUT_ROCKET,
+  SILK_BOMB,
+  SNOWBERRIES,
+  SPECIAL,
+  type SpecialWeapon,
+} from "../content/weapons.ts";
 import { wrap } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { burstTypeOf, type SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
-import { damageOf, hurt, targetRadiusOf, touch } from "./hits.ts";
+import { targetRadiusOf, touch } from "./hits.ts";
 import type { GameState, Player, SpecialBurst, SpecialShot } from "./state.ts";
 import { blastOf, fullCharges } from "./upgrades.ts";
-import { mendPlaceOf, tearCell } from "./webs.ts";
 
 /**
- * The special weapons: the chestnut rocket and the silk bomb. Seven fires one charge per press. He has only a few
+ * The special weapons: the chestnut rocket, the silk bomb and the snowberries. Seven fires one charge per press. He has only a few
  * charges: `player.charges`. Each new game fills them; the step "rocket" of a lesson fills them too (`refillCharges()`).
  *
  * The parts that are different for each special weapon are in the record `SPECIAL_SIMS` at the end of this file. The
@@ -26,8 +30,13 @@ import { mendPlaceOf, tearCell } from "./webs.ts";
  * means that the weapon has nothing special there.
  */
 export type SpecialSim = {
-  /** The speed up at the start, in field units per second. */
+  /** The speed at the start, in field units per second. */
   speed: number;
+  /**
+   * The shots of one press: the angle of each from straight up, in radians, and the way to its end. `null` for one shot
+   * straight up.
+   */
+  fan: readonly { angle: number; reach: number }[] | null;
   /** The speed after one more tick of the flight. `null` for a shot with a fixed speed. */
   speedUp: ((speedY: number) => number) | null;
   /** The radius of the shot: it bursts when it touches the body of an enemy. */
@@ -79,12 +88,21 @@ export function fireSpecial(state: GameState, wanted: boolean, events: SimEvent[
   const x = player.x;
   const y = player.y + MUZZLE_Y;
   const kind = player.special;
-  const speedY = SPECIAL_SIMS[kind].speed;
-  state.specials.push({ kind, x, y, prevX: x, prevY: y, startY: y, speedY, age: 0 });
+  const { speed, fan } = SPECIAL_SIMS[kind];
+  const hurt: number[] = [];
+  const shot = { kind, x, y, prevX: x, prevY: y, startY: y, speedY: speed, age: 0 };
+  if (fan === null) state.specials.push(shot);
+  for (const { angle, reach } of fan ?? []) {
+    state.specials.push({
+      ...shot,
+      speedY: Math.cos(angle) * speed,
+      handful: { speedX: Math.sin(angle) * speed, life: ticksOf(reach / speed), hurt },
+    });
+  }
   events.push({ type: "special-fired", kind, x, y });
 }
 
-/** Moves each special shot for one tick. The rocket gets faster. The silk bomb flies forward with a fixed speed. */
+/** Moves each special shot for one tick. The rocket gets faster. The others fly with a fixed speed. */
 export function moveSpecials(state: GameState): void {
   for (const shot of state.specials) {
     shot.prevX = shot.x;
@@ -92,6 +110,7 @@ export function moveSpecials(state: GameState): void {
     shot.age += 1;
     const { speedUp } = SPECIAL_SIMS[shot.kind];
     if (speedUp !== null) shot.speedY = speedUp(shot.speedY);
+    shot.x += (shot.handful?.speedX ?? 0) * TICK_SECONDS;
     shot.y += shot.speedY * TICK_SECONDS;
   }
 }
@@ -103,7 +122,8 @@ function isAtEnd(shot: SpecialShot): boolean {
 
 /**
  * The special shots burst: at the first enemy that they touch, or at the end of their way. A rocket hurts all
- * enemies in a big circle. A silk bomb wraps them. Both destroy the enemy shots in their circle. Call it before
+ * enemies in a big circle, a snowberry in a small one. A silk bomb wraps them. All destroy the enemy shots in their
+ * circle. Call it before
  * `blastHits()`: a caterpillar that a rocket kills bursts in the same tick.
  */
 export function specialHits(state: GameState, events: SimEvent[]): void {
@@ -121,6 +141,7 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
         x: shot.x,
         y: Math.min(shot.y, TOP),
         ...blastOf(state.player),
+        ...(shot.handful === undefined ? {} : { hurt: shot.handful.hurt }),
       });
       continue;
     }
@@ -142,45 +163,22 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
  * its circle.
  */
 function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]): void {
-  const blastRadius = CHESTNUT_ROCKET.blastRadius * burst.size;
-  const centerDamage = CHESTNUT_ROCKET.centerDamage * burst.power;
-  const edgeDamage = CHESTNUT_ROCKET.edgeDamage * burst.power;
-  let kept = 0;
-  for (const enemy of state.enemies) {
-    const distance = Math.hypot(enemy.x - burst.x, enemy.y - burst.y);
-    if (isReachable(enemy) && distance < blastRadius + targetRadiusOf(enemy)) {
-      const part = Math.min(distance / blastRadius, 1);
-      const damage = centerDamage - (centerDamage - edgeDamage) * part;
-      simOf(enemy.kind).push?.(enemy, burst, damage, events);
-      // The kind can change the damage of a blast: a boss in its cry takes none.
-      if (hurt(state, enemy, damageOf(enemy, "blast", damage), events)) {
-        state.rocketKills += 1;
-        continue;
-      }
-    }
-    state.enemies[kept] = enemy;
-    kept += 1;
-  }
-  state.enemies.length = kept;
-  clearShots(state, burst, blastRadius);
-  tearLeaves(state, burst, blastRadius, events);
-  for (const web of state.webs) {
-    web.cells.forEach((_, cell) => {
-      const place = mendPlaceOf(web, cell);
-      if (Math.hypot(place.x - burst.x, place.y - burst.y) < blastRadius) {
-        tearCell(web, cell, WEAVER.cellStrength, place, events);
-      }
-    });
-  }
-  for (const cloud of state.clouds) {
-    const dx = cloud.x - burst.x;
-    const dy = cloud.y - burst.y;
-    const distance = Math.hypot(dx, dy);
-    if (distance >= blastRadius + cloud.radius) continue;
-    const away = distance < 1 ? { x: 0, y: 1 } : { x: dx / distance, y: dy / distance };
-    cloud.pushX = away.x * STINK.pushMost;
-    cloud.pushY = away.y * STINK.pushMost;
-  }
+  const circle = { x: burst.x, y: burst.y, radius: CHESTNUT_ROCKET.blastRadius * burst.size };
+  const { centerDamage, edgeDamage } = CHESTNUT_ROCKET;
+  const damageAt = (part: number): number =>
+    (centerDamage - (centerDamage - edgeDamage) * part) * burst.power;
+  state.rocketKills += blastEnemies(state, circle, damageAt, events);
+  blastThings(state, circle, events);
+}
+
+/**
+ * The pop of a snowberry: a small blast with the same damage in its whole circle. All berries of one handful share the
+ * list `burst.hurt`: an enemy in two pops takes the damage one time.
+ */
+function berryBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]): void {
+  const circle = { x: burst.x, y: burst.y, radius: SNOWBERRIES.blastRadius * burst.size };
+  blastEnemies(state, circle, () => SNOWBERRIES.damage * burst.power, events, burst.hurt);
+  blastThings(state, circle, events);
 }
 
 /** The net of a silk bomb. It wraps each enemy in its circle in a cocoon, and catches the enemy shots in it. */
@@ -194,17 +192,7 @@ function silkBurst(state: GameState, burst: SpecialBurst): void {
     const proof = isWebSpider(enemy) || simOf(enemy.kind).silkProof?.(enemy) === true;
     if (inNet && !proof) wrap(state, enemy, burst.power);
   }
-  clearShots(state, burst, radius);
-}
-
-/** Removes the drops and the stink bombs in a circle. */
-function clearShots(state: GameState, burst: SpecialBurst, radius: number): void {
-  state.drops = state.drops.filter(
-    (drop) => !touch(drop.x, drop.y, burst.x, burst.y, radius + drop.radius),
-  );
-  state.stinkBombs = state.stinkBombs.filter(
-    (bomb) => !touch(bomb.x, bomb.y, burst.x, burst.y, radius),
-  );
+  clearShots(state, { x: burst.x, y: burst.y, radius });
 }
 
 /**
@@ -215,6 +203,7 @@ const SPECIAL_SIMS: Record<SpecialWeapon, SpecialSim> = {
   // The rocket flies straight up and gets faster, until its top speed. It bursts at the end of its reach.
   rocket: {
     speed: CHESTNUT_ROCKET.speed,
+    fan: null,
     speedUp: (speedY) =>
       Math.min(speedY + CHESTNUT_ROCKET.thrust * TICK_SECONDS, CHESTNUT_ROCKET.topSpeed),
     radius: CHESTNUT_ROCKET.radius,
@@ -224,9 +213,19 @@ const SPECIAL_SIMS: Record<SpecialWeapon, SpecialSim> = {
   // The silk bomb flies forward with a fixed speed. It bursts at the end of its arc, after a fixed time.
   silk: {
     speed: SILK_BOMB.reach / SILK_BOMB.seconds,
+    fan: null,
     speedUp: null,
     radius: SILK_BOMB.radius,
     isAtEnd: (shot) => shot.age >= SILK_TICKS,
     burst: silkBurst,
+  },
+  // A handful of snowberries flies out in a fan. Each berry pops at the end of its own way.
+  berries: {
+    speed: SNOWBERRIES.speed,
+    fan: SNOWBERRIES.fan,
+    speedUp: null,
+    radius: SNOWBERRIES.radius,
+    isAtEnd: ({ age, handful }) => age >= (handful?.life ?? 0),
+    burst: berryBurst,
   },
 };

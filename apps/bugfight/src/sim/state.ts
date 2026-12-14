@@ -116,8 +116,11 @@ export type Player = {
   /** The step of the way of the stones and of the barrel, from 1 (`WAY_STEPS` in `content/forks.ts`). */
   coreStep: number;
   barrelStep: number;
-  /** The drum of the "Kernspucker" (`SEED_DRUMS`). Its magazine: `magazineOfPlayer()`. */
+  /** The drum of the "Kernspucker" (`SEED_DRUMS`) and the step of its way. Its magazine: `magazineOfPlayer()`. */
   drum: SeedDrum;
+  drumStep: number;
+  /** The stones in the refill drum that came back and are fresh: they hit harder, and fly out first. */
+  freshStones: number;
   /**
    * True if Seven has only his primary weapon: no gas and no special weapon. The first lesson of the tutorial teaches
    * the primary weapon alone.
@@ -142,14 +145,24 @@ export type Player = {
   talismans: readonly Talisman[];
   /** True while he wears the acorn cap (the talisman): it takes the next hit. */
   acorn: boolean;
+  /** The winged seed that flies around Seven (the talisman "maple", `sim/maple.ts`), or null without it. */
+  maple: Maple | null;
+  /** True after a hit on Seven with the leaf of the nettle (a talisman): it bursts in the next tick (`sim/nettle.ts`). */
+  nettleStings: boolean;
 };
+
+/**
+ * The maple seed that flies around Seven: its angle on the circle in radians, and the ticks until it comes back after it
+ * caught a shot or hit an enemy (0: it is there).
+ */
+export type Maple = { angle: number; restTicks: number };
 
 /** A special weapon that Seven carries and does not use now, with its charges. */
 export type SpareSpecial = { kind: SpecialWeapon; charges: number };
 
 /**
- * A chestnut rocket or a silk bomb in its flight. The rocket flies straight up and gets faster. The silk bomb flies
- * forward in an arc, in a fixed time.
+ * A chestnut rocket, a silk bomb or a snowberry in its flight. The rocket flies straight up and gets faster. The silk
+ * bomb flies forward in an arc, in a fixed time. The snowberries of one handful fly out in a fan.
  */
 export type SpecialShot = {
   kind: SpecialWeapon;
@@ -163,9 +176,17 @@ export type SpecialShot = {
   speedY: number;
   /** The ticks since Seven fired it. */
   age: number;
+  /** Only for a berry of a handful of snowberries. */
+  handful?: Handful;
 };
 
-/** The burst of a special shot in this tick: the burst of a rocket, or the net of a silk bomb. */
+/**
+ * A berry of a handful: its speed to the side, the age at which it pops by itself, and the ids of the enemies that the
+ * handful hurt already. All berries of one handful share this list: together, they hurt each enemy only one time.
+ */
+export type Handful = { speedX: number; life: number; hurt: number[] };
+
+/** The burst of a special shot in this tick: the burst of a rocket, the net of a silk bomb, or the pop of a snowberry. */
 export type SpecialBurst = {
   kind: SpecialWeapon;
   x: number;
@@ -173,6 +194,8 @@ export type SpecialBurst = {
   /** The size of its circle and the strength of its effect: 1 without the upgrade "blast". */
   size: number;
   power: number;
+  /** The enemies that the handful of this snowberry hurt already (`Handful`). */
+  hurt?: number[];
 };
 
 /**
@@ -301,8 +324,13 @@ export type Seed = {
   pierce: number;
   /** The ids of the enemies that it hit already: it flies through them and does not hit them again. */
   hit: number[];
-  /** True for the blast stone of the finale drum: it bursts at its hit (`SeedDrum` "finale"). */
+  /** True for a blast stone of the finale drum: it bursts at its hit (`SeedDrum` "finale"). */
   finale: boolean;
+  /**
+   * Optional. A glow that tells what the drum does: "ember" for the last stones of the finale drum before its blast
+   * stones (`heat` from 0 to 1), "fresh" for a stone that came back to the refill drum and hits harder.
+   */
+  glow?: { kind: "ember"; heat: number } | { kind: "fresh" };
 };
 
 /** What all enemies have. */
@@ -2181,7 +2209,7 @@ export type GameState = {
   nextId: number;
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
   blasts: Blast[];
-  /** The chestnut rockets and the silk bombs in their flight. */
+  /** The chestnut rockets, the silk bombs and the snowberries in their flight. */
   specials: SpecialShot[];
   /** The bursts of the special shots in this tick. `step()` empties the list at the start of each tick. */
   specialBursts: SpecialBurst[];
@@ -2295,6 +2323,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       coreStep: 1,
       barrelStep: 1,
       drum: "plain",
+      drumStep: 1,
+      freshStones: 0,
       onlyPrimary: false,
       hasGas: true,
       upgrades: { ...NO_UPGRADES },
@@ -2307,6 +2337,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       rushTicks: 0,
       talismans: [],
       acorn: false,
+      maple: null,
+      nettleStings: false,
     },
     puffs: [],
     seeds: [],

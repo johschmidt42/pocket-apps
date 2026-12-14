@@ -190,7 +190,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         if (simOf(enemy.kind).sparks?.(enemy) === true) {
           events.push({ type: "armor-hit", kind: enemy.kind, x: seed.x, y: seed.y });
         }
-        countStone(state, enemy);
+        countStone(state, seed, enemy, events);
         simOf(enemy.kind).push?.(enemy, seed, seed.damage, events);
         return damageOf(enemy, "stone", strikeOf(seed, enemy));
       },
@@ -219,7 +219,7 @@ function strikeOf(seed: Seed, enemy: Enemy): number {
  * splinters, a chili stone sets it on fire, a resin stone sticks it. Only the piercing stone and the splinters fly on.
  */
 function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): Seed[] {
-  // The blast stone of the finale drum bursts at its first hit.
+  // A blast stone of the finale drum bursts at its first hit.
   if (seed.finale) {
     seed.finale = false;
     finaleBlast(state, seed, events);
@@ -518,6 +518,8 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   if (drop !== -1) state.drops.splice(drop, 1);
   player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);
   player.stink = 0;
+  // The nettle (a talisman) stings back at each hit, also at one that the acorn cap takes.
+  player.nettleStings = player.talismans.includes("nettle");
   // The acorn cap (a talisman) takes the first hit of the level, and flies off: Seven loses nothing.
   if (player.acorn) {
     player.acorn = false;

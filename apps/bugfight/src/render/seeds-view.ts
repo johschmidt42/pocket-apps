@@ -84,12 +84,40 @@ const LOOKS: Record<Seed["kind"], Look> = {
   },
 };
 
-/** The blast stone of the finale drum: a big glowing red-gold stone with a wide glow and a trail of fire. */
+/** A blast stone of the finale drum: a big glowing red-gold stone with a wide glow and a trail of fire. */
 const FINALE: Pick<Look, "body" | "halo" | "trail"> = {
   body: new Color("#ffcf6a").multiplyScalar(2),
   halo: { color: new Color("#ff8a1c"), size: 5, opacity: 0.9 },
   trail: { color: new Color("#ff5a14").multiplyScalar(1.6), length: 8, width: 2.2, opacity: 1 },
 };
+
+/** The light blue glow and tail of a stone that came back to the refill drum: light blue things help Seven. */
+const FRESH: Pick<Look, "halo" | "trail"> = {
+  halo: { color: new Color("#8fdcff"), size: 4.6, opacity: 0.75 },
+  trail: { color: new Color("#7fd4ff"), length: 6.5, width: 1.5, opacity: 0.8 },
+};
+
+/** The last stones of the finale drum before its blast stones glow like embers: more with each shot. */
+function emberOf(heat: number): Pick<Look, "halo" | "trail"> {
+  return {
+    halo: { color: new Color("#ff6a1c"), size: 2.6 + 2 * heat, opacity: 0.3 + 0.5 * heat },
+    trail: {
+      color: new Color("#ff4a12"),
+      length: 3 + 4 * heat,
+      width: 1.5,
+      opacity: 0.3 + 0.6 * heat,
+    },
+  };
+}
+
+/** The look of a stone: of its kind, and what the drum adds to it. The flame of a chili stone stays. */
+function lookOf({ kind, finale, glow }: Seed): Look {
+  const look = LOOKS[kind];
+  if (finale) return { ...look, ...FINALE, trail: look.trail ?? FINALE.trail };
+  if (glow === undefined) return look;
+  const { halo, trail } = glow.kind === "fresh" ? FRESH : emberOf(glow.heat);
+  return { ...look, halo, trail: look.trail ?? trail };
+}
 
 export function createSeedsView(): SeedsView {
   const object = new Group();
@@ -149,8 +177,7 @@ export function createSeedsView(): SeedsView {
         const seed = seeds[index];
         picture.group.visible = seed !== undefined;
         if (seed === undefined) return;
-        const kind = LOOKS[seed.kind];
-        const look = seed.finale ? { ...kind, ...FINALE, trail: kind.trail ?? FINALE.trail } : kind;
+        const look = lookOf(seed);
         const at = between(seed, alpha);
         picture.group.position.set(at.x, at.y, 0);
         picture.group.scale.setScalar(seed.radius);

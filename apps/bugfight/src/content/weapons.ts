@@ -199,12 +199,18 @@ export const SEED_SHOOTER = {
    * against 8.5 s plain, mosquitoes 6.4 s against 7.4 s at fire power 3; flying ants 19.1 s against 24.6 s at fire
    * power 1), the finale drum divers, wasps, beetles and bosses (the seed cracker 49.2 s and 4.3 spots lost against
    * 60.8 s and 6). With 6 times the damage in a radius of 120, the finale won nearly everywhere.
+   *
+   * The fork of chapter 3 (2026-12-13), each way with 3 steps:
+   * - "refill": a boss never dies in between: it gives back each `boss`-th shot that hits it. From the step 2 on, a stone
+   *   that came back is fresh: it hits with `damage` times the damage. (More stones back for each kill did nothing: an
+   *   enemy that a stone kills gives back all its stones already.)
+   * - "finale": the last `blasts` stones of the drum are blast stones.
    */
   drums: {
     big: { rounds: 2 },
     fast: { refill: 0.5 },
-    refill: { most: 3 },
-    finale: { radius: 100, damage: 4, size: 1.8 },
+    refill: { most: 3, boss: 2, damage: [1, 1.3, 1.6] },
+    finale: { blasts: [1, 2, 3], radius: 120, damage: 4, size: 1.8 },
   },
   /**
    * The chili stone (`SeedCore` "chili"): its hit has `damage` of the damage, and sets the enemy on fire. Each hit adds
@@ -362,18 +368,18 @@ export function lensOf(level: number): { damage: number; halfWidth: number; focu
 }
 
 /**
- * The special weapons. The player chooses one of them on the setup screen: the chestnut rocket or the silk bomb.
- * Seven fires it with the right mouse button (or the key F). He has only a few charges.
+ * The special weapons. The player chooses one of them on the setup screen: the chestnut rocket, the silk bomb or the
+ * snowberries. Seven fires it with the right mouse button (or the key F). He has only a few charges.
  */
-export const SPECIAL_WEAPONS = ["rocket", "silk"] as const;
+export const SPECIAL_WEAPONS = ["rocket", "silk", "berries"] as const;
 export type SpecialWeapon = (typeof SPECIAL_WEAPONS)[number];
 /** The special weapon of a new game: the chestnut rocket. */
 export const DEFAULT_SPECIAL: SpecialWeapon = "rocket";
 
 /**
- * What both special weapons share. The upgrades of the workshop make them stronger (`content/upgrades.ts`): each step of
+ * What all special weapons share. The upgrades of the workshop make them stronger (`content/upgrades.ts`): each step of
  * "blast" makes the circle of the burst `blast.radius` larger and its effect `blast.power` stronger (the damage of the
- * rocket, the time in the cocoon of the silk bomb). Each step of "charges" gives one more charge.
+ * rocket and of the snowberries, the time in the cocoon of the silk bomb). Each step of "charges" gives one more charge.
  */
 export const SPECIAL = {
   /** The charges at the start of a level, without upgrades. */
@@ -425,10 +431,46 @@ export const SILK_BOMB = {
   settleSeconds: 0.5,
 };
 
-/** The game holds for this time at the burst of each special weapon: the rocket does, the silk bomb does not. */
+/**
+ * The snowberries ("Knallerbsen", from chapter 3 on): the white berries of the snowberry bush pop when somebody steps on
+ * them. Seven throws a handful in a wide fan. Each berry pops at the first enemy that it touches, or at the end of its
+ * way. A pop hurts all enemies in its small circle and destroys the enemy shots there. One handful hurts each enemy
+ * only one time: many small blasts over a wide area, good against clouds of small enemies, weak against one strong one.
+ */
+export const SNOWBERRIES = {
+  /**
+   * The berries of one handful, from the left to the right: the angle from straight up in radians, and the way to its
+   * end. The near ones and the far ones take turns: the pops fill the whole area of the fan.
+   */
+  fan: [
+    { angle: -0.72, reach: 400 },
+    { angle: -0.5, reach: 290 },
+    { angle: -0.36, reach: 450 },
+    { angle: -0.17, reach: 330 },
+    { angle: 0, reach: 480 },
+    { angle: 0.17, reach: 330 },
+    { angle: 0.36, reach: 450 },
+    { angle: 0.5, reach: 290 },
+    { angle: 0.72, reach: 400 },
+  ],
+  speed: 880,
+  /** The radius of a berry: it pops when it touches the body of an enemy. */
+  radius: 8,
+  /**
+   * The radius of one pop, and its damage (the same in the whole circle). Measured with one charge into a wave of the
+   * toughness of chapter 3 (2026-12-13): nearly twice the kills of a rocket in a swarm of ants, army ants or mosquitoes
+   * (7 to 10 against 4), but no kill of a wood ant or a carpenter ant, which the rocket kills. One step of "Blast", and
+   * the wood ants die too. With the damage 45, the berries were twice as good as the rocket everywhere.
+   */
+  blastRadius: 82,
+  damage: 22,
+};
+
+/** The game holds for this time at the burst of each special weapon: only the rocket does. */
 export const SPECIAL_HIT_STOP_SECONDS: Record<SpecialWeapon, number | null> = {
   rocket: 0.06,
   silk: null,
+  berries: null,
 };
 
 /**

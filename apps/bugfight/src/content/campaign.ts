@@ -149,7 +149,9 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
  * "promise" (the mechanic in the garden), "fork" (her sister at the fork of the stones), "disguise" (her sister in the
  * tunnels, about her false antennas), "grains" (her sister after the seed cracker), "ahead" (her sister just before the
  * queen: she ran ahead). In the forest, the mechanic herself: "barrel" (the fork of the barrel), "leaves" (after the giant
- * leafcutter), "legs" (after the giant centipede) and "pincers" (just before the stag beetle).
+ * leafcutter), "legs" (after the giant centipede) and "pincers" (just before the stag beetle). At the picnic: "drum" (the
+ * fork of the drum on the lawn), "flies" (after the Lord of the Flies), "stilts" (after the harvestman) and "sting" (just
+ * before the queen of the wasps).
  */
 export const WORKSHOP_GREETINGS = [
   "promise",
@@ -161,6 +163,10 @@ export const WORKSHOP_GREETINGS = [
   "leaves",
   "legs",
   "pincers",
+  "drum",
+  "flies",
+  "stilts",
+  "sting",
 ] as const;
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
@@ -299,23 +305,39 @@ export type CampaignPart = {
 /** The most steps of each upgrade that the workshops of a chapter sell. */
 const CHAPTER_1_UPGRADES: Upgrades = { strength: 2, magazine: 1, blast: 1, charges: 0 };
 const CHAPTER_2_UPGRADES: Upgrades = { strength: 3, magazine: 2, blast: 2, charges: 1 };
+const CHAPTER_3_UPGRADES: Upgrades = { strength: 4, magazine: 3, blast: 3, charges: 2 };
 
 /** The stock of a workshop of chapter 1. The silk bomb is for sale from its first workshop on (the user, 2026-12-13). */
 const STOCK_OF_CHAPTER_1: PlannedStock = {
   upgrades: CHAPTER_1_UPGRADES,
-  waySteps: { core: 1, barrel: 0 },
+  waySteps: { core: 1, barrel: 0, drum: 0 },
   specials: ["silk"],
   specialPlaces: 1,
   talismans: 2,
+  talismanPlaces: 2,
 };
 
 /** The stock of a workshop of chapter 2: one more step of each thing, and the second place for a special weapon. */
 const STOCK_OF_CHAPTER_2: PlannedStock = {
   upgrades: CHAPTER_2_UPGRADES,
-  waySteps: { core: 2, barrel: 1 },
+  waySteps: { core: 2, barrel: 1, drum: 0 },
   specials: ["silk"],
   specialPlaces: 2,
   talismans: 2,
+  talismanPlaces: 2,
+};
+
+/**
+ * The stock of a workshop of chapter 3: one more step of each thing, the first step of the drum, the snowberries, and the
+ * third place for a talisman.
+ */
+export const STOCK_OF_CHAPTER_3: PlannedStock = {
+  upgrades: CHAPTER_3_UPGRADES,
+  waySteps: { core: 3, barrel: 2, drum: 1 },
+  specials: ["silk", "berries"],
+  specialPlaces: 2,
+  talismans: 2,
+  talismanPlaces: 3,
 };
 
 /**

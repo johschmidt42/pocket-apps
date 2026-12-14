@@ -132,11 +132,11 @@ export type SimEvent =
   | { type: "seed-burn"; x: number; y: number }
   /** A resin stone sticks an enemy. */
   | { type: "seed-stick"; x: number; y: number }
-  /** The finale drum has `left` stones (6 to 2): a tick that climbs to the blast stone. */
+  /** The finale drum: a tick that climbs to its first blast stone. This stone is the number `left` from now (6 to 2). */
   | { type: "finale-tick"; left: number }
-  /** Only the blast stone of the finale drum is left: the next shot is the blast. */
+  /** Only blast stones are left in the finale drum: the next shot is a blast. */
   | { type: "finale-ready" }
-  /** The blast stone of the finale drum bursts. */
+  /** A blast stone of the finale drum bursts. */
   | { type: "finale-blast"; x: number; y: number }
   /** A stone killed an enemy there, and the refill drum got stones back: they fly from there to Seven. */
   | { type: "stones-back"; x: number; y: number; stones: number }
@@ -215,6 +215,10 @@ export type SimEvent =
   | { type: "boost-ended"; kind: BoostKind }
   /** The acorn cap of Seven (a talisman) took a hit and flew off. He lost nothing. */
   | { type: "acorn-broken"; x: number; y: number }
+  /** The maple seed around Seven (a talisman) caught an enemy shot or hit an enemy here. It spins away for a moment. */
+  | { type: "maple-strike"; x: number; y: number }
+  /** The leaf of the nettle (a talisman) stings back after a hit on Seven: a burst around him. */
+  | { type: "nettle-burst"; x: number; y: number }
   /** Seven lost a spot. */
   | { type: "player-hit" }
   /** Seven lost his last spot. The game is lost. */

@@ -108,7 +108,7 @@ export function movesNow(state: GameState, enemy: Enemy): boolean {
 }
 
 /**
- * The blast stone of the finale drum bursts: each enemy in its radius (but not one that waits out of the field) takes
+ * A blast stone of the finale drum bursts: each enemy in its radius (but not one that waits out of the field) takes
  * `damage` times the damage of the stone. A kill gives the refill drum nothing: the two drums are two ways.
  */
 export function finaleBlast(state: GameState, seed: Seed, events: SimEvent[]): void {

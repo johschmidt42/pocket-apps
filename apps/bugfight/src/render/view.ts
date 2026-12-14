@@ -37,6 +37,7 @@ import { createPlayerView } from "./player-view.ts";
 import { createLootView } from "./loot-view.ts";
 import { createFinaleView } from "./finale-view.ts";
 import { createRefillsView } from "./refills-view.ts";
+import { createTalismansView } from "./talismans-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
 import { createShowcaseView } from "./showcase-view.ts";
 import { createSpecialBurstsView } from "./special-bursts-view.ts";
@@ -224,6 +225,7 @@ const SCENE_ORDER = [
   "seeds",
   "refills",
   "finale",
+  "talismans",
   "specials",
   "loot",
   "beam",
@@ -292,6 +294,7 @@ const UPDATE_ORDER = allLayers([
   "seeds",
   "refills",
   "finale",
+  "talismans",
   "beam",
   "fluffs",
   "loot",
@@ -358,6 +361,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const seeds = createSeedsView();
   const refills = createRefillsView();
   const finale = createFinaleView();
+  const talismans = createTalismansView();
   const loot = createLootView();
   const player = createPlayerView();
   const debug = createDebugOverlay();
@@ -734,6 +738,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: finale.dispose,
+    },
+    talismans: {
+      object: talismans.object,
+      update: (state, moment) => {
+        talismans.update(state, moment.events, moment.seconds);
+      },
+      reset: talismans.reset,
+      dispose: talismans.dispose,
     },
     beam: {
       object: beam.object,

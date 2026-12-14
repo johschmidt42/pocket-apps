@@ -2,8 +2,8 @@ import type { Slots } from "./slots.ts";
 
 /**
  * The talismans (the user's wish, 2026-12-13: "sowas wie talismane"): small things that Seven buys in a workshop and
- * wears. He wears two at a time; chapter 3 sells the third place (not built yet). The player
- * changes the worn one on the map and in each workshop ("Gear"). They are a little dearer than the simple upgrades.
+ * wears. He wears two at a time; chapter 3 sells the third place (`TALISMAN_PLACE_PRICE` in `content/workshop.ts`). The
+ * player changes the worn one on the map and in each workshop ("Gear"). They are a little dearer than the simple upgrades.
  * - "pouch": a pollen pouch. Each won level gives more pollen.
  * - "acorn": the cap of an acorn, a helmet. It takes the first hit of each level and flies off. (First, it was an eggshell
  *   around Seven: it looked silly and took too much room, the user, 2026-12-13.)
@@ -12,8 +12,22 @@ import type { Slots } from "./slots.ts";
  * - "clover": a clover with four leaves. The enemies drop more bubbles.
  * - "jelly": royal jelly, the food that makes a queen of a bee. The drops in the bubbles do more.
  * - "horn": the horn of a rhino beetle. With few spots, the stones of Seven hit harder.
+ * - "maple": a winged seed of a maple tree that flies in circles around Seven. It catches enemy shots and hits enemies
+ *   (`sim/maple.ts`).
+ * - "nettle": the leaf of a stinging nettle. What hurts Seven burns itself: a hit on him sets off a burst around him
+ *   (`sim/nettle.ts`).
  */
-export const TALISMANS = ["pouch", "acorn", "amber", "wing", "clover", "jelly", "horn"] as const;
+export const TALISMANS = [
+  "pouch",
+  "acorn",
+  "amber",
+  "wing",
+  "clover",
+  "jelly",
+  "horn",
+  "maple",
+  "nettle",
+] as const;
 export type Talisman = (typeof TALISMANS)[number];
 
 /** The price of each talisman in pollen. */
@@ -25,6 +39,8 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
   clover: 160,
   jelly: 160,
   horn: 160,
+  maple: 200,
+  nettle: 140,
 };
 
 /**
@@ -37,6 +53,11 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
  * - `jelly.extra`: the shield of dew and the rush of sugar last this part longer. A charge and a spot cannot be a part
  *   larger: they count twice with this chance.
  * - `horn`: with `spots` or fewer, a stone does `damage` times its damage.
+ * - `maple`: the seed flies a circle of `orbit` field units around Seven in `seconds`. It catches a shot or hits an enemy
+ *   that comes nearer than `radius` to it. Then it spins away, and comes back after `restSeconds`. Its hit does `damage`
+ *   times the damage of a stone of Seven.
+ * - `nettle`: the burst destroys all enemy shots in `clear` field units, and does `damage` times the damage of a stone of
+ *   Seven to each enemy in `radius`.
  */
 export const TALISMAN = {
   pouch: { extra: 0.15 },
@@ -45,6 +66,8 @@ export const TALISMAN = {
   clover: { drops: 1.5 },
   jelly: { extra: 0.4 },
   horn: { spots: 2, damage: 1.4 },
+  maple: { orbit: 74, seconds: 1.15, radius: 24, restSeconds: 1.6, damage: 3 },
+  nettle: { clear: 420, radius: 270, damage: 8 },
 };
 
 /** No talisman, and two places (the user, 2026-12-13; first one): the start of the campaign. */

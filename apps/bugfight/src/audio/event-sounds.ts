@@ -21,11 +21,16 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "rocket-burst": "blast",
   blast: "caterpillarBurst",
   "silk-burst": "silkBurst",
+  // Each snowberry pops. The pops of one handful come nearly at the same moment: they give one sound or two.
+  "berries-burst": "deathPuffball",
   "loot-collected": "pollen",
   // Each drop has its own sound (`DROP_SOUNDS` in `soundFor()`): this entry is only for the list.
   "drop-caught": "dropRush",
   "boost-ended": "boostEnd",
   "acorn-broken": "acornBreak",
+  // The talismans of chapter 3: the winged seed strikes, and the nettle stings back.
+  "maple-strike": "ringCatch",
+  "nettle-burst": "venomSpit",
   "player-hit": "sevenHit",
   "player-died": "sevenDied",
   "enemy-hit": "hit",
