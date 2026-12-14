@@ -172,6 +172,12 @@ function curse(state: GameState, head: RoachKingHead, events: SimEvent[]): void 
   events.push({ type: "roachking-curse", x: head.x, y: head.y });
 }
 
+/** One volley of curses while the body runs, if the head can see. */
+export function swear(state: GameState, events: SimEvent[]): void {
+  const head = headOf(state);
+  if (head?.state === "standing" || head?.state === "hopping") curse(state, head, events);
+}
+
 /** Its order for one tick: the mark follows Seven, then it is fixed. */
 function point(state: GameState, head: RoachKingHead): void {
   const { seconds, lockSeconds } = BOSS.order;

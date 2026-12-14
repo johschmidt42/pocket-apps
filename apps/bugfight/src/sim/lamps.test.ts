@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { arenaLamps, CELLAR_LAMPS, LAMPS } from "../content/lamps.ts";
+import { arenaLamps, CELLAR_LAMPS, LAMPS, SWITCHED } from "../content/lamps.ts";
+import { ROACH_LIGHT } from "../content/roachking.ts";
+import type { SimEvent } from "./events.ts";
 import { CELLAR_FORMS } from "../content/scenes.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import {
@@ -10,6 +12,7 @@ import {
   lightRadius,
   moveLamps,
   nearestLamp,
+  switchOff,
 } from "./lamps.ts";
 import { createState, type GameState } from "./state.ts";
 import { step } from "./step.ts";
@@ -127,5 +130,52 @@ describe("the lamps of the cellar", () => {
       expect(lamps.length).toBeGreaterThan(2);
       expect(CELLAR_LAMPS[form].dark).toBeLessThan(0.7);
     }
+  });
+});
+
+describe("a lamp with a switch", () => {
+  const hall = () => {
+    const state = createState(1, { lamps: ROACH_LIGHT }, { again: true });
+    moveLamps(state);
+    return { state, lamp: state.lamps[0]! };
+  };
+  const burstAt = (state: GameState, x: number, y: number) => {
+    const burst = { kind: "rocket", x, y, size: 1 };
+    state.specialBursts = [burst as never];
+  };
+
+  it("is dark until something hits the ball at its cord. The lamp itself does nothing", () => {
+    const { state, lamp } = hall();
+    expect(lightRadius(lamp)).toBe(0);
+    burstAt(state, lamp.x, lamp.y);
+    lampHits(state, []);
+    expect(lamp.flareTicks).toBe(0);
+    const events: SimEvent[] = [];
+    burstAt(state, ROACH_LIGHT.ball.x, ROACH_LIGHT.ball.y);
+    lampHits(state, events);
+    expect(events).toEqual([{ type: "lamp-switch", ...ROACH_LIGHT.ball, on: true }]);
+    expect(lamp.swingTicks).toBeGreaterThan(0);
+    run(state, 1);
+    expect(lightAt(state, 700, -400)).toBeGreaterThan(0.9);
+  });
+
+  it("goes off by itself or by a hand, and then the switch rests", () => {
+    const { state, lamp } = hall();
+    burstAt(state, ROACH_LIGHT.ball.x, ROACH_LIGHT.ball.y);
+    lampHits(state, []);
+    state.specialBursts = [];
+    run(state, SWITCHED.seconds + 0.5);
+    expect(lamp.restTicks).toBeGreaterThan(0);
+    expect(lightRadius(lamp)).toBe(0);
+    burstAt(state, ROACH_LIGHT.ball.x, ROACH_LIGHT.ball.y);
+    const events: SimEvent[] = [];
+    lampHits(state, events);
+    switchOff(lamp, events);
+    expect(events).toEqual([]);
+    run(state, SWITCHED.restSeconds);
+    lampHits(state, events);
+    switchOff(lamp, events);
+    expect(events.map((event) => event.type)).toEqual(["lamp-switch", "lamp-switch"]);
+    expect(lamp.flareTicks).toBe(0);
   });
 });

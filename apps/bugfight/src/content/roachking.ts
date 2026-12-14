@@ -63,7 +63,7 @@ export const ROACH_KING = {
   radius: 66,
   /** His head and his back part reach out of the circle of his body: this far from his middle. */
   ends: { reach: 62, radius: 40 },
-  hitPoints: 6900,
+  hitPoints: 6650,
   entrySeconds: ARRIVAL.seconds,
   /**
    * He sleeps on the warm floor before his boiler, under his cloak, and the light is on. A servant comes and switches it off
@@ -92,15 +92,15 @@ export const ROACH_KING = {
     1: {
       from: 1,
       attacks: ["whip", "bone", "parade", "potato", "whip", "steam"],
-      pauseSeconds: 0.75,
-      ...{ sweeps: 3, bones: 2, potatoes: 2, jets: 3, files: 3 },
+      pauseSeconds: 0.55,
+      ...{ sweeps: 3, bones: 3, potatoes: 3, jets: 4, files: 4 },
       hotSeconds: null,
     },
     2: {
       from: 0.66,
       attacks: ["charge", "curse", "charge", "parade", "charge", "steam"],
-      pauseSeconds: 0.55,
-      ...{ sweeps: 0, bones: 0, potatoes: 0, jets: 3, files: 2 },
+      pauseSeconds: 0.45,
+      ...{ sweeps: 0, bones: 0, potatoes: 0, jets: 4, files: 2 },
       hotSeconds: null,
     },
     3: {
@@ -108,7 +108,7 @@ export const ROACH_KING = {
       attacks: ["flutter", "whip", "stampede", "flutter", "bone", "whip", "stampede"],
       pauseSeconds: 0.5,
       ...{ sweeps: 3, bones: 3, potatoes: 2, jets: 3, files: 3 },
-      hotSeconds: 2.7,
+      hotSeconds: 2.3,
     },
   } satisfies Record<MiniBossPhase, RoachKingPhase>,
   /**
@@ -118,9 +118,9 @@ export const ROACH_KING = {
    * `over` radians over the middle. After the last one, his antennas are in a knot for `tangleSeconds`.
    */
   whip: {
-    windSeconds: 0.85,
-    nextWindSeconds: 0.55,
-    sweepSeconds: 0.48,
+    windSeconds: 0.82,
+    nextWindSeconds: 0.52,
+    sweepSeconds: 0.45,
     length: 990,
     radius: 11,
     over: 0.06,
@@ -146,7 +146,7 @@ export const ROACH_KING = {
     calmPerSecond: 0.35,
   },
   /** The run of the body: its speed, its runs from edge to edge, and how near it comes to the edges. */
-  charge: { speed: 900, ways: 4, edge: 78, backY: 130, wildSpeed: 980 },
+  charge: { speed: 960, ways: 5, edge: 78, backY: 130, wildSpeed: 1020 },
   /** The boiler: its middle, and how far the body stands from it when it hit it. */
   boiler: { x: 0, y: 452, radius: 178, bonkY: 222 },
   dizzySeconds: 2.5,
@@ -155,9 +155,9 @@ export const ROACH_KING = {
     warnSeconds: 0.55,
     everySeconds: 0.42,
     volleys: 4,
-    drops: 3,
-    apart: 0.3,
-    speed: 330,
+    drops: 5,
+    apart: 0.26,
+    speed: 360,
     radius: 12,
   },
   /**
@@ -167,7 +167,7 @@ export const ROACH_KING = {
    */
   flutter: {
     spreadSeconds: 0.95,
-    cornerSeconds: 0.62,
+    cornerSeconds: 0.57,
     corners: 6,
     ahead: 0.6,
     upendedSeconds: 2.3,
@@ -208,14 +208,14 @@ export const ROACH_BONE = {
 /** A moldy potato: it hops to Seven, and bursts after its last hop. */
 export const ROACH_POTATO = {
   hops: 3,
-  hopSeconds: 0.62,
+  hopSeconds: 0.58,
   /** The longest hop, the height of it (a factor for its size), and the circle that hurts where it lands. */
   far: 270,
   high: 0.75,
   radius: 30,
   reach: 62,
-  drops: 9,
-  dropSpeed: 235,
+  drops: 11,
+  dropSpeed: 260,
   dropRadius: 12,
 };
 
@@ -252,7 +252,7 @@ export const ROACH_STEAM = {
 export const ROACH_COURT = {
   hitPoints: 26,
   peekSeconds: 0.95,
-  speed: 300,
+  speed: 335,
   inFile: 5,
   apartSeconds: 0.27,
   /** The flanges of the pipe out of which they come: their places, and the height of the pipe. */
@@ -261,7 +261,7 @@ export const ROACH_COURT = {
   /** The stampede: rows from the left and from the right, this many in each, and faster. */
   rows: [-60, -165, -270, -375],
   inRow: 4,
-  wildSpeed: 400,
+  wildSpeed: 440,
   /** In the light they run away this fast. */
   fleeSpeed: 640,
 };

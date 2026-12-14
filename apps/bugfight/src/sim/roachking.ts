@@ -42,7 +42,15 @@ import {
   followPath,
   whipCurve,
 } from "./roachking-ways.ts";
-import { blindHead, headJoins, headOf, orderHead, popOff, startCurse } from "./roachkinghead.ts";
+import {
+  blindHead,
+  headJoins,
+  headOf,
+  orderHead,
+  popOff,
+  startCurse,
+  swear,
+} from "./roachkinghead.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type RoachKing } from "./state.ts";
 
 /**
@@ -310,7 +318,7 @@ export function startCharge(state: GameState, boss: RoachKing, events: SimEvent[
 }
 
 /** The body runs for one tick. */
-function charge(boss: RoachKing, events: SimEvent[]): void {
+function charge(state: GameState, boss: RoachKing, events: SimEvent[]): void {
   const next = boss.path[boss.leg];
   if (next !== undefined) aimAt(boss, next);
   const corner = followPath(boss, boss.wrong ? BOSS.charge.wildSpeed : BOSS.charge.speed);
@@ -324,6 +332,8 @@ function charge(boss: RoachKing, events: SimEvent[]): void {
     return;
   }
   events.push({ type: "roachking-bounce", x: boss.x, y: boss.y });
+  // The head is angry about its stupid body: it swears at each second bounce.
+  if (boss.leg % 2 === 0) swear(state, events);
 }
 
 /** True while the light can stop him: not in his entrance, his cries, and not when he is in a weak moment already. */
@@ -564,7 +574,7 @@ export function moveRoachKing(
       return;
     }
     case "charging":
-      charge(boss, events);
+      charge(state, boss, events);
       return;
     case "dizzy":
       if (after(boss, BOSS.dizzySeconds)) startStrut(boss);

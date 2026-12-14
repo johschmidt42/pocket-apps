@@ -452,8 +452,8 @@ const BOSS_MUSIC = {
   giantcutter: "musicBossCutter",
   centipede: "musicBossCentipede",
   harvestman: "musicBossHarvestman",
-  // The Cockroach King has no music of his own yet.
-  roachking: "musicBossFly",
+  // The Cockroach King has no music of his own yet: the dark piece of the cellar plays.
+  roachking: "musicCellarVault",
   caddis: "musicBossCaddis",
   stagbeetle: "musicBossStag",
   flylord: "musicBossFly",
