@@ -24,7 +24,7 @@ import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, stick } from "./core-effects.ts";
-import { isBossKind } from "./boss.ts";
+import { isCoreProof } from "./boss.ts";
 import { striderWaterHurts } from "./strider-rings.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
@@ -212,7 +212,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
  * The damage of a stone on an enemy. A boss does not burn: a chili stone hits it with the full damage of a plain stone.
  */
 function strikeOf(seed: Seed, enemy: Enemy): number {
-  return seed.kind === "chili" && isBossKind(enemy.kind)
+  return seed.kind === "chili" && isCoreProof(enemy.kind)
     ? seed.damage / SEED_SHOOTER.chili.damage
     : seed.damage;
 }

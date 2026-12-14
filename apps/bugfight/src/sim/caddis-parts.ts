@@ -4,6 +4,7 @@ import {
   clearWater,
   hurtBody,
   hurtPiece,
+  isCaddisHarmless,
   isCaddisOpen,
   isCaddisUntouchable,
 } from "./caddis.ts";
@@ -67,8 +68,7 @@ function stateOf(boss: Caddis, part: CaddisPart): CaddisPart["state"] {
 /** The part before this one: the head for the first one. With the direction from it to the one before it. */
 function leaderOf(state: GameState, boss: Caddis, part: CaddisPart): Point & { angle: number } {
   const before = state.enemies.find(
-    (enemy): enemy is CaddisPart =>
-      enemy.kind === "caddispart" && enemy.column === part.column - 1,
+    (enemy): enemy is CaddisPart => enemy.kind === "caddispart" && enemy.column === part.column - 1,
   );
   return before ?? { x: boss.x, y: boss.y, angle: Math.atan2(-boss.aimY, -boss.aimX) };
 }
@@ -108,7 +108,7 @@ export function moveCaddisPart(state: GameState, part: CaddisPart): void {
   const now = stateOf(boss, part);
   if (now !== before) setState(part, now);
   part.open = isCaddisOpen(boss);
-  part.harmless = now === "calm" || now === "hidden" || isWrapped(state, boss);
+  part.harmless = now === "hidden" || isCaddisHarmless(boss) || isWrapped(state, boss);
   // Out of sight, it did not move in the picture: the view draws no way to its new place.
   if (before === "waiting") {
     part.prevX = part.x;

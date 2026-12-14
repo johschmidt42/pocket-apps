@@ -105,6 +105,17 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     sitting: "cutterDizzy",
     swelling: "stinkCharge",
   },
+  // The Master Builder: its throws and its things are events.
+  caddis: {
+    entering: "bossIntro",
+    winding: "beetleWarn",
+    tucking: "laneWarn",
+    coiling: "laneWarn",
+    backing: "beetleRecoil",
+    dizzy: "cutterDizzy",
+    dazed: "cutterDizzy",
+    panting: "bulletPant",
+  },
   // The stag beetle: most of his moments are events. A lane of his flight has the warning of a lane.
   stagbeetle: {
     entering: "bossIntro",

@@ -69,6 +69,10 @@ const SPINE_ROOT = "#6b1030";
 /** The metal of a splinter of a cuckoo wasp. Around it is the pink of the shots of the enemies: it hurts. */
 const SHARD_METAL = "#39e3d0";
 
+/** The colors of a grain of gravel of the Master Builder: a gray stone in the pink of the shots of the enemies. */
+const GRAVEL_STONE = "#8f8676";
+const GRAVEL_LIGHT = "#d3c9b2";
+
 /** A drop of honey looks a little larger than its hit area, as a raindrop. */
 const HONEY_LOOK_SIZE = 1.2;
 
@@ -81,7 +85,7 @@ const RAIN_LOOK_SIZE = 1.25;
 /**
  * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop, the teardrop of honey, the grain of the
  * seed cracker, the drop of sap of the stag beetle, the spine of the giant centipede, the shining splinter of a
- * cuckoo wasp and the cream of the Lord of the Flies. A drop shows one of them.
+ * cuckoo wasp, the cream of the Lord of the Flies and the gravel of the Master Builder. A drop shows one of them.
  */
 type DropPicture = {
   group: Group;
@@ -94,6 +98,7 @@ type DropPicture = {
   spine: Group;
   shard: Group;
   cream: Group;
+  gravel: Group;
 };
 
 export function createDropsView(): DropsView {
@@ -140,6 +145,8 @@ export function createDropsView(): DropsView {
   const sapShine = new MeshBasicMaterial({ color: SAP_SHINE });
   const creamBody = new MeshBasicMaterial({ color: CREAM_BODY });
   const creamShade = new MeshBasicMaterial({ color: CREAM_SHADE });
+  const gravelStone = new MeshBasicMaterial({ color: GRAVEL_STONE });
+  const gravelLight = new MeshBasicMaterial({ color: GRAVEL_LIGHT });
   const spineRoot = new MeshBasicMaterial({ color: SPINE_ROOT });
   const shardMetal = new MeshBasicMaterial({ color: new Color(SHARD_METAL) });
   /** One picture per drop. The list grows when the sim has more drops. */
@@ -357,6 +364,24 @@ export function createDropsView(): DropsView {
     return drop;
   };
 
+  /** A grain of gravel: a small flat stone with a lit side, in a pink rim and a pink glow. */
+  const createGravel = (): Group => {
+    const drop = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.setScalar(3.1);
+    halo.position.z = -3;
+    const outline = new Mesh(ball, pink);
+    outline.scale.set(1.36, 1.24, 1);
+    outline.position.z = -2;
+    const stone = new Mesh(ball, gravelStone);
+    stone.scale.set(1.02, 0.88, 1);
+    const light = new Mesh(ball, gravelLight);
+    light.scale.set(0.5, 0.36, 0.4);
+    light.position.set(-0.26, 0.28, 1);
+    drop.add(halo, outline, stone, light);
+    return drop;
+  };
+
   const create = (): DropPicture => {
     const group = new Group();
     const shot = createShot();
@@ -368,9 +393,10 @@ export function createDropsView(): DropsView {
     const spine = createSpine();
     const shard = createShard();
     const cream = createCream();
-    group.add(shot, rain, honey, grain, leaf, sap, spine, shard, cream);
+    const gravel = createGravel();
+    group.add(shot, rain, honey, grain, leaf, sap, spine, shard, cream, gravel);
     object.add(group);
-    return { group, shot, rain, honey, grain, leaf, sap, spine, shard, cream };
+    return { group, shot, rain, honey, grain, leaf, sap, spine, shard, cream, gravel };
   };
 
   return {
@@ -395,6 +421,7 @@ export function createDropsView(): DropsView {
         picture.spine.visible = drop.look === "spine";
         picture.shard.visible = drop.look === "shard";
         picture.cream.visible = drop.look === "cream";
+        picture.gravel.visible = drop.look === "gravel";
       });
     },
     dispose() {
@@ -426,6 +453,8 @@ export function createDropsView(): DropsView {
         shardMetal,
         creamBody,
         creamShade,
+        gravelStone,
+        gravelLight,
       ])
         material.dispose();
     },

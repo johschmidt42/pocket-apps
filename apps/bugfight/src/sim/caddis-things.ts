@@ -62,12 +62,17 @@ export function dropFallen(state: GameState, boss: Caddis): void {
     const side = random(state) < 0.5 ? -1 : 1;
     const far = least + (most - least) * random(state);
     joinFight(state, [
-      newThing(look, "flying", { x, y }, {
-        toX: clamp(x + side * far, -FIELD.width / 2 + 50, FIELD.width / 2 - 50),
-        toY: y - down * (0.4 + random(state)),
-        hitPoints: lifeOf(look) * BOSS.piece.loose,
-        turning: side * -5,
-      }),
+      newThing(
+        look,
+        "flying",
+        { x, y },
+        {
+          toX: clamp(x + side * far, -FIELD.width / 2 + 50, FIELD.width / 2 - 50),
+          toY: y - down * (0.4 + random(state)),
+          hitPoints: lifeOf(look) * BOSS.piece.loose,
+          turning: side * -5,
+        },
+      ),
     ]);
   }
   boss.fallen = [];
@@ -79,11 +84,16 @@ export function bringThing(state: GameState, boss: Caddis, look: CaddisLook, ind
   const side = index % 2 === 0 ? -1 : 1;
   const x = clamp(house.x + side * (90 + 170 * random(state)), -700, 700);
   joinFight(state, [
-    newThing(look, "drifting", { x, y: FIELD.height / 2 + 35 }, {
-      drift: 190,
-      hitPoints: lifeOf(look) * BOSS.piece.loose,
-      turning: side * 0.8,
-    }),
+    newThing(
+      look,
+      "drifting",
+      { x, y: FIELD.height / 2 + 35 },
+      {
+        drift: 190,
+        hitPoints: lifeOf(look) * BOSS.piece.loose,
+        turning: side * 0.8,
+      },
+    ),
   ]);
 }
 

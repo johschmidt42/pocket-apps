@@ -5,7 +5,15 @@ import {
   type CaddisPhase,
 } from "../content/caddis.ts";
 import { arrivalLeft } from "./arrival.ts";
-import { entryStart, flinch, followHit, isShielded, newBossParts, nextPhase, roar } from "./boss.ts";
+import {
+  entryStart,
+  flinch,
+  followHit,
+  isShielded,
+  newBossParts,
+  nextPhase,
+  roar,
+} from "./boss.ts";
 import {
   caddisOf,
   fitPiece,
@@ -38,7 +46,15 @@ import {
   throwDisc,
   throwStone,
 } from "./caddis-things.ts";
-import { dartEnd, dartWay, followPath, logWay, loopEnd, marbleWay, skipWay } from "./caddis-ways.ts";
+import {
+  dartEnd,
+  dartWay,
+  followPath,
+  logWay,
+  loopEnd,
+  marbleWay,
+  skipWay,
+} from "./caddis-ways.ts";
 import { clamp, smooth } from "./curves.ts";
 import { aimAt, setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -131,8 +147,9 @@ export function caddisDamage(boss: Caddis, damage: number): number {
   return damage * (isCaddisOpen(boss) ? open : naked);
 }
 
-/** True while its head and its body do not hurt Seven: while nothing can hurt it, and while it lies dizzy in its shell. */
-export const isCaddisHarmless = (boss: Caddis): boolean => isCaddisUntouchable(boss);
+/** True while its head and its body do not hurt Seven: in its cries, and in its weak moments. Seven can come near then. */
+export const isCaddisHarmless = (boss: Caddis): boolean =>
+  isCaddisUntouchable(boss) || isCaddisOpen(boss);
 
 /** The length of its cry now, or null. */
 export function caddisCry(boss: Caddis): number | null {
@@ -175,12 +192,7 @@ function startCrawl(boss: Caddis): void {
 }
 
 /** Its entrance for one tick. */
-function enterArena(
-  state: GameState,
-  boss: Caddis,
-  group: CaddisGroup,
-  events: SimEvent[],
-): void {
+function enterArena(state: GameState, boss: Caddis, group: CaddisGroup, events: SimEvent[]): void {
   if (boss.state === "waiting") {
     setState(boss, "entering");
     return;
@@ -306,9 +318,9 @@ function nextAttack(boss: Caddis): CaddisAttack {
   return attacks[(boss.attacks - 1) % attacks.length] ?? "skip";
 }
 
-/** The place between its front legs, where it holds a thing: over its head, to Seven. */
+/** The place where it holds a thing before a throw: over its head, away from Seven. Thus its angry face shows. */
 export function handOf(boss: Point): Point {
-  return { x: boss.x, y: boss.y - 34 };
+  return { x: boss.x, y: boss.y + 44 };
 }
 
 /** Its next attack, or it mends its house first. */
@@ -351,7 +363,9 @@ function attack(state: GameState, boss: Caddis, group: CaddisGroup, events: SimE
     case "log": {
       const { ways } = phaseOf(boss);
       const drift = Array.from({ length: ways }, (_, way) =>
-        ways > 2 && way % 2 === 0 ? (random(state) < 0.5 ? -1 : 1) * (160 + 140 * random(state)) : 0,
+        ways > 2 && way % 2 === 0
+          ? (random(state) < 0.5 ? -1 : 1) * (160 + 140 * random(state))
+          : 0,
       );
       boss.path = logWay(houseOf(boss), state.player, ways, group.top, drift);
       boss.turnFrom = Math.atan2(boss.aimY, boss.aimX);
@@ -666,7 +680,8 @@ function whirl(state: GameState, boss: Caddis): void {
   }
   boss.x += boss.speedX * TICK_SECONDS;
   boss.y += boss.speedY * TICK_SECONDS;
-  if (Math.abs(boss.x) > FIELD.width / 2 - 80) boss.speedX = -Math.sign(boss.x) * Math.abs(boss.speedX);
+  if (Math.abs(boss.x) > FIELD.width / 2 - 80)
+    boss.speedX = -Math.sign(boss.x) * Math.abs(boss.speedX);
   if (boss.y > 300) boss.speedY = -Math.abs(boss.speedY);
   if (boss.stateTicks % ticksOf(dropSeconds) !== 0) return;
   for (let arm = 0; arm < arms; arm++) {
@@ -676,7 +691,16 @@ function whirl(state: GameState, boss: Caddis): void {
     const y = boss.y + Math.sin(angle) * 50;
     const speedX = Math.cos(angle) * dropSpeed;
     const speedY = Math.sin(angle) * dropSpeed;
-    state.drops.push({ x, y, prevX: x, prevY: y, speedX, speedY, radius: dropRadius, look: "gravel" });
+    state.drops.push({
+      x,
+      y,
+      prevX: x,
+      prevY: y,
+      speedX,
+      speedY,
+      radius: dropRadius,
+      look: "gravel",
+    });
   }
 }
 
@@ -696,12 +720,7 @@ function rebuild(boss: Caddis, events: SimEvent[]): void {
   while (boss.fired < done && boss.fired < PIECES) {
     fitPiece(boss, boss.fired, lookOfPlace(boss.fired, true), 1);
     const { columns } = BOSS.house;
-    const at = pieceAt(
-      boss,
-      houseOf(boss),
-      Math.floor(boss.fired / columns),
-      boss.fired % columns,
-    );
+    const at = pieceAt(boss, houseOf(boss), Math.floor(boss.fired / columns), boss.fired % columns);
     if (boss.fired % 3 === 0) events.push({ type: "caddis-clack", x: at.x, y: at.y });
     boss.fired += 1;
   }

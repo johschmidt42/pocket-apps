@@ -51,6 +51,8 @@ import { spiderling } from "./spiderling.ts";
 import { antQueen } from "./antqueen.ts";
 import { centipede } from "./centipede.ts";
 import { centipedeSegment } from "./centipedesegment.ts";
+import { caddis } from "./caddis.ts";
+import { caddisNet, caddisPart, caddisThing } from "./caddis-parts.ts";
 import { harvestman } from "./harvestman.ts";
 import { harvestmanFoot } from "./harvestmanfoot.ts";
 import { bearer } from "./bearer.ts";
@@ -161,6 +163,10 @@ export const FIGURES: Figure[] = [
   centipedeSegment,
   harvestman,
   harvestmanFoot,
+  caddis,
+  caddisPart,
+  caddisThing,
+  caddisNet,
   stagBeetle,
   stagBranch,
   flylord,

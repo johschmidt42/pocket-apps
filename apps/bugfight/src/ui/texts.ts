@@ -62,6 +62,7 @@ const ENGLISH = {
     antqueen: "The Ant Queen",
     centipede: "The Giant Centipede",
     harvestman: "The Harvestman",
+    caddis: "The Master Builder",
     stagbeetle: "The Stag Beetle",
     flylord: "The Lord of the Flies",
     waspqueen: "The Wasp Queen",
@@ -74,6 +75,7 @@ const ENGLISH = {
     antqueen: "Chapter 1 · The Ant Nest",
     centipede: "Chapter 2 · Mini Boss",
     harvestman: "Chapter 3 · Mini Boss",
+    caddis: "Chapter 4 · Mini Boss",
     stagbeetle: "Chapter 2 · The Forest Floor",
     flylord: "Chapter 3 · Mini Boss",
     waspqueen: "Chapter 3 · The Picnic",
@@ -1125,6 +1127,10 @@ const ENGLISH = {
     centipedesegment: "Segment of the Centipede",
     harvestman: "Harvestman",
     harvestmanfoot: "Leg of the Harvestman",
+    caddis: "Master Builder",
+    caddispart: "House of the Master Builder",
+    caddisthing: "Building Stone",
+    caddisnet: "Net of the Master Builder",
     stagbeetle: "Stag Beetle",
     stagbranch: "Piece of Bark",
     flylord: "Lord of the Flies",
@@ -1265,6 +1271,14 @@ const ENGLISH = {
       "The ant with the most painful sting in the world: big, black and fast. She lurks in her burrow, then she hunts you. A line shows her sprint, then she shoots along it. Her sting costs two spots. She also shoots venom from her sting. The less life she has, the faster she gets. Hit her while she pants after her sprints.",
     harvestman:
       "A giant on stilts: a small round body high over the field, on eight legs of immense length. It is no spider. Its feet hurt: fly between them. A ring on the ground shows where a foot stamps down, a band shows where a leg sweeps. Shoot its body or its feet: both count. A lost leg twitches on the ground for a while. Hit its body when it dropped and sits low: then it takes more damage.",
+    caddis:
+      "A giant caddisfly larva that builds its house out of all that the brook brings. Shoot pieces off the house: only in a hole you can hurt it. It pulls the pieces out of the water and puts them on again. Thus shoot the loose pieces too. After its roll it is dizzy.",
+    caddispart:
+      "A part of the house of the master builder: a piece that catches your shots, or a hole with the soft body in it. When too much hits one hole, it turns a whole side to you.",
+    caddisthing:
+      "A stone, a button, a marble or a stick. With a pink light around it, it hurts you. Without it, it is only a building stone: shoot it, before the master builder gets it back.",
+    caddisnet:
+      "A net of silk between two stones. It stops your shots, and you cannot fly through it. A few hits cut a hole into it. It does not hurt you.",
     harvestmanfoot:
       "A foot of the harvestman. On the ground it hurts you, high in the air it does not. Shots at it count for the life of the harvestman. If a foot takes enough shots, its leg breaks off.",
     centipede:
@@ -1925,6 +1939,7 @@ const GERMAN: Texts = {
     antqueen: "Die Ameisenkönigin",
     centipede: "Der Riesen-Hundertfüßer",
     harvestman: "Der Weberknecht",
+    caddis: "Der Baumeister",
     stagbeetle: "Der Hirschkäfer",
     flylord: "Der Herr der Fliegen",
     waspqueen: "Die Wespenkönigin",
@@ -1937,6 +1952,7 @@ const GERMAN: Texts = {
     antqueen: "Kapitel 1 · Das Ameisennest",
     centipede: "Kapitel 2 · Mini-Boss",
     harvestman: "Kapitel 3 · Mini-Boss",
+    caddis: "Kapitel 4 · Mini-Boss",
     stagbeetle: "Kapitel 2 · Der Waldboden",
     flylord: "Kapitel 3 · Mini-Boss",
     waspqueen: "Kapitel 3 · Das Picknick",
@@ -2970,6 +2986,10 @@ const GERMAN: Texts = {
     centipedesegment: "Segment des Hundertfüßers",
     harvestman: "Weberknecht",
     harvestmanfoot: "Bein des Weberknechts",
+    caddis: "Baumeister",
+    caddispart: "Haus des Baumeisters",
+    caddisthing: "Baustein",
+    caddisnet: "Netz des Baumeisters",
     stagbeetle: "Hirschkäfer",
     stagbranch: "Rindenstück",
     flylord: "Herr der Fliegen",
@@ -3111,6 +3131,14 @@ const GERMAN: Texts = {
       "Die Ameise mit dem schmerzhaftesten Stich der Welt: groß, schwarz und schnell. Sie lauert in ihrem Erdloch, dann jagt sie dich. Eine Linie zeigt ihren Sprint, dann schießt sie entlang der Linie. Ihr Stich kostet zwei Lebenspunkte. Sie schießt auch Gift aus ihrem Stachel. Je weniger Leben sie hat, desto schneller wird sie. Triff sie, während sie nach ihren Sprints keucht.",
     harvestman:
       "Ein Riese auf Stelzen: ein kleiner runder Körper hoch über dem Feld, auf acht endlos langen Beinen. Er ist keine Spinne. Seine Füße tun weh: Flieg zwischen ihnen hindurch. Ein Ring am Boden zeigt, wo ein Fuß aufstampft, ein Band zeigt, wo ein Bein fegt. Schieß auf seinen Körper oder auf seine Füße: Beides zählt. Ein verlorenes Bein zuckt noch eine Weile am Boden. Triff seinen Körper, wenn er sich fallen ließ und tief sitzt: Dann nimmt er mehr Schaden.",
+    caddis:
+      "Eine riesige Köcherfliegenlarve, die ihr Haus aus allem baut, was der Bach bringt. Schieß Teile aus dem Haus heraus: Nur in einem Loch kannst du sie verletzen. Sie zieht die Teile aus dem Wasser und setzt sie wieder ein. Schieß also auch auf die losen Teile. Nach ihrem Rollen ist sie schwindelig.",
+    caddispart:
+      "Ein Teil vom Haus des Baumeisters: ein Stein, der deine Schüsse abfängt, oder ein Loch mit dem weichen Körper darin. Trifft zu viel das gleiche Loch, dreht er dir eine ganze Seite zu.",
+    caddisthing:
+      "Ein Stein, ein Knopf, eine Murmel oder ein Stock. Mit einem pinken Leuchten tut er dir weh. Ohne Leuchten ist er nur ein Baustein: Schieß ihn weg, bevor der Baumeister ihn zurückholt.",
+    caddisnet:
+      "Ein Netz aus Seide zwischen zwei Steinen. Es hält deine Schüsse auf, und du kannst nicht hindurchfliegen. Ein paar Treffer schneiden ein Loch hinein. Es tut dir nicht weh.",
     harvestmanfoot:
       "Ein Fuß des Weberknechts. Am Boden tut er dir weh, hoch in der Luft nicht. Schüsse auf ihn zählen für das Leben des Weberknechts. Bekommt ein Fuß genug Treffer ab, bricht sein Bein ab.",
     centipede:

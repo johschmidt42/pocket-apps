@@ -78,7 +78,7 @@ export type CaddisPhase = {
 export const CADDIS = {
   /** The circle of its head. The other targets are the columns of its house (`CADDIS_PART`). */
   radius: 40,
-  hitPoints: 6600,
+  hitPoints: 5000,
   entrySeconds: ARRIVAL.seconds,
   /**
    * A heap of pretty stones lies on the gravel bed: its house. Then its head comes out, and it fits one more piece, steps
@@ -109,7 +109,7 @@ export const CADDIS = {
     apart: 47,
     front: 68,
     back: 50,
-    neck: 46,
+    neck: 58,
     rest: 0.95,
     twistSeconds: 0.45,
   },
@@ -117,7 +117,7 @@ export const CADDIS = {
    * The soft body without a house: its columns are nearer. It follows the head as a chain. Each part turns by up to `wave`
    * radians to both sides, and straightens behind the part before it (`stiff` per second).
    */
-  naked: { apart: 33, neck: 40, wave: 0.3, wavesPerSecond: 1.9, bend: 0.95, stiff: 7 },
+  naked: { apart: 34, neck: 92, wave: 0.3, wavesPerSecond: 1.9, bend: 0.95, stiff: 7 },
   /**
    * A piece of the house: its hit points. Each look takes a part of them (`PIECE_LIFE`). A piece that it glued on again is
    * weaker (`mended`), and one that lies in the water has only `loose` of them. When a piece breaks off, the glue of the pieces
@@ -224,8 +224,8 @@ export const CADDIS = {
    */
   dart: {
     count: 4,
-    coilSeconds: 0.62,
-    down: 1050,
+    coilSeconds: 0.75,
+    down: 960,
     up: 760,
     wide: 85,
     long: 330,
@@ -241,7 +241,7 @@ export const CADDIS = {
   gravel: {
     turnSeconds: 0.75,
     fans: 5,
-    grains: 10,
+    grains: 8,
     everySeconds: 0.42,
     arc: 2.1,
     speed: 330,
@@ -339,4 +339,4 @@ export const CADDIS_NET = {
  * Its death: it wraps itself in silk as a pupa. Then the cocoon bursts, and a small plain caddisfly sits there, looks at
  * Seven (`lookSeconds`) and flies off (`flySeconds`).
  */
-export const CADDIS_FLY = { lookSeconds: 1.1, flySeconds: 1.7 };
+export const CADDIS_FLY = { lookSeconds: 0.85, flySeconds: 1.5 };

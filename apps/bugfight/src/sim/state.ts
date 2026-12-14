@@ -2014,14 +2014,7 @@ export type CaddisThing = EnemyBase & {
    * - "floating": a row of sticks in the current.
    */
   state:
-    | "flying"
-    | "drifting"
-    | "reeling"
-    | "hopping"
-    | "looping"
-    | "bouncing"
-    | "laying"
-    | "floating";
+    "flying" | "drifting" | "reeling" | "hopping" | "looping" | "bouncing" | "laying" | "floating";
   /** Its start and the end of its way. For a loop, the end is its farthest point. */
   fromX: number;
   fromY: number;

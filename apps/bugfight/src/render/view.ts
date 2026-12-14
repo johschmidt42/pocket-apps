@@ -48,6 +48,7 @@ import { createSpecialBurstsView } from "./special-bursts-view.ts";
 import { createSpecialsView } from "./specials-view.ts";
 import { createStage } from "./stage.ts";
 import { createCentipedeMarksView } from "./centipede-marks-view.ts";
+import { createCaddisView } from "./caddis-view.ts";
 import { createHarvestmanLegsView } from "./harvestman-legs-view.ts";
 import { createHarvestmanMarksView } from "./harvestman-marks-view.ts";
 import { createStagMarksView } from "./stag-marks-view.ts";
@@ -242,6 +243,7 @@ const SCENE_ORDER = [
   "fruitflies",
   "whirligigs",
   "harvestmanLegs",
+  "caddis",
   "leaves",
   "falls",
   "lanterns",
@@ -330,6 +332,7 @@ const UPDATE_ORDER = allLayers([
   "fruitflies",
   "whirligigs",
   "harvestmanLegs",
+  "caddis",
   "leaves",
   "falls",
   "lanterns",
@@ -412,6 +415,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const centipedeMarks = createCentipedeMarksView();
   const harvestmanMarks = createHarvestmanMarksView();
   const harvestmanLegs = createHarvestmanLegsView();
+  const caddis = createCaddisView();
   const leafPile = createLeafPileView();
   const sapStump = createSapStumpView();
   const creamCake = createCreamCakeView();
@@ -950,6 +954,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: harvestmanLegs.reset,
       dispose: harvestmanLegs.dispose,
+    },
+    // The house of the Master Builder, its soft body, its things, its nets and the marks of its attacks.
+    caddis: {
+      object: caddis.object,
+      update: (state, moment) => {
+        caddis.update(state, moment);
+      },
+      reset: caddis.reset,
+      dispose: caddis.dispose,
     },
     shells: {
       object: shells.object,

@@ -119,6 +119,11 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   // The harvestman walks on its long legs.
   "harvestman",
   "harvestmanfoot",
+  // The Master Builder crawls and swims, and its things have no wings.
+  "caddis",
+  "caddispart",
+  "caddisthing",
+  "caddisnet",
   // The stag beetle walks. In his flight, he drones (`isDroning()`).
   "stagbeetle",
   "stagbranch",
@@ -415,6 +420,8 @@ const BOSS_MUSIC = {
   giantcutter: "musicBossCutter",
   centipede: "musicBossCentipede",
   harvestman: "musicBossHarvestman",
+  // Until its own music comes: the music of the other big worker.
+  caddis: "musicBossCutter",
   stagbeetle: "musicBossStag",
   flylord: "musicBossFly",
   waspqueen: "musicBossWasp",

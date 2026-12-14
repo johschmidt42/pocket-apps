@@ -1,6 +1,6 @@
 import { CADDIS as BOSS } from "../content/caddis.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
-import { isCaddisOpen, isCaddisUntouchable } from "./caddis.ts";
+import { isCaddisHarmless, isCaddisOpen, isCaddisUntouchable } from "./caddis.ts";
 import { caddisOf, frontPiece, houseOf, isNaked } from "./caddis-house.ts";
 import { loopPlace, rowSpeed, thingRadius } from "./caddis-things.ts";
 import { clamp } from "./curves.ts";
@@ -64,7 +64,8 @@ function dangerOf(thing: CaddisThing, boss: Caddis): Danger | null {
         const landing = Math.round(ticks / hop);
         const at = landing < 1 ? undefined : thing.path[landing - 1];
         if (at === undefined || Math.abs(ticks - landing * hop) > hop * 0.3) return null;
-        return { ...at, radius };
+        // It is low a little before and after its landing.
+        return { ...at, radius: radius + 18 };
       };
     }
     case "looping":
@@ -122,11 +123,10 @@ function harmOfBoss(state: GameState, boss: Caddis, place: Point): number {
   if (boss.state === "coiling" || boss.state === "darting")
     for (let index = boss.leg; index < boss.path.length; index += 3) {
       const at = boss.path[index];
-      if (at !== undefined)
-        near(Math.hypot(place.x - at.x, place.y - at.y), BOSS.radius + 50, 90);
+      if (at !== undefined) near(Math.hypot(place.x - at.x, place.y - at.y), BOSS.radius + 62, 260);
     }
-  if (boss.state === "whirling")
-    near(Math.hypot(place.x - boss.x, place.y - boss.y), 230, 600);
+  if (boss.state === "whirling") near(Math.hypot(place.x - boss.x, place.y - boss.y), 250, 600);
+  if (isCaddisHarmless(boss)) return harm;
   const reach = boss.hat === null ? BOSS.radius : 60;
   near(Math.hypot(place.x - boss.x, place.y - boss.y), reach + PLAYER_HIT_RADIUS + 45, 900);
   for (const enemy of state.enemies) {
@@ -157,7 +157,7 @@ function harmOfThings(
       const x = drop.x + drop.speedX * time;
       const y = drop.y + drop.speedY * time;
       const free = Math.hypot(place.x - x, place.y - y) - drop.radius - PLAYER_HIT_RADIUS;
-      if (free < MARGIN - 6) harm += (260 + (MARGIN - free) * 10) / (1 + time * 3);
+      if (free < MARGIN) harm += (420 + (MARGIN - free) * 14) / (1 + time * 3);
     }
   }
   return harm;
