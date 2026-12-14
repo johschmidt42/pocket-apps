@@ -122,6 +122,15 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   },
   // The wasp queen: most of her moments are events.
   waspqueen: { entering: "bossIntro", panting: "waspQueenPant", curling: "queenSwell" },
+  // The Emperor Dragonfly: the warnings of the larva, and the rest on the lily pad. The rest of its moments are events.
+  dragonfly: {
+    entering: "bossIntro",
+    masking: "laneWarn",
+    sucking: "bombardierAim",
+    stuck: "beetleStuck",
+    glaring: "hoverWarn",
+    basking: "cutterDizzy",
+  },
   waspguard: { hatching: "waspGuardHatch", aiming: "mosquitoWarn" },
   antqueen: {
     entering: "bossIntro",

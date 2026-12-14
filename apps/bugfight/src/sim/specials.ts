@@ -13,7 +13,7 @@ import { ticksOf } from "./enemy-helpers.ts";
 import { burstTypeOf, type SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
-import { targetRadiusOf, touch } from "./hits.ts";
+import { targetRadiusOf, touch, touchesTarget } from "./hits.ts";
 import type { GameState, Player, SpecialBurst, SpecialShot } from "./state.ts";
 import { blastOf, fullCharges } from "./upgrades.ts";
 
@@ -133,7 +133,7 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
     const hits = state.enemies.some(
       (enemy) =>
         isReachable(enemy) &&
-        touch(shot.x, shot.y, enemy.x, enemy.y, radius + targetRadiusOf(enemy)),
+        touchesTarget(enemy, shot.x, shot.y, radius),
     );
     if (hits || isAtEnd(shot)) {
       state.specialBursts.push({

@@ -234,6 +234,26 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "flylord-collar": "flylordCollar",
   "flylord-knock": "flylordKnock",
   "flylord-hatch": "pupaHatch",
+  // The Emperor Dragonfly: sounds of other insects, until its own sounds are here.
+  "dragonfly-dive": "raindropSplash",
+  "dragonfly-bubble": "eggDrop",
+  "dragonfly-boil": "bossRear",
+  "dragonfly-surge": "jetBurst",
+  "dragonfly-mask": "jawDash",
+  "dragonfly-clack": "jawSnap",
+  "dragonfly-jet": "jetBurst",
+  "dragonfly-crack": "roofCrack",
+  "dragonfly-hatch": "pupaHatch",
+  "dragonfly-unfold": "flowerGlow",
+  "dragonfly-lock": "laneWarn",
+  "dragonfly-strike": "hornetHunt",
+  "dragonfly-dart": "hoverDart",
+  "dragonfly-perch": "leapLand",
+  "dragonfly-fan": "bossSpit",
+  "dragonfly-wind": "windGust",
+  "dragonfly-beat": "bossSwing",
+  "dragonfly-skin-hit": "hitPaper",
+  "dragonfly-skin-torn": "silkTorn",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -413,6 +433,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   centipede: "centipedeDeath",
   harvestman: "harvestmanDeath",
   flylord: "flylordDeath",
+  dragonfly: "centipedeDeath",
 };
 
 /** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
@@ -427,6 +448,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   flylord: "flylordRoar",
   stagbeetle: "stagRoar",
   waspqueen: "waspQueenRoar",
+  dragonfly: "centipedeRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -441,6 +463,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   flylord: "flylordRage",
   stagbeetle: "stagRage",
   waspqueen: "waspQueenRage",
+  dragonfly: "centipedeRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */

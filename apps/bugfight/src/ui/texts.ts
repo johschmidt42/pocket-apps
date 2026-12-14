@@ -65,6 +65,7 @@ const ENGLISH = {
     stagbeetle: "The Stag Beetle",
     flylord: "The Lord of the Flies",
     waspqueen: "The Wasp Queen",
+    dragonfly: "The Emperor Dragonfly",
   } satisfies Record<BossChoice, string>,
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini Boss",
@@ -77,6 +78,7 @@ const ENGLISH = {
     stagbeetle: "Chapter 2 · The Forest Floor",
     flylord: "Chapter 3 · Mini Boss",
     waspqueen: "Chapter 3 · The Picnic",
+    dragonfly: "Chapter 4 · Mini Boss",
   } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
   bossCries: (name: string) => `${name} cries out`,
@@ -1105,6 +1107,7 @@ const ENGLISH = {
     courtier: "Courtier",
     pupa: "Fly Pupa",
     waspqueen: "Wasp Queen",
+    dragonfly: "Emperor Dragonfly",
     waspguard: "Wasp Guard",
     paperwall: "Paper Wall",
     soldier: "Soldier Ant",
@@ -1246,6 +1249,8 @@ const ENGLISH = {
     courtier:
       "A green bottle fly at the court of the Lord of the Flies. It flies around him while he eats and catches your shots. Then it blinks and darts at you in a straight line.",
     pupa: "The brown barrel in which a maggot turns into a fly. It rolls out of the cake and down the field. Break it, else two flies hatch out of it.",
+    dragonfly:
+      "The king of the air over the pond. It starts as a larva in the water: it shoots out its long arm with two hooks, swims with a jet out of its tail, and bursts out of the water where the bubbles boil. Fly off the line: then its arm lies on the water, and each shot at it counts double. Then it hatches on a lily pad. The dragonfly does not chase you. It flies to the place where you will be: change your direction when the mark closes. After its flights it cools down on a lily pad. Then hit it.",
     waspqueen:
       "The boss of the paper nest, and a fencer. Her sting is her rapier. A lane shows each lunge: fly out of it. She fences in combos, with a feint between the lunges. After a full combo she is out of breath: now hit her. Do not shoot while she holds her parry: your shots come back as stings. The cells of the floor bulge before they burst. She builds walls of paper: shoot a hole into them and fly through. Her own lunges tear them too. Her guard flies in a ring, then in a phalanx. In the last phase her nest falls apart.",
     waspguard:
@@ -1882,6 +1887,7 @@ const GERMAN: Texts = {
     stagbeetle: "Der Hirschkäfer",
     flylord: "Der Herr der Fliegen",
     waspqueen: "Die Wespenkönigin",
+    dragonfly: "Die Königslibelle",
   },
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini-Boss",
@@ -1894,6 +1900,7 @@ const GERMAN: Texts = {
     stagbeetle: "Kapitel 2 · Der Waldboden",
     flylord: "Kapitel 3 · Mini-Boss",
     waspqueen: "Kapitel 3 · Das Picknick",
+    dragonfly: "Kapitel 4 · Mini-Boss",
   },
   bossCries: (name: string) => `${name} schreit`,
   settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", drops: "Drops" },
@@ -2904,6 +2911,7 @@ const GERMAN: Texts = {
     courtier: "Höfling",
     pupa: "Fliegenpuppe",
     waspqueen: "Wespenkönigin",
+    dragonfly: "Königslibelle",
     waspguard: "Wespen-Garde",
     paperwall: "Papierwand",
     soldier: "Soldatin",
@@ -3046,6 +3054,8 @@ const GERMAN: Texts = {
     courtier:
       "Eine grüne Goldfliege am Hof des Herrn der Fliegen. Sie umkreist ihn, während er frisst, und fängt deine Schüsse ab. Dann blinkt sie und saust in gerader Linie auf dich zu.",
     pupa: "Das braune Fässchen, in dem aus einer Made eine Fliege wird. Es rollt aus der Torte und das Feld hinunter. Zerbrich es, sonst schlüpfen zwei Fliegen daraus.",
+    dragonfly:
+      "Der König der Lüfte über dem Teich. Er beginnt als Larve im Wasser: Er schießt seinen langen Fangarm mit zwei Haken heraus, schwimmt mit einem Wasserstrahl aus seinem Schwanz und bricht dort aus dem Wasser, wo die Blasen brodeln. Flieg aus der Linie: Dann liegt sein Arm auf dem Wasser, und jeder Schuss darauf zählt doppelt. Danach schlüpft er auf einem Seerosenblatt. Die Libelle jagt dir nicht nach. Sie fliegt dorthin, wo du gleich sein wirst: Ändere deine Richtung, wenn sich die Marke schließt. Nach ihren Flügen kühlt sie sich auf einem Seerosenblatt ab. Dann triff sie.",
     waspqueen:
       "Der Boss des Papiernests, und eine Fechterin. Ihr Stachel ist ihr Degen. Eine Bahn zeigt jeden Ausfall: Flieg hinaus. Sie ficht in Serien, mit einer Finte zwischen den Ausfällen. Nach einer vollen Serie ist sie außer Atem: Jetzt triff sie. Schieß nicht, während sie ihre Parade hält: Deine Schüsse kommen als Stacheln zurück. Die Zellen des Bodens wölben sich, bevor sie platzen. Sie baut Wände aus Papier: Schieß ein Loch hinein und flieg hindurch. Auch ihre eigenen Ausfälle zerreißen sie. Ihre Garde fliegt im Ring, dann in einer Phalanx. In der letzten Phase fällt ihr Nest auseinander.",
     waspguard:
