@@ -155,28 +155,22 @@ export function sideToSeven(boss: Pick<Deathwatch, "aimY">): "hood" | "side" | "
   return boss.aimY > FACING ? "back" : "side";
 }
 
+/** The part of the damage that it takes in a state. In all others it is the part of its flight. */
+const PART_IN: Partial<Record<Deathwatch["state"], number>> = {
+  peeking: BOSS.damage.head,
+  lovesick: BOSS.damage.lovesick,
+  stuck: BOSS.damage.open,
+  dizzy: BOSS.damage.open,
+  exposed: BOSS.damage.dead,
+  feigning: BOSS.damage.hood,
+};
+
 /** The part of the damage of a hit that it takes. */
 export function deathwatchDamage(boss: Deathwatch, damage: number): number {
   if (isDeathwatchUntouchable(boss)) return 0;
-  const part = BOSS.damage;
-  switch (boss.state) {
-    case "peeking":
-      return damage * part.head;
-    case "lovesick":
-      return damage * part.lovesick;
-    case "ticking":
-    case "striking":
-      return damage * part[sideToSeven(boss)];
-    case "stuck":
-    case "dizzy":
-      return damage * part.open;
-    case "exposed":
-      return damage * part.dead;
-    case "feigning":
-      return damage * part.hood;
-    default:
-      return damage * part.flight;
-  }
+  const onClock = boss.state === "ticking" || boss.state === "striking";
+  const part = onClock ? BOSS.damage[sideToSeven(boss)] : PART_IN[boss.state];
+  return damage * (part ?? BOSS.damage.flight);
 }
 
 /** True while a stone bounces off its hood. */
@@ -434,29 +428,16 @@ function fightInBarrel(
 ): void {
   const turns = boss.state === "corking" || boss.state === "spouting";
   if (!turns) sway(barrel);
-  switch (boss.state) {
-    case "knocking":
-      knockOut(boss, barrel, events);
-      break;
-    case "peeking":
-    case "lovesick":
-      lookOut(state, boss, events);
-      break;
-    case "ducking":
-      duck(state, boss, barrel);
-      break;
-    case "listening":
-      listen(state, boss, barrel, events);
-      break;
-    case "corking":
-      uncork(state, boss, barrel, events);
-      break;
-    case "spouting":
-      spout(state, boss, barrel);
-      break;
-    default:
-      boss.attackTicks -= 1;
-      if (boss.attackTicks <= 0) attackInBarrel(state, boss, barrel);
+  const { state: now } = boss;
+  if (now === "knocking") knockOut(boss, barrel, events);
+  else if (now === "peeking" || now === "lovesick") lookOut(state, boss, events);
+  else if (now === "ducking") duck(state, boss, barrel);
+  else if (now === "listening") listen(state, boss, barrel, events);
+  else if (now === "corking") uncork(state, boss, barrel, events);
+  else if (now === "spouting") spout(state, boss, barrel);
+  else {
+    boss.attackTicks -= 1;
+    if (boss.attackTicks <= 0) attackInBarrel(state, boss, barrel);
   }
 }
 
@@ -468,30 +449,23 @@ function liveInBarrel(
   events: SimEvent[],
 ): void {
   barrel.jolt = Math.max(barrel.jolt - 4 * TICK_SECONDS, 0);
-  switch (boss.state) {
-    case "waiting":
-    case "entering":
-    case "noticing":
-      enterArena(state, boss, barrel, events);
-      break;
-    case "roaring":
-      boss.out = smooth(boss.stateTicks / ticksOf(BOSS.knock.outSeconds));
-      if (after(boss, BOSS.roarSeconds)) {
-        boss.attack = null;
-        setState(boss, "ducking");
-      }
-      break;
-    case "raging":
-      boss.out = Math.max(boss.out - 4 * TICK_SECONDS, 0);
-      barrel.jolt = 1;
-      if (after(boss, BOSS.rageSeconds)) {
-        burstBarrel(state, boss, barrel, events);
-        return;
-      }
-      break;
-    default:
-      fightInBarrel(state, boss, barrel, events);
-  }
+  const { state: now } = boss;
+  if (now === "waiting" || now === "entering" || now === "noticing")
+    enterArena(state, boss, barrel, events);
+  else if (now === "roaring") {
+    boss.out = smooth(boss.stateTicks / ticksOf(BOSS.knock.outSeconds));
+    if (after(boss, BOSS.roarSeconds)) {
+      boss.attack = null;
+      setState(boss, "ducking");
+    }
+  } else if (now === "raging") {
+    boss.out = Math.max(boss.out - 4 * TICK_SECONDS, 0);
+    barrel.jolt = 1;
+    if (after(boss, BOSS.rageSeconds)) {
+      burstBarrel(state, boss, barrel, events);
+      return;
+    }
+  } else fightInBarrel(state, boss, barrel, events);
   sitInBarrel(boss, barrel);
 }
 
@@ -593,27 +567,19 @@ function liveOnClock(
   clock: DeathwatchClock,
   events: SimEvent[],
 ): void {
-  switch (boss.state) {
-    case "bursting":
-      buildClock(boss, clock, events);
-      return;
-    case "striking":
-      strike(boss, clock, events);
-      return;
-    case "raging":
-      if (after(boss, BOSS.rageSeconds)) setState(boss, "tearing");
-      return;
-    case "tearing":
-      if (!after(boss, BOSS.tear.pullSeconds)) return;
-      boss.clock = null;
-      events.push({ type: "deathwatch-tear", x: boss.x, y: boss.y });
-      hangPendulum(state);
-      setWay(boss, { x: 0, y: BOSS.hover.start });
-      setState(boss, "rising");
-      return;
-    default:
-      tick(state, boss, clock, events);
-  }
+  const { state: now } = boss;
+  if (now === "bursting") buildClock(boss, clock, events);
+  else if (now === "striking") strike(boss, clock, events);
+  else if (now === "raging") {
+    if (after(boss, BOSS.rageSeconds)) setState(boss, "tearing");
+  } else if (now === "tearing") {
+    if (!after(boss, BOSS.tear.pullSeconds)) return;
+    boss.clock = null;
+    events.push({ type: "deathwatch-tear", x: boss.x, y: boss.y });
+    hangPendulum(state);
+    setWay(boss, { x: 0, y: BOSS.hover.start });
+    setState(boss, "rising");
+  } else tick(state, boss, clock, events);
 }
 
 // Phase 3: the flight.
@@ -627,18 +593,14 @@ function startHover(boss: Deathwatch): void {
 
 /** Its next attack in the air. */
 function attackInFlight(boss: Deathwatch, group: DeathwatchGroup): void {
-  switch (nextAttack(boss)) {
-    case "chime":
-      setWay(boss, { x: 0, y: group.top });
-      setState(boss, "centering");
-      return;
-    case "ride":
-      setWay(boss, boss);
-      setState(boss, "boarding");
-      return;
-    default:
-      setState(boss, "humming");
-  }
+  const next = nextAttack(boss);
+  if (next === "chime") {
+    setWay(boss, { x: 0, y: group.top });
+    setState(boss, "centering");
+  } else if (next === "ride") {
+    setWay(boss, boss);
+    setState(boss, "boarding");
+  } else setState(boss, "humming");
 }
 
 /** It hums and aims, then it flies at Seven. It gets stuck in the floor. */
@@ -741,31 +703,30 @@ function ride(state: GameState, boss: Deathwatch, events: SimEvent[]): void {
 /** It plays dead. A shot that hits it too early wakes it. */
 function playDead(state: GameState, boss: Deathwatch, events: SimEvent[]): void {
   const { fallSeconds, stillSeconds, openSeconds, wakeSeconds, rings, ring } = BOSS.dead;
-  switch (boss.state) {
-    case "falling":
-      if (moveOnWay(boss, fallSeconds) < 1) return;
-      events.push({ type: "deathwatch-dead", x: boss.x, y: boss.y });
-      setState(boss, "feigning");
-      return;
-    case "feigning":
-      if (!after(boss, stillSeconds)) return;
-      events.push({ type: "deathwatch-twitch", x: boss.x, y: boss.y });
-      setState(boss, "exposed");
-      return;
-    case "exposed":
-      if (after(boss, openSeconds)) flyBack(boss);
-      return;
-    default: {
-      const every = ticksOf(wakeSeconds / rings);
-      if (boss.stateTicks % every === 0 && boss.fired < rings) {
-        const { speed, radius } = BOSS.dead;
-        throwRing(state, boss, ring, boss.fired * (Math.PI / ring), { speed, radius });
-        boss.fired += 1;
-        events.push({ type: "deathwatch-spit", x: boss.x, y: boss.y });
-      }
-      if (after(boss, wakeSeconds)) flyBack(boss);
-    }
+  if (boss.state === "falling") {
+    if (moveOnWay(boss, fallSeconds) < 1) return;
+    events.push({ type: "deathwatch-dead", x: boss.x, y: boss.y });
+    setState(boss, "feigning");
+    return;
   }
+  if (boss.state === "feigning") {
+    if (!after(boss, stillSeconds)) return;
+    events.push({ type: "deathwatch-twitch", x: boss.x, y: boss.y });
+    setState(boss, "exposed");
+    return;
+  }
+  if (boss.state === "exposed") {
+    if (after(boss, openSeconds)) flyBack(boss);
+    return;
+  }
+  const every = ticksOf(wakeSeconds / rings);
+  if (boss.stateTicks % every === 0 && boss.fired < rings) {
+    const { speed, radius } = BOSS.dead;
+    throwRing(state, boss, ring, boss.fired * (Math.PI / ring), { speed, radius });
+    boss.fired += 1;
+    events.push({ type: "deathwatch-spit", x: boss.x, y: boss.y });
+  }
+  if (after(boss, wakeSeconds)) flyBack(boss);
 }
 
 /** All that it does in its flight. */
@@ -775,36 +736,18 @@ function liveInFlight(
   group: DeathwatchGroup,
   events: SimEvent[],
 ): void {
-  switch (boss.state) {
-    case "rising":
-      aimAt(boss, state.player);
-      if (moveOnWay(boss, BOSS.ram.backSeconds) >= 1) startHover(boss);
-      return;
-    case "humming":
-    case "ramming":
-    case "stuck":
-      ram(state, boss, events);
-      return;
-    case "centering":
-    case "chiming":
-      chime(state, boss, events);
-      return;
-    case "boarding":
-    case "riding":
-    case "dizzy":
-      ride(state, boss, events);
-      return;
-    case "falling":
-    case "feigning":
-    case "exposed":
-    case "waking":
-      playDead(state, boss, events);
-      return;
-    default:
-      hoverOver(state, boss, group.top);
-      boss.attackTicks -= 1;
-      if (boss.attackTicks <= 0) attackInFlight(boss, group);
-  }
+  const { state: now } = boss;
+  if (now === "rising") {
+    aimAt(boss, state.player);
+    if (moveOnWay(boss, BOSS.ram.backSeconds) >= 1) startHover(boss);
+  } else if (now === "hovering") {
+    hoverOver(state, boss, group.top);
+    boss.attackTicks -= 1;
+    if (boss.attackTicks <= 0) attackInFlight(boss, group);
+  } else if (now === "humming" || now === "ramming" || now === "stuck") ram(state, boss, events);
+  else if (now === "centering" || now === "chiming") chime(state, boss, events);
+  else if (now === "boarding" || now === "riding" || now === "dizzy") ride(state, boss, events);
+  else playDead(state, boss, events);
 }
 
 /** Moves the Deathwatch for one tick. */
@@ -852,7 +795,8 @@ export function hurtDeathwatch(
     return;
   }
   const last = boss.hitPoints <= BOSS.hitPoints * BOSS.dead.from && boss.hitPoints > 0;
-  if (last && boss.phase === 3 && !boss.feigned && !isDeathwatchUntouchable(boss)) fallDown(boss);
+  const flies = boss.barrel === null && boss.clock === null;
+  if (last && flies && !boss.feigned && !isDeathwatchUntouchable(boss)) fallDown(boss);
 }
 
 /** A hit on a stave or through a hole: the beetle in the barrel loses the life. It does not die in there. */

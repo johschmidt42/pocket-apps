@@ -42,28 +42,26 @@ function bounce(part: DeathwatchPart, boss: Deathwatch, events: SimEvent[]): voi
   part.x += part.speedX * TICK_SECONDS;
   part.y += part.speedY * TICK_SECONDS;
   part.turn += (part.speedX / 60) * TICK_SECONDS;
-  let hit = false;
   const reflect = (x: number, y: number) => {
     // It flies against the edge: its speed along the normal turns round.
     const into = part.speedX * x + part.speedY * y;
-    if (into >= 0) return;
+    if (into >= 0) return false;
     part.speedX -= 2 * into * x;
     part.speedY -= 2 * into * y;
-    hit = true;
+    return true;
   };
   const maxX = FIELD.width / 2 - radius;
   const maxY = FIELD.height / 2 - radius;
-  if (part.x < -maxX) reflect(1, 0);
-  if (part.x > maxX) reflect(-1, 0);
-  if (part.y < -maxY) reflect(0, 1);
-  if (part.y > maxY) reflect(0, -1);
+  const hits: boolean[] = [];
+  if (Math.abs(part.x) > maxX) hits.push(reflect(-Math.sign(part.x), 0));
+  if (Math.abs(part.y) > maxY) hits.push(reflect(0, -Math.sign(part.y)));
   if (boss.barrel !== null && part.bounces > 0)
     for (const circle of circlesOf(boss.barrel)) {
       const far = Math.hypot(part.x - circle.x, part.y - circle.y);
       if (far < circle.radius + radius * 0.7 && far > 1)
-        reflect((part.x - circle.x) / far, (part.y - circle.y) / far);
+        hits.push(reflect((part.x - circle.x) / far, (part.y - circle.y) / far));
     }
-  if (!hit) return;
+  if (!hits.includes(true)) return;
   part.bounces += 1;
   // It keeps its speed, also when the stones pushed it.
   const now = Math.max(Math.hypot(part.speedX, part.speedY), 1);

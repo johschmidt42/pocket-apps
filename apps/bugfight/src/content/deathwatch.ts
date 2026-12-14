@@ -179,7 +179,7 @@ export const DEATHWATCH = {
       { runs: [8], strikes: 3 },
       { runs: [5, -4, 2], strikes: 4 },
       { runs: [3, -2, 5, -3], strikes: 5 },
-    ] as readonly ClockRound[],
+    ] satisfies ClockRound[],
     /**
      * The strikes: one each `strikeSeconds`. Each one is a ring of shock that runs at `speed` to `end`, with `gaps` gaps of
      * the width `gap`. From strike to strike, the gaps move on by `shift` hours. After the last one it waits for
@@ -238,8 +238,8 @@ export const DEATHWATCH = {
     afterSeconds: 0.5,
   },
   /**
-   * The ride: it flies to the disc in `boardSeconds`, sits on it `sits` over its middle, rides for `swings` swings, and kicks `splinters` splinters off it each
-   * `everySeconds`. Then it is dizzy for `dizzySeconds`.
+   * The ride: it flies to the disc in `boardSeconds`. It sits `sits` above the middle of the disc, rides for `swings` swings,
+   * and kicks `splinters` splinters off it each `everySeconds`. Then it is dizzy for `dizzySeconds`.
    */
   ride: {
     boardSeconds: 0.6,
