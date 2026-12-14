@@ -11,7 +11,7 @@ import {
   onTongue,
   secondsToLook,
 } from "./frog.ts";
-import type { Cleg, GameState, Midge } from "./state.ts";
+import type { Cleg, FrogTongue, GameState, Midge } from "./state.ts";
 import { boltsOf } from "./storm.ts";
 
 // What the bot does in the two hazard levels of the pond (chapter 4): it stands still while the frog looks, and it keeps
@@ -19,6 +19,8 @@ import { boltsOf } from "./storm.ts";
 
 /** The speed of the bot in units per second, with some time to think. */
 const PACE = 520;
+/** It sees a new mark after this time, as a person. */
+const SEES_AFTER = 0.24;
 /** It stays this far inside of the field. */
 const EDGE = 50;
 
@@ -73,6 +75,11 @@ function swarmCost(state: GameState, at: Point): number {
   return cost;
 }
 
+/** True while a mark is so new that a person does not see it yet. */
+function isNew({ phase, ticks }: FrogTongue): boolean {
+  return phase === "aim" && ticks * TICK_SECONDS < SEES_AFTER;
+}
+
 /** The frog: undefined in other levels. */
 function underFrog(state: GameState): Point | undefined {
   if (state.wave.frog === undefined) return undefined;
@@ -80,7 +87,9 @@ function underFrog(state: GameState): Point | undefined {
   const now = frogSeconds(state);
   const frogs = frogsOf(state);
   const tongues = frogs.flatMap((frog) =>
-    frog.tongue === null || frog.tongue.phase === "back" ? [] : [{ frog, tongue: frog.tongue }],
+    frog.tongue === null || frog.tongue.phase === "back" || isNew(frog.tongue)
+      ? []
+      : [{ frog, tongue: frog.tongue }],
   );
   const onMark = (at: Point) =>
     tongues.some(({ frog, tongue }) => onTongue(frog, tongue, 1, at, 34)) ? 400 : 0;
@@ -120,7 +129,7 @@ function underStorm(state: GameState): Point | undefined {
     for (const bolt of bolts) {
       const left = bolt.phase === "glow" ? bolt.left * TICK_SECONDS : 0;
       // A long time before the lightning, the bot does not mind its line, as a player.
-      if (left > 0.9) continue;
+      if (left > 0.62) continue;
       const gap = Math.min(
         ...bolt.links.map(({ from, to }) => {
           const one = bolt.places[from] ?? at;
@@ -135,7 +144,7 @@ function underStorm(state: GameState): Point | undefined {
       if (gap < 34) cost += 300 + (34 - gap) * 4;
     }
     for (const cleg of clegs) {
-      const next = { x: cleg.x + cleg.aimX * 75, y: cleg.y + cleg.aimY * 75 };
+      const next = { x: cleg.x + cleg.aimX * 60, y: cleg.y + cleg.aimY * 60 };
       const near = farFromLine(cleg, next, at);
       if (near < 72) cost += (72 - near) * 5;
     }

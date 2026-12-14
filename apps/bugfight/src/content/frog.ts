@@ -131,22 +131,27 @@ export const FROG = {
     { at: 13.4, count: 8, from: { x: 900, y: -120 } },
     // To the frog at the left: the swarms come from the right.
     { at: 16.6, count: 10, from: { x: 900, y: 120 }, dance: { x: 210, y: 130, stay: 2.2 } },
-    { at: 19.2, count: 8, from: { x: 900, y: -240 } },
+    { at: 17.4, count: 8, from: { x: 900, y: -240 } },
+    { at: 20, count: 8, from: { x: 240, y: 560 } },
     { at: 22.4, count: 11, from: { x: 300, y: 560 }, dance: { x: 60, y: 160, stay: 2.6 } },
-    { at: 25.2, count: 9, from: { x: 900, y: -60 } },
+    { at: 24.2, count: 9, from: { x: 900, y: -60 } },
     { at: 27.8, count: 9, from: { x: -160, y: 560 } },
     // To the frog at the right.
     { at: 31.4, count: 11, from: { x: -900, y: 160 }, dance: { x: -220, y: 110, stay: 2 } },
-    { at: 34.2, count: 9, from: { x: -900, y: -220 } },
+    { at: 33, count: 9, from: { x: -900, y: -220 } },
+    { at: 35, count: 9, from: { x: -340, y: 560 } },
     { at: 36.6, count: 9, from: { x: 120, y: 560 } },
     { at: 39.4, count: 12, from: { x: -900, y: 220 }, dance: { x: -40, y: 130, stay: 2.2 } },
-    { at: 42.4, count: 9, from: { x: -900, y: -40 } },
+    { at: 41, count: 9, from: { x: -900, y: -40 } },
+    { at: 43.4, count: 9, from: { x: 80, y: 560 } },
     // Two frogs.
     { at: 46.4, count: 12, from: { x: 0, y: 560 }, dance: { x: 0, y: 190, stay: 2.4 } },
-    { at: 49.6, count: 9, from: { x: 360, y: 560 } },
+    { at: 48.2, count: 9, from: { x: 900, y: -260 } },
+    { at: 50, count: 9, from: { x: 360, y: 560 } },
     { at: 51.8, count: 9, from: { x: -360, y: 560 } },
     { at: 54.2, count: 12, from: { x: 0, y: 560 }, dance: { x: 0, y: 120, stay: 2 } },
-    { at: 57, count: 9, from: { x: -240, y: 560 } },
+    { at: 56.6, count: 9, from: { x: -240, y: 560 } },
+    { at: 58, count: 9, from: { x: -900, y: -300 } },
     { at: 59.4, count: 10, from: { x: 240, y: 560 } },
     { at: 61.6, count: 16, from: { x: 0, y: 560 }, dance: { x: 0, y: 60, stay: 1.6 } },
   ] satisfies MidgeSwarm[],
@@ -185,13 +190,13 @@ export const FROG = {
    * `fade` units in each second: a slow drift, a hand that trembles or a short slide after a key do no harm. In the first
    * `grace` seconds of a look, the frog gets only to `most` of it.
    */
-  alarm: { way: 105, fade: 80, grace: 0.28, most: 0.75 },
+  alarm: { way: 95, fade: 80, grace: 0.28, most: 0.75 },
   /** The eyes keep their hunger for this time, then the frog snaps at a midge by itself. */
   hungry: 0.95,
   tongue: {
     /** The mark shows for this time before the tongue comes: for Seven, for the next time in the same look, for a midge. */
-    aim: 0.66,
-    again: 0.48,
+    aim: 0.6,
+    again: 0.44,
     midge: 0.62,
     /** From the second time in a look on, the frog aims this many seconds ahead of him. */
     lead: 0.2,
@@ -213,12 +218,12 @@ export const FROG = {
   swarm: {
     speed: 430,
     /** The swarm draws together for this time, then it flies at the place of Seven. */
-    gather: 0.5,
-    attack: 330,
+    gather: 0.45,
+    attack: 440,
     /** The size of the dance of the midges, and of the swarm in its attack. */
     wide: 84,
     high: 96,
-    narrow: 50,
+    narrow: 66,
   },
   nut: {
     speed: 92,
