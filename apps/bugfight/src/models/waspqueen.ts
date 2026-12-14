@@ -40,7 +40,7 @@ const BLACK_LIGHT = "#4b3b48";
 const YELLOW = "#f7b516";
 const YELLOW_LIGHT = "#ffe07a";
 const ORANGE = "#ee7a1c";
-const WING = "#8f5a2a";
+const WING = "#d9a868";
 const VEIN = "#4a2a14";
 const STEEL = "#d9e2ee";
 const STEEL_LIGHT = "#ffffff";
@@ -662,7 +662,7 @@ function guard(input: FigureInput): Pose {
     wings(input, -0.25 * back, 1),
     {
       body: {
-        move: [-9 * set + shake, 7 * back, 0],
+        move: [6 * set + shake, 7 * back, 0],
         turn: [0, 0, -0.1 * set],
         grow: [1 + 0.05 * back, 1 - 0.06 * back, 1],
       },
@@ -683,7 +683,7 @@ function lunge(input: FigureInput): Pose {
     blade({ swing: 0.9, wrist: 0.31 }),
     wings(input, -0.62, 0),
     {
-      body: { move: [-8, -4, 0], turn: [0, 0, -0.06], grow: [0.84, 1.24, 1] },
+      body: { move: [6, -4, 0], turn: [0, 0, -0.06], grow: [0.84, 1.24, 1] },
       sting: { grow: [1, 1.16, 1] },
       head: { move: [0, -2, 0] },
     },
@@ -705,7 +705,7 @@ function brake(input: FigureInput): Pose {
     wings(input, 0.5 * (1 - part), 1),
     {
       body: {
-        move: [-9, 0, 0],
+        move: [6, 0, 0],
         grow: [1 + 0.16 * (1 - part), 1 - 0.16 * (1 - part), 1],
       },
     },

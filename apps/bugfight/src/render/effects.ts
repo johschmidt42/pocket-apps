@@ -695,6 +695,9 @@ const WEAK_SPOT_SPARKS: Burst = {
   seconds: 0.3,
 };
 
+/** The weak spot of the wasp queen is her face: few sparks, that fly away fast. Her tired eyes must stay visible. */
+const FACE_SPARKS: Burst = { ...WEAK_SPOT_SPARKS, count: 4, size: 3, slowest: 420, fastest: 760 };
+
 /** A dead boss bursts into a shower of golden pollen dust. The pollen that Seven can collect falls as loot. */
 const BOSS_POLLEN: Burst = {
   look: "dot",
@@ -1179,7 +1182,8 @@ export function createEffects(seed: number): Effects {
               if (enemy.hitTicks > 0) particles.burst(x, y, BOSS_CHIPS[enemy.kind] ?? BOSS_SKIN);
               if (enemy.hitTicks > 0 && enemy.hitWeak) {
                 const mouth = mouthOf(enemy);
-                particles.burst(mouth.x, mouth.y, WEAK_SPOT_SPARKS);
+                const sparks = enemy.kind === "waspqueen" ? FACE_SPARKS : WEAK_SPOT_SPARKS;
+                particles.burst(mouth.x, mouth.y, sparks);
                 trauma += TRAUMA.weakSpot;
               }
             }

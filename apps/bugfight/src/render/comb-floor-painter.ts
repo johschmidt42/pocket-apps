@@ -206,12 +206,19 @@ export function paintCombFloor(context: Context): void {
   }
   paintRoyalCell(context, random);
   // The light of the hall falls on the middle: the sides are in the shade.
-  const sides = context.createRadialGradient(0, -40, 320, 0, -40, 980);
-  sides.addColorStop(0, INK(0));
-  sides.addColorStop(1, INK(0.62));
   context.globalCompositeOperation = "source-atop";
-  context.fillStyle = sides;
-  context.fillRect(-wide / 2, -high / 2, wide, high);
+  const lamp = context.createRadialGradient(-60, -150, 0, -60, -150, 620);
+  lamp.addColorStop(0, hsl(38, 42, 72, 0.26));
+  lamp.addColorStop(0.5, hsl(36, 36, 62, 0.12));
+  lamp.addColorStop(1, hsl(34, 30, 50, 0));
+  const sides = context.createRadialGradient(-30, -60, 260, -30, -60, 960);
+  sides.addColorStop(0, INK(0));
+  sides.addColorStop(0.45, INK(0.3));
+  sides.addColorStop(1, INK(0.88));
+  for (const light of [lamp, sides]) {
+    context.fillStyle = light;
+    context.fillRect(-wide / 2, -high / 2, wide, high);
+  }
   context.restore();
 }
 

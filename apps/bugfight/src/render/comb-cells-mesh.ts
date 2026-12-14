@@ -15,10 +15,10 @@ import type { BurstingCell } from "../sim/state.ts";
  * The cells of the board of the wasp queen that bulge, burst or stand open, over the painted floor. One shader draws all
  * of them in one call:
  * - a cap that bulges: it swells as bread in an oven, and a hot pink light shines out from under its edge, brighter and
- *   brighter. In its last moment it flickers white;
+ *   brighter. In its last moment it flickers;
  * - the burst: a white and pink jet fills the cell, with rays;
  * - the open cell: a dark hole with torn paper at its rim. Then a new cap grows from the rim;
- * - in the last phase the holes stay open, and the cool light of the autumn shines through them.
+ * - in the last phase the holes stay open, and the meadow in autumn shows far below.
  */
 export type CombCellsMesh = {
   mesh: Mesh;
@@ -57,8 +57,10 @@ const VERTEX = /* glsl */ `
   varying vec2 vAt;
   varying vec3 vLook;
   varying float vSeed;
+  varying vec2 vPlace;
   void main() {
     vAt = position.xy;
+    vPlace = position.xy * ${(COMB.size * 1.3).toFixed(1)} + place.xy;
     vLook = look;
     vSeed = fract(sin(place.x * 0.371 + place.y * 0.913) * 4375.5453);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy * ${(COMB.size * 1.3).toFixed(1)} + place.xy, place.z, 1.0);
@@ -70,6 +72,30 @@ const FRAGMENT = /* glsl */ `
   varying vec2 vAt;
   varying vec3 vLook;
   varying float vSeed;
+  varying vec2 vPlace;
+
+  float spot(vec2 p) { return fract(sin(dot(p, vec2(12.98, 78.23))) * 43758.5453); }
+
+  float soft(vec2 p) {
+    vec2 cell = floor(p);
+    vec2 in_ = fract(p);
+    in_ = in_ * in_ * (3.0 - 2.0 * in_);
+    return mix(
+      mix(spot(cell), spot(cell + vec2(1.0, 0.0)), in_.x),
+      mix(spot(cell + vec2(0.0, 1.0)), spot(cell + vec2(1.0, 1.0)), in_.x),
+      in_.y
+    );
+  }
+
+  /** The meadow in autumn, far below the broken nest: bushes in olive and rust, and mist that drifts. */
+  vec3 meadow(vec2 at) {
+    vec2 p = at / 120.0 + vec2(time * 0.05, -time * 0.03);
+    float bush = 0.65 * soft(p) + 0.35 * soft(p * 2.3 + 7.0);
+    vec3 land = mix(vec3(0.022, 0.034, 0.018), vec3(0.075, 0.07, 0.03), smoothstep(0.3, 0.62, bush));
+    land = mix(land, vec3(0.16, 0.07, 0.025), smoothstep(0.62, 0.78, bush) * 0.8);
+    float mist = smoothstep(0.35, 0.85, soft(p * 0.6 + vec2(time * 0.12, 3.0)));
+    return mix(land, vec3(0.17, 0.21, 0.22), 0.16 + 0.44 * mist);
+  }
 
   float hash(float n) { return fract(sin(n * 127.1 + vSeed * 31.0) * 43758.5453); }
 
@@ -98,10 +124,9 @@ const FRAGMENT = /* glsl */ `
       // The walls go down into the dark: the light falls on the lower right one.
       float wall = smoothstep(0.35, 0.9, hex(p + vec2(0.07, -0.1)));
       vec3 deep = mix(vec3(0.012, 0.008, 0.008), vec3(0.16, 0.11, 0.08), wall * (0.45 + 0.55 * smoothstep(0.2, -0.9, p.y - p.x * 0.4)));
-      // The floor is broken: the cool day of the autumn shines from below.
-      float day = 1.0 - smoothstep(0.0, 1.0, far);
-      vec3 sky = mix(vec3(0.3, 0.36, 0.4), vec3(0.66, 0.74, 0.78), day);
-      deep = mix(deep, sky, broken * smoothstep(0.3, 1.0, since) * 0.8);
+      // The floor is broken: the meadow shows, far below. The rim of the hole throws a shade on the view.
+      float day = 1.0 - smoothstep(0.35, 0.95, hex(p + vec2(0.1, -0.14)));
+      deep = mix(deep, meadow(vPlace) * (0.45 + 0.75 * day), broken * smoothstep(0.3, 1.0, since));
       color = vec4(deep, hole);
       // The torn edge of the paper is light, with a dark line.
       float torn = (1.0 - smoothstep(0.0, 0.05, abs(far - rim - 0.035))) * step(far, 0.97) * (1.0 - close);
@@ -122,10 +147,11 @@ const FRAGMENT = /* glsl */ `
       // The light under the cap shines through the paper and out of its cracks.
       float ray = abs(fract(angle * 1.1141 + vSeed) - 0.5) * 2.0;
       float crack = smoothstep(0.93 - 0.18 * warn, 1.0, ray) * smoothstep(0.1, 0.5, far) * smoothstep(0.35, 0.9, warn);
-      paper = mix(paper, hot * 1.3, clamp(0.12 + 0.5 * warn * warn + crack, 0.0, 1.0));
-      paper += hot * crack * 2.0 + vec3(1.0, 0.7, 0.8) * flicker * 0.45;
+      paper = mix(paper, hot * 0.8, clamp(0.06 + 0.3 * warn * warn + crack, 0.0, 1.0));
+      paper += hot * crack * 0.7 + vec3(1.0, 0.7, 0.8) * flicker * 0.1;
       float ring = (1.0 - smoothstep(0.0, 0.13, abs(far - 0.96))) * (0.35 + 1.2 * warn);
-      vec4 glow = vec4(hot * (0.9 + 1.9 * warn + flicker * 2.0), clamp(ring + 0.3 * warn * step(far, 1.0), 0.0, 1.0) * grow);
+      // Not brighter than this: many cells glow together, and their light must not flood the hall.
+      vec4 glow = vec4(hot * (0.55 + 0.4 * warn + flicker * 0.35), clamp(ring + 0.3 * warn * step(far, 1.0), 0.0, 1.0) * grow);
       vec4 dome = vec4(paper, 1.0);
       // A dark line around the cap.
       dome.rgb *= 1.0 - 0.75 * (1.0 - smoothstep(0.0, 0.03, abs(far - swell + 0.02)));
@@ -141,7 +167,7 @@ const FRAGMENT = /* glsl */ `
       float strong = part < 1.0 ? 1.0 : 1.0 - smoothstep(0.24, 0.42, since);
       float rays = 0.62 + 0.38 * sin(angle * 12.0 + vSeed * 6.0 + since * 24.0);
       float inside = 1.0 - smoothstep(0.82, 1.02 + 0.18 * rays, far);
-      vec3 jet = mix(hot * 2.6, vec3(3.0, 2.5, 2.7), smoothstep(0.75, 0.1, far + 0.35 * part * rays));
+      vec3 jet = mix(hot * 0.95, vec3(1.0, 0.8, 0.88), smoothstep(0.62, 0.05, far + 0.3 * part * rays));
       color = mix(color, vec4(jet, 1.0), inside * strong * (0.55 + 0.45 * rays));
     }
     if (color.a < 0.01) discard;

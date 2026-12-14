@@ -16,7 +16,7 @@ import {
 import { COMB, WASP_GUARD, WASP_QUEEN } from "../content/waspqueen.ts";
 import { FIELD, TICK_SECONDS } from "../sim/field.ts";
 import { entranceTimes } from "../sim/floor-entrance.ts";
-import type { GameState, WaspGuard, WaspQueen } from "../sim/state.ts";
+import type { BurstingCell, GameState, WaspGuard, WaspQueen } from "../sim/state.ts";
 import { waspLane } from "../sim/waspqueen.ts";
 import { createCombCellsMesh } from "./comb-cells-mesh.ts";
 import { paintOpenCell, paintQueenCap, QUEEN_CAP_PICTURE } from "./comb-floor-painter.ts";
@@ -37,8 +37,13 @@ import { canvasTexture } from "./tree-perspective.ts";
  */
 export type WaspQueenMarksView = {
   object: Group;
-  /** `arrival`: the way of the ground that is still to come. */
-  update: (state: GameState, arrival: number) => void;
+  /**
+   * `arrival`: the way of the ground that is still to come. `left`: the way that the ground went on after the fight, or
+   * null in another place than the hall. After her death, the holes of the floor and the day stay in the hall.
+   */
+  update: (state: GameState, arrival: number, left: number | null) => void;
+  /** A new game: the floor is whole again. */
+  reset: () => void;
   dispose: () => void;
 };
 
@@ -81,10 +86,10 @@ const LANE_FRAGMENT = /* glsl */ `
       // Fine strokes run along the blade to its tip.
       float run = smoothstep(0.6, 1.0, fract(along / 170.0 - time * (1.6 + 2.0 * locked)));
       float pulse = 0.5 + 0.5 * sin(time * 30.0);
-      vec3 body = mix(vec3(0.12, 0.01, 0.04), hot * (0.9 + 0.5 * pulse), 0.12 + 0.5 * locked);
+      vec3 body = mix(vec3(0.12, 0.01, 0.04), hot * (0.6 + 0.25 * pulse), 0.12 + 0.5 * locked);
       color = vec4(body, inside * (0.34 + 0.2 * part + 0.18 * locked));
-      color = mix(color, vec4(hot * (1.3 + 1.6 * locked), 1.0), edge * (0.6 + 0.4 * part));
-      color = mix(color, vec4(mix(hot * 1.6, vec3(3.0), locked), 1.0), middle * step(along, reach - 30.0) * (0.45 + 0.55 * run));
+      color = mix(color, vec4(hot * (1.0 + 0.4 * locked), 1.0), edge * (0.6 + 0.4 * part));
+      color = mix(color, vec4(mix(hot * 1.2, vec3(1.2, 1.0, 1.1), locked), 1.0), middle * step(along, reach - 30.0) * (0.45 + 0.55 * run));
       color.a *= mix(1.0, 0.75, lunging);
     }
     // It starts in front of her.
@@ -112,11 +117,12 @@ const PARRY_FRAGMENT = /* glsl */ `
     float far = length(p);
     float cross_ = max(line(p, normalize(vec2(0.8, 0.6)), 0.95 * set, 0.07), line(p, normalize(vec2(-0.8, 0.6)), 0.95 * set, 0.07));
     float ring = (1.0 - smoothstep(0.0, 0.03, abs(far - 0.82))) * (0.55 + 0.45 * sin(atan(p.y, p.x) * 6.0 + time * 7.0));
-    float disc = (1.0 - smoothstep(0.2, 0.85, far)) * 0.2;
+    float disc = (1.0 - smoothstep(0.2, 0.85, far)) * 0.08;
     float halo = (1.0 - smoothstep(0.0, 0.25, abs(far - 0.82))) * 0.28;
-    float shine = cross_ + ring * 0.8 + disc + halo + flash * (1.0 - smoothstep(0.0, 0.9, far)) * 0.9;
+    float shine = cross_ + ring * 0.8 + disc + halo + flash * (0.5 * cross_ + 0.7 * ring + (1.0 - smoothstep(0.0, 0.5, far)) * 0.15);
     vec3 cold = mix(vec3(0.5, 0.75, 1.0), vec3(1.0), clamp(cross_ + flash, 0.0, 1.0));
-    gl_FragColor = vec4(cold * shine * set * 1.9, 1.0);
+    // She stays visible behind it: the hits that come back must not become a white ball.
+    gl_FragColor = vec4(cold * min(shine, 1.3) * set * 0.85, 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -149,7 +155,7 @@ const DAY_FRAGMENT = /* glsl */ `
     shafts += smoothstep(0.35, 1.0, sin(slant * 5.1 + 0.7 + 0.12 * sin(time * 0.4)));
     shafts += 0.7 * smoothstep(0.5, 1.0, sin(slant * 9.7 + 2.1 - 0.1 * sin(time * 0.31)));
     float fade = 0.35 + 0.65 * smoothstep(0.0, 1.0, vUv.y);
-    vec3 day = vec3(0.62, 0.72, 0.8) * shafts * fade * 0.26 + vec3(0.09, 0.1, 0.11);
+    vec3 day = vec3(0.62, 0.72, 0.8) * shafts * fade * 0.13 + vec3(0.02, 0.024, 0.028);
     gl_FragColor = vec4(day * strength, 1.0);
     #include <colorspace_fragment>
   }
@@ -427,15 +433,15 @@ const turned = new Quaternion();
 const AXIS = new Vector3(0.35, 0.2, 1).normalize();
 const matrix = new Matrix4();
 
-/** The day falls through the broken nest. */
-function showDay({ day, dayLook, scraps, flights }: Parts, boss: WaspQueen, time: number): void {
+/** How strong the day falls through the broken nest: it comes with her cry at the start of the last phase. */
+function dayOf(boss: WaspQueen): number {
+  if (boss.phase < 5) return 0;
   const seconds = boss.stateTicks * TICK_SECONDS;
-  const strength =
-    boss.phase < 5
-      ? 0
-      : boss.state === "raging"
-        ? Math.min(seconds / WASP_QUEEN.rageSeconds, 1)
-        : 1;
+  return boss.state === "raging" ? Math.min(seconds / WASP_QUEEN.rageSeconds, 1) : 1;
+}
+
+/** The day falls through the broken nest. */
+function showDay({ day, dayLook, scraps, flights }: Parts, strength: number, time: number): void {
   day.visible = strength > 0;
   scraps.visible = strength > 0;
   if (strength === 0) return;
@@ -464,13 +470,37 @@ export function createWaspQueenMarksView(): WaspQueenMarksView {
   object.visible = false;
   /** The pictures are painted when she shows the first time: most games do not have her. */
   let parts: Parts | null = null;
+  /** The hall as she left it at her death. */
+  let after: { cells: readonly BurstingCell[]; tick: number; day: number } | null = null;
+
+  /** She is dead: her marks are gone. The holes and the day stay, and they go away with the ground. */
+  const showAfter = (state: GameState, left: number) => {
+    object.visible = after !== null && parts !== null;
+    if (after === null || parts === null) return;
+    const since = state.tick - after.tick;
+    object.position.y = -left;
+    for (const mesh of [parts.lane.mesh, parts.parry, parts.openMesh, parts.capMesh, parts.cut])
+      mesh.visible = false;
+    for (const { mesh } of parts.thrusts) mesh.visible = false;
+    parts.cells.update(
+      after.cells.map((cell) => ({ ...cell, ticks: cell.ticks + since })),
+      state.tick * TICK_SECONDS,
+    );
+    showDay(parts, after.day, state.tick * TICK_SECONDS);
+  };
 
   return {
     object,
-    update(state, arrival) {
+    update(state, arrival, left) {
       const boss = state.enemies.find((enemy): enemy is WaspQueen => enemy.kind === "waspqueen");
-      object.visible = boss !== undefined && boss.state !== "waiting";
-      if (boss === undefined || !object.visible) return;
+      if (boss === undefined) {
+        if (left === null) after = null;
+        showAfter(state, left ?? 0);
+        return;
+      }
+      object.visible = boss.state !== "waiting";
+      if (!object.visible) return;
+      object.position.y = 0;
       parts ??= create(object);
       const time = state.tick * TICK_SECONDS;
       parts.cells.update(boss.cells, time);
@@ -478,7 +508,15 @@ export function createWaspQueenMarksView(): WaspQueenMarksView {
       showThrusts(parts, state, time);
       showParry(parts, boss, time);
       showCell(parts, state, boss, arrival);
-      showDay(parts, boss, time);
+      showDay(parts, dayOf(boss), time);
+      after = {
+        cells: boss.cells.filter((cell) => cell.ticks >= cell.burstAt),
+        tick: state.tick,
+        day: dayOf(boss),
+      };
+    },
+    reset() {
+      after = null;
     },
     dispose() {
       if (parts === null) return;

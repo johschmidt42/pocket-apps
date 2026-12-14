@@ -53,7 +53,7 @@ function pose(input: FigureInput): FigurePose {
       { body: { move: [wave(input.time, 18) * 3 * hurt, 4 * hurt, 0] } },
       Object.fromEntries(PICTURES.map((name, index) => [name, { grow: index === wear ? 1 : 0 }])),
     ),
-    flash: input.motion === "death" ? 0.6 : 0.5 * hurt,
+    flash: input.motion === "death" ? 0.4 : 0.16 * hurt,
   };
 }
 

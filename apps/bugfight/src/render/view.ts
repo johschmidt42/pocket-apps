@@ -709,9 +709,9 @@ function createView(container: HTMLElement, scene: SceneName): View {
     waspQueenMarks: {
       object: waspQueenMarks.object,
       update: (state) => {
-        waspQueenMarks.update(state, arrivalOf(state));
+        waspQueenMarks.update(state, arrivalOf(state), onComb() ? left : null);
       },
-      reset: null,
+      reset: waspQueenMarks.reset,
       dispose: waspQueenMarks.dispose,
     },
     // The heap of leaves of the giant centipede, the footprints of its next way, its ring, its burst and its holes.
