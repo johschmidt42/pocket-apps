@@ -10,11 +10,11 @@ import { addPoses, bothSides, ease, keys, wave, type Pose, type Vec3 } from "./p
 // There are many of them at the same time. Thus it has few parts: the legs of one pair are one part, and only the body,
 // the head and the ball have an outline.
 
-const DARK = "#2c3a52";
-const PLATE = "#6f8db0";
-const PLATE_TWO = "#557197";
+const DARK = "#2b3854";
+const PLATE = "#84a8cf";
+const PLATE_TWO = "#678bb5";
 const SPOT = "#ffe9a8";
-const LEG = "#3b4a66";
+const LEG = "#566b90";
 const GLINT = "#f4fbff";
 const EYE = "#fffdf2";
 const PUPIL = "#14141a";

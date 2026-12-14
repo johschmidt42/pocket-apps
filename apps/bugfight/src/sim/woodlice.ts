@@ -356,6 +356,9 @@ function wayAround(state: GameState, louse: Woodlouse, to: Point): Point {
     way.x += (off.x + side * -off.y * 0.8) * strong;
     way.y += (off.y + side * off.x * 0.8) * strong;
   }
+  if (louse.y < WOODLOUSE.lowest) way.y = Math.abs(way.y) + 1.2;
+  // Out of the field at the top, it comes straight down into it.
+  if (louse.y > TOP - OUTSIDE) return { x: way.x * 0.3, y: -1 };
   return way;
 }
 
@@ -490,7 +493,9 @@ export function startWoodlouseAttacks(
     attack.ticks = ticksOf(RETRY_SECONDS);
     return;
   }
-  attack.ticks = ticksOf(ATTACK.everySeconds);
+  attack.ticks = ticksOf(
+    state.enemies.length <= ATTACK.few ? ATTACK.fewSeconds : ATTACK.everySeconds,
+  );
   const count = 1 + Math.floor(free.length / ATTACK.onePer);
   for (let number = 0; number < count && ready.length > 0; number++) {
     const [louse] = ready.splice(Math.floor(random(state) * ready.length), 1);

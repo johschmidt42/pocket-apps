@@ -387,8 +387,10 @@ export function startCockroachAttacks(state: GameState, free: Cockroach[]): void
     return;
   }
   const living = free.filter(isAlive).length;
-  attack.ticks = ticksOf(living <= ATTACK.few ? ATTACK.fewSeconds : ATTACK.everySeconds);
-  ready.slice(0, ATTACK.together).forEach((roach, index) => {
+  attack.ticks = ticksOf(
+    state.enemies.length <= ATTACK.few ? ATTACK.fewSeconds : ATTACK.everySeconds,
+  );
+  ready.slice(0, Math.min(1 + Math.floor(living / 3), ATTACK.together)).forEach((roach, index) => {
     setState(roach, "shivering");
     roach.lastTicks = ticksOf(ATTACK.warnSeconds + index * ATTACK.staggerSeconds);
     aimAt(roach, player);

@@ -6,17 +6,20 @@ import { addPoses, bothSides, ease, keys, wave, type Pose, type Vec3 } from "./p
 // the figure to its way. Thus no pose moves the top part "body".
 
 const DARK = "#3a1a12";
-const BROWN = "#8a4522";
-const CHESTNUT = "#b4602c";
+const BROWN = "#9c4f26";
+const CHESTNUT = "#c96f34";
 const LIT = "#e79a52";
-const AMBER = "#d98a44";
-const LEG = "#6b3219";
+const AMBER = "#eda052";
+const LEG = "#8f4b27";
+/** The antennas are light: the player must see them on a dark floor. */
+const FEELER = "#d99a62";
 const GLINT = "#fff3dc";
 const EYE = "#fffdf2";
 const PUPIL = "#14141a";
 const BELLY = "#e8b27a";
 const STAR = "#cfefff";
 const SLIT = "#120b0a";
+const STONE = "#8d8594";
 const DANGER = "#ff4f93";
 
 /**
@@ -81,7 +84,7 @@ const headParts: Part[] = [
     turn: [0, 0, -0.42],
     shape: { kind: "capsule", radius: 1, length: 14 },
     shapeAt: [0, 7.5, 0],
-    color: DARK,
+    color: FEELER,
     outline: false,
     parts: [
       {
@@ -90,7 +93,7 @@ const headParts: Part[] = [
         turn: [0, 0, -0.35],
         shape: { kind: "capsule", radius: 0.8, length: 15 },
         shapeAt: [0, 8, 0],
-        color: DARK,
+        color: FEELER,
         outline: false,
         parts: [
           {
@@ -99,7 +102,7 @@ const headParts: Part[] = [
             turn: [0, 0, -0.35],
             shape: { kind: "capsule", radius: 0.6, length: 12 },
             shapeAt: [0, 6.5, 0],
-            color: DARK,
+            color: FEELER,
             outline: false,
           },
         ],
@@ -230,13 +233,24 @@ const root: Part = {
       color: SLIT,
       surface: "flat",
       outline: false,
+      parts: [
+        {
+          // The pale edge of the stones: the player sees the joint on a dark floor.
+          name: "slit-edge",
+          at: [0, 0.6, -1],
+          shape: { kind: "sphere", size: [24.5, 6, 0.4] },
+          color: STONE,
+          surface: "flat",
+          outline: false,
+        },
+      ],
     },
     running,
     {
       // The sign of its rush: a pink rim around its shield, as a fire behind it.
       name: "danger",
       at: [0, 12.5, -2],
-      shape: { kind: "sphere", size: [16, 11.5, 1.2] },
+      shape: { kind: "sphere", size: [18.5, 14, 1.2] },
       color: DANGER,
       surface: "flat",
       outline: false,

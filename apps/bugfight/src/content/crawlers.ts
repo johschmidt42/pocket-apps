@@ -39,6 +39,8 @@ export const WOODLOUSE = {
   turn: 4.2,
   /** The lanes of the march: so far to the sides, and so far down from the top, one after the other. */
   lanes: { x: 600, down: [0, 120, 250, 120] },
+  /** It walks back up when it is lower than this: Seven shoots only up, and he must be able to hit it. */
+  lowest: 10,
   /** It walks around a lamp: at this distance from it. More around one that flares. */
   lightKeep: 135,
   flareKeep: 240,
@@ -70,9 +72,9 @@ export const WOODLOUSE = {
   /** A clash of two balls that Seven set off. */
   clash: {
     /** The damage for both at `fullSpeed`. Slower, it is less; under `leastSpeed`, they only touch. */
-    damage: 36,
-    fullSpeed: 330,
-    leastSpeed: 55,
+    damage: 24,
+    fullSpeed: 460,
+    leastSpeed: 70,
     /** The damage for another enemy that a ball hits, and the time until the same ball can hit it again. */
     others: 46,
     againSeconds: 0.4,
@@ -84,17 +86,20 @@ export const WOODLOUSE = {
     seconds: 1.1,
     /** At each clash of these numbers, a clump of pollen jumps out: the number of its grains. */
     pollen: [
-      { at: 5, grains: 2 },
-      { at: 10, grains: 3 },
-      { at: 16, grains: 4 },
-      { at: 24, grains: 5 },
+      { at: 6, grains: 2 },
+      { at: 12, grains: 3 },
+      { at: 20, grains: 4 },
+      { at: 30, grains: 5 },
     ],
   },
 
   /** The attack: it stops, rolls up, shakes as a ball that winds up, and rolls at Seven. */
   attack: {
     firstSeconds: 2.4,
-    everySeconds: 1.7,
+    everySeconds: 2,
+    /** When only `few` enemies are left in the field, it rolls more often: the end of a wave does not drag on. */
+    few: 5,
+    fewSeconds: 1.2,
     /** One more rolls in the same attack for each so many woodlice in the field. */
     onePer: 13,
     warnSeconds: 0.75,
@@ -163,9 +168,10 @@ export const COCKROACH = {
   attack: {
     firstSeconds: 2.6,
     everySeconds: 2.1,
-    /** When only `few` are left, the rushes come faster. */
+    /** When only `few` enemies are left in the field, the rushes come faster. */
     few: 4,
     fewSeconds: 1.4,
+    /** Not more than this rush together: one, and one more for each 3 that live. */
     together: 3,
     staggerSeconds: 0.14,
     /** One that is farther away than this does not rush. */
