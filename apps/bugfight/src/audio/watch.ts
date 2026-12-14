@@ -150,6 +150,8 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     glaring: "hoverWarn",
     basking: "cutterDizzy",
   },
+  // The Iron Woodlouse: all its other moments are events.
+  ironwoodlouse: { entering: "bossIntro" },
   hatchling: { aiming: "mosquitoWarn" },
   giantmosquito: { entering: "bossIntro" },
   waspguard: { hatching: "waspGuardHatch", aiming: "mosquitoWarn" },

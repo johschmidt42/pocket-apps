@@ -1,4 +1,5 @@
 import type { SeedBarrel, WeaponName } from "../content/weapons.ts";
+import type { IronLook } from "../content/ironwoodlouse.ts";
 import type { Pose, Vec3 } from "./pose.ts";
 
 /**
@@ -31,7 +32,23 @@ export type PictureName =
   | "roll-ball-3"
   | "paper-hex-1"
   | "paper-hex-2"
-  | "paper-hex-3";
+  | "paper-hex-3"
+  | "iron-plate"
+  | "iron-head"
+  | "iron-tail"
+  | "iron-plate-pale"
+  | "iron-head-pale"
+  | "iron-tail-pale"
+  | "iron-cracks-1"
+  | "iron-cracks-2"
+  | "iron-cracks-3"
+  | "iron-belly"
+  | "iron-ball-cold"
+  | "iron-ball-warm"
+  | "iron-ball-hot"
+  | "iron-disc"
+  | "iron-husk-front"
+  | "iron-husk-back";
 
 /**
  * A flat painted picture in the plane of x and y, `width` wide and `height` high, with its center at the joint. It
@@ -227,6 +244,8 @@ export type FigureInput = {
   blocked?: number;
   /** Only the frog of the pond: how far its mouth is open, from 0 to 1. Without it, the motion decides. */
   mouth?: number;
+  /** Only the Iron Woodlouse: the shape of its body and the state of its plates. Without it, the motion decides. */
+  iron?: IronLook;
   /** Only a big clod of the roof: the part of its fall that is over, from 0 (at the roof) to 1 (on the floor). */
   fall?: number;
 };

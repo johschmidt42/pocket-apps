@@ -31,6 +31,8 @@ import { bigSeed } from "./bigseed.ts";
 import { giantCutter } from "./giantcutter.ts";
 import { leafBlade } from "./leafblade.ts";
 import { bulletAnt } from "./bulletant.ts";
+import { ironPart } from "./ironpart.ts";
+import { ironWoodlouse } from "./ironwoodlouse.ts";
 import { stagBeetle } from "./stagbeetle.ts";
 import { stagBranch } from "./stagbranch.ts";
 import { dragonfly } from "./dragonfly.ts";
@@ -199,6 +201,8 @@ export const FIGURES: Figure[] = [
   caddisNet,
   stagBeetle,
   stagBranch,
+  ironWoodlouse,
+  ironPart,
   flylord,
   dragonfly,
   dragonSkin,

@@ -20,6 +20,7 @@ import { fightWeather } from "./bot-weather.ts";
 import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
 import { playPearl } from "./bot-pearl.ts";
 import { fightWaspQueen } from "./bot-waspqueen.ts";
+import { createIronPilot } from "./bot-ironwoodlouse.ts";
 import { createMosquitoPilot } from "./bot-giantmosquito.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
@@ -112,6 +113,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
   let rocketTicks = 0;
   const throughBottles = createBottlePilot();
   const aroundMosquito = createMosquitoPilot();
+  const aroundIron = createIronPilot();
   return (state) => {
     const { player } = state;
     own ??= player.weapon;
@@ -267,6 +269,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const fromMosquito = aroundMosquito(state, { x: targetX, y: height });
     if (fromMosquito !== undefined) ({ x: wantX, y: wantY } = fromMosquito);
 
+    // The Iron Woodlouse: off the ways of its ball, its discs and its bricks, under the plate that it can hurt best.
+    const fromIron = aroundIron(state);
+    if (fromIron !== undefined) ({ x: wantX, y: wantY } = fromIron);
+
     // The giant centipede: out of its ring, off its way and its body, under its head.
     const fromCentipede = fightCentipede(state);
     if (fromCentipede !== undefined) ({ x: wantX, y: wantY } = fromCentipede);
@@ -352,6 +358,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
         fromPearl?.fire ??
         fromCaddis?.fire ??
         fromWaspQueen?.fire ??
+        fromIron?.fire ??
         ((aimed && !resting) || emptying),
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
       // In a lesson, the bot fires its special shot when the group floats at its places.

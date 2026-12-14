@@ -159,27 +159,38 @@ function startsOf({ count, top }: WoodlouseGroup, entry: WoodlouseEntry): Start[
 /** Adds the woodlice of a wave to the list. They wait out of the field. */
 export function addWoodlice(group: WoodlouseGroup, enemies: Enemy[]): void {
   startsOf(group, group.entry ?? "mixed").forEach((start, index) => {
-    enemies.push({
-      kind: "woodlouse",
-      id: enemies.length + 1,
-      ...{ x: start.x, y: start.y, prevX: start.x, prevY: start.y },
-      hitPoints: WOODLOUSE.hitPoints,
-      state: "waiting",
-      ...{ stateTicks: 0, delayTicks: ticksOf(0.15 + start.delay), gasTicks: 0 },
-      line: start.line,
-      place: index,
-      leg: 0,
-      ...{ speedX: start.roll?.x ?? 0, speedY: start.roll?.y ?? 0 },
-      // Each ball starts with another side up.
-      turn: rolled(rolled(NO_TURN, index * 31, 0, 21), 0, index * 17, 21),
-      restTicks: ticksOf(start.stand),
-      ...{ struck: false, bowling: false, hitList: [], clinkTicks: ticksOf(1), pale: start.pale },
-      ...{
-        aimX: start.roll === null ? -Math.sign(start.x) : 0,
-        aimY: start.roll === null ? 0 : -1,
-      },
-    });
+    enemies.push(newWoodlouse(enemies.length + 1, start, index));
   });
+}
+
+/** A ball that rolls out of the well of the Iron Woodlouse (`ironwoodlouse.ts`): from here, with this speed. */
+export function wellWoodlouse(from: Point, speed: Point, index: number): Woodlouse {
+  const start = { ...from, delay: -0.15, line: index % 2, roll: speed, stand: 0.5, pale: false };
+  return newWoodlouse(0, start, index);
+}
+
+/** A woodlouse at its start, as the member `index` of its group. */
+function newWoodlouse(id: number, start: Start, index: number): Woodlouse {
+  return {
+    kind: "woodlouse",
+    id,
+    ...{ x: start.x, y: start.y, prevX: start.x, prevY: start.y },
+    hitPoints: WOODLOUSE.hitPoints,
+    state: "waiting",
+    ...{ stateTicks: 0, delayTicks: ticksOf(0.15 + start.delay), gasTicks: 0 },
+    line: start.line,
+    place: index,
+    leg: 0,
+    ...{ speedX: start.roll?.x ?? 0, speedY: start.roll?.y ?? 0 },
+    // Each ball starts with another side up.
+    turn: rolled(rolled(NO_TURN, index * 31, 0, 21), 0, index * 17, 21),
+    restTicks: ticksOf(start.stand),
+    ...{ struck: false, bowling: false, hitList: [], clinkTicks: ticksOf(1), pale: start.pale },
+    ...{
+      aimX: start.roll === null ? -Math.sign(start.x) : 0,
+      aimY: start.roll === null ? 0 : -1,
+    },
+  };
 }
 
 /** True while it is a ball: it rolls, rests, or winds up. */

@@ -73,6 +73,7 @@ const ENGLISH = {
     waspqueen: "The Wasp Queen",
     dragonfly: "The Emperor Dragonfly",
     giantmosquito: "The Giant Mosquito",
+    ironwoodlouse: "The Iron Woodlouse",
   } satisfies Record<BossChoice, string>,
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini Boss",
@@ -88,6 +89,7 @@ const ENGLISH = {
     waspqueen: "Chapter 3 · The Picnic",
     dragonfly: "Chapter 4 · Mini Boss",
     giantmosquito: "Chapter 4 · The Pond",
+    ironwoodlouse: "Chapter 5 · The Cellar",
   } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
   bossCries: (name: string) => `${name} cries out`,
@@ -1531,6 +1533,8 @@ const ENGLISH = {
     caddisnet: "Net of the Master Builder",
     stagbeetle: "Stag Beetle",
     stagbranch: "Piece of Bark",
+    ironwoodlouse: "Iron Woodlouse",
+    ironpart: "Iron Plate",
     flylord: "Lord of the Flies",
     courtier: "Courtier",
     pupa: "Fly Pupa",
@@ -1714,6 +1718,10 @@ const ENGLISH = {
       "A segment of the giant centipede with two legs. Shots spark off it. When the centipede loses life, the last segment breaks off, and it gets faster.",
     stagbeetle:
       "The boss of the forest floor, with the biggest antlers in the wood. He opens them, and their reach shows on the floor: fly out of it, and they stick in the wood. Then hit him. He throws pieces of bark, stamps waves into the year rings (fly through the gaps) and flings heavy drops of sap. In his second phase his armor closes: only his weak moments break the plates. Later he flies along marked lanes. Shoot his soft back while his wing covers are open.",
+    ironwoodlouse:
+      "An old giant of iron and the master of the cellar. It rolls itself up and bounces off the walls: let it roll past, and shoot when it lies there dizzy. Its plates stop your stones. Shoot into the gaps between them, or break the plates off: choose which ones. When it moults, one half is soft for a while. When it calls its young out of the well, shoot the balls at it: nothing hurts it more. Do not let it drink, the water mends its plates. At the end it glows and rolls around the whole arena. Fly into the middle.",
+    ironpart:
+      "A plate of the Iron Woodlouse. It flies in a wide curve to you and back to its place: dodge it twice. Shoot it down, and the Iron Woodlouse has lost it. After a moult, an old shell lies on the floor: you can hide under it, until the iron ball rolls over it.",
     stagbranch:
       "A piece of oak bark that the stag beetle throws at you. It turns and catches your shots. A few stones break it.",
     flylord:
@@ -1748,6 +1756,17 @@ const ENGLISH = {
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
+    // The Iron Woodlouse and its plates.
+    worn: "Worn plates",
+    turn: "Turn round",
+    ball: "Iron ball",
+    slam: "Slam",
+    brace: "Brace",
+    spike: "Shoot rust",
+    wall: "Wall",
+    moult: "Moult",
+    shellfront: "Old shell, front",
+    shellback: "Old shell, back",
     // The runners of the cellar.
     walk: "Walk",
     windup: "Wind up",
@@ -2530,6 +2549,7 @@ const GERMAN: Texts = {
     waspqueen: "Die Wespenkönigin",
     dragonfly: "Die Königslibelle",
     giantmosquito: "Die Riesenmücke",
+    ironwoodlouse: "Die Eiserne Assel",
   },
   bossTitles: {
     bigcaterpillar: "Tutorial · Mini-Boss",
@@ -2545,6 +2565,7 @@ const GERMAN: Texts = {
     waspqueen: "Kapitel 3 · Das Picknick",
     dragonfly: "Kapitel 4 · Mini-Boss",
     giantmosquito: "Kapitel 4 · Der Teich",
+    ironwoodlouse: "Kapitel 5 · Der Keller",
   },
   bossCries: (name: string) => `${name} schreit`,
   settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", drops: "Drops" },
@@ -3962,6 +3983,8 @@ const GERMAN: Texts = {
     caddisnet: "Netz des Baumeisters",
     stagbeetle: "Hirschkäfer",
     stagbranch: "Rindenstück",
+    ironwoodlouse: "Eiserne Assel",
+    ironpart: "Eisenplatte",
     flylord: "Herr der Fliegen",
     courtier: "Höfling",
     pupa: "Fliegenpuppe",
@@ -4146,6 +4169,10 @@ const GERMAN: Texts = {
       "Ein Segment des Riesen-Hundertfüßers mit zwei Beinen. Schüsse prallen ab. Verliert er Leben, bricht das letzte Segment ab, und er wird schneller.",
     stagbeetle:
       "Der Boss des Waldbodens, mit dem größten Geweih im ganzen Wald. Er öffnet es, und seine Reichweite zeigt sich auf dem Boden: Flieg hinaus, dann steckt es im Holz fest. Jetzt triff ihn. Er wirft Rindenstücke, stampft Wellen in die Jahresringe (flieg durch die Lücken) und schleudert schwere Harztropfen. In seiner zweiten Phase schließt sich sein Panzer: Nur in seinen schwachen Momenten brechen die Platten. Später fliegt er auf markierten Bahnen. Schieß auf seinen weichen Rücken, solange seine Flügeldecken offen sind.",
+    ironwoodlouse:
+      "Ein alter Riese aus Eisen, der Herr des Kellers. Sie rollt sich ein und prallt von Wand zu Wand: Lass sie vorbeirollen und schieß, wenn sie schwindlig daliegt. Ihre Platten halten deine Kerne auf. Schieß in die Spalten dazwischen oder brich die Platten ab: Du entscheidest, welche. Wenn sie sich häutet, ist eine Hälfte eine Weile weich. Ruft sie ihre Jungen aus dem Brunnen, dann schieß die Kugeln auf sie: Nichts tut ihr mehr weh. Lass sie nicht trinken, das Wasser flickt ihre Platten. Am Ende glüht sie und rollt um die ganze Arena. Flieg in die Mitte.",
+    ironpart:
+      "Eine Platte der Eisernen Assel. Sie fliegt in einem weiten Bogen zu dir und wieder zurück: Weich ihr zweimal aus. Schieß sie ab, dann hat die Eiserne Assel sie verloren. Nach einer Häutung liegt eine alte Schale auf dem Boden: Du kannst dich darunter verstecken, bis die Eisenkugel darüberrollt.",
     stagbranch:
       "Ein Stück Eichenrinde, das der Hirschkäfer nach dir wirft. Es dreht sich und fängt deine Schüsse ab. Ein paar Kerne zerbrechen es.",
     flylord:
@@ -4179,6 +4206,17 @@ const GERMAN: Texts = {
       "Eine Trägerin der Ameisenkönigin: eine Flugameise mit Panzer am Rand ihres Eichelhütchens. Ihr Panzer fängt den Großteil jedes Treffers ab. Berühre sie nicht. Mit weniger Trägern fliegt die Königin langsamer, und nach wenigen Sekunden kommt ein neuer Träger. Ohne Träger stürzt sie aus dem Bild und kommt kurz danach mit vier neuen von unten wieder.",
   },
   motionNames: {
+    // The Iron Woodlouse and its plates.
+    worn: "Risse in den Platten",
+    turn: "Umdrehen",
+    ball: "Eisenkugel",
+    slam: "Aufstampfen",
+    brace: "Anspannen",
+    spike: "Rost schießen",
+    wall: "Wand",
+    moult: "Häuten",
+    shellfront: "Alte Schale, vorn",
+    shellback: "Alte Schale, hinten",
     walk: "Laufen",
     windup: "Ausholen",
     bowl: "Auf Seven zurollen",
