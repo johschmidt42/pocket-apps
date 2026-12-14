@@ -98,6 +98,21 @@ describe("the sound of an event", () => {
     expect(tick(1)).toBe("finaleTick5");
   });
 
+  it("gives the water pearl a higher tone for each plant in a row, and each plant its own hit", () => {
+    const at = { x: 0, y: 0 };
+    const tones = [1, 2, 5, 9].map((row) =>
+      soundFor({ type: "plant-broken", ...at, plant: "duckweed", row }),
+    );
+    expect(tones).toEqual(["finaleTick1", "finaleTick2", "finaleTick5", "finaleTick5"]);
+    const hit = (plant: "snail" | "pad") => soundFor({ type: "plant-hit", ...at, plant });
+    expect(hit("snail")).not.toBe(hit("pad"));
+    const burst = (last: boolean) => soundFor({ type: "pearl-burst", ...at, last });
+    expect(burst(true)).not.toBe(burst(false));
+    const back = (tray: boolean) => soundFor({ type: "pearl-back", ...at, tray });
+    expect(back(true)).not.toBe(back(false));
+    expect(soundFor({ type: "pearl-gift", ...at, gift: "steel" })).toBe("dropShield");
+  });
+
   it("gives the sparks on the carriers of the queen their hit, and the other events their sound", () => {
     expect(soundFor({ type: "armor-hit", kind: "bearer", x: 0, y: 0 })).toBe("guardHit");
     expect(soundFor({ type: "armor-hit", kind: "earwig", x: 0, y: 0 })).toBe("armorHit");

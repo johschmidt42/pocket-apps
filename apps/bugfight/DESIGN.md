@@ -2369,6 +2369,66 @@ A player who does nothing dies after 27 s. Most hits on the bot come from the fa
 
 **Files.** `content/dragonfly.ts` (numbers), `sim/dragonfly.ts` (entrance, phases, hatching, skin), `sim/dragonfly-larva.ts`, `sim/dragonfly-hunt.ts`, `sim/dragonfly-body.ts`, `sim/bot-dragonfly.ts`, `models/dragonfly-larva.ts`, `models/dragonfly.ts`, `render/dragonfly-marks-view.ts`, `render/dragonfly-effects.ts`, `render/lily-pad-painter.ts`. To play it: `?boss=dragonfly&scene=pond&form=lilies`.
 
+### The water pearl, the third hazard of chapter 4 (built on 2026-12-14)
+
+A fat, shining drop of water bounces through the field. Seven is the paddle. The level is a tribute to the old games "Breakout" and "Arkanoid", as the popcorn is one to "Missile Command". Its place is the pond in the evening (form `dusk`).
+
+**Biology.** A leaf of the lotus has tiny bumps of wax. Water touches nearly nothing there: it stays a round pearl and rolls off (the lotus effect).
+
+**The rules.**
+
+- The pearl bounces off the back of Seven. The place of the touch decides its way: the farther out, the flatter it flies (up to 62 degrees from straight up).
+- At the top lie plants. The pearl breaks them. What is in a plant shows on it: golden grains, or a gift in a bubble.
+- A pearl that falls out at the bottom bursts. The last one costs a spot. Then a fish tips a lotus leaf, and a new pearl rolls off it.
+- A stone pushes the pearl away and a little up: five to eight stones turn a pearl that falls. It is the rescue from far away. Stones also break plants, but a layer needs about two seconds of fire. The pearl needs one hit.
+- In a row without a touch of Seven, each plant gives a higher tone. From the third plant on, the number shows.
+
+**The four pictures.** The current brings each one from a side. When its time is over, the current takes the rest away: there is no long hunt for the last plant. Four seconds before that, the plants shake and lines run over the water.
+
+| Picture | Time | Idea                                                                                                          |
+| ------- | ---- | ------------------------------------------------------------------------------------------------------------- |
+| carpet  | 25 s | Only duckweed: the lesson.                                                                                    |
+| lotus   | 27 s | Lotus buds need two hits: half open, then they bloom. Two pads with a high edge throw the pearl back, faster. |
+| snails  | 27 s | Water snails crawl along their rows, eat the duckweed and lay eggs. They keep the pollen that they ate.       |
+| lily    | 34 s | The great water lily: two rings of petals turn around its closed heart. Without the last petal, it opens.     |
+
+**The gifts.** Each one sinks in a light blue bubble. "Split" makes three pearls of each one (at most 6). "Steel" makes the pearl heavy: it flies through all plants for 6.5 seconds. "Tray" gives Seven a wide lotus leaf for 10 seconds. "Net" is a net of spider silk at the bottom that saves one pearl.
+
+**The dancing midges** (`dancemidge`) are the danger for a player who only waits. Real males of the non-biting midges dance in a column over the water in the evening. Here, a column stands in the way of the pearl for 4.5 seconds and pushes it aside. Then the midges sink down to Seven, and a touch costs a spot. Two stones kill one.
+
+**Fair physics** (`sim/pearl-physics.ts`).
+
+- Each thing is a box with round corners. Thus each touch has one clear direction, and the pearl never sticks to a corner.
+- The pearl moves at most 8 units in one tick. Only a fast mouse moves Seven farther: for him, the whole way of both counts.
+- At least 32 % of the speed always goes up or down: no flat way from side to side. After 9 bounces with no plant and no Seven, the pearl turns by chance.
+- The last four plants pull a pearl that flies up a little. Before this rule, the bot missed the last one to three plants in most pictures.
+- The pearl starts with 430 units per second. Time and each touch make it faster, up to 560 in the first picture and 690 in the last one. With the widest angle, it moves 610 units to the side in a second. The keys move Seven 900: he can reach each pearl.
+- A wobbly ring and a dark shade show the place where it lands, up to 1.5 seconds before.
+
+**No fire and no resin on the plants.** The plants are wet. In the first try, chili stones set the whole carpet on fire, and the flames hid the pollen and the gifts.
+
+**Pollen:** 110 grains. 67 are in the plants (12 to 20 in each picture), and 43 are for pictures with no plant left (5, 7, 7, and 24 for the lily).
+
+**Balance** (fire power 5, 2026-12-14). The bot played 12 games with each gun and won all 36.
+
+| Gun of the bot                              | Pollen |
+| ------------------------------------------- | ------ |
+| Double barrel, chili step 1                 | 60 %   |
+| Long barrel, resin step 1                   | 61 %   |
+| Double barrel, pierce (the core `pierce`) 3 | 67 %   |
+
+Three simple players show the limits (8 games with each gun):
+
+- One who does nothing is out after 47 seconds.
+- One who only stands and fires is out after 56 to 83 seconds, with 5 to 7 % of the pollen.
+- One who always flies right under the pearl and fires survives, but gets only 20 to 24 %. The pearl then flies up and down in its own hole. Thus the aim is worth it.
+
+**The look.** The pearl is the brightest thing in the dark water: it has its own light, and the light grows in a long row. It is pressed flat at each touch and springs back, but the shine on it stays at the top left. The flowers are white and pale blue, because pink is danger. Gold is only pollen: it also shines through the gaps of the closed lily.
+
+**The work for the computer.** `render/sprites.ts` draws flat pictures new in each frame and uses its meshes again. All pictures of the level are painted one time, in 11 ms. In a test of 45 seconds (2,704 frames), one frame was late: 31 ms, at the click on "Fight". In the level itself, no frame was late.
+
+**Files.** `content/pearl.ts` (numbers and pictures), `sim/pearl.ts` (the level), `sim/pearl-physics.ts`, `sim/pearl-plants.ts`, `sim/dance-midges.ts`, `sim/bot-pearl.ts`, `models/waterpearl.ts`, `models/pondtile.ts`, `models/dancemidge.ts`, `render/pearl-view.ts`, `render/pearl-painter.ts`, `render/pearl-plant-painter.ts`, `render/pearl-effects.ts`, `render/sprites.ts`, `ui/pearl-sign.tsx` (the sign for the map). To play it: `?hazard=pearl&scene=pond&form=dusk&level=5&barrel=double&core=chili`, then "Free play" and "Fight". Its own sounds do not exist yet: other sounds that fit play for its events.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:

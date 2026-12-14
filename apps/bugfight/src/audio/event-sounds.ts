@@ -1,7 +1,7 @@
 import type { Trick } from "../content/campaign.ts";
 import type { DropKind } from "../content/drops.ts";
 import type { KernelSize } from "../content/popcorn.ts";
-import type { Plant } from "../content/pearl.ts";
+import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { SoundName } from "../content/sounds.ts";
 import { isBossKind } from "../sim/boss.ts";
@@ -545,6 +545,14 @@ const FINALE_TICKS = [
 /** The tones of the plants that the pearl breaks in a row: each one is higher. */
 const ROW_TONES = FINALE_TICKS;
 
+/** The sound of each gift of the water pearl that Seven catches. */
+const PEARL_GIFT_SOUNDS: Record<PearlGiftName, SoundName> = {
+  split: "dropCharge",
+  steel: "dropShield",
+  tray: "dropRush",
+  net: "webMended",
+};
+
 /** The sound of a hit of the pearl on a plant that does not break. */
 const PLANT_HITS: Record<Plant, SoundName> = {
   duckweed: "leafHit",
@@ -579,6 +587,8 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "plant-broken")
     return ROW_TONES[Math.min(event.row, ROW_TONES.length) - 1] ?? "finaleTick1";
   if (event.type === "plant-hit") return PLANT_HITS[event.plant];
+  if (event.type === "pearl-gift") return PEARL_GIFT_SOUNDS[event.gift];
+  if (event.type === "pearl-back" && event.tray) return "ballPush";
   // Another pearl still flies: only a small splash.
   if (event.type === "pearl-burst" && !event.last) return "raindropSplash";
   if (event.type === "clod-impact") return IMPACTS[event.size];

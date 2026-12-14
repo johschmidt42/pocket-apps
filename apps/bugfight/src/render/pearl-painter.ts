@@ -266,12 +266,6 @@ function paintSmallTray(context: Context): void {
   context.strokeStyle = "#eaffe4";
   context.lineWidth = 3;
   context.stroke();
-  context.beginPath();
-  context.moveTo(-24, -20);
-  context.lineTo(-30, -20);
-  context.moveTo(24, -20);
-  context.lineTo(30, -20);
-  context.stroke();
 }
 
 function paintSmallNet(context: Context): void {
