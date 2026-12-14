@@ -83,24 +83,30 @@ export function netPattern(random: Random): Pattern {
   const bendX = noiseOf(random, 4, 4);
   const bendY = noiseOf(random, 4, 4);
   return patternOf(224, 224, (u, v) => {
-    const x = (u + 0.09 * (bendX(u, v) - 0.5)) * cells;
-    const y = (v + 0.09 * (bendY(u, v) - 0.5)) * cells;
+    const x = (u + 0.22 * (bendX(u, v) - 0.5)) * cells;
+    const y = (v + 0.22 * (bendY(u, v) - 0.5)) * cells;
     let first = 9;
     let second = 9;
+    let third = 9;
     for (let row = Math.floor(y) - 1; row <= Math.floor(y) + 1; row++) {
       for (let column = Math.floor(x) - 1; column <= Math.floor(x) + 1; column++) {
         const index = ((row + 2 * cells) % cells) * cells + ((column + 2 * cells) % cells);
         const point = points[index] ?? { x: 0, y: 0 };
         const far = Math.hypot(column + point.x - x, row + point.y - y);
         if (far < first) {
+          third = second;
           second = first;
           first = far;
-        } else if (far < second) second = far;
+        } else if (far < second) {
+          third = second;
+          second = far;
+        } else if (far < third) third = far;
       }
     }
-    // Thin lines with a soft glow around them.
+    // Lines with a soft glow. Where three cells meet, the line gets weaker: else each knot of the net is a sharp star.
     const edge = second - first;
-    return 0.62 * Math.exp(-edge * 13) + 0.38 * Math.exp(-edge * 4.2);
+    const knot = soft(Math.min((third - second) / 0.34, 1));
+    return (0.5 * Math.exp(-edge * 11) + 0.42 * Math.exp(-edge * 4)) * (0.5 + 0.5 * knot);
   });
 }
 

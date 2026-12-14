@@ -37,11 +37,13 @@ import { cloudPattern, wavePattern } from "./water-patterns.ts";
 const WATER: Tone = { hue: 211, saturation: 25, lightness: 24 };
 const FOAM: Tone = { hue: 206, saturation: 16, lightness: 66 };
 const LEAVES: Tone[] = [
-  { hue: 104, saturation: 24, lightness: 29 },
-  { hue: 86, saturation: 24, lightness: 33 },
+  { hue: 112, saturation: 20, lightness: 25 },
+  { hue: 92, saturation: 20, lightness: 28 },
   { hue: 34, saturation: 26, lightness: 29 },
 ];
 const REED: Tone = { hue: 138, saturation: 18, lightness: 21 };
+/** The heads of the cattails, wet and dark. */
+const HEAD: Tone = { hue: 22, saturation: 26, lightness: 18 };
 /** The direction of the wind in the picture: from the top left to the right and a little down. */
 const WIND = 0.32;
 
@@ -151,7 +153,7 @@ function paintWreck(random: () => number): Painting {
       const turn = own() * FULL;
       const long = between(own, 190, 300);
       const foot = { x: (-Math.cos(turn) * long) / 2, y: (-Math.sin(turn) * long) / 2 };
-      paintCattail(context, foot, turn, long, between(own, 13, 18), REED);
+      paintCattail(context, foot, turn, long, between(own, 13, 18), { tone: REED, head: HEAD });
     });
   }
   for (let index = 0; index < 46; index++) {
@@ -194,7 +196,7 @@ function paintBent(random: () => number): Painting {
             {
               tone: { hue: 150, saturation: 20, lightness: 14 },
               tip: { hue: 138, saturation: 18, lightness: 28 },
-              ...{ blades: 17, cattails: 2, length: [200, 390], width: 15 },
+              ...{ blades: 17, cattails: 2, head: HEAD, length: [200, 390], width: 15 },
             },
             shift,
           );
@@ -284,10 +286,10 @@ export const STORM_ART: SceneArt = {
     drifters: {
       paints: [
         (context, random) => {
-          paintFallenLeaf(context, random, 0.8, { hue: 100, saturation: 26, lightness: 32 }, false);
+          paintFallenLeaf(context, random, 0.8, { hue: 108, saturation: 20, lightness: 27 }, false);
         },
         (context, random) => {
-          paintFallenLeaf(context, random, 0.86, { hue: 84, saturation: 24, lightness: 34 }, true);
+          paintFallenLeaf(context, random, 0.86, { hue: 92, saturation: 20, lightness: 28 }, true);
         },
         paintRag,
         (context, random) => {

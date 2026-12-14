@@ -21,7 +21,7 @@ import type { SceneForm, SceneName } from "../content/scenes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import type { SceneLights } from "./lights.ts";
 import { FULL, paintDot, type Painting } from "./paint-canvas.ts";
-import type { PaintLayer, SceneArt, Sway } from "./scene-art.ts";
+import { SCENE_SCALE, type PaintLayer, type SceneArt, type Sway } from "./scene-art.ts";
 import { artOf } from "./scenes.ts";
 import { LAYER } from "./stage.ts";
 import { createFliersView } from "./fliers-view.ts";
@@ -61,8 +61,7 @@ export type Background = {
   dispose: () => void;
 };
 
-/** The scene is a little larger than the field: thus the screen shake does not show its edge. */
-export const SCENE_SCALE = 1.05;
+export { SCENE_SCALE };
 
 /** The speed of the smallest dots of dust in field units per second. Larger dots are nearer and faster. */
 const DUST_SPEED = 70;

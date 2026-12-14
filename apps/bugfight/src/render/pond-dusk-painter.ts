@@ -39,13 +39,13 @@ import { wavePattern } from "./water-patterns.ts";
 
 const SLATE: Tone = { hue: 228, saturation: 20, lightness: 21 };
 const COPPER: Tone[] = [
-  { hue: 18, saturation: 46, lightness: 33 },
-  { hue: 22, saturation: 44, lightness: 39 },
+  { hue: 19, saturation: 50, lightness: 38 },
+  { hue: 23, saturation: 50, lightness: 45 },
   { hue: 15, saturation: 44, lightness: 27 },
 ];
 const VIOLET: Tone[] = [
-  { hue: 260, saturation: 26, lightness: 28 },
-  { hue: 252, saturation: 26, lightness: 34 },
+  { hue: 260, saturation: 28, lightness: 33 },
+  { hue: 253, saturation: 28, lightness: 39 },
   { hue: 266, saturation: 24, lightness: 22 },
 ];
 const LOTUS: Tone = { hue: 166, saturation: 22, lightness: 21 };
@@ -53,13 +53,17 @@ const SHINE: Tone = { hue: 20, saturation: 38, lightness: 44 };
 const PEARL: Tone = { hue: 226, saturation: 24, lightness: 44 };
 
 /** The bands of the sky in a tile: where their middle is, how high they are, and their colors. */
-const BANDS: { y: number; high: number; tones: Tone[] }[] = [
-  { y: 260, high: 210, tones: COPPER },
-  { y: 900, high: 230, tones: VIOLET },
-  { y: 1480, high: 190, tones: COPPER },
-  { y: 2080, high: 240, tones: VIOLET },
-  { y: 2690, high: 200, tones: COPPER },
-];
+const BANDS: { y: number; high: number; tones: Tone[] }[] = Array.from(
+  { length: 8 },
+  (_, band) => ({
+    y: 170 + band * 400,
+    high: band % 2 === 0 ? 135 : 150,
+    tones: band % 2 === 0 ? COPPER : VIOLET,
+  }),
+);
+
+/** The heads of the cattails: black shapes, as the reeds. */
+const HEAD: Tone = { hue: 250, saturation: 16, lightness: 8 };
 
 /** The far layer: the sky in the water, in long bands across the field with uneven edges. */
 function paintSkyWater(random: () => number): Painting {
@@ -77,7 +81,7 @@ function paintSkyWater(random: () => number): Painting {
     ],
     (under) => {
       for (const { y, high, tones } of BANDS) {
-        for (let index = 0; index < 54; index++) {
+        for (let index = 0; index < 46; index++) {
           const at = {
             x: between(random, -100, WIDTH + 100),
             y: y + (random() + random() - 1) * high * 0.72,
@@ -127,7 +131,7 @@ function paintSkyWater(random: () => number): Painting {
         {
           tone: { hue: 236, saturation: 30, lightness: 8 },
           tip: { hue: 236, saturation: 28, lightness: 11 },
-          ...{ blades: 9, cattails: 2, length: [210, 400], width: 15 },
+          ...{ blades: 9, cattails: 2, head: HEAD, length: [210, 400], width: 15 },
         },
         shift,
       );
@@ -208,7 +212,7 @@ function paintBlackReeds(random: () => number): Painting {
             {
               tone: { hue: 236, saturation: 26, lightness: 6 },
               tip: { hue: 240, saturation: 18, lightness: 11 },
-              ...{ blades: 13, cattails: 2, length: [180, 400], width: 15 },
+              ...{ blades: 13, cattails: 2, head: HEAD, length: [180, 400], width: 15 },
             },
             shift,
           );

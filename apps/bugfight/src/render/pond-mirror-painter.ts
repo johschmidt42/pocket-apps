@@ -1,4 +1,5 @@
 import { Color } from "three";
+import { POND_MOON } from "../content/scenes.ts";
 import { branch, winding } from "./forest-form-shapes.ts";
 import { floorSheet, FORM_TILE, paintStrokes, thingsSheet } from "./forest-kit.ts";
 import type { SceneLights } from "./lights.ts";
@@ -22,7 +23,7 @@ import {
 import { away, between, blob, hsl, wrapShifts, type Point, type Tone } from "./paint-shapes.ts";
 import { paintFar, paintNearby, shoreOf } from "./pond-form-kit.ts";
 import { paintReeds } from "./pond-plants.ts";
-import type { SceneArt } from "./scene-art.ts";
+import { SCENE_SCALE, type SceneArt } from "./scene-art.ts";
 import { cloudPattern, starPattern } from "./water-patterns.ts";
 
 /**
@@ -38,10 +39,14 @@ const BLACK: Tone = { hue: 224, saturation: 34, lightness: 5 };
 /** The light of the moon on the edges of the reeds and the trees. */
 const RIM: Tone = { hue: 212, saturation: 20, lightness: 30 };
 
-/** The middle of the arena, with the moon: the place in the tile, and the radius of the moon. */
+/** The middle of the arena: the place in the tile that is in the middle of the field in the fight. */
 const ARENA = 1600;
-export const MOON_RADIUS = 292;
-const MIDDLE: Point = { x: WIDTH / 2, y: ARENA };
+/** The moon in the tile (`POND_MOON` is in the field: y goes up there, and the scene is a little larger than the field). */
+const MOON_RADIUS = POND_MOON.radius / SCENE_SCALE;
+const MIDDLE: Point = {
+  x: WIDTH / 2 + POND_MOON.x / SCENE_SCALE,
+  y: ARENA - POND_MOON.y / SCENE_SCALE,
+};
 /** All layers of the arena go at one speed: then the ring stands around the moon when the flight ends. */
 const SPEED = 30;
 
@@ -109,11 +114,11 @@ function paintMoon(sheet: Sheet, random: () => number): void {
   const young = at(-0.08, 0.66);
   for (let ray = 0; ray < 15; ray++) {
     const angle = (FULL * ray) / 15 + between(random, -0.15, 0.15);
-    stroke(context, hsl(206, 20, 74, 0.13), between(random, 4, 11), () => {
+    stroke(context, hsl(206, 20, 74, 0.05), between(random, 3, 9), () => {
       traceLine(context, [young, away(young, angle, between(random, 70, 260))], 0);
     });
   }
-  fill(context, hsl(206, 20, 76, 0.6), () => {
+  fill(context, hsl(206, 18, 68, 0.6), () => {
     traceOval(context, young, 13, 13, 0, 0);
   });
   // A ball: darker to its edge.
@@ -125,6 +130,9 @@ function paintMoon(sheet: Sheet, random: () => number): void {
   );
   context.restore();
 }
+
+/** The heads of the cattails: black shapes, as the reeds. */
+const HEAD: Tone = { hue: 224, saturation: 24, lightness: 8 };
 
 /** The far layer: the night in the water, with the band of the milky way and the moon. */
 function paintNight(random: () => number): Painting {
@@ -255,6 +263,7 @@ function paintRing(random: () => number): Painting {
           ...{
             blades: 15,
             cattails: random() < 0.45 ? 2 : 0,
+            head: HEAD,
             length: [long * 0.5, long],
             width: 12,
           },
@@ -315,7 +324,7 @@ function paintTips(random: () => number): Painting {
                 tone: { ...BLACK, lightness: 3 },
                 tip: { hue: 220, saturation: 30, lightness: 7 },
               },
-              ...{ blades: 11, cattails: 1, length: [150, 290], width: 19 },
+              ...{ blades: 11, cattails: 1, head: HEAD, length: [150, 290], width: 19 },
             },
             shift,
           );

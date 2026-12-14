@@ -138,9 +138,9 @@ export function paintWaterLily(
   look: LilyLook,
 ): void {
   const rings = [
-    { count: 9, long: 1, wide: 0.2, tone: look.outer, lift: -12 },
-    { count: 9, long: 0.88, wide: 0.19, tone: look.outer, lift: -4 },
-    { count: 8, long: 0.7, wide: 0.17, tone: look.inner, lift: -2 },
+    { count: 9, long: 1, wide: 0.25, tone: look.outer, lift: -12 },
+    { count: 9, long: 0.88, wide: 0.24, tone: look.outer, lift: -4 },
+    { count: 8, long: 0.7, wide: 0.21, tone: look.inner, lift: -2 },
     { count: 7, long: 0.5, wide: 0.13, tone: look.inner, lift: 5 },
   ];
   const start = random() * FULL;
@@ -156,7 +156,7 @@ export function paintWaterLily(
     // Each ring throws a little shade on the ring under it.
     fill(context, hsl(look.outer.hue, 30, 12, 0.3), () => {
       for (const { angle, whole } of petals) {
-        void angle;
+        angle;
         traceBlade(context, whole, radius * 0.045);
       }
     });
@@ -358,6 +358,8 @@ export type ReedLook = {
   length: [number, number];
   /** The width of a blade in its middle. */
   width: number;
+  /** The color of the heads of the cattails: without it, brown velvet. At night, they are as dark as the reeds. */
+  head?: Tone;
 };
 
 /** The brown head of a cattail. */
@@ -423,7 +425,7 @@ export function paintReeds(
   for (let index = 0; index < look.cattails; index++) {
     const angle = lean + between(random, -0.6, 0.6) * spread;
     const long = between(random, least * 0.9, most * 0.95);
-    paintCattail(context, away(foot, angle, 12), angle, long, look.width * 1.25, look.tone, shift);
+    paintCattail(context, away(foot, angle, 12), angle, long, look.width * 1.25, look, shift);
   }
 }
 
@@ -434,7 +436,7 @@ export function paintCattail(
   angle: number,
   long: number,
   thick: number,
-  green: Tone,
+  { tone: green, head = CATTAIL }: Pick<ReedLook, "tone" | "head">,
   shift = 0,
 ): void {
   const at = (part: number, aside = 0): Point => {
@@ -454,7 +456,7 @@ export function paintCattail(
   // The side of the head that looks to the light: up and to the left.
   const lit = Math.sin(angle) - Math.cos(angle) > 0 ? 1 : -1;
   stroke(context, hsl(20, 40, 6, 0.5), thick * 1.9, line(0.73, 0.9, 0));
-  stroke(context, toneColor(CATTAIL, -7), thick * 1.7, line(0.73, 0.9));
-  stroke(context, toneColor(CATTAIL, 2), thick * 1.2, line(0.73, 0.9, lit * thick * 0.18));
-  stroke(context, toneColor(CATTAIL, 13, 0.6), thick * 0.4, line(0.74, 0.89, lit * thick * 0.4));
+  stroke(context, toneColor(head, -7), thick * 1.7, line(0.73, 0.9));
+  stroke(context, toneColor(head, 1), thick * 1.2, line(0.73, 0.9, lit * thick * 0.18));
+  stroke(context, toneColor(head, 13, 0.6), thick * 0.4, line(0.74, 0.89, lit * thick * 0.4));
 }

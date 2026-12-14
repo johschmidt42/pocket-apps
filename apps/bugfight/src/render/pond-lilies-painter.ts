@@ -18,16 +18,7 @@ import {
   WIDTH,
   type Painting,
 } from "./paint-canvas.ts";
-import {
-  away,
-  between,
-  hsl,
-  leaf,
-  pick,
-  wrapShifts,
-  type Point,
-  type Tone,
-} from "./paint-shapes.ts";
+import { away, between, hsl, leaf, wrapShifts, type Point, type Tone } from "./paint-shapes.ts";
 import {
   BED_SPEED,
   paintFar,
@@ -83,8 +74,8 @@ const WHITE: LilyLook = {
   heart: { hue: 54, saturation: 32, lightness: 40 },
 };
 const VIOLET: LilyLook = {
-  outer: { hue: 258, saturation: 30, lightness: 62 },
-  inner: { hue: 262, saturation: 32, lightness: 72 },
+  outer: { hue: 256, saturation: 22, lightness: 64 },
+  inner: { hue: 258, saturation: 24, lightness: 74 },
   heart: { hue: 52, saturation: 30, lightness: 38 },
 };
 const PEARL: Tone = { hue: 176, saturation: 34, lightness: 44 };

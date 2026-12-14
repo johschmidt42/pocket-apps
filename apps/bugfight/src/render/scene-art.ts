@@ -155,6 +155,9 @@ export type SceneWater = {
   drifters?: Drifters;
 };
 
+/** The scene is a little larger than the field: thus the screen shake does not show its edge. */
+export const SCENE_SCALE = 1.05;
+
 /** The speed of tall plants in field units per second: faster than each ground. */
 export const PLANTS_SPEED = 50;
 

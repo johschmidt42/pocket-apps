@@ -1,13 +1,6 @@
 import { Color } from "three";
 import { waveAt } from "./forest-form-shapes.ts";
-import {
-  castShade,
-  floorSheet,
-  FORM_TILE,
-  paintStrokes,
-  scatter,
-  thingsSheet,
-} from "./forest-kit.ts";
+import { castShade, floorSheet, FORM_TILE, scatter, thingsSheet } from "./forest-kit.ts";
 import { DAY_LIGHTS } from "./lights.ts";
 import {
   createSheet,
@@ -44,6 +37,7 @@ import {
   paintSandRipples,
   paintSnailShell,
   shoreOf,
+  traceRibbon,
   SURFACE_SPEED,
 } from "./pond-form-kit.ts";
 import { paintReeds, type ReedLook } from "./pond-plants.ts";
@@ -68,7 +62,7 @@ const GRAINS: Tone[] = [
 const SHELLS: Tone[] = [
   { hue: 28, saturation: 26, lightness: 34 },
   { hue: 34, saturation: 20, lightness: 46 },
-  { hue: 190, saturation: 10, lightness: 48 },
+  { hue: 90, saturation: 12, lightness: 42 },
 ];
 const SHADE = (alpha: number) => hsl(140, 46, 6, alpha);
 
@@ -102,8 +96,8 @@ function paintBed(random: () => number): Painting {
     { tones: [DEEP], count: 150, sizes: [90, 170], alpha: 0.5, where: shoreOf(250, 0.9) },
   ]);
   paintSandRipples(sheet, random, {
-    ...{ count: 360, where: onSand, length: [70, 210] },
-    ...{ light: hsl(64, 26, 54, 0.22), dark: hsl(92, 34, 18, 0.26) },
+    ...{ count: 210, where: onSand, length: [130, 380] },
+    ...{ light: hsl(64, 26, 56, 0.16), dark: hsl(92, 34, 18, 0.17) },
   });
   paintGravel(sheet, random, {
     ...{
@@ -163,22 +157,33 @@ function paintWeeds(sheet: Sheet, random: () => number): void {
     const right = group % 2 === 1;
     const edge = reedEdge(y, right) + between(random, -30, 70);
     const foot = { x: right ? WIDTH - edge : edge, y };
-    const lines = Array.from({ length: 13 }, () =>
+    const lines = Array.from({ length: 11 }, () =>
       thread(
         random,
         { x: foot.x + between(random, -26, 26), y: foot.y },
-        Math.PI / 2 + between(random, -0.5, 0.5),
-        ...([between(random, 80, 210), 9, between(random, 5, 13)] as const),
+        Math.PI / 2 + between(random, -0.75, 0.75),
+        ...([between(random, 90, 240), 12, between(random, 5, 12)] as const),
       ),
     );
-    for (const [color, width] of [
-      [hsl(130, 40, 13, 0.75), 8],
-      [hsl(112, 38, 25, 0.8), 4.5],
-      [hsl(96, 34, 37, 0.5), 1.4],
+    // Long flat leaves: wide in their first third, with a sharp tip.
+    for (const [color, width, by] of [
+      [hsl(130, 40, 11, 0.5), 17, 5],
+      [hsl(118, 34, 22, 0.85), 14, 0],
+      [hsl(100, 32, 33, 0.5), 4, -1],
     ] as const) {
-      stroke(sheet.context, color, width, () => {
-        for (const shift of wrapShifts(y + 100, 160, FORM_TILE)) {
-          for (const line of lines) traceLine(sheet.context, line, shift);
+      fill(sheet.context, color, () => {
+        for (const shift of wrapShifts(y + 100, 180, FORM_TILE)) {
+          for (const line of lines) {
+            traceRibbon(
+              sheet.context,
+              line,
+              (part) =>
+                width *
+                (0.35 + 0.65 * Math.sin(Math.PI * Math.min(part * 1.6, 1) ** 0.8)) *
+                (1 - part) ** 0.6,
+              shift + by,
+            );
+          }
         }
       });
     }
@@ -255,7 +260,7 @@ function paintFeet(random: () => number): Painting {
       );
     });
   }
-  const clumps = 64;
+  const clumps = 92;
   for (let index = 0; index < clumps; index++) {
     const right = index % 2 === 1;
     const y = ((index + random()) * tile) / clumps;

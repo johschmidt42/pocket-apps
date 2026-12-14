@@ -34,6 +34,7 @@ import {
   paintNearby,
   paintStick,
   shoreOf,
+  traceRibbon,
   type Where,
 } from "./pond-form-kit.ts";
 import type { Context } from "./forest-kit.ts";
@@ -175,38 +176,72 @@ function paintBed(random: () => number): Painting {
   return { canvas: softGround(sheet, 0.55, hsl(60, 24, 22)), tile: FORM_TILE };
 }
 
-/** The water at a stone, around its middle: a cushion above it, two lines around it and the tail of foam below. */
+/** The water at a stone, around its middle: foam above it, strands of white water around it, and a tail of foam below. */
 function paintWake(context: Context, random: () => number, size: number): void {
   // The calm dark water behind the stone.
-  fill(context, hsl(110, 36, 8, 0.4), () => {
-    context.moveTo(-size * 0.8, size * 0.1);
-    context.quadraticCurveTo(-size * 0.5, size * 2, 0, size * 2.9);
-    context.quadraticCurveTo(size * 0.5, size * 2, size * 0.8, size * 0.1);
-    context.closePath();
-  });
-  for (const side of [-1, 1]) {
-    for (const [out, long, width, alpha] of [
-      [1.1, 3.4, 0.075, 0.5],
-      [1.28, 2.7, 0.045, 0.34],
-      [0.96, 4, 0.04, 0.4],
-    ] as const) {
-      stroke(context, hsl(FOAM.hue, FOAM.saturation, FOAM.lightness, alpha), size * width, () => {
-        context.moveTo(side * size * 0.15, -size * out);
-        context.bezierCurveTo(
-          ...([side * size * out, -size * out, side * size * out * 1.04, size * 0.4] as const),
-          ...([side * size * 0.5 * between(random, 0.7, 1.2), size * long] as const),
-        );
-      });
-    }
+  for (const [grow, alpha] of [
+    [1, 0.22],
+    [0.74, 0.24],
+  ] as const) {
+    fill(context, hsl(110, 36, 8, alpha), () => {
+      context.moveTo(-size * 0.85 * grow, size * 0.1);
+      context.bezierCurveTo(
+        ...([
+          -size * 0.8 * grow,
+          size * 1.3 * grow,
+          -size * 0.2,
+          size * 2,
+          0,
+          size * 2.9 * grow,
+        ] as const),
+      );
+      context.bezierCurveTo(
+        ...([
+          size * 0.2,
+          size * 2,
+          size * 0.8 * grow,
+          size * 1.3 * grow,
+          size * 0.85 * grow,
+          size * 0.1,
+        ] as const),
+      );
+      context.closePath();
+    });
   }
-  context.save();
-  context.translate(0, size * 1.5);
-  paintFoam(context, random, { x: size * 0.55, y: size * 1.25 }, Math.round(size * 1.5), FOAM);
-  context.restore();
-  context.save();
-  context.translate(0, -size * 0.95);
-  paintFoam(context, random, { x: size * 0.8, y: size * 0.16 }, Math.round(size * 0.5), FOAM);
-  context.restore();
+  // Strands that start at the front of the stone, part around it and run out below: no two are the same.
+  for (let strand = 0; strand < 16; strand++) {
+    const side = strand % 2 === 0 ? 1 : -1;
+    const out = between(random, 1.02, 1.34);
+    const start = between(random, 0.1, 1.1);
+    const long = between(random, 1.1, 3.2);
+    const phase = random() * 6;
+    const points = Array.from({ length: 20 }, (_, step) => {
+      const part = step / 19;
+      // First around the front of the stone, then down with the stream, a little to the middle.
+      const turn = -Math.PI / 2 + start + (Math.PI * 0.62 - start) * Math.min(part * 2.2, 1);
+      const down = Math.max(part - 0.45, 0) * long * 1.8;
+      const pull = 1 - 0.16 * down;
+      return {
+        x: side * size * (out * Math.cos(turn) * pull + 0.035 * Math.sin(part * 14 + phase)),
+        y: size * (out * Math.sin(turn) + down),
+      };
+    });
+    const width = size * between(random, 0.04, 0.12);
+    const { hue, saturation, lightness } = FOAM;
+    fill(context, hsl(hue, saturation, lightness, between(random, 0.12, 0.34)), () => {
+      traceRibbon(context, points, (part) => width * Math.sin(Math.PI * part) ** 0.7);
+    });
+  }
+  for (const [y, reach, count] of [
+    [1.4, { x: size * 0.6, y: size * 0.8 }, size * 2.2],
+    [2.4, { x: size * 0.34, y: size * 1.1 }, size * 1.2],
+    [-0.98, { x: size * 0.75, y: size * 0.15 }, size * 0.9],
+  ] as const) {
+    context.save();
+    context.translate(0, size * y);
+    paintFoam(context, random, reach, Math.round(count), FOAM);
+    context.restore();
+  }
 }
 
 /** The middle layer: the round stones with moss, their wakes, and sticks that got stuck between them. */
@@ -377,7 +412,7 @@ export const BROOK_ART: SceneArt = {
           { x: 10, y: -240 },
           { x: -12, y: -150 },
         ],
-        ...{ color: "#d4e6a4", strength: 0.22, from: 0.12, to: 0.8, mode: "light", over: "ground" },
+        ...{ color: "#cfdfae", strength: 0.12, from: 0.12, to: 0.8, mode: "light", over: "ground" },
       },
       // The streaks of the fast water, over the gravel and over its slower part.
       {
@@ -403,7 +438,7 @@ export const BROOK_ART: SceneArt = {
         },
         (context, random) => {
           context.scale(0.01, 0.01);
-          paintFoam(context, random, { x: 40, y: 30 }, 60, FOAM);
+          paintFoam(context, random, { x: 42, y: 26 }, 110, FOAM);
         },
       ],
       ...{ count: 15, sizes: [52, 120], down: 225, side: 5, swing: 22, turns: 0.12 },

@@ -11,6 +11,7 @@ import {
   paintStrokes,
   paintWood,
   thingsSheet,
+  wash,
   type Context,
 } from "./forest-kit.ts";
 import type { SceneLights } from "./lights.ts";
@@ -58,7 +59,7 @@ import { cloudPattern } from "./water-patterns.ts";
  * of the picture: the dark enemies must show on it.
  */
 
-const WATER: Tone = { hue: 112, saturation: 17, lightness: 21 };
+const WATER: Tone = { hue: 108, saturation: 17, lightness: 18 };
 const WEED: Tone[] = [
   { hue: 96, saturation: 26, lightness: 21 },
   { hue: 104, saturation: 24, lightness: 26 },
@@ -70,7 +71,7 @@ const MOSS: Tone[] = [
   { hue: 116, saturation: 22, lightness: 25 },
 ];
 /** The cold light of the mushrooms. */
-const COLD: Tone = { hue: 164, saturation: 36, lightness: 50 };
+const COLD: Tone = { hue: 160, saturation: 30, lightness: 46 };
 const SHADE = (alpha: number) => hsl(130, 40, 3, alpha);
 
 /** The dead wood: where it starts, its direction, its length, its thickness, and how many side branches it has. */
@@ -135,7 +136,7 @@ function paintBlackWater(random: () => number): Painting {
       tones: [
         { hue: 120, saturation: 20, lightness: 15 },
         { hue: 90, saturation: 18, lightness: 19 },
-        { hue: 140, saturation: 14, lightness: 25 },
+        { hue: 128, saturation: 14, lightness: 21 },
       ],
       ...{ count: 100, sizes: [100, 260], alpha: 0.42 },
     },
@@ -187,31 +188,32 @@ function paintGlowCaps(context: Context, random: () => number, count: number, si
         0,
       );
     });
+    // A thin cap that glows at its rim: its middle is dark, with a small knob.
     fill(
       context,
-      glow(context, { x: at.x - radius * 0.1, y: at.y - radius * 0.1 }, 0, radius, [
-        toneColor(COLD, 4),
-        toneColor(COLD, -10),
-        toneColor(COLD, -16),
-        toneColor(COLD, 10),
+      glow(context, at, 0, radius, [
+        toneColor(COLD, -24),
+        toneColor(COLD, -20),
+        toneColor(COLD, -9),
+        toneColor(COLD, 8),
       ]),
       () => {
-        traceOval(context, at, radius, radius * 0.94, 0, 0);
+        traceOval(context, at, radius, radius * 0.92, 0, 0);
       },
     );
-    stroke(context, toneColor(COLD, -24, 0.4), radius * 0.06, () => {
-      for (let gill = 0; gill < 11; gill++) {
-        const angle = (gill / 11) * Math.PI * 2;
-        traceLine(context, [away(at, angle, radius * 0.45), away(at, angle, radius * 0.86)], 0);
+    stroke(context, toneColor(COLD, -26, 0.5), radius * 0.05, () => {
+      for (let gill = 0; gill < 15; gill++) {
+        const angle = (gill / 15) * Math.PI * 2 + radius;
+        traceLine(context, [away(at, angle, radius * 0.3), away(at, angle, radius * 0.93)], 0);
       }
     });
-    fill(context, hsl(170, 24, 76, 0.5), () => {
+    fill(context, toneColor(COLD, -13), () => {
       traceOval(
         context,
-        { x: at.x - radius * 0.3, y: at.y - radius * 0.34 },
-        radius * 0.22,
-        radius * 0.14,
-        -0.7,
+        { x: at.x - radius * 0.04, y: at.y - radius * 0.05 },
+        radius * 0.17,
+        radius * 0.15,
+        0,
         0,
       );
     });
@@ -222,7 +224,7 @@ function paintGlowCaps(context: Context, random: () => number, count: number, si
 function paintSwamp(random: () => number): Painting {
   const sheet = thingsSheet();
   paintCarpet(sheet, random, {
-    ...{ count: 11500, tones: WEED, sizes: [4.2, 8.4], dense: carpetAt, shade: SHADE(0.5) },
+    ...{ count: 17000, tones: WEED, sizes: [3.4, 8], dense: carpetAt, shade: SHADE(0.5) },
   });
   for (let index = 0; index < 22; index++) {
     drawTurned(sheet, random, shoreOf(560, 0.9)(random), random() * 6, 60, (context, own) => {

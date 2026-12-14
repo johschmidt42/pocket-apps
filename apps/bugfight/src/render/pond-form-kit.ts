@@ -102,7 +102,25 @@ export function paintGravel(sheet: Sheet, random: Random, look: Gravel): void {
   }
 }
 
-/** Paints the ripples of sand: long soft bows across the stream, each with a light side and a dark side. */
+/** Adds a ribbon along a line: at each point as wide as `widthAt` says (its part of the way, 0 to 1). */
+export function traceRibbon(
+  context: Context,
+  points: Point[],
+  widthAt: (part: number) => number,
+  shift = 0,
+): void {
+  const last = Math.max(points.length - 1, 1);
+  const side = (sign: number) =>
+    points.map((point, index) => {
+      const before = points[Math.max(index - 1, 0)] ?? point;
+      const after = points[Math.min(index + 1, last)] ?? point;
+      const across = Math.atan2(after.y - before.y, after.x - before.x) + Math.PI / 2;
+      return away(point, across, (sign * widthAt(index / last)) / 2);
+    });
+  traceLine(context, [...side(1), ...side(-1).reverse()], shift, true);
+}
+
+/** Paints the ripples of sand: long soft bows across the stream, thick in their middle, each with a light and a shade. */
 export function paintSandRipples(
   sheet: Sheet,
   random: Random,
@@ -112,23 +130,24 @@ export function paintSandRipples(
   const bows = Array.from({ length: look.count }, () => {
     const start = look.where(random);
     const long = between(random, ...look.length);
-    const bend = between(random, -12, 12);
-    return Array.from({ length: 9 }, (_, step) => {
-      const part = step / 8 - 0.5;
+    const bend = between(random, -16, 16);
+    const turn = random() * FULL;
+    return Array.from({ length: 17 }, (_, step) => {
+      const part = step / 16 - 0.5;
       return {
         x: start.x + part * long,
-        y: start.y + bend * Math.cos(part * Math.PI) + 3 * Math.sin(step * 1.7 + bend),
+        y: start.y + bend * Math.cos(part * Math.PI) + 5 * Math.sin(part * 7 + turn),
       };
     });
   });
   for (const [color, by, width] of [
-    [look.dark, 3.4, 5],
-    [look.light, 0, 3.6],
+    [look.dark, 6, 13],
+    [look.light, 0, 9],
   ] as const) {
-    stroke(context, color, width, () => {
+    fill(context, color, () => {
       for (const bow of bows) {
-        for (const shift of wrapShifts(bow[4]?.y ?? 0, 30, tile)) {
-          traceLine(context, bow, shift + by);
+        for (const shift of wrapShifts(bow[8]?.y ?? 0, 40, tile)) {
+          traceRibbon(context, bow, (part) => width * Math.sin(Math.PI * part), shift + by);
         }
       }
     });
@@ -299,7 +318,7 @@ export function paintDewThread(
   }
 }
 
-/** Foam on the water around a center: many small bubbles, dense in the middle, in a flat or a long patch. */
+/** Foam on the water around a center: a soft pale veil with many tiny bubbles in it, dense in the middle of the patch. */
 export function paintFoam(
   context: Context,
   random: Random,
@@ -307,27 +326,37 @@ export function paintFoam(
   count: number,
   tone: Tone,
 ): void {
-  const bubbles = Array.from({ length: count }, () => {
+  const least = Math.min(reach.x, reach.y);
+  const spot = () => {
     const angle = random() * FULL;
     const far = Math.sqrt(random() * random());
-    return {
-      center: { x: Math.cos(angle) * reach.x * far, y: Math.sin(angle) * reach.y * far },
-      size: 1.6 + 5.5 * random() ** 3,
-    };
-  });
-  fill(context, toneColor(tone, -10, 0.28), () => {
-    for (const { center, size } of bubbles)
-      traceOval(context, center, size * 1.9, size * 1.7, 0, 0);
-  });
-  fill(context, toneColor(tone, 0, 0.5), () => {
-    for (const { center, size } of bubbles) traceOval(context, center, size, size, 0, 0);
-  });
-  fill(context, toneColor(tone, 12, 0.6), () => {
-    for (const { center, size } of bubbles) {
-      const lit = { x: center.x - size * 0.3, y: center.y - size * 0.3 };
-      traceOval(context, lit, size * 0.4, size * 0.4, 0, 0);
-    }
-  });
+    return { x: Math.cos(angle) * reach.x * far, y: Math.sin(angle) * reach.y * far };
+  };
+  for (let veil = 0; veil < 9; veil++) {
+    const center = spot();
+    const size = least * between(random, 0.35, 0.95);
+    const shape = blob(random, center, size, 0.4, 9, 1, 0);
+    fill(context, toneColor(tone, 0, 0.07), () => {
+      traceBlob(
+        context,
+        shape.map(({ x, y }) => ({ x: center.x + ((x - center.x) * reach.x) / least, y })),
+        0,
+      );
+    });
+  }
+  const unit = Math.min(Math.sqrt(least / 14), 1.5);
+  for (const [color, size, part] of [
+    [toneColor(tone, -8, 0.3), 2.7, 1],
+    [toneColor(tone, 4, 0.42), 1.5, 1.5],
+    [toneColor(tone, 12, 0.6), 0.9, 1.5],
+  ] as const) {
+    fill(context, color, () => {
+      for (let index = 0; index < count * part; index++) {
+        const far = size * unit * between(random, 0.5, 1.3);
+        traceOval(context, spot(), far, far * 0.85, 0, 0);
+      }
+    });
+  }
 }
 
 /** Soft flat patches of the sky on the water: wide and low, in one color. */
@@ -369,7 +398,10 @@ export function paintNearby(
   return { canvas: soften(sheet, look.soft ?? 1.1), tile };
 }
 
-/** A carpet of duckweed: thousands of small round leaves in three greens. `dense` (0 to 1) says where they float. */
+/**
+ * A carpet of duckweed: thousands of small round leaves in three greens. `dense` (0 to 1) says where they float. Only the
+ * outer parts of the field have carpets: the leaves look for their places there.
+ */
 export function paintCarpet(
   sheet: Sheet,
   random: Random,
@@ -387,7 +419,8 @@ export function paintCarpet(
     list: [],
   }));
   for (let index = 0; index < look.count; index++) {
-    const at = { x: random() * WIDTH, y: random() * tile };
+    const inset = random() * WIDTH * 0.36;
+    const at = { x: index % 2 === 0 ? inset : WIDTH - inset, y: random() * tile };
     if (random() > look.dense(at)) continue;
     const tone = pick(
       random,
