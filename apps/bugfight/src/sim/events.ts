@@ -321,6 +321,46 @@ export type SimEvent =
   | { type: "caddis-plonk"; x: number; y: number }
   /** It spins off as a top. */
   | { type: "caddis-whirl"; x: number; y: number }
+  /** The Deathwatch knocks from the inside of its barrel, or on the floor: `power` is 1 to 3. */
+  | { type: "deathwatch-knock"; x: number; y: number; power: number }
+  /** It heard Seven knock, and answers. */
+  | { type: "deathwatch-answer"; x: number; y: number }
+  /** Its head breaks through the staves. */
+  | { type: "deathwatch-out"; x: number; y: number }
+  /** It spits or throws splinters. */
+  | { type: "deathwatch-spit"; x: number; y: number }
+  /** A piece of a stave breaks off its barrel. */
+  | { type: "deathwatch-stave"; x: number; y: number }
+  /** The cork flies out of the bung. */
+  | { type: "deathwatch-cork"; x: number; y: number }
+  /** The cork bounces off an edge, or it breaks at the last one. */
+  | { type: "deathwatch-bounce"; x: number; y: number }
+  /** The wine spouts out of the barrel. */
+  | { type: "deathwatch-spout"; x: number; y: number }
+  /** Its barrel bursts. */
+  | { type: "deathwatch-burst"; x: number; y: number; turn: number }
+  /** The lid (the face of the clock) or a hand falls on the floor. */
+  | { type: "deathwatch-thud"; x: number; y: number }
+  /** The hands jump. `hard` before the strikes and at a change of the direction. */
+  | { type: "deathwatch-tick"; x: number; y: number; hard: boolean }
+  /** The clock strikes: a ring of shock runs out. */
+  | { type: "deathwatch-strike"; x: number; y: number }
+  /** It tears itself off the clock. */
+  | { type: "deathwatch-tear"; x: number; y: number }
+  /** It rams through the air. */
+  | { type: "deathwatch-ram"; x: number; y: number }
+  /** It hits the floor and gets stuck. */
+  | { type: "deathwatch-crash"; x: number; y: number }
+  /** The pendulum swings back: the chain rattles. */
+  | { type: "deathwatch-swing"; x: number; y: number }
+  /** One stroke of its chime. */
+  | { type: "deathwatch-chime"; x: number; y: number }
+  /** It falls on its back and plays dead. */
+  | { type: "deathwatch-dead"; x: number; y: number }
+  /** Its leg twitches. */
+  | { type: "deathwatch-twitch"; x: number; y: number }
+  /** A shot woke it. */
+  | { type: "deathwatch-wake"; x: number; y: number }
   /** The larva of the Emperor Dragonfly dives. */
   | { type: "dragonfly-dive"; x: number; y: number }
   /** A bubble comes up over it. */

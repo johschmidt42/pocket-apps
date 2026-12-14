@@ -612,6 +612,29 @@ import {
   thingsLeave,
 } from "./caddis-things.ts";
 import { addCaddisNets, moveCaddisNet, netsLeave } from "./caddis-nets.ts";
+import {
+  addDeathwatch,
+  deathwatchDamage,
+  deathwatchDied,
+  deathwatchRadius,
+  hurtDeathwatch,
+  isDeathwatchHarmless,
+  isDeathwatchUntouchable,
+  isInBarrel,
+  isOnHood,
+  moveDeathwatch,
+} from "./deathwatch.ts";
+import {
+  addDeathwatchParts,
+  hurtPart as hurtDeathwatchPart,
+  moveDeathwatchPart,
+  partCircles,
+  partDamage as deathwatchPartDamage,
+  partRadius,
+  partsLeave,
+  partSparks,
+  strikePart as hitDeathwatchPart,
+} from "./deathwatch-parts.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
@@ -2040,6 +2063,51 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     solid: () => true,
     silkProof: () => true,
     harmless: () => true,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // The first mini boss of chapter 5 (see `deathwatch.ts`): a beetle in a barrel, then on a clock, then with a pendulum.
+  deathwatch: {
+    ...PLAIN,
+    add: addDeathwatch,
+    move: moveDeathwatch,
+    hidden: isInBarrel,
+    damage: (boss, _by, damage) => deathwatchDamage(boss, damage),
+    sparks: isOnHood,
+    gasProof: isDeathwatchUntouchable,
+    silkProof: (boss) => isDeathwatchUntouchable(boss) || boss.barrel !== null,
+    harmless: isDeathwatchHarmless,
+    bodyRadius: deathwatchRadius,
+    targetRadius: deathwatchRadius,
+    onHurt: hurtDeathwatch,
+    onDeath: deathwatchDied,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // Its barrel, the hands of its clock, its cork and its pendulum (see `deathwatch-parts.ts`).
+  deathwatchpart: {
+    ...PLAIN,
+    add: addDeathwatchParts,
+    move: (state, part, _group, events) => {
+      moveDeathwatchPart(state, part, events);
+    },
+    startAttacks: (state, _parts, _group, events) => {
+      partsLeave(state, events);
+    },
+    push: hitDeathwatchPart,
+    solid: () => true,
+    damage: (part, _by, damage) => deathwatchPartDamage(part, damage),
+    sparks: partSparks,
+    onHurt: hurtDeathwatchPart,
+    gasProof: (part) => part.role !== "barrel",
+    silkProof: () => true,
+    harmless: (part) => part.state !== "there",
+    bodyRadius: partRadius,
+    targetRadius: partRadius,
+    moreBodies: partCircles,
+    moreTargets: partCircles,
     lootless: true,
     botIgnores: () => true,
     botWeapon: () => "own",

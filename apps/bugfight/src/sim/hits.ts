@@ -36,6 +36,7 @@ import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
 import { centipedeStrikes } from "./centipede.ts";
 import { flylordStrikes } from "./flylord.ts";
+import { strikesHurt } from "./deathwatch-clock.ts";
 import { ringsHurt } from "./year-rings.ts";
 import { cellsHurt } from "./comb-cells.ts";
 import { catchInDrift } from "./drift-leaves.ts";
@@ -536,7 +537,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const dust = dustHurts(state);
   // The giant mosquito: a stab of her needle, a ring of her whine or one of her legs.
   const needle = mosquitoStrikes(state);
-  const bosses = antlers || claws || belly || cells || needle;
+  // The Deathwatch: a ring of shock of its clock.
+  const strikes = strikesHurt(state);
+  const bosses = antlers || claws || belly || cells || needle || strikes;
   // The hazard levels: the fly swatter, the tongue of the frog, the lightning between the cattails, and the last
   // water pearl that burst.
   const hazard =

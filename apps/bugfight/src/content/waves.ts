@@ -48,6 +48,7 @@ import {
   type CaddisPartGroup,
   type CaddisThingGroup,
 } from "./caddis.ts";
+import { DEATHWATCH, type DeathwatchGroup, type DeathwatchPartGroup } from "./deathwatch.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
   WASP_QUEEN,
@@ -210,6 +211,9 @@ export type Wave = {
   caddisParts?: CaddisPartGroup;
   caddisThings?: CaddisThingGroup;
   caddisNets?: CaddisNetGroup;
+  /** The Deathwatch: a mini boss of chapter 5 (see `content/deathwatch.ts`), and the things of its fight. */
+  deathwatch?: DeathwatchGroup;
+  deathwatchParts?: DeathwatchPartGroup;
   /** The Emperor Dragonfly: a mini boss of chapter 4 (see `content/dragonfly.ts`). */
   dragonfly?: DragonflyGroup;
   /** The wasp queen: the boss of chapter 3 (see `content/waspqueen.ts`), her walls of paper and her guard. */
@@ -353,6 +357,8 @@ export const GROUP_OF = {
   caddispart: "caddisParts",
   caddisthing: "caddisThings",
   caddisnet: "caddisNets",
+  deathwatch: "deathwatch",
+  deathwatchpart: "deathwatchParts",
   waspqueen: "waspQueen",
   dragonfly: "dragonfly",
   paperwall: "paperWalls",
@@ -900,6 +906,7 @@ export const BOSS_CHOICES = [
   "caddis",
   "dragonfly",
   "giantmosquito",
+  "deathwatch",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -931,6 +938,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   caddis: ["caddis"],
   dragonfly: ["dragonfly"],
   giantmosquito: ["giantmosquito"],
+  deathwatch: ["deathwatch"],
 };
 
 /** The wave of each boss fight. */
@@ -979,6 +987,8 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     wrigglers: { count: 0 },
     hatchlings: { count: 0 },
   },
+  // Its barrel comes with it. The hands, the cork and the pendulum come only in the fight.
+  deathwatch: { deathwatch: { top: 185 }, deathwatchParts: { count: 1 } },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -998,4 +1008,5 @@ export const BOSS_INFO: {
   caddis: CADDIS,
   dragonfly: DRAGONFLY,
   giantmosquito: GIANT_MOSQUITO,
+  deathwatch: DEATHWATCH,
 };

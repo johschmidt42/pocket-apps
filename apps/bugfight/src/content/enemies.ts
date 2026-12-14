@@ -27,6 +27,7 @@ import { MEAL_MOTH, SILVERFISH } from "./lightfolk.ts";
 import { DRAGONFLY } from "./dragonfly.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
 import { CADDIS, CADDIS_NET, CADDIS_PART, CADDIS_THING } from "./caddis.ts";
+import { DEATHWATCH, DEATHWATCH_PART } from "./deathwatch.ts";
 
 /**
  * The kinds of enemies, in the order in which a wave creates them. The ids of the enemies follow this order: the nests
@@ -128,6 +129,8 @@ export const ENEMY_KINDS = [
   "caddispart",
   "caddisthing",
   "caddisnet",
+  "deathwatch",
+  "deathwatchpart",
   "waspqueen",
   "paperwall",
   "waspguard",
@@ -2874,6 +2877,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   caddispart: CADDIS_PART,
   caddisthing: CADDIS_THING,
   caddisnet: CADDIS_NET,
+  deathwatch: DEATHWATCH,
+  deathwatchpart: DEATHWATCH_PART,
   waspqueen: WASP_QUEEN,
   paperwall: PAPER_WALL,
   waspguard: WASP_GUARD,
