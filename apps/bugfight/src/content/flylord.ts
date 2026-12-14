@@ -69,7 +69,7 @@ export const FLYLORD = {
   fatRadius: 106,
   /** His head reaches out of the circle: its middle is this far in front of him. */
   head: { reach: 62, perFat: 18, radius: 40 },
-  hitPoints: 2500,
+  hitPoints: 3250,
   entrySeconds: ARRIVAL.seconds,
   /**
    * He sits on his cake, his back to Seven, and eats. He rubs his front legs. Then he sees Seven, turns round, takes off

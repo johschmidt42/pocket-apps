@@ -1703,7 +1703,7 @@ export const NEST = {
    * hard enemy: the stones are the weapon for the nest. With 200 and 320, the bot broke the nest after 9 seconds,
    * when only 2 wasps had come out.
    */
-  hitPoints: 400,
+  hitPoints: 800,
   /** The nests of a wave hang in a row that uses this part of the width of the field. */
   rowWidth: 0.5,
   /** It comes down from the top edge on its twig in this time. */

@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
 import { SILK_BOMB } from "../content/weapons.ts";
-import { WAVES } from "../content/waves.ts";
+import { BOSS_WAVES, WAVES } from "../content/waves.ts";
+import { isBoss } from "./boss.ts";
 import { isWrapped, settleShare, wrap } from "./cocoons.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -138,4 +139,13 @@ test("a new net makes the time full again, and a dead enemy loses its cocoon", (
   state.enemies.splice(0, 1);
   step(state, NO_INPUT);
   expect(state.cocoons).toHaveLength(0);
+});
+
+test("a boss tears the silk sooner than the other enemies, also with a stronger bomb", () => {
+  const state = createState(1, BOSS_WAVES.flylord);
+  const boss = state.enemies.find(isBoss)!;
+  wrap(state, boss);
+  expect(state.cocoons[0]!.wrapTicks).toBe(1.2 * TICKS_PER_SECOND);
+  wrap(state, boss, 1.75);
+  expect(state.cocoons[0]!.wrapTicks).toBeCloseTo(2.1 * TICKS_PER_SECOND, 0);
 });

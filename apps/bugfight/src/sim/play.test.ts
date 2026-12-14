@@ -572,8 +572,9 @@ test("the bot saves most eggs from the egg thieves, and a player that does nothi
   expect(play(1, () => NO_INPUT, 80, "seeds", wave).state.over).toBe("lost");
 }, 60000);
 
-// The two hazard levels of the picnic (chapter 3). With the fire power of these tests, the bot lost no spot in both. A
-// player who does nothing loses his 7 spots only near the end: after 57 of 60 and 64 of 70 seconds (2026-12-14).
+// The two hazard levels of the picnic (chapter 3). With the fire power of these tests, the bot lost no spot in both, and
+// none to three of the five muffins. A player who does nothing loses his 7 spots after 57 of 60 and 46 of 72 seconds
+// (2026-12-14, after the user found the popcorn too easy).
 test.each([
   ["swatter", SWATTER_POLLEN],
   ["popcorn", POPCORN_POLLEN],
@@ -597,9 +598,9 @@ test.each([
     expect(bot.state.over).toBe("won");
     expect(bot.state.player.spots).toBeGreaterThanOrEqual(5);
     expect(bot.state.tick / TICKS_PER_SECOND).toBeLessThan(76);
-    expect(bot.state.dropped).toBeGreaterThan(pollen * 0.6);
+    expect(bot.state.dropped).toBeGreaterThan(pollen * 0.5);
     expect(bot.state.dropped).toBeLessThanOrEqual(pollen);
-    expect(bot.count("fly-squashed") + bot.count("muffin-saved")).toBeGreaterThanOrEqual(3);
+    expect(bot.count("fly-squashed") + bot.count("muffin-saved")).toBeGreaterThanOrEqual(2);
     const idle = run(() => NO_INPUT).state;
     expect(idle.player.spots).toBeLessThan(4);
     expect(idle.tick / TICKS_PER_SECOND).toBeGreaterThan(45);

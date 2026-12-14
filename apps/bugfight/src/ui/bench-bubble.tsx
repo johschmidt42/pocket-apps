@@ -1,8 +1,27 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { ACTION_FONT } from "./action-font.ts";
+import type { StepChange } from "./step-change.ts";
+import { useTexts } from "./texts.ts";
 
 /** A text with more letters than this gets a smaller font: it fits the bubble in both languages. */
 const LONG_TEXT = 130;
+
+/** The value that Seven has now, and under it the one of the next step, in green. */
+function ChangeLines({ now, next }: StepChange) {
+  const texts = useTexts();
+  return (
+    <span className="mt-[0.3cqw] grid grid-cols-[max-content_1fr] items-center gap-x-[0.7cqw] gap-y-[0.35cqw] text-[1.15cqw] whitespace-nowrap">
+      <span className="rounded-[0.4cqw] bg-[#e6d6b4] px-[0.5cqw] text-center text-[1cqw]">
+        {texts.stepNow}
+      </span>
+      <span>{now}</span>
+      <span className="rounded-[0.4cqw] bg-[#2f7d23] px-[0.5cqw] text-center text-[1cqw] text-white">
+        {texts.stepNext}
+      </span>
+      <span className="text-[#23661a]">{next}</span>
+    </span>
+  );
+}
 
 /**
  * The bubble at the top of the workbench: the words of the mechanic, or what the thing under the pointer does. It has one
@@ -10,7 +29,16 @@ const LONG_TEXT = 130;
  * right corner to the face of the figure at its right (the user, 2026-12-13: the bubble with a small straight tail did not
  * look as if the spider said it). The bubble and the tail have the dark line of the figures.
  */
-export function BenchBubble({ name, text }: { name: string | null; text: string }) {
+export function BenchBubble({
+  name,
+  text,
+  change = null,
+}: {
+  name: string | null;
+  text: string;
+  /** What the next step of the thing changes: the bubble shows it in place of the text. */
+  change?: StepChange | null;
+}) {
   return (
     <div className="absolute top-[1.6cqw] right-[21.5cqw] h-[9.2cqw] w-[30cqw]">
       <p className="flex size-full flex-col justify-center rounded-[1.8cqw] border-[0.22cqw] border-[#1a0a08] bg-[#fdf6e3] px-[1.5cqw] text-[1.25cqw] leading-snug font-bold text-[#2a1405] shadow-[0_0.3cqw_0.8cqw_rgb(0_0_0/0.5)]">
@@ -19,7 +47,11 @@ export function BenchBubble({ name, text }: { name: string | null; text: string 
             {name}
           </span>
         )}
-        <span className={cn(text.length > LONG_TEXT && "text-[1.06cqw]")}>{text}</span>
+        {change === null ? (
+          <span className={cn(text.length > LONG_TEXT && "text-[1.06cqw]")}>{text}</span>
+        ) : (
+          <ChangeLines {...change} />
+        )}
       </p>
       {/* 10 units are 1 cqw. The fill covers the line of the bubble where the tail starts. */}
       <svg

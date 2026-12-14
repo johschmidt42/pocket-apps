@@ -79,7 +79,7 @@ export type WaspPhase = {
 export const WASP_QUEEN = {
   /** The circle covers her breast, her waist and the front of her back part. With the sting she is about 330 units long. */
   radius: 60,
-  hitPoints: 5600,
+  hitPoints: 7280,
   entrySeconds: ARRIVAL.seconds,
   /**
    * Her big capped cell comes with the ground and bulges. Then she cuts its cap open in a clean circle, climbs out and

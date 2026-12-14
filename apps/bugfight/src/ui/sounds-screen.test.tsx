@@ -7,6 +7,10 @@ import type { SoundPlayer } from "../audio/player.ts";
 import { SOUNDS } from "../content/sounds.ts";
 import { SoundsScreen } from "./sounds-screen.tsx";
 
+// The lab lists each sound of the game: a search by role reads thousands of elements. The computers of the CI need more than
+// the 5 seconds that a test has by default.
+vi.setConfig({ testTimeout: 30_000 });
+
 /** The sound lab with its settings in a state, as in the game. */
 function Lab({ player, onBack }: { player: SoundPlayer; onBack: () => void }) {
   const [settings, setSettings] = useState(DEFAULT_SOUND_SETTINGS);

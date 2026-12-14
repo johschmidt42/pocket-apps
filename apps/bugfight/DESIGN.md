@@ -1020,7 +1020,7 @@ The user asked for special weapons on the right mouse button: a chestnut rocket 
 - **The burst of the rocket:** area damage in a circle of 150 units. The damage is 100 in the middle and falls in a straight line to 35 at the edge. It kills each small enemy in the circle. It is a blast, as the burst of a caterpillar: it hurts an earwig with armor fully, and it breaks the plates of a beetle (the plates take its damage first). The gas does not hurt a stink bug, but the rocket does. It also kills a caterpillar: the caterpillar bursts in the same tick, and a chain can follow. The enemy shots in the circle (drops and stink bombs) are gone, and the stink clouds in it fly away. The picture: a white-hot flash, a ring of fire that flies to the edge, 18 spines of the shell that fly out in all directions, hot sparks, pieces of the shell and of the nut, and dark smoke. The screen shakes strongly, and the game holds for 0.06 second.
 - **The silk bomb:** a white ball of silk, wound with threads, with a teal band and a knot on top (teal is the color of the mechanic). Seven throws it forward. It flies 360 units in 0.55 second in a short arc: it is larger at the top of the arc, and its shadow stays on the ground. It bursts at the end of its way, or earlier at the first enemy that it touches.
 - **Orb weavers are immune to the silk bomb** (the user asked, and the lead decided): silk is their own stuff, so they climb out of the net at once. Against them, the chestnut rocket is the better special weapon: it tears their webs.
-- **The net:** the burst is a web of silk with a radius of 160 units: 12 spokes and 4 rings, as a real web. It opens fast, stays a moment and fades. Each enemy in the net is wrapped in a cocoon for 3 seconds. The net also catches the enemy shots in it. The silk does no damage.
+- **The net:** the burst is a web of silk with a radius of 160 units: 12 spokes and 4 rings, as a real web. It opens fast, stays a moment and fades. Each enemy in the net is wrapped in a cocoon for 3 seconds, a boss for 1.2 seconds (`bossPart`; the user, 2026-12-14). The net also catches the enemy shots in it. The silk does no damage.
 - **A wrapped enemy** does not move and does not attack. Its times wait: its state, the fuse of a caterpillar, the rest of a stink bug. The attacks of its kind pass it by. Its body does not hurt Seven. It takes damage as usual. A new net on it makes its time full again. The picture: white threads in all directions around the enemy and a pale veil of silk. The threads close around the enemy when the net catches it. The enemy moves only a little in its silk. In the last 0.7 second, the threads shake and get loose: the player sees that the enemy gets free soon. Then the silk tears, and white bits fall off (the event `silk-torn`).
 - **After the cocoon:** the place of an enemy often moves on while it is wrapped (an ant in the block). Thus the enemy glides back into its path in 0.5 second. It does not jump.
 - **The setup screen:** the chosen special weapon turns on the stand under the panel too, smaller, at the right of the primary weapon (`src/render/armory-view.ts`, the figures in `src/models/specials.ts`).
@@ -1052,7 +1052,7 @@ The workshops of chapter 3 sell a new fork, a third special weapon, two new tali
 - One charge throws 9 berries in a wide fan. A berry pops at the first enemy that it touches, or at the end of its way. A pop has a radius of 82 units and the damage 22. It destroys the enemy shots in its circle.
 - One handful hurts each enemy only one time. Thus the berries are strong against a cloud of small enemies and weak against one strong enemy.
 - Against army ants, mosquitoes and ants, one charge kills 7 to 10 enemies. A rocket kills about 4. The berries kill no wood ant and no carpenter ant, but the rocket does. With the damage 45, the berries were better than the rocket everywhere.
-- "Blast" makes each pop larger and stronger. With one step, the berries kill wood ants too. "Extra charge" gives one more handful.
+- "Special power" makes each pop larger and stronger. With one step, the berries kill wood ants too. "Extra charge" gives one more handful.
 
 **The two new talismans** (`src/content/talismans.ts`):
 
@@ -1187,7 +1187,7 @@ The user asked for wasps with a wasp nest, and said: "Lass die Kreativität blü
 - **The nest, motions:** it comes down from the top edge on its twig (1.2 seconds) and hangs at the top center. It sways a little and hums: the ball breathes, because it is full of wasps. A hit makes the ball swing on its twig, less and less, and throws scraps of grey paper. With fewer hit points, three cracks show one after the other (at 30 %, 50 % and 70 % of the damage), and the ball trembles more and more.
 - **New wasps:** each 3 seconds, a wasp comes out. First, the warning (0.6 second): the ball swells and throbs, the hole opens, and two yellow eyes glow in the dark hole. Then the wasp crawls out of the hole, small at first, with a little dust of paper. While 6 of its wasps live, the nest waits. Thus the swarm does not grow without end.
 - **The nest breaks:** a big burst of paper scraps that flutter down, and a shake of the screen. Its wasps go into a rage: red sparks fly from each of them. The idea: to break the nest stops new wasps, but makes the wasps that live more dangerous. The player decides: first the nest, or first the swarm.
-- **The nest, numbers:** 400 hit points: 50 stones at level 1, or about 60 seconds in the gas. The gas is weak against one hard enemy: the stones are the weapon for the nest. With 200 and 320, the bot broke the nest after 9 seconds, when only 2 wasps had come out.
+- **The nest, numbers:** 800 hit points: 100 stones at level 1 (the user, 2026-12-14: twice as many as the 400 before). The gas is weak against one hard enemy: the stones are the weapon for the nest. With 200 and 320, the bot broke the nest after 9 seconds, when only 2 wasps had come out.
 - **The wasp, look:** seen from above as the mosquito (`src/models/wasp.ts`). The first figure looked like a bee to the user. Thus it follows a photo of a common wasp from above: a short, wide back part that ends in a point, with black bands that have a black point in the middle; a black first part behind the thin waist; a black thorax with a yellow collar, a yellow line on each shoulder and two yellow spots at its back; a yellow face with dark eyes (a white glint, heavy black brows), brown jaws and elbowed antennae with a yellow-orange tip part; two pairs of narrow amber wings that lie folded along the body; long yellow legs that stand out to the sides. It is 1.4 times the size of its parts, with a hit radius of 19. Its back part pumps all the time, as with a real wasp.
 - **The swarm:** the wasps fly around their nest on a flat ring (radius 190, a little under the nest). The ring turns slowly, and each wasp darts around its place in its own rhythm. Its eyes stay on Seven. 4 wasps fly in from the top edge at the start. The swarm is a group: the gas is good against it.
 - **The attack:** the first after 2.5 seconds, then one each 2 seconds. The wasp that rested longest in the swarm (at least 1 second) attacks. At most 2 wasps attack at the same time.
@@ -2054,7 +2054,7 @@ Seven, and it cries out. In a new try, the entrance takes 1.6 seconds.
 **Its death.** Its legs give way one after the other and lie on the ground in a zigzag. Its body shakes and bursts, then
 its feet.
 
-**Balance** (the bot, 2026-12-14, 8 games for each barrel, fire power 4, `core=pierce`). 3800 hit points. A player who does
+**Balance** (the bot, 2026-12-14, 8 games for each barrel, fire power 4, `core=pierce`). 4940 hit points: 30 % more since the play test of the user (2026-12-14). The times below are from the 3800 before; now a win takes 73 to 80 seconds with the double barrel and about 103 with the single one. A player who does
 nothing dies after 31 seconds. The times have about 10 seconds of entrance in them.
 
 | Barrel | Won    | Seconds  | Spots left of 7 |
@@ -2134,7 +2134,7 @@ of the fire counts, not the weapon. Thus the choke works with each upgrade. If n
 **His death.** He swells up as a balloon and bursts. Cream rains down on the field. The ruin of the cake stays. Only the
 boss gives pollen: the courtiers and the pupae give none.
 
-**Numbers** (`content/flylord.ts`): 2500 hit points. He takes 150 % of the damage in a weak moment.
+**Numbers** (`content/flylord.ts`): 3250 hit points (the user, 2026-12-14: 30 % more; first 2500). With the fire power 4, the bot needs 78 to 95 seconds with the double barrel. He takes 150 % of the damage in a weak moment.
 
 **Rules that came out of the tests.**
 

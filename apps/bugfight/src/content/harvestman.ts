@@ -59,7 +59,7 @@ export type HarvestmanPhase = {
 export const HARVESTMAN = {
   /** The circle covers its round body. */
   radius: 60,
-  hitPoints: 3800,
+  hitPoints: 4940,
   entrySeconds: ARRIVAL.seconds,
   /**
    * Eight thin grass stems stand at the sides of the field. They come with the ground. Then they tremble and get brown:

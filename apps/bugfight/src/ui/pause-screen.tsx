@@ -1,23 +1,22 @@
-import type { Slots } from "../content/slots.ts";
-import type { Talisman } from "../content/talismans.ts";
+import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
 import { ScreenFrame } from "./screen-frame.tsx";
-import { TalismanSockets } from "./talisman-sockets.tsx";
 import { useTexts } from "./texts.ts";
+import { WornGear } from "./worn-gear.tsx";
 
 /** The screen of a paused game. In the campaign, the second button goes back to the map, else to the title. */
 export function PauseScreen({
   onResume,
   onQuit,
   onMap,
-  talismans,
+  gear,
 }: {
   onResume: () => void;
   onQuit: () => void;
   /** Back to the map of the campaign. Null in the free play. */
   onMap: (() => void) | null;
-  /** The talismans of Seven, or null: the free play has none. */
-  talismans: Slots<Talisman> | null;
+  /** The progress of the campaign with the gear of Seven, or null: the free play has none. */
+  gear: CampaignProgress | null;
 }) {
   const texts = useTexts();
   return (
@@ -31,7 +30,7 @@ export function PauseScreen({
       ) : (
         <ActionButton onClick={onMap}>{texts.toMap}</ActionButton>
       )}
-      {talismans !== null && <TalismanSockets talismans={talismans} />}
+      {gear !== null && <WornGear progress={gear} />}
     </ScreenFrame>
   );
 }

@@ -1,6 +1,7 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
 import type { Language } from "@pocket-apps/core/language";
 import type { ForkWay } from "../content/forks.ts";
+import type { SpecialWeapon } from "../content/weapons.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import type { BenchZone } from "../render/bench-places.ts";
 import { createContext, useContext } from "react";
@@ -1535,7 +1536,7 @@ const ENGLISH = {
   itemNames: {
     strength: "More strength",
     magazine: "Bigger magazine",
-    blast: "Blast",
+    blast: "Special power",
     charges: "Extra charge",
     pierce: "Piercing stones",
     split: "Splitting stones",
@@ -1563,7 +1564,7 @@ const ENGLISH = {
     strength: "Your stones hit harder: one more level of strength, with 25 % more damage.",
     magazine: "Your primary weapon holds 15 % more shots.",
     blast:
-      "Your special weapon reaches 12 % farther and is 25 % stronger: more damage, or a longer time in the silk.",
+      "All your special weapons get 12 % larger and 25 % stronger: more damage, or a longer time in the silk.",
     charges: "One more charge for your special weapon in each level.",
     pierce:
       "Each stone flies through the first enemy and hits the next one with 75 % of its damage. Strong against columns and tough enemies.",
@@ -1577,7 +1578,7 @@ const ENGLISH = {
     finale:
       "The last stone of your drum is a blast stone: it bursts and hits all enemies near it with 4 times the damage. Strong against tough enemies and bosses.",
     rocket: "Flies straight up and bursts at the first enemy: much damage in a big circle.",
-    silk: "Wraps all enemies in its net for some seconds. They do not move and do not attack.",
+    silk: "Wraps all enemies in its net for 3 seconds. They do not move and do not attack. A boss tears the silk sooner.",
     berries:
       "A handful flies out in a wide fan. Each berry pops at the first enemy, or at the end of its way. Strong against swarms, weak against one tough enemy.",
     "special-place":
@@ -1623,8 +1624,36 @@ const ENGLISH = {
       "The last three stones of your drum are blast stones.",
     ],
   } satisfies Record<ForkWay, [string, string]>,
-  /** What the next step of a way does. */
-  nextStep: (text: string) => `Next step: ${text}`,
+  /**
+   * What Seven has now, and what the next step gives (the user, 2026-12-14: he did not see what he had before). Each text is
+   * one short line: the bubble shows the two values under each other.
+   */
+  stepNow: "Now",
+  stepNext: "Next step",
+  wayValues: {
+    pierce: ["1 enemy, then 75 % damage", "2 enemies, 85 % damage", "3 enemies, full damage"],
+    split: ["2 splinters", "3 splinters", "4 splinters"],
+    double: [
+      "2 stones, 70 % damage each",
+      "2 stones, 80 % damage each",
+      "2 stones, 90 % damage each",
+    ],
+    long: ["140 % damage", "160 % damage", "180 % damage"],
+    refill: ["3 stones come back", "stones back: 130 % damage", "stones back: 160 % damage"],
+    finale: ["1 blast stone", "2 blast stones", "3 blast stones"],
+  } satisfies Record<ForkWay, [string, string, string]>,
+  strengthValue: (percent: number) => `${String(percent)} % damage`,
+  chargesValue: (charges: number) => `${String(charges)} charges in each level`,
+  /** The name of the upgrade with the special weapon that Seven uses now, and its strength. */
+  powerOf: (name: string) => `Special power: ${name}`,
+  powerValues: {
+    rocket: (percent: number, size: number) =>
+      `${String(percent)} % damage, circle ${String(size)} %`,
+    silk: (_: number, size: number, seconds: number) =>
+      `${String(Math.round(seconds * 10) / 10)} s in the silk, net ${String(size)} %`,
+    berries: (percent: number, size: number) =>
+      `${String(percent)} % damage, circles ${String(size)} %`,
+  } satisfies Record<SpecialWeapon, (percent: number, size: number, seconds: number) => string>,
   /** The marks on the tag of a thing: its price, what Seven lacks, and why there is nothing to buy. */
   pollenPrice: (pollen: number) => `${String(pollen)} pollen`,
   pollenMissing: (pollen: number) => `${String(pollen)} too few`,
@@ -1653,7 +1682,8 @@ const ENGLISH = {
   paintTitle: (pollen: number) => `New color: ${String(pollen)} pollen`,
   paintText: (pollen: number) => `I paint you in this color for ${String(pollen)} pollen.`,
   paintColor: (color: string, pollen: number) => `Color ${color}: ${String(pollen)} pollen`,
-  /** The label at Seven in a workshop: the talisman that he wears. */
+  /** The label at Seven in a workshop and on the map: the special weapon that he uses, and the talismans that he wears. */
+  wornSpecials: (names: string[]) => `Special weapon: ${names.join(", ")}`,
   wornTalismans: (names: string[], places: number) =>
     `Talismans: ${names.length === 0 ? "none" : names.join(", ")} (${String(names.length)} of ${String(places)} in use)`,
   /** The coin between the two ways of a fork that Seven owns, and the rule for a way that he does not use. */
@@ -1663,12 +1693,15 @@ const ENGLISH = {
   gear: "Gear",
   gearHint: "Click a thing to use it. Changing is free.",
   worn: "In use",
+  /** The mark of a talisman that Seven wears: a click takes it off. */
+  takeOff: "Take off",
+  takeItemOff: (name: string) => `${name}: In use. Take it off`,
   wear: "Use",
   wearItem: (name: string, text: string) => `${name}: ${text} Use it`,
   talismanPlaces: (places: number) =>
     places === 1
       ? "You wear one talisman at a time."
-      : `You wear ${String(places)} talismans at a time. One more takes the place of the oldest one.`,
+      : `You wear ${String(places)} talismans at a time. One more takes the place of the oldest one. A click on a worn one takes it off.`,
   /** After a lost level of the campaign: the spots of the next try. */
   nextTrySpots: (spots: number) => `Your next try starts with ${String(spots)} spots.`,
   /** The bar at the top of a level of the campaign: the way to the goal, for a screen reader. */
@@ -3278,7 +3311,7 @@ const GERMAN: Texts = {
   itemNames: {
     strength: "Mehr Stärke",
     magazine: "Größeres Magazin",
-    blast: "Sprengkraft",
+    blast: "Spezialkraft",
     charges: "Extra-Ladung",
     pierce: "Durchschlag-Kerne",
     split: "Splitter-Kerne",
@@ -3306,7 +3339,7 @@ const GERMAN: Texts = {
     strength: "Deine Kerne treffen härter: eine Stufe mehr Stärke, mit 25 % mehr Schaden.",
     magazine: "Deine Hauptwaffe fasst 15 % mehr Schuss.",
     blast:
-      "Deine Spezialwaffe reicht 12 % weiter und ist 25 % stärker: mehr Schaden oder längere Zeit in der Seide.",
+      "Alle deine Spezialwaffen werden 12 % größer und 25 % stärker: mehr Schaden oder längere Zeit in der Seide.",
     charges: "Eine Ladung mehr für deine Spezialwaffe in jedem Level.",
     pierce:
       "Jeder Kern fliegt durch den ersten Gegner und trifft den nächsten mit 75 % seines Schadens. Stark gegen Kolonnen und zähe Gegner.",
@@ -3320,7 +3353,7 @@ const GERMAN: Texts = {
     finale:
       "Der letzte Kern deiner Trommel ist ein Sprengkern: Er platzt und trifft alle Gegner in der Nähe mit 4-fachem Schaden. Stark gegen zähe Gegner und Bosse.",
     rocket: "Fliegt geradeaus und platzt am ersten Gegner: viel Schaden in einem großen Kreis.",
-    silk: "Wickelt alle Gegner in ihrem Netz für einige Sekunden ein. Sie bewegen sich nicht und greifen nicht an.",
+    silk: "Wickelt alle Gegner in ihrem Netz 3 Sekunden lang ein. Sie bewegen sich nicht und greifen nicht an. Ein Boss zerreißt die Seide früher.",
     berries:
       "Eine Handvoll fliegt in einem breiten Fächer. Jede Beere platzt am ersten Gegner oder am Ende ihres Wegs. Stark gegen Schwärme, schwach gegen einen zähen Gegner.",
     "special-place":
@@ -3365,7 +3398,33 @@ const GERMAN: Texts = {
       "Die letzten drei Kerne deiner Trommel sind Sprengkerne.",
     ],
   },
-  nextStep: (text) => `Nächste Stufe: ${text}`,
+  stepNow: "Jetzt",
+  stepNext: "Nächste Stufe",
+  wayValues: {
+    pierce: [
+      "1 Gegner, danach 75 % Schaden",
+      "2 Gegner, je 85 % Schaden",
+      "3 Gegner, voller Schaden",
+    ],
+    split: ["2 Splitter", "3 Splitter", "4 Splitter"],
+    double: [
+      "2 Kerne mit je 70 % Schaden",
+      "2 Kerne mit je 80 % Schaden",
+      "2 Kerne mit je 90 % Schaden",
+    ],
+    long: ["140 % Schaden", "160 % Schaden", "180 % Schaden"],
+    refill: ["3 Kerne kommen zurück", "Kerne zurück: 130 % Schaden", "Kerne zurück: 160 % Schaden"],
+    finale: ["1 Sprengkern", "2 Sprengkerne", "3 Sprengkerne"],
+  },
+  strengthValue: (percent) => `${String(percent)} % Schaden`,
+  chargesValue: (charges) => `${String(charges)} Ladungen in jedem Level`,
+  powerOf: (name) => `Spezialkraft: ${name}`,
+  powerValues: {
+    rocket: (percent, size) => `${String(percent)} % Schaden, Kreis ${String(size)} %`,
+    silk: (_, size, seconds) =>
+      `${String(Math.round(seconds * 10) / 10).replace(".", ",")} s in der Seide, Netz ${String(size)} %`,
+    berries: (percent, size) => `${String(percent)} % Schaden, Kreise ${String(size)} %`,
+  },
   pollenPrice: (pollen) => `${String(pollen)} Pollen`,
   pollenMissing: (pollen) => `Dir fehlen ${String(pollen)}`,
   moreLater: "Im nächsten Kapitel",
@@ -3386,6 +3445,7 @@ const GERMAN: Texts = {
   paintTitle: (pollen) => `Neue Farbe: ${String(pollen)} Pollen`,
   paintText: (pollen) => `Für ${String(pollen)} Pollen male ich dich in dieser Farbe an.`,
   paintColor: (color, pollen) => `Farbe ${color}: ${String(pollen)} Pollen`,
+  wornSpecials: (names) => `Spezialwaffe: ${names.join(", ")}`,
   wornTalismans: (names, places) =>
     `Talismane: ${names.length === 0 ? "keiner" : names.join(", ")} (${String(names.length)} von ${String(places)} im Einsatz)`,
   swapWay: (name) => `Wechseln zu: ${name}`,
@@ -3393,12 +3453,14 @@ const GERMAN: Texts = {
   gear: "Ausrüstung",
   gearHint: "Klick auf ein Ding, um es zu benutzen. Wechseln kostet nichts.",
   worn: "Im Einsatz",
+  takeOff: "Ablegen",
+  takeItemOff: (name) => `${name}: Im Einsatz. Ablegen`,
   wear: "Benutzen",
   wearItem: (name, text) => `${name}: ${text} Benutzen`,
   talismanPlaces: (places) =>
     places === 1
       ? "Du trägst einen Talisman gleichzeitig."
-      : `Du trägst ${String(places)} Talismane gleichzeitig. Ein weiterer ersetzt den ältesten.`,
+      : `Du trägst ${String(places)} Talismane gleichzeitig. Ein weiterer ersetzt den ältesten. Ein Klick auf einen getragenen legt ihn ab.`,
   nextTrySpots: (spots) => `Dein nächster Versuch beginnt mit ${String(spots)} Lebenspunkten.`,
   levelProgress: "Weg zum Ziel",
   pollenSummary: "Deine Pollen",

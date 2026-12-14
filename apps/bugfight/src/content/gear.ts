@@ -2,8 +2,8 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import type { CampaignProgress } from "../schema.ts";
 import { FORK_WAYS, forkOf, withWay } from "./forks.ts";
 import type { WorkbenchItem } from "./workshop.ts";
-import { wear, type Slots } from "./slots.ts";
-import { TALISMANS } from "./talismans.ts";
+import { takeOff, wear, type Slots } from "./slots.ts";
+import { TALISMANS, type Talisman } from "./talismans.ts";
 import { DEFAULT_SPECIAL, SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
 
 /**
@@ -49,15 +49,26 @@ export function gearOf(progress: CampaignProgress): { item: GearItem; worn: bool
   ];
 }
 
-/** Seven uses this thing from now on. The same progress if he does not own it or uses it already. */
-export function progressWearing(progress: CampaignProgress, item: GearItem): CampaignProgress {
+/** True for a thing that Seven can do without: he always has a special weapon and a way at each fork, but no talisman is a must. */
+export function canTakeOff(item: GearItem): item is Talisman {
+  return isOneOf(TALISMANS, item);
+}
+
+/**
+ * The progress after a click on a thing of the gear: Seven uses it from now on. A talisman that he wears comes off, and its
+ * place stays empty (the user, 2026-12-14: "Man kann talismane nicht abwählen?"). The same progress if he does not own the
+ * thing, or if he uses it already and cannot do without it.
+ */
+export function progressAfterPick(progress: CampaignProgress, item: GearItem): CampaignProgress {
   const found = gearOf(progress).find((one) => one.item === item);
-  if (found === undefined || found.worn) return progress;
+  if (found === undefined) return progress;
+  if (canTakeOff(item)) {
+    const { talismans } = progress;
+    return { ...progress, talismans: (found.worn ? takeOff : wear)(talismans, item) };
+  }
+  if (found.worn) return progress;
   if (isOneOf(SPECIAL_WEAPONS, item)) {
     return { ...progress, specials: wear(progress.specials, item) };
-  }
-  if (isOneOf(TALISMANS, item)) {
-    return { ...progress, talismans: wear(progress.talismans, item) };
   }
   return { ...progress, forks: withWay(progress.forks, item) };
 }

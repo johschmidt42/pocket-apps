@@ -67,6 +67,9 @@ import { TALISMAN } from "../content/talismans.ts";
 import { DROPS } from "../content/drops.ts";
 import type { Workbench } from "./workbench-view.ts";
 
+// Some tests build all scenes or all figures. The computers of the CI need more than the 5 seconds of the default.
+vi.setConfig({ testTimeout: 30_000 });
+
 // jsdom has no WebGL. These fakes replace only the parts that talk to the GPU:
 // the renderer and the chain of effects after the render. All other objects are real three.js.
 const gpu = vi.hoisted(() => ({

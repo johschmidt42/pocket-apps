@@ -190,14 +190,13 @@ describe("the campaign", () => {
     expect(onlyPrimaryIn(levelOf("nest-entrance"))).toBe(false);
   });
 
-  it("deals two talismans in each workshop after the tutorial, enough for all of them, and sells the second place for a special weapon only from chapter 2 on", () => {
+  it("deals two talismans in each workshop after the tutorial, enough for all of them, and sells no second place for a special weapon", () => {
     const shops = CAMPAIGN_LEVELS.flatMap(({ part, level }) =>
       level.kind === "workshop" ? [{ part: part.id, stock: level.stock }] : [],
     );
     const dealt = shops.map(({ stock }) => stock.talismans);
     expect(dealt).toEqual([0, ...dealt.slice(1).map(() => 2)]);
     expect(dealt.reduce((sum, count) => sum + count)).toBeGreaterThan(TALISMANS.length);
-    const places = { tutorial: 1, chapter1: 1, chapter2: 2, chapter3: 2 };
     const silk = ["silk"];
     const specials = {
       tutorial: [],
@@ -206,7 +205,8 @@ describe("the campaign", () => {
       chapter3: ["silk", "berries"],
     };
     for (const { part, stock } of shops) {
-      expect(stock.specialPlaces).toBe(places[part]);
+      // The user switched the double holster off for now (2026-12-14).
+      expect(stock.specialPlaces).toBe(1);
       expect(stock.specials).toEqual(specials[part]);
     }
   });

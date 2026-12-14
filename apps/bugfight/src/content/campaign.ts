@@ -354,7 +354,7 @@ const STOCK_OF_CHAPTER_2: PlannedStock = {
   upgrades: CHAPTER_2_UPGRADES,
   waySteps: { core: 2, barrel: 1, drum: 0 },
   specials: ["silk"],
-  specialPlaces: 2,
+  specialPlaces: 1,
   talismans: 2,
   talismanPlaces: 2,
 };
@@ -367,7 +367,7 @@ export const STOCK_OF_CHAPTER_3: PlannedStock = {
   upgrades: CHAPTER_3_UPGRADES,
   waySteps: { core: 3, barrel: 2, drum: 1 },
   specials: ["silk", "berries"],
-  specialPlaces: 2,
+  specialPlaces: 1,
   talismans: 2,
   talismanPlaces: 3,
 };

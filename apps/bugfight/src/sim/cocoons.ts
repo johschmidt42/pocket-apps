@@ -1,4 +1,5 @@
 import { SILK_BOMB } from "../content/weapons.ts";
+import { isBoss } from "./boss.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import type { Cocoon, Enemy, GameState } from "./state.ts";
@@ -24,10 +25,11 @@ export function isWrapped(state: GameState, enemy: Enemy): boolean {
 }
 
 /**
- * Wraps an enemy in silk, for `power` times the usual time. A new net on an enemy in a cocoon makes its time full again.
+ * Wraps an enemy in silk, for `power` times the usual time. A boss tears the silk sooner (`SILK_BOMB.bossPart`). A new net
+ * on an enemy in a cocoon makes its time full again.
  */
 export function wrap(state: GameState, enemy: Enemy, power = 1): void {
-  const wrapTicks = Math.round(WRAP_TICKS * power);
+  const wrapTicks = Math.round(WRAP_TICKS * power * (isBoss(enemy) ? SILK_BOMB.bossPart : 1));
   const cocoon = cocoonOf(state, enemy.id);
   if (cocoon === undefined) {
     state.cocoons.push({ id: enemy.id, wrapTicks, settleTicks: SETTLE_TICKS });

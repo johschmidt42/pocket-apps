@@ -1,7 +1,7 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { useState } from "react";
 import { FORK_WAYS } from "../content/forks.ts";
-import { gearOf, type GearItem } from "../content/gear.ts";
+import { canTakeOff, gearOf, type GearItem } from "../content/gear.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { placed } from "../render/bench-places.ts";
 import type { CampaignProgress } from "../schema.ts";
@@ -11,17 +11,18 @@ import { BenchHead } from "./bench-head.tsx";
 import { BenchThing } from "./bench-thing.tsx";
 import { BenchZones } from "./bench-zones.tsx";
 import { DoneMark } from "./done-mark.tsx";
-import { TalismanSockets } from "./talisman-sockets.tsx";
 import { useTexts } from "./texts.ts";
+import { TakeOffMark } from "./take-off-mark.tsx";
 import { useUiSound } from "./ui-sound.ts";
 import { wayText } from "./way-text.ts";
 import { WayCoins, WayPatches } from "./way-pairs.tsx";
 import { WeaponGauges } from "./weapon-gauges.tsx";
+import { WornGear } from "./worn-gear.tsx";
 
 /**
  * The gear of Seven, from the map or a workshop (the user's wish, 2026-12-13): all ways, special weapons and talismans that he owns lie
  * on the workbench. A click uses one from now on, for free. The other way of the same fork, or the special weapon or the
- * talisman without a place, goes back to the bench.
+ * talisman without a place, goes back to the bench. A click on a talisman that he wears takes it off.
  */
 export function GearScreen({
   progress,
@@ -64,15 +65,18 @@ export function GearScreen({
         {things.map(({ item, place }) => {
           const name = texts.itemNames[item];
           const used = worn.has(item);
+          /** A talisman that he wears comes off with a click. The other things are always in use. */
+          const loose = used && canTakeOff(item);
+          const label = loose ? texts.takeItemOff(name) : `${name}: ${texts.worn}`;
           return (
             <BenchThing
               key={item}
               place={place}
               name={name}
-              label={used ? `${name}: ${texts.worn}` : texts.wearItem(name, textOf(item))}
+              label={used ? label : texts.wearItem(name, textOf(item))}
               look={used ? "worn" : "open"}
               onPick={
-                used
+                used && !loose
                   ? null
                   : () => {
                       play("talismanWorn");
@@ -85,13 +89,14 @@ export function GearScreen({
               }}
             >
               {used ? <DoneMark>{texts.worn}</DoneMark> : <span>{texts.wear}</span>}
+              {loose && <TakeOffMark />}
             </BenchThing>
           );
         })}
       </ul>
       <WayCoins items={items} layout="gear" progress={progress} onWear={onWear} />
       <div className="absolute top-[43.2%] right-[1.6%]">
-        <TalismanSockets talismans={progress.talismans} named={false} />
+        <WornGear progress={progress} named={false} />
       </div>
       <div className="absolute bottom-[2cqw] left-[38%] -translate-x-1/2">
         <ActionButton main sound="uiBack" onClick={onBack}>

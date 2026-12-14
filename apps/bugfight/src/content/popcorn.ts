@@ -65,58 +65,70 @@ function bunch(at: number, to: number, count: number, fly: number): KernelStart[
   }));
 }
 
-/** Five rounds. Each one is faster and fuller than the one before, with a short rest between them. */
+/**
+ * Five rounds. Each one is faster and fuller than the one before, with a short rest between them. The user found the first
+ * version too easy (2026-12-14: "popcorn level ist toll, aber zu einfach?"): the bot with the gear of chapter 3 lost no
+ * muffin. Since then, the kernels fly about a quarter faster, they come to both sides at the same time, and more of them
+ * split or fall to Seven.
+ */
 const ROUNDS: readonly { rattle: number; kernels: readonly KernelStart[] }[] = [
   // The first kernel falls slowly to the muffin under Seven: the player sees what happens.
   {
     rattle: 1,
-    kernels: [...row(1.9, 1.5, 6.2, [2, 1, 3]), ...row(6.2, 1, 5.8, [0, 4, "seven"])],
-  },
-  // The first bunch, and the first one that splits.
-  {
-    rattle: 13.4,
     kernels: [
-      ...row(14.2, 1.1, 5.6, [3, 0]),
-      ...bunch(16.6, 2, 4, 5.8),
-      ...row(18.4, 1.4, 5.8, [1, 3], "split"),
-      ...row(21, 0.9, 5.2, [0, 4]),
+      ...row(1.9, 1.3, 5.4, [2, 1, 3]),
+      ...row(5.6, 0.7, 4.8, [0, 4, "seven"]),
+      ...row(8, 0.5, 4.6, [4, 0, 2]),
     ],
   },
-  // Two bunches at a time, and the first big one.
+  // The first bunch, and the first ones that split.
   {
-    rattle: 27.6,
+    rattle: 12.6,
     kernels: [
-      ...bunch(28.4, 1, 5, 5.6),
-      ...bunch(29.2, 3, 5, 5.6),
-      ...row(31.6, 0, 7, [2], "big"),
-      ...row(32.6, 1, 5, ["seven", 0, 4]),
-      ...row(35, 0.5, 5.2, [0, 4], "split"),
+      ...row(13.4, 0.6, 4.4, [3, 0, "seven"]),
+      ...bunch(15.6, 2, 5, 4.6),
+      ...row(17, 0.9, 4.8, [0, 4, 2], "split"),
+      ...row(19.4, 0.5, 4, [0, 4, "seven", 1]),
+    ],
+  },
+  // Bunches at both sides at the same time, and the first big ones.
+  {
+    rattle: 25.4,
+    kernels: [
+      ...bunch(26.2, 0, 5, 4.4),
+      ...bunch(26.6, 4, 5, 4.4),
+      ...row(28.6, 0.4, 5.6, [1, 3], "big"),
+      ...row(29.6, 0.6, 3.9, ["seven", 0, 4, "seven"]),
+      ...row(32.2, 0.7, 5, [0, 4], "split"),
+      ...row(34.4, 0.35, 3.9, [1, 3, "seven"]),
     ],
   },
   // Fast.
   {
-    rattle: 41,
+    rattle: 39.4,
     kernels: [
-      ...row(41.8, 0.45, 5, [0, 1, 2, 3, 4]),
-      ...row(44.4, 0.8, 5.2, [1, 3], "split"),
-      ...row(45.6, 0, 6.6, [0], "big"),
-      ...row(46.6, 1, 4.8, ["seven", 3]),
-      ...bunch(47.4, 4, 5, 5.4),
-      ...row(49.2, 1, 5, [2, 1]),
+      ...row(40.2, 0.35, 4.2, [0, 4, 1, 3, 2, "seven"]),
+      ...row(42.8, 0.8, 4.8, [1, 3, 4], "split"),
+      ...row(45, 0.6, 5.8, [0, 4], "big"),
+      ...row(46.2, 0.6, 4, ["seven", 3, "seven"]),
+      ...bunch(48, 4, 6, 4.8),
+      ...bunch(49, 0, 6, 4.8),
+      ...row(50.6, 0.6, 4.2, [2, 1, "seven"]),
     ],
   },
   // The finale: the pan boils over. In the middle of it, the giant kernel comes.
   {
-    rattle: 54,
+    rattle: 55.6,
     kernels: [
-      ...bunch(55, 0, 5, 5.4),
-      ...bunch(55.6, 4, 5, 5.4),
-      ...row(56.8, 0, 5.8, [2], "split"),
-      ...row(57.6, 0, 8.4, [2], "giant"),
-      ...bunch(58.4, 1, 6, 5.4),
-      ...bunch(59.2, 3, 6, 5.4),
-      ...row(60.6, 0.6, 5.4, ["seven", 0, 4]),
-      ...row(62.6, 1, 5.8, [1, 3], "split"),
+      ...bunch(56.4, 0, 6, 4.8),
+      ...bunch(57, 4, 6, 4.8),
+      ...row(58.2, 0, 5, [2], "split"),
+      ...row(59, 0, 8, [2], "giant"),
+      ...bunch(59.8, 1, 6, 4.9),
+      ...bunch(60.6, 3, 6, 4.9),
+      ...row(61.8, 0.45, 4.6, ["seven", 0, 4, "seven"]),
+      ...row(63.8, 0.7, 5.2, [1, 3], "split"),
+      ...row(65.2, 0.4, 4.6, [0, 4, "seven"]),
     ],
   },
 ];
@@ -137,10 +149,10 @@ export const POPCORN = {
    */
   hop: 0.2,
   sizes: {
-    small: { radius: 20, target: 27, hitPoints: 5, burst: 105 },
-    split: { radius: 25, target: 31, hitPoints: 5, burst: 130 },
-    big: { radius: 42, target: 46, hitPoints: 100, burst: 190 },
-    giant: { radius: 78, target: 80, hitPoints: 400, burst: 1500 },
+    small: { radius: 20, target: 27, hitPoints: 5, burst: 92 },
+    split: { radius: 25, target: 31, hitPoints: 5, burst: 115 },
+    big: { radius: 42, target: 46, hitPoints: 130, burst: 175 },
+    giant: { radius: 78, target: 80, hitPoints: 560, burst: 1500 },
   } satisfies Record<KernelSize, KernelBody>,
   /** A kernel that splits does so in this part of its flight. It blinks for `warn` of it before. */
   split: { part: 0.5, warn: 0.12, pieces: 3 },

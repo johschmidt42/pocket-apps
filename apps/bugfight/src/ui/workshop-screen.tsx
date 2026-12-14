@@ -16,7 +16,7 @@ import { placed, shopLayoutOf } from "../render/bench-places.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { PaintPots } from "./paint-pots.tsx";
 import { SevenGear } from "./seven-gear.tsx";
-import { isGearItem, type GearItem } from "../content/gear.ts";
+import { canTakeOff, isGearItem, type GearItem } from "../content/gear.ts";
 import { PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
@@ -27,6 +27,8 @@ import { BenchZones } from "./bench-zones.tsx";
 import { DoneMark } from "./done-mark.tsx";
 import { JarPicture } from "./jar-picture.tsx";
 import { useTexts } from "./texts.ts";
+import { stepChange, specialOf } from "./step-change.ts";
+import { TakeOffMark } from "./take-off-mark.tsx";
 import { useUiSound } from "./ui-sound.ts";
 import { WayCoins, WayPatches } from "./way-pairs.tsx";
 import { wayText } from "./way-text.ts";
@@ -70,6 +72,17 @@ function UseMark() {
   );
 }
 
+/** A thing that Seven uses now. A talisman has the mark that a click takes it off. */
+function WornMark({ item }: { item: WorkbenchItem }) {
+  const texts = useTexts();
+  return (
+    <>
+      <DoneMark>{texts.worn}</DoneMark>
+      {isGearItem(item) && canTakeOff(item) && <TakeOffMark />}
+    </>
+  );
+}
+
 /** The line about the state of an offer on its tag: its price, what Seven lacks, or why there is nothing to buy. */
 function StateLine({ offer, used, idle }: { offer: Offer; used: boolean; idle: boolean }) {
   const { state } = offer;
@@ -99,7 +112,7 @@ function StateLine({ offer, used, idle }: { offer: Offer; used: boolean; idle: b
         </span>
       );
     case "owned":
-      return state.worn ? <DoneMark>{texts.worn}</DoneMark> : <UseMark />;
+      return state.worn ? <WornMark item={offer.item} /> : <UseMark />;
     case "all":
       return <DoneMark>{allText(offer, texts)}</DoneMark>;
   }
@@ -157,24 +170,33 @@ export function WorkshopScreen({
   const layout = shopLayoutOf(items);
   const places = new Map(placed(items, layout).map(({ item, place }) => [item, place]));
 
-  /** What a thing does: for a way that Seven has, what its next step does, or what his step does if none is for sale. */
-  const textOf = ({ item, steps, state }: Offer): string => {
+  /** What the next step of a thing changes, if one is for sale: the value now, and the value after it. */
+  const changeOf = ({ item, state }: Offer) =>
+    state.kind === "price" ? stepChange(texts, progress, item) : null;
+  /** The name of a thing. The special power names the special weapon that it makes stronger now. */
+  const nameOf = (item: WorkbenchItem) =>
+    item === "blast" ? texts.powerOf(texts.itemNames[specialOf(progress)]) : texts.itemNames[item];
+  /** What a thing does: for a thing with steps, what its next step changes. Else a way says what the step of Seven does. */
+  const textOf = (offer: Offer): string => {
+    const { item, steps } = offer;
     if (item === "spot") {
       return `${texts.itemTexts.spot} ${texts.spotsOwned(progress.spots, PLAYER.spots)}.`;
     }
     if (!isOneOf(FORK_WAYS, item) || steps === null) return texts.itemTexts[item];
-    const text =
-      steps.has > 0 && state.kind === "price"
-        ? texts.nextStep(wayText(texts, item, steps.has + 1))
-        : wayText(texts, item, steps.has);
+    const text = wayText(texts, item, steps.has);
     // He can own both ways of a fork, but he uses only one of them at a time.
     const now = wayAt(progress.forks, forkOf(item));
     return now === null || now === item ? text : `${text} ${texts.oneOfTwo(texts.itemNames[now])}`;
   };
   const labelOf = (offer: Offer): string => {
     const { item, steps, state } = offer;
-    const name = `${texts.itemNames[item]}${used(offer) ? ` (${texts.worn})` : ""}`;
-    const text = `${steps === null ? "" : `${texts.stepsOf(steps.has, steps.all)} `}${textOf(offer)}`;
+    const name = `${nameOf(item)}${used(offer) ? ` (${texts.worn})` : ""}`;
+    const change = changeOf(offer);
+    const what =
+      change === null
+        ? textOf(offer)
+        : `${texts.stepNow}: ${change.now}. ${texts.stepNext}: ${change.next}.`;
+    const text = `${steps === null ? "" : `${texts.stepsOf(steps.has, steps.all)} `}${what}`;
     switch (state.kind) {
       case "price":
         return state.missing === 0
@@ -183,7 +205,10 @@ export function WorkshopScreen({
       case "most":
         return idle(offer) ? texts.wearItem(name, text) : `${name}: ${texts.moreLater}`;
       case "owned":
-        return state.worn ? `${name}: ${texts.worn}` : texts.wearItem(name, text);
+        if (!state.worn) return texts.wearItem(name, text);
+        return isGearItem(item) && canTakeOff(item)
+          ? texts.takeItemOff(name)
+          : `${name}: ${texts.worn}`;
       case "all":
         return idle(offer) ? texts.wearItem(name, text) : `${name}: ${allText(offer, texts)}`;
     }
@@ -239,8 +264,9 @@ export function WorkshopScreen({
       />
       {shownColor === null ? (
         <BenchBubble
-          name={pointed === undefined ? null : texts.itemNames[pointed.item]}
+          name={pointed === undefined ? null : nameOf(pointed.item)}
           text={pointed === undefined ? words : textOf(pointed)}
+          change={pointed === undefined ? null : changeOf(pointed)}
         />
       ) : (
         <BenchBubble name={texts.sevenColorNames[shownColor]} text={texts.paintText(PAINT_PRICE)} />
@@ -266,7 +292,8 @@ export function WorkshopScreen({
                       setBought(true);
                       onBuy(item);
                     }
-                  : isGearItem(item) && ((state.kind === "owned" && !state.worn) || idle(offer))
+                  : isGearItem(item) &&
+                      ((state.kind === "owned" && (!state.worn || canTakeOff(item))) || idle(offer))
                     ? () => {
                         play("talismanWorn");
                         onWear(item);
@@ -289,14 +316,10 @@ export function WorkshopScreen({
         <div
           className={cn(
             "absolute -translate-x-1/2",
-            layout === "full" ? "top-[37%] left-[92%]" : "top-[44.2%] left-[90%]",
+            layout === "full" ? "top-[37%] left-[91.3%]" : "top-[44.2%] left-[90%]",
           )}
         >
-          <SevenGear
-            talismans={progress.talismans}
-            named={progress.talismans.places < 3}
-            onGear={onGear}
-          />
+          <SevenGear progress={progress} named={false} onGear={onGear} />
         </div>
       )}
       <PaintPots

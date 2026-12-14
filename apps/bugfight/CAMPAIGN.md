@@ -250,12 +250,12 @@ The picnic (`picnic`). The user let Claude decide again on 2026-12-13: "Leave al
 2. "The Picnic Blanket" ("Die Picknickdecke"), waves: house flies with leafcutter ants; the fruit flies; army ants with hover flies; fruit flies with carpenter ants; house flies, hover flies and caterpillars. 1.35 times.
 3. The first hazard level: "The Fly Swatter" ("Die Fliegenklatsche"): a person hits at the flies, and Seven flies among them (see "The fly swatter" below).
 4. "The Cream Cake" ("Die Sahnetorte"), waves: the greenbottles and their bombs, alone and then with fruit flies, house flies, kamikaze ants and rose chafers. 1.4 times.
-5. The first mini boss: "The Lord of the Flies" ("Der Herr der Fliegen"), in the form "blanket": he brings his own cake, and he eats it up. 2500 hit points.
+5. The first mini boss: "The Lord of the Flies" ("Der Herr der Fliegen"), in the form "blanket": he brings his own cake, and he eats it up. 3250 hit points.
 6. Workshop 1, over the cake.
 7. "The Melon" ("Die Melone"), waves: the harlequin ladybugs, the rivals of Seven, with fruit flies, stink bugs, house flies and trap-jaw ants. 1.5 times.
 8. "At the Grill" ("Am Grill"), waves in the light of the embers: fire ants as a windmill; hornets; bombardier beetles; harlequins with fireflies; hornets, greenbottles and wood ants. 1.5 times: a hard level.
 9. The second hazard level: "Popcorn!" ("Popcorn!"): hot kernels fly out of the pan on the grill, and Seven guards the muffins (see "The popcorn" below; a tribute to Missile Command).
-10. The second mini boss: "The Harvestman" ("Der Weberknecht"), in the form "grill": eight giant legs, and a small body high over them. 3800 hit points.
+10. The second mini boss: "The Harvestman" ("Der Weberknecht"), in the form "grill": eight giant legs, and a small body high over them. 4940 hit points.
 11. Workshop 2, at the grill.
 12. "The Jam Jars" ("Die Marmeladengläser"), waves: the wasps with their nests (for the first time in the campaign), the cuckoo wasps, and a block of hover flies as an hourglass that swaps its halves. 1.5 times.
 13. The third hazard level: "The Bottle Run" ("Der Flaschenslalom"): a fast flight between tall bottles (see "The bottle run" below).
@@ -459,13 +459,13 @@ The second hazard level of chapter 3, at the grill of the picnic ("Popcorn!", th
 
 - **The idea:** hot kernels of corn jump out of a pan and fall to five muffins. Seven guards the muffins. A shot kernel pops, and its burst pops the kernels near it: a chain.
 - **The real thing:** a kernel of corn has a drop of water in its hard shell. At 180 degrees, the steam breaks the shell, and the starch foams up to 40 times its size.
-- **The kernels** (the kind `kernel`) glow dark red and leave smoke: golden things are pollen. A small one needs one stone. One with seams blinks and splits into three in the middle of its way. A big one with a black crust has 100 hit points, the giant one with a face has 400. A kernel that touches Seven costs a spot and pops on him.
+- **The kernels** (the kind `kernel`) glow dark red and leave smoke: golden things are pollen. A small one needs one stone. One with seams blinks and splits into three in the middle of its way. A big one with a black crust has 130 hit points, the giant one with a face has 560. A kernel that touches Seven costs a spot and pops on him.
 - **The jump:** in the first 20 % of its way, a kernel is high over the cloth, and no weapon reaches it. Without this, Seven stood under the pan and popped each kernel at once.
-- **The bursts:** the orange rim shows the reach (105 units for a small kernel, 130 for one with seams, 190 for a big one). The burst of the giant kernel reaches all kernels in the field. A number shows the length of the chain. From 6 kernels on, the words "Chain reaction!" show.
+- **The bursts:** the orange rim shows the reach (92 units for a small kernel, 115 for one with seams, 175 for a big one). The burst of the giant kernel reaches all kernels in the field. A number shows the length of the chain. From 6 kernels on, the words "Chain reaction!" show.
 - **The muffins:** a pink ring closes around a muffin while a kernel falls to it. A hit burns the muffin: it is black and smokes. The next kernels take the nearest fresh muffin. The level is not lost without muffins. At the end, each fresh muffin gets a crown of popcorn and gives its pollen.
-- **The order:** five rounds in 64 seconds: single kernels; the first bunch and the first one that splits; two bunches and a big one; a fast round; the finale with the giant kernel. The pan rattles before each round.
+- **The order:** five rounds in 66 seconds, 109 kernels: single kernels; the first bunch and the first ones that split; bunches at both sides and two big ones; a fast round; the finale with the giant kernel. The user found the first version great but too easy (2026-12-14): it had 78 kernels, and they flew a quarter slower. The pan rattles before each round.
 - **The pollen:** 90 in all: 9 in each muffin, and 1 for each kernel of a chain after its first one. The chains cannot take the grains of the fresh muffins.
-- **The bot** wins in 70 seconds and loses no spot. With the fire power 2 or 3, it loses 1 muffin and 72 to 75 grains fall. With the fire power 4, it saves all muffins and 83 to 89 grains fall. Its longest chain has 7 to 16 kernels. A player who does nothing loses all muffins, and his 7 spots after 64 seconds. A player who only shoots from his first place loses 4 muffins.
+- **The bot** wins in 72 seconds and loses no spot. With the fire power 3 or 4, it loses none to three muffins, most of them in the finale, and 52 to 88 grains fall (first, it saved all). A player who does nothing loses all muffins, and his 7 spots after 46 seconds.
 - **The sounds** are its own (`sound-library/README.md`).
 
 ### The crumbling roof (built in version 51.0)
@@ -604,11 +604,11 @@ The weapon capsules are gone, in the campaign and in the free play (the user's c
 
 **No gas in the campaign** (the user's decision of 2026-12-10, for now: "Entferne Gas aus der Campaign erstmal"). In each game of the campaign, Seven has no gas: the key 2 does nothing (the mouse wheel changes the special weapon since 66.0), the tank does not show on his back, and no hint names the gas. One rule does it: `CAMPAIGN_WEAPONS.gas` is false, and the game gives Seven `hasGas: false` (`src/game/game.ts`; `step()` in `src/sim/step.ts` ignores the change to the gas without it). The lesson "The Toolbox" lost its first step (spray a swarm with the gas); it starts with the chestnut rocket now. The free play keeps the gas as a choice, and the code of the gas stays. The bot never took the gas in the levels and boss fights of the campaign before (measured on 2026-12-10, 2 games of each level): the balance does not change.
 
-| Slot      | Weapons in the campaign                                  | Change                                                                 |
-| --------- | -------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Primary   | The "Kernspucker". Always.                               | Never; the workshop upgrades it                                        |
-| Secondary | None (the gas until 2026-12-10)                          | Maybe later: the gas again                                             |
-| Special   | The chestnut rocket at the start (taught in the Toolbox) | The workshops sell the silk bomb, and a second place from chapter 2 on |
+| Slot      | Weapons in the campaign                                  | Change                                                                  |
+| --------- | -------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Primary   | The "Kernspucker". Always.                               | Never; the workshop upgrades it                                         |
+| Secondary | None (the gas until 2026-12-10)                          | Maybe later: the gas again                                              |
+| Special   | The chestnut rocket at the start (taught in the Toolbox) | The workshops sell the silk bomb, and the snowberries from chapter 3 on |
 
 **The start** (the user decided this): 0 pollen, the "Kernspucker" and the chestnut rocket. These are the defaults of today.
 
@@ -641,21 +641,20 @@ The special weapons (the user's decisions of 2026-12-07 and 2026-12-13): the che
 
 The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways and the special weapon have steps, and there are talismans. One list gives all offers (`offersIn()` in `src/content/workshop.ts`) and one purchase takes them (`progressAfterBuy()`). The `stock` of each workshop level says what it sells. The workshop of the tutorial still sells only spots.
 
-| Thing                      | Chapter 1     | Chapter 2     | Chapter 3     | Pollen for each step  |
-| -------------------------- | ------------- | ------------- | ------------- | --------------------- |
-| Strength                   | steps 1 and 2 | step 3        | step 4        | 150, 200, 300, 400    |
-| Bigger magazine            | step 1        | step 2        | step 3        | 150, 250, 350         |
-| Blast (the special weapon) | step 1        | step 2        | step 3        | 120, 200, 300         |
-| Extra charge               | no            | step 1        | step 2        | 200, 300              |
-| The stones (a way)         | step 1        | step 2        | step 3        | fork or 250, 200, 300 |
-| The barrel (a way)         | no            | step 1        | step 2        | fork or 250, 200, 300 |
-| The drum (a way)           | no            | no            | step 1        | fork or 250, 200, 300 |
-| Silk bomb                  | yes           | yes           | yes           | 90                    |
-| Snowberries                | no            | no            | yes           | 120                   |
-| Double holster             | no            | yes           | yes           | 250                   |
-| Talismans                  | 2 random ones | 2 random ones | 2 random ones | 120 to 200            |
-| A third talisman           | no            | no            | yes           | 250                   |
-| A spot                     | yes           | yes           | yes           | 15 to 30              |
+| Thing              | Chapter 1     | Chapter 2     | Chapter 3     | Pollen for each step  |
+| ------------------ | ------------- | ------------- | ------------- | --------------------- |
+| Strength           | steps 1 and 2 | step 3        | step 4        | 150, 200, 300, 400    |
+| Bigger magazine    | step 1        | step 2        | step 3        | 150, 250, 350         |
+| Special power      | step 1        | step 2        | step 3        | 120, 200, 300         |
+| Extra charge       | no            | step 1        | step 2        | 200, 300              |
+| The stones (a way) | step 1        | step 2        | step 3        | fork or 250, 200, 300 |
+| The barrel (a way) | no            | step 1        | step 2        | fork or 250, 200, 300 |
+| The drum (a way)   | no            | no            | step 1        | fork or 250, 200, 300 |
+| Silk bomb          | yes           | yes           | yes           | 90                    |
+| Snowberries        | no            | no            | yes           | 120                   |
+| Talismans          | 2 random ones | 2 random ones | 2 random ones | 120 to 200            |
+| A third talisman   | no            | no            | yes           | 250                   |
+| A spot             | yes           | yes           | yes           | 15 to 30              |
 
 - **Not all is affordable, on purpose:** the pollen of the levels stay as they are. Chapter 1 gives about 730 pollen and the bonuses. Its things cost about twice as much. Each player builds his own Seven.
 - **The steps of the ways** (`WAY_STEPS`, `WAY_STEP_PRICES` in `src/content/forks.ts`): each chapter sells one more step. The last step of the stones comes in chapter 3, the one of the barrel in chapter 4.
@@ -663,8 +662,9 @@ The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways 
   - Splitting stones: 2, 3, 4 splinters. The outer two fly to the neighbors at a slant of the hit enemy, if it has any within 230 units, else to the sides as before (`turnToNeighbor()` in `src/sim/seeds.ts`; the user, 2026-12-13: a hit on an ant of a formation must also hit its neighbor at a slant).
   - Double barrel: 70 %, 80 %, 90 % of the damage for each of the two stones. Long barrel: 140 %, 160 %, 180 %.
   - Measured with the bot: the steps of the stones help against groups (the block of flying ants with piercing stones: 15 s, 11 s, 9 s), not against a single boss. The steps of the barrel help against all.
-- **The special weapon gets stronger** (`SPECIAL.blast`): each step of "Blast" ("Sprengkraft") makes the circle 12 % larger and the effect 25 % stronger: more damage of the rocket, a longer time in the silk. "Extra charge" ("Extra-Ladung") gives 4 charges in place of 3. Both count for each special weapon.
-- **The double holster** (the user's wish of 2026-12-10: places for special weapons): the second place, from chapter 2 on. It shows next to the silk bomb as soon as Seven owns it (first, it took the place of the silk bomb: a double click bought both). Then he carries both weapons, each with its own charges. The mouse wheel or the key E changes between them (`switchSpecial()`). The cockpit shows the other one small. A third place can come two chapters later.
+- **The special weapon gets stronger** (`SPECIAL.blast`): each step of "Special power" ("Spezialkraft", first "Blast") makes the circle 12 % larger and the effect 25 % stronger: more damage of the rocket, a longer time in the silk. "Extra charge" ("Extra-Ladung") gives 4 charges in place of 3. Both count for each special weapon. The user did not see this for the silk bomb (2026-12-14: "wieso kann ich meine silk bomb nicht aufrüsten?"): the bubble names the special weapon in use now and gives its values, for example "Special power: Silk Bomb", now 3 s in the silk, next step 3.8 s.
+- **The silk bomb holds a boss for a shorter time** (the user, 2026-12-14): 40 % of the time (`SILK_BOMB.bossPart`), 1.2 seconds without an upgrade and 2.1 seconds with all steps. Before, five charges with all steps held a boss for 26 seconds: more than a quarter of a fight.
+- **The double holster is off for now** (the user, 2026-12-14): no workshop sells it (`specialPlaces: 1` in each stock). A save game that has it keeps it. How it works (the user's wish of 2026-12-10: places for special weapons): it is the second place. It shows next to the silk bomb as soon as Seven owns it (first, it took the place of the silk bomb: a double click bought both). Then he carries both weapons, each with its own charges. The mouse wheel or the key E changes between them (`switchSpecial()`). The cockpit shows the other one small. A third place can come two chapters later.
 - **The talismans** (`src/content/talismans.ts`): small things on a ring. Seven wears two at a time from the start (the user, 2026-12-13; first one). The workshops of chapter 3 sell the third place (250 pollen). Each workshop deals two random talismans that Seven does not own yet (the user, 2026-12-13; first, each workshop had two fixed ones): `dealTalismans()` in `src/content/workshop.ts`. The save game keeps the hand (`shelf`) until Seven leaves the workshop: a reload does not deal again.
   - Pollen pouch ("Pollenbeutel", 120): 15 % more pollen for each won level (the user, 2026-12-13; first 20 %). From chapter 1 to the end of chapter 2, that is about 250 pollen.
   - Acorn cap ("Eichelhut", 200): a helmet on the head of Seven. It takes the first hit of each level and flies off. A level counts as without damage then. (First, it was an eggshell around him. The user: it looks silly and takes too much room.)
@@ -673,8 +673,8 @@ The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways 
   - Lucky clover ("Glücksklee", 160): the enemies drop bubbles 50 % more often.
   - Royal jelly ("Gelée royale", 160; the user's idea of 2026-12-13): the drops do more. The shield and the rush last 40 % longer. A charge and a spot count twice with a chance of 40 %.
   - Beetle horn ("Käferhorn", 160): with one or two spots left, the stones hit 40 % harder.
-- **The gear** ("Ausrüstung", `src/content/gear.ts`, `src/ui/gear-screen.tsx`): a button on the map opens the workbench with all that Seven owns. A click uses a thing, for free: the other way of a fork, a special weapon, a talisman. What he buys in a workshop is in use at once, also a way with a new step. A workshop opens the gear too, with the button "Gear" over Seven; "Back" then goes back to the workshop.
-- **The talismans in use are always in view** (the user, 2026-12-13: he did not see where his gear is; `src/ui/talisman-sockets.tsx`): a round socket for each place, with the icon of the talisman or a plus. The map shows them next to Seven with the button "Gear" (not in the tutorial), and so do the workshop, the gear and the pause.
+- **The gear** ("Ausrüstung", `src/content/gear.ts`, `src/ui/gear-screen.tsx`): a button on the map opens the workbench with all that Seven owns. A click uses a thing, for free: the other way of a fork, a special weapon, a talisman. A click on a talisman in use takes it off, and its place stays empty (the user, 2026-12-14: `progressAfterPick()`). What he buys in a workshop is in use at once, also a way with a new step. A workshop opens the gear too, with the button "Gear" over Seven; "Back" then goes back to the workshop.
+- **The gear in use is always in view** (the user, 2026-12-13: he did not see where his gear is; `src/ui/worn-gear.tsx`): the special weapon (the user, 2026-12-14), and a round socket for each place, with the icon of the talisman or a plus. The map shows them next to Seven with the button "Gear" (not in the tutorial), and so do the workshop, the gear and the pause.
 - **A new color for Seven** (the user, 2026-12-13; `src/ui/paint-pots.tsx`): each workshop shows the six colors at the bottom right. A click paints Seven for 10 pollen (`PAINT_PRICE`). This is the only place for it (the user, 2026-12-13): the settings had the color for free before.
 - **What the player sees** (the user: "Es sollte visuell besser dargestellt werden, was gekauft werden kann und was nicht"): each thing has a tag with its steps (a full light, an empty one, or a lock for a step of a later chapter) and one line about its state (`ThingLook` in `src/ui/bench-thing.tsx`):
   - bright paper with a golden edge and a green price: he can buy it;
@@ -684,6 +684,7 @@ The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways 
   - a talisman or a special weapon that he owns: "In use" ("Im Einsatz"), or "Yours" ("Gehört dir") with "Use it" ("Benutzen"): a click changes to it, for free;
   - a small green check mark at the corner of a tag: the way that he uses now.
 - **Only one way of a fork at a time** (the user, 2026-12-13: the workshop did not show it; `src/ui/way-pairs.tsx`): the two ways lie on one stitched patch, with a golden coin "or" ("oder") between them. The way in use says "In use". The bubble of the other one says which way it replaces. As soon as Seven owns both, the coin is a button that changes to the other one.
+  - The bubble shows two values for each thing with steps: "Now" and, in green, "Next step" (the user, 2026-12-14: he saw only the next one; `src/ui/step-change.ts`).
   - The thing under the pointer shows what it would change: the next light of the strength is green, or the magazine shows "28 → 31" (`src/ui/weapon-gauges.tsx`).
 - **The choice at a fork comes first** (`src/ui/fork-screen.tsx`; the user, 2026-12-13: "Es muss dem Nutzer klar werden, dass man sich zwischen 2 Sachen entscheiden muss"): "Choose one of two" ("Wähle eins von beiden"). Only the two ways lie on the bench, big, each on its own mat with its name and what it does, and "or" between them. A click only picks a way: its card gets a golden edge and a check mark, the other one goes dark and shows "Later 250 pollen". The button "I take it!" ("Das nehme ich!") takes it. Then the normal workshop opens, and the way flies to the weapon. Until then, the workshop sells nothing and the player cannot go on (`openForkIn()` in `src/content/workshop.ts`). "Continue" works only 0.7 seconds after the workshop opens, also after the gear: it comes nearly at the same place, and a double click must not leave the workshop.
 - **To test it at once:** `?campaign=fork-workshop&pollen=400`, or `?campaign=leafcutter-workshop&core=pierce&steps=2&barrel=double&special=silk&talisman=amber&pollen=900`.

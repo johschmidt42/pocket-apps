@@ -208,7 +208,7 @@ export function CampaignScreen({
       {/* Next to Seven at the bottom. At his first visit of the tutorial, he owns nothing yet. */}
       {(part?.id !== "tutorial" || gearOf(progress).length > 1) && (
         <div className="absolute bottom-[3cqw] left-[65%] -translate-x-1/2">
-          <SevenGear talismans={progress.talismans} onGear={onGear} />
+          <SevenGear progress={progress} onGear={onGear} />
         </div>
       )}
       {part?.id === "tutorial" && canSkipTutorial(progress) && (

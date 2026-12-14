@@ -24,6 +24,11 @@ export function wear<T>(slots: Slots<T>, thing: T): Slots<T> {
   return { ...slots, worn: [...slots.worn, thing].slice(-slots.places) };
 }
 
+/** Seven takes this thing off: its place is empty. */
+export function takeOff<T>(slots: Slots<T>, thing: T): Slots<T> {
+  return { ...slots, worn: slots.worn.filter((other) => other !== thing) };
+}
+
 /** Seven gets this thing, and carries it at once. */
 export function gain<T>(slots: Slots<T>, thing: T): Slots<T> {
   return slots.owned.includes(thing)

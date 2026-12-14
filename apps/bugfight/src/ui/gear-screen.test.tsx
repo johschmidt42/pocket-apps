@@ -42,7 +42,7 @@ it("says what the thing under the pointer does, and else how many talismans Seve
   const { onHover } = gear();
   expect(screen.getByText("You wear one talisman at a time.")).toBeVisible();
   const user = userEvent.setup();
-  const wing = screen.getByRole("button", { name: "Dragonfly wing: In use" });
+  const wing = screen.getByRole("button", { name: "Dragonfly wing: In use. Take it off" });
   await user.hover(wing);
   expect(onHover).toHaveBeenLastCalledWith("wing");
   expect(screen.getByText("Your magazine fills again 30 % faster.")).toBeVisible();
@@ -84,4 +84,13 @@ it("shows the things of chapter 3: both drums with a coin, three special weapons
   // A way says what its step does.
   await user.hover(screen.getByRole("button", { name: "Refill drum: In use" }));
   expect(screen.getByText(/glow blue and hit with 130 %/)).toBeVisible();
+});
+
+it("takes off a talisman that Seven wears with a click, and shows his special weapon next to them", async () => {
+  const { onWear } = gear();
+  await userEvent
+    .setup()
+    .click(screen.getByRole("button", { name: "Dragonfly wing: In use. Take it off" }));
+  expect(onWear).toHaveBeenCalledExactlyOnceWith("wing");
+  expect(screen.getByRole("img", { name: "Special weapon: Chestnut Rocket" })).toBeInTheDocument();
 });

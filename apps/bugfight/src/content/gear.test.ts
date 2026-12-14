@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { NEW_PROGRESS } from "./campaign.ts";
 import { NO_FORKS } from "./forks.ts";
-import { gearOf, progressWearing } from "./gear.ts";
+import { gearOf, progressAfterPick } from "./gear.ts";
 import type { CampaignProgress } from "../schema.ts";
 
 /** Seven with both ways of the stones, one barrel, both special weapons, and two talismans. */
@@ -30,16 +30,24 @@ it("lists all things that Seven owns, and marks the ones that he uses", () => {
 });
 
 it("changes between the things that he owns, for free, and keeps the steps of the ways", () => {
-  expect(progressWearing(RICH, "split")).toEqual({
+  expect(progressAfterPick(RICH, "split")).toEqual({
     ...RICH,
     forks: { ...RICH.forks, core: "split" },
   });
-  expect(progressWearing(RICH, "rocket").specials.worn).toEqual(["rocket"]);
-  expect(progressWearing(RICH, "amber").talismans.worn).toEqual(["amber"]);
+  expect(progressAfterPick(RICH, "rocket").specials.worn).toEqual(["rocket"]);
+  expect(progressAfterPick(RICH, "amber").talismans.worn).toEqual(["amber"]);
 });
 
 it("changes nothing for a thing that he uses already, or that he does not own", () => {
-  expect(progressWearing(RICH, "pierce")).toBe(RICH);
-  expect(progressWearing(RICH, "double")).toBe(RICH);
-  expect(progressWearing(RICH, "clover")).toBe(RICH);
+  expect(progressAfterPick(RICH, "pierce")).toBe(RICH);
+  expect(progressAfterPick(RICH, "double")).toBe(RICH);
+  expect(progressAfterPick(RICH, "clover")).toBe(RICH);
+});
+
+it("takes a talisman off with a second click, and his last one too: its place stays empty", () => {
+  const bare = progressAfterPick(RICH, "horn");
+  expect(bare.talismans).toEqual({ owned: ["horn", "amber"], worn: [], places: 1 });
+  expect(progressAfterPick(bare, "amber").talismans.worn).toEqual(["amber"]);
+  // He always has a special weapon and a way at each fork.
+  expect(progressAfterPick(RICH, "silk")).toBe(RICH);
 });

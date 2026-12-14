@@ -427,6 +427,11 @@ export const SILK_BOMB = {
   netRadius: 160,
   /** An enemy stays in its cocoon for this time. */
   wrapSeconds: 3,
+  /**
+   * A boss is strong: it tears the silk after this part of the time, 1.2 seconds (the user, 2026-12-14: "Darf silk bomb
+   * einen boss so lange halten können?"). Before, five charges with all steps of the upgrade held a boss for 26 seconds.
+   */
+  bossPart: 0.4,
   /** After the cocoon tears, the enemy glides back into its path in this time: it does not jump. */
   settleSeconds: 0.5,
 };

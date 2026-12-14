@@ -113,7 +113,7 @@ import { FORK_WAYS, NO_FORKS, withWay, WAY_STEPS } from "../content/forks.ts";
 import {
   FIRST_SPECIALS,
   gearOf,
-  progressWearing,
+  progressAfterPick,
   type Gear,
   type GearItem,
 } from "../content/gear.ts";
@@ -1403,11 +1403,12 @@ export function createGame(
     },
     wear(item) {
       if (screen !== "gear" && screen !== "workshop") return;
-      const next = progressWearing(progress, item);
+      const next = progressAfterPick(progress, item);
       if (next === progress) return;
       log?.wore(item, next);
       progress = next;
-      take(item);
+      // The thing jumps on the bench when Seven takes it, not when he takes it off.
+      if (gearOf(next).some((one) => one.item === item && one.worn)) take(item);
       // The level of the map starts with the new gear. In a workshop, the next level comes later.
       if (screen === "gear" && gearFrom === "campaign") newGame();
       publish();

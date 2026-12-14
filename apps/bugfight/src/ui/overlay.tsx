@@ -3,6 +3,7 @@ import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 import { highestFirePower, isClosed, shownLevel } from "../content/campaign.ts";
+import { gearOf } from "../content/gear.ts";
 import { openForkIn, shopOf } from "../content/workshop.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
@@ -246,11 +247,7 @@ export function Overlay({
           onResume={game.resume}
           onQuit={game.quit}
           onMap={info.mode === "campaign" ? game.toMap : null}
-          talismans={
-            info.mode === "campaign" && info.progress.talismans.owned.length > 0
-              ? info.progress.talismans
-              : null
-          }
+          gear={info.mode === "campaign" && gearOf(info.progress).length > 1 ? info.progress : null}
         />
       )}
       {shop !== null && fork !== null && (
