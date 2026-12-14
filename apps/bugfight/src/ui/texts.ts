@@ -118,6 +118,9 @@ const ENGLISH = {
     weavers: "Orb Weavers",
     argiopes: "Wasp Spiders",
     mothers: "Spider Mothers",
+    houseflies: "House Flies",
+    fruitflies: "Fruit Flies",
+    greenbottles: "Greenbottles",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -839,6 +842,10 @@ const ENGLISH = {
     harlequin: "Harlequin",
     harlequinlead: "Harlequin Leader",
     cuckoowasp: "Cuckoo Wasp",
+    housefly: "House Fly",
+    fruitfly: "Fruit Fly",
+    greenbottle: "Greenbottle",
+    eggcluster: "Egg Cluster",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
     mother: "Spider Mother",
@@ -935,6 +942,14 @@ const ENGLISH = {
       "The leader of the squad: black with orange spots, with a white scarf. He sends the pairs. When he dies, his squad staggers for a while: a good moment for you.",
     cuckoowasp:
       "A jewel that shines blue green and ruby red. A hit rolls it up into a ball of armor: no shot hurts it, but each one pushes it. Push the ball into other insects: it hurts them, and it knocks another cuckoo wasp dizzy. When the ball opens, its soft belly is open: each hit counts double.",
+    housefly:
+      "It sees your stone in slow motion and jumps aside. Then it is out of breath and cannot jump: shoot again, at once. It also sees nothing while it rubs its front legs. When it blinks and buzzes, it dashes at you.",
+    fruitfly:
+      "One is nothing. A cloud is one living thing, and its shape tells its attack: an arrow shoots across the field, a ring with a gap gets tight, a wave sweeps down on your side. A stone goes through several flies.",
+    greenbottle:
+      "A fat bomber in shiny green. It crosses the field in a line and drops egg clusters: fly in the lanes between them. While its bomb bay is open, a hit hurts it twice as much.",
+    eggcluster:
+      "It falls from a greenbottle. On the ground it bursts into three pieces that fly up. Shoot it in the air: then it bursts among the flies and hurts them, not you.",
     hornet:
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
@@ -976,6 +991,10 @@ const ENGLISH = {
   }),
   /** The name of each motion of the figures. */
   motionNames: names({
+    land: "Land",
+    rub: "Rub its legs",
+    winded: "Out of breath",
+    bay: "Open the bay",
     hover: "Hover",
     airshow: "Air show",
     fall: "Fall",
@@ -1519,6 +1538,9 @@ const GERMAN: Texts = {
     weavers: "Kreuzspinnen",
     argiopes: "Wespenspinnen",
     mothers: "Spinnenmütter",
+    houseflies: "Stubenfliegen",
+    fruitflies: "Fruchtfliegen",
+    greenbottles: "Schmeißfliegen",
     all: "Alle",
   },
   figures: "Figuren",
@@ -2230,6 +2252,10 @@ const GERMAN: Texts = {
     harlequin: "Harlekin",
     harlequinlead: "Harlekin-Anführer",
     cuckoowasp: "Goldwespe",
+    housefly: "Stubenfliege",
+    fruitfly: "Fruchtfliege",
+    greenbottle: "Schmeißfliege",
+    eggcluster: "Eipaket",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
     mother: "Spinnenmutter",
@@ -2327,6 +2353,14 @@ const GERMAN: Texts = {
       "Der Anführer der Staffel: schwarz mit orangen Punkten und weißem Schal. Er schickt die Paare los. Stirbt er, taumelt seine Staffel eine Weile: ein guter Moment für dich.",
     cuckoowasp:
       "Ein Juwel, das blaugrün und rubinrot glänzt. Ein Treffer rollt sie zu einer Panzerkugel ein: Kein Schuss verletzt sie, aber jeder stößt sie an. Stoße die Kugel in andere Insekten: Das verletzt sie, und eine andere Goldwespe wird davon benommen. Öffnet sich die Kugel, liegt ihr weicher Bauch frei: Dann zählt jeder Treffer doppelt.",
+    housefly:
+      "Sie sieht deinen Kern in Zeitlupe und springt zur Seite. Danach ist sie außer Atem und kann nicht springen: Schieß sofort noch einmal. Auch beim Beinereiben sieht sie nichts. Blinkt und summt sie, rast sie auf dich zu.",
+    fruitfly:
+      "Eine allein ist nichts. Eine Wolke ist ein einziges Wesen, und ihre Form verrät ihren Angriff: Ein Pfeil schießt quer durchs Feld, ein Ring mit einer Lücke zieht sich zu, eine Welle fegt auf deiner Seite herunter. Ein Kern geht durch mehrere Fliegen.",
+    greenbottle:
+      "Ein dicker Bomber in glänzendem Grün. Sie überfliegt das Feld in einer Reihe und wirft Eipakete ab: Flieg in den Gassen dazwischen. Ist ihre Klappe offen, tut ihr ein Treffer doppelt so weh.",
+    eggcluster:
+      "Es fällt aus einer Schmeißfliege. Am Boden platzt es in drei Stücke, die nach oben fliegen. Schieß es in der Luft ab: Dann platzt es zwischen den Fliegen und trifft sie, nicht dich.",
     hornet:
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Lebenspunkte.",
     weaver:
@@ -2368,6 +2402,10 @@ const GERMAN: Texts = {
   },
   motionNames: {
     airshow: "Flugschau",
+    land: "Landen",
+    rub: "Beine reiben",
+    winded: "Außer Atem",
+    bay: "Klappe öffnen",
     hover: "Schweben",
     fall: "Fallen",
     idle: "Bereit",

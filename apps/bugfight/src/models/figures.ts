@@ -50,6 +50,10 @@ import type { Figure } from "./model.ts";
 import { cuckoowasp } from "./cuckoowasp.ts";
 import { harlequin, harlequinLead } from "./harlequin.ts";
 import { hornet } from "./hornet.ts";
+import { housefly } from "./housefly.ts";
+import { fruitfly } from "./fruitfly.ts";
+import { greenbottle } from "./greenbottle.ts";
+import { eggcluster } from "./eggcluster.ts";
 import { mosquito } from "./mosquito.ts";
 import { nest } from "./nest.ts";
 import { scarab } from "./scarab.ts";
@@ -109,6 +113,10 @@ export const FIGURES: Figure[] = [
   harlequin,
   harlequinLead,
   cuckoowasp,
+  housefly,
+  fruitfly,
+  greenbottle,
+  eggcluster,
   weaver,
   argiope,
   mother,

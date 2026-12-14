@@ -126,6 +126,8 @@ export function createEnemiesView(): EnemiesView {
         if (shown !== undefined) shown.object.visible = enemy.state !== "waiting";
         if (enemy.state === "waiting") continue;
         const look = lookOf(enemy.kind);
+        // The fruit flies have their own view: they are too many for a figure each.
+        if (look.drawnTogether === true) continue;
         const figure = figureOf(enemy);
         const wanted = look.motion(enemy);
         const now = figure.motion();

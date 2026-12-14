@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { BAND_MOTIONS, BLOCK_ENTRIES, BLOCK_FORMATIONS, BLOCK_MOTIONS } from "./enemies.ts";
-import { BLOCK_PATTERNS, blocksIn, ENEMY_CHOICES, WAVES, withMoves, withPattern } from "./waves.ts";
+import { BLOCK_PATTERNS, blocksIn, WAVES, withMoves, withPattern } from "./waves.ts";
+import { WAVE_ITEMS } from "./rounds.ts";
 
 describe("the patterns of a block", () => {
   test("a wave of one block alone gets the pattern", () => {
@@ -80,8 +81,9 @@ describe("the patterns of a block", () => {
   });
 });
 
-// The rows had 14 items until chapter 3. With the harlequin ladybugs and the cuckoo wasps, the grid got 17 columns with
+// The rows had 14 items until chapter 3. With the new enemies of the picnic, the grid got 17 columns with
 // smaller icons (`round-choice.tsx`): the rule is the same, two rows and no third one.
 test("all choices of the enemies fit in two rows of 17 on the setup screen: a third row makes the panel too high", () => {
-  expect(ENEMY_CHOICES.length).toBeLessThanOrEqual(2 * 17);
+  // With the dice at the end.
+  expect(WAVE_ITEMS.length).toBeLessThanOrEqual(2 * 17);
 });

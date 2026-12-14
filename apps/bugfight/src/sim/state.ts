@@ -22,6 +22,7 @@ import type { Talisman } from "../content/talismans.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import type { PuffSize } from "../content/puffballs.ts";
 import type { RollSize } from "../content/rollers.ts";
+import type { SwarmAttack, SwarmShape } from "../content/flies.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
 import type { Countdown, Point, RowAttack } from "./enemy-helpers.ts";
@@ -2007,6 +2008,122 @@ export type Roller = EnemyBase & {
   fetched: boolean;
 };
 
+/** A house fly: it dashes, lands, rubs its front legs and jumps aside from a stone. */
+export type Housefly = EnemyBase & {
+  kind: "housefly";
+  /**
+   * - "waiting": out of the field, before its start.
+   * - "flying": it dashes to its next place. - "hanging": it hangs in the air between two dashes.
+   * - "landing": it comes down on the ground. - "rubbing": it sits and rubs its front legs.
+   * - "jumping": it jumps aside from a stone. - "winded": it hangs without breath and cannot jump.
+   * - "warning": it turns to Seven and buzzes. - "charging": it dashes through the place of Seven.
+   * - "leaving": after its dash, it flies low to the side, away from Seven. Then it flies up and lands.
+   */
+  state:
+    | "waiting"
+    | "flying"
+    | "hanging"
+    | "landing"
+    | "rubbing"
+    | "jumping"
+    | "winded"
+    | "warning"
+    | "charging"
+    | "leaving";
+  /** The place to which it dashes, jumps or charges. */
+  goalX: number;
+  goalY: number;
+  /** The dashes until it lands. */
+  dashes: number;
+  /** The ticks that this state lasts (hanging, rubbing). */
+  lastTicks: number;
+  /** The direction of its head: a vector of length 1. */
+  aimX: number;
+  aimY: number;
+};
+
+/** A fruit fly: one of the many flies of a cloud (`FlySwarm`). */
+export type Fruitfly = EnemyBase & {
+  kind: "fruitfly";
+  /** "waiting": out of the field. "swarming": in the cloud. */
+  state: "waiting" | "swarming";
+  /** The number of its cloud. */
+  swarm: number;
+  /** Its place in the order of the cloud, from 0 (first) to 1 (last). It glides when a fly dies: the shape closes. */
+  part: number;
+  /** Two numbers from 0 to 1 that never change: its place in the whirl, and its own trembling. */
+  phase: number;
+  depth: number;
+  speedX: number;
+  speedY: number;
+  /** Its place in the shape in the last tick: the fly follows the motion of the shape. */
+  goalX: number;
+  goalY: number;
+  /** True if it carries pollen. */
+  loaded: boolean;
+  aimX: number;
+  aimY: number;
+};
+
+/** A cloud of fruit flies: it moves as one living thing. Its shape tells its attack. */
+export type FlySwarm = {
+  number: number;
+  shape: SwarmShape;
+  /** "resting": no attack. "gathering": the flies make the shape. "warning": it blinks. "striking": the attack. */
+  phase: "resting" | "gathering" | "warning" | "striking";
+  ticks: number;
+  /** The ticks of this rest. */
+  restTicks: number;
+  /** The middle of the shape: the cloud, the tip of the arrow, the middle of the ring, the middle of the wall. */
+  x: number;
+  y: number;
+  /** The side of the attack: the arrow flies to this side, the gap of the ring and the open end of the wave are there. */
+  side: Side;
+  /** The way of the cloud while it rests, in seconds. */
+  clock: number;
+  /** The last attack: the next one is another one. */
+  last: SwarmAttack | null;
+  /** The flies of the cloud now, and at its start. */
+  flies: number;
+  startCount: number;
+  frightened: boolean;
+};
+
+/** A greenbottle: a bomber in a line of bombers. */
+export type Greenbottle = EnemyBase & {
+  kind: "greenbottle";
+  /**
+   * - "waiting": out of the field, before its start. - "entering": it dives in from the top and turns to the side.
+   * - "turning": a short time over the edge, before its next run. - "running": it crosses the field.
+   * - "opening": it crosses the field with an open bomb bay: the next cluster falls soon.
+   */
+  state: "waiting" | "entering" | "turning" | "running" | "opening";
+  /** Its place in the line, from 0. */
+  slot: number;
+  /** The side to which it flies: to the right (1) or to the left (-1). */
+  side: Side;
+  /** The number of its run, from 0. */
+  run: number;
+  /** The height of its run. */
+  height: number;
+  /** The ticks that it waits longer before its first run: the flies of a line start one after the other. */
+  lineTicks: number;
+  /** The places of its next clusters in this run, the next one first. */
+  targets: number[];
+  aimX: number;
+  aimY: number;
+};
+
+/** An egg cluster of a greenbottle: it falls. */
+export type Eggcluster = EnemyBase & {
+  kind: "eggcluster";
+  state: "falling";
+  fallSpeed: number;
+};
+
+/** The burst of an egg cluster that Seven shot: it hurts the enemies near it, after `ticks`. */
+export type EggBurst = { x: number; y: number; ticks: number };
+
 export type Enemy =
   | Ant
   | Carpenter
@@ -2036,6 +2153,10 @@ export type Enemy =
   | HarlequinLead
   | Harlequin
   | CuckooWasp
+  | Housefly
+  | Fruitfly
+  | Greenbottle
+  | Eggcluster
   | Weaver
   | Argiope
   | Mother
@@ -2105,6 +2226,12 @@ export type Attacks = {
   harlequin: Countdown;
   /** After `ticks`, the next cuckoo wasp aims and shoots its fan. */
   cuckoowasp: Countdown;
+  /** After `ticks`, the next house fly dashes at Seven. */
+  housefly: Countdown;
+  /** The clouds of fruit flies. */
+  fruitfly: { swarms: FlySwarm[] };
+  /** The carpet of the line of greenbottles: the columns of the run `run` start from this x. */
+  greenbottle: { run: number; anchorX: number };
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
   /** After `ticks`, the next wasp spider can bite. */
@@ -2268,6 +2395,8 @@ export type GameState = {
   nextId: number;
   /** The bursts of caterpillars in this tick. `step()` empties the list at the start of each tick. */
   blasts: Blast[];
+  /** The bursts of the egg clusters that Seven shot in the air. */
+  eggBursts: EggBurst[];
   /** The chestnut rockets and the silk bombs in their flight. */
   specials: SpecialShot[];
   /** The bursts of the special shots in this tick. `step()` empties the list at the start of each tick. */
@@ -2419,6 +2548,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     shells: [],
     nextId: enemies.length + 1,
     blasts: [],
+    eggBursts: [],
     specials: [],
     specialBursts: [],
     cocoons: [],

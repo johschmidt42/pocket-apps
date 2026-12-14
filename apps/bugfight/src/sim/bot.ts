@@ -7,6 +7,7 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
 import { fightCentipede } from "./bot-centipede.ts";
+import { dodgeSwarms } from "./bot-flies.ts";
 import { fightStag } from "./bot-stag.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
@@ -223,6 +224,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
         wantY = player.y + away.y * DODGE_STEP;
       }
     }
+
+    // The fruit flies: out of the arrow, the ring and the wave.
+    const fromSwarms = dodgeSwarms(state, { x: wantX, y: wantY });
+    if (fromSwarms !== undefined) ({ x: wantX, y: wantY } = fromSwarms);
 
     // The stag beetle: out of the reach of his antlers, through the gaps of his waves, low under him.
     const fromStag = fightStag(state, { x: wantX, y: wantY });

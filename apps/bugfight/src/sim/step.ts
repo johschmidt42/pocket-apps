@@ -6,6 +6,7 @@ import { moveLeaves } from "./leafcutters.ts";
 import { moveShells } from "./mortars.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
+import { eggBurstHits } from "./egg-bursts.ts";
 import { blastHits, checkWon, playerHits } from "./hits.ts";
 import type { Input } from "./input.ts";
 import { moveLoot, moveShowers } from "./loot.ts";
@@ -64,6 +65,8 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   // A rocket can kill a caterpillar: its burst comes in the same tick.
   specialHits(state, events);
   blastHits(state, events);
+  // The egg clusters that Seven shot in the air burst among the flies.
+  eggBurstHits(state, events);
   // A dead boss takes all other enemies with it.
   burstWithBoss(state, events);
   moveLesson(state, events);

@@ -2,6 +2,7 @@ import type { Trick } from "../content/campaign.ts";
 import type { BoostKind, DropKind } from "../content/drops.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { PuffSize } from "../content/puffballs.ts";
+import type { SwarmAttack } from "../content/flies.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
 
@@ -272,7 +273,19 @@ export type SimEvent =
   /** A ball ran over a beetle: the number in its chain. */
   | { type: "bowled"; x: number; y: number; chain: number }
   /** The balls ran over many beetles in one chain (`ROLLERS.strike`). */
-  | { type: "strike"; x: number; y: number };
+  | { type: "strike"; x: number; y: number }
+  /** A house fly jumps aside from a stone. */
+  | { type: "fly-jump"; x: number; y: number }
+  /** A cloud of fruit flies starts to make the shape of its next attack. */
+  | { type: "swarm-form"; shape: SwarmAttack; x: number; y: number }
+  /** The shape is ready: the cloud blinks. */
+  | { type: "swarm-warn"; x: number; y: number }
+  /** The cloud attacks with its shape. */
+  | { type: "swarm-strike"; x: number; y: number }
+  /** An egg cluster falls out of a greenbottle. */
+  | { type: "egg-drop"; x: number; y: number }
+  /** An egg cluster that Seven shot in the air bursts: it hurts the enemies near it. */
+  | { type: "egg-burst"; x: number; y: number };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

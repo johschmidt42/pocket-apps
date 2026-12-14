@@ -220,6 +220,24 @@ import {
   puffballsFly,
   puffBodyOf,
 } from "./puffballs.ts";
+import { FRUIT_FLY } from "../content/flies.ts";
+import {
+  addHouseflies,
+  firstHouseflyAttack,
+  isCharging,
+  isLeaving,
+  moveHousefly,
+  startHouseflyAttacks,
+} from "./houseflies.ts";
+import { addFruitflies, moveFruitfly } from "./fruitflies.ts";
+import { moveSwarms } from "./fly-swarms.ts";
+import {
+  addGreenbottles,
+  firstCarpet,
+  greenbottleDamage,
+  moveGreenbottle,
+} from "./greenbottles.ts";
+import { clusterLine, eggclusterDied, isOnGround, moveEggcluster } from "./egg-clusters.ts";
 import { addRafts, firstFloodAttack, floodFlows, moveRaft, raftDied } from "./flood.ts";
 import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
 import {
@@ -364,6 +382,11 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    * True while the enemy stops each stone: no stone pierces it, and none bursts, burns or sticks on it. `null`: never.
    */
   solid: ((enemy: EnemyOf<K>) => boolean) | null;
+  /**
+   * The most enemies of this kind that one stone takes: it flies on through each one, as through thin air, until it took
+   * this many. 0: a stone stops at its first hit, as usual.
+   */
+  flimsy: number;
   /** A shell that takes a hit before the body. Returns true if it took the hit: then the body is not hurt. */
   shell: ((enemy: EnemyOf<K>, damage: number, events: SimEvent[]) => boolean) | null;
   /** Comes after each hit on the body, also after the last one. `before` is the hit points before the hit. */
@@ -430,6 +453,7 @@ const PLAIN = {
   shield: null,
   push: null,
   solid: null,
+  flimsy: 0,
   shell: null,
   onHurt: null,
   onDeath: null,
@@ -451,6 +475,8 @@ const PLAIN = {
   botKeep: null,
 };
 
+/** The bot keeps this distance from a house fly that flies away after its attack. */
+const HOUSEFLY_KEEP = 115;
 /** The bot keeps this much more than the radius of a ball of a guard ant from it. */
 const GUARD_KEEP = 140;
 
@@ -830,6 +856,54 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botIgnores: isCuckooBall,
     botKeep: (wasp) => (isCuckooBall(wasp) ? CUCKOO_WASP.ballRadius + CUCKOO_KEEP : null),
     botWeapon: () => "primary",
+  },
+  // The house fly jumps aside from a stone, and then hangs without breath (see `houseflies.ts`).
+  housefly: {
+    ...PLAIN,
+    add: addHouseflies,
+    move: moveHousefly,
+    startAttacks: startHouseflyAttacks,
+    // It buzzes, then it dashes through the place of Seven in a straight line.
+    inLine: (fly) => (isCharging(fly) ? fly : null),
+    // After its attack, it flies up at the side of the bot: the bot does not fly into it.
+    botKeep: (fly) => (isLeaving(fly) ? HOUSEFLY_KEEP : null),
+    botWeapon: () => "own",
+  },
+  // The fruit flies of a cloud (see `fruitflies.ts`). The cloud itself moves in `startAttacks` (see `fly-swarms.ts`).
+  // The bot gets out of its shapes with `bot-flies.ts`.
+  fruitfly: {
+    ...PLAIN,
+    add: addFruitflies,
+    move: moveFruitfly,
+    startAttacks: moveSwarms,
+    flimsy: FRUIT_FLY.stoneFlies,
+    targetRadius: () => FRUIT_FLY.targetRadius,
+    botWeapon: () => "own",
+  },
+  // The greenbottle flies bomb runs in a line (see `greenbottles.ts`).
+  greenbottle: {
+    ...PLAIN,
+    add: addGreenbottles,
+    move: moveGreenbottle,
+    // Its open bomb bay is its weak spot.
+    damage: (fly, _by, damage) => greenbottleDamage(fly, damage),
+    // Over the edge, between two runs, the bot does not aim at it.
+    botIgnores: (fly) => fly.state === "turning",
+    // It flies high, as a bombardier: the short gas does not reach it.
+    botWeapon: () => "primary",
+  },
+  // The egg clusters come out of the greenbottles during the game (see `egg-clusters.ts`).
+  eggcluster: {
+    ...PLAIN,
+    add: () => undefined,
+    move: moveEggcluster,
+    fuseOver: isOnGround,
+    onDeath: eggclusterDied,
+    lootless: true,
+    inLine: clusterLine,
+    // Low, the bot only gets out from under it.
+    botIgnores: (cluster) => clusterLine(cluster) !== null,
+    botWeapon: () => "own",
   },
   weaver: {
     ...PLAIN,
@@ -1320,8 +1394,12 @@ export function isReachable(enemy: Enemy): boolean {
   return enemy.state !== "waiting" && simOf(enemy.kind).hidden?.(enemy) !== true;
 }
 
-/** True if the enemy drops nothing at its death: its whole kind, or a firefly that a female called. */
+/**
+ * True if the enemy drops nothing at its death: its whole kind, a firefly that a female called, or a fruit fly without
+ * pollen.
+ */
 export function isLootless(enemy: Enemy): boolean {
+  if (enemy.kind === "fruitfly") return !enemy.loaded;
   return simOf(enemy.kind).lootless || (enemy.kind === "firefly" && enemy.called);
 }
 
@@ -1345,6 +1423,9 @@ export function firstAttacks(): Attacks {
     hornet: firstHornetAttack(),
     harlequin: firstHarlequinAttack(),
     cuckoowasp: firstCuckooAttack(),
+    housefly: firstHouseflyAttack(),
+    fruitfly: { swarms: [] },
+    greenbottle: firstCarpet(),
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),
     raindrop: firstLightning(),

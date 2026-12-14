@@ -250,6 +250,47 @@ test.each(WEAPON_SEEDS)(
   },
 );
 
+test.each(WEAPON_SEEDS)(
+  "the bot wins against the house flies with $weapon (seed $seed): it shoots them when they are out of breath",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.houseflies);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(2);
+    expect(seconds).toBeGreaterThan(5);
+    expect(seconds).toBeLessThan(90);
+  },
+);
+
+test.each(WEAPON_SEEDS)(
+  "the bot wins against the cloud of fruit flies with $weapon (seed $seed): it leaves the arrow, the ring and the wave",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.fruitflies);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(4);
+    expect(seconds).toBeGreaterThan(5);
+    expect(seconds).toBeLessThan(60);
+  },
+);
+
+test.each(WEAPON_SEEDS)(
+  "the bot wins against the greenbottles with $weapon (seed $seed): it flies in the lanes of the carpet",
+  ({ weapon, seed }) => {
+    const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.greenbottles);
+    expect(state.over).toBe("won");
+    expect(state.player.spots).toBeGreaterThanOrEqual(4);
+    expect(seconds).toBeGreaterThan(8);
+    expect(seconds).toBeLessThan(90);
+  },
+);
+
+test.each(["houseflies", "fruitflies", "greenbottles"] as const)(
+  "a player that does nothing loses against the %s",
+  (choice) => {
+    const { state } = play(1, () => NO_INPUT, 150, "seeds", WAVES[choice]);
+    expect(state.over).toBe("lost");
+  },
+);
+
 test("a player that does nothing loses against the orb weavers: they bite him, and the ants spit", () => {
   const { state } = play(1, () => NO_INPUT, 600, "seeds", WAVES.weavers);
   expect(state.over).toBe("lost");

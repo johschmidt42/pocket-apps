@@ -192,6 +192,9 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
   weavers: ["weavers"],
   argiopes: ["argiopes"],
   mothers: ["mothers"],
+  houseflies: ["houseflies"],
+  fruitflies: ["fruitflies"],
+  greenbottles: ["greenbottles"],
   all: ["ants", "mosquitoes", "caterpillars", "earwigs", "beetles", "bombardiers"],
 };
 
@@ -199,11 +202,12 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
  * The groups that have a place in a band across the field (a `top`), from the highest band down. In a mixed wave,
  * each of these groups gets its own band. The other groups have their places at the edges (the earwigs), on their
  * threads (the weavers, the mothers), low on blades of grass (the glowworms), or they come one after the other (the
- * caterpillars). The row of the trap-jaw ants is over the blocks: a block can dive or circle down (`BAND_MOTIONS`),
+ * caterpillars). The house flies dash through the whole upper part of the field. The row of the trap-jaw ants is over the blocks: a block can dive or circle down (`BAND_MOTIONS`),
  * and all blocks under it move with it. The wood ants have the highest band of the blocks: their fans aim at Seven,
  * and from high up, the gaps of a fan are wide.
  */
 const BANDED: GroupKey[] = [
+  "greenbottles",
   "wasps",
   "bombardiers",
   "mortars",
@@ -214,6 +218,7 @@ const BANDED: GroupKey[] = [
   "hornets",
   "harlequins",
   "cuckoowasps",
+  "fruitflies",
   "trapjaws",
   "woodants",
   "ants",
@@ -300,6 +305,9 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     hornets: withCount(wave.hornets),
     harlequins: withCount(wave.harlequins),
     cuckoowasps: withCount(wave.cuckoowasps),
+    houseflies: withCount(wave.houseflies),
+    fruitflies: withCount(wave.fruitflies),
+    greenbottles: withCount(wave.greenbottles),
     weavers: withCount(wave.weavers),
     argiopes: withCount(wave.argiopes),
     mothers: withCount(wave.mothers),

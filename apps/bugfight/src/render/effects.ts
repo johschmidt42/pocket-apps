@@ -24,6 +24,9 @@ import { SPECIAL_LOOKS } from "./special-looks.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
 import { createGuestTrails, guestEffects, isGuestEvent } from "./guest-effects.ts";
+import { EGG_SPLAT, flyEffects, GREEN_SPLASH, isFlyEvent } from "./fly-effects.ts";
+import { EGG_CLUSTER } from "../content/flies.ts";
+import { GREENBOTTLE_POP_SECONDS } from "../models/greenbottle.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { GLOW } from "./stage.ts";
 
@@ -783,6 +786,8 @@ const TRAUMA_PER_SECOND = 1.7;
 /** The shake of the death of an enemy: a boss shakes the screen most, a nest much, other enemies a little. */
 function deathTrauma(kind: EnemyKindName): number {
   if (isBossKind(kind)) return TRAUMA.bossDied;
+  // Many fruit flies die at once.
+  if (kind === "fruitfly") return TRAUMA.enemyDied * 0.2;
   return kind === "nest" ? TRAUMA.nestBroke : TRAUMA.enemyDied;
 }
 /** The longest move of the camera, in field units. */
@@ -918,6 +923,8 @@ export function createEffects(seed: number): Effects {
   let dyingBosses: DyingBoss[] = [];
   /** The segments of a dead giant centipede that still burst, one after the other. */
   let waiting: { x: number; y: number; seconds: number }[] = [];
+  /** The dead greenbottles that did not pop yet. */
+  let pops: { x: number; y: number; seconds: number }[] = [];
   /** The damage of each fire in the last picture: a pulse makes it less. */
   const burned = new Map<number, number>();
 
@@ -1009,6 +1016,10 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, stagEffects(event, particles));
           continue;
         }
+        if (isFlyEvent(event)) {
+          trauma = Math.max(trauma, flyEffects(event, particles));
+          continue;
+        }
         if (isRollEvent(event)) {
           trauma = Math.max(trauma, rollEffects(event, particles));
           continue;
@@ -1032,6 +1043,16 @@ export function createEffects(seed: number): Effects {
               break;
             }
             particles.burst(event.x, event.y, lookOf(event.kind).splinters);
+            if (event.kind === "fruitfly") {
+              // A tiny fly makes no star: the view shows how it spins away.
+              trauma += deathTrauma(event.kind);
+              break;
+            }
+            // A greenbottle swells first: it pops a moment later.
+            if (event.kind === "greenbottle")
+              pops.push({ x: event.x, y: event.y, seconds: GREENBOTTLE_POP_SECONDS });
+            if (event.kind === "eggcluster" && event.y <= EGG_CLUSTER.ground)
+              particles.burst(event.x, event.y, EGG_SPLAT);
             // A big clod of the crumbling roof breaks apart in chunks and dust.
             if (event.kind === "clod") {
               particles.burst(event.x, event.y, CLOD_CHUNKS);
@@ -1434,6 +1455,14 @@ export function createEffects(seed: number): Effects {
         particles.burst(player.x, player.y + MUZZLE_Y, LENS_STEAM);
       }
       dyingBosses = dyingBosses.filter((boss) => advanceDeath(boss, seconds));
+      pops = pops.filter((pop) => {
+        pop.seconds -= seconds;
+        if (pop.seconds > 0) return true;
+        particles.burst(pop.x, pop.y, GREEN_SPLASH);
+        particles.burst(pop.x, pop.y, { ...DEATH_STAR, size: 44 });
+        trauma += TRAUMA.enemyDied;
+        return false;
+      });
       waiting = waiting.filter((segment) => {
         segment.seconds -= seconds;
         if (segment.seconds > 0) return true;
@@ -1465,6 +1494,7 @@ export function createEffects(seed: number): Effects {
       trauma = 0;
       dyingBosses = [];
       waiting = [];
+      pops = [];
       burned.clear();
       guests.reset();
       particles.reset();
