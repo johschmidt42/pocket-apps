@@ -92,7 +92,7 @@ export const MAYFLY = {
    * height. Each member is `lag` of a dance behind the one before it. Each column is `shift` of a dance behind its
    * neighbor: the swarm dances as a wave of music. The members wind around the middle of the column.
    */
-  dance: { seconds: 3.1, up: 0.27, high: 330, lag: 0.07, shift: 0.17, wide: 30, winds: 1.5 },
+  dance: { seconds: 3.1, up: 0.27, high: 330, lag: 0.08, shift: 0.17, wide: 37, winds: 1.5 },
   /** How fast a mayfly follows its place in the dance (per second), and its most speed. */
   pull: 8,
   speed: 900,

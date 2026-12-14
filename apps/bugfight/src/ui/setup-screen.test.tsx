@@ -109,6 +109,8 @@ const ENEMIES = [
   "Water Scorpions",
   "Whirligigs",
   "Water Striders",
+  "Damselflies",
+  "Mayflies",
   "Random",
 ];
 

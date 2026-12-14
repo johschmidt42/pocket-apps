@@ -97,6 +97,8 @@ import { DIVING_BEETLE } from "../content/ambush.ts";
 import { beetleHeight } from "../sim/divingbeetles.ts";
 import { whirligig, WHIRLIGIG_DEATH_SECONDS } from "../models/whirligig.ts";
 import { strider, STRIDER_DEATH_SECONDS } from "../models/strider.ts";
+import { damselfly, DAMSELFLY_COLORS, DAMSELFLY_DEATH_SECONDS } from "../models/damselfly.ts";
+import { mayfly, MAYFLY_COLORS, MAYFLY_DEATH_SECONDS } from "../models/mayfly.ts";
 import { STRIDER } from "../content/swimmers.ts";
 import { leapOfStrider } from "../sim/striders.ts";
 import { EGG_CLUSTER, GREENBOTTLE } from "../content/flies.ts";
@@ -149,6 +151,7 @@ export type Facing = {
 export type KindInput = Pick<
   FigureInput,
   | "plates"
+  | "breath"
   | "arm"
   | "wear"
   | "angry"
@@ -1202,6 +1205,72 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 14,
       colors: [new Color("#7b5836"), new Color("#f0b45c"), new Color("#dfe9e4")],
+    },
+  },
+  damselfly: {
+    figure: damselfly,
+    motion: byState({
+      waiting: "hover",
+      entering: "jerk",
+      hanging: "hover",
+      jerking: "jerk",
+      dodging: "dodge",
+      winded: "winded",
+      joining: "jerk",
+      circling: "wheel",
+      darting: "dart",
+      returning: "hover",
+    }),
+    attackMotions: ["dodge", "wheel", "dart"],
+    input: ({ breath }) => ({ breath }),
+    // In its wheel and in its dart, its head follows its way at once.
+    seenFromAbove: (enemy) => ({
+      front: enemy,
+      atOnce: enemy.state === "circling" || enemy.state === "darting",
+    }),
+    carrier: null,
+    lantern: null,
+    deathSeconds: DAMSELFLY_DEATH_SECONDS,
+    // Bits of its blue metal and of its dark wings.
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [
+        new Color(DAMSELFLY_COLORS.chest),
+        new Color(DAMSELFLY_COLORS.wing),
+        new Color(DAMSELFLY_COLORS.sheen),
+      ],
+      fall: 260,
+    },
+  },
+  mayfly: {
+    figure: mayfly,
+    motion: byState({
+      waiting: "hover",
+      rising: "hover",
+      dancing: "hover",
+      moulting: "hover",
+      hanging: "aim",
+      falling: "dive",
+      resting: "hover",
+      climbing: "hover",
+      gathering: "hover",
+    }),
+    attackMotions: ["aim", "dive"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    ownView: true,
+    deathSeconds: MAYFLY_DEATH_SECONDS,
+    // Pale scales of its wings: they sail down slowly.
+    splinters: {
+      ...SPLINTERS,
+      count: 8,
+      colors: [new Color(MAYFLY_COLORS.wing), new Color(MAYFLY_COLORS.body)],
+      fastest: 260,
+      size: 5,
+      fall: 120,
     },
   },
   weaver: {

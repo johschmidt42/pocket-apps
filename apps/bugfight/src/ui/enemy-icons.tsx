@@ -1422,6 +1422,79 @@ const strider = (
   </>
 );
 
+/** The damselfly from above: a needle of blue metal, four broad dark wings, an eye at each end of its head. */
+const damselfly = (
+  <>
+    {both(
+      <>
+        <path
+          d="M18 16 C12 8 4 6 2.5 9.5 C1.5 13.5 9 18 18 17.5 Z"
+          fill="#2c3fa8"
+          stroke={OUTLINE}
+          strokeWidth="1.6"
+        />
+        <path
+          d="M18 19 C11 17.5 4.5 20 5 24 C6 27.5 13.5 25.5 18 20.5 Z"
+          fill="#2c3fa8"
+          stroke={OUTLINE}
+          strokeWidth="1.6"
+        />
+        <path d="M5.5 10 C9 10.5 13 13 15.5 15" fill="none" stroke="#8fb8ff" strokeWidth="1.2" />
+      </>,
+    )}
+    <rect
+      x="18.1"
+      y="20"
+      width="3.8"
+      height="17.5"
+      rx="1.9"
+      fill="#12b5a4"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    <path d="M18.3 25 H21.7 M18.3 29 H21.7 M18.3 33 H21.7" stroke="#0b4f7d" strokeWidth="1.2" />
+    <ellipse cx="20" cy="16" rx="3.8" ry="5.6" fill="#1fd0b4" stroke={OUTLINE} strokeWidth="1.6" />
+    <circle cx="20" cy="14.2" r="1.5" fill="#e4fcff" />
+    <circle cx="20" cy="18" r="1.5" fill="#e4fcff" />
+    <ellipse cx="20" cy="8.4" rx="5" ry="2.4" fill="#1fd0b4" stroke={OUTLINE} strokeWidth="1.5" />
+    {both(<>{eye(14.8, 8, 2.8)}</>)}
+  </>
+);
+
+/** The mayfly from above: large pale wings and three long threads at its tail. */
+const mayfly = (
+  <>
+    <path
+      d="M20 25 L20 39 M20 25 C18 31 14 35 10.5 38 M20 25 C22 31 26 35 29.5 38"
+      fill="none"
+      stroke="#fff8e6"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+    />
+    {both(
+      <>
+        <path
+          d="M18.5 14 C12 5 4 4 2.5 8 C1.5 13 10 18 18.5 17 Z"
+          fill="#e9fbff"
+          stroke={OUTLINE}
+          strokeWidth="1.5"
+        />
+        <path
+          d="M18.5 18 C14 18 9.5 20.5 10.5 23 C12 25 16.5 22.5 18.5 20 Z"
+          fill="#e9fbff"
+          stroke={OUTLINE}
+          strokeWidth="1.3"
+        />
+        <path d="M5.5 8.5 C10 10 14 12.5 17 15" fill="none" stroke="#7fb8cc" strokeWidth="1" />
+      </>,
+    )}
+    <ellipse cx="20" cy="20" rx="2.7" ry="8" fill="#fff1cf" stroke={OUTLINE} strokeWidth="1.5" />
+    <path d="M18 20 H22 M18.2 23.5 H21.8" stroke="#e0a468" strokeWidth="1.1" />
+    <circle cx="20" cy="10.6" r="3" fill="#fff1cf" stroke={OUTLINE} strokeWidth="1.4" />
+    {both(<>{eye(17.4, 9.6, 2.1)}</>)}
+  </>
+);
+
 /** The icon of each choice of the enemies, next to its name. */
 export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   ants: ant,
@@ -1461,6 +1534,8 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   waterscorpions: waterscorpion,
   whirligigs: whirligig,
   striders: strider,
+  damselflies: damselfly,
+  mayflies: mayfly,
   all,
 };
 

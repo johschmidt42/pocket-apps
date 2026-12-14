@@ -60,6 +60,9 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   greenbottle: { opening: "greenbottleBay" },
   // The last water strider leaps. Its knock is an event.
   strider: { crouching: "beetleWarn", leaping: "striderLeap" },
+  // The wheel of two damselflies, their dart and their gasp; the mark and the fall of a mayfly.
+  damselfly: { circling: "mosquitoWarn", darting: "hornetHunt", winded: "beetleGasp" },
+  mayfly: { hanging: "mosquitoWarn", falling: "caterpillarDrop" },
   processionary: { crawling: "processionMarch" },
   weaver: SPIDER_STATES,
   argiope: SPIDER_STATES,

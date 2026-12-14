@@ -301,8 +301,12 @@ function startFall(state: GameState, free: Mayfly[]): void {
   const count = Math.max(Math.floor(free.length / MAYFLY.perFaller), 1);
   // The marks lie side by side. Which one is at Seven changes: the way out is not always the same.
   const first = Math.floor(random(state) * count);
+  let before = 0;
   for (let index = 0; index < count; index++) {
     const x = clamp(player.x + (index - first) * apart, -edge, edge);
+    // At the side of the field, two marks would lie on one place.
+    if (index > 0 && Math.abs(x - before) < apart * 0.6) continue;
+    before = x;
     const [next] = free
       .filter(canFall)
       .toSorted((one, other) => Math.abs(one.x - x) - Math.abs(other.x - x));

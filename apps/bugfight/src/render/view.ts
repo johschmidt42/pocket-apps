@@ -18,6 +18,8 @@ import { createFluffView } from "./fluff-view.ts";
 import { createFruitfliesView } from "./fruitflies-view.ts";
 import { createWhirligigsView } from "./whirligigs-view.ts";
 import { createStridersView } from "./striders-view.ts";
+import { createDamselflyMarksView } from "./damselfly-marks-view.ts";
+import { createMayfliesView } from "./mayflies-view.ts";
 import { createBurnsView } from "./burns-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
 import { createEffects } from "./effects.ts";
@@ -232,6 +234,8 @@ const SCENE_ORDER = [
   "ambush",
   "whirligigWater",
   "striderWater",
+  "damselflyMarks",
+  "mayflyWater",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -258,6 +262,7 @@ const SCENE_ORDER = [
   "swatterOver",
   "popcornOver",
   "striderSpouts",
+  "mayflies",
   "shells",
   "drops",
   "seeds",
@@ -321,6 +326,8 @@ const UPDATE_ORDER = allLayers([
   "ambush",
   "whirligigWater",
   "striderWater",
+  "damselflyMarks",
+  "mayflyWater",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -347,6 +354,7 @@ const UPDATE_ORDER = allLayers([
   "swatterOver",
   "popcornOver",
   "striderSpouts",
+  "mayflies",
   "shells",
   "drops",
   "seeds",
@@ -397,6 +405,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const fruitflies = createFruitfliesView();
   const whirligigs = createWhirligigsView();
   const striders = createStridersView();
+  const damselflyMarks = createDamselflyMarksView();
+  const mayflies = createMayfliesView();
   const stink = createStinkView();
   const webs = createWebView();
   const threads = createThreadsView();
@@ -573,6 +583,34 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: null,
       dispose: () => {
         // Nothing: see the whirligig beetles.
+      },
+    },
+    // The wheel, the darts and the afterimages of the damselflies.
+    damselflyMarks: {
+      object: damselflyMarks.object,
+      update: (state, moment) => {
+        damselflyMarks.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: damselflyMarks.reset,
+      dispose: damselflyMarks.dispose,
+    },
+    // The mayflies with their skins. It moves their marks on the water too.
+    mayflies: {
+      object: mayflies.object,
+      update: (state, moment) => {
+        mayflies.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: mayflies.reset,
+      dispose: mayflies.dispose,
+    },
+    mayflyWater: {
+      object: mayflies.water,
+      update: () => {
+        // Nothing: see the mayflies.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the mayflies.
       },
     },
     // The rings, the foam and the marks of the water striders. It moves their spouts too.

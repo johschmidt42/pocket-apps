@@ -135,6 +135,8 @@ const ENGLISH = {
     waterscorpions: "Water Scorpions",
     whirligigs: "Whirligigs",
     striders: "Water Striders",
+    damselflies: "Damselflies",
+    mayflies: "Mayflies",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -1162,6 +1164,8 @@ const ENGLISH = {
     waterscorpion: "Water Scorpion",
     whirligig: "Whirligig Beetle",
     strider: "Water Strider",
+    damselfly: "Damselfly",
+    mayfly: "Mayfly",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
     mother: "Spider Mother",
@@ -1293,6 +1297,10 @@ const ENGLISH = {
       "It whirls in wild circles with its friends. A hit frightens the ones around it: they dive, and their bubbles show you where they come up. When a whirl turns faster and faster, it throws a beetle or drops at you.",
     strider:
       "It knocks on the water, and its rings do no harm. But where two rings cross, the water shoots up: the bright foam shows you the place. The last one alone sends a wave with a gap, or it leaps at you.",
+    damselfly:
+      "It steps aside from your stone in a flash. But each stone costs it one of its two breaths: the blue shines on its back. When both are out, it hangs there and pants: now each hit counts double. Two of them draw a wheel in the air, then they dart down on both sides of it: the place between their lines is safe.",
+    mayfly:
+      "It lives for one evening, and it dances. Your first hit takes only its skin: the empty skin sinks slowly and catches your stones. Shoot past it, or tear it. When a mayfly raises its wings over you, it falls on the mark. The last ones wind together into a ball of light.",
     hornet:
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
@@ -2060,6 +2068,8 @@ const GERMAN: Texts = {
     waterscorpions: "Wasserskorpione",
     whirligigs: "Taumelkäfer",
     striders: "Wasserläufer",
+    damselflies: "Prachtlibellen",
+    mayflies: "Eintagsfliegen",
     all: "Alle",
   },
   figures: "Figuren",
@@ -3077,6 +3087,8 @@ const GERMAN: Texts = {
     waterscorpion: "Wasserskorpion",
     whirligig: "Taumelkäfer",
     strider: "Wasserläufer",
+    damselfly: "Prachtlibelle",
+    mayfly: "Eintagsfliege",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
     mother: "Spinnenmutter",
@@ -3209,6 +3221,10 @@ const GERMAN: Texts = {
       "Er kreiselt mit seinen Freunden in wilden Kreisen. Ein Treffer erschreckt alle um ihn herum: Sie tauchen ab, und ihre Blasen zeigen dir, wo sie auftauchen. Dreht sich ein Wirbel immer schneller, schleudert er einen Käfer oder Tropfen auf dich.",
     strider:
       "Er klopft aufs Wasser, und seine Ringe tun dir nichts. Aber wo sich zwei Ringe kreuzen, schießt das Wasser hoch: Der helle Schaum zeigt dir die Stelle. Der letzte allein schickt eine Welle mit einer Lücke oder springt dich an.",
+    damselfly:
+      "Sie weicht deinem Kern blitzschnell aus. Aber jeder Kern kostet sie einen von zwei Atemzügen: die blauen Lichter auf ihrem Rücken. Sind beide aus, hängt sie keuchend in der Luft, und jeder Treffer zählt doppelt. Zwei von ihnen zeichnen ein Rad in die Luft, dann schießen sie links und rechts davon herab: Zwischen ihren Bahnen bist du sicher.",
+    mayfly:
+      "Sie lebt einen Abend lang, und sie tanzt. Dein erster Treffer nimmt ihr nur die Haut: Die leere Hülle sinkt langsam und fängt deine Kerne ab. Schieß daran vorbei oder zerreiß sie. Stellt eine Eintagsfliege über dir die Flügel auf, stürzt sie auf die Markierung. Die letzten winden sich zu einer Lichtkugel zusammen.",
     hornet:
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Lebenspunkte.",
     weaver:

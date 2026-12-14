@@ -152,6 +152,12 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "whirligig-dive": "whirligigDive",
   "strider-tap": "striderTap",
   spout: "spout",
+  // The dancers of the pond. Until they have their own sounds, they play sounds that fit.
+  "damselfly-dodge": "chaferDrop",
+  "mayfly-moult": "hitPaper",
+  "skin-tear": "driftLeafTorn",
+  "mayfly-gather": "dragonflyUnfold",
+  "mayfly-ring": "whirligigThrow",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
   // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
   "pan-rattle": "panRattle",
@@ -344,6 +350,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   waterscorpion: "shell",
   whirligig: "shell",
   strider: "spider",
+  damselfly: "wasp",
+  mayfly: "mosquito",
   bottle: "shell",
   chaser: "wasp",
   mosquito: "mosquito",
@@ -419,6 +427,9 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   // The swimmers of the pond.
   whirligig: "deathWhirligig",
   strider: "deathStrider",
+  // The dancers of the pond.
+  damselfly: "deathHoverfly",
+  mayfly: "deathFruitfly",
   // The guests of the picnic.
   hoverfly: "deathHoverfly",
   housefly: "deathHousefly",
