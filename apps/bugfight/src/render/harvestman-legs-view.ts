@@ -13,6 +13,7 @@ import { HARVESTMAN } from "../content/harvestman.ts";
 import { LEG, LEG_CREAM, LEG_DARK } from "../models/harvestman.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
 import { clamp, smooth } from "../sim/curves.ts";
+import type { Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { isHarvestmanCalm } from "../sim/harvestman.ts";
@@ -138,6 +139,29 @@ function changing(count: number, size: number): BufferAttribute {
   return attribute;
 }
 
+/** The direction of a bone in the picture. */
+function directionOf(joints: readonly Joint[], bone: number): Point | null {
+  const a = joints[bone];
+  const b = joints[bone + 1];
+  if (a === undefined || b === undefined) return null;
+  const [from, to] = [inPicture(a), inPicture(b)];
+  const long = Math.max(Math.hypot(to.x - from.x, to.y - from.y), 1e-3);
+  return { x: (to.x - from.x) / long, y: (to.y - from.y) / long };
+}
+
+/**
+ * The direction of a leg on this bone. `next`: at its joint with the bone before (-1) or after it (1), the middle of both
+ * directions.
+ */
+function directionAt(joints: readonly Joint[], bone: number, next: -1 | 0 | 1): Point {
+  const own = directionOf(joints, bone) ?? { x: 1, y: 0 };
+  const other = directionOf(joints, bone + next) ?? own;
+  const sum = { x: own.x + other.x, y: own.y + other.y };
+  const long = Math.hypot(sum.x, sum.y);
+  // A leg that folds back on itself has no middle direction.
+  return long < 0.5 ? own : { x: sum.x / long, y: sum.y / long };
+}
+
 /** The shape of all legs. */
 function createShape() {
   const geometry = new BufferGeometry();
@@ -252,22 +276,30 @@ export function createHarvestmanLegsView(): HarvestmanLegsView {
     const to = mixJoint(a, b, piece.to);
     const start = inPicture(from);
     const end = inPicture(to);
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const long = Math.max(Math.hypot(dx, dy), 1e-3);
     const tint = colorOf(piece, leg);
     const ends = [
-      { at: start, z: depthOf(from.h), thick: piece.thickFrom },
-      { at: end, z: depthOf(to.h), thick: piece.thickTo },
+      {
+        at: start,
+        z: depthOf(from.h),
+        thick: piece.thickFrom,
+        // At a joint, the ends of both bones have the same direction: no gap shows at a bent knee.
+        way: directionAt(leg.joints, piece.joint, piece.from === 0 ? -1 : 0),
+      },
+      {
+        at: end,
+        z: depthOf(to.h),
+        thick: piece.thickTo,
+        way: directionAt(leg.joints, piece.joint, piece.to === 1 ? 1 : 0),
+      },
     ];
-    ends.forEach(({ at, z, thick }, ring) => {
+    ends.forEach(({ at, z, thick, way }, ring) => {
       // A leg that lies low is a little thicker: the player sees the bar that hurts.
       const wide =
         thick * at.size * leg.thick * (1 + (piece.foot === true || leg.lying ? 0.6 * leg.low : 0));
       RING.forEach(({ across, up }, side) => {
         const point = slot + ring * SIDES + side;
-        const x = (-dy / long) * across;
-        const y = (dx / long) * across;
+        const x = -way.y * across;
+        const y = way.x * across;
         shape.places.setXYZ(point, at.x + x * wide, at.y + y * wide, z + up * wide);
         shape.normals.setXYZ(point, x, y, up);
         shape.colors.setXYZ(point, tint.r, tint.g, tint.b);

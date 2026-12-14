@@ -398,8 +398,7 @@ const BOSS_MUSIC = {
   antqueen: "musicBossQueen",
   giantcutter: "musicBossCutter",
   centipede: "musicBossCentipede",
-  // Borrowed: `musicBossHarvestman` takes this place.
-  harvestman: "musicAntnestAlarm",
+  harvestman: "musicBossHarvestman",
   stagbeetle: "musicBossStag",
 } as const satisfies Record<BossChoice, SoundName>;
 
