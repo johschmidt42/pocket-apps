@@ -395,7 +395,7 @@ function fliersOf(): Fliers {
 /** The warm light of the pantry: a little weaker than the day, and soft from all sides. */
 const LIGHTS: SceneLights = {
   beams: [
-    { color: "#fff2dc", strength: 2, from: [-0.6, 0.8, 1] },
+    { color: "#fff2dc", strength: 1.88, from: [-0.6, 0.8, 1] },
     { color: "#ffc98c", strength: 0.45, from: [0.5, -0.4, 0.6] },
   ],
   around: { color: "#f2e4d2", strength: 0.85 },

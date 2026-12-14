@@ -327,7 +327,7 @@ function paintAnchor(context: Context): void {
 /** The light of the well: cold from above, and a breath of blue green from the gap under the figures. */
 const LIGHTS: SceneLights = {
   beams: [
-    { color: "#dde6ff", strength: 2.15, from: [-0.5, 0.8, 1] },
+    { color: "#dde6ff", strength: 2.05, from: [-0.5, 0.8, 1] },
     { color: "#58b4c4", strength: 0.65, from: [0, -0.7, 0.4] },
   ],
   around: { color: "#cbd8ec", strength: 0.8 },

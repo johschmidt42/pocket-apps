@@ -367,7 +367,7 @@ function workersOf(): Workers {
 /** The daylight from the door behind the figures, and the gray light of the stone around them. */
 const LIGHTS: SceneLights = {
   beams: [
-    { color: "#eaf2ff", strength: 2.1, from: [-0.6, 0.8, 1] },
+    { color: "#eaf2ff", strength: 1.88, from: [-0.6, 0.8, 1] },
     { color: "#cfe2ff", strength: 0.5, from: [-0.2, -1, 0.2] },
   ],
   around: { color: "#e2e4ea", strength: 0.85 },

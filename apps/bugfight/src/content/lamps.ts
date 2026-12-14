@@ -54,7 +54,7 @@ export const LAMPS = {
 } as const;
 
 /** Two lamps at the sides and one far up: the middle of the arena is free for the boss, and the cover of the well too. */
-const ARENA = [
+export const ARENA_LAMPS = [
   { x: -470, y: 60 },
   { x: 470, y: 60 },
   { x: 0, y: 368 },
@@ -69,7 +69,7 @@ export const CELLAR_LAMPS: Record<CellarForm, LampPlan> = {
   boiler: { kind: "stove", dark: 0.46, places: null },
   drain: { kind: "ship", dark: 0.48, places: null },
   vault: { kind: "candle", dark: 0.54, places: null },
-  well: { kind: "brazier", dark: 0.44, places: ARENA },
+  well: { kind: "brazier", dark: 0.44, places: ARENA_LAMPS },
 };
 
 /** A wave in this form of a place: the cellar gives it its lamps, unless the wave brings its own ones. */
@@ -85,5 +85,5 @@ export function withLamps<T extends { lamps?: LampPlan }>(
 
 /** The lamps of a form in the fight with a boss: they stand in the arena. */
 export function arenaLamps(plan: LampPlan): LampPlan {
-  return plan.places === null ? { ...plan, places: ARENA } : plan;
+  return plan.places === null ? { ...plan, places: ARENA_LAMPS } : plan;
 }

@@ -17,6 +17,8 @@ import {
   paintStain,
   paintTap,
 } from "./cellar-wine-things.ts";
+import { cosmeticRandom } from "./cosmetic-random.ts";
+import { FOOD_FLY_PLAN, stopFliers, type Fliers } from "./fliers.ts";
 import { FORM_TILE, thingsSheet } from "./forest-kit.ts";
 import type { SceneLights } from "./lights.ts";
 import {
@@ -278,6 +280,26 @@ function paintNear(random: Random): Painting {
   });
 }
 
+/** Some small flies at the bowls under the taps. */
+function fliersOf(): Fliers {
+  const routes: Point[][] = [
+    [
+      { x: 300, y: 270 },
+      { x: 380, y: 420 },
+      { x: 290, y: 520 },
+    ],
+    [
+      { x: 1300, y: 2010 },
+      { x: 1180, y: 2140 },
+      { x: 1310, y: 2230 },
+    ],
+  ];
+  return {
+    ...{ speed: CELLAR_SPEED, tile: FORM_TILE, light: { kind: "sun" }, lift: 0.1 },
+    fliers: stopFliers(cosmeticRandom(9321), "house-fly", FOOD_FLY_PLAN, routes),
+  };
+}
+
 /** The light of the wine cellar: low and warm, from some candles far behind. */
 const LIGHTS: SceneLights = {
   beams: [
@@ -292,7 +314,7 @@ export const WINE_ART: SceneArt = {
   ground: { paint: paintFloor, speed: CELLAR_SPEED },
   plants: { paint: paintThings, speed: CELLAR_SPEED },
   workers: null,
-  fliers: null,
+  fliers: fliersOf,
   near: paintNear,
   blur: (random) =>
     paintAir(

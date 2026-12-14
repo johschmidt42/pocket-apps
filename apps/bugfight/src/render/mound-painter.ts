@@ -1,5 +1,16 @@
 import { SPOTS } from "../sim/lesson.ts";
 import {
+  barrelEdge,
+  BENCH,
+  paintBarrelFoot,
+  paintBarrelHead,
+  paintBarrelSide,
+  paintBench,
+  paintCorks,
+  paintHangingLamp,
+  paintToolCan,
+} from "./barrel-stand-painter.ts";
+import {
   basketEdge,
   paintBasketLid,
   paintBasketNapkin,
@@ -8,6 +19,7 @@ import {
   paintJarLid,
   paintSugar,
 } from "./basket-stand-painter.ts";
+import { paintCandleStump } from "./cellar-form-kit.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { paintCrumbs } from "./hall-painter.ts";
 import { fill, glow, stroke, traceBlob, traceLine, traceOval } from "./paint-canvas.ts";
@@ -81,8 +93,11 @@ export const CAP = {
  * - "raft": on the pond (chapter 4), a raft of sticks and birch bark, tied with grass (`raft-stand-painter.ts`). It has no
  *   mound under it: it floats on lily pads, and the surface of the water is nearly as high as its top. Her workshop is
  *   the empty shell of a pond snail. Half a mussel with small parts, a coil of rope, a paddle and a lantern are on it.
+ * - "barrel": in the vaulted cellar (chapter 5), the head of a large wine barrel (`barrel-stand-painter.ts`) between crates and
+ *   small barrels. It has no entrance: the bench of the mechanic stands open on it, under a hanging lamp. A can with tools,
+ *   a candle and some corks are on it.
  */
-export type MoundKind = "tunnels" | "brood" | "stump" | "basket" | "raft";
+export type MoundKind = "tunnels" | "brood" | "stump" | "basket" | "raft" | "barrel";
 
 /** The color over the pictures of each kind: the brood chambers have a warm, red light. */
 const TINT: Record<MoundKind, string | null> = {
@@ -91,6 +106,7 @@ const TINT: Record<MoundKind, string | null> = {
   stump: null,
   basket: null,
   raft: null,
+  barrel: null,
 };
 
 /** The entrance of her workshop into the mound, behind her: a dark hole with a warm light in it. */
@@ -122,6 +138,8 @@ export const WARMTHS: Record<MoundKind, typeof WARMTH> = {
   stump: WARMTH,
   basket: WARMTH,
   raft: WARMTH,
+  // From the hanging lamp: it is higher, and it reaches farther in the dark cellar.
+  barrel: { ...WARMTH, y: 64 * MOUND_SCALE, height: 110, strength: 8, reach: 380 },
 };
 
 /** The lantern of the tunnels: a glass bead with a glowworm in it. */
@@ -131,6 +149,9 @@ const BASKET_LANTERN = { x: 92, y: 98, radius: 12 };
 
 /** The same lantern on the raft: behind the shell. */
 const RAFT_LANTERN = { x: 92, y: 118, radius: 12 };
+
+/** The hanging lamp over the bench on the barrel. */
+const HANGING_LAMP = { x: 104, y: 70, radius: 27 };
 
 /** The glowing mushrooms of the brood chambers: small caps that glow pale green. */
 const MUSHROOMS = { x: -48, y: 96 };
@@ -145,6 +166,7 @@ export const GLOWS: Record<MoundKind, { x: number; y: number; color: string }> =
   stump: { x: LANTERN.x, y: LANTERN.y, color: "#ffd27a" },
   basket: { x: BASKET_LANTERN.x, y: BASKET_LANTERN.y, color: "#ffd27a" },
   raft: { x: RAFT_LANTERN.x, y: RAFT_LANTERN.y, color: "#ffd27a" },
+  barrel: { x: HANGING_LAMP.x, y: HANGING_LAMP.y, color: "#ffd27a" },
 };
 
 /** The sign of the workshop: a 3D model (`mound-view.ts`), stuck in a heap of earth at this place on each kind. */
@@ -154,6 +176,7 @@ export const MOUND_SIGNS: Record<MoundKind, { x: number; y: number }> = {
   stump: { x: 58, y: 108 },
   basket: { x: -44, y: 102 },
   raft: { x: -30, y: 108 },
+  barrel: { x: -44, y: 102 },
 };
 const THIMBLE = { x: 96, y: -92 };
 const PINS = [
@@ -177,6 +200,11 @@ const SHELL = { x: 66, y: 16, turn: 0.3, length: 122, high: 43 };
 const MUSSEL = { x: 122, y: -84, turn: -0.5 };
 const ROPE = { x: 46, y: -128 };
 const PADDLE = { x: -66, y: -134, turn: 0.12 };
+/** The things on the barrel: the bench (its middle and its direction), and the rest. */
+const BENCH_PLACE = { x: 88, y: 34, turn: 0.12 };
+const TOOL_CAN = { x: 128, y: -62 };
+const CORKS = { x: 62, y: -118 };
+const CANDLE = { x: -104, y: 58, size: 11 };
 const MATCH = { from: { x: -6, y: -128 }, to: { x: 62, y: -110 } };
 
 /**
@@ -229,6 +257,18 @@ export const THINGS_ON_TOP: Record<MoundKind, { x: number; y: number; radius: nu
     { ...PADDLE, radius: 54 },
     { ...MOUND_SIGNS.raft, radius: 36 },
   ],
+  barrel: [
+    HANGING_LAMP,
+    ...[-1, 1].map((side) => ({
+      x: BENCH_PLACE.x + side * Math.cos(BENCH_PLACE.turn) * (BENCH.long - BENCH.high),
+      y: BENCH_PLACE.y + side * Math.sin(BENCH_PLACE.turn) * (BENCH.long - BENCH.high),
+      radius: BENCH.high * 1.1,
+    })),
+    { ...TOOL_CAN, radius: 28 },
+    { ...CORKS, radius: 32 },
+    { x: CANDLE.x, y: CANDLE.y, radius: CANDLE.size * 2 },
+    { ...MOUND_SIGNS.barrel, radius: 36 },
+  ],
 };
 
 const FULL = 2 * Math.PI;
@@ -259,6 +299,8 @@ export function edgeOf(angle: number, kind: MoundKind): number {
       return basketEdge(-angle);
     case "raft":
       return raftEdge(-angle, MOUND.radius);
+    case "barrel":
+      return barrelEdge(-angle);
   }
 }
 
@@ -272,6 +314,7 @@ export function lumpOf(angle: number, height: number, kind: MoundKind): number {
     case "tunnels":
     case "basket":
     case "raft":
+    case "barrel":
       return 0;
     case "brood":
       return (
@@ -307,6 +350,10 @@ export function paintTop(context: CanvasRenderingContext2D, kind: MoundKind): vo
   }
   if (kind === "raft") {
     paintRaftTop(context);
+    return;
+  }
+  if (kind === "barrel") {
+    paintBarrelTop(context);
     return;
   }
   const random = cosmeticRandom(9157);
@@ -406,6 +453,28 @@ function paintRaftTop(context: CanvasRenderingContext2D): void {
   paintCap(context, onTop(CAP));
 }
 
+/** Paints the top of the barrel: its head, the bench of the mechanic under the hanging lamp, and the things on it. */
+function paintBarrelTop(context: CanvasRenderingContext2D): void {
+  const random = cosmeticRandom(9192);
+  paintBarrelHead(context, random, MOUND.radius, TOP_REACH);
+  at(context, onTop(CORKS), 0, () => {
+    paintCorks(context, random);
+  });
+  at(context, onTop(TOOL_CAN), 0, () => {
+    paintToolCan(context);
+  });
+  at(context, onTop(CANDLE), 0, () => {
+    paintCandleStump(context, random, CANDLE.size);
+  });
+  at(context, onTop(BENCH_PLACE), -BENCH_PLACE.turn, () => {
+    paintBench(context, random);
+  });
+  at(context, onTop(HANGING_LAMP), 0, () => {
+    paintHangingLamp(context, HANGING_LAMP.radius);
+  });
+  paintCap(context, onTop(CAP));
+}
+
 /** Paints the earth of the slopes, for the whole way around the mound (x) from its foot (bottom) to its top (top). */
 export function paintSlope(
   context: CanvasRenderingContext2D,
@@ -419,6 +488,10 @@ export function paintSlope(
   }
   if (kind === "basket") {
     paintBasketSide(context, width, height);
+    return;
+  }
+  if (kind === "barrel") {
+    paintBarrelSide(context, width, height);
     return;
   }
   const random = cosmeticRandom(9158);
@@ -487,6 +560,10 @@ export function paintFoot(context: CanvasRenderingContext2D, kind: MoundKind): v
   context.filter = "none";
   if (kind === "basket") {
     paintBasketNapkin(context, MOUND.foot);
+    return;
+  }
+  if (kind === "barrel") {
+    paintBarrelFoot(context, MOUND.foot);
     return;
   }
   if (kind === "stump") paintStumpRoots(context, MOUND.foot);

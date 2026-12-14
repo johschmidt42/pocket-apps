@@ -434,7 +434,7 @@ function paintNear(random: Random): Painting {
 /** The light of the boiler room: hot from the fire in the floor, and a pale light from above. */
 const LIGHTS: SceneLights = {
   beams: [
-    { color: "#ffe2cc", strength: 2, from: [-0.6, 0.8, 1] },
+    { color: "#ffe2cc", strength: 1.72, from: [-0.6, 0.8, 1] },
     { color: "#ff8a4c", strength: 0.7, from: [0.3, -0.8, 0.5] },
   ],
   around: { color: "#ecd2c4", strength: 0.78 },
