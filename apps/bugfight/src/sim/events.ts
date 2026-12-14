@@ -407,6 +407,19 @@ export type SimEvent =
    */
   | { type: "water-splash"; x: number; y: number; size: number }
   | { type: "water-ring"; x: number; y: number; size: number }
+  /** A diving beetle is under Seven, and its bubbles rise: it leaps soon. */
+  | { type: "beetle-bubbles"; x: number; y: number }
+  /** A diving beetle shoots up out of the water. */
+  | { type: "beetle-leap"; x: number; y: number }
+  /** A diving beetle came up tail first and gasps for air: the weak moment. */
+  | { type: "beetle-gasp"; x: number; y: number }
+  /** Seven hit a water scorpion that slept as a leaf: it takes more damage and wakes up. */
+  | { type: "scorpion-found"; x: number; y: number }
+  /** A water scorpion lifts its front legs: their joints click. Then it strikes. */
+  | { type: "scorpion-raise"; x: number; y: number }
+  | { type: "scorpion-strike"; x: number; y: number }
+  /** A shot tore a dead leaf on the pond: it goes down. */
+  | { type: "drift-leaf-torn"; x: number; y: number }
   /** The pan of the popcorn rattles: a round of kernels comes. */
   | { type: "pan-rattle"; x: number; y: number }
   /** A kernel jumps out of the pan. */

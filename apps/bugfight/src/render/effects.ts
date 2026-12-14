@@ -28,6 +28,7 @@ import { WATER_DROPS } from "./water-view.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
 import { createGuestTrails, guestEffects, isGuestEvent } from "./guest-effects.ts";
+import { ambushEffects, isAmbushEvent } from "./ambush-effects.ts";
 import { EGG_SPLAT, flyEffects, GREEN_SPLASH, isFlyEvent } from "./fly-effects.ts";
 import { EGG_CLUSTER } from "../content/flies.ts";
 import { GREENBOTTLE_POP_SECONDS } from "../models/greenbottle.ts";
@@ -1074,6 +1075,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isStagEvent(event)) {
           trauma = Math.max(trauma, stagEffects(event, particles));
+          continue;
+        }
+        if (isAmbushEvent(event)) {
+          trauma = Math.max(trauma, ambushEffects(event, particles));
           continue;
         }
         if (isFlyEvent(event)) {
