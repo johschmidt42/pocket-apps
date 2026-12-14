@@ -56,6 +56,7 @@ import { step } from "../sim/step.ts";
 import { runUntil } from "../sim/testing.ts";
 import { paceToward } from "./background.ts";
 import { cellAt } from "../sim/webs.ts";
+import { PICNIC_ARTS } from "./picnic-forms.ts";
 import { LAYER } from "./stage.ts";
 import { PART_PLACES } from "./tree-painter.ts";
 import { webglViewFactory, type View } from "./view.ts";
@@ -328,6 +329,27 @@ describe("the picture of the game", () => {
     // A new game starts at full speed.
     view.reset();
     view.update(fight, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    view.dispose();
+  });
+
+  it("ends the flight to a boss with the cake or the grill of the picnic in the middle, at each time", () => {
+    const { view, scene } = createView();
+    view.setScene("picnic", "cake");
+    const [ground] = sceneLayers(scene);
+    const fight = () => createState(1, BOSS_WAVES.seedcracker);
+    /** The place of the floor in the middle of the field (y in its tile of 3200). */
+    const middle = () => (3200 + 3200 - FIELD.height / 2 - movedDown(ground!)) % 3200;
+    // The player looks at the map for some time: the floor flies on behind it.
+    show(view, fight(), 7);
+    const first = fight();
+    live(view, first, ARRIVAL.seconds + 1);
+    expect(Math.abs(middle() - PICNIC_ARTS.cake.arena!)).toBeLessThan(30);
+    // After a death, the fight goes on in the same place: the floor does not jump.
+    view.reset();
+    const again = fight();
+    again.round.again = true;
+    live(view, again, 1);
+    expect(Math.abs(middle() - PICNIC_ARTS.cake.arena!)).toBeLessThan(60);
     view.dispose();
   });
 

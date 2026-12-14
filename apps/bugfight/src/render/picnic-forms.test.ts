@@ -30,7 +30,17 @@ function fakeContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
       "beginPath",
       "closePath",
     ],
-    ...["moveTo", "lineTo", "quadraticCurveTo", "bezierCurveTo", "arc", "arcTo", "ellipse", "rect", "clip"],
+    ...[
+      "moveTo",
+      "lineTo",
+      "quadraticCurveTo",
+      "bezierCurveTo",
+      "arc",
+      "arcTo",
+      "ellipse",
+      "rect",
+      "clip",
+    ],
     ...["fill", "stroke", "fillRect", "clearRect", "drawImage", "roundRect", "setLineDash"],
   ]) {
     context[name] = nothing;

@@ -49,6 +49,11 @@ export type SceneArt = {
    * them.
    */
   sparks?: Sparks;
+  /**
+   * Optional. The place on the floor that is in the middle of the field in the fight with a boss (y in the tile of the
+   * ground): the cake, the grill. Without it, the fight is wherever the flight ends.
+   */
+  arena?: number;
 };
 
 /**

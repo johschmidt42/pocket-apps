@@ -25,6 +25,7 @@ import { LAYER } from "./stage.ts";
 import { createFliersView } from "./fliers-view.ts";
 import { createSparksView } from "./sparks-view.ts";
 import { createWorkersView } from "./workers-view.ts";
+import { wrap } from "./workers.ts";
 import { HAZE_OF, TO_LINEAR } from "./glsl.ts";
 
 /**
@@ -48,6 +49,11 @@ export type Background = {
    * slowly.
    */
   update: (seconds: number, pace: number) => void;
+  /**
+   * Puts the floor so that the arena of the scene (`SceneArt.arena`) is in the middle of the field after `way` more
+   * field units. A scene with no arena does not change.
+   */
+  aim: (way: number) => void;
   dispose: () => void;
 };
 
@@ -157,7 +163,7 @@ function layersOf(art: SceneArt): LayerArt[] {
   ];
 }
 
-type Layer = { mesh: Mesh; move: (time: number) => void; dispose: () => void };
+type Layer = { mesh: Mesh; tile: number; move: (time: number) => void; dispose: () => void };
 
 function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometry): Layer {
   const texture = new CanvasTexture(painting.canvas);
@@ -187,6 +193,7 @@ function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometr
   mesh.position.z = look.z;
   return {
     mesh,
+    tile: painting.tile,
     move(time) {
       // Only the part after the point: the number stays small, also after hours. Thus the picture never jumps.
       scroll.y = ((time * look.speed) / painting.tile) % 1;
@@ -304,6 +311,11 @@ export function createBackground(
         if (dot.y < bottom) dot.y += FIELD.height + 80;
       }
       placeDust();
+    },
+    aim(way) {
+      const tile = layers[0]?.tile;
+      if (art.arena === undefined || tile === undefined) return;
+      travel = wrap(tile - FIELD.height / 2 - way - art.arena, tile) / art.ground.speed;
     },
     dispose() {
       for (const layer of layers) layer.dispose();

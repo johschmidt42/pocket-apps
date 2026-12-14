@@ -320,6 +320,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
    * (0 after the arrival). Null outside such a place.
    */
   let arrived: number | null = null;
+  /** True from the start of a new game until its first tick. */
+  let fresh = true;
   /** The way of the ground since the end of the last boss fight: the things of the arena lie on it and go with it. */
   let left = 0;
   const lights = createLights(background.lights);
@@ -394,6 +396,10 @@ function createView(container: HTMLElement, scene: SceneName): View {
         const here = inArena(state);
         const ahead = here ? arrivalOf(state) : 0;
         const arriving = here && (ahead > 0 || arrived !== null);
+        // A new fight with a boss: its arena lies on the large thing of the floor (the cake, the grill). In the flight of a
+        // journey, the floor does not jump.
+        if (fresh && here && !shopScene && ahead > 0) background.aim(ahead);
+        if (state.tick > 0) fresh = false;
         if (shopScene && since !== null) pace = departPace(since, background.groundSpeed);
         else if (arriving) {
           const way = arrived === null ? 0 : arrived - ahead;
@@ -413,6 +419,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
         pace = 1;
         arrived = null;
         left = 0;
+        fresh = true;
       },
       dispose: () => {
         background.dispose();

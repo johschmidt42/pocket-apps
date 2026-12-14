@@ -480,4 +480,5 @@ export const CAKE_ART: SceneArt = {
   haze: new Color(0.052, 0.05, 0.084),
   lights: LIGHTS,
   dust: 0.16,
+  arena: CAKE.y - 40,
 };

@@ -425,5 +425,6 @@ export const GRILL_ART: SceneArt = {
   haze: new Color(0.018, 0.017, 0.03),
   lights: LIGHTS,
   dust: 0.08,
+  arena: GRILL.y - 40,
   sparks: { count: 26, color: "#ff5a1c", strength: 0.75 },
 };

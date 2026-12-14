@@ -383,7 +383,8 @@ function paintBlur(random: () => number): Painting {
     };
     const size = between(random, 60, 130);
     const warm = index % 3 !== 2;
-    const color = (alpha: number) => (warm ? hsl(24, 50, 46, alpha) : hsl(214, 50, 56, alpha));
+    const color = (alpha: number) =>
+      warm ? hsl(34, 30, 50, alpha * 0.7) : hsl(214, 50, 56, alpha);
     for (const shift of wrapShifts(center.y, size, tile)) {
       fill(sheet.context, color(0.07), () => {
         traceOval(sheet.context, center, size, size, 0, shift);
