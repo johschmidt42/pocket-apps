@@ -200,6 +200,8 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
   waterscorpions: ["waterscorpions"],
   whirligigs: ["whirligigs"],
   striders: ["striders"],
+  damselflies: ["damselflies"],
+  mayflies: ["mayflies"],
   all: ["ants", "mosquitoes", "caterpillars", "earwigs", "beetles", "bombardiers"],
 };
 
@@ -322,6 +324,8 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     waterscorpions: withCount(wave.waterscorpions),
     whirligigs: withCount(wave.whirligigs),
     striders: withCount(wave.striders),
+    damselflies: withCount(wave.damselflies),
+    mayflies: withCount(wave.mayflies),
     weavers: withCount(wave.weavers),
     argiopes: withCount(wave.argiopes),
     mothers: withCount(wave.mothers),

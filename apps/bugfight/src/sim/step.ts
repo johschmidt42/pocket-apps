@@ -2,6 +2,7 @@ import { burstWithBoss } from "./boss.ts";
 import { moveLesson, sceneInput } from "./lesson.ts";
 import { nextWeapon } from "../content/weapons.ts";
 import { moveDrops, moveEnemies } from "./enemies.ts";
+import { moveSkins } from "./mayflies.ts";
 import { moveLeaves } from "./leafcutters.ts";
 import { moveShells } from "./mortars.ts";
 import type { SimEvent } from "./events.ts";
@@ -60,6 +61,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   cuckooBalls(state, events);
   moveDrops(state);
   moveLeaves(state);
+  moveSkins(state, events);
   moveShells(state, events);
   moveStink(state, events);
   weaponHits(state, events);

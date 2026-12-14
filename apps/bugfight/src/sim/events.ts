@@ -445,6 +445,16 @@ export type SimEvent =
    */
   | { type: "water-splash"; x: number; y: number; size: number }
   | { type: "water-ring"; x: number; y: number; size: number }
+  /** A damselfly steps aside from a stone: from here to `toX`, `toY`, in a flash. */
+  | { type: "damselfly-dodge"; x: number; y: number; toX: number; toY: number }
+  /** A mayfly leaps out of its skin. */
+  | { type: "mayfly-moult"; x: number; y: number }
+  /** A hit breaks the empty skin of a mayfly. */
+  | { type: "skin-tear"; x: number; y: number }
+  /** The last mayflies wind together into one ball of light. */
+  | { type: "mayfly-gather"; x: number; y: number }
+  /** The ball of light sends a ring of sparks. */
+  | { type: "mayfly-ring"; x: number; y: number }
   /** A diving beetle is under Seven, and its bubbles rise: it leaps soon. */
   | { type: "beetle-bubbles"; x: number; y: number }
   /** A diving beetle shoots up out of the water. */

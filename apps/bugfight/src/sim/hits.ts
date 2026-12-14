@@ -33,6 +33,7 @@ import { flylordStrikes } from "./flylord.ts";
 import { ringsHurt } from "./year-rings.ts";
 import { cellsHurt } from "./comb-cells.ts";
 import { catchInDrift } from "./drift-leaves.ts";
+import { burnSkins, catchInSkin } from "./mayflies.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 
@@ -62,7 +63,7 @@ export function hurt(state: GameState, enemy: Enemy, damage: number, events: Sim
     events.push({ type: "ring-catch", x: caught.x, y: caught.y });
     return false;
   }
-  if (sim.shell?.(enemy, taken, events) === true) return false;
+  if (sim.shell?.(enemy, taken, events, state) === true) return false;
   const before = enemy.hitPoints;
   enemy.hitPoints -= taken;
   sim.onHurt?.(state, enemy, before, events);
@@ -206,6 +207,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
       caught: (seed) =>
         catchSeed(state, seed, events) ||
         catchInLeaf(state, seed, events) ||
+        catchInSkin(state, seed, events) ||
         catchInDrift(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
@@ -287,7 +289,9 @@ export function fluffHits(state: GameState, events: SimEvent[]): void {
         simOf(enemy.kind).push?.(enemy, fluff, fluff.damage, events);
         return damageOf(enemy, "fluff", fluff.damage);
       },
-      caught: (fluff) => catchInDrift(state, { ...fluff, radius: DANDELION.radius }, events),
+      caught: (fluff) =>
+        catchInSkin(state, { ...fluff, radius: DANDELION.radius }, events) ||
+        catchInDrift(state, { ...fluff, radius: DANDELION.radius }, events),
     },
     events,
   );
@@ -329,6 +333,7 @@ export function beamHits(state: GameState, events: SimEvent[]): void {
   const nearLeaf = leafInBeam(state, player.x, lens.halfWidth, fromY);
   const leaf = nearLeaf !== null && nearLeaf.y < toY ? nearLeaf : null;
   if (leaf !== null) toY = leaf.y;
+  burnSkins(state, { x: player.x, fromY, toY, halfWidth: lens.halfWidth }, events);
   const web = leaf === null ? nearWeb : null;
   const enemy = web === null && leaf === null ? state.enemies[index] : undefined;
   // A mirror shell (a rose chafer) stops the beam, but the beam glances off: no focus, no burn.

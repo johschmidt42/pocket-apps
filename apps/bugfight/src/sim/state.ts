@@ -2887,6 +2887,85 @@ export type Whirl = {
   aim: number;
 };
 
+/** A damselfly: it steps aside from two stones, then it is out of breath. See `DAMSELFLY` in `content/dancers.ts`. */
+export type Damselfly = EnemyBase & {
+  kind: "damselfly";
+  /**
+   * - "waiting": out of the field, before its start. - "entering": it comes in, in jerks. - "hanging": it stands in the air.
+   * - "jerking": on its way to its next place. - "dodging": its step aside from a stone. - "winded": without breath.
+   * - "joining": on its way to the wheel. - "circling": in the wheel (the warning). - "darting": on its line through the
+   *   field. - "returning": back to its place.
+   */
+  state:
+    | "waiting"
+    | "entering"
+    | "hanging"
+    | "jerking"
+    | "dodging"
+    | "winded"
+    | "joining"
+    | "circling"
+    | "darting"
+    | "returning";
+  /** The start and the end of its way now. */
+  fromX: number;
+  fromY: number;
+  goalX: number;
+  goalY: number;
+  /** The ticks for which it hangs. */
+  lastTicks: number;
+  /** The breaths that it has left: the shines on its body. */
+  breath: number;
+  /** After a step aside, it sees no stone for this number of ticks. */
+  restTicks: number;
+  /** In the wheel: its side (the line of its dart), and the middle of the wheel. */
+  side: Side;
+  wheelX: number;
+  wheelY: number;
+  /** The wheel goes this far beside Seven: thus one of the two lines goes through his place. */
+  aside: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** A mayfly: the first hit takes only its skin. See `MAYFLY` in `content/dancers.ts`. */
+export type Mayfly = EnemyBase & {
+  kind: "mayfly";
+  /**
+   * - "waiting": under the water, before its start. - "rising": its rings show, then it comes up. - "dancing": in its
+   *   column. - "moulting": it leaps out of its skin. - "hanging": at the top with raised wings (the warning).
+   * - "falling": straight down at the mark. - "resting": on the water with open wings. - "gathering": in the ball of light.
+   */
+  state:
+    "waiting" | "rising" | "dancing" | "moulting" | "hanging" | "falling" | "resting" | "gathering";
+  /** Its column, and its place in the column from 0. */
+  column: number;
+  place: number;
+  /** Its time in the dance, in dances. After the moult, it runs faster. */
+  phase: number;
+  /** True after the moult. */
+  bright: boolean;
+  /** The middle of its column without the sway, and the place of its fall. */
+  columnX: number;
+  markX: number;
+  markY: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** The empty skin of a mayfly: it sinks and swings, and catches stones. */
+export type MayflySkin = {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  startX: number;
+  /** The ticks since the moult. */
+  age: number;
+  /** A number from 0 to 1: its own swing. */
+  look: number;
+};
+
 /** A water strider: it stands on the water and knocks. See `STRIDER` in `content/swimmers.ts`. */
 export type Strider = EnemyBase & {
   kind: "strider";
@@ -3158,6 +3237,8 @@ export type Enemy =
   | Waterscorpion
   | Whirligig
   | Strider
+  | Damselfly
+  | Mayfly
   | Weaver
   | Argiope
   | Mother
@@ -3266,6 +3347,13 @@ export type Attacks = {
     /** The place of Seven in the last tick, and his way in a tick. */
     seven: { x: number; y: number; paceX: number; paceY: number };
   };
+  /** After `ticks`, the next two damselflies fly into a wheel. */
+  damselfly: Countdown;
+  /**
+   * The mayflies: after `ticks`, the next ones fall, or the ball of light sends its next ring. The skins that sink. `ball`: the
+   * middle of the ball of light, once the last ones gather.
+   */
+  mayfly: { ticks: number; skins: MayflySkin[]; ball: Point | null; turned: number };
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
   /** After `ticks`, the next wasp spider can bite. */

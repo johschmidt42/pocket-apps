@@ -3,6 +3,7 @@ import { isReachable, simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { damageOf, hurt, targetRadiusOf, touch } from "./hits.ts";
 import { tearDriftLeaves } from "./drift-leaves.ts";
+import { blowSkins } from "./mayflies.ts";
 import { tearLeaves } from "./leafcutters.ts";
 import type { GameState } from "./state.ts";
 import { mendPlaceOf, tearCell } from "./webs.ts";
@@ -51,6 +52,7 @@ export function blastEnemies(
 export function blastThings(state: GameState, circle: BlastCircle, events: SimEvent[]): void {
   clearShots(state, circle);
   tearLeaves(state, circle, circle.radius, events);
+  blowSkins(state, circle, events);
   tearDriftLeaves(state, circle, circle.radius, events);
   for (const web of state.webs) {
     web.cells.forEach((_, cell) => {

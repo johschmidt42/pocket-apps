@@ -22,6 +22,7 @@ import type { HarlequinGroup } from "./harlequins.ts";
 import type { EggThiefGroup } from "./egg-thieves.ts";
 import type { FloodGroup } from "./flood.ts";
 import type { FruitflyGroup, GreenbottleGroup, HouseflyGroup } from "./flies.ts";
+import type { DamselflyGroup, MayflyGroup } from "./dancers.ts";
 import type { StriderGroup, WhirligigGroup } from "./swimmers.ts";
 import type { SceneName } from "./scenes.ts";
 import type { PuffballGroup } from "./puffballs.ts";
@@ -137,6 +138,9 @@ export type Wave = {
   /** The swimmers of the pond (see `content/swimmers.ts`): whirls of whirligig beetles, and water striders. */
   whirligigs?: WhirligigGroup;
   striders?: StriderGroup;
+  /** The dancers of the pond (see `content/dancers.ts`): damselflies, and the columns of the mayflies. */
+  damselflies?: DamselflyGroup;
+  mayflies?: MayflyGroup;
   weavers?: WeaverGroup;
   /** The wasp spiders: webs as the ones of the orb weavers. */
   argiopes?: WeaverGroup;
@@ -239,6 +243,8 @@ export const GROUP_OF = {
   waterscorpion: "waterscorpions",
   whirligig: "whirligigs",
   strider: "striders",
+  damselfly: "damselflies",
+  mayfly: "mayflies",
   weaver: "weavers",
   argiope: "argiopes",
   mother: "mothers",
@@ -558,6 +564,8 @@ export const ENEMY_CHOICES = [
   "waterscorpions",
   "whirligigs",
   "striders",
+  "damselflies",
+  "mayflies",
   "all",
 ] as const;
 
@@ -602,6 +610,8 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   waterscorpions: ["waterscorpion"],
   whirligigs: ["whirligig"],
   striders: ["strider"],
+  damselflies: ["damselfly"],
+  mayflies: ["mayfly"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -728,6 +738,10 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   whirligigs: { whirligigs: { count: 38, top: 175 } },
   // 5 water striders. Where their rings cross, the water shoots up.
   striders: { striders: { count: 5, top: 330 } },
+  // 6 damselflies. They step aside from a stone, but only twice. Two of them draw a wheel and dart through the field.
+  damselflies: { damselflies: { count: 6, top: 360 } },
+  // 36 mayflies in 6 columns. The first hit takes only their skin.
+  mayflies: { mayflies: { count: 36, top: 370 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its

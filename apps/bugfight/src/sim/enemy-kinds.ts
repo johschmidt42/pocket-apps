@@ -245,6 +245,24 @@ import {
 import { FRUIT_FLY } from "../content/flies.ts";
 import { STRIDER } from "../content/swimmers.ts";
 import {
+  addDamselflies,
+  damselflyDamage,
+  dartLine,
+  firstWheel,
+  moveDamselfly,
+  startWheels,
+} from "./damselflies.ts";
+import {
+  addMayflies,
+  depthOfMayfly,
+  firstMayflies,
+  isMoulting,
+  markOfMayfly,
+  moult,
+  moveMayfly,
+  moveSwarmOfMayflies,
+} from "./mayflies.ts";
+import {
   addHouseflies,
   firstHouseflyAttack,
   isCharging,
@@ -545,7 +563,8 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    */
   flimsy: number;
   /** A shell that takes a hit before the body. Returns true if it took the hit: then the body is not hurt. */
-  shell: ((enemy: EnemyOf<K>, damage: number, events: SimEvent[]) => boolean) | null;
+  shell:
+    ((enemy: EnemyOf<K>, damage: number, events: SimEvent[], state: GameState) => boolean) | null;
   /** Comes after each hit on the body, also after the last one. `before` is the hit points before the hit. */
   onHurt:
     ((state: GameState, enemy: EnemyOf<K>, before: number, events: SimEvent[]) => void) | null;
@@ -1156,6 +1175,32 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: (strider) => (strider.state === "landed" ? STRIDER.leap.reach + 50 : null),
     botIgnores: (strider) => landingOf(strider) !== null,
     botWeapon: () => "primary",
+  },
+  // The damselflies (see `damselflies.ts`): two steps aside, then they are out of breath.
+  damselfly: {
+    ...PLAIN,
+    add: addDamselflies,
+    move: moveDamselfly,
+    startAttacks: startWheels,
+    damage: (fly, _by, damage) => damselflyDamage(fly, damage),
+    inLine: dartLine,
+    botIgnores: (fly) => fly.state === "darting" || fly.state === "returning",
+    botWeapon: () => "own",
+  },
+  // The mayflies in their columns (see `mayflies.ts`). Their skins are in `state.attacks.mayfly`.
+  mayfly: {
+    ...PLAIN,
+    add: addMayflies,
+    move: moveMayfly,
+    startAttacks: moveSwarmOfMayflies,
+    hidden: isMoulting,
+    under: depthOfMayfly,
+    // The first hit takes only its skin.
+    shell: (fly, _damage, events, state) => moult(state, fly, events),
+    // On its way down, it falls straight at its mark.
+    inLine: (fly) =>
+      markOfMayfly(fly) === null ? null : { x: fly.markX, y: fly.y, aimX: 0, aimY: -1 },
+    botWeapon: () => "own",
   },
   weaver: {
     ...PLAIN,
@@ -1932,6 +1977,8 @@ export function firstAttacks(): Attacks {
     waterscorpion: firstScorpionStrike(),
     whirligig: firstWhirls(),
     strider: firstConcert(),
+    damselfly: firstWheel(),
+    mayfly: firstMayflies(),
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),
     raindrop: firstLightning(),

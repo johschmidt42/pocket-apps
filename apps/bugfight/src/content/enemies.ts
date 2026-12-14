@@ -15,6 +15,7 @@ import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "./waspqueen.ts";
 import { CENTIPEDE, CENTIPEDE_SEGMENT } from "./centipede.ts";
 import { EGG_CLUSTER, FRUIT_FLY, GREENBOTTLE, HOUSEFLY } from "./flies.ts";
 import { HARVESTMAN, HARVESTMAN_FOOT } from "./harvestman.ts";
+import { DAMSELFLY, MAYFLY } from "./dancers.ts";
 import { STRIDER, WHIRLIGIG } from "./swimmers.ts";
 import { DRAGONFLY } from "./dragonfly.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
@@ -62,6 +63,8 @@ export const ENEMY_KINDS = [
   "waterscorpion",
   "whirligig",
   "strider",
+  "damselfly",
+  "mayfly",
   "weaver",
   "argiope",
   "mother",
@@ -2806,6 +2809,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   waterscorpion: WATER_SCORPION,
   whirligig: WHIRLIGIG,
   strider: STRIDER,
+  damselfly: DAMSELFLY,
+  mayfly: MAYFLY,
   weaver: WEAVER,
   argiope: ARGIOPE,
   mother: MOTHER,
