@@ -244,9 +244,8 @@ export const SEED_SHOOTER = {
    *
    * The fork of chapter 4 (2026-12-14), each way with 3 steps: the stone splashes, and each enemy in `splash` sticks too,
    * but only for `splashSeconds`. A sticky enemy takes `more` times the damage of a stone. The same games as for the
-   * chili stone: 1489 and 1702 s with the first step, 1402 and 1543 s with the step 3, and fewer lost spots than the
-   * piercing stones (11.8 and 22.0 against 20.0 and 18.3). A stone hits a boss with the
-   * plain damage.
+   * chili stone: 1489 and 1702 s with the first step, 1402 and 1543 s with the step 3. Lost spots with the first step:
+   * 11.8 and 22.0; the piercing stones: 20.0 and 18.3. A stone hits a boss with the plain damage.
    */
   resin: {
     damage: 1.2,
@@ -262,8 +261,8 @@ export const SEED_SHOOTER = {
  * The kind of the stones of the "Kernspucker" (a prototype of the upgrades, the user's wish of 2026-12-10: a choice
  * with consequences): "plain" stones, and two forks. The first fork: "pierce" (a stone flies on through one enemy:
  * strong against columns and chains) or "split" (a stone bursts at its hit into two splinters that fly on to the
- * sides: strong against blocks and swarms). The second fork: "chili" (the enemy burns on: strong against tough enemies
- * and bosses) or "resin" (the enemy sticks and is slower for a short time: strong against divers and rammers). The
+ * sides: strong against blocks and swarms). The second fork: "chili" (the enemy burns on: strong against tough and
+ * armored enemies; a boss does not burn) or "resin" (the enemy sticks and is slower for a short time: strong against divers and rammers). The
  * player takes one of the two ways of a fork.
  */
 export const SEED_CORES = ["plain", "pierce", "split", "chili", "resin"] as const;
@@ -501,7 +500,7 @@ export const SNOWBERRIES = {
 
 /**
  * The touch-me-not ("Springkraut", from chapter 4 on). Its ripe pods burst at the lightest touch and fling their seeds
- * several meters. Seven throws one big pod. At the end of its way (or at an enemy), it opens into `pods` ripe pods, which
+ * several meters. Seven throws one big pod. At the end of its way (or at an enemy), it opens into ripe pods (`places`), which
  * stay in the field as mines. A pod bursts when an enemy touches it, or at the end of its time. Its seeds hurt all enemies
  * in a circle, destroy the enemy shots there, and touch the other pods: a chain. Its own use: Seven puts it in the way
  * before the enemies come.
@@ -526,7 +525,11 @@ export const TOUCH_ME_NOT = {
   warnSeconds: 0.9,
   /** A pod bursts when the body of an enemy comes this near to its middle. */
   touchRadius: 20,
-  /** The circle that the seeds of one pod reach, and their damage (the same in the whole circle). */
+  /**
+   * The circle that the seeds of one pod reach, and their damage (the same in the whole circle). Measured with one charge
+   * into a wave with toughness 1.4 (2026-12-14, the average kills of 30 throws; rocket, berries, pods): ants 2.7, 6.4,
+   * 6.1; army ants 1.6, 0, 5.1; wood ants 3.0, 0, 5.0; mosquitoes 2.9, 1.0, 1.8; beetles and guards 0 for all.
+   */
   blastRadius: 112,
   damage: 40,
   /** The seeds need this time to the next pod: the chain runs from pod to pod, and the player sees it. */

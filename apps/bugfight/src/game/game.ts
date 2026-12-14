@@ -559,8 +559,8 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?log`: a log of the play. It is the only option with which the game still saves (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
- * - `?special=silk` (or `rocket`, `berries`, `balsam`), `?core=pierce` (or `split`, `chili`, `resin`: `SEED_CORES`), `?barrel=double` (or
- *   `long`), `?drum=big` (or `fast`, `refill`, `finale`), `?steps=2` (the step of the ways).
+ * - `?special=silk` (or `rocket`, `berries`, `balsam`), `?core=pierce` (or `split`, `chili`, `resin`: `SEED_CORES`),
+ *   `?barrel=double` (or `long`), `?drum=big` (or `fast`, `refill`, `finale`), `?steps=2` (the step of the ways).
  * - `?talisman=amber` (or another name in `TALISMANS`): Seven wears it in the campaign.
  */
 export function readOptions(search: string): GameOptions {

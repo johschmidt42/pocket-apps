@@ -993,7 +993,7 @@ A new weapon needs:
 
 The compiler shows each missing part.
 
-The special weapons (the chestnut rocket, the silk bomb and the snowberries) have two records of their own. `SPECIAL_SIMS` in `src/sim/specials.ts` has the sim of each one: its speed at the start, its gain of speed, its radius, the end of its way and its burst. The fire, the flight and the hits of all special weapons use it. `SPECIAL_LOOKS` in `src/render/special-looks.ts` has the look of each one: its flight, its burst, its particles, the shake of the screen and the hold of the game. Each look has its own file, for example `src/render/rocket-look.ts`. The type of the event of a burst comes from the name of the weapon: `rocket-burst`, `silk-burst`, `berries-burst` (`burstTypeOf()` in `src/sim/events.ts`).
+The special weapons (the chestnut rocket, the silk bomb, the snowberries and the touch-me-not) have two records of their own. `SPECIAL_SIMS` in `src/sim/specials.ts` has the sim of each one: its speed at the start, its gain of speed, its radius, the end of its way and its burst. The fire, the flight and the hits of all special weapons use it. `SPECIAL_LOOKS` in `src/render/special-looks.ts` has the look of each one: its flight, its burst, its particles, the shake of the screen and the hold of the game. Each look has its own file, for example `src/render/rocket-look.ts`. The type of the event of a burst comes from the name of the weapon: `rocket-burst`, `silk-burst`, `berries-burst` (`burstTypeOf()` in `src/sim/events.ts`).
 
 A new special weapon needs:
 
@@ -1004,7 +1004,7 @@ A new special weapon needs:
 - Its icon and its used icon in `src/ui/weapon-icons.tsx` (`SPECIAL_ICONS`, `USED_SPECIAL_ICONS`), and its name in `specialNames` in `src/ui/texts.ts`.
 - For the campaign: its price in `SPECIAL_PRICES` and its place in the stock of the workshops (`src/content/workshop.ts`, `src/content/campaign.ts`), its thing in `WORKSHOP_ITEMS`, and its text in `itemTexts`.
 
-The compiler shows each missing part. Only the bot knows the chestnut rocket by name: it fires only rockets.
+The compiler shows each missing part. Only the bot knows the silk bomb by name: it fires each special weapon but this one.
 
 ### The choice of the primary weapon (built in version 13.0)
 
@@ -1105,6 +1105,60 @@ The workshops of chapter 3 sell a new fork, a third special weapon, two new tali
 **The data file.** The new things are only new names in lists that schema version 11 has. The third place is the number 3 in the field `places`. Thus there is no migration. An app before this version cannot read a file with a new name: it shows an error and does not change the file. The scenes, the enemies and the levels came into the file in the same way.
 
 **Logic:** `src/sim/seeds.ts` (the drums), `src/sim/specials.ts` (the berries), `src/sim/blast-circle.ts` (what each blast of Seven does in its circle), `src/sim/maple.ts` and `src/sim/nettle.ts`. Pictures: `src/render/berries-look.ts`, `src/render/talismans-view.ts`, `src/render/refills-view.ts` and `src/render/finale-view.ts`. The new events play existing sounds (`src/audio/event-sounds.ts`). To test a drum, use `?campaign=<level>&drum=refill&steps=3`.
+
+### The things of the workshops of chapter 4 (2026-12-14)
+
+The workshops of chapter 4 sell a second fork of the stones, one more step of the strength and of the magazine, a fourth special weapon and three new talismans. `STOCK_OF_CHAPTER_4` in `src/content/campaign.ts` has the steps that they sell. The workshops do not sell the piercing and the splitting stones any more.
+
+**The second fork of the stones** (`COATING_FORK`). Seven dips his stones into something: chili oil or the resin of a pine. The stones have two forks now, but the weapon still has three parts with one way each. The new way replaces the piercing or the splitting stones. They stay in the gear with all their steps, and the player changes back on the map for free.
+
+- **The fork counts as passed when the player owns one of its ways** (`passed()` in `src/content/forks.ts`), not when he uses one. Thus a player who went back to his piercing stones does not see the fork again, also after a reload.
+- **The chili stone** does 120 % of the damage and sets the enemy on fire. The fire does 150 %, 165 % or 180 % of the stone in 1.5 seconds (step 1, 2 or 3). From the step 2 on, the fire of a dead enemy jumps to the nearest enemies in 210 units: to one enemy, with the step 3 to two. A fire that jumped can jump again. It is the better one against armor and tough enemies: beetles, guards and hornets.
+- **The resin stone** does 120 % of the damage, and the enemy sticks for 1.5 seconds: it moves and attacks with 35 % of its speed. The resin splashes on the enemies in 95, 115 or 135 units. They stick for 0.9 second. A sticky enemy takes 130 %, 145 % or 160 % of the damage of a stone. It is the better one against divers and crowds: greenbottles, guards and chafers.
+- **A boss** does not burn and does not stick (the user's wish). A chili or a resin stone hits it with the plain damage.
+- **The balance.** The player has three steps of his first way, and starts the new way at the step 1. With the first numbers (chili: 80 % damage and a fire of 100 %; resin: 100 % damage, and 120 % on an enemy that sticks), its first step was up to 13 % slower. Now the chili stone is 7 % to 8 % slower and loses about as many spots, and the resin stone is as fast with the double barrel. With the step 2, the chili stone is faster than the piercing stones. With the step 3, it is the fastest of all. The bot played the seven levels with waves of chapter 3 with the toughness 1.4 and the fire power 5 (4 games of each level). The table has the sum of the seconds, and the sum of the lost spots:
+
+| Stones            | Double barrel | Long barrel |
+| ----------------- | ------------- | ----------- |
+| Piercing, step 3  | 1513 / 20.0   | 1585 / 18.3 |
+| Splitting, step 3 | 1345 / 10.3   | 1361 / 12.0 |
+| Chili, step 1     | 1616 / 14.8   | 1711 / 22.0 |
+| Chili, step 3     | 1243 / 10.3   | 1346 / 14.3 |
+| Resin, step 1     | 1489 / 11.8   | 1702 / 22.0 |
+| Resin, step 3     | 1402 / 11.0   | 1543 / 14.5 |
+
+**The steps of the upgrades.** The step 5 of the strength costs 500 pollen, the step 4 of the magazine costs 450.
+
+**The touch-me-not** ("Springkraut", 120 pollen). The ripe pods of this plant burst at the lightest touch and fling their seeds several meters.
+
+- One charge throws a big pod 330 units forward. It opens into 5 ripe pods that hang in the field in a bow, 380 units wide. They stay for 7 seconds. In the last 0.9 second, they tremble.
+- A pod bursts when an enemy touches it. Its seeds do 40 damage in a circle of 112 units, destroy the enemy shots there, and set off the next pods after 0.11 second. Thus a chain runs through the row.
+- Its own use: the player throws it before the enemies come, into the way of a dive or a flyby. The other special weapons work at once.
+- **The balance.** The average kills of one charge with no shot of Seven (30 throws, toughness 1.4):
+
+| Enemies         | Rocket | Snowberries | Touch-me-not |
+| --------------- | ------ | ----------- | ------------ |
+| A block of ants | 2.7    | 6.4         | 6.1          |
+| Army ants       | 1.6    | 0           | 5.1          |
+| Wood ants       | 3.0    | 0           | 5.0          |
+| Mosquitoes      | 2.9    | 1.0         | 1.8          |
+| Kamikaze ants   | 2.6    | 0.8         | 3.8          |
+| Fruit flies     | 14.4   | 16.4        | 33.8         |
+
+In whole levels, the bot is as fast with the pods (1406 seconds) as with the berries (1400) and a little faster than with the rocket (1446). It loses more spots with the pods (16.8) than with the berries (9.8): the pods do not help at once when an enemy is already near Seven.
+
+**The three new talismans:**
+
+- **The lotus leaf** (180 pollen). Nothing sticks to a lotus leaf. Each 20 seconds, one shot rolls off Seven as a pearl of water. Nothing hurts him for the next 0.4 second, so that a close volley rolls off completely. The leaf does not help against bodies and bursts. A pearl on the leaf shows that it is ready. The leaf takes the shot before the acorn cap does.
+- **The river pearl** (180 pollen). Each 8th shot is a shining pearl with 2.5 times the damage. That is 19 % more damage at all times. The beetle horn gives 40 % more, but only with at most 2 spots left.
+- **The air bell** (140 pollen) is the diving bell of a water spider. After a hit, a bubble protects Seven for two times the usual time. Then it bursts and destroys the enemy shots in 260 units.
+- The bot played the same levels with the toughness 1.1 (5 games of each level). Without a talisman, it loses 10.0 spots in 1388 seconds. With the lotus leaf: 6.2 spots. With the acorn cap: 4.8 spots. With the pearl: 1282 seconds. With the air bell: 9.8 spots; the bot gets few hits, and the bell helps a player who gets many.
+
+**The gear** has a place for four kinds of stones, four special weapons and all twelve talismans. The stones share one row with the words "Only one at a time" ("Nur eins zur gleichen Zeit"). The places are in `src/render/bench-places.ts`.
+
+**The data file.** The new things are only new names in lists of schema version 11. Thus there is no migration.
+
+**Logic:** `src/sim/core-effects.ts` (the fire and the resin), `src/sim/pods.ts`, `src/sim/lotus.ts`, `src/sim/airbell.ts` and `src/sim/seeds.ts` (the pearls). Pictures: `src/render/balsam-look.ts`, `src/render/pods-view.ts`, `src/render/resin-view.ts`, `src/render/talismans-view.ts` and `src/render/shop-effects.ts`. The new events play existing sounds. To test a way, use `?campaign=<level>&core=chili&steps=3`. To test the pods, add `&special=balsam`.
 
 ## 9. Enemies and waves
 

@@ -92,8 +92,8 @@ function weaponFor(target: Enemy | undefined, own: WeaponName, primary: WeaponNa
  * a beetle, from a caterpillar that swells, from the line of an earwig and from the stink clouds. It gets away from the
  * wasps (see `bot-wasps.ts`) and from the bite of an orb weaver. It changes the weapon for some kinds of enemies (see
  * `weaponFor()`). While an orb weaver lives, it is the target: the bot shoots a hole into the web under it.
- * With `rockets`, it fires its special weapon (a chestnut rocket, a handful of snowberries, or the pods of the touch-me-not) at a close group of enemies. Without it, it never uses the special
- * weapon: the play tests of each wave stay the same.
+ * With `rockets`, it fires its special weapon at a close group of enemies: a chestnut rocket, a handful of snowberries or
+ * the pods of the touch-me-not. Without it, it never uses the special weapon: the play tests of each wave stay the same.
  */
 export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
   state: GameState,
