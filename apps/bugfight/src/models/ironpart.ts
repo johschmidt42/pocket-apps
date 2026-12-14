@@ -67,7 +67,7 @@ export const ironPart: Figure = {
     { name: "shellfront", label: "Alte Schale vorn", seconds: null },
     { name: "shellback", label: "Alte Schale hinten", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.15 },
-    { name: "death", label: "Tod", seconds: 0.12 },
+    { name: "death", label: "Tod", seconds: 0.5 },
   ],
   pose,
 };

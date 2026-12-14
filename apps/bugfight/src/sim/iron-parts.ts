@@ -95,8 +95,9 @@ export function moveIronPart(state: GameState, part: IronPart): void {
   part.spin += 2 * Math.PI * BOSS.discs.spin * TICK_SECONDS * part.side;
 }
 
-/** An old shell is a cover for Seven: the needles of rust stick in it. */
+/** An old shell is a cover for Seven: the needles of rust stick in it. Not after it burst in this tick. */
 function catchNeedles(state: GameState, shell: IronPart): void {
+  if (!state.enemies.includes(shell)) return;
   state.drops = state.drops.filter(
     (drop) =>
       drop.look !== "rust" || Math.hypot(drop.x - shell.x, drop.y - shell.y) > BOSS.shell.radius,

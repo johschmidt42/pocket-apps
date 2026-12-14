@@ -44,7 +44,7 @@ import { canvasTexture } from "./tree-perspective.ts";
  */
 export type IronMarksView = {
   object: Group;
-  /** `arrival`: the way of the ground that is still to come. */
+  /** `events`: what happened since the last frame. `alpha`: the part of a tick between the last two states. */
   update: (state: GameState, events: SimEvent[], seconds: number, alpha: number) => void;
   /** Closes the well and takes the cracks away: a new game. */
   reset: () => void;

@@ -239,11 +239,14 @@ export function createFallsView(): FallsView {
   object.add(
     shadows.mesh,
     rubble.mesh,
-    brickRubble.mesh,
     sand.mesh,
     timeFills.mesh,
-    ...[...crumbs, ...bricks].map((one) => one.mesh),
+    ...crumbs.map((one) => one.mesh),
   );
+  const vault = new Group();
+  vault.name = "bricks";
+  vault.add(brickRubble.mesh, ...bricks.map((one) => one.mesh));
+  object.add(vault);
   const all = [shadows, rubble, brickRubble, sand, timeFills, ...crumbs, ...bricks];
 
   const matrix = new Matrix4();
@@ -321,6 +324,8 @@ export function createFallsView(): FallsView {
       }
       // The bricks of the vault: the Iron Woodlouse shakes them loose.
       for (const brick of ironBossOf(state)?.bricks ?? []) {
+        // Its turn did not come yet.
+        if (brick.ticks < 0) continue;
         const spin = brick.look * Math.PI * 2;
         if (brick.ticks >= brick.fallTicks) {
           const age = (brick.ticks - brick.fallTicks) / ticksOf(IRON_WOODLOUSE.brick.rubbleSeconds);

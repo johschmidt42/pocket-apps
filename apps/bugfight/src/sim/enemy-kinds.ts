@@ -1746,7 +1746,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     lootless: true,
     botWeapon: () => "own",
   },
-  // The pieces of bark that the stag beetle throws (see `stagbranches.ts`). They catch the shots. They drop nothing.
+  // The flying plates and the old shell of the Iron Woodlouse (see `iron-parts.ts`). They catch the shots. They drop nothing.
   ironpart: {
     ...PLAIN,
     add: addIronParts,
@@ -1764,6 +1764,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botIgnores: () => true,
     botWeapon: () => "own",
   },
+  // The pieces of bark that the stag beetle throws (see `stagbranches.ts`). They catch the shots. They drop nothing.
   stagbranch: {
     ...PLAIN,
     add: addStagBranches,
