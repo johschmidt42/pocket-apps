@@ -107,7 +107,7 @@ function farFromLine(place: Point, from: Point, to: Point): number {
 const LANE = (BOSS.house.columns * BOSS.house.apart) / 2 + 45;
 
 /** How bad a place is for the body of the boss and its ways. 0 is free. */
-function harmOfBoss(state: GameState, boss: Caddis, place: Point): number {
+function harmOfBoss(parts: readonly CaddisPart[], boss: Caddis, place: Point): number {
   let harm = 0;
   const near = (distance: number, least: number, weight: number) => {
     if (distance < least) harm += weight * (1 + (least - distance) / least);
@@ -129,9 +129,9 @@ function harmOfBoss(state: GameState, boss: Caddis, place: Point): number {
   if (isCaddisHarmless(boss)) return harm;
   const reach = boss.hat === null ? BOSS.radius : 60;
   near(Math.hypot(place.x - boss.x, place.y - boss.y), reach + PLAYER_HIT_RADIUS + 45, 900);
-  for (const enemy of state.enemies) {
-    if (enemy.kind !== "caddispart" || enemy.harmless) continue;
-    const { x, y, radius } = enemy.tube ?? { ...enemy, radius: 31 };
+  for (const part of parts) {
+    if (part.harmless) continue;
+    const { x, y, radius } = part.tube ?? { x: part.x, y: part.y, radius: 31 };
     near(Math.hypot(place.x - x, place.y - y), radius + PLAYER_HIT_RADIUS + 40, 700);
   }
   return harm;
@@ -204,6 +204,7 @@ export function fightCaddis(state: GameState): (Point & { fire: boolean }) | und
   const dangers = state.enemies.flatMap((enemy) =>
     enemy.kind === "caddisthing" ? (dangerOf(enemy, boss) ?? []) : [],
   );
+  const parts = state.enemies.filter((enemy): enemy is CaddisPart => enemy.kind === "caddispart");
   let best: Point = player;
   let least = Infinity;
   const look = (place: Point) => {
@@ -211,12 +212,11 @@ export function fightCaddis(state: GameState): (Point & { fire: boolean }) | und
     const far = Math.hypot(place.x - player.x, place.y - player.y);
     const arrive = far / SPEED;
     const middle = { x: (place.x + player.x) / 2, y: (place.y + player.y) / 2 };
-    const harm =
-      harmOfBoss(state, boss, place) +
-      harmOfThings(state, dangers, place, arrive) +
-      harmOfThings(state, dangers, middle, arrive / 2) * 0.5 +
-      Math.abs(place.x - wish.x) * 0.9 +
-      Math.abs(place.y - wish.y) * 0.35;
+    // The way there costs least to count: a place that is too bad already needs no more.
+    let harm = Math.abs(place.x - wish.x) * 0.9 + Math.abs(place.y - wish.y) * 0.35;
+    if (harm < least) harm += harmOfBoss(parts, boss, place);
+    if (harm < least) harm += harmOfThings(state, dangers, place, arrive);
+    if (harm < least) harm += harmOfThings(state, dangers, middle, arrive / 2) * 0.5;
     if (harm < least) {
       least = harm;
       best = place;
