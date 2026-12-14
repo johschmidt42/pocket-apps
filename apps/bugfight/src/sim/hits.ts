@@ -31,6 +31,7 @@ import { centipedeStrikes } from "./centipede.ts";
 import { flylordStrikes } from "./flylord.ts";
 import { ringsHurt } from "./year-rings.ts";
 import { cellsHurt } from "./comb-cells.ts";
+import { catchInDrift } from "./drift-leaves.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 
@@ -192,7 +193,10 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         simOf(enemy.kind).push?.(enemy, seed, seed.damage, events);
         return damageOf(enemy, "stone", strikeOf(seed, enemy));
       },
-      caught: (seed) => catchSeed(state, seed, events) || catchInLeaf(state, seed, events),
+      caught: (seed) =>
+        catchSeed(state, seed, events) ||
+        catchInLeaf(state, seed, events) ||
+        catchInDrift(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
       killed: (_, enemy) => {
@@ -273,6 +277,7 @@ export function fluffHits(state: GameState, events: SimEvent[]): void {
         simOf(enemy.kind).push?.(enemy, fluff, fluff.damage, events);
         return damageOf(enemy, "fluff", fluff.damage);
       },
+      caught: (fluff) => catchInDrift(state, { ...fluff, radius: DANDELION.radius }, events),
     },
     events,
   );

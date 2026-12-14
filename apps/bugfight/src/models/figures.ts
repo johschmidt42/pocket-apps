@@ -63,6 +63,8 @@ import { harlequin, harlequinLead } from "./harlequin.ts";
 import { hornet } from "./hornet.ts";
 import { housefly } from "./housefly.ts";
 import { fruitfly } from "./fruitfly.ts";
+import { divingbeetle } from "./divingbeetle.ts";
+import { waterscorpion } from "./waterscorpion.ts";
 import { greenbottle } from "./greenbottle.ts";
 import { eggcluster } from "./eggcluster.ts";
 import { mosquito } from "./mosquito.ts";
@@ -135,6 +137,8 @@ export const FIGURES: Figure[] = [
   fruitfly,
   greenbottle,
   eggcluster,
+  divingbeetle,
+  waterscorpion,
   weaver,
   argiope,
   mother,

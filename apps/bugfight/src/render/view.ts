@@ -71,6 +71,8 @@ import { createBottlesView } from "./bottles-view.ts";
 import { TABLE } from "./bottle-shapes.ts";
 import { createPopcornView } from "./popcorn-view.ts";
 import { createWaterView } from "./water-view.ts";
+import { createDriftLeavesView } from "./drift-leaves-view.ts";
+import { createAmbushView } from "./ambush-view.ts";
 import { createSwatterView } from "./swatter-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
@@ -223,6 +225,8 @@ const SCENE_ORDER = [
   "swatter",
   "popcorn",
   "water",
+  "driftLeaves",
+  "ambush",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -305,6 +309,8 @@ const UPDATE_ORDER = allLayers([
   "swatter",
   "popcorn",
   "water",
+  "driftLeaves",
+  "ambush",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -409,6 +415,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const swatter = createSwatterView();
   const popcorn = createPopcornView();
   const water = createWaterView();
+  const driftLeaves = createDriftLeavesView();
+  const ambush = createAmbushView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const refills = createRefillsView();
@@ -766,6 +774,22 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: water.reset,
       dispose: water.dispose,
+    },
+    driftLeaves: {
+      object: driftLeaves.object,
+      update: (state, moment) => {
+        driftLeaves.update(state.attacks.waterscorpion.leaves, moment.alpha);
+      },
+      reset: null,
+      dispose: driftLeaves.dispose,
+    },
+    ambush: {
+      object: ambush.object,
+      update: (state, moment) => {
+        ambush.update(state, moment.alpha, moment.seconds);
+      },
+      reset: ambush.reset,
+      dispose: ambush.dispose,
     },
     popcornOver: {
       object: popcorn.over,

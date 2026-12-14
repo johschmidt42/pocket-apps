@@ -1045,6 +1045,55 @@ const fruitflies = (
   </>
 );
 
+/** The diving beetle: a flat olive oval in a pale rim, with two long oars. */
+const divingbeetle = (
+  <>
+    {both(
+      <>
+        {limb("M12.5 25 L4.5 24 L2 34", "#a8843c", 2.2)}
+        {limb("M13 17 L7 14.5 L5.5 10.5", "#a8843c", 1.5)}
+      </>,
+    )}
+    <ellipse cx="20" cy="7.6" rx="6.6" ry="4.4" fill="#4c4a26" stroke={OUTLINE} strokeWidth="1.7" />
+    <ellipse cx="20" cy="22" rx="11" ry="14.5" fill="#c9b768" stroke={OUTLINE} strokeWidth="1.8" />
+    <ellipse cx="20" cy="23" rx="8.6" ry="11.8" fill="#4c4a26" />
+    <path d="M9.8 16.5 Q20 12.5 30.2 16.5" fill="none" stroke={OUTLINE} strokeWidth="1.5" />
+    <path d="M20 14.8 L20 35.5" stroke={OUTLINE} strokeWidth="1.4" />
+    <ellipse cx="15.6" cy="22" rx="1.8" ry="5.5" fill="#8a8752" transform="rotate(8 15.6 22)" />
+    <circle cx="20" cy="36.2" r="3" fill="#dcebf2" stroke={OUTLINE} strokeWidth="1.3" />
+    {both(<circle cx="15.6" cy="6.6" r="2.1" fill={EYE} stroke={OUTLINE} strokeWidth="1.2" />)}
+  </>
+);
+
+/** The water scorpion: a dead leaf with two front legs, two eyes and a long breathing tube. */
+const waterscorpion = (
+  <>
+    {both(
+      <>
+        {limb("M14.5 20 L7 20.5 L4 25", "#6b5230", 1.4)}
+        {limb("M14.5 24 L8.5 28 L7 33", "#6b5230", 1.4)}
+        {limb("M16 12 L9.5 7.5 L14.5 2.8", "#8a6c3e", 2.6)}
+      </>,
+    )}
+    {limb("M20 30 L20 38.5", "#513c22", 1.8)}
+    <path
+      d="M20 11 C29.5 13 30 25 20 33.5 C10 25 10.5 13 20 11 Z"
+      fill="#7d6138"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M20 13.5 L20 31 M20 18 L25.5 15.5 M20 18 L14.5 15.5 M20 23 L25.5 20.5 M20 23 L14.5 20.5"
+      stroke="#c4ad74"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+    />
+    <ellipse cx="20" cy="10.4" rx="5" ry="3.6" fill="#7d6138" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(<circle cx="16.6" cy="9.4" r="1.9" fill="#ffd95e" stroke={OUTLINE} strokeWidth="1.1" />)}
+  </>
+);
+
 /** The greenbottle: fat and shiny green, with a glowing egg cluster under its back part. */
 const greenbottle = flyIcon(
   {
@@ -1319,6 +1368,8 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   houseflies: housefly,
   fruitflies,
   greenbottles: greenbottle,
+  divingbeetles: divingbeetle,
+  waterscorpions: waterscorpion,
   all,
 };
 

@@ -129,6 +129,8 @@ const ENGLISH = {
     houseflies: "House Flies",
     fruitflies: "Fruit Flies",
     greenbottles: "Greenbottles",
+    divingbeetles: "Diving Beetles",
+    waterscorpions: "Water Scorpions",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -1083,6 +1085,8 @@ const ENGLISH = {
     fruitfly: "Fruit Fly",
     greenbottle: "Greenbottle",
     eggcluster: "Egg Cluster",
+    divingbeetle: "Diving Beetle",
+    waterscorpion: "Water Scorpion",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
     mother: "Spider Mother",
@@ -1205,6 +1209,10 @@ const ENGLISH = {
       "A fat bomber in shiny green. It crosses the field in a line and drops egg clusters: fly in the lanes between them. While its bomb bay is open, a hit hurts it twice as much.",
     eggcluster:
       "It falls from a greenbottle. On the ground it bursts into three pieces that fly up. Shoot it in the air: then it bursts among the flies and hurts them, not you.",
+    divingbeetle:
+      "It hunts under you as a shade: no shot reaches it there. Where its bubbles rise, it shoots up out of the water: get away, then shoot it in the air. On the surface, its hard back takes most of a hit. After two leaps, it has no air left: it hangs at the surface with a silver bubble at its tail. Now each hit counts double.",
+    waterscorpion:
+      "Which of the dead leaves is alive? It breathes through a tube at its tail, with small bubbles, and it twitches when a stone passes. Your first hit on a sleeping one hurts it much more. Come near, and it lifts its front legs, then it strikes: get out of its reach.",
     hornet:
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
@@ -1265,6 +1273,14 @@ const ENGLISH = {
     rub: "Rub its legs",
     winded: "Out of breath",
     bay: "Open the bay",
+    swim: "Swim",
+    lurk: "Lurk",
+    surface: "Come up",
+    breathe: "Breathe",
+    sleep: "Sleep",
+    lift: "Raise its legs",
+    strike: "Strike",
+    retract: "Fold its legs",
     hover: "Hover",
     airshow: "Air show",
     fall: "Fall",
@@ -1938,6 +1954,8 @@ const GERMAN: Texts = {
     houseflies: "Stubenfliegen",
     fruitflies: "Fruchtfliegen",
     greenbottles: "Schmeißfliegen",
+    divingbeetles: "Gelbrandkäfer",
+    waterscorpions: "Wasserskorpione",
     all: "Alle",
   },
   figures: "Figuren",
@@ -2882,6 +2900,8 @@ const GERMAN: Texts = {
     fruitfly: "Fruchtfliege",
     greenbottle: "Schmeißfliege",
     eggcluster: "Eipaket",
+    divingbeetle: "Gelbrandkäfer",
+    waterscorpion: "Wasserskorpion",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
     mother: "Spinnenmutter",
@@ -3005,6 +3025,10 @@ const GERMAN: Texts = {
       "Ein dicker Bomber in glänzendem Grün. Sie überfliegt das Feld in einer Reihe und wirft Eipakete ab: Flieg in den Gassen dazwischen. Ist ihre Klappe offen, tut ihr ein Treffer doppelt so weh.",
     eggcluster:
       "Es fällt aus einer Schmeißfliege. Am Boden platzt es in drei Stücke, die nach oben fliegen. Schieß es in der Luft ab: Dann platzt es zwischen den Fliegen und trifft sie, nicht dich.",
+    divingbeetle:
+      "Er jagt als Schatten unter dir: Dort erreicht ihn kein Schuss. Wo seine Blasen aufsteigen, schießt er aus dem Wasser: Flieg weg und triff ihn in der Luft. An der Oberfläche fängt sein harter Rücken den Großteil jedes Treffers ab. Nach zwei Sprüngen hat er keine Luft mehr: Er hängt mit einer Silberblase am Hinterleib an der Oberfläche. Jetzt zählt jeder Treffer doppelt.",
+    waterscorpion:
+      "Welches der welken Blätter lebt? Er atmet durch ein Rohr am Hinterleib, an dem kleine Blasen aufsteigen, und zuckt, wenn ein Kern vorbeifliegt. Dein erster Treffer tut einem schlafenden viel mehr weh. Kommst du ihm nahe, hebt er die Vorderbeine, dann schlägt er zu: Flieg aus seiner Reichweite.",
     hornet:
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Lebenspunkte.",
     weaver:
@@ -3065,6 +3089,14 @@ const GERMAN: Texts = {
     rub: "Beine reiben",
     winded: "Außer Atem",
     bay: "Klappe öffnen",
+    swim: "Schwimmen",
+    lurk: "Lauern",
+    surface: "Auftauchen",
+    breathe: "Luft holen",
+    sleep: "Schlafen",
+    lift: "Beine heben",
+    strike: "Zuschlagen",
+    retract: "Beine einklappen",
     hover: "Schweben",
     fall: "Fallen",
     idle: "Bereit",
