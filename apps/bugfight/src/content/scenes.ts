@@ -69,8 +69,32 @@ export const PICNIC_FORMS = [
 ] as const;
 export type PicnicForm = (typeof PICNIC_FORMS)[number];
 
-/** A form of a scene: the place changes from level to level. The ant nest, the forest and the picnic have forms. */
-export const SCENE_FORMS = [...NEST_FORMS, ...FOREST_FORMS, ...PICNIC_FORMS] as const;
+/**
+ * The forms of the pond: the places of chapter 4. The day passes with the levels, from the mist of the morning over noon
+ * and a thunderstorm to the black water at night. The giant mosquito fights in her own arena (`mirror`), still water with
+ * the mirror image of the moon. The free play shows the pond with no form. See `POND_ARTS` in `render/pond-forms.ts`.
+ */
+export const POND_FORMS = [
+  "mist",
+  "reeds",
+  "lilies",
+  "storm",
+  "brook",
+  "dusk",
+  "swamp",
+  "mirror",
+] as const;
+export type PondForm = (typeof POND_FORMS)[number];
+
+/**
+ * A form of a scene: the place changes from level to level. The ant nest, the forest, the picnic and the pond have forms.
+ */
+export const SCENE_FORMS = [
+  ...NEST_FORMS,
+  ...FOREST_FORMS,
+  ...PICNIC_FORMS,
+  ...POND_FORMS,
+] as const;
 export type SceneForm = (typeof SCENE_FORMS)[number];
 
 /** The scene of the first game. */

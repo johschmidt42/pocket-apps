@@ -24,6 +24,7 @@ import { SPECIAL_LOOKS } from "./special-looks.ts";
 import { bottleEffects, isBottleEvent } from "./bottle-effects.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
 import { footBursts, harvestmanEffects, isHarvestmanEvent } from "./harvestman-effects.ts";
+import { WATER_DROPS } from "./water-view.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
 import { createGuestTrails, guestEffects, isGuestEvent } from "./guest-effects.ts";
@@ -1114,6 +1115,15 @@ export function createEffects(seed: number): Effects {
         switch (event.type) {
           case "roof-crack":
             particles.burst(event.x, event.y, ROOF_SAND);
+            break;
+          // The rings on the pond are in the view "water".
+          case "water-ring":
+            break;
+          case "water-splash":
+            particles.burst(event.x, event.y, {
+              ...WATER_DROPS,
+              count: Math.round(WATER_DROPS.count * Math.min(event.size, 3)),
+            });
             break;
           case "enemy-died": {
             const wait = later.get(event.id);

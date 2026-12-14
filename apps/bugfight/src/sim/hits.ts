@@ -14,7 +14,7 @@ import {
 import { BURNING_GLASS, DANDELION, lensOf, ofStep, SEED_SHOOTER } from "../content/weapons.ts";
 import { isWrapped } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
-import { isLootless, isReachable, simOf, type HitBy } from "./enemy-kinds.ts";
+import { isLootless, isReachable, isUnderWater, simOf, type HitBy } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropClumps, dropLoot } from "./loot.ts";
@@ -473,6 +473,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     (enemy) =>
       enemy.state !== "waiting" &&
       !isWrapped(state, enemy) &&
+      !isUnderWater(enemy) &&
       simOf(enemy.kind).harmless?.(enemy) !== true &&
       (touch(
         enemy.x,

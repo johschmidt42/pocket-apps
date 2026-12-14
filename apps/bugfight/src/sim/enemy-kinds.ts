@@ -462,6 +462,12 @@ export type EnemyKindSim<K extends EnemyKindName> = {
    */
   hidden: ((enemy: EnemyOf<K>) => boolean) | null;
   /**
+   * How deep the enemy is under the water of the pond now, from 0 (on the surface, or over it) to 1 (deep). Over
+   * `UNDER_WATER`, no weapon reaches it and its body does not hurt: the player sees a dark shade in the water. `null`: the
+   * kind does not dive. The sim sends `water-splash` when it breaks the surface.
+   */
+  under: ((enemy: EnemyOf<K>) => number) | null;
+  /**
    * A cover around the enemy that catches each hit now, for example the ring of leaves of the giant leafcutter: the
    * place where it catches the hit (at its side to Seven), or null while there is none. A caught hit does nothing: no
    * damage, no hit of the enemy. `null`: the kind has no such cover.
@@ -544,6 +550,7 @@ export type EnemyKindSim<K extends EnemyKindName> = {
 const PLAIN = {
   startAttacks: null,
   hidden: null,
+  under: null,
   shield: null,
   push: null,
   solid: null,
@@ -1706,9 +1713,24 @@ export function simOf<K extends EnemyKindName>(kind: K): EnemyKindSim<K> {
   return ENEMY_SIMS[kind];
 }
 
-/** True if a weapon can reach the enemy: it is in the field, and not out of reach (`hidden`). */
+/** Deeper than this (see `under`), an enemy is out of reach in the water. */
+const UNDER_WATER = 0.4;
+
+/** How deep the enemy is under the water now, from 0 to 1 (see `under`). */
+export function underOf(enemy: Enemy): number {
+  return simOf(enemy.kind).under?.(enemy) ?? 0;
+}
+
+/** True if the enemy is so deep in the water that no weapon reaches it and its body does not hurt. */
+export function isUnderWater(enemy: Enemy): boolean {
+  return underOf(enemy) > UNDER_WATER;
+}
+
+/** True if a weapon can reach the enemy: it is in the field, and not out of reach (`hidden`, `under`). */
 export function isReachable(enemy: Enemy): boolean {
-  return enemy.state !== "waiting" && simOf(enemy.kind).hidden?.(enemy) !== true;
+  return (
+    enemy.state !== "waiting" && simOf(enemy.kind).hidden?.(enemy) !== true && !isUnderWater(enemy)
+  );
 }
 
 /**

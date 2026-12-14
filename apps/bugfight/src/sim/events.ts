@@ -401,6 +401,12 @@ export type SimEvent =
   | { type: "swat-broken"; x: number; y: number }
   /** The swatter squashed a fly: its number in this stroke. */
   | { type: "fly-squashed"; id: number; x: number; y: number; count: number }
+  /**
+   * Something breaks the surface of the pond: an enemy dives or comes up, or a thing falls in. `size` 1 is an enemy as large
+   * as a beetle. `water-ring`: only a soft ring on the surface, for example the step of a water strider.
+   */
+  | { type: "water-splash"; x: number; y: number; size: number }
+  | { type: "water-ring"; x: number; y: number; size: number }
   /** The pan of the popcorn rattles: a round of kernels comes. */
   | { type: "pan-rattle"; x: number; y: number }
   /** A kernel jumps out of the pan. */

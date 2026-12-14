@@ -4,6 +4,7 @@ import { clamp } from "../models/pose.ts";
 import { isBossKind } from "../sim/boss.ts";
 import { isWrapped } from "../sim/cocoons.ts";
 import { speedShare } from "../sim/core-effects.ts";
+import { underOf } from "../sim/enemy-kinds.ts";
 import type { Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
@@ -161,6 +162,13 @@ export function createEnemiesView(): EnemiesView {
         if (size !== undefined) figure.object.scale.multiplyScalar(size);
         const opacity = look.opacity?.(enemy);
         if (opacity !== undefined) figure.fade(opacity);
+        // Under water, it is a dark shade: smaller, and half as clear.
+        const under = underOf(enemy);
+        figure.sink(under);
+        if (under > 0) {
+          figure.object.scale.multiplyScalar(1 - 0.14 * under);
+          figure.fade((opacity ?? 1) * (1 - 0.5 * under));
+        } else if (opacity === undefined) figure.fade(1);
         // A kind with no size has a view of its own (the feet of the harvestman).
         if (size === 0) figure.object.visible = false;
         const facing = look.seenFromAbove?.(enemy);

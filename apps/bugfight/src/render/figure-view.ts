@@ -1,6 +1,7 @@
 import type { BufferGeometry, MeshToonMaterial, ShaderMaterial } from "three";
 import {
   CapsuleGeometry,
+  Color,
   ConeGeometry,
   CylinderGeometry,
   DoubleSide,
@@ -58,6 +59,8 @@ export type FigureView = {
    * that is see-through as built (a wing) gets more see-through by the same factor.
    */
   fade: (opacity: number) => void;
+  /** Takes the figure under water, from 0 (over it) to 1 (deep): its colors go to the dark teal of the pond. */
+  sink: (depth: number) => void;
   dispose: () => void;
 };
 
@@ -65,6 +68,10 @@ export type FigureView = {
 const BLEND_SECONDS = 0.1;
 
 const FRONT = new Vector3(0, 0, 1);
+
+/** The color of a thing deep in the pond, and the most part of it in the color of a figure. */
+const DEEP = new Color("#0b3138");
+const DEEP_PART = 0.82;
 
 /** The shapes are the same for all figures. A map keeps one geometry for each shape. */
 const geometries = new Map<string, BufferGeometry>();
@@ -238,6 +245,13 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     ]),
   );
   let faded = 1;
+  /** The colors as built: a dive starts from them. */
+  const dry = [...materials.values()].flatMap((material) =>
+    "color" in material && material.color instanceof Color
+      ? [{ now: material.color, built: material.color.clone() }]
+      : [],
+  );
+  let sunk = 0;
 
   let time = startTime;
   let motion = base;
@@ -301,6 +315,11 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
           material.needsUpdate = true;
         }
       }
+    },
+    sink(depth) {
+      if (depth === sunk) return;
+      sunk = depth;
+      for (const color of dry) color.now.copy(color.built).lerp(DEEP, depth * DEEP_PART);
     },
     dispose() {
       for (const material of materials.values()) material.dispose();

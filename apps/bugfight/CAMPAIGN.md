@@ -275,6 +275,30 @@ Rules and numbers:
 - **The music:** three pieces for the levels (the picnic, the dusk after the first workshop, the wasps after the second), and one for each boss.
 - **The map:** chapter 2 in a mirror. The path starts at the bottom right and goes to the Lord of the Flies in the left curve, back along the top to the harvestman in the right curve, and then through the middle. The wasp queen sits in the middle.
 
+## Chapter 4 (in work since 2026-12-14)
+
+The pond (`pond`). The user after chapter 3: "Das ist das abwechslungsreichste Kapitel bisher" ("the chapter with the most variety so far"), "that is why it is so much fun". Thus variety stays the first goal. The boss is the user's choice. The other things are Claude's choice until the user plays them.
+
+**The idea:** the surface of the water. Until now, all enemies were over the ground. Here, they are over the water, on it and under it. An enemy under the water is a dark shade: no shot reaches it, and it does not hurt Seven. Rings and bubbles on the surface warn him before it comes up. The day passes from the misty morning over a hot noon, a thunderstorm and a red evening to the black water at night.
+
+0. "The Fork" ("Die Gabelung"), a workshop with the second fork of the stones, on a raft of bark: chili stones (they burn) or resin stones (they stick). The new way replaces the piercing or the splitting stones.
+1. "The Misty Shore" ("Das neblige Ufer"), waves in the form `mist`: whirligig beetles, water striders.
+2. "In the Reeds" ("Im Schilf"), waves in `reeds`: damselflies, whirligig beetles, mosquitoes.
+3. The first hazard level: "Don't Move!" ("Nicht bewegen!"): a frog sees only what moves (`lilies`).
+4. "The Water Lilies" ("Die Seerosen"), waves in `lilies`: diving beetles with known enemies.
+5. The first mini boss: "The Emperor Dragonfly" ("Die Königslibelle"), in `lilies`: first a larva in the water, then a hunter that aims at the place where Seven will be.
+6. Workshop 1.
+7. "Before the Storm" ("Vor dem Gewitter"), waves in `storm`.
+8. The second hazard level: "The Thunderstorm" ("Das Gewitter"): the lightning jumps from cattail to cattail.
+9. "The Wild Brook" ("Der wilde Bach"), waves in `brook`: water scorpions between drifting leaves.
+10. The second mini boss: "The Master Builder" ("Der Baumeister"), in `brook`: a giant caddisfly larva in a case of stones, shells and sticks.
+11. Workshop 2.
+12. "The Dance of a Day" ("Der Tanz für einen Tag"), waves in `dusk`: mayflies.
+13. The third hazard level: "The Water Pearl" ("Die Wasserperle"): a pearl of water on the lotus leaves; a tribute to Breakout and Arkanoid.
+14. "The Black Water" ("Das schwarze Wasser"), the longest level, in `swamp`: malaria mosquitoes and nearly all guests of the chapter.
+15. Workshop 3.
+16. "The Giant Mosquito" ("Die Riesenmücke"): the boss fight with 5 phases, in `mirror`.
+
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
 The user's idea: the tutorial is one flight, not a list of levels that the player starts on the map. The levels are only

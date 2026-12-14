@@ -134,6 +134,9 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "swat-sweep": "swatSweep",
   "swat-broken": "swatBroken",
   "fly-squashed": "flySquashed",
+  // The surface of the pond: something dives or comes up, or steps on it.
+  "water-splash": "raindropSplash",
+  "water-ring": "raindropSplash",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
   // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
   "pan-rattle": "panRattle",

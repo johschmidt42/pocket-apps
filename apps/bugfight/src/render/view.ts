@@ -70,6 +70,7 @@ import { createRollersView } from "./rollers-view.ts";
 import { createBottlesView } from "./bottles-view.ts";
 import { TABLE } from "./bottle-shapes.ts";
 import { createPopcornView } from "./popcorn-view.ts";
+import { createWaterView } from "./water-view.ts";
 import { createSwatterView } from "./swatter-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
@@ -221,6 +222,7 @@ const SCENE_ORDER = [
   "bottles",
   "swatter",
   "popcorn",
+  "water",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -302,6 +304,7 @@ const UPDATE_ORDER = allLayers([
   "bottles",
   "swatter",
   "popcorn",
+  "water",
   "leapMark",
   "bossMarks",
   "stagMarks",
@@ -405,6 +408,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const bottles = createBottlesView();
   const swatter = createSwatterView();
   const popcorn = createPopcornView();
+  const water = createWaterView();
   const drops = createDropsView();
   const seeds = createSeedsView();
   const refills = createRefillsView();
@@ -753,6 +757,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: popcorn.reset,
       dispose: popcorn.dispose,
+    },
+    // The rings on the surface of the pond.
+    water: {
+      object: water.object,
+      update: (_, moment) => {
+        water.update(moment.seconds, moment.events);
+      },
+      reset: water.reset,
+      dispose: water.dispose,
     },
     popcornOver: {
       object: popcorn.over,
