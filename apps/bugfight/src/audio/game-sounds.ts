@@ -441,14 +441,11 @@ const BOSS_MUSIC = {
   giantcutter: "musicBossCutter",
   centipede: "musicBossCentipede",
   harvestman: "musicBossHarvestman",
-  // A stand-in: its own piece comes with the sounds of chapter 4.
   caddis: "musicBossCaddis",
   stagbeetle: "musicBossStag",
   flylord: "musicBossFly",
   waspqueen: "musicBossWasp",
-  // A stand-in: its own piece comes with the sounds of chapter 4.
   dragonfly: "musicBossDragonfly",
-  // Until her own piece is there.
   giantmosquito: "musicBossMosquito",
 } as const satisfies Record<BossChoice, SoundName>;
 

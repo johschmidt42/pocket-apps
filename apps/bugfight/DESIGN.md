@@ -2510,7 +2510,7 @@ A player who does nothing dies after 54 s. A bot that reacts 0.15 s late loses a
 
 A player who does nothing dies after 27 s. Most hits on the bot come from the fans of the retreat.
 
-**Its sounds** are stand-ins of other enemies until its own sounds are ready. Its music is a stand-in too.
+**Its sounds and its music** are its own (see `sound-library/README.md`).
 
 **A part for other enemies.** `moreTargets` in `sim/enemy-kinds.ts` gives an enemy more places where a shot hits it, besides its middle. The dragonfly uses it for the long arm and for its abdomen.
 
@@ -2572,7 +2572,7 @@ At the start of the phases 3 and 5, one drop (a spot, a shield or a rush) falls 
 
 A player who does nothing dies after 25 to 30 s. The bot (`sim/bot-giantmosquito.ts`) looks only 0.48 s ahead and thinks again each 0.25 s. A bot that looks 0.84 s ahead and reacts after 0.1 s wins 8 of 8 and keeps 6 or 7 spots: thus each attack has a way out.
 
-**Her sounds** are stand-ins: sounds of other bosses. Her own music comes later.
+**Her sounds and her music** are her own (see `sound-library/README.md`).
 
 **Files.** `content/giantmosquito.ts` (numbers), `sim/giantmosquito.ts` (moves), `sim/mosquito-stabs.ts` (marks, leaves, seams), `sim/mosquito-song.ts` (rings), `sim/mosquito-mirror.ts` (dance), `sim/mosquito-brood.ts` (rafts, larvae, young mosquitoes, doubles), `sim/bot-giantmosquito.ts`, `models/giantmosquito.ts`, `models/eggraft.ts`, `models/wriggler.ts`, `models/hatchling.ts`, `render/mosquito-marks-view.ts`, `render/mosquito-mirror-view.ts`, `render/giantmosquito-effects.ts`. To play her: `?boss=giantmosquito&scene=pond&form=mirror`.
 
@@ -2635,9 +2635,11 @@ In its weak moments, a touch of it does not hurt. So the player can go near and 
 | double | 8 of 8 | 69 to 86 s  | 79 s  | 4 to 6     |
 | long   | 8 of 8 | 76 to 84 s  | 79 s  | 2 to 5     |
 
+This was with 4800 hit points. In the campaign, the player also has the third step of his stones: the fight took only 49 s. Now the larva has 6600 hit points and each piece of its case 88 (before: 72). With the weapons of chapter 4, the bot won 24 of 24 games in 51 to 94 s, mostly in about 65 s.
+
 A player who does nothing dies after 38 to 45 s. A player who only fires and does not move dies after 58 to 97 s, in phase 2. Most hits on the bot come from the darts and the snail shell, and in phase 1 from the stones.
 
-**Its sounds and its music** are stand-ins of other enemies until its own sounds are ready.
+**Its sounds and its music** are its own (see `sound-library/README.md`).
 
 **Files.** `content/caddis.ts` (numbers), `sim/caddis.ts` (entrance, attacks, phases), `sim/caddis-house.ts` (places of the pieces), `sim/caddis-parts.ts` (its targets), `sim/caddis-things.ts`, `sim/caddis-nets.ts`, `sim/caddis-ways.ts` (the ways of its attacks as pure numbers), `sim/bot-caddis.ts`, `models/caddis.ts`, `render/caddis-painter.ts`, `render/caddis-view.ts`, `render/caddis-marks.ts`, `render/caddis-effects.ts`. To play it: `?boss=caddis&scene=pond&form=brook`.
 

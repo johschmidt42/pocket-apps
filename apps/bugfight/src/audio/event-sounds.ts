@@ -146,7 +146,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The surface of the pond: something dives or comes up, or steps on it.
   "water-splash": "raindropSplash",
   "water-ring": "raindropSplash",
-  // The hunters under the pond. Until they have their own sounds, they play sounds that fit.
+  // The hunters under the pond.
   "beetle-bubbles": "beetleBubbles",
   "beetle-leap": "beetleLeap",
   "beetle-gasp": "beetleGasp",
@@ -154,14 +154,14 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "scorpion-raise": "scorpionRaise",
   "scorpion-strike": "scorpionStrike",
   "drift-leaf-torn": "driftLeafTorn",
-  // The swimmers of the pond. They get their own sounds later: a whirl that winds up, its throw, the dive of many
+  // The swimmers of the pond: a whirl that winds up, its throw, the dive of many
   // beetles, the knock of a water strider, a spout.
   "whirligig-spin": "whirligigSpin",
   "whirligig-throw": "whirligigThrow",
   "whirligig-dive": "whirligigDive",
   "strider-tap": "striderTap",
   spout: "spout",
-  // The dancers of the pond. Until they have their own sounds, they play sounds that fit.
+  // The dancers of the pond.
   "damselfly-dodge": "damselflyDodge",
   "mayfly-moult": "mayflyMoult",
   "skin-tear": "skinTear",

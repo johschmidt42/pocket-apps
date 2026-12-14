@@ -275,29 +275,39 @@ Rules and numbers:
 - **The music:** three pieces for the levels (the picnic, the dusk after the first workshop, the wasps after the second), and one for each boss.
 - **The map:** chapter 2 in a mirror. The path starts at the bottom right and goes to the Lord of the Flies in the left curve, back along the top to the harvestman in the right curve, and then through the middle. The wasp queen sits in the middle.
 
-## Chapter 4 (in work since 2026-12-14)
+## Chapter 4 (built on 2026-12-14)
 
 The pond (`pond`). The user after chapter 3: "Das ist das abwechslungsreichste Kapitel bisher" ("the chapter with the most variety so far"), "that is why it is so much fun". Thus variety stays the first goal. The boss is the user's choice. The other things are Claude's choice until the user plays them.
 
 **The idea:** the surface of the water. Until now, all enemies were over the ground. Here, they are over the water, on it and under it. An enemy under the water is a dark shade: no shot reaches it, and it does not hurt Seven. Rings and bubbles on the surface warn him before it comes up. The day passes from the misty morning over a hot noon, a thunderstorm and a red evening to the black water at night.
 
-0. "The Fork" ("Die Gabelung"), a workshop with the second fork of the stones, on a raft of bark: chili stones (they burn) or resin stones (they stick). The new way replaces the piercing or the splitting stones.
-1. "The Misty Shore" ("Das neblige Ufer"), waves in the form `mist`: whirligig beetles, water striders.
-2. "In the Reeds" ("Im Schilf"), waves in `reeds`: damselflies, whirligig beetles, mosquitoes.
+0. "The Fork" ("Die Gabelung"), a workshop on a raft of bark with the fork of the coating: chili (the stones burn) or resin (they stick). The coating goes on top of the piercing or the splitting stones and does not replace them (the user's idea, 2026-12-14).
+1. "The Misty Shore" ("Das neblige Ufer"), waves in the form `mist`: whirligig beetles; a water lily of hover flies that skip over the water; water striders; whirligig beetles with fire ants out of the water; water striders with mosquitoes. 1.3 times.
+2. "In the Reeds" ("Im Schilf"), waves in `reeds`: damselflies, alone, with whirligig beetles and with hover flies; between them leafcutter ants with mosquitoes, and a fish of carpenter ants. 1.4 times.
 3. The first hazard level: "Don't Move!" ("Nicht bewegen!"): a frog sees only what moves (`lilies`).
-4. "The Water Lilies" ("Die Seerosen"), waves in `lilies`: diving beetles with known enemies.
+4. "The Water Lilies" ("Die Seerosen"), waves in `lilies`: diving beetles, alone, with mosquitoes and with leafcutter ants; a paper boat of hover flies in a whirlpool; harlequins with fruit flies. 1 time: each diving beetle is a hard enemy.
 5. The first mini boss: "The Emperor Dragonfly" ("Die Königslibelle"), in `lilies`: first a larva in the water, then a hunter that aims at the place where Seven will be.
 6. Workshop 1.
-7. "Before the Storm" ("Vor dem Gewitter"), waves in `storm`.
+7. "Before the Storm" ("Vor dem Gewitter"), waves in `storm`: ants as a windmill in a whirlpool; hornets with whirligig beetles; wood ants and ants; damselflies with diving beetles; hornets with fire ants. 1.5 times.
 8. The second hazard level: "The Thunderstorm" ("Das Gewitter"): the lightning jumps from cattail to cattail.
-9. "The Wild Brook" ("Der wilde Bach"), waves in `brook`: water scorpions between drifting leaves.
-10. The second mini boss: "The Master Builder" ("Der Baumeister"), in `brook`: a giant caddisfly larva in a case of stones, shells and sticks.
+9. "The Wild Brook" ("Der wilde Bach"), waves in `brook`: water scorpions between drifting leaves, alone, with mosquitoes and with whirligig beetles; leafcutter ants with water striders; carpenter ants with bombardier beetles. 1.5 times.
+10. The second mini boss: "The Master Builder" ("Der Baumeister"), in `brook`: a giant caddisfly larva in a case of stones, shells and sticks. 6600 hit points.
 11. Workshop 2.
-12. "The Dance of a Day" ("Der Tanz für einen Tag"), waves in `dusk`: mayflies.
+12. "The Dance of a Day" ("Der Tanz für einen Tag"), waves in `dusk`: mayflies, alone, with hover flies and with the peacock caterpillars; fireflies with damselflies; cuckoo wasps with water striders. 1.35 times.
 13. The third hazard level: "The Water Pearl" ("Die Wasserperle"): a pearl of water on the lotus leaves; a tribute to Breakout and Arkanoid.
-14. "The Black Water" ("Das schwarze Wasser"), the longest level, in `swamp`: malaria mosquitoes and nearly all guests of the chapter.
+14. "The Black Water" ("Das schwarze Wasser"), six waves with nearly all guests of the chapter, in `swamp`: the longest level. 1.3 times.
 15. Workshop 3.
 16. "The Giant Mosquito" ("Die Riesenmücke"): the boss fight with 5 phases, in `mirror`.
+
+Rules and numbers:
+
+- **New enemies:** the whirligig beetle, the water strider in its new form, the diving beetle, the water scorpion, the damselfly and the mayfly. See their sections in [DESIGN.md](DESIGN.md).
+- **New moves:** the blocks move as water and as the things on it: the formations `lily`, `fish` and `paperboat`, the ways in `surface`, `skipping` and `whirlpool`, the motions `ringwave`, `tide` and `current`. The test of the rule of variety asks for each of them.
+- **Tougher enemies:** the known kinds have up to 2.9 times their life (`CHAPTER_4_TOUGHER`). The new kinds got their own life for this chapter.
+- **Balance** (2026-12-14, the bot): with the fire power 4 to 5, two or three steps of the stones and a coating, it won about 9 of 10 games of the levels with waves, in 85 to 190 seconds. It won all games with the bosses and the hazard levels. The Emperor Dragonfly takes about 95 seconds, the Master Builder about 65 and the giant mosquito about 170. The first draft had six diving beetles in a wave: the bot lost all games.
+- **The workshops** stand on a raft of logs (the stand "raft"). See "What a workshop sells" for the things.
+- **The music:** three pieces for the levels, and one for each boss.
+- **The map:** chapter 3 turned over. The path goes along the top to the dragonfly in the left curve, back along the bottom to the Master Builder in the right curve, and then through the middle. The giant mosquito sits in the middle.
 
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
@@ -346,7 +356,7 @@ A hazard level makes the game less uniform. Seven dodges things, and sometimes h
 | Location        | Hazard                                           |
 | --------------- | ------------------------------------------------ |
 | Garden          | A shower of rain: giant drops, a sprinkler       |
-| Pond            | A frog snaps with its tongue                     |
+| Pond            | The frog, the thunderstorm, the water pearl      |
 | Sunflower field | Falling seeds, a bird that pecks                 |
 | Garden at night | Moths around a lamp, a bat                       |
 | Autumn garden   | Falling chestnuts and acorns                     |
@@ -648,7 +658,7 @@ The special weapons (the user's decisions of 2026-12-07 and 2026-12-13): the che
   - The drum: a larger drum, or a fast reload; later 2 stones back for each kill, or 5 strong stones after a pause.
   - **The player visits each workshop only one time** (the user, 2026-12-12): what he does not buy there, he buys in the next one.
   - **The fork workshop is the first level of each chapter** (the user's decision, 2026-12-10): the player chooses his new way before the chapter and plays the whole chapter with it. Since 66.0, it is a workshop as all others, with one thing for free (the user, 2026-12-13). A choice as strong as the piercing or the splitting stones comes at most once in each chapter (the user, 2026-12-10: they look very strong). The strength stays as a simple step.
-  - **At most 3 ways at the same time** (the user, 2026-12-12): one for each part of the "Kernspucker": the core of the stones, the barrel and the drum. Chapters 1 to 3 open one part each (chapter 1: the stones). From chapter 4, a new fork of a part replaces the way of that part, as the chili and the resin stones will replace the piercing and the splitting stones. Thus each choice stays noticeable, and the bot can check all 8 combinations. The fire power stays the simple step that grows with the chapters.
+  - **At most 3 ways at the same time** (the user, 2026-12-12): one for each part of the "Kernspucker": the core of the stones, the barrel and the drum. Chapters 1 to 3 open one part each (chapter 1: the stones). From chapter 4, a new fork extends the way of a part and does not replace it (the user's idea, 2026-12-14): the chili or the resin is a coating on top of the piercing or the splitting stones (`COATING_FORK`). Thus each choice stays noticeable, and the bot can check all combinations. The fire power stays the simple step that grows with the chapters.
   - **The second way costs many pollen** (the user, 2026-12-12: "muss aber teuer sein", then "viel teurer"): the first choice at a fork is free, and it counts at once (until 66.0, the player could change it for free until "Continue"). From then on, each workshop sells the other way of each fork that the player passed, for 250 pollen (`WAY_PRICE` in `src/content/forks.ts`). Since 66.0, the player keeps both ways then and changes between them on the map for free ("The gear"). To test it at once: `?campaign=nest-workshop&core=pierce&pollen=300`.
   - **Each way has 3 steps** (Claude's decision after the user's question, 2026-12-13): see "What a workshop sells".
   - **Built in 65.0** (2026-12-12): the fork of the stones in chapter 1 (`STONE_FORK`, the level "fork-workshop"). The data file keeps the ways (`campaign.forks`, schema version 10: the core, the barrel and the drum; "plain", "single" and "plain" before a fork). Each game of the campaign starts with them; the address options `?core=`, `?barrel=` and `?drum=` go on top. On the workbench, the two ways are a long red-brown piercing stone with a point, and a cherry stone in two halves with a bright gap. A taken way flies to the weapon with sparks, as a bought upgrade. The map says "Choose a way" ("Wähle einen Weg") under its name. An old save game in the middle of chapter 1 gets the fork as its next level: then it goes on where it was.
@@ -665,20 +675,22 @@ The special weapons (the user's decisions of 2026-12-07 and 2026-12-13): the che
 
 The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways and the special weapon have steps, and there are talismans. One list gives all offers (`offersIn()` in `src/content/workshop.ts`) and one purchase takes them (`progressAfterBuy()`). The `stock` of each workshop level says what it sells. The workshop of the tutorial still sells only spots.
 
-| Thing              | Chapter 1     | Chapter 2     | Chapter 3     | Pollen for each step  |
-| ------------------ | ------------- | ------------- | ------------- | --------------------- |
-| Strength           | steps 1 and 2 | step 3        | step 4        | 150, 200, 300, 400    |
-| Bigger magazine    | step 1        | step 2        | step 3        | 150, 250, 350         |
-| Special power      | step 1        | step 2        | step 3        | 120, 200, 300         |
-| Extra charge       | no            | step 1        | step 2        | 200, 300              |
-| The stones (a way) | step 1        | step 2        | step 3        | fork or 250, 200, 300 |
-| The barrel (a way) | no            | step 1        | step 2        | fork or 250, 200, 300 |
-| The drum (a way)   | no            | no            | step 1        | fork or 250, 200, 300 |
-| Silk bomb          | yes           | yes           | yes           | 90                    |
-| Snowberries        | no            | no            | yes           | 120                   |
-| Talismans          | 2 random ones | 2 random ones | 2 random ones | 120 to 200            |
-| A third talisman   | no            | no            | yes           | 250                   |
-| A spot             | yes           | yes           | yes           | 15 to 30              |
+| Thing               | Chapter 1     | Chapter 2     | Chapter 3     | Chapter 4     | Pollen for each step    |
+| ------------------- | ------------- | ------------- | ------------- | ------------- | ----------------------- |
+| Strength            | steps 1 and 2 | step 3        | step 4        | step 5        | 150, 200, 300, 400, 500 |
+| Bigger magazine     | step 1        | step 2        | step 3        | step 4        | 150, 250, 350, 450      |
+| Special power       | step 1        | step 2        | step 3        | no new step   | 120, 200, 300           |
+| Extra charge        | no            | step 1        | step 2        | no new step   | 200, 300                |
+| The stones (a way)  | step 1        | step 2        | step 3        | no new step   | fork or 250, 200, 300   |
+| The barrel (a way)  | no            | step 1        | step 2        | step 3        | fork or 250, 200, 300   |
+| The drum (a way)    | no            | no            | step 1        | step 2        | fork or 250, 200, 300   |
+| The coating (a way) | no            | no            | no            | step 1        | fork or 250, 200, 300   |
+| Silk bomb           | yes           | yes           | yes           | yes           | 90                      |
+| Snowberries         | no            | no            | yes           | yes           | 120                     |
+| Touch-me-not        | no            | no            | no            | yes           | 120                     |
+| Talismans           | 2 random ones | 2 random ones | 2 random ones | 2 random ones | 120 to 200              |
+| A third talisman    | no            | no            | yes           | yes           | 250                     |
+| A spot              | yes           | yes           | yes           | yes           | 15 to 30                |
 
 - **Not all is affordable, on purpose:** the pollen of the levels stay as they are. Chapter 1 gives about 730 pollen and the bonuses. Its things cost about twice as much. Each player builds his own Seven.
 - **The steps of the ways** (`WAY_STEPS`, `WAY_STEP_PRICES` in `src/content/forks.ts`): each chapter sells one more step. The last step of the stones comes in chapter 3, the one of the barrel in chapter 4.

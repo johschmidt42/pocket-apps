@@ -2319,7 +2319,8 @@ const dragonfly = (
  */
 const giantMosquito = (
   <>
-    <circle cx="20" cy="17" r="13.5" fill="#dfe6f2" stroke={OUTLINE} strokeWidth="1.2" />
+    {/* The moon lets light through: else it hides the long legs in the shadow of the boss on the map. */}
+    <circle cx="20" cy="17" r="13.5" fill="#dfe6f2" opacity="0.4" />
     {both(
       <>
         {limb("M17 15 L8.5 5.5 L3 15 L2.4 22", "#1d2030", 1.5)}

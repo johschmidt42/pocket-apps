@@ -78,7 +78,7 @@ export type CaddisPhase = {
 export const CADDIS = {
   /** The circle of its head. The other targets are the columns of its house (`CADDIS_PART`). */
   radius: 40,
-  hitPoints: 4800,
+  hitPoints: 6600,
   entrySeconds: ARRIVAL.seconds,
   /**
    * A heap of pretty stones lies on the gravel bed: its house. Then its head comes out, and it fits one more piece, steps
@@ -123,7 +123,7 @@ export const CADDIS = {
    * weaker (`mended`), and one that lies in the water has only `loose` of them. When a piece breaks off, the glue of the pieces
    * beside it tears: they lose `tear` of their full life, but never the last of it.
    */
-  piece: { hitPoints: 72, mended: 0.75, loose: 0.4, tear: 0.35 },
+  piece: { hitPoints: 88, mended: 0.75, loose: 0.4, tear: 0.35 },
   /**
    * The damage on its soft body through a hole, in its weak moments (`open`), without its house (`naked`), on its hard head
    * while it has a house, and of a blast (it finds more than one hole at a time).
