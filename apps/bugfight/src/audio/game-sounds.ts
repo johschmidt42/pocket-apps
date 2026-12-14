@@ -283,6 +283,8 @@ const LASTING = [
   "musicAntnestDeep",
   "musicAntnestAlarm",
   "musicPicnic",
+  "musicPicnicDusk",
+  "musicPicnicWasps",
   "musicForest",
   "musicForestDeep",
   "musicForestWild",
@@ -295,6 +297,9 @@ const LASTING = [
   "musicBossCutter",
   "musicBossCentipede",
   "musicBossStag",
+  "musicBossFly",
+  "musicBossHarvestman",
+  "musicBossWasp",
   "musicRain",
   "ambGarden",
   "ambPond",
@@ -374,12 +379,13 @@ const FIGHT_MUSIC = {
 const FIGHT_VARIATIONS = {
   antnest: ["musicAntnestDeep", "musicAntnestAlarm"],
   forest: ["musicForestDeep", "musicForestWild"],
+  picnic: ["musicPicnicDusk", "musicPicnicWasps"],
 } as const satisfies Partial<Record<SceneName, readonly SoundName[]>>;
 
 /** The piece of the fight at a place, in this variation. */
 function fightMusic(scene: SceneName, variation: number): SoundName {
   const variations: readonly SoundName[] =
-    scene === "antnest" || scene === "forest" ? FIGHT_VARIATIONS[scene] : [];
+    scene === "antnest" || scene === "forest" || scene === "picnic" ? FIGHT_VARIATIONS[scene] : [];
   const pieces = [FIGHT_MUSIC[scene], ...variations];
   return pieces[Math.min(variation, pieces.length - 1)] ?? FIGHT_MUSIC[scene];
 }
