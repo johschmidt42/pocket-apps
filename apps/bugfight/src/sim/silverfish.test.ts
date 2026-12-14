@@ -139,6 +139,10 @@ describe("the shoals", () => {
     expect(headOf(shoal).x).toBeLessThan(-FIELD.width / 2);
     const row = shoal.lane!.at - state.attacks.silverfish.drift;
     expect(Math.abs(row - state.player.y)).toBeLessThan(SILVERFISH.cell.y);
+    // It runs through the whole field, and hides only at the far side.
+    runUntil(state, () => shoal.state === "rushing", 2);
+    runUntil(state, () => shoal.state === "hidden", 6);
+    expect(headOf(shoal).x).toBeGreaterThan(FIELD.width / 2);
   });
 
   test("the bot keeps out of the lane until the shoal has passed", () => {

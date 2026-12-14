@@ -399,8 +399,12 @@ function moveShoal(state: GameState, shoal: Shoal, fish: Silverfish[], events: S
   const start =
     shoal.state === "rushing" ? Math.min(0.25 + shoal.ticks * TICK_SECONDS * HURRY, 1) : 1;
   run(state, shoal, wanted * start * TICK_SECONDS, events);
-  // The whole shoal is out: it hides, and it comes back on another way.
-  if (shoal.state === "rushing" && fish.every((one) => isOut(pointOfWay(shoal, one.at), drift))) {
+  // The whole shoal is out: it hides, and it comes back on another way. A rush through a row also starts out of the field:
+  // only the far side counts.
+  const now = headOf(shoal);
+  const far = now.x * shoal.dirX + (now.y - drift) * shoal.dirY > 0;
+  const out = far && fish.every((one) => isOut(pointOfWay(shoal, one.at), drift));
+  if (shoal.state === "rushing" && out) {
     shoal.lane = null;
     enter(shoal, "hidden", ticksOf(within(state, SILVERFISH.hiddenSeconds)));
   }
