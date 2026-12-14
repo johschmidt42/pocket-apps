@@ -44,6 +44,11 @@ import {
 import { creamRain, flylordEffects, flylordSkin, isFlylordEvent } from "./flylord-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { isWaspQueenEvent, PAPER_COLORS, waspQueenEffects } from "./waspqueen-effects.ts";
+import {
+  giantMosquitoEffects,
+  isGiantMosquitoEvent,
+  mosquitoDeath,
+} from "./giantmosquito-effects.ts";
 import { GLOW } from "./stage.ts";
 
 /** The effects of the picture for the events of the sim: particles and the screen shake. */
@@ -714,6 +719,12 @@ const WASP_CHIPS: Burst = {
   colors: [new Color("#2a2226"), new Color("#f2b21b"), new Color("#ffe08a")],
 };
 
+/** A hit on the giant mosquito: black chips of her shell, and the silver scales. */
+const MOSQUITO_CHIPS: Burst = {
+  ...BOSS_SKIN,
+  colors: [new Color("#191c2b"), new Color("#dfe7f5"), new Color("#8f9cba")],
+};
+
 /** A hit on a hexagon of a paper wall: small scraps of gray paper. */
 const WALL_SCRAPS: Burst = { ...BOSS_SKIN, count: 4, size: 5, fall: 260, colors: PAPER_COLORS };
 
@@ -723,6 +734,8 @@ const BOSS_CHIPS: Partial<Record<EnemyKindName, Burst>> = {
   centipede: SHELL_CHIPS,
   harvestman: SHELL_CHIPS,
   waspqueen: WASP_CHIPS,
+  giantmosquito: MOSQUITO_CHIPS,
+  mosquitodouble: MOSQUITO_CHIPS,
 };
 
 /** The bits of a hit on a boss: some bosses change their body in the fight. */
@@ -1011,6 +1024,13 @@ export function createEffects(seed: number): Effects {
     boss.seconds += seconds;
     const part = Math.min(boss.seconds / BOSS_DEATH.blastSeconds, 1);
     const falls = boss.kind === "dragonfly";
+    // The giant mosquito has no blast of fire: her belly bursts as a firework of juice, and she sinks.
+    if (boss.kind === "giantmosquito") {
+      const before = boss.seconds - seconds;
+      const end = BOSS_DEATH.blastSeconds;
+      trauma = Math.max(trauma, mosquitoDeath(boss, before, boss.seconds, end, particles));
+      return part < 1;
+    }
     if (part >= 1) {
       if (falls) fallIntoWater(boss.x, boss.y, particles);
       else {
@@ -1115,6 +1135,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isFlylordEvent(event)) {
           trauma = Math.max(trauma, flylordEffects(event, particles));
+          continue;
+        }
+        if (isGiantMosquitoEvent(event)) {
+          trauma = Math.max(trauma, giantMosquitoEffects(event, particles));
           continue;
         }
         if (isWaspQueenEvent(event)) {

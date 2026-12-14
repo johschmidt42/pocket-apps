@@ -2167,6 +2167,51 @@ const dragonfly = (
     )}
   </>
 );
+/**
+ * The giant mosquito: her small dark face with the big red eyes and the feathers of her antennas, her long needle, her
+ * white-banded legs and her glowing belly, in front of the moon.
+ */
+const giantMosquito = (
+  <>
+    <circle cx="20" cy="17" r="13.5" fill="#dfe6f2" stroke={OUTLINE} strokeWidth="1.2" />
+    {both(
+      <>
+        {limb("M17 15 L8.5 5.5 L3 15 L2.4 22", "#1d2030", 1.5)}
+        {limb("M16.6 18 L6 15.5 L3.6 26 L5.4 32", "#1d2030", 1.5)}
+        {limb("M17 21 L9 24 L8.6 33 L11.4 38", "#1d2030", 1.5)}
+        <path
+          d="M6.2 8.4 L4.2 12 M3.9 18.4 L3.6 22 M4.6 21 L3.7 25 M8.8 27.6 L8.6 31"
+          stroke="#f4f6fb"
+          strokeWidth="1.7"
+        />
+        <path
+          d="M17 10 Q8.4 4.6 6.6 12.4 Q9.6 17 17.4 14.4 Z"
+          fill="#aebbd2"
+          stroke={OUTLINE}
+          strokeWidth="1"
+          opacity="0.9"
+        />
+      </>,
+    )}
+    <ellipse cx="20" cy="7.4" rx="4.6" ry="6.6" fill="#c81e34" stroke={OUTLINE} strokeWidth="1.4" />
+    <path d="M16.4 4.6 Q20 6.4 23.6 4.6 M15.6 8.4 Q20 10.4 24.4 8.4" fill="none" stroke="#1d2030" />
+    <ellipse cx="20" cy="16.6" rx="5.4" ry="5" fill="#1d2030" stroke={OUTLINE} strokeWidth="1.4" />
+    <path
+      d="M17.6 14 Q16.6 17 18.6 19.4 M22.4 14 Q23.4 17 21.4 19.4"
+      fill="none"
+      stroke="#f4f6fb"
+    />
+    <path d="M20 26 L20 39.4" stroke={OUTLINE} strokeWidth="2.6" strokeLinecap="round" />
+    <path d="M20 27 L20 38.6" stroke="#f4f6fb" strokeWidth="1" strokeLinecap="round" />
+    <ellipse cx="20" cy="24" rx="4.6" ry="4" fill="#2b3048" stroke={OUTLINE} strokeWidth="1.4" />
+    {both(
+      <>
+        {eye(17, 24.4, 2.3)}
+        {brow("M13.8 21 L18.6 23")}
+      </>,
+    )}
+  </>
+);
 
 /**
  * The wasp queen: her yellow face with the angry eyes and the crown of points, her narrow waist, her striped bell, her
@@ -2229,4 +2274,5 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   flylord,
   waspqueen: waspQueen,
   dragonfly,
+  giantmosquito: giantMosquito,
 };

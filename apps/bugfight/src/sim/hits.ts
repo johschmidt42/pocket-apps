@@ -33,6 +33,7 @@ import { flylordStrikes } from "./flylord.ts";
 import { ringsHurt } from "./year-rings.ts";
 import { cellsHurt } from "./comb-cells.ts";
 import { catchInDrift } from "./drift-leaves.ts";
+import { mosquitoStrikes, needleStole } from "./giantmosquito.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 
@@ -521,12 +522,15 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const belly = flylordStrikes(state);
   // The wasp queen: a cell of her board bursts under Seven.
   const cells = cellsHurt(state);
-  const bosses = antlers || claws || belly || cells;
   // The water striders: a spout where two rings cross, or the wave of the last one.
   const spout = striderWaterHurts(state);
+  // The giant mosquito: a stab of her needle, a ring of her whine or one of her legs.
+  const needle = mosquitoStrikes(state);
+  const bosses = antlers || claws || belly || cells || needle;
   const others = blast || stink || fall || jet || spout || bosses || swatterHurts(state);
   if (drop === -1 && bodies.length === 0 && !others) return;
 
+  needleStole(state, state.drops[drop]);
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);
   player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);

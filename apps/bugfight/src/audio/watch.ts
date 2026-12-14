@@ -133,6 +133,8 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     glaring: "hoverWarn",
     basking: "cutterDizzy",
   },
+  hatchling: { aiming: "mosquitoWarn" },
+  giantmosquito: { entering: "bossIntro" },
   waspguard: { hatching: "waspGuardHatch", aiming: "mosquitoWarn" },
   antqueen: {
     entering: "bossIntro",

@@ -16,6 +16,7 @@ import { fightStag } from "./bot-stag.ts";
 import { createBottlePilot } from "./bot-bottles.ts";
 import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
 import { fightWaspQueen } from "./bot-waspqueen.ts";
+import { createMosquitoPilot } from "./bot-giantmosquito.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
@@ -106,6 +107,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
   /** The ticks until the bot can fire the next rocket. */
   let rocketTicks = 0;
   const throughBottles = createBottlePilot();
+  const aroundMosquito = createMosquitoPilot();
   return (state) => {
     const { player } = state;
     own ??= player.weapon;
@@ -256,6 +258,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       y: height,
     });
     if (fromWaspQueen !== undefined) ({ x: wantX, y: wantY } = fromWaspQueen);
+
+    // The giant mosquito: off the marks of her needle, through the gaps of her whine, under the one with a mirror image.
+    const fromMosquito = aroundMosquito(state, { x: targetX, y: height });
+    if (fromMosquito !== undefined) ({ x: wantX, y: wantY } = fromMosquito);
 
     // The giant centipede: out of its ring, off its way and its body, under its head.
     const fromCentipede = fightCentipede(state);

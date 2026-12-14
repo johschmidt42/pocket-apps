@@ -452,6 +452,32 @@ import {
   waspQueenLine,
   waspQueenParts,
 } from "./waspqueen.ts";
+import {
+  addGiantMosquito,
+  giantMosquitoDamage,
+  giantMosquitoDied,
+  giantMosquitoKeep,
+  giantMosquitoParts,
+  giantMosquitoTarget,
+  hurtGiantMosquito,
+  isMosquitoHarmless,
+  isMosquitoUntouchable,
+  isOnlyImage,
+  moveGiantMosquito,
+} from "./giantmosquito.ts";
+import {
+  addNoBrood,
+  doubleDied,
+  doublesLeave,
+  hatchlingsLeave,
+  moveDouble,
+  moveHatchling,
+  moveEggRaft,
+  moveWriggler,
+  raftsHatch,
+  wrigglersHatch,
+  wrigglerUnder,
+} from "./mosquito-brood.ts";
 import { addPaperWalls, movePaper, papersLeave } from "./paper-walls.ts";
 import { addWaspGuards, guardLine, moveWaspGuard } from "./wasp-guard.ts";
 import {
@@ -1432,6 +1458,89 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     },
     lootless: true,
     botIgnores: (guard) => guard.state === "hatching" || guard.state === "thrusting",
+    botWeapon: () => "own",
+  },
+  // The boss of chapter 4 (see `giantmosquito.ts`). In her entrance only her mirror image is there. Her needle, her whine
+  // and her legs have their own check in `hits.ts`.
+  giantmosquito: {
+    ...PLAIN,
+    add: addGiantMosquito,
+    move: moveGiantMosquito,
+    hidden: isOnlyImage,
+    damage: (boss, _by, damage) => giantMosquitoDamage(boss, damage),
+    targetRadius: giantMosquitoTarget,
+    gasProof: isMosquitoUntouchable,
+    silkProof: isMosquitoUntouchable,
+    harmless: isMosquitoHarmless,
+    moreBodies: giantMosquitoParts,
+    onHurt: (state, boss, before, events) => {
+      hurtGiantMosquito(state, boss, before, events);
+    },
+    onDeath: giantMosquitoDied,
+    lootless: true,
+    botIgnores: isMosquitoUntouchable,
+    botKeep: giantMosquitoKeep,
+    botWeapon: () => "own",
+  },
+  // Her doubles in the mist (see `mosquito-brood.ts`): they burst into midges. They drop nothing.
+  mosquitodouble: {
+    ...PLAIN,
+    add: addNoBrood,
+    move: (state, double) => {
+      moveDouble(state, double);
+    },
+    startAttacks: (state, doubles) => {
+      doublesLeave(state, doubles);
+    },
+    hidden: (double) => double.state === "fading",
+    harmless: (double) => double.state === "fading",
+    onDeath: doubleDied,
+    lootless: true,
+    // The bot sees the mirror image: it shoots the real one.
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // Her rafts of eggs. They swim: they do not hurt. The larvae jerk out of them.
+  eggraft: {
+    ...PLAIN,
+    add: addNoBrood,
+    move: (_state, raft, _group, events) => {
+      moveEggRaft(raft, events);
+    },
+    startAttacks: (state, rafts, _group, events) => {
+      raftsHatch(state, rafts, events);
+    },
+    harmless: () => true,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // Her larvae: under the water while they jerk, at the surface while they hang. They do not hurt.
+  wriggler: {
+    ...PLAIN,
+    add: addNoBrood,
+    move: (_state, larva, _group, events) => {
+      moveWriggler(larva, events);
+    },
+    startAttacks: (state, larvae, _group, events) => {
+      wrigglersHatch(state, larvae, events);
+    },
+    under: wrigglerUnder,
+    harmless: () => true,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // The young mosquitoes out of her larvae: they sting along a line.
+  hatchling: {
+    ...PLAIN,
+    add: addNoBrood,
+    move: (state, young, _group, events) => {
+      moveHatchling(state, young, events);
+    },
+    startAttacks: (state, young) => {
+      hatchlingsLeave(state, young);
+    },
+    inLine: (young) => (young.state === "warning" || young.state === "stinging" ? young : null),
+    lootless: true,
     botWeapon: () => "own",
   },
   // The pieces of bark that the stag beetle throws (see `stagbranches.ts`). They catch the shots. They drop nothing.

@@ -40,6 +40,14 @@ import {
   type WaspQueenGroup,
 } from "./waspqueen.ts";
 import {
+  GIANT_MOSQUITO,
+  type EggRaftGroup,
+  type GiantMosquitoGroup,
+  type HatchlingGroup,
+  type MosquitoDoubleGroup,
+  type WrigglerGroup,
+} from "./giantmosquito.ts";
+import {
   BULLET_ANT,
   GIANT_CUTTER,
   type BulletAntGroup,
@@ -173,6 +181,15 @@ export type Wave = {
   waspQueen?: WaspQueenGroup;
   paperWalls?: PaperWallGroup;
   waspGuards?: WaspGuardGroup;
+  /**
+   * The giant mosquito: the boss of chapter 4 (see `content/giantmosquito.ts`), her doubles, her rafts of eggs, her larvae
+   * and the young mosquitoes.
+   */
+  giantMosquito?: GiantMosquitoGroup;
+  mosquitoDoubles?: MosquitoDoubleGroup;
+  eggRafts?: EggRaftGroup;
+  wrigglers?: WrigglerGroup;
+  hatchlings?: HatchlingGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -280,6 +297,11 @@ export const GROUP_OF = {
   dragonfly: "dragonfly",
   paperwall: "paperWalls",
   waspguard: "waspGuards",
+  giantmosquito: "giantMosquito",
+  mosquitodouble: "mosquitoDoubles",
+  eggraft: "eggRafts",
+  wriggler: "wrigglers",
+  hatchling: "hatchlings",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -731,6 +753,7 @@ export const BOSS_CHOICES = [
   "flylord",
   "waspqueen",
   "dragonfly",
+  "giantmosquito",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -743,6 +766,7 @@ export const CHAPTER_BOSSES = [
   "antqueen",
   "stagbeetle",
   "waspqueen",
+  "giantmosquito",
 ] as const satisfies BossChoice[];
 export type ChapterBoss = (typeof CHAPTER_BOSSES)[number];
 
@@ -759,6 +783,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   flylord: ["flylord"],
   waspqueen: ["waspqueen"],
   dragonfly: ["dragonfly"],
+  giantmosquito: ["giantmosquito"],
 };
 
 /** The wave of each boss fight. */
@@ -792,6 +817,14 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   // Her walls of paper come only when she builds them, and her guard only when she calls it.
   waspqueen: { waspQueen: { top: 205 }, paperWalls: { count: 0 }, waspGuards: { count: 0 } },
   dragonfly: { dragonfly: { top: 205 } },
+  // Her rafts, her larvae and the young mosquitoes come only when she lays them, and her doubles only in her mirror.
+  giantmosquito: {
+    giantMosquito: { top: 205 },
+    mosquitoDoubles: { count: 0 },
+    eggRafts: { count: 0 },
+    wrigglers: { count: 0 },
+    hatchlings: { count: 0 },
+  },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -809,4 +842,5 @@ export const BOSS_INFO: {
   flylord: FLYLORD,
   waspqueen: WASP_QUEEN,
   dragonfly: DRAGONFLY,
+  giantmosquito: GIANT_MOSQUITO,
 };

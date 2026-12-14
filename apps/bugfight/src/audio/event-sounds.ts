@@ -202,6 +202,34 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "wasp-queen-build": "waspQueenBuild",
   "wasp-queen-cell": "waspQueenCell",
   "wasp-queen-thrust": "waspGuardThrust",
+  // The giant mosquito: nearly all of her moments have their own sound.
+  "giant-mosquito-image": "giantMosquitoImage",
+  "giant-mosquito-descend": "giantMosquitoDescend",
+  "giant-mosquito-aim": "giantMosquitoAim",
+  // A stitch of her seams is softer (see `soundFor`).
+  "giant-mosquito-stab": "giantMosquitoStab",
+  "giant-mosquito-stuck": "giantMosquitoStuck",
+  "giant-mosquito-free": "giantMosquitoFree",
+  "giant-mosquito-open": "giantMosquitoOpen",
+  "giant-mosquito-needles": "giantMosquitoNeedles",
+  "giant-mosquito-glide": "giantMosquitoGlide",
+  "giant-mosquito-raft": "giantMosquitoRaft",
+  "giant-mosquito-hatch": "giantMosquitoHatch",
+  "giant-mosquito-fly": "giantMosquitoFly",
+  "giant-mosquito-dart": "mosquitoDive",
+  "giant-mosquito-raise": "giantMosquitoRaise",
+  "giant-mosquito-slap": "giantMosquitoSlap",
+  "giant-mosquito-breathe": "giantMosquitoBreathe",
+  // A high tone has its own sound (see `soundFor`).
+  "giant-mosquito-tone": "giantMosquitoToneLow",
+  "giant-mosquito-mist": "giantMosquitoMist",
+  "giant-mosquito-swap": "giantMosquitoSwap",
+  "giant-mosquito-found": "giantMosquitoFound",
+  "giant-mosquito-drink": "giantMosquitoGlide",
+  "giant-mosquito-sip": "giantMosquitoSip",
+  "giant-mosquito-spill": "giantMosquitoSpill",
+  "giant-mosquito-thread": "giantMosquitoThread",
+  "giant-mosquito-tired": "giantMosquitoTired",
   // The giant centipede: some smaller sounds are of other bosses.
   "centipede-uncurl": "spiderScuttle",
   "centipede-run": "centipedeRun",
@@ -347,6 +375,10 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   bottle: "shell",
   chaser: "wasp",
   mosquito: "mosquito",
+  mosquitodouble: "mosquito",
+  hatchling: "mosquito",
+  wriggler: "soft",
+  eggraft: "sac",
   anopheles: "mosquito",
   hoverfly: "mosquito",
   firefly: "light",
@@ -452,6 +484,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   bulletant: "bulletDeath",
   stagbeetle: "stagDeath",
   waspqueen: "waspQueenDeath",
+  giantmosquito: "giantMosquitoDeath",
   centipede: "centipedeDeath",
   harvestman: "harvestmanDeath",
   flylord: "flylordDeath",
@@ -471,6 +504,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   stagbeetle: "stagRoar",
   waspqueen: "waspQueenRoar",
   dragonfly: "dragonflyRoar",
+  giantmosquito: "giantMosquitoRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -486,6 +520,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   stagbeetle: "stagRage",
   waspqueen: "waspQueenRage",
   dragonfly: "dragonflyRage",
+  giantmosquito: "giantMosquitoRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
@@ -543,6 +578,9 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "finale-tick") return finaleTickOf(event.left);
   if (event.type === "kernel-pop") return POPS[event.size];
   if (event.type === "clod-impact") return IMPACTS[event.size];
+  if (event.type === "giant-mosquito-tone" && event.pitch === "high")
+    return "giantMosquitoToneHigh";
+  if (event.type === "giant-mosquito-stab" && event.kind === "stitch") return "giantMosquitoStitch";
   if (event.type === "boss-roar" && isOneOf(BOSS_CHOICES, event.boss))
     return BOSS_ROARS[event.boss];
   if (event.type === "boss-rage" && isOneOf(BOSS_CHOICES, event.boss))
@@ -569,6 +607,7 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   stagDeath: ["bossHit", "enemyDied"],
   centipedeDeath: ["bossHit", "enemyDied"],
   dragonflyDeath: ["bossHit", "enemyDied"],
+  giantMosquitoDeath: ["bossHit", "enemyDied"],
   harvestmanDeath: ["bossHit", "enemyDied"],
   flylordDeath: ["bossHit", "enemyDied"],
   waspQueenDeath: ["bossHit", "enemyDied"],

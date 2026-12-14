@@ -55,6 +55,8 @@ import { createCreamCakeView } from "./cream-cake-view.ts";
 import { createDragonflyMarksView } from "./dragonfly-marks-view.ts";
 import { createFlylordMarksView } from "./flylord-marks-view.ts";
 import { createWaspQueenMarksView } from "./waspqueen-marks-view.ts";
+import { createMosquitoMarksView } from "./mosquito-marks-view.ts";
+import { createMosquitoMirrorView } from "./mosquito-mirror-view.ts";
 import { createCombFloorView } from "./comb-floor-view.ts";
 import { createStinkView } from "./stink-view.ts";
 import { createThreadsView } from "./threads-view.ts";
@@ -236,6 +238,8 @@ const SCENE_ORDER = [
   "bossMarks",
   "stagMarks",
   "waspQueenMarks",
+  "mosquitoMirror",
+  "mosquitoMarks",
   "centipedeMarks",
   "harvestmanMarks",
   "flylordMarks",
@@ -325,6 +329,8 @@ const UPDATE_ORDER = allLayers([
   "bossMarks",
   "stagMarks",
   "waspQueenMarks",
+  "mosquitoMirror",
+  "mosquitoMarks",
   "centipedeMarks",
   "harvestmanMarks",
   "flylordMarks",
@@ -412,6 +418,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const bossMarks = createBossMarksView();
   const stagMarks = createStagMarksView();
   const waspQueenMarks = createWaspQueenMarksView();
+  const mosquitoMirror = createMosquitoMirrorView();
+  const mosquitoMarks = createMosquitoMarksView();
   const centipedeMarks = createCentipedeMarksView();
   const harvestmanMarks = createHarvestmanMarksView();
   const harvestmanLegs = createHarvestmanLegsView();
@@ -937,6 +945,24 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: waspQueenMarks.reset,
       dispose: waspQueenMarks.dispose,
+    },
+    // The water under the giant mosquito: her mirror image, the moon, the mist and the leaves of the water lilies.
+    mosquitoMirror: {
+      object: mosquitoMirror.object,
+      update: (state, { events, seconds }) => {
+        mosquitoMirror.update(state, events, seconds);
+      },
+      reset: mosquitoMirror.reset,
+      dispose: mosquitoMirror.dispose,
+    },
+    // The marks of her needle, her legs and her whine.
+    mosquitoMarks: {
+      object: mosquitoMarks.object,
+      update: (state, { events, seconds }) => {
+        mosquitoMarks.update(state, events, seconds);
+      },
+      reset: mosquitoMarks.reset,
+      dispose: mosquitoMarks.dispose,
     },
     // The heap of leaves of the giant centipede, the footprints of its next way, its ring, its burst and its holes.
     centipedeMarks: {
