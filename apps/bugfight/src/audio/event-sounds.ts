@@ -144,6 +144,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The surface of the pond: something dives or comes up, or steps on it.
   "water-splash": "raindropSplash",
   "water-ring": "raindropSplash",
+  // The lamps of the cellar: the light flares up with a soft call of light.
+  "lamp-flare": "glowwormCall",
   // The hunters under the pond.
   "beetle-bubbles": "beetleBubbles",
   "beetle-leap": "beetleLeap",

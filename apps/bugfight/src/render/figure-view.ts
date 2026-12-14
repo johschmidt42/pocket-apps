@@ -61,6 +61,11 @@ export type FigureView = {
   fade: (opacity: number) => void;
   /** Takes the figure under water, from 0 (over it) to 1 (deep): its colors go to the dark teal of the pond. */
   sink: (depth: number) => void;
+  /**
+   * Puts the figure into the dark of the cellar, from 0 (in the light) to 1: its colors get darker. A part that `shines`
+   * (an eye) keeps its color.
+   */
+  shade: (dark: number) => void;
   dispose: () => void;
 };
 
@@ -72,6 +77,9 @@ const FRONT = new Vector3(0, 0, 1);
 /** The color of a thing deep in the pond, and the most part of it in the color of a figure. */
 const DEEP = new Color("#0b3138");
 const DEEP_PART = 0.82;
+/** The color of a figure in the dark of the cellar, and the most part of it: the figure stays easy to see. */
+const NIGHT = new Color("#0a0d1c");
+const NIGHT_PART = 0.8;
 
 /** The shapes are the same for all figures. A map keeps one geometry for each shape. */
 const geometries = new Map<string, BufferGeometry>();
@@ -122,6 +130,8 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
   /** Each figure has its own materials, so that a flash changes only this figure. */
   const materials = new Map<string, Material>();
   const toons: MeshToonMaterial[] = [];
+  /** The materials of the parts that shine in the dark. */
+  const shining = new Set<Material>();
   /** The meshes of the outline: a fade gives them an outline of their own. */
   const outlines: Mesh[] = [];
   /** The outline of this figure while it fades, or `null`: then it has the shared outline. */
@@ -138,7 +148,7 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     const globe = part.shape?.kind === "globe";
     const picture =
       part.shape?.kind === "picture" || part.shape?.kind === "globe" ? part.shape.picture : null;
-    const key = `${surface} ${color} ${String(vertexColors)} ${String(flashes)} ${String(shine)} ${String(picture)}`;
+    const key = `${surface} ${color} ${String(vertexColors)} ${String(flashes)} ${String(shine)} ${String(picture)} ${String(part.shines === true)}`;
     let material = materials.get(key);
     if (material === undefined) {
       if (picture !== null) {
@@ -166,6 +176,7 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
         });
       }
       materials.set(key, material);
+      if (part.shines === true) shining.add(material);
     }
     return material;
   };
@@ -248,10 +259,17 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
   /** The colors as built: a dive starts from them. */
   const dry = [...materials.values()].flatMap((material) =>
     "color" in material && material.color instanceof Color
-      ? [{ now: material.color, built: material.color.clone() }]
+      ? [{ now: material.color, built: material.color.clone(), shines: shining.has(material) }]
       : [],
   );
   let sunk = 0;
+  let shaded = 0;
+  const recolor = () => {
+    for (const { now, built: first, shines } of dry) {
+      now.copy(first).lerp(DEEP, sunk * DEEP_PART);
+      if (!shines) now.lerp(NIGHT, shaded * NIGHT_PART);
+    }
+  };
 
   let time = startTime;
   let motion = base;
@@ -319,7 +337,12 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     sink(depth) {
       if (depth === sunk) return;
       sunk = depth;
-      for (const color of dry) color.now.copy(color.built).lerp(DEEP, depth * DEEP_PART);
+      recolor();
+    },
+    shade(dark) {
+      if (dark === shaded) return;
+      shaded = dark;
+      recolor();
     },
     dispose() {
       for (const material of materials.values()) material.dispose();

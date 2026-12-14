@@ -81,6 +81,7 @@ import { createBottlesView } from "./bottles-view.ts";
 import { TABLE } from "./bottle-shapes.ts";
 import { createPearlView } from "./pearl-view.ts";
 import { createPopcornView } from "./popcorn-view.ts";
+import { createDarkView } from "./dark-view.ts";
 import { createWaterView } from "./water-view.ts";
 import { createDriftLeavesView } from "./drift-leaves-view.ts";
 import { createAmbushView } from "./ambush-view.ts";
@@ -215,6 +216,7 @@ const SCENE_ORDER = [
   "armory",
   "workbench",
   "background",
+  "dark",
   "court",
   "tree",
   "passage",
@@ -267,6 +269,7 @@ const SCENE_ORDER = [
   "leaves",
   "falls",
   "lanterns",
+  "lamps",
   "cocoons",
   "burns",
   "showcase",
@@ -320,6 +323,8 @@ function allLayers<const T extends readonly LayerName[]>(order: T & AllLayers<T>
 const UPDATE_ORDER = allLayers([
   "background",
   "passage",
+  "dark",
+  "lamps",
   "court",
   "gas",
   "stink",
@@ -477,6 +482,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const storm = createStormView();
   const popcorn = createPopcornView();
   const pearl = createPearlView();
+  const dark = createDarkView();
   const water = createWaterView();
   const driftLeaves = createDriftLeavesView();
   const ambush = createAmbushView();
@@ -555,6 +561,25 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       dispose: () => {
         background.dispose();
+      },
+    },
+    // The dark of the cellar. It moves its lamps too.
+    dark: {
+      object: dark.object,
+      update: (state, moment) => {
+        dark.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: dark.dispose,
+    },
+    lamps: {
+      object: dark.lamps,
+      update: () => {
+        // Nothing: see the dark.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the dark.
       },
     },
     gas: {

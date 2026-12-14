@@ -309,6 +309,30 @@ Rules and numbers:
 - **The music:** three pieces for the levels, and one for each boss.
 - **The map:** chapter 3 turned over. The path goes along the top to the dragonfly in the left curve, back along the bottom to the Master Builder in the right curve, and then through the middle. The giant mosquito sits in the middle.
 
+## Chapter 5 (in work since 2026-12-14)
+
+The vaulted cellar (`cellar`). The user after chapter 4: "Die Level machen brutal Spaß". He started this chapter on 2026-12-14 ("Ich bin gespannt!") and decided nothing in it: everything here is Claude's choice until he plays it.
+
+**The idea:** light and dark. The floor is full of creatures that hate the light, and the air is full of some that love it. **The lamps are a tool of the player:** a stone that hits a lamp makes it flare up for some seconds. The flare draws the moths into one place and drives the cockroaches and the silverfish out of it. The dark never hides Seven, the shots or a warning. An enemy in the dark is a dark figure with shining eyes. The way goes down: from the last daylight at the stairs, past the stores, the wine, the coal and the boiler, to the old vault under the house.
+
+0. "The Fork" ("Die Gabelung"), a workshop with the fork of the attachment: a fan or a crank. It goes on top of the barrel and does not replace it, as the coating goes on top of the stones.
+1. "Down the Stairs" ("Die Kellertreppe"), waves in the form `stairs`: the woodlice and the first lamps.
+2. "The Pantry" ("Die Vorratskammer"), waves in `pantry`: the meal moths in the light.
+3. The first hazard level: "The Mousetraps" ("Die Mausefallen"), in `pantry`.
+4. "The Wine Cellar" ("Der Weinkeller"), waves in `wine`: the cellar spiders and the silverfish.
+5. The first mini boss: "The Deathwatch" ("Die Totenuhr"), in `wine`: a deathwatch beetle in an old barrel that fights as a clock.
+6. Workshop 1.
+7. "The Coal Cellar" ("Der Kohlenkeller"), waves in `coal`: the cockroaches.
+8. The second hazard level: "The Coal Chute" ("Die Kohlenrutsche"), in `coal`: big lumps break into small ones; a tribute to Asteroids.
+9. "The Boiler" ("Der Heizkessel"), waves in `boiler`: the millipede on the hot pipes.
+10. The second mini boss: "The Cockroach King" ("Der Schabenkönig"), in `boiler`: he loses his head, and both parts go on.
+11. Workshop 2.
+12. "The Old Drain" ("Der alte Abfluss"), waves in `drain`: the wet guests of the cellar.
+13. The third hazard level: "Candlelight" ("Kerzenlicht"), in `vault`: Seven keeps the candles burning.
+14. "The Old Vault" ("Das alte Gewölbe"), six waves in `vault` with nearly all guests of the chapter: the longest level.
+15. Workshop 3.
+16. "The Iron Woodlouse" ("Die Eiserne Assel"): the boss fight with 5 phases, in `well`, on the round cover of the old well.
+
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
 The user's idea: the tutorial is one flight, not a list of levels that the player starts on the map. The levels are only

@@ -546,6 +546,8 @@ export type SimEvent =
    */
   | { type: "water-splash"; x: number; y: number; size: number }
   | { type: "water-ring"; x: number; y: number; size: number }
+  /** A lamp of the cellar flares up: a stone or a burst hit it. */
+  | { type: "lamp-flare"; x: number; y: number }
   /** A damselfly steps aside from a stone: from here to `toX`, `toY`, in a flash. */
   | { type: "damselfly-dodge"; x: number; y: number; toX: number; toY: number }
   /** A mayfly leaps out of its skin. */

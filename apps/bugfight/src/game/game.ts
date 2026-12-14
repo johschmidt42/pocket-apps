@@ -1,3 +1,4 @@
+import { withLamps } from "../content/lamps.ts";
 import { shopLayoutOf } from "../render/bench-places.ts";
 import { drawsNow, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
@@ -781,7 +782,11 @@ export function createGame(
     // A level of the campaign names the moves of its waves itself (`moves` in `content/campaign.ts`). The pattern of
     // the address goes on top, also in the campaign.
     const patterns = patternsOn(scene);
-    const patterned = wavesOfGame().map((wave, index) =>
+    // The free play in a form of the cellar (`?form=`) has its lamps too. A level has them already.
+    const inPlace = wavesOfGame().map((wave) =>
+      withLamps(wave, options.form, mode !== "campaign" && round.fight === "boss"),
+    );
+    const patterned = inPlace.map((wave, index) =>
       withPattern(withRows(wave, options.rows), {
         ...(mode === "campaign" ? {} : patterns[(games - 1 + index) % patterns.length]),
         ...options.pattern,

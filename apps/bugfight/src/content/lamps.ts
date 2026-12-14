@@ -1,0 +1,81 @@
+import { isOneOf } from "@pocket-apps/core/one-of";
+import { CELLAR_FORMS, type CellarForm, type SceneForm } from "./scenes.ts";
+
+/**
+ * The lamps of the vaulted cellar (chapter 5). A lamp gives a round pool of light on the floor. A stone of Seven that hits
+ * it makes it flare up for some seconds: the pool gets twice as large. Then the lamp rests with a small light, until it
+ * shines as before. The enemies of the cellar seek the light or flee from it: thus a lamp is a tool of the player. Outside
+ * the pools it is darker, but the dark never hides Seven, a shot or a warning (the user's rule: no blinding).
+ */
+export const LAMP_KINDS = ["bulb", "candle", "stove"] as const;
+export type LampKind = (typeof LAMP_KINDS)[number];
+
+/** The lamps of a place. */
+export type LampPlan = {
+  kind: LampKind;
+  /** How dark the floor is outside the light, from 0 (as by day) to 1 (black). */
+  dark: number;
+  /**
+   * The places of the lamps in the arena of a boss, in field units: they come with the ground and stay. Null in a flight:
+   * one lamp after the other comes down the field with the ground, at the places of `LAMPS.lanes`.
+   */
+  places: { x: number; y: number }[] | null;
+};
+
+export const LAMPS = {
+  /** The radius of the pool of light, in field units: as it hangs there, in its flare, and in its rest after the flare. */
+  radius: 190,
+  flareRadius: 390,
+  restRadius: 120,
+  /** How long a flare and the rest after it last. */
+  flareSeconds: 4.5,
+  restSeconds: 5,
+  /** The time in which the light grows at the start of a flare, and gets small again at its end. */
+  growSeconds: 0.22,
+  fadeSeconds: 0.7,
+  /** A stone at this distance from the middle of a lamp hits it. It flies on. */
+  hitRadius: 34,
+  /** The burst of a special weapon of the size 1 reaches a lamp at this distance, on top. */
+  burstReach: 110,
+  /** In a flight, the next lamp is this far behind the last one on the ground. */
+  gap: 215,
+  /** The places from left to right of one lamp after the other. */
+  lanes: [-430, 350, -90, 590, -620, 160, -300, 470],
+  /** The lamps go with the floor of the cellar: the speed of its ground (28) times the scale of the scene (1.05). */
+  groundSpeed: 29.4,
+} as const;
+
+/** Two lamps at the sides and one far up: the middle of the arena is free for the boss. */
+const ARENA = [
+  { x: -470, y: 60 },
+  { x: 470, y: 60 },
+  { x: 0, y: 330 },
+];
+
+/** The lamps of each form of the cellar: from the daylight on the stairs to the candles of the old vault. */
+export const CELLAR_LAMPS: Record<CellarForm, LampPlan> = {
+  stairs: { kind: "bulb", dark: 0.3, places: null },
+  pantry: { kind: "bulb", dark: 0.42, places: null },
+  wine: { kind: "candle", dark: 0.52, places: null },
+  coal: { kind: "bulb", dark: 0.58, places: null },
+  boiler: { kind: "stove", dark: 0.55, places: null },
+  drain: { kind: "bulb", dark: 0.52, places: null },
+  vault: { kind: "candle", dark: 0.62, places: null },
+  well: { kind: "candle", dark: 0.5, places: ARENA },
+};
+
+/** A wave in this form of a place: the cellar gives it its lamps, unless the wave brings its own ones. */
+export function withLamps<T extends { lamps?: LampPlan }>(
+  wave: T,
+  form: SceneForm | null | undefined,
+  boss: boolean,
+): T {
+  if (wave.lamps !== undefined || form == null || !isOneOf(CELLAR_FORMS, form)) return wave;
+  const lamps = CELLAR_LAMPS[form];
+  return { ...wave, lamps: boss ? arenaLamps(lamps) : lamps };
+}
+
+/** The lamps of a form in the fight with a boss: they stand in the arena. */
+export function arenaLamps(plan: LampPlan): LampPlan {
+  return plan.places === null ? { ...plan, places: ARENA } : plan;
+}

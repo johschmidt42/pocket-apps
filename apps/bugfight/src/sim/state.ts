@@ -4223,6 +4223,20 @@ export type Loot = Pollen | DropLoot;
 export type Shower = { x: number; y: number; clumps: number | BossHeart; ticks: number };
 
 /** The full state of the game. `step()` changes it in place. */
+/** A lamp of the cellar (`lamps.ts`). */
+export type Lamp = {
+  id: number;
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** Its height in the arena of a boss. */
+  homeY: number;
+  /** The ticks that are left of its flare, and of its rest after it. */
+  flareTicks: number;
+  restTicks: number;
+};
+
 export type GameState = {
   /** The number of ticks since the start of the game. */
   tick: number;
@@ -4234,6 +4248,8 @@ export type GameState = {
    */
   lootDice: { seed: number };
   wave: Wave;
+  /** The lamps of the cellar, from the lowest to the highest one. Empty in all other places (`lamps.ts`). */
+  lamps: Lamp[];
   player: Player;
   puffs: Puff[];
   seeds: Seed[];
@@ -4377,6 +4393,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     seed,
     lootDice: { seed: (seed ^ 0x9e3779b9) >>> 0 },
     wave,
+    lamps: [],
     player: {
       x: 0,
       y: -FIELD.height / 2 + 150,

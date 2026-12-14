@@ -101,6 +101,8 @@ export type Part = {
    * flat parts and matte stuff (paper, silk, bark) the value 0: a glint would cover them.
    */
   shine?: number;
+  /** True for a part that shines in the dark of the cellar, for example an eye: it keeps its color there. */
+  shines?: boolean;
   /** False for a part that does not flash with its figure, for example the leaf and the twig of a boss. */
   flash?: boolean;
   parts?: Part[];

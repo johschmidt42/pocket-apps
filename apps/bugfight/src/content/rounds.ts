@@ -278,6 +278,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
   const withCount = <Group extends { count: number }>(group: Group | undefined) =>
     group === undefined ? undefined : { ...group, count: scaled(group.count, factor) };
   const scaledWave: LooseWave = {
+    lamps: wave.lamps,
     ants: block(wave.ants),
     carpenters: block(wave.carpenters),
     fireants: block(wave.fireants),

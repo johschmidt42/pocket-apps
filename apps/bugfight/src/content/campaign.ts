@@ -1,3 +1,4 @@
+import { withLamps } from "./lamps.ts";
 import { PEARL_POLLEN } from "./pearl.ts";
 import { STORM_POLLEN } from "./storm.ts";
 import { FROG_POLLEN } from "./frog.ts";
@@ -1876,8 +1877,15 @@ function calmed(wave: Wave): Wave {
 /** The speed of the water in the wild brook: there, the dead leaves and the water scorpions drift faster than in the pond. */
 const BROOK_FLOW = 135;
 
-/** The waves of a level, in their order: the waves of its choices of the enemies, or its boss. */
+/**
+ * The waves of a level, in their order: the waves of its choices of the enemies, or its boss. In the cellar, they have the
+ * lamps of its form.
+ */
 export function wavesOfLevel(level: CampaignLevel): Wave[] {
+  return plainWavesOf(level).map((wave) => withLamps(wave, formOf(level), level.kind === "boss"));
+}
+
+function plainWavesOf(level: CampaignLevel): Wave[] {
   switch (level.kind) {
     case "waves":
       return choiceWaves(level.waves, level.amount).map((wave, index) => {

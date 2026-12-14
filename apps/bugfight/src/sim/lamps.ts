@@ -1,0 +1,125 @@
+import { LAMPS, type LampPlan } from "../content/lamps.ts";
+import { arrivalLeft } from "./arrival.ts";
+import { smooth } from "./curves.ts";
+import { ticksOf, type Point } from "./enemy-helpers.ts";
+import type { SimEvent } from "./events.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
+import type { GameState, Lamp } from "./state.ts";
+
+// The lamps of the cellar (chapter 5): their way with the ground, their flares, and how bright each place is. The wave says
+// which lamps there are (`Wave.lamps`): the sim does not know the form of the scene.
+
+/** A lamp comes in and goes out this far over the edge: its light comes before it. */
+const OUTSIDE = FIELD.height / 2 + LAMPS.radius;
+const FLARE_TICKS = ticksOf(LAMPS.flareSeconds);
+const REST_TICKS = ticksOf(LAMPS.restSeconds);
+
+function lampAt(id: number, x: number, y: number): Lamp {
+  return { id, x, y, prevX: x, prevY: y, homeY: y, flareTicks: 0, restTicks: 0 };
+}
+
+/** The lamp after the last one of a flight: it hangs in the next lane, `gap` over it. */
+function nextLamp(last: Lamp | undefined): Lamp {
+  const id = (last?.id ?? 0) + 1;
+  const x = LAMPS.lanes[(id - 1) % LAMPS.lanes.length] ?? 0;
+  return lampAt(id, x, last === undefined ? -FIELD.height / 2 + 90 : last.y + LAMPS.gap);
+}
+
+/** The lamps at the start of a wave with these lamps. */
+export function firstLamps(plan: LampPlan | undefined): Lamp[] {
+  if (plan === undefined) return [];
+  if (plan.places !== null) return plan.places.map(({ x, y }, index) => lampAt(index + 1, x, y));
+  const lamps: Lamp[] = [];
+  while ((lamps.at(-1)?.y ?? -Infinity) < OUTSIDE) lamps.push(nextLamp(lamps.at(-1)));
+  return lamps;
+}
+
+/** Moves the lamps for one tick: with the ground in a flight, and into the arena at its start. Flares end. */
+export function moveLamps(state: GameState): void {
+  const plan = state.wave.lamps;
+  if (plan === undefined) return;
+  if (state.lamps.length === 0) state.lamps = firstLamps(plan);
+  const still = plan.places !== null;
+  // The arena comes with the ground (`arrival.ts`). In a new try, it is there at once.
+  const coming = still && !state.round.again ? arrivalLeft(state.tick * TICK_SECONDS) : 0;
+  for (const lamp of state.lamps) {
+    lamp.prevX = lamp.x;
+    lamp.prevY = lamp.y;
+    lamp.y = still ? lamp.homeY + coming : lamp.y - LAMPS.groundSpeed * TICK_SECONDS;
+    if (lamp.flareTicks > 0) {
+      lamp.flareTicks -= 1;
+      if (lamp.flareTicks === 0) lamp.restTicks = REST_TICKS;
+    } else if (lamp.restTicks > 0) lamp.restTicks -= 1;
+  }
+  if (still) return;
+  state.lamps = state.lamps.filter((lamp) => lamp.y > -OUTSIDE);
+  const last = state.lamps.at(-1);
+  if (last === undefined || last.y < OUTSIDE - LAMPS.gap) state.lamps.push(nextLamp(last));
+}
+
+/** Makes a lamp flare, if it is ready: it does not flare and does not rest. */
+export function flare(lamp: Lamp, events: SimEvent[]): void {
+  if (lamp.flareTicks > 0 || lamp.restTicks > 0) return;
+  lamp.flareTicks = FLARE_TICKS;
+  events.push({ type: "lamp-flare", x: lamp.x, y: lamp.y });
+}
+
+/** The stones and the bursts of the special weapons make the lamps flare. The stones fly on. */
+export function lampHits(state: GameState, events: SimEvent[]): void {
+  for (const lamp of state.lamps) {
+    const near = (thing: Point, radius: number) =>
+      Math.hypot(thing.x - lamp.x, thing.y - lamp.y) < LAMPS.hitRadius + radius;
+    const hit =
+      state.seeds.some((seed) => near(seed, seed.radius)) ||
+      state.specialBursts.some((burst) => near(burst, LAMPS.burstReach * burst.size));
+    if (hit) flare(lamp, events);
+  }
+}
+
+/** The radius of the pool of light of a lamp now. */
+export function lightRadius(lamp: Lamp): number {
+  const { radius, flareRadius, restRadius, growSeconds, fadeSeconds } = LAMPS;
+  if (lamp.flareTicks > 0) {
+    const grown = smooth(Math.min((FLARE_TICKS - lamp.flareTicks) / ticksOf(growSeconds), 1));
+    const left = smooth(Math.min(lamp.flareTicks / ticksOf(fadeSeconds), 1));
+    return Math.min(
+      radius + (flareRadius - radius) * grown,
+      restRadius + (flareRadius - restRadius) * left,
+    );
+  }
+  // In its rest, the light grows slowly back to its first size.
+  return radius - (radius - restRadius) * (lamp.restTicks / REST_TICKS);
+}
+
+/** How bright the light of a lamp is at this distance, from 0 to 1: full in the inner half, then softly down to nothing. */
+export function lightOver(distance: number, radius: number): number {
+  return 1 - smooth(Math.min(Math.max((distance / radius - 0.5) / 0.5, 0), 1));
+}
+
+/** How bright a place is, from 0 (dark) to 1 (in the light of a lamp). A place with no lamps at all is bright. */
+export function lightAt(state: GameState, x: number, y: number): number {
+  if (state.wave.lamps === undefined) return 1;
+  let light = 0;
+  for (const lamp of state.lamps)
+    light = Math.max(light, lightOver(Math.hypot(x - lamp.x, y - lamp.y), lightRadius(lamp)));
+  return light;
+}
+
+/** True if the lamp is in the field: an enemy can go there. */
+function inField(lamp: Lamp): boolean {
+  return Math.abs(lamp.y) < FIELD.height / 2 - 40;
+}
+
+/** The lamp in the field that is nearest to a place, or null. With `flaring`, only a lamp that flares now. */
+export function nearestLamp(state: GameState, from: Point, flaring = false): Lamp | null {
+  let best: Lamp | null = null;
+  let least = Infinity;
+  for (const lamp of state.lamps) {
+    if (!inField(lamp) || (flaring && lamp.flareTicks === 0)) continue;
+    const distance = Math.hypot(lamp.x - from.x, lamp.y - from.y);
+    if (distance >= least) continue;
+    least = distance;
+    best = lamp;
+  }
+  return best;
+}

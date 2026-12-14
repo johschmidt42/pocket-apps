@@ -4,6 +4,7 @@ import { moveLesson, sceneInput } from "./lesson.ts";
 import { nextWeapon } from "../content/weapons.ts";
 import { moveDrops, moveEnemies } from "./enemies.ts";
 import { moveSkins } from "./mayflies.ts";
+import { lampHits, moveLamps } from "./lamps.ts";
 import { moveLeaves } from "./leafcutters.ts";
 import { moveShells } from "./mortars.ts";
 import type { SimEvent } from "./events.ts";
@@ -55,6 +56,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
     }
     if (input.weapon === "primary") player.weapon = player.primary;
   }
+  moveLamps(state);
   moveShots(state);
   // The weapon that Seven does not use fills again in this time.
   fireWeapons(state, alive && input.fire, events);
@@ -74,6 +76,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   burnEnemies(state, events);
   // A rocket can kill a caterpillar: its burst comes in the same tick.
   specialHits(state, events);
+  lampHits(state, events);
   podHits(state, events);
   blastHits(state, events);
   // The egg clusters that Seven shot in the air burst among the flies.

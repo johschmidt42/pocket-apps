@@ -93,13 +93,33 @@ export type PondForm = (typeof POND_FORMS)[number];
 export const POND_MOON = { x: 0, y: -10, radius: 235 };
 
 /**
- * A form of a scene: the place changes from level to level. The ant nest, the forest, the picnic and the pond have forms.
+ * The forms of the cellar: the places of chapter 5. The way goes down, from the last daylight on the stairs to the old
+ * vault under the house. The giant woodlouse fights in its own arena (`well`), on the round cover of the old well. The
+ * free play shows the cellar with no form. Each form has its own lamps and its own dark (`CELLAR_LAMPS` in `lamps.ts`).
+ * See `CELLAR_ARTS` in `render/cellar-forms.ts`.
+ */
+export const CELLAR_FORMS = [
+  "stairs",
+  "pantry",
+  "wine",
+  "coal",
+  "boiler",
+  "drain",
+  "vault",
+  "well",
+] as const;
+export type CellarForm = (typeof CELLAR_FORMS)[number];
+
+/**
+ * A form of a scene: the place changes from level to level. The ant nest, the forest, the picnic, the pond and the
+ * cellar have forms.
  */
 export const SCENE_FORMS = [
   ...NEST_FORMS,
   ...FOREST_FORMS,
   ...PICNIC_FORMS,
   ...POND_FORMS,
+  ...CELLAR_FORMS,
 ] as const;
 export type SceneForm = (typeof SCENE_FORMS)[number];
 

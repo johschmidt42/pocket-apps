@@ -1,3 +1,4 @@
+import type { LampPlan } from "./lamps.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import {
   ANT_QUEEN,
@@ -104,6 +105,8 @@ import type {
  * each group is next to the numbers of its kind in `enemies.ts`. All lengths are in field units, all times in seconds.
  */
 export type Wave = {
+  /** The lamps of the cellar (chapter 5). Without them, the place is bright. */
+  lamps?: LampPlan;
   ants?: AntGroup;
   /** The block of carpenter ants: a block as the one of the flying ants. */
   carpenters?: AntGroup;

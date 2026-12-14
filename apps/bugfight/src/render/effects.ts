@@ -653,6 +653,18 @@ const ROOF_SAND: Burst = {
   fall: 0,
 };
 
+/** The sparks of a lamp of the cellar that flares up. */
+const LAMP_SPARKS: Burst = {
+  look: "spark",
+  count: 12,
+  colors: [new Color("#fff3cf"), new Color("#ffcf8a")],
+  slowest: 90,
+  fastest: 330,
+  size: 5,
+  seconds: 0.45,
+  fall: 0,
+};
+
 /** The cry of a boss: a ring of pale dust flies out of it. */
 const ROAR_DUST: Burst = {
   look: "puff",
@@ -1207,6 +1219,9 @@ export function createEffects(seed: number): Effects {
             break;
           // The rings on the pond are in the view "water".
           case "water-ring":
+            break;
+          case "lamp-flare":
+            particles.burst(event.x, event.y, LAMP_SPARKS);
             break;
           case "water-splash":
             particles.burst(event.x, event.y, {
