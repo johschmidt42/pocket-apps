@@ -136,9 +136,6 @@ const OPEN: ReadonlySet<Caddis["state"]> = new Set(["dizzy", "panting", "dazed"]
 /** True in its weak moments: dizzy after its roll and its whirl, out of breath after its darts, without its cap. */
 export const isCaddisOpen = (boss: Caddis): boolean => OPEN.has(boss.state);
 
-/** The states in which its head is in the house, or nearly. */
-export const isHeadIn = (boss: Caddis): boolean => boss.out < 0.35;
-
 /** The part of the damage of a hit on its head that it takes: with a house, only its hard head shows. */
 export function caddisDamage(boss: Caddis, damage: number): number {
   if (isCaddisUntouchable(boss)) return 0;

@@ -456,8 +456,9 @@ export function createCaddisView(): CaddisView {
   };
 
   const showDebris = (sheets: Batches, seconds: number) => {
+    for (const piece of debris) piece.seconds += seconds;
+    debris = debris.filter((piece) => piece.seconds < DEBRIS_SECONDS);
     for (const piece of debris) {
-      piece.seconds += seconds;
       const slower = Math.exp(-1.5 * seconds);
       piece.speedX *= slower;
       piece.speedY *= slower;
@@ -477,7 +478,6 @@ export function createCaddisView(): CaddisView {
         alpha: Math.min((1 - part) * 4, 1),
       });
     }
-    debris = debris.filter((piece) => piece.seconds < DEBRIS_SECONDS);
   };
 
   /** The house bursts: each piece flies off, away from its middle. */
