@@ -41,34 +41,21 @@ type Dying = { x: number; y: number; turn: number; seconds: number };
 function wingsOf(fly: Mayfly, time: number): number {
   const speedY = (fly.y - fly.prevY) * TICKS_PER_SECOND;
   const beat = (perSecond: number) => Math.floor(time * perSecond + fly.id * 0.7) % 2;
-  switch (fly.state) {
-    case "hanging":
-    case "falling":
-      return 0;
-    case "resting":
-      return 2;
-    case "gathering":
-    case "moulting":
-      return 1 + beat(16);
-    default:
-      return speedY > 40 ? beat(22) : 1 + beat(5);
-  }
+  // Raised wings are the warning of a fall.
+  if (markOfMayfly(fly) !== null) return 0;
+  if (fly.state === "resting") return 2;
+  if (fly.state === "gathering" || fly.state === "moulting") return 1 + beat(16);
+  return speedY > 40 ? beat(22) : 1 + beat(5);
 }
 
 /** The turn of a mayfly: its head is up. It turns over before it falls. In the ball, its head follows its way. */
 function turnOf(fly: Mayfly): number {
   const speedX = (fly.x - fly.prevX) * TICKS_PER_SECOND;
   const speedY = (fly.y - fly.prevY) * TICKS_PER_SECOND;
-  switch (fly.state) {
-    case "falling":
-      return Math.PI;
-    case "hanging":
-      return Math.PI * clamp((warnOfMayfly(fly) - 0.65) / 0.35, 0, 1) ** 2;
-    case "gathering":
-      return Math.atan2(speedY, speedX) - Math.PI / 2;
-    default:
-      return clamp(-speedX / 500, -0.55, 0.55);
-  }
+  if (markOfMayfly(fly) !== null)
+    return Math.PI * clamp((warnOfMayfly(fly) - 0.65) / 0.35, 0, 1) ** 2;
+  if (fly.state === "gathering") return Math.atan2(speedY, speedX) - Math.PI / 2;
+  return clamp(-speedX / 500, -0.55, 0.55);
 }
 
 export function createMayfliesView(): MayfliesView {

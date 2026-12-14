@@ -18,8 +18,8 @@ export type MayflyGroup = { count: number; top: number };
  */
 export const DAMSELFLY = {
   radius: 24,
-  /** About 10 shots of the fire power 5, and half of them while it is out of breath. */
-  hitPoints: 290,
+  /** About 9 shots of the fire power 5, and half of them while it is out of breath. */
+  hitPoints: 260,
   entryGapSeconds: 0.4,
   entrySeconds: 1.1,
   /** It comes in this many jerks. */
