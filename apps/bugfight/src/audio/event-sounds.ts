@@ -145,7 +145,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "water-splash": "raindropSplash",
   "water-ring": "raindropSplash",
   // The lamps of the cellar: the light flares up with a soft call of light.
-  "lamp-flare": "glowwormCall",
+  "lamp-flare": "lampFlare",
   // The hunters under the pond.
   "beetle-bubbles": "beetleBubbles",
   "beetle-leap": "beetleLeap",
@@ -162,17 +162,17 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "strider-tap": "striderTap",
   spout: "spout",
   // The cellar spider whirls, a stone flies off with a ping, its loops and its rope.
-  "whirl-start": "cutterFan",
-  "whirl-ping": "bottleClink",
-  "loop-throw": "berryThrow",
-  "loop-land": "leafHit",
-  "loop-shut": "silkWrap",
-  "rope-slap": "silkBurst",
-  "rope-torn": "silkTorn",
+  "whirl-start": "cellarSpiderWhirl",
+  "whirl-ping": "whirlPing",
+  "loop-throw": "lassoThrow",
+  "loop-land": "lassoLand",
+  "loop-shut": "lassoShut",
+  "rope-slap": "ropeSlap",
+  "rope-torn": "ropeTorn",
   // The millipede rolls up, sprays and falls apart.
-  "millipede-roll": "guardRoll",
-  "millipede-spray": "acidDrip",
-  "millipede-falls": "branchBreak",
+  "millipede-roll": "millipedeRoll",
+  "millipede-spray": "millipedeSpray",
+  "millipede-falls": "millipedeFalls",
   // The dancers of the pond.
   "damselfly-dodge": "damselflyDodge",
   "mayfly-moult": "mayflyMoult",
@@ -191,14 +191,14 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "mayfly-gather": "mayflyGather",
   "mayfly-ring": "mayflyRing",
   // The meal moths: a flare draws many, a flock winds up, its line flies off.
-  "moth-lure": "midgesFly",
-  "moth-gather": "whirligigSpin",
-  "moth-line": "midgesFly",
+  "moth-lure": "mothLure",
+  "moth-gather": "mothGather",
+  "moth-line": "mothLine",
   // The silverfish: the glitter in a lane, the rush, the flight from a light, the scales that fly.
-  "silverfish-glint": "cattailGlow",
-  "silverfish-rush": "caddisSkip",
-  "silverfish-flee": "whirligigDive",
-  "silverfish-scales": "shellCrack",
+  "silverfish-glint": "silverGlint",
+  "silverfish-rush": "silverRush",
+  "silverfish-flee": "silverFlee",
+  "silverfish-scales": "silverScales",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
   // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
   "pan-rattle": "panRattle",
@@ -553,6 +553,8 @@ function hitOf(kind: EnemyKindName): SoundName {
  */
 const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   carpenter: "deathCarpenter",
+  millipede: "millipedeBead",
+  cellarspider: "cellarSpiderDeath",
   cockroach: "deathRoach",
   woodlouse: "deathLouse",
   fireant: "deathFireant",
@@ -580,8 +582,8 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   damselfly: "deathDamselfly",
   mayfly: "deathMayfly",
   // The folk of the cellar.
-  mealmoth: "deathFruitfly",
-  silverfish: "deathWhirligig",
+  mealmoth: "deathMoth",
+  silverfish: "deathSilverfish",
   // The guests of the picnic.
   hoverfly: "deathHoverfly",
   housefly: "deathHousefly",

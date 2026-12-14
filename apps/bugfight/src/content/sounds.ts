@@ -259,6 +259,32 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "cellarSpiderLower",
+  "cellarSpiderStride",
+  "cellarSpiderWhirl",
+  "whirlPing",
+  "cellarSpiderDizzy",
+  "lassoSwing",
+  "lassoThrow",
+  "lassoLand",
+  "lassoShut",
+  "ropeSlap",
+  "ropeTorn",
+  "cellarSpiderDeath",
+  "millipedeRoll",
+  "millipedeSpray",
+  "millipedeBead",
+  "millipedeFalls",
+  "mothLure",
+  "mothGather",
+  "mothLine",
+  "deathMoth",
+  "silverGlint",
+  "silverRush",
+  "silverFlee",
+  "silverScales",
+  "deathSilverfish",
+  "lampFlare",
   "louseCurl",
   "lousePush",
   "louseClack",
@@ -543,6 +569,7 @@ export const SOUND_NAMES = [
   "harvestmanBreak",
   "harvestmanTwitch",
   "centipedeTrail",
+  "millipedeCrawl",
   "centipedeDeath",
   "jawOpen",
   "jawDash",
@@ -1481,6 +1508,32 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  cellarSpiderLower: takes("cellarSpiderLower", [0.3, 0.33], 0.2), // -36
+  cellarSpiderStride: takes("cellarSpiderStride", [0.21, 0.47, 0.16], 0.25), // -40
+  cellarSpiderWhirl: takes("cellarSpiderWhirl", [0.37, 0.49], 0.15), // -32
+  whirlPing: takes("whirlPing", [0.17, 0.21, 0.19, 0.18], 0.05), // -40
+  cellarSpiderDizzy: takes("cellarSpiderDizzy", [0.23, 0.26], 0.3), // -36
+  lassoSwing: takes("lassoSwing", [0.39, 0.36], 0.2), // -32
+  lassoThrow: takes("lassoThrow", [0.28, 0.24], 0.1), // -36
+  lassoLand: takes("lassoLand", [0.16, 0.15, 0.17], 0.1), // -40
+  lassoShut: takes("lassoShut", [0.48, 0.37], 0.1), // -32
+  ropeSlap: takes("ropeSlap", [0.42, 0.4, 0.4], 0.2), // -32
+  ropeTorn: takes("ropeTorn", [0.38, 0.41], 0.3), // -32
+  cellarSpiderDeath: takes("cellarSpiderDeath", [0.28, 0.23, 0.23], 0.1), // -36
+  millipedeRoll: takes("millipedeRoll", [0.37, 0.36], 0.3), // -32
+  millipedeSpray: takes("millipedeSpray", [0.28, 0.25, 0.26], 0.15), // -36
+  millipedeBead: takes("millipedeBead", [0.47, 0.87, 0.76, 0.64], 0.06), // -36
+  millipedeFalls: takes("millipedeFalls", [0.62, 0.6], 0.3), // -28
+  mothLure: takes("mothLure", [0.22, 0.22], 0.3), // -37
+  mothGather: takes("mothGather", [0.35, 0.31], 0.2), // -34
+  mothLine: takes("mothLine", [0.26, 0.27], 0.2), // -35
+  deathMoth: takes("deathMoth", [0.19, 0.17], 0.06), // -39
+  silverGlint: takes("silverGlint", [0.38, 0.35], 0.15), // -33
+  silverRush: takes("silverRush", [0.29, 0.35], 0.15), // -34
+  silverFlee: takes("silverFlee", [0.19, 0.19], 0.2), // -38
+  silverScales: takes("silverScales", [0.34, 0.26], 0.08), // -37
+  deathSilverfish: takes("deathSilverfish", [0.21, 0.21], 0.08), // -37
+  lampFlare: takes("lampFlare", [0.26, 0.3, 0.26], 0.08), // -36
   louseCurl: takes("louseCurl", [0.46, 0.24], 0.06), // -38
   lousePush: takes("lousePush", [0.73, 0.68], 0.06), // -38
   louseClack: takes("louseClack", [0.56, 0.5], 0.05), // -35
@@ -1765,6 +1818,7 @@ export const SOUNDS = {
   harvestmanBreak: takes("harvestmanBreak", [1.6, 1.24], 0.2), // -26
   harvestmanTwitch: takes("harvestmanTwitch", [0.26, 0.27], 0.1), // -38
   centipedeTrail: { a: loopFile("loop-centipedeTrail-1", 4, 0.6) }, // -33, a loop
+  millipedeCrawl: { a: loopFile("loop-millipedeCrawl-1", 5.4, 0.27) }, // -40, a loop
   centipedeDeath: takes("centipedeDeath", [0.73, 0.74], 2.2), // -26
   // The attack of a trap-jaw ant: it opens its jaws (a warning), jumps in a flash, and snaps. The user did not hear the
   // attack coming (2026-12-12): the first two are new, and the snap is a louder one ("jawSnap" in the sound library

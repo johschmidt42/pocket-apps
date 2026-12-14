@@ -302,6 +302,8 @@ const FULL_SWARM = 15;
 
 /** The number of balls of the ball rollers at which they roll with the full volume. */
 const FULL_ROLL = 5;
+/** This many millipedes walk at full volume. */
+const FULL_MILLIPEDES = 3;
 
 /** The lasting sounds: the wings of Seven, the swarm, the groups of enemies, the gas and the beam of the Brennglas. */
 const LASTING = [
@@ -378,6 +380,7 @@ const LASTING = [
   "dragonflyWingLoop",
   "rollLoop",
   "centipedeTrail",
+  "millipedeCrawl",
 ] as const;
 
 /** The sound of each place: it lasts while the game runs there, under the music. */
@@ -612,6 +615,8 @@ function levelsOf(
     (enemy) => isRolling(enemy) || (enemy.kind === "woodlouse" && enemy.state === "rolling"),
   ).length;
   levels.set("rollLoop", groupLevel(count(["rollball"]) + rolling, FULL_ROLL));
+  // The hundreds of feet of the millipedes, as long as one is on the floor.
+  levels.set("millipedeCrawl", groupLevel(count(["millipede"]), FULL_MILLIPEDES));
   // In the bottle run, the wind rushes past Seven, as fast as he flies.
   const rush = rushSpeed(state) / BOTTLES.speed;
   if (rush > 0) levels.set("stormWind", 0.55 * rush);

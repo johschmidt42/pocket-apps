@@ -71,6 +71,7 @@ describe("the campaign", () => {
       "chapter2",
       "chapter3",
       "chapter4",
+      "chapter5",
     ]);
     expect(CAMPAIGN[0]?.scene).toBe("garden");
     expect(CAMPAIGN_LEVELS.map(({ level }) => level.id)).toEqual(LEVEL_IDS);
@@ -205,6 +206,7 @@ describe("the campaign", () => {
       chapter2: silk,
       chapter3: ["silk", "berries"],
       chapter4: ["silk", "berries", "balsam"],
+      chapter5: ["silk", "berries", "balsam"],
     };
     for (const { part, stock } of shops) {
       // The user switched the double holster off for now (2026-12-14).

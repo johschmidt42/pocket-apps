@@ -61,8 +61,77 @@ export const RANDOM = "random";
 const waveItemSchema = z.enum([...ENEMY_CHOICES, RANDOM] as const);
 export type WaveItem = z.infer<typeof waveItemSchema>;
 
-/** The items of the grid of a wave on the setup screen: each choice, and the dice at the end. */
+/** The items of a wave on the setup screen: each choice, and the dice at the end. */
 export const WAVE_ITEMS: readonly WaveItem[] = [...WAVE_CHOICES, RANDOM];
+
+/** The families of the enemies on the setup screen: it shows one family at a time. */
+export const FAMILIES = ["ants", "wings", "beetles", "crawlers"] as const;
+export type Family = (typeof FAMILIES)[number];
+
+/** The choices of each family. Each choice of a wave is in one family. */
+export const FAMILY_CHOICES: Record<Family, readonly (typeof WAVE_CHOICES)[number][]> = {
+  ants: [
+    "ants",
+    "carpenters",
+    "fireants",
+    "leafcutters",
+    "woodants",
+    "armyants",
+    "kamikazes",
+    "trapjaws",
+    "guards",
+  ],
+  wings: [
+    "hoverflies",
+    "mosquitoes",
+    "anopheles",
+    "wasps",
+    "hornets",
+    "cuckoowasps",
+    "houseflies",
+    "fruitflies",
+    "greenbottles",
+    "damselflies",
+    "mayflies",
+    "mealmoths",
+  ],
+  // The bugs are here too: to the player, they look like beetles.
+  beetles: [
+    "beetles",
+    "chafers",
+    "bombardiers",
+    "mortars",
+    "stinkbugs",
+    "harlequins",
+    "fireflies",
+    "glowworms",
+    "divingbeetles",
+    "waterscorpions",
+    "whirligigs",
+    "striders",
+  ],
+  crawlers: [
+    "caterpillars",
+    "peacocks",
+    "processionaries",
+    "earwigs",
+    "weavers",
+    "argiopes",
+    "mothers",
+    "cellarspiders",
+    "woodlice",
+    "cockroaches",
+    "millipedes",
+    "silverfish",
+  ],
+};
+
+/** The family of an item of a wave, or `null`: the dice has none. */
+export function familyOf(item: WaveItem): Family | null {
+  return (
+    FAMILIES.find((family) => FAMILY_CHOICES[family].some((choice) => choice === item)) ?? null
+  );
+}
 
 /** What a round fights: its waves, or one boss alone (the tabs "Waves" and "Bosses" of the setup). */
 export const FIGHTS = ["waves", "boss"] as const;
