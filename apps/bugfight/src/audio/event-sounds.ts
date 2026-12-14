@@ -111,40 +111,39 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "ball-knock": "ballKnock",
   bowled: "rollerBowled",
   strike: "confettiPop",
-  // The flies of the picnic (2026-12-13): sounds of other enemies, until they have their own.
+  // The flies of the picnic : the jump of a house fly, the shapes of the fruit flies, the eggs.
   "fly-jump": "houseflyJump",
   "swarm-form": "swarmForm",
   "swarm-warn": "swarmWarn",
   "swarm-strike": "swarmStrike",
   "egg-drop": "eggDrop",
   "egg-burst": "eggBurst",
-  // The bottle run borrows its sounds until it gets its own (2026-12-13): a stone clinks on thick glass, a thing breaks,
+  // The bottle run: a stone clinks on thick glass, a thing breaks,
   // falls over, a cork pops, and the wasps of the chase.
-  "bottle-clink": "armorHit",
-  "bottle-break": "armorBroke",
-  "bottle-knock": "ballKnock",
-  "bottle-pop": "goalPop",
-  "chasers-come": "waspsAngry",
-  "chaser-buzz": "waspHunt",
-  "chaser-dash": "jawDash",
-  "chaser-crash": "rollerBowled",
-  // The fly swatter: the mark, the slam, the sweep from the side, the crack of its handle, and a squashed fly. The
-  // sounds are of other enemies until the hazard gets its own.
-  "swat-mark": "laneWarn",
-  "swat-slam": "leapLand",
-  "swat-sweep": "bladeThrow",
-  "swat-broken": "branchBreak",
-  "fly-squashed": "hitSquish",
+  "bottle-clink": "bottleClink",
+  "bottle-break": "glassBreak",
+  "bottle-knock": "bottleKnock",
+  "bottle-pop": "corkPop",
+  "chasers-come": "chasersCome",
+  "chaser-buzz": "chaserBuzz",
+  "chaser-dash": "chaserDash",
+  "chaser-crash": "chaserCrash",
+  // The fly swatter: the mark, the slam, the sweep from the side, the crack of its handle, and a squashed fly.
+  "swat-mark": "swatMark",
+  "swat-slam": "swatSlam",
+  "swat-sweep": "swatSweep",
+  "swat-broken": "swatBroken",
+  "fly-squashed": "flySquashed",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
   // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
-  "pan-rattle": "ballKnock",
-  "kernel-jump": "seedToss",
-  "kernel-split": "seedCrack",
-  "kernel-pop": "goalPop",
-  "big-chain": "confettiPop",
-  "muffin-burnt": "eggLost",
-  "kernel-out": "seedBounce",
-  "muffin-saved": "eggHome",
+  "pan-rattle": "panRattle",
+  "kernel-jump": "kernelJump",
+  "kernel-split": "kernelSplit",
+  "kernel-pop": "kernelPop",
+  "big-chain": "bigChain",
+  "muffin-burnt": "muffinBurnt",
+  "kernel-out": "kernelOut",
+  "muffin-saved": "muffinSaved",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",
   "seed-slam": "seedSlam",
@@ -200,24 +199,24 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "harvestman-break": "harvestmanBreak",
   "harvestman-twitch": "harvestmanTwitch",
   // The Lord of the Flies: all sounds are of others until he has his own.
-  "flylord-land": "leapLand",
+  "flylord-land": "flylordLand",
   "flylord-clap": "whirlStart",
-  "flylord-slurp": "honeyDrop",
-  "flylord-choke": "stagStuck",
-  "flylord-spew": "burrowBurst",
-  "flylord-burp": "stinkCloud",
-  "flylord-jump": "bossLeap",
-  "flylord-flop": "seedSlam",
-  "flylord-roll": "whirlStart",
-  "flylord-bounce": "ballKnock",
-  "flylord-dash": "bulletDash",
-  "flylord-spit": "venomSpit",
-  "flylord-lob": "mortarShot",
-  "flylord-splat": "mortarBurst",
-  "flylord-crown": "plateBreak",
-  "flylord-collar": "leafTorn",
-  "flylord-knock": "caterpillarDrum",
-  "flylord-hatch": "waspHatched",
+  "flylord-slurp": "flylordSlurp",
+  "flylord-choke": "flylordChoke",
+  "flylord-spew": "flylordSpew",
+  "flylord-burp": "flylordBurp",
+  "flylord-jump": "flylordJump",
+  "flylord-flop": "flylordFlop",
+  "flylord-roll": "flylordRoll",
+  "flylord-bounce": "flylordBounce",
+  "flylord-dash": "flylordDash",
+  "flylord-spit": "flylordSpit",
+  "flylord-lob": "flylordLob",
+  "flylord-splat": "flylordSplat",
+  "flylord-crown": "flylordCrown",
+  "flylord-collar": "flylordCollar",
+  "flylord-knock": "flylordKnock",
+  "flylord-hatch": "pupaHatch",
   // The prototype of the stones of the "Kernspucker": a soft tick when a stone flies on through an enemy, a flick when
   // it splits. Own sounds come if the user keeps them.
   "seed-pierce": "fluffHit",
@@ -369,9 +368,10 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   harlequinlead: "deathHarlequinLead",
   cuckoowasp: "deathCuckoo",
   // A thing of the bottle run breaks: the same sound as its own event ("bottle-break").
-  bottle: "armorBroke",
+  bottle: "glassBreak",
   // A shot kernel pops (the same sound as its event "kernel-pop").
-  kernel: "goalPop",
+  kernel: "kernelPop",
+  lazyfly: "deathLazyfly",
   // A piece of bark that the stag beetle threw breaks.
   stagbranch: "branchBreak",
   // A big seed cracks as the grain in the jaws of the seed cracker.
@@ -390,6 +390,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   stagbeetle: "stagDeath",
   centipede: "centipedeDeath",
   harvestman: "harvestmanDeath",
+  flylord: "flylordDeath",
 };
 
 /** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
@@ -400,10 +401,8 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   bulletant: "bulletCry",
   antqueen: "queenRoar",
   centipede: "centipedeRoar",
-  // Borrowed until it has a cry of its own.
   harvestman: "harvestmanRoar",
-  // Until he has his own cry.
-  flylord: "caterpillarRoar",
+  flylord: "flylordRoar",
   stagbeetle: "stagRoar",
 };
 
@@ -416,7 +415,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   antqueen: "queenRage",
   centipede: "centipedeRage",
   harvestman: "harvestmanRage",
-  flylord: "caterpillarRage",
+  flylord: "flylordRage",
   stagbeetle: "stagRage",
 };
 
@@ -439,10 +438,10 @@ const IMPACTS: Record<1 | 3, SoundName> = {
 
 /** The pop of each size of kernel: the giant one is a blast. */
 const POPS: Record<KernelSize, SoundName> = {
-  small: "goalPop",
-  split: "goalPop",
-  big: "clodBurst",
-  giant: "blast",
+  small: "kernelPop",
+  split: "kernelPop",
+  big: "kernelPopBig",
+  giant: "kernelPopGiant",
 };
 
 /** The ticks of the finale drum, from 6 stones left (the lowest) to 2 (the highest). */
@@ -467,6 +466,9 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "enemy-died") return deathOf(event.kind);
   // A handful of snowberries flies without a bang.
   if (event.type === "special-fired" && event.kind === "berries") return "berryThrow";
+  // One of the swatters is a rolled newspaper; two corks pop at the finish of the bottle run.
+  if (event.type === "swat-slam" && event.tool === "paper") return "swatPaper";
+  if (event.type === "bottle-pop" && event.party) return "corkParty";
   if (event.type === "seven-trick") return TRICK_SOUNDS[event.trick];
   if (event.type === "drop-caught") return DROP_SOUNDS[event.kind];
   if (event.type === "finale-tick") return finaleTickOf(event.left);
@@ -495,6 +497,7 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   stagDeath: ["bossHit", "enemyDied"],
   centipedeDeath: ["bossHit", "enemyDied"],
   harvestmanDeath: ["bossHit", "enemyDied"],
+  flylordDeath: ["bossHit", "enemyDied"],
   deathShell: ["hitShell"],
   nestDeath: ["hitPaper"],
 };

@@ -258,6 +258,52 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "bottleClink",
+  "glassBreak",
+  "bottleKnock",
+  "corkPop",
+  "corkParty",
+  "chasersCome",
+  "chaserBuzz",
+  "chaserDash",
+  "chaserCrash",
+  "flylordRoar",
+  "flylordRage",
+  "flylordDeath",
+  "flylordLand",
+  "flylordSlurp",
+  "flylordBurp",
+  "flylordChoke",
+  "flylordSpew",
+  "flylordJump",
+  "flylordFlop",
+  "flylordRoll",
+  "flylordBounce",
+  "flylordDash",
+  "flylordSpit",
+  "flylordLob",
+  "flylordSplat",
+  "flylordCrown",
+  "flylordCollar",
+  "flylordKnock",
+  "pupaHatch",
+  "swatMark",
+  "swatSlam",
+  "swatPaper",
+  "swatSweep",
+  "swatBroken",
+  "flySquashed",
+  "deathLazyfly",
+  "panRattle",
+  "kernelJump",
+  "kernelSplit",
+  "kernelPop",
+  "kernelPopBig",
+  "kernelPopGiant",
+  "bigChain",
+  "muffinBurnt",
+  "kernelOut",
+  "muffinSaved",
   "stoneBack",
   "berryThrow",
   "berryPop",
@@ -1209,6 +1255,52 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  bottleClink: takes("bottleClink", [0.33, 0.43], 0.06), // -37
+  glassBreak: takes("glassBreak", [0.6, 0.55], 0.1), // -31
+  bottleKnock: takes("bottleKnock", [0.52, 0.64], 0.3), // -30
+  corkPop: takes("corkPop", [0.54, 0.77], 0.3), // -29
+  corkParty: takes("corkParty", [0.59, 0.75], 1), // -28
+  chasersCome: takes("chasersCome", [0.42, 0.42], 1), // -31
+  chaserBuzz: takes("chaserBuzz", [0.33, 0.29], 0.2), // -34
+  chaserDash: takes("chaserDash", [0.49, 0.48], 0.2), // -31
+  chaserCrash: takes("chaserCrash", [0.48, 0.5], 0.2), // -30
+  flylordRoar: takes("flylordRoar", [1.14, 1.18], 1), // -22
+  flylordRage: takes("flylordRage", [1.16, 1.04], 1), // -23
+  flylordDeath: takes("flylordDeath", [1.47, 1.47], 1), // -20
+  flylordLand: takes("flylordLand", [0.61, 0.57], 0.3), // -31
+  flylordSlurp: takes("flylordSlurp", [0.43, 0.42], 0.2), // -32
+  flylordBurp: takes("flylordBurp", [0.56, 0.55], 0.5), // -29
+  flylordChoke: takes("flylordChoke", [0.52, 0.69], 0.5), // -29
+  flylordSpew: takes("flylordSpew", [0.67, 0.67], 0.5), // -27
+  flylordJump: takes("flylordJump", [0.42, 0.42], 0.3), // -31
+  flylordFlop: takes("flylordFlop", [1.65, 1.9], 0.3), // -25
+  flylordRoll: takes("flylordRoll", [0.52, 0.52], 0.5), // -29
+  flylordBounce: takes("flylordBounce", [1.12, 2.01], 0.1), // -28
+  flylordDash: takes("flylordDash", [0.52, 0.49], 0.1), // -30
+  flylordSpit: takes("flylordSpit", [0.6, 0.31], 0.08), // -35
+  flylordLob: takes("flylordLob", [0.84, 0.5], 0.1), // -32
+  flylordSplat: takes("flylordSplat", [0.68, 0.51], 0.08), // -31
+  flylordCrown: takes("flylordCrown", [0.89, 0.86], 0.5), // -27
+  flylordCollar: takes("flylordCollar", [0.57, 0.62], 0.5), // -28
+  flylordKnock: takes("flylordKnock", [2.5, 0.94], 0.3), // -30
+  pupaHatch: takes("pupaHatch", [0.43, 0.44], 0.08), // -33
+  swatMark: oneTake("swatMark-1", 0.4, 0.3), // -33
+  swatSlam: takes("swatSlam", [0.85, 0.93], 0.2), // -25
+  swatPaper: oneTake("swatPaper-1", 0.93, 0.2), // -25
+  swatSweep: oneTake("swatSweep-1", 0.87, 0.4), // -27
+  swatBroken: oneTake("swatBroken-1", 0.94, 1), // -24
+  flySquashed: takes("flySquashed", [0.37, 0.37], 0.06), // -33
+  deathLazyfly: oneTake("deathLazyfly-1", 0.26, 0.06), // -35
+  panRattle: oneTake("panRattle-1", 0.43, 0.5), // -32
+  kernelJump: takes("kernelJump", [0.19, 0.21], 0.06), // -38
+  kernelSplit: oneTake("kernelSplit-1", 0.62, 0.1), // -32
+  kernelPop: takes("kernelPop", [1.34, 1.65], 0.04), // -33
+  kernelPopBig: oneTake("kernelPopBig-1", 0.7, 0.1), // -29
+  kernelPopGiant: oneTake("kernelPopGiant-1", 1.41, 0.5), // -22
+  bigChain: oneTake("bigChain-1", 0.52, 0.5), // -29
+  muffinBurnt: oneTake("muffinBurnt-1", 0.55, 0.2), // -30
+  kernelOut: oneTake("kernelOut-1", 0.24, 0.06), // -39
+  muffinSaved: oneTake("muffinSaved-1", 0.53, 0.1), // -31
   stoneBack: takes("stoneBack", [0.35, 0.26], 0.04), // -40
   berryThrow: takes("berryThrow", [0.43, 0.32], 0.2), // -36
   berryPop: takes("berryPop", [0.47, 0.9], 0.04), // -34
