@@ -31,7 +31,7 @@ import type { Swat } from "../content/swatter.ts";
 import type { KernelSize } from "../content/popcorn.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
-import type { Countdown, Point, RowAttack } from "./enemy-helpers.ts";
+import type { Circle, Countdown, Point, RowAttack } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
 import type { Turn } from "./roll-turn.ts";
 import { FIELD } from "./field.ts";
@@ -1991,6 +1991,12 @@ export type CaddisPart = EnemyBase & {
   column: number;
   /** True in the weak moments of its boss. */
   open: boolean;
+  /** True while a touch of it does not hurt Seven. */
+  harmless: boolean;
+  /** The middle of the tube in its column: a circle that hurts Seven too. Null without a house. */
+  tube: Circle | null;
+  /** Without a house: the direction from the part before it (the head first) to it, in radians. The body follows as a chain. */
+  angle: number;
 };
 
 /** A thing in the water, or in the air, in the fight with the Master Builder. See `sim/caddis-things.ts`. */

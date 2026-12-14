@@ -8,6 +8,7 @@ import { bulletAntCry } from "./bulletant.ts";
 import { stagCry } from "./stagbeetle.ts";
 import { waspQueenCry } from "./waspqueen.ts";
 import { centipedeCry } from "./centipede.ts";
+import { caddisCry } from "./caddis.ts";
 import { harvestmanCry } from "./harvestman.ts";
 import { flylordCry } from "./flylord.ts";
 import { isBoss, isDesperate, isEntering, phaseStarts, type Boss } from "./boss.ts";
@@ -86,6 +87,8 @@ export function cryLengthOf(boss: Boss): number | null {
       return stagCry(boss);
     case "flylord":
       return flylordCry(boss);
+    case "caddis":
+      return caddisCry(boss);
     case "waspqueen":
       return waspQueenCry(boss);
   }

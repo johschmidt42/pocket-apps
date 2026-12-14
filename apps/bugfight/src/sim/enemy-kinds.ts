@@ -444,6 +444,36 @@ import {
   moveStagBranch,
 } from "./stagbranches.ts";
 
+import {
+  addCaddis,
+  caddisDamage,
+  caddisDied,
+  caddisRadius,
+  capCatches,
+  hurtCaddis,
+  isCaddisHarmless,
+  isCaddisUntouchable,
+  moveCaddis,
+} from "./caddis.ts";
+import { isNaked } from "./caddis-house.ts";
+import {
+  addCaddisParts,
+  clearCaddis,
+  hurtPart,
+  moveCaddisPart,
+  partDamage,
+  partTarget,
+  partTube,
+} from "./caddis-parts.ts";
+import {
+  addCaddisThings,
+  isThingHarmless,
+  moveCaddisThing,
+  thingRadius,
+  thingsLeave,
+} from "./caddis-things.ts";
+import { addCaddisNets, moveCaddisNet, netsLeave } from "./caddis-nets.ts";
+
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
  * attacks: `ants.ts`, `fireants.ts`, `leafcutters.ts`, `mosquitoes.ts`, `anopheles.ts`, `fireflies.ts`, `glowworms.ts`,
@@ -1558,6 +1588,86 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
       pupaeHatch(state, pupae, events);
     },
     lootless: true,
+    botWeapon: () => "own",
+  },
+  // The second mini boss of chapter 4 (see `caddis.ts`): its head. While it has a house, only its hard head shows: it loses
+  // its life through the holes of its house (`caddispart`). A bottle cap takes the hits for it.
+  caddis: {
+    ...PLAIN,
+    add: addCaddis,
+    move: moveCaddis,
+    shell: capCatches,
+    damage: (boss, _by, damage) => caddisDamage(boss, damage),
+    sparks: (boss) => !isNaked(boss) || boss.hat !== null,
+    gasProof: isCaddisUntouchable,
+    silkProof: isCaddisUntouchable,
+    harmless: isCaddisHarmless,
+    bodyRadius: caddisRadius,
+    targetRadius: caddisRadius,
+    onHurt: hurtCaddis,
+    onDeath: caddisDied,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // The columns of its house (see `caddis-parts.ts`): the piece to Seven takes the shots. In a hole, its soft body is hurt.
+  caddispart: {
+    ...PLAIN,
+    add: addCaddisParts,
+    move: (state, part) => {
+      moveCaddisPart(state, part);
+    },
+    startAttacks: (state, _parts, _group, events) => {
+      clearCaddis(state, events);
+    },
+    hidden: (part) => part.state === "hidden",
+    damage: partDamage,
+    sparks: (part) => part.state === "calm",
+    onHurt: hurtPart,
+    gasProof: (part) => part.state === "calm",
+    silkProof: () => true,
+    harmless: (part) => part.harmless,
+    targetRadius: partTarget,
+    moreBodies: partTube,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // All that lies in the water and flies in its fight (see `caddis-things.ts`). The loose pieces hurt nobody.
+  caddisthing: {
+    ...PLAIN,
+    add: addCaddisThings,
+    move: (state, thing, _group, events) => {
+      moveCaddisThing(state, thing, events);
+    },
+    startAttacks: (state, things, _group, events) => {
+      thingsLeave(state, things, events);
+    },
+    hidden: (thing) => thing.state === "flying",
+    silkProof: () => true,
+    harmless: isThingHarmless,
+    bodyRadius: thingRadius,
+    targetRadius: thingRadius,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // A piece of its net (see `caddis-nets.ts`): it stops the stones and the flight of Seven. It hurts nobody.
+  caddisnet: {
+    ...PLAIN,
+    add: addCaddisNets,
+    move: (_state, net) => {
+      moveCaddisNet(net);
+    },
+    startAttacks: (state, nets) => {
+      netsLeave(state, nets);
+    },
+    hidden: (net) => net.state === "spinning",
+    solid: () => true,
+    silkProof: () => true,
+    harmless: () => true,
+    lootless: true,
+    botIgnores: () => true,
     botWeapon: () => "own",
   },
   // The soldiers of the queen (see `soldiers.ts`). They dive at Seven in a straight line.

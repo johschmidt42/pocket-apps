@@ -196,25 +196,6 @@ export function fitPiece(boss: Caddis, index: number, look: CaddisLook, part: nu
   piece.fitTicks = 0;
 }
 
-/** The place of a part of its soft body without a house: it bends in waves, from its head to its end. */
-export function bodyAt(
-  boss: Pick<Caddis, "aimX" | "aimY">,
-  head: Point,
-  column: number,
-  time: number,
-): Point {
-  const { naked } = BOSS;
-  const along = naked.neck + column * naked.apart;
-  const aside =
-    naked.wave *
-    (0.3 + column * 0.2) *
-    Math.sin(time * naked.wavesPerSecond * 2 * Math.PI - column * naked.bend);
-  return {
-    x: head.x - boss.aimX * along + boss.aimY * aside,
-    y: head.y - boss.aimY * along - boss.aimX * aside,
-  };
-}
-
 /** The Master Builder in the field, if there is one. */
 export function caddisOf(state: GameState): Caddis | undefined {
   return state.enemies.find((enemy): enemy is Caddis => enemy.kind === "caddis");

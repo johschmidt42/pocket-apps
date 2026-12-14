@@ -131,6 +131,9 @@ export function caddisDamage(boss: Caddis, damage: number): number {
   return damage * (isCaddisOpen(boss) ? open : naked);
 }
 
+/** True while its head and its body do not hurt Seven: while nothing can hurt it, and while it lies dizzy in its shell. */
+export const isCaddisHarmless = (boss: Caddis): boolean => isCaddisUntouchable(boss);
+
 /** The length of its cry now, or null. */
 export function caddisCry(boss: Caddis): number | null {
   if (boss.state === "roaring") return BOSS.roarSeconds;
@@ -612,9 +615,8 @@ function dart(state: GameState, boss: Caddis): void {
 function kick(state: GameState, boss: Caddis, events: SimEvent[]): void {
   const { grains, arc, speed, radius } = BOSS.gravel;
   // The gravel flies from the end of its body.
-  const { naked, house } = BOSS;
-  const far = naked.neck + (house.columns - 1) * naked.apart;
-  const at = { x: boss.x - boss.aimX * far, y: boss.y - boss.aimY * far };
+  const { x, y } = state.enemies.findLast((enemy) => enemy.kind === "caddispart") ?? boss;
+  const at = { x, y };
   const middle = Math.atan2(state.player.y - at.y, state.player.x - at.x);
   const odd = boss.fired % 2;
   for (let grain = 0; grain < grains + odd; grain++) {
@@ -743,7 +745,6 @@ export function moveCaddis(
   followHit(boss);
   dropFallen(state, boss);
   tendHouse(boss, events);
-  const phase = phaseOf(boss);
   switch (boss.state) {
     case "waiting":
     case "entering":
@@ -892,7 +893,15 @@ export function hurtPiece(boss: Caddis, column: number, loss: number, events: Si
   const piece = frontPiece(boss, column);
   if (piece === undefined || piece.look === null) return;
   piece.hitPoints -= loss;
-  if (piece.hitPoints <= 0) breakOff(boss, placeOf(frontRow(boss), column), events);
+  if (piece.hitPoints > 0) return;
+  const row = frontRow(boss);
+  breakOff(boss, placeOf(row, column), events);
+  for (const beside of [column - 1, column + 1]) {
+    const next = boss.pieces[placeOf(row, beside)];
+    if (beside < 0 || beside >= BOSS.house.columns || next === undefined || next.look === null)
+      continue;
+    next.hitPoints = Math.max(next.hitPoints - lifeOf(next.look) * BOSS.piece.tear, 1);
+  }
 }
 
 /** A hit on its soft body: it loses the life. */

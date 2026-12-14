@@ -1,4 +1,5 @@
 import { burstWithBoss } from "./boss.ts";
+import { stopAtNets } from "./caddis-nets.ts";
 import { moveLesson, sceneInput } from "./lesson.ts";
 import { nextWeapon } from "../content/weapons.ts";
 import { moveDrops, moveEnemies } from "./enemies.ts";
@@ -37,8 +38,11 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   if (alive) {
     const maxX = FIELD.width / 2 - PLAYER_MARGIN;
     const maxY = FIELD.height / 2 - PLAYER_MARGIN;
+    const from = { x: player.x, y: player.y };
     player.x = clamp(player.x + input.moveX, -maxX, maxX);
     player.y = clamp(player.y + input.moveY, -maxY, maxY);
+    // A net of the Master Builder stops him, as the edge of the field does.
+    stopAtNets(state, from);
     // Without the gas (in the campaign), Seven cannot change to it.
     if (player.hasGas) {
       if (input.weapon === "next") player.weapon = nextWeapon(player.weapon, player.primary);

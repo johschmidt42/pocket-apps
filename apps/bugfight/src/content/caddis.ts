@@ -78,7 +78,7 @@ export type CaddisPhase = {
 export const CADDIS = {
   /** The circle of its head. The other targets are the columns of its house (`CADDIS_PART`). */
   radius: 40,
-  hitPoints: 2600,
+  hitPoints: 6600,
   entrySeconds: ARRIVAL.seconds,
   /**
    * A heap of pretty stones lies on the gravel bed: its house. Then its head comes out, and it fits one more piece, steps
@@ -113,18 +113,22 @@ export const CADDIS = {
     rest: 0.95,
     twistSeconds: 0.45,
   },
-  /** The soft body without a house: its columns are nearer, and its waves are so wide and so fast. */
-  naked: { apart: 33, neck: 40, wave: 15, wavesPerSecond: 1.9, bend: 0.85 },
+  /**
+   * The soft body without a house: its columns are nearer. It follows the head as a chain. Each part turns by up to `wave`
+   * radians to both sides, and straightens behind the part before it (`stiff` per second).
+   */
+  naked: { apart: 33, neck: 40, wave: 0.3, wavesPerSecond: 1.9, bend: 0.95, stiff: 7 },
   /**
    * A piece of the house: its hit points. Each look takes a part of them (`PIECE_LIFE`). A piece that it glued on again is
-   * weaker (`mended`), and one that lies in the water has only `loose` of them.
+   * weaker (`mended`), and one that lies in the water has only `loose` of them. When a piece breaks off, the glue of the pieces
+   * beside it tears: they lose `tear` of their full life, but never the last of it.
    */
-  piece: { hitPoints: 62, mended: 0.75, loose: 0.4 },
+  piece: { hitPoints: 72, mended: 0.75, loose: 0.4, tear: 0.35 },
   /**
    * The damage on its soft body through a hole, in its weak moments (`open`), without its house (`naked`), on its hard head
    * while it has a house, and of a blast (it finds more than one hole at a time).
    */
-  damage: { hole: 1, open: 1.5, naked: 0.8, head: 0.2, blast: 0.4 },
+  damage: { hole: 1, open: 1.5, naked: 0.6, head: 0.2, blast: 0.4 },
   /**
    * After so much damage through the holes of one row (a part of its full hit points), it turns a whole row to Seven. It
    * also does it when the hole is open for `seconds`.
@@ -272,6 +276,8 @@ export const CADDIS = {
 /** A column of its house as a target: the piece of it that looks to Seven, or the soft body behind the hole. */
 export const CADDIS_PART = {
   radius: 31,
+  /** The piece as a target: a little smaller, so that the stones get into a hole between two pieces. */
+  piece: 25,
   /** The life of the piece is in the house. This target never dies by itself. */
   hitPoints: 1_000_000,
   /** The soft body in a hole, and without the house. */
