@@ -213,23 +213,21 @@ export const SEED_SHOOTER = {
     finale: { blasts: [1, 2, 3], radius: 120, damage: 4, size: 1.8 },
   },
   /**
-   * The chili stone (`SeedCore` "chili"): its hit has `damage` of the damage, and sets the enemy on fire. Each hit adds
-   * `burn` times its own damage to the fire. The fire burns all of it in the `seconds` after the last hit, in
-   * `pulsesPerSecond` pulses. The fire burns through armor and plates. A boss does not burn (the user's wish,
-   * 2026-12-10): a chili stone hits it with the full damage. Measured with the bot (2026-12-10): strong against tough
-   * and armored enemies (rhino beetles 10.4 s against 21.1 s plain, guard ants 12.2 s against 33.0 s at fire power 3),
-   * a little slower against swarms of weak ants and mosquitoes.
+   * The coatings of the stones (`SeedCoat`, the fork of chapter 4). They come on top of each kind of stone (the user,
+   * 2026-12-14: an addition to the choice that he made, not a new one). Each hit of a stone coats an enemy: a piercing
+   * stone each enemy in its row, and each splinter too. A boss does not burn and does not stick (the user's wish,
+   * 2026-12-10): a coating does nothing to it.
    *
-   * The fork of chapter 4 (2026-12-14), each way with 3 steps: `burn` grows with each step. From the step 2 on, the fire
-   * jumps from an enemy that dies in it to the nearest `jumps` enemies in `jumpReach`, with `jumpBurn` times the damage of
-   * the stone. Measured with the bot (2026-12-14): the seven levels of chapter 3, all enemies 1.4 times as tough, fire
-   * power 5, four games each; the seconds of all levels, with the double and the long barrel. The piercing stones with
-   * their step 3: 1513 and 1585 s; chili with its first step: 1616 and 1711 s, with its step 3: 1243 and 1346 s. It loses
-   * as few spots. Thus the first step is a real choice, and the next ones are worth their pollen.
+   * A coating is a small layer on top of a stone with all its steps. Measured with the bot (2026-12-14, the seven levels
+   * with waves of chapter 3, toughness 1.4, fire power 5): the first step clears them about 16 % faster than the same stone
+   * without a coating, the second 25 %, the third 30 %. The two coatings differ by at most 6 points on each stone.
+   *
+   * The chili: each hit adds `burn` times its damage to the fire on the enemy. The fire burns all of it in the `seconds`
+   * after the last hit, in `pulsesPerSecond` pulses, also through armor and plates. From the step 2 on, it jumps from an
+   * enemy that dies in it to the nearest `jumps` enemies in `jumpReach`, with `jumpBurn` times the damage of the stone.
    */
   chili: {
-    damage: 1.2,
-    burn: [1.5, 1.65, 1.8],
+    burn: [1.2, 1.55, 1.9],
     seconds: 1.5,
     pulsesPerSecond: 4,
     jumps: [0, 1, 2],
@@ -237,36 +235,33 @@ export const SEED_SHOOTER = {
     jumpBurn: 1,
   },
   /**
-   * The resin stone (`SeedCore` "resin"): its hit has `damage` of the damage, and sticks the enemy for `seconds`. A
-   * sticky enemy moves and attacks with `slow` of its speed. A boss does not stick (the user's wish, 2026-12-10).
-   * Measured with the bot (2026-12-10, fire power 3): as fast as plain, but safer against waves with divers. Thus the
-   * chili stone kills bosses faster, the resin stone keeps Seven alive in the waves.
-   *
-   * The fork of chapter 4 (2026-12-14), each way with 3 steps: the stone splashes, and each enemy in `splash` sticks too,
-   * but only for `splashSeconds`. A sticky enemy takes `more` times the damage of a stone. The same games as for the
-   * chili stone: 1489 and 1702 s with the first step, 1402 and 1543 s with the step 3. Lost spots with the first step:
-   * 11.8 and 22.0; the piercing stones: 20.0 and 18.3. A stone hits a boss with the plain damage.
+   * The resin: each hit sticks the enemy for `seconds`. It moves and attacks with `slow` of its speed. The resin splashes:
+   * each enemy in `splash` sticks too, but only for `splashSeconds`. A sticky enemy takes `more` times the damage.
    */
   resin: {
-    damage: 1.2,
-    seconds: 1.5,
-    slow: 0.35,
-    splash: [95, 115, 135],
-    splashSeconds: 0.9,
-    more: [1.3, 1.45, 1.6],
+    seconds: 2,
+    slow: 0.5,
+    splash: [80, 120, 170],
+    splashSeconds: 2,
+    more: [1.3, 1.9, 2.8],
   },
 };
 
 /**
- * The kind of the stones of the "Kernspucker" (a prototype of the upgrades, the user's wish of 2026-12-10: a choice
- * with consequences): "plain" stones, and two forks. The first fork: "pierce" (a stone flies on through one enemy:
- * strong against columns and chains) or "split" (a stone bursts at its hit into two splinters that fly on to the
- * sides: strong against blocks and swarms). The second fork: "chili" (the enemy burns on: strong against tough and
- * armored enemies; a boss does not burn) or "resin" (the enemy sticks and is slower for a short time: strong against divers and rammers). The
- * player takes one of the two ways of a fork.
+ * The kind of the stones of the "Kernspucker" (the first fork, the user's wish of 2026-12-10: a choice with
+ * consequences): "plain" stones, "pierce" (a stone flies on through one enemy: strong against columns and chains) or
+ * "split" (a stone bursts at its hit into two splinters that fly on to the sides: strong against blocks and swarms).
  */
-export const SEED_CORES = ["plain", "pierce", "split", "chili", "resin"] as const;
+export const SEED_CORES = ["plain", "pierce", "split"] as const;
 export type SeedCore = (typeof SEED_CORES)[number];
+
+/**
+ * The coating of the stones (the fork of chapter 4), on top of their kind: "none", "chili" (the enemy burns on: strong
+ * against tough and armored enemies) or "resin" (the enemies stick and are slower for a short time: strong against divers
+ * and crowds).
+ */
+export const SEED_COATS = ["none", "chili", "resin"] as const;
+export type SeedCoat = (typeof SEED_COATS)[number];
 
 /**
  * The barrel of the "Kernspucker" (a prototype of the upgrades, 2026-12-10): the plain "single" barrel, a "double"

@@ -1108,24 +1108,39 @@ The workshops of chapter 3 sell a new fork, a third special weapon, two new tali
 
 ### The things of the workshops of chapter 4 (2026-12-14)
 
-The workshops of chapter 4 sell a second fork of the stones, one more step of the strength and of the magazine, a fourth special weapon and three new talismans. `STOCK_OF_CHAPTER_4` in `src/content/campaign.ts` has the steps that they sell. The workshops do not sell the piercing and the splitting stones any more.
+The workshops of chapter 4 sell a coating for the stones, one more step of the strength and of the magazine, a fourth special weapon and three new talismans. `STOCK_OF_CHAPTER_4` in `src/content/campaign.ts` has the steps that they sell. The ways of the first three forks stay on the bench: a player who has the step 1 of his piercing stones can still improve them.
 
-**The second fork of the stones** (`COATING_FORK`). Seven dips his stones into something: chili oil or the resin of a pine. The stones have two forks now, but the weapon still has three parts with one way each. The new way replaces the piercing or the splitting stones. They stay in the gear with all their steps, and the player changes back on the map for free.
+**The coating of the stones** (`COATING_FORK`). Seven dips his stones into something: chili oil or the resin of a pine. The coating goes on top of the stones that he uses (the user, 2026-12-14: an addition to the choice that he made, not a new one). At first, the new way replaced the piercing or the splitting stones. Then a player gave up a way with three steps for a way with one step.
 
-- **The fork counts as passed when the player owns one of its ways** (`passed()` in `src/content/forks.ts`), not when he uses one. Thus a player who went back to his piercing stones does not see the fork again, also after a reload.
-- **The chili stone** does 120 % of the damage and sets the enemy on fire. The fire does 150 %, 165 % or 180 % of the stone in 1.5 seconds (step 1, 2 or 3). From the step 2 on, the fire of a dead enemy jumps to the nearest enemies in 210 units: to one enemy, with the step 3 to two. A fire that jumped can jump again. It is the better one against armor and tough enemies: beetles, guards and hornets.
-- **The resin stone** does 120 % of the damage, and the enemy sticks for 1.5 seconds: it moves and attacks with 35 % of its speed. The resin splashes on the enemies in 95, 115 or 135 units. They stick for 0.9 second. A sticky enemy takes 130 %, 145 % or 160 % of the damage of a stone. It is the better one against divers and crowds: greenbottles, guards and chafers.
-- **A boss** does not burn and does not stick (the user's wish). A chili or a resin stone hits it with the plain damage.
-- **The balance.** The player has three steps of his first way, and starts the new way at the step 1. With the first numbers (chili: 80 % damage and a fire of 100 %; resin: 100 % damage, and 120 % on an enemy that sticks), its first step was up to 13 % slower. Now the chili stone is 7 % to 8 % slower and loses about as many spots, and the resin stone is as fast with the double barrel. With the step 2, the chili stone is faster than the piercing stones. With the step 3, it is the fastest of all. The bot played the seven levels with waves of chapter 3 with the toughness 1.4 and the fire power 5 (4 games of each level). The table has the sum of the seconds, and the sum of the lost spots:
+- **Two layers.** `forks.core` is the kind of the stones ("plain", "pierce" or "split"), and `forks.coat` is their coating ("none", "chili" or "resin"). For the player, the weapon still has three parts: stones, barrel and drum. The coating is the second layer of the stones. A later chapter can add a second layer to the barrel or the drum in the same way: a fork with its own field, and `baseOf()` in `src/content/forks.ts` says which fork is under it.
+- **The steps.** Each coating has its own three steps. The second coating costs 250 pollen, as each second way. The player keeps both, and changes on the map for free. The fork counts as passed when he owns one of the coatings.
+- **The chili** sets each enemy on fire that a stone hits. The fire does 120 %, 155 % or 190 % of the damage of the stone in 1.5 seconds (step 1, 2 or 3), also through armor. From the step 2 on, the fire of a dead enemy jumps to the nearest enemies in 210 units: to one enemy, with the step 3 to two. A fire that jumped can jump again.
+- **The resin** sticks each enemy that a stone hits for 2 seconds: it moves and attacks with 50 % of its speed. The resin splashes on the enemies in 80, 120 or 170 units, and they stick for 2 seconds too. A sticky enemy takes 130 %, 190 % or 280 % of the damage of a stone.
+- **The four pairs.** Piercing stones with chili set a whole row on fire. Piercing stones with resin stick a row. With splitting stones, each splinter carries the coating too: the splinters spread the fire, or stick a group. A coating works on plain stones too (the options of the address).
+- **A boss** does not burn and does not stick (the user's wish). Thus a coating gives no gain against a boss, only against its helpers.
+- **The look.** The shape shows the kind of the stone, and the color shows the coating (`src/render/seeds-view.ts`). A plain stone is an egg, a piercing stone a long spike, a splitting stone two halves with a gap, a splinter one slim half. The chili makes it red-hot, with a trail of flame: a splitting stone pulls two trails. The resin makes it a golden drop with a bright shine and a short tail.
+- **The balance.** The bot played the seven levels with waves of chapter 3 with the toughness 1.4 and the fire power 5 (4 games of each level). The stones under the coating have all three steps. The table has the sum of the seconds, the sum of the lost spots, and how much faster the bot is than with the same stones without a coating:
 
-| Stones            | Double barrel | Long barrel |
-| ----------------- | ------------- | ----------- |
-| Piercing, step 3  | 1513 / 20.0   | 1585 / 18.3 |
-| Splitting, step 3 | 1345 / 10.3   | 1361 / 12.0 |
-| Chili, step 1     | 1616 / 14.8   | 1711 / 22.0 |
-| Chili, step 3     | 1243 / 10.3   | 1346 / 14.3 |
-| Resin, step 1     | 1489 / 11.8   | 1702 / 22.0 |
-| Resin, step 3     | 1402 / 11.0   | 1543 / 14.5 |
+| Stones                    | Double barrel      | Long barrel        |
+| ------------------------- | ------------------ | ------------------ |
+| Piercing                  | 1513 / 20.0        | 1585 / 18.3        |
+| Piercing + chili, step 1  | 1286 / 12.3 (15 %) | 1389 / 15.0 (12 %) |
+| Piercing + chili, step 2  | 1109 / 9.8 (27 %)  | 1182 / 9.8 (25 %)  |
+| Piercing + chili, step 3  | 1010 / 6.5 (33 %)  | 1088 / 8.0 (31 %)  |
+| Piercing + resin, step 1  | 1247 / 13.5 (18 %) | 1389 / 17.0 (13 %) |
+| Piercing + resin, step 2  | 1082 / 9.3 (29 %)  | 1200 / 12.5 (24 %) |
+| Piercing + resin, step 3  | 1039 / 7.8 (31 %)  | 1117 / 9.5 (30 %)  |
+| Splitting                 | 1345 / 10.3        | 1361 / 12.0        |
+| Splitting + chili, step 1 | 1059 / 7.8 (21 %)  | 1113 / 7.0 (18 %)  |
+| Splitting + chili, step 2 | 1002 / 8.3 (26 %)  | 984 / 4.3 (28 %)   |
+| Splitting + chili, step 3 | 929 / 6.3 (31 %)   | 928 / 9.0 (32 %)   |
+| Splitting + resin, step 1 | 1094 / 9.0 (19 %)  | 1167 / 9.3 (16 %)  |
+| Splitting + resin, step 2 | 1036 / 6.8 (23 %)  | 1081 / 10.0 (22 %) |
+| Splitting + resin, step 3 | 956 / 6.3 (29 %)   | 1008 / 5.0 (27 %)  |
+
+The splitting stones were already 11 % to 14 % faster than the piercing stones before the coating. The coating makes this difference smaller, but not zero.
+
+**The bench.** A workshop that sells a coating has its own layout ("coated" in `src/render/bench-places.ts`). The stones and their coatings lie in one row, with a green plus between them and the words "Goes on top" ("Kommt obendrauf"). The fork screen says on which stones the coating goes. The names are short there, as in the gear.
 
 **The steps of the upgrades.** The step 5 of the strength costs 500 pollen, the step 4 of the magazine costs 450.
 
@@ -1154,11 +1169,11 @@ In whole levels, the bot is as fast with the pods (1406 seconds) as with the ber
 - **The air bell** (140 pollen) is the diving bell of a water spider. After a hit, a bubble protects Seven for two times the usual time. Then it bursts and destroys the enemy shots in 260 units.
 - The bot played the same levels with the toughness 1.1 (5 games of each level). Without a talisman, it loses 10.0 spots in 1388 seconds. With the lotus leaf: 6.2 spots. With the acorn cap: 4.8 spots. With the pearl: 1282 seconds. With the air bell: 9.8 spots; the bot gets few hits, and the bell helps a player who gets many.
 
-**The gear** has a place for four kinds of stones, four special weapons and all twelve talismans. The stones share one row with the words "Only one at a time" ("Nur eins zur gleichen Zeit"). The places are in `src/render/bench-places.ts`.
+**The gear** has a place for the two kinds of stones and the two coatings, four special weapons and all twelve talismans. The stones and the coatings share one row, as on the bench. The places are in `src/render/bench-places.ts`.
 
-**The data file.** The new things are only new names in lists of schema version 11. Thus there is no migration.
+**The data file.** The coating is a new field, `forks.coat`. Thus the data file has the schema version 12, with a migration (`src/migrations/to-v12.ts`): an old file gets the coating "none". A file of version 11 could contain the chili or the resin as the kind of the stones, but no workshop sold them. The migration makes such a way the coating of the piercing or the splitting stones that the player owns. The other new things are only new names in lists.
 
-**Logic:** `src/sim/core-effects.ts` (the fire and the resin), `src/sim/pods.ts`, `src/sim/lotus.ts`, `src/sim/airbell.ts` and `src/sim/seeds.ts` (the pearls). Pictures: `src/render/balsam-look.ts`, `src/render/pods-view.ts`, `src/render/resin-view.ts`, `src/render/talismans-view.ts` and `src/render/shop-effects.ts`. The new events play existing sounds. To test a way, use `?campaign=<level>&core=chili&steps=3`. To test the pods, add `&special=balsam`.
+**Logic:** `src/sim/core-effects.ts` (the fire and the resin), `src/sim/pods.ts`, `src/sim/lotus.ts`, `src/sim/airbell.ts` and `src/sim/seeds.ts` (the pearls). Pictures: `src/render/balsam-look.ts`, `src/render/pods-view.ts`, `src/render/resin-view.ts`, `src/render/talismans-view.ts` and `src/render/shop-effects.ts`. The new events play existing sounds. To test a way, use `?campaign=<level>&core=pierce&coat=chili&steps=3`. The old address `?core=chili` gives plain stones with this coating. To test the pods, add `&special=balsam`.
 
 ## 9. Enemies and waves
 
@@ -2547,7 +2562,7 @@ Tools:
 | `pnpm check`                 | Typecheck, lint, format check and unit tests of the repository.                  |
 | `pnpm e2e`                   | Build all apps and run the browser tests. `e2e/bugfight.spec.ts` tests the game. |
 
-Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `autumn`, `greenhouse`, `cellar`, `antnest`, `night`) chooses the scene, `?hazard=bottles` (or each name in `HAZARDS`) puts this hazard into the free play, `?special=silk` (or `rocket`) chooses the special weapon, `?core=`, `?barrel=`, `?drum=`, `?steps=` and `?talisman=` choose the parts of the "Kernspucker", the steps of its ways and a talisman (`readOptions()` in `src/game/game.ts`), `?bot` lets the bot play, `?log` writes a log of the play (see CAMPAIGN.md). `?hide_ui=true` shows only the location: no screens, menus or cockpit on top, and no figures, shots or effects in the picture (for screenshots of a location, the user's idea; `hideFigures` in `src/render/view.ts`).
+Options in the address: `?debug` opens the debug panel, `?hit` shows the hit areas, `?level=5` sets the level of the fire power, `?weapon=spray` (or `lens`, `seeds`, `dandelion`) starts with that weapon, `?spots=1` sets the spots of Seven, `?rows=1` makes the block of ants smaller, `?enemies=mosquitoes` (or `ants`, `caterpillars`, `earwigs`, `beetles`, `bombardiers`, `stinkbugs`, `wasps`, `weavers`, `all`) chooses the enemies, `?scene=pond` (or `garden`, `sunflowers`, `autumn`, `greenhouse`, `cellar`, `antnest`, `night`) chooses the scene, `?hazard=bottles` (or each name in `HAZARDS`) puts this hazard into the free play, `?special=silk` (or `rocket`, `berries`, `balsam`) chooses the special weapon, `?core=`, `?coat=`, `?barrel=`, `?drum=`, `?steps=` and `?talisman=` choose the parts of the "Kernspucker", the steps of its ways and a talisman (`readOptions()` in `src/game/game.ts`), `?bot` lets the bot play, `?log` writes a log of the play (see CAMPAIGN.md). `?hide_ui=true` shows only the location: no screens, menus or cockpit on top, and no figures, shots or effects in the picture (for screenshots of a location, the user's idea; `hideFigures` in `src/render/view.ts`).
 
 The model viewer, the frames tool (`tools/frames.mjs`) and the balance tool (`tools/balance.ts`) are on the branch `prototype/bugfight`, in `prototypes/bugfight/`. Its `DESIGN.md` says how to run them.
 

@@ -10,6 +10,7 @@ import {
   type MagazineSpec,
   type PrimaryWeapon,
   type SeedBarrel,
+  type SeedCoat,
   type SeedCore,
   type SeedDrum,
   type SpecialWeapon,
@@ -117,6 +118,9 @@ export type Player = {
   special: SpecialWeapon;
   /** The kind of the stones of the "Kernspucker" (`SEED_CORES`): plain, piercing or splitting. */
   core: SeedCore;
+  /** The coating of the stones (`SEED_COATS`), on top of their kind: none, chili or resin, and the step of its way. */
+  coat: SeedCoat;
+  coatStep: number;
   /** The barrel of the "Kernspucker" (`SEED_BARRELS`): single, double or long. */
   barrel: SeedBarrel;
   /** The step of the way of the stones and of the barrel, from 1 (`WAY_STEPS` in `content/forks.ts`). */
@@ -353,7 +357,9 @@ export type Seed = {
    * - "splitter": it bursts at its first hit into splinters.
    * - "splinter": a piece of a splitter. It is gone at its first hit.
    */
-  kind: "stone" | "piercer" | "splitter" | "splinter" | "chili" | "resin";
+  kind: "stone" | "piercer" | "splitter" | "splinter";
+  /** Optional. The coating of the stone: chili sets an enemy on fire, resin sticks it (`SeedCoat`). A splinter keeps it. */
+  coat?: Exclude<SeedCoat, "none">;
   /** The enemies that it can still fly through (a piercer). */
   pierce: number;
   /** The ids of the enemies that it hit already: it flies through them and does not hit them again. */
@@ -3620,6 +3626,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       special: DEFAULT_SPECIAL,
       core: "plain",
       barrel: "single",
+      coat: "none",
+      coatStep: 1,
       coreStep: 1,
       barrelStep: 1,
       drum: "plain",

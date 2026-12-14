@@ -11,9 +11,9 @@ import {
 } from "../content/forks.ts";
 import { ForkScreen } from "./fork-screen.tsx";
 
-function fork(shown: Fork = STONE_FORK, before: ForkWay | null = null) {
+function fork(shown: Fork = STONE_FORK, under: ForkWay | null = null) {
   const calls = { onTake: vi.fn(), onHover: vi.fn() };
-  render(<ForkScreen fork={shown} greeting="fork" before={before} {...calls} />);
+  render(<ForkScreen fork={shown} greeting="fork" under={under} {...calls} />);
   return calls;
 }
 
@@ -63,13 +63,11 @@ it("shows the two drums at their fork", () => {
   expect(screen.getByRole("radio", { name: /^Finale drum/ })).toBeVisible();
 });
 
-it("says at the second fork of the stones which stones the new ones replace, and that he keeps them", async () => {
+it("says at the fork of the coating that it goes on top of his stones", async () => {
   const { onTake } = fork(COATING_FORK, "split");
-  expect(
-    screen.getByText("Replaces your Splitting stones. You keep them in your gear."),
-  ).toBeVisible();
+  expect(screen.getByText("It goes on top of your stones: Splitting stones.")).toBeVisible();
   const user = userEvent.setup();
-  await user.click(screen.getByRole("radio", { name: /^Resin stones/ }));
+  await user.click(screen.getByRole("radio", { name: /^Resin coating/ }));
   await user.click(screen.getByRole("button", { name: "I take it!" }));
   expect(onTake).toHaveBeenCalledExactlyOnceWith("resin");
 });

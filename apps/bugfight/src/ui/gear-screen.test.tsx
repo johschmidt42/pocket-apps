@@ -96,21 +96,23 @@ it("takes off a talisman that Seven wears with a click, and shows his special we
   expect(screen.getByRole("img", { name: "Special weapon: Chestnut Rocket" })).toBeInTheDocument();
 });
 
-it("shows four kinds of stones in one row of which only one works: a click on another one uses it", async () => {
+it("shows the coating beside the stones: he uses one of each, and changes each pair alone", async () => {
   const { onWear } = gear({
     ...PROGRESS,
     ways: { pierce: 3, split: 1, chili: 2, resin: 1, double: 1 },
-    forks: { ...NO_FORKS, core: "chili", barrel: "double" },
+    forks: { ...NO_FORKS, core: "pierce", coat: "chili", barrel: "double" },
     specials: { owned: [...SPECIAL_WEAPONS], worn: ["balsam"], places: 1 },
   });
-  expect(screen.getByText("Only one at a time")).toBeVisible();
-  expect(screen.getByRole("button", { name: "Chili stones: In use" })).toBeInTheDocument();
-  // No coin changes between more than two of them.
-  expect(screen.queryByRole("button", { name: /^Change to:/ })).not.toBeInTheDocument();
+  expect(screen.getByText("Goes on top")).toBeVisible();
+  for (const name of ["Piercing stones: In use", "Chili coating: In use"]) {
+    expect(screen.getByRole("button", { name })).toBeInTheDocument();
+  }
   const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: /^Piercing stones: .* Use it$/ }));
-  expect(onWear).toHaveBeenCalledExactlyOnceWith("pierce");
-  await user.hover(screen.getByRole("button", { name: "Chili stones: In use" }));
+  await user.click(screen.getByRole("button", { name: /^Resin coating: .* Use it$/ }));
+  expect(onWear).toHaveBeenLastCalledWith("resin");
+  await user.click(screen.getByRole("button", { name: "Change to: Splitting stones" }));
+  expect(onWear).toHaveBeenLastCalledWith("split");
+  await user.hover(screen.getByRole("button", { name: "Chili coating: In use" }));
   expect(screen.getByText(/jumps from a burnt enemy to the next one/)).toBeVisible();
   expect(screen.getByRole("button", { name: "Touch-me-not: In use" })).toBeInTheDocument();
 });

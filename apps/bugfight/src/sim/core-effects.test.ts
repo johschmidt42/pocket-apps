@@ -112,14 +112,14 @@ function row(count: number, distance: number, hitPoints: number): GameState {
   return state;
 }
 
-describe("the steps of the chili stones", () => {
+describe("the steps of the chili", () => {
   it.each([
     [1, 0],
     [2, 1],
     [3, 2],
-  ])("with the step %i, the fire of a dead enemy jumps to %i near enemies", (coreStep, jumps) => {
+  ])("with the step %i, the fire of a dead enemy jumps to %i near enemies", (coatStep, jumps) => {
     const state = row(5, 60, 1000);
-    state.player.coreStep = coreStep;
+    state.player.coatStep = coatStep;
     const [first] = state.enemies;
     first!.hitPoints = 1;
     ignite(state, first!, 20);
@@ -132,34 +132,34 @@ describe("the steps of the chili stones", () => {
   });
 
   it("burn stronger with each step, and the fire does not jump over a wide gap", () => {
-    const burnOf = (coreStep: number) => {
+    const burnOf = (coatStep: number) => {
       const state = oneAnt(1000);
-      state.player.coreStep = coreStep;
+      state.player.coatStep = coatStep;
       ignite(state, state.enemies[0]!, 10);
       return state.burns[0]!.damage;
     };
     expect(burnOf(2)).toBeGreaterThan(burnOf(1));
     expect(burnOf(3)).toBeGreaterThan(burnOf(2));
     const wide = row(2, SEED_SHOOTER.chili.jumpReach + 50, 1000);
-    wide.player.coreStep = 3;
+    wide.player.coatStep = 3;
     wide.enemies[0]!.hitPoints = 1;
     ignite(wide, wide.enemies[0]!, 20);
     expect(burn(wide, 0.5).some((event) => event.type === "fire-jump")).toBe(false);
   });
 });
 
-describe("the steps of the resin stones", () => {
+describe("the steps of the resin", () => {
   it("splash on the enemies near the hit: more of them with each step, and they take more damage", () => {
-    const stuckWith = (coreStep: number) => {
+    const stuckWith = (coatStep: number) => {
       const state = row(12, 25, 1000);
-      state.player.coreStep = coreStep;
+      state.player.coatStep = coatStep;
       const [hit] = state.enemies;
       const events: SimEvent[] = [];
       splash(state, { x: hit!.x, y: hit!.y } as GameState["seeds"][number], hit!, events);
       expect(events).toEqual([
         { type: "seed-stick", x: hit!.x, y: hit!.y, radius: splashRadius(state) },
       ]);
-      expect(stickyFactor(state, hit!)).toBe(SEED_SHOOTER.resin.more[coreStep - 1]);
+      expect(stickyFactor(state, hit!)).toBe(SEED_SHOOTER.resin.more[coatStep - 1]);
       expect(stickyFactor(state, state.enemies.at(-1)!)).toBe(1);
       return state.sticky.length;
     };

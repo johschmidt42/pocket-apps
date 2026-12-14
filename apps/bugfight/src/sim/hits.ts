@@ -25,7 +25,6 @@ import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, jumpFire, splash, stickyFactor } from "./core-effects.ts";
-import { isBossKind } from "./boss.ts";
 import { striderWaterHurts } from "./strider-rings.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
@@ -203,7 +202,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         }
         countStone(state, seed, enemy, events);
         simOf(enemy.kind).push?.(enemy, seed, seed.damage, events);
-        return damageOf(enemy, "stone", strikeOf(state, seed, enemy));
+        return damageOf(enemy, "stone", seed.damage * stickyFactor(state, enemy));
       },
       caught: (seed) =>
         catchSeed(state, seed, events) ||
@@ -219,19 +218,16 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
   );
 }
 
-/**
- * The damage of a stone on an enemy. A boss does not burn and does not stick: a chili or a resin stone hits it as a plain one.
- * An enemy in resin takes more.
- */
-function strikeOf(state: GameState, seed: Seed, enemy: Enemy): number {
-  return (seed.kind === "chili" || seed.kind === "resin") && isBossKind(enemy.kind)
-    ? seed.damage / SEED_SHOOTER[seed.kind].damage
-    : seed.damage * stickyFactor(state, enemy);
+/** The coating of a stone works on an enemy that it hit: chili sets a living one on fire, resin splashes. */
+function coat(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): void {
+  if (seed.coat === "resin") splash(state, seed, enemy, events);
+  if (seed.coat !== "chili" || enemy.hitPoints <= 0) return;
+  if (ignite(state, enemy, seed.damage)) events.push({ type: "seed-burn", x: seed.x, y: seed.y });
 }
 
 /**
- * A stone after its hit on an enemy: a piercing stone flies on through it (once), a splitting stone bursts into
- * splinters, a chili stone sets it on fire, a resin stone splashes. Only the piercing stone and the splinters fly on.
+ * A stone after its hit on an enemy: its coating works, then its kind: a piercing stone flies on through it, a splitting
+ * stone bursts into splinters. Only the piercing stone and the splinters fly on.
  */
 function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): Seed[] {
   // A blast stone of the finale drum bursts at its first hit.
@@ -246,6 +242,7 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
   }
   // A solid thing stops each stone.
   if (simOf(enemy.kind).solid?.(enemy) === true) return [];
+  coat(state, seed, enemy, events);
   switch (seed.kind) {
     case "piercer":
       if (seed.pierce <= 0) return [];
@@ -257,15 +254,6 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
     case "splitter":
       events.push({ type: "seed-split", x: seed.x, y: seed.y });
       return splintersOf(seed, enemy, state.player.coreStep, state.enemies);
-    // A chili stone sets a living enemy on fire, a resin stone splashes on it and on the enemies near it.
-    case "chili":
-      if (enemy.hitPoints > 0 && ignite(state, enemy, seed.damage)) {
-        events.push({ type: "seed-burn", x: seed.x, y: seed.y });
-      }
-      return [];
-    case "resin":
-      splash(state, seed, enemy, events);
-      return [];
     case "stone":
     case "splinter":
       return [];

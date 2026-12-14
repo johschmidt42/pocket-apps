@@ -182,8 +182,11 @@ describe("the options in the address", () => {
     expect(readOptions("?boss=dragon")).not.toHaveProperty("boss");
     expect(readOptions("?core=split")).toMatchObject({ core: "split" });
     expect(readOptions("?core=pierce")).toMatchObject({ core: "pierce" });
-    expect(readOptions("?core=chili")).toMatchObject({ core: "chili" });
-    expect(readOptions("?core=resin")).toMatchObject({ core: "resin" });
+    expect(readOptions("?core=split&coat=chili")).toMatchObject({ core: "split", coat: "chili" });
+    expect(readOptions("?coat=mud").coat).toBeUndefined();
+    // The old addresses: plain stones with the coating.
+    expect(readOptions("?core=chili")).toMatchObject({ core: "plain", coat: "chili" });
+    expect(readOptions("?core=resin")).toMatchObject({ core: "plain", coat: "resin" });
     expect(readOptions("?form=fungus")).toMatchObject({ form: "fungus" });
     expect(readOptions("?form=cellar")).not.toHaveProperty("form");
     expect(readOptions("?core=laser")).not.toHaveProperty("core");
@@ -1368,7 +1371,7 @@ describe("the campaign", () => {
     const owner: CampaignProgress = {
       ...progressBefore("stag-beetle"),
       upgrades: { strength: 4, magazine: 3, blast: 3, charges: 2 },
-      forks: { core: "pierce", barrel: "long", drum: "refill" },
+      forks: { core: "pierce", coat: "none", barrel: "long", drum: "refill" },
       ways: { pierce: 1, long: 1, refill: 1, finale: 2 },
       specials: { owned: ["rocket", "berries"], worn: ["rocket"], places: 2 },
       talismans: { owned: ["maple", "nettle", "horn"], worn: ["horn"], places: 3 },
@@ -1395,7 +1398,7 @@ describe("the campaign", () => {
     expect([player.special, ...player.spareSpecials.map(({ kind }) => kind)]).toContain("berries");
   });
 
-  it("takes the second fork of the stones: he flies on with it, and changes back on the map, also after a reload", async () => {
+  it("takes a coating at its fork: it goes on top of his stones, stays over a reload, and changes on the map", async () => {
     // The workshop of chapter 3 gets the stock of chapter 4 for this test.
     const { level } = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "drum-workshop")!;
     const before = { ...level };
@@ -1406,7 +1409,7 @@ describe("the campaign", () => {
       {
         ...progressBefore("drum-workshop"),
         pollen: 0,
-        forks: { core: "pierce", barrel: "double", drum: "refill" },
+        forks: { core: "pierce", coat: "none", barrel: "double", drum: "refill" },
         ways: { pierce: 3, double: 2, refill: 1 },
       },
     );
@@ -1414,7 +1417,7 @@ describe("the campaign", () => {
     game.buy("chili");
     const chosen = {
       pollen: 0,
-      forks: { core: "chili", barrel: "double", drum: "refill" },
+      forks: { core: "pierce", coat: "chili", barrel: "double", drum: "refill" },
       ways: { pierce: 3, chili: 1, double: 2, refill: 1 },
     };
     expect(game.info().progress).toMatchObject(chosen);
@@ -1428,18 +1431,43 @@ describe("the campaign", () => {
     game.leaveWorkshop();
     game.start();
     await untilTick(state, 1);
-    expect(state().player).toMatchObject({ core: "chili", coreStep: 1, barrelStep: 2 });
+    expect(state().player).toMatchObject({
+      ...{ core: "pierce", coreStep: 3, coat: "chili", coatStep: 1, barrelStep: 2 },
+    });
 
-    // On the map after a reload, he goes back to his piercing stones for free. They have all their steps.
-    const second = setup({}, reload());
+    // On the map after a reload, he changes between his two coatings for free. Each one has its own steps.
+    const owner = { ...reload(), ways: { ...chosen.ways, resin: 2 } };
+    const second = setup({}, owner);
     second.game.openCampaign();
     second.game.openGear();
-    second.game.wear("pierce");
-    expect(second.game.info().progress).toMatchObject({ ...chosen, forks: { core: "pierce" } });
+    second.game.wear("resin");
+    expect(second.game.info().progress).toMatchObject({
+      pollen: 0,
+      forks: { core: "pierce", coat: "resin" },
+      ways: owner.ways,
+    });
     second.game.back();
     second.game.start();
     await untilTick(second.state, 1);
-    expect(second.state().player).toMatchObject({ core: "pierce", coreStep: 3 });
+    expect(second.state().player).toMatchObject({
+      ...{ core: "pierce", coreStep: 3, coat: "resin", coatStep: 2 },
+    });
+  });
+
+  it("starts a test with a coating: on the stones of the progress, or on plain ones in the free play", async () => {
+    const options = readOptions("?campaign=stag-beetle&coat=resin&steps=2");
+    expect(setup(options).game.info().progress).toMatchObject({
+      forks: { core: "pierce", coat: "resin" },
+      ways: { resin: 2 },
+    });
+    const free = setup(readOptions("?core=chili&steps=3"));
+    free.game.start();
+    await vi.waitFor(() => {
+      expect(free.view.update).toHaveBeenCalled();
+    });
+    expect(free.state().player).toMatchObject({
+      ...{ core: "plain", coat: "chili", coatStep: 3 },
+    });
   });
 
   it("starts a test of the drums with their way and their step", () => {

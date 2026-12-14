@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { ANT } from "../content/enemies.ts";
-import { barrelOf, SEED_SHOOTER, seedsOf, type SeedCore } from "../content/weapons.ts";
+import {
+  barrelOf,
+  SEED_SHOOTER,
+  seedsOf,
+  type SeedCoat,
+  type SeedCore,
+} from "../content/weapons.ts";
 import { BOSS_WAVES, FIRST_ANTS } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -179,7 +185,7 @@ test("the weapon that Seven does not carry fills again", () => {
 });
 
 /** A game with two ants straight over Seven, one over the other, that never spit. The stones are of the kind `core`. */
-function twoInLine(core: SeedCore): GameState {
+function twoInLine(core: SeedCore, coat: SeedCoat = "none"): GameState {
   const state = createState(1, { ants: { ...FIRST_ANTS, columns: 1, rows: 2, swayDistance: 0 } });
   for (const ant of state.enemies) {
     ant.state = "formation";
@@ -188,6 +194,7 @@ function twoInLine(core: SeedCore): GameState {
   state.seed = 0;
   state.player.primary = "seeds";
   state.player.core = core;
+  state.player.coat = coat;
   step(state, { ...NO_INPUT, weapon: "primary" });
   return state;
 }
@@ -385,56 +392,81 @@ describe("the barrels (a prototype of the upgrades)", () => {
   });
 });
 
-describe("the chili and the resin stones (a prototype of the upgrades)", () => {
-  test("a chili stone hits weaker, sets the ant on fire, and the fire burns the rest of its damage", () => {
-    const state = twoInLine("chili");
+describe("the coating of the stones", () => {
+  test("chili: the stone hits as before, sets the ant on fire, and the fire burns its own damage", () => {
+    const state = twoInLine("plain", "chili");
     step(state, FIRE);
-    expect(state.seeds[0]?.kind).toBe("chili");
+    expect(state.seeds[0]).toMatchObject({ kind: "stone", coat: "chili" });
     const events = run(state, 0.5, NO_INPUT);
     expect(count(events, "seed-burn")).toBe(1);
     const [ant] = hurtAnts(state);
     const { chili } = SEED_SHOOTER;
-    const direct = SEED_SHOOTER.damage * chili.damage;
     expect(state.burns).toEqual([expect.objectContaining({ id: ant!.id })]);
     // The fire burns all of its damage in its time, in pulses.
     run(state, chili.seconds + 0.5, NO_INPUT);
     expect(state.burns).toHaveLength(0);
-    expect(1000 - ant!.hitPoints).toBeCloseTo(direct * (1 + chili.burn[0]!));
+    expect(1000 - ant!.hitPoints).toBeCloseTo(SEED_SHOOTER.damage * (1 + chili.burn[0]!));
   });
 
-  test("a resin stone sticks the ant until the resin dries", () => {
-    const state = twoInLine("resin");
+  test("resin: the stone sticks the ant and the one behind it, until the resin dries", () => {
+    const state = twoInLine("plain", "resin");
+    state.player.coatStep = 3;
     step(state, FIRE);
-    expect(state.seeds[0]?.kind).toBe("resin");
+    expect(state.seeds[0]).toMatchObject({ kind: "stone", coat: "resin" });
     const events = run(state, 0.5, NO_INPUT);
     expect(count(events, "seed-stick")).toBe(1);
     const [ant] = hurtAnts(state);
-    expect(1000 - ant!.hitPoints).toBeCloseTo(SEED_SHOOTER.damage * SEED_SHOOTER.resin.damage);
-    // The ant behind it sticks too: the resin splashes.
-    expect(state.sticky.map(({ id }) => id)).toContain(ant!.id);
-    // The resin dries.
+    expect(1000 - ant!.hitPoints).toBeCloseTo(SEED_SHOOTER.damage);
+    expect(state.sticky).toHaveLength(2);
     run(state, SEED_SHOOTER.resin.seconds, NO_INPUT);
     expect(state.sticky).toHaveLength(0);
   });
 
-  test("a chili stone hits a boss like a plain stone: a boss does not burn", () => {
-    const hitBoss = (core: SeedCore) => {
+  test("a piercing stone sets each ant in its row on fire, or sticks it", () => {
+    const burning = twoInLine("pierce", "chili");
+    step(burning, FIRE);
+    expect(count(run(burning, 0.5, NO_INPUT), "seed-burn")).toBe(2);
+    expect(burning.burns).toHaveLength(2);
+    const sticky = twoInLine("pierce", "resin");
+    step(sticky, FIRE);
+    expect(count(run(sticky, 0.5, NO_INPUT), "seed-stick")).toBe(2);
+  });
+
+  test.each(["chili", "resin"] as const)(
+    "a splinter keeps the coating of its stone: %s",
+    (coat) => {
+      const state = twoInLine("split", coat);
+      step(state, FIRE);
+      const [hit] = state.enemies;
+      const splinters = splintersOf(state.seeds[0]!, hit!);
+      expect(splinters).toHaveLength(2);
+      for (const splinter of splinters) expect(splinter).toMatchObject({ kind: "splinter", coat });
+      expect(
+        splintersOf({ ...splinters[0]!, coat: undefined } as never, hit!)[0],
+      ).not.toHaveProperty("coat");
+    },
+  );
+
+  test.each(["chili", "resin"] as const)("does nothing to a boss: %s", (coat) => {
+    const hitBoss = (player: Partial<GameState["player"]>) => {
       const state = createState(1, BOSS_WAVES.seedcracker);
       const boss = state.enemies.find((enemy) => enemy.kind === "seedcracker")!;
       Object.assign(boss, { state: "hovering", x: 0, y: 0, prevX: 0, prevY: 0 });
       state.enemies = [boss];
-      state.player.core = core;
-      state.player.x = 0;
-      state.player.primary = "seeds";
+      Object.assign(state.player, { x: 0, primary: "seeds", ...player });
       step(state, { ...NO_INPUT, weapon: "primary" });
       step(state, FIRE);
       const before = boss.hitPoints;
       run(state, 0.3, NO_INPUT);
-      return { lost: before - boss.hitPoints, burns: state.burns.length };
+      return {
+        lost: before - boss.hitPoints,
+        burns: state.burns.length,
+        sticky: state.sticky.length,
+      };
     };
-    const plain = hitBoss("plain");
+    const plain = hitBoss({});
     expect(plain.lost).toBeGreaterThan(0);
-    expect(hitBoss("chili")).toEqual({ lost: plain.lost, burns: 0 });
+    expect(hitBoss({ coat })).toEqual({ lost: plain.lost, burns: 0, sticky: 0 });
   });
 });
 

@@ -48,9 +48,15 @@ const stone = (x: number, y: number, kind: Seed["kind"] = "stone"): Seed => ({
 });
 
 /** A stone hits at this place. Returns the events. */
-function hitAt(state: GameState, x: number, y: number, kind?: Seed["kind"]): SimEvent[] {
+function hitAt(
+  state: GameState,
+  x: number,
+  y: number,
+  kind?: Seed["kind"],
+  coat?: Seed["coat"],
+): SimEvent[] {
   const events: SimEvent[] = [];
-  state.seeds = [stone(x, y, kind)];
+  state.seeds = [{ ...stone(x, y, kind), ...(coat === undefined ? {} : { coat }) }];
   seedHits(state, events);
   return events;
 }
@@ -92,14 +98,18 @@ describe("the cuckoo wasps", () => {
     expect(wasp.turn.w).toBeLessThan(1);
   });
 
-  test.each(["stone", "piercer", "splitter", "chili", "resin"] as const)(
-    "a %s bounces off the ball with sparks, does no harm, and pushes it",
-    (kind) => {
+  test.each([
+    ["stone", undefined],
+    ["piercer", "resin"],
+    ["splitter", "chili"],
+  ] as const)(
+    "a %s with the coating %s bounces off the ball with sparks, does no harm, and pushes it",
+    (kind, coat) => {
       const { state, wasp } = oneWasp();
       hitAt(state, 0, 80);
       const { hitPoints, speedX } = wasp;
       wasp.clinkTicks = 100;
-      const events = hitAt(state, -22, wasp.y - 10, kind);
+      const events = hitAt(state, -22, wasp.y - 10, kind, coat);
       expect(wasp.hitPoints).toBe(hitPoints);
       expect(wasp.speedX).toBeGreaterThan(speedX + 50);
       expect(events.map((event) => event.type)).toEqual(["armor-hit", "cuckoo-clink"]);

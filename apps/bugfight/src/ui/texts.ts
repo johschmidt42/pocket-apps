@@ -1673,8 +1673,8 @@ const ENGLISH = {
     long: "Long barrel",
     refill: "Refill drum",
     finale: "Finale drum",
-    chili: "Chili stones",
-    resin: "Resin stones",
+    chili: "Chili coating",
+    resin: "Resin coating",
     rocket: "Chestnut Rocket",
     silk: "Silk Bomb",
     berries: "Snowberries",
@@ -1774,8 +1774,8 @@ const ENGLISH = {
       "The fire burns even stronger, and it jumps from a burnt enemy to the next two.",
     ],
     resin: [
-      "The splash gets wider, and sticky enemies take 45 % more damage.",
-      "The splash gets even wider, and sticky enemies take 60 % more damage.",
+      "The splash gets wider, and sticky enemies take 90 % more damage.",
+      "The splash gets even wider, and sticky enemies take 180 % more damage.",
     ],
   } satisfies Record<ForkWay, [string, string]>,
   /**
@@ -1796,14 +1796,14 @@ const ENGLISH = {
     refill: ["3 stones come back", "stones back: 130 % damage", "stones back: 160 % damage"],
     finale: ["1 blast stone", "2 blast stones", "3 blast stones"],
     chili: [
-      "fire: 150 % damage",
-      "fire: 165 %, jumps to 1 enemy",
-      "fire: 180 %, jumps to 2 enemies",
+      "fire: 120 % damage",
+      "fire: 155 %, jumps to 1 enemy",
+      "fire: 190 %, jumps to 2 enemies",
     ],
     resin: [
       "sticky: 30 % more damage",
-      "sticky: 45 % more, wider splash",
-      "sticky: 60 % more, wider splash",
+      "sticky: 90 % more, wider splash",
+      "sticky: 180 % more, wider splash",
     ],
   } satisfies Record<ForkWay, [string, string, string]>,
   strengthValue: (percent: number) => `${String(percent)} % damage`,
@@ -1852,9 +1852,9 @@ const ENGLISH = {
   wornSpecials: (names: string[]) => `Special weapon: ${names.join(", ")}`,
   wornTalismans: (names: string[], places: number) =>
     `Talismans: ${names.length === 0 ? "none" : names.join(", ")} (${String(names.length)} of ${String(places)} in use)`,
-  /** At the second fork of the stones: the new way replaces the stones that Seven uses, but he keeps them. */
-  forkKeeps: (name: string) => `Replaces your ${name}. You keep them in your gear.`,
-  /** The ways of the forks in the gear: four kinds of stones lie side by side there. The bubble has the full name. */
+  /** At the fork of the coating: it comes on top of the stones that Seven uses. */
+  forkOnTop: (name: string) => `It goes on top of your stones: ${name}.`,
+  /** The ways of the forks where they lie near to each other: in the gear, and in the workshops of chapter 4. */
   wayShortNames: {
     pierce: "Piercing",
     split: "Splitting",
@@ -1865,8 +1865,8 @@ const ENGLISH = {
     chili: "Chili",
     resin: "Resin",
   } satisfies Record<ForkWay, string>,
-  /** The mark of a part of the weapon in the gear with more than two ways: only one of them works at a time. */
-  onlyOne: "Only one at a time",
+  /** The label at the coating of the stones: Seven uses one of them together with his stones. */
+  onTop: "Goes on top",
   /** The coin between the two ways of a fork that Seven owns, and the rule for a way that he does not use. */
   swapWay: (name: string) => `Change to: ${name}`,
   oneOfTwo: (name: string) => `Only one at a time: it replaces ${name}.`,
@@ -3629,8 +3629,8 @@ const GERMAN: Texts = {
     long: "Langer Lauf",
     refill: "Nachfüll-Trommel",
     finale: "Finale-Trommel",
-    chili: "Chili-Kerne",
-    resin: "Harz-Kerne",
+    chili: "Chili-Überzug",
+    resin: "Harz-Überzug",
     rocket: "Kastanien-Rakete",
     silk: "Seidenbombe",
     berries: "Knallerbsen",
@@ -3729,8 +3729,8 @@ const GERMAN: Texts = {
       "Das Feuer brennt noch stärker und springt von einem verbrannten Gegner auf die nächsten zwei.",
     ],
     resin: [
-      "Das Harz spritzt weiter, und klebrige Gegner nehmen 45 % mehr Schaden.",
-      "Das Harz spritzt noch weiter, und klebrige Gegner nehmen 60 % mehr Schaden.",
+      "Das Harz spritzt weiter, und klebrige Gegner nehmen 90 % mehr Schaden.",
+      "Das Harz spritzt noch weiter, und klebrige Gegner nehmen 180 % mehr Schaden.",
     ],
   },
   stepNow: "Jetzt",
@@ -3751,14 +3751,14 @@ const GERMAN: Texts = {
     refill: ["3 Kerne kommen zurück", "Kerne zurück: 130 % Schaden", "Kerne zurück: 160 % Schaden"],
     finale: ["1 Sprengkern", "2 Sprengkerne", "3 Sprengkerne"],
     chili: [
-      "Feuer: 150 % Schaden",
-      "Feuer: 165 %, springt auf 1 Gegner",
-      "Feuer: 180 %, springt auf 2 Gegner",
+      "Feuer: 120 % Schaden",
+      "Feuer: 155 %, springt auf 1 Gegner",
+      "Feuer: 190 %, springt auf 2 Gegner",
     ],
     resin: [
       "klebrig: 30 % mehr Schaden",
-      "klebrig: 45 % mehr, spritzt weiter",
-      "klebrig: 60 % mehr, spritzt weiter",
+      "klebrig: 90 % mehr, spritzt weiter",
+      "klebrig: 180 % mehr, spritzt weiter",
     ],
   },
   strengthValue: (percent) => `${String(percent)} % Schaden`,
@@ -3794,7 +3794,7 @@ const GERMAN: Texts = {
   wornSpecials: (names) => `Spezialwaffe: ${names.join(", ")}`,
   wornTalismans: (names, places) =>
     `Talismane: ${names.length === 0 ? "keiner" : names.join(", ")} (${String(names.length)} von ${String(places)} im Einsatz)`,
-  forkKeeps: (name) => `Ersetzt deine ${name}. Sie bleiben in deiner Ausrüstung.`,
+  forkOnTop: (name) => `Kommt oben auf deine Kerne: ${name}.`,
   wayShortNames: {
     pierce: "Durchschlag",
     split: "Splitter",
@@ -3805,7 +3805,7 @@ const GERMAN: Texts = {
     chili: "Chili",
     resin: "Harz",
   },
-  onlyOne: "Nur eins zur gleichen Zeit",
+  onTop: "Kommt obendrauf",
   swapWay: (name) => `Wechseln zu: ${name}`,
   oneOfTwo: (name) => `Nur eins zur gleichen Zeit: ersetzt ${name}.`,
   gear: "Ausrüstung",

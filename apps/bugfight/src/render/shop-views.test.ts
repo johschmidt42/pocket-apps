@@ -172,7 +172,7 @@ describe("the talismans of chapter 4 in the picture", () => {
       [
         { ...stone, kind: "stone" },
         { ...stone, kind: "stone", pearl: true },
-        { ...stone, kind: "chili", pearl: true },
+        { ...stone, kind: "stone", coat: "chili", pearl: true },
       ],
       1,
     );

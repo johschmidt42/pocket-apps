@@ -300,7 +300,7 @@ it("has room for the three forks in chapter 3: the drums, the snowberries, and t
     progress: {
       pollen: 400,
       ways: { refill: 1 },
-      forks: { core: "pierce", barrel: "long", drum: "refill" },
+      forks: { core: "pierce", coat: "none", barrel: "long", drum: "refill" },
     },
     shop: { stock: { ...STOCK_OF_CHAPTER_3, talismans: ["maple", "nettle"] } },
   });
@@ -344,24 +344,29 @@ it("shows the special weapon that Seven uses next to his talismans, and what the
   expect(screen.getByText("4 charges in each level")).toBeVisible();
 });
 
-it("sells the second fork of the stones in chapter 4: the new stones replace the ones of the first fork", async () => {
+it("sells the coating in chapter 4: beside the stones, which keep their steps", async () => {
   const { calls } = workshop({
     progress: {
       pollen: 600,
-      ways: { pierce: 3, resin: 1, double: 2 },
-      forks: { core: "pierce", barrel: "double", drum: "refill" },
+      ways: { pierce: 1, resin: 1, double: 2 },
+      forks: { core: "pierce", coat: "resin", barrel: "double", drum: "refill" },
       upgrades: { strength: 4, magazine: 3, blast: 0, charges: 0 },
     },
     shop: { stock: { ...STOCK_OF_CHAPTER_4, talismans: ["lotus", "pearl"] } },
   });
-  expect(screen.queryByRole("button", { name: /^Piercing stones/ })).not.toBeInTheDocument();
+  expect(screen.getByText("Goes on top")).toBeVisible();
   const user = userEvent.setup();
-  await user.hover(screen.getByRole("button", { name: /^Chili stones: Step 0 of 3\./ }));
-  expect(screen.getByText(/Only one at a time: it replaces Piercing stones\./)).toBeVisible();
+  await user.hover(screen.getByRole("button", { name: /^Chili coating: Step 0 of 3\./ }));
+  expect(screen.getByText(/Only one at a time: it replaces Resin coating\./)).toBeVisible();
+  await user.click(
+    screen.getByRole("button", {
+      name: /^Piercing stones \(In use\): Step 1 of 3\. .* 200 pollen$/,
+    }),
+  );
   await user.click(screen.getByRole("button", { name: /^Touch-me-not: .* Buy for 120 pollen$/ }));
   await user.click(screen.getByRole("button", { name: /^River pearl: .* Buy for 180 pollen$/ }));
   await user.click(
     screen.getByRole("button", { name: /^More strength: Step 4 of 5\. .* Buy for 500 pollen$/ }),
   );
-  expect(calls.onBuy.mock.calls).toEqual([["balsam"], ["pearl"], ["strength"]]);
+  expect(calls.onBuy.mock.calls).toEqual([["pierce"], ["balsam"], ["pearl"], ["strength"]]);
 });

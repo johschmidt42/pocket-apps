@@ -69,9 +69,7 @@ function bursts(state: GameState, pod: Pod): boolean {
   return (
     pod.age >= OPEN_TICKS + STAY_TICKS ||
     state.enemies.some(
-      (enemy) =>
-        isReachable(enemy) &&
-        touchesTarget(enemy, pod.x, pod.y, TOUCH_ME_NOT.touchRadius),
+      (enemy) => isReachable(enemy) && touchesTarget(enemy, pod.x, pod.y, TOUCH_ME_NOT.touchRadius),
     )
   );
 }

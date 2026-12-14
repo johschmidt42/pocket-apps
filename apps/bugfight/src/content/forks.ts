@@ -1,28 +1,34 @@
-import { isOneOf } from "@pocket-apps/core/one-of";
 import { z } from "zod";
-import { SEED_BARRELS, SEED_CORES, SEED_DRUMS } from "./weapons.ts";
+import { SEED_BARRELS, SEED_COATS, SEED_CORES, SEED_DRUMS } from "./weapons.ts";
 
 /**
  * The forks of the "Kernspucker" (CAMPAIGN.md "Upgrades with a choice"). At a fork, the player takes one of two ways
  * for one part of the weapon. The user's decisions of 2026-12-12:
- * - The weapon has 3 parts with a way: the core of the stones, the barrel and the drum. Each part has one way at a
- *   time: at most 3 ways together. A part can have two forks (the stones, in chapter 1 and chapter 4): a way of the later
- *   fork replaces the one of the first fork, but he keeps that one in his gear.
+ * - The weapon has 3 parts with a way: the core of the stones, the barrel and the drum. Each part has one way at a time.
+ * - A later fork can add a second layer to a part (the user, 2026-12-14: an addition to the choice that he made). The
+ *   coating of chapter 4 is the second layer of the stones: it comes on top of the core and does not replace it. A layer
+ *   has its own fork and its own field in `forksSchema`.
  * - The first choice at a fork is free. In each later workshop, the player can buy the other way of the fork too, for
  *   many pollen (`WAY_PRICE`). He keeps both then, and changes between them on the map for free (2026-12-13).
  * - Each way has 3 steps (2026-12-13, `WAY_STEP_PRICES`): a chapter sells one more step than the chapter before.
  */
 
-/** The ways of the parts of the "Kernspucker" that the data file keeps: "plain", "single" and "plain" before a fork. */
+/** The ways of the "Kernspucker" that the data file keeps: "plain", "none", "single" and "plain" before a fork. */
 export const forksSchema = z.object({
   core: z.enum(SEED_CORES),
+  coat: z.enum(SEED_COATS),
   barrel: z.enum(SEED_BARRELS),
   drum: z.enum(SEED_DRUMS),
 });
 export type Forks = z.infer<typeof forksSchema>;
 
 /** No fork yet: the start of the campaign. */
-export const NO_FORKS: Forks = { core: "plain", barrel: "single", drum: "plain" };
+export const NO_FORKS: Forks = {
+  core: "plain",
+  coat: "none",
+  barrel: "single",
+  drum: "plain",
+};
 
 /**
  * The fork of the stones, the first fork (chapter 1): a piercing stone (through one enemy: columns, chains) or a
@@ -43,12 +49,12 @@ export const BARREL_FORK = { id: "barrel", part: "barrel", ways: ["double", "lon
 export const DRUM_FORK = { id: "drum", part: "drum", ways: ["refill", "finale"] } as const;
 
 /**
- * The second fork of the stones, the fourth fork (chapter 4): a chili stone (it sets the enemy on fire: tough and armored
- * ones) or a resin stone (it sticks: divers, rammers and crowds).
+ * The fork of the coating, the fourth fork (chapter 4): the second layer of the stones. Chili (it sets the enemy on fire:
+ * tough and armored ones) or resin (it sticks: divers, rammers and crowds).
  */
-export const COATING_FORK = { id: "coating", part: "core", ways: ["chili", "resin"] } as const;
+export const COATING_FORK = { id: "coating", part: "coat", ways: ["chili", "resin"] } as const;
 export type Fork = typeof STONE_FORK | typeof BARREL_FORK | typeof DRUM_FORK | typeof COATING_FORK;
-/** The name of a fork. Two forks can have the same part. */
+/** The name of a fork. */
 export type ForkId = Fork["id"];
 
 /** All ways of the forks. */
@@ -75,7 +81,7 @@ export const WAY_STEP_PRICES = [200, 300];
 
 /**
  * The most steps of the ways of each fork that a workshop sells. 0: the ways of this fork are not on its bench. Either the
- * fork comes later, or it is over (the piercing and the splitting stones in chapter 4).
+ * fork comes later.
  */
 export type WaySteps = Record<ForkId, number>;
 
@@ -88,10 +94,7 @@ export const FORKS: readonly Fork[] = [STONE_FORK, BARREL_FORK, DRUM_FORK, COATI
  */
 export const WAY_PRICE = 250;
 
-/**
- * The way of this fork that Seven uses, or null: he did not pass the fork, or he uses a way of the other fork of the same
- * part. `passed()` tells the two apart.
- */
+/** The way of this fork that Seven uses, or null: he did not pass the fork. */
 export function wayAt(forks: Forks, fork: Fork): ForkWay | null {
   const ways: readonly ForkWay[] = fork.ways;
   return ways.find((way) => forks[fork.part] === way) ?? null;
@@ -101,11 +104,6 @@ export function wayAt(forks: Forks, fork: Fork): ForkWay | null {
 export function passed(ways: Ways, fork: Fork): boolean {
   const own: readonly ForkWay[] = fork.ways;
   return own.some((way) => (ways[way] ?? 0) > 0);
-}
-
-/** The way that Seven uses for this part, of whichever fork, or null before its first fork. */
-export function wayOfPart(forks: Forks, part: Fork["part"]): ForkWay | null {
-  return FORK_WAYS.find((way) => forks[part] === way) ?? null;
 }
 
 /** The fork of each way. */
@@ -120,14 +118,17 @@ const FORK_OF: Record<ForkWay, Fork> = {
   resin: COATING_FORK,
 };
 
-/** True for a way of this part of the weapon, of whichever fork. */
-export function isWayOfPart(item: string, part: Fork["part"]): item is ForkWay {
-  return isOneOf(FORK_WAYS, item) && FORK_OF[item].part === part;
-}
-
 /** The fork of a way. */
 export function forkOf(way: ForkWay): Fork {
   return FORK_OF[way];
+}
+
+/**
+ * The fork whose way lies under the way of this one, or null: the coating comes on top of the kind of the stones. The
+ * workshop and the gear show the two forks side by side, with a "+" between them.
+ */
+export function baseOf(fork: Fork): Fork | null {
+  return fork.id === "coating" ? STONE_FORK : null;
 }
 
 /** Seven uses this way now: it replaces the way of its part. */
@@ -135,8 +136,8 @@ export function withWay(forks: Forks, way: ForkWay): Forks {
   return { ...forks, [forkOf(way).part]: way };
 }
 
-/** The step of the way that Seven uses for this part, from 1. Also 1 before its first fork. */
-export function stepOf(forks: Forks, ways: Ways, part: Fork["part"]): number {
-  const way = wayOfPart(forks, part);
+/** The step of the way that Seven uses at this fork, from 1. Also 1 before the fork. */
+export function stepOf(forks: Forks, ways: Ways, fork: Fork): number {
+  const way = wayAt(forks, fork);
   return way === null ? 1 : (ways[way] ?? 1);
 }

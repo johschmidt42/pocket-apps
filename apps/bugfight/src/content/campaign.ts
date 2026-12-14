@@ -179,7 +179,7 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
  * queen: she ran ahead). In the forest, the mechanic herself: "barrel" (the fork of the barrel), "leaves" (after the giant
  * leafcutter), "legs" (after the giant centipede) and "pincers" (just before the stag beetle). At the picnic: "drum" (the
  * fork of the drum on the lawn), "flies" (after the Lord of the Flies), "stilts" (after the harvestman) and "sting" (just
- * before the queen of the wasps). At the pond: "coating" (the second fork of the stones, on a raft of bark), "wings" (after
+ * before the queen of the wasps). At the pond: "coating" (the fork of the coating, on a raft of bark), "wings" (after
  * the Emperor Dragonfly), "pebbles" (after the Master Builder) and "whine" (just before the giant mosquito).
  */
 export const WORKSHOP_GREETINGS = [
@@ -379,12 +379,13 @@ export const STOCK_OF_CHAPTER_3: PlannedStock = {
 };
 
 /**
- * The stock of a workshop of chapter 4: one more step of the strength, the magazine, the barrel and the drum, the second
- * fork of the stones in place of the first one, and the touch-me-not.
+ * The stock of a workshop of chapter 4: one more step of the strength, the magazine, the barrel and the drum, the coating
+ * of the stones (their second layer), and the touch-me-not. The kinds of stones stay on the bench: a player with only one
+ * step of them can still buy the others.
  */
 export const STOCK_OF_CHAPTER_4: PlannedStock = {
   upgrades: CHAPTER_4_UPGRADES,
-  waySteps: { stones: 0, barrel: 3, drum: 2, coating: 1 },
+  waySteps: { stones: 3, barrel: 3, drum: 2, coating: 1 },
   specials: ["silk", "berries", "balsam"],
   specialPlaces: 1,
   talismans: 2,

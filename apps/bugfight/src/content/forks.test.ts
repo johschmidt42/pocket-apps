@@ -1,19 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   BARREL_FORK,
+  baseOf,
   COATING_FORK,
   DRUM_FORK,
   FORKS,
   forkOf,
   NO_FORKS,
-  isWayOfPart,
   passed,
   stepOf,
   STONE_FORK,
   WAY_STEP_PRICES,
   WAY_STEPS,
   wayAt,
-  wayOfPart,
   withWay,
 } from "./forks.ts";
 import { SEED_SHOOTER } from "./weapons.ts";
@@ -26,15 +25,9 @@ describe("the forks of the Kernspucker", () => {
     expect(forkOf("long")).toBe(BARREL_FORK);
     expect(forkOf("refill")).toBe(DRUM_FORK);
     expect(forkOf("chili")).toBe(COATING_FORK);
-    // The user sees the forks by their names: two of them are forks of the stones.
-    expect(new Set(FORKS.map(({ id }) => id)).size).toBe(FORKS.length);
-    expect(FORKS.filter(({ part }) => part === "core")).toEqual([STONE_FORK, COATING_FORK]);
-    expect(["pierce", "resin", "long", "silk"].map((item) => isWayOfPart(item, "core"))).toEqual([
-      true,
-      true,
-      false,
-      false,
-    ]);
+    // Each fork has its own field: the coating does not replace the kind of the stones. It lies on top of it.
+    expect(new Set(FORKS.map(({ part }) => part)).size).toBe(FORKS.length);
+    expect(FORKS.map(baseOf)).toEqual([null, null, null, STONE_FORK]);
   });
 
   it("knows the way that Seven uses at a fork: a new way replaces the way of its part", () => {
@@ -47,34 +40,28 @@ describe("the forks of the Kernspucker", () => {
     expect(withWay(two, "split")).toEqual({ ...NO_FORKS, core: "split", barrel: "long" });
   });
 
-  it("knows the second fork of the stones: its way replaces the first one, and that fork stays passed", () => {
+  it("puts the coating on top of the stones: each one changes without the other", () => {
     const pierce = withWay(NO_FORKS, "pierce");
-    const own = { pierce: 3 };
-    expect(passed(own, STONE_FORK)).toBe(true);
-    expect(passed(own, COATING_FORK)).toBe(false);
+    expect(passed({ pierce: 3 }, COATING_FORK)).toBe(false);
+    expect(wayAt(pierce, COATING_FORK)).toBeNull();
     const chili = withWay(pierce, "chili");
-    expect(chili).toEqual({ ...NO_FORKS, core: "chili" });
-    expect(wayAt(chili, STONE_FORK)).toBeNull();
-    expect(wayAt(chili, COATING_FORK)).toBe("chili");
-    expect(wayOfPart(chili, "core")).toBe("chili");
-    expect(wayOfPart(chili, "drum")).toBeNull();
-    // He goes back to his piercing stones: the second fork stays passed too.
-    const both = { pierce: 3, chili: 1 };
-    const back = withWay(chili, "pierce");
-    expect(wayAt(back, COATING_FORK)).toBeNull();
-    expect(passed(both, COATING_FORK)).toBe(true);
+    expect(chili).toEqual({ ...NO_FORKS, core: "pierce", coat: "chili" });
+    expect([wayAt(chili, STONE_FORK), wayAt(chili, COATING_FORK)]).toEqual(["pierce", "chili"]);
+    expect(passed({ pierce: 3, chili: 1 }, COATING_FORK)).toBe(true);
+    expect(withWay(chili, "split")).toEqual({ ...NO_FORKS, core: "split", coat: "chili" });
+    expect(withWay(chili, "resin")).toEqual({ ...NO_FORKS, core: "pierce", coat: "resin" });
   });
 
-  it("knows the step of the way that Seven uses", () => {
-    expect(stepOf(NO_FORKS, {}, "core")).toBe(1);
+  it("knows the step of the way that Seven uses at each fork", () => {
+    expect(stepOf(NO_FORKS, {}, STONE_FORK)).toBe(1);
     const split = withWay(NO_FORKS, "split");
-    expect(stepOf(split, { pierce: 3, split: 2 }, "core")).toBe(2);
-    expect(stepOf(split, {}, "core")).toBe(1);
-    // The step of the stones is the one of the way that he uses, of whichever fork.
-    const ways = { pierce: 3, chili: 1, resin: 2 };
-    expect(stepOf(withWay(split, "chili"), ways, "core")).toBe(1);
-    expect(stepOf(withWay(split, "resin"), ways, "core")).toBe(2);
-    expect(stepOf(withWay(split, "pierce"), ways, "core")).toBe(3);
+    expect(stepOf(split, { pierce: 3, split: 2 }, STONE_FORK)).toBe(2);
+    expect(stepOf(split, {}, STONE_FORK)).toBe(1);
+    const resin = withWay(split, "resin");
+    const ways = { split: 3, chili: 1, resin: 2 };
+    expect(stepOf(resin, ways, STONE_FORK)).toBe(3);
+    expect(stepOf(resin, ways, COATING_FORK)).toBe(2);
+    expect(stepOf(withWay(resin, "chili"), ways, COATING_FORK)).toBe(1);
   });
 
   it("has a value for each step of each way, and a price for each step after the first one", () => {

@@ -15,7 +15,7 @@ import type { Screen } from "../game/flow.ts";
 import type { Game } from "../game/game.ts";
 import { DebugPanel } from "./debug-panel.tsx";
 import { CampaignScreen } from "./campaign-screen.tsx";
-import { wayOfPart } from "../content/forks.ts";
+import { baseOf, wayAt } from "../content/forks.ts";
 import { ForkScreen } from "./fork-screen.tsx";
 import { GearScreen } from "./gear-screen.tsx";
 import { EndScreen } from "./end-screen.tsx";
@@ -147,6 +147,8 @@ export function Overlay({
   /** The workshop that is open, or null. At a fork, the player chooses his way first. */
   const shop = info.screen === "workshop" && info.level?.kind === "workshop" ? info.level : null;
   const fork = shop === null ? null : openForkIn(shop, info.progress);
+  /** The fork whose way lies under the ways of this one: the coating comes on top of the stones. */
+  const under = fork === null ? null : baseOf(fork);
   return (
     <>
       {/* The boss first: its cry makes the field dark, but not the displays over it. */}
@@ -255,7 +257,7 @@ export function Overlay({
         <ForkScreen
           fork={fork}
           greeting={shop.greeting ?? "fork"}
-          before={wayOfPart(info.progress.forks, fork.part)}
+          under={under === null ? null : wayAt(info.progress.forks, under)}
           onTake={game.buy}
           onHover={game.hoverWorkbench}
         />

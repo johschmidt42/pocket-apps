@@ -41,8 +41,9 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         speedX: 0,
         speedY: speed,
         radius: drum.finale ? radius * SEED_SHOOTER.drums.finale.size : radius * size,
-        damage: damage * DAMAGE_OF_CORE[player.core] * hornFactor(player) * drum.damage * harder,
+        damage: damage * hornFactor(player) * drum.damage * harder,
         kind: KIND_OF_CORE[player.core],
+        ...(player.coat === "none" ? {} : { coat: player.coat }),
         pierce: player.core === "pierce" ? ofStep(weapon.pierceThrough, player.coreStep) : 0,
         finale: drum.finale,
         ...(drum.glow === null ? {} : { glow: drum.glow }),
@@ -177,17 +178,6 @@ const KIND_OF_CORE: Record<SeedCore, Seed["kind"]> = {
   plain: "stone",
   pierce: "piercer",
   split: "splitter",
-  chili: "chili",
-  resin: "resin",
-};
-
-/** The damage of a stone of each kind, as a part of the damage of a plain stone. */
-const DAMAGE_OF_CORE: Record<SeedCore, number> = {
-  plain: 1,
-  pierce: 1,
-  split: 1,
-  chili: SEED_SHOOTER.chili.damage,
-  resin: SEED_SHOOTER.resin.damage,
 };
 
 /**
@@ -252,6 +242,7 @@ export function splintersOf(
       radius: seed.radius * radius,
       damage: seed.damage * damage,
       kind: "splinter",
+      ...(seed.coat === undefined ? {} : { coat: seed.coat }),
       pierce: 0,
       finale: false,
       hit: [hit.id],

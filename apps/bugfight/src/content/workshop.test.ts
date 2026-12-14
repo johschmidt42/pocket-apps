@@ -264,7 +264,7 @@ describe("the workshops of chapter 3", () => {
     progressWith({
       pollen,
       shelf: ["maple", "nettle"],
-      forks: { core: "pierce", barrel: "long", drum: "plain" },
+      forks: { core: "pierce", coat: "none", barrel: "long", drum: "plain" },
       ways: { pierce: 2, long: 1 },
     });
   const buy = (progress: CampaignProgress, ...items: WorkbenchItem[]) =>
@@ -307,37 +307,46 @@ describe("the workshops of chapter 4", () => {
   const PIERCER = progressWith({
     pollen: 0,
     shelf: ["lotus", "airbell"],
-    forks: { core: "pierce", barrel: "double", drum: "refill" },
+    forks: { core: "pierce", coat: "none", barrel: "double", drum: "refill" },
     ways: { pierce: 3, double: 2, refill: 1 },
     upgrades: { strength: 4, magazine: 3, blast: 2, charges: 1 },
   });
-  const itemsFor = (progress: CampaignProgress) =>
-    offersIn(shopOf(plan, progress), progress).map(({ item }) => item);
 
-  it("have a second fork of the stones: the new way replaces the old one, which stays in his gear", () => {
+  it("have the fork of the coating: the way goes on top of his stones", () => {
     const shop = shopOf(plan, PIERCER);
     expect(openForkIn(shop, PIERCER)).toBe(COATING_FORK);
     const chosen = progressAfterBuy(shop, PIERCER, "chili");
     expect(chosen).toMatchObject({
-      forks: { core: "chili", barrel: "double", drum: "refill" },
+      forks: { core: "pierce", coat: "chili", barrel: "double", drum: "refill" },
       ways: { pierce: 3, chili: 1, double: 2, refill: 1 },
       pollen: 0,
     });
     expect(openForkIn(shop, chosen)).toBeNull();
   });
 
-  it("keep the fork passed when he goes back to his piercing stones", () => {
-    const back = progressWith({
+  it("sell the other coating for many pollen, and all steps of the stones under it", () => {
+    const one = progressWith({
       ...PIERCER,
-      ways: { ...PIERCER.ways, chili: 1 },
+      pollen: 1000,
+      ways: { ...PIERCER.ways, pierce: 1, chili: 1 },
+      forks: { ...PIERCER.forks, coat: "chili" },
     });
-    expect(back.forks.core).toBe("pierce");
-    expect(openForkIn(shopOf(plan, back), back)).toBeNull();
-    // The bench sells both ways of the second fork, and nothing of the first one.
-    expect(stateOf(shopOf(plan, back), back, "chili")).toEqual({ kind: "most" });
-    expect(stateOf(shopOf(plan, back), back, "resin")).toMatchObject({ price: WAY_PRICE });
-    expect(itemsFor(back)).not.toContain("pierce");
-    expect(itemsFor(back)).not.toContain("split");
+    const shop = shopOf(plan, one);
+    expect(openForkIn(shop, one)).toBeNull();
+    expect(stateOf(shop, one, "chili")).toEqual({ kind: "most" });
+    expect(stateOf(shop, one, "resin")).toMatchObject({ price: WAY_PRICE });
+    expect(stateOf(shop, one, "split")).toMatchObject({ price: WAY_PRICE });
+    // He uses the new coating at once, on the same stones, and owns both.
+    expect(progressAfterBuy(shop, one, "resin")).toMatchObject({
+      pollen: 1000 - WAY_PRICE,
+      forks: { core: "pierce", coat: "resin" },
+      ways: { pierce: 1, chili: 1, resin: 1 },
+    });
+    const second = progressAfterBuy(shop, one, "pierce");
+    expect(second).toMatchObject({ ways: { pierce: 2 }, forks: { core: "pierce", coat: "chili" } });
+    const third = progressAfterBuy(shop, second, "pierce");
+    expect(third.ways.pierce).toBe(3);
+    expect(stateOf(shop, third, "pierce")).toEqual({ kind: "all" });
   });
 
   it("sell one more step of the strength, the magazine, the barrel and the drum, and the touch-me-not", () => {
@@ -354,7 +363,7 @@ describe("the workshops of chapter 4", () => {
     expect(stateOf(shop, strong, "strength")).toEqual({ kind: "all" });
   });
 
-  it("have no chili and no resin stones before the second fork", () => {
+  it("have no coating before its fork", () => {
     const early = shopOf({ stock: STOCK_OF_CHAPTER_3 }, PIERCER);
     const items = offersIn(early, PIERCER).map(({ item }) => item);
     expect(items).toContain("split");

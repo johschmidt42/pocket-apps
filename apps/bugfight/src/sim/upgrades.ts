@@ -1,4 +1,4 @@
-import { stepOf } from "../content/forks.ts";
+import { BARREL_FORK, COATING_FORK, DRUM_FORK, STONE_FORK, stepOf } from "../content/forks.ts";
 import type { Gear } from "../content/gear.ts";
 import { TALISMAN } from "../content/talismans.ts";
 import { MAX_LEVEL } from "../content/tuning.ts";
@@ -54,9 +54,10 @@ export function equip(state: GameState, gear: Gear): void {
   const { upgrades, forks, ways, specials, talismans } = gear;
   player.upgrades = upgrades;
   player.level = Math.min(player.level + upgrades.strength, MAX_LEVEL);
-  player.coreStep = stepOf(forks, ways, "core");
-  player.barrelStep = stepOf(forks, ways, "barrel");
-  player.drumStep = stepOf(forks, ways, "drum");
+  player.coreStep = stepOf(forks, ways, STONE_FORK);
+  player.coatStep = stepOf(forks, ways, COATING_FORK);
+  player.barrelStep = stepOf(forks, ways, BARREL_FORK);
+  player.drumStep = stepOf(forks, ways, DRUM_FORK);
   player.talismans = talismans.worn;
   player.acorn = talismans.worn.includes("acorn");
   player.lotus = talismans.worn.includes("lotus") ? { restTicks: 0 } : null;

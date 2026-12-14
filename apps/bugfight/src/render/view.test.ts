@@ -1538,8 +1538,8 @@ describe("the picture of the game", () => {
       hit: [],
     };
     state.seeds = [
-      { ...stone, kind: "chili" },
-      { ...stone, kind: "resin" },
+      { ...stone, kind: "stone", coat: "chili" },
+      { ...stone, kind: "stone", coat: "resin" },
     ];
     show(view, state, 0.05, [
       { type: "seed-burn", x: 0, y: 0 },

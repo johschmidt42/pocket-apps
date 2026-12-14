@@ -25,18 +25,15 @@ const CARDS = ["left-[5%]", "left-[38.75%]"];
 export function ForkScreen({
   fork,
   greeting,
-  before,
+  under,
   onTake,
   onHover,
 }: {
   fork: Fork;
   /** What the mechanic says. */
   greeting: WorkshopGreeting;
-  /**
-   * The way that Seven uses now for the same part of the weapon, or null: the second fork of the stones replaces his
-   * piercing or splitting stones, and he keeps them.
-   */
-  before: ForkWay | null;
+  /** The way under this one, or null: the coating comes on top of his piercing or splitting stones. */
+  under: ForkWay | null;
   /** Seven gets this way, for free. */
   onTake: (way: ForkWay) => void;
   /** The way that grows and glows in the picture, or null. */
@@ -50,7 +47,7 @@ export function ForkScreen({
       <BenchHead
         title={texts.forkTitle}
         hint={texts.forkRule(WAY_PRICE)}
-        line={before === null ? null : texts.forkKeeps(texts.itemNames[before])}
+        line={under === null ? null : texts.forkOnTop(texts.itemNames[under])}
       />
       <BenchBubble name={null} text={texts.workshopGreetings[greeting]} />
       <ToggleGroup

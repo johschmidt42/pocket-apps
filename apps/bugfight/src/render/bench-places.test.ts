@@ -39,35 +39,38 @@ describe("the places on the workbench", () => {
   });
 
   it.each([
-    ["chapter 3", STOCK_OF_CHAPTER_3],
-    ["chapter 4", STOCK_OF_CHAPTER_4],
-  ])("have room for all things of a workshop of %s, and none lies over another one", (_, stock) => {
-    const shop = shopOf({ stock }, { ...ALL, shelf: TALISMANS.slice(0, stock.talismans) });
-    const items = offersIn(shop, ALL).map(({ item }) => item);
-    expect(shopLayoutOf(items)).toBe("full");
-    const things = placed(items, "full");
-    expect(things.map(({ item }) => item)).toEqual(items);
-    const places = things.map(({ place }) => BENCH_PLACES[place]);
-    for (const [index, one] of places.entries()) {
-      for (const other of places.slice(index + 1)) {
-        expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThan(150);
+    ["chapter 3", STOCK_OF_CHAPTER_3, "full", "m1"],
+    ["chapter 4", STOCK_OF_CHAPTER_4, "coated", "x1"],
+  ] as const)(
+    "have room for all things of a workshop of %s, and none lies over another one",
+    (_, stock, layout, strength) => {
+      const shop = shopOf({ stock }, { ...ALL, shelf: TALISMANS.slice(0, stock.talismans) });
+      const items = offersIn(shop, ALL).map(({ item }) => item);
+      expect(shopLayoutOf(items)).toBe(layout);
+      const things = placed(items, layout);
+      expect(things.map(({ item }) => item)).toEqual(items);
+      const places = things.map(({ place }) => BENCH_PLACES[place]);
+      for (const [index, one] of places.entries()) {
+        for (const other of places.slice(index + 1)) {
+          expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThan(150);
+        }
       }
-    }
-    // The strength and the magazine have their own mat under the weapon, without a name.
-    const mats = matsOf(items, "full");
-    expect(mats.map(({ zone }) => zone)).toEqual(["weapon", "special", "talisman", null]);
-    const { x, y } = BENCH_PLACES.m1;
-    const mat = mats.at(-1)!;
-    expect(Math.abs(x - mat.x)).toBeLessThan(mat.width / 2);
-    expect(Math.abs(y - mat.y)).toBeLessThan(mat.height / 2);
-  });
+      // The strength and the magazine have their own mat, without a name.
+      const mats = matsOf(items, layout);
+      expect(mats.map(({ zone }) => zone)).toEqual(["weapon", "special", "talisman", null]);
+      const { x, y } = BENCH_PLACES[strength];
+      const mat = mats.at(-1)!;
+      expect(Math.abs(x - mat.x)).toBeLessThan(mat.width / 2);
+      expect(Math.abs(y - mat.y)).toBeLessThan(mat.height / 2);
+    },
+  );
 
   it("have room for all the gear that Seven can own", () => {
     const items = gearOf(ALL).map(({ item }) => item);
     const things = placed(items, "gear");
     expect(things.map(({ item }) => item)).toEqual(items);
     expect(new Set(things.map(({ place }) => place)).size).toBe(items.length);
-    // The four kinds of stones lie side by side in one row, the pairs of the barrel and the drum in the next one.
+    // The stones and their coating lie side by side in one row, the pairs of the barrel and the drum in the next one.
     expect(things.slice(0, 8)).toEqual([
       { item: "pierce", place: "g1" },
       { item: "split", place: "g2" },
@@ -86,14 +89,15 @@ describe("the places on the workbench", () => {
     }
   });
 
-  it("show the chili and the resin stones in the place of the first fork, and the gear packs his stones from the left", () => {
-    expect(placed(["chili", "resin"], "full")).toEqual([
-      { item: "chili", place: "a1" },
-      { item: "resin", place: "b1" },
+  it("keep the place of each way: the coating lies beside the stones, in the workshop and in the gear", () => {
+    expect(placed(["split", "chili", "resin"], "coated")).toEqual([
+      { item: "split", place: "v2" },
+      { item: "chili", place: "v3" },
+      { item: "resin", place: "v4" },
     ]);
     expect(placed(["split", "resin"], "gear")).toEqual([
-      { item: "split", place: "g1" },
-      { item: "resin", place: "g2" },
+      { item: "split", place: "g2" },
+      { item: "resin", place: "g4" },
     ]);
   });
 

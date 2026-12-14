@@ -22,22 +22,25 @@ describe("the gear in a game", () => {
       state,
       gearWith({
         ways: { pierce: 3, split: 2, long: 1, finale: 3 },
-        forks: { core: "split", barrel: "long", drum: "finale" },
+        forks: { core: "split", coat: "none", barrel: "long", drum: "finale" },
       }),
     );
     expect(state.player).toMatchObject({ coreStep: 2, barrelStep: 1, drumStep: 3 });
   });
 
-  it("gives him the step of the stones that he uses, of whichever of the two forks, also after he changed back", () => {
+  it("gives him the step of the stones and the step of their coating", () => {
     const ways = { pierce: 3, chili: 1, resin: 2, double: 2 };
-    for (const [core, coreStep] of [
+    for (const [coat, coatStep] of [
+      ["none", 1],
       ["chili", 1],
       ["resin", 2],
-      ["pierce", 3],
     ] as const) {
       const state = createState();
-      equip(state, gearWith({ ways, forks: { core, barrel: "double", drum: "plain" } }));
-      expect(state.player).toMatchObject({ coreStep, barrelStep: 2, drumStep: 1 });
+      equip(
+        state,
+        gearWith({ ways, forks: { core: "pierce", coat, barrel: "double", drum: "plain" } }),
+      );
+      expect(state.player).toMatchObject({ coreStep: 3, coatStep, barrelStep: 2, drumStep: 1 });
     }
   });
 

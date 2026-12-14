@@ -9,9 +9,9 @@ import { hurt } from "./hits.ts";
 import type { Enemy, GameState, Seed } from "./state.ts";
 
 /**
- * What the chili stones and the resin stones leave on an enemy (the second fork of the stones, chapter 4). A chili stone
- * sets the enemy on fire: each hit adds to the fire, and the fire burns its damage in pulses until it is out. With more
- * steps, it burns stronger, and it jumps from a dead enemy to the next ones. A resin stone sticks the enemy and splashes
+ * What the coating of the stones leaves on an enemy (the fork of chapter 4, `SeedCoat`). It comes on top of each kind of
+ * stone. Chili sets the enemy on fire: each hit adds to the fire, and the fire burns its damage in pulses until it is out.
+ * With more steps, it burns stronger, and it jumps from a dead enemy to the next ones. Resin sticks the enemy and splashes
  * on the enemies near it: they move and attack slower for a short time, and stones hurt them more. `moveEnemies()` asks
  * `movesNow()`.
  */
@@ -22,12 +22,12 @@ const STICKY_TICKS = ticksOf(SEED_SHOOTER.resin.seconds);
 const SPLASH_TICKS = ticksOf(SEED_SHOOTER.resin.splashSeconds);
 
 /**
- * A chili stone with this damage hit the enemy: its fire gets more, and burns again for its full time. A boss does not
+ * A stone with chili and this damage hit the enemy: its fire gets more, and burns again for its full time. A boss does not
  * burn (the user's wish, 2026-12-10). Returns true if the enemy burns.
  */
 export function ignite(state: GameState, enemy: Enemy, damage: number): boolean {
   if (isBossKind(enemy.kind)) return false;
-  const added = damage * ofStep(SEED_SHOOTER.chili.burn, state.player.coreStep);
+  const added = damage * ofStep(SEED_SHOOTER.chili.burn, state.player.coatStep);
   const burn = state.burns.find((candidate) => candidate.id === enemy.id);
   if (burn === undefined) {
     state.burns.push({
@@ -46,7 +46,7 @@ export function ignite(state: GameState, enemy: Enemy, damage: number): boolean 
 }
 
 /**
- * An enemy died in the fire: from the step 2 of the chili stones on, the fire jumps to the nearest enemies that do not burn
+ * An enemy died in the fire: from the step 2 of the chili on, the fire jumps to the nearest enemies that do not burn
  * yet. `hurt()` calls it for each dead enemy.
  */
 export function jumpFire(state: GameState, dead: Enemy, events: SimEvent[]): void {
@@ -67,7 +67,7 @@ export function jumpFire(state: GameState, dead: Enemy, events: SimEvent[]): voi
     .map((enemy) => ({ enemy, distance: Math.hypot(enemy.x - dead.x, enemy.y - dead.y) }))
     .filter(({ distance }) => distance < jumpReach)
     .sort((one, other) => one.distance - other.distance)
-    .slice(0, ofStep(jumps, state.player.coreStep));
+    .slice(0, ofStep(jumps, state.player.coatStep));
   for (const { enemy } of near) {
     if (!ignite(state, enemy, burn.stone * jumpBurn)) continue;
     events.push({ type: "fire-jump", fromX: dead.x, fromY: dead.y, x: enemy.x, y: enemy.y });
@@ -86,13 +86,13 @@ export function stick(state: GameState, enemy: Enemy, ticks = STICKY_TICKS): boo
   return true;
 }
 
-/** The radius of the splash of a resin stone: more with each step of the way. */
+/** The radius of the splash of the resin: more with each step of the way. */
 export function splashRadius({ player }: GameState): number {
-  return ofStep(SEED_SHOOTER.resin.splash, player.coreStep);
+  return ofStep(SEED_SHOOTER.resin.splash, player.coatStep);
 }
 
 /**
- * A resin stone hit the enemy (also a boss, or an enemy that died of it): the resin splashes, and the enemies near it stick
+ * A stone with resin hit the enemy (also a boss, or an enemy that died of it): the resin splashes, and the enemies near it stick
  * a little.
  */
 export function splash(state: GameState, seed: Seed, hit: Enemy, events: SimEvent[]): void {
@@ -109,7 +109,7 @@ export function splash(state: GameState, seed: Seed, hit: Enemy, events: SimEven
 /** This many times the damage of a stone hurts the enemy: more while it sticks. */
 export function stickyFactor(state: GameState, enemy: Enemy): number {
   return state.sticky.some(({ id }) => id === enemy.id)
-    ? ofStep(SEED_SHOOTER.resin.more, state.player.coreStep)
+    ? ofStep(SEED_SHOOTER.resin.more, state.player.coatStep)
     : 1;
 }
 

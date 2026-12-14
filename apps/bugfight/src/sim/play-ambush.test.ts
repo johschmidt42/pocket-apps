@@ -10,7 +10,7 @@ import { play, winsEnough } from "./play-testing.ts";
 // water scorpions in 14 to 22 seconds (0 hits). In the mixes with known enemies, it needed 10 to 30 seconds.
 vi.setConfig({ testTimeout: 60_000 });
 
-const GUN = { level: 5, barrel: "double", core: "chili" } as const;
+const GUN = { level: 5, barrel: "double", coat: "chili" } as const;
 const MIXES = [
   ["divingbeetles"],
   ["waterscorpions"],

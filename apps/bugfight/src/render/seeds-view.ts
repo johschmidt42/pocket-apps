@@ -1,12 +1,16 @@
 import {
   AdditiveBlending,
+  type BufferGeometry,
   Color,
   Group,
+  LatheGeometry,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
   SphereGeometry,
+  Vector2,
 } from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Seed } from "../sim/state.ts";
 import { between } from "./between.ts";
 import { createFlameTexture } from "./flame-texture.ts";
@@ -26,6 +30,7 @@ type Picture = {
   group: Group;
   shape: Group;
   body: Mesh;
+  outline: Mesh;
   halo: Mesh;
   trail: Mesh;
   /** The hot yellow middle of a trail of flame. */
@@ -36,49 +41,47 @@ type Picture = {
 /** A trail behind a stone, in radii of the stone. */
 type Trail = { color: Color; length: number; width: number; opacity: number };
 
-/** The look of a kind of stone: its body color, its length (to its width), its halo and trails (or none). */
+/** The look of a stone: its body color, its halo and trails (or none), and the shine of a drop. */
 type Look = {
   body: Color;
-  length: number;
   halo: { color: Color; size: number; opacity: number } | null;
   trail: Trail | null;
   core: Trail | null;
   shine: boolean;
 };
 
-/** A plain cherry stone: pale, with no glow and no trail. */
-const PLAIN: Look = {
-  body: new Color("#f3d39a"),
-  length: 1.5,
-  halo: null,
-  trail: null,
-  core: null,
-  shine: false,
+/** The color of a plain cherry stone: pale. */
+const PALE = new Color("#f3d39a");
+
+/**
+ * The first layer of a stone is its kind: the player knows it by its SHAPE, also in flames. A plain stone is an egg, a
+ * piercing stone a long spike, a splitting stone two halves with a dark gap, a splinter one slim half. `wide` and `long` are
+ * its size in radii, `flames` the number of its trails: a splitting stone pulls one behind each half.
+ */
+const SHAPES: Record<Seed["kind"], { wide: number; long: number; flames: 1 | 2; body: Color }> = {
+  stone: { wide: 0.8, long: 1.5, flames: 1, body: PALE },
+  // A red-brown cherry stone with a point: the player sees that it goes through.
+  piercer: { wide: 0.9, long: 2.5, flames: 1, body: new Color("#d9784a") },
+  splitter: { wide: 1.15, long: 1.45, flames: 2, body: PALE },
+  splinter: { wide: 0.75, long: 1.7, flames: 1, body: PALE },
 };
 
 /**
- * The look of each kind of stone. A chili stone is a small fireball: a hot body, a wide glow, and a long trail of flame
- * with a yellow middle. A resin stone is a golden drop with a bright shine and a short golden tail.
+ * The second layer is the coating: the player knows it by its COLOR, on each shape. Chili makes a stone red-hot, in a
+ * trail of flame with a yellow middle. Resin makes it a golden drop with a bright shine and a short golden tail.
  */
-const LOOKS: Record<Seed["kind"], Look> = {
-  stone: PLAIN,
-  splitter: PLAIN,
-  splinter: PLAIN,
-  // A piercing stone is a red-brown cherry stone with a point: the player sees that it goes through.
-  piercer: { ...PLAIN, body: new Color("#d9784a"), length: 2 },
+const COATS: Record<NonNullable<Seed["coat"]>, Look> = {
   chili: {
-    body: new Color("#ffb070").multiplyScalar(2.2),
-    length: 1.6,
-    halo: { color: new Color("#ff5a14"), size: 7, opacity: 0.9 },
-    trail: { color: new Color("#ff3d0c").multiplyScalar(1.8), length: 13, width: 3.4, opacity: 1 },
-    core: { color: new Color("#ffd25a").multiplyScalar(2), length: 7, width: 1.6, opacity: 1 },
+    body: new Color("#ff6a32").multiplyScalar(1.7),
+    halo: { color: new Color("#ff5a14"), size: 5.4, opacity: 0.55 },
+    trail: { color: new Color("#ff3d0c").multiplyScalar(1.8), length: 11, width: 3, opacity: 1 },
+    core: { color: new Color("#ffd25a").multiplyScalar(2), length: 6, width: 1.4, opacity: 1 },
     shine: false,
   },
   resin: {
     body: new Color("#f0a830"),
-    length: 1.7,
-    halo: { color: new Color("#ffc24a"), size: 3, opacity: 0.35 },
-    trail: { color: new Color("#f5b840"), length: 3.2, width: 1.3, opacity: 0.45 },
+    halo: { color: new Color("#ffc24a"), size: 3.4, opacity: 0.35 },
+    trail: { color: new Color("#f5b840"), length: 4.2, width: 1.5, opacity: 0.5 },
     core: null,
     shine: true,
   },
@@ -100,7 +103,6 @@ const FRESH: Pick<Look, "halo" | "trail"> = {
 /** A river pearl (a talisman): a white ball with a wide cold shine, a bright spot and a short tail of light. */
 const PEARL: Look = {
   body: new Color("#f7f4ff").multiplyScalar(1.5),
-  length: 1,
   halo: { color: new Color("#b9c9ff"), size: 5.2, opacity: 0.85 },
   trail: { color: new Color("#dfe6ff"), length: 6, width: 1.9, opacity: 0.75 },
   core: null,
@@ -121,11 +123,12 @@ function emberOf(heat: number): Pick<Look, "halo" | "trail"> {
 }
 
 /**
- * The look of a stone: of its kind, and what the drum and the river pearl add to it. The flame of a chili stone stays, also
- * behind a pearl.
+ * The look of a stone: the color of its kind or of its coating, and what the drum and the river pearl add to it. The flame of
+ * the chili stays, also behind a pearl.
  */
-function lookOf({ kind, finale, glow, pearl }: Seed): Look {
-  const look = LOOKS[kind];
+function lookOf({ kind, coat, finale, glow, pearl }: Seed): Look {
+  const plain = { body: SHAPES[kind].body, halo: null, trail: null, core: null, shine: false };
+  const look: Look = coat === undefined ? plain : COATS[coat];
   if (pearl === true) return { ...PEARL, trail: look.trail ?? PEARL.trail, core: look.core };
   if (finale) return { ...look, ...FINALE, trail: look.trail ?? FINALE.trail };
   if (glow === undefined) return look;
@@ -133,19 +136,62 @@ function lookOf({ kind, finale, glow, pearl }: Seed): Look {
   return { ...look, halo, trail: look.trail ?? trail };
 }
 
+/** The outline of a spike from its foot to its point, at its right side: round below, and a long straight point. */
+const SPIKE = [
+  new Vector2(0, -1),
+  new Vector2(0.55, -0.88),
+  new Vector2(0.9, -0.6),
+  new Vector2(1, -0.3),
+  new Vector2(0.8, 0.12),
+  new Vector2(0.42, 0.58),
+  new Vector2(0, 1),
+];
+
+/** Joins two shapes into one, and frees the two. */
+function join(parts: BufferGeometry[]): BufferGeometry {
+  const joined = mergeGeometries(parts);
+  for (const part of parts) part.dispose();
+  return joined;
+}
+
+/** The shapes of the stones, each about one unit in radius, with its point up. */
+function createShapes(): Record<Seed["kind"], BufferGeometry> {
+  const slim = () => new SphereGeometry(1, 12, 10).scale(0.5, 1, 0.7);
+  /** One half of a split stone: its tip leans out, away from the gap. */
+  const half = (side: 1 | -1) =>
+    slim()
+      .scale(0.84, 1, 1)
+      .rotateZ(-side * 0.2)
+      .translate(side * 0.56, 0, 0);
+  return {
+    stone: new SphereGeometry(1, 14, 10),
+    piercer: new LatheGeometry(SPIKE, 14),
+    splitter: join([half(-1), half(1)]),
+    splinter: slim(),
+  };
+}
+
+/** The plane of a trail, or two slim ones side by side: one behind each half of a splitting stone. */
+function createTrails(): Record<1 | 2, BufferGeometry> {
+  const slim = (x: number) => new PlaneGeometry(0.62, 1).translate(x, 0, 0);
+  return { 1: new PlaneGeometry(1, 1), 2: join([slim(-0.3), slim(0.3)]) };
+}
+
 export function createSeedsView(): SeedsView {
   const object = new Group();
   object.name = "seeds";
   object.position.z = LAYER.shots;
 
-  const ball = new SphereGeometry(1, 14, 10);
-  const plane = new PlaneGeometry(1, 1);
+  const shapes = createShapes();
+  const trails = createTrails();
+  const ball = shapes.stone;
+  const plane = trails[1];
   const glowTexture = createGlowTexture();
   const flameTexture = createFlameTexture();
   const bodies = new Map(
-    Object.entries(LOOKS).map(([kind, look]) => [
-      kind,
-      new MeshBasicMaterial({ color: look.body }),
+    [...Object.values(SHAPES), ...Object.values(COATS)].map(({ body }) => [
+      body,
+      new MeshBasicMaterial({ color: body }),
     ]),
   );
   const additive = (map: typeof glowTexture) =>
@@ -181,7 +227,7 @@ export function createSeedsView(): SeedsView {
     core.position.z = -0.4;
     group.add(halo, trail, shape, core);
     object.add(group);
-    return { group, shape, body, halo, trail, core, shine: spark };
+    return { group, shape, body, outline, halo, trail, core, shine: spark };
   };
 
   return {
@@ -197,11 +243,17 @@ export function createSeedsView(): SeedsView {
         picture.group.position.set(at.x, at.y, 0);
         picture.group.scale.setScalar(seed.radius);
         picture.group.rotation.z = -Math.atan2(seed.speedX, seed.speedY);
-        // A stone is longer than it is wide, in the direction of its flight.
-        const width = seed.pearl === true ? 1 : 0.8;
-        picture.shape.scale.set(width, look.length, width);
-        const special = seed.finale ? finaleBody : seed.pearl === true ? pearlBody : null;
-        picture.body.material = special ?? bodies.get(seed.kind) ?? picture.body.material;
+        // A river pearl is a ball: its shine covers the kind of the stone.
+        const round = seed.pearl === true;
+        const { wide, long, flames } = SHAPES[seed.kind];
+        if (round) picture.shape.scale.setScalar(1);
+        else picture.shape.scale.set(wide, long, wide);
+        picture.body.geometry = round ? ball : shapes[seed.kind];
+        picture.outline.geometry = picture.body.geometry;
+        picture.trail.geometry = trails[round ? 1 : flames];
+        picture.core.geometry = picture.trail.geometry;
+        const special = seed.finale ? finaleBody : round ? pearlBody : null;
+        picture.body.material = special ?? bodies.get(look.body) ?? picture.body.material;
         picture.shine.visible = look.shine;
         // The flame flickers on its way: its beat comes from the place of the stone.
         const flicker = 1 + 0.18 * Math.sin(at.y * 0.09 + at.x * 0.05);
@@ -215,8 +267,7 @@ export function createSeedsView(): SeedsView {
       });
     },
     dispose() {
-      ball.dispose();
-      plane.dispose();
+      for (const shape of [...Object.values(shapes), ...Object.values(trails)]) shape.dispose();
       glowTexture.dispose();
       flameTexture.dispose();
       shine.dispose();

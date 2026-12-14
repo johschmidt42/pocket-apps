@@ -3,7 +3,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { Lock } from "lucide-react";
 import { useState } from "react";
 import type { WorkshopGreeting } from "../content/campaign.ts";
-import { FORK_WAYS, FORKS, forkOf, wayAt, wayOfPart } from "../content/forks.ts";
+import { FORK_WAYS, FORKS, forkOf, wayAt } from "../content/forks.ts";
 import { PLAYER } from "../content/tuning.ts";
 import {
   canBuy,
@@ -184,9 +184,8 @@ export function WorkshopScreen({
     }
     if (!isOneOf(FORK_WAYS, item) || steps === null) return texts.itemTexts[item];
     const text = wayText(texts, item, steps.has);
-    // He can own several ways of a part, but he uses only one of them at a time: the chili stones replace also the piercing
-    // stones of the first fork.
-    const now = wayOfPart(progress.forks, forkOf(item).part);
+    // He can own both ways of a fork, but he uses only one of them at a time.
+    const now = wayAt(progress.forks, forkOf(item));
     return now === null || now === item ? text : `${text} ${texts.oneOfTwo(texts.itemNames[now])}`;
   };
   const labelOf = (offer: Offer): string => {
@@ -281,7 +280,12 @@ export function WorkshopScreen({
             <BenchThing
               key={item}
               place={place}
-              name={texts.itemNames[item]}
+              // With the coating, the ways lie nearer to each other: they have short names, as in the gear.
+              name={
+                layout === "coated" && isOneOf(FORK_WAYS, item)
+                  ? texts.wayShortNames[item]
+                  : texts.itemNames[item]
+              }
               label={labelOf(offer)}
               look={lookOf(offer, used(offer))}
               steps={offer.steps}
@@ -317,7 +321,7 @@ export function WorkshopScreen({
         <div
           className={cn(
             "absolute -translate-x-1/2",
-            layout === "full" ? "top-[37%] left-[91.3%]" : "top-[44.2%] left-[90%]",
+            layout !== "shop" ? "top-[37%] left-[91.3%]" : "top-[44.2%] left-[90%]",
           )}
         >
           <SevenGear progress={progress} named={false} onGear={onGear} />

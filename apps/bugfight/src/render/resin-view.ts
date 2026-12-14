@@ -21,6 +21,12 @@ export type ResinView = {
 const PICTURE = 2.4;
 /** A splash spreads in the first part of this time, and fades until its end. */
 const SPLASH_SECONDS = 0.42;
+/**
+ * How strong a splash covers the field. A splash with a radius over `THIN_FROM` is thinner: the wide ones of the last step
+ * lie on each other, and the enemies must stay easy to see.
+ */
+const SPLASH_OPACITY = 0.42;
+const THIN_FROM = 85;
 /** No more splashes than this at one time: a fast shooter makes many. The oldest one goes. */
 const MOST_SPLASHES = 10;
 /** The spot under a sticky enemy, in radii of the enemy. It gets small in its last ticks. */
@@ -72,7 +78,8 @@ export function createResinView(): ResinView {
         mesh.position.set(splash.x, splash.y, 1);
         mesh.rotation.z = splash.turn;
         mesh.scale.setScalar(splash.radius * PICTURE * (0.25 + 0.75 * open));
-        material.opacity = 0.42 * Math.min((1 - part) * 1.8, 1);
+        material.opacity =
+          SPLASH_OPACITY * Math.min(THIN_FROM / splash.radius, 1) * Math.min((1 - part) * 1.8, 1);
       });
 
       let used = 0;

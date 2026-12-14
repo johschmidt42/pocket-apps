@@ -18,6 +18,11 @@ const PLACES: Record<ZoneLayout, Record<BenchZone, string>> = {
     special: "top-[20.6%] left-[52.5%]",
     talisman: "top-[76.5%] left-[50.6%] rotate-180 [writing-mode:vertical-rl]",
   },
+  coated: {
+    weapon: "top-[20.6%] left-[2%]",
+    special: "top-[20.6%] left-[52.5%]",
+    talisman: "top-[76.5%] left-[50.6%] rotate-180 [writing-mode:vertical-rl]",
+  },
   gear: {
     weapon: "top-[41.4%] left-[1.6%]",
     special: "top-[20.2%] left-[42%]",
