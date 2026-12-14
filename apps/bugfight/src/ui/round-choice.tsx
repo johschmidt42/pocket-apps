@@ -59,7 +59,7 @@ function nameOf(item: GridItem, texts: Texts): string {
 function gridIcon(item: GridItem, texts: Texts): ReactNode {
   return (
     <>
-      <svg viewBox="0 0 40 40" role="presentation" aria-hidden="true" className="size-[2.2cqw]">
+      <svg viewBox="0 0 40 40" role="presentation" aria-hidden="true" className="size-[2cqw]">
         {iconOf(item)}
       </svg>
       <span className="sr-only">{nameOf(item, texts)}</span>
@@ -80,9 +80,10 @@ const WAVE_VALUES = ["0", "1", "2", "3", "4"] as const;
  * The round on the setup screen. Two tabs at the start of the first row choose what the round fights: its waves or a
  * boss.
  * - Waves: a row of the waves, each with the small icons of its enemies, and under it the grid of the enemies of the
- *   wave that is on, in two rows of 18, with the dice at the end (when the dice gets a third row, the panel is too
+ *   wave that is on, in two rows of 21, with the dice at the end (when the dice gets a third row, the panel is too
  *   high: with each new kind of enemy, check that the grid has room for all choices in two rows). The rows had 14 items
- *   until the guests of the picnic came (2026-12-13): 4 more columns, and a little smaller icons. A click on an enemy
+ *   until the guests of the picnic came (2026-12-13: 18), and the ones of the pond (2026-12-14: 21), with a little smaller
+ *   icons each time. The next chapter needs another way, for example pages. A click on an enemy
  *   puts it into the wave or takes
  *   it out. A wave has at most `MAX_KINDS` enemies: then the other enemies are off. The dice makes the wave a random
  *   wave (see `rollRound()`). An empty wave is not played.
@@ -221,7 +222,7 @@ export function RoundChoice({
           <ToggleGroup
             type="single"
             aria-labelledby={bossesId}
-            className="grid w-full grid-cols-18 gap-[0.3cqw]"
+            className="grid w-full grid-cols-21 gap-[0.3cqw]"
             value={round.boss}
             onValueChange={(next) => {
               // A click on the boss that is on gives no value. The choice stays.
@@ -244,7 +245,7 @@ export function RoundChoice({
           <ToggleGroup
             type="multiple"
             aria-labelledby={enemiesId}
-            className="grid w-full grid-cols-18 gap-[0.3cqw]"
+            className="grid w-full grid-cols-21 gap-[0.3cqw]"
             value={choices}
             onValueChange={(next) => {
               // One click puts one enemy in or takes one out: the one that differs.

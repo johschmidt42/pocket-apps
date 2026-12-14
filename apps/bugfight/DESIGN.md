@@ -752,6 +752,45 @@ Chapter 3 of the campaign is at the picnic. Each level shows its own part of it,
 - **The basket** (the stand "basket" in `SHOP_STANDS`, the kind "basket" of `mound-painter.ts`, `src/render/basket-stand-painter.ts`) is the place of the workshops of this chapter. It is a picnic basket of wicker on a checked napkin, as high and as large as the stump. The entrance is an open hatch in its lid, with the cloth of the lining around it, a ladder and a warm light. A corkscrew, the lid of a jam jar with screws, two cubes of sugar and a lantern lie on the lid. The mechanic of the first workshop stands there. A turned over teacup was the other idea. From above, a cup is only a ring in a ring: the basket shows better what it is.
 - **The cost.** The sheets have the same sizes as in the forest: 1024 x 2048 pixels for the floor, 2048 x 4096 for the things, 512 x 1024 and 256 x 512 for the two near layers. Thus each form needs the same memory. A form paints in 225 to 410 ms, once at the start of its level (jars 245, grill 235, melon 225, cake 275, blanket 320, paper 400, lawn 405; the forms of the forest need 190 to 365 ms, measured in the same run). In the flight, the levels have no frame over 28 ms that the levels of the forest do not have.
 
+### The forms of the pond (built on 2026-12-14)
+
+Chapter 4 of the campaign is at the pond. Each level shows its own part of it, as the levels of the picnic do. The list is `POND_FORMS` in `src/content/scenes.ts`. The pictures are `POND_ARTS` in `src/render/pond-forms.ts`. Each form has its own painter (`pond-<form>-painter.ts`). The free play shows the pond with no form, as before. To see a form: `?scene=pond&form=mist&hide_ui=true`.
+
+**The idea: one day at the water.** The light changes from form to form. The player must know each place in one second. Thus the forms differ in five things: the floor, the things on it, the light, the haze and the way the water moves.
+
+| Form     | Time of the day | What it shows                                                                      | How it moves                                                   |
+| -------- | --------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `mist`   | Early morning   | The shore: wet stones, roots, webs with dew                                        | Banks of mist drift to the side                                |
+| `reeds`  | Forenoon        | A channel: reeds and cattails at both sides, sand with ripples, snail shells       | A net of light on the sand, small fish, reeds in the wind      |
+| `lilies` | Noon            | Large pads, white and pale violet flowers, deep turquoise water                    | A net of light, a large dull carp glides by                    |
+| `storm`  | Thunderstorm    | Steel blue waves, torn leaves, broken cattails, foam                               | Rows of waves, dark squalls, rings of rain, leaves in the wind |
+| `brook`  | After the rain  | A fast brook: amber gravel in the middle, green channels, round stones with foam   | Streaks, leaves, sticks and foam go down the field             |
+| `dusk`   | Evening         | The sky in the water: bands of copper and violet, black reeds, leaves of the lotus | Slow ripples, gnats, fireflies far off                         |
+| `swamp`  | Night           | Black water, carpets of duckweed, dead wood, mushrooms with a cold light           | Night mist, bubbles of gas at the sides                        |
+| `mirror` | Night           | Still black water: a huge pale moon, a ring of black reeds and dead trees          | Stars and clouds drift through the mirror, nothing else moves  |
+
+- **The three arenas.** `lilies` is the arena of the dragonfly: no pad lies in the middle there. `brook` is the arena of the caddisfly: a wide bed of fine gravel, and no stone is nearer to the middle than 300 units (a test checks it). `mirror` is the arena of the giant mosquito.
+- **The moon** (`POND_MOON` in `src/content/scenes.ts`) lies at x 0, y -10 in the field and has a radius of 235. The boss flies through it. Thus the painter and the boss read the same numbers. All layers of `mirror` have one speed (30): else the ring would not stand around the moon when the flight ends. The moon is a dull blue gray, so that shots and figures show on it.
+- **The colors.** Nothing is pink (the enemy shots) and nothing is golden (the pollen); tests check the painted colors and the colors of the films. Copper and violet mix to pink. Thus a band of slate blue lies between them in `dusk`. The hearts of the white flowers are dull ocher.
+- **The dark forms** take their numbers from the night garden. In the picture of the game, the middle of `swamp` has a lightness of 18 to 20 % and a saturation of 15 to 16 %, and its edges have 14 to 15 %. The middle is the lightest part: dark enemies show on it.
+- **The speed of the surface.** The ground under the water goes at 30, all that floats goes at 35. This is the factor of the perspective of the workshop (`MOUND_SCALE`, 1.17). Thus the raft floats together with the pads around it. In `brook`, the stones stand on the ground: both layers go at 30.
+
+**The moving water.** A painted tile that only scrolls looks like a floor, not like water. Thus a scene can have `water` (`SceneWater` in `src/render/scene-art.ts`). Each part is optional, and the other scenes did not change:
+
+- `ground`, `plants`, `near`: a **sway**. Two waves in the shader bend the picture of a layer a little, as moving water or wind does.
+- `films`: a **film** is one small gray pattern on a plane (`water-patterns.ts`, `water-films-view.ts`). It shows the pattern two times, at two sizes and with two ways, and joins them. "least" makes a net of light that dances, "both" makes clouds that change. All films are behind the figures: the mist never hides an enemy or a shot.
+- `marks`: the rings of the rain (21 units) and the bubbles of the swamp (13 units). They are small and faint, because large rings on the water are a warning (`water-view.ts`). The bubbles stay in the outer thirds of the field.
+- `fish` and `drifters`: fish under the water, and leaves, sticks and foam on it. Each kind is one mesh with many copies.
+- The fireflies of `dusk` are sparks with `flight: "wander"`: they light up, go out and stay dark for a while.
+
+**The numbers.** Painting time of all layers at the start of a scene, the middle of three runs, on the computer of the user while other sessions used it: mist 162, reeds 161, lilies 175, storm 115, brook 195, dusk 123, swamp 240 and mirror 184 ms. The forms of the picnic in the same run: jars 182, paper 338 and lawn 342 ms. The first carpet of duckweed took 580 ms: one path had all plants, and a canvas is slow with many shapes in one path. Now a path has 40 plants (190 ms). In a game of 9 seconds with the bot, the mean picture took 4 to 11 ms, as in the garden and at the picnic (4 to 9 ms). Most runs had no picture or one or two pictures over 28 ms, and the garden had up to three. One of six runs of `reeds` had eight (28 to 31 ms), while other programs used the computer. The landing on the raft has the same long pictures as the landing on the basket.
+
+**The raft** (the stand "raft" in `SHOP_STANDS`, the kind "raft" of `mound-painter.ts`, `src/render/raft-stand-painter.ts`) is the place of the workshops of this chapter: nine sticks with their bark, tied to two cross sticks with blades of grass, with a piece of birch bark as the deck.
+
+- **Her workshop** is the empty shell of a pond snail, with the warm light in its opening. Half a mussel with nuts, a coil of grass rope, a paddle (the stick of an ice cream) and the lantern lie on the raft. The mechanic of the first workshop stands there.
+- **It floats.** The other stands are high things on the floor. The raft has the same height for Seven, but no sides down to the floor: its lily pads lie 25 units under its top, with the same perspective. Two dark pictures under the top are the wet lower side of the sticks.
+- **It rocks** (`ROCK` in `mound-view.ts`): at most 1.9 units to the sides, 0.014 in its turn and 0.045 in its lean. The pads go the other way and farther. The mechanic rocks with the raft. It must stay little, because Seven stands still on it.
+
 ### The painted cave (built in version 26.0)
 
 The tenth scene is a cave on the ground, seen from above: a long cave under rocks and roots, where many spiders live. Daylight falls in through gaps in the roof. The user asked for it before the winter: "a location on the ground, a kind of cave, but light comes in from outside", with many spiders. It is the home of the cocoons that come later as a part of the game (a shot cocoon releases spiderlings, see the plan of the campaign). The painter (`src/render/cave-painter.ts`) was written in the main session.
@@ -1728,7 +1767,65 @@ The third fly ("Greenbottles", "Schmeißfliegen"; the choice `greenbottles`, 3 f
 - **The toughness:** 96 hit points. At its death, it swells and bursts with a green splash and a wobble: funny, not disgusting.
 - **The balance:** 21 seconds with the stones, 31 with the dandelion (0.5 lost spots), 13 with the burning glass, 19 with the gas. The rose chafers need 18 and 21 seconds with the stones and the dandelion.
 
+### The whirligig beetle (built on 2026-12-14)
+
+The base enemy of the pond ("Whirligigs", "Taumelkäfer"; the choice `whirligigs`, 38 beetles). Its one idea: **a hit makes the neighbors dive.** The numbers are in `WHIRLIGIG` in `src/content/swimmers.ts`. The whirls are in `src/sim/whirls.ts`, one beetle in `src/sim/whirligigs.ts`, the picture in `src/render/whirligigs-view.ts`.
+
+- **The real animal:** a whirligig beetle whirls in wild circles on the water, in groups. Its eyes are split: one half looks over the water, one half under it. When it gets a fright, it dives with a silver bubble of air at its tail.
+- **The whirls:** no block, but 4 whirls of 8 to 12 beetles. They wander on one wide figure of eight. Where two whirls meet, they exchange members. A whirl with 3 beetles or fewer joins the other one, and a whirl with 15 or more splits.
+- **The entrance:** the beetles come as curling lines from both sides and wind up into their whirls.
+- **The dive:** a hit frightens each beetle in a circle of 100 units. It dives for 0.75 to 1.05 seconds, and its whirl flees. A dark shade with a silver bubble and a trail of bubbles show where they come up. Then they must breathe for 1.5 seconds: this is the moment for the next shot. The hit beetle itself stays up.
+- **Never tedious:** the last 6 beetles are out of breath. They do not dive any more and stay in one whirl.
+- **The gas** comes without a sound and without a wave: it frightens nobody. In the first version, it did, and the bot lost each game with the gas at the fire power 1. Now it wins 3 of 3.
+- **The sling:** a whirl turns faster and faster for 1.05 seconds. Its wake gets tight, bright and pink. Then, by turns, it throws one beetle that skips over the water like a flat stone (marks show each place where it touches the water), or a fan of 5 drops. A fright stops the throw.
+- **The balance:** 24 hit points. With the strength of chapter 4 (fire power 5, chili), the bot wins in 13 to 28 seconds with 4 to 7 spots left. A player who does nothing loses in 25 seconds.
+
+### The water strider (built on 2026-12-14)
+
+A few large striders on the water ("Water Striders", "Wasserläufer"; the choice `striders`, 5 striders). Its one idea: **where two rings cross, the water shoots up.** The numbers are in `STRIDER` in `src/content/swimmers.ts`. The rings and the spouts are in `src/sim/strider-rings.ts`, the strider in `src/sim/striders.ts`, the picture of the water in `src/render/striders-view.ts`.
+
+- **The real animal:** a water strider stands on the skin of the water and makes a dimple under each foot. It sends ripples to the others as signals, and it feels the waves of its prey.
+- **The concert:** three striders (two, when fewer than 4 live) lift their front legs, then each one knocks at its own time. The rings do no harm. The times are such that all rings meet at the place of Seven. Each second concert meets ahead of him, where he is after one second: to fly on in one direction is no way out.
+- **The crossings:** one spout comes each 0.24 second at each place where two rings cross, also with a ring of the concert before. Thus a short wall of water runs along a curve through the place of Seven. The foam at each place grows for 0.8 second: white first, then thick and pink, then the water shoots up for 0.45 second.
+- **The large spouts:** the one at the meeting point and two later ones are 1.5 times as large. Each one throws 9 drops to all sides, and one of them flies at Seven.
+- **A dead strider** breaks its ring: the ring fades, and its spouts do not come. The others find new partners.
+- **The last one alone** sends, by turns, a high pink wave with one gap, or it leaps at Seven. A mark shows the place of the landing.
+- **It jerks aside** when Seven is under it for 1.1 seconds, then not again for 3.4 seconds.
+- **The balance:** 270 hit points. At the fire power 5 (chili), the bot wins in 13 to 35 seconds with 5 to 7 spots left. A player who does nothing loses in 22 to 24 seconds. At the fire power 1, the bot wins 2 of 3 games with the stones. With 320 hit points, it lost all 3.
+- **A perfect bot is no measure for the danger.** In the first version, it lost no spot, but it also loses none against the hover flies or the mosquitoes. Thus we let it see the game 0.4 to 0.55 second late, as a person does. Then it lost 1.0 to 1.9 spots against the hover flies and 0 against the first striders. The large spouts with their drops came from this measure. With 320 hit points, it lost 0.5 to 0.8 spots. With the 270 hit points of now, it loses 0.1 to 0.3: for more danger in a level, give the striders more life or a partner kind.
+- **In mixed waves:** with the hover flies, the bot wins in 22 to 29 seconds (4 to 6 spots left), with the mosquitoes in 14 to 24 (4 to 7). The whirligigs need 18 to 27 seconds with the ants and 17 to 26 with the mosquitoes. Whirligigs and striders together are hard: 24 to 43 seconds, 2 to 7 spots left.
+
+**The pictures of the swimmers** are two small tools for things on the water: `src/render/sprite-batch.ts` (many painted pictures from one sheet in one draw call, with a pink glow, a flash and a depth under the water) and `src/render/water-lines.ts` (painted lines that change in each picture: the wakes and the rings). Both swimmers belong on the water: use them only in the scene `pond`.
+
 **The grid of the enemies** has 18 columns on two rows since the new enemies of chapter 3, with icons of 2.2 in place of 2.5 `cqw`. With 14 columns, the grid had three rows, and the panel was too high for a window of 1280 × 720.
+
+### The diving beetle (built on 2026-12-14 for chapter 4)
+
+The first hunter from under the water ("Diving Beetles", "Gelbrandkäfer"; the choice `divingbeetles`, 4 beetles). Its one idea: **it hunts as a shade under you, and it must breathe.** The numbers are in `DIVING_BEETLE` in `src/content/ambush.ts`, the logic in `src/sim/divingbeetles.ts`, the figure in `src/models/divingbeetle.ts`, the marks in `src/render/ambush-marks.ts` and `src/render/ambush-view.ts`.
+
+- **The real animal:** a diving beetle (Dytiscus marginalis) carries its air under its wing covers, as a diver carries his bottle, and comes up with its tail first to fill it again.
+- **The way in:** it flies in, large and near to the camera, and drops into the water with a splash.
+- **The shade:** it swims around Seven, 150 units away. No shot reaches it, and it does no harm. It is a dark shade with a small ring on the water at each stroke of its oars, so that the player can follow it on black water too.
+- **The leap:** bubbles rise for 1 second, and a pink ring closes around the place. In the last half second, the place stays: Seven can get out of it. Then the beetle shoots up with a ring of 8 drops and flies 235 units up the field and 130 to the side. In the air, its body hurts Seven, and each hit on it counts fully.
+- **The hard back:** after the leap, it swims on the surface for 1 second. Its covers let only 35 % of a hit through, and the stones make sparks.
+- **The weak moment:** after 2 leaps, it has no air left. It comes up over Seven with its tail first, and its silver bubble swells. A light blue ring closes while the 2.5 seconds run out. Each hit counts double.
+- **The turns:** at most 2 beetles attack at the same time. When all are down for 1.3 seconds, the next one comes up at once. In the tests of the balance, there was never more than 1.6 seconds with nothing to shoot (the limit is 4 seconds).
+- **The leap goes to the side** because a player who stood still and fired up hit the whole leap: with ants in the wave, he never lost, and the wave never ended. Now he loses after 20 seconds.
+- **The toughness:** 340 hit points, for the fire power 5. Water puts out a fire: a chili stone burns a beetle only until it dives (`core-effects.ts`, for all enemies under water).
+- **The balance** (the bot, fire power 5, the double barrel): 23 to 24 seconds and 2 hits. With ants, hover flies, mosquitoes or kamikaze ants, and with four guns: 16 to 30 seconds and 0 to 4 hits. The games of different seeds are almost the same. A player who does nothing loses after 13 seconds.
+
+### The water scorpion and the dead leaves (built on 2026-12-14 for chapter 4)
+
+The second hunter from under the water ("Water Scorpions", "Wasserskorpione"; the choice `waterscorpions`, 8 of them). Its one idea: **which of the leaves is alive?** The numbers are in `WATER_SCORPION` and `DRIFT_LEAF` in `src/content/ambush.ts`, the logic in `src/sim/waterscorpions.ts` and `src/sim/drift-leaves.ts`, the figure in `src/models/waterscorpion.ts`, the leaves in `src/render/drift-leaf-shapes.ts`, `drift-leaf-painter.ts` and `drift-leaves-view.ts`.
+
+- **The real animal:** a water scorpion (Nepa cinerea) is no scorpion but a bug. It lies in wait as a dead leaf, breathes through a tube at its tail, and its front legs shut as pocket knives.
+- **The leaves:** alder, willow and oak, and two half rotten ones with holes. They drift down the field with the water and harm nobody. A shot leaf takes one stone, turns and goes down. Each sixth leaf hides a grain of pollen. They do not hold the wave: when the last water scorpion is dead, they go down.
+- **The signs of a living leaf:** small bubbles at its tube, its front legs, and a twitch with one open eye when a stone passes near. The leaves have the same dark outline and get the same light as the figures: thus only these signs count, at night too.
+- **A good eye pays:** the first hit on a sleeping one takes 130 more of its 290 hit points.
+- **The strike:** when Seven is nearer than 165 units, it lifts its front legs, its eyes light up, and a pink cone fills for 0.55 second. Then the legs shoot out, 160 units far. It is one hit, never a hold: the player keeps the control.
+- **Awake** (after a hit, a strike or a way through the whole field), it shows the red under its wings, swims in jerks to Seven and strikes again and again. Two of them never lift their legs within 0.45 second.
+- **The flow:** `flow` is the speed of the water in the wave: 85 in the still pond, up to 150 in a fast brook. With 50 to 150, the bot needed 16 to 20 seconds.
+- **The balance** (the bot, fire power 5, the double barrel): 14 to 22 seconds and no hit. The bot knows which leaf is alive: a player needs longer. In the mixes with known enemies: 10 to 31 seconds and 0 to 2 hits. Together with the diving beetles, it is hard: 21 to 30 seconds and 1 to 4 hits, and the bot lost 1 of 16 games. A player who does nothing, or only stands still and fires, loses.
 
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)
 
@@ -2218,6 +2315,59 @@ A player who does nothing dies after 54 s. A bot that reacts 0.15 s late loses a
 **Her sounds** and her music ("musicBossWasp") are her own.
 
 **Files.** `content/waspqueen.ts` (numbers), `sim/waspqueen.ts` (moves), `sim/comb-cells.ts` (board), `sim/paper-walls.ts`, `sim/wasp-guard.ts`, `sim/bot-waspqueen.ts`, `models/waspqueen.ts`, `models/waspguard.ts`, `models/paperwall.ts`, `render/comb-floor-painter.ts`, `render/comb-cells-mesh.ts`, `render/waspqueen-marks-view.ts`, `render/waspqueen-effects.ts`, `render/picnic-comb-painter.ts`. To play her: `?boss=waspqueen&scene=picnic&form=comb`.
+
+### The Emperor Dragonfly, the first mini boss of chapter 4 (2026-12-14)
+
+**The animal.** The Emperor Dragonfly (Anax imperator) changes its body in its life. The larva lives in the water. It shoots out a folding mask with two hooks to catch its prey, and it swims with a jet of water out of its tail. Then it climbs out of the water, its skin splits, and the dragonfly comes out. The dragonfly does not chase its prey: it flies to the place where the prey will be. It moves its four wings one by one, so it can stand in the air and fly backwards. In the heat it holds its abdomen straight up to the sun (the "obelisk"). All parts of the fight come from this.
+
+**The idea.** The boss changes its body in the fight: you fight a larva in the water, then the dragonfly that comes out of it. The wasp queen fences along lanes that go through Seven. The dragonfly aims ahead of him: who flies on without a change gets hit. Who changes his direction is safe.
+
+**The figures** (`models/dragonfly-larva.ts`, `models/dragonfly.ts`). The larva is wide, with an armor in olive and brown, spikes at its sides and big eyes. The dragonfly is blue with a green breast, and it has four long clear wings. Both are seen from above. They are one figure: a pose shows one of the two bodies.
+
+**Its arena** has three lily pads. They belong to the boss (`render/lily-pad-painter.ts`), not to the place. The larva pushes them away. The hatching is on the pad in the middle. The dragonfly cools down on one of the three.
+
+**Its entrance.** A shade swims in under the water, and bubbles show its way. The water boils, then the larva breaks the surface and cries out. Nothing hurts Seven or the boss before.
+
+**Its attacks.** No attack comes two times in a row.
+
+| Attack  | Phase | Warning                                                                                                                      | Danger                                                                                                | The way out                                                                                                                          |
+| ------- | ----- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Mask    | 1     | A lane with joints shows for 0.85 s (the next shots 0.5 s). It is fixed for the last 0.3 s.                                  | The arm shoots out, 260 units past Seven. Eight drops splash up where the hooks hit the water.        | Leave the lane. After the last shot, the arm lies on the water for 2.2 s: each shot at it counts, with double damage.                |
+| Jet     | 1     | It turns its tail to Seven for 1 s. Rows of dots show the fan.                                                               | Three fans of nine drops. Each fan is turned by half a gap. Each jet pushes the larva away.           | Fly through a gap.                                                                                                                   |
+| Surge   | 1     | It dives and follows Seven as a shade. Then the water boils in a pink ring for 0.75 s. The ring stays at its place.          | It bursts out in a circle of 138 units, with 13 drops to all sides. Each second surge has two bursts. | Leave the ring, then fly between two drops.                                                                                          |
+| Hunt    | 2, 3  | Seven hexagons (the facets of its eye) run ahead of Seven. They light up one by one and close. Then a lane shows for 0.32 s. | It shoots through the mark, 2 to 4 times in a row. After each flight it flings 5 to 7 drops back.     | Change the direction when the hexagons close. After the last flight it cools down on a pad for 1.9 to 2.2 s and takes double damage. |
+| Retreat | 2, 3  | It darts in front of Seven and glares at him for 0.45 s.                                                                     | It flies backwards and throws 6 or 7 fans.                                                            | Fly through the gaps and go on with the fire.                                                                                        |
+| Wind    | 3     | It flies to the middle and beats its wings. Light strokes and rings show the wind.                                           | Petals fall slowly for 4.2 s. The wind carries them to and fro in curves.                             | Read the curves. The wind never moves Seven.                                                                                         |
+
+**Its phases** (at two thirds and one third of its hit points):
+
+1. The larva: mask, jet, surge. Its armor takes 20 % of the damage.
+2. The hatching and the hunter. It climbs on the pad, a line of light opens on its back, the dragonfly comes out, and its wings unfold. This scene takes 5.2 s. Nothing attacks Seven in it, and each shot does 1.5 times its damage: a reward for fire. No new phase starts in the scene. The empty skin stays. It drifts through the field and catches up to 14 drops: a cover for Seven. A flight of the dragonfly tears it.
+3. The king of the air: longer chains, shorter marks, and the wind. At the start of this phase, one drop (a spot, a shield or a rush) falls for Seven.
+
+**Its death.** It falls, its four wings come off and turn down as maple seeds, and its body sinks with a high splash and rings on the water. There is no fire: the splash takes the place of the blast of the other bosses.
+
+**Rules that came out of the tests.**
+
+- The larva was too easy at first: the bot was never hit. Now its mask shoots up to three times, and its jets come in threes.
+- The white flash of a hit is weaker here. In the hatching, the flash of a weak spot hid the whole scene.
+- The view draws all its marks one time, out of the picture, at the start of the fight (`warmUp()`). three.js does not draw what is out of the picture, so these marks need `frustumCulled = false`. Without it, the game stopped for 82 to 137 ms at the first lane.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 5, 7 spots, chili stones, with the entrance of about 8 s). A boss does not burn and does not stick, so the resin and the chili give the same numbers:
+
+| Barrel | Won    | Time         | Mean  | Spots left |
+| ------ | ------ | ------------ | ----- | ---------- |
+| single | 8 of 8 | 122 to 129 s | 125 s | 3 to 5     |
+| double | 8 of 8 | 79 to 105 s  | 91 s  | 3 to 5     |
+| long   | 8 of 8 | 78 to 103 s  | 88 s  | 3 to 6     |
+
+A player who does nothing dies after 27 s. Most hits on the bot come from the fans of the retreat.
+
+**Its sounds** are stand-ins of other enemies until its own sounds are ready. Its music is a stand-in too.
+
+**A part for other enemies.** `moreTargets` in `sim/enemy-kinds.ts` gives an enemy more places where a shot hits it, besides its middle. The dragonfly uses it for the long arm and for its abdomen.
+
+**Files.** `content/dragonfly.ts` (numbers), `sim/dragonfly.ts` (entrance, phases, hatching, skin), `sim/dragonfly-larva.ts`, `sim/dragonfly-hunt.ts`, `sim/dragonfly-body.ts`, `sim/bot-dragonfly.ts`, `models/dragonfly-larva.ts`, `models/dragonfly.ts`, `render/dragonfly-marks-view.ts`, `render/dragonfly-effects.ts`, `render/lily-pad-painter.ts`. To play it: `?boss=dragonfly&scene=pond&form=lilies`.
 
 ### Later
 

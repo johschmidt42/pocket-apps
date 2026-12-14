@@ -58,6 +58,8 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   // The house fly: the fruit flies and the greenbottles have events.
   housefly: { warning: "flyWarn", charging: "houseflyDash", rubbing: "houseflyRub" },
   greenbottle: { opening: "greenbottleBay" },
+  // The last water strider leaps. Its knock is an event.
+  strider: { crouching: "beetleWarn", leaping: "striderLeap" },
   processionary: { crawling: "processionMarch" },
   weaver: SPIDER_STATES,
   argiope: SPIDER_STATES,
@@ -122,6 +124,15 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   },
   // The wasp queen: most of her moments are events.
   waspqueen: { entering: "bossIntro", panting: "waspQueenPant", curling: "queenSwell" },
+  // The Emperor Dragonfly: the warnings of the larva, and the rest on the lily pad. The rest of its moments are events.
+  dragonfly: {
+    entering: "bossIntro",
+    masking: "laneWarn",
+    sucking: "bombardierAim",
+    stuck: "beetleStuck",
+    glaring: "hoverWarn",
+    basking: "cutterDizzy",
+  },
   waspguard: { hatching: "waspGuardHatch", aiming: "mosquitoWarn" },
   antqueen: {
     entering: "bossIntro",

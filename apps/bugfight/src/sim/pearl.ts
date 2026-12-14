@@ -5,7 +5,7 @@ import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import type { LessonHint } from "./lesson.ts";
 import { sendPollen } from "./loot.ts";
-import { addMidges } from "./midges.ts";
+import { addDanceMidges } from "./dance-midges.ts";
 import {
   bounced,
   EDGE,
@@ -28,7 +28,7 @@ import {
   tilesOf,
 } from "./pearl-plants.ts";
 import { random } from "./random.ts";
-import type { GameState, Midge, Pearl, PondTile } from "./state.ts";
+import type { GameState, DanceMidge, Pearl, PondTile } from "./state.ts";
 
 // The water pearl ("Die Wasserperle"): a hazard level on the pond in the evening, after "Breakout" and "Arkanoid". A drop
 // of water bounces off the back of Seven and breaks the plants at the top. A pearl that falls out of the field bursts. The
@@ -64,7 +64,8 @@ export function addPearls(): void {
 }
 
 const isPearl = (enemy: GameState["enemies"][number]): enemy is Pearl => enemy.kind === "pearl";
-const isMidge = (enemy: GameState["enemies"][number]): enemy is Midge => enemy.kind === "midge";
+const isDanceMidge = (enemy: GameState["enemies"][number]): enemy is DanceMidge =>
+  enemy.kind === "dancemidge";
 
 /** The pearls in the field, also one on its leaf. */
 export function pearlsOf(state: GameState): Pearl[] {
@@ -189,7 +190,7 @@ function endLevel(state: GameState): void {
   director.net = false;
   director.trayTicks = 0;
   director.steelTicks = 0;
-  state.enemies = state.enemies.filter((enemy) => !isPearl(enemy) && !isMidge(enemy));
+  state.enemies = state.enemies.filter((enemy) => !isPearl(enemy) && !isDanceMidge(enemy));
 }
 
 /** The phases of a picture: the plants come, the game runs, and then no plant is left or the time is over. */
@@ -211,7 +212,7 @@ function turnPage(state: GameState, group: PearlGroup, events: SimEvent[]): void
     case "playing": {
       const group = picture.midges[director.nextMidges];
       if (group !== undefined && now >= ticksOf(group.at)) {
-        addMidges(state, group);
+        addDanceMidges(state, group);
         director.nextMidges += 1;
       }
       if (!tilesOf(state).some(isBreakable)) {
@@ -405,7 +406,7 @@ function hitPlant(
 
 /** A midge in the way of the pearl is out, and it pushes the pearl aside. */
 function offMidges(state: GameState, pearl: Pearl, events: SimEvent[]): void {
-  const hit = state.enemies.filter(isMidge).find((midge) => {
+  const hit = state.enemies.filter(isDanceMidge).find((midge) => {
     const box = { x: midge.x, y: midge.y, halfX: 0, halfY: 0, round: PEARL.midge.radius };
     const touch = touchOf(pearl, PEARL.ball.radius, box);
     if (touch !== null) bounce(pearl, bounced(speedOf(pearl), touch.out), touch.out);
@@ -413,7 +414,7 @@ function offMidges(state: GameState, pearl: Pearl, events: SimEvent[]): void {
   });
   if (hit === undefined) return;
   state.enemies = state.enemies.filter(({ id }) => id !== hit.id);
-  events.push({ type: "enemy-died", id: hit.id, kind: "midge", x: hit.x, y: hit.y });
+  events.push({ type: "enemy-died", id: hit.id, kind: "dancemidge", x: hit.x, y: hit.y });
 }
 
 /**
@@ -575,6 +576,6 @@ function split(state: GameState): void {
 /** The midges that sank out of the field are gone. */
 function midgesLeave(state: GameState): void {
   const bottom = -FIELD.height / 2 - PEARL.midge.radius * 2;
-  if (!state.enemies.some((enemy) => isMidge(enemy) && enemy.y < bottom)) return;
-  state.enemies = state.enemies.filter((enemy) => !isMidge(enemy) || enemy.y >= bottom);
+  if (!state.enemies.some((enemy) => isDanceMidge(enemy) && enemy.y < bottom)) return;
+  state.enemies = state.enemies.filter((enemy) => !isDanceMidge(enemy) || enemy.y >= bottom);
 }

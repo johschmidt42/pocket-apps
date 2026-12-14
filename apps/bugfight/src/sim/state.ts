@@ -1824,6 +1824,150 @@ export type Flylord = EnemyBase &
     globs: CreamGlob[];
   };
 
+/**
+ * The empty skin of the larva of the Emperor Dragonfly: it drifts over the field and catches the drops of the dragonfly.
+ * See `DRAGONFLY.skin`.
+ */
+export type DragonflySkin = {
+  x: number;
+  y: number;
+  /** The place where it lay on the lily pad, and its turn in radians: 0 as the larva lay there. */
+  homeX: number;
+  turn: number;
+  /** The ticks since it slipped off the lily pad: 0 before that. */
+  ticks: number;
+  /** The drops that it caught. */
+  caught: number;
+};
+
+/**
+ * The Emperor Dragonfly: the first mini boss of chapter 4. First it is a larva in the water, then a dragonfly. See
+ * `DRAGONFLY` in `content/dragonfly.ts` and `sim/dragonfly.ts`.
+ */
+export type Dragonfly = EnemyBase &
+  BossParts & {
+    kind: "dragonfly";
+    /**
+     * - "waiting": before its start.
+     * - "entering": a shade that swims in under the water. Nothing hurts it.
+     * - "noticing": the water boils over it, and it comes up. Nothing hurts it.
+     * - "roaring": it cries out. Nothing hurts it.
+     * - "raging": its cry of rage at the start of phase 2 (the larva) and 3 (the dragonfly). Nothing hurts it.
+     *
+     * The larva:
+     * - "floating": it swims on its line and waits for its next attack.
+     * - "masking": it aims its mask: the line shows.
+     * - "shooting": the arm shoots out.
+     * - "snapping": the hooks clap. The arm folds back soon.
+     * - "stuck": the last shot missed: the arm lies on the water. Its weak moment.
+     * - "reeling": the arm folds back.
+     * - "sucking": it turns its tail to Seven and sucks in water: the fan shows.
+     * - "jetting": the jet shoots out of the tail and pushes the larva.
+     * - "diving": it goes down.
+     * - "stalking": it follows Seven, deep in the water.
+     * - "boiling": the water boils over it: here it comes up.
+     * - "surging": it burst out of the water.
+     * - "swimming": it swims back to its line.
+     *
+     * The hatching, a reward for fire:
+     * - "climbing": it climbs on the lily pad in the middle.
+     * - "cracking": its skin cracks.
+     * - "hatching": the dragonfly comes out.
+     * - "unfolding": its wings unfold and shine.
+     *
+     * The dragonfly:
+     * - "starting": it flies up to its line.
+     * - "hovering": it flies on its line and waits for its next attack.
+     * - "tracking": the mark runs ahead of Seven.
+     * - "locked": the mark is closed and fixed: it pulls back.
+     * - "striking": it shoots through the mark.
+     * - "stopping": it stops dead in the air: the next mark comes.
+     * - "settling": it flies to a lily pad. It hurts nobody.
+     * - "basking": it cools down on the lily pad. Its weak moment.
+     * - "darting": it darts to a place in front of Seven.
+     * - "glaring": it glares at him.
+     * - "backing": it flies backwards and throws fans of drops.
+     * - "going": it flies to the middle of its line.
+     * - "beating": it stands in the air and beats its wings: the wind blows.
+     */
+    state:
+      | "waiting"
+      | "entering"
+      | "noticing"
+      | "roaring"
+      | "raging"
+      | "floating"
+      | "masking"
+      | "shooting"
+      | "snapping"
+      | "stuck"
+      | "reeling"
+      | "sucking"
+      | "jetting"
+      | "diving"
+      | "stalking"
+      | "boiling"
+      | "surging"
+      | "swimming"
+      | "climbing"
+      | "cracking"
+      | "hatching"
+      | "unfolding"
+      | "starting"
+      | "hovering"
+      | "tracking"
+      | "locked"
+      | "striking"
+      | "stopping"
+      | "settling"
+      | "basking"
+      | "darting"
+      | "glaring"
+      | "backing"
+      | "going"
+      | "beating";
+    /** The direction of its head (a unit vector). */
+    aimX: number;
+    aimY: number;
+    /** The start and the end of its way now. */
+    fromX: number;
+    fromY: number;
+    toX: number;
+    toY: number;
+    /** The ticks to its next attack, and the number of its attacks in this phase. */
+    attackTicks: number;
+    attacks: number;
+    /** The number of its hunts and of its shots of the mask so far: the next ones are longer. */
+    hunts: number;
+    masks: number;
+    /** The surges so far. */
+    surges: number;
+    /** The shots, the jets, the flights or the fans of this attack that came so far. */
+    fired: number;
+    /** How deep the larva is in the water: 0 on it, 1 deep. */
+    deep: number;
+    /** The length of its arm now, and its full length in this shot. */
+    arm: number;
+    armReach: number;
+    /** The speed of the larva after a jet, in field units per second. */
+    speedX: number;
+    speedY: number;
+    /** The mark of the hunt, or the place of the surge. */
+    markX: number;
+    markY: number;
+    /** The place of Seven in the last tick, and his mean speed: the mark runs ahead of him with it. */
+    sevenX: number;
+    sevenY: number;
+    leadX: number;
+    leadY: number;
+    /** The jerk of its hover to the side, and the ticks to the next one. */
+    jerkX: number;
+    jerkTicks: number;
+    /** The strength of its wind now, from 0 to 1. */
+    wind: number;
+    skin: DragonflySkin | null;
+  };
+
 /** A small fly at the court of the Lord of the Flies. See `COURTIER` and `sim/courtiers.ts`. */
 export type Courtier = EnemyBase & {
   kind: "courtier";
@@ -2529,6 +2673,96 @@ export type Roller = EnemyBase & {
   fetched: boolean;
 };
 
+/** A diving beetle: a shade under the water, a leap out of it, and a weak moment when it breathes. */
+export type Divingbeetle = EnemyBase & {
+  kind: "divingbeetle";
+  /**
+   * - "waiting": out of the field, before its start.
+   * - "plunging": its way in: it drops out of the air into the water.
+   * - "hunting": a shade that swims around the place of Seven.
+   * - "bubbling": under Seven: its bubbles rise (the warning). At the end, its place stays.
+   * - "leaping": it shoots up out of the water, over the field, and falls back.
+   * - "swimming": on the surface, with its hard back up.
+   * - "sinking": it has no air left: it goes down and swims to its place to breathe.
+   * - "rising": it comes up, tail first. - "breathing": it hangs at the surface with its silver bubble.
+   */
+  state:
+    | "waiting"
+    | "plunging"
+    | "hunting"
+    | "bubbling"
+    | "leaping"
+    | "swimming"
+    | "sinking"
+    | "rising"
+    | "breathing";
+  /** The direction of its head: a vector of length 1. */
+  aimX: number;
+  aimY: number;
+  /** How deep it is, from 0 (on the surface or over it) to 1. */
+  depth: number;
+  /** The start and the end of its way in and of its leap, and the place where it breathes. */
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  /** The leaps until its air is used up. */
+  air: number;
+  /** Its number in its group, from 0: each one swims at another place around Seven. */
+  slot: number;
+  /** The ticks in which it still shows the last hit. While it breathes, its figure flashes and keeps its pose. */
+  hurtTicks: number;
+};
+
+/** A water scorpion: it drifts as a dead leaf, strikes with its front legs, and swims in jerks when it is awake. */
+export type Waterscorpion = EnemyBase & {
+  kind: "waterscorpion";
+  /**
+   * - "waiting": out of the field, before its start. - "drifting": it sleeps as a leaf on the water.
+   * - "raising": it lifts its front legs, and its eyes light up (the warning). - "striking": its legs shoot out.
+   * - "folding": it folds its legs. - "swimming": awake, it swims in jerks.
+   */
+  state: "waiting" | "drifting" | "raising" | "striking" | "folding" | "swimming";
+  /** The direction of its head: a vector of length 1. */
+  aimX: number;
+  aimY: number;
+  /** Its drift as a leaf: its lane, the phase of its sway, and its turn in a second (radians). */
+  lane: number;
+  phase: number;
+  spin: number;
+  /** The speed of its jerks. */
+  speedX: number;
+  speedY: number;
+  /** The ticks in which it twitches, because a stone passed near. */
+  twitchTicks: number;
+  /** The ticks until it can strike again. */
+  restTicks: number;
+  /** The side of Seven to which it swims. */
+  side: 1 | -1;
+};
+
+/** A dead leaf on the water. It looks as a water scorpion, but it is only a leaf (`sim/drift-leaves.ts`). */
+export type DriftLeaf = {
+  id: number;
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The number of its picture in `DRIFT_LEAVES`. */
+  look: number;
+  lane: number;
+  phase: number;
+  /** Its turn now, and its turn in a second (radians). */
+  turn: number;
+  spin: number;
+  /** Its own part of the speed of the water. */
+  pace: number;
+  /** The ticks since a shot hit it: it turns and goes down. Null before. */
+  sunkTicks: number | null;
+  /** True if it hides a grain of pollen. */
+  loaded: boolean;
+};
+
 /** A house fly: it dashes, lands, rubs its front legs and jumps aside from a stone. */
 export type Housefly = EnemyBase & {
   kind: "housefly";
@@ -2584,6 +2818,123 @@ export type Fruitfly = EnemyBase & {
   loaded: boolean;
   aimX: number;
   aimY: number;
+};
+
+/** A whirligig beetle: one of the beetles of a whirl (`Whirl`). See `WHIRLIGIG` in `content/swimmers.ts`. */
+export type Whirligig = EnemyBase & {
+  kind: "whirligig";
+  /**
+   * - "waiting": out of the field, before its start. - "entering": in the curling line, on its way in.
+   * - "whirling": on the water, at its place in its whirl. - "diving": under the water, after a fright or a skip.
+   * - "loosing": its whirl throws it next: the line is fixed. - "skipping": it skips over the water at Seven.
+   */
+  state: "waiting" | "entering" | "whirling" | "diving" | "loosing" | "skipping";
+  /** The number of its whirl. */
+  whirl: number;
+  /** Its place in the whirl: its angle (in turns) and how far out it is (1: the outer ring). Both glide. */
+  part: number;
+  far: number;
+  /** A number from 0 to 1 that never changes: its own wobble. */
+  phase: number;
+  speedX: number;
+  speedY: number;
+  /** Its place in the whirl in the last tick: it follows the motion of the whirl. */
+  goalX: number;
+  goalY: number;
+  /** The ticks until it can dive again. */
+  breathTicks: number;
+  /** The length of its dive in ticks. */
+  diveTicks: number;
+  /** The start, the direction and the length of its skip over the water. */
+  fromX: number;
+  fromY: number;
+  lineX: number;
+  lineY: number;
+  lineLength: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** A whirl of whirligig beetles: it turns around its middle and wanders over the water. */
+export type Whirl = {
+  number: number;
+  /** Its place on the way of the whirls, in radians. */
+  way: number;
+  /** It turns to the left (1) or to the right (-1). */
+  spin: Side;
+  x: number;
+  y: number;
+  /** Its turn now, in turns, and its turns in a second. */
+  turn: number;
+  pace: number;
+  /** Its radius now: it glides. */
+  radius: number;
+  /**
+   * "roaming": it wanders. "spinning": faster and faster (the warning). "locking": the line of the skip is fixed.
+   * "spraying": its drops fly off.
+   */
+  phase: "roaming" | "spinning" | "locking" | "spraying";
+  ticks: number;
+  /** It flees from a hit for this number of ticks. */
+  fleeTicks: number;
+  /** It exchanges no members for this number of ticks. */
+  meetTicks: number;
+  /** The direction of its drops (radians). */
+  aim: number;
+};
+
+/** A water strider: it stands on the water and knocks. See `STRIDER` in `content/swimmers.ts`. */
+export type Strider = EnemyBase & {
+  kind: "strider";
+  /**
+   * - "waiting": out of the field, before its start. - "entering": it comes in, in jerks. - "standing": it stands still.
+   * - "jerking": it glides to its next place. - "raising": its front legs are up, then it knocks (the warning).
+   * - "crouching": the last one, before its leap. - "leaping": in the air. - "landed": near Seven, it gets its breath.
+   */
+  state:
+    | "waiting"
+    | "entering"
+    | "standing"
+    | "jerking"
+    | "raising"
+    | "crouching"
+    | "leaping"
+    | "landed";
+  fromX: number;
+  fromY: number;
+  goalX: number;
+  goalY: number;
+  /** The ticks that this state lasts (standing, raising). */
+  lastTicks: number;
+  /** The ticks that Seven is under it, and the ticks until it can jerk aside again. */
+  watchedTicks: number;
+  shyTicks: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** A ring on the water from the knock of a strider. `gap`: the ring of the last strider hurts, but not in its gap. */
+export type StriderRing = {
+  owner: number;
+  x: number;
+  y: number;
+  /** The ticks since the knock. Under 0, it comes later. */
+  ticks: number;
+  gap: number | null;
+  /** Its strider is dead: the ring fades for this number of ticks. Null: it lives. */
+  fadeTicks: number | null;
+};
+
+/** A spout of water where two rings cross. */
+export type Spout = {
+  /** The striders whose rings make it. */
+  owners: number[];
+  x: number;
+  y: number;
+  /** The ticks since the water shot up. Under 0, its foam grows. */
+  ticks: number;
+  /** 1, or larger at the place where all rings of a concert meet: that one throws drops. */
+  size: number;
 };
 
 /** A cloud of fruit flies: it moves as one living thing. Its shape tells its attack. */
@@ -2809,9 +3160,9 @@ export type PondTile = EnemyBase & {
   hitTicks: number;
 };
 
-/** A dancing midge (a non-biting one: "Zuckmücke"). See `midges.ts`. */
-export type Midge = EnemyBase & {
-  kind: "midge";
+/** A dancing midge (a non-biting one: "Zuckmücke"). See `dance-midges.ts`. */
+export type DanceMidge = EnemyBase & {
+  kind: "dancemidge";
   /** - "coming": to its swarm. - "dancing": up and down in it. - "sinking": down through the field, to Seven. */
   state: "coming" | "dancing" | "sinking";
   homeX: number;
@@ -2865,6 +3216,10 @@ export type Enemy =
   | Fruitfly
   | Greenbottle
   | Eggcluster
+  | Divingbeetle
+  | Waterscorpion
+  | Whirligig
+  | Strider
   | Weaver
   | Argiope
   | Mother
@@ -2891,7 +3246,7 @@ export type Enemy =
   | Kernel
   | Pearl
   | PondTile
-  | Midge
+  | DanceMidge
   | SeedCracker
   | BigSeed
   | GiantCutter
@@ -2904,6 +3259,7 @@ export type Enemy =
   | Harvestman
   | HarvestmanFoot
   | Flylord
+  | Dragonfly
   | Courtier
   | Pupa
   | WaspQueen
@@ -2957,6 +3313,24 @@ export type Attacks = {
   fruitfly: { swarms: FlySwarm[] };
   /** The carpet of the line of greenbottles: the columns of the run `run` start from this x. */
   greenbottle: { run: number; anchorX: number };
+  /** After `ticks`, the next diving beetle comes up under Seven. `hiddenTicks`: since the last one was in reach. */
+  divingbeetle: { ticks: number; hiddenTicks: number };
+  /**
+   * The water scorpions: no one strikes for `ticks`, the next dead leaf drifts in after `leafTicks`, the leaves on the
+   * water, and the number of the leaves so far.
+   */
+  waterscorpion: { ticks: number; leafTicks: number; leaves: DriftLeaf[]; count: number };
+  /** The whirls, the ticks until the next one throws, and the number of the throws so far. */
+  whirligig: { ticks: number; throws: number; whirls: Whirl[] };
+  /** The ticks until the next concert of the water striders, the number of the concerts, the rings and the spouts now. */
+  strider: {
+    ticks: number;
+    concerts: number;
+    rings: StriderRing[];
+    spouts: Spout[];
+    /** The place of Seven in the last tick, and his way in a tick. */
+    seven: { x: number; y: number; paceX: number; paceY: number };
+  };
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
   /** After `ticks`, the next wasp spider can bite. */
@@ -3063,7 +3437,8 @@ export type Attacks = {
 export type Blast = { x: number; y: number };
 
 /** The looks of a drop that is not a shot of an enemy. */
-export type DropLook = "water" | "honey" | "grain" | "leaf" | "sap" | "spine" | "shard" | "cream";
+export type DropLook =
+  "water" | "honey" | "grain" | "leaf" | "sap" | "spine" | "shard" | "cream" | "jet" | "petal";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
@@ -3084,8 +3459,9 @@ export type Drop = {
    * (`sim/seedcracker.ts`), "leaf" for a piece of leaf of the giant leafcutter (`sim/giantcutter.ts`), "sap"
    * for a drop of sap of the stag beetle (`sim/stagbeetle.ts`), "spine" for a spine of the legs of the giant centipede
    * (`sim/centipede.ts`), "shard" for a shining splinter of a cuckoo wasp (`sim/cuckoowasps.ts`). Without it, the view draws the pink shot of an enemy.
-   * (`sim/centipede.ts`), "cream" for a drop of cream of the Lord of the Flies (`sim/flylord.ts`). Without it, the view
-   * draws the pink shot of an enemy.
+   * (`sim/centipede.ts`), "cream" for a drop of cream of the Lord of the Flies (`sim/flylord.ts`), "jet" for a drop of
+   * pond water of the Emperor Dragonfly, and "petal" for a petal of a water lily in its wind (`sim/dragonfly-hunt.ts`).
+   * Without it, the view draws the pink shot of an enemy.
    * (`sim/centipede.ts`) and for a sting of the wasp queen (`sim/waspqueen.ts`). Without it, the view draws the pink shot of an enemy.
    */
   look?: DropLook;

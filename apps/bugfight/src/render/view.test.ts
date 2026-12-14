@@ -566,6 +566,38 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows a raft on the pond that rocks a little, and the mechanic rocks with it", () => {
+    const { view, scene } = createView("pond");
+    const shop = scene.getObjectByName("shop")!;
+    const state = createState();
+    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "raft" }]);
+    state.tick = 12;
+    const show = () => {
+      view.update(state, { seconds: 0.5, alpha: 1, events: [], hitAreas: false });
+    };
+    show();
+    const raft = shop.getObjectByName("workshop-mound")!;
+    const deck = raft.getObjectByName("mound-deck")!;
+    for (const part of ["mound-slope", "mound-top", "mound-sign", "lantern-light"]) {
+      expect(deck.getObjectByName(part)).toBeDefined();
+    }
+    // The lily pads under it do not go with it.
+    expect(raft.getObjectByName("mound-foot")).toBeDefined();
+    expect(deck.getObjectByName("mound-foot")).toBeUndefined();
+    const mechanic = shop.getObjectByName("mechanic")!;
+    const places = Array.from({ length: 40 }, () => {
+      show();
+      return { x: mechanic.position.x, lean: deck.rotation.x, turn: deck.rotation.z };
+    });
+    const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
+    // It shows, but Seven stands on it: it goes only a few units.
+    expect(spread(places.map(({ x }) => x))).toBeGreaterThan(2);
+    expect(spread(places.map(({ x }) => x))).toBeLessThan(6);
+    expect(spread(places.map(({ lean }) => lean))).toBeGreaterThan(0.05);
+    expect(spread(places.map(({ turn }) => turn))).toBeLessThan(0.04);
+    view.dispose();
+  });
+
   it("shows the mound in the brood chambers with the empty pupa case on its top, and a warmer light", () => {
     const { view, scene } = createView("antnest");
     const shop = scene.getObjectByName("shop")!;

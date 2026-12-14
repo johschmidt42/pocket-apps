@@ -209,7 +209,10 @@ export const PEARL = {
 /** The body of the pearl, of a plant and of a midge. The plants have their own shapes (`PEARL.shapes`). */
 export const PEARL_BODY: EnemyBody = { radius: PEARL.ball.radius, hitPoints: 1 };
 export const POND_TILE: EnemyBody = { radius: PEARL.shapes.bud.round, hitPoints: PEARL.layer };
-export const MIDGE: EnemyBody = { radius: PEARL.midge.radius, hitPoints: PEARL.midge.hitPoints };
+export const DANCE_MIDGE: EnemyBody = {
+  radius: PEARL.midge.radius,
+  hitPoints: PEARL.midge.hitPoints,
+};
 
 /** All pollen of the level: what is in the plants, and what a cleared picture gives. */
 export const PEARL_POLLEN = PICTURES.reduce(

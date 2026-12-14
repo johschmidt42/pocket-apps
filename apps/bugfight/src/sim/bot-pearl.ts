@@ -94,7 +94,7 @@ export function playPearl(
     .toSorted((one, other) => far(one, player) - far(other, player))[0];
   const goal = errand === undefined ? want : { x: errand.x, y: Math.min(errand.y, 60) };
   const midge = state.enemies.find(
-    (enemy) => enemy.kind === "midge" && far(enemy, player) < MIDGE_KEEP,
+    (enemy) => enemy.kind === "dancemidge" && far(enemy, player) < MIDGE_KEEP,
   );
   if (midge !== undefined && seconds > 0.3) {
     goal.x = player.x + (player.x >= midge.x ? 150 : -150);

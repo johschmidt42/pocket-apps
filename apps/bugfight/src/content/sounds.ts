@@ -250,6 +250,7 @@ export const SOUND_NAMES = [
   "stagToss",
   "stagStamp",
   "stagDrone",
+  "dragonflyWingLoop",
   "plateBreak",
   "branchBreak",
   "stagDeath",
@@ -258,6 +259,36 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "dragonflyRoar",
+  "dragonflyRage",
+  "dragonflyDeath",
+  "dragonflyMask",
+  "dragonflyClack",
+  "dragonflyJet",
+  "dragonflyBoil",
+  "dragonflySurge",
+  "dragonflyHatch",
+  "dragonflyUnfold",
+  "dragonflyLock",
+  "dragonflyStrike",
+  "dragonflyWind",
+  "whirligigSpin",
+  "whirligigThrow",
+  "whirligigDive",
+  "deathWhirligig",
+  "striderTap",
+  "striderWave",
+  "spout",
+  "spoutLarge",
+  "striderLeap",
+  "deathStrider",
+  "beetleBubbles",
+  "beetleLeap",
+  "beetleGasp",
+  "scorpionFound",
+  "scorpionRaise",
+  "scorpionStrike",
+  "driftLeafTorn",
   "waspQueenRoar",
   "waspQueenRage",
   "waspQueenDeath",
@@ -387,6 +418,8 @@ export const SOUND_NAMES = [
   "musicMap",
   "musicFight",
   "musicPond",
+  "musicPondStorm",
+  "musicPondNight",
   "musicSunflowers",
   "musicAutumn",
   "musicGreenhouse",
@@ -412,6 +445,7 @@ export const SOUND_NAMES = [
   "musicBossFly",
   "musicBossHarvestman",
   "musicBossWasp",
+  "musicBossDragonfly",
   "musicRain",
   // The places
   "ambGarden",
@@ -1146,6 +1180,8 @@ export const SOUNDS = {
   musicAntnestDeep: music("loop-musicAntnestDeep-2", 48.082, 0.18), // -34 integrated
   musicAntnestAlarm: music("loop-musicAntnestAlarm-2", 48.082, 0.22), // -34 integrated
   musicPicnic: music("loop-musicPicnic-2", 48.082, 0.16), // -34 integrated
+  musicPondStorm: music("loop-musicPondStorm-1", 48.082, 0.18), // -34 integrated
+  musicPondNight: music("loop-musicPondNight-2", 48.082, 0.17), // -34 integrated
   musicPicnicDusk: music("loop-musicPicnicDusk-2", 48.082, 0.15), // -34 integrated
   musicPicnicWasps: music("loop-musicPicnicWasps-1", 48.082, 0.16), // -34 integrated
   musicForest: music("loop-musicForest-1", 48.082, 0.16), // -34 integrated
@@ -1164,6 +1200,7 @@ export const SOUNDS = {
   musicBossFly: music("loop-musicBossFly-2", 48.082, 0.19), // -32 integrated
   musicBossHarvestman: music("loop-musicBossHarvestman-1", 48.082, 0.21), // -32 integrated
   musicBossWasp: music("loop-musicBossWasp-1", 48.082, 0.22), // -32 integrated
+  musicBossDragonfly: music("loop-musicBossDragonfly-2", 48.082, 0.2), // -32 integrated
   // The shower of rain: calm music, quiet under the rain (the user's wish).
   musicRain: music("loop-musicRain-1", 48.082, 0.116), // -40 integrated
   // The feedback of the game (group 2 of the list of the missing sounds).
@@ -1260,6 +1297,7 @@ export const SOUNDS = {
   stagStuck: takes("stagStuck", [0.52, 0.92, 0.52], 0.5), // -29
   stagToss: takes("stagToss", [0.41, 0.41, 0.48], 0.2), // -31
   stagStamp: takes("stagStamp", [1.1, 0.85, 0.93], 0.4), // -27
+  dragonflyWingLoop: { a: loopFile("loop-dragonflyWingLoop-1", 4.2, 0.36) }, // -38, a loop
   stagDrone: {
     a: loopFile("loop-stagDrone-1", 7, 1.5),
     b: loopFile("loop-stagDrone-2", 7, 0.8),
@@ -1273,6 +1311,36 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  dragonflyRoar: takes("dragonflyRoar", [1.05, 1.07], 2.1), // -24
+  dragonflyRage: takes("dragonflyRage", [0.93, 0.94], 1.6), // -24
+  dragonflyDeath: takes("dragonflyDeath", [0.8, 0.77], 2.2), // -26
+  dragonflyMask: takes("dragonflyMask", [1.44, 0.62], 0.3), // -30
+  dragonflyClack: takes("dragonflyClack", [0.52, 0.5], 0.2), // -30
+  dragonflyJet: takes("dragonflyJet", [0.42, 0.42], 0.25), // -31
+  dragonflyBoil: takes("dragonflyBoil", [0.4, 0.37], 0.5), // -32
+  dragonflySurge: takes("dragonflySurge", [0.66, 0.68], 0.5), // -28
+  dragonflyHatch: takes("dragonflyHatch", [0.55, 0.52], 1), // -29
+  dragonflyUnfold: takes("dragonflyUnfold", [0.46, 0.48], 1), // -30
+  dragonflyLock: takes("dragonflyLock", [0.51, 0.65], 0.3), // -30
+  dragonflyStrike: takes("dragonflyStrike", [0.59, 0.77], 0.3), // -29
+  dragonflyWind: takes("dragonflyWind", [0.67, 0.54], 0.8), // -30
+  whirligigSpin: takes("whirligigSpin", [0.25, 0.24], 0.2), // -36
+  whirligigThrow: takes("whirligigThrow", [0.47, 0.34], 0.1), // -34
+  whirligigDive: takes("whirligigDive", [0.28, 0.26], 0.15), // -38
+  deathWhirligig: takes("deathWhirligig", [0.37, 0.25], 0.05), // -38
+  striderTap: takes("striderTap", [0.46, 0.28], 0.08), // -36
+  striderWave: takes("striderWave", [0.61, 0.52], 0.2), // -30
+  spout: takes("spout", [0.27, 0.26], 0.08), // -37
+  spoutLarge: takes("spoutLarge", [0.47, 0.45], 0.12), // -32
+  striderLeap: takes("striderLeap", [0.32, 0.36], 0.12), // -34
+  deathStrider: takes("deathStrider", [0.5, 0.43], 0.1), // -34
+  beetleBubbles: takes("beetleBubbles", [0.29, 0.3], 0.25), // -34
+  beetleLeap: takes("beetleLeap", [0.52, 0.43], 0.12), // -32
+  beetleGasp: takes("beetleGasp", [0.29, 0.29], 0.25), // -34
+  scorpionFound: takes("scorpionFound", [0.48, 0.49], 0.15), // -34
+  scorpionRaise: takes("scorpionRaise", [0.37, 0.36], 0.15), // -32
+  scorpionStrike: takes("scorpionStrike", [1.24, 0.96], 0.12), // -32
+  driftLeafTorn: takes("driftLeafTorn", [0.16, 0.16], 0.1), // -40
   waspQueenRoar: takes("waspQueenRoar", [1.16, 1.17], 1), // -22
   waspQueenRage: takes("waspQueenRage", [1.07, 1.16], 1), // -23
   waspQueenDeath: takes("waspQueenDeath", [1.51, 1.54], 1), // -20

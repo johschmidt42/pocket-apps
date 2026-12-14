@@ -25,6 +25,8 @@ import { leafBlade } from "./leafblade.ts";
 import { bulletAnt } from "./bulletant.ts";
 import { stagBeetle } from "./stagbeetle.ts";
 import { stagBranch } from "./stagbranch.ts";
+import { dragonfly } from "./dragonfly.ts";
+import { dragonSkin } from "./dragonfly-larva.ts";
 import { flylord } from "./flylord.ts";
 import { courtier } from "./courtier.ts";
 import { pupa } from "./pupa.ts";
@@ -63,8 +65,12 @@ import { harlequin, harlequinLead } from "./harlequin.ts";
 import { hornet } from "./hornet.ts";
 import { housefly } from "./housefly.ts";
 import { fruitfly } from "./fruitfly.ts";
+import { divingbeetle } from "./divingbeetle.ts";
+import { waterscorpion } from "./waterscorpion.ts";
 import { greenbottle } from "./greenbottle.ts";
 import { eggcluster } from "./eggcluster.ts";
+import { whirligig } from "./whirligig.ts";
+import { strider } from "./strider.ts";
 import { mosquito } from "./mosquito.ts";
 import { nest } from "./nest.ts";
 import { scarab } from "./scarab.ts";
@@ -135,6 +141,10 @@ export const FIGURES: Figure[] = [
   fruitfly,
   greenbottle,
   eggcluster,
+  divingbeetle,
+  waterscorpion,
+  whirligig,
+  strider,
   weaver,
   argiope,
   mother,
@@ -156,6 +166,8 @@ export const FIGURES: Figure[] = [
   stagBeetle,
   stagBranch,
   flylord,
+  dragonfly,
+  dragonSkin,
   courtier,
   pupa,
   waspQueen,

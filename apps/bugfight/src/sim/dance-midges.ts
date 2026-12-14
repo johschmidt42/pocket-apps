@@ -2,7 +2,7 @@ import { PEARL, type MidgeStart } from "../content/pearl.ts";
 import { clamp, smooth } from "./curves.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
-import type { GameState, Midge } from "./state.ts";
+import type { GameState, DanceMidge } from "./state.ts";
 
 // The dancing midges of the water pearl (`pearl.ts`). The real animal: in the evening, the males of the non-biting midges
 // ("Zuckmücken") dance in a column over the water, up and down, and wait for a female. Here the column stands in the way of
@@ -10,7 +10,7 @@ import type { GameState, Midge } from "./state.ts";
 // costs him a spot. One or two stones kill a midge.
 
 /** A group of midges comes from the near side of the field. */
-export function addMidges(state: GameState, { x, y, count }: MidgeStart): void {
+export function addDanceMidges(state: GameState, { x, y, count }: MidgeStart): void {
   const side = x < 0 ? -1 : 1;
   for (let seat = 0; seat < count; seat++) {
     const id = state.nextId;
@@ -18,7 +18,7 @@ export function addMidges(state: GameState, { x, y, count }: MidgeStart): void {
     const from = { x: side * (FIELD.width / 2 + 60 + seat * 40), y: y + 90 };
     state.enemies.push({
       id,
-      kind: "midge",
+      kind: "dancemidge",
       ...{ x: from.x, y: from.y, prevX: from.x, prevY: from.y },
       hitPoints: PEARL.midge.hitPoints,
       state: "coming",
@@ -29,7 +29,7 @@ export function addMidges(state: GameState, { x, y, count }: MidgeStart): void {
 }
 
 /** The place of a midge in the dance: up and down in a narrow column, each one a little later than the one before. */
-function danceAt({ homeX, homeY, seat }: Midge, seconds: number): { x: number; y: number } {
+function danceAt({ homeX, homeY, seat }: DanceMidge, seconds: number): { x: number; y: number } {
   const beat = seconds * 3.4 - seat * 1.1;
   return {
     x: homeX + Math.sin(beat * 2) * 34 + (seat % 2 === 0 ? -1 : 1) * PEARL.midge.gap * 0.5,
@@ -38,10 +38,10 @@ function danceAt({ homeX, homeY, seat }: Midge, seconds: number): { x: number; y
 }
 
 /** Moves one midge for one tick. */
-export function moveMidge(state: GameState, midge: Midge): void {
+export function moveDanceMidge(state: GameState, midge: DanceMidge): void {
   const { comeSeconds, danceSeconds, sink } = PEARL.midge;
   const seconds = midge.stateTicks / TICKS_PER_SECOND;
-  const enter = (next: Midge["state"]) => {
+  const enter = (next: DanceMidge["state"]) => {
     midge.state = next;
     midge.stateTicks = 0;
   };

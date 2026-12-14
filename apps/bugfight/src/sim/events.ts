@@ -229,6 +229,44 @@ export type SimEvent =
   | { type: "flylord-knock"; x: number; y: number }
   /** A pupa of him hatches here. */
   | { type: "flylord-hatch"; x: number; y: number }
+  /** The larva of the Emperor Dragonfly dives. */
+  | { type: "dragonfly-dive"; x: number; y: number }
+  /** A bubble comes up over it. */
+  | { type: "dragonfly-bubble"; x: number; y: number }
+  /** The water boils: it will burst out here. */
+  | { type: "dragonfly-boil"; x: number; y: number }
+  /** It bursts out of the water here. */
+  | { type: "dragonfly-surge"; x: number; y: number }
+  /** Its mask shoots out. */
+  | { type: "dragonfly-mask"; x: number; y: number }
+  /** The hooks at the end of its arm snap here. */
+  | { type: "dragonfly-clack"; x: number; y: number }
+  /** A jet of water shoots out of its tail. */
+  | { type: "dragonfly-jet"; x: number; y: number }
+  /** Its skin cracks on the lily pad: the hatching starts. */
+  | { type: "dragonfly-crack"; x: number; y: number }
+  /** The dragonfly comes out of its skin. */
+  | { type: "dragonfly-hatch"; x: number; y: number }
+  /** Its wings unfold and shine. */
+  | { type: "dragonfly-unfold"; x: number; y: number }
+  /** The mark of its hunt closes here. */
+  | { type: "dragonfly-lock"; x: number; y: number }
+  /** It shoots through the closed mark. */
+  | { type: "dragonfly-strike"; x: number; y: number }
+  /** It darts to a new place. */
+  | { type: "dragonfly-dart"; x: number; y: number }
+  /** It sits down on a lily pad to cool down. */
+  | { type: "dragonfly-perch"; x: number; y: number }
+  /** It throws a fan of drops while it flies backwards. */
+  | { type: "dragonfly-fan"; x: number; y: number }
+  /** It starts to beat its wings for the wind. */
+  | { type: "dragonfly-wind"; x: number; y: number }
+  /** One hard beat of its wings in the wind. */
+  | { type: "dragonfly-beat"; x: number; y: number }
+  /** Its empty skin catches a drop. */
+  | { type: "dragonfly-skin-hit"; x: number; y: number }
+  /** Its empty skin tears. */
+  | { type: "dragonfly-skin-torn"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */
@@ -408,6 +446,28 @@ export type SimEvent =
    */
   | { type: "water-splash"; x: number; y: number; size: number }
   | { type: "water-ring"; x: number; y: number; size: number }
+  /** A diving beetle is under Seven, and its bubbles rise: it leaps soon. */
+  | { type: "beetle-bubbles"; x: number; y: number }
+  /** A diving beetle shoots up out of the water. */
+  | { type: "beetle-leap"; x: number; y: number }
+  /** A diving beetle came up tail first and gasps for air: the weak moment. */
+  | { type: "beetle-gasp"; x: number; y: number }
+  /** Seven hit a water scorpion that slept as a leaf: it takes more damage and wakes up. */
+  | { type: "scorpion-found"; x: number; y: number }
+  /** A water scorpion lifts its front legs: their joints click. Then it strikes. */
+  | { type: "scorpion-raise"; x: number; y: number }
+  | { type: "scorpion-strike"; x: number; y: number }
+  /** A shot tore a dead leaf on the pond: it goes down. */
+  | { type: "drift-leaf-torn"; x: number; y: number }
+  /** A whirl of whirligig beetles turns faster and faster: it throws soon. Then it throws a beetle or drops of water. */
+  | { type: "whirligig-spin"; x: number; y: number }
+  | { type: "whirligig-throw"; x: number; y: number }
+  /** A hit frightens the beetles around it: `count` of them dive at once. */
+  | { type: "whirligig-dive"; x: number; y: number; count: number }
+  /** A water strider knocks on the water. `hurts`: the ring of the last one, with a gap. */
+  | { type: "strider-tap"; x: number; y: number; hurts: boolean }
+  /** Two rings cross: the water shoots up. */
+  | { type: "spout"; x: number; y: number; size: number }
   /** The pan of the popcorn rattles: a round of kernels comes. */
   | { type: "pan-rattle"; x: number; y: number }
   /** A kernel jumps out of the pan. */

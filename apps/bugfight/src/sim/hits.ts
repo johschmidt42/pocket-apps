@@ -26,12 +26,14 @@ import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./stat
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, stick } from "./core-effects.ts";
 import { isBossKind } from "./boss.ts";
+import { striderWaterHurts } from "./strider-rings.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
 import { centipedeStrikes } from "./centipede.ts";
 import { flylordStrikes } from "./flylord.ts";
 import { ringsHurt } from "./year-rings.ts";
 import { cellsHurt } from "./comb-cells.ts";
+import { catchInDrift } from "./drift-leaves.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 
@@ -93,9 +95,8 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
     const shielded = simOf(enemy.kind).gasProof?.(enemy) === true;
     if (isReachable(enemy) && enemy.gasTicks === 0 && !shielded) {
       // Once per enemy, not once per puff: there can be hundreds of puffs.
-      const radius = targetRadiusOf(enemy);
       const puff = state.puffs.find((candidate) =>
-        touch(candidate.x, candidate.y, enemy.x, enemy.y, candidate.radius + radius),
+        touchesTarget(enemy, candidate.x, candidate.y, candidate.radius),
       );
       if (puff !== undefined) {
         enemy.gasTicks = pause;
@@ -112,6 +113,16 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
 /** The radius in which a weapon or a burst hits an enemy. An earwig with open fans is a larger target. */
 export function targetRadiusOf(enemy: Enemy): number {
   return simOf(enemy.kind).targetRadius?.(enemy) ?? bodyOf(enemy.kind).radius;
+}
+
+/**
+ * True if a circle touches an enemy where a weapon finds it: its body, or one of its other parts (`moreTargets`), for
+ * example the long arm of the dragonfly larva.
+ */
+export function touchesTarget(enemy: Enemy, x: number, y: number, radius: number): boolean {
+  if (touch(x, y, enemy.x, enemy.y, radius + targetRadiusOf(enemy))) return true;
+  const more = simOf(enemy.kind).moreTargets?.(enemy) ?? [];
+  return more.some((part) => touch(x, y, part.x, part.y, radius + part.radius));
 }
 
 /** The radius of the body of an enemy that hurts Seven. */
@@ -155,7 +166,7 @@ function shotHits<T extends Shot>(
       (enemy) =>
         isReachable(enemy) &&
         rules.passes?.(shot, enemy) !== true &&
-        touch(shot.x, shot.y, enemy.x, enemy.y, rules.radius(shot) + targetRadiusOf(enemy)),
+        touchesTarget(enemy, shot.x, shot.y, rules.radius(shot)),
     );
     const enemy = state.enemies[index];
     if (enemy === undefined) {
@@ -193,7 +204,10 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         simOf(enemy.kind).push?.(enemy, seed, seed.damage, events);
         return damageOf(enemy, "stone", strikeOf(seed, enemy));
       },
-      caught: (seed) => catchSeed(state, seed, events) || catchInLeaf(state, seed, events),
+      caught: (seed) =>
+        catchSeed(state, seed, events) ||
+        catchInLeaf(state, seed, events) ||
+        catchInDrift(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
       killed: (_, enemy) => {
@@ -274,6 +288,7 @@ export function fluffHits(state: GameState, events: SimEvent[]): void {
         simOf(enemy.kind).push?.(enemy, fluff, fluff.damage, events);
         return damageOf(enemy, "fluff", fluff.damage);
       },
+      caught: (fluff) => catchInDrift(state, { ...fluff, radius: DANDELION.radius }, events),
     },
     events,
   );
@@ -508,9 +523,11 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // The wasp queen: a cell of her board bursts under Seven.
   const cells = cellsHurt(state);
   const bosses = antlers || claws || belly || cells;
+  // The water striders: a spout where two rings cross, or the wave of the last one.
+  const spout = striderWaterHurts(state);
   // The last water pearl burst: Seven let it fall.
-  const others =
-    blast || stink || fall || jet || bosses || swatterHurts(state) || pearlHurts(state);
+  const pearl = pearlHurts(state);
+  const others = blast || stink || fall || jet || spout || pearl || bosses || swatterHurts(state);
   if (drop === -1 && bodies.length === 0 && !others) return;
 
   // The drop that hit Seven is gone.

@@ -1045,6 +1045,55 @@ const fruitflies = (
   </>
 );
 
+/** The diving beetle: a flat olive oval in a pale rim, with two long oars. */
+const divingbeetle = (
+  <>
+    {both(
+      <>
+        {limb("M12.5 25 L4.5 24 L2 34", "#a8843c", 2.2)}
+        {limb("M13 17 L7 14.5 L5.5 10.5", "#a8843c", 1.5)}
+      </>,
+    )}
+    <ellipse cx="20" cy="7.6" rx="6.6" ry="4.4" fill="#4c4a26" stroke={OUTLINE} strokeWidth="1.7" />
+    <ellipse cx="20" cy="22" rx="11" ry="14.5" fill="#c9b768" stroke={OUTLINE} strokeWidth="1.8" />
+    <ellipse cx="20" cy="23" rx="8.6" ry="11.8" fill="#4c4a26" />
+    <path d="M9.8 16.5 Q20 12.5 30.2 16.5" fill="none" stroke={OUTLINE} strokeWidth="1.5" />
+    <path d="M20 14.8 L20 35.5" stroke={OUTLINE} strokeWidth="1.4" />
+    <ellipse cx="15.6" cy="22" rx="1.8" ry="5.5" fill="#8a8752" transform="rotate(8 15.6 22)" />
+    <circle cx="20" cy="36.2" r="3" fill="#dcebf2" stroke={OUTLINE} strokeWidth="1.3" />
+    {both(<circle cx="15.6" cy="6.6" r="2.1" fill={EYE} stroke={OUTLINE} strokeWidth="1.2" />)}
+  </>
+);
+
+/** The water scorpion: a dead leaf with two front legs, two eyes and a long breathing tube. */
+const waterscorpion = (
+  <>
+    {both(
+      <>
+        {limb("M14.5 20 L7 20.5 L4 25", "#6b5230", 1.4)}
+        {limb("M14.5 24 L8.5 28 L7 33", "#6b5230", 1.4)}
+        {limb("M16 12 L9.5 7.5 L14.5 2.8", "#8a6c3e", 2.6)}
+      </>,
+    )}
+    {limb("M20 30 L20 38.5", "#513c22", 1.8)}
+    <path
+      d="M20 11 C29.5 13 30 25 20 33.5 C10 25 10.5 13 20 11 Z"
+      fill="#7d6138"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M20 13.5 L20 31 M20 18 L25.5 15.5 M20 18 L14.5 15.5 M20 23 L25.5 20.5 M20 23 L14.5 20.5"
+      stroke="#c4ad74"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+    />
+    <ellipse cx="20" cy="10.4" rx="5" ry="3.6" fill="#7d6138" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(<circle cx="16.6" cy="9.4" r="1.9" fill="#ffd95e" stroke={OUTLINE} strokeWidth="1.1" />)}
+  </>
+);
+
 /** The greenbottle: fat and shiny green, with a glowing egg cluster under its back part. */
 const greenbottle = flyIcon(
   {
@@ -1284,6 +1333,95 @@ const all = (
   </>
 );
 
+/** The whirligig beetle from above: a black drop of lacquer with split eyes, in its curling wake. */
+const whirligig = (
+  <>
+    <path
+      d="M6 27 C2 12 16 2 29 6 C38 9 40 22 34 30"
+      fill="none"
+      stroke="#bfe6e0"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    <path
+      d="M11 33 C17 39 27 39 32 34"
+      fill="none"
+      stroke="#bfe6e0"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+    {both(
+      <>
+        {limb("M14 19 L8.5 21", "#d89a3a", 2.2)}
+        {limb("M14.5 25 L9.5 29", "#d89a3a", 2.2)}
+        {limb("M17 11 L14 7.5 L16 4", "#d89a3a", 1.5)}
+      </>,
+    )}
+    <path
+      d="M20 9.5 C28 9.5 29.5 22 26.5 28 C24.5 32 21.5 34 20 35.5 C18.5 34 15.5 32 13.5 28 C10.5 22 12 9.5 20 9.5 Z"
+      fill="#1f2746"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+    />
+    <path d="M20 17 L20 33" stroke="#56639a" strokeWidth="1" />
+    <ellipse
+      cx="16.6"
+      cy="20.5"
+      rx="1.7"
+      ry="4.2"
+      fill="#dbe8ff"
+      transform="rotate(12 16.6 20.5)"
+    />
+    {both(
+      <>
+        <circle cx="14.4" cy="13.4" r="2.2" fill="#8fd05a" stroke={OUTLINE} strokeWidth="0.9" />
+        {eye(17.2, 11.8, 2.6)}
+      </>,
+    )}
+  </>
+);
+
+/** The water strider from above: a thin body on four very long legs, a dimple in the water under each foot. */
+const strider = (
+  <>
+    {both(
+      <>
+        <ellipse
+          cx="5"
+          cy="9.5"
+          rx="3.8"
+          ry="2.7"
+          fill="#174a52"
+          stroke="#bfe6e0"
+          strokeWidth="1"
+        />
+        <ellipse
+          cx="6"
+          cy="34.5"
+          rx="3.8"
+          ry="2.7"
+          fill="#174a52"
+          stroke="#bfe6e0"
+          strokeWidth="1"
+        />
+        {limb("M18.5 17 L9 17.5 L5 9.5", "#8a6a48", 1.3)}
+        {limb("M18.5 20 L9.5 25 L6 34.5", "#8a6a48", 1.3)}
+        {limb("M18.5 13 L14.5 8.5 L17 4.5", "#d9a05a", 1.4)}
+      </>,
+    )}
+    <ellipse cx="20" cy="24" rx="4" ry="12" fill="#dfe9e4" stroke={OUTLINE} strokeWidth="1.5" />
+    <ellipse cx="20" cy="23.5" rx="2.5" ry="10.5" fill="#7b5836" />
+    <path
+      d="M18.4 22 H21.6 M18.4 26 H21.6 M18.8 30 H21.2"
+      stroke="#c98f4e"
+      strokeWidth="1.1"
+      strokeLinecap="round"
+    />
+    <circle cx="20" cy="11.5" r="3.6" fill="#7b5836" stroke={OUTLINE} strokeWidth="1.5" />
+    {both(<>{eye(17.1, 10.6, 2.4)}</>)}
+  </>
+);
+
 /** The icon of each choice of the enemies, next to its name. */
 export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   ants: ant,
@@ -1319,6 +1457,10 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   houseflies: housefly,
   fruitflies,
   greenbottles: greenbottle,
+  divingbeetles: divingbeetle,
+  waterscorpions: waterscorpion,
+  whirligigs: whirligig,
+  striders: strider,
   all,
 };
 
@@ -1964,6 +2106,69 @@ const flylord = (
 );
 
 /**
+ * The Emperor Dragonfly: a blue abdomen with a black line, a green breast, four clear wings, and huge eyes that meet on its
+ * head.
+ */
+const dragonfly = (
+  <>
+    {both(
+      <>
+        <path
+          d="M18 19 Q8 10 1.6 13.4 Q1.4 18.4 17.6 21.4 Z"
+          fill="#d8f4f4"
+          stroke={OUTLINE}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M18 22 Q6 21 3 27.4 Q7 31.6 18 25.6 Z"
+          fill="#d8f4f4"
+          stroke={OUTLINE}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <path d="M16.6 19.4 Q9 14.6 3.4 15.4" fill="none" stroke="#27506a" strokeWidth="0.8" />
+        <path d="M16.6 24 Q9 24.4 5.6 27.6" fill="none" stroke="#27506a" strokeWidth="0.8" />
+      </>,
+    )}
+    <path
+      d="M17.4 25 L17.8 37 Q20 39.6 22.2 37 L22.6 25 Z"
+      fill="#2aa5e8"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    <path d="M20 27 L20 37" stroke="#16202e" strokeWidth="1.4" />
+    <path d="M17.8 29.4 L22.2 29.4 M17.8 33 L22.2 33" stroke="#16202e" strokeWidth="0.8" />
+    <ellipse
+      cx="20"
+      cy="21.4"
+      rx="4.8"
+      ry="5.6"
+      fill="#7fc23a"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <ellipse cx="20" cy="15.4" rx="3.6" ry="2.6" fill="#d6ef86" stroke={OUTLINE} strokeWidth="1" />
+    {both(
+      <>
+        <ellipse
+          cx="15.4"
+          cy="9.6"
+          rx="5.2"
+          ry="6"
+          fill="#1590a8"
+          stroke={OUTLINE}
+          strokeWidth="1.4"
+        />
+        {eye(16.2, 10.4, 2.4)}
+        {brow("M12 6 L18.4 8.4")}
+      </>,
+    )}
+  </>
+);
+
+/**
  * The wasp queen: her yellow face with the angry eyes and the crown of points, her narrow waist, her striped bell, her
  * long wings, and her sting as a rapier across the picture.
  */
@@ -2023,4 +2228,5 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   stagbeetle: stagBeetle,
   flylord,
   waspqueen: waspQueen,
+  dragonfly,
 };
