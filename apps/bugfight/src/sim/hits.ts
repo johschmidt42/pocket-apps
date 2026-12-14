@@ -96,9 +96,8 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
     const shielded = simOf(enemy.kind).gasProof?.(enemy) === true;
     if (isReachable(enemy) && enemy.gasTicks === 0 && !shielded) {
       // Once per enemy, not once per puff: there can be hundreds of puffs.
-      const radius = targetRadiusOf(enemy);
       const puff = state.puffs.find((candidate) =>
-        touch(candidate.x, candidate.y, enemy.x, enemy.y, candidate.radius + radius),
+        touchesTarget(enemy, candidate.x, candidate.y, candidate.radius),
       );
       if (puff !== undefined) {
         enemy.gasTicks = pause;
@@ -115,6 +114,16 @@ export function gasHits(state: GameState, events: SimEvent[]): void {
 /** The radius in which a weapon or a burst hits an enemy. An earwig with open fans is a larger target. */
 export function targetRadiusOf(enemy: Enemy): number {
   return simOf(enemy.kind).targetRadius?.(enemy) ?? bodyOf(enemy.kind).radius;
+}
+
+/**
+ * True if a circle touches an enemy where a weapon finds it: its body, or one of its other parts (`moreTargets`), for
+ * example the long arm of the dragonfly larva.
+ */
+export function touchesTarget(enemy: Enemy, x: number, y: number, radius: number): boolean {
+  if (touch(x, y, enemy.x, enemy.y, radius + targetRadiusOf(enemy))) return true;
+  const more = simOf(enemy.kind).moreTargets?.(enemy) ?? [];
+  return more.some((part) => touch(x, y, part.x, part.y, radius + part.radius));
 }
 
 /** The radius of the body of an enemy that hurts Seven. */
@@ -158,7 +167,7 @@ function shotHits<T extends Shot>(
       (enemy) =>
         isReachable(enemy) &&
         rules.passes?.(shot, enemy) !== true &&
-        touch(shot.x, shot.y, enemy.x, enemy.y, rules.radius(shot) + targetRadiusOf(enemy)),
+        touchesTarget(enemy, shot.x, shot.y, rules.radius(shot)),
     );
     const enemy = state.enemies[index];
     if (enemy === undefined) {

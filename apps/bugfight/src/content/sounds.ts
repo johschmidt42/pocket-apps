@@ -250,6 +250,7 @@ export const SOUND_NAMES = [
   "stagToss",
   "stagStamp",
   "stagDrone",
+  "dragonflyWingLoop",
   "plateBreak",
   "branchBreak",
   "stagDeath",
@@ -258,6 +259,19 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "dragonflyRoar",
+  "dragonflyRage",
+  "dragonflyDeath",
+  "dragonflyMask",
+  "dragonflyClack",
+  "dragonflyJet",
+  "dragonflyBoil",
+  "dragonflySurge",
+  "dragonflyHatch",
+  "dragonflyUnfold",
+  "dragonflyLock",
+  "dragonflyStrike",
+  "dragonflyWind",
   "whirligigSpin",
   "whirligigThrow",
   "whirligigDive",
@@ -431,6 +445,7 @@ export const SOUND_NAMES = [
   "musicBossFly",
   "musicBossHarvestman",
   "musicBossWasp",
+  "musicBossDragonfly",
   "musicRain",
   // The places
   "ambGarden",
@@ -1185,6 +1200,7 @@ export const SOUNDS = {
   musicBossFly: music("loop-musicBossFly-2", 48.082, 0.19), // -32 integrated
   musicBossHarvestman: music("loop-musicBossHarvestman-1", 48.082, 0.21), // -32 integrated
   musicBossWasp: music("loop-musicBossWasp-1", 48.082, 0.22), // -32 integrated
+  musicBossDragonfly: music("loop-musicBossDragonfly-2", 48.082, 0.2), // -32 integrated
   // The shower of rain: calm music, quiet under the rain (the user's wish).
   musicRain: music("loop-musicRain-1", 48.082, 0.116), // -40 integrated
   // The feedback of the game (group 2 of the list of the missing sounds).
@@ -1281,6 +1297,7 @@ export const SOUNDS = {
   stagStuck: takes("stagStuck", [0.52, 0.92, 0.52], 0.5), // -29
   stagToss: takes("stagToss", [0.41, 0.41, 0.48], 0.2), // -31
   stagStamp: takes("stagStamp", [1.1, 0.85, 0.93], 0.4), // -27
+  dragonflyWingLoop: { a: loopFile("loop-dragonflyWingLoop-1", 4.2, 0.36) }, // -38, a loop
   stagDrone: {
     a: loopFile("loop-stagDrone-1", 7, 1.5),
     b: loopFile("loop-stagDrone-2", 7, 0.8),
@@ -1294,6 +1311,19 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  dragonflyRoar: takes("dragonflyRoar", [1.05, 1.07], 2.1), // -24
+  dragonflyRage: takes("dragonflyRage", [0.93, 0.94], 1.6), // -24
+  dragonflyDeath: takes("dragonflyDeath", [0.8, 0.77], 2.2), // -26
+  dragonflyMask: takes("dragonflyMask", [1.44, 0.62], 0.3), // -30
+  dragonflyClack: takes("dragonflyClack", [0.52, 0.5], 0.2), // -30
+  dragonflyJet: takes("dragonflyJet", [0.42, 0.42], 0.25), // -31
+  dragonflyBoil: takes("dragonflyBoil", [0.4, 0.37], 0.5), // -32
+  dragonflySurge: takes("dragonflySurge", [0.66, 0.68], 0.5), // -28
+  dragonflyHatch: takes("dragonflyHatch", [0.55, 0.52], 1), // -29
+  dragonflyUnfold: takes("dragonflyUnfold", [0.46, 0.48], 1), // -30
+  dragonflyLock: takes("dragonflyLock", [0.51, 0.65], 0.3), // -30
+  dragonflyStrike: takes("dragonflyStrike", [0.59, 0.77], 0.3), // -29
+  dragonflyWind: takes("dragonflyWind", [0.67, 0.54], 0.8), // -30
   whirligigSpin: takes("whirligigSpin", [0.25, 0.24], 0.2), // -36
   whirligigThrow: takes("whirligigThrow", [0.47, 0.34], 0.1), // -34
   whirligigDive: takes("whirligigDive", [0.28, 0.26], 0.15), // -38

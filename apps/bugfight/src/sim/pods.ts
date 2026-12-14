@@ -5,7 +5,7 @@ import { ticksOf } from "./enemy-helpers.ts";
 import { isReachable } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
-import { targetRadiusOf, touch } from "./hits.ts";
+import { touch, touchesTarget } from "./hits.ts";
 import type { GameState, Pod, SpecialBurst } from "./state.ts";
 
 /**
@@ -71,7 +71,7 @@ function bursts(state: GameState, pod: Pod): boolean {
     state.enemies.some(
       (enemy) =>
         isReachable(enemy) &&
-        touch(pod.x, pod.y, enemy.x, enemy.y, TOUCH_ME_NOT.touchRadius + targetRadiusOf(enemy)),
+        touchesTarget(enemy, pod.x, pod.y, TOUCH_ME_NOT.touchRadius),
     )
   );
 }

@@ -941,6 +941,52 @@ The sounds of chapter 3: the hover fly, the house fly, the fruit flies, the gree
 | `waspGuardHatch`     | 1     | 0.8     | play  | Several small insects chew through thin paper and hatch at once, light crackling and first wing buzzes                                                                                                                       |
 | `waspQueenPant`      | 2     | 1.6     | play  | A tired wasp breathes fast and hoarse, weak uneven wing flutter between the breaths, no voice                                                                                                                                |
 
+Chapter 4, the ambush beetles (2026-12-14):
+
+| Sound            | Takes | Seconds | Bus  | Prompt                                                                                                                                                                |
+| ---------------- | ----- | ------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `beetleBubbles`  | 2     | 1.0     | play | A cluster of thick air bubbles rising from deep water to the surface and popping faster and faster, close-up, wet, cartoon game sound, a clear warning, dry, no music |
+| `beetleLeap`     | 2     | 0.9     | play | A heavy beetle bursts up out of a pond: a deep wet whoosh, a big splash of water and a short angry insect buzz, punchy cartoon game sound, no music                   |
+| `beetleGasp`     | 2     | 1.2     | play | A large insect breaks the surface and gasps for air: one long greedy cartoon inhale through a wet snorkel with a small bubbly gurgle at the end, funny, no music      |
+| `scorpionFound`  | 2     | 0.5     | play | A dry dead leaf cracks open and a startled insect hisses, short crunchy snap with a small shriek, surprise, cartoon game sound, no music                              |
+| `scorpionRaise`  | 2     | 0.6     | play | Two pocket knives open with sharp wet clicks, rising tension, insect legs unfolding, clear half second warning, dry cartoon game sound, no music                      |
+| `scorpionStrike` | 2     | 0.5     | play | Two blades snap shut through water: a fast swish, then one hard wooden clack with a tiny splash, punchy cartoon game sound, no music                                  |
+| `driftLeafTorn`  | 2     | 0.5     | play | A soggy dead leaf tears and sinks into water with a soft plop, light, short, quiet, cartoon game sound, no music                                                      |
+
+Chapter 4, the whirligig beetles and the water striders (2026-12-14):
+
+| Sound            | Takes | Seconds | Bus  | Prompt                                                                                                                                                                                                                              |
+| ---------------- | ----- | ------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `whirligigSpin`  | 2     | 1.1     | play | Many tiny hard-shelled water beetles whirl in a circle on the surface of a pond, faster and faster: a light wet whirring that rises in pitch and gets tight, like a small top that winds up, ends just before the release, no voice |
+| `whirligigThrow` | 2     | 0.6     | play | A small hard beetle is flung off a spinning ring of water like a stone from a sling: a short wet whip and a quick whistle that flies away, light and cheeky                                                                         |
+| `whirligigDive`  | 2     | 0.7     | play | A dozen tiny beetles dive in panic at the same time: a quick handful of small plops on a pond surface, then a short stream of fine silver bubbles under water                                                                       |
+| `deathWhirligig` | 2     | 0.5     | play | A tiny shiny beetle dies on a pond: one small crisp shell crack, then a quick gurgle as if a little drain swallows it, funny and short                                                                                              |
+| `striderTap`     | 2     | 0.5     | play | A long thin insect leg knocks once on the tight skin of still water: a clear round tok like a soft wooden drum, with one wide ripple that rings out, mysterious and clean                                                           |
+| `striderWave`    | 2     | 1.2     | play | A water strider slams both front legs on a pond with full force: a deep hollow boom of the water skin, then a heavy ring wave that rolls out with a rising wet rush                                                                 |
+| `spout`          | 2     | 0.6     | play | A column of water shoots up out of a pond: a short strong wet burst with a hissing spray at its top, then a few drops fall back                                                                                                     |
+| `spoutLarge`     | 2     | 0.9     | play | A big geyser of pond water explodes up: a deep punchy wet boom, a wide crown of spray, then heavy drops fly off to all sides                                                                                                        |
+| `striderLeap`    | 2     | 0.6     | play | A long-legged insect springs off the water skin: a tight elastic twang and a quick airy swoosh                                                                                                                                      |
+| `deathStrider`   | 2     | 0.9     | play | A long-legged water insect dies: its four thin legs fold up with fast dry twig clicks like an umbrella, then a small sad glide away over the water                                                                                  |
+
+Chapter 4, the Emperor Dragonfly (2026-12-14). The game uses `loop-dragonflyWingLoop-1`:
+
+| Sound               | Takes | Seconds | Bus  | Prompt                                                                                                                                                                                                   |
+| ------------------- | ----- | ------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dragonflyRoar`     | 2     | 1.7     | boss | A huge armored water insect larva bursts out of a pond and cries out: a wet gurgling hiss full of bubbles that opens into a hollow rasping screech, water pours off its shell, cold and hungry, no words |
+| `dragonflyRage`     | 2     | 1.8     | boss | A giant dragonfly flies into a rage: a high dry screech over four big wings that buzz faster and faster like a propeller, ends in one sharp glassy crack of the wings, proud and furious, no words       |
+| `dragonflyDeath`    | 2     | 2.6     | boss | A giant dragonfly dies: its wing buzz stutters and stops, a thin falling screech, papery wings flutter down, then a big deep splash into calm water and a few last bubbles                               |
+| `dragonflyMask`     | 2     | 0.5     | play | A long folded insect arm shoots out over water as fast as a whip: one hard whoosh with wet joints that click open in a row                                                                               |
+| `dragonflyClack`    | 2     | 0.6     | play | Two big hard insect hooks clap together and hit the water: one bright chitin clack with a short sharp splash                                                                                             |
+| `dragonflyJet`      | 2     | 0.9     | play | A strong jet of water shoots out under pressure: a short gurgling suck, then a hard spraying burst with heavy drops                                                                                      |
+| `dragonflyBoil`     | 2     | 0.8     | play | Deep water starts to boil: many big bubbles come up faster and faster, a rising deep rumble, tense, no voice                                                                                             |
+| `dragonflySurge`    | 2     | 1.3     | play | A heavy armored creature bursts up out of a pond: a big deep splash, a wall of water falls back, a short wet hiss                                                                                        |
+| `dragonflyHatch`    | 2     | 1.6     | play | A dry insect skin tears open along its back: slow crisp crackle like thin parchment, then a soft wet slide, small glittering chimes at the end                                                           |
+| `dragonflyUnfold`   | 2     | 1.6     | play | Four big glassy wings unfold and fill with light: soft crinkling like thin foil, a rising shimmer, then a first low wing buzz, wonderful and calm                                                        |
+| `dragonflyLock`     | 2     | 0.5     | play | Six small glass plates snap together one after the other very fast, and end in one clear high click, like a lens that finds its target                                                                   |
+| `dragonflyStrike`   | 2     | 0.7     | play | A giant dragonfly shoots past very close: a hard dry whip of air with a fast buzzing wing tone that drops in pitch                                                                                       |
+| `dragonflyWind`     | 2     | 1.8     | play | Four huge wings beat slowly and strongly: deep soft gusts of wind over water, petals and light drops rush past                                                                                           |
+| `dragonflyWingLoop` | 2     | 5       | loop | The steady wing buzz of a giant dragonfly that stands in the air: a low dry flutter of four wings with a slow beat in it, no music, no voice                                                             |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:
