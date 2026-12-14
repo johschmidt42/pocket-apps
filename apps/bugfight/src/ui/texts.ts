@@ -98,7 +98,7 @@ const ENGLISH = {
     waspqueen: "Chapter 3 · The Picnic",
     dragonfly: "Chapter 4 · Mini Boss",
     giantmosquito: "Chapter 4 · The Pond",
-    ironwoodlouse: "Chapter 5 · The Cellar",
+    ironwoodlouse: "Chapter 5 · The Vaulted Cellar",
   } satisfies Record<BossChoice, string>,
   /** The cry of a boss, for a screen reader. */
   bossCries: (name: string) => `${name} cries out`,
@@ -459,6 +459,7 @@ const ENGLISH = {
     musicBossHarvestman: "Boss music: Harvestman",
     musicBossWasp: "Boss music: Wasp Queen",
     musicBossCaddis: "Boss music: Master Builder",
+    musicBossWoodlouse: "Boss music: Iron Woodlouse",
     musicBossMosquito: "Boss music: Giant Mosquito",
     musicBossDragonfly: "Boss music: Emperor Dragonfly",
     heartbeat: "Heartbeat",
@@ -1090,6 +1091,8 @@ const ENGLISH = {
       "The music of the fight with the wasp queen. In the last phases it plays faster.",
     musicBossCaddis:
       "The music of the fight with the Master Builder. In the last phases it plays faster.",
+    musicBossWoodlouse:
+      "The music of the fight with the Iron Woodlouse. In the last phases it plays faster.",
     musicBossMosquito:
       "The music of the fight with the giant mosquito. In the last phases it plays faster.",
     musicBossDragonfly:
@@ -2713,7 +2716,7 @@ const GERMAN: Texts = {
     waspqueen: "Kapitel 3 · Das Picknick",
     dragonfly: "Kapitel 4 · Mini-Boss",
     giantmosquito: "Kapitel 4 · Der Teich",
-    ironwoodlouse: "Kapitel 5 · Der Keller",
+    ironwoodlouse: "Kapitel 5 · Der Gewölbekeller",
   },
   bossCries: (name: string) => `${name} schreit`,
   settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", drops: "Drops" },
@@ -3044,6 +3047,7 @@ const GERMAN: Texts = {
     musicBossHarvestman: "Boss-Musik: Weberknecht",
     musicBossWasp: "Boss-Musik: Wespenkönigin",
     musicBossCaddis: "Boss-Musik: Baumeister",
+    musicBossWoodlouse: "Boss-Musik: Eiserne Assel",
     musicBossMosquito: "Boss-Musik: Riesenmücke",
     musicBossDragonfly: "Boss-Musik: Königslibelle",
     heartbeat: "Herzschlag",
@@ -3684,6 +3688,8 @@ const GERMAN: Texts = {
       "Die Musik im Kampf mit der Wespenkönigin. In den letzten Phasen läuft sie schneller.",
     musicBossCaddis:
       "Die Musik im Kampf mit dem Baumeister. In den letzten Phasen läuft sie schneller.",
+    musicBossWoodlouse:
+      "Die Musik im Kampf mit der Eisernen Assel. In den letzten Phasen läuft sie schneller.",
     musicBossMosquito:
       "Die Musik im Kampf mit der Riesenmücke. In den letzten Phasen läuft sie schneller.",
     musicBossDragonfly:

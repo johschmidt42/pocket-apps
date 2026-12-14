@@ -358,6 +358,7 @@ const LASTING = [
   "musicBossHarvestman",
   "musicBossWasp",
   "musicBossCaddis",
+  "musicBossWoodlouse",
   "musicBossMosquito",
   "musicBossDragonfly",
   "musicRain",
@@ -468,7 +469,7 @@ const BOSS_MUSIC = {
   waspqueen: "musicBossWasp",
   dragonfly: "musicBossDragonfly",
   giantmosquito: "musicBossMosquito",
-  ironwoodlouse: "musicCellarVault",
+  ironwoodlouse: "musicBossWoodlouse",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /** In the last third of the phases of a boss, its music plays this many times as fast. */
