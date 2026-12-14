@@ -365,12 +365,7 @@ export function firstCockroachAttack(): Countdown {
 }
 
 /** Some of the cockroaches that lurk in the dark near Seven rush at him at the same time. */
-export function startCockroachAttacks(
-  state: GameState,
-  free: Cockroach[],
-  _group: CockroachGroup,
-  _events: SimEvent[],
-): void {
+export function startCockroachAttacks(state: GameState, free: Cockroach[]): void {
   if (state.over !== null) return;
   const attack = state.attacks.cockroach;
   attack.ticks -= 1;

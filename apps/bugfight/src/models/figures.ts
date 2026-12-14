@@ -87,6 +87,8 @@ import { whirligig } from "./whirligig.ts";
 import { strider } from "./strider.ts";
 import { damselfly } from "./damselfly.ts";
 import { mayfly } from "./mayfly.ts";
+import { woodlouse } from "./woodlouse.ts";
+import { cockroach } from "./cockroach.ts";
 import { mosquito } from "./mosquito.ts";
 import { nest } from "./nest.ts";
 import { scarab } from "./scarab.ts";
@@ -171,6 +173,8 @@ export const FIGURES: Figure[] = [
   strider,
   damselfly,
   mayfly,
+  woodlouse,
+  cockroach,
   weaver,
   argiope,
   mother,

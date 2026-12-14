@@ -117,6 +117,8 @@ import { beetleHeight } from "../sim/divingbeetles.ts";
 import { whirligig, WHIRLIGIG_DEATH_SECONDS } from "../models/whirligig.ts";
 import { strider, STRIDER_DEATH_SECONDS } from "../models/strider.ts";
 import { damselfly, DAMSELFLY_COLORS, DAMSELFLY_DEATH_SECONDS } from "../models/damselfly.ts";
+import { woodlouse } from "../models/woodlouse.ts";
+import { cockroach, COCKROACH_DEATH_SECONDS } from "../models/cockroach.ts";
 import { mayfly, MAYFLY_COLORS, MAYFLY_DEATH_SECONDS } from "../models/mayfly.ts";
 import { STRIDER } from "../content/swimmers.ts";
 import { leapOfStrider } from "../sim/striders.ts";
@@ -183,6 +185,7 @@ export type KindInput = Pick<
   | "rollX"
   | "rollY"
   | "roll"
+  | "pale"
   | "earth"
   | "hurt"
   | "fat"
@@ -413,6 +416,15 @@ const SCORPION_MOTION = byState({
   striking: "strike",
   folding: "retract",
   swimming: "swim",
+});
+/** The motion of a woodlouse for each of its states. */
+const LOUSE_MOTION = byState({
+  waiting: "walk",
+  walking: "walk",
+  winding: "windup",
+  rolling: "roll",
+  resting: "balled",
+  opening: "unroll",
 });
 const TWITCHING = { state: "twitching" } as const;
 
@@ -1296,6 +1308,55 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       fastest: 260,
       size: 5,
       fall: 120,
+    },
+  },
+  woodlouse: {
+    figure: woodlouse,
+    // A ball that rolls at Seven has a pink rim.
+    motion: (louse) => (louse.bowling && louse.state === "rolling" ? "bowl" : LOUSE_MOTION(louse)),
+    attackMotions: ["windup", "bowl", "roll", "balled", "unroll"],
+    input: (louse) => ({
+      roll: anglesOf(louse.turn),
+      hurt: clamp(1 - louse.clinkTicks / ticksOf(CLINK_SECONDS), 0, 1),
+      pale: louse.pale,
+    }),
+    // A ball does not turn to its way: it rolls, and the light on it stays.
+    seenFromAbove: (louse) =>
+      louse.state === "walking" || louse.state === "opening"
+        ? { front: louse, atOnce: false }
+        : { front: { x: louse.x, y: louse.y, ...UPRIGHT }, atOnce: true },
+    carrier: null,
+    lantern: null,
+    // Pieces of its plates.
+    splinters: {
+      ...SPLINTERS,
+      count: 10,
+      colors: [new Color("#6f8db0"), new Color("#a9c6df"), new Color("#2c3a52")],
+      size: 7,
+    },
+  },
+  cockroach: {
+    figure: cockroach,
+    motion: byState({
+      waiting: "run",
+      squeezing: "squeeze",
+      stopping: "feel",
+      dashing: "run",
+      panicking: "panic",
+      shivering: "shiver",
+      rushing: "rush",
+      headless: "headless",
+    }),
+    attackMotions: ["shiver", "rush", "headless", "squeeze"],
+    input: null,
+    seenFromAbove: (roach) => ({ front: roach, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    deathSeconds: COCKROACH_DEATH_SECONDS,
+    splinters: {
+      ...SPLINTERS,
+      count: 9,
+      colors: [new Color("#b4602c"), new Color("#e79a52"), new Color("#3a1a12")],
     },
   },
   weaver: {
