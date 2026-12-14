@@ -64,6 +64,8 @@ const KEYS: Record<Hint, ReactNode> = {
   nudge: <MouseButton side="left" />,
   snails: POLLEN,
   lily: POLLEN,
+  frog: POLLEN,
+  storm: POLLEN,
   chain: POLLEN,
   catch: BUBBLE,
   heart: (

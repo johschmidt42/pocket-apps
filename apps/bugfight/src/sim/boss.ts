@@ -56,6 +56,15 @@ export function isBossKind(kind: Enemy["kind"]): boolean {
 }
 
 /**
+ * True if the cores of the stones do not work on it, as on a boss: it does not burn and does not stick. Also the house of
+ * the Master Builder: the flames hid its holes. And the plants of the water pearl: they are wet, and flames on all of them
+ * would hide what is in them.
+ */
+export function isCoreProof(kind: Enemy["kind"]): boolean {
+  return isBossKind(kind) || kind === "caddispart" || kind === "pondtile";
+}
+
+/**
  * True while nothing hurts the boss in its entrance and its cries of rage: it waits, it enters, it roars, or it rages.
  * A boss adds its other cries in which nothing hurts it.
  */

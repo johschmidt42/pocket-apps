@@ -1,7 +1,7 @@
 import { isReachable, isUnderWater, simOf } from "./enemy-kinds.ts";
 import { bodyOf } from "../content/enemies.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
-import { isBossKind } from "./boss.ts";
+import { isCoreProof } from "./boss.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -19,19 +19,11 @@ const PULSE_TICKS = Math.round(TICKS_PER_SECOND / SEED_SHOOTER.chili.pulsesPerSe
 const STICKY_TICKS = ticksOf(SEED_SHOOTER.resin.seconds);
 
 /**
- * True for an enemy that no fire and no resin holds on: a boss (the user's wish, 2026-12-10), and the plants of the water
- * pearl. They are wet, and flames on all of them would hide what is in them.
- */
-function isSafe({ kind }: Enemy): boolean {
-  return isBossKind(kind) || kind === "pondtile";
-}
-
-/**
  * A chili stone with this damage hit the enemy: its fire gets more, and burns again for its full time. Returns
  * true if the enemy burns.
  */
 export function ignite(state: GameState, enemy: Enemy, damage: number): boolean {
-  if (isSafe(enemy)) return false;
+  if (isCoreProof(enemy.kind)) return false;
   const added = damage * SEED_SHOOTER.chili.burn;
   const burn = state.burns.find((candidate) => candidate.id === enemy.id);
   if (burn === undefined) {
@@ -47,7 +39,7 @@ export function ignite(state: GameState, enemy: Enemy, damage: number): boolean 
  * A resin stone hit the enemy: it sticks for the full time again. Returns true if the enemy sticks.
  */
 export function stick(state: GameState, enemy: Enemy): boolean {
-  if (isSafe(enemy)) return false;
+  if (isCoreProof(enemy.kind)) return false;
   const sticky = state.sticky.find((candidate) => candidate.id === enemy.id);
   if (sticky === undefined) state.sticky.push({ id: enemy.id, ticks: STICKY_TICKS, carry: 0 });
   else sticky.ticks = STICKY_TICKS;

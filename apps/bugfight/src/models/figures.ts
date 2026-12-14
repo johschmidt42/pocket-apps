@@ -16,6 +16,11 @@ import { puffball } from "./puffball.ts";
 import { thief } from "./thief.ts";
 import { roller } from "./roller.ts";
 import { rollBall } from "./rollball.ts";
+import { cattail } from "./cattail.ts";
+import { cleg } from "./cleg.ts";
+import { midge } from "./midge.ts";
+import { pondFrog } from "./pondfrog.ts";
+import { waternut } from "./waternut.ts";
 import { lazyfly } from "./lazyfly.ts";
 import { kernel } from "./kernel.ts";
 import { waterPearl } from "./waterpearl.ts";
@@ -36,6 +41,10 @@ import { pupa } from "./pupa.ts";
 import { paperWall } from "./paperwall.ts";
 import { waspGuard } from "./waspguard.ts";
 import { waspQueen } from "./waspqueen.ts";
+import { giantMosquito } from "./giantmosquito.ts";
+import { eggRaft } from "./eggraft.ts";
+import { wriggler } from "./wriggler.ts";
+import { hatchling } from "./hatchling.ts";
 import { princess } from "./princess.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
@@ -56,6 +65,8 @@ import { spiderling } from "./spiderling.ts";
 import { antQueen } from "./antqueen.ts";
 import { centipede } from "./centipede.ts";
 import { centipedeSegment } from "./centipedesegment.ts";
+import { caddis } from "./caddis.ts";
+import { caddisNet, caddisPart, caddisThing } from "./caddis-parts.ts";
 import { harvestman } from "./harvestman.ts";
 import { harvestmanFoot } from "./harvestmanfoot.ts";
 import { bearer } from "./bearer.ts";
@@ -115,6 +126,11 @@ export const FIGURES: Figure[] = [
   waterPearl,
   pondTile,
   danceMidge,
+  midge,
+  waternut,
+  pondFrog,
+  cattail,
+  cleg,
   carpenter,
   fireant,
   leafcutter,
@@ -169,6 +185,10 @@ export const FIGURES: Figure[] = [
   centipedeSegment,
   harvestman,
   harvestmanFoot,
+  caddis,
+  caddisPart,
+  caddisThing,
+  caddisNet,
   stagBeetle,
   stagBranch,
   flylord,
@@ -179,4 +199,8 @@ export const FIGURES: Figure[] = [
   waspQueen,
   waspGuard,
   paperWall,
+  giantMosquito,
+  eggRaft,
+  wriggler,
+  hatchling,
 ];

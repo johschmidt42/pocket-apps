@@ -1,6 +1,8 @@
 import { fallHurts } from "./cavein.ts";
 import { floodHurts } from "./flood.ts";
 import { hazardOf } from "./hazards.ts";
+import { tongueHurts } from "./frog.ts";
+import { stormHurts } from "./storm.ts";
 import { swatterHurts } from "./swatter.ts";
 import { pearlHurts } from "./pearl.ts";
 import { isLessonRunning } from "./lesson.ts";
@@ -25,7 +27,7 @@ import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, stick } from "./core-effects.ts";
-import { isBossKind } from "./boss.ts";
+import { isCoreProof } from "./boss.ts";
 import { striderWaterHurts } from "./strider-rings.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
@@ -34,6 +36,7 @@ import { flylordStrikes } from "./flylord.ts";
 import { ringsHurt } from "./year-rings.ts";
 import { cellsHurt } from "./comb-cells.ts";
 import { catchInDrift } from "./drift-leaves.ts";
+import { mosquitoStrikes, needleStole } from "./giantmosquito.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 
@@ -222,7 +225,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
  * The damage of a stone on an enemy. A boss does not burn: a chili stone hits it with the full damage of a plain stone.
  */
 function strikeOf(seed: Seed, enemy: Enemy): number {
-  return seed.kind === "chili" && isBossKind(enemy.kind)
+  return seed.kind === "chili" && isCoreProof(enemy.kind)
     ? seed.damage / SEED_SHOOTER.chili.damage
     : seed.damage;
 }
@@ -522,14 +525,19 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const belly = flylordStrikes(state);
   // The wasp queen: a cell of her board bursts under Seven.
   const cells = cellsHurt(state);
-  const bosses = antlers || claws || belly || cells;
   // The water striders: a spout where two rings cross, or the wave of the last one.
   const spout = striderWaterHurts(state);
-  // The last water pearl burst: Seven let it fall.
-  const pearl = pearlHurts(state);
-  const others = blast || stink || fall || jet || spout || pearl || bosses || swatterHurts(state);
+  // The giant mosquito: a stab of her needle, a ring of her whine or one of her legs.
+  const needle = mosquitoStrikes(state);
+  const bosses = antlers || claws || belly || cells || needle;
+  // The hazard levels: the fly swatter, the tongue of the frog, the lightning between the cattails, and the last
+  // water pearl that burst.
+  const hazard =
+    swatterHurts(state) || tongueHurts(state) || stormHurts(state) || pearlHurts(state);
+  const others = blast || stink || fall || jet || spout || bosses || hazard;
   if (drop === -1 && bodies.length === 0 && !others) return;
 
+  needleStole(state, state.drops[drop]);
   // The drop that hit Seven is gone.
   if (drop !== -1) state.drops.splice(drop, 1);
   player.safeTicks = Math.round(PLAYER.safeSeconds * TICKS_PER_SECOND);

@@ -259,6 +259,84 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "frogCome",
+  "frogDive",
+  "frogOpen",
+  "frogClose",
+  "frogSpot",
+  "frogTongue",
+  "frogGulp",
+  "frogCroak",
+  "frogDazed",
+  "frogOuch",
+  "midgeCaught",
+  "midgesFly",
+  "nutClink",
+  "cattailsRise",
+  "cattailGlow",
+  "stormStrike",
+  "stormFinale",
+  "clegZapped",
+  "stormGust",
+  "deathCattail",
+  "deathMidge",
+  "deathCleg",
+  "caddisRoar",
+  "caddisRage",
+  "caddisDeath",
+  "caddisBurst",
+  "caddisPeek",
+  "caddisClack",
+  "caddisOff",
+  "caddisTwist",
+  "caddisThread",
+  "caddisWind",
+  "caddisThrow",
+  "caddisSkip",
+  "caddisTuck",
+  "caddisRoll",
+  "caddisKnock",
+  "caddisDizzy",
+  "caddisNet",
+  "caddisDisc",
+  "caddisMarble",
+  "caddisBounce",
+  "caddisSticks",
+  "caddisCoil",
+  "caddisDart",
+  "caddisPant",
+  "caddisKick",
+  "caddisHat",
+  "caddisPlonk",
+  "caddisWhirl",
+  "giantMosquitoRoar",
+  "giantMosquitoRage",
+  "giantMosquitoDeath",
+  "giantMosquitoImage",
+  "giantMosquitoDescend",
+  "giantMosquitoAim",
+  "giantMosquitoStab",
+  "giantMosquitoStitch",
+  "giantMosquitoStuck",
+  "giantMosquitoFree",
+  "giantMosquitoOpen",
+  "giantMosquitoNeedles",
+  "giantMosquitoGlide",
+  "giantMosquitoRaft",
+  "giantMosquitoHatch",
+  "giantMosquitoFly",
+  "giantMosquitoRaise",
+  "giantMosquitoSlap",
+  "giantMosquitoBreathe",
+  "giantMosquitoToneHigh",
+  "giantMosquitoToneLow",
+  "giantMosquitoMist",
+  "giantMosquitoSwap",
+  "giantMosquitoFound",
+  "giantMosquitoSip",
+  "giantMosquitoSpill",
+  "giantMosquitoThread",
+  "giantMosquitoTired",
   "dragonflyRoar",
   "dragonflyRage",
   "dragonflyDeath",
@@ -445,6 +523,8 @@ export const SOUND_NAMES = [
   "musicBossFly",
   "musicBossHarvestman",
   "musicBossWasp",
+  "musicBossCaddis",
+  "musicBossMosquito",
   "musicBossDragonfly",
   "musicRain",
   // The places
@@ -1200,6 +1280,8 @@ export const SOUNDS = {
   musicBossFly: music("loop-musicBossFly-2", 48.082, 0.19), // -32 integrated
   musicBossHarvestman: music("loop-musicBossHarvestman-1", 48.082, 0.21), // -32 integrated
   musicBossWasp: music("loop-musicBossWasp-1", 48.082, 0.22), // -32 integrated
+  musicBossCaddis: music("loop-musicBossCaddis-1", 48.082, 0.26), // -32 integrated
+  musicBossMosquito: music("loop-musicBossMosquito-1", 48.082, 0.175), // -32 integrated
   musicBossDragonfly: music("loop-musicBossDragonfly-2", 48.082, 0.2), // -32 integrated
   // The shower of rain: calm music, quiet under the rain (the user's wish).
   musicRain: music("loop-musicRain-1", 48.082, 0.116), // -40 integrated
@@ -1311,6 +1393,84 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  frogCome: takes("frogCome", [0.46, 0.46], 0.8), // -30
+  frogDive: takes("frogDive", [0.41, 0.49], 0.8), // -31
+  frogOpen: takes("frogOpen", [0.45, 0.37], 0.3), // -32
+  frogClose: takes("frogClose", [0.45, 0.26], 0.3), // -36
+  frogSpot: takes("frogSpot", [0.49, 0.79], 0.2), // -30
+  frogTongue: takes("frogTongue", [0.48, 0.48, 0.51], 0.12), // -30
+  frogGulp: takes("frogGulp", [0.33, 0.31], 0.2), // -34
+  frogCroak: takes("frogCroak", [0.46, 0.46, 0.47], 0.6), // -30
+  frogDazed: takes("frogDazed", [0.5, 0.44], 0.6), // -31
+  frogOuch: takes("frogOuch", [0.54, 0.33], 0.3), // -33
+  midgeCaught: takes("midgeCaught", [0.3, 0.45, 0.3], 0.05), // -38
+  midgesFly: takes("midgesFly", [0.22, 0.21], 0.5), // -37
+  nutClink: takes("nutClink", [0.81, 0.49, 0.38], 0.05), // -38
+  cattailsRise: takes("cattailsRise", [0.37, 0.31], 0.5), // -34
+  cattailGlow: takes("cattailGlow", [0.48, 0.41, 0.41], 0.08), // -34
+  stormStrike: takes("stormStrike", [0.86, 0.86, 0.73, 0.86], 0.3), // -26
+  stormFinale: takes("stormFinale", [1.08, 1.04], 1), // -23
+  clegZapped: takes("clegZapped", [0.31, 0.29, 0.32], 0.06), // -35
+  stormGust: takes("stormGust", [0.33, 0.38], 0.8), // -33
+  deathCattail: takes("deathCattail", [0.76, 0.33, 0.26], 0.05), // -36
+  deathMidge: takes("deathMidge", [0.17, 0.33, 0.21], 0.04), // -41
+  deathCleg: takes("deathCleg", [0.25, 0.25, 0.21], 0.05), // -37
+  caddisRoar: takes("caddisRoar", [0.83, 0.82], 1.6), // -25
+  caddisRage: takes("caddisRage", [0.85, 0.83], 1.6), // -25
+  caddisDeath: takes("caddisDeath", [0.87, 0.65], 2), // -27
+  caddisBurst: takes("caddisBurst", [0.82, 0.8], 0.5), // -27
+  caddisPeek: takes("caddisPeek", [0.3, 0.28], 0.5), // -36
+  caddisClack: takes("caddisClack", [0.28, 0.2, 0.29], 0.06), // -40
+  caddisOff: takes("caddisOff", [0.51, 0.51, 0.32], 0.06), // -36
+  caddisTwist: takes("caddisTwist", [0.24, 0.28], 0.3), // -36
+  caddisThread: takes("caddisThread", [0.17, 0.15], 0.1), // -40
+  caddisWind: takes("caddisWind", [0.37, 0.37], 0.3), // -32
+  caddisThrow: takes("caddisThrow", [0.27, 0.34], 0.08), // -36
+  caddisSkip: takes("caddisSkip", [0.48, 0.36, 0.38], 0.06), // -36
+  caddisTuck: takes("caddisTuck", [0.42, 0.39], 0.3), // -32
+  caddisRoll: takes("caddisRoll", [0.41, 0.43], 0.3), // -32
+  caddisKnock: takes("caddisKnock", [0.7, 0.57], 0.15), // -32
+  caddisDizzy: takes("caddisDizzy", [0.24, 0.23], 0.5), // -36
+  caddisNet: takes("caddisNet", [0.26, 0.31], 0.3), // -36
+  caddisDisc: takes("caddisDisc", [0.74, 0.37], 0.2), // -32
+  caddisMarble: takes("caddisMarble", [0.55, 0.76], 0.2), // -32
+  caddisBounce: takes("caddisBounce", [0.25, 0.28, 0.38], 0.06), // -36
+  caddisSticks: takes("caddisSticks", [0.46, 0.49], 0.3), // -32
+  caddisCoil: takes("caddisCoil", [0.4, 0.43], 0.3), // -32
+  caddisDart: takes("caddisDart", [0.5, 0.49], 0.15), // -32
+  caddisPant: takes("caddisPant", [0.23, 0.25], 0.5), // -36
+  caddisKick: takes("caddisKick", [0.57, 0.56], 0.1), // -32
+  caddisHat: takes("caddisHat", [0.26, 0.32], 0.3), // -36
+  caddisPlonk: takes("caddisPlonk", [0.74, 0.38], 0.3), // -32
+  caddisWhirl: takes("caddisWhirl", [0.39, 0.43], 0.3), // -32
+  giantMosquitoRoar: takes("giantMosquitoRoar", [0.83, 0.83], 2.1), // -25
+  giantMosquitoRage: takes("giantMosquitoRage", [0.82, 0.83], 1.6), // -25
+  giantMosquitoDeath: takes("giantMosquitoDeath", [0.74, 0.73], 2.2), // -26
+  giantMosquitoImage: takes("giantMosquitoImage", [0.3, 0.29], 1), // -34
+  giantMosquitoDescend: takes("giantMosquitoDescend", [0.41, 0.42], 1), // -31
+  giantMosquitoAim: takes("giantMosquitoAim", [0.27, 0.27], 0.2), // -35
+  giantMosquitoStab: takes("giantMosquitoStab", [0.62, 1.1], 0.12), // -31
+  giantMosquitoStitch: takes("giantMosquitoStitch", [0.84, 0.27], 0.06), // -38
+  giantMosquitoStuck: takes("giantMosquitoStuck", [0.51, 0.57], 0.5), // -30
+  giantMosquitoFree: takes("giantMosquitoFree", [0.32, 0.35], 0.3), // -34
+  giantMosquitoOpen: takes("giantMosquitoOpen", [0.42, 0.33], 0.3), // -33
+  giantMosquitoNeedles: takes("giantMosquitoNeedles", [0.41, 0.45], 0.2), // -31
+  giantMosquitoGlide: takes("giantMosquitoGlide", [0.3, 0.31], 0.5), // -34
+  giantMosquitoRaft: takes("giantMosquitoRaft", [0.48, 0.32], 0.15), // -35
+  giantMosquitoHatch: takes("giantMosquitoHatch", [0.36, 0.29], 0.2), // -35
+  giantMosquitoFly: takes("giantMosquitoFly", [0.25, 0.24], 0.15), // -36
+  giantMosquitoRaise: takes("giantMosquitoRaise", [0.33, 0.33], 0.4), // -33
+  giantMosquitoSlap: takes("giantMosquitoSlap", [0.97, 0.72], 0.06), // -33
+  giantMosquitoBreathe: takes("giantMosquitoBreathe", [0.35, 0.33], 0.4), // -33
+  giantMosquitoToneHigh: takes("giantMosquitoToneHigh", [0.35, 0.33], 0.15), // -33
+  giantMosquitoToneLow: takes("giantMosquitoToneLow", [0.38, 0.43], 0.15), // -32
+  giantMosquitoMist: takes("giantMosquitoMist", [0.37, 0.36], 1), // -32
+  giantMosquitoSwap: takes("giantMosquitoSwap", [0.3, 0.32], 0.3), // -35
+  giantMosquitoFound: takes("giantMosquitoFound", [0.65, 0.63], 0.5), // -29
+  giantMosquitoSip: takes("giantMosquitoSip", [0.38, 0.37], 0.4), // -32
+  giantMosquitoSpill: takes("giantMosquitoSpill", [1.32, 1.42], 0.8), // -28
+  giantMosquitoThread: takes("giantMosquitoThread", [0.38, 0.39], 0.5), // -32
+  giantMosquitoTired: takes("giantMosquitoTired", [0.29, 0.3], 0.8), // -34
   dragonflyRoar: takes("dragonflyRoar", [1.05, 1.07], 2.1), // -24
   dragonflyRage: takes("dragonflyRage", [0.93, 0.94], 1.6), // -24
   dragonflyDeath: takes("dragonflyDeath", [0.8, 0.77], 2.2), // -26

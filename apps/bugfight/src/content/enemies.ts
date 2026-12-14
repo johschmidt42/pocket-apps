@@ -8,17 +8,21 @@ import { PUFFBALL } from "./puffballs.ts";
 import { ROLL_BALL, ROLLER } from "./rollers.ts";
 import { BOTTLE, CHASER } from "./bottles.ts";
 import { KERNEL } from "./popcorn.ts";
+import { MIDGE, WATER_NUT } from "./frog.ts";
+import { CATTAIL, CLEG } from "./storm.ts";
 import { LAZY_FLY } from "./swatter.ts";
 import { DANCE_MIDGE, PEARL_BODY, POND_TILE } from "./pearl.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
 import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "./waspqueen.ts";
+import { EGG_RAFT, GIANT_MOSQUITO, HATCHLING, MOSQUITO_DOUBLE, WRIGGLER } from "./giantmosquito.ts";
 import { CENTIPEDE, CENTIPEDE_SEGMENT } from "./centipede.ts";
 import { EGG_CLUSTER, FRUIT_FLY, GREENBOTTLE, HOUSEFLY } from "./flies.ts";
 import { HARVESTMAN, HARVESTMAN_FOOT } from "./harvestman.ts";
 import { STRIDER, WHIRLIGIG } from "./swimmers.ts";
 import { DRAGONFLY } from "./dragonfly.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
+import { CADDIS, CADDIS_NET, CADDIS_PART, CADDIS_THING } from "./caddis.ts";
 
 /**
  * The kinds of enemies, in the order in which a wave creates them. The ids of the enemies follow this order: the nests
@@ -90,6 +94,10 @@ export const ENEMY_KINDS = [
   "pearl",
   "pondtile",
   "dancemidge",
+  "midge",
+  "waternut",
+  "cattail",
+  "cleg",
   "seedcracker",
   "bigseed",
   "giantcutter",
@@ -104,10 +112,19 @@ export const ENEMY_KINDS = [
   "flylord",
   "courtier",
   "pupa",
+  "caddis",
+  "caddispart",
+  "caddisthing",
+  "caddisnet",
   "waspqueen",
   "paperwall",
   "waspguard",
   "dragonfly",
+  "giantmosquito",
+  "mosquitodouble",
+  "eggraft",
+  "wriggler",
+  "hatchling",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2814,10 +2831,19 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   flylord: FLYLORD,
   courtier: COURTIER,
   pupa: PUPA,
+  caddis: CADDIS,
+  caddispart: CADDIS_PART,
+  caddisthing: CADDIS_THING,
+  caddisnet: CADDIS_NET,
   waspqueen: WASP_QUEEN,
   paperwall: PAPER_WALL,
   waspguard: WASP_GUARD,
   dragonfly: DRAGONFLY,
+  giantmosquito: GIANT_MOSQUITO,
+  mosquitodouble: MOSQUITO_DOUBLE,
+  eggraft: EGG_RAFT,
+  wriggler: WRIGGLER,
+  hatchling: HATCHLING,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,
@@ -2836,6 +2862,10 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   pearl: PEARL_BODY,
   pondtile: POND_TILE,
   dancemidge: DANCE_MIDGE,
+  midge: MIDGE,
+  waternut: WATER_NUT,
+  cattail: CATTAIL,
+  cleg: CLEG,
 };
 
 /** The size and the hit points of a kind of enemy. */

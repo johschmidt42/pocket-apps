@@ -99,6 +99,8 @@ export type LessonHint =
   | "bottles"
   | "swatter"
   | "popcorn"
+  | "frog"
+  | "storm"
   | "chain"
   | "pearl"
   | "nudge"

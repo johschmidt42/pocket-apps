@@ -28,11 +28,20 @@ import type { RollerGroup } from "./rollers.ts";
 import type { BottlesGroup } from "./bottles.ts";
 import type { PopcornGroup } from "./popcorn.ts";
 import type { PearlGroup } from "./pearl.ts";
+import type { FrogGroup } from "./frog.ts";
+import type { StormGroup } from "./storm.ts";
 import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { HARVESTMAN, type HarvestmanFootGroup, type HarvestmanGroup } from "./harvestman.ts";
 import { DRAGONFLY, type DragonflyGroup } from "./dragonfly.ts";
 import { FLYLORD, type CourtierGroup, type FlylordGroup, type PupaGroup } from "./flylord.ts";
+import {
+  CADDIS,
+  type CaddisGroup,
+  type CaddisNetGroup,
+  type CaddisPartGroup,
+  type CaddisThingGroup,
+} from "./caddis.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
   WASP_QUEEN,
@@ -40,6 +49,14 @@ import {
   type WaspGuardGroup,
   type WaspQueenGroup,
 } from "./waspqueen.ts";
+import {
+  GIANT_MOSQUITO,
+  type EggRaftGroup,
+  type GiantMosquitoGroup,
+  type HatchlingGroup,
+  type MosquitoDoubleGroup,
+  type WrigglerGroup,
+} from "./giantmosquito.ts";
 import {
   BULLET_ANT,
   GIANT_CUTTER,
@@ -168,12 +185,26 @@ export type Wave = {
   flylord?: FlylordGroup;
   courtiers?: CourtierGroup;
   pupae?: PupaGroup;
+  /** The Master Builder: a mini boss of chapter 4 (see `content/caddis.ts`), the columns of its house, its things, its nets. */
+  caddis?: CaddisGroup;
+  caddisParts?: CaddisPartGroup;
+  caddisThings?: CaddisThingGroup;
+  caddisNets?: CaddisNetGroup;
   /** The Emperor Dragonfly: a mini boss of chapter 4 (see `content/dragonfly.ts`). */
   dragonfly?: DragonflyGroup;
   /** The wasp queen: the boss of chapter 3 (see `content/waspqueen.ts`), her walls of paper and her guard. */
   waspQueen?: WaspQueenGroup;
   paperWalls?: PaperWallGroup;
   waspGuards?: WaspGuardGroup;
+  /**
+   * The giant mosquito: the boss of chapter 4 (see `content/giantmosquito.ts`), her doubles, her rafts of eggs, her larvae
+   * and the young mosquitoes.
+   */
+  giantMosquito?: GiantMosquitoGroup;
+  mosquitoDoubles?: MosquitoDoubleGroup;
+  eggRafts?: EggRaftGroup;
+  wrigglers?: WrigglerGroup;
+  hatchlings?: HatchlingGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -200,6 +231,10 @@ export type Wave = {
   popcorn?: PopcornGroup;
   /** The water pearl: only in its hazard level of chapter 4 (see `content/campaign.ts`). */
   pearl?: PearlGroup;
+  /** The pond frog that sees only what moves: only in its hazard level of chapter 4 (see `content/frog.ts`). */
+  frog?: FrogGroup;
+  /** The thunderstorm over the cattails: only in its hazard level of chapter 4 (see `content/storm.ts`). */
+  storm?: StormGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -268,6 +303,10 @@ export const GROUP_OF = {
   pearl: "pearl",
   pondtile: "pearl",
   dancemidge: "pearl",
+  midge: "frog",
+  waternut: "frog",
+  cattail: "storm",
+  cleg: "storm",
   seedcracker: "seedCracker",
   bigseed: "bigSeeds",
   giantcutter: "giantCutter",
@@ -282,10 +321,19 @@ export const GROUP_OF = {
   flylord: "flylord",
   courtier: "courtiers",
   pupa: "pupae",
+  caddis: "caddis",
+  caddispart: "caddisParts",
+  caddisthing: "caddisThings",
+  caddisnet: "caddisNets",
   waspqueen: "waspQueen",
   dragonfly: "dragonfly",
   paperwall: "paperWalls",
   waspguard: "waspGuards",
+  giantmosquito: "giantMosquito",
+  mosquitodouble: "mosquitoDoubles",
+  eggraft: "eggRafts",
+  wriggler: "wrigglers",
+  hatchling: "hatchlings",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -736,7 +784,9 @@ export const BOSS_CHOICES = [
   "stagbeetle",
   "flylord",
   "waspqueen",
+  "caddis",
   "dragonfly",
+  "giantmosquito",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -749,6 +799,7 @@ export const CHAPTER_BOSSES = [
   "antqueen",
   "stagbeetle",
   "waspqueen",
+  "giantmosquito",
 ] as const satisfies BossChoice[];
 export type ChapterBoss = (typeof CHAPTER_BOSSES)[number];
 
@@ -764,7 +815,9 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   stagbeetle: ["stagbeetle"],
   flylord: ["flylord"],
   waspqueen: ["waspqueen"],
+  caddis: ["caddis"],
   dragonfly: ["dragonfly"],
+  giantmosquito: ["giantmosquito"],
 };
 
 /** The wave of each boss fight. */
@@ -797,7 +850,22 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   flylord: { flylord: { top: 205 }, courtiers: { count: 0 }, pupae: { count: 0 } },
   // Her walls of paper come only when she builds them, and her guard only when she calls it.
   waspqueen: { waspQueen: { top: 205 }, paperWalls: { count: 0 }, waspGuards: { count: 0 } },
+  // The columns of its house come with it. Its things and its nets come only in the fight.
+  caddis: {
+    caddis: { top: 190 },
+    caddisParts: { count: CADDIS.house.columns },
+    caddisThings: { count: 0 },
+    caddisNets: { count: 0 },
+  },
   dragonfly: { dragonfly: { top: 205 } },
+  // Her rafts, her larvae and the young mosquitoes come only when she lays them, and her doubles only in her mirror.
+  giantmosquito: {
+    giantMosquito: { top: 205 },
+    mosquitoDoubles: { count: 0 },
+    eggRafts: { count: 0 },
+    wrigglers: { count: 0 },
+    hatchlings: { count: 0 },
+  },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -814,5 +882,7 @@ export const BOSS_INFO: {
   stagbeetle: STAG_BEETLE,
   flylord: FLYLORD,
   waspqueen: WASP_QUEEN,
+  caddis: CADDIS,
   dragonfly: DRAGONFLY,
+  giantmosquito: GIANT_MOSQUITO,
 };

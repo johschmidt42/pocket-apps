@@ -2181,6 +2181,41 @@ The fly swatter and the popcorn are the hazard levels of chapter 3. Their rules,
 
 **Files.** `content/swatter.ts`, `content/popcorn.ts` (numbers), `sim/swatter.ts`, `sim/popcorn.ts` (logic), `sim/bot-swatter.ts` (the bot in both), `models/lazyfly.ts`, `models/kernel.ts`, `render/swatter-painter.ts`, `render/swatter-view.ts`, `render/popcorn-painter.ts`, `render/popcorn-view.ts`, `render/popcorn-pieces.ts`, `render/chain-numbers.ts`, `render/picnic-effects.ts`. To play them in the free play: `?hazard=swatter&scene=picnic` and `?hazard=popcorn&scene=picnic`. The option takes each hazard in `HAZARDS` but the rain.
 
+### The two hazards of the pond (built on 2026-12-14)
+
+"Don't Move!" ("Nicht bewegen!", hazard `frog`, form `lilies`) and "The Thunderstorm" ("Das Gewitter", hazard `storm`, form `storm`) are two hazard levels for chapter 4. Each one has about 70 seconds and at most 100 grains.
+
+**Don't Move!** A giant pond frog comes up between the water lilies and looks for prey. The eye of a real frog sees only what moves.
+
+- **The rule:** while its eyes are open, Seven stands still and shoots. While they are closed, he flies. The frog counts the way of Seven: after 95 units it knows his place. The way fades by 80 units in each second. Thus a hand that trembles does no harm, and the mouse and the keyboard have the same rule.
+- **The signal:** the lids open slowly for half a second, with a sound. The player looks at Seven, not at the frog. Thus a ring around Seven shows the same: it closes in gold before a look, it fills with pink while the frog notices him, and it opens in pale blue when he can fly.
+- **The tongue:** a mark and a lane show its way for 0.6 seconds, for the second time in the same look for 0.44 seconds. While the tongue is out, the frog sees nothing: Seven can always leave the mark. A hit costs one spot. It never holds him.
+- **Why the player moves on purpose:** the tongue takes all midges on its lane. If Seven lured it, their pollen flies to him. With 5 midges at one time, the frog croaks and closes its eyes. A water caltrop in its mouth gives 5 grains, and the frog sees stars for 2.4 seconds.
+- **Why a player who stands still loses:** swarms of midges dance, draw together and fly through the place of Seven. The caltrops drift down, and no stone breaks them: a stone only pushes them back, with a "clink". The pollen on the water falls on the other side of the field.
+- **The curve:** one calm frog at the top (a lesson, its own meals keep away from Seven), then one at the left and one at the right with long and short looks, then one that blinks with half its lids (it still sees), then two frogs in turn, and both together at the end.
+
+**The Thunderstorm.** Cattails stand in the dark water. They are the lightning rods.
+
+- **The rule:** the cattails of a way light up one after the other. A pink band on the water shows the way between them. After about one second, the lightning jumps along the bands. It hurts Seven and the clegs (horseflies) on its way.
+- **The player changes the net:** some volleys break a cattail, and its head bursts into fluff. Then the lightning takes another way. A new band shows for at least 0.75 seconds. Thus no shot makes a surprise.
+- **Why the player takes a risk:** the clegs hunt Seven, but they turn slowly. He can lead them over a band. The first cleg of a lightning gives 2 grains, each next one gives 1 more, up to 5. A shot cleg gives 1.
+- **The curve:** single ways, a net, a ring that closes around Seven, a wave from side to side, two lightnings at the same time. At the end, a huge lightning starts in the middle and runs out over all cattails. Then the rain stops, and the fluff floats over the pond. Gusts bend the rain, push the clegs and let big drops fall.
+- **No flash.** Some people do not tolerate fast bright light. The lightning itself is bright, but the whole picture gets only a little lighter (2 %), in 0.07 seconds, and it fades for half a second. At least 0.5 seconds are between two lights. Never make this stronger. The power comes from the sound, a small shake and the fluff.
+
+**Balance** (fire power 5, with chili and the double barrel, resin and the long barrel, or pierce and the double barrel). The bot won all 24 games of the frog and all 36 games of the storm. It kept 4 to 7 spots, about 6 on average. It got 61 to 94 grains (frog) and 47 to 81 grains (storm). A player who does nothing loses after 28 seconds (frog) and 24 seconds (storm). With only the fire key, he loses after 30 and 24 seconds, with 4 and 11 grains. The bot sees each band after 0.24 seconds and makes no mistakes with the ring. A person is slower: the levels are harder for him than these numbers say.
+
+**First tries that failed:**
+
+- The light over the whole picture was four times as strong. It looked like a flash.
+- The clegs came only in small groups. The bot then lost no spot in half of its games.
+- The bands of the finale went away at the start of the lightning. Then nobody could see where it still comes. Now a band stays pink until the lightning gets there.
+
+**The work for the computer:** the sprites are in one sheet, the bands and the lightnings are two meshes. In 68 seconds of each level, one frame took longer than 28 ms (about 45 ms, window of 1600 x 960): the first cattails of the storm, if it is the first game after the page opened. The computer then prepares the colors of the figures. In the second game, this frame is gone. No enemy is there at this time.
+
+**Sounds:** each event has its own line in `audio/event-sounds.ts`, with an old sound that fits until the own sounds come.
+
+**Files.** `content/frog.ts`, `content/storm.ts` (numbers), `sim/frog.ts`, `sim/storm.ts` (logic), `sim/bot-weather.ts` (the bot in both), `models/pondfrog.ts`, `models/midge.ts`, `models/waternut.ts`, `models/cattail.ts`, `models/cleg.ts`, `render/frog-painter.ts`, `render/frog-view.ts`, `render/storm-painter.ts`, `render/storm-view.ts`, `render/pond-weather-effects.ts`. To play them in the free play: `?hazard=frog&scene=pond&form=lilies` and `?hazard=storm&scene=pond&form=storm`. The hint shows only in the campaign.
+
 ### The Lord of the Flies, the first mini boss of chapter 3 (2026-12-14)
 
 **The animal.** A fly tastes with its feet. It spits on its food to make it soft, then it sucks it up with a mouth like a
@@ -2369,6 +2404,131 @@ A player who does nothing dies after 27 s. Most hits on the bot come from the fa
 
 **Files.** `content/dragonfly.ts` (numbers), `sim/dragonfly.ts` (entrance, phases, hatching, skin), `sim/dragonfly-larva.ts`, `sim/dragonfly-hunt.ts`, `sim/dragonfly-body.ts`, `sim/bot-dragonfly.ts`, `models/dragonfly-larva.ts`, `models/dragonfly.ts`, `render/dragonfly-marks-view.ts`, `render/dragonfly-effects.ts`, `render/lily-pad-painter.ts`. To play it: `?boss=dragonfly&scene=pond&form=lilies`.
 
+### The giant mosquito, the boss of chapter 4 (2026-12-14)
+
+**The animal.** Only the female mosquito drinks blood: she needs it for her eggs. Her proboscis is a sheath with six fine needles, and she spits into the wound before she drinks. Her eggs swim as a raft on still water, and her larvae hang head down under the surface. Males and females tune the tones of their wings to each other: a real duet. All parts of the fight come from this.
+
+**The idea.** She is the vampire of the pond, and the still water is her stage. The player fights with her needle, her mirror image and her whine. She must feel different from the other end bosses: she does not rule (ant queen), she does not ram (stag beetle) and she does not fence (wasp queen). She is elegant, quiet and eerie.
+
+**The figure** (`models/giantmosquito.ts`). Seen from above: a slim, hunchbacked, black body with a silver lyre on the breast, six endless curved legs with white bands, feathered antennas, narrow wings with scales, and a long needle in its sheath. Her belly is transparent. It fills with red light when she has drunk. Real mosquitoes with this pattern are the tiger mosquito and its relatives.
+
+**Her arena** is the black water with the mirror image of the moon (the form "mirror" of the pond). `render/mosquito-mirror-view.ts` draws her mirror image on the water: it is a live picture of her figure, so it moves as she does.
+
+**Her entrance.** First nobody is there: only the moon comes with the ground. Then her mirror image glides through the moon, turns and waits in it. The player sees it before he sees her. Then she comes down out of the dark, unfolds her legs and cries out. The entrance takes 7.4 s, and 1.75 s in a new try.
+
+**Her attacks.** No attack comes two times in a row.
+
+| Attack  | Warning                                                                                                 | Danger                                                                                                                                                                     | The way out                                                                                                                                                                           |
+| ------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sting   | A mark follows Seven and stands still for the last 0.3 s. It shows for 1.15 s in phase 1, then shorter. | Her needle strikes there, 3 to 5 times in a rhythm. From phase 2 on, each stab throws a star of 6 to 9 drops of spit. Seven is always in the middle between two of them.   | Leave the mark. Or lure it onto a leaf of a water lily: the needle sticks in it for 2.9 s. This is her weak moment, it ends the rhythm, and there is no spit.                         |
+| Needles | Her sheath bends back and six fine pink lines show for 0.95 s (the next volleys 0.62 s).                | Six needles come from far apart to the place of Seven, 2 to 4 times.                                                                                                       | Leave the point where the lines meet.                                                                                                                                                 |
+| Rafts   | She glides across the field, low over the water.                                                        | Three rafts of eggs. After 2.9 s, four larvae jerk out of each one. They hang at the surface for 2 s. Then young mosquitoes fly up and sting along a line.                 | Shoot the rafts early, or the larvae while they hang. No stone reaches a larva that swims deep.                                                                                       |
+| Legs    | Her legs open as a fan of six lanes for 1.05 s (the next fans 0.66 s).                                  | The legs slap on the water, one after the other, 2 to 4 times.                                                                                                             | Stand between two lanes. Each next fan is turned by half a gap.                                                                                                                       |
+| Whine   | She folds her wings and breathes in for 0.85 s.                                                         | Each tone is a ring with a gap. A high tone is fast, pink, and its gap is narrow. A low one is slow, violet, and its gap is wide. Her mirror image sings each second tone. | Fly from gap to gap. Bright dots show the ends of the gap. The code checks that Seven can come from each gap to the next one in time. Nobody needs the sound.                         |
+| Mirror  | Mist rises, and there are four of her. They change places four times.                                   | Marks in a row on the height of Seven: all four stab together, two times. A double that dies bursts into nine midges.                                                      | Only the real one has a mirror image. Who finds her and shoots her (2.6 % of her hit points) makes her dizzy for 2.5 s: a weak moment. Up and down beside the row, the water is free. |
+| Drink   | She flies to the moon and puts her needle into it.                                                      | She drinks for 3.2 s and gets at most 3.5 % of her hit points back, never more than the start of the phase. At each of three sips, the moon swings as a low tone.          | Her full belly is a larger target and takes more damage. Enough hits on it: she spills all that she drank, and she is weak for 2.4 s.                                                 |
+| Seams   | Rows of marks over the whole field for 1.15 s.                                                          | She sews one row after the other, first down, then across.                                                                                                                 | The lanes between the rows are free. After it she is out of breath for 1.5 s.                                                                                                         |
+
+**The stolen spot.** A spot that her needle takes shines in her belly (at most three). When she spills, one of them comes back.
+
+**Her phases** (at 80, 60, 40 and 20 % of her hit points, each with her cry of rage and a change that one sees):
+
+1. The sting. She is slim and proud.
+2. The raft. Her belly is full of eggs.
+3. The whine. Her belly stays full, and the pond gets darker.
+4. The mirror. Mist lies on the water. It is always under Seven, the shots and the marks: it hides nothing that hurts. Her wings lost some scales.
+5. The thirst. The mist gets thin. Her wings are torn and a leg is broken. When she has drunk, her belly glows red.
+
+At the start of the phases 3 and 5, one drop (a spot, a shield or a rush) falls for Seven. All her pollen comes at her death.
+
+**Her death.** Her belly swells and bursts as a firework of bright red juice. She folds up and sinks into her own mirror image. Four rings run over the water, it gets quiet, and the moon is calm. Then the pollen falls. She has no blast of fire as the other bosses.
+
+**Rules that came out of the tests.**
+
+- A high tone overtakes a low one, and the two voices sing from two places. In the first version, two rings with different gaps came at the same time, and no way was free. Now each new gap is picked so that Seven can come there in time (`missOf()` in `sim/mosquito-song.ts`).
+- A ring that passed Seven gets thin. Else the next ones are hard to see in a long duet.
+- The marks of the seams close with a small ring. With the large ring of a stab, one did not see the free lanes.
+- The mirror image is strong only when it says something (entrance, whine, mirror). Else it is weaker than she is.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 5, 7 spots, chili seeds, times with the entrance and the first cry):
+
+| Barrel | Won    | Time         | Mean  | Spots left |
+| ------ | ------ | ------------ | ----- | ---------- |
+| single | 8 of 8 | 212 to 256 s | 231 s | 1 to 6     |
+| double | 8 of 8 | 151 to 187 s | 172 s | 3 to 6     |
+| long   | 8 of 8 | 153 to 180 s | 168 s | 3 to 5     |
+
+A player who does nothing dies after 25 to 30 s. The bot (`sim/bot-giantmosquito.ts`) looks only 0.48 s ahead and thinks again each 0.25 s. A bot that looks 0.84 s ahead and reacts after 0.1 s wins 8 of 8 and keeps 6 or 7 spots: thus each attack has a way out.
+
+**Her sounds** are stand-ins: sounds of other bosses. Her own music comes later.
+
+**Files.** `content/giantmosquito.ts` (numbers), `sim/giantmosquito.ts` (moves), `sim/mosquito-stabs.ts` (marks, leaves, seams), `sim/mosquito-song.ts` (rings), `sim/mosquito-mirror.ts` (dance), `sim/mosquito-brood.ts` (rafts, larvae, young mosquitoes, doubles), `sim/bot-giantmosquito.ts`, `models/giantmosquito.ts`, `models/eggraft.ts`, `models/wriggler.ts`, `models/hatchling.ts`, `render/mosquito-marks-view.ts`, `render/mosquito-mirror-view.ts`, `render/giantmosquito-effects.ts`. To play her: `?boss=giantmosquito&scene=pond&form=mirror`.
+
+### The Master Builder, the second mini boss of chapter 4 (2026-12-14)
+
+**The animal.** Larvae of caddisflies live in brooks. They build a case of pebbles, snail shells and sticks around their soft body, and they glue it with silk. Scientists gave them gold and glass, and they built with that too. Some kinds spin nets across the current. At the end the larva closes its case, sleeps as a pupa, and a small brown insect flies out. All parts of the fight come from this.
+
+**The idea.** You take a house apart, and it builds it up again with the things that you shot off. The larva is a grumpy craftsman, and Seven disturbs it at work. Its house has 24 pieces, and each piece has its own life. Only through a hole does a shot hurt its soft body.
+
+**The game with the pieces.**
+
+- A shot breaks a piece off. The piece falls into the water and drifts down with the brook. It hurts nobody.
+- The boss throws threads of silk and pulls loose pieces into its holes. A piece that it glued on again has 75 % of its life.
+- The player chooses: shoot into the hole now, or destroy the loose piece so that the hole stays open.
+- A hole that takes much damage, or stays open for 4 s, turns away: the house rolls its fullest row to Seven.
+- When a piece breaks, the glue of the pieces beside it tears. So the second hole in a row comes faster than the first one.
+
+**The figure.** The head is a figure (`models/caddis.ts`): sticks and a leaf on it, big angry eyes, six legs. The rest is painted one time on two sheets (`render/caddis-painter.ts`), and five instanced meshes draw it. The lost things are a button, a marble, blue glass, a bottle cap and a coin. The coin is dull silver: gold is for pollen.
+
+**Its entrance.** A heap of pretty stones lies in the brook. The head comes out, fits the last piece, and looks at its work. Then it sees Seven, pulls its head in, crawls to its line and cries out. Nothing hurts Seven or the boss before. A new try has a short entrance.
+
+**Its attacks.** No attack comes two times in a row.
+
+| Attack | Phase | Warning                                                                                           | Danger                                                                                       | The way out                                                                                                |
+| ------ | ----- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Skip   | 1, 2  | It lifts a flat stone for 0.8 s. Rings show each landing.                                         | 4 or 5 stones skip over the water. A stone hurts only where it lands.                        | Stay out of the rings. Between two rings, the stone flies over Seven.                                      |
+| Log    | 1, 2  | It pulls its head in for 1.05 s. A dark lane shows the next way.                                  | Its house rolls through the lane and back, 2 or 4 ways.                                      | Leave the lane. Then it is dizzy for 2.2 s, weak pieces fall off, and its holes take 1.5 times the damage. |
+| Net    | 2     | Its threads run for 0.95 s.                                                                       | No danger. The net stops the shots and the way of Seven. It builds behind the net.           | Cut a piece of the net with a few hits. The net never holds Seven: he slides along it, as at the edge.     |
+| Button | 2     | It lifts the button for 0.95 s. Dots show the loop.                                               | Two buttons fly as boomerangs, one on each side. A button that comes back closes a hole.     | Stay inside or outside of the loop. Enough fire breaks the button.                                         |
+| Sticks | 2     | It throws sticks. They need 0.95 s to their places. Dots show their columns: the gap has no dots. | The current takes the row down, faster and faster.                                           | Fly through the gap, or shoot a new one.                                                                   |
+| Marble | 2     | Dots show the whole way of the marble for 0.95 s.                                                 | It bounces off the edges five times.                                                         | Read the way, or break the marble.                                                                         |
+| Dart   | 3     | It coils up for 0.85 s. Dots show the wave.                                                       | It darts down past Seven, and back up.                                                       | Leave the wave. Then it pants for 1.7 s: its weak moment.                                                  |
+| Cap    | 3     | It crawls under a bottle cap for 0.7 s.                                                           | It throws stones out of it. Then it throws the cap as a boomerang.                           | 230 damage knock the cap off. Then the larva is dazed for 2 s.                                             |
+| Top    | 3     | It puts on a snail shell for 0.75 s.                                                              | It spins after Seven for 4.4 s. Gravel flies off it in two arms.                             | Fly away from it, between the arms. Then it is dizzy for 2.1 s.                                            |
+| Gravel | 3     | It turns its back to Seven for 0.75 s.                                                            | It kicks five fans of eight or nine stones. Each fan flies through the gaps of the last one. | Fly through a gap.                                                                                         |
+
+**Its phases** (at 70 % and 38 % of its hit points):
+
+1. The house: stones and the log.
+2. The builder: in its cry of rage, it builds a new house of lost things in all places. Now it knows all its tricks.
+3. Without a house: the case bursts with a big bang, and its pieces fly to the camera. What is left is a soft white larva, small, fast and very angry. Each shot counts, with 0.6 times the damage, and with 1.5 times in its weak moments. One drop (a spot, a shield or a rush) falls for Seven.
+
+In its weak moments, a touch of it does not hurt. So the player can go near and fire.
+
+**Its death.** It wraps itself in silk. The cocoon sleeps with closed eyes, shakes and bursts. A small plain caddisfly comes out, looks at Seven and flies off. The pollen falls.
+
+**Rules that came out of the tests.**
+
+- The stones got into a hole only in the middle of it. Now a piece is a smaller target (25) than the hole (29).
+- The flames of the chili stones hid the holes. The house does not burn and does not stick now (`isCoreProof()` in `sim/boss.ts`), and a chili stone has the full damage of a plain one, as on a boss.
+- It held its stone before its face. Now it holds it over its head: the player reads its face.
+- Only its weak moments flash bright. Without a house each shot hits, and it was white all the time.
+- Four darts one after the other took a third of the last phase. Now there are two, and the list has two turns of them.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 5, 7 spots, chili stones, with the entrance):
+
+| Barrel | Won    | Time        | Mean  | Spots left |
+| ------ | ------ | ----------- | ----- | ---------- |
+| single | 7 of 8 | 99 to 109 s | 104 s | 0 to 5     |
+| double | 8 of 8 | 69 to 86 s  | 79 s  | 4 to 6     |
+| long   | 8 of 8 | 76 to 84 s  | 79 s  | 2 to 5     |
+
+A player who does nothing dies after 38 to 45 s. A player who only fires and does not move dies after 58 to 97 s, in phase 2. Most hits on the bot come from the darts and the snail shell, and in phase 1 from the stones.
+
+**Its sounds and its music** are stand-ins of other enemies until its own sounds are ready.
+
+**Files.** `content/caddis.ts` (numbers), `sim/caddis.ts` (entrance, attacks, phases), `sim/caddis-house.ts` (places of the pieces), `sim/caddis-parts.ts` (its targets), `sim/caddis-things.ts`, `sim/caddis-nets.ts`, `sim/caddis-ways.ts` (the ways of its attacks as pure numbers), `sim/bot-caddis.ts`, `models/caddis.ts`, `render/caddis-painter.ts`, `render/caddis-view.ts`, `render/caddis-marks.ts`, `render/caddis-effects.ts`. To play it: `?boss=caddis&scene=pond&form=brook`.
+
 ### The water pearl, the third hazard of chapter 4 (built on 2026-12-14)
 
 A fat, shining drop of water bounces through the field. Seven is the paddle. The level is a tribute to the old games "Breakout" and "Arkanoid", as the popcorn is one to "Missile Command". Its place is the pond in the evening (form `dusk`).
@@ -2405,17 +2565,17 @@ A fat, shining drop of water bounces through the field. Seven is the paddle. The
 - The pearl starts with 430 units per second. Time and each touch make it faster, up to 560 in the first picture and 690 in the last one. With the widest angle, it moves 610 units to the side in a second. The keys move Seven 900: he can reach each pearl.
 - A wobbly ring and a dark shade show the place where it lands, up to 1.5 seconds before.
 
-**No fire and no resin on the plants.** The plants are wet. In the first try, chili stones set the whole carpet on fire, and the flames hid the pollen and the gifts.
+**No fire and no resin on the plants.** The plants are wet. In the first try, chili stones set the whole carpet on fire, and the flames hid the pollen and the gifts. A chili stone has the full damage of a plain one on them (`isCoreProof()` in `sim/boss.ts`).
 
 **Pollen:** 110 grains. 67 are in the plants (12 to 20 in each picture), and 43 are for pictures with no plant left (5, 7, 7, and 24 for the lily).
 
 **Balance** (fire power 5, 2026-12-14). The bot played 12 games with each gun and won all 36.
 
-| Gun of the bot                              | Pollen |
-| ------------------------------------------- | ------ |
-| Double barrel, chili step 1                 | 60 %   |
-| Long barrel, resin step 1                   | 61 %   |
-| Double barrel, pierce (the core `pierce`) 3 | 67 %   |
+| Gun of the bot               | Pollen |
+| ---------------------------- | ------ |
+| Double barrel, chili step 1  | 63 %   |
+| Long barrel, resin step 1    | 61 %   |
+| Double barrel, pierce step 3 | 67 %   |
 
 Three simple players show the limits (8 games with each gun):
 
@@ -2425,7 +2585,7 @@ Three simple players show the limits (8 games with each gun):
 
 **The look.** The pearl is the brightest thing in the dark water: it has its own light, and the light grows in a long row. It is pressed flat at each touch and springs back, but the shine on it stays at the top left. The flowers are white and pale blue, because pink is danger. Gold is only pollen: it also shines through the gaps of the closed lily.
 
-**The work for the computer.** `render/sprites.ts` draws flat pictures new in each frame and uses its meshes again. All pictures of the level are painted one time, in 11 ms. In a test of 45 seconds (2,704 frames), one frame was late: 31 ms, at the click on "Fight". In the level itself, no frame was late.
+**The work for the computer.** `render/sprites.ts` draws flat pictures new in each frame and uses its meshes again. All pictures of the level are painted one time, in 11 ms. In a test of 60 seconds (3,605 frames), one frame was late: 32 ms, at the click on "Fight". In the level itself, no frame was late.
 
 **Files.** `content/pearl.ts` (numbers and pictures), `sim/pearl.ts` (the level), `sim/pearl-physics.ts`, `sim/pearl-plants.ts`, `sim/dance-midges.ts`, `sim/bot-pearl.ts`, `models/waterpearl.ts`, `models/pondtile.ts`, `models/dancemidge.ts`, `render/pearl-view.ts`, `render/pearl-painter.ts`, `render/pearl-plant-painter.ts`, `render/pearl-effects.ts`, `render/sprites.ts`, `ui/pearl-sign.tsx` (the sign for the map). To play it: `?hazard=pearl&scene=pond&form=dusk&level=5&barrel=double&core=chili`, then "Free play" and "Fight". Its own sounds do not exist yet: other sounds that fit play for its events.
 

@@ -157,6 +157,56 @@ export type SimEvent =
   | { type: "wasp-queen-cell"; x: number; y: number; first: boolean }
   /** Her guard shoots or thrusts, here. */
   | { type: "wasp-queen-thrust"; x: number; y: number }
+  /** The giant mosquito: only her mirror image glides through the moon in the water. */
+  | { type: "giant-mosquito-image"; x: number; y: number }
+  /** She herself comes down out of the dark. */
+  | { type: "giant-mosquito-descend"; x: number; y: number }
+  /** The mark of her next stab shows here. */
+  | { type: "giant-mosquito-aim"; x: number; y: number }
+  /** Her needle strikes the water here. */
+  | { type: "giant-mosquito-stab"; x: number; y: number; kind: "stab" | "stitch" | "dance" }
+  /** Her needle sticks in a leaf of a water lily here. */
+  | { type: "giant-mosquito-stuck"; x: number; y: number }
+  /** Her needle comes free again. */
+  | { type: "giant-mosquito-free"; x: number; y: number }
+  /** Her sheath bends back: her six needles open. */
+  | { type: "giant-mosquito-open"; x: number; y: number }
+  /** Her six needles fly. */
+  | { type: "giant-mosquito-needles"; x: number; y: number }
+  /** She glides over the water to lay her rafts. */
+  | { type: "giant-mosquito-glide"; x: number; y: number }
+  /** A raft of eggs drops out of her here. */
+  | { type: "giant-mosquito-raft"; x: number; y: number }
+  /** The larvae jerk out of a raft here. */
+  | { type: "giant-mosquito-hatch"; x: number; y: number }
+  /** A young mosquito climbs out of its larva here. */
+  | { type: "giant-mosquito-fly"; x: number; y: number }
+  /** A young mosquito stings from here. */
+  | { type: "giant-mosquito-dart"; x: number; y: number }
+  /** Her legs open as a fan. */
+  | { type: "giant-mosquito-raise"; x: number; y: number }
+  /** One of her legs slaps on the water, from here to there. */
+  | { type: "giant-mosquito-slap"; x: number; y: number; toX: number; toY: number }
+  /** She breathes in: her song comes. */
+  | { type: "giant-mosquito-breathe"; x: number; y: number }
+  /** A tone of her whine. `echo`: her mirror image sings it. */
+  | { type: "giant-mosquito-tone"; x: number; y: number; pitch: "high" | "low"; echo: boolean }
+  /** The mist rises: she becomes four. */
+  | { type: "giant-mosquito-mist"; x: number; y: number }
+  /** The four change places. */
+  | { type: "giant-mosquito-swap"; x: number; y: number }
+  /** Seven found the real one: the doubles fade. */
+  | { type: "giant-mosquito-found"; x: number; y: number }
+  /** She flies to the moon in the water to drink. */
+  | { type: "giant-mosquito-drink"; x: number; y: number }
+  /** She takes a sip: the moon swings. */
+  | { type: "giant-mosquito-sip"; x: number; y: number }
+  /** She spills all that she drank. */
+  | { type: "giant-mosquito-spill"; x: number; y: number }
+  /** The rows of her seams show: she starts here. */
+  | { type: "giant-mosquito-thread"; x: number; y: number }
+  /** She is out of breath after her seams. */
+  | { type: "giant-mosquito-tired"; x: number; y: number }
   /** A segment of the giant centipede sheds its spines. */
   | { type: "centipede-spine"; x: number; y: number }
   /** The last segment of the giant centipede breaks off here. */
@@ -229,6 +279,46 @@ export type SimEvent =
   | { type: "flylord-knock"; x: number; y: number }
   /** A pupa of him hatches here. */
   | { type: "flylord-hatch"; x: number; y: number }
+  /** The head of the Master Builder comes out of its house, in its entrance. */
+  | { type: "caddis-peek"; x: number; y: number }
+  /** It puts a piece on its house here. */
+  | { type: "caddis-clack"; x: number; y: number }
+  /** A shot breaks a piece off its house here. */
+  | { type: "caddis-off"; x: number; y: number }
+  /** It turns another row of its house to Seven. */
+  | { type: "caddis-twist"; x: number; y: number }
+  /** A thread of silk pulls a piece out of the water here. */
+  | { type: "caddis-thread"; x: number; y: number }
+  /** It throws a skipping stone. */
+  | { type: "caddis-throw"; x: number; y: number }
+  /** A skipping stone lands on the water here. */
+  | { type: "caddis-skip"; x: number; y: number }
+  /** It rolls off as a log. */
+  | { type: "caddis-roll"; x: number; y: number }
+  /** Its house knocks against the edge of the field. */
+  | { type: "caddis-knock"; x: number; y: number }
+  /** It spins a net across the field. */
+  | { type: "caddis-net"; x: number; y: number }
+  /** It throws its button, or its bottle cap: it comes back. */
+  | { type: "caddis-disc"; x: number; y: number }
+  /** It flicks its marble. */
+  | { type: "caddis-marble"; x: number; y: number }
+  /** The marble bounces off an edge of the field. */
+  | { type: "caddis-bounce"; x: number; y: number }
+  /** It lays a row of sticks across the brook. */
+  | { type: "caddis-sticks"; x: number; y: number }
+  /** Its house bursts (phase 3). */
+  | { type: "caddis-burst"; x: number; y: number }
+  /** Without its house, it darts off. */
+  | { type: "caddis-dart"; x: number; y: number }
+  /** It kicks up a fan of gravel. */
+  | { type: "caddis-kick"; x: number; y: number }
+  /** It puts on a bottle cap or a snail shell. */
+  | { type: "caddis-hat"; x: number; y: number }
+  /** The fire knocks its bottle cap off. */
+  | { type: "caddis-plonk"; x: number; y: number }
+  /** It spins off as a top. */
+  | { type: "caddis-whirl"; x: number; y: number }
   /** The larva of the Emperor Dragonfly dives. */
   | { type: "dragonfly-dive"; x: number; y: number }
   /** A bubble comes up over it. */
@@ -509,7 +599,39 @@ export type SimEvent =
   /** The current comes: it brings the plants of a picture, or takes the rest of them away. */
   | { type: "pond-current"; x: number; y: number; away: boolean }
   /** The great water lily opens. */
-  | { type: "lily-open"; x: number; y: number };
+  | { type: "lily-open"; x: number; y: number }
+  /** The frog of the pond comes up on its lily pad, and it dives again. */
+  | { type: "frog-come"; x: number; y: number }
+  | { type: "frog-dive"; x: number; y: number }
+  /** The frog opens its eyes: it looks now. It closes them again. */
+  | { type: "frog-open"; x: number; y: number }
+  | { type: "frog-close"; x: number; y: number }
+  /** The frog saw something: its tongue aims at this place. `lured`: at Seven, not at midges that it took by itself. */
+  | { type: "frog-spot"; x: number; y: number; lured: boolean }
+  /** The tongue shoots out of its mouth, and it comes back with `count` midges. */
+  | { type: "frog-tongue"; x: number; y: number }
+  | { type: "frog-gulp"; x: number; y: number; count: number }
+  /** The frog had enough: it croaks. A water caltrop in its mouth: it sees stars. */
+  | { type: "frog-croak"; x: number; y: number }
+  | { type: "frog-dazed"; x: number; y: number }
+  /** The tongue took the water caltrop `id`. */
+  | { type: "frog-ouch"; id: number; x: number; y: number }
+  /** The tongue caught a midge: its number on this tongue. `lured`: Seven led the tongue there. */
+  | { type: "midge-caught"; id: number; x: number; y: number; count: number; lured: boolean }
+  /** A swarm of midges comes into the field. */
+  | { type: "midges-fly"; x: number; y: number }
+  /** A stone clinks on a water caltrop. */
+  | { type: "nut-clink"; id: number; x: number; y: number }
+  /** A group of cattails rises out of the pond. */
+  | { type: "cattails-rise"; x: number; y: number }
+  /** The next cattail on the way of a lightning begins to glow: its number on the way, from 1. */
+  | { type: "cattail-glow"; x: number; y: number; number: number }
+  /** A lightning jumps along `count` cattails. `finale`: the last one, from the middle out over all of them. */
+  | { type: "storm-strike"; x: number; y: number; count: number; finale: boolean }
+  /** A lightning (the number `strike`) took a cleg: `count` is the number of this cleg on it. */
+  | { type: "cleg-zapped"; id: number; x: number; y: number; strike: number; count: number }
+  /** A gust blows over the pond, to the right (1) or to the left (-1). */
+  | { type: "storm-gust"; side: 1 | -1 };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special
