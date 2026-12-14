@@ -64,7 +64,7 @@ export const DEATHWATCH = {
   /** Its body in the flight and on the clock, and its head when it looks out of the barrel. */
   radius: 66,
   headRadius: 58,
-  hitPoints: 12800,
+  hitPoints: 12200,
   entrySeconds: ARRIVAL.seconds,
   /**
    * Its entrance: the barrel comes with the ground. Nothing moves. Then it knocks three times from the inside, its eyes
@@ -127,7 +127,7 @@ export const DEATHWATCH = {
     looks: 2,
   },
   /** Its fan of splinters: one for each of its looks in an attack, so many splinters, `apart` from each other. */
-  fan: { splinters: [5, 7], apart: 0.25, speed: 320, radius: 12 },
+  fan: { splinters: [5, 7], apart: 0.23, speed: 360, radius: 12 },
   /**
    * Its feelers listen at the bung for `seconds`. `knocks` hits at one place of the barrel call it. In love, it stays out for
    * `loveSeconds` and spits nothing.
@@ -174,7 +174,7 @@ export const DEATHWATCH = {
     /** The first hour of the hands. */
     start: { long: 1, short: 9 },
     /** It kicks a fan of splinters out of the wood each so many beats. */
-    kick: { every: 3, splinters: 5, apart: 0.36, speed: 280, radius: 12 },
+    kick: { every: 3, splinters: 5, apart: 0.3, speed: 320, radius: 12 },
     rounds: [
       { runs: [8], strikes: 3 },
       { runs: [5, -4, 2], strikes: 4 },
@@ -185,7 +185,7 @@ export const DEATHWATCH = {
      * the width `gap`. From strike to strike, the gaps move on by `shift` hours. After the last one it waits for
      * `afterSeconds`.
      */
-    strikeSeconds: 0.92,
+    strikeSeconds: 0.82,
     afterSeconds: 1,
     ring: { speed: 350, start: 60, end: 960, half: 17, gaps: 3, gap: 165, shift: 1, openPart: 0.7 },
   },
@@ -243,7 +243,7 @@ export const DEATHWATCH = {
    */
   ride: {
     boardSeconds: 0.6,
-    sits: 62,
+    sits: 108,
     swings: 2,
     everySeconds: 0.3,
     splinters: 3,
@@ -272,7 +272,7 @@ export const DEATHWATCH = {
   phases: {
     1: { from: 1, attacks: ["knock", "cork", "listen"], pauseSeconds: 0.45 },
     2: { from: 0.72, attacks: [], pauseSeconds: 0 },
-    3: { from: 0.42, attacks: ["ram", "ride", "chime"], pauseSeconds: 0.5 },
+    3: { from: 0.42, attacks: ["ram", "ride", "chime"], pauseSeconds: 0.35 },
   } satisfies Record<MiniBossPhase, DeathwatchPhase>,
   /** At its death, this many clumps of pollen. */
   lootClumps: 14,

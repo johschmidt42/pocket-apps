@@ -284,7 +284,8 @@ describe("its flight", () => {
     runUntil(state, isIn(now, "riding"));
     runFor(state, 0.5);
     const disc = discOf(state)!;
-    expect(Math.abs(boss.x - disc.x)).toBeLessThan(40);
+    const far = Math.hypot(boss.x - disc.x, boss.y - disc.y);
+    expect(Math.abs(far - BOSS.ride.sits)).toBeLessThan(15);
     const events = runUntil(state, isIn(now, "dizzy"));
     expect(countOf(events, "deathwatch-spit")).toBeGreaterThan(6);
     expect(isDeathwatchOpen(boss)).toBe(true);

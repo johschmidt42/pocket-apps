@@ -2849,13 +2849,13 @@ A player who does nothing dies after 38 to 45 s. A player who only fires and doe
 - A hit through a hole hurts more than a hit on a stave, and it breaks the next stave behind the hole. Thus the barrel falls apart where the player shoots.
 - All marks are things of the world: cracks, nails, the trembling hands, the groove of the chain.
 
-**Balance** (the bot, 8 games each, 2026-12-14, fire power 6, 12 800 hit points, pierce core and chili stones of step 3, 7 spots):
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 6, 12 200 hit points, pierce core and chili stones of step 3, 7 spots):
 
 | Barrel | Won    | Time         | Mean  | Spots left |
 | ------ | ------ | ------------ | ----- | ---------- |
-| single | 8 of 8 | 150 to 164 s | 159 s | 2 to 5     |
-| double | 8 of 8 | 82 to 94 s   | 88 s  | 4 to 7     |
-| long   | 8 of 8 | 78 to 91 s   | 83 s  | 3 to 7     |
+| single | 7 of 8 | 139 to 161 s | 152 s | 0 to 5     |
+| double | 8 of 8 | 78 to 97 s   | 84 s  | 3 to 6     |
+| long   | 8 of 8 | 79 to 85 s   | 82 s  | 3 to 6     |
 
 A player who does nothing dies after 31 seconds. A player who only fires and does not move dies after 33 to 40 seconds.
 

@@ -670,11 +670,13 @@ function ride(state: GameState, boss: Deathwatch, events: SimEvent[]): void {
   const disc = discOf(state);
   if (boss.state === "boarding") {
     const left = Math.max(ticksOf(boardSeconds) - boss.stateTicks, 0);
-    // It flies to the place where the disc will be.
+    // It flies to the place where the disc will be, and sits on it from the side of the chain.
     if (disc !== undefined) {
+      const { x, y } = BOSS.pendulum;
       const at = discAhead(disc, left);
-      boss.toX = at.x;
-      boss.toY = at.y + BOSS.ride.sits;
+      const part = BOSS.ride.sits / Math.max(Math.hypot(x - at.x, y - at.y), 1);
+      boss.toX = at.x + (x - at.x) * part;
+      boss.toY = at.y + (y - at.y) * part;
     }
     if (moveOnWay(boss, boardSeconds) >= 1) setState(boss, "riding");
     return;
