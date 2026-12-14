@@ -212,6 +212,8 @@ export type FigureInput = {
   /** Only the Lord of the Flies: how near he is to a choke in his meal, from 0 to 1 (green cheeks). Without it, 0. */
   sick?: number;
   tilt?: number;
+  /** Only the Emperor Dragonfly as a larva: the length of the arm of its mask, in field units. Without it, 0. */
+  arm?: number;
   /** Only the big caterpillar: a hit that bounced off makes it shine a little, from 1 to 0. Without it, 0. */
   blocked?: number;
   /** Only the frog of the pond: how far its mouth is open, from 0 to 1. Without it, the motion decides. */

@@ -63,6 +63,10 @@ const SAP_SHINE = "#ffd9a8";
 const CREAM_BODY = "#fff3dd";
 const CREAM_SHADE = "#e0c8a2";
 
+/** The colors of the water out of the tail of the dragonfly larva, and the dark edge of a petal in its wind. */
+const JET_BODY = "#b9f1ee";
+const PETAL_EDGE = "#8c0f4b";
+
 /** The dark root of a spine of the giant centipede. The rest of it is as pink as the shots of the enemies. */
 const SPINE_ROOT = "#6b1030";
 
@@ -81,7 +85,7 @@ const RAIN_LOOK_SIZE = 1.25;
 /**
  * One picture of a drop: the glowing ball of a shot, the teardrop of a raindrop, the teardrop of honey, the grain of the
  * seed cracker, the drop of sap of the stag beetle, the spine of the giant centipede, the shining splinter of a
- * cuckoo wasp and the cream of the Lord of the Flies. A drop shows one of them.
+ * cuckoo wasp, the cream of the Lord of the Flies, and the water and the petals of the Emperor Dragonfly. A drop shows one of them.
  */
 type DropPicture = {
   group: Group;
@@ -94,6 +98,8 @@ type DropPicture = {
   spine: Group;
   shard: Group;
   cream: Group;
+  jet: Group;
+  petal: Group;
 };
 
 export function createDropsView(): DropsView {
@@ -141,6 +147,8 @@ export function createDropsView(): DropsView {
   const creamBody = new MeshBasicMaterial({ color: CREAM_BODY });
   const creamShade = new MeshBasicMaterial({ color: CREAM_SHADE });
   const spineRoot = new MeshBasicMaterial({ color: SPINE_ROOT });
+  const jetBody = new MeshBasicMaterial({ color: JET_BODY });
+  const petalEdge = new MeshBasicMaterial({ color: PETAL_EDGE });
   const shardMetal = new MeshBasicMaterial({ color: new Color(SHARD_METAL) });
   /** One picture per drop. The list grows when the sim has more drops. */
   const pictures: DropPicture[] = [];
@@ -357,6 +365,51 @@ export function createDropsView(): DropsView {
     return drop;
   };
 
+  /** A drop of the jet of the dragonfly larva: hard, light water with a tail, in a thick pink rim and a pink glow. */
+  const createJet = (): Group => {
+    const jet = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.setScalar(2.9);
+    halo.position.z = -3;
+    const outline = new Group();
+    const rimTip = new Mesh(tip, pink);
+    rimTip.position.set(0, TIP.middle, 0);
+    outline.add(new Mesh(ball, pink), rimTip);
+    outline.scale.setScalar(1.28);
+    outline.position.set(0, -0.06, -2);
+    const body = new Mesh(ball, jetBody);
+    body.scale.setScalar(0.92);
+    const point = new Mesh(tip, jetBody);
+    point.scale.setScalar(0.9);
+    point.position.set(0, TIP.middle * 0.95, 0);
+    const gleam = new Mesh(ball, shine);
+    gleam.scale.set(0.26, 0.4, 0.1);
+    gleam.position.set(-0.3, 0.1, 1.2);
+    jet.add(halo, outline, body, point, gleam);
+    return jet;
+  };
+
+  /**
+   * A petal in the wind of the dragonfly: a hot pink petal of a water lily with a light heart. It turns in the wind
+   * (`update` sets its turn).
+   */
+  const createPetal = (): Group => {
+    const petal = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.setScalar(2.7);
+    halo.position.z = -3;
+    const edge = new Mesh(ball, petalEdge);
+    edge.scale.set(0.98, 1.72, 0.5);
+    edge.position.z = -1;
+    const body = new Mesh(ball, pink);
+    body.scale.set(0.8, 1.5, 0.5);
+    const heart = new Mesh(ball, white);
+    heart.scale.set(0.3, 0.85, 0.2);
+    heart.position.set(0, -0.25, 1);
+    petal.add(halo, edge, body, heart);
+    return petal;
+  };
+
   const create = (): DropPicture => {
     const group = new Group();
     const shot = createShot();
@@ -368,9 +421,11 @@ export function createDropsView(): DropsView {
     const spine = createSpine();
     const shard = createShard();
     const cream = createCream();
-    group.add(shot, rain, honey, grain, leaf, sap, spine, shard, cream);
+    const jet = createJet();
+    const petal = createPetal();
+    group.add(shot, rain, honey, grain, leaf, sap, spine, shard, cream, jet, petal);
     object.add(group);
-    return { group, shot, rain, honey, grain, leaf, sap, spine, shard, cream };
+    return { group, shot, rain, honey, grain, leaf, sap, spine, shard, cream, jet, petal };
   };
 
   return {
@@ -395,6 +450,11 @@ export function createDropsView(): DropsView {
         picture.spine.visible = drop.look === "spine";
         picture.shard.visible = drop.look === "shard";
         picture.cream.visible = drop.look === "cream";
+        picture.jet.visible = drop.look === "jet";
+        picture.petal.visible = drop.look === "petal";
+        // A petal rocks to and fro as it falls: its turn comes from its height, so it needs no time.
+        if (drop.look === "petal")
+          picture.petal.rotation.z = 0.9 * Math.sin(at.y * 0.021 + drop.speedY);
       });
     },
     dispose() {
@@ -424,6 +484,8 @@ export function createDropsView(): DropsView {
         sapShine,
         spineRoot,
         shardMetal,
+        jetBody,
+        petalEdge,
         creamBody,
         creamShade,
       ])

@@ -32,6 +32,7 @@ import type { StormGroup } from "./storm.ts";
 import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { HARVESTMAN, type HarvestmanFootGroup, type HarvestmanGroup } from "./harvestman.ts";
+import { DRAGONFLY, type DragonflyGroup } from "./dragonfly.ts";
 import { FLYLORD, type CourtierGroup, type FlylordGroup, type PupaGroup } from "./flylord.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
@@ -168,6 +169,8 @@ export type Wave = {
   flylord?: FlylordGroup;
   courtiers?: CourtierGroup;
   pupae?: PupaGroup;
+  /** The Emperor Dragonfly: a mini boss of chapter 4 (see `content/dragonfly.ts`). */
+  dragonfly?: DragonflyGroup;
   /** The wasp queen: the boss of chapter 3 (see `content/waspqueen.ts`), her walls of paper and her guard. */
   waspQueen?: WaspQueenGroup;
   paperWalls?: PaperWallGroup;
@@ -284,6 +287,7 @@ export const GROUP_OF = {
   courtier: "courtiers",
   pupa: "pupae",
   waspqueen: "waspQueen",
+  dragonfly: "dragonfly",
   paperwall: "paperWalls",
   waspguard: "waspGuards",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
@@ -736,6 +740,7 @@ export const BOSS_CHOICES = [
   "stagbeetle",
   "flylord",
   "waspqueen",
+  "dragonfly",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -763,6 +768,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   stagbeetle: ["stagbeetle"],
   flylord: ["flylord"],
   waspqueen: ["waspqueen"],
+  dragonfly: ["dragonfly"],
 };
 
 /** The wave of each boss fight. */
@@ -795,6 +801,7 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   flylord: { flylord: { top: 205 }, courtiers: { count: 0 }, pupae: { count: 0 } },
   // Her walls of paper come only when she builds them, and her guard only when she calls it.
   waspqueen: { waspQueen: { top: 205 }, paperWalls: { count: 0 }, waspGuards: { count: 0 } },
+  dragonfly: { dragonfly: { top: 205 } },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -811,4 +818,5 @@ export const BOSS_INFO: {
   stagbeetle: STAG_BEETLE,
   flylord: FLYLORD,
   waspqueen: WASP_QUEEN,
+  dragonfly: DRAGONFLY,
 };

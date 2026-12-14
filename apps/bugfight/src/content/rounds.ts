@@ -347,6 +347,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     waspQueen: wave.waspQueen,
     paperWalls: wave.paperWalls,
     waspGuards: wave.waspGuards,
+    dragonfly: wave.dragonfly,
     // The aphids come only in a lesson: the amount does not change them.
     aphids: wave.aphids,
     // The rain comes only in its level: the amount does not change it.

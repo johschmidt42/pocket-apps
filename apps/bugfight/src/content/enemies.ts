@@ -18,6 +18,7 @@ import { CENTIPEDE, CENTIPEDE_SEGMENT } from "./centipede.ts";
 import { EGG_CLUSTER, FRUIT_FLY, GREENBOTTLE, HOUSEFLY } from "./flies.ts";
 import { HARVESTMAN, HARVESTMAN_FOOT } from "./harvestman.ts";
 import { STRIDER, WHIRLIGIG } from "./swimmers.ts";
+import { DRAGONFLY } from "./dragonfly.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
 
 /**
@@ -108,6 +109,7 @@ export const ENEMY_KINDS = [
   "waspqueen",
   "paperwall",
   "waspguard",
+  "dragonfly",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2817,6 +2819,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   waspqueen: WASP_QUEEN,
   paperwall: PAPER_WALL,
   waspguard: WASP_GUARD,
+  dragonfly: DRAGONFLY,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,
