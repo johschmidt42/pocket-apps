@@ -22,15 +22,19 @@ import type { Talisman } from "../content/talismans.ts";
 import { NO_UPGRADES, type Upgrades } from "../content/upgrades.ts";
 import type { PuffSize } from "../content/puffballs.ts";
 import type { CellPattern } from "../content/waspqueen.ts";
+import type { Pitch } from "../content/giantmosquito.ts";
+import type { CaddisAttack, CaddisLook } from "../content/caddis.ts";
 import type { RollSize } from "../content/rollers.ts";
 import type { SwarmAttack, SwarmShape } from "../content/flies.ts";
 import type { BottleThing } from "../content/bottles.ts";
 import type { Course } from "./bottle-course.ts";
 import type { Swat } from "../content/swatter.ts";
 import type { KernelSize } from "../content/popcorn.ts";
+import type { FrogVisit } from "../content/frog.ts";
+import type { StormStrike } from "../content/storm.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
-import type { Countdown, Point, RowAttack } from "./enemy-helpers.ts";
+import type { Circle, Countdown, Point, RowAttack } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
 import type { Turn } from "./roll-turn.ts";
 import { FIELD } from "./field.ts";
@@ -1521,6 +1525,203 @@ export type WaspGuard = EnemyBase & {
 };
 
 /**
+ * One mark of the needle of the giant mosquito on the water (`sim/mosquito-stabs.ts`). It strikes `at` ticks after it came,
+ * and hurts for a moment. `kind`: a "stab" of her alone can stick in a leaf. A "stitch" of her seams and the stabs of the
+ * "dance" in the mist tear the leaf. `slot`: the place of the dancer that strikes here (0 for the others).
+ */
+export type NeedleMark = {
+  x: number;
+  y: number;
+  ticks: number;
+  at: number;
+  kind: "stab" | "stitch" | "dance";
+  slot: number;
+};
+
+/** A ring of her whine (`sim/mosquito-song.ts`). `gap`: the angle of the middle of its gap. */
+export type SongRing = {
+  x: number;
+  y: number;
+  radius: number;
+  pitch: Pitch;
+  gap: number;
+  /** The point at the height `gapY` to which its gap looks. */
+  gapX: number;
+  /** True if her mirror image sang it. */
+  echo: boolean;
+};
+
+/**
+ * A leaf of a water lily that drifts through her arena. `sinkTicks`: 0, or the ticks since it began to sink. `hole`: the
+ * place of the hole of her needle, from its middle, or null.
+ */
+export type LilyPad = {
+  id: number;
+  x: number;
+  y: number;
+  speedX: number;
+  ticks: number;
+  sinkTicks: number;
+  hole: { x: number; y: number } | null;
+};
+
+/** The place of a dancer in the mirror: one of four in a row. It flies from `from` to `slot` in an arc to `bow`. */
+export type MirrorPlace = { slot: number; from: number; bow: 1 | -1 };
+
+/**
+ * The giant mosquito: the boss of chapter 4. See `GIANT_MOSQUITO` in `content/giantmosquito.ts` and `sim/giantmosquito.ts`.
+ */
+export type GiantMosquito = EnemyBase &
+  BossParts<PhaseNumber> &
+  FloorWay & {
+    kind: "giantmosquito";
+    /**
+     * - "waiting": over the field, before her start.
+     * - "entering": she is not there. Only her mirror image glides through the moon and waits in it. Nothing hurts her.
+     * - "descending": she comes down out of the dark and unfolds her legs. Nothing hurts her.
+     * - "roaring": she cries out. Nothing hurts her.
+     * - "raging": her cry of rage at the start of each next phase. Nothing hurts her.
+     * - "hovering": she floats over Seven and waits for her next attack.
+     * - "aiming": the mark of her next stab shows. She hovers over it.
+     * - "striking": she plunges, and her needle is in the water.
+     * - "stuck": her needle sticks in a leaf of a water lily: a weak moment.
+     * - "returning": she flies back to her line.
+     * - "opening": her sheath bends back, and her six needles open.
+     * - "shooting": her needles flew.
+     * - "gathering": she flies to the side from which she glides over the water.
+     * - "gliding": she glides over the water and lays her rafts.
+     * - "raising": her legs open as a fan.
+     * - "slapping": her legs slap on the water, one after the other.
+     * - "breathing": she breathes in (and flies to her side, in a duet).
+     * - "singing": a tone after the other comes out of her wings.
+     * - "misting": the mist rises. Nothing hurts her while she becomes four.
+     * - "dancing": she and her doubles change places.
+     * - "posing": the marks of all four show.
+     * - "thrusting": all four stab at the same time.
+     * - "dizzy": Seven found the real one: a weak moment.
+     * - "sinking": she flies to the moon in the water.
+     * - "drinking": she drinks its light. Her belly fills.
+     * - "spilling": she lost all that she drank: a weak moment.
+     * - "threading": the rows of her seams show, and she flies to their start.
+     * - "sewing": she sews one row after the other.
+     * - "panting": she is out of breath after her seams: a weak moment.
+     */
+    state:
+      | "waiting"
+      | "entering"
+      | "descending"
+      | "roaring"
+      | "raging"
+      | "hovering"
+      | "aiming"
+      | "striking"
+      | "stuck"
+      | "returning"
+      | "opening"
+      | "shooting"
+      | "gathering"
+      | "gliding"
+      | "raising"
+      | "slapping"
+      | "breathing"
+      | "singing"
+      | "misting"
+      | "dancing"
+      | "posing"
+      | "thrusting"
+      | "dizzy"
+      | "sinking"
+      | "drinking"
+      | "spilling"
+      | "threading"
+      | "sewing"
+      | "panting";
+    /** The ticks to her next attack, and the number of her attacks in this phase: her next attack follows it. */
+    attackTicks: number;
+    attacks: number;
+    /** The stabs, the volleys, the rafts, the fans, the tones or the patterns of this attack that came so far. */
+    fired: number;
+    /** The direction of her head and of her needle (a unit vector). */
+    aimX: number;
+    aimY: number;
+    /** The time of her sway: it runs only while she hovers. */
+    swayTicks: number;
+    /** The marks of her needle on the water. */
+    marks: NeedleMark[];
+    /** The leaves of the water lilies, the ticks until the next one comes, and the number of leaves so far. */
+    pads: LilyPad[];
+    padTicks: number;
+    padCount: number;
+    /** The point to which her needles fly, or the side from which she glides or sings (its sign). */
+    markX: number;
+    markY: number;
+    /** The rings of her whine, the ticks to the next tone, and the point to which the last gap looks. */
+    rings: SongRing[];
+    toneTicks: number;
+    gapX: number;
+    /** The height of her line. */
+    homeY: number;
+    /** Her place in the row of the mirror, and the damage that she took since the dance began. */
+    place: MirrorPlace;
+    found: number;
+    /** The light of the moon in her belly, from 0 to 1. */
+    belly: number;
+    /** The hit points that she got back in this drink. */
+    healed: number;
+    /** The hits on her full belly: at a limit, she spills all. */
+    spill: number;
+    /** The spots that her needle stole from Seven. */
+    stolen: number;
+  };
+
+/** One of her doubles. See `MOSQUITO_DOUBLE` and `sim/mosquito-brood.ts`. */
+export type MosquitoDouble = EnemyBase & {
+  kind: "mosquitodouble";
+  /** - "fading": the mist takes it away: it is gone in a moment, and it hurts nobody. The others are as for her. */
+  state: "waiting" | "dancing" | "posing" | "thrusting" | "fading";
+  place: MirrorPlace;
+  aimX: number;
+  aimY: number;
+};
+
+/** A raft of eggs. See `EGG_RAFT`. */
+export type EggRaft = EnemyBase & {
+  kind: "eggraft";
+  /** - "falling": it drops out of her onto the water. - "swimming": it swims and trembles more and more. */
+  state: "waiting" | "falling" | "swimming";
+  /** The speed of its drift, and how far it turned. */
+  speedX: number;
+  turn: number;
+};
+
+/** A larva of a mosquito. See `WRIGGLER`. */
+export type Wriggler = EnemyBase & {
+  kind: "wriggler";
+  /** - "swimming": it jerks through the water, deep down. - "hanging": it hangs under the surface and breathes. */
+  state: "waiting" | "swimming" | "hanging";
+  /** Its way through the water. */
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** A young mosquito. See `HATCHLING`. */
+export type Hatchling = EnemyBase & {
+  kind: "hatchling";
+  /**
+   * - "drying": it stands on its old skin on the water and dries its wings. - "rising": it flies up. - "aiming": it turns
+   * to Seven. - "warning": it holds still and blinks. - "stinging": it flies along its line.
+   */
+  state: "waiting" | "drying" | "rising" | "aiming" | "warning" | "stinging";
+  fromY: number;
+  aimX: number;
+  aimY: number;
+};
+
+/**
  * The stag beetle: the boss of chapter 2. See `STAG_BEETLE` in `content/stagbeetle.ts` and `sim/stagbeetle.ts`.
  */
 export type StagBeetle = EnemyBase &
@@ -2008,6 +2209,192 @@ export type Pupa = EnemyBase & {
   age: number;
   /** Its turn in radians. */
   spin: number;
+};
+
+/** A place in the house of the Master Builder: the look of its piece (null: a hole), its life, and the ticks since it sits there. */
+export type CaddisPiece = { look: CaddisLook | null; hitPoints: number; fitTicks: number };
+
+/**
+ * The Master Builder: the second mini boss of chapter 4, a giant caddisfly larva. This is its head. The columns of its
+ * house are enemies of their own (`CaddisPart`). See `CADDIS` in `content/caddis.ts` and `sim/caddis.ts`.
+ */
+export type Caddis = EnemyBase &
+  BossParts & {
+    kind: "caddis";
+    /**
+     * - "waiting": over the field, before its start.
+     * - "entering": its house lies on the gravel. Its head comes out, and it fits one more piece. Nothing hurts it.
+     * - "noticing": it sees Seven. Nothing hurts it.
+     * - "rising": it pulls its head in and crawls to its line. Nothing hurts it.
+     * - "roaring": it cries out. Nothing hurts it.
+     * - "raging": its cry of rage at the start of phase 2 (it builds its house again) and 3 (its house bursts).
+     * - "crawling": it crawls along its line with its house.
+     * - "turning": it turns round with its house.
+     * - "mending": it pulls pieces out of the water and puts them on its house.
+     * - "winding": it lifts a thing over its head: a throw comes.
+     * - "throwing": it throws.
+     * - "tucking": it pulled its head in: the lane of its roll shows.
+     * - "rolling": it rolls as a log.
+     * - "knocking": it knocked against the edge of the field and swings round into its next way.
+     * - "dizzy": its weak moment after its roll, and after its whirl.
+     * - "spinning": it spins its net.
+     * - "building": it builds behind its net.
+     * - "laying": its sticks fly to their places.
+     * - "swimming": without a house: it swims and waits for its next attack.
+     * - "coiling": the wave of its next dart shows.
+     * - "darting": it darts along the wave.
+     * - "panting": its weak moment after its darts.
+     * - "backing": it turns its back to Seven.
+     * - "kicking": it kicks up gravel.
+     * - "capping": it crawls under a bottle cap.
+     * - "hiding": it sits in the cap and throws pebbles.
+     * - "dazed": the fire knocked the cap off: its weak moment.
+     * - "shelling": it puts a snail shell on.
+     * - "whirling": it spins across the field as a top.
+     */
+    state:
+      | "waiting"
+      | "entering"
+      | "noticing"
+      | "rising"
+      | "roaring"
+      | "raging"
+      | "crawling"
+      | "turning"
+      | "mending"
+      | "winding"
+      | "throwing"
+      | "tucking"
+      | "rolling"
+      | "knocking"
+      | "dizzy"
+      | "spinning"
+      | "building"
+      | "laying"
+      | "swimming"
+      | "coiling"
+      | "darting"
+      | "panting"
+      | "backing"
+      | "kicking"
+      | "capping"
+      | "hiding"
+      | "dazed"
+      | "shelling"
+      | "whirling";
+    /** The direction from the end of its house to its head (a unit vector). `x` and `y` are the place of its head. */
+    aimX: number;
+    aimY: number;
+    /** How far its head is out of its house, from 0 to 1. */
+    out: number;
+    /** The turn of its house around its length, and the turn that it goes to (radians). */
+    roll: number;
+    rollTo: number;
+    /** The places of its house: row after row, each one from its head to its end. */
+    pieces: CaddisPiece[];
+    /** The pieces that a shot broke off in this tick: they fall into the water in the next one. */
+    fallen: { look: CaddisLook; x: number; y: number }[];
+    /** The damage through the holes of the row in front, and the ticks since the first one. */
+    openDamage: number;
+    openTicks: number;
+    /** The ticks to its next attack, the number of its attacks in this phase, and its attack now. */
+    attackTicks: number;
+    attacks: number;
+    attack: CaddisAttack | null;
+    /** True if it mended its house since its last attack. */
+    mended: boolean;
+    /** The stones, darts or fans of this attack that came so far. */
+    fired: number;
+    /** The thing that it holds over its head, or null. */
+    holds: CaddisLook | null;
+    /** The place of Seven that its throw aims at. It is fixed at the end of the warning. */
+    markX: number;
+    markY: number;
+    /** Its way: of its roll (the middle of its house), of its marble, or of its dart. And the next point of it. */
+    path: Point[];
+    leg: number;
+    /** The direction of its head at the start of a turn, in radians. */
+    turnFrom: number;
+    /** Without its house: what it wears, and the hit points of it. */
+    hat: "cap" | "shell" | null;
+    hatLife: number;
+    /** Its speed while it whirls, and its turn as a top (radians). */
+    speedX: number;
+    speedY: number;
+    spin: number;
+  };
+
+/** A column of the house of the Master Builder, or a part of its soft body: a target. See `sim/caddis-parts.ts`. */
+export type CaddisPart = EnemyBase & {
+  kind: "caddispart";
+  /**
+   * - "waiting": before the start.
+   * - "calm": it hurts nobody, and nothing hurts it: in the entrance and the cries.
+   * - "piece": the piece in front catches the shots.
+   * - "hole": the piece in front is gone: the soft body shows.
+   * - "body": it has no house.
+   * - "hidden": it sits in its snail shell.
+   */
+  state: "waiting" | "calm" | "piece" | "hole" | "body" | "hidden";
+  /** Its column: 0 is at the head. */
+  column: number;
+  /** True in the weak moments of its boss. */
+  open: boolean;
+  /** True while a touch of it does not hurt Seven. */
+  harmless: boolean;
+  /** The middle of the tube in its column: a circle that hurts Seven too. Null without a house. */
+  tube: Circle | null;
+  /** Without a house: the direction from the part before it (the head first) to it, in radians. The body follows as a chain. */
+  angle: number;
+};
+
+/** A thing in the water, or in the air, in the fight with the Master Builder. See `sim/caddis-things.ts`. */
+export type CaddisThing = EnemyBase & {
+  kind: "caddisthing";
+  look: CaddisLook;
+  /**
+   * - "flying": a shot broke it off the house: it flies in an arc into the water. It hurts nobody.
+   * - "drifting": it lies in the water, and the brook takes it along. It hurts nobody.
+   * - "reeling": a thread of silk pulls it to the house. It hurts nobody.
+   * - "hopping": a skipping stone. It hurts where it lands.
+   * - "looping": a button flies its loop and comes back.
+   * - "bouncing": the marble.
+   * - "laying": a stick flies to its place in the row. It hurts nobody.
+   * - "floating": a row of sticks in the current.
+   */
+  state:
+    "flying" | "drifting" | "reeling" | "hopping" | "looping" | "bouncing" | "laying" | "floating";
+  /** Its start and the end of its way. For a loop, the end is its farthest point. */
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  /** The points of its way (a stone: its landings; the marble: its bounces), and the next one of them. */
+  path: Point[];
+  leg: number;
+  /** How high it is: 0 in the water, 1 high in the air. */
+  high: number;
+  /** Its turn, and its turn in a second (radians). */
+  spin: number;
+  turning: number;
+  /** The side of its loop: 1 or -1. */
+  side: number;
+  /** The place in the house that it is for (`Caddis.pieces`). */
+  slot: number;
+  /** The speed of the brook for it, in units per second. */
+  drift: number;
+};
+
+/** A piece of a net of the Master Builder. See `CADDIS_NET` and `sim/caddis-nets.ts`. */
+export type CaddisNet = EnemyBase & {
+  kind: "caddisnet";
+  /**
+   * - "spinning": the threads run across: it stops nothing.
+   * - "hanging": it stops shots and Seven. It hurts nobody.
+   */
+  state: "spinning" | "hanging";
+  /** Its place in the net, from the left. */
+  place: number;
 };
 
 /**
@@ -3208,6 +3595,124 @@ export type PopBurst = {
 /** A muffin: fresh, burnt by a kernel, or saved: at the end, it gave its pollen. */
 export type Muffin = "fresh" | "burnt" | "saved";
 
+/** A midge of the pond: one of a swarm. See `FROG` in `content/frog.ts` and `frog.ts`. */
+export type Midge = EnemyBase & {
+  kind: "midge";
+  state: "flying";
+  /** The number of its swarm. */
+  swarm: number;
+  /** Two numbers from 0 to 1 that never change: its own way in the dance. */
+  seatA: number;
+  seatB: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** A water caltrop: a hard fruit with horns that drifts down the pond. */
+export type WaterNut = EnemyBase & {
+  kind: "waternut";
+  state: "drifting";
+  homeX: number;
+  speedY: number;
+  /** 1 at the hit of a stone, then it goes to 0. */
+  bump: number;
+};
+
+/** A swarm of midges: its middle. Its midges dance around it. */
+export type MidgeCloud = {
+  number: number;
+  x: number;
+  y: number;
+  /**
+   * - "coming": to the place of its dance. - "dancing": it dances there. - "gathering": it draws together, the warning.
+   * - "flying": through the place where Seven was, and out of the field.
+   */
+  phase: "coming" | "dancing" | "gathering" | "flying";
+  ticks: number;
+  dance: { x: number; y: number; stay: number } | null;
+  wayX: number;
+  wayY: number;
+};
+
+/** The tongue of a frog. */
+export type FrogTongue = {
+  /** - "aim": the mark shows its line. - "out": it shoots out, it hits. - "back": it goes back into the mouth. */
+  phase: "aim" | "out" | "back";
+  ticks: number;
+  aimTicks: number;
+  /** The place where the frog saw a motion. */
+  to: Point;
+  /** True if the motion was Seven, false if it was a midge. */
+  lured: boolean;
+  /** The last moves of the midges on the tongue. Their number is the length of the chain. */
+  caught: Point[];
+  /** True if a water caltrop is on the tongue. */
+  nut: boolean;
+};
+
+/** A giant frog between the water lilies. It is no enemy: no weapon hurts it. */
+export type Frog = {
+  id: number;
+  visit: FrogVisit;
+  /** How much it noticed Seven, from 0 to 1: at 1, its tongue aims. */
+  alarm: number;
+  /** The number of the look now, and how often its tongue aimed at Seven in it. */
+  look: number | null;
+  strikes: number;
+  /** A look that the frog ended early: its number and the time of the end. */
+  shut: { look: number; at: number } | null;
+  tongue: FrogTongue | null;
+  dazedTicks: number;
+  /** The ticks since the last bite while it looks. */
+  hungryTicks: number;
+  /** All midges that it ate, and the ticks in which its throat still swallows. */
+  eaten: number;
+  gulpTicks: number;
+};
+
+/** A cattail in the thunderstorm: a lightning rod. See `STORM` in `content/storm.ts` and `storm.ts`. */
+export type Cattail = EnemyBase & {
+  kind: "cattail";
+  /** - "rising": it comes up out of the water. - "standing": it stands there. - "sinking": the water takes it. */
+  state: "rising" | "standing" | "sinking";
+  /** The number of its group in `STORM.plants`, and its place in the group. */
+  group: number;
+  seat: number;
+  /** Its place without the drift, and how far it leans from a hit (1 at the hit, then it goes to 0). */
+  homeX: number;
+  homeY: number;
+  lean: number;
+};
+
+/** A cleg: a horsefly that hunts Seven before and in a thunderstorm. */
+export type Cleg = EnemyBase & {
+  kind: "cleg";
+  /** - "hunting": it follows Seven. - "crossing": straight across the field. - "fleeing": after the finale. */
+  state: "hunting" | "crossing" | "fleeing";
+  /** The direction of its flight. */
+  aimX: number;
+  aimY: number;
+  phase: number;
+};
+
+/** A lightning over the cattails: its way and its time. It is no enemy. */
+export type StormBolt = {
+  id: number;
+  strike: StormStrike;
+  /** The ids of the cattails in the order of the way. A link goes from `from` to `to`, both numbers in this list. */
+  path: number[];
+  links: { from: number; to: number }[];
+  /** The places of the cattails of the way: also of one that a weapon broke after the strike. */
+  places: Point[];
+  /** - "glow": the cattails hum one after the other. - "bolt": the lightning hits. - "fade": only its light is left. */
+  phase: "glow" | "bolt" | "fade";
+  ticks: number;
+  /** In "glow": the ticks until the lightning comes. */
+  left: number;
+  /** The enemies that it hit: the length of its chain. */
+  hits: number;
+};
+
 export type Enemy =
   | Ant
   | Carpenter
@@ -3272,6 +3777,10 @@ export type Enemy =
   | Chaser
   | LazyFly
   | Kernel
+  | Midge
+  | WaterNut
+  | Cattail
+  | Cleg
   | SeedCracker
   | BigSeed
   | GiantCutter
@@ -3287,9 +3796,18 @@ export type Enemy =
   | Dragonfly
   | Courtier
   | Pupa
+  | Caddis
+  | CaddisPart
+  | CaddisThing
+  | CaddisNet
   | WaspQueen
   | PaperWall
-  | WaspGuard;
+  | WaspGuard
+  | GiantMosquito
+  | MosquitoDouble
+  | EggRaft
+  | Wriggler
+  | Hatchling;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -3437,6 +3955,33 @@ export type Attacks = {
     endTicks: number;
     muffins: Muffin[];
   };
+  /**
+   * The frog: the numbers of the next visit, swarm, caltrop and bait in their lists, the frogs, the swarms, the place of
+   * Seven in the last tick with the length of his last move, and his softened speed.
+   */
+  midge: {
+    nextVisit: number;
+    nextSwarm: number;
+    nextNut: number;
+    nextBait: number;
+    frogs: Frog[];
+    swarms: MidgeCloud[];
+    seven: { x: number; y: number; way: number } | null;
+    speedX: number;
+    speedY: number;
+  };
+  /**
+   * The thunderstorm: the numbers of the next things in their lists, the lightnings now, and the ticks since the last one
+   * of the finale hit (null before).
+   */
+  cattail: {
+    nextPlants: number;
+    nextStrike: number;
+    nextClegs: number;
+    nextGust: number;
+    bolts: StormBolt[];
+    finaleTicks: number | null;
+  };
 };
 
 /** A burst of a caterpillar in this tick. */
@@ -3444,7 +3989,19 @@ export type Blast = { x: number; y: number };
 
 /** The looks of a drop that is not a shot of an enemy. */
 export type DropLook =
-  "water" | "honey" | "grain" | "leaf" | "sap" | "spine" | "shard" | "cream" | "jet" | "petal";
+  | "water"
+  | "honey"
+  | "grain"
+  | "leaf"
+  | "sap"
+  | "spine"
+  | "shard"
+  | "cream"
+  | "jet"
+  | "petal"
+  | "needle"
+  | "midge"
+  | "gravel";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
@@ -3466,9 +4023,9 @@ export type Drop = {
    * for a drop of sap of the stag beetle (`sim/stagbeetle.ts`), "spine" for a spine of the legs of the giant centipede
    * (`sim/centipede.ts`), "shard" for a shining splinter of a cuckoo wasp (`sim/cuckoowasps.ts`). Without it, the view draws the pink shot of an enemy.
    * (`sim/centipede.ts`), "cream" for a drop of cream of the Lord of the Flies (`sim/flylord.ts`), "jet" for a drop of
-   * pond water of the Emperor Dragonfly, and "petal" for a petal of a water lily in its wind (`sim/dragonfly-hunt.ts`).
-   * Without it, the view draws the pink shot of an enemy.
-   * (`sim/centipede.ts`) and for a sting of the wasp queen (`sim/waspqueen.ts`). Without it, the view draws the pink shot of an enemy.
+   * pond water of the Emperor Dragonfly, "petal" for a petal of a water lily in its wind (`sim/dragonfly-hunt.ts`), and
+   * "gravel" for a grain of gravel of the Master Builder (`sim/caddis.ts`). Without it, the view draws the pink shot of
+   * an enemy.
    */
   look?: DropLook;
 };

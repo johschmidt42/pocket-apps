@@ -1,3 +1,5 @@
+import { MIDGE, WATER_NUT } from "../content/frog.ts";
+import { CLEG } from "../content/storm.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import type { Circle } from "./enemy-helpers.ts";
 import {
@@ -334,6 +336,25 @@ import {
   moveLazyFly,
   swatterSwings,
 } from "./swatter.ts";
+import {
+  addMidges,
+  bumpNut,
+  firstFrogAttack,
+  frogLooks,
+  midgeDied,
+  moveMidge,
+  moveNut,
+} from "./frog.ts";
+import {
+  addCattails,
+  bendCattail,
+  cattailUnder,
+  clegDied,
+  firstStormAttack,
+  moveCattail,
+  moveCleg,
+  stormRages,
+} from "./storm.ts";
 import { addRafts, firstFloodAttack, floodFlows, moveRaft, raftDied } from "./flood.ts";
 import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
 import {
@@ -471,6 +492,32 @@ import {
   waspQueenLine,
   waspQueenParts,
 } from "./waspqueen.ts";
+import {
+  addGiantMosquito,
+  giantMosquitoDamage,
+  giantMosquitoDied,
+  giantMosquitoKeep,
+  giantMosquitoParts,
+  giantMosquitoTarget,
+  hurtGiantMosquito,
+  isMosquitoHarmless,
+  isMosquitoUntouchable,
+  isOnlyImage,
+  moveGiantMosquito,
+} from "./giantmosquito.ts";
+import {
+  addNoBrood,
+  doubleDied,
+  doublesLeave,
+  hatchlingsLeave,
+  moveDouble,
+  moveHatchling,
+  moveEggRaft,
+  moveWriggler,
+  raftsHatch,
+  wrigglersHatch,
+  wrigglerUnder,
+} from "./mosquito-brood.ts";
 import { addPaperWalls, movePaper, papersLeave } from "./paper-walls.ts";
 import { addWaspGuards, guardLine, moveWaspGuard } from "./wasp-guard.ts";
 import {
@@ -480,6 +527,36 @@ import {
   branchLine,
   moveStagBranch,
 } from "./stagbranches.ts";
+
+import {
+  addCaddis,
+  caddisDamage,
+  caddisDied,
+  caddisRadius,
+  capCatches,
+  hurtCaddis,
+  isCaddisHarmless,
+  isCaddisUntouchable,
+  moveCaddis,
+} from "./caddis.ts";
+import { isNaked } from "./caddis-house.ts";
+import {
+  addCaddisParts,
+  clearCaddis,
+  hurtPart,
+  moveCaddisPart,
+  partDamage,
+  partTarget,
+  partTube,
+} from "./caddis-parts.ts";
+import {
+  addCaddisThings,
+  isThingHarmless,
+  moveCaddisThing,
+  thingRadius,
+  thingsLeave,
+} from "./caddis-things.ts";
+import { addCaddisNets, moveCaddisNet, netsLeave } from "./caddis-nets.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
@@ -1480,6 +1557,89 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botIgnores: (guard) => guard.state === "hatching" || guard.state === "thrusting",
     botWeapon: () => "own",
   },
+  // The boss of chapter 4 (see `giantmosquito.ts`). In her entrance only her mirror image is there. Her needle, her whine
+  // and her legs have their own check in `hits.ts`.
+  giantmosquito: {
+    ...PLAIN,
+    add: addGiantMosquito,
+    move: moveGiantMosquito,
+    hidden: isOnlyImage,
+    damage: (boss, _by, damage) => giantMosquitoDamage(boss, damage),
+    targetRadius: giantMosquitoTarget,
+    gasProof: isMosquitoUntouchable,
+    silkProof: isMosquitoUntouchable,
+    harmless: isMosquitoHarmless,
+    moreBodies: giantMosquitoParts,
+    onHurt: (state, boss, before, events) => {
+      hurtGiantMosquito(state, boss, before, events);
+    },
+    onDeath: giantMosquitoDied,
+    lootless: true,
+    botIgnores: isMosquitoUntouchable,
+    botKeep: giantMosquitoKeep,
+    botWeapon: () => "own",
+  },
+  // Her doubles in the mist (see `mosquito-brood.ts`): they burst into midges. They drop nothing.
+  mosquitodouble: {
+    ...PLAIN,
+    add: addNoBrood,
+    move: (state, double) => {
+      moveDouble(state, double);
+    },
+    startAttacks: (state, doubles) => {
+      doublesLeave(state, doubles);
+    },
+    hidden: (double) => double.state === "fading",
+    harmless: (double) => double.state === "fading",
+    onDeath: doubleDied,
+    lootless: true,
+    // The bot sees the mirror image: it shoots the real one.
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // Her rafts of eggs. They swim: they do not hurt. The larvae jerk out of them.
+  eggraft: {
+    ...PLAIN,
+    add: addNoBrood,
+    move: (_state, raft, _group, events) => {
+      moveEggRaft(raft, events);
+    },
+    startAttacks: (state, rafts, _group, events) => {
+      raftsHatch(state, rafts, events);
+    },
+    harmless: () => true,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // Her larvae: under the water while they jerk, at the surface while they hang. They do not hurt.
+  wriggler: {
+    ...PLAIN,
+    add: addNoBrood,
+    move: (_state, larva, _group, events) => {
+      moveWriggler(larva, events);
+    },
+    startAttacks: (state, larvae, _group, events) => {
+      wrigglersHatch(state, larvae, events);
+    },
+    under: wrigglerUnder,
+    harmless: () => true,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // The young mosquitoes out of her larvae: they sting along a line.
+  hatchling: {
+    ...PLAIN,
+    add: addNoBrood,
+    move: (state, young, _group, events) => {
+      moveHatchling(state, young, events);
+    },
+    startAttacks: (state, young) => {
+      hatchlingsLeave(state, young);
+    },
+    inLine: (young) => (young.state === "warning" || young.state === "stinging" ? young : null),
+    lootless: true,
+    botWeapon: () => "own",
+  },
   // The pieces of bark that the stag beetle throws (see `stagbranches.ts`). They catch the shots. They drop nothing.
   stagbranch: {
     ...PLAIN,
@@ -1652,6 +1812,86 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
       pupaeHatch(state, pupae, events);
     },
     lootless: true,
+    botWeapon: () => "own",
+  },
+  // The second mini boss of chapter 4 (see `caddis.ts`): its head. While it has a house, only its hard head shows: it loses
+  // its life through the holes of its house (`caddispart`). A bottle cap takes the hits for it.
+  caddis: {
+    ...PLAIN,
+    add: addCaddis,
+    move: moveCaddis,
+    shell: capCatches,
+    damage: (boss, _by, damage) => caddisDamage(boss, damage),
+    sparks: (boss) => !isNaked(boss) || boss.hat !== null,
+    gasProof: isCaddisUntouchable,
+    silkProof: isCaddisUntouchable,
+    harmless: isCaddisHarmless,
+    bodyRadius: caddisRadius,
+    targetRadius: caddisRadius,
+    onHurt: hurtCaddis,
+    onDeath: caddisDied,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // The columns of its house (see `caddis-parts.ts`): the piece to Seven takes the shots. In a hole, its soft body is hurt.
+  caddispart: {
+    ...PLAIN,
+    add: addCaddisParts,
+    move: (state, part) => {
+      moveCaddisPart(state, part);
+    },
+    startAttacks: (state, _parts, _group, events) => {
+      clearCaddis(state, events);
+    },
+    hidden: (part) => part.state === "hidden",
+    damage: partDamage,
+    sparks: (part) => part.state === "calm",
+    onHurt: hurtPart,
+    gasProof: (part) => part.state === "calm",
+    silkProof: () => true,
+    harmless: (part) => part.harmless,
+    targetRadius: partTarget,
+    moreBodies: partTube,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // All that lies in the water and flies in its fight (see `caddis-things.ts`). The loose pieces hurt nobody.
+  caddisthing: {
+    ...PLAIN,
+    add: addCaddisThings,
+    move: (state, thing, _group, events) => {
+      moveCaddisThing(state, thing, events);
+    },
+    startAttacks: (state, things, _group, events) => {
+      thingsLeave(state, things, events);
+    },
+    hidden: (thing) => thing.state === "flying",
+    silkProof: () => true,
+    harmless: isThingHarmless,
+    bodyRadius: thingRadius,
+    targetRadius: thingRadius,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // A piece of its net (see `caddis-nets.ts`): it stops the stones and the flight of Seven. It hurts nobody.
+  caddisnet: {
+    ...PLAIN,
+    add: addCaddisNets,
+    move: (_state, net) => {
+      moveCaddisNet(net);
+    },
+    startAttacks: (state, nets) => {
+      netsLeave(state, nets);
+    },
+    hidden: (net) => net.state === "spinning",
+    solid: () => true,
+    silkProof: () => true,
+    harmless: () => true,
+    lootless: true,
+    botIgnores: () => true,
     botWeapon: () => "own",
   },
   // The soldiers of the queen (see `soldiers.ts`). They dive at Seven in a straight line.
@@ -1895,6 +2135,60 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: (kernel) => kernelBodyOf(kernel.size).radius + 50,
     botWeapon: () => "own",
   },
+  // A midge in a swarm (see `frog.ts`). Its kind brings the whole level: the frogs, the swarms, the caltrops, the bait.
+  midge: {
+    ...PLAIN,
+    add: addMidges,
+    move: moveMidge,
+    startAttacks: frogLooks,
+    onDeath: midgeDied,
+    lootless: true,
+    botKeep: () => MIDGE.radius + 32,
+    botWeapon: () => "own",
+  },
+  // A water caltrop that drifts over the pond: no weapon breaks it, each stone pushes it back.
+  waternut: {
+    ...PLAIN,
+    add: addMidges,
+    move: moveNut,
+    push: bumpNut,
+    solid: () => true,
+    shell: () => true,
+    silkProof: () => true,
+    lootless: true,
+    botIgnores: () => true,
+    botKeep: () => WATER_NUT.radius + 45,
+    botWeapon: () => "own",
+  },
+  // A cattail (see `storm.ts`). Its kind brings the whole level: the cattails, the clegs, the gusts, the lightnings.
+  cattail: {
+    ...PLAIN,
+    add: addCattails,
+    move: moveCattail,
+    startAttacks: stormRages,
+    under: cattailUnder,
+    onHurt: (_state, rod) => {
+      bendCattail(rod);
+    },
+    harmless: () => true,
+    lootless: true,
+    silkProof: () => true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // A cleg: it hunts Seven, and the lightning takes it.
+  cleg: {
+    ...PLAIN,
+    add: addCattails,
+    move: (state, cleg) => {
+      moveCleg(state, cleg);
+    },
+    onDeath: clegDied,
+    lootless: true,
+    harmless: (cleg) => cleg.state === "fleeing",
+    botKeep: () => CLEG.radius + 50,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -1992,5 +2286,7 @@ export function firstAttacks(): Attacks {
     bottle: firstBottleRun(),
     lazyfly: firstSwatterAttack(),
     kernel: firstPopcornAttack(),
+    midge: firstFrogAttack(),
+    cattail: firstStormAttack(),
   };
 }

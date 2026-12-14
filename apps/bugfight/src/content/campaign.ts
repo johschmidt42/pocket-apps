@@ -22,6 +22,8 @@ import { PUFFBALLS } from "./puffballs.ts";
 import { ROLLERS } from "./rollers.ts";
 import { BOTTLES } from "./bottles.ts";
 import { POPCORN, POPCORN_POLLEN } from "./popcorn.ts";
+import { FROG } from "./frog.ts";
+import { STORM } from "./storm.ts";
 import { SWATTER, SWATTER_POLLEN } from "./swatter.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
@@ -116,8 +118,9 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * until the saved eggs are open (`EGG_THIEVES` in `content/egg-thieves.ts`), the ball rollers, which last until the
  * last beetle is gone (`ROLLERS` in `content/rollers.ts`), the bottle run, which lasts until its finish (`BOTTLES` in
  * `content/bottles.ts`), the fly swatter, which lasts until its last stroke breaks it (`SWATTER` in
- * `content/swatter.ts`), and the popcorn, which lasts until the last kernel is gone and the fresh muffins gave their
- * pollen (`POPCORN` in `content/popcorn.ts`).
+ * `content/swatter.ts`), the popcorn, which lasts until the last kernel is gone and the fresh muffins gave their
+ * pollen (`POPCORN` in `content/popcorn.ts`), the pond frog that sees only what moves (`FROG` in `content/frog.ts`), and
+ * the thunderstorm, which lasts until its last lightning burned the cattails (`STORM` in `content/storm.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -130,6 +133,8 @@ export const HAZARDS = [
   "bottles",
   "swatter",
   "popcorn",
+  "frog",
+  "storm",
 ] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
@@ -1614,6 +1619,17 @@ const HAZARD_WAVES: Record<Exclude<Hazard, "rain">, Wave> = {
   bottles: { bottles: { sections: BOTTLES.sections } },
   swatter: { swatter: { swats: SWATTER.swats, flies: SWATTER.flies } },
   popcorn: { popcorn: { kernels: POPCORN.kernels, rattles: POPCORN.rattles } },
+  frog: {
+    frog: { visits: FROG.visits, swarms: FROG.swarms, nuts: FROG.nuts, baits: FROG.baits },
+  },
+  storm: {
+    storm: {
+      plants: STORM.plants,
+      strikes: STORM.strikes,
+      clegs: STORM.clegs,
+      gusts: STORM.gusts,
+    },
+  },
 };
 
 /** The wave of a hazard. The free play takes it for `?hazard=` (`game.ts`). */

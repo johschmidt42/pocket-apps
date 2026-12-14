@@ -24,9 +24,11 @@ import { createParticles, puffsIn, type Burst, type Particles } from "./particle
 import { SPECIAL_LOOKS } from "./special-looks.ts";
 import { bottleEffects, isBottleEvent } from "./bottle-effects.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
+import { CADDIS_CHIPS, caddisEffects, isCaddisEvent } from "./caddis-effects.ts";
 import { footBursts, harvestmanEffects, isHarvestmanEvent } from "./harvestman-effects.ts";
 import { WATER_DROPS } from "./water-view.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
+import { isPondEvent, pondEffects } from "./pond-weather-effects.ts";
 import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
 import { dancerEffects, isDancerEvent } from "./dancer-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
@@ -45,6 +47,11 @@ import {
 import { creamRain, flylordEffects, flylordSkin, isFlylordEvent } from "./flylord-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { isWaspQueenEvent, PAPER_COLORS, waspQueenEffects } from "./waspqueen-effects.ts";
+import {
+  giantMosquitoEffects,
+  isGiantMosquitoEvent,
+  mosquitoDeath,
+} from "./giantmosquito-effects.ts";
 import { GLOW } from "./stage.ts";
 
 /** The effects of the picture for the events of the sim: particles and the screen shake. */
@@ -715,6 +722,12 @@ const WASP_CHIPS: Burst = {
   colors: [new Color("#2a2226"), new Color("#f2b21b"), new Color("#ffe08a")],
 };
 
+/** A hit on the giant mosquito: black chips of her shell, and the silver scales. */
+const MOSQUITO_CHIPS: Burst = {
+  ...BOSS_SKIN,
+  colors: [new Color("#191c2b"), new Color("#dfe7f5"), new Color("#8f9cba")],
+};
+
 /** A hit on a hexagon of a paper wall: small scraps of gray paper. */
 const WALL_SCRAPS: Burst = { ...BOSS_SKIN, count: 4, size: 5, fall: 260, colors: PAPER_COLORS };
 
@@ -723,7 +736,14 @@ const BOSS_CHIPS: Partial<Record<EnemyKindName, Burst>> = {
   stagbeetle: SHELL_CHIPS,
   centipede: SHELL_CHIPS,
   harvestman: SHELL_CHIPS,
+  caddis: {
+    ...BOSS_SKIN,
+    colors: [new Color("#f6ead0"), new Color("#e2c89c"), new Color("#c99d6b")],
+  },
+  caddispart: { ...CADDIS_CHIPS, count: 4, size: 6 },
   waspqueen: WASP_CHIPS,
+  giantmosquito: MOSQUITO_CHIPS,
+  mosquitodouble: MOSQUITO_CHIPS,
 };
 
 /** The bits of a hit on a boss: some bosses change their body in the fight. */
@@ -1012,6 +1032,13 @@ export function createEffects(seed: number): Effects {
     boss.seconds += seconds;
     const part = Math.min(boss.seconds / BOSS_DEATH.blastSeconds, 1);
     const falls = boss.kind === "dragonfly";
+    // The giant mosquito has no blast of fire: her belly bursts as a firework of juice, and she sinks.
+    if (boss.kind === "giantmosquito") {
+      const before = boss.seconds - seconds;
+      const end = BOSS_DEATH.blastSeconds;
+      trauma = Math.max(trauma, mosquitoDeath(boss, before, boss.seconds, end, particles));
+      return part < 1;
+    }
     if (part >= 1) {
       if (falls) fallIntoWater(boss.x, boss.y, particles);
       else {
@@ -1118,6 +1145,10 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, flylordEffects(event, particles));
           continue;
         }
+        if (isGiantMosquitoEvent(event)) {
+          trauma = Math.max(trauma, giantMosquitoEffects(event, particles));
+          continue;
+        }
         if (isWaspQueenEvent(event)) {
           trauma = Math.max(trauma, waspQueenEffects(event, particles));
           continue;
@@ -1138,6 +1169,10 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, dancerEffects(event, particles));
           continue;
         }
+        if (isPondEvent(event)) {
+          trauma = Math.max(trauma, pondEffects(event, particles));
+          continue;
+        }
         if (isSwimmerEvent(event)) {
           trauma = Math.max(trauma, swimmerEffects(event, particles));
           continue;
@@ -1148,6 +1183,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isHarvestmanEvent(event)) {
           trauma = Math.max(trauma, harvestmanEffects(event, particles));
+          continue;
+        }
+        if (isCaddisEvent(event)) {
+          trauma = Math.max(trauma, caddisEffects(event, particles));
           continue;
         }
         switch (event.type) {

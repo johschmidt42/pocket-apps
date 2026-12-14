@@ -180,7 +180,8 @@ export type FigureInput = {
   open?: number;
   /**
    * Only the egg sac: how ripe it is, from 0 to 1 (without it, the motion decides). And the honeypot ant: how near its
-   * next drops of honey are (without it, 0).
+   * next drops of honey are (without it, 0). The giant mosquito: how full her belly is. Her rafts: how near they are to
+   * their hatching.
    */
   ripe?: number;
   /** Only the big clod of the crumbling roof: its size, a factor (`CLOD.size`). Without it, 1. */
@@ -209,6 +210,8 @@ export type FigureInput = {
    * pupils that twitch. Without it, 0.
    */
   mad?: number;
+  /** Only the giant mosquito: the spots that she stole from Seven: they lie in her belly. Without it, 0. */
+  stolen?: number;
   /** Only the Lord of the Flies: his fat, from 0 (thin) to 1 (fat). Without it, the motion decides. */
   fat?: number;
   /** Only the Lord of the Flies: how near he is to a choke in his meal, from 0 to 1 (green cheeks). Without it, 0. */
@@ -218,6 +221,8 @@ export type FigureInput = {
   arm?: number;
   /** Only the big caterpillar: a hit that bounced off makes it shine a little, from 1 to 0. Without it, 0. */
   blocked?: number;
+  /** Only the frog of the pond: how far its mouth is open, from 0 to 1. Without it, the motion decides. */
+  mouth?: number;
   /** Only a big clod of the roof: the part of its fall that is over, from 0 (at the roof) to 1 (on the floor). */
   fall?: number;
 };

@@ -41,6 +41,12 @@ import { ROLL_BALL, ROLLERS } from "../content/rollers.ts";
 import { rollBodyOf } from "../sim/rollers.ts";
 import { lazyfly } from "../models/lazyfly.ts";
 import { kernel } from "../models/kernel.ts";
+import { cattail } from "../models/cattail.ts";
+import { cleg } from "../models/cleg.ts";
+import { midge } from "../models/midge.ts";
+import { waternut } from "../models/waternut.ts";
+import { CATTAIL } from "../content/storm.ts";
+import { cattailUnder } from "../sim/storm.ts";
 import { KERNEL, KERNEL_SIZES } from "../content/popcorn.ts";
 import { isSplitting, kernelBodyOf, kernelHeight } from "../sim/popcorn.ts";
 import { anglesOf } from "../sim/roll-turn.ts";
@@ -66,11 +72,21 @@ import { paperWall } from "../models/paperwall.ts";
 import { waspGuard } from "../models/waspguard.ts";
 import { waspQueen } from "../models/waspqueen.ts";
 import { PAPER_WALL, WASP_QUEEN } from "../content/waspqueen.ts";
+import { GIANT_MOSQUITO } from "../content/giantmosquito.ts";
+import { eggRaft } from "../models/eggraft.ts";
+import { giantMosquito } from "../models/giantmosquito.ts";
+import { hatchling } from "../models/hatchling.ts";
+import { wriggler } from "../models/wriggler.ts";
+import { isOnlyImage } from "../sim/giantmosquito.ts";
+import { DOUBLE_FADE_SECONDS, ripeness } from "../sim/mosquito-brood.ts";
 import { isUnderCap } from "../sim/waspqueen.ts";
 import { PAPER_COLORS } from "./waspqueen-effects.ts";
 import { LAYER } from "./stage.ts";
 import { centipede } from "../models/centipede.ts";
 import { centipedeSegment } from "../models/centipedesegment.ts";
+import { caddis } from "../models/caddis.ts";
+import { caddisNet, caddisPart, caddisThing } from "../models/caddis-parts.ts";
+import { caddisHeadTurn, caddisSize } from "./caddis-pose.ts";
 import { harvestman, LEG, LEG_CREAM, LEG_DARK, SHELL, SHELL_DARK } from "../models/harvestman.ts";
 import { harvestmanFoot } from "../models/harvestmanfoot.ts";
 import { bodySize } from "./harvestman-pose.ts";
@@ -168,6 +184,7 @@ export type KindInput = Pick<
   | "hurt"
   | "fat"
   | "sick"
+  | "stolen"
 >;
 
 /**
@@ -257,6 +274,11 @@ function sizeInLeaves(up: number): number {
 /** How clear a part of the giant centipede is at the height `up`: the leaves cover it, then it is out of sight. */
 function clearInLeaves(up: number): number {
   return clamp((up - 0.3) / 0.35, 0, 1);
+}
+
+/** How far the mist is that hides the giant mosquito for a moment, from 0 to 1: she becomes four in it. */
+function misted(boss: { stateTicks: number }): number {
+  return clamp((boss.stateTicks * TICK_SECONDS) / GIANT_MOSQUITO.mirror.mistSeconds, 0, 1);
 }
 
 /** The lantern of a firefly is this far behind its middle, along its flight. */
@@ -1756,6 +1778,159 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       colors: [new Color("#f2b21b"), new Color("#2a2226"), new Color("#cfc6b6")],
     },
   },
+  // The boss of chapter 4. In her entrance only her mirror image shows (`mosquito-mirror-view.ts`). Then she comes down to
+  // the water: she gets smaller, because she was near the camera.
+  giantmosquito: {
+    figure: giantMosquito,
+    motion: byState({
+      waiting: "idle",
+      entering: "idle",
+      descending: "descend",
+      roaring: "roar",
+      raging: "roar",
+      hovering: "idle",
+      aiming: "aim",
+      striking: "stab",
+      stuck: "trapped",
+      returning: "idle",
+      opening: "needles",
+      shooting: "shoot",
+      gathering: "glide",
+      gliding: "glide",
+      raising: "fan",
+      slapping: "slap",
+      breathing: "breathe",
+      singing: "sing",
+      misting: "breathe",
+      dancing: "idle",
+      posing: "aim",
+      thrusting: "stab",
+      dizzy: "dizzy",
+      sinking: "aim",
+      drinking: "drink",
+      spilling: "dizzy",
+      threading: "aim",
+      sewing: "sew",
+      panting: "dizzy",
+    }),
+    attackMotions: giantMosquito.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      // Her eggs show, then they are gone, then her wings lose their scales, then they tear.
+      wear: boss.phase === 5 ? 3 : boss.phase === 4 ? 2 : boss.phase === 1 ? 0 : 1,
+      ripe: boss.belly,
+      stolen: boss.stolen,
+      ...bossInput(boss),
+    }),
+    size: (boss) => (boss.state === "descending" ? 1 + 0.75 * (1 - boss.up) ** 1.5 : 1),
+    opacity: (boss) =>
+      isOnlyImage(boss)
+        ? 0
+        : boss.state === "descending"
+          ? Math.min(boss.up * 2.2, 1)
+          : boss.state === "misting"
+            ? 1 - 0.75 * Math.sin(misted(boss) * Math.PI)
+            : 1,
+    depth: () => 20,
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: boss.state !== "hovering",
+    }),
+    carrier: null,
+    lantern: null,
+    // Her shell in black and silver: the juice of her belly is a fountain of its own (`giantmosquito-effects.ts`).
+    splinters: {
+      ...SPLINTERS,
+      count: 26,
+      size: 9,
+      fastest: 420,
+      seconds: 1.1,
+      colors: [new Color("#191c2b"), new Color("#343a55"), new Color("#dfe7f5")],
+    },
+  },
+  // Her doubles: the same figure, a little pale, with the light of the mist. They have no mirror image.
+  mosquitodouble: {
+    figure: giantMosquito,
+    motion: byState({
+      waiting: "idle",
+      dancing: "idle",
+      posing: "aim",
+      thrusting: "stab",
+      fading: "idle",
+    }),
+    attackMotions: giantMosquito.motions.map((motion) => motion.name),
+    input: () => ({ angry: true, wear: 2 }),
+    opacity: (double) =>
+      double.state === "fading"
+        ? Math.max(1 - (double.stateTicks * TICK_SECONDS) / DOUBLE_FADE_SECONDS, 0)
+        : 1,
+    depth: () => 10,
+    seenFromAbove: (double) => ({
+      front: { x: double.x, y: double.y, aimX: -double.aimX, aimY: -double.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 40,
+      size: 7,
+      colors: [new Color("#2b3048"), new Color("#8f9cba"), new Color("#dfe7f5")],
+    },
+    deathSeconds: 0.15,
+  },
+  eggraft: {
+    figure: eggRaft,
+    motion: byState({ waiting: "swim", falling: "fall", swimming: "swim" }),
+    attackMotions: ["fall"],
+    input: (raft) => ({ ripe: ripeness(raft) }),
+    depth: () => -40,
+    seenFromAbove: (raft) => ({
+      front: { x: raft.x, y: raft.y, aimX: Math.cos(raft.turn), aimY: Math.sin(raft.turn) },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 18,
+      colors: [new Color("#4b4463"), new Color("#6d6690"), new Color("#c9c3e6")],
+    },
+  },
+  wriggler: {
+    figure: wriggler,
+    motion: byState({ waiting: "swim", swimming: "swim", hanging: "hang" }),
+    attackMotions: ["swim", "hang"],
+    input: null,
+    depth: () => -40,
+    seenFromAbove: (larva) => ({ front: larva, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#d9a37c"), new Color("#a8694e"), new Color("#f5dcc4")],
+    },
+  },
+  hatchling: {
+    figure: hatchling,
+    motion: byState({
+      waiting: "dry",
+      drying: "dry",
+      rising: "hover",
+      aiming: "aim",
+      warning: "warn",
+      stinging: "dive",
+    }),
+    attackMotions: ["dry", "aim", "warn", "dive"],
+    input: null,
+    seenFromAbove: (young) => ({ front: young, atOnce: lineOf(young) !== null }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#7f86b8"), new Color("#ffffff"), new Color("#ffd0d6")],
+    },
+  },
   // One hexagon of her paper walls: the less life it has, the more torn it is.
   paperwall: {
     figure: paperWall,
@@ -1909,6 +2084,122 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
         new Color("#ff2e88"),
       ],
     },
+  },
+  // The head of the Master Builder. `caddis-view.ts` draws its house, its soft body and all its things.
+  caddis: {
+    figure: caddis,
+    motion: byState({
+      waiting: "work",
+      entering: "work",
+      noticing: "notice",
+      rising: "tuck",
+      roaring: "roar",
+      raging: "rage",
+      crawling: "crawl",
+      turning: "crawl",
+      mending: "spin",
+      winding: "wind",
+      throwing: "throw",
+      tucking: "tuck",
+      rolling: "tuck",
+      knocking: "tuck",
+      dizzy: "dizzy",
+      spinning: "spin",
+      building: "spin",
+      laying: "throw",
+      swimming: "swim",
+      coiling: "coil",
+      darting: "dart",
+      panting: "pant",
+      backing: "coil",
+      kicking: "kick",
+      capping: "tuck",
+      hiding: "wind",
+      dazed: "dizzy",
+      shelling: "tuck",
+      whirling: "tuck",
+    }),
+    attackMotions: caddis.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      follower: false,
+      turn: caddisHeadTurn(boss),
+      ...bossInput(boss),
+    }),
+    size: caddisSize,
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    // Rags of its cocoon, and all that it built with.
+    splinters: {
+      ...SPLINTERS,
+      count: 60,
+      size: 11,
+      fastest: 700,
+      seconds: 1.1,
+      colors: [
+        new Color("#fffdf4"),
+        new Color("#ece2cb"),
+        new Color("#b3a58c"),
+        new Color("#5d7186"),
+        new Color("#5f9ff0"),
+        new Color("#8e4a36"),
+      ],
+    },
+  },
+  // The columns of its house, its soft body, its things and its nets: painted pictures of `caddis-view.ts`.
+  caddispart: {
+    figure: caddisPart,
+    motion: () => "rest",
+    attackMotions: ["rest"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 10,
+      size: 7,
+      colors: [new Color("#f3e6c6"), new Color("#cfae86")],
+    },
+    ownView: true,
+  },
+  caddisthing: {
+    figure: caddisThing,
+    motion: () => "rest",
+    attackMotions: ["rest"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 12,
+      size: 6,
+      fastest: 360,
+      colors: [new Color("#b3a58c"), new Color("#5d7186"), new Color("#d9c7a0")],
+    },
+    ownView: true,
+  },
+  caddisnet: {
+    figure: caddisNet,
+    motion: () => "rest",
+    attackMotions: ["rest"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      size: 5,
+      fastest: 300,
+      colors: [new Color("#ffffff"), new Color("#f6f3e4"), new Color("#cfe3dc")],
+    },
+    ownView: true,
   },
   // A foot of the harvestman: a target. `harvestman-legs-view.ts` draws it with its leg, so it has no size here.
   harvestmanfoot: {
@@ -2487,6 +2778,73 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     // It jumps up to the camera out of the pan.
     size: (enemy) =>
       (kernelBodyOf(enemy.size).radius / KERNEL.radius) * (1 + 0.8 * kernelHeight(enemy)),
+  },
+  // A midge of a swarm of the pond: small, with few parts, because many fly at the same time.
+  midge: {
+    figure: midge,
+    motion: () => "fly",
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 6,
+      colors: [new Color("#c8d46a"), new Color("#eef6f2"), new Color("#e9d9a6")],
+      size: 4,
+    },
+  },
+  // A water caltrop rocks on the water. A stone dents it only a little.
+  waternut: {
+    figure: waternut,
+    motion: () => "drift",
+    attackMotions: [],
+    input: (nut) => ({ hurt: nut.bump }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 9,
+      colors: [new Color("#4b3344"), new Color("#f2d9c4"), new Color("#b58a6a")],
+      size: 7,
+    },
+  },
+  // A cattail: its fluff looks out with each hit. `storm-view.ts` draws its light and the lightning.
+  cattail: {
+    figure: cattail,
+    motion: () => "stand",
+    attackMotions: [],
+    input: (rod) => ({ wear: 1 - rod.hitPoints / CATTAIL.hitPoints, hurt: rod.lean }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    depth: () => -30,
+    // It grows out of the water up to the camera.
+    size: (rod) => 1 - 0.55 * cattailUnder(rod),
+    splinters: {
+      ...SPLINTERS,
+      count: 7,
+      colors: [new Color("#6e3f22"), new Color("#f7ecd4"), new Color("#5f8f3c")],
+      size: 6,
+    },
+  },
+  // A cleg turns with its way: the player sees where it flies, and leads it.
+  cleg: {
+    figure: cleg,
+    motion: () => "fly",
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 13,
+      colors: [new Color("#6d6a66"), new Color("#3fae5a"), new Color("#cfc7b4")],
+      size: 6,
+    },
   },
 };
 

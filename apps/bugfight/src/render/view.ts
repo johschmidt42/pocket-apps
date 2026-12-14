@@ -50,6 +50,7 @@ import { createSpecialBurstsView } from "./special-bursts-view.ts";
 import { createSpecialsView } from "./specials-view.ts";
 import { createStage } from "./stage.ts";
 import { createCentipedeMarksView } from "./centipede-marks-view.ts";
+import { createCaddisView } from "./caddis-view.ts";
 import { createHarvestmanLegsView } from "./harvestman-legs-view.ts";
 import { createHarvestmanMarksView } from "./harvestman-marks-view.ts";
 import { createStagMarksView } from "./stag-marks-view.ts";
@@ -57,6 +58,8 @@ import { createCreamCakeView } from "./cream-cake-view.ts";
 import { createDragonflyMarksView } from "./dragonfly-marks-view.ts";
 import { createFlylordMarksView } from "./flylord-marks-view.ts";
 import { createWaspQueenMarksView } from "./waspqueen-marks-view.ts";
+import { createMosquitoMarksView } from "./mosquito-marks-view.ts";
+import { createMosquitoMirrorView } from "./mosquito-mirror-view.ts";
 import { createCombFloorView } from "./comb-floor-view.ts";
 import { createStinkView } from "./stink-view.ts";
 import { createThreadsView } from "./threads-view.ts";
@@ -78,6 +81,8 @@ import { createPopcornView } from "./popcorn-view.ts";
 import { createWaterView } from "./water-view.ts";
 import { createDriftLeavesView } from "./drift-leaves-view.ts";
 import { createAmbushView } from "./ambush-view.ts";
+import { createFrogView } from "./frog-view.ts";
+import { createStormView } from "./storm-view.ts";
 import { createSwatterView } from "./swatter-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
@@ -228,6 +233,8 @@ const SCENE_ORDER = [
   "rollers",
   "bottles",
   "swatter",
+  "frog",
+  "storm",
   "popcorn",
   "water",
   "driftLeaves",
@@ -240,6 +247,8 @@ const SCENE_ORDER = [
   "bossMarks",
   "stagMarks",
   "waspQueenMarks",
+  "mosquitoMirror",
+  "mosquitoMarks",
   "centipedeMarks",
   "harvestmanMarks",
   "flylordMarks",
@@ -248,6 +257,7 @@ const SCENE_ORDER = [
   "fruitflies",
   "whirligigs",
   "harvestmanLegs",
+  "caddis",
   "leaves",
   "falls",
   "lanterns",
@@ -260,6 +270,8 @@ const SCENE_ORDER = [
   "jets",
   "carriedEggs",
   "swatterOver",
+  "frogOver",
+  "stormOver",
   "popcornOver",
   "striderSpouts",
   "mayflies",
@@ -320,6 +332,8 @@ const UPDATE_ORDER = allLayers([
   "rollers",
   "bottles",
   "swatter",
+  "frog",
+  "storm",
   "popcorn",
   "water",
   "driftLeaves",
@@ -332,6 +346,8 @@ const UPDATE_ORDER = allLayers([
   "bossMarks",
   "stagMarks",
   "waspQueenMarks",
+  "mosquitoMirror",
+  "mosquitoMarks",
   "centipedeMarks",
   "harvestmanMarks",
   "flylordMarks",
@@ -340,6 +356,7 @@ const UPDATE_ORDER = allLayers([
   "fruitflies",
   "whirligigs",
   "harvestmanLegs",
+  "caddis",
   "leaves",
   "falls",
   "lanterns",
@@ -352,6 +369,8 @@ const UPDATE_ORDER = allLayers([
   "jets",
   "carriedEggs",
   "swatterOver",
+  "frogOver",
+  "stormOver",
   "popcornOver",
   "striderSpouts",
   "mayflies",
@@ -422,9 +441,12 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const bossMarks = createBossMarksView();
   const stagMarks = createStagMarksView();
   const waspQueenMarks = createWaspQueenMarksView();
+  const mosquitoMirror = createMosquitoMirrorView();
+  const mosquitoMarks = createMosquitoMarksView();
   const centipedeMarks = createCentipedeMarksView();
   const harvestmanMarks = createHarvestmanMarksView();
   const harvestmanLegs = createHarvestmanLegsView();
+  const caddis = createCaddisView();
   const leafPile = createLeafPileView();
   const sapStump = createSapStumpView();
   const creamCake = createCreamCakeView();
@@ -439,6 +461,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const rollers = createRollersView();
   const bottles = createBottlesView();
   const swatter = createSwatterView();
+  const frog = createFrogView();
+  const storm = createStormView();
   const popcorn = createPopcornView();
   const water = createWaterView();
   const driftLeaves = createDriftLeavesView();
@@ -839,6 +863,44 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: rollers.reset,
       dispose: rollers.dispose,
     },
+    // The frog of the pond on its lily pads, and its gaze. It moves its tongue too.
+    frog: {
+      object: frog.floor,
+      update: (state, moment) => {
+        frog.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: frog.reset,
+      dispose: frog.dispose,
+    },
+    frogOver: {
+      object: frog.over,
+      update: () => {
+        // Nothing: see the frog.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the frog.
+      },
+    },
+    // The glowing cattails of the thunderstorm. It moves the lightning, the fluff and the rain too.
+    storm: {
+      object: storm.floor,
+      update: (state, moment) => {
+        storm.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: storm.reset,
+      dispose: storm.dispose,
+    },
+    stormOver: {
+      object: storm.over,
+      update: () => {
+        // Nothing: see the storm.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the storm.
+      },
+    },
     // The food of the lazy flies, and the marks of the fly swatter. It moves the swatter and its shadow too.
     swatter: {
       object: swatter.floor,
@@ -976,6 +1038,24 @@ function createView(container: HTMLElement, scene: SceneName): View {
       reset: waspQueenMarks.reset,
       dispose: waspQueenMarks.dispose,
     },
+    // The water under the giant mosquito: her mirror image, the moon, the mist and the leaves of the water lilies.
+    mosquitoMirror: {
+      object: mosquitoMirror.object,
+      update: (state, { events, seconds }) => {
+        mosquitoMirror.update(state, events, seconds);
+      },
+      reset: mosquitoMirror.reset,
+      dispose: mosquitoMirror.dispose,
+    },
+    // The marks of her needle, her legs and her whine.
+    mosquitoMarks: {
+      object: mosquitoMarks.object,
+      update: (state, { events, seconds }) => {
+        mosquitoMarks.update(state, events, seconds);
+      },
+      reset: mosquitoMarks.reset,
+      dispose: mosquitoMarks.dispose,
+    },
     // The heap of leaves of the giant centipede, the footprints of its next way, its ring, its burst and its holes.
     centipedeMarks: {
       object: centipedeMarks.object,
@@ -1001,6 +1081,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: harvestmanLegs.reset,
       dispose: harvestmanLegs.dispose,
+    },
+    // The house of the Master Builder, its soft body, its things, its nets and the marks of its attacks.
+    caddis: {
+      object: caddis.object,
+      update: (state, moment) => {
+        caddis.update(state, moment);
+      },
+      reset: caddis.reset,
+      dispose: caddis.dispose,
     },
     shells: {
       object: shells.object,

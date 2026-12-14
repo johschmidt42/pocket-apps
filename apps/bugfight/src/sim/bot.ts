@@ -10,13 +10,16 @@ import { fightCentipede } from "./bot-centipede.ts";
 import { dodgeSwarms } from "./bot-flies.ts";
 import { dancerZones } from "./bot-dancers.ts";
 import { dodgeWave, swimmerZones } from "./bot-swimmers.ts";
+import { fightCaddis } from "./bot-caddis.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightDragonfly } from "./bot-dragonfly.ts";
 import { fightFlylord } from "./bot-flylord.ts";
 import { fightStag } from "./bot-stag.ts";
 import { createBottlePilot } from "./bot-bottles.ts";
+import { fightWeather } from "./bot-weather.ts";
 import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
 import { fightWaspQueen } from "./bot-waspqueen.ts";
+import { createMosquitoPilot } from "./bot-giantmosquito.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
@@ -107,6 +110,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
   /** The ticks until the bot can fire the next rocket. */
   let rocketTicks = 0;
   const throughBottles = createBottlePilot();
+  const aroundMosquito = createMosquitoPilot();
   return (state) => {
     const { player } = state;
     own ??= player.weapon;
@@ -258,6 +262,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     });
     if (fromWaspQueen !== undefined) ({ x: wantX, y: wantY } = fromWaspQueen);
 
+    // The giant mosquito: off the marks of her needle, through the gaps of her whine, under the one with a mirror image.
+    const fromMosquito = aroundMosquito(state, { x: targetX, y: height });
+    if (fromMosquito !== undefined) ({ x: wantX, y: wantY } = fromMosquito);
+
     // The giant centipede: out of its ring, off its way and its body, under its head.
     const fromCentipede = fightCentipede(state);
     if (fromCentipede !== undefined) ({ x: wantX, y: wantY } = fromCentipede);
@@ -271,6 +279,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The Lord of the Flies: out of his marks and off his ways.
     const fromFlylord = fightFlylord(state, { x: wantX, y: wantY });
     if (fromFlylord !== undefined) ({ x: wantX, y: wantY } = fromFlylord);
+    // The Master Builder: under a hole of its house, off its ways and its things.
+    const fromCaddis = fightCaddis(state);
+    if (fromCaddis !== undefined) ({ x: wantX, y: wantY } = fromCaddis);
     // The Emperor Dragonfly: off the line of its arm, out of the boiling water, off the line of its flight.
     const fromDragonfly = fightDragonfly(state, { x: wantX, y: wantY });
     if (fromDragonfly !== undefined) ({ x: wantX, y: wantY } = fromDragonfly);
@@ -312,6 +323,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     }
     const emptying = hint === "empty";
 
+    // The frog and the thunderstorm of the pond: still while the frog looks, off the lines of the lightning.
+    const fromWeather = fightWeather(state);
+    if (fromWeather !== undefined) ({ x: wantX, y: wantY } = fromWeather);
+
     // The bottle run: along the best way between the things.
     const pilot = throughBottles(state);
     if (pilot !== undefined) ({ x: wantX, y: wantY } = pilot);
@@ -329,7 +344,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     return {
       moveX: dx * part,
       moveY: dy * part,
-      fire: fromWaspQueen?.fire ?? ((aimed && !resting) || emptying),
+      fire: fromCaddis?.fire ?? fromWaspQueen?.fire ?? ((aimed && !resting) || emptying),
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
       // In a lesson, the bot fires its special shot when the group floats at its places.
       special:

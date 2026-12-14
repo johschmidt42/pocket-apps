@@ -1,7 +1,7 @@
 import { isReachable, isUnderWater, simOf } from "./enemy-kinds.ts";
 import { bodyOf } from "../content/enemies.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
-import { isBossKind } from "./boss.ts";
+import { isCoreProof } from "./boss.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
@@ -23,7 +23,7 @@ const STICKY_TICKS = ticksOf(SEED_SHOOTER.resin.seconds);
  * burn (the user's wish, 2026-12-10). Returns true if the enemy burns.
  */
 export function ignite(state: GameState, enemy: Enemy, damage: number): boolean {
-  if (isBossKind(enemy.kind)) return false;
+  if (isCoreProof(enemy.kind)) return false;
   const added = damage * SEED_SHOOTER.chili.burn;
   const burn = state.burns.find((candidate) => candidate.id === enemy.id);
   if (burn === undefined) {
@@ -40,7 +40,7 @@ export function ignite(state: GameState, enemy: Enemy, damage: number): boolean 
  * 2026-12-10). Returns true if the enemy sticks.
  */
 export function stick(state: GameState, enemy: Enemy): boolean {
-  if (isBossKind(enemy.kind)) return false;
+  if (isCoreProof(enemy.kind)) return false;
   const sticky = state.sticky.find((candidate) => candidate.id === enemy.id);
   if (sticky === undefined) state.sticky.push({ id: enemy.id, ticks: STICKY_TICKS, carry: 0 });
   else sticky.ticks = STICKY_TICKS;
