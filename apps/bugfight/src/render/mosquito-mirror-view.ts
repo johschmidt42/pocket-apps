@@ -80,7 +80,7 @@ const IMAGE_FRAGMENT = /* glsl */ `
     around /= 8.0;
     float light = dot(here.rgb, vec3(0.3, 0.55, 0.15));
     // Dark as ink with cold light: on the moon she is a silhouette, on the black water her silver rim shows her.
-    vec3 body = mix(vec3(0.012, 0.018, 0.045), vec3(0.42, 0.55, 0.8), clamp(light * 0.85, 0.0, 1.0));
+    vec3 body = mix(vec3(0.012, 0.018, 0.045), vec3(0.42, 0.55, 0.8), clamp(light * 0.68, 0.0, 1.0));
     // The red of her eyes and of her belly stays.
     body += vec3(0.55, 0.03, 0.05) * clamp(here.r - max(here.g, here.b) - 0.15, 0.0, 1.0);
     float rim = clamp(around * 1.5 - here.a, 0.0, 1.0);

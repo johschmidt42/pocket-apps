@@ -105,7 +105,7 @@ export const GIANT_MOSQUITO = {
     1: {
       from: 1,
       attacks: ["sting", "needles"],
-      hoverSeconds: 0.6,
+      hoverSeconds: 0.85,
       overlapSeconds: 0.8,
       rhythm: [1.15, 0.64, 0.64],
       spit: 0,
@@ -138,7 +138,7 @@ export const GIANT_MOSQUITO = {
       hoverSeconds: 0.5,
       overlapSeconds: 0.25,
       rhythm: [1, 0.55, 0.85, 0.5],
-      spit: 6,
+      spit: 7,
       pads: 2,
       volleys: 2,
       rafts: 3,
@@ -153,7 +153,7 @@ export const GIANT_MOSQUITO = {
       hoverSeconds: 0.45,
       overlapSeconds: 0.25,
       rhythm: [0.95, 0.5, 0.5],
-      spit: 4,
+      spit: 6,
       pads: 2,
       volleys: 4,
       rafts: 0,
@@ -168,7 +168,7 @@ export const GIANT_MOSQUITO = {
       hoverSeconds: 0.35,
       overlapSeconds: 0.2,
       rhythm: [0.9, 0.48, 0.48, 0.75, 0.46],
-      spit: 7,
+      spit: 9,
       pads: 2,
       volleys: 4,
       rafts: 0,
@@ -198,7 +198,7 @@ export const GIANT_MOSQUITO = {
    * The drops of her spit: a mosquito spits into the wound before it drinks. They fly as a star from each stab, at `speed`.
    * The star is turned so that Seven is in the middle between two of them: who stands still after his way out is safe.
    */
-  spit: { speed: 250, radius: 10 },
+  spit: { speed: 280, radius: 10 },
   /** Her needle sticks in a leaf for this time: she pulls and struggles. */
   stuckSeconds: 2.9,
   /**
@@ -214,7 +214,7 @@ export const GIANT_MOSQUITO = {
     lockSeconds: 0.22,
     arc: 265,
     spread: 3.1,
-    speed: 560,
+    speed: 620,
     radius: 10,
     afterSeconds: 0.35,
   },

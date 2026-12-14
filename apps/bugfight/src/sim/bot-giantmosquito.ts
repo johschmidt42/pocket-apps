@@ -235,8 +235,8 @@ export function createMosquitoPilot(): (state: GameState, want: Point) => Point 
       best = place;
       least = cost;
     }
-    last = best;
-    return best;
+    last = { x: best.x, y: best.y };
+    return last;
   };
   return (state, want) => {
     const boss = giantMosquitoOf(state);

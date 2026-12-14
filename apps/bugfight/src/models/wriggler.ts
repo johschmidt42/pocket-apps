@@ -163,7 +163,7 @@ export const wriggler: Figure = {
   motions: [
     { name: "swim", label: "Zucken", seconds: null },
     { name: "hang", label: "Hängen", seconds: null },
-    { name: "death", label: "Tod", seconds: 0.4 },
+    { name: "death", label: "Tod", seconds: 0.5 },
   ],
   pose,
 };

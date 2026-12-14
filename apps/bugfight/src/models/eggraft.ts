@@ -1,5 +1,5 @@
 import type { Figure, FigureInput, FigurePose, Part } from "./model.ts";
-import { addPoses, clamp, ease, wave } from "./pose.ts";
+import { addPoses, clamp, ease, wave, type PartPose } from "./pose.ts";
 
 // A raft of eggs of the giant mosquito, seen from above: the eggs of a mosquito stand side by side, stick together and swim
 // as a little boat. The dark eggs show their round tops, and through the ripe ones the larvae shine pale.
@@ -98,13 +98,19 @@ function pose(input: FigureInput): FigurePose {
         rim: { grow: landed * (1 + 0.05 * wave(time, 1.1)) },
       },
       Object.fromEntries(
-        EGGS.flatMap((_, index) => {
+        EGGS.map((_, index) => {
           const own = clamp(ripe * 1.5 - 0.35 - (index % 5) * 0.06, 0, 1);
           return [
-            [`larva-${String(index)}`, { grow: own * (1 + 0.15 * wave(time, 5, index * 0.31)) }],
-            [`egg-${String(index)}`, { move: [0, 0, wave(time, 1.4, index * 0.19) * 0.8] }],
+            `larva-${String(index)}`,
+            { grow: own * (1 + 0.15 * wave(time, 5, index * 0.31)) },
           ];
         }),
+      ),
+      Object.fromEntries(
+        EGGS.map((_, index): [string, PartPose] => [
+          `egg-${String(index)}`,
+          { move: [0, 0, wave(time, 1.4, index * 0.19) * 0.8] },
+        ]),
       ),
     ),
     flash: 0.35 * pulse * clamp((ripe - 0.75) * 4, 0, 1),
@@ -118,7 +124,7 @@ export const eggRaft: Figure = {
   motions: [
     { name: "swim", label: "Schwimmen", seconds: null },
     { name: "fall", label: "Fallen", seconds: 0.35 },
-    { name: "death", label: "Tod", seconds: 0.45 },
+    { name: "death", label: "Tod", seconds: 0.5 },
   ],
   pose,
 };

@@ -416,7 +416,7 @@ const BOSS_MUSIC = {
   flylord: "musicBossFly",
   waspqueen: "musicBossWasp",
   // Until her own piece is there.
-  giantmosquito: "musicBossWasp",
+  giantmosquito: "musicPicnicWasps",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /** In the last third of the phases of a boss, its music plays this many times as fast. */

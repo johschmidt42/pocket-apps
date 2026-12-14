@@ -40,9 +40,7 @@ const SWAPS = [
 
 /** The next step of the dance: each dancer gets its new place. It is never the same step two times in a row. */
 export function nextStep(state: GameState, places: readonly MirrorPlace[]): void {
-  const same = SWAPS.findIndex((swap) =>
-    places.every(({ slot, from }) => swap[from] === slot && slot !== from),
-  );
+  const same = SWAPS.findIndex((swap) => places.every(({ slot, from }) => swap[from] === slot));
   const others = SWAPS.filter((_, index) => index !== same);
   const swap = others[Math.floor(random(state) * others.length)] ?? SWAPS[0];
   for (const place of places) {

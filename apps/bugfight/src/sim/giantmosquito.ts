@@ -197,10 +197,11 @@ const IMAGE = { high: 165, near: 72, low: 45 };
 
 /** The way of her mirror image in the entrance, before she is there: through the moon, and back into it. */
 const GLIDE_WAY = [
-  { x: -980, y: 210 },
-  { x: -330, y: 70 },
-  { x: 250, y: -70 },
-  { x: 470, y: 40 },
+  { x: -980, y: 230 },
+  { x: -440, y: 120 },
+  { x: -70, y: 10 },
+  { x: 270, y: -80 },
+  { x: 470, y: 20 },
   { x: 260, y: 130 },
   { x: WATER_MOON.x, y: WATER_MOON.y },
 ] as const;
@@ -230,7 +231,7 @@ export function mirrorOf(state: GameState, boss: GiantMosquito): MirrorImage | n
     const part = (boss.stateTicks * TICK_SECONDS - stillSeconds) / glideSeconds;
     if (part <= 0) return null;
     // Slower at the end: it comes to rest in the moon.
-    const way = part >= 1 ? 1 : 1 - (1 - part) ** 1.5;
+    const way = part >= 1 ? 1 : 1 - (1 - part) ** 1.35;
     const at = onGlide(way);
     const next = onGlide(way + 0.02);
     const length = Math.hypot(next.x - at.x, next.y - at.y);
