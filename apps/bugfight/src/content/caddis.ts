@@ -78,7 +78,7 @@ export type CaddisPhase = {
 export const CADDIS = {
   /** The circle of its head. The other targets are the columns of its house (`CADDIS_PART`). */
   radius: 40,
-  hitPoints: 4750,
+  hitPoints: 4800,
   entrySeconds: ARRIVAL.seconds,
   /**
    * A heap of pretty stones lies on the gravel bed: its house. Then its head comes out, and it fits one more piece, steps
@@ -150,7 +150,7 @@ export const CADDIS = {
       buttons: 0,
     },
     2: {
-      from: 2 / 3,
+      from: 0.7,
       attacks: ["net", "button", "sticks", "marble", "log", "button", "skip"],
       crawlSeconds: 0.8,
       crawlSpeed: 120,
@@ -160,8 +160,8 @@ export const CADDIS = {
       buttons: 2,
     },
     3: {
-      from: 1 / 3,
-      attacks: ["dart", "top", "gravel", "cap"],
+      from: 0.38,
+      attacks: ["dart", "cap", "top", "dart", "gravel"],
       crawlSeconds: 0.7,
       crawlSpeed: 360,
       threads: 0,
@@ -223,7 +223,7 @@ export const CADDIS = {
    * `down`, against it at `up`. The wave is `wide` to each side and `long`. Then it pants: its weak moment.
    */
   dart: {
-    count: 4,
+    count: 2,
     coilSeconds: 0.85,
     down: 960,
     up: 760,

@@ -649,11 +649,12 @@ function kick(state: GameState, boss: Caddis, events: SimEvent[]): void {
 }
 
 /** In its bottle cap: it follows Seven slowly and throws pebbles. */
-function hide(state: GameState, boss: Caddis, events: SimEvent[]): void {
+function hide(state: GameState, boss: Caddis, group: CaddisGroup, events: SimEvent[]): void {
   const { hideSeconds } = BOSS.cap;
   const { stones } = phaseOf(boss);
   const step = 130 * TICK_SECONDS;
   boss.x += clamp(clamp(state.player.x, -560, 560) - boss.x, -step, step);
+  boss.y += clamp(group.top - boss.y, -step, step);
   if (boss.fired < stones && after(boss, 0.35 + (boss.fired * (hideSeconds - 0.6)) / stones))
     throwSkip(state, boss, events);
   if (!after(boss, hideSeconds)) return;
@@ -881,7 +882,7 @@ export function moveCaddis(
       if (after(boss, BOSS.cap.putSeconds)) setState(boss, "hiding");
       return;
     case "hiding":
-      hide(state, boss, events);
+      hide(state, boss, group, events);
       return;
     case "dazed":
       if (after(boss, BOSS.cap.dazedSeconds)) getUp(boss);
