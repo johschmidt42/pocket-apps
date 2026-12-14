@@ -230,6 +230,8 @@ export const ROACH_STEAM = {
   blowSeconds: 0.95,
   growSeconds: 0.16,
   length: 960,
+  /** The thin wisps at its end do not hurt: it hurts up to here. */
+  hurts: 850,
   near: 22,
   far: 50,
   /** The valves at the pipes of the two sides, and at the pipe over the field. */

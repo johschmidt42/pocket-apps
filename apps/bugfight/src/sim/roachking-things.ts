@@ -156,13 +156,13 @@ function moveJets(boss: RoachKing, events: SimEvent[]): void {
 export function insideSteam(jet: SteamJet, place: Point): number {
   const valve = STEAM.valves[jet.valve];
   if (valve === undefined) return -Infinity;
-  const { length, near, far } = STEAM;
+  const { length, hurts, near, far } = STEAM;
   const dx = place.x - valve.x;
   const dy = place.y - valve.y;
   const along = dx * Math.cos(valve.angle) + dy * Math.sin(valve.angle);
   const beside = Math.abs(dy * Math.cos(valve.angle) - dx * Math.sin(valve.angle));
   const part = clamp(along / length, 0, 1);
-  return Math.min(near + (far - near) * part - beside, along + near, length - along);
+  return Math.min(near + (far - near) * part - beside, along + near, hurts - along);
 }
 
 /** True while the steam of a jet hurts at this place: it grows out of its valve. */

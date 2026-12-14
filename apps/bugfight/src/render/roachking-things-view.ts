@@ -82,7 +82,10 @@ const STEAM_FRAGMENT = /* glsl */ `
     float beside = abs(across) / (wide * (0.82 + 0.3 * cloud + 0.5 * billow * (0.3 + vUv.x)));
     float jet = 1.0 - smoothstep(0.62, 1.0, beside);
     float front = vLook.y > 0.0 ? 1.0 - smoothstep(0.82, 1.0, vUv.x * ${ROACH_STEAM.growSeconds.toFixed(2)} / max(vLook.y, 0.001)) : 0.0;
-    float blow = jet * front * vLook.w * (0.62 + 0.5 * cloud) * (1.0 - smoothstep(0.86, 1.0, vUv.x));
+    // Its end is a ragged, round cloud, no straight edge.
+    float end = 1.0 - smoothstep(0.7, 0.94, vUv.x + 0.22 * (cloud - 0.5) + 0.12 * beside * beside);
+    end *= 1.0 - smoothstep(0.9, 1.0, vUv.x);
+    float blow = jet * front * vLook.w * (0.62 + 0.5 * cloud) * end;
     // The hiss: a puff at the valve that gets bigger, and thin wisps along the whole way.
     float hiss = vLook.x * (1.0 - step(0.0001, vLook.y));
     float puffs = clouds(vec2(along / 22.0 - time * 8.0, across / 15.0 + seed));

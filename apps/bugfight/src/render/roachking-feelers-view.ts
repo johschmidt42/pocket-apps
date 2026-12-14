@@ -82,7 +82,11 @@ export function createRoachKingFeelersView(): RoachKingFeelersView {
     if (danger > 0)
       bands.add(
         points,
-        (part) => ({ half: 26, color: PINK, alpha: 0.5 * danger * Math.min(part * 3, 1) }),
+        (part) => ({
+          half: 26 * Math.min((1 - part) * 5 + 0.1, 1),
+          color: PINK,
+          alpha: 0.5 * danger * Math.min(part * 3, 1),
+        }),
         true,
       );
     bands.add(points, (part) => ({
