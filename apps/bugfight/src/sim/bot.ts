@@ -16,6 +16,7 @@ import { dodgeRope, loopZones } from "./bot-longlegs.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightDragonfly } from "./bot-dragonfly.ts";
 import { fightFlylord } from "./bot-flylord.ts";
+import { fightRoachKing } from "./bot-roachking.ts";
 import { fightStag } from "./bot-stag.ts";
 import { createBottlePilot } from "./bot-bottles.ts";
 import { fightWeather } from "./bot-weather.ts";
@@ -299,6 +300,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The Lord of the Flies: out of his marks and off his ways.
     const fromFlylord = fightFlylord(state, { x: wantX, y: wantY });
     if (fromFlylord !== undefined) ({ x: wantX, y: wantY } = fromFlylord);
+    // The Cockroach King: off the way of his antenna, his body and his steam, under his head or his belly, and at the switch.
+    const fromRoach = fightRoachKing(state);
+    if (fromRoach !== undefined) ({ x: wantX, y: wantY } = fromRoach);
     // The Master Builder: under a hole of its house, off its ways and its things.
     const fromCaddis = fightCaddis(state);
     if (fromCaddis !== undefined) ({ x: wantX, y: wantY } = fromCaddis);
@@ -367,6 +371,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       fire:
         fromPearl?.fire ??
         fromCoal?.fire ??
+        fromRoach?.fire ??
         fromCaddis?.fire ??
         fromWaspQueen?.fire ??
         fromIron?.fire ??

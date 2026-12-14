@@ -259,6 +259,41 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "ironRoar",
+  "ironRage",
+  "ironDeath",
+  "ironRattle",
+  "ironCrates",
+  "ironTurn",
+  "ironCurl",
+  "ironWind",
+  "ironLaunch",
+  "ironBounce",
+  "ironDizzy",
+  "ironRear",
+  "ironSlam",
+  "ironBrick",
+  "ironShake",
+  "ironRust",
+  "ironDisc",
+  "ironCatch",
+  "ironWall",
+  "ironCrack",
+  "ironBreak",
+  "ironStrain",
+  "ironMoult",
+  "ironShell",
+  "ironLeap",
+  "ironWell",
+  "ironCall",
+  "ironYoung",
+  "ironDrink",
+  "ironMend",
+  "ironChoke",
+  "ironDazzle",
+  "ironHeat",
+  "ironWheel",
+  "ironCool",
   "corkShot",
   "corkBounce",
   "corkFoam",
@@ -573,6 +608,7 @@ export const SOUND_NAMES = [
   "harvestmanBreak",
   "harvestmanTwitch",
   "centipedeTrail",
+  "ironRollLoop",
   "millipedeCrawl",
   "centipedeDeath",
   "jawOpen",
@@ -1514,6 +1550,41 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  ironRoar: takes("ironRoar", [0.6, 0.58], 0.5), // -28
+  ironRage: takes("ironRage", [0.59, 0.6], 0.5), // -28
+  ironDeath: takes("ironDeath", [0.59, 0.58], 0.5), // -28
+  ironRattle: takes("ironRattle", [0.65, 0.66], 0.2), // -32
+  ironCrates: takes("ironCrates", [0.67, 0.69], 0.5), // -28
+  ironTurn: takes("ironTurn", [0.3, 0.24], 0.3), // -36
+  ironCurl: takes("ironCurl", [0.64, 0.48], 0.3), // -32
+  ironWind: takes("ironWind", [0.42, 0.38], 0.3), // -32
+  ironLaunch: takes("ironLaunch", [0.49, 0.5], 0.3), // -32
+  ironBounce: takes("ironBounce", [0.57, 0.69, 0.72], 0.1), // -30
+  ironDizzy: takes("ironDizzy", [0.37, 0.35], 0.5), // -33
+  ironRear: takes("ironRear", [0.42, 0.39], 0.3), // -32
+  ironSlam: takes("ironSlam", [0.79, 0.83], 0.3), // -28
+  ironBrick: takes("ironBrick", [0.5, 0.39, 0.67, 0.42], 0.06), // -36
+  ironShake: takes("ironShake", [0.39, 0.39], 0.3), // -32
+  ironRust: takes("ironRust", [0.49, 0.52], 0.1), // -33
+  ironDisc: takes("ironDisc", [0.33, 0.34, 0.36], 0.1), // -33
+  ironCatch: takes("ironCatch", [0.54, 0.57], 0.1), // -36
+  ironWall: takes("ironWall", [0.46, 0.5], 0.5), // -31
+  ironCrack: takes("ironCrack", [0.43, 0.29, 0.4], 0.08), // -35
+  ironBreak: takes("ironBreak", [0.65, 0.52], 0.1), // -30
+  ironStrain: takes("ironStrain", [0.37, 0.36], 0.5), // -32
+  ironMoult: takes("ironMoult", [0.46, 0.47], 0.5), // -30
+  ironShell: takes("ironShell", [0.31, 0.3], 0.1), // -34
+  ironLeap: takes("ironLeap", [0.44, 0.44], 0.3), // -31
+  ironWell: takes("ironWell", [0.65, 0.58], 0.5), // -28
+  ironCall: takes("ironCall", [0.68, 0.5], 0.3), // -32
+  ironYoung: takes("ironYoung", [0.67, 0.71, 0.71], 0.08), // -31
+  ironDrink: takes("ironDrink", [0.33, 0.33], 0.5), // -33
+  ironMend: takes("ironMend", [0.42, 0.47], 0.5), // -32
+  ironChoke: takes("ironChoke", [0.44, 0.45], 0.5), // -31
+  ironDazzle: takes("ironDazzle", [0.34, 0.38], 0.3), // -34
+  ironHeat: takes("ironHeat", [0.42, 0.43], 0.5), // -31
+  ironWheel: takes("ironWheel", [0.55, 0.58], 0.3), // -29
+  ironCool: takes("ironCool", [0.38, 0.38], 0.5), // -32
   corkShot: takes("corkShot", [0.44, 1.01], 0.2), // -31
   corkBounce: takes("corkBounce", [0.24, 0.27, 0.4], 0.05), // -37
   corkFoam: takes("corkFoam", [0.32, 0.32], 0.2), // -35
@@ -1828,6 +1899,7 @@ export const SOUNDS = {
   harvestmanBreak: takes("harvestmanBreak", [1.6, 1.24], 0.2), // -26
   harvestmanTwitch: takes("harvestmanTwitch", [0.26, 0.27], 0.1), // -38
   centipedeTrail: { a: loopFile("loop-centipedeTrail-1", 4, 0.6) }, // -33, a loop
+  ironRollLoop: { a: loopFile("loop-ironRollLoop-1", 5.4, 0.54) }, // -34, a loop
   millipedeCrawl: { a: loopFile("loop-millipedeCrawl-1", 5.4, 0.27) }, // -40, a loop
   centipedeDeath: takes("centipedeDeath", [0.73, 0.74], 2.2), // -26
   // The attack of a trap-jaw ant: it opens its jaws (a warning), jumps in a flash, and snaps. The user did not hear the

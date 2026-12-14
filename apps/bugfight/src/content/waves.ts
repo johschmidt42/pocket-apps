@@ -41,6 +41,12 @@ import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { HARVESTMAN, type HarvestmanFootGroup, type HarvestmanGroup } from "./harvestman.ts";
 import { DRAGONFLY, type DragonflyGroup } from "./dragonfly.ts";
+import {
+  ROACH_KING,
+  ROACH_LIGHT,
+  type RoachKingGroup,
+  type RoachKingHeadGroup,
+} from "./roachking.ts";
 import { FLYLORD, type CourtierGroup, type FlylordGroup, type PupaGroup } from "./flylord.ts";
 import {
   CADDIS,
@@ -206,6 +212,9 @@ export type Wave = {
   /** The harvestman: a mini boss of chapter 3 (see `content/harvestman.ts`), and its eight feet. */
   harvestman?: HarvestmanGroup;
   harvestmanFeet?: HarvestmanFootGroup;
+  /** The Cockroach King: a mini boss of chapter 5 (see `content/roachking.ts`), and his head. */
+  roachKing?: RoachKingGroup;
+  roachKingHead?: RoachKingHeadGroup;
   /** The Lord of the Flies: a mini boss of chapter 3 (see `content/flylord.ts`), his courtiers and his pupae. */
   flylord?: FlylordGroup;
   courtiers?: CourtierGroup;
@@ -356,6 +365,8 @@ export const GROUP_OF = {
   centipedesegment: "centipedeSegments",
   harvestman: "harvestman",
   harvestmanfoot: "harvestmanFeet",
+  roachking: "roachKing",
+  roachkinghead: "roachKingHead",
   flylord: "flylord",
   courtier: "courtiers",
   pupa: "pupae",
@@ -910,6 +921,7 @@ export const BOSS_CHOICES = [
   "caddis",
   "dragonfly",
   "giantmosquito",
+  "roachking",
   "ironwoodlouse",
 ] as const;
 
@@ -944,6 +956,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   dragonfly: ["dragonfly"],
   giantmosquito: ["giantmosquito"],
   ironwoodlouse: ["ironwoodlouse"],
+  roachking: ["roachking"],
 };
 
 /** The wave of each boss fight. */
@@ -998,6 +1011,13 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     ironParts: { count: 0 },
     woodlice: { count: 0, top: 70 },
   },
+  // His court comes only when he calls it. He brings the big lamp of his hall: its switch is part of the fight.
+  roachking: {
+    roachKing: { top: 165 },
+    roachKingHead: { count: 1 },
+    cockroaches: { count: 0 },
+    lamps: ROACH_LIGHT,
+  },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -1018,4 +1038,5 @@ export const BOSS_INFO: {
   dragonfly: DRAGONFLY,
   giantmosquito: GIANT_MOSQUITO,
   ironwoodlouse: IRON_WOODLOUSE,
+  roachking: ROACH_KING,
 };

@@ -527,6 +527,27 @@ import {
   isDragonflyHarmless,
   isDragonflyUntouchable,
 } from "./dragonfly-body.ts";
+import {
+  addRoachKing,
+  botIgnoresRoachKing,
+  hurtRoachKing,
+  isRoachKingHarmless,
+  isRoachKingUntouchable,
+  moveRoachKing,
+  roachKingDamage,
+  roachKingDied,
+  roachKingKeep,
+  roachKingParts,
+} from "./roachking.ts";
+import {
+  addRoachKingHead,
+  hurtRoachHead,
+  isHeadAway,
+  moveRoachKingHead,
+  roachHeadDamage,
+  tendHead,
+} from "./roachkinghead.ts";
+import { isCourtHarmless } from "./roachking-court.ts";
 import { addCourtiers, courtierLine, courtiersLeave, moveCourtier } from "./courtiers.ts";
 import { addPupae, movePupa, pupaeHatch } from "./pupae.ts";
 import {
@@ -1349,7 +1370,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     shell: (roach, damage, events, state) => popHead(state, roach, damage, events),
     onDeath: endRun,
     fuseOver: isRunOver,
-    harmless: (roach) => roach.state === "squeezing",
+    harmless: (roach) => roach.state === "squeezing" || isCourtHarmless(roach),
     inLine: roachLine,
     // The body without a head is beaten already: the bot only keeps away from it.
     botIgnores: isHeadless,
@@ -2003,6 +2024,44 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: flylordKeep,
     botWeapon: () => "own",
   },
+  // The second mini boss of chapter 5 (see `roachking.ts`): the king, and in phase 2 his body without a head. His antennas, his
+  // things and his steam have their own check in `hits.ts`.
+  roachking: {
+    ...PLAIN,
+    add: addRoachKing,
+    move: moveRoachKing,
+    damage: (boss, _by, damage) => roachKingDamage(boss, damage),
+    gasProof: isRoachKingUntouchable,
+    silkProof: isRoachKingUntouchable,
+    harmless: isRoachKingHarmless,
+    moreBodies: roachKingParts,
+    onHurt: hurtRoachKing,
+    onDeath: roachKingDied,
+    lootless: true,
+    botIgnores: botIgnoresRoachKing,
+    botKeep: roachKingKeep,
+    botWeapon: () => "own",
+  },
+  // His head (see `roachkinghead.ts`): in phase 2 it is off, and a target with the same life.
+  roachkinghead: {
+    ...PLAIN,
+    add: addRoachKingHead,
+    move: (state, head, _group, events) => {
+      moveRoachKingHead(state, head, events);
+    },
+    startAttacks: (state) => {
+      tendHead(state);
+    },
+    hidden: isHeadAway,
+    damage: (head, _by, damage) => roachHeadDamage(head, damage),
+    onHurt: hurtRoachHead,
+    gasProof: isHeadAway,
+    silkProof: () => true,
+    harmless: isHeadAway,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
   // The first mini boss of chapter 4 (see `dragonfly.ts`). It changes its body: first the larva in the water, then the
   // dragonfly. Nothing hurts it in its entrance, its cries and its hatching. Its arm and its long abdomen are targets too.
   dragonfly: {
@@ -2562,6 +2621,7 @@ export function isLootless(enemy: Enemy): boolean {
   if (enemy.kind === "fruitfly") return !enemy.loaded;
   // A cockroach drops its loot when its head pops off.
   if (isHeadless(enemy)) return true;
+  if (enemy.kind === "cockroach" && enemy.duty !== null) return true;
   return simOf(enemy.kind).lootless || (enemy.kind === "firefly" && enemy.called);
 }
 

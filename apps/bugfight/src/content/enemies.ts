@@ -28,6 +28,7 @@ import { CELLAR_SPIDER, MILLIPEDE } from "./longlegs.ts";
 import { MEAL_MOTH, SILVERFISH } from "./lightfolk.ts";
 import { DRAGONFLY } from "./dragonfly.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
+import { ROACH_KING, ROACH_KING_HEAD } from "./roachking.ts";
 import { CADDIS, CADDIS_NET, CADDIS_PART, CADDIS_THING } from "./caddis.ts";
 
 /**
@@ -129,6 +130,8 @@ export const ENEMY_KINDS = [
   "flylord",
   "courtier",
   "pupa",
+  "roachking",
+  "roachkinghead",
   "caddis",
   "caddispart",
   "caddisthing",
@@ -2877,6 +2880,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   flylord: FLYLORD,
   courtier: COURTIER,
   pupa: PUPA,
+  roachking: ROACH_KING,
+  roachkinghead: ROACH_KING_HEAD,
   caddis: CADDIS,
   caddispart: CADDIS_PART,
   caddisthing: CADDIS_THING,

@@ -106,6 +106,8 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "boiler-room": { x: 31, y: 24.5, place: "top-[24.5cqw] left-[31cqw]", size: "step" },
   "old-drain": { x: 31.5, y: 34.5, place: "top-[34.5cqw] left-[31.5cqw]", size: "step" },
   "old-vault": { x: 49.5, y: 34.5, place: "top-[34.5cqw] left-[49.5cqw]", size: "step" },
+  "woodlouse-workshop": { x: 57.5, y: 37, place: "top-[37cqw] left-[57.5cqw]", size: "step" },
+  "iron-woodlouse": { x: 69.5, y: 34.5, place: "top-[34.5cqw] left-[69.5cqw]", size: "end" },
 };
 
 /**

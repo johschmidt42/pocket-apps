@@ -39,6 +39,8 @@ import { stagBranch } from "./stagbranch.ts";
 import { dragonfly } from "./dragonfly.ts";
 import { dragonSkin } from "./dragonfly-larva.ts";
 import { flylord } from "./flylord.ts";
+import { roachKing } from "./roachking.ts";
+import { roachKingHead } from "./roachkinghead.ts";
 import { courtier } from "./courtier.ts";
 import { pupa } from "./pupa.ts";
 import { paperWall } from "./paperwall.ts";
@@ -214,6 +216,8 @@ export const FIGURES: Figure[] = [
   ironWoodlouse,
   ironPart,
   flylord,
+  roachKing,
+  roachKingHead,
   dragonfly,
   dragonSkin,
   courtier,

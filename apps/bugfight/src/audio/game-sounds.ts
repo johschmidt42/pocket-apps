@@ -103,6 +103,9 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   // The Iron Woodlouse walks and rolls.
   "ironwoodlouse",
   "ironpart",
+  // Their king flies only in phase 3, and his wings rattle.
+  "roachking",
+  "roachkinghead",
   "bottle",
   "waternut",
   "silverfish",
@@ -389,6 +392,7 @@ const LASTING = [
   "rollLoop",
   "centipedeTrail",
   "millipedeCrawl",
+  "ironRollLoop",
 ] as const;
 
 /** The sound of each place: it lasts while the game runs there, under the music. */
@@ -464,6 +468,8 @@ const BOSS_MUSIC = {
   giantcutter: "musicBossCutter",
   centipede: "musicBossCentipede",
   harvestman: "musicBossHarvestman",
+  // The Cockroach King has no music of his own yet: the dark piece of the cellar plays.
+  roachking: "musicCellarVault",
   caddis: "musicBossCaddis",
   stagbeetle: "musicBossStag",
   flylord: "musicBossFly",
@@ -621,12 +627,14 @@ function levelsOf(
   if (state.enemies.some(isBurrowing)) levels.set("centipedeTrail", 1);
   // The balls of the ball rollers roll over the leaves, the woodlice over the floor of the cellar.
   const rolling = state.enemies.filter(
-    (enemy) =>
-      isRolling(enemy) ||
-      (enemy.kind === "woodlouse" && enemy.state === "rolling") ||
-      (enemy.kind === "ironwoodlouse" && IRON_ROLLS.has(enemy.state)),
+    (enemy) => isRolling(enemy) || (enemy.kind === "woodlouse" && enemy.state === "rolling"),
   ).length;
   levels.set("rollLoop", groupLevel(count(["rollball"]) + rolling, FULL_ROLL));
+  // The iron ball of the Iron Woodlouse.
+  const iron = state.enemies.some(
+    (enemy) => enemy.kind === "ironwoodlouse" && IRON_ROLLS.has(enemy.state),
+  );
+  if (iron) levels.set("ironRollLoop", 1);
   // The hundreds of feet of the millipedes, as long as one is on the floor.
   levels.set("millipedeCrawl", groupLevel(count(["millipede"]), FULL_MILLIPEDES));
   // In the bottle run, the wind rushes past Seven, as fast as he flies.

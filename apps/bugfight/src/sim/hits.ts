@@ -36,6 +36,7 @@ import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
 import { centipedeStrikes } from "./centipede.ts";
 import { flylordStrikes } from "./flylord.ts";
+import { roachKingStrikes } from "./roachking.ts";
 import { ringsHurt } from "./year-rings.ts";
 import { cellsHurt } from "./comb-cells.ts";
 import { catchInDrift } from "./drift-leaves.ts";
@@ -541,7 +542,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const needle = mosquitoStrikes(state);
   // The Iron Woodlouse: a brick of the vault, or the burning track of its wheel.
   const iron = ironStrikes(state);
-  const bosses = antlers || claws || belly || cells || needle || iron;
+  // The Cockroach King: his antenna, his bones and potatoes, or the steam of his pipes.
+  const whip = roachKingStrikes(state);
+  const bosses = antlers || claws || belly || cells || needle || iron || whip;
   // The hazard levels: the fly swatter, the tongue of the frog, the lightning between the cattails, and the last
   // water pearl that burst.
   const hazard =

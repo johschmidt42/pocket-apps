@@ -309,6 +309,8 @@ const PAINTERS: Record<LampKind, (context: Context) => void> = {
   miner: paintMiner,
   ship: paintShip,
   brazier: paintBrazier,
+  // The big lamp of the Cockroach King has its own picture and its cord (`roachking-hall-view.ts`).
+  hall: () => undefined,
 };
 
 /** The side of the picture of the halo, in field units. */
