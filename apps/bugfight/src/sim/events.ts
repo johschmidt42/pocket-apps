@@ -576,6 +576,18 @@ export type SimEvent =
   | { type: "whirligig-throw"; x: number; y: number }
   /** A hit frightens the beetles around it: `count` of them dive at once. */
   | { type: "whirligig-dive"; x: number; y: number; count: number }
+  /** A flare draws `count` meal moths into its light. */
+  | { type: "moth-lure"; x: number; y: number; count: number }
+  /** A flock of meal moths winds up tight and gathers dust: it attacks soon. Then it flies off in a line. */
+  | { type: "moth-gather"; x: number; y: number }
+  | { type: "moth-line"; x: number; y: number }
+  /** The lane of a shoal of silverfish glitters: it rushes soon. Then it rushes. */
+  | { type: "silverfish-glint"; x: number; y: number }
+  | { type: "silverfish-rush"; x: number; y: number }
+  /** A shoal of silverfish flees from a light. */
+  | { type: "silverfish-flee"; x: number; y: number }
+  /** A silverfish loses its silver scales: it is dull now. */
+  | { type: "silverfish-scales"; x: number; y: number }
   /** A water strider knocks on the water. `hurts`: the ring of the last one, with a gap. */
   | { type: "strider-tap"; x: number; y: number; hurts: boolean }
   /** Two rings cross: the water shoots up. */

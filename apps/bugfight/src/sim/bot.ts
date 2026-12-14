@@ -9,6 +9,7 @@ import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
 import { fightCentipede } from "./bot-centipede.ts";
 import { dodgeSwarms } from "./bot-flies.ts";
 import { dancerZones } from "./bot-dancers.ts";
+import { lightfolkZones } from "./bot-lightfolk.ts";
 import { dodgeWave, swimmerZones } from "./bot-swimmers.ts";
 import { fightCaddis } from "./bot-caddis.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
@@ -444,6 +445,8 @@ function stinkZones(state: GameState): Zone[] {
   return [
     // The spouts and the leap of the water striders.
     ...swimmerZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
+    // The dust of the meal moths, and the lanes of the silverfish.
+    ...lightfolkZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
     // The lines of the damselflies after their wheel.
     ...dancerZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
     // A young cloud still grows: the bot keeps away from its full size.

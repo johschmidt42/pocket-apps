@@ -3326,6 +3326,112 @@ export type Whirl = {
   aim: number;
 };
 
+/** A meal moth: one of the moths of a flock (`MothFlock`). See `MEAL_MOTH` in `content/lightfolk.ts`. */
+export type Mealmoth = EnemyBase & {
+  kind: "mealmoth";
+  /**
+   * - "waiting": out of the field, before its start. - "circling": around the light of its flock, or on its way to it.
+   * - "lured": a flare draws it into its light; dazzled, it does not hurt. - "lining": its flock winds up tight (the
+   *   warning). - "diving": on the winding line through the place of Seven.
+   */
+  state: "waiting" | "circling" | "lured" | "lining" | "diving";
+  /** The number of its flock, and its place in the order of the flock: the first one leads the line. */
+  flock: number;
+  place: number;
+  /** Two numbers from 0 to 1 that never change: its own flutter, and its own ring around the light. */
+  phase: number;
+  depth: number;
+  /** Its place without its flutter, its speed there, and the size of its flutter now. */
+  baseX: number;
+  baseY: number;
+  speedX: number;
+  speedY: number;
+  flit: number;
+  /** The light that draws it: the id of a lamp, or -1 and less for the leader of a flock (`lightOf()`). Null: none. */
+  lure: number | null;
+  /** The ticks in which it is dizzy after a flare, and in which no flare draws it. */
+  dizzyTicks: number;
+  fullTicks: number;
+  /** True for the leader in a place without lamps: it has the moon in its eyes. */
+  moon: boolean;
+  /** The start and the direction of its line. */
+  lineX: number;
+  lineY: number;
+  wayX: number;
+  wayY: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** A flock of meal moths: the light that it circles now, and its attack. */
+export type MothFlock = {
+  number: number;
+  /** The id of its lamp. Null in a place without lamps: there, its leader is the light. */
+  lamp: number | null;
+  /** The place of its light. */
+  x: number;
+  y: number;
+  /** The moths circle to the left (1) or to the right (-1). */
+  spin: Side;
+  phase: "roaming" | "gathering" | "diving";
+  ticks: number;
+  /** The moon in the eyes of its leader: the ticks of its flare and of its rest. */
+  flareTicks: number;
+  restTicks: number;
+};
+
+/** A puff of dust of the meal moths. `age` in ticks. */
+export type MothDust = { id: number; x: number; y: number; age: number };
+
+/** A silverfish: one of the fish of a shoal (`Shoal`). See `SILVERFISH` in `content/lightfolk.ts`. */
+export type Silverfish = EnemyBase & {
+  kind: "silverfish";
+  /** "waiting": out of the field, before its start. "swimming": on the way of its shoal. */
+  state: "waiting" | "swimming";
+  shoal: number;
+  /** Its way behind the head of its shoal, and its place on the way of the shoal (as `crawled`). */
+  behind: number;
+  at: number;
+  /** A number from 0 to 1 that never changes: its own wriggle. */
+  phase: number;
+  /** True after it lost its silver scales: it is dull, and its shoal is slower. */
+  dull: boolean;
+  aimX: number;
+  aimY: number;
+};
+
+/** A column (x) or a row (y, on the ground) of the net of joints, with the direction of a rush on it. */
+export type JointLane = { axis: "x" | "y"; at: number; sign: Side };
+
+/**
+ * A shoal of silverfish. Its head runs on the net of joints and draws its way (`trail`); each fish is on this way, `behind`
+ * the head. All places of a shoal are on the ground: the net goes down with it (`attacks.silverfish.drift`).
+ */
+export type Shoal = {
+  number: number;
+  /**
+   * - "hidden": out of the field. - "roaming": through the upper rows. - "warning": it stops, and its lane glitters.
+   * - "rushing": straight on its lane. - "fleeing": away from a light.
+   */
+  state: "hidden" | "roaming" | "warning" | "rushing" | "fleeing";
+  ticks: number;
+  /** The length of this state in ticks: out of the field, the warning, and the least time of its roaming. */
+  lastTicks: number;
+  /** The way of the head, from its oldest point to its newest, and the points that are next. */
+  trail: TrailPoint[];
+  ahead: Point[];
+  crawled: number;
+  /** The next crossing in front of its head (column, row), and the direction of the head. */
+  column: number;
+  row: number;
+  dirX: number;
+  dirY: number;
+  /** The lane of its rush. */
+  lane: JointLane | null;
+  /** The number of its rushes so far. */
+  rushes: number;
+};
+
 /** A damselfly: it steps aside from two stones, then it is out of breath. See `DAMSELFLY` in `content/dancers.ts`. */
 export type Damselfly = EnemyBase & {
   kind: "damselfly";
@@ -3871,6 +3977,8 @@ export type Enemy =
   | Strider
   | Damselfly
   | Mayfly
+  | Mealmoth
+  | Silverfish
   | Weaver
   | Argiope
   | Mother
@@ -4002,6 +4110,10 @@ export type Attacks = {
    * middle of the ball of light, once the last ones gather.
    */
   mayfly: { ticks: number; skins: MayflySkin[]; ball: Point | null; turned: number };
+  /** After `ticks`, the next flock of meal moths attacks. The flocks, the dust behind their lines, and its next id. */
+  mealmoth: { ticks: number; flocks: MothFlock[]; dust: MothDust[]; nextDust: number };
+  /** After `ticks`, the next shoal of silverfish rushes. `drift`: how far the ground went down. */
+  silverfish: { ticks: number; drift: number; shoals: Shoal[] };
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
   /** After `ticks`, the next wasp spider can bite. */

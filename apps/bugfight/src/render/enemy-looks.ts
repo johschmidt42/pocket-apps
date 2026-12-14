@@ -118,6 +118,8 @@ import { whirligig, WHIRLIGIG_DEATH_SECONDS } from "../models/whirligig.ts";
 import { strider, STRIDER_DEATH_SECONDS } from "../models/strider.ts";
 import { damselfly, DAMSELFLY_COLORS, DAMSELFLY_DEATH_SECONDS } from "../models/damselfly.ts";
 import { mayfly, MAYFLY_COLORS, MAYFLY_DEATH_SECONDS } from "../models/mayfly.ts";
+import { MEAL_MOTH_COLORS, MEAL_MOTH_DEATH_SECONDS, mealmoth } from "../models/mealmoth.ts";
+import { silverfish, SILVERFISH_COLORS, SILVERFISH_DEATH_SECONDS } from "../models/silverfish.ts";
 import { STRIDER } from "../content/swimmers.ts";
 import { leapOfStrider } from "../sim/striders.ts";
 import { EGG_CLUSTER, GREENBOTTLE } from "../content/flies.ts";
@@ -1296,6 +1298,52 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       fastest: 260,
       size: 5,
       fall: 120,
+    },
+  },
+  mealmoth: {
+    figure: mealmoth,
+    motion: byState({
+      waiting: "hover",
+      circling: "hover",
+      lured: "dazzled",
+      lining: "gather",
+      diving: "dive",
+    }),
+    attackMotions: ["gather", "dive"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    ownView: true,
+    deathSeconds: MEAL_MOTH_DEATH_SECONDS,
+    // The scales of its wings: they sail down as dust.
+    splinters: {
+      ...SPLINTERS,
+      count: 7,
+      colors: [new Color(MEAL_MOTH_COLORS.copperLight), new Color(MEAL_MOTH_COLORS.silver)],
+      fastest: 220,
+      size: 4.5,
+      fall: 90,
+    },
+  },
+  silverfish: {
+    figure: silverfish,
+    motion: byState({ waiting: "hover", swimming: "hover" }),
+    attackMotions: [],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    ownView: true,
+    deathSeconds: SILVERFISH_DEATH_SECONDS,
+    // Drops of silver.
+    splinters: {
+      ...SPLINTERS,
+      count: 10,
+      colors: [new Color(SILVERFISH_COLORS.silver), new Color(SILVERFISH_COLORS.light)],
+      fastest: 330,
+      size: 5,
+      fall: 260,
     },
   },
   weaver: {

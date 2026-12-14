@@ -167,6 +167,15 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "skin-tear": "skinTear",
   "mayfly-gather": "mayflyGather",
   "mayfly-ring": "mayflyRing",
+  // The meal moths: a flare draws many, a flock winds up, its line flies off.
+  "moth-lure": "midgesFly",
+  "moth-gather": "whirligigSpin",
+  "moth-line": "midgesFly",
+  // The silverfish: the glitter in a lane, the rush, the flight from a light, the scales that fly.
+  "silverfish-glint": "cattailGlow",
+  "silverfish-rush": "caddisSkip",
+  "silverfish-flee": "whirligigDive",
+  "silverfish-scales": "shellCrack",
   // The popcorn: the pan rattles, a kernel jumps, splits and pops, a long chain, a burnt muffin, a kernel goes out on
   // the cloth, a saved muffin. A big and a giant kernel have a deeper burst (see `soundFor`).
   "pan-rattle": "panRattle",
@@ -456,6 +465,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   strider: "spider",
   damselfly: "wasp",
   mayfly: "mosquito",
+  mealmoth: "soft",
+  silverfish: "shell",
   bottle: "shell",
   chaser: "wasp",
   mosquito: "mosquito",
@@ -539,6 +550,9 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   // The dancers of the pond.
   damselfly: "deathDamselfly",
   mayfly: "deathMayfly",
+  // The folk of the cellar.
+  mealmoth: "deathFruitfly",
+  silverfish: "deathWhirligig",
   // The guests of the picnic.
   hoverfly: "deathHoverfly",
   housefly: "deathHousefly",

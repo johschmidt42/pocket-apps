@@ -307,6 +307,17 @@ import { clusterLine, eggclusterDied, isOnGround, moveEggcluster } from "./egg-c
 import { moveDanceMidge } from "./dance-midges.ts";
 import { addPearls, firstPearlAttack, movePearl, pearlsPlay, pushPearl } from "./pearl.ts";
 import { isAdrift, isBreakable, movePlant, plantBroke, plantShapeOf } from "./pearl-plants.ts";
+import { MEAL_MOTH } from "../content/lightfolk.ts";
+import { addMealmoths, lineOfMoth, moveMealmoth } from "./mealmoths.ts";
+import { firstMothAttack, flareMoon, moveFlocks } from "./moth-flocks.ts";
+import { firstShoals, moveShoals } from "./shoals.ts";
+import {
+  addSilverfish,
+  backOfSilverfish,
+  isSilverfishOut,
+  moveSilverfish,
+  scalesFly,
+} from "./silverfish.ts";
 import {
   addWhirligigs,
   depthOfWhirligig,
@@ -1225,6 +1236,36 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
       strikeWarning(scorpion) > 0 || strikePart(scorpion) > 0 ? WATER_SCORPION.reach + 45 : null,
     // The bot does not shoot down the field: it waits until a leaf comes back.
     botIgnores: (scorpion) => isAsleep(scorpion) && (scorpion.y < -110 || scorpion.y > 440),
+    botWeapon: () => "own",
+  },
+  // The meal moths around the lamps (see `mealmoths.ts`). Their flocks move in `startAttacks` (see `moth-flocks.ts`). The bot
+  // gets out of their line and their dust (`bot-lightfolk.ts`).
+  mealmoth: {
+    ...PLAIN,
+    add: addMealmoths,
+    move: moveMealmoth,
+    startAttacks: moveFlocks,
+    targetRadius: () => MEAL_MOTH.targetRadius,
+    // The leader with the moon in its eyes is tougher, and a hit makes its light flare up.
+    damage: (moth, _by, damage) => (moth.moon ? damage * MEAL_MOTH.moon.damage : damage),
+    onHurt: flareMoon,
+    // Dazzled by a flare, it attacks nobody.
+    harmless: (moth) => moth.state === "lured",
+    inLine: lineOfMoth,
+    botWeapon: () => "own",
+  },
+  // The silverfish on the joints of the floor (see `silverfish.ts`). Their shoals move in `startAttacks` (see `shoals.ts`).
+  silverfish: {
+    ...PLAIN,
+    add: addSilverfish,
+    move: moveSilverfish,
+    startAttacks: moveShoals,
+    onHurt: (_state, fish, _before, events) => {
+      scalesFly(fish, events);
+    },
+    moreBodies: backOfSilverfish,
+    moreTargets: backOfSilverfish,
+    botIgnores: isSilverfishOut,
     botWeapon: () => "own",
   },
   // The whirligig beetles in their whirls (see `whirligigs.ts`). The whirls move in `startAttacks` (see `whirls.ts`).
@@ -2329,6 +2370,8 @@ export function firstAttacks(): Attacks {
     strider: firstConcert(),
     damselfly: firstWheel(),
     mayfly: firstMayflies(),
+    mealmoth: firstMothAttack(),
+    silverfish: firstShoals(),
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),
     raindrop: firstLightning(),

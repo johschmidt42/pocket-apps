@@ -146,6 +146,8 @@ const ENGLISH = {
     striders: "Water Striders",
     damselflies: "Damselflies",
     mayflies: "Mayflies",
+    mealmoths: "Meal Moths",
+    silverfish: "Silverfish",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -1473,6 +1475,8 @@ const ENGLISH = {
     strider: "Water Strider",
     damselfly: "Damselfly",
     mayfly: "Mayfly",
+    mealmoth: "Meal Moth",
+    silverfish: "Silverfish",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
     mother: "Spider Mother",
@@ -1632,6 +1636,10 @@ const ENGLISH = {
       "It steps aside from your stone in a flash. But each stone costs it one of its two breaths: the blue shines on its back. When both are out, it hangs there and pants: now each hit counts double. Two of them draw a wheel in the air, then they dart down on both sides of it: the place between their lines is safe.",
     mayfly:
       "It lives for one evening, and it dances. Your first hit takes only its skin: the empty skin sinks slowly and catches your stones. Shoot past it, or tear it. When a mayfly raises its wings over you, it falls on the mark. The last ones wind together into a ball of light.",
+    mealmoth:
+      "It cannot leave a light alone. Shoot a lamp, and all moths around it spiral into the light, close together and dazzled: wait a moment, then shoot. When a small group winds itself up in a cloud of dust, it flies at you in a line. Its trail of dust hurts as long as it has a pink rim.",
+    silverfish:
+      "It swims in the joints of the floor, and it turns only at a crossing. When the scales glitter in a joint, a shoal shoots through it: move out of that lane and shoot along it. It is afraid of light: a lamp that flares chases all of them out. Your first hits take its silver, then it is slow.",
     hornet:
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
@@ -2544,6 +2552,8 @@ const GERMAN: Texts = {
     striders: "Wasserläufer",
     damselflies: "Prachtlibellen",
     mayflies: "Eintagsfliegen",
+    mealmoths: "Mehlmotten",
+    silverfish: "Silberfischchen",
     all: "Alle",
   },
   figures: "Figuren",
@@ -3853,6 +3863,8 @@ const GERMAN: Texts = {
     strider: "Wasserläufer",
     damselfly: "Prachtlibelle",
     mayfly: "Eintagsfliege",
+    mealmoth: "Mehlmotte",
+    silverfish: "Silberfischchen",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
     mother: "Spinnenmutter",
@@ -4013,6 +4025,10 @@ const GERMAN: Texts = {
       "Sie weicht deinem Kern blitzschnell aus. Aber jeder Kern kostet sie einen von zwei Atemzügen: die blauen Lichter auf ihrem Rücken. Sind beide aus, hängt sie keuchend in der Luft, und jeder Treffer zählt doppelt. Zwei von ihnen zeichnen ein Rad in die Luft, dann schießen sie links und rechts davon herab: Zwischen ihren Bahnen bist du sicher.",
     mayfly:
       "Sie lebt einen Abend lang, und sie tanzt. Dein erster Treffer nimmt ihr nur die Haut: Die leere Hülle sinkt langsam und fängt deine Kerne ab. Schieß daran vorbei oder zerreiß sie. Stellt eine Eintagsfliege über dir die Flügel auf, stürzt sie auf die Markierung. Die letzten winden sich zu einer Lichtkugel zusammen.",
+    mealmoth:
+      "Sie kann kein Licht in Ruhe lassen. Schieß auf eine Lampe, und alle Motten ringsum kreisen geblendet und dicht gedrängt ins Licht: Warte kurz, dann schieß. Dreht sich eine kleine Gruppe in einer Staubwolke ein, fliegt sie in einer Reihe auf dich zu. Ihre Staubspur tut weh, solange sie einen rosa Rand hat.",
+    silverfish:
+      "Es schwimmt in den Fugen des Bodens und biegt nur an Kreuzungen ab. Glitzern Schuppen in einer Fuge, schießt gleich ein Schwarm hindurch: Flieg aus dieser Bahn und schieß an ihr entlang. Es fürchtet das Licht: Flammt eine Lampe auf, fliehen alle. Deine ersten Treffer nehmen ihm das Silber, dann ist es langsam.",
     hornet:
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Lebenspunkte.",
     weaver:
