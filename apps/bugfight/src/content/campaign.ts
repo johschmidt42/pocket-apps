@@ -402,21 +402,21 @@ const CHAPTER_2_TOUGHER: Partial<Record<EnemyKindName, number>> = {
  * chapter.
  */
 const CHAPTER_3_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ant: 2,
-  fireant: 2,
-  leafcutter: 2,
-  armyant: 2,
-  kamikaze: 2,
-  woodant: 1.8,
-  carpenter: 1.8,
-  trapjaw: 1.8,
-  beetle: 2.2,
-  chafer: 2,
-  caterpillar: 1.6,
-  peacock: 1.6,
-  firefly: 1.5,
-  hornet: 1.8,
-  wasp: 1.5,
+  ant: 2.3,
+  fireant: 2.3,
+  leafcutter: 2.3,
+  armyant: 2.3,
+  kamikaze: 2.3,
+  woodant: 2.1,
+  carpenter: 2.1,
+  trapjaw: 2.1,
+  beetle: 2.5,
+  chafer: 2.3,
+  caterpillar: 2,
+  peacock: 2,
+  firefly: 1.7,
+  hornet: 2.2,
+  wasp: 2.4,
 };
 
 export const CAMPAIGN: CampaignPart[] = [
@@ -1016,7 +1016,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "braid", motion: "march" },
           { entry: "curls", motion: "sway" },
         ],
-        amount: 1.2,
+        amount: 1.1,
         onlyPrimary: false,
       },
       // Over the blanket: ants from the lawn carry the crumbs away, and the first cloud of fruit flies comes.
@@ -1039,7 +1039,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "pincer", motion: "dive" },
           { entry: "braid", motion: "dart" },
         ],
-        amount: 1.2,
+        amount: 1.35,
         onlyPrimary: false,
       },
       // The first hazard level: a person hits at the flies.
@@ -1070,7 +1070,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "heart", motion: "sweep" },
           { entry: "cascade", motion: "march" },
         ],
-        amount: 1.25,
+        amount: 1.4,
         onlyPrimary: false,
       },
       // The mini boss: the Lord of the Flies. He brings his own cake: thus the form is the blanket, not the cake.
@@ -1098,7 +1098,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["harlequins", "greenbottles"],
         ],
         moves: [null, null, { entry: "braid", motion: "split" }, null, null],
-        amount: 1.25,
+        amount: 1.5,
         onlyPrimary: false,
       },
       // At the grill in the dusk: the light of the embers pulls the fireflies and the hornets.
@@ -1121,7 +1121,7 @@ export const CAMPAIGN: CampaignPart[] = [
           null,
           { entry: "helix", motion: "figure8" },
         ],
-        amount: 1.3,
+        amount: 1.5,
         onlyPrimary: false,
       },
       // The second hazard level: hot kernels fly out of the pan on the grill.
@@ -1144,20 +1144,20 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "waves",
         form: "jars",
         waves: [
-          ["wasps"],
+          ["wasps", "hoverflies"],
           ["cuckoowasps"],
           ["hoverflies"],
           ["wasps", "fruitflies"],
           ["cuckoowasps", "kamikazes"],
         ],
         moves: [
-          null,
+          { entry: "braid", motion: "sway" },
           null,
           { formation: "hourglass", entry: "cascade", motion: "swap" },
           null,
           { entry: "spiral", motion: "dart" },
         ],
-        amount: 1.25,
+        amount: 1.5,
         onlyPrimary: false,
       },
       // The third hazard level: the fast flight between the bottles.
@@ -1184,7 +1184,7 @@ export const CAMPAIGN: CampaignPart[] = [
           null,
           { entry: "curls", motion: "dart" },
         ],
-        amount: 1.35,
+        amount: 1.6,
         onlyPrimary: false,
       },
       // The last workshop, just before the queen of the wasps.

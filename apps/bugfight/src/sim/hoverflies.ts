@@ -199,7 +199,7 @@ export function firstHoverflyAttack(): Countdown {
 /**
  * The hover flies shadow Seven one after the other. When it is time, the one at its place nearest over him darts, if
  * not too many are away. Two of them stand at his two sides. While Seven flies so high that a hover fly
- * has no room over him, none comes. `free` are the hover flies that are not wrapped.
+ * has no room over him, none comes. The last ones come one at a time, with a pause (`HOVERFLY.last`). `free` are the hover flies that are not wrapped.
  */
 export function startHoverflyAttacks(
   state: GameState,
@@ -222,8 +222,11 @@ export function startHoverflyAttacks(
       nearestSide = side;
     }
   }
-  if (nearest === undefined || !hasRoom || away.length >= HOVERFLY.mostShadows) {
-    attack.ticks = ticksOf(RETRY_SECONDS);
+  const last = free.length <= HOVERFLY.last.flies;
+  const most = last ? 1 : HOVERFLY.mostShadows;
+  if (nearest === undefined || !hasRoom || away.length >= most) {
+    // The last ones wait at their places between two shadows: there Seven gets them.
+    attack.ticks = ticksOf(last ? HOVERFLY.last.restSeconds : RETRY_SECONDS);
     return;
   }
   // It comes to the side of its own place, but not between Seven and a near side edge. A second one takes the other side.

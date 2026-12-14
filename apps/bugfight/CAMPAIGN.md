@@ -239,29 +239,41 @@ Rules and numbers:
 - **The stag beetle:** see "The stag beetle, the boss of chapter 2" in DESIGN.md.
 - **The map:** the path starts at the bottom left and goes to the giant leafcutter in the right curve, back along the top to the giant centipede in the left curve, and then through the middle. The stag beetle sits in the middle.
 
-## Chapter 3 (plan of 2026-12-13, in work)
+## Chapter 3 (built on 2026-12-13 and 2026-12-14)
 
 The picnic (`picnic`). The user let Claude decide again on 2026-12-13: "Leave all decisions to you again, so far you have a good hand. A variety of enemies is important, places too. Vary the attack formations and the levels." Thus everything here is Claude's choice until the user plays it.
 
-**The idea:** a summer picnic from noon to dusk. The food pulls the guests that nobody invited: hover flies, house flies, fruit flies, greenbottles, harlequin ladybugs and wasps. Nearly no enemy here is an ant: after the blocks of chapter 1 and the crawlers of chapter 2, this is the chapter of the good fliers. The way goes over the lawn, the blankets and the food to the grill at dusk, and then into the paper nest of the wasps.
+**The idea:** a summer picnic from noon to dusk. The food pulls the guests that nobody invited: hover flies, house flies, fruit flies, greenbottles, harlequin ladybugs and wasps. Ants are rare here: after the blocks of chapter 1 and the crawlers of chapter 2, this is the chapter of the good fliers. The way goes over the lawn, the blankets and the food to the grill at dusk, and then into the paper nest of the wasps.
 
-0. "The Drum" ("Die Trommel"), a workshop with the fork of the drum: a drum that gets stones back from a kill ("refill"), or a drum with a strong last stone ("finale").
-1. "On the Lawn" ("Auf der Wiese"), waves: hover flies, and the first house flies.
-2. "The Picnic Blanket" ("Die Picknickdecke"), waves: house flies, fruit flies, hover flies.
-3. The first hazard level: "The Fly Swatter" ("Die Fliegenklatsche"). A person hits at the flies, and Seven flies among them.
-4. "The Cream Cake" ("Die Sahnetorte"), waves: fruit flies and greenbottles.
-5. The mini boss: "The Lord of the Flies" ("Der Herr der Fliegen"), on the cake.
-6. Workshop 1.
-7. "The Melon" ("Die Melone"), waves: harlequin ladybugs, the rivals of Seven.
-8. "At the Grill" ("Am Grill"), waves in the light of the embers: greenbottles, hornets, harlequins.
-9. The second hazard level: "Popcorn!" ("Popcorn!"): hot kernels fly out of the pan on the grill, and Seven guards the muffins (a tribute to Missile Command).
-10. The second mini boss: "The Harvestman" ("Der Weberknecht"): eight giant legs.
-11. Workshop 2.
-12. "The Jam Jars" ("Die Marmeladengläser"), waves: wasps and cuckoo wasps.
-13. The third hazard level: "The Bottle Run" ("Der Flaschenslalom"): a fast flight between tall bottles.
-14. "The Paper Nest" ("Das Papiernest"), six waves: the longest level.
+0. "The Fork" ("Die Gabelung"), a workshop with the fork of the drum, on a picnic basket: a drum that gets stones back from a kill ("refill"), or a drum with a strong last stone ("finale").
+1. "On the Lawn" ("Auf der Wiese"), waves: the hover flies as a daisy on a carousel; house flies; hover flies with rose chafers; house flies with fire ants; hover flies with the spiny caterpillars. 1.1 times.
+2. "The Picnic Blanket" ("Die Picknickdecke"), waves: house flies with leafcutter ants; the fruit flies; army ants with hover flies; fruit flies with carpenter ants; house flies, hover flies and caterpillars. 1.35 times.
+3. The first hazard level: "The Fly Swatter" ("Die Fliegenklatsche"): a person hits at the flies, and Seven flies among them (see "The fly swatter" below).
+4. "The Cream Cake" ("Die Sahnetorte"), waves: the greenbottles and their bombs, alone and then with fruit flies, house flies, kamikaze ants and rose chafers. 1.4 times.
+5. The first mini boss: "The Lord of the Flies" ("Der Herr der Fliegen"), in the form "blanket": he brings his own cake, and he eats it up. 2500 hit points.
+6. Workshop 1, over the cake.
+7. "The Melon" ("Die Melone"), waves: the harlequin ladybugs, the rivals of Seven, with fruit flies, stink bugs, house flies and trap-jaw ants. 1.5 times.
+8. "At the Grill" ("Am Grill"), waves in the light of the embers: fire ants as a windmill; hornets; bombardier beetles; harlequins with fireflies; hornets, greenbottles and wood ants. 1.5 times: a hard level.
+9. The second hazard level: "Popcorn!" ("Popcorn!"): hot kernels fly out of the pan on the grill, and Seven guards the muffins (see "The popcorn" below; a tribute to Missile Command).
+10. The second mini boss: "The Harvestman" ("Der Weberknecht"), in the form "grill": eight giant legs, and a small body high over them. 3800 hit points.
+11. Workshop 2, at the grill.
+12. "The Jam Jars" ("Die Marmeladengläser"), waves: the wasps with their nests (for the first time in the campaign), the cuckoo wasps, and a block of hover flies as an hourglass that swaps its halves. 1.5 times.
+13. The third hazard level: "The Bottle Run" ("Der Flaschenslalom"): a fast flight between tall bottles (see "The bottle run" below).
+14. "The Paper Nest" ("Das Papiernest"), six waves with nearly all guests of the chapter: the longest level. 1.6 times.
 15. Workshop 3, just before the queen.
-16. "The Wasp Queen" ("Die Wespenkönigin"): the boss fight, in the hall of combs.
+16. "The Wasp Queen" ("Die Wespenkönigin"): the boss fight, a duel with 5 phases in her hall of combs (the form "comb").
+
+Rules and numbers:
+
+- **New enemies:** the hover fly (the base enemy of the chapter, in blocks of 40), the house fly, the fruit fly, the greenbottle, the harlequin ladybug and the cuckoo wasp. See their sections in [DESIGN.md](DESIGN.md).
+- **New moves:** the levels use the four new formations (windmill, daisy, chevrons, hourglass), the four new ways in (cascade, braid, curls, carousel) and the four new motions (dart, march, swap, scatter). The test of the rule of variety asks for each of them.
+- **Tougher enemies:** the known kinds have about 2 to 2.5 times their life (`CHAPTER_3_TOUGHER`). The new kinds got their own life for this chapter.
+- **Balance** (2026-12-14, the bot with the fire power 4, the piercing stone and the double barrel, 4 games of each level with waves): all 28 games won, in 90 to 137 seconds. The grill is the hardest level (3 to 6 of 7 spots lost). The mini bosses take about 70 and 60 seconds, the wasp queen about 115.
+- **A bug that the bot found:** the last two hover flies copied the moves of Seven without an end, beside his line of fire: the wave never ended. Now the last five come one at a time, with a pause at their places (`HOVERFLY.last`).
+- **The forms** (`PICNIC_FORMS` in `src/content/scenes.ts`): `lawn` (noon), `blanket`, `cake`, `melon`, `grill` (dusk, with sparks), `jars` (the blue evening), `paper` (in the nest) and `comb` (the arena of the queen). The free play keeps the picnic with no form.
+- **The workshops** stand on a closed picnic basket (the stand "basket"). They sell the strength up to 4 (400 pollen), the magazine up to 3 (350), the third place for a talisman (250), the snowberries (a new special weapon, 120), two new talismans (the maple seed and the nettle) and the steps of three forks.
+- **The music:** three pieces for the levels (the picnic, the dusk after the first workshop, the wasps after the second), and one for each boss.
+- **The map:** chapter 2 in a mirror. The path starts at the bottom right and goes to the Lord of the Flies in the left curve, back along the top to the harvestman in the right curve, and then through the middle. The wasp queen sits in the middle.
 
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
@@ -549,6 +561,18 @@ All numbers go into `src/content/tuning.ts`, as today: pollen, the bonus, the dr
 
   In all: 342 before the first workshop of the forest, 300 more before the second, 230 more before the third. Together with the 100 of the queen, that is enough for both upgrades (550), the spots and one more way (250). Since 66.0, the workshops sell much more than the player can pay: he chooses.
 
+  | Level (chapter 3)  | Pollen | Level (chapter 3) | Pollen |
+  | ------------------ | ------ | ----------------- | ------ |
+  | On the Lawn        | 70     | At the Grill      | 80     |
+  | The Picnic Blanket | 80     | Popcorn!          | 90     |
+  | The Fly Swatter    | 90     | The Harvestman    | 80     |
+  | The Cream Cake     | 80     | The Jam Jars      | 80     |
+  | Lord of the Flies  | 80     | The Bottle Run    | 80     |
+  | The Melon          | 80     | The Paper Nest    | 100    |
+  |                    |        | The Wasp Queen    | 130    |
+
+  In all: 400 before the first workshop of the picnic, 330 more before the second, 260 more before the third, and the 120 of the stag beetle. The strength 4, the magazine 3 and the third place for a talisman alone cost 1000: the player chooses again.
+
 - **How it falls** (`src/sim/pollen-budget.ts`, `dropShare()` in `src/sim/loot.ts`): each wave has the same part of the sum. Its enemies share it by chance, and the last one drops the rest. A boss keeps all pollen of its level: its helpers and its seeds drop none. Else the player shoots the helpers again and again for their pollen (the user, 2026-12-12; until then, they shared 40 %). The shower falls when the boss bursts, not at the last hit 1.8 seconds before it. In the hazard levels, pollen that Seven does not shoot is lost: the nuptial flight, the honey chamber and the rain give all their pollen only to a perfect player.
 - **A level gives its pollen one time:** a replay gives only what the player missed before (`campaign.earned` in the data file). Else the player could play the first level again and again for an upgrade. The map shows "Pollen from this level: 12 of 20": the sum with both bonuses.
 - **Bonus:** a level without damage gives a fifth more pollen. (It was half more until 65.0. Claude lowered it: else the bonus decides about the upgrades more than the pollen of the levels.) A level in which Seven collects all pollen gives a tenth more (the user, 2026-12-12), but not a boss fight: there, all pollen fall at once. The end screen shows both bonuses in one line.
@@ -638,7 +662,7 @@ The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways 
   - Measured with the bot: the steps of the stones help against groups (the block of flying ants with piercing stones: 15 s, 11 s, 9 s), not against a single boss. The steps of the barrel help against all.
 - **The special weapon gets stronger** (`SPECIAL.blast`): each step of "Blast" ("Sprengkraft") makes the circle 12 % larger and the effect 25 % stronger: more damage of the rocket, a longer time in the silk. "Extra charge" ("Extra-Ladung") gives 4 charges in place of 3. Both count for each special weapon.
 - **The double holster** (the user's wish of 2026-12-10: places for special weapons): the second place, from chapter 2 on. It shows next to the silk bomb as soon as Seven owns it (first, it took the place of the silk bomb: a double click bought both). Then he carries both weapons, each with its own charges. The mouse wheel or the key E changes between them (`switchSpecial()`). The cockpit shows the other one small. A third place can come two chapters later.
-- **The talismans** (`src/content/talismans.ts`): small things on a ring. Seven wears two at a time from the start (the user, 2026-12-13; first one). Chapter 3 will sell the third place (the data has `places` for it). Each workshop deals two random talismans that Seven does not own yet (the user, 2026-12-13; first, each workshop had two fixed ones): `dealTalismans()` in `src/content/workshop.ts`. The save game keeps the hand (`shelf`) until Seven leaves the workshop: a reload does not deal again.
+- **The talismans** (`src/content/talismans.ts`): small things on a ring. Seven wears two at a time from the start (the user, 2026-12-13; first one). The workshops of chapter 3 sell the third place (250 pollen). Each workshop deals two random talismans that Seven does not own yet (the user, 2026-12-13; first, each workshop had two fixed ones): `dealTalismans()` in `src/content/workshop.ts`. The save game keeps the hand (`shelf`) until Seven leaves the workshop: a reload does not deal again.
   - Pollen pouch ("Pollenbeutel", 120): 15 % more pollen for each won level (the user, 2026-12-13; first 20 %). From chapter 1 to the end of chapter 2, that is about 250 pollen.
   - Acorn cap ("Eichelhut", 200): a helmet on the head of Seven. It takes the first hit of each level and flies off. A level counts as without damage then. (First, it was an eggshell around him. The user: it looks silly and takes too much room.)
   - Amber ("Bernstein", 120): a magnet: pollen and bubbles come to Seven from 2.4 times as far. (The first text spoke of rubbed amber. The user did not understand it.)

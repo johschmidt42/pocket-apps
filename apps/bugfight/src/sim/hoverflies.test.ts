@@ -117,6 +117,22 @@ describe("the hover flies", () => {
     expect(shadowNow(corner)!.aside).toBeLessThan(0);
   });
 
+  test("the last ones come one at a time, and they wait at their places between two shadows", () => {
+    const state = inPlace();
+    state.enemies.length = HOVERFLY.last.flies;
+    const one = shadowNow(state)!;
+    expect(one).toBeDefined();
+    expect(shadowNow(state)).toBeUndefined();
+    // After the shadow is back, a pause: for a moment, all of them are at their places.
+    state.attacks.hoverfly.ticks = 1;
+    let calm = 0;
+    for (let tick = 0; tick < 10 * TICKS_PER_SECOND; tick++) {
+      step(state, NO_INPUT);
+      if (!fliesOf(state).some(isShadowing)) calm += 1;
+    }
+    expect(calm).toBeGreaterThan(TICKS_PER_SECOND);
+  });
+
   test("none comes while Seven flies so high that it has no room over him", () => {
     const state = inPlace();
     state.player.y = HOVERFLY.highest - HOVERFLY.leastOver + 10;

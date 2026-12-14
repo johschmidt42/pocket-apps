@@ -461,6 +461,11 @@ export const HOVERFLY = {
   /** At most this many are away from their places at the same time. */
   mostShadows: 2,
   /**
+   * With at most `flies` left, only one is away at a time, and it waits at its place for `restSeconds` after it. Else the
+   * last two copied the moves of Seven without an end, beside his line of fire: the wave never ended (the bot, 2026-12-14).
+   */
+  last: { flies: 5, restSeconds: 2.2 },
+  /**
    * It stands this far over Seven, but not higher than `highest`: under most blocks, where the player sees it alone.
    * With less room than `leastOver`, none comes.
    */

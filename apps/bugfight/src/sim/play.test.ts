@@ -979,21 +979,30 @@ test.each(CHAPTER_LEVELS)(
 );
 
 /**
- * The levels with waves of chapter 2, with what a player brings from chapter 1: the fire power 3, a piercing stone and the
- * double barrel of the first workshop, and the tougher enemies of the chapter. In the balance test of 2026-12-13 (4 games
- * of each level), the bot won 22 of 24 games, in 80 to 150 seconds (the old oak: about 185), and lost 1 to 6 of 7 spots.
- * With the fire power 4: 24 of 24. The bot pendulates between two earwigs at times: a game of it can take very long.
+ * The levels with waves of chapters 2 and 3, with what a player brings from the chapter before (the fire power, a piercing
+ * stone, the double barrel of the first workshop of chapter 2) and the tougher enemies of the chapter. In the balance
+ * test of 2026-12-13 (4 games of each level of chapter 2), the bot won 22 of 24 games, in 80 to 150 seconds (the old oak:
+ * about 185), and lost 1 to 6 of 7 spots. With the fire power 4: 24 of 24. Chapter 3 (2026-12-14): 28 of 28 games, in 90
+ * to 137 seconds, with 0 to 6 spots lost. The bot pendulates between two earwigs at times: a game of it can take very
+ * long.
  */
-const tougher = CAMPAIGN.find((part) => part.id === "chapter2")?.tougher ?? {};
-
-test.each(wavesIn("chapter2"))(
-  "the bot wins the level $id of chapter 2 with the weapons of chapter 1, in at least two of three games",
-  ({ level }) => {
+test.each([
+  ...wavesIn("chapter2").map((one) => ({ ...one, chapter: "chapter2", power: 3 })),
+  ...wavesIn("chapter3").map((one) => ({ ...one, chapter: "chapter3", power: 4 })),
+])(
+  "the bot wins the level $id of $chapter with the weapons of the chapter before, in at least two of three games",
+  ({ level, chapter, power }) => {
+    const tougher = CAMPAIGN.find((part) => part.id === chapter)?.tougher ?? {};
     const won = [1, 2, 3].filter((seed) => {
       const [first = {}, ...next] = wavesOfLevel(level);
       const state = createState(seed, first, { next, drops: 1, tougher });
       Object.assign(state.player, { primary: "seeds", weapon: "seeds", special: "rocket" });
-      Object.assign(state.player, { hasGas: false, level: 3, core: "pierce", barrel: "double" });
+      Object.assign(state.player, {
+        hasGas: false,
+        level: power,
+        core: "pierce",
+        barrel: "double",
+      });
       const bot = createBot();
       while (state.over === null && state.tick < 300 * TICKS_PER_SECOND) step(state, bot(state));
       return state.over === "won";
