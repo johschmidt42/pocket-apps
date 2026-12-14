@@ -2,7 +2,9 @@ import { useState } from "react";
 import { NEW_PROGRESS } from "../content/campaign.ts";
 import { stepsOfSpecial, stepsOfUpgrade, stepsOfWay } from "../content/catalog.ts";
 import { FORKS, WAY_PRICE } from "../content/forks.ts";
-import { UPGRADES, type UpgradeName } from "../content/upgrades.ts";
+import { PAINT_PRICE } from "../content/seven-colors.ts";
+import { PLAYER } from "../content/tuning.ts";
+import { LEAST_SPOTS, spotPrice, UPGRADES, type UpgradeName } from "../content/upgrades.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { blastOf } from "../sim/upgrades.ts";
@@ -108,7 +110,9 @@ export function CatalogScreen({
       {page === "weapon" && <CatalogTable groups={weapon} />}
       {page === "special" && <CatalogTable groups={special} />}
       {page === "talisman" && <CatalogTalismans progress={progress} />}
-      <p className="text-[1.05cqw] text-[#e6d2ad]">{texts.catalogSpots}</p>
+      <p className="text-[1.05cqw] text-[#e6d2ad]">
+        {texts.catalogSpots(spotPrice(LEAST_SPOTS), spotPrice(PLAYER.spots - 1), PAINT_PRICE)}
+      </p>
     </MenuScreen>
   );
 }

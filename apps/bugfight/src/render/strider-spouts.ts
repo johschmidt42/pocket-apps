@@ -8,7 +8,7 @@ import { createInstances, MARK_VERTEX, type Instances } from "./mark-instances.t
  * ones, hard blue stars and pink heaps of bubbles, did not fit the look of the game).
  */
 
-/** A soft noise, and the same noise around a circle without a seam. */
+/** A soft noise, and the colors of the water. */
 const NOISE = /* glsl */ `
   uniform float time;
   varying vec2 vUv;
@@ -153,8 +153,8 @@ export function createStriderSpouts(): StriderSpouts {
   const time = { value: 0 };
   const boil = createInstances(plane, MOST, MARK_VERTEX, BOIL_FRAGMENT, time);
   const splash = createInstances(plane, MOST, MARK_VERTEX, SPLASH_FRAGMENT, time);
-  boil.mesh.name = "strider-foam";
-  splash.mesh.name = "strider-crowns";
+  boil.mesh.name = "strider-boil";
+  splash.mesh.name = "strider-splash";
   /** A number of its own for each spout: no two of them look the same. */
   const seedOf = ({ x, y }: Spout) => Math.abs(x * 0.137 + y * 0.291) % 17;
   return {

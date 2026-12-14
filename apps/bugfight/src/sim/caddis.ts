@@ -491,13 +491,11 @@ function throwThings(state: GameState, boss: Caddis, events: SimEvent[]): void {
   } else if (after(boss, everySeconds * (stones - 1) + BOSS.wind.afterSeconds)) startCrawl(boss);
 }
 
-/** It swings its lead for one tick. When the fire tore the thread, it falls back and is dizzy. */
+/** It swings its lead. When the fire tore the thread, it falls back and is dizzy. */
 function wreck(state: GameState, boss: Caddis, events: SimEvent[]): void {
-  const lead = leadOf(state);
-  if (lead === undefined) {
-    events.push({ type: "caddis-plonk", x: boss.x, y: boss.y });
-    setState(boss, "dizzy");
-  } else if (lead.state === "flung") setState(boss, "throwing");
+  if (leadOf(state) !== undefined) return;
+  events.push({ type: "caddis-plonk", x: boss.x, y: boss.y });
+  setState(boss, "dizzy");
 }
 
 /** The direction of its house for a way of the log: across the way, with its head on the same side as now. */

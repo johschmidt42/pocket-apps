@@ -462,8 +462,8 @@ import {
   dragonflyTargets,
   dragonflyUnder,
   isDragonflyHarmless,
+  isDragonflyUntouchable,
 } from "./dragonfly-body.ts";
-import { isShielded } from "./boss.ts";
 import { addCourtiers, courtierLine, courtiersLeave, moveCourtier } from "./courtiers.ts";
 import { addPupae, movePupa, pupaeHatch } from "./pupae.ts";
 import {
@@ -1765,15 +1765,15 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botWeapon: () => "own",
   },
   // The first mini boss of chapter 4 (see `dragonfly.ts`). It changes its body: first the larva in the water, then the
-  // dragonfly. Nothing hurts it in its entrance and its cries. Its arm and its long abdomen are targets too.
+  // dragonfly. Nothing hurts it in its entrance, its cries and its hatching. Its arm and its long abdomen are targets too.
   dragonfly: {
     ...PLAIN,
     add: addDragonfly,
     move: moveDragonfly,
     damage: (boss, _by, damage) => dragonflyDamage(boss, damage),
     under: dragonflyUnder,
-    gasProof: isShielded,
-    silkProof: isShielded,
+    gasProof: isDragonflyUntouchable,
+    silkProof: isDragonflyUntouchable,
     harmless: isDragonflyHarmless,
     bodyRadius: dragonflyReach,
     targetRadius: dragonflyTarget,

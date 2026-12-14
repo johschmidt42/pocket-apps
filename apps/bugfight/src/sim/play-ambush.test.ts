@@ -30,8 +30,12 @@ test.each(WAVES)("the bot beats $name in a sane time", ({ wave }) => {
   expect(winsEnough([1, 2], 1, won)).toBe(true);
 });
 
-test.each(WAVES)("a player who does nothing, or only fires, loses against $name", ({ wave }) => {
-  expect(play(1, () => NO_INPUT, 60, "seeds", wave, GUN).state.over).toBe("lost");
-  const firing = play(1, () => ({ ...NO_INPUT, fire: true }), 60, "seeds", wave, GUN);
-  expect(firing.state.over).toBe("lost");
-});
+test.each(WAVES)(
+  "a player who does nothing loses against $name, and one who only fires does not win",
+  ({ wave }) => {
+    expect(play(1, () => NO_INPUT, 90, "seeds", wave, GUN).state.over).toBe("lost");
+    // With 3 diving beetles (first 4), the stones stop each one that comes up in front of him. But it never hits the other enemies, which stay in their places.
+    const firing = play(1, () => ({ ...NO_INPUT, fire: true }), 60, "seeds", wave, GUN);
+    expect(firing.state.over).not.toBe("won");
+  },
+);

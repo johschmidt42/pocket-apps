@@ -5,7 +5,7 @@ import { isCaddisHarmless, isCaddisOpen, isCaddisUntouchable } from "./caddis.ts
 import { caddisOf, frontPiece, houseOf, isNaked } from "./caddis-house.ts";
 import { loopPlace, thingRadius } from "./caddis-things.ts";
 import { handOf } from "./caddis-ways.ts";
-import { leadPlace } from "./caddis-wreck.ts";
+import { isLastHang, leadPlace } from "./caddis-wreck.ts";
 import { clamp } from "./curves.ts";
 import { ticksOf, type Circle, type Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -83,6 +83,14 @@ function dangerOf(thing: CaddisThing, boss: Caddis): Danger | null {
       const { swing } = thing;
       if (swing === null) return null;
       const hand = handOf(boss);
+      if (isLastHang(thing)) {
+        // No more sweep: it flies off its thread soon.
+        const wait = BOSS.wreck.hangSeconds - thing.stateTicks * TICK_SECONDS;
+        return (time) => ({
+          ...onPath(thing, thing.path, 0, BOSS.wreck.flingSpeed * Math.max(time - wait, 0)),
+          radius,
+        });
+      }
       return (time) => ({ ...leadPlace(thing, swing, hand, time / TICK_SECONDS), radius });
     }
     case "flung":

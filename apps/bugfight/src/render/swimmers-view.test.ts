@@ -132,8 +132,8 @@ describe("the water of the water striders", () => {
     expect(countOf(view, "strider-rings")).toBeGreaterThan(1000);
     runUntil(state, () => strider.spouts.filter(({ ticks }) => ticks > 2).length > 1, 4);
     draw();
-    expect(countOf(view, "strider-foam")).toBeGreaterThan(1);
-    expect(countOf(view, "strider-crowns")).toBeGreaterThan(1);
+    expect(countOf(view, "strider-boil")).toBeGreaterThan(1);
+    expect(countOf(view, "strider-splash")).toBeGreaterThan(1);
     view.dispose();
   });
 

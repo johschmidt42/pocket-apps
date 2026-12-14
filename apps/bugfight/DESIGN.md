@@ -1140,7 +1140,7 @@ The workshops of chapter 4 sell a coating for the stones, one more step of the s
 
 The splitting stones were already 11 % to 14 % faster than the piercing stones before the coating. The coating makes this difference smaller, but not zero.
 
-**The bench.** A workshop that sells a coating has its own layout ("coated" in `src/render/bench-places.ts`). The stones and their coatings lie in one row, with a green plus between them and the words "Goes on top" ("Kommt obendrauf"). The fork screen says on which stones the coating goes. The names are short there, as in the gear.
+**The bench.** A workshop that sells a coating has its own layout ("coated" in `src/render/bench-places.ts`). The stones and their coatings lie in one row, each pair on its own tray with a name ("Stones" and "Coating"). The fork screen says on which stones the coating goes. The names are short there, as in the gear.
 
 **The steps of the upgrades.** The step 5 of the strength costs 500 pollen, the step 4 of the magazine costs 450.
 
@@ -1874,7 +1874,7 @@ A few large striders on the water ("Water Striders", "Wasserläufer"; the choice
 
 - **The real animal:** a water strider stands on the skin of the water and makes a dimple under each foot. It sends ripples to the others as signals, and it feels the waves of its prey.
 - **The concert:** three striders (two, when fewer than 4 live) lift their front legs, then each one knocks at its own time. The rings do no harm. The times are such that all rings meet at the place of Seven. Each second concert meets ahead of him, where he is after one second: to fly on in one direction is no way out.
-- **The crossings:** one spout comes each 0.24 second at each place where two rings cross, also with a ring of the concert before. Thus a short wall of water runs along a curve through the place of Seven. The foam at each place grows for 0.8 second: first the water boils in a pink ring of foam, then it shoots up for 0.45 second. The pictures are painted as the figures are (dark lines, flat colors, a pink rim) and not as a soft glow (`src/render/strider-spouts.ts`): the user found the first ones strange beside the other art (2026-12-14).
+- **The crossings:** one spout comes each 0.24 second at each place where two rings cross, also with a ring of the concert before. Thus a short wall of water runs along a curve through the place of Seven. The foam at each place grows for 0.8 second: first the water boils in a pink ring of foam, then it shoots up for 0.45 second. The pictures are painted as the figures are (strokes of a brush, the colors of the water, a pink edge) and not as hard blue stars and heaps of bubbles (`src/render/strider-spouts.ts`): the user found the first ones strange beside the other art (2026-12-14).
 - **The large spouts:** the one at the meeting point and two later ones are 1.5 times as large. Each one throws 9 drops to all sides, and one of them flies at Seven.
 - **A dead strider** breaks its ring: the ring fades, and its spouts do not come. The others find new partners.
 - **The last one alone** sends, by turns, a high pink wave with one gap, or it leaps at Seven. A mark shows the place of the landing.

@@ -87,12 +87,17 @@ export function isDragonflyHarmless(boss: Dragonfly): boolean {
 }
 
 /**
- * The part of the damage of a hit that it takes. Nothing in its entrance, its cries and its hatching (the user, 2026-12-14:
- * the change to the dragonfly is a scene, no moment for fire).
+ * True while nothing hurts it, not the gas and not the silk: in its entrance, in its cries, and while it hatches (the user,
+ * 2026-12-14: the change to the dragonfly is a scene, no moment for fire).
  */
+export function isDragonflyUntouchable(boss: Dragonfly): boolean {
+  return isShielded(boss) || isHatching(boss);
+}
+
+/** The part of the damage of a hit that it takes. */
 export function dragonflyDamage(boss: Dragonfly, damage: number): number {
   const { larva, stuck, fly, basking } = BOSS.damage;
-  if (isShielded(boss) || isHatching(boss)) return 0;
+  if (isDragonflyUntouchable(boss)) return 0;
   if (boss.state === "stuck") return damage * stuck;
   if (boss.state === "basking") return damage * basking;
   return damage * (isLarva(boss) ? larva : fly);

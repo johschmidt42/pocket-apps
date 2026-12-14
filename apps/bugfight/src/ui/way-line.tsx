@@ -3,6 +3,7 @@ import { ChevronsUp } from "lucide-react";
 import type { Offer } from "../content/workshop.ts";
 import { DoneMark } from "./done-mark.tsx";
 import { useTexts } from "./texts.ts";
+import { UseTag } from "./use-tag.tsx";
 
 /**
  * The line on the tag of a way of a fork: one short line, because the trays lie close to each other. The price is green, or
@@ -12,11 +13,7 @@ import { useTexts } from "./texts.ts";
 export function WayLine({ offer: { steps, state }, idle }: { offer: Offer; idle: boolean }) {
   const texts = useTexts();
   if (idle) {
-    return (
-      <span className="rounded-full bg-[#ffd84a] px-[0.8cqw] py-[0.1cqw] text-[#2a1405]">
-        {texts.wear}
-      </span>
-    );
+    return <UseTag />;
   }
   if (state.kind === "all") return <DoneMark>{texts.fullyUpgraded}</DoneMark>;
   if (state.kind !== "price") return null;

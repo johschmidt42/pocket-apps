@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { simOf } from "./enemy-kinds.ts";
 import { DRAGONFLY as BOSS, type DragonflyAttack } from "../content/dragonfly.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
 import { safeTicksOf } from "./airbell.ts";
@@ -248,6 +249,9 @@ describe("the hatching", () => {
         if (boss.state === "starting") return true;
         states.add(boss.state);
         expect(dragonflyDamage(boss, 10)).toBe(0);
+        // Also not the gas, and the silk cannot hold it.
+        expect(simOf("dragonfly").gasProof?.(boss)).toBe(true);
+        expect(simOf("dragonfly").silkProof?.(boss)).toBe(true);
         return false;
       },
       9,

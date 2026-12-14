@@ -34,6 +34,7 @@ import { WayLine } from "./way-line.tsx";
 import { WayCoins, WayTrays } from "./way-pairs.tsx";
 import { wayText } from "./way-text.ts";
 import { WeaponGauges } from "./weapon-gauges.tsx";
+import { UseTag } from "./use-tag.tsx";
 
 /**
  * "Continue" works only after this time: it comes nearly at the place of the button that takes the way
@@ -73,9 +74,7 @@ function UseMark() {
   return (
     <>
       <DoneMark>{texts.owned}</DoneMark>
-      <span className="rounded-full bg-[#ffd84a] px-[0.8cqw] py-[0.1cqw] text-[#2a1405]">
-        {texts.wear}
-      </span>
+      <UseTag />
     </>
   );
 }

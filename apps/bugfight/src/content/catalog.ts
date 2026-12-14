@@ -11,7 +11,7 @@ import {
 import { NO_TALISMANS } from "./talismans.ts";
 import { UPGRADES, type UpgradeName } from "./upgrades.ts";
 import { SPECIAL_PRICES } from "./workshop.ts";
-import type { SpecialWeapon } from "./weapons.ts";
+import { DEFAULT_SPECIAL, type SpecialWeapon } from "./weapons.ts";
 
 /**
  * The overview of all that the mechanic sells in the campaign (the user, 2026-12-14: a button in the settings that shows the
@@ -58,10 +58,9 @@ export function stepsOfWay(way: ForkWay, ways: Ways): CatalogStep[] {
 
 /** The one step of a special weapon. The rocket is there from the start: its price is 0, and it has the first chapter. */
 export function stepsOfSpecial(special: SpecialWeapon): CatalogStep[] {
+  if (special === DEFAULT_SPECIAL) return [{ step: 1, price: 0, part: "chapter1" }];
   const part = firstPartWith(({ stock }) => stock.specials.includes(special));
-  return part === null
-    ? [{ step: 1, price: 0, part: "chapter1" }]
-    : [{ step: 1, price: SPECIAL_PRICES[special], part }];
+  return [{ step: 1, price: SPECIAL_PRICES[special], part }];
 }
 
 /** The first chapter with talismans on the bench, and the first one that sells one more loop for them. */

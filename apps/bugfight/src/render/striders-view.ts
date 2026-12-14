@@ -186,7 +186,7 @@ export function createStridersView(): StridersView {
           continue;
         }
         const part = clamp(1 + ticks / ticksOf(STRIDER.spout.markSeconds), 0, 1);
-        // In the last third of its time, it gets a pink edge: now it is dangerous.
+        // In the second half of its time, it gets a pink edge: now it is dangerous.
         spouts.addBoil(spout, radius, part, clamp((part - 0.5) / 0.3, 0, 1));
       }
       for (const enemy of state.enemies) {

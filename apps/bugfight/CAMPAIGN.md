@@ -730,7 +730,8 @@ The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways 
   - dark wood with a lock, "In the next chapter": the highest step of this chapter;
   - dark wood with a green check mark: he has it;
   - a talisman or a special weapon that he owns: "In use" ("Im Einsatz"), or "Yours" ("Gehört dir") with "Use it" ("Benutzen"): a click changes to it, for free;
-  - the green ribbon "In use" on the top of a tag: the way that he uses now.
+  - the green ribbon "In use" on the top of a tag: the way that he uses now;
+  - dark wood without an edge: the other way of a fork, also when he can buy its next step. Its price is green or red, as at the other things.
 - **Only one way of a fork at a time** (the user, 2026-12-13: the workshop did not show it; `src/ui/way-pairs.tsx`): the two ways of a fork lie on one tray with the name of the part: "Stones", "Coating", "Barrel" or "Drum". The half with the way that he uses is lit with a golden frame and has a green ribbon "In use". The other half is dark. Between them lies a golden coin "or" ("oder"). As soon as Seven owns both, the coin is a button that changes to the other one. (Since 2026-12-14: before, a "+" between the stones and the coating, and a small check mark for the way in use, were not clear to the user.)
   - The bubble shows two values for each thing with steps: "Now" and, in green, "Next step" (the user, 2026-12-14: he saw only the next one; `src/ui/step-change.ts`).
   - The thing under the pointer shows what it would change: the next light of the strength is green, or the magazine shows "28 → 31" (`src/ui/weapon-gauges.tsx`).

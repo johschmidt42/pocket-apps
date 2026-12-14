@@ -24,6 +24,7 @@ import { netsOf } from "./caddis-nets.ts";
 import { partDamage, partTarget, partTube } from "./caddis-parts.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
+import { wrap } from "./cocoons.ts";
 import { hurt } from "./hits.ts";
 import { createState, type CaddisPart, type CaddisThing } from "./state.ts";
 import { runUntil } from "./testing.ts";
@@ -248,6 +249,12 @@ describe("the attacks with a house", () => {
     expect(countOf(events, "caddis-wreck")).toBe(1);
     expect(countOf(events, "caddis-sweep")).toBe(BOSS.wreck.swings);
     runUntil(swung.state, isIn(swung, "crawling"));
+    // In a net of silk, it does not move when the lead leaves. Nobody tore the thread: it is not dizzy.
+    const wrapped = attacking(2, "wreck");
+    runUntil(wrapped.state, () => wrapped.things()[0]?.leg === BOSS.wreck.swings);
+    wrap(wrapped.state, wrapped.boss, 2.5);
+    const silent = runUntil(wrapped.state, isIn(wrapped, "crawling"), 12);
+    expect(countOf(silent, "caddis-plonk")).toBe(0);
     const torn = attacking(2, "wreck");
     runUntil(torn.state, () => torn.things()[0]?.state === "sweeping");
     // Seven shot it down.

@@ -271,6 +271,8 @@ export function moveCaddisThing(state: GameState, thing: CaddisThing, events: Si
     case "hanging":
     case "sweeping":
       swingLead(state, thing, boss, events);
+      // The lead itself tells it: in a net of silk, the larva would miss the moment, and think that the thread tore.
+      if (thing.swing === null && boss.state === "wrecking") setState(boss, "throwing");
       return;
     case "flung":
       followPath(thing, BOSS.wreck.flingSpeed * TICK_SECONDS);

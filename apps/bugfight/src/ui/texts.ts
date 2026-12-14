@@ -181,7 +181,8 @@ const ENGLISH = {
   catalogTalismans: (part: string) =>
     `From ${part} on, each workshop lays out two random talismans that you do not have yet. You wear two at a time.`,
   catalogLoop: (part: string, pollen: number) => `From ${part} on, for ${String(pollen)} pollen.`,
-  catalogSpots: "Each workshop also sells spots (15 to 30 pollen) and a new color (10 pollen).",
+  catalogSpots: (least: number, most: number, paint: number) =>
+    `Each workshop also sells spots (${String(least)} to ${String(most)} pollen) and a new color (${String(paint)} pollen).`,
   figuresInfo: "Each figure of the game in 3D, with its motions.",
   /** The settings: the way to the sound lab, and what it does. */
   sounds: "Sound lab",
@@ -1664,7 +1665,7 @@ const ENGLISH = {
     caddispart:
       "A part of the house of the master builder: a piece that catches your shots, or a hole with the soft body in it. When too much hits one hole, it turns a whole side to you.",
     caddisthing:
-      "A stone, a button, a marble or a stick. With a pink light around it, it hurts you. Without it, it is only a building stone: shoot it, before the master builder gets it back.",
+      "A stone, a button, a marble or a lead weight. With a pink light around it, it hurts you. Without it, it is only a building stone: shoot it, before the master builder gets it back.",
     caddisnet:
       "A net of silk between two stones. It stops your shots, and you cannot fly through it. A few hits cut a hole into it. It does not hurt you.",
     harvestmanfoot:
@@ -2189,9 +2190,9 @@ const ENGLISH = {
     refill: ["3 stones come back", "… and hit 30 % harder", "… and hit 60 % harder"],
     finale: ["1 blast stone", "2 blast stones", "3 blast stones"],
     chili: [
-      "fire: 120 % damage",
-      "fire: 155 %, jumps to 1 enemy",
-      "fire: 190 %, jumps to 2 enemies",
+      "fire: +120 % damage",
+      "fire: +155 %, jumps to 1 enemy",
+      "fire: +190 %, jumps to 2 enemies",
     ],
     resin: [
       "sticky: 30 % more damage",
@@ -2573,8 +2574,8 @@ const GERMAN: Texts = {
   catalogTalismans: (part) =>
     `Ab ${part} legt jede Werkstatt zwei zufällige Talismane aus, die du noch nicht hast. Du trägst zwei zur gleichen Zeit.`,
   catalogLoop: (part, pollen) => `Ab ${part}, für ${String(pollen)} Pollen.`,
-  catalogSpots:
-    "Jede Werkstatt verkauft auch Punkte (15 bis 30 Pollen) und eine neue Farbe (10 Pollen).",
+  catalogSpots: (least, most, paint) =>
+    `Jede Werkstatt verkauft auch Punkte (${String(least)} bis ${String(most)} Pollen) und eine neue Farbe (${String(paint)} Pollen).`,
   figuresInfo: "Jede Figur des Spiels in 3D, mit ihren Bewegungen.",
   sounds: "Klanglabor",
   soundsInfo: "Hör dir die Kandidaten jedes Klangs an und wähle einen.",
@@ -4049,7 +4050,7 @@ const GERMAN: Texts = {
     caddispart:
       "Ein Teil vom Haus des Baumeisters: ein Stein, der deine Schüsse abfängt, oder ein Loch mit dem weichen Körper darin. Trifft zu viel das gleiche Loch, dreht er dir eine ganze Seite zu.",
     caddisthing:
-      "Ein Stein, ein Knopf, eine Murmel oder ein Stock. Mit einem pinken Leuchten tut er dir weh. Ohne Leuchten ist er nur ein Baustein: Schieß ihn weg, bevor der Baumeister ihn zurückholt.",
+      "Ein Stein, ein Knopf, eine Murmel oder ein Bleigewicht. Mit einem pinken Leuchten tut es dir weh. Ohne Leuchten ist es nur ein Baustein: Schieß es weg, bevor der Baumeister es zurückholt.",
     caddisnet:
       "Ein Netz aus Seide zwischen zwei Steinen. Es hält deine Schüsse auf, und du kannst nicht hindurchfliegen. Ein paar Treffer schneiden ein Loch hinein. Es tut dir nicht weh.",
     harvestmanfoot:
@@ -4544,9 +4545,9 @@ const GERMAN: Texts = {
     refill: ["3 Kerne kommen zurück", "… und treffen 30 % härter", "… und treffen 60 % härter"],
     finale: ["1 Sprengkern", "2 Sprengkerne", "3 Sprengkerne"],
     chili: [
-      "Feuer: 120 % Schaden",
-      "Feuer: 155 %, springt auf 1 Gegner",
-      "Feuer: 190 %, springt auf 2 Gegner",
+      "Feuer: +120 % Schaden",
+      "Feuer: +155 %, springt auf 1 Gegner",
+      "Feuer: +190 %, springt auf 2 Gegner",
     ],
     resin: [
       "klebrig: 30 % mehr Schaden",

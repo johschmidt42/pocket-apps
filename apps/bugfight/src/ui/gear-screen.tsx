@@ -17,6 +17,7 @@ import { wayText } from "./way-text.ts";
 import { WayCoins, WayTrays } from "./way-pairs.tsx";
 import { WeaponGauges } from "./weapon-gauges.tsx";
 import { WornGear } from "./worn-gear.tsx";
+import { UseTag } from "./use-tag.tsx";
 
 /**
  * The gear of Seven, from the map or a workshop (the user's wish, 2026-12-13): all ways, special weapons and talismans that he owns lie
@@ -88,11 +89,7 @@ export function GearScreen({
                 onHover(on ? item : null);
               }}
             >
-              {!used && (
-                <span className="rounded-full bg-[#ffd84a] px-[0.8cqw] py-[0.1cqw] text-[#2a1405]">
-                  {texts.wear}
-                </span>
-              )}
+              {!used && <UseTag />}
               {loose && <TakeOffMark />}
             </BenchThing>
           );

@@ -125,7 +125,7 @@ export function forkOf(way: ForkWay): Fork {
 
 /**
  * The fork whose way lies under the way of this one, or null: the coating comes on top of the kind of the stones. The
- * workshop and the gear show the two forks side by side, with a "+" between them.
+ * workshop and the gear show the two forks side by side.
  */
 export function baseOf(fork: Fork): Fork | null {
   return fork.id === "coating" ? STONE_FORK : null;
