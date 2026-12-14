@@ -51,8 +51,16 @@ export const FOREST_FORMS = [
 ] as const;
 export type ForestForm = (typeof FOREST_FORMS)[number];
 
-/** A form of a scene: the place changes a little from level to level. Only the ant nest and the forest have forms. */
-export const SCENE_FORMS = [...NEST_FORMS, ...FOREST_FORMS] as const;
+/**
+ * The forms of the picnic: the places of chapter 3. The day passes with the levels, from the lawn at noon to the jars of
+ * jam in the blue evening, and then into the paper nest of the wasps. The free play shows the picnic with no form. See
+ * `PICNIC_ARTS` in `render/picnic-forms.ts`.
+ */
+export const PICNIC_FORMS = ["lawn", "blanket", "cake", "melon", "grill", "jars", "paper"] as const;
+export type PicnicForm = (typeof PICNIC_FORMS)[number];
+
+/** A form of a scene: the place changes from level to level. The ant nest, the forest and the picnic have forms. */
+export const SCENE_FORMS = [...NEST_FORMS, ...FOREST_FORMS, ...PICNIC_FORMS] as const;
 export type SceneForm = (typeof SCENE_FORMS)[number];
 
 /** The scene of the first game. */

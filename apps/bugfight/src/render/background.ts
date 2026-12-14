@@ -23,6 +23,7 @@ import type { PaintLayer, SceneArt } from "./scene-art.ts";
 import { artOf } from "./scenes.ts";
 import { LAYER } from "./stage.ts";
 import { createFliersView } from "./fliers-view.ts";
+import { createSparksView } from "./sparks-view.ts";
 import { createWorkersView } from "./workers-view.ts";
 import { HAZE_OF, TO_LINEAR } from "./glsl.ts";
 
@@ -267,6 +268,10 @@ export function createBackground(
       sway: random() * 2 * Math.PI,
     };
   });
+  // The sparks have their own random numbers: the picture of the other scenes does not change.
+  const sparks =
+    art.sparks === undefined ? null : createSparksView(cosmeticRandom(seed + 1), art.sparks);
+  if (sparks !== null) object.add(sparks.object);
   const matrix = new Matrix4();
   let time = 0;
   let travel = 0;
@@ -291,6 +296,7 @@ export function createBackground(
       for (const layer of layers) layer.move(travel);
       workers?.update(time, travel);
       fliers?.update(time, travel);
+      sparks?.update(time);
       const bottom = -FIELD.height / 2 - 40;
       const drift = Math.max(pace, DUST_LEAST);
       for (const dot of dots) {
@@ -303,6 +309,7 @@ export function createBackground(
       for (const layer of layers) layer.dispose();
       workers?.dispose();
       fliers?.dispose();
+      sparks?.dispose();
       geometry.dispose();
       hazeMaterial.dispose();
       dotTexture.dispose();

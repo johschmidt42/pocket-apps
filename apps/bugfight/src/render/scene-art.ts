@@ -44,7 +44,18 @@ export type SceneArt = {
   lights: SceneLights;
   /** How strong the dots of dust show, from 0 to 1. */
   dust: number;
+  /**
+   * Optional. The sparks of a fire that fly up on the hot air, behind all figures. Only the grill of the picnic has
+   * them.
+   */
+  sparks?: Sparks;
 };
+
+/**
+ * How the sparks of a fire look: their number, their color, and how strong the brightest one shows (0 to 1). They are
+ * small and deep orange: the pollen is larger and golden, and the enemy shots are pink.
+ */
+export type Sparks = { count: number; color: string; strength: number };
 
 /** The speed of tall plants in field units per second: faster than each ground. */
 export const PLANTS_SPEED = 50;
