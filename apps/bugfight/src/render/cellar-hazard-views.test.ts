@@ -40,7 +40,7 @@ const isMesh = (object: Object3D): object is Mesh => object instanceof Mesh;
 /** The number of the sprites that show: a batch has one mesh for many of them. */
 function seen(object: Object3D): number {
   if (!object.visible) return 0;
-  const own = isMesh(object) && "count" in object ? Number(object.count) : 0;
+  const own = isMesh(object) ? object.count : 0;
   return object.children.reduce((sum, child) => sum + seen(child), own);
 }
 

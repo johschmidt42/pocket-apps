@@ -24,7 +24,7 @@ describe("the pictures of the mousetraps", () => {
 
   test("each line has a place for each column, and no place has two things", () => {
     for (const { traps, jars } of pictures) {
-      const places = [...traps, ...jars].map(({ column, row }) => `${column}-${row}`);
+      const places = [...traps, ...jars].map(({ column, row }) => column * 10 + row);
       expect(new Set(places).size).toBe(places.length);
       for (const { column, row } of [...traps, ...jars]) {
         expect(column).toBeLessThan(grid.columns);

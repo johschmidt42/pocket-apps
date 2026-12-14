@@ -99,7 +99,7 @@ export const MOUSETRAPS = {
       ),
       hold: 7,
       during: [],
-      after: [thieves(0.2, -1, 230, 3), thieves(0.9, 1, -170, 3)],
+      after: [thieves(0.2, -1, -230, 3), thieves(0.9, 1, 170, 3)],
       rest: 3.4,
     },
     // The avalanche: the lonely trap at the side sets off the twins at the top, and the nuts rain down on the field.
@@ -124,7 +124,7 @@ export const MOUSETRAPS = {
       ),
       hold: 8.5,
       during: [],
-      after: [thieves(0.2, -1, 260, 4), thieves(0.9, 1, -180, 3), thieves(2.4, -1, -230, 3)],
+      after: [thieves(0.2, 1, -230, 3), thieves(0.8, -1, 240, 4), thieves(1.6, -1, -180, 3)],
       rest: 3.6,
     },
     // The jars are walls: the nuts need a way around them.
@@ -176,8 +176,11 @@ export const MOUSETRAPS = {
       { x: 742, y: 120 },
     ],
   } satisfies LampPlan,
-  /** The table of a picture: the distance of its columns and rows, and the height of its first row. */
-  grid: { wide: 160, high: 130, top: 345, columns: 9 },
+  /**
+   * The table of a picture: the distance of its columns and rows, and the height of its first row. The score board at the
+   * top left must not cover a trap.
+   */
+  grid: { wide: 160, high: 130, top: 312, columns: 9 },
   /** The traps fall on the floor one after the other, and each one clacks as it lands. */
   fall: { gap: 0.035, seconds: 0.42 },
   /** The size of a trap for a stone and for a thrown thing. */

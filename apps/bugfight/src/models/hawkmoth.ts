@@ -25,6 +25,8 @@ const foreWing: Part = {
   shape: { kind: "sphere", size: [11.5, 27, 1.3] },
   shapeAt: [-1, 25, 0],
   color: C.wing,
+  // A flat wing is matte: a glint makes the half of it white.
+  shine: 0,
   parts: [
     {
       name: "wing-band-right",
@@ -66,6 +68,7 @@ const hindWing: Part = {
   shape: { kind: "sphere", size: [11.5, 16, 1] },
   shapeAt: [0, 14, 0],
   color: C.yellow,
+  shine: 0,
   parts: [15, 22].map((y, index): Part => ({
     name: `hind-band-${String(index)}-right`,
     at: [0, y, 0.8],
@@ -102,16 +105,21 @@ const root: Part = {
           shapeAt: [0, -13, 0],
           color: C.yellow,
           parts: [
-            ...[-4, -11, -18, -24.5].map((y, index): Part => ({
+            ...[
+              [-4, 1],
+              [-11.5, 1.04],
+              [-19, 1.01],
+              [-26, 0.84],
+            ].map(([y = 0, wide = 1], index): Part => ({
               name: `ring-${String(index)}`,
-              at: [0, y, 0.6],
-              shape: { kind: "sphere", size: [10.6 - index * 1.2, 1.9, 9.6 - index] },
+              at: [0, y, 0.4],
+              shape: { kind: "sphere", size: [10.6 * wide, 1.8, 9.7 * wide] },
               color: C.dark,
               outline: false,
             })),
             {
               name: "belly-line",
-              at: [0, -14, 8.6],
+              at: [0, -14, 9.4],
               shape: { kind: "capsule", radius: 1.9, length: 24 },
               color: C.blue,
               outline: false,
@@ -208,7 +216,7 @@ function pose(input: FigureInput): FigurePose {
   const t = input.motionTime;
   const flying = beating(input.time, 7, 1);
   switch (input.motion) {
-    case "fan":
+    case "flap":
       // Over a flame, it beats its wings with all its force.
       return {
         parts: addPoses(beating(input.time, 11, 2.2), {
@@ -254,7 +262,7 @@ export const hawkmoth: Figure = {
   spec: { root },
   motions: [
     { name: "fly", label: "Fliegen", seconds: null },
-    { name: "fan", label: "Fächeln", seconds: null },
+    { name: "flap", label: "Mit den Flügeln schlagen", seconds: null },
     { name: "hit", label: "Treffer", seconds: 0.2 },
     { name: "death", label: "Tod", seconds: 0.9 },
   ],

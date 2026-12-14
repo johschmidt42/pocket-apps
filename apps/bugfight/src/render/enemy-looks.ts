@@ -3096,7 +3096,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   // A death's-head hawkmoth of the candles.
   hawkmoth: {
     figure: hawkmoth,
-    motion: byState({ flying: "fly", fanning: "fan" }),
+    motion: byState({ flying: "fly", fanning: "flap" }),
     attackMotions: [],
     input: null,
     seenFromAbove: null,
