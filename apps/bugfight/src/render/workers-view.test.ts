@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FIELD } from "../sim/field.ts";
 import { LAYER } from "./stage.ts";
 import { trailAlong, type Workers } from "./workers.ts";
-import { createWorkersView, WORKER_SIZE } from "./workers-view.ts";
+import { createWorkersView, WASP_SIZE, WORKER_SIZE } from "./workers-view.ts";
 
 /** jsdom has no 2D canvas. The sheet of the workers paints into this fake. */
 function fakeCanvas() {
@@ -15,6 +15,8 @@ function fakeCanvas() {
     moveTo: vi.fn(),
     closePath: vi.fn(),
     lineTo: vi.fn(),
+    quadraticCurveTo: vi.fn(),
+    bezierCurveTo: vi.fn(),
     ellipse: vi.fn(),
     fill: vi.fn(),
     stroke: vi.fn(),
@@ -91,8 +93,9 @@ describe("the walking workers", () => {
     const texture = material.uniforms.map!.value as Texture;
     expect(texture.generateMipmaps).toBe(true);
     // The sheet has the legs of a worker in two steps, each with no load, a grain, brood and a piece of a leaf, the
-    // legs of a small spider in two steps, and a water strider that stands and rows: 12 pictures.
-    expect(context.translate).toHaveBeenCalledTimes(12);
+    // legs of a small spider in two steps, a water strider that stands and rows, and the legs of a small wasp in two
+    // steps: 14 pictures.
+    expect(context.translate).toHaveBeenCalledTimes(14);
     expect(context.filter).toBe("none");
     view.dispose();
   });
@@ -157,6 +160,22 @@ describe("the walking workers", () => {
     view.object.getMatrixAt(0, matrix);
     matrix.decompose(new Vector3(), new Quaternion(), size);
     expect(size.x).toBeCloseTo(1.5 * WORKER_SIZE, 4);
+    view.dispose();
+  });
+
+  it("shows the small wasps of the nest of paper, larger than the ants", () => {
+    const workers = testWorkers();
+    const trails = workers.trails.map((trail) => ({ ...trail, walker: "wasp" as const }));
+    const view = createWorkersView({ ...workers, trails }, 26);
+    view.update(0, 0);
+    const cells = view.object.geometry.getAttribute("cell");
+    expect([12, 13]).toContain(cells.getX(0));
+    const matrix = new Matrix4();
+    const size = new Vector3();
+    view.object.getMatrixAt(0, matrix);
+    matrix.decompose(new Vector3(), new Quaternion(), size);
+    expect(size.x).toBeCloseTo(WASP_SIZE, 4);
+    expect(WASP_SIZE).toBeGreaterThan(WORKER_SIZE);
     view.dispose();
   });
 

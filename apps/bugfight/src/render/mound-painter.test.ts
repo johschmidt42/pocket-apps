@@ -6,6 +6,7 @@ import {
   MOUND,
   PUPA,
   THINGS_ON_TOP,
+  TOP_REACH,
   type MoundKind,
 } from "./mound-painter.ts";
 
@@ -16,7 +17,7 @@ function room(place: { x: number; y: number }, kind: MoundKind) {
   return { distance: Math.hypot(x, y), edge: MOUND.radius * edgeOf(Math.atan2(y, x), kind) };
 }
 
-test.each(["tunnels", "brood", "stump"] as const)(
+test.each(["tunnels", "brood", "stump", "basket"] as const)(
   "each thing on the top of the mound (%s) lies inside its edge",
   (kind) => {
     for (const thing of [...THINGS_ON_TOP[kind], { ...CAP, radius: CAP.radius * 1.1 }]) {
@@ -55,4 +56,16 @@ test("the stump is wider at its foot where its roots begin, and it has no lumps 
     expect(lumpOf(angle, 1, "stump")).toBeCloseTo(0, 6);
     expect(lumpOf(angle, 0.5, "stump")).toBeLessThan(lumpOf(angle, 0, "stump") + 0.02);
   }
+});
+
+test("the basket is a square with round corners, and its sides have no lumps", () => {
+  const edges = Array.from({ length: 360 }, (_, step) => edgeOf((step / 180) * Math.PI, "basket"));
+  const [least, most] = [Math.min(...edges), Math.max(...edges)];
+  expect(least).toBeGreaterThan(0.95);
+  // A circle has 1, a square with sharp corners has 1.41.
+  expect(most / least).toBeGreaterThan(1.1);
+  expect(most / least).toBeLessThan(1.25);
+  // Its picture reaches over its corners.
+  expect(MOUND.radius * most).toBeLessThan(TOP_REACH);
+  expect(lumpOf(1.2, 0.5, "basket")).toBe(0);
 });

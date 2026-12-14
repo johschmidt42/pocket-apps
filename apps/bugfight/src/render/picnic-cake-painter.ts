@@ -463,7 +463,7 @@ function paintBlur(random: () => number): Painting {
 /** The light under the parasol: a little cooler and softer than the sun. */
 const LIGHTS: SceneLights = {
   beams: [
-    { color: "#fbf6ff", strength: 2.05, from: [-0.6, 0.8, 1] },
+    { color: "#fbf6ff", strength: 2.0, from: [-0.6, 0.8, 1] },
     { color: "#ffe9d2", strength: 0.3, from: [0.9, 0.2, 0.5] },
   ],
   around: { color: "#ebe6ff", strength: 0.9 },

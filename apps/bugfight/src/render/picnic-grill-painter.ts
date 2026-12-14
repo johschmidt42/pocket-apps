@@ -409,7 +409,7 @@ function paintBlur(random: () => number): Painting {
 const LIGHTS: SceneLights = {
   beams: [
     { color: "#dfe4fa", strength: 1.85, from: [-0.6, 0.8, 1] },
-    { color: "#ff8a4c", strength: 1.2, from: [0.35, -1, -0.3] },
+    { color: "#ff8a4c", strength: 1.05, from: [0.35, -1, -0.3] },
   ],
   around: { color: "#e2cfd0", strength: 0.85 },
 };

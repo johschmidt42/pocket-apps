@@ -523,6 +523,21 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows a picnic basket at the picnic with the jumping spider of the tutorial on it", () => {
+    const { view, scene } = createView("picnic");
+    const shop = scene.getObjectByName("shop")!;
+    const state = createState();
+    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "basket" }]);
+    state.tick = 12;
+    view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    const basket = shop.getObjectByName("workshop-mound")!;
+    for (const part of ["mound-foot", "mound-slope", "mound-top", "mound-sign", "lantern-light"]) {
+      expect(basket.getObjectByName(part)).toBeDefined();
+    }
+    expect(shop.getObjectByName("headband")).toBeUndefined();
+    view.dispose();
+  });
+
   it("shows the mound in the brood chambers with the empty pupa case on its top, and a warmer light", () => {
     const { view, scene } = createView("antnest");
     const shop = scene.getObjectByName("shop")!;

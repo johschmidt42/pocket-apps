@@ -445,7 +445,7 @@ function paintNear(random: () => number): Painting {
 /** The low sun of the afternoon: warm, from farther at the side, with cool light from the sky. */
 const LIGHTS: SceneLights = {
   beams: [
-    { color: "#ffe7c8", strength: 2.25, from: [-0.95, 0.6, 0.8] },
+    { color: "#ffe7c8", strength: 2.1, from: [-0.95, 0.6, 0.8] },
     { color: "#c8dcff", strength: 0.35, from: [0.8, -0.3, 0.7] },
   ],
   around: { color: "#f3ead9", strength: 0.85 },
