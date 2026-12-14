@@ -48,6 +48,8 @@ import { createCentipedeMarksView } from "./centipede-marks-view.ts";
 import { createHarvestmanLegsView } from "./harvestman-legs-view.ts";
 import { createHarvestmanMarksView } from "./harvestman-marks-view.ts";
 import { createStagMarksView } from "./stag-marks-view.ts";
+import { createCreamCakeView } from "./cream-cake-view.ts";
+import { createFlylordMarksView } from "./flylord-marks-view.ts";
 import { createStinkView } from "./stink-view.ts";
 import { createThreadsView } from "./threads-view.ts";
 import { createBladesView } from "./blades-view.ts";
@@ -204,6 +206,7 @@ const SCENE_ORDER = [
   "lesson",
   "shop",
   "sapStump",
+  "creamCake",
   "seedPile",
   "leafPile",
   "burrow",
@@ -219,6 +222,7 @@ const SCENE_ORDER = [
   "stagMarks",
   "centipedeMarks",
   "harvestmanMarks",
+  "flylordMarks",
   "enemies",
   "fruitflies",
   "harvestmanLegs",
@@ -281,6 +285,7 @@ const UPDATE_ORDER = allLayers([
   "lesson",
   "shop",
   "sapStump",
+  "creamCake",
   "seedPile",
   "leafPile",
   "burrow",
@@ -296,6 +301,7 @@ const UPDATE_ORDER = allLayers([
   "stagMarks",
   "centipedeMarks",
   "harvestmanMarks",
+  "flylordMarks",
   "enemies",
   "fruitflies",
   "harvestmanLegs",
@@ -379,6 +385,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const harvestmanLegs = createHarvestmanLegsView();
   const leafPile = createLeafPileView();
   const sapStump = createSapStumpView();
+  const creamCake = createCreamCakeView();
+  const flylordMarks = createFlylordMarksView();
   const burrow = createBurrowView();
   const seedPile = createSeedPileView();
   const flood = createFloodView();
@@ -617,6 +625,24 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: sapStump.dispose,
+    },
+    // The cream cake of the Lord of the Flies: it comes with the ground, and he eats it up.
+    creamCake: {
+      object: creamCake.object,
+      update: (state) => {
+        creamCake.update(state, arrivalOf(state) - left);
+      },
+      reset: creamCake.reset,
+      dispose: creamCake.dispose,
+    },
+    // The marks of the Lord of the Flies: his belly flop, his roll, his dash, and his blobs of cream.
+    flylordMarks: {
+      object: flylordMarks.object,
+      update: (state) => {
+        flylordMarks.update(state);
+      },
+      reset: null,
+      dispose: flylordMarks.dispose,
     },
     // The pile of grains of the seed cracker: it comes with the ground, and it sits on it in its entrance. The waiting
     // boss of a new game behind the map of the campaign brings no pile.

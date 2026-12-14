@@ -35,6 +35,7 @@ import { isBossKind } from "./boss.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
 import { centipedeStrikes } from "./centipede.ts";
+import { flylordStrikes } from "./flylord.ts";
 import { ringsHurt } from "./year-rings.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
@@ -537,7 +538,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // The stag beetle: a wave in the year rings, or his antlers that snap shut.
   const stag = ringsHurt(state) || snapHurts(state);
   // The giant centipede: its claws clash in its ring, or it bursts out of the leaves.
-  const strike = stag || centipedeStrikes(state);
+  const claws = stag || centipedeStrikes(state);
+  // The Lord of the Flies: his belly flop lands, or one of his blobs of cream bursts.
+  const strike = claws || flylordStrikes(state);
   const swat = swatterHurts(state);
   const others = blast || stink || fall || jet || strike || swat;
   if (drop === -1 && bodies.length === 0 && !others) return;

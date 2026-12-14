@@ -2349,7 +2349,8 @@ describe("the picture of the game", () => {
     /** The rings of the bursts: their meshes have a ring or a circle as their shape (the shade of Seven is not one). */
     const circles = () => {
       const found: Object3D[] = [];
-      scene.traverse((object) => {
+      // The marks of a boss are hidden without it.
+      scene.traverseVisible((object) => {
         const geometry = (object as Mesh).geometry as BufferGeometry | undefined;
         if (object.parent?.name === "perch-shade") return;
         // The mark of the leap and the pile of the seed cracker are hidden without their boss, the ring of the nettle

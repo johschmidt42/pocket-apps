@@ -157,7 +157,10 @@ export type FigureInput = {
   switched?: number;
   /** Only the rhinoceros beetle: the plates of armor that it has left. Without it, it has all plates. */
   plates?: number;
-  /** Only the wasp nest: the part of its hit points that it lost, from 0 to 1. It shows cracks. Without it, 0. */
+  /**
+   * The wasp nest: the part of its hit points that it lost, from 0 to 1. It shows cracks. The Lord of the Flies: 0.5
+   * without his crown, 1 without his crown and his collar. Without it, 0.
+   */
   wear?: number;
   /** Only the wasp: true after its nest broke. Its eyes glow red. Without it, false. */
   angry?: boolean;
@@ -201,6 +204,10 @@ export type FigureInput = {
    * pupils that twitch. Without it, 0.
    */
   mad?: number;
+  /** Only the Lord of the Flies: his fat, from 0 (thin) to 1 (fat). Without it, the motion decides. */
+  fat?: number;
+  /** Only the Lord of the Flies: how near he is to a choke in his meal, from 0 to 1 (green cheeks). Without it, 0. */
+  sick?: number;
   tilt?: number;
   /** Only the big caterpillar: a hit that bounced off makes it shine a little, from 1 to 0. Without it, 0. */
   blocked?: number;

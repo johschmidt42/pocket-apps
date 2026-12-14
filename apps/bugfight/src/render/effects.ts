@@ -30,6 +30,7 @@ import { createGuestTrails, guestEffects, isGuestEvent } from "./guest-effects.t
 import { EGG_SPLAT, flyEffects, GREEN_SPLASH, isFlyEvent } from "./fly-effects.ts";
 import { EGG_CLUSTER } from "../content/flies.ts";
 import { GREENBOTTLE_POP_SECONDS } from "../models/greenbottle.ts";
+import { creamRain, flylordEffects, flylordSkin, isFlylordEvent } from "./flylord-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { GLOW } from "./stage.ts";
 
@@ -977,6 +978,8 @@ export function createEffects(seed: number): Effects {
       particles.burst(boss.x, boss.y, BOSS_POLLEN);
       const splinters = lookOf(boss.kind).splinters;
       particles.burst(boss.x, boss.y, { ...splinters, count: splinters.count * 4, fastest: 900 });
+      // The Lord of the Flies swelled up as a balloon: his cream rains down.
+      if (boss.kind === "flylord") creamRain(boss.x, boss.y, particles);
       trauma += TRAUMA.bossBlast;
       return false;
     }
@@ -1057,6 +1060,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isBottleEvent(event)) {
           trauma = Math.max(trauma, bottleEffects(event, particles));
+          continue;
+        }
+        if (isFlylordEvent(event)) {
+          trauma = Math.max(trauma, flylordEffects(event, particles));
           continue;
         }
         if (isRollEvent(event)) {
@@ -1224,11 +1231,13 @@ export function createEffects(seed: number): Effects {
                 particles.burst(
                   x,
                   y,
-                  enemy.kind === "stagbeetle" ||
-                    enemy.kind === "centipede" ||
-                    enemy.kind === "harvestman"
-                    ? SHELL_CHIPS
-                    : BOSS_SKIN,
+                  enemy.kind === "flylord"
+                    ? flylordSkin(enemy.fat)
+                    : enemy.kind === "stagbeetle" ||
+                        enemy.kind === "centipede" ||
+                        enemy.kind === "harvestman"
+                      ? SHELL_CHIPS
+                      : BOSS_SKIN,
                 );
               if (enemy.hitTicks > 0 && enemy.hitWeak) {
                 const mouth = mouthOf(enemy);

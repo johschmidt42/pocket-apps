@@ -122,6 +122,8 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   // The stag beetle walks. In his flight, he drones (`isDroning()`).
   "stagbeetle",
   "stagbranch",
+  // A pupa has no wings yet.
+  "pupa",
   // The things and the runners of the hazard levels.
   "raft",
   "puffball",
@@ -407,6 +409,7 @@ const BOSS_MUSIC = {
   centipede: "musicBossCentipede",
   harvestman: "musicBossHarvestman",
   stagbeetle: "musicBossStag",
+  flylord: "musicBossFly",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /** In the last third of the phases of a boss, its music plays this many times as fast. */

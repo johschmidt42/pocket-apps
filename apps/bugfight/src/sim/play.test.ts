@@ -26,7 +26,7 @@ function play(
   mostSeconds: number,
   weapon: WeaponName = "seeds",
   wave: Wave = FIRST_WAVE,
-  gun: Partial<Pick<GameState["player"], "level" | "barrel">> = {},
+  gun: Partial<Pick<GameState["player"], "level" | "barrel" | "core">> = {},
 ) {
   const state = createState(seed, wave);
   Object.assign(state.player, gun);
@@ -893,6 +893,27 @@ test("a player who does nothing loses against the harvestman in 20 to 50 seconds
   expect(state.over).toBe("lost");
   expect(seconds).toBeGreaterThan(20);
   expect(seconds).toBeLessThan(50);
+});
+
+/**
+ * Games against the Lord of the Flies, the first mini boss of chapter 3. In the balance test of 2026-12-14, the bot won
+ * 24 of 24 games with the fire power 4: in about 88 seconds with the single barrel, 71 with the double and 68 with the
+ * long one, with 2 to 6 of its 7 spots left. A player who does nothing dies after 29 seconds.
+ */
+test("the bot beats the Lord of the Flies with the fire power 4, through his three phases", () => {
+  const { state, seconds } = play(1, createBot(), 120, "seeds", BOSS_WAVES.flylord, {
+    ...DOUBLE,
+    core: "pierce",
+  });
+  expect(state.over).toBe("won");
+  expect(seconds).toBeGreaterThan(50);
+});
+
+test("a player who does nothing loses against the Lord of the Flies in 20 to 45 seconds", () => {
+  const { state, seconds } = play(1, () => NO_INPUT, 60, "seeds", BOSS_WAVES.flylord);
+  expect(state.over).toBe("lost");
+  expect(seconds).toBeGreaterThan(20);
+  expect(seconds).toBeLessThan(45);
 });
 
 test.each(BOSS_GAMES)(

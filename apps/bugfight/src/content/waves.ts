@@ -28,6 +28,7 @@ import type { PopcornGroup } from "./popcorn.ts";
 import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { HARVESTMAN, type HarvestmanFootGroup, type HarvestmanGroup } from "./harvestman.ts";
+import { FLYLORD, type CourtierGroup, type FlylordGroup, type PupaGroup } from "./flylord.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
   BULLET_ANT,
@@ -147,6 +148,10 @@ export type Wave = {
   /** The harvestman: a mini boss of chapter 3 (see `content/harvestman.ts`), and its eight feet. */
   harvestman?: HarvestmanGroup;
   harvestmanFeet?: HarvestmanFootGroup;
+  /** The Lord of the Flies: a mini boss of chapter 3 (see `content/flylord.ts`), his courtiers and his pupae. */
+  flylord?: FlylordGroup;
+  courtiers?: CourtierGroup;
+  pupae?: PupaGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -243,6 +248,9 @@ export const GROUP_OF = {
   centipedesegment: "centipedeSegments",
   harvestman: "harvestman",
   harvestmanfoot: "harvestmanFeet",
+  flylord: "flylord",
+  courtier: "courtiers",
+  pupa: "pupae",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -675,6 +683,7 @@ export const BOSS_CHOICES = [
   "centipede",
   "harvestman",
   "stagbeetle",
+  "flylord",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -696,6 +705,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   centipede: ["centipede"],
   harvestman: ["harvestman"],
   stagbeetle: ["stagbeetle"],
+  flylord: ["flylord"],
 };
 
 /** The wave of each boss fight. */
@@ -724,6 +734,8 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     stagBranches: { count: 0 },
     chafers: { count: 0, top: STAG_BEETLE.chafers.top },
   },
+  // His courtiers and his pupae come only when he calls them.
+  flylord: { flylord: { top: 205 }, courtiers: { count: 0 }, pupae: { count: 0 } },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -738,4 +750,5 @@ export const BOSS_INFO: {
   centipede: CENTIPEDE,
   harvestman: HARVESTMAN,
   stagbeetle: STAG_BEETLE,
+  flylord: FLYLORD,
 };

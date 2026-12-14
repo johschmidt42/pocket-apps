@@ -55,6 +55,11 @@ import { leafBlade } from "../models/leafblade.ts";
 import { bulletAnt } from "../models/bulletant.ts";
 import { stagBeetle } from "../models/stagbeetle.ts";
 import { stagBranch } from "../models/stagbranch.ts";
+import { flylord } from "../models/flylord.ts";
+import { courtier } from "../models/courtier.ts";
+import { pupa } from "../models/pupa.ts";
+import { FLYLORD } from "../content/flylord.ts";
+import { chokePart, flopHeight } from "../sim/flylord.ts";
 import { centipede } from "../models/centipede.ts";
 import { centipedeSegment } from "../models/centipedesegment.ts";
 import { harvestman, LEG, LEG_CREAM, LEG_DARK, SHELL, SHELL_DARK } from "../models/harvestman.ts";
@@ -139,6 +144,8 @@ export type KindInput = Pick<
   | "roll"
   | "earth"
   | "hurt"
+  | "fat"
+  | "sick"
 >;
 
 /**
@@ -1581,6 +1588,104 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       count: 22,
       size: 8,
       colors: [new Color("#6b5140"), new Color("#c9a27a"), new Color("#f0d7b0")],
+    },
+  },
+  // The first mini boss of chapter 3: his body grows with his fat. In his jump, he is near the camera.
+  flylord: {
+    figure: flylord,
+    motion: byState({
+      waiting: "feast",
+      entering: "feast",
+      noticing: "notice",
+      rising: "takeoff",
+      roaring: "roar",
+      raging: "gorge",
+      hovering: "idle",
+      returning: "takeoff",
+      landing: "land",
+      eating: "slurp",
+      burping: "burp",
+      choking: "choke",
+      sick: "sick",
+      squatting: "squat",
+      leaping: "leap",
+      flat: "flop",
+      tucking: "tuck",
+      rolling: "roll",
+      dizzy: "stuck",
+      gulping: "gulp",
+      lobbing: "lob",
+      twitching: "twitch",
+      dashing: "dash",
+      aiming: "aim",
+      spitting: "idle",
+      knocking: "knock",
+    }),
+    attackMotions: flylord.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      fat: boss.fat,
+      sick: chokePart(boss),
+      rollX: boss.spin,
+      // He loses his crown at the start of phase 2, and his collar at the start of phase 3.
+      wear: (boss.phase - 1) / 2,
+      ...bossInput(boss),
+    }),
+    size: (boss) =>
+      1 - FLYLORD.entrance.sitting * (1 - boss.up) + FLYLORD.flop.high * flopHeight(boss),
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: lineOf(boss) !== null,
+    }),
+    carrier: null,
+    lantern: null,
+    // Pieces of his blue metal, and much cream.
+    splinters: {
+      ...SPLINTERS,
+      count: 56,
+      size: 11,
+      fastest: 680,
+      seconds: 1.1,
+      colors: [
+        new Color("#1b2f5e"),
+        new Color("#5f93d6"),
+        new Color("#fdf1dc"),
+        new Color("#f4e3c4"),
+        new Color("#9c1730"),
+      ],
+    },
+  },
+  // His courtiers fly around him, then they dart at Seven.
+  courtier: {
+    figure: courtier,
+    motion: byState({ circling: "hover", hatching: "hatch", blinking: "warn", darting: "dash" }),
+    attackMotions: ["warn", "dash"],
+    input: null,
+    seenFromAbove: (enemy) => ({
+      front: { x: enemy.x, y: enemy.y, aimX: -enemy.aimX, aimY: -enemy.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      colors: [new Color("#2f9e58"), new Color("#a6f0b8"), new Color("#f4f1ea")],
+    },
+  },
+  // His pupae lie across their way: they roll.
+  pupa: {
+    figure: pupa,
+    motion: byState({ rolling: "roll", trembling: "ripen" }),
+    attackMotions: ["ripen"],
+    input: (enemy) => ({ rollX: -enemy.spin }),
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 20,
+      size: 9,
+      colors: [new Color("#8a4423"), new Color("#cf8350"), new Color("#fdf1dc")],
     },
   },
   antqueen: {

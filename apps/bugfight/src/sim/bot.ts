@@ -9,6 +9,7 @@ import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
 import { fightCentipede } from "./bot-centipede.ts";
 import { dodgeSwarms } from "./bot-flies.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
+import { fightFlylord } from "./bot-flylord.ts";
 import { fightStag } from "./bot-stag.ts";
 import { createBottlePilot } from "./bot-bottles.ts";
 import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
@@ -251,6 +252,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The fly swatter: out of its mark, and before it with the shadow to the flies.
     const fromSwatter = fightSwatter(state);
     if (fromSwatter !== undefined) ({ x: wantX, y: wantY } = fromSwatter);
+    // The Lord of the Flies: out of his marks and off his ways.
+    const fromFlylord = fightFlylord(state, { x: wantX, y: wantY });
+    if (fromFlylord !== undefined) ({ x: wantX, y: wantY } = fromFlylord);
 
     // An earwig that crawls along its edge to the bot: go away from the edge, to the field.
     // An earwig that snaps or sweeps: get out of its line, down if there is room. When it passes over the bot,

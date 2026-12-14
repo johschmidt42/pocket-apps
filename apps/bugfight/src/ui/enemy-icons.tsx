@@ -1883,6 +1883,73 @@ const harvestman = (
   </>
 );
 
+/**
+ * The Lord of the Flies: a fat blue-black fly, two clear wings, huge dark red eyes with angry brows, a sponge for a mouth,
+ * a white paper collar and a crown of biscuit with cherries.
+ */
+const flylord = (
+  <>
+    {both(
+      <>
+        {limb("M14 20 L7 18 L4 21.5", "#171b29", 1.3)}
+        {limb("M12 26 L6 27.5 L4 32", "#171b29", 1.3)}
+        <path
+          d="M16 20 Q4 22 2.5 33 Q10 34 17.5 25 Z"
+          fill="#cfe0ee"
+          fillOpacity="0.85"
+          stroke={OUTLINE}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+      </>,
+    )}
+    <ellipse
+      cx="20"
+      cy="29.5"
+      rx="10.5"
+      ry="9.3"
+      fill="#1b2f5e"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    <path d="M10.2 27 Q20 31 29.8 27" fill="none" stroke="#d8c9a8" strokeWidth="1.1" />
+    <path d="M10.8 32.5 Q20 36.4 29.2 32.5" fill="none" stroke="#d8c9a8" strokeWidth="1.1" />
+    <path d="M14.5 24 Q12.6 26 12.6 28" fill="none" stroke="#5f93d6" strokeWidth="1.3" />
+    <ellipse cx="20" cy="19.5" rx="11" ry="4.6" fill="#f4f1ea" stroke={OUTLINE} strokeWidth="1.2" />
+    <path
+      d="M13.4 8.6 L12.4 2.6 L16.6 5.6 L20 1.4 L23.4 5.6 L27.6 2.6 L26.6 8.6 Z"
+      fill="#b5753c"
+      stroke={OUTLINE}
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+    />
+    <circle cx="20" cy="2.2" r="1.5" fill="#c4142c" stroke={OUTLINE} strokeWidth="0.7" />
+    <path
+      d="M18.4 18 L18.4 22.4 L21.6 22.4 L21.6 18 Z"
+      fill="#3a3346"
+      stroke={OUTLINE}
+      strokeWidth="1"
+    />
+    <ellipse cx="20" cy="23.2" rx="3.6" ry="1.9" fill="#a56a5c" stroke={OUTLINE} strokeWidth="1" />
+    <ellipse cx="20" cy="14" rx="4" ry="5.2" fill="#b9c3d2" stroke={OUTLINE} strokeWidth="1.2" />
+    {both(
+      <>
+        <ellipse
+          cx="14.4"
+          cy="13.4"
+          rx="5"
+          ry="6"
+          fill="#9c1730"
+          stroke={OUTLINE}
+          strokeWidth="1.4"
+        />
+        {eye(15.6, 14.4, 2.3)}
+        {brow("M11.6 10 L18 12.2")}
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
@@ -1893,4 +1960,5 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   centipede: giantCentipede,
   harvestman,
   stagbeetle: stagBeetle,
+  flylord,
 };
