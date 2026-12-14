@@ -2,6 +2,7 @@ import { fallHurts } from "./cavein.ts";
 import { floodHurts } from "./flood.ts";
 import { hazardOf } from "./hazards.ts";
 import { swatterHurts } from "./swatter.ts";
+import { pearlHurts } from "./pearl.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import {
@@ -507,7 +508,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // The wasp queen: a cell of her board bursts under Seven.
   const cells = cellsHurt(state);
   const bosses = antlers || claws || belly || cells;
-  const others = blast || stink || fall || jet || bosses || swatterHurts(state);
+  // The last water pearl burst: Seven let it fall.
+  const others =
+    blast || stink || fall || jet || bosses || swatterHurts(state) || pearlHurts(state);
   if (drop === -1 && bodies.length === 0 && !others) return;
 
   // The drop that hit Seven is gone.

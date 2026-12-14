@@ -28,6 +28,7 @@ import type { BottleThing } from "../content/bottles.ts";
 import type { Course } from "./bottle-course.ts";
 import type { Swat } from "../content/swatter.ts";
 import type { KernelSize } from "../content/popcorn.ts";
+import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import { createEnemies } from "./enemies.ts";
 import type { Countdown, Point, RowAttack } from "./enemy-helpers.ts";
@@ -2764,6 +2765,72 @@ export type PopBurst = {
 /** A muffin: fresh, burnt by a kernel, or saved: at the end, it gave its pollen. */
 export type Muffin = "fresh" | "burnt" | "saved";
 
+/** The water pearl: a fat drop of water that bounces through the field. See `PEARL` in `content/pearl.ts` and `pearl.ts`. */
+export type Pearl = EnemyBase & {
+  kind: "pearl";
+  /** - "rolling": it still lies on the lotus leaf that brings it. - "bouncing": it is in the game. */
+  state: "rolling" | "bouncing";
+  speedX: number;
+  speedY: number;
+  /** Its own speed: it gets higher and higher. After a push, the pearl goes back to it. */
+  cruise: number;
+  /** The side of the field from which its leaf comes. */
+  side: 1 | -1;
+  /** The bounces since the last plant or the last touch of Seven. */
+  idle: number;
+  /** A stone pushed it: in these ticks, it does not go back to its own speed. */
+  pushTicks: number;
+  /** The last bounce: the direction away from the thing that it hit, and the ticks since then. The picture squeezes it. */
+  dent: { x: number; y: number; ticks: number };
+};
+
+/** A thing in the water that the pearl hits (`PLANTS` in `content/pearl.ts`). See `pearl-plants.ts`. */
+export type PondTile = EnemyBase & {
+  kind: "pondtile";
+  /** - "coming": the current brings it. - "resting": at its place. - "leaving": the current takes it away. */
+  state: "coming" | "resting" | "leaving";
+  plant: Plant;
+  /** The hits of the pearl that it takes in all. */
+  layers: number;
+  /** Its place without the current. A petal has its turn around the heart too. */
+  homeX: number;
+  homeY: number;
+  ring: { angle: number; radius: number; turn: number } | null;
+  pad: { middle: number; reach: number; seconds: number; phase: number } | null;
+  /** The side to which a snail crawls, the plants that it ate, and the ticks in which it chews or hides. */
+  side: 1 | -1;
+  eaten: number;
+  chewTicks: number;
+  hideTicks: number;
+  /** The grains of pollen and the gifts in it. A snail takes those of the plants that it eats. */
+  grains: number;
+  gifts: PearlGiftName[];
+  /** The ticks since its last hit. The picture shakes it. */
+  hitTicks: number;
+};
+
+/** A dancing midge (a non-biting one: "Zuckmücke"). See `midges.ts`. */
+export type Midge = EnemyBase & {
+  kind: "midge";
+  /** - "coming": to its swarm. - "dancing": up and down in it. - "sinking": down through the field, to Seven. */
+  state: "coming" | "dancing" | "sinking";
+  homeX: number;
+  homeY: number;
+  side: 1 | -1;
+  seat: number;
+};
+
+/** A gift out of a plant: it sinks in its bubble. */
+export type PearlGift = {
+  gift: PearlGiftName;
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  homeX: number;
+  ticks: number;
+};
+
 export type Enemy =
   | Ant
   | Carpenter
@@ -2822,6 +2889,9 @@ export type Enemy =
   | Chaser
   | LazyFly
   | Kernel
+  | Pearl
+  | PondTile
+  | Midge
   | SeedCracker
   | BigSeed
   | GiantCutter
@@ -2960,6 +3030,32 @@ export type Attacks = {
     wordTicks: number;
     endTicks: number;
     muffins: Muffin[];
+  };
+  /** The water pearl: the picture now, and what the gifts do. */
+  pearl: {
+    /** The number of the picture in the list of the group. -1 before the first tick. */
+    picture: number;
+    /**
+     * - "coming": the current brings the plants. - "playing". - "cleared": no plant is left. - "leaving": the time is over,
+     * the current takes the rest away. - "ending": after the last picture.
+     */
+    phase: "coming" | "playing" | "cleared" | "leaving" | "ending";
+    phaseTicks: number;
+    /** The number of the next group of midges of this picture. */
+    nextMidges: number;
+    /** The plants that the pearls broke since the last touch of Seven. */
+    row: number;
+    gifts: PearlGift[];
+    trayTicks: number;
+    steelTicks: number;
+    net: boolean;
+    /** True in the tick in which the last pearl burst: it costs Seven a spot. */
+    burst: boolean;
+    /** The pictures in which no plant was left. */
+    cleared: number;
+    /** The place of Seven one tick before: the pearl also bounces off him when he moves far in one tick. */
+    sevenX: number;
+    sevenY: number;
   };
 };
 

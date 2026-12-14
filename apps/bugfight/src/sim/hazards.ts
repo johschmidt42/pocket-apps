@@ -6,6 +6,7 @@ import { honeyPart, isHoneyRunning, showsHoneyHint } from "./honey.ts";
 import type { LessonHint } from "./lesson.ts";
 import { isNuptialRunning, nuptialPart, showsNuptialHint, showsPerfectHint } from "./nuptial.ts";
 import { isPopcornPopping, popcornPart, showsChainHint, showsPopcornHint } from "./popcorn.ts";
+import { isPearlPlaying, pearlHint, pearlPart } from "./pearl.ts";
 import { arePuffballsComing, puffPart, showsPuffHint } from "./puffballs.ts";
 import { isShowerRunning, rainPart, showsRainHint } from "./rain.ts";
 import { areRollersComing, rollPart, showsRollHint, showsStrikeHint } from "./rollers.ts";
@@ -39,6 +40,7 @@ export const HAZARD_GROUPS = [
   "bottles",
   "swatter",
   "popcorn",
+  "pearl",
 ] as const satisfies readonly (keyof Wave)[];
 type HazardGroup = (typeof HAZARD_GROUPS)[number];
 
@@ -120,6 +122,8 @@ const HAZARD_SIMS: Record<HazardGroup, HazardSim> = {
     hint: (state) => (showsChainHint(state) ? "chain" : showsPopcornHint(state) ? "popcorn" : null),
     stands: true,
   },
+  // Won when the last picture is gone and Seven has its pollen. The plants lie on the still water.
+  pearl: { running: isPearlPlaying, part: pearlPart, hint: pearlHint, stands: true },
 };
 
 /** The hazard of the wave now, or null in a level with waves, a lesson or a boss fight. */

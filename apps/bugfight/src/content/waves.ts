@@ -25,6 +25,7 @@ import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
 import type { BottlesGroup } from "./bottles.ts";
 import type { PopcornGroup } from "./popcorn.ts";
+import type { PearlGroup } from "./pearl.ts";
 import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { HARVESTMAN, type HarvestmanFootGroup, type HarvestmanGroup } from "./harvestman.ts";
@@ -186,6 +187,8 @@ export type Wave = {
   swatter?: SwatterGroup;
   /** The popcorn: only in its hazard level of chapter 3 (see `content/campaign.ts`). */
   popcorn?: PopcornGroup;
+  /** The water pearl: only in its hazard level of chapter 4 (see `content/campaign.ts`). */
+  pearl?: PearlGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -247,6 +250,9 @@ export const GROUP_OF = {
   chaser: "bottles",
   lazyfly: "swatter",
   kernel: "popcorn",
+  pearl: "pearl",
+  pondtile: "pearl",
+  midge: "pearl",
   seedcracker: "seedCracker",
   bigseed: "bigSeeds",
   giantcutter: "giantCutter",

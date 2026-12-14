@@ -260,6 +260,9 @@ import {
   moveGreenbottle,
 } from "./greenbottles.ts";
 import { clusterLine, eggclusterDied, isOnGround, moveEggcluster } from "./egg-clusters.ts";
+import { moveMidge } from "./midges.ts";
+import { addPearls, firstPearlAttack, movePearl, pearlsPlay, pushPearl } from "./pearl.ts";
+import { isAdrift, isBreakable, movePlant, plantBroke, plantShapeOf } from "./pearl-plants.ts";
 import {
   addKernels,
   firstPopcornAttack,
@@ -1687,6 +1690,58 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: (kernel) => kernelBodyOf(kernel.size).radius + 50,
     botWeapon: () => "own",
   },
+  // The water pearl (see `pearl.ts`). Its kind brings the whole level. No weapon hurts it: a stone pushes it.
+  pearl: {
+    ...PLAIN,
+    add: addPearls,
+    move: (_state, pearl) => {
+      movePearl(pearl);
+    },
+    startAttacks: pearlsPlay,
+    hidden: (pearl) => pearl.state === "rolling",
+    push: pushPearl,
+    solid: () => true,
+    damage: () => 0,
+    gasProof: () => true,
+    silkProof: () => true,
+    harmless: () => true,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // A water plant or a snail in the level of the water pearl (see `pearl-plants.ts`). It does Seven no harm. A stone breaks
+  // it slowly; it makes only sparks on a pad and on the closed heart of the lily.
+  pondtile: {
+    ...PLAIN,
+    add: addPearls,
+    move: (state, tile, _group, events) => {
+      movePlant(state, tile, events);
+    },
+    onHurt: (_state, tile) => {
+      tile.hitTicks = 0;
+    },
+    onDeath: plantBroke,
+    hidden: isAdrift,
+    solid: (tile) => !isBreakable(tile),
+    sparks: (tile) => !isBreakable(tile),
+    damage: (tile, _by, damage) => (isBreakable(tile) ? damage : 0),
+    gasProof: (tile) => !isBreakable(tile),
+    silkProof: () => true,
+    harmless: () => true,
+    lootless: true,
+    targetRadius: (tile) => plantShapeOf(tile.plant).target,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // A dancing midge (see `midges.ts`): it pushes the pearl aside, and then it sinks down to Seven.
+  midge: {
+    ...PLAIN,
+    add: addPearls,
+    move: moveMidge,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -1778,5 +1833,6 @@ export function firstAttacks(): Attacks {
     bottle: firstBottleRun(),
     lazyfly: firstSwatterAttack(),
     kernel: firstPopcornAttack(),
+    pearl: firstPearlAttack(),
   };
 }
