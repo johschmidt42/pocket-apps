@@ -754,7 +754,7 @@ export function moveGiantMosquito(
 ): void {
   followHit(boss);
   const { hoverSeconds, overlapSeconds, pads, volleys, slaps } = phaseOf(boss);
-  moveMarks(boss, events);
+  moveMarks(state, boss, events);
   moveRings(boss);
   digest(boss);
   if (!isEntering(boss) && boss.state !== "descending") movePads(state, boss, pads);

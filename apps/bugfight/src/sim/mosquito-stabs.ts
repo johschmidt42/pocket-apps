@@ -45,22 +45,42 @@ export function isStriking(mark: NeedleMark): boolean {
 }
 
 /** The marks for one tick. A mark that struck makes a splash, or a hole in a leaf, and fades out. */
-export function moveMarks(boss: GiantMosquito, events: SimEvent[]): void {
+export function moveMarks(state: GameState, boss: GiantMosquito, events: SimEvent[]): void {
   for (const mark of boss.marks) {
     mark.ticks += 1;
     if (mark.ticks !== mark.at) continue;
     const pad = padAt(boss, mark);
     if (pad !== undefined && mark.kind !== "stab") sinkPad(pad, mark);
     events.push({ type: "giant-mosquito-stab", x: mark.x, y: mark.y, kind: mark.kind });
-    if (pad === undefined)
-      events.push({
-        type: "water-ring",
-        x: mark.x,
-        y: mark.y,
-        size: mark.kind === "stitch" ? 0.7 : 1.3,
-      });
+    if (pad !== undefined) continue;
+    const size = mark.kind === "stitch" ? 0.7 : 1.3;
+    events.push({ type: "water-ring", x: mark.x, y: mark.y, size });
+    if (mark.kind !== "stitch") spit(state, mark, BOSS.phases[boss.phase].spit);
   }
   boss.marks = boss.marks.filter((mark) => ticksLeft(mark) > -ticksOf(FADE_SECONDS));
+}
+
+/** The drops of her spit: a star around a stab. Seven is in the middle between two of them. */
+function spit(state: GameState, at: Point, count: number): void {
+  const { speed, radius } = BOSS.spit;
+  const { player } = state;
+  const gap = (2 * Math.PI) / Math.max(count, 1);
+  const first = Math.atan2(player.y - at.y, player.x - at.x) + gap / 2;
+  for (let index = 0; index < count; index++) {
+    const angle = first + index * gap;
+    const way = { x: Math.cos(angle), y: Math.sin(angle) };
+    const x = at.x + way.x * BOSS.stab.radius;
+    const y = at.y + way.y * BOSS.stab.radius;
+    state.drops.push({
+      x,
+      y,
+      prevX: x,
+      prevY: y,
+      speedX: way.x * speed,
+      speedY: way.y * speed,
+      radius,
+    });
+  }
 }
 
 /** True if her needle strikes Seven at one of its marks now. */

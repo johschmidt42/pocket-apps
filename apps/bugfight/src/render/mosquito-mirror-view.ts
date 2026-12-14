@@ -75,7 +75,7 @@ const IMAGE_FRAGMENT = /* glsl */ `
     float around = 0.0;
     for (int index = 0; index < 8; index++) {
       float angle = float(index) * 0.7853982;
-      around += texture2D(picture, at + 0.0085 * vec2(cos(angle), sin(angle))).a;
+      around += texture2D(picture, at + 0.0062 * vec2(cos(angle), sin(angle))).a;
     }
     around /= 8.0;
     float light = dot(here.rgb, vec3(0.3, 0.55, 0.15));
@@ -86,7 +86,7 @@ const IMAGE_FRAGMENT = /* glsl */ `
     float rim = clamp(around * 1.5 - here.a, 0.0, 1.0);
     float streak = 0.82 + 0.18 * sin(at.y * 90.0 + sin(at.x * 14.0 + time) * 2.0);
     vec3 color = mix(vec3(0.45, 0.6, 0.85), body, here.a);
-    float alpha = max(here.a * 0.86, rim * 0.62) * streak * part;
+    float alpha = max(here.a * 0.86, rim * 0.5) * streak * part;
     if (alpha < 0.01) discard;
     gl_FragColor = vec4(color, alpha);
     #include <colorspace_fragment>
@@ -144,17 +144,18 @@ const MIST_FRAGMENT = /* glsl */ `
   }
 `;
 
-/** The last rings on the water, where she sank: three soft waves, one after the other. `age`: their seconds. */
+/** The last rings on the water, where she sank: four soft waves, one after the other. `age`: their seconds. */
 const RIPPLE_FRAGMENT = /* glsl */ `
   uniform float age;
   varying vec2 vUv;
   void main() {
     vec2 p = (vUv - 0.5) * 2.0;
     float far = length(p);
-    float wobble = 0.012 * sin(atan(p.y, p.x) * 3.0 + 1.0);
+    float turn = atan(p.y, p.x);
+    float wobble = far * (0.03 * sin(turn * 3.0 + 1.0) + 0.018 * sin(turn * 5.0 + 2.6));
     float light = 0.0;
-    for (int index = 0; index < 3; index++) {
-      float own = age - float(index) * 0.34;
+    for (int index = 0; index < 4; index++) {
+      float own = age - float(index) * 0.3;
       float at = own * 0.36;
       light += step(0.0, own) * (1.0 - smoothstep(0.0, 0.016 + 0.012 * at, abs(far - at + wobble))) * (1.0 - smoothstep(0.2, 0.95, at));
     }
@@ -388,11 +389,21 @@ export function mistOf(boss: GiantMosquito): number {
 /** She sinks into her mirror image in this time after her death. */
 const SINK_SECONDS = BOSS_DEATH.blastSeconds;
 /** The last rings start this long after her death, and run out in this time over a plane of this size. */
-const RIPPLE = { after: 1.5, seconds: 3.2, size: 900 };
+const RIPPLE = { after: 1.5, seconds: 3.2, size: 1250 };
 
 /** The mirror image is this strong. In the mist it is clearer: the player looks for it. */
-const imagePart = (boss: GiantMosquito) =>
-  boss.state === "dancing" || boss.state === "posing" ? 1 : 0.85;
+const imagePart = (boss: GiantMosquito) => (SEEN_STATES.includes(boss.state) ? 1 : 0.64);
+
+/** In these states, her mirror image says something: it comes before her, it sings, or it tells who is the real one. */
+const SEEN_STATES: readonly GiantMosquito["state"][] = [
+  "entering",
+  "descending",
+  "breathing",
+  "singing",
+  "misting",
+  "dancing",
+  "posing",
+];
 
 export function createMosquitoMirrorView(): MosquitoMirrorView {
   const object = new Group();

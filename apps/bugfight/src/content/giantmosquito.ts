@@ -52,6 +52,8 @@ export type MosquitoPhase = {
   overlapSeconds: number;
   /** The rhythm of her stabs: the time for which the mark of each stab shows. */
   rhythm: readonly number[];
+  /** Each stab into the water throws this many drops of her spit to all sides. A stab into a leaf throws none. */
+  spit: number;
   /** The leaves of water lilies that drift through the arena. */
   pads: number;
   /** Her needles: this many volleys. */
@@ -70,18 +72,18 @@ export const GIANT_MOSQUITO = {
   radius: 58,
   /** While she is full, her belly is a bigger target. */
   fullRadius: 82,
-  hitPoints: 12000,
+  hitPoints: 10000,
   entrySeconds: ARRIVAL.seconds,
   /**
-   * Her entrance. First nobody is there, only the moon in the water (`stillSeconds`). Then her mirror image glides through
+   * Her entrance. First nobody is there, only the moon in the water: it comes with the ground (`stillSeconds`, see `ARRIVAL`). Then her mirror image glides through
    * the moon in `glideSeconds`. It comes back and waits in the moon for `waitSeconds`. Then she herself comes down out of the
    * dark in `downSeconds` and unfolds her legs. `again`: the short times of a new try.
    */
   entrance: {
-    stillSeconds: 0.9,
-    glideSeconds: 2.3,
-    waitSeconds: 1.1,
-    downSeconds: 1.5,
+    stillSeconds: 2.7,
+    glideSeconds: 2.7,
+    waitSeconds: 0.6,
+    downSeconds: 1.4,
     again: { stillSeconds: 0.15, glideSeconds: 0.7, waitSeconds: 0.2, downSeconds: 0.7 },
   },
   roarSeconds: 1.9,
@@ -103,11 +105,12 @@ export const GIANT_MOSQUITO = {
     1: {
       from: 1,
       attacks: ["sting", "needles"],
-      hoverSeconds: 0.8,
+      hoverSeconds: 0.6,
       overlapSeconds: 0.8,
-      rhythm: [1.25, 0.72, 0.72],
+      rhythm: [1.15, 0.64, 0.64],
+      spit: 0,
       pads: 2,
-      volleys: 2,
+      volleys: 3,
       rafts: 0,
       slaps: 0,
       melody: [],
@@ -117,12 +120,13 @@ export const GIANT_MOSQUITO = {
     2: {
       from: 0.8,
       attacks: ["rafts", "legs", "sting", "rafts", "needles", "legs", "sting"],
-      hoverSeconds: 0.7,
-      overlapSeconds: 0.7,
-      rhythm: [1.1, 0.66, 0.66],
+      hoverSeconds: 0.55,
+      overlapSeconds: 0.4,
+      rhythm: [1.05, 0.58, 0.58],
+      spit: 6,
       pads: 2,
-      volleys: 2,
-      rafts: 2,
+      volleys: 3,
+      rafts: 3,
       slaps: 2,
       melody: [],
       duet: false,
@@ -131,13 +135,14 @@ export const GIANT_MOSQUITO = {
     3: {
       from: 0.6,
       attacks: ["whine", "sting", "legs", "whine", "rafts", "needles", "whine", "legs"],
-      hoverSeconds: 0.65,
-      overlapSeconds: 1,
-      rhythm: [1.05, 0.62, 0.95, 0.6],
+      hoverSeconds: 0.5,
+      overlapSeconds: 0.25,
+      rhythm: [1, 0.55, 0.85, 0.5],
+      spit: 6,
       pads: 2,
       volleys: 2,
-      rafts: 2,
-      slaps: 2,
+      rafts: 3,
+      slaps: 3,
       melody: ["low", "low", "high", "low", "high", "high", "low"],
       duet: true,
     },
@@ -145,11 +150,12 @@ export const GIANT_MOSQUITO = {
     4: {
       from: 0.4,
       attacks: ["mirror", "needles", "whine", "mirror", "sting", "legs"],
-      hoverSeconds: 0.6,
-      overlapSeconds: 0.9,
-      rhythm: [1, 0.6, 0.6],
+      hoverSeconds: 0.45,
+      overlapSeconds: 0.25,
+      rhythm: [0.95, 0.5, 0.5],
+      spit: 4,
       pads: 2,
-      volleys: 3,
+      volleys: 4,
       rafts: 0,
       slaps: 3,
       melody: ["high", "low", "high", "low", "high", "high"],
@@ -159,13 +165,14 @@ export const GIANT_MOSQUITO = {
     5: {
       from: 0.2,
       attacks: ["drink", "seams", "whine", "sting", "seams", "legs", "mirror"],
-      hoverSeconds: 0.45,
-      overlapSeconds: 0.6,
-      rhythm: [0.95, 0.55, 0.55, 0.8, 0.5],
+      hoverSeconds: 0.35,
+      overlapSeconds: 0.2,
+      rhythm: [0.9, 0.48, 0.48, 0.75, 0.46],
+      spit: 7,
       pads: 2,
-      volleys: 3,
+      volleys: 4,
       rafts: 0,
-      slaps: 3,
+      slaps: 4,
       melody: ["high", "low", "high", "high", "low", "high"],
       duet: true,
     },
@@ -178,7 +185,7 @@ export const GIANT_MOSQUITO = {
    */
   stab: {
     follow: 560,
-    lockSeconds: 0.34,
+    lockSeconds: 0.3,
     above: 330,
     highest: 270,
     reach: 205,
@@ -187,6 +194,11 @@ export const GIANT_MOSQUITO = {
     restSeconds: 0.42,
     backSeconds: 0.5,
   },
+  /**
+   * The drops of her spit: a mosquito spits into the wound before it drinks. They fly as a star from each stab, at `speed`.
+   * The star is turned so that Seven is in the middle between two of them: who stands still after his way out is safe.
+   */
+  spit: { speed: 250, radius: 10 },
   /** Her needle sticks in a leaf for this time: she pulls and struggles. */
   stuckSeconds: 2.9,
   /**
@@ -198,8 +210,8 @@ export const GIANT_MOSQUITO = {
   needles: {
     count: 6,
     openSeconds: 0.95,
-    nextSeconds: 0.75,
-    lockSeconds: 0.25,
+    nextSeconds: 0.62,
+    lockSeconds: 0.22,
     arc: 265,
     spread: 3.1,
     speed: 560,
@@ -219,7 +231,7 @@ export const GIANT_MOSQUITO = {
   legs: {
     count: 6,
     raiseSeconds: 1.05,
-    nextSeconds: 0.8,
+    nextSeconds: 0.66,
     stepSeconds: 0.06,
     slapSeconds: 0.12,
     afterSeconds: 0.35,
@@ -239,9 +251,9 @@ export const GIANT_MOSQUITO = {
   whine: {
     breathSeconds: 0.85,
     beatSeconds: { high: 0.62, low: 0.86 } satisfies Record<Pitch, number>,
-    speed: { high: 390, low: 265 } satisfies Record<Pitch, number>,
+    speed: { high: 410, low: 280 } satisfies Record<Pitch, number>,
     /** Half of the angle of the gap. */
-    gap: { high: 0.25, low: 0.38 } satisfies Record<Pitch, number>,
+    gap: { high: 0.2, low: 0.31 } satisfies Record<Pitch, number>,
     from: 60,
     gapY: -270,
     step: 215,
@@ -355,7 +367,7 @@ export const MOSQUITO_DOUBLE = {
 export const EGG_RAFT = {
   radius: 40,
   hitPoints: 150,
-  hatchSeconds: 3.6,
+  hatchSeconds: 2.9,
   drift: 16,
   larvae: 4,
 };

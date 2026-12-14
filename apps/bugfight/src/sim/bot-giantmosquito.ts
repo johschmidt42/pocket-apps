@@ -28,13 +28,15 @@ const EDGE = 40;
 const DIRECTIONS = 16;
 const REACHES = [16, 34, 54, 78, 110, 160, 240];
 /** It looks this far ahead, in this step (seconds). */
-const AHEAD = 0.84;
+const AHEAD = 0.48;
 const STEP = 0.06;
 const TIMES = Array.from({ length: Math.round(AHEAD / STEP) + 1 }, (_, index) => index * STEP);
 /** The bot keeps this far more from each danger than it must. */
-const MARGIN = 12;
+const MARGIN = 6;
 /** The bot stays with its last choice, if no other place is better than this. Else it turns back and forth between two. */
 const STAY = 45;
+/** It looks again after this time, as the eye of a player: else no attack would ever hit it. */
+const LOOK_SECONDS = 0.25;
 /** The cost of a hit: a later one is a little less bad, because something can change until then. */
 const HIT = 2200;
 
@@ -200,9 +202,9 @@ function goalOf(state: GameState, boss: GiantMosquito, want: Point): Point {
  */
 export function createMosquitoPilot(): (state: GameState, want: Point) => Point | undefined {
   let last: Point | null = null;
-  return (state, want) => {
-    const boss = giantMosquitoOf(state);
-    if (boss === undefined) return undefined;
+  let now: Point | null = null;
+  let waitTicks = 0;
+  const look = (state: GameState, boss: GiantMosquito, want: Point): Point => {
     const { player } = state;
     const goal = goalOf(state, boss, want);
     const dangers = dangersOf(state, boss);
@@ -235,5 +237,15 @@ export function createMosquitoPilot(): (state: GameState, want: Point) => Point 
     }
     last = best;
     return best;
+  };
+  return (state, want) => {
+    const boss = giantMosquitoOf(state);
+    if (boss === undefined) return undefined;
+    waitTicks -= 1;
+    if (now === null || waitTicks <= 0) {
+      now = look(state, boss, want);
+      waitTicks = ticksOf(LOOK_SECONDS);
+    }
+    return now;
   };
 }

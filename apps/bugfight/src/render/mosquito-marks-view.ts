@@ -18,7 +18,7 @@ import type { SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { isSlapping, legLanes, openNeedles, openTime } from "../sim/giantmosquito.ts";
 import { isStriking, ticksLeft } from "../sim/mosquito-stabs.ts";
-import type { GameState, GiantMosquito } from "../sim/state.ts";
+import type { GameState, GiantMosquito, SongRing } from "../sim/state.ts";
 import { LAYER } from "./stage.ts";
 
 /**
@@ -76,7 +76,8 @@ const SPOT_FRAGMENT = /* glsl */ `
     float disc = 1.0 - smoothstep(0.94, 1.0, far);
     float rim = 1.0 - smoothstep(0.03, 0.1, abs(far - 0.97));
     // A ring closes around it. It is painted: thick and thin.
-    float ringAt = 1.0 + 1.5 * (1.0 - part);
+    // The ring of a stitch is small: the lanes between the rows stay free.
+    float ringAt = 1.0 + 1.5 * (1.0 - part) * (1.0 - 0.8 * small);
     float ring = 1.0 - smoothstep(0.02, 0.07 + 0.02 * sin(angle * 3.0 + 1.0), abs(far - ringAt));
     // The point of the needle in its middle, as a thin shadow that gets longer.
     float point_ = 1.0 - smoothstep(0.1, 0.17, far);
@@ -407,15 +408,23 @@ function showLegs({ strips }: Parts, boss: GiantMosquito): void {
   }
 }
 
+/** Half of the width of a ring: after it passed Seven, it is thin, so that the next ones show. */
+function ringWidth({ x, y, radius }: SongRing, player: Point): number {
+  const past = radius - Math.hypot(player.x - x, player.y - y);
+  return 17 - 9 * clamp((past - 60) / 90, 0, 1);
+}
+
 /** The rings of her whine. */
-function showRings({ rings }: Parts, boss: GiantMosquito): void {
-  for (const { x, y, radius, pitch, gap, echo } of boss.rings)
-    rings.add([x, y, radius, 17], 0, [
+function showRings({ rings }: Parts, boss: GiantMosquito, player: Point): void {
+  for (const ring of boss.rings) {
+    const { x, y, radius, pitch, gap, echo } = ring;
+    rings.add([x, y, radius, ringWidth(ring, player)], 0, [
       gap,
       BOSS.whine.gap[pitch],
       pitch === "high" ? 1 : 0,
       echo ? 1 : 0,
     ]);
+  }
 }
 
 /** Her belly is this far behind her middle. */
@@ -492,7 +501,7 @@ export function createMosquitoMarksView(): MosquitoMarksView {
       showNeedles(parts, boss);
       showLegs(parts, boss);
       showSpots(parts, boss);
-      showRings(parts, boss);
+      showRings(parts, boss, state.player);
       showBelly(parts, boss, time);
       for (const group of parts.all) group.done();
     },
