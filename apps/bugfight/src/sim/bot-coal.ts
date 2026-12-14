@@ -97,7 +97,9 @@ export function clearCoal(
     best = way;
   }
   const close = distanceOf(goal, player);
-  const step = best.x === 0 && best.y === 0 ? 0 : Math.min(60, Math.max(close, 4));
+  // Near its goal it makes small steps, but not when a lump comes.
+  const calm = dangerOf(player, { x: 0, y: 0 }, speed, threats) === 0;
+  const step = best.x === 0 && best.y === 0 ? 0 : calm ? Math.min(60, Math.max(close, 4)) : 60;
   const inLine = lumps.some(
     (lump) =>
       !isRock(lump) &&
