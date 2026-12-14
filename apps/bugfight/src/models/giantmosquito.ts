@@ -932,7 +932,8 @@ function bellyOf(input: FigureInput): number {
 
 /** Her belly with its light, her eggs, the stolen spots, and what she lost in the fight. */
 function changes(input: FigureInput): Pose {
-  const wear = input.wear ?? 0;
+  // She dies in the look of her last phase.
+  const wear = input.motion === "death" ? 3 : (input.wear ?? 0);
   const full = bellyOf(input);
   const pulse = 1 + 0.04 * wave(input.time, 1.6) * full;
   const eggs = wear === 1 ? 1 : 0;
