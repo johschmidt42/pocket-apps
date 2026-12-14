@@ -59,7 +59,7 @@ export type HarvestmanPhase = {
 export const HARVESTMAN = {
   /** The circle covers its round body. */
   radius: 60,
-  hitPoints: 4200,
+  hitPoints: 3800,
   entrySeconds: ARRIVAL.seconds,
   /**
    * Eight thin grass stems stand at the sides of the field. They come with the ground. Then they tremble and get brown:
@@ -72,6 +72,8 @@ export const HARVESTMAN = {
     descendSeconds: 2.3,
     /** The height of its body over the ground at the start: over the camera. */
     height: 1500,
+    /** It comes down into the picture from this far over its place: from over the top edge. */
+    above: 620,
     /** The places of the stems, from the front pair to the back pair: the right ones, then the left ones. */
     stems: {
       right: [
@@ -128,7 +130,7 @@ export const HARVESTMAN = {
     apartSeconds: 0.09,
   },
   /** Its stamps: the mark follows Seven and is fixed for the last `lockSeconds`. The second foot comes `aside` of Seven. */
-  stamp: { warnSeconds: 1, lockSeconds: 0.3, reach: 78, aside: 175, restSeconds: 0.45 },
+  stamp: { warnSeconds: 1, lockSeconds: 0.36, reach: 78, aside: 175, restSeconds: 0.45 },
   /**
    * Its sweep: the band shows for `warnSeconds`, then the low end of its leg runs along it in `seconds`. The band is
    * 2 * `half` wide. Its middle is the distance of Seven from its body, from `nearest` to `farthest`. The next sweep

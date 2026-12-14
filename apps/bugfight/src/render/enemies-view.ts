@@ -159,6 +159,8 @@ export function createEnemiesView(): EnemiesView {
         if (size !== undefined) figure.object.scale.multiplyScalar(size);
         const opacity = look.opacity?.(enemy);
         if (opacity !== undefined) figure.fade(opacity);
+        // A kind with no size has a view of its own (the feet of the harvestman).
+        if (size === 0) figure.object.visible = false;
         const facing = look.seenFromAbove?.(enemy);
         if (facing !== undefined) figure.object.rotation.z = turnTo(enemy.id, facing, seconds);
       }

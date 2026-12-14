@@ -51,6 +51,9 @@ import { stagBeetle } from "../models/stagbeetle.ts";
 import { stagBranch } from "../models/stagbranch.ts";
 import { centipede } from "../models/centipede.ts";
 import { centipedeSegment } from "../models/centipedesegment.ts";
+import { harvestman, LEG, LEG_CREAM, LEG_DARK, SHELL, SHELL_DARK } from "../models/harvestman.ts";
+import { harvestmanFoot } from "../models/harvestmanfoot.ts";
+import { bodySize } from "./harvestman-pose.ts";
 import { STAG_BEETLE } from "../content/stagbeetle.ts";
 import { BULLET_ANT, GIANT_CUTTER } from "../content/minibosses.ts";
 import { princess } from "../models/princess.ts";
@@ -1259,6 +1262,73 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       count: 16,
       size: 8,
       colors: [new Color("#97301a"), new Color("#4a130c"), new Color("#d56a26")],
+    },
+  },
+  // The body of the harvestman. It hangs high over the field: `harvestman-legs-view.ts` draws its legs.
+  harvestman: {
+    figure: harvestman,
+    motion: byState({
+      waiting: "hang",
+      entering: "hang",
+      noticing: "hang",
+      descending: "notice",
+      roaring: "roar",
+      raging: "roar",
+      strolling: "hang",
+      stamping: "stamp",
+      sweeping: "sweep",
+      walking: "run",
+      hunting: "hunt",
+      plunging: "drop",
+      springing: "hunt",
+      sitting: "sit",
+      rising: "hang",
+      swelling: "swell",
+      squirting: "spit",
+    }),
+    // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
+    attackMotions: harvestman.motions.map((motion) => motion.name),
+    input: (boss) => ({ angry: boss.phase > 1, follower: false, ...bossInput(boss) }),
+    // High over the field, it is nearer to the camera.
+    size: (boss) => bodySize(boss.height),
+    // When it hangs over Seven, the player sees him through it.
+    opacity: (boss) => 1 - 0.55 * boss.over,
+    depth: (boss) => (boss.over > 0 ? 350 : 90),
+    // It always looks down to Seven: its eyes follow him.
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // Pieces of its round rust-brown body, and drops of its pink stink.
+    splinters: {
+      ...SPLINTERS,
+      count: 48,
+      size: 10,
+      fastest: 640,
+      seconds: 1.1,
+      colors: [
+        new Color(SHELL),
+        new Color(SHELL_DARK),
+        new Color(LEG_CREAM),
+        new Color("#e59a55"),
+        new Color("#ff2e88"),
+      ],
+    },
+  },
+  // A foot of the harvestman: a target. `harvestman-legs-view.ts` draws it with its leg, so it has no size here.
+  harvestmanfoot: {
+    figure: harvestmanFoot,
+    motion: () => "stand",
+    attackMotions: ["stand"],
+    input: null,
+    size: () => 0,
+    seenFromAbove: (foot) => ({ front: foot, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      size: 8,
+      colors: [new Color(LEG), new Color(LEG_CREAM), new Color(LEG_DARK)],
     },
   },
   // A piece of bark that the stag beetle throws: it turns along its spin, and it bursts into splinters of wood.

@@ -43,6 +43,8 @@ import { createSpecialBurstsView } from "./special-bursts-view.ts";
 import { createSpecialsView } from "./specials-view.ts";
 import { createStage } from "./stage.ts";
 import { createCentipedeMarksView } from "./centipede-marks-view.ts";
+import { createHarvestmanLegsView } from "./harvestman-legs-view.ts";
+import { createHarvestmanMarksView } from "./harvestman-marks-view.ts";
 import { createStagMarksView } from "./stag-marks-view.ts";
 import { createStinkView } from "./stink-view.ts";
 import { createThreadsView } from "./threads-view.ts";
@@ -207,7 +209,9 @@ const SCENE_ORDER = [
   "bossMarks",
   "stagMarks",
   "centipedeMarks",
+  "harvestmanMarks",
   "enemies",
+  "harvestmanLegs",
   "leaves",
   "falls",
   "lanterns",
@@ -275,7 +279,9 @@ const UPDATE_ORDER = allLayers([
   "bossMarks",
   "stagMarks",
   "centipedeMarks",
+  "harvestmanMarks",
   "enemies",
+  "harvestmanLegs",
   "leaves",
   "falls",
   "lanterns",
@@ -346,6 +352,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const bossMarks = createBossMarksView();
   const stagMarks = createStagMarksView();
   const centipedeMarks = createCentipedeMarksView();
+  const harvestmanMarks = createHarvestmanMarksView();
+  const harvestmanLegs = createHarvestmanLegsView();
   const leafPile = createLeafPileView();
   const sapStump = createSapStumpView();
   const burrow = createBurrowView();
@@ -694,6 +702,22 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: centipedeMarks.reset,
       dispose: centipedeMarks.dispose,
+    },
+    // The places where the feet of the harvestman come down, the bands of its sweeps, and the rings around its feet.
+    harvestmanMarks: {
+      object: harvestmanMarks.object,
+      update: harvestmanMarks.update,
+      reset: null,
+      dispose: harvestmanMarks.dispose,
+    },
+    // The long legs of the harvestman, with their shadows: its high knees pass over Seven.
+    harvestmanLegs: {
+      object: harvestmanLegs.object,
+      update: (state, moment) => {
+        harvestmanLegs.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: harvestmanLegs.reset,
+      dispose: harvestmanLegs.dispose,
     },
     shells: {
       object: shells.object,

@@ -22,6 +22,7 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createParticles, type Burst, type Particles } from "./particles.ts";
 import { SPECIAL_LOOKS } from "./special-looks.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
+import { footBursts, harvestmanEffects, isHarvestmanEvent } from "./harvestman-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { GLOW } from "./stage.ts";
@@ -922,8 +923,8 @@ export function createEffects(seed: number): Effects {
   let time = 0;
   /** The bosses that die now. */
   let dyingBosses: DyingBoss[] = [];
-  /** The segments of a dead giant centipede that still burst, one after the other. */
-  let waiting: { x: number; y: number; seconds: number }[] = [];
+  /** The parts of a dead boss that still burst, one after the other: the segments of the giant centipede, the feet of the harvestman. */
+  let waiting: { kind: EnemyKindName; x: number; y: number; seconds: number }[] = [];
   /** The damage of each fire in the last picture: a pulse makes it less. */
   const burned = new Map<number, number>();
 
@@ -1005,7 +1006,7 @@ export function createEffects(seed: number): Effects {
     particles,
     update(state, events, seconds) {
       const { player } = state;
-      const later = segmentBursts(events);
+      const later = new Map([...segmentBursts(events), ...footBursts(events)]);
       for (const event of events) {
         if (isSpecialBurst(event)) {
           emitBurst(event);
@@ -1023,6 +1024,10 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, centipedeEffects(event, particles));
           continue;
         }
+        if (isHarvestmanEvent(event)) {
+          trauma = Math.max(trauma, harvestmanEffects(event, particles));
+          continue;
+        }
         switch (event.type) {
           case "roof-crack":
             particles.burst(event.x, event.y, ROOF_SAND);
@@ -1030,7 +1035,7 @@ export function createEffects(seed: number): Effects {
           case "enemy-died": {
             const wait = later.get(event.id);
             if (wait !== undefined) {
-              waiting.push({ x: event.x, y: event.y, seconds: wait });
+              waiting.push({ kind: event.kind, x: event.x, y: event.y, seconds: wait });
               break;
             }
             particles.burst(event.x, event.y, lookOf(event.kind).splinters);
@@ -1158,7 +1163,9 @@ export function createEffects(seed: number): Effects {
                 particles.burst(
                   x,
                   y,
-                  enemy.kind === "stagbeetle" || enemy.kind === "centipede"
+                  enemy.kind === "stagbeetle" ||
+                    enemy.kind === "centipede" ||
+                    enemy.kind === "harvestman"
                     ? SHELL_CHIPS
                     : BOSS_SKIN,
                 );
@@ -1439,7 +1446,7 @@ export function createEffects(seed: number): Effects {
       waiting = waiting.filter((segment) => {
         segment.seconds -= seconds;
         if (segment.seconds > 0) return true;
-        particles.burst(segment.x, segment.y, lookOf("centipedesegment").splinters);
+        particles.burst(segment.x, segment.y, lookOf(segment.kind).splinters);
         particles.burst(segment.x, segment.y, DEATH_SPARKS);
         trauma = Math.max(trauma, SEGMENT_TRAUMA);
         return false;

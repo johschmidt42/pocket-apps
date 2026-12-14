@@ -43,9 +43,9 @@ export function addHarvestman(group: HarvestmanGroup, enemies: Enemy[]): void {
     kind: "harvestman",
     id: enemies.length + 1,
     x: 0,
-    y: group.top,
+    y: group.top + BOSS.entrance.above,
     prevX: 0,
-    prevY: group.top,
+    prevY: group.top + BOSS.entrance.above,
     hitPoints: BOSS.hitPoints,
     state: "waiting",
     stateTicks: 0,
@@ -452,6 +452,7 @@ function enterArena(
   }
   const { descendSeconds } = again ? entrance.again : entrance;
   const part = smoother(seconds / (descendSeconds - 0.2));
+  boss.y = group.top + entrance.above * (1 - part);
   boss.height = entrance.height + (phaseOf(boss).height - entrance.height) * part;
   if (seconds >= descendSeconds) roar(boss, events);
 }

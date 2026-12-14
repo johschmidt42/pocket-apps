@@ -1565,6 +1565,44 @@ const giantCentipede = (
   </>
 );
 
+/** The harvestman: a small round body with two angry eyes, high between the knees of its eight long, thin legs. */
+const harvestman = (
+  <>
+    {both(
+      <>
+        {limb("M17 17 L11.5 7.5 L3.4 13", "#8f5228", 1.5)}
+        {limb("M15.5 19 L7 13.5 L2.4 24", "#8f5228", 1.5)}
+        {limb("M15.5 21 L7.5 21.5 L5 33.5", "#8f5228", 1.5)}
+        {limb("M17 23 L12.5 27.5 L12.5 37.5", "#8f5228", 1.5)}
+        {[
+          [3.4, 13],
+          [2.4, 24],
+          [5, 33.5],
+          [12.5, 37.5],
+        ].map(([x, y]) => (
+          <circle key={y} cx={x} cy={y} r="1.5" fill="#ff2e88" />
+        ))}
+      </>,
+    )}
+    <ellipse
+      cx="20"
+      cy="19.5"
+      rx="8.6"
+      ry="8.4"
+      fill="#b4602a"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    <path d="M16.5 12.5 Q20 15.5 23.5 12.5 Q22 18 20 18 Q18 18 16.5 12.5 Z" fill="#6b2f17" />
+    {both(
+      <>
+        {eye(16.6, 21.6, 2.2)}
+        {brow("M13.4 18.2 L18.6 20")}
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
@@ -1573,5 +1611,6 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bulletant: bulletAnt,
   antqueen: antQueen,
   centipede: giantCentipede,
+  harvestman,
   stagbeetle: stagBeetle,
 };
