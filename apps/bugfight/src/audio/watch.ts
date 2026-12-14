@@ -56,8 +56,8 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   },
   cuckoowasp: { aiming: "mosquitoWarn" },
   // The other sounds of the woodlice and the cockroaches are events.
-  woodlouse: { winding: "beetleWarn" },
-  cockroach: { shivering: "flyWarn" },
+  woodlouse: { winding: "louseWind" },
+  cockroach: { shivering: "roachWarn" },
   // The house fly: the fruit flies and the greenbottles have events.
   housefly: { warning: "flyWarn", charging: "houseflyDash", rubbing: "houseflyRub" },
   greenbottle: { opening: "greenbottleBay" },

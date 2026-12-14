@@ -259,6 +259,20 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "louseCurl",
+  "lousePush",
+  "louseClack",
+  "louseTick",
+  "louseOpen",
+  "louseWind",
+  "deathLouse",
+  "roachSqueeze",
+  "roachPanic",
+  "roachWarn",
+  "roachRush",
+  "roachPop",
+  "roachBump",
+  "deathRoach",
   "caddisWreck",
   "caddisSweep",
   "damselflyDodge",
@@ -1467,6 +1481,20 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  louseCurl: takes("louseCurl", [0.46, 0.24], 0.06), // -38
+  lousePush: takes("lousePush", [0.73, 0.68], 0.06), // -38
+  louseClack: takes("louseClack", [0.56, 0.5], 0.05), // -35
+  louseTick: takes("louseTick", [0.25, 0.27], 0.08), // -40
+  louseOpen: takes("louseOpen", [0.16, 0.24], 0.1), // -40
+  louseWind: takes("louseWind", [0.33, 0.39], 0.2), // -33
+  deathLouse: takes("deathLouse", [0.25, 0.24], 0.05), // -36
+  roachSqueeze: takes("roachSqueeze", [0.19, 0.19], 0.15), // -38
+  roachPanic: takes("roachPanic", [0.21, 0.21], 0.2), // -37
+  roachWarn: takes("roachWarn", [0.4, 0.4], 0.15), // -32
+  roachRush: takes("roachRush", [0.31, 0.3], 0.1), // -34
+  roachPop: takes("roachPop", [0.75, 0.31], 0.08), // -34
+  roachBump: takes("roachBump", [0.24, 0.51], 0.12), // -39
+  deathRoach: takes("deathRoach", [0.33, 0.29], 0.06), // -36
   caddisWreck: takes("caddisWreck", [0.42, 0.42], 0.5), // -31
   caddisSweep: takes("caddisSweep", [0.42, 0.53, 0.71], 0.2), // -31
   damselflyDodge: takes("damselflyDodge", [0.4, 0.61, 0.32], 0.08), // -38

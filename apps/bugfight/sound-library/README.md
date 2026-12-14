@@ -1156,6 +1156,25 @@ The wrecking ball of the Master Builder (the lead on a thread), in place of its 
 | `caddisWreck` | 2     | 0.9     | play | A small insect heaves a heavy lead fishing weight out of shallow water: a strained wet pull, dripping water, and a silk thread that creaks tight under the load, a warning |
 | `caddisSweep` | 3     | 0.7     | play | A heavy lead weight on a thread swings past close by in one big arc: a deep round heavy whoosh that swells and passes, with a fine spray of water drops                    |
 
+Chapter 5, the woodlice and the cockroaches (2026-12-14):
+
+| Sound          | Takes | Seconds | Bus  | Prompt                                                                                                                                                                |
+| -------------- | ----- | ------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `louseCurl`    | 2     | 0.5     | play | A small armored pill bug snaps shut into a tight ball: seven thin hard plates click together in a very fast run that ends in one bright clear pling, short, dry, cute |
+| `lousePush`    | 2     | 0.5     | play | A small hard stone hits a hollow glazed ceramic marble: one bright dry knock with a tiny ring, short                                                                  |
+| `louseClack`   | 2     | 0.5     | play | Two hard billiard balls clash once: one full crisp clack, close and dry, no room echo                                                                                 |
+| `louseTick`    | 2     | 0.5     | play | Two small hollow clay marbles touch softly: one light dull tick, very short                                                                                           |
+| `louseOpen`    | 2     | 0.7     | play | A tiny armored bug unrolls out of its ball: a quick dry creak of small plates and a soft cute pop at the end                                                          |
+| `louseWind`    | 2     | 0.8     | play | A small hard ball spins on a stone floor faster and faster on the spot, scraping and rattling, the pitch rises, tense, ends at its highest point                      |
+| `deathLouse`   | 2     | 0.7     | play | A small armored bug bursts: seven thin hard plates fly apart and clatter on a stone floor, one quick comic crack first                                                |
+| `roachSqueeze` | 2     | 0.9     | play | An insect squeezes itself up through a narrow joint between two stones: dry scratching and a tight rubbery squeak, ends with a small plop                             |
+| `roachPanic`   | 2     | 0.6     | play | A cockroach takes fright: one short shrill comic squeal and fast little pattering steps that run away                                                                 |
+| `roachWarn`    | 2     | 0.6     | play | A cockroach presses itself to the floor and shivers: a fast dry trembling rattle that gets louder, nervous and threatening                                            |
+| `roachRush`    | 2     | 0.7     | play | Six hard insect legs sprint over stone very fast: a dense pattering that shoots past with a short whoosh                                                              |
+| `roachPop`     | 2     | 0.6     | play | A head pops off like a cork: one loud funny cork pop and a short springy boing, comic, not gory                                                                       |
+| `roachBump`    | 2     | 0.5     | play | A small hard bug bumps into something blindly: one hollow comic bonk, short                                                                                           |
+| `deathRoach`   | 2     | 0.8     | play | A cockroach falls over on its back: a small dry thud, then its legs patter in the air slower and slower and stop                                                      |
+
 ## The wingbeat of the insects (2026-12-03)
 
 The frequency of the wingbeat is the tone of the buzz of an insect. Values from the research:
