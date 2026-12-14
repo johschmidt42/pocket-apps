@@ -462,55 +462,6 @@ function shiningBall(
   };
 }
 
-/** The lotus leaf: a round blue-green leaf with a wavy edge, light veins from its middle, and pearls of water on it. */
-const lotus: Part = {
-  name: "body",
-  parts: [
-    loop(11),
-    {
-      name: "leaf",
-      at: [0, -3, 0],
-      shape: { kind: "sphere", size: [13, 12.4, 1.8] },
-      color: "#3f9c74",
-      shine: 0.2,
-      parts: [
-        // The wavy edge: lighter lobes that stand out a little.
-        ...Array.from({ length: 9 }, (_, index): Part => {
-          const angle = (index / 9) * 2 * Math.PI + 0.3;
-          return {
-            name: `lobe-${String(index)}`,
-            at: [Math.cos(angle) * 10.4, Math.sin(angle) * 9.9, 0.5],
-            shape: { kind: "sphere", size: [4, 4, 1.5] },
-            color: "#52b388",
-            shine: 0.2,
-            outline: false,
-          };
-        }),
-        ...Array.from({ length: 9 }, (_, index): Part => {
-          const angle = (index / 9) * 2 * Math.PI + 0.3;
-          return {
-            name: `vein-${String(index)}`,
-            at: [Math.cos(angle) * 5.6, Math.sin(angle) * 5.3, 2.1],
-            turn: [0, 0, angle - Math.PI / 2],
-            shape: { kind: "capsule", radius: 0.45, length: 8.6 },
-            color: "#bff0cf",
-            outline: false,
-          };
-        }),
-        {
-          name: "middle",
-          at: [0, 0, 2.2],
-          shape: { kind: "sphere", size: [1.7, 1.7, 0.8] },
-          color: "#d8f7dc",
-          outline: false,
-        },
-        shiningBall("water", [3.6, -3.4, 4.6], 4.4, "#a6e6ff"),
-        shiningBall("water-small", [-5.4, 4, 3.2], 2.1, "#b8ecff"),
-      ],
-    },
-  ],
-};
-
 /** The river pearl: an open river mussel, dark outside and shining inside, with a big white pearl in it. */
 const pearl: Part = {
   name: "body",
@@ -630,7 +581,6 @@ export const TALISMAN_PARTS: Record<Talisman, Part> = {
   horn,
   maple,
   nettle,
-  lotus,
   pearl,
   airbell,
 };

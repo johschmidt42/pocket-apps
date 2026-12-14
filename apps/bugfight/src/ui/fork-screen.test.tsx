@@ -25,6 +25,10 @@ it("shows the two ways and says that the player gets only one of them for free",
   );
   expect(screen.getAllByRole("radio")).toHaveLength(2);
   expect(screen.getAllByText("Free")).toHaveLength(2);
+  // He keeps a way for long: its later steps stand on the card too.
+  expect(screen.getByRole("radio", { name: /^Piercing stones/ })).toHaveTextContent(
+    /Step 2through 2 enemies, keeps 85 %Step 3through 3 enemies, full damage/,
+  );
   // Without a pick, there is no button that goes on.
   expect(screen.queryByRole("button", { name: "I take it!" })).not.toBeInTheDocument();
 });

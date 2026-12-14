@@ -551,7 +551,6 @@ const ENGLISH = {
     lilyOpens: "Water lily opens",
     deathDancemidge: "Dancing midge dies",
     fireJump: "Fire jumps",
-    lotusPearl: "Shot rolls off",
     pearlShot: "River pearl flies",
     airbellBurst: "Diving bell bursts",
     balsamThrow: "Touch-me-not thrown",
@@ -1140,7 +1139,6 @@ const ENGLISH = {
     lilyOpens: "The last petal is gone: the great water lily opens, full of pollen.",
     deathDancemidge: "A dancing midge is hit: it spins away like the seed of a maple.",
     fireJump: "The fire of the chili jumps from a dead enemy to the next one.",
-    lotusPearl: "A shot rolls off the lotus leaf of Seven.",
     pearlShot: "Seven shoots a pearl in place of a stone.",
     airbellBurst: "The bubble around Seven bursts and takes the shots near him away.",
     balsamThrow: "Seven throws a pod of touch-me-not.",
@@ -2079,7 +2077,6 @@ const ENGLISH = {
     horn: "Beetle horn",
     maple: "Maple seed",
     nettle: "Nettle leaf",
-    lotus: "Lotus leaf",
     pearl: "River pearl",
     airbell: "Diving bell",
     "talisman-place": "Third loop",
@@ -2128,9 +2125,8 @@ const ENGLISH = {
       "A winged seed flies in circles around you. It catches an enemy shot or hits an enemy. It comes back after 1.6 seconds, again and again.",
     nettle:
       "It stings back: each hit on you sets off a burst. It hurts the enemies near you and destroys the shots around you.",
-    lotus:
-      "Nothing sticks to it: a shot that hits you rolls off as a pearl of water. After 20 seconds, the leaf is ready again. It does not help against bodies and bursts.",
-    pearl: "Each 8th shot is a shining pearl: it hits with 2.5 times the damage.",
+    pearl:
+      "Each 8th shot is a shining pearl: it hits with 2.5 times the damage. A double shot counts as one shot, and both of its stones are pearls.",
     airbell:
       "A bubble of air, as the water spider makes one. After a hit, it protects you twice as long. Then it bursts and clears away the shots near you.",
     "talisman-place": "A third loop on your belt: wear three talismans at a time.",
@@ -2180,15 +2176,15 @@ const ENGLISH = {
       "through 2 enemies, keeps 85 %",
       "through 3 enemies, full damage",
     ],
-    split: ["2 splinters", "3 splinters", "4 splinters"],
+    split: ["2 splinters, 50 % damage each", "3 splinters", "4 splinters"],
     double: [
       "2 stones, 70 % damage each",
       "2 stones, 80 % damage each",
       "2 stones, 90 % damage each",
     ],
     long: ["+40 % damage", "+60 % damage", "+80 % damage"],
-    refill: ["3 stones come back", "… and hit 30 % harder", "… and hit 60 % harder"],
-    finale: ["1 blast stone", "2 blast stones", "3 blast stones"],
+    refill: ["up to 3 stones back per enemy", "… and hit 30 % harder", "… and hit 60 % harder"],
+    finale: ["last stone bursts: 4 times the damage", "last 2 stones burst", "last 3 stones burst"],
     chili: [
       "fire: +120 % damage",
       "fire: +155 %, jumps to 1 enemy",
@@ -2931,7 +2927,6 @@ const GERMAN: Texts = {
     lilyOpens: "Seerose öffnet sich",
     deathDancemidge: "Zuckmücke stirbt",
     fireJump: "Feuer springt über",
-    lotusPearl: "Schuss perlt ab",
     pearlShot: "Flussperle fliegt",
     airbellBurst: "Taucherglocke platzt",
     balsamThrow: "Springkraut geworfen",
@@ -3530,7 +3525,6 @@ const GERMAN: Texts = {
     lilyOpens: "Das letzte Blatt ist weg: Die große Seerose öffnet sich, voller Pollen.",
     deathDancemidge: "Eine Zuckmücke ist getroffen: Sie trudelt weg wie ein Ahornsamen.",
     fireJump: "Das Chili-Feuer springt von einem toten Gegner zum nächsten.",
-    lotusPearl: "Ein Schuss perlt am Lotusblatt von Seven ab.",
     pearlShot: "Seven schießt eine Perle statt eines Kerns.",
     airbellBurst: "Die Luftblase um Seven platzt und nimmt die Schüsse in seiner Nähe mit.",
     balsamThrow: "Seven wirft eine Schote Springkraut.",
@@ -4439,7 +4433,6 @@ const GERMAN: Texts = {
     horn: "Käferhorn",
     maple: "Ahornsamen",
     nettle: "Brennnessel",
-    lotus: "Lotusblatt",
     pearl: "Flussperle",
     airbell: "Taucherglocke",
     "talisman-place": "Dritte Schlaufe",
@@ -4488,9 +4481,8 @@ const GERMAN: Texts = {
       "Ein Flügelsamen kreist um dich. Er fängt einen Schuss ab oder trifft einen Gegner. Nach 1,6 Sekunden ist er wieder da, immer wieder.",
     nettle:
       "Sie sticht zurück: Jeder Treffer auf dich löst eine Welle aus. Sie verletzt Gegner in der Nähe und zerstört die Schüsse um dich herum.",
-    lotus:
-      "Nichts bleibt daran haften: Ein Schuss, der dich trifft, rollt als Wasserperle ab. Nach 20 Sekunden ist das Blatt wieder bereit. Gegen Körper und Explosionen hilft es nicht.",
-    pearl: "Jeder 8. Schuss ist eine schimmernde Perle: Sie trifft mit 2,5-fachem Schaden.",
+    pearl:
+      "Jeder 8. Schuss ist eine schimmernde Perle: Sie trifft mit 2,5-fachem Schaden. Ein Doppelschuss zählt als ein Schuss, und beide Kerne sind Perlen.",
     airbell:
       "Eine Luftblase, wie die Wasserspinne sie baut. Nach einem Treffer schützt sie dich doppelt so lange. Dann platzt sie und fegt die Schüsse um dich weg.",
     "talisman-place": "Eine dritte Schlaufe an deinem Gürtel: Trage drei Talismane gleichzeitig.",
@@ -4535,15 +4527,23 @@ const GERMAN: Texts = {
       "durch 2 Gegner, behält je 85 %",
       "durch 3 Gegner, voller Schaden",
     ],
-    split: ["2 Splitter", "3 Splitter", "4 Splitter"],
+    split: ["2 Splitter mit je 50 % Schaden", "3 Splitter", "4 Splitter"],
     double: [
       "2 Kerne mit je 70 % Schaden",
       "2 Kerne mit je 80 % Schaden",
       "2 Kerne mit je 90 % Schaden",
     ],
     long: ["+40 % Schaden", "+60 % Schaden", "+80 % Schaden"],
-    refill: ["3 Kerne kommen zurück", "… und treffen 30 % härter", "… und treffen 60 % härter"],
-    finale: ["1 Sprengkern", "2 Sprengkerne", "3 Sprengkerne"],
+    refill: [
+      "bis zu 3 Kerne je Gegner zurück",
+      "… und treffen 30 % härter",
+      "… und treffen 60 % härter",
+    ],
+    finale: [
+      "letzter Kern platzt: 4-facher Schaden",
+      "letzte 2 Kerne platzen",
+      "letzte 3 Kerne platzen",
+    ],
     chili: [
       "Feuer: +120 % Schaden",
       "Feuer: +155 %, springt auf 1 Gegner",

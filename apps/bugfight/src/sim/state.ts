@@ -164,8 +164,6 @@ export type Player = {
   maple: Maple | null;
   /** True after a hit on Seven with the leaf of the nettle (a talisman): it bursts in the next tick (`sim/nettle.ts`). */
   nettleStings: boolean;
-  /** The lotus leaf (a talisman, `sim/lotus.ts`): the ticks until it takes a shot again (0: it is ready). Null without it. */
-  lotus: { restTicks: number } | null;
   /** The shots since the last pearl (the talisman "pearl"). */
   pearlShots: number;
   /** True while the bubble of the diving bell (a talisman) is around him after a hit (`sim/airbell.ts`). */
@@ -4419,7 +4417,6 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       acorn: false,
       maple: null,
       nettleStings: false,
-      lotus: null,
       pearlShots: 0,
       inAirbell: false,
     },

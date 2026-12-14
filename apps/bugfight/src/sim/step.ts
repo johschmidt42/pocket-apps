@@ -15,7 +15,6 @@ import { moveLoot, moveShowers } from "./loot.ts";
 import { moveBoosts } from "./drops.ts";
 import { circleMaple } from "./maple.ts";
 import { stingBack } from "./nettle.ts";
-import { dryLotus } from "./lotus.ts";
 import { movePods, podHits } from "./pods.ts";
 import { nextWave } from "./round.ts";
 import { cuckooBalls } from "./cuckoo-balls.ts";
@@ -89,7 +88,6 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   moveShowers(state);
   moveLoot(state, events);
   moveBoosts(state.player, events);
-  dryLotus(state.player);
   playerHits(state, events);
   state.tick += 1;
   return events;

@@ -1080,7 +1080,7 @@ Chapter 4, the frog and the thunderstorm (2026-12-14):
 | `deathMidge`   | 3     | 0.5     | play | A tiny midge is hit by a small seed: a very short light tick with a thin falling squeak, soft                                                                                 |
 | `deathCleg`    | 3     | 0.5     | play | A horsefly is hit and drops: its deep buzz stutters and falls in pitch, ends with a small plop in water                                                                       |
 
-Chapter 4, the things of the workshops (2026-12-14):
+Chapter 4, the things of the workshops (2026-12-14). The game does not use `lotusPearl` now: its talisman is gone.
 
 | Sound          | Takes | Seconds | Bus  | Prompt                                                                                                                                               |
 | -------------- | ----- | ------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |

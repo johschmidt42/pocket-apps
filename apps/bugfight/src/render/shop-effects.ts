@@ -5,16 +5,10 @@ import { GLOW } from "./stage.ts";
 
 /**
  * The effects of the things that the workshops of chapter 4 sell: the jump of the fire of the chili stones, the pearls,
- * the lotus leaf, the diving bell and the pods of the touch-me-not. `effects.ts` calls it for their events.
+ * the diving bell and the pods of the touch-me-not. `effects.ts` calls it for their events.
  */
 
-const SHOP_EVENTS = [
-  "fire-jump",
-  "pearl-shot",
-  "lotus-pearl",
-  "airbell-burst",
-  "pod-burst",
-] as const;
+const SHOP_EVENTS = ["fire-jump", "pearl-shot", "airbell-burst", "pod-burst"] as const;
 
 export type ShopEvent = Extract<SimEvent, { type: (typeof SHOP_EVENTS)[number] }>;
 
@@ -38,19 +32,17 @@ const JUMP_FLAME: Burst = {
 /** The bow of the fire: the distance of its flames, and how high it goes (as a part of its way). */
 const JUMP = { step: 15, height: 0.22 };
 
-/** Drops of water that roll off the lotus leaf. */
-const PEARLS: Burst = {
+/** The bubble of the diving bell bursts. */
+const BUBBLE_BITS: Burst = {
   look: "dot",
-  count: 9,
+  count: 30,
   colors: [new Color("#eafaff"), new Color("#a6e6ff"), glow("#d9f5ff")],
-  slowest: 60,
-  fastest: 260,
-  size: 5,
+  slowest: 200,
+  fastest: 640,
+  size: 6,
   seconds: 0.5,
   fall: 420,
 };
-/** The bubble of the diving bell bursts. */
-const BUBBLE_BITS: Burst = { ...PEARLS, count: 30, slowest: 200, fastest: 640, size: 6 };
 /** A small shine at the muzzle for a pearl. */
 const PEARL_SHINE: Burst = {
   look: "dot",
@@ -98,9 +90,6 @@ export function shopEffects(
     case "pearl-shot":
       particles.burst(muzzle.x, muzzle.y, PEARL_SHINE);
       return 0;
-    case "lotus-pearl":
-      particles.burst(event.x, event.y, PEARLS);
-      return 0.08;
     case "airbell-burst":
       particles.burst(event.x, event.y, BUBBLE_BITS);
       return 0.15;

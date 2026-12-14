@@ -30,7 +30,7 @@ export const OFFER_PLACES: Record<BenchPlace, { place: string; size: string }> =
   p3: { place: "left-[57.19%] top-[81.33%]", size: "size-[6.90cqw]" },
   q3: { place: "left-[67.81%] top-[81.33%]", size: "size-[6.90cqw]" },
   r3: { place: "left-[78.44%] top-[81.33%]", size: "size-[6.90cqw]" },
-  pot: { place: "left-[89.25%] top-[57.22%]", size: "size-[6.60cqw]" },
+  pot: { place: "left-[89.25%] top-[62.44%]", size: "size-[6.60cqw]" },
   v1: { place: "left-[6.25%] top-[33.33%]", size: "size-[6.90cqw]" },
   v2: { place: "left-[16.56%] top-[33.33%]", size: "size-[6.90cqw]" },
   v3: { place: "left-[28.44%] top-[33.33%]", size: "size-[6.90cqw]" },

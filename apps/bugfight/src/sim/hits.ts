@@ -23,7 +23,6 @@ import { dropClumps, dropLoot } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import { isRushing, isShielded } from "./drops.ts";
 import { makeSafe, passSafeTick } from "./airbell.ts";
-import { rollsOff } from "./lotus.ts";
 import { DROPS } from "../content/drops.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
@@ -478,14 +477,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     return;
   }
 
-  const touching = state.drops.findIndex((candidate) =>
+  const drop = state.drops.findIndex((candidate) =>
     touch(candidate.x, candidate.y, player.x, player.y, candidate.radius + PLAYER_HIT_RADIUS),
   );
-  // The lotus leaf (a talisman): the shot rolls off before anything else takes it, also the acorn cap.
-  const shot = state.drops[touching];
-  const rolled = shot !== undefined && rollsOff(player, shot, events);
-  if (rolled) state.drops.splice(touching, 1);
-  const drop = rolled ? -1 : touching;
   // A wrapped enemy cannot attack: its body in the silk does not hurt.
   const bodies = state.enemies.filter(
     (enemy) =>

@@ -54,7 +54,7 @@ export const BENCH_PLACES = {
   p3: { x: 115, y: -282, fill: 92 },
   q3: { x: 285, y: -282, fill: 92 },
   r3: { x: 455, y: -282, fill: 92 },
-  pot: { x: 628, y: -65, fill: 88 },
+  pot: { x: 628, y: -112, fill: 88 },
   // The workshop with the coating: the stones and their coating (v1 to v4), the barrel and the drum (w1 to w4), and the
   // strength and the magazine (x).
   v1: { x: -700, y: 150, fill: 92 },

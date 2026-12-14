@@ -274,7 +274,7 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
   ).toBeVisible();
 });
 
-it("says what the own step of a way does when this chapter sells no more steps", async () => {
+it("shows all steps of a way in the bubble, also the ones of a later chapter", async () => {
   workshop({
     progress: { ways: { split: 2 }, forks: { ...NO_FORKS, core: "split" } },
     shop: { stock: { ...STOCK, waySteps: { stones: 2, barrel: 0, drum: 0, coating: 0 } } },
@@ -282,7 +282,9 @@ it("says what the own step of a way does when this chapter sells no more steps",
   await userEvent
     .setup()
     .hover(screen.getByRole("button", { name: "Splitting stones (In use): In the next chapter" }));
-  expect(screen.getByText("Each stone bursts into three splinters.")).toBeVisible();
+  for (const step of ["2 splinters, 50 % damage each", "3 splinters", "4 splinters"])
+    expect(screen.getByText(step)).toBeVisible();
+  expect(screen.getByText("Step 3")).toBeVisible();
 });
 
 it("shows the strength and the size of the magazine at the weapon, with what the upgrade added", () => {
@@ -310,9 +312,8 @@ it("has room for the three forks in chapter 3: the drums, the snowberries, and t
   ).toBeVisible();
   const user = userEvent.setup();
   await user.hover(screen.getByRole("button", { name: /^Finale drum: Step 0 of 3\./ }));
-  expect(
-    screen.getByText(/it bursts and hits all enemies near it.*it replaces Refill drum\./),
-  ).toBeVisible();
+  expect(screen.getByText("last stone bursts: 4 times the damage")).toBeVisible();
+  expect(screen.getByText("last 3 stones burst")).toBeVisible();
   await user.click(screen.getByRole("button", { name: /^Snowberries: .* Buy for 120 pollen$/ }));
   await user.click(screen.getByRole("button", { name: /^Third loop: .* Buy for 250 pollen$/ }));
   expect(calls.onBuy.mock.calls).toEqual([["berries"], ["talisman-place"]]);
@@ -352,13 +353,17 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
       forks: { core: "pierce", coat: "resin", barrel: "double", drum: "refill" },
       upgrades: { strength: 4, magazine: 3, blast: 0, charges: 0 },
     },
-    shop: { stock: { ...STOCK_OF_CHAPTER_4, talismans: ["lotus", "pearl"] } },
+    shop: { stock: { ...STOCK_OF_CHAPTER_4, talismans: ["airbell", "pearl"] } },
   });
   // Each part has its own tray with its name.
   for (const part of ["Stones", "Coating", "Barrel"]) expect(screen.getByText(part)).toBeVisible();
   const user = userEvent.setup();
-  await user.hover(screen.getByRole("button", { name: /^Chili coating: Step 0 of 3\./ }));
-  expect(screen.getByText(/Only one at a time: it replaces Resin coating\./)).toBeVisible();
+  await user.hover(
+    screen.getByRole("button", {
+      name: /^Chili coating: Step 0 of 3\. .* it replaces Resin coating\./,
+    }),
+  );
+  expect(screen.getByText("fire: +190 %, jumps to 2 enemies")).toBeVisible();
   await user.click(
     screen.getByRole("button", {
       name: /^Piercing stones \(In use\): Step 1 of 3\. .* 200 pollen$/,

@@ -89,10 +89,21 @@ export function ForkScreen({
               >
                 {texts.itemNames[way]}
               </span>
-              <span className="text-[1.25cqw] leading-snug font-bold">{texts.itemTexts[way]}</span>
+              <span className="text-[1.15cqw] leading-snug font-bold">{texts.itemTexts[way]}</span>
+              {/* The first step is the text above. The later ones cost pollen: he sees where the way goes. */}
+              <span className="grid grid-cols-[max-content_1fr] items-center gap-x-[0.6cqw] gap-y-[0.3cqw] text-left text-[1cqw] leading-normal font-bold whitespace-nowrap">
+                {texts.wayValues[way].slice(1).map((value, at) => (
+                  <span key={value} className="contents">
+                    <span className="rounded-[0.4cqw] bg-[#fdf6e3]/20 px-[0.5cqw]">
+                      {texts.catalogStep(at + 2)}
+                    </span>
+                    <span>{value}</span>
+                  </span>
+                ))}
+              </span>
               <span
                 className={cn(
-                  "absolute bottom-[1.6cqw] rounded-full px-[1.4cqw] py-[0.25cqw] text-[1.4cqw] leading-tight font-bold",
+                  "absolute -bottom-[1.1cqw] rounded-full px-[1.4cqw] py-[0.25cqw] text-[1.4cqw] leading-tight font-bold",
                   other ? "bg-[#a89c88] text-[#3a2f24]" : "bg-[#ffd84a] text-[#2a1405]",
                 )}
               >

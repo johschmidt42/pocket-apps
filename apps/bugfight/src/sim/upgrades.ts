@@ -47,7 +47,7 @@ export function blastOf({ upgrades }: Pick<Player, "upgrades">): { size: number;
 /**
  * Gives Seven his gear at the start of a level of the campaign: the upgrades (his fire power starts higher, his
  * magazines hold more rounds and start full), the steps of the ways that he uses, his special weapons with all their
- * charges, and his talismans. The acorn cap, the maple seed and the lotus leaf are ready in each level.
+ * charges, and his talismans. The acorn cap and the maple seed are ready in each level.
  */
 export function equip(state: GameState, gear: Gear): void {
   const { player } = state;
@@ -60,7 +60,6 @@ export function equip(state: GameState, gear: Gear): void {
   player.drumStep = stepOf(forks, ways, DRUM_FORK);
   player.talismans = talismans.worn;
   player.acorn = talismans.worn.includes("acorn");
-  player.lotus = talismans.worn.includes("lotus") ? { restTicks: 0 } : null;
   player.maple = talismans.worn.includes("maple") ? { angle: 0, restTicks: 0 } : null;
   const charges = fullCharges(player);
   const [first = DEFAULT_SPECIAL, ...others] = specials.worn;

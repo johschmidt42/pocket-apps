@@ -18,55 +18,60 @@ function Socket({ look, children }: { look: string; children: ReactNode }) {
   );
 }
 
+const BOARD =
+  "flex items-center gap-[0.5cqw] rounded-[0.6cqw] border-[0.12cqw] px-[0.6cqw] py-[0.25cqw] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]";
+const NAME = "text-[1.05cqw] leading-none font-bold whitespace-nowrap text-[#f3e7c9]";
+
 /**
- * What Seven uses now: his special weapon, and one round socket for each place of a talisman, with the icon of the talisman
- * in it, or a plus in an empty one (the user, 2026-12-13: he did not find where he sees his gear; 2026-12-14: he wants to
- * see his special weapon near the talismans). The map, the workshop and the pause show it.
+ * What Seven uses now, on two small boards, one over the other: his special weapon with its name, and under it one round
+ * socket for each place of a talisman, with the icon of the talisman in it, or a plus in an empty one. The boards have the
+ * colors of their patches on the workbench (the user, 2026-12-14: on one board, the special weapon looked like one more
+ * talisman). The map, the workshop, the gear and the pause show it.
  */
 export function WornGear({
   progress: { specials, talismans },
   named = true,
+  row = false,
 }: {
   progress: Pick<CampaignProgress, "specials" | "talismans">;
-  /** False where a heading next to it already says "Talismans". */
+  /** False in a narrow place: without the word "Talismans" in front of the sockets. */
   named?: boolean;
+  /** True where there is no room for two lines: the boards lie side by side, and the special weapon has no name. */
+  row?: boolean;
 }) {
   const texts = useTexts();
   const { worn, places } = talismans;
   return (
-    <div
-      className={cn(
-        "flex items-center rounded-[0.6cqw] bg-[#2a1405]/85 py-[0.25cqw] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]",
-        // Next to Seven in a workshop, five sockets have little room.
-        named ? "gap-[0.9cqw] px-[0.8cqw]" : "gap-[0.5cqw] px-[0.5cqw]",
-      )}
-    >
-      <div
-        role="img"
-        aria-label={texts.wornSpecials(specials.worn.map((special) => texts.itemNames[special]))}
-        className={cn(
-          "flex items-center border-r-[0.15cqw] border-[#e6d2ad]/50",
-          named ? "gap-[0.6cqw] pr-[0.9cqw]" : "gap-[0.3cqw] pr-[0.5cqw]",
-        )}
-      >
-        {specials.worn.map((special) => (
-          <Socket key={special} look="border-[#ff9a5a] bg-[#4a2a14]">
+    <div className={cn("flex w-max items-center", row ? "gap-[0.7cqw]" : "flex-col gap-[0.4cqw]")}>
+      {specials.worn.map((special) => (
+        <div
+          key={special}
+          role="img"
+          aria-label={texts.wornSpecials([texts.itemNames[special]])}
+          className={cn(BOARD, "border-[#ff9a5a]/55 bg-[#56262f]/95")}
+        >
+          <Socket look="border-[#ff9a5a] bg-[#4a2a14]">
             <svg viewBox="0 0 40 40" className="size-[2.2cqw]">
               {SPECIAL_ICONS[special]}
             </svg>
           </Socket>
-        ))}
-      </div>
+          {!row && (
+            <span aria-hidden="true" className={NAME}>
+              {texts.itemNames[special]}
+            </span>
+          )}
+        </div>
+      ))}
       <div
         role="img"
         aria-label={texts.wornTalismans(
           worn.map((talisman) => texts.itemNames[talisman]),
           places,
         )}
-        className={cn("flex items-center", named ? "gap-[0.6cqw]" : "gap-[0.3cqw]")}
+        className={cn(BOARD, "border-[#9db4ff]/45 bg-[#2f3a63]/95")}
       >
         {named && (
-          <span aria-hidden="true" className="text-[1.05cqw] font-bold text-[#f3e7c9]">
+          <span aria-hidden="true" className={NAME}>
             {texts.benchZones.talisman}
           </span>
         )}

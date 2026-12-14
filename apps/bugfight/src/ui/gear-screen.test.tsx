@@ -48,8 +48,9 @@ it("says what the thing under the pointer does, and else how many talismans Seve
   expect(onHover).toHaveBeenLastCalledWith("wing");
   expect(screen.getByText("Your magazine fills again 30 % faster.")).toBeVisible();
   await user.hover(screen.getByRole("button", { name: "Splitting stones: In use" }));
-  // His splitting stones are at their second step.
-  expect(screen.getByText("Each stone bursts into three splinters.")).toBeVisible();
+  // All steps of the way: he has the first two.
+  expect(screen.getByText("3 splinters")).toBeVisible();
+  expect(screen.getByText("4 splinters")).toBeVisible();
   await user.hover(wing);
   await user.unhover(wing);
   expect(onHover).toHaveBeenLastCalledWith(null);
@@ -84,7 +85,7 @@ it("shows the things of chapter 3: both drums with a coin, three special weapons
   expect(onWear.mock.calls).toEqual([["finale"], ["berries"]]);
   // A way says what its step does.
   await user.hover(screen.getByRole("button", { name: "Refill drum: In use" }));
-  expect(screen.getByText(/glow blue and hit 30 % harder/)).toBeVisible();
+  expect(screen.getByText("… and hit 30 % harder")).toBeVisible();
 });
 
 it("takes off a talisman that Seven wears with a click, and shows his special weapon next to them", async () => {
@@ -114,6 +115,6 @@ it("shows the coating beside the stones: he uses one of each, and changes each p
   await user.click(screen.getByRole("button", { name: "Change to: Splitting stones" }));
   expect(onWear).toHaveBeenLastCalledWith("split");
   await user.hover(screen.getByRole("button", { name: "Chili coating: In use" }));
-  expect(screen.getByText(/jumps from a burnt enemy to the next one/)).toBeVisible();
+  expect(screen.getByText("fire: +155 %, jumps to 1 enemy")).toBeVisible();
   expect(screen.getByRole("button", { name: "Touch-me-not: In use" })).toBeInTheDocument();
 });

@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import { NEW_PROGRESS, progressBefore } from "../content/campaign.ts";
+import { TALISMANS } from "../content/talismans.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { CatalogScreen } from "./catalog-screen.tsx";
 
@@ -55,7 +56,8 @@ describe("the overview of all upgrades", () => {
     );
     await user.click(screen.getByRole("radio", { name: "Talismans" }));
     const cards = screen.getAllByRole("listitem");
-    expect(cards).toHaveLength(13);
+    // All talismans, and the third loop.
+    expect(cards).toHaveLength(TALISMANS.length + 1);
     expect(cards.find((card) => card.textContent.includes("Amber"))).toHaveTextContent(
       "You have it",
     );

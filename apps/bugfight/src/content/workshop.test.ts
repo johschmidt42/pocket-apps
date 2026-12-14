@@ -306,7 +306,7 @@ describe("the workshops of chapter 4", () => {
   const plan = { stock: STOCK_OF_CHAPTER_4, fork: COATING_FORK };
   const PIERCER = progressWith({
     pollen: 0,
-    shelf: ["lotus", "airbell"],
+    shelf: ["pearl", "airbell"],
     forks: { core: "pierce", coat: "none", barrel: "double", drum: "refill" },
     ways: { pierce: 3, double: 2, refill: 1 },
     upgrades: { strength: 4, magazine: 3, blast: 2, charges: 1 },

@@ -304,7 +304,6 @@ export const SOUND_NAMES = [
   "lilyOpens",
   "deathDancemidge",
   "fireJump",
-  "lotusPearl",
   "pearlShot",
   "airbellBurst",
   "balsamThrow",
@@ -1509,7 +1508,6 @@ export const SOUNDS = {
   lilyOpens: takes("lilyOpens", [0.67, 0.58], 1), // -28
   deathDancemidge: takes("deathDancemidge", [0.28, 0.7], 0.06), // -38
   fireJump: takes("fireJump", [0.21, 0.37], 0.06), // -37
-  lotusPearl: takes("lotusPearl", [0.33, 0.37], 0.06), // -36
   pearlShot: takes("pearlShot", [0.33, 0.41], 0.1), // -35
   airbellBurst: takes("airbellBurst", [0.8, 0.48], 0.3), // -30
   balsamThrow: takes("balsamThrow", [0.51, 0.4], 0.15), // -34

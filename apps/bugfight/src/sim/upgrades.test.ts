@@ -66,10 +66,7 @@ describe("the gear in a game", () => {
     const wear = (talisman: Talisman) => {
       equip(state, gearWith({ talismans: { owned: [talisman], worn: [talisman], places: 1 } }));
     };
-    wear("lotus");
-    expect(state.player.lotus).toEqual({ restTicks: 0 });
     wear("acorn");
-    expect(state.player.lotus).toBeNull();
     expect(state.player.acorn).toBe(true);
     const plain = magazineOfPlayer("seeds", state.player);
     wear("wing");

@@ -1108,7 +1108,7 @@ The workshops of chapter 3 sell a new fork, a third special weapon, two new tali
 
 ### The things of the workshops of chapter 4 (2026-12-14)
 
-The workshops of chapter 4 sell a coating for the stones, one more step of the strength and of the magazine, a fourth special weapon and the talismans. Three talismans are new: each workshop of the game can deal them. `STOCK_OF_CHAPTER_4` in `src/content/campaign.ts` has the steps that they sell. The ways of the first three forks stay on the bench: a player who has the step 1 of his piercing stones can still improve them.
+The workshops of chapter 4 sell a coating for the stones, one more step of the strength and of the magazine, a fourth special weapon and the talismans. Two talismans are new: each workshop of the game can deal them. `STOCK_OF_CHAPTER_4` in `src/content/campaign.ts` has the steps that they sell. The ways of the first three forks stay on the bench: a player who has the step 1 of his piercing stones can still improve them.
 
 **The coating of the stones** (`COATING_FORK`). Seven dips his stones into something: chili oil or the resin of a pine. The coating goes on top of the stones that he uses (the user, 2026-12-14: an addition to the choice that he made, not a new one). At first, the new way replaced the piercing or the splitting stones. Then a player gave up a way with three steps for a way with one step.
 
@@ -1162,18 +1162,18 @@ The splitting stones were already 11 % to 14 % faster than the piercing stones b
 
 In whole levels, the bot is as fast with the pods (1406 seconds) as with the berries (1400) and a little faster than with the rocket (1446). It loses more spots with the pods (16.8) than with the berries (9.8): the pods do not help at once when an enemy is already near Seven.
 
-**The three new talismans:**
+**The two new talismans:**
 
-- **The lotus leaf** (180 pollen). Nothing sticks to a lotus leaf. Each 20 seconds, one shot rolls off Seven as a pearl of water. No other shot hurts him for the next 0.4 second, so that a close volley rolls off completely. The leaf does not help against bodies and bursts. A pearl on the leaf shows that it is ready. The leaf takes the shot before the acorn cap does.
 - **The river pearl** (180 pollen). Each 8th shot is a shining pearl with 2.5 times the damage. That is 19 % more damage at all times. The beetle horn gives 40 % more, but only with at most 2 spots left.
 - **The diving bell** (140 pollen) is the bubble of air of a water spider. After a hit, a bubble protects Seven for two times the usual time. Then it bursts and destroys the enemy shots in 260 units.
-- The bot played the same levels with the toughness 1.1 (5 games of each level). Without a talisman, it loses 10.0 spots in 1388 seconds. With the lotus leaf: 6.2 spots. With the acorn cap: 4.8 spots. With the pearl: 1282 seconds. With the diving bell: 9.8 spots; the bot gets few hits, and the bell helps a player who gets many.
+- The bot played the same levels with the toughness 1.1 (5 games of each level). Without a talisman, it loses 10.0 spots in 1388 seconds. With the acorn cap: 4.8 spots. With the pearl: 1282 seconds. With the diving bell: 9.8 spots; the bot gets few hits, and the bell helps a player who gets many.
+- A third one, the lotus leaf, is gone: a shot rolled off it, again after each 20 seconds (then 45). The user found it too strong next to the acorn cap, which helps only once in a level (2026-12-14).
 
-**The gear** has a place for the two kinds of stones and the two coatings, four special weapons and all twelve talismans. The stones and the coatings share one row, as on the bench. The places are in `src/render/bench-places.ts`.
+**The gear** has a place for the two kinds of stones and the two coatings, four special weapons and all eleven talismans. The stones and the coatings share one row, as on the bench. The places are in `src/render/bench-places.ts`.
 
 **The data file.** The coating is a new field, `forks.coat`. Thus the data file has the schema version 12, with a migration (`src/migrations/to-v12.ts`): an old file gets the coating "none". A file of version 11 could contain the chili or the resin as the kind of the stones, but no workshop sold them. The migration makes such a way the coating of the piercing or the splitting stones that the player owns. The other new things are only new names in lists.
 
-**Logic:** `src/sim/core-effects.ts` (the fire and the resin), `src/sim/pods.ts`, `src/sim/lotus.ts`, `src/sim/airbell.ts` and `src/sim/seeds.ts` (the pearls). Pictures: `src/render/balsam-look.ts`, `src/render/pods-view.ts`, `src/render/resin-view.ts`, `src/render/talismans-view.ts` and `src/render/shop-effects.ts`. The new events have their own sounds. To test a way, use `?campaign=<level>&core=pierce&coat=chili&steps=3`. The old address `?core=chili` gives plain stones with this coating. To test the pods, add `&special=balsam`.
+**Logic:** `src/sim/core-effects.ts` (the fire and the resin), `src/sim/pods.ts`, `src/sim/airbell.ts` and `src/sim/seeds.ts` (the pearls). Pictures: `src/render/balsam-look.ts`, `src/render/pods-view.ts`, `src/render/resin-view.ts`, `src/render/talismans-view.ts` and `src/render/shop-effects.ts`. The new events have their own sounds. To test a way, use `?campaign=<level>&core=pierce&coat=chili&steps=3`. The old address `?core=chili` gives plain stones with this coating. To test the pods, add `&special=balsam`.
 
 ## 9. Enemies and waves
 

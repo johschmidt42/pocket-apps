@@ -183,6 +183,9 @@ export function WorkshopScreen({
     const now = wayAt(progress.forks, forkOf(item));
     return now === null || now === item ? text : `${text} ${texts.oneOfTwo(texts.itemNames[now])}`;
   };
+  /** The way of a fork with all its steps, for the bubble. */
+  const ladderOf = ({ item, steps }: Offer) =>
+    isOneOf(FORK_WAYS, item) && steps !== null ? { way: item, steps } : null;
   const labelOf = (offer: Offer): string => {
     const { item, steps, state } = offer;
     const name = `${nameOf(item)}${used(offer) ? ` (${texts.worn})` : ""}`;
@@ -262,6 +265,7 @@ export function WorkshopScreen({
           name={pointed === undefined ? null : nameOf(pointed.item)}
           text={pointed === undefined ? words : textOf(pointed)}
           change={pointed === undefined ? null : changeOf(pointed)}
+          ladder={pointed === undefined ? null : ladderOf(pointed)}
         />
       ) : (
         <BenchBubble name={texts.sevenColorNames[shownColor]} text={texts.paintText(PAINT_PRICE)} />

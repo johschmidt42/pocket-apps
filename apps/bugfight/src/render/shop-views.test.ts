@@ -12,7 +12,7 @@ import { createPodsView, tensionOf } from "./pods-view.ts";
 import { createResinView } from "./resin-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
 import { isShopEvent, shopEffects, type ShopEvent } from "./shop-effects.ts";
-import { createTalismansView, pearlOf } from "./talismans-view.ts";
+import { createTalismansView } from "./talismans-view.ts";
 import { Group, type InstancedMesh } from "three";
 
 /** jsdom has no canvas: a fake one that takes each call and each property. */
@@ -116,25 +116,6 @@ describe("the resin in the picture", () => {
 });
 
 describe("the talismans of chapter 4 in the picture", () => {
-  it("show the lotus leaf on his back: with its pearl while it is ready", () => {
-    const view = createTalismansView();
-    const state = createState();
-    const { player } = state;
-    view.update(state, [], 0.1);
-    expect(named(view.object, "lotus").visible).toBe(false);
-    player.lotus = { restTicks: 0 };
-    view.update(state, [], 0.1);
-    expect(named(view.object, "lotus").visible).toBe(true);
-    expect(named(view.object, "lotus-pearl").visible).toBe(true);
-    const rest = TALISMAN.lotus.restSeconds * TICKS_PER_SECOND;
-    player.lotus = { restTicks: rest };
-    view.update(state, [], 0.1);
-    expect(named(view.object, "lotus-pearl").visible).toBe(false);
-    // The next pearl grows at the end of the rest.
-    expect([rest, rest * 0.1, 0].map(pearlOf)).toEqual([0, expect.closeTo(0.5), 1]);
-    view.dispose();
-  });
-
   it("wrap him in the bubble after a hit, and show the air of its burst", () => {
     const view = createTalismansView();
     const state = createState();
@@ -190,7 +171,6 @@ describe("the effects of the things of chapter 4", () => {
     const events: ShopEvent[] = [
       { type: "fire-jump", fromX: 0, fromY: 0, x: 90, y: 0 },
       { type: "pearl-shot" },
-      { type: "lotus-pearl", x: 1, y: 2 },
       { type: "airbell-burst", x: 1, y: 2 },
       { type: "pod-burst", x: 1, y: 2, size: 1, chain: 1 },
     ];

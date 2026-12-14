@@ -456,8 +456,6 @@ export type SimEvent =
   | { type: "maple-strike"; x: number; y: number }
   /** The leaf of the nettle (a talisman) stings back after a hit on Seven: a burst around him. */
   | { type: "nettle-burst"; x: number; y: number }
-  /** A shot rolled off the lotus leaf of Seven (a talisman) here, as a pearl of water. */
-  | { type: "lotus-pearl"; x: number; y: number }
   /** Seven shot a pearl in place of a stone (a talisman). */
   | { type: "pearl-shot" }
   /** The bubble of the diving bell (a talisman) burst around Seven: the shots near him are gone. */

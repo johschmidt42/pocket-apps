@@ -250,27 +250,6 @@ const nettle = (
   </>
 );
 
-const lotus = (
-  <>
-    {loop}
-    <path
-      d="M20 9 Q25 7 28 11 Q34 11 34 17 Q38 21 35 26 Q35 32 29 33 Q25 38 20 36 Q15 38 11 33 Q5 32 5 26 Q2 21 6 17 Q6 11 12 11 Q15 7 20 9 Z"
-      fill="#3f9c74"
-      stroke={OUTLINE}
-      strokeWidth="2"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M20 22 L20 12 M20 22 L30 16 M20 22 L32 25 M20 22 L24 33 M20 22 L13 32 M20 22 L8 25 M20 22 L10 15"
-      stroke="#bff0cf"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
-    <circle cx="25" cy="27" r="5.4" fill="#a6e6ff" stroke={OUTLINE} strokeWidth="1.6" />
-    <circle cx="23.2" cy="25" r="1.6" fill="#ffffff" />
-  </>
-);
-
 const pearl = (
   <>
     {loop}
@@ -341,7 +320,6 @@ export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   horn,
   maple,
   nettle,
-  lotus,
   pearl,
   airbell,
 };

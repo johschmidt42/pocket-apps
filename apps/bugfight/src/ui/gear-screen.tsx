@@ -1,6 +1,6 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { useState } from "react";
-import { FORK_WAYS } from "../content/forks.ts";
+import { FORK_WAYS, WAY_STEPS } from "../content/forks.ts";
 import { canTakeOff, gearOf, type GearItem } from "../content/gear.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { placed } from "../render/bench-places.ts";
@@ -51,6 +51,11 @@ export function GearScreen({
     isOneOf(FORK_WAYS, item)
       ? wayText(texts, item, progress.ways[item] ?? 1)
       : texts.itemTexts[item];
+  /** A way of a fork with all its steps, for the bubble. Where the later ones are for sale does not matter here. */
+  const ladder =
+    shown !== null && isOneOf(FORK_WAYS, shown)
+      ? { way: shown, steps: { has: progress.ways[shown] ?? 1, here: WAY_STEPS, all: WAY_STEPS } }
+      : null;
   return (
     <section className="absolute inset-0">
       <BenchHead title={texts.gear} hint={null} line={texts.gearHint} />
@@ -59,7 +64,10 @@ export function GearScreen({
       <WeaponGauges progress={progress} most={highest} layout="gear" />
       <BenchBubble
         name={shown === null ? null : texts.itemNames[shown]}
-        text={shown === null ? texts.talismanPlaces(progress.talismans.places) : textOf(shown)}
+        text={
+          shown === null ? texts.talismanPlaces(progress.talismans.places) : texts.itemTexts[shown]
+        }
+        ladder={ladder}
       />
       <ul>
         {things.map(({ item, place }) => {
@@ -97,7 +105,7 @@ export function GearScreen({
       </ul>
       <WayCoins items={items} layout="gear" progress={progress} onWear={onWear} />
       <div className="absolute top-[38%] right-[1.6%]">
-        <WornGear progress={progress} named={false} />
+        <WornGear progress={progress} named={false} row />
       </div>
       <div className="absolute bottom-[0.7cqw] left-[19.5%] -translate-x-1/2">
         <ActionButton main sound="uiBack" onClick={onBack}>

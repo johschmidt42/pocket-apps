@@ -71,19 +71,19 @@ const STANDS: Record<ZoneLayout, { weapon: Stand; helper: Stand; seven: Stand }>
   shop: {
     weapon: { x: -190, y: 75, fill: 360 },
     helper: { x: 605, y: 190, fill: 270 },
-    seven: { x: 640, y: -152, fill: 205 },
+    seven: { x: 640, y: -196, fill: 160 },
   },
   // The things have more room: the figures are smaller and stand at the edge.
   full: {
     weapon: { x: -190, y: 170, fill: 235 },
     helper: { x: 672, y: 222, fill: 200 },
-    seven: { x: 738, y: -62, fill: 116 },
+    seven: { x: 738, y: -109, fill: 116 },
   },
   // The two layers of the stones fill the place of the weapon: it stands small at the top.
   coated: {
     weapon: { x: -150, y: 335, fill: 190 },
     helper: { x: 672, y: 222, fill: 200 },
-    seven: { x: 738, y: -62, fill: 116 },
+    seven: { x: 738, y: -109, fill: 116 },
   },
   gear: {
     weapon: { x: -262, y: 200, fill: 215 },

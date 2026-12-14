@@ -18,7 +18,7 @@ import { placeOfMaple } from "../sim/maple.ts";
 import type { GameState } from "../sim/state.ts";
 import { createFlameTexture } from "./flame-texture.ts";
 import { LAYER } from "./stage.ts";
-import { paintAirbell, paintLotus, paintMapleSeed } from "./talisman-painter.ts";
+import { paintAirbell, paintMapleSeed } from "./talisman-painter.ts";
 
 /**
  * The talismans that work around Seven in the fight:
@@ -26,8 +26,6 @@ import { paintAirbell, paintLotus, paintMapleSeed } from "./talisman-painter.ts"
  *   helps. After a strike, it spins away and gets small. It comes back with a small swing.
  * - The nettle: after a hit on Seven, a loose wreath of green needles flies out from him, to the edge of
  *   the circle in which the enemy shots vanish.
- * - The lotus leaf: a small round leaf at the end of his back. While it is ready, a pearl of water shines on it. A
- *   shot rolls off with the pearl, and the leaf is dull until the next pearl grows.
  * - The diving bell: after a hit, a silver bubble in threads of silk wraps him. It trembles before it bursts, and waves
  *   of air run out to the edge of the circle in which the enemy shots vanish.
  */
@@ -50,21 +48,13 @@ const BACK_SECONDS = 0.3;
 const RING_SECONDS = 0.42;
 const NEEDLES = 46;
 
-/** The lotus leaf: its place behind the middle of Seven, its size, and the part of its rest in which its pearl grows. */
-const LEAF = { behind: 33, size: 34, pearl: 15, grows: 0.2 } as const;
 /** The bubble of the diving bell: its radius, its time to grow, and the time before its end in which it trembles. */
 const BELL = { radius: 64, grow: 0.25, warn: 0.6 } as const;
 /** The ring of air of its burst runs out in this time. */
 const PUSH_SECONDS = 0.32;
 
 const REST_TICKS = ticksOf(TALISMAN.maple.restSeconds);
-const LOTUS_TICKS = ticksOf(TALISMAN.lotus.restSeconds);
 const BELL_TICKS = ticksOf(PLAYER.safeSeconds * TALISMAN.airbell.safe);
-
-/** The size of the pearl on the lotus leaf with these ticks of rest, from 0 to 1. It grows at the end of the rest. */
-export function pearlOf(restTicks: number): number {
-  return Math.max(1 - restTicks / (LOTUS_TICKS * LEAF.grows), 0);
-}
 
 /** How the seed shows with these ticks of rest: how far it is out of its circle (in orbits) and how large (0: gone). */
 export function swingOf(restTicks: number): { out: number; size: number } {
@@ -168,19 +158,6 @@ export function createTalismansView(): TalismansView {
   sting.add(new Mesh(edges, dark), inner);
   sting.visible = false;
   const clear = { transparent: true, depthWrite: false } as const;
-  const lotus = paintLotus();
-  const leafMaterial = new MeshBasicMaterial({ map: lotus.leaf, ...clear });
-  const pearlMaterial = new MeshBasicMaterial({ map: lotus.pearl, ...clear });
-  const leaf = new Group();
-  leaf.name = "lotus";
-  leaf.position.z = LAYER.player + 24;
-  const pad = new Mesh(plane, leafMaterial);
-  pad.position.y = -LEAF.behind;
-  pad.scale.setScalar(LEAF.size);
-  const pearl = new Mesh(plane, pearlMaterial);
-  pearl.name = "lotus-pearl";
-  pearl.position.set(1, -LEAF.behind - 1, 1);
-  leaf.add(pad, pearl);
   const bellTexture = paintAirbell();
   const bellMaterial = new MeshBasicMaterial({ map: bellTexture, ...clear });
   const bell = new Mesh(plane, bellMaterial);
@@ -192,7 +169,7 @@ export function createTalismansView(): TalismansView {
   push.name = "airbell-push";
   push.position.z = LAYER.player - 14;
   push.visible = false;
-  object.add(streak, seed, sting, leaf, bell, push);
+  object.add(streak, seed, sting, bell, push);
   /** The time since the bubble burst, or null. */
   let burst: number | null = null;
   /** The time since the nettle stung, or null. */
@@ -224,19 +201,6 @@ export function createTalismansView(): TalismansView {
       }
 
       const alive = state.over !== "lost";
-      leaf.visible = player.lotus !== null && alive;
-      if (player.lotus !== null) {
-        leaf.position.x = player.x;
-        leaf.position.y = player.y;
-        leaf.rotation.z = player.heading;
-        const grown = pearlOf(player.lotus.restTicks);
-        // The pearl shines and trembles a little: the leaf is ready.
-        const shine = grown < 1 ? 0 : 0.5 + 0.5 * Math.sin(time * 5);
-        pearl.visible = grown > 0;
-        pearl.scale.setScalar(LEAF.pearl * grown * (1 + 0.1 * shine));
-        pad.rotation.z = 0.12 * Math.sin(time * 2.3);
-        leafMaterial.color.setScalar(grown < 1 ? 0.62 : 1 + 0.18 * shine);
-      }
       bell.visible = player.inAirbell && alive;
       if (player.inAirbell) {
         const left = player.safeTicks / TICKS_PER_SECOND;
@@ -290,10 +254,6 @@ export function createTalismansView(): TalismansView {
       push.visible = false;
     },
     dispose() {
-      lotus.leaf.dispose();
-      lotus.pearl.dispose();
-      leafMaterial.dispose();
-      pearlMaterial.dispose();
       bellTexture.dispose();
       bellMaterial.dispose();
       air.dispose();

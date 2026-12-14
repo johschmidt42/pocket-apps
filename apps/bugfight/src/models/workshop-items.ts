@@ -785,7 +785,6 @@ export const WORKSHOP_ITEMS = {
   horn: item("item-horn", "Käferhorn", TALISMAN_PARTS.horn),
   maple: item("item-maple", "Ahornsamen", TALISMAN_PARTS.maple),
   nettle: item("item-nettle", "Brennnessel", TALISMAN_PARTS.nettle),
-  lotus: item("item-lotus", "Lotusblatt", TALISMAN_PARTS.lotus),
   pearl: item("item-pearl", "Flussperle", TALISMAN_PARTS.pearl),
   airbell: item("item-airbell", "Taucherglocke", TALISMAN_PARTS.airbell),
   "talisman-place": item("item-talisman-place", "Dritte Schlaufe", thirdLoop),

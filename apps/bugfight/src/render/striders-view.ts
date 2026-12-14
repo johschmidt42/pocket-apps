@@ -10,6 +10,7 @@ import { canvasOf, textureOf } from "./canvas-of.ts";
 import { createSpriteBatch } from "./sprite-batch.ts";
 import { LAYER } from "./stage.ts";
 import { createStriderSpouts } from "./strider-spouts.ts";
+import { waveStripe } from "./strider-wave.ts";
 import { createWaterLines, type Tint, type WaterLines } from "./water-lines.ts";
 
 /**
@@ -63,30 +64,35 @@ function paintMark(context: CanvasRenderingContext2D): void {
   }
 }
 
-/** One closed wobbly line around a point. `width` and `tint` depend on the angle. Returns no point in a gap. */
+/**
+ * How far a ring is off its circle at each angle. The wobble grows with the ring, but it stays small: the player reads the
+ * crossings from the lines.
+ */
+function wobbleOf(ring: StriderRing, radius: number): (angle: number) => number {
+  const seed = ring.owner * 1.9;
+  const most = Math.min(2 + radius * 0.012, 7);
+  return (angle) => most * (Math.sin(angle * 5 + seed) * 0.6 + Math.sin(angle * 8 - seed) * 0.4);
+}
+
+const placeOn = (ring: StriderRing, radius: number, angle: number) => ({
+  x: ring.x + Math.cos(angle) * radius,
+  y: ring.y + Math.sin(angle) * radius,
+});
+
+/** One closed wobbly line around a point. The width depends on the angle. */
 function drawRound(
   lines: WaterLines,
   ring: StriderRing,
   radius: number,
-  look: (angle: number) => { half: number; color: Tint } | null,
+  look: (angle: number) => { half: number; color: Tint },
 ): void {
-  let points: Parameters<WaterLines["line"]>[0] = [];
-  const seed = ring.owner * 1.9;
-  // The wobble grows with the ring, but it stays small: the player reads the crossings from the lines.
-  const wobble = Math.min(2 + radius * 0.012, 7);
-  for (let step = 0; step <= STEPS; step++) {
-    const angle = (step / STEPS) * 2 * Math.PI;
-    const own = look(angle);
-    if (own === null) {
-      lines.line(points);
-      points = [];
-      continue;
-    }
-    const at =
-      radius + wobble * (Math.sin(angle * 5 + seed) * 0.6 + Math.sin(angle * 8 - seed) * 0.4);
-    points.push({ x: ring.x + Math.cos(angle) * at, y: ring.y + Math.sin(angle) * at, ...own });
-  }
-  lines.line(points);
+  const wobble = wobbleOf(ring, radius);
+  lines.line(
+    Array.from({ length: STEPS + 1 }, (_, step) => {
+      const angle = (step / STEPS) * 2 * Math.PI;
+      return { ...placeOn(ring, radius + wobble(angle), angle), ...look(angle) };
+    }),
+  );
 }
 
 /** How thick the brush is at this angle, from 0.35 to 1. */
@@ -113,30 +119,28 @@ function drawRing(lines: WaterLines, ring: StriderRing, radius: number, fade: nu
   }
 }
 
-/** The high wave of the last strider: a thick pink wall with a white comb. It has a gap. */
+/** The high wave of the last strider: a thick pink wall with a white comb. It has a gap with round ends. */
 function drawWave(lines: WaterLines, ring: StriderRing, radius: number, fade: number): void {
   const { half, gap } = STRIDER.wave;
   const middle = ring.gap ?? 0;
-  /** How thick the wave is at this angle: 0 in the gap, and it gets thin at the two ends. */
-  const thick = (angle: number) => {
-    const aside = Math.abs(Math.atan2(Math.sin(angle - middle), Math.cos(angle - middle)));
-    return Math.sqrt(clamp((aside - gap / 2) / 0.16, 0, 1));
-  };
+  const widest = half * 1.5;
+  const thick = (angle: number) => widest * brush(angle, ring.owner);
+  const wobble = wobbleOf(ring, radius);
   for (const [back, wide, tint, alpha] of [
-    [0, half * 1.5, PINK, 0.4],
+    [0, widest, PINK, 0.4],
     [0, half * 0.85, PINK, 0.95],
     [-2, half * 0.4, WHITE, 1],
     [22, 2.4, PALE, 0.4],
   ] as const) {
     if (radius <= back + 4) continue;
-    drawRound(lines, ring, radius - back, (angle) => {
-      const part = thick(angle);
-      if (part === 0) return null;
-      return {
-        half: wide * brush(angle, ring.owner) * (0.3 + 0.7 * part),
+    const points = waveStripe({ middle, gap, radius: radius - back }, thick, wide / widest);
+    lines.line(
+      points.map(({ angle, half: own }) => ({
+        ...placeOn(ring, radius - back + wobble(angle), angle),
+        half: own,
         color: clear(tint, alpha * fade),
-      };
-    });
+      })),
+    );
   }
 }
 
