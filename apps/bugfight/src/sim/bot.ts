@@ -8,6 +8,7 @@ import type { Input } from "./input.ts";
 import { dodgeWasps, leaveSwarm } from "./bot-wasps.ts";
 import { fightCentipede } from "./bot-centipede.ts";
 import { dodgeSwarms } from "./bot-flies.ts";
+import { dodgeWave, swimmerZones } from "./bot-swimmers.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightFlylord } from "./bot-flylord.ts";
 import { fightStag } from "./bot-stag.ts";
@@ -240,6 +241,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const fromSwarms = dodgeSwarms(state, { x: wantX, y: wantY });
     if (fromSwarms !== undefined) ({ x: wantX, y: wantY } = fromSwarms);
 
+    // The last water strider: into the gap of its wave.
+    const throughWave = dodgeWave(state);
+    if (throughWave !== undefined) ({ x: wantX, y: wantY } = throughWave);
+
     // The stag beetle: out of the reach of his antlers, through the gaps of his waves, low under him.
     const fromStag = fightStag(state, { x: wantX, y: wantY });
     if (fromStag !== undefined) ({ x: wantX, y: wantY } = fromStag);
@@ -409,6 +414,8 @@ type Zone = { x: number; y: number; keep: number };
 function stinkZones(state: GameState): Zone[] {
   const growing = (age: number) => age * TICK_SECONDS < STINK.growSeconds;
   return [
+    // The spouts and the leap of the water striders.
+    ...swimmerZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
     // A young cloud still grows: the bot keeps away from its full size.
     ...state.clouds.map((cloud) => ({
       x: cloud.x,
