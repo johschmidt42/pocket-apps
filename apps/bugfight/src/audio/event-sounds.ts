@@ -161,6 +161,18 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "whirligig-dive": "whirligigDive",
   "strider-tap": "striderTap",
   spout: "spout",
+  // The cellar spider whirls, a stone flies off with a ping, its loops and its rope.
+  "whirl-start": "cutterFan",
+  "whirl-ping": "bottleClink",
+  "loop-throw": "berryThrow",
+  "loop-land": "leafHit",
+  "loop-shut": "silkWrap",
+  "rope-slap": "silkBurst",
+  "rope-torn": "silkTorn",
+  // The millipede rolls up, sprays and falls apart.
+  "millipede-roll": "guardRoll",
+  "millipede-spray": "acidDrip",
+  "millipede-falls": "branchBreak",
   // The dancers of the pond.
   "damselfly-dodge": "damselflyDodge",
   "mayfly-moult": "mayflyMoult",
@@ -467,6 +479,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   waterscorpion: "shell",
   whirligig: "shell",
   strider: "spider",
+  cellarspider: "spider",
+  millipede: "shell",
   damselfly: "wasp",
   mayfly: "mosquito",
   bottle: "shell",

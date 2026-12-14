@@ -86,9 +86,11 @@ import { eggcluster } from "./eggcluster.ts";
 import { whirligig } from "./whirligig.ts";
 import { strider } from "./strider.ts";
 import { damselfly } from "./damselfly.ts";
+import { cellarspider } from "./cellarspider.ts";
 import { mayfly } from "./mayfly.ts";
 import { woodlouse } from "./woodlouse.ts";
 import { cockroach } from "./cockroach.ts";
+import { millipede } from "./millipede.ts";
 import { mosquito } from "./mosquito.ts";
 import { nest } from "./nest.ts";
 import { scarab } from "./scarab.ts";
@@ -175,6 +177,8 @@ export const FIGURES: Figure[] = [
   mayfly,
   woodlouse,
   cockroach,
+  cellarspider,
+  millipede,
   weaver,
   argiope,
   mother,

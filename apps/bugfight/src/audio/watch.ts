@@ -66,6 +66,13 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   // The wheel of two damselflies, their dart and their gasp; the mark and the fall of a mayfly.
   damselfly: { circling: "damselflyWheel", darting: "damselflyDart", winded: "damselflyWinded" },
   mayfly: { hanging: "mayflyMark", falling: "mayflyFall" },
+  // The cellar spider comes down, walks, whirls its loop and gets dizzy. Its whirl and its silk are events.
+  cellarspider: {
+    lowering: "spiderLower",
+    striding: "spiderScuttle",
+    winding: "jawOpen",
+    dizzy: "cutterDizzy",
+  },
   processionary: { crawling: "processionMarch" },
   weaver: SPIDER_STATES,
   argiope: SPIDER_STATES,

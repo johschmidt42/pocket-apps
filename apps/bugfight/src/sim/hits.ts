@@ -29,6 +29,8 @@ import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./stat
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, jumpFire, splash, stickyFactor } from "./core-effects.ts";
 import { striderWaterHurts } from "./strider-rings.ts";
+import { whirlOff } from "./cellarspiders.ts";
+import { silkHurts } from "./silk-loops.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
 import { centipedeStrikes } from "./centipede.ts";
@@ -170,6 +172,7 @@ function shotHits<T extends Shot>(
     const index = state.enemies.findIndex(
       (enemy) =>
         isReachable(enemy) &&
+        simOf(enemy.kind).flownOver?.(enemy, shot.x) !== true &&
         rules.passes?.(shot, enemy) !== true &&
         touchesTarget(enemy, shot.x, shot.y, rules.radius(shot)),
     );
@@ -196,6 +199,7 @@ function shotHits<T extends Shot>(
  * stone: it sticks there and tears the web a little. A stone flies through a hole in the web.
  */
 export function seedHits(state: GameState, events: SimEvent[]): void {
+  whirlOff(state, events);
   shotHits(
     state,
     state.seeds,
@@ -525,6 +529,8 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const cells = cellsHurt(state);
   // The water striders: a spout where two rings cross, or the wave of the last one.
   const spout = striderWaterHurts(state);
+  // The cellar spiders: a loop of silk that closes around him, or the rope near the floor.
+  const silk = silkHurts(state);
   // The giant mosquito: a stab of her needle, a ring of her whine or one of her legs.
   const needle = mosquitoStrikes(state);
   const bosses = antlers || claws || belly || cells || needle;
@@ -532,7 +538,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // water pearl that burst.
   const hazard =
     swatterHurts(state) || tongueHurts(state) || stormHurts(state) || pearlHurts(state);
-  const others = blast || stink || fall || jet || spout || bosses || hazard;
+  const others = blast || stink || fall || jet || spout || silk || bosses || hazard;
   if (drop === -1 && bodies.length === 0 && !others) return;
 
   const hitBy = state.drops[drop];

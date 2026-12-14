@@ -30,6 +30,7 @@ import { WATER_DROPS } from "./water-view.ts";
 import { isPearlEvent, pearlEffects } from "./pearl-effects.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
 import { isPondEvent, pondEffects } from "./pond-weather-effects.ts";
+import { isLonglegsEvent, longlegsEffects } from "./longlegs-effects.ts";
 import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
 import { crawlerEffects, crawlerTrails, isCrawlerEvent } from "./crawler-effects.ts";
 import { dancerEffects, isDancerEvent } from "./dancer-effects.ts";
@@ -1200,6 +1201,10 @@ export function createEffects(seed: number): Effects {
         if (isShopEvent(event)) {
           const muzzle = { x: player.x, y: player.y + MUZZLE_Y };
           trauma = Math.max(trauma, shopEffects(event, particles, muzzle));
+          continue;
+        }
+        if (isLonglegsEvent(event)) {
+          trauma = Math.max(trauma, longlegsEffects(event, particles));
           continue;
         }
         if (isSwimmerEvent(event)) {

@@ -148,6 +148,8 @@ const ENGLISH = {
     mayflies: "Mayflies",
     woodlice: "Woodlice",
     cockroaches: "Cockroaches",
+    cellarspiders: "Cellar Spiders",
+    millipedes: "Millipedes",
     all: "All",
   } satisfies Record<EnemyChoice, string>,
   figures: "Figures",
@@ -1509,6 +1511,8 @@ const ENGLISH = {
     mayfly: "Mayfly",
     woodlouse: "Woodlouse",
     cockroach: "Cockroach",
+    cellarspider: "Cellar Spider",
+    millipede: "Millipede",
     weaver: "Orb Weaver",
     argiope: "Wasp Spider",
     mother: "Spider Mother",
@@ -1672,6 +1676,10 @@ const ENGLISH = {
       "No insect at all, but a crab that lives on land: it breathes with gills, and it loves a damp cellar. Hit it, and it rolls up into a ball and rolls off, away from your stone. A ball knocks the others away, and each clash hurts both. Make a long chain: it pays in pollen. But look out for a ball with a pink rim: it rolls at you. Shoot it back.",
     cockroach:
       "One of the fastest runners of all insects, and it hates the light. In the dark, it sneaks near to you in short runs, shivers, and rushes at you. Hit a lamp: in its light, the cockroaches panic, run away and take more damage. Without its head, it runs on for a moment. It is beaten then, but do not stand in its way. One more hit gives you a little more pollen.",
+    cellarspider:
+      "Your first stone makes it whirl: the next stones fly off to the sides. Shoot at another one, and come back when its eyes are crossed: then each hit counts more. Its loops of silk close fast, so leave the ring in time. Two of them swing a thread as a skipping rope: slip through while it is high.",
+    millipede:
+      "It is slow, it eats old leaves, and it wants no fight. But its long body is a wall that catches your stones. Break a gap into it and shoot through, before the rest closes up. In danger, it rolls up and sprays its juice in three arms: turn with them, and aim at the middle, where its head is.",
     hornet:
       "Big, brown and gold, and tough. It hunts alone and does not give up: it turns and comes back for a second pass. Its sting costs two spots.",
     weaver:
@@ -1786,6 +1794,10 @@ const ENGLISH = {
     row: "Row",
     lift: "Lift its legs",
     crouch: "Duck",
+    whirl: "Whirl",
+    lasso: "Whirl the lasso",
+    rope: "Swing the rope",
+    stride: "Walk on stilts",
     winded: "Out of breath",
     bay: "Open the bay",
     lurk: "Lurk",
@@ -2597,6 +2609,8 @@ const GERMAN: Texts = {
     mayflies: "Eintagsfliegen",
     woodlice: "Asseln",
     cockroaches: "Küchenschaben",
+    cellarspiders: "Zitterspinnen",
+    millipedes: "Tausendfüßer",
     all: "Alle",
   },
   figures: "Figuren",
@@ -3940,6 +3954,8 @@ const GERMAN: Texts = {
     mayfly: "Eintagsfliege",
     woodlouse: "Assel",
     cockroach: "Küchenschabe",
+    cellarspider: "Zitterspinne",
+    millipede: "Tausendfüßer",
     weaver: "Kreuzspinne",
     argiope: "Wespenspinne",
     mother: "Spinnenmutter",
@@ -4104,6 +4120,10 @@ const GERMAN: Texts = {
       "Gar kein Insekt, sondern ein Krebs, der an Land lebt: Sie atmet mit Kiemen und liebt feuchte Keller. Triffst du sie, rollt sie sich zur Kugel ein und rollt davon, weg von deinem Kern. Eine Kugel stößt die anderen an, und jeder Zusammenstoß schadet beiden. Eine lange Kette bringt dir Pollen. Aber Achtung bei einer Kugel mit rosa Rand: Sie rollt auf dich zu. Schieß sie zurück.",
     cockroach:
       "Sie gehört zu den schnellsten Läufern unter den Insekten, und sie hasst das Licht. Im Dunkeln schleicht sie sich in kurzen Sprints an, zittert und stürmt auf dich los. Triff eine Lampe: Im Licht geraten die Schaben in Panik, rennen weg und nehmen mehr Schaden. Ohne Kopf läuft sie noch kurz weiter. Dann ist sie besiegt, aber steh ihr nicht im Weg. Ein weiterer Treffer bringt dir etwas mehr Pollen.",
+    cellarspider:
+      "Dein erster Kern bringt sie zum Wirbeln: Die nächsten Kerne fliegen zur Seite weg. Schieß solange auf eine andere und komm zurück, wenn sie schielt: Dann zählt jeder Treffer mehr. Ihre Schlingen aus Seide ziehen sich schnell zu, also verlass den Ring rechtzeitig. Zwei von ihnen schwingen einen Faden als Springseil: Schlüpf durch, solange er oben ist.",
+    millipede:
+      "Er ist langsam, frisst altes Laub und will keinen Streit. Aber sein langer Körper ist eine Wand, die deine Kerne fängt. Brich eine Lücke hinein und schieß hindurch, bevor der Rest aufschließt. Bei Gefahr rollt er sich ein und sprüht seinen Saft in drei Armen: Dreh dich mit ihnen und ziel auf die Mitte, denn dort ist sein Kopf.",
     hornet:
       "Groß, braun und golden, und zäh. Sie jagt allein und gibt nicht auf: Sie wendet und kommt ein zweites Mal. Ihr Stich kostet zwei Lebenspunkte.",
     weaver:
@@ -4217,6 +4237,10 @@ const GERMAN: Texts = {
     row: "Rudern",
     lift: "Ausholen",
     crouch: "Lauern",
+    whirl: "Wirbeln",
+    lasso: "Lasso schwingen",
+    rope: "Seil schwingen",
+    stride: "Staksen",
     winded: "Außer Atem",
     bay: "Klappe öffnen",
     lurk: "Lauern",

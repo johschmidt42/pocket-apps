@@ -119,6 +119,10 @@ import { strider, STRIDER_DEATH_SECONDS } from "../models/strider.ts";
 import { damselfly, DAMSELFLY_COLORS, DAMSELFLY_DEATH_SECONDS } from "../models/damselfly.ts";
 import { woodlouse } from "../models/woodlouse.ts";
 import { cockroach, COCKROACH_DEATH_SECONDS } from "../models/cockroach.ts";
+import { CELLAR_SPIDER } from "../content/longlegs.ts";
+import { cellarspider, CELLAR_SPIDER_DEATH_SECONDS } from "../models/cellarspider.ts";
+import { millipede, MILLIPEDE_DEATH_SECONDS } from "../models/millipede.ts";
+import { heightOfSpider } from "../sim/cellarspiders.ts";
 import { mayfly, MAYFLY_COLORS, MAYFLY_DEATH_SECONDS } from "../models/mayfly.ts";
 import { STRIDER } from "../content/swimmers.ts";
 import { leapOfStrider } from "../sim/striders.ts";
@@ -1357,6 +1361,60 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ...SPLINTERS,
       count: 9,
       colors: [new Color("#b4602c"), new Color("#e79a52"), new Color("#3a1a12")],
+    },
+  },
+  cellarspider: {
+    figure: cellarspider,
+    motion: byState({
+      waiting: "lower",
+      lowering: "lower",
+      hanging: "hover",
+      striding: "stride",
+      whirling: "whirl",
+      dizzy: "dizzy",
+      winding: "lasso",
+      roping: "rope",
+    }),
+    attackMotions: ["lower", "whirl", "lasso", "stride"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
+    // Its thread, its web and its silk have a view of their own (`cellarspiders-view.ts`).
+    carrier: null,
+    lantern: null,
+    // High up on its thread, it is nearer to the camera.
+    size: (enemy) => 1 + (CELLAR_SPIDER.high - 1) * heightOfSpider(enemy),
+    deathSeconds: CELLAR_SPIDER_DEATH_SECONDS,
+    // Bits of its pale body and its dark knees.
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#d9c7a6"), new Color("#7d6450"), new Color("#3a2430")],
+    },
+  },
+  millipede: {
+    figure: millipede,
+    motion: (enemy) => {
+      switch (enemy.state) {
+        case "waiting":
+        case "crawling":
+        case "bursting":
+          return "hover";
+        case "curled":
+          return "roll";
+      }
+    },
+    attackMotions: ["spray"],
+    input: () => ({ follower: false }),
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    ownView: true,
+    deathSeconds: MILLIPEDE_DEATH_SECONDS,
+    // Splinters of its black shell and its pale rings.
+    splinters: {
+      ...SPLINTERS,
+      count: 9,
+      colors: [new Color("#3b2c4d"), new Color("#57447a"), new Color("#f0dcae")],
     },
   },
   weaver: {

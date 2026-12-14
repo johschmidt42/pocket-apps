@@ -22,6 +22,7 @@ import { EGG_CLUSTER, FRUIT_FLY, GREENBOTTLE, HOUSEFLY } from "./flies.ts";
 import { HARVESTMAN, HARVESTMAN_FOOT } from "./harvestman.ts";
 import { DAMSELFLY, MAYFLY } from "./dancers.ts";
 import { STRIDER, WHIRLIGIG } from "./swimmers.ts";
+import { CELLAR_SPIDER, MILLIPEDE } from "./longlegs.ts";
 import { DRAGONFLY } from "./dragonfly.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
 import { CADDIS, CADDIS_NET, CADDIS_PART, CADDIS_THING } from "./caddis.ts";
@@ -73,6 +74,8 @@ export const ENEMY_KINDS = [
   "mayfly",
   "woodlouse",
   "cockroach",
+  "cellarspider",
+  "millipede",
   "weaver",
   "argiope",
   "mother",
@@ -2837,6 +2840,8 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   mayfly: MAYFLY,
   woodlouse: WOODLOUSE,
   cockroach: COCKROACH,
+  cellarspider: CELLAR_SPIDER,
+  millipede: MILLIPEDE,
   weaver: WEAVER,
   argiope: ARGIOPE,
   mother: MOTHER,

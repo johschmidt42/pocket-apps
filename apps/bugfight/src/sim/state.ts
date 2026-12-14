@@ -3536,6 +3536,111 @@ export type Spout = {
   size: number;
 };
 
+/** A cellar spider: it hangs in its loose web and whirls when a stone hits it. See `CELLAR_SPIDER` in `content/longlegs.ts`. */
+export type CellarSpider = EnemyBase & {
+  kind: "cellarspider";
+  /**
+   * - "waiting": over the vault, before its start. - "lowering": it comes down on its thread. - "hanging": in its web.
+   * - "striding": on its long legs to its next place, or to its post for the rope. - "whirling": its body whirls: stones fly
+   * off. - "dizzy": it hangs still, and a hit counts more. - "winding": it whirls a loop of silk over its head (the warning).
+   * - "roping": it holds one end of the rope.
+   */
+  state:
+    "waiting" | "lowering" | "hanging" | "striding" | "whirling" | "dizzy" | "winding" | "roping";
+  fromX: number;
+  fromY: number;
+  goalX: number;
+  goalY: number;
+  /** The middle of its web, and the ticks since it spun it. */
+  webX: number;
+  webY: number;
+  webTicks: number;
+  /** The ticks that this state lasts (hanging). */
+  lastTicks: number;
+  /** A weapon touched it in this tick: its next hit makes it whirl. A burst or a fire does not. */
+  touched: boolean;
+  /** It whirls to the left (1) or to the right (-1). */
+  spin: Side;
+  aimX: number;
+  aimY: number;
+};
+
+/** A loop of silk of a cellar spider: it flies to its place, lies there open, and closes. */
+export type SilkLoop = {
+  /** The spider that holds its thread. */
+  owner: number;
+  fromX: number;
+  fromY: number;
+  x: number;
+  y: number;
+  /** How far its flight bends to the side. */
+  bend: number;
+  /** The ticks since it left the spider. */
+  ticks: number;
+  /** Its spider lost the thread: the loop falls apart since this number of ticks. Null: it holds. */
+  slackTicks: number | null;
+};
+
+/** The skipping rope of two cellar spiders. */
+export type SilkRope = {
+  left: number;
+  right: number;
+  /** "walking": both go to their posts. "stretching": the thread flies over and trembles. "swinging". "falling": it tore. */
+  phase: "walking" | "stretching" | "swinging" | "falling";
+  ticks: number;
+  /** The turn of the rope in radians: 0 is on the floor, half a turn is high over Seven. */
+  turn: number;
+  /** The height of both ends in the field. */
+  y: number;
+};
+
+/** A segment of a millipede, or its head. See `MILLIPEDE` in `content/longlegs.ts`. */
+export type Millipede = EnemyBase & {
+  kind: "millipede";
+  /**
+   * - "waiting": out of the field. - "crawling". - "curled": in the spiral. - "bursting": its head is dead, and it breaks
+   * after `lastTicks`.
+   */
+  state: "waiting" | "crawling" | "curled" | "bursting";
+  /** The number of its animal, from 0. */
+  body: number;
+  head: boolean;
+  /** Its way behind the head. */
+  behind: number;
+  lastTicks: number;
+  /** Only while it is curled: the middle of its spiral. The stones that fly at it pass over the outer turns. */
+  middleX: number;
+  aimX: number;
+  aimY: number;
+};
+
+/** A whole millipede: the way of its head, and its spiral. The segments read their places from it. */
+export type MillipedeBody = {
+  id: number;
+  /** The way of the head, as the trail of a chain (`Chain`). */
+  trail: TrailPoint[];
+  crawled: number;
+  heading: number;
+  /** The row of its way, the direction to the next row, and the side to which it crawls. */
+  row: number;
+  down: Side;
+  side: Side;
+  /** "crawling", or a step of the spiral: it rolls up, it swells and sprays, and it unrolls. */
+  mode: "crawling" | "rolling" | "spraying" | "unrolling";
+  modeTicks: number;
+  /** The ticks since its last spiral. */
+  calmTicks: number;
+  /** The segments and the part of the life of its head that it lost since then. */
+  lostSegments: number;
+  lostHead: number;
+  /** The length of its body that is in the spiral, from the head on. */
+  wound: number;
+  /** The middle of the spiral lies on this side of its way: to the left (1) or to the right (-1). */
+  curl: Side;
+  /** The turn of the spiral while it sprays, in radians. */
+  turn: number;
+};
+
 /** A cloud of fruit flies: it moves as one living thing. Its shape tells its attack. */
 export type FlySwarm = {
   number: number;
@@ -3941,6 +4046,8 @@ export type Enemy =
   | Mayfly
   | Woodlouse
   | Cockroach
+  | CellarSpider
+  | Millipede
   | Weaver
   | Argiope
   | Mother
@@ -4079,6 +4186,20 @@ export type Attacks = {
   woodlouse: { ticks: number; chain: number; chainTicks: number; chains: number };
   /** After `ticks`, the next cockroaches rush at Seven. */
   cockroach: Countdown;
+  /**
+   * The cellar spiders: the ticks until the next lasso and until the next rope, the number of the throws, the loops of silk
+   * and the rope now, and the place of Seven in the last tick with his way in a tick.
+   */
+  cellarspider: {
+    ticks: number;
+    ropeTicks: number;
+    throws: number;
+    loops: SilkLoop[];
+    rope: SilkRope | null;
+    seven: { x: number; y: number; paceX: number; paceY: number };
+  };
+  /** The whole millipedes: each one moves its segments. */
+  millipede: { bodies: MillipedeBody[] };
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
   /** After `ticks`, the next wasp spider can bite. */
