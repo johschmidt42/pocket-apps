@@ -1602,31 +1602,22 @@ function hazardWave(level: Extract<CampaignLevel, { kind: "hazard" }>): Wave {
     : waveOfHazard(level.hazard);
 }
 
-/**
- * The wave of a hazard: its nuptial flight, its honeypot ants, its flood, its puffballs, its egg thieves, its ball
- * rollers, its bottle run, its fly swatter or its popcorn. The free play takes it for `?hazard=` (`game.ts`).
- */
+/** The wave of each hazard. The rain is not here: it lasts as long as its level says. */
+const HAZARD_WAVES: Record<Exclude<Hazard, "rain">, Wave> = {
+  nuptial: { nuptial: { swarms: NUPTIAL.swarms } },
+  honey: { honey: { passes: HONEY.passes } },
+  flood: { flood: { rafts: FLOOD.rafts, jets: FLOOD.jets } },
+  puffballs: { puffballs: { balls: PUFFBALLS.balls, gusts: PUFFBALLS.gusts } },
+  eggs: { eggThieves: { thieves: EGG_THIEVES.thieves } },
+  rollers: { rollers: { balls: ROLLERS.balls, pins: ROLLERS.pins } },
+  bottles: { bottles: { sections: BOTTLES.sections } },
+  swatter: { swatter: { swats: SWATTER.swats, flies: SWATTER.flies } },
+  popcorn: { popcorn: { kernels: POPCORN.kernels, rattles: POPCORN.rattles } },
+};
+
+/** The wave of a hazard. The free play takes it for `?hazard=` (`game.ts`). */
 export function waveOfHazard(hazard: Exclude<Hazard, "rain">): Wave {
-  switch (hazard) {
-    case "nuptial":
-      return { nuptial: { swarms: NUPTIAL.swarms } };
-    case "honey":
-      return { honey: { passes: HONEY.passes } };
-    case "flood":
-      return { flood: { rafts: FLOOD.rafts, jets: FLOOD.jets } };
-    case "puffballs":
-      return { puffballs: { balls: PUFFBALLS.balls, gusts: PUFFBALLS.gusts } };
-    case "eggs":
-      return { eggThieves: { thieves: EGG_THIEVES.thieves } };
-    case "rollers":
-      return { rollers: { balls: ROLLERS.balls, pins: ROLLERS.pins } };
-    case "bottles":
-      return { bottles: { sections: BOTTLES.sections } };
-    case "swatter":
-      return { swatter: { swats: SWATTER.swats, flies: SWATTER.flies } };
-    case "popcorn":
-      return { popcorn: { kernels: POPCORN.kernels, rattles: POPCORN.rattles } };
-  }
+  return HAZARD_WAVES[hazard];
 }
 
 /** The wave of the queen in her hall: she comes after her court (`gatherSeconds`). */

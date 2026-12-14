@@ -1,14 +1,7 @@
-import { isShowerRunning } from "./rain.ts";
 import { fallHurts } from "./cavein.ts";
-import { isNuptialRunning } from "./nuptial.ts";
-import { floodHurts, isFloodRunning } from "./flood.ts";
-import { areEggsInDanger } from "./egg-thieves.ts";
-import { isHoneyRunning } from "./honey.ts";
-import { arePuffballsComing } from "./puffballs.ts";
-import { areRollersComing } from "./rollers.ts";
-import { isBottleRunOn } from "./bottles.ts";
-import { isPopcornPopping } from "./popcorn.ts";
-import { isSwatterComing, swatterHurts } from "./swatter.ts";
+import { floodHurts } from "./flood.ts";
+import { hazardOf } from "./hazards.ts";
+import { swatterHurts } from "./swatter.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import {
@@ -416,21 +409,7 @@ export function blastHits(state: GameState, events: SimEvent[]): void {
  * example when the last enemy burst by itself). In a hazard level, pollen that Seven did not shoot is lost.
  */
 function dropRest(state: GameState): void {
-  const { rain, nuptial, honey, flood, puffballs, eggThieves, rollers } = state.wave;
-  const { bottles, swatter, popcorn } = state.wave;
-  if (state.round.budget === null || rain !== undefined) return;
-  const hazards = [
-    nuptial,
-    honey,
-    flood,
-    puffballs,
-    eggThieves,
-    rollers,
-    bottles,
-    swatter,
-    popcorn,
-  ];
-  if (hazards.some((hazard) => hazard !== undefined)) return;
+  if (state.round.budget === null || hazardOf(state) !== null) return;
   dropClumps(state, 0, FIELD.height * 0.15, openGrains(state));
 }
 
@@ -450,26 +429,8 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   if (fighting.length > 0 || state.over !== null || round.breakTicks > 0) return;
   // A lesson waits for its steps: its waves come after them.
   if (isLessonRunning(state)) return;
-  // A shower of rain is won when the sun is out again after the rain.
-  if (isShowerRunning(state)) return;
-  // The nuptial flight is won when the last swarm is gone.
-  if (isNuptialRunning(state)) return;
-  // The honey chamber is won when the last pass is gone.
-  if (isHoneyRunning(state)) return;
-  // The flood is won when the last raft and the last jet are gone.
-  if (isFloodRunning(state)) return;
-  // The level of the puffballs is won when none is left.
-  if (arePuffballsComing(state)) return;
-  // The level of the egg thieves is won when all saved eggs are open.
-  if (areEggsInDanger(state)) return;
-  // The level of the ball rollers is won when all beetles are gone and no more come.
-  if (areRollersComing(state)) return;
-  // The bottle run is won at its finish.
-  if (isBottleRunOn(state)) return;
-  // The level of the fly swatter is won when the broken swatter lay there for a moment.
-  if (isSwatterComing(state)) return;
-  // The level of the popcorn is won when the fresh muffins gave their pollen.
-  if (isPopcornPopping(state)) return;
+  // A hazard level ends in its own way.
+  if (hazardOf(state)?.running(state) === true) return;
   if (round.next.length > 0) {
     round.breakTicks = ticksOf(
       state.enemies.length > 0 ? STAYING_BREAK_SECONDS : WAVE_BREAK_SECONDS,

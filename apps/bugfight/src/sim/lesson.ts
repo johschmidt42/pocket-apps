@@ -1,14 +1,5 @@
-import { showsRainHint } from "./rain.ts";
-import { showsNuptialHint, showsPerfectHint } from "./nuptial.ts";
+import { hazardOf } from "./hazards.ts";
 import { showsRoofHint } from "./cavein.ts";
-import { showsEggHint } from "./egg-thieves.ts";
-import { showsFloodHint } from "./flood.ts";
-import { showsPuffHint } from "./puffballs.ts";
-import { showsRollHint, showsStrikeHint } from "./rollers.ts";
-import { showsBottleHint } from "./bottles.ts";
-import { showsChainHint, showsPopcornHint } from "./popcorn.ts";
-import { showsSwatterHint } from "./swatter.ts";
-import { showsHoneyHint } from "./honey.ts";
 import { TRICK_SECONDS, type LessonStep, type ShopStand, type Trick } from "../content/campaign.ts";
 import type { Wave } from "../content/waves.ts";
 import { refillCharges } from "./specials.ts";
@@ -138,27 +129,16 @@ export function isLessonOver(lesson: LessonState): boolean {
 }
 
 /**
- * The hint of the step now, or null without a lesson or after its last step. A shower of rain, a nuptial flight, a
- * honey chamber and a flood show their hints in their first seconds, a crumbling roof when its first things fall, and the heart of an
+ * The hint of the step now, or null without a lesson or after its last step. A hazard level shows its
+ * hint in its first seconds, a crumbling roof when its first things fall, and the heart of an
  * end boss while it waits.
  */
 export function lessonHint(state: GameState): LessonHint | null {
   const { lesson } = state;
   if (heartWaits(state)) return "heart";
-  if (showsRainHint(state)) return "rain";
-  if (showsPerfectHint(state)) return "perfect";
-  if (showsNuptialHint(state)) return "nuptial";
   if (showsRoofHint(state)) return "roof";
-  if (showsHoneyHint(state)) return "honey";
-  if (showsFloodHint(state)) return "flood";
-  if (showsPuffHint(state)) return "puffballs";
-  if (showsEggHint(state)) return "eggs";
-  if (showsStrikeHint(state)) return "strike";
-  if (showsRollHint(state)) return "rollers";
-  if (showsBottleHint(state)) return "bottles";
-  if (showsSwatterHint(state)) return "swatter";
-  if (showsChainHint(state)) return "chain";
-  if (showsPopcornHint(state)) return "popcorn";
+  const hazard = hazardOf(state)?.hint(state) ?? null;
+  if (hazard !== null) return hazard;
   if (lesson === null) return null;
   const step = lesson.steps[lesson.step];
   if (step === undefined) return null;

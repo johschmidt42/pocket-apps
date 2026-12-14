@@ -1,0 +1,129 @@
+import type { Wave } from "../content/waves.ts";
+import { areEggsInDanger, showsEggHint, thiefPart } from "./egg-thieves.ts";
+import { bottlePart, isBottleRunOn, showsBottleHint } from "./bottles.ts";
+import { floodPart, isFloodRunning, showsFloodHint } from "./flood.ts";
+import { honeyPart, isHoneyRunning, showsHoneyHint } from "./honey.ts";
+import type { LessonHint } from "./lesson.ts";
+import { isNuptialRunning, nuptialPart, showsNuptialHint, showsPerfectHint } from "./nuptial.ts";
+import { isPopcornPopping, popcornPart, showsChainHint, showsPopcornHint } from "./popcorn.ts";
+import { arePuffballsComing, puffPart, showsPuffHint } from "./puffballs.ts";
+import { isShowerRunning, rainPart, showsRainHint } from "./rain.ts";
+import { areRollersComing, rollPart, showsRollHint, showsStrikeHint } from "./rollers.ts";
+import type { GameState } from "./state.ts";
+import { isSwatterComing, showsSwatterHint, swatterPart } from "./swatter.ts";
+
+/**
+ * What a hazard level tells the rules that all levels share. A new hazard needs: its name in `HAZARDS` and its wave in
+ * `HAZARD_WAVES` (`content/campaign.ts`), its group in `Wave`, its kind in `enemy-kinds.ts`, and its entry here.
+ */
+type HazardSim = {
+  /** True until the level is over: its things still come, or its end still plays. */
+  running: (state: GameState) => boolean;
+  /** The part of the level that is over, from 0 to 1: the bar at the top shows it. */
+  part: (state: GameState) => number;
+  /** The hint of the level now, or null. */
+  hint: (state: GameState) => LessonHint | null;
+  /** True if the ground stands still: things lie on it, or it moves in its own way. */
+  stands: boolean;
+};
+
+/** The groups of a wave that are a hazard level. */
+export const HAZARD_GROUPS = [
+  "rain",
+  "nuptial",
+  "honey",
+  "flood",
+  "puffballs",
+  "eggThieves",
+  "rollers",
+  "bottles",
+  "swatter",
+  "popcorn",
+] as const satisfies readonly (keyof Wave)[];
+type HazardGroup = (typeof HAZARD_GROUPS)[number];
+
+/** A hint that shows while the test is true. */
+const when =
+  (shows: (state: GameState) => boolean, hint: LessonHint): HazardSim["hint"] =>
+  (state) =>
+    shows(state) ? hint : null;
+
+const HAZARD_SIMS: Record<HazardGroup, HazardSim> = {
+  // Won when the sun is out again after the rain.
+  rain: {
+    running: isShowerRunning,
+    part: rainPart,
+    hint: when(showsRainHint, "rain"),
+    stands: false,
+  },
+  // Won when the last swarm is gone.
+  nuptial: {
+    running: isNuptialRunning,
+    part: nuptialPart,
+    hint: (state) =>
+      showsPerfectHint(state) ? "perfect" : showsNuptialHint(state) ? "nuptial" : null,
+    stands: false,
+  },
+  // Won when the last pass of the honeypot ants is gone.
+  honey: {
+    running: isHoneyRunning,
+    part: honeyPart,
+    hint: when(showsHoneyHint, "honey"),
+    stands: false,
+  },
+  // Won when the last raft and the last jet are gone.
+  flood: {
+    running: isFloodRunning,
+    part: floodPart,
+    hint: when(showsFloodHint, "flood"),
+    stands: false,
+  },
+  // Won when no puffball is left.
+  puffballs: {
+    running: arePuffballsComing,
+    part: puffPart,
+    hint: when(showsPuffHint, "puffballs"),
+    stands: false,
+  },
+  // Won when all saved eggs are open. The leaves with the eggs do not move.
+  eggThieves: {
+    running: areEggsInDanger,
+    part: thiefPart,
+    hint: when(showsEggHint, "eggs"),
+    stands: true,
+  },
+  // Won when all beetles are gone and no more come. The balls roll on the ground.
+  rollers: {
+    running: areRollersComing,
+    part: rollPart,
+    hint: (state) => (showsStrikeHint(state) ? "strike" : showsRollHint(state) ? "rollers" : null),
+    stands: true,
+  },
+  // Won at the finish. The table goes exactly as far as the things on it.
+  bottles: {
+    running: isBottleRunOn,
+    part: bottlePart,
+    hint: when(showsBottleHint, "bottles"),
+    stands: true,
+  },
+  // Won when the broken swatter lay there for a moment. The food lies on the blanket.
+  swatter: {
+    running: isSwatterComing,
+    part: swatterPart,
+    hint: when(showsSwatterHint, "swatter"),
+    stands: true,
+  },
+  // Won when the fresh muffins gave their pollen. The muffins lie on the cloth.
+  popcorn: {
+    running: isPopcornPopping,
+    part: popcornPart,
+    hint: (state) => (showsChainHint(state) ? "chain" : showsPopcornHint(state) ? "popcorn" : null),
+    stands: true,
+  },
+};
+
+/** The hazard of the wave now, or null in a level with waves, a lesson or a boss fight. */
+export function hazardOf({ wave }: Pick<GameState, "wave">): HazardSim | null {
+  const group = HAZARD_GROUPS.find((name) => wave[name] !== undefined);
+  return group === undefined ? null : HAZARD_SIMS[group];
+}

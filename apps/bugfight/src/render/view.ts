@@ -1,3 +1,4 @@
+import { hazardOf } from "../sim/hazards.ts";
 import type { SevenColor } from "../content/seven-colors.ts";
 import { supportsWebGL2 } from "@pocket-apps/core/webgl";
 import { Group, type Object3D } from "three";
@@ -460,10 +461,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
           // The leaves with the eggs of the ladybugs do not move, the balls of the ball rollers roll on the ground, and
           // the food and the muffins of the picnic lie on its blanket: the ground stands still there. In the bottle run,
           // the table goes exactly as far as the things on it (below).
-          const { eggThieves, rollers: rolling, bottles: run } = state.wave;
-          const { swatter: swats, popcorn: pops } = state.wave;
-          const stands =
-            here || [eggThieves, rolling, run, swats, pops].some((group) => group !== undefined);
+          const stands = here || hazardOf(state)?.stands === true;
           pace = paceToward(pace, stands ? 0 : 1, moment.seconds);
         }
         arrived = arriving ? ahead : null;
