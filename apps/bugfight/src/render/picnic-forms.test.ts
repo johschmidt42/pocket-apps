@@ -1,0 +1,113 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PICNIC_FORMS } from "../content/scenes.ts";
+import { paintCombFloor, paintOpenCell, paintQueenCap } from "./comb-floor-painter.ts";
+import { createCombFloorView } from "./comb-floor-view.ts";
+import { cosmeticRandom } from "./cosmetic-random.ts";
+import { looksGolden, looksPink, type Tone } from "./paint-shapes.ts";
+import { paintPaperHex } from "./paper-hex-painter.ts";
+import { PICNIC_ARTS } from "./picnic-forms.ts";
+
+/** The colors that the painters used: their strings with `hsl(…)`. */
+const colors = new Set<string>();
+
+/** A fake 2D canvas (jsdom has none): its methods do nothing, and it collects the colors. */
+function fakeContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+  const gradient = {
+    addColorStop: (_: number, color: string) => {
+      colors.add(color);
+    },
+  };
+  const nothing = () => undefined;
+  const context: Record<string, unknown> = { canvas };
+  for (const name of [
+    ...[
+      "save",
+      "restore",
+      "translate",
+      "rotate",
+      "scale",
+      "setTransform",
+      "beginPath",
+      "closePath",
+    ],
+    ...["moveTo", "lineTo", "quadraticCurveTo", "bezierCurveTo", "arc", "ellipse", "rect", "clip"],
+    ...["fill", "stroke", "fillRect", "clearRect", "drawImage"],
+  ]) {
+    context[name] = nothing;
+  }
+  context.createLinearGradient = () => gradient;
+  context.createRadialGradient = () => gradient;
+  for (const name of ["fillStyle", "strokeStyle"]) {
+    Object.defineProperty(context, name, {
+      set: (color: unknown) => {
+        if (typeof color === "string") colors.add(color);
+      },
+    });
+  }
+  return context as never;
+}
+
+/** The hue, the saturation, the lightness and the opacity of a color that `hsl()` made. */
+function toneOf(color: string): Tone & { alpha: number } {
+  const [hue, saturation, lightness, alpha] = (color.match(/-?[\d.]+/g) ?? []).map(Number);
+  return {
+    hue: hue ?? 0,
+    saturation: saturation ?? 0,
+    lightness: lightness ?? 0,
+    alpha: alpha ?? 1,
+  };
+}
+
+/** The colors that a player can see as a color of their own: not the faint ones of lights and shades. */
+function clearColors(): Tone[] {
+  return [...colors].map(toneOf).filter(({ alpha }) => alpha >= 0.5);
+}
+
+beforeEach(() => {
+  colors.clear();
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (
+    this: HTMLCanvasElement,
+  ) {
+    return fakeContext(this);
+  } as never);
+});
+
+const pinkOrGolden = () => clearColors().filter((tone) => looksPink(tone) || looksGolden(tone));
+
+describe("the forms of the picnic", () => {
+  it.each(PICNIC_FORMS)("paints the form %s: nothing in it is pink or golden", (form) => {
+    const art = PICNIC_ARTS[form];
+    const random = cosmeticRandom(7);
+    const layers = [art.ground.paint, art.plants.paint, art.near, art.blur].map((paint) =>
+      paint(random),
+    );
+    for (const { tile } of layers) expect(tile).toBeGreaterThan(900);
+    expect(colors.size).toBeGreaterThan(10);
+    expect(pinkOrGolden()).toEqual([]);
+    art.workers?.();
+    art.fliers?.();
+  });
+});
+
+describe("the hall of combs", () => {
+  it("is gray and brown paper: nothing is pink or golden", () => {
+    const context = fakeContext(document.createElement("canvas"));
+    for (const paint of [paintCombFloor, paintQueenCap, paintOpenCell]) paint(context);
+    for (const wear of [0, 1, 2] as const) paintPaperHex(wear);
+    expect(colors.size).toBeGreaterThan(50);
+    expect(pinkOrGolden()).toEqual([]);
+  });
+
+  it("comes with the ground, and it is painted one time, only if the game needs it", () => {
+    const view = createCombFloorView();
+    view.update(false, 0);
+    expect(view.object.visible).toBe(false);
+    expect(view.object.children).toHaveLength(0);
+    view.update(true, 600);
+    expect(view.object.visible).toBe(true);
+    expect(view.object.position.y).toBe(600);
+    view.update(true, 0);
+    expect(view.object.children).toHaveLength(1);
+    view.dispose();
+  });
+});

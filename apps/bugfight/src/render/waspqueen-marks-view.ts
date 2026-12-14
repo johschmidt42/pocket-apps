@@ -169,9 +169,9 @@ const SCRAPS = 46;
 /** The cap flies off in this time. */
 const CAP_SECONDS = 0.7;
 
-function shaderMaterial<U extends Record<string, { value: unknown }>>(
+function shaderMaterial(
   fragmentShader: string,
-  uniforms: U,
+  uniforms: Record<string, { value: unknown }>,
   additive = false,
 ) {
   return new ShaderMaterial({

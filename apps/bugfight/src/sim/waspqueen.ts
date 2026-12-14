@@ -18,7 +18,7 @@ import {
   roar,
 } from "./boss.ts";
 import { bulge, moveCells, newDance } from "./comb-cells.ts";
-import { clamp, smooth } from "./curves.ts";
+import { clamp } from "./curves.ts";
 import {
   aimAt,
   setState,
@@ -392,12 +392,10 @@ function canDo(state: GameState, next: WaspAttack): boolean {
 /** Her next attack in the order of her phase. */
 function nextAttack(state: GameState, boss: WaspQueen): WaspAttack {
   const { attacks } = phaseOf(boss);
-  for (let tried = 0; tried < attacks.length; tried++) {
-    const next = attacks[boss.attacks % attacks.length];
-    boss.attacks += 1;
-    if (next !== undefined && canDo(state, next)) return next;
-  }
-  return "combo";
+  const order = attacks.map((_, index) => attacks[(boss.attacks + index) % attacks.length]);
+  const index = order.findIndex((next) => next !== undefined && canDo(state, next));
+  boss.attacks += index + 1;
+  return order[index] ?? "combo";
 }
 
 /** She starts her next attack. */
@@ -481,7 +479,8 @@ function build(state: GameState, boss: WaspQueen, events: SimEvent[]): boolean {
   boss.x = boss.toX + boss.buildSide * 2 * reach * part;
   while (boss.fired < WALL_LENGTH) {
     const index = boss.buildSide === 1 ? boss.fired : WALL_LENGTH - 1 - boss.fired;
-    if ((wallX(index) - boss.x) * boss.buildSide > 0) break;
+    // At the end of her way she lays the rest: the wall is closed up to the edge of the field.
+    if (part < 1 && (wallX(index) - boss.x) * boss.buildSide > 0) break;
     // All hexagons of the wall sink together.
     const left = buildSeconds * (1 - part) + PAPER_WALL.holdSeconds;
     layPaper(state, index, left, events);
@@ -669,11 +668,6 @@ export function guardDied(state: GameState, id: number): void {
   const boss = state.enemies.find((enemy): enemy is WaspQueen => enemy.kind === "waspqueen");
   if (boss === undefined || (boss.state !== "hovering" && boss.state !== "commanding")) return;
   loseBreath(boss, BOSS.breath.shockSeconds);
-}
-
-/** How far she is out of her cell: 0 in it, 1 in the air. For the view. */
-export function climbed(boss: WaspQueen): number {
-  return isUnderCap(boss) ? 0 : smooth(boss.up);
 }
 
 /** Her death: a shower of pollen. */

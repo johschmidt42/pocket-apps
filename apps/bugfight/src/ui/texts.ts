@@ -962,7 +962,7 @@ const ENGLISH = {
     stagbranch:
       "A piece of oak bark that the stag beetle throws at you. It turns and catches your shots. A few stones break it.",
     waspqueen:
-      "The boss of the paper nest, and a fencer. Her sting is her rapier. A lane shows each lunge: fly out of it. She fences in combos, with a feint between the lunges. After a full combo she is out of breath: now hit her. Do not shoot while she holds her parry: your shots come back as stings. The cells of the floor bulge before they burst. She builds walls of paper: shoot a hole into them, or fly through the gap. Her guard flies in a ring, then in a phalanx. In the last phase her nest falls apart.",
+      "The boss of the paper nest, and a fencer. Her sting is her rapier. A lane shows each lunge: fly out of it. She fences in combos, with a feint between the lunges. After a full combo she is out of breath: now hit her. Do not shoot while she holds her parry: your shots come back as stings. The cells of the floor bulge before they burst. She builds walls of paper: shoot a hole into them and fly through. Her own lunges tear them too. Her guard flies in a ring, then in a phalanx. In the last phase her nest falls apart.",
     waspguard:
       "A young wasp of the guard of the wasp queen, with a paper helmet and its sting as a lance. The guard flies around her in a ring and catches your shots, or it stands in a row: a lane shows each thrust. Shoot it, and the ring has a gap.",
     paperwall:
@@ -2363,7 +2363,7 @@ const GERMAN: Texts = {
     stagbranch:
       "Ein Stück Eichenrinde, das der Hirschkäfer nach dir wirft. Es dreht sich und fängt deine Schüsse ab. Ein paar Kerne zerbrechen es.",
     waspqueen:
-      "Der Boss des Papiernests, und eine Fechterin. Ihr Stachel ist ihr Degen. Eine Bahn zeigt jeden Ausfall: Flieg hinaus. Sie ficht in Serien, mit einer Finte zwischen den Ausfällen. Nach einer vollen Serie ist sie außer Atem: Jetzt triff sie. Schieß nicht, während sie ihre Parade hält: Deine Schüsse kommen als Stacheln zurück. Die Zellen des Bodens wölben sich, bevor sie platzen. Sie baut Wände aus Papier: Schieß ein Loch hinein oder flieg durch die Lücke. Ihre Garde fliegt im Ring, dann in einer Phalanx. In der letzten Phase fällt ihr Nest auseinander.",
+      "Der Boss des Papiernests, und eine Fechterin. Ihr Stachel ist ihr Degen. Eine Bahn zeigt jeden Ausfall: Flieg hinaus. Sie ficht in Serien, mit einer Finte zwischen den Ausfällen. Nach einer vollen Serie ist sie außer Atem: Jetzt triff sie. Schieß nicht, während sie ihre Parade hält: Deine Schüsse kommen als Stacheln zurück. Die Zellen des Bodens wölben sich, bevor sie platzen. Sie baut Wände aus Papier: Schieß ein Loch hinein und flieg hindurch. Auch ihre eigenen Ausfälle zerreißen sie. Ihre Garde fliegt im Ring, dann in einer Phalanx. In der letzten Phase fällt ihr Nest auseinander.",
     waspguard:
       "Eine junge Wespe aus der Garde der Wespenkönigin, mit einem Helm aus Papier und ihrem Stachel als Lanze. Die Garde fliegt im Ring um sie und fängt deine Schüsse ab, oder sie steht in einer Reihe: Eine Bahn zeigt jeden Stoß. Schieß sie ab, dann hat der Ring eine Lücke.",
     paperwall:

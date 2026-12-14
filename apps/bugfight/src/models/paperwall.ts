@@ -38,7 +38,8 @@ function motionPose({ motion, motionTime }: FigureInput): Pose {
       };
     }
     case "death":
-      return { body: { grow: 1 + motionTime } };
+      // It is gone at once: its scraps fly.
+      return { body: { grow: motionTime < 0.08 ? 1 + 2 * motionTime : 0 } };
     default:
       return {};
   }
@@ -65,7 +66,7 @@ export const paperWall: Figure = {
     { name: "idle", label: "Sinken", seconds: null },
     { name: "unfold", label: "Entfalten", seconds: 0.45 },
     { name: "hit", label: "Treffer", seconds: HIT_SECONDS },
-    { name: "death", label: "Zerreißen", seconds: 0.12 },
+    { name: "death", label: "Zerreißen", seconds: 0.5 },
   ],
   pose,
 };

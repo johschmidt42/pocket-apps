@@ -79,7 +79,7 @@ export type WaspPhase = {
 export const WASP_QUEEN = {
   /** The circle covers her breast, her waist and the front of her back part. With the sting she is about 330 units long. */
   radius: 60,
-  hitPoints: 6100,
+  hitPoints: 5600,
   entrySeconds: ARRIVAL.seconds,
   /**
    * Her big capped cell comes with the ground and bulges. Then she cuts its cap open in a clean circle, climbs out and
@@ -99,7 +99,7 @@ export const WASP_QUEEN = {
   /** Her mouth is this far under her middle. The rings of her cry come out of it. */
   mouthY: -62,
   /** The part of the damage that she takes in her weak moment (out of breath), and else. */
-  openDamage: 1.6,
+  openDamage: 1.8,
   closedDamage: 0.62,
   /** Her back part behind her middle hurts Seven too. In a lunge, the sting in front of her does. */
   parts: { tail: 74, tailRadius: 34, sting: 118, stingRadius: 26 },

@@ -252,7 +252,7 @@ export const waspGuard: Figure = {
     { name: "aim", label: "En garde", seconds: WASP_GUARD.aimSeconds },
     { name: "thrust", label: "Stoß", seconds: null },
     { name: "hit", label: "Treffer", seconds: HIT_SECONDS },
-    { name: "death", label: "Tod", seconds: 0.35 },
+    { name: "death", label: "Tod", seconds: 0.5 },
   ],
   pose,
 };
