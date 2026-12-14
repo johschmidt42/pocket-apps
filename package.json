@@ -9,7 +9,10 @@
   "scripts": {
     "build": "pnpm --recursive --filter \"./apps/*\" --filter ./launcher build && node scripts/build-release.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p e2e/tsconfig.json && pnpm --recursive typecheck",
-    "lint": "NODE_OPTIONS=--max-old-space-size=8192 eslint .",
+    "lint": "export NODE_OPTIONS=--max-old-space-size=8192 && pnpm lint:bugfight && pnpm lint:apps && pnpm lint:rest",
+    "lint:bugfight": "eslint apps/bugfight",
+    "lint:apps": "eslint apps --ignore-pattern 'apps/bugfight/**'",
+    "lint:rest": "eslint . --ignore-pattern 'apps/**'",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",

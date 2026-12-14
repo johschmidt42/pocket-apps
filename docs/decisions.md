@@ -3,6 +3,13 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-14: ESLint in three parts
+
+- **Context:** With chapter 5 of `bugfight`, `pnpm lint` stopped with "heap out of memory" again, at the limit of 8 GB (see "More memory for ESLint", 2026-11-17). The type-aware rules keep the TypeScript programs of all apps in memory until ESLint ends. `bugfight` has about 1300 files and is much larger than each other app.
+- **Decision:** The script `lint` in `package.json` runs ESLint three times, one after the other: for `apps/bugfight`, for all other apps, and for the rest of the repository. Each run frees its memory at its end. The rules and the checked files do not change. Each part passed in a test with a limit of 5 GB. The limit stays at 8 GB. All parts together need about 80 seconds, as the single run before.
+- **Rejected:** A higher limit only. The memory grows with each app, and the GitHub runners have 16 GB. The option `--concurrency` of ESLint: each thread loads the programs again.
+- **Limit:** When the part "all other apps" gets too large, split it into two parts.
+
 ## 2026-12-14: The unit tests run in three parts in the CI
 
 - **Context:** `CI - Test` hit its limit of 10 minutes two times on 2026-12-14. One runner has few cores and is about ten times slower than the computer of the project owner. The tests of `bugfight` grow with each chapter of the game.
