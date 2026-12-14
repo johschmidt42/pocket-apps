@@ -200,35 +200,27 @@ function enterArena(state: GameState, boss: Caddis, group: CaddisGroup, events: 
   const { floorY } = BOSS.entrance;
   const times = entranceTimes(state, BOSS.entrance, BOSS.entrySeconds);
   const seconds = boss.stateTicks * TICK_SECONDS;
-  switch (boss.state) {
-    case "entering": {
-      const left = times.arrival > 0 ? arrivalLeft(seconds) : 0;
-      setHouse(boss, { x: 0, y: floorY + left });
-      const { headSeconds, pieceSeconds } = BOSS.work;
-      const at = seconds - times.arrival;
-      if (at >= headSeconds && boss.out === 0)
-        events.push({ type: "caddis-peek", x: boss.x, y: boss.y });
-      if (at >= headSeconds) pushHead(boss, 1, 2.6);
-      if (at >= pieceSeconds) fitLast(boss, events);
-      if (at < times.unaware) return;
-      fitLast(boss, events);
-      setState(boss, "noticing");
-      return;
-    }
-    case "noticing":
-      pushHead(boss, 1, 3);
-      if (seconds >= times.notice) setState(boss, "rising");
-      return;
-    case "rising": {
-      // It pulls its head in with a jerk, then it pushes it out again.
-      const part = Math.min(seconds / times.rise, 1);
-      pushHead(boss, part < 0.45 ? 0 : 1, 6);
-      setHouse(boss, { x: 0, y: floorY + (group.top - floorY) * smooth(part) });
-      if (part >= 1) roar(boss, events);
-      return;
-    }
-    default:
-      return;
+  if (boss.state === "entering") {
+    const left = times.arrival > 0 ? arrivalLeft(seconds) : 0;
+    setHouse(boss, { x: 0, y: floorY + left });
+    const { headSeconds, pieceSeconds } = BOSS.work;
+    const at = seconds - times.arrival;
+    if (at >= headSeconds && boss.out === 0)
+      events.push({ type: "caddis-peek", x: boss.x, y: boss.y });
+    if (at >= headSeconds) pushHead(boss, 1, 2.6);
+    if (at >= pieceSeconds) fitLast(boss, events);
+    if (at < times.unaware) return;
+    fitLast(boss, events);
+    setState(boss, "noticing");
+  } else if (boss.state === "noticing") {
+    pushHead(boss, 1, 3);
+    if (seconds >= times.notice) setState(boss, "rising");
+  } else if (boss.state === "rising") {
+    // It pulls its head in with a jerk, then it pushes it out again.
+    const part = Math.min(seconds / times.rise, 1);
+    pushHead(boss, part < 0.45 ? 0 : 1, 6);
+    setHouse(boss, { x: 0, y: floorY + (group.top - floorY) * smooth(part) });
+    if (part >= 1) roar(boss, events);
   }
 }
 
@@ -416,7 +408,13 @@ function windSeconds(boss: Caddis): number {
       return marble;
     case "sticks":
       return sticks;
-    default:
+    case "skip":
+    case "net":
+    case "gravel":
+    case "dart":
+    case "top":
+    case "log":
+    case null:
       return skip;
   }
 }
@@ -460,7 +458,13 @@ function wind(state: GameState, boss: Caddis, group: CaddisGroup, events: SimEve
       boss.holds = null;
       setState(boss, "laying");
       return;
-    default:
+    case "skip":
+    case "net":
+    case "gravel":
+    case "dart":
+    case "top":
+    case "log":
+    case null:
       break;
   }
   boss.hat = null;
@@ -966,7 +970,7 @@ export function hurtCaddis(
 /** At a new phase, its things and its nets are gone (`startAttacks` of its kind). */
 export function clearWater(state: GameState, events: SimEvent[]): void {
   const boss = caddisOf(state);
-  if (boss === undefined || boss.state !== "raging" || boss.stateTicks !== 0) return;
+  if (boss?.state !== "raging" || boss.stateTicks !== 0) return;
   sinkThings(state, events);
   cutNets(state);
   state.drops = [];

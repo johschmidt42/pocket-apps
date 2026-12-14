@@ -30,6 +30,7 @@ import type { PopcornGroup } from "./popcorn.ts";
 import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
 import { HARVESTMAN, type HarvestmanFootGroup, type HarvestmanGroup } from "./harvestman.ts";
+import { DRAGONFLY, type DragonflyGroup } from "./dragonfly.ts";
 import { FLYLORD, type CourtierGroup, type FlylordGroup, type PupaGroup } from "./flylord.ts";
 import {
   CADDIS,
@@ -178,6 +179,8 @@ export type Wave = {
   caddisParts?: CaddisPartGroup;
   caddisThings?: CaddisThingGroup;
   caddisNets?: CaddisNetGroup;
+  /** The Emperor Dragonfly: a mini boss of chapter 4 (see `content/dragonfly.ts`). */
+  dragonfly?: DragonflyGroup;
   /** The wasp queen: the boss of chapter 3 (see `content/waspqueen.ts`), her walls of paper and her guard. */
   waspQueen?: WaspQueenGroup;
   paperWalls?: PaperWallGroup;
@@ -290,6 +293,7 @@ export const GROUP_OF = {
   caddisthing: "caddisThings",
   caddisnet: "caddisNets",
   waspqueen: "waspQueen",
+  dragonfly: "dragonfly",
   paperwall: "paperWalls",
   waspguard: "waspGuards",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
@@ -743,6 +747,7 @@ export const BOSS_CHOICES = [
   "flylord",
   "waspqueen",
   "caddis",
+  "dragonfly",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -771,6 +776,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   flylord: ["flylord"],
   waspqueen: ["waspqueen"],
   caddis: ["caddis"],
+  dragonfly: ["dragonfly"],
 };
 
 /** The wave of each boss fight. */
@@ -810,6 +816,7 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     caddisThings: { count: 0 },
     caddisNets: { count: 0 },
   },
+  dragonfly: { dragonfly: { top: 205 } },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -827,4 +834,5 @@ export const BOSS_INFO: {
   flylord: FLYLORD,
   waspqueen: WASP_QUEEN,
   caddis: CADDIS,
+  dragonfly: DRAGONFLY,
 };

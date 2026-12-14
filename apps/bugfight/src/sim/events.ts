@@ -268,6 +268,44 @@ export type SimEvent =
   | { type: "caddis-plonk"; x: number; y: number }
   /** It spins off as a top. */
   | { type: "caddis-whirl"; x: number; y: number }
+  /** The larva of the Emperor Dragonfly dives. */
+  | { type: "dragonfly-dive"; x: number; y: number }
+  /** A bubble comes up over it. */
+  | { type: "dragonfly-bubble"; x: number; y: number }
+  /** The water boils: it will burst out here. */
+  | { type: "dragonfly-boil"; x: number; y: number }
+  /** It bursts out of the water here. */
+  | { type: "dragonfly-surge"; x: number; y: number }
+  /** Its mask shoots out. */
+  | { type: "dragonfly-mask"; x: number; y: number }
+  /** The hooks at the end of its arm snap here. */
+  | { type: "dragonfly-clack"; x: number; y: number }
+  /** A jet of water shoots out of its tail. */
+  | { type: "dragonfly-jet"; x: number; y: number }
+  /** Its skin cracks on the lily pad: the hatching starts. */
+  | { type: "dragonfly-crack"; x: number; y: number }
+  /** The dragonfly comes out of its skin. */
+  | { type: "dragonfly-hatch"; x: number; y: number }
+  /** Its wings unfold and shine. */
+  | { type: "dragonfly-unfold"; x: number; y: number }
+  /** The mark of its hunt closes here. */
+  | { type: "dragonfly-lock"; x: number; y: number }
+  /** It shoots through the closed mark. */
+  | { type: "dragonfly-strike"; x: number; y: number }
+  /** It darts to a new place. */
+  | { type: "dragonfly-dart"; x: number; y: number }
+  /** It sits down on a lily pad to cool down. */
+  | { type: "dragonfly-perch"; x: number; y: number }
+  /** It throws a fan of drops while it flies backwards. */
+  | { type: "dragonfly-fan"; x: number; y: number }
+  /** It starts to beat its wings for the wind. */
+  | { type: "dragonfly-wind"; x: number; y: number }
+  /** One hard beat of its wings in the wind. */
+  | { type: "dragonfly-beat"; x: number; y: number }
+  /** Its empty skin catches a drop. */
+  | { type: "dragonfly-skin-hit"; x: number; y: number }
+  /** Its empty skin tears. */
+  | { type: "dragonfly-skin-torn"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */

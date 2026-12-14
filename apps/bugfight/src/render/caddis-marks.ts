@@ -1,3 +1,4 @@
+import { isOneOf } from "@pocket-apps/core/one-of";
 import { CADDIS, CADDIS_THING } from "../content/caddis.ts";
 import { houseOf } from "../sim/caddis-house.ts";
 import { loopPlace } from "../sim/caddis-things.ts";
@@ -91,10 +92,19 @@ function windMarks(state: GameState, boss: Caddis, time: number): Sprite[] {
     }
     case "marble":
       return dotsAlong([hand, ...boss.path], alpha, time * 300);
-    default:
+    case "sticks":
+    case "net":
+    case "gravel":
+    case "dart":
+    case "top":
+    case "log":
+    case null:
       return [];
   }
 }
+
+/** The states of its roll. */
+const LOG_STATES = ["tucking", "rolling", "knocking"] as const;
 
 /** The lane of its roll, and the next ways of it. */
 function laneMarks(boss: Caddis, time: number): Sprite[] {
@@ -176,23 +186,19 @@ export function caddisMarks(state: GameState, boss: Caddis): Sprite[] {
   const marks = state.enemies.flatMap((enemy) =>
     enemy.kind === "caddisthing" ? thingMarks(enemy, boss, time) : [],
   );
-  switch (boss.state) {
-    case "winding":
-      return [...windMarks(state, boss, time), ...marks];
-    case "tucking":
-    case "rolling":
-    case "knocking":
-      return [...laneMarks(boss, time), ...marks];
-    case "coiling":
-    case "darting": {
-      const run = boss.state === "coiling" ? time * 340 : 0;
-      return [...dotsAlong([boss, ...boss.path.slice(boss.leg)], 0.9, run, 9), ...marks];
-    }
-    case "backing":
-      return [...gravelMarks(state, boss, time), ...marks];
-    case "shelling":
-      return [ring(boss, 130, Math.min(boss.stateTicks / 90, 1), time * 2), ...marks];
-    default:
-      return marks;
+  return [...attackMarks(state, boss, time), ...marks];
+}
+
+/** The marks of the attack that it starts or does now. */
+function attackMarks(state: GameState, boss: Caddis, time: number): Sprite[] {
+  if (boss.state === "winding") return windMarks(state, boss, time);
+  if (isOneOf(LOG_STATES, boss.state)) return laneMarks(boss, time);
+  if (boss.state === "coiling" || boss.state === "darting") {
+    const run = boss.state === "coiling" ? time * 340 : 0;
+    return dotsAlong([boss, ...boss.path.slice(boss.leg)], 0.9, run, 9);
   }
+  if (boss.state === "backing") return gravelMarks(state, boss, time);
+  if (boss.state === "shelling")
+    return [ring(boss, 130, Math.min(boss.stateTicks / 90, 1), time * 2)];
+  return [];
 }

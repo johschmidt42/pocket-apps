@@ -24,7 +24,14 @@ import { smooth } from "../sim/curves.ts";
 import { ticksOf, type Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS } from "../sim/field.ts";
-import type { Caddis, CaddisNet, CaddisPart, CaddisThing, GameState } from "../sim/state.ts";
+import type {
+  Caddis,
+  CaddisLook,
+  CaddisNet,
+  CaddisPart,
+  CaddisThing,
+  GameState,
+} from "../sim/state.ts";
 import { between } from "./between.ts";
 import { caddisMarks } from "./caddis-marks.ts";
 import {
@@ -401,16 +408,14 @@ export function createCaddisView(): CaddisView {
     const grow = Math.min(0.4 + part * 2, 1);
     const big = boss.holds === "button" || boss.holds === "cap";
     const { stone, marble, stick, button, cap } = CADDIS_THING;
-    const radius = {
+    const radius: Partial<Record<CaddisLook, number>> = {
       slate: stone.radius * 1.12,
       marble: marble.radius,
       stick: stick.radius * 1.4,
       button: button.radius,
       cap: cap.radius,
     };
-    const size =
-      ((boss.holds in radius ? radius[boss.holds as keyof typeof radius] : stone.radius) * grow) /
-      FILLS;
+    const size = ((radius[boss.holds] ?? stone.radius) * grow) / FILLS;
     const sprite = { ...at, wide: size, high: size, turn: shake * 0.02, glow: 0.4 + 0.6 * part };
     if (big)
       sheets.top.add({ ...sprite, frame: bigFrameOf(boss.holds === "cap" ? "cap" : "button") });

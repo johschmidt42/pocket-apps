@@ -403,6 +403,24 @@ import {
   isFlylordUntouchable,
   moveFlylord,
 } from "./flylord.ts";
+import {
+  addDragonfly,
+  botIgnoresDragonfly,
+  dragonflyDied,
+  dragonflyKeep,
+  hurtDragonfly,
+  moveDragonfly,
+} from "./dragonfly.ts";
+import {
+  dragonflyDamage,
+  dragonflyParts,
+  dragonflyReach,
+  dragonflyTarget,
+  dragonflyTargets,
+  dragonflyUnder,
+  isDragonflyHarmless,
+} from "./dragonfly-body.ts";
+import { isShielded } from "./boss.ts";
 import { addCourtiers, courtierLine, courtiersLeave, moveCourtier } from "./courtiers.ts";
 import { addPupae, movePupa, pupaeHatch } from "./pupae.ts";
 import {
@@ -590,6 +608,11 @@ export type EnemyKindSim<K extends EnemyKindName> = {
   bodyRadius: ((enemy: EnemyOf<K>) => number) | null;
   /** The radius in which a weapon or a burst hits the enemy. `null`: the radius of its body. */
   targetRadius: ((enemy: EnemyOf<K>) => number) | null;
+  /**
+   * More parts of its body where a stone, a puff or a rocket hits the enemy, besides the circle of `targetRadius`: for
+   * example the long arm of the dragonfly larva. `null`: none.
+   */
+  moreTargets: ((enemy: EnemyOf<K>) => Circle[]) | null;
   /** The damage of a hit of a weapon on the enemy. `null`: the full damage. */
   damage: ((enemy: EnemyOf<K>, by: HitBy, damage: number) => number) | null;
   /** True while a cover takes the force of a stone: the stone makes sparks. */
@@ -636,6 +659,7 @@ const PLAIN = {
   moreBodies: null,
   bodyRadius: null,
   targetRadius: null,
+  moreTargets: null,
   damage: null,
   sparks: null,
   stingSpots: null,
@@ -1559,6 +1583,30 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     lootless: true,
     botIgnores: botIgnoresFlylord,
     botKeep: flylordKeep,
+    botWeapon: () => "own",
+  },
+  // The first mini boss of chapter 4 (see `dragonfly.ts`). It changes its body: first the larva in the water, then the
+  // dragonfly. Nothing hurts it in its entrance and its cries. Its arm and its long abdomen are targets too.
+  dragonfly: {
+    ...PLAIN,
+    add: addDragonfly,
+    move: moveDragonfly,
+    damage: (boss, _by, damage) => dragonflyDamage(boss, damage),
+    under: dragonflyUnder,
+    gasProof: isShielded,
+    silkProof: isShielded,
+    harmless: isDragonflyHarmless,
+    bodyRadius: dragonflyReach,
+    targetRadius: dragonflyTarget,
+    moreBodies: dragonflyParts,
+    moreTargets: dragonflyTargets,
+    onHurt: (state, boss, before, events) => {
+      hurtDragonfly(state, boss, before, events);
+    },
+    onDeath: dragonflyDied,
+    lootless: true,
+    botIgnores: botIgnoresDragonfly,
+    botKeep: dragonflyKeep,
     botWeapon: () => "own",
   },
   // His courtiers (see `courtiers.ts`): they catch shots while he eats. They drop nothing.

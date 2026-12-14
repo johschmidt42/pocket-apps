@@ -752,6 +752,45 @@ Chapter 3 of the campaign is at the picnic. Each level shows its own part of it,
 - **The basket** (the stand "basket" in `SHOP_STANDS`, the kind "basket" of `mound-painter.ts`, `src/render/basket-stand-painter.ts`) is the place of the workshops of this chapter. It is a picnic basket of wicker on a checked napkin, as high and as large as the stump. The entrance is an open hatch in its lid, with the cloth of the lining around it, a ladder and a warm light. A corkscrew, the lid of a jam jar with screws, two cubes of sugar and a lantern lie on the lid. The mechanic of the first workshop stands there. A turned over teacup was the other idea. From above, a cup is only a ring in a ring: the basket shows better what it is.
 - **The cost.** The sheets have the same sizes as in the forest: 1024 x 2048 pixels for the floor, 2048 x 4096 for the things, 512 x 1024 and 256 x 512 for the two near layers. Thus each form needs the same memory. A form paints in 225 to 410 ms, once at the start of its level (jars 245, grill 235, melon 225, cake 275, blanket 320, paper 400, lawn 405; the forms of the forest need 190 to 365 ms, measured in the same run). In the flight, the levels have no frame over 28 ms that the levels of the forest do not have.
 
+### The forms of the pond (built on 2026-12-14)
+
+Chapter 4 of the campaign is at the pond. Each level shows its own part of it, as the levels of the picnic do. The list is `POND_FORMS` in `src/content/scenes.ts`. The pictures are `POND_ARTS` in `src/render/pond-forms.ts`. Each form has its own painter (`pond-<form>-painter.ts`). The free play shows the pond with no form, as before. To see a form: `?scene=pond&form=mist&hide_ui=true`.
+
+**The idea: one day at the water.** The light changes from form to form. The player must know each place in one second. Thus the forms differ in five things: the floor, the things on it, the light, the haze and the way the water moves.
+
+| Form     | Time of the day | What it shows                                                                      | How it moves                                                   |
+| -------- | --------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `mist`   | Early morning   | The shore: wet stones, roots, webs with dew                                        | Banks of mist drift to the side                                |
+| `reeds`  | Forenoon        | A channel: reeds and cattails at both sides, sand with ripples, snail shells       | A net of light on the sand, small fish, reeds in the wind      |
+| `lilies` | Noon            | Large pads, white and pale violet flowers, deep turquoise water                    | A net of light, a large dull carp glides by                    |
+| `storm`  | Thunderstorm    | Steel blue waves, torn leaves, broken cattails, foam                               | Rows of waves, dark squalls, rings of rain, leaves in the wind |
+| `brook`  | After the rain  | A fast brook: amber gravel in the middle, green channels, round stones with foam   | Streaks, leaves, sticks and foam go down the field             |
+| `dusk`   | Evening         | The sky in the water: bands of copper and violet, black reeds, leaves of the lotus | Slow ripples, gnats, fireflies far off                         |
+| `swamp`  | Night           | Black water, carpets of duckweed, dead wood, mushrooms with a cold light           | Night mist, bubbles of gas at the sides                        |
+| `mirror` | Night           | Still black water: a huge pale moon, a ring of black reeds and dead trees          | Stars and clouds drift through the mirror, nothing else moves  |
+
+- **The three arenas.** `lilies` is the arena of the dragonfly: no pad lies in the middle there. `brook` is the arena of the caddisfly: a wide bed of fine gravel, and no stone is nearer to the middle than 300 units (a test checks it). `mirror` is the arena of the giant mosquito.
+- **The moon** (`POND_MOON` in `src/content/scenes.ts`) lies at x 0, y -10 in the field and has a radius of 235. The boss flies through it. Thus the painter and the boss read the same numbers. All layers of `mirror` have one speed (30): else the ring would not stand around the moon when the flight ends. The moon is a dull blue gray, so that shots and figures show on it.
+- **The colors.** Nothing is pink (the enemy shots) and nothing is golden (the pollen); tests check the painted colors and the colors of the films. Copper and violet mix to pink. Thus a band of slate blue lies between them in `dusk`. The hearts of the white flowers are dull ocher.
+- **The dark forms** take their numbers from the night garden. In the picture of the game, the middle of `swamp` has a lightness of 18 to 20 % and a saturation of 15 to 16 %, and its edges have 14 to 15 %. The middle is the lightest part: dark enemies show on it.
+- **The speed of the surface.** The ground under the water goes at 30, all that floats goes at 35. This is the factor of the perspective of the workshop (`MOUND_SCALE`, 1.17). Thus the raft floats together with the pads around it. In `brook`, the stones stand on the ground: both layers go at 30.
+
+**The moving water.** A painted tile that only scrolls looks like a floor, not like water. Thus a scene can have `water` (`SceneWater` in `src/render/scene-art.ts`). Each part is optional, and the other scenes did not change:
+
+- `ground`, `plants`, `near`: a **sway**. Two waves in the shader bend the picture of a layer a little, as moving water or wind does.
+- `films`: a **film** is one small gray pattern on a plane (`water-patterns.ts`, `water-films-view.ts`). It shows the pattern two times, at two sizes and with two ways, and joins them. "least" makes a net of light that dances, "both" makes clouds that change. All films are behind the figures: the mist never hides an enemy or a shot.
+- `marks`: the rings of the rain (21 units) and the bubbles of the swamp (13 units). They are small and faint, because large rings on the water are a warning (`water-view.ts`). The bubbles stay in the outer thirds of the field.
+- `fish` and `drifters`: fish under the water, and leaves, sticks and foam on it. Each kind is one mesh with many copies.
+- The fireflies of `dusk` are sparks with `flight: "wander"`: they light up, go out and stay dark for a while.
+
+**The numbers.** Painting time of all layers at the start of a scene, the middle of three runs, on the computer of the user while other sessions used it: mist 162, reeds 161, lilies 175, storm 115, brook 195, dusk 123, swamp 240 and mirror 184 ms. The forms of the picnic in the same run: jars 182, paper 338 and lawn 342 ms. The first carpet of duckweed took 580 ms: one path had all plants, and a canvas is slow with many shapes in one path. Now a path has 40 plants (190 ms). In a game of 9 seconds with the bot, the mean picture took 4 to 11 ms, as in the garden and at the picnic (4 to 9 ms). Most runs had no picture or one or two pictures over 28 ms, and the garden had up to three. One of six runs of `reeds` had eight (28 to 31 ms), while other programs used the computer. The landing on the raft has the same long pictures as the landing on the basket.
+
+**The raft** (the stand "raft" in `SHOP_STANDS`, the kind "raft" of `mound-painter.ts`, `src/render/raft-stand-painter.ts`) is the place of the workshops of this chapter: nine sticks with their bark, tied to two cross sticks with blades of grass, with a piece of birch bark as the deck.
+
+- **Her workshop** is the empty shell of a pond snail, with the warm light in its opening. Half a mussel with nuts, a coil of grass rope, a paddle (the stick of an ice cream) and the lantern lie on the raft. The mechanic of the first workshop stands there.
+- **It floats.** The other stands are high things on the floor. The raft has the same height for Seven, but no sides down to the floor: its lily pads lie 25 units under its top, with the same perspective. Two dark pictures under the top are the wet lower side of the sticks.
+- **It rocks** (`ROCK` in `mound-view.ts`): at most 1.9 units to the sides, 0.014 in its turn and 0.045 in its lean. The pads go the other way and farther. The mechanic rocks with the raft. It must stay little, because Seven stands still on it.
+
 ### The painted cave (built in version 26.0)
 
 The tenth scene is a cave on the ground, seen from above: a long cave under rocks and roots, where many spiders live. Daylight falls in through gaps in the roof. The user asked for it before the winter: "a location on the ground, a kind of cave, but light comes in from outside", with many spiders. It is the home of the cocoons that come later as a part of the game (a shot cocoon releases spiderlings, see the plan of the campaign). The painter (`src/render/cave-painter.ts`) was written in the main session.
@@ -2276,6 +2315,59 @@ A player who does nothing dies after 54 s. A bot that reacts 0.15 s late loses a
 **Her sounds** and her music ("musicBossWasp") are her own.
 
 **Files.** `content/waspqueen.ts` (numbers), `sim/waspqueen.ts` (moves), `sim/comb-cells.ts` (board), `sim/paper-walls.ts`, `sim/wasp-guard.ts`, `sim/bot-waspqueen.ts`, `models/waspqueen.ts`, `models/waspguard.ts`, `models/paperwall.ts`, `render/comb-floor-painter.ts`, `render/comb-cells-mesh.ts`, `render/waspqueen-marks-view.ts`, `render/waspqueen-effects.ts`, `render/picnic-comb-painter.ts`. To play her: `?boss=waspqueen&scene=picnic&form=comb`.
+
+### The Emperor Dragonfly, the first mini boss of chapter 4 (2026-12-14)
+
+**The animal.** The Emperor Dragonfly (Anax imperator) changes its body in its life. The larva lives in the water. It shoots out a folding mask with two hooks to catch its prey, and it swims with a jet of water out of its tail. Then it climbs out of the water, its skin splits, and the dragonfly comes out. The dragonfly does not chase its prey: it flies to the place where the prey will be. It moves its four wings one by one, so it can stand in the air and fly backwards. In the heat it holds its abdomen straight up to the sun (the "obelisk"). All parts of the fight come from this.
+
+**The idea.** The boss changes its body in the fight: you fight a larva in the water, then the dragonfly that comes out of it. The wasp queen fences along lanes that go through Seven. The dragonfly aims ahead of him: who flies on without a change gets hit. Who changes his direction is safe.
+
+**The figures** (`models/dragonfly-larva.ts`, `models/dragonfly.ts`). The larva is wide, with an armor in olive and brown, spikes at its sides and big eyes. The dragonfly is blue with a green breast, and it has four long clear wings. Both are seen from above. They are one figure: a pose shows one of the two bodies.
+
+**Its arena** has three lily pads. They belong to the boss (`render/lily-pad-painter.ts`), not to the place. The larva pushes them away. The hatching is on the pad in the middle. The dragonfly cools down on one of the three.
+
+**Its entrance.** A shade swims in under the water, and bubbles show its way. The water boils, then the larva breaks the surface and cries out. Nothing hurts Seven or the boss before.
+
+**Its attacks.** No attack comes two times in a row.
+
+| Attack  | Phase | Warning                                                                                                                      | Danger                                                                                                | The way out                                                                                                                          |
+| ------- | ----- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Mask    | 1     | A lane with joints shows for 0.85 s (the next shots 0.5 s). It is fixed for the last 0.3 s.                                  | The arm shoots out, 260 units past Seven. Eight drops splash up where the hooks hit the water.        | Leave the lane. After the last shot, the arm lies on the water for 2.2 s: each shot at it counts, with double damage.                |
+| Jet     | 1     | It turns its tail to Seven for 1 s. Rows of dots show the fan.                                                               | Three fans of nine drops. Each fan is turned by half a gap. Each jet pushes the larva away.           | Fly through a gap.                                                                                                                   |
+| Surge   | 1     | It dives and follows Seven as a shade. Then the water boils in a pink ring for 0.75 s. The ring stays at its place.          | It bursts out in a circle of 138 units, with 13 drops to all sides. Each second surge has two bursts. | Leave the ring, then fly between two drops.                                                                                          |
+| Hunt    | 2, 3  | Seven hexagons (the facets of its eye) run ahead of Seven. They light up one by one and close. Then a lane shows for 0.32 s. | It shoots through the mark, 2 to 4 times in a row. After each flight it flings 5 to 7 drops back.     | Change the direction when the hexagons close. After the last flight it cools down on a pad for 1.9 to 2.2 s and takes double damage. |
+| Retreat | 2, 3  | It darts in front of Seven and glares at him for 0.45 s.                                                                     | It flies backwards and throws 6 or 7 fans.                                                            | Fly through the gaps and go on with the fire.                                                                                        |
+| Wind    | 3     | It flies to the middle and beats its wings. Light strokes and rings show the wind.                                           | Petals fall slowly for 4.2 s. The wind carries them to and fro in curves.                             | Read the curves. The wind never moves Seven.                                                                                         |
+
+**Its phases** (at two thirds and one third of its hit points):
+
+1. The larva: mask, jet, surge. Its armor takes 20 % of the damage.
+2. The hatching and the hunter. It climbs on the pad, a line of light opens on its back, the dragonfly comes out, and its wings unfold. This scene takes 5.2 s. Nothing attacks Seven in it, and each shot does 1.5 times its damage: a reward for fire. No new phase starts in the scene. The empty skin stays. It drifts through the field and catches up to 14 drops: a cover for Seven. A flight of the dragonfly tears it.
+3. The king of the air: longer chains, shorter marks, and the wind. At the start of this phase, one drop (a spot, a shield or a rush) falls for Seven.
+
+**Its death.** It falls, its four wings come off and turn down as maple seeds, and its body sinks with a high splash and rings on the water. There is no fire: the splash takes the place of the blast of the other bosses.
+
+**Rules that came out of the tests.**
+
+- The larva was too easy at first: the bot was never hit. Now its mask shoots up to three times, and its jets come in threes.
+- The white flash of a hit is weaker here. In the hatching, the flash of a weak spot hid the whole scene.
+- The view draws all its marks one time, out of the picture, at the start of the fight (`warmUp()`). three.js does not draw what is out of the picture, so these marks need `frustumCulled = false`. Without it, the game stopped for 82 to 137 ms at the first lane.
+
+**Balance** (the bot, 8 games each, 2026-12-14, fire power 5, 7 spots, chili stones, with the entrance of about 8 s). A boss does not burn and does not stick, so the resin and the chili give the same numbers:
+
+| Barrel | Won    | Time         | Mean  | Spots left |
+| ------ | ------ | ------------ | ----- | ---------- |
+| single | 8 of 8 | 122 to 129 s | 125 s | 3 to 5     |
+| double | 8 of 8 | 79 to 105 s  | 91 s  | 3 to 5     |
+| long   | 8 of 8 | 78 to 103 s  | 88 s  | 3 to 6     |
+
+A player who does nothing dies after 27 s. Most hits on the bot come from the fans of the retreat.
+
+**Its sounds** are stand-ins of other enemies until its own sounds are ready. Its music is a stand-in too.
+
+**A part for other enemies.** `moreTargets` in `sim/enemy-kinds.ts` gives an enemy more places where a shot hits it, besides its middle. The dragonfly uses it for the long arm and for its abdomen.
+
+**Files.** `content/dragonfly.ts` (numbers), `sim/dragonfly.ts` (entrance, phases, hatching, skin), `sim/dragonfly-larva.ts`, `sim/dragonfly-hunt.ts`, `sim/dragonfly-body.ts`, `sim/bot-dragonfly.ts`, `models/dragonfly-larva.ts`, `models/dragonfly.ts`, `render/dragonfly-marks-view.ts`, `render/dragonfly-effects.ts`, `render/lily-pad-painter.ts`. To play it: `?boss=dragonfly&scene=pond&form=lilies`.
 
 ### Later
 

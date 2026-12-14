@@ -4,7 +4,8 @@ import type { DropKind } from "../content/drops.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
 import { bodyOf, STINK, TRAPJAW } from "../content/enemies.ts";
 import { cryLengthOf, mouthOf } from "../sim/boss-bar.ts";
-import { isBoss, isBossKind } from "../sim/boss.ts";
+import { isBoss, isBossKind, type Boss } from "../sim/boss.ts";
+import { isLarva } from "../sim/dragonfly-body.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { PuffSize } from "../content/puffballs.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
@@ -23,6 +24,7 @@ import { createParticles, puffsIn, type Burst, type Particles } from "./particle
 import { SPECIAL_LOOKS } from "./special-looks.ts";
 import { bottleEffects, isBottleEvent } from "./bottle-effects.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
+import { CADDIS_CHIPS, caddisEffects, isCaddisEvent } from "./caddis-effects.ts";
 import { footBursts, harvestmanEffects, isHarvestmanEvent } from "./harvestman-effects.ts";
 import { WATER_DROPS } from "./water-view.ts";
 import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
@@ -33,6 +35,13 @@ import { ambushEffects, isAmbushEvent } from "./ambush-effects.ts";
 import { EGG_SPLAT, flyEffects, GREEN_SPLASH, isFlyEvent } from "./fly-effects.ts";
 import { EGG_CLUSTER } from "../content/flies.ts";
 import { GREENBOTTLE_POP_SECONDS } from "../models/greenbottle.ts";
+import {
+  armHitPlace,
+  dragonflyChips,
+  dragonflyEffects,
+  fallIntoWater,
+  isDragonflyEvent,
+} from "./dragonfly-effects.ts";
 import { creamRain, flylordEffects, flylordSkin, isFlylordEvent } from "./flylord-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
 import { isWaspQueenEvent, PAPER_COLORS, waspQueenEffects } from "./waspqueen-effects.ts";
@@ -714,8 +723,20 @@ const BOSS_CHIPS: Partial<Record<EnemyKindName, Burst>> = {
   stagbeetle: SHELL_CHIPS,
   centipede: SHELL_CHIPS,
   harvestman: SHELL_CHIPS,
+  caddis: {
+    ...BOSS_SKIN,
+    colors: [new Color("#f6ead0"), new Color("#e2c89c"), new Color("#c99d6b")],
+  },
+  caddispart: { ...CADDIS_CHIPS, count: 4, size: 6 },
   waspqueen: WASP_CHIPS,
 };
+
+/** The bits of a hit on a boss: some bosses change their body in the fight. */
+function chipsOf(boss: Boss): Burst {
+  if (boss.kind === "flylord") return flylordSkin(boss.fat);
+  if (boss.kind === "dragonfly") return dragonflyChips(isLarva(boss));
+  return BOSS_CHIPS[boss.kind] ?? BOSS_SKIN;
+}
 
 /** A shot bounces off a boss that nothing can hurt now: short, hard, light sparks. */
 const DEFLECT_SPARKS: Burst = {
@@ -995,10 +1016,14 @@ export function createEffects(seed: number): Effects {
   const advanceDeath = (boss: DyingBoss, seconds: number): boolean => {
     boss.seconds += seconds;
     const part = Math.min(boss.seconds / BOSS_DEATH.blastSeconds, 1);
+    const falls = boss.kind === "dragonfly";
     if (part >= 1) {
-      particles.burst(boss.x, boss.y, BLAST_CORE);
-      particles.burst(boss.x, boss.y, BLAST_RING);
-      particles.burst(boss.x, boss.y, GOLD_RING);
+      if (falls) fallIntoWater(boss.x, boss.y, particles);
+      else {
+        particles.burst(boss.x, boss.y, BLAST_CORE);
+        particles.burst(boss.x, boss.y, BLAST_RING);
+        particles.burst(boss.x, boss.y, GOLD_RING);
+      }
       particles.burst(boss.x, boss.y, BOSS_POLLEN);
       const splinters = lookOf(boss.kind).splinters;
       particles.burst(boss.x, boss.y, { ...splinters, count: splinters.count * 4, fastest: 900 });
@@ -1017,7 +1042,7 @@ export function createEffects(seed: number): Effects {
       const reach = Math.sqrt(random()) * boss.radius;
       const x = boss.x + Math.cos(angle) * reach;
       const y = boss.y + Math.sin(angle) * reach;
-      particles.burst(x, y, BOSS_POP);
+      if (!falls) particles.burst(x, y, BOSS_POP);
       particles.burst(x, y, { ...lookOf(boss.kind).splinters, count: 3 });
       boss.nextPop += 1 / (BOSS_POPS_FIRST + (BOSS_POPS_MOST - BOSS_POPS_FIRST) * part);
     }
@@ -1090,6 +1115,10 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, bottleEffects(event, particles));
           continue;
         }
+        if (isDragonflyEvent(event)) {
+          trauma = Math.max(trauma, dragonflyEffects(event, particles));
+          continue;
+        }
         if (isFlylordEvent(event)) {
           trauma = Math.max(trauma, flylordEffects(event, particles));
           continue;
@@ -1120,6 +1149,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isHarvestmanEvent(event)) {
           trauma = Math.max(trauma, harvestmanEffects(event, particles));
+          continue;
+        }
+        if (isCaddisEvent(event)) {
+          trauma = Math.max(trauma, caddisEffects(event, particles));
           continue;
         }
         switch (event.type) {
@@ -1270,16 +1303,18 @@ export function createEffects(seed: number): Effects {
               const x = enemy.x + (side - 0.5) * 70;
               const y = enemy.y + side * 65;
               // A shot that bounced off: hard light sparks, as on armor. Nothing hurts it now.
+              const at = (enemy.kind === "dragonfly" ? armHitPlace(enemy, player.x) : null) ?? {
+                x,
+                y,
+              };
               if (enemy.blockTicks > 0) particles.burst(x, y, DEFLECT_SPARKS);
               // A hit that hurt it: bits of its green skin. A hit on its weak spot, its head up, gives bright sparks
               // at its head too, and the screen jumps a little.
               if (enemy.hitTicks > 0) {
-                const chips =
-                  enemy.kind === "flylord" ? flylordSkin(enemy.fat) : BOSS_CHIPS[enemy.kind];
-                particles.burst(x, y, chips ?? BOSS_SKIN);
+                particles.burst(at.x, at.y, chipsOf(enemy));
               }
               if (enemy.hitTicks > 0 && enemy.hitWeak) {
-                const mouth = mouthOf(enemy);
+                const mouth = at.x === x && at.y === y ? mouthOf(enemy) : at;
                 const sparks = enemy.kind === "waspqueen" ? FACE_SPARKS : WEAK_SPOT_SPARKS;
                 particles.burst(mouth.x, mouth.y, sparks);
                 trauma += TRAUMA.weakSpot;
