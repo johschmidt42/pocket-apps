@@ -89,6 +89,8 @@ export const BOTTLES = {
     chase: 6,
     finish: 12,
   } satisfies Record<BottleSection, number>,
+  /** One sure drop comes this far before the forest of bottles. */
+  helpBefore: 700,
   /** The wasps of the two troops of the chase. */
   troops: [4, 4],
   /** The hint at the start shows for this time. */

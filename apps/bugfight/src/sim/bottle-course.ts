@@ -127,16 +127,19 @@ function lanes({ random, put, grain }: Draft): number {
   return 3950;
 }
 
+/** The way from one fence of the slalom to the next one: a little more than a second. */
+const GATE_WAY = 590;
+
 /** The slalom: a fence from the left, a fence from the right, and the grains close around their ends. */
 function slalom(draft: Draft): number {
   const { random, put, grain } = draft;
-  const gates = 8;
+  const gates = 7;
   // The line around which the slalom winds is not the middle of the field.
   const axis = from(random, 110, 200);
   for (let gate = 0; gate < gates; gate++) {
     const side = gate % 2 === 0 ? 1 : -1;
-    const way = 100 + gate * 490;
-    const tip = axis + side * from(random, 10, 70);
+    const way = 100 + gate * GATE_WAY;
+    const tip = axis + side * from(random, -25, 35);
     fence(draft, way, tip, -side * WIDE);
     // The grain lies close at the end of the fence: the short way around it is the risky one.
     grain(way, tip + side * 118);
@@ -144,8 +147,8 @@ function slalom(draft: Draft): number {
     put(way + 60, clamp(tip + side * from(random, 400, 470), -WIDE, WIDE), thick(random));
     if (side < 0) put(way - 30, -from(random, 680, 730), thick(random));
   }
-  for (const gate of [2, 5]) grain(100 + gate * 490 + 245, axis);
-  return 100 + gates * 490;
+  for (const gate of [1, 3, 5]) grain(100 + gate * GATE_WAY + GATE_WAY / 2, axis);
+  return 100 + gates * GATE_WAY;
 }
 
 /**
@@ -167,7 +170,7 @@ function gates({ random, put, grain }: Draft): number {
     const sparkling = wall % 2 === 1;
     let placed = false;
     for (let x = -WIDE; x <= WIDE; x += 149) {
-      if (Math.abs(x - gap) < 168) continue;
+      if (Math.abs(x - gap) < 188) continue;
       if (Math.abs(x - glass) < 140) continue;
       // The bottle with the golden foil stands next to the gap, where the player looks.
       const golden: boolean = sparkling && !placed && Math.abs(x - gap) < 320;
@@ -207,7 +210,7 @@ function forest(draft: Draft): number {
       const at = way + from(random, -40, 40);
       // The free way and its margin. The way is at a slant: the things just before and behind count too.
       const far = Math.min(...[-70, 0, 70].map((shift) => Math.abs(x - wayAt(at + shift))));
-      if (far < BOTTLES.radius[thing] + 52) continue;
+      if (far < BOTTLES.radius[thing] + 72) continue;
       put(at, x, thing);
     }
   }

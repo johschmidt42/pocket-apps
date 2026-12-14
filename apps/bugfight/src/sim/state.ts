@@ -2108,6 +2108,8 @@ export type Attacks = {
     nextTroop: number;
     travelled: number;
     speed: number;
+    /** True after the one sure drop on the way came. */
+    helped: boolean;
     stoodTicks: number;
     dashTicks: number;
   };

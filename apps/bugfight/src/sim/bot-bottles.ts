@@ -6,18 +6,28 @@ import { PLAYER_HIT_RADIUS, type GameState } from "./state.ts";
 
 /** The bot flies at this height in the bottle run: the wasps of the chase need room behind him. */
 const HEIGHT = -190;
-/** It keeps this far from each solid circle, on top of his own hit area. */
-const MARGIN = 9;
-/** It looks this far into the future, and looks again after `EVERY` ticks. */
-const AHEAD_SECONDS = 1.15;
-const EVERY = ticksOf(WAY_STEP_SECONDS);
-/** It flies to the side with at most this speed, as a calm player does. */
-const SIDE_SPEED = 620;
+/**
+ * How well a pilot flies: `margin`: it keeps this far from each solid circle, on top of his own hit area. It looks
+ * `aheadSeconds` into the future, and looks again after `everySeconds`. It flies to the side with at most `sideSpeed`.
+ */
+export type PilotSkill = {
+  margin: number;
+  aheadSeconds: number;
+  everySeconds: number;
+  sideSpeed: number;
+};
+/** The bot: a calm and careful player. */
+const BOT_SKILL: PilotSkill = {
+  margin: 9,
+  aheadSeconds: 1.15,
+  everySeconds: WAY_STEP_SECONDS,
+  sideSpeed: 620,
+};
 /** A wasp that buzzes or shoots up: its whole line is closed for this time. */
 const LINE_KEEP = CHASER.radius + 34;
 
 /** All that comes to the bot: the solid circles, and the lines of the wasps. */
-function hurdlesOf(state: GameState): Hurdle[] {
+function hurdlesOf(state: GameState, margin: number): Hurdle[] {
   const rush = rushSpeed(state);
   return state.enemies.flatMap((enemy): Hurdle[] => {
     if (enemy.kind === "bottle") {
@@ -29,7 +39,7 @@ function hurdlesOf(state: GameState): Hurdle[] {
       ];
       return circles.map(({ x, y, radius }) => ({
         ...{ x, y, ...speed },
-        keep: radius * 0.8 + PLAYER_HIT_RADIUS + MARGIN,
+        keep: radius * 0.8 + PLAYER_HIT_RADIUS + margin,
       }));
     }
     if (enemy.kind !== "chaser" || enemy.y > state.player.y + 60) return [];
@@ -55,22 +65,26 @@ function prizesOf(state: GameState): Prize[] {
  * The flight of the bot through the bottle run: it searches the best way through the things that come (`searchWay()`), with
  * as many grains as possible. Undefined in all other levels.
  */
-export function createBottlePilot(): (state: GameState) => Point | undefined {
+export function createBottlePilot(
+  skill: PilotSkill = BOT_SKILL,
+): (state: GameState) => Point | undefined {
   let way: number[] = [];
   let plannedAt = -Infinity;
   return (state) => {
     if (state.wave.bottles === undefined || rushSpeed(state) === 0) return undefined;
     const { player, tick } = state;
-    if (tick - plannedAt >= EVERY || tick < plannedAt) {
+    if (tick - plannedAt >= ticksOf(skill.everySeconds) || tick < plannedAt) {
       plannedAt = tick;
       ({ way } = searchWay({
         ...{ x: player.x, y: player.y },
-        hurdles: hurdlesOf(state),
+        hurdles: hurdlesOf(state, skill.margin),
         prizes: prizesOf(state),
-        seconds: AHEAD_SECONDS,
-        sideSpeed: SIDE_SPEED,
+        seconds: skill.aheadSeconds,
+        sideSpeed: skill.sideSpeed,
       }));
     }
-    return { x: way[0] ?? player.x, y: HEIGHT };
+    // It flies along its plan until it looks again.
+    const now = Math.floor((tick - plannedAt) / ticksOf(WAY_STEP_SECONDS));
+    return { x: way[now] ?? player.x, y: HEIGHT };
   };
 }

@@ -4,7 +4,7 @@ import { clamp, smooth } from "./curves.ts";
 import { setState, ticksOf, type Circle, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
-import { dropPollen, layPollen, sendPollen } from "./loot.ts";
+import { dropHelp, dropPollen, layPollen, sendPollen } from "./loot.ts";
 import { random } from "./random.ts";
 import { PLAYER_HIT_RADIUS, type Bottle, type Chaser, type GameState } from "./state.ts";
 
@@ -39,6 +39,7 @@ export function firstBottleRun(): GameState["attacks"]["bottle"] {
     nextTroop: 0,
     travelled: 0,
     speed: 0,
+    helped: false,
     stoodTicks: 0,
     dashTicks: 0,
   };
@@ -153,6 +154,12 @@ function comeOnTheWay(state: GameState, events: SimEvent[]): void {
     if (plan === undefined || plan.way - travelled > BOTTLES.top) break;
     layPollen(state, plan.x, plan.way - travelled, plan.grains);
     run.nextGrain += 1;
+  }
+  // Before the forest of bottles, one sure drop comes: a spot for a weak player.
+  const forest = course.sections.find(({ section }) => section === "forest");
+  if (!run.helped && forest !== undefined && travelled > forest.way - BOTTLES.helpBefore) {
+    run.helped = true;
+    dropHelp(state, state.player.x * 0.5, FIELD.height / 2 - 60);
   }
   const troop = course.troops[run.nextTroop];
   if (troop === undefined || troop.way > travelled) return;
