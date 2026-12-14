@@ -1,9 +1,12 @@
 import { eggsOf } from "./egg-thieves.ts";
 import { expect, test, vi } from "vitest";
 import { BOSS_WAVES, FIRST_WAVE, WAVES, type Wave } from "../content/waves.ts";
-import { CAMPAIGN, CAMPAIGN_LEVELS, wavesOfLevel } from "../content/campaign.ts";
+import { CAMPAIGN, CAMPAIGN_LEVELS, waveOfHazard, wavesOfLevel } from "../content/campaign.ts";
+import { POPCORN_POLLEN } from "../content/popcorn.ts";
+import { SWATTER_POLLEN } from "../content/swatter.ts";
 import type { WeaponName } from "../content/weapons.ts";
 import { createBot } from "./bot.ts";
+import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
@@ -469,6 +472,41 @@ test("the bot saves most eggs from the egg thieves, and a player that does nothi
   expect(eggsOf(state).filter((egg) => egg.state === "open").length).toBeGreaterThan(5);
   expect(play(1, () => NO_INPUT, 80, "seeds", wave).state.over).toBe("lost");
 }, 60000);
+
+// The two hazard levels of the picnic (chapter 3). With the fire power of these tests, the bot lost no spot in both. A
+// player who does nothing loses his 7 spots only near the end: after 57 of 60 and 64 of 70 seconds (2026-12-14).
+test.each([
+  ["swatter", SWATTER_POLLEN],
+  ["popcorn", POPCORN_POLLEN],
+] as const)(
+  "the bot wins the %s, and a player that does nothing loses spots",
+  (hazard, pollen) => {
+    const run = (control: (state: GameState) => Input) => {
+      const state = createState(1, waveOfHazard(hazard));
+      state.round.budget = pollen;
+      Object.assign(state.player, { weapon: "seeds", primary: "seeds", level: 3 });
+      Object.assign(state.player, { barrel: "double", core: "pierce" });
+      const events: SimEvent[] = [];
+      while (state.over === null && state.tick < 90 * TICKS_PER_SECOND)
+        events.push(...step(state, control(state)));
+      return {
+        state,
+        count: (type: SimEvent["type"]) => events.filter((e) => e.type === type).length,
+      };
+    };
+    const bot = run(createBot());
+    expect(bot.state.over).toBe("won");
+    expect(bot.state.player.spots).toBeGreaterThanOrEqual(5);
+    expect(bot.state.tick / TICKS_PER_SECOND).toBeLessThan(76);
+    expect(bot.state.dropped).toBeGreaterThan(pollen * 0.6);
+    expect(bot.state.dropped).toBeLessThanOrEqual(pollen);
+    expect(bot.count("fly-squashed") + bot.count("muffin-saved")).toBeGreaterThanOrEqual(3);
+    const idle = run(() => NO_INPUT).state;
+    expect(idle.player.spots).toBeLessThan(4);
+    expect(idle.tick / TICKS_PER_SECOND).toBeGreaterThan(45);
+  },
+  60000,
+);
 
 // The ball rollers of chapter 2: the bot pushes the balls back over their beetles. With the fire power of the level, it lost
 // 1 of 7 spots, rolled over 20 of the 35 beetles and shot 7 (2026-12-13). A player who does nothing died after 38 seconds.

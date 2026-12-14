@@ -1826,6 +1826,21 @@ With the first 1900 hit points, the double barrel ended the fight at the start o
 
 **Its sounds** are its own (`sound-library/README.md`): its two cries, its run, its claws, its burst out of the leaves, its scratching under the leaves and its death. Its venom and its breaking plates borrow the sounds of others.
 
+### The two hazards of the picnic (built on 2026-12-14)
+
+The fly swatter and the popcorn are the hazard levels of chapter 3. Their rules, orders and numbers are in `CAMPAIGN.md` ("The fly swatter", "The popcorn"). This section says how they look and why.
+
+- **One clear rule in each.** The swatter: get out of the shadow. The popcorn: shoot the kernels before they land. Each level shows its rule before it is dangerous: the first stroke hits the flies, and the first kernels fall slowly.
+- **The colors have a fixed meaning.** Pink is danger: the rim of the mark, the lane of the sweep, the ring around a muffin. Pale blue helps: the round hole of the swatter. Gold is only pollen and the number of a long chain. Thus the kernels are dark red with smoke, and the popcorn is cream white.
+- **The shadow of the swatter** is the same picture two times: a soft one and a sharp one. A small copy of the picture makes it soft, with no blur filter. At the mark, the picture goes from the soft one to the sharp one, and it gets smaller.
+- **What lies on the cloth stays quiet.** The popcorn gets darker when it lies still. The food of the flies is a little darker than its picture. In the first try, both were as bright as the things that the player must see. The burst of the giant kernel is only a thin veil: it must not blind the player.
+- **The muffins** stand between x = -480 and 480. In the first try, they stood between -600 and 600, and the display of the special weapon covered the left one.
+- **A player who does nothing** lived only for 35 seconds (swatter) and 41 seconds (popcorn) in the first try. Two changes helped: after a hit, the next stroke goes to the flies, and a kernel to the middle muffin falls a little beside the first place of Seven.
+- **The ground stands still** in both levels.
+- **The work for the computer:** the pictures are painted one time, when the level first shows. The popcorn, its shadows, the smoke and the glow are instanced meshes. In 70 seconds of popcorn, no frame took longer than 28 ms (measured on 2026-12-14 in a window of 1600 x 960).
+
+**Files.** `content/swatter.ts`, `content/popcorn.ts` (numbers), `sim/swatter.ts`, `sim/popcorn.ts` (logic), `sim/bot-swatter.ts` (the bot in both), `models/lazyfly.ts`, `models/kernel.ts`, `render/swatter-painter.ts`, `render/swatter-view.ts`, `render/popcorn-painter.ts`, `render/popcorn-view.ts`, `render/popcorn-pieces.ts`, `render/chain-numbers.ts`, `render/picnic-effects.ts`. To play them in the free play: `?hazard=swatter&scene=picnic` and `?hazard=popcorn&scene=picnic`. The option takes each hazard in `HAZARDS` but the rain.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:
