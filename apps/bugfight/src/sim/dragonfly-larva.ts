@@ -189,7 +189,10 @@ function burstOut(state: GameState, boss: Dragonfly, events: SimEvent[]): void {
   const at: Point = { x: boss.x, y: boss.y };
   for (let number = 0; number < drops; number++) {
     const angle = turn + number * apart;
-    const start = { x: at.x + Math.cos(angle) * reach * 0.7, y: at.y + Math.sin(angle) * reach * 0.7 };
+    const start = {
+      x: at.x + Math.cos(angle) * reach * 0.7,
+      y: at.y + Math.sin(angle) * reach * 0.7,
+    };
     pushFan(state, start, angle, 1, 0, dropSpeed, dropRadius, "jet");
   }
   events.push({ type: "dragonfly-surge", ...at });

@@ -68,6 +68,7 @@ import { waspQueen } from "../models/waspqueen.ts";
 import { PAPER_WALL, WASP_QUEEN } from "../content/waspqueen.ts";
 import { isUnderCap } from "../sim/waspqueen.ts";
 import { PAPER_COLORS } from "./waspqueen-effects.ts";
+import { LAYER } from "./stage.ts";
 import { centipede } from "../models/centipede.ts";
 import { centipedeSegment } from "../models/centipedesegment.ts";
 import { harvestman, LEG, LEG_CREAM, LEG_DARK, SHELL, SHELL_DARK } from "../models/harvestman.ts";
@@ -302,6 +303,9 @@ const WEB_SPIDER_MOTION = byState({
   running: "spin",
   mending: "mend",
 });
+
+/** Deep in the water, the larva is under the lily pads of its arena (`dragonfly-marks-view.ts`). */
+const UNDER_PADS = LAYER.mark - 66;
 
 /** The motion of the Emperor Dragonfly in each state. (Its cry of rage as a larva has its own motion.) */
 const DRAGONFLY_MOTIONS = {
@@ -1800,7 +1804,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     },
   },
   // The first mini boss of chapter 4: first the larva in the water, then the dragonfly (one figure with two bodies). The sim
-  // turns it, so the figure follows at once. 
+  // turns it, so the figure follows at once.
   dragonfly: {
     figure: dragonfly,
     motion: (boss) =>
@@ -1811,6 +1815,7 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
       atOnce: true,
     }),
+    depth: (boss) => (boss.deep > 0.5 ? UNDER_PADS : 0),
     carrier: null,
     lantern: null,
     deathSeconds: DRAGONFLY_DEATH_SECONDS,

@@ -50,6 +50,7 @@ import { createHarvestmanLegsView } from "./harvestman-legs-view.ts";
 import { createHarvestmanMarksView } from "./harvestman-marks-view.ts";
 import { createStagMarksView } from "./stag-marks-view.ts";
 import { createCreamCakeView } from "./cream-cake-view.ts";
+import { createDragonflyMarksView } from "./dragonfly-marks-view.ts";
 import { createFlylordMarksView } from "./flylord-marks-view.ts";
 import { createWaspQueenMarksView } from "./waspqueen-marks-view.ts";
 import { createCombFloorView } from "./comb-floor-view.ts";
@@ -230,6 +231,7 @@ const SCENE_ORDER = [
   "centipedeMarks",
   "harvestmanMarks",
   "flylordMarks",
+  "dragonflyMarks",
   "enemies",
   "fruitflies",
   "harvestmanLegs",
@@ -312,6 +314,7 @@ const UPDATE_ORDER = allLayers([
   "centipedeMarks",
   "harvestmanMarks",
   "flylordMarks",
+  "dragonflyMarks",
   "enemies",
   "fruitflies",
   "harvestmanLegs",
@@ -398,6 +401,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const sapStump = createSapStumpView();
   const creamCake = createCreamCakeView();
   const flylordMarks = createFlylordMarksView();
+  const dragonflyMarks = createDragonflyMarksView();
   const combFloor = createCombFloorView();
   const burrow = createBurrowView();
   const seedPile = createSeedPileView();
@@ -656,6 +660,15 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: flylordMarks.dispose,
+    },
+    // The lily pads and the marks of the Emperor Dragonfly.
+    dragonflyMarks: {
+      object: dragonflyMarks.object,
+      update: (state, moment) => {
+        dragonflyMarks.update(state, arrivalOf(state) - left, moment.seconds);
+      },
+      reset: dragonflyMarks.reset,
+      dispose: dragonflyMarks.dispose,
     },
     // The floor of the hall of combs: the arena of the wasp queen.
     combFloor: {

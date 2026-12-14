@@ -441,7 +441,7 @@ export const dragonSkin: Figure = {
         "leg-rear-right": { turn: [0, 0, -limp] },
         "leg-rear-left": { turn: [0, 0, -limp] },
       },
-      flash: knock * 0.5,
+      flash: knock * 0.15,
     };
   },
 };

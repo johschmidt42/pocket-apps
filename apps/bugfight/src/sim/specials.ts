@@ -131,9 +131,7 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
   for (const shot of state.specials) {
     const { radius } = SPECIAL_SIMS[shot.kind];
     const hits = state.enemies.some(
-      (enemy) =>
-        isReachable(enemy) &&
-        touchesTarget(enemy, shot.x, shot.y, radius),
+      (enemy) => isReachable(enemy) && touchesTarget(enemy, shot.x, shot.y, radius),
     );
     if (hits || isAtEnd(shot)) {
       state.specialBursts.push({

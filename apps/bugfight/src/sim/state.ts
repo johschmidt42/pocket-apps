@@ -3113,16 +3113,7 @@ export type Blast = { x: number; y: number };
 
 /** The looks of a drop that is not a shot of an enemy. */
 export type DropLook =
-  | "water"
-  | "honey"
-  | "grain"
-  | "leaf"
-  | "sap"
-  | "spine"
-  | "shard"
-  | "cream"
-  | "jet"
-  | "petal";
+  "water" | "honey" | "grain" | "leaf" | "sap" | "spine" | "shard" | "cream" | "jet" | "petal";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a

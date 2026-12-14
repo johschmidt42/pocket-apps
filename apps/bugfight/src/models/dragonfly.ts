@@ -811,7 +811,12 @@ function rage(input: FigureInput): Pose {
   const up = cryPart(input, DRAGONFLY.rageSeconds);
   const shake = wave(input.time, 18) * up;
   return asFly(
-    wings(input, { beats: 23, high: 0.95 + 0.3 * up, fore: -0.14 - 0.25 * up, hind: 0.2 + 0.1 * up }),
+    wings(input, {
+      beats: 23,
+      high: 0.95 + 0.3 * up,
+      fore: -0.14 - 0.25 * up,
+      hind: 0.2 + 0.1 * up,
+    }),
     bend(0.9 * up * wave(input.motionTime, 2.2), 0.5 * up, up, input.time * 12),
     look(input, mixMood(restMood(input), FURIOUS, up)),
     {
@@ -981,6 +986,12 @@ function animate(input: FigureInput): Pose {
 
 const { mask, jet: jets, surge, hatch: hatching, hunt, retreat, wind } = DRAGONFLY;
 
+/**
+ * A motion that belongs to a state of the fight is a little longer than the state: at its end, the figure must not show the
+ * other body for a picture.
+ */
+const held = (seconds: number) => seconds + 0.5;
+
 /** The Emperor Dragonfly as a figure for the view, the viewer and the tests. */
 export const dragonfly: Figure = {
   name: "dragonfly",
@@ -989,31 +1000,31 @@ export const dragonfly: Figure = {
   motions: [
     { name: "hover", label: "In der Luft stehen", seconds: null },
     { name: "swim", label: "Larve schwimmt", seconds: null },
-    { name: "roar", label: "Schrei der Larve", seconds: DRAGONFLY.roarSeconds },
-    { name: "aim", label: "Fangmaske zielt", seconds: mask.aimSeconds },
-    { name: "shoot", label: "Fangmaske schießt", seconds: mask.outSeconds },
-    { name: "strain", label: "Arm steckt fest", seconds: mask.stuckSeconds },
-    { name: "fold", label: "Arm klappt ein", seconds: mask.backSeconds },
-    { name: "suck", label: "Wasser einsaugen", seconds: jets.suckSeconds },
-    { name: "jet", label: "Wasserstrahl", seconds: jets.afterSeconds },
+    { name: "roar", label: "Schrei der Larve", seconds: held(DRAGONFLY.roarSeconds) },
+    { name: "aim", label: "Fangmaske zielt", seconds: held(mask.aimSeconds) },
+    { name: "shoot", label: "Fangmaske schießt", seconds: held(mask.outSeconds) },
+    { name: "strain", label: "Arm steckt fest", seconds: held(mask.stuckSeconds) },
+    { name: "fold", label: "Arm klappt ein", seconds: held(mask.snapSeconds + mask.backSeconds) },
+    { name: "suck", label: "Wasser einsaugen", seconds: held(jets.turnSeconds + jets.suckSeconds) },
+    { name: "jet", label: "Wasserstrahl", seconds: held(jets.afterSeconds) },
     { name: "submerge", label: "Tauchen", seconds: null },
-    { name: "surge", label: "Aus dem Wasser", seconds: surge.restSeconds },
-    { name: "swell", label: "Wut der Larve", seconds: DRAGONFLY.rageSeconds },
-    { name: "climb", label: "Auf das Blatt", seconds: hatching.climbSeconds },
-    { name: "crack", label: "Haut reißt", seconds: hatching.crackSeconds },
-    { name: "hatch", label: "Schlüpfen", seconds: hatching.outSeconds },
-    { name: "unfold", label: "Flügel entfalten", seconds: hatching.unfoldSeconds },
+    { name: "surge", label: "Aus dem Wasser", seconds: held(surge.restSeconds) },
+    { name: "swell", label: "Wut der Larve", seconds: held(DRAGONFLY.rageSeconds) },
+    { name: "climb", label: "Auf das Blatt", seconds: held(hatching.climbSeconds) },
+    { name: "crack", label: "Haut reißt", seconds: held(hatching.crackSeconds) },
+    { name: "hatch", label: "Schlüpfen", seconds: held(hatching.outSeconds) },
+    { name: "unfold", label: "Flügel entfalten", seconds: held(hatching.unfoldSeconds) },
     { name: "track", label: "Vorausberechnen", seconds: null },
-    { name: "pull", label: "Ausholen", seconds: hunt.lockSeconds },
+    { name: "pull", label: "Ausholen", seconds: held(hunt.lockSeconds) },
     { name: "strike", label: "Abfangen", seconds: null },
-    { name: "stop", label: "Stehen bleiben", seconds: hunt.stopSeconds },
+    { name: "stop", label: "Stehen bleiben", seconds: held(hunt.stopSeconds) },
     { name: "dart", label: "Huschen", seconds: null },
-    { name: "settle", label: "Landen", seconds: hunt.settleSeconds },
+    { name: "settle", label: "Landen", seconds: held(hunt.settleSeconds) },
     { name: "bask", label: "Obelisk", seconds: null },
-    { name: "glare", label: "Anstarren", seconds: retreat.glareSeconds },
+    { name: "glare", label: "Anstarren", seconds: held(retreat.glareSeconds) },
     { name: "back", label: "Rückwärtsflug", seconds: null },
-    { name: "beat", label: "Wind schlagen", seconds: wind.beatSeconds },
-    { name: "rage", label: "Wut", seconds: DRAGONFLY.rageSeconds },
+    { name: "beat", label: "Wind schlagen", seconds: held(wind.beatSeconds) },
+    { name: "rage", label: "Wut", seconds: held(DRAGONFLY.rageSeconds) },
     { name: "death", label: "Tod", seconds: DRAGONFLY_DEATH_SECONDS },
   ],
   pose: (input) => {
@@ -1021,7 +1032,8 @@ export const dragonfly: Figure = {
       input.motion === "death" ? death(input) : { parts: animate(input), flash: 0 };
     return {
       parts: addPoses(parts, { figure: { grow: DRAGONFLY_SIZE } }),
-      flash: bossFlash(flash, input),
+      // Its pale arm and its wings are light already: a full flash would make it a white blot.
+      flash: bossFlash(flash, { ...input, hurt: (input.hurt ?? 0) * 0.65 }),
     };
   },
 };

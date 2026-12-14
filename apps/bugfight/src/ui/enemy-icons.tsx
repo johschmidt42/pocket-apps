@@ -1998,7 +1998,15 @@ const dragonfly = (
     />
     <path d="M20 27 L20 37" stroke="#16202e" strokeWidth="1.4" />
     <path d="M17.8 29.4 L22.2 29.4 M17.8 33 L22.2 33" stroke="#16202e" strokeWidth="0.8" />
-    <ellipse cx="20" cy="21.4" rx="4.8" ry="5.6" fill="#7fc23a" stroke={OUTLINE} strokeWidth="1.4" />
+    <ellipse
+      cx="20"
+      cy="21.4"
+      rx="4.8"
+      ry="5.6"
+      fill="#7fc23a"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
     <ellipse cx="20" cy="15.4" rx="3.6" ry="2.6" fill="#d6ef86" stroke={OUTLINE} strokeWidth="1" />
     {both(
       <>

@@ -3,7 +3,6 @@ import {
   type DragonflyAttack,
   type DragonflyGroup,
 } from "../content/dragonfly.ts";
-import { arrivalLeft } from "./arrival.ts";
 import { flinch, followHit, isShielded, newBossParts, nextPhase, roar } from "./boss.ts";
 import { clamp, smooth } from "./curves.ts";
 import {
@@ -109,12 +108,6 @@ function entranceTimes(state: GameState): { swims: number; boils: number } {
   return state.round.again
     ? { swims: again.unawareSeconds, boils: again.noticeSeconds }
     : { swims: BOSS.entrySeconds + unawareSeconds, boils: noticeSeconds };
-}
-
-/** The ground flies on under it: the way that is still to come. The lily pads come with it. */
-export function dragonflyArrival(state: GameState, boss: Dragonfly): number {
-  if (boss.state !== "entering" || state.round.again) return 0;
-  return arrivalLeft(boss.stateTicks * TICK_SECONDS);
 }
 
 /** A new try starts in this part of its curve. */
@@ -341,7 +334,8 @@ export function hurtDragonfly(
   before: number,
   events: SimEvent[],
 ): void {
-  flinch(boss, before, isDragonflyOpen(boss));
+  // In the hatching, the strong flash of a weak spot would hide the scene.
+  flinch(boss, before, isDragonflyOpen(boss) && !isHatching(boss));
   if (isHatching(boss) || !nextPhase(boss, events)) return;
   boss.attacks = 0;
   boss.hunts = 0;
