@@ -34,7 +34,7 @@ const HEAD = 24;
 /** Its body ends here, behind its place. */
 const TAIL = SKIN.long - HEAD;
 const FLASH_SECONDS = 0.16;
-const DARKEST = 1;
+const DARKEST = 0.85;
 /** The distance of two glints in a joint. */
 const GLINT_STEP = 15;
 /** The same in the lane of a rush: there, the scales lie close together. */
@@ -115,9 +115,11 @@ export function createSilverfishView(): SilverfishView {
       phase: number;
       /** 1 in its life. In its death, it gets wide and melts. */
       wide: number;
+      /** The length of its feelers, threads and legs: 1 in its life. In its death, they curl up. */
+      reach: number;
     },
   ) => {
-    const { hurry, phase, wide, alpha, dark } = look;
+    const { hurry, phase, wide, alpha, dark, reach } = look;
     // A wave runs from the head to the tail, and it gets larger on its way.
     const swing = (part: number) =>
       (1.2 + 6.2 * part ** 1.3) *
@@ -148,8 +150,8 @@ export function createSilverfishView(): SilverfishView {
     );
     const edge = tintOf(SILVERFISH_COLORS.outline, light, alpha);
     const at = (from: { x: number; y: number }, dir: Frame, ahead: number, aside: number) => ({
-      x: from.x + dir.dirX * ahead - dir.dirY * aside,
-      y: from.y + dir.dirY * ahead + dir.dirX * aside,
+      x: from.x + (dir.dirX * ahead - dir.dirY * aside) * reach,
+      y: from.y + (dir.dirY * ahead + dir.dirX * aside) * reach,
     });
     for (const side of [-1, 1]) {
       // The feelers: they feel ahead in the joint.
@@ -377,6 +379,7 @@ export function createSilverfishView(): SilverfishView {
           hurry: 0.4 * (1 - part),
           phase: fish.phase,
           wide: Math.max(wide, 0.05),
+          reach: (1 - part) ** 1.5,
         },
       );
       const puddle = 26 + 34 * Math.sqrt(part);
@@ -410,11 +413,13 @@ export function createSilverfishView(): SilverfishView {
       dull: fish.dull,
       flash: Math.max(flash, blink),
       danger: near * 0.4,
-      dark: dark * (1 - near * 0.7),
+      // Without its silver, it is dark enough: it stays easy to see.
+      dark: dark * (1 - near * 0.7) * (fish.dull ? 0.55 : 1),
       alpha: 1,
       hurry: fish.dull ? hurry * 0.7 : hurry,
       phase: fish.phase,
       wide: 1 + 0.14 * flash,
+      reach: 1,
     });
     const middle = { x: at.x, y: at.y };
     shapes.set(fish.id, {

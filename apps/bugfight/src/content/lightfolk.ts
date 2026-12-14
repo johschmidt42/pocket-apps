@@ -43,7 +43,7 @@ export const MEAL_MOTH = {
    * A flare: each moth in `reach` turns to it and spirals into a tight ball (`ball`: the radius of its core and of its
    * rim). When the light is over, a moth is dizzy for a moment, and no flare draws it for `fullSeconds`.
    */
-  flare: { reach: 440, ball: { least: 18, most: 66 }, dizzySeconds: 0.9, fullSeconds: 4 },
+  flare: { reach: 520, ball: { least: 18, most: 66 }, dizzySeconds: 0.9, fullSeconds: 4 },
   /**
    * The attack: a flock winds up tight around its calm lamp and gathers dust (the warning). Then its moths fly one after
    * the other on a winding line through the place of Seven.
@@ -52,7 +52,7 @@ export const MEAL_MOTH = {
   attackEverySeconds: 2.1,
   /** With few moths left, the attacks come faster, and the moths stay in one flock. */
   last: 6,
-  gather: { seconds: 0.95, lockSeconds: 0.2, radius: 48, speed: 420 },
+  gather: { seconds: 0.95, radius: 48, speed: 420 },
   line: { gapSeconds: 0.13, speed: 470, wave: 46, waveLength: 330, joinSeconds: 0.25 },
   /**
    * The dust behind a line: a puff each `every` units. It hurts between `harmFrom` and `harmTo`, and shows it with a pink
