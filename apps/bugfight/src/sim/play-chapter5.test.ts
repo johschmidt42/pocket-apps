@@ -1,0 +1,36 @@
+import { expect, test, vi } from "vitest";
+import { playLevel, waveLevelsOf, winsEnough } from "./play-testing.ts";
+
+// The bot plays whole levels: on the computers of the CI, one level can need a minute.
+vi.setConfig({ testTimeout: 120_000 });
+
+const GUN = {
+  level: 6,
+  barrel: "double",
+  barrelStep: 3,
+  core: "pierce",
+  coreStep: 3,
+  coat: "chili",
+  coatStep: 2,
+  top: "fan",
+  topStep: 1,
+} as const;
+
+/**
+ * The levels with waves of chapter 5, with what a player has there: the fire power 6, the third steps of the piercing
+ * stone and of the double barrel, the second step of the chili, and the fan of the first workshop.
+ */
+test.each(waveLevelsOf("chapter5"))(
+  "the bot wins the level $id of chapter 5 with the weapons of the chapter, in at least two of three games",
+  ({ level }) => {
+    const seconds: number[] = [];
+    const enough = winsEnough([1, 2, 3], 2, (seed) => {
+      const game = playLevel("chapter5", level, seed, GUN);
+      seconds.push(game.seconds);
+      return game.won;
+    });
+    expect(enough).toBe(true);
+    // A level takes some time (CAMPAIGN.md: 2 to 5 minutes for a player).
+    expect(Math.min(...seconds)).toBeGreaterThan(60);
+  },
+);

@@ -259,6 +259,33 @@ export const SOUND_NAMES = [
   "centipedeRun",
   "centipedeBite",
   "centipedeBurst",
+  "deathwatchKnock",
+  "deathwatchAnswer",
+  "deathwatchOut",
+  "deathwatchSpit",
+  "deathwatchStave",
+  "deathwatchCork",
+  "deathwatchCorkBounce",
+  "deathwatchSpout",
+  "deathwatchBurst",
+  "deathwatchThud",
+  "deathwatchTick",
+  "deathwatchStrike",
+  "deathwatchTear",
+  "deathwatchHum",
+  "deathwatchRam",
+  "deathwatchCrash",
+  "deathwatchSwing",
+  "deathwatchChime",
+  "deathwatchFall",
+  "deathwatchTwitch",
+  "deathwatchWake",
+  "deathwatchListen",
+  "deathwatchLove",
+  "deathwatchDizzy",
+  "deathwatchRoar",
+  "deathwatchRage",
+  "deathwatchDeath",
   "trapLands",
   "trapSnap",
   "trapFull",
@@ -1626,6 +1653,33 @@ export const SOUNDS = {
   centipedeRun: takes("centipedeRun", [0.51, 0.52], 0.6), // -30
   centipedeBite: takes("centipedeBite", [0.76, 0.72], 0.2), // -27
   centipedeBurst: takes("centipedeBurst", [0.79, 0.81], 0.2), // -27
+  deathwatchKnock: takes("deathwatchKnock", [0.58, 0.55, 0.54], 0.08), // -32
+  deathwatchAnswer: takes("deathwatchAnswer", [0.37, 0.41], 0.5), // -32
+  deathwatchOut: takes("deathwatchOut", [0.63, 0.72], 0.3), // -31
+  deathwatchSpit: takes("deathwatchSpit", [0.56, 0.57, 0.55], 0.12), // -36
+  deathwatchStave: takes("deathwatchStave", [0.53, 2.45, 1.06], 0.1), // -32
+  deathwatchCork: takes("deathwatchCork", [0.68, 0.62], 0.4), // -30
+  deathwatchCorkBounce: takes("deathwatchCorkBounce", [0.41, 0.39, 0.38], 0.08), // -36
+  deathwatchSpout: takes("deathwatchSpout", [0.34, 0.31], 0.5), // -34
+  deathwatchBurst: takes("deathwatchBurst", [0.52, 0.64], 0.5), // -29
+  deathwatchThud: takes("deathwatchThud", [0.66, 0.68], 0.2), // -31
+  deathwatchTick: takes("deathwatchTick", [0.41, 0.52, 0.49], 0.2), // -33
+  deathwatchStrike: takes("deathwatchStrike", [0.6, 0.58], 0.4), // -30
+  deathwatchTear: takes("deathwatchTear", [1.17, 0.98], 0.5), // -31
+  deathwatchHum: takes("deathwatchHum", [0.37, 0.37], 0.5), // -32
+  deathwatchRam: takes("deathwatchRam", [0.44, 0.42], 0.3), // -32
+  deathwatchCrash: takes("deathwatchCrash", [0.55, 0.69], 0.4), // -30
+  deathwatchSwing: takes("deathwatchSwing", [0.24, 0.23, 0.24], 0.4), // -36
+  deathwatchChime: takes("deathwatchChime", [0.29, 0.31, 0.28], 0.1), // -35
+  deathwatchFall: takes("deathwatchFall", [0.46, 0.45], 0.5), // -31
+  deathwatchTwitch: takes("deathwatchTwitch", [0.72, 0.71], 0.5), // -32
+  deathwatchWake: takes("deathwatchWake", [0.66, 0.59], 0.5), // -30
+  deathwatchListen: takes("deathwatchListen", [0.41, 0.36], 0.5), // -34
+  deathwatchLove: takes("deathwatchLove", [0.38, 0.38], 0.5), // -32
+  deathwatchDizzy: takes("deathwatchDizzy", [0.37, 0.37], 0.5), // -33
+  deathwatchRoar: takes("deathwatchRoar", [0.54, 0.57], 0.5), // -29
+  deathwatchRage: takes("deathwatchRage", [0.52, 0.53], 0.5), // -29
+  deathwatchDeath: takes("deathwatchDeath", [0.5, 0.51], 0.5), // -29
   trapLands: takes("trapLands", [0.24, 0.79], 0.05), // -38
   trapSnap: takes("trapSnap", [0.54, 1.03, 0.37], 0.05), // -34
   trapFull: takes("trapFull", [0.6, 0.58], 0.5), // -28
