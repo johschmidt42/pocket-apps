@@ -12,24 +12,24 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# The unit tests take too long for one runner: four parts run at the same time. The last job joins their reports and
+# The unit tests take too long for one runner: five parts run at the same time. The last job joins their reports and
 # checks the thresholds of the coverage.
 jobs:
   part:
-    name: Unit tests (${{ matrix.part }}/4)
+    name: Unit tests (${{ matrix.part }}/5)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/setup
 
       - name: Unit tests of this part
-        run: pnpm coverage:part --shard=${{ matrix.part }}/4
+        run: pnpm coverage:part --shard=${{ matrix.part }}/5
 
       - name: Upload the report of this part
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
