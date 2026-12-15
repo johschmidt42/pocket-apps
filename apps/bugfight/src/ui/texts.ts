@@ -12,6 +12,7 @@ import type { CampaignFlow } from "../schema.ts";
 import type { LessonHint } from "../sim/lesson.ts";
 import type { BossChoice, EnemyChoice } from "../content/waves.ts";
 import type { SoundName } from "../content/sounds.ts";
+import type { OtherPiece } from "../content/music.ts";
 
 /** A list of names by key, for example the names of the figures. The other language must have the same type. */
 function names(list: Record<string, string>): Record<string, string> {
@@ -203,6 +204,20 @@ const ENGLISH = {
   /** The settings: the way to the sound lab, and what it does. */
   sounds: "Sound lab",
   soundsInfo: "Listen to the candidates of each sound and choose one.",
+  music: "Music",
+  musicInfo: "Listen to each piece of music of the game, and see where it plays.",
+  musicGroups: { menus: "Menus", places: "Places", bosses: "Bosses" },
+  musicOther: {
+    musicMenu: "Title and menus",
+    musicMap: "Map and workshops",
+    musicRain: "Shower of rain",
+  } satisfies Record<OtherPiece, string>,
+  musicPlaces:
+    "Each place has its piece. After each workshop of a chapter, the levels there play the next variation.",
+  musicBosses:
+    "Each boss has its own piece. In the last part of the fight, it plays a little faster.",
+  /** The name of the button of one piece of a place, for a screen reader. */
+  musicPiece: (place: string, piece: number) => `${place}, piece ${String(piece)}`,
   /** The sound lab: the switch of the variation, the buttons of a sound, and a tip. */
   soundVariation: "Variation",
   onOffNames: { off: "Off", on: "On" } satisfies Record<"off" | "on", string>,
@@ -3196,6 +3211,19 @@ const GERMAN: Texts = {
   figuresInfo: "Jede Figur des Spiels in 3D, mit ihren Bewegungen.",
   sounds: "Klanglabor",
   soundsInfo: "Hör dir die Kandidaten jedes Klangs an und wähle einen.",
+  music: "Musik",
+  musicInfo: "Hör dir jedes Musikstück des Spiels an und sieh, wo es läuft.",
+  musicGroups: { menus: "Menüs", places: "Orte", bosses: "Bosse" },
+  musicOther: {
+    musicMenu: "Titel und Menüs",
+    musicMap: "Karte und Werkstätten",
+    musicRain: "Regenschauer",
+  },
+  musicPlaces:
+    "Jeder Ort hat sein Stück. Nach jeder Werkstatt eines Kapitels spielen die Level dort die nächste Variation.",
+  musicBosses:
+    "Jeder Boss hat sein eigenes Stück. Im letzten Teil des Kampfes spielt es etwas schneller.",
+  musicPiece: (place, piece) => `${place}, Stück ${String(piece)}`,
   soundVariation: "Variation",
   onOffNames: { off: "Aus", on: "An" },
   soundOnOff: "Ton (Taste M)",

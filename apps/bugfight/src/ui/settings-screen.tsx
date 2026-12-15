@@ -34,7 +34,7 @@ function levelOf(value: number): (typeof LEVELS)[number] {
 
 /**
  * The settings, after "Settings" on the title: the language, the color of Seven, the flow of the campaign, the sound,
- * the limit of the frame rate, and the ways to the overview of all upgrades, to the gallery of the
+ * the limit of the frame rate, and the ways to the overview of all upgrades, to the music page, to the gallery of the
  * figures and to the sound lab.
  */
 export function SettingsScreen({
@@ -42,6 +42,7 @@ export function SettingsScreen({
   onLanguage,
   onFigures,
   onCatalog,
+  onMusic,
   onSounds,
   onBack,
   saveGame,
@@ -59,6 +60,8 @@ export function SettingsScreen({
   onFigures: () => void;
   /** Opens the overview of all upgrades, special weapons and talismans. */
   onCatalog: () => void;
+  /** Opens the music page: each piece of music of the game. */
+  onMusic: () => void;
   onSounds: () => void;
   onBack: () => void;
   /** The save game: is there a data folder, the records, and the dialog that chooses where the data lives. */
@@ -144,6 +147,19 @@ export function SettingsScreen({
             {texts.catalog}
           </Button>
           <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.catalogInfo}</p>
+        </div>
+        <div className="flex items-center gap-[1cqw]">
+          <Button
+            variant="ghost"
+            onClick={() => {
+              play("uiClick");
+              onMusic();
+            }}
+            className={cn(MENU_ITEM, "py-[0.6cqw] text-[1.5cqw]")}
+          >
+            {texts.music}
+          </Button>
+          <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.musicInfo}</p>
         </div>
         <div className="flex items-center gap-[1cqw]">
           <Button

@@ -100,6 +100,7 @@ import { bossBar, type BossBar } from "../sim/boss-bar.ts";
 import { isBossKind } from "../sim/boss.ts";
 import { createBot } from "../sim/bot.ts";
 import type { SoundFrame } from "../audio/game-sounds.ts";
+import type { MusicPiece } from "../content/music.ts";
 import { burstTypeOf, type SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS, TICKS_PER_SECOND } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
@@ -307,6 +308,8 @@ export type GameInfo = {
   firePower: number;
   /** The gallery of the figures: the figure, its motion and the speed. */
   gallery: Gallery;
+  /** The piece that the music page plays. */
+  piece: MusicPiece;
   hud: Hud;
   stats: Stats;
 };
@@ -379,6 +382,10 @@ export type Game = {
   openCatalog: () => void;
   /** Opens the sound lab. Only in the settings. `back()` goes back to the settings. */
   openSounds: () => void;
+  /** Opens the music page with the music of the menu. Only in the settings. `back()` goes back to the settings. */
+  openMusic: () => void;
+  /** Plays a piece of music. Only on the music page. */
+  playPiece: (piece: MusicPiece) => void;
   /** The gallery: shows another figure, plays another motion, sets the speed of the motions. */
   chooseFigure: (name: string) => void;
   chooseMotion: (name: string) => void;
@@ -879,6 +886,7 @@ export function createGame(
 
   let screen: Screen = "title";
   let gallery = createGallery();
+  let piece: MusicPiece = "musicMenu";
   let debug = options.debug ?? false;
   let hitAreas = options.hitAreas ?? false;
   let picturesPerSecond = 0;
@@ -973,6 +981,7 @@ export function createGame(
     special,
     firePower,
     gallery,
+    piece,
     hud: readHud(),
     stats: {
       picturesPerSecond,
@@ -1361,6 +1370,7 @@ export function createGame(
       screen,
       scene: shownScene(),
       variation: musicVariation(),
+      piece,
       bossBlast,
       levelUnlocked,
       ended: false,
@@ -1602,6 +1612,16 @@ export function createGame(
     openSounds() {
       change("sounds");
     },
+    openMusic() {
+      if (screen !== "settings") return;
+      piece = "musicMenu";
+      change("music");
+    },
+    playPiece(next) {
+      if (screen !== "music") return;
+      piece = next;
+      publish();
+    },
     chooseFigure(name) {
       changeGallery(chooseFigure(gallery, name));
     },
@@ -1659,6 +1679,7 @@ export function createGame(
         screen,
         scene: shownScene(),
         variation: musicVariation(),
+        piece,
         bossBlast: false,
         levelUnlocked: false,
         ended: true,

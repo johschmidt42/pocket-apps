@@ -76,7 +76,8 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
  *   Seven to each enemy in `radius`.
  * - `pearl`: the enemy shots nearer than `radius` field units to Seven move at `slow` times their speed. (First, each 8th
  *   shot was a stronger pearl: the user felt no difference to the blast stones of the finale drum. Then it also took the
- *   enemy shots on its way with it: too strong, the user, 2026-12-15.)
+ *   enemy shots on its way with it: too strong, the user, 2026-12-15. Then 150 units: the user found the circle a little too
+ *   large, 2026-12-15.)
  * - `airbell`: after a hit, Seven is safe for `safe` times the usual time. At its end, the bubble bursts in `radius` field
  *   units: it destroys the enemy shots and does `damage` times the damage of a stone of Seven to each enemy. (First 2 times,
  *   260 units and no damage: too weak, the user, 2026-12-14.)
@@ -93,7 +94,7 @@ export const TALISMAN = {
   horn: { spots: 2, damage: 1.4 },
   maple: { orbit: 74, seconds: 1.15, radius: 24, restSeconds: 1.6, damage: 3 },
   nettle: { clear: 420, radius: 270, damage: 8 },
-  pearl: { radius: 150, slow: 0.5 },
+  pearl: { radius: 120, slow: 0.5 },
   airbell: { safe: 2.5, radius: 286, damage: 12 },
   key: { part: 0.9 },
   rubber: { damage: 0.5, turn: 0.45, reach: 900 },

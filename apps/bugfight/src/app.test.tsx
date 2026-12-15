@@ -372,6 +372,24 @@ describe("bugfight", () => {
     expect(await screen.findByRole("heading", { name: "Settings" })).toBeVisible();
   });
 
+  it("opens the music page from the settings, and goes back", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(await screen.findByRole("button", { name: "Music" }));
+    expect(await screen.findByRole("heading", { name: "Music" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Title and menus" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await user.click(screen.getByRole("button", { name: "The Ant Queen" }));
+    expect(await screen.findByRole("button", { name: "The Ant Queen" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await user.keyboard("{Escape}");
+    expect(await screen.findByRole("heading", { name: "Settings" })).toBeVisible();
+  });
+
   it("opens the sound lab from the settings, and goes back", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));

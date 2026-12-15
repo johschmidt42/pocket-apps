@@ -650,6 +650,21 @@ describe("the game", () => {
     expect(game.info().screen).toBe("settings");
   });
 
+  it("opens the music page only from the settings, plays the chosen piece there, and starts with the menu music", () => {
+    const { game, onFrame } = setup();
+    game.openMusic();
+    expect(game.info().screen).toBe("title");
+    game.openSettings();
+    game.playPiece("musicBossQueen");
+    expect(game.info().piece).toBe("musicMenu");
+    game.openMusic();
+    expect(game.info().screen).toBe("music");
+    game.playPiece("musicBossQueen");
+    expect(game.info().piece).toBe("musicBossQueen");
+    game.dispose();
+    expect(onFrame.mock.lastCall![0]).toMatchObject({ screen: "music", piece: "musicBossQueen" });
+  });
+
   it("starts the picture with the color of Seven from the save game", async () => {
     const { game, view } = setup({}, undefined, {
       ...schema.initial().setup,

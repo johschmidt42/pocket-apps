@@ -15,6 +15,7 @@ import type { Screen } from "../game/flow.ts";
 import type { Game } from "../game/game.ts";
 import { DebugPanel } from "./debug-panel.tsx";
 import { CatalogScreen } from "./catalog-screen.tsx";
+import { MusicScreen } from "./music-screen.tsx";
 import { CampaignScreen } from "./campaign-screen.tsx";
 import { underOf, WAY_PRICE } from "../content/forks.ts";
 import { ChoiceScreen } from "./choice-screen.tsx";
@@ -214,6 +215,7 @@ export function Overlay({
           onLanguage={onLanguageChange}
           onFigures={game.openFigures}
           onCatalog={game.openCatalog}
+          onMusic={game.openMusic}
           onSounds={game.openSounds}
           onBack={game.back}
           saveGame={saveGame}
@@ -239,6 +241,9 @@ export function Overlay({
         />
       )}
       {info.screen === "catalog" && <CatalogScreen progress={info.progress} onBack={game.back} />}
+      {info.screen === "music" && (
+        <MusicScreen piece={info.piece} onPlay={game.playPiece} onBack={game.back} />
+      )}
       {info.screen === "sounds" && (
         <SoundsScreen
           player={soundPlayer}
