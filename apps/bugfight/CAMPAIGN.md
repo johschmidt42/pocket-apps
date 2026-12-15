@@ -81,10 +81,10 @@ The campaign goes from the earth up, and it ends at night in the garden, where i
 | --------- | ------------------------------ | --------------------------------------- | --------------------------------------- |
 | Tutorial  | Garden (`garden`)              | Mini boss: a large caterpillar          | Built in 29.0 (free game, tab "Bosses") |
 | Chapter 1 | Ant nest (`antnest`)           | The queen of the ants                   | Built in 30.0 (free game, tab "Bosses") |
-| Chapter 2 | Forest floor (`forest`)        | A stag beetle                           | Claude's choice, 2026-12-13             |
-| Chapter 3 | Picnic (`picnic`)              | The queen of the wasps, a giant wasp    | Decided                                 |
-| Chapter 4 | Pond (`pond`)                  | A giant mosquito                        | Decided                                 |
-| Chapter 5 | Vaulted cellar (`cellar`)      | The Iron Woodlouse                      | Claude's choice, 2026-12-14             |
+| Chapter 2 | Forest floor (`forest`)        | A stag beetle                           | Claude's choice, built 2026-12-13       |
+| Chapter 3 | Picnic (`picnic`)              | The queen of the wasps, a giant wasp    | Decided, built 2026-12-13               |
+| Chapter 4 | Pond (`pond`)                  | A giant mosquito                        | Decided, built 2026-12-14               |
+| Chapter 5 | Vaulted cellar (`cellar`)      | The Iron Woodlouse                      | Claude's choice, built 2026-12-14       |
 | Chapter 6 | Greenhouse (`greenhouse`)      | A praying mantis                        | Proposal                                |
 | Chapter 7 | Sunflower field (`sunflowers`) | A grasshopper                           | Proposal                                |
 | Chapter 8 | Cave (`cave`)                  | A giant spider                          | Decided                                 |
@@ -452,7 +452,7 @@ The user liked the nuptial flight and showed a level of Chicken Invaders 3 (2026
 - **The pollen:** an ant takes 100 hit points (about twelve stones at the fire power 1; 80 were too few for the user). A hit on the ball of honey sounds sticky (`hitHoney`). It bursts in a splash of honey with its own sound (`deathHoneypot`), and 2 grains of pollen fall (35 ants: 70 grains). An ant that flies out of the field takes its pollen with it.
 - **The end:** the level is won when the last pass is gone. The way to the goal counts the time. The hint at the start says "Honigtopfameisen: Abschießen, dem Honig ausweichen!" and "Jede platzt voller Pollen".
 - **The bot** (with the "Kernspucker"): with the fire power 2 to 3 (the strength of a player at this place), it kills 16 to 18 of 35 ants, collects about 10 of the 70 grains of pollen and loses 4 to 5 of 7 spots. With the fire power 1, it loses. It dodges much better than a person. A player who does nothing dies after about 34 seconds. (With 120 hit points or drops of the radius 18, the bot lost: it killed too few ants, and their drops filled the field.)
-- **Still open:** the user's verdict, and the choice of the sounds in the sound lab. Maybe a splash of honey on the floor where a drop lands.
+- **The user's verdict** (2026-12-10): "passt so". The sounds stay at candidate A. **Maybe later:** a splash of honey on the floor where a drop lands.
 
 ### The flood (built on 2026-12-13)
 
@@ -874,29 +874,12 @@ Each chapter needs some painted pictures, made with the image model (see STYLE.m
 
 That is about 5 pictures for each chapter, and about 45 for the 9 chapters of the campaign.
 
-## Changes to DESIGN.md
-
-These points in DESIGN.md do not agree with the campaign. Change them when we build it:
-
-- "There is no story": the campaign has a story.
-- "Structure: chapters of 10 waves": now chapters of levels, and a level has waves.
-- "Weapon capsules and the fire power": the capsules go, and the fire power is an upgrade in the workshop.
-- "13. Saving": the game saves after each level, not after each wave.
-- "The special weapons": `refillCharges()` runs at the start of each level, not of each wave.
-- "The mechanic" and "The mentor": they get their roles.
-
-## Wishes for later
-
-- **Battle music for each boss** (the user, 2026-12-12: "boss fights brauchen ihre eigene Kampfmusik, also jeder Boss seine eigene"): each boss fight gets its own track, not one shared track. Built 2026-12-13 (see the bosses above).
-
 ## Open questions
 
-- The number of levels in each chapter, and the number of waves in each level.
-- The enemies in the waves of chapter 1.
-- What the mentor says.
-- The attacks and phases of the queen of the ants.
+- What the mentor says, and his name.
 - The story of the campaign.
-- The bosses that are still proposals: the bosses of chapters 5, 6, 7 and 9 (see "The order of the chapters").
-- Prices and steps of the upgrades after chapter 1.
+- The bosses of chapters 6, 7 and 9: they are still proposals (see "The order of the chapters").
+- The prices and the steps of the upgrades in chapters 6 to 9.
 - How the sisters of the mechanic differ from each other.
-- The name of the mentor.
+
+The questions that we answered since the first plan: the levels of each chapter and their waves, the enemies of chapter 1, and the attacks and phases of the queen of the ants (see the chapters above). The changes to `DESIGN.md` that the campaign needed are made (2026-12-15). The battle music for each boss, a wish for later, is built (2026-12-13).
