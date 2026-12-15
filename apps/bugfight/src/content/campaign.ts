@@ -1913,6 +1913,7 @@ export const NEW_PROGRESS: CampaignProgress = {
   talismans: NO_TALISMANS,
   shelf: null,
   earned: {},
+  bonuses: { noDamage: [], allPollen: [] },
 };
 
 /** The most steps of each upgrade that the workshops among these levels sell. */
@@ -2167,7 +2168,8 @@ export function heartOf(level: CampaignLevel): BossHeart | null {
 
 /**
  * The progress after a won level: the level counts as won, Seven keeps its new pollen (`newPollen()`), and the spots
- * that he has left, but at least `LEAST_SPOTS`: each level starts with them.
+ * that he has left, but at least `LEAST_SPOTS`: each level starts with them. The map keeps the bonuses that he got in it
+ * (`bonusesWon()`).
  */
 export function progressAfterWin(
   progress: CampaignProgress,
@@ -2189,6 +2191,49 @@ export function progressAfterWin(
         ? progress.earned
         : { ...progress.earned, [level.id]: (progress.earned[level.id] ?? 0) + gain },
     spots: Math.min(Math.max(spots, LEAST_SPOTS), PLAYER.spots),
+    bonuses: withBonusesWon(progress.bonuses, level, pollen, hurt),
+  };
+}
+
+/** The bonuses of the map: the ids of the levels in which Seven got each bonus (`CampaignProgress.bonuses`). */
+type BonusLists = CampaignProgress["bonuses"];
+
+/** The list of the bonuses with this level in it, if it is not there yet. */
+function withLevel(list: readonly string[], id: string): string[] {
+  return list.includes(id) ? [...list] : [...list, id];
+}
+
+/**
+ * The lists of the bonuses after a won level: a bonus counts when it gave pollen, as on the screen after the level
+ * (a lit symbol there is a lit symbol on the map). A workshop has no bonus.
+ */
+function withBonusesWon(
+  lists: BonusLists,
+  level: CampaignLevel,
+  pollen: number,
+  hurt: boolean,
+): BonusLists {
+  if (level.kind === "workshop") return lists;
+  const { noDamage, allPollen } = bonusesOf(level, pollen, hurt);
+  return {
+    noDamage: noDamage > 0 ? withLevel(lists.noDamage, level.id) : lists.noDamage,
+    allPollen: allPollen > 0 ? withLevel(lists.allPollen, level.id) : lists.allPollen,
+  };
+}
+
+/**
+ * The bonuses that Seven got in a level at least once, for the map (the user's wish, 2026-12-15). A level that gave all its
+ * pollen gave both: only one game with both bonuses gives that sum (also from a file of before version 14). A boss fight
+ * has no bonus for all pollen.
+ */
+export function bonusesWon(
+  progress: CampaignProgress,
+  level: CampaignLevel,
+): { noDamage: boolean; allPollen: boolean } {
+  const complete = hasAllPollen(progress, level);
+  return {
+    noDamage: complete || progress.bonuses.noDamage.includes(level.id),
+    allPollen: level.kind !== "boss" && (complete || progress.bonuses.allPollen.includes(level.id)),
   };
 }
 

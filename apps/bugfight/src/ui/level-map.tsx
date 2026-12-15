@@ -3,6 +3,7 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { Split, Wrench } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import {
+  bonusesWon,
   hasAllPollen,
   isClosed,
   type CampaignLevel,
@@ -11,6 +12,7 @@ import {
 import type { SevenColor } from "../content/seven-colors.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ACTION_FONT } from "./action-font.ts";
+import { BonusMarks } from "./bonus-marks.tsx";
 import { CHOICE_ITEM } from "./choice-style.ts";
 import { BOSS_ICONS, LEVEL_ICONS } from "./enemy-icons.tsx";
 import { LevelMarks } from "./level-marks.tsx";
@@ -128,13 +130,28 @@ export function LevelMap({
           const index = part.levels.indexOf(level);
           const cleared = progress.cleared.includes(level.id);
           const full = cleared && hasAllPollen(progress, level);
+          // A workshop has no bonus.
+          const bonuses = cleared && level.kind !== "workshop" ? bonusesWon(progress, level) : null;
+          const got =
+            bonuses === null
+              ? []
+              : [
+                  ...(bonuses.noDamage ? [texts.bonusNames.noDamage] : []),
+                  ...(bonuses.allPollen ? [texts.bonusNames.allPollen] : []),
+                ];
           const { place, size } = MAP_PLACES[level.id];
           return (
             <Fragment key={level.id}>
               <ToggleGroupItem
                 value={level.id}
                 disabled={isClosed(level, progress)}
-                aria-label={texts.levelLabel(index + 1, texts.levelNames[level.id], cleared, full)}
+                aria-label={texts.levelLabel(
+                  index + 1,
+                  texts.levelNames[level.id],
+                  cleared,
+                  full,
+                  got,
+                )}
                 className={cn(
                   CHOICE_ITEM,
                   ACTION_FONT,
@@ -155,6 +172,9 @@ export function LevelMap({
                   className={cn("absolute -translate-1/2", MAP_SIZES[size].classes, place)}
                 >
                   <LevelMarks size={size} boss={level.kind === "boss"} full={full} />
+                  {bonuses !== null && (
+                    <BonusMarks {...bonuses} boss={level.kind === "boss"} color={sevenColor} />
+                  )}
                 </div>
               )}
               {level === chosen && (

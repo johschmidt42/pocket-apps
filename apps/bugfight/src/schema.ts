@@ -26,6 +26,7 @@ import { toV10 } from "./migrations/to-v10.ts";
 import { toV11 } from "./migrations/to-v11.ts";
 import { toV12 } from "./migrations/to-v12.ts";
 import { toV13 } from "./migrations/to-v13.ts";
+import { toV14 } from "./migrations/to-v14.ts";
 import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
 
@@ -42,7 +43,8 @@ import { FRAME_LIMITS } from "./content/frame-limits.ts";
  *   special weapons and his talismans (`content/slots.ts`: what he owns, what he carries, and the places), `powers`: the steps of
  *   each special weapon, and `shelf`: the
  *   talismans that the game dealt for the workshop that he visits now (null: none open, `dealTalismans()`), and
- *   `earned`: the grains that he earned in each level, by its id. A level gives its pollen only one time.
+ *   `earned`: the grains that he earned in each level, by its id. A level gives its pollen only one time. `bonuses`: the
+ *   ids of the levels in which he got the bonus for no damage and the bonus for all pollen (the map shows them).
  * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if the game is muted (the key M).
  * - `flow`: the flow of the campaign, a setting (`CAMPAIGN_FLOWS` in `content/campaign.ts`).
  * - `frameLimit`: the limit of the frame rate, a setting (`content/frame-limits.ts`).
@@ -71,6 +73,7 @@ const campaignSchema = z.object({
   talismans: slotsSchema(z.enum(TALISMANS)),
   shelf: z.array(z.enum(TALISMANS)).nullable(),
   earned: z.record(z.string(), count),
+  bonuses: z.object({ noDamage: z.array(z.string()), allPollen: z.array(z.string()) }),
 });
 
 const volume = z.number().min(0).max(1);
@@ -111,7 +114,7 @@ export const schema = defineDataSchema<BugfightData>({
     frameLimit: "60",
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4, toV5, toV6, toV7, toV8, toV9, toV10, toV11, toV12, toV13],
+  migrations: [toV2, toV3, toV4, toV5, toV6, toV7, toV8, toV9, toV10, toV11, toV12, toV13, toV14],
 });
 
 /**

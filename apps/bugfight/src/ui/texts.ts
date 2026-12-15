@@ -2974,9 +2974,18 @@ const ENGLISH = {
     `Pollen collected: ${String(pollen)} of ${String(all)}`,
   /** The label of the list of the levels on the map, for a screen reader. */
   levels: "Levels",
-  /** A level on the map for a screen reader: its number, its name, and if the player won it. */
-  levelLabel: (number: number, name: string, cleared: boolean, full: boolean) =>
-    `Level ${String(number)}: ${name}${full ? " (cleared, all pollen)" : cleared ? " (cleared)" : ""}`,
+  /**
+   * A level on the map for a screen reader: its number, its name, and if the player won it. `got`: the names of the
+   * bonuses that Seven got in the level (`bonusNames`). `full`: nothing more to earn there.
+   */
+  levelLabel: (
+    number: number,
+    name: string,
+    cleared: boolean,
+    full: boolean,
+    got: readonly string[],
+  ) =>
+    `Level ${String(number)}: ${name}${cleared ? ` (${["cleared", ...got.map((bonus) => bonus.toLowerCase()), ...(full ? ["complete"] : [])].join(", ")})` : ""}`,
   /** The pollen that Seven has, at the jar of the workshop. */
   pollenOwned: (pollen: number) => `Your pollen: ${String(pollen)}`,
   /** The map after the last level. */
@@ -5927,8 +5936,8 @@ const GERMAN: Texts = {
   },
   pollenJar: (pollen, all) => `Pollen gesammelt: ${String(pollen)} von ${String(all)}`,
   levels: "Level",
-  levelLabel: (number, name, cleared, full) =>
-    `Level ${String(number)}: ${name}${full ? " (geschafft, alle Pollen)" : cleared ? " (geschafft)" : ""}`,
+  levelLabel: (number, name, cleared, full, got) =>
+    `Level ${String(number)}: ${name}${cleared ? ` (${["geschafft", ...got.map((bonus) => bonus.charAt(0).toLowerCase() + bonus.slice(1)), ...(full ? ["komplett"] : [])].join(", ")})` : ""}`,
   pollenOwned: (pollen) => `Deine Pollen: ${String(pollen)}`,
   campaignDone: "Kapitel 5 geschafft! Kapitel 6 kommt bald.",
   levelWon: "Level geschafft!",

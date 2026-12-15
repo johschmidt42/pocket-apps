@@ -41,6 +41,7 @@ import {
   workshopsBefore,
   canSkipTutorial,
   progressAfterWin,
+  bonusesWon,
   progressBefore,
   progressOfAll,
   wavesOfLevel,
@@ -509,11 +510,42 @@ describe("the campaign", () => {
     expect(worse).toEqual({ ...first, spots: 4 });
     // All 15 grains and the bonuses of 3 and 2: the 10 grains above the first 10 are new.
     expect(newPollen(worse, level, 15, false)).toBe(10);
+    // The map keeps both bonuses of this game (the user's wish, 2026-12-15).
     expect(progressAfterWin(worse, level, 15, false, 7)).toEqual({
       ...first,
       pollen: 20,
       earned: { "first-wings": 20 },
+      bonuses: { noDamage: ["first-wings"], allPollen: ["first-wings"] },
     });
+  });
+
+  it("keeps each bonus of a level for the map, also from two games, and none for a workshop or all pollen of a boss", () => {
+    const level = levelOf("toolbox");
+    const hurt = progressAfterWin(NEW_PROGRESS, level, level.pollen, true, 7);
+    expect(bonusesWon(hurt, level)).toEqual({ noDamage: false, allPollen: true });
+    const both = progressAfterWin(hurt, level, 3, false, 7);
+    expect(bonusesWon(both, level)).toEqual({ noDamage: true, allPollen: true });
+    // A second game does not add the level twice.
+    expect(progressAfterWin(both, level, level.pollen, false, 7).bonuses).toEqual(both.bonuses);
+    // A bonus counts only when it gives pollen, as on the screen after the level: 2 grains give no bonus.
+    expect(progressAfterWin(NEW_PROGRESS, level, 2, false, 7).bonuses).toEqual(
+      NEW_PROGRESS.bonuses,
+    );
+    const workshop = levelOf("workshop");
+    expect(progressAfterWin(NEW_PROGRESS, workshop, 0, false, 7).bonuses).toEqual(
+      NEW_PROGRESS.bonuses,
+    );
+    const boss = levelOf("mini-boss");
+    expect(progressAfterWin(NEW_PROGRESS, boss, boss.pollen, false, 7).bonuses).toEqual({
+      noDamage: ["mini-boss"],
+      allPollen: [],
+    });
+    const beaten = { ...NEW_PROGRESS, earned: { "mini-boss": mostPollenOf(boss) } };
+    expect(bonusesWon(beaten, boss)).toEqual({ noDamage: true, allPollen: false });
+    // A file of before version 14 knows no bonus: a level with all its pollen shows both.
+    const old = { ...NEW_PROGRESS, earned: { toolbox: mostPollenOf(level) } };
+    expect(bonusesWon(old, level)).toEqual({ noDamage: true, allPollen: true });
+    expect(bonusesWon(NEW_PROGRESS, level)).toEqual({ noDamage: false, allPollen: false });
   });
 
   it("has at least three levels with fights before each boss of a chapter", () => {

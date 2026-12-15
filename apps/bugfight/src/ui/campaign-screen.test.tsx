@@ -316,6 +316,7 @@ it("marks a won level with a check, one with all its pollen with a golden check,
       tunnels: mostPollenOf(levelOf("tunnels")) - 1,
       "bullet-ant": mostPollenOf(levelOf("bullet-ant")),
     },
+    bonuses: { noDamage: ["nuptial-flight"], allPollen: ["tunnels"] },
   };
   render(
     <CampaignScreen
@@ -333,10 +334,10 @@ it("marks a won level with a check, one with all its pollen with a golden check,
   );
   expect(screen.getAllByRole("radio").map((button) => button.getAttribute("aria-label"))).toEqual([
     "Level 1: The Fork (cleared)",
-    "Level 2: The Entrance (cleared, all pollen)",
-    "Level 3: The Tunnels (cleared)",
-    "Level 4: The Nuptial Flight (cleared)",
-    "Level 5: The Bullet Ant (cleared, all pollen)",
+    "Level 2: The Entrance (cleared, no damage, all pollen, complete)",
+    "Level 3: The Tunnels (cleared, all pollen)",
+    "Level 4: The Nuptial Flight (cleared, no damage)",
+    "Level 5: The Bullet Ant (cleared, no damage, complete)",
     "Level 6: Workshop (cleared)",
     "Level 7: The Storerooms",
   ]);
@@ -344,6 +345,11 @@ it("marks a won level with a check, one with all its pollen with a golden check,
   expect(screen.getAllByTestId("check")).toHaveLength(4);
   expect(screen.getAllByTestId("golden-check")).toHaveLength(2);
   expect(screen.getAllByTestId("cross")).toHaveLength(1);
+  // The bonuses under the won levels with fights (not the two workshops): the boss has no flower.
+  expect(screen.getAllByTestId("no-damage")).toHaveLength(3);
+  expect(screen.getAllByTestId("no-damage-missed")).toHaveLength(1);
+  expect(screen.getAllByTestId("all-pollen")).toHaveLength(2);
+  expect(screen.getAllByTestId("all-pollen-missed")).toHaveLength(1);
 });
 
 it("shows the talismans of Seven and the button of his gear on each map after the tutorial", async () => {

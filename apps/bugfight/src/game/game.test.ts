@@ -982,6 +982,7 @@ describe("the campaign", () => {
       cleared: ["first-wings"],
       pollen: score + bonus,
       earned: { "first-wings": score + bonus },
+      bonuses: { noDamage: ["first-wings"], allPollen: allPollen > 0 ? ["first-wings"] : [] },
     });
     game.toMap();
     expect(game.info().screen).toBe("campaign");
@@ -1168,7 +1169,14 @@ describe("the campaign", () => {
     const saved = { ...progressBefore("toolbox"), pollen: 20, earned: { "first-wings": 20 } };
     const again = await win(saved);
     expect(again.result).toMatchObject({ all: 15, gained: 0 });
-    expect(again.progress).toEqual(saved);
+    // Only the marks of the map can change: this time Seven was not hit.
+    expect(again.progress).toEqual({
+      ...saved,
+      bonuses: {
+        noDamage: ["first-wings"],
+        allPollen: again.hud.score === 15 ? ["first-wings"] : [],
+      },
+    });
     // Seven has all these grains: the number at the top left stays.
     expect(again.hud.score).toBeGreaterThan(0);
     expect(again.hud.pollen).toBe(20);

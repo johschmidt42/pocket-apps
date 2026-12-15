@@ -4,8 +4,8 @@ import { DEFAULT_ROUND } from "./content/rounds.ts";
 import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
-  it("is at schema version 13: the campaign keeps the attachment on the barrel", () => {
-    expect(currentVersion(schema)).toBe(13);
+  it("is at schema version 14: the campaign keeps the bonuses of each level for the map", () => {
+    expect(currentVersion(schema)).toBe(14);
   });
 
   it("starts with the default setup and no records", () => {
@@ -27,6 +27,7 @@ describe("the data file of Bugfight", () => {
       talismans: { owned: [], worn: [], places: 2 },
       shelf: null,
       earned: {},
+      bonuses: { noDamage: [], allPollen: [] },
     });
   });
 
