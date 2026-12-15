@@ -2,7 +2,8 @@ import type { Sound, Variation } from "../audio/sound.ts";
 
 /**
  * The sounds of the game. Each sound has up to four candidates (A to D). The player listens to them in the sound lab
- * or in the debug panel, and chooses one. Then the game keeps the chosen candidate, and the others go away.
+ * or in the debug panel, and chooses one. The app file holds only the chosen candidate of most sounds: the other takes
+ * are in the sound library (see `FILES`).
  *
  * Most sounds are recordings from ElevenLabs: short MP3 files in `src/sounds/`. They were made from prompts in the
  * style of a playful, hand-drawn cartoon game (see `sound-library/README.md`). Each prompt gave three takes, and the
@@ -10,18 +11,23 @@ import type { Sound, Variation } from "../audio/sound.ts";
  * the player liked them in the first rounds. There, candidate A is the sound from code, and B to D are the takes.
  */
 
-/** Each file in `src/sounds/` goes into the app file. Thus the folder holds only the files that the game uses. */
-const FILES = import.meta.glob<string>("../sounds/*.mp3", {
+/**
+ * Each file in `src/sounds/` goes into the app file. Thus the folder holds only the files that the game plays: the chosen
+ * candidate of each sound, as Opus (`sound-library/tools/to-app.sh`). The other takes stay in `sound-library/` (all takes, with their prompts). To try one of them
+ * in the sound lab, copy it into `src/sounds/`.
+ */
+const FILES = import.meta.glob<string>("../sounds/*.ogg", {
   query: "?inline",
   import: "default",
   eager: true,
 });
 
-/** The data URL of a file in `src/sounds/`, by its name without ".mp3". */
+/** The data of a file that is not in `src/sounds/`: a candidate with such a file is left out (`playable()`). */
+const NO_FILE = "";
+
+/** The data URL of a file in `src/sounds/`, by its name without ".ogg", or `NO_FILE`. */
 function file(name: string): string {
-  const data = FILES[`../sounds/${name}.mp3`];
-  if (data === undefined) throw new Error(`The file "${name}.mp3" is not in src/sounds/.`);
-  return data;
+  return FILES[`../sounds/${name}.ogg`] ?? NO_FILE;
 }
 
 /**
@@ -493,7 +499,6 @@ export const SOUND_NAMES = [
   "lilyOpens",
   "deathDancemidge",
   "fireJump",
-  "pearlShot",
   "airbellBurst",
   "balsamThrow",
   "balsamOpen",
@@ -897,7 +902,7 @@ function recording(name: string, volume: number, gap: number): Sound {
 const LATER_CANDIDATES = ["b", "c", "d"] as const;
 
 /**
- * The takes of one prompt (`<name>-1.mp3`, `<name>-2.mp3` and so on) as candidates A, B, C and so on. Each take has its
+ * The takes of one prompt (`<name>-1`, `<name>-2` and so on) as candidates A, B, C and so on. Each take has its
  * own volume: the same loudness in the mix needs another volume for each take.
  */
 function takes(name: string, volumes: readonly [number, ...number[]], gap: number): Candidates {
@@ -1200,11 +1205,11 @@ const HIT: Sound = {
 };
 
 /**
- * All sounds with their candidates. The volume of each sound sets its loudness in the mix: the measured maximum
+ * All sounds with all their candidates, also those whose files are only in the sound library. The volume of each sound sets its loudness in the mix: the measured maximum
  * momentary loudness of a play, in LUFS, is in the comment. A soft sound of many (a seed that hits) is about -45, the
  * shot about -40, the death of an enemy -34, an explosion or the roar of a boss -25.
  */
-export const SOUNDS = {
+const CATALOG = {
   spit: codeAndTakes(SPIT, "spit", [0.75, 0.15, 0.14]), // -40.5
   fluff: takes("fluff", [0.17, 0.15, 0.18], 0.3), // -40
   fluffHit: takes("fluffHit", [0.089, 0.16, 0.11], 0.2), // -45
@@ -1213,6 +1218,7 @@ export const SOUNDS = {
   launch: takes("launch", [0.58, 0.51, 0.62], 0.7), // -31
   blast: { a: recording("blast-1-1", 1, 1.2) }, // -25
   // A loop: a quarter of the volume of the first try (-12 dB, the wish of the player, two times).
+  // Both takes are in the app file: the tests change the candidate of a loop while it plays.
   sevenWings: takes("loop-sevenWings", [0.045, 0.048], 2.4), // -56
   silkBurst: takes("silkBurst", [0.62, 0.71, 0.7], 0.9), // -28
   // Each play picks one of the five takes (the user, 2026-12-14: the old glide from the code did not fit).
@@ -1870,7 +1876,6 @@ export const SOUNDS = {
   lilyOpens: takes("lilyOpens", [0.67, 0.58], 1), // -28
   deathDancemidge: takes("deathDancemidge", [0.28, 0.7], 0.06), // -38
   fireJump: takes("fireJump", [0.21, 0.37], 0.06), // -37
-  pearlShot: takes("pearlShot", [0.33, 0.41], 0.1), // -35
   airbellBurst: takes("airbellBurst", [0.8, 0.48], 0.3), // -30
   balsamThrow: takes("balsamThrow", [0.51, 0.4], 0.15), // -34
   balsamOpen: takes("balsamOpen", [0.58, 0.99], 0.15), // -32
@@ -2137,6 +2142,38 @@ export const DEFAULT_CANDIDATES: Partial<Record<SoundName, Candidate>> = {
   leafTorn: "c",
   silkBurst: "c",
 };
+
+/** True if all files of the sound are in `src/sounds/`. */
+function hasFiles(sound: Sound): boolean {
+  return sound.layers.every(
+    (layer) =>
+      layer.kind !== "clip" ||
+      (layer.data !== NO_FILE && (layer.alternatives ?? []).every(({ data }) => data !== NO_FILE)),
+  );
+}
+
+/**
+ * The candidates of a sound that the game can play: those with all their files in `src/sounds/`. The chosen candidate
+ * (`DEFAULT_CANDIDATES`, else A) must be one of them. When A has no files, the chosen one takes its place.
+ */
+function playable(name: SoundName, candidates: Candidates): Candidates {
+  const chosen = DEFAULT_CANDIDATES[name] ?? "a";
+  const sound = candidates[chosen];
+  if (sound === undefined || !hasFiles(sound)) {
+    throw new Error(`A file of the sound "${name}" (candidate ${chosen}) is not in src/sounds/.`);
+  }
+  const first = hasFiles(candidates.a);
+  const result: Candidates = { a: first ? candidates.a : sound };
+  for (const key of LATER_CANDIDATES) {
+    const later = candidates[key];
+    if (later !== undefined && hasFiles(later) && (first || key !== chosen)) result[key] = later;
+  }
+  return result;
+}
+
+/** The sounds that the game can play, with their candidates (`playable()`). */
+export const SOUNDS: Record<SoundName, Candidates> = { ...CATALOG };
+for (const name of SOUND_NAMES) SOUNDS[name] = playable(name, CATALOG[name]);
 
 /** A candidate of a sound. Without this candidate, the sound has only A. */
 export function soundOf(name: SoundName, candidate: Candidate): Sound {

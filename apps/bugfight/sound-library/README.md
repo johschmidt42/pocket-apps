@@ -1,9 +1,9 @@
 # Sound recordings of bugfight
 
 All recordings for the game. ElevenLabs (Sound Effects, plan "Starter", with a commercial license) made them from the
-prompts below. Nothing here goes into the app file. The game uses copies of some files in `src/sounds/`: each file in
-`src/sounds/` goes into the app file (see `src/content/sounds.ts`). Keep all takes here, also the ones that the game
-does not use: they can fit another sound later.
+prompts below. Nothing here goes into the app file. The game uses Opus copies of the files that it plays in
+`src/sounds/`: each file in `src/sounds/` goes into the app file (see `src/content/sounds.ts`). `tools/to-app.sh` makes
+a copy. Keep all takes here, also the ones that the game does not use: they can fit another sound later.
 
 ## Make new sounds
 
@@ -58,12 +58,13 @@ folder (`apps/bugfight/sound-library/`). `make-loop.py` is in this folder, the o
 
 2. Run `zsh tools/make-sounds.sh <file.tsv>`. It makes the takes in this folder. It does not make a take again if its
    file is already here. It sets the loudness of each take: a sound to −18 LUFS max momentary, without the silence at
-   its start and end (`tools/normalize.sh`); a loop to −24 LUFS, with nothing cut. It copies the takes to `src/sounds/`.
+   its start and end (`tools/normalize.sh`); a loop to −24 LUFS, with nothing cut. It puts the takes into `src/sounds/`
+   as Opus (`tools/to-app.sh`).
    A failed take prints `FAILED` and the error. Run the script again: it makes only the takes that are missing.
 3. Put all takes into the game as candidates (step 5). The user listens in the sound lab and chooses. After the
    choice, delete from `src/sounds/` the takes that the game does not use. Keep all takes in this folder.
-4. For a sound that loops: run `python3 make-loop.py <name>-1.mp3 loop-<name>-1.mp3 --length <s>`, and copy the loop
-   file to `src/sounds/`. Use a length of about 0.6 s less than the take (2.4 s for a take of 3 s). See "Loops".
+4. For a sound that loops: run `python3 make-loop.py <name>-1.mp3 loop-<name>-1.mp3 --length <s>`, and run
+   `zsh tools/to-app.sh loop-<name>-1.mp3`. Use a length of about 0.6 s less than the take (2.4 s for a take of 3 s). See "Loops".
 5. Add the sound to `src/content/sounds.ts`. Read the JSDoc of the helpers there.
    - Add the name to `SOUND_NAMES`.
    - Add the candidates to `SOUNDS`. `takes("<name>", [1, 1, 1], gap)` makes each take a candidate. `oneTake()` uses
@@ -104,10 +105,18 @@ folder (`apps/bugfight/sound-library/`). `make-loop.py` is in this folder, the o
    2 s. `--length 0` keeps all that is left (about 48 s). It prints the length. If the piece grows much louder from its
    start to its end, first make it even: `ffmpeg -i <take> -af "loudnorm=I=-16:LRA=1" <even>.mp3`. Else the loop
    becomes quiet again at its seam.
-4. Copy the loop to `src/sounds/`. Add it with `music("loop-<name>-<take>", length, volume)` in
+4. Run `zsh tools/to-app.sh loop-<name>-<take>.mp3`. Add it with `music("loop-<name>-<take>", length, volume)` in
    `src/content/sounds.ts`. The volume is `10 ^ ((−29 − I) / 20)`. I is the integrated loudness of the loop file (the
    `I:` line of the ffmpeg summary). The mixer and its stereo make the music about 5 dB quieter, so the music then has
    −34 LUFS in the game.
+
+### The files in the game
+
+`src/sounds/` holds only the chosen candidate of each sound. The other takes are only here. To try one of them in the
+sound lab, run `zsh tools/to-app.sh <take>.mp3`. The game plays a candidate only when all its files are in
+`src/sounds/` (`playable()` in `src/content/sounds.ts`). The files are Opus in Ogg: music with 40 kbit/s, all other
+sounds with 48 kbit/s. Chromium decodes them with the same length as the MP3 and at the same sample, so the loops keep
+their seams.
 
 ### Other tools
 

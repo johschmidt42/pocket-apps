@@ -2,7 +2,7 @@
 # Usage: make-sounds.sh <prompts.tsv>
 # TSV columns (tab-separated): name, takes, seconds, style, loop (0|1), prompt.
 # Styles: play, boss, loop, ui, jingle, epic, ambience (see eleven-sound.sh).
-# Makes the takes that are not in the library yet, normalizes them into the library and copies them to src/sounds/.
+# Makes the takes that are not in the library yet, normalizes them into the library and puts them into src/sounds/ (`to-app.sh`).
 # The plan allows two requests at the same time: more give the error 429 "concurrent_limit_exceeded".
 set -u
 # Without ffmpeg, the takes cost credits and are lost: the raw folder goes at the end. Stop before the first request.
@@ -11,7 +11,6 @@ for tool in ffmpeg ffprobe bc; do
 done
 TOOLS=${0:A:h}
 LIBRARY=${TOOLS:h}
-APP=${LIBRARY:h}
 RAW=$(mktemp -d)
 while IFS=$'\t' read name n sec style loop prompt; do
   [[ -z $name || $name == \#* ]] && continue
@@ -29,7 +28,7 @@ for f in $RAW/*.mp3(N); do
   else
     $TOOLS/normalize.sh $f $LIBRARY/$n.mp3 > /dev/null
   fi
-  cp $LIBRARY/$n.mp3 $APP/src/sounds/
+  $TOOLS/to-app.sh $LIBRARY/$n.mp3
   echo "made $n"
 done
 rm -rf $RAW

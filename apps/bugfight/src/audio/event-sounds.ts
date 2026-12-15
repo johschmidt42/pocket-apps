@@ -43,7 +43,6 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "maple-strike": "mapleStrike",
   "nettle-burst": "nettleBurst",
   // The talismans of chapter 4: a pearl flies, the bubble of the diving bell bursts.
-  "pearl-shot": "pearlShot",
   "airbell-burst": "airbellBurst",
   "player-hit": "sevenHit",
   "player-died": "sevenDied",

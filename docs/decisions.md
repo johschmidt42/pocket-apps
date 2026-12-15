@@ -3,6 +3,15 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-15: Bugfight sounds as Opus, only the chosen takes in the app file
+
+- **Context:** The app file of `bugfight` had 52 MB, and the browser downloaded 35.5 MB (GitHub Pages sends it with gzip). 47 MB of it were the sounds: 1531 MP3 files as base64. Of them, 761 files were takes that the game never plays: only the sound lab played them as other candidates. The game plays one candidate of each sound.
+- **Decision:** `src/sounds/` holds only the chosen candidate of each sound. All takes stay in `apps/bugfight/sound-library/`. `src/content/sounds.ts` still lists all candidates, and it leaves out each candidate without its files (`playable()`). The shot and the hit keep their takes: there the sound lab compares them with the sounds from code.
+- **Decision:** The files in `src/sounds/` are Opus in Ogg, not MP3: music with 40 kbit/s (the MP3 had 64 kbit/s), all other sounds with 48 kbit/s (the MP3 had 96 kbit/s). Opus gives the same quality with fewer bits. `sound-library/tools/to-app.sh` makes these copies. The MP3 files in the library stay the originals.
+- **Result:** The app file has 26 MB, and the browser downloads 17.6 MB. In Chromium, each Opus file decodes with the length of its MP3 (at most one sample of difference) and at the same sample: the loops keep their seams. The loudness of the sounds stays the same (about 0.5 LU of difference).
+- **Limit:** We checked the files only in Chromium, and we support only Chromium. Older versions of Safari cannot decode Opus in Ogg.
+- **Rejected:** Sound files next to the app file. Each app is one file, and the service worker keeps the app files for the start without a connection.
+
 ## 2026-12-14: ESLint in three parts
 
 - **Context:** With chapter 5 of `bugfight`, `pnpm lint` stopped with "heap out of memory" again, at the limit of 8 GB (see "More memory for ESLint", 2026-11-17). The type-aware rules keep the TypeScript programs of all apps in memory until ESLint ends. `bugfight` has about 1300 files and is much larger than each other app.

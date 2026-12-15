@@ -19,7 +19,7 @@ describe("the sounds of the sound lab", () => {
       expect(layer.start).toBeGreaterThanOrEqual(0);
     }
     for (const clip of sound.layers.filter((layer) => layer.kind === "clip")) {
-      expect(clip.data).toMatch(/^data:audio\/mpeg;base64,/);
+      expect(clip.data).toMatch(/^data:audio\/ogg;base64,/);
       expect(clip.rate).toBeGreaterThan(0);
     }
     for (const layer of sound.layers.filter((layer) => layer.kind !== "clip")) {
@@ -50,7 +50,9 @@ describe("the sounds of the sound lab", () => {
   it("gives a sound without a candidate its candidate A", () => {
     expect(candidatesOf("blast")).toEqual(["a"]);
     expect(candidatesOf("spit")).toEqual(["a", "b", "c", "d"]);
-    expect(candidatesOf("queenRoar")).toEqual(["a", "b", "c"]);
+    // The other takes of most sounds are only in the sound library.
+    expect(candidatesOf("queenRoar")).toEqual(["a"]);
+    expect(candidatesOf("sevenWings")).toEqual(["a", "b"]);
     expect(soundOf("blast", "d")).toBe(soundOf("blast", "a"));
     // The shot from code is A, its recordings are B to D.
     expect(isRecording("spit", "a")).toBe(false);

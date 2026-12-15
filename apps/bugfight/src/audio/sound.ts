@@ -62,7 +62,7 @@ export type Noise = Envelope & {
  */
 export type Clip = {
   kind: "clip";
-  /** The file as a data URL, from an import with "?inline": `import file from "../sounds/x.mp3?inline"`. */
+  /** The file as a data URL, from an import with "?inline": `import file from "../sounds/x.ogg?inline"`. */
   data: string;
   /** The time from the start of the sound to the start of the clip. */
   start: number;
