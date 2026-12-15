@@ -1,3 +1,4 @@
+import { speedIn } from "./pearl-ring.ts";
 import {
   BLOCK_KINDS,
   ENEMY_KINDS,
@@ -123,8 +124,10 @@ export function moveDrops(state: GameState): void {
   for (const drop of state.drops) {
     drop.prevX = drop.x;
     drop.prevY = drop.y;
-    drop.x += drop.speedX * TICK_SECONDS;
-    drop.y += drop.speedY * TICK_SECONDS;
+    // In the still water of the river pearl, a shot is slower.
+    const part = speedIn(state, drop);
+    drop.x += drop.speedX * TICK_SECONDS * part;
+    drop.y += drop.speedY * TICK_SECONDS * part;
     const gone =
       drop.y < -FIELD.height / 2 - out ||
       drop.y > FIELD.height / 2 + out ||

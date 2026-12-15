@@ -142,6 +142,24 @@ describe("the resin in the picture", () => {
 });
 
 describe("the talismans of chapter 4 in the picture", () => {
+  it("lay the still water of the river pearl around Seven, as large as its circle", () => {
+    const view = createTalismansView();
+    const state = createState();
+    const water = named(view.object, "pearl");
+    view.update(state, [], 0.1);
+    expect(water.visible).toBe(false);
+    state.player.talismans = ["pearl"];
+    state.player.x = 120;
+    view.update(state, [], 0.1);
+    expect(water.visible).toBe(true);
+    expect(water.position.x).toBe(120);
+    expect(water.scale.x).toBe(TALISMAN.pearl.radius);
+    state.over = "lost";
+    view.update(state, [], 0.1);
+    expect(water.visible).toBe(false);
+    view.dispose();
+  });
+
   it("wrap him in the bubble after a hit, and show the air of its burst", () => {
     const view = createTalismansView();
     const state = createState();
@@ -169,27 +187,6 @@ describe("the talismans of chapter 4 in the picture", () => {
     view.dispose();
   });
 
-  it("show a pearl as a ball with a wide shine; the flame of a chili stone stays behind it", () => {
-    const view = createSeedsView();
-    const stone = {
-      ...{ x: 0, y: 0, prevX: 0, prevY: 0, speedX: 0, speedY: 1700, radius: 7, damage: 8 },
-      ...{ pierce: 0, finale: false, hit: [] },
-    };
-    view.update(
-      [
-        { ...stone, kind: "stone" },
-        { ...stone, kind: "stone", pearl: true },
-        { ...stone, kind: "stone", coat: "chili", pearl: true },
-      ],
-      1,
-    );
-    const halos = view.object.children.map((picture) => picture.children[0]!.visible);
-    expect(halos).toEqual([false, true, true]);
-    const cores = view.object.children.map((picture) => picture.children[3]!.visible);
-    expect(cores).toEqual([false, false, true]);
-    view.dispose();
-  });
-
   it("show a stone that the rubber ring sent back smaller, and without the flame of the chili", () => {
     const view = createSeedsView();
     const stone = {
@@ -210,7 +207,6 @@ describe("the effects of the things of the chapters 4 and 5", () => {
     expect(isShopEvent({ type: "player-hit" })).toBe(false);
     const events: ShopEvent[] = [
       { type: "fire-jump", fromX: 0, fromY: 0, x: 90, y: 0 },
-      { type: "pearl-shot" },
       { type: "airbell-burst", x: 1, y: 2 },
       { type: "pod-burst", x: 1, y: 2, size: 1, chain: 1 },
       { type: "cork-bounce", x: 1, y: 2, hit: true },
@@ -220,18 +216,13 @@ describe("the effects of the things of the chapters 4 and 5", () => {
     for (const event of events) {
       expect(isShopEvent(event)).toBe(true);
       const burst = vi.fn();
-      const shake = shopEffects(event, { burst } as never, { x: 7, y: 8 });
+      const shake = shopEffects(event, { burst } as never);
       expect(burst).toHaveBeenCalled();
       expect(shake).toBeLessThan(0.25);
     }
-    const burst = vi.fn();
-    shopEffects({ type: "pearl-shot" }, { burst } as never, { x: 7, y: 8 });
-    expect(burst).toHaveBeenCalledWith(7, 8, expect.anything());
     // The fire jumps in a bow of many flames.
-    burst.mockClear();
-    shopEffects({ type: "fire-jump", fromX: 0, fromY: 0, x: 90, y: 0 }, { burst } as never, {
-      ...{ x: 0, y: 0 },
-    });
+    const burst = vi.fn();
+    shopEffects({ type: "fire-jump", fromX: 0, fromY: 0, x: 90, y: 0 }, { burst } as never);
     expect(burst.mock.calls.length).toBeGreaterThan(5);
   });
 });

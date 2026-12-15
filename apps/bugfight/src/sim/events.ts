@@ -563,7 +563,6 @@ export type SimEvent =
   /** The leaf of the nettle (a talisman) stings back after a hit on Seven: a burst around him. */
   | { type: "nettle-burst"; x: number; y: number }
   /** Seven shot a pearl in place of a stone (a talisman). */
-  | { type: "pearl-shot" }
   /** The bubble of the diving bell (a talisman) burst around Seven: the shots near him are gone. */
   | { type: "airbell-burst"; x: number; y: number }
   /** A ripe pod of the touch-me-not burst here: its number in the chain, from 1. `size`: its circle, as of a special burst. */

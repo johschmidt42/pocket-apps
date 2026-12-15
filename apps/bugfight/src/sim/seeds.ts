@@ -5,7 +5,6 @@ import { barrelOf, ofStep, seedsOf, SEED_SHOOTER, type SeedCore } from "../conte
 import { isBossKind } from "./boss.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { clearShots } from "./blast-circle.ts";
 import { cranked, sideStones, turnCrank } from "./attachment.ts";
 import { cycleMagazine } from "./magazine.ts";
 import { bounceBack, canBounce } from "./rubber.ts";
@@ -33,9 +32,6 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
     const { count, damage, radius, speed, gap } = barrelOf(player.barrel, plain, player.barrelStep);
     const used = roundsUsed(player, 1);
     const drum = drumShot(player, used, left);
-    const pearl = !drum.finale && shootsPearl(player);
-    if (pearl) events.push({ type: "pearl-shot" });
-    const { damage: harder, size } = pearl ? TALISMAN.pearl : { damage: 1, size: 1 };
     for (let index = 0; index < count; index++) {
       const x = player.x + (index - (count - 1) / 2) * gap;
       const y = player.y + MUZZLE_Y;
@@ -46,14 +42,13 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         prevY: y,
         speedX: 0,
         speedY: speed,
-        radius: drum.finale ? radius * SEED_SHOOTER.drums.finale.size : radius * size,
-        damage: damage * hornFactor(player) * drum.damage * harder,
+        radius: drum.finale ? radius * SEED_SHOOTER.drums.finale.size : radius,
+        damage: damage * hornFactor(player) * drum.damage,
         kind: KIND_OF_CORE[player.core],
         ...(player.coat === "none" ? {} : { coat: player.coat }),
         pierce: player.core === "pierce" ? ofStep(weapon.pierceThrough, player.coreStep) : 0,
         finale: drum.finale,
         ...(drum.glow === null ? {} : { glow: drum.glow }),
-        ...(pearl ? { pearl } : {}),
         hit: [],
       });
     }
@@ -117,18 +112,6 @@ function drumShot(player: Player, used: number, left: number): DrumShot {
 function hornFactor({ talismans, spots }: Player): number {
   const { horn } = TALISMAN;
   return talismans.includes("horn") && spots <= horn.spots ? horn.damage : 1;
-}
-
-/**
- * The river pearl (a talisman): true if this shot is a pearl. The two stones of a double barrel are one shot. A blast stone
- * of the finale drum is never a pearl: the pearl waits for the next shot.
- */
-function shootsPearl(player: Player): boolean {
-  if (!player.talismans.includes("pearl")) return false;
-  player.pearlShots += 1;
-  if (player.pearlShots < TALISMAN.pearl.every) return false;
-  player.pearlShots = 0;
-  return true;
 }
 
 /** The finale drum ticks from this number on before its first blast stone (its glow starts there too). */
@@ -289,10 +272,6 @@ export function moveSeeds(state: GameState, events: SimEvent[] = []): void {
     seed.x += seed.speedX * TICK_SECONDS;
     seed.y += seed.speedY * TICK_SECONDS;
     if (canBounce(state, seed)) bounceBack(state, seed, events);
-    // A pearl takes the enemy shots on its way with it.
-    if (seed.pearl === true) {
-      clearShots(state, { x: seed.x, y: seed.y, radius: TALISMAN.pearl.wash });
-    }
     if (Math.abs(seed.y) > top || Math.abs(seed.x) > side) continue;
     state.seeds[kept] = seed;
     kept += 1;

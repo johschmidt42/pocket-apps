@@ -179,8 +179,6 @@ export type Player = {
   maple: Maple | null;
   /** True after a hit on Seven with the leaf of the nettle (a talisman): it bursts in the next tick (`sim/nettle.ts`). */
   nettleStings: boolean;
-  /** The shots since the last pearl (the talisman "pearl"). */
-  pearlShots: number;
   /** True while the bubble of the diving bell (a talisman) is around him after a hit (`sim/airbell.ts`). */
   inAirbell: boolean;
 };
@@ -397,8 +395,6 @@ export type Seed = {
    * stones (`heat` from 0 to 1), "fresh" for a stone that came back to the refill drum and hits harder.
    */
   glow?: { kind: "ember"; heat: number } | { kind: "fresh" };
-  /** Optional. True for a river pearl (a talisman): it is larger, it shines, and it hits harder. */
-  pearl?: true;
   /**
    * Optional. True for a small stone of the fan, and for its splinters: it cost no round, thus the refill drum gets none back,
    * and its kind works as at the first step.
@@ -5401,7 +5397,6 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       acorn: false,
       maple: null,
       nettleStings: false,
-      pearlShots: 0,
       inAirbell: false,
     },
     puffs: [],

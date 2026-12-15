@@ -1243,8 +1243,7 @@ export function createEffects(seed: number): Effects {
           continue;
         }
         if (isShopEvent(event)) {
-          const muzzle = { x: player.x, y: player.y + MUZZLE_Y };
-          trauma = Math.max(trauma, shopEffects(event, particles, muzzle));
+          trauma = Math.max(trauma, shopEffects(event, particles));
           continue;
         }
         if (isLonglegsEvent(event)) {

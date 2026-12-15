@@ -10,7 +10,6 @@ import { GLOW } from "./stage.ts";
 
 const SHOP_EVENTS = [
   "fire-jump",
-  "pearl-shot",
   "airbell-burst",
   "pod-burst",
   "cork-bounce",
@@ -49,16 +48,6 @@ const BUBBLE_BITS: Burst = {
   size: 6,
   seconds: 0.5,
   fall: 420,
-};
-/** A small shine at the muzzle for a pearl. */
-const PEARL_SHINE: Burst = {
-  look: "dot",
-  count: 6,
-  colors: [glow("#ffffff"), new Color("#d9e6ff"), new Color("#ffe9f6")],
-  slowest: 60,
-  fastest: 200,
-  size: 4,
-  seconds: 0.25,
 };
 /** Juice and crumbs of a pod that bursts. */
 const POD_BITS: Burst = {
@@ -102,12 +91,8 @@ const RUBBER_SHINE: Burst = {
   seconds: 0.25,
 };
 
-/** Starts the effects of an event. `muzzle` is the place where the stones of Seven leave his weapon. Returns its shake. */
-export function shopEffects(
-  event: ShopEvent,
-  particles: Particles,
-  muzzle: { x: number; y: number },
-): number {
+/** Starts the effects of an event. Returns its shake. */
+export function shopEffects(event: ShopEvent, particles: Particles): number {
   switch (event.type) {
     case "fire-jump": {
       const wayX = event.x - event.fromX;
@@ -125,9 +110,6 @@ export function shopEffects(
       }
       return 0;
     }
-    case "pearl-shot":
-      particles.burst(muzzle.x, muzzle.y, PEARL_SHINE);
-      return 0;
     case "airbell-burst":
       particles.burst(event.x, event.y, BUBBLE_BITS);
       return 0.15;

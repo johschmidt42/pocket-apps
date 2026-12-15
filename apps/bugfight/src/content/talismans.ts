@@ -16,8 +16,7 @@ import type { Slots } from "./slots.ts";
  *   (`sim/maple.ts`).
  * - "nettle": the leaf of a stinging nettle. What hurts Seven burns itself: a hit on him sets off a burst around him
  *   (`sim/nettle.ts`).
- * - "pearl": a river pearl. Each few shots, Seven shoots a pearl in place of a stone: it hits much harder and takes the enemy
- *   shots on its way with it, as a mussel wraps each grain of sand.
+ * - "pearl": a river pearl. Still water lies around Seven: the enemy shots in it fly slower (`sim/pearl-ring.ts`).
  * - "airbell": the diving bell of a water spider. After a hit, a bubble of air protects Seven longer, and bursts
  *   (`sim/airbell.ts`).
  * - "key": the old key of the cellar. All things in the workshops cost less while he wears it (`priceFor()` in
@@ -75,9 +74,9 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
  *   times the damage of a stone of Seven.
  * - `nettle`: the burst destroys all enemy shots in `clear` field units, and does `damage` times the damage of a stone of
  *   Seven to each enemy in `radius`.
- * - `pearl`: each `every`-th shot of Seven is a pearl with `damage` times the damage, `size` times as large. On its way, it
- *   takes the enemy shots in `wash` field units with it. (First, it only hit harder: the user felt no difference to the
- *   blast stones of the finale drum, 2026-12-14.)
+ * - `pearl`: the enemy shots nearer than `radius` field units to Seven move at `slow` times their speed. (First, each 8th
+ *   shot was a stronger pearl: the user felt no difference to the blast stones of the finale drum. Then it also took the
+ *   enemy shots on its way with it: too strong, the user, 2026-12-15.)
  * - `airbell`: after a hit, Seven is safe for `safe` times the usual time. At its end, the bubble bursts in `radius` field
  *   units: it destroys the enemy shots and does `damage` times the damage of a stone of Seven to each enemy. (First 2 times,
  *   260 units and no damage: too weak, the user, 2026-12-14.)
@@ -94,7 +93,7 @@ export const TALISMAN = {
   horn: { spots: 2, damage: 1.4 },
   maple: { orbit: 74, seconds: 1.15, radius: 24, restSeconds: 1.6, damage: 3 },
   nettle: { clear: 420, radius: 270, damage: 8 },
-  pearl: { every: 8, damage: 2.5, size: 1.55, wash: 62 },
+  pearl: { radius: 150, slow: 0.5 },
   airbell: { safe: 2.5, radius: 286, damage: 12 },
   key: { part: 0.9 },
   rubber: { damage: 0.5, turn: 0.45, reach: 900 },

@@ -761,7 +761,6 @@ const ENGLISH = {
     lilyOpens: "Water lily opens",
     deathDancemidge: "Dancing midge dies",
     fireJump: "Fire jumps",
-    pearlShot: "River pearl flies",
     airbellBurst: "Diving bell bursts",
     balsamThrow: "Touch-me-not thrown",
     balsamOpen: "Big pod opens",
@@ -1552,7 +1551,6 @@ const ENGLISH = {
     lilyOpens: "The last petal is gone: the great water lily opens, full of pollen.",
     deathDancemidge: "A dancing midge is hit: it spins away like the seed of a maple.",
     fireJump: "The fire of the chili jumps from a dead enemy to the next one.",
-    pearlShot: "Seven shoots a pearl in place of a stone.",
     airbellBurst:
       "The bubble around Seven bursts: the wave hits the enemies near him and washes their shots away.",
     balsamThrow: "Seven throws a pod of touch-me-not.",
@@ -2677,7 +2675,7 @@ const ENGLISH = {
     nettle:
       "It stings back: each hit on you sets off a burst. It hurts the enemies near you and destroys the shots around you.",
     pearl:
-      "Each 8th shot is a shining pearl. It takes all enemy shots on its way with it, and it hits with 2.5 times the damage.",
+      "Still water lies around you, as in a calm bend of the river. Enemy shots in it fly at only half their speed: you have more time to dodge them.",
     airbell:
       "A bubble of air, as the water spider makes one. After a hit, it protects you 2.5 times as long. Then it bursts: a wave of water hits the enemies near you hard and washes their shots away.",
     key: "It opens the good drawer: everything in the workshops costs you 10 % less.",
@@ -3744,7 +3742,6 @@ const GERMAN: Texts = {
     lilyOpens: "Seerose öffnet sich",
     deathDancemidge: "Zuckmücke stirbt",
     fireJump: "Feuer springt über",
-    pearlShot: "Flussperle fliegt",
     airbellBurst: "Taucherglocke platzt",
     balsamThrow: "Springkraut geworfen",
     balsamOpen: "Große Schote springt auf",
@@ -4547,7 +4544,6 @@ const GERMAN: Texts = {
     lilyOpens: "Das letzte Blatt ist weg: Die große Seerose öffnet sich, voller Pollen.",
     deathDancemidge: "Eine Zuckmücke ist getroffen: Sie trudelt weg wie ein Ahornsamen.",
     fireJump: "Das Chili-Feuer springt von einem toten Gegner zum nächsten.",
-    pearlShot: "Seven schießt eine Perle statt eines Kerns.",
     airbellBurst:
       "Die Luftblase um Seven platzt: Die Welle trifft die Gegner in der Nähe und spült ihre Schüsse weg.",
     balsamThrow: "Seven wirft eine Schote Springkraut.",
@@ -5646,7 +5642,7 @@ const GERMAN: Texts = {
     nettle:
       "Sie sticht zurück: Jeder Treffer auf dich löst eine Welle aus. Sie verletzt Gegner in der Nähe und zerstört die Schüsse um dich herum.",
     pearl:
-      "Jeder 8. Schuss ist eine schimmernde Perle. Sie nimmt alle gegnerischen Schüsse auf ihrem Weg mit und trifft mit 2,5-fachem Schaden.",
+      "Um dich liegt stilles Wasser, wie in einer ruhigen Flussbiegung. Gegnerische Schüsse darin fliegen nur halb so schnell: Du hast mehr Zeit zum Ausweichen.",
     airbell:
       "Eine Luftblase, wie die Wasserspinne sie baut. Nach einem Treffer schützt sie dich 2,5-mal so lange. Dann platzt sie: Eine Welle trifft die Gegner um dich hart und spült ihre Schüsse weg.",
     key: "Er öffnet die gute Schublade: In den Werkstätten kostet dich alles 10 % weniger.",
