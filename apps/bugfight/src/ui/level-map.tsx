@@ -1,7 +1,7 @@
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Split, Wrench } from "lucide-react";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ReactNode, useId } from "react";
 import {
   bonusesWon,
   hasAllPollen,
@@ -17,6 +17,7 @@ import { CHOICE_ITEM } from "./choice-style.ts";
 import { BOSS_ICONS, LEVEL_ICONS } from "./enemy-icons.tsx";
 import { LevelMarks } from "./level-marks.tsx";
 import { fogOf, MAP_PLACES, MAP_SIZES, pathStep, shownSteps } from "./map-places.ts";
+import { MAP_PICTURES } from "./map-pictures.ts";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
@@ -92,6 +93,9 @@ export function LevelMap({
   const fog = fogOf(part.levels, open);
   const end = part.levels.at(-1);
   const hidden = end !== undefined && !open.includes(end) ? end : undefined;
+  const painted = MAP_PICTURES[part.id];
+  const trailId = useId();
+  const maskId = useId();
   return (
     <>
       <svg
@@ -99,10 +103,52 @@ export function LevelMap({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 size-full"
       >
+        {painted !== undefined && (
+          <defs>
+            {/* A soft blur: the trail looks painted, as the picture under it. */}
+            <filter id={trailId} x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation={0.35} />
+            </filter>
+            {/* The path goes behind the things of the picture in front of it, with soft edges. */}
+            <mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={100} height={56.25}>
+              <rect width={100} height={56.25} fill="white" />
+              {painted.behind.map((box) => (
+                <rect
+                  key={`${String(box.x)} ${String(box.y)}`}
+                  {...box}
+                  rx={1}
+                  fill="black"
+                  filter={`url(#${trailId})`}
+                />
+              ))}
+            </mask>
+          </defs>
+        )}
         {shownSteps(part.levels, open).map(({ id, index, known }) => (
-          <g key={id} fill="none" strokeLinecap="round">
+          <g
+            key={id}
+            fill="none"
+            strokeLinecap="round"
+            mask={painted === undefined ? undefined : `url(#${maskId})`}
+          >
+            {painted !== undefined && (
+              // On a painted map, the path is a trodden trail of earth through the grass, under the dashes.
+              <path
+                d={pathStep(places, index)}
+                stroke="#7a5530"
+                strokeOpacity={0.7}
+                strokeWidth={2.6}
+                filter={`url(#${trailId})`}
+              />
+            )}
             {/* A dark bed under the dashes: the path shows on each scene. */}
-            <path d={pathStep(places, index)} stroke="rgb(8 14 10 / 0.55)" strokeWidth={1.5} />
+            <path
+              d={pathStep(places, index)}
+              stroke="rgb(8 14 10)"
+              // On a painted map, the trail is the bed: a light bed lets its earth show.
+              strokeOpacity={painted === undefined ? 0.55 : 0.3}
+              strokeWidth={1.5}
+            />
             <path
               d={pathStep(places, index)}
               stroke={known ? "#ffd83a" : "#b9c4b0"}

@@ -20,6 +20,7 @@ import { ACTION_FONT, FIRE_LETTERS } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
 import { BackButton } from "./back-button.tsx";
 import { LevelMap } from "./level-map.tsx";
+import { MAP_PICTURES } from "./map-pictures.ts";
 import { ReplayQuestion } from "./replay-question.tsx";
 import { Score } from "./score.tsx";
 import { SevenGear } from "./seven-gear.tsx";
@@ -122,7 +123,13 @@ export function CampaignScreen({
   };
   return (
     <>
-      <section className="absolute inset-0 bg-[rgb(4_12_6/0.6)] text-[#f4f7ee]">
+      <section
+        className={cn(
+          "absolute inset-0 text-[#f4f7ee]",
+          // A painted map of the part, or the scene of the game behind a dark veil.
+          (part !== undefined && MAP_PICTURES[part.id]?.picture) ?? "bg-[rgb(4_12_6/0.6)]",
+        )}
+      >
         <div className="absolute top-[1cqw] left-1/2 flex w-max -translate-x-1/2 flex-col items-center gap-[0.1cqw]">
           <h2 className={cn(ACTION_FONT, FIRE_LETTERS, "text-[3.4cqw]")}>{texts.mapTitle}</h2>
           {part !== undefined && (

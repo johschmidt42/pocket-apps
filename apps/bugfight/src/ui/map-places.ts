@@ -15,12 +15,15 @@ export type MapPlace = { x: number; y: number; place: string; size: MapSize };
 export type MapSize = "step" | "mini" | "end";
 
 export const MAP_PLACES: Record<LevelId, MapPlace> = {
-  // The tutorial: a small snake, with the big caterpillar in the middle.
-  "first-wings": { x: 22, y: 19, place: "top-[19cqw] left-[22cqw]", size: "step" },
-  toolbox: { x: 40, y: 15, place: "top-[15cqw] left-[40cqw]", size: "step" },
-  rain: { x: 58, y: 17.5, place: "top-[17.5cqw] left-[58cqw]", size: "step" },
-  workshop: { x: 73, y: 27, place: "top-[27cqw] left-[73cqw]", size: "step" },
-  "mini-boss": { x: 50, y: 32, place: "top-[32cqw] left-[50cqw]", size: "end" },
+  // The tutorial: a snake around the old tree of its painted map (`MAP_PICTURES`). The first lesson is at the daisies
+  // at the top left (Seven flies from flower to flower), the second one on the lawn under them. The path goes behind
+  // the trunk, under its branches, to the rain at the puddles, down to the workshop on the lawn at the right, and back
+  // to the big caterpillar at the foot of the tree: it lives in the tree.
+  "first-wings": { x: 17, y: 17.5, place: "top-[17.5cqw] left-[17cqw]", size: "step" },
+  toolbox: { x: 24.5, y: 29, place: "top-[29cqw] left-[24.5cqw]", size: "step" },
+  rain: { x: 80, y: 25, place: "top-[25cqw] left-[80cqw]", size: "step" },
+  workshop: { x: 80, y: 36, place: "top-[36cqw] left-[80cqw]", size: "step" },
+  "mini-boss": { x: 50, y: 38, place: "top-[38cqw] left-[50cqw]", size: "end" },
   // Chapter 1: along the top to the bullet ant in the right curve, back along the bottom to the seed cracker in the
   // left curve, then through the middle to the queen.
   "fork-workshop": { x: 18, y: 15, place: "top-[15cqw] left-[18cqw]", size: "step" },

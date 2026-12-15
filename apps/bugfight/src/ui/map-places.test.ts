@@ -24,7 +24,9 @@ describe("the places of the levels on the map", () => {
         expect(one.x + radius).toBeLessThan(93);
         // The small Seven over a level is 4 high.
         expect(one.y - radius - 4).toBeGreaterThan(6.5);
-        expect(one.y + radius).toBeLessThan(42);
+        // Between the name (to 43) and the gear of Seven (from 58), the bar has nothing: a place can go lower there.
+        const free = one.x - radius > 43 && one.x + radius < 58;
+        expect(one.y + radius).toBeLessThan(free ? 46 : 42);
         for (const other of places.slice(index + 1)) {
           const room = radius + MAP_SIZES[other.size].diameter / 2;
           expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThan(room + 1.5);
