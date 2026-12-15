@@ -7,6 +7,9 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
+  CircleGeometry,
+  InstancedMesh,
+  Matrix4,
   PlaneGeometry,
   RingGeometry,
 } from "three";
@@ -16,6 +19,7 @@ import { ticksOf } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import { placeOfMaple } from "../sim/maple.ts";
+import { speedIn } from "../sim/pearl-ring.ts";
 import type { GameState } from "../sim/state.ts";
 import { createFlameTexture } from "./flame-texture.ts";
 import { LAYER } from "./stage.ts";
@@ -29,8 +33,8 @@ import { paintAirbell, paintMapleSeed } from "./talisman-painter.ts";
  *   the circle in which the enemy shots vanish.
  * - The diving bell: after a hit, a silver bubble in threads of silk wraps him. It trembles before it bursts, and waves
  *   of air run out to the edge of the circle in which the enemy shots vanish.
- * - The river pearl: a circle of still water lies around him, with a soft edge. Slow ripples run out to the edge. In it,
- *   the enemy shots are slower (`sim/pearl-ring.ts`).
+ * - The river pearl: each enemy shot in its still water around him is slower (`sim/pearl-ring.ts`). It gets a thin shell of
+ *   water that wobbles. No circle shows: a ring around him was in the way (the user, 2026-12-15).
  */
 export type TalismansView = {
   object: Group;
@@ -53,8 +57,11 @@ const NEEDLES = 46;
 
 /** The bubble of the diving bell: its radius, its time to grow, and the time before its end in which it trembles. */
 const BELL = { radius: 64, grow: 0.25, warn: 0.6 } as const;
-/** The still water of the river pearl: the opacity of its face and its edge, and the seconds of one ripple. */
-const WATER = { face: 0.06, edge: 0.18, ripple: 2.4 } as const;
+/**
+ * The shell of water around a slow shot: its size in radii of the shot, the opacity of its face and of its edge, how
+ * much it wobbles, and the most shells at one time.
+ */
+const SHELL = { size: 2.3, face: 0.16, edge: 0.75, wobble: 0.08, most: 256 } as const;
 
 /** The ring of air of its burst runs out in this time. */
 const PUSH_SECONDS = 0.32;
@@ -175,21 +182,22 @@ export function createTalismansView(): TalismansView {
   push.name = "airbell-push";
   push.position.z = LAYER.player - 14;
   push.visible = false;
-  const water = new Mesh(
-    new RingGeometry(0, 1, 64),
-    new MeshBasicMaterial({ color: "#9fdcff", opacity: WATER.face, ...clear }),
+  const shellFace = new InstancedMesh(
+    new CircleGeometry(1, 24),
+    new MeshBasicMaterial({ color: "#bfe8ff", opacity: SHELL.face, ...clear }),
+    SHELL.most,
   );
-  water.name = "pearl-water";
-  const edgeMaterial = new MeshBasicMaterial({ color: "#d4f1ff", opacity: WATER.edge, ...clear });
-  const edge = new Mesh(new RingGeometry(0.965, 1, 64), edgeMaterial);
-  const rippleMaterial = new MeshBasicMaterial({ color: "#d4f1ff", ...clear });
-  const ripple = new Mesh(new RingGeometry(0.97, 1, 64), rippleMaterial);
-  const still = new Group();
-  still.name = "pearl";
-  still.position.z = LAYER.player - 20;
-  still.add(water, edge, ripple);
-  still.scale.setScalar(TALISMAN.pearl.radius);
-  object.add(still, streak, seed, sting, bell, push);
+  const shellEdge = new InstancedMesh(
+    new RingGeometry(0.86, 1, 24),
+    new MeshBasicMaterial({ color: "#e6f7ff", opacity: SHELL.edge, ...clear }),
+    SHELL.most,
+  );
+  const shells = new Group();
+  shells.name = "pearl";
+  shells.position.z = LAYER.shots + 2;
+  shells.add(shellFace, shellEdge);
+  const place = new Matrix4();
+  object.add(shells, streak, seed, sting, bell, push);
   /** The time since the bubble burst, or null. */
   let burst: number | null = null;
   /** The time since the nettle stung, or null. */
@@ -221,15 +229,22 @@ export function createTalismansView(): TalismansView {
       }
 
       const alive = state.over !== "lost";
-      still.visible = player.talismans.includes("pearl") && alive;
-      if (still.visible) {
-        still.position.x = player.x;
-        still.position.y = player.y;
-        // A ripple runs out from the middle, and it fades at the edge.
-        const out = (time / WATER.ripple) % 1;
-        ripple.scale.setScalar(0.2 + 0.8 * out);
-        rippleMaterial.opacity = 0.22 * Math.sin(Math.PI * out);
+      // A shell of water around each slow shot. It wobbles: its width and its height breathe against each other.
+      let count = 0;
+      for (const drop of alive ? state.drops : []) {
+        if (count >= SHELL.most || speedIn(state, drop) >= 1) continue;
+        const beat = SHELL.wobble * Math.sin(time * 9 + drop.x * 0.05);
+        const size = drop.radius * SHELL.size;
+        place.makeScale(size * (1 + beat), size * (1 - beat), 1).setPosition(drop.x, drop.y, 0);
+        shellFace.setMatrixAt(count, place);
+        shellEdge.setMatrixAt(count, place);
+        count += 1;
       }
+      for (const mesh of [shellFace, shellEdge]) {
+        mesh.count = count;
+        mesh.instanceMatrix.needsUpdate = true;
+      }
+      shells.visible = count > 0;
       bell.visible = player.inAirbell && alive;
       if (player.inAirbell) {
         const left = player.safeTicks / TICKS_PER_SECOND;
@@ -283,8 +298,11 @@ export function createTalismansView(): TalismansView {
       push.visible = false;
     },
     dispose() {
-      for (const mesh of [water, edge, ripple]) mesh.geometry.dispose();
-      for (const material of [water.material, edgeMaterial, rippleMaterial]) material.dispose();
+      for (const mesh of [shellFace, shellEdge]) {
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+        mesh.dispose();
+      }
       bellTexture.dispose();
       bellMaterial.dispose();
       air.dispose();

@@ -142,21 +142,31 @@ describe("the resin in the picture", () => {
 });
 
 describe("the talismans of chapter 4 in the picture", () => {
-  it("lay the still water of the river pearl around Seven, as large as its circle", () => {
+  it("give each slow shot in the still water of the river pearl a shell of water, and show no circle", () => {
     const view = createTalismansView();
     const state = createState();
-    const water = named(view.object, "pearl");
+    const shells = named(view.object, "pearl");
+    const counts = () => shells.children.map((mesh) => (mesh as InstancedMesh).count);
+    const shot = (y: number) => ({
+      x: 0,
+      y,
+      prevX: 0,
+      prevY: y,
+      speedX: 0,
+      speedY: -300,
+      radius: 8,
+    });
+    state.player.x = 0;
+    state.player.y = 0;
+    state.drops = [shot(60), shot(TALISMAN.pearl.radius + 40)];
     view.update(state, [], 0.1);
-    expect(water.visible).toBe(false);
+    expect([shells.visible, counts()]).toEqual([false, [0, 0]]);
     state.player.talismans = ["pearl"];
-    state.player.x = 120;
     view.update(state, [], 0.1);
-    expect(water.visible).toBe(true);
-    expect(water.position.x).toBe(120);
-    expect(water.scale.x).toBe(TALISMAN.pearl.radius);
+    expect([shells.visible, counts()]).toEqual([true, [1, 1]]);
     state.over = "lost";
     view.update(state, [], 0.1);
-    expect(water.visible).toBe(false);
+    expect([shells.visible, counts()]).toEqual([false, [0, 0]]);
     view.dispose();
   });
 
