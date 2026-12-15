@@ -24,24 +24,26 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   rain: { x: 80, y: 25, place: "top-[25cqw] left-[80cqw]", size: "step" },
   workshop: { x: 80, y: 36, place: "top-[36cqw] left-[80cqw]", size: "step" },
   "mini-boss": { x: 50, y: 38, place: "top-[38cqw] left-[50cqw]", size: "end" },
-  // Chapter 1: along the top to the bullet ant in the right curve, back along the bottom to the seed cracker in the
-  // left curve, then through the middle to the queen.
-  "fork-workshop": { x: 18, y: 15, place: "top-[15cqw] left-[18cqw]", size: "step" },
-  "nest-entrance": { x: 35, y: 17.5, place: "top-[17.5cqw] left-[35cqw]", size: "step" },
-  tunnels: { x: 52, y: 15, place: "top-[15cqw] left-[52cqw]", size: "step" },
-  "nuptial-flight": { x: 69, y: 17, place: "top-[17cqw] left-[69cqw]", size: "step" },
-  "bullet-ant": { x: 85, y: 26, place: "top-[26cqw] left-[85cqw]", size: "mini" },
-  "nest-workshop": { x: 71, y: 37, place: "top-[37cqw] left-[71cqw]", size: "step" },
-  storerooms: { x: 56, y: 39, place: "top-[39cqw] left-[56cqw]", size: "step" },
-  "honey-chamber": { x: 40, y: 37, place: "top-[37cqw] left-[40cqw]", size: "step" },
-  "fungus-garden": { x: 25, y: 39, place: "top-[39cqw] left-[25cqw]", size: "step" },
-  "seed-cracker": { x: 12, y: 28, place: "top-[28cqw] left-[12cqw]", size: "mini" },
-  "cracker-workshop": { x: 21.5, y: 25.5, place: "top-[25.5cqw] left-[21.5cqw]", size: "step" },
-  "crumbling-roof": { x: 29, y: 28.5, place: "top-[28.5cqw] left-[29cqw]", size: "step" },
-  flood: { x: 36.5, y: 25.5, place: "top-[25.5cqw] left-[36.5cqw]", size: "step" },
-  "brood-chambers": { x: 44, y: 28.5, place: "top-[28.5cqw] left-[44cqw]", size: "step" },
-  "queen-workshop": { x: 51.5, y: 25.5, place: "top-[25.5cqw] left-[51.5cqw]", size: "step" },
-  queen: { x: 64.5, y: 27, place: "top-[27cqw] left-[64.5cqw]", size: "end" },
+  // Chapter 1: on the places of its painted map (`MAP_PICTURES`). Along the top from the trails over the brook to the
+  // bullet ant in front of the tunnel at the right, back along the bottom past the store with the honey to the seed
+  // cracker at the seeds in the left curve, then through the middle: the fungus garden, the puddle of the brook, the
+  // brood, and the queen in front of the mouth of her hill.
+  "fork-workshop": { x: 15, y: 16, place: "top-[16cqw] left-[15cqw]", size: "step" },
+  "nest-entrance": { x: 30, y: 18, place: "top-[18cqw] left-[30cqw]", size: "step" },
+  tunnels: { x: 45, y: 17, place: "top-[17cqw] left-[45cqw]", size: "step" },
+  "nuptial-flight": { x: 60, y: 15, place: "top-[15cqw] left-[60cqw]", size: "step" },
+  "bullet-ant": { x: 84, y: 19, place: "top-[19cqw] left-[84cqw]", size: "mini" },
+  "nest-workshop": { x: 80, y: 38, place: "top-[38cqw] left-[80cqw]", size: "step" },
+  storerooms: { x: 62, y: 39, place: "top-[39cqw] left-[62cqw]", size: "step" },
+  "honey-chamber": { x: 47, y: 41, place: "top-[41cqw] left-[47cqw]", size: "step" },
+  "fungus-garden": { x: 29, y: 38.5, place: "top-[38.5cqw] left-[29cqw]", size: "step" },
+  "seed-cracker": { x: 12, y: 27, place: "top-[27cqw] left-[12cqw]", size: "mini" },
+  "cracker-workshop": { x: 21, y: 22, place: "top-[22cqw] left-[21cqw]", size: "step" },
+  "crumbling-roof": { x: 27, y: 30, place: "top-[30cqw] left-[27cqw]", size: "step" },
+  flood: { x: 34, y: 23.5, place: "top-[23.5cqw] left-[34cqw]", size: "step" },
+  "brood-chambers": { x: 43, y: 28.5, place: "top-[28.5cqw] left-[43cqw]", size: "step" },
+  "queen-workshop": { x: 53, y: 31, place: "top-[31cqw] left-[53cqw]", size: "step" },
+  queen: { x: 71, y: 28.5, place: "top-[28.5cqw] left-[71cqw]", size: "end" },
   // Chapter 2: the other way around. Along the bottom to the giant leafcutter in the right curve, back along the top to
   // the giant centipede in the left curve, then through the middle to the stag beetle.
   "barrel-workshop": { x: 14, y: 38, place: "top-[38cqw] left-[14cqw]", size: "step" },

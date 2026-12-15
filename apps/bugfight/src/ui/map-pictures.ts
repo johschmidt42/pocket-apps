@@ -19,4 +19,10 @@ export const MAP_PICTURES: Partial<Record<PartId, { picture: string; behind: Map
     // The trunk of the old tree, under its lowest branches.
     behind: [{ x: 46, y: 24, width: 9, height: 10 }],
   },
+  chapter1: {
+    picture:
+      "bg-[image:linear-gradient(rgb(4_12_6/0.55),rgb(4_12_6/0.05)_22%,rgb(4_12_6/0.05)_72%,rgb(4_12_6/0.65)),url(/src/ui/maps/chapter1.webp)] bg-cover bg-center",
+    // The path goes around the hill of the queen: nothing stands in front of it.
+    behind: [],
+  },
 };
