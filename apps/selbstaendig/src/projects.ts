@@ -1,4 +1,4 @@
-import type { Business, Project } from "./schema.ts";
+import type { Business, Contact, Partner, Project } from "./schema.ts";
 
 /** The fields of a project that the user types in the project dialog. */
 export type ProjectInput = Omit<Project, "id" | "documents">;
@@ -20,6 +20,40 @@ export function changeProject(data: Business, projectId: string, input: ProjectI
 
 export function removeProject(data: Business, projectId: string): Business {
   return { ...data, projects: data.projects.filter((project) => project.id !== projectId) };
+}
+
+/** The clients and the platforms that a project can name. */
+type Partners = { clients: readonly Partner[]; platforms: readonly Partner[] };
+
+/** The client and the platform with the IDs, if they have contacts: the partners of a contact. */
+export function contactPartners(
+  partners: Partners,
+  clientId: string | null,
+  platformId: string | null,
+): Partner[] {
+  const client = partners.clients.find((item) => item.id === clientId);
+  const platform = partners.platforms.find((item) => item.id === platformId);
+  return [client, platform].filter(
+    (partner): partner is Partner => partner !== undefined && partner.contacts.length > 0,
+  );
+}
+
+/** The contact of a project, with the client or the platform that has it. */
+export type ProjectContact = { contact: Contact; partner: Partner };
+
+/**
+ * The contact of a project, with the partner that has it. `null`: the project has no contact, or
+ * the contact is not at its client or its platform.
+ */
+export function projectContact(
+  partners: Partners,
+  project: Pick<Project, "clientId" | "platformId" | "contactId">,
+): ProjectContact | null {
+  for (const partner of contactPartners(partners, project.clientId, project.platformId)) {
+    const contact = partner.contacts.find((item) => item.id === project.contactId);
+    if (contact) return { contact, partner };
+  }
+  return null;
 }
 
 /** The projects with the newest first day first. A project without a first day is at the end. */

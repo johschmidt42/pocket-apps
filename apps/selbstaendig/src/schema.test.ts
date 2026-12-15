@@ -47,7 +47,7 @@ describe("selbstaendig schema", () => {
 
   it("is at version 6", () => {
     // When you add a migration, update this test and add a test for the migration.
-    expect(currentVersion(schema)).toBe(6);
+    expect(currentVersion(schema)).toBe(7);
   });
 
   it("starts with the preset groups, and all their facts are empty", () => {
@@ -198,6 +198,7 @@ describe("selbstaendig schema", () => {
       role: "",
       description: "",
       tech: "",
+      contactId: null,
       documents: [
         {
           id: "d1",

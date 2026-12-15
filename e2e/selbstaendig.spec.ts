@@ -184,7 +184,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await expect(tax.getByRole("link", { name: "Bescheid" })).toBeVisible();
     await expect(page.getByText("1 von 18 Angaben eingetragen")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved).toMatchObject({ app: "selbstaendig", schemaVersion: 6, savedWith: version });
+    expect(saved).toMatchObject({ app: "selbstaendig", schemaVersion: 7, savedWith: version });
     expect(savedFact(saved, "Umsatzsteuer-ID")).toMatchObject({
       value: "DE123456789",
       validFrom: "2024-01-23",
@@ -374,7 +374,7 @@ test.describe("selbstaendig in Chrome and Edge", () => {
     await openGroup(page, "Steuer");
     await expect(page.getByText("257/123/45678")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved.schemaVersion).toBe(6);
+    expect(saved.schemaVersion).toBe(7);
     expect(saved.data.applications).toEqual([]);
     expect(saved.data.groups[0]).toEqual({
       id: "g1",
@@ -895,7 +895,7 @@ test.describe("selbstaendig: the applications", () => {
     await page.getByRole("tab", { name: "Bewerbungen" }).click();
     await expect(page.getByText("Noch keine Bewerbungen. Füge die erste hinzu.")).toBeVisible();
     const saved = await savedFile(page);
-    expect(saved.schemaVersion).toBe(6);
+    expect(saved.schemaVersion).toBe(7);
     expect(saved.data).toEqual({ ...v3Data, applications: [] });
     expect(await readDataFile(page, "selbstaendig/selbstaendig.backup-v3.json")).toBe(v3Text);
   });

@@ -7,7 +7,13 @@ import { newId } from "./facts.ts";
 import { PROJECTS_HEADING } from "./list-texts.ts";
 import { ProjectDialog, type ProjectDialogState } from "./project-dialog.tsx";
 import { ProjectItem } from "./project-item.tsx";
-import { addProject, changeProject, newestFirst, removeProject } from "./projects.ts";
+import {
+  addProject,
+  changeProject,
+  newestFirst,
+  projectContact,
+  removeProject,
+} from "./projects.ts";
 import { useDataFile, type Partner } from "./schema.ts";
 import { todayIso } from "./values.ts";
 
@@ -81,6 +87,7 @@ export function ProjectListView({ only = null, onOpenEntry, onBack }: ProjectLis
                 project={project}
                 clientTitle={titleOf(data.clients, project.clientId)}
                 platformTitle={titleOf(data.platforms, project.platformId)}
+                contact={projectContact(data, project)}
                 today={todayIso()}
                 isOpen={only !== null || openProjects.includes(project.id)}
                 standalone={only !== null}

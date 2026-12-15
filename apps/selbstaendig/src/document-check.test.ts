@@ -66,6 +66,7 @@ const DATA: Business = {
       role: "",
       description: "",
       tech: "",
+      contactId: null,
       documents: [doc("p1")],
     },
   ],

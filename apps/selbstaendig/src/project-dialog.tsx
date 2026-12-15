@@ -8,13 +8,17 @@ import {
   DialogTitle,
 } from "@pocket-apps/ui/components/dialog";
 import { Input } from "@pocket-apps/ui/components/input";
-import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/native-select";
+import {
+  NativeSelect,
+  NativeSelectOptGroup,
+  NativeSelectOption,
+} from "@pocket-apps/ui/components/native-select";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { Field } from "@pocket-apps/ui/field";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
-import type { ProjectInput } from "./projects.ts";
+import { contactPartners, projectContact, type ProjectInput } from "./projects.ts";
 import type { Partner, Project } from "./schema.ts";
 
 /** What the dialog does. */
@@ -66,6 +70,7 @@ function ProjectForm({ project, clients, platforms, onSave, onRemove }: ProjectF
   // An empty text in the two select boxes: nothing is picked.
   const [clientId, setClientId] = useState(project?.clientId ?? "");
   const [platformId, setPlatformId] = useState(project?.platformId ?? "");
+  const [contactId, setContactId] = useState(project?.contactId ?? "");
   const [start, setStart] = useState(project?.start ?? "");
   const [end, setEnd] = useState(project?.end ?? "");
   const [role, setRole] = useState(project?.role ?? "");
@@ -74,6 +79,16 @@ function ProjectForm({ project, clients, platforms, onSave, onRemove }: ProjectF
   // The errors show only after the first try to save.
   const [triedSave, setTriedSave] = useState(false);
 
+  const pickedClient = clientId === "" ? null : clientId;
+  const pickedPlatform = platformId === "" ? null : platformId;
+  const partners = { clients, platforms };
+  const choices = contactPartners(partners, pickedClient, pickedPlatform);
+  // If the user picks another client or platform, the contact of the old one goes away.
+  const pickedContact = projectContact(partners, {
+    clientId: pickedClient,
+    platformId: pickedPlatform,
+    contactId,
+  });
   const startDay = dayOf(start);
   const endDay = dayOf(end);
   const errors = {
@@ -95,8 +110,9 @@ function ProjectForm({ project, clients, platforms, onSave, onRemove }: ProjectF
         if (errors.title !== null || errors.end !== null) return;
         onSave({
           title: title.trim(),
-          clientId: clientId === "" ? null : clientId,
-          platformId: platformId === "" ? null : platformId,
+          clientId: pickedClient,
+          platformId: pickedPlatform,
+          contactId: pickedContact?.contact.id ?? null,
           start: startDay,
           end: endDay,
           role: role.trim(),
@@ -156,6 +172,33 @@ function ProjectForm({ project, clients, platforms, onSave, onRemove }: ProjectF
           </NativeSelect>
         </Field>
       </div>
+      <Field id="project-contact" label="Ansprechpartner">
+        <NativeSelect
+          id="project-contact"
+          className="w-full"
+          value={pickedContact?.contact.id ?? ""}
+          aria-describedby={choices.length === 0 ? "project-contact-hint" : undefined}
+          onChange={(event) => {
+            setContactId(event.target.value);
+          }}
+        >
+          <NativeSelectOption value="">Kein Ansprechpartner</NativeSelectOption>
+          {choices.map((partner) => (
+            <NativeSelectOptGroup key={partner.id} label={partner.title}>
+              {partner.contacts.map((item) => (
+                <NativeSelectOption key={item.id} value={item.id}>
+                  {item.name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelectOptGroup>
+          ))}
+        </NativeSelect>
+      </Field>
+      {choices.length === 0 && (
+        <p id="project-contact-hint" className="-mt-2 text-xs text-muted-foreground">
+          Wähle zuerst einen Kunden oder eine Plattform mit Kontakten.
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-4">
         <Field id="project-start" label="Beginn">
           <Input

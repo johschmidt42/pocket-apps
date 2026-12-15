@@ -97,6 +97,25 @@ describe("contacts", () => {
     expect(removeContact(DATA, "p1").clients[0]?.contacts).toEqual([]);
     expect(removeContact(DATA, "missing").clients[0]?.contacts).toEqual([ANNA]);
   });
+
+  it("removes the contact from the projects that name it", () => {
+    const project = {
+      id: "j1",
+      title: "Datenplattform",
+      clientId: "c1",
+      platformId: null,
+      start: null,
+      end: null,
+      role: "",
+      description: "",
+      tech: "",
+      contactId: "p1",
+      documents: [],
+    };
+    const data = { ...DATA, projects: [project, { ...project, id: "j2", contactId: "p9" }] };
+
+    expect(removeContact(data, "p1").projects.map((item) => item.contactId)).toEqual([null, "p9"]);
+  });
 });
 
 describe("contacts of an application", () => {

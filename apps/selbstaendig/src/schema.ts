@@ -5,6 +5,7 @@ import { toV3 } from "./migrations/to-v3.ts";
 import { toV4 } from "./migrations/to-v4.ts";
 import { toV5 } from "./migrations/to-v5.ts";
 import { toV6 } from "./migrations/to-v6.ts";
+import { toV7 } from "./migrations/to-v7.ts";
 import { presetGroups } from "./presets.ts";
 import { isLink } from "./values.ts";
 
@@ -141,6 +142,11 @@ const projectSchema = z.object({
   description: z.string(),
   /** The tools and languages, as free text. */
   tech: z.string(),
+  /**
+   * The ID of the contact for the project: a contact of its client or of its platform. `null`: the
+   * user picked no contact.
+   */
+  contactId: z.string().nullable(),
   /** The links to the documents of the project, in the order of the screen. */
   documents: z.array(documentLinkSchema),
 });
@@ -231,7 +237,7 @@ export const schema = defineDataSchema<Business>({
     applications: [],
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4, toV5, toV6],
+  migrations: [toV2, toV3, toV4, toV5, toV6, toV7],
 });
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {
