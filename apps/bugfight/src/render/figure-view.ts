@@ -68,8 +68,18 @@ export type FigureView = {
    * (an eye) keeps its color.
    */
   shade: (dark: number) => void;
+  /** Hides a part and its children for the rest of the life of the figure: a leg or a wing that a hit tore off. */
+  lose: (name: string) => void;
+  /**
+   * Where a part is in the field now: the place of its joint, its turn in the plane of the screen and its size. `null`
+   * for a name that the figure does not have.
+   */
+  placeOf: (name: string) => PartPlace | null;
   dispose: () => void;
 };
+
+/** The place of a part of a figure in the field (see `FigureView.placeOf`). */
+export type PartPlace = { x: number; y: number; turn: number; size: number };
 
 /** A change of the motion blends from the old pose to the new one in this time. */
 const BLEND_SECONDS = 0.1;
@@ -139,6 +149,8 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
   /** The outline of this figure while it fades, or `null`: then it has the shared outline. */
   let fadingOutline: ShaderMaterial | null = null;
   const outlineOpacity = { value: 1 };
+  /** The parts that the figure lost (`lose`). */
+  const lost = new Set<Group>();
 
   const materialOf = (part: Part): Material => {
     const surface = part.surface ?? "toon";
@@ -226,6 +238,9 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
 
   const turn = new Quaternion();
   const euler = new Euler();
+  const where = new Vector3();
+  const facing = new Quaternion();
+  const size = new Vector3();
   const apply = (pose: FigurePose) => {
     for (const [name, joint] of joints) {
       const part = pose.parts[name];
@@ -245,7 +260,8 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     // the figures show and hide it.
     for (const { group } of joints.values()) {
       if (group !== object)
-        group.visible = group.scale.x !== 0 && group.scale.y !== 0 && group.scale.z !== 0;
+        group.visible =
+          !lost.has(group) && group.scale.x !== 0 && group.scale.y !== 0 && group.scale.z !== 0;
     }
     for (const toon of toons) toon.emissive.setScalar(pose.flash);
   };
@@ -345,6 +361,20 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
       if (dark === shaded) return;
       shaded = dark;
       recolor();
+    },
+    lose(name) {
+      const joint = joints.get(name);
+      if (joint === undefined || joint.group === object) return;
+      lost.add(joint.group);
+      joint.group.visible = false;
+    },
+    placeOf(name) {
+      const joint = joints.get(name);
+      if (joint === undefined) return null;
+      object.updateMatrixWorld(true);
+      joint.group.matrixWorld.decompose(where, facing, size);
+      euler.setFromQuaternion(facing, "ZYX");
+      return { x: where.x, y: where.y, turn: euler.z, size: Math.abs(size.x) };
     },
     dispose() {
       for (const material of materials.values()) material.dispose();

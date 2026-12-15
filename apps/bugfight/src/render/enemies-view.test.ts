@@ -1,7 +1,7 @@
 import { Mesh, ShaderMaterial, type Material } from "three";
 import { describe, expect, it } from "vitest";
 import { ANT_QUEEN } from "../content/enemies.ts";
-import { BOSS_WAVES } from "../content/waves.ts";
+import { BOSS_WAVES, WAVES } from "../content/waves.ts";
 import { newStagBranch } from "../sim/stagbranches.ts";
 import type { SimEvent } from "../sim/events.ts";
 import {
@@ -14,6 +14,7 @@ import {
 import { runUntil } from "../sim/testing.ts";
 import { createEnemiesView } from "./enemies-view.ts";
 import { outOfTheDark } from "./enemy-looks.ts";
+import { REMAINS_LOOK } from "./remains.ts";
 
 describe("the figures of the enemies", () => {
   it("draws the queen of the ants at her full size in her fight, and smaller while she comes up out of her tunnel", () => {
@@ -157,5 +158,79 @@ describe("the queen of the ants out of the dark of her tunnel", () => {
     view.update(state, 1, 0.016, []);
     expect(Math.min(...opacities().filter((opacity) => opacity !== 0.42))).toBe(1);
     view.dispose();
+  });
+});
+
+describe("the remains of the enemies", () => {
+  /** A fire ant in the field, and a view that collects the parts that come off. */
+  function oneFireAnt() {
+    const state = createState(1, WAVES.fireants);
+    runUntil(state, () => state.enemies.some((enemy) => enemy.state !== "waiting"));
+    const ant = state.enemies.find((enemy) => enemy.state !== "waiting")!;
+    state.enemies = [ant];
+    const shed: { part: string; size: number }[] = [];
+    const view = createEnemiesView(
+      (_figure, part, place) => shed.push({ part, size: place.size }),
+      0,
+    );
+    view.update(state, 1, 0.016, []);
+    return { state, ant, shed, view };
+  }
+
+  it("tears a wing off a fire ant that a hit did not kill, and its figure does not show it", () => {
+    const { state, ant, shed, view } = oneFireAnt();
+    view.update(state, 1, 0.016, [{ type: "enemy-hit", id: ant.id, kind: "fireant" }]);
+    expect(shed.length).toBeLessThanOrEqual(1);
+    // Two hits that it lives through tear off at most two parts.
+    for (let hit = 0; hit < 6; hit += 1)
+      view.update(state, 1, 0.016, [{ type: "enemy-hit", id: ant.id, kind: "fireant" }]);
+    expect(shed.length).toBeGreaterThan(0);
+    expect(shed.length).toBeLessThanOrEqual(REMAINS_LOOK.hitParts);
+    for (const { part, size } of shed) {
+      expect(view.object.getObjectByName(part)!.visible).toBe(false);
+      expect(size).toBeGreaterThan(0);
+    }
+    // Its death tears off more parts, and none of them a second time.
+    const { x, y } = ant;
+    state.enemies = [];
+    view.update(state, 1, 0.016, [{ type: "enemy-died", id: ant.id, kind: "fireant", x, y }]);
+    expect(new Set(shed.map(({ part }) => part)).size).toBe(shed.length);
+    expect(shed.length).toBeGreaterThan(REMAINS_LOOK.hitParts - 1);
+    view.dispose();
+  });
+
+  it("tears nothing off a kind that leaves no remains, and nothing in a view without remains", () => {
+    const { state, ant, view } = oneFireAnt();
+    const plain = createEnemiesView();
+    plain.update(state, 1, 0.016, []);
+    plain.update(state, 1, 0.016, [{ type: "enemy-hit", id: ant.id, kind: "fireant" }]);
+    const wings = plain.object.getObjectByName("wing-right")!;
+    plain.update(state, 1, 0.016, []);
+    expect(wings.visible).toBe(true);
+    plain.dispose();
+    view.dispose();
+  });
+});
+
+describe("the remains of a kind with no parts to lose", () => {
+  it("keeps the turn of the pose of a caterpillar after a hit", () => {
+    const state = createState(1, WAVES.caterpillars);
+    runUntil(state, () => state.enemies.some((enemy) => enemy.state !== "waiting"));
+    const caterpillar = state.enemies.find((enemy) => enemy.state !== "waiting")!;
+    state.enemies = [caterpillar];
+    const shed: string[] = [];
+    const view = createEnemiesView((_figure, part) => shed.push(part), 0);
+    const plain = createEnemiesView();
+    for (let frame = 0; frame < 5; frame += 1) {
+      const hits: SimEvent[] = [{ type: "enemy-hit", id: caterpillar.id, kind: "caterpillar" }];
+      view.update(state, 1, 0.016, hits);
+      plain.update(state, 1, 0.016, hits);
+    }
+    expect(shed).toEqual([]);
+    expect(
+      view.object.children[0]!.quaternion.angleTo(plain.object.children[0]!.quaternion),
+    ).toBeCloseTo(0, 6);
+    view.dispose();
+    plain.dispose();
   });
 });

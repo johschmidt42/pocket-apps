@@ -14,6 +14,9 @@ import { segmentBursts } from "./centipede-effects.ts";
 import { lookOf, type Facing } from "./enemy-looks.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { between } from "./between.ts";
+import { cosmeticRandom } from "./cosmetic-random.ts";
+import { partsToLose, remainsOf, REMAINS_LOOK, tiltOf } from "./remains.ts";
+import type { RemainsView } from "./remains-view.ts";
 
 /** The pictures of all enemies. */
 export type EnemiesView = {
@@ -38,6 +41,16 @@ const SPIT_START_TICKS = 30;
 export const DEATH_SECONDS = 0.5;
 /** How fast an enemy that a blow threw away gets slower. */
 const PUSH_DRAG = 2.2;
+
+/**
+ * How far a dead enemy slid in `seconds` after a blow at the speed `push`. It slides only while its figure is there
+ * (`DEATH_SECONDS`). The stain of `remains-view.ts` comes where it is down.
+ */
+export function slidOf(push: Point, seconds: number): Point {
+  const time = Math.min(seconds, DEATH_SECONDS);
+  const part = (1 - Math.exp(-PUSH_DRAG * time)) / PUSH_DRAG;
+  return { x: push.x * part, y: push.y * part };
+}
 /** A wrapped enemy moves this much slower in its silk: it struggles a little. A hit still shows at full speed. */
 const WRAPPED_SPEED = 0.08;
 /** At this speed to the side (field units per second), an ant leans fully. */
@@ -45,9 +58,40 @@ const FULL_LEAN_SPEED = 500;
 /** An ant looks straight at a player that is this far away, and to the side at a nearer one. */
 const LOOK_DISTANCE = 350;
 
-export function createEnemiesView(): EnemiesView {
+/**
+ * `shed`: a part that a hit tore off an enemy goes there (`remains-view.ts`). Without it, the enemies lose no parts:
+ * the gallery and the tests.
+ */
+export function createEnemiesView(shed: RemainsView["shed"] | null = null, seed = 0): EnemiesView {
   const object = new Group();
   const alive = new Map<number, FigureView>();
+  /** The parts that each enemy lost (`remains.ts`). */
+  const lost = new Map<number, Set<string>>();
+  const random = cosmeticRandom(seed);
+  let time = 0;
+  /**
+   * Tears at most `count` of `parts` off the figure of an enemy (`remains.ts`). A hit that it lives through takes its
+   * wings, and its death takes any of its loose parts.
+   */
+  const tear = (
+    enemy: { id: number; kind: Enemy["kind"] },
+    figure: FigureView,
+    parts: readonly string[],
+    count: number,
+    push: Point,
+  ) => {
+    if (shed === null) return;
+    const gone = lost.get(enemy.id) ?? new Set<string>();
+    const body = { x: figure.object.position.x, y: figure.object.position.y };
+    for (const part of partsToLose(parts, gone, count, random)) {
+      const place = figure.placeOf(part);
+      if (place === null) continue;
+      gone.add(part);
+      lost.set(enemy.id, gone);
+      figure.lose(part);
+      shed(lookOf(enemy.kind).figure, part, place, body, push);
+    }
+  };
   /** The figures of dead enemies. They play their death and go away. */
   let dying: {
     figure: FigureView;
@@ -98,14 +142,32 @@ export function createEnemiesView(): EnemiesView {
   return {
     object,
     update(state, alpha, seconds, events) {
+      time += seconds;
       const hit = new Set<number>();
       const later = segmentBursts(events);
       for (const event of events) {
-        if (event.type === "enemy-hit") hit.add(event.id);
+        if (event.type === "enemy-hit") {
+          hit.add(event.id);
+          // A hit that the enemy lives through can tear off a wing.
+          const figure = alive.get(event.id);
+          const wings = remainsOf(event.kind)?.wings ?? [];
+          const { hitChance, hitParts } = REMAINS_LOOK;
+          if (
+            figure !== undefined &&
+            wings.length > 0 &&
+            (lost.get(event.id)?.size ?? 0) < hitParts &&
+            random() < hitChance
+          )
+            tear(event, figure, wings, 1, { x: 0, y: 0 });
+        }
         if (event.type !== "enemy-died") continue;
         const figure = alive.get(event.id);
         if (figure === undefined) continue;
         alive.delete(event.id);
+        // Its death tears off more parts.
+        const loose = remainsOf(event.kind)?.loose ?? [];
+        tear(event, figure, loose, REMAINS_LOOK.deathParts, event.push ?? { x: 0, y: 0 });
+        lost.delete(event.id);
         const stiff = later.get(event.id) ?? 0;
         if (stiff === 0) figure.play("death");
         dying.push({
@@ -177,6 +239,14 @@ export function createEnemiesView(): EnemiesView {
         if (size === 0) figure.object.visible = false;
         const facing = look.seenFromAbove?.(enemy);
         if (facing !== undefined) figure.object.rotation.z = turnTo(enemy.id, facing, seconds);
+        // Without a wing on one side, it flies crooked and wobbles.
+        const gone = lost.get(enemy.id);
+        const remains = remainsOf(enemy.kind);
+        if (gone !== undefined && remains !== null && facing === undefined) {
+          const tilt = tiltOf(remains, gone);
+          figure.object.rotation.z =
+            tilt * (1 + 0.35 * Math.sin(time * REMAINS_LOOK.wobble + enemy.id));
+        }
       }
       // An enemy that left the field without a death, for example a ball that rolled out: its figure goes at once.
       const present = new Set(state.enemies.map((enemy) => enemy.id));
@@ -185,6 +255,7 @@ export function createEnemiesView(): EnemiesView {
         remove(figure);
         alive.delete(id);
         headings.delete(id);
+        lost.delete(id);
       }
 
       dying = dying.filter((entry) => {
@@ -223,6 +294,7 @@ export function createEnemiesView(): EnemiesView {
       for (const figure of alive.values()) remove(figure);
       alive.clear();
       headings.clear();
+      lost.clear();
       for (const entry of dying) remove(entry.figure);
       dying = [];
     },

@@ -29,6 +29,7 @@ import { createBurnsView } from "./burns-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
 import { createEffects } from "./effects.ts";
 import { createEnemiesView } from "./enemies-view.ts";
+import { createRemainsView } from "./remains-view.ts";
 import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
 import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
@@ -269,6 +270,7 @@ const SCENE_ORDER = [
   "striderWater",
   "damselflyMarks",
   "mayflyWater",
+  "remains",
   "crawlerFloor",
   "cellarSpiderFloor",
   "silverfishFloor",
@@ -415,6 +417,7 @@ const UPDATE_ORDER = allLayers([
   "dragonflyMarks",
   "millipedes",
   "enemies",
+  "remains",
   "fruitflies",
   "whirligigs",
   "silverfish",
@@ -508,7 +511,8 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const webs = createWebView();
   const threads = createThreadsView();
   const blades = createBladesView();
-  const enemies = createEnemiesView();
+  const remains = createRemainsView(COSMETIC_SEED + 2);
+  const enemies = createEnemiesView(remains.shed, COSMETIC_SEED + 3);
   const lanterns = createLanternsView();
   const lesson = createLessonView();
   const shop = createShopView();
@@ -692,6 +696,19 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: enemies.reset,
       dispose: enemies.dispose,
+    },
+    // The legs and the wings that hits tore off, and the stains of the dead enemies: they lie on the ground and go with it.
+    remains: {
+      object: remains.object,
+      update: (_state, moment) => {
+        remains.update(
+          moment.events,
+          background.groundSpeed * pace * moment.seconds,
+          moment.seconds,
+        );
+      },
+      reset: remains.reset,
+      dispose: remains.dispose,
     },
     fruitflies: {
       object: fruitflies.object,
