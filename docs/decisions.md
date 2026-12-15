@@ -18,14 +18,16 @@ Read the related entry before you change a decision. Add an entry for each new d
 - **Decision:** The script `lint` in `package.json` runs ESLint three times, one after the other: for `apps/bugfight`, for all other apps, and for the rest of the repository. Each run frees its memory at its end. The rules and the checked files do not change. Each part passed in a test with a limit of 5 GB. The limit stays at 8 GB. All parts together need about 80 seconds, as the single run before.
 - **Rejected:** A higher limit only. The memory grows with each app, and the GitHub runners have 16 GB. The option `--concurrency` of ESLint: each thread loads the programs again.
 - **Limit:** When the part "all other apps" gets too large, split it into two parts.
+- **Measured 2026-12-15 (after chapter 5 of `bugfight`):** `apps/bugfight` passes with a heap of 3 GB, not with 2 GB. "All other apps" passes with 5 GB, not with 4 GB: each of the 16 apps has its own TypeScript program. The rest passes with 2 GB. Thus the other apps, not `bugfight`, come first to the limit of 8 GB. Measure again with `NODE_OPTIONS=--max-old-space-size=<MB> pnpm lint:apps`.
 
-## 2026-12-14: The unit tests run in three parts in the CI
+## 2026-12-14: The unit tests run in parts in the CI
 
 - **Context:** `CI - Test` hit its limit of 10 minutes two times on 2026-12-14. One runner has few cores and is about ten times slower than the computer of the project owner. The tests of `bugfight` grow with each chapter of the game.
 - **Decision:** Three runners work at the same time. Each one runs a third of the test files (`pnpm coverage:part --shard=1/3`) and uploads its report. A last job joins the reports and the coverage (`pnpm coverage:merge`).
 - **Decision:** One part alone cannot reach the thresholds of the coverage. Thus `vitest.config.ts` checks them only without `--shard`: in `pnpm coverage` on a computer, and in the last job for all tests together. The thresholds did not change.
 - **Rejected:** A higher time limit: the next chapter would hit it again, and each release would wait longer.
 - **Consequence:** If the parts get too slow, change the number of the parts in `ci-test.yml`. One test file runs on one runner: split a file that takes minutes.
+- **Update 2026-12-15:** Four parts. After chapter 5, one part took 6 of its 10 minutes: `bugfight/src/sim/play.test.ts` alone took 267 s, and `pollen-budget.test.ts` 105 s. Both are split now (`play-ants`, `play-fliers`, `play-beetles-spiders`, `pollen-levels-*`), and no file takes more than about 90 s in the CI. Vitest gives each part the same number of files, by a hash of their paths, not by their time: thus the parts are not equal, and a fourth part gives room for the next chapters. A new chapter of `bugfight` gets its own files of bot games (`play-chapter<N>.test.ts`, and a new entry in `POLLEN_FILES`).
 
 ## 2026-12-14: The usual duration of a workout (trainingsbuch)
 

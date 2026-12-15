@@ -2,58 +2,19 @@ import { EGG_THIEVES } from "../content/egg-thieves.ts";
 import { FLOOD } from "../content/flood.ts";
 import { PUFFBALL_POLLEN, PUFFBALLS } from "../content/puffballs.ts";
 import { beetleCount, ROLLERS } from "../content/rollers.ts";
-import { describe, expect, it, test, vi } from "vitest";
-import {
-  CAMPAIGN_LEVELS,
-  dropFactorIn,
-  wavesOfLevel,
-  type CampaignLevel,
-  type LevelId,
-} from "../content/campaign.ts";
+import { describe, expect, it } from "vitest";
+import { PART_IDS } from "../content/campaign.ts";
 import { HONEY, NUPTIAL, RAIN, RAINDROP } from "../content/enemies.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
 import { startLesson } from "./lesson.ts";
-import { createBot } from "./bot.ts";
-import { FIELD, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { dropLoot } from "./loot.ts";
 import { lootersLeft, openGrains } from "./pollen-budget.ts";
 import { raindropDied } from "./rain.ts";
-import { createState, type GameState } from "./state.ts";
+import { gameOf, levelOf, POLLEN_FILES } from "./pollen-testing.ts";
+import { createState } from "./state.ts";
 import { step } from "./step.ts";
-
-vi.setConfig({ testTimeout: 60_000 });
-
-function levelOf(id: LevelId): CampaignLevel {
-  const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === id)?.level;
-  if (level === undefined) throw new Error(`No level ${id}.`);
-  return level;
-}
-
-/** A game of this level of the campaign, with its fixed sum of pollen. */
-function gameOf(id: LevelId, seed = 1): GameState {
-  const level = levelOf(id);
-  // As in the game: a lesson starts with its steps in an empty field, as the first wave.
-  const waves = wavesOfLevel(level);
-  const [first = {}, ...next] = level.kind === "lesson" ? [{}, ...waves] : waves;
-  return createState(seed, first, {
-    next,
-    budget: level.pollen,
-    drops: dropFactorIn(level),
-    rareSpots: true,
-  });
-}
-
-/** The bot plays the game with the highest fire power and cannot die. */
-function playToEnd(state: GameState, mostSeconds = 240): GameState {
-  const bot = createBot();
-  while (state.over === null && state.tick < mostSeconds * TICKS_PER_SECOND) {
-    state.player.level = 10;
-    state.player.immortal = true;
-    step(state, bot(state));
-  }
-  return state;
-}
 
 describe("the fixed sum of pollen of a level", () => {
   it("has no limit in the free play", () => {
@@ -113,17 +74,8 @@ describe("the fixed sum of pollen of a level", () => {
     expect(openGrains(state)).toBe(11);
   });
 
-  test.each(
-    CAMPAIGN_LEVELS.flatMap(({ level }) =>
-      level.kind === "workshop" || level.kind === "hazard" ? [] : [level.id],
-    ),
-  )("falls in full in the level %s", (id) => {
-    const state = playToEnd(gameOf(id));
-    expect(state.over).toBe("won");
-    // In a boss fight, only the boss has pollen: its shower falls when it bursts.
-    expect(state.dropped === 0).toBe(levelOf(id).kind === "boss");
-    while (state.showers.length > 0) step(state, NO_INPUT);
-    expect(state.dropped).toBe(state.round.budget);
+  it("has a file of tests for the levels of each part of the campaign", () => {
+    expect(Object.values(POLLEN_FILES).flat().toSorted()).toEqual([...PART_IDS].toSorted());
   });
 
   it("is the sum of all members in the hazard levels with a fixed list", () => {

@@ -12,6 +12,11 @@ import { step } from "./step.ts";
  * the CI plays them on all its cores at the same time (2026-12-14: one file took 8 minutes of the 10 that the CI has).
  */
 
+/** Three games with each primary weapon and the gas: the seeds 1, 2 and 3. */
+export const WEAPON_SEEDS = (
+  ["lens", "seeds", "dandelion", "spray"] satisfies WeaponName[]
+).flatMap((weapon) => [1, 2, 3].map((seed) => ({ weapon, seed })));
+
 /** What a player has at the end of chapter 2: the fire power 4 and the double barrel. */
 export const DOUBLE = { level: 4, barrel: "double" } as const;
 
