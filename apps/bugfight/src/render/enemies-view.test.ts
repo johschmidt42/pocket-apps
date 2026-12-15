@@ -169,16 +169,20 @@ describe("the remains of the enemies", () => {
     const ant = state.enemies.find((enemy) => enemy.state !== "waiting")!;
     state.enemies = [ant];
     const shed: { part: string; size: number }[] = [];
+    const measured: number[] = [];
     const view = createEnemiesView(
-      (_figure, part, place) => shed.push({ part, size: place.size }),
+      {
+        shed: (_figure, part, place) => shed.push({ part, size: place.size }),
+        measured: (_id, size) => measured.push(size),
+      },
       0,
     );
     view.update(state, 1, 0.016, []);
-    return { state, ant, shed, view };
+    return { state, ant, shed, measured, view };
   }
 
   it("tears a wing off a fire ant that a hit did not kill, and its figure does not show it", () => {
-    const { state, ant, shed, view } = oneFireAnt();
+    const { state, ant, shed, measured, view } = oneFireAnt();
     view.update(state, 1, 0.016, [{ type: "enemy-hit", id: ant.id, kind: "fireant" }]);
     expect(shed.length).toBeLessThanOrEqual(1);
     // Two hits that it lives through tear off at most two parts.
@@ -196,6 +200,10 @@ describe("the remains of the enemies", () => {
     view.update(state, 1, 0.016, [{ type: "enemy-died", id: ant.id, kind: "fireant", x, y }]);
     expect(new Set(shed.map(({ part }) => part)).size).toBe(shed.length);
     expect(shed.length).toBeGreaterThan(REMAINS_LOOK.hitParts - 1);
+    // Its stain gets as large as it looked: about as large as its body with the wings, which are not its legs.
+    expect(measured).toHaveLength(1);
+    expect(measured[0]).toBeGreaterThan(30);
+    expect(measured[0]).toBeLessThan(70);
     view.dispose();
   });
 
@@ -219,7 +227,10 @@ describe("the remains of a kind with no parts to lose", () => {
     const caterpillar = state.enemies.find((enemy) => enemy.state !== "waiting")!;
     state.enemies = [caterpillar];
     const shed: string[] = [];
-    const view = createEnemiesView((_figure, part) => shed.push(part), 0);
+    const view = createEnemiesView(
+      { shed: (_figure, part) => shed.push(part), measured: () => undefined },
+      0,
+    );
     const plain = createEnemiesView();
     for (let frame = 0; frame < 5; frame += 1) {
       const hits: SimEvent[] = [{ type: "enemy-hit", id: caterpillar.id, kind: "caterpillar" }];

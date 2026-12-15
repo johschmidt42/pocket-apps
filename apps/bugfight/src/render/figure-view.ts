@@ -1,5 +1,6 @@
 import type { BufferGeometry, MeshToonMaterial, ShaderMaterial } from "three";
 import {
+  Box3,
   CapsuleGeometry,
   Color,
   ConeGeometry,
@@ -15,6 +16,7 @@ import {
   TorusGeometry,
   Vector3,
   type Material,
+  type Object3D,
 } from "three";
 import type { Figure, FigureInput, FigurePose, Part, Shape } from "../models/model.ts";
 import { ease, mixPoses } from "../models/pose.ts";
@@ -75,8 +77,16 @@ export type FigureView = {
    * for a name that the figure does not have.
    */
   placeOf: (name: string) => PartPlace | null;
+  /**
+   * How large the figure looks now, in field units: the mean of the width and the height of its body and its wings.
+   * Not its legs and its feelers: they are thin. A part that the figure hides does not count. 0 with nothing to see.
+   */
+  bodySize: () => number;
   dispose: () => void;
 };
+
+/** The thin parts that `bodySize()` leaves out: the legs and the feelers, with their children. */
+const THIN = /^(leg|antenna|feeler)/;
 
 /** The place of a part of a figure in the field (see `FigureView.placeOf`). */
 export type PartPlace = { x: number; y: number; turn: number; size: number };
@@ -195,6 +205,15 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     return material;
   };
 
+  /** The shapes of the parts, for `bodySize()`. Not the outlines. */
+  const shapes: { mesh: Mesh; geometry: BufferGeometry }[] = [];
+  /** True if the player sees a shape: it and its parts show, and none of them is thin (`THIN`). */
+  const shows = (mesh: Mesh) => {
+    for (let at: Object3D | null = mesh; at !== null && at !== object.parent; at = at.parent) {
+      if (!at.visible || THIN.test(at.name)) return false;
+    }
+    return true;
+  };
   const build = (part: Part): Group => {
     const group = new Group();
     group.name = part.name;
@@ -218,7 +237,10 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
         if (shape.kind === "sphere" || shape.kind === "half") mesh.scale.set(...shape.size);
         group.add(mesh);
       };
-      place(new Mesh(geometryOf(shape), materialOf(part)));
+      const geometry = geometryOf(shape);
+      const mesh = new Mesh(geometry, materialOf(part));
+      shapes.push({ mesh, geometry });
+      place(mesh);
       // A painted picture has no outline: the painted scenes have none.
       const outlined =
         shape.kind !== "picture" && (part.outline ?? (part.surface ?? "toon") !== "wing");
@@ -241,6 +263,8 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
   const where = new Vector3();
   const facing = new Quaternion();
   const size = new Vector3();
+  const bounds = new Box3();
+  const partBounds = new Box3();
   const apply = (pose: FigurePose) => {
     for (const [name, joint] of joints) {
       const part = pose.parts[name];
@@ -375,6 +399,19 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
       joint.group.matrixWorld.decompose(where, facing, size);
       euler.setFromQuaternion(facing, "ZYX");
       return { x: where.x, y: where.y, turn: euler.z, size: Math.abs(size.x) };
+    },
+    bodySize() {
+      object.updateMatrixWorld(true);
+      bounds.makeEmpty();
+      for (const { mesh, geometry } of shapes) {
+        if (!shows(mesh)) continue;
+        if (geometry.boundingBox === null) geometry.computeBoundingBox();
+        if (geometry.boundingBox !== null)
+          bounds.union(partBounds.copy(geometry.boundingBox).applyMatrix4(mesh.matrixWorld));
+      }
+      if (bounds.isEmpty()) return 0;
+      bounds.getSize(size);
+      return (size.x + size.y) / 2;
     },
     dispose() {
       for (const material of materials.values()) material.dispose();

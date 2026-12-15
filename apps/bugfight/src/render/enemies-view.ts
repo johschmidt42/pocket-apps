@@ -59,10 +59,13 @@ const FULL_LEAN_SPEED = 500;
 const LOOK_DISTANCE = 350;
 
 /**
- * `shed`: a part that a hit tore off an enemy goes there (`remains-view.ts`). Without it, the enemies lose no parts:
- * the gallery and the tests.
+ * `remainsView`: a part that a hit tore off an enemy goes there, and the size of the figure of a dead enemy, for its
+ * stain (`remains-view.ts`). Without it, the enemies lose no parts: the gallery and the tests.
  */
-export function createEnemiesView(shed: RemainsView["shed"] | null = null, seed = 0): EnemiesView {
+export function createEnemiesView(
+  remainsView: Pick<RemainsView, "shed" | "measured"> | null = null,
+  seed = 0,
+): EnemiesView {
   const object = new Group();
   const alive = new Map<number, FigureView>();
   /** The parts that each enemy lost (`remains.ts`). */
@@ -80,16 +83,17 @@ export function createEnemiesView(shed: RemainsView["shed"] | null = null, seed 
     count: number,
     push: Point,
   ) => {
-    if (shed === null) return;
+    if (remainsView === null) return;
     const gone = lost.get(enemy.id) ?? new Set<string>();
     const body = { x: figure.object.position.x, y: figure.object.position.y };
     for (const part of partsToLose(parts, gone, count, random)) {
       const place = figure.placeOf(part);
-      if (place === null) continue;
+      // A part that the figure hides now (a wing under the wing covers, with no size) stays.
+      if (place === null || place.size === 0) continue;
       gone.add(part);
       lost.set(enemy.id, gone);
       figure.lose(part);
-      shed(lookOf(enemy.kind).figure, part, place, body, push);
+      remainsView.shed(lookOf(enemy.kind).figure, part, place, body, push);
     }
   };
   /** The figures of dead enemies. They play their death and go away. */
@@ -164,7 +168,8 @@ export function createEnemiesView(shed: RemainsView["shed"] | null = null, seed 
         const figure = alive.get(event.id);
         if (figure === undefined) continue;
         alive.delete(event.id);
-        // Its death tears off more parts.
+        // Its stain gets as large as it looks, with all its parts. Then its death tears off more parts.
+        remainsView?.measured(event.id, figure.bodySize());
         const loose = remainsOf(event.kind)?.loose ?? [];
         tear(event, figure, loose, REMAINS_LOOK.deathParts, event.push ?? { x: 0, y: 0 });
         lost.delete(event.id);

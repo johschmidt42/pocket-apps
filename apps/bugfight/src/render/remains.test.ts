@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { BOSS_DEATH } from "../content/boss-death.ts";
+import { ENEMY_KINDS } from "../content/enemies.ts";
 import { ant } from "../models/ant.ts";
 import { partNames } from "../models/model.ts";
 import { lookOf } from "./enemy-looks.ts";
@@ -8,22 +10,81 @@ import {
   flown,
   partsToLose,
   pieceOf,
-  REMAINS,
   REMAINS_LOOK,
   remainsOf,
   spreadOf,
+  stainCode,
   tiltOf,
 } from "./remains.ts";
 
 describe("the remains of the enemies", () => {
-  it("names only parts that the figure of each kind has, and the wings first", () => {
-    for (const [kind, remains] of Object.entries(REMAINS)) {
-      const names = partNames(lookOf(kind as keyof typeof REMAINS).figure.spec.root);
+  it("finds the wings and the legs in the figure of each kind, and leaves nothing of a thing", () => {
+    for (const kind of ENEMY_KINDS) {
+      const remains = remainsOf(kind);
+      if (remains === null) continue;
+      const names = partNames(lookOf(kind).figure.spec.root);
       for (const part of remains.loose) expect(names, `${kind} ${part}`).toContain(part);
       for (const part of remains.wings) expect(remains.loose).toContain(part);
     }
-    expect(remainsOf("ant")?.stain).toBe("juice");
-    expect(remainsOf("wasp")).toBeNull();
+    expect(remainsOf("ant")).toEqual({
+      loose: [
+        "wing-right",
+        "wing-left",
+        "wing-small-right",
+        "wing-small-left",
+        "leg-front-right",
+        "leg-front-left",
+        "leg-mid-right",
+        "leg-mid-left",
+        "leg-rear-right",
+        "leg-rear-left",
+      ],
+      wings: ["wing-right", "wing-left", "wing-small-right", "wing-small-left"],
+      stain: "#c8583a",
+      size: 64,
+      splash: 1.1,
+      stainDelay: 0.3,
+    });
+    // A wasp has hind wings, a spider eight legs, and the spots on the wings of a mosquito stay on the wings.
+    expect(remainsOf("wasp")?.wings).toEqual([
+      "wing-right",
+      "wing-left",
+      "hindwing-right",
+      "hindwing-left",
+    ]);
+    expect(remainsOf("weaver")?.loose).toHaveLength(8);
+    expect(remainsOf("anopheles")?.wings).toEqual(["wing-right", "wing-left"]);
+    // The color fits the enemy: the blood that a mosquito drank, the orange of a fire ant.
+    expect(remainsOf("mosquito")?.stain).toBe("#b3202a");
+    expect(remainsOf("fireant")?.stain).toBe("#ff6a2a");
+    // A caterpillar bursts: its stain is larger for its size.
+    expect(remainsOf("caterpillar")!.splash).toBeGreaterThan(remainsOf("ant")!.splash!);
+    expect(remainsOf("raindrop")).toBeNull();
+    expect(remainsOf("mosquitodouble")).toBeNull();
+    // The same object each time: the views ask for it in each frame.
+    expect(remainsOf("ant")).toBe(remainsOf("ant"));
+  });
+
+  it("gives each kind that leaves a stain a color of its own, for the shader in 6 bits for each color", () => {
+    const plain = ENEMY_KINDS.filter((kind) => remainsOf(kind)?.stain === "#c4cf3c");
+    expect(plain).toEqual([]);
+    expect(stainCode("#000000")).toBe(0);
+    expect(stainCode("#ffffff")).toBe(63 * 4096 + 63 * 64 + 63);
+    expect(stainCode("#ff0000")).toBe(63 * 4096);
+    expect(stainCode("#0000ff")).toBe(63);
+  });
+
+  it("gives a boss no parts, but a large stain when it bursts", () => {
+    expect(remainsOf("bigcaterpillar")).toEqual({
+      loose: [],
+      wings: [],
+      stain: "#8fd34f",
+      size: expect.closeTo(328) as number,
+      splash: null,
+      stainDelay: BOSS_DEATH.blastSeconds,
+    });
+    expect(remainsOf("ironwoodlouse")?.size).toBeCloseTo(410);
+    expect(remainsOf("giantmosquito")?.stain).toBe("#b3202a");
   });
 
   it("tears off each part once, and no more than it asks for", () => {

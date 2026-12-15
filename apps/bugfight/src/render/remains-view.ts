@@ -1,4 +1,4 @@
-import { Color, Group, PlaneGeometry } from "three";
+import { Group, PlaneGeometry } from "three";
 import type { Figure } from "../models/model.ts";
 import type { Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -15,8 +15,8 @@ import {
   remainsOf,
   REMAINS_LOOK,
   spreadOf,
-  STAINS,
-  type StainKind,
+  stainCode,
+  type Remains,
 } from "./remains.ts";
 import { LAYER } from "./stage.ts";
 
@@ -29,6 +29,11 @@ export type RemainsView = {
   object: Group;
   /** A part tore off the figure `figure` of an enemy: it is at `place`, and the middle of the enemy is at `body`. */
   shed: (figure: Figure, part: string, place: PartPlace, body: Point, push: Point) => void;
+  /**
+   * The size of the figure of an enemy that died now (`FigureView.bodySize()`), before the update with its death: its
+   * stain gets as large as it looked.
+   */
+  measured: (id: number, size: number) => void;
   /** `flow`: the way of the ground since the last update, in field units. `seconds` since then. */
   update: (events: SimEvent[], flow: number, seconds: number) => void;
   reset: () => void;
@@ -43,27 +48,13 @@ const STAIN_Z = LAYER.workers - 4;
 /** A part or a stain that the ground took this far under the field is gone. */
 const GONE_BELOW = -FIELD.height / 2 - 80;
 
-/** The colors of each stain kind (`STAINS`): its wet middle and its darker edge. */
-const STAIN_COLORS: Record<StainKind, { inner: string; edge: string }> = {
-  // The juice of an insect: yellow green, as in a cartoon.
-  juice: { inner: "#c4cf3c", edge: "#5d6a1c" },
-  // A fire ant: the orange of embers.
-  embers: { inner: "#f0952e", edge: "#7a3410" },
-  // An aphid: the green sap that it drank.
-  sap: { inner: "#8fd34f", edge: "#3b6b20" },
-  // The acid of a caterpillar: bright lime in a ring of burnt ground.
-  acid: { inner: "#d6f55a", edge: "#2f3416" },
-};
-
 /**
- * A stain. `vLook`: how far it spread (0 to 1), how clear it is, its seed, and its kind (the index in `STAINS`). A
+ * A stain. `vLook`: how far it spread (0 to 1), how clear it is, its seed, and its color (`stainCode()`). A
  * blob with a wavy edge and drops around it. The edge is darker (it dries first), and the wet middle shines. The
  * haze of the scene lies over it, as over the ground.
  */
 const STAIN_FRAGMENT = /* glsl */ `
   uniform float time;
-  uniform vec3 inner[${String(STAINS.length)}];
-  uniform vec3 edge[${String(STAINS.length)}];
   varying vec2 vUv;
   varying vec4 vLook;
   float hash(float n) {
@@ -73,7 +64,6 @@ const STAIN_FRAGMENT = /* glsl */ `
     vec2 p = (vUv - 0.5) * 2.0;
     float spread = vLook.x;
     float seed = vLook.z;
-    int kind = int(vLook.w + 0.5);
     float angle = atan(p.y, p.x);
     float far = length(p);
     // A round middle with a soft wobble, and some narrow spikes where the juice splashed out.
@@ -96,14 +86,11 @@ const STAIN_FRAGMENT = /* glsl */ `
     }
     rim *= spread;
     float body = 1.0 - smoothstep(rim - 0.03, rim + 0.008, far);
-    vec3 wet = inner[0];
-    vec3 dry = edge[0];
-    for (int i = 1; i < ${String(STAINS.length)}; i++) {
-      if (i == kind) {
-        wet = inner[i];
-        dry = edge[i];
-      }
-    }
+    // The color in 6 bits for each of red, green and blue. The edge is darker. Then from sRGB to the linear colors.
+    float code = floor(vLook.w + 0.5);
+    vec3 wet = vec3(floor(code / 4096.0), mod(floor(code / 64.0), 64.0), mod(code, 64.0)) / 63.0;
+    vec3 dry = pow(wet * 0.45, vec3(2.2));
+    wet = pow(wet, vec3(2.2));
     // The edge is darker (it dries first). The wet middle is lighter, and it shines.
     float deep = clamp((rim - far) / 0.1, 0.0, 1.0);
     vec3 color = mix(dry, wet, body > 0.5 ? smoothstep(0.0, 1.0, deep) : 0.4);
@@ -137,9 +124,17 @@ type Stain = {
   size: number;
   turn: number;
   seed: number;
-  kind: StainKind;
+  /** Its color, for the shader (`stainCode()`). */
+  code: number;
   seconds: number;
 };
+
+/** The width of a stain: from the size of the figure, if the view knows it and the kind is no boss. */
+function widthOf(remains: Remains, size: number | undefined): number {
+  return remains.splash !== null && size !== undefined && size > 0
+    ? remains.splash * size
+    : remains.size;
+}
 
 export function createRemainsView(seed: number): RemainsView {
   const object = new Group();
@@ -154,14 +149,13 @@ export function createRemainsView(seed: number): RemainsView {
     STAIN_FRAGMENT,
     time,
   );
-  const { material } = stainShapes.mesh;
-  material.uniforms.inner = { value: STAINS.map((kind) => new Color(STAIN_COLORS[kind].inner)) };
-  material.uniforms.edge = { value: STAINS.map((kind) => new Color(STAIN_COLORS[kind].edge)) };
   stainShapes.mesh.name = "stains";
   stainShapes.mesh.position.z = STAIN_Z;
   object.add(stainShapes.mesh);
   let pieces: Piece[] = [];
   let stains: Stain[] = [];
+  /** The sizes of the figures of the enemies that died since the last update (`measured()`). */
+  const sizes = new Map<number, number>();
 
   const remove = (piece: Piece) => {
     object.remove(piece.figure.object);
@@ -228,6 +222,9 @@ export function createRemainsView(seed: number): RemainsView {
         if (oldest !== undefined) remove(oldest);
       }
     },
+    measured(id, size) {
+      sizes.set(id, size);
+    },
     update(events, flow, seconds) {
       time.value += seconds;
       for (const event of events) {
@@ -239,13 +236,14 @@ export function createRemainsView(seed: number): RemainsView {
         stains.push({
           x: event.x + slid.x,
           y: event.y + slid.y,
-          size: remains.size * (0.85 + 0.3 * random()),
+          size: widthOf(remains, sizes.get(event.id)) * (0.85 + 0.3 * random()),
           turn: random() * Math.PI * 2,
           seed: random() * 10,
-          kind: remains.stain,
+          code: stainCode(remains.stain),
           seconds: -remains.stainDelay,
         });
       }
+      sizes.clear();
       while (stains.length > REMAINS_LOOK.mostStains) stains.shift();
       pieces = pieces.filter((piece) => {
         const stays = movePiece(piece, flow, seconds);
@@ -265,7 +263,7 @@ export function createRemainsView(seed: number): RemainsView {
           spreadOf(stain.seconds),
           fadeOf(stain.seconds, stainSeconds, stainFadeSeconds),
           stain.seed,
-          STAINS.indexOf(stain.kind),
+          stain.code,
         ]);
       }
       stainShapes.done();
@@ -274,6 +272,7 @@ export function createRemainsView(seed: number): RemainsView {
       for (const piece of pieces) remove(piece);
       pieces = [];
       stains = [];
+      sizes.clear();
       stainShapes.clear();
       stainShapes.done();
     },

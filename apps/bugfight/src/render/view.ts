@@ -512,7 +512,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const threads = createThreadsView();
   const blades = createBladesView();
   const remains = createRemainsView(COSMETIC_SEED + 2);
-  const enemies = createEnemiesView(remains.shed, COSMETIC_SEED + 3);
+  const enemies = createEnemiesView(remains, COSMETIC_SEED + 3);
   const lanterns = createLanternsView();
   const lesson = createLessonView();
   const shop = createShopView();
