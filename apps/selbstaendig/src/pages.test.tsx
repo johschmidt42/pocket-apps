@@ -3,7 +3,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Pages } from "./pages.tsx";
-import { DataFileProvider, type Business, type Project } from "./schema.ts";
+import { currentVersion } from "@pocket-apps/core/data-file";
+import { DataFileProvider, schema, type Business, type Project } from "./schema.ts";
 
 const FILE = "selbstaendig/selbstaendig.json";
 
@@ -18,6 +19,7 @@ function project(id: string, title: string, more: Partial<Project> = {}): Projec
     role: "",
     description: "",
     tech: "",
+    contactId: null,
     documents: [],
     ...more,
   };
@@ -88,8 +90,8 @@ async function open(data: Business = DATA, hash = "") {
   folder.files.set(FILE, {
     text: JSON.stringify({
       app: "selbstaendig",
-      schemaVersion: 4,
-      savedWith: "4.0",
+      schemaVersion: currentVersion(schema),
+      savedWith: "9.0",
       savedAt: "2026-12-07T12:00:00.000Z",
       data,
     }),
@@ -234,6 +236,71 @@ describe("Pages", () => {
         },
       ]);
     });
+  });
+
+  it("picks a contact of the client or of the platform for a project, and links to its partner", async () => {
+    const person = (id: string, name: string, role: string) => ({
+      id,
+      name,
+      role,
+      email: "",
+      phone: "",
+      note: "",
+      reference: false,
+    });
+    const [client, other] = DATA.clients;
+    const [platform] = DATA.platforms;
+    const { user, folder } = await open({
+      ...DATA,
+      clients: [
+        { ...client!, contacts: [person("k1", "Erika Beispiel", "Projektleiterin")] },
+        other!,
+      ],
+      platforms: [{ ...platform!, contacts: [person("k2", "Max Muster", "")] }],
+    });
+    await showTab(user, "Projekte");
+    await user.click(group("Videoplattform").getByRole("button", { name: /^Videoplattform/ }));
+    await user.click(screen.getByRole("button", { name: "Projekt Videoplattform bearbeiten" }));
+    let dialog = within(screen.getByRole("dialog", { name: "Projekt bearbeiten" }));
+    const contact = dialog.getByLabelText("Ansprechpartner");
+    expect(contact).toHaveValue("");
+    expect(
+      within(contact)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Kein Ansprechpartner", "Erika Beispiel", "Max Muster"]);
+    expect(within(contact).getByRole("group", { name: "Muster Vermittlung" })).toBeInTheDocument();
+    await user.selectOptions(contact, "Erika Beispiel");
+    await user.click(dialog.getByRole("button", { name: "Speichern" }));
+
+    expect(group("Videoplattform").getByText("Ansprechpartner")).toBeInTheDocument();
+    expect(group("Videoplattform").getByText("Projektleiterin")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(saved(folder).projects[1]).toMatchObject({ id: "new", contactId: "k1" });
+    });
+
+    // Without the client, its contact is not the contact of the project.
+    await user.click(screen.getByRole("button", { name: "Projekt Videoplattform bearbeiten" }));
+    dialog = within(screen.getByRole("dialog", { name: "Projekt bearbeiten" }));
+    expect(dialog.getByLabelText("Ansprechpartner")).toHaveValue("k1");
+    await user.selectOptions(dialog.getByLabelText("Kunde"), "Beispiel AG");
+    expect(dialog.getByLabelText("Ansprechpartner")).toHaveValue("");
+    await user.selectOptions(dialog.getByLabelText("Plattform"), "Direkt, ohne Plattform");
+    expect(dialog.getByLabelText("Ansprechpartner")).toHaveAccessibleDescription(
+      "Wähle zuerst einen Kunden oder eine Plattform mit Kontakten.",
+    );
+    await user.selectOptions(dialog.getByLabelText("Plattform"), "Muster Vermittlung");
+    await user.selectOptions(dialog.getByLabelText("Ansprechpartner"), "Max Muster");
+    await user.click(dialog.getByRole("button", { name: "Speichern" }));
+    await waitFor(() => {
+      expect(saved(folder).projects[1]).toMatchObject({ clientId: "c2", contactId: "k2" });
+    });
+
+    await user.click(group("Videoplattform").getByRole("button", { name: "Max Muster" }));
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Plattformen" }),
+    ).toBeInTheDocument();
+    expect(window.location.hash).toBe("#a1");
   });
 
   it("changes a project, and removes it only after the user confirms", async () => {

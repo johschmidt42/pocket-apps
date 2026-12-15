@@ -3,10 +3,12 @@ import { removeGroup } from "./facts.ts";
 import {
   addProject,
   changeProject,
+  contactPartners,
   durationText,
   entryKind,
   newestFirst,
   periodText,
+  projectContact,
   projectsOf,
   removeProject,
   type ProjectInput,
@@ -24,6 +26,7 @@ function project(id: string, more: Partial<Project> = {}): Project {
     role: "",
     description: "",
     tech: "",
+    contactId: null,
     documents: [],
     ...more,
   };
@@ -70,6 +73,7 @@ const INPUT: ProjectInput = {
   role: "Data Engineer",
   description: "Aufbau einer Plattform.",
   tech: "Python, SQL",
+  contactId: null,
 };
 
 describe("projects", () => {
@@ -121,6 +125,37 @@ describe("projects", () => {
     expect(entryKind(DATA, "a1")).toBe("platforms");
     expect(entryKind(DATA, "new")).toBe("projects");
     expect(entryKind(DATA, "g1")).toBeNull();
+  });
+
+  it("gives the contacts of the client and of the platform of a project", () => {
+    const person = (id: string) => ({
+      id,
+      name: `Person ${id}`,
+      role: "",
+      email: "",
+      phone: "",
+      note: "",
+      reference: false,
+    });
+    const [client] = DATA.clients;
+    const [platform] = DATA.platforms;
+    const partners = {
+      clients: [{ ...client!, contacts: [person("k1")] }],
+      platforms: [{ ...platform!, contacts: [person("k2")] }],
+    };
+
+    expect(contactPartners(partners, "c1", "a1").map((item) => item.id)).toEqual(["c1", "a1"]);
+    expect(contactPartners(partners, null, "a1").map((item) => item.id)).toEqual(["a1"]);
+    expect(contactPartners(DATA, "c1", "a1")).toEqual([]);
+
+    const ofProject = (contactId: string | null, clientId: string | null = "c1") =>
+      projectContact(partners, { clientId, platformId: "a1", contactId });
+    expect(ofProject("k1")).toEqual({ contact: person("k1"), partner: partners.clients[0] });
+    expect(ofProject("k2")?.partner.id).toBe("a1");
+    expect(ofProject(null)).toBeNull();
+    expect(ofProject("gone")).toBeNull();
+    // The contact of a client that the project no longer names is not its contact.
+    expect(ofProject("k1", null)).toBeNull();
   });
 
   it("removes the link of a project when its client or platform goes away", () => {

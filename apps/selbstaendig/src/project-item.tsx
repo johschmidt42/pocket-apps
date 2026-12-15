@@ -12,7 +12,7 @@ import { CardActions } from "./card-actions.tsx";
 import { CheckDocumentsButton } from "./check-documents-button.tsx";
 import { DetailRow } from "./detail-row.tsx";
 import { EntryLink } from "./entry-link.tsx";
-import { durationText, periodText } from "./projects.ts";
+import { durationText, periodText, type ProjectContact } from "./projects.ts";
 import type { Project } from "./schema.ts";
 
 type ProjectItemProps = {
@@ -20,6 +20,8 @@ type ProjectItemProps = {
   /** The names of the client and of the platform of the project, or `null`. */
   clientTitle: string | null;
   platformTitle: string | null;
+  /** The contact for the project, with the client or the platform that has it, or `null`. */
+  contact: ProjectContact | null;
   /** Today as an ISO day: a project without a last day counts until today. */
   today: string;
   /** True while the project shows its details. Then the line with the summary is not there. */
@@ -41,6 +43,7 @@ export function ProjectItem({
   project,
   clientTitle,
   platformTitle,
+  contact,
   today,
   isOpen,
   standalone,
@@ -58,6 +61,7 @@ export function ProjectItem({
   const hasDetails =
     summary !== "" ||
     platformTitle !== null ||
+    contact !== null ||
     [project.role, project.description, project.tech].some((text) => text !== "");
   return (
     <AccordionItem
@@ -139,6 +143,24 @@ export function ProjectItem({
                 >
                   {platformTitle}
                 </EntryLink>
+              </DetailRow>
+            )}
+            {contact !== null && (
+              <DetailRow label="Ansprechpartner">
+                <span className="flex flex-wrap items-center gap-x-2">
+                  <EntryLink
+                    onOpen={() => {
+                      onOpenEntry(contact.partner.id);
+                    }}
+                  >
+                    {contact.contact.name}
+                  </EntryLink>
+                  {contact.contact.role !== "" && (
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {contact.contact.role}
+                    </span>
+                  )}
+                </span>
               </DetailRow>
             )}
             {time !== "" && <DetailRow label="Zeitraum">{time}</DetailRow>}

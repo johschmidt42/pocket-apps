@@ -40,8 +40,17 @@ export function changeContact(data: Business, contactId: string, input: ContactI
   );
 }
 
+/** Removes the contact. A project with this contact then has no contact. */
 export function removeContact(data: Business, contactId: string): Business {
-  return changeContacts(data, (contacts) => contacts.filter((contact) => contact.id !== contactId));
+  const withoutContact = changeContacts(data, (contacts) =>
+    contacts.filter((contact) => contact.id !== contactId),
+  );
+  return {
+    ...withoutContact,
+    projects: withoutContact.projects.map((project) =>
+      project.contactId === contactId ? { ...project, contactId: null } : project,
+    ),
+  };
 }
 
 /** The client, the platform or the application with the ID `ownerId`, or `null`. */
