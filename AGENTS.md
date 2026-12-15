@@ -373,7 +373,7 @@ Current pipelines:
 | `CI - Lint`      | `ci-lint.yml`      | `pnpm lint`                                               |
 | `CI - Format`    | `ci-format.yml`    | `pnpm format:check`                                       |
 | `CI - Typecheck` | `ci-typecheck.yml` | `pnpm typecheck`                                          |
-| `CI - Test`      | `ci-test.yml`      | `pnpm coverage` in four parts, then `pnpm coverage:merge` |
+| `CI - Test`      | `ci-test.yml`      | `pnpm coverage` in five parts, then `pnpm coverage:merge` |
 | `CI - E2E`       | `ci-e2e.yml`       | `pnpm e2e:install --with-deps`, then `pnpm e2e`           |
 | `CD - Release`   | `cd-release.yml`   | Publish `release/` on GitHub Pages                        |
 
