@@ -8,7 +8,7 @@ Read the related entry before you change a decision. Add an entry for each new d
 - **Rejected:** A higher limit only. The memory grows with each app, and the GitHub runners have 16 GB. The option `--concurrency` of ESLint: each thread loads the programs again.
 - **Limit:** When the part "all other apps" gets too large, split it into two parts.
 
-## 2026-12-14: The unit tests run in three parts in the CI
+## 2026-12-14: The unit tests run in parts in the CI
 
 - **Decision:** Three runners work at the same time. Each one runs a third of the test files (`pnpm coverage:part --shard=1/3`) and uploads its report. A last job joins the reports and the coverage (`pnpm coverage:merge`).
 - **Decision:** One part alone cannot reach the thresholds of the coverage. Thus `vitest.config.ts` checks them only without `--shard`: in `pnpm coverage` on a computer, and in the last job for all tests together. The thresholds did not change.
