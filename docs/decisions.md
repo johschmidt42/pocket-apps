@@ -3,6 +3,13 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-15: The state of bugfight in several files
+
+- **Context:** `apps/bugfight/src/sim/state.ts` had 5454 lines: the types of Seven, of all enemies and of all bosses, and `createState()`. For chapter 5, about ten agents worked at the same time, each in its own worktree. Each one added its types to this file: 5 of the 20 merges of chapter 5 had a conflict in it.
+- **Decision:** The types are in flat files next to it: `state-player.ts`, `state-enemy-base.ts`, `state-wave-kinds.ts` (the free play), one file for each chapter (`state-nest.ts`, `state-forest.ts`, `state-picnic.ts`, `state-pond.ts`, `state-cellar.ts`), `state-lesson.ts`, and one file for each boss (`state-boss-<kind>.ts`). `state.ts` keeps the union `Enemy`, `Attacks`, `GameState` and `createState()`, and it gives all types of the parts with `export type * from`. Thus the 515 modules that import from `state.ts` did not change. A new boss gets a new file.
+- **Rejected:** A folder `sim/state/`: the ESLint rule of the import boundaries forbids `../../` in apps. New imports in all 515 modules: much change, and many conflicts with other work.
+- **Limit:** The union `Enemy` and `Attacks` stay one place that each new kind changes. A conflict there is one line. Other files had conflicts in the same merges too: the records `render/enemy-looks.ts` and `sim/enemy-kinds.ts`, `content/waves.ts`, `sim/hits.ts`, `ui/texts.ts` and `DESIGN.md`. They stay as they are for now.
+
 ## 2026-12-15: Bugfight sounds as Opus, only the chosen takes in the app file
 
 - **Context:** The app file of `bugfight` had 52 MB, and the browser downloaded 35.5 MB (GitHub Pages sends it with gzip). 47 MB of it were the sounds: 1531 MP3 files as base64. Of them, 761 files were takes that the game never plays: only the sound lab played them as other candidates. The game plays one candidate of each sound.

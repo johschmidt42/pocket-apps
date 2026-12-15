@@ -1,0 +1,370 @@
+import type { Talisman } from "../content/talismans.ts";
+import type { Powers, Upgrades } from "../content/upgrades.ts";
+import type {
+  GAUGE_KINDS,
+  PrimaryWeapon,
+  SeedBarrel,
+  SeedCoat,
+  SeedCore,
+  SeedDrum,
+  SeedTop,
+  SpecialWeapon,
+  WeaponName,
+} from "../content/weapons.ts";
+
+// The state of the game (`sim/state.ts`): Seven, his weapons and his shots.
+
+/** The gas tank. Spraying uses its pressure. Without spraying, the pressure comes back. See `spray()` in `gas.ts`. */
+export type Tank = {
+  kind: "tank";
+  /** The pressure, from 0 (empty) to 1 (full). */
+  pressure: number;
+  /** True after the tank was empty, until the pressure is back. A locked weapon does not spray. */
+  locked: boolean;
+  /** True in a tick in which the weapon sprays. */
+  active: boolean;
+};
+
+/**
+ * A magazine: the drum of the "Kernspucker" or the clock of the "Pusteblume". Each use takes rounds. Without uses, it
+ * fills again. See `cycleMagazine()` in `magazine.ts`.
+ */
+export type Magazine = {
+  kind: "magazine";
+  /** The rounds that are left: the stones in the drum, or the seeds on the clock. */
+  rounds: number;
+  /** True after the magazine was empty, until it is full again. An empty magazine does not fire. */
+  locked: boolean;
+  /** The next use is possible after this number of ticks. */
+  waitTicks: number;
+  /** The ticks since the last use. */
+  idleTicks: number;
+};
+
+/** The heat of the lens. Burning heats it. Without burning, it cools. See `heatLens()` in `lens.ts`. */
+export type Heat = {
+  kind: "heat";
+  /** The heat, from 0 (cool) to 1 (full). */
+  heat: number;
+  /** True after the lens was full of heat, until it is cool again. A locked lens does not burn. */
+  locked: boolean;
+  /** True in a tick in which the lens burns. */
+  active: boolean;
+};
+
+/** The state of a gauge of each kind. */
+export type GaugeOfKind = { tank: Tank; magazine: Magazine; heat: Heat };
+
+/** The gauges of all weapons, with the kind from `GAUGE_KINDS` in `content/weapons.ts`. */
+export type Gauges = { [W in WeaponName]: GaugeOfKind[(typeof GAUGE_KINDS)[W]] };
+
+/** Seven, the ladybug of the player. */
+export type Player = {
+  x: number;
+  y: number;
+  /** The spots that Seven has left. They are his lives. */
+  spots: number;
+  /** After a hit, nothing can hurt Seven for this number of ticks. */
+  safeTicks: number;
+  /** Debug: nothing can hurt Seven. */
+  immortal: boolean;
+  /** True after Seven landed at the mechanic in the scene of a workshop: he sits there. */
+  perched: boolean;
+  /** The direction of Seven in radians: 0 is up, as always in a fight; more turns him to the left. Only a scene turns him. */
+  heading: number;
+  /** The upgrades of the workshop that the player bought (`content/upgrades.ts`). None in the free play. */
+  upgrades: Upgrades;
+  /** The steps of the power of each special weapon. */
+  powers: Powers;
+  /** The level of the fire power, from 1 to `MAX_LEVEL`. */
+  level: number;
+  /** The weapon that Seven carries: his primary weapon or the gas. */
+  weapon: WeaponName;
+  /** The primary weapon that the player chose on the setup screen. */
+  primary: PrimaryWeapon;
+  /**
+   * The gauge of each weapon: the tank of the gas, the drum of the "Kernspucker", the clock of the "Pusteblume" and
+   * the heat of the "Brennglas". The weapon that Seven does not carry fills again (or cools) in the background.
+   */
+  gauges: Gauges;
+  /** The seconds that Seven was in the stink clouds, from 0 to `STINK.hurtSeconds`. At the end, he loses a spot. */
+  stink: number;
+  /** The special weapon that the player chose on the setup screen. The right mouse button fires it. */
+  special: SpecialWeapon;
+  /** The kind of the stones of the "Kernspucker" (`SEED_CORES`): plain, piercing or splitting. */
+  core: SeedCore;
+  /** The coating of the stones (`SEED_COATS`), on top of their kind: none, chili or resin, and the step of its way. */
+  coat: SeedCoat;
+  coatStep: number;
+  /** The barrel of the "Kernspucker" (`SEED_BARRELS`): single, double or long. */
+  barrel: SeedBarrel;
+  /** The step of the way of the stones and of the barrel, from 1 (`WAY_STEPS` in `content/forks.ts`). */
+  coreStep: number;
+  barrelStep: number;
+  /** The drum of the "Kernspucker" (`SEED_DRUMS`) and the step of its way. Its magazine: `magazineOfPlayer()`. */
+  drum: SeedDrum;
+  drumStep: number;
+  /**
+   * The attachment on the barrel (`SEED_TOPS`) and the step of its way: none, a fan or a crank (`sim/attachment.ts`). `crank`
+   * is the speed of the crank, from 0 to 1. `crankRest`: the part of a tick that the next shot waits longer.
+   */
+  top: SeedTop;
+  topStep: number;
+  crank: number;
+  crankRest: number;
+  /** The stones in the refill drum that came back and are fresh: they hit harder, and fly out first. */
+  freshStones: number;
+  /**
+   * True if Seven has only his primary weapon: no gas and no special weapon. The first lesson of the tutorial teaches
+   * the primary weapon alone.
+   */
+  onlyPrimary: boolean;
+  /**
+   * True if Seven has the gas: he can change to it (the key 2 or the mouse wheel). False in each game of the campaign
+   * (the user's choice of 2026-12-10, for now) and with only the primary weapon.
+   */
+  hasGas: boolean;
+  /** The charges of the special weapon that are left. `refillCharges()` fills them again. */
+  charges: number;
+  /** The other special weapons that he carries, each with its own charges. `switchSpecial()` takes the first one. */
+  spareSpecials: SpareSpecial[];
+  /** The next special shot is possible after this number of ticks. */
+  specialTicks: number;
+  /** The shield of dew (a drop, `content/drops.ts`): nothing hurts Seven for this number of ticks. */
+  shieldTicks: number;
+  /** The rush of sugar (a drop): the primary weapon fires faster and does not empty for this number of ticks. */
+  rushTicks: number;
+  /** The talismans that he wears (`content/talismans.ts`). None in the free play. */
+  talismans: readonly Talisman[];
+  /** True while he wears the acorn cap (the talisman): it takes the next hit. */
+  acorn: boolean;
+  /** The winged seed that flies around Seven (the talisman "maple", `sim/maple.ts`), or null without it. */
+  maple: Maple | null;
+  /** True after a hit on Seven with the leaf of the nettle (a talisman): it bursts in the next tick (`sim/nettle.ts`). */
+  nettleStings: boolean;
+  /** True while the bubble of the diving bell (a talisman) is around him after a hit (`sim/airbell.ts`). */
+  inAirbell: boolean;
+};
+
+/**
+ * The maple seed that flies around Seven: its angle on the circle in radians, and the ticks until it comes back after it
+ * caught a shot or hit an enemy (0: it is there).
+ */
+export type Maple = { angle: number; restTicks: number };
+
+/** A special weapon that Seven carries and does not use now, with its charges. */
+export type SpareSpecial = { kind: SpecialWeapon; charges: number };
+
+/**
+ * A chestnut rocket, a silk bomb, a snowberry, a pod of the touch-me-not or a champagne cork in its flight. The rocket flies straight up and
+ * gets faster. The silk bomb and the pod fly forward in an arc, in a fixed time. The snowberries of one handful fly out in a fan.
+ */
+export type SpecialShot = {
+  kind: SpecialWeapon;
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The place where Seven fired it. */
+  startY: number;
+  /** The speed up, in field units per second. */
+  speedY: number;
+  /** The ticks since Seven fired it. */
+  age: number;
+  /** Only for a berry of a handful of snowberries. */
+  handful?: Handful;
+  /** Only for a champagne cork. */
+  cork?: Cork;
+};
+
+/**
+ * A champagne cork that bounces (`sim/cork.ts`): its speed to the side, the hits that are `left`, and the id of the enemy that it
+ * hit at last (null after a bounce off an edge): it does not hit this one two times in a row.
+ */
+export type Cork = { speedX: number; left: number; last: number | null };
+
+/**
+ * A berry of a handful: its speed to the side, the age at which it pops by itself, and the ids of the enemies that the
+ * handful hurt already. All berries of one handful share this list: together, they hurt each enemy only one time.
+ */
+export type Handful = { speedX: number; life: number; hurt: number[] };
+
+/** The burst of a special shot in this tick: the burst of a rocket, the net of a silk bomb, or the pop of a snowberry. */
+export type SpecialBurst = {
+  kind: SpecialWeapon;
+  x: number;
+  y: number;
+  /** The size of its circle and the strength of its effect: 1 without a step of its power. */
+  size: number;
+  power: number;
+  /** The enemies that the handful of this snowberry hurt already (`Handful`). */
+  hurt?: number[];
+};
+
+/** A ripe pod of the touch-me-not that hangs in the field (`sim/pods.ts`). */
+export type Pod = {
+  x: number;
+  y: number;
+  /** The place where the big pod opened, and the place where this pod hangs. */
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  /** The ticks since the big pod opened. */
+  age: number;
+  /** The ticks until the seeds of another pod set it off, or null. */
+  fuseTicks: number | null;
+  /** Its number in the chain, from 1. */
+  chain: number;
+  /** The size of its circle and the strength of its seeds: 1 without a step of its power. */
+  size: number;
+  power: number;
+};
+
+/**
+ * The silk around a wrapped enemy. While `wrapTicks` is over 0, the enemy does not move and does not attack. Then the
+ * silk tears, and the enemy glides back into its path for `settleTicks`.
+ */
+export type Cocoon = {
+  /** The id of the enemy. */
+  id: number;
+  wrapTicks: number;
+  settleTicks: number;
+};
+
+/** The fire of a chili stone on an enemy (`sim/core-effects.ts`). */
+export type Burn = {
+  /** The id of the enemy. */
+  id: number;
+  /** The damage that the fire still does. */
+  damage: number;
+  /** The damage of its strongest stone: a fire that jumps to another enemy starts with it. */
+  stone: number;
+  /** The ticks until the fire is out: it burns all of its damage in this time. */
+  ticks: number;
+  /** The ticks until its next pulse. */
+  pulseTicks: number;
+};
+
+/** The stones that hit an enemy: the refill drum gets them back at its death (`SeedDrum` "refill"). */
+export type StoneHits = {
+  /** The id of the enemy. */
+  id: number;
+  hits: number;
+};
+
+/** The resin of a resin stone on an enemy (`sim/core-effects.ts`). */
+export type Sticky = {
+  /** The id of the enemy. */
+  id: number;
+  /** The ticks until the resin is gone. */
+  ticks: number;
+  /** The part of a move that the enemy saved: at 1 or more, it moves in this tick. */
+  carry: number;
+};
+
+/**
+ * The beam of the "Brennglas" in this tick: from the lens of Seven straight up, to the enemy that it burns or to the
+ * top of the field.
+ */
+export type Beam = {
+  x: number;
+  /** The start (the lens) and the end of the beam. */
+  fromY: number;
+  toY: number;
+  halfWidth: number;
+  /** The id of the enemy that the beam burns. `null` if the beam hits no enemy. */
+  target: number | null;
+  /** The cell of a web that the beam burns: the id of the web and the number of the cell. `null` if it burns no web. */
+  webCell: { web: number; cell: number } | null;
+  /** The heat of the spot, from 0 to 1. It grows while the beam stays on one enemy. */
+  focus: number;
+  /** True if the beam glances off a mirror shell (a rose chafer): it does no harm there. */
+  mirror: boolean;
+  /** The ticks until the next burn. */
+  burnTicks: number;
+};
+
+/** One seed of the "Pusteblume": a small seed under a parachute of hairs. It drifts and seeks a target. */
+export type Fluff = {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The speed in field units per second. Its direction is the direction of the flight. */
+  speedX: number;
+  speedY: number;
+  /** The age and the length of the life, in ticks. */
+  age: number;
+  life: number;
+  damage: number;
+  /** The largest turn to the target, in radians per second. */
+  turnRate: number;
+  /** The id of the enemy that the seed seeks. `null` while it has no target. */
+  target: number | null;
+  /** A number from 0 to 1 that is different for each seed. It gives the rhythm of the flutter and the picture. */
+  look: number;
+};
+
+/** One small cloud of gas. */
+export type Puff = {
+  x: number;
+  y: number;
+  /** The position one tick before. The picture shows a point between the two positions. */
+  prevX: number;
+  prevY: number;
+  /** The speed in field units per second. */
+  speedX: number;
+  speedY: number;
+  /** The age and the length of the life, in ticks. */
+  age: number;
+  life: number;
+  radius: number;
+  startRadius: number;
+  endRadius: number;
+  damage: number;
+  /** A number from 0 to 1 that is different for each puff. The picture uses it for the shape of the cloud. */
+  look: number;
+};
+
+/** One cherry stone of the "Kernspucker". It flies straight up. */
+export type Seed = {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  /** The speed in field units per second. A stone flies straight up: `speedX` is 0. A splinter flies to the side too. */
+  speedX: number;
+  speedY: number;
+  radius: number;
+  damage: number;
+  /**
+   * - "stone": a plain stone. It is gone at its first hit.
+   * - "piercer": it flies on through `pierce` more enemies.
+   * - "splitter": it bursts at its first hit into splinters.
+   * - "splinter": a piece of a splitter. It is gone at its first hit.
+   */
+  kind: "stone" | "piercer" | "splitter" | "splinter";
+  /** Optional. The coating of the stone: chili sets an enemy on fire, resin sticks it (`SeedCoat`). A splinter keeps it. */
+  coat?: Exclude<SeedCoat, "none">;
+  /** The enemies that it can still fly through (a piercer). */
+  pierce: number;
+  /** The ids of the enemies that it hit already: it flies through them and does not hit them again. */
+  hit: number[];
+  /** True for a blast stone of the finale drum: it bursts at its hit (`SeedDrum` "finale"). */
+  finale: boolean;
+  /**
+   * Optional. A glow that tells what the drum does: "ember" for the last stones of the finale drum before its blast
+   * stones (`heat` from 0 to 1), "fresh" for a stone that came back to the refill drum and hits harder.
+   */
+  glow?: { kind: "ember"; heat: number } | { kind: "fresh" };
+  /**
+   * Optional. True for a small stone of the fan, and for its splinters: it cost no round, thus the refill drum gets none back,
+   * and its kind works as at the first step.
+   */
+  side?: boolean;
+  /** Optional. True after the rubber ring (a talisman) sent it back from the edge of the field. */
+  back?: boolean;
+  /** Optional. True for a stone that flew through the flame of a candle: it lights a wick (`candles.ts`). */
+  burning?: true;
+};
