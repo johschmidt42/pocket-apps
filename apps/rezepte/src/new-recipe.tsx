@@ -1,5 +1,4 @@
-import type { AskAi } from "@pocket-apps/core/ai";
-import { Button } from "@pocket-apps/ui/components/button";
+import { AiButton, type AskAi } from "@pocket-apps/core/ai";
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { flushSync } from "react-dom";
@@ -62,10 +61,10 @@ export function NewRecipe({
             <AiReadNotice usage={aiUsage} />
           ) : (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <Button type="button" variant="outline" onClick={openAi}>
+              <AiButton type="button" variant="outline" onClick={openAi}>
                 <Sparkles data-icon="inline-start" />
                 Mit KI ausfüllen
-              </Button>
+              </AiButton>
               <p className="text-sm text-muted-foreground">Aus Text, Foto oder PDF</p>
             </div>
           )

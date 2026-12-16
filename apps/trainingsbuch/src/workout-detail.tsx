@@ -1,3 +1,4 @@
+import { AiButton } from "@pocket-apps/core/ai";
 import { Badge } from "@pocket-apps/ui/components/badge";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { Button } from "@pocket-apps/ui/components/button";
@@ -149,10 +150,10 @@ export function WorkoutDetail({
               <Plus data-icon="inline-start" />
               Ergebnis eintragen
             </Button>
-            <Button size="lg" variant="outline" onClick={onAskAi}>
+            <AiButton size="lg" variant="outline" onClick={onAskAi}>
               <MessageCircleQuestion data-icon="inline-start" />
               Frag die KI
-            </Button>
+            </AiButton>
           </div>
         </div>
       </header>

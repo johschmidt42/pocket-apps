@@ -7,7 +7,7 @@ import type { DataFolder } from "../data-file/folder.ts";
 import { createMemoryFolder, type MemoryFolder } from "../data-file/testing.ts";
 import { AI_FILE, writeAiSettings } from "./ai-file.ts";
 import { AiSettingsDialog } from "./ai-settings-dialog.tsx";
-import { readAiKeys, writeAiKeys } from "./ai-keys.ts";
+import { readAiKeyDates, readAiKeys, writeAiKeyDates, writeAiKeys } from "./ai-keys.ts";
 import type { AiSettings } from "./settings.ts";
 
 function json(body: unknown, status = 200): Response {
@@ -64,6 +64,14 @@ function showDialog(folder: DataFolder | null) {
     ),
   );
   return { onClose, user };
+}
+
+/** The day `days` after today, in the local time ("2027-03-31"). */
+function dayFromToday(days: number): string {
+  const today = new Date();
+  const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
+  const month = String(day.getMonth() + 1).padStart(2, "0");
+  return `${String(day.getFullYear())}-${month}-${String(day.getDate()).padStart(2, "0")}`;
 }
 
 function provider(name: string) {
@@ -227,6 +235,66 @@ describe("AiSettingsDialog", () => {
     expect(await readAiKeys()).toEqual({ anthropic: null, openai: null });
     // The file in the folder stays as it was. Other computers keep their keys.
     expect(folder.files.get(AI_FILE)?.text).toBe(fileBefore);
+  });
+
+  it("keeps the last day of the key in the browser, and says when the key ends soon", async () => {
+    const folder = createMemoryFolder();
+    await writeAiSettings(
+      folder,
+      { active: "anthropic", models: { anthropic: "claude-opus-5-5", openai: null } },
+      "1.0",
+    );
+    await writeAiKeys({ anthropic: "sk-ant-alt", openai: null });
+    await writeAiKeyDates({ anthropic: dayFromToday(5), openai: null });
+    const fileBefore = folder.files.get(AI_FILE)?.text;
+    const { onClose, user } = showDialog(folder);
+
+    const field = await screen.findByLabelText("Key gültig bis (optional)");
+    expect(field).toHaveValue(dayFromToday(5));
+    expect(field).toHaveAccessibleDescription(/Das Ablaufdatum steht bei deinem Key/);
+    expect(screen.getByText("Der Key läuft in 5 Tagen ab.")).toBeInTheDocument();
+
+    const past = dayFromToday(-1);
+    await user.clear(field);
+    await user.type(field, past);
+    const [year, month, day] = past.split("-");
+    expect(
+      screen.getByText(
+        `Der Key ist am ${day ?? ""}.${month ?? ""}.${year ?? ""} abgelaufen. Trag einen neuen Key ein.`,
+      ),
+    ).toBeInTheDocument();
+
+    await user.clear(field);
+    await user.type(field, dayFromToday(60));
+    expect(screen.queryByText(/Der Key läuft|abgelaufen/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+
+    await vi.waitFor(() => {
+      expect(onClose).toHaveBeenCalled();
+    });
+    expect(await readAiKeyDates()).toEqual({ anthropic: dayFromToday(60), openai: null });
+    // The last day stays in the browser, with the key. The file in the folder stays as it was.
+    expect(folder.files.get(AI_FILE)?.text).toBe(fileBefore);
+  });
+
+  it("saves a key without a last day when the field is empty", async () => {
+    const folder = createMemoryFolder();
+    await writeAiSettings(
+      folder,
+      { active: "anthropic", models: { anthropic: "claude-opus-5-5", openai: null } },
+      "1.0",
+    );
+    await writeAiKeys({ anthropic: "sk-ant-alt", openai: null });
+    await writeAiKeyDates({ anthropic: "2099-01-01", openai: null });
+    const { onClose, user } = showDialog(folder);
+
+    await user.clear(await screen.findByLabelText("Key gültig bis (optional)"));
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+
+    await vi.waitFor(() => {
+      expect(onClose).toHaveBeenCalled();
+    });
+    expect(await readAiKeyDates()).toEqual({ anthropic: null, openai: null });
   });
 
   it("saves a known key without a check", async () => {

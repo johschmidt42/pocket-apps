@@ -1,7 +1,7 @@
 import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it, vi } from "vitest";
 import type { KeyValueStore } from "../data-file/settings-store.ts";
-import { readAiKeys, writeAiKeys } from "./ai-keys.ts";
+import { readAiKeyDates, readAiKeys, writeAiKeyDates, writeAiKeys } from "./ai-keys.ts";
 
 describe("AI keys in the browser", () => {
   it("has no keys at first, and keeps the saved keys in IndexedDB", async () => {
@@ -28,5 +28,23 @@ describe("AI keys in the browser", () => {
     };
 
     expect(await readAiKeys(store)).toEqual({ anthropic: null, openai: null });
+  });
+
+  it("keeps the last days of the keys in IndexedDB, and ignores a value that is not a day", async () => {
+    vi.stubGlobal("indexedDB", new IDBFactory());
+
+    expect(await readAiKeyDates()).toEqual({ anthropic: null, openai: null });
+    await writeAiKeyDates({ anthropic: "2027-03-31", openai: null });
+    expect(await readAiKeyDates()).toEqual({ anthropic: "2027-03-31", openai: null });
+
+    const values = new Map<string, unknown>([
+      ["ai-key-expires-anthropic", "31.03.2027"],
+      ["ai-key-expires-openai", 7],
+    ]);
+    const store: KeyValueStore = {
+      get: (key) => Promise.resolve(values.get(key)),
+      set: () => Promise.resolve(),
+    };
+    expect(await readAiKeyDates(store)).toEqual({ anthropic: null, openai: null });
   });
 });

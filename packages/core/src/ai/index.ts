@@ -4,6 +4,7 @@
 export { aiChatAnswerSchema, type AiChatAnswer, type AiChatPage } from "./ai-chat-answer.ts";
 export { AiChatDialog, type AiChatDialogProps } from "./ai-chat-dialog.tsx";
 export { AiChatTurns, type AiChatTurn, type AiChatTurnsProps } from "./ai-chat-turns.tsx";
+export { AI_NOT_READY_HINT, AiButton } from "./ai-button.tsx";
 export { AiDataNotice, type AiDataNoticeProps } from "./ai-data-notice.tsx";
 export { AiGate, type AiGateProps, type ReadyAi } from "./ai-gate.tsx";
 export { AiReadForm, type AiReadFormProps, type AiUserMessage } from "./ai-read-form.tsx";
@@ -33,8 +34,11 @@ export {
   activeAccess,
   AI_PROVIDER_LABELS,
   AI_PROVIDERS,
+  aiReadiness,
   type AiAccess,
+  type AiKeyDates,
   type AiKeys,
+  type AiReadiness,
   type AiProvider,
   type AiSettings,
   type AiSetup,

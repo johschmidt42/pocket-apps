@@ -22,6 +22,10 @@ import {
   AI_KEY_PLACEHOLDERS,
   AI_PROVIDER_LABELS,
   AI_PROVIDERS,
+  daysLeftText,
+  daysUntil,
+  formatDay,
+  KEY_WARNING_DAYS,
   preferredModel,
   withAccess,
   withoutKey,
@@ -95,11 +99,13 @@ function AiSettingsContent({ onClose }: { onClose: () => void }) {
 /** The check of one provider in the form. */
 type CheckState = { kind: "idle" } | { kind: "checking" } | KeyCheck;
 
-type Draft = { apiKey: string; model: string | null; check: CheckState };
+/** `expires`: the last day of the key ("2027-03-31"), or "" (not known). */
+type Draft = { apiKey: string; expires: string; model: string | null; check: CheckState };
 
 function draftOf(setup: AiSetup, provider: AiProvider): Draft {
   return {
     apiKey: setup.keys[provider] ?? "",
+    expires: setup.expires[provider] ?? "",
     model: setup.settings.models[provider],
     check: { kind: "idle" },
   };
@@ -190,7 +196,13 @@ function AiSettingsForm({
           setError(result.message);
           return;
         }
-        void store(withAccess(setup, { provider, apiKey, model: result.model }));
+        void store(
+          withAccess(
+            setup,
+            { provider, apiKey, model: result.model },
+            draft.expires === "" ? null : draft.expires,
+          ),
+        );
       }}
     >
       <div className="flex flex-col gap-2">
@@ -265,6 +277,25 @@ function AiSettingsForm({
         </p>
       </div>
 
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="ai-key-expires">Key gültig bis (optional)</Label>
+        <Input
+          id="ai-key-expires"
+          type="date"
+          className="sm:w-48"
+          aria-describedby="ai-key-expires-hint"
+          value={draft.expires}
+          onChange={(event) => {
+            change({ expires: event.target.value });
+          }}
+        />
+        <ExpiryLine expires={draft.expires} />
+        <p id="ai-key-expires-hint" className="text-xs text-muted-foreground">
+          Das Ablaufdatum steht bei deinem Key. Kurz vorher zeigt die App einen Punkt am Symbol „KI
+          einrichten“.
+        </p>
+      </div>
+
       <div className="flex flex-col items-start gap-2">
         <Button
           type="button"
@@ -335,6 +366,21 @@ function AiSettingsForm({
       </DialogFooter>
     </form>
   );
+}
+
+/** How long the key lasts: only when it is past its last day or has little time left. */
+function ExpiryLine({ expires }: { expires: string }) {
+  if (expires === "") return null;
+  const daysLeft = daysUntil(expires);
+  if (daysLeft < 0) {
+    return (
+      <p className="text-sm text-destructive">
+        Der Key ist am {formatDay(expires)} abgelaufen. Trag einen neuen Key ein.
+      </p>
+    );
+  }
+  if (daysLeft > KEY_WARNING_DAYS) return null;
+  return <p className="text-sm">Der Key läuft {daysLeftText(daysLeft)} ab.</p>;
 }
 
 /** The result of the check, with an icon and a sentence. */

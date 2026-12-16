@@ -1,4 +1,4 @@
-import type { AskAi } from "@pocket-apps/core/ai";
+import { AiButton, type AskAi } from "@pocket-apps/core/ai";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { useSubPage } from "@pocket-apps/core/sub-page";
 import { Button } from "@pocket-apps/ui/components/button";
@@ -173,14 +173,14 @@ export function LogbookView({ ask }: LogbookViewProps) {
                 <Plus data-icon="inline-start" />
                 Eigenes Workout
               </Button>
-              <Button
+              <AiButton
                 onClick={() => {
                   setAiEntry({ focus: null });
                 }}
               >
                 <Sparkles data-icon="inline-start" />
                 Mit KI eintragen
-              </Button>
+              </AiButton>
             </div>
           </div>
 

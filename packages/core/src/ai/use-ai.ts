@@ -1,11 +1,12 @@
 import { askAi, type AskAi } from "./ask.ts";
-import { activeAccess, type AiProvider } from "./settings.ts";
+import { aiReadiness, type AiProvider } from "./settings.ts";
 import { useAiSettings } from "./use-ai-settings.ts";
 
 /**
  * The AI for an app:
  * - `loading`: the app reads the settings.
- * - `not-set-up`: no data folder, no provider or no key in this browser. Show `AiSetupNotice`.
+ * - `not-set-up`: no data folder, no provider, no key in this browser, or the key is past its last
+ *   day. Show `AiSetupNotice`.
  * - `ready`: `ask()` sends a request with the provider and the model of the user.
  * - `error`: the settings file is broken.
  */
@@ -34,8 +35,9 @@ export function useAi(fake?: AskAi): { state: AiState; reload: () => void } {
     case "error":
       return { state: { status: "error", message: state.message }, reload };
     case "ready": {
-      const access = activeAccess(state.setup);
-      if (!access) return { state: { status: "not-set-up" }, reload };
+      const readiness = aiReadiness(state.setup);
+      if (readiness.kind !== "ready") return { state: { status: "not-set-up" }, reload };
+      const { access } = readiness;
       return {
         state: {
           status: "ready",

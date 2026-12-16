@@ -7,12 +7,13 @@ import type { DataFolder } from "../data-file/folder.ts";
 import { createMemoryFolder } from "../data-file/testing.ts";
 import { AI_FILE, writeAiSettings } from "./ai-file.ts";
 import { readAiKeys } from "./ai-keys.ts";
-import { initialAiSettings, noAiKeys, type AiSetup } from "./settings.ts";
+import { initialAiSettings, noAiKeyDates, noAiKeys, type AiSetup } from "./settings.ts";
 import { useAiSettings } from "./use-ai-settings.ts";
 
 const SETUP: AiSetup = {
   settings: { active: "openai", models: { anthropic: null, openai: "gpt-x" } },
   keys: { anthropic: null, openai: "sk-2" },
+  expires: { anthropic: null, openai: "2099-12-31" },
 };
 
 function inFolder(folder: DataFolder) {
@@ -41,7 +42,7 @@ describe("useAiSettings", () => {
     await waitFor(() => {
       expect(result.current.state).toEqual({
         status: "ready",
-        setup: { settings: initialAiSettings(), keys: noAiKeys() },
+        setup: { settings: initialAiSettings(), keys: noAiKeys(), expires: noAiKeyDates() },
       });
     });
     await act(() => result.current.save(SETUP));
@@ -97,7 +98,7 @@ describe("useAiSettings", () => {
     });
     expect(second.current.state).toEqual({
       status: "ready",
-      setup: { settings: initialAiSettings(), keys: noAiKeys() },
+      setup: { settings: initialAiSettings(), keys: noAiKeys(), expires: noAiKeyDates() },
     });
     await act(() => second.current.save(SETUP));
     unmountSecond();
@@ -143,7 +144,7 @@ describe("useAiSettings", () => {
     await waitFor(() => {
       expect(fresh.current.state).toEqual({
         status: "ready",
-        setup: { settings: other, keys: SETUP.keys },
+        setup: { settings: other, keys: SETUP.keys, expires: SETUP.expires },
       });
     });
   });
@@ -192,11 +193,11 @@ describe("useAiSettings", () => {
     rerender();
 
     expect(result.current.state).toEqual({ status: "loading" });
-    // The keys are in the browser: they are the same for both folders.
+    // The keys and their last days are in the browser: they are the same for both folders.
     await waitFor(() => {
       expect(result.current.state).toEqual({
         status: "ready",
-        setup: { settings: initialAiSettings(), keys: SETUP.keys },
+        setup: { settings: initialAiSettings(), keys: SETUP.keys, expires: SETUP.expires },
       });
     });
   });
