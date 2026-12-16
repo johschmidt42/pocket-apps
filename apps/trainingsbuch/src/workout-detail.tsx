@@ -143,7 +143,7 @@ export function WorkoutDetail({
             </aside>
             <DurationInfo workout={workout} />
           </div>
-          {/* On a phone: one button per row. "Mit KI ausfüllen" is in the dialog "Ergebnis eintragen". */}
+          {/* On a phone: one button per row. "Mit KI eintragen" is in the dialog "Ergebnis eintragen". */}
           <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap">
             <Button size="lg" onClick={onAddResult}>
               <Plus data-icon="inline-start" />

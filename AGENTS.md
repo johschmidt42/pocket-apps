@@ -179,7 +179,7 @@ Read `packages/core/src/ai/README.md` before you write or change an AI feature. 
 - Use only `@pocket-apps/core/ai` for AI requests. It calls the providers with their official SDKs, not with `fetchJson`.
 - Never write an API key into a data file. The key stays in the browser.
 - Send to the AI only the data that the feature needs. Show `AiDataNotice` next to the button that starts the request.
-- Each AI feature shows `AiChoice`: the provider, the model and the button "KI einrichten". `AiGate` does this. An installed app has no back link to the launcher.
+- Each AI feature shows `AiChoice`: the provider, the model and the button "KI einrichten". `AiGate` does this. The user needs it in the app, because an installed app has no back link to the launcher.
 - While a request runs, show a spinner and a button "Abbrechen". It aborts the `signal` of the request.
 - After a request, show the cost with `AiUsageSummary`. In a chat, show one summary for all rounds.
 - Make the root of the answer schema a `z.object()`. Use `.nullable()`, not `.optional()`, for a field that can be empty: OpenAI needs every field in the answer.

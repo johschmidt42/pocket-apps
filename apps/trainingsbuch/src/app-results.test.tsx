@@ -161,7 +161,7 @@ describe("Trainingsbuch: results", () => {
     expect(within(dialog).getByLabelText("Minuten")).toHaveValue("5");
     // The AI fills only a new result.
     expect(
-      within(dialog).queryByRole("button", { name: "Mit KI ausfüllen" }),
+      within(dialog).queryByRole("button", { name: "Mit KI eintragen" }),
     ).not.toBeInTheDocument();
     expect(within(dialog).getByLabelText("Gewicht in kg 1")).toHaveValue("40");
     // The old weight was for the only exercise of Fran with a weight.

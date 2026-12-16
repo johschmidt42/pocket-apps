@@ -32,7 +32,7 @@ export type ResultDialogProps = {
   draft: ResultDraft | null;
   onSave: (result: Result) => void;
   onClose: () => void;
-  /** Only for a new result: opens "Mit KI eintragen" for the workout instead of this dialog. */
+  /** Opens "Mit KI eintragen" for the workout instead of this dialog. Only a new result has the button. */
   onUseAi: (workout: Workout) => void;
 };
 
@@ -132,7 +132,7 @@ function ResultForm({
           }}
         >
           <Sparkles data-icon="inline-start" />
-          Mit KI ausfüllen
+          Mit KI eintragen
         </Button>
       )}
 

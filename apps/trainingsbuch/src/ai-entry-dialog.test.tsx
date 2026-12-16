@@ -201,6 +201,22 @@ describe("Mit KI eintragen", () => {
     });
   });
 
+  it("goes back to the dialog of a new result when the AI closes", async () => {
+    const { user } = await openApp(fakeAsk(ok(DRAFT)));
+    await user.click(screen.getByRole("button", { name: /^Fran/ }));
+    await user.click(screen.getByRole("button", { name: "Ergebnis eintragen" }));
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Ergebnis eintragen" })).getByRole("button", {
+        name: "Mit KI eintragen",
+      }),
+    );
+    expect(screen.getByRole("dialog", { name: "Mit KI eintragen" })).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(await screen.findByRole("dialog", { name: "Ergebnis eintragen" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Mit KI eintragen" })).not.toBeInTheDocument();
+  });
+
   it("sends a photo, starts from the dialog of a new result and keeps the photo", async () => {
     // jsdom has no object URLs.
     Object.defineProperty(URL, "createObjectURL", { configurable: true, value: () => "blob:x" });
@@ -211,7 +227,7 @@ describe("Mit KI eintragen", () => {
     await user.click(screen.getByRole("button", { name: "Ergebnis eintragen" }));
     await user.click(
       within(screen.getByRole("dialog", { name: "Ergebnis eintragen" })).getByRole("button", {
-        name: "Mit KI ausfüllen",
+        name: "Mit KI eintragen",
       }),
     );
     expect(screen.queryByRole("dialog", { name: "Ergebnis eintragen" })).not.toBeInTheDocument();

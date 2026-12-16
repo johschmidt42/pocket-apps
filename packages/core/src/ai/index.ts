@@ -2,9 +2,9 @@
 // the dialog to set them up, and the requests to the provider.
 // An app uses `useAi()`: `ask()` sends a request and gives a parsed answer.
 export { aiChatAnswerSchema, type AiChatAnswer, type AiChatPage } from "./ai-chat-answer.ts";
-export { AiChoice, type AiChoiceProps } from "./ai-choice.tsx";
 export { AiChatDialog, type AiChatDialogProps } from "./ai-chat-dialog.tsx";
 export { AiChatTurns, type AiChatTurn, type AiChatTurnsProps } from "./ai-chat-turns.tsx";
+export { AiChoice, type AiChoiceProps } from "./ai-choice.tsx";
 export { AiDataNotice, type AiDataNoticeProps } from "./ai-data-notice.tsx";
 export { AiGate, type AiGateProps, type ReadyAi } from "./ai-gate.tsx";
 export { AiReadForm, type AiReadFormProps, type AiUserMessage } from "./ai-read-form.tsx";
