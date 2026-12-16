@@ -3,6 +3,13 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-16: The AI settings in each AI feature
+
+- **Context:** Only the launcher had a button to change the API key or the model after the setup. An installed app has no back link, so the user could not get to the launcher. The error "Der API-Key ist ungültig" told the user to go to "KI einrichten", but the app had no such button.
+- **Decision:** `AiChoice` in core shows the provider and the model ("KI: Claude (Anthropic) · claude-sonnet-5-5") and a small button "KI einrichten". It opens the same `AiSettingsDialog` as the launcher. `AiGate` shows it under the content of each AI dialog. An app that uses `useAi()` without the gate (`belege`) shows it next to its AI button.
+- **Why:** The user sees which model costs money, and can change the key where the AI fails.
+- **Rejected:** A button in the header of each app (the header is the same for all apps, and the AI settings need the data folder). A button only in the error message (the user also wants to change the model when there is no error).
+
 ## 2026-12-16: One chat about one thing for all apps (core)
 
 - **Context:** `trainingsbuch` had a chat "Frag die KI" about a workout. `rezepte` needs the same chat about a recipe. AGENTS.md says: when two apps need the same combination, move it to `packages/core`.

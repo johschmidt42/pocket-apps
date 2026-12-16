@@ -13,6 +13,7 @@ import { Input } from "@pocket-apps/ui/components/input";
 import { Label } from "@pocket-apps/ui/components/label";
 import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/native-select";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
+import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { Field } from "@pocket-apps/ui/field";
 import { newId } from "@pocket-apps/core/new-id";
@@ -31,10 +32,12 @@ export type ResultDialogProps = {
   draft: ResultDraft | null;
   onSave: (result: Result) => void;
   onClose: () => void;
+  /** Only for a new result: opens "Mit KI eintragen" for the workout instead of this dialog. */
+  onUseAi: (workout: Workout) => void;
 };
 
 /** The dialog to add or change the result of a workout. */
-export function ResultDialog({ draft, onSave, onClose }: ResultDialogProps) {
+export function ResultDialog({ draft, onSave, onClose, onUseAi }: ResultDialogProps) {
   return (
     <Dialog
       open={draft !== null}
@@ -43,13 +46,28 @@ export function ResultDialog({ draft, onSave, onClose }: ResultDialogProps) {
       }}
     >
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
-        {draft && <ResultForm key={draft.result?.id ?? "new"} draft={draft} onSave={onSave} />}
+        {draft && (
+          <ResultForm
+            key={draft.result?.id ?? "new"}
+            draft={draft}
+            onSave={onSave}
+            onUseAi={onUseAi}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );
 }
 
-function ResultForm({ draft, onSave }: { draft: ResultDraft; onSave: (result: Result) => void }) {
+function ResultForm({
+  draft,
+  onSave,
+  onUseAi,
+}: {
+  draft: ResultDraft;
+  onSave: (result: Result) => void;
+  onUseAi: (workout: Workout) => void;
+}) {
   const { workout, result } = draft;
   const [date, setDate] = useState(result?.date ?? isoDay(new Date()));
   // A new result of a built-in workout starts with Rx. Own workouts often have no
@@ -104,6 +122,19 @@ function ResultForm({ draft, onSave }: { draft: ResultDraft; onSave: (result: Re
         <DialogTitle>{result ? "Ergebnis bearbeiten" : "Ergebnis eintragen"}</DialogTitle>
         <DialogDescription>{workout.name}</DialogDescription>
       </DialogHeader>
+      {!result && (
+        <Button
+          type="button"
+          variant="outline"
+          className="self-start"
+          onClick={() => {
+            onUseAi(workout);
+          }}
+        >
+          <Sparkles data-icon="inline-start" />
+          Mit KI ausfüllen
+        </Button>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="result-date" label="Datum" error={showErrors ? dateError : null}>

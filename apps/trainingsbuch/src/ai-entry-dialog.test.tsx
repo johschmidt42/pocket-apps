@@ -201,14 +201,20 @@ describe("Mit KI eintragen", () => {
     });
   });
 
-  it("sends a photo, starts from an open workout and keeps the photo", async () => {
+  it("sends a photo, starts from the dialog of a new result and keeps the photo", async () => {
     // jsdom has no object URLs.
     Object.defineProperty(URL, "createObjectURL", { configurable: true, value: () => "blob:x" });
     Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: () => undefined });
     const ask = fakeAsk(ok(DRAFT));
     const { folder, user } = await openApp(ask);
     await user.click(screen.getByRole("button", { name: /^Fran/ }));
-    await user.click(screen.getByRole("button", { name: "Mit KI" }));
+    await user.click(screen.getByRole("button", { name: "Ergebnis eintragen" }));
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Ergebnis eintragen" })).getByRole("button", {
+        name: "Mit KI ausfüllen",
+      }),
+    );
+    expect(screen.queryByRole("dialog", { name: "Ergebnis eintragen" })).not.toBeInTheDocument();
     const dialog = screen.getByRole("dialog", { name: "Mit KI eintragen" });
     expect(within(dialog).getByText(/kg oder lb und das Workout „Fran“/)).toBeVisible();
 

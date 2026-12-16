@@ -1,5 +1,6 @@
 import {
   addUsage,
+  AiChoice,
   AiDataNotice,
   aiMessage,
   AiSetupNotice,
@@ -675,6 +676,7 @@ export function ReceiptFormPage({
                 Mit KI lesen
               </Button>
             )}
+            <AiChoice provider={ai.provider} model={ai.model} onClose={reload} />
           </div>
         );
       }
