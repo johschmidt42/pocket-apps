@@ -35,6 +35,7 @@ export {
   AI_PROVIDER_LABELS,
   AI_PROVIDERS,
   aiReadiness,
+  KEY_WARNING_DAYS,
   type AiAccess,
   type AiKeyDates,
   type AiKeys,
@@ -44,4 +45,5 @@ export {
   type AiSetup,
 } from "./settings.ts";
 export { TEST_AI, useAi, type AiState } from "./use-ai.ts";
+export { useAiReadiness, type AiReadinessState } from "./use-ai-readiness.ts";
 export { useAiSettings, type AiSettingsSource, type AiSettingsState } from "./use-ai-settings.ts";

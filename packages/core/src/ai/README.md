@@ -16,7 +16,7 @@ The user sets up the AI once, in the launcher ("KI einrichten") or in an AI app:
 Call `useAi()` only inside `DataFileProvider`. Its `state` has one of these statuses:
 
 - `loading`: the app reads the AI settings. Show nothing or a short German text such as "Lädt …".
-- `not-set-up`: the user set up no AI, this browser has no key, or the key is past its last day. Show `<AiSetupNotice feature="liest deine Notizen" onClose={reload} />`. `feature` is the German verb phrase after "Die KI …": the notice shows "Die KI liest deine Notizen. Dafür brauchst du einen eigenen API-Key …" and the button "KI einrichten". `onClose` runs when the dialog closes. `reload` then reads the settings again.
+- `not-set-up`: the user set up no AI, or this browser has no key. Show `<AiSetupNotice feature="liest deine Notizen" onClose={reload} />`. `feature` is the German verb phrase after "Die KI …": the notice shows "Die KI liest deine Notizen. Dafür brauchst du einen eigenen API-Key …" and the button "KI einrichten". `onClose` runs when the dialog closes. `reload` then reads the settings again.
 - `error`: the app cannot read the AI settings, for example because `ai/ai.json` is broken. Show `state.message`.
 - `ready`: `state.ask(request)` sends a request. `state.provider` and `state.model` are the choice of the user.
 
@@ -35,13 +35,13 @@ The button shows the state of the AI:
 
 - The icon is violet (`text-ai`, the theme variable `--ai`) when the AI is ready. The tooltip shows the provider and the model.
 - A red dot shows when the key has 14 days or fewer left (`KEY_WARNING_DAYS`), or is past its last day. The user types the last day in the dialog, in the optional field "Key gültig bis". The day stays in the browser with the key (IndexedDB), not in `ai/ai.json`: each browser has its own key.
-- Past its last day, the key counts as not set up: `useAi()` is `not-set-up`, and `AiSetupNotice` says that the key has expired.
+- Past its last day, the key stays ready: the day is only a reminder. If the provider does not accept the key, the request shows the error.
 
-`aiReadiness(setup)` gives this state (`none`, `expired` or `ready` with `daysLeft`).
+`useAiReadiness()` gives this state: `loading`, `error`, `none`, or `ready` with `daysLeft`. `aiReadiness(setup)` is the pure part, and `keyEndText()` writes the warning.
 
 ### The button that starts a feature
 
-Use `AiButton` instead of `Button` for each button that starts an AI feature, for example "Frag die KI" or "Mit KI eintragen". It takes the props of `Button`. While the AI is not ready, it is gray (`opacity-50`) and has the tooltip "Richte zuerst die KI ein.". It still works: the dialog of the feature then shows the setup notice with the button "KI einrichten". While the app reads the settings, the button looks as usual. A button that shows only when the AI is ready (as "Mit KI lesen" in `belege`) can stay a `Button`.
+Use `AiButton` instead of `Button` for each button that starts an AI feature, for example "Frag die KI" or "Mit KI eintragen". It takes the props of `Button`. While the AI is not set up (no key, or a broken settings file), it is gray (`opacity-50`) and has the tooltip "Richte zuerst die KI ein.". It still works: the dialog of the feature then shows the setup notice with the button "KI einrichten". While the app reads the settings, the button looks as usual. A button that shows only when the AI is ready (as "Mit KI lesen" in `belege`) can stay a `Button`.
 
 `AiGate` is the header and the content of the dialog of an AI feature. Put it inside `DialogContent`, in place of `DialogHeader`:
 

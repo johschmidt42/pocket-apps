@@ -5,8 +5,7 @@ import { useAiSettings } from "./use-ai-settings.ts";
 /**
  * The AI for an app:
  * - `loading`: the app reads the settings.
- * - `not-set-up`: no data folder, no provider, no key in this browser, or the key is past its last
- *   day. Show `AiSetupNotice`.
+ * - `not-set-up`: no data folder, no provider or no key in this browser. Show `AiSetupNotice`.
  * - `ready`: `ask()` sends a request with the provider and the model of the user.
  * - `error`: the settings file is broken.
  */

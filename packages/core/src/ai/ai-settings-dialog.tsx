@@ -22,10 +22,8 @@ import {
   AI_KEY_PLACEHOLDERS,
   AI_PROVIDER_LABELS,
   AI_PROVIDERS,
-  daysLeftText,
   daysUntil,
-  formatDay,
-  KEY_WARNING_DAYS,
+  keyEndText,
   preferredModel,
   withAccess,
   withoutKey,
@@ -372,15 +370,13 @@ function AiSettingsForm({
 function ExpiryLine({ expires }: { expires: string }) {
   if (expires === "") return null;
   const daysLeft = daysUntil(expires);
-  if (daysLeft < 0) {
-    return (
-      <p className="text-sm text-destructive">
-        Der Key ist am {formatDay(expires)} abgelaufen. Trag einen neuen Key ein.
-      </p>
-    );
-  }
-  if (daysLeft > KEY_WARNING_DAYS) return null;
-  return <p className="text-sm">Der Key läuft {daysLeftText(daysLeft)} ab.</p>;
+  const warning = keyEndText(expires, daysLeft);
+  if (warning === null) return null;
+  return daysLeft < 0 ? (
+    <p className="text-sm text-destructive">{warning} Trag einen neuen Key ein.</p>
+  ) : (
+    <p className="text-sm">{warning}</p>
+  );
 }
 
 /** The result of the check, with an icon and a sentence. */

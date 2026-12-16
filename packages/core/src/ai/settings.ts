@@ -113,18 +113,18 @@ export function daysUntil(day: string, today: Date = new Date()): number {
   return Math.round((Date.parse(day) - start) / 86_400_000);
 }
 
-/** A key that has this number of days left or fewer "läuft bald ab". */
+/** The app warns when the key has this number of days left or fewer (a red dot, a text). */
 export const KEY_WARNING_DAYS = 14;
 
 /**
  * Whether the apps can use the AI:
  * - `none`: no provider, or no key or no model for it in this browser.
- * - `expired`: the key is past its last day. The provider does not accept it.
- * - `ready`: with the access and the days that the key has left (`null`: not known).
+ * - `ready`: with the access, the last day of the key and the days that it has left (`null`: not
+ *   known). A key past its last day stays ready (`daysLeft` < 0): the day is only a reminder. If
+ *   the provider does not accept the key, the request shows the error.
  */
 export type AiReadiness =
   | { kind: "none" }
-  | { kind: "expired"; provider: AiProvider; expires: string }
   | { kind: "ready"; access: AiAccess; expires: string | null; daysLeft: number | null };
 
 /** Whether the apps can use the AI today. */
@@ -132,11 +132,22 @@ export function aiReadiness(setup: AiSetup, today: Date = new Date()): AiReadine
   const access = activeAccess(setup);
   if (!access) return { kind: "none" };
   const expires = setup.expires[access.provider];
-  if (expires === null) return { kind: "ready", access, expires, daysLeft: null };
-  const daysLeft = daysUntil(expires, today);
-  return daysLeft < 0
-    ? { kind: "expired", provider: access.provider, expires }
-    : { kind: "ready", access, expires, daysLeft };
+  return {
+    kind: "ready",
+    access,
+    expires,
+    daysLeft: expires === null ? null : daysUntil(expires, today),
+  };
+}
+
+/**
+ * The warning about the last day of a key: "Der Key ist am 09.03.2027 abgelaufen." or "Der Key
+ * läuft in 5 Tagen ab.". `null` when the key has more than `KEY_WARNING_DAYS` days left.
+ */
+export function keyEndText(expires: string, daysLeft: number): string | null {
+  if (daysLeft < 0) return `Der Key ist am ${formatDay(expires)} abgelaufen.`;
+  if (daysLeft > KEY_WARNING_DAYS) return null;
+  return `Der Key läuft ${daysLeftText(daysLeft)} ab.`;
 }
 
 /** A day as German text: "31.03.2027". */
