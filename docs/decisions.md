@@ -13,7 +13,8 @@ Read the related entry before you change a decision. Add an entry for each new d
 - **Decision:** The chat is not saved. It is about a question now, not about a result.
 - **Rejected:** The web search of OpenAI: it searches the whole web and has a fee per search. With OpenAI, the AI answers from its knowledge.
 - **Limit:** The answer can end with `pause_turn` when the server tools take too long. Then `ask()` gives `bad-answer`. With at most 2 pages, we expect this to be rare.
-- **Limit:** We could not test the tool with a real key before the release. If crossfit.com blocks the servers of Anthropic, Claude answers without the page.
+- **Test 2026-12-16** with a real key and Claude Sonnet 5.5: Claude read the pages of Murph and Badger (about 6,000 and 3,000 tokens), and the answer JSON came after the tool block. For a question about the strategy of Fran, it read no page. A follow-up question used `pageNotes` and did not read the page again. A question with a page cost about 2 to 2.5 US cents, a question without a page about 1 US cent.
+- **Limit:** If crossfit.com blocks the servers of Anthropic later, Claude answers without the page.
 
 ## 2026-12-16: A link to the page of each workout (trainingsbuch)
 
