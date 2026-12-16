@@ -73,6 +73,8 @@ export function LogbookView({ ask }: LogbookViewProps) {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [exercises, setExercises] = useState<ExerciseFilter>(NO_EXERCISE_FILTER);
   const [resultDraft, setResultDraft] = useState<ResultDraft | null>(null);
+  // The new result that the user left for "Mit KI eintragen": it opens again when the AI closes.
+  const [resultBeforeAi, setResultBeforeAi] = useState<ResultDraft | null>(null);
   const [workoutDialog, setWorkoutDialog] = useState<WorkoutDialogState>({ kind: "closed" });
   const [aiEntry, setAiEntry] = useState<AiEntryState>(null);
   // The chat keeps its workout after "close": then the dialog keeps its content while it fades out.
@@ -242,6 +244,7 @@ export function LogbookView({ ask }: LogbookViewProps) {
       <ResultDialog
         draft={resultDraft}
         onUseAi={(workout) => {
+          setResultBeforeAi(resultDraft);
           setResultDraft(null);
           setAiEntry({ focus: workout });
         }}
@@ -273,10 +276,14 @@ export function LogbookView({ ask }: LogbookViewProps) {
             upsertResult(newWorkout ? upsertWorkout(current, newWorkout) : current, result),
           );
           setAiEntry(null);
+          setResultBeforeAi(null);
           openWorkout(result.workoutId);
         }}
         onClose={() => {
           setAiEntry(null);
+          // Back to "Ergebnis eintragen" if the user came from there.
+          setResultDraft(resultBeforeAi);
+          setResultBeforeAi(null);
         }}
       />
 

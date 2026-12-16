@@ -676,7 +676,10 @@ export function ReceiptFormPage({
                 Mit KI lesen
               </Button>
             )}
-            <AiChoice provider={ai.provider} model={ai.model} onClose={reload} />
+            {/* Not while the AI reads: a new key or model would not change this request. */}
+            {phase.kind !== "reading" && (
+              <AiChoice provider={ai.provider} model={ai.model} onClose={reload} />
+            )}
           </div>
         );
       }
