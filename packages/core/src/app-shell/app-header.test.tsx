@@ -20,6 +20,19 @@ describe("AppHeader", () => {
     expect(screen.getByRole("banner")).toHaveTextContent("Version 1.2");
   });
 
+  it("shows the buttons of the app before the theme switch", () => {
+    render(
+      <AppHeader app={testAppInfo()}>
+        <button type="button">KI einrichten</button>
+      </AppHeader>,
+    );
+
+    const buttons = screen
+      .getAllByRole("button")
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+    expect(buttons.slice(-2)).toEqual(["KI einrichten", "Dunkles Design"]);
+  });
+
   it("links back to the launcher", () => {
     render(<AppHeader app={testAppInfo()} />);
 

@@ -1,3 +1,4 @@
+import { AiSettingsButton } from "@pocket-apps/core/ai";
 import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
 import { z } from "zod";
 import { EXERCISE_IDS, UNITS } from "./exercises.ts";
@@ -160,4 +161,5 @@ export const schema = defineDataSchema<Logbook>({
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {
   app: __POCKET_APP__,
+  headerButton: AiSettingsButton,
 });

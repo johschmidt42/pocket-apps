@@ -4,10 +4,10 @@
 export { aiChatAnswerSchema, type AiChatAnswer, type AiChatPage } from "./ai-chat-answer.ts";
 export { AiChatDialog, type AiChatDialogProps } from "./ai-chat-dialog.tsx";
 export { AiChatTurns, type AiChatTurn, type AiChatTurnsProps } from "./ai-chat-turns.tsx";
-export { AiChoice, type AiChoiceProps } from "./ai-choice.tsx";
 export { AiDataNotice, type AiDataNoticeProps } from "./ai-data-notice.tsx";
 export { AiGate, type AiGateProps, type ReadyAi } from "./ai-gate.tsx";
 export { AiReadForm, type AiReadFormProps, type AiUserMessage } from "./ai-read-form.tsx";
+export { AiSettingsButton } from "./ai-settings-button.tsx";
 export { AiSettingsDialog, type AiSettingsDialogProps } from "./ai-settings-dialog.tsx";
 export { AiSetupNotice, type AiSetupNoticeProps } from "./ai-setup-notice.tsx";
 export { AiUsageSummary, type AiUsageSummaryProps } from "./ai-usage-summary.tsx";

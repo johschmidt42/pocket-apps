@@ -1,10 +1,11 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { testAppInfo } from "../testing.ts";
 import { parseEnvelope, serializeEnvelope } from "./envelope.ts";
 import type { FileSnapshot, FolderHost } from "./folder.ts";
+import { useOpenFolder } from "./data-folder-context.ts";
 import { MAX_COLORED_LENGTH } from "./raw-data-dialog.tsx";
 import { defineDataSchema } from "./schema.ts";
 import { createDataFileStore, type DataFileStoreOptions } from "./store.tsx";
@@ -82,6 +83,35 @@ describe("data folder", () => {
     expect(
       screen.getByRole("button", { name: "Pocket Apps Daten / demo/demo.json: Rohdaten ansehen" }),
     ).toBeInTheDocument();
+  });
+
+  it("shows the header button of the app only when the folder is ready", async () => {
+    function FolderButton() {
+      return <button type="button">Knopf in {useOpenFolder()?.folder.name}</button>;
+    }
+    const withButton = makeStore({ headerButton: FolderButton });
+    const host = createMemoryFolderHost();
+    host.nextPick = createMemoryFolder();
+    const user = withButton.setup(host);
+
+    await user.click(await screen.findByRole("button", { name: "Ordner wählen …" }));
+
+    expect(await screen.findByRole("button", { name: "Zähler 0" })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("banner")).getByRole("button", {
+        name: "Knopf in Pocket Apps Daten",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows no header button while the app asks for the folder", async () => {
+    function OneButton() {
+      return <button type="button">Knopf</button>;
+    }
+    makeStore({ headerButton: OneButton }).setup(createMemoryFolderHost());
+
+    expect(await screen.findByRole("button", { name: "Ordner wählen …" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Knopf" })).not.toBeInTheDocument();
   });
 
   it("uses the folder of the browser by default", async () => {
