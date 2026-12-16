@@ -299,6 +299,20 @@ function hillOutline(): Point[] {
   });
 }
 
+/**
+ * The main road has two busy parts, each with a hole at its end in the middle of the road (the indices of its points),
+ * and the road ahead ends in a hole. Without the holes, the ants went into nothing (the user).
+ */
+const ROAD_SPLIT = [39, 44] as const;
+const ROAD_HOLE = 16;
+
+function roadHolesOf(): Point[] {
+  const road = roadOf();
+  return [road[ROAD_SPLIT[0]], road[ROAD_SPLIT[1]], roadAheadOf().at(-1)].filter(
+    (hole) => hole !== undefined,
+  );
+}
+
 /** The middle layer: the side entrances, the crumbs around the hill, and all that lies on the sand. */
 function paintThings(random: () => number): Painting {
   const sheet = thingsSheet();
@@ -310,6 +324,11 @@ function paintThings(random: () => number): Painting {
   for (const { center, radius } of entrances) {
     drawTurned(sheet, random, center, 0, radius * 1.5, (own, ownRandom) => {
       paintNestHole(own, ownRandom, radius, CRUMB);
+    });
+  }
+  for (const center of roadHolesOf()) {
+    drawTurned(sheet, random, center, 0, ROAD_HOLE * 1.5, (own, ownRandom) => {
+      paintNestHole(own, ownRandom, ROAD_HOLE, CRUMB);
     });
   }
   const road = [...roadOf(), ...roadAheadOf(), ...sideTrailsOf().flat()];
@@ -434,8 +453,8 @@ function workersOf(): Workers {
     spacing: { least: 9, most: 20 },
   };
   const trails: Trail[] = [
-    trailAlong(roadOf().slice(0, 40), { ...busy, gap: 12 }),
-    trailAlong(roadOf().slice(44), { ...busy, gap: 12 }),
+    trailAlong(roadOf().slice(0, ROAD_SPLIT[0] + 1), { ...busy, gap: 12 }),
+    trailAlong(roadOf().slice(ROAD_SPLIT[1]), { ...busy, gap: 12 }),
     trailAlong(roadAheadOf(), { ...busy, gap: 12 }),
     ...sideTrailsOf().map((path) => trailAlong(path, busy)),
     ...entranceTrailsOf().map((path) =>

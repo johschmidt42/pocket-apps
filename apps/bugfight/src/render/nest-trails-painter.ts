@@ -106,6 +106,9 @@ function roadLine(): Point[] {
   });
 }
 
+/** The radius of a hole on the road, where a busy part of the road ends. */
+const ROAD_HOLE = 15;
+
 /** The entrances of the nest: small craters on the sand, away from the road and from each other. */
 function cratersOf(): Spot[] {
   const random = cosmeticRandom(PLAN_SEED);
@@ -219,6 +222,11 @@ function paintThings(random: () => number): Painting {
       paintNestHole(context, own, radius, CRUMB);
     });
   }
+  for (const center of roadHolesOf()) {
+    drawTurned(sheet, random, center, 0, ROAD_HOLE * 1.5, (context, own) => {
+      paintNestHole(context, own, ROAD_HOLE, CRUMB);
+    });
+  }
   // Clover at the foot of the grass, daisies in it.
   for (let patch = 0; patch < 14; patch++) {
     const middle = onGrass(random, EDGES);
@@ -290,26 +298,47 @@ function paintThings(random: () => number): Painting {
   return { canvas: sheet.canvas, tile: TILE };
 }
 
+/**
+ * The busy parts of the road: each goes from a hole on the road to another hole, at one side of the road. The ants go
+ * into the far hole and come back out of it.
+ */
+function roadTrailsOf(): Point[][] {
+  const road = roadLine();
+  return (
+    [
+      [3, 30, -18],
+      [36, 64, 18],
+      [52, 78, -18],
+    ] as const
+  ).map(([from, to, by]) =>
+    smoothPath(
+      road.slice(from, to).map(({ x, y }) => ({ x: x + by, y })),
+      2,
+    ),
+  );
+}
+
+/** The small holes at the ends of the busy parts of the road: without them, the ants went into nothing (the user). */
+function roadHolesOf(): Point[] {
+  return roadTrailsOf().flatMap((path) =>
+    [path[0], path.at(-1)].filter((end) => end !== undefined),
+  );
+}
+
 /** The ants: on the trails from the craters to the road, and in both ways along the road. */
 function workersOf(): Workers {
   const random = cosmeticRandom(LIFE_SEED);
   const trails: Trail[] = pathsOf().map((path) =>
     trailAlong(path, { ...NEST_ANTS, speed: between(random, 13, 18) }),
   );
-  const road = roadLine();
-  for (const [from, to, by] of [
-    [3, 30, -18],
-    [36, 64, 18],
-    [52, 78, -18],
-  ] as const) {
+  for (const path of roadTrailsOf()) {
     trails.push(
-      trailAlong(
-        smoothPath(
-          road.slice(from, to).map(({ x, y }) => ({ x: x + by, y })),
-          2,
-        ),
-        { ...NEST_ANTS, ends: "holes", carriers: 0.5, spacing: { least: 9, most: 20 } },
-      ),
+      trailAlong(path, {
+        ...NEST_ANTS,
+        ends: "holes",
+        carriers: 0.5,
+        spacing: { least: 9, most: 20 },
+      }),
     );
   }
   return workersOn(TILE, trails, LIFE_SEED + 1);
