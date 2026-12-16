@@ -31,9 +31,12 @@ import {
 import { paintClover } from "./picnic-flowers.ts";
 import { paintGrassTuft } from "./plant-brushes.ts";
 import {
+  type Context,
   GRAIN_TONES,
+  type GrassEdge,
   inGrass,
   NEST_ANTS,
+  NEST_CLOVER,
   NEST_FORM_SPEED,
   NEST_TILE,
   onGrass,
@@ -46,13 +49,11 @@ import {
   paintStone,
   paintTwig,
   paintWornTrails,
+  type Pit,
   pitFloor,
   pitRim,
   sandSheet,
   SHADE,
-  type Context,
-  type GrassEdge,
-  type Pit,
 } from "./nest-form-kit.ts";
 import { DAY_DUST, type SceneArt } from "./scene-art.ts";
 import { smoothPath, trailAlong, workersOn, type Trail, type Workers } from "./workers.ts";
@@ -395,7 +396,7 @@ function paintThings(random: () => number): Painting {
         y: (middle.y + between(random, -50, 50) + TILE) % TILE,
       };
       drawTurned(sheet, random, place, 0, 40, (context, own) => {
-        paintClover(context, own, between(own, 14, 22));
+        paintClover(context, own, between(own, 14, 22), NEST_CLOVER);
       });
     }
   }

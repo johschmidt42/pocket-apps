@@ -76,6 +76,12 @@ export const GRAIN_TONES: Tone[] = [
 ];
 
 /** The fresh grass at the edges, from its dark base to its light tips. */
+/**
+ * The green of the clover in the grass of the nest. The clover of the picnic (`paintClover`) is bright and blue green
+ * beside the darker, yellow green grass here: it seemed to glow. This green is near the hue of the grass, and darker.
+ */
+export const NEST_CLOVER: Tone = { hue: 110, saturation: 30, lightness: 26 };
+
 export const GRASS_TONES: Tone[] = [
   { hue: 100, saturation: 36, lightness: 16 },
   { hue: 94, saturation: 38, lightness: 21 },

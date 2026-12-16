@@ -13,7 +13,7 @@ import {
   paintNestHole,
   soften,
   softGround,
-  traceBlob,
+  traceLine,
   WIDTH,
   type Painting,
   type Sheet,
@@ -21,7 +21,6 @@ import {
 import {
   away,
   between,
-  blob,
   clearOf,
   hsl,
   toneColor,
@@ -224,8 +223,22 @@ function pathsOf(): Point[][] {
 }
 
 /**
- * Paints a patch of dry clay that cracked into plates: dark gaps, and on them plates that are a little lighter, with a
- * light upper left edge where they curl up. The patch fades out at its edge.
+ * The corners of one plate of dry clay: an angular piece with straight edges, as dry mud breaks. Neighbors in the grid
+ * of the plates nearly touch, and the narrow gaps between them are the cracks.
+ */
+function plateCorners(random: () => number, at: Point, size: number): Point[] {
+  const turn = random() * FULL;
+  const count = 5 + Math.floor(random() * 3);
+  return Array.from({ length: count }, (_, index) => {
+    const angle = turn + ((index + between(random, -0.25, 0.25)) * FULL) / count;
+    return away(at, angle, size * between(random, 0.85, 1.12));
+  });
+}
+
+/**
+ * Paints a patch of dry clay that cracked into plates: dark narrow cracks, and between them flat plates that are a little
+ * lighter, with a light upper left edge where they curl up. The patch fades out at its edge. (The first plates were
+ * round blobs with wide dark rims: they looked like cobbles.)
  */
 function paintPlates(sheet: Sheet, random: () => number, center: Point, radius: number): void {
   const { context, tile } = sheet;
@@ -244,12 +257,12 @@ function paintPlates(sheet: Sheet, random: () => number, center: Point, radius: 
   }
   const shapes = plates.map((plate) => ({
     ...plate,
-    shape: blob(random, plate.at, plate.size, 0.3, 6, between(random, 0.7, 1), random() * FULL),
+    shape: plateCorners(random, plate.at, plate.size * 1.2),
   }));
   for (const [color, by, part] of [
-    [hsl(16, 30, 12, 0.32), 0, 1.12],
-    [toneColor(PLATE, 0, 0.6), 0, 1],
-    [toneColor(PLATE, 4, 0.3), -1.5, 0.75],
+    [hsl(16, 30, 12, 0.4), 0, 1.04],
+    [toneColor(PLATE, 0, 0.42), 0, 1],
+    [toneColor(PLATE, 5, 0.22), -1.5, 0.8],
   ] as const) {
     for (const strong of [0.33, 0.66, 1]) {
       context.globalAlpha = strong;
@@ -257,13 +270,14 @@ function paintPlates(sheet: Sheet, random: () => number, center: Point, radius: 
         for (const { shape, at, fade } of shapes) {
           if (fade > strong || fade <= strong - 0.34) continue;
           for (const shift of wrapShifts(at.y, step, tile)) {
-            traceBlob(
+            traceLine(
               context,
               shape.map(({ x, y }) => ({
                 x: at.x + (x - at.x) * part + by,
                 y: at.y + (y - at.y) * part + by,
               })),
               shift,
+              true,
             );
           }
         }

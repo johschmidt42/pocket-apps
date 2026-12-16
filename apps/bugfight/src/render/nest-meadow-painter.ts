@@ -47,8 +47,10 @@ import {
 } from "./picnic-flowers.ts";
 import { paintGrassTuft } from "./plant-brushes.ts";
 import {
+  type Context,
   GRAIN_TONES,
   NEST_ANTS,
+  NEST_CLOVER,
   NEST_FORM_SPEED,
   NEST_TILE,
   paintCracks,
@@ -57,7 +59,6 @@ import {
   paintWornTrails,
   SAND,
   SHADE,
-  type Context,
 } from "./nest-form-kit.ts";
 import { DAY_DUST, type SceneArt } from "./scene-art.ts";
 import { smoothPath, trailAlong, workersOn, type Trail, type Workers } from "./workers.ts";
@@ -387,7 +388,7 @@ function paintThings(random: () => number): Painting {
         0,
         40,
         (context, own) => {
-          paintClover(context, own, between(own, 12, 19));
+          paintClover(context, own, between(own, 12, 19), NEST_CLOVER);
         },
       );
     }

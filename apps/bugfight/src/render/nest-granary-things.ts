@@ -89,8 +89,9 @@ function paintSeed(context: Context, random: Random, center: Point, kind: SeedKi
       return;
     }
     case "long": {
-      const length = between(random, 11, 16);
-      const outline = grain(center, angle, length, length * between(random, 0.3, 0.38), 12);
+      // Plump, not thin: thin long grains with a dark line made the heap look like bristles.
+      const length = between(random, 9, 13);
+      const outline = grain(center, angle, length, length * between(random, 0.36, 0.44), 12);
       fill(context, hsl(26, 30, 6, 0.5), () => {
         traceBlob(
           context,
@@ -108,7 +109,7 @@ function paintSeed(context: Context, random: Random, center: Point, kind: SeedKi
           traceBlob(context, outline, 0);
         },
       );
-      stroke(context, toneColor(tone, -12, 0.7), 0.8, () => {
+      stroke(context, toneColor(tone, -10, 0.4), 0.8, () => {
         context.moveTo(...line(center, angle, length * 0.3));
         context.lineTo(...line(center, angle + Math.PI, length * 0.3));
       });
@@ -227,17 +228,26 @@ function paintHusk(context: Context, random: Random, center: Point, lift: number
   });
 }
 
-/** Paints one flake of chaff: a thin pale scale. */
+/**
+ * Paints one flake of chaff: a small pale scale, lit at its top left. (Long thin flakes with a light line made the
+ * middens look like bristles, or like hair.)
+ */
 function paintFlake(context: Context, random: Random, center: Point, lift: number): void {
   const base = pick(random, CHAFF, STRAW);
   const angle = random() * FULL;
-  const length = between(random, 5, 11);
+  const length = between(random, 3.5, 6.5);
   fill(context, toneColor(base, lift - 4, 0.8), () => {
-    traceOval(context, center, length, length * 0.24, angle, 0);
+    traceOval(context, center, length, length * 0.5, angle, 0);
   });
-  stroke(context, toneColor(base, lift + 8, 0.5), 0.6, () => {
-    context.moveTo(...line(center, angle, length * 0.8));
-    context.lineTo(...line(center, angle + Math.PI, length * 0.8));
+  fill(context, toneColor(base, lift + 8, 0.45), () => {
+    traceOval(
+      context,
+      { x: center.x - length * 0.2, y: center.y - length * 0.15 },
+      length * 0.5,
+      length * 0.22,
+      angle,
+      0,
+    );
   });
 }
 
@@ -303,14 +313,14 @@ export function paintMidden(
     .sort((one, other) => one.place.y - other.place.y);
   places.forEach(({ place, center, radius }, index) => {
     const lift = moundLift(place, center, radius * 1.1) * 1.5;
-    if (index % 3 === 0) paintHusk(context, random, place, lift);
+    if (index % 2 === 0) paintHusk(context, random, place, lift);
     else paintFlake(context, random, place, lift);
   });
   const reach = length / 2;
   // Bits of straw in it.
-  for (let bit = 0; bit < length / 14; bit++) {
+  for (let bit = 0; bit < length / 28; bit++) {
     const from = away(ORIGIN, random() * FULL, reach * 0.8 * Math.sqrt(random()));
-    const to = away(from, random() * FULL, between(random, 14, 30));
+    const to = away(from, random() * FULL, between(random, 10, 20));
     stroke(context, toneColor(STRAW, -6), 2.2, () => {
       context.moveTo(from.x, from.y);
       context.lineTo(to.x, to.y);

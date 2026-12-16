@@ -84,10 +84,13 @@ export function paintDaisy(context: Context, random: Random, size: number): void
   }
 }
 
-/** Paints a leaf of clover from above: three round leaflets, each with its fold and its pale mark. */
-export function paintClover(context: Context, random: Random, size: number): void {
+/**
+ * Paints a leaf of clover from above: three round leaflets, each with its fold and its pale mark. `color` is the green
+ * of the leaf: the bright green of the lawn of the picnic, or the darker one of a place with darker grass.
+ */
+export function paintClover(context: Context, random: Random, size: number, color = CLOVER): void {
   const start = random() * FULL;
-  const tone = { ...CLOVER, lightness: CLOVER.lightness + between(random, -4, 4) };
+  const tone = { ...color, lightness: color.lightness + between(random, -4, 4) };
   for (let part = 0; part < 3; part++) {
     const angle = start + (part * FULL) / 3 + between(random, -0.12, 0.12);
     const middle = away(ORIGIN, angle, size * 0.56);

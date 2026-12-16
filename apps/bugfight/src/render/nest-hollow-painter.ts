@@ -246,7 +246,7 @@ function paintWall(sheet: Sheet, random: () => number, rim: GrassEdge): void {
   const edge = rim.right ? WIDTH + 40 : -40;
   const face = [...line(1), { x: edge, y: TILE + 80 }, { x: edge, y: -80 }];
   // The left wall faces away from the light: it is in the shade. The right wall faces the light.
-  const lift = rim.right ? 2 : -5;
+  const lift = rim.right ? 2 : -2;
   fill(context, toneColor(WALL, lift), () => {
     traceLine(context, face, 0, true);
   });
@@ -363,7 +363,9 @@ function paintFloor(random: () => number): Painting {
       { length: Math.ceil((TILE + 160) / step) + 1 },
       (_, index) => -80 + index * step,
     );
-    fill(shade.context, hsl(150, 30, 3, 0.5), () => {
+    // Not too dark: the runnels and the lumps of the left wall must show in its shade (at 0.5, until 76.3, the wall was
+    // only a dark band).
+    fill(shade.context, hsl(150, 30, 3, 0.32), () => {
       traceLine(
         shade.context,
         [
