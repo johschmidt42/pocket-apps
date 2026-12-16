@@ -149,7 +149,7 @@ import {
 } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
-import { createControls, type PointerMode } from "./controls.ts";
+import { createControls, type Device, type PointerMode } from "./controls.ts";
 import { nextScreen, type FlowEvent, type Screen } from "./flow.ts";
 import {
   chooseFigure,
@@ -277,6 +277,8 @@ export type LevelResult = Bonuses & {
 export type GameInfo = {
   screen: Screen;
   mode: Mode;
+  /** The device that the player used last in the game: the hints of a lesson show its buttons. */
+  device: Device;
   /** The progress in the campaign: the levels that the player won, and the pollen that Seven has. */
   progress: CampaignProgress;
   /** The level of the campaign that the map shows and that "Start" plays. Null after the last level. */
@@ -505,6 +507,11 @@ const LONGEST_FRAME_SECONDS = 0.1;
  * special weapon is in `SPECIAL_HIT_STOP_SECONDS` in `content/weapons.ts`.
  */
 const HIT_STOP_SECONDS = { hit: 0.08, died: 0.16 };
+/** A gamepad shakes a little when Seven loses a spot, and longer when he loses the last one. */
+const RUMBLE = {
+  hit: { strength: 0.45, milliseconds: 140 },
+  died: { strength: 0.9, milliseconds: 420 },
+};
 /**
  * After the last enemy, the game runs in slow motion: for `holdSeconds` of real time with `factor`,
  * then it returns to the normal speed in `returnSeconds`.
@@ -970,6 +977,7 @@ export function createGame(
   const readInfo = (): GameInfo => ({
     screen,
     mode,
+    device: controls.device(),
     progress,
     level,
     replayAsked,
@@ -1278,7 +1286,13 @@ export function createGame(
       if (real > LATE_PICTURE_SECONDS) log?.stalled(real, state);
       for (const event of events) {
         if (event.type === "player-hit" || event.type === "player-died") hurt = true;
-        if (event.type === "player-hit") loop.hitStop(HIT_STOP_SECONDS.hit);
+        if (event.type === "player-hit") {
+          loop.hitStop(HIT_STOP_SECONDS.hit);
+          controls.rumble(RUMBLE.hit.strength, RUMBLE.hit.milliseconds);
+        }
+        if (event.type === "player-died") {
+          controls.rumble(RUMBLE.died.strength, RUMBLE.died.milliseconds);
+        }
         if (event.type === "player-died") loop.hitStop(HIT_STOP_SECONDS.died);
         for (const kind of SPECIAL_WEAPONS) {
           // The burst of a special weapon can hold the game too.

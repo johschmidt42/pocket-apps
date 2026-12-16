@@ -17,6 +17,7 @@ import {
 import type { SoundName } from "../content/sounds.ts";
 import { UiSoundContext } from "./ui-sound.ts";
 import { Overlay } from "./overlay.tsx";
+import { useGamepadMenu } from "./gamepad-menu.ts";
 import { DEFAULT_LANGUAGE, TEXTS, TextsContext } from "./texts.ts";
 
 /** The settings in the save game that the settings screen changes. */
@@ -53,7 +54,10 @@ export function GameStage({
 }) {
   const [supported] = useState(() => viewFactory.supported());
   const container = useRef<HTMLDivElement>(null);
+  /** The field with the picture and the menus over it: a gamepad chooses among the buttons in it. */
+  const field = useRef<HTMLDivElement>(null);
   const [game, setGame] = useState<Game | null>(null);
+  useGamepadMenu(game, field);
   const fullscreen = useFullscreen();
   const [language, setLanguage] = useState(() => readSavedLanguage(DEFAULT_LANGUAGE));
   const { data, update, hasFolder, chooseFolder, save } = useDataFile();
@@ -188,7 +192,10 @@ export function GameStage({
       )}
     >
       {/* The field is a size container too: the texts on it use its width as their unit. */}
-      <div className="[container-type:size] relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden text-[#f4f7ee] select-none">
+      <div
+        ref={field}
+        className="[container-type:size] relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden text-[#f4f7ee] select-none"
+      >
         <div
           ref={container}
           className="size-full data-[screen=playing]:cursor-none [&_canvas]:block"

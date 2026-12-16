@@ -1,10 +1,22 @@
 import { FIELD, TICK_SECONDS } from "../sim/field.ts";
 import type { Input } from "../sim/input.ts";
+import {
+  firstPad,
+  IDLE_PAD,
+  inUse,
+  pressedSince,
+  readPad,
+  shake,
+  type PadButton,
+} from "./gamepad.ts";
 
 /** "locked": the browser keeps the pointer. "free": the pointer is visible to the system, and Seven goes to it. */
 export type PointerMode = "locked" | "free";
 
-/** Turns the mouse and the keys into the input of the sim. */
+/** The device that the player used last: the mouse and the keys, or a gamepad. The hints show its buttons. */
+export type Device = "mouse" | "gamepad";
+
+/** Turns the mouse, the keys and a gamepad into the input of the sim. */
 export type Controls = {
   /** The input for the next tick. Call it once per tick. `x` and `y` are the position of Seven. */
   read: (x: number, y: number) => Input;
@@ -13,6 +25,9 @@ export type Controls = {
   /** Gives the pointer back. */
   release: () => void;
   pointer: () => PointerMode;
+  device: () => Device;
+  /** Lets the gamepad shake for a moment, if it can: `strength` from 0 to 1. */
+  rumble: (strength: number, milliseconds: number) => void;
   dispose: () => void;
 };
 
@@ -35,11 +50,19 @@ const KEYS_UP = ["ArrowUp", "KeyW"];
 const KEYS_DOWN = ["ArrowDown", "KeyS"];
 const KEYS_OF_THE_GAME = [...KEYS_LEFT, ...KEYS_RIGHT, ...KEYS_UP, ...KEYS_DOWN, "Space"];
 
+/** The buttons of a gamepad for each action. A or RT fires as long as it is held; the others act once per press. */
+const PAD_FIRE: PadButton[] = ["a", "rt"];
+const PAD_SPECIAL: PadButton[] = ["x", "lt"];
+const PAD_NEXT: PadButton[] = ["rb", "lb", "y"];
+
 /**
  * Listens on `element` (the picture of the field) and on the window.
  * `onPause` runs when the player leaves the game: the Esc key, a lost pointer lock, or another window.
  */
 export function createControls(element: HTMLElement, onPause: () => void): Controls {
+  /** The gamepad in the last tick: a press is a button that is held now and was not then. */
+  let pad = IDLE_PAD;
+  let device: Device = "mouse";
   /** The mouse moves since the last tick, in field units. Only with a locked pointer. */
   let pendingX = 0;
   let pendingY = 0;
@@ -70,6 +93,7 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
   };
 
   const onMouseMove = (event: MouseEvent) => {
+    device = "mouse";
     const box = element.getBoundingClientRect();
     if (box.width === 0) return;
     const unitsPerPixel = FIELD.width / box.width;
@@ -84,6 +108,7 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
     }
   };
   const onMouseDown = (event: MouseEvent) => {
+    device = "mouse";
     if (event.button === 0) mouseFire = true;
     // The right mouse button fires the special weapon: one charge per press.
     if (event.button === 2) special = true;
@@ -118,6 +143,7 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
     // A key that the player holds sends more presses. Only the first one fires.
     if (event.code === "KeyF" && !event.repeat) special = true;
     if (!KEYS_OF_THE_GAME.includes(event.code)) return;
+    device = "mouse";
     held.add(event.code);
     // With the keys, Seven does not go to the pointer.
     target = null;
@@ -149,6 +175,14 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
 
   return {
     read(x, y) {
+      const before = pad;
+      pad = readPad(firstPad());
+      const pressed = pressedSince(pad, before);
+      if (inUse(pad)) {
+        device = "gamepad";
+        // With the gamepad, Seven does not go to the pointer, as with the keys.
+        target = null;
+      }
       let moveX = pendingX;
       let moveY = pendingY;
       pendingX = 0;
@@ -165,17 +199,38 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
         moveX += keyX * distance;
         moveY += keyY * distance;
       }
+      // The gamepad: the left stick flies as fast as the keys at its edge, and slower near its middle. The cross flies
+      // as the keys do.
+      const crossX = Number(pad.held.has("right")) - Number(pad.held.has("left"));
+      const crossY = Number(pad.held.has("up")) - Number(pad.held.has("down"));
+      const cross = Math.hypot(crossX, crossY);
+      const padX = cross > 0 ? crossX / cross : pad.stickX;
+      const padY = cross > 0 ? crossY / cross : pad.stickY;
+      moveX += padX * KEY_SPEED * TICK_SECONDS;
+      moveY += padY * KEY_SPEED * TICK_SECONDS;
+      if (pressed.has("start")) onPause();
+      if (PAD_NEXT.some((name) => pressed.has(name))) chosen ??= "next";
+      if (PAD_SPECIAL.some((name) => pressed.has(name))) special = true;
+      const padFire = PAD_FIRE.some((name) => pad.held.has(name));
       const weapon = chosen;
       chosen = null;
       const fired = special;
       special = false;
-      return { moveX, moveY, fire: mouseFire || held.has("Space"), weapon, special: fired };
+      return {
+        moveX,
+        moveY,
+        fire: mouseFire || held.has("Space") || padFire,
+        weapon,
+        special: fired,
+      };
     },
     lock() {
       wantLock = true;
       // A press in the menus does not fire in the game, and it does not change the weapon.
       special = false;
       chosen = null;
+      // A button that is still held from the menu (Start, A) is no new press in the game.
+      pad = readPad(firstPad());
       void requestLock().then((success) => {
         if (success || !wantLock) return;
         // Until the lock works, the player has a free pointer, and Seven goes to it.
@@ -194,6 +249,10 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
       if (locked()) document.exitPointerLock();
     },
     pointer: () => (locked() ? "locked" : "free"),
+    device: () => device,
+    rumble(strength, milliseconds) {
+      if (device === "gamepad") shake(firstPad(), strength, milliseconds);
+    },
     dispose() {
       wantLock = false;
       clearTimeout(retry);

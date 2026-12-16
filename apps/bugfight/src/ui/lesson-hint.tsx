@@ -1,9 +1,11 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Heart, Hourglass, Move, ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
+import type { Device } from "../game/controls.ts";
 import type { LessonHint as Hint } from "../sim/lesson.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { MouseButton } from "./mouse-button.tsx";
+import { PadButton } from "./pad-button.tsx";
 import { useTexts } from "./texts.ts";
 import { DARK_WOOD } from "./wood-style.ts";
 
@@ -86,12 +88,29 @@ const KEYS: Record<Hint, ReactNode> = {
   ),
 };
 
+/** The picture of the key of the hints that name the mouse or a key, on a gamepad. The other hints keep their picture. */
+const PAD_KEYS: Partial<Record<Hint, ReactNode>> = {
+  fly: <PadButton part="stick" />,
+  shoot: <PadButton part="rt" />,
+  empty: <PadButton part="rt" />,
+  gas: <PadButton part="rb" />,
+  spray: <PadButton part="rt" />,
+  rocket: <PadButton part="lt" />,
+  silk: <PadButton part="lt" />,
+  unwrap: <PadButton part="rt" />,
+  nudge: <PadButton part="rt" />,
+  coal: <PadButton part="rt" />,
+  mousetraps: <PadButton part="rt" />,
+};
+
 /**
  * The hint of the step of a lesson of the tutorial, or of the start of the shower of rain (see `sim/lesson.ts`), at the top of the field under the way to the
- * goal: what Seven must do, in big letters, and its key under it. A new hint pops in.
+ * goal: what Seven must do, in big letters, and its key under it. A new hint pops in. With a gamepad
+ * (`device`), the key is the button of the gamepad.
  */
-export function LessonHint({ hint }: { hint: Hint }) {
+export function LessonHint({ hint, device }: { hint: Hint; device: Device }) {
   const texts = useTexts();
+  const pad = device === "gamepad";
   return (
     <div
       role="status"
@@ -111,8 +130,8 @@ export function LessonHint({ hint }: { hint: Hint }) {
           "flex items-center gap-[0.6cqw] rounded-[0.8cqw] border-[0.18cqw] px-[1cqw] py-[0.4cqw] text-[1.3cqw] font-bold text-[#f4f7ee]",
         )}
       >
-        {KEYS[hint]}
-        {texts.lessonKeys[hint]}
+        {(pad ? PAD_KEYS[hint] : undefined) ?? KEYS[hint]}
+        {(pad ? texts.lessonPadKeys[hint] : undefined) ?? texts.lessonKeys[hint]}
       </p>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { SceneName } from "../content/scenes.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "../content/weapons.ts";
 import type { Round } from "../content/rounds.ts";
+import type { Device } from "../game/controls.ts";
 import { ActionButton } from "./action-button.tsx";
 import { MenuScreen } from "./menu-screen.tsx";
 import { RoundChoice } from "./round-choice.tsx";
@@ -31,6 +32,7 @@ export function SetupScreen({
   onRound,
   onStart,
   onBack,
+  device,
 }: {
   scene: SceneName;
   weapon: PrimaryWeapon;
@@ -47,6 +49,8 @@ export function SetupScreen({
   onRound: (round: Round, shownWave: number) => void;
   onStart: () => void;
   onBack: () => void;
+  /** The device that the player used last: the line of the controls names its buttons. */
+  device: Device;
 }) {
   const texts = useTexts();
   return (
@@ -81,7 +85,7 @@ export function SetupScreen({
           {/* In a narrow field, the line of the controls is too small to read: the browser makes it at least 6 pixels
               high, and then the panel does not fit. It shows from a field of 600 pixels on. */}
           <p className="text-center text-[0.95cqw] leading-none text-[#e6d2ad] @max-[600px]:hidden">
-            {texts.controls}
+            {device === "gamepad" ? texts.padControls : texts.controls}
           </p>
         </div>
       </div>

@@ -167,7 +167,7 @@ export function Overlay({
       {inGame && info.mode === "free" && <WaveBanner wave={info.hud.wave} />}
       {info.screen === "playing" && info.hud.lesson !== null && (
         // A new key pops the new hint in.
-        <LessonHint key={info.hud.lesson} hint={info.hud.lesson} />
+        <LessonHint key={info.hud.lesson} hint={info.hud.lesson} device={info.device} />
       )}
       {(info.screen === "playing" || info.screen === "paused") && info.hud.progress !== null && (
         <LevelProgress progress={info.hud.progress} color={info.sevenColor} />
@@ -213,6 +213,7 @@ export function Overlay({
           onRound={game.setRound}
           onStart={game.start}
           onBack={game.back}
+          device={info.device}
         />
       )}
       {info.screen === "settings" && (

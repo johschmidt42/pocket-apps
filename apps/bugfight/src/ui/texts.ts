@@ -20,6 +20,18 @@ function names(list: Record<string, string>): Record<string, string> {
   return list;
 }
 
+/** The keys of the hints that name the mouse or a key, on a gamepad (see `lessonPadKeys`). */
+const ENGLISH_PAD_KEYS: Partial<Record<LessonHint, string>> = {
+  fly: "Left stick or cross",
+  shoot: "RT or A",
+  empty: "RT or A",
+  gas: "RB, LB or Y",
+  spray: "RT or A",
+  rocket: "LT or X",
+  silk: "LT or X",
+  unwrap: "RT or A",
+};
+
 /** All texts of the game in English. English is the default language of the game. */
 const ENGLISH = {
   // The title and the menus.
@@ -2422,6 +2434,9 @@ const ENGLISH = {
   } satisfies Record<SceneName, string>,
   controls:
     "Mouse: fly · Left click: fire · Right click or F: special · Wheel or E: switch weapon · Esc: pause",
+  /** The line of the controls when the player uses a gamepad (an Xbox controller). */
+  padControls:
+    "Left stick: fly · RT or A: fire · LT or X: special · RB or Y: switch weapon · Start: pause · B: back",
   pause: "Paused",
   resume: "Resume",
   mainMenu: "Main menu",
@@ -2970,6 +2985,8 @@ const ENGLISH = {
     chain: "Each kernel of a chain gives pollen",
     heart: "It gives you all your spots back",
   } satisfies Record<LessonHint, string>,
+  /** The keys of the hints that name the mouse or a key, when the player uses a gamepad. The others stay. */
+  lessonPadKeys: ENGLISH_PAD_KEYS,
   /** The lines under the jar of pollen after a won level (the bonus and the pollen of Seven), for a screen reader. */
   pollenSummary: "Your pollen",
   /** The jar of pollen after a won level, for a screen reader. */
@@ -5428,6 +5445,8 @@ const GERMAN: Texts = {
   },
   controls:
     "Maus: fliegen · Links: Waffe · Rechts oder F: Spezial · Rad oder E: Waffe wechseln · Esc: Pause",
+  padControls:
+    "Linker Stick: fliegen · RT oder A: Waffe · LT oder X: Spezial · RB oder Y: Waffe wechseln · Start: Pause · B: zurück",
   pause: "Pause",
   resume: "Weiter",
   mainMenu: "Hauptmenü",
@@ -5938,6 +5957,16 @@ const GERMAN: Texts = {
     blaze: "Jede Flamme gibt Pollen",
     chain: "Jedes Korn einer Kette gibt Pollen",
     heart: "Es gibt dir alle Lebenspunkte zurück",
+  },
+  lessonPadKeys: {
+    fly: "Linker Stick oder Steuerkreuz",
+    shoot: "RT oder A",
+    empty: "RT oder A",
+    gas: "RB, LB oder Y",
+    spray: "RT oder A",
+    rocket: "LT oder X",
+    silk: "LT oder X",
+    unwrap: "RT oder A",
   },
   pollenJar: (pollen, all) => `Pollen gesammelt: ${String(pollen)} von ${String(all)}`,
   levels: "Level",

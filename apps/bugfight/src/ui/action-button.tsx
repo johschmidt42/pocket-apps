@@ -25,6 +25,8 @@ export function ActionButton({
   const play = useUiSound();
   return (
     <Button
+      // A gamepad gives the focus to the main button first (`gamepad-menu.ts`).
+      data-main={main ? "" : undefined}
       variant={main ? "default" : "secondary"}
       onClick={() => {
         if (sound !== null) play(sound);

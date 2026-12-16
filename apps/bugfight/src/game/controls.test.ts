@@ -2,12 +2,16 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TICK_SECONDS } from "../sim/field.ts";
 import { createControls, type Controls } from "./controls.ts";
+import { connectFakePad, type FakePad } from "./fake-gamepad.ts";
 
 let controls: Controls | undefined;
+let fake: FakePad | undefined;
 
 afterEach(() => {
   controls?.dispose();
   controls = undefined;
+  fake?.disconnect();
+  fake = undefined;
   document.body.replaceChildren();
 });
 
@@ -333,5 +337,87 @@ describe("with a locked mouse pointer", () => {
     });
     controls.dispose();
     expect(lockedElement()).toBeNull();
+  });
+});
+
+describe("with a gamepad", () => {
+  function setupPad() {
+    fake = connectFakePad();
+    return { ...setup(), pad: fake };
+  }
+
+  it("flies with the left stick, as fast as the keys at its edge, and with the cross", () => {
+    const { controls, pad } = setupPad();
+    const step = 900 * TICK_SECONDS;
+    pad.stick(1, 0);
+    expect(controls.read(0, 0)).toMatchObject({ moveX: step, moveY: 0 });
+    // The browser gives y down: up on the stick is up in the field.
+    pad.stick(0, -1);
+    expect(controls.read(0, 0).moveY).toBeCloseTo(step);
+    pad.stick(0, 0);
+    pad.press("down", "left");
+    const diagonal = controls.read(0, 0);
+    expect(diagonal.moveX).toBeCloseTo(-step / Math.SQRT2);
+    expect(diagonal.moveY).toBeCloseTo(-step / Math.SQRT2);
+  });
+
+  it("fires while RT or A is held", () => {
+    const { controls, pad } = setupPad();
+    pad.press("rt");
+    expect(controls.read(0, 0).fire).toBe(true);
+    pad.release("rt");
+    expect(controls.read(0, 0).fire).toBe(false);
+    pad.press("a");
+    expect(controls.read(0, 0).fire).toBe(true);
+  });
+
+  it("fires one special charge per press of LT or X, and changes the weapon once per press of RB, LB or Y", () => {
+    const { controls, pad } = setupPad();
+    pad.press("lt");
+    expect(controls.read(0, 0).special).toBe(true);
+    expect(controls.read(0, 0).special).toBe(false);
+    pad.release("lt");
+    pad.press("x");
+    expect(controls.read(0, 0).special).toBe(true);
+    for (const name of ["rb", "lb", "y"] as const) {
+      pad.press(name);
+      expect(controls.read(0, 0).weapon).toBe("next");
+      expect(controls.read(0, 0).weapon).toBeNull();
+      pad.release(name);
+    }
+  });
+
+  it("pauses with Start, but not for a Start that is still held from the menu", () => {
+    const { controls, onPause, pad } = setupPad();
+    pad.press("start");
+    controls.read(0, 0);
+    expect(onPause).toHaveBeenCalledOnce();
+    // The player goes on with Start in the pause menu. The game starts again while Start is still down.
+    controls.lock();
+    controls.read(0, 0);
+    expect(onPause).toHaveBeenCalledOnce();
+  });
+
+  it("knows the device that the player used last, and shakes only a gamepad in use", async () => {
+    const { controls, element, pad, user } = setupPad();
+    expect(controls.device()).toBe("mouse");
+    controls.rumble(1, 100);
+    expect(pad.shakes).toEqual([]);
+    pad.stick(0.9, 0);
+    controls.read(0, 0);
+    expect(controls.device()).toBe("gamepad");
+    controls.rumble(0.5, 140);
+    expect(pad.shakes).toHaveLength(1);
+    pad.stick(0, 0);
+    controls.read(0, 0);
+    await user.pointer({ target: element, coords: { clientX: 600, clientY: 112.5 } });
+    expect(controls.device()).toBe("mouse");
+  });
+
+  it("stops the flight to the pointer when the player uses the gamepad", async () => {
+    const { controls, element, pad, user } = setupPad();
+    await user.pointer({ target: element, coords: { clientX: 600, clientY: 112.5 } });
+    pad.press("a");
+    expect(controls.read(0, 0)).toMatchObject({ moveX: 0, moveY: 0 });
   });
 });

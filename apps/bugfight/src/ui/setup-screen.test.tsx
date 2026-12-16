@@ -3,11 +3,12 @@ import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it } from "vitest";
 import { DEFAULT_ROUND, type Round } from "../content/rounds.ts";
+import type { Device } from "../game/controls.ts";
 import { SetupScreen } from "./setup-screen.tsx";
 import { TEXTS, TextsContext, type Texts } from "./texts.ts";
 
 /** The setup screen in a language, with a round that the screen can change. Other handlers do nothing. */
-function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND) {
+function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device = "mouse") {
   const ignore = () => undefined;
   const rounds: Round[] = [];
   const powers: number[] = [];
@@ -37,6 +38,7 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND) {
         }}
         onStart={ignore}
         onBack={ignore}
+        device={device}
       />
     );
   }
@@ -314,4 +316,15 @@ it("chooses the fire power at the start: from 1 up to 7, with minus and plus", a
   expect(within(firePower).getByRole("button", { name: "More firepower" })).toBeDisabled();
   await user.click(within(firePower).getByRole("button", { name: "Less firepower" }));
   expect(powers.at(-1)).toBe(6);
+});
+
+it("names the mouse and the keys in the line of the controls", () => {
+  renderSetup(TEXTS.en);
+  expect(screen.getByText(/Left click: fire/)).toBeInTheDocument();
+});
+
+it("names the buttons of the gamepad in the line of the controls when the player used a gamepad last", () => {
+  renderSetup(TEXTS.en, DEFAULT_ROUND, "gamepad");
+  expect(screen.getByText(/RT or A: fire/)).toBeInTheDocument();
+  expect(screen.queryByText(/Left click/)).not.toBeInTheDocument();
 });
