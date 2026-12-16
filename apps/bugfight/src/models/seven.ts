@@ -121,23 +121,43 @@ const THORAX_AT: Vec3 = [0, 3, -9];
 const HEAD: Vec3 = [16, 14.5, 15.8];
 const HEAD_AT: Vec3 = [0, 16, -16];
 
+// The sum, the difference, the product with a number, the cross product and the unit direction of vectors.
+const plus = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const minus = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const times = (a: Vec3, factor: number): Vec3 => [a[0] * factor, a[1] * factor, a[2] * factor];
+const cross = (a: Vec3, b: Vec3): Vec3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+const unit = (a: Vec3): Vec3 => {
+  const length = Math.hypot(...a);
+  return [a[0] / length, a[1] / length, a[2] / length];
+};
+
+/** A point on the surface of a body part, and the direction out of the surface there. */
+type Hit = { point: Vec3; normal: Vec3 };
+
+/** The point of a hit, moved `lift` out of the surface. */
+const lifted = ({ point, normal }: Hit, lift: number): Vec3 =>
+  plus(point, times(unit(normal), lift));
+
 /**
- * The place of a part on the top of an egg shape with these radii, and the direction out of the surface there (for
- * `face`). `x` and `y` are relative to the center of the shape. `lift` moves the part away from the surface.
+ * The place of a part on an egg shape with these radii, and the direction out of the surface there (for `face`). `x`
+ * and `y` are relative to the center of the shape. `lift` moves the part away from the surface. `side` is 1 for the
+ * top of the shape (+z) and -1 for its lower side.
  */
-function onSurface(radii: Vec3, x: number, y: number, lift: number): { at: Vec3; face: Vec3 } {
+function onSurface(
+  radii: Vec3,
+  x: number,
+  y: number,
+  lift: number,
+  side: 1 | -1 = 1,
+): { at: Vec3; face: Vec3 } {
   const [a, b, c] = radii;
-  const z = c * Math.sqrt(Math.max(1 - (x / a) ** 2 - (y / b) ** 2, 0));
+  const z = side * c * Math.sqrt(Math.max(1 - (x / a) ** 2 - (y / b) ** 2, 0));
   const face: Vec3 = [x / a ** 2, y / b ** 2, z / c ** 2];
-  const length = Math.hypot(...face);
-  return {
-    at: [
-      x + (face[0] / length) * lift,
-      y + (face[1] / length) * lift,
-      z + (face[2] / length) * lift,
-    ],
-    face,
-  };
+  return { at: lifted({ point: [x, y, z], normal: face }, lift), face };
 }
 
 /**
@@ -165,14 +185,24 @@ function hollow(shell: string): string {
   return `#${channel(1)}${channel(3)}${channel(5)}`;
 }
 
-/** An oval spot on the right wing cover: `x` and `y` of its middle on the dome, and its two radii across and along. */
-function coverSpot(name: string, x: number, y: number, [across, along]: [number, number]): Part {
-  const { at, face } = onSurface(COVER, x, y, 0);
+/**
+ * An oval spot on the right wing cover: `x` and `y` of its middle on the dome, and its two radii across and along. A
+ * spot is a flat `sphere`, or a flat `half` of one. `lift` moves it away from the dome.
+ */
+function coverSpot(
+  name: string,
+  x: number,
+  y: number,
+  [across, along]: [number, number],
+  kind: "sphere" | "half" = "sphere",
+  lift = 0,
+): Part {
+  const { at, face } = onSurface(COVER, x, y, lift);
   return {
     name,
-    at: [COVER_AT[0] + at[0], COVER_AT[1] + at[1], COVER_AT[2] + at[2]],
+    at: plus(COVER_AT, at),
     face,
-    shape: { kind: "sphere", size: [across, along, 0.9] },
+    shape: { kind, size: [across, along, 0.9] },
     color: SPOT,
     outline: false,
   };
@@ -184,22 +214,15 @@ function coverSpot(name: string, x: number, y: number, [across, along]: [number,
  */
 function seamSpot(): Part {
   // A little away from the seam: its flat side stays in the cover, and the inner side of an open cover hides it.
-  const { at, face } = onSurface(COVER, 0.25, 21, 0.1);
-  return {
-    name: "spot-center-right",
-    at: [COVER_AT[0] + at[0], COVER_AT[1] + at[1], COVER_AT[2] + at[2]],
-    face,
-    shape: { kind: "half", size: [3.4, 3.2, 0.9] },
-    color: SPOT,
-    outline: false,
-  };
+  return coverSpot("spot-center-right", 0.25, 21, [3.4, 3.2], "half", 0.1);
 }
 
 /**
- * A straight tube from one point to another: a capsule turned along the line. The straps use it.
+ * A straight tube from one point to another: a capsule turned along the line. The straps, the lines of the face and the
+ * veins of the wings use it.
  */
 function tube(name: string, from: Vec3, to: Vec3, radius: number, color: string): Part {
-  const d: Vec3 = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+  const d = minus(to, from);
   const length = Math.hypot(...d);
   return {
     name,
@@ -209,6 +232,48 @@ function tube(name: string, from: Vec3, to: Vec3, radius: number, color: string)
     shape: { kind: "capsule", radius, length: Math.max(length - 2 * radius, 0.1) },
     color,
   };
+}
+
+/** Each two points that follow each other in a line: the pieces of the line, from the first point to the last. */
+function segments<T>(points: T[]): [T, T][] {
+  return points.slice(1).map((to, index): [T, T] => [points[index] ?? to, to]);
+}
+
+/**
+ * A line of short, straight tubes through `points`, one tube for each piece (`tube`): a strap, a segment line. The
+ * name of a tube is `name` and the number of its piece. `over` makes each tube longer at its two ends by this part of
+ * its length: the round ends of two tubes overlap, and the line does not look like a row of beads. `keep` tells which
+ * pieces get a tube. `look` goes on each tube.
+ */
+function tubeChain(
+  name: string,
+  points: Vec3[],
+  {
+    radius,
+    color,
+    over,
+    keep = () => true,
+    look,
+  }: {
+    radius: number;
+    color: string;
+    over: number;
+    keep?: (from: Vec3, to: Vec3) => boolean;
+    look: Partial<Part>;
+  },
+): Part[] {
+  return segments(points).flatMap(([from, to], index): Part[] => {
+    if (!keep(from, to)) {
+      return [];
+    }
+    const more = times(minus(to, from), over);
+    return [
+      {
+        ...tube(`${name}-${String(index + 1)}`, minus(from, more), plus(to, more), radius, color),
+        ...look,
+      },
+    ];
+  });
 }
 
 /**
@@ -355,8 +420,7 @@ const faceLine = (name: string, from: [number, number], to: [number, number], ra
  * turn (it looks to the front): its own x is the -x of the head.
  */
 function faceStroke(name: string, points: [number, number][], radius: number): Part[] {
-  const pieces = points.slice(1).map((to, index): Part => {
-    const from = points[index] ?? to;
+  const pieces = segments(points).map(([from, to], index): Part => {
     const middle: [number, number] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
     // A little longer than the piece: the round ends of two pieces overlap at their joint.
     const half: [number, number] = [(middle[0] - from[0]) * 1.2, (from[1] - middle[1]) * 1.2];
@@ -493,6 +557,31 @@ const FACE: Part[] = [
 ];
 
 /**
+ * One thin, dark piece of a leg or an antenna: a capsule from `at` along its own +y, `length` long, turned by `turn`.
+ * The next piece (in `parts`) starts at its end.
+ */
+function limb(
+  name: string,
+  at: Vec3,
+  turn: Vec3,
+  radius: number,
+  length: number,
+  parts?: Part[],
+): Part {
+  return {
+    name,
+    at,
+    turn,
+    shape: { kind: "capsule", radius, length },
+    shapeAt: [0, length / 2, 0],
+    color: CHARCOAL,
+    // No glint on the thin, dark legs and antennas: on the sheet they are matte. A glint made white streaks on them.
+    shine: 0,
+    ...(parts === undefined ? {} : { parts }),
+  };
+}
+
+/**
  * One leg of Seven: a thin thigh from the body, a thin shin and a foot. `turn` is the direction of the thigh in the
  * plane of x and y, `bend` the turn of the shin from the thigh, `drop` the turn of the thigh down (to -z).
  */
@@ -506,29 +595,11 @@ function legPart(
   shin: number,
   foot: Part,
 ): Part {
-  const number = name.slice(-1);
-  return {
-    name,
-    at,
-    turn: [drop, 0, turn],
-    shape: { kind: "capsule", radius: 1.1, length: thigh },
-    shapeAt: [0, thigh / 2, 0],
-    color: CHARCOAL,
-    // No glint on the thin, dark legs: on the sheet they are matte. A glint made white streaks on them.
-    shine: 0,
-    parts: [
-      {
-        name: `shin-right-${number}`,
-        at: [0, thigh, 0],
-        turn: [0, 0, bend],
-        shape: { kind: "capsule", radius: 1, length: shin },
-        shapeAt: [0, shin / 2, 0],
-        color: CHARCOAL,
-        shine: 0,
-        parts: [{ ...foot, at: [0, shin + 0.6, 0] }],
-      },
-    ],
-  };
+  return limb(name, at, [drop, 0, turn], 1.1, thigh, [
+    limb(`shin-right-${name.slice(-1)}`, [0, thigh, 0], [0, 0, bend], 1, shin, [
+      { ...foot, at: [0, shin + 0.6, 0] },
+    ]),
+  ]);
 }
 
 /** The band of the goggles goes around his head in this many short tubes. */
@@ -545,50 +616,11 @@ const STRAP_BACK: Vec3 = [0, 2.7, 15.5];
 const GOGGLE_ON_HEAD = { x: 8, y: 10, lift: 2 };
 
 /**
- * The place on the surface of the head where a ray from a point in the head goes out, `lift` out of the surface. The
- * point and the place are relative to the center of the head.
- */
-function onHead(from: Vec3, direction: Vec3, lift: number): Vec3 {
-  const [rx, ry, rz] = HEAD;
-  const p: Vec3 = [from[0] / rx, from[1] / ry, from[2] / rz];
-  const d: Vec3 = [direction[0] / rx, direction[1] / ry, direction[2] / rz];
-  const a = d[0] ** 2 + d[1] ** 2 + d[2] ** 2;
-  const b = 2 * (p[0] * d[0] + p[1] * d[1] + p[2] * d[2]);
-  const c = p[0] ** 2 + p[1] ** 2 + p[2] ** 2 - 1;
-  const t = (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
-  const at: Vec3 = [
-    from[0] + t * direction[0],
-    from[1] + t * direction[1],
-    from[2] + t * direction[2],
-  ];
-  const out: Vec3 = [at[0] / rx ** 2, at[1] / ry ** 2, at[2] / rz ** 2];
-  const length = Math.hypot(...out);
-  return [
-    at[0] + (out[0] / length) * lift,
-    at[1] + (out[1] / length) * lift,
-    at[2] + (out[2] / length) * lift,
-  ];
-}
-
-/**
  * The place of the right goggle: on the front of the head, high, a little out of the surface, and its glass looks
  * out of the surface there (up and to the front).
  */
-function goggleOnHead(): { at: Vec3; face: Vec3 } {
-  const { x, y, lift } = GOGGLE_ON_HEAD;
-  const [a, b, c] = HEAD;
-  const z = -c * Math.sqrt(Math.max(1 - (x / a) ** 2 - (y / b) ** 2, 0));
-  const face: Vec3 = [x / a ** 2, y / b ** 2, z / c ** 2];
-  const length = Math.hypot(...face);
-  return {
-    at: [
-      x + (face[0] / length) * lift,
-      y + (face[1] / length) * lift,
-      z + (face[2] / length) * lift,
-    ],
-    face,
-  };
-}
+const goggleOnHead = () =>
+  onSurface(HEAD, GOGGLE_ON_HEAD.x, GOGGLE_ON_HEAD.y, GOGGLE_ON_HEAD.lift, -1);
 
 /** The short brass bridge between the two goggles, over his nose. */
 function goggleBridge(): Part {
@@ -600,56 +632,84 @@ function goggleBridge(): Part {
   };
 }
 
+/** An egg shape: its radii and its center. */
+type Egg = [Vec3, Vec3];
+
+/** The head as an egg shape, relative to its own center. */
+const HEAD_SHAPE: Egg[] = [[HEAD, [0, 0, 0]]];
+
+/** The egg shapes of his body: his belly and his neck. */
+const BODY_SHAPES: Egg[] = [
+  [ABDOMEN, ABDOMEN_AT],
+  [THORAX, THORAX_AT],
+];
+
+/**
+ * The point where a line from `from` (in the egg shapes) in `direction` leaves the egg shapes, and the direction out of
+ * the surface there. The point farthest out counts.
+ */
+function outOf(shapes: Egg[], from: Vec3, direction: Vec3): Hit | null {
+  return shapes.reduce<Hit | null>((best, [size, at]) => {
+    // The line o + t·d and the egg shape: |(o + t·d - c) / r|² = 1, a quadratic equation in t. The larger root is
+    // the exit.
+    const offset = [0, 1, 2].map(
+      (axis) => ((from[axis] ?? 0) - (at[axis] ?? 0)) / (size[axis] ?? 1),
+    );
+    const step = [0, 1, 2].map((axis) => (direction[axis] ?? 0) / (size[axis] ?? 1));
+    const a = step.reduce((sum, value) => sum + value * value, 0);
+    const b = 2 * step.reduce((sum, value, axis) => sum + value * (offset[axis] ?? 0), 0);
+    const c = offset.reduce((sum, value) => sum + value * value, 0) - 1;
+    const room = b * b - 4 * a * c;
+    if (room < 0) {
+      return best;
+    }
+    const t = (-b + Math.sqrt(room)) / (2 * a);
+    const point = plus(from, times(direction, t));
+    if (
+      t <= 0 ||
+      (best !== null && Math.hypot(...minus(point, from)) <= Math.hypot(...minus(best.point, from)))
+    ) {
+      return best;
+    }
+    const normal: Vec3 = [
+      (point[0] - at[0]) / size[0] ** 2,
+      (point[1] - at[1]) / size[1] ** 2,
+      (point[2] - at[2]) / size[2] ** 2,
+    ];
+    return { point, normal };
+  }, null);
+}
+
+/**
+ * The points of a ring on the surface of the egg shapes: lines from `center` go out in a plane through it, in `count`
+ * equal steps around. `across` and `back` are two directions in the plane, square to each other. The first point is
+ * also the last: the ring is closed.
+ */
+function ringOn(shapes: Egg[], center: Vec3, across: Vec3, back: Vec3, count: number): Hit[] {
+  return Array.from({ length: count + 1 }, (_, index) => {
+    const turn = (index / count) * 2 * Math.PI;
+    return outOf(shapes, center, plus(times(across, Math.cos(turn)), times(back, Math.sin(turn))));
+  }).filter((hit) => hit !== null);
+}
+
 /**
  * The leather band of the pilot goggles: a ring of short tubes around his head, as on his design sheet. At the front it
  * goes under the goggles and holds them; at the back it lies lower, across the back of his head.
  */
 function strap(): Part[] {
-  const center: Vec3 = [
-    (STRAP_FRONT[0] + STRAP_BACK[0]) / 2,
-    (STRAP_FRONT[1] + STRAP_BACK[1]) / 2,
-    (STRAP_FRONT[2] + STRAP_BACK[2]) / 2,
-  ];
-  const length = Math.hypot(STRAP_BACK[1] - STRAP_FRONT[1], STRAP_BACK[2] - STRAP_FRONT[2]);
-  const back: Vec3 = [
-    0,
-    (STRAP_BACK[1] - STRAP_FRONT[1]) / length,
-    (STRAP_BACK[2] - STRAP_FRONT[2]) / length,
-  ];
-  const points = Array.from({ length: STRAP_TUBES + 1 }, (_, index): Vec3 => {
-    const angle = (index / STRAP_TUBES) * 2 * Math.PI;
-    const direction: Vec3 = [Math.cos(angle), Math.sin(angle) * back[1], Math.sin(angle) * back[2]];
-    return onHead(center, direction, 0.4);
-  });
+  const center = times(plus(STRAP_FRONT, STRAP_BACK), 0.5);
+  const back = unit(minus(STRAP_BACK, STRAP_FRONT));
+  const points = ringOn(HEAD_SHAPE, center, [1, 0, 0], back, STRAP_TUBES).map((hit) =>
+    lifted(hit, 0.4),
+  );
   // Each tube goes on a little into the next: where two round ends only touched, the strap looked like a row of beads.
-  const longer = (from: Vec3, to: Vec3): Vec3 => [
-    to[0] + (to[0] - from[0]) * 0.35,
-    to[1] + (to[1] - from[1]) * 0.35,
-    to[2] + (to[2] - from[2]) * 0.35,
-  ];
-  return points.slice(1).map((to, index) => {
-    const from = points[index] ?? to;
-    return {
-      ...tube(
-        `strap-${String(index + 1)}`,
-        longer(to, from),
-        longer(from, to),
-        STRAP_THICKNESS,
-        LEATHER,
-      ),
-      outline: false,
-    };
+  return tubeChain("strap", points, {
+    radius: STRAP_THICKNESS,
+    color: LEATHER,
+    over: 0.35,
+    look: { outline: false },
   });
 }
-
-/** A point on the surface of a body part, and the direction out of the surface there. */
-type Hit = { point: Vec3; normal: Vec3 };
-
-/** The egg shapes of his body (radii and center): his belly and his neck. */
-const BODY_SHAPES: [Vec3, Vec3][] = [
-  [ABDOMEN, ABDOMEN_AT],
-  [THORAX, THORAX_AT],
-];
 
 /** The radius of the leather straps over his chest (they are tubes) and how far out of his body their middle lies. */
 const HARNESS_RADIUS = 1.4;
@@ -695,61 +755,6 @@ const HARNESS_BACK = 3;
 const HARNESS_TUBES = 40;
 
 /**
- * The point where a line from `from` (in his body) in `direction` leaves his body, and the direction out of the
- * surface there. The body is his belly and his neck: the point farthest out counts.
- */
-function outOfBody(from: Vec3, direction: Vec3): Hit | null {
-  return BODY_SHAPES.reduce<Hit | null>((best, [size, at]) => {
-    // The line o + t·d and the egg shape: |(o + t·d - c) / r|² = 1, a quadratic equation in t. The larger root is
-    // the exit.
-    const offset = [0, 1, 2].map(
-      (axis) => ((from[axis] ?? 0) - (at[axis] ?? 0)) / (size[axis] ?? 1),
-    );
-    const step = [0, 1, 2].map((axis) => (direction[axis] ?? 0) / (size[axis] ?? 1));
-    const a = step.reduce((sum, value) => sum + value * value, 0);
-    const b = 2 * step.reduce((sum, value, axis) => sum + value * (offset[axis] ?? 0), 0);
-    const c = offset.reduce((sum, value) => sum + value * value, 0) - 1;
-    const room = b * b - 4 * a * c;
-    if (room < 0) {
-      return best;
-    }
-    const t = (-b + Math.sqrt(room)) / (2 * a);
-    const point: Vec3 = [
-      from[0] + direction[0] * t,
-      from[1] + direction[1] * t,
-      from[2] + direction[2] * t,
-    ];
-    if (
-      t <= 0 ||
-      (best !== null && Math.hypot(...minus(point, from)) <= Math.hypot(...minus(best.point, from)))
-    ) {
-      return best;
-    }
-    const normal: Vec3 = [
-      (point[0] - at[0]) / size[0] ** 2,
-      (point[1] - at[1]) / size[1] ** 2,
-      (point[2] - at[2]) / size[2] ** 2,
-    ];
-    return { point, normal };
-  }, null);
-}
-
-const minus = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
-const unit = (a: Vec3): Vec3 => {
-  const length = Math.hypot(...a);
-  return [a[0] / length, a[1] / length, a[2] / length];
-};
-const lifted = ({ point, normal }: Hit, lift: number): Vec3 => {
-  const out = unit(normal);
-  return [point[0] + out[0] * lift, point[1] + out[1] * lift, point[2] + out[2] * lift];
-};
-
-/**
  * The points of a ring around his body (a strap, a line of a segment) in a plane through `center`: `angle` is its slant
  * in the front view, `tilt` turns the back of the ring up.
  */
@@ -767,15 +772,7 @@ function harnessRing({
   const lean: Vec3 = [0, Math.sin(tilt), Math.cos(tilt)];
   const dot = lean[0] * across[0] + lean[1] * across[1];
   const back = unit([lean[0] - across[0] * dot, lean[1] - across[1] * dot, lean[2]]);
-  return Array.from({ length: HARNESS_TUBES + 1 }, (_, index) => {
-    const turn = (index / HARNESS_TUBES) * 2 * Math.PI;
-    const direction: Vec3 = [
-      Math.cos(turn) * across[0] + Math.sin(turn) * back[0],
-      Math.cos(turn) * across[1] + Math.sin(turn) * back[1],
-      Math.cos(turn) * across[2] + Math.sin(turn) * back[2],
-    ];
-    return outOfBody(center, direction);
-  }).filter((hit) => hit !== null);
+  return ringOn(BODY_SHAPES, center, across, back, HARNESS_TUBES);
 }
 
 /**
@@ -783,33 +780,19 @@ function harnessRing({
  * covers, the straps made a brown cross that the camera saw.
  */
 function harnessStrap(strap: (typeof HARNESS)[number]): Part[] {
-  const points = harnessRing(strap).map((hit) => lifted(hit, strap.lift));
   const onFront = (point: Vec3) => point[2] < ABDOMEN_AT[2] + HARNESS_BACK;
-  return points.slice(1).flatMap((end, index): Part[] => {
-    const start = points[index] ?? end;
-    if (!onFront(start) || !onFront(end)) {
-      return [];
-    }
-    // A little longer at each end: the round ends of two tubes overlap, as on the strap of the goggles.
-    const over: Vec3 = [
-      (end[0] - start[0]) * 0.3,
-      (end[1] - start[1]) * 0.3,
-      (end[2] - start[2]) * 0.3,
-    ];
-    return [
-      {
-        ...tube(
-          `${strap.name}-${String(index + 1)}`,
-          minus(start, over),
-          [end[0] + over[0], end[1] + over[1], end[2] + over[2]],
-          HARNESS_RADIUS,
-          LEATHER,
-        ),
-        shine: 0,
-        outline: false,
-      },
-    ];
-  });
+  return tubeChain(
+    strap.name,
+    harnessRing(strap).map((hit) => lifted(hit, strap.lift)),
+    {
+      radius: HARNESS_RADIUS,
+      color: LEATHER,
+      // A little longer at each end: the round ends of two tubes overlap, as on the strap of the goggles.
+      over: 0.3,
+      keep: (from, to) => onFront(from) && onFront(to),
+      look: { shine: 0, outline: false },
+    },
+  );
 }
 
 /** The brass buckle of a strap: a flat frame with a bar in its middle, a little wider than the strap. */
@@ -832,11 +815,8 @@ function harnessBuckle(strap: (typeof HARNESS)[number]): Part[] {
   const along = unit(minus(next.point, hit.point));
   const side = unit(cross(out, along));
   const center = lifted(hit, strap.lift + HARNESS_RADIUS * 0.8);
-  const corner = (a: number, b: number): Vec3 => [
-    center[0] + along[0] * a + side[0] * b,
-    center[1] + along[1] * a + side[1] * b,
-    center[2] + along[2] * a + side[2] * b,
-  ];
+  const corner = (a: number, b: number): Vec3 =>
+    plus(plus(center, times(along, a)), times(side, b));
   const [long, wide] = [2, 2.6];
   const sides: [Vec3, Vec3][] = [
     [corner(-long, -wide), corner(long, -wide)],
@@ -860,31 +840,22 @@ const BELLY_LINES = [0.5, -10.2, -25.3];
 
 /** The dark segment lines across the front of his belly: short tubes on its surface, only on its front. */
 function bellyLines(): Part[] {
-  return BELLY_LINES.flatMap((y, line) => {
-    const points = harnessRing({ center: [0, y, ABDOMEN_AT[2]], angle: 0, tilt: 0.15 })
-      .filter(({ point }) => point[2] < ABDOMEN_AT[2] - 3)
-      .map((hit) => minus(lifted(hit, 0), ABDOMEN_AT));
-    return points.slice(1).flatMap((end, index): Part[] => {
-      const start = points[index] ?? end;
-      // Two points far apart are the two ends of the line: no tube between them.
-      if (Math.hypot(...minus(end, start)) > 6) {
-        return [];
-      }
-      return [
-        {
-          ...tube(
-            `belly-line-${String(line + 1)}-${String(index + 1)}`,
-            start,
-            end,
-            0.45,
-            SEGMENT_LINE,
-          ),
-          surface: "flat",
-          outline: false,
-        },
-      ];
-    });
-  });
+  return BELLY_LINES.flatMap((y, line) =>
+    tubeChain(
+      `belly-line-${String(line + 1)}`,
+      harnessRing({ center: [0, y, ABDOMEN_AT[2]], angle: 0, tilt: 0.15 })
+        .filter(({ point }) => point[2] < ABDOMEN_AT[2] - 3)
+        .map((hit) => minus(lifted(hit, 0), ABDOMEN_AT)),
+      {
+        radius: 0.45,
+        color: SEGMENT_LINE,
+        over: 0,
+        // Two points far apart are the two ends of the line: no tube between them.
+        keep: (from, to) => Math.hypot(...minus(to, from)) <= 6,
+        look: { surface: "flat", outline: false },
+      },
+    ),
+  );
 }
 
 /** Both straps over his chest with their buckles. */
@@ -961,40 +932,278 @@ function wingPart(name: string, veins: boolean): Part {
   };
 }
 
+/** His round belly: dark gray, with the lines of its segments across its front and over his back. */
+const ABDOMEN_PART: Part = {
+  name: "abdomen",
+  at: ABDOMEN_AT,
+  shape: { kind: "sphere", size: ABDOMEN },
+  color: BELLY,
+  // A big, flat surface: a glint would look like a white stain.
+  shine: 0,
+  parts: [
+    // The segments of his belly: thin dark lines across its front, which hang in a soft bow (the user drew them
+    // on his design sheet). Before, a lighter middle of the belly did not look like the sheet.
+    ...bellyLines(),
+    // The segments of his body: thin dark bows over his back and down his sides, as on his design sheet. They do
+    // not go over his belly. A bow is the upper half of a thin disc across the body that stands a little out of it.
+    ...[-1.5, -6, -10.5, -14.5].map((y, index): Part => {
+      const ring = Math.sqrt(1 - (y / ABDOMEN[1]) ** 2);
+      return {
+        name: `groove-${String(index + 1)}`,
+        at: [0, y, 0],
+        shape: {
+          kind: "half",
+          size: [ABDOMEN[2] * ring + 0.3, 0.4, ABDOMEN[0] * ring + 0.3],
+        },
+        // The half on the side of +z: his back.
+        shapeTurn: [0, -Math.PI / 2, 0],
+        color: LINE,
+        outline: false,
+      };
+    }),
+  ],
+};
+
+/**
+ * The right goggle. The goggles sit high on the front of his head, on the band: the band holds them. Their glasses look
+ * up and to the front. From behind (and from the camera) their rims show over the top of his head, as on the back view
+ * of his design sheet.
+ */
+const GOGGLE: Part = {
+  name: "goggle-right",
+  ...goggleOnHead(),
+  shape: { kind: "torus", radius: 4, tube: 1.3 },
+  color: BRASS,
+  shine: 0.8,
+  // No outline of its own: in the hole of the ring, the inner side of the outline was in front of the glass and
+  // showed as a black arc, as a closed eye. The dark rim behind the ring is its outline.
+  outline: false,
+  parts: [
+    {
+      name: "goggle-rim-right",
+      // Behind the brass: its front is behind the front of the ring, its outer edge shows as a dark line.
+      at: [0, 0, -1.1],
+      shape: { kind: "torus", radius: 4, tube: 2 },
+      color: LINE,
+      surface: "flat",
+      outline: false,
+    },
+    {
+      // In the ring, to the front: at the thin edge of a larger glass, the outline of the ring came through.
+      name: "lens-right",
+      at: [0, 0, 0.9],
+      shape: { kind: "sphere", size: [3.1, 3.1, 0.8] },
+      color: GLASS,
+      // One flat color: with light, a dark arc of shade on the glass looked like a closed eye.
+      surface: "flat",
+      outline: false,
+      parts: [
+        // Two white, slanted streaks of light, as on his design sheet.
+        {
+          name: "glint-right",
+          at: [-0.8, 0.8, 0.6],
+          turn: [0, 0, -0.75],
+          shape: { kind: "sphere", size: [1.9, 0.45, 0.3] },
+          color: "#ffffff",
+          surface: "flat",
+          outline: false,
+        },
+        {
+          name: "streak-right",
+          at: [0.8, -0.5, 0.6],
+          turn: [0, 0, -0.75],
+          shape: { kind: "sphere", size: [1.1, 0.3, 0.3] },
+          color: "#ffffff",
+          surface: "flat",
+          outline: false,
+        },
+      ],
+    },
+  ],
+};
+
+/**
+ * The big, round head of a cartoon hero. Seen from above, the camera sees the back of his head with the strap of the
+ * goggles and the goggles at its front.
+ */
+const HEAD_PART: Part = {
+  name: "head",
+  at: HEAD_AT,
+  shape: { kind: "sphere", size: HEAD },
+  color: CHARCOAL,
+  // No glint: on the round head, it looked like a white spot.
+  shine: 0,
+  parts: [
+    // The cap of an acorn (a talisman) sits on the back of his head, behind the strap. It shows only while he wears
+    // it (`cap()`).
+    { ...acornCap("cap", 11, 0.5), at: [0, -1.5, 12.2], turn: [-0.15, 0, 0] },
+    ...strap(),
+    ...pair(GOGGLE),
+    goggleBridge(),
+    ...pair({
+      // A round cheek at each side of his face, low, at the height of his smile, cream with a lilac shade at its lower
+      // edge (his design sheet). It stays in the outline of the head: at its edge, it looked like an ear muff.
+      name: "cheek-right",
+      ...onFace(12.2, -7.6, 0.6),
+      shape: { kind: "sphere", size: [3.6, 4.5, 1] },
+      color: CHEEK,
+      surface: "flat",
+      outline: false,
+      parts: [
+        {
+          name: "blush-right",
+          at: [0, -1.3, -0.3],
+          shape: { kind: "sphere", size: [2.5, 2.1, 1] },
+          color: BLUSH,
+          surface: "flat",
+          outline: false,
+        },
+      ],
+    }),
+    ...FACE,
+    // A long, thin antenna in a soft bow, out of the top of his head. Its tip bends out (his design sheet).
+    ...pair(
+      limb("antenna-right", [4, 11, 3], [0.25, 0, -0.35], 0.45, 7.5, [
+        limb("antenna-mid-right", [0, 7.5, 0], [0.35, 0, -0.3], 0.42, 6.8, [
+          limb("antenna-tip-right", [0, 6.8, 0], [0.4, 0, -0.5], 0.45, 3.9),
+        ]),
+      ]),
+    ),
+  ],
+};
+
+/**
+ * The gas tank on his back: a shell of dark glass with the yellow gas in it. The gas shows the pressure of the tank.
+ * Thus the player needs no gauge in the cockpit.
+ */
+const GAS_TANK: Part = {
+  name: "tank",
+  at: [0, -10, 12.5],
+  shape: { kind: "capsule", radius: 4.6, length: 12 },
+  color: TANK_GLASS,
+  parts: [
+    {
+      // The gas. It gets shorter from the valve to the back end when the pressure goes down (`tank`).
+      name: "tank-gas",
+      at: [0, 0, 0.9],
+      shape: { kind: "capsule", radius: 3.9, length: TANK_GAS_LENGTH - 2 * 3.9 },
+      color: TANK,
+      outline: false,
+    },
+    {
+      // A red light over the whole tank. It blinks while the tank is locked. Without a lock, it has no size.
+      name: "tank-alarm",
+      at: [0, 0, 0.4],
+      shape: { kind: "capsule", radius: 4.9, length: 12 },
+      color: ALARM,
+      surface: "flat",
+      outline: false,
+    },
+    {
+      name: "tank-band",
+      at: [0, 1, 0],
+      turn: [Math.PI / 2, 0, 0],
+      shape: { kind: "torus", radius: 4.7, tube: 0.9 },
+      color: DARK_STEEL,
+      outline: false,
+    },
+    {
+      name: "tank-valve",
+      at: [0, 11.5, 0],
+      shape: { kind: "cylinder", radius: 1.7, length: 3 },
+      color: STEEL,
+    },
+  ],
+};
+
+/**
+ * The barrels of the "Kernspucker". Seven has one barrel for each stone of a shot: one, or two with the double barrel.
+ * A barrel is longer and thicker than the spray nozzle.
+ */
+const BARREL: Part = {
+  name: "barrel",
+  at: WEAPON_AT,
+  parts: [
+    ...SEVEN_TOPS,
+    ...Array.from({ length: MOST_BARRELS }, (_, index): Part => {
+      const number = String(index + 1);
+      return {
+        name: `barrel-${number}`,
+        shape: { kind: "cylinder", radius: 2.6, length: 18 },
+        shapeAt: [0, 9, 0],
+        color: GUNMETAL,
+        parts: [
+          {
+            name: `muzzle-${number}`,
+            at: [0, 18, 0],
+            turn: [Math.PI / 2, 0, 0],
+            shape: { kind: "torus", radius: 3, tube: 1.1 },
+            color: BRASS,
+            outline: false,
+          },
+        ],
+      };
+    }),
+  ],
+};
+
+/** The right wing cover. At rest it lies closed on the back. In flight it opens up and out, as an open shell. */
+const ELYTRON: Part = {
+  name: "elytron-right",
+  at: HINGE,
+  shape: { kind: "shell", size: COVER, wrap: COVER_WRAP },
+  shapeAt: COVER_AT,
+  color: RED,
+  // A small, weak glint: on his design sheet, the light on the shell is soft. The full glint was a hard white spot.
+  shine: 0.1,
+  parts: [
+    // Ovals at the places of the back view of his sheet (the user: the spots were in the wrong places). A free space lies
+    // between each two of them and the edge of the cover (the user: spots that touched looked wrong).
+    coverSpot("spot-right-1", 15.5, 13.5, [3.6, 4.6]),
+    coverSpot("spot-right-2", 9.6, 3.5, [4.3, 5.2]),
+    coverSpot("spot-right-3", 14.6, -11.9, [4.2, 5.2]),
+    seamSpot(),
+    {
+      // The seam: a thin dark line between the closed covers. A thin disc in the plane of the seam stands a little
+      // out of the dome.
+      name: "seam-right",
+      at: COVER_AT,
+      shape: { kind: "shell", size: [1.5, COVER[1] + 0.4, COVER[2] + 2.6], wrap: COVER_WRAP },
+      color: SPOT,
+      outline: false,
+    },
+    {
+      // The flat lower side of the cover, in the dark red of a hollow.
+      name: "cover-under-right",
+      at: COVER_AT,
+      shape: { kind: "shell", size: [COVER[0], COVER[1], -COVER_UNDER], wrap: COVER_WRAP },
+      color: hollow(RED),
+      shine: 0,
+    },
+    {
+      // The hollow of the cover: a smaller half dome in the dome, and only its inner side shows. The open cover
+      // looks as a hollow shell (the user). Before, a flat, dark disc closed the half dome, and it looked as a dark
+      // stain. Without both, an open cover showed the dark outline in it, as a hole. The space between the two domes
+      // holds the inner halves of the spots: from the hollow, the spots do not show.
+      name: "cover-inside-right",
+      at: COVER_AT,
+      shape: {
+        kind: "shell",
+        size: [COVER[0] - 1.2, COVER[1] - 1.2, COVER[2] - 1.2],
+        wrap: COVER_WRAP,
+      },
+      color: hollow(RED),
+      inside: true,
+      shine: 0,
+      outline: false,
+    },
+  ],
+};
+
 const root: Part = {
   name: "body",
   parts: [
-    {
-      // His round belly: dark gray, with the lines of its segments across its front and over his back.
-      name: "abdomen",
-      at: ABDOMEN_AT,
-      shape: { kind: "sphere", size: ABDOMEN },
-      color: BELLY,
-      // A big, flat surface: a glint would look like a white stain.
-      shine: 0,
-      parts: [
-        // The segments of his belly: thin dark lines across its front, which hang in a soft bow (the user drew them
-        // on his design sheet). Before, a lighter middle of the belly did not look like the sheet.
-        ...bellyLines(),
-        // The segments of his body: thin dark bows over his back and down his sides, as on his design sheet. They do
-        // not go over his belly. A bow is the upper half of a thin disc across the body that stands a little out of it.
-        ...[-1.5, -6, -10.5, -14.5].map((y, index): Part => {
-          const ring = Math.sqrt(1 - (y / ABDOMEN[1]) ** 2);
-          return {
-            name: `groove-${String(index + 1)}`,
-            at: [0, y, 0],
-            shape: {
-              kind: "half",
-              size: [ABDOMEN[2] * ring + 0.3, 0.4, ABDOMEN[0] * ring + 0.3],
-            },
-            // The half on the side of +z: his back.
-            shapeTurn: [0, -Math.PI / 2, 0],
-            color: LINE,
-            outline: false,
-          };
-        }),
-      ],
-    },
+    ABDOMEN_PART,
     ...harness(),
     {
       // The short neck between his head and his belly. The head and the belly hide it nearly fully: on his design sheet,
@@ -1006,172 +1215,8 @@ const root: Part = {
       // No glint: under his head it showed as a white dot.
       shine: 0,
     },
-    {
-      // The big, round head of a cartoon hero. Seen from above, the camera sees the back of his head with the strap
-      // of the goggles and the goggles at its front.
-      name: "head",
-      at: HEAD_AT,
-      shape: { kind: "sphere", size: HEAD },
-      color: CHARCOAL,
-      // No glint: on the round head, it looked like a white spot.
-      shine: 0,
-      parts: [
-        // The cap of an acorn (a talisman) sits on the back of his head, behind the strap. It shows only while he wears
-        // it (`cap()`).
-        { ...acornCap("cap", 11, 0.5), at: [0, -1.5, 12.2], turn: [-0.15, 0, 0] },
-        ...strap(),
-        ...pair({
-          // The goggles sit high on the front of his head, on the band: the band holds them. Their glasses look up and
-          // to the front. From behind (and from the camera) their rims show over the top of his head, as on the back
-          // view of his design sheet.
-          name: "goggle-right",
-          ...goggleOnHead(),
-          shape: { kind: "torus", radius: 4, tube: 1.3 },
-          color: BRASS,
-          shine: 0.8,
-          // No outline of its own: in the hole of the ring, the inner side of the outline was in front of the glass and
-          // showed as a black arc, as a closed eye. The dark rim behind the ring is its outline.
-          outline: false,
-          parts: [
-            {
-              name: "goggle-rim-right",
-              // Behind the brass: its front is behind the front of the ring, its outer edge shows as a dark line.
-              at: [0, 0, -1.1],
-              shape: { kind: "torus", radius: 4, tube: 2 },
-              color: LINE,
-              surface: "flat",
-              outline: false,
-            },
-            {
-              // In the ring, to the front: at the thin edge of a larger glass, the outline of the ring came through.
-              name: "lens-right",
-              at: [0, 0, 0.9],
-              shape: { kind: "sphere", size: [3.1, 3.1, 0.8] },
-              color: GLASS,
-              // One flat color: with light, a dark arc of shade on the glass looked like a closed eye.
-              surface: "flat",
-              outline: false,
-              parts: [
-                // Two white, slanted streaks of light, as on his design sheet.
-                {
-                  name: "glint-right",
-                  at: [-0.8, 0.8, 0.6],
-                  turn: [0, 0, -0.75],
-                  shape: { kind: "sphere", size: [1.9, 0.45, 0.3] },
-                  color: "#ffffff",
-                  surface: "flat",
-                  outline: false,
-                },
-                {
-                  name: "streak-right",
-                  at: [0.8, -0.5, 0.6],
-                  turn: [0, 0, -0.75],
-                  shape: { kind: "sphere", size: [1.1, 0.3, 0.3] },
-                  color: "#ffffff",
-                  surface: "flat",
-                  outline: false,
-                },
-              ],
-            },
-          ],
-        }),
-        goggleBridge(),
-        ...pair({
-          // A round cheek at each side of his face, low, at the height of his smile, cream with a lilac shade at its lower
-          // edge (his design sheet). It stays in the outline of the head: at its edge, it looked like an ear muff.
-          name: "cheek-right",
-          ...onFace(12.2, -7.6, 0.6),
-          shape: { kind: "sphere", size: [3.6, 4.5, 1] },
-          color: CHEEK,
-          surface: "flat",
-          outline: false,
-          parts: [
-            {
-              name: "blush-right",
-              at: [0, -1.3, -0.3],
-              shape: { kind: "sphere", size: [2.5, 2.1, 1] },
-              color: BLUSH,
-              surface: "flat",
-              outline: false,
-            },
-          ],
-        }),
-        ...FACE,
-        ...pair({
-          // A long, thin antenna in a soft bow, out of the top of his head. Its tip bends out (his design sheet).
-          name: "antenna-right",
-          at: [4, 11, 3],
-          turn: [0.25, 0, -0.35],
-          shape: { kind: "capsule", radius: 0.45, length: 7.5 },
-          shapeAt: [0, 3.75, 0],
-          color: CHARCOAL,
-          shine: 0,
-          parts: [
-            {
-              name: "antenna-mid-right",
-              at: [0, 7.5, 0],
-              turn: [0.35, 0, -0.3],
-              shape: { kind: "capsule", radius: 0.42, length: 6.8 },
-              shapeAt: [0, 3.4, 0],
-              color: CHARCOAL,
-              shine: 0,
-              parts: [
-                {
-                  name: "antenna-tip-right",
-                  at: [0, 6.8, 0],
-                  turn: [0.4, 0, -0.5],
-                  shape: { kind: "capsule", radius: 0.45, length: 3.9 },
-                  shapeAt: [0, 1.95, 0],
-                  color: CHARCOAL,
-                  shine: 0,
-                },
-              ],
-            },
-          ],
-        }),
-      ],
-    },
-    {
-      // The gas tank on his back: a shell of dark glass with the yellow gas in it. The gas shows the pressure of the
-      // tank. Thus the player needs no gauge in the cockpit.
-      name: "tank",
-      at: [0, -10, 12.5],
-      shape: { kind: "capsule", radius: 4.6, length: 12 },
-      color: TANK_GLASS,
-      parts: [
-        {
-          // The gas. It gets shorter from the valve to the back end when the pressure goes down (`tankPose`).
-          name: "tank-gas",
-          at: [0, 0, 0.9],
-          shape: { kind: "capsule", radius: 3.9, length: TANK_GAS_LENGTH - 2 * 3.9 },
-          color: TANK,
-          outline: false,
-        },
-        {
-          // A red light over the whole tank. It blinks while the tank is locked. Without a lock, it has no size.
-          name: "tank-alarm",
-          at: [0, 0, 0.4],
-          shape: { kind: "capsule", radius: 4.9, length: 12 },
-          color: ALARM,
-          surface: "flat",
-          outline: false,
-        },
-        {
-          name: "tank-band",
-          at: [0, 1, 0],
-          turn: [Math.PI / 2, 0, 0],
-          shape: { kind: "torus", radius: 4.7, tube: 0.9 },
-          color: DARK_STEEL,
-          outline: false,
-        },
-        {
-          name: "tank-valve",
-          at: [0, 11.5, 0],
-          shape: { kind: "cylinder", radius: 1.7, length: 3 },
-          color: STEEL,
-        },
-      ],
-    },
+    HEAD_PART,
+    GAS_TANK,
     {
       // The spray nozzle. It comes out under his head and points forward. All streams of gas start at its tip.
       name: "nozzle",
@@ -1194,89 +1239,11 @@ const root: Part = {
     LENS,
     CLOCK_PART,
     DRUM,
-    {
-      // The barrels of the "Kernspucker". Seven has one barrel for each stone of a shot: one, or
-      // two with the double barrel. A barrel is longer and thicker than the spray nozzle.
-      name: "barrel",
-      at: WEAPON_AT,
-      parts: [
-        ...SEVEN_TOPS,
-        ...Array.from({ length: MOST_BARRELS }, (_, index): Part => {
-          const number = String(index + 1);
-          return {
-            name: `barrel-${number}`,
-            shape: { kind: "cylinder", radius: 2.6, length: 18 },
-            shapeAt: [0, 9, 0],
-            color: GUNMETAL,
-            parts: [
-              {
-                name: `muzzle-${number}`,
-                at: [0, 18, 0],
-                turn: [Math.PI / 2, 0, 0],
-                shape: { kind: "torus", radius: 3, tube: 1.1 },
-                color: BRASS,
-                outline: false,
-              },
-            ],
-          };
-        }),
-      ],
-    },
+    BARREL,
     ...pair(wingPart("wing-right", true)),
     // A second picture of the wing at another moment of the beat. It makes the beat look fast.
     ...pair({ ...wingPart("wing-ghost-right", false), at: [13, 8, -10.5] }),
-    ...pair({
-      // The wing cover. At rest it lies closed on the back. In flight it opens up and out, as an open shell.
-      name: "elytron-right",
-      at: HINGE,
-      shape: { kind: "shell", size: COVER, wrap: COVER_WRAP },
-      shapeAt: COVER_AT,
-      color: RED,
-      // A small, weak glint: on his design sheet, the light on the shell is soft. The full glint was a hard white spot.
-      shine: 0.1,
-      parts: [
-        // Ovals at the places of the back view of his sheet (the user: the spots were in the wrong places). A free space lies
-        // between each two of them and the edge of the cover (the user: spots that touched looked wrong).
-        coverSpot("spot-right-1", 15.5, 13.5, [3.6, 4.6]),
-        coverSpot("spot-right-2", 9.6, 3.5, [4.3, 5.2]),
-        coverSpot("spot-right-3", 14.6, -11.9, [4.2, 5.2]),
-        seamSpot(),
-        {
-          // The seam: a thin dark line between the closed covers. A thin disc in the plane of the seam stands a little
-          // out of the dome.
-          name: "seam-right",
-          at: COVER_AT,
-          shape: { kind: "shell", size: [1.5, COVER[1] + 0.4, COVER[2] + 2.6], wrap: COVER_WRAP },
-          color: SPOT,
-          outline: false,
-        },
-        {
-          // The flat lower side of the cover, in the dark red of a hollow.
-          name: "cover-under-right",
-          at: COVER_AT,
-          shape: { kind: "shell", size: [COVER[0], COVER[1], -COVER_UNDER], wrap: COVER_WRAP },
-          color: hollow(RED),
-          shine: 0,
-        },
-        {
-          // The hollow of the cover: a smaller half dome in the dome, and only its inner side shows. The open cover
-          // looks as a hollow shell (the user). Before, a flat, dark disc closed the half dome, and it looked as a dark
-          // stain. Without both, an open cover showed the dark outline in it, as a hole. The space between the two domes
-          // holds the inner halves of the spots: from the hollow, the spots do not show.
-          name: "cover-inside-right",
-          at: COVER_AT,
-          shape: {
-            kind: "shell",
-            size: [COVER[0] - 1.2, COVER[1] - 1.2, COVER[2] - 1.2],
-            wrap: COVER_WRAP,
-          },
-          color: hollow(RED),
-          inside: true,
-          shine: 0,
-          outline: false,
-        },
-      ],
-    }),
+    ...pair(ELYTRON),
     ...LEGS,
   ],
 };
@@ -1455,58 +1422,48 @@ function spots(left: number, popTime: number | null): Pose {
   return pose;
 }
 
-/** Shows the weapon that Seven carries and hides the others. The drum shows the stones that are left. */
-function gear(input: FigureInput): Pose {
-  const level = input.level ?? 1;
-  if (input.weapon === "dandelion") {
-    // The ball shows the seeds that are left: full, it is round and white; with fewer seeds it is smaller, and its
-    // tufts go away one by one. A bald clock shows only its green head.
-    const full = input.ammoFull ?? DANDELION.magazine.rounds;
-    const share = Math.min((input.ammo ?? full) / full, 1);
-    const pose: Pose = {
-      tank: { grow: 0 },
-      nozzle: { grow: 0 },
-      drum: { grow: 0 },
-      barrel: { grow: 0 },
-      lens: { grow: 0 },
-      "clock-ball": { grow: share > 0 ? 0.45 + 0.55 * share : 0 },
-    };
-    for (let tuft = 1; tuft <= TUFTS; tuft++) {
-      if (tuft > Math.ceil(share * TUFTS)) pose[`clock-tuft-${String(tuft)}`] = { grow: 0 };
-    }
-    return pose;
+/** The parts of each weapon: they pop when Seven takes it, and they hide while he carries another weapon. */
+export const WEAPON_PARTS: Record<WeaponName, string[]> = {
+  seeds: ["drum", "barrel"],
+  spray: ["tank", "nozzle"],
+  lens: ["lens"],
+  dandelion: ["clock"],
+};
+
+/** Hides the parts of all weapons but `weapon`. */
+function hideOthers(weapon: WeaponName): Pose {
+  const pose: Pose = {};
+  for (const [other, names] of Object.entries(WEAPON_PARTS)) {
+    if (other === weapon) continue;
+    for (const name of names) pose[name] = { grow: 0 };
   }
-  if (input.weapon === "lens") {
-    // The glass gets a little larger with each level: the beam is wider and hotter.
-    return {
-      clock: { grow: 0 },
-      tank: { grow: 0 },
-      nozzle: { grow: 0 },
-      drum: { grow: 0 },
-      barrel: { grow: 0 },
-      "lens-ring": { grow: 1 + 0.04 * (level - 1) },
-    };
+  return pose;
+}
+
+/**
+ * The dandelion clock shows the seeds that are left: full, its ball is round and white; with fewer seeds it is smaller,
+ * and its tufts go away one by one. A bald clock shows only its green head.
+ */
+function clockGear(input: FigureInput): Pose {
+  const full = input.ammoFull ?? DANDELION.magazine.rounds;
+  const share = Math.min((input.ammo ?? full) / full, 1);
+  const pose: Pose = { "clock-ball": { grow: share > 0 ? 0.45 + 0.55 * share : 0 } };
+  for (let tuft = 1; tuft <= TUFTS; tuft++) {
+    if (tuft > Math.ceil(share * TUFTS)) pose[`clock-tuft-${String(tuft)}`] = { grow: 0 };
   }
-  if (input.weapon !== "seeds") {
-    // The spray head gets wider with each level: more streams of gas come out of it.
-    return {
-      lens: { grow: 0 },
-      clock: { grow: 0 },
-      drum: { grow: 0 },
-      barrel: { grow: 0 },
-      "nozzle-tip": { grow: [1 + 0.12 * (level - 1), 1, 1] },
-    };
-  }
+  return pose;
+}
+
+/**
+ * The "Kernspucker": the drum shows the stones that are left and turns a little with each shot. One barrel for each
+ * stone of a shot, and the attachment on the barrel.
+ */
+function seedsGear(input: FigureInput, level: number): Pose {
   const full = input.ammoFull ?? SEED_SHOOTER.magazine.rounds;
   const ammo = Math.min(input.ammo ?? full, full);
   /** The number of stones that the figure shows. */
   const shown = Math.ceil((ammo / full) * STONES);
-  // The drum turns a little with each shot.
   const pose: Pose = {
-    lens: { grow: 0 },
-    clock: { grow: 0 },
-    tank: { grow: 0 },
-    nozzle: { grow: 0 },
     drum: { turn: [0, 0, (-(ammo / full) * STONES * 2 * Math.PI) / OUTER_STONES] },
   };
   // One barrel for each stone of a shot, side by side as the stones fly. A long barrel is longer.
@@ -1533,6 +1490,26 @@ function gear(input: FigureInput): Pose {
     if (stone <= STONES - shown) pose[`seed-${String(stone)}`] = { grow: 0 };
   }
   return pose;
+}
+
+/** Shows the weapon that Seven carries and hides the others. */
+function gear(input: FigureInput): Pose {
+  const level = input.level ?? 1;
+  const weapon = input.weapon ?? "spray";
+  switch (weapon) {
+    case "dandelion":
+      return addPoses(hideOthers(weapon), clockGear(input));
+    case "lens":
+      // The glass gets a little larger with each level: the beam is wider and hotter.
+      return addPoses(hideOthers(weapon), { "lens-ring": { grow: 1 + 0.04 * (level - 1) } });
+    case "spray":
+      // The spray head gets wider with each level: more streams of gas come out of it.
+      return addPoses(hideOthers(weapon), {
+        "nozzle-tip": { grow: [1 + 0.12 * (level - 1), 1, 1] },
+      });
+    case "seeds":
+      return addPoses(hideOthers(weapon), seedsGear(input, level));
+  }
 }
 
 /** The acorn cap shows only while Seven wears it. */
@@ -1580,14 +1557,6 @@ function heartbeat(input: FigureInput): Pose {
   return pose;
 }
 
-/** The parts of each weapon that pop when Seven takes it. */
-export const WEAPON_PARTS: Record<WeaponName, string[]> = {
-  seeds: ["drum", "barrel"],
-  spray: ["tank", "nozzle"],
-  lens: ["lens"],
-  dandelion: ["clock"],
-};
-
 /** The weapon that Seven takes pops up: it grows over its size and settles. The player sees the change on Seven. */
 function switchPop(input: FigureInput): Pose {
   if (input.switched === undefined || input.switched >= SWITCH_SECONDS) return {};
@@ -1608,42 +1577,44 @@ function motionPose(input: FigureInput): FigurePose {
   const { time, motion, motionTime: t } = input;
   const [side, forward] = input.lean;
   const base = (open = 1, extraSpread = 0) => flight(time, side, forward, open, extraSpread);
+  /**
+   * A motion on top of the flight, with the spots that are left and no flash. `open` and `extraSpread` go to the
+   * flight.
+   */
+  const flying = (pose: Pose, open = 1, extraSpread = 0): FigurePose => ({
+    parts: addPoses(base(open, extraSpread), spots(input.spots, null), pose),
+    flash: 0,
+  });
 
   switch (motion) {
-    case "spray": {
-      const recoil: Pose = { nozzle: { move: [0, -1.6 + wave(time, 28) * 0.5, 0] } };
-      return {
-        parts: addPoses(base(1, 0.08), spots(input.spots, null), recoil, {
+    case "spray":
+      return flying(
+        {
+          nozzle: { move: [0, -1.6 + wave(time, 28) * 0.5, 0] },
           body: { move: [wave(time, 31) * 0.3, 0, 0] },
           tank: { grow: 1 + wave(time, 14) * 0.03 },
-        }),
-        flash: 0,
-      };
-    }
+        },
+        1,
+        0.08,
+      );
     case "shoot": {
       // The kick of one shot: the barrel and Seven jump back, and Seven gets short and wide for a moment.
       const kick = 1 - ease(t / 0.16);
-      return {
-        parts: addPoses(base(), spots(input.spots, null), {
-          barrel: { move: [0, -4 * kick, 0] },
-          body: { move: [0, -2 * kick, 0], grow: [1 + 0.07 * kick, 1 - 0.1 * kick, 1] },
-          drum: { grow: 1 + 0.08 * kick },
-        }),
-        flash: 0,
-      };
+      return flying({
+        barrel: { move: [0, -4 * kick, 0] },
+        body: { move: [0, -2 * kick, 0], grow: [1 + 0.07 * kick, 1 - 0.1 * kick, 1] },
+        drum: { grow: 1 + 0.08 * kick },
+      });
     }
     case "reload": {
       // The drum is empty: it lifts a little and spins two times, while the stones come back.
       const part = Math.min(t / 1.1, 1);
-      return {
-        parts: addPoses(base(), spots(input.spots, null), {
-          drum: {
-            turn: [0, 0, ease(part) * 4 * Math.PI],
-            move: [0, 0, 2 * Math.sin(Math.PI * part)],
-          },
-        }),
-        flash: 0,
-      };
+      return flying({
+        drum: {
+          turn: [0, 0, ease(part) * 4 * Math.PI],
+          move: [0, 0, 2 * Math.sin(Math.PI * part)],
+        },
+      });
     }
     case "hit": {
       // A short squash, a wobble, and a blink that fades.
@@ -1678,13 +1649,10 @@ function motionPose(input: FigureInput): FigurePose {
         ],
         t,
       );
-      return {
-        parts: addPoses(base(), spots(input.spots, null), {
-          tank: { turn: [0, 0, wave(t, 9) * 0.55 * shake], move: [0, 0, 3 * shake] },
-          body: { turn: [0, 0, wave(t, 9, 0.5) * 0.08 * shake] },
-        }),
-        flash: 0,
-      };
+      return flying({
+        tank: { turn: [0, 0, wave(t, 9) * 0.55 * shake], move: [0, 0, 3 * shake] },
+        body: { turn: [0, 0, wave(t, 9, 0.5) * 0.08 * shake] },
+      });
     }
     case "death": {
       // The wing covers close, and Seven spins and gets small.
@@ -1698,9 +1666,7 @@ function motionPose(input: FigureInput): FigurePose {
         t,
       );
       return {
-        parts: addPoses(base(open), spots(input.spots, null), {
-          body: { turn: [0, 0, t * t * 9], grow: size },
-        }),
+        ...flying({ body: { turn: [0, 0, t * t * 9], grow: size } }, open),
         flash: 1 - ease(t / 0.25),
       };
     }
@@ -1716,18 +1682,15 @@ function motionPose(input: FigureInput): FigurePose {
         ],
         t,
       );
-      return {
-        parts: addPoses(
-          base(1, 0.22 * jump),
-          spots(input.spots, null),
-          {
-            body: { move: [0, 9 * jump, 0], grow: [1 - 0.1 * jump, 1 + 0.16 * jump, 1] },
-            head: { turn: [-0.25 * jump, 0, 0] },
-          },
-          bothSides("antenna-right", { turn: [-0.5 * jump, 0, 0] }),
-        ),
-        flash: 0,
-      };
+      return flying(
+        {
+          body: { move: [0, 9 * jump, 0], grow: [1 - 0.1 * jump, 1 + 0.16 * jump, 1] },
+          head: { turn: [-0.25 * jump, 0, 0] },
+          ...bothSides("antenna-right", { turn: [-0.5 * jump, 0, 0] }),
+        },
+        1,
+        0.22 * jump,
+      );
     }
     case "land": {
       // He lands on the platform: the wing covers close, his body squashes a little when he sits down, and settles.
@@ -1741,12 +1704,7 @@ function motionPose(input: FigureInput): FigurePose {
         ],
         t,
       );
-      return {
-        parts: addPoses(base(open), spots(input.spots, null), {
-          body: { grow: [1 + 0.14 * squash, 1 - 0.12 * squash, 1] },
-        }),
-        flash: 0,
-      };
+      return flying({ body: { grow: [1 + 0.14 * squash, 1 - 0.12 * squash, 1] } }, open);
     }
     case "flip":
       return somersault(base, spots(input.spots, null), t, FLIP_SECONDS, 0);
@@ -1778,15 +1736,10 @@ function motionPose(input: FigureInput): FigurePose {
         ],
         t,
       );
-      return {
-        parts: addPoses(base(1, flare), spots(input.spots, null), {
-          body: { turn: [0, roll, 0], grow: size },
-        }),
-        flash: 0,
-      };
+      return flying({ body: { turn: [0, roll, 0], grow: size } }, 1, flare);
     }
     default:
-      return { parts: addPoses(base(), spots(input.spots, null)), flash: 0 };
+      return flying({});
   }
 }
 
