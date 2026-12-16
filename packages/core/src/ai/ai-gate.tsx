@@ -2,6 +2,7 @@ import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
 import { DialogDescription, DialogHeader, DialogTitle } from "@pocket-apps/ui/components/dialog";
 import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
+import { AiChoice } from "./ai-choice.tsx";
 import { AiSetupNotice } from "./ai-setup-notice.tsx";
 import type { AskAi } from "./ask.ts";
 import type { AiProvider } from "./settings.ts";
@@ -28,7 +29,8 @@ export type AiGateProps = {
  * inside `DataFileProvider`. The title is always there. Before the AI is ready, the gate shows a
  * spinner with "Lädt die KI-Einstellungen …", the setup notice (no AI or no key in this browser),
  * or the error of the settings. Only when the AI is ready, it shows the description and the
- * content: the description tells the user what to do in the content.
+ * content: the description tells the user what to do in the content. Under the content, it shows
+ * `AiChoice`: the provider, the model and the button "KI einrichten".
  */
 export function AiGate({ ask, title, description, feature, children }: AiGateProps) {
   const { state, reload } = useAi(ask);
@@ -51,7 +53,12 @@ export function AiGate({ ask, title, description, feature, children }: AiGatePro
           </Alert>
         );
       case "ready":
-        return children({ ask: state.ask, provider: state.provider, model: state.model });
+        return (
+          <>
+            {children({ ask: state.ask, provider: state.provider, model: state.model })}
+            <AiChoice provider={state.provider} model={state.model} onClose={reload} />
+          </>
+        );
     }
   }
 

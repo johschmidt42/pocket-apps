@@ -54,6 +54,11 @@ describe("AiGate", () => {
     const dialog = screen.getByRole("dialog", { name: "Rezept mit KI lesen" });
     expect(dialog).toHaveAccessibleDescription("Füg den Text eines Rezepts ein.");
     expect(screen.getByText("Bereit: anthropic claude-test")).toBeInTheDocument();
+    // Under the content: the choice of the user and the way to change it.
+    expect(screen.getByText(/KI: Claude/)).toHaveTextContent(
+      "KI: Claude (Anthropic) · claude-test",
+    );
+    expect(screen.getByRole("button", { name: "KI einrichten" })).toBeInTheDocument();
   });
 
   it("shows only the title and a spinner while it loads, then the setup notice", async () => {

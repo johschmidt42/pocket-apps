@@ -107,9 +107,6 @@ export function LogbookView({ ask }: LogbookViewProps) {
           onAddResult={() => {
             setResultDraft({ workout: open, result: null });
           }}
-          onAddWithAi={() => {
-            setAiEntry({ focus: open });
-          }}
           onAskAi={() => {
             setChat({ open: true, workout: open });
           }}
@@ -244,6 +241,10 @@ export function LogbookView({ ask }: LogbookViewProps) {
 
       <ResultDialog
         draft={resultDraft}
+        onUseAi={(workout) => {
+          setResultDraft(null);
+          setAiEntry({ focus: workout });
+        }}
         onSave={(result) => {
           update((current) => upsertResult(current, result));
           setResultDraft(null);
