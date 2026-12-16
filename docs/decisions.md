@@ -3,6 +3,14 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-16: One chat about one thing for all apps (core)
+
+- **Context:** `trainingsbuch` had a chat "Frag die KI" about a workout. `rezepte` needs the same chat about a recipe. AGENTS.md says: when two apps need the same combination, move it to `packages/core`.
+- **Decision:** `AiChatDialog` and `AiChat` in `@pocket-apps/core/ai`. The app gives the instructions (the role of the AI), the context, the suggestions, the text of the notice and an optional page. The chat owns the rules of the answer, the answer schema (`aiChatAnswerSchema`), the conversation, the cost and the web page of Claude.
+- **Decision:** The chat in "Mit KI eintragen" of `trainingsbuch` stays in the app. It makes a draft of a result with photos, not only answers.
+- **Decision:** The read-only dialog of a saved chat in `trainingsbuch` is now `SavedChatDialog`, so that its name is not the same as `AiChatDialog` of core.
+- **Rejected:** A chat that the app saves. A question about a recipe or a workout is for now. The user writes what helps into the notes.
+
 ## 2026-12-16: Claude reads a web page for the AI chat (core, trainingsbuch)
 
 - **Context:** "Frag die KI" in `trainingsbuch` answers questions about one workout. For some questions, the official page of the workout helps, for example for the story of a hero or the official scaling. The browser cannot read the page (Content Security Policy, CORS).

@@ -3,7 +3,15 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { Label } from "@pocket-apps/ui/components/label";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { ArrowLeft, Clock, Pencil, RotateCcw, Trash2, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  Clock,
+  MessageCircleQuestion,
+  Pencil,
+  RotateCcw,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { CheckItem } from "./check-item.tsx";
 import { formatQuantity } from "./ingredients.ts";
 import { LabelPill } from "./label-pill.tsx";
@@ -17,6 +25,8 @@ export type RecipeDetailProps = {
   onBack: () => void;
   onEdit: () => void;
   onRemove: () => void;
+  /** Opens "Frag die KI" for this recipe. */
+  onAskAi: () => void;
   /** The notes change with each key. The store saves them. */
   onNotes: (notes: string) => void;
 };
@@ -31,6 +41,7 @@ export function RecipeDetail({
   onBack,
   onEdit,
   onRemove,
+  onAskAi,
   onNotes,
 }: RecipeDetailProps) {
   // The checks are only in this browser, not in the data file: they help while cooking.
@@ -103,6 +114,10 @@ export function RecipeDetail({
             ))}
           </ul>
         )}
+        <Button variant="outline" size="sm" className="self-start" onClick={onAskAi}>
+          <MessageCircleQuestion data-icon="inline-start" />
+          Frag die KI
+        </Button>
       </header>
 
       {/* The row is always there with the same height: a check must not move the page. */}

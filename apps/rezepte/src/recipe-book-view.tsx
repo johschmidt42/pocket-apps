@@ -6,6 +6,7 @@ import { newId } from "@pocket-apps/core/new-id";
 import { NewRecipe } from "./new-recipe.tsx";
 import { readOpenForm, type OpenForm } from "./open-form.ts";
 import { fromDraft, toDraft, type RecipeDraft } from "./recipe-draft.ts";
+import { RecipeChatDialog } from "./recipe-chat-dialog.tsx";
 import { RecipeDetail } from "./recipe-detail.tsx";
 import { RecipeEditor } from "./recipe-editor.tsx";
 import { RecipeList } from "./recipe-list.tsx";
@@ -38,6 +39,8 @@ export function RecipeBookView({ ask }: RecipeBookViewProps) {
   const { page, data: pageData, open, back, setData } = useSubPage();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<string[]>([]);
+  // The chat keeps its recipe after "close": then the dialog keeps its content while it fades out.
+  const [chat, setChat] = useState<{ open: boolean; recipe: Recipe } | null>(null);
 
   const knownLabels = allLabels(data.recipes);
   // A label of the filter that no recipe has any more (after a change) filters nothing.
@@ -125,6 +128,9 @@ export function RecipeBookView({ ask }: RecipeBookViewProps) {
           update((book) => removeRecipe(book, recipe.id));
           back();
         }}
+        onAskAi={() => {
+          setChat({ open: true, recipe });
+        }}
         onNotes={(notes) => {
           update((book) => setNotes(book, recipe.id, notes));
         }}
@@ -152,5 +158,17 @@ export function RecipeBookView({ ask }: RecipeBookViewProps) {
     );
   }
 
-  return <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4">{content()}</main>;
+  return (
+    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
+      {content()}
+      <RecipeChatDialog
+        open={chat?.open ?? false}
+        recipe={chat?.recipe ?? null}
+        ask={ask}
+        onClose={() => {
+          setChat((current) => current && { ...current, open: false });
+        }}
+      />
+    </main>
+  );
 }

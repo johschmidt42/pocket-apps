@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "./catalog.ts";
 import type { Result } from "./schema.ts";
-import {
-  chatContext,
-  chatInstructions,
-  firstMessage,
-  MAX_RESULTS,
-  starterQuestions,
-} from "./workout-chat.ts";
+import { chatContext, MAX_RESULTS, starterQuestions, WORKOUT_ROLE } from "./workout-chat.ts";
 import type { Workout } from "./workouts.ts";
 
 function builtIn(id: string): Workout {
@@ -31,30 +25,26 @@ function result(id: string, extra: Partial<Result> = {}): Result {
 }
 
 const METRIC = { units: "metric", loadsFor: "men" } as const;
-const PAGE = { url: "https://www.crossfit.com/benchmark/fran", site: "crossfit.com" };
 
-describe("chatInstructions", () => {
-  it("lets the AI read the page only when it can", () => {
-    expect(chatInstructions(true)).toContain("web_fetch");
-    expect(chatInstructions(false)).toContain("You cannot read web pages.");
-    expect(chatInstructions(false)).not.toContain("web_fetch");
+describe("WORKOUT_ROLE", () => {
+  it("is a coach who uses the results of the user", () => {
+    expect(WORKOUT_ROLE).toContain("CrossFit coach");
+    expect(WORKOUT_ROLE).toContain("use their results");
   });
 });
 
 describe("chatContext", () => {
-  it("gives the workout, the duration, the page and the results with loads", () => {
+  it("gives the workout, the duration and the results with loads", () => {
     const text = chatContext({
       workout: builtIn("fran"),
       results: [result("r1", { division: "scaled", loads: [{ exercise: "thruster", kg: 30 }] })],
       display: METRIC,
-      page: PAGE,
       today: "2026-12-16",
     });
     expect(text).toContain("Today is 2026-12-16.");
     expect(text).toContain("The user thinks in kg and does the loads for men.");
     expect(text).toContain("Exercises: Thruster, Pull-up");
     expect(text).toContain("Usual duration: ca. 5–10 min");
-    expect(text).toContain("Official page: https://www.crossfit.com/benchmark/fran");
     expect(text).toContain("Results of the user, newest first (1 in all):");
     expect(text).toContain("2026-11-01 · 5:00 · Scaled · Thruster 30\u00a0kg");
   });
@@ -65,14 +55,12 @@ describe("chatContext", () => {
       workout: builtIn("fran"),
       results: many,
       display: { units: "imperial", loadsFor: "women" },
-      page: null,
       today: "2026-12-16",
     });
     expect(text).toContain("The user thinks in lb and does the loads for women.");
     expect(text).toContain("Thruster, 65 lb");
     expect(text).toContain(`(${String(MAX_RESULTS + 2)} in all)`);
     expect(text.match(/2026-11-01 · 5:00/g)).toHaveLength(MAX_RESULTS);
-    expect(text).not.toContain("Official page");
   });
 
   it("keeps the lines of an own workout in kg and has its notes", () => {
@@ -90,7 +78,6 @@ describe("chatContext", () => {
       workout: own,
       results: [],
       display: { units: "imperial", loadsFor: "men" },
-      page: null,
       today: "2026-12-16",
     });
     expect(text).toContain("Workout: Montag (own workout of the user) · For Time");
@@ -98,12 +85,6 @@ describe("chatContext", () => {
     expect(text).toContain("Locker");
     expect(text).toContain("The user has no result for this workout yet.");
     expect(text).not.toContain("Usual duration");
-  });
-});
-
-describe("firstMessage", () => {
-  it("puts the question after the context", () => {
-    expect(firstMessage("Kontext", "Frage?")).toBe("Kontext\n\nQuestion of the user: Frage?");
   });
 });
 
