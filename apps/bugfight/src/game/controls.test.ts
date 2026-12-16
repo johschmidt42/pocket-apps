@@ -387,6 +387,23 @@ describe("with a gamepad", () => {
     }
   });
 
+  it("does not fire for an A that is still held from the menu, only after a new press", () => {
+    const { controls, pad } = setupPad();
+    pad.press("a");
+    controls.lock();
+    expect(controls.read(0, 0).fire).toBe(false);
+    pad.release("a");
+    expect(controls.read(0, 0).fire).toBe(false);
+    pad.press("a");
+    expect(controls.read(0, 0).fire).toBe(true);
+  });
+
+  it("makes the gamepad the device when the player used it in a menu", () => {
+    const { controls } = setupPad();
+    controls.padUsed();
+    expect(controls.device()).toBe("gamepad");
+  });
+
   it("pauses with Start, but not for a Start that is still held from the menu", () => {
     const { controls, onPause, pad } = setupPad();
     pad.press("start");
@@ -401,12 +418,12 @@ describe("with a gamepad", () => {
   it("knows the device that the player used last, and shakes only a gamepad in use", async () => {
     const { controls, element, pad, user } = setupPad();
     expect(controls.device()).toBe("mouse");
-    controls.rumble(1, 100);
+    controls.rumble({ strength: 1, milliseconds: 100 });
     expect(pad.shakes).toEqual([]);
     pad.stick(0.9, 0);
     controls.read(0, 0);
     expect(controls.device()).toBe("gamepad");
-    controls.rumble(0.5, 140);
+    controls.rumble({ strength: 0.5, milliseconds: 140 });
     expect(pad.shakes).toHaveLength(1);
     pad.stick(0, 0);
     controls.read(0, 0);

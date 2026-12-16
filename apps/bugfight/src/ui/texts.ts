@@ -2436,7 +2436,7 @@ const ENGLISH = {
     "Mouse: fly · Left click: fire · Right click or F: special · Wheel or E: switch weapon · Esc: pause",
   /** The line of the controls when the player uses a gamepad (an Xbox controller). */
   padControls:
-    "Left stick: fly · RT or A: fire · LT or X: special · RB or Y: switch weapon · Start: pause · B: back",
+    "Left stick: fly · RT or A: fire · LT or X: special · RB, LB or Y: switch weapon · Start: pause · B: back",
   pause: "Paused",
   resume: "Resume",
   mainMenu: "Main menu",
@@ -5446,7 +5446,7 @@ const GERMAN: Texts = {
   controls:
     "Maus: fliegen · Links: Waffe · Rechts oder F: Spezial · Rad oder E: Waffe wechseln · Esc: Pause",
   padControls:
-    "Linker Stick: fliegen · RT oder A: Waffe · LT oder X: Spezial · RB oder Y: Waffe wechseln · Start: Pause · B: zurück",
+    "Linker Stick: fliegen · RT oder A: Waffe · LT oder X: Spezial · RB, LB oder Y: Waffe wechseln · Start: Pause · B: zurück",
   pause: "Pause",
   resume: "Weiter",
   mainMenu: "Hauptmenü",

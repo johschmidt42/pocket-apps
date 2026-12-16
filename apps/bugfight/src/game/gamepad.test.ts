@@ -5,12 +5,10 @@ import {
   IDLE_PAD,
   inUse,
   menuDirection,
-  nextBox,
   pressedSince,
   readPad,
   shake,
   stickOf,
-  type Box,
   type PadState,
 } from "./gamepad.ts";
 
@@ -62,19 +60,19 @@ describe("the gamepad", () => {
 
   it("shakes a gamepad that can, and asks nothing of a missing one", async () => {
     fake = connectFakePad();
-    shake(null, 1, 100);
-    shake(firstPad(), 0.5, 140);
+    shake(null, { strength: 1, milliseconds: 100 });
+    shake(firstPad(), { strength: 0.5, milliseconds: 140 });
     expect(fake.shakes).toEqual([{ duration: 140, strongMagnitude: 0.5, weakMagnitude: 0.3 }]);
     // A gamepad with no motor: the browser says no.
     const quiet = { connected: true, vibrationActuator: undefined };
     expect(() => {
-      shake(quiet as unknown as Gamepad, 1, 100);
+      shake(quiet as unknown as Gamepad, { strength: 1, milliseconds: 100 });
     }).not.toThrow();
     const refusing = {
       connected: true,
       vibrationActuator: { playEffect: () => Promise.reject(new Error("No motor.")) },
     };
-    shake(refusing as unknown as Gamepad, 1, 100);
+    shake(refusing as unknown as Gamepad, { strength: 1, milliseconds: 100 });
     await Promise.resolve();
   });
 });
@@ -104,28 +102,5 @@ describe("a direction in a menu", () => {
     expect(menuDirection(padWith(new Set(), -0.9, 0.2))).toBe("left");
     expect(menuDirection(padWith(new Set(), 0.2, 0.9))).toBe("up");
     expect(menuDirection(padWith(new Set(), 0.2, -0.9))).toBe("down");
-  });
-});
-
-describe("the next box in a direction", () => {
-  const box = (left: number, top: number): Box => ({ left, top, width: 100, height: 40 });
-  // Three buttons in a row, and one under the middle button.
-  const from = box(200, 0);
-  const boxes = [box(0, 0), box(400, 0), box(200, 100), box(600, 0)];
-
-  it("is the near one straight in the direction", () => {
-    expect(nextBox(from, boxes, "right")).toBe(1);
-    expect(nextBox(from, boxes, "left")).toBe(0);
-    expect(nextBox(from, boxes, "down")).toBe(2);
-  });
-
-  it("is -1 when there is none in the direction", () => {
-    expect(nextBox(from, boxes, "up")).toBe(-1);
-  });
-
-  it("is a box straight in the direction before a nearer box at the side", () => {
-    const straight = box(200, 300);
-    const aside = box(450, 150);
-    expect(nextBox(from, [aside, straight], "down")).toBe(1);
   });
 });

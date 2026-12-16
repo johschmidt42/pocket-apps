@@ -150,6 +150,7 @@ import {
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
 import { createControls, type Device, type PointerMode } from "./controls.ts";
+import type { Rumble } from "./gamepad.ts";
 import { nextScreen, type FlowEvent, type Screen } from "./flow.ts";
 import {
   chooseFigure,
@@ -357,6 +358,8 @@ export type Game = {
   /** The player does not want to play the won level again: the question goes away. */
   cancelReplay: () => void;
   resume: () => void;
+  /** The player used the gamepad in a menu: the hints and the line of the controls name its buttons. */
+  gamepadUsed: () => void;
   /** Ends the game and shows the title. */
   quit: () => void;
   /**
@@ -511,7 +514,7 @@ const HIT_STOP_SECONDS = { hit: 0.08, died: 0.16 };
 const RUMBLE = {
   hit: { strength: 0.45, milliseconds: 140 },
   died: { strength: 0.9, milliseconds: 420 },
-};
+} satisfies Record<string, Rumble>;
 /**
  * After the last enemy, the game runs in slow motion: for `holdSeconds` of real time with `factor`,
  * then it returns to the normal speed in `returnSeconds`.
@@ -1016,7 +1019,9 @@ export function createGame(
   /** Tells the user interface when a display has a new value. */
   const publishHud = () => {
     // The displays are a few numbers. The text of the two objects says if one of them changed.
-    if (JSON.stringify(readHud()) !== JSON.stringify(info.hud)) publish();
+    // The device changes the hints of the lessons too.
+    if (controls.device() !== info.device || JSON.stringify(readHud()) !== JSON.stringify(info.hud))
+      publish();
   };
   /** A change in the gallery. Only on the screen of the figures. */
   const changeGallery = (next: Gallery) => {
@@ -1288,12 +1293,12 @@ export function createGame(
         if (event.type === "player-hit" || event.type === "player-died") hurt = true;
         if (event.type === "player-hit") {
           loop.hitStop(HIT_STOP_SECONDS.hit);
-          controls.rumble(RUMBLE.hit.strength, RUMBLE.hit.milliseconds);
+          controls.rumble(RUMBLE.hit);
         }
         if (event.type === "player-died") {
-          controls.rumble(RUMBLE.died.strength, RUMBLE.died.milliseconds);
+          loop.hitStop(HIT_STOP_SECONDS.died);
+          controls.rumble(RUMBLE.died);
         }
-        if (event.type === "player-died") loop.hitStop(HIT_STOP_SECONDS.died);
         for (const kind of SPECIAL_WEAPONS) {
           // The burst of a special weapon can hold the game too.
           const hitStopSeconds = SPECIAL_HIT_STOP_SECONDS[kind];
@@ -1577,6 +1582,11 @@ export function createGame(
     },
     resume() {
       if (change("resume")) controls.lock();
+    },
+    gamepadUsed() {
+      if (controls.device() === "gamepad") return;
+      controls.padUsed();
+      publish();
     },
     quit() {
       if (nextScreen(screen, "quit") === screen) return;

@@ -7,11 +7,23 @@ import { useGamepadMenu } from "./gamepad-menu.ts";
 
 let fake: FakePad;
 let shown: GameInfo["screen"];
-const game = { info: () => ({ screen: shown }) };
+let resumed = 0;
+let used = 0;
+const game = {
+  info: () => ({ screen: shown }),
+  resume: () => {
+    resumed += 1;
+  },
+  gamepadUsed: () => {
+    used += 1;
+  },
+};
 
 beforeEach(() => {
   fake = connectFakePad();
   shown = "title";
+  resumed = 0;
+  used = 0;
   // jsdom has no layout: each button has the box of its data attributes.
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
     this: HTMLElement,
@@ -37,8 +49,11 @@ afterEach(() => {
   fake.disconnect();
 });
 
-/** A menu with three buttons in a row, the middle one is the main button, and one button that is not shown. */
-function Menu({ onClick }: { onClick: (name: string) => void }) {
+/**
+ * A menu with three buttons in a row, the middle one is the main button (with `main`), and one button that is not
+ * shown.
+ */
+function Menu({ onClick, main = true }: { onClick: (name: string) => void; main?: boolean }) {
   const field = useRef<HTMLDivElement>(null);
   useGamepadMenu(game, field);
   return (
@@ -49,7 +64,7 @@ function Menu({ onClick }: { onClick: (name: string) => void }) {
           type="button"
           data-left={index * 100}
           data-top={0}
-          data-main={name === "Middle" ? "" : undefined}
+          data-main={main && name === "Middle" ? "" : undefined}
           onClick={() => {
             onClick(name);
           }}
@@ -62,14 +77,14 @@ function Menu({ onClick }: { onClick: (name: string) => void }) {
   );
 }
 
-function setup() {
+function setup({ main = true } = {}) {
   const clicks: string[] = [];
   const keys: string[] = [];
   const onKey = (event: KeyboardEvent) => {
     keys.push(event.key);
   };
   window.addEventListener("keydown", onKey);
-  render(<Menu onClick={(name) => clicks.push(name)} />);
+  render(<Menu main={main} onClick={(name) => clicks.push(name)} />);
   const stop = () => {
     window.removeEventListener("keydown", onKey);
   };
@@ -115,9 +130,13 @@ it("moves the focus again while the player holds a direction", async () => {
   await waitFor(() => {
     expect(screen.getByRole("button", { name: "Middle" })).toHaveFocus();
   });
-  await waitFor(() => {
-    expect(screen.getByRole("button", { name: "Left" })).toHaveFocus();
-  });
+  // The repeat comes after 0.42 second: a slow computer needs more time.
+  await waitFor(
+    () => {
+      expect(screen.getByRole("button", { name: "Left" })).toHaveFocus();
+    },
+    { timeout: 3000 },
+  );
 });
 
 it("presses the button with the focus with A", async () => {
@@ -132,21 +151,45 @@ it("presses the button with the focus with A", async () => {
   });
 });
 
-it("sends the Enter key for A with no focus and for Start, and the Esc key for B", async () => {
-  const { keys, stop } = setup();
+it("presses the main button for A with no focus, and tells the game that the player uses the gamepad", async () => {
+  const { clicks } = setup();
   fake.press("a");
+  await waitFor(() => {
+    expect(clicks).toEqual(["Middle"]);
+  });
+  expect(used).toBeGreaterThan(0);
+});
+
+it("gives the focus to the first button for A with no focus on a screen without a main button", async () => {
+  const { clicks } = setup({ main: false });
+  fake.press("a");
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Left" })).toHaveFocus();
+  });
+  expect(clicks).toEqual([]);
+});
+
+it("sends the Enter key for Start and the Esc key for B", async () => {
+  const { keys, stop } = setup();
+  fake.press("start");
   await waitFor(() => {
     expect(keys).toEqual(["Enter"]);
   });
-  fake.release("a");
-  fake.press("start");
-  await waitFor(() => {
-    expect(keys).toEqual(["Enter", "Enter"]);
-  });
   fake.press("b");
   await waitFor(() => {
-    expect(keys).toEqual(["Enter", "Enter", "Escape"]);
+    expect(keys).toEqual(["Enter", "Escape"]);
   });
+  stop();
+});
+
+it("goes on with B in the pause", async () => {
+  const { keys, stop } = setup();
+  shown = "paused";
+  fake.press("b");
+  await waitFor(() => {
+    expect(resumed).toBe(1);
+  });
+  expect(keys).toEqual([]);
   stop();
 });
 

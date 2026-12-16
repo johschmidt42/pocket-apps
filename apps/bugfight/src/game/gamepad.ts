@@ -14,7 +14,6 @@ export const PAD = {
   rb: 5,
   lt: 6,
   rt: 7,
-  view: 8,
   start: 9,
   up: 12,
   down: 13,
@@ -23,10 +22,10 @@ export const PAD = {
 } as const;
 
 /** The name of a button of the standard mapping. */
-export type PadButton = keyof typeof PAD;
+export type PadButtonName = keyof typeof PAD;
 
 /** What the gamepad gives in one moment: the left stick (x to the right, y up, each -1 to 1) and the held buttons. */
-export type PadState = { stickX: number; stickY: number; held: ReadonlySet<PadButton> };
+export type PadState = { stickX: number; stickY: number; held: ReadonlySet<PadButtonName> };
 
 /** A gamepad with no stick and no button. */
 export const IDLE_PAD: PadState = { stickX: 0, stickY: 0, held: new Set() };
@@ -35,8 +34,15 @@ export const IDLE_PAD: PadState = { stickX: 0, stickY: 0, held: new Set() };
 const DEAD_ZONE = 0.22;
 /** A trigger (LT, RT) counts as held from this part of its way. */
 const TRIGGER_PRESS = 0.35;
+/** In a menu, the stick gives a direction only from this part of its way: a stick near its middle moves no focus. */
+const MENU_STICK = 0.5;
+/** The small motor of a gamepad shakes with this part of the strength of the big motor. */
+const WEAK_MOTOR_SHARE = 0.6;
 
-const NAMES = Object.keys(PAD).filter((name): name is PadButton => name in PAD);
+/** A shake of the gamepad: `strength` from 0 to 1. */
+export type Rumble = { strength: number; milliseconds: number };
+
+const NAMES = Object.keys(PAD).filter((name): name is PadButtonName => name in PAD);
 
 /** The first gamepad that the browser shows to the page, or null. */
 export function firstPad(): Gamepad | null {
@@ -50,7 +56,7 @@ export function firstPad(): Gamepad | null {
 /** The state of a gamepad now. A missing gamepad is idle. */
 export function readPad(pad: Gamepad | null): PadState {
   if (pad === null) return IDLE_PAD;
-  const held = new Set<PadButton>();
+  const held = new Set<PadButtonName>();
   for (const name of NAMES) {
     const button = pad.buttons[PAD[name]];
     if (button === undefined) continue;
@@ -73,8 +79,8 @@ export function stickOf(x: number, y: number): { x: number; y: number } {
   return { x: (x / length) * strength, y: (y / length) * strength };
 }
 
-/** Lets the gamepad shake for a moment, if it can: `strength` from 0 to 1. */
-export function shake(pad: Gamepad | null, strength: number, milliseconds: number): void {
+/** Lets the gamepad shake for a moment, if it can. */
+export function shake(pad: Gamepad | null, { strength, milliseconds }: Rumble): void {
   if (pad === null) return;
   try {
     // A gamepad with no motor says no, or (in Chrome) has no actuator at all: that is no error of the game.
@@ -82,7 +88,7 @@ export function shake(pad: Gamepad | null, strength: number, milliseconds: numbe
       .playEffect("dual-rumble", {
         duration: milliseconds,
         strongMagnitude: strength,
-        weakMagnitude: strength * 0.6,
+        weakMagnitude: strength * WEAK_MOTOR_SHARE,
       })
       .catch(() => undefined);
   } catch {
@@ -91,7 +97,7 @@ export function shake(pad: Gamepad | null, strength: number, milliseconds: numbe
 }
 
 /** The buttons that are held now and were not held before: one press each. */
-export function pressedSince(now: PadState, before: PadState): Set<PadButton> {
+export function pressedSince(now: PadState, before: PadState): Set<PadButtonName> {
   return new Set([...now.held].filter((name) => !before.held.has(name)));
 }
 
@@ -109,42 +115,7 @@ export function menuDirection(state: PadState): Direction | null {
     if (state.held.has(name)) return name;
   }
   const { stickX, stickY } = state;
-  if (Math.hypot(stickX, stickY) < 0.5) return null;
+  if (Math.hypot(stickX, stickY) < MENU_STICK) return null;
   if (Math.abs(stickX) > Math.abs(stickY)) return stickX > 0 ? "right" : "left";
   return stickY > 0 ? "up" : "down";
-}
-
-/** A box on the screen, in pixels (y down). */
-export type Box = { left: number; top: number; width: number; height: number };
-
-/**
- * The box that is next from `from` in the direction: the near ones first, and a box straight in the direction before a
- * box at the side. -1 if there is none in that direction.
- */
-export function nextBox(from: Box, boxes: Box[], direction: Direction): number {
-  const middle = (box: Box) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
-  const start = middle(from);
-  const along = {
-    up: { x: 0, y: -1 },
-    down: { x: 0, y: 1 },
-    left: { x: -1, y: 0 },
-    right: { x: 1, y: 0 },
-  }[direction];
-  let best = -1;
-  let bestScore = Infinity;
-  boxes.forEach((box, index) => {
-    const at = middle(box);
-    const dx = at.x - start.x;
-    const dy = at.y - start.y;
-    const forward = dx * along.x + dy * along.y;
-    // Only boxes in the direction, not the box itself.
-    if (forward <= 1) return;
-    const side = Math.abs(dx * along.y - dy * along.x);
-    const score = forward + side * 2;
-    if (score < bestScore) {
-      bestScore = score;
-      best = index;
-    }
-  });
-  return best;
 }

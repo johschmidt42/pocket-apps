@@ -7,7 +7,8 @@ import {
   pressedSince,
   readPad,
   shake,
-  type PadButton,
+  type PadButtonName,
+  type Rumble,
 } from "./gamepad.ts";
 
 /** "locked": the browser keeps the pointer. "free": the pointer is visible to the system, and Seven goes to it. */
@@ -26,8 +27,10 @@ export type Controls = {
   release: () => void;
   pointer: () => PointerMode;
   device: () => Device;
-  /** Lets the gamepad shake for a moment, if it can: `strength` from 0 to 1. */
-  rumble: (strength: number, milliseconds: number) => void;
+  /** The player used the gamepad in a menu: the device is the gamepad now. */
+  padUsed: () => void;
+  /** Lets the gamepad shake for a moment, if it is in use and can. */
+  rumble: (rumble: Rumble) => void;
   dispose: () => void;
 };
 
@@ -51,9 +54,9 @@ const KEYS_DOWN = ["ArrowDown", "KeyS"];
 const KEYS_OF_THE_GAME = [...KEYS_LEFT, ...KEYS_RIGHT, ...KEYS_UP, ...KEYS_DOWN, "Space"];
 
 /** The buttons of a gamepad for each action. A or RT fires as long as it is held; the others act once per press. */
-const PAD_FIRE: PadButton[] = ["a", "rt"];
-const PAD_SPECIAL: PadButton[] = ["x", "lt"];
-const PAD_NEXT: PadButton[] = ["rb", "lb", "y"];
+const PAD_FIRE: PadButtonName[] = ["a", "rt"];
+const PAD_SPECIAL: PadButtonName[] = ["x", "lt"];
+const PAD_NEXT: PadButtonName[] = ["rb", "lb", "y"];
 
 /**
  * Listens on `element` (the picture of the field) and on the window.
@@ -62,6 +65,8 @@ const PAD_NEXT: PadButton[] = ["rb", "lb", "y"];
 export function createControls(element: HTMLElement, onPause: () => void): Controls {
   /** The gamepad in the last tick: a press is a button that is held now and was not then. */
   let pad = IDLE_PAD;
+  /** True while A or RT is still held from the menu: it fires only after a new press. */
+  let fireHeldOver = false;
   let device: Device = "mouse";
   /** The mouse moves since the last tick, in field units. Only with a locked pointer. */
   let pendingX = 0;
@@ -211,7 +216,9 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
       if (pressed.has("start")) onPause();
       if (PAD_NEXT.some((name) => pressed.has(name))) chosen ??= "next";
       if (PAD_SPECIAL.some((name) => pressed.has(name))) special = true;
-      const padFire = PAD_FIRE.some((name) => pad.held.has(name));
+      const padFireHeld = PAD_FIRE.some((name) => pad.held.has(name));
+      if (!padFireHeld) fireHeldOver = false;
+      const padFire = padFireHeld && !fireHeldOver;
       const weapon = chosen;
       chosen = null;
       const fired = special;
@@ -229,8 +236,9 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
       // A press in the menus does not fire in the game, and it does not change the weapon.
       special = false;
       chosen = null;
-      // A button that is still held from the menu (Start, A) is no new press in the game.
+      // A button that is still held from the menu (Start, A) is no new press in the game, and A does not fire.
       pad = readPad(firstPad());
+      fireHeldOver = PAD_FIRE.some((name) => pad.held.has(name));
       void requestLock().then((success) => {
         if (success || !wantLock) return;
         // Until the lock works, the player has a free pointer, and Seven goes to it.
@@ -250,8 +258,11 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
     },
     pointer: () => (locked() ? "locked" : "free"),
     device: () => device,
-    rumble(strength, milliseconds) {
-      if (device === "gamepad") shake(firstPad(), strength, milliseconds);
+    padUsed() {
+      device = "gamepad";
+    },
+    rumble(rumble) {
+      if (device === "gamepad") shake(firstPad(), rumble);
     },
     dispose() {
       wantLock = false;

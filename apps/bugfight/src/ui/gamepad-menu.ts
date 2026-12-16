@@ -1,14 +1,14 @@
 import { useEffect, type RefObject } from "react";
-import type { GameInfo } from "../game/game.ts";
+import type { Game, GameInfo } from "../game/game.ts";
 import {
   firstPad,
-  IDLE_PAD,
+  inUse,
   menuDirection,
-  nextBox,
   pressedSince,
   readPad,
   type Direction,
 } from "../game/gamepad.ts";
+import { nextBox } from "./next-box.ts";
 
 /** The things of a menu that a gamepad can choose. */
 const CHOOSABLE = "button:not([disabled]), [role='button'], a[href], select, input";
@@ -17,20 +17,25 @@ const CHOOSABLE = "button:not([disabled]), [role='button'], a[href], select, inp
 const FIRST_REPEAT_MILLISECONDS = 420;
 const REPEAT_MILLISECONDS = 150;
 
+/** The parts of the game that the menu of the gamepad needs. */
+export type MenuGame = { info: () => Pick<GameInfo, "screen"> } & Pick<
+  Game,
+  "resume" | "gamepadUsed"
+>;
+
 /**
  * Lets the player use the menus with a gamepad. The cross or the left stick moves the focus to the next button in its
- * direction. A presses the button with the focus; with no focus, it does what the Enter key does (the main button of
- * the screen). Start does the same as the Enter key, and B the same as the Esc key (one step back). In a running game,
- * the controls take the gamepad (`controls.ts`), and this does nothing.
+ * direction. A presses the button with the focus; with no focus, it presses the main button of the screen, or else
+ * gives the focus to the first button. Start does the same as the Enter key. B does the same as the Esc key (one step
+ * back), and in the pause it goes on. In a running game, the controls take the gamepad (`controls.ts`), and this does
+ * nothing.
  */
-export function useGamepadMenu(
-  game: { info: () => Pick<GameInfo, "screen"> } | null,
-  field: RefObject<HTMLElement | null>,
-): void {
+export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     if (game === null) return;
     let frame = 0;
-    let before = IDLE_PAD;
+    // A button that is held when the menu starts is no press.
+    let before = readPad(firstPad());
     let held: Direction | null = null;
     let repeatAt = 0;
     let wasPlaying = false;
@@ -48,9 +53,13 @@ export function useGamepadMenu(
         held = null;
         return;
       }
+      if (inUse(pad)) game.gamepadUsed();
       if (pressed.has("a")) pressFocused(root);
       if (pressed.has("start")) sendKey("Enter");
-      if (pressed.has("b")) sendKey("Escape");
+      if (pressed.has("b")) {
+        if (game.info().screen === "paused") game.resume();
+        else sendKey("Escape");
+      }
       const direction = menuDirection(pad);
       if (direction !== held) {
         held = direction;
@@ -89,10 +98,17 @@ function focusedIn(root: HTMLElement): HTMLElement | null {
     : null;
 }
 
+/** Presses the thing with the focus. With no focus, presses the main button, or gives the focus to the first thing. */
 function pressFocused(root: HTMLElement): void {
   const focused = focusedIn(root);
-  if (focused === null) sendKey("Enter");
-  else focused.click();
+  if (focused !== null) {
+    focused.click();
+    return;
+  }
+  const all = choosables(root);
+  const main = all.find((element) => element.dataset.main !== undefined);
+  if (main === undefined) all[0]?.focus({ focusVisible: true });
+  else main.click();
 }
 
 /**
