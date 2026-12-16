@@ -1,4 +1,5 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
+import type { SevenLook } from "../content/seven-looks.ts";
 import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
@@ -59,6 +60,8 @@ export function Overlay({
   onFlow,
   frameLimit,
   onFrameLimit,
+  sevenLook,
+  onSevenLook,
   onToggleMute,
 }: {
   game: Game;
@@ -81,6 +84,9 @@ export function Overlay({
   /** The limit of the frame rate, from the save game, and its change. */
   frameLimit: FrameLimit;
   onFrameLimit: (limit: FrameLimit) => void;
+  /** The look of Seven, from the save game, and its change. */
+  sevenLook: SevenLook;
+  onSevenLook: (look: SevenLook) => void;
   /** The key M turns the sound off and on again. */
   onToggleMute: () => void;
 }) {
@@ -227,6 +233,8 @@ export function Overlay({
           onResetCampaign={game.resetCampaign}
           frameLimit={frameLimit}
           onFrameLimit={onFrameLimit}
+          sevenLook={sevenLook}
+          onSevenLook={onSevenLook}
         />
       )}
       {info.screen === "figures" && (

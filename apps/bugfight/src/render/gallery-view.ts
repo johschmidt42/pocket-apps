@@ -1,5 +1,5 @@
 import { Box3, Group, Vector3 } from "three";
-import type { WeaponName } from "../content/weapons.ts";
+import { DEFAULT_PRIMARY, type WeaponName } from "../content/weapons.ts";
 import type { Figure } from "../models/model.ts";
 import { FIELD } from "../sim/field.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
@@ -34,13 +34,12 @@ const FILL = 560;
 const REST_SECONDS = 0.7;
 
 /**
- * Seven shows the weapon of his motion: the tank for the gas, the drum for a shot and the reload, else his first
- * weapon, the burning glass.
+ * Seven shows the weapon of his motion: the tank for the gas, else the weapon of a new game, the drum of the
+ * "Kernspucker". The burning glass is not his weapon at the start (the user, 2026-12-15).
  */
 function galleryWeapon(motion: string): WeaponName {
   if (motion === "spray" || motion === "empty") return "spray";
-  if (motion === "shoot" || motion === "reload") return "seeds";
-  return "lens";
+  return DEFAULT_PRIMARY;
 }
 
 /**

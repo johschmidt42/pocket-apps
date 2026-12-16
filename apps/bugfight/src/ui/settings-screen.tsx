@@ -12,6 +12,7 @@ import { useUiSound } from "./ui-sound.ts";
 import type { CampaignFlow, SoundVolume } from "../schema.ts";
 import { CAMPAIGN_FLOWS } from "../content/campaign.ts";
 import { FRAME_LIMITS, type FrameLimit } from "../content/frame-limits.ts";
+import { SEVEN_LOOKS, type SevenLook } from "../content/seven-looks.ts";
 
 /** The save game as the settings show it. */
 export type SaveGame = {
@@ -54,6 +55,8 @@ export function SettingsScreen({
   onResetCampaign,
   frameLimit,
   onFrameLimit,
+  sevenLook,
+  onSevenLook,
 }: {
   language: Language;
   onLanguage: (language: Language) => void;
@@ -78,6 +81,9 @@ export function SettingsScreen({
   /** The limit of the frame rate: the rate of the screen, or 60 to save the battery. */
   frameLimit: FrameLimit;
   onFrameLimit: (limit: FrameLimit) => void;
+  /** The look of Seven: his new look after his design sheet, or his classic look. */
+  sevenLook: SevenLook;
+  onSevenLook: (look: SevenLook) => void;
 }) {
   const play = useUiSound();
   const texts = useTexts();
@@ -91,6 +97,14 @@ export function SettingsScreen({
         columns={2}
         value={flow}
         onChange={onFlow}
+      />
+      <MenuChoice
+        label={texts.sevenLook}
+        choices={SEVEN_LOOKS}
+        names={texts.sevenLookNames}
+        columns={2}
+        value={sevenLook}
+        onChange={onSevenLook}
       />
       {/* The sound and the frame rate: two short choices side by side, so that the panel stays low. */}
       <div className="grid grid-cols-2 gap-[1.2cqw]">

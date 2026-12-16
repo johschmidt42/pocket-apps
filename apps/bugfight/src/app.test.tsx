@@ -22,6 +22,7 @@ function fakeFactory(supported = true) {
       setScene: vi.fn<View["setScene"]>(),
       passTo: vi.fn<View["passTo"]>(),
       setSevenColor: vi.fn<View["setSevenColor"]>(),
+      setSevenLook: vi.fn<View["setSevenLook"]>(),
       hideFigures: vi.fn<View["hideFigures"]>(),
       dispose: vi.fn<View["dispose"]>(),
     } satisfies View;
@@ -360,6 +361,15 @@ describe("bugfight", () => {
     expect(within(limit).getByRole("radio", { name: "60" })).toBeChecked();
     await user.click(within(limit).getByRole("radio", { name: "Maximum" }));
     expect(within(limit).getByRole("radio", { name: "Maximum" })).toBeChecked();
+  });
+
+  it("sets the look of Seven in the settings: new first, then classic", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    const look = screen.getByRole("radiogroup", { name: "Seven's look" });
+    expect(within(look).getByRole("radio", { name: "New" })).toBeChecked();
+    await user.click(within(look).getByRole("radio", { name: "Classic" }));
+    expect(within(look).getByRole("radio", { name: "Classic" })).toBeChecked();
   });
 
   it("opens the overview of all upgrades from the settings, and goes back", async () => {

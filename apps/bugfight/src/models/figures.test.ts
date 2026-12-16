@@ -74,8 +74,9 @@ test("Seven hides the spots that he lost, the spot in the middle last", () => {
   expect(hidden(7)).toEqual([]);
   expect(hidden(6)).toEqual(["spot-right-3"]);
   expect(hidden(1)).toHaveLength(6);
-  expect(hidden(1)).not.toContain("spot-center");
-  expect(hidden(0)).toContain("spot-center");
+  expect(hidden(1)).not.toContain("spot-center-right");
+  // The spot in the middle has two halves, one on each wing cover. They go together.
+  expect(hidden(0)).toEqual(expect.arrayContaining(["spot-center-right", "spot-center-left"]));
 });
 
 test("Seven carries his weapon between the open wing covers, and under the closed ones", () => {
@@ -111,7 +112,7 @@ test("Seven's last spots beat as a heart when he has few left", () => {
   const seven = FIGURES.find((figure) => figure.name === "seven")!;
   // At this time, the first beat is at its peak.
   const center = (spots: number) =>
-    sizeOf(seven.pose({ ...INPUT, spots, time: 0.07 / 1.25 }).parts["spot-center"]?.grow);
+    sizeOf(seven.pose({ ...INPUT, spots, time: 0.07 / 1.25 }).parts["spot-center-right"]?.grow);
   expect(center(3)).toBeUndefined();
   expect(center(2)).toBeGreaterThan(1.4);
   expect(center(1)).toBeGreaterThan(1.4);

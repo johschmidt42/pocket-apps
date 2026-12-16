@@ -474,6 +474,9 @@ describe("the picture of the game", () => {
       const state = createState();
       show(view, state, 0.1);
       const body = seven(scene);
+      const back = () => new Vector3(0, 0, 1).applyQuaternion(body.quaternion).z;
+      // In flight, his head is a little higher than his feet.
+      const before = back();
       show(view, state, 0.05, [{ type: "seven-trick", trick }]);
       // In the trick, he turns far, and he is higher: larger. In the flip, his back turns away from the camera. (In
       // the twist, the turn around his long axis brings his back up again at half way.)
@@ -483,7 +486,7 @@ describe("the picture of the game", () => {
       for (let index = 0; index < 20; index++) {
         show(view, state, 0.05);
         farthest = Math.max(farthest, 2 * Math.acos(Math.min(Math.abs(body.quaternion.w), 1)));
-        lowest = Math.min(lowest, new Vector3(0, 0, 1).applyQuaternion(body.quaternion).z);
+        lowest = Math.min(lowest, back());
         largest = Math.max(largest, body.scale.x);
       }
       expect(farthest).toBeGreaterThan(2.5);
@@ -491,7 +494,7 @@ describe("the picture of the game", () => {
       expect(largest).toBeGreaterThan(1.2);
       // After it, he flies on as before.
       for (let index = 0; index < 10; index++) show(view, state, 0.1);
-      expect(new Vector3(0, 0, 1).applyQuaternion(body.quaternion).z).toBeCloseTo(1, 3);
+      expect(back()).toBeCloseTo(before, 2);
       view.dispose();
     },
   );
@@ -713,6 +716,7 @@ describe("the picture of the game", () => {
       hover: null,
       helper: "spider",
       seven: "black-yellow",
+      look: "new",
       cap: false,
     };
     view.update(state, { ...moment, workbench });
@@ -1328,11 +1332,9 @@ describe("the picture of the game", () => {
     const place = figure.getWorldPosition(new Vector3());
     expect(place.x).toBeCloseTo(120, 0);
     expect(place.y).toBeCloseTo(-80, 0);
-    expect(figure.getObjectByName("spot-center")!.scale.x).toBe(1);
-    // Seven starts with the drum of the "Kernspucker" on his back, the default primary weapon. A feed tube joins the
-    // drum to the barrel.
+    expect(figure.getObjectByName("spot-center-right")!.scale.x).toBe(1);
+    // Seven starts with the drum of the "Kernspucker" on his back, the default primary weapon.
     expect(figure.getObjectByName("drum")!.scale.x).toBe(1);
-    expect(figure.getObjectByName("feed")!.scale.x).toBe(1);
     expect(figure.getObjectByName("lens")!.scale.x).toBe(0);
     expect(figure.getObjectByName("tank")!.scale.x).toBe(0);
     // A part with no size is not drawn at all: it costs no time in software WebGL.
@@ -1349,7 +1351,6 @@ describe("the picture of the game", () => {
     expect(figure.getObjectByName("lens")!.visible).toBe(true);
     expect(figure.getObjectByName("drum")!.visible).toBe(false);
     expect(figure.getObjectByName("drum")!.scale.x).toBe(0);
-    expect(figure.getObjectByName("feed")!.scale.x).toBe(0);
 
     // The gas tank shows on his back, and a lost spot is gone.
     state.player.weapon = "spray";
@@ -1373,13 +1374,38 @@ describe("the picture of the game", () => {
         .children.find((child) => "isMesh" in child) as Mesh;
       return `#${(mesh.material as MeshToonMaterial).color.getHexString()}`;
     };
-    expect(colorOf("elytron-right")).toBe("#e0241b");
-    expect(colorOf("spot-center")).toBe("#1b1b22");
+    expect(colorOf("elytron-right")).toBe("#c62a22");
+    expect(colorOf("spot-center-right")).toBe("#1c1b1f");
 
     view.setSevenColor("black-yellow");
     expect(figures(scene).filter((figure) => figure.getObjectByName("tank"))).toHaveLength(1);
-    expect(colorOf("elytron-right")).toBe("#1b1b22");
-    expect(colorOf("spot-center")).toBe("#f2b81c");
+    expect(colorOf("elytron-right")).toBe("#1c1b1f");
+    expect(colorOf("spot-center-right")).toBe("#f2b81c");
+    show(view, state, 0.1);
+    expect(seven(scene).getWorldPosition(new Vector3()).x).toBeCloseTo(120, 0);
+    expect(seven(scene).getObjectByName("spot-right-3")!.scale.x).toBe(0);
+    expect(seven(scene).getObjectByName("drum")!.scale.x).toBe(1);
+    view.dispose();
+  });
+
+  it("gives Seven the look of the settings, in his color, and keeps his place, his spots and his weapon", () => {
+    const { view, scene } = createView();
+    const state = createState();
+    state.player.x = 120;
+    state.player.spots = 6;
+    show(view, state, 0.1);
+    // Only the classic look has the feed tube from the drum to the barrel, and only the new one a belly with lines.
+    expect(seven(scene).getObjectByName("belly-line-1-1")).toBeDefined();
+    view.setSevenColor("black-yellow");
+    view.setSevenLook("classic");
+    expect(figures(scene).filter((figure) => figure.getObjectByName("tank"))).toHaveLength(1);
+    expect(seven(scene).getObjectByName("feed")).toBeDefined();
+    expect(seven(scene).getObjectByName("belly-line-1-1")).toBeUndefined();
+    const mesh = seven(scene)
+      .getObjectByName("elytron-right")!
+      .children.find((child) => "isMesh" in child) as Mesh;
+    // The classic look keeps its own black.
+    expect(`#${(mesh.material as MeshToonMaterial).color.getHexString()}`).toBe("#1b1b22");
     show(view, state, 0.1);
     expect(seven(scene).getWorldPosition(new Vector3()).x).toBeCloseTo(120, 0);
     expect(seven(scene).getObjectByName("spot-right-3")!.scale.x).toBe(0);
@@ -2327,7 +2353,6 @@ describe("the picture of the game", () => {
     setupMoment("seeds", 0.1);
     expect(armory.children).toHaveLength(2);
     expect(armory.getObjectByName("drum")).toBeDefined();
-    expect(armory.getObjectByName("feed")).toBeDefined();
     setupMoment("dandelion", 0.1);
     expect(armory.getObjectByName("clock-ball")).toBeDefined();
     expect(armory.getObjectByName("lens-glass")).toBeUndefined();

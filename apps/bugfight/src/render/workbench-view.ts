@@ -10,10 +10,11 @@ import {
 } from "three";
 import { FIELD } from "../sim/field.ts";
 import { SHELL_COLORS, type SevenColor } from "../content/seven-colors.ts";
+import type { SevenLook } from "../content/seven-looks.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { antSpider } from "../models/antspider.ts";
 import { ease } from "../models/pose.ts";
-import { SEVEN_FIGURES } from "../models/seven.ts";
+import { sevenFigure } from "../models/seven-looks.ts";
 import { spider } from "../models/spider.ts";
 import { WORKSHOP_ITEMS } from "../models/workshop-items.ts";
 import {
@@ -60,6 +61,8 @@ export type Workbench = {
   helper: "spider" | "antspider" | null;
   /** The color of Seven. The mechanic can paint him in another one. */
   seven: SevenColor;
+  /** The look of Seven (a setting). */
+  look: SevenLook;
   /** True while he wears the acorn cap (a talisman): it shows on his head. */
   cap: boolean;
 };
@@ -326,7 +329,7 @@ export function createWorkbenchView(): WorkbenchView {
         // The first picture of the helper: she waves to Seven.
         if (age === seconds) helper.view()?.play("wave");
       }
-      seven.update(SEVEN_FIGURES[workbench.seven], seconds, time, {
+      seven.update(sevenFigure(workbench.look, workbench.seven), seconds, time, {
         lean: [0, 0],
         look: [-0.4, 0.2],
         spots: workbench.spots,

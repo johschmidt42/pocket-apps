@@ -8,6 +8,7 @@ import { isBoss, isBossKind, type Boss } from "../sim/boss.ts";
 import { isLarva } from "../sim/dragonfly-body.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import type { PuffSize } from "../content/puffballs.ts";
+import { SHELL_COLORS } from "../content/seven-colors.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import { hasPlates } from "../sim/beetles.ts";
 import {
@@ -331,7 +332,7 @@ const DRIPS_PER_SECOND = 6;
 /** Seven loses a spot: red and black bits, and bright sparks. */
 const PLAYER_BITS: Burst = {
   count: 16,
-  colors: [new Color("#e0241b"), new Color("#1b1b22"), glow("#ffb3a8")],
+  colors: [new Color(SHELL_COLORS.red.shell), new Color(SHELL_COLORS.red.spots), glow("#ffb3a8")],
   slowest: 150,
   fastest: 560,
   size: 6,

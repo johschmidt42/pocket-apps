@@ -1,5 +1,6 @@
 import type { BufferGeometry, MeshToonMaterial, ShaderMaterial } from "three";
 import {
+  BackSide,
   Box3,
   CapsuleGeometry,
   Color,
@@ -107,7 +108,13 @@ const NIGHT_PART = 0.8;
 const geometries = new Map<string, BufferGeometry>();
 
 function geometryOf(shape: Shape): BufferGeometry {
-  const key = shape.kind === "sphere" || shape.kind === "half" ? shape.kind : JSON.stringify(shape);
+  // A ball, a half ball and a shell have the size 1: the mesh scales them. A shell differs only in its wrap.
+  const key =
+    shape.kind === "sphere" || shape.kind === "half"
+      ? shape.kind
+      : shape.kind === "shell"
+        ? `shell ${String(shape.wrap)}`
+        : JSON.stringify(shape);
   let geometry = geometries.get(key);
   if (geometry === undefined) {
     switch (shape.kind) {
@@ -116,6 +123,9 @@ function geometryOf(shape: Shape): BufferGeometry {
         break;
       case "half":
         geometry = new SphereGeometry(1, 16, 18, Math.PI / 2, Math.PI);
+        break;
+      case "shell":
+        geometry = new SphereGeometry(1, 16, 18, Math.PI / 2, Math.PI * shape.wrap);
         break;
       case "capsule":
         geometry = new CapsuleGeometry(shape.radius, shape.length, 6, 14);
@@ -172,7 +182,7 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     const globe = part.shape?.kind === "globe";
     const picture =
       part.shape?.kind === "picture" || part.shape?.kind === "globe" ? part.shape.picture : null;
-    const key = `${surface} ${color} ${String(vertexColors)} ${String(flashes)} ${String(shine)} ${String(picture)} ${String(part.shines === true)}`;
+    const key = `${surface} ${color} ${String(vertexColors)} ${String(flashes)} ${String(shine)} ${String(picture)} ${String(part.shines === true)} ${String(part.inside === true)}`;
     let material = materials.get(key);
     if (material === undefined) {
       if (picture !== null) {
@@ -186,6 +196,9 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
         material = toon;
       } else if (surface === "toon" || surface === "soft") {
         const toon = toonMaterial(color, { soft: surface === "soft", vertexColors, shine });
+        // The hollow of a shell: three.js turns the surface directions of the inner side, so its light is that of a
+        // hollow.
+        if (part.inside === true) toon.side = BackSide;
         if (flashes) toons.push(toon);
         material = toon;
       } else if (surface === "flat") {
@@ -234,7 +247,8 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
       const place = (mesh: Mesh) => {
         if (part.shapeAt !== undefined) mesh.position.set(...part.shapeAt);
         if (part.shapeTurn !== undefined) mesh.rotation.set(...part.shapeTurn);
-        if (shape.kind === "sphere" || shape.kind === "half") mesh.scale.set(...shape.size);
+        if (shape.kind === "sphere" || shape.kind === "half" || shape.kind === "shell")
+          mesh.scale.set(...shape.size);
         group.add(mesh);
       };
       const geometry = geometryOf(shape);

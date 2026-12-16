@@ -2,6 +2,7 @@ import { withLamps } from "../content/lamps.ts";
 import { shopLayoutOf } from "../render/bench-places.ts";
 import { drawsNow, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
+import { DEFAULT_SEVEN_LOOK, type SevenLook } from "../content/seven-looks.ts";
 import type { CampaignFlow, CampaignProgress, SavedSetup } from "../schema.ts";
 import {
   bonusesOf,
@@ -38,7 +39,7 @@ import {
   wavesOfLevel,
   type CampaignLevel,
 } from "../content/campaign.ts";
-import { SEVEN_FIGURES } from "../models/seven.ts";
+import { sevenFigure } from "../models/seven-looks.ts";
 import {
   DEFAULT_SCENE,
   SCENE_FORMS,
@@ -372,6 +373,8 @@ export type Game = {
   setFlow: (flow: CampaignFlow) => void;
   /** Sets the limit of the frame rate (a setting of the save game), on any screen. */
   setFrameLimit: (limit: FrameLimit) => void;
+  /** Sets the look of Seven (a setting of the save game), on any screen. */
+  setSevenLook: (look: SevenLook) => void;
   /** Chooses the special weapon. Only on the setup screen. */
   setSpecial: (special: SpecialWeapon) => void;
   /** Chooses the fire power at the start of a game of the free play. Only on the setup screen. */
@@ -922,6 +925,8 @@ export function createGame(
   let flow: CampaignFlow = "levels";
   /** The limit of the frame rate from the settings. */
   let frameLimit: FrameLimit = "60";
+  /** The look of Seven from the settings. */
+  let sevenLook: SevenLook = DEFAULT_SEVEN_LOOK;
   /** The checkpoints of the journey so far, and the real time that the sign of the last one still shows. */
   let checkpoint = 0;
   let checkpointSeconds = 0;
@@ -1185,7 +1190,9 @@ export function createGame(
         ? {
             // Seven shows in the color that the player chose.
             figure:
-              figureOf(gallery).name === "seven" ? SEVEN_FIGURES[sevenColor] : figureOf(gallery),
+              figureOf(gallery).name === "seven"
+                ? sevenFigure(sevenLook, sevenColor)
+                : figureOf(gallery),
             motion: gallery.motion,
             speed: gallery.speed,
             turnX: gallery.turnX,
@@ -1210,6 +1217,7 @@ export function createGame(
               hover: workbenchHover,
               helper: null,
               seven: sevenColor,
+              look: sevenLook,
               cap: progress.talismans.worn.includes("acorn"),
             },
           }
@@ -1227,6 +1235,7 @@ export function createGame(
                   ? "antspider"
                   : "spider",
               seven: sevenColor,
+              look: sevenLook,
               cap: progress.talismans.worn.includes("acorn"),
             },
           }
@@ -1596,6 +1605,11 @@ export function createGame(
     },
     setFrameLimit(next) {
       frameLimit = next;
+    },
+    setSevenLook(next) {
+      if (next === sevenLook) return;
+      sevenLook = next;
+      view.setSevenLook(next);
     },
     setScene(next) {
       if (screen !== "setup" || next === scene) return;

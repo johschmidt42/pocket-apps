@@ -1,8 +1,9 @@
 import { Group } from "three";
 import { createSoftShade } from "./soft-shade.ts";
 import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts";
+import { DEFAULT_SEVEN_LOOK, type SevenLook } from "../content/seven-looks.ts";
 import { clamp } from "../models/pose.ts";
-import { SEVEN_FIGURES } from "../models/seven.ts";
+import { sevenFigure } from "../models/seven-looks.ts";
 import { isMagazineWeapon, type WeaponName } from "../content/weapons.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { Player } from "../sim/state.ts";
@@ -20,6 +21,8 @@ export type PlayerView = {
   reset: () => void;
   /** Gives Seven another color of his back: a new figure takes the place of the old one. */
   setColor: (color: SevenColor) => void;
+  /** Gives Seven another look (a setting): a new figure takes the place of the old one. */
+  setLook: (look: SevenLook) => void;
   dispose: () => void;
 };
 
@@ -75,9 +78,24 @@ export function createPlayerView(): PlayerView {
   let shadeDarkness = 0;
   shade.object.scale.set(PERCH_SHADE.wide, PERCH_SHADE.high, 1);
   object.add(shade.object, turner, boosts.object);
-  let figure = createFigureView(SEVEN_FIGURES[DEFAULT_SEVEN_COLOR]);
+  let color: SevenColor = DEFAULT_SEVEN_COLOR;
+  let look: SevenLook = DEFAULT_SEVEN_LOOK;
+  let figure = createFigureView(sevenFigure(look, color));
   figure.object.position.z = LAYER.player;
   turner.add(figure.object);
+
+  /** A new figure for his color and look takes the place of the old one, in the same motion. */
+  const renew = () => {
+    const motion = figure.motion();
+    const visible = figure.object.visible;
+    turner.remove(figure.object);
+    figure.dispose();
+    figure = createFigureView(sevenFigure(look, color));
+    figure.object.position.z = LAYER.player;
+    figure.object.visible = visible;
+    figure.play(motion);
+    turner.add(figure.object);
+  };
 
   let lastX: number | undefined;
   let lastY = 0;
@@ -199,16 +217,13 @@ export function createPlayerView(): PlayerView {
       figure.object.visible = true;
       figure.play("hover");
     },
-    setColor(color) {
-      const motion = figure.motion();
-      const visible = figure.object.visible;
-      turner.remove(figure.object);
-      figure.dispose();
-      figure = createFigureView(SEVEN_FIGURES[color]);
-      figure.object.position.z = LAYER.player;
-      figure.object.visible = visible;
-      figure.play(motion);
-      turner.add(figure.object);
+    setColor(next) {
+      color = next;
+      renew();
+    },
+    setLook(next) {
+      look = next;
+      renew();
     },
     dispose() {
       figure.dispose();

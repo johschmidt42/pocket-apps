@@ -4,8 +4,8 @@ import { DEFAULT_ROUND } from "./content/rounds.ts";
 import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
-  it("is at schema version 14: the campaign keeps the bonuses of each level for the map", () => {
-    expect(currentVersion(schema)).toBe(14);
+  it("is at schema version 15: the save game keeps the look of Seven", () => {
+    expect(currentVersion(schema)).toBe(15);
   });
 
   it("starts with the default setup and no records", () => {

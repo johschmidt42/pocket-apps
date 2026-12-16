@@ -20,7 +20,7 @@ import { Overlay } from "./overlay.tsx";
 import { DEFAULT_LANGUAGE, TEXTS, TextsContext } from "./texts.ts";
 
 /** The settings in the save game that the settings screen changes. */
-type SettingKey = "sound" | "flow" | "frameLimit";
+type SettingKey = "sound" | "flow" | "frameLimit" | "sevenLook";
 
 /**
  * A setting of the save game and its change: with a data folder, in the save game; without one, only in this tab
@@ -80,17 +80,22 @@ export function GameStage({
   useEffect(() => {
     latestPlayer.current = soundPlayer;
   }, [soundPlayer]);
-  // The settings of the save game: the volume, the flow of the campaign and the limit of the frame rate.
+  // The settings of the save game: the volume, the flow of the campaign, the limit of the frame rate and the look of
+  // Seven.
   const [volume, changeVolume] = useSetting("sound");
   const [flow, changeFlow] = useSetting("flow");
   const [frameLimit, changeFrameLimit] = useSetting("frameLimit");
-  // The flow and the limit go to the game: the game is an external system.
+  const [sevenLook, changeSevenLook] = useSetting("sevenLook");
+  // The flow, the limit and the look go to the game: the game is an external system.
   useEffect(() => {
     game?.setFlow(flow);
   }, [game, flow]);
   useEffect(() => {
     game?.setFrameLimit(frameLimit);
   }, [game, frameLimit]);
+  useEffect(() => {
+    game?.setSevenLook(sevenLook);
+  }, [game, sevenLook]);
   // The volume goes to the player: the player is an external system.
   useEffect(() => {
     soundPlayer.setVolume(volume);
@@ -207,6 +212,8 @@ export function GameStage({
                 onFlow={changeFlow}
                 frameLimit={frameLimit}
                 onFrameLimit={changeFrameLimit}
+                sevenLook={sevenLook}
+                onSevenLook={changeSevenLook}
                 onToggleMute={() => {
                   changeVolume({ ...volume, muted: !volume.muted });
                 }}

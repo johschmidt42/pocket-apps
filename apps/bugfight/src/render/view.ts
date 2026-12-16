@@ -1,5 +1,6 @@
 import { hazardOf } from "../sim/hazards.ts";
 import type { SevenColor } from "../content/seven-colors.ts";
+import type { SevenLook } from "../content/seven-looks.ts";
 import { supportsWebGL2 } from "@pocket-apps/core/webgl";
 import { Group, type Object3D } from "three";
 import { ANT_QUEEN, type EnemyKindName } from "../content/enemies.ts";
@@ -152,6 +153,8 @@ export type View = {
   passTo: (scene: SceneName, form?: SceneForm | null, toBoss?: boolean) => void;
   /** Gives Seven another color of his back. */
   setSevenColor: (color: SevenColor) => void;
+  /** Gives Seven another look (a setting): new or classic. */
+  setSevenLook: (look: SevenLook) => void;
   /**
    * Shows only the background of the scene from now on: no figure, no shot and no effect. For pictures of a location
    * (the address option `?hide_ui=true`).
@@ -1699,6 +1702,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
       for (const name of UPDATE_ORDER) layers[name].reset?.();
     },
     setSevenColor: player.setColor,
+    setSevenLook: player.setLook,
     hideFigures() {
       figures = false;
     },

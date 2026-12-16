@@ -16,8 +16,8 @@ export type SevenColor = (typeof SEVEN_COLORS)[number];
 /** The colors of the back of Seven: the wing covers and the spots. */
 export type ShellColors = { shell: string; spots: string };
 
-const BLACK = "#1b1b22";
-const RED = "#e0241b";
+const BLACK = "#1c1b1f";
+const RED = "#c62a22";
 const YELLOW = "#f2b81c";
 const ORANGE = "#f2761c";
 

@@ -27,8 +27,10 @@ import { toV11 } from "./migrations/to-v11.ts";
 import { toV12 } from "./migrations/to-v12.ts";
 import { toV13 } from "./migrations/to-v13.ts";
 import { toV14 } from "./migrations/to-v14.ts";
+import { toV15 } from "./migrations/to-v15.ts";
 import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
+import { DEFAULT_SEVEN_LOOK, SEVEN_LOOKS } from "./content/seven-looks.ts";
 
 /**
  * The data file of Bugfight (`bugfight/bugfight.json` in the data folder).
@@ -48,6 +50,7 @@ import { FRAME_LIMITS } from "./content/frame-limits.ts";
  * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if the game is muted (the key M).
  * - `flow`: the flow of the campaign, a setting (`CAMPAIGN_FLOWS` in `content/campaign.ts`).
  * - `frameLimit`: the limit of the frame rate, a setting (`content/frame-limits.ts`).
+ * - `sevenLook`: the look of Seven, a setting (`content/seven-looks.ts`).
  */
 const setupSchema = z.object({
   round: roundSchema,
@@ -86,6 +89,7 @@ const bugfightSchema = z.object({
   sound: soundSchema,
   flow: z.enum(CAMPAIGN_FLOWS),
   frameLimit: z.enum(FRAME_LIMITS),
+  sevenLook: z.enum(SEVEN_LOOKS),
 });
 
 export type BugfightData = z.infer<typeof bugfightSchema>;
@@ -112,9 +116,25 @@ export const schema = defineDataSchema<BugfightData>({
     sound: { music: 1, effects: 1, muted: false },
     flow: "levels",
     frameLimit: "60",
+    sevenLook: DEFAULT_SEVEN_LOOK,
   }),
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3, toV4, toV5, toV6, toV7, toV8, toV9, toV10, toV11, toV12, toV13, toV14],
+  migrations: [
+    toV2,
+    toV3,
+    toV4,
+    toV5,
+    toV6,
+    toV7,
+    toV8,
+    toV9,
+    toV10,
+    toV11,
+    toV12,
+    toV13,
+    toV14,
+    toV15,
+  ],
 });
 
 /**

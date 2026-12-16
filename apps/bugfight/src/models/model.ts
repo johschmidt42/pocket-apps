@@ -6,6 +6,9 @@ import type { Pose, Vec3 } from "./pose.ts";
  * The shape of a part. All lengths are in field units.
  * - "sphere": a ball. `size` gives its three radii, so it can be an egg or a flat disc.
  * - "half": the half of such a ball on the side of +x.
+ * - "shell": a part of a "half": from its top edge (+z, at x = 0) over its side and down. `wrap` is the part of the half
+ *   turn that it goes around: 1 is the full "half", 0.5 ends at the side (z = 0). A thin shell, as the wing cover of a
+ *   beetle: a full "half" went down under his belly and looked like a half ball.
  * - "capsule", "cone", "cylinder": along the y axis, with the center at the joint. The tip of a cone is at +y.
  *   The length of a capsule is the length without its two round ends.
  * - "torus": a ring in the plane of x and y. `tube` is the radius of the ring material.
@@ -13,6 +16,7 @@ import type { Pose, Vec3 } from "./pose.ts";
  */
 export type Shape =
   | { kind: "sphere" | "half"; size: Vec3 }
+  | { kind: "shell"; size: Vec3; wrap: number }
   | { kind: "capsule" | "cone" | "cylinder"; radius: number; length: number }
   | { kind: "torus"; radius: number; tube: number }
   | LeafShape
@@ -120,6 +124,11 @@ export type Part = {
    * flat parts and matte stuff (paper, silk, bark) the value 0: a glint would cover them.
    */
   shine?: number;
+  /**
+   * True for the hollow of a shell: only the inner side of the shape shows, with the light of a hollow. A smaller copy
+   * of an open half dome in the dome gives it a hollow inner side (the open wing covers of Seven).
+   */
+  inside?: boolean;
   /** True for a part that shines in the dark of the cellar, for example an eye: it keeps its color there. */
   shines?: boolean;
   /** False for a part that does not flash with its figure, for example the leaf and the twig of a boss. */
@@ -293,7 +302,7 @@ function mirrorTurn(turn: Vec3 | undefined): Vec3 | undefined {
 
 function mirrorShape(shape: Shape | undefined): Shape | undefined {
   // A half ball is not the same on both sides: a negative radius turns it over.
-  if (shape?.kind !== "half") return shape;
+  if (shape?.kind !== "half" && shape?.kind !== "shell") return shape;
   return { ...shape, size: [-shape.size[0], shape.size[1], shape.size[2]] };
 }
 

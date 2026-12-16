@@ -15,7 +15,7 @@ function ladybugIn(color: SevenColor): ReactNode {
   const colors = SHELL_COLORS[color];
   return (
     <>
-      <circle cx="20" cy="9" r="6.5" fill="#1b1b22" stroke="#f4f1e8" strokeWidth="1.2" />
+      <circle cx="20" cy="9" r="6.5" fill="#3a3939" stroke="#f4f1e8" strokeWidth="1.2" />
       <ellipse
         cx="20"
         cy="23"

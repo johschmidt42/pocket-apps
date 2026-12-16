@@ -11,6 +11,7 @@ const WORKBENCH: Workbench = {
   hover: null,
   helper: "antspider",
   seven: "black-yellow",
+  look: "new",
   cap: false,
 };
 

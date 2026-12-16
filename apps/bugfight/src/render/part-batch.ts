@@ -57,6 +57,7 @@ function shapeOf(shape: Shape, detail: 1 | 2): BufferGeometry {
     case "capsule":
       return new CapsuleGeometry(shape.radius, shape.length, 2 * detail, 7 * detail);
     case "half":
+    case "shell":
     case "cone":
     case "cylinder":
     case "torus":

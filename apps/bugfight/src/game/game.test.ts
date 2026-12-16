@@ -42,6 +42,7 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress, saved?: S
     setScene: vi.fn<View["setScene"]>(),
     passTo: vi.fn<View["passTo"]>(),
     setSevenColor: vi.fn<View["setSevenColor"]>(),
+    setSevenLook: vi.fn<View["setSevenLook"]>(),
     hideFigures: vi.fn<View["hideFigures"]>(),
     dispose: vi.fn<() => void>(),
   } satisfies View;
@@ -665,6 +666,16 @@ describe("the game", () => {
     expect(onFrame.mock.lastCall![0]).toMatchObject({ screen: "music", piece: "musicBossQueen" });
   });
 
+  it("gives the look of Seven from the settings to the picture, once for each change", () => {
+    const { game, view } = setup();
+    game.setSevenLook("new");
+    expect(view.setSevenLook).not.toHaveBeenCalled();
+    game.setSevenLook("classic");
+    game.setSevenLook("classic");
+    expect(view.setSevenLook).toHaveBeenCalledExactlyOnceWith("classic");
+    game.dispose();
+  });
+
   it("starts the picture with the color of Seven from the save game", async () => {
     const { game, view } = setup({}, undefined, {
       ...schema.initial().setup,
@@ -675,10 +686,12 @@ describe("the game", () => {
     // The gallery shows Seven in his color too.
     game.openSettings();
     game.openFigures();
-    const plate = (part: Part): Part | undefined =>
-      part.name === "plate" ? part : part.parts?.map(plate).find((found) => found !== undefined);
+    const cover = (part: Part): Part | undefined =>
+      part.name === "elytron-right"
+        ? part
+        : part.parts?.map(cover).find((found) => found !== undefined);
     await vi.waitFor(() => {
-      expect(plate(view.update.mock.lastCall![1].gallery!.figure.spec.root)?.color).toBe("#1b1b22");
+      expect(cover(view.update.mock.lastCall![1].gallery!.figure.spec.root)?.color).toBe("#1c1b1f");
     });
   });
 

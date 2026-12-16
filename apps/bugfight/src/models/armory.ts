@@ -1,6 +1,6 @@
 import type { PrimaryWeapon } from "../content/weapons.ts";
-import type { Figure, FigurePose, Part } from "./model.ts";
-import { BRASS, CLOCK_PART, DRUM, FEED, GUNMETAL, LENS } from "./seven.ts";
+import type { Figure, FigurePose } from "./model.ts";
+import { CLOCK_PART, DRUM, LENS } from "./seven.ts";
 
 // The primary weapons alone, for the setup screen: the player sees the weapon that Seven takes into the next game.
 // They are the same parts as on Seven (`seven.ts`). +z is up to the camera, +y is forward. The view turns them.
@@ -19,33 +19,11 @@ const lens: Figure = {
   pose: still,
 };
 
-/** The barrel of the "Kernspucker", with its brass muzzle. It is where the barrel of Seven is. */
-const barrel: Part = {
-  name: "barrel",
-  at: [0, 26, -1],
-  shape: { kind: "cylinder", radius: 2.6, length: 18 },
-  shapeAt: [0, 9, 0],
-  color: GUNMETAL,
-  parts: [
-    {
-      name: "muzzle",
-      at: [0, 18, 0],
-      turn: [Math.PI / 2, 0, 0],
-      shape: { kind: "torus", radius: 3, tube: 1.1 },
-      color: BRASS,
-      outline: false,
-    },
-  ],
-};
-
-/**
- * The "Kernspucker" as Seven wears it: the revolver drum with its cherry stones, the feed tube, and the barrel. The
- * parts are in their places on Seven: thus the weapon is one piece, as on him.
- */
+/** The "Kernspucker": its revolver drum with the cherry stones, as on the back of Seven (the picture of the user). */
 const seeds: Figure = {
   name: "armory-seeds",
   label: "Kernspucker",
-  spec: { root: { name: "body", parts: [DRUM, FEED, barrel] } },
+  spec: { root: { name: "body", parts: [DRUM] } },
   motions: [{ name: "still", label: "Ruhe", seconds: null }],
   pose: still,
 };

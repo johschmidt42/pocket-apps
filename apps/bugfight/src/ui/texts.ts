@@ -1,4 +1,5 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
+import type { SevenLook } from "../content/seven-looks.ts";
 import type { Language } from "@pocket-apps/core/language";
 import type { ForkId, ForkOnTop, ForkWay } from "../content/forks.ts";
 import type { SpecialWeapon } from "../content/weapons.ts";
@@ -228,6 +229,8 @@ const ENGLISH = {
   /** The settings: the limit of the frame rate. */
   frameLimit: "Frame rate",
   frameLimitNames: { "60": "60", screen: "Maximum" } satisfies Record<FrameLimit, string>,
+  sevenLook: "Seven's look",
+  sevenLookNames: { new: "New", classic: "Classic" } satisfies Record<SevenLook, string>,
   campaignFlow: "Campaign",
   campaignFlowNames: { levels: "Level by level", journey: "One flight" } satisfies Record<
     CampaignFlow,
@@ -3240,6 +3243,8 @@ const GERMAN: Texts = {
   volumeEffects: "Klänge",
   frameLimit: "Bildrate",
   frameLimitNames: { "60": "60", screen: "Maximal" },
+  sevenLook: "Aussehen von Seven",
+  sevenLookNames: { new: "Neu", classic: "Klassisch" },
   campaignFlow: "Kampagne",
   campaignFlowNames: { levels: "Level für Level", journey: "Durchgehend" },
   volumeLevels: { "0": "Aus", "25": "25 %", "50": "50 %", "75": "75 %", "100": "100 %" },
