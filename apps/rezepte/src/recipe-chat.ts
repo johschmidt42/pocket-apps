@@ -38,12 +38,17 @@ export function recipeContext(recipe: Recipe): string {
   ].join("\n");
 }
 
-/** Questions that the user can tap before the first message. */
+/**
+ * Questions that the user can tap before the first message. The question about servings needs the
+ * servings of the recipe: without them, the AI cannot scale the amounts.
+ */
 export function recipeQuestions(recipe: Recipe): string[] {
   const servings = recipe.servings === 2 ? 4 : 2;
   return [
     "Womit kann ich eine Zutat ersetzen?",
-    `Wie rechne ich das Rezept auf ${String(servings)} Portionen um?`,
+    ...(recipe.servings === null
+      ? []
+      : [`Wie rechne ich das Rezept auf ${String(servings)} Portionen um?`]),
     "Was kann ich vorbereiten?",
     "Was passt als Beilage dazu?",
   ];

@@ -21,13 +21,14 @@ export const WORKOUT_ROLE = [
   "- Answer for this user: use their results and their loads. Give concrete numbers, for",
   "  example sets, splits, a target time or a load in the unit of the user.",
   "- For loads, use the values for the sex that the first message gives.",
+  "- For pacing and technique, your knowledge is enough.",
   "- Never invent facts about a hero or official numbers.",
   "- If the user has pain or an injury, do not diagnose. Tell the user to see a doctor or a",
   "  physiotherapist, and suggest only a safe, easy option.",
 ].join("\n");
 
-/** When the AI reads the page of a workout. */
-export const PAGE_WHEN =
+/** Why the AI reads the page of a workout (`AiChatPage.readFor`). */
+export const PAGE_READ_FOR =
   "for example the story of the hero, the official scaling or the intended stimulus";
 
 export type ChatContextInput = {

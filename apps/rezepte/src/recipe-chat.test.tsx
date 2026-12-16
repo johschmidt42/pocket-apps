@@ -71,6 +71,14 @@ describe("recipeQuestions", () => {
       "Wie rechne ich das Rezept auf 4 Portionen um?",
     );
   });
+
+  it("does not ask about servings if the recipe has none", () => {
+    expect(recipeQuestions({ ...SOUP, servings: null })).toEqual([
+      "Womit kann ich eine Zutat ersetzen?",
+      "Was kann ich vorbereiten?",
+      "Was passt als Beilage dazu?",
+    ]);
+  });
 });
 
 describe("Frag die KI in a recipe", () => {
