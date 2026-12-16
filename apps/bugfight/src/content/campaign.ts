@@ -51,8 +51,8 @@ import type { PrimaryWeapon } from "./weapons.ts";
 
 /**
  * The campaign (see CAMPAIGN.md): parts one after the other, each at one location, each with its levels. The player
- * plays the levels in their order. Today the campaign has the tutorial in the garden, chapter 1 in the ant nest and
- * chapter 2 on the forest floor.
+ * plays the levels in their order. Today the campaign has the tutorial in the garden and chapters 1 to 5 (the ant nest,
+ * the forest floor, the picnic, the pond and the vaulted cellar).
  */
 
 /**
@@ -450,7 +450,7 @@ const STOCK_OF_CHAPTER_1: PlannedStock = {
   talismanPlaces: 2,
 };
 
-/** The stock of a workshop of chapter 2: one more step of each thing, and the second place for a special weapon. */
+/** The stock of a workshop of chapter 2: one more step of each thing. The second place for a special weapon is off. */
 const STOCK_OF_CHAPTER_2: PlannedStock = {
   upgrades: CHAPTER_2_UPGRADES,
   waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0, top: 0 },
