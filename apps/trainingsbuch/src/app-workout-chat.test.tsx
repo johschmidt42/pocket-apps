@@ -117,13 +117,16 @@ describe("Trainingsbuch: Frag die KI", () => {
       chat().getByRole("button", { name: "Wie gehe ich das Workout am besten an?" }),
     );
     expect(chat().getByRole("status")).toHaveTextContent("Die KI denkt nach …");
+    // Ctrl+Enter during the request starts no second request.
+    await user.type(chat().getByLabelText("Noch eine Frage?"), "Und dann?");
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    expect(ask).toHaveBeenCalledTimes(1);
     await user.click(chat().getByRole("button", { name: "Abbrechen" }));
 
     expect(chat().queryByRole("status")).not.toBeInTheDocument();
     expect(chat().queryByRole("alert")).not.toBeInTheDocument();
-    expect(chat().getByLabelText("Deine Frage")).toHaveValue(
-      "Wie gehe ich das Workout am besten an?",
-    );
+    // The text that the user typed during the request stays.
+    expect(chat().getByLabelText("Deine Frage")).toHaveValue("Und dann?");
   });
 
   it("asks a Hero workout who it honors, and reads no page of an Open workout", async () => {

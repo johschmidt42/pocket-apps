@@ -226,6 +226,24 @@ describe("askAi with web pages", () => {
     });
   });
 
+  it("takes the JSON before the tool block if no text comes after it", async () => {
+    const fetch = answer(
+      json(
+        claudeMessage([
+          { type: "text", text: '{"answer":2}' },
+          { type: "server_tool_use", id: "t1", name: "web_fetch", input: { url: "https://x.org" } },
+          {
+            type: "web_fetch_tool_result",
+            tool_use_id: "t1",
+            content: { type: "web_fetch_tool_result_error", error_code: "url_not_allowed" },
+          },
+        ]),
+      ),
+    );
+
+    expect(await askAi(CLAUDE, PAGES, fetch)).toMatchObject({ kind: "ok", data: { answer: 2 } });
+  });
+
   it("gives an empty list when Claude reads no page", async () => {
     const fetch = answer(json(claudeMessage([{ type: "text", text: '{"answer":2}' }])));
 

@@ -75,7 +75,8 @@ export function LogbookView({ ask }: LogbookViewProps) {
   const [resultDraft, setResultDraft] = useState<ResultDraft | null>(null);
   const [workoutDialog, setWorkoutDialog] = useState<WorkoutDialogState>({ kind: "closed" });
   const [aiEntry, setAiEntry] = useState<AiEntryState>(null);
-  const [chatWorkout, setChatWorkout] = useState<Workout | null>(null);
+  // The chat keeps its workout after "close": then the dialog keeps its content while it fades out.
+  const [chat, setChat] = useState<{ open: boolean; workout: Workout } | null>(null);
 
   /** Removes the photos of the chats of removed results. A photo that stays does no harm. */
   function removePhotos(results: readonly Result[]) {
@@ -110,7 +111,7 @@ export function LogbookView({ ask }: LogbookViewProps) {
             setAiEntry({ focus: open });
           }}
           onAskAi={() => {
-            setChatWorkout(open);
+            setChat({ open: true, workout: open });
           }}
           onEditResult={(result) => {
             setResultDraft({ workout: open, result });
@@ -253,12 +254,13 @@ export function LogbookView({ ask }: LogbookViewProps) {
       />
 
       <WorkoutChatDialog
-        workout={chatWorkout}
-        results={chatWorkout ? resultsOf(data, chatWorkout.id) : []}
+        open={chat?.open ?? false}
+        workout={chat?.workout ?? null}
+        results={chat ? resultsOf(data, chat.workout.id) : []}
         display={display}
         ask={ask}
         onClose={() => {
-          setChatWorkout(null);
+          setChat((current) => current && { ...current, open: false });
         }}
       />
 
