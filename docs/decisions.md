@@ -3,6 +3,17 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-16: A link to the page of each workout (trainingsbuch)
+
+- **Context:** Later, the user wants to ask the AI questions about a workout, for example about a strategy or about scaling. The AI gets more context if it can read the page of the workout. The Claude tool `web_fetch` reads only addresses that are in the conversation. The browser itself cannot read these pages: the Content Security Policy and CORS block them.
+- **Decision:** Each built-in workout has a link to its official page (`links.ts`). The Girls and the Hero workouts link to `crossfit.com/benchmark/<name>`, the Open workouts to `games.crossfit.com/workouts/open/<year>/<number>`. The detail page shows the link ("Auf crossfit.com ansehen").
+- **Decision:** The name of the page is the ID of the workout. 20 workouts have another name, for example `dt-new` for DT. They are in a table, from the lists crossfit.com/heroes and crossfit.com/girls-23lknwd.
+- **Decision:** "Scooter" has no link. The list of crossfit.com links it to the page of "Paul Pena".
+- **Rejected:** WODwell (wodwell.com): it shows the text of a workout only to paying members. Without a login, the page has only a notice.
+- **Limit:** games.crossfit.com shows the workout only with JavaScript. Thus the AI cannot read the Open pages. For an Open workout, the AI gets the text of the catalog.
+- **Limit:** The pages of the well-known workouts (Fran, Murph) have tips for strategy and scaling. Most Hero pages have only the workout and the story of the hero.
+- **Limit:** crossfit.com stopped automatic requests before (see "The usual duration of a workout"). We do not know yet if `web_fetch` can read the pages. Test this with a real key before the AI chat uses the links.
+
 ## 2026-12-15: A painted picture as a texture in the scene of bugfight
 
 - **Context:** The user painted the hill of the queen of the ants (chapter 1) as a picture and wanted it in the game. The scenes of `bugfight` paint all their pictures with code on a canvas at the start. The hill is not a background of an element: it is a part of the 3D scene, and it comes with the ground.
