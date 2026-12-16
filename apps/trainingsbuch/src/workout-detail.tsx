@@ -2,13 +2,23 @@ import { Badge } from "@pocket-apps/ui/components/badge";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { Button } from "@pocket-apps/ui/components/button";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
-import { ArrowLeft, MessageSquareText, Pencil, Plus, Sparkles, Trash2, Trophy } from "lucide-react";
+import {
+  ArrowLeft,
+  ExternalLink,
+  MessageSquareText,
+  Pencil,
+  Plus,
+  Sparkles,
+  Trash2,
+  Trophy,
+} from "lucide-react";
 import { useState } from "react";
 import { AiChatDialog } from "./ai-chat-dialog.tsx";
 import { formatDay, formatShortDay } from "./dates.ts";
 import { DurationInfo } from "./duration-info.tsx";
 import { DivisionBadge } from "./division-badge.tsx";
 import { ExerciseSection } from "./exercise-section.tsx";
+import { workoutLink } from "./links.ts";
 import { ListToggles } from "./list-toggles.tsx";
 import type { List } from "./lists.ts";
 import { PlanView } from "./plan-view.tsx";
@@ -58,6 +68,7 @@ export function WorkoutDetail({
   // The chat stays after "close": then the dialog keeps its content while it fades out.
   const [chat, setChat] = useState<{ open: boolean; date: string; turns: ChatTurn[] } | null>(null);
   const colors = CATEGORY_COLORS[workout.category];
+  const link = workoutLink(workout);
   const builtIn = workout.category !== "own";
   const withWomen = workout.lines.some(hasMenWomen);
   // The choice between kg and lb is for loads. Without it, a distance stays in meters.
@@ -207,6 +218,14 @@ export function WorkoutDetail({
             <p className="text-sm text-muted-foreground">Kein Ablauf eingetragen.</p>
           )}
         </div>
+        {link && (
+          <Button asChild variant="link" size="sm" className="self-start px-0">
+            <a href={link.url} target="_blank" rel="noreferrer">
+              <ExternalLink data-icon="inline-start" />
+              Auf {link.site} ansehen
+            </a>
+          </Button>
+        )}
         {workout.exercises.length > 0 && (
           <ExerciseSection exercises={workout.exercises} lines={workout.lines} />
         )}

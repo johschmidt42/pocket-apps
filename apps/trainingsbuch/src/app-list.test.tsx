@@ -117,6 +117,14 @@ describe("Trainingsbuch: the list of workouts", () => {
     expect(screen.getByRole("radiogroup", { name: "Gewichte für" })).toBeInTheDocument();
   });
 
+  it("links a built-in workout to its official page", async () => {
+    const { user } = await openApp();
+    await user.click(card("Fran"));
+    const link = screen.getByRole("link", { name: "Auf crossfit.com ansehen" });
+    expect(link).toHaveAttribute("href", "https://www.crossfit.com/benchmark/fran");
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
   it("keeps a distance in meters in a workout without a load, also after lb", async () => {
     const { user } = await openApp();
     await user.click(card("Fran"));
