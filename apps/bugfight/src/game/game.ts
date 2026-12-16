@@ -490,8 +490,8 @@ export type GameOptions = {
   top?: SeedTop;
   /** The step of all these ways, from 1 to `WAY_STEPS`. */
   steps?: number;
-  /** A talisman that Seven owns and wears in the campaign. */
-  talisman?: Talisman;
+  /** The talismans that Seven owns and wears in the campaign, in this order. */
+  talismans?: Talisman[];
   /** The pattern of the block in each game, in place of the pattern of the order (`BLOCK_PATTERNS`). */
   pattern?: PatternParts;
   /**
@@ -601,7 +601,8 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  *   coating on top of the stones; the old `?core=chili` gives plain stones with it), `?barrel=double` (or `long`),
  *   `?drum=big` (or `fast`, `refill`, `finale`), `?top=fan` (or `crank`: the attachment), `?steps=2` (the step of the
  *   ways).
- * - `?talisman=amber` (or another name in `TALISMANS`): Seven wears it in the campaign.
+ * - `?talisman=amber` (or another name in `TALISMANS`), or a list: `?talisman=pouch,clover,jelly`. Seven wears them in the
+ *   campaign.
  */
 export function readOptions(search: string): GameOptions {
   const query = new URLSearchParams(search);
@@ -660,8 +661,10 @@ export function readOptions(search: string): GameOptions {
   if (top !== null && isOneOf(SEED_TOPS, top)) options.top = top;
   const steps = numberOf(query, "steps");
   if (steps !== undefined) options.steps = Math.min(Math.max(Math.round(steps), 1), WAY_STEPS);
-  const talisman = query.get("talisman");
-  if (talisman !== null && isOneOf(TALISMANS, talisman)) options.talisman = talisman;
+  const talismans = [
+    ...new Set((query.get("talisman") ?? "").split(",").filter((name) => isOneOf(TALISMANS, name))),
+  ];
+  if (talismans.length > 0) options.talismans = talismans;
   const pattern: PatternParts = {};
   const formation = query.get("formation");
   if (formation !== null && isOneOf(BLOCK_FORMATIONS, formation)) pattern.formation = formation;
@@ -757,8 +760,13 @@ export function createGame(
   if (options.campaign !== undefined && options.special !== undefined) {
     progress = { ...progress, specials: gain(progress.specials, options.special) };
   }
-  if (options.campaign !== undefined && options.talisman !== undefined) {
-    progress = { ...progress, talismans: gain(progress.talismans, options.talisman) };
+  if (options.campaign !== undefined && options.talismans !== undefined) {
+    // He has a place for each of them.
+    const places = Math.max(progress.talismans.places, options.talismans.length);
+    progress = {
+      ...progress,
+      talismans: options.talismans.reduce(gain, { ...progress.talismans, places }),
+    };
   }
   if (options.pollen !== undefined) progress = { ...progress, pollen: options.pollen };
   /** The level of the campaign that the map shows: at first the next level. */

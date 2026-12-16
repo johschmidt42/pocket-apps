@@ -1747,7 +1747,18 @@ describe("the campaign", () => {
       talismans: { owned: ["horn"], worn: ["horn"] },
     });
     expect(readOptions("?steps=9")).toMatchObject({ steps: 3 });
-    expect(readOptions("?talisman=ring")).not.toHaveProperty("talisman");
+    expect(readOptions("?talisman=ring")).not.toHaveProperty("talismans");
+  });
+
+  it("gives him all talismans of a list in the address, with a place for each one", () => {
+    const { game } = setup(
+      readOptions("?campaign=old-vault&talisman=pouch,ring,clover,jelly,pouch"),
+    );
+    expect(game.info().progress.talismans).toMatchObject({
+      owned: ["pouch", "clover", "jelly"],
+      worn: ["pouch", "clover", "jelly"],
+      places: 3,
+    });
   });
 
   it("keeps the spots in the journey: a checkpoint saves them, and a death starts again from it", async () => {
