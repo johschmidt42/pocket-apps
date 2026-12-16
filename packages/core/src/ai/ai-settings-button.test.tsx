@@ -8,7 +8,6 @@ import { AI_NOT_READY_HINT, AiButton } from "./ai-button.tsx";
 import { writeAiSettings } from "./ai-file.ts";
 import { writeAiKeyDates, writeAiKeys } from "./ai-keys.ts";
 import { AiSettingsButton } from "./ai-settings-button.tsx";
-import { AiSetupNotice } from "./ai-setup-notice.tsx";
 
 /** The day `days` after today, in the local time ("2027-03-31"). */
 function dayFromToday(days: number): string {
@@ -102,27 +101,16 @@ describe("AiSettingsButton and AiButton", () => {
     expect(screen.queryByRole("dialog", { name: "KI einrichten" })).not.toBeInTheDocument();
   });
 
-  it("makes the AI buttons gray when the key is past its last day", async () => {
-    const folder = await claudeFolder(dayFromToday(-1));
-    render(
-      <DataFolderContext value={{ folder, appVersion: "1.0" }}>
-        <AiSettingsButton />
-        <AiButton title="Fragen">Frag die KI</AiButton>
-        <AiSetupNotice feature="liest Rezepte" onClose={vi.fn()} />
-      </DataFolderContext>,
-    );
+  it("keeps the AI ready when the key is past its last day, and shows a warning", async () => {
+    showInFolder(await claudeFolder(dayFromToday(-1)));
 
     const [year, month, day] = dayFromToday(-1).split("-");
-    const date = `${day ?? ""}.${month ?? ""}.${year ?? ""}`;
-    expect(
-      await screen.findByText(
-        `Dein API-Key für Claude (Anthropic) ist am ${date} abgelaufen. Trag einen neuen Key ein.`,
-      ),
-    ).toBeInTheDocument();
-    expect(settingsButton()).toHaveAccessibleDescription(`Der Key ist am ${date} abgelaufen.`);
-    expect(screen.getByRole("button", { name: "Frag die KI" })).toHaveAccessibleDescription(
-      AI_NOT_READY_HINT,
-    );
+    await vi.waitFor(() => {
+      expect(settingsButton()).toHaveAccessibleDescription(
+        `KI: Claude (Anthropic) · claude-sonnet-5-5. Der Key ist am ${day ?? ""}.${month ?? ""}.${year ?? ""} abgelaufen.`,
+      );
+    });
+    expect(screen.getByRole("button", { name: "Frag die KI" })).not.toHaveClass("opacity-50");
   });
 
   it("makes the AI buttons gray without a data folder and with a broken file", async () => {
@@ -133,13 +121,18 @@ describe("AiSettingsButton and AiButton", () => {
     folder.files.set("ai/ai.json", { text: "{nope", lastModified: 1 });
     rerender(
       <DataFolderContext value={{ folder, appVersion: "1.0" }}>
+        <AiSettingsButton />
         <AiButton title="Fragen">Frag die KI</AiButton>
       </DataFolderContext>,
     );
     // While the app reads the file, the button looks as usual, with its own title.
     expect(screen.getByRole("button", { name: "Frag die KI" })).toHaveAttribute("title", "Fragen");
+    expect(settingsButton()).toHaveAccessibleDescription("KI einrichten");
     await vi.waitFor(() => {
       expect(screen.getByRole("button", { name: "Frag die KI" })).toHaveClass("opacity-50");
     });
+    expect(settingsButton()).toHaveAccessibleDescription(
+      "Die App kann die KI-Einstellungen nicht lesen.",
+    );
   });
 });

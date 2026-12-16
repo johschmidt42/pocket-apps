@@ -7,6 +7,7 @@ import {
   daysUntil,
   formatDay,
   initialAiSettings,
+  keyEndText,
   noAiKeyDates,
   noAiKeys,
   preferredModel,
@@ -94,13 +95,18 @@ describe("AI settings", () => {
       expires: "2027-03-10",
       daysLeft: 0,
     });
+    // After the last day the key stays ready: the day is only a reminder.
     expect(aiReadiness(withAccess(EMPTY, CLAUDE, "2027-03-09"), TODAY)).toEqual({
-      kind: "expired",
-      provider: "anthropic",
+      kind: "ready",
+      access: CLAUDE,
       expires: "2027-03-09",
+      daysLeft: -1,
     });
     // Without a date, the function uses today.
-    expect(aiReadiness(withAccess(EMPTY, CLAUDE, "2000-01-01")).kind).toBe("expired");
+    expect(aiReadiness(withAccess(EMPTY, CLAUDE, "2000-01-01"))).toMatchObject({
+      kind: "ready",
+      daysLeft: expect.any(Number) as number,
+    });
   });
 
   it("counts the days to a day, also over the change to summer time", () => {
@@ -108,6 +114,13 @@ describe("AI settings", () => {
     expect(daysUntil("2027-04-10", TODAY)).toBe(31);
     expect(daysUntil("2027-03-09", new Date(2027, 2, 10, 0, 5))).toBe(-1);
     expect(daysUntil("2027-03-11", new Date(2027, 2, 10, 23, 55))).toBe(1);
+  });
+
+  it("warns only when the key ends in 14 days or fewer, or has ended", () => {
+    expect(keyEndText("2027-03-09", -1)).toBe("Der Key ist am 09.03.2027 abgelaufen.");
+    expect(keyEndText("2027-03-10", 0)).toBe("Der Key läuft heute ab.");
+    expect(keyEndText("2027-03-24", 14)).toBe("Der Key läuft in 14 Tagen ab.");
+    expect(keyEndText("2027-03-25", 15)).toBeNull();
   });
 
   it("writes days in German", () => {

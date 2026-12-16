@@ -49,9 +49,8 @@ function subscribe(listener: () => void): () => void {
 export type AiSettingsSource = "kept" | "fresh";
 
 /**
- * The AI setup on this computer: the settings in the data folder (`ai/ai.json`) and the keys (with
- * their last days) in
- * the browser. Use it inside the `DataFileProvider` of an app. With `kept` (default), the hook
+ * The AI setup on this computer: the settings in the data folder (`ai/ai.json`), and the keys and
+ * their last days in the browser. Use it inside the `DataFileProvider` of an app. With `kept` (default), the hook
  * reads both once per page and data folder. With `fresh`, it reads both each time it starts.
  * `save()` writes both. `reload()` reads both again.
  */
