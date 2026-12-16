@@ -1590,7 +1590,10 @@ function createView(container: HTMLElement, scene: SceneName): View {
         court.update({
           // Her hall is only in her own form of the nest: the other forms have walls at the sides.
           show: shown === "antnest" && shownForm === "anthill",
-          arrival: arrivalOf(state),
+          // The floor is larger than the field (SCENE_SCALE): in the arrival, it goes farther on the screen than the
+          // way in field units. The hill lies on a base that the floor paints: it must go just as far (the user saw the
+          // hill move away from its place on the floor).
+          arrival: arrivalOf(state) * SCENE_SCALE,
           queen: queen === undefined ? null : { x: queen.x, y: queen.y },
           rise: queen?.rise ?? 1,
           drum: queen === undefined ? 0 : antQueenAlarm(state, queen).drum,
