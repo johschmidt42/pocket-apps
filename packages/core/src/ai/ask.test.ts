@@ -162,6 +162,88 @@ describe("askAi with Claude", () => {
   });
 });
 
+describe("askAi with web pages", () => {
+  const PAGES = { ...REQUEST, readPages: { domains: ["www.crossfit.com"] } };
+
+  it("lets Claude read a page and takes the JSON after the last tool block", async () => {
+    const fetch = answer(
+      json(
+        claudeMessage([
+          { type: "text", text: "Ich lese die Seite." },
+          {
+            type: "server_tool_use",
+            id: "t1",
+            name: "web_fetch",
+            input: { url: "https://www.crossfit.com/benchmark/fran" },
+          },
+          {
+            type: "web_fetch_tool_result",
+            tool_use_id: "t1",
+            content: {
+              type: "web_fetch_result",
+              url: "https://www.crossfit.com/benchmark/fran",
+              retrieved_at: "2026-12-16T10:00:00Z",
+              content: {
+                type: "document",
+                source: { type: "text", media_type: "text/plain", data: "Fran" },
+              },
+            },
+          },
+          {
+            type: "server_tool_use",
+            id: "t2",
+            name: "web_fetch",
+            input: { url: "https://www.crossfit.com/benchmark/murph" },
+          },
+          {
+            type: "web_fetch_tool_result",
+            tool_use_id: "t2",
+            content: { type: "web_fetch_tool_result_error", error_code: "url_not_accessible" },
+          },
+          { type: "text", text: '{"answer":2}' },
+        ]),
+      ),
+    );
+
+    const result = await askAi(CLAUDE, PAGES, fetch);
+
+    expect(result).toMatchObject({
+      kind: "ok",
+      data: { answer: 2 },
+      reply: { role: "assistant", text: '{"answer":2}' },
+      pagesRead: ["https://www.crossfit.com/benchmark/fran"],
+    });
+    expect(body(fetch)).toMatchObject({
+      tools: [
+        {
+          type: "web_fetch_20250910",
+          name: "web_fetch",
+          allowed_domains: ["www.crossfit.com"],
+          max_uses: 2,
+          max_content_tokens: 10_000,
+        },
+      ],
+    });
+  });
+
+  it("gives an empty list when Claude reads no page", async () => {
+    const fetch = answer(json(claudeMessage([{ type: "text", text: '{"answer":2}' }])));
+
+    expect(await askAi(CLAUDE, PAGES, fetch)).toMatchObject({ kind: "ok", pagesRead: [] });
+  });
+
+  it("sends no tool without pages, and none to OpenAI", async () => {
+    const claude = answer(json(claudeMessage([{ type: "text", text: '{"answer":2}' }])));
+    await askAi(CLAUDE, REQUEST, claude);
+    expect(body(claude)).not.toHaveProperty("tools");
+
+    const openAi = answer(json(openAiResponse([{ type: "output_text", text: '{"answer":2}' }])));
+    const result = await askAi(OPENAI, PAGES, openAi);
+    expect(result).not.toHaveProperty("pagesRead");
+    expect(body(openAi)).not.toHaveProperty("tools");
+  });
+});
+
 describe("askAi with OpenAI", () => {
   it("sends the request and parses the answer", async () => {
     const fetch = answer(

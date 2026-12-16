@@ -7,6 +7,7 @@ import { SortHint } from "@pocket-apps/ui/sort-hint";
 import { Dumbbell, History, ListCheck, PersonStanding, Plus, Sparkles, Star } from "lucide-react";
 import { useState } from "react";
 import { AiEntryDialog, type AiEntryState } from "./ai-entry-dialog.tsx";
+import { WorkoutChatDialog } from "./workout-chat-dialog.tsx";
 import { NO_EXERCISE_FILTER, type ExerciseFilter } from "./exercise-filter.ts";
 import { ExerciseLibrary } from "./exercise-library.tsx";
 import { HistoryList } from "./history-list.tsx";
@@ -37,6 +38,7 @@ import {
   resultsOf,
   upsertResult,
   upsertWorkout,
+  type Workout,
 } from "./workouts.ts";
 
 const TABS = ["workouts", "upNext", "favorites", "history", "exercises"] as const;
@@ -73,6 +75,7 @@ export function LogbookView({ ask }: LogbookViewProps) {
   const [resultDraft, setResultDraft] = useState<ResultDraft | null>(null);
   const [workoutDialog, setWorkoutDialog] = useState<WorkoutDialogState>({ kind: "closed" });
   const [aiEntry, setAiEntry] = useState<AiEntryState>(null);
+  const [chatWorkout, setChatWorkout] = useState<Workout | null>(null);
 
   /** Removes the photos of the chats of removed results. A photo that stays does no harm. */
   function removePhotos(results: readonly Result[]) {
@@ -105,6 +108,9 @@ export function LogbookView({ ask }: LogbookViewProps) {
           }}
           onAddWithAi={() => {
             setAiEntry({ focus: open });
+          }}
+          onAskAi={() => {
+            setChatWorkout(open);
           }}
           onEditResult={(result) => {
             setResultDraft({ workout: open, result });
@@ -243,6 +249,16 @@ export function LogbookView({ ask }: LogbookViewProps) {
         }}
         onClose={() => {
           setResultDraft(null);
+        }}
+      />
+
+      <WorkoutChatDialog
+        workout={chatWorkout}
+        results={chatWorkout ? resultsOf(data, chatWorkout.id) : []}
+        display={display}
+        ask={ask}
+        onClose={() => {
+          setChatWorkout(null);
         }}
       />
 
