@@ -290,6 +290,28 @@ test.describe("trainingsbuch in Chrome and Edge", () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test("answers a question about a workout with the AI", async ({ page, pageErrors }) => {
+    const requests = await fakeClaude(page, {
+      answer: "Teile die Thruster 11-10, 8-7, 5-4.",
+      followUps: ["Und die Pull-ups?"],
+      pageNotes: null,
+    });
+    await withDataFolder(page);
+    await page.goto(releaseUrl("trainingsbuch.html"));
+    await page.getByRole("button", { name: "Ordner wählen …" }).click();
+    await page.getByRole("button", { name: /^Fran/ }).click();
+
+    await page.getByRole("button", { name: "Frag die KI" }).click();
+    const chat = await setUpAi(page, "Frag die KI");
+    await chat.getByRole("button", { name: "Wie gehe ich das Workout am besten an?" }).click();
+    await expect(chat.getByText("Teile die Thruster 11-10, 8-7, 5-4.")).toBeVisible();
+    await expect(chat.getByRole("button", { name: "Und die Pull-ups?" })).toBeVisible();
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toContain('"type":"web_fetch_20250910"');
+    expect(requests[0]).toContain("https://www.crossfit.com/benchmark/fran");
+    expect(pageErrors).toEqual([]);
+  });
+
   test("adds a new workout without a result from a text with the AI", async ({
     page,
     pageErrors,

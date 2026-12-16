@@ -34,6 +34,12 @@ export type AiRequest<T> = {
   schema: z.ZodType<T>;
   /** Cancels the request. */
   signal?: AbortSignal;
+  /**
+   * Optional, only for Claude: the AI may read web pages of these domains, for example
+   * `{ domains: ["www.crossfit.com"] }`. It reads only an address that is in a message of the
+   * user, and only when the question needs the page. OpenAI ignores this field.
+   */
+  readPages?: { domains: readonly string[] };
 };
 
 export type AiFailure =
@@ -52,7 +58,16 @@ export type AiFailure =
  * The result of a request. It never throws. `reply` is the answer as a message: add it to the
  * conversation before the next message of the user.
  */
-export type AiResult<T> = { kind: "ok"; data: T; reply: AiMessage; usage: AiUsage } | AiFailure;
+export type AiResult<T> =
+  | {
+      kind: "ok";
+      data: T;
+      reply: AiMessage;
+      usage: AiUsage;
+      /** Only for Claude with `readPages`: the addresses of the pages that the AI read. Often empty. */
+      pagesRead?: readonly string[];
+    }
+  | AiFailure;
 
 /** A function that sends one request. Apps get it from `useAi()`. Tests give a fake. */
 export type AskAi = <T>(request: AiRequest<T>) => Promise<AiResult<T>>;
@@ -71,6 +86,26 @@ const FALLBACK_MODELS: ReadonlySet<string> = new Set([
   "claude-opus-5",
   "claude-sonnet-5-5",
 ]);
+
+/** At most this many pages per request: a page costs tokens. */
+const MAX_PAGES = 2;
+
+/** At most about this many tokens of one page. A page of crossfit.com has fewer. */
+const MAX_PAGE_TOKENS = 10_000;
+
+/**
+ * The tool of Claude that reads a web page. The basic version: the newer versions let Claude
+ * filter the page with code first, which takes more time for a short page.
+ */
+function webFetchTool(domains: readonly string[]) {
+  return {
+    type: "web_fetch_20250910" as const,
+    name: "web_fetch" as const,
+    allowed_domains: [...domains],
+    max_uses: MAX_PAGES,
+    max_content_tokens: MAX_PAGE_TOKENS,
+  };
+}
 
 /** The browser calls the API directly. The key stays in the browser (see ai-keys.ts). */
 const BROWSER_OPTIONS = { dangerouslyAllowBrowser: true, maxRetries: 2 } as const;
@@ -148,6 +183,7 @@ function sendToClaude<T>(access: AiAccess, request: AiRequest<T>, fetch: typeof 
     // Automatic caching: the API keeps the conversation up to the last message for 5 minutes.
     // In the next round, this part costs only a part of the input price.
     cache_control: { type: "ephemeral" as const },
+    ...(request.readPages && { tools: [webFetchTool(request.readPages.domains)] }),
   };
   const options = { signal: request.signal };
   return FALLBACK_MODELS.has(access.model)
@@ -174,8 +210,16 @@ async function askClaude<T>(
   const response = await sendToClaude(access, request, fetch);
   // Check the stop reason before the content: a refusal has no valid answer.
   if (response.stop_reason === "refusal") return { kind: "refused" };
-  // The answer can also have thinking blocks. Only the text blocks hold the JSON.
-  const text = response.content.map((block) => (block.type === "text" ? block.text : "")).join("");
+  // The answer can also have thinking blocks. Only the text blocks hold the JSON. Before a tool
+  // call (a page), Claude can write a short text: the JSON comes after the last tool block.
+  const content: readonly { type: string }[] = response.content;
+  const lastTool = content.findLastIndex(
+    (block) => !["text", "thinking", "redacted_thinking"].includes(block.type),
+  );
+  const text = response.content
+    .slice(lastTool + 1)
+    .map((block) => (block.type === "text" ? block.text : ""))
+    .join("");
   const answer = parseAnswer(request.schema, text);
   if (answer.kind === "bad-answer") return answer;
   return {
@@ -184,6 +228,13 @@ async function askClaude<T>(
     reply: reply(text),
     // After a fallback, another model answered. Its price counts.
     usage: claudeUsage(response.model, response.usage),
+    ...(request.readPages && {
+      pagesRead: response.content.flatMap((block) =>
+        block.type === "web_fetch_tool_result" && block.content.type === "web_fetch_result"
+          ? [block.content.url]
+          : [],
+      ),
+    }),
   };
 }
 

@@ -3,6 +3,18 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-16: Claude reads a web page for the AI chat (core, trainingsbuch)
+
+- **Context:** "Frag die KI" in `trainingsbuch` answers questions about one workout. For some questions, the official page of the workout helps, for example for the story of a hero or the official scaling. The browser cannot read the page (Content Security Policy, CORS).
+- **Decision:** `AiRequest` has the optional field `readPages: { domains }`. For Claude, `ask()` then adds the server tool `web_fetch`: the servers of Anthropic read the page. The tool has no fee beyond the tokens. Claude reads only addresses that are in a message of the user. Thus the app puts the link of the workout into the first message.
+- **Decision:** The basic tool version `web_fetch_20250910`, with at most 2 pages and about 10,000 tokens per page. The newer versions let Claude filter the page with code first. A page of crossfit.com is short, so the filter only takes more time.
+- **Decision:** The answer JSON comes after the last tool block: Claude can write a short text before it reads a page.
+- **Decision:** The instructions tell the AI to read the page only when the question needs facts from it. The answer has a field `pageNotes` with the facts of the page. It stays in the conversation, so that a follow-up question does not read the page again.
+- **Decision:** The chat is not saved. It is about a question now, not about a result.
+- **Rejected:** The web search of OpenAI: it searches the whole web and has a fee per search. With OpenAI, the AI answers from its knowledge.
+- **Limit:** The answer can end with `pause_turn` when the server tools take too long. Then `ask()` gives `bad-answer`. With at most 2 pages, this should not happen.
+- **Limit:** We could not test the tool with a real key before the release. If crossfit.com blocks the servers of Anthropic, Claude answers without the page.
+
 ## 2026-12-16: A link to the page of each workout (trainingsbuch)
 
 - **Context:** Later, the user wants to ask the AI questions about a workout, for example about a strategy or about scaling. The AI gets more context if it can read the page of the workout. The Claude tool `web_fetch` reads only addresses that are in the conversation. The browser itself cannot read these pages: the Content Security Policy and CORS block them.

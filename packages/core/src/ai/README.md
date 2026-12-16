@@ -113,6 +113,28 @@ The model reads the full conversation in each round. Thus each round costs more 
 
 The provider keeps the start of the conversation in its cache for 5 minutes, if it has enough tokens (Claude Opus 5.5: 512, OpenAI: 1,024). An image has about 300 to 2,500 tokens. In the next round, the cached part costs only a part of the price. Put an image or a PDF file only into the message where the user added it, so that the start stays the same.
 
+## Web pages
+
+Only Claude can read a web page, with its tool `web_fetch`. Give `readPages` with the domains that the AI may read:
+
+```ts
+await ai.ask({
+  instructions,
+  messages,
+  schema,
+  signal,
+  readPages: { domains: ["www.crossfit.com"] },
+});
+```
+
+- Claude reads only an address that is in a message of the user. Put the address into the text of the message, not only into `instructions`.
+- Claude reads at most 2 pages per request, with at most about 10,000 tokens each. The page costs only tokens, no extra fee. Tell the AI in `instructions` when it should read the page, so that it does not read it for each question.
+- `result.pagesRead` has the addresses of the pages that Claude read. It is often empty. Show the user when the AI read a page.
+- A page that Claude cannot read (for example a block of the website) is no failure: Claude answers without it.
+- The page is not in `result.reply`. In the next round, Claude reads it again if it needs it. To keep facts of the page, give the answer schema a field for them (see `pageNotes` in `apps/trainingsbuch/src/workout-chat.ts`).
+- OpenAI ignores `readPages`. Tell the AI in `instructions` that it cannot read pages, and do not name the page in `AiDataNotice`.
+- The browser does not read the page: the Content Security Policy needs no change.
+
 ## Images
 
 Call `await imageForAi(file)`. Use `accept="image/*"` on the `FileButton`.
