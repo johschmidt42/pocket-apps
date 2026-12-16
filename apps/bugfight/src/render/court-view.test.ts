@@ -1,5 +1,3 @@
-import { ARRIVAL } from "../content/tuning.ts";
-import { FIELD } from "../sim/field.ts";
 import type { InstancedMesh, Mesh, MeshBasicMaterial, ShaderMaterial } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ANT_QUEEN } from "../content/enemies.ts";
@@ -38,8 +36,8 @@ const meshesOf = (view: View) =>
 /** How clear the whole court is now (it fades after her death). */
 const fadeOf = (view: View): unknown => meshesOf(view)[0]!.material.uniforms.fade?.value;
 const shown = (view: View) => meshesOf(view).reduce((sum, mesh) => sum + mesh.count, 0);
-const ground = (view: View, name: "hill" | "road") =>
-  (view.object.getObjectByName(name) as Mesh<never, MeshBasicMaterial>).material;
+const hill = (view: View) =>
+  (view.object.getObjectByName("hill") as Mesh<never, MeshBasicMaterial>).material;
 
 describe("the view of the hall of the queen", () => {
   afterEach(() => {
@@ -63,18 +61,17 @@ describe("the view of the hall of the queen", () => {
     expect(shown(view)).toBe(courtiers().length);
     // The whole hall is still far up, out of the field: it lies on the ground, which brings it.
     expect(view.object.position.y).toBe(900);
-    expect(ground(view, "hill").opacity).toBe(1);
-    expect(ground(view, "road").opacity).toBe(1);
-    // The end of the road is under the bottom edge of the field, also at the start of the arrival.
-    const road = view.object.getObjectByName("road")!;
-    expect(road.position.y - road.scale.y / 2 + ARRIVAL.distance).toBeLessThan(-FIELD.height / 2);
+    expect(hill(view).opacity).toBe(1);
+    // The hill is the painted picture of the user, with its own soft edge (no white square).
+    expect(hill(view).map?.image).toBeDefined();
+    expect(hill(view).transparent).toBe(true);
     view.update(FIGHT);
     expect(view.object.position.y).toBe(0);
     expect(fadeOf(view)).toBe(1);
     view.dispose();
   });
 
-  it("lets the court run away and fade after her death, and keeps the hill and the road", () => {
+  it("lets the court run away and fade after her death, and keeps the hill", () => {
     fakeCanvas();
     const view = createCourtView();
     for (let index = 0; index < 8; index++) view.update(FIGHT);
@@ -86,7 +83,7 @@ describe("the view of the hall of the queen", () => {
     view.update({ ...FIGHT, queen: null, seconds: FLEE_SECONDS });
     expect(shown(view)).toBe(0);
     expect(view.object.visible).toBe(true);
-    expect(ground(view, "hill").opacity).toBe(1);
+    expect(hill(view).opacity).toBe(1);
     // She comes again (a new game): the court comes again too.
     view.update(FIGHT);
     expect(shown(view)).toBe(courtiers().length);

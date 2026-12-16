@@ -1589,7 +1589,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
         );
         court.update({
           // Her hall is only in her own form of the nest: the other forms have walls at the sides.
-          show: shown === "antnest" && shownForm === "throne",
+          show: shown === "antnest" && shownForm === "anthill",
           arrival: arrivalOf(state),
           queen: queen === undefined ? null : { x: queen.x, y: queen.y },
           rise: queen?.rise ?? 1,

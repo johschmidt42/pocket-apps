@@ -1156,15 +1156,15 @@ describe("the picture of the game", () => {
       view.setScene("antnest", form);
       expect(lightsOf(scene)).toHaveLength(2);
     }
-    // The brood chambers have a warm, red light.
-    view.setScene("antnest", "brood");
-    expect(lightsOf(scene)[0]?.color.getHexString()).toBe("ffe8dc");
+    // The pit of the pupae has a warm evening light.
+    view.setScene("antnest", "nursery");
+    expect(lightsOf(scene)[0]?.color.getHexString()).toBe("ffe9d6");
     const before = [...scene.children];
-    view.setScene("antnest", "brood");
+    view.setScene("antnest", "nursery");
     expect(scene.children.every((child, index) => child === before[index])).toBe(true);
-    view.setScene("antnest", "fungus");
+    view.setScene("antnest", "hollow");
     expect(scene.children.every((child, index) => child === before[index])).toBe(false);
-    view.setScene("antnest", "brood");
+    view.setScene("antnest", "nursery");
     // The nest of the free play has no form: it is another picture.
     view.setScene("antnest");
     expect(lightsOf(scene)[0]?.color.getHexString()).toBe("fff6ea");
@@ -1179,7 +1179,7 @@ describe("the picture of the game", () => {
     view.setScene("antnest");
     show(view, state, 0.1);
     expect(court().visible).toBe(false);
-    view.setScene("antnest", "throne");
+    view.setScene("antnest", "anthill");
     show(view, state, 0.1);
     expect(court().visible).toBe(true);
     view.dispose();
@@ -1189,11 +1189,11 @@ describe("the picture of the game", () => {
     const { view, scene } = createView("antnest");
     const state = createState(1);
     const passage = () => scene.getObjectByName("passage")!;
-    view.setScene("antnest", "brood");
+    view.setScene("antnest", "nursery");
     const lights = lightsOf(scene)[0]?.color.getHexString();
-    view.passTo("antnest", "brood");
+    view.passTo("antnest", "nursery");
     expect(passage().visible).toBe(false);
-    view.passTo("antnest", "fungus");
+    view.passTo("antnest", "hollow");
     show(view, state, 0.1);
     expect(passage().visible).toBe(true);
     // Still dark: the old picture.
@@ -1202,8 +1202,8 @@ describe("the picture of the game", () => {
     expect(passage().visible).toBe(false);
     expect(lightsOf(scene)[0]?.color.getHexString()).not.toBe(lights);
     // A picture at once ends a passage, with no change after it.
-    view.passTo("antnest", "brood");
-    view.setScene("antnest", "tunnels");
+    view.passTo("antnest", "nursery");
+    view.setScene("antnest", "trails");
     show(view, state, 2);
     expect(passage().visible).toBe(false);
     view.dispose();

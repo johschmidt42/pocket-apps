@@ -105,12 +105,12 @@ describe("the campaign", () => {
       "workshop",
       "boss",
     ]);
-    // The fork of the stones is the first level of the chapter (the user, 2026-12-10), at the entrance of the nest.
+    // The fork of the stones is the first level of the chapter (the user, 2026-12-10), on the trails at the entrance.
     expect(chapter?.levels[0]).toMatchObject({
       id: "fork-workshop",
       fork: STONE_FORK,
       greeting: "fork",
-      form: "entrance",
+      form: "trails",
     });
     // Each chapter has one fork: its first level.
     const forks = CAMPAIGN_LEVELS.filter(
@@ -121,39 +121,39 @@ describe("the campaign", () => {
     );
     // The two mini bosses: the bullet ant first, at least 3 levels before the seed cracker (the user, 2026-12-10).
     const ids = chapter?.levels.map((level) => level.id) ?? [];
-    expect(levelOf("bullet-ant")).toMatchObject({ boss: "bulletant", form: "tunnels" });
+    expect(levelOf("bullet-ant")).toMatchObject({ boss: "bulletant", form: "burrow" });
     expect(ids.indexOf("seed-cracker") - ids.indexOf("bullet-ant")).toBeGreaterThan(3);
     // A workshop comes after each mini boss.
     expect(ids[ids.indexOf("bullet-ant") + 1]).toBe("nest-workshop");
     expect(ids[ids.indexOf("seed-cracker") + 1]).toBe("cracker-workshop");
     expect(levelOf("cracker-workshop")).toMatchObject({
       greeting: "grains",
-      form: "storerooms",
+      form: "granary",
     });
-    // The workshops of the nest: high mounds, the second one in the brood chambers with a pupa case. Each has its own
+    // The workshops of the nest: high mounds, the second one at the pit of the pupae with a pupa case. Each has its own
     // trick and its own greeting, and each sells one step more. The second one comes just before the queen.
     expect(levelOf("nest-workshop")).toMatchObject({
       shop: { stand: "mound", trick: "loops" },
       greeting: "disguise",
-      form: "tunnels",
+      form: "burrow",
     });
     expect(levelOf("queen-workshop")).toMatchObject({
       shop: { stand: "brood", trick: "twist" },
       greeting: "ahead",
-      form: "brood",
+      form: "nursery",
     });
-    expect(formOf(levelOf("queen-workshop"))).toBe("brood");
+    expect(formOf(levelOf("queen-workshop"))).toBe("nursery");
     expect(chapter?.levels.at(-2)?.id).toBe("queen-workshop");
-    // The honey chamber plays in the storerooms, with its passes of honeypot ants.
-    expect(levelOf("honey-chamber")).toMatchObject({ hazard: "honey", form: "storerooms" });
+    // The honey chamber plays at the stores with the honey, with its passes of honeypot ants.
+    expect(levelOf("honey-chamber")).toMatchObject({ hazard: "honey", form: "stores" });
     expect(wavesOfLevel(levelOf("honey-chamber"))).toEqual([{ honey: { passes: HONEY.passes } }]);
-    // After the roof crumbled, water breaks in.
-    expect(levelOf("flood")).toMatchObject({ hazard: "flood", form: "tunnels" });
+    // After the roof crumbled, the brook floods the tunnels that it laid bare.
+    expect(levelOf("flood")).toMatchObject({ hazard: "flood", form: "brookside" });
     expect(wavesOfLevel(levelOf("flood"))).toEqual([
       { flood: { rafts: FLOOD.rafts, jets: FLOOD.jets } },
     ]);
-    // The nuptial flight plays in the tunnels of the nest, with its swarms. It took the place of the cave-in.
-    expect(levelOf("nuptial-flight")).toMatchObject({ hazard: "nuptial", form: "tunnels" });
+    // The nuptial flight plays on the meadow over the nest, with its swarms. It took the place of the cave-in.
+    expect(levelOf("nuptial-flight")).toMatchObject({ hazard: "nuptial", form: "meadow" });
     expect(wavesOfLevel(levelOf("nuptial-flight"))).toEqual([
       { nuptial: { swarms: NUPTIAL.swarms } },
     ]);
@@ -175,7 +175,7 @@ describe("the campaign", () => {
       id: "queen",
       kind: "boss",
       boss: "antqueen",
-      form: "throne",
+      form: "anthill",
       pollen: 100,
       drops: 1.75,
     });

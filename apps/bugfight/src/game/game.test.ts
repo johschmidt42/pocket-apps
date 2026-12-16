@@ -191,7 +191,7 @@ describe("the options in the address", () => {
     // The old addresses: plain stones with the coating.
     expect(readOptions("?core=chili")).toMatchObject({ core: "plain", coat: "chili" });
     expect(readOptions("?core=resin")).toMatchObject({ core: "plain", coat: "resin" });
-    expect(readOptions("?form=fungus")).toMatchObject({ form: "fungus" });
+    expect(readOptions("?form=hollow")).toMatchObject({ form: "hollow" });
     expect(readOptions("?form=cellar")).not.toHaveProperty("form");
     expect(readOptions("?core=laser")).not.toHaveProperty("core");
     expect(readOptions("?barrel=double&drum=fast")).toMatchObject({
@@ -538,8 +538,8 @@ describe("the game", () => {
   }, 30000);
 
   it("paints the form of the ant nest of the address at the start", () => {
-    const { view } = setup({ scene: "antnest", form: "fungus", boss: "giantcutter" });
-    expect(view.setScene).toHaveBeenCalledExactlyOnceWith("antnest", "fungus");
+    const { view } = setup({ scene: "antnest", form: "hollow", boss: "giantcutter" });
+    expect(view.setScene).toHaveBeenCalledExactlyOnceWith("antnest", "hollow");
   });
 
   it("paints the garden first, and lets the player choose the pond on the setup screen", async () => {
@@ -1049,9 +1049,9 @@ describe("the campaign", () => {
       { ...NEW_PROGRESS, cleared: ["first-wings", "toolbox", "rain", "workshop", "mini-boss"] },
     );
     game.openCampaign();
-    // The fork of the stones comes first, at the entrance of the nest.
+    // The fork of the stones comes first, at the entrance of the nest: on its trails.
     expect(game.info().level?.id).toBe("fork-workshop");
-    expect(view.setScene).toHaveBeenLastCalledWith("antnest", "entrance");
+    expect(view.setScene).toHaveBeenLastCalledWith("antnest", "trails");
     game.chooseLevel("rain");
     expect(view.setScene).toHaveBeenLastCalledWith("garden", null);
   });

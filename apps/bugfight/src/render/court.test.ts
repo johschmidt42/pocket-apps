@@ -71,6 +71,12 @@ describe("the court of the queen", () => {
     expect(ANT_QUEEN.hall.tunnel.y).toBeCloseTo(deep.y, 0);
   });
 
+  it("lets her carriers take off at the foot of the ramp of the picture, where its trails go out", () => {
+    const foot = onHill(ENTRANCE_WAY.rampFoot);
+    expect(ANT_QUEEN.hall.rampFoot.x).toBeCloseTo(foot.x, 0);
+    expect(ANT_QUEEN.hall.rampFoot.y).toBeCloseTo(foot.y, 0);
+  });
+
   it("comes out of the tunnel in two lanes, and gets clear as it comes up out of the dark", () => {
     const fromHill = courtiers().filter((courtier) => courtier.fromHill);
     const lanes = new Set(fromHill.map((courtier) => Math.round(courtier.way[0]!.x)));

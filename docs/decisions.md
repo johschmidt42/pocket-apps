@@ -3,6 +3,13 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-15: A painted picture as a texture in the scene of bugfight
+
+- **Context:** The user painted the hill of the queen of the ants (chapter 1) as a picture and wanted it in the game. The scenes of `bugfight` paint all their pictures with code on a canvas at the start. The hill is not a background of an element: it is a part of the 3D scene, and it comes with the ground.
+- **Decision:** The picture is a WebP file next to the code (`apps/bugfight/src/render/pictures/queen-hill.webp`). The code imports it with the Vite suffix `?inline`: the build puts it into the app file as a data URL. three.js loads it with `TextureLoader` when the hall shows the first time. The edge of the picture is transparent and soft: the painted floor around it (`nest-anthill-painter.ts`) has the same colors at the edge, so that the hill is a part of the ground.
+- **Decision:** Each picture has its source and its steps in a README next to it (`pictures/README.md`). Keep each file small: WebP, at most 1024 pixels, about 150 KB.
+- **Rejected:** A painted copy of the hill in code (the hill of the user looks better). A hill as a CSS background over the canvas (it must move with the ground and lie under the figures).
+
 ## 2026-12-15: The state of bugfight in several files
 
 - **Context:** `apps/bugfight/src/sim/state.ts` had 5454 lines: the types of Seven, of all enemies and of all bosses, and `createState()`. For chapter 5, about ten agents worked at the same time, each in its own worktree. Each one added its types to this file: 5 of the 20 merges of chapter 5 had a conflict in it.

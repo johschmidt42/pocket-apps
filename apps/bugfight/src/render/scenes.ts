@@ -8,11 +8,12 @@ import {
   type SceneName,
 } from "../content/scenes.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
-import { ANTNEST_ART, NEST_ARTS } from "./antnest-painter.ts";
+import { ANTNEST_ART } from "./antnest-painter.ts";
 import { AUTUMN_ART } from "./autumn-painter.ts";
 import { CAVE_ART } from "./cave-painter.ts";
 import { CELLAR_ARTS } from "./cellar-forms.ts";
 import { CELLAR_ART } from "./cellar-painter.ts";
+import { NEST_ARTS } from "./nest-forms.ts";
 import { FOREST_ARTS } from "./forest-forms.ts";
 import { FOREST_ART } from "./forest-painter.ts";
 import { GARDEN_ART } from "./garden-painter.ts";

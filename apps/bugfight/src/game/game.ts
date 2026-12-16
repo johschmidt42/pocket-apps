@@ -456,7 +456,7 @@ export type GameOptions = {
   /** The scene at the start. */
   scene?: SceneName;
   /**
-   * The form of the scene at the start of the free play (`?form=fungus`), for example for a boss on its own floor. Only
+   * The form of the scene at the start of the free play (`?form=hollow`), for example for a boss on its own floor. Only
    * the ant nest and the forest have forms.
    */
   form?: SceneForm;
@@ -578,7 +578,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?debug`, `?hit`, `?bot`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?pollen=60`, `?flow=journey`.
  * - `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`).
  * - `?hazard=popcorn` (or another name in `HAZARDS`, not the rain): the free play plays this hazard of the campaign.
- * - `?scene=pond` (or another name in `SCENES`), `?form=fungus` (or another name in `SCENE_FORMS`).
+ * - `?scene=pond` (or another name in `SCENES`), `?form=hollow` (or another name in `SCENE_FORMS`).
  * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?campaign=all`: all levels are won.
  * - `?log`: a log of the play. It is the only option with which the game still saves (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),

@@ -2504,8 +2504,9 @@ export const ANT_QUEEN = {
    */
   gatherSeconds: 6.5,
   /**
-   * Her hall (`render/court.ts`, `render/hall-painter.ts`): the hill at the top in the middle (its middle and its
-   * radius), the deep end of the tunnel in its front slope, and the foot of its ramp. In her hall, she comes out of
+   * Her hall (`render/court.ts`, `render/hall-painter.ts`): the hill at the top (its middle and its radius), the deep
+   * end of the tunnel in its slope at the bottom right, and the foot of the hill below the tunnel, where the trails of
+   * the picture go out. The hill is a little to the left: thus the tunnel is in the middle. In her hall, she comes out of
    * the tunnel (the user's wish, 2026-12-08), in `riseSeconds`. Her size in the picture shows her height: she starts
    * far down, at the part `riseFrom` of her size. First her carriers bring her low up the tunnel and down the ramp
    * (the first part `crawl.part` of the time, up to the size `crawl.rise`). Then they take off: she flies in a curve to
@@ -2514,9 +2515,9 @@ export const ANT_QUEEN = {
    * user did not like a straight way up.
    */
   hall: {
-    hill: { x: 0, y: 250, radius: 130 },
+    hill: { x: -54, y: 259, radius: 170 },
     tunnel: { x: 0, y: 211 },
-    rampFoot: { x: 0, y: 104 },
+    rampFoot: { x: 36, y: 128 },
     riseSeconds: 3.6,
     riseFrom: 0.15,
     crawl: { part: 0.35, rise: 0.4 },

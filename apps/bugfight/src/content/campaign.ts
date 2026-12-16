@@ -197,10 +197,10 @@ export type Hazard = (typeof HAZARDS)[number];
  * - "tree": the tree with the shop of the mechanic on its deck, and the mechanic (the first workshop, in the garden).
  * - "mark": only the round mark where Seven lands, with no mechanic: for a workshop before its model is made (so the
  *   workshops of the ant nest started, 2026-12-09).
- * - "mound": a high mound of earth in the tunnels of the ant nest, with the workshop on its flat top, a bottle cap where
+ * - "mound": a high mound of earth at the ant nest, with the workshop on its flat top, a bottle cap where
  *   Seven lands, and a sister of the mechanic: an ant-mimic jumping spider (`models/antspider.ts`, the user agreed on
  *   2026-12-09). It is high, as the deck of the tree: the workshop is larger than the small ants on the floor.
- * - "brood": the same mound in the brood chambers, just before the queen: redder earth, and the workshop is an empty
+ * - "brood": the same mound at the brood, just before the queen: redder earth, and the workshop is an empty
  *   pupa case with a curtain of silk.
  * - "stump": the stump of a tree in the forest, with the workshop on its cut top.
  * - "basket": a closed picnic basket of wicker at the picnic, with the workshop on its lid.
@@ -705,7 +705,7 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound" },
         stock: STOCK_OF_CHAPTER_1,
-        form: "entrance",
+        form: "trails",
         greeting: "fork",
         fork: STONE_FORK,
       },
@@ -716,7 +716,7 @@ export const CAMPAIGN: CampaignPart[] = [
         id: "nest-entrance",
         pollen: 40,
         kind: "waves",
-        form: "entrance",
+        form: "trails",
         waves: [["ants"], ["fireants"], ["ants", "leafcutters"], ["woodants"]],
         // The flying ants draw a heart and turn in rings; the wheels of the fire ants turn and drift; then the flying
         // ants come from the sides while the leafcutter ants fall as rain; the wood ants come as a helix of two strands,
@@ -730,13 +730,13 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 0.8,
         onlyPrimary: false,
       },
-      // In the tunnels: the carpenter ants that dive. (The guard ants were in this level and in later ones: the user found
+      // The tunnels, opened along the brook (the form "brookside"): the carpenter ants that dive. (The guard ants were in this level and in later ones: the user found
       // them no fun, 2026-12-08.)
       {
         id: "tunnels",
         pollen: 50,
         kind: "waves",
-        form: "tunnels",
+        form: "brookside",
         waves: [
           ["carpenters"],
           ["leafcutters", "woodants"],
@@ -759,14 +759,14 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 0.85,
         onlyPrimary: false,
       },
-      // The hazard level: the nuptial flight. Swarms of winged ants fly through the tunnels, and Seven shoots them. (The
+      // The hazard level: the nuptial flight. Swarms of winged ants fly up from the meadow over the nest, and Seven shoots them. (The
       // cave-in was here first: the user found it no fun. The nuptial flight replaced it, 2026-12-10.)
-      { id: "nuptial-flight", pollen: 60, kind: "hazard", hazard: "nuptial", form: "tunnels" },
+      { id: "nuptial-flight", pollen: 60, kind: "hazard", hazard: "nuptial", form: "meadow" },
       // The first mini boss of the chapter (the user's wish, 2026-12-10: the bullet ant comes first, and at least 3
-      // levels lie between two mini bosses): the bullet ant lurks in her burrow in the floor of the tunnels.
-      { id: "bullet-ant", pollen: 50, kind: "boss", boss: "bulletant", form: "tunnels" },
+      // levels lie between two mini bosses): the bullet ant lurks in her burrow in the floor, before a bank of earth.
+      { id: "bullet-ant", pollen: 50, kind: "boss", boss: "bulletant", form: "burrow" },
       // The first workshop of the chapter, just after the bullet ant (the user, 2026-12-10: a workshop comes after each
-      // mini boss): on a high mound of earth in the tunnels. A sister of the mechanic runs it, an ant-mimic jumping
+      // mini boss): on a high mound of earth before the bank. A sister of the mechanic runs it, an ant-mimic jumping
       // spider. Seven flies two loops on his way. (Later, a workshop with a fork comes at the start of each chapter.)
       {
         id: "nest-workshop",
@@ -774,7 +774,7 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound", trick: "loops" },
         stock: STOCK_OF_CHAPTER_1,
-        form: "tunnels",
+        form: "burrow",
         greeting: "disguise",
       },
       // The storerooms: first the columns of the army ants alone, then the kinds of ants together.
@@ -782,7 +782,7 @@ export const CAMPAIGN: CampaignPart[] = [
         id: "storerooms",
         pollen: 50,
         kind: "waves",
-        form: "storerooms",
+        form: "stores",
         waves: [
           ["armyants"],
           ["leafcutters", "carpenters"],
@@ -812,13 +812,13 @@ export const CAMPAIGN: CampaignPart[] = [
       // The second hazard level (the user's wish, 2026-12-10, after the big ships of Chicken Invaders 3): in the
       // storerooms, where the nest keeps its honey, honeypot ants fly slowly through the field on long paths and lay
       // drops of honey. Seven dodges the drops and shoots the ants for pollen.
-      { id: "honey-chamber", pollen: 70, kind: "hazard", hazard: "honey", form: "storerooms" },
+      { id: "honey-chamber", pollen: 70, kind: "hazard", hazard: "honey", form: "stores" },
       // The fungus garden of the leafcutter ants: the kamikaze ants alone, mixed waves, and the trap-jaw ants alone.
       {
         id: "fungus-garden",
         pollen: 60,
         kind: "waves",
-        form: "fungus",
+        form: "hollow",
         waves: [
           ["kamikazes"],
           ["carpenters", "woodants"],
@@ -837,16 +837,16 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: false,
       },
       // The second mini boss of the chapter (the user's wish, 2026-12-10: each chapter has a mini boss; this chapter
-      // of the ants has two): the seed cracker guards the storerooms.
-      { id: "seed-cracker", pollen: 60, kind: "boss", boss: "seedcracker", form: "storerooms" },
-      // The second workshop, just after the seed cracker: on a mound in the storerooms. Seven flies a somersault.
+      // of the ants has two): the seed cracker guards the granary of the harvester ants.
+      { id: "seed-cracker", pollen: 60, kind: "boss", boss: "seedcracker", form: "granary" },
+      // The second workshop, just after the seed cracker: on a mound in the granary. Seven flies a somersault.
       {
         id: "cracker-workshop",
         pollen: 0,
         kind: "workshop",
         shop: { x: 480, y: 110, stand: "mound", trick: "flip" },
         stock: STOCK_OF_CHAPTER_1,
-        form: "storerooms",
+        form: "granary",
         greeting: "grains",
       },
       // The roof crumbles (the user's wish, 2026-12-08: a level with waves and clods at the same time, a mix of both):
@@ -855,7 +855,7 @@ export const CAMPAIGN: CampaignPart[] = [
         id: "crumbling-roof",
         pollen: 60,
         kind: "waves",
-        form: "fungus",
+        form: "hollow",
         waves: [
           ["fireants"],
           ["ants", "leafcutters"],
@@ -878,13 +878,13 @@ export const CAMPAIGN: CampaignPart[] = [
       },
       // The third hazard level (the user's wish, 2026-12-12: at least 3 levels before each boss): after the roof
       // crumbled, water breaks into the nest. Rafts of fire ants drift down, and jets of water shoot out of the walls.
-      { id: "flood", pollen: 60, kind: "hazard", hazard: "flood", form: "tunnels" },
+      { id: "flood", pollen: 60, kind: "hazard", hazard: "flood", form: "brookside" },
       // Near the queen: her brood chambers, the longest level.
       {
         id: "brood-chambers",
         pollen: 70,
         kind: "waves",
-        form: "brood",
+        form: "nursery",
         waves: [
           ["fireants", "woodants"],
           ["armyants", "carpenters"],
@@ -911,7 +911,7 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 1,
         onlyPrimary: false,
       },
-      // The second workshop, just before the queen, in the brood chambers: the last pollen buy strength for her.
+      // The third workshop, just before the queen, at the brood in the sun: the last pollen buy strength for her.
       // Seven flies a somersault with a twist. (Its mound is at the right, as the first one: the menu of the workshop
       // covers the left side.)
       {
@@ -920,12 +920,13 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "workshop",
         shop: { x: 480, y: 80, stand: "brood", trick: "twist" },
         stock: STOCK_OF_CHAPTER_1,
-        form: "brood",
+        form: "nursery",
         greeting: "ahead",
       },
-      // The queen fights in her own hall: no other level has its look (the user's wish, 2026-12-08).
+      // The queen fights in front of her hill, the painted picture of the user: no other level has its look (the user's
+      // wish, 2026-12-08; the hill since 2026-12-15).
       // It is the longest fight: the drops come more often than in the levels (the user's wish, 2026-12-12).
-      { id: "queen", pollen: 100, kind: "boss", boss: "antqueen", form: "throne", drops: 1.75 },
+      { id: "queen", pollen: 100, kind: "boss", boss: "antqueen", form: "anthill", drops: 1.75 },
     ],
   },
   {
@@ -2327,7 +2328,9 @@ function plainWavesOf(level: CampaignLevel): Wave[] {
     case "hazard":
       return [hazardWave(level)];
     case "boss":
-      return [level.form === "throne" ? gathering(BOSS_WAVES[level.boss]) : BOSS_WAVES[level.boss]];
+      return [
+        level.form === "anthill" ? gathering(BOSS_WAVES[level.boss]) : BOSS_WAVES[level.boss],
+      ];
     case "workshop":
       return [];
   }

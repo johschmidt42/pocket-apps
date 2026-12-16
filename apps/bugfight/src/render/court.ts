@@ -8,8 +8,8 @@ import type { Point } from "./paint-shapes.ts";
 /**
  * The court of the queen of the ants (the user's wish, 2026-12-08: her place looks like no other, and something happens
  * in it, as the storm in the fight with the big caterpillar). At the top of her hall stands a hill with the entrance
- * to the nest under the floor, and the cup of an acorn as its top. A road runs from it to the bottom edge
- * (`hall-painter.ts`). At her entrance, her workers climb out of the tunnel and walk in from out of the picture. They
+ * to the nest under the floor, and the cup of an acorn as its top: the painted picture of the user (`hall-painter.ts`).
+ * The worn trails of the picture go on over the floor (`nest-anthill-painter.ts`). At her entrance, her workers climb out of the tunnel and walk in from out of the picture. They
  * stand in a loose crowd on the left, at the top and on the right, also in the corners, around the hill. They are on
  * the floor, far below Seven: small and under the haze, as the workers on the trails. They are scenery: the sim does
  * not know them, they cannot be hit and they do not attack. In phase 1 they watch calmly. From phase 2 on, they drum to
@@ -147,7 +147,7 @@ function outOf(place: Point): Point {
 
 /**
  * The way of a worker out of the tunnel to its place: from deep in the tunnel up to its mouth, down the ramp, to the
- * side of the road, then to its place. The workers come in two lanes: the workers of the left side on the left.
+ * side of the trail, then to its place. The workers come in two lanes: the workers of the left side on the left.
  */
 function hillWay(place: Point): Point[] {
   const side = place.x < HILL.x ? -1 : 1;

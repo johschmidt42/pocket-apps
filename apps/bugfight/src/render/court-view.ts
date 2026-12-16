@@ -1,4 +1,3 @@
-import { ARRIVAL } from "../content/tuning.ts";
 import {
   CanvasTexture,
   DynamicDrawUsage,
@@ -15,12 +14,13 @@ import {
   Quaternion,
   ShaderMaterial,
   SRGBColorSpace,
+  TextureLoader,
   Vector3,
+  type Texture,
 } from "three";
 import { TO_LINEAR } from "./glsl.ts";
 import { ANT_QUEEN } from "../content/enemies.ts";
 import { clamp } from "../models/pose.ts";
-import { FIELD } from "../sim/field.ts";
 import { context2d } from "./paint-canvas.ts";
 import type { Point, Tone } from "./paint-shapes.ts";
 import { LAYER } from "./stage.ts";
@@ -30,26 +30,18 @@ import {
   fleeOpacity,
   FLEE_SECONDS,
   HILL,
-  onHill,
   type CourtMoment,
 } from "./court.ts";
-import {
-  ENTRANCE_REACH,
-  ENTRANCE_UNITS,
-  ENTRANCE_WAY,
-  paintEntrance,
-  paintRoad,
-  ROAD_REACH,
-} from "./hall-painter.ts";
+import { ENTRANCE_REACH, ENTRANCE_UNITS, HILL_PICTURE } from "./hall-painter.ts";
 import { upFromTunnel } from "./enemy-looks.ts";
 import { paintWorker } from "./workers-view.ts";
 
 /**
- * The hall of the queen of the ants in the picture (see `court.ts`): the hill at its top, the road, and her court in two
- * meshes, one for each step of the legs, each with all workers in one draw call. The hall shows only in the ant nest.
- * The hill and the road come with the ground in the arrival, and her workers come out of the tunnel and from out of
- * the picture.
- * After her death, her workers run away. The hill and the road stay until the scene changes.
+ * The hall of the queen of the ants in the picture (see `court.ts`): the hill at its top, and her court in two meshes,
+ * one for each step of the legs, each with all workers in one draw call. The hall shows only in her form of the nest
+ * (`anthill`). The trails of the ants to the hill are on the floor of the form (`nest-anthill-painter.ts`). The hill
+ * comes with the ground in the arrival, and her workers come out of the tunnel and from out of the picture.
+ * After her death, her workers run away. The hill stays until the scene changes.
  */
 export type CourtView = {
   object: Group;
@@ -67,7 +59,7 @@ export type CourtScene = {
   show: boolean;
   /**
    * The way of the ground to the hall that is still to come, in field units (`arrival.ts`): at the start of her fight,
-   * Seven flies to her hall, and the hill, the road and the court come with the ground. 0 without an arrival.
+   * Seven flies to her hall, and the hill and the court come with the ground. 0 without an arrival.
    */
   arrival: number;
   queen: Point | null;
@@ -84,11 +76,10 @@ export type CourtScene = {
 export const COURTIER_SIZE = 62;
 
 /**
- * The hill and the road are this much farther from the camera than the court: the workers walk on them. They are
- * still over the workers on the trails (`LAYER.workers`).
+ * The hill is this much farther from the camera than the court: the workers walk on it. It is still over the workers
+ * on the trails (`LAYER.workers`).
  */
 const HILL_DEPTH = 2;
-const ROAD_DEPTH = 3;
 /** Her shade is over the haze (`LAYER.haze`): this much nearer to the camera than the court. */
 const SHADE_RISE = LAYER.haze - LAYER.court + 5;
 
@@ -107,17 +98,6 @@ const SHADE = {
 
 /** The number of pixels of one picture of a worker, as the picture of a worker on a trail. */
 const CELL = 64;
-/** The number of pixels of the picture of the hill. */
-const HILL_PIXELS = 512;
-/**
- * The road runs from the foot of the ramp to far under the bottom edge of the field. In the arrival, the hall lies up
- * to `ARRIVAL.distance` higher: then the end of the road must still be under the bottom edge (the user saw it end in
- * the middle of the picture, 2026-12-09).
- */
-const ROAD_TOP = onHill(ENTRANCE_WAY.rampFoot).y;
-const ROAD_LENGTH = ROAD_TOP + FIELD.height / 2 + ARRIVAL.distance + 30;
-/** The picture of the road has about 0.8 pixels for each field unit along it. */
-const ROAD_PIXELS = { across: 160, along: Math.round(ROAD_LENGTH * 0.82) };
 
 /** The workers of the court are a dark warm brown, a little lighter than the workers on the trails. */
 const COURT_TONE: Tone = { hue: 18, saturation: 34, lightness: 17 };
@@ -180,13 +160,11 @@ function picture(
   return texture;
 }
 
-/** The picture of the hill: its middle is the middle of the canvas. */
-function hillPicture(): CanvasTexture {
-  return picture(HILL_PIXELS, (context) => {
-    context.translate(HILL_PIXELS / 2, HILL_PIXELS / 2);
-    context.scale(HILL_PIXELS / (2 * ENTRANCE_REACH), HILL_PIXELS / (2 * ENTRANCE_REACH));
-    paintEntrance(context);
-  });
+/** The picture of the hill: its middle is the middle of the hill. It loads from the app file, as a data URL. */
+function hillTexture(): Texture {
+  const texture = new TextureLoader().load(HILL_PICTURE.url);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
 }
 
 /** From 0 at `from` to 1 at `to`. */
@@ -206,20 +184,6 @@ function shadePicture(): CanvasTexture {
     context.fillStyle = gradient;
     context.fillRect(0, 0, pixels, pixels);
   });
-}
-
-/** The picture of the road: the middle of its top is the middle of the top of the canvas. */
-function roadPicture(): CanvasTexture {
-  const { across, along } = ROAD_PIXELS;
-  return picture(
-    across,
-    (context) => {
-      context.scale(across / (2 * ROAD_REACH), along / ROAD_LENGTH);
-      context.translate(ROAD_REACH, 0);
-      paintRoad(context, ROAD_LENGTH);
-    },
-    along,
-  );
 }
 
 export function createCourtView(): CourtView {
@@ -252,19 +216,19 @@ export function createCourtView(): CourtView {
     object.add(mesh);
     return { mesh, material, opacities, shape, map, fade };
   });
-  // The hill and the road lie under the workers: the workers climb out of the tunnel and walk on them.
-  const hillMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false });
+  // The hill lies under the workers: the workers climb out of the tunnel and walk on it.
+  // A little duller than the picture: as dull as the painted floor around it.
+  const hillMaterial = new MeshBasicMaterial({
+    color: 0xebebeb,
+    transparent: true,
+    depthWrite: false,
+  });
   const hill = new Mesh(geometry, hillMaterial);
   hill.name = "hill";
   const hillSide = (2 * ENTRANCE_REACH * HILL.radius) / ENTRANCE_UNITS;
   hill.scale.set(hillSide, hillSide, 1);
   hill.position.set(HILL.x, HILL.y, -HILL_DEPTH);
-  const roadMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false });
-  const road = new Mesh(geometry, roadMaterial);
-  road.name = "road";
-  road.scale.set(2 * ROAD_REACH, ROAD_LENGTH, 1);
-  road.position.set(HILL.x, ROAD_TOP - ROAD_LENGTH / 2, -ROAD_DEPTH);
-  object.add(road, hill);
+  object.add(hill);
   // Her shade lies over the workers and the hill: it falls on them. It is over the haze too: under it, the dark floor
   // hid it.
   const shadeMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 });
@@ -295,10 +259,8 @@ export function createCourtView(): CourtView {
     crowds.forEach(({ map }, step) => {
       map.value = workerPicture(step);
     });
-    hillMaterial.map = hillPicture();
+    hillMaterial.map = hillTexture();
     hillMaterial.needsUpdate = true;
-    roadMaterial.map = roadPicture();
-    roadMaterial.needsUpdate = true;
     shadeMaterial.map = shadePicture();
     shadeMaterial.needsUpdate = true;
   };
@@ -366,7 +328,7 @@ export function createCourtView(): CourtView {
         object.visible = false;
         return;
       } else {
-        // She is dead: the court runs away. The hill and the road stay.
+        // She is dead: the court runs away. The hill stays.
         fled = (fled ?? 0) + scene.seconds;
       }
       time += scene.seconds;
@@ -386,7 +348,7 @@ export function createCourtView(): CourtView {
     reset: hide,
     dispose() {
       geometry.dispose();
-      for (const material of [hillMaterial, roadMaterial, shadeMaterial]) {
+      for (const material of [hillMaterial, shadeMaterial]) {
         material.map?.dispose();
         material.dispose();
       }
