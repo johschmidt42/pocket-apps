@@ -1,3 +1,4 @@
+import { AiButton } from "@pocket-apps/core/ai";
 import { useCheckMarks } from "@pocket-apps/core/check-marks";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Label } from "@pocket-apps/ui/components/label";
@@ -114,10 +115,10 @@ export function RecipeDetail({
             ))}
           </ul>
         )}
-        <Button variant="outline" size="sm" className="self-start" onClick={onAskAi}>
+        <AiButton variant="outline" size="sm" className="self-start" onClick={onAskAi}>
           <MessageCircleQuestion data-icon="inline-start" />
           Frag die KI
-        </Button>
+        </AiButton>
       </header>
 
       {/* The row is always there with the same height: a check must not move the page. */}

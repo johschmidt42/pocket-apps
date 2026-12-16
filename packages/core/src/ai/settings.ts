@@ -40,8 +40,17 @@ export type AiSettings = z.infer<typeof aiSettingsSchema>;
 /** The API key for each provider in this browser. `null`: no key on this computer. */
 export type AiKeys = Record<AiProvider, string | null>;
 
-/** The AI setup on this computer: the settings from the data folder and the keys of the browser. */
-export type AiSetup = { settings: AiSettings; keys: AiKeys };
+/**
+ * The last day of the key of each provider in this browser, for example "2027-03-31". The user
+ * types it (optional). `null`: not known. It stays in the browser with the key.
+ */
+export type AiKeyDates = Record<AiProvider, string | null>;
+
+/**
+ * The AI setup on this computer: the settings from the data folder, and the keys and their last
+ * days from the browser.
+ */
+export type AiSetup = { settings: AiSettings; keys: AiKeys; expires: AiKeyDates };
 
 /** The access that an app uses for a request. */
 export type AiAccess = { provider: AiProvider; apiKey: string; model: string };
@@ -53,6 +62,11 @@ export function initialAiSettings(): AiSettings {
 
 /** No key in this browser yet. */
 export function noAiKeys(): AiKeys {
+  return { anthropic: null, openai: null };
+}
+
+/** No last day of a key in this browser yet. */
+export function noAiKeyDates(): AiKeyDates {
   return { anthropic: null, openai: null };
 }
 
@@ -68,8 +82,11 @@ export function activeAccess(setup: AiSetup): AiAccess | null {
   return apiKey === null || model === null ? null : { provider, apiKey, model };
 }
 
-/** Saves the key and the model of a provider and makes it the active provider. */
-export function withAccess(setup: AiSetup, access: AiAccess): AiSetup {
+/**
+ * Saves the key, its last day (`null`: not known) and the model of a provider, and makes it the
+ * active provider.
+ */
+export function withAccess(setup: AiSetup, access: AiAccess, expires: string | null): AiSetup {
   const { provider, apiKey, model } = access;
   return {
     settings: {
@@ -77,12 +94,61 @@ export function withAccess(setup: AiSetup, access: AiAccess): AiSetup {
       models: { ...setup.settings.models, [provider]: model },
     },
     keys: { ...setup.keys, [provider]: apiKey },
+    expires: { ...setup.expires, [provider]: expires },
   };
 }
 
-/** Removes the key of a provider from this browser. The settings in the data folder stay. */
+/** Removes the key of a provider and its last day from this browser. The settings in the data folder stay. */
 export function withoutKey(setup: AiSetup, provider: AiProvider): AiSetup {
-  return { settings: setup.settings, keys: { ...setup.keys, [provider]: null } };
+  return {
+    settings: setup.settings,
+    keys: { ...setup.keys, [provider]: null },
+    expires: { ...setup.expires, [provider]: null },
+  };
+}
+
+/** The days from today to `day` ("2027-03-31"): 0 on the day itself, -1 on the day after. */
+export function daysUntil(day: string, today: Date = new Date()): number {
+  const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((Date.parse(day) - start) / 86_400_000);
+}
+
+/** A key that has this number of days left or fewer "läuft bald ab". */
+export const KEY_WARNING_DAYS = 14;
+
+/**
+ * Whether the apps can use the AI:
+ * - `none`: no provider, or no key or no model for it in this browser.
+ * - `expired`: the key is past its last day. The provider does not accept it.
+ * - `ready`: with the access and the days that the key has left (`null`: not known).
+ */
+export type AiReadiness =
+  | { kind: "none" }
+  | { kind: "expired"; provider: AiProvider; expires: string }
+  | { kind: "ready"; access: AiAccess; expires: string | null; daysLeft: number | null };
+
+/** Whether the apps can use the AI today. */
+export function aiReadiness(setup: AiSetup, today: Date = new Date()): AiReadiness {
+  const access = activeAccess(setup);
+  if (!access) return { kind: "none" };
+  const expires = setup.expires[access.provider];
+  if (expires === null) return { kind: "ready", access, expires, daysLeft: null };
+  const daysLeft = daysUntil(expires, today);
+  return daysLeft < 0
+    ? { kind: "expired", provider: access.provider, expires }
+    : { kind: "ready", access, expires, daysLeft };
+}
+
+/** A day as German text: "31.03.2027". */
+export function formatDay(day: string): string {
+  return day.split("-").reverse().join(".");
+}
+
+/** The days that a key has left, as German text: "heute", "morgen", "in 5 Tagen". */
+export function daysLeftText(daysLeft: number): string {
+  if (daysLeft === 0) return "heute";
+  if (daysLeft === 1) return "morgen";
+  return `in ${String(daysLeft)} Tagen`;
 }
 
 /** The model that the dialog selects after a check. Claude: Claude Opus 5.5, if the key has it. */

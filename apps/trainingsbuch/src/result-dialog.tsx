@@ -1,3 +1,4 @@
+import { AiButton } from "@pocket-apps/core/ai";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Checkbox } from "@pocket-apps/ui/components/checkbox";
@@ -123,7 +124,7 @@ function ResultForm({
         <DialogDescription>{workout.name}</DialogDescription>
       </DialogHeader>
       {!result && (
-        <Button
+        <AiButton
           type="button"
           variant="outline"
           className="self-start"
@@ -133,7 +134,7 @@ function ResultForm({
         >
           <Sparkles data-icon="inline-start" />
           Mit KI eintragen
-        </Button>
+        </AiButton>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">

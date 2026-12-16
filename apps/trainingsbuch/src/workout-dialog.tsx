@@ -1,4 +1,4 @@
-import type { AskAi } from "@pocket-apps/core/ai";
+import { AiButton, type AskAi } from "@pocket-apps/core/ai";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { Button } from "@pocket-apps/ui/components/button";
 import {
@@ -127,7 +127,7 @@ function NewWorkout({
             view.read ? (
               <AiWorkoutNotice read={view.read} />
             ) : (
-              <Button
+              <AiButton
                 type="button"
                 variant="outline"
                 className="self-start"
@@ -137,7 +137,7 @@ function NewWorkout({
               >
                 <Sparkles data-icon="inline-start" />
                 Mit KI ausfüllen
-              </Button>
+              </AiButton>
             )
           }
         />

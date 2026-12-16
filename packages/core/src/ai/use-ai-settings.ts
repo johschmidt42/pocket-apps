@@ -4,7 +4,7 @@ import { DataFileError } from "../data-file/errors.ts";
 import type { DataFolder } from "../data-file/folder.ts";
 import { errorText } from "../error-text.ts";
 import { readAiSettings, writeAiSettings } from "./ai-file.ts";
-import { readAiKeys, writeAiKeys } from "./ai-keys.ts";
+import { readAiKeyDates, readAiKeys, writeAiKeyDates, writeAiKeys } from "./ai-keys.ts";
 import type { AiSetup } from "./settings.ts";
 
 export type AiSettingsState =
@@ -49,7 +49,8 @@ function subscribe(listener: () => void): () => void {
 export type AiSettingsSource = "kept" | "fresh";
 
 /**
- * The AI setup on this computer: the settings in the data folder (`ai/ai.json`) and the keys in
+ * The AI setup on this computer: the settings in the data folder (`ai/ai.json`) and the keys (with
+ * their last days) in
  * the browser. Use it inside the `DataFileProvider` of an app. With `kept` (default), the hook
  * reads both once per page and data folder. With `fresh`, it reads both each time it starts.
  * `save()` writes both. `reload()` reads both again.
@@ -74,9 +75,9 @@ export function useAiSettings(source: AiSettingsSource = "kept"): {
     if (!folder) return;
     if (source === "kept" && loadCount === 0 && setupByFolder.has(folder)) return;
     let active = true;
-    Promise.all([readAiSettings(folder), readAiKeys()]).then(
-      ([settings, keys]) => {
-        const setup = { settings, keys };
+    Promise.all([readAiSettings(folder), readAiKeys(), readAiKeyDates()]).then(
+      ([settings, keys, expires]) => {
+        const setup = { settings, keys, expires };
         keep(folder, setup);
         if (active) setLoaded({ folder, state: { status: "ready", setup } });
       },
@@ -108,6 +109,7 @@ export function useAiSettings(source: AiSettingsSource = "kept"): {
       await writeAiSettings(open.folder, setup.settings, open.appVersion);
     }
     await writeAiKeys(setup.keys);
+    await writeAiKeyDates(setup.expires);
     keep(open.folder, setup);
     setLoaded({ folder: open.folder, state: { status: "ready", setup } });
   }

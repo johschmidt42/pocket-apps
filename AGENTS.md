@@ -180,6 +180,7 @@ Read `packages/core/src/ai/README.md` before you write or change an AI feature. 
 - Never write an API key into a data file. The key stays in the browser.
 - Send to the AI only the data that the feature needs. Show `AiDataNotice` next to the button that starts the request.
 - Give `headerButton: AiSettingsButton` to `createDataFileStore()`. Then the header shows the button "KI einrichten". The user needs it in the app, because an installed app has no back link to the launcher.
+- Use `AiButton` for a button that starts an AI feature (for example "Frag die KI"). It is gray while the AI is not set up.
 - While a request runs, show a spinner and a button "Abbrechen". It aborts the `signal` of the request.
 - After a request, show the cost with `AiUsageSummary`. In a chat, show one summary for all rounds.
 - Make the root of the answer schema a `z.object()`. Use `.nullable()`, not `.optional()`, for a field that can be empty: OpenAI needs every field in the answer.
