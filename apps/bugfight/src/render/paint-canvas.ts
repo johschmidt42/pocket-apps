@@ -186,16 +186,26 @@ export function traceOval(
 /** One short stroke of a brush: an oval. `angle` is its direction. */
 export type Stroke = { center: Point; length: number; width: number; angle: number };
 
+/**
+ * The most strokes in one path. The browser fills a path with many thousand ovals five times slower than the same ovals
+ * in paths of this size (measured: 15,000 grains of sand took 102 ms, in paths of 500 they took 22 ms). Only where two
+ * strokes of one color overlap, the color is a little stronger. In the floors of chapter 1, about 1 % of the pixels
+ * changed, by 1 of 255 steps on average and by 20 at most: no eye sees it.
+ */
+const STROKES_PER_PATH = 500;
+
 /** Paints strokes of a brush in one color. A stroke at the top or the bottom edge of the tile shows at the two edges. */
 export function fillStrokes(sheet: Sheet, strokes: Stroke[], color: string): void {
   const { context, tile } = sheet;
-  fill(context, color, () => {
-    for (const one of strokes) {
-      for (const shift of wrapShifts(one.center.y, one.length, tile)) {
-        traceOval(context, one.center, one.length / 2, one.width / 2, one.angle, shift);
+  for (let first = 0; first < strokes.length; first += STROKES_PER_PATH) {
+    fill(context, color, () => {
+      for (const one of strokes.slice(first, first + STROKES_PER_PATH)) {
+        for (const shift of wrapShifts(one.center.y, one.length, tile)) {
+          traceOval(context, one.center, one.length / 2, one.width / 2, one.angle, shift);
+        }
       }
-    }
-  });
+    });
+  }
 }
 
 /** Colors that change from a center to the outside: a plant is dark at its heart and light at its tips. */
