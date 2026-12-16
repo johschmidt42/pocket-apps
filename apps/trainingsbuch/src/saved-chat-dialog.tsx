@@ -9,7 +9,7 @@ import { ChatTurns } from "./chat-turns.tsx";
 import { formatDay } from "./dates.ts";
 import type { ChatTurn } from "./schema.ts";
 
-export type AiChatDialogProps = {
+export type SavedChatDialogProps = {
   open: boolean;
   workoutName: string;
   /** The day of the result. */
@@ -19,7 +19,7 @@ export type AiChatDialogProps = {
 };
 
 /** The chat with the AI that led to a result. Only to read. */
-export function AiChatDialog({ open, workoutName, date, turns, onClose }: AiChatDialogProps) {
+export function SavedChatDialog({ open, workoutName, date, turns, onClose }: SavedChatDialogProps) {
   return (
     <Dialog
       open={open}

@@ -95,6 +95,35 @@ Use `AiReadForm` when the AI reads something once, without a chat. For example, 
 
 `read` returns a German error message, or `null`. After an error, the form shows the message and keeps the text and the files. Show the cost of the request with `AiUsageSummary` above the filled form. See `apps/rezepte/src/ai-recipe-dialog.tsx` and `apps/trainingsbuch/src/ai-workout-reader.tsx`.
 
+## A chat about one thing
+
+Use `AiChatDialog` when the user asks the AI questions about one thing, for example a recipe or a workout ("Frag die KI"). It holds the dialog, the setup of the AI (`AiGate`), the chat, the suggestions, the spinner with "Abbrechen", the `AiDataNotice` and the cost. The chat is not saved. A new chat starts each time the dialog opens.
+
+```tsx
+<AiChatDialog
+  open={open}
+  onClose={close}
+  ask={ask} // the optional fake of the tests
+  title="Frag die KI"
+  description={`${recipe.title}: Frag nach Ersatz für eine Zutat …`}
+  feature="beantwortet deine Fragen zum Rezept"
+  instructions={RECIPE_ROLE} // who the AI is and the rules of the topic, in English
+  context={recipeContext(recipe)} // the facts, at the start of the first message
+  suggestions={["Womit kann ich eine Zutat ersetzen?"]}
+  placeholder="z. B. Geht das auch ohne Sahne?"
+  data={`deine Fragen und das Rezept „${recipe.title}“`}
+  page={null} // optional: a page that Claude can read, see "Web pages"
+/>
+```
+
+- The chat adds the rules for each answer to `instructions`: German, short, plain text, the next questions. `aiChatInstructions()` gives the full text.
+- The answer has the shape `aiChatAnswerSchema`: `answer`, `followUps` (the chat shows at most three) and `pageNotes`.
+- With `page` and Claude, the chat puts the address into the first message, sends `readPages` and names the page in the notice. With OpenAI, it ignores the page.
+- Keep the props after "close" (for example the recipe): then the content stays while the dialog fades out.
+- `AiChat` is the chat without the dialog, for example inside your own `AiGate`.
+
+See `apps/rezepte/src/recipe-chat-dialog.tsx` and `apps/trainingsbuch/src/workout-chat-dialog.tsx`.
+
 ## Conversations
 
 For a conversation (for example a question of the AI back to the user), keep the messages in React state, with the type `AiMessage[]`. Do not keep them in the data file. A message of the user has `text`, optional `images` and optional `pdfs`. A message of the AI has only `text`. The first message is a message of the user.

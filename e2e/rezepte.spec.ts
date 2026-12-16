@@ -221,6 +221,28 @@ test.describe("rezepte on a phone", () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test("answers a question about a recipe with the AI", async ({ page, pageErrors }) => {
+    const requests = await fakeClaude(page, {
+      answer: "Nimm 100 g rote Linsen.",
+      followUps: ["Und die Gewürze?"],
+      pageNotes: null,
+    });
+    await openWithFolder(page, dataFileText("rezepte", 1, { recipes: [SOUP] }));
+    await page.getByRole("button", { name: "Linsensuppe" }).click();
+
+    await page.getByRole("button", { name: "Frag die KI" }).click();
+    const chat = await setUpAi(page, "Frag die KI");
+    await chat
+      .getByRole("button", { name: "Wie rechne ich das Rezept auf 2 Portionen um?" })
+      .click();
+    await expect(chat.getByText("Nimm 100 g rote Linsen.")).toBeVisible();
+    await expect(chat.getByRole("button", { name: "Und die Gewürze?" })).toBeVisible();
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toContain("200 g rote Linsen");
+    expect(requests[0]).not.toContain("web_fetch");
+    expect(pageErrors).toEqual([]);
+  });
+
   test("keeps the AI dialog narrow with a long file name", async ({ page, pageErrors }) => {
     await fakeClaude(page, { status: "no_recipe", message: null, recipe: null });
     await openWithFolder(page);

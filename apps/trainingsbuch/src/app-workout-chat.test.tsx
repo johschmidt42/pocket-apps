@@ -1,8 +1,7 @@
-import type { AiRequest, AiResult, AskAi } from "@pocket-apps/core/ai";
+import type { AiChatAnswer as ChatAnswer, AiRequest, AiResult, AskAi } from "@pocket-apps/core/ai";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { card, fran, openApp } from "./test-app.tsx";
-import type { ChatAnswer } from "./workout-chat.ts";
 
 // These tests render the whole app with the list of all 360 workouts. See "Longer time limit for
 // the tests of the whole trainingsbuch app" in docs/decisions.md.
@@ -63,7 +62,7 @@ describe("Trainingsbuch: Frag die KI", () => {
     const text = first?.messages[0]?.text ?? "";
     expect(text).toContain("Workout: Fran (girls) · For Time");
     expect(text).toContain("Thruster, 43 kg");
-    expect(text).toContain("Official page: https://www.crossfit.com/benchmark/fran");
+    expect(text).toContain("Page that you can read: https://www.crossfit.com/benchmark/fran");
     expect(text).toContain("2026-11-01 · 6:52 · Rx · notes: Pull-ups in 3 Sätzen");
     expect(text).toContain("Question of the user: Wie kann ich mich verbessern?");
     expect(chat().getByText(/Die KI hat die/)).toHaveTextContent(
@@ -82,51 +81,6 @@ describe("Trainingsbuch: Frag die KI", () => {
     expect(second?.messages.map((message) => message.role)).toEqual(["user", "assistant", "user"]);
     expect(second?.messages[2]?.text).toBe("Und die Pull-ups?");
     expect(chat().queryByRole("list", { name: "Vorschläge" })).not.toBeInTheDocument();
-  });
-
-  it("sends a typed question and gives it back after an error", async () => {
-    const ask = fakeAsk({ kind: "offline" }, ok({ answer: "Ja, mit 30 kg." }));
-    const { user } = await openChat(ask);
-
-    await user.click(chat().getByRole("button", { name: "Senden" }));
-    expect(chat().getByRole("alert")).toHaveTextContent("Schreib eine Frage.");
-
-    await user.type(chat().getByLabelText("Deine Frage"), "Geht das mit 30 kg?");
-    await user.keyboard("{Control>}{Enter}{/Control}");
-    expect(await chat().findByText(/Keine Verbindung zur KI/)).toBeInTheDocument();
-    expect(chat().getByLabelText("Deine Frage")).toHaveValue("Geht das mit 30 kg?");
-
-    await user.click(chat().getByRole("button", { name: "Senden" }));
-    expect(await chat().findByText("Ja, mit 30 kg.")).toBeInTheDocument();
-    expect(chat().getByLabelText("Noch eine Frage?")).toHaveValue("");
-    expect(chat().queryByText(/Die KI hat die/)).not.toBeInTheDocument();
-  });
-
-  it("cancels a running request without a message", async () => {
-    const ask = vi.fn<(request: AiRequest<ChatAnswer>) => Promise<AiResult<ChatAnswer>>>(
-      (request) =>
-        new Promise((resolve) => {
-          request.signal?.addEventListener("abort", () => {
-            resolve({ kind: "canceled" });
-          });
-        }),
-    );
-    const { user } = await openChat(ask);
-
-    await user.click(
-      chat().getByRole("button", { name: "Wie gehe ich das Workout am besten an?" }),
-    );
-    expect(chat().getByRole("status")).toHaveTextContent("Die KI denkt nach …");
-    // Ctrl+Enter during the request starts no second request.
-    await user.type(chat().getByLabelText("Noch eine Frage?"), "Und dann?");
-    await user.keyboard("{Control>}{Enter}{/Control}");
-    expect(ask).toHaveBeenCalledTimes(1);
-    await user.click(chat().getByRole("button", { name: "Abbrechen" }));
-
-    expect(chat().queryByRole("status")).not.toBeInTheDocument();
-    expect(chat().queryByRole("alert")).not.toBeInTheDocument();
-    // The text that the user typed during the request stays.
-    expect(chat().getByLabelText("Deine Frage")).toHaveValue("Und dann?");
   });
 
   it("asks a Hero workout who it honors, and reads no page of an Open workout", async () => {

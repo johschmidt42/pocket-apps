@@ -14,7 +14,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { useState } from "react";
-import { AiChatDialog } from "./ai-chat-dialog.tsx";
+import { SavedChatDialog } from "./saved-chat-dialog.tsx";
 import { formatDay, formatShortDay } from "./dates.ts";
 import { DurationInfo } from "./duration-info.tsx";
 import { DivisionBadge } from "./division-badge.tsx";
@@ -332,7 +332,7 @@ export function WorkoutDetail({
       </section>
 
       {chat && (
-        <AiChatDialog
+        <SavedChatDialog
           open={chat.open}
           workoutName={workout.name}
           date={chat.date}
