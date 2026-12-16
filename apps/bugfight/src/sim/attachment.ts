@@ -38,15 +38,17 @@ export function cranked(
 
 /**
  * The two small stones that the fan throws with one shot. `stone` is a plain stone of Seven: the stones of the fan are the
- * same behind each barrel. They get the kind and the coating of his stones, but no blast, no pearl and no glow.
+ * same behind each barrel. They are always plain stones: no kind, no coating, no blast, no pearl and no glow. (Until 77.1,
+ * they had the kind and the coating of his stones: with splitting stones and resin, chapter 5 was much too easy, the
+ * user, 2026-12-16.)
  */
 export function sideStones(
   { top, topStep, x }: Pick<Player, "top" | "topStep" | "x">,
-  stone: Pick<Seed, "kind" | "coat" | "damage" | "radius" | "y"> & { speed: number },
+  stone: Pick<Seed, "damage" | "radius" | "y"> & { speed: number },
 ): Seed[] {
   if (top !== "fan") return [];
   const { angle, damage, size } = SEED_SHOOTER.fan;
-  const { speed, kind, coat, y } = stone;
+  const { speed, y } = stone;
   return [-1, 1].map((side) => ({
     x,
     y,
@@ -56,9 +58,8 @@ export function sideStones(
     speedY: Math.cos(angle) * speed,
     radius: stone.radius * size,
     damage: stone.damage * ofStep(damage, topStep),
-    kind,
-    ...(coat === undefined ? {} : { coat }),
-    pierce: kind === "piercer" ? ofStep(SEED_SHOOTER.pierceThrough, 1) : 0,
+    kind: "stone",
+    pierce: 0,
     finale: false,
     side: true,
     hit: [],

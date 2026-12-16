@@ -58,8 +58,6 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         speed,
         radius: plain.radius,
         damage: plain.damage * hornFactor(player),
-        kind: KIND_OF_CORE[player.core],
-        ...(player.coat === "none" ? {} : { coat: player.coat }),
       }),
     );
     return used;
@@ -219,7 +217,8 @@ function turnToNeighbor(
 
 /**
  * The splinters of a splitting stone at its hit on an enemy: they fly on up, to the left and to the right, smaller and
- * weaker. They do not hit this enemy again. Each step of the way gives one more splinter. The outer two fly to the
+ * weaker. They do not hit this enemy again. They have no coating: no resin and no fire (the user, 2026-12-16: with
+ * them, splitting stones were much too strong). Each step of the way gives one more splinter. The outer two fly to the
  * neighbors of the enemy in its formation, if there are any (the user, 2026-12-13).
  */
 export function splintersOf(
@@ -249,10 +248,8 @@ export function splintersOf(
       radius: seed.radius * radius,
       damage: seed.damage * damage,
       kind: "splinter",
-      ...(seed.coat === undefined ? {} : { coat: seed.coat }),
       pierce: 0,
       finale: false,
-      ...(seed.side === true ? { side: true } : {}),
       hit: [hit.id],
     };
   });

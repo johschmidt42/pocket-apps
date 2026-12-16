@@ -30,12 +30,14 @@ function playCoal(seed: number, input: (state: GameState) => Input, gun: Gun = {
 
 // The coal chute of chapter 5 (2026-12-14). The bot won 60 of 60 games with six guns, in 81 to 98 seconds, with all 7 spots:
 // it sees each lump 0.8 seconds ahead. With 0.2 seconds of delay, as a person has, it won 37 of 48, with 1 to 7 spots.
+// Since 77.1, the splinters carry no resin: with splitting stones and resin, the bot got 42 to 55 % of the pollen (before 59 to
+// 70 %). The mean of the three games fell from 35 % to 32 %.
 test("the bot wins the coal chute with the guns of the chapter, and gets a good part of the pollen", () => {
   const guns: Gun[] = [{}, { core: "split", coat: "resin" }, { barrel: "long" }];
   const games = guns.map((gun, index) => playCoal(index + 1, createBot(), gun));
   expect(winsEnough(games, 3, ({ over }) => over === "won")).toBe(true);
   const pollen = games.reduce((sum, { score }) => sum + score, 0) / games.length / COAL_POLLEN;
-  expect(pollen).toBeGreaterThan(0.35);
+  expect(pollen).toBeGreaterThan(0.3);
   expect(pollen).toBeLessThan(0.95);
   for (const { dropped, tick } of games) {
     expect(dropped).toBeLessThanOrEqual(COAL_POLLEN);

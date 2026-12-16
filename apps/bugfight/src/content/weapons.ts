@@ -251,8 +251,7 @@ export const SEED_SHOOTER = {
    *
    * The fan: each shot also throws a small stone to each side, `angle` (radians, 17 degrees) from straight up, with `damage` of the
    * damage of a plain stone and `size` of its radius. A double barrel throws them one time for each shot, not for each
-   * stone. They have the coating, and the kind of the stones at its first step: a side stone flies through one enemy, or
-   * bursts into two splinters. They cost no round, thus the refill drum gets none of them back. They are never a blast stone
+   * stone. They are plain stones, without the coating and the kind of the stones (the user, 2026-12-16). They cost no round, thus the refill drum gets none of them back. They are never a blast stone
    * of the finale drum and never a pearl.
    */
   fan: { angle: 0.3, damage: [0.3, 0.4, 0.5], size: 0.72 },

@@ -265,18 +265,18 @@ The forest floor (`forest`). The user let Claude decide on 2026-12-13: "Work on 
 **The idea:** after the ants of chapter 1, the other insects of the game come, in the order of the danger. Nearly each level brings kinds that the player did not meet in the campaign yet (only the Leaf Road mixes known ones in a new way). The way goes from the sunny edge of the forest into the dark, to the old oak where the stag beetle lives. The three hazard levels are tributes to classic arcade games.
 
 0. "The Fork" ("Die Gabelung"), a workshop with the fork of the barrel: a double barrel or a long barrel. Free, and the player goes on only with a way. Since 66.0, it also sells all things of a workshop of the chapter, after the choice.
-1. "The Forest Edge" ("Der Waldrand"), waves: wood ants; rose chafers with flying ants; processionary caterpillars; peacock caterpillars with wood ants; carpenter ants with rose chafers.
+1. "The Forest Edge" ("Der Waldrand"), waves: wood ants; rose chafers with flying ants; processionary caterpillars; green caterpillars with wood ants; carpenter ants with rose chafers.
 2. "The Dead Wood" ("Das Totholz"), waves: rhinoceros beetles; carpenter ants with earwigs; bombardier beetles with fire ants; rhinoceros beetles with carpenter ants; bombardier beetles with earwigs and flying ants.
 3. The first hazard level: "The Puffballs" ("Die Boviste"), see "The puffballs".
-4. "The Leaf Road" ("Die Blattstraße"), waves: leafcutter ants with wood ants; kamikaze ants with rose chafers; processionary caterpillars with trap-jaw ants; army ants with peacock caterpillars; leafcutter ants with bombardier beetles and carpenter ants.
+4. "The Leaf Road" ("Die Blattstraße"), waves: leafcutter ants with wood ants; kamikaze ants with rose chafers; processionary caterpillars with trap-jaw ants; army ants with green caterpillars; leafcutter ants with bombardier beetles and carpenter ants.
 5. The mini boss: "The Giant Leafcutter" ("Die Riesen-Blattschneiderin"), on her road of leaves (a prototype of 2026-12-10, see DESIGN.md). She is the mother of the road: her ants cut the leaves of the forest.
 6. Workshop 1, just after her, on a stump at the road.
-7. "The Mushroom Glade" ("Die Pilzlichtung"), waves: stink bugs; mortar beetles with flying ants; caterpillars with stink bugs; mortar beetles with wood ants; stink bugs with bombardier beetles.
+7. "The Mushroom Glade" ("Die Pilzlichtung"), waves: stink bugs; mortar beetles with flying ants; peacock caterpillars with stink bugs; mortar beetles with wood ants; stink bugs with bombardier beetles.
 8. The second hazard level: "The Egg Thieves" ("Die Eierdiebe"), see "The egg thieves".
-9. "The Spider Thicket" ("Das Spinnendickicht"), waves: orb weavers; glowworms with fireflies; spider mothers with peacock caterpillars; wasp spiders with kamikaze ants; orb weavers with fireflies and caterpillars.
+9. "The Spider Thicket" ("Das Spinnendickicht"), waves: orb weavers; glowworms with fireflies; spider mothers with green caterpillars; wasp spiders with kamikaze ants; orb weavers with fireflies and peacock caterpillars.
 10. The second mini boss: "The Giant Centipede" ("Der Riesen-Hundertfüßer"), see DESIGN.md. The user missed a second mini boss (2026-12-13); chapter 1 has two.
 11. Workshop 2, just after it.
-12. "The Old Leaves" ("Das alte Laub"), waves: hornets with rose chafers; trap-jaw ants with carpenter ants; army ants with caterpillars; hornets with kamikaze ants; rhinoceros beetles with fire ants and stink bugs. The hornets come for the first time in the campaign: real ones nest in hollow oaks and come to their sap. (The wasps wait for chapter 3, the mosquitoes for chapter 4.)
+12. "The Old Leaves" ("Das alte Laub"), waves: hornets with rose chafers; trap-jaw ants with carpenter ants; army ants with peacock caterpillars; kamikaze ants with rose chafers; rhinoceros beetles with fire ants and stink bugs. (Wave 4 had hornets with kamikaze ants: too hard together, the user, 2026-12-16.) The hornets come for the first time in the campaign: real ones nest in hollow oaks and come to their sap. (The wasps wait for chapter 3, the mosquitoes for chapter 4.)
 13. The third hazard level: "The Ball Rollers" ("Die Pillenwälzer"), see "The ball rollers".
 14. "The Old Oak" ("Die alte Eiche"), six waves with nearly all kinds of the chapter: the longest level.
 15. Workshop 3, just before the stag beetle.
@@ -308,8 +308,8 @@ The picnic (`picnic`). The user let Claude decide again on 2026-12-13: "Leave al
 **The idea:** a summer picnic from noon to dusk. The food pulls the guests that nobody invited: hover flies, house flies, fruit flies, greenbottles, harlequin ladybugs and wasps. Ants are rare here: after the blocks of chapter 1 and the crawlers of chapter 2, this is the chapter of the good fliers. The way goes over the lawn, the blankets and the food to the grill at dusk, and then into the paper nest of the wasps.
 
 0. "The Fork" ("Die Gabelung"), a workshop with the fork of the drum, on a picnic basket: a drum that gets stones back from a kill ("refill"), or a drum with a strong last stone ("finale").
-1. "On the Lawn" ("Auf der Wiese"), waves: the hover flies as a daisy on a carousel; house flies; hover flies with rose chafers; house flies with fire ants; hover flies with the spiny caterpillars. 1.1 times.
-2. "The Picnic Blanket" ("Die Picknickdecke"), waves: house flies with leafcutter ants; the fruit flies; army ants with hover flies; fruit flies with carpenter ants; house flies, hover flies and caterpillars. 1.35 times.
+1. "On the Lawn" ("Auf der Wiese"), waves: the hover flies as a daisy on a carousel; house flies; hover flies with rose chafers; house flies with fire ants; hover flies with the green caterpillars. 1.1 times.
+2. "The Picnic Blanket" ("Die Picknickdecke"), waves: house flies with leafcutter ants; the fruit flies; army ants with hover flies; fruit flies with carpenter ants; house flies, hover flies and peacock caterpillars. 1.35 times.
 3. The first hazard level: "The Fly Swatter" ("Die Fliegenklatsche"): a person hits at the flies, and Seven flies among them (see "The fly swatter").
 4. "The Cream Cake" ("Die Sahnetorte"), waves: the greenbottles and their bombs; fruit flies with hover flies; greenbottles with house flies; kamikaze ants with rose chafers; greenbottles, fruit flies and fire ants. 1.4 times.
 5. The first mini boss: "The Lord of the Flies" ("Der Herr der Fliegen"), in the form "blanket": he brings his own cake, and he eats it up. 3250 hit points.
@@ -355,7 +355,7 @@ The pond (`pond`). The user after chapter 3: "Das ist das abwechslungsreichste K
 9. "The Wild Brook" ("Der wilde Bach"), waves in `brook`: water scorpions between drifting leaves, alone, with mosquitoes and with whirligig beetles; leafcutter ants with water striders; carpenter ants with bombardier beetles. 1.5 times.
 10. The second mini boss: "The Master Builder" ("Der Baumeister"), in `brook`: a giant caddisfly larva in a case of stones, shells and sticks. 6600 hit points.
 11. Workshop 2.
-12. "The Dance of a Day" ("Der Tanz für einen Tag"), waves in `dusk`: mayflies, alone, with hover flies and with the peacock caterpillars; fireflies with damselflies; cuckoo wasps with water striders. 1.35 times.
+12. "The Dance of a Day" ("Der Tanz für einen Tag"), waves in `dusk`: mayflies, alone, with hover flies and with the green caterpillars; fireflies with damselflies; cuckoo wasps with water striders. 1.35 times.
 13. The third hazard level: "The Water Pearl" ("Die Wasserperle"), in `dusk`: a pearl of water bounces off the back of Seven and breaks the water plants; a tribute to Breakout and Arkanoid. See "The water pearl, the third hazard of chapter 4" in DESIGN.md.
 14. "The Black Water" ("Das schwarze Wasser"), six waves with nearly all guests of the chapter, in `swamp`: the longest level. 1.3 times.
 15. Workshop 3.

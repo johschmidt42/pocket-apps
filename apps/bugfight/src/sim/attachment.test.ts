@@ -69,14 +69,21 @@ describe("the fan on the barrel", () => {
     expect(damage("long")).toEqual({ main: 1, side: single.side });
   });
 
-  it("gives them the kind and the coating of his stones, but at the first step of the kind", () => {
-    const piercing = shot({ core: "pierce", coreStep: 3, coat: "chili", coatStep: 3 });
-    expect(piercing.main[0]).toMatchObject({ kind: "piercer", coat: "chili", pierce: 3 });
-    expect(piercing.side[0]).toMatchObject({ kind: "piercer", coat: "chili", pierce: 1 });
-    const splitting = shot({ core: "split", coreStep: 3 });
-    expect(splitting.side[0]).toMatchObject({ kind: "splitter", pierce: 0 });
-    expect(splitting.side[0]).not.toHaveProperty("coat");
-  });
+  it.each([
+    { core: "pierce", coat: "chili" },
+    { core: "split", coat: "resin" },
+  ] as const)(
+    "makes them plain stones, without the kind and the coating of his stones: $core, $coat",
+    (gun) => {
+      const { main, side } = shot({ ...gun, coreStep: 3, coatStep: 3 });
+      expect(main[0]).toMatchObject({ coat: gun.coat });
+      expect(main[0]!.kind).not.toBe("stone");
+      for (const stone of side) {
+        expect(stone).toMatchObject({ kind: "stone", pierce: 0 });
+        expect(stone).not.toHaveProperty("coat");
+      }
+    },
+  );
 
   it("never gives them a pearl or a blast stone", () => {
     const state = game({ top: "fan", drum: "finale", drumStep: 3, talismans: ["pearl"], x: -500 });
@@ -91,24 +98,21 @@ describe("the fan on the barrel", () => {
     expect(state.seeds.some(({ finale }) => finale)).toBe(true);
   });
 
-  it("splits into two splinters, and gives the refill drum no stone back: they cost no round", () => {
+  it("gives the refill drum no stone back: they cost no round", () => {
     const back = (side: boolean) => {
-      const state = game({ drum: "refill", core: "split", coreStep: 3 }, 4);
+      const state = game({ drum: "refill" }, 4);
       state.player.gauges.seeds.rounds = 10;
       const ant = state.enemies[0]!;
       ant.hitPoints = 1;
       state.seeds.push({
         ...{ x: ant.x, y: ant.y, prevX: ant.x, prevY: ant.y, speedX: 0, speedY: 10 },
-        ...{ radius: 4, damage: 5, kind: "splitter", pierce: 0, finale: false, hit: [], side },
+        ...{ radius: 4, damage: 5, kind: "stone", pierce: 0, finale: false, hit: [], side },
       });
       const events = step(state, NO_INPUT);
-      return {
-        stones: events.flatMap((event) => (event.type === "stones-back" ? [event.stones] : [])),
-        splinters: state.seeds.map((seed) => seed.side === true),
-      };
+      return events.flatMap((event) => (event.type === "stones-back" ? [event.stones] : []));
     };
-    expect(back(false)).toEqual({ stones: [1], splinters: [false, false, false, false] });
-    expect(back(true)).toEqual({ stones: [], splinters: [true, true] });
+    expect(back(false)).toEqual([1]);
+    expect(back(true)).toEqual([]);
   });
 
   it("throws nothing without the fan", () => {

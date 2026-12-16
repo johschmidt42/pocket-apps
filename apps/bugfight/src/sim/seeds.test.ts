@@ -433,17 +433,18 @@ describe("the coating of the stones", () => {
   });
 
   test.each(["chili", "resin"] as const)(
-    "a splinter keeps the coating of its stone: %s",
+    "a splinter has no coating, also from a stone with %s",
     (coat) => {
       const state = twoInLine("split", coat);
       step(state, FIRE);
       const [hit] = state.enemies;
+      expect(state.seeds[0]).toMatchObject({ coat });
       const splinters = splintersOf(state.seeds[0]!, hit!);
       expect(splinters).toHaveLength(2);
-      for (const splinter of splinters) expect(splinter).toMatchObject({ kind: "splinter", coat });
-      expect(
-        splintersOf({ ...splinters[0]!, coat: undefined } as never, hit!)[0],
-      ).not.toHaveProperty("coat");
+      for (const splinter of splinters) {
+        expect(splinter).toMatchObject({ kind: "splinter" });
+        expect(splinter).not.toHaveProperty("coat");
+      }
     },
   );
 

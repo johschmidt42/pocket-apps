@@ -950,7 +950,8 @@ export const CAMPAIGN: CampaignPart[] = [
         fork: BARREL_FORK,
       },
       // At the sunny edge of the forest: wood ants, rose chafers that drop on Seven, processionary caterpillars that walk
-      // as chains, and the spiny caterpillars of the peacock butterfly.
+      // as chains, and the green caterpillars. (The peacock caterpillars and the green ones changed places in chapters 2 to 4:
+      // the user, 2026-12-16, a wave of only green ones was too easy.)
       {
         id: "forest-edge",
         pollen: 60,
@@ -960,7 +961,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["woodants"],
           ["chafers", "ants"],
           ["processionaries"],
-          ["peacocks", "woodants"],
+          ["caterpillars", "woodants"],
           ["carpenters", "chafers"],
         ],
         moves: [
@@ -1010,7 +1011,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["leafcutters", "woodants"],
           ["kamikazes", "chafers"],
           ["processionaries", "trapjaws"],
-          ["armyants", "peacocks"],
+          ["armyants", "caterpillars"],
           ["leafcutters", "bombardiers", "carpenters"],
         ],
         moves: [
@@ -1050,7 +1051,7 @@ export const CAMPAIGN: CampaignPart[] = [
         waves: [
           ["stinkbugs"],
           ["mortars", "ants"],
-          ["caterpillars", "stinkbugs"],
+          ["peacocks", "stinkbugs"],
           ["mortars", "woodants"],
           ["stinkbugs", "bombardiers"],
         ],
@@ -1076,9 +1077,9 @@ export const CAMPAIGN: CampaignPart[] = [
         waves: [
           ["weavers"],
           ["glowworms"],
-          ["mothers", "peacocks"],
+          ["mothers", "caterpillars"],
           ["argiopes", "kamikazes"],
-          ["weavers", "fireflies", "caterpillars"],
+          ["weavers", "fireflies", "peacocks"],
         ],
         moves: [
           { entry: "rain", motion: "sway" },
@@ -1112,8 +1113,9 @@ export const CAMPAIGN: CampaignPart[] = [
         waves: [
           ["hornets", "chafers"],
           ["trapjaws", "carpenters"],
-          ["armyants", "caterpillars"],
-          ["hornets", "kamikazes"],
+          ["armyants", "peacocks"],
+          // First the hornets with the kamikaze ants: too hard together (the user, 2026-12-16).
+          ["kamikazes", "chafers"],
           ["beetles", "fireants", "stinkbugs"],
         ],
         moves: [
@@ -1205,7 +1207,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["houseflies"],
           ["hoverflies", "chafers"],
           ["houseflies", "fireants"],
-          ["hoverflies", "peacocks"],
+          ["hoverflies", "caterpillars"],
         ],
         moves: [
           { formation: "daisy", entry: "carousel", motion: "scatter" },
@@ -1228,7 +1230,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["fruitflies"],
           ["armyants", "hoverflies"],
           ["fruitflies", "carpenters"],
-          ["houseflies", "hoverflies", "caterpillars"],
+          ["houseflies", "hoverflies", "peacocks"],
         ],
         moves: [
           { entry: "cascade", motion: "bounce" },
@@ -1570,7 +1572,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["fireflies", "damselflies"],
           ["mayflies", "hoverflies"],
           ["cuckoowasps", "striders"],
-          ["mayflies", "peacocks"],
+          ["mayflies", "caterpillars"],
         ],
         moves: [null, null, { entry: "carousel", motion: "breathe" }, null, null],
         amount: 1.35,
