@@ -594,21 +594,28 @@ const CHAPTER_4_TOUGHER: Partial<Record<EnemyKindName, number>> = {
 
 /**
  * The tougher enemies of chapter 5: Seven brings the fire power 6, the third step of two forks, his coating and a new
- * attachment. The new guests of the cellar (from the woodlice to the silverfish) are not in the list: their own life is
- * for this chapter.
+ * attachment. Since 77.1, all enemies of the chapter are 1.6 times as tough as at first, also the new guests of the cellar
+ * (the user, 2026-12-16: the chapter was still too easy, and 1.3 times was not enough; the upgrades stay as they are). The values before: ant 3.4, carpenter 3.1, mosquito 3, anopheles
+ * 2.4, hover fly 1.8, house fly 1.4, firefly 2.5, the cellar guests 1. The bosses and the egg clusters stay as they are.
  */
 const CHAPTER_5_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ant: 3.4,
-  fireant: 3.4,
-  leafcutter: 3.4,
-  carpenter: 3.1,
-  mosquito: 3,
-  anopheles: 2.4,
-  hoverfly: 1.8,
-  fruitfly: 1.8,
-  housefly: 1.4,
-  greenbottle: 1.4,
-  firefly: 2.5,
+  ant: 5.4,
+  fireant: 5.4,
+  leafcutter: 5.4,
+  carpenter: 5,
+  mosquito: 4.8,
+  anopheles: 3.8,
+  hoverfly: 2.9,
+  fruitfly: 2.9,
+  housefly: 2.2,
+  greenbottle: 2.2,
+  firefly: 4,
+  woodlouse: 1.6,
+  cockroach: 1.6,
+  mealmoth: 1.6,
+  silverfish: 1.6,
+  cellarspider: 1.6,
+  millipede: 1.6,
 };
 
 export const CAMPAIGN: CampaignPart[] = [
