@@ -56,7 +56,7 @@ import type { Figure } from "../models/model.ts";
 import { startLesson, VISIT } from "../sim/lesson.ts";
 import { step } from "../sim/step.ts";
 import { runUntil } from "../sim/testing.ts";
-import { paceToward } from "./background.ts";
+import { paceToward, SCENE_SCALE } from "./background.ts";
 import { cellAt } from "../sim/webs.ts";
 import { PICNIC_ARTS } from "./picnic-forms.ts";
 import { LAYER } from "./stage.ts";
@@ -335,6 +335,19 @@ describe("the picture of the game", () => {
     // A new game starts at full speed.
     view.reset();
     view.update(fight, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    view.dispose();
+  });
+
+  it("moves the floor on the screen exactly as far as the things of the arena in the arrival: they do not slide on it", () => {
+    const { view, scene } = createView();
+    const [ground] = sceneLayers(scene);
+    const fight = createState(1, BOSS_WAVES.bigcaterpillar);
+    view.update(fight, { seconds: 1, alpha: 1, events: [], hitAreas: false });
+    const before = movedDown(ground!);
+    live(view, fight, ARRIVAL.seconds + 0.5);
+    // The painting of the floor is larger than the field by SCENE_SCALE. On the screen, it goes the way of the arrival.
+    // Before the fix, it went 5 % farther, and the hill of the queen slid off its base.
+    expect((movedDown(ground!) - before) * SCENE_SCALE).toBeCloseTo(ARRIVAL.distance, -1);
     view.dispose();
   });
 

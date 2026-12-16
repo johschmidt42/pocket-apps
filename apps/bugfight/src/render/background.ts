@@ -45,7 +45,10 @@ export type Background = {
   haze: Color;
   /** The lights of the scene for the figures: the sun, or the moon and a lantern. */
   lights: SceneLights;
-  /** The speed of the ground at full pace, in field units per second. Things that lie on the ground move with it. */
+  /**
+   * The speed of the ground at full pace on the screen, in field units per second. Things that lie on the ground move
+   * with it. The floor is larger than the field (`SCENE_SCALE`): this is the speed of its painting times that scale.
+   */
   groundSpeed: number;
   /**
    * Moves the background by this time. `pace` (0 to 1) is the part of the full speed of the flight: 0 in the arena of
@@ -418,7 +421,9 @@ export function createBackground(
     object,
     haze: art.haze,
     lights: art.lights,
-    groundSpeed: art.ground.speed,
+    // The user saw the hill of the queen slide on its base in the arrival: the things on the floor went 5 % slower than
+    // the floor on the screen. Thus the speed on the screen, not the one of the painting.
+    groundSpeed: art.ground.speed * SCENE_SCALE,
     update(seconds, pace, rush = NO_RUSH) {
       time += seconds;
       travel += seconds * pace;
@@ -443,7 +448,9 @@ export function createBackground(
     aim(way) {
       const tile = layers[0]?.tile;
       if (art.arena === undefined || tile === undefined) return;
-      travel = wrap(tile - FIELD.height / 2 - way - art.arena, tile) / art.ground.speed;
+      // `way` is on the screen: on the painting, it is smaller by the scale of the floor.
+      travel =
+        wrap(tile - FIELD.height / 2 - way / SCENE_SCALE - art.arena, tile) / art.ground.speed;
     },
     dispose() {
       for (const layer of layers) layer.dispose();
