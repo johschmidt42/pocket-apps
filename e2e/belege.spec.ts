@@ -40,9 +40,12 @@ async function savedFile(page: Page): Promise<SavedFile> {
   return JSON.parse((await readDataFile(page, FILE)) ?? "") as SavedFile;
 }
 
-/** Sets up the AI with a fake key: the page shows "KI einrichten" first. */
+/**
+ * Sets up the AI with a fake key, with the button in the header. The page shows the setup notice
+ * first, and the AI at once after the save.
+ */
 async function setUpAi(page: Page) {
-  await page.getByRole("button", { name: "KI einrichten" }).click();
+  await page.getByRole("banner").getByRole("button", { name: "KI einrichten" }).click();
   const setup = page.getByRole("dialog", { name: "KI einrichten" });
   await setup.getByLabel("API-Key").fill("sk-ant-e2e");
   await setup.getByRole("button", { name: "Verbindung prüfen" }).click();

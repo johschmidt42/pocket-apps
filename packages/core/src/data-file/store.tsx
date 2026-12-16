@@ -1,7 +1,15 @@
 import type { AppInfo } from "@pocket-apps/vite-config";
 import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
 import { Button } from "@pocket-apps/ui/components/button";
-import { createContext, use, useEffect, useReducer, useState, type ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useEffect,
+  useReducer,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { errorText } from "../error-text.ts";
 import { AppHeader } from "../app-shell/app-header.tsx";
 import { updateNow } from "../app-shell/update.ts";
@@ -74,6 +82,12 @@ export type DataFileStoreOptions = {
    * field must keep its size). The card still shows when the browser lost the access to a picked folder.
    */
   folderPrompt?: "card" | "app";
+  /**
+   * A button in the header, before the theme switch. It shows only when the data folder is ready. It can use the data
+   * folder (`useOpenFolder()`). For an app with AI: `AiSettingsButton` from `@pocket-apps/core/ai`. An installed app
+   * has no link to the launcher, so the user changes the AI settings there.
+   */
+  headerButton?: ComponentType;
 };
 
 export type DataFileProviderProps = {
@@ -443,10 +457,23 @@ export function createDataFileStore<T>(schema: DataSchema<T>, options: DataFileS
   }
 
   function DataFileProvider({ children, folderHost = browserFolderHost }: DataFileProviderProps) {
+    const HeaderButton = options.headerButton;
     return (
       <>
-        <AppHeader app={options.app} />
-        <DataFolderGate host={folderHost} optional={folderOptional} prompt={folderPrompt}>
+        <DataFolderGate
+          host={folderHost}
+          optional={folderOptional}
+          prompt={folderPrompt}
+          header={(folder) => (
+            <AppHeader app={options.app}>
+              {HeaderButton && folder && (
+                <DataFolderContext value={{ folder, appVersion: options.app.version }}>
+                  <HeaderButton />
+                </DataFolderContext>
+              )}
+            </AppHeader>
+          )}
+        >
           {(folder, changeFolder) =>
             folder ? (
               // Shared files (for example the AI settings) work also when the data file is broken.

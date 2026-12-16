@@ -1,6 +1,5 @@
 import {
   addUsage,
-  AiChoice,
   AiDataNotice,
   aiMessage,
   AiSetupNotice,
@@ -675,10 +674,6 @@ export function ReceiptFormPage({
                 <Sparkles data-icon="inline-start" />
                 Mit KI lesen
               </Button>
-            )}
-            {/* Not while the AI reads: a new key or model would not change this request. */}
-            {phase.kind !== "reading" && (
-              <AiChoice provider={ai.provider} model={ai.model} onClose={reload} />
             )}
           </div>
         );

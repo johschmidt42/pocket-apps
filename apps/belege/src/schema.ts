@@ -1,3 +1,4 @@
+import { AiSettingsButton } from "@pocket-apps/core/ai";
 import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
 import { newId } from "@pocket-apps/core/new-id";
 import { z } from "zod";
@@ -123,4 +124,5 @@ export const schema = defineDataSchema<ReceiptData>({
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {
   app: __POCKET_APP__,
+  headerButton: AiSettingsButton,
 });

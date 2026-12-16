@@ -72,6 +72,8 @@ export type DataFolderGateProps = {
   prompt?: "card" | "app";
   /** Renders the app. `changeFolder` lets the person pick another place for the data. */
   children: (folder: DataFolder | null, changeFolder: () => void) => ReactNode;
+  /** Renders the top of the page in each state: the folder when it is ready, else `null`. */
+  header?: (folder: DataFolder | null) => ReactNode;
 };
 
 /**
@@ -83,6 +85,7 @@ export function DataFolderGate({
   optional = false,
   prompt = "card",
   children,
+  header,
 }: DataFolderGateProps) {
   const { state, error, pickCount, pick, grant } = useDataFolder(host);
   const [choosing, setChoosing] = useState(false);
@@ -207,6 +210,7 @@ export function DataFolderGate({
 
   return (
     <>
+      {header?.(state.status === "ready" ? state.folder : null)}
       {content()}
       <Dialog open={choosing} onOpenChange={setChoosing}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">

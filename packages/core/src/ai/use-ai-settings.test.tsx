@@ -109,6 +109,21 @@ describe("useAiSettings", () => {
     expect(read).toHaveBeenCalledTimes(1);
   });
 
+  it("shows a save of the settings dialog at once in an open AI feature", async () => {
+    const folder = createMemoryFolder();
+    const { result: feature } = renderHook(() => useAiSettings(), { wrapper: inFolder(folder) });
+    const { result: dialog } = renderHook(() => useAiSettings("fresh"), {
+      wrapper: inFolder(folder),
+    });
+    await waitFor(() => {
+      expect(dialog.current.state.status).toBe("ready");
+    });
+
+    await act(() => dialog.current.save(SETUP));
+
+    expect(feature.current.state).toEqual({ status: "ready", setup: SETUP });
+  });
+
   it("reads the folder again with fresh, also when the page kept a setup", async () => {
     const folder = createMemoryFolder();
     const { result: kept, unmount } = renderHook(() => useAiSettings(), {

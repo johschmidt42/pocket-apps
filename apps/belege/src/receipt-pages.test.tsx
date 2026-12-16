@@ -1,6 +1,6 @@
 import type { AiResult, AskAi } from "@pocket-apps/core/ai";
 import { createMemoryFolder, createMemoryFolderHost } from "@pocket-apps/core/data-file/testing";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it, vi } from "vitest";
@@ -330,7 +330,11 @@ describe("a new receipt", () => {
     const { user } = await openApp();
     await user.click(screen.getByRole("button", { name: "Beleg hinzufügen" }));
     await user.upload(screen.getByLabelText("Beleg-Datei"), pdf());
-    expect(await screen.findByRole("button", { name: "KI einrichten" })).toBeInTheDocument();
+    expect(await screen.findByText(/Die KI liest deine Belege/)).toBeInTheDocument();
+    // The header has the button too: an installed app has no link to the launcher.
+    expect(
+      within(screen.getByRole("banner")).getByRole("button", { name: "KI einrichten" }),
+    ).toBeInTheDocument();
   });
 
   it("shows a broken file of the AI settings", async () => {

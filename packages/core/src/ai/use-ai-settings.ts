@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useOpenFolder } from "../data-file/data-folder-context.ts";
 import { DataFileError } from "../data-file/errors.ts";
 import type { DataFolder } from "../data-file/folder.ts";
@@ -22,8 +22,24 @@ function message(error: unknown): string {
  * The last setup that this page read or saved, for each data folder. Then an AI dialog that opens
  * again is ready at once. This helps most with a cloud storage, where each read is a request. A
  * change in another tab or on another device shows after `reload()` or after a reload of the page.
+ * A save on this page shows at once in all AI features of the page (for example after the button
+ * "KI einrichten" in the header).
  */
 const setupByFolder = new WeakMap<DataFolder, AiSetup>();
+const listeners = new Set<() => void>();
+
+function keep(folder: DataFolder, setup: AiSetup | null) {
+  if (setup) setupByFolder.set(folder, setup);
+  else setupByFolder.delete(folder);
+  for (const listener of listeners) listener();
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
 
 /**
  * `kept`: use the setup that this page read before, if there is one (for an AI feature).
@@ -31,12 +47,6 @@ const setupByFolder = new WeakMap<DataFolder, AiSetup>();
  * over a change from another device).
  */
 export type AiSettingsSource = "kept" | "fresh";
-
-/** The state of a folder before the hook read it: the kept setup, or "loading". */
-function startState(folder: DataFolder, source: AiSettingsSource): AiSettingsState {
-  const setup = source === "kept" ? setupByFolder.get(folder) : undefined;
-  return setup ? { status: "ready", setup } : { status: "loading" };
-}
 
 /**
  * The AI setup on this computer: the settings in the data folder (`ai/ai.json`) and the keys in
@@ -55,6 +65,9 @@ export function useAiSettings(source: AiSettingsSource = "kept"): {
   const [loadCount, setLoadCount] = useState(0);
   // The state belongs to one folder. For another folder, the hook starts again.
   const [loaded, setLoaded] = useState<{ folder: DataFolder; state: AiSettingsState } | null>(null);
+  const kept = useSyncExternalStore(subscribe, () =>
+    folder ? setupByFolder.get(folder) : undefined,
+  );
 
   // The file lives in the data folder (an external system).
   useEffect(() => {
@@ -64,11 +77,11 @@ export function useAiSettings(source: AiSettingsSource = "kept"): {
     Promise.all([readAiSettings(folder), readAiKeys()]).then(
       ([settings, keys]) => {
         const setup = { settings, keys };
-        setupByFolder.set(folder, setup);
+        keep(folder, setup);
         if (active) setLoaded({ folder, state: { status: "ready", setup } });
       },
       (error: unknown) => {
-        setupByFolder.delete(folder);
+        keep(folder, null);
         if (active) setLoaded({ folder, state: { status: "error", message: message(error) } });
       },
     );
@@ -78,7 +91,12 @@ export function useAiSettings(source: AiSettingsSource = "kept"): {
   }, [folder, loadCount, source]);
 
   let state: AiSettingsState = { status: "no-folder" };
-  if (folder) state = loaded?.folder === folder ? loaded.state : startState(folder, source);
+  if (folder) {
+    const own = loaded?.folder === folder ? loaded.state : null;
+    // `kept` follows the last read or save of this page, also of another hook (the settings dialog).
+    state =
+      source === "kept" && kept ? { status: "ready", setup: kept } : (own ?? { status: "loading" });
+  }
 
   async function save(setup: AiSetup): Promise<void> {
     if (!open) throw new Error("Es gibt keinen Datenordner.");
@@ -90,7 +108,7 @@ export function useAiSettings(source: AiSettingsSource = "kept"): {
       await writeAiSettings(open.folder, setup.settings, open.appVersion);
     }
     await writeAiKeys(setup.keys);
-    setupByFolder.set(open.folder, setup);
+    keep(open.folder, setup);
     setLoaded({ folder: open.folder, state: { status: "ready", setup } });
   }
 

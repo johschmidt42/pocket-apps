@@ -18,7 +18,18 @@ Call `useAi()` only inside `DataFileProvider`. Its `state` has one of these stat
 - `loading`: the app reads the AI settings. Show nothing or a short German text such as "Lädt …".
 - `not-set-up`: the user set up no AI, or this browser has no key. Show `<AiSetupNotice feature="liest deine Notizen" onClose={reload} />`. `feature` is the German verb phrase after "Die KI …": the notice shows "Die KI liest deine Notizen. Dafür brauchst du einen eigenen API-Key …" and the button "KI einrichten". `onClose` runs when the dialog closes. `reload` then reads the settings again.
 - `error`: the app cannot read the AI settings, for example because `ai/ai.json` is broken. Show `state.message`.
-- `ready`: `state.ask(request)` sends a request. `state.provider` and `state.model` are the choice of the user. `AiGate` shows the provider, the model and the button "KI einrichten" under its content (`AiChoice`): an installed app has no link to the launcher, so the user changes the key or the model there. Without the gate, show `<AiChoice provider={state.provider} model={state.model} onClose={reload} />` next to the button that starts the request. The launcher opens the same `AiSettingsDialog`.
+- `ready`: `state.ask(request)` sends a request. `state.provider` and `state.model` are the choice of the user.
+
+The user changes the key, the provider or the model with the button "KI einrichten" in the header. An installed app has no link to the launcher, so each AI app needs this button. Give it to the store in `schema.ts`:
+
+```ts
+export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {
+  app: __POCKET_APP__,
+  headerButton: AiSettingsButton,
+});
+```
+
+The button opens the same `AiSettingsDialog` as the launcher. After a save, `useAi()` gives the new setup at once, also on a page that is open.
 
 `AiGate` is the header and the content of the dialog of an AI feature. Put it inside `DialogContent`, in place of `DialogHeader`:
 

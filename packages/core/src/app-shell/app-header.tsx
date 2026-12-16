@@ -1,6 +1,7 @@
 import type { AppInfo } from "@pocket-apps/vite-config";
 import { Button } from "@pocket-apps/ui/components/button";
 import { ArrowLeft } from "lucide-react";
+import type { ReactNode } from "react";
 import { InstallButton } from "./install-button.tsx";
 import { isInstalledApp } from "./install.ts";
 import { ThemeToggle } from "./theme-toggle.tsx";
@@ -9,8 +10,9 @@ import { UpdateButton } from "./update-button.tsx";
 /**
  * The top bar of every app: back link, title, version, update button, install button and
  * theme switch. It holds the page's only <h1>. An installed app (its own window) has no back link and no install button.
+ * `children` are more buttons before the theme switch, for example "KI einrichten" (see `DataFileStoreOptions`).
  */
-export function AppHeader({ app }: { app: AppInfo }) {
+export function AppHeader({ app, children }: { app: AppInfo; children?: ReactNode }) {
   const installed = isInstalledApp();
 
   return (
@@ -33,6 +35,7 @@ export function AppHeader({ app }: { app: AppInfo }) {
         </div>
         <UpdateButton />
         {!installed && <InstallButton />}
+        {children}
         <ThemeToggle />
       </div>
     </header>

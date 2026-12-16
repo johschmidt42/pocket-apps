@@ -1,6 +1,6 @@
 {
   "name": "rezepte",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "type": "module",
   "description": "Deine Rezepte mit Zutaten und Schritten. Die KI liest sie aus Text, Foto oder PDF.",
