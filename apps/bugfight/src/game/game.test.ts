@@ -24,14 +24,74 @@ import { schema, type CampaignProgress, type SavedSetup } from "../schema.ts";
 
 let game: Game | undefined;
 
+/**
+ * The frames of the screen in a test: the test gives them, one after the other (`until`, `runFrames`), and each frame
+ * is 1/60 second later than the one before. Thus the game time does not depend on the speed of the computer. Before,
+ * the tests waited for real frames, and on a busy computer (or in CI) a test sometimes failed: the game was slower
+ * than the wait.
+ */
+type TestFrames = { step: (milliseconds?: number) => void };
+
+let frames: TestFrames | undefined;
+
+/** Replaces the frames of the browser with the frames of the test (once per test, for all games of the test). */
+function testFrames(): TestFrames {
+  if (frames !== undefined) return frames;
+  const waiting = new Map<number, FrameRequestCallback>();
+  let next = 0;
+  let time = performance.now();
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+    next += 1;
+    waiting.set(next, callback);
+    return next;
+  });
+  vi.spyOn(window, "cancelAnimationFrame").mockImplementation((handle) => {
+    waiting.delete(handle);
+  });
+  frames = {
+    step(milliseconds = 1000 / 60) {
+      time += milliseconds;
+      const now = [...waiting.values()];
+      waiting.clear();
+      for (const callback of now) callback(time);
+    },
+  };
+  return frames;
+}
+
+/** Gives `count` frames, each `milliseconds` after the one before. */
+function runFrames(count: number, milliseconds?: number): void {
+  for (let frame = 0; frame < count; frame++) testFrames().step(milliseconds);
+}
+
+/**
+ * Gives frames until `check` does not throw, for at most `timeout` milliseconds of game frames (as `vi.waitFor` waits
+ * for real time). The promises of the game (for example a save) and the timers of `userEvent` run between the frames.
+ */
+async function until(check: () => void, { timeout = 1000 } = {}): Promise<void> {
+  const most = Math.ceil((timeout / 1000) * 60);
+  for (let frame = 0; ; frame++) {
+    try {
+      check();
+      return;
+    } catch (error) {
+      if (frame >= most) throw error;
+    }
+    testFrames().step();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+}
+
 afterEach(() => {
   game?.dispose();
   game = undefined;
+  frames = undefined;
   document.body.replaceChildren();
 });
 
 /** A picture without WebGL. It records what the game asks for. */
 function setup(options: GameOptions = {}, progress?: CampaignProgress, saved?: SavedSetup) {
+  testFrames();
   const container = document.createElement("div");
   document.body.append(container);
   const view = {
@@ -77,7 +137,7 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress, saved?: S
 
 /** Waits until the game runs and the sim made some ticks. */
 async function untilTick(state: () => GameState, tick: number): Promise<void> {
-  await vi.waitFor(() => {
+  await until(() => {
     expect(state().tick).toBeGreaterThanOrEqual(tick);
   });
 }
@@ -96,7 +156,7 @@ async function openWorkshop(game: Game): Promise<void> {
   game.openCampaign();
   game.start();
   game.setTimeFactor(10);
-  await vi.waitFor(
+  await until(
     () => {
       expect(game.info().screen).toBe("workshop");
     },
@@ -124,7 +184,7 @@ describe("the log of the play", () => {
     game.start();
     game.setImmortal(true);
     game.setTimeFactor(40);
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("workshop");
       },
@@ -238,7 +298,7 @@ describe("the game", () => {
     const { game, view, container, state } = setup();
     expect(game.info().screen).toBe("title");
     expect(container.dataset.screen).toBe("title");
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.draw.mock.calls.length).toBeGreaterThan(2);
     });
     expect(state().tick).toBe(0);
@@ -268,7 +328,7 @@ describe("the game", () => {
 
     // The player shoots: the drum loses stones, and the displays get it.
     await user.keyboard("{ >}");
-    await vi.waitFor(() => {
+    await until(() => {
       const { gauge } = game.info().hud;
       expect(gauge.kind === "magazine" && gauge.weapon === "seeds" && gauge.rounds < 24).toBe(true);
     });
@@ -292,7 +352,7 @@ describe("the game", () => {
     expect(game.info().screen).toBe("paused");
     const tick = state().tick;
     const pictures = view.draw.mock.calls.length;
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.draw.mock.calls.length).toBeGreaterThan(pictures + 2);
     });
     expect(state().tick).toBe(tick);
@@ -310,7 +370,7 @@ describe("the game", () => {
   it("makes a single tick only in the pause", async () => {
     const { game, state } = setup();
     game.singleTick();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(state().tick).toBe(0);
     });
   });
@@ -328,7 +388,7 @@ describe("the game", () => {
     game.quit();
     expect(game.info().screen).toBe("title");
     expect(view.reset).toHaveBeenCalledOnce();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(state().tick).toBe(0);
     });
   });
@@ -339,7 +399,7 @@ describe("the game", () => {
     game.setTimeFactor(30);
     game.openSetup();
     game.start();
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("won");
       },
@@ -361,7 +421,7 @@ describe("the game", () => {
     game.again();
     expect(game.info().screen).toBe("playing");
     expect(view.reset).toHaveBeenCalledOnce();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(state().enemies).toHaveLength(40);
     });
     expect(state().wave.ants).toMatchObject({ formation: "wedge", entry: "rise", motion: "dive" });
@@ -376,7 +436,7 @@ describe("the game", () => {
     // The pointer is at the center of the second row of the block. Seven goes there and waits,
     // and the block moves its ants into him.
     await user.pointer({ target: document.body, coords: { clientX: 400, clientY: 102.5 } });
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("lost");
       },
@@ -399,7 +459,7 @@ describe("the game", () => {
     // A new game has the same small wave.
     await user.keyboard("{Escape}");
     game.quit();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(state().tick).toBe(0);
     });
     expect(state().enemies).toHaveLength(10);
@@ -407,7 +467,7 @@ describe("the game", () => {
 
   it("uses the nearest number of rows for a number out of the range", async () => {
     const { state } = setup({ rows: 99 });
-    await vi.waitFor(() => {
+    await until(() => {
       expect(state().enemies).toHaveLength(40);
     });
   });
@@ -417,7 +477,7 @@ describe("the game", () => {
     game.openSetup();
     game.setRound({ ...game.info().round, fight: "boss" }, 0);
     expect(game.info().round.fight).toBe("boss");
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.update.mock.lastCall![1].showcase).toEqual(["bigcaterpillar"]);
     });
     game.start();
@@ -435,7 +495,7 @@ describe("the game", () => {
   it("plays a hazard of the campaign in the free play with the option `hazard`", async () => {
     const { game, view } = setup({ hazard: "popcorn" });
     game.start();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.update.mock.lastCall?.[0].wave.popcorn?.rattles).toHaveLength(5);
     });
   });
@@ -444,7 +504,7 @@ describe("the game", () => {
     const { game, state, view, user } = setup();
     expect(game.info().round.waves[0]).toEqual(["ants"]);
     // The title shows no enemies, and the round waits for the setup.
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.update.mock.lastCall![1].showcase).toEqual([]);
     });
     const mosquitoes = roundOf("mosquitoes");
@@ -452,7 +512,7 @@ describe("the game", () => {
     expect(game.info().round.waves[0]).toEqual(["ants"]);
     // The setup shows the enemies of the wave that is on.
     game.openSetup();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.update.mock.lastCall![1].showcase).toEqual(["ant"]);
     });
     game.setRound(mosquitoes, 0);
@@ -464,14 +524,14 @@ describe("the game", () => {
     game.setRound(mosquitoes, 1);
     expect(game.info().shownWave).toBe(1);
     expect(view.reset).toHaveBeenCalledOnce();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.update.mock.lastCall![1].showcase).toEqual([]);
     });
     // A round with no wave is no round.
     game.setRound({ ...mosquitoes, waves: [[], [], [], [], []] }, 0);
     expect(game.info().round).toBe(mosquitoes);
     game.setRound(mosquitoes, 0);
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.update.mock.lastCall![1].showcase).toEqual(["mosquito"]);
     });
     game.start();
@@ -493,11 +553,11 @@ describe("the game", () => {
     const { game, state, view } = setup();
     game.openSetup();
     game.setRound({ ...roundOf("ants"), waves: [[RANDOM], [], [], [], []] }, 0);
-    await vi.waitFor(() => {
+    await until(() => {
       expect(state().enemies.length).toBeGreaterThan(0);
     });
     const kinds = new Set(state().enemies.map((enemy) => enemy.kind));
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.update.mock.lastCall![1].showcase!.length).toBeGreaterThan(0);
     });
     // The figures at the sides are the rolled enemies. (In a mix, the weavers come without the ants of their figures.)
@@ -514,22 +574,22 @@ describe("the game", () => {
       settings: { amount: "low", toughness: "low", pollen: "high", drops: "low" },
     } satisfies Round;
     game.setRound(round, 0);
-    await vi.waitFor(() => {
+    await until(() => {
       expect(state().round).toMatchObject({ count: 2, toughness: 0.5, pollen: 2, drops: 0.5 });
     });
     expect(state().enemies.filter((enemy) => enemy.kind === "hornet")).toHaveLength(2);
     game.start();
     // The first wave shows its number at its start.
-    await vi.waitFor(() => {
+    await until(() => {
       expect(game.info().hud.wave).toEqual({ number: 1, count: 2, banner: true });
     });
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().hud.wave).toEqual({ number: 2, count: 2, banner: true });
       },
       { timeout: 15000 },
     );
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("won");
       },
@@ -580,7 +640,7 @@ describe("the game", () => {
     game.openSettings();
     game.openFigures();
     expect(game.info().screen).toBe("figures");
-    await vi.waitFor(() => {
+    await until(() => {
       expect(lastMoment().gallery?.figure.name).toBe("seven");
     });
     // The title shows no enemies in the gallery.
@@ -590,7 +650,7 @@ describe("the game", () => {
     game.chooseMotion("ram");
     game.setGallerySpeed(0.25);
     game.turnFigure(100, 0);
-    await vi.waitFor(() => {
+    await until(() => {
       expect(lastMoment().gallery).toMatchObject({ motion: "ram", speed: 0.25, turnY: 1 });
     });
     expect(game.info().gallery).toMatchObject({ figure: "beetle", motion: "ram", speed: 0.25 });
@@ -599,7 +659,7 @@ describe("the game", () => {
 
     game.back();
     expect(game.info().screen).toBe("settings");
-    await vi.waitFor(() => {
+    await until(() => {
       expect(lastMoment().gallery).toBeUndefined();
     });
     // Away from the gallery, a turn changes nothing.
@@ -610,13 +670,13 @@ describe("the game", () => {
   it("gives each picture to its listener: the events, the state and the screen", async () => {
     const { game, onFrame } = setup({ bot: true });
     // In the menu, Seven does not fly.
-    await vi.waitFor(() => {
+    await until(() => {
       expect(onFrame).toHaveBeenCalled();
     });
     expect(onFrame.mock.lastCall![0]).toMatchObject({ events: [], screen: "title" });
     game.openSetup();
     game.start();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(onFrame.mock.calls.flatMap(([frame]) => frame.events)).toContainEqual({
         type: "seed-shot",
       });
@@ -690,7 +750,7 @@ describe("the game", () => {
       part.name === "elytron-right"
         ? part
         : part.parts?.map(cover).find((found) => found !== undefined);
-    await vi.waitFor(() => {
+    await until(() => {
       expect(cover(view.update.mock.lastCall![1].gallery!.figure.spec.root)?.color).toBe("#1c1b1f");
     });
   });
@@ -718,12 +778,12 @@ describe("the game", () => {
 
   it("starts with the enemies of the option, and the rows make only the block of ants smaller", async () => {
     const all = setup({ enemies: "all", rows: 1 });
-    await vi.waitFor(() => {
+    await until(() => {
       expect(all.state().enemies).toHaveLength(10 + 8 + 8 + 2 + 1 + 2);
     });
     game?.dispose();
     const mosquitoes = setup({ enemies: "mosquitoes", rows: 1 });
-    await vi.waitFor(() => {
+    await until(() => {
       expect(mosquitoes.state().enemies).toHaveLength(16);
     });
   });
@@ -746,17 +806,17 @@ describe("the game", () => {
     game.start();
     await untilTick(state, 5);
     await user.keyboard("{ >}");
-    await vi.waitFor(() => {
+    await until(() => {
       const { gauge } = game.info().hud;
       expect(gauge.kind === "tank" && gauge.percent < 100).toBe(true);
     });
     // The key 1 gives the primary weapon (the "Kernspucker"), the key 2 the gas again.
     await user.keyboard("{/ }1");
-    await vi.waitFor(() => {
+    await until(() => {
       expect(game.info().hud.weapon).toBe("seeds");
     });
     await user.keyboard("2");
-    await vi.waitFor(() => {
+    await until(() => {
       expect(game.info().hud.weapon).toBe("spray");
     });
   });
@@ -769,7 +829,7 @@ describe("the game", () => {
     expect(game.info().primary).toBe("seeds");
 
     game.openSetup();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.update.mock.lastCall![1].armory).toEqual({ primary: "seeds", special: "rocket" });
     });
     game.setPrimary("seeds");
@@ -777,7 +837,7 @@ describe("the game", () => {
     game.setPrimary("seeds");
     expect(game.info().primary).toBe("seeds");
     expect(game.info().hud).toMatchObject({ weapon: "seeds" });
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.update.mock.lastCall![1].armory).toEqual({ primary: "seeds", special: "rocket" });
     });
 
@@ -807,7 +867,7 @@ describe("the game", () => {
     game.setSpecial("silk");
     expect(game.info().special).toBe("silk");
     expect(game.info().hud.special).toBe("silk");
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.update.mock.lastCall![1].armory).toEqual({ primary: "seeds", special: "silk" });
     });
 
@@ -832,14 +892,14 @@ describe("the game", () => {
     // The press of each charge comes after the pause between two shots.
     for (let charge = 3; charge > 0; charge--) {
       await user.pointer({ keys: "[MouseRight]", target: container });
-      await vi.waitFor(() => {
+      await until(() => {
         expect(game.info().hud.charges).toBe(charge - 1);
       });
       const tick = state().tick;
       await untilTick(state, tick + 60);
     }
     // The rockets burst: the picture gets the bursts.
-    await vi.waitFor(() => {
+    await until(() => {
       const bursts = view.update.mock.calls.flatMap(([, moment]) =>
         moment.events.filter((event) => event.type === "rocket-burst"),
       );
@@ -847,7 +907,7 @@ describe("the game", () => {
     });
     // With no charge left, a press does nothing but tells the cockpit.
     await user.pointer({ keys: "[MouseRight]", target: container });
-    await vi.waitFor(() => {
+    await until(() => {
       expect(game.info().hud.emptyPresses).toBe(1);
     });
     expect(game.info().hud.charges).toBe(0);
@@ -877,7 +937,7 @@ describe("the game", () => {
     game.openSetup();
     game.start();
     await untilTick(state, 3);
-    await vi.waitFor(() => {
+    await until(() => {
       expect(game.info().stats.picturesPerSecond).toBeGreaterThan(0);
     });
     expect(game.info().stats).toMatchObject({ pointer: "free", enemies: 40 });
@@ -889,14 +949,14 @@ describe("the game", () => {
 
   it("stops the picture and frees all at its end", async () => {
     const { game, view, container } = setup();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.draw).toHaveBeenCalled();
     });
     game.dispose();
     expect(view.dispose).toHaveBeenCalledOnce();
     expect(container.dataset.screen).toBeUndefined();
     const pictures = view.draw.mock.calls.length;
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    runFrames(6);
     expect(view.draw).toHaveBeenCalledTimes(pictures);
   });
 });
@@ -908,7 +968,7 @@ describe("the death of a boss", () => {
     game.setTimeFactor(30);
     game.openSetup();
     game.start();
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("won");
       },
@@ -935,7 +995,7 @@ describe("the campaign", () => {
     });
     game.openCampaign();
     // The sounds get the scene that the picture shows: the garden of the level, not the pond of the free play.
-    await vi.waitFor(() => {
+    await until(() => {
       expect(onFrame.mock.lastCall?.[0]).toMatchObject({ screen: "campaign", scene: "garden" });
     });
     expect(game.info().screen).toBe("campaign");
@@ -966,7 +1026,7 @@ describe("the campaign", () => {
     game.setTimeFactor(30);
     game.openCampaign();
     game.start();
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("won");
       },
@@ -1098,7 +1158,7 @@ describe("the campaign", () => {
     game.back();
     game.openSetup();
     game.start();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(state().player).toMatchObject({ weapon: "spray", hasGas: true });
     });
   });
@@ -1119,7 +1179,7 @@ describe("the campaign", () => {
     expect(game.info().progress.pollen).toBe(price + 10);
     // Seven flies to the shop by himself: the workshop opens.
     game.setTimeFactor(10);
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("workshop");
       },
@@ -1148,7 +1208,7 @@ describe("the campaign", () => {
     game.openCampaign();
     game.start();
     game.setTimeFactor(10);
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("workshop");
       },
@@ -1170,7 +1230,7 @@ describe("the campaign", () => {
       game.start();
       expect(game.info()).toMatchObject({ screen: "campaign", replayAsked: true });
       game.start();
-      await vi.waitFor(
+      await until(
         () => {
           expect(game.info().screen).toBe("won");
         },
@@ -1203,7 +1263,7 @@ describe("the campaign", () => {
     game.setTimeFactor(40);
     game.openCampaign();
     game.start();
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().level?.id).toBe("rain");
       },
@@ -1237,7 +1297,7 @@ describe("the campaign", () => {
     state().player.spots = 4;
     game.setImmortal(true);
     game.setTimeFactor(40);
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("won");
       },
@@ -1256,7 +1316,7 @@ describe("the campaign", () => {
     await untilTick(state, 1);
     expect(state().player.spots).toBe(LEAST_SPOTS);
     state().over = "lost";
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("lost");
       },
@@ -1285,7 +1345,7 @@ describe("the campaign", () => {
     expect(game.info().progress.spots).toBe(5);
     game.start();
     game.setTimeFactor(10);
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("workshop");
       },
@@ -1325,7 +1385,7 @@ describe("the campaign", () => {
     expect(game.info().progress.forks.core).toBe("plain");
     game.start();
     game.setTimeFactor(10);
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("workshop");
       },
@@ -1345,7 +1405,7 @@ describe("the campaign", () => {
     game.buy("split");
     // The choice counts at once: the other way costs pollen now.
     game.buy("pierce");
-    await vi.waitFor(() => {
+    await until(() => {
       expect(view.update.mock.lastCall![1].workbench?.layout).toBe("shop");
     });
     expect(game.info().progress).toMatchObject({
@@ -1374,7 +1434,7 @@ describe("the campaign", () => {
     expect(game.info().level?.id).toBe("nest-workshop");
     game.start();
     game.setTimeFactor(10);
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("workshop");
       },
@@ -1525,7 +1585,7 @@ describe("the campaign", () => {
     });
     const free = setup(readOptions("?core=chili&steps=3"));
     free.game.start();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(free.view.update).toHaveBeenCalled();
     });
     expect(free.state().player).toMatchObject({
@@ -1628,11 +1688,11 @@ describe("the campaign", () => {
       { ...OWNER, specials: { ...OWNER.specials, worn: ["silk"] } },
     );
     game.openCampaign();
-    await vi.waitFor(() => {
+    await until(() => {
       expect(state().player.special).toBe("silk");
     });
     game.chooseLevel("toolbox");
-    await vi.waitFor(() => {
+    await until(() => {
       expect(state().player).toMatchObject({
         special: "rocket",
         spareSpecials: [{ kind: "silk" }],
@@ -1665,7 +1725,7 @@ describe("the campaign", () => {
     game.chooseLevel("first-wings");
     game.start();
     game.start();
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("won");
       },
@@ -1705,7 +1765,7 @@ describe("the campaign", () => {
     state().player.spots = 2;
     game.setImmortal(true);
     game.setTimeFactor(40);
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().level?.id).toBe("workshop");
       },
@@ -1716,7 +1776,7 @@ describe("the campaign", () => {
     // He dies in the next level: the new try starts from the checkpoint.
     game.setImmortal(false);
     state().over = "lost";
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("lost");
       },
@@ -1740,13 +1800,13 @@ describe("the campaign", () => {
     // The next level uses the same state: look at the last moment of this one.
     let last = { tick: died, dropped: 0 };
     game.setTimeFactor(10);
-    await vi.waitFor(
+    await until(
       () => {
         if (game.info().level?.id === "bullet-ant")
           last = { tick: fight.tick, dropped: fight.dropped };
         expect(game.info().level?.id).toBe("nest-workshop");
       },
-      { timeout: 10000, interval: 5 },
+      { timeout: 10000 },
     );
     expect(last.dropped).toBe(50);
     // After the blast, Seven has time to collect them.
@@ -1789,7 +1849,7 @@ describe("the campaign", () => {
     const [heart] = fight.loot;
     heart!.x = fight.player.x;
     heart!.y = fight.player.y;
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("won");
       },
@@ -1825,7 +1885,7 @@ describe("the campaign", () => {
         fight.player.x = heart!.x;
         fight.player.y = heart!.y;
       }
-      await vi.waitFor(
+      await until(
         () => {
           expect(game.info().screen).toBe("won");
         },
@@ -1860,7 +1920,7 @@ describe("the campaign", () => {
     game.setImmortal(true);
     game.setTimeFactor(40);
     // The shower of rain ends: no screen, no map. The workshop comes at once.
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().level?.id).toBe("workshop");
       },
@@ -1872,7 +1932,7 @@ describe("the campaign", () => {
     // The picture passes softly to the place of the next level (in the tutorial, the same garden).
     expect(view.passTo).toHaveBeenCalledWith("garden", null, false);
     // Seven flies to the shop by himself: the workshop opens.
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("workshop");
       },
@@ -1886,7 +1946,7 @@ describe("the campaign", () => {
     // He leaves the shop: the game runs again, and the mini boss comes when the tree is gone.
     expect(game.info().screen).toBe("playing");
     expect(state().player.perched).toBe(false);
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().level?.id).toBe("mini-boss");
       },
@@ -1898,18 +1958,9 @@ describe("the campaign", () => {
   }, 60000);
 
   it("draws a picture in each second frame of a screen of 120 Hz with the limit 60 (the default), and in each frame without it", () => {
-    const frames: FrameRequestCallback[] = [];
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
-      frames.push(callback);
-      return frames.length;
-    });
     const { game, view } = setup();
-    let time = performance.now();
     const run = (count: number) => {
-      for (let frame = 0; frame < count; frame++) {
-        time += 1000 / 120;
-        frames.shift()!(time);
-      }
+      runFrames(count, 1000 / 120);
     };
     run(2);
     view.draw.mockClear();
@@ -1929,7 +1980,7 @@ describe("the campaign", () => {
     flight.game.start();
     flight.game.setImmortal(true);
     flight.game.setTimeFactor(40);
-    await vi.waitFor(
+    await until(
       () => {
         expect(flight.game.info().level?.id).toBe("workshop");
       },
@@ -1945,7 +1996,7 @@ describe("the campaign", () => {
     levels.game.start();
     levels.game.setImmortal(true);
     levels.game.setTimeFactor(40);
-    await vi.waitFor(
+    await until(
       () => {
         expect(levels.game.info().screen).toBe("won");
       },
@@ -1991,7 +2042,7 @@ describe("the campaign", () => {
       const { game, state } = setup(readOptions(`?campaign=${level}`));
       game.openCampaign();
       game.start();
-      await vi.waitFor(() => {
+      await until(() => {
         expect(state().tick).toBeGreaterThan(0);
       });
       return state().round.tougher;
@@ -2023,7 +2074,7 @@ describe("the campaign", () => {
     expect(game.info().level?.id).toBe("fork-workshop");
     game.start();
     game.setTimeFactor(10);
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("workshop");
       },
@@ -2057,7 +2108,7 @@ describe("the campaign", () => {
     game.setTimeFactor(30);
     game.openCampaign();
     game.start();
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("lost");
       },
@@ -2072,11 +2123,11 @@ describe("the campaign", () => {
     game.again();
     expect(game.info().screen).toBe("playing");
     expect(game.info().level?.id).toBe("mini-boss");
-    await vi.waitFor(() => {
+    await until(() => {
       expect(state().tick).toBeLessThan(30);
     });
     game.setTimeFactor(30);
-    await vi.waitFor(
+    await until(
       () => {
         expect(game.info().screen).toBe("lost");
       },
