@@ -154,6 +154,8 @@ function Conversation({
   }, []);
 
   async function send(userText: string, sentPhoto: Photo | null) {
+    // Ctrl+Enter submits the form also while the button "Senden" is off: one request at a time.
+    if (phase.kind === "asking") return;
     const turn: ChatTurn = {
       id: newId(),
       role: "user",
