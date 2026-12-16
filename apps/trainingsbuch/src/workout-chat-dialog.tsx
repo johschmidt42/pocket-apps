@@ -3,7 +3,7 @@ import { isoDay } from "./dates.ts";
 import { workoutLink } from "./links.ts";
 import type { Result } from "./schema.ts";
 import type { TextDisplay } from "./units.ts";
-import { chatContext, PAGE_WHEN, starterQuestions, WORKOUT_ROLE } from "./workout-chat.ts";
+import { chatContext, PAGE_READ_FOR, starterQuestions, WORKOUT_ROLE } from "./workout-chat.ts";
 import type { Workout } from "./workouts.ts";
 
 export type WorkoutChatDialogProps = {
@@ -47,7 +47,7 @@ export function WorkoutChatDialog({
       data={`deine Fragen, das Workout „${workout.name}“, deine Ergebnisse dabei mit Notizen, das Datum von heute, kg oder lb, Männer oder Frauen`}
       // Only the pages of crossfit.com have the text without JavaScript. See "A link to the page
       // of each workout" in docs/decisions.md.
-      page={link?.site === "crossfit.com" ? { ...link, when: PAGE_WHEN } : null}
+      page={link?.site === "crossfit.com" ? { ...link, readFor: PAGE_READ_FOR } : null}
     />
   );
 }

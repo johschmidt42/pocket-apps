@@ -24,8 +24,11 @@ export type AiChatPage = {
   url: string;
   /** The name of the website, for example "crossfit.com". */
   site: string;
-  /** When the AI reads the page, in English, for example "for the story of the hero". */
-  when: string;
+  /**
+   * Why the AI reads the page, in English. The rule reads "Read it only when the question needs
+   * facts from it, <readFor>.", for example with "for example the official scaling".
+   */
+  readFor: string;
 };
 
 /**
@@ -45,7 +48,7 @@ export function aiChatInstructions(instructions: string, page: AiChatPage | null
     ...(page
       ? [
           "- The first message has the address of a page that you can read with web_fetch. Read",
-          `  it only when the question needs facts from it, ${page.when}. Else your knowledge is`,
+          `  it only when the question needs facts from it, ${page.readFor}. Else your knowledge is`,
           "  enough. If an earlier answer has pageNotes, use them and do not read the page again.",
           "  If the page cannot be read, answer from your knowledge and say so in one sentence.",
         ]

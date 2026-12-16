@@ -5,6 +5,7 @@ import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { ExternalLink, LoaderCircle, Send } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { newId } from "../new-id.ts";
+import { AiChatTurns, type AiChatTurn } from "./ai-chat-turns.tsx";
 import { AiDataNotice } from "./ai-data-notice.tsx";
 import { AiUsageSummary } from "./ai-usage-summary.tsx";
 import { aiMessage, type AiMessage, type AskAi } from "./ask.ts";
@@ -39,8 +40,6 @@ export type AiChatProps = {
   page?: AiChatPage | null | undefined;
 };
 
-type Turn = { id: string; role: "user" | "assistant"; text: string };
-
 type Phase = { kind: "idle" } | { kind: "asking" } | { kind: "error"; message: string };
 
 /**
@@ -68,7 +67,7 @@ export function AiChat({
     page,
   }));
   const [messages, setMessages] = useState<AiMessage[]>([]);
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const [turns, setTurns] = useState<AiChatTurn[]>([]);
   const [suggestions, setSuggestions] = useState(firstSuggestions);
   const [readPage, setReadPage] = useState(false);
   const [usage, setUsage] = useState<AiUsage | null>(null);
@@ -86,7 +85,7 @@ export function AiChat({
   );
 
   async function send(question: string) {
-    const turn: Turn = { id: newId(), role: "user", text: question };
+    const turn: AiChatTurn = { id: newId(), role: "user", text: question };
     setTurns((current) => [...current, turn]);
     setInputError(null);
     setPhase({ kind: "asking" });
@@ -133,23 +132,7 @@ export function AiChat({
 
   return (
     <div className="flex flex-col gap-4">
-      {turns.length > 0 && (
-        <ol aria-label="Gespräch" aria-live="polite" className="flex flex-col gap-2">
-          {turns.map((turn) => (
-            <li
-              key={turn.id}
-              className={
-                turn.role === "user"
-                  ? "max-w-[85%] self-end rounded-lg bg-primary px-3 py-2 text-sm whitespace-pre-line text-primary-foreground"
-                  : "max-w-[85%] self-start rounded-lg bg-muted px-3 py-2 text-sm whitespace-pre-line"
-              }
-            >
-              <span className="sr-only">{turn.role === "user" ? "Du: " : "KI: "}</span>
-              {turn.text}
-            </li>
-          ))}
-        </ol>
-      )}
+      {turns.length > 0 && <AiChatTurns turns={turns} live />}
 
       {readPage && start.page && (
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

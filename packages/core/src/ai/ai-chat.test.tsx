@@ -6,7 +6,7 @@ import { AiChat, type AiChatProps } from "./ai-chat.tsx";
 import type { AiRequest, AiResult, AskAi } from "./ask.ts";
 
 const USAGE = { inputTokens: 1800, cachedTokens: 0, outputTokens: 300, costUsd: 0.0099 };
-const PAGE = { url: "https://www.example.org/fran", site: "example.org", when: "for the story" };
+const PAGE = { url: "https://www.example.org/fran", site: "example.org", readFor: "for the story" };
 
 function ok(answer: Partial<AiChatAnswer>, pagesRead?: string[]): AiResult<AiChatAnswer> {
   const data = { answer: "", followUps: [], pageNotes: null, ...answer };

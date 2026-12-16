@@ -6,7 +6,7 @@ Read the related entry before you change a decision. Add an entry for each new d
 ## 2026-12-16: One chat about one thing for all apps (core)
 
 - **Context:** `trainingsbuch` had a chat "Frag die KI" about a workout. `rezepte` needs the same chat about a recipe. AGENTS.md says: when two apps need the same combination, move it to `packages/core`.
-- **Decision:** `AiChatDialog` and `AiChat` in `@pocket-apps/core/ai`. The app gives the instructions (the role of the AI), the context, the suggestions, the text of the notice and an optional page. The chat owns the rules of the answer, the answer schema (`aiChatAnswerSchema`), the conversation, the cost and the web page of Claude.
+- **Decision:** `AiChatDialog` and `AiChat` in `@pocket-apps/core/ai`. The app gives the instructions (the role of the AI), the context, the suggestions, the text of the notice and an optional page. The chat owns the rules of the answer, the answer schema (`aiChatAnswerSchema`), the conversation, the cost and the web page that Claude reads.
 - **Decision:** The chat in "Mit KI eintragen" of `trainingsbuch` stays in the app. It makes a draft of a result with photos, not only answers.
 - **Decision:** The read-only dialog of a saved chat in `trainingsbuch` is now `SavedChatDialog`, so that its name is not the same as `AiChatDialog` of core.
 - **Rejected:** A chat that the app saves. A question about a recipe or a workout is for now. The user writes what helps into the notes.

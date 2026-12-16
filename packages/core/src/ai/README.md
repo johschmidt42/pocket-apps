@@ -116,11 +116,11 @@ Use `AiChatDialog` when the user asks the AI questions about one thing, for exam
 />
 ```
 
-- The chat adds the rules for each answer to `instructions`: German, short, plain text, the next questions. `aiChatInstructions()` gives the full text.
+- The chat adds the rules for each answer to `instructions`: German, short, plain text, the next questions.
 - The answer has the shape `aiChatAnswerSchema`: `answer`, `followUps` (the chat shows at most three) and `pageNotes`.
 - With `page` and Claude, the chat puts the address into the first message, sends `readPages` and names the page in the notice. With OpenAI, it ignores the page.
 - Keep the props after "close" (for example the recipe): then the content stays while the dialog fades out.
-- `AiChat` is the chat without the dialog, for example inside your own `AiGate`.
+- `AiChatTurns` shows the messages of a chat. Use it also for a chat of your own, for example with photos (see `apps/trainingsbuch/src/chat-turns.tsx`).
 
 See `apps/rezepte/src/recipe-chat-dialog.tsx` and `apps/trainingsbuch/src/workout-chat-dialog.tsx`.
 
