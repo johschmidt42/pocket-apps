@@ -32,7 +32,8 @@ import {
 import type { Workout } from "./workouts.ts";
 
 export type WorkoutChatDialogProps = {
-  /** The workout of the chat, or `null`: closed. */
+  open: boolean;
+  /** The workout of the chat. It stays after "close", so that the content stays while it fades out. */
   workout: Workout | null;
   /** The results of this workout, newest first. */
   results: readonly Result[];
@@ -47,6 +48,7 @@ export type WorkoutChatDialogProps = {
  * knows the workout and the results of the user. The chat is not saved.
  */
 export function WorkoutChatDialog({
+  open,
   workout,
   results,
   display,
@@ -55,9 +57,9 @@ export function WorkoutChatDialog({
 }: WorkoutChatDialogProps) {
   return (
     <Dialog
-      open={workout !== null}
-      onOpenChange={(open) => {
-        if (!open) onClose();
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
     >
       <DialogContent
@@ -135,11 +137,9 @@ function Chat({
     [],
   );
 
-  /** `fromInput`: the user typed the question. Else the user tapped a suggestion. */
-  async function send(question: string, fromInput: boolean) {
+  async function send(question: string) {
     const turn: ChatTurn = { id: newId(), role: "user", text: question, photo: null };
     setTurns((current) => [...current, turn]);
-    if (fromInput) setText("");
     setInputError(null);
     setPhase({ kind: "asking" });
     const controller = new AbortController();
@@ -237,7 +237,7 @@ function Chat({
                 variant="outline"
                 size="sm"
                 className="h-auto min-h-8 rounded-full py-1.5 text-left whitespace-normal"
-                onClick={() => void send(suggestion, false)}
+                onClick={() => void send(suggestion)}
               >
                 {suggestion}
               </Button>
@@ -251,12 +251,15 @@ function Chat({
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          // Ctrl+Enter submits the form also while "Senden" is off: one request at a time.
+          if (asking) return;
           const trimmed = text.trim();
           if (trimmed === "") {
             setInputError("Schreib eine Frage.");
             return;
           }
-          void send(trimmed, true);
+          setText("");
+          void send(trimmed);
         }}
       >
         <Label htmlFor="workout-chat-text">
@@ -293,7 +296,7 @@ function Chat({
       <div className="flex flex-col gap-2 border-t pt-3">
         <AiDataNotice
           provider={provider}
-          data={`deine Fragen, das Workout „${workout.name}“, deine Ergebnisse dabei mit Notizen, kg oder lb${page ? " und die Adresse der Seite auf crossfit.com" : ""}`}
+          data={`deine Fragen, das Workout „${workout.name}“, deine Ergebnisse dabei mit Notizen, das Datum von heute, kg oder lb, Männer oder Frauen${page ? " und die Adresse der Seite auf crossfit.com" : ""}`}
         />
         {usage && <AiUsageSummary usage={usage} label="Bisher" />}
       </div>

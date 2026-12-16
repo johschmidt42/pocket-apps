@@ -216,10 +216,11 @@ async function askClaude<T>(
   const lastTool = content.findLastIndex(
     (block) => !["text", "thinking", "redacted_thinking"].includes(block.type),
   );
-  const text = response.content
-    .slice(lastTool + 1)
-    .map((block) => (block.type === "text" ? block.text : ""))
-    .join("");
+  const textOf = (blocks: typeof response.content) =>
+    blocks.map((block) => (block.type === "text" ? block.text : "")).join("");
+  const after = textOf(response.content.slice(lastTool + 1));
+  // If Claude wrote the JSON before the tool call and nothing after it, take that text.
+  const text = after.trim() === "" ? textOf(response.content) : after;
   const answer = parseAnswer(request.schema, text);
   if (answer.kind === "bad-answer") return answer;
   return {
