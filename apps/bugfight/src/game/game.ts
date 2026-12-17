@@ -1182,15 +1182,22 @@ export function createGame(
     logStart();
     publish();
   };
+  /** The level of the campaign that the map shows, or undefined outside the campaign. */
+  const campaignLevel = () => (mode === "campaign" ? shownLevel(level) : undefined);
   /** The scene that the picture shows: in the campaign the scene of the part of the level, else the chosen scene. */
   const shownScene = () => {
-    const shown = mode === "campaign" ? shownLevel(level) : undefined;
+    const shown = campaignLevel();
     return shown === undefined ? scene : partOf(shown).scene;
   };
   /** The variation of the music of the fight: the next one after each workshop of a chapter. */
   const musicVariation = () => {
-    const shown = mode === "campaign" ? shownLevel(level) : undefined;
+    const shown = campaignLevel();
     return shown === undefined ? 0 : workshopsBefore(shown);
+  };
+  /** The part of the campaign that the map shows: its map music plays. Outside the campaign, the tutorial. */
+  const shownPart = () => {
+    const shown = campaignLevel();
+    return shown === undefined ? "tutorial" : partOf(shown).id;
   };
   /** The map shows a level of the campaign: the scene of its part behind it, and a new game of it. */
   const showLevel = () => {
@@ -1461,6 +1468,7 @@ export function createGame(
       screen,
       scene: shownScene(),
       variation: musicVariation(),
+      part: shownPart(),
       piece,
       bossBlast,
       levelUnlocked,
@@ -1790,6 +1798,7 @@ export function createGame(
         screen,
         scene: shownScene(),
         variation: musicVariation(),
+        part: shownPart(),
         piece,
         bossBlast: false,
         levelUnlocked: false,

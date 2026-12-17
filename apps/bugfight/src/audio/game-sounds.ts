@@ -1,5 +1,6 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { BOTTLES } from "../content/bottles.ts";
+import type { PartId } from "../content/campaign.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import {
   DEFAULT_CANDIDATES,
@@ -8,7 +9,7 @@ import {
   type Candidate,
   type SoundName,
 } from "../content/sounds.ts";
-import { BOSS_MUSIC, fightMusic, MUSIC, type MusicPiece } from "../content/music.ts";
+import { BOSS_MUSIC, fightMusic, MAP_MUSIC, MUSIC, type MusicPiece } from "../content/music.ts";
 import type { SceneName } from "../content/scenes.ts";
 import type { Screen } from "../game/flow.ts";
 import { isBoss, isDesperate } from "../sim/boss.ts";
@@ -83,6 +84,8 @@ export type SoundFrame = {
   scene: SceneName;
   /** The variation of the music of the fight (`FIGHT_VARIATIONS`): 0 is the piece of the place itself. */
   variation: number;
+  /** The part of the campaign that the map shows: the map, its workshops and its gear play its music (`MAP_MUSIC`). */
+  part: PartId;
   /** The piece that the music page plays (`MusicScreen`). */
   piece: MusicPiece;
   /** True in the picture in which a dead boss bursts: its big blast, about 2 s after its death (`BOSS_DEATH`). */
@@ -337,6 +340,11 @@ const LASTING = [
   "rainLoop",
   "musicMenu",
   "musicMap",
+  "musicMapAntnest",
+  "musicMapForest",
+  "musicMapPicnic",
+  "musicMapPond",
+  "musicMapCellar",
   "musicFight",
   "musicPond",
   "musicPondStorm",
@@ -440,10 +448,11 @@ const PAUSED_AMBIENCE = 0.35;
 const RAGE_PACE = 1.06;
 
 /**
- * The music of each screen. "fight": the music of the place (`FIGHT_MUSIC`), or of the boss while a boss is on the
- * field. "piece": the piece that the player chose on the music page.
+ * The music of each screen. "map": the music of the map of the part (`MAP_MUSIC`). "fight": the music of the place
+ * (`FIGHT_MUSIC`), or of the boss while a boss is on the field. "piece": the piece that the player chose on the music
+ * page.
  */
-const MUSIC_OF: Record<Screen, "musicMenu" | "musicMap" | "fight" | "piece" | null> = {
+const MUSIC_OF: Record<Screen, "musicMenu" | "map" | "fight" | "piece" | null> = {
   title: "musicMenu",
   setup: "musicMenu",
   settings: "musicMenu",
@@ -452,18 +461,18 @@ const MUSIC_OF: Record<Screen, "musicMenu" | "musicMap" | "fight" | "piece" | nu
   music: "piece",
   // No music in the sound lab: it would play under the sounds that the player compares.
   sounds: null,
-  campaign: "musicMap",
+  campaign: "map",
   playing: "fight",
   // The workshop is calm: the music of the map.
-  workshop: "musicMap",
-  gear: "musicMap",
+  workshop: "map",
+  gear: "map",
   paused: "fight",
   won: null,
   lost: null,
 };
 
 /** What the music needs of a picture. */
-type MusicFrame = Pick<SoundFrame, "state" | "screen" | "scene" | "variation" | "piece">;
+type MusicFrame = Pick<SoundFrame, "state" | "screen" | "scene" | "variation" | "part" | "piece">;
 
 /** The level of the music in the pause: quieter, but on. */
 const PAUSED_MUSIC = 0.35;
@@ -480,12 +489,14 @@ function musicOf({
   screen,
   scene,
   variation,
+  part,
   piece: chosen,
 }: MusicFrame): [SoundName, number] | null {
   const piece = MUSIC_OF[screen];
   if (piece === null || (piece === "fight" && state.over !== null)) return null;
   const level = screen === "paused" ? PAUSED_MUSIC : 1;
   if (piece === "piece") return [chosen, level];
+  if (piece === "map") return [MAP_MUSIC[part], level];
   if (piece !== "fight") return [piece, level];
   // A shower of rain has its own calm music.
   if (state.wave.rain !== undefined) return ["musicRain", level];

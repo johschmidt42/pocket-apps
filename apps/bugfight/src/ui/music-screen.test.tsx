@@ -21,3 +21,14 @@ test("shows each piece of music once, plays a click, and marks the piece that pl
   expect(onPlay).toHaveBeenLastCalledWith("musicBossWoodlouse");
   expect(screen.getByText("Chapter 5 · The Vaulted Cellar")).toBeVisible();
 });
+
+test("lists the map music of the tutorial and of each chapter under its own heading", async () => {
+  const onPlay = vi.fn();
+  render(<MusicScreen piece="musicMenu" onPlay={onPlay} onBack={vi.fn()} />);
+  expect(screen.getByRole("heading", { name: "Maps" })).toBeVisible();
+  for (const name of ["Tutorial", "Ant Nest", "Forest Floor", "Picnic", "Pond", "Vaulted Cellar"]) {
+    expect(screen.getByRole("button", { name })).toBeVisible();
+  }
+  await userEvent.setup().click(screen.getByRole("button", { name: "Vaulted Cellar" }));
+  expect(onPlay).toHaveBeenCalledExactlyOnceWith("musicMapCellar");
+});

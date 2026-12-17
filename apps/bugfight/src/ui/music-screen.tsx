@@ -2,7 +2,7 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Music, Volume2 } from "lucide-react";
 import type { ReactNode } from "react";
-import { BOSS_MUSIC, OTHER_MUSIC, piecesOf, type MusicPiece } from "../content/music.ts";
+import { BOSS_MUSIC, MAP_MUSIC, MENU_MUSIC, piecesOf, type MusicPiece } from "../content/music.ts";
 import { SCENES } from "../content/scenes.ts";
 import { BOSS_CHOICES } from "../content/waves.ts";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
@@ -54,7 +54,20 @@ export function MusicScreen({
       <section className="flex flex-col gap-[0.5cqw]">
         <h3 className={MENU_LABEL}>{texts.musicGroups.menus}</h3>
         <div className="grid grid-cols-3 gap-[0.7cqw]">
-          {OTHER_MUSIC.map((name) =>
+          {MENU_MUSIC.map((name) =>
+            pieceButton(
+              name,
+              texts.musicOther[name],
+              <span className="truncate">{texts.musicOther[name]}</span>,
+              "justify-start",
+            ),
+          )}
+        </div>
+      </section>
+      <section className="flex flex-col gap-[0.5cqw]">
+        <h3 className={MENU_LABEL}>{texts.musicGroups.maps}</h3>
+        <div className="grid grid-cols-3 gap-[0.7cqw]">
+          {Object.values(MAP_MUSIC).map((name) =>
             pieceButton(
               name,
               texts.musicOther[name],

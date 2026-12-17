@@ -1,3 +1,4 @@
+import type { PartId } from "./campaign.ts";
 import type { SceneName } from "./scenes.ts";
 import type { SoundName } from "./sounds.ts";
 import type { BossChoice } from "./waves.ts";
@@ -61,8 +62,24 @@ export const BOSS_MUSIC = {
   ironwoodlouse: "musicBossWoodlouse",
 } as const satisfies Record<BossChoice, SoundName>;
 
-/** The music outside of the fight: the menus, the map with the workshops, and a shower of rain in a fight. */
-export const OTHER_MUSIC = ["musicMenu", "musicMap", "musicRain"] as const;
+/**
+ * The music of the map of each part of the campaign: its workshops and its gear screen play it too (the user's wish,
+ * 2026-12-17: each chapter has its own map music).
+ */
+export const MAP_MUSIC = {
+  tutorial: "musicMap",
+  chapter1: "musicMapAntnest",
+  chapter2: "musicMapForest",
+  chapter3: "musicMapPicnic",
+  chapter4: "musicMapPond",
+  chapter5: "musicMapCellar",
+} as const satisfies Record<PartId, SoundName>;
+
+/** The music of the menus, and of a shower of rain in a fight. */
+export const MENU_MUSIC = ["musicMenu", "musicRain"] as const;
+
+/** The music outside of the fight: the menus, the maps with their workshops, and a shower of rain in a fight. */
+export const OTHER_MUSIC = [...MENU_MUSIC, ...Object.values(MAP_MUSIC)] as const;
 export type OtherPiece = (typeof OTHER_MUSIC)[number];
 
 /** All pieces of music of the game. */

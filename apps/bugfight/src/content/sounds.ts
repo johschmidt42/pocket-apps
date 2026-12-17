@@ -741,6 +741,11 @@ export const SOUND_NAMES = [
   // The music
   "musicMenu",
   "musicMap",
+  "musicMapAntnest",
+  "musicMapForest",
+  "musicMapPicnic",
+  "musicMapPond",
+  "musicMapCellar",
   "musicFight",
   "musicPond",
   "musicPondStorm",
@@ -1491,6 +1496,12 @@ const CATALOG = {
   // library). It loops without its intro and its ending.
   musicMenu: music("loop-musicMenu-2", 48.082, 0.49), // -34 integrated (the whole piece, not its loudest moment)
   musicMap: music("loop-musicMap-2", 48.082, 0.21), // -34 integrated (the whole piece, not its loudest moment)
+  // The music of the map of each chapter (the tutorial has musicMap).
+  musicMapAntnest: music("loop-musicMapAntnest-2", 48.029, 0.254), // -34 integrated
+  musicMapForest: music("loop-musicMapForest-1", 48.029, 0.172), // -34 integrated
+  musicMapPicnic: music("loop-musicMapPicnic-1", 48.029, 0.24), // -34 integrated
+  musicMapPond: music("loop-musicMapPond-1", 48.029, 0.248), // -34 integrated
+  musicMapCellar: music("loop-musicMapCellar-2", 48.029, 0.269), // -34 integrated
   musicFight: music("loop-musicFight-2", 48.029, 0.15), // -34 integrated (the whole piece, not its loudest moment)
   // The music of the fight at each place (the garden has musicFight).
   musicPond: music("loop-musicPond-2", 48.029, 0.17), // -34 integrated

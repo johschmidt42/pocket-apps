@@ -3,7 +3,9 @@ import { NO_INPUT } from "../sim/input.ts";
 import { step } from "../sim/step.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import { describe, expect, it, vi } from "vitest";
+import type { PartId } from "../content/campaign.ts";
 import type { SceneName } from "../content/scenes.ts";
+import type { Screen } from "../game/flow.ts";
 import { SOUNDS } from "../content/sounds.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { BOSS_CHOICES, BOSS_WAVES, WAVES } from "../content/waves.ts";
@@ -48,6 +50,7 @@ function setup(settings: SoundSettings = DEFAULT_SOUND_SETTINGS) {
         screen: "playing",
         scene: "garden",
         variation: 0,
+        part: "tutorial",
         piece: "musicMenu",
         bossBlast: false,
         levelUnlocked: false,
@@ -202,6 +205,7 @@ describe("the sounds of the game", () => {
       screen: "playing",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -241,6 +245,7 @@ describe("the sounds of the game", () => {
       screen: "playing",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -257,6 +262,7 @@ describe("the sounds of the game", () => {
       screen: "paused",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -278,6 +284,7 @@ describe("the sounds of the game", () => {
       screen: "playing",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -298,6 +305,7 @@ describe("the sounds of the game", () => {
       screen: "playing",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -309,6 +317,7 @@ describe("the sounds of the game", () => {
       screen: "paused",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -361,6 +370,7 @@ describe("the sounds of the game", () => {
       screen: "music",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicBossQueen",
       bossBlast: false,
       levelUnlocked: false,
@@ -369,6 +379,34 @@ describe("the sounds of the game", () => {
     const on = sustain.mock.calls.filter(([, level]) => level > 0).map(([sound]) => nameOf(sound));
     expect(on).toContain("musicBossQueen");
     expect(on).not.toContain("musicMenu");
+  });
+
+  it("plays the map music of the part on the map, in its workshops and on its gear screen", () => {
+    const { sustain, frame, state } = setup({ candidates: {}, varied: false });
+    const musicAt = (screen: Screen, part: PartId) => {
+      sustain.mockClear();
+      frame({
+        events: [],
+        state,
+        screen,
+        scene: "garden",
+        variation: 0,
+        part,
+        piece: "musicMenu",
+        bossBlast: false,
+        levelUnlocked: false,
+        ended: false,
+      });
+      return sustain.mock.calls
+        .filter(([sound, level]) => sound.bus === "music" && level > 0)
+        .map(([sound]) => sound);
+    };
+    expect(musicAt("campaign", "tutorial")).toEqual([SOUNDS.musicMap.a]);
+    expect(musicAt("campaign", "chapter1")).toEqual([SOUNDS.musicMapAntnest.a]);
+    expect(musicAt("workshop", "chapter2")).toEqual([SOUNDS.musicMapForest.a]);
+    expect(musicAt("gear", "chapter3")).toEqual([SOUNDS.musicMapPicnic.a]);
+    expect(musicAt("campaign", "chapter4")).toEqual([SOUNDS.musicMapPond.a]);
+    expect(musicAt("workshop", "chapter5")).toEqual([SOUNDS.musicMapCellar.a]);
   });
 
   it("plays the next variation of the fight music after each workshop, and the last one stays", () => {
@@ -381,6 +419,7 @@ describe("the sounds of the game", () => {
         screen: "playing",
         scene,
         variation,
+        part: "tutorial",
         piece: "musicMenu",
         bossBlast: false,
         levelUnlocked: false,
@@ -413,6 +452,7 @@ describe("the sounds of the game", () => {
       screen: "playing",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: true,
       levelUnlocked: false,
@@ -431,6 +471,7 @@ describe("the sounds of the game", () => {
       screen: "title",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -445,6 +486,7 @@ describe("the sounds of the game", () => {
       screen: "campaign",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -457,6 +499,7 @@ describe("the sounds of the game", () => {
       screen: "playing",
       scene: "pond",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -477,6 +520,7 @@ describe("the sounds of the game", () => {
       screen: "playing",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -495,6 +539,7 @@ describe("the sounds of the game", () => {
       screen: "playing",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -507,6 +552,7 @@ describe("the sounds of the game", () => {
       screen: "won",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -526,6 +572,7 @@ describe("the sounds of the game", () => {
       screen: "playing",
       scene: "forest",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -559,6 +606,7 @@ describe("the sounds of the game", () => {
       screen: "playing",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -578,6 +626,7 @@ describe("the sounds of the game", () => {
       screen: "playing",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -608,6 +657,7 @@ describe("the sounds of the game", () => {
       screen: "campaign",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: true,
@@ -621,6 +671,7 @@ describe("the sounds of the game", () => {
       screen: "campaign",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -683,6 +734,7 @@ describe("the sounds of the game", () => {
         screen: "playing",
         scene: "antnest",
         variation: 0,
+        part: "tutorial",
         piece: "musicMenu",
         bossBlast: false,
         levelUnlocked: false,
@@ -711,6 +763,7 @@ describe("the sounds of the game", () => {
         screen: "playing",
         scene: "forest",
         variation: 0,
+        part: "tutorial",
         piece: "musicMenu",
         bossBlast: false,
         levelUnlocked: false,
@@ -739,6 +792,7 @@ describe("the sounds of the game", () => {
         screen: "playing",
         scene: "forest",
         variation: 0,
+        part: "tutorial",
         piece: "musicMenu",
         bossBlast: false,
         levelUnlocked: false,
@@ -770,6 +824,7 @@ describe("the sounds of the game", () => {
         screen: "playing",
         scene: "picnic",
         variation: 0,
+        part: "tutorial",
         piece: "musicMenu",
         bossBlast: false,
         levelUnlocked: false,
@@ -812,6 +867,7 @@ describe("the sounds of the game", () => {
         screen: "playing",
         scene: "garden",
         variation: 0,
+        part: "tutorial",
         piece: "musicMenu",
         bossBlast: false,
         levelUnlocked: false,
@@ -833,6 +889,7 @@ describe("the sounds of the game", () => {
       screen: "playing",
       scene: "garden",
       variation: 0,
+      part: "tutorial",
       piece: "musicMenu",
       bossBlast: false,
       levelUnlocked: false,
@@ -851,6 +908,7 @@ describe("the sounds of the game", () => {
         screen: "playing",
         scene: "garden",
         variation: 0,
+        part: "tutorial",
         piece: "musicMenu",
         bossBlast: false,
         levelUnlocked: false,
