@@ -44,13 +44,15 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "brood-chambers": { x: 43, y: 28.5, place: "top-[28.5cqw] left-[43cqw]", size: "step" },
   "queen-workshop": { x: 53, y: 31, place: "top-[31cqw] left-[53cqw]", size: "step" },
   queen: { x: 71, y: 28.5, place: "top-[28.5cqw] left-[71cqw]", size: "end" },
-  // Chapter 2: the other way around. Along the bottom to the giant leafcutter in the right curve, back along the top to
-  // the giant centipede in the left curve, then through the middle to the stag beetle.
+  // Chapter 2: on the places of its painted map (`MAP_PICTURES`). Along the bottom from the meadow at the forest edge
+  // over the dead wood and the puffballs, on the leaf road to the giant leafcutter at her mound in the right curve, back
+  // along the top past the fairy ring and the thicket to the giant centipede at its stone in the left curve, then through
+  // the leaf litter and over the roots to the stag beetle on the stump of the old oak.
   "barrel-workshop": { x: 14, y: 38, place: "top-[38cqw] left-[14cqw]", size: "step" },
   "forest-edge": { x: 28.5, y: 36, place: "top-[36cqw] left-[28.5cqw]", size: "step" },
   "dead-wood": { x: 43, y: 38.5, place: "top-[38.5cqw] left-[43cqw]", size: "step" },
   puffballs: { x: 57.5, y: 36, place: "top-[36cqw] left-[57.5cqw]", size: "step" },
-  "leaf-road": { x: 71, y: 38, place: "top-[38cqw] left-[71cqw]", size: "step" },
+  "leaf-road": { x: 70.5, y: 38.8, place: "top-[38.8cqw] left-[70.5cqw]", size: "step" },
   "giant-leafcutter": { x: 85, y: 28, place: "top-[28cqw] left-[85cqw]", size: "mini" },
   "leafcutter-workshop": { x: 72, y: 17, place: "top-[17cqw] left-[72cqw]", size: "step" },
   "mushroom-glade": { x: 56, y: 15, place: "top-[15cqw] left-[56cqw]", size: "step" },

@@ -25,4 +25,10 @@ export const MAP_PICTURES: Partial<Record<PartId, { picture: string; behind: Map
     // The path goes around the hill of the queen: nothing stands in front of it.
     behind: [],
   },
+  chapter2: {
+    picture:
+      "bg-[image:linear-gradient(rgb(4_12_6/0.55),rgb(4_12_6/0.05)_22%,rgb(4_12_6/0.05)_72%,rgb(4_12_6/0.65)),url(/src/ui/maps/chapter2.webp)] bg-cover bg-center",
+    // The path goes over the roots of the stump: nothing stands in front of it.
+    behind: [],
+  },
 };

@@ -299,7 +299,7 @@ Rules and numbers:
   - `sapstump`: the arena of the stag beetle. Dark earth with sawdust and sap, and on it the stump of an oak as one large picture (`sap-stump-view.ts`). The stump comes with the ground in the arrival, and then it stays.
 - **The workshops** stand on a tree stump (the mound kind "stump", `stump-stand-painter.ts`), as high and as large as the mounds of the ant nest. All colors follow the rule: nothing is pink, nothing is golden (`forest-forms.test.ts`).
 - **The stag beetle:** see "The stag beetle, the boss of chapter 2" in DESIGN.md.
-- **The map:** the path starts at the bottom left and goes to the giant leafcutter in the right curve, back along the top to the giant centipede in the left curve, and then through the middle. The stag beetle sits in the middle.
+- **The map:** on the painted map of chapter 2 (79.0): the forest floor around the stump of a cut old oak, made from a layout sketch of Claude. Along the bottom from the meadow at the forest edge over the dead wood and the puffballs, on the leaf road to the giant leafcutter at her mound of leaves in the right curve, back along the top past the fairy ring, the eggs and the spider thicket to the giant centipede at its flat stone in the left curve, then through the leaf litter and over the roots of the oak to the stag beetle on its stump.
 
 ## Chapter 3 (built in 67.0, 2026-12-13 and 2026-12-14)
 
