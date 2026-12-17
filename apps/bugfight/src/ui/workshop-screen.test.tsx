@@ -11,7 +11,14 @@ import {
 import { NO_FORKS, STONE_FORK, WAY_PRICE } from "../content/forks.ts";
 import { NO_SPECIALS } from "../content/gear.ts";
 import { NO_UPGRADES } from "../content/upgrades.ts";
-import { ONLY_SPOTS, shopOf, type Shop, type Stock } from "../content/workshop.ts";
+import {
+  ONLY_SPOTS,
+  shopOf,
+  WORKBENCH_ITEMS,
+  type Shop,
+  type Sold,
+  type Stock,
+} from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 
@@ -31,10 +38,14 @@ const SPOTS = shopOf({ stock: ONLY_SPOTS, gift: true }, NEW_PROGRESS);
 /** Seven took the rocket in the tutorial. */
 const ROCKET: CampaignProgress["specials"] = { owned: ["rocket"], worn: ["rocket"], places: 1 };
 
+/** The workshops before sold all steps of each thing: nothing is news. */
+const ALL_SOLD: Sold = Object.fromEntries(WORKBENCH_ITEMS.map((item) => [item, 9]));
+
 /** What a test can change in the view of the workshop. */
 type View = {
   progress: Partial<CampaignProgress>;
   shop: Shop;
+  before: Sold;
   greeting: WorkshopGreeting;
 };
 
@@ -54,6 +65,7 @@ function workshop(first: Partial<View> = {}) {
       <WorkshopScreen
         greeting="promise"
         shop={{ stock: STOCK }}
+        before={ALL_SOLD}
         highest={3}
         sevenColor="red"
         {...rest}
@@ -441,4 +453,27 @@ it("sells the attachment in chapter 5: five trays with two ways, and the strengt
   await user.click(screen.getByRole("button", { name: /^Champagne Cork: .* Buy for 117 pollen$/ }));
   await user.click(screen.getByRole("button", { name: /^Rubber ring: .* Buy for 144 pollen$/ }));
   expect(calls.onBuy.mock.calls).toEqual([["crank"], ["cork"], ["rubber"]]);
+});
+
+it("marks the things that are new here and the new steps, and the mark stays after a look", async () => {
+  // The workshops before sold the strength, the first step of the stones and the rocket, but not the second step of it.
+  const { calls } = workshop({
+    before: { strength: 2, magazine: 1, pierce: 1, split: 1, rocket: 1, silk: 2, pouch: 1 },
+    progress: { ways: { pierce: 1 } },
+  });
+  expect(screen.getByRole("button", { name: /^New: Acorn cap: / })).toBeVisible();
+  const rocket = screen.getByRole("button", { name: /^Upgrade: Chestnut Rocket \(In use\): / });
+  expect(screen.getByRole("button", { name: /^More strength: / })).toBeVisible();
+  expect(screen.getAllByText("New!")).toHaveLength(1);
+  expect(screen.getAllByText("Upgrade!")).toHaveLength(1);
+  const user = userEvent.setup();
+  await user.hover(rocket);
+  await user.unhover(rocket);
+  expect(calls.onHover).toHaveBeenLastCalledWith(null);
+  // The mark stays: the player sees what is new until he buys it. A thing that he bought here is not news any more.
+  expect(screen.getByText("Upgrade!")).toBeVisible();
+  await user.click(rocket);
+  expect(calls.onBuy).toHaveBeenCalledWith("rocket");
+  expect(screen.queryByText("Upgrade!")).not.toBeInTheDocument();
+  expect(screen.getByText("New!")).toBeVisible();
 });

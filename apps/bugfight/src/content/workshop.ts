@@ -1,6 +1,7 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import type { CampaignProgress } from "../schema.ts";
 import {
+  FORK_WAYS,
   FORKS,
   forkOf,
   passed,
@@ -30,7 +31,6 @@ import {
   spotPrice,
   UPGRADE_NAMES,
   UPGRADES,
-  type UpgradeName,
   type Upgrades,
 } from "./upgrades.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
@@ -136,9 +136,17 @@ export function priceFor(
   return talismans.worn.includes("key") ? Math.round(price * TALISMAN.key.part) : price;
 }
 
-/** A thing on the workbench: each thing that a workshop sells, and each thing that Seven can wear. */
-export type WorkbenchItem =
-  UpgradeName | "spot" | ForkWay | SpecialWeapon | "special-place" | Talisman | "talisman-place";
+/** The things on the workbench: each thing that a workshop sells, and each thing that Seven can wear. */
+export const WORKBENCH_ITEMS = [
+  ...UPGRADE_NAMES,
+  "spot",
+  ...FORK_WAYS,
+  ...SPECIAL_WEAPONS,
+  "special-place",
+  ...TALISMANS,
+  "talisman-place",
+] as const;
+export type WorkbenchItem = (typeof WORKBENCH_ITEMS)[number];
 
 /**
  * The state of an offer. The tag at the thing shows it.
@@ -267,6 +275,76 @@ export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
     ...forTalismans,
     single("spot", spots >= PLAYER.spots, spotPrice(spots)),
   ];
+}
+
+/**
+ * The most steps of each thing that workshops sold: of a thing without steps, 1 if it was for sale. A thing that is not in
+ * the record was not for sale.
+ */
+export type Sold = Partial<Record<WorkbenchItem, number>>;
+
+/**
+ * The most steps of each thing that a workshop of the campaign sells (its planned stock, in its `chapter`). The talismans
+ * are random (`dealTalismans()`): a workshop can lay out each talisman of its chapter and of the chapters before it.
+ */
+export function soldIn(stock: PlannedStock, chapter: number): Sold {
+  const sold: Sold = {};
+  for (const name of UPGRADE_NAMES) {
+    if (stock.upgrades[name] > 0) sold[name] = stock.upgrades[name];
+  }
+  for (const fork of FORKS) {
+    for (const way of fork.ways) {
+      if (stock.waySteps[fork.id] > 0) sold[way] = stock.waySteps[fork.id];
+    }
+  }
+  for (const special of stock.specials) sold[special] = 1 + stock.powerSteps;
+  if (stock.specialPlaces > 1) sold["special-place"] = stock.specialPlaces - 1;
+  if (stock.talismanPlaces > NO_TALISMANS.places) {
+    sold["talisman-place"] = stock.talismanPlaces - NO_TALISMANS.places;
+  }
+  if (stock.talismans > 0) {
+    for (const talisman of TALISMANS) {
+      if (TALISMAN_CHAPTERS[talisman] <= chapter) sold[talisman] = 1;
+    }
+  }
+  return sold;
+}
+
+/** The most steps of each thing in all these records. */
+export function soldInAll(all: readonly Sold[]): Sold {
+  const most: Sold = {};
+  for (const item of WORKBENCH_ITEMS) {
+    const steps = Math.max(0, ...all.map((sold) => sold[item] ?? 0));
+    if (steps > 0) most[item] = steps;
+  }
+  return most;
+}
+
+/**
+ * Why an offer is news for the player. The workshop shows the new things, so that he sees them first (the user, 2026-12-17).
+ * - "new": no workshop before this one sold the thing. Seven does not have it.
+ * - "step": Seven has the thing. This workshop sells more steps of it than each workshop before it.
+ * Only a thing for sale is news. The spots are never news. In the first workshop that sells things, all things are new: then
+ * no thing is news, because a mark on each thing does not help.
+ */
+export type News = "new" | "step";
+
+/** How many of a thing without steps Seven has: each place for a talisman or a special weapon, or a talisman (0 or 1). */
+function ownedOf(item: WorkbenchItem, { specials, talismans }: CampaignProgress): number {
+  if (item === "special-place") return specials.places - 1;
+  if (item === "talisman-place") return talismans.places - NO_TALISMANS.places;
+  return isOneOf(TALISMANS, item) && talismans.owned.includes(item) ? 1 : 0;
+}
+
+/** Why the offer is news, if the workshops before this one sold the things in `before`. Null: it is not news. */
+export function newsOf(offer: Offer, before: Sold, progress: CampaignProgress): News | null {
+  const { item, steps, state } = offer;
+  if (state.kind !== "price" || item === "spot" || Object.keys(before).length === 0) return null;
+  const sold = before[item] ?? 0;
+  // A place is for sale when Seven has all places that were for sale before: the next one is new.
+  if (steps === null) return ownedOf(item, progress) >= sold ? "new" : null;
+  if (steps.has === 0) return sold === 0 ? "new" : null;
+  return steps.here > sold ? "step" : null;
 }
 
 /** True if Seven can buy the offer now: there is one more for sale, and he has the pollen for it. */

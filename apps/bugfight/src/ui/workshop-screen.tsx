@@ -7,10 +7,12 @@ import { FORK_WAYS, FORKS, forkOf, wayAt } from "../content/forks.ts";
 import { PLAYER } from "../content/tuning.ts";
 import {
   canBuy,
+  newsOf,
   offersIn,
   priceFor,
   type Offer,
   type Shop,
+  type Sold,
   type WorkbenchItem,
 } from "../content/workshop.ts";
 import { placed, shopLayoutOf, zoneOf } from "../render/bench-places.ts";
@@ -26,7 +28,7 @@ import { BasicsBoard } from "./basics-board.tsx";
 import { BenchBubble } from "./bench-bubble.tsx";
 import { BenchDrawings } from "./bench-drawings.tsx";
 import { BenchHead } from "./bench-head.tsx";
-import { BenchThing, type ThingLook } from "./bench-thing.tsx";
+import { BenchThing, type NewsSide, type ThingLook } from "./bench-thing.tsx";
 import { BenchZones } from "./bench-zones.tsx";
 import { DoneMark } from "./done-mark.tsx";
 import { JarPicture } from "./jar-picture.tsx";
@@ -63,6 +65,12 @@ function lookOf({ item, steps, state }: Offer, used: boolean): ThingLook {
     case "all":
       return "done";
   }
+}
+
+/** Where the mark of news stands: the label of a tray stands in the middle between the two ways of its fork. */
+function newsSideOf(item: WorkbenchItem): NewsSide {
+  if (!isOneOf(FORK_WAYS, item)) return "middle";
+  return forkOf(item).ways[0] === item ? "left" : "right";
 }
 
 /** The words for a thing of which there is nothing more to buy. */
@@ -120,12 +128,14 @@ function StateLine({ offer }: { offer: Offer }) {
  * The workshop of the mechanic (see CAMPAIGN.md): the workbench (`render/workbench-view.ts`) fills the picture, and
  * the offers lie on it as things, each in its zone: the ways of the "Kernspucker", the basics, the special weapons and the talismans. Over each
  * thing lies a button with a tag (`BenchThing`): the player sees at a look what he can buy, what is too dear for him, and
- * what this chapter does not sell. The thing under the pointer grows and glows in the picture, and the mechanic says what
+ * what this chapter does not sell. A thing that the workshops before did not sell, or a new step of a thing, has a mark and
+ * a ring of light (`newsOf()`). The thing under the pointer grows and glows in the picture, and the mechanic says what
  * it does. The jar at the top left shows the pollen of Seven. A choice comes before it (`choice-screen.tsx`).
  */
 export function WorkshopScreen({
   greeting,
   shop,
+  before,
   highest,
   progress,
   sevenColor,
@@ -140,6 +150,8 @@ export function WorkshopScreen({
   greeting: WorkshopGreeting;
   /** What the workshop sells. After the choice at its fork, the mechanic has other words. */
   shop: Shop;
+  /** What the workshops before this one sold (`soldBefore()`): the other things are news. */
+  before: Sold;
   /** The highest fire power of this chapter: the board of the basics shows it. */
   highest: number;
   progress: CampaignProgress;
@@ -161,12 +173,21 @@ export function WorkshopScreen({
   const [shown, setShown] = useState<WorkbenchItem | null>(null);
   /** The color of the paint pot under the pointer. */
   const [shownColor, setShownColor] = useState<SevenColor | null>(null);
-  const [bought, setBought] = useState(false);
+  /** The things that Seven bought here: they are not news any more. */
+  const [bought, setBought] = useState<ReadonlySet<WorkbenchItem>>(new Set());
+  /** The news on which the pointer or the focus was: their ring of light goes out. */
+  const [seen, setSeen] = useState<ReadonlySet<WorkbenchItem>>(new Set());
   const [openedAt] = useState(() => performance.now());
   const offers = offersIn(shop, progress);
   const items = offers.map(({ item }) => item);
   const paint = priceFor(progress, PAINT_PRICE);
   const layout = shopLayoutOf(items);
+  const news = new Map(
+    offers.map((offer) => [
+      offer.item,
+      bought.has(offer.item) ? null : newsOf(offer, before, progress),
+    ]),
+  );
   const places = new Map(placed(items, layout).map(({ item, place }) => [item, place]));
 
   /** What the next step of a thing changes, if one is for sale: the value now, and the value after it. */
@@ -195,7 +216,8 @@ export function WorkshopScreen({
   };
   const labelOf = (offer: Offer): string => {
     const { item, steps, state } = offer;
-    const name = `${texts.itemNames[item]}${used(offer) ? ` (${texts.worn})` : ""}`;
+    const mark = news.get(item) ?? null;
+    const name = `${mark === null ? "" : `${texts.newsLabels[mark]}: `}${texts.itemNames[item]}${used(offer) ? ` (${texts.worn})` : ""}`;
     const change = changeOf(offer);
     const what =
       change === null
@@ -241,7 +263,7 @@ export function WorkshopScreen({
   const dearest = Math.max(1, ...prices);
   /** The hint: what the player can do here. */
   const hint = (): string | null => {
-    if (bought) return null;
+    if (bought.size > 0) return null;
     // In the workshop of the tutorial, the things that she sells later lie on the bench as drawings.
     if (prices.length === 0) return shop.gift === true ? null : texts.workshopFull;
     if (!offers.some(canBuy)) return texts.workshopPoor;
@@ -294,6 +316,7 @@ export function WorkshopScreen({
           const { item, state } = offer;
           const place = places.get(item);
           if (place === undefined) return null;
+          const mark = news.get(item) ?? null;
           return (
             <BenchThing
               key={item}
@@ -309,11 +332,14 @@ export function WorkshopScreen({
               small={layout !== "shop"}
               steps={offer.steps}
               used={used(offer) || (state.kind === "owned" && state.worn)}
+              news={mark}
+              newsSide={newsSideOf(item)}
+              glow={mark !== null && !seen.has(item)}
               onPick={
                 canBuy(offer)
                   ? () => {
                       play(item === "spot" ? "sevenPainted" : "upgradeBought");
-                      setBought(true);
+                      setBought((old) => new Set(old).add(item));
                       onBuy(item);
                     }
                   : isGearItem(item) &&
@@ -328,6 +354,7 @@ export function WorkshopScreen({
                   : null
               }
               onPoint={(on) => {
+                if (on && mark !== null) setSeen((old) => new Set(old).add(item));
                 setShown(on ? item : null);
                 onHover(on ? item : null);
               }}

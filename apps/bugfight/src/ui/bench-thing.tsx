@@ -1,8 +1,8 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Check, Lock } from "lucide-react";
+import { ArrowBigUp, Check, Lock, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
-import type { Steps } from "../content/workshop.ts";
+import type { News, Steps } from "../content/workshop.ts";
 import type { BenchPlace } from "../render/bench-places.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { OFFER_PLACES } from "./offer-places.ts";
@@ -57,11 +57,57 @@ function StepLights({ steps: { has, here, all }, small }: { steps: Steps; small:
   );
 }
 
+/** The mark of news over the thing, as a sticker: red with sparkles for a new thing, gold with an arrow for a new step. */
+const NEWS_MARKS: Record<News, string> = {
+  new: "bg-[linear-gradient(180deg,#ff7a1a,#d0122a)] text-white",
+  step: "bg-[linear-gradient(180deg,#fff1a8,#ffc933)] text-[#2a1405]",
+};
+
+/**
+ * Where the mark of news stands at the top of a thing. The label of a tray with two ways stands in the middle between them:
+ * the mark of a way goes to its outer side.
+ */
+export type NewsSide = "middle" | "left" | "right";
+
+/** The classes of each side. */
+const NEWS_SIDES: Record<NewsSide, string> = {
+  middle: "left-1/2 -translate-x-1/2",
+  left: "left-0 -translate-x-[20%]",
+  right: "right-0 translate-x-[20%]",
+};
+
+/** The mark of news at the top of the thing. The ribbon "In use" is under the thing: the two do not touch. */
+function NewsMark({ news, side, small }: { news: News; side: NewsSide; small: boolean }) {
+  const texts = useTexts();
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        ACTION_FONT,
+        "pointer-events-none absolute -top-[0.7cqw] flex -rotate-[5deg] items-center gap-[0.2cqw] rounded-[0.4cqw] leading-tight whitespace-nowrap italic shadow-[0_0.15cqw_0.4cqw_rgb(0_0_0/0.6)]",
+        small ? "px-[0.45cqw] text-[0.85cqw]" : "px-[0.55cqw] py-[0.05cqw] text-[0.95cqw]",
+        NEWS_SIDES[side],
+        NEWS_MARKS[news],
+      )}
+    >
+      {news === "new" ? (
+        <Sparkles className={cn("shrink-0", small ? "size-[0.8cqw]" : "size-[0.9cqw]")} />
+      ) : (
+        <ArrowBigUp
+          className={cn("shrink-0 fill-current", small ? "size-[0.8cqw]" : "size-[0.9cqw]")}
+        />
+      )}
+      {texts.newsMarks[news]}
+    </span>
+  );
+}
+
 /**
  * One thing on the workbench: a round button over the thing in the picture (`render/workbench-view.ts`), and a tag of
  * paper on a thread under it with its name, its steps and one line about its state (`children`). What the thing does
  * stands in the bubble of the workbench while the pointer is on it. A thing that Seven owns and does not use has a button "Use"
- * at the place of the ribbon "In use" (`onUse`): a click on the thing itself buys its next step.
+ * at the place of the ribbon "In use" (`onUse`): a click on the thing itself buys its next step. A thing that is news has a mark
+ * at the top of the thing (`news`), and a ring of light around it until the pointer was on it (`glow`).
  */
 export function BenchThing({
   place,
@@ -71,6 +117,9 @@ export function BenchThing({
   steps = null,
   used = false,
   small = false,
+  news = null,
+  newsSide = "middle",
+  glow = false,
   onPick,
   onUse = null,
   onPoint,
@@ -86,6 +135,12 @@ export function BenchThing({
   used?: boolean;
   /** True where the things lie near to each other (`full`, `layered` and the gear): the tag is a little smaller. */
   small?: boolean;
+  /** Why the thing is news (`newsOf()`), or null. */
+  news?: News | null;
+  /** Where the mark of news stands. */
+  newsSide?: NewsSide;
+  /** True for a ring of light around the thing: it is news, and the pointer was not on it yet. */
+  glow?: boolean;
   /** The click, or null: the player cannot have the thing now. */
   onPick: (() => void) | null;
   /** The click on the button "Use" over the tag, or null without it. `label`: its name for a screen reader. */
@@ -98,6 +153,12 @@ export function BenchThing({
   const { place: at, size } = OFFER_PLACES[place];
   return (
     <li className={cn("absolute -translate-1/2", at)}>
+      {glow && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-[0.3cqw] rounded-full shadow-[0_0_2.6cqw_0.9cqw_rgb(255_200_60/0.75),inset_0_0_1.8cqw_0.4cqw_rgb(255_216_74/0.5)] ring-[0.3cqw] ring-[#ffe27a] motion-safe:animate-pulse"
+        />
+      )}
       <Button
         variant="ghost"
         aria-label={label}
@@ -123,6 +184,7 @@ export function BenchThing({
           size,
         )}
       />
+      {news !== null && <NewsMark news={news} side={newsSide} small={small} />}
       <div
         className={cn(
           "pointer-events-none absolute top-full left-1/2 w-max -translate-x-1/2",

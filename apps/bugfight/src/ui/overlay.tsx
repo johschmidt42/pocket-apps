@@ -3,7 +3,7 @@ import type { SevenLook } from "../content/seven-looks.ts";
 import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
-import { highestFirePower, isClosed, shownLevel } from "../content/campaign.ts";
+import { highestFirePower, isClosed, shownLevel, soldBefore } from "../content/campaign.ts";
 import { gearOf } from "../content/gear.ts";
 import { openChoiceIn, openForkIn, priceFor, shopOf, SPECIAL_PRICES } from "../content/workshop.ts";
 import { WaveBanner } from "./wave-banner.tsx";
@@ -287,6 +287,7 @@ export function Overlay({
         <WorkshopScreen
           greeting={shop.greeting ?? "promise"}
           shop={shopOf(shop, info.progress)}
+          before={soldBefore(shop)}
           highest={highestFirePower(shop)}
           progress={info.progress}
           sevenColor={info.sevenColor}

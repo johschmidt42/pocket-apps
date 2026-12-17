@@ -21,7 +21,7 @@ import {
 import { FIRST_SPECIALS, NO_SPECIALS } from "./gear.ts";
 import { gain } from "./slots.ts";
 import { NO_TALISMANS, TALISMAN } from "./talismans.ts";
-import { ONLY_SPOTS, type PlannedStock } from "./workshop.ts";
+import { ONLY_SPOTS, soldIn, soldInAll, type PlannedStock, type Sold } from "./workshop.ts";
 import { EGG_THIEVES } from "./egg-thieves.ts";
 import { FLOOD } from "./flood.ts";
 import { PUFFBALLS } from "./puffballs.ts";
@@ -2066,6 +2066,23 @@ export function workshopsBefore(level: CampaignLevel): number {
   return levels
     .slice(0, levels.indexOf(level))
     .filter((entry) => entry.kind === "workshop" && entry.fork === undefined).length;
+}
+
+/**
+ * The most steps of each thing that the workshops before this level sold, in the order of the campaign (`newsOf()`). At a fork,
+ * the player saw both ways on the cards of the choice: they count as sold before.
+ */
+export function soldBefore(level: CampaignLevel): Sold {
+  const index = CAMPAIGN_LEVELS.findIndex((entry) => entry.level === level);
+  if (index < 0) throw new Error(`The level ${level.id} is not in the campaign.`);
+  const before = CAMPAIGN_LEVELS.slice(0, index).flatMap((entry) =>
+    entry.level.kind === "workshop" ? [soldIn(entry.level.stock, chapterOf(entry.level))] : [],
+  );
+  const choice: Sold =
+    level.kind === "workshop" && level.fork !== undefined
+      ? Object.fromEntries(level.fork.ways.map((way) => [way, 1]))
+      : {};
+  return soldInAll([...before, choice]);
 }
 
 /** The moves of the blocks of a wave of a level, or null for the classic block that sways. */

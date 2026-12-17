@@ -3,7 +3,7 @@ import type { SevenLook } from "../content/seven-looks.ts";
 import type { Language } from "@pocket-apps/core/language";
 import type { ForkId, ForkOnTop, ForkWay } from "../content/forks.ts";
 import { BARK_DOLL, type SpecialWeapon } from "../content/weapons.ts";
-import type { WorkbenchItem } from "../content/workshop.ts";
+import type { News, WorkbenchItem } from "../content/workshop.ts";
 import type { BenchZone } from "../render/bench-places.ts";
 import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
@@ -2872,6 +2872,9 @@ const ENGLISH = {
   pollenPrice: (pollen: number) => `${String(pollen)} pollen`,
   pollenMissing: (pollen: number) => `${String(pollen)} too few`,
   moreLater: "Comes later",
+  /** The mark of a thing that is news in a workshop (`News`), and the same for a screen reader, before its name. */
+  newsMarks: { new: "New!", step: "Upgrade!" } satisfies Record<News, string>,
+  newsLabels: { new: "New", step: "Upgrade" } satisfies Record<News, string>,
   fullyUpgraded: "Highest step",
   owned: "Yours",
   spotsFull: "All spots",
@@ -5927,6 +5930,8 @@ const GERMAN: Texts = {
   pollenPrice: (pollen) => `${String(pollen)} Pollen`,
   pollenMissing: (pollen) => `Dir fehlen ${String(pollen)}`,
   moreLater: "Kommt später",
+  newsMarks: { new: "Neu!", step: "Upgrade!" } satisfies Record<News, string>,
+  newsLabels: { new: "Neu", step: "Upgrade" } satisfies Record<News, string>,
   fullyUpgraded: "Höchste Stufe",
   owned: "Gehört dir",
   spotsFull: "Du hast alle",

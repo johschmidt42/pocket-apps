@@ -26,13 +26,18 @@ import {
   SPECIAL_PLACE_PRICE,
   SPECIAL_PRICES,
   type Shop,
+  type Sold,
   type WorkbenchItem,
   dealTalismans,
+  newsOf,
+  soldIn,
+  soldInAll,
   ONLY_SPOTS,
   TALISMAN_PLACE_PRICE,
   shopOf,
 } from "./workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
+import { NO_SPECIALS } from "./gear.ts";
 
 /** A workshop of an early chapter: two steps of the strength, one step of the ways, one place for a special weapon. */
 const EARLY: Shop = {
@@ -498,5 +503,113 @@ describe("the workshops of chapter 5", () => {
     expect(progress.ways.fan).toBe(3);
     expect(progress.pollen).toBe(2000 - WAY_STEP_PRICES.top[0] - WAY_STEP_PRICES.top[1]);
     expect(stateOf(shopWith("third"), progress, "fan")).toEqual({ kind: "all" });
+  });
+});
+
+describe("the news of a workshop", () => {
+  /** Why each offer of the shop is news, for the things that are news. */
+  const newsIn = (shop: Shop, before: Sold, progress: CampaignProgress) =>
+    Object.fromEntries(
+      offersIn(shop, progress).flatMap((offer) => {
+        const news = newsOf(offer, before, progress);
+        return news === null ? [] : [[offer.item, news]];
+      }),
+    );
+  /** Seven took the piercing stones and the rocket in chapter 1, and he has many pollen. */
+  const ARMED: CampaignProgress = {
+    ...NEW_PROGRESS,
+    pollen: 5000,
+    spots: 3,
+    ways: { pierce: 1 },
+    specials: { owned: ["rocket"], worn: ["rocket"], places: 1 },
+  };
+
+  it("knows the most steps of each thing that a workshop sells, with the talismans of its chapter", () => {
+    const chapter1 = soldIn({ ...EARLY.stock, talismans: 2, talismanPlaces: 2 }, 1);
+    expect(chapter1).toMatchObject({ strength: 2, magazine: 1, pierce: 1, split: 1, rocket: 2 });
+    expect(chapter1["talisman-place"]).toBe(1);
+    expect(chapter1.charges).toBeUndefined();
+    expect(chapter1["special-place"]).toBeUndefined();
+    expect(chapter1.pouch).toBe(1);
+    expect(chapter1.acorn).toBeUndefined();
+    expect(soldIn({ ...LATE.stock, talismans: 0 }, 3)).toMatchObject({
+      charges: 1,
+      double: 1,
+      "special-place": 1,
+    });
+    expect(soldIn({ ...LATE.stock, talismans: 0 }, 3).acorn).toBeUndefined();
+    expect(soldIn({ ...EARLY.stock, talismans: 2 }, 3).acorn).toBe(1);
+    expect(soldInAll([])).toEqual({});
+    expect(soldInAll([{ strength: 2, rocket: 1 }, { strength: 3 }])).toEqual({
+      strength: 3,
+      rocket: 1,
+    });
+  });
+
+  it("marks nothing in the first workshop that sells things: all things there are new", () => {
+    expect(newsIn(EARLY, {}, ARMED)).toEqual({});
+  });
+
+  it("marks the things that no workshop before sold, and the step of a special weapon that Seven got as a gift", () => {
+    expect(newsIn(EARLY, { strength: 1 }, ARMED)).toEqual({
+      magazine: "new",
+      split: "new",
+      rocket: "step",
+      silk: "new",
+      pouch: "new",
+      acorn: "new",
+    });
+  });
+
+  it("marks nothing in a workshop that sells the same things as the one before", () => {
+    const before = soldIn({ ...EARLY.stock, talismans: 2 }, 3);
+    expect(newsIn(EARLY, before, ARMED)).toEqual({});
+    // A thing that Seven did not buy before is not news, also when he has none of it.
+    expect(newsIn(EARLY, before, { ...ARMED, specials: NO_SPECIALS })).toEqual({});
+  });
+
+  it("marks the new steps of the things that Seven has in a later chapter, also when he did not buy all steps before", () => {
+    const before = soldIn({ ...EARLY.stock, talismans: 2 }, 3);
+    const progress: CampaignProgress = {
+      ...ARMED,
+      upgrades: { strength: 1, magazine: 0, charges: 0 },
+      // He took the double barrel at the fork of this workshop: the long barrel is new.
+      ways: { pierce: 1, double: 1 },
+      specials: { owned: ["rocket", "silk"], worn: ["rocket"], places: 1 },
+    };
+    expect(newsIn(LATE, before, progress)).toEqual({
+      strength: "step",
+      charges: "new",
+      pierce: "step",
+      rocket: "step",
+      silk: "step",
+      long: "new",
+      "special-place": "new",
+    });
+  });
+
+  it("marks a place for a talisman as new while Seven has all the places that were for sale before", () => {
+    const shop: Shop = { stock: { ...EARLY.stock, talismans: [], talismanPlaces: 3 } };
+    const before: Sold = { ...soldIn({ ...EARLY.stock, talismans: 0 }, 1), "talisman-place": 1 };
+    const places = (count: number) => ({ ...ARMED.talismans, places: count });
+    expect(newsIn(shop, before, { ...ARMED, talismans: places(2) })["talisman-place"]).toBe("new");
+    expect(
+      newsIn(shop, before, { ...ARMED, talismans: places(1) })["talisman-place"],
+    ).toBeUndefined();
+  });
+
+  it("does not mark a thing that Seven has in full, a talisman that he owns, or the spots", () => {
+    const progress: CampaignProgress = {
+      ...ARMED,
+      spots: 1,
+      upgrades: { strength: 2, magazine: 1, charges: 0 },
+      powers: { rocket: 1 },
+      talismans: { owned: ["pouch"], worn: ["pouch"], places: 1 },
+    };
+    expect(newsIn(EARLY, { strength: 1 }, progress)).toEqual({
+      split: "new",
+      silk: "new",
+      acorn: "new",
+    });
   });
 });
