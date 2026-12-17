@@ -2,10 +2,7 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { Checkbox } from "@pocket-apps/ui/components/checkbox";
 import { Label } from "@pocket-apps/ui/components/label";
 import { MAX_LEVEL } from "../content/tuning.ts";
-import type { SoundSettings } from "../audio/game-sounds.ts";
-import type { SoundPlayer } from "../audio/player.ts";
 import type { Game, GameInfo } from "../game/game.ts";
-import { DebugSounds } from "./debug-sounds.tsx";
 import { useTexts } from "./texts.ts";
 
 const TIME_FACTORS = [0.1, 0.25, 0.5, 1, 2, 4];
@@ -15,20 +12,7 @@ const LEVELS = Array.from({ length: MAX_LEVEL }, (_, index) => index + 1);
  * The tools of the developer. The panel shows numbers during the game.
  * Its buttons need a free mouse pointer: pause the game with Esc first.
  */
-export function DebugPanel({
-  game,
-  info,
-  sounds,
-}: {
-  game: Game;
-  info: GameInfo;
-  /** The player and the choice of the sounds. */
-  sounds: {
-    player: SoundPlayer;
-    settings: SoundSettings;
-    onSettings: (settings: SoundSettings) => void;
-  };
-}) {
+export function DebugPanel({ game, info }: { game: Game; info: GameInfo }) {
   const texts = useTexts();
   const { stats } = info;
   const numbers: [string, string][] = [
@@ -129,7 +113,6 @@ export function DebugPanel({
       >
         {texts.debugOneTick}
       </Button>
-      <DebugSounds {...sounds} />
       <p className="text-muted-foreground">{texts.debugPauseFirst}</p>
     </aside>
   );

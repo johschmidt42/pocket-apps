@@ -234,6 +234,8 @@ describe("bugfight", () => {
     const panel = await screen.findByRole("complementary", { name: "Debug" });
     expect(panel).toHaveTextContent("Enemies40");
     expect(panel).toHaveTextContent("Mouse pointerfree");
+    // The choice of the sounds is only in the sound lab of the settings (the user, 2026-12-17).
+    expect(within(panel).queryByRole("group", { name: "Sound lab" })).not.toBeInTheDocument();
 
     const immortal = screen.getByRole("checkbox", { name: "God mode" });
     await user.click(immortal);

@@ -74,7 +74,7 @@ export function Overlay({
   /** The state of the save: the sign at the bottom right shows it, and a checkpoint of the journey. */
   save: SaveStatus | null;
   soundPlayer: SoundPlayer;
-  /** The chosen candidate of each sound, and the variation: the sound lab and the debug panel change them. */
+  /** The chosen candidate of each sound, and the variation: the sound lab changes them. */
   soundSettings: SoundSettings;
   onSoundSettings: (settings: SoundSettings) => void;
   /** The volume of the music and of the sounds, from the save game, and its change. */
@@ -346,13 +346,7 @@ export function Overlay({
       {info.fps && (
         <FpsCounter fps={info.stats.picturesPerSecond} playing={info.screen === "playing"} />
       )}
-      {info.debug && (
-        <DebugPanel
-          game={game}
-          info={info}
-          sounds={{ player: soundPlayer, settings: soundSettings, onSettings: onSoundSettings }}
-        />
-      )}
+      {info.debug && <DebugPanel game={game} info={info} />}
       {/* Over all: the sign of a save, or of a checkpoint of the journey while the game runs. */}
       <SaveIndicator
         save={save}
