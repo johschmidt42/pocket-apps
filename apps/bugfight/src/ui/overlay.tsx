@@ -24,6 +24,7 @@ import { ChoiceScreen } from "./choice-screen.tsx";
 import { GearScreen } from "./gear-screen.tsx";
 import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
+import { FpsCounter } from "./fps-counter.tsx";
 import { Hud } from "./hud.tsx";
 import { FiguresScreen } from "./figures-screen.tsx";
 import { LessonHint } from "./lesson-hint.tsx";
@@ -341,6 +342,9 @@ export function Overlay({
         <div className="absolute top-[1.5%] right-[5%]">
           <LogButton textOf={() => game.playLog() ?? ""} />
         </div>
+      )}
+      {info.fps && (
+        <FpsCounter fps={info.stats.picturesPerSecond} playing={info.screen === "playing"} />
       )}
       {info.debug && (
         <DebugPanel

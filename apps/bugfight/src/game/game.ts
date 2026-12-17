@@ -314,6 +314,8 @@ export type GameInfo = {
   /** The pollen of the last won level of the campaign. Null before the end of a level. */
   result: LevelResult | null;
   debug: boolean;
+  /** True with `?fps`: the field shows the pictures per second (`stats.picturesPerSecond`) at the top right. */
+  fps: boolean;
   hitAreas: boolean;
   /** Debug: nothing can hurt Seven. */
   immortal: boolean;
@@ -451,6 +453,8 @@ export type GameOptions = {
   hitAreas?: boolean;
   /** Write a log of the play to the console (`play-log.ts`). The menus have a button that copies it. */
   log?: boolean;
+  /** Show the pictures per second at the top right of the field. */
+  fps?: boolean;
   /** The level of the fire power at the start. */
   level?: number;
   /**
@@ -622,7 +626,8 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?hazard=popcorn` (or another name in `HAZARDS`, not the rain): the free play plays this hazard of the campaign.
  * - `?scene=pond` (or another name in `SCENES`), `?form=hollow` (or another name in `SCENE_FORMS`).
  * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?campaign=all`: all levels are won.
- * - `?log`: a log of the play. It is the only option with which the game still saves (`savesWith()`).
+ * - `?log`: a log of the play. `?fps` (or `?fps=true`): the pictures per second at the top right. These two are the only
+ *   options with which the game still saves (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
  * - `?crawl=rack` (`WOODLOUSE_ENTRIES` or `COCKROACH_ENTRIES`): the way in of the runners on the floor.
@@ -641,6 +646,7 @@ export function readOptions(search: string): GameOptions {
     bot: query.has("bot"),
   };
   if (query.has("log")) options.log = true;
+  if (query.has("fps") && query.get("fps") !== "false") options.fps = true;
   const level = numberOf(query, "level");
   if (level !== undefined) options.level = level;
   const rows = numberOf(query, "rows");
@@ -710,11 +716,11 @@ export function readOptions(search: string): GameOptions {
 }
 
 /**
- * True if a game with this address saves: the address has no options, or only `?log`. The other options are for tests
- * and the developer: `?scene=` or a game of the bot must not change the save game.
+ * True if a game with this address saves: the address has no options, or only `?log` and `?fps`. They only show what
+ * happens. The other options are for tests and the developer: `?scene=` or a game of the bot must not change the save game.
  */
 export function savesWith(search: string): boolean {
-  return [...new URLSearchParams(search).keys()].every((name) => name === "log");
+  return [...new URLSearchParams(search).keys()].every((name) => name === "log" || name === "fps");
 }
 
 /** The round at the start: the options of the address first, else the saved round. */
@@ -1036,6 +1042,7 @@ export function createGame(
     replayAsked,
     result,
     debug,
+    fps: options.fps === true,
     hitAreas,
     immortal: state.player.immortal,
     timeFactor: debugFactor,
@@ -1484,7 +1491,7 @@ export function createGame(
       picturesPerSecond = Math.round(statPictures / statSeconds);
       statSeconds = 0;
       statPictures = 0;
-      if (debug) publish();
+      if (debug || options.fps === true) publish();
     }
     handle = requestAnimationFrame(picture);
   };

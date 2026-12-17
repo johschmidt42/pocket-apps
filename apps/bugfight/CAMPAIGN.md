@@ -942,13 +942,14 @@ The best score of a level is not saved (later, maybe). The migrations are in `sr
 
 ## Address options for tests
 
-`readOptions()` in `src/game/game.ts` reads them. A page with options in its address saves nothing, as in the free play, with one exception: with only `?log`, the game still saves (`savesWith()`). DESIGN.md ("How to run the game") lists the options of the free play.
+`readOptions()` in `src/game/game.ts` reads them. A page with options in its address saves nothing, as in the free play, with one exception: with only `?log` and `?fps`, the game still saves (`savesWith()`). DESIGN.md ("How to run the game") lists the options of the free play.
 
 - `?campaign=mini-boss` (or another id of a level, `LEVEL_IDS`) starts the campaign at that level: all levels before it count as won. Seven has all upgrades of the parts before, and the first way of each fork that he passed. `?campaign=all`: all levels are won (for tests of the whole map).
 - `?pollen=60` gives Seven that many pollen, for tests of the workshop (`?campaign=workshop&pollen=60`).
 - With `?campaign=`: `?core=`, `?coat=`, `?barrel=`, `?drum=` and `?top=` give Seven this way of a fork, `?steps=2` its step (1 to 3), `?special=` a special weapon and `?talisman=` a talisman. For example `?campaign=fork-workshop&pollen=400`, `?campaign=leafcutter-workshop&core=pierce&steps=2&barrel=double&special=silk&talisman=amber&pollen=900`, `?campaign=dragonfly-workshop&coat=resin&pollen=900`, and `&top=fan` or `&top=crank` for the attachment.
 - `?flow=journey` makes the campaign a journey (see "The journey").
 - `?hazard=bottles` (or another name in `HAZARDS`, but not the rain) puts this hazard into the free play, for example `?hazard=bottles&scene=picnic`. `?form=hollow` gives the free play a form of its scene.
+- `?fps` (or `?fps=true`, the user's wish, 2026-12-17, 84.2) shows the pictures per second at the top right of the field: green from 55, yellow from 30, red below (`src/ui/fps-counter.tsx`). During the game it stands in the corner, in the menus under the button of the full screen.
 - `?log` writes a log of the play (the user's wish, 2026-12-12; `src/game/play-log.ts`): the spots, the pollen and the hits of each level, each wave, each purchase and each late picture. The lines go to the console of the browser, and the menus have a button that copies them.
 
 ## Pictures

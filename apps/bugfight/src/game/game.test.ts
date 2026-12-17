@@ -166,6 +166,30 @@ async function openWorkshop(game: Game): Promise<void> {
   game.setTimeFactor(1);
 }
 
+describe("the pictures per second", () => {
+  it("are on with ?fps or ?fps=true, off with ?fps=false, and the game still saves with them", () => {
+    expect(readOptions("?fps")).toMatchObject({ fps: true });
+    expect(readOptions("?fps=true")).toMatchObject({ fps: true });
+    expect(readOptions("?fps=false")).not.toHaveProperty("fps");
+    expect(savesWith("?fps=true")).toBe(true);
+    expect(savesWith("?log&fps")).toBe(true);
+    expect(savesWith("?fps&level=5")).toBe(false);
+  });
+
+  it("tell the listeners the measured number with ?fps, also without the debug panel", async () => {
+    expect(setup().game.info().fps).toBe(false);
+    game?.dispose();
+    const { game: counted } = setup({ fps: true });
+    const listener = vi.fn();
+    counted.subscribe(listener);
+    expect(counted.info().fps).toBe(true);
+    await until(() => {
+      expect(counted.info().stats.picturesPerSecond).toBeGreaterThan(0);
+    });
+    expect(listener).toHaveBeenCalled();
+  });
+});
+
 describe("the log of the play", () => {
   it("is off without the option: no log, and the campaign is saved", () => {
     expect(setup().game.playLog()).toBeNull();
