@@ -1498,7 +1498,8 @@ const CATALOG = {
   musicMap: music("loop-musicMap-2", 48.082, 0.21), // -34 integrated (the whole piece, not its loudest moment)
   // The music of the map of each chapter (the tutorial has musicMap).
   musicMapAntnest: music("loop-musicMapAntnest-2", 48.029, 0.254), // -34 integrated
-  musicMapForest: music("loop-musicMapForest-1", 48.029, 0.172), // -34 integrated
+  // Calmer, close to the ant nest (the user, 2026-12-17): the first take (loop-musicMapForest-1) was too busy.
+  musicMapForest: music("loop-musicMapForestCalm-3", 48.082, 0.398), // -34 integrated
   musicMapPicnic: music("loop-musicMapPicnic-1", 48.029, 0.24), // -34 integrated
   musicMapPond: music("loop-musicMapPond-1", 48.029, 0.248), // -34 integrated
   musicMapCellar: music("loop-musicMapCellar-2", 48.029, 0.269), // -34 integrated
