@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { HORNET, type HornetGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -56,7 +57,8 @@ export function isHornetHunting(enemy: Enemy): enemy is Hornet {
 
 /** Moves one hornet for one tick. */
 export function moveHornet(state: GameState, hornet: Hornet, group: HornetGroup): void {
-  const { player } = state;
+  // It hunts the bark doll while it stands.
+  const player = aimOf(state, hornet);
   switch (hornet.state) {
     case "waiting":
       if (hornet.stateTicks < hornet.delayTicks) return;

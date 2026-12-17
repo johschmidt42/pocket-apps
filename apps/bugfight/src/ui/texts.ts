@@ -2,7 +2,7 @@ import type { FrameLimit } from "../content/frame-limits.ts";
 import type { SevenLook } from "../content/seven-looks.ts";
 import type { Language } from "@pocket-apps/core/language";
 import type { ForkId, ForkOnTop, ForkWay } from "../content/forks.ts";
-import type { SpecialWeapon } from "../content/weapons.ts";
+import { BARK_DOLL, type SpecialWeapon } from "../content/weapons.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import type { BenchZone } from "../render/bench-places.ts";
 import { createContext, useContext } from "react";
@@ -53,6 +53,7 @@ const ENGLISH = {
     berries: "Snowberries",
     balsam: "Touch-me-not",
     cork: "Champagne Cork",
+    doll: "Bark Doll",
   },
   /** The choice of the talismans of the free play on the setup screen, with how many are on. */
   talismanChoice: (worn: number, most: number) => `Talismans ${String(worn)}/${String(most)}`,
@@ -2676,6 +2677,7 @@ const ENGLISH = {
     berries: "Snowberries",
     balsam: "Touch-me-not",
     cork: "Champagne Cork",
+    doll: "Bark Doll",
     "special-place": "Double holster",
     pouch: "Pollen pouch",
     acorn: "Acorn cap",
@@ -2725,6 +2727,7 @@ const ENGLISH = {
     balsam:
       "Throw it in the way before the enemies come: 5 ripe pods wait there for 7 seconds. At the lightest touch, one bursts, and its seeds set off the next.",
     cork: "Pop! It bounces off enemies and walls like a pinball: up to 8 hits. After each one, it looks for the next enemy. At the end, it bursts into foam.",
+    doll: "A small ladybug of bark lands just above you. For 5 seconds, the enemies aim at it and not at you. It catches the shots that touch it. Bosses do not fall for it.",
     "special-place":
       "Carry two special weapons, each with its own charges. The mouse wheel or the key E changes between them.",
     pouch: "Each level that you win gives you 15 % more pollen.",
@@ -2847,6 +2850,8 @@ const ENGLISH = {
       `+${String(more)} % damage, circles +${String(size)} %`,
     balsam: (more: number, size: number) => `+${String(more)} % damage, circles +${String(size)} %`,
     cork: (more: number, size: number) => `+${String(more)} % damage, foam +${String(size)} %`,
+    doll: (more: number, size: number) =>
+      `${String(Math.round(BARK_DOLL.standSeconds * (100 + more)) / 100)} s as a decoy, doll +${String(size)} %`,
   } satisfies Record<SpecialWeapon, (more: number, size: number, seconds: number) => string>,
   /** The marks on the tag of a thing: its price, what Seven lacks, and why there is nothing to buy. */
   pollenPrice: (pollen: number) => `${String(pollen)} pollen`,
@@ -3152,6 +3157,7 @@ const GERMAN: Texts = {
     berries: "Knallerbsen",
     balsam: "Springkraut",
     cork: "Sektkorken",
+    doll: "Rindenpuppe",
   },
   talismanChoice: (worn, most) => `Talismane ${String(worn)}/${String(most)}`,
   enemies: "Gegner",
@@ -5711,6 +5717,7 @@ const GERMAN: Texts = {
     berries: "Knallerbsen",
     balsam: "Springkraut",
     cork: "Sektkorken",
+    doll: "Rindenpuppe",
     "special-place": "Doppelholster",
     pouch: "Pollenbeutel",
     acorn: "Eichelhut",
@@ -5760,6 +5767,7 @@ const GERMAN: Texts = {
     balsam:
       "Wirf es in den Weg, bevor die Gegner kommen: 5 reife Schoten warten dort 7 Sekunden. Bei der kleinsten Berührung platzt eine, und ihre Samen zünden die nächste.",
     cork: "Plopp! Er prallt von Gegnern und Wänden ab wie eine Flipperkugel: bis zu 8 Treffer. Nach jedem sucht er den nächsten Gegner. Am Ende platzt er in Schaum.",
+    doll: "Ein kleiner Marienkäfer aus Rinde landet direkt über dir. 5 Sekunden lang zielen die Gegner auf ihn und nicht auf dich. Er fängt die Schüsse, die ihn treffen. Bosse fallen nicht darauf herein.",
     "special-place":
       "Trage zwei Spezialwaffen, jede mit eigenen Ladungen. Mit dem Mausrad oder der Taste E wechselst du.",
     pouch: "Jedes gewonnene Level gibt dir 15 % mehr Pollen.",
@@ -5883,6 +5891,8 @@ const GERMAN: Texts = {
     berries: (more, size) => `+${String(more)} % Schaden, Kreise +${String(size)} %`,
     balsam: (more, size) => `+${String(more)} % Schaden, Kreise +${String(size)} %`,
     cork: (more, size) => `+${String(more)} % Schaden, Schaum +${String(size)} %`,
+    doll: (more, size) =>
+      `${String(Math.round(BARK_DOLL.standSeconds * (100 + more)) / 100).replace(".", ",")} s als Köder, Puppe +${String(size)} %`,
   },
   pollenPrice: (pollen) => `${String(pollen)} Pollen`,
   pollenMissing: (pollen) => `Dir fehlen ${String(pollen)}`,

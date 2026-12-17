@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { STRIDER, type StriderGroup } from "../content/swimmers.ts";
 import { clamp, smooth } from "./curves.ts";
 import { aimAt, RETRY_SECONDS, setState, ticksOf, type Point } from "./enemy-helpers.ts";
@@ -165,7 +166,7 @@ export function moveStrider(
       return;
     }
     case "standing":
-      aimAt(strider, state.player);
+      aimAt(strider, aimOf(state, strider));
       if (shyAway(state, strider, group)) return;
       if (strider.stateTicks >= strider.lastTicks) jerk(strider, nextPlace(state, strider, group));
       return;
@@ -175,7 +176,7 @@ export function moveStrider(
       return;
     case "raising":
       // It stands still until a moment after its knock (`startConcerts`).
-      aimAt(strider, state.player);
+      aimAt(strider, aimOf(state, strider));
       if (strider.stateTicks >= strider.lastTicks + ticksOf(0.4)) stand(state, strider, events);
       return;
     case "crouching":

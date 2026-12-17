@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { PROCESSIONARY, type ProcessionaryGroup } from "../content/enemies.ts";
 import { isWrapped } from "./cocoons.ts";
 import { OUT_OF_FIELD, setState, ticksOf, type Heading, type Point } from "./enemy-helpers.ts";
@@ -175,7 +176,7 @@ function nextPath(chain: Chain, head: Point): void {
 /** The head crawls one tick on its way and spins the thread. */
 function crawlHead(state: GameState, chain: Chain, head: Processionary): void {
   chain.pathTicks += 1;
-  const target = targetOf(chain, head, state.player);
+  const target = targetOf(chain, head, aimOf(state, head));
   const reached = Math.hypot(target.x - head.x, target.y - head.y) < PROCESSIONARY.reach;
   const millOver =
     chain.path === "milling" && chain.pathTicks >= ticksOf(PROCESSIONARY.millSeconds);
@@ -221,7 +222,8 @@ function trimThread(chain: Chain, members: Processionary[]): void {
 function shootHairs(state: GameState, { x, y, aimX, aimY }: Processionary): void {
   const { speed, radius, aim } = PROCESSIONARY.hairs;
   const heading = Math.atan2(aimY, aimX);
-  const toSeven = turnOf(Math.atan2(state.player.y - y, state.player.x - x) - heading);
+  const target = aimOf(state, null);
+  const toSeven = turnOf(Math.atan2(target.y - y, target.x - x) - heading);
   for (const side of [-1, 1]) {
     const straight = (side * Math.PI) / 2;
     const turn = toSeven * side > 0 ? Math.max(-aim, Math.min(aim, toSeven - straight)) : 0;

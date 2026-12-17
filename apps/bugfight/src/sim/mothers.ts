@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { EGGSAC, MOTHER, SPIDERLING, type MotherGroup } from "../content/enemies.ts";
 import { ABOVE_FIELD, rowX, setState, ticksOf } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
@@ -156,8 +157,9 @@ export function moveSpiderling(state: GameState, spiderling: Spiderling): void {
   if (spiderling.state === "spreading" && spiderling.stateTicks >= SPREAD_TICKS) {
     setState(spiderling, "crawling");
   }
-  const dx = state.player.x - spiderling.x;
-  const dy = state.player.y - spiderling.y;
+  const target = aimOf(state, spiderling);
+  const dx = target.x - spiderling.x;
+  const dy = target.y - spiderling.y;
   const length = Math.max(Math.hypot(dx, dy), 1);
   const share = Math.min(SPIDERLING.steer * TICK_SECONDS, 1);
   spiderling.speedX += ((dx / length) * SPIDERLING.chaseSpeed - spiderling.speedX) * share;

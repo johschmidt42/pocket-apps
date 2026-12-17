@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { DARK_WOOD } from "./wood-style.ts";
 
 /**
- * The point of the board under the middle of each item, for a row of 2, 3, 4, 5, 8 or 12 items (the columns of
+ * The point of the board under the middle of each item, for a row of 2, 3, 4, 5, 6, 8 or 12 items (the columns of
  * `MenuChoice`), or of 15 (the talismans). The gaps of the grid are small: the point is a little off at most.
  */
 const POINTS = {
@@ -11,6 +11,7 @@ const POINTS = {
   3: ["left-[16.67%]", "left-1/2", "left-[83.33%]"],
   4: ["left-[12.5%]", "left-[37.5%]", "left-[62.5%]", "left-[87.5%]"],
   5: ["left-[10%]", "left-[30%]", "left-1/2", "left-[70%]", "left-[90%]"],
+  6: ["left-[8.33%]", "left-1/4", "left-[41.67%]", "left-[58.33%]", "left-3/4", "left-[91.67%]"],
   8: [
     "left-[6.25%]",
     "left-[18.75%]",

@@ -82,6 +82,7 @@ import type {
   Beam,
   Burn,
   Cocoon,
+  Doll,
   Fluff,
   Magazine,
   Player,
@@ -743,6 +744,8 @@ export type GameState = {
   specials: SpecialShot[];
   /** The ripe pods of the touch-me-not that hang in the field. */
   pods: Pod[];
+  /** The bark doll that stands in the field, or null. */
+  doll: Doll | null;
   /** The bursts of the special shots in this tick. `step()` empties the list at the start of each tick. */
   specialBursts: SpecialBurst[];
   /** The wrapped enemies. */
@@ -910,6 +913,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     eggBursts: [],
     specials: [],
     pods: [],
+    doll: null,
     specialBursts: [],
     cocoons: [],
     burns: [],

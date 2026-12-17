@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { PEACOCK, type CaterpillarGroup } from "../content/enemies.ts";
 import { addOnThread } from "./caterpillars.ts";
 import type { Enemy, GameState, Peacock } from "./state.ts";
@@ -21,7 +22,8 @@ export function addPeacocks(group: CaterpillarGroup, enemies: Enemy[]): void {
  */
 export function shootSpines(state: GameState, peacock: Peacock): void {
   if (state.over !== null) return;
-  const toSeven = Math.atan2(state.player.y - peacock.y, state.player.x - peacock.x);
+  const target = aimOf(state, peacock);
+  const toSeven = Math.atan2(target.y - peacock.y, target.x - peacock.x);
   const step = (2 * Math.PI) / PEACOCK.spines;
   for (let spine = 0; spine < PEACOCK.spines; spine++) {
     shoot(state, peacock, toSeven + spine * step, PEACOCK.fastSpeed);

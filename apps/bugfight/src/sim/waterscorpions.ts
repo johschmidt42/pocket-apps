@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { WATER_SCORPION, type WaterscorpionGroup } from "../content/ambush.ts";
 import { clamp } from "./curves.ts";
 import { drift, LEAF_OUTSIDE, moveDriftLeaves } from "./drift-leaves.ts";
@@ -136,7 +137,7 @@ function swim(state: GameState, scorpion: Waterscorpion, events: SimEvent[]): vo
     if (speed > 120) events.push({ type: "water-ring", x: scorpion.x, y: scorpion.y, size: 0.55 });
   }
   glide(scorpion);
-  aimAt(scorpion, state.player);
+  aimAt(scorpion, aimOf(state, scorpion));
 }
 
 /** It glides on after a jerk, slower and slower. */
@@ -179,7 +180,7 @@ export function moveWaterscorpion(
     case "raising": {
       const left = ticksOf(WATER_SCORPION.raiseSeconds) - scorpion.stateTicks;
       glide(scorpion);
-      if (left > ticksOf(WATER_SCORPION.lockSeconds)) aimAt(scorpion, state.player);
+      if (left > ticksOf(WATER_SCORPION.lockSeconds)) aimAt(scorpion, aimOf(state, scorpion));
       if (left > 0) return;
       setState(scorpion, "striking");
       events.push({ type: "scorpion-strike", x: scorpion.x, y: scorpion.y });

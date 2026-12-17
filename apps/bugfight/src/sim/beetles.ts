@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { BEETLE, type BeetleGroup } from "../content/enemies.ts";
 import { DANDELION } from "../content/weapons.ts";
 import {
@@ -136,7 +137,7 @@ export function moveBeetle(state: GameState, beetle: Beetle, group: BeetleGroup)
       // It floats at its place and keeps its horn on Seven.
       beetle.x = place.x;
       beetle.y = place.y;
-      aimAt(beetle, state.player);
+      aimAt(beetle, aimOf(state, beetle));
       return;
     case "warning": {
       // It holds still, lowers its horn and blinks. Its target is fixed. An angry beetle blinks only shortly.
@@ -168,7 +169,7 @@ export function moveBeetle(state: GameState, beetle: Beetle, group: BeetleGroup)
     }
     case "climbing":
       // It flies back up, with its horn still on Seven.
-      aimAt(beetle, state.player);
+      aimAt(beetle, aimOf(state, beetle));
       if (moveTo(beetle, place, speedOf(beetle, BEETLE.climbSpeed))) setState(beetle, "hovering");
       return;
   }
@@ -191,7 +192,7 @@ export function startBeetleAttacks(state: GameState, free: Beetle[], group: Beet
     ready.thrusts = 1;
     ready.targetX = state.player.x;
     ready.targetY = state.player.y;
-    aimAt(ready, state.player);
+    aimAt(ready, aimOf(state, ready));
   } else {
     // In rage: a burst of short, fast thrusts.
     ready.thrusts = BEETLE.angryThrusts;
@@ -201,7 +202,7 @@ export function startBeetleAttacks(state: GameState, free: Beetle[], group: Beet
 
 /** Aims a short thrust of an angry beetle at Seven: at most `thrustReach` far, in his direction. */
 function aimThrust(state: GameState, beetle: Beetle): void {
-  aimAt(beetle, state.player);
+  aimAt(beetle, aimOf(state, beetle));
   const reach = Math.min(
     Math.hypot(state.player.x - beetle.x, state.player.y - beetle.y),
     BEETLE.thrustReach,

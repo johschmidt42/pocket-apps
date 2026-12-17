@@ -415,10 +415,10 @@ export function lensOf(level: number): { damage: number; halfWidth: number; focu
 
 /**
  * The special weapons. The player chooses one of them on the setup screen: the chestnut rocket, the silk bomb, the
- * snowberries, the touch-me-not or the champagne cork. Seven fires it with the right mouse button (or the key F). He has
+ * snowberries, the touch-me-not, the champagne cork or the bark doll. Seven fires it with the right mouse button (or the key F). He has
  * only a few charges.
  */
-export const SPECIAL_WEAPONS = ["rocket", "silk", "berries", "balsam", "cork"] as const;
+export const SPECIAL_WEAPONS = ["rocket", "silk", "berries", "balsam", "cork", "doll"] as const;
 export type SpecialWeapon = (typeof SPECIAL_WEAPONS)[number];
 /** The special weapon of a new game: the chestnut rocket. */
 export const DEFAULT_SPECIAL: SpecialWeapon = "rocket";
@@ -583,6 +583,24 @@ export const CHAMPAGNE_CORK = {
   blastDamage: 22,
 };
 
+/**
+ * The bark doll ("Rindenpuppe"; the user's idea of 2026-12-17: a decoy, as a special weapon). A small ladybug that the
+ * mechanic carved from bark. Seven throws it just above himself. It stands there, and the enemies aim their new shots
+ * and their dives at it, not at Seven. The bosses do not fall for it. An enemy shot that touches it is gone. At the end
+ * of its time, it breaks. It does no damage. Each step of its power makes the time longer and the doll larger.
+ */
+export const BARK_DOLL = {
+  /** The way up of the throw, and the time of the flight. */
+  reach: 110,
+  seconds: 0.25,
+  /** The radius of the doll in its flight: it lands at the first enemy that it touches. */
+  radius: 22,
+  /** It stands for this time (the user, 2026-12-17: 5 s). */
+  standSeconds: 5,
+  /** It catches each enemy shot that comes nearer than this to its middle. */
+  catchRadius: 30,
+};
+
 /** The game holds for this time at the burst of each special weapon: only the rocket does. */
 export const SPECIAL_HIT_STOP_SECONDS: Record<SpecialWeapon, number | null> = {
   rocket: 0.06,
@@ -590,6 +608,7 @@ export const SPECIAL_HIT_STOP_SECONDS: Record<SpecialWeapon, number | null> = {
   berries: null,
   balsam: null,
   cork: null,
+  doll: null,
 };
 
 /**

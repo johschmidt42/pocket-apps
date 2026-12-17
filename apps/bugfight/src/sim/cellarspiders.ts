@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { CELLAR_SPIDER, type CellarSpiderGroup } from "../content/longlegs.ts";
 import { isWrapped } from "./cocoons.ts";
 import { clamp, smooth } from "./curves.ts";
@@ -154,11 +155,11 @@ export function moveCellarSpider(
       if (spider.stateTicks >= spider.delayTicks) setState(spider, "lowering");
       return;
     case "lowering":
-      aimAt(spider, state.player);
+      aimAt(spider, aimOf(state, spider));
       if (spider.stateTicks >= ticksOf(CELLAR_SPIDER.lowerSeconds)) hang(state, spider);
       return;
     case "hanging":
-      aimAt(spider, state.player);
+      aimAt(spider, aimOf(state, spider));
       if (spider.stateTicks >= spider.lastTicks) stride(spider, nextPlace(state, spider, group));
       return;
     case "striding": {
@@ -182,7 +183,7 @@ export function moveCellarSpider(
       return;
     }
     case "winding":
-      aimAt(spider, state.player);
+      aimAt(spider, aimOf(state, spider));
       if (spider.stateTicks === ticksOf(lasso.windSeconds)) throwLoop(state, spider, events);
       // Then it holds the thread until the loop is back.
       if (spider.stateTicks < ticksOf(lasso.windSeconds) + LOOP_TICKS) return;

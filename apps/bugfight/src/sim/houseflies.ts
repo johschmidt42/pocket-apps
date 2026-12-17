@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { distanceToLine } from "./geometry.ts";
 import { HOUSEFLY, type HouseflyGroup } from "../content/flies.ts";
 import { aimAt, RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
@@ -225,7 +226,8 @@ export function moveHousefly(
       startDash(state, fly, group);
       return;
     case "warning":
-      if (fly.stateTicks < ticksOf(HOUSEFLY.warnSeconds * TRACK_PART)) aimAt(fly, state.player);
+      if (fly.stateTicks < ticksOf(HOUSEFLY.warnSeconds * TRACK_PART))
+        aimAt(fly, aimOf(state, fly));
       if (fly.stateTicks >= ticksOf(HOUSEFLY.warnSeconds)) startCharge(state, fly);
       return;
     case "charging":

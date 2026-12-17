@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import {
   beetleCount,
   ROLLER,
@@ -522,7 +523,7 @@ function lookForBall(state: GameState, beetle: Roller): void {
   beetle.seat = 0;
   beetle.ball = free.ball.id;
   // It rolls the ball to Seven now, from where it lies.
-  aimAt(free.ball, state.player);
+  aimAt(free.ball, aimOf(state, free.ball));
   free.ball.to = null;
   setTo(beetle, "pushing");
 }

@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { STINKBUG, type StinkbugGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -137,7 +138,7 @@ export function moveStinkbug(
       return;
     case "charging":
       // It holds still and follows Seven with its head.
-      aimAt(stinkbug, state.player);
+      aimAt(stinkbug, aimOf(state, stinkbug));
       if (stinkbug.stateTicks < ticksOf(STINKBUG.chargeSeconds)) return;
       // After the end of a game, it drops no bomb.
       if (state.over === null) lob(state, stinkbug, events);

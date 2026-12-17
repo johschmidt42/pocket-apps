@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { COURTIER, PUPA } from "../content/flylord.ts";
 import { smooth } from "./curves.ts";
 import {
@@ -65,7 +66,7 @@ export function hatchFlies(state: GameState, at: Point): void {
 
 /** It blinks for a moment, its head to Seven: then it darts. */
 function startBlink(state: GameState, courtier: Courtier): void {
-  aimAt(courtier, state.player);
+  aimAt(courtier, aimOf(state, courtier));
   setState(courtier, "blinking");
 }
 

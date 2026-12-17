@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { FIREFLY, GLOWWORM, type FireflyGroup } from "../content/enemies.ts";
 import { ABOVE_FIELD, rowX, setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -193,8 +194,9 @@ export function lightOf(firefly: Firefly): number {
 
 /** The firefly spits one slow drop at Seven. */
 function spit(state: GameState, firefly: Firefly): void {
-  const dx = state.player.x - firefly.x;
-  const dy = state.player.y - firefly.y;
+  const target = aimOf(state, firefly);
+  const dx = target.x - firefly.x;
+  const dy = target.y - firefly.y;
   const length = Math.max(Math.hypot(dx, dy), 1);
   state.drops.push({
     x: firefly.x,

@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { WOODLOUSE, type WoodlouseEntry, type WoodlouseGroup } from "../content/crawlers.ts";
 import { clamp } from "./curves.ts";
 import {
@@ -457,7 +458,7 @@ export function moveWoodlouse(
 /** The warning: the ball shakes on the spot and turns to Seven. Then it rolls at him. */
 function windUp(state: GameState, louse: Woodlouse): void {
   const left = ticksOf(ATTACK.warnSeconds) - louse.stateTicks;
-  if (left > ticksOf(ATTACK.lockSeconds)) aimAt(louse, state.player);
+  if (left > ticksOf(ATTACK.lockSeconds)) aimAt(louse, aimOf(state, louse));
   // It spins on the spot, faster and faster.
   const spin = (1 - left / ticksOf(ATTACK.warnSeconds)) * ATTACK.speed * TICK_SECONDS;
   louse.turn = rolled(louse.turn, louse.aimX * spin, louse.aimY * spin, BALL.radius);
@@ -513,6 +514,6 @@ export function startWoodlouseAttacks(
     if (louse === undefined) continue;
     curlUp(louse, events);
     setState(louse, "winding");
-    aimAt(louse, state.player);
+    aimAt(louse, aimOf(state, louse));
   }
 }

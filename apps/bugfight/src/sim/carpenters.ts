@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { CARPENTER, type AntGroup } from "../content/enemies.ts";
 import { spitStep } from "./ants.ts";
 import { blockStarts, enterBlock, motionTick, placeOf } from "./formations.ts";
@@ -60,7 +61,7 @@ function mayDive(state: GameState): boolean {
 /** A carpenter ant in its place opens its jaws and starts its dive. */
 function rage(state: GameState, carpenter: Carpenter): void {
   setState(carpenter, "rage");
-  aimAt(carpenter, state.player);
+  aimAt(carpenter, aimOf(state, carpenter));
 }
 
 /** A hit wakes a carpenter ant in its place, also in its spit: it dives at Seven. A dead one does not. */
@@ -106,7 +107,7 @@ export function moveCarpenter(
       // It holds its place and turns to Seven. At the end, its direction is fixed.
       carpenter.x = place.x;
       carpenter.y = place.y;
-      aimAt(carpenter, state.player);
+      aimAt(carpenter, aimOf(state, carpenter));
       if (carpenter.stateTicks < ticksOf(CARPENTER.rageSeconds)) return;
       // After the end of the game, it does not dive.
       if (state.over === null) {

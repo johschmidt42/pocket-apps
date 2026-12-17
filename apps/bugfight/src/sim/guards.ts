@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { GUARD, type GuardGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -82,8 +83,9 @@ function mayRoll(state: GameState): boolean {
 
 /** It starts to roll: at Seven. On Seven itself, it rolls straight down. */
 function startRoll(state: GameState, guard: Guard): void {
-  const dx = state.player.x - guard.x;
-  const dy = state.player.y - guard.y;
+  const target = aimOf(state, guard);
+  const dx = target.x - guard.x;
+  const dy = target.y - guard.y;
   const distance = Math.hypot(dx, dy);
   guard.speedX = distance < 1 ? 0 : (dx / distance) * GUARD.rollSpeed;
   guard.speedY = distance < 1 ? -GUARD.rollSpeed : (dy / distance) * GUARD.rollSpeed;

@@ -115,6 +115,7 @@ export const SPECIAL_PRICES: Record<SpecialWeapon, number> = {
   berries: 120,
   balsam: 120,
   cork: 130,
+  doll: 130,
 };
 
 /** The price of the second place for a special weapon (the user's wish of 2026-12-10: one more each 2 chapters). */

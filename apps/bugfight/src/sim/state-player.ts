@@ -221,6 +221,17 @@ export type Pod = {
   power: number;
 };
 
+/** The bark doll in the field (`sim/bark-doll.ts`): a decoy. The enemies aim at it while it stands. */
+export type Doll = {
+  x: number;
+  y: number;
+  /** The ticks since it landed, and the ticks that it stands. */
+  age: number;
+  standTicks: number;
+  /** The size of the doll: 1 without a step of its power. */
+  size: number;
+};
+
 /**
  * The silk around a wrapped enemy. While `wrapTicks` is over 0, the enemy does not move and does not attack. Then the
  * silk tears, and the enemy glides back into its path for `settleTicks`.

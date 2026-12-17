@@ -23,6 +23,7 @@ import { lookOf, PAPER } from "./enemy-looks.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createParticles, puffsIn, type Burst, type Particles } from "./particles.ts";
 import { SPECIAL_LOOKS } from "./special-looks.ts";
+import { BARK_SPLINTERS } from "./doll-look.ts";
 import { bottleEffects, isBottleEvent } from "./bottle-effects.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
 import { deathwatchEffects, isDeathwatchEvent, OAK_CHIPS } from "./deathwatch-effects.ts";
@@ -1411,6 +1412,9 @@ export function createEffects(seed: number): Effects {
           }
           case "silk-torn":
             particles.burst(event.x, event.y, TORN_SILK);
+            break;
+          case "doll-broken":
+            particles.burst(event.x, event.y, BARK_SPLINTERS);
             break;
           case "enemy-hit": {
             // The beam of the "Brennglas" makes its own embers at its hot spot.

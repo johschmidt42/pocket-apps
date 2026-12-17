@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { NEST, WASP, type WaspGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -273,7 +274,8 @@ export function loopHome(
 
 /** Moves one wasp for one tick. */
 export function moveWasp(state: GameState, wasp: Wasp): void {
-  const { player } = state;
+  // It hunts the bark doll while it stands.
+  const player = aimOf(state, wasp);
   switch (wasp.state) {
     case "waiting":
       if (wasp.stateTicks < wasp.delayTicks) return;

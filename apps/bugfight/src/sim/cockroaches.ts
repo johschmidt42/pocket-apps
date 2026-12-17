@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { COCKROACH, type CockroachEntry, type CockroachGroup } from "../content/crawlers.ts";
 import { clamp } from "./curves.ts";
 import {
@@ -206,7 +207,7 @@ function comeIn(state: GameState, roach: Cockroach, events: SimEvent[]): void {
   roach.y = best.y;
   roach.prevX = best.x;
   roach.prevY = best.y;
-  aimAt(roach, state.player);
+  aimAt(roach, aimOf(state, roach));
   setState(roach, "squeezing");
   events.push({ type: "cockroach-squeeze", x: roach.x, y: roach.y });
 }
@@ -258,7 +259,7 @@ export function moveCockroach(
     case "shivering":
       if (panics(state, roach, events)) return;
       if (roach.stateTicks < roach.lastTicks - ticksOf(ATTACK.lockSeconds))
-        aimAt(roach, state.player);
+        aimAt(roach, aimOf(state, roach));
       if (roach.stateTicks < roach.lastTicks) return;
       setState(roach, "rushing");
       events.push({ type: "cockroach-rush", x: roach.x, y: roach.y });

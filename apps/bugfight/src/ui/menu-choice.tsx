@@ -7,14 +7,15 @@ import { ItemTip, type TipPlace } from "./item-tip.tsx";
 import { useUiSound } from "./ui-sound.ts";
 
 /**
- * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4, 5, 8 or 12 columns, all items
- * have the same width. 12 columns are for a row of icons only (the location).
+ * The grid of the items. A long list gets more rows, not a wider panel. With 2, 3, 4, 5, 6, 8 or 12 columns, all items
+ * have the same width. 6 and 12 columns are for a row of icons only (the special weapons, the location).
  */
 const COLUMNS = {
   2: "grid-cols-2",
   3: "grid-cols-3",
   4: "grid-cols-4",
   5: "grid-cols-5",
+  6: "grid-cols-6",
   8: "grid-cols-8",
   12: "grid-cols-12",
 } as const;

@@ -1,6 +1,12 @@
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { CRANK_ITEM, CRANK_WHEEL, FAN_ITEM } from "./attachments.ts";
-import { BALSAM_TWIG, BERRY_TWIG, CORK_BOTTLE, SPECIAL_FIGURES } from "./specials.ts";
+import {
+  BALSAM_TWIG,
+  BARK_DOLL_PART,
+  BERRY_TWIG,
+  CORK_BOTTLE,
+  SPECIAL_FIGURES,
+} from "./specials.ts";
 import { TALISMAN_PARTS } from "./talismans.ts";
 import type { Figure, FigureInput, FigurePose, Part } from "./model.ts";
 import { wave } from "./pose.ts";
@@ -718,6 +724,7 @@ export const WORKSHOP_ITEMS = {
   berries: item("item-berries", "Knallerbsen", BERRY_TWIG),
   balsam: item("item-balsam", "Springkraut", BALSAM_TWIG),
   cork: item("item-cork", "Sektkorken", CORK_BOTTLE),
+  doll: item("item-doll", "Rindenpuppe", BARK_DOLL_PART),
   "special-place": item("item-special-place", "Doppelholster", doubleHolster),
   pouch: item("item-pouch", "Pollenbeutel", TALISMAN_PARTS.pouch),
   acorn: item("item-acorn", "Eichelhut", TALISMAN_PARTS.acorn),

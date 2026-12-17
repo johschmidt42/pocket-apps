@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { ANOPHELES, type MosquitoGroup } from "../content/enemies.ts";
 import { aimAt, setState, ticksOf } from "./enemy-helpers.ts";
 import { addSquads, diveOn, moveInSquad, startSquadAttacks } from "./mosquitoes.ts";
@@ -25,7 +26,7 @@ export function moveAnopheles(state: GameState, mosquito: Anopheles, group: Mosq
       if (mosquito.stateTicks >= ticksOf(ANOPHELES.firstDiveSeconds)) {
         setState(mosquito, "kinking");
         // It turns to Seven once: the player sees the new line while it blinks.
-        aimAt(mosquito, state.player);
+        aimAt(mosquito, aimOf(state, mosquito));
       }
       return;
     }

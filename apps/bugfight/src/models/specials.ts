@@ -488,6 +488,67 @@ export const CORK_BOTTLE_FIGURE: Figure = {
   pose: still,
 };
 
+/** The bark of the doll, its dark carved lines, and its painted eyes. */
+const BARK = "#8a5a36";
+const BARK_DARK = "#4a2c18";
+const BARK_EYE = "#f2e2c0";
+
+/** A spot of the doll: a carved dimple in the bark of its wing covers. */
+function dimple(name: string, x: number, y: number): Part {
+  return {
+    name,
+    at: [x, y, 5.6],
+    shape: { kind: "sphere", size: [2.3, 2.3, 1.1] },
+    color: BARK_DARK,
+  };
+}
+
+/**
+ * The bark doll: a small ladybug that the mechanic carved from bark, seen from above. Its round back has a carved middle
+ * line and six carved spots. Its head is dark, with two painted eyes.
+ */
+export const BARK_DOLL_PART: Part = {
+  name: "body",
+  shape: { kind: "sphere", size: [11, 12, 6.5] },
+  color: BARK,
+  shine: 0.15,
+  parts: [
+    {
+      name: "middle-line",
+      at: [0, -0.5, 5.8],
+      shape: { kind: "capsule", radius: 0.7, length: 19 },
+      color: BARK_DARK,
+    },
+    dimple("spot-1", -5, 3.5),
+    dimple("spot-2", 5, 3.5),
+    dimple("spot-3", -6, -3),
+    dimple("spot-4", 6, -3),
+    dimple("spot-5", -3.2, -8.4),
+    dimple("spot-6", 3.2, -8.4),
+    {
+      name: "head",
+      at: [0, 11.6, 0.4],
+      shape: { kind: "sphere", size: [6.4, 4.4, 4.4] },
+      color: BARK_DARK,
+      parts: [-1, 1].map((side): Part => ({
+        name: side < 0 ? "eye-left" : "eye-right",
+        at: [side * 2.8, 1.4, 3.4],
+        shape: { kind: "sphere", size: [1.3, 1.3, 0.8] },
+        color: BARK_EYE,
+        outline: false,
+      })),
+    },
+  ],
+};
+
+const doll: Figure = {
+  name: "special-doll",
+  label: "Rindenpuppe",
+  spec: { root: BARK_DOLL_PART },
+  motions: [{ name: "still", label: "Ruhe", seconds: null }],
+  pose: still,
+};
+
 /** The figure of each special weapon. */
 export const SPECIAL_FIGURES: Record<SpecialWeapon, Figure> = {
   rocket,
@@ -495,4 +556,5 @@ export const SPECIAL_FIGURES: Record<SpecialWeapon, Figure> = {
   berries,
   balsam,
   cork,
+  doll,
 };

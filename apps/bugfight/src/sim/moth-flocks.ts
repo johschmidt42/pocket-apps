@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { LAMPS } from "../content/lamps.ts";
 import { MEAL_MOTH, type MealmothGroup } from "../content/lightfolk.ts";
 import { clamp } from "./curves.ts";
@@ -139,8 +140,9 @@ function lure(state: GameState, moths: Mealmoth[], events: SimEvent[]): void {
 
 /** The flock lines up: the place where its line starts, and its way through the place of Seven. */
 function startLine(state: GameState, flock: MothFlock, moths: Mealmoth[]): void {
-  const dx = state.player.x - flock.x;
-  const dy = state.player.y - flock.y;
+  const target = aimOf(state, null);
+  const dx = target.x - flock.x;
+  const dy = target.y - flock.y;
   const far = Math.max(Math.hypot(dx, dy), 1);
   const { radius } = MEAL_MOTH.gather;
   moths.forEach((moth, index) => {

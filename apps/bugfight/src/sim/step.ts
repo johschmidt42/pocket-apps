@@ -21,6 +21,7 @@ import { moveBoosts } from "./drops.ts";
 import { circleMaple } from "./maple.ts";
 import { stingBack } from "./nettle.ts";
 import { movePods, podHits } from "./pods.ts";
+import { moveDoll } from "./bark-doll.ts";
 import { nextWave } from "./round.ts";
 import { cuckooBalls } from "./cuckoo-balls.ts";
 import { moveCocoons } from "./cocoons.ts";
@@ -66,6 +67,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   fireWeapons(state, alive && input.fire, events);
   moveSpecials(state);
   movePods(state);
+  moveDoll(state, events);
   fireSpecial(state, alive && input.special && !player.onlyPrimary, events);
   moveCocoons(state, events);
   drySticky(state);

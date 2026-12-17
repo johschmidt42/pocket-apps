@@ -513,6 +513,69 @@ function paintCork(context: Context): void {
   }
 }
 
+/**
+ * A charge of the bark doll: a small ladybug of brown bark with grain lines and carved spots. It is brown, not red: it
+ * is not the spot of Seven.
+ */
+function paintDoll(context: Context): void {
+  context.save();
+  context.translate(64, 68);
+  inked(
+    context,
+    () => {
+      context.beginPath();
+      context.ellipse(0, -30, 15, 11, 0, 0, Math.PI * 2);
+    },
+    "#4a2c18",
+  );
+  const bark = context.createLinearGradient(-30, 0, 30, 0);
+  bark.addColorStop(0, "#b07a4c");
+  bark.addColorStop(1, "#6e4428");
+  inked(
+    context,
+    () => {
+      context.beginPath();
+      context.ellipse(0, 2, 30, 31, 0, 0, Math.PI * 2);
+    },
+    bark,
+  );
+  context.strokeStyle = "#4a2c18";
+  context.lineWidth = 4;
+  context.beginPath();
+  context.moveTo(0, -28);
+  context.lineTo(0, 32);
+  context.stroke();
+  context.strokeStyle = "rgba(230, 196, 150, 0.7)";
+  context.lineWidth = 2;
+  context.lineCap = "round";
+  context.beginPath();
+  for (const side of [-1, 1]) {
+    context.moveTo(side * 22, -8);
+    context.quadraticCurveTo(side * 12, 0, side * 16, 12);
+  }
+  context.stroke();
+  context.fillStyle = "#4a2c18";
+  for (const [x, y] of [
+    [-14, -12],
+    [14, -12],
+    [-17, 6],
+    [17, 6],
+    [-9, 20],
+    [9, 20],
+  ] as const) {
+    context.beginPath();
+    context.arc(x, y, 5, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.fillStyle = "#f2e2c0";
+  for (const x of [-6, 6]) {
+    context.beginPath();
+    context.arc(x, -33, 3, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
+}
+
 /** A charge of the special weapon of Seven. */
 function paintCharge(context: Context, special: SpecialWeapon): void {
   switch (special) {
@@ -530,6 +593,9 @@ function paintCharge(context: Context, special: SpecialWeapon): void {
       return;
     case "cork":
       paintCork(context);
+      return;
+    case "doll":
+      paintDoll(context);
       return;
   }
 }

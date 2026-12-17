@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { HOVERFLY, type AntGroup } from "../content/enemies.ts";
 import { clamp, smooth, smoother } from "./curves.ts";
 import { aimAt, RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
@@ -124,7 +125,7 @@ export function moveHoverfly(
       fly.x = place.x;
       fly.y = place.y;
       // Each one looks at Seven: a hover fly turns on the spot.
-      aimAt(fly, state.player);
+      aimAt(fly, aimOf(state, fly));
       return;
     case "darting": {
       const part = fly.stateTicks / ticksOf(HOVERFLY.dartSeconds);

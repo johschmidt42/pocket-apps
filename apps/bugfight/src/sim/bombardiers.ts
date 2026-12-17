@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { bodyOf, BOMBARDIER, type BombardierGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -141,7 +142,7 @@ export function moveRowBeetle(
       // It floats on at its place and turns its back to Seven. It follows him until the bang.
       bombardier.x = place.x;
       bombardier.y = place.y;
-      aimAt(bombardier, state.player);
+      aimAt(bombardier, aimOf(state, bombardier));
       if (bombardier.stateTicks < ticksOf(BOMBARDIER.aimSeconds)) return;
       // After the end of a game, it does not shoot any more.
       if (state.over === null) shot();

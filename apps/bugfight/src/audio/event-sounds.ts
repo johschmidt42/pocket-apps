@@ -32,6 +32,9 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The champagne cork: its pop (`soundFor()`), its bounces and its foam.
   "cork-bounce": "corkBounce",
   "cork-burst": "corkFoam",
+  // The bark doll lands with a knock, and at the end of its time it breaks.
+  "doll-burst": "ballKnock",
+  "doll-broken": "shellCrack",
   // A stone comes back from the edge of the field (the rubber ring).
   "rubber-bounce": "rubberBounce",
   // A talisman worked (the twin cherries, the royal jelly, the clover): a silver glint.
@@ -914,9 +917,10 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "enemy-hit") return hitOf(event.kind);
   if (event.type === "armor-hit") return event.kind === "bearer" ? "guardHit" : "armorHit";
   if (event.type === "enemy-died") return deathOf(event.kind);
-  // A handful of snowberries and the pod of the touch-me-not fly without a bang.
+  // A handful of snowberries, the pod of the touch-me-not and the bark doll fly without a bang.
   if (event.type === "special-fired" && event.kind === "berries") return "berryThrow";
   if (event.type === "special-fired" && event.kind === "balsam") return "balsamThrow";
+  if (event.type === "special-fired" && event.kind === "doll") return "balsamThrow";
   if (event.type === "lamp-switch" && !event.on) return "roachLightOff";
   if (event.type === "special-fired" && event.kind === "cork") return "corkShot";
   // One of the swatters is a rolled newspaper; two corks pop at the finish of the bottle run.

@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { SOLDIER, type SoldierGroup } from "../content/enemies.ts";
 import { ABOVE_FIELD, OUT_OF_FIELD, setState, ticksOf, type Heading } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -90,8 +91,9 @@ export function moveSoldier(state: GameState, soldier: Soldier, events: SimEvent
       return;
     case "aiming": {
       // It aims at Seven all the time. Its last aim is the line of its dive.
-      const dx = state.player.x - soldier.x;
-      const dy = state.player.y - soldier.y;
+      const target = aimOf(state, soldier);
+      const dx = target.x - soldier.x;
+      const dy = target.y - soldier.y;
       const distance = Math.hypot(dx, dy);
       // On Seven itself, it has no direction: it dives straight down.
       soldier.aimX = distance < 1 ? 0 : dx / distance;

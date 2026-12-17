@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { bodyOf, WEAVER, type WeaverGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -179,7 +180,7 @@ export function moveWebSpider(
     }
     case "sitting":
       // It sits head down and watches Seven. A hole in its web comes first.
-      aimAt(weaver, state.player);
+      aimAt(weaver, aimOf(state, weaver));
       if (web.cells.some((cell) => cell.open)) runToNextHole(weaver, web);
       return;
     case "threatening":

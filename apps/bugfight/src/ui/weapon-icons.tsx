@@ -125,12 +125,15 @@ const POD = "M15 6 Q26 12 24.5 24 Q22 33 15 38.5 Q8 33 5.5 24 Q4 12 15 6 Z";
 const CORK =
   "M9 13 Q9 5 20 5 Q31 5 31 13 Q31 18 27 20 Q28.5 26 30.5 31 Q29 36 20 36 Q11 36 9.5 31 Q11.5 26 13 20 Q9 18 9 13 Z";
 
+/** The outline of the bark doll: a round back, seen from above, with its head at the top. */
+const DOLL = "M20 11 Q31 11 32 23 Q32 35 20 36 Q8 35 8 23 Q9 11 20 11 Z";
+
 /**
  * The icon of each special weapon, next to its name on the setup screen. The cockpit shows one for each charge. The
  * chestnut rocket is the spiky green shell, open at the top, with the brown nut and its light eye. The silk bomb is a
  * white ball of silk with threads, and the teal band of the mechanic. The snowberries are three white berries on a twig.
  * The touch-me-not is a fat green pod with light ribs, beside its yellow flower. The champagne cork has a golden cap and
- * bubbles of foam.
+ * bubbles of foam. The bark doll is a small brown ladybug of bark with carved spots.
  */
 export const SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
   rocket: (
@@ -228,6 +231,32 @@ export const SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
       ))}
     </>
   ),
+  doll: (
+    <>
+      <ellipse cx="20" cy="9.5" rx="6" ry="4.4" fill="#4a2c18" stroke={OUTLINE} strokeWidth="1.8" />
+      <circle cx="17.6" cy="8.6" r="1.3" fill="#f2e2c0" />
+      <circle cx="22.4" cy="8.6" r="1.3" fill="#f2e2c0" />
+      <path d={DOLL} fill="#8a5a36" stroke={OUTLINE} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M20 12 L20 35.5" stroke="#4a2c18" strokeWidth="1.8" />
+      <path
+        d="M11 20 Q15 22 14 26 M29 20 Q25 22 26 26 M12 30 Q16 30 17 33"
+        fill="none"
+        stroke="#b4835a"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+      />
+      {[
+        [14.4, 18.6],
+        [25.6, 18.6],
+        [13.4, 26],
+        [26.6, 26],
+        [16.6, 31.6],
+        [23.4, 31.6],
+      ].map(([cx, cy]) => (
+        <circle key={`${String(cx)}-${String(cy)}`} cx={cx} cy={cy} r="2.1" fill="#4a2c18" />
+      ))}
+    </>
+  ),
 };
 
 /** A used charge of each special weapon in the cockpit: only a pale outline of its icon. */
@@ -252,4 +281,5 @@ export const USED_SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
       strokeLinejoin="round"
     />
   ),
+  doll: <path d={DOLL} fill="none" stroke={PALE} strokeWidth="2" strokeLinejoin="round" />,
 };

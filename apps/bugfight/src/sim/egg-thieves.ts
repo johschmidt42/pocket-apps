@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { EGG_THIEVES, THIEF, type EggThiefGroup } from "../content/egg-thieves.ts";
 import { clamp } from "./curves.ts";
 import { ABOVE_FIELD, ticksOf } from "./enemy-helpers.ts";
@@ -259,8 +260,9 @@ export function thiefWarning(thief: Thief): number {
 /** A thief squirts a drop of acid at Seven when he is in front of it. */
 function squirt(state: GameState, thief: Thief, events: SimEvent[]): void {
   const { warnSeconds, everySeconds, speed, radius, from, to, angle } = EGG_THIEVES.thief.spit;
-  const dx = state.player.x - thief.x;
-  const dy = state.player.y - thief.y;
+  const target = aimOf(state, thief);
+  const dx = target.x - thief.x;
+  const dy = target.y - thief.y;
   const far = Math.hypot(dx, dy);
   const ahead = (dx * thief.aimX + dy * thief.aimY) / Math.max(far, 1) > Math.cos(angle);
   if (!ahead || far < from || far > to) {
@@ -338,7 +340,7 @@ export function moveThief(
         go(thief, "running");
         return;
       }
-      runTo(thief, state.player.x, state.player.y, huntSpeed);
+      runTo(thief, aimOf(state, thief).x, aimOf(state, thief).y, huntSpeed);
       squirt(state, thief, events);
       if (thief.stateTicks > ticksOf(huntSeconds)) go(thief, "leaving");
       return;

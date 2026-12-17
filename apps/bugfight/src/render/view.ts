@@ -51,6 +51,7 @@ import { createLootView } from "./loot-view.ts";
 import { createFinaleView } from "./finale-view.ts";
 import { createRefillsView } from "./refills-view.ts";
 import { createPodsView } from "./pods-view.ts";
+import { createDollView } from "./doll-view.ts";
 import { createResinView } from "./resin-view.ts";
 import { createTalismansView } from "./talismans-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
@@ -328,6 +329,7 @@ const SCENE_ORDER = [
   "shells",
   "drops",
   "pods",
+  "doll",
   "seeds",
   "refills",
   "finale",
@@ -455,6 +457,7 @@ const UPDATE_ORDER = allLayers([
   "shells",
   "drops",
   "pods",
+  "doll",
   "seeds",
   "refills",
   "finale",
@@ -577,6 +580,7 @@ function createView(container: HTMLElement, scene: SceneName): View {
   const cocoons = createCocoonsView();
   const burns = createBurnsView();
   const pods = createPodsView();
+  const doll = createDollView();
   const resin = createResinView();
   const gallery = createGalleryView();
   const armory = createArmoryView();
@@ -1456,6 +1460,14 @@ function createView(container: HTMLElement, scene: SceneName): View {
       },
       reset: null,
       dispose: drops.dispose,
+    },
+    doll: {
+      object: doll.object,
+      update: (state, moment) => {
+        doll.update(state, moment.alpha);
+      },
+      reset: null,
+      dispose: doll.dispose,
     },
     pods: {
       object: pods.object,

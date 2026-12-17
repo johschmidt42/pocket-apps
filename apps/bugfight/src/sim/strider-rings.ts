@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { distanceOf } from "./geometry.ts";
 import { STRIDER } from "../content/swimmers.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
@@ -143,7 +144,8 @@ function isOver(ring: StriderRing): boolean {
 /** The large spout throws drops to all sides. One of them flies at Seven: he must fly into a gap between two of them. */
 function splash(state: GameState, { x, y }: Point): void {
   const { drops, dropSpeed, dropRadius, radius, large } = STRIDER.spout;
-  const toSeven = Math.atan2(state.player.y - y, state.player.x - x);
+  const target = aimOf(state, null);
+  const toSeven = Math.atan2(target.y - y, target.x - x);
   for (let index = 0; index < drops; index++) {
     const angle = toSeven + (index / drops) * 2 * Math.PI;
     const direction = { x: Math.cos(angle), y: Math.sin(angle) };

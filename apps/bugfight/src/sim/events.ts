@@ -549,6 +549,8 @@ export type SimEvent =
    * "silk-burst" (a silk bomb, into a net).
    */
   | SpecialBurstEvent
+  /** The time of the bark doll is over: it breaks into splinters. */
+  | { type: "doll-broken"; x: number; y: number }
   /** The cocoon of a wrapped enemy tore. The enemy is free again. */
   | { type: "silk-torn"; id: number; x: number; y: number }
   /** Seven collected a clump of pollen with this number of grains. */

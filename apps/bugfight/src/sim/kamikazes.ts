@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { KAMIKAZE, type AntGroup } from "../content/enemies.ts";
 import { RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -44,8 +45,9 @@ export function isAttacking(ant: Kamikaze): boolean {
 
 /** It starts its dive: at Seven. */
 function startDive(state: GameState, ant: Kamikaze): void {
-  const dx = state.player.x - ant.x;
-  const dy = state.player.y - ant.y;
+  const target = aimOf(state, ant);
+  const dx = target.x - ant.x;
+  const dy = target.y - ant.y;
   const distance = Math.max(Math.hypot(dx, dy), 1);
   ant.speedX = (dx / distance) * KAMIKAZE.diveSpeed;
   ant.speedY = (dy / distance) * KAMIKAZE.diveSpeed;
@@ -55,7 +57,9 @@ function startDive(state: GameState, ant: Kamikaze): void {
 /** Its dive for one tick: its way bends after Seven, at most `turnPerSecond`. Near him or out of the field, it bursts. */
 function dive(state: GameState, ant: Kamikaze): void {
   const heading = Math.atan2(ant.speedY, ant.speedX);
-  const wanted = Math.atan2(state.player.y - ant.y, state.player.x - ant.x);
+  // It dives at the bark doll while it stands, and bursts there.
+  const target = aimOf(state, ant);
+  const wanted = Math.atan2(target.y - ant.y, target.x - ant.x);
   const turn = Math.atan2(Math.sin(wanted - heading), Math.cos(wanted - heading));
   const most = KAMIKAZE.turnPerSecond * TICK_SECONDS;
   const next = heading + Math.min(Math.max(turn, -most), most);
@@ -63,7 +67,7 @@ function dive(state: GameState, ant: Kamikaze): void {
   ant.speedY = Math.sin(next) * KAMIKAZE.diveSpeed;
   ant.x += ant.speedX * TICK_SECONDS;
   ant.y += ant.speedY * TICK_SECONDS;
-  const near = Math.hypot(state.player.x - ant.x, state.player.y - ant.y) < KAMIKAZE.burstDistance;
+  const near = Math.hypot(target.x - ant.x, target.y - ant.y) < KAMIKAZE.burstDistance;
   const out = Math.abs(ant.x) > FIELD.width / 2 + 40 || ant.y < -FIELD.height / 2 - 40;
   if (near || out || ant.stateTicks >= ticksOf(KAMIKAZE.diveSeconds)) ant.burst = true;
 }

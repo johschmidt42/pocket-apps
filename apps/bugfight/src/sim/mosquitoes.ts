@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { bodyOf, MOSQUITO, type MosquitoGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -128,7 +129,7 @@ export function moveInSquad(
       mosquito.x = place.x;
       mosquito.y = place.y;
       // It turns its sting to Seven.
-      aimAt(mosquito, state.player);
+      aimAt(mosquito, aimOf(state, mosquito));
       if (mosquito.stateTicks >= ticksOf(MOSQUITO.aimSeconds)) setState(mosquito, "warning");
       return;
     case "warning":

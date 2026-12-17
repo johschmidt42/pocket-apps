@@ -2,6 +2,7 @@ import { blastEnemies, blastThings, clearShots } from "./blast-circle.ts";
 import { isWebSpider } from "./weavers.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import {
+  BARK_DOLL,
   CHAMPAGNE_CORK,
   CHESTNUT_ROCKET,
   SILK_BOMB,
@@ -10,6 +11,7 @@ import {
   TOUCH_ME_NOT,
   type SpecialWeapon,
 } from "../content/weapons.ts";
+import { placeDoll } from "./bark-doll.ts";
 import { wrap } from "./cocoons.ts";
 import { corkBurst, flyCork, newCork } from "./cork.ts";
 import { ticksOf } from "./enemy-helpers.ts";
@@ -22,7 +24,8 @@ import type { GameState, Player, SpecialBurst, SpecialShot } from "./state.ts";
 import { blastOf, fullCharges } from "./upgrades.ts";
 
 /**
- * The special weapons: the chestnut rocket, the silk bomb, the snowberries, the touch-me-not and the champagne cork. Seven fires one charge per
+ * The special weapons: the chestnut rocket, the silk bomb, the snowberries, the touch-me-not, the champagne cork and the
+ * bark doll. Seven fires one charge per
  * press. He has only a few charges: `player.charges`. Each new game fills them; the step "rocket" of a lesson fills them too (`refillCharges()`).
  *
  * The parts that are different for each special weapon are in the record `SPECIAL_SIMS` at the end of this file. The
@@ -57,6 +60,8 @@ export type SpecialSim = {
 /** The flight of a silk bomb and of the big pod of a touch-me-not takes this number of ticks. */
 export const SILK_TICKS = ticksOf(SILK_BOMB.seconds);
 export const POD_TICKS = ticksOf(TOUCH_ME_NOT.seconds);
+/** The bark doll flies up just over Seven in this number of ticks. */
+export const DOLL_TICKS = ticksOf(BARK_DOLL.seconds);
 /** A shot that leaves the field at the top bursts there. */
 const TOP = FIELD.height / 2 + 30;
 
@@ -264,5 +269,14 @@ const SPECIAL_SIMS: Record<SpecialWeapon, SpecialSim> = {
     radius: CHAMPAGNE_CORK.radius,
     isAtEnd: () => false,
     burst: corkBurst,
+  },
+  // The bark doll flies a short way up and lands just above Seven: a decoy (`sim/bark-doll.ts`).
+  doll: {
+    speed: BARK_DOLL.reach / BARK_DOLL.seconds,
+    fan: null,
+    speedUp: null,
+    radius: BARK_DOLL.radius,
+    isAtEnd: (shot) => shot.age >= DOLL_TICKS,
+    burst: placeDoll,
   },
 };

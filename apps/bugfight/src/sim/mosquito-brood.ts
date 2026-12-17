@@ -1,3 +1,4 @@
+import { aimOf } from "./bark-doll.ts";
 import { EGG_RAFT, HATCHLING, MOSQUITO_DOUBLE, WRIGGLER } from "../content/giantmosquito.ts";
 import { clamp, smooth } from "./curves.ts";
 import { aimAt, joinFight, OUT_OF_FIELD, setState, ticksOf, type Point } from "./enemy-helpers.ts";
@@ -184,12 +185,12 @@ export function moveHatchling(state: GameState, young: Hatchling, events: SimEve
     case "rising": {
       const part = Math.min((young.stateTicks * TICK_SECONDS) / riseSeconds, 1);
       young.y = young.fromY + (Math.min(young.fromY + rise, 330) - young.fromY) * smooth(part);
-      aimAt(young, state.player);
+      aimAt(young, aimOf(state, young));
       if (part >= 1) setState(young, "aiming");
       return;
     }
     case "aiming":
-      aimAt(young, state.player);
+      aimAt(young, aimOf(state, young));
       if (young.stateTicks >= ticksOf(aimSeconds)) setState(young, "warning");
       return;
     case "warning":

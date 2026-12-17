@@ -26,7 +26,12 @@ const OWNABLE = TALISMANS.filter(
 const ALL: CampaignProgress = {
   ...progressOfAll(),
   ways: Object.fromEntries(FORK_WAYS.map((way) => [way, 3])),
-  specials: { owned: [...SPECIAL_WEAPONS], worn: ["silk", "rocket"], places: 2 },
+  // The bark doll comes with chapter 6: the bench of the gear gets a place for it then.
+  specials: {
+    owned: SPECIAL_WEAPONS.filter((special) => special !== "doll"),
+    worn: ["silk", "rocket"],
+    places: 2,
+  },
   talismans: { owned: OWNABLE, worn: ["horn"], places: 1 },
 };
 
