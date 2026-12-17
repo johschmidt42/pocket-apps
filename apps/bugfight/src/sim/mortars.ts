@@ -3,6 +3,7 @@ import { addRowBeetles, moveRowBeetle, startRowShots } from "./bombardiers.ts";
 import { ticksOf, type RowAttack } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import type { Enemy, GameState, Mortar } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The mortar beetle ("Mörserkäfer"), a variant of the bombardier beetle. It floats in a row, turns its back to Seven
 // and aims as the bombardier does: the row, the float, the aim and the recoil are the ones of `bombardiers.ts`. Its own
@@ -25,8 +26,9 @@ export function moveMortar(
   });
 }
 
-/** The beetle lobs a hot bubble from the tip of its back part to the place of Seven. */
+/** The beetle lobs a hot bubble from the tip of its back part to the place of Seven (or of the bark doll). */
 function lob(state: GameState, mortar: Mortar, events: SimEvent[]): void {
+  const target = aimPointOf(state, mortar);
   const x = mortar.x + mortar.aimX * BOMBARDIER.tipDistance;
   const y = mortar.y + mortar.aimY * BOMBARDIER.tipDistance;
   state.shells.push({
@@ -36,8 +38,8 @@ function lob(state: GameState, mortar: Mortar, events: SimEvent[]): void {
     prevY: y,
     startX: x,
     startY: y,
-    targetX: state.player.x,
-    targetY: state.player.y,
+    targetX: target.x,
+    targetY: target.y,
     age: 0,
   });
   events.push({ type: "mortar-shot", x, y });

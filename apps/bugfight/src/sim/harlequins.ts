@@ -12,6 +12,7 @@ import {
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Enemy, GameState, Harlequin, HarlequinLead } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 import { face, fly, loopHome, steer, turn } from "./wasps.ts";
 
 // The harlequin ladybugs ("Asiatische Marienkäfer"), a fighter squad with a leader. The leader (`harlequinlead`) and the
@@ -288,7 +289,7 @@ export function moveHarlequin(
       return;
     }
     case "aiming":
-      if (!isLocked(pilot)) face(pilot, player);
+      if (!isLocked(pilot)) face(pilot, aimPointOf(state, pilot));
       pilot.y -= HARLEQUIN.aimDrift * TICK_SECONDS;
       if (pilot.stateTicks < ticksOf(HARLEQUIN.aimSeconds)) return;
       setState(pilot, state.over === null ? "firing" : "looping");

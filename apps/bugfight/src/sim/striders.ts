@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { STRIDER, type StriderGroup } from "../content/swimmers.ts";
 import { clamp, smooth } from "./curves.ts";
 import { aimAt, RETRY_SECONDS, setState, ticksOf, type Point } from "./enemy-helpers.ts";
@@ -7,6 +6,7 @@ import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { random } from "./random.ts";
 import type { Enemy, GameState, Strider } from "./state.ts";
 import { breakRings, knocksFor, moveRings, ringSize, spoutsOf } from "./strider-rings.ts";
+import { aimPointOf } from "./target.ts";
 
 // The water strider ("Wasserläufer", chapter 4). It stands on the water, then it jerks to another place. Two or three of
 // them raise their front legs and knock on the water, each one at its own time. Where their rings cross, the water shoots
@@ -166,7 +166,7 @@ export function moveStrider(
       return;
     }
     case "standing":
-      aimAt(strider, aimOf(state, strider));
+      aimAt(strider, aimPointOf(state, strider));
       if (shyAway(state, strider, group)) return;
       if (strider.stateTicks >= strider.lastTicks) jerk(strider, nextPlace(state, strider, group));
       return;
@@ -176,7 +176,7 @@ export function moveStrider(
       return;
     case "raising":
       // It stands still until a moment after its knock (`startConcerts`).
-      aimAt(strider, aimOf(state, strider));
+      aimAt(strider, aimPointOf(state, strider));
       if (strider.stateTicks >= strider.lastTicks + ticksOf(0.4)) stand(state, strider, events);
       return;
     case "crouching":

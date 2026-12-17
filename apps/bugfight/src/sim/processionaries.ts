@@ -1,10 +1,10 @@
-import { aimOf } from "./bark-doll.ts";
 import { PROCESSIONARY, type ProcessionaryGroup } from "../content/enemies.ts";
 import { isWrapped } from "./cocoons.ts";
 import { OUT_OF_FIELD, setState, ticksOf, type Heading, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Chain, Enemy, GameState, Processionary, Side, TrailPoint } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The oak processionary caterpillars ("Eichenprozessionsspinner"): chains of caterpillars, nose to tail. The head of a
 // chain picks the way and spins the thread (`Chain.trail`). Each caterpillar sits on the thread, its way `behind` the
@@ -176,7 +176,7 @@ function nextPath(chain: Chain, head: Point): void {
 /** The head crawls one tick on its way and spins the thread. */
 function crawlHead(state: GameState, chain: Chain, head: Processionary): void {
   chain.pathTicks += 1;
-  const target = targetOf(chain, head, aimOf(state, head));
+  const target = targetOf(chain, head, aimPointOf(state, head));
   const reached = Math.hypot(target.x - head.x, target.y - head.y) < PROCESSIONARY.reach;
   const millOver =
     chain.path === "milling" && chain.pathTicks >= ticksOf(PROCESSIONARY.millSeconds);
@@ -222,7 +222,7 @@ function trimThread(chain: Chain, members: Processionary[]): void {
 function shootHairs(state: GameState, { x, y, aimX, aimY }: Processionary): void {
   const { speed, radius, aim } = PROCESSIONARY.hairs;
   const heading = Math.atan2(aimY, aimX);
-  const target = aimOf(state, null);
+  const target = aimPointOf(state, null);
   const toSeven = turnOf(Math.atan2(target.y - y, target.x - x) - heading);
   for (const side of [-1, 1]) {
     const straight = (side * Math.PI) / 2;

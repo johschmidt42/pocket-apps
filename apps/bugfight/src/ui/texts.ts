@@ -2753,7 +2753,7 @@ const ENGLISH = {
     cherries:
       "Two cherries on one stalk. When a bubble gives you a charge or a spot, you get two of it with a chance of 40 %.",
     thistle:
-      "The head of a thistle, full of spines. The enemies are 20 % tougher, but each won level gives you 30 % more pollen.",
+      "The head of a thistle, full of spines. The enemies are 20 % tougher, but you get 30 % more pollen.",
     tooth:
       "The tooth of a stag beetle, made for fights. You hurt bosses 15 % more, and all other enemies 10 % less.",
     "talisman-place": "One more loop on your belt: wear one more talisman at a time.",
@@ -5793,7 +5793,7 @@ const GERMAN: Texts = {
     cherries:
       "Zwei Kirschen an einem Stiel. Wenn dir eine Blase eine Ladung oder einen Lebenspunkt gibt, bekommst du mit 40 % Chance zwei davon.",
     thistle:
-      "Der Kopf einer Distel, voller Stacheln. Die Gegner sind 20 % zäher, aber jedes gewonnene Level gibt dir 30 % mehr Pollen.",
+      "Der Kopf einer Distel, voller Stacheln. Die Gegner sind 20 % zäher, aber du bekommst 30 % mehr Pollen.",
     tooth:
       "Der Zahn eines Hirschkäfers, gemacht für Kämpfe. Du triffst Bosse 15 % stärker und alle anderen Gegner 10 % schwächer.",
     "talisman-place":

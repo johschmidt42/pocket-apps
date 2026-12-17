@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { CARPENTER, type AntGroup } from "../content/enemies.ts";
 import { spitStep } from "./ants.ts";
 import { blockStarts, enterBlock, motionTick, placeOf } from "./formations.ts";
@@ -15,6 +14,7 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
 import type { Carpenter, Enemy, GameState } from "./state.ts";
 import type { SimEvent } from "./events.ts";
+import { aimPointOf } from "./target.ts";
 
 // The carpenter ant ("Rossameise"), a variant of the flying ant. It flies in a block and spits as the flying ants do:
 // the block, the way in from the corners, the sway and the spit are the ones of `ants.ts`. Its own part is the dive: a
@@ -61,7 +61,7 @@ function mayDive(state: GameState): boolean {
 /** A carpenter ant in its place opens its jaws and starts its dive. */
 function rage(state: GameState, carpenter: Carpenter): void {
   setState(carpenter, "rage");
-  aimAt(carpenter, aimOf(state, carpenter));
+  aimAt(carpenter, aimPointOf(state, carpenter));
 }
 
 /** A hit wakes a carpenter ant in its place, also in its spit: it dives at Seven. A dead one does not. */
@@ -107,7 +107,7 @@ export function moveCarpenter(
       // It holds its place and turns to Seven. At the end, its direction is fixed.
       carpenter.x = place.x;
       carpenter.y = place.y;
-      aimAt(carpenter, aimOf(state, carpenter));
+      aimAt(carpenter, aimPointOf(state, carpenter));
       if (carpenter.stateTicks < ticksOf(CARPENTER.rageSeconds)) return;
       // After the end of the game, it does not dive.
       if (state.over === null) {

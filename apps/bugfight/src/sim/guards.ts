@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { GUARD, type GuardGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -12,6 +11,7 @@ import {
 } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Enemy, GameState, Guard } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The guard ant ("Wächterameise"): a flying ant in armor. It floats in a loose row, as the rose chafer does. Its own
 // attack is the armored ball: it curls up, glints, and bounces through the field as a pinball, off the edges. See
@@ -83,7 +83,7 @@ function mayRoll(state: GameState): boolean {
 
 /** It starts to roll: at Seven. On Seven itself, it rolls straight down. */
 function startRoll(state: GameState, guard: Guard): void {
-  const target = aimOf(state, guard);
+  const target = aimPointOf(state, guard);
   const dx = target.x - guard.x;
   const dy = target.y - guard.y;
   const distance = Math.hypot(dx, dy);

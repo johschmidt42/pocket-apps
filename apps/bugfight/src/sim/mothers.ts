@@ -1,8 +1,8 @@
-import { aimOf } from "./bark-doll.ts";
 import { EGGSAC, MOTHER, SPIDERLING, type MotherGroup } from "../content/enemies.ts";
 import { ABOVE_FIELD, rowX, setState, ticksOf } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { Eggsac, Enemy, GameState, Mother, Spiderling } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 import { ANCHOR_TOP } from "./webs.ts";
 
 /**
@@ -157,7 +157,7 @@ export function moveSpiderling(state: GameState, spiderling: Spiderling): void {
   if (spiderling.state === "spreading" && spiderling.stateTicks >= SPREAD_TICKS) {
     setState(spiderling, "crawling");
   }
-  const target = aimOf(state, spiderling);
+  const target = aimPointOf(state, spiderling);
   const dx = target.x - spiderling.x;
   const dy = target.y - spiderling.y;
   const length = Math.max(Math.hypot(dx, dy), 1);

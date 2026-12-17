@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { COCKROACH, type CockroachEntry, type CockroachGroup } from "../content/crawlers.ts";
 import { clamp } from "./curves.ts";
 import {
@@ -19,6 +18,7 @@ import { lootersLeft, openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
 import { moveCourtRoach } from "./roachking-court.ts";
 import type { Cockroach, Enemy, GameState } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The cockroach ("Küchenschabe", chapter 5): short fast runs in the dark, a rush at Seven, panic in the light, and a body
 // that runs on without its head. See `COCKROACH` in `content/crawlers.ts`.
@@ -207,7 +207,7 @@ function comeIn(state: GameState, roach: Cockroach, events: SimEvent[]): void {
   roach.y = best.y;
   roach.prevX = best.x;
   roach.prevY = best.y;
-  aimAt(roach, aimOf(state, roach));
+  aimAt(roach, aimPointOf(state, roach));
   setState(roach, "squeezing");
   events.push({ type: "cockroach-squeeze", x: roach.x, y: roach.y });
 }
@@ -259,7 +259,7 @@ export function moveCockroach(
     case "shivering":
       if (panics(state, roach, events)) return;
       if (roach.stateTicks < roach.lastTicks - ticksOf(ATTACK.lockSeconds))
-        aimAt(roach, aimOf(state, roach));
+        aimAt(roach, aimPointOf(state, roach));
       if (roach.stateTicks < roach.lastTicks) return;
       setState(roach, "rushing");
       events.push({ type: "cockroach-rush", x: roach.x, y: roach.y });

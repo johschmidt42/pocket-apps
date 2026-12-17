@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { HORNET, type HornetGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -11,6 +10,7 @@ import {
 } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { Enemy, GameState, Hornet } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 import { face, fly, loopHome, passEnds, steer } from "./wasps.ts";
 
 // The hornet ("Hornisse"), a variant of the wasp. It flies as a wasp does: the steering, the turn, the flight and the
@@ -58,7 +58,7 @@ export function isHornetHunting(enemy: Enemy): enemy is Hornet {
 /** Moves one hornet for one tick. */
 export function moveHornet(state: GameState, hornet: Hornet, group: HornetGroup): void {
   // It hunts the bark doll while it stands.
-  const player = aimOf(state, hornet);
+  const player = aimPointOf(state, hornet);
   switch (hornet.state) {
     case "waiting":
       if (hornet.stateTicks < hornet.delayTicks) return;

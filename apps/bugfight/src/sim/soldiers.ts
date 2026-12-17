@@ -1,9 +1,9 @@
-import { aimOf } from "./bark-doll.ts";
 import { SOLDIER, type SoldierGroup } from "../content/enemies.ts";
 import { ABOVE_FIELD, OUT_OF_FIELD, setState, ticksOf, type Heading } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Enemy, GameState, Soldier } from "./state.ts";
 import type { SimEvent } from "./events.ts";
+import { aimPointOf } from "./target.ts";
 
 /**
  * The soldiers of the queen of the ants: they fly out of her when she commands them, dive at Seven, and come back from
@@ -91,7 +91,7 @@ export function moveSoldier(state: GameState, soldier: Soldier, events: SimEvent
       return;
     case "aiming": {
       // It aims at Seven all the time. Its last aim is the line of its dive.
-      const target = aimOf(state, soldier);
+      const target = aimPointOf(state, soldier);
       const dx = target.x - soldier.x;
       const dy = target.y - soldier.y;
       const distance = Math.hypot(dx, dy);

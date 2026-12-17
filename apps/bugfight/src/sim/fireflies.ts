@@ -1,9 +1,9 @@
-import { aimOf } from "./bark-doll.ts";
 import { FIREFLY, GLOWWORM, type FireflyGroup } from "../content/enemies.ts";
 import { ABOVE_FIELD, rowX, setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Enemy, Firefly, GameState } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 /**
  * The fireflies. Each one has its own rhythm: the rhythm of the swarm plus its `offset`. The offsets get smaller in
@@ -194,7 +194,7 @@ export function lightOf(firefly: Firefly): number {
 
 /** The firefly spits one slow drop at Seven. */
 function spit(state: GameState, firefly: Firefly): void {
-  const target = aimOf(state, firefly);
+  const target = aimPointOf(state, firefly);
   const dx = target.x - firefly.x;
   const dy = target.y - firefly.y;
   const length = Math.max(Math.hypot(dx, dy), 1);

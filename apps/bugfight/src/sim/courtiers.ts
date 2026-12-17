@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { COURTIER, PUPA } from "../content/flylord.ts";
 import { smooth } from "./curves.ts";
 import {
@@ -12,6 +11,7 @@ import {
 } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Courtier, GameState } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The courtiers of the Lord of the Flies (`flylord.ts`): small flies in a collar of cake paper. They fly around him while
 // he eats, and catch shots. Then one after the other blinks and darts at Seven. Two of them also come out of each of his
@@ -66,7 +66,7 @@ export function hatchFlies(state: GameState, at: Point): void {
 
 /** It blinks for a moment, its head to Seven: then it darts. */
 function startBlink(state: GameState, courtier: Courtier): void {
-  aimAt(courtier, aimOf(state, courtier));
+  aimAt(courtier, aimPointOf(state, courtier));
   setState(courtier, "blinking");
 }
 

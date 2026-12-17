@@ -65,7 +65,7 @@ describe("the overview of all upgrades", () => {
     expect(card("Amber")).toHaveTextContent("You have it");
     // A talisman of a later chapter tells from when on the workshops sell it.
     expect(card("Amber")).not.toHaveTextContent("From chapter");
-    expect(card("Stag beetle tooth")).toHaveTextContent("From chapter 7 on");
+    expect(card("Stag beetle tooth")).toHaveTextContent("From chapter 6 on");
     expect(cards.at(-1)).toHaveTextContent("From Chapter 3 · The Picnic on, for 250 pollen.");
     await user.click(screen.getByRole("button", { name: /Back/ }));
     expect(onBack).toHaveBeenCalledOnce();

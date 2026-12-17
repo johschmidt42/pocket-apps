@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { STINKBUG, type StinkbugGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -13,6 +12,7 @@ import {
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import type { Enemy, GameState, Stinkbug } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 /**
  * The stink bugs. They cruise slowly over the field and lob stink bombs at Seven. The flight of the bombs, the
@@ -138,7 +138,7 @@ export function moveStinkbug(
       return;
     case "charging":
       // It holds still and follows Seven with its head.
-      aimAt(stinkbug, aimOf(state, stinkbug));
+      aimAt(stinkbug, aimPointOf(state, stinkbug));
       if (stinkbug.stateTicks < ticksOf(STINKBUG.chargeSeconds)) return;
       // After the end of a game, it drops no bomb.
       if (state.over === null) lob(state, stinkbug, events);

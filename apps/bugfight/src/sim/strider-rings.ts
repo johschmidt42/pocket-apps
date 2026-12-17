@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { distanceOf } from "./geometry.ts";
 import { STRIDER } from "../content/swimmers.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
@@ -6,6 +5,7 @@ import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { isWrapped } from "./cocoons.ts";
 import { PLAYER_HIT_RADIUS, type GameState, type Spout, type StriderRing } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The rings of the water striders (`striders.ts`). A ring does no harm. Where two rings cross, the water shoots up in
 // spouts. The time of each knock is such that the crossings pass through the place where Seven was. The ring of the last
@@ -144,7 +144,7 @@ function isOver(ring: StriderRing): boolean {
 /** The large spout throws drops to all sides. One of them flies at Seven: he must fly into a gap between two of them. */
 function splash(state: GameState, { x, y }: Point): void {
   const { drops, dropSpeed, dropRadius, radius, large } = STRIDER.spout;
-  const target = aimOf(state, null);
+  const target = aimPointOf(state, null);
   const toSeven = Math.atan2(target.y - y, target.x - x);
   for (let index = 0; index < drops; index++) {
     const angle = toSeven + (index / drops) * 2 * Math.PI;

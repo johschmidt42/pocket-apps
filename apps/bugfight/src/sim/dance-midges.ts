@@ -3,6 +3,7 @@ import { clamp, smooth } from "./curves.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import type { GameState, DanceMidge } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The dancing midges of the water pearl (`pearl.ts`). The real animal: in the evening, the males of the non-biting midges
 // ("Zuckmücken") dance in a column over the water, up and down, and wait for a female. Here the column stands in the way of
@@ -66,9 +67,9 @@ export function moveDanceMidge(state: GameState, midge: DanceMidge): void {
       return;
     }
     case "sinking": {
-      // Slow at first, in a zigzag, and a little to the side of Seven.
+      // Slow at first, in a zigzag, and a little to the side of Seven (or of the bark doll).
       const pace = smooth(seconds / 0.8);
-      const toSeven = clamp((state.player.x - midge.x) * 1.1, -150, 150);
+      const toSeven = clamp((aimPointOf(state, midge).x - midge.x) * 1.1, -150, 150);
       midge.x += (toSeven + Math.cos(seconds * 7) * 170) * pace * TICK_SECONDS;
       midge.y -= sink * pace * TICK_SECONDS;
     }

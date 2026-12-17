@@ -56,6 +56,17 @@ export function isBossKind(kind: Enemy["kind"]): boolean {
 }
 
 /**
+ * The parts of a boss that give their damage to the boss: the feet of the harvestman, the head of the Cockroach King,
+ * the barrel of the Deathwatch and the house of the Master Builder.
+ */
+const BOSS_PARTS = ["harvestmanfoot", "roachkinghead", "deathwatchpart", "caddispart"] as const;
+
+/** True if a hit on an enemy of this kind hurts a boss: the boss itself, or one of its parts (`BOSS_PARTS`). */
+export function hurtsBoss(kind: Enemy["kind"]): boolean {
+  return isBossKind(kind) || isOneOf(BOSS_PARTS, kind);
+}
+
+/**
  * True if the coatings of the stones do not work on it, as on a boss: it does not burn and does not stick. Also the house of
  * the Master Builder and the barrel of the Deathwatch: the flames hid the holes. And the plants of the water pearl: they are wet, and flames on all of them
  * would hide what is in them. And the doubles of the giant mosquito: the real one does not burn, so the flames would

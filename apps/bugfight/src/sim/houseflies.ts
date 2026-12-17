@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { distanceToLine } from "./geometry.ts";
 import { HOUSEFLY, type HouseflyGroup } from "../content/flies.ts";
 import { aimAt, RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
@@ -6,6 +5,7 @@ import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
 import type { Enemy, GameState, Housefly } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The house fly ("Stubenfliege"). It dashes through the upper part of the field with sharp turns, lands and rubs its
 // front legs. A stone that comes near makes it jump aside (`jumpAside()`). After a jump, it hangs without breath and
@@ -227,7 +227,7 @@ export function moveHousefly(
       return;
     case "warning":
       if (fly.stateTicks < ticksOf(HOUSEFLY.warnSeconds * TRACK_PART))
-        aimAt(fly, aimOf(state, fly));
+        aimAt(fly, aimPointOf(state, fly));
       if (fly.stateTicks >= ticksOf(HOUSEFLY.warnSeconds)) startCharge(state, fly);
       return;
     case "charging":

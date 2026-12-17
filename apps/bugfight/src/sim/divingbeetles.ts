@@ -4,6 +4,7 @@ import { ABOVE_FIELD, aimAt, RETRY_SECONDS, rowX, setState, ticksOf } from "./en
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Attacks, Divingbeetle, Enemy, GameState } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The diving beetle ("Gelbrandkäfer", chapter 4). It hunts as a shade under Seven, and it must breathe. Under the water, no
 // shot reaches it. In turns, one swims under Seven, and its bubbles rise (the warning). Then it shoots up out of the water
@@ -202,7 +203,8 @@ export function moveDivingbeetle(
       diveTo(beetle, 0.62, 1.6);
       const left = ticksOf(DIVING_BEETLE.bubbleSeconds) - beetle.stateTicks;
       if (left > ticksOf(DIVING_BEETLE.lockSeconds)) {
-        swimTo(beetle, inX(state.player.x), inY(state.player.y), DIVING_BEETLE.bubbleSpeed, 14);
+        const prey = aimPointOf(state, beetle);
+        swimTo(beetle, inX(prey.x), inY(prey.y), DIVING_BEETLE.bubbleSpeed, 14);
       }
       if (left <= 0) leap(state, beetle, events);
       return;

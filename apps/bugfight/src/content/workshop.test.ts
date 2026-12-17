@@ -81,15 +81,15 @@ describe("the talismans of a workshop", () => {
 
   it("are a random hand of the ones that Seven does not own, and each one comes only once", () => {
     const owner = progressWith({ talismans: { owned: ["pouch", "horn"], worn: [], places: 2 } });
-    // In chapter 7, all talismans can come.
-    expect(dealTalismans(owner, 2, always(0), 7)).toEqual(["acorn", "amber"]);
-    expect(dealTalismans(owner, 2, always(0.99), 7)).toEqual(["tooth", "thistle"]);
+    // In chapter 6, all talismans can come.
+    expect(dealTalismans(owner, 2, always(0), 6)).toEqual(["acorn", "amber"]);
+    expect(dealTalismans(owner, 2, always(0.99), 6)).toEqual(["tooth", "thistle"]);
     expect(dealTalismans(owner, 0, always(0), 8)).toEqual([]);
     const collector = progressWith({
       talismans: { owned: TALISMANS.filter((one) => one !== "wing"), worn: [], places: 2 },
     });
     // He owns nearly all of them: there is only one left.
-    expect(dealTalismans(collector, 2, always(0.5), 7)).toEqual(["wing"]);
+    expect(dealTalismans(collector, 2, always(0.5), 6)).toEqual(["wing"]);
   });
 
   it("come only from their chapter on: the cheap ones first, the dear ones later", () => {
@@ -101,9 +101,9 @@ describe("the talismans of a workshop", () => {
     // From chapter 3 on: the ones for 200 too. Chapters 4 and 5 add nothing.
     expect(deck(3)).toEqual(TALISMANS.filter((one) => TALISMAN_PRICES[one] <= 200));
     expect(deck(5)).toEqual(deck(3));
-    // From chapter 6 on: the river pearl and the thistle head for 250. The tooth of the stag beetle comes later.
-    expect(deck(6)).toEqual(TALISMANS.filter((one) => TALISMAN_PRICES[one] <= 250));
-    expect(deck(7)).toEqual([...TALISMANS]);
+    // From chapter 6 on: the ones for 250 or more (the river pearl, the thistle head, the tooth of the stag beetle).
+    expect(deck(6)).toEqual([...TALISMANS]);
+    expect(deck(7)).toEqual(deck(6));
   });
 
   it("stay the ones that the game dealt", () => {

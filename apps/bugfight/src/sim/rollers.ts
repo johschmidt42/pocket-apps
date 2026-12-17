@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import {
   beetleCount,
   ROLLER,
@@ -18,6 +17,7 @@ import { dropPollen } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import { NO_TURN, rolled } from "./roll-turn.ts";
 import { PLAYER_HIT_RADIUS, type GameState, type RollBall, type Roller } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The ball rollers ("Die Pillenwälzer"): a hazard level of the forest floor. Beetles roll balls of earth and leaves down to
 // Seven. No weapon breaks a ball: each hit pushes it away from the point of the hit (`pushBall()`). A ball that rolls back
@@ -523,7 +523,7 @@ function lookForBall(state: GameState, beetle: Roller): void {
   beetle.seat = 0;
   beetle.ball = free.ball.id;
   // It rolls the ball to Seven now, from where it lies.
-  aimAt(free.ball, aimOf(state, free.ball));
+  aimAt(free.ball, aimPointOf(state, free.ball));
   free.ball.to = null;
   setTo(beetle, "pushing");
 }

@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { BEETLE, type BeetleGroup } from "../content/enemies.ts";
 import { DANDELION } from "../content/weapons.ts";
 import {
@@ -15,6 +14,7 @@ import type { HitBy } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { Beetle, Enemy, GameState } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 /** Adds the rhinoceros beetles of a wave to the list. They wait over the field and come one after the other. */
 export function addBeetles(group: BeetleGroup, enemies: Enemy[]): void {
@@ -137,7 +137,7 @@ export function moveBeetle(state: GameState, beetle: Beetle, group: BeetleGroup)
       // It floats at its place and keeps its horn on Seven.
       beetle.x = place.x;
       beetle.y = place.y;
-      aimAt(beetle, aimOf(state, beetle));
+      aimAt(beetle, aimPointOf(state, beetle));
       return;
     case "warning": {
       // It holds still, lowers its horn and blinks. Its target is fixed. An angry beetle blinks only shortly.
@@ -169,7 +169,7 @@ export function moveBeetle(state: GameState, beetle: Beetle, group: BeetleGroup)
     }
     case "climbing":
       // It flies back up, with its horn still on Seven.
-      aimAt(beetle, aimOf(state, beetle));
+      aimAt(beetle, aimPointOf(state, beetle));
       if (moveTo(beetle, place, speedOf(beetle, BEETLE.climbSpeed))) setState(beetle, "hovering");
       return;
   }
@@ -188,11 +188,12 @@ export function startBeetleAttacks(state: GameState, free: Beetle[], group: Beet
   if (ready === undefined) return;
   setState(ready, "warning");
   if (hasPlates(ready)) {
-    // One heavy ram, all the way to the place of Seven.
+    // One heavy ram, all the way to the place of Seven (or of the bark doll).
+    const target = aimPointOf(state, ready);
     ready.thrusts = 1;
-    ready.targetX = state.player.x;
-    ready.targetY = state.player.y;
-    aimAt(ready, aimOf(state, ready));
+    ready.targetX = target.x;
+    ready.targetY = target.y;
+    aimAt(ready, target);
   } else {
     // In rage: a burst of short, fast thrusts.
     ready.thrusts = BEETLE.angryThrusts;
@@ -200,13 +201,11 @@ export function startBeetleAttacks(state: GameState, free: Beetle[], group: Beet
   }
 }
 
-/** Aims a short thrust of an angry beetle at Seven: at most `thrustReach` far, in his direction. */
+/** Aims a short thrust of an angry beetle at Seven (or the bark doll): at most `thrustReach` far, in its direction. */
 function aimThrust(state: GameState, beetle: Beetle): void {
-  aimAt(beetle, aimOf(state, beetle));
-  const reach = Math.min(
-    Math.hypot(state.player.x - beetle.x, state.player.y - beetle.y),
-    BEETLE.thrustReach,
-  );
+  const target = aimPointOf(state, beetle);
+  aimAt(beetle, target);
+  const reach = Math.min(Math.hypot(target.x - beetle.x, target.y - beetle.y), BEETLE.thrustReach);
   beetle.targetX = beetle.x + beetle.aimX * reach;
   beetle.targetY = beetle.y + beetle.aimY * reach;
 }

@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { HOVERFLY, type AntGroup } from "../content/enemies.ts";
 import { clamp, smooth, smoother } from "./curves.ts";
 import { aimAt, RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
@@ -7,6 +6,7 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import { blockStarts, enterBlock, motionTick, placeOf } from "./formations.ts";
 import { mayAttack } from "./motions.ts";
 import type { Enemy, GameState, Hoverfly } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The hover fly ("Schwebfliege", chapter 3): harmless, but dressed as a wasp. No insect hovers better: it stands still
 // in the air, then it darts so fast that the eye loses it. A male shadows his rival and copies each of his moves.
@@ -125,7 +125,7 @@ export function moveHoverfly(
       fly.x = place.x;
       fly.y = place.y;
       // Each one looks at Seven: a hover fly turns on the spot.
-      aimAt(fly, aimOf(state, fly));
+      aimAt(fly, aimPointOf(state, fly));
       return;
     case "darting": {
       const part = fly.stateTicks / ticksOf(HOVERFLY.dartSeconds);

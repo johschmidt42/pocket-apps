@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { KAMIKAZE, type AntGroup } from "../content/enemies.ts";
 import { RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -6,6 +5,7 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import { blockStarts, enterBlock, motionTick, placeOf } from "./formations.ts";
 import { mayAttack } from "./motions.ts";
 import type { Enemy, GameState, Kamikaze } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The kamikaze ant ("Kamikaze-Ameise", the user's choice, 2026-12-07; the real animal is an exploding ant of the
 // genus Colobopsis): a small block. In turns, the kamikaze ant nearest over Seven swells and blinks (the warning), then
@@ -45,7 +45,7 @@ export function isAttacking(ant: Kamikaze): boolean {
 
 /** It starts its dive: at Seven. */
 function startDive(state: GameState, ant: Kamikaze): void {
-  const target = aimOf(state, ant);
+  const target = aimPointOf(state, ant);
   const dx = target.x - ant.x;
   const dy = target.y - ant.y;
   const distance = Math.max(Math.hypot(dx, dy), 1);
@@ -58,7 +58,7 @@ function startDive(state: GameState, ant: Kamikaze): void {
 function dive(state: GameState, ant: Kamikaze): void {
   const heading = Math.atan2(ant.speedY, ant.speedX);
   // It dives at the bark doll while it stands, and bursts there.
-  const target = aimOf(state, ant);
+  const target = aimPointOf(state, ant);
   const wanted = Math.atan2(target.y - ant.y, target.x - ant.x);
   const turn = Math.atan2(Math.sin(wanted - heading), Math.cos(wanted - heading));
   const most = KAMIKAZE.turnPerSecond * TICK_SECONDS;

@@ -1,8 +1,8 @@
-import { aimOf } from "./bark-doll.ts";
 import { ANOPHELES, type MosquitoGroup } from "../content/enemies.ts";
 import { aimAt, setState, ticksOf } from "./enemy-helpers.ts";
 import { addSquads, diveOn, moveInSquad, startSquadAttacks } from "./mosquitoes.ts";
 import type { Anopheles, Attacks, Enemy, GameState } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 /**
  * The malaria mosquitoes, a variant of the mosquito. Their squads move with the code of the mosquitoes
@@ -26,7 +26,7 @@ export function moveAnopheles(state: GameState, mosquito: Anopheles, group: Mosq
       if (mosquito.stateTicks >= ticksOf(ANOPHELES.firstDiveSeconds)) {
         setState(mosquito, "kinking");
         // It turns to Seven once: the player sees the new line while it blinks.
-        aimAt(mosquito, aimOf(state, mosquito));
+        aimAt(mosquito, aimPointOf(state, mosquito));
       }
       return;
     }

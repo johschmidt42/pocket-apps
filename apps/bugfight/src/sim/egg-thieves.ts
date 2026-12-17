@@ -1,11 +1,11 @@
-import { aimOf } from "./bark-doll.ts";
 import { EGG_THIEVES, THIEF, type EggThiefGroup } from "../content/egg-thieves.ts";
 import { clamp } from "./curves.ts";
-import { ABOVE_FIELD, ticksOf } from "./enemy-helpers.ts";
+import { ABOVE_FIELD, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { dropPollen, sendPollen, isPollenFlying } from "./loot.ts";
 import type { Egg, GameState, Thief } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The egg thieves ("Die Eierdiebe"): a hazard level of the forest floor. Golden ground beetles run to the clutches of
 // ladybug eggs at the bottom, each takes one egg and carries it up. A shot thief loses its egg: Seven picks it up and
@@ -219,7 +219,7 @@ function wantedEgg(state: GameState, thief: Thief): Egg | undefined {
 }
 
 /** Turns the thief a little to the point and runs it on in the direction of its head. */
-function runTo(thief: Thief, x: number, y: number, speed: number): void {
+function runTo(thief: Thief, { x, y }: Point, speed: number): void {
   const now = Math.atan2(thief.aimY, thief.aimX);
   const wanted = Math.atan2(y - thief.y, x - thief.x);
   const turn = Math.atan2(Math.sin(wanted - now), Math.cos(wanted - now));
@@ -260,7 +260,7 @@ export function thiefWarning(thief: Thief): number {
 /** A thief squirts a drop of acid at Seven when he is in front of it. */
 function squirt(state: GameState, thief: Thief, events: SimEvent[]): void {
   const { warnSeconds, everySeconds, speed, radius, from, to, angle } = EGG_THIEVES.thief.spit;
-  const target = aimOf(state, thief);
+  const target = aimPointOf(state, thief);
   const dx = target.x - thief.x;
   const dy = target.y - thief.y;
   const far = Math.hypot(dx, dy);
@@ -308,7 +308,7 @@ export function moveThief(
         go(thief, "hunting");
         return;
       }
-      runTo(thief, egg.x + dartOf(thief, egg), egg.y, speed * rushOf(thief));
+      runTo(thief, { x: egg.x + dartOf(thief, egg), y: egg.y }, speed * rushOf(thief));
       squirt(state, thief, events);
       if (Math.hypot(egg.x - thief.x, egg.y - thief.y) < jaws) go(thief, "grabbing");
       return;
@@ -327,7 +327,7 @@ export function moveThief(
       return;
     }
     case "carrying": {
-      runTo(thief, thief.x, FIELD.height, carrySpeed);
+      runTo(thief, { x: thief.x, y: FIELD.height }, carrySpeed);
       const egg = eggOf(state, thief);
       if (egg === undefined) return;
       egg.x = thief.x + thief.aimX * jaws;
@@ -340,12 +340,12 @@ export function moveThief(
         go(thief, "running");
         return;
       }
-      runTo(thief, aimOf(state, thief).x, aimOf(state, thief).y, huntSpeed);
+      runTo(thief, aimPointOf(state, thief), huntSpeed);
       squirt(state, thief, events);
       if (thief.stateTicks > ticksOf(huntSeconds)) go(thief, "leaving");
       return;
     case "leaving":
-      runTo(thief, thief.x, FIELD.height, huntSpeed);
+      runTo(thief, { x: thief.x, y: FIELD.height }, huntSpeed);
       return;
   }
 }

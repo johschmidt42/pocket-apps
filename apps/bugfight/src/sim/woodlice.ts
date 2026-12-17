@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { WOODLOUSE, type WoodlouseEntry, type WoodlouseGroup } from "../content/crawlers.ts";
 import { clamp } from "./curves.ts";
 import {
@@ -14,6 +13,7 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
 import { NO_TURN, rolled } from "./roll-turn.ts";
 import type { Enemy, GameState, Woodlouse } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The woodlouse ("Assel", chapter 5): it marches in a line around the pools of light. A hit rolls it up and pushes it off, as
 // a ball of billiards. What two balls do to each other is in `woodlouse-balls.ts`: it needs `hurt()`. See `WOODLOUSE` in
@@ -458,7 +458,7 @@ export function moveWoodlouse(
 /** The warning: the ball shakes on the spot and turns to Seven. Then it rolls at him. */
 function windUp(state: GameState, louse: Woodlouse): void {
   const left = ticksOf(ATTACK.warnSeconds) - louse.stateTicks;
-  if (left > ticksOf(ATTACK.lockSeconds)) aimAt(louse, aimOf(state, louse));
+  if (left > ticksOf(ATTACK.lockSeconds)) aimAt(louse, aimPointOf(state, louse));
   // It spins on the spot, faster and faster.
   const spin = (1 - left / ticksOf(ATTACK.warnSeconds)) * ATTACK.speed * TICK_SECONDS;
   louse.turn = rolled(louse.turn, louse.aimX * spin, louse.aimY * spin, BALL.radius);
@@ -514,6 +514,6 @@ export function startWoodlouseAttacks(
     if (louse === undefined) continue;
     curlUp(louse, events);
     setState(louse, "winding");
-    aimAt(louse, aimOf(state, louse));
+    aimAt(louse, aimPointOf(state, louse));
   }
 }

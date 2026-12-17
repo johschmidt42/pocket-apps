@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { WATER_SCORPION, type WaterscorpionGroup } from "../content/ambush.ts";
 import { clamp } from "./curves.ts";
 import { drift, LEAF_OUTSIDE, moveDriftLeaves } from "./drift-leaves.ts";
@@ -6,6 +5,7 @@ import { aimAt, rowX, setState, ticksOf, type Circle } from "./enemy-helpers.ts"
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Attacks, Enemy, GameState, Waterscorpion } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The water scorpion ("Wasserskorpion", chapter 4): a bug that looks like a dead leaf. It drifts down the field between real
 // leaves (`drift-leaves.ts`). Its breathing tube, its front legs and a twitch when a stone passes near give it away. A hit
@@ -137,7 +137,7 @@ function swim(state: GameState, scorpion: Waterscorpion, events: SimEvent[]): vo
     if (speed > 120) events.push({ type: "water-ring", x: scorpion.x, y: scorpion.y, size: 0.55 });
   }
   glide(scorpion);
-  aimAt(scorpion, aimOf(state, scorpion));
+  aimAt(scorpion, aimPointOf(state, scorpion));
 }
 
 /** It glides on after a jerk, slower and slower. */
@@ -180,7 +180,7 @@ export function moveWaterscorpion(
     case "raising": {
       const left = ticksOf(WATER_SCORPION.raiseSeconds) - scorpion.stateTicks;
       glide(scorpion);
-      if (left > ticksOf(WATER_SCORPION.lockSeconds)) aimAt(scorpion, aimOf(state, scorpion));
+      if (left > ticksOf(WATER_SCORPION.lockSeconds)) aimAt(scorpion, aimPointOf(state, scorpion));
       if (left > 0) return;
       setState(scorpion, "striking");
       events.push({ type: "scorpion-strike", x: scorpion.x, y: scorpion.y });

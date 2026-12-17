@@ -28,7 +28,7 @@ import { isRushing, isShielded } from "./drops.ts";
 import { makeSafe } from "./airbell.ts";
 import { DROPS } from "../content/drops.ts";
 import { TALISMAN } from "../content/talismans.ts";
-import { isBoss } from "./boss.ts";
+import { hurtsBoss } from "./boss.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Player, type Seed } from "./state.ts";
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, jumpFire, splash, stickyFactor } from "./core-effects.ts";
@@ -61,10 +61,10 @@ export function touch(ax: number, ay: number, bx: number, by: number, distance: 
   return dx * dx + dy * dy < distance * distance;
 }
 
-/** The tooth of a stag beetle (a talisman): Seven hurts a boss more, and each other enemy less. 1 without it. */
+/** The tooth of a stag beetle (a talisman): Seven hurts a boss (also through its parts) more, and each other enemy less. 1 without it. */
 export function toothFactor(player: Player, enemy: Enemy): number {
   if (!player.talismans.includes("tooth")) return 1;
-  return isBoss(enemy) ? TALISMAN.tooth.boss : TALISMAN.tooth.others;
+  return hurtsBoss(enemy.kind) ? TALISMAN.tooth.boss : TALISMAN.tooth.others;
 }
 
 /**

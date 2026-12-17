@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { NEST, WASP, type WaspGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -12,6 +11,7 @@ import {
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Enemy, GameState, Nest, Wasp } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 /**
  * The wasps and their nests. A nest hangs from a twig at the top and lets a wasp out of its hole from time to time.
@@ -275,7 +275,7 @@ export function loopHome(
 /** Moves one wasp for one tick. */
 export function moveWasp(state: GameState, wasp: Wasp): void {
   // It hunts the bark doll while it stands.
-  const player = aimOf(state, wasp);
+  const player = aimPointOf(state, wasp);
   switch (wasp.state) {
     case "waiting":
       if (wasp.stateTicks < wasp.delayTicks) return;

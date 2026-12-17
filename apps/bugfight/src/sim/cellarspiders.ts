@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { CELLAR_SPIDER, type CellarSpiderGroup } from "../content/longlegs.ts";
 import { isWrapped } from "./cocoons.ts";
 import { clamp, smooth } from "./curves.ts";
@@ -9,6 +8,7 @@ import { lightAt } from "./lamps.ts";
 import { random } from "./random.ts";
 import { inField, LOOP_TICKS, moveLoops, moveRope } from "./silk-loops.ts";
 import type { Attacks, CellarSpider, Enemy, GameState, Side } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The cellar spider ("Zitterspinne", chapter 5). It hangs in a loose web on eight very long legs. A stone makes it whirl: the
 // next stones fly off to the sides. Then it is dizzy. It throws loops of silk from far, and two of them swing a thread as a
@@ -155,11 +155,11 @@ export function moveCellarSpider(
       if (spider.stateTicks >= spider.delayTicks) setState(spider, "lowering");
       return;
     case "lowering":
-      aimAt(spider, aimOf(state, spider));
+      aimAt(spider, aimPointOf(state, spider));
       if (spider.stateTicks >= ticksOf(CELLAR_SPIDER.lowerSeconds)) hang(state, spider);
       return;
     case "hanging":
-      aimAt(spider, aimOf(state, spider));
+      aimAt(spider, aimPointOf(state, spider));
       if (spider.stateTicks >= spider.lastTicks) stride(spider, nextPlace(state, spider, group));
       return;
     case "striding": {
@@ -183,7 +183,7 @@ export function moveCellarSpider(
       return;
     }
     case "winding":
-      aimAt(spider, aimOf(state, spider));
+      aimAt(spider, aimPointOf(state, spider));
       if (spider.stateTicks === ticksOf(lasso.windSeconds)) throwLoop(state, spider, events);
       // Then it holds the thread until the loop is back.
       if (spider.stateTicks < ticksOf(lasso.windSeconds) + LOOP_TICKS) return;
@@ -217,11 +217,11 @@ export function firstSilk(): Attacks["cellarspider"] {
   };
 }
 
-/** Where the next loop goes: the first one of a throw to Seven, the second one beside him, where he flies to. */
+/** Where the next loop goes: the first one of a throw to Seven (or the bark doll), the second one beside him, where he flies to. */
 function targetOf(state: GameState, second: boolean): Point {
   const { player } = state;
   const { seven } = state.attacks.cellarspider;
-  if (!second) return inField(player);
+  if (!second) return inField(aimPointOf(state, null));
   const pace = Math.hypot(seven.paceX, seven.paceY);
   // He stands still: it lies to the side with more room.
   const way =

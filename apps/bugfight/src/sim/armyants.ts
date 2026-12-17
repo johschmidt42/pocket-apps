@@ -4,6 +4,7 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import { alongPath, pathLength, samplePath, type SampledPath } from "./paths.ts";
 import { random } from "./random.ts";
 import type { ArmyAnt, Enemy, GameState } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The army ant ("Wanderameise", the user's choice, 2026-12-07): it takes no place in a formation. Its group is some
 // columns; each column is a long chain of ants that flies down through the field on a wave line, leaves the field at
@@ -157,7 +158,7 @@ function lapFor(state: GameState, ant: ArmyAnt, lap: number): Lap {
   const reach = laneReach(path);
   if (random(state) >= ARMYANT.aimChance)
     return { path, side, lane: (random(state) * 2 - 1) * reach };
-  const near = state.player.x + (random(state) * 2 - 1) * ARMYANT.aimSpread;
+  const near = aimPointOf(state, ant).x + (random(state) * 2 - 1) * ARMYANT.aimSpread;
   return { path, side, lane: Math.min(Math.max(near, -reach), reach) };
 }
 

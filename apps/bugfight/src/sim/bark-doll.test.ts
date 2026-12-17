@@ -2,13 +2,13 @@ import { describe, expect, test } from "vitest";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import { BARK_DOLL, SPECIAL } from "../content/weapons.ts";
 import { BOSS_WAVES, FIRST_ANTS, WAVES } from "../content/waves.ts";
-import { aimOf } from "./bark-doll.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { startKamikazeAttacks } from "./kamikazes.ts";
 import { createState, type GameState, type Kamikaze } from "./state.ts";
 import { step } from "./step.ts";
+import { aimPointOf } from "./target.ts";
 import { runUntil } from "./testing.ts";
 
 const SPECIAL_INPUT: Input = { ...NO_INPUT, special: true };
@@ -60,12 +60,17 @@ describe("the bark doll", () => {
     expect(state.doll!.standTicks).toBeGreaterThan(BARK_DOLL.standSeconds * TICKS_PER_SECOND);
   });
 
-  test("catches the enemy shots that touch it, but not the honey of a hazard", () => {
+  test("catches the enemy shots that touch it, also a splinter of a cuckoo wasp, but not the honey of a hazard", () => {
     const state = withDoll();
     throwDoll(state);
     const { x, y } = state.doll!;
     const drop = { x, y, prevX: x, prevY: y, speedX: 0, speedY: 0, radius: 8 };
-    state.drops = [drop, { ...drop, look: "honey" }, { ...drop, x: x + 300, prevX: x + 300 }];
+    state.drops = [
+      drop,
+      { ...drop, look: "shard" },
+      { ...drop, look: "honey" },
+      { ...drop, x: x + 300, prevX: x + 300 },
+    ];
     step(state, NO_INPUT);
     expect(state.drops.map(({ look }) => look)).toEqual(["honey", undefined]);
     expect(state.drops[1]!.x).toBeCloseTo(x + 300, -1);
@@ -74,13 +79,13 @@ describe("the bark doll", () => {
   test("is the aim of the enemies while it stands, but not of a boss", () => {
     const state = withDoll();
     const ant = state.enemies[0]!;
-    expect(aimOf(state, ant)).toBe(state.player);
+    expect(aimPointOf(state, ant)).toBe(state.player);
     throwDoll(state);
-    expect(aimOf(state, ant)).toBe(state.doll);
-    expect(aimOf(state, null)).toBe(state.doll);
+    expect(aimPointOf(state, ant)).toBe(state.doll);
+    expect(aimPointOf(state, null)).toBe(state.doll);
     const boss = createState(1, BOSS_WAVES.seedcracker);
     boss.doll = { x: 0, y: 0, age: 0, standTicks: 100, size: 1 };
-    expect(aimOf(boss, boss.enemies[0]!)).toBe(boss.player);
+    expect(aimPointOf(boss, boss.enemies[0]!)).toBe(boss.player);
   });
 
   test("draws the dive of a kamikaze ant: it flies at the doll, not at Seven", () => {

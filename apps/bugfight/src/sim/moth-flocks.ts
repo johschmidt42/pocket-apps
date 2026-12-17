@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { LAMPS } from "../content/lamps.ts";
 import { MEAL_MOTH, type MealmothGroup } from "../content/lightfolk.ts";
 import { clamp } from "./curves.ts";
@@ -8,6 +7,7 @@ import { TICK_SECONDS } from "./field.ts";
 import { ageDust } from "./moth-dust.ts";
 import { random } from "./random.ts";
 import type { GameState, Lamp, Mealmoth, MothFlock } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The flocks of the meal moths ("Dörrobstmotte", chapter 5): which lamp a flock circles, which light draws a moth, and the
 // attacks. `mealmoths.ts` moves each moth. See `MEAL_MOTH` in `content/lightfolk.ts`.
@@ -140,7 +140,7 @@ function lure(state: GameState, moths: Mealmoth[], events: SimEvent[]): void {
 
 /** The flock lines up: the place where its line starts, and its way through the place of Seven. */
 function startLine(state: GameState, flock: MothFlock, moths: Mealmoth[]): void {
-  const target = aimOf(state, null);
+  const target = aimPointOf(state, null);
   const dx = target.x - flock.x;
   const dy = target.y - flock.y;
   const far = Math.max(Math.hypot(dx, dy), 1);

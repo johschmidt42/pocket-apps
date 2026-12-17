@@ -4,6 +4,8 @@ import { easeOut, phase } from "./cleared-motion.ts";
 
 /** The bonuses of a won level, in the order in which they come. */
 export const BONUS_KINDS = ["noDamage", "allPollen", "pouch", "thistle"] as const;
+/** The bonuses that only a talisman brings: without it, the show has no empty place for them. */
+export const TALISMAN_BONUSES: readonly BonusKind[] = ["pouch", "thistle"];
 export type BonusKind = (typeof BONUS_KINDS)[number];
 
 /** A bonus in the show. `start` is the second in which its scene starts. Null: Seven did not get it in this level. */
@@ -57,7 +59,7 @@ const PERFECT_SOUND: SoundName = "clearedPerfect";
 
 /**
  * The show for the result of a level. `boss`: a boss fight has no bonus for all pollen, so the show has no empty place
- * for it. The pouch and the thistle head have no empty place either: only the talisman brings each.
+ * for it. The bonuses of the talismans (`TALISMAN_BONUSES`) have no empty place either.
  */
 export function showOf(result: LevelResult, boss: boolean): Show {
   const open: BonusKind[] = ["noDamage", ...(boss ? [] : ["allPollen" as const])];

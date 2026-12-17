@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { bodyOf, BOMBARDIER, type BombardierGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -13,6 +12,7 @@ import {
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { Bombardier, Enemy, GameState, Mortar } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 /**
  * A beetle that floats in a row and shoots from the tip of its back part: the bombardier beetle, or its variant, the
@@ -142,7 +142,7 @@ export function moveRowBeetle(
       // It floats on at its place and turns its back to Seven. It follows him until the bang.
       bombardier.x = place.x;
       bombardier.y = place.y;
-      aimAt(bombardier, aimOf(state, bombardier));
+      aimAt(bombardier, aimPointOf(state, bombardier));
       if (bombardier.stateTicks < ticksOf(BOMBARDIER.aimSeconds)) return;
       // After the end of a game, it does not shoot any more.
       if (state.over === null) shot();

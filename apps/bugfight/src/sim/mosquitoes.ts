@@ -1,4 +1,3 @@
-import { aimOf } from "./bark-doll.ts";
 import { bodyOf, MOSQUITO, type MosquitoGroup } from "../content/enemies.ts";
 import {
   ABOVE_FIELD,
@@ -12,6 +11,7 @@ import {
 } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import type { Anopheles, Attacks, Enemy, GameState, Mosquito } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 /**
  * A mosquito in a squad: the tiger mosquito or its variant, the malaria mosquito. Both fly in, float, aim and blink in
@@ -129,7 +129,7 @@ export function moveInSquad(
       mosquito.x = place.x;
       mosquito.y = place.y;
       // It turns its sting to Seven.
-      aimAt(mosquito, aimOf(state, mosquito));
+      aimAt(mosquito, aimPointOf(state, mosquito));
       if (mosquito.stateTicks >= ticksOf(MOSQUITO.aimSeconds)) setState(mosquito, "warning");
       return;
     case "warning":

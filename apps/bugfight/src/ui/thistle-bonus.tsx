@@ -7,6 +7,10 @@ const OUTLINE = "#1a0d10";
 /** The thin florets of the purple tuft: their tips, from left to right. */
 const FLORETS = [-5.4, -3.2, -1, 1.2, 3.4, 5.6] as const;
 
+/** The line of one floret: from the head to its tip, which goes out and up as the tuft opens (`open` from 0 to 1). */
+const floretPath = (tip: number, open: number) =>
+  `M ${String(tip * 0.4)} -10 L ${String(tip * (1 + open * 0.5))} ${String(-17 - open * 2.4 + Math.abs(tip) * 0.3)}`;
+
 /**
  * The bonus of the thistle head (a talisman): the thistle falls down, its spiny base squeezes, and at `BONUS_SCENE.act`
  * its purple tuft springs open and spits its grains out. `time` is the seconds since the start of the scene. Its middle
@@ -36,7 +40,7 @@ export function ThistleBonus({ time }: { time: number }) {
       {FLORETS.map((tip) => (
         <path
           key={tip}
-          d={`M ${String(tip * 0.4)} -10 L ${String(tip * (1 + open * 0.5))} ${String(-17 - open * 2.4 + Math.abs(tip) * 0.3)}`}
+          d={floretPath(tip, open)}
           stroke={OUTLINE}
           strokeWidth="2.4"
           strokeLinecap="round"
@@ -45,7 +49,7 @@ export function ThistleBonus({ time }: { time: number }) {
       {FLORETS.map((tip, index) => (
         <path
           key={`light-${String(tip)}`}
-          d={`M ${String(tip * 0.4)} -10 L ${String(tip * (1 + open * 0.5))} ${String(-17 - open * 2.4 + Math.abs(tip) * 0.3)}`}
+          d={floretPath(tip, open)}
           stroke={index % 2 === 0 ? "#a64ca6" : "#d68ad0"}
           strokeWidth="1.3"
           strokeLinecap="round"

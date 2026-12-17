@@ -95,7 +95,7 @@ export const TALISMAN_CHAPTERS: Record<Talisman, number> = {
   cherries: 3,
   pearl: 6,
   thistle: 6,
-  tooth: 7,
+  tooth: 6,
 };
 
 /**

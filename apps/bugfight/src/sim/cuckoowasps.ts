@@ -13,6 +13,7 @@ import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { NO_TURN, rolled } from "./roll-turn.ts";
 import type { CuckooWasp, Enemy, GameState } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 import { face, fly, steer } from "./wasps.ts";
 
 // The cuckoo wasp ("Goldwespe"): it flies fast curves and shoots fans of splinters. A hit rolls it up into a ball of
@@ -190,7 +191,6 @@ export function moveCuckooWasp(
   group: CuckooWaspGroup,
   events: SimEvent[],
 ): void {
-  const { player } = state;
   wasp.clinkTicks += 1;
   const turn = CUCKOO_WASP.turnSpeed * TICK_SECONDS;
   switch (wasp.state) {
@@ -217,7 +217,7 @@ export function moveCuckooWasp(
       fly(wasp, CUCKOO_WASP.flySpeed);
       return;
     case "aiming":
-      if (!isLocked(wasp)) face(wasp, player);
+      if (!isLocked(wasp)) face(wasp, aimPointOf(state, wasp));
       if (wasp.stateTicks < ticksOf(CUCKOO_WASP.aimSeconds)) return;
       if (state.over === null) shootFan(state, wasp, events);
       setState(wasp, "gliding");

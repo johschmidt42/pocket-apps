@@ -5,6 +5,7 @@ import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
 import type { GameState, Whirl, Whirligig } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The whirls of the whirligig beetles ("Taumelkäfer", chapter 4). All whirls wander on one wide figure of eight. In its
 // middle, they cross: two whirls that meet exchange members, a small one joins, a large one splits. A whirl that turns
@@ -206,7 +207,7 @@ function enter(whirl: Whirl, phase: Whirl["phase"]): void {
 
 /** The line of the skip of a beetle is fixed: from the sling point through the place of Seven, and a little farther. */
 function loose(state: GameState, whirl: Whirl, up: Whirligig[]): void {
-  const { player } = state;
+  const player = aimPointOf(state, null);
   const from = slingPoint(whirl, player);
   const near = (beetle: Whirligig) => Math.hypot(beetle.x - from.x, beetle.y - from.y);
   const [beetle] = up.toSorted((one, other) => near(one) - near(other));
@@ -247,7 +248,7 @@ function spray(state: GameState, whirl: Whirl, index: number): void {
 
 /** One tick of the throw of a whirl. `up`: its beetles on the water. */
 function sling(state: GameState, whirl: Whirl, up: Whirligig[], events: SimEvent[]): void {
-  const { attacks, player } = state;
+  const { attacks } = state;
   whirl.ticks += 1;
   if (whirl.phase === "roaming") return;
   // Frightened, they let go: no throw.
@@ -257,7 +258,7 @@ function sling(state: GameState, whirl: Whirl, up: Whirligig[], events: SimEvent
   }
   const at = { x: whirl.x, y: whirl.y };
   switch (whirl.phase) {
-    case "spinning":
+    case "spinning": {
       if (whirl.ticks < ticksOf(WHIRLIGIG.spinSeconds)) return;
       attacks.whirligig.throws += 1;
       if (attacks.whirligig.throws % 2 === 1) {
@@ -265,10 +266,12 @@ function sling(state: GameState, whirl: Whirl, up: Whirligig[], events: SimEvent
         enter(whirl, "locking");
         return;
       }
-      whirl.aim = Math.atan2(player.y - whirl.y, player.x - whirl.x);
+      const target = aimPointOf(state, null);
+      whirl.aim = Math.atan2(target.y - whirl.y, target.x - whirl.x);
       events.push({ type: "whirligig-throw", ...at });
       enter(whirl, "spraying");
       return;
+    }
     case "locking":
       // The beetle goes on by itself (`whirligigs.ts`).
       if (whirl.ticks >= ticksOf(WHIRLIGIG.skip.lockSeconds)) enter(whirl, "roaming");
