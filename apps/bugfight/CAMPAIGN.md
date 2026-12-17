@@ -370,7 +370,7 @@ Rules and numbers:
 - **Balance** (2026-12-14, the bot): with the fire power 4 to 5, two or three steps of the stones and a coating, it won 78 of 84 games of the levels with waves, in 85 to 172 seconds. It won all games with the bosses and the hazard levels. The Emperor Dragonfly takes about 95 seconds, the Master Builder about 65 and the giant mosquito about 170. The first draft had six diving beetles in a wave: the bot lost all games.
 - **The workshops** stand on a raft of sticks and bark (the stand "raft"). They sell the step 5 of the strength (the fire power 6, 500 pollen), the step 4 of the magazine (450), the touch-me-not (a new special weapon, 120) and the steps of four forks. Two new talismans came with this chapter: the river pearl and the diving bell. See "What a workshop sells" and "The things of the workshops of chapter 4" in DESIGN.md.
 - **The music:** three pieces for the levels, and one for each boss.
-- **The map:** chapter 3 turned over. The path goes along the top to the dragonfly in the left curve, back along the bottom to the Master Builder in the right curve, and then through the middle. The giant mosquito sits in the middle.
+- **The map:** on the painted map of chapter 4 (82.0): the pond, made from a layout sketch of Claude. Along the top from the raft at the misty shore past the reeds, the frog on its pad and the water lilies to the Emperor Dragonfly at its reed with the empty larval skin in the left curve, back along the bottom past the storm cattails to the wild brook and the Master Builder at the caddis case in the right curve, then through the middle past the lotus with the water pearl, the duckweed and the dead tree to the giant mosquito at the dark, still pool.
 
 ## Chapter 5 (built in 69.0, 2026-12-14)
 

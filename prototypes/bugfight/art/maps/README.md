@@ -12,8 +12,8 @@ The steps are from the map of chapter 2 (2026-12-17). For chapter 2, Gemini pain
 | Chapter 1 | Painted (`chapter1.webp`), from a collage, before this guide |
 | Chapter 2 | Painted (`chapter2.webp`), sketch `chapter2.py`              |
 | Chapter 3 | Painted (`chapter3.webp`), sketch `chapter3.py`              |
-| Chapter 4 | Open. This is the next map.                                  |
-| Chapter 5 | Open                                                         |
+| Chapter 4 | Painted (`chapter4.webp`), sketch `chapter4.py`              |
+| Chapter 5 | Open. This is the next map.                                  |
 
 Do the chapters in their order. When a map is painted, change this table.
 
@@ -72,7 +72,7 @@ A chapter file has three parts. Then it calls `main(LEVELS, sketch, ZONES)` from
 
 Do this:
 
-1. Copy the file of the last chapter: `cp prototypes/bugfight/art/maps/chapter3.py prototypes/bugfight/art/maps/chapter4.py`.
+1. Copy the file of the last chapter: `cp prototypes/bugfight/art/maps/chapter4.py prototypes/bugfight/art/maps/chapter5.py`.
 2. Write the levels of the new chapter into `LEVELS`.
 3. Change `sketch()`: draw each area as simple colored shapes with the main colors of its form. Draw the landmark large.
 4. Run the script, and turn the SVG files into PNG files:
@@ -88,7 +88,7 @@ Do this:
 
 ### 4. Write the prompt
 
-The user attaches two pictures in this order: first `plain.png`, then the map of the chapter before as the style reference. For chapter 4, this is `apps/bugfight/src/ui/maps/chapter3.webp`, or the JPEG of it that the user downloaded from Gemini.
+The user attaches two pictures in this order: first `plain.png`, then the map of the chapter before as the style reference. For chapter 5, this is `apps/bugfight/src/ui/maps/chapter4.webp`, or the JPEG of it that the user downloaded from Gemini.
 
 - Describe each place with words for its position: "bottom left", "at the right edge", "top right of the center". Do not use per cent values: a prompt with zones in % made Gemini paint a dungeon plan.
 - Name the main colors and one cool accent of the location. Use the colors from `../STYLE.md` and the forms of the levels.
@@ -168,5 +168,6 @@ Use a worktree, as for each change (see `CLAUDE.local.md`).
 | `kit.py`      | The shared parts: the shapes, the bands, the path, the labels and the grid check. |
 | `chapter2.py` | The sketch of chapter 2, the forest floor. Painted in version 79.0.               |
 | `chapter3.py` | The sketch of chapter 3, the picnic. Painted in version 81.0.                     |
+| `chapter4.py` | The sketch of chapter 4, the pond. Painted in version 82.0.                       |
 
 The scripts need Python 3 and `rsvg-convert`. The WebP step needs `cwebp`. Install both with Homebrew: `brew install librsvg webp`. The scripts make the same sketch at each run.
