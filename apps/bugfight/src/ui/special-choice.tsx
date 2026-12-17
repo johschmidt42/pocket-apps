@@ -25,6 +25,8 @@ export function SpecialChoice({
       names={texts.specialNames}
       icons={SPECIAL_ICONS}
       iconsOnly
+      // The choice is at the right side of the panel: the board ends at its right edge.
+      tips={{ texts: texts.itemTexts, place: { side: "below", align: "right" } }}
       columns={5}
       value={special}
       onChange={onChange}

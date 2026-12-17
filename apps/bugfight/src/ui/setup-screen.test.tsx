@@ -298,14 +298,32 @@ it("shows the name of the enemy under the mouse or under the keyboard at the end
   expect(shown()).toBe("");
 });
 
-it("shows the name of a step of a setting as a tooltip, and no name next to the label", () => {
-  renderSetup(TEXTS.en);
-  expect(screen.getByRole("radio", { name: "Few" })).toHaveAttribute("title", "Few");
-  expect(screen.getByRole("radio", { name: "Often" })).toHaveAttribute("title", "Often");
+it("shows what a step of a setting does on a board, and no name next to the label", async () => {
+  const { user } = renderSetup(TEXTS.en);
+  const often = screen.getByRole("radio", { name: "Often" });
+  // No tooltip of the browser: the text is the description of the item, and the board shows it.
+  expect(often).not.toHaveAttribute("title");
+  expect(often).toHaveAccessibleDescription(TEXTS.en.stepTexts.drops.high);
+  const board = (text: string) => screen.queryByText(text, { ignore: "[hidden], script, style" });
+  expect(board(TEXTS.en.stepTexts.drops.high)).toBeNull();
+  await user.hover(often);
+  expect(board(TEXTS.en.stepTexts.drops.high)).toBeInTheDocument();
+  await user.unhover(often);
+  expect(board(TEXTS.en.stepTexts.drops.high)).toBeNull();
+  // A click gives no board. The keyboard does.
+  const tough = screen.getByRole("radio", { name: "Tough" });
+  await user.click(tough);
+  await user.unhover(tough);
+  expect(board(TEXTS.en.stepTexts.toughness.high)).toBeNull();
+  await user.keyboard("{ArrowLeft}");
+  expect(board(TEXTS.en.stepTexts.toughness.normal)).toBeInTheDocument();
+  // The special weapons have a board too.
+  await user.hover(screen.getByRole("radio", { name: "Champagne Cork" }));
+  expect(board(TEXTS.en.itemTexts.cork)).toBeInTheDocument();
   // The row of the settings has no names next to its labels. Only the location and the special weapon (rows of icons)
   // show the name of their choice next to their label: `renderSetup` gives the scene "night".
   const names = screen.queryAllByText(/.+/, { selector: "p + span[aria-hidden='true']" });
-  expect(names.map((name) => name.textContent)).toEqual(["Night", "Silk Bomb"]);
+  expect(names.map((name) => name.textContent)).toEqual(["Night", "Champagne Cork"]);
   // The other choices keep no tooltip.
   expect(screen.getByRole("radio", { name: "Pond" })).not.toHaveAttribute("title");
 });

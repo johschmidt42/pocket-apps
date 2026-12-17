@@ -45,6 +45,11 @@ export function RoundSettings({
           icons={iconsOf(setting)}
           iconsOnly
           nameNextToLabel={false}
+          tips={{
+            texts: texts.stepTexts[setting],
+            // The row is at the bottom of the panel: the boards are over it. The two at the right end at its right edge.
+            place: { side: "above", align: index < 2 ? "left" : "right" },
+          }}
           columns={3}
           value={round.settings[setting]}
           onChange={(step) => {

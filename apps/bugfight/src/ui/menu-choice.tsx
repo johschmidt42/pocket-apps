@@ -1,8 +1,9 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
+import { ItemTip, type TipPlace } from "./item-tip.tsx";
 import { useUiSound } from "./ui-sound.ts";
 
 /**
@@ -33,6 +34,7 @@ export function MenuChoice<Choice extends string>({
   smallNames = false,
   iconsOnly = false,
   nameNextToLabel = true,
+  tips,
   columns,
   value,
   onChange,
@@ -74,6 +76,12 @@ export function MenuChoice<Choice extends string>({
    * Then each item shows its name as a tooltip under the mouse.
    */
   nameNextToLabel?: boolean;
+  /**
+   * Optional. What each item does: a board next to the row (`ItemTip`) shows it for the item under the mouse or under
+   * the keyboard, with its picture and its name. A screen reader reads it as the description of the item. With tips, an
+   * item shows no tooltip.
+   */
+  tips?: { texts: Record<Choice, string>; place: TipPlace };
   columns: keyof typeof COLUMNS;
   value: Choice;
   onChange: (value: Choice) => void;
@@ -83,8 +91,13 @@ export function MenuChoice<Choice extends string>({
   /** The item under the mouse, and the item with the focus of the keyboard: a name shows in the line of the label. */
   const [pointed, setPointed] = useState<Choice | null>(null);
   const [focused, setFocused] = useState<Choice | null>(null);
+  /** The item with the focus of the keyboard: a press of the mouse or a finger gives the focus too, but no tip. */
+  const [tipFocused, setTipFocused] = useState<Choice | null>(null);
+  const pressed = useRef(false);
+  const tipped = tips === undefined ? null : (pointed ?? tipFocused);
   return (
-    <div className="flex flex-col gap-[0.35cqw]">
+    // The board of a tip is over the label too, or under the row.
+    <div className="relative flex flex-col gap-[0.35cqw]">
       <div className="flex items-center gap-[0.8cqw]">
         <p id={labelId} className={cn(MENU_LABEL, "flex items-center gap-[0.5cqw]")}>
           {label}
@@ -97,93 +110,121 @@ export function MenuChoice<Choice extends string>({
           </span>
         )}
       </div>
-      <ToggleGroup
-        type="single"
-        aria-labelledby={labelId}
-        className={cn(
-          "grid w-full",
-          iconsAbove ? "gap-[0.4cqw]" : smallNames ? "gap-[0.35cqw]" : "gap-[0.5cqw]",
-          COLUMNS[columns],
+      <div>
+        <ToggleGroup
+          type="single"
+          aria-labelledby={labelId}
+          className={cn(
+            "grid w-full",
+            iconsAbove ? "gap-[0.4cqw]" : smallNames ? "gap-[0.35cqw]" : "gap-[0.5cqw]",
+            COLUMNS[columns],
+          )}
+          value={value}
+          onValueChange={(next) => {
+            // A click on the item that is already on gives no value. The choice stays.
+            if (!isOneOf(choices, next)) return;
+            play("uiChoice");
+            onChange(next);
+          }}
+        >
+          {choices.map((choice) => (
+            <ToggleGroupItem
+              key={choice}
+              value={choice}
+              lang={namesInOwnLanguage ? choice : undefined}
+              title={
+                iconsOnly && !nameNextToLabel && tips === undefined ? names[choice] : undefined
+              }
+              aria-describedby={tips === undefined ? undefined : `${labelId}-${choice}`}
+              onPointerDown={() => {
+                pressed.current = true;
+              }}
+              onPointerEnter={() => {
+                setPointed(choice);
+              }}
+              onPointerLeave={() => {
+                setPointed(null);
+              }}
+              onFocus={() => {
+                setFocused(choice);
+                if (!pressed.current) setTipFocused(choice);
+                pressed.current = false;
+              }}
+              onBlur={() => {
+                setFocused(null);
+                setTipFocused(null);
+              }}
+              className={cn(
+                MENU_ITEM,
+                "min-w-0",
+                iconsOnly
+                  ? "px-[0.2cqw] py-[0.15cqw]"
+                  : iconsAbove
+                    ? // The room is under the name: its letters with a tail ("p" in "Kernspucker") touched the edge. The
+                      // item keeps its height: the setup must fit without a scrollbar.
+                      "flex-col gap-[0.1cqw] px-[0.2cqw] pt-0 pb-[0.4cqw]"
+                    : smallNames
+                      ? "gap-[0.3cqw] px-[0.5cqw] py-[0.15cqw] text-[1.1cqw] leading-[1.2]"
+                      : "gap-[0.45cqw] py-[0.45cqw] text-[1.35cqw]",
+                iconsAbove && (smallNames ? "text-[0.95cqw]" : "text-[1.05cqw]"),
+                // After the size of the text: a later size removes the line height.
+                iconsAbove && "leading-[1.1]",
+              )}
+            >
+              {icons && (
+                // Only a picture: the name of the item is its text.
+                <svg
+                  viewBox="0 0 40 40"
+                  role="presentation"
+                  aria-hidden="true"
+                  className={
+                    // A row of icons with narrow items (the settings of the round next to the fire power): the icon
+                    // gets smaller with its item, and never sticks out of it.
+                    iconsOnly
+                      ? smallNames
+                        ? "size-[2.4cqw] max-w-full"
+                        : "size-[3cqw] max-w-full"
+                      : iconsAbove
+                        ? "size-[2.8cqw]"
+                        : smallNames
+                          ? "-my-[0.2cqw] size-[1.8cqw]"
+                          : "-my-[0.2cqw] size-[2.2cqw]"
+                  }
+                >
+                  {icons[choice]}
+                </svg>
+              )}
+              {iconsOnly ? (
+                <span className="sr-only">{names[choice]}</span>
+              ) : smallNames && !iconsAbove ? (
+                // In a narrow field, the browser makes a name at least 6 pixels high, but the items get smaller: a long
+                // name ("Sonnenblumen") no longer fits. There, the items show only their icons. The text is too small
+                // to read in such a field anyway.
+                <span className="@max-[600px]:sr-only">{names[choice]}</span>
+              ) : (
+                names[choice]
+              )}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        {tips !== undefined &&
+          choices.map((choice) => (
+            <span key={choice} id={`${labelId}-${choice}`} hidden>
+              {tips.texts[choice]}
+            </span>
+          ))}
+        {tips !== undefined && tipped !== null && (
+          <ItemTip
+            icon={icons?.[tipped]}
+            name={names[tipped]}
+            text={tips.texts[tipped]}
+            index={choices.indexOf(tipped)}
+            columns={columns}
+            place={tips.place}
+            socket="dark"
+          />
         )}
-        value={value}
-        onValueChange={(next) => {
-          // A click on the item that is already on gives no value. The choice stays.
-          if (!isOneOf(choices, next)) return;
-          play("uiChoice");
-          onChange(next);
-        }}
-      >
-        {choices.map((choice) => (
-          <ToggleGroupItem
-            key={choice}
-            value={choice}
-            lang={namesInOwnLanguage ? choice : undefined}
-            title={iconsOnly && !nameNextToLabel ? names[choice] : undefined}
-            onPointerEnter={() => {
-              setPointed(choice);
-            }}
-            onPointerLeave={() => {
-              setPointed(null);
-            }}
-            onFocus={() => {
-              setFocused(choice);
-            }}
-            onBlur={() => {
-              setFocused(null);
-            }}
-            className={cn(
-              MENU_ITEM,
-              "min-w-0",
-              iconsOnly
-                ? "px-[0.2cqw] py-[0.15cqw]"
-                : iconsAbove
-                  ? // The room is under the name: its letters with a tail ("p" in "Kernspucker") touched the edge. The
-                    // item keeps its height: the setup must fit without a scrollbar.
-                    "flex-col gap-[0.1cqw] px-[0.2cqw] pt-0 pb-[0.4cqw]"
-                  : smallNames
-                    ? "gap-[0.3cqw] px-[0.5cqw] py-[0.15cqw] text-[1.1cqw] leading-[1.2]"
-                    : "gap-[0.45cqw] py-[0.45cqw] text-[1.35cqw]",
-              iconsAbove && (smallNames ? "text-[0.95cqw]" : "text-[1.05cqw]"),
-              // After the size of the text: a later size removes the line height.
-              iconsAbove && "leading-[1.1]",
-            )}
-          >
-            {icons && (
-              // Only a picture: the name of the item is its text.
-              <svg
-                viewBox="0 0 40 40"
-                role="presentation"
-                aria-hidden="true"
-                className={
-                  // A row of icons with narrow items (the settings of the round next to the fire power): the icon
-                  // gets smaller with its item, and never sticks out of it.
-                  iconsOnly
-                    ? smallNames
-                      ? "size-[2.4cqw] max-w-full"
-                      : "size-[3cqw] max-w-full"
-                    : iconsAbove
-                      ? "size-[2.8cqw]"
-                      : smallNames
-                        ? "-my-[0.2cqw] size-[1.8cqw]"
-                        : "-my-[0.2cqw] size-[2.2cqw]"
-                }
-              >
-                {icons[choice]}
-              </svg>
-            )}
-            {iconsOnly ? (
-              <span className="sr-only">{names[choice]}</span>
-            ) : smallNames && !iconsAbove ? (
-              // In a narrow field, the browser makes a name at least 6 pixels high, but the items get smaller: a long
-              // name ("Sonnenblumen") no longer fits. There, the items show only their icons. The text is too small
-              // to read in such a field anyway.
-              <span className="@max-[600px]:sr-only">{names[choice]}</span>
-            ) : (
-              names[choice]
-            )}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      </div>
     </div>
   );
 }

@@ -136,6 +136,29 @@ const ENGLISH = {
     pollen: { low: "Little", normal: "Normal", high: "Lots" },
     drops: { low: "Rare", normal: "Normal", high: "Often" },
   },
+  /** What each step of a setting of the round does: the tip of its item on the setup screen (`FACTORS`). */
+  stepTexts: {
+    amount: {
+      low: "Half as many enemies in each wave.",
+      normal: "The normal number of enemies in each wave.",
+      high: "Half as many again: 1.5 times the enemies in each wave.",
+    },
+    toughness: {
+      low: "The enemies are soft: they need only half the hits.",
+      normal: "The enemies need the normal number of hits.",
+      high: "The enemies are tough: they need twice the hits.",
+    },
+    pollen: {
+      low: "The enemies drop half as much pollen.",
+      normal: "The enemies drop the normal amount of pollen.",
+      high: "The enemies drop twice as much pollen.",
+    },
+    drops: {
+      low: "Bubbles with help come half as often.",
+      normal: "Bubbles with help come as often as normal.",
+      high: "Bubbles with help come twice as often.",
+    },
+  },
   /** The dice in the grid of a wave: the wave gets random enemies. */
   randomWave: "Random",
   /** The choice of the enemies on the setup screen of the demo: one kind, or all. */
@@ -3172,6 +3195,28 @@ const GERMAN: Texts = {
     toughness: { low: "Weich", normal: "Normal", high: "Zäh" },
     pollen: { low: "Wenig", normal: "Normal", high: "Viel" },
     drops: { low: "Selten", normal: "Normal", high: "Oft" },
+  },
+  stepTexts: {
+    amount: {
+      low: "Halb so viele Gegner in jeder Welle.",
+      normal: "Die normale Zahl an Gegnern in jeder Welle.",
+      high: "Anderthalbmal so viele Gegner in jeder Welle.",
+    },
+    toughness: {
+      low: "Die Gegner sind weich: Sie brauchen nur halb so viele Treffer.",
+      normal: "Die Gegner brauchen die normale Zahl an Treffern.",
+      high: "Die Gegner sind zäh: Sie brauchen doppelt so viele Treffer.",
+    },
+    pollen: {
+      low: "Die Gegner lassen halb so viel Pollen fallen.",
+      normal: "Die Gegner lassen die normale Menge Pollen fallen.",
+      high: "Die Gegner lassen doppelt so viel Pollen fallen.",
+    },
+    drops: {
+      low: "Blasen mit Hilfe kommen halb so oft.",
+      normal: "Blasen mit Hilfe kommen so oft wie normal.",
+      high: "Blasen mit Hilfe kommen doppelt so oft.",
+    },
   },
   randomWave: "Zufall",
   enemyChoiceNames: {
