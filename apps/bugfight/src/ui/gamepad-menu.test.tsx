@@ -7,10 +7,11 @@ import { useGamepadMenu } from "./gamepad-menu.ts";
 
 let fake: FakePad;
 let shown: GameInfo["screen"];
+let device: GameInfo["device"];
 let resumed = 0;
 let used = 0;
 const game = {
-  info: () => ({ screen: shown }),
+  info: () => ({ screen: shown, device }),
   resume: () => {
     resumed += 1;
   },
@@ -22,6 +23,7 @@ const game = {
 beforeEach(() => {
   fake = connectFakePad();
   shown = "title";
+  device = "mouse";
   resumed = 0;
   used = 0;
   // jsdom has no layout: each button has the box of its data attributes.
@@ -158,6 +160,16 @@ it("presses the main button for A with no focus, and tells the game that the pla
     expect(clicks).toEqual(["Middle"]);
   });
   expect(used).toBeGreaterThan(0);
+});
+
+it("gives the focus to the main button at once while the player uses the gamepad, but not with the mouse", async () => {
+  setup();
+  await frames();
+  expect(document.body).toHaveFocus();
+  device = "gamepad";
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Middle" })).toHaveFocus();
+  });
 });
 
 it("gives the focus to the first button for A with no focus on a screen without a main button", async () => {

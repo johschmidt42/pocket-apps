@@ -3,34 +3,52 @@ import type { Direction } from "../game/gamepad.ts";
 /** A box on the screen, in pixels (y down). */
 export type Box = { left: number; top: number; width: number; height: number };
 
+/** The part of a box along one axis: from `start` to `end`. */
+type Span = { start: number; end: number };
+
+/** The gap between two spans on one axis: 0 if they overlap. */
+const gapOf = (one: Span, other: Span) => Math.max(other.start - one.end, one.start - other.end, 0);
+
 /**
- * The box that is next from `from` in the direction: the near ones first, and a box straight in the direction before a
- * box at the side. -1 if there is none in that direction.
+ * The box that is next from `from` in the direction. It measures the gaps between the edges of the boxes, not between
+ * their middles: a large box (the main button, a board) does not take the focus from a small one that is nearer. The
+ * gap to the side counts more (`SIDE_WEIGHT`): a box straight in the direction comes before a nearer box at the side. A box that lies
+ * fully past the edge of `from` comes first; only if there is none, a box whose middle is past the middle of `from`
+ * (a box beside it, a little in the direction). -1 if there is none in that direction.
  */
 export function nextBox(from: Box, boxes: Box[], direction: Direction): number {
-  const middle = (box: Box) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
-  const start = middle(from);
-  const along = {
-    up: { x: 0, y: -1 },
-    down: { x: 0, y: 1 },
-    left: { x: -1, y: 0 },
-    right: { x: 1, y: 0 },
-  }[direction];
-  let best = -1;
-  let bestScore = Infinity;
-  boxes.forEach((box, index) => {
-    const at = middle(box);
-    const dx = at.x - start.x;
-    const dy = at.y - start.y;
-    const forward = dx * along.x + dy * along.y;
+  const vertical = direction === "up" || direction === "down";
+  const sign = direction === "down" || direction === "right" ? 1 : -1;
+  const along = (box: Box): Span =>
+    vertical
+      ? { start: box.top, end: box.top + box.height }
+      : { start: box.left, end: box.left + box.width };
+  const across = (box: Box): Span =>
+    vertical
+      ? { start: box.left, end: box.left + box.width }
+      : { start: box.top, end: box.top + box.height };
+  const middle = ({ start, end }: Span) => (start + end) / 2;
+  const start = along(from);
+  // Past the edge of `from`: the whole box lies in the direction (a few pixels of overlap are allowed).
+  const isPast = (span: Span) =>
+    sign > 0 ? span.start >= start.end - EDGE_PIXELS : span.end <= start.start + EDGE_PIXELS;
+  const ahead = boxes.flatMap((box, index) => {
+    const span = along(box);
     // Only boxes in the direction, not the box itself.
-    if (forward <= 1) return;
-    const side = Math.abs(dx * along.y - dy * along.x);
-    const score = forward + side * 2;
-    if (score < bestScore) {
-      bestScore = score;
-      best = index;
-    }
+    if ((middle(span) - middle(start)) * sign <= 1) return [];
+    const forward = gapOf(start, span);
+    const side = gapOf(across(from), across(box));
+    // Of two boxes with the same gaps, the one whose middle is nearer.
+    const near = Math.abs(middle(span) - middle(start)) * 0.01;
+    return [{ index, past: isPast(span), score: forward + side * SIDE_WEIGHT + near }];
   });
-  return best;
+  const past = ahead.filter((one) => one.past);
+  const choice = (past.length > 0 ? past : ahead).toSorted((one, other) => one.score - other.score);
+  return choice[0]?.index ?? -1;
 }
+
+/** A box may overlap `from` by this much and still lie past its edge. */
+const EDGE_PIXELS = 4;
+
+/** The gap to the side counts this many times as much as the gap in the direction. */
+const SIDE_WEIGHT = 4;

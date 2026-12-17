@@ -18,7 +18,7 @@ const FIRST_REPEAT_MILLISECONDS = 420;
 const REPEAT_MILLISECONDS = 150;
 
 /** The parts of the game that the menu of the gamepad needs. */
-export type MenuGame = { info: () => Pick<GameInfo, "screen"> } & Pick<
+export type MenuGame = { info: () => Pick<GameInfo, "screen" | "device"> } & Pick<
   Game,
   "resume" | "gamepadUsed"
 >;
@@ -26,7 +26,8 @@ export type MenuGame = { info: () => Pick<GameInfo, "screen"> } & Pick<
 /**
  * Lets the player use the menus with a gamepad. The cross or the left stick moves the focus to the next button in its
  * direction. A presses the button with the focus; with no focus, it presses the main button of the screen, or else
- * gives the focus to the first button. Start does the same as the Enter key. B does the same as the Esc key (one step
+ * gives the focus to the first button. While the player uses the gamepad, the main button of a new screen gets the focus
+ * at once (the end of a level: Continue), so that the player sees what A does. Start does the same as the Enter key. B does the same as the Esc key (one step
  * back), and in the pause it goes on. In a running game, the controls take the gamepad (`controls.ts`), and this does
  * nothing.
  */
@@ -54,6 +55,7 @@ export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLEleme
         return;
       }
       if (inUse(pad)) game.gamepadUsed();
+      if (game.info().device === "gamepad" && focusedIn(root) === null) focusMain(root);
       if (pressed.has("a")) pressFocused(root);
       if (pressed.has("start")) sendKey("Enter");
       if (pressed.has("b")) {
@@ -96,6 +98,14 @@ function focusedIn(root: HTMLElement): HTMLElement | null {
   return focused instanceof HTMLElement && focused !== root && root.contains(focused)
     ? focused
     : null;
+}
+
+/** Gives the focus to the main button of the screen, if it has one and the player can see it. */
+function focusMain(root: HTMLElement): void {
+  const main = root.querySelector<HTMLElement>("[data-main]:not([disabled])");
+  const box = main?.getBoundingClientRect();
+  if (main === null || box === undefined || box.width === 0 || box.height === 0) return;
+  main.focus({ focusVisible: true });
 }
 
 /** Presses the thing with the focus. With no focus, presses the main button, or gives the focus to the first thing. */
