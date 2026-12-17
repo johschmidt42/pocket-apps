@@ -28,3 +28,6 @@ playwright-report/
 
 # Git worktrees of parallel Claude Code sessions (other checkouts of this repo)
 .claude/worktrees/
+
+# Python caches of the scripts in prototypes/
+__pycache__/
