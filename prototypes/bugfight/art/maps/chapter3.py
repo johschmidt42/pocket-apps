@@ -1,4 +1,8 @@
-"""The layout sketch of the map of chapter 3, the picnic (not painted yet). See README.md.
+"""The layout sketch of the map of chapter 3, the picnic (painted in 81.0). See README.md.
+
+The nest in the sketch lies on the ground. In Gemini, the user let it hang from a low branch in a round of changes,
+and Gemini added wine glasses.
+The user also painted a second grill at the right edge for the harvestman, in the place of the tall grass. The points of the levels follow the painted picture, as MAP_PLACES has them.
 
 Run: python3 chapter3.py <output folder> [--grid <painted picture.png>]
 """
@@ -10,26 +14,25 @@ from kit import H, W, blob, dot, main, p, poly, scatter
 
 random.seed(11)
 
-# The levels of chapter 3 in their order. The places of MAP_PLACES (map-places.ts), three of them moved a little:
-# the Lord of the Flies onto the corner of the denim cloth, the paper nest onto the right side of the wasp nest.
+# The levels of chapter 3 in their order, with their places from MAP_PLACES (map-places.ts).
 LEVELS = [
     ("Fork (workshop)", 83, 38, "step"),
-    ("On the Lawn", 68.5, 36, "step"),
+    ("On the Lawn", 72, 39, "step"),
     ("Picnic Blanket", 54, 38.5, "step"),
-    ("Fly Swatter", 39.5, 36, "step"),
+    ("Fly Swatter", 45, 37, "step"),
     ("Cream Cake", 26, 38, "step"),
-    ("Lord of the Flies", 12, 30, "mini"),
-    ("Workshop", 25, 17, "step"),
-    ("Melon", 41, 15, "step"),
+    ("Lord of the Flies", 11.5, 34, "mini"),
+    ("Workshop", 27, 14.5, "step"),
+    ("Melon", 41, 13.5, "step"),
     ("At the Grill", 56.5, 17, "step"),
-    ("Popcorn!", 72, 15, "step"),
+    ("Popcorn!", 76.5, 15, "step"),
     ("Harvestman", 85, 27, "mini"),
     ("Workshop", 75.5, 28.5, "step"),
     ("Jam Jars", 68, 25.5, "step"),
     ("Bottle Run", 60.5, 28.5, "step"),
     ("Paper Nest", 51.5, 25, "step"),
     ("Workshop", 45.5, 28.5, "step"),
-    ("Wasp Queen", 32.5, 27, "end"),
+    ("Wasp Queen", 25, 26.5, "end"),
 ]
 
 def sketch():

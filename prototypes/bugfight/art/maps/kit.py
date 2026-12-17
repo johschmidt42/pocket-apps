@@ -21,8 +21,8 @@ import sys
 
 S = 16
 W, H = 1600, 900
-# The radius of a level on the map, about as MAP_SIZES in level-map.tsx.
-RADIUS = {"step": 2.2, "mini": 3.0, "end": 4.4}
+# The radius of a level on the map: half the diameter in MAP_SIZES (map-places.ts).
+RADIUS = {"step": 2.5, "mini": 4.0, "end": 6.5}
 
 
 def p(v):

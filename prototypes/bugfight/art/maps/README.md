@@ -11,8 +11,8 @@ The steps are from the map of chapter 2 (2026-12-17). For chapter 2, Gemini pain
 | Tutorial  | Painted (`tutorial.webp`), before this guide                 |
 | Chapter 1 | Painted (`chapter1.webp`), from a collage, before this guide |
 | Chapter 2 | Painted (`chapter2.webp`), sketch `chapter2.py`              |
-| Chapter 3 | Sketch `chapter3.py`, not painted yet. This is the next map. |
-| Chapter 4 | Open                                                         |
+| Chapter 3 | Painted (`chapter3.webp`), sketch `chapter3.py`              |
+| Chapter 4 | Open. This is the next map.                                  |
 | Chapter 5 | Open                                                         |
 
 Do the chapters in their order. When a map is painted, change this table.
@@ -27,6 +27,7 @@ Do the chapters in their order. When a map is painted, change this table.
 - **The view:** a miniature world map at the scale of an insect. The camera looks at it a little from above, at a slant, in bright sun. The map is not a flat floor plan, not a side view and not a cut through the ground.
 - **The places:** paint only the places that the levels of the part use. Do not add a landmark that no level uses, for example a workshop, a cave or a second hill. Also do not add buildings for the workshops: a workshop stands on open ground next to the places.
 - **The landmark:** one big thing, the place of the end boss. The landmarks so far: the old tree (tutorial), the hill of the queen (chapter 1) and the stump of the oak (chapter 2).
+- **Next to the thing, not on it:** the circle of a level is opaque and hides what lies under it. The circle of the end boss is 13 units wide. Thus each point stands next to its thing, on free ground, and the thing shows beside the button. Plan free ground next to each place. If the path must go through a thing (for example into the nest of chapter 3), add the thing to `behind`.
 - **The path:** the game draws the path between the levels. The picture has no path, no text and no characters. Also, nothing in the picture may look like the dashed path of the game, for example a row of even dots.
 - **The brightness:** the maps must look the same. Put the new picture next to `chapter2.webp`: it must not look darker. The game puts a dark gradient over the top and the bottom of each picture.
 
@@ -34,10 +35,10 @@ Do the chapters in their order. When a map is painted, change this table.
 
 The field of the map is 100 units wide and 56.25 units high. `MAP_PLACES` gives the middle of each level in these units (`x` from the left, `y` from the top). In the sketch scripts, one unit is 16 pixels (1600 × 900).
 
-The screen covers some parts of the map. Painted ground can go there, but no level can stand there. A level (with its radius) must stay in these limits. The test in `apps/bugfight/src/ui/map-places.test.ts` checks them:
+The screen covers some parts of the map. Painted ground can go there, but no level can stand there. A level (with its radius: 2.5 for a step, 4 for a mini boss, 6.5 for the end boss, see `MAP_SIZES`) must stay in these limits. Two circles need a gap of at least 1.5 units. The test in `apps/bugfight/src/ui/map-places.test.ts` checks them:
 
 - left and right: between 7 and 93
-- top: below about 13 (the title, and the small Seven over a level)
+- top: the top of the circle below 10.5 (the title, and the small Seven over a level, who is 4 high)
 - bottom: above 42. Between 43 and 58 from the left, the bar is empty: there, a level can go down to 46.
 
 `kit.py` draws these bands hatched into the labeled sketch.
@@ -58,7 +59,7 @@ Run all commands in the root folder of the repository (or of the worktree).
 - **Keep the points of `MAP_PLACES`.** The picture follows the path, so the code changes only a little. Move a point only when a place cannot be there. Before chapter 2, the points followed the picture, and each picture needed many fixes.
 - **Group the levels.** Levels next to each other that have the same form get one area of the map, for example the three levels of the leaf road in chapter 2.
 - **Make a loop if a form comes twice.** If a form comes again later in the chapter, put its area where the path comes back to it. In chapter 2, the leaf road goes out from the clearing and comes back to it.
-- **Put the end boss on the landmark.** Make the landmark large.
+- **Put the end boss next to the landmark.** Make the landmark large, and leave free ground for the large circle of the end boss beside it.
 - **A level with no form** (for example the giant centipede) gets a small place that fits the animal. Use a real habit of the animal: a centipede hides under a flat stone.
 
 ### 3. Draw the sketch
@@ -87,7 +88,7 @@ Do this:
 
 ### 4. Write the prompt
 
-The user attaches two pictures in this order: first `plain.png`, then the map of the chapter before as the style reference. For chapter 3, this is `apps/bugfight/src/ui/maps/chapter2.webp`, or the JPEG of it that the user downloaded from Gemini.
+The user attaches two pictures in this order: first `plain.png`, then the map of the chapter before as the style reference. For chapter 4, this is `apps/bugfight/src/ui/maps/chapter3.webp`, or the JPEG of it that the user downloaded from Gemini.
 
 - Describe each place with words for its position: "bottom left", "at the right edge", "top right of the center". Do not use per cent values: a prompt with zones in % made Gemini paint a dungeon plan.
 - Name the main colors and one cool accent of the location. Use the colors from `../STYLE.md` and the forms of the levels.
@@ -166,6 +167,6 @@ Use a worktree, as for each change (see `CLAUDE.local.md`).
 | ------------- | --------------------------------------------------------------------------------- |
 | `kit.py`      | The shared parts: the shapes, the bands, the path, the labels and the grid check. |
 | `chapter2.py` | The sketch of chapter 2, the forest floor. Painted in version 79.0.               |
-| `chapter3.py` | The sketch of chapter 3, the picnic. Not painted yet.                             |
+| `chapter3.py` | The sketch of chapter 3, the picnic. Painted in version 81.0.                     |
 
 The scripts need Python 3 and `rsvg-convert`. The WebP step needs `cwebp`. Install both with Homebrew: `brew install librsvg webp`. The scripts make the same sketch at each run.

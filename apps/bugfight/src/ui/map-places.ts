@@ -65,25 +65,28 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "old-oak": { x: 44, y: 25.5, place: "top-[25.5cqw] left-[44cqw]", size: "step" },
   "beetle-workshop": { x: 51.5, y: 28.5, place: "top-[28.5cqw] left-[51.5cqw]", size: "step" },
   "stag-beetle": { x: 64.5, y: 27, place: "top-[27cqw] left-[64.5cqw]", size: "end" },
-  // Chapter 3: chapter 2 in a mirror. Along the bottom to the Lord of the Flies in the left curve, back along the top to
-  // the harvestman in the right curve, then through the middle to the wasp queen.
+  // Chapter 3: on the places of its painted map (`MAP_PICTURES`). Along the bottom from the basket on the lawn over the
+  // quilt, the fly swatter and the cake to the Lord of the Flies at the plates in the left curve, back along the top
+  // past the melon, the grill and the popcorn to the harvestman on a second grill in the right curve, then through the
+  // middle past the jars and the bottles, along the branch and behind the hanging nest to the wasp queen at its left.
+  // Each place stands next to its thing, not on it: a circle hides what lies under it.
   "drum-workshop": { x: 83, y: 38, place: "top-[38cqw] left-[83cqw]", size: "step" },
-  "picnic-lawn": { x: 68.5, y: 36, place: "top-[36cqw] left-[68.5cqw]", size: "step" },
+  "picnic-lawn": { x: 72, y: 39, place: "top-[39cqw] left-[72cqw]", size: "step" },
   "picnic-blanket": { x: 54, y: 38.5, place: "top-[38.5cqw] left-[54cqw]", size: "step" },
-  "fly-swatter": { x: 39.5, y: 36, place: "top-[36cqw] left-[39.5cqw]", size: "step" },
+  "fly-swatter": { x: 45, y: 37, place: "top-[37cqw] left-[45cqw]", size: "step" },
   "cream-cake": { x: 26, y: 38, place: "top-[38cqw] left-[26cqw]", size: "step" },
-  "fly-lord": { x: 12, y: 28, place: "top-[28cqw] left-[12cqw]", size: "mini" },
-  "fly-workshop": { x: 25, y: 17, place: "top-[17cqw] left-[25cqw]", size: "step" },
-  melon: { x: 41, y: 15, place: "top-[15cqw] left-[41cqw]", size: "step" },
+  "fly-lord": { x: 11.5, y: 34, place: "top-[34cqw] left-[11.5cqw]", size: "mini" },
+  "fly-workshop": { x: 27, y: 14.5, place: "top-[14.5cqw] left-[27cqw]", size: "step" },
+  melon: { x: 41, y: 13.5, place: "top-[13.5cqw] left-[41cqw]", size: "step" },
   grill: { x: 56.5, y: 17, place: "top-[17cqw] left-[56.5cqw]", size: "step" },
-  popcorn: { x: 72, y: 15, place: "top-[15cqw] left-[72cqw]", size: "step" },
+  popcorn: { x: 76.5, y: 15, place: "top-[15cqw] left-[76.5cqw]", size: "step" },
   harvestman: { x: 85, y: 27, place: "top-[27cqw] left-[85cqw]", size: "mini" },
   "harvestman-workshop": { x: 75.5, y: 28.5, place: "top-[28.5cqw] left-[75.5cqw]", size: "step" },
   "jam-jars": { x: 68, y: 25.5, place: "top-[25.5cqw] left-[68cqw]", size: "step" },
   "bottle-run": { x: 60.5, y: 28.5, place: "top-[28.5cqw] left-[60.5cqw]", size: "step" },
-  "paper-nest": { x: 53, y: 25.5, place: "top-[25.5cqw] left-[53cqw]", size: "step" },
+  "paper-nest": { x: 51.5, y: 25, place: "top-[25cqw] left-[51.5cqw]", size: "step" },
   "wasp-workshop": { x: 45.5, y: 28.5, place: "top-[28.5cqw] left-[45.5cqw]", size: "step" },
-  "wasp-queen": { x: 32.5, y: 27, place: "top-[27cqw] left-[32.5cqw]", size: "end" },
+  "wasp-queen": { x: 25, y: 26.5, place: "top-[26.5cqw] left-[25cqw]", size: "end" },
   // Chapter 4: chapter 3 turned over. Along the top to the Emperor Dragonfly in the left curve, back along the bottom to
   // the Master Builder in the right curve, then through the middle to the giant mosquito.
   "coating-workshop": { x: 83, y: 15.5, place: "top-[15.5cqw] left-[83cqw]", size: "step" },

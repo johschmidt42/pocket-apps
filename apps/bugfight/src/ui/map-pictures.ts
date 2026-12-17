@@ -31,4 +31,10 @@ export const MAP_PICTURES: Partial<Record<PartId, { picture: string; behind: Map
     // The path goes over the roots of the stump: nothing stands in front of it.
     behind: [],
   },
+  chapter3: {
+    picture:
+      "bg-[image:linear-gradient(rgb(4_12_6/0.55),rgb(4_12_6/0.05)_22%,rgb(4_12_6/0.05)_72%,rgb(4_12_6/0.65)),url(/src/ui/maps/chapter3.webp)] bg-cover bg-center",
+    // The hanging wasp nest: the path goes behind it to the wasp queen at its left.
+    behind: [{ x: 28.5, y: 21.5, width: 10.5, height: 12.5 }],
+  },
 };
