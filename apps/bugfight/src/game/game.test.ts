@@ -18,7 +18,7 @@ import type { Part } from "../models/model.ts";
 import type { Moment, View } from "../render/view.ts";
 import type { SoundFrame } from "../audio/game-sounds.ts";
 import type { GameState } from "../sim/state.ts";
-import { DEFAULT_ROUND, RANDOM, roundOf, type Round } from "../content/rounds.ts";
+import { DEFAULT_ROUND, FACTORS, RANDOM, roundOf, type Round } from "../content/rounds.ts";
 import { createGame, readOptions, savesWith, type Game, type GameOptions } from "./game.ts";
 import { schema, type CampaignProgress, type SavedSetup } from "../schema.ts";
 
@@ -876,6 +876,44 @@ describe("the game", () => {
     expect(state().player.special).toBe("silk");
     game.quit();
     expect(state().player.special).toBe("silk");
+  });
+
+  it("puts the talismans of the setup on Seven in the free play, and keeps them for the next game", async () => {
+    const { game, state } = setup();
+    // Not on the title.
+    game.toggleTalisman("maple");
+    expect(game.info().talismans).toEqual([]);
+
+    game.openSetup();
+    game.toggleTalisman("maple");
+    game.toggleTalisman("clover");
+    expect(game.info().talismans).toEqual(["maple", "clover"]);
+    // The clover makes more drops.
+    await until(() => {
+      expect(state().player).toMatchObject({ talismans: ["maple", "clover"], maple: { angle: 0 } });
+      expect(state().round.drops).toBeCloseTo(FACTORS.drops.normal * TALISMAN.clover.drops);
+    });
+    game.toggleTalisman("clover");
+    await until(() => {
+      expect(state().round.drops).toBeCloseTo(FACTORS.drops.normal);
+    });
+
+    game.start();
+    await untilTick(state, 3);
+    expect(state().player.talismans).toEqual(["maple"]);
+    game.quit();
+    expect(state().player.talismans).toEqual(["maple"]);
+  });
+
+  it("starts the free play with the saved talismans", async () => {
+    const { game, state } = setup({}, undefined, {
+      ...schema.initial().setup,
+      talismans: ["acorn", "rubber"],
+    });
+    expect(game.info().talismans).toEqual(["acorn", "rubber"]);
+    await until(() => {
+      expect(state().player).toMatchObject({ talismans: ["acorn", "rubber"], acorn: true });
+    });
   });
 
   it("starts with the special weapon of the option", () => {

@@ -13,7 +13,7 @@ import {
 import { powersSchema, upgradesSchema } from "./content/upgrades.ts";
 import { forksSchema, waysSchema } from "./content/forks.ts";
 import { slotsSchema } from "./content/slots.ts";
-import { TALISMANS } from "./content/talismans.ts";
+import { MOST_FREE_TALISMANS, TALISMANS } from "./content/talismans.ts";
 import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
 import { toV4 } from "./migrations/to-v4.ts";
@@ -28,6 +28,7 @@ import { toV12 } from "./migrations/to-v12.ts";
 import { toV13 } from "./migrations/to-v13.ts";
 import { toV14 } from "./migrations/to-v14.ts";
 import { toV15 } from "./migrations/to-v15.ts";
+import { toV16 } from "./migrations/to-v16.ts";
 import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
 import { DEFAULT_SEVEN_LOOK, SEVEN_LOOKS } from "./content/seven-looks.ts";
@@ -35,7 +36,8 @@ import { DEFAULT_SEVEN_LOOK, SEVEN_LOOKS } from "./content/seven-looks.ts";
 /**
  * The data file of Bugfight (`bugfight/bugfight.json` in the data folder).
  * - `setup`: the choices of the last game: the round (its waves and its settings), the location, the two weapons, the
- *   color of Seven and the fire power at the start of a game of the free play. The setup screen shows them again at the next start.
+ *   color of Seven, the fire power at the start of a game of the free play and the talismans of the free play (up to 3,
+ *   since schema version 16). The setup screen shows them again at the next start.
  * - `records`: the games, the games that Seven won, and the most pollen in one game.
  * - `campaign`: the progress in the campaign: the ids of the levels that the player won (`LEVEL_IDS` in
  *   `content/campaign.ts`), and the pollen that Seven has. An unknown id does no harm: the game asks only for the ids
@@ -59,6 +61,7 @@ const setupSchema = z.object({
   special: z.enum(SPECIAL_WEAPONS),
   sevenColor: z.enum(SEVEN_COLORS),
   firePower: z.number().int().min(1).max(MOST_FIRE_POWER),
+  talismans: z.array(z.enum(TALISMANS)).max(MOST_FREE_TALISMANS),
 });
 
 const count = z.number().int().nonnegative();
@@ -110,6 +113,7 @@ export const schema = defineDataSchema<BugfightData>({
       special: DEFAULT_SPECIAL,
       sevenColor: DEFAULT_SEVEN_COLOR,
       firePower: 1,
+      talismans: [],
     },
     records: { games: 0, wins: 0, bestPollen: 0 },
     campaign: NEW_PROGRESS,
@@ -134,6 +138,7 @@ export const schema = defineDataSchema<BugfightData>({
     toV13,
     toV14,
     toV15,
+    toV16,
   ],
 });
 

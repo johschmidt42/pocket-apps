@@ -54,6 +54,8 @@ const ENGLISH = {
     balsam: "Touch-me-not",
     cork: "Champagne Cork",
   },
+  /** The choice of the talismans of the free play on the setup screen, with how many are on. */
+  talismanChoice: (worn: number, most: number) => `Talismans ${String(worn)}/${String(most)}`,
   enemies: "Enemies",
   /** The round on the setup screen: the waves, and the settings of the round with their three steps. */
   waves: "Waves",
@@ -2659,6 +2661,7 @@ const ENGLISH = {
     airbell: "Diving bell",
     key: "Old key",
     rubber: "Rubber ring",
+    cherries: "Twin cherries",
     "talisman-place": "Third loop",
     spot: "A spot",
   } satisfies Record<WorkbenchItem, string>,
@@ -2700,8 +2703,7 @@ const ENGLISH = {
       "A magnet: it pulls pollen and bubbles to you, from almost 5 times as far away as without it. You do not have to fly to each grain.",
     wing: "Your magazine fills again 30 % faster.",
     clover: "Enemies drop bubbles 50 % more often.",
-    jelly:
-      "Bubbles do more: the shield of dew and the sugar rush last 40 % longer. A charge or a spot counts twice with a chance of 40 %.",
+    jelly: "The shield of dew and the sugar rush from bubbles last 40 % longer.",
     horn: "With one or two spots left, your stones hit 40 % harder.",
     maple:
       "A winged seed flies in circles around you. It catches an enemy shot or hits an enemy. It comes back after 1.6 seconds, again and again.",
@@ -2714,6 +2716,8 @@ const ENGLISH = {
     key: "It opens the good drawer: everything in the workshops costs you 10 % less.",
     rubber:
       "The seal of a jam jar. A stone that misses everything bounces back once from the top or from a side, with half of its damage.",
+    cherries:
+      "Two cherries on one stalk. When a bubble gives you a charge or a spot, you get two of it with a chance of 40 %.",
     "talisman-place": "A third loop on your belt: wear three talismans at a time.",
     spot: "One more spot on your wing covers: one more life. Your spots stay from level to level.",
   } satisfies Record<WorkbenchItem, string>,
@@ -3108,6 +3112,7 @@ const GERMAN: Texts = {
     balsam: "Springkraut",
     cork: "Sektkorken",
   },
+  talismanChoice: (worn, most) => `Talismane ${String(worn)}/${String(most)}`,
   enemies: "Gegner",
   waves: "Wellen",
   wave: "Welle",
@@ -5654,6 +5659,7 @@ const GERMAN: Texts = {
     airbell: "Taucherglocke",
     key: "Alter Schlüssel",
     rubber: "Gummiring",
+    cherries: "Doppelkirsche",
     "talisman-place": "Dritte Schlaufe",
     spot: "Ein Lebenspunkt",
   },
@@ -5695,8 +5701,7 @@ const GERMAN: Texts = {
       "Ein Magnet: Er zieht Pollen und Blasen zu dir, fast 5-mal so weit wie sonst. Du musst nicht mehr zu jedem Korn hinfliegen.",
     wing: "Dein Magazin füllt sich 30 % schneller.",
     clover: "Gegner lassen 50 % öfter Blasen fallen.",
-    jelly:
-      "Blasen wirken stärker: Tauschild und Zuckerrausch halten 40 % länger. Ladungen und Lebenspunkte zählen mit 40 % Chance doppelt.",
+    jelly: "Tauschild und Zuckerrausch aus Blasen halten 40 % länger.",
     horn: "Mit einem oder zwei Lebenspunkten treffen deine Kerne 40 % härter.",
     maple:
       "Ein Flügelsamen kreist um dich. Er fängt einen Schuss ab oder trifft einen Gegner. Nach 1,6 Sekunden ist er wieder da, immer wieder.",
@@ -5709,6 +5714,8 @@ const GERMAN: Texts = {
     key: "Er öffnet die gute Schublade: In den Werkstätten kostet dich alles 10 % weniger.",
     rubber:
       "Der Gummi vom Einmachglas. Ein Kern, der alles verfehlt, prallt einmal vom oberen Rand oder von der Seite zurück, mit halbem Schaden.",
+    cherries:
+      "Zwei Kirschen an einem Stiel. Wenn dir eine Blase eine Ladung oder einen Lebenspunkt gibt, bekommst du mit 40 % Chance zwei davon.",
     "talisman-place": "Eine dritte Schlaufe an deinem Gürtel: Trage drei Talismane gleichzeitig.",
     spot: "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Lebenspunkte bleiben von Level zu Level.",
   },

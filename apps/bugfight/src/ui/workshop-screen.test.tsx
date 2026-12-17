@@ -407,7 +407,7 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
     }),
   );
   await user.click(screen.getByRole("button", { name: /^Touch-me-not: .* Buy for 120 pollen$/ }));
-  await user.click(screen.getByRole("button", { name: /^River pearl: .* Buy for 180 pollen$/ }));
+  await user.click(screen.getByRole("button", { name: /^River pearl: .* Buy for 250 pollen$/ }));
   await user.click(
     screen.getByRole("button", { name: /^More strength: Step 4 of 5\. .* Buy for 500 pollen$/ }),
   );

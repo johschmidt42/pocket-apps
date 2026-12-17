@@ -288,6 +288,56 @@ const jelly: Part = {
   ],
 };
 
+/**
+ * The twin cherries: two shiny red cherries on one forked stalk, with a leaf at the fork. Two of one thing: a charge or a
+ * spot can count twice.
+ */
+const cherries: Part = {
+  name: "body",
+  parts: [
+    loop(11),
+    ...(
+      [
+        [-5, -5.6, 0.6, -0.46],
+        [5.2, -4.4, -0.6, 0.5],
+      ] as const
+    ).flatMap(([x, y, z, lean], index): Part[] => [
+      {
+        name: `cherry-${String(index)}`,
+        at: [x, y, z],
+        shape: { kind: "sphere", size: [5.6, 5.2, 5.4] },
+        color: "#c4182c",
+        shine: 0.9,
+        parts: [
+          {
+            name: `cherry-light-${String(index)}`,
+            at: [-1.8, 1.8, 4.2],
+            shape: { kind: "sphere", size: [1.4, 1.1, 0.8] },
+            color: "#ff9a9a",
+            surface: "flat",
+            outline: false,
+          },
+        ],
+      },
+      {
+        name: `stalk-${String(index)}`,
+        at: [x / 2, (y + 5 + 9) / 2, z / 2],
+        turn: [0, 0, lean],
+        shape: { kind: "capsule", radius: 0.75, length: 10.5 },
+        color: "#6b8a2a",
+      },
+    ]),
+    {
+      name: "leaf",
+      at: [3.6, 9.4, 0],
+      turn: [0, 0.3, -0.5],
+      shape: { kind: "sphere", size: [4.4, 1.2, 2.4] },
+      color: "#5f9a34",
+      shine: 0.3,
+    },
+  ],
+};
+
 /** The horn of a rhino beetle: a black, glossy, bent horn with a fork at its tip, on a brass cap. */
 const horn: Part = {
   name: "body",
@@ -699,4 +749,5 @@ export const TALISMAN_PARTS: Record<Talisman, Part> = {
   airbell,
   key,
   rubber,
+  cherries,
 };

@@ -17,6 +17,7 @@ export function setupOf(info: GameInfo): SavedSetup {
     special: info.special,
     sevenColor: info.sevenColor,
     firePower: info.firePower,
+    talismans: info.talismans,
   };
 }
 
@@ -33,7 +34,8 @@ export function sameSetup(one: SavedSetup, two: SavedSetup): boolean {
     one.primary !== two.primary ||
     one.special !== two.special ||
     one.sevenColor !== two.sevenColor ||
-    one.firePower !== two.firePower
+    one.firePower !== two.firePower ||
+    one.talismans.join() !== two.talismans.join()
   ) {
     return false;
   }

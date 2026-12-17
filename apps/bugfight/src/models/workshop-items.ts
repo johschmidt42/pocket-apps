@@ -732,5 +732,6 @@ export const WORKSHOP_ITEMS = {
   airbell: item("item-airbell", "Taucherglocke", TALISMAN_PARTS.airbell),
   key: item("item-key", "Alter Schlüssel", TALISMAN_PARTS.key),
   rubber: item("item-rubber", "Gummiring", TALISMAN_PARTS.rubber),
+  cherries: item("item-cherries", "Doppelkirsche", TALISMAN_PARTS.cherries),
   "talisman-place": item("item-talisman-place", "Dritte Schlaufe", thirdLoop),
 } satisfies Record<WorkbenchItem, Figure>;

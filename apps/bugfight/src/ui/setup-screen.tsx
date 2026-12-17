@@ -1,6 +1,7 @@
 import type { SceneName } from "../content/scenes.ts";
 import type { PrimaryWeapon, SpecialWeapon } from "../content/weapons.ts";
 import type { Round } from "../content/rounds.ts";
+import type { Talisman } from "../content/talismans.ts";
 import type { Device } from "../game/controls.ts";
 import { ActionButton } from "./action-button.tsx";
 import { MenuScreen } from "./menu-screen.tsx";
@@ -9,12 +10,13 @@ import { RoundSettings } from "./round-settings.tsx";
 import { SceneChoice } from "./scene-choice.tsx";
 import { SpecialChoice } from "./special-choice.tsx";
 import { FirePowerChoice } from "./fire-power-choice.tsx";
+import { TalismanChoice } from "./talisman-choice.tsx";
 import { useTexts } from "./texts.ts";
 import { WeaponChoice } from "./weapon-choice.tsx";
 
 /**
  * The setup of the next game, after "Start" on the title: the location, the primary weapon and the special weapon
- * side by side, the round (its waves with their enemies, and its four settings) with the fire power at the start, then
+ * side by side, the talismans, the round (its waves with their enemies, and its four settings) with the fire power at the start, then
  * the button that starts the fight. The picture shows the location behind the panel, the enemies of the wave that is on at its sides, and the
  * chosen weapons under it.
  */
@@ -23,12 +25,14 @@ export function SetupScreen({
   weapon,
   special,
   firePower,
+  talismans,
   round,
   shownWave,
   onScene,
   onWeapon,
   onSpecial,
   onFirePower,
+  onTalisman,
   onRound,
   onStart,
   onBack,
@@ -39,6 +43,8 @@ export function SetupScreen({
   special: SpecialWeapon;
   /** The fire power at the start of the game. */
   firePower: number;
+  /** The talismans that Seven wears in the free play. */
+  talismans: readonly Talisman[];
   round: Round;
   /** The wave of the round that is on, from 0. */
   shownWave: number;
@@ -46,6 +52,7 @@ export function SetupScreen({
   onWeapon: (weapon: PrimaryWeapon) => void;
   onSpecial: (special: SpecialWeapon) => void;
   onFirePower: (level: number) => void;
+  onTalisman: (talisman: Talisman) => void;
   onRound: (round: Round, shownWave: number) => void;
   onStart: () => void;
   onBack: () => void;
@@ -66,6 +73,7 @@ export function SetupScreen({
           <div aria-hidden="true" className="w-[0.12cqw] self-stretch bg-[#ff9a1f]/40" />
           <SpecialChoice special={special} onChange={onSpecial} />
         </div>
+        <TalismanChoice worn={talismans} onToggle={onTalisman} />
         <RoundChoice round={round} shown={shownWave} onChange={onRound} />
         {/* The settings of the round, and the fire power at the start: one row. */}
         <div className="grid grid-cols-[1fr_auto_auto] gap-[0.6cqw]">

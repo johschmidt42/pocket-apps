@@ -5,7 +5,7 @@ import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
   it("is at schema version 15: the save game keeps the look of Seven", () => {
-    expect(currentVersion(schema)).toBe(15);
+    expect(currentVersion(schema)).toBe(16);
   });
 
   it("starts with the default setup and no records", () => {

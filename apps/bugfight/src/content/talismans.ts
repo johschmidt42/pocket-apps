@@ -10,7 +10,9 @@ import type { Slots } from "./slots.ts";
  * - "amber": rubbed amber pulls light things. The pollen and the drops fly to Seven from far away.
  * - "wing": the wing of a dragonfly, a fan. The magazine fills again faster.
  * - "clover": a clover with four leaves. The enemies drop more bubbles.
- * - "jelly": royal jelly, the food that makes a queen of a bee. The drops in the bubbles do more.
+ * - "jelly": royal jelly, the food that makes a queen of a bee. The shield of dew and the rush of sugar last longer.
+ * - "cherries": twin cherries on one stalk. A charge or a spot from a bubble can count twice. (Until 78.0, the royal jelly
+ *   did this too: too strong in one talisman, the user, 2026-12-17.)
  * - "horn": the horn of a rhino beetle. With few spots, the stones of Seven hit harder.
  * - "maple": a winged seed of a maple tree that flies in circles around Seven. It catches enemy shots and hits enemies
  *   (`sim/maple.ts`).
@@ -38,24 +40,26 @@ export const TALISMANS = [
   "airbell",
   "key",
   "rubber",
+  "cherries",
 ] as const;
 export type Talisman = (typeof TALISMANS)[number];
 
-/** The price of each talisman in pollen. */
+/** The price of each talisman in pollen. (The user, 2026-12-17: the river pearl 250, first 180; the royal jelly 200, first 160; the twin cherries 200.) */
 export const TALISMAN_PRICES: Record<Talisman, number> = {
   pouch: 120,
   acorn: 200,
   amber: 120,
   wing: 180,
   clover: 160,
-  jelly: 160,
+  jelly: 200,
   horn: 160,
   maple: 200,
   nettle: 140,
-  pearl: 180,
+  pearl: 250,
   airbell: 140,
   key: 120,
   rubber: 160,
+  cherries: 200,
 };
 
 /**
@@ -66,8 +70,9 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
  *   far as at first).
  * - `wing.refill`: the magazine fills again in this part of the time (the user's choice, 2026-12-13: first 0.6).
  * - `clover.drops`: this many times the chance of a drop.
- * - `jelly.extra`: the shield of dew and the rush of sugar last this part longer. A charge and a spot cannot be a part
- *   larger: they count twice with this chance.
+ * - `jelly.extra`: the shield of dew and the rush of sugar last this part longer.
+ * - `cherries.chance`: a charge or a spot from a bubble counts twice with this chance. (A charge and a spot cannot be a
+ *   part larger, as a shield can.)
  * - `horn`: with `spots` or fewer, a stone does `damage` times its damage.
  * - `maple`: the seed flies a circle of `orbit` field units around Seven in `seconds`. It catches a shot or hits an enemy
  *   that comes nearer than `radius` to it. Then it spins away, and comes back after `restSeconds`. Its hit does `damage`
@@ -91,6 +96,7 @@ export const TALISMAN = {
   wing: { refill: 0.7 },
   clover: { drops: 1.5 },
   jelly: { extra: 0.4 },
+  cherries: { chance: 0.4 },
   horn: { spots: 2, damage: 1.4 },
   maple: { orbit: 74, seconds: 1.15, radius: 24, restSeconds: 1.6, damage: 3 },
   nettle: { clear: 420, radius: 270, damage: 8 },
@@ -102,3 +108,26 @@ export const TALISMAN = {
 
 /** No talisman, and two places (the user, 2026-12-13; first one): the start of the campaign. */
 export const NO_TALISMANS: Slots<Talisman> = { owned: [], worn: [], places: 2 };
+
+/**
+ * The talismans of the free play: the player chooses up to `MOST_FREE_TALISMANS` of them on the setup screen (the user,
+ * 2026-12-17: to test them). The pollen pouch and the old key are not in the list: the free play has no workshop and
+ * keeps no pollen.
+ */
+export const FREE_TALISMANS: readonly Talisman[] = TALISMANS.filter(
+  (talisman) => talisman !== "pouch" && talisman !== "key",
+);
+
+/** At most this many talismans in the free play: as many as the places of the campaign. */
+export const MOST_FREE_TALISMANS = 3;
+
+/**
+ * The talismans of the free play after a click on one: off if it was on, else on at the end. A fourth one takes the
+ * place of the oldest one, as in the gear of the campaign. Unknown names and the ones of the campaign only go away.
+ */
+export function toggleFreeTalisman(worn: readonly Talisman[], clicked: Talisman): Talisman[] {
+  const kept = worn.filter((talisman) => FREE_TALISMANS.includes(talisman));
+  if (kept.includes(clicked)) return kept.filter((talisman) => talisman !== clicked);
+  if (!FREE_TALISMANS.includes(clicked)) return kept;
+  return [...kept, clicked].slice(-MOST_FREE_TALISMANS);
+}

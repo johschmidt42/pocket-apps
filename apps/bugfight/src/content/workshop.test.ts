@@ -82,7 +82,7 @@ describe("the talismans of a workshop", () => {
   it("are a random hand of the ones that Seven does not own, and each one comes only once", () => {
     const owner = progressWith({ talismans: { owned: ["pouch", "horn"], worn: [], places: 2 } });
     expect(dealTalismans(owner, 2, always(0))).toEqual(["acorn", "amber"]);
-    expect(dealTalismans(owner, 2, always(0.99))).toEqual(["rubber", "key"]);
+    expect(dealTalismans(owner, 2, always(0.99))).toEqual(["cherries", "rubber"]);
     expect(dealTalismans(owner, 0, always(0))).toEqual([]);
     const collector = progressWith({
       talismans: { owned: TALISMANS.filter((one) => one !== "wing"), worn: [], places: 2 },

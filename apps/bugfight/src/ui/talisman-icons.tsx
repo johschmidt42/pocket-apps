@@ -381,6 +381,37 @@ const rubber = (
   </>
 );
 
+const cherries = (
+  <>
+    {loop}
+    <path
+      d="M20 9 Q16 16 11 24 M20 9 Q24 17 28 25"
+      fill="none"
+      stroke={OUTLINE}
+      strokeWidth="4"
+      strokeLinecap="round"
+    />
+    <path
+      d="M20 9 Q16 16 11 24 M20 9 Q24 17 28 25"
+      fill="none"
+      stroke="#6b8a2a"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M21 10 Q28 6 33 10 Q27 14 21 10 Z"
+      fill="#5f9a34"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <circle cx="11" cy="29" r="7" fill="#c4182c" stroke={OUTLINE} strokeWidth="2" />
+    <circle cx="28" cy="30" r="7" fill="#c4182c" stroke={OUTLINE} strokeWidth="2" />
+    <ellipse cx="8.6" cy="26.4" rx="2" ry="1.4" fill="#ff9a9a" />
+    <ellipse cx="25.6" cy="27.4" rx="2" ry="1.4" fill="#ff9a9a" />
+  </>
+);
+
 export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   pouch,
   acorn,
@@ -395,4 +426,5 @@ export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   airbell,
   key,
   rubber,
+  cherries,
 };

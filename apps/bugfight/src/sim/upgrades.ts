@@ -7,7 +7,7 @@ import {
   TOP_FORK,
 } from "../content/forks.ts";
 import { FIRST_SPECIALS, type Gear } from "../content/gear.ts";
-import { TALISMAN } from "../content/talismans.ts";
+import { TALISMAN, type Talisman } from "../content/talismans.ts";
 import { MAX_LEVEL } from "../content/tuning.ts";
 import { magazineOf } from "../content/upgrades.ts";
 import {
@@ -61,6 +61,16 @@ export function blastOf(
  * magazines hold more rounds and start full), the steps of the ways that he uses, his special weapons with all their
  * charges, and his talismans. The acorn cap and the maple seed are ready in each level.
  */
+/**
+ * Puts these talismans on Seven at the start of a game: in the campaign (`equip()`) and in the free play. The acorn cap
+ * and the maple seed are ready.
+ */
+export function wearTalismans(player: Player, worn: readonly Talisman[]): void {
+  player.talismans = [...worn];
+  player.acorn = worn.includes("acorn");
+  player.maple = worn.includes("maple") ? { angle: 0, restTicks: 0 } : null;
+}
+
 export function equip(state: GameState, gear: Gear): void {
   const { player } = state;
   const { upgrades, powers, forks, ways, specials, talismans } = gear;
@@ -72,9 +82,7 @@ export function equip(state: GameState, gear: Gear): void {
   player.barrelStep = stepOf(forks, ways, BARREL_FORK);
   player.drumStep = stepOf(forks, ways, DRUM_FORK);
   player.topStep = stepOf(forks, ways, TOP_FORK);
-  player.talismans = talismans.worn;
-  player.acorn = talismans.worn.includes("acorn");
-  player.maple = talismans.worn.includes("maple") ? { angle: 0, restTicks: 0 } : null;
+  wearTalismans(player, talismans.worn);
   const charges = fullCharges(player);
   // Before he chooses one in the workshop of the tutorial, he tries both.
   const [first = DEFAULT_SPECIAL, ...others] =

@@ -207,6 +207,8 @@ export function Overlay({
           onSpecial={game.setSpecial}
           firePower={info.firePower}
           onFirePower={game.setFirePower}
+          talismans={info.talismans}
+          onTalisman={game.toggleTalisman}
           round={info.round}
           shownWave={info.shownWave}
           onScene={game.setScene}

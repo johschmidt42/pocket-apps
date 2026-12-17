@@ -17,7 +17,7 @@ import {
 } from "./drops.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
-import { createState } from "./state.ts";
+import { createState, type GameState } from "./state.ts";
 
 describe("the drops", () => {
   test("come only when Seven needs them: no spot with all spots, no charge with all charges", () => {
@@ -62,7 +62,22 @@ describe("the drops", () => {
     expect(pickHelp(player, 0, true)).toBe("charge");
   });
 
-  test("do more with royal jelly: the boosts last longer, and some charges and spots count twice", () => {
+  /** The mean of what 600 spots and 600 charges from bubbles gave. */
+  const meanGained = (state: GameState): number => {
+    const { player } = state;
+    let gained = 0;
+    const times = 600;
+    for (let time = 0; time < times; time++) {
+      player.spots = 1;
+      player.charges = 0;
+      catchDrop(state, "spot", 0, 0, []);
+      catchDrop(state, "charge", 0, 0, []);
+      gained += player.spots - 1 + player.charges;
+    }
+    return gained / (2 * times);
+  };
+
+  test("last longer with royal jelly, but a charge and a spot count only once", () => {
     const state = createState();
     const { player } = state;
     player.talismans = ["jelly"];
@@ -73,16 +88,16 @@ describe("the drops", () => {
       Math.round(DROPS.shieldSeconds * (1 + extra) * TICKS_PER_SECOND),
     );
     expect(player.rushTicks).toBe(Math.round(DROPS.rushSeconds * (1 + extra) * TICKS_PER_SECOND));
-    let gained = 0;
-    const times = 600;
-    for (let time = 0; time < times; time++) {
-      player.spots = 1;
-      player.charges = 0;
-      catchDrop(state, "spot", 0, 0, []);
-      catchDrop(state, "charge", 0, 0, []);
-      gained += player.spots - 1 + player.charges;
-    }
-    expect(gained / (2 * times)).toBeCloseTo(1 + extra, 1);
+    expect(meanGained(state)).toBe(1);
+  });
+
+  test("count twice with the twin cherries, by chance: a charge and a spot, not the boosts", () => {
+    const state = createState();
+    const { player } = state;
+    player.talismans = ["cherries"];
+    catchDrop(state, "shield", 0, 0, []);
+    expect(player.shieldTicks).toBe(Math.round(DROPS.shieldSeconds * TICKS_PER_SECOND));
+    expect(meanGained(state)).toBeCloseTo(1 + TALISMAN.cherries.chance, 1);
     // The heart of a mini boss is always one spot.
     player.spots = 1;
     catchDrop(state, "little-heart", 0, 0, []);

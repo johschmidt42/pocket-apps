@@ -117,7 +117,7 @@ import {
 import { boostSeconds, heartWaits, littleHeartSinks } from "../sim/drops.ts";
 import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
-import { equip, fullCharges, magazineOfPlayer } from "../sim/upgrades.ts";
+import { equip, fullCharges, magazineOfPlayer, wearTalismans } from "../sim/upgrades.ts";
 import { LEAST_SPOTS } from "../content/upgrades.ts";
 import { FORK_WAYS, NO_FORKS, withWay, WAY_STEPS } from "../content/forks.ts";
 import {
@@ -128,7 +128,7 @@ import {
   type GearItem,
 } from "../content/gear.ts";
 import { gain } from "../content/slots.ts";
-import { TALISMAN, TALISMANS, type Talisman } from "../content/talismans.ts";
+import { TALISMAN, TALISMANS, toggleFreeTalisman, type Talisman } from "../content/talismans.ts";
 import {
   dealTalismans,
   offersIn,
@@ -310,6 +310,8 @@ export type GameInfo = {
   special: SpecialWeapon;
   /** The fire power at the start of a game of the free play (1 to `MOST_FIRE_POWER`), on the setup screen. */
   firePower: number;
+  /** The talismans of Seven in the free play (up to `MOST_FREE_TALISMANS`), on the setup screen. */
+  talismans: Talisman[];
   /** The gallery of the figures: the figure, its motion and the speed. */
   gallery: Gallery;
   /** The piece that the music page plays. */
@@ -384,6 +386,8 @@ export type Game = {
   setSpecial: (special: SpecialWeapon) => void;
   /** Chooses the fire power at the start of a game of the free play. Only on the setup screen. */
   setFirePower: (level: number) => void;
+  /** Puts a talisman of the free play on, or takes it off (`toggleFreeTalisman()`). Only on the setup screen. */
+  toggleTalisman: (talisman: Talisman) => void;
   /** Opens the gallery of the figures. Only in the settings. `back()` goes back to the settings. */
   openFigures: () => void;
   /** Opens the overview of all upgrades. Only in the settings. `back()` goes back to the settings. */
@@ -739,6 +743,7 @@ export function createGame(
   let special: SpecialWeapon = options.special ?? saved?.special ?? DEFAULT_SPECIAL;
   // The weapon capsules are gone: in the free play, the player chooses the fire power (the user's choice, 2026-12-07).
   let firePower = saved?.firePower ?? 1;
+  let freeTalismans: Talisman[] = saved?.talismans ?? [];
   let mode: Mode = "free";
   let progress = savedProgress;
   if (options.campaign === "all") progress = progressOfAll();
@@ -869,13 +874,17 @@ export function createGame(
         : {
             toughness: FACTORS.toughness[round.settings.toughness],
             pollen: FACTORS.pollen[round.settings.pollen],
-            drops: FACTORS.drops[round.settings.drops],
+            drops:
+              FACTORS.drops[round.settings.drops] *
+              (freeTalismans.includes("clover") ? TALISMAN.clover.drops : 1),
           };
     const created = createState(seedBase + games, first, { next, again, ...rules });
     const weapons = weaponsOfGame();
     created.player.primary = weapons.primary;
     created.player.weapon = startWeapon();
     created.player.special = special;
+    // The free play has the talismans of the setup. In the campaign, `equip()` puts his own ones on him.
+    if (mode !== "campaign") wearTalismans(created.player, freeTalismans);
     // In the campaign, the ways of the forks that the player took (`content/forks.ts`). The address options go on top.
     const forks = mode === "campaign" ? progress.forks : NO_FORKS;
     created.player.core = options.core ?? forks.core;
@@ -1004,6 +1013,7 @@ export function createGame(
     primary,
     special,
     firePower,
+    talismans: freeTalismans,
     gallery,
     piece,
     hud: readHud(),
@@ -1630,6 +1640,13 @@ export function createGame(
       if (screen !== "setup" || level === firePower) return;
       firePower = level;
       state.player.level = startLevel();
+      publish();
+    },
+    toggleTalisman(talisman) {
+      if (screen !== "setup") return;
+      freeTalismans = toggleFreeTalisman(freeTalismans, talisman);
+      // The setup shows the next game: it gets the talismans, and the clover changes its drops.
+      newGame();
       publish();
     },
     setFlow(next) {

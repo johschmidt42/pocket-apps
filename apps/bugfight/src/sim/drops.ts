@@ -120,9 +120,10 @@ export function boostSeconds(player: Pick<Player, "talismans">, kind: BoostKind)
   return seconds * (player.talismans.includes("jelly") ? 1 + TALISMAN.jelly.extra : 1);
 }
 
-/** How many times a charge or a spot counts: with royal jelly, two times with a chance. */
+/** How many times a charge or a spot counts: with the twin cherries (a talisman), two times with a chance. */
 function timesOf(state: GameState): number {
-  return state.player.talismans.includes("jelly") && random(state.lootDice) < TALISMAN.jelly.extra
+  return state.player.talismans.includes("cherries") &&
+    random(state.lootDice) < TALISMAN.cherries.chance
     ? 2
     : 1;
 }

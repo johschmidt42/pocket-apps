@@ -3,6 +3,7 @@ import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it } from "vitest";
 import { DEFAULT_ROUND, type Round } from "../content/rounds.ts";
+import { toggleFreeTalisman, type Talisman } from "../content/talismans.ts";
 import type { Device } from "../game/controls.ts";
 import { SetupScreen } from "./setup-screen.tsx";
 import { TEXTS, TextsContext, type Texts } from "./texts.ts";
@@ -16,6 +17,7 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device 
     const [round, setRound] = useState(first);
     const [shown, setShown] = useState(0);
     const [power, setPower] = useState(1);
+    const [talismans, setTalismans] = useState<Talisman[]>([]);
     return (
       <SetupScreen
         scene="night"
@@ -25,6 +27,10 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device 
         onFirePower={(next) => {
           powers.push(next);
           setPower(next);
+        }}
+        talismans={talismans}
+        onTalisman={(talisman) => {
+          setTalismans((worn) => toggleFreeTalisman(worn, talisman));
         }}
         round={round}
         shownWave={shown}
@@ -327,4 +333,25 @@ it("names the buttons of the gamepad in the line of the controls when the player
   renderSetup(TEXTS.en, DEFAULT_ROUND, "gamepad");
   expect(screen.getByText(/RT or A: fire/)).toBeInTheDocument();
   expect(screen.queryByText(/Left click/)).not.toBeInTheDocument();
+});
+
+it("puts up to three talismans on Seven: a fourth one takes the place of the oldest one", async () => {
+  const { user } = renderSetup(TEXTS.en);
+  const group = screen.getByRole("toolbar", { name: "Talismans 0/3" });
+  const item = (name: string) => within(group).getByRole("button", { name });
+  // The pollen pouch and the old key do nothing in the free play.
+  expect(within(group).queryByRole("button", { name: "Pollen pouch" })).toBeNull();
+  expect(within(group).queryByRole("button", { name: "Old key" })).toBeNull();
+  for (const name of ["Rubber ring", "Royal jelly", "Maple seed", "Diving bell"]) {
+    await user.click(item(name));
+  }
+  expect(screen.getByRole("toolbar", { name: "Talismans 3/3" })).toBeInTheDocument();
+  const pressed = within(group)
+    .getAllByRole("button", { pressed: true })
+    .map((button) => button.textContent);
+  // The rubber ring was the oldest one. The items keep their order on the screen.
+  expect(pressed).toEqual(["Royal jelly", "Maple seed", "Diving bell"]);
+  await user.click(item("Maple seed"));
+  expect(item("Maple seed")).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getByRole("toolbar", { name: "Talismans 2/3" })).toBeInTheDocument();
 });
