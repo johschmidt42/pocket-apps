@@ -104,6 +104,28 @@ describe("the drops", () => {
     expect(player.spots).toBe(2);
   });
 
+  test("say when the twin cherries or the royal jelly worked: the cockpit lights their signs", () => {
+    const state = createState();
+    const { player } = state;
+    player.talismans = ["cherries", "jelly"];
+    const events: SimEvent[] = [];
+    let extra = 0;
+    for (let time = 0; time < 40; time++) {
+      player.spots = 1;
+      catchDrop(state, "spot", 3, 4, events);
+      extra += player.spots - 2;
+    }
+    const worked = (talisman: string) =>
+      events.filter((event) => event.type === "talisman-worked" && event.talisman === talisman);
+    expect(extra).toBeGreaterThan(0);
+    expect(worked("cherries")).toHaveLength(extra);
+    expect(worked("cherries")[0]).toMatchObject({ x: 3, y: 4 });
+    expect(worked("jelly")).toHaveLength(0);
+    catchDrop(state, "shield", 0, 0, events);
+    catchDrop(state, "rush", 0, 0, events);
+    expect(worked("jelly")).toHaveLength(2);
+  });
+
   test("fill the special weapon of Seven first, then the other one that he carries", () => {
     const state = createState();
     const { player } = state;

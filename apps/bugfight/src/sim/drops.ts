@@ -120,12 +120,17 @@ export function boostSeconds(player: Pick<Player, "talismans">, kind: BoostKind)
   return seconds * (player.talismans.includes("jelly") ? 1 + TALISMAN.jelly.extra : 1);
 }
 
-/** How many times a charge or a spot counts: with the twin cherries (a talisman), two times with a chance. */
-function timesOf(state: GameState): number {
-  return state.player.talismans.includes("cherries") &&
-    random(state.lootDice) < TALISMAN.cherries.chance
-    ? 2
-    : 1;
+/**
+ * How many times a charge or a spot counts: with the twin cherries (a talisman), two times with a chance. Then they
+ * worked: an event.
+ */
+function timesOf(state: GameState, x: number, y: number, events: SimEvent[]): number {
+  const twice =
+    state.player.talismans.includes("cherries") &&
+    random(state.lootDice) < TALISMAN.cherries.chance;
+  if (!twice) return 1;
+  events.push({ type: "talisman-worked", talisman: "cherries", x, y });
+  return 2;
 }
 
 /** Seven catches a drop: it gives what it holds. */
@@ -139,7 +144,7 @@ export function catchDrop(
   const { player } = state;
   switch (kind) {
     case "spot":
-      player.spots = Math.min(player.spots + timesOf(state), PLAYER.spots);
+      player.spots = Math.min(player.spots + timesOf(state, x, y, events), PLAYER.spots);
       break;
     case "little-heart":
       player.spots = Math.min(player.spots + 1, PLAYER.spots);
@@ -148,7 +153,7 @@ export function catchDrop(
       player.spots = PLAYER.spots;
       break;
     case "charge":
-      for (let time = timesOf(state); time > 0; time--) addCharge(player);
+      for (let time = timesOf(state, x, y, events); time > 0; time--) addCharge(player);
       break;
     case "shield":
       player.shieldTicks = Math.round(boostSeconds(player, "shield") * TICKS_PER_SECOND);
@@ -159,6 +164,10 @@ export function catchDrop(
       // The rush is for the primary weapon: Seven takes it, also when he carries the gas (the user's wish).
       player.weapon = player.primary;
       break;
+  }
+  // The royal jelly makes each boost longer.
+  if ((kind === "shield" || kind === "rush") && player.talismans.includes("jelly")) {
+    events.push({ type: "talisman-worked", talisman: "jelly", x, y });
   }
   events.push({ type: "drop-caught", kind, x, y });
 }

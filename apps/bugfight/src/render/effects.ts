@@ -1460,6 +1460,9 @@ export function createEffects(seed: number): Effects {
           case "nettle-burst":
             particles.burst(event.x, event.y, NETTLE_HAIRS);
             break;
+          case "talisman-worked":
+            particles.burst(event.x, event.y, LOOT_SPARKS);
+            break;
           case "player-hit":
             particles.burst(player.x, player.y, PLAYER_BITS);
             trauma += TRAUMA.playerHit;

@@ -345,7 +345,7 @@ export function popHead(
   });
   // Without its head, it does not count any more for the rest of the pollen of the wave.
   setState(roach, "headless");
-  if (roach.duty === null) dropLoot(state, roach.x, roach.y);
+  if (roach.duty === null) dropLoot(state, roach.x, roach.y, events);
   const [least, most] = HEADLESS.seconds;
   roach.lastTicks = ticksOf((least ?? 0) + random(state) * ((most ?? 0) - (least ?? 0)));
   roach.hitPoints = HEADLESS.hitPoints;

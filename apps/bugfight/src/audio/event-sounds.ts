@@ -34,6 +34,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "cork-burst": "corkFoam",
   // A stone comes back from the edge of the field (the rubber ring).
   "rubber-bounce": "rubberBounce",
+  // A talisman worked (the twin cherries, the royal jelly, the clover): a silver glint.
+  "talisman-worked": "silverGlint",
   "loot-collected": "pollen",
   // Each drop has its own sound (`DROP_SOUNDS` in `soundFor()`): this entry is only for the list.
   "drop-caught": "dropRush",

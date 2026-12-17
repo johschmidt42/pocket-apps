@@ -9,6 +9,7 @@ import { openChoiceIn, openForkIn, priceFor, shopOf, SPECIAL_PRICES } from "../c
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { BoostTimers } from "./boost-timers.tsx";
+import { TalismanSigns } from "./talisman-signs.tsx";
 import type { Language } from "@pocket-apps/core/language";
 import type { Fullscreen } from "@pocket-apps/core/use-fullscreen";
 import { useEffect, useSyncExternalStore } from "react";
@@ -162,6 +163,7 @@ export function Overlay({
       {inGame && info.hud.boss !== null && <BossDisplay boss={info.hud.boss} />}
       {inGame && <Hud hud={info.hud} />}
       {inGame && <BoostTimers boosts={info.hud.boosts} />}
+      {inGame && <TalismanSigns signs={info.hud.talismans} />}
       {inGame && <Score score={info.hud.pollen} />}
       {/* The waves are inside a level of the campaign: it shows the way to the goal. */}
       {inGame && info.mode === "free" && <WaveBanner wave={info.hud.wave} />}

@@ -107,7 +107,7 @@ function drumShot(player: Player, used: number, left: number): DrumShot {
 }
 
 /** The horn of the rhino beetle (a talisman): with few spots, the stones of Seven hit harder. */
-function hornFactor({ talismans, spots }: Player): number {
+export function hornFactor({ talismans, spots }: Player): number {
   const { horn } = TALISMAN;
   return talismans.includes("horn") && spots <= horn.spots ? horn.damage : 1;
 }

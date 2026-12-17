@@ -63,6 +63,8 @@ const ENGLISH = {
   wave: "Wave",
   /** The banner of a checkpoint of the journey: the next level starts at once. */
   checkpoint: "Checkpoint",
+  /** The signs of the worn talismans in a game. */
+  talismanSigns: "Your talismans",
   /** The shield of dew and the rush of sugar over the cockpit, for a screen reader. */
   dewShield: "Dew shield",
   sugarRush: "Sugar rush",
@@ -3117,6 +3119,7 @@ const GERMAN: Texts = {
   waves: "Wellen",
   wave: "Welle",
   checkpoint: "Checkpoint",
+  talismanSigns: "Deine Talismane",
   dewShield: "Tauschild",
   sugarRush: "Zuckerrausch",
   emptyWave: "leer",

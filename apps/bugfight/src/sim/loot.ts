@@ -15,6 +15,7 @@ import {
   type DropLoot,
   type GameState,
   type Loot,
+  type Player,
   type Pollen,
 } from "./state.ts";
 
@@ -69,20 +70,25 @@ function pushPollen(
  * (2026-12-10): the chance, the grains and the side of a clump. All other chance of the pollen comes from its own
  * generator (`lootDice`). Thus a change of the jumps of the pollen does not change the fights.
  */
-export function dropLoot(state: GameState, x: number, y: number): void {
+export function dropLoot(state: GameState, x: number, y: number, events: SimEvent[] = []): void {
   const { rareSpots } = state.round;
+  const clover = cloverOf(state.player);
   // In the campaign, more drops come while Seven has few spots.
   const drops =
-    state.round.drops * (hasFewSpots(state.player, rareSpots) ? DROPS.fewSpots.chance : 1);
+    dropFactorOf(state) * (hasFewSpots(state.player, rareSpots) ? DROPS.fewSpots.chance : 1);
   // A drop comes by chance, and for sure after some enemies without one (bad luck protection).
   if (drops > 0 && !isLessonRunning(state)) {
     state.sinceDrop += 1;
+    const roll = random(state);
     const comes =
-      random(state) < DROPS.chance * drops ||
-      state.sinceDrop >= Math.round(DROPS.atLeastEvery / drops);
+      roll < DROPS.chance * drops || state.sinceDrop >= Math.round(DROPS.atLeastEvery / drops);
     if (comes) {
       state.sinceDrop = 0;
       pushDrop(state, pickDrop(state.player, random(state), state.round.rareSpots), x, y);
+      // Without the clover, the chance would not have given this drop.
+      if (clover > 1 && roll >= (DROPS.chance * drops) / clover && roll < DROPS.chance * drops) {
+        events.push({ type: "talisman-worked", talisman: "clover", x, y });
+      }
     }
     const charge = dropsCharge(state);
     if (charge) pushDrop(state, "charge", x, y);
@@ -96,7 +102,7 @@ export function dropLoot(state: GameState, x: number, y: number): void {
 function dropsCharge(state: GameState): boolean {
   if (!needsCharge(state.player)) return false;
   const { chance, atLeastEvery } = DROPS.charge;
-  const { drops } = state.round;
+  const drops = dropFactorOf(state);
   state.sinceCharge += 1;
   if (
     random(state.lootDice) >= chance * drops &&
@@ -313,9 +319,7 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
   // A dead Seven collects nothing.
   const alive = state.over !== "lost";
   const restTicks = Math.round(LOOT.restSeconds * TICKS_PER_SECOND);
-  // Rubbed amber (a talisman) pulls the pieces from farther away.
-  const magnet =
-    LOOT.magnetDistance * (player.talismans.includes("amber") ? TALISMAN.amber.reach : 1);
+  const magnet = magnetOf(player);
 
   let kept = 0;
   for (const piece of state.loot) {
@@ -358,4 +362,30 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
 /** True while pollen still flies to Seven at the end of a level. */
 export function isPollenFlying(state: GameState): boolean {
   return state.loot.some((piece) => piece.kind === "pollen" && piece.homing === true);
+}
+
+/** The factor of the chance of a drop from the lucky clover (a talisman): 1 without it. */
+function cloverOf(player: Pick<Player, "talismans">): number {
+  return player.talismans.includes("clover") ? TALISMAN.clover.drops : 1;
+}
+
+/** The factor of the drops: the one of the round (its setting, or the level of the campaign), and the lucky clover. */
+export function dropFactorOf(state: GameState): number {
+  return state.round.drops * cloverOf(state.player);
+}
+
+/** How far the magnet of Seven pulls the loot. Rubbed amber (a talisman) pulls the pieces from farther away. */
+function magnetOf(player: Pick<Player, "talismans">): number {
+  return LOOT.magnetDistance * (player.talismans.includes("amber") ? TALISMAN.amber.reach : 1);
+}
+
+/** True while the rubbed amber pulls a piece that the plain magnet would not reach yet. */
+export function isAmberPulling(state: GameState): boolean {
+  const { player } = state;
+  const magnet = magnetOf(player);
+  if (state.over === "lost" || magnet <= LOOT.magnetDistance) return false;
+  return state.loot.some((piece) => {
+    const distance = Math.hypot(player.x - piece.x, player.y - piece.y);
+    return distance >= LOOT.magnetDistance && distance < magnet && !isHoming(piece);
+  });
 }

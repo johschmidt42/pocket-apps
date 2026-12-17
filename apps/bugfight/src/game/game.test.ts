@@ -3,6 +3,7 @@ import { TALISMAN } from "../content/talismans.ts";
 import userEvent from "@testing-library/user-event";
 import { LEAST_SPOTS, NO_UPGRADES, spotPrice, UPGRADES } from "../content/upgrades.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
+import { dropFactorOf } from "../sim/loot.ts";
 import {
   CAMPAIGN_LEVELS,
   LEVEL_IDS,
@@ -891,11 +892,11 @@ describe("the game", () => {
     // The clover makes more drops.
     await until(() => {
       expect(state().player).toMatchObject({ talismans: ["maple", "clover"], maple: { angle: 0 } });
-      expect(state().round.drops).toBeCloseTo(FACTORS.drops.normal * TALISMAN.clover.drops);
+      expect(dropFactorOf(state())).toBeCloseTo(FACTORS.drops.normal * TALISMAN.clover.drops);
     });
     game.toggleTalisman("clover");
     await until(() => {
-      expect(state().round.drops).toBeCloseTo(FACTORS.drops.normal);
+      expect(dropFactorOf(state())).toBeCloseTo(FACTORS.drops.normal);
     });
 
     game.start();
@@ -914,6 +915,29 @@ describe("the game", () => {
     await until(() => {
       expect(state().player).toMatchObject({ talismans: ["acorn", "rubber"], acorn: true });
     });
+  });
+
+  it("shows the signs of the worn talismans, and lights one when it worked", async () => {
+    const { game } = setup({ bot: true, level: 10 }, undefined, {
+      ...schema.initial().setup,
+      talismans: ["rubber", "horn"],
+    });
+    game.setTimeFactor(30);
+    game.openSetup();
+    game.start();
+    const sign = () => game.info().hud.talismans.find(({ talisman }) => talisman === "rubber");
+    await until(() => {
+      expect(game.info().hud.talismans.map(({ talisman }) => talisman)).toEqual(["rubber", "horn"]);
+    });
+    expect(sign()).toMatchObject({ lit: 0, fresh: false, on: false });
+    // The bot misses some time: a stone comes back from the edge.
+    await until(
+      () => {
+        expect(sign()).toMatchObject({ fresh: true });
+      },
+      { timeout: 15000 },
+    );
+    expect(sign()?.lit).toBeGreaterThan(0);
   });
 
   it("starts with the special weapon of the option", () => {
@@ -1747,7 +1771,7 @@ describe("the campaign", () => {
       game.openCampaign();
       game.start();
       await untilTick(state, 1);
-      return state().round.drops;
+      return dropFactorOf(state());
     };
     expect(await dropsWith(["clover"])).toBeCloseTo((await dropsWith([])) * TALISMAN.clover.drops);
   });

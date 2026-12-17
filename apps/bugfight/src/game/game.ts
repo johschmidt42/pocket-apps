@@ -118,6 +118,7 @@ import { boostSeconds, heartWaits, littleHeartSinks } from "../sim/drops.ts";
 import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { equip, fullCharges, magazineOfPlayer, wearTalismans } from "../sim/upgrades.ts";
+import { isTalismanOn, talismanOf } from "../sim/talisman-signs.ts";
 import { LEAST_SPOTS } from "../content/upgrades.ts";
 import { FORK_WAYS, NO_FORKS, withWay, WAY_STEPS } from "../content/forks.ts";
 import {
@@ -128,7 +129,7 @@ import {
   type GearItem,
 } from "../content/gear.ts";
 import { gain } from "../content/slots.ts";
-import { TALISMAN, TALISMANS, toggleFreeTalisman, type Talisman } from "../content/talismans.ts";
+import { TALISMANS, toggleFreeTalisman, type Talisman } from "../content/talismans.ts";
 import {
   dealTalismans,
   offersIn,
@@ -252,7 +253,17 @@ export type Hud = {
   checkpoint: number | null;
   /** The part that is left of the shield of dew and of the rush of sugar (drops), from 0 (none) to 1. */
   boosts: { shield: number; rush: number };
+  /** The signs of the talismans that Seven wears in this game, in the order of the list. */
+  talismans: readonly TalismanSign[];
 };
+
+/**
+ * The sign of a talisman in the cockpit (`sim/talisman-signs.ts`).
+ * - `lit`: the times that it worked in this game. A new number pops the sign.
+ * - `fresh`: true for a short real time after it worked. Then the sign shows the name of the talisman.
+ * - `on`: true while it works all the time, for example the horn with few spots. The sign glows.
+ */
+export type TalismanSign = { talisman: Talisman; lit: number; fresh: boolean; on: boolean };
 
 /**
  * The mode of the game: the campaign (its levels one after the other, see CAMPAIGN.md), or the free play (the player
@@ -571,6 +582,8 @@ const WORKSHOP_OPEN_SECONDS = 0.5;
 const CHECKPOINT_SECONDS = 0.6;
 /** The sign "Checkpoint" at the bottom right shows for this real time. */
 const CHECKPOINT_SIGN_SECONDS = 2;
+/** The sign of a talisman shows its name for this real time after it worked. */
+const TALISMAN_NAME_SECONDS = 1.5;
 
 /** The part that is left of the shield and of the rush, rounded: the displays change only in steps of 2 %. */
 function boostsOf(player: Player): Hud["boosts"] {
@@ -862,11 +875,7 @@ export function createGame(
             tougher: level === null ? {} : (partOf(level).tougher ?? {}),
             pollen: 1,
             budget: level?.pollen ?? null,
-            drops:
-              level === null
-                ? 0
-                : dropFactorIn(level) *
-                  (progress.talismans.worn.includes("clover") ? TALISMAN.clover.drops : 1),
+            drops: level === null ? 0 : dropFactorIn(level),
             staying: level === null ? [] : stayingIn(level),
             rareSpots: true,
             heart: level === null ? null : heartOf(level),
@@ -874,9 +883,7 @@ export function createGame(
         : {
             toughness: FACTORS.toughness[round.settings.toughness],
             pollen: FACTORS.pollen[round.settings.pollen],
-            drops:
-              FACTORS.drops[round.settings.drops] *
-              (freeTalismans.includes("clover") ? TALISMAN.clover.drops : 1),
+            drops: FACTORS.drops[round.settings.drops],
           };
     const created = createState(seedBase + games, first, { next, again, ...rules });
     const weapons = weaponsOfGame();
@@ -946,6 +953,9 @@ export function createGame(
   let alpha = 1;
   /** The presses of the special weapon with no charge left, in this game. */
   let emptyPresses = 0;
+  /** The times that each talisman worked in this game, and the real time that its sign still shows its name. */
+  const talismanLit = new Map<Talisman, number>();
+  const talismanNamed = new Map<Talisman, number>();
   /** The journey: the pollen of its levels before this one (see `LevelResult`). */
   let journey = NO_JOURNEY;
   /** The flow of the campaign from the settings. */
@@ -993,6 +1003,12 @@ export function createGame(
     lesson: mode === "campaign" ? lessonHint(state) : null,
     checkpoint: checkpointSeconds > 0 ? checkpoint : null,
     boosts: boostsOf(state.player),
+    talismans: state.player.talismans.map((talisman) => ({
+      talisman,
+      lit: talismanLit.get(talisman) ?? 0,
+      fresh: (talismanNamed.get(talisman) ?? 0) > 0,
+      on: isTalismanOn(state, talisman),
+    })),
   });
   const readInfo = (): GameInfo => ({
     screen,
@@ -1095,6 +1111,8 @@ export function createGame(
     bestProgress = 0;
     result = null;
     emptyPresses = 0;
+    talismanLit.clear();
+    talismanNamed.clear();
     endSeconds = 0;
     heldSeconds = 0;
     slowSeconds = 0;
@@ -1307,7 +1325,13 @@ export function createGame(
       bestProgress = Math.max(bestProgress, roundProgress(state));
       log?.happened(events, state);
       if (real > LATE_PICTURE_SECONDS) log?.stalled(real, state);
+      for (const [talisman, left] of talismanNamed) talismanNamed.set(talisman, left - real);
       for (const event of events) {
+        const worked = talismanOf(event);
+        if (worked !== null) {
+          talismanLit.set(worked, (talismanLit.get(worked) ?? 0) + 1);
+          talismanNamed.set(worked, TALISMAN_NAME_SECONDS);
+        }
         if (event.type === "player-hit" || event.type === "player-died") hurt = true;
         if (event.type === "player-hit") {
           loop.hitStop(HIT_STOP_SECONDS.hit);
@@ -1645,7 +1669,7 @@ export function createGame(
     toggleTalisman(talisman) {
       if (screen !== "setup") return;
       freeTalismans = toggleFreeTalisman(freeTalismans, talisman);
-      // The setup shows the next game: it gets the talismans, and the clover changes its drops.
+      // The setup shows the next game: it gets the talismans.
       newGame();
       publish();
     },

@@ -8,6 +8,7 @@ import type { SwarmAttack } from "../content/flies.ts";
 import type { KernelSize } from "../content/popcorn.ts";
 import type { CoalStuff, FossilName, LumpSize } from "../content/coal.ts";
 import type { PearlGiftName, Plant } from "../content/pearl.ts";
+import type { Talisman } from "../content/talismans.ts";
 import type { SwatTool } from "../content/swatter.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
@@ -571,6 +572,12 @@ export type SimEvent =
   | { type: "cork-bounce"; x: number; y: number; hit: boolean }
   /** The rubber ring (a talisman) sends a stone back from the edge of the field. */
   | { type: "rubber-bounce"; x: number; y: number }
+  /**
+   * A talisman without its own event worked here (the user, 2026-12-17: the player must see what a talisman does): the
+   * twin cherries gave two of a charge or a spot, the royal jelly made a boost longer, or the clover gave a drop that came
+   * only through it. The cockpit lights the icon of the talisman.
+   */
+  | { type: "talisman-worked"; talisman: Talisman; x: number; y: number }
   /** Seven lost a spot. */
   | { type: "player-hit" }
   /** Seven lost his last spot. The game is lost. */

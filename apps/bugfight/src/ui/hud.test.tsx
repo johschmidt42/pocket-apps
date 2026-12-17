@@ -26,6 +26,7 @@ const FULL: HudValues = {
   lesson: null,
   checkpoint: null,
   boosts: { shield: 0, rush: 0 },
+  talismans: [],
 };
 
 it("gives a screen reader the spots that Seven has left", () => {

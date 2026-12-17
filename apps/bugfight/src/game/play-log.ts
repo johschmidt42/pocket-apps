@@ -95,6 +95,8 @@ export function createPlayLog(write: (line: string) => void): PlayLog {
           );
         } else if (event.type === "drop-caught") {
           add(`  ${timeOf(state)} drop caught: ${event.kind}`);
+        } else if (event.type === "talisman-worked") {
+          add(`  ${timeOf(state)} talisman worked: ${event.talisman}`);
         } else if (event.type === "special-fired") {
           specials += 1;
         }

@@ -81,7 +81,7 @@ export function hurt(state: GameState, enemy: Enemy, damage: number, events: Sim
   sim.onHurt?.(state, enemy, before, events);
   if (enemy.hitPoints <= 0) {
     events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
-    if (!isLootless(enemy)) dropLoot(state, enemy.x, enemy.y);
+    if (!isLootless(enemy)) dropLoot(state, enemy.x, enemy.y, events);
     sim.onDeath?.(state, enemy);
     jumpFire(state, enemy, events);
     return true;

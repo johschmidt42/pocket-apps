@@ -10,7 +10,7 @@ import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { startLesson } from "./lesson.ts";
-import { dropLoot, dropShower, moveShowers } from "./loot.ts";
+import { dropFactorOf, dropLoot, dropShower, isAmberPulling, moveShowers } from "./loot.ts";
 import { createState, type DropLoot, type GameState, type Loot, type Pollen } from "./state.ts";
 import { step } from "./step.ts";
 
@@ -132,6 +132,42 @@ test("a charge has its own chance and its own count, only while Seven lacks one"
   // The other drops come as often as before.
   const rest = state.loot.filter((piece) => piece.kind === "drop").length - charges();
   expect(Math.abs(rest - others)).toBeLessThan(others * 0.4);
+});
+
+test("the lucky clover lets more drops come, and says which of them came only through it", () => {
+  const dropsWith = (talismans: GameState["player"]["talismans"]) => {
+    const state = emptyField();
+    state.player.talismans = talismans;
+    const events: SimEvent[] = [];
+    for (let death = 0; death < 4000; death++) dropLoot(state, 0, 0, events);
+    const drops = state.loot.filter((piece) => piece.kind === "drop").length;
+    const clover = events.filter(
+      (event) => event.type === "talisman-worked" && event.talisman === "clover",
+    ).length;
+    return { drops, clover };
+  };
+  const plain = dropsWith([]);
+  const lucky = dropsWith(["clover"]);
+  expect(plain.clover).toBe(0);
+  expect(lucky.drops).toBeGreaterThan(plain.drops * 1.2);
+  // About the drops more than without it: the others came by the plain chance, or for sure.
+  expect(lucky.clover).toBeGreaterThan(0);
+  expect(lucky.clover).toBeLessThan(lucky.drops - plain.drops * 0.6);
+  expect(dropFactorOf(emptyField())).toBe(1);
+});
+
+test("rubbed amber says when it pulls a piece that the plain magnet would not reach", () => {
+  const state = emptyField();
+  const far = grainAt(state.player.x + LOOT.magnetDistance + 60, state.player.y);
+  state.loot.push(far);
+  expect(isAmberPulling(state)).toBe(false);
+  state.player.talismans = ["amber"];
+  expect(isAmberPulling(state)).toBe(true);
+  far.x = state.player.x + LOOT.magnetDistance - 10;
+  expect(isAmberPulling(state)).toBe(false);
+  far.x = state.player.x + LOOT.magnetDistance + 60;
+  state.over = "lost";
+  expect(isAmberPulling(state)).toBe(false);
 });
 
 test("no drop comes by chance while the steps of a lesson run: a lesson brings its own", () => {
