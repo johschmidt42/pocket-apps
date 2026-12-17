@@ -22,7 +22,7 @@ import { placeOfMaple } from "../sim/maple.ts";
 import { speedIn } from "../sim/pearl-ring.ts";
 import type { GameState } from "../sim/state.ts";
 import { createFlameTexture } from "./flame-texture.ts";
-import { LAYER } from "./stage.ts";
+import { LAYER, ONE_PASS } from "./stage.ts";
 import { paintAirbell, paintMapleSeed } from "./talisman-painter.ts";
 
 /**
@@ -176,7 +176,12 @@ export function createTalismansView(): TalismansView {
   const bell = new Mesh(plane, bellMaterial);
   bell.name = "airbell";
   bell.position.z = LAYER.player + 38;
-  const pushMaterial = new MeshBasicMaterial({ color: "#d9f5ff", side: DoubleSide, ...clear });
+  const pushMaterial = new MeshBasicMaterial({
+    color: "#d9f5ff",
+    side: DoubleSide,
+    ...clear,
+    ...ONE_PASS,
+  });
   const air = airOf();
   const push = new Mesh(air, pushMaterial);
   push.name = "airbell-push";

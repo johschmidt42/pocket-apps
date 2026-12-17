@@ -11,6 +11,7 @@ import {
   AdditiveBlending,
   NormalBlending,
 } from "three";
+import { ONE_PASS } from "./stage.ts";
 
 /**
  * Many small painted pictures in one draw call: the whirligig beetles, their bubbles, the foam and the spouts of the pond.
@@ -133,6 +134,7 @@ export function createSpriteBatch({
     depthWrite: false,
     // A picture with a negative width is the mirror picture.
     side: DoubleSide,
+    ...ONE_PASS,
     blending: light ? AdditiveBlending : NormalBlending,
     uniforms: { sheet: { value: sheet }, frames: { value: frames }, gloss: { value: gloss } },
   });

@@ -477,8 +477,8 @@ const UPDATE_ORDER = allLayers([
   "debug",
 ]);
 
-function createView(container: HTMLElement, scene: SceneName): View {
-  const stage = createStage(container);
+function createView(container: HTMLElement, scene: SceneName, pixels?: number): View {
+  const stage = createStage(container, pixels);
 
   let shown = scene;
   let shownForm: SceneForm | null = null;
@@ -1738,8 +1738,11 @@ function createView(container: HTMLElement, scene: SceneName): View {
 export type ViewFactory = {
   /** False if the browser has no WebGL 2. Then the app shows a message. */
   supported: () => boolean;
-  /** Makes the picture in `container`, with the background of `scene`. */
-  create: (container: HTMLElement, scene: SceneName) => View;
+  /**
+   * Makes the picture in `container`, with the background of `scene`. `pixels` (`?pixels=0.5`) fixes the factor of the
+   * pixels of the picture.
+   */
+  create: (container: HTMLElement, scene: SceneName, pixels?: number) => View;
 };
 
 export const webglViewFactory: ViewFactory = { supported: supportsWebGL2, create: createView };

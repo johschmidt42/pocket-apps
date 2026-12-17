@@ -12,7 +12,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { FIELD } from "../sim/field.ts";
-import { createResolution, edgeSamples, nextResolution } from "./resolution.ts";
+import { createResolution, edgeSamples, fixedResolution, nextResolution } from "./resolution.ts";
 
 /** The canvas, the camera and the scene. The picture always has the shape of the field (16:9). */
 export type Stage = {
@@ -83,6 +83,14 @@ export const LAYER = {
 };
 
 /**
+ * Give this to each material that is see-through and has two sides (`DoubleSide`): three.js then draws it in one pass.
+ * Else it draws it two times, first the back and then the front, and before each pass it checks the shader of the
+ * material again (measured on 2026-12-17: about 12 % of the time of a frame in a level with many wings). Our materials
+ * of this kind are flat, in one color, or add light: in one pass they look the same.
+ */
+export const ONE_PASS = { forceSinglePass: true } as const;
+
+/**
  * A color with this factor is brighter than white. Only such colors glow.
  * Use it for enemy shots, sparks and flashes: `new Color(hex).multiplyScalar(GLOW)`.
  */
@@ -94,13 +102,15 @@ export const GLOW = 3;
  * After the picture, a glow effect (bloom) adds light around all that is brighter than white.
  * On a slow computer, the picture gets fewer pixels (see `resolution.ts`). Its size on the page stays the same. On a
  * sharp screen, the edges are not smoothed (`edgeSamples`): a frame then takes about half the time.
+ * `pixels` (the test option `?pixels=0.5`) fixes the factor of the pixels: then the picture never changes them.
  */
-export function createStage(container: HTMLElement): Stage {
+export function createStage(container: HTMLElement, pixels?: number): Stage {
   // No smoothing of the edges in the canvas: the chain of effects draws the picture into its own target, and only
   // a full rectangle comes to the canvas. The smoothing there cost about 10 % of a frame and did nothing.
   const renderer = new WebGLRenderer({ antialias: false });
   const fullPixelRatio = Math.min(window.devicePixelRatio, 2);
-  renderer.setPixelRatio(fullPixelRatio);
+  let resolution = pixels === undefined ? createResolution() : fixedResolution(pixels);
+  renderer.setPixelRatio(fullPixelRatio * resolution.factor);
   const canvas = renderer.domElement;
   container.append(canvas);
 
@@ -122,7 +132,7 @@ export function createStage(container: HTMLElement): Stage {
     type: HalfFloatType,
   });
   const composer = new EffectComposer(renderer, target);
-  composer.setPixelRatio(fullPixelRatio);
+  composer.setPixelRatio(fullPixelRatio * resolution.factor);
   composer.addPass(new RenderPass(scene, camera));
   // Strength 0.55, radius 0.5, and only colors over 1 glow.
   const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.55, 0.5, 1);
@@ -147,7 +157,6 @@ export function createStage(container: HTMLElement): Stage {
   observer.observe(container);
   fit();
 
-  let resolution = createResolution();
   /** The time of the last picture, in milliseconds. `null` before the first picture. */
   let lastRender: number | null = null;
   /** Measures the time from the last picture. After many slow or fast frames, it changes the pixels. */

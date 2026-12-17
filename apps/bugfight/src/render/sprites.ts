@@ -9,6 +9,7 @@ import {
   PlaneGeometry,
   type Texture,
 } from "three";
+import { ONE_PASS } from "./stage.ts";
 
 /**
  * Flat pictures that a view draws new in each frame: `begin()`, then `show()` for each picture, then `end()`. The view needs
@@ -81,6 +82,7 @@ export function createSprites(name: string): Sprites {
         transparent: true,
         depthWrite: false,
         side: DoubleSide,
+        ...ONE_PASS,
       });
       mesh = new Mesh(plane, material);
       mesh.matrixAutoUpdate = false;

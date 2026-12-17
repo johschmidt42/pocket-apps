@@ -29,6 +29,7 @@ import { between } from "./between.ts";
 import { canvasOf, textureOf } from "./canvas-of.ts";
 import { fill, glow, stroke, traceOval } from "./paint-canvas.ts";
 import { createWaterView, waterRing } from "./water-view.ts";
+import { ONE_PASS } from "./stage.ts";
 
 /**
  * The marks of the hunters from under the water (chapter 4): the bubbles and the closing ring where a diving beetle comes
@@ -202,6 +203,7 @@ export function createAmbushView(): AmbushView {
         transparent: true,
         depthWrite: false,
         side: DoubleSide,
+        ...ONE_PASS,
         vertexColors: shape.hasAttribute("color"),
       });
       const mesh = new Mesh(shape, material);

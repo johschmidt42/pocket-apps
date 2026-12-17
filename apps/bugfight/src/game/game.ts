@@ -455,6 +455,11 @@ export type GameOptions = {
   log?: boolean;
   /** Show the pictures per second at the top right of the field. */
   fps?: boolean;
+  /**
+   * The factor of the pixels of the picture, from 0.25 to 1 (`?pixels=0.5`: half the pixels in each direction). The
+   * picture keeps it. A test: if the game gets much faster with fewer pixels, the graphics chip is the limit.
+   */
+  pixels?: number;
   /** The level of the fire power at the start. */
   level?: number;
   /**
@@ -626,8 +631,9 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?hazard=popcorn` (or another name in `HAZARDS`, not the rain): the free play plays this hazard of the campaign.
  * - `?scene=pond` (or another name in `SCENES`), `?form=hollow` (or another name in `SCENE_FORMS`).
  * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?campaign=all`: all levels are won.
- * - `?log`: a log of the play. `?fps` (or `?fps=true`): the pictures per second at the top right. These two are the only
- *   options with which the game still saves (`savesWith()`).
+ * - `?log`: a log of the play. `?fps` (or `?fps=true`): the pictures per second at the top right. `?pixels=0.5`: the
+ *   picture has a fixed part of its pixels. These three are the only options with which the game still saves
+ *   (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
  * - `?crawl=rack` (`WOODLOUSE_ENTRIES` or `COCKROACH_ENTRIES`): the way in of the runners on the floor.
@@ -647,6 +653,8 @@ export function readOptions(search: string): GameOptions {
   };
   if (query.has("log")) options.log = true;
   if (query.has("fps") && query.get("fps") !== "false") options.fps = true;
+  const pixels = numberOf(query, "pixels");
+  if (pixels !== undefined) options.pixels = pixels;
   const level = numberOf(query, "level");
   if (level !== undefined) options.level = level;
   const rows = numberOf(query, "rows");
@@ -715,12 +723,15 @@ export function readOptions(search: string): GameOptions {
   return options;
 }
 
+/** The options of the address with which the game still saves. */
+const SAVING_OPTIONS = new Set(["log", "fps", "pixels"]);
+
 /**
- * True if a game with this address saves: the address has no options, or only `?log` and `?fps`. They only show what
- * happens. The other options are for tests and the developer: `?scene=` or a game of the bot must not change the save game.
+ * True if a game with this address saves: the address has no options, or only `?log`, `?fps` and `?pixels`. They only
+ * show what happens, or change only the sharpness of the picture. The other options are for tests and the developer: `?scene=` or a game of the bot must not change the save game.
  */
 export function savesWith(search: string): boolean {
-  return [...new URLSearchParams(search).keys()].every((name) => name === "log" || name === "fps");
+  return [...new URLSearchParams(search).keys()].every((name) => SAVING_OPTIONS.has(name));
 }
 
 /** The round at the start: the options of the address first, else the saved round. */
@@ -744,7 +755,7 @@ function withRows(wave: Wave, rows: number | undefined): Wave {
 export function createGame(
   container: HTMLElement,
   options: GameOptions,
-  createView: (container: HTMLElement, scene: SceneName) => View,
+  createView: (container: HTMLElement, scene: SceneName, pixels?: number) => View,
   saved?: SavedSetup,
   savedProgress: CampaignProgress = NEW_PROGRESS,
   /** Gets each picture of the game for the sounds: its events, its state and its screen. */
@@ -752,7 +763,7 @@ export function createGame(
 ): Game {
   let scene = options.scene ?? saved?.scene ?? DEFAULT_SCENE;
   let sevenColor: SevenColor = saved?.sevenColor ?? DEFAULT_SEVEN_COLOR;
-  const view = createView(container, scene);
+  const view = createView(container, scene, options.pixels);
   // The picture starts with the default color of Seven: a color of the save game goes to it too.
   if (sevenColor !== DEFAULT_SEVEN_COLOR) view.setSevenColor(sevenColor);
   if (options.form !== undefined) view.setScene(scene, options.form);

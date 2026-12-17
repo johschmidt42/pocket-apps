@@ -15,7 +15,7 @@ import { CHAMPAGNE_CORK } from "../content/weapons.ts";
 import { ease } from "../models/pose.ts";
 import type { Burst } from "./particles.ts";
 import type { BurstLook, FlightLook, SpecialLook } from "./special-looks.ts";
-import { GLOW } from "./stage.ts";
+import { GLOW, ONE_PASS } from "./stage.ts";
 
 /**
  * The look of the champagne cork.
@@ -99,6 +99,7 @@ function corkFlight(): FlightLook {
     blending: AdditiveBlending,
     depthWrite: false,
     side: DoubleSide,
+    ...ONE_PASS,
   });
   return {
     dress(holder, spin) {

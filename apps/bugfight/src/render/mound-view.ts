@@ -42,6 +42,7 @@ import {
 import { paintRaftUnderside } from "./raft-stand-painter.ts";
 import { SIGN_BOARD_SIZE, signGeometries, signTexture } from "./shop-sign.ts";
 import { drawnInFront, GROUND_Z, withPerspective } from "./tree-perspective.ts";
+import { ONE_PASS } from "./stage.ts";
 
 /**
  * The workshop of the ant nest in the picture (`mound-painter.ts`): a high mound of earth in 3D with the perspective
@@ -296,7 +297,12 @@ function createStuckSign(haze: Color, kind: MoundKind): { object: Group; dispose
   const boardMesh = new Mesh(board, woodMaterial);
   const pictureTexture = signTexture();
   const pictureMaterial = withPerspective(
-    new MeshLambertMaterial({ map: pictureTexture, transparent: true, side: DoubleSide }),
+    new MeshLambertMaterial({
+      map: pictureTexture,
+      transparent: true,
+      side: DoubleSide,
+      ...ONE_PASS,
+    }),
     haze,
   );
   pictureMaterial.polygonOffset = true;
@@ -418,7 +424,12 @@ function createPupa(haze: Color): { object: Group; dispose: () => void } {
   const curtainPicture = curtainTexture();
   const curtainGeometry = new CircleGeometry(PUPA.radius * 0.95, 32);
   const curtainMaterial = withPerspective(
-    new MeshLambertMaterial({ map: curtainPicture, transparent: true, side: DoubleSide }),
+    new MeshLambertMaterial({
+      map: curtainPicture,
+      transparent: true,
+      side: DoubleSide,
+      ...ONE_PASS,
+    }),
     haze,
   );
   // The case lies on the top, half its radius sunk in the earth, its long axis along `turn`.

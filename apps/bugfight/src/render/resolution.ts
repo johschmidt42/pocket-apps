@@ -24,26 +24,46 @@ export const RESOLUTION = {
   fastFrames: 180,
 };
 
-/** The factor of the pixel ratio, and the slow and the fast frames one after the other. */
-export type Resolution = { factor: number; slowFrames: number; fastFrames: number };
+/**
+ * The factor of the pixel ratio, and the slow and the fast frames one after the other. A fixed resolution
+ * (`fixedResolution`) never changes.
+ */
+export type Resolution = { factor: number; slowFrames: number; fastFrames: number; fixed: boolean };
 
 export function createResolution(): Resolution {
-  return { factor: 1, slowFrames: 0, fastFrames: 0 };
+  return { factor: 1, slowFrames: 0, fastFrames: 0, fixed: false };
+}
+
+/** The lowest factor of a fixed resolution: a quarter of the pixels in each direction. */
+const LOWEST_FIXED = 0.25;
+
+/**
+ * A resolution that stays at `factor`, for the test option `?pixels=0.5`. It shows if the pixels make a frame slow (the
+ * graphics chip) or not (the processor). The factor is between 0.25 and 1.
+ */
+export function fixedResolution(factor: number): Resolution {
+  return {
+    factor: Math.min(Math.max(factor, LOWEST_FIXED), 1),
+    slowFrames: 0,
+    fastFrames: 0,
+    fixed: true,
+  };
 }
 
 /** The resolution after one more frame that took `frameMs` milliseconds. */
 export function nextResolution(resolution: Resolution, frameMs: number): Resolution {
+  if (resolution.fixed) return resolution;
   const slowFrames = frameMs > RESOLUTION.slowMs ? resolution.slowFrames + 1 : 0;
   const fastFrames = frameMs < RESOLUTION.fastMs ? resolution.fastFrames + 1 : 0;
   if (slowFrames >= RESOLUTION.slowFrames && resolution.factor > RESOLUTION.lowest) {
     const factor = Math.max(resolution.factor * RESOLUTION.step, RESOLUTION.lowest);
-    return { factor, slowFrames: 0, fastFrames: 0 };
+    return { factor, slowFrames: 0, fastFrames: 0, fixed: false };
   }
   if (fastFrames >= RESOLUTION.fastFrames && resolution.factor < 1) {
     const factor = Math.min(resolution.factor / RESOLUTION.step, 1);
-    return { factor, slowFrames: 0, fastFrames: 0 };
+    return { factor, slowFrames: 0, fastFrames: 0, fixed: false };
   }
-  return { factor: resolution.factor, slowFrames, fastFrames };
+  return { factor: resolution.factor, slowFrames, fastFrames, fixed: false };
 }
 
 /**

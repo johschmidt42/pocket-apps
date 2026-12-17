@@ -21,7 +21,7 @@ import { TO_LINEAR } from "./glsl.ts";
 import { context2d } from "./paint-canvas.ts";
 import { FULL } from "./paint-shapes.ts";
 import type { Drifters, Fish, Marks } from "./scene-art.ts";
-import { LAYER } from "./stage.ts";
+import { LAYER, ONE_PASS } from "./stage.ts";
 import { drifterAt, fishAt, makeDrifters, makeMarks, makeSchools, markAt } from "./water-things.ts";
 import { waterRing } from "./water-view.ts";
 
@@ -62,6 +62,7 @@ export function createMarksView(random: () => number, look: Marks): ThingsView {
     blending: AdditiveBlending,
     depthWrite: false,
     side: DoubleSide,
+    ...ONE_PASS,
   });
   const object = new InstancedMesh(geometry, material, look.count);
   object.name = "water-marks";

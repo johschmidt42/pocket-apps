@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createResolution,
   edgeSamples,
+  fixedResolution,
   nextResolution,
   RESOLUTION,
   type Resolution,
@@ -52,6 +53,17 @@ describe("the resolution of the picture", () => {
   it("keeps the resolution between slow and fast", () => {
     const one = frames(createResolution(), RESOLUTION.slowFrames, 200);
     expect(frames(one, 1000, 35).factor).toBe(one.factor);
+  });
+
+  it("stays at a fixed factor (?pixels) after slow and fast frames", () => {
+    const half = fixedResolution(0.5);
+    expect(frames(half, 100, 200).factor).toBe(0.5);
+    expect(frames(half, 1000, 5).factor).toBe(0.5);
+  });
+
+  it("keeps a fixed factor between a quarter and the full resolution", () => {
+    expect(fixedResolution(0.1).factor).toBe(0.25);
+    expect(fixedResolution(3).factor).toBe(1);
   });
 });
 

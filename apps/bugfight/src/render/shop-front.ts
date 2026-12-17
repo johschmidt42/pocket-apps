@@ -24,6 +24,7 @@ import {
 import { VISIT } from "../sim/lesson.ts";
 import { roundBox, SIGN_BOARD_SIZE, signGeometries, signTexture } from "./shop-sign.ts";
 import { canvasTexture, liftScale, withPerspective } from "./tree-perspective.ts";
+import { ONE_PASS } from "./stage.ts";
 
 /**
  * The front of the shop of the mechanic, on the trunk of the tall tree (`shop-tree.ts`), seen from above with the
@@ -515,7 +516,7 @@ export function createShopFront(radius: (lift: number) => number, haze: Color): 
     transparent: boolean,
   ) => {
     const material = withPerspective(
-      new MeshLambertMaterial({ map: texture, transparent, side: DoubleSide }),
+      new MeshLambertMaterial({ map: texture, transparent, side: DoubleSide, ...ONE_PASS }),
       haze,
     );
     geometries.push(geometry);

@@ -119,7 +119,9 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress, saved?: S
     height: 450,
     toJSON: () => ({}),
   });
-  const createView = vi.fn<(container: HTMLElement, scene: SceneName) => View>(() => view);
+  const createView = vi.fn<(container: HTMLElement, scene: SceneName, pixels?: number) => View>(
+    () => view,
+  );
   const onFrame = vi.fn<(frame: SoundFrame) => void>();
   // The random numbers start at the number of the game, as in a replay.
   const created = createGame(
@@ -165,6 +167,20 @@ async function openWorkshop(game: Game): Promise<void> {
   );
   game.setTimeFactor(1);
 }
+
+describe("the fixed pixels of the picture (?pixels)", () => {
+  it("come from the address, and the game still saves with them", () => {
+    expect(readOptions("?pixels=0.5")).toMatchObject({ pixels: 0.5 });
+    expect(readOptions("?pixels=many")).not.toHaveProperty("pixels");
+    expect(savesWith("?fps&pixels=0.5")).toBe(true);
+    expect(savesWith("?pixels=0.5&level=5")).toBe(false);
+  });
+
+  it("go to the picture", () => {
+    const { createView } = setup({ pixels: 0.5 });
+    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), expect.any(String), 0.5);
+  });
+});
 
 describe("the pictures per second", () => {
   it("are on with ?fps or ?fps=true, off with ?fps=false, and the game still saves with them", () => {
@@ -650,7 +666,7 @@ describe("the game", () => {
 
   it("paints the garden first, and lets the player choose the pond on the setup screen", async () => {
     const { game, view, createView, state } = setup();
-    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), "garden");
+    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), "garden", undefined);
     expect(game.info().scene).toBe("garden");
     // Not on the title.
     game.setScene("pond");
@@ -817,7 +833,7 @@ describe("the game", () => {
 
   it("starts with the scene of the option", () => {
     const { game, createView } = setup({ scene: "pond" });
-    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), "pond");
+    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), "pond", undefined);
     expect(game.info().scene).toBe("pond");
   });
 

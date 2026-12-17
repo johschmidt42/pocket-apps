@@ -25,6 +25,7 @@ import { leafGeometry } from "./leaf-geometry.ts";
 import { pictureTexture } from "./pictures.ts";
 import { fadingOutlineMaterial, outlineMaterial } from "./outline.ts";
 import { shineOf, toonMaterial } from "./toon.ts";
+import { ONE_PASS } from "./stage.ts";
 
 /** What the game knows about a figure at each picture. The view adds the times. */
 export type LiveInput = Pick<
@@ -209,6 +210,7 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
           transparent: true,
           opacity: 0.42,
           side: DoubleSide,
+          ...ONE_PASS,
           depthWrite: false,
         });
       }
