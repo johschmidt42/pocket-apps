@@ -1484,6 +1484,9 @@ export function createGame(
         mode = "free";
         view.setScene(scene);
         newGame();
+      } else if (screen === "won" || screen === "lost") {
+        // The setup shows the next game, not the end of the last one.
+        newGame();
       }
       change("setup");
     },

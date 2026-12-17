@@ -2467,6 +2467,8 @@ const ENGLISH = {
   pause: "Paused",
   resume: "Resume",
   mainMenu: "Main menu",
+  /** The button after a game of the free play: back to its setup. */
+  toSetup: "Choose fight",
   won: "Victory",
   lost: "Game Over",
   lostLine: "Not one spot left.",
@@ -5503,6 +5505,7 @@ const GERMAN: Texts = {
   pause: "Pause",
   resume: "Weiter",
   mainMenu: "Hauptmenü",
+  toSetup: "Kampf wählen",
   won: "Gewonnen",
   lost: "Verloren",
   lostLine: "Kein Lebenspunkt mehr übrig.",

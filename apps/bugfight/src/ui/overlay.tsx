@@ -325,6 +325,7 @@ export function Overlay({
               : null
           }
           onAgain={game.again}
+          onSetup={game.openSetup}
           onQuit={game.quit}
         />
       )}

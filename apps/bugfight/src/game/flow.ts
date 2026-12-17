@@ -80,7 +80,8 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
     case "leave":
       return screen === "workshop" ? "playing" : screen;
     case "setup":
-      return screen === "title" ? "setup" : screen;
+      // After a game of the free play, the setup comes back with its settings (the user, 2026-12-17).
+      return screen === "title" || over ? "setup" : screen;
     case "settings":
       return screen === "title" ? "settings" : screen;
     case "figures":

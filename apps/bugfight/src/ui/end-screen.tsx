@@ -26,7 +26,7 @@ export type CampaignEnd = {
 };
 
 /**
- * The screen after a game: "won" or "lost". In the free play, a new game or the way back to the title. In the
+ * The screen after a game: "won" or "lost". In the free play, a new game, the way back to its setup or to the title. In the
  * campaign, a won level has its own screen (`ClearedScreen`). After a lost level, the level starts again.
  */
 export function EndScreen({
@@ -34,6 +34,7 @@ export function EndScreen({
   score,
   campaign,
   onAgain,
+  onSetup,
   onQuit,
 }: {
   won: boolean;
@@ -42,6 +43,8 @@ export function EndScreen({
   /** The end of a level of the campaign. Null in the free play. */
   campaign: CampaignEnd | null;
   onAgain: () => void;
+  /** The free play: back to its setup, with the settings of this game. */
+  onSetup: () => void;
   onQuit: () => void;
 }) {
   const texts = useTexts();
@@ -75,7 +78,10 @@ export function EndScreen({
         {texts.again}
       </ActionButton>
       {campaign === null ? (
-        <ActionButton onClick={onQuit}>{texts.mainMenu}</ActionButton>
+        <div className="flex gap-[1.2cqw]">
+          <ActionButton onClick={onSetup}>{texts.toSetup}</ActionButton>
+          <ActionButton onClick={onQuit}>{texts.mainMenu}</ActionButton>
+        </div>
       ) : (
         <div className="flex gap-[1.2cqw]">
           <ActionButton onClick={campaign.onMap}>{texts.toMap}</ActionButton>

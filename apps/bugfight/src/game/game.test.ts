@@ -451,6 +451,26 @@ describe("the game", () => {
     expect(game.info().hud.spots).toBe(1);
   }, 20000);
 
+  it("goes back to the setup of the free play after a lost game, with a new game of the same round", async () => {
+    const { game, state, user } = setup({ spots: 1 });
+    game.setTimeFactor(30);
+    game.openSetup();
+    game.start();
+    await user.pointer({ target: document.body, coords: { clientX: 400, clientY: 102.5 } });
+    await until(
+      () => {
+        expect(game.info().screen).toBe("lost");
+      },
+      { timeout: 15000 },
+    );
+    game.openSetup();
+    expect(game.info().screen).toBe("setup");
+    await until(() => {
+      expect(state().over).toBeNull();
+      expect(state().player.spots).toBe(1);
+    });
+  }, 20000);
+
   it("can have a small wave, for a computer that draws slowly", async () => {
     const { game, state, user } = setup({ rows: 1 });
     game.openSetup();
