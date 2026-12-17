@@ -13,7 +13,7 @@ The steps are from the map of chapter 2 (2026-12-17). For chapter 2, Gemini pain
 | Chapter 2 | Painted (`chapter2.webp`), sketch `chapter2.py`              |
 | Chapter 3 | Painted (`chapter3.webp`), sketch `chapter3.py`              |
 | Chapter 4 | Painted (`chapter4.webp`), sketch `chapter4.py`              |
-| Chapter 5 | Open. This is the next map.                                  |
+| Chapter 5 | Painted (`chapter5.webp`), sketch `chapter5.py`              |
 
 Do the chapters in their order. When a map is painted, change this table.
 
@@ -72,7 +72,7 @@ A chapter file has three parts. Then it calls `main(LEVELS, sketch, ZONES)` from
 
 Do this:
 
-1. Copy the file of the last chapter: `cp prototypes/bugfight/art/maps/chapter4.py prototypes/bugfight/art/maps/chapter5.py`.
+1. Copy the file of the last chapter: `cp prototypes/bugfight/art/maps/chapter5.py prototypes/bugfight/art/maps/chapter6.py`.
 2. Write the levels of the new chapter into `LEVELS`.
 3. Change `sketch()`: draw each area as simple colored shapes with the main colors of its form. Draw the landmark large.
 4. Run the script, and turn the SVG files into PNG files:
@@ -88,7 +88,7 @@ Do this:
 
 ### 4. Write the prompt
 
-The user attaches two pictures in this order: first `plain.png`, then the map of the chapter before as the style reference. For chapter 5, this is `apps/bugfight/src/ui/maps/chapter4.webp`, or the JPEG of it that the user downloaded from Gemini.
+The user attaches two pictures in this order: first `plain.png`, then the map of the chapter before as the style reference. For chapter 6, this is `apps/bugfight/src/ui/maps/chapter5.webp`, or the JPEG of it that the user downloaded from Gemini.
 
 - Describe each place with words for its position: "bottom left", "at the right edge", "top right of the center". Do not use per cent values: a prompt with zones in % made Gemini paint a dungeon plan.
 - Name the main colors and one cool accent of the location. Use the colors from `../STYLE.md` and the forms of the levels.
@@ -121,6 +121,8 @@ No characters, no insects, no paths other than the leaf road, no text, no labels
 - Fix small faults in rounds. The user attaches the picture and writes: "Keep this picture exactly as it is: the places, the shapes, the colors and the light. Change only two things: 1. … 2. …". One or two small local changes in one round worked well. Chapter 2 needed one round (an uneven fairy ring, a leaf road that did not look like a dotted line).
 - Do not ask for other light in such a round: "Keep this picture exactly as it is" holds Gemini back too much, and the light changed nearly nothing. A stronger prompt paints a new picture, and the places move.
 - If the places are wrong after two runs, change the sketch or the prompt. Do not try more rounds on a bad picture.
+- If the picture is a flat plan with hard black outlines (as a tile set of a game), run again with a style sentence near the top of the prompt: "The style is the most important thing: soft hand-painted brush work as in the second image, with soft edges, soft shadows and rich light. No black outlines, no clean tile pattern." Also describe the slant by what it shows, for example "we see a little of the sides of the barrels". This fixed the cellar of chapter 5 (2026-12-17). A sketch with hard patterns (tiles, plates) leads Gemini to this look.
+- Gemini can paint a word of the prompt as text, for example "DECORATIVE" on a stone after "worn carved signs". Look for letters in each picture.
 - The user can also fix a picture in Gemini without Claude. Then always use the newest download.
 
 ### 6. Build the picture into the game
@@ -169,5 +171,6 @@ Use a worktree, as for each change (see `CLAUDE.local.md`).
 | `chapter2.py` | The sketch of chapter 2, the forest floor. Painted in version 79.0.               |
 | `chapter3.py` | The sketch of chapter 3, the picnic. Painted in version 81.0.                     |
 | `chapter4.py` | The sketch of chapter 4, the pond. Painted in version 82.0.                       |
+| `chapter5.py` | The sketch of chapter 5, the vaulted cellar. Painted in version 85.0.             |
 
 The scripts need Python 3 and `rsvg-convert`. The WebP step needs `cwebp`. Install both with Homebrew: `brew install librsvg webp`. The scripts make the same sketch at each run.

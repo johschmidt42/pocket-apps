@@ -405,7 +405,7 @@ Rules and numbers:
 - **A bug that the bot found:** a cockroach that got behind Seven stayed there for minutes: no stone reached it, and it did not attack. Now it runs out of the bottom and comes in again over him.
 - **The workshops** stand on the head of a large wine barrel (the stand "barrel"). Each of the four workshops has something new: the attachment, the last steps of the coating and the drum, the champagne cork (a new special weapon, 130) and two new talismans (the old key and the rubber ring). The strength and the magazine have no new step. See "What a workshop sells" and "The things of the workshops of chapter 5" in DESIGN.md.
 - **The music:** three pieces for the levels (the cellar, the coal after the first workshop, the vault after the second), and one for each boss.
-- **The map:** the way goes down: along the top to the Deathwatch in the right curve, back through the middle to the Cockroach King in the left curve, and along the bottom to the Iron Woodlouse.
+- **The map:** on the painted map of chapter 5 (85.0): the vaulted cellar as one large hall without its roof, made from a layout sketch of Claude. The way goes down: along the top from the stairs in the daylight past the pantry with the mousetraps to the wine cellar and the Deathwatch at its old barrel in the right curve, back through the middle past the coal and the chute to the boiler and the Cockroach King in the left curve, then along the bottom past the old drain and the candles of the old vault to the Iron Woodlouse on the edge of the old well.
 
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 

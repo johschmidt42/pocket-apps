@@ -107,16 +107,16 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "mosquito-workshop": { x: 45.5, y: 25, place: "top-[25cqw] left-[45.5cqw]", size: "step" },
   "giant-mosquito": { x: 26.5, y: 27.5, place: "top-[27.5cqw] left-[26.5cqw]", size: "end" },
   // Chapter 5: the way goes down. Along the top to the Deathwatch in the right curve, back through the middle to the
-  // Cockroach King in the left curve, then along the bottom to the Iron Woodlouse.
+  // Cockroach King in the left curve, then along the bottom to the Iron Woodlouse on the edge of the old well.
   "attachment-workshop": { x: 16, y: 15.5, place: "top-[15.5cqw] left-[16cqw]", size: "step" },
   "cellar-stairs": { x: 31, y: 17.5, place: "top-[17.5cqw] left-[31cqw]", size: "step" },
   pantry: { x: 46, y: 15, place: "top-[15cqw] left-[46cqw]", size: "step" },
   mousetraps: { x: 61, y: 17.5, place: "top-[17.5cqw] left-[61cqw]", size: "step" },
   "wine-cellar": { x: 74.5, y: 15.5, place: "top-[15.5cqw] left-[74.5cqw]", size: "step" },
   deathwatch: { x: 86, y: 23, place: "top-[23cqw] left-[86cqw]", size: "mini" },
-  "deathwatch-workshop": { x: 77, y: 25.5, place: "top-[25.5cqw] left-[77cqw]", size: "step" },
+  "deathwatch-workshop": { x: 75, y: 23.5, place: "top-[23.5cqw] left-[75cqw]", size: "step" },
   "coal-cellar": { x: 62, y: 24.5, place: "top-[24.5cqw] left-[62cqw]", size: "step" },
-  "coal-chute": { x: 47, y: 26, place: "top-[26cqw] left-[47cqw]", size: "step" },
+  "coal-chute": { x: 49, y: 25.5, place: "top-[25.5cqw] left-[49cqw]", size: "step" },
   "boiler-room": { x: 31, y: 24.5, place: "top-[24.5cqw] left-[31cqw]", size: "step" },
   "roach-king": { x: 14, y: 28, place: "top-[28cqw] left-[14cqw]", size: "mini" },
   "roach-workshop": { x: 22.5, y: 36.5, place: "top-[36.5cqw] left-[22.5cqw]", size: "step" },
@@ -124,7 +124,7 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   candlelight: { x: 40.5, y: 37, place: "top-[37cqw] left-[40.5cqw]", size: "step" },
   "old-vault": { x: 49.5, y: 34.5, place: "top-[34.5cqw] left-[49.5cqw]", size: "step" },
   "woodlouse-workshop": { x: 57.5, y: 37, place: "top-[37cqw] left-[57.5cqw]", size: "step" },
-  "iron-woodlouse": { x: 69.5, y: 34.5, place: "top-[34.5cqw] left-[69.5cqw]", size: "end" },
+  "iron-woodlouse": { x: 78, y: 35.4, place: "top-[35.4cqw] left-[78cqw]", size: "end" },
 };
 
 /**
