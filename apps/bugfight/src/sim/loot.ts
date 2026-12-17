@@ -70,7 +70,7 @@ function pushPollen(
  * (2026-12-10): the chance, the grains and the side of a clump. All other chance of the pollen comes from its own
  * generator (`lootDice`). Thus a change of the jumps of the pollen does not change the fights.
  */
-export function dropLoot(state: GameState, x: number, y: number, events: SimEvent[] = []): void {
+export function dropLoot(state: GameState, x: number, y: number, events: SimEvent[]): void {
   const { rareSpots } = state.round;
   const clover = cloverOf(state.player);
   // In the campaign, more drops come while Seven has few spots.

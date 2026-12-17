@@ -277,7 +277,8 @@ export function millipedeDied(state: GameState, dead: Millipede): void {
   // It breaks behind its dead head: no weapon killed it, so `hurt()` gave it no loot.
   if (dead.state === "bursting" && dead.hitPoints > 0) {
     dead.hitPoints = 0;
-    dropLoot(state, dead.x, dead.y);
+    // An `onDeath` gives no events: here the clover shows no sign. This drop is rare.
+    dropLoot(state, dead.x, dead.y, []);
   }
   if (body === undefined) return;
   if (!dead.head) {

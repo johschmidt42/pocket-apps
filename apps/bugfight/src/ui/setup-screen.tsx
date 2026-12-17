@@ -63,7 +63,7 @@ export function SetupScreen({
   return (
     <MenuScreen title={texts.setupTitle} onBack={onBack}>
       {/* A smaller gap than in the other menus: with the icons, the panel must still fit without a scrollbar. */}
-      <div className="flex flex-col gap-[0.45cqw]">
+      <div className="flex flex-col gap-[0.2cqw]">
         <SceneChoice scene={scene} onChange={onScene} />
         {/* The two weapons share one row: the panel does not get taller. A gap with a thin line divides the two
             choices, so that the player sees which buttons belong together. The parts of the row are 3 to 2: the 3

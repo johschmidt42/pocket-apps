@@ -77,7 +77,7 @@ function run(state: GameState, seconds: number): SimEvent[] {
 test("about each fourth dead enemy with no drop drops pollen, most of the time one grain", () => {
   const state = emptyField();
   const deaths = 4000;
-  for (let death = 0; death < deaths; death++) dropLoot(state, 0, 0);
+  for (let death = 0; death < deaths; death++) dropLoot(state, 0, 0, []);
   const pollen = state.loot.filter((piece) => piece.kind === "pollen");
   const drops = state.loot.length - pollen.length;
   const share = pollen.length / (deaths - drops);
@@ -104,7 +104,7 @@ test("a drop comes by chance, and for sure after some enemies with no drop", () 
   const drops = () => state.loot.filter((piece) => piece.kind === "drop").length;
   for (let death = 0; death < deaths; death++) {
     const before = drops();
-    dropLoot(state, 0, 0);
+    dropLoot(state, 0, 0, []);
     since = drops() > before ? 0 : since + 1;
     longest = Math.max(longest, since);
   }
@@ -120,13 +120,13 @@ test("a charge has its own chance and its own count, only while Seven lacks one"
     state.loot.filter((piece) => piece.kind === "drop" && piece.drop === "charge").length;
   const deaths = 4000;
   // With all charges, none comes, and none of the other drops is one.
-  for (let death = 0; death < deaths; death++) dropLoot(state, 0, 0);
+  for (let death = 0; death < deaths; death++) dropLoot(state, 0, 0, []);
   expect(charges()).toBe(0);
   expect(state.sinceCharge).toBe(0);
   const others = state.loot.filter((piece) => piece.kind === "drop").length;
   state.loot = [];
   state.player.charges = 0;
-  for (let death = 0; death < deaths; death++) dropLoot(state, 0, 0);
+  for (let death = 0; death < deaths; death++) dropLoot(state, 0, 0, []);
   expect(deaths / charges()).toBeGreaterThan(75);
   expect(deaths / charges()).toBeLessThan(120);
   // The other drops come as often as before.
@@ -173,13 +173,13 @@ test("rubbed amber says when it pulls a piece that the plain magnet would not re
 test("no drop comes by chance while the steps of a lesson run: a lesson brings its own", () => {
   const state = emptyField();
   startLesson(state, [{ kind: "collect" }]);
-  for (let death = 0; death < 200; death++) dropLoot(state, 0, 0);
+  for (let death = 0; death < 200; death++) dropLoot(state, 0, 0, []);
   expect(state.loot.some((piece) => piece.kind === "drop")).toBe(false);
 });
 
 test("a game with no drops has no drops", () => {
   const state = createState(1, { ants: FIRST_ANTS }, { drops: 0 });
-  for (let death = 0; death < 200; death++) dropLoot(state, 0, 0);
+  for (let death = 0; death < 200; death++) dropLoot(state, 0, 0, []);
   expect(state.loot.some((piece) => piece.kind === "drop")).toBe(false);
 });
 
@@ -228,7 +228,7 @@ test("the shares of the clumps add up to all drops", () => {
 
 test("counts the grains of pollen that the enemies dropped", () => {
   const state = createState(1, { ants: FIRST_ANTS });
-  for (let enemy = 0; enemy < 40; enemy++) dropLoot(state, 0, 0);
+  for (let enemy = 0; enemy < 40; enemy++) dropLoot(state, 0, 0, []);
   const grains = grainsIn(state.loot);
   expect(grains).toBeGreaterThan(0);
   expect(state.dropped).toBe(grains);
@@ -259,7 +259,7 @@ test("in the campaign, drops come about two times as often while Seven has 3 spo
       state.sinceDrop = 0;
       let deaths = 0;
       while (state.loot.every((piece) => piece.kind !== "drop")) {
-        dropLoot(state, 0, 0);
+        dropLoot(state, 0, 0, []);
         deaths += 1;
       }
       longest = Math.max(longest, deaths);
@@ -276,7 +276,7 @@ test("a dead ant can drop pollen at its place", () => {
   const seed = Array.from({ length: 50 }, (_, index) => index + 1).find((candidate) => {
     const state = emptyField();
     state.seed = candidate;
-    dropLoot(state, 5, 6);
+    dropLoot(state, 5, 6, []);
     return state.loot.length === 1;
   });
   expect(seed).toBeDefined();

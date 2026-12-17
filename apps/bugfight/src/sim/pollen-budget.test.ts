@@ -44,7 +44,7 @@ describe("the fixed sum of pollen of a level", () => {
     /** The grains that fell after each death. */
     const fallen = state.enemies.map((enemy) => {
       enemy.hitPoints = 0;
-      dropLoot(state, 0, 0);
+      dropLoot(state, 0, 0, []);
       return state.dropped;
     });
     // The pollen comes evenly: after half of the enemies, not all of it fell.

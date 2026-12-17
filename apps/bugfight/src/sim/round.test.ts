@@ -104,7 +104,7 @@ describe("the settings of a round", () => {
   test("pollen and drops: more or fewer, each by its own setting", () => {
     const counts = (factor: number) => {
       const state = createState(1, WAVES.ants, { pollen: factor, drops: factor });
-      for (let index = 0; index < 1200; index++) dropLoot(state, 0, 0);
+      for (let index = 0; index < 1200; index++) dropLoot(state, 0, 0, []);
       return {
         pollen: state.loot.filter((piece) => piece.kind === "pollen").length,
         drops: state.loot.filter((piece) => piece.kind === "drop").length,
@@ -122,7 +122,7 @@ describe("the settings of a round", () => {
     expect(LOOT.chance * 2).toBeLessThan(1);
     // Each setting alone.
     const onlyDrops = createState(1, WAVES.ants, { drops: 2 });
-    for (let index = 0; index < 1200; index++) dropLoot(onlyDrops, 0, 0);
+    for (let index = 0; index < 1200; index++) dropLoot(onlyDrops, 0, 0, []);
     const drops = onlyDrops.loot.filter((piece) => piece.kind === "drop").length;
     expect(drops).toBeGreaterThan(normal.drops * 1.4);
     expect(onlyDrops.loot.length - drops).toBeLessThan(normal.pollen * 1.2);

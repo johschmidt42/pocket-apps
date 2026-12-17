@@ -44,7 +44,10 @@ export const TALISMANS = [
 ] as const;
 export type Talisman = (typeof TALISMANS)[number];
 
-/** The price of each talisman in pollen. (The user, 2026-12-17: the river pearl 250, first 180; the royal jelly 200, first 160; the twin cherries 200.) */
+/**
+ * The price of each talisman in pollen. The user set three prices on 2026-12-17. The river pearl costs 250 (first 180).
+ * The royal jelly costs 200 (first 160). The twin cherries cost 200.
+ */
 export const TALISMAN_PRICES: Record<Talisman, number> = {
   pouch: 120,
   acorn: 200,

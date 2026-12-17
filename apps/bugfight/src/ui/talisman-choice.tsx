@@ -36,11 +36,13 @@ export function TalismanChoice({
   const pressed = useRef(false);
   const shown = pointed ?? focused;
   return (
-    <div className="relative flex flex-col gap-[0.35cqw]">
-      <p id={labelId} className={MENU_LABEL}>
+    // The label is in the line of the icons: the setup must fit without a scrollbar in a low window. A narrow field
+    // (less than 720 pixels, a phone) has no room for the row: the free play there has no talismans.
+    <div className="flex items-center gap-[0.8cqw] @max-[720px]:hidden">
+      <p id={labelId} className={cn(MENU_LABEL, "w-[8.5cqw] shrink-0")}>
         {texts.talismanChoice(worn.length, MOST_FREE_TALISMANS)}
       </p>
-      <div>
+      <div className="relative min-w-0 flex-1">
         <ToggleGroup
           type="multiple"
           aria-labelledby={labelId}
@@ -77,14 +79,14 @@ export function TalismanChoice({
               onBlur={() => {
                 setFocused(null);
               }}
-              className={cn(MENU_ITEM, "min-w-0 px-[0.2cqw] py-[0.15cqw]")}
+              className={cn(MENU_ITEM, "min-w-0 px-[0.2cqw] py-[0.05cqw]")}
             >
               {/* Only a picture: the name of the talisman is its text. */}
               <svg
                 viewBox="0 0 40 40"
                 role="presentation"
                 aria-hidden="true"
-                className="size-[2.4cqw] max-w-full"
+                className="size-[2cqw] max-w-full"
               >
                 {TALISMAN_ICONS[talisman]}
               </svg>
