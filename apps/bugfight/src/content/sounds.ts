@@ -1494,7 +1494,9 @@ const CATALOG = {
   }, // -35 with many spiderlings, a loop
   // The music (ElevenLabs Music, 60 s for each piece, the take with the smaller loudness range; the other take is in the
   // library). It loops without its intro and its ending.
-  musicMenu: music("loop-musicMenu-2", 48.082, 0.49), // -34 integrated (the whole piece, not its loudest moment)
+  // Cool and easygoing, with a whistle (the user, 2026-12-17): the first menu piece (loop-musicMenu-2) was too sweet,
+  // the badass takes too hard, a calm one too much like elevator music. All takes are in the sound library.
+  musicMenu: music("loop-musicTitleEasy-1", 48.029, 0.182), // -34 integrated
   musicMap: music("loop-musicMap-2", 48.082, 0.21), // -34 integrated (the whole piece, not its loudest moment)
   // The music of the map of each chapter (the tutorial has musicMap).
   musicMapAntnest: music("loop-musicMapAntnest-2", 48.029, 0.254), // -34 integrated

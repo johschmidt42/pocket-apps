@@ -181,7 +181,6 @@ export function Overlay({
       )}
       {info.screen === "title" && (
         <TitleScreen
-          sevenColor={info.sevenColor}
           onCampaign={game.openCampaign}
           onFreePlay={game.openSetup}
           onSettings={game.openSettings}
