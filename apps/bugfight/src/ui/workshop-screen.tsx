@@ -150,8 +150,8 @@ export function WorkshopScreen({
   greeting: WorkshopGreeting;
   /** What the workshop sells. After the choice at its fork, the mechanic has other words. */
   shop: Shop;
-  /** What the workshops before this one sold (`soldBefore()`): the other things are news. */
-  before: Sold;
+  /** What the workshops before this one sold (`soldBefore()`): the other things are news. Null: all are new, none is marked. */
+  before: Sold | null;
   /** The highest fire power of this chapter: the board of the basics shows it. */
   highest: number;
   progress: CampaignProgress;

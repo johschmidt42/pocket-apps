@@ -5,7 +5,7 @@ import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
   it("is at schema version 16: the setup of the free play keeps its talismans", () => {
-    expect(currentVersion(schema)).toBe(16);
+    expect(currentVersion(schema)).toBe(17);
   });
 
   it("starts with the default setup and no records", () => {
@@ -26,6 +26,7 @@ describe("the data file of Bugfight", () => {
       powers: {},
       talismans: { owned: [], worn: [], places: 1 },
       shelf: null,
+      seenTalismans: [],
       earned: {},
       bonuses: { noDamage: [], allPollen: [] },
     });

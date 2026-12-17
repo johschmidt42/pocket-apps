@@ -1922,6 +1922,7 @@ export const NEW_PROGRESS: CampaignProgress = {
   powers: {},
   talismans: NO_TALISMANS,
   shelf: null,
+  seenTalismans: [],
   earned: {},
   bonuses: { noDamage: [], allPollen: [] },
 };
@@ -2070,14 +2071,16 @@ export function workshopsBefore(level: CampaignLevel): number {
 
 /**
  * The most steps of each thing that the workshops before this level sold, in the order of the campaign (`newsOf()`). At a fork,
- * the player saw both ways on the cards of the choice: they count as sold before.
+ * the player saw both ways on the cards of the choice: they count as sold before. Null if no workshop before this level sold
+ * a thing: there, all things are new.
  */
-export function soldBefore(level: CampaignLevel): Sold {
+export function soldBefore(level: CampaignLevel): Sold | null {
   const index = CAMPAIGN_LEVELS.findIndex((entry) => entry.level === level);
   if (index < 0) throw new Error(`The level ${level.id} is not in the campaign.`);
   const before = CAMPAIGN_LEVELS.slice(0, index).flatMap((entry) =>
-    entry.level.kind === "workshop" ? [soldIn(entry.level.stock, chapterOf(entry.level))] : [],
+    entry.level.kind === "workshop" ? [soldIn(entry.level.stock)] : [],
   );
+  if (Object.keys(soldInAll(before)).length === 0) return null;
   const choice: Sold =
     level.kind === "workshop" && level.fork !== undefined
       ? Object.fromEntries(level.fork.ways.map((way) => [way, 1]))

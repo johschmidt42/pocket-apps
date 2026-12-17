@@ -10,6 +10,7 @@ import {
 } from "../content/campaign.ts";
 import { NO_FORKS, STONE_FORK, WAY_PRICE } from "../content/forks.ts";
 import { NO_SPECIALS } from "../content/gear.ts";
+import { TALISMANS } from "../content/talismans.ts";
 import { NO_UPGRADES } from "../content/upgrades.ts";
 import {
   ONLY_SPOTS,
@@ -72,6 +73,8 @@ function workshop(first: Partial<View> = {}) {
         progress={{
           ...NEW_PROGRESS,
           pollen: 155,
+          // He saw each talisman before: a test of the marks gives the talismans that he did not see.
+          seenTalismans: [...TALISMANS],
           specials: ROCKET,
           ...first.progress,
           ...progress,
@@ -458,8 +461,8 @@ it("sells the attachment in chapter 5: five trays with two ways, and the strengt
 it("marks the things that are new here and the new steps, and the mark stays after a look", async () => {
   // The workshops before sold the strength, the first step of the stones and the rocket, but not the second step of it.
   const { calls } = workshop({
-    before: { strength: 2, magazine: 1, pierce: 1, split: 1, rocket: 1, silk: 2, pouch: 1 },
-    progress: { ways: { pierce: 1 } },
+    before: { strength: 2, magazine: 1, pierce: 1, split: 1, rocket: 1, silk: 2 },
+    progress: { ways: { pierce: 1 }, seenTalismans: ["pouch"] },
   });
   expect(screen.getByRole("button", { name: /^New: Acorn cap: / })).toBeVisible();
   const rocket = screen.getByRole("button", { name: /^Upgrade: Chestnut Rocket \(In use\): / });

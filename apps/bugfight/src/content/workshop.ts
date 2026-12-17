@@ -284,10 +284,10 @@ export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
 export type Sold = Partial<Record<WorkbenchItem, number>>;
 
 /**
- * The most steps of each thing that a workshop of the campaign sells (its planned stock, in its `chapter`). The talismans
- * are random (`dealTalismans()`): a workshop can lay out each talisman of its chapter and of the chapters before it.
+ * The most steps of each thing that a workshop of the campaign sells (its planned stock). Not the talismans: the game deals
+ * them at random (`dealTalismans()`), and the progress knows the ones that Seven saw (`seenTalismans`).
  */
-export function soldIn(stock: PlannedStock, chapter: number): Sold {
+export function soldIn(stock: PlannedStock): Sold {
   const sold: Sold = {};
   for (const name of UPGRADE_NAMES) {
     if (stock.upgrades[name] > 0) sold[name] = stock.upgrades[name];
@@ -301,11 +301,6 @@ export function soldIn(stock: PlannedStock, chapter: number): Sold {
   if (stock.specialPlaces > 1) sold["special-place"] = stock.specialPlaces - 1;
   if (stock.talismanPlaces > NO_TALISMANS.places) {
     sold["talisman-place"] = stock.talismanPlaces - NO_TALISMANS.places;
-  }
-  if (stock.talismans > 0) {
-    for (const talisman of TALISMANS) {
-      if (TALISMAN_CHAPTERS[talisman] <= chapter) sold[talisman] = 1;
-    }
   }
   return sold;
 }
@@ -322,29 +317,40 @@ export function soldInAll(all: readonly Sold[]): Sold {
 
 /**
  * Why an offer is news for the player. The workshop shows the new things, so that he sees them first (the user, 2026-12-17).
- * - "new": no workshop before this one sold the thing. Seven does not have it.
+ * - "new": no workshop before this one sold the thing, or no workshop laid out the talisman for Seven. He does not have it.
  * - "step": Seven has the thing. This workshop sells more steps of it than each workshop before it.
  * Only a thing for sale is news. The spots are never news. In the first workshop that sells things, all things are new: then
- * no thing is news, because a mark on each thing does not help.
+ * no thing is news (`before` is null), because a mark on each thing does not help.
  */
 export type News = "new" | "step";
 
-/** How many of a thing without steps Seven has: each place for a talisman or a special weapon, or a talisman (0 or 1). */
-function ownedOf(item: WorkbenchItem, { specials, talismans }: CampaignProgress): number {
+/** How many places Seven has of a thing without steps: for a special weapon or for a talisman. */
+function placesOf(item: WorkbenchItem, { specials, talismans }: CampaignProgress): number {
   if (item === "special-place") return specials.places - 1;
-  if (item === "talisman-place") return talismans.places - NO_TALISMANS.places;
-  return isOneOf(TALISMANS, item) && talismans.owned.includes(item) ? 1 : 0;
+  return item === "talisman-place" ? talismans.places - NO_TALISMANS.places : 0;
 }
 
 /** Why the offer is news, if the workshops before this one sold the things in `before`. Null: it is not news. */
-export function newsOf(offer: Offer, before: Sold, progress: CampaignProgress): News | null {
+export function newsOf(offer: Offer, before: Sold | null, progress: CampaignProgress): News | null {
   const { item, steps, state } = offer;
-  if (state.kind !== "price" || item === "spot" || Object.keys(before).length === 0) return null;
+  if (state.kind !== "price" || item === "spot" || before === null) return null;
+  if (isOneOf(TALISMANS, item)) return progress.seenTalismans.includes(item) ? null : "new";
   const sold = before[item] ?? 0;
   // A place is for sale when Seven has all places that were for sale before: the next one is new.
-  if (steps === null) return ownedOf(item, progress) >= sold ? "new" : null;
+  if (steps === null) return placesOf(item, progress) >= sold ? "new" : null;
   if (steps.has === 0) return sold === 0 ? "new" : null;
   return steps.here > sold ? "step" : null;
+}
+
+/**
+ * The progress when Seven leaves a workshop: he saw the talismans that it laid out, and the next workshop deals its own ones
+ * (`dealTalismans()`).
+ */
+export function progressAfterWorkshop(progress: CampaignProgress): CampaignProgress {
+  const shown = (progress.shelf ?? []).filter(
+    (talisman) => !progress.seenTalismans.includes(talisman),
+  );
+  return { ...progress, shelf: null, seenTalismans: [...progress.seenTalismans, ...shown] };
 }
 
 /** True if Seven can buy the offer now: there is one more for sale, and he has the pollen for it. */

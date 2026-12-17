@@ -451,26 +451,18 @@ describe("the campaign", () => {
       if (found === undefined) throw new Error(id);
       return found;
     };
-    expect(soldBefore(level("first-wings"))).toEqual({});
-    // At the fork, the player saw both ways on the cards of the choice.
-    expect(soldBefore(level("fork-workshop"))).toEqual({ pierce: 1, split: 1 });
+    // No workshop before it sold a thing: there, all things are new.
+    expect(soldBefore(level("first-wings"))).toBeNull();
+    expect(soldBefore(level("fork-workshop"))).toBeNull();
     expect(() => soldBefore({ ...level("first-wings") })).toThrow("not in the campaign");
-    expect(soldBefore(level("nest-workshop"))).toMatchObject({
-      strength: 2,
-      pierce: 1,
-      rocket: 2,
-      pouch: 1,
-    });
-    expect(soldBefore(level("nest-workshop")).charges).toBeUndefined();
-    expect(soldBefore(level("nest-workshop")).acorn).toBeUndefined();
-    // Chapter 2 sold one more step of each thing, and the barrel.
-    expect(soldBefore(level("drum-workshop"))).toMatchObject({
-      strength: 3,
-      charges: 1,
-      double: 1,
-      rocket: 3,
-    });
-    expect(soldBefore(level("drum-workshop")).berries).toBeUndefined();
+    const nest = soldBefore(level("nest-workshop"));
+    expect(nest).toMatchObject({ strength: 2, pierce: 1, rocket: 2 });
+    expect(nest?.charges).toBeUndefined();
+    // Chapter 2 sold one more step of each thing, and the barrel. At its fork, the choice showed both ways.
+    expect(soldBefore(level("barrel-workshop"))).toMatchObject({ strength: 2, double: 1, long: 1 });
+    const drum = soldBefore(level("drum-workshop"));
+    expect(drum).toMatchObject({ strength: 3, charges: 1, double: 1, rocket: 3, refill: 1 });
+    expect(drum?.berries).toBeUndefined();
   });
 
   it("gives the levels after each workshop of a chapter the next variation of the music", () => {

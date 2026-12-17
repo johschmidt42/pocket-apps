@@ -30,6 +30,7 @@ import {
   type WorkbenchItem,
   dealTalismans,
   newsOf,
+  progressAfterWorkshop,
   soldIn,
   soldInAll,
   ONLY_SPOTS,
@@ -508,7 +509,7 @@ describe("the workshops of chapter 5", () => {
 
 describe("the news of a workshop", () => {
   /** Why each offer of the shop is news, for the things that are news. */
-  const newsIn = (shop: Shop, before: Sold, progress: CampaignProgress) =>
+  const newsIn = (shop: Shop, before: Sold | null, progress: CampaignProgress) =>
     Object.fromEntries(
       offersIn(shop, progress).flatMap((offer) => {
         const news = newsOf(offer, before, progress);
@@ -524,21 +525,18 @@ describe("the news of a workshop", () => {
     specials: { owned: ["rocket"], worn: ["rocket"], places: 1 },
   };
 
-  it("knows the most steps of each thing that a workshop sells, with the talismans of its chapter", () => {
-    const chapter1 = soldIn({ ...EARLY.stock, talismans: 2, talismanPlaces: 2 }, 1);
+  it("knows the most steps of each thing that a workshop sells, without the random talismans", () => {
+    const chapter1 = soldIn({ ...EARLY.stock, talismans: 2, talismanPlaces: 2 });
     expect(chapter1).toMatchObject({ strength: 2, magazine: 1, pierce: 1, split: 1, rocket: 2 });
     expect(chapter1["talisman-place"]).toBe(1);
     expect(chapter1.charges).toBeUndefined();
     expect(chapter1["special-place"]).toBeUndefined();
-    expect(chapter1.pouch).toBe(1);
-    expect(chapter1.acorn).toBeUndefined();
-    expect(soldIn({ ...LATE.stock, talismans: 0 }, 3)).toMatchObject({
+    expect(chapter1.pouch).toBeUndefined();
+    expect(soldIn({ ...LATE.stock, talismans: 0 })).toMatchObject({
       charges: 1,
       double: 1,
       "special-place": 1,
     });
-    expect(soldIn({ ...LATE.stock, talismans: 0 }, 3).acorn).toBeUndefined();
-    expect(soldIn({ ...EARLY.stock, talismans: 2 }, 3).acorn).toBe(1);
     expect(soldInAll([])).toEqual({});
     expect(soldInAll([{ strength: 2, rocket: 1 }, { strength: 3 }])).toEqual({
       strength: 3,
@@ -547,7 +545,7 @@ describe("the news of a workshop", () => {
   });
 
   it("marks nothing in the first workshop that sells things: all things there are new", () => {
-    expect(newsIn(EARLY, {}, ARMED)).toEqual({});
+    expect(newsIn(EARLY, null, ARMED)).toEqual({});
   });
 
   it("marks the things that no workshop before sold, and the step of a special weapon that Seven got as a gift", () => {
@@ -561,20 +559,24 @@ describe("the news of a workshop", () => {
     });
   });
 
-  it("marks nothing in a workshop that sells the same things as the one before", () => {
-    const before = soldIn({ ...EARLY.stock, talismans: 2 }, 3);
-    expect(newsIn(EARLY, before, ARMED)).toEqual({});
+  it("marks nothing in a workshop that sells the same things as the one before, with talismans that Seven saw", () => {
+    const before = soldIn({ ...EARLY.stock, talismans: 2 });
+    const seen: CampaignProgress = { ...ARMED, seenTalismans: ["pouch", "acorn"] };
+    expect(newsIn(EARLY, before, seen)).toEqual({});
     // A thing that Seven did not buy before is not news, also when he has none of it.
-    expect(newsIn(EARLY, before, { ...ARMED, specials: NO_SPECIALS })).toEqual({});
+    expect(newsIn(EARLY, before, { ...seen, specials: NO_SPECIALS })).toEqual({});
+    // A talisman that no workshop laid out for him is new.
+    expect(newsIn(EARLY, before, { ...seen, seenTalismans: ["pouch"] })).toEqual({ acorn: "new" });
   });
 
   it("marks the new steps of the things that Seven has in a later chapter, also when he did not buy all steps before", () => {
-    const before = soldIn({ ...EARLY.stock, talismans: 2 }, 3);
+    const before = soldIn({ ...EARLY.stock, talismans: 2 });
     const progress: CampaignProgress = {
       ...ARMED,
       upgrades: { strength: 1, magazine: 0, charges: 0 },
       // He took the double barrel at the fork of this workshop: the long barrel is new.
       ways: { pierce: 1, double: 1 },
+      seenTalismans: ["amber"],
       specials: { owned: ["rocket", "silk"], worn: ["rocket"], places: 1 },
     };
     expect(newsIn(LATE, before, progress)).toEqual({
@@ -590,7 +592,7 @@ describe("the news of a workshop", () => {
 
   it("marks a place for a talisman as new while Seven has all the places that were for sale before", () => {
     const shop: Shop = { stock: { ...EARLY.stock, talismans: [], talismanPlaces: 3 } };
-    const before: Sold = { ...soldIn({ ...EARLY.stock, talismans: 0 }, 1), "talisman-place": 1 };
+    const before: Sold = { ...soldIn({ ...EARLY.stock, talismans: 0 }), "talisman-place": 1 };
     const places = (count: number) => ({ ...ARMED.talismans, places: count });
     expect(newsIn(shop, before, { ...ARMED, talismans: places(2) })["talisman-place"]).toBe("new");
     expect(
@@ -611,5 +613,16 @@ describe("the news of a workshop", () => {
       silk: "new",
       acorn: "new",
     });
+  });
+
+  it("knows the talismans of a workshop as seen when Seven leaves it", () => {
+    const after = progressAfterWorkshop({
+      ...ARMED,
+      shelf: ["acorn", "pouch"],
+      seenTalismans: ["pouch"],
+    });
+    expect(after.shelf).toBeNull();
+    expect(after.seenTalismans).toEqual(["pouch", "acorn"]);
+    expect(progressAfterWorkshop({ ...ARMED, shelf: null }).seenTalismans).toEqual([]);
   });
 });

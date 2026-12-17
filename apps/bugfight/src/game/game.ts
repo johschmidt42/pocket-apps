@@ -144,6 +144,7 @@ import {
   openChoiceIn,
   shopOf,
   progressAfterBuy,
+  progressAfterWorkshop,
   priceFor,
   withFreeWay,
   type Shop,
@@ -1599,8 +1600,8 @@ export function createGame(
       )
         return;
       workbenchHover = null;
-      // The next workshop deals its own talismans.
-      progress = { ...progress, shelf: null };
+      // He saw the talismans of this workshop. The next workshop deals its own ones.
+      progress = progressAfterWorkshop(progress);
       // The workshop counts as won: the next level opens on the map.
       winLevel(level, 0, false);
       // In the journey, the flight goes on: Seven leaves the shop, and the next level comes after it.

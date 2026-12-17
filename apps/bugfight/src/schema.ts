@@ -29,6 +29,7 @@ import { toV13 } from "./migrations/to-v13.ts";
 import { toV14 } from "./migrations/to-v14.ts";
 import { toV15 } from "./migrations/to-v15.ts";
 import { toV16 } from "./migrations/to-v16.ts";
+import { toV17 } from "./migrations/to-v17.ts";
 import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
 import { DEFAULT_SEVEN_LOOK, SEVEN_LOOKS } from "./content/seven-looks.ts";
@@ -46,7 +47,9 @@ import { DEFAULT_SEVEN_LOOK, SEVEN_LOOKS } from "./content/seven-looks.ts";
  *   of the "Kernspucker" that he uses (`forks`, with the coating of his stones and the attachment on his barrel), all ways that he owns with their steps (`ways`, `content/forks.ts`), his
  *   special weapons and his talismans (`content/slots.ts`: what he owns, what he carries, and the places), `powers`: the steps of
  *   each special weapon, and `shelf`: the
- *   talismans that the game dealt for the workshop that he visits now (null: none open, `dealTalismans()`), and
+ *   talismans that the game dealt for the workshop that he visits now (null: none open, `dealTalismans()`),
+ *   `seenTalismans`: the talismans that the workshops laid out for him before (since schema version 17: the workshop marks the
+ *   other ones as new), and
  *   `earned`: the grains that he earned in each level, by its id. A level gives its pollen only one time. `bonuses`: the
  *   ids of the levels in which he got the bonus for no damage and the bonus for all pollen (the map shows them).
  * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if the game is muted (the key M).
@@ -78,6 +81,7 @@ const campaignSchema = z.object({
   powers: powersSchema,
   talismans: slotsSchema(z.enum(TALISMANS)),
   shelf: z.array(z.enum(TALISMANS)).nullable(),
+  seenTalismans: z.array(z.enum(TALISMANS)),
   earned: z.record(z.string(), count),
   bonuses: z.object({ noDamage: z.array(z.string()), allPollen: z.array(z.string()) }),
 });
@@ -139,6 +143,7 @@ export const schema = defineDataSchema<BugfightData>({
     toV14,
     toV15,
     toV16,
+    toV17,
   ],
 });
 
