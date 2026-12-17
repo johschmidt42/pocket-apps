@@ -1046,6 +1046,7 @@ A figure of 15 parts needs 15 draw calls, and its outline needs 15 more. The pro
   - The device that the player used last (`device` in `GameInfo`, also in a menu) changes the hints of the lessons: they show RT, LT, RB or the stick (`src/ui/pad-button.tsx`) and name the buttons of the gamepad. The line of the controls on the setup screen changes too. A move of the mouse or a key of the game makes the device the mouse again.
   - A hit on Seven shakes the gamepad a little (0.14 second), and his death strongly (0.42 second), if the gamepad has a motor. Only a gamepad in use shakes.
   - A press on a gamepad is no user activation for the browser (the HTML standard counts only keys, the mouse and touch). Thus the pointer lock fails after a press of A on "Fight": the pointer stays free, and the stick still flies. Chrome can also hold the music and the sounds back until the first click or key in the page.
+- **Touch** as a fourth way (a plan, not built yet): the left half of the screen moves Seven, the right half fires while the player holds it. The plan and a sketch are in `TOUCH-CONTROLS.md`.
 - The hit area of Seven is a circle of 15 units radius. It is much smaller than his picture of 77 units. This is usual in the genre and feels fair: a shot that only touches a wing does not count.
 
 ## 8. Weapons and hits

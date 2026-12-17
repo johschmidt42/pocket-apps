@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1000" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <title>Bugfight touch controls on an iPad in landscape: the left half moves Seven, the right half fires</title>
+  <defs>
+    <clipPath id="screen">
+      <rect x="60" y="60" width="1180" height="820" rx="20" />
+    </clipPath>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#ffffff" />
+    </marker>
+  </defs>
+
+  <rect width="1300" height="1000" fill="#f4f1ea" />
+
+  <!-- The iPad -->
+  <rect x="40" y="40" width="1220" height="860" rx="44" fill="#2b2b2e" />
+  <rect x="60" y="60" width="1180" height="820" rx="20" fill="#0d0d0f" />
+
+  <g clip-path="url(#screen)">
+    <!-- The play field: 16:9 inside a screen of about 4:3, with black bars above and below -->
+    <rect x="60" y="138" width="1180" height="664" fill="#4a6b34" />
+    <circle cx="180" cy="300" r="70" fill="#3e5c2b" />
+    <circle cx="820" cy="420" r="90" fill="#3e5c2b" />
+    <circle cx="1120" cy="250" r="60" fill="#3e5c2b" />
+    <circle cx="380" cy="470" r="50" fill="#557a3c" />
+
+    <!-- The two zones cover the full screen, also the black bars -->
+    <rect x="60" y="60" width="590" height="820" fill="#3b82f6" opacity="0.2" />
+    <rect x="650" y="60" width="590" height="820" fill="#ef4444" opacity="0.2" />
+    <line x1="650" y1="60" x2="650" y2="802" stroke="#ffffff" stroke-width="2" stroke-dasharray="10 8" opacity="0.6" />
+
+    <!-- Zone titles in the top bar -->
+    <text x="355" y="108" fill="#93c5fd" font-size="26" font-weight="700" text-anchor="middle">LEFT HALF: MOVE</text>
+    <text x="945" y="108" fill="#fca5a5" font-size="26" font-weight="700" text-anchor="middle">RIGHT HALF: FIRE</text>
+
+    <!-- The HUD as it is now -->
+    <rect x="74" y="152" width="150" height="36" rx="8" fill="#5b3a1f" />
+    <text x="149" y="176" fill="#f4f7ee" font-size="16" text-anchor="middle">Score</text>
+    <rect x="450" y="152" width="400" height="26" rx="13" fill="#5b3a1f" />
+    <text x="650" y="171" fill="#f4f7ee" font-size="15" text-anchor="middle">Level progress / boss bar</text>
+    <rect x="74" y="738" width="180" height="48" rx="8" fill="#5b3a1f" />
+    <text x="164" y="768" fill="#f4f7ee" font-size="16" text-anchor="middle">Special charges</text>
+    <rect x="1100" y="756" width="126" height="32" rx="8" fill="#000000" opacity="0.45" />
+    <text x="1163" y="777" fill="#f4f7ee" font-size="15" font-style="italic" text-anchor="middle">Saved</text>
+
+    <!-- Enemies -->
+    <g fill="#2a1a10">
+      <ellipse cx="300" cy="262" rx="18" ry="14" />
+      <ellipse cx="430" cy="232" rx="18" ry="14" />
+      <ellipse cx="560" cy="272" rx="18" ry="14" />
+      <ellipse cx="760" cy="242" rx="18" ry="14" />
+      <ellipse cx="900" cy="268" rx="18" ry="14" />
+      <ellipse cx="1010" cy="232" rx="18" ry="14" />
+    </g>
+
+    <!-- Seven, before (faded) and after the drag -->
+    <g opacity="0.45">
+      <ellipse cx="500" cy="650" rx="30" ry="34" fill="#d62828" stroke="#111111" stroke-width="2" />
+      <circle cx="500" cy="612" r="13" fill="#111111" />
+      <circle cx="488" cy="645" r="5" fill="#111111" />
+      <circle cx="512" cy="660" r="5" fill="#111111" />
+    </g>
+    <g>
+      <ellipse cx="600" cy="560" rx="30" ry="34" fill="#d62828" stroke="#111111" stroke-width="2" />
+      <circle cx="600" cy="522" r="13" fill="#111111" />
+      <circle cx="588" cy="555" r="5" fill="#111111" />
+      <circle cx="612" cy="570" r="5" fill="#111111" />
+    </g>
+    <line x1="520" y1="632" x2="578" y2="580" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arrow)" />
+    <!-- Shots of Seven: only while the right thumb holds -->
+    <g fill="#fde047">
+      <ellipse cx="600" cy="488" rx="5" ry="10" />
+      <ellipse cx="600" cy="448" rx="5" ry="10" />
+      <ellipse cx="600" cy="408" rx="5" ry="10" />
+    </g>
+
+    <!-- The left thumb: drag anywhere in the left half -->
+    <ellipse cx="300" cy="590" rx="40" ry="54" transform="rotate(-25 300 590)" fill="#f1c9a5" opacity="0.4" stroke="#7a5a40" stroke-width="2" stroke-dasharray="6 5" />
+    <ellipse cx="220" cy="660" rx="40" ry="54" transform="rotate(-25 220 660)" fill="#f1c9a5" opacity="0.9" stroke="#7a5a40" stroke-width="2" />
+    <line x1="238" y1="638" x2="282" y2="604" stroke="#ffffff" stroke-width="4" marker-end="url(#arrow)" />
+    <text x="90" y="466" fill="#ffffff" font-size="19" font-weight="600">drag anywhere:</text>
+    <text x="90" y="490" fill="#ffffff" font-size="17">Seven moves the same way,</text>
+    <text x="90" y="512" fill="#ffffff" font-size="17">× speed factor</text>
+
+    <!-- The right thumb: hold anywhere in the right half -->
+    <circle cx="1050" cy="660" r="80" fill="none" stroke="#fca5a5" stroke-width="3" opacity="0.8" />
+    <circle cx="1050" cy="660" r="104" fill="none" stroke="#fca5a5" stroke-width="2" opacity="0.45" />
+    <ellipse cx="1050" cy="660" rx="40" ry="54" transform="rotate(25 1050 660)" fill="#f1c9a5" opacity="0.9" stroke="#7a5a40" stroke-width="2" />
+    <text x="930" y="560" fill="#ffffff" font-size="19" font-weight="600" text-anchor="end">hold anywhere:</text>
+    <text x="930" y="584" fill="#ffffff" font-size="17" text-anchor="end">Seven fires,</text>
+    <text x="930" y="606" fill="#ffffff" font-size="17" text-anchor="end">lift: fire stops</text>
+
+    <!-- The buttons at the right edge -->
+    <circle cx="1172" cy="372" r="38" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-width="3" />
+    <text x="1172" y="368" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">Next</text>
+    <text x="1172" y="386" fill="#ffffff" font-size="15" font-weight="700" text-anchor="middle">weapon</text>
+    <circle cx="1158" cy="474" r="50" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-width="3" />
+    <text x="1158" y="480" fill="#ffffff" font-size="17" font-weight="700" text-anchor="middle">Special</text>
+    <circle cx="1196" cy="226" r="24" fill="#ffffff" fill-opacity="0.85" />
+    <rect x="1186" y="214" width="7" height="24" rx="2" fill="#2b2b2e" />
+    <rect x="1199" y="214" width="7" height="24" rx="2" fill="#2b2b2e" />
+    <text x="1162" y="232" fill="#ffffff" font-size="15" font-weight="600" text-anchor="end">Pause</text>
+
+    <!-- The bottom bar and the home indicator of iPadOS -->
+    <text x="650" y="830" fill="#9ca3af" font-size="17" text-anchor="middle">black bar (the field is 16:9): a thumb can rest here and does not cover the field</text>
+    <rect x="560" y="862" width="180" height="6" rx="3" fill="#d1d5db" />
+  </g>
+
+  <!-- Notes outside the iPad -->
+  <rect x="60" y="924" width="22" height="22" fill="#3b82f6" opacity="0.5" />
+  <text x="92" y="942" fill="#2b2b2e" font-size="18">move zone</text>
+  <rect x="210" y="924" width="22" height="22" fill="#ef4444" opacity="0.5" />
+  <text x="242" y="942" fill="#2b2b2e" font-size="18">fire zone</text>
+  <text x="360" y="942" fill="#2b2b2e" font-size="18">dashed line: no fixed border, the first touch takes its role</text>
+  <text x="60" y="976" fill="#2b2b2e" font-size="18">Bottom edge: no buttons there, iPadOS uses it for the home gesture (the light bar).</text>
+</svg>
