@@ -734,89 +734,62 @@ const rubber: Part = {
   ],
 };
 
-/** The honeycomb: seven cells of golden wax in a hexagon, with a drop of honey that runs down. */
-const honeycomb: Part = {
+/** The thistle head: a round green base with spines, and a purple tuft of thin florets on top. */
+const thistle: Part = {
   name: "body",
   parts: [
-    loop(9),
-    ...(
-      [
-        [0, 0],
-        [-4.2, 2.4],
-        [4.2, 2.4],
-        [-4.2, -2.4],
-        [4.2, -2.4],
-        [0, 4.8],
-        [0, -4.8],
-      ] as const
-    ).map(([x, y], index): Part => ({
-      name: `cell-${String(index)}`,
-      at: [x, y, 0],
-      turn: [Math.PI / 2, 0, 0],
-      shape: { kind: "cylinder", radius: 2.6, length: 3.4 },
-      color: index === 0 ? "#ffc94a" : "#e9a52e",
-      shine: 0.6,
+    loop(10),
+    {
+      name: "base",
+      at: [0, -2, 0],
+      shape: { kind: "sphere", size: [5.6, 5, 5.6] },
+      color: "#6f9a3a",
+      shine: 0.3,
+      parts: [-1.1, -0.4, 0.4, 1.1, Math.PI].map((angle, index): Part => ({
+        name: `spine-${String(index)}`,
+        at: [Math.sin(angle) * 4.8, -Math.cos(angle) * 4.2 + 1, 1.5],
+        turn: [0, 0, angle + Math.PI],
+        shape: { kind: "cone", radius: 0.9, length: 4 },
+        color: "#a8c86a",
+      })),
+    },
+    ...[-0.45, -0.15, 0.15, 0.45].map((lean, index): Part => ({
+      name: `floret-${String(index)}`,
+      at: [lean * 6, 5.6, 0],
+      turn: [0, 0, -lean],
+      shape: { kind: "capsule", radius: 1.3, length: 5.6 },
+      color: index % 2 === 0 ? "#a64ca6" : "#c46cc0",
+      shine: 0.35,
     })),
-    {
-      name: "drop",
-      at: [3.4, -8, 1.2],
-      shape: { kind: "sphere", size: [1.6, 2.4, 1.6] },
-      color: "#f0a020",
-      shine: 0.95,
-    },
   ],
 };
 
-/** The sting of a bee: the striped tip of its body, and a long dark barb under it. */
-const sting: Part = {
-  name: "body",
-  parts: [
-    loop(9),
-    {
-      name: "tip",
-      at: [0, 4, 0],
-      shape: { kind: "sphere", size: [5.4, 4.6, 5] },
-      color: "#f2c230",
-      shine: 0.5,
-      parts: [
-        {
-          name: "stripe",
-          at: [0, 0, 0],
-          turn: [Math.PI / 2, 0, 0],
-          shape: { kind: "torus", radius: 4.9, tube: 1 },
-          color: "#2a1a10",
-        },
-      ],
-    },
-    {
-      name: "barb",
-      at: [0, -5.5, 0],
-      turn: [Math.PI, 0, 0],
-      shape: { kind: "cone", radius: 1.8, length: 12 },
-      color: "#3a2a1a",
-      shine: 0.7,
-    },
-  ],
-};
-
-/** The silk cocoon: a long white egg of silk, with threads around it. */
-const cocoon: Part = {
+/** The tooth of a stag beetle: one long brown jaw in a curve, with a small tooth on its inner side. */
+const tooth: Part = {
   name: "body",
   parts: [
     loop(11),
+    ...(
+      [
+        [-1.6, -6, 0.15, 6],
+        [-0.8, 0, -0.25, 6],
+        [2.4, 5.4, -0.85, 5.4],
+      ] as const
+    ).map(([x, y, lean, length], index): Part => ({
+      name: `jaw-${String(index)}`,
+      at: [x, y, 0],
+      turn: [0, 0, lean],
+      shape: { kind: "capsule", radius: 2.2 - index * 0.5, length },
+      color: "#7a3f1e",
+      shine: 0.75,
+    })),
     {
-      name: "silk",
-      at: [0, -1, 0],
-      shape: { kind: "sphere", size: [6.4, 10.5, 6.4] },
-      color: "#f1ede0",
-      shine: 0.25,
-      parts: [-4, 0, 4].map((y, index): Part => ({
-        name: `thread-${String(index)}`,
-        at: [0, y, 0],
-        turn: [Math.PI / 2, 0, 0.25],
-        shape: { kind: "torus", radius: y === 0 ? 6.3 : 5.2, tube: 0.35 },
-        color: "#c9bfa4",
-      })),
+      name: "inner-tooth",
+      at: [2.4, 0.6, 0],
+      turn: [0, 0, -1.4],
+      shape: { kind: "cone", radius: 1.1, length: 3.4 },
+      color: "#5e2f16",
+      shine: 0.6,
     },
   ],
 };
@@ -837,7 +810,6 @@ export const TALISMAN_PARTS: Record<Talisman, Part> = {
   key,
   rubber,
   cherries,
-  honeycomb,
-  sting,
-  cocoon,
+  thistle,
+  tooth,
 };

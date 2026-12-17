@@ -1,6 +1,7 @@
 import type { Talisman } from "../content/talismans.ts";
 import { isMagazineWeapon } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
+import { isBoss } from "./boss.ts";
 import { isAmberPulling } from "./loot.ts";
 import { speedIn } from "./pearl-ring.ts";
 import { hornFactor } from "./seeds.ts";
@@ -26,7 +27,8 @@ export function talismanOf(event: SimEvent): Talisman | null {
 
 /**
  * True while a talisman works all the time: the horn with few spots, the pearl that slows an enemy shot, the wing while
- * the empty magazine fills again, the amber that pulls a piece from far away, the bubble of the diving bell around Seven.
+ * the empty magazine fills again, the amber that pulls a piece from far away, the bubble of the diving bell around Seven,
+ * the thistle head always, and the tooth of the stag beetle while a boss lives.
  */
 export function isTalismanOn(state: GameState, talisman: Talisman): boolean {
   const { player } = state;
@@ -42,6 +44,10 @@ export function isTalismanOn(state: GameState, talisman: Talisman): boolean {
       return isAmberPulling(state);
     case "airbell":
       return player.inAirbell && player.safeTicks > 0;
+    case "thistle":
+      return true;
+    case "tooth":
+      return state.enemies.some((enemy) => isBoss(enemy) && enemy.hitPoints > 0);
     case "pouch":
     case "acorn":
     case "clover":
@@ -51,9 +57,6 @@ export function isTalismanOn(state: GameState, talisman: Talisman): boolean {
     case "key":
     case "rubber":
     case "cherries":
-    case "honeycomb":
-    case "sting":
-    case "cocoon":
       return false;
   }
 }

@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { TALISMAN, TALISMANS } from "../content/talismans.ts";
 import { LOOT } from "../content/tuning.ts";
+import { BOSS_WAVES } from "../content/waves.ts";
 import { isTalismanOn, talismanOf } from "./talisman-signs.ts";
 import { createState, type GameState } from "./state.ts";
 
@@ -27,7 +28,10 @@ function wearingAll(): GameState {
 test("is on only while a talisman works all the time, and only when Seven wears it", () => {
   const state = wearingAll();
   const { player } = state;
-  for (const talisman of TALISMANS) expect(isTalismanOn(state, talisman)).toBe(false);
+  // The thistle head works all the time.
+  for (const talisman of TALISMANS) {
+    expect(isTalismanOn(state, talisman)).toBe(talisman === "thistle");
+  }
 
   player.spots = TALISMAN.horn.spots;
   expect(isTalismanOn(state, "horn")).toBe(true);
@@ -64,6 +68,13 @@ test("is on only while a talisman works all the time, and only when Seven wears 
   player.inAirbell = true;
   player.safeTicks = 10;
   expect(isTalismanOn(state, "airbell")).toBe(true);
+
+  // The tooth of the stag beetle glows while a boss lives.
+  const boss = createState(1, BOSS_WAVES.seedcracker);
+  boss.player.talismans = ["tooth"];
+  expect(isTalismanOn(boss, "tooth")).toBe(true);
+  boss.enemies[0]!.hitPoints = 0;
+  expect(isTalismanOn(boss, "tooth")).toBe(false);
 
   player.talismans = [];
   for (const talisman of TALISMANS) expect(isTalismanOn(state, talisman)).toBe(false);

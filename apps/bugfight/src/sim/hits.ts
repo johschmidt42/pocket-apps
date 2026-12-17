@@ -1,4 +1,3 @@
-import { TALISMAN } from "../content/talismans.ts";
 import { fallHurts } from "./cavein.ts";
 import { floodHurts } from "./flood.ts";
 import { hazardOf } from "./hazards.ts";
@@ -28,7 +27,9 @@ import { openGrains } from "./pollen-budget.ts";
 import { isRushing, isShielded } from "./drops.ts";
 import { makeSafe } from "./airbell.ts";
 import { DROPS } from "../content/drops.ts";
-import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Seed } from "./state.ts";
+import { TALISMAN } from "../content/talismans.ts";
+import { isBoss } from "./boss.ts";
+import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Player, type Seed } from "./state.ts";
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
 import { finaleBlast, ignite, jumpFire, splash, stickyFactor } from "./core-effects.ts";
 import { dustHurts } from "./moth-dust.ts";
@@ -60,6 +61,12 @@ export function touch(ax: number, ay: number, bx: number, by: number, distance: 
   return dx * dx + dy * dy < distance * distance;
 }
 
+/** The tooth of a stag beetle (a talisman): Seven hurts a boss more, and each other enemy less. 1 without it. */
+export function toothFactor(player: Player, enemy: Enemy): number {
+  if (!player.talismans.includes("tooth")) return 1;
+  return isBoss(enemy) ? TALISMAN.tooth.boss : TALISMAN.tooth.others;
+}
+
 /**
  * Takes hit points from an enemy. Returns true if the enemy is dead. The caller removes it from the state.
  * The kind of the enemy can add to it (see `EnemyKindSim`): the armor of a beetle takes the damage first, a hurt stink
@@ -68,7 +75,10 @@ export function touch(ax: number, ay: number, bx: number, by: number, distance: 
 export function hurt(state: GameState, enemy: Enemy, damage: number, events: SimEvent[]): boolean {
   const sim = simOf(enemy.kind);
   // The toughness of the round: a hit takes a part of its damage, from the armor too.
-  const taken = damage / state.round.toughness / (state.round.tougher[enemy.kind] ?? 1);
+  const taken =
+    (damage * toothFactor(state.player, enemy)) /
+    state.round.toughness /
+    (state.round.tougher[enemy.kind] ?? 1);
   // A cover around the enemy catches the hit (the ring of leaves of the giant leafcutter): it does nothing, and the
   // enemy is not hit.
   const caught = sim.shield?.(state, enemy) ?? null;
@@ -580,12 +590,6 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // When several enemies touch him, the most costly sting counts.
   const sting = Math.max(1, ...bodies.map((body) => simOf(body.kind).stingSpots ?? 1));
   player.spots = Math.max(player.spots - (blast ? CATERPILLAR.blastSpots : sting), 0);
-  // The cocoon (a talisman) takes the deadly hit one time in each level: Seven keeps a spot.
-  if (player.spots <= 0 && player.cocoon) {
-    player.cocoon = false;
-    player.spots = TALISMAN.cocoon.spots;
-    events.push({ type: "talisman-worked", talisman: "cocoon", x: player.x, y: player.y });
-  }
   events.push({ type: "player-hit" });
   if (player.spots <= 0) {
     state.over = "lost";

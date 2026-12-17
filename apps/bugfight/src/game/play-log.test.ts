@@ -29,7 +29,7 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   log.stalled(0.4129, state);
   state.over = "won";
   const after = { ...progressBefore("toolbox"), pollen: 14 };
-  log.ended(state, { noDamage: 2, allPollen: 0, gained: 14, pouch: 3 }, after);
+  log.ended(state, { noDamage: 2, allPollen: 0, gained: 14, pouch: 3, thistle: 4 }, after);
   log.bought("strength", { ...after, pollen: 160 }, { ...after, pollen: 10 });
   // The deadly hit is one hit.
   log.happened([{ type: "player-hit" }, { type: "player-died" }], state);
@@ -55,7 +55,7 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   expect(lines[3]).toBe("  10.0s drop caught: shield");
   expect(lines[4]).toBe("  10.0s PICTURE LATE: 413 ms");
   expect(lines[5]).toMatch(
-    /^WON after 10\.0s, hits 1, special shots 1, pollen 12 of 20 fallen \(level: 40\), bonus 2 \(no damage\) \+ 0 \(all pollen\), new 14, pouch 3 \| has pollen 14/,
+    /^WON after 10\.0s, hits 1, special shots 1, pollen 12 of 20 fallen \(level: 40\), bonus 2 \(no damage\) \+ 0 \(all pollen\), new 14, pouch 3, thistle 4 \| has pollen 14/,
   );
   expect(lines[6]).toMatch(/^BOUGHT strength for 150 \| has pollen 10/);
   expect(lines[7]).toMatch(/^ {2}10\.0s hit/);

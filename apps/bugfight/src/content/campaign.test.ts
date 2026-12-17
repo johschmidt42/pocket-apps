@@ -228,6 +228,15 @@ describe("the campaign", () => {
     expect(progressAfterWin(aside, level, 10, true, 7).pollen).toBe(10);
   });
 
+  it("gives more pollen with the thistle head too, on top of the pouch, and does not count it as earned", () => {
+    const level = levelOf("first-wings");
+    const worn = ["pouch" as const, "thistle" as const];
+    const talismans = { owned: worn, worn, places: 2 };
+    // 10 new grains: 2 from the pouch and 3 from the thistle head.
+    const won = progressAfterWin({ ...NEW_PROGRESS, talismans }, level, 10, true, 7);
+    expect(won).toMatchObject({ pollen: 15, earned: { "first-wings": 10 } });
+  });
+
   it("starts a later chapter with the first way of each fork before it, and all levels with both", () => {
     expect(progressBefore("barrel-workshop").ways).toEqual({ pierce: 1 });
     expect(progressOfAll()).toMatchObject({

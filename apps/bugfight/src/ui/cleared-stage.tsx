@@ -10,6 +10,7 @@ import { FlowerBonus } from "./flower-bonus.tsx";
 import { MissedBonus } from "./missed-bonus.tsx";
 import { FlyingGrains, type Grain } from "./flying-grains.tsx";
 import { PouchBonus } from "./pouch-bonus.tsx";
+import { ThistleBonus } from "./thistle-bonus.tsx";
 import { ShieldBonus } from "./shield-bonus.tsx";
 import {
   BONUS_SCENE,
@@ -42,19 +43,31 @@ const COLLECTED: Grain[] = Array.from({ length: 26 }, (_, id) => {
   };
 });
 
-/** Where the things stand. With all four, the jar and the pouch are a pair in the middle. */
+/** The bonuses at the right of the jar, from left to right: the ones of the talismans first, the flower last. */
+const RIGHT: readonly BonusKind[] = ["pouch", "thistle", "allPollen"];
+
+/**
+ * The places of the shield, the jar and the bonuses at its right, for 0 to 3 bonuses at the right. With the shield alone,
+ * it and the jar are a pair in the middle.
+ */
+const LAYOUTS = [
+  { noDamage: 40, jar: 80, right: [] },
+  { noDamage: 40, jar: 80, right: [120] },
+  { noDamage: 32, jar: 70, right: [96, 129] },
+  { noDamage: 24, jar: 60, right: [86, 111, 138] },
+] as const;
+
+/** Where the things stand. */
 function placesOf(show: Show): { jar: number; bonuses: Record<BonusKind, number> } {
-  const has = (kind: BonusKind) => show.bonuses.some((bonus) => bonus.kind === kind);
-  if (has("allPollen") && has("pouch"))
-    return { jar: 70, bonuses: { noDamage: 32, allPollen: 129, pouch: 96 } };
-  // A boss fight has no flower: the pouch stands in its place.
-  if (has("allPollen") || has("pouch"))
-    return { jar: 80, bonuses: { noDamage: 40, allPollen: 120, pouch: 119 } };
-  // With the shield alone, both are a pair in the middle.
-  const pair = show.bonuses.some(({ start }) => start !== null);
-  return pair
-    ? { jar: 96, bonuses: { noDamage: 63, allPollen: 120, pouch: 119 } }
-    : { jar: 80, bonuses: { noDamage: 40, allPollen: 120, pouch: 119 } };
+  const right = RIGHT.filter((kind) => show.bonuses.some((bonus) => bonus.kind === kind));
+  const pair = right.length === 0 && show.bonuses.some(({ start }) => start !== null);
+  const layout = LAYOUTS[right.length] ?? LAYOUTS[0];
+  const bonuses: Record<BonusKind, number> = { noDamage: 0, allPollen: 0, pouch: 0, thistle: 0 };
+  bonuses.noDamage = pair ? 63 : layout.noDamage;
+  right.forEach((kind, index) => {
+    bonuses[kind] = layout.right[index] ?? 0;
+  });
+  return { jar: pair ? 96 : layout.jar, bonuses };
 }
 
 /**
@@ -111,6 +124,8 @@ export function ClearedStage({
         );
       case "pouch":
         return <PouchBonus time={since} />;
+      case "thistle":
+        return <ThistleBonus time={since} />;
     }
   };
   /** The grains of a bonus start at its icon. At most nine fly, also for a large bonus. */

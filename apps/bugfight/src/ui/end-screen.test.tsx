@@ -87,6 +87,7 @@ it("has its own screen after a won level of the campaign", () => {
           noDamage: 8,
           allPollen: 0,
           pouch: 0,
+          thistle: 0,
           gained: 48,
           part: null,
         },

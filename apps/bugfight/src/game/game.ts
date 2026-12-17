@@ -36,6 +36,7 @@ import {
   progressOfAll,
   shownLevel,
   stayingIn,
+  thistlePollen,
   waveOfHazard,
   wavesOfLevel,
   workshopsBefore,
@@ -130,7 +131,13 @@ import {
   type GearItem,
 } from "../content/gear.ts";
 import { gain } from "../content/slots.ts";
-import { TALISMANS, toggleFreeTalisman, type Talisman } from "../content/talismans.ts";
+import {
+  TALISMAN,
+  TALISMANS,
+  thistleToughness,
+  toggleFreeTalisman,
+  type Talisman,
+} from "../content/talismans.ts";
 import {
   dealTalismans,
   offersIn,
@@ -282,6 +289,8 @@ export type LevelResult = Bonuses & {
   gained: number;
   /** The grains that the pollen pouch (a talisman) added to the new grains (`pouchPollen()`). */
   pouch: number;
+  /** The grains that the thistle head (a talisman) added to the new grains (`thistlePollen()`). */
+  thistle: number;
   /** The part of the campaign that the player cleared in one journey (`?flow=journey`), or null after one level. */
   part: PartId | null;
 };
@@ -574,6 +583,7 @@ const NO_JOURNEY: Omit<LevelResult, "part"> = {
   allPollen: 0,
   gained: 0,
   pouch: 0,
+  thistle: 0,
 };
 /** The log of the play notes a picture that came later than this after the one before. */
 const LATE_PICTURE_SECONDS = 0.25;
@@ -872,7 +882,8 @@ export function createGame(
     const rules =
       mode === "campaign"
         ? {
-            toughness: 1,
+            // The thistle head (a talisman) makes the enemies tougher. Its pollen come after the level.
+            toughness: thistleToughness(gearOfLevel().talismans.worn),
             tougher: level === null ? {} : (partOf(level).tougher ?? {}),
             pollen: 1,
             budget: level?.pollen ?? null,
@@ -882,8 +893,12 @@ export function createGame(
             heart: level === null ? null : heartOf(level),
           }
         : {
-            toughness: FACTORS.toughness[round.settings.toughness],
-            pollen: FACTORS.pollen[round.settings.pollen],
+            toughness:
+              FACTORS.toughness[round.settings.toughness] * thistleToughness(freeTalismans),
+            // The free play keeps no pollen: there, the thistle head gives its pollen in the field.
+            pollen:
+              FACTORS.pollen[round.settings.pollen] *
+              (freeTalismans.includes("thistle") ? 1 + TALISMAN.thistle.pollen : 1),
             drops: FACTORS.drops[round.settings.drops],
           };
     const created = createState(seedBase + games, first, { next, again, ...rules });
@@ -1193,6 +1208,7 @@ export function createGame(
     const bonuses = bonusesOf(level, state.score, hurt);
     const gained = newPollen(progress, level, state.score, hurt);
     const pouch = pouchPollen(progress, gained);
+    const thistle = thistlePollen(progress, gained);
     result = {
       pollen: journey.pollen + state.score,
       all: journey.all + level.pollen,
@@ -1200,11 +1216,12 @@ export function createGame(
       allPollen: journey.allPollen + bonuses.allPollen,
       gained: journey.gained + gained,
       pouch: journey.pouch + pouch,
+      thistle: journey.thistle + thistle,
       part: journeyOn() && journeyNext() === null ? partOf(level).id : null,
     };
     winLevel(level, state.score, hurt, state.player.spots);
     // The log has one line for each level, also in a journey.
-    log?.ended(state, { ...bonuses, gained, pouch }, progress);
+    log?.ended(state, { ...bonuses, gained, pouch, thistle }, progress);
   };
 
   /** The level counts as won, with its pollen. A new level opens on the map: the sound plays when the map shows it. */

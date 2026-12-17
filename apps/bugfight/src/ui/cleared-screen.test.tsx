@@ -14,6 +14,7 @@ const RESULT: LevelResult = {
   noDamage: 0,
   allPollen: 0,
   pouch: 0,
+  thistle: 0,
   gained: 40,
   part: null,
 };
@@ -52,11 +53,12 @@ describe("with less motion", () => {
   });
 
   it("shows the end of the show at once, with only the sound of the lid", async () => {
-    const { play } = show({ noDamage: 8, allPollen: 4, pouch: 8, gained: 52 });
-    expect(screen.getByText("60")).toBeInTheDocument();
+    // All four bonuses: the pouch, the thistle head and the flower stand at the right of the jar.
+    const { play } = show({ noDamage: 8, allPollen: 4, pouch: 8, thistle: 6, gained: 52 });
+    expect(screen.getByText("66")).toBeInTheDocument();
     expect(screen.getByText("40 / 40")).toBeInTheDocument();
     expect(screen.getByText("Perfect!")).toBeInTheDocument();
-    for (const name of ["No damage", "All pollen", "Pollen pouch"])
+    for (const name of ["No damage", "All pollen", "Pollen pouch", "Thistle head"])
       expect(screen.getByText(name)).toBeInTheDocument();
     await vi.waitFor(() => {
       expect(play).toHaveBeenCalled();
@@ -65,7 +67,7 @@ describe("with less motion", () => {
   });
 
   it("reads the pollen and each bonus to a screen reader as a list, and not the picture", () => {
-    show({ noDamage: 8, allPollen: 4, pouch: 7, gained: 52 });
+    show({ noDamage: 8, allPollen: 4, pouch: 7, thistle: 9, gained: 52 });
     expect(screen.getByRole("heading", { level: 2, name: "Level cleared!" })).toBeVisible();
     const lines = screen.getByRole("group", { name: "Your pollen" });
     expect(lines).toHaveTextContent("Pollen collected: 40 of 40");
@@ -73,6 +75,7 @@ describe("with less motion", () => {
       "No damage bonus: +8",
       "All pollen bonus: +4",
       "Pollen pouch: +7",
+      "Thistle head: +9",
     ]);
     expect(lines).not.toHaveTextContent("New for you");
     // All pollen are at the top left (the user, 2026-12-12).

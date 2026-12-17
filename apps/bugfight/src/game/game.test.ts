@@ -1129,6 +1129,7 @@ describe("the campaign", () => {
       allPollen,
       gained: score + bonus,
       pouch: 0,
+      thistle: 0,
       part: null,
     });
     expect(game.info().hud.progress).toBe(1);

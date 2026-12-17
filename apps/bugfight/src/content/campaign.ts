@@ -2161,6 +2161,16 @@ export function pouchPollen(progress: CampaignProgress, gain: number): number {
 }
 
 /**
+ * The grains that the thistle head (`TALISMAN.thistle`) adds to the `gain` of a won level. As the grains of the pouch, they
+ * do not count in `earned`.
+ */
+export function thistlePollen(progress: CampaignProgress, gain: number): number {
+  return progress.talismans.worn.includes("thistle")
+    ? Math.round(gain * TALISMAN.thistle.pollen)
+    : 0;
+}
+
+/**
  * The pollen of Seven while he plays a level: what he has, and the grains of this game that he does not have yet. The
  * bonuses come only at the end.
  */
@@ -2182,9 +2192,9 @@ export function heartOf(level: CampaignLevel): BossHeart | null {
 }
 
 /**
- * The progress after a won level: the level counts as won, Seven keeps its new pollen (`newPollen()`), and the spots
- * that he has left, but at least `LEAST_SPOTS`: each level starts with them. The map keeps the bonuses that he got in it
- * (`bonusesWon()`).
+ * The progress after a won level: the level counts as won, Seven keeps its new pollen (`newPollen()`) with the grains of
+ * his talismans (`pouchPollen()`, `thistlePollen()`), and the spots that he has left, but at least `LEAST_SPOTS`: each
+ * level starts with them. The map keeps the bonuses that he got in it (`bonusesWon()`).
  */
 export function progressAfterWin(
   progress: CampaignProgress,
@@ -2200,7 +2210,7 @@ export function progressAfterWin(
   return {
     ...progress,
     cleared,
-    pollen: progress.pollen + gain + pouchPollen(progress, gain),
+    pollen: progress.pollen + gain + pouchPollen(progress, gain) + thistlePollen(progress, gain),
     earned:
       gain === 0
         ? progress.earned

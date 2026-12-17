@@ -25,12 +25,11 @@ import type { Slots } from "./slots.ts";
  *   `content/workshop.ts`).
  * - "rubber": the rubber ring of a preserving jar. A stone that hits nothing and leaves the field at the top or at a side
  *   bounces back one time (`sim/rubber.ts`).
- * - "honeycomb": a piece of honeycomb. The pollen that Seven collects in a level gives spots back (`sim/loot.ts`).
- * - "sting": the sting of a bee. Each few shots, the middle stone is a sting: it flies through all enemies and hits harder
- *   (`sim/seeds.ts`).
- * - "cocoon": a cocoon of silk. One time in each level, a hit that would take the last spot leaves Seven one spot
- *   (`sim/hits.ts`).
- * The last three are for the late chapters (the user, 2026-12-17: three more talismans for 250 pollen or more).
+ * - "thistle": the head of a thistle, full of spines. The enemies are tougher, but each won level gives more pollen
+ *   (`thistleToughness()`, and `thistlePollen()` in `content/campaign.ts`).
+ * - "tooth": the tooth of a stag beetle. Seven hurts the bosses more and all other enemies less (`sim/hits.ts`).
+ * The last two are for the late chapters (the user, 2026-12-17: more talismans for 250 pollen or more; the user chose
+ * these two from a list of ideas).
  */
 export const TALISMANS = [
   "pouch",
@@ -47,9 +46,8 @@ export const TALISMANS = [
   "key",
   "rubber",
   "cherries",
-  "honeycomb",
-  "sting",
-  "cocoon",
+  "thistle",
+  "tooth",
 ] as const;
 export type Talisman = (typeof TALISMANS)[number];
 
@@ -72,9 +70,8 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
   key: 120,
   rubber: 160,
   cherries: 200,
-  honeycomb: 250,
-  sting: 280,
-  cocoon: 300,
+  thistle: 250,
+  tooth: 280,
 };
 
 /**
@@ -97,9 +94,8 @@ export const TALISMAN_CHAPTERS: Record<Talisman, number> = {
   maple: 3,
   cherries: 3,
   pearl: 6,
-  honeycomb: 6,
-  sting: 7,
-  cocoon: 8,
+  thistle: 6,
+  tooth: 7,
 };
 
 /**
@@ -127,9 +123,9 @@ export const TALISMAN_CHAPTERS: Record<Talisman, number> = {
  *   units: it destroys the enemy shots and does `damage` times the damage of a stone of Seven to each enemy. (First 2 times,
  *   260 units and no damage: too weak, the user, 2026-12-14.)
  * - `key.part`: a thing costs this part of its price.
- * - `honeycomb.grains`: each this many grains of pollen in a level give one spot back.
- * - `sting`: each `every`-th shot of the "Kernspucker" is a sting. It does `damage` times the damage of the stone.
- * - `cocoon.spots`: the spots that Seven keeps after the hit that the cocoon takes.
+ * - `thistle`: the enemies have `toughness` times their hit points, and a won level gives `pollen` of its new grains on
+ *   top.
+ * - `tooth`: Seven does `boss` times his damage to a boss, and `others` times his damage to all other enemies.
  * - `rubber`: a stone that comes back has `damage` of its damage. It turns to the nearest enemy that is at most `turn`
  *   (radians) away from the way of a plain bounce, and at most `reach` field units far.
  */
@@ -147,10 +143,14 @@ export const TALISMAN = {
   airbell: { safe: 2.5, radius: 286, damage: 12 },
   key: { part: 0.9 },
   rubber: { damage: 0.5, turn: 0.45, reach: 900 },
-  honeycomb: { grains: 50 },
-  sting: { every: 8, damage: 2 },
-  cocoon: { spots: 1 },
+  thistle: { toughness: 1.2, pollen: 0.3 },
+  tooth: { boss: 1.15, others: 0.9 },
 };
+
+/** The toughness of the enemies with these talismans on: the thistle head makes them tougher. */
+export function thistleToughness(worn: readonly Talisman[]): number {
+  return worn.includes("thistle") ? TALISMAN.thistle.toughness : 1;
+}
 
 /**
  * No talisman, and one place: the start of the campaign. Chapter 3 sells the second place, chapter 6 the third (the user,

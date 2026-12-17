@@ -412,68 +412,59 @@ const cherries = (
   </>
 );
 
-const honeycomb = (
+const thistle = (
   <>
     {loop}
-    {(
-      [
-        [20, 22],
-        [13, 18],
-        [27, 18],
-        [13, 26],
-        [27, 26],
-        [20, 14],
-        [20, 30],
-      ] as const
-    ).map(([x, y]) => (
-      <path
-        key={`${String(x)}-${String(y)}`}
-        d={`M${String(x - 4)} ${String(y)} L${String(x - 2)} ${String(y - 3.5)} L${String(x + 2)} ${String(y - 3.5)} L${String(x + 4)} ${String(y)} L${String(x + 2)} ${String(y + 3.5)} L${String(x - 2)} ${String(y + 3.5)} Z`}
-        fill="#f2b33a"
-        stroke={OUTLINE}
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-    ))}
-    <circle cx="20" cy="22" r="1.8" fill="#ffe28a" />
+    <path d="M20 38 L20 27" fill="none" stroke={OUTLINE} strokeWidth="4" strokeLinecap="round" />
+    <path d="M20 38 L20 27" fill="none" stroke="#5f8a34" strokeWidth="2" strokeLinecap="round" />
     <path
-      d="M27 29 Q28 34 27 36 Q25 34 27 29 Z"
-      fill="#f0a020"
-      stroke={OUTLINE}
-      strokeWidth="1.2"
-    />
-  </>
-);
-
-const sting = (
-  <>
-    {loop}
-    <ellipse cx="20" cy="15" rx="7" ry="6" fill="#f2c230" stroke={OUTLINE} strokeWidth="2" />
-    <path d="M14 15 Q20 18 26 15" fill="none" stroke={OUTLINE} strokeWidth="2.4" />
-    <path d="M16 11 Q20 13 24 11" fill="none" stroke={OUTLINE} strokeWidth="2" />
-    <path
-      d="M16 19 L20 37 L24 19 Z"
-      fill="#3a2a1a"
+      d="M13 15 Q14 6 20 4 Q26 6 27 15 Z"
+      fill="#a64ca6"
       stroke={OUTLINE}
       strokeWidth="1.8"
       strokeLinejoin="round"
     />
-    <path d="M18.6 22 L20 30" stroke="#9a8060" strokeWidth="1" strokeLinecap="round" />
-  </>
-);
-
-const cocoon = (
-  <>
-    {loop}
-    <ellipse cx="20" cy="23" rx="8.5" ry="13" fill="#f1ede0" stroke={OUTLINE} strokeWidth="2" />
     <path
-      d="M12.5 17 Q20 21 27.5 16 M11.8 23 Q20 27 28.2 22 M12.5 29 Q20 33 27.5 28"
+      d="M16 14 L15 7 M20 14 L20 5 M24 14 L25 7"
       fill="none"
-      stroke="#c9bfa4"
+      stroke="#e7a8e0"
       strokeWidth="1.4"
       strokeLinecap="round"
     />
-    <ellipse cx="16.5" cy="17" rx="2" ry="3.5" fill="#ffffff" opacity="0.8" />
+    <path
+      d="M12 15 L9 13 L13 19 L8 21 L14 23 L11 27 L17 26 L20 30 L23 26 L29 27 L26 23 L32 21 L27 19 L31 13 L28 15 Z"
+      fill="#6f9a3a"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M15 18 L25 24 M25 18 L15 24"
+      fill="none"
+      stroke="#a8c86a"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    />
+  </>
+);
+
+const tooth = (
+  <>
+    {loop}
+    <path
+      d="M15 37 Q11 24 16 14 Q20 7 28 5 Q23 11 22 16 L26 18 L21 21 Q19 28 22 37 Z"
+      fill="#7a3f1e"
+      stroke={OUTLINE}
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M16 32 Q14 24 18 16 Q21 11 25 8"
+      fill="none"
+      stroke="#c2825a"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
   </>
 );
 
@@ -492,7 +483,6 @@ export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   key,
   rubber,
   cherries,
-  honeycomb,
-  sting,
-  cocoon,
+  thistle,
+  tooth,
 };

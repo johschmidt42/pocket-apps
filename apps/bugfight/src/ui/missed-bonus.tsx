@@ -3,11 +3,11 @@ import { PETALS } from "./flower-shape.ts";
 import { SHIELD } from "./shield-shape.ts";
 
 /**
- * The quiet, dark outline of a bonus that Seven did not get: it says that there is more in this level. The pouch has
- * none: only the talisman brings it.
+ * The quiet, dark outline of a bonus that Seven did not get: it says that there is more in this level. The pouch and the
+ * thistle head have none: only the talisman brings each.
  */
 export function MissedBonus({ kind }: { kind: BonusKind }) {
-  if (kind === "pouch") return null;
+  if (kind === "pouch" || kind === "thistle") return null;
   return (
     <g
       transform="scale(0.8)"

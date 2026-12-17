@@ -46,6 +46,7 @@ export function ClearedScreen({
     noDamage: texts.noDamageBonus,
     allPollen: texts.allPollenBonus,
     pouch: texts.pouchBonus,
+    thistle: texts.thistleBonus,
   };
   const got = show.bonuses.filter(({ amount }) => amount > 0);
   // Seven played the level before: it gives each grain only one time.

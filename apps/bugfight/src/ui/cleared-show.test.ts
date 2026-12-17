@@ -8,10 +8,11 @@ const RESULT: LevelResult = {
   noDamage: 8,
   allPollen: 4,
   pouch: 7,
+  thistle: 0,
   gained: 52,
   part: null,
 };
-const NOTHING = { noDamage: 0, allPollen: 0, pouch: 0 };
+const NOTHING = { noDamage: 0, allPollen: 0, pouch: 0, thistle: 0 };
 
 describe("the show after a won level", () => {
   test("plays the bonuses one after the other, and is fast", () => {
