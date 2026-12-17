@@ -206,7 +206,7 @@ it("says which talisman Seven wears, puts another one on with a click, and opens
 it("shows the empty places for talismans too, but no gear before he owns a special weapon", () => {
   const { rerender } = workshop();
   expect(screen.getByRole("button", { name: "Gear" })).toBeVisible();
-  expect(screen.getByRole("img", { name: "Talismans: none (0 of 2 in use)" })).toBeInTheDocument();
+  expect(screen.getByRole("img", { name: "Talismans: none (0 of 1 in use)" })).toBeInTheDocument();
   rerender({ progress: { specials: NO_SPECIALS } });
   expect(screen.queryByRole("button", { name: "Gear" })).not.toBeInTheDocument();
 });

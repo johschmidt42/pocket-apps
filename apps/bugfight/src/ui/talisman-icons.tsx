@@ -412,6 +412,71 @@ const cherries = (
   </>
 );
 
+const honeycomb = (
+  <>
+    {loop}
+    {(
+      [
+        [20, 22],
+        [13, 18],
+        [27, 18],
+        [13, 26],
+        [27, 26],
+        [20, 14],
+        [20, 30],
+      ] as const
+    ).map(([x, y]) => (
+      <path
+        key={`${String(x)}-${String(y)}`}
+        d={`M${String(x - 4)} ${String(y)} L${String(x - 2)} ${String(y - 3.5)} L${String(x + 2)} ${String(y - 3.5)} L${String(x + 4)} ${String(y)} L${String(x + 2)} ${String(y + 3.5)} L${String(x - 2)} ${String(y + 3.5)} Z`}
+        fill="#f2b33a"
+        stroke={OUTLINE}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+    ))}
+    <circle cx="20" cy="22" r="1.8" fill="#ffe28a" />
+    <path
+      d="M27 29 Q28 34 27 36 Q25 34 27 29 Z"
+      fill="#f0a020"
+      stroke={OUTLINE}
+      strokeWidth="1.2"
+    />
+  </>
+);
+
+const sting = (
+  <>
+    {loop}
+    <ellipse cx="20" cy="15" rx="7" ry="6" fill="#f2c230" stroke={OUTLINE} strokeWidth="2" />
+    <path d="M14 15 Q20 18 26 15" fill="none" stroke={OUTLINE} strokeWidth="2.4" />
+    <path d="M16 11 Q20 13 24 11" fill="none" stroke={OUTLINE} strokeWidth="2" />
+    <path
+      d="M16 19 L20 37 L24 19 Z"
+      fill="#3a2a1a"
+      stroke={OUTLINE}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <path d="M18.6 22 L20 30" stroke="#9a8060" strokeWidth="1" strokeLinecap="round" />
+  </>
+);
+
+const cocoon = (
+  <>
+    {loop}
+    <ellipse cx="20" cy="23" rx="8.5" ry="13" fill="#f1ede0" stroke={OUTLINE} strokeWidth="2" />
+    <path
+      d="M12.5 17 Q20 21 27.5 16 M11.8 23 Q20 27 28.2 22 M12.5 29 Q20 33 27.5 28"
+      fill="none"
+      stroke="#c9bfa4"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+    />
+    <ellipse cx="16.5" cy="17" rx="2" ry="3.5" fill="#ffffff" opacity="0.8" />
+  </>
+);
+
 export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   pouch,
   acorn,
@@ -427,4 +492,7 @@ export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   key,
   rubber,
   cherries,
+  honeycomb,
+  sting,
+  cocoon,
 };

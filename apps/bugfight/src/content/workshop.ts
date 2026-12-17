@@ -15,7 +15,14 @@ import {
 } from "./forks.ts";
 import { FIRST_SPECIALS } from "./gear.ts";
 import { gain, withPlace } from "./slots.ts";
-import { NO_TALISMANS, TALISMAN, TALISMAN_PRICES, TALISMANS, type Talisman } from "./talismans.ts";
+import {
+  NO_TALISMANS,
+  TALISMAN,
+  TALISMAN_CHAPTERS,
+  TALISMAN_PRICES,
+  TALISMANS,
+  type Talisman,
+} from "./talismans.ts";
 import { PLAYER } from "./tuning.ts";
 import {
   NO_UPGRADES,
@@ -64,8 +71,12 @@ export function dealTalismans(
   { talismans: { owned } }: CampaignProgress,
   count: number,
   dice: () => number,
+  chapter: number,
 ): Talisman[] {
-  const deck = TALISMANS.filter((talisman) => !owned.includes(talisman));
+  // Only the talismans of this chapter and of the chapters before it (`TALISMAN_CHAPTERS`).
+  const deck = TALISMANS.filter(
+    (talisman) => !owned.includes(talisman) && TALISMAN_CHAPTERS[talisman] <= chapter,
+  );
   const hand: Talisman[] = [];
   while (hand.length < count && deck.length > 0) {
     hand.push(...deck.splice(Math.floor(dice() * deck.length), 1));

@@ -5,39 +5,40 @@ import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/se
 import { DEFAULT_SEVEN_LOOK, type SevenLook } from "../content/seven-looks.ts";
 import type { CampaignFlow, CampaignProgress, SavedSetup } from "../schema.ts";
 import {
-  bonusesOf,
-  pollenInGame,
   type Bonuses,
+  bonusesOf,
   CAMPAIGN_WEAPONS,
-  NEW_PROGRESS,
-  dropFactorIn,
-  heartOf,
+  type CampaignLevel,
   canPlay,
-  isClosed,
+  canSkipTutorial,
+  chapterOf,
+  dropFactorIn,
   formOf,
-  stayingIn,
+  type Hazard,
+  HAZARDS,
+  heartOf,
+  isClosed,
+  lessonOf,
+  LEVEL_IDS,
+  type LevelId,
+  NEW_PROGRESS,
+  newPollen,
   nextLevel,
   onlyPrimaryIn,
   openLevels,
+  type PartId,
   partOf,
-  progressAfterSkip,
-  canSkipTutorial,
-  progressAfterWin,
-  newPollen,
+  pollenInGame,
   pouchPollen,
-  lessonOf,
+  progressAfterSkip,
+  progressAfterWin,
   progressBefore,
   progressOfAll,
-  HAZARDS,
-  type Hazard,
-  LEVEL_IDS,
-  type LevelId,
-  type PartId,
   shownLevel,
-  workshopsBefore,
+  stayingIn,
   waveOfHazard,
   wavesOfLevel,
-  type CampaignLevel,
+  workshopsBefore,
 } from "../content/campaign.ts";
 import { sevenFigure } from "../models/seven-looks.ts";
 import {
@@ -1411,8 +1412,11 @@ export function createGame(
             // In the journey, Seven leaves the shop after the workshop: the next level comes when the tree is gone.
             if (secondsSinceLeft(state) === null) {
               if (level?.kind === "workshop" && progress.shelf === null) {
-                const shelf = dealTalismans(progress, level.stock.talismans, () =>
-                  random(shelfDice),
+                const shelf = dealTalismans(
+                  progress,
+                  level.stock.talismans,
+                  () => random(shelfDice),
+                  chapterOf(level),
                 );
                 progress = { ...progress, shelf };
               }

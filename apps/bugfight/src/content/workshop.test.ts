@@ -43,7 +43,7 @@ const EARLY: Shop = {
     powerSteps: 1,
     specialPlaces: 1,
     talismans: ["pouch", "acorn"],
-    talismanPlaces: 2,
+    talismanPlaces: 1,
   },
 };
 /** The workshop of the tutorial sells only spots. */
@@ -59,7 +59,7 @@ const LATE: Shop = {
     powerSteps: 2,
     specialPlaces: 2,
     talismans: ["amber"],
-    talismanPlaces: 2,
+    talismanPlaces: 1,
   },
 };
 
@@ -81,14 +81,29 @@ describe("the talismans of a workshop", () => {
 
   it("are a random hand of the ones that Seven does not own, and each one comes only once", () => {
     const owner = progressWith({ talismans: { owned: ["pouch", "horn"], worn: [], places: 2 } });
-    expect(dealTalismans(owner, 2, always(0))).toEqual(["acorn", "amber"]);
-    expect(dealTalismans(owner, 2, always(0.99))).toEqual(["cherries", "rubber"]);
-    expect(dealTalismans(owner, 0, always(0))).toEqual([]);
+    // In chapter 8, all talismans can come.
+    expect(dealTalismans(owner, 2, always(0), 8)).toEqual(["acorn", "amber"]);
+    expect(dealTalismans(owner, 2, always(0.99), 8)).toEqual(["cocoon", "sting"]);
+    expect(dealTalismans(owner, 0, always(0), 8)).toEqual([]);
     const collector = progressWith({
       talismans: { owned: TALISMANS.filter((one) => one !== "wing"), worn: [], places: 2 },
     });
     // He owns nearly all of them: there is only one left.
-    expect(dealTalismans(collector, 2, always(0.5))).toEqual(["wing"]);
+    expect(dealTalismans(collector, 2, always(0.5), 8)).toEqual(["wing"]);
+  });
+
+  it("come only from their chapter on: the cheap ones first, the dear ones later", () => {
+    const deck = (chapter: number) =>
+      dealTalismans(progressWith({}), TALISMANS.length, always(0), chapter);
+    // From chapter 1 on: the ones for less than 200 pollen.
+    expect(deck(1)).toEqual(TALISMANS.filter((one) => TALISMAN_PRICES[one] < 200));
+    expect(deck(2)).toEqual(deck(1));
+    // From chapter 3 on: the ones for 200 too. Chapters 4 and 5 add nothing.
+    expect(deck(3)).toEqual(TALISMANS.filter((one) => TALISMAN_PRICES[one] <= 200));
+    expect(deck(5)).toEqual(deck(3));
+    // From chapter 6 on: the river pearl and the honeycomb for 250. The sting and the cocoon come later.
+    expect(deck(6)).toEqual(TALISMANS.filter((one) => TALISMAN_PRICES[one] <= 250));
+    expect(deck(8)).toEqual([...TALISMANS]);
   });
 
   it("stay the ones that the game dealt", () => {
@@ -240,7 +255,9 @@ describe("a purchase", () => {
   });
 
   it("puts a new talisman and a new special weapon on at once, and the second place holds both weapons", () => {
-    const pouch = progressAfterBuy(EARLY, RICH, "pouch");
+    // Two places, from a workshop of chapter 3.
+    const roomy = { ...RICH, talismans: { ...RICH.talismans, places: 2 } };
+    const pouch = progressAfterBuy(EARLY, roomy, "pouch");
     expect(pouch.talismans).toEqual({ owned: ["pouch"], worn: ["pouch"], places: 2 });
     const acorn = progressAfterBuy(EARLY, pouch, "acorn");
     expect(acorn.talismans).toEqual({
@@ -331,16 +348,16 @@ describe("the workshops of chapter 3", () => {
     });
   });
 
-  it("sell the third place for a talisman one time: then Seven wears three", () => {
+  it("sell the second place for a talisman one time: then Seven wears two", () => {
     const ready = { ...buy(guest(0), "finale"), pollen: TALISMAN_PLACE_PRICE + 200 + 140 };
     const worn = buy(
-      { ...ready, talismans: { owned: ["amber"], worn: ["amber"], places: 2 } },
+      { ...ready, talismans: { owned: ["amber"], worn: ["amber"], places: 1 } },
       "talisman-place",
       "maple",
       "nettle",
     );
-    expect(worn.talismans.worn).toHaveLength(3);
-    expect(worn).toMatchObject({ pollen: 0, talismans: { places: 3 } });
+    expect(worn.talismans.worn).toEqual(["maple", "nettle"]);
+    expect(worn).toMatchObject({ pollen: 0, talismans: { places: 2 } });
     expect(stateOf(shopOf(plan, worn), worn, "talisman-place")).toEqual({ kind: "all" });
     expect(stateOf(LATE, worn, "talisman-place")).toBeUndefined();
   });

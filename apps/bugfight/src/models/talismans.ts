@@ -734,6 +734,93 @@ const rubber: Part = {
   ],
 };
 
+/** The honeycomb: seven cells of golden wax in a hexagon, with a drop of honey that runs down. */
+const honeycomb: Part = {
+  name: "body",
+  parts: [
+    loop(9),
+    ...(
+      [
+        [0, 0],
+        [-4.2, 2.4],
+        [4.2, 2.4],
+        [-4.2, -2.4],
+        [4.2, -2.4],
+        [0, 4.8],
+        [0, -4.8],
+      ] as const
+    ).map(([x, y], index): Part => ({
+      name: `cell-${String(index)}`,
+      at: [x, y, 0],
+      turn: [Math.PI / 2, 0, 0],
+      shape: { kind: "cylinder", radius: 2.6, length: 3.4 },
+      color: index === 0 ? "#ffc94a" : "#e9a52e",
+      shine: 0.6,
+    })),
+    {
+      name: "drop",
+      at: [3.4, -8, 1.2],
+      shape: { kind: "sphere", size: [1.6, 2.4, 1.6] },
+      color: "#f0a020",
+      shine: 0.95,
+    },
+  ],
+};
+
+/** The sting of a bee: the striped tip of its body, and a long dark barb under it. */
+const sting: Part = {
+  name: "body",
+  parts: [
+    loop(9),
+    {
+      name: "tip",
+      at: [0, 4, 0],
+      shape: { kind: "sphere", size: [5.4, 4.6, 5] },
+      color: "#f2c230",
+      shine: 0.5,
+      parts: [
+        {
+          name: "stripe",
+          at: [0, 0, 0],
+          turn: [Math.PI / 2, 0, 0],
+          shape: { kind: "torus", radius: 4.9, tube: 1 },
+          color: "#2a1a10",
+        },
+      ],
+    },
+    {
+      name: "barb",
+      at: [0, -5.5, 0],
+      turn: [Math.PI, 0, 0],
+      shape: { kind: "cone", radius: 1.8, length: 12 },
+      color: "#3a2a1a",
+      shine: 0.7,
+    },
+  ],
+};
+
+/** The silk cocoon: a long white egg of silk, with threads around it. */
+const cocoon: Part = {
+  name: "body",
+  parts: [
+    loop(11),
+    {
+      name: "silk",
+      at: [0, -1, 0],
+      shape: { kind: "sphere", size: [6.4, 10.5, 6.4] },
+      color: "#f1ede0",
+      shine: 0.25,
+      parts: [-4, 0, 4].map((y, index): Part => ({
+        name: `thread-${String(index)}`,
+        at: [0, y, 0],
+        turn: [Math.PI / 2, 0, 0.25],
+        shape: { kind: "torus", radius: y === 0 ? 6.3 : 5.2, tube: 0.35 },
+        color: "#c9bfa4",
+      })),
+    },
+  ],
+};
+
 /** The top part of the figure of each talisman. */
 export const TALISMAN_PARTS: Record<Talisman, Part> = {
   pouch,
@@ -750,4 +837,7 @@ export const TALISMAN_PARTS: Record<Talisman, Part> = {
   key,
   rubber,
   cherries,
+  honeycomb,
+  sting,
+  cocoon,
 };

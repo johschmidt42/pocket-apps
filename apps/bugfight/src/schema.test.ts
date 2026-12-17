@@ -24,7 +24,7 @@ describe("the data file of Bugfight", () => {
       ways: {},
       specials: { owned: [], worn: [], places: 1 },
       powers: {},
-      talismans: { owned: [], worn: [], places: 2 },
+      talismans: { owned: [], worn: [], places: 1 },
       shelf: null,
       earned: {},
       bonuses: { noDamage: [], allPollen: [] },

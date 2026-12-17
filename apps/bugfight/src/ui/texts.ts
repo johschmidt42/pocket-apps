@@ -236,7 +236,9 @@ const ENGLISH = {
   catalogSpecials:
     "You carry one special weapon at a time. You can change it on the map and in each workshop.",
   catalogTalismans: (part: string) =>
-    `From ${part} on, each workshop lays out two random talismans that you do not have yet. You wear two at a time.`,
+    `From ${part} on, each workshop lays out two random talismans that you do not have yet. You wear one at a time at first.`,
+  /** The first chapter whose workshops sell a talisman, on its card in the overview. */
+  catalogFromChapter: (chapter: number) => `From chapter ${String(chapter)} on`,
   catalogLoop: (part: string, pollen: number) => `From ${part} on, for ${String(pollen)} pollen.`,
   catalogSpots: (least: number, most: number, paint: number) =>
     `Each workshop also sells spots (${String(least)} to ${String(most)} pollen) and a new color (${String(paint)} pollen).`,
@@ -2689,6 +2691,9 @@ const ENGLISH = {
     key: "Old key",
     rubber: "Rubber ring",
     cherries: "Twin cherries",
+    honeycomb: "Honeycomb",
+    sting: "Bee sting",
+    cocoon: "Silk cocoon",
     "talisman-place": "Third loop",
     spot: "A spot",
   } satisfies Record<WorkbenchItem, string>,
@@ -2745,7 +2750,13 @@ const ENGLISH = {
       "The seal of a jam jar. A stone that misses everything bounces back once from the top or from a side, with half of its damage.",
     cherries:
       "Two cherries on one stalk. When a bubble gives you a charge or a spot, you get two of it with a chance of 40 %.",
-    "talisman-place": "A third loop on your belt: wear three talismans at a time.",
+    honeycomb:
+      "A piece of honeycomb, sweet and full. Each 50 grains of pollen that you collect in a level give you a spot back.",
+    sting:
+      "The sting of a bee. Each 8th shot of your seed spitter is a sting: it flies through all enemies and hits twice as hard.",
+    cocoon:
+      "A cocoon of silk. One time in each level, a hit that would take your last spot leaves you one spot.",
+    "talisman-place": "One more loop on your belt: wear one more talisman at a time.",
     spot: "One more spot on your wing covers: one more life. Your spots stay from level to level.",
   } satisfies Record<WorkbenchItem, string>,
   /** What the steps 2 and 3 of a way do. */
@@ -3288,7 +3299,8 @@ const GERMAN: Texts = {
   catalogSpecials:
     "Du trägst immer eine Spezialwaffe. Auf der Karte und in jeder Werkstatt kannst du sie wechseln.",
   catalogTalismans: (part) =>
-    `Ab ${part} legt jede Werkstatt zwei zufällige Talismane aus, die du noch nicht hast. Du trägst zwei zur gleichen Zeit.`,
+    `Ab ${part} legt jede Werkstatt zwei zufällige Talismane aus, die du noch nicht hast. Am Anfang trägst du einen zur gleichen Zeit.`,
+  catalogFromChapter: (chapter) => `Ab Kapitel ${String(chapter)}`,
   catalogLoop: (part, pollen) => `Ab ${part}, für ${String(pollen)} Pollen.`,
   catalogSpots: (least, most, paint) =>
     `Jede Werkstatt verkauft auch Punkte (${String(least)} bis ${String(most)} Pollen) und eine neue Farbe (${String(paint)} Pollen).`,
@@ -5711,6 +5723,9 @@ const GERMAN: Texts = {
     key: "Alter Schlüssel",
     rubber: "Gummiring",
     cherries: "Doppelkirsche",
+    honeycomb: "Honigwabe",
+    sting: "Bienenstachel",
+    cocoon: "Seidenkokon",
     "talisman-place": "Dritte Schlaufe",
     spot: "Ein Lebenspunkt",
   },
@@ -5767,7 +5782,14 @@ const GERMAN: Texts = {
       "Der Gummi vom Einmachglas. Ein Kern, der alles verfehlt, prallt einmal vom oberen Rand oder von der Seite zurück, mit halbem Schaden.",
     cherries:
       "Zwei Kirschen an einem Stiel. Wenn dir eine Blase eine Ladung oder einen Lebenspunkt gibt, bekommst du mit 40 % Chance zwei davon.",
-    "talisman-place": "Eine dritte Schlaufe an deinem Gürtel: Trage drei Talismane gleichzeitig.",
+    honeycomb:
+      "Ein Stück Honigwabe, süß und voll. Je 50 Pollenkörner, die du in einem Level sammelst, geben dir einen Lebenspunkt zurück.",
+    sting:
+      "Der Stachel einer Biene. Jeder 8. Schuss deines Kernspuckers ist ein Stachel: Er fliegt durch alle Gegner und trifft doppelt so stark.",
+    cocoon:
+      "Ein Kokon aus Seide. Einmal in jedem Level lässt dir ein Treffer, der dir den letzten Lebenspunkt nehmen würde, einen Lebenspunkt.",
+    "talisman-place":
+      "Eine Schlaufe mehr an deinem Gürtel: Trage einen Talisman mehr gleichzeitig.",
     spot: "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Lebenspunkte bleiben von Level zu Level.",
   },
   wayStepTexts: {

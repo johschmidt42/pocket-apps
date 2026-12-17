@@ -1,6 +1,11 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { firstLoop, firstTalismans } from "../content/catalog.ts";
-import { NO_TALISMANS, TALISMAN_PRICES, TALISMANS } from "../content/talismans.ts";
+import {
+  NO_TALISMANS,
+  TALISMAN_CHAPTERS,
+  TALISMAN_PRICES,
+  TALISMANS,
+} from "../content/talismans.ts";
 import { TALISMAN_PLACE_PRICE } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { DoneMark } from "./done-mark.tsx";
@@ -44,6 +49,11 @@ export function CatalogTalismans({ progress }: { progress: CampaignProgress }) {
                   )}
                 </p>
               </div>
+              {TALISMAN_CHAPTERS[talisman] > 1 && (
+                <p className="text-[0.95cqw] leading-tight text-[#ffd83a] italic">
+                  {texts.catalogFromChapter(TALISMAN_CHAPTERS[talisman])}
+                </p>
+              )}
               <p className="text-[1cqw] leading-snug text-[#e6d2ad]">{texts.itemTexts[talisman]}</p>
             </div>
           </li>

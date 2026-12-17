@@ -57,13 +57,16 @@ export function blastOf(
 }
 
 /**
- * Puts these talismans on Seven at the start of a game: in the campaign (`equip()`) and in the free play. The acorn cap
- * and the maple seed are ready.
+ * Puts these talismans on Seven at the start of a game: in the campaign (`equip()`) and in the free play. The acorn cap,
+ * the maple seed and the cocoon are ready, and the honeycomb and the sting count from 0.
  */
 export function wearTalismans(player: Player, worn: readonly Talisman[]): void {
   player.talismans = [...worn];
   player.acorn = worn.includes("acorn");
   player.maple = worn.includes("maple") ? { angle: 0, restTicks: 0 } : null;
+  player.honey = 0;
+  player.sinceSting = 0;
+  player.cocoon = worn.includes("cocoon");
 }
 
 /**

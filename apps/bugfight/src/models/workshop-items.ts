@@ -733,5 +733,8 @@ export const WORKSHOP_ITEMS = {
   key: item("item-key", "Alter Schlüssel", TALISMAN_PARTS.key),
   rubber: item("item-rubber", "Gummiring", TALISMAN_PARTS.rubber),
   cherries: item("item-cherries", "Doppelkirsche", TALISMAN_PARTS.cherries),
+  honeycomb: item("item-honeycomb", "Honigwabe", TALISMAN_PARTS.honeycomb),
+  sting: item("item-sting", "Bienenstachel", TALISMAN_PARTS.sting),
+  cocoon: item("item-cocoon", "Seidenkokon", TALISMAN_PARTS.cocoon),
   "talisman-place": item("item-talisman-place", "Dritte Schlaufe", thirdLoop),
 } satisfies Record<WorkbenchItem, Figure>;

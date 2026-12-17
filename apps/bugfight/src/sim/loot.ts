@@ -3,7 +3,7 @@ import { clamp } from "./curves.ts";
 import { DROPS } from "../content/drops.ts";
 import { isLessonRunning } from "./lesson.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
-import { LOOT } from "../content/tuning.ts";
+import { LOOT, PLAYER } from "../content/tuning.ts";
 import { catchDrop, hasFewSpots, needsCharge, pickDrop, pickHelp, pushDrop } from "./drops.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -258,6 +258,7 @@ function collect(state: GameState, piece: Loot, events: SimEvent[]): void {
   }
   state.score += piece.grains;
   events.push({ type: "loot-collected", x: piece.x, y: piece.y, grains: piece.grains });
+  fillHoneycomb(state, piece, events);
 }
 
 /** True for pollen that flies to Seven from any distance. First it pops up. */
@@ -388,4 +389,19 @@ export function isAmberPulling(state: GameState): boolean {
     const distance = Math.hypot(player.x - piece.x, player.y - piece.y);
     return distance >= LOOT.magnetDistance && distance < magnet && !isHoming(piece);
   });
+}
+
+/** The honeycomb (a talisman): the grains that Seven collects count, and each full count gives a spot back. */
+function fillHoneycomb(state: GameState, piece: Pollen, events: SimEvent[]): void {
+  const { player } = state;
+  if (!player.talismans.includes("honeycomb") || state.over === "lost") return;
+  player.honey += piece.grains;
+  const { grains } = TALISMAN.honeycomb;
+  while (player.honey >= grains) {
+    player.honey -= grains;
+    if (player.spots < PLAYER.spots) {
+      player.spots += 1;
+      events.push({ type: "talisman-worked", talisman: "honeycomb", x: player.x, y: player.y });
+    }
+  }
 }

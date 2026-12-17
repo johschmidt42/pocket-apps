@@ -447,7 +447,7 @@ const STOCK_OF_CHAPTER_1: PlannedStock = {
   powerSteps: 1,
   specialPlaces: 1,
   talismans: 2,
-  talismanPlaces: 2,
+  talismanPlaces: 1,
 };
 
 /** The stock of a workshop of chapter 2: one more step of each thing. The second place for a special weapon is off. */
@@ -458,12 +458,12 @@ const STOCK_OF_CHAPTER_2: PlannedStock = {
   powerSteps: 2,
   specialPlaces: 1,
   talismans: 2,
-  talismanPlaces: 2,
+  talismanPlaces: 1,
 };
 
 /**
  * The stock of a workshop of chapter 3: one more step of each thing, the first step of the drum, the snowberries, and the
- * third place for a talisman.
+ * second place for a talisman (the third place comes in chapter 6, the user, 2026-12-17).
  */
 export const STOCK_OF_CHAPTER_3: PlannedStock = {
   upgrades: CHAPTER_3_UPGRADES,
@@ -472,7 +472,7 @@ export const STOCK_OF_CHAPTER_3: PlannedStock = {
   powerSteps: 3,
   specialPlaces: 1,
   talismans: 2,
-  talismanPlaces: 3,
+  talismanPlaces: 2,
 };
 
 /**
@@ -487,7 +487,7 @@ export const STOCK_OF_CHAPTER_4: PlannedStock = {
   powerSteps: 3,
   specialPlaces: 1,
   talismans: 2,
-  talismanPlaces: 3,
+  talismanPlaces: 2,
 };
 
 /**
@@ -506,7 +506,7 @@ const CHAPTER_5_FORK: PlannedStock = {
   powerSteps: 3,
   specialPlaces: 1,
   talismans: 2,
-  talismanPlaces: 3,
+  talismanPlaces: 2,
 };
 const CHAPTER_5_FIRST: PlannedStock = {
   ...CHAPTER_5_FORK,
@@ -2076,6 +2076,11 @@ export function movesOfWave(level: CampaignLevel, index: number): WaveMoves | nu
 /** The form of the scene of a level, or null: the scene of its part as it is (see `SCENE_FORMS`). */
 export function formOf(level: CampaignLevel): SceneForm | null {
   return level.kind === "lesson" ? null : (level.form ?? null);
+}
+
+/** The number of the chapter of a level: 0 for the tutorial (`PART_IDS`). */
+export function chapterOf(level: CampaignLevel): number {
+  return PART_IDS.indexOf(partOf(level).id);
 }
 
 /** The part of a level. */

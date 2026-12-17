@@ -144,6 +144,12 @@ export type Player = {
   nettleStings: boolean;
   /** True while the bubble of the diving bell (a talisman) is around him after a hit (`sim/airbell.ts`). */
   inAirbell: boolean;
+  /** The grains of pollen that the honeycomb (a talisman) counts to the next spot. */
+  honey: number;
+  /** The shots of the "Kernspucker" since the last sting (the talisman "sting"). */
+  sinceSting: number;
+  /** True while the cocoon (a talisman) is ready: it takes the next hit that would take the last spot. */
+  cocoon: boolean;
 };
 
 /**

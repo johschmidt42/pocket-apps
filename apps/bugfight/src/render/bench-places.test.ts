@@ -8,18 +8,26 @@ import {
 } from "../content/campaign.ts";
 import { FORK_WAYS, STONE_FORK } from "../content/forks.ts";
 import { gearOf } from "../content/gear.ts";
-import { TALISMANS } from "../content/talismans.ts";
+import { TALISMAN_CHAPTERS, TALISMANS } from "../content/talismans.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import { offersIn, shopOf } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { BENCH_PLACES, CHOICE_MATS, matsOf, placed, shopLayoutOf, zoneOf } from "./bench-places.ts";
 
 /** Seven with all things of the campaign. */
+/**
+ * The talismans that Seven can own now: the ones of the built chapters (1 to 5), and the river pearl of a save game from
+ * before 78.0 (then chapter 4 sold it). The talismans of chapters 6 to 8 need a larger bench when those chapters come.
+ */
+const OWNABLE = TALISMANS.filter(
+  (talisman) => TALISMAN_CHAPTERS[talisman] <= 5 || talisman === "pearl",
+);
+
 const ALL: CampaignProgress = {
   ...progressOfAll(),
   ways: Object.fromEntries(FORK_WAYS.map((way) => [way, 3])),
   specials: { owned: [...SPECIAL_WEAPONS], worn: ["silk", "rocket"], places: 2 },
-  talismans: { owned: [...TALISMANS], worn: ["horn"], places: 1 },
+  talismans: { owned: OWNABLE, worn: ["horn"], places: 1 },
 };
 
 describe("the places on the workbench", () => {

@@ -51,6 +51,9 @@ export function isTalismanOn(state: GameState, talisman: Talisman): boolean {
     case "key":
     case "rubber":
     case "cherries":
+    case "honeycomb":
+    case "sting":
+    case "cocoon":
       return false;
   }
 }

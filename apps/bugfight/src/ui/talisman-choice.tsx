@@ -46,7 +46,7 @@ export function TalismanChoice({
         <ToggleGroup
           type="multiple"
           aria-labelledby={labelId}
-          className="grid w-full grid-cols-12 gap-[0.35cqw]"
+          className="grid w-full grid-cols-15 gap-[0.3cqw]"
           value={[...worn]}
           onValueChange={(next) => {
             // The item of the click: the one that came, or the one that went.
@@ -106,7 +106,7 @@ export function TalismanChoice({
             name={texts.itemNames[shown]}
             text={texts.itemTexts[shown]}
             index={FREE_TALISMANS.indexOf(shown)}
-            columns={12}
+            columns={15}
             place={{ side: "below", align: "item" }}
             socket="light"
           />

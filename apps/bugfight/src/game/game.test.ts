@@ -1553,7 +1553,7 @@ describe("the campaign", () => {
       pollen: 600 - 150 - 90 - 200,
       upgrades: { ...NO_UPGRADES, strength: 1 },
       specials: { owned: ["rocket", "silk"], worn: ["silk"], places: 1 },
-      talismans: { owned: ["acorn"], worn: ["acorn"], places: 2 },
+      talismans: { owned: ["acorn"], worn: ["acorn"], places: 1 },
       forks: { core: "split" },
       shelf: ["horn", "acorn"],
     });

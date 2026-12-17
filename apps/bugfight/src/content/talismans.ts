@@ -11,8 +11,8 @@ import type { Slots } from "./slots.ts";
  * - "wing": the wing of a dragonfly, a fan. The magazine fills again faster.
  * - "clover": a clover with four leaves. The enemies drop more bubbles.
  * - "jelly": royal jelly, the food that makes a queen of a bee. The shield of dew and the rush of sugar last longer.
- * - "cherries": twin cherries on one stalk. A charge or a spot from a bubble can count twice. (Until 78.0, the royal jelly
- *   did this too: too strong in one talisman, the user, 2026-12-17.)
+ * - "cherries": twin cherries on one stalk. A charge or a spot from a bubble can count twice. Before 78.0, the royal
+ *   jelly did this too. The user found that too strong for one talisman (2026-12-17).
  * - "horn": the horn of a rhino beetle. With few spots, the stones of Seven hit harder.
  * - "maple": a winged seed of a maple tree that flies in circles around Seven. It catches enemy shots and hits enemies
  *   (`sim/maple.ts`).
@@ -25,6 +25,12 @@ import type { Slots } from "./slots.ts";
  *   `content/workshop.ts`).
  * - "rubber": the rubber ring of a preserving jar. A stone that hits nothing and leaves the field at the top or at a side
  *   bounces back one time (`sim/rubber.ts`).
+ * - "honeycomb": a piece of honeycomb. The pollen that Seven collects in a level gives spots back (`sim/loot.ts`).
+ * - "sting": the sting of a bee. Each few shots, the middle stone is a sting: it flies through all enemies and hits harder
+ *   (`sim/seeds.ts`).
+ * - "cocoon": a cocoon of silk. One time in each level, a hit that would take the last spot leaves Seven one spot
+ *   (`sim/hits.ts`).
+ * The last three are for the late chapters (the user, 2026-12-17: three more talismans for 250 pollen or more).
  */
 export const TALISMANS = [
   "pouch",
@@ -41,6 +47,9 @@ export const TALISMANS = [
   "key",
   "rubber",
   "cherries",
+  "honeycomb",
+  "sting",
+  "cocoon",
 ] as const;
 export type Talisman = (typeof TALISMANS)[number];
 
@@ -63,6 +72,34 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
   key: 120,
   rubber: 160,
   cherries: 200,
+  honeycomb: 250,
+  sting: 280,
+  cocoon: 300,
+};
+
+/**
+ * The first chapter whose workshops sell each talisman (the user, 2026-12-17). The cheap ones (less than 200 pollen) come
+ * from chapter 1 on, the ones for 200 from chapter 3 on, and the ones for 250 or more from chapter 6 on. Chapters 6 to 9
+ * are not built yet: until then, only the free play has these talismans.
+ */
+export const TALISMAN_CHAPTERS: Record<Talisman, number> = {
+  pouch: 1,
+  amber: 1,
+  key: 1,
+  nettle: 1,
+  airbell: 1,
+  clover: 1,
+  horn: 1,
+  rubber: 1,
+  wing: 1,
+  acorn: 3,
+  jelly: 3,
+  maple: 3,
+  cherries: 3,
+  pearl: 6,
+  honeycomb: 6,
+  sting: 7,
+  cocoon: 8,
 };
 
 /**
@@ -90,6 +127,9 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
  *   units: it destroys the enemy shots and does `damage` times the damage of a stone of Seven to each enemy. (First 2 times,
  *   260 units and no damage: too weak, the user, 2026-12-14.)
  * - `key.part`: a thing costs this part of its price.
+ * - `honeycomb.grains`: each this many grains of pollen in a level give one spot back.
+ * - `sting`: each `every`-th shot of the "Kernspucker" is a sting. It does `damage` times the damage of the stone.
+ * - `cocoon.spots`: the spots that Seven keeps after the hit that the cocoon takes.
  * - `rubber`: a stone that comes back has `damage` of its damage. It turns to the nearest enemy that is at most `turn`
  *   (radians) away from the way of a plain bounce, and at most `reach` field units far.
  */
@@ -107,10 +147,16 @@ export const TALISMAN = {
   airbell: { safe: 2.5, radius: 286, damage: 12 },
   key: { part: 0.9 },
   rubber: { damage: 0.5, turn: 0.45, reach: 900 },
+  honeycomb: { grains: 50 },
+  sting: { every: 8, damage: 2 },
+  cocoon: { spots: 1 },
 };
 
-/** No talisman, and two places (the user, 2026-12-13; first one): the start of the campaign. */
-export const NO_TALISMANS: Slots<Talisman> = { owned: [], worn: [], places: 2 };
+/**
+ * No talisman, and one place: the start of the campaign. Chapter 3 sells the second place, chapter 6 the third (the user,
+ * 2026-12-17; from 2026-12-13 on, Seven had two places from the start).
+ */
+export const NO_TALISMANS: Slots<Talisman> = { owned: [], worn: [], places: 1 };
 
 /**
  * The talismans of the free play: the player chooses up to `MOST_FREE_TALISMANS` of them on the setup screen (the user,

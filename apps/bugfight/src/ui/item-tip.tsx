@@ -4,7 +4,7 @@ import { DARK_WOOD } from "./wood-style.ts";
 
 /**
  * The point of the board under the middle of each item, for a row of 2, 3, 4, 5, 8 or 12 items (the columns of
- * `MenuChoice`). The gaps of the grid are small: the point is a little off at most.
+ * `MenuChoice`), or of 15 (the talismans). The gaps of the grid are small: the point is a little off at most.
  */
 const POINTS = {
   2: ["left-1/4", "left-3/4"],
@@ -35,21 +35,42 @@ const POINTS = {
     "left-[87.5%]",
     "left-[95.83%]",
   ],
+  15: [
+    "left-[3.33%]",
+    "left-[10%]",
+    "left-[16.67%]",
+    "left-[23.33%]",
+    "left-[30%]",
+    "left-[36.67%]",
+    "left-[43.33%]",
+    "left-[50%]",
+    "left-[56.67%]",
+    "left-[63.33%]",
+    "left-[70%]",
+    "left-[76.67%]",
+    "left-[83.33%]",
+    "left-[90%]",
+    "left-[96.67%]",
+  ],
 } as const;
 
-/** In a row of 12, the board of an item in the middle is under its item: the board must stay inside the menu panel. */
+/**
+ * In a row of 15 (the talismans), the board of an item in the middle third is under its item. The board must stay inside
+ * the menu panel.
+ */
 const MIDDLE_BOARDS = [
-  "left-[37.5%] -translate-x-1/2",
-  "left-[45.83%] -translate-x-1/2",
-  "left-[54.17%] -translate-x-1/2",
-  "left-[62.5%] -translate-x-1/2",
+  "left-[36.67%] -translate-x-1/2",
+  "left-[43.33%] -translate-x-1/2",
+  "left-1/2 -translate-x-1/2",
+  "left-[56.67%] -translate-x-1/2",
+  "left-[63.33%] -translate-x-1/2",
 ] as const;
 
 /**
  * Where the board is, from the row of the items:
  * - `side`: under the row, or over it (a row at the bottom of the panel).
- * - `align`: the board starts at the left edge of the row, ends at its right edge, or (only in a row of 12) follows the
- *   item: at the left edge under the first four, under its item for the middle four, at the right edge under the last four.
+ * - `align`: the board starts at the left edge of the row, ends at its right edge, or (only in a row of 15) follows the
+ *   item: at the left edge under the first five, under its item for the middle five, at the right edge under the last five.
  *   The menu panel cuts what sticks out of it: choose the side of the panel.
  */
 export type TipPlace = { side: "below" | "above"; align: "left" | "right" | "item" };
@@ -86,9 +107,9 @@ export function ItemTip({
       ? "left-0"
       : place.align === "right"
         ? "right-0"
-        : index < 4
+        : index < 5
           ? "left-0"
-          : (MIDDLE_BOARDS[index - 4] ?? "right-0");
+          : (MIDDLE_BOARDS[index - 5] ?? "right-0");
   return (
     <div
       aria-hidden="true"

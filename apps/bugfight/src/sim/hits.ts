@@ -1,3 +1,4 @@
+import { TALISMAN } from "../content/talismans.ts";
 import { fallHurts } from "./cavein.ts";
 import { floodHurts } from "./flood.ts";
 import { hazardOf } from "./hazards.ts";
@@ -579,6 +580,12 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   // When several enemies touch him, the most costly sting counts.
   const sting = Math.max(1, ...bodies.map((body) => simOf(body.kind).stingSpots ?? 1));
   player.spots = Math.max(player.spots - (blast ? CATERPILLAR.blastSpots : sting), 0);
+  // The cocoon (a talisman) takes the deadly hit one time in each level: Seven keeps a spot.
+  if (player.spots <= 0 && player.cocoon) {
+    player.cocoon = false;
+    player.spots = TALISMAN.cocoon.spots;
+    events.push({ type: "talisman-worked", talisman: "cocoon", x: player.x, y: player.y });
+  }
   events.push({ type: "player-hit" });
   if (player.spots <= 0) {
     state.over = "lost";

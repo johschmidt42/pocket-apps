@@ -59,11 +59,13 @@ describe("the overview of all upgrades", () => {
     expect(line(/^Snowberries/).getAllByRole("cell")[2]).toHaveTextContent("120 pollen");
     await user.click(screen.getByRole("radio", { name: "Talismans" }));
     const cards = screen.getAllByRole("listitem");
-    // All talismans, and the third loop.
+    // All talismans, and the loop.
     expect(cards).toHaveLength(TALISMANS.length + 1);
-    expect(cards.find((card) => card.textContent.includes("Amber"))).toHaveTextContent(
-      "You have it",
-    );
+    const card = (name: string) => cards.find((candidate) => candidate.textContent.includes(name));
+    expect(card("Amber")).toHaveTextContent("You have it");
+    // A talisman of a later chapter tells from when on the workshops sell it.
+    expect(card("Amber")).not.toHaveTextContent("From chapter");
+    expect(card("Silk cocoon")).toHaveTextContent("From chapter 8 on");
     expect(cards.at(-1)).toHaveTextContent("From Chapter 3 · The Picnic on, for 250 pollen.");
     await user.click(screen.getByRole("button", { name: /Back/ }));
     expect(onBack).toHaveBeenCalledOnce();

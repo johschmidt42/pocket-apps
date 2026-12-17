@@ -32,7 +32,18 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
     const { count, damage, radius, speed, gap } = barrelOf(player.barrel, plain, player.barrelStep);
     const used = roundsUsed(player, 1);
     const drum = drumShot(player, used, left);
+    // The sting (a talisman) is the middle stone of this shot.
+    const stingAt = isSting(player) ? Math.floor((count - 1) / 2) : -1;
+    if (stingAt >= 0) {
+      events.push({
+        type: "talisman-worked",
+        talisman: "sting",
+        x: player.x,
+        y: player.y + MUZZLE_Y,
+      });
+    }
     for (let index = 0; index < count; index++) {
+      const sting = index === stingAt;
       const x = player.x + (index - (count - 1) / 2) * gap;
       const y = player.y + MUZZLE_Y;
       state.seeds.push({
@@ -43,12 +54,17 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         speedX: 0,
         speedY: speed,
         radius: drum.finale ? radius * SEED_SHOOTER.drums.finale.size : radius,
-        damage: damage * hornFactor(player) * drum.damage,
+        damage: damage * hornFactor(player) * drum.damage * (sting ? TALISMAN.sting.damage : 1),
         kind: KIND_OF_CORE[player.core],
         ...(player.coat === "none" ? {} : { coat: player.coat }),
-        pierce: player.core === "pierce" ? ofStep(weapon.pierceThrough, player.coreStep) : 0,
+        pierce: sting
+          ? STING_PIERCE
+          : player.core === "pierce"
+            ? ofStep(weapon.pierceThrough, player.coreStep)
+            : 0,
         finale: drum.finale,
-        ...(drum.glow === null ? {} : { glow: drum.glow }),
+        // A sting glows as a fresh stone of the refill drum.
+        ...(sting ? { glow: { kind: "fresh" } } : drum.glow === null ? {} : { glow: drum.glow }),
         hit: [],
       });
     }
@@ -76,6 +92,18 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
     }
   }
   if (result === "emptied") events.push({ type: "drum-empty" });
+}
+
+/** A sting flies through all enemies: it goes through more than a field holds. */
+const STING_PIERCE = 999;
+
+/** Counts the shots with the sting of a bee (a talisman): true for each `TALISMAN.sting.every`-th one. */
+function isSting(player: Player): boolean {
+  if (!player.talismans.includes("sting")) return false;
+  player.sinceSting += 1;
+  if (player.sinceSting < TALISMAN.sting.every) return false;
+  player.sinceSting = 0;
+  return true;
 }
 
 /** What the drum does with a shot of the "Kernspucker" (`SeedDrum`). */

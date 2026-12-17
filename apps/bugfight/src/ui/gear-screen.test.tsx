@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { NEW_PROGRESS } from "../content/campaign.ts";
 import { NO_FORKS } from "../content/forks.ts";
-import { TALISMANS } from "../content/talismans.ts";
+import { TALISMANS, TALISMAN_CHAPTERS } from "../content/talismans.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { GearScreen } from "./gear-screen.tsx";
@@ -75,7 +75,12 @@ it("shows the things of chapter 3: both drums with a coin, three special weapons
     ways: { refill: 2, finale: 1 },
     forks: { ...NO_FORKS, drum: "refill" },
     specials: { owned: ["rocket", "silk", "berries"], worn: ["silk", "rocket"], places: 2 },
-    talismans: { owned: [...TALISMANS], worn: ["maple", "nettle", "wing"], places: 3 },
+    // All that the built chapters sell: the talismans of chapters 6 to 8 need a larger bench later.
+    talismans: {
+      owned: TALISMANS.filter((talisman) => TALISMAN_CHAPTERS[talisman] <= 5),
+      worn: ["maple", "nettle", "wing"],
+      places: 3,
+    },
   });
   expect(
     screen.getByRole("img", { name: /Maple seed, Nettle leaf, Dragonfly wing \(3 of 3/ }),
