@@ -692,6 +692,37 @@ describe("the save game", () => {
     expect(folder.files.get(FILE)).toBeUndefined();
   });
 
+  it("loads the saved campaign when the player picks the folder after the start: it does not keep the empty one", async () => {
+    window.history.replaceState(null, "", "/");
+    const folder = createMemoryFolder("Spiele");
+    const first = setup({ folderHost: createMemoryFolderHost({ saved: folder }) });
+    await first.user.click(await screen.findByRole("button", { name: "Campaign" }));
+    await first.user.click(await screen.findByRole("button", { name: "Skip tutorial" }));
+    await vi.waitFor(
+      () => {
+        expect(folder.files.get(FILE)?.text).toMatch(/first-wings/);
+      },
+      { timeout: 3000 },
+    );
+    first.unmount();
+
+    // Another browser: the game starts without the folder, with a new campaign.
+    const host = createMemoryFolderHost();
+    host.nextPick = folder;
+    const { user } = setup({ folderHost: host });
+    await user.click(await screen.findByRole("button", { name: "Campaign" }));
+    expect(await screen.findByRole("button", { name: "Skip tutorial" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: /Back/ }));
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(screen.getByRole("button", { name: "Choose storage" }));
+    await user.click(await screen.findByRole("button", { name: "Ordner wählen …" }));
+
+    // The store loads the file, and the game starts again with its campaign.
+    await user.click(await screen.findByRole("button", { name: "Campaign" }));
+    expect(await screen.findByText("Chapter 1 · The Ant Nest")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Skip tutorial" })).not.toBeInTheDocument();
+  });
+
   it("offers the storage in the settings, and shows the records after the choice", async () => {
     const host = createMemoryFolderHost();
     host.nextPick = createMemoryFolder("Spiele");
