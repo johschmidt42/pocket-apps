@@ -355,3 +355,27 @@ it("puts up to three talismans on Seven: a fourth one takes the place of the old
   expect(item("Maple seed")).toHaveAttribute("aria-pressed", "false");
   expect(screen.getByRole("toolbar", { name: "Talismans 2/3" })).toBeInTheDocument();
 });
+
+it("shows what a talisman does on a board under the row, for the mouse and for the keyboard", async () => {
+  const { user } = renderSetup(TEXTS.en);
+  const group = screen.getByRole("toolbar", { name: "Talismans 0/3" });
+  const cherries = within(group).getByRole("button", { name: "Twin cherries" });
+  expect(cherries).toHaveAccessibleDescription(TEXTS.en.itemTexts.cherries);
+  // The board, not the hidden description of the item.
+  const board = () =>
+    screen.queryByText(TEXTS.en.itemTexts.cherries, { ignore: "[hidden], script, style" });
+  // No board yet.
+  expect(board()).toBeNull();
+  await user.hover(cherries);
+  expect(board()).toBeInTheDocument();
+  await user.unhover(cherries);
+  expect(board()).toBeNull();
+  // A click gives the focus to the item, but only the keyboard focus shows the board.
+  await user.click(cherries);
+  await user.unhover(cherries);
+  expect(board()).toBeNull();
+  await user.tab();
+  await user.tab({ shift: true });
+  expect(cherries).toHaveFocus();
+  expect(board()).toBeInTheDocument();
+});
