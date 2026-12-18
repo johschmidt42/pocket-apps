@@ -1,7 +1,7 @@
-import { ShaderLib, type WebGLProgramParametersWithUniforms } from "three";
+import { MeshToonMaterial, ShaderLib, type WebGLProgramParametersWithUniforms } from "three";
 import { expect, it } from "vitest";
 import type { Shape } from "../models/model.ts";
-import { DEFAULT_SHINE, shineOf, toonMaterial } from "./toon.ts";
+import { DEFAULT_SHINE, isSoftToon, shineOf, toonMaterial, toonShine } from "./toon.ts";
 import { DRUM } from "../models/seven.ts";
 
 /** The toon shader of three.js after the patch of a toon material. */
@@ -33,6 +33,18 @@ it("patches each part of the toon shader of three.js", () => {
   expect(fragmentShader).toContain("lit *= min( 1.0, 0.96");
   expect(fragmentShader).not.toContain("#include <lights_toon_pars_fragment>");
   expect(fragmentShader).not.toContain("#include <gradientmap_pars_fragment>");
+  // In a batch of figures (`figure-batch.ts`): the frame of the instance, and the flash in the alpha of its color.
+  expect(vertexShader).toContain("mat4 brushFrame = modelMatrix * batchingMatrix;");
+  expect(fragmentShader).toContain("totalEmissiveRadiance += vec3( vColor.a );");
+});
+
+it("knows the shine and the surface of its materials, for a batch of figures", () => {
+  const soft = toonMaterial("#fff", { soft: true, shine: 0.7 });
+  expect(toonShine(soft)).toBe(0.7);
+  expect(isSoftToon(soft)).toBe(true);
+  expect(isSoftToon(toonMaterial("#fff"))).toBe(false);
+  expect(toonShine(new MeshToonMaterial())).toBeUndefined();
+  expect(toonMaterial("#fff", { batched: true }).defines).toEqual({ BATCH_FLASH: "" });
 });
 
 it("gives each material its own shine as a uniform, and all of them one program", () => {

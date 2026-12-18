@@ -1,0 +1,222 @@
+import {
+  BatchedMesh,
+  type BufferGeometry,
+  Group,
+  Material,
+  Mesh,
+  MeshBasicMaterial,
+  MeshToonMaterial,
+  type Object3D,
+  Vector4,
+} from "three";
+import { outlineMaterial } from "./outline.ts";
+import { isSoftToon, toonMaterial, toonShine } from "./toon.ts";
+
+/**
+ * Draws the parts of the figures under `roots` in a few draw calls: one for each kind of material.
+ *
+ * Each part of a figure is a mesh of its own (`figure-view.ts`), and its outline is a second mesh. A level with many
+ * enemies had about 1,560 draw calls for the figures alone (measured 2026-12-17), and each draw call costs time on the
+ * CPU, most of all on the iPad. A batch (`BatchedMesh` of three.js) draws many shapes with one material in one call:
+ * each shape has its own matrix and its own color.
+ *
+ * The figures stay as they are: their meshes stay in the scene and keep their places, their materials and their
+ * names. `sync` copies them into the batches before each picture, and the camera does not draw them itself (their
+ * layer mask is 0). A part that a batch cannot draw keeps its own draw call, frame by frame:
+ * - a see-through part (a wing, a figure that fades), a part with a picture and a leaf with the colors of its veins;
+ * - a mesh with its own `renderOrder`, and a material with other depth settings;
+ * - a part that a mirror turned inside out (a negative scale): a batch has one side for all its shapes.
+ */
+export type FigureBatch = {
+  /** The batches. Put this object at the root of the scene: the matrices of the parts are those of the scene. */
+  object: Group;
+  /** Copies the parts into the batches. Call it after three.js updated the matrices, before it draws. */
+  sync: () => void;
+  dispose: () => void;
+};
+
+/** The layer mask of a mesh that the camera draws: layer 0, as three.js gives each object. */
+const DRAWN = 1;
+
+/** The first size of a batch: its number of shapes, and the number of points of all its geometries. */
+const FIRST = { instances: 256, vertices: 16_384 };
+
+type Batch = {
+  mesh: BatchedMesh;
+  /** The id of each geometry in the batch. */
+  geometries: Map<BufferGeometry, number>;
+  /** The names of the attributes: all geometries of a batch must have the same ones. */
+  attributes: string | null;
+  /** The geometries that the batch cannot hold: they are not tried again in each frame. */
+  rejected: Set<BufferGeometry>;
+  /** The points and the corners that the geometries use, and the room for them. */
+  vertices: { used: number; room: number };
+  indices: { used: number; room: number };
+};
+
+type Slot = { batch: Batch; instance: number; frame: number };
+
+/** The kind of batch for a material, or null if no batch can draw it. */
+function batchKey(material: Material): string | null {
+  if (material === outlineMaterial()) return "outline";
+  // A batch has the depth settings of three.js, and no picture.
+  const plain =
+    !material.transparent &&
+    material.depthTest &&
+    material.depthWrite &&
+    !material.polygonOffset &&
+    !material.vertexColors;
+  if (!plain) return null;
+  if (material instanceof MeshBasicMaterial)
+    return material.map === null ? `flat ${String(material.side)}` : null;
+  if (!(material instanceof MeshToonMaterial)) return null;
+  const shine = toonShine(material);
+  if (shine === undefined || material.map !== null) return null;
+  return `toon ${String(isSoftToon(material))} ${String(material.side)} ${String(shine)}`;
+}
+
+/** A mesh of a figure. A guard: `instanceof` alone gives the generic types of three.js as `any`. */
+function isMesh(part: Object3D): part is Mesh {
+  return part instanceof Mesh && !(part instanceof BatchedMesh);
+}
+
+/** One material (not a list). */
+function isMaterial(value: Material | Material[]): value is Material {
+  return value instanceof Material;
+}
+
+function attributesOf(geometry: BufferGeometry): string {
+  return Object.keys(geometry.attributes).sort().join(" ");
+}
+
+export function createFigureBatch(roots: readonly Object3D[]): FigureBatch {
+  const object = new Group();
+  object.name = "figure-batch";
+  const batches = new Map<string, Batch>();
+  const slots = new Map<Mesh, Slot>();
+  const color = new Vector4();
+  let frame = 0;
+
+  const create = (key: string, source: Material): Batch => {
+    let material: Material = outlineMaterial();
+    if (source instanceof MeshBasicMaterial) {
+      material = new MeshBasicMaterial({ side: source.side });
+    } else if (source instanceof MeshToonMaterial) {
+      // White: the color of each part is the color of its instance.
+      const toon = toonMaterial("#ffffff", {
+        soft: isSoftToon(source),
+        shine: toonShine(source) ?? 0,
+        batched: true,
+      });
+      toon.side = source.side;
+      material = toon;
+    }
+    const mesh = new BatchedMesh(FIRST.instances, FIRST.vertices, FIRST.vertices * 2, material);
+    mesh.name = `figure-batch ${key}`;
+    // The parts move in each frame: the bounds of the whole batch would be old. Each shape is culled alone.
+    mesh.frustumCulled = false;
+    // The opaque parts need no order: the depth buffer sorts them.
+    mesh.sortObjects = false;
+    object.add(mesh);
+    const batch: Batch = {
+      mesh,
+      geometries: new Map(),
+      attributes: null,
+      rejected: new Set(),
+      vertices: { used: 0, room: FIRST.vertices },
+      indices: { used: 0, room: FIRST.vertices * 2 },
+    };
+    batches.set(key, batch);
+    return batch;
+  };
+
+  /** The id of `geometry` in `batch`: it adds the geometry the first time. Null if the batch cannot hold it. */
+  const geometryIn = (batch: Batch, geometry: BufferGeometry): number | null => {
+    const known = batch.geometries.get(geometry);
+    if (known !== undefined) return known;
+    if (batch.rejected.has(geometry)) return null;
+    const attributes = attributesOf(geometry);
+    if (geometry.index === null || (batch.attributes !== null && batch.attributes !== attributes)) {
+      batch.rejected.add(geometry);
+      return null;
+    }
+    batch.attributes = attributes;
+    const vertices = geometry.attributes.position?.count ?? 0;
+    const indices = geometry.index.count;
+    const { vertices: v, indices: i } = batch;
+    if (v.used + vertices > v.room || i.used + indices > i.room) {
+      v.room = Math.max(v.room * 2, v.used + vertices);
+      i.room = Math.max(i.room * 2, i.used + indices);
+      batch.mesh.setGeometrySize(v.room, i.room);
+    }
+    v.used += vertices;
+    i.used += indices;
+    const id = batch.mesh.addGeometry(geometry);
+    batch.geometries.set(geometry, id);
+    return id;
+  };
+
+  const drop = (part: Mesh, slot: Slot) => {
+    slot.batch.mesh.deleteInstance(slot.instance);
+    part.layers.mask = DRAWN;
+    slots.delete(part);
+  };
+
+  const add = (part: Mesh, key: string, material: Material): Slot | null => {
+    const batch = batches.get(key) ?? create(key, material);
+    const geometry = geometryIn(batch, part.geometry);
+    if (geometry === null) return null;
+    const { mesh } = batch;
+    if (mesh.instanceCount >= mesh.maxInstanceCount)
+      mesh.setInstanceCount(mesh.maxInstanceCount * 2);
+    const slot = { batch, instance: mesh.addInstance(geometry), frame };
+    slots.set(part, slot);
+    part.layers.mask = 0;
+    return slot;
+  };
+
+  const visit = (part: Object3D) => {
+    // A mesh with its own order keeps its own draw call: a batch has one order for all its shapes.
+    if (!isMesh(part) || part.renderOrder !== 0) return;
+    const { material } = part;
+    let slot = slots.get(part);
+    const key = isMaterial(material) ? batchKey(material) : null;
+    if (key === null || !isMaterial(material) || part.matrixWorld.determinant() < 0) {
+      if (slot !== undefined) drop(part, slot);
+      return;
+    }
+    if (slot !== undefined && slot.batch !== batches.get(key)) {
+      drop(part, slot);
+      slot = undefined;
+    }
+    slot ??= add(part, key, material) ?? undefined;
+    if (slot === undefined) return;
+    slot.frame = frame;
+    slot.batch.mesh.setMatrixAt(slot.instance, part.matrixWorld);
+    if (material instanceof MeshToonMaterial) {
+      const { r, g, b } = material.color;
+      slot.batch.mesh.setColorAt(slot.instance, color.set(r, g, b, material.emissive.r));
+    } else if (material instanceof MeshBasicMaterial) {
+      const { r, g, b } = material.color;
+      slot.batch.mesh.setColorAt(slot.instance, color.set(r, g, b, 1));
+    }
+  };
+
+  return {
+    object,
+    sync() {
+      frame++;
+      for (const root of roots) root.traverseVisible(visit);
+      // A part that is hidden now, or that left the figures.
+      for (const [part, slot] of slots) if (slot.frame !== frame) drop(part, slot);
+    },
+    dispose() {
+      for (const [part, slot] of slots) drop(part, slot);
+      for (const batch of batches.values()) {
+        batch.mesh.dispose();
+        if (batch.mesh.material instanceof Material && batch.mesh.material !== outlineMaterial())
+          batch.mesh.material.dispose();
+      }
+    },
+  };
+}

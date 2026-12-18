@@ -5,11 +5,22 @@ const OUTLINE_WIDTH = 1.8;
 
 let material: ShaderMaterial | undefined;
 
+// In a batch (`figure-batch.ts`), the matrix of each instance comes first: as three.js does it for its own materials.
 const VERTEX = `
+  #include <common>
+  #include <batching_pars_vertex>
   uniform float width;
   void main() {
-    vec4 place = modelViewMatrix * vec4(position, 1.0);
-    place.xyz += normalize(normalMatrix * normal) * width;
+    vec4 local = vec4(position, 1.0);
+    vec3 direction = normal;
+    #ifdef USE_BATCHING
+      #include <batching_vertex>
+      mat3 frame = mat3(batchingMatrix);
+      direction = frame * (direction / vec3(dot(frame[0], frame[0]), dot(frame[1], frame[1]), dot(frame[2], frame[2])));
+      local = batchingMatrix * local;
+    #endif
+    vec4 place = modelViewMatrix * local;
+    place.xyz += normalize(normalMatrix * direction) * width;
     gl_Position = projectionMatrix * place;
   }
 `;

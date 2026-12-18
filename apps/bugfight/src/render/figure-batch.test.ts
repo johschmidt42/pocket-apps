@@ -1,0 +1,225 @@
+import {
+  BatchedMesh,
+  BufferAttribute,
+  BufferGeometry,
+  Group,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  MeshToonMaterial,
+  SphereGeometry,
+  Texture,
+  Vector4,
+} from "three";
+import { describe, expect, it } from "vitest";
+import { createFigureBatch } from "./figure-batch.ts";
+import { fadingOutlineMaterial, outlineMaterial } from "./outline.ts";
+import { toonMaterial } from "./toon.ts";
+
+const ball = new SphereGeometry(1, 8, 6);
+
+function batchesOf(batch: ReturnType<typeof createFigureBatch>): BatchedMesh[] {
+  return batch.object.children.filter((child) => child instanceof BatchedMesh);
+}
+
+/** A small figure: a toon body, its outline, a flat eye and a see-through wing. */
+function figure() {
+  const root = new Group();
+  const body = new Mesh(ball, toonMaterial("#aa3322", { shine: 0.3 }));
+  body.position.set(10, 20, 5);
+  body.scale.set(2, 3, 2);
+  const outline = new Mesh(ball, outlineMaterial());
+  const eye = new Mesh(ball, new MeshBasicMaterial({ color: "#000000" }));
+  const wing = new Mesh(ball, new MeshBasicMaterial({ transparent: true, opacity: 0.42 }));
+  root.add(body, outline, eye, wing);
+  root.updateMatrixWorld(true);
+  return { root, body, outline, eye, wing };
+}
+
+describe("the batches of the figures", () => {
+  it("draw the plain parts in a few batches, and the camera no longer draws these parts alone", () => {
+    const { root, body, outline, eye, wing } = figure();
+    const batch = createFigureBatch([root]);
+    batch.sync();
+    const batches = batchesOf(batch);
+    // One batch for the toon parts, one for the outlines, one for the flat parts.
+    expect(batches.map((mesh) => mesh.name).sort()).toEqual([
+      "figure-batch flat 0",
+      "figure-batch outline",
+      "figure-batch toon false 0 0.3",
+    ]);
+    for (const part of [body, outline, eye]) expect(part.layers.mask).toBe(0);
+    // The wing is see-through: it keeps its own draw call.
+    expect(wing.layers.mask).toBe(1);
+    // The matrix of the instance is the place of the part in the scene.
+    const toon = batches.find((mesh) => mesh.name.startsWith("figure-batch toon"))!;
+    expect(toon.instanceCount).toBe(1);
+    expect(toon.getMatrixAt(0, new Matrix4()).equals(body.matrixWorld)).toBe(true);
+    batch.dispose();
+  });
+
+  it("give each part its color, and a toon part the flash of a hit as the alpha", () => {
+    const { root, body, eye } = figure();
+    const batch = createFigureBatch([root]);
+    const material = body.material;
+    material.emissive.setScalar(0.6);
+    material.color.setRGB(0.2, 0.4, 0.8);
+    batch.sync();
+    const [toon, flat] = ["toon", "flat"].map((kind) =>
+      batchesOf(batch).find((mesh) => mesh.name.startsWith(`figure-batch ${kind}`))!,
+    );
+    const color = toon!.getColorAt(0, new Vector4());
+    expect(color.toArray().map((value) => Number(value.toFixed(3)))).toEqual([0.2, 0.4, 0.8, 0.6]);
+    expect(flat!.getColorAt(0, new Vector4()).w).toBe(1);
+    // The color of each frame: the cellar makes it darker, the pond takes it to its teal.
+    material.color.setRGB(0.1, 0.1, 0.1);
+    eye.material.color.setRGB(0.5, 0.5, 0.5);
+    batch.sync();
+    expect(toon!.getColorAt(0, new Vector4()).x).toBeCloseTo(0.1, 6);
+    expect(flat!.getColorAt(0, new Vector4()).x).toBeCloseTo(0.5, 6);
+    // The toon material of the batch reads the flash.
+    expect(toon!.material).toMatchObject({ defines: { BATCH_FLASH: "" } });
+    batch.dispose();
+  });
+
+  it("give a part its own draw call again when it fades, when it hides and when it leaves", () => {
+    const { root, body, outline, eye } = figure();
+    const batch = createFigureBatch([root]);
+    batch.sync();
+    // A figure that fades has see-through materials, and an outline of its own.
+    body.material.transparent = true;
+    outline.material = fadingOutlineMaterial({ value: 0.5 });
+    batch.sync();
+    expect(body.layers.mask).toBe(1);
+    expect(outline.layers.mask).toBe(1);
+    // Back to clear: into the batch again.
+    body.material.transparent = false;
+    batch.sync();
+    expect(body.layers.mask).toBe(0);
+    // A hidden part (a leg that a hit tore off), and a part that left the figure.
+    body.visible = false;
+    root.remove(eye);
+    batch.sync();
+    expect(body.layers.mask).toBe(1);
+    expect(eye.layers.mask).toBe(1);
+    const instances = batchesOf(batch).reduce((sum, mesh) => sum + mesh.instanceCount, 0);
+    expect(instances).toBe(0);
+    batch.dispose();
+  });
+
+  it("leave a mirrored part, a part with its own order and a part with a picture to three.js", () => {
+    const root = new Group();
+    const mirrored = new Mesh(ball, toonMaterial("#ffffff"));
+    mirrored.scale.set(-1, 1, 1);
+    const ordered = new Mesh(ball, toonMaterial("#ffffff"));
+    ordered.renderOrder = 1;
+    // A painted picture on a toon part and on a flat part.
+    const painted = toonMaterial("#ffffff");
+    painted.map = new Texture();
+    const picture = new Mesh(ball, painted);
+    const sign = new Mesh(ball, new MeshBasicMaterial({ map: new Texture() }));
+    // Another depth: a shift (polygon offset), and no write into the depth buffer.
+    const shifted = new Mesh(ball, new MeshBasicMaterial({ polygonOffset: true }));
+    const flat = new Mesh(ball, new MeshBasicMaterial({ depthWrite: false }));
+    const leaf = new Mesh(ball, toonMaterial("#ffffff", { vertexColors: true }));
+    const several = new Mesh(ball, [toonMaterial("#ffffff")]);
+    // A toon material that `toonMaterial` did not make, and another kind of material.
+    const other = new Mesh(ball, new MeshToonMaterial());
+    const lambert = new Mesh(ball, new MeshLambertMaterial());
+    const parts = [mirrored, ordered, picture, sign, shifted, flat, leaf, several, other, lambert];
+    root.add(...parts);
+    root.updateMatrixWorld(true);
+    const batch = createFigureBatch([root]);
+    batch.sync();
+    for (const part of parts) expect(part.layers.mask).toBe(1);
+    expect(batchesOf(batch)).toHaveLength(0);
+    batch.dispose();
+  });
+
+  it("put parts with another shine or another surface into other batches, and move a part that changes", () => {
+    const root = new Group();
+    const shiny = new Mesh(ball, toonMaterial("#ffffff", { shine: 0.8 }));
+    const soft = new Mesh(ball, toonMaterial("#ffffff", { soft: true }));
+    const inside = new Mesh(ball, toonMaterial("#ffffff"));
+    inside.material.side = 1;
+    root.add(shiny, soft, inside);
+    root.updateMatrixWorld(true);
+    const batch = createFigureBatch([root]);
+    batch.sync();
+    expect(
+      batchesOf(batch)
+        .map((mesh) => mesh.name)
+        .sort(),
+    ).toEqual([
+      "figure-batch toon false 0 0.8",
+      "figure-batch toon false 1 0.3",
+      "figure-batch toon true 0 0.3",
+    ]);
+    // The new look of Seven: the same mesh, another material.
+    shiny.material = toonMaterial("#ffffff", { soft: true });
+    batch.sync();
+    const counts = Object.fromEntries(
+      batchesOf(batch).map((mesh) => [mesh.name, mesh.instanceCount]),
+    );
+    expect(counts).toEqual({
+      "figure-batch toon false 0 0.8": 0,
+      "figure-batch toon false 1 0.3": 1,
+      "figure-batch toon true 0 0.3": 2,
+    });
+    batch.dispose();
+  });
+
+  it("grow with many parts and with large shapes", () => {
+    const root = new Group();
+    const material = toonMaterial("#ffffff");
+    for (let index = 0; index < 300; index++) root.add(new Mesh(ball, material));
+    // More points than the first room of a batch.
+    root.add(new Mesh(new SphereGeometry(1, 200, 100), material));
+    root.updateMatrixWorld(true);
+    const batch = createFigureBatch([root]);
+    batch.sync();
+    const [toon] = batchesOf(batch);
+    expect(toon!.instanceCount).toBe(301);
+    expect(root.children.every((part) => part.layers.mask === 0)).toBe(true);
+    batch.dispose();
+  });
+
+  it("leave a shape to three.js that does not fit the other shapes of its batch", () => {
+    const root = new Group();
+    const material = toonMaterial("#ffffff");
+    const first = new Mesh(ball, material);
+    // Other attributes: a color for each point.
+    const colored = ball.clone();
+    colored.setAttribute(
+      "color",
+      new BufferAttribute(new Float32Array(colored.attributes.position!.count * 3), 3),
+    );
+    const other = new Mesh(colored, material);
+    // No list of corners.
+    const loose = new BufferGeometry();
+    loose.setAttribute("position", new BufferAttribute(new Float32Array(9), 3));
+    const unindexed = new Mesh(loose, material);
+    root.add(first, other, unindexed);
+    root.updateMatrixWorld(true);
+    const batch = createFigureBatch([root]);
+    batch.sync();
+    expect([first, other, unindexed].map((part) => part.layers.mask)).toEqual([0, 1, 1]);
+    // The next frame does not try them again: they stay with three.js.
+    batch.sync();
+    expect([first, other, unindexed].map((part) => part.layers.mask)).toEqual([0, 1, 1]);
+    batch.dispose();
+  });
+
+  it("do not batch themselves, and give all parts back when they are disposed", () => {
+    const { root, body } = figure();
+    const batch = createFigureBatch([root]);
+    root.add(batch.object);
+    batch.sync();
+    batch.sync();
+    expect(batchesOf(batch)).toHaveLength(3);
+    expect(body.layers.mask).toBe(0);
+    batch.dispose();
+    expect(body.layers.mask).toBe(1);
+  });
+});

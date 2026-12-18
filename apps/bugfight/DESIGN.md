@@ -153,6 +153,7 @@ Decision: the figures are made from simple shapes in code. There is no 3D progra
 - `render/` builds the three.js objects from the spec.
 - The style is a cartoon: toon shading with three steps of light, a dark outline around each figure (a second, larger copy of the shape that shows only its inner side), one light from the top left. At night, the lights are different: see "The lights of a scene". Since version 40.0, the figures also have a glint, cool shade and brush strokes: see "The painted look of the figures".
 - The outline is a shader (`src/render/outline.ts`). It makes the copy larger after the shape has its final size. Thus the outline has the same width on a ball and on a flat disc. The outline breaks at a sharp edge: a cone gets no outline.
+- Since 86.6, the enemies and Seven are drawn in a few batches (`src/render/figure-batch.ts`): one draw call for many parts with one kind of material. A new kind of material for a figure part gets its own draw call until the batch knows it. See `PERFORMANCE.md`.
 - Each figure has big eyes. The pupils of the enemies look at Seven.
 - Seven is a ladybug with pilot goggles. He flies with open wing covers: the two covers with the spots (red by default, see "The color of Seven" in topic 12) stand open to the sides, and the thin wings move fast below them. The user decided this.
 - Seven leans into his flight: when he flies to the left, he leans to the left. The same applies to the right.

@@ -6,6 +6,7 @@ import {
   NearestFilter,
   RedFormat,
   type ColorRepresentation,
+  type Material,
 } from "three";
 
 /** The shine of a part that does not set its own: a little glint, as on the shell of most insects. */
@@ -25,6 +26,14 @@ export function shineOf(part: Part, figure = DEFAULT_SHINE): number {
  * brighter than white (1), and a glint must not glow.
  */
 const BELOW_WHITE = 0.96;
+
+/** The shine of each material that `toonMaterial` made. A batch of figures (`figure-batch.ts`) reads it. */
+const shines = new WeakMap<Material, number>();
+
+/** The shine of a material from `toonMaterial`, or `undefined` for another material. */
+export function toonShine(material: Material): number | undefined {
+  return shines.get(material);
+}
 
 let steps: DataTexture | undefined;
 let softSteps: DataTexture | undefined;
@@ -99,7 +108,13 @@ function patch(
 #include <begin_vertex>
 // The point on the surface in field units, in the frame of the part: the strokes stay on the part when it moves and
 // turns. When a parent part grows (the squash and stretch of Seven), the strokes shift a little on the surface.
-vBrush = transformed * vec3( length( modelMatrix[ 0 ].xyz ), length( modelMatrix[ 1 ].xyz ), length( modelMatrix[ 2 ].xyz ) );
+// In a batch (figure-batch.ts), the frame of the part is in the matrix of its instance.
+#ifdef USE_BATCHING
+  mat4 brushFrame = modelMatrix * batchingMatrix;
+#else
+  mat4 brushFrame = modelMatrix;
+#endif
+vBrush = transformed * vec3( length( brushFrame[ 0 ].xyz ), length( brushFrame[ 1 ].xyz ), length( brushFrame[ 2 ].xyz ) );
 `,
     );
   shader.fragmentShader = shader.fragmentShader
@@ -173,6 +188,17 @@ void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPo
 `,
     )
     .replace(
+      "#include <emissivemap_fragment>",
+      /* glsl */ `
+#include <emissivemap_fragment>
+// In a batch, the flash of a hit is the alpha of the color of the instance: the material is opaque. three.js defines
+// USE_BATCHING_COLOR only in the vertex shader: thus the batch has its own name for it.
+#ifdef BATCH_FLASH
+  totalEmissiveRadiance += vec3( vColor.a );
+#endif
+`,
+    )
+    .replace(
       "#include <normal_fragment_begin>",
       /* glsl */ `
 #include <normal_fragment_begin>
@@ -197,11 +223,12 @@ vec3 outgoingLight = min( lit + reflectedLight.directSpecular, vec3( ${String(BE
 /**
  * A material with hard steps of light, as in a cartoon. `soft` gives it more steps (the surface "soft"). With
  * `vertexColors`, the colors of the points of the shape multiply its color (a painted leaf). `shine` is the glint:
- * 0 is matte, 1 is a lacquered shell.
+ * 0 is matte, 1 is a lacquered shell. `batched` is for a batch of figures (`figure-batch.ts`): the alpha of the color
+ * of each instance is its flash.
  */
 export function toonMaterial(
   color: ColorRepresentation,
-  options: { soft?: boolean; vertexColors?: boolean; shine?: number } = {},
+  options: { soft?: boolean; vertexColors?: boolean; shine?: number; batched?: boolean } = {},
 ): MeshToonMaterial {
   const shine = options.shine ?? DEFAULT_SHINE;
   const material = new MeshToonMaterial({
@@ -209,10 +236,17 @@ export function toonMaterial(
     gradientMap: options.soft === true ? softLightSteps() : lightSteps(),
     vertexColors: options.vertexColors === true,
   });
+  if (options.batched === true) material.defines = { BATCH_FLASH: "" };
   material.onBeforeCompile = (shader) => {
     patch(shader, shine);
   };
   // All toon materials share one program: `shine` is a uniform, not a part of the code.
   material.customProgramCacheKey = () => "bugfight-toon";
+  shines.set(material, shine);
   return material;
+}
+
+/** True for a material of the surface "soft" from `toonMaterial`: it has six steps of light. */
+export function isSoftToon(material: MeshToonMaterial): boolean {
+  return softSteps !== undefined && material.gradientMap === softSteps;
 }

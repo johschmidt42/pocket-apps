@@ -35,6 +35,7 @@ import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
 import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
 import { createShopView } from "./shop-view.ts";
+import { createFigureBatch } from "./figure-batch.ts";
 import { arrivalLeft } from "../sim/arrival.ts";
 import { departPace } from "./shop-tree.ts";
 import { secondsSinceLeft } from "../sim/lesson.ts";
@@ -1694,6 +1695,11 @@ function createView(container: HTMLElement, scene: SceneName, pixels?: number): 
 
   stage.scene.add(lights.object);
   for (const name of SCENE_ORDER) stage.scene.add(layers[name].object);
+  // The figures of the enemies and Seven go into a few batches: some draw calls for all of them (`figure-batch.ts`).
+  // three.js calls this after it updated the matrices, and before it draws.
+  const batch = createFigureBatch([enemies.object, playerHolder]);
+  stage.scene.add(batch.object);
+  stage.scene.onBeforeRender = batch.sync;
   let figures = true;
 
   return {
@@ -1729,6 +1735,7 @@ function createView(container: HTMLElement, scene: SceneName, pixels?: number): 
     },
     dispose() {
       for (const name of UPDATE_ORDER) layers[name].dispose();
+      batch.dispose();
       stage.dispose();
     },
   };
