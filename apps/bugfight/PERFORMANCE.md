@@ -30,6 +30,7 @@ Measured on 2026-12-17 in Chromium, on the M3 Pro of the user, at the screen siz
 - Find out first if the CPU or the GPU is the limit. The fix is different for each.
 - `?fps` shows the frames per second at the top right of the field. This also works on the iPad.
 - `?pixels=0.5` sets half the pixels in each direction, thus a quarter of all pixels. It also turns off the auto resolution (`resolution.ts`). If the game gets faster, the GPU (the pixels) is a part of the limit.
+- `?bloom=0` turns the glow effect (`UnrealBloomPass`) off. If the game gets faster, the glow costs much of the time of the GPU. The game still saves with `?fps`, `?pixels` and `?bloom`.
 - The game has no display of the draw calls. To count them, add a temporary line in `src/render/stage.ts` after `composer.render()`, for example a log of `renderer.info.render.calls` and `renderer.info.render.triangles`. Remove it before the commit. Note: the composer draws more than one pass, so set `renderer.info.autoReset = false` and call `renderer.info.reset()` once per frame.
 - A second test for the CPU: give all objects one simple material (a temporary line `scene.overrideMaterial = new MeshBasicMaterial()` in `stage.ts`). If the frame time does not change, the CPU is the limit.
 - On the Mac, Playwright WebKit shows the paint costs of Safari. Use a viewport of 1180 × 820 CSS pixels at pixel ratio 2, as on the iPad.
@@ -80,7 +81,7 @@ A "sharp screen" has a pixel ratio of 2 or more (`edgeSamples()` in `src/render/
    - These parts keep their own draw calls: the see-through ones (the wings, a figure that fades), the parts with a picture, the leaves with the colors of their veins, and a mesh with its own `renderOrder`.
    - Open: a batch for the wings. It must sort the wings with the other see-through things, for example the gas.
 
-2. **Measure the screen effects.** Add a test option, for example `?bloom=0`, and compare the frame time on the iPad. If the bloom is expensive: let the bloom work at a lower resolution, or let only the bright parts glow.
+2. **Measure the screen effects.** The test option `?bloom=0` is there since 86.7: compare the frame time on the iPad with and without it. If the bloom is expensive: let the bloom work at a lower resolution, or let only the bright parts glow.
 3. **Fewer segments for small parts.** For example 16 × 12 for eyes and pupils. Compare screenshots.
 
 ## Sources

@@ -19,6 +19,17 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { FIELD } from "../sim/field.ts";
 import { createResolution, edgeSamples, fixedResolution, nextResolution } from "./resolution.ts";
 
+/** The test options of the picture. The game reads them from the address (`readOptions` in `src/game/game.ts`). */
+export type PictureOptions = {
+  /** `?pixels=0.5`: fixes the factor of the pixels, from 0.25 to 1. Then the picture never changes them. */
+  pixels?: number;
+  /**
+   * `?bloom=0`: false turns the glow effect off. A test: how much of a frame does the glow cost on the graphics chip?
+   * It blurs the picture about 10 times at smaller sizes, and each pass writes a full picture into the memory.
+   */
+  bloom?: boolean;
+};
+
 /** The canvas, the camera and the scene. The picture always has the shape of the field (16:9). */
 export type Stage = {
   scene: Scene;
@@ -124,9 +135,10 @@ export const GLOW = 3;
  * On a slow device (under 50 frames per second), the picture gets fewer pixels (see `resolution.ts`). Its size on the
  * page stays the same. On a sharp screen, the edges are not smoothed (`edgeSamples`): a frame then takes about half the
  * time.
- * `pixels` (the test option `?pixels=0.5`) fixes the factor of the pixels: then the picture never changes them.
+ * `picture` has the test options of the picture (`?pixels=0.5`, `?bloom=0`).
  */
-export function createStage(container: HTMLElement, pixels?: number): Stage {
+export function createStage(container: HTMLElement, picture: PictureOptions = {}): Stage {
+  const { pixels } = picture;
   // No smoothing of the edges in the canvas: the chain of effects draws the picture into its own target, and only
   // a full rectangle comes to the canvas. The smoothing there cost about 10 % of a frame and did nothing.
   const renderer = new WebGLRenderer({ antialias: false });
@@ -157,8 +169,9 @@ export function createStage(container: HTMLElement, pixels?: number): Stage {
   composer.setPixelRatio(fullPixelRatio * resolution.factor);
   composer.addPass(new RenderPass(scene, camera));
   // Strength 0.55, radius 0.5, and only colors over 1 glow.
-  const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.55, 0.5, 1);
-  composer.addPass(bloom);
+  const bloom =
+    picture.bloom === false ? null : new UnrealBloomPass(new Vector2(1, 1), 0.55, 0.5, 1);
+  if (bloom !== null) composer.addPass(bloom);
   composer.addPass(new OutputPass());
   // Without MSAA, the edges of the 3D shapes showed steps (the user saw them, 2026-12-09). A cheap smoothing of the
   // finished picture (FXAA) takes its place: in full screen, it costs a little of the time that MSAA cost.
@@ -226,7 +239,7 @@ export function createStage(container: HTMLElement, pixels?: number): Stage {
     },
     dispose() {
       observer.disconnect();
-      bloom.dispose();
+      bloom?.dispose();
       smoothing?.dispose();
       composer.dispose();
       target.dispose();

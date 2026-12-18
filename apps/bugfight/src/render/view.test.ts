@@ -83,6 +83,7 @@ const gpu = vi.hoisted(() => ({
     dispose: ReturnType<typeof vi.fn>;
   }[],
   composers: [] as {
+    addPass: ReturnType<typeof vi.fn>;
     render: ReturnType<typeof vi.fn>;
     setSize: ReturnType<typeof vi.fn>;
     setPixelRatio: ReturnType<typeof vi.fn>;
@@ -131,6 +132,7 @@ vi.mock("three/addons/postprocessing/RenderPass.js", () => ({
 }));
 vi.mock("three/addons/postprocessing/UnrealBloomPass.js", () => ({
   UnrealBloomPass: class {
+    readonly bloom = true;
     dispose = vi.fn();
   },
 }));
@@ -1360,6 +1362,20 @@ describe("the picture of the game", () => {
     view.dispose();
     expect(container).toBeEmptyDOMElement();
     expect(renderer.dispose).toHaveBeenCalledOnce();
+  });
+
+  it("has the glow effect, and none with ?bloom=0", () => {
+    const glows = (picture?: { bloom: boolean }) => {
+      const container = document.createElement("div");
+      document.body.append(container);
+      const view = webglViewFactory.create(container, "garden", picture);
+      const composer = gpu.composers.at(-1)!;
+      const passes: unknown[] = composer.addPass.mock.calls.map(([pass]: unknown[]) => pass);
+      view.dispose();
+      return passes.some((pass) => typeof pass === "object" && pass !== null && "bloom" in pass);
+    };
+    expect(glows()).toBe(true);
+    expect(glows({ bloom: false })).toBe(false);
   });
 
   it("draws with fewer pixels when many frames one after the other are slow", () => {

@@ -96,6 +96,7 @@ import {
   type SpecialWeapon,
   type WeaponName,
 } from "../content/weapons.ts";
+import type { PictureOptions } from "../render/stage.ts";
 import type { View } from "../render/view.ts";
 import type { Workbench } from "../render/workbench-view.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
@@ -460,6 +461,8 @@ export type GameOptions = {
    * picture keeps it. A test: if the game gets much faster with fewer pixels, the graphics chip is the limit.
    */
   pixels?: number;
+  /** `?bloom=0`: no glow effect. A test: how much does the glow cost on the graphics chip? */
+  bloom?: boolean;
   /** The level of the fire power at the start. */
   level?: number;
   /**
@@ -632,8 +635,8 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?scene=pond` (or another name in `SCENES`), `?form=hollow` (or another name in `SCENE_FORMS`).
  * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?campaign=all`: all levels are won.
  * - `?log`: a log of the play. `?fps` (or `?fps=true`): the pictures per second at the top right. `?pixels=0.5`: the
- *   picture has a fixed part of its pixels. These three are the only options with which the game still saves
- *   (`savesWith()`).
+ *   picture has a fixed part of its pixels. `?bloom=0` (or `?bloom=false`): no glow effect. These four are the only
+ *   options with which the game still saves (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
  * - `?crawl=rack` (`WOODLOUSE_ENTRIES` or `COCKROACH_ENTRIES`): the way in of the runners on the floor.
@@ -655,6 +658,8 @@ export function readOptions(search: string): GameOptions {
   if (query.has("fps") && query.get("fps") !== "false") options.fps = true;
   const pixels = numberOf(query, "pixels");
   if (pixels !== undefined) options.pixels = pixels;
+  const bloom = query.get("bloom");
+  if (bloom === "0" || bloom === "false") options.bloom = false;
   const level = numberOf(query, "level");
   if (level !== undefined) options.level = level;
   const rows = numberOf(query, "rows");
@@ -724,11 +729,19 @@ export function readOptions(search: string): GameOptions {
 }
 
 /** The options of the address with which the game still saves. */
-const SAVING_OPTIONS = new Set(["log", "fps", "pixels"]);
+const SAVING_OPTIONS = new Set(["log", "fps", "pixels", "bloom"]);
+
+/** The test options of the picture (`?pixels`, `?bloom`) in the options of the address. */
+function pictureOf(options: GameOptions): PictureOptions {
+  return {
+    ...(options.pixels !== undefined && { pixels: options.pixels }),
+    ...(options.bloom !== undefined && { bloom: options.bloom }),
+  };
+}
 
 /**
- * True if a game with this address saves: the address has no options, or only `?log`, `?fps` and `?pixels`. They only
- * show what happens, or change only the sharpness of the picture. The other options are for tests and the developer: `?scene=` or a game of the bot must not change the save game.
+ * True if a game with this address saves: the address has no options, or only `?log`, `?fps`, `?pixels` and `?bloom`.
+ * They only show what happens, or change only the sharpness or the glow of the picture. The other options are for tests and the developer: `?scene=` or a game of the bot must not change the save game.
  */
 export function savesWith(search: string): boolean {
   return [...new URLSearchParams(search).keys()].every((name) => SAVING_OPTIONS.has(name));
@@ -755,7 +768,7 @@ function withRows(wave: Wave, rows: number | undefined): Wave {
 export function createGame(
   container: HTMLElement,
   options: GameOptions,
-  createView: (container: HTMLElement, scene: SceneName, pixels?: number) => View,
+  createView: (container: HTMLElement, scene: SceneName, picture?: PictureOptions) => View,
   saved?: SavedSetup,
   savedProgress: CampaignProgress = NEW_PROGRESS,
   /** Gets each picture of the game for the sounds: its events, its state and its screen. */
@@ -763,7 +776,7 @@ export function createGame(
 ): Game {
   let scene = options.scene ?? saved?.scene ?? DEFAULT_SCENE;
   let sevenColor: SevenColor = saved?.sevenColor ?? DEFAULT_SEVEN_COLOR;
-  const view = createView(container, scene, options.pixels);
+  const view = createView(container, scene, pictureOf(options));
   // The picture starts with the default color of Seven: a color of the save game goes to it too.
   if (sevenColor !== DEFAULT_SEVEN_COLOR) view.setSevenColor(sevenColor);
   if (options.form !== undefined) view.setScene(scene, options.form);

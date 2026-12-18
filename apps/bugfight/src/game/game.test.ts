@@ -16,6 +16,7 @@ import { openForkIn } from "../content/workshop.ts";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { SceneName } from "../content/scenes.ts";
 import type { Part } from "../models/model.ts";
+import type { PictureOptions } from "../render/stage.ts";
 import type { Moment, View } from "../render/view.ts";
 import type { SoundFrame } from "../audio/game-sounds.ts";
 import type { GameState } from "../sim/state.ts";
@@ -119,9 +120,9 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress, saved?: S
     height: 450,
     toJSON: () => ({}),
   });
-  const createView = vi.fn<(container: HTMLElement, scene: SceneName, pixels?: number) => View>(
-    () => view,
-  );
+  const createView = vi.fn<
+    (container: HTMLElement, scene: SceneName, picture?: PictureOptions) => View
+  >(() => view);
   const onFrame = vi.fn<(frame: SoundFrame) => void>();
   // The random numbers start at the number of the game, as in a replay.
   const created = createGame(
@@ -178,7 +179,26 @@ describe("the fixed pixels of the picture (?pixels)", () => {
 
   it("go to the picture", () => {
     const { createView } = setup({ pixels: 0.5 });
-    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), expect.any(String), 0.5);
+    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), expect.any(String), {
+      pixels: 0.5,
+    });
+  });
+});
+
+describe("the glow of the picture (?bloom)", () => {
+  it("goes off with ?bloom=0 or ?bloom=false, and the game still saves with it", () => {
+    expect(readOptions("?bloom=0")).toMatchObject({ bloom: false });
+    expect(readOptions("?bloom=false")).toMatchObject({ bloom: false });
+    expect(readOptions("?bloom=1")).not.toHaveProperty("bloom");
+    expect(savesWith("?fps&bloom=0")).toBe(true);
+  });
+
+  it("goes to the picture", () => {
+    const { createView } = setup({ bloom: false, pixels: 0.5 });
+    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), expect.any(String), {
+      pixels: 0.5,
+      bloom: false,
+    });
   });
 });
 
@@ -685,7 +705,7 @@ describe("the game", () => {
 
   it("paints the garden first, and lets the player choose the pond on the setup screen", async () => {
     const { game, view, createView, state } = setup();
-    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), "garden", undefined);
+    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), "garden", {});
     expect(game.info().scene).toBe("garden");
     // Not on the title.
     game.setScene("pond");
@@ -852,7 +872,7 @@ describe("the game", () => {
 
   it("starts with the scene of the option", () => {
     const { game, createView } = setup({ scene: "pond" });
-    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), "pond", undefined);
+    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), "pond", {});
     expect(game.info().scene).toBe("pond");
   });
 

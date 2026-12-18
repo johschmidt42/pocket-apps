@@ -59,7 +59,7 @@ import { createSeedsView } from "./seeds-view.ts";
 import { createShowcaseView } from "./showcase-view.ts";
 import { createSpecialBurstsView } from "./special-bursts-view.ts";
 import { createSpecialsView } from "./specials-view.ts";
-import { createStage } from "./stage.ts";
+import { createStage, type PictureOptions } from "./stage.ts";
 import { createCentipedeMarksView } from "./centipede-marks-view.ts";
 import { createCaddisView } from "./caddis-view.ts";
 import { createDeathwatchView } from "./deathwatch-view.ts";
@@ -478,8 +478,8 @@ const UPDATE_ORDER = allLayers([
   "debug",
 ]);
 
-function createView(container: HTMLElement, scene: SceneName, pixels?: number): View {
-  const stage = createStage(container, pixels);
+function createView(container: HTMLElement, scene: SceneName, picture?: PictureOptions): View {
+  const stage = createStage(container, picture);
 
   let shown = scene;
   let shownForm: SceneForm | null = null;
@@ -1746,10 +1746,10 @@ export type ViewFactory = {
   /** False if the browser has no WebGL 2. Then the app shows a message. */
   supported: () => boolean;
   /**
-   * Makes the picture in `container`, with the background of `scene`. `pixels` (`?pixels=0.5`) fixes the factor of the
-   * pixels of the picture.
+   * Makes the picture in `container`, with the background of `scene`. `picture` has the test options of the picture
+   * (`?pixels=0.5`, `?bloom=0`).
    */
-  create: (container: HTMLElement, scene: SceneName, pixels?: number) => View;
+  create: (container: HTMLElement, scene: SceneName, picture?: PictureOptions) => View;
 };
 
 export const webglViewFactory: ViewFactory = { supported: supportsWebGL2, create: createView };
