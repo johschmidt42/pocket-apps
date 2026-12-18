@@ -1,92 +1,77 @@
-import { useId } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BossCry } from "../sim/boss-bar.ts";
 import { FIELD } from "../sim/field.ts";
+import { CRY_BRIGHT, CRY_CANVAS, paintCry } from "./cry-paint.ts";
 import { cryPicture } from "./cry-shapes.ts";
 
 /** How dark and how gray the scene gets during a cry. */
 const SHADE = { dark: 0.5, gray: 0.85 };
-/** The warm pale light of the rings, and the nearly white light of their spikes. */
-const LIGHT = "#f4e6c6";
-const BRIGHT = "#fffaf0";
+
+const FIELD_BOX = {
+  x: -FIELD.width / 2,
+  y: -FIELD.height / 2,
+  width: FIELD.width,
+  height: FIELD.height,
+};
+const VIEW_BOX = `${String(FIELD_BOX.x)} ${String(FIELD_BOX.y)} ${String(FIELD_BOX.width)} ${String(FIELD_BOX.height)}`;
 
 /**
  * The cry of a boss over the field (see `cry-shapes.ts`): the scene gets dark and gray, and rings of light grow out of
- * its mouth. Each ring is a soft band of blurred streaks with sharp spikes. A screen reader reads that the boss cries
+ * its mouth. Each ring is a soft band of blurred streaks with sharp spikes. The soft light is a small canvas
+ * (`cry-paint.ts`): SVG filters made the iPad show one picture per second. A screen reader reads that the boss cries
  * out.
  */
 export function CryEffect({ cry, label }: { cry: BossCry; label: string }) {
-  const id = useId();
   const picture = cryPicture(cry);
-  const field = {
-    x: -FIELD.width / 2,
-    y: -FIELD.height / 2,
-    width: FIELD.width,
-    height: FIELD.height,
-  };
+  const canvas = useRef<HTMLCanvasElement>(null);
+  // The canvas in which each layer of light is sharp before it goes blurred into the visible canvas.
+  const [scratch] = useState(() => {
+    const sheet = document.createElement("canvas");
+    sheet.width = CRY_CANVAS.width;
+    sheet.height = CRY_CANVAS.height;
+    return sheet;
+  });
+  // The canvas is outside of React: it gets the picture of the cry after each render.
+  useEffect(() => {
+    const target = canvas.current?.getContext("2d") ?? null;
+    const sheet = scratch.getContext("2d");
+    if (target === null || sheet === null) return;
+    paintCry(target, sheet, cry, cryPicture(cry));
+  });
   return (
-    <svg
-      viewBox={`${String(field.x)} ${String(field.y)} ${String(field.width)} ${String(field.height)}`}
-      role="img"
-      aria-label={label}
-      className="pointer-events-none absolute inset-0 size-full"
-    >
-      <defs>
-        <filter id={`${id}-band`} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="16" />
-        </filter>
-        <filter id={`${id}-streak`} x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="5" />
-        </filter>
-        <filter id={`${id}-spike`} x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="2.5" result="glow" />
-          <feMerge>
-            <feMergeNode in="glow" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-      {/* The scene loses its colors and gets dark. */}
-      <rect
-        {...field}
-        fill="#808080"
-        opacity={SHADE.gray * picture.strength}
-        className="mix-blend-saturation"
+    <div role="img" aria-label={label} className="pointer-events-none absolute inset-0">
+      <svg viewBox={VIEW_BOX} aria-hidden="true" className="absolute inset-0 size-full">
+        {/* The scene loses its colors and gets dark. */}
+        <rect
+          {...FIELD_BOX}
+          fill="#808080"
+          opacity={SHADE.gray * picture.strength}
+          className="mix-blend-saturation"
+        />
+        <rect {...FIELD_BOX} fill="#070a10" opacity={SHADE.dark * picture.strength} />
+      </svg>
+      <canvas
+        ref={canvas}
+        width={CRY_CANVAS.width}
+        height={CRY_CANVAS.height}
+        className="absolute inset-0 size-full"
       />
-      <rect {...field} fill="#070a10" opacity={SHADE.dark * picture.strength} />
-      {/* The field has y up, the picture has y down. */}
-      <g transform={`translate(${String(cry.x)} ${String(-cry.y)})`} opacity={picture.strength}>
-        {picture.rings.map((ring) => (
-          <g key={ring.id} opacity={ring.opacity}>
-            {/* The band: a wide soft glow, and a bright core in it. */}
-            <circle
-              r={ring.radius}
-              fill="none"
-              stroke={LIGHT}
-              strokeWidth={ring.band * 1.6}
-              opacity="0.75"
-              filter={`url(#${id}-band)`}
-            />
-            <circle
-              r={ring.radius}
-              fill="none"
-              stroke={BRIGHT}
-              strokeWidth={ring.band * 0.45}
-              opacity="0.8"
-              filter={`url(#${id}-streak)`}
-            />
-            <g fill={LIGHT} filter={`url(#${id}-streak)`}>
-              {ring.streaks.map((streak) => (
-                <polygon key={streak.id} points={streak.points} />
-              ))}
-            </g>
-            <g fill={BRIGHT} filter={`url(#${id}-spike)`}>
+      <svg viewBox={VIEW_BOX} aria-hidden="true" className="absolute inset-0 size-full">
+        {/* The sharp spikes. Their glow is in the canvas. The field has y up, the picture has y down. */}
+        <g
+          transform={`translate(${String(cry.x)} ${String(-cry.y)})`}
+          opacity={picture.strength}
+          fill={CRY_BRIGHT}
+        >
+          {picture.rings.map((ring) => (
+            <g key={ring.id} opacity={ring.opacity}>
               {ring.spikes.map((spike) => (
                 <polygon key={spike.id} points={spike.points} />
               ))}
             </g>
-          </g>
-        ))}
-      </g>
-    </svg>
+          ))}
+        </g>
+      </svg>
+    </div>
   );
 }
