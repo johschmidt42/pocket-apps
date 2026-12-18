@@ -72,6 +72,11 @@ function activated(): boolean {
 }
 
 /** The player of the browser. It makes its `AudioContext` at the first play, in the click of the user. */
+/** `player` without its short sounds (`play`): for the test option `?effects=0`. The lasting sounds and the music stay. */
+export function withoutEffects(player: SoundPlayer): SoundPlayer {
+  return { ...player, play: () => undefined };
+}
+
 export function webAudioPlayer(random: () => number = Math.random): SoundPlayer {
   let mixer: Mixer | null = null;
   let context: AudioContext | null = null;

@@ -7,7 +7,7 @@ import { createGame, readOptions, savesWith, type Game } from "../game/game.ts";
 import { recordsAfter, sameSetup, setupOf } from "../game/saved.ts";
 import { useDataFile, type BugfightData } from "../schema.ts";
 import type { ViewFactory } from "../render/view.ts";
-import type { SoundPlayer } from "../audio/player.ts";
+import { withoutEffects, type SoundPlayer } from "../audio/player.ts";
 import {
   createGameSounds,
   playChosen,
@@ -116,14 +116,15 @@ export function GameStage({
   // The game is an external system: it runs in requestAnimationFrame and draws with WebGL.
   useEffect(() => {
     if (container.current === null) return;
+    const options = readOptions(window.location.search);
     const created = createGame(
       container.current,
-      readOptions(window.location.search),
+      options,
       viewFactory.create,
       latest.current.setup,
       latest.current.campaign,
       createGameSounds(
-        soundPlayer,
+        options.effects === false ? withoutEffects(soundPlayer) : soundPlayer,
         () => latestSounds.current,
         () => performance.now() / 1000,
       ),

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { webAudioPlayer } from "./player.ts";
+import { webAudioPlayer, withoutEffects, type SoundPlayer } from "./player.ts";
 import type { Sound } from "./sound.ts";
 import { fakeAudioContext } from "./testing.ts";
 
@@ -237,5 +237,23 @@ describe("the player of the browser", () => {
     expect(muffler!.frequency.planned).toHaveLength(planned);
     player.muffle(false);
     expect(muffler!.frequency.planned.at(-1)).toMatchObject({ kind: "target", value: 20000 });
+  });
+});
+
+describe("the player without short sounds (?effects=0)", () => {
+  it("plays no short sound, and passes all else on", () => {
+    const player: SoundPlayer = {
+      play: vi.fn(),
+      sustain: vi.fn(),
+      setPace: vi.fn(),
+      setVolume: vi.fn(),
+      duck: vi.fn(),
+      muffle: vi.fn(),
+    };
+    const quiet = withoutEffects(player);
+    quiet.play(SOUND, { times: 1, varied: false });
+    expect(player.play).not.toHaveBeenCalled();
+    quiet.sustain(SOUND, 0.5);
+    expect(player.sustain).toHaveBeenCalledWith(SOUND, 0.5);
   });
 });

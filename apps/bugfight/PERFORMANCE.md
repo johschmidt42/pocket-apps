@@ -30,7 +30,10 @@ Measured on 2026-12-17 in Chromium, on the M3 Pro of the user, at the screen siz
 - Find out first if the CPU or the GPU is the limit. The fix is different for each.
 - `?fps` shows the frames per second at the top right of the field. This also works on the iPad.
 - `?pixels=0.5` sets half the pixels in each direction, thus a quarter of all pixels. It also turns off the auto resolution (`resolution.ts`). If the game gets faster, the GPU (the pixels) is a part of the limit.
-- `?bloom=0` turns the glow effect (`UnrealBloomPass`) off. If the game gets faster, the glow costs much of the time of the GPU. The game still saves with `?fps`, `?pixels` and `?bloom`.
+- `?bloom=0` turns the glow effect (`UnrealBloomPass`) off. If the game gets faster, the glow costs much of the time of the GPU.
+- `?fps` also shows the mean time of the JavaScript of one picture (since 86.11). Near 16.7 ms, the CPU is the limit. Much less, with fewer than 60 pictures per second: the GPU is the limit.
+- `?effects=0` turns the short sounds off (shots, hits, deaths), since 86.12. The music and the lasting sounds stay. If the game gets faster, the sounds cost the time. On the iPad, the game had 60 fps without shots and 50 fps with shots (2026-12-18).
+- The game still saves with `?fps`, `?pixels`, `?bloom` and `?effects`.
 - The game has no display of the draw calls. To count them, add a temporary line in `src/render/stage.ts` after `composer.render()`, for example a log of `renderer.info.render.calls` and `renderer.info.render.triangles`. Remove it before the commit. Note: the composer draws more than one pass, so set `renderer.info.autoReset = false` and call `renderer.info.reset()` once per frame.
 - A second test for the CPU: give all objects one simple material (a temporary line `scene.overrideMaterial = new MeshBasicMaterial()` in `stage.ts`). If the frame time does not change, the CPU is the limit.
 - On the Mac, Playwright WebKit shows the paint costs of Safari. Use a viewport of 1180 × 820 CSS pixels at pixel ratio 2, as on the iPad.

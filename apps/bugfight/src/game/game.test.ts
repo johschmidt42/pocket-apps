@@ -187,6 +187,15 @@ describe("the fixed pixels of the picture (?pixels)", () => {
   });
 });
 
+describe("the short sounds (?effects)", () => {
+  it("go off with ?effects=0 or ?effects=false, and the game still saves with it", () => {
+    expect(readOptions("?effects=0")).toMatchObject({ effects: false });
+    expect(readOptions("?effects=false")).toMatchObject({ effects: false });
+    expect(readOptions("?effects=1")).not.toHaveProperty("effects");
+    expect(savesWith("?fps&effects=0")).toBe(true);
+  });
+});
+
 describe("the glow of the picture (?bloom)", () => {
   it("goes off with ?bloom=0 or ?bloom=false, and the game still saves with it", () => {
     expect(readOptions("?bloom=0")).toMatchObject({ bloom: false });
