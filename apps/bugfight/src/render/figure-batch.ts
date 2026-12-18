@@ -75,6 +75,22 @@ function batchKey(material: Material): string | null {
   return `toon ${String(isSoftToon(material))} ${String(material.side)} ${String(shine)}`;
 }
 
+/** The kind of batch of each material, and the version of the material that it is for (`Material.version`). */
+const keys = new WeakMap<Material, { version: number; key: string | null }>();
+
+/**
+ * `batchKey` once for each material, not for each part in each frame: a wave of ants has about 2,500 parts. A change
+ * of the material that needs a new program (`needsUpdate`) makes a new key. The see-through counts in each frame.
+ */
+function keyOf(material: Material): string | null {
+  if (material.transparent) return null;
+  const known = keys.get(material);
+  if (known?.version === material.version) return known.key;
+  const key = batchKey(material);
+  keys.set(material, { version: material.version, key });
+  return key;
+}
+
 /** A mesh of a figure. A guard: `instanceof` alone gives the generic types of three.js as `any`. */
 function isMesh(part: Object3D): part is Mesh {
   return part instanceof Mesh && !(part instanceof BatchedMesh);
@@ -180,7 +196,7 @@ export function createFigureBatch(roots: readonly Object3D[]): FigureBatch {
     if (!isMesh(part) || part.renderOrder !== 0) return;
     const { material } = part;
     let slot = slots.get(part);
-    const key = isMaterial(material) ? batchKey(material) : null;
+    const key = isMaterial(material) ? keyOf(material) : null;
     if (key === null || !isMaterial(material) || part.matrixWorld.determinant() < 0) {
       if (slot !== undefined) drop(part, slot);
       return;

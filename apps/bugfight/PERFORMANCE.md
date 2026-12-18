@@ -79,6 +79,7 @@ A "sharp screen" has a pixel ratio of 2 or more (`edgeSamples()` in `src/render/
    - A negative scale is no problem: `pair()` mirrors the positions and the turns, not the scale. A part with a negative scale all the same keeps its own draw call.
    - The shine stays a uniform: each shine has its own batch.
    - These parts keep their own draw calls: the see-through ones (the wings, a figure that fades), the parts with a picture, the leaves with the colors of their veins, and a mesh with its own `renderOrder`.
+   - In a wave with many ants (about 2,500 parts, "Black Water"), the iPad still had 40 to 50 fps, also with `?bloom=0` and with `?pixels=0.5`: the CPU is the limit there, not the GPU. 86.8 makes the work for each part smaller: a shape gets its matrix once (`matrixAutoUpdate = false`), and a joint gets a new turn only when its turn changes. Each turn makes three.js compute the angles of the object again (`setFromRotationMatrix`). In the profile of the wave, the frame went from 32 % to 29.5 % of the time.
    - Open: a batch for the wings. It must sort the wings with the other see-through things, for example the gas.
 
 2. **Measure the screen effects.** The test option `?bloom=0` is there since 86.7: compare the frame time on the iPad with and without it. If the bloom is expensive: let the bloom work at a lower resolution, or let only the bright parts glow.

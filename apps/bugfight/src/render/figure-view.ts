@@ -251,6 +251,10 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
         if (part.shapeTurn !== undefined) mesh.rotation.set(...part.shapeTurn);
         if (shape.kind === "sphere" || shape.kind === "half" || shape.kind === "shell")
           mesh.scale.set(...shape.size);
+        // A shape never moves in its joint: only the joints move. Its matrix is made once, not in each frame (a wave of
+        // ants has about 2,500 shapes).
+        mesh.matrixAutoUpdate = false;
+        mesh.updateMatrix();
         group.add(mesh);
       };
       const geometry = geometryOf(shape);
@@ -275,6 +279,9 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
   const lengths = new Map(figure.motions.map((motion) => [motion.name, motion.seconds]));
 
   const turn = new Quaternion();
+  /** The turn and the place of a joint in this pose, before they go to the joint. */
+  const posed = new Quaternion();
+  const moved = new Vector3();
   const euler = new Euler();
   const where = new Vector3();
   const facing = new Quaternion();
@@ -285,15 +292,22 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     for (const [name, joint] of joints) {
       const part = pose.parts[name];
       const { group } = joint;
-      group.position.copy(joint.restAt);
-      group.quaternion.copy(joint.restTurn);
-      group.scale.setScalar(1);
-      if (part === undefined) continue;
-      if (part.move !== undefined) group.position.add(new Vector3(...part.move));
-      if (part.turn !== undefined)
-        group.quaternion.multiply(turn.setFromEuler(euler.set(...part.turn)));
-      if (typeof part.grow === "number") group.scale.setScalar(part.grow);
-      else if (part.grow !== undefined) group.scale.set(...part.grow);
+      moved.copy(joint.restAt);
+      posed.copy(joint.restTurn);
+      if (part?.move !== undefined) {
+        const [x, y, z] = part.move;
+        moved.x += x;
+        moved.y += y;
+        moved.z += z;
+      }
+      if (part?.turn !== undefined) posed.multiply(turn.setFromEuler(euler.set(...part.turn)));
+      group.position.copy(moved);
+      // Each change of the turn of an object makes three.js compute its angles again (a matrix and some arc tangents).
+      // Most joints keep their turn from one frame to the next.
+      if (!group.quaternion.equals(posed)) group.quaternion.copy(posed);
+      if (typeof part?.grow === "number") group.scale.setScalar(part.grow);
+      else if (part?.grow !== undefined) group.scale.set(...part.grow);
+      else group.scale.setScalar(1);
     }
     // A part with no size is not drawn: three.js draws a mesh with the scale 0 all the same. The weapons that Seven
     // does not carry are such parts. In software WebGL, each draw costs time. The root stays as it is: the views of
