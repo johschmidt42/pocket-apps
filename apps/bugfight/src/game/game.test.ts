@@ -41,7 +41,9 @@ function testFrames(): TestFrames {
   if (frames !== undefined) return frames;
   const waiting = new Map<number, FrameRequestCallback>();
   let next = 0;
-  let time = performance.now();
+  // The clock starts at the first frame, not here: the game takes its start time when it is made, after this. With a
+  // start here, a slow computer (CI) made the game later than 3.3 ms after it, and the first frame had no picture.
+  let time: number | undefined;
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
     next += 1;
     waiting.set(next, callback);
@@ -52,7 +54,7 @@ function testFrames(): TestFrames {
   });
   frames = {
     step(milliseconds = 1000 / 60) {
-      time += milliseconds;
+      time = (time ?? performance.now()) + milliseconds;
       const now = [...waiting.values()];
       waiting.clear();
       for (const callback of now) callback(time);
