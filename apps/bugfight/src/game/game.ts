@@ -179,6 +179,12 @@ import { createPlayLog } from "./play-log.ts";
 /** Numbers for the debug panel. */
 export type Stats = {
   picturesPerSecond: number;
+  /**
+   * The mean time of the JavaScript for one picture in milliseconds: the game, the views and the orders to the GPU. If it
+   * is near the time of a picture (16.7 ms at 60 pictures per second), the CPU is the limit. If it is much less and the
+   * game still has fewer pictures, the GPU is the limit.
+   */
+  pictureMilliseconds: number;
   tick: number;
   x: number;
   y: number;
@@ -974,6 +980,7 @@ export function createGame(
   let debug = options.debug ?? false;
   let hitAreas = options.hitAreas ?? false;
   let picturesPerSecond = 0;
+  let pictureMilliseconds = 0;
   /** The game time since the game is over. */
   let endSeconds = 0;
   /** The part of `endSeconds` that a dead boss held (`bossHoldsEnd()`). 0 without a boss. */
@@ -1083,6 +1090,7 @@ export function createGame(
     hud: readHud(),
     stats: {
       picturesPerSecond,
+      pictureMilliseconds,
       tick: state.tick,
       x: state.player.x,
       y: state.player.y,
@@ -1353,6 +1361,8 @@ export function createGame(
   let last = performance.now();
   let statSeconds = 0;
   let statPictures = 0;
+  /** The time of the JavaScript of the pictures since the last stats, in milliseconds. */
+  let statWork = 0;
   const picture = (now: number) => {
     // With a limit of the frame rate, this frame of the screen can have no picture. The time goes on to the next one.
     if (!drawsNow(now - last, frameLimit)) {
@@ -1361,6 +1371,7 @@ export function createGame(
     }
     const real = Math.max(now - last, 0) / 1000;
     last = now;
+    const workStart = performance.now();
     let seconds = 0;
     // True in the picture of the big blast of a dead boss: the sounds play its explosion then.
     let bossBlast = false;
@@ -1512,10 +1523,13 @@ export function createGame(
 
     statSeconds += real;
     statPictures += 1;
+    statWork += performance.now() - workStart;
     if (statSeconds >= STATS_SECONDS) {
       picturesPerSecond = Math.round(statPictures / statSeconds);
+      pictureMilliseconds = statWork / statPictures;
       statSeconds = 0;
       statPictures = 0;
+      statWork = 0;
       if (debug || options.fps === true) publish();
     }
     handle = requestAnimationFrame(picture);

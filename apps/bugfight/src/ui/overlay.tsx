@@ -343,7 +343,11 @@ export function Overlay({
         </div>
       )}
       {info.fps && (
-        <FpsCounter fps={info.stats.picturesPerSecond} playing={info.screen === "playing"} />
+        <FpsCounter
+          fps={info.stats.picturesPerSecond}
+          milliseconds={info.stats.pictureMilliseconds}
+          playing={info.screen === "playing"}
+        />
       )}
       {info.debug && <DebugPanel game={game} info={info} />}
       {/* Over all: the sign of a save, or of a checkpoint of the journey while the game runs. */}

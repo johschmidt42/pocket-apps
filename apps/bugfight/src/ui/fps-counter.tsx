@@ -9,9 +9,19 @@ function colorOf(fps: number): string {
 
 /**
  * The pictures per second (`?fps`), at the top right of the field. During the game, the corner is free. In the menus, the
- * counter stands under the button of the full screen. The game measures the number four times a second.
+ * counter stands under the button of the full screen. The game measures the number four times a second. After it: the
+ * mean time of the JavaScript for one picture (`Stats.pictureMilliseconds`), to find out on a device whether the CPU or
+ * the GPU is the limit.
  */
-export function FpsCounter({ fps, playing }: { fps: number; playing: boolean }) {
+export function FpsCounter({
+  fps,
+  milliseconds,
+  playing,
+}: {
+  fps: number;
+  milliseconds: number;
+  playing: boolean;
+}) {
   const texts = useTexts();
   return (
     <p
@@ -21,7 +31,7 @@ export function FpsCounter({ fps, playing }: { fps: number; playing: boolean }) 
         playing ? "top-[1.5%]" : "top-[8.5%]",
       )}
     >
-      <span className={colorOf(fps)}>{fps}</span> FPS
+      <span className={colorOf(fps)}>{fps}</span> FPS · {milliseconds.toFixed(1)} ms JS
     </p>
   );
 }

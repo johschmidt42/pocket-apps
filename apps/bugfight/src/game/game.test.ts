@@ -1104,6 +1104,9 @@ describe("the game", () => {
       expect(game.info().stats.picturesPerSecond).toBeGreaterThan(0);
     });
     expect(game.info().stats).toMatchObject({ pointer: "free", enemies: 40 });
+    // The time of the JavaScript of one picture: some time, and less than a test frame gives.
+    expect(game.info().stats.pictureMilliseconds).toBeGreaterThanOrEqual(0);
+    expect(game.info().stats.pictureMilliseconds).toBeLessThan(1000);
     expect(view.update.mock.lastCall![1].hitAreas).toBe(false);
 
     game.toggleDebug();
