@@ -521,7 +521,7 @@ function createView(container: HTMLElement, scene: SceneName, pixels?: number): 
   const enemies = createEnemiesView(remains, COSMETIC_SEED + 3);
   const lanterns = createLanternsView();
   const lesson = createLessonView();
-  const shop = createShopView();
+  const shop = createShopView(stage.prepare);
   const leaves = createLeavesView();
   const falls = createFallsView();
   const shells = createShellsView();

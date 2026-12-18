@@ -230,7 +230,7 @@ function createMark(): Picture {
   return { mesh, material, texture };
 }
 
-export function createShopView(): ShopView {
+export function createShopView(prepare: (object: Object3D) => void): ShopView {
   const object = new Group();
   object.name = "shop";
   object.visible = false;
@@ -284,6 +284,8 @@ export function createShopView(): ShopView {
       group.add(warm);
     }
     object.add(group);
+    // The shop is built far away, out of the view: its programs and pictures now, not in the frame that shows it.
+    prepare(group);
     return { kind, object: group, figure, holder, shade, stand, warm, bang, question };
   };
 

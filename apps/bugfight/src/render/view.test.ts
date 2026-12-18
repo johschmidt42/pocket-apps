@@ -11,6 +11,7 @@ import type {
   OrthographicCamera,
   Scene,
   ShaderMaterial,
+  Texture,
 } from "three";
 import { Vector3 } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -76,6 +77,9 @@ const gpu = vi.hoisted(() => ({
   renderers: [] as {
     domElement: HTMLCanvasElement;
     setPixelRatio: ReturnType<typeof vi.fn>;
+    compile: ReturnType<typeof vi.fn>;
+    setRenderTarget: ReturnType<typeof vi.fn>;
+    initTexture: ReturnType<typeof vi.fn>;
     dispose: ReturnType<typeof vi.fn>;
   }[],
   composers: [] as {
@@ -92,6 +96,10 @@ vi.mock("three", async (importOriginal) => ({
     domElement = document.createElement("canvas");
     setPixelRatio = vi.fn();
     setSize = vi.fn();
+    compile = vi.fn();
+    getRenderTarget = vi.fn(() => null);
+    setRenderTarget = vi.fn();
+    initTexture = vi.fn();
     dispose = vi.fn();
     constructor() {
       gpu.renderers.push(this);
@@ -511,6 +519,41 @@ describe("the picture of the game", () => {
       view.dispose();
     },
   );
+
+  it("prepares the programs and the pictures of a shop once, when it is built far away", () => {
+    const { view, scene } = createView("antnest");
+    const renderer = gpu.renderers.at(-1)!;
+    const state = createState();
+    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "mound", trick: "flip" }]);
+    const frame = () => {
+      state.tick += 12;
+      view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    };
+    frame();
+    const stand = scene.getObjectByName("shop-stand")!;
+    // With the lights of the scene: the warm light of the mound is one of them.
+    expect(renderer.compile).toHaveBeenCalledWith(
+      stand,
+      expect.objectContaining({ isOrthographicCamera: true }),
+      scene,
+    );
+    // For the target of the effects, not for the canvas: after it, the canvas is the target again.
+    expect(renderer.setRenderTarget.mock.calls.map(([target]) => target === null)).toEqual([
+      false,
+      true,
+    ]);
+    // The painted pictures of the mound and of the sister.
+    const textures = renderer.initTexture.mock.calls.map(([texture]) => texture as Texture);
+    expect(textures.length).toBeGreaterThan(3);
+    expect(new Set(textures).size).toBe(textures.length);
+    expect(textures).toContain(
+      (stand.getObjectByName("mound-sign-picture") as Mesh<BufferGeometry, MeshBasicMaterial>)
+        .material.map,
+    );
+    for (let index = 0; index < 5; index++) frame();
+    expect(renderer.compile).toHaveBeenCalledTimes(1);
+    view.dispose();
+  });
 
   it("shows the mound of the ant nest with the sister of the mechanic on its top: it comes with the ground, and the lantern flickers", () => {
     const { view, scene } = createView("antnest");

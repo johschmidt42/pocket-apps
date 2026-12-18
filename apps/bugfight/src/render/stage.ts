@@ -1,7 +1,12 @@
 import {
   HalfFloatType,
+  Mesh,
+  Material,
+  type Object3D,
   OrthographicCamera,
   Scene,
+  ShaderMaterial,
+  Texture,
   Vector2,
   WebGLRenderer,
   WebGLRenderTarget,
@@ -21,8 +26,24 @@ export type Stage = {
   /** Moves the camera away from the center of the field, in field units. For the screen shake. */
   setCameraOffset: (x: number, y: number) => void;
   render: () => void;
+  /**
+   * Makes the shader programs of `object` and sends its pictures to the graphics card now. Without it, three.js does
+   * this in the first frame that shows `object`: for the shop, that frame took up to 100 ms (measured 2026-12-18).
+   * Call it when `object` is in the scene, so that the programs get the lights of the scene.
+   */
+  prepare: (object: Object3D) => void;
   dispose: () => void;
 };
+
+/** The pictures of a material: in its fields (`map`) and, in a shader, in its uniforms. */
+function texturesOf(material: unknown): Texture[] {
+  if (!(material instanceof Material)) return [];
+  const values: unknown[] = Object.values(material);
+  if (material instanceof ShaderMaterial) {
+    for (const uniform of Object.values(material.uniforms)) values.push(uniform.value);
+  }
+  return values.filter((value): value is Texture => value instanceof Texture);
+}
 
 /** The distances of the layers from the camera. A higher z is nearer to the camera. */
 export const LAYER = {
@@ -185,6 +206,23 @@ export function createStage(container: HTMLElement, pixels?: number): Stage {
     render: () => {
       measure();
       composer.render();
+    },
+    prepare(object) {
+      // The scene is drawn into the target of the effects, not into the canvas: a program for the canvas has another
+      // color space, and the frame that shows `object` would make its programs again.
+      const before = renderer.getRenderTarget();
+      renderer.setRenderTarget(target);
+      renderer.compile(object, camera, scene);
+      renderer.setRenderTarget(before);
+      const textures = new Set<Texture>();
+      object.traverse((part) => {
+        if (!(part instanceof Mesh)) return;
+        const materials: unknown = part.material;
+        for (const material of [materials].flat()) {
+          for (const texture of texturesOf(material)) textures.add(texture);
+        }
+      });
+      for (const texture of textures) renderer.initTexture(texture);
     },
     dispose() {
       observer.disconnect();
