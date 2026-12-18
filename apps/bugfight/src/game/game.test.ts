@@ -340,11 +340,30 @@ describe("the game", () => {
     expect(game.info().screen).toBe("title");
     expect(container.dataset.screen).toBe("title");
     await until(() => {
-      expect(view.draw.mock.calls.length).toBeGreaterThan(2);
+      expect(view.update.mock.calls.length).toBeGreaterThan(2);
     });
     expect(state().tick).toBe(0);
     // The garden moves on behind the title.
     expect(view.update.mock.lastCall![1].seconds).toBeGreaterThan(0);
+  });
+
+  it("does not draw the scene behind the title and the map: their pictures cover it", () => {
+    const { game, view } = setup();
+    runFrames(6);
+    expect(view.draw).not.toHaveBeenCalled();
+    game.openCampaign();
+    runFrames(6);
+    expect(view.draw).not.toHaveBeenCalled();
+    game.back();
+    game.openSetup();
+    runFrames(6);
+    expect(view.draw).toHaveBeenCalledTimes(6);
+  });
+
+  it("draws the scene behind the title with ?hide_ui=true: no screen covers it", () => {
+    const { view } = setup({ hideUi: true });
+    runFrames(6);
+    expect(view.draw).toHaveBeenCalledTimes(6);
   });
 
   it("gives Seven the barrel and the drum of the address options: a big drum shows its full size", async () => {
@@ -1071,6 +1090,7 @@ describe("the game", () => {
 
   it("stops the picture and frees all at its end", async () => {
     const { game, view, container } = setup();
+    game.openSetup();
     await until(() => {
       expect(view.draw).toHaveBeenCalled();
     });
@@ -2093,6 +2113,8 @@ describe("the campaign", () => {
 
   it("draws a picture in each second frame of a screen of 120 Hz with the limit 60 (the default), and in each frame without it", () => {
     const { game, view } = setup();
+    // The setup screen: the scene shows behind it.
+    game.openSetup();
     const run = (count: number) => {
       runFrames(count, 1000 / 120);
     };

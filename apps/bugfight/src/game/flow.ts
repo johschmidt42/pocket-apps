@@ -30,6 +30,14 @@ export type Screen =
   | "lost";
 
 /**
+ * The screens that cover the whole field with a painted picture of their own: the title and the map. Behind them, the
+ * game moves its 3D scene on, but it does not draw it: a picture that nobody sees cost about 345 draw calls per frame,
+ * time of the graphics chip, and the battery of a tablet (measured 2026-12-18). A screen that shows the 3D scene through
+ * a part of it must not be in this list.
+ */
+export const COVERING_SCREENS: readonly Screen[] = ["title", "campaign"];
+
+/**
  * What can change the screen.
  * - "campaign", "setup", "settings": the three buttons of the title.
  * - "map": back to the map of the campaign, from the pause, after a level, or out of the workshop.

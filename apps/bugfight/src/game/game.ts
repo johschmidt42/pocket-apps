@@ -161,7 +161,7 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
 import { createControls, type Device, type PointerMode } from "./controls.ts";
 import type { Rumble } from "./gamepad.ts";
-import { nextScreen, type FlowEvent, type Screen } from "./flow.ts";
+import { COVERING_SCREENS, nextScreen, type FlowEvent, type Screen } from "./flow.ts";
 import {
   chooseFigure,
   chooseMotion,
@@ -1494,7 +1494,8 @@ export function createGame(
       ended: false,
     });
     update(seconds, events);
-    view.draw();
+    // Without the screens on top (`?hide_ui=true`), the scene shows on each screen.
+    if (options.hideUi === true || !COVERING_SCREENS.includes(screen)) view.draw();
 
     statSeconds += real;
     statPictures += 1;
