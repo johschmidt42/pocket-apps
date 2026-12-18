@@ -1,4 +1,5 @@
 import { Group, PlaneGeometry } from "three";
+import { ant } from "../models/ant.ts";
 import type { Figure } from "../models/model.ts";
 import type { Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -152,6 +153,17 @@ export function createRemainsView(seed: number): RemainsView {
   stainShapes.mesh.name = "stains";
   stainShapes.mesh.position.z = STAIN_Z;
   object.add(stainShapes.mesh);
+  // A piece that nobody sees, see-through as a piece on the ground. The view prepares the programs of its scene at
+  // the start (`view.ts`), and the programs of a figure stay (`FigureView.dispose`). Else the first piece that fades
+  // compiles them, in the middle of the fight.
+  const sample = pieceOf(ant, "leg-mid-left");
+  const sampleView = sample === null ? null : createFigureView(sample);
+  if (sampleView !== null) {
+    sampleView.fade(REMAINS_LOOK.landedOpacity);
+    sampleView.object.visible = false;
+    sampleView.object.name = "remains-sample";
+    object.add(sampleView.object);
+  }
   let pieces: Piece[] = [];
   let stains: Stain[] = [];
   /** The sizes of the figures of the enemies that died since the last update (`measured()`). */

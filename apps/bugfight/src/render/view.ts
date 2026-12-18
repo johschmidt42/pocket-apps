@@ -1691,6 +1691,11 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   };
 
   /** Paints the background of a scene in place of the one before, with its lights. */
+  // The programs of all things in the scene now, also of those that show nothing yet (the seeds, the pollen and the
+  // stains before the first one): else the frame that shows the first one compiles them, in the middle of the fight.
+  const prepareAll = () => {
+    stage.prepare(stage.scene);
+  };
   const paintScene = (next: SceneName, form: SceneForm | null) => {
     if (next === shown && form === shownForm) return;
     shown = next;
@@ -1700,6 +1705,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     background = backgroundOf(next, form);
     stage.scene.add(background.object);
     lights.set(background.lights);
+    prepareAll();
   };
 
   stage.scene.add(lights.object);
@@ -1713,6 +1719,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   );
   stage.scene.add(batch.object);
   stage.scene.onBeforeRender = batch.sync;
+  prepareAll();
   let figures = true;
 
   return {

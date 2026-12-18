@@ -84,6 +84,12 @@ export type FigureView = {
    * Not its legs and its feelers: they are thin. A part that the figure hides does not count. 0 with nothing to see.
    */
   bodySize: () => number;
+  /**
+   * Frees nothing on purpose. The materials hold no memory on the graphics chip, and the garbage collector frees them.
+   * But a disposed material makes three.js delete its program when no other material uses it. The next figure of the
+   * kind (a new enemy, a piece of the remains) then compiles it again, in the middle of a fight: a stutter on a slow
+   * device. See "Compile the shaders" in PERFORMANCE.md.
+   */
   dispose: () => void;
 };
 
@@ -391,11 +397,8 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
         outlineOpacity.value = opacity ** 3;
       }
       const outline = opacity < 1 && fadingOutline !== null ? fadingOutline : outlineMaterial();
+      // The material of the fade stays for the next fade: see `FigureView.dispose`.
       for (const mesh of outlines) mesh.material = outline;
-      if (opacity >= 1) {
-        fadingOutline?.dispose();
-        fadingOutline = null;
-      }
       for (const [material, base] of built) {
         material.opacity = base.opacity * opacity;
         // The parts keep their depth: else the dark outlines behind them cover the whole figure.
@@ -444,8 +447,7 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
       return (size.x + size.y) / 2;
     },
     dispose() {
-      for (const material of materials.values()) material.dispose();
-      fadingOutline?.dispose();
+      // See `FigureView.dispose`: the programs of the materials stay.
     },
   };
   view.show({ time: 0, motion: base, motionTime: 0, lean: [0, 0], look: [0, 0], spots: 7 });

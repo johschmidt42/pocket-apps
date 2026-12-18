@@ -523,9 +523,29 @@ describe("the picture of the game", () => {
     },
   );
 
+  it("prepares the programs of the whole scene when it is made and after a change of the place", () => {
+    const { view, scene } = createView("antnest");
+    const renderer = gpu.renderers.at(-1)!;
+    // The seeds and the pollen are in the scene before the first one shows: their programs come now.
+    expect(renderer.compile).toHaveBeenCalledWith(
+      scene,
+      expect.objectContaining({ isOrthographicCamera: true }),
+      scene,
+    );
+    renderer.compile.mockClear();
+    view.setScene("garden");
+    expect(renderer.compile).toHaveBeenCalledTimes(1);
+    expect(renderer.compile).toHaveBeenCalledWith(scene, expect.anything(), scene);
+    view.dispose();
+  });
+
   it("prepares the programs and the pictures of a shop once, when it is built far away", () => {
     const { view, scene } = createView("antnest");
     const renderer = gpu.renderers.at(-1)!;
+    // Only the calls for the shop count: the view prepared its whole scene when it was made.
+    renderer.compile.mockClear();
+    renderer.setRenderTarget.mockClear();
+    renderer.initTexture.mockClear();
     const state = createState();
     startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "mound", trick: "flip" }]);
     const frame = () => {

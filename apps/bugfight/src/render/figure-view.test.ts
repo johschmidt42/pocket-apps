@@ -51,3 +51,22 @@ describe("the work of a figure in each frame", () => {
     view.dispose();
   });
 });
+
+describe("the programs of a figure", () => {
+  it("keeps its materials after a fade and after dispose: three.js then keeps their programs for the next figure", () => {
+    const view = createFigureView(ant);
+    view.fade(0.5);
+    const materials = new Set(
+      all(view.object).flatMap((part) =>
+        part instanceof Mesh ? [part.material as Mesh["material"]].flat() : [],
+      ),
+    );
+    const disposed = vi.fn();
+    for (const material of materials) material.addEventListener("dispose", disposed);
+    view.fade(1);
+    view.fade(0.3);
+    view.dispose();
+    expect(materials.size).toBeGreaterThan(3);
+    expect(disposed).not.toHaveBeenCalled();
+  });
+});
