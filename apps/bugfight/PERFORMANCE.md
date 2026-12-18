@@ -33,7 +33,8 @@ Measured on 2026-12-17 in Chromium, on the M3 Pro of the user, at the screen siz
 - `?bloom=0` turns the glow effect (`UnrealBloomPass`) off. If the game gets faster, the glow costs much of the time of the GPU.
 - `?fps` also shows the mean time of the JavaScript of one picture (since 86.11). Near 16.7 ms, the CPU is the limit. Much less, with fewer than 60 pictures per second: the GPU is the limit.
 - `?effects=0` turns the short sounds off (shots, hits, deaths), since 86.12. The music and the lasting sounds stay. If the game gets faster, the sounds cost the time. On the iPad, the game had 60 fps without shots and 50 fps with shots (2026-12-18).
-- The game still saves with `?fps`, `?pixels`, `?bloom` and `?effects`.
+- `?hide=seeds,effects,shake` (since 86.13): the picture does not show these layers (`SCENE_ORDER` in `src/render/view.ts`), and `shake` keeps the camera still. The layers still move: only the work of the graphics chip goes away. Hide one part after the other: when the game gets faster, that part costs the time.
+- The game still saves with `?fps`, `?pixels`, `?bloom`, `?effects` and `?hide`.
 - The game has no display of the draw calls. To count them, add a temporary line in `src/render/stage.ts` after `composer.render()`, for example a log of `renderer.info.render.calls` and `renderer.info.render.triangles`. Remove it before the commit. Note: the composer draws more than one pass, so set `renderer.info.autoReset = false` and call `renderer.info.reset()` once per frame.
 - A second test for the CPU: give all objects one simple material (a temporary line `scene.overrideMaterial = new MeshBasicMaterial()` in `stage.ts`). If the frame time does not change, the CPU is the limit.
 - On the Mac, Playwright WebKit shows the paint costs of Safari. Use a viewport of 1180 × 820 CSS pixels at pixel ratio 2, as on the iPad.

@@ -3087,6 +3087,23 @@ describe("the picture of the game", () => {
     expect(camera.position.y).toBe(0);
   });
 
+  it("hides the layers of ?hide= and keeps the camera still with ?hide=shake, as a test on a device", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    const view = webglViewFactory.create(container, "garden", {
+      hide: ["seeds", "shake", "nothing"],
+    });
+    const { scene, camera } = gpu.renderPasses.at(-1)!;
+    const state = createState();
+    show(view, state, 0.05, [{ type: "player-hit" }]);
+    expect(scene.getObjectByName("seeds")!.visible).toBe(false);
+    expect(camera.position.x).toBe(0);
+    expect(camera.position.y).toBe(0);
+    // The other layers show.
+    expect(scene.getObjectByName("figure-batch")!.visible).toBe(true);
+    view.dispose();
+  });
+
   it("hides Seven after his death and shows him again in a new game", () => {
     const { view, scene } = createView();
     const state = createState();

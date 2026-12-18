@@ -187,6 +187,18 @@ describe("the fixed pixels of the picture (?pixels)", () => {
   });
 });
 
+describe("the hidden layers of the picture (?hide)", () => {
+  it("reads the list of ?hide=, gives it to the view, and the game still saves with it", () => {
+    expect(readOptions("?hide=seeds,shake")).toMatchObject({ hide: ["seeds", "shake"] });
+    expect(readOptions("?hide=")).not.toHaveProperty("hide");
+    expect(savesWith("?fps&hide=seeds")).toBe(true);
+    const { createView } = setup({ hide: ["seeds"] });
+    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), expect.any(String), {
+      hide: ["seeds"],
+    });
+  });
+});
+
 describe("the short sounds (?effects)", () => {
   it("go off with ?effects=0 or ?effects=false, and the game still saves with it", () => {
     expect(readOptions("?effects=0")).toMatchObject({ effects: false });

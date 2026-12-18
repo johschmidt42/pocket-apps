@@ -480,6 +480,9 @@ const UPDATE_ORDER = allLayers([
 
 function createView(container: HTMLElement, scene: SceneName, picture?: PictureOptions): View {
   const stage = createStage(container, picture);
+  // The test option `?hide=`: the layers that the view does not draw, and a camera that does not shake.
+  const hidden = SCENE_ORDER.filter((name) => picture?.hide?.includes(name) === true);
+  const still = picture?.hide?.includes("shake") === true;
 
   let shown = scene;
   let shownForm: SceneForm | null = null;
@@ -1582,7 +1585,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       object: effects.particles.object,
       update: (state, moment) => {
         effects.update(state, moment.events, moment.seconds);
-        const shake = effects.shake();
+        const shake = still ? { x: 0, y: 0 } : effects.shake();
         stage.setCameraOffset(shake.x, shake.y);
       },
       reset: effects.reset,
@@ -1711,6 +1714,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     update(state, moment) {
       for (const name of UPDATE_ORDER) layers[name].update(state, moment);
       // Some layers show or hide their object in each update: hide them after it.
+      for (const name of hidden) layers[name].object.visible = false;
       if (figures) return;
       for (const name of SCENE_ORDER) {
         if (name !== "background") layers[name].object.visible = false;

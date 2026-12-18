@@ -28,6 +28,12 @@ export type PictureOptions = {
    * It blurs the picture about 10 times at smaller sizes, and each pass writes a full picture into the memory.
    */
   bloom?: boolean;
+  /**
+   * `?hide=seeds,effects`: the view does not draw these layers (`SCENE_ORDER` in `view.ts`), and `shake` keeps the
+   * camera still. A test: which part of the picture costs the time on a device? The layers still move: only the work of
+   * the graphics chip goes away. The stage itself does not read it.
+   */
+  hide?: readonly string[];
 };
 
 /** The canvas, the camera and the scene. The picture always has the shape of the field (16:9). */

@@ -474,6 +474,11 @@ export type GameOptions = {
    * sounds cost on a device? Each sound makes some audio nodes.
    */
   effects?: boolean;
+  /**
+   * `?hide=seeds,effects,shake`: the picture does not show these layers, and `shake` keeps the camera still. A test:
+   * which part of the picture costs the time on a device? See `PictureOptions.hide`.
+   */
+  hide?: string[];
   /** The level of the fire power at the start. */
   level?: number;
   /**
@@ -647,7 +652,8 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?campaign=all`: all levels are won.
  * - `?log`: a log of the play. `?fps` (or `?fps=true`): the pictures per second at the top right. `?pixels=0.5`: the
  *   picture has a fixed part of its pixels. `?bloom=0` (or `?bloom=false`): no glow effect. `?effects=0` (or
- *   `?effects=false`): no short sounds. These five are the only options with which the game still saves (`savesWith()`).
+ *   `?effects=false`): no short sounds. `?hide=seeds,effects,shake`: the picture does not show these layers. These six
+ *   are the only options with which the game still saves (`savesWith()`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
  * - `?crawl=rack` (`WOODLOUSE_ENTRIES` or `COCKROACH_ENTRIES`): the way in of the runners on the floor.
@@ -671,6 +677,8 @@ export function readOptions(search: string): GameOptions {
   if (pixels !== undefined) options.pixels = pixels;
   const bloom = query.get("bloom");
   if (bloom === "0" || bloom === "false") options.bloom = false;
+  const hide = query.get("hide");
+  if (hide !== null && hide !== "") options.hide = hide.split(",");
   const effects = query.get("effects");
   if (effects === "0" || effects === "false") options.effects = false;
   const level = numberOf(query, "level");
@@ -742,19 +750,20 @@ export function readOptions(search: string): GameOptions {
 }
 
 /** The options of the address with which the game still saves. */
-const SAVING_OPTIONS = new Set(["log", "fps", "pixels", "bloom", "effects"]);
+const SAVING_OPTIONS = new Set(["log", "fps", "pixels", "bloom", "effects", "hide"]);
 
 /** The test options of the picture (`?pixels`, `?bloom`) in the options of the address. */
 function pictureOf(options: GameOptions): PictureOptions {
   return {
     ...(options.pixels !== undefined && { pixels: options.pixels }),
     ...(options.bloom !== undefined && { bloom: options.bloom }),
+    ...(options.hide !== undefined && { hide: options.hide }),
   };
 }
 
 /**
- * True if a game with this address saves: the address has no options, or only `?log`, `?fps`, `?pixels`, `?bloom` and
- * `?effects`. They only show what happens, or change only the sharpness or the glow of the picture, or the sounds. The other options are for tests and the developer: `?scene=` or a game of the bot must not change the save game.
+ * True if a game with this address saves: the address has no options, or only `?log`, `?fps`, `?pixels`, `?bloom`,
+ * `?effects` and `?hide`. They only show what happens, or change only the sharpness or the glow of the picture, or the sounds. The other options are for tests and the developer: `?scene=` or a game of the bot must not change the save game.
  */
 export function savesWith(search: string): boolean {
   return [...new URLSearchParams(search).keys()].every((name) => SAVING_OPTIONS.has(name));
