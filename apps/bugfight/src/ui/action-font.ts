@@ -1,6 +1,9 @@
 /** The Tailwind classes of the heavy letters of the game: the look of an action film of the 1980s. */
 export const ACTION_FONT = "[font-family:Impact,Haettenschweiler,sans-serif] uppercase";
 
+/** The fonts of `ACTION_FONT`, for a document without the Tailwind classes (`title-picture.ts`). Keep both the same. */
+export const ACTION_FONT_FAMILY = "Impact, Haettenschweiler, sans-serif";
+
 /** The slanted letters in the colors of fire: the titles of the screens. Each title adds its size. */
 export const FIRE_LETTERS =
   // The color of the text is a background. Without room at the sides, it cuts the slanted last letter.
