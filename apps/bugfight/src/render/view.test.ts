@@ -1323,10 +1323,11 @@ describe("the picture of the game", () => {
     const { view } = createView();
     const renderer = gpu.renderers.at(-1)!;
     const composer = gpu.composers.at(-1)!;
-    // jsdom has a pixel ratio of 1. Each frame takes 200 milliseconds, as in software on a slow computer.
+    // jsdom has a pixel ratio of 1. Each frame takes 200 milliseconds, as in software on a slow computer: a block of half
+    // a second has 3 frames, and 3 slow blocks make a step. The first picture only starts the clock.
     let now = 0;
     vi.spyOn(performance, "now").mockImplementation(() => (now += 200));
-    for (let frame = 0; frame < 10; frame++) view.draw();
+    for (let frame = 0; frame < 9; frame++) view.draw();
     expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(1);
     view.draw();
     expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(0.75);

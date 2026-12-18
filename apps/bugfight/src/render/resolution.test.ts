@@ -15,44 +15,93 @@ function frames(start: Resolution, count: number, frameMs: number): Resolution {
   return resolution;
 }
 
+/** The resolution after `count` blocks of frames of `frameMs` milliseconds each. */
+function blocks(start: Resolution, count: number, frameMs: number): Resolution {
+  return frames(start, count * Math.ceil(RESOLUTION.blockMs / frameMs), frameMs);
+}
+
+/** 40 frames per second on a screen of 60 Hz: one frame of the screen with a picture, then one without, and so on. */
+function jerky(start: Resolution, count: number): Resolution {
+  let resolution = start;
+  // About 20 frames make a block of half a second.
+  for (let index = 0; index < count * 24; index++) {
+    resolution = nextResolution(resolution, index % 2 === 0 ? 16.7 : 33.3);
+  }
+  return resolution;
+}
+
+/** A resolution one step down after slow frames. */
+function oneDown(): Resolution {
+  return blocks(createResolution(), RESOLUTION.slowBlocks, 30);
+}
+
 describe("the resolution of the picture", () => {
-  it("stays at the full resolution on a fast computer", () => {
-    expect(frames(createResolution(), 1000, 16).factor).toBe(1);
+  it("stays at the full resolution at 60 frames per second, and also at 55", () => {
+    expect(frames(createResolution(), 3000, 16.7).factor).toBe(1);
+    expect(frames(createResolution(), 3000, 18).factor).toBe(1);
   });
 
-  it("gets fewer pixels after many slow frames, step by step, down to the lowest factor", () => {
+  it("gets fewer pixels after some slow blocks, step by step, down to the lowest factor", () => {
     const start = createResolution();
-    // One slow frame less than a step needs changes nothing.
-    expect(frames(start, RESOLUTION.slowFrames - 1, 200).factor).toBe(1);
-    const one = frames(start, RESOLUTION.slowFrames, 200);
+    // One slow block less than a step needs changes nothing.
+    expect(blocks(start, RESOLUTION.slowBlocks - 1, 30).factor).toBe(1);
+    const one = oneDown();
     expect(one.factor).toBe(RESOLUTION.step);
-    expect(frames(one, RESOLUTION.slowFrames, 200).factor).toBeCloseTo(
+    expect(blocks(one, RESOLUTION.slowBlocks, 30).factor).toBeCloseTo(
       RESOLUTION.step * RESOLUTION.step,
     );
     // Never lower than the lowest factor.
-    expect(frames(start, RESOLUTION.slowFrames * 20, 200).factor).toBe(RESOLUTION.lowest);
+    expect(blocks(start, RESOLUTION.slowBlocks * 20, 30).factor).toBe(RESOLUTION.lowest);
   });
 
-  it("does not react to single long frames, as when a new background paints", () => {
+  it("gets fewer pixels when only every second frame of the screen has a picture", () => {
+    expect(jerky(createResolution(), RESOLUTION.slowBlocks).factor).toBe(RESOLUTION.step);
+  });
+
+  it("gets fewer pixels on a device that draws in software, at a few frames per second", () => {
+    expect(blocks(createResolution(), RESOLUTION.slowBlocks, 400).factor).toBe(RESOLUTION.step);
+  });
+
+  it("does not count single long frames, as when a new background paints or a tab was hidden", () => {
     let resolution = createResolution();
-    for (let index = 0; index < 50; index++) {
+    for (let index = 0; index < 200; index++) {
       resolution = nextResolution(resolution, 1200);
-      resolution = frames(resolution, 5, 16);
+      resolution = frames(resolution, 5, 16.7);
     }
     expect(resolution.factor).toBe(1);
   });
 
-  it("gets more pixels again after many fast frames, up to the full resolution", () => {
-    const low = frames(createResolution(), RESOLUTION.slowFrames * 20, 200);
-    expect(frames(low, RESOLUTION.fastFrames - 1, 10).factor).toBe(RESOLUTION.lowest);
-    const up = frames(low, RESOLUTION.fastFrames, 10);
+  it("gets more pixels again after many fast blocks, up to the full resolution", () => {
+    const low = blocks(createResolution(), RESOLUTION.slowBlocks * 20, 30);
+    expect(blocks(low, RESOLUTION.fastBlocks - 1, 16.7).factor).toBe(RESOLUTION.lowest);
+    const up = blocks(low, RESOLUTION.fastBlocks, 16.7);
     expect(up.factor).toBeCloseTo(RESOLUTION.lowest / RESOLUTION.step);
-    expect(frames(low, RESOLUTION.fastFrames * 20, 10).factor).toBe(1);
+    expect(blocks(low, RESOLUTION.fastBlocks * 20, 16.7).factor).toBe(1);
   });
 
   it("keeps the resolution between slow and fast", () => {
-    const one = frames(createResolution(), RESOLUTION.slowFrames, 200);
-    expect(frames(one, 1000, 35).factor).toBe(one.factor);
+    const one = oneDown();
+    expect(blocks(one, RESOLUTION.fastBlocks * 2, 19).factor).toBe(one.factor);
+  });
+
+  it("stays at the lower step when the picture is slow again soon after a step up", () => {
+    const up = blocks(oneDown(), RESOLUTION.fastBlocks, 16.7);
+    expect(up.factor).toBe(1);
+    const back = blocks(up, RESOLUTION.slowBlocks, 30);
+    expect(back.factor).toBe(RESOLUTION.step);
+    expect(back.upLocked).toBe(true);
+    expect(blocks(back, RESOLUTION.fastBlocks * 5, 16.7).factor).toBe(RESOLUTION.step);
+    // It can still go down.
+    expect(blocks(back, RESOLUTION.slowBlocks, 30).factor).toBeCloseTo(RESOLUTION.step ** 2);
+  });
+
+  it("can step up again after a slow scene that comes long after a step up", () => {
+    const up = blocks(oneDown(), RESOLUTION.fastBlocks, 16.7);
+    const later = blocks(up, RESOLUTION.failedUpBlocks, 16.7);
+    const back = blocks(later, RESOLUTION.slowBlocks, 30);
+    expect(back.factor).toBe(RESOLUTION.step);
+    expect(back.upLocked).toBe(false);
+    expect(blocks(back, RESOLUTION.fastBlocks, 16.7).factor).toBe(1);
   });
 
   it("stays at a fixed factor (?pixels) after slow and fast frames", () => {

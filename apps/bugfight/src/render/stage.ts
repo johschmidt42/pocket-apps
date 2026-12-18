@@ -100,8 +100,9 @@ export const GLOW = 3;
  * Puts a canvas into `container` and keeps it as large as possible with the shape of the field.
  * The camera has no perspective and looks straight at the field: one field unit has the same size at each place.
  * After the picture, a glow effect (bloom) adds light around all that is brighter than white.
- * On a slow computer, the picture gets fewer pixels (see `resolution.ts`). Its size on the page stays the same. On a
- * sharp screen, the edges are not smoothed (`edgeSamples`): a frame then takes about half the time.
+ * On a slow device (under 50 frames per second), the picture gets fewer pixels (see `resolution.ts`). Its size on the
+ * page stays the same. On a sharp screen, the edges are not smoothed (`edgeSamples`): a frame then takes about half the
+ * time.
  * `pixels` (the test option `?pixels=0.5`) fixes the factor of the pixels: then the picture never changes them.
  */
 export function createStage(container: HTMLElement, pixels?: number): Stage {
