@@ -39,7 +39,7 @@ import { createFigureBatch } from "./figure-batch.ts";
 import { arrivalLeft } from "../sim/arrival.ts";
 import { departPace } from "./shop-tree.ts";
 import { secondsSinceLeft } from "../sim/lesson.ts";
-import { TICK_SECONDS } from "../sim/field.ts";
+import { FIELD, TICK_SECONDS } from "../sim/field.ts";
 import { createTreeView, OPEN_SKY } from "./tree-view.ts";
 import { createCourtView } from "./court-view.ts";
 import { createPassageView } from "./passage-view.ts";
@@ -1697,7 +1697,11 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   for (const name of SCENE_ORDER) stage.scene.add(layers[name].object);
   // The figures of the enemies and Seven go into a few batches: some draw calls for all of them (`figure-batch.ts`).
   // three.js calls this after it updated the matrices, and before it draws.
-  const batch = createFigureBatch([enemies.object, playerHolder]);
+  // The canvas shows the whole field: its width in device pixels over the width of the field.
+  const batch = createFigureBatch(
+    [enemies.object, playerHolder],
+    () => stage.canvas.width / FIELD.width,
+  );
   stage.scene.add(batch.object);
   stage.scene.onBeforeRender = batch.sync;
   let figures = true;

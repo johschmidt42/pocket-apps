@@ -11,6 +11,7 @@ import {
   Vector4,
 } from "three";
 import { outlineMaterial } from "./outline.ts";
+import { detailOf } from "./part-detail.ts";
 import { isSoftToon, toonMaterial, toonShine } from "./toon.ts";
 
 /**
@@ -55,7 +56,8 @@ type Batch = {
   indices: { used: number; room: number };
 };
 
-type Slot = { batch: Batch; instance: number; frame: number };
+/** The place of a part in its batch: its instance, its geometry (the shape with its detail), and its last frame. */
+type Slot = { batch: Batch; instance: number; geometry: number; frame: number };
 
 /** The kind of batch for a material, or null if no batch can draw it. */
 function batchKey(material: Material): string | null {
@@ -113,13 +115,22 @@ function attributesOf(geometry: BufferGeometry): string {
   return Object.keys(geometry.attributes).sort().join(" ");
 }
 
-export function createFigureBatch(roots: readonly Object3D[]): FigureBatch {
+/**
+ * `pixels` gives the device pixels of one unit of the scene on the screen. A small round part then gets a shape with
+ * fewer segments (`detailOf`). Without it, each part keeps its shape.
+ */
+export function createFigureBatch(
+  roots: readonly Object3D[],
+  pixels: () => number = () => Number.POSITIVE_INFINITY,
+): FigureBatch {
   const object = new Group();
   object.name = "figure-batch";
   const batches = new Map<string, Batch>();
   const slots = new Map<Mesh, Slot>();
   const color = new Vector4();
   let frame = 0;
+  /** The pixels of one unit of the scene in this frame. */
+  let unit = 1;
 
   const create = (key: string, source: Material): Batch => {
     let material: Material = outlineMaterial();
@@ -193,14 +204,11 @@ export function createFigureBatch(roots: readonly Object3D[]): FigureBatch {
     slots.delete(part);
   };
 
-  const add = (part: Mesh, key: string, material: Material): Slot | null => {
-    const batch = batches.get(key) ?? create(key, material);
-    const geometry = geometryIn(batch, part.geometry);
-    if (geometry === null) return null;
+  const add = (part: Mesh, batch: Batch, geometry: number): Slot => {
     const { mesh } = batch;
     if (mesh.instanceCount >= mesh.maxInstanceCount)
       mesh.setInstanceCount(mesh.maxInstanceCount * 2);
-    const slot = { batch, instance: mesh.addInstance(geometry), frame };
+    const slot = { batch, instance: mesh.addInstance(geometry), geometry, frame };
     slots.set(part, slot);
     part.layers.mask = 0;
     return slot;
@@ -216,12 +224,27 @@ export function createFigureBatch(roots: readonly Object3D[]): FigureBatch {
       if (slot !== undefined) drop(part, slot);
       return;
     }
-    if (slot !== undefined && slot.batch !== batches.get(key)) {
+    const batch = batches.get(key) ?? create(key, material);
+    // The largest scale of the part in the scene: a ball that is stretched gets the segments of its long side.
+    const e = part.matrixWorld.elements;
+    const scale = Math.sqrt(
+      Math.max(
+        e[0] * e[0] + e[1] * e[1] + e[2] * e[2],
+        e[4] * e[4] + e[5] * e[5] + e[6] * e[6],
+        e[8] * e[8] + e[9] * e[9] + e[10] * e[10],
+      ),
+    );
+    const geometry = geometryIn(batch, detailOf(part.geometry, scale * unit));
+    if (slot !== undefined && (slot.batch !== batch || geometry === null)) {
       drop(part, slot);
       slot = undefined;
     }
-    slot ??= add(part, key, material) ?? undefined;
-    if (slot === undefined) return;
+    if (geometry === null) return;
+    slot ??= add(part, batch, geometry);
+    if (slot.geometry !== geometry) {
+      slot.batch.mesh.setGeometryIdAt(slot.instance, geometry);
+      slot.geometry = geometry;
+    }
     slot.frame = frame;
     slot.batch.mesh.setMatrixAt(slot.instance, part.matrixWorld);
     if (material instanceof MeshToonMaterial) {
@@ -238,6 +261,7 @@ export function createFigureBatch(roots: readonly Object3D[]): FigureBatch {
     object,
     sync() {
       frame++;
+      unit = pixels();
       for (const root of roots) root.traverseVisible(visit);
       // A part that is hidden now, or that left the figures.
       for (const [part, slot] of slots) if (slot.frame !== frame) drop(part, slot);

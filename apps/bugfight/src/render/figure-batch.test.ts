@@ -188,6 +188,27 @@ describe("the batches of the figures", () => {
     batch.dispose();
   });
 
+  it("give a small round part a shape with fewer segments, and more when it grows", () => {
+    const root = new Group();
+    const full = new SphereGeometry(1, 28, 18);
+    const body = new Mesh(full, toonMaterial("#aa3322"));
+    root.add(body);
+    root.updateMatrixWorld(true);
+    // 3 pixels for each unit of the scene: the ball is 6 pixels wide.
+    const batch = createFigureBatch([root], () => 3);
+    batch.sync();
+    const toon = batchesOf(batch)[0]!;
+    const corners = () => toon.getGeometryRangeAt(toon.getGeometryIdAt(0)).indexCount;
+    expect(corners()).toBeLessThan(full.index!.count / 8);
+    // The same instance, with the full shape: the ball is now 300 pixels wide.
+    body.scale.setScalar(50);
+    root.updateMatrixWorld(true);
+    batch.sync();
+    expect(toon.instanceCount).toBe(1);
+    expect(corners()).toBe(full.index!.count);
+    batch.dispose();
+  });
+
   it("grow with many parts and with large shapes", () => {
     const root = new Group();
     const material = toonMaterial("#ffffff");
