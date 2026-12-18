@@ -6,6 +6,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshToonMaterial,
+  NormalBlending,
   type Object3D,
   Vector4,
 } from "three";
@@ -23,7 +24,7 @@ import { isSoftToon, toonMaterial, toonShine } from "./toon.ts";
  * The figures stay as they are: their meshes stay in the scene and keep their places, their materials and their
  * names. `sync` copies them into the batches before each picture, and the camera does not draw them itself (their
  * layer mask is 0). A part that a batch cannot draw keeps its own draw call, frame by frame:
- * - a see-through part (a wing, a figure that fades), a part with a picture and a leaf with the colors of its veins;
+ * - a see-through toon part (a figure that fades), a part with a picture and a leaf with the colors of its veins;
  * - a mesh with its own `renderOrder`, and a material with other depth settings;
  * - a part that a mirror turned inside out (a negative scale): a batch has one side for all its shapes.
  */
@@ -59,35 +60,42 @@ type Slot = { batch: Batch; instance: number; frame: number };
 /** The kind of batch for a material, or null if no batch can draw it. */
 function batchKey(material: Material): string | null {
   if (material === outlineMaterial()) return "outline";
-  // A batch has the depth settings of three.js, and no picture.
+  // A batch has the depth test and the blending of three.js, and no picture.
   const plain =
-    !material.transparent &&
     material.depthTest &&
-    material.depthWrite &&
     !material.polygonOffset &&
-    !material.vertexColors;
+    !material.vertexColors &&
+    material.blending === NormalBlending;
   if (!plain) return null;
-  if (material instanceof MeshBasicMaterial)
-    return material.map === null ? `flat ${String(material.side)}` : null;
-  if (!(material instanceof MeshToonMaterial)) return null;
+  if (material instanceof MeshBasicMaterial) {
+    if (material.map !== null) return null;
+    // A wing: see-through, and it does not hide what is behind it from the depth buffer.
+    if (material.transparent)
+      return material.depthWrite
+        ? null
+        : `wing ${String(material.side)} ${String(material.forceSinglePass)}`;
+    return material.depthWrite ? `flat ${String(material.side)}` : null;
+  }
+  if (!(material instanceof MeshToonMaterial) || material.transparent || !material.depthWrite)
+    return null;
   const shine = toonShine(material);
   if (shine === undefined || material.map !== null) return null;
   return `toon ${String(isSoftToon(material))} ${String(material.side)} ${String(shine)}`;
 }
 
-/** The kind of batch of each material, and the version of the material that it is for (`Material.version`). */
-const keys = new WeakMap<Material, { version: number; key: string | null }>();
+/** The kind of batch of each material, for the version of the material and its see-through as they were then. */
+const keys = new WeakMap<Material, { version: number; transparent: boolean; key: string | null }>();
 
 /**
  * `batchKey` once for each material, not for each part in each frame: a wave of ants has about 2,500 parts. A change
- * of the material that needs a new program (`needsUpdate`) makes a new key. The see-through counts in each frame.
+ * of the material that needs a new program (`needsUpdate`, `Material.version`) or of its see-through makes a new key.
  */
 function keyOf(material: Material): string | null {
-  if (material.transparent) return null;
   const known = keys.get(material);
-  if (known?.version === material.version) return known.key;
+  if (known?.version === material.version && known.transparent === material.transparent)
+    return known.key;
   const key = batchKey(material);
-  keys.set(material, { version: material.version, key });
+  keys.set(material, { version: material.version, transparent: material.transparent, key });
   return key;
 }
 
@@ -115,8 +123,15 @@ export function createFigureBatch(roots: readonly Object3D[]): FigureBatch {
 
   const create = (key: string, source: Material): Batch => {
     let material: Material = outlineMaterial();
+    const wings = source instanceof MeshBasicMaterial && source.transparent;
     if (source instanceof MeshBasicMaterial) {
-      material = new MeshBasicMaterial({ side: source.side });
+      // The color of each part is the color of its instance. A wing: its alpha is the opacity of the part.
+      material = new MeshBasicMaterial({
+        side: source.side,
+        transparent: wings,
+        depthWrite: !wings,
+        forceSinglePass: source.forceSinglePass,
+      });
     } else if (source instanceof MeshToonMaterial) {
       // White: the color of each part is the color of its instance.
       const toon = toonMaterial("#ffffff", {
@@ -131,8 +146,8 @@ export function createFigureBatch(roots: readonly Object3D[]): FigureBatch {
     mesh.name = `figure-batch ${key}`;
     // The parts move in each frame: the bounds of the whole batch would be old. Each shape is culled alone.
     mesh.frustumCulled = false;
-    // The opaque parts need no order: the depth buffer sorts them.
-    mesh.sortObjects = false;
+    // The opaque parts need no order: the depth buffer sorts them. The wings are drawn from the back to the front.
+    mesh.sortObjects = wings;
     object.add(mesh);
     const batch: Batch = {
       mesh,
@@ -192,11 +207,11 @@ export function createFigureBatch(roots: readonly Object3D[]): FigureBatch {
   };
 
   const visit = (part: Object3D) => {
-    // A mesh with its own order keeps its own draw call: a batch has one order for all its shapes.
-    if (!isMesh(part) || part.renderOrder !== 0) return;
+    if (!isMesh(part)) return;
     const { material } = part;
     let slot = slots.get(part);
-    const key = isMaterial(material) ? keyOf(material) : null;
+    // A mesh with its own order keeps its own draw call: a batch has one order for all its shapes.
+    const key = isMaterial(material) && part.renderOrder === 0 ? keyOf(material) : null;
     if (key === null || !isMaterial(material) || part.matrixWorld.determinant() < 0) {
       if (slot !== undefined) drop(part, slot);
       return;
@@ -214,7 +229,8 @@ export function createFigureBatch(roots: readonly Object3D[]): FigureBatch {
       slot.batch.mesh.setColorAt(slot.instance, color.set(r, g, b, material.emissive.r));
     } else if (material instanceof MeshBasicMaterial) {
       const { r, g, b } = material.color;
-      slot.batch.mesh.setColorAt(slot.instance, color.set(r, g, b, 1));
+      const alpha = material.transparent ? material.opacity : 1;
+      slot.batch.mesh.setColorAt(slot.instance, color.set(r, g, b, alpha));
     }
   };
 

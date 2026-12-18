@@ -1,4 +1,5 @@
 import {
+  AdditiveBlending,
   BatchedMesh,
   BufferAttribute,
   BufferGeometry,
@@ -31,7 +32,10 @@ function figure() {
   body.scale.set(2, 3, 2);
   const outline = new Mesh(ball, outlineMaterial());
   const eye = new Mesh(ball, new MeshBasicMaterial({ color: "#000000" }));
-  const wing = new Mesh(ball, new MeshBasicMaterial({ transparent: true, opacity: 0.42 }));
+  const wing = new Mesh(
+    ball,
+    new MeshBasicMaterial({ transparent: true, opacity: 0.42, depthWrite: false }),
+  );
   root.add(body, outline, eye, wing);
   root.updateMatrixWorld(true);
   return { root, body, outline, eye, wing };
@@ -43,15 +47,17 @@ describe("the batches of the figures", () => {
     const batch = createFigureBatch([root]);
     batch.sync();
     const batches = batchesOf(batch);
-    // One batch for the toon parts, one for the outlines, one for the flat parts.
+    // One batch for the toon parts, one for the outlines, one for the flat parts, one for the wings.
     expect(batches.map((mesh) => mesh.name).sort()).toEqual([
       "figure-batch flat 0",
       "figure-batch outline",
       "figure-batch toon false 0 0.3",
+      "figure-batch wing 0 false",
     ]);
-    for (const part of [body, outline, eye]) expect(part.layers.mask).toBe(0);
-    // The wing is see-through: it keeps its own draw call.
-    expect(wing.layers.mask).toBe(1);
+    for (const part of [body, outline, eye, wing]) expect(part.layers.mask).toBe(0);
+    // Only the see-through wings need an order from the back to the front.
+    const sorted = batches.filter((mesh) => mesh.sortObjects).map((mesh) => mesh.name);
+    expect(sorted).toEqual(["figure-batch wing 0 false"]);
     // The matrix of the instance is the place of the part in the scene.
     const toon = batches.find((mesh) => mesh.name.startsWith("figure-batch toon"))!;
     expect(toon.instanceCount).toBe(1);
@@ -59,23 +65,27 @@ describe("the batches of the figures", () => {
     batch.dispose();
   });
 
-  it("give each part its color, and a toon part the flash of a hit as the alpha", () => {
-    const { root, body, eye } = figure();
+  it("give each part its color, a toon part the flash of a hit as the alpha, and a wing its opacity", () => {
+    const { root, body, eye, wing } = figure();
     const batch = createFigureBatch([root]);
     const material = body.material;
     material.emissive.setScalar(0.6);
     material.color.setRGB(0.2, 0.4, 0.8);
     batch.sync();
-    const [toon, flat] = ["toon", "flat"].map((kind) =>
+    const [toon, flat, wings] = ["toon", "flat", "wing"].map((kind) =>
       batchesOf(batch).find((mesh) => mesh.name.startsWith(`figure-batch ${kind}`))!,
     );
     const color = toon!.getColorAt(0, new Vector4());
     expect(color.toArray().map((value) => Number(value.toFixed(3)))).toEqual([0.2, 0.4, 0.8, 0.6]);
     expect(flat!.getColorAt(0, new Vector4()).w).toBe(1);
+    expect(wings!.getColorAt(0, new Vector4()).w).toBeCloseTo(0.42, 6);
+    expect(wings!.material).toMatchObject({ transparent: true, depthWrite: false });
     // The color of each frame: the cellar makes it darker, the pond takes it to its teal.
     material.color.setRGB(0.1, 0.1, 0.1);
     eye.material.color.setRGB(0.5, 0.5, 0.5);
+    wing.material.opacity = 0.2;
     batch.sync();
+    expect(wings!.getColorAt(0, new Vector4()).w).toBeCloseTo(0.2, 6);
     expect(toon!.getColorAt(0, new Vector4()).x).toBeCloseTo(0.1, 6);
     expect(flat!.getColorAt(0, new Vector4()).x).toBeCloseTo(0.5, 6);
     // The toon material of the batch reads the flash.
@@ -104,7 +114,8 @@ describe("the batches of the figures", () => {
     expect(body.layers.mask).toBe(1);
     expect(eye.layers.mask).toBe(1);
     const instances = batchesOf(batch).reduce((sum, mesh) => sum + mesh.instanceCount, 0);
-    expect(instances).toBe(0);
+    // Only the wing is in a batch still.
+    expect(instances).toBe(1);
     batch.dispose();
   });
 
@@ -122,12 +133,19 @@ describe("the batches of the figures", () => {
     // Another depth: a shift (polygon offset), and no write into the depth buffer.
     const shifted = new Mesh(ball, new MeshBasicMaterial({ polygonOffset: true }));
     const flat = new Mesh(ball, new MeshBasicMaterial({ depthWrite: false }));
+    // See-through, but it writes into the depth buffer; and a glow that adds its light.
+    const glass = new Mesh(ball, new MeshBasicMaterial({ transparent: true }));
+    const glow = new Mesh(
+      ball,
+      new MeshBasicMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending }),
+    );
     const leaf = new Mesh(ball, toonMaterial("#ffffff", { vertexColors: true }));
     const several = new Mesh(ball, [toonMaterial("#ffffff")]);
     // A toon material that `toonMaterial` did not make, and another kind of material.
     const other = new Mesh(ball, new MeshToonMaterial());
     const lambert = new Mesh(ball, new MeshLambertMaterial());
-    const parts = [mirrored, ordered, picture, sign, shifted, flat, leaf, several, other, lambert];
+    const parts: Mesh[] = [mirrored, ordered, picture, sign, shifted, flat, glass, glow];
+    parts.push(leaf, several, other, lambert);
     root.add(...parts);
     root.updateMatrixWorld(true);
     const batch = createFigureBatch([root]);
@@ -217,7 +235,7 @@ describe("the batches of the figures", () => {
     root.add(batch.object);
     batch.sync();
     batch.sync();
-    expect(batchesOf(batch)).toHaveLength(3);
+    expect(batchesOf(batch)).toHaveLength(4);
     expect(body.layers.mask).toBe(0);
     batch.dispose();
     expect(body.layers.mask).toBe(1);
