@@ -3130,6 +3130,17 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("draws no picture with ?hide=all, as a test on a device", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    const view = webglViewFactory.create(container, "garden", { hide: ["all"] });
+    const composer = gpu.composers.at(-1)!;
+    show(view, createState(), 0.05);
+    view.draw();
+    expect(composer.render).not.toHaveBeenCalled();
+    view.dispose();
+  });
+
   it("hides Seven after his death and shows him again in a new game", () => {
     const { view, scene } = createView();
     const state = createState();

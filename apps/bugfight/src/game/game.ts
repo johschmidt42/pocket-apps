@@ -488,7 +488,8 @@ export type GameOptions = {
    */
   effects?: boolean;
   /**
-   * `?hide=seeds,effects,shake`: the picture does not show these layers, and `shake` keeps the camera still. A test:
+   * `?hide=seeds,effects,shake`: the picture does not show these layers, `shake` keeps the camera still, and `all` draws
+   * no picture. A test:
    * which part of the picture costs the time on a device? See `PictureOptions.hide`.
    */
   hide?: string[];

@@ -484,9 +484,11 @@ const UPDATE_ORDER = allLayers([
 
 function createView(container: HTMLElement, scene: SceneName, picture?: PictureOptions): View {
   const stage = createStage(container, picture);
-  // The test option `?hide=`: the layers that the view does not draw, and a camera that does not shake.
+  // The test option `?hide=`: the layers that the view does not draw, a camera that does not shake, and with `all` no
+  // picture at all: the game runs, but the graphics chip gets no work.
   const hidden = SCENE_ORDER.filter((name) => picture?.hide?.includes(name) === true);
   const still = picture?.hide?.includes("shake") === true;
+  const blank = picture?.hide?.includes("all") === true;
 
   let shown = scene;
   let shownForm: SceneForm | null = null;
@@ -1724,7 +1726,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
         if (name !== "background") layers[name].object.visible = false;
       }
     },
-    draw: stage.render,
+    draw: blank ? () => undefined : stage.render,
     setPicture: stage.setPicture,
     pixelFactor: stage.pixelFactor,
     reset() {

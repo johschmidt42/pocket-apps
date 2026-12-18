@@ -35,8 +35,8 @@ export type PictureOptions = {
    */
   bloom?: boolean;
   /**
-   * `?hide=seeds,effects`: the view does not draw these layers (`SCENE_ORDER` in `view.ts`), and `shake` keeps the
-   * camera still. A test: which part of the picture costs the time on a device? The layers still move: only the work of
+   * `?hide=seeds,effects`: the view does not draw these layers (`SCENE_ORDER` in `view.ts`), `shake` keeps the
+   * camera still, and `all` draws no picture. A test: which part of the picture costs the time on a device? The layers still move: only the work of
    * the graphics chip goes away. The stage itself does not read it.
    */
   hide?: readonly string[];
