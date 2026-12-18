@@ -1,4 +1,5 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
+import type { GraphicsSettings } from "../content/graphics.ts";
 import type { SevenLook } from "../content/seven-looks.ts";
 import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
@@ -25,6 +26,7 @@ import { GearScreen } from "./gear-screen.tsx";
 import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
 import { FpsCounter } from "./fps-counter.tsx";
+import { GraphicsScreen } from "./graphics-screen.tsx";
 import { Hud } from "./hud.tsx";
 import { FiguresScreen } from "./figures-screen.tsx";
 import { LessonHint } from "./lesson-hint.tsx";
@@ -62,6 +64,8 @@ export function Overlay({
   onFlow,
   frameLimit,
   onFrameLimit,
+  graphics,
+  onGraphics,
   sevenLook,
   onSevenLook,
   onToggleMute,
@@ -86,6 +90,9 @@ export function Overlay({
   /** The limit of the frame rate, from the save game, and its change. */
   frameLimit: FrameLimit;
   onFrameLimit: (limit: FrameLimit) => void;
+  /** The settings of the picture, from the save game, and their change. */
+  graphics: GraphicsSettings;
+  onGraphics: (graphics: GraphicsSettings) => void;
   /** The look of Seven, from the save game, and its change. */
   sevenLook: SevenLook;
   onSevenLook: (look: SevenLook) => void;
@@ -228,6 +235,7 @@ export function Overlay({
           onCatalog={game.openCatalog}
           onMusic={game.openMusic}
           onSounds={game.openSounds}
+          onGraphics={game.openGraphics}
           onBack={game.back}
           saveGame={saveGame}
           volume={volume}
@@ -236,10 +244,17 @@ export function Overlay({
           onFlow={onFlow}
           campaignStarted={info.progress.cleared.length > 0}
           onResetCampaign={game.resetCampaign}
-          frameLimit={frameLimit}
-          onFrameLimit={onFrameLimit}
           sevenLook={sevenLook}
           onSevenLook={onSevenLook}
+        />
+      )}
+      {info.screen === "graphics" && (
+        <GraphicsScreen
+          frameLimit={frameLimit}
+          onFrameLimit={onFrameLimit}
+          graphics={graphics}
+          onGraphics={onGraphics}
+          onBack={game.back}
         />
       )}
       {info.screen === "figures" && (
@@ -346,6 +361,7 @@ export function Overlay({
         <FpsCounter
           fps={info.stats.picturesPerSecond}
           milliseconds={info.stats.pictureMilliseconds}
+          pixelFactor={info.stats.pixelFactor}
           playing={info.screen === "playing"}
         />
       )}

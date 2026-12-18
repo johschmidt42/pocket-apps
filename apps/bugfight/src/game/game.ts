@@ -1,6 +1,7 @@
 import { withLamps } from "../content/lamps.ts";
 import { shopLayoutOf } from "../render/bench-places.ts";
 import { drawsNow, type FrameLimit } from "../content/frame-limits.ts";
+import { DEFAULT_GRAPHICS, pixelsOf, type GraphicsSettings } from "../content/graphics.ts";
 import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
 import { DEFAULT_SEVEN_LOOK, type SevenLook } from "../content/seven-looks.ts";
 import type { CampaignFlow, CampaignProgress, SavedSetup } from "../schema.ts";
@@ -185,6 +186,8 @@ export type Stats = {
    * game still has fewer pictures, the GPU is the limit.
    */
   pictureMilliseconds: number;
+  /** The factor of the pixels that the picture draws now: 1 is the full resolution (`render/resolution.ts`). */
+  pixelFactor: number;
   tick: number;
   x: number;
   y: number;
@@ -321,7 +324,10 @@ export type GameInfo = {
   /** The pollen of the last won level of the campaign. Null before the end of a level. */
   result: LevelResult | null;
   debug: boolean;
-  /** True with `?fps`: the field shows the pictures per second (`stats.picturesPerSecond`) at the top right. */
+  /**
+   * True with `?fps` or the setting "Show FPS": the field shows the pictures per second (`stats.picturesPerSecond`) at
+   * the top right.
+   */
   fps: boolean;
   hitAreas: boolean;
   /** Debug: nothing can hurt Seven. */
@@ -413,6 +419,11 @@ export type Game = {
   setFrameLimit: (limit: FrameLimit) => void;
   /** Sets the look of Seven (a setting of the save game), on any screen. */
   setSevenLook: (look: SevenLook) => void;
+  /**
+   * Sets the settings of the graphics (a setting of the save game), on any screen: the picture changes at once. The
+   * test options of the address (`?pixels`, `?bloom=0`, `?fps`) come before the settings.
+   */
+  setGraphics: (graphics: GraphicsSettings) => void;
   /** Chooses the special weapon. Only on the setup screen. */
   setSpecial: (special: SpecialWeapon) => void;
   /** Chooses the fire power at the start of a game of the free play. Only on the setup screen. */
@@ -427,6 +438,8 @@ export type Game = {
   openSounds: () => void;
   /** Opens the music page with the music of the menu. Only in the settings. `back()` goes back to the settings. */
   openMusic: () => void;
+  /** Opens the settings of the picture, from the settings. */
+  openGraphics: () => void;
   /** Plays a piece of music. Only on the music page. */
   playPiece: (piece: MusicPiece) => void;
   /** The gallery: shows another figure, plays another motion, sets the speed of the motions. */
@@ -997,6 +1010,9 @@ export function createGame(
   let hitAreas = options.hitAreas ?? false;
   let picturesPerSecond = 0;
   let pictureMilliseconds = 0;
+  let graphics: GraphicsSettings = DEFAULT_GRAPHICS;
+  /** The counter of the frames shows with the test option `?fps` or with the setting. */
+  const showsFps = () => options.fps === true || graphics.showFps;
   /** The game time since the game is over. */
   let endSeconds = 0;
   /** The part of `endSeconds` that a dead boss held (`bossHoldsEnd()`). 0 without a boss. */
@@ -1089,7 +1105,7 @@ export function createGame(
     replayAsked,
     result,
     debug,
-    fps: options.fps === true,
+    fps: showsFps(),
     hitAreas,
     immortal: state.player.immortal,
     timeFactor: debugFactor,
@@ -1107,6 +1123,7 @@ export function createGame(
     stats: {
       picturesPerSecond,
       pictureMilliseconds,
+      pixelFactor: view.pixelFactor(),
       tick: state.tick,
       x: state.player.x,
       y: state.player.y,
@@ -1546,7 +1563,7 @@ export function createGame(
       statSeconds = 0;
       statPictures = 0;
       statWork = 0;
-      if (debug || options.fps === true) publish();
+      if (debug || showsFps()) publish();
     }
     handle = requestAnimationFrame(picture);
   };
@@ -1774,6 +1791,14 @@ export function createGame(
     setFrameLimit(next) {
       frameLimit = next;
     },
+    setGraphics(next) {
+      graphics = next;
+      view.setPicture({
+        pixels: options.pixels ?? pixelsOf(next.resolution),
+        glow: options.bloom !== false && next.glow,
+      });
+      publish();
+    },
     setSevenLook(next) {
       if (next === sevenLook) return;
       sevenLook = next;
@@ -1793,6 +1818,9 @@ export function createGame(
     },
     openSounds() {
       change("sounds");
+    },
+    openGraphics() {
+      change("graphics");
     },
     openMusic() {
       if (screen !== "settings") return;

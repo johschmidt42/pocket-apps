@@ -108,6 +108,8 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress, saved?: S
     setSevenColor: vi.fn<View["setSevenColor"]>(),
     setSevenLook: vi.fn<View["setSevenLook"]>(),
     hideFigures: vi.fn<View["hideFigures"]>(),
+    setPicture: vi.fn<View["setPicture"]>(),
+    pixelFactor: () => 0.75,
     dispose: vi.fn<() => void>(),
   } satisfies View;
   // jsdom has no layout. The picture of the field is 800 x 450 pixels at the top left of the window.
@@ -184,6 +186,37 @@ describe("the fixed pixels of the picture (?pixels)", () => {
     expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), expect.any(String), {
       pixels: 0.5,
     });
+  });
+});
+
+describe("the settings of the graphics", () => {
+  it("give the picture the resolution and the glow, and show the counter of the frames", () => {
+    const { game, view } = setup();
+    expect(game.info().fps).toBe(false);
+    game.setGraphics({ resolution: "half", glow: false, showFps: true });
+    expect(view.setPicture).toHaveBeenLastCalledWith({ pixels: 0.5, glow: false });
+    expect(game.info().fps).toBe(true);
+    // The factor of the pixels that the picture draws now.
+    expect(game.info().stats.pixelFactor).toBe(0.75);
+    game.setGraphics({ resolution: "auto", glow: true, showFps: false });
+    expect(view.setPicture).toHaveBeenLastCalledWith({ pixels: null, glow: true });
+    expect(game.info().fps).toBe(false);
+  });
+
+  it("come after the test options of the address: ?pixels, ?bloom=0 and ?fps win", () => {
+    const { game, view } = setup({ pixels: 0.6, bloom: false, fps: true });
+    game.setGraphics({ resolution: "full", glow: true, showFps: false });
+    expect(view.setPicture).toHaveBeenLastCalledWith({ pixels: 0.6, glow: false });
+    expect(game.info().fps).toBe(true);
+  });
+
+  it("open from the settings, and go back to them", () => {
+    const { game } = setup();
+    game.openSettings();
+    game.openGraphics();
+    expect(game.info().screen).toBe("graphics");
+    game.back();
+    expect(game.info().screen).toBe("settings");
   });
 });
 

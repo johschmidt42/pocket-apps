@@ -30,8 +30,10 @@ import { toV14 } from "./migrations/to-v14.ts";
 import { toV15 } from "./migrations/to-v15.ts";
 import { toV16 } from "./migrations/to-v16.ts";
 import { toV17 } from "./migrations/to-v17.ts";
+import { toV18 } from "./migrations/to-v18.ts";
 import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
+import { DEFAULT_GRAPHICS, graphicsSchema } from "./content/graphics.ts";
 import { DEFAULT_SEVEN_LOOK, SEVEN_LOOKS } from "./content/seven-looks.ts";
 
 /**
@@ -56,6 +58,8 @@ import { DEFAULT_SEVEN_LOOK, SEVEN_LOOKS } from "./content/seven-looks.ts";
  * - `flow`: the flow of the campaign, a setting (`CAMPAIGN_FLOWS` in `content/campaign.ts`).
  * - `frameLimit`: the limit of the frame rate, a setting (`content/frame-limits.ts`).
  * - `sevenLook`: the look of Seven, a setting (`content/seven-looks.ts`).
+ * - `graphics`: the settings of the picture: the resolution, the glow and the counter of the frames (since schema
+ *   version 18, `content/graphics.ts`).
  */
 const setupSchema = z.object({
   round: roundSchema,
@@ -97,6 +101,7 @@ const bugfightSchema = z.object({
   flow: z.enum(CAMPAIGN_FLOWS),
   frameLimit: z.enum(FRAME_LIMITS),
   sevenLook: z.enum(SEVEN_LOOKS),
+  graphics: graphicsSchema,
 });
 
 export type BugfightData = z.infer<typeof bugfightSchema>;
@@ -125,6 +130,7 @@ export const schema = defineDataSchema<BugfightData>({
     flow: "levels",
     frameLimit: "60",
     sevenLook: DEFAULT_SEVEN_LOOK,
+    graphics: DEFAULT_GRAPHICS,
   }),
   // Append new migrations at the end. Never change old ones.
   migrations: [
@@ -144,6 +150,7 @@ export const schema = defineDataSchema<BugfightData>({
     toV15,
     toV16,
     toV17,
+    toV18,
   ],
 });
 

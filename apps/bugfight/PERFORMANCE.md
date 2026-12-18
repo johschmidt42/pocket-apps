@@ -28,7 +28,7 @@ Measured on 2026-12-17 in Chromium, on the M3 Pro of the user, at the screen siz
 ## How to measure
 
 - Find out first if the CPU or the GPU is the limit. The fix is different for each.
-- `?fps` shows the frames per second at the top right of the field. This also works on the iPad.
+- `?fps` shows the frames per second at the top right of the field. This also works on the iPad. Since 87.0, the setting "Show FPS" ("Settings" → "Graphics") does the same, and the counter also shows the part of the pixels that the picture draws. The settings "Resolution" and "Glow" do what `?pixels` and `?bloom=0` do.
 - `?pixels=0.5` sets half the pixels in each direction, thus a quarter of all pixels. It also turns off the auto resolution (`resolution.ts`). If the game gets faster, the GPU (the pixels) is a part of the limit.
 - `?bloom=0` turns the glow effect (`UnrealBloomPass`) off. If the game gets faster, the glow costs much of the time of the GPU.
 - `?fps` also shows the mean time of the JavaScript of one picture (since 86.11). Near 16.7 ms, the CPU is the limit. Much less, with fewer than 60 pictures per second: the GPU is the limit.

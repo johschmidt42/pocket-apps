@@ -5,13 +5,13 @@ import { cn } from "@pocket-apps/ui/lib/utils";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 import { LanguageSwitch } from "./language-switch.tsx";
 import { MenuChoice } from "./menu-choice.tsx";
+import { ON_OFF } from "./on-off.ts";
 import { MenuScreen } from "./menu-screen.tsx";
 import { ResetCampaign } from "./reset-campaign.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
 import type { CampaignFlow, SoundVolume } from "../schema.ts";
 import { CAMPAIGN_FLOWS } from "../content/campaign.ts";
-import { FRAME_LIMITS, type FrameLimit } from "../content/frame-limits.ts";
 import { SEVEN_LOOKS, type SevenLook } from "../content/seven-looks.ts";
 
 /** The save game as the settings show it. */
@@ -23,8 +23,6 @@ export type SaveGame = {
   onChoose: () => void;
 };
 
-const ON_OFF = ["on", "off"] as const;
-
 /** The steps of a volume, in percent. */
 const LEVELS = ["0", "25", "50", "75", "100"] as const;
 
@@ -35,8 +33,8 @@ function levelOf(value: number): (typeof LEVELS)[number] {
 
 /**
  * The settings, after "Settings" on the title: the language, the color of Seven, the flow of the campaign, the sound,
- * the limit of the frame rate, and the ways to the overview of all upgrades, to the music page, to the gallery of the
- * figures and to the sound lab.
+ * and the ways to the settings of the picture (the graphics), to the overview of all upgrades, to the music page, to
+ * the gallery of the figures and to the sound lab.
  */
 export function SettingsScreen({
   language,
@@ -45,6 +43,7 @@ export function SettingsScreen({
   onCatalog,
   onMusic,
   onSounds,
+  onGraphics,
   onBack,
   saveGame,
   volume,
@@ -53,8 +52,6 @@ export function SettingsScreen({
   onFlow,
   campaignStarted,
   onResetCampaign,
-  frameLimit,
-  onFrameLimit,
   sevenLook,
   onSevenLook,
 }: {
@@ -66,6 +63,8 @@ export function SettingsScreen({
   /** Opens the music page: each piece of music of the game. */
   onMusic: () => void;
   onSounds: () => void;
+  /** Opens the settings of the picture: the frame rate, the resolution, the glow and the counter of the frames. */
+  onGraphics: () => void;
   onBack: () => void;
   /** The save game: is there a data folder, the records, and the dialog that chooses where the data lives. */
   saveGame: SaveGame;
@@ -78,9 +77,6 @@ export function SettingsScreen({
   /** True when the player won a level of the campaign: then he can start it again from its first level. */
   campaignStarted: boolean;
   onResetCampaign: () => void;
-  /** The limit of the frame rate: the rate of the screen, or 60 to save the battery. */
-  frameLimit: FrameLimit;
-  onFrameLimit: (limit: FrameLimit) => void;
   /** The look of Seven: his new look after his design sheet, or his classic look. */
   sevenLook: SevenLook;
   onSevenLook: (look: SevenLook) => void;
@@ -98,16 +94,16 @@ export function SettingsScreen({
         value={flow}
         onChange={onFlow}
       />
-      <MenuChoice
-        label={texts.sevenLook}
-        choices={SEVEN_LOOKS}
-        names={texts.sevenLookNames}
-        columns={2}
-        value={sevenLook}
-        onChange={onSevenLook}
-      />
-      {/* The sound and the frame rate: two short choices side by side, so that the panel stays low. */}
+      {/* The look of Seven and the sound: two short choices side by side, so that the panel stays low. */}
       <div className="grid grid-cols-2 gap-[1.2cqw]">
+        <MenuChoice
+          label={texts.sevenLook}
+          choices={SEVEN_LOOKS}
+          names={texts.sevenLookNames}
+          columns={2}
+          value={sevenLook}
+          onChange={onSevenLook}
+        />
         <MenuChoice
           label={texts.soundOnOff}
           choices={ON_OFF}
@@ -117,14 +113,6 @@ export function SettingsScreen({
           onChange={(value) => {
             onVolume({ ...volume, muted: value === "off" });
           }}
-        />
-        <MenuChoice
-          label={texts.frameLimit}
-          choices={FRAME_LIMITS}
-          names={texts.frameLimitNames}
-          columns={2}
-          value={frameLimit}
-          onChange={onFrameLimit}
         />
       </div>
       <MenuChoice
@@ -149,6 +137,19 @@ export function SettingsScreen({
       />
       <div className="flex flex-col gap-[0.35cqw]">
         <p className={MENU_LABEL}>{texts.extras}</p>
+        <div className="flex items-center gap-[1cqw]">
+          <Button
+            variant="ghost"
+            onClick={() => {
+              play("uiClick");
+              onGraphics();
+            }}
+            className={cn(MENU_ITEM, "py-[0.6cqw] text-[1.5cqw]")}
+          >
+            {texts.graphics}
+          </Button>
+          <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.graphicsInfo}</p>
+        </div>
         <div className="flex items-center gap-[1cqw]">
           <Button
             variant="ghost"

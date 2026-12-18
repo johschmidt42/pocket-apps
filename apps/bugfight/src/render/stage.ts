@@ -17,7 +17,13 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { FIELD } from "../sim/field.ts";
-import { createResolution, edgeSamples, fixedResolution, nextResolution } from "./resolution.ts";
+import {
+  createResolution,
+  edgeSamples,
+  fixedResolution,
+  nextResolution,
+  type Resolution,
+} from "./resolution.ts";
 
 /** The test options of the picture. The game reads them from the address (`readOptions` in `src/game/game.ts`). */
 export type PictureOptions = {
@@ -49,6 +55,13 @@ export type Stage = {
    * Call it when `object` is in the scene, so that the programs get the lights of the scene.
    */
   prepare: (object: Object3D) => void;
+  /**
+   * Changes the picture while the game runs (the settings of the graphics): `pixels` fixes the factor of the pixels,
+   * null lets it follow the speed of the device; `glow` turns the glow effect on or off.
+   */
+  setPicture: (picture: { pixels: number | null; glow: boolean }) => void;
+  /** The factor of the pixels that the picture draws now: 1 is the full resolution. */
+  pixelFactor: () => number;
   dispose: () => void;
 };
 
@@ -174,10 +187,10 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
   const composer = new EffectComposer(renderer, target);
   composer.setPixelRatio(fullPixelRatio * resolution.factor);
   composer.addPass(new RenderPass(scene, camera));
-  // Strength 0.55, radius 0.5, and only colors over 1 glow.
-  const bloom =
-    picture.bloom === false ? null : new UnrealBloomPass(new Vector2(1, 1), 0.55, 0.5, 1);
-  if (bloom !== null) composer.addPass(bloom);
+  // Strength 0.55, radius 0.5, and only colors over 1 glow. A pass that is off costs nothing: the composer skips it.
+  const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.55, 0.5, 1);
+  bloom.enabled = picture.bloom !== false;
+  composer.addPass(bloom);
   composer.addPass(new OutputPass());
   // Without MSAA, the edges of the 3D shapes showed steps (the user saw them, 2026-12-09). A cheap smoothing of the
   // finished picture (FXAA) takes its place: in full screen, it costs a little of the time that MSAA cost.
@@ -198,19 +211,22 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
   observer.observe(container);
   fit();
 
+  const change = (next: Resolution) => {
+    if (next.factor !== resolution.factor) {
+      renderer.setPixelRatio(fullPixelRatio * next.factor);
+      composer.setPixelRatio(fullPixelRatio * next.factor);
+      fit();
+    }
+    resolution = next;
+  };
+
   /** The time of the last picture, in milliseconds. `null` before the first picture. */
   let lastRender: number | null = null;
   /** Measures the time from the last picture. After many slow or fast frames, it changes the pixels. */
   const measure = () => {
     const now = performance.now();
     if (lastRender !== null) {
-      const next = nextResolution(resolution, now - lastRender);
-      if (next.factor !== resolution.factor) {
-        renderer.setPixelRatio(fullPixelRatio * next.factor);
-        composer.setPixelRatio(fullPixelRatio * next.factor);
-        fit();
-      }
-      resolution = next;
+      change(nextResolution(resolution, now - lastRender));
     }
     lastRender = now;
   };
@@ -243,9 +259,17 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
       });
       for (const texture of textures) renderer.initTexture(texture);
     },
+    setPicture({ pixels: fixed, glow }) {
+      bloom.enabled = glow;
+      // The same choice keeps its resolution: the auto resolution keeps what it counted.
+      const same =
+        fixed === null ? !resolution.fixed : resolution.fixed && resolution.factor === fixed;
+      if (!same) change(fixed === null ? createResolution() : fixedResolution(fixed));
+    },
+    pixelFactor: () => resolution.factor,
     dispose() {
       observer.disconnect();
-      bloom?.dispose();
+      bloom.dispose();
       smoothing?.dispose();
       composer.dispose();
       target.dispose();

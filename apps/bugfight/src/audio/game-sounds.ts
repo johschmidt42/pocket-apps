@@ -458,6 +458,7 @@ const MUSIC_OF: Record<Screen, "musicMenu" | "map" | "fight" | "piece" | null> =
   settings: "musicMenu",
   figures: "musicMenu",
   catalog: "musicMenu",
+  graphics: "musicMenu",
   music: "piece",
   // No music in the sound lab: it would play under the sounds that the player compares.
   sounds: null,

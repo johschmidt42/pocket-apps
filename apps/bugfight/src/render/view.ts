@@ -59,7 +59,7 @@ import { createSeedsView } from "./seeds-view.ts";
 import { createShowcaseView } from "./showcase-view.ts";
 import { createSpecialBurstsView } from "./special-bursts-view.ts";
 import { createSpecialsView } from "./specials-view.ts";
-import { createStage, type PictureOptions } from "./stage.ts";
+import { createStage, type PictureOptions, type Stage } from "./stage.ts";
 import { createCentipedeMarksView } from "./centipede-marks-view.ts";
 import { createCaddisView } from "./caddis-view.ts";
 import { createDeathwatchView } from "./deathwatch-view.ts";
@@ -162,6 +162,10 @@ export type View = {
    * (the address option `?hide_ui=true`).
    */
   hideFigures: () => void;
+  /** The settings of the graphics while the game runs: see `Stage.setPicture`. */
+  setPicture: Stage["setPicture"];
+  /** The factor of the pixels that the picture draws now (`Stage.pixelFactor`). */
+  pixelFactor: () => number;
   dispose: () => void;
 };
 
@@ -1721,6 +1725,8 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       }
     },
     draw: stage.render,
+    setPicture: stage.setPicture,
+    pixelFactor: stage.pixelFactor,
     reset() {
       for (const name of UPDATE_ORDER) layers[name].reset?.();
     },

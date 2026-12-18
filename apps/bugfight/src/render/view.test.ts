@@ -133,6 +133,7 @@ vi.mock("three/addons/postprocessing/RenderPass.js", () => ({
 vi.mock("three/addons/postprocessing/UnrealBloomPass.js", () => ({
   UnrealBloomPass: class {
     readonly bloom = true;
+    enabled = true;
     dispose = vi.fn();
   },
 }));
@@ -1364,18 +1365,43 @@ describe("the picture of the game", () => {
     expect(renderer.dispose).toHaveBeenCalledOnce();
   });
 
-  it("has the glow effect, and none with ?bloom=0", () => {
-    const glows = (picture?: { bloom: boolean }) => {
+  it("has the glow effect, none with ?bloom=0, and changes the glow and the pixels with the settings", () => {
+    const create = (picture?: { bloom: boolean }) => {
       const container = document.createElement("div");
       document.body.append(container);
       const view = webglViewFactory.create(container, "garden", picture);
       const composer = gpu.composers.at(-1)!;
       const passes: unknown[] = composer.addPass.mock.calls.map(([pass]: unknown[]) => pass);
-      view.dispose();
-      return passes.some((pass) => typeof pass === "object" && pass !== null && "bloom" in pass);
+      const bloom = passes.find(
+        (pass): pass is { enabled: boolean } =>
+          typeof pass === "object" && pass !== null && "bloom" in pass,
+      )!;
+      return { view, bloom };
     };
-    expect(glows()).toBe(true);
-    expect(glows({ bloom: false })).toBe(false);
+    const off = create({ bloom: false });
+    expect(off.bloom.enabled).toBe(false);
+    off.view.dispose();
+
+    const { view, bloom } = create();
+    const renderer = gpu.renderers.at(-1)!;
+    expect(bloom.enabled).toBe(true);
+    expect(view.pixelFactor()).toBe(1);
+    // The setting "Half": half the pixels in each direction (jsdom has a pixel ratio of 1), and no glow.
+    view.setPicture({ pixels: 0.5, glow: false });
+    expect(bloom.enabled).toBe(false);
+    expect(view.pixelFactor()).toBe(0.5);
+    expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(0.5);
+    // The same choice again changes nothing.
+    renderer.setPixelRatio.mockClear();
+    view.setPicture({ pixels: 0.5, glow: false });
+    expect(renderer.setPixelRatio).not.toHaveBeenCalled();
+    // "Auto" again: the full pixels, and the glow.
+    view.setPicture({ pixels: null, glow: true });
+    expect(view.pixelFactor()).toBe(1);
+    expect(bloom.enabled).toBe(true);
+    view.setPicture({ pixels: null, glow: true });
+    expect(view.pixelFactor()).toBe(1);
+    view.dispose();
   });
 
   it("draws with fewer pixels when many frames one after the other are slow", () => {

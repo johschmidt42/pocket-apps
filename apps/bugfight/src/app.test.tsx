@@ -24,6 +24,8 @@ function fakeFactory(supported = true) {
       setSevenColor: vi.fn<View["setSevenColor"]>(),
       setSevenLook: vi.fn<View["setSevenLook"]>(),
       hideFigures: vi.fn<View["hideFigures"]>(),
+      setPicture: vi.fn<View["setPicture"]>(),
+      pixelFactor: () => 1,
       dispose: vi.fn<View["dispose"]>(),
     } satisfies View;
   }
@@ -356,13 +358,38 @@ describe("bugfight", () => {
     expect(within(flow).getByRole("radio", { name: "One flight" })).toBeChecked();
   });
 
-  it("sets the limit of the frame rate in the settings: 60 first, then the maximum", async () => {
+  it("sets the limit of the frame rate on the page of the graphics: 60 first, then the maximum", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(screen.getByRole("button", { name: "Graphics" }));
     const limit = screen.getByRole("radiogroup", { name: "Frame rate" });
     expect(within(limit).getByRole("radio", { name: "60" })).toBeChecked();
     await user.click(within(limit).getByRole("radio", { name: "Maximum" }));
     expect(within(limit).getByRole("radio", { name: "Maximum" })).toBeChecked();
+  });
+
+  it("sets the resolution, the glow and the counter of the frames on the page of the graphics, and goes back", async () => {
+    const { user, views } = setup();
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(screen.getByRole("button", { name: "Graphics" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Graphics" })).toBeVisible();
+    const resolution = screen.getByRole("radiogroup", { name: "Resolution" });
+    expect(within(resolution).getByRole("radio", { name: "Auto" })).toBeChecked();
+    expect(screen.queryByLabelText(/Frames per second/)).not.toBeInTheDocument();
+    // Always sharp, no glow, and the counter at the top right.
+    await user.click(within(resolution).getByRole("radio", { name: "Full" }));
+    const glow = screen.getByRole("radiogroup", { name: "Glow" });
+    await user.click(within(glow).getByRole("radio", { name: "Off" }));
+    const fps = screen.getByRole("radiogroup", { name: "Show FPS" });
+    await user.click(within(fps).getByRole("radio", { name: "On" }));
+    expect(views.at(-1)!.setPicture).toHaveBeenLastCalledWith({ pixels: 1, glow: false });
+    expect(await screen.findByLabelText(/Frames per second/)).toBeInTheDocument();
+    // Half the pixels.
+    await user.click(within(resolution).getByRole("radio", { name: "Half" }));
+    expect(views.at(-1)!.setPicture).toHaveBeenLastCalledWith({ pixels: 0.5, glow: false });
+    // Esc goes back to the settings.
+    await user.keyboard("{Escape}");
+    expect(await screen.findByRole("heading", { level: 2, name: "Settings" })).toBeVisible();
   });
 
   it("sets the look of Seven in the settings: new first, then classic", async () => {

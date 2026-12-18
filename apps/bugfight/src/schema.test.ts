@@ -5,7 +5,7 @@ import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
   it("is at schema version 16: the setup of the free play keeps its talismans", () => {
-    expect(currentVersion(schema)).toBe(17);
+    expect(currentVersion(schema)).toBe(18);
   });
 
   it("starts with the default setup and no records", () => {

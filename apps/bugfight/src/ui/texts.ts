@@ -1,4 +1,5 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
+import type { ResolutionChoice } from "../content/graphics.ts";
 import type { SevenLook } from "../content/seven-looks.ts";
 import type { Language } from "@pocket-apps/core/language";
 import type { ForkId, ForkOnTop, ForkWay } from "../content/forks.ts";
@@ -276,6 +277,17 @@ const ENGLISH = {
   /** The settings: the limit of the frame rate. */
   frameLimit: "Frame rate",
   frameLimitNames: { "60": "60", screen: "Maximum" } satisfies Record<FrameLimit, string>,
+  graphics: "Graphics",
+  graphicsInfo: "The frame rate, the sharpness and the glow of the picture.",
+  resolution: "Resolution",
+  resolutionNames: { auto: "Auto", full: "Full", half: "Half" } satisfies Record<
+    ResolutionChoice,
+    string
+  >,
+  resolutionInfo:
+    "Auto draws fewer pixels when the game gets slow. Full is always sharp. Half gives a slow device more frames.",
+  glow: "Glow",
+  showFps: "Show FPS",
   sevenLook: "Seven's look",
   sevenLookNames: { new: "New", classic: "Classic" } satisfies Record<SevenLook, string>,
   campaignFlow: "Campaign",
@@ -3359,6 +3371,14 @@ const GERMAN: Texts = {
   volumeEffects: "Klänge",
   frameLimit: "Bildrate",
   frameLimitNames: { "60": "60", screen: "Maximal" },
+  graphics: "Grafik",
+  graphicsInfo: "Die Bildrate, die Schärfe und das Leuchten des Bildes.",
+  resolution: "Auflösung",
+  resolutionNames: { auto: "Auto", full: "Voll", half: "Halb" },
+  resolutionInfo:
+    "Auto zeichnet weniger Pixel, wenn das Spiel langsam wird. Voll ist immer scharf. Halb gibt einem langsamen Gerät mehr Bilder.",
+  glow: "Leuchten",
+  showFps: "FPS zeigen",
   sevenLook: "Aussehen von Seven",
   sevenLookNames: { new: "Neu", classic: "Klassisch" },
   campaignFlow: "Kampagne",

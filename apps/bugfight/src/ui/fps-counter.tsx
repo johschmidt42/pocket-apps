@@ -11,15 +11,19 @@ function colorOf(fps: number): string {
  * The pictures per second (`?fps`), at the top right of the field. During the game, the corner is free. In the menus, the
  * counter stands under the button of the full screen. The game measures the number four times a second. After it: the
  * mean time of the JavaScript for one picture (`Stats.pictureMilliseconds`), to find out on a device whether the CPU or
- * the GPU is the limit.
+ * the GPU is the limit, and the part of the pixels that the picture draws (`Stats.pixelFactor`): under 100 %, the auto
+ * resolution made the picture less sharp.
  */
 export function FpsCounter({
   fps,
   milliseconds,
+  pixelFactor,
   playing,
 }: {
   fps: number;
   milliseconds: number;
+  /** The factor of the pixels that the picture draws: 1 is the full resolution. */
+  pixelFactor: number;
   playing: boolean;
 }) {
   const texts = useTexts();
@@ -31,7 +35,8 @@ export function FpsCounter({
         playing ? "top-[1.5%]" : "top-[8.5%]",
       )}
     >
-      <span className={colorOf(fps)}>{fps}</span> FPS · {milliseconds.toFixed(1)} ms JS
+      <span className={colorOf(fps)}>{fps}</span> FPS · {milliseconds.toFixed(1)} ms JS ·{" "}
+      {Math.round(pixelFactor * 100)} %
     </p>
   );
 }
