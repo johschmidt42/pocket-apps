@@ -74,3 +74,13 @@ export function isInstalledApp(): boolean {
     window.matchMedia("(display-mode: standalone)").matches
   );
 }
+
+/**
+ * True if the window shows only the app: an installed app with `"installedHeader": false` in its package.json (a game).
+ * It has no header and no storage line, and it is always dark. The app then offers the update (`useNewVersion()`) and
+ * the change of the storage itself. A script of the build sets the mark at the start of the page
+ * (`packages/vite-config/pwa.js`): it stays the same in the full screen, where the browser gives another display mode.
+ */
+export function showsAppOnly(): boolean {
+  return document.documentElement.dataset.window === "app-only";
+}

@@ -126,18 +126,19 @@ ESLint checks TypeScript, JavaScript, JSON, Markdown, CSS and HTML files.
 
 Each app declares its info in its `package.json`:
 
-| Field                | Example                  | Meaning                                                                |
-| -------------------- | ------------------------ | ---------------------------------------------------------------------- |
-| `name`               | `"app-ideen"`            | Package name and app file name.                                        |
-| `version`            | `"1.0.0"`                | App version `1.0`. The third part is always `0`.                       |
-| `description`        | `"Eine einfache Liste."` | German short text for the launcher card. At most 90 characters.        |
-| `pocketApp.title`    | `"App-Ideen"`            | German display name.                                                   |
-| `pocketApp.emoji`    | `"💡"`                   | One emoji: the icon on the launcher card and of the installed app.     |
-| `pocketApp.stateful` | `true`                   | `true` if the app has a data file.                                     |
-| `pocketApp.network`  | `false`                  | `true` if the app needs the internet, for example for an external API. |
-| `pocketApp.connect`  | `["https://api.x.org"]`  | Optional. The origins of the external APIs. See "Internet access".     |
-| `pocketApp.ai`       | `true`                   | Optional. `true` if the app has AI features. See "AI features".        |
-| `pocketApp.backLink` | `false`                  | Optional. `false` turns the back link off for this app.                |
+| Field                       | Example                  | Meaning                                                                               |
+| --------------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| `name`                      | `"app-ideen"`            | Package name and app file name.                                                       |
+| `version`                   | `"1.0.0"`                | App version `1.0`. The third part is always `0`.                                      |
+| `description`               | `"Eine einfache Liste."` | German short text for the launcher card. At most 90 characters.                       |
+| `pocketApp.title`           | `"App-Ideen"`            | German display name.                                                                  |
+| `pocketApp.emoji`           | `"💡"`                   | One emoji: the icon on the launcher card and of the installed app.                    |
+| `pocketApp.stateful`        | `true`                   | `true` if the app has a data file.                                                    |
+| `pocketApp.network`         | `false`                  | `true` if the app needs the internet, for example for an external API.                |
+| `pocketApp.connect`         | `["https://api.x.org"]`  | Optional. The origins of the external APIs. See "Internet access".                    |
+| `pocketApp.ai`              | `true`                   | Optional. `true` if the app has AI features. See "AI features".                       |
+| `pocketApp.backLink`        | `false`                  | Optional. `false` turns the back link off for this app.                               |
+| `pocketApp.installedHeader` | `false`                  | Optional. `false`: the installed app shows no header and no storage line. For a game. |
 
 - The build validates `package.json` and `pocket-apps.config.json` with zod. A wrong or missing field stops the build with a message.
 - Keep `description` short: one or two sentences, at most 90 characters. Say what the app does, not every detail: the launcher shows the text on the card, and a long text makes the card tall. The build stops if the text is longer.
@@ -150,6 +151,7 @@ Each app declares its info in its `package.json`:
 - A stateful app gets the header from `DataFileProvider`. Pass `{ app: __POCKET_APP__ }` to `createDataFileStore()`.
 - `main.tsx` contains only `mountApp(App)` from `@pocket-apps/core/app-shell`. `mountApp` loads the styles, applies the saved theme, looks for a new version and renders the app.
 - Light mode is the default. The theme switch must work in every app.
+- A game can set `"installedHeader": false`. Then the installed app shows only the game, and it is always dark. `showsAppOnly()` from `@pocket-apps/core/app-shell` is true there. The app must then offer itself what the header had: the update (`useNewVersion()`, `reloadPage()`), the change of the storage (`chooseFolder()`), the version and, in an app with AI, the AI settings. A problem with the data file still shows above the app. In the browser, nothing changes. See `apps/bugfight/src/ui/title-screen.tsx`.
 
 ### Back link
 

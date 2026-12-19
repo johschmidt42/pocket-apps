@@ -3,6 +3,18 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-19: An installed game shows only the game (core, vite-config, bugfight)
+
+- **Context:** The user installed `bugfight` on the iPad. The header and the storage line stood above the game. The user found them annoying in a game, and wanted a button that closes the game.
+- **Decision:** An app can set `"installedHeader": false` in `pocketApp`. Its installed window then shows no header and no storage line, and it is always dark. In the browser, nothing changes: the header has the way back to the launcher there. Only `bugfight` uses it.
+- **Decision:** The app offers the rest itself. In `bugfight`, the title has "Exit" and a button for a new version, and the settings have the version and the storage (they had the storage before). An update never shows during a fight.
+- **Decision:** A failed save, a conflict, an expired login and a broken file still show above the game: else the user loses progress without a message. The message about a failed save stays until a save works. Before, it came and went with each new try, in all apps.
+- **Decision:** The build writes a small script at the start of `<head>`. It marks the window (`data-window="app-only"`) and makes it dark before the large app file is loaded. The mark stays the same in the full screen: there, the browser gives the display mode `fullscreen`, not `standalone`. The script comes after the meta tag of the version, because the search for an update reads the file only up to the first script.
+- **Limit:** iPadOS shows the bar with the clock also in an installed app. Only the full screen of the browser hides it, and it needs a click.
+- **Limit:** An iPad probably reads the color of this bar only when the user installs the app. After a change, install the app again.
+- **Limit:** A page can close its window only if the system allows it. If the game is still there a moment after a click on "Exit", a hint shows how to close it.
+- **Rejected:** No header in all installed apps: the other apps need the theme switch, the AI settings and the state of the save. The display mode `fullscreen` in the manifest: iPadOS does not support it.
+
 ## 2026-12-16: The AI settings in the header of each AI app
 
 - **Context:** Only the launcher had a button to change the API key or the model after the setup. An installed app has no back link, so the user could not get to the launcher. The error "Der API-Key ist ungültig" told the user to go to "KI einrichten", but the app had no such button.

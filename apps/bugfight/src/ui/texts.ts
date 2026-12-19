@@ -38,6 +38,12 @@ const ENGLISH = {
   // The title and the menus.
   start: "Start",
   settings: "Settings",
+  /** The title of the installed game: it closes the game. The hint shows when the system does not allow that. */
+  exit: "Exit",
+  exitHint:
+    "The game cannot close itself here. Close it like any other app. On an iPad, swipe up from the bottom edge.",
+  update: (version: string) => `Update to ${version}`,
+  updating: "Loading …",
   /** The heading of the setup of the next game, after "Start". */
   setupTitle: "Choose your fight",
   /** The button of the setup that starts the game. */
@@ -3201,6 +3207,11 @@ export type Texts = typeof ENGLISH;
 const GERMAN: Texts = {
   start: "Start",
   settings: "Einstellungen",
+  exit: "Beenden",
+  exitHint:
+    "Das Spiel kann sich hier nicht selbst schließen. Schließ es wie jede andere App. Auf einem iPad: Wisch vom unteren Rand nach oben.",
+  update: (version: string) => `Update auf ${version}`,
+  updating: "Lädt …",
   setupTitle: "Wähle deinen Kampf",
   fight: "Los!",
   location: "Ort",

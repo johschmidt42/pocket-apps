@@ -6,6 +6,7 @@ import { AppHeader } from "./app-header.tsx";
 import { applyTheme, readSavedTheme } from "./theme.ts";
 
 afterEach(() => {
+  delete document.documentElement.dataset.window;
   localStorage.clear();
   applyTheme("light");
 });
@@ -31,6 +32,20 @@ describe("AppHeader", () => {
       .getAllByRole("button")
       .map((button) => button.getAttribute("aria-label") ?? button.textContent);
     expect(buttons.slice(-2)).toEqual(["KI einrichten", "Dunkles Design"]);
+  });
+
+  it("shows only the heading for screen readers in a window with only the app", () => {
+    document.documentElement.dataset.window = "app-only";
+    render(
+      <AppHeader app={testAppInfo({ title: "Bugfight" })}>
+        <button type="button">KI einrichten</button>
+      </AppHeader>,
+    );
+
+    expect(screen.getByRole("heading", { level: 1, name: "Bugfight" })).toBeInTheDocument();
+    expect(screen.getByRole("banner")).toHaveClass("sr-only");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("links back to the launcher", () => {

@@ -1,11 +1,15 @@
+import { showsAppOnly } from "@pocket-apps/core/app-shell";
 import { ActionButton } from "./action-button.tsx";
+import { ExitButton } from "./exit-button.tsx";
+import { GameUpdateButton } from "./game-update-button.tsx";
 import { useTexts } from "./texts.ts";
 
 /**
  * The first screen: a painted picture of Seven on a broken flower pot covers the field (`title/title.webp`). The
  * buttons "Campaign", "Free Play" and "Settings" stand in a column at the right, in the light of the sun: Seven stands
  * in the middle (from 53 to 65 % of the width), and the dew drop at the left stays free too. "Campaign" leads to the
- * map of the campaign, "Free Play" to the setup of the next game.
+ * map of the campaign, "Free Play" to the setup of the next game. The installed game has no header: there, "Exit" closes
+ * it, and a button loads a new version.
  *
  * The screen shows no logo for now (the user, 2026-12-17): the name of the game is only a heading for screen readers.
  * The logo in the colors of Seven is still in `title-logo.tsx`.
@@ -29,6 +33,12 @@ export function TitleScreen({
         </ActionButton>
         <ActionButton onClick={onFreePlay}>{texts.freePlay}</ActionButton>
         <ActionButton onClick={onSettings}>{texts.settings}</ActionButton>
+        {showsAppOnly() && (
+          <>
+            <ExitButton />
+            <GameUpdateButton />
+          </>
+        )}
       </div>
     </section>
   );

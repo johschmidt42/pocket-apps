@@ -53,6 +53,34 @@ test.describe("bugfight", () => {
   // Each test draws a game with WebGL in software. Two games at the same time are too much for a CI computer.
   test.describe.configure({ mode: "serial" });
 
+  test("shows only the game as an installed app, and closes it", async ({ page, context }) => {
+    await context.addInitScript(() => {
+      // Acts like the window of an installed app.
+      const real = window.matchMedia.bind(window);
+      window.matchMedia = (query) =>
+        real(query === "(display-mode: standalone)" ? "(min-width: 1px)" : query);
+    });
+    // Chrome closes the window of an installed app, and a window that a page opened, but not a tab with a history.
+    await page.goto(releaseUrl("index.html"));
+    const opened = context.waitForEvent("page");
+    await page.evaluate((url) => {
+      window.open(url);
+    }, releaseUrl("bugfight.html"));
+    const game = await opened;
+    const exit = game.getByRole("button", { name: "Exit" });
+    await expect(exit).toBeVisible({ timeout: 30_000 });
+    await expect(game.getByRole("button", { name: "Dunkles Design" })).toHaveCount(0);
+    // The first tag with this name counts.
+    const color = game.locator('meta[name="theme-color"]').first();
+    await expect(color).toHaveAttribute("content", "#0c0a09");
+    // The game starts at the top edge of the window.
+    expect((await game.getByRole("main").boundingBox())?.y).toBe(0);
+
+    const closed = game.waitForEvent("close");
+    await exit.click();
+    await closed;
+  });
+
   test("saves the setup in the data folder from the settings, and shows it again after a reload", async ({
     page,
     pageErrors,

@@ -58,6 +58,10 @@ function makeStore(options: Partial<DataFileStoreOptions> = {}) {
 
 const { setup, Counter } = makeStore();
 
+afterEach(() => {
+  delete document.documentElement.dataset.window;
+});
+
 function dataFile(schemaVersion: number, data: unknown): string {
   return serializeEnvelope({ app: "demo", schemaVersion, appVersion: "1.0", data });
 }
@@ -482,6 +486,44 @@ describe("save", () => {
     expect(await screen.findByText("Gespeichert")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(fileData(folder)).toEqual({ count: 1 });
+  });
+
+  it("shows the line only on a problem in a window with only the app", async () => {
+    document.documentElement.dataset.window = "app-only";
+    const { folder, host } = readyHost();
+    const user = setup(host);
+
+    const button = await screen.findByRole("button", { name: "Zähler 0" });
+    expect(screen.getByRole("status")).toHaveTextContent("Gespeichert");
+    expect(screen.getByRole("status")).toHaveClass("sr-only");
+    expect(screen.queryByRole("button", { name: "Speicherort wechseln" })).not.toBeInTheDocument();
+
+    folder.writeError = new Error("disk full");
+    await user.click(button);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("disk full");
+
+    // The message stays while the app tries again.
+    let finish: (() => void) | undefined;
+    const { write } = folder;
+    folder.writeError = null;
+    folder.write = async (...file) => {
+      await new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      return write(...file);
+    };
+    await user.click(screen.getByRole("button", { name: "Jetzt erneut versuchen" }));
+    expect(await screen.findByText("Speichert …")).toBeInTheDocument();
+    expect(alert).toBeInTheDocument();
+    await waitFor(() => {
+      expect(finish).toBeDefined();
+    });
+    finish?.();
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toHaveClass("sr-only");
+    });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("asks for access again on retry when the browser lost it", async () => {

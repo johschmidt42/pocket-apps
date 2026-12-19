@@ -1,3 +1,4 @@
+import { showsAppOnly } from "@pocket-apps/core/app-shell";
 import type { Language } from "@pocket-apps/core/language";
 import type { Records } from "../schema.ts";
 import { Button } from "@pocket-apps/ui/components/button";
@@ -231,6 +232,12 @@ export function SettingsScreen({
         </div>
         <ResetCampaign started={campaignStarted} onReset={onResetCampaign} />
       </div>
+      {/* The installed game has no header with the version. */}
+      {showsAppOnly() && (
+        <p className="text-right text-[1cqw] text-[#e6d2ad]">
+          {__POCKET_APP__.title} {__POCKET_APP__.version}
+        </p>
+      )}
     </MenuScreen>
   );
 }
