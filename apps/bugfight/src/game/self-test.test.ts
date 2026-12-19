@@ -42,7 +42,7 @@ describe("the self-test", () => {
     expect(line?.late).toBe(50);
     expect(line).toMatchObject({ name: "normal", longest: 32, mostWork: 6, draw: DRAW });
     expect(line?.work).toBeCloseTo(5, 1);
-    expect(test.info()).toMatchObject({ step: { name: "noDisplays" }, number: 2 });
+    expect(test.info()).toMatchObject({ step: { name: "figuresApart" }, number: 2 });
   });
 
   it("is done after its last step, and has a line for each one", () => {

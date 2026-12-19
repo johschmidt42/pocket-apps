@@ -171,7 +171,7 @@ export function Overlay({
   const choice = shop === null ? null : openChoiceIn(shop, info.progress);
   const fork = shop === null ? null : openForkIn(shop, info.progress);
   // The self-test shows its table in place of the screens. While it plays, the displays of the game are a part of the test.
-  if (info.selfTest !== null && info.selfTest.step?.displays !== true)
+  if (info.selfTest !== null && info.selfTest.step === null)
     return (
       <SelfTestPanel test={info.selfTest} saved={benchmarkSave} onClose={game.closeSelfTest} />
     );

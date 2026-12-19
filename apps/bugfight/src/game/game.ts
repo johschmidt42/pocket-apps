@@ -1457,6 +1457,7 @@ export function createGame(
     state.player.immortal = true;
     for (let tick = 0; tick < SKIPPED_SECONDS * TICKS_PER_SECOND; tick++) step(state, bot(state));
     view.setHidden(next.hide);
+    view.setFigureTest(next.figures);
     view.setPicture({ pixels: next.pixels, glow: next.glow });
     screen = "playing";
     publish();
@@ -1481,6 +1482,7 @@ export function createGame(
       ({ mode, round, games, primary, special, firePower, freeTalismans, scene, screen } = before);
       state.player.immortal = immortal;
       view.setHidden(options.hide ?? []);
+      view.setFigureTest(null);
       applyPicture();
       // The title hides the scene, but the other menus show it.
       if (mode === "campaign") showLevel();
@@ -1609,8 +1611,7 @@ export function createGame(
       }
       seconds = frame.seconds;
       alpha = frame.alpha;
-      // The self-test also plays without the displays: then nothing tells the user interface about a new value.
-      if (testedStep?.displays !== false) publishHud();
+      publishHud();
       if (victoryIn !== null) {
         victoryIn -= real;
         if (victoryIn <= 0) {
@@ -1672,8 +1673,7 @@ export function createGame(
     } else if (screen !== "paused") {
       seconds = Math.min(real, LONGEST_FRAME_SECONDS);
     }
-    const sounds = testedStep?.sounds === false ? undefined : onFrame;
-    sounds?.({
+    onFrame?.({
       events,
       state,
       screen,

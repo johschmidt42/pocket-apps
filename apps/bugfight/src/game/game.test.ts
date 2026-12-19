@@ -111,6 +111,7 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress, saved?: S
     setPicture: vi.fn<View["setPicture"]>(),
     pixelFactor: () => 0.75,
     setHidden: vi.fn<View["setHidden"]>(),
+    setFigureTest: vi.fn<View["setFigureTest"]>(),
     timePictures: vi.fn<View["timePictures"]>(() => ({ done: 12, sent: 3 })),
     dispose: vi.fn<() => void>(),
   } satisfies View;
@@ -224,6 +225,8 @@ describe("the self-test (?selftest)", () => {
     expect(view.setHidden).toHaveBeenCalledWith(["enemies", "player"]);
     expect(view.setHidden).toHaveBeenCalledWith(["all"]);
     expect(view.setHidden).toHaveBeenLastCalledWith([]);
+    expect(view.setFigureTest).toHaveBeenCalledWith("apart");
+    expect(view.setFigureTest).toHaveBeenLastCalledWith(null);
     expect(view.setPicture).toHaveBeenLastCalledWith({ pixels: 0.5, glow: false });
     const test = game.info().selfTest;
     expect(test?.step).toBeNull();

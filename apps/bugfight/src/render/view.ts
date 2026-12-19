@@ -36,7 +36,7 @@ import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
 import { createShopView } from "./shop-view.ts";
 import { createInstanceUploads } from "./instance-uploads.ts";
-import { createFigureBatch } from "./figure-batch.ts";
+import { createFigureBatch, type FigureBatch } from "./figure-batch.ts";
 import { arrivalLeft } from "../sim/arrival.ts";
 import { departPace } from "./shop-tree.ts";
 import { secondsSinceLeft } from "../sim/lesson.ts";
@@ -169,6 +169,8 @@ export type View = {
   pixelFactor: () => number;
   /** Leaves out these parts of the picture from now on, as the address option `?hide=` does, and shows all others. */
   setHidden: (names: readonly string[]) => void;
+  /** Draws the figures in another way, for the self-test. */
+  setFigureTest: FigureBatch["setTest"];
   /** The time of a picture (`Stage.timePictures`). 0 when the whole picture is hidden. */
   timePictures: Stage["timePictures"];
   dispose: () => void;
@@ -1724,6 +1726,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const batch = createFigureBatch(
     [enemies.object, playerHolder],
     () => stage.canvas.width / FIELD.width,
+    stage.multiDraw,
   );
   stage.scene.add(batch.object);
   stage.beforeDraw(() => {
@@ -1754,6 +1757,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       still = names.includes("shake");
       blank = names.includes("all");
     },
+    setFigureTest: batch.setTest,
     timePictures: (pictures, before) =>
       blank ? { done: 0, sent: 0 } : stage.timePictures(pictures, before),
     setPicture: stage.setPicture,

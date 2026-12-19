@@ -1,3 +1,5 @@
+import type { FigureTest } from "../render/figure-batch.ts";
+
 /**
  * The self-test of the picture (`?selftest`): which part of a picture costs the time on this device? The bot plays the
  * same seconds of the same fight again and again, each time with another part of the work left out. At the end, the game
@@ -11,33 +13,29 @@ type StepSettings = {
   glow: boolean;
   /** The part of the pixels in each direction. */
   pixels: number;
-  /** False: no displays on top of the picture, and no work of React. */
-  displays: boolean;
-  sounds: boolean;
+  /** Another way to draw the figures. */
+  figures: FigureTest | null;
 };
 
 const FULL: Omit<StepSettings, "name"> = {
   hide: [],
   glow: true,
   pixels: 1,
-  displays: true,
-  sounds: true,
+  figures: null,
 };
-
-const FIGURES = ["enemies", "player"];
 
 /** The steps in their order. The last one is the first one again: it shows if the device got slower (heat). */
 const STEPS = [
   { name: "normal", ...FULL },
-  { name: "noDisplays", ...FULL, displays: false },
-  { name: "noSounds", ...FULL, sounds: false },
-  { name: "noGlow", ...FULL, glow: false },
-  { name: "noFigures", ...FULL, hide: FIGURES },
+  { name: "figuresApart", ...FULL, figures: "apart" },
+  { name: "figuresCoarse", ...FULL, figures: "coarse" },
+  { name: "figuresPlain", ...FULL, figures: "plain" },
+  { name: "noOutlines", ...FULL, figures: "noOutlines" },
+  { name: "noFigures", ...FULL, hide: ["enemies", "player"] },
   { name: "noGround", ...FULL, hide: ["background"] },
-  { name: "noShots", ...FULL, hide: ["seeds", "shots", "particles", "effects"] },
+  { name: "noGlow", ...FULL, glow: false },
   { name: "pixels75", ...FULL, pixels: 0.75 },
   { name: "pixels50", ...FULL, pixels: 0.5 },
-  { name: "pixels50NoFigures", ...FULL, pixels: 0.5, hide: FIGURES },
   { name: "noPicture", ...FULL, hide: ["all"] },
   { name: "normalAgain", ...FULL },
 ] as const satisfies readonly StepSettings[];

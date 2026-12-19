@@ -86,6 +86,8 @@ export type Stage = {
   setPicture: (picture: { pixels: number | null; glow: boolean }) => void;
   /** The factor of the pixels that the picture draws now: 1 is the full resolution. */
   pixelFactor: () => number;
+  /** True if the browser can make many draws with one call (`WEBGL_multi_draw`). */
+  multiDraw: boolean;
   /**
    * Draws some pictures one after the other and waits until the graphics chip is done: the time of one picture in
    * milliseconds (the self-test, `game/self-test.ts`). `before` runs before each picture. Nothing else can tell this in
@@ -373,6 +375,7 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
       if (!same) change(fixed === null ? createResolution() : fixedResolution(fixed));
     },
     pixelFactor: () => resolution.factor,
+    multiDraw: renderer.extensions.has("WEBGL_multi_draw"),
     dispose() {
       observer.disconnect();
       glow.dispose();

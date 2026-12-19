@@ -12,6 +12,7 @@ import {
 } from "three";
 import { outlineMaterial } from "./outline.ts";
 import { detailOf } from "./part-detail.ts";
+import { drawTogether, ShapeBatch } from "./shape-batch.ts";
 import { isSoftToon, toonMaterial, toonShine } from "./toon.ts";
 
 /**
@@ -20,7 +21,7 @@ import { isSoftToon, toonMaterial, toonShine } from "./toon.ts";
  * Each part of a figure is a mesh of its own (`figure-view.ts`), and its outline is a second mesh. A level with many
  * enemies had about 1,560 draw calls for the figures alone (measured 2026-12-17), and each draw call costs time on the
  * CPU, most of all on the iPad. A batch (`BatchedMesh` of three.js) draws many shapes with one material in one call:
- * each shape has its own matrix and its own color.
+ * each shape has its own matrix and its own color. All copies of a shape are one draw (`shape-batch.ts`).
  *
  * The figures stay as they are: their meshes stay in the scene and keep their places, their materials and their
  * names. `sync` copies them into the batches before each picture, and the camera does not draw them itself (their
@@ -34,8 +35,19 @@ export type FigureBatch = {
   object: Group;
   /** Copies the parts into the batches. Call it after three.js updated the matrices, before it draws. */
   sync: () => void;
+  /** Draws the figures in another way, for the self-test (`game/self-test.ts`). Null: the normal way. */
+  setTest: (test: FigureTest | null) => void;
   dispose: () => void;
 };
+
+/**
+ * What the self-test asks about the figures: is it the number of the draws (`apart`: one draw for each part), the
+ * triangles (`coarse`: the fewest segments), the color of each pixel (`plain`: no light), or the outlines?
+ */
+export type FigureTest = "apart" | "coarse" | "plain" | "noOutlines";
+
+/** The coarse parts: as if the figures were so small on the screen. */
+const COARSE = 0.01;
 
 /** The layer mask of a mesh that the camera draws: layer 0, as three.js gives each object. */
 const DRAWN = 1;
@@ -44,7 +56,10 @@ const DRAWN = 1;
 const FIRST = { instances: 256, vertices: 16_384 };
 
 type Batch = {
-  mesh: BatchedMesh;
+  mesh: ShapeBatch;
+  /** Its material, and the one without light for the self-test. */
+  material: Material;
+  plain: Material | null;
   /** The id of each geometry in the batch. */
   geometries: Map<BufferGeometry, number>;
   /** The names of the attributes: all geometries of a batch must have the same ones. */
@@ -117,11 +132,13 @@ function attributesOf(geometry: BufferGeometry): string {
 
 /**
  * `pixels` gives the device pixels of one unit of the scene on the screen. A small round part then gets a shape with
- * fewer segments (`detailOf`). Without it, each part keeps its shape.
+ * fewer segments (`detailOf`). Without it, each part keeps its shape. `together` is false for a browser without
+ * `WEBGL_multi_draw`: three.js then draws each part alone.
  */
 export function createFigureBatch(
   roots: readonly Object3D[],
   pixels: () => number = () => Number.POSITIVE_INFINITY,
+  together = true,
 ): FigureBatch {
   const object = new Group();
   object.name = "figure-batch";
@@ -131,9 +148,20 @@ export function createFigureBatch(
   let frame = 0;
   /** The pixels of one unit of the scene in this frame. */
   let unit = 1;
+  let test: FigureTest | null = null;
+
+  /** Gives a batch the material and the draws that the self-test wants now, or the normal ones. */
+  const applyTest = ({ mesh, material, plain }: Batch) => {
+    // The wings have an order from the back to the front: their copies cannot come together.
+    const joined = together && test !== "apart" && !mesh.sortObjects;
+    mesh.material = test === "plain" && plain !== null ? plain : material;
+    for (const one of [material, plain]) if (one !== null) drawTogether(one, joined);
+    mesh.visible = test !== "noOutlines" || material !== outlineMaterial();
+  };
 
   const create = (key: string, source: Material): Batch => {
     let material: Material = outlineMaterial();
+    let plain: Material | null = null;
     const wings = source instanceof MeshBasicMaterial && source.transparent;
     if (source instanceof MeshBasicMaterial) {
       // The color of each part is the color of its instance. A wing: its alpha is the opacity of the part.
@@ -151,9 +179,10 @@ export function createFigureBatch(
         batched: true,
       });
       toon.side = source.side;
+      plain = new MeshBasicMaterial({ side: source.side });
       material = toon;
     }
-    const mesh = new BatchedMesh(FIRST.instances, FIRST.vertices, FIRST.vertices * 2, material);
+    const mesh = new ShapeBatch(FIRST.instances, FIRST.vertices, FIRST.vertices * 2, material);
     mesh.name = `figure-batch ${key}`;
     // The parts move in each frame: the bounds of the whole batch would be old. Each shape is culled alone.
     mesh.frustumCulled = false;
@@ -162,12 +191,15 @@ export function createFigureBatch(
     object.add(mesh);
     const batch: Batch = {
       mesh,
+      material,
+      plain,
       geometries: new Map(),
       attributes: null,
       rejected: new Set(),
       vertices: { used: 0, room: FIRST.vertices },
       indices: { used: 0, room: FIRST.vertices * 2 },
     };
+    applyTest(batch);
     batches.set(key, batch);
     return batch;
   };
@@ -261,17 +293,22 @@ export function createFigureBatch(
     object,
     sync() {
       frame++;
-      unit = pixels();
+      unit = pixels() * (test === "coarse" ? COARSE : 1);
       for (const root of roots) root.traverseVisible(visit);
       // A part that is hidden now, or that left the figures.
       for (const [part, slot] of slots) if (slot.frame !== frame) drop(part, slot);
+      for (const { mesh, geometries } of batches.values()) mesh.makeRoom(geometries.size);
+    },
+    setTest(next) {
+      test = next;
+      for (const batch of batches.values()) applyTest(batch);
     },
     dispose() {
       for (const [part, slot] of slots) drop(part, slot);
       for (const batch of batches.values()) {
         batch.mesh.dispose();
-        if (batch.mesh.material instanceof Material && batch.mesh.material !== outlineMaterial())
-          batch.mesh.material.dispose();
+        if (batch.material !== outlineMaterial()) batch.material.dispose();
+        batch.plain?.dispose();
       }
     },
   };
