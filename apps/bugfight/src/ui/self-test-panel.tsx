@@ -1,8 +1,18 @@
 import type { SelfTestInfo } from "../game/self-test.ts";
+import { BackButton } from "./back-button.tsx";
+import type { BenchmarkSave } from "./use-benchmark-file.ts";
 import { useTexts } from "./texts.ts";
 
-/** The self-test (`?selftest`): a small line while it plays, then its table. The user sends a photo of the table. */
-export function SelfTestPanel({ test }: { test: SelfTestInfo }) {
+/** The self-test: a small line while it plays, then its table, and whether the table is in the data folder. */
+export function SelfTestPanel({
+  test,
+  saved,
+  onClose,
+}: {
+  test: SelfTestInfo;
+  saved: BenchmarkSave;
+  onClose: () => void;
+}) {
   const texts = useTexts().selfTest;
   if (test.step !== null) {
     return (
@@ -51,6 +61,10 @@ export function SelfTestPanel({ test }: { test: SelfTestInfo }) {
         </tbody>
       </table>
       <p className="text-[1.3cqw] text-[#e6d2ad]">{texts.info}</p>
+      <p role="status" className="text-[1.3cqw] font-bold">
+        {saved !== null && texts.saved[saved]}
+      </p>
+      <BackButton onBack={onClose} />
     </section>
   );
 }

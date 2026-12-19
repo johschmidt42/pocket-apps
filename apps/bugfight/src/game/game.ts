@@ -44,10 +44,11 @@ import {
 } from "../content/campaign.ts";
 import {
   createSelfTest,
+  type SelfTest,
   type SelfTestInfo,
   type SelfTestStep,
   SKIPPED_SECONDS,
-  TIMED_PICTURES,
+  steadyDrawTime,
 } from "./self-test.ts";
 import { sevenFigure } from "../models/seven-looks.ts";
 import {
@@ -336,7 +337,7 @@ export type GameInfo = {
    * the top right.
    */
   fps: boolean;
-  /** The self-test (`?selftest`): its running step and its lines. Null without it. */
+  /** The self-test: its running step and its lines. Null without it. */
   selfTest: SelfTestInfo | null;
   hitAreas: boolean;
   /** Debug: nothing can hurt Seven. */
@@ -458,6 +459,13 @@ export type Game = {
   /** The gallery: turns the figure by a move of the mouse, in pixels, or back to the front view. */
   turnFigure: (dx: number, dy: number) => void;
   frontView: () => void;
+  /**
+   * Starts the self-test (`self-test.ts`) from the settings of the picture. It plays its own fight: nothing of it goes
+   * into the save game, and after it, the game has its setup again.
+   */
+  startSelfTest: () => void;
+  /** Closes the table of the self-test. While the test still plays, it stops it. */
+  closeSelfTest: () => void;
   toggleDebug: () => void;
   setHitAreas: (visible: boolean) => void;
   setTimeFactor: (factor: number) => void;
@@ -507,7 +515,7 @@ export type GameOptions = {
    * which part of the picture costs the time on a device? See `PictureOptions.hide`.
    */
   hide?: string[];
-  /** `?selftest`: the game plays and measures itself on this device, and shows a table (`self-test.ts`). */
+  /** `?selftest`: the self-test (`self-test.ts`) starts with the page, and not with its button in the settings. */
   selfTest?: boolean;
   /** The level of the fire power at the start. */
   level?: number;
@@ -685,7 +693,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  *   `?effects=false`): no short sounds. `?hide=seeds,effects,shake`: the picture does not show these layers. `?ground=0.5`:
  *   the painted ground has a part of the pixels. These seven are the only options with which the game still saves
  *   (`savesWith()`).
- * - `?selftest`: the game measures itself on this device and shows a table (`self-test.ts`).
+ * - `?selftest`: the game measures itself on this device and shows a table, as with the button in the settings.
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
  * - `?crawl=rack` (`WOODLOUSE_ENTRIES` or `COCKROACH_ENTRIES`): the way in of the runners on the floor.
@@ -1023,7 +1031,10 @@ export function createGame(
   state.player.level = startLevel();
   if (options.spots !== undefined) state.player.spots = options.spots;
   let bot = createBot({ rockets: true });
-  const selfTest = options.selfTest === true ? createSelfTest() : null;
+  /** The self-test: while it plays and while its table shows. Else null. */
+  let selfTest: SelfTest | null = null;
+  /** True when something stopped the self-test, for example another window. */
+  let testStops = false;
   const loop = createLoop(TICK_SECONDS);
   const listeners = new Set<() => void>();
 
@@ -1079,7 +1090,10 @@ export function createGame(
   let checkpointSeconds = 0;
 
   const controls = createControls(view.canvas, () => {
-    if (change("pause")) controls.release();
+    // The self-test has no pause: its times would be wrong. It stops in the next picture: the Esc key also calls
+    // `back()`, and that must find the test, not the page behind it.
+    if (selfTest !== null) testStops = true;
+    else if (change("pause")) controls.release();
   });
 
   /**
@@ -1415,22 +1429,28 @@ export function createGame(
     });
   };
 
+  /** The picture as the settings and the options of the address want it. */
+  const applyPicture = () => {
+    view.setPicture({
+      pixels: options.pixels ?? pixelsOf(graphics.resolution),
+      glow: options.bloom !== false && graphics.glow,
+    });
+  };
   /** The step of the self-test that the game plays now. */
   let testedStep: SelfTestStep | null = null;
+  /** Puts back what the self-test changed. Null when no test plays. */
+  let endTest: (() => void) | null = null;
   /**
    * Starts the next step of the self-test: the same game from its start, up to the same moment. Then each step shows
-   * the same fight. After the last step, the game goes back to the title, under the table.
+   * the same fight. After the last step, the table shows.
    */
   const startTestStep = (next: SelfTestStep | null) => {
     testedStep = next;
     if (next === null) {
-      view.setHidden([]);
-      screen = "title";
+      endTest?.();
       publish();
       return;
     }
-    mode = "free";
-    round = roundOf("ants");
     games = 0;
     bot = createBot({ rockets: true });
     newGame();
@@ -1441,10 +1461,60 @@ export function createGame(
     screen = "playing";
     publish();
   };
+  /** Starts the self-test. Its fight is the same on each device: it does not take the setup of the player. */
+  const startTest = () => {
+    const before = {
+      mode,
+      round,
+      games,
+      primary,
+      special,
+      firePower,
+      freeTalismans,
+      scene,
+      screen,
+    };
+    const { immortal } = state.player;
+    endTest = () => {
+      endTest = null;
+      testedStep = null;
+      ({ mode, round, games, primary, special, firePower, freeTalismans, scene, screen } = before);
+      state.player.immortal = immortal;
+      view.setHidden(options.hide ?? []);
+      applyPicture();
+      // The title hides the scene, but the other menus show it.
+      if (mode === "campaign") showLevel();
+      else {
+        view.setScene(scene, options.form);
+        newGame();
+      }
+      games = before.games;
+    };
+    mode = "free";
+    round = roundOf("ants");
+    primary = DEFAULT_PRIMARY;
+    special = DEFAULT_SPECIAL;
+    firePower = 1;
+    freeTalismans = [];
+    scene = DEFAULT_SCENE;
+    view.setScene(scene);
+    selfTest = createSelfTest();
+    testStops = false;
+    startTestStep(selfTest.info().step);
+  };
+  /** Closes the table. A test that still plays stops: for example with the Esc key. */
+  const closeTest = () => {
+    endTest?.();
+    selfTest = null;
+    publish();
+  };
   /** Gives a picture to the self-test. At the end of a step, it times some pictures and starts the next step. */
   const measureStep = (now: number, worked: number) => {
     if (selfTest === null || testedStep === null || !selfTest.picture(now, worked)) return;
-    selfTest.end(view.timePictures(TIMED_PICTURES));
+    const before = () => {
+      update(1 / 60, []);
+    };
+    selfTest.end(steadyDrawTime((pictures) => view.timePictures(pictures, before)));
     startTestStep(selfTest.info().step);
   };
 
@@ -1455,17 +1525,19 @@ export function createGame(
   let statPictures = 0;
   /** The time of the JavaScript of the pictures since the last stats, in milliseconds. */
   let statWork = 0;
+  let testsAtStart = options.selfTest === true;
   const picture = (now: number) => {
     // With a limit of the frame rate, this frame of the screen can have no picture. The time goes on to the next one.
-    if (!drawsNow(now, frameLimit)) {
+    if (!drawsNow(now, testedStep === null ? frameLimit : "60")) {
       handle = requestAnimationFrame(picture);
       return;
     }
     const real = Math.max(now - last, 0) / 1000;
     last = now;
     const workStart = performance.now();
-    if (selfTest !== null && testedStep === null && selfTest.info().lines.length === 0)
-      startTestStep(selfTest.info().step);
+    if (testStops && selfTest !== null) closeTest();
+    if (testsAtStart) startTest();
+    testsAtStart = false;
     let seconds = 0;
     // True in the picture of the big blast of a dead boss: the sounds play its explosion then.
     let bossBlast = false;
@@ -1772,6 +1844,10 @@ export function createGame(
     },
     back() {
       workbenchHover = null;
+      if (selfTest !== null) {
+        closeTest();
+        return;
+      }
       // First back from the question.
       if (replayAsked) cancelReplay();
       else change(screen === "gear" && gearFrom === "workshop" ? "bench" : "back");
@@ -1860,10 +1936,7 @@ export function createGame(
       graphics = next;
       // The self-test sets the picture itself.
       if (testedStep !== null) return;
-      view.setPicture({
-        pixels: options.pixels ?? pixelsOf(next.resolution),
-        glow: options.bloom !== false && next.glow,
-      });
+      applyPicture();
       publish();
     },
     setSevenLook(next) {
@@ -1914,6 +1987,12 @@ export function createGame(
     },
     frontView() {
       changeGallery(frontView(gallery));
+    },
+    startSelfTest() {
+      if (screen === "graphics" && selfTest === null) startTest();
+    },
+    closeSelfTest() {
+      if (selfTest !== null) closeTest();
     },
     toggleDebug() {
       debug = !debug;

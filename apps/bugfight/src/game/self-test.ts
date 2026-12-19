@@ -54,10 +54,19 @@ const MEASURED_MS = 4000;
 /** On a screen of 60 Hz, a longer gap means that a frame of the screen had no new picture. */
 const LATE_MS = 25;
 
-/** At the end of a step, the game draws so many pictures one after the other, without the screen (`DrawTime`). */
-export const TIMED_PICTURES = 20;
+/**
+ * At the end of a step, the game draws pictures one after the other, without the screen (`DrawTime`). The first ones do
+ * not count: a tablet lowers the clock of its graphics chip while the game holds 60 pictures per second, and it needs a
+ * moment to run at full speed. On the iPad, the same picture took 8 or 15 ms without them (2026-12-19).
+ */
+const WARM_PICTURES = 40;
+const TIMED_PICTURES = 15;
+const TIMED_ROUNDS = 3;
 
-/** The time of some pictures that the game draws one after the other, without the screen: per picture, in milliseconds. */
+/**
+ * The time of some pictures that the game draws one after the other, without the screen: per picture, in milliseconds.
+ * It counts all the work of a picture: the new places of its things, what goes to the graphics chip, and the drawing.
+ */
 export type DrawTime = {
   /** Until the graphics chip is done. Over 16.7 ms, the device cannot show 60 pictures per second. */
   done: number;
@@ -137,6 +146,14 @@ export function createSelfTest(): SelfTest {
       works = [];
     },
   };
+}
+
+/** The time of a picture at the full speed of the device: the middle one of some rounds. `time` draws the pictures. */
+export function steadyDrawTime(time: (pictures: number) => DrawTime): DrawTime {
+  time(WARM_PICTURES);
+  const rounds = Array.from({ length: TIMED_ROUNDS }, () => time(TIMED_PICTURES));
+  rounds.sort((one, other) => one.done - other.done);
+  return rounds[Math.floor(TIMED_ROUNDS / 2)] ?? { done: 0, sent: 0 };
 }
 
 function sum(numbers: readonly number[]): number {

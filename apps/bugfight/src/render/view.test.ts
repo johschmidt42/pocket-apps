@@ -1515,14 +1515,16 @@ describe("the picture of the game", () => {
     show(view, state, 0.05);
     expect(shown()).toBe(all);
     composer.render.mockClear();
-    const { done, sent } = view.timePictures(5);
+    const before = vi.fn();
+    const { done, sent } = view.timePictures(5, before);
     expect(composer.render).toHaveBeenCalledTimes(5);
+    expect(before).toHaveBeenCalledTimes(5);
     expect(done).toBeGreaterThanOrEqual(sent);
     // Without a picture, nothing draws.
     composer.render.mockClear();
     view.setHidden(["all"]);
     view.draw();
-    expect(view.timePictures(5)).toEqual({ done: 0, sent: 0 });
+    expect(view.timePictures(5, before)).toEqual({ done: 0, sent: 0 });
     expect(composer.render).not.toHaveBeenCalled();
   });
 

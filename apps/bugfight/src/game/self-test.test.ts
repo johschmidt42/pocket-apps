@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSelfTest, type SelfTest } from "./self-test.ts";
+import { createSelfTest, type SelfTest, steadyDrawTime } from "./self-test.ts";
 
 const DRAW = { done: 12, sent: 3 };
 
@@ -10,6 +10,17 @@ function play(test: SelfTest, gaps: readonly number[], work: (picture: number) =
     now += gaps[picture % gaps.length] ?? 16;
   return now;
 }
+
+it("takes the middle time of some rounds, after pictures that only warm up the graphics chip", () => {
+  const times = [99, 9, 30, 12];
+  const pictures: number[] = [];
+  const time = steadyDrawTime((count) => {
+    pictures.push(count);
+    return { done: times.shift() ?? 0, sent: 1 };
+  });
+  expect(time).toEqual({ done: 12, sent: 1 });
+  expect(pictures).toEqual([40, 15, 15, 15]);
+});
 
 describe("the self-test", () => {
   it("measures the pictures of a step after a moment to settle", () => {

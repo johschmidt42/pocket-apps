@@ -200,8 +200,8 @@ describe("the self-test (?selftest)", () => {
 
   it("plays the same fight in each step, leaves out a part of the work, and ends with its lines", () => {
     const { game, view } = setup({ selfTest: true });
-    expect(game.info().selfTest).toMatchObject({ number: 1, lines: [] });
     runFrames(1);
+    expect(game.info().selfTest).toMatchObject({ number: 1, lines: [] });
     expect(game.info().screen).toBe("playing");
     expect(game.info().immortal).toBe(true);
     const ticks: number[] = [];
@@ -224,15 +224,74 @@ describe("the self-test (?selftest)", () => {
     expect(view.setHidden).toHaveBeenCalledWith(["enemies", "player"]);
     expect(view.setHidden).toHaveBeenCalledWith(["all"]);
     expect(view.setHidden).toHaveBeenLastCalledWith([]);
+    expect(view.setPicture).toHaveBeenLastCalledWith({ pixels: 0.5, glow: false });
     const test = game.info().selfTest;
     expect(test?.step).toBeNull();
     expect(test?.lines).toHaveLength(12);
     expect(test?.lines[0]).toMatchObject({ name: "normal", late: 0, draw: { done: 12, sent: 3 } });
     expect(test?.lines[0]?.picturesPerSecond).toBeCloseTo(60, 0);
     expect(game.info().screen).toBe("title");
-    // The test does not start again.
+    // The test does not start again. "Back" closes the table.
     runFrames(5);
     expect(game.info().screen).toBe("title");
+    expect(game.info().immortal).toBe(false);
+    game.back();
+    expect(game.info()).toMatchObject({ selfTest: null, screen: "title" });
+  });
+});
+
+describe("the self-test from the settings", () => {
+  it("starts only on the page of the graphics, stops with Esc, and gives the setup back", () => {
+    const { game, view } = setup();
+    game.startSelfTest();
+    expect(game.info().selfTest).toBeNull();
+    game.openSetup();
+    game.setScene("pond");
+    game.setFirePower(3);
+    const { round } = game.info();
+    game.back();
+    game.openSettings();
+    game.openGraphics();
+    game.closeSelfTest();
+    expect(game.info().screen).toBe("graphics");
+
+    game.startSelfTest();
+    runFrames(3);
+    expect(game.info()).toMatchObject({ screen: "playing", scene: "garden", firePower: 1 });
+    expect(game.info().selfTest?.number).toBe(1);
+    window.dispatchEvent(new Event("blur"));
+    runFrames(1);
+    expect(game.info()).toMatchObject({
+      selfTest: null,
+      screen: "graphics",
+      scene: "pond",
+      firePower: 3,
+    });
+    expect(game.info().round).toBe(round);
+    expect(view.setScene).toHaveBeenLastCalledWith("pond", undefined);
+    runFrames(3);
+    expect(game.info().screen).toBe("graphics");
+
+    // The close button does the same while the test plays.
+    game.startSelfTest();
+    runFrames(3);
+    game.closeSelfTest();
+    expect(game.info()).toMatchObject({ selfTest: null, screen: "graphics" });
+  });
+
+  it("gives the campaign its scene back", () => {
+    const { game, view } = setup();
+    game.openCampaign();
+    game.back();
+    const { mode, level } = game.info();
+    game.openSettings();
+    game.openGraphics();
+    const [scene] = view.setScene.mock.lastCall ?? [];
+    game.startSelfTest();
+    runFrames(3);
+    game.closeSelfTest();
+    expect(game.info()).toMatchObject({ mode, level, screen: "graphics" });
+    expect(view.setScene.mock.lastCall?.[0]).toBe(scene);
   });
 });
 

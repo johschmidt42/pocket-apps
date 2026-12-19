@@ -290,8 +290,16 @@ const ENGLISH = {
   glow: "Glow",
   showFps: "Show FPS",
   selfTest: {
-    title: "Self-test",
-    running: "Self-test",
+    start: "Benchmark",
+    startInfo:
+      "The game plays by itself for a minute and shows how fast this device is. Esc stops it.",
+    title: "Benchmark",
+    running: "Benchmark",
+    saved: {
+      saving: "Saving the result …",
+      saved: "The result is in your data folder.",
+      failed: "The result is not saved. Take a screenshot.",
+    },
     without: "Setup",
     columns: ["FPS", "Late", "Longest ms", "JS ms", "Most JS ms", "Draw ms", "Sent ms"],
     info: "Late: gaps over 25 ms in 4 seconds. Draw: one picture until the GPU is done. Over 16.7 ms, 60 FPS are not possible.",
@@ -3402,8 +3410,16 @@ const GERMAN: Texts = {
   glow: "Leuchten",
   showFps: "FPS zeigen",
   selfTest: {
-    title: "Selbsttest",
-    running: "Selbsttest",
+    start: "Benchmark",
+    startInfo:
+      "Das Spiel spielt eine Minute allein und zeigt, wie schnell dieses Gerät ist. Esc beendet es.",
+    title: "Benchmark",
+    running: "Benchmark",
+    saved: {
+      saving: "Das Ergebnis wird gespeichert …",
+      saved: "Das Ergebnis ist in deinem Datenordner.",
+      failed: "Das Ergebnis ist nicht gespeichert. Mach ein Bildschirmfoto.",
+    },
     without: "Aufbau",
     columns: ["FPS", "Spät", "Längste ms", "JS ms", "Meiste JS ms", "Bild ms", "Gesendet ms"],
     info: "Spät: Abstände über 25 ms in 4 Sekunden. Bild: ein Bild, bis die GPU fertig ist. Über 16,7 ms sind 60 FPS nicht möglich.",

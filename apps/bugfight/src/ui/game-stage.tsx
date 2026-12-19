@@ -16,6 +16,7 @@ import {
 } from "../audio/game-sounds.ts";
 import type { SoundName } from "../content/sounds.ts";
 import { UiSoundContext } from "./ui-sound.ts";
+import { useBenchmarkFile } from "./use-benchmark-file.ts";
 import { Overlay } from "./overlay.tsx";
 import { useGamepadMenu } from "./gamepad-menu.ts";
 import { DEFAULT_LANGUAGE, TEXTS, TextsContext } from "./texts.ts";
@@ -60,7 +61,7 @@ export function GameStage({
   useGamepadMenu(game, field);
   const fullscreen = useFullscreen();
   const [language, setLanguage] = useState(() => readSavedLanguage(DEFAULT_LANGUAGE));
-  const { data, update, hasFolder, chooseFolder, save } = useDataFile();
+  const { data, update, hasFolder, files, chooseFolder, save } = useDataFile();
   const [savesHere] = useState(() => savesWith(window.location.search));
   // The game reads the saved setup once, when it starts. Later, the latest data is in the ref: the game changes it.
   // This effect comes before the effect that starts the game: React runs them in this order.
@@ -104,6 +105,7 @@ export function GameStage({
   useEffect(() => {
     game?.setGraphics(graphics);
   }, [game, graphics]);
+  const benchmarkSave = useBenchmarkFile(game, files);
   // The volume goes to the player: the player is an external system.
   useEffect(() => {
     soundPlayer.setVolume(volume);
@@ -154,6 +156,8 @@ export function GameStage({
     let progress = game.info().progress;
     return game.subscribe(() => {
       const info = game.info();
+      // The self-test plays its own setup: it is not the setup of the player.
+      if (info.selfTest !== null) return;
       const from = screen;
       screen = info.screen;
       const setup = setupOf(info);
@@ -217,6 +221,7 @@ export function GameStage({
                 save={save}
                 soundPlayer={soundPlayer}
                 soundSettings={soundSettings}
+                benchmarkSave={benchmarkSave}
                 onSoundSettings={setSoundSettings}
                 volume={volume}
                 onVolume={changeVolume}

@@ -651,6 +651,32 @@ describe("the language", () => {
 describe("the save game", () => {
   const FILE = "bugfight/bugfight.json";
 
+  it("plays the benchmark of the graphics without a change of the saved setup", async () => {
+    const folder = createMemoryFolder();
+    const { user } = setup({ folderHost: createMemoryFolderHost({ saved: folder }) });
+    await user.click(await screen.findByRole("button", { name: "Free Play" }));
+    await user.click(await screen.findByRole("radio", { name: "Cave" }));
+    await waitFor(
+      () => {
+        expect(folder.files.get(FILE)?.text).toContain('"scene": "cave"');
+      },
+      { timeout: 5000 },
+    );
+    const before = folder.files.get(FILE)?.text;
+    await user.keyboard("{Escape}");
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(await screen.findByRole("button", { name: "Graphics" }));
+    await user.click(await screen.findByRole("button", { name: "Benchmark" }));
+    expect(await screen.findByText("Benchmark 1 / 12")).toBeVisible();
+    // Longer than the store waits before it saves a change.
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    expect(folder.files.get(FILE)?.text).toBe(before);
+    await user.keyboard("{Escape}");
+    expect(await screen.findByRole("heading", { level: 2, name: "Graphics" })).toBeVisible();
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    expect(folder.files.get(FILE)?.text).toBe(before);
+  });
+
   it("keeps the setup in the data folder and shows it again at the next start", async () => {
     window.history.replaceState(null, "", "/");
     const folder = createMemoryFolder();

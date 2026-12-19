@@ -87,11 +87,11 @@ export type Stage = {
   /** The factor of the pixels that the picture draws now: 1 is the full resolution. */
   pixelFactor: () => number;
   /**
-   * Draws the same picture some times one after the other and waits until the graphics chip is done: the time of one
-   * picture in milliseconds (the self-test, `game/self-test.ts`). Nothing else can tell this in Safari: a frame of the
-   * screen waits for the screen, and WebKit has no timer of the graphics chip.
+   * Draws some pictures one after the other and waits until the graphics chip is done: the time of one picture in
+   * milliseconds (the self-test, `game/self-test.ts`). `before` runs before each picture. Nothing else can tell this in
+   * Safari: a frame of the screen waits for the screen, and WebKit has no timer of the graphics chip.
    */
-  timePictures: (pictures: number) => DrawTime;
+  timePictures: (pictures: number, before: () => void) => DrawTime;
   dispose: () => void;
 };
 
@@ -326,7 +326,7 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
       measure();
       draw();
     },
-    timePictures(pictures) {
+    timePictures(pictures, before) {
       const context = renderer.getContext();
       // The browser waits for the graphics chip when the page reads a pixel.
       const wait = () => {
@@ -334,7 +334,10 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
       };
       wait();
       const start = performance.now();
-      for (let picture = 0; picture < pictures; picture++) draw();
+      for (let picture = 0; picture < pictures; picture++) {
+        before();
+        draw();
+      }
       const sent = performance.now();
       wait();
       return {

@@ -42,6 +42,7 @@ import { SoundsScreen } from "./sounds-screen.tsx";
 import type { SoundPlayer } from "../audio/player.ts";
 import type { SoundSettings } from "../audio/game-sounds.ts";
 import { TitleScreen } from "./title-screen.tsx";
+import type { BenchmarkSave } from "./use-benchmark-file.ts";
 import { useUiSound } from "./ui-sound.ts";
 import type { CampaignFlow, SoundVolume } from "../schema.ts";
 
@@ -58,6 +59,7 @@ export function Overlay({
   save,
   soundPlayer,
   soundSettings,
+  benchmarkSave,
   onSoundSettings,
   volume,
   onVolume,
@@ -81,6 +83,8 @@ export function Overlay({
   soundPlayer: SoundPlayer;
   /** The chosen candidate of each sound, and the variation: the sound lab changes them. */
   soundSettings: SoundSettings;
+  /** How far the file of the last benchmark is: the table shows it. */
+  benchmarkSave: BenchmarkSave;
   onSoundSettings: (settings: SoundSettings) => void;
   /** The volume of the music and of the sounds, from the save game, and its change. */
   volume: SoundVolume;
@@ -168,10 +172,14 @@ export function Overlay({
   const fork = shop === null ? null : openForkIn(shop, info.progress);
   // The self-test shows its table in place of the screens. While it plays, the displays of the game are a part of the test.
   if (info.selfTest !== null && info.selfTest.step?.displays !== true)
-    return <SelfTestPanel test={info.selfTest} />;
+    return (
+      <SelfTestPanel test={info.selfTest} saved={benchmarkSave} onClose={game.closeSelfTest} />
+    );
   return (
     <>
-      {info.selfTest !== null && <SelfTestPanel test={info.selfTest} />}
+      {info.selfTest !== null && (
+        <SelfTestPanel test={info.selfTest} saved={benchmarkSave} onClose={game.closeSelfTest} />
+      )}
       {/* The boss first: its cry makes the field dark, but not the displays over it. */}
       {inGame && info.hud.boss !== null && <BossDisplay boss={info.hud.boss} />}
       {inGame && <Hud hud={info.hud} />}
@@ -259,6 +267,7 @@ export function Overlay({
           onFrameLimit={onFrameLimit}
           graphics={graphics}
           onGraphics={onGraphics}
+          onSelfTest={game.startSelfTest}
           onBack={game.back}
         />
       )}

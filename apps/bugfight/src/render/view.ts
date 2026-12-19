@@ -1748,7 +1748,8 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       still = names.includes("shake");
       blank = names.includes("all");
     },
-    timePictures: (pictures) => (blank ? { done: 0, sent: 0 } : stage.timePictures(pictures)),
+    timePictures: (pictures, before) =>
+      blank ? { done: 0, sent: 0 } : stage.timePictures(pictures, before),
     setPicture: stage.setPicture,
     pixelFactor: stage.pixelFactor,
     reset() {
