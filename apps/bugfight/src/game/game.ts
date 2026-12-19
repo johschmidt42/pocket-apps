@@ -1462,7 +1462,10 @@ export function createGame(
     screen = "playing";
     publish();
   };
-  /** Starts the self-test. Its fights are the same on each device: it does not take the setup or the progress of the player. */
+  /**
+   * Starts the self-test. Its fights are the same on each device: it does not take the setup or the
+   * progress of the player. But it takes the limit of the frame rate: at 60, a fast computer shows no difference.
+   */
   const startTest = () => {
     const before = { mode, level, progress, journey, games, screen };
     const { immortal } = state.player;
@@ -1481,7 +1484,7 @@ export function createGame(
       ({ journey, games, screen } = before);
     };
     mode = "campaign";
-    selfTest = createSelfTest();
+    selfTest = createSelfTest(frameLimit);
     testStops = false;
     startTestStep(selfTest.info().step);
   };
@@ -1508,7 +1511,7 @@ export function createGame(
   let testsAtStart = options.selfTest === true;
   const picture = (now: number) => {
     // With a limit of the frame rate, this frame of the screen can have no picture. The time goes on to the next one.
-    if (!drawsNow(now, testedStep === null ? frameLimit : "60")) {
+    if (!drawsNow(now, frameLimit)) {
       handle = requestAnimationFrame(picture);
       return;
     }

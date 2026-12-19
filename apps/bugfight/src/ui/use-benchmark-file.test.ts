@@ -51,7 +51,11 @@ it("writes each finished benchmark once into its own file", async () => {
   expect(write).toHaveBeenCalledOnce();
   const [name, content] = write.mock.calls[0]!;
   expect(name).toMatch(/^benchmark-\d{4}-\d\d-\d\dt\d\d-\d\d-\d\d\.json$/);
-  const report = JSON.parse(await content.text()) as { lines: unknown[]; device: object };
+  const report = JSON.parse(await content.text()) as {
+    lines: unknown[];
+    device: object;
+    frameLimit: string;
+  };
   expect(report.lines).toHaveLength(FIGHTS.length);
   expect(report.lines[0]).toEqual({
     level: FIGHTS[0]?.level,
@@ -64,6 +68,7 @@ it("writes each finished benchmark once into its own file", async () => {
       mostWork: 0,
     })),
   });
+  expect(report.frameLimit).toBe("60");
   expect(report.device).toMatchObject({ pixelRatio: window.devicePixelRatio });
 
   // The next one, when the folder does not take the file.

@@ -14,7 +14,7 @@ export function SelfTestPanel({
   saved: BenchmarkSave;
   onClose: () => void;
 }) {
-  const { selfTest: texts, levelNames } = useTexts();
+  const { selfTest: texts, levelNames, frameLimit, frameLimitNames } = useTexts();
   if (test.step !== null) {
     return (
       <p className="pointer-events-none absolute top-[1.5%] right-[1%] rounded-[0.4cqw] bg-[rgb(7_11_8/0.7)] px-[0.6cqw] py-[0.2cqw] text-[1.1cqw] font-bold">
@@ -33,7 +33,8 @@ export function SelfTestPanel({
       className="absolute inset-0 grid content-center justify-items-center gap-[0.8cqw] bg-[rgb(7_11_8/0.92)]"
     >
       <h2 className="text-[2cqw] font-bold">
-        {texts.title} · {__POCKET_APP__.version} · {screen}
+        {texts.title} · {__POCKET_APP__.version} · {screen} · {frameLimit}:{" "}
+        {frameLimitNames[test.limit]}
       </h2>
       <table className="text-right text-[1.3cqw] tabular-nums [&_td]:px-[0.8cqw] [&_td]:py-[0.1cqw] [&_th]:px-[0.8cqw]">
         <thead>

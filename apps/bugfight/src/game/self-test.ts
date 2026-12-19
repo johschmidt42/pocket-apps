@@ -1,4 +1,5 @@
 import type { LevelId } from "../content/campaign.ts";
+import type { FrameLimit } from "../content/frame-limits.ts";
 
 /**
  * The self-test of the picture (the benchmark in the settings, or `?selftest`): how fast is each part of the game on this
@@ -47,8 +48,21 @@ export const TEST_SEED = 7;
 const SETTLE_MS = 1200;
 /** The time of a step that counts. */
 const MEASURED_MS = 4000;
-/** On a screen of 60 Hz, a longer gap means that a frame of the screen had no new picture. */
-const LATE_MS = 25;
+/** A gap that is so many times as long as the normal one means that a frame of the screen had no new picture. */
+const LATE_GAP = 1.5;
+/** The gap between two pictures at 60 pictures per second, in milliseconds. */
+const GAP_AT_60 = 1000 / 60;
+
+/**
+ * The normal gap between two pictures. Without a limit, the screen sets it (8.3 ms at 120 Hz). The browser does not tell
+ * the rate of the screen: the short gaps of the step show it. On a device that never reaches the rate of its screen,
+ * they show the rate that it reaches: then only the pictures per second tell how slow it is.
+ */
+function normalGap(gaps: readonly number[], limit: FrameLimit): number {
+  if (limit === "60") return GAP_AT_60;
+  const short = gaps.toSorted((one, other) => one - other)[Math.floor(gaps.length / 10)];
+  return Math.min(short ?? GAP_AT_60, GAP_AT_60);
+}
 
 /** What the self-test measured in one step. */
 export type SelfTestResult = {
@@ -71,6 +85,8 @@ export type SelfTestInfo = {
   /** The number of the running fight, from 1, and the number of all fights. */
   number: number;
   fights: number;
+  /** The limit of the frame rate: the setting of the player. The fights do not change it. */
+  limit: FrameLimit;
   /** The fights that are done. */
   lines: readonly SelfTestLine[];
 };
@@ -83,7 +99,10 @@ export type SelfTest = {
   end: () => void;
 };
 
-export function createSelfTest(fights: readonly Fight[] = FIGHTS): SelfTest {
+export function createSelfTest(
+  limit: FrameLimit = "60",
+  fights: readonly Fight[] = FIGHTS,
+): SelfTest {
   const lines: SelfTestLine[] = [];
   let results: SelfTestResult[] = [];
   let start: number | null = null;
@@ -100,6 +119,7 @@ export function createSelfTest(fights: readonly Fight[] = FIGHTS): SelfTest {
       step: stepNow(),
       number: Math.min(lines.length + 1, fights.length),
       fights: fights.length,
+      limit,
       lines: [...lines],
     }),
     picture(now, work) {
@@ -116,10 +136,11 @@ export function createSelfTest(fights: readonly Fight[] = FIGHTS): SelfTest {
       const step = stepNow();
       if (step === null) return;
       const time = sum(gaps);
+      const late = normalGap(gaps, limit) * LATE_GAP;
       results.push({
         pixels: step.pixels,
         picturesPerSecond: time === 0 ? 0 : (gaps.length * 1000) / time,
-        late: gaps.filter((gap) => gap > LATE_MS).length,
+        late: gaps.filter((gap) => gap > late).length,
         longest: Math.max(0, ...gaps),
         work: works.length === 0 ? 0 : sum(works) / works.length,
         mostWork: Math.max(0, ...works),

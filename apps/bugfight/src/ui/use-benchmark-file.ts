@@ -1,7 +1,7 @@
 import type { ExtraFiles } from "@pocket-apps/core/data-file";
 import { useEffect, useState } from "react";
 import type { Game } from "../game/game.ts";
-import type { SelfTestLine } from "../game/self-test.ts";
+import type { SelfTestInfo } from "../game/self-test.ts";
 
 /** How far the file of the last benchmark is. Null before the end of the first one, and without a data folder. */
 export type BenchmarkSave = "saving" | "saved" | "failed" | null;
@@ -10,7 +10,7 @@ export type BenchmarkSave = "saving" | "saved" | "failed" | null;
 const round = (value: number) => Math.round(value * 10) / 10;
 
 /** The text of the file: the device, the picture and the lines of the table. */
-function reportOf(lines: readonly SelfTestLine[], at: string): string {
+function reportOf({ lines, limit }: SelfTestInfo, at: string): string {
   const report = {
     version: __POCKET_APP__.version,
     at,
@@ -23,6 +23,8 @@ function reportOf(lines: readonly SelfTestLine[], at: string): string {
       // The canvas of the game, at full resolution.
       field: document.querySelector("canvas")?.clientWidth ?? null,
     },
+    // "60", or "screen" for a picture in each frame of the screen.
+    frameLimit: limit,
     lines: lines.map(({ level, results }) => ({
       level,
       results: results.map(({ pixels, late, ...result }) => ({
@@ -55,13 +57,13 @@ export function useBenchmarkFile(
     return game.subscribe(() => {
       if (isDone() === written) return;
       written = !written;
-      const lines = game.info().selfTest?.lines;
-      if (!written || lines === undefined) return;
+      const { selfTest } = game.info();
+      if (!written || selfTest === null) return;
       const at = new Date().toISOString();
       // A name has only lowercase letters, digits and hyphens.
       const name = `benchmark-${at.slice(0, 19).toLowerCase().replaceAll(":", "-")}.json`;
       setSave("saving");
-      files.write(name, new Blob([reportOf(lines, at)], { type: "application/json" })).then(
+      files.write(name, new Blob([reportOf(selfTest, at)], { type: "application/json" })).then(
         () => {
           setSave("saved");
         },

@@ -21,6 +21,7 @@ import type { Moment, View } from "../render/view.ts";
 import type { SoundFrame } from "../audio/game-sounds.ts";
 import type { GameState } from "../sim/state.ts";
 import { DEFAULT_ROUND, FACTORS, RANDOM, roundOf, type Round } from "../content/rounds.ts";
+import type { FrameLimit } from "../content/frame-limits.ts";
 import { FIGHTS } from "./self-test.ts";
 import { createGame, readOptions, savesWith, type Game, type GameOptions } from "./game.ts";
 import { schema, type CampaignProgress, type SavedSetup } from "../schema.ts";
@@ -289,6 +290,25 @@ describe("the self-test from the settings", () => {
     runFrames(3);
     game.closeSelfTest();
     expect(game.info()).toMatchObject({ selfTest: null, screen: "graphics" });
+  });
+
+  it("takes the frame rate of the settings: 60, or each frame of the screen", () => {
+    const { game, view } = setup();
+    game.openSettings();
+    game.openGraphics();
+    /** The pictures of one second on a screen of 120 Hz. */
+    const pictures = (limit: FrameLimit) => {
+      game.setFrameLimit(limit);
+      game.startSelfTest();
+      runFrames(10, 1000 / 120);
+      expect(game.info().selfTest?.limit).toBe(limit);
+      view.draw.mockClear();
+      runFrames(120, 1000 / 120);
+      game.closeSelfTest();
+      return view.draw.mock.calls.length;
+    };
+    expect(pictures("60")).toBe(60);
+    expect(pictures("screen")).toBe(120);
   });
 
   it("gives the campaign its scene back", () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CAMPAIGN_LEVELS } from "../content/campaign.ts";
+import type { FrameLimit } from "../content/frame-limits.ts";
 import { createSelfTest, FIGHTS, type SelfTest } from "./self-test.ts";
 
 /** Gives the running step pictures with these gaps in turn, until it is over. Returns the time of the last one. */
@@ -38,11 +39,12 @@ describe("the self-test", () => {
   ] as const;
 
   it("measures the pictures of a step after a moment to settle", () => {
-    const test = createSelfTest(fights);
+    const test = createSelfTest("60", fights);
     expect(test.info()).toEqual({
       step: { level: "toolbox", seconds: 10, pixels: 1 },
       number: 1,
       fights: 2,
+      limit: "60",
       lines: [],
     });
     // Each fourth gap is twice as long. The long work of the first pictures does not count.
@@ -73,6 +75,23 @@ describe("the self-test", () => {
     expect(line?.results[1]?.picturesPerSecond).toBeCloseTo(62.5, 1);
   });
 
+  it("finds the frames without a picture at 60 and at the rate of the screen", () => {
+    const late = (limit: FrameLimit, gaps: readonly number[]) => {
+      const test = createSelfTest(limit, fights);
+      for (let step = 0; step < 2; step++) {
+        play(test, gaps, () => 4);
+        test.end();
+      }
+      return test.info().lines[0]?.results[0]?.late;
+    };
+    const gaps = [8, 8, 8, 16];
+    expect(late("60", gaps)).toBe(0);
+    expect(late("screen", gaps)).toBeGreaterThan(50);
+    // A screen of 60 Hz without a limit, and a device that shows 30 pictures per second on it.
+    expect(late("screen", [16, 17])).toBe(0);
+    expect(late("screen", [33, 34])).toBeGreaterThan(50);
+  });
+
   it("is done after its last step, and has a line for each fight", () => {
     const test = createSelfTest();
     while (test.info().step !== null) test.end();
@@ -84,7 +103,7 @@ describe("the self-test", () => {
   });
 
   it("gives 0 for a step without pictures", () => {
-    const test = createSelfTest(fights);
+    const test = createSelfTest("60", fights);
     test.end();
     test.end();
     expect(test.info().lines[0]?.results[0]).toMatchObject({
