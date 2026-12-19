@@ -672,9 +672,6 @@ describe("the save game", () => {
     expect(screen.getByText("About 10 seconds")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Start" }));
     expect(await screen.findByText("Benchmark 1 / 1")).toBeVisible();
-    // Longer than the store waits before it saves a change.
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    expect(folder.files.get(FILE)?.text).toBe(before);
     await user.keyboard("{Escape}");
     // The choice comes back, and it is the same.
     expect(await screen.findByRole("button", { name: "The Queen", pressed: true })).toBeVisible();
@@ -683,6 +680,7 @@ describe("the save game", () => {
     expect(screen.getByText("About 3 minutes")).toBeVisible();
     await user.keyboard("{Escape}");
     expect(await screen.findByRole("heading", { level: 2, name: "Graphics" })).toBeVisible();
+    // Longer than the store waits before it saves a change. A save in the middle would show too: it changes `savedAt`.
     await new Promise((resolve) => setTimeout(resolve, 1500));
     expect(folder.files.get(FILE)?.text).toBe(before);
   });
