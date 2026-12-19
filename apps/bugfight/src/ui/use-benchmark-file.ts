@@ -10,7 +10,7 @@ export type BenchmarkSave = "saving" | "saved" | "failed" | null;
 const round = (value: number) => Math.round(value * 10) / 10;
 
 /** The text of the file: the device, the picture and the lines of the table. */
-function reportOf({ lines, limit }: SelfTestInfo, at: string): string {
+function reportOf({ lines, settings }: SelfTestInfo, at: string): string {
   const report = {
     version: __POCKET_APP__.version,
     at,
@@ -23,18 +23,14 @@ function reportOf({ lines, limit }: SelfTestInfo, at: string): string {
       // The canvas of the game, at full resolution.
       field: document.querySelector("canvas")?.clientWidth ?? null,
     },
-    // "60", or "screen" for a picture in each frame of the screen.
-    frameLimit: limit,
-    lines: lines.map(({ level, results }) => ({
-      level,
-      results: results.map(({ pixels, late, ...result }) => ({
-        pixels,
-        picturesPerSecond: round(result.picturesPerSecond),
-        late,
-        longest: round(result.longest),
-        work: round(result.work),
-        mostWork: round(result.mostWork),
-      })),
+    // The frame rate is "60", or "screen" for a picture in each frame of the screen.
+    settings,
+    lines: lines.map(({ picturesPerSecond, longest, work, mostWork, ...line }) => ({
+      ...line,
+      picturesPerSecond: round(picturesPerSecond),
+      longest: round(longest),
+      work: round(work),
+      mostWork: round(mostWork),
     })),
   };
   return `${JSON.stringify(report, null, 2)}\n`;

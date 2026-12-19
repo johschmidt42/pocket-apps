@@ -278,6 +278,7 @@ export function Overlay({
       {info.screen === "benchmark" && (
         <BenchmarkScreen
           chosen={benchmark}
+          resolution={graphics.resolution}
           onChoose={setBenchmark}
           onStart={() => {
             game.startSelfTest(benchmark);

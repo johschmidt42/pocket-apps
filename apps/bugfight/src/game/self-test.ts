@@ -1,5 +1,6 @@
 import type { LevelId } from "../content/campaign.ts";
 import type { FrameLimit } from "../content/frame-limits.ts";
+import type { ResolutionChoice } from "../content/graphics.ts";
 
 /**
  * The self-test of the picture (the benchmark in the settings, or `?selftest`): how fast is each part of the game on this
@@ -8,7 +9,7 @@ import type { FrameLimit } from "../content/frame-limits.ts";
  * showed that the number of the pixels is the limit of the iPad (`PERFORMANCE.md`). But one fight does not stand for the
  * game (the user, 2026-12-19).
  */
-type Fight = {
+export type Fight = {
   level: LevelId;
   /** The bot plays so many seconds of the level first, without a picture: then the field is full. */
   seconds: number;
@@ -47,22 +48,25 @@ function fightsOf(levels: readonly LevelId[]): readonly Fight[] {
   return chosen.length < FIGHTS.length ? chosen : [...chosen, ...chosen.slice(0, 1)];
 }
 
-/** About how long a test of these fights takes, in seconds. A step also needs a moment to play up to its start. */
-export function secondsOfTest(levels: readonly LevelId[]): number {
-  const step = (SETTLE_MS + MEASURED_MS) / 1000 + 0.3;
-  return fightsOf(levels).length * TESTED_PIXELS.length * step;
+/**
+ * The settings of the player that the test uses: it shows how fast the game is for them. Up to 88.0, each fight played
+ * with 100 % and with 90 % of the pixels. The user then wanted to test the resolution "Auto" (2026-12-19).
+ */
+export type SelfTestSettings = { limit: FrameLimit; resolution: ResolutionChoice; glow: boolean };
+
+/** About how long a test of these fights takes, in seconds. A fight also needs a moment to play up to its start. */
+export function secondsOfTest(levels: readonly LevelId[], resolution: ResolutionChoice): number {
+  return fightsOf(levels).length * ((SETTLE_MS[resolution] + MEASURED_MS) / 1000 + 0.3);
 }
-
-/** Each fight plays once with each of these parts of the pixels in each direction. */
-export const TESTED_PIXELS = [1, 0.9] as const;
-
-export type SelfTestStep = Fight & { pixels: number };
 
 /** The seed of the fights: they are the same on each device and in each version that does not change their levels. */
 export const TEST_SEED = 7;
-/** The first part of a step does not count: the place paints itself, the picture changes its size, and the caches fill. */
-const SETTLE_MS = 1200;
-/** The time of a step that counts. */
+/**
+ * The first part of a fight does not count: the place paints itself, the picture changes its size, and the caches fill.
+ * "Auto" also needs time to find its pixels: about two seconds for each step (`render/resolution.ts`).
+ */
+const SETTLE_MS: Record<ResolutionChoice, number> = { auto: 6000, full: 1200, half: 1200 };
+/** The time of a fight that counts. */
 const MEASURED_MS = 4000;
 /** A gap that is so many times as long as the normal one means that a frame of the screen had no new picture. */
 const LATE_GAP = 1.5;
@@ -80,8 +84,10 @@ function normalGap(gaps: readonly number[], limit: FrameLimit): number {
   return Math.min(short ?? GAP_AT_60, GAP_AT_60);
 }
 
-/** What the self-test measured in one step. */
-export type SelfTestResult = {
+/** A line of the table: what the self-test measured in one fight. */
+export type SelfTestLine = {
+  level: LevelId;
+  /** The part of the pixels in each direction that the picture had at the end. */
   pixels: number;
   picturesPerSecond: number;
   /** The gaps between two pictures that were too long, and the longest one in milliseconds. */
@@ -92,80 +98,74 @@ export type SelfTestResult = {
   mostWork: number;
 };
 
-/** A fight of the table. `results` has one entry for each entry of `TESTED_PIXELS`. */
-export type SelfTestLine = { level: LevelId; results: readonly SelfTestResult[] };
-
 /** What the user interface shows of the self-test. `step` is null when it is done. */
 export type SelfTestInfo = {
-  step: SelfTestStep | null;
+  step: Fight | null;
   /** The number of the running fight, from 1, and the number of all fights. */
   number: number;
   fights: number;
-  /** The limit of the frame rate: the setting of the player. The fights do not change it. */
-  limit: FrameLimit;
+  settings: SelfTestSettings;
   /** The fights that are done. */
   lines: readonly SelfTestLine[];
 };
 
 export type SelfTest = {
   info: () => SelfTestInfo;
-  /** Notes a picture: the time of its frame and of its JavaScript. Returns true when the step has enough pictures. */
+  /** Notes a picture: the time of its frame and of its JavaScript. Returns true when the fight has enough pictures. */
   picture: (now: number, work: number) => boolean;
-  /** Ends the step: writes its result and goes to the next one. */
-  end: () => void;
+  /** Ends the fight: writes its line and goes to the next one. `pixels` is the part that the picture draws now. */
+  end: (pixels: number) => void;
 };
 
 export function createSelfTest(
-  limit: FrameLimit = "60",
+  settings: SelfTestSettings,
   levels: readonly LevelId[] = ALL_FIGHTS,
 ): SelfTest {
   const fights = fightsOf(levels);
   const lines: SelfTestLine[] = [];
-  let results: SelfTestResult[] = [];
+  const settle = SETTLE_MS[settings.resolution];
   let start: number | null = null;
   let last: number | null = null;
   let gaps: number[] = [];
   let works: number[] = [];
-  const stepNow = (): SelfTestStep | null => {
+  /** With a longer time to settle, the fight starts earlier: the time that counts stays about the same one. */
+  const stepNow = (): Fight | null => {
     const fight = fights[lines.length];
-    const pixels = TESTED_PIXELS[results.length];
-    return fight === undefined || pixels === undefined ? null : { ...fight, pixels };
+    if (fight === undefined) return null;
+    return { ...fight, seconds: Math.max(fight.seconds - (settle - SETTLE_MS.full) / 1000, 0) };
   };
   return {
     info: () => ({
       step: stepNow(),
       number: Math.min(lines.length + 1, fights.length),
       fights: fights.length,
-      limit,
+      settings,
       lines: [...lines],
     }),
     picture(now, work) {
       start ??= now;
-      if (now - start < SETTLE_MS) return false;
+      if (now - start < settle) return false;
       if (last !== null) {
         gaps.push(now - last);
         works.push(work);
       }
       last = now;
-      return now - start >= SETTLE_MS + MEASURED_MS;
+      return now - start >= settle + MEASURED_MS;
     },
-    end() {
+    end(pixels) {
       const step = stepNow();
       if (step === null) return;
       const time = sum(gaps);
-      const late = normalGap(gaps, limit) * LATE_GAP;
-      results.push({
-        pixels: step.pixels,
+      const late = normalGap(gaps, settings.limit) * LATE_GAP;
+      lines.push({
+        level: step.level,
+        pixels,
         picturesPerSecond: time === 0 ? 0 : (gaps.length * 1000) / time,
         late: gaps.filter((gap) => gap > late).length,
         longest: Math.max(0, ...gaps),
         work: works.length === 0 ? 0 : sum(works) / works.length,
         mostWork: Math.max(0, ...works),
       });
-      if (results.length === TESTED_PIXELS.length) {
-        lines.push({ level: step.level, results });
-        results = [];
-      }
       start = null;
       last = null;
       gaps = [];

@@ -1484,8 +1484,8 @@ describe("the picture of the game", () => {
     for (let frame = 0; frame < 9; frame++) view.draw();
     expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(1);
     view.draw();
-    expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(0.75);
-    expect(composer.setPixelRatio).toHaveBeenLastCalledWith(0.75);
+    expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(0.8);
+    expect(composer.setPixelRatio).toHaveBeenLastCalledWith(0.8);
     view.dispose();
   });
 

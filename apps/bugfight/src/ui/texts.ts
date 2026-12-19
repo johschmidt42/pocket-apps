@@ -291,7 +291,7 @@ const ENGLISH = {
   selfTest: {
     info: "Shows how fast this device is.",
     startInfo:
-      "The game plays these fights by itself, with all pixels and with fewer. Esc stops it.",
+      "The game plays these fights by itself, with your settings of the graphics. Esc stops it.",
     fights: "Fights",
     all: "All",
     none: "None",
@@ -309,11 +309,10 @@ const ENGLISH = {
       failed: "The result is not saved. Take a screenshot.",
     },
     fight: "Fight",
-    columns: ["FPS", "Late", "Longest ms", "JS ms", "Most JS ms"],
-    pixels: (percent: number) => `${String(percent)} % pixels`,
+    columns: ["FPS", "Pixels", "Late", "Longest ms", "JS ms", "Most JS ms"],
     again: (name: string) => `${name}, again`,
     tableInfo:
-      "Late: frames of the screen without a new picture, in 4 seconds. JS: the work of the game for one picture.",
+      "Pixels: the part in each direction. Late: frames of the screen without a new picture, in 4 seconds. JS: the work of the game for one picture.",
   },
   sevenLook: "Seven's look",
   sevenLookNames: { new: "New", classic: "Classic" } satisfies Record<SevenLook, string>,
@@ -3409,7 +3408,7 @@ const GERMAN: Texts = {
   selfTest: {
     info: "Zeigt, wie schnell dieses Gerät ist.",
     startInfo:
-      "Das Spiel spielt diese Kämpfe allein, mit allen Pixeln und mit weniger. Esc beendet es.",
+      "Das Spiel spielt diese Kämpfe allein, mit deinen Einstellungen der Grafik. Esc beendet es.",
     fights: "Kämpfe",
     all: "Alle",
     none: "Keine",
@@ -3427,11 +3426,10 @@ const GERMAN: Texts = {
       failed: "Das Ergebnis ist nicht gespeichert. Mach ein Bildschirmfoto.",
     },
     fight: "Kampf",
-    columns: ["FPS", "Spät", "Längste ms", "JS ms", "Meiste JS ms"],
-    pixels: (percent: number) => `${String(percent)} % Pixel`,
+    columns: ["FPS", "Pixel", "Spät", "Längste ms", "JS ms", "Meiste JS ms"],
     again: (name: string) => `${name}, noch einmal`,
     tableInfo:
-      "Spät: Bilder des Bildschirms ohne ein neues Bild vom Spiel, in 4 Sekunden. JS: die Arbeit des Spiels für ein Bild.",
+      "Pixel: der Teil in jeder Richtung. Spät: Bilder des Bildschirms ohne ein neues Bild vom Spiel, in 4 Sekunden. JS: die Arbeit des Spiels für ein Bild.",
   },
   sevenLook: "Aussehen von Seven",
   sevenLookNames: { new: "Neu", classic: "Klassisch" },

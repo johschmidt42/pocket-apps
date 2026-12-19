@@ -2,6 +2,7 @@ import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { useId } from "react";
 import type { LevelId } from "../content/campaign.ts";
+import type { ResolutionChoice } from "../content/graphics.ts";
 import { ALL_FIGHTS, secondsOfTest } from "../game/self-test.ts";
 import { ActionButton } from "./action-button.tsx";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
@@ -15,11 +16,14 @@ import { useUiSound } from "./ui-sound.ts";
  */
 export function BenchmarkScreen({
   chosen,
+  resolution,
   onChoose,
   onStart,
   onBack,
 }: {
   chosen: readonly LevelId[];
+  /** The resolution of the settings: with "Auto", a fight takes longer. */
+  resolution: ResolutionChoice;
   onChoose: (levels: readonly LevelId[]) => void;
   onStart: () => void;
   onBack: () => void;
@@ -72,7 +76,7 @@ export function BenchmarkScreen({
           {texts.none}
         </ActionButton>
         <p role="status" className="text-[1.15cqw] text-[#e6d2ad]">
-          {chosen.length === 0 ? texts.chooseOne : texts.time(secondsOfTest(chosen))}
+          {chosen.length === 0 ? texts.chooseOne : texts.time(secondsOfTest(chosen, resolution))}
         </p>
         {chosen.length > 0 && (
           <div className="ml-auto">

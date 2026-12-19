@@ -5,6 +5,8 @@ import type { GameInfo } from "../game/game.ts";
 import { createSelfTest, FIGHTS, type SelfTest } from "../game/self-test.ts";
 import { useBenchmarkFile } from "./use-benchmark-file.ts";
 
+const SETTINGS = { limit: "60", resolution: "full", glow: true } as const;
+
 /** The part of the game that the hook reads, with the self-test of this test. */
 function fakeGame() {
   const listeners = new Set<() => void>();
@@ -23,8 +25,8 @@ function fakeGame() {
 }
 
 function finished(): SelfTest {
-  const test = createSelfTest();
-  while (test.info().step !== null) test.end();
+  const test = createSelfTest(SETTINGS);
+  while (test.info().step !== null) test.end(1);
   return test;
 }
 
@@ -34,7 +36,7 @@ it("writes each finished benchmark once into its own file", async () => {
   const files = { read: vi.fn(), write, remove: vi.fn() } satisfies ExtraFiles;
   const { result } = renderHook(() => useBenchmarkFile(game, files));
   act(() => {
-    game.set(createSelfTest());
+    game.set(createSelfTest(SETTINGS));
   });
   expect(write).not.toHaveBeenCalled();
   expect(result.current).toBeNull();
@@ -54,21 +56,19 @@ it("writes each finished benchmark once into its own file", async () => {
   const report = JSON.parse(await content.text()) as {
     lines: unknown[];
     device: object;
-    frameLimit: string;
+    settings: object;
   };
   expect(report.lines).toHaveLength(FIGHTS.length + 1);
   expect(report.lines[0]).toEqual({
     level: FIGHTS[0]?.level,
-    results: [1, 0.9].map((pixels) => ({
-      pixels,
-      picturesPerSecond: 0,
-      late: 0,
-      longest: 0,
-      work: 0,
-      mostWork: 0,
-    })),
+    pixels: 1,
+    picturesPerSecond: 0,
+    late: 0,
+    longest: 0,
+    work: 0,
+    mostWork: 0,
   });
-  expect(report.frameLimit).toBe("60");
+  expect(report.settings).toEqual(SETTINGS);
   expect(report.device).toMatchObject({ pixelRatio: window.devicePixelRatio });
 
   // The next one, when the folder does not take the file.

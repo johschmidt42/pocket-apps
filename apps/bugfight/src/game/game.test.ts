@@ -198,30 +198,27 @@ describe("the self-test (?selftest)", () => {
     expect(savesWith("?selftest")).toBe(false);
   });
 
-  it("plays each fight with all and with fewer pixels, the bot shoots while it measures, and the table shows", () => {
+  it("plays each fight with the settings of the picture, the bot shoots while it measures, and the table shows", () => {
     const { game, view, state, onFrame } = setup({ selfTest: true });
     const { progress } = game.info();
     runFrames(2);
     expect(game.info()).toMatchObject({ screen: "playing", mode: "campaign", immortal: true });
-    const starts: string[] = [];
+    let fights = 0;
     const quiet: string[] = [];
     const crowds: { level: string; enemies: number }[] = [];
     for (let { selfTest } = game.info(); selfTest?.step != null; { selfTest } = game.info()) {
       const { step, number } = selfTest;
       expect(game.info().level?.id).toBe(step.level);
-      expect(view.setPicture).toHaveBeenLastCalledWith({ pixels: step.pixels, glow: true });
-      // The settings of the player do not change the picture of the test.
-      view.setPicture.mockClear();
-      game.setGraphics({ resolution: "half", glow: false, showFps: false });
-      expect(view.setPicture).not.toHaveBeenCalled();
-      const { enemies, tick } = game.info().stats;
+      // The resolution "Auto" starts again with all pixels.
+      expect(view.setPicture.mock.calls.slice(-2)).toEqual([
+        [{ pixels: 1, glow: true }],
+        [{ pixels: null, glow: true }],
+      ]);
+      const { enemies } = game.info().stats;
       if (game.info().level?.kind === "waves") crowds.push({ level: step.level, enemies });
-      starts.push(`${step.level}: ${String(enemies)} enemies at ${String(tick)}`);
+      fights++;
       let shots = 0;
-      while (
-        game.info().selfTest?.number === number &&
-        game.info().selfTest?.step?.pixels === step.pixels
-      ) {
+      while (game.info().selfTest?.step != null && game.info().selfTest?.number === number) {
         runFrames(1);
         shots += view.update.mock.lastCall![1].events.filter(
           ({ type }) => type === "seed-shot",
@@ -229,18 +226,16 @@ describe("the self-test (?selftest)", () => {
       }
       if (shots === 0) quiet.push(step.level);
     }
-    // Both steps of a fight start at the same moment of the same fight. The first one had two pictures before this.
-    for (let step = 2; step < starts.length; step += 2) expect(starts[step]).toBe(starts[step + 1]);
-    expect(starts).toHaveLength(2 * (FIGHTS.length + 1));
+    expect(fights).toBe(FIGHTS.length + 1);
     expect(quiet).toEqual([]);
     // A fight with waves starts in the middle of one: many figures are a large part of the work.
     expect(crowds.filter(({ enemies }) => enemies <= 20)).toEqual([]);
     expect(onFrame).not.toHaveBeenCalled();
-    expect(view.setPicture).toHaveBeenLastCalledWith({ pixels: 0.5, glow: false });
     const test = game.info().selfTest;
     expect(test?.lines).toHaveLength(FIGHTS.length + 1);
-    expect(test?.lines[0]?.results[0]).toMatchObject({ pixels: 1, late: 0 });
-    expect(test?.lines[0]?.results[0]?.picturesPerSecond).toBeCloseTo(60, 0);
+    // The part of the pixels comes from the picture.
+    expect(test?.lines[0]).toMatchObject({ pixels: 0.75, late: 0 });
+    expect(test?.lines[0]?.picturesPerSecond).toBeCloseTo(60, 0);
     expect(game.info().screen).toBe("title");
     // The fights do not count for the player.
     expect(game.info().progress).toBe(progress);
@@ -305,7 +300,7 @@ describe("the self-test from the settings", () => {
       game.setFrameLimit(limit);
       game.startSelfTest(["queen", "flood"]);
       runFrames(10, 1000 / 120);
-      expect(game.info().selfTest?.limit).toBe(limit);
+      expect(game.info().selfTest?.settings.limit).toBe(limit);
       view.draw.mockClear();
       runFrames(120, 1000 / 120);
       game.closeSelfTest();

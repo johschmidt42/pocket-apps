@@ -45,9 +45,9 @@ import {
 } from "../content/campaign.ts";
 import {
   createSelfTest,
+  type Fight,
   type SelfTest,
   type SelfTestInfo,
-  type SelfTestStep,
   TEST_SEED,
 } from "./self-test.ts";
 import { sevenFigure } from "../models/seven-looks.ts";
@@ -949,7 +949,7 @@ export function createGame(
     return wavesOfFight(round, rolled);
   };
   /** The step of the self-test that the game plays now. */
-  let testedStep: SelfTestStep | null = null;
+  let testedStep: Fight | null = null;
   /**
    * The state of a new game.
    * - In the free play, the blocks get the next pattern in each game and in each wave. Thus each wave looks new.
@@ -1447,7 +1447,7 @@ export function createGame(
    * Starts the next step of the self-test: its level from the start, up to its moment. Seven has the gear of a player who
    * won all levels before it. After the last step, the table shows.
    */
-  const startTestStep = (next: SelfTestStep | null) => {
+  const startTestStep = (next: Fight | null) => {
     testedStep = next;
     if (next === null) {
       endTest?.();
@@ -1460,13 +1460,15 @@ export function createGame(
     showLevel();
     state.player.immortal = true;
     for (let tick = 0; tick < next.seconds * TICKS_PER_SECOND; tick++) step(state, bot(state));
-    view.setPicture({ pixels: next.pixels, glow: true });
+    // Each fight starts with all pixels: "Auto" does not keep what it found in the fight before.
+    view.setPicture({ pixels: 1, glow: graphics.glow });
+    applyPicture();
     screen = "playing";
     publish();
   };
   /**
    * Starts the self-test. Its fights are the same on each device: it does not take the setup or the
-   * progress of the player. But it takes the limit of the frame rate: at 60, a fast computer shows no difference.
+   * progress of the player. But it takes the settings of the picture: the frame rate, the resolution and the glow.
    */
   const startTest = (levels?: readonly LevelId[]) => {
     const before = { mode, level, progress, journey, games, screen };
@@ -1486,7 +1488,10 @@ export function createGame(
       ({ journey, games, screen } = before);
     };
     mode = "campaign";
-    selfTest = createSelfTest(frameLimit, levels);
+    selfTest = createSelfTest(
+      { limit: frameLimit, resolution: graphics.resolution, glow: graphics.glow },
+      levels,
+    );
     testStops = false;
     startTestStep(selfTest.info().step);
   };
@@ -1499,7 +1504,7 @@ export function createGame(
   /** Gives a picture to the self-test. At the end of a step, it starts the next one. */
   const measureStep = (now: number, worked: number) => {
     if (selfTest === null || testedStep === null || !selfTest.picture(now, worked)) return;
-    selfTest.end();
+    selfTest.end(view.pixelFactor());
     startTestStep(selfTest.info().step);
   };
 
