@@ -99,6 +99,7 @@ vi.mock("three", async (importOriginal) => ({
   WebGLRenderer: class {
     domElement = document.createElement("canvas");
     extensions = { has: () => true };
+    getContext = () => ({ readPixels: vi.fn() });
     setPixelRatio = vi.fn();
     setSize = vi.fn();
     compile = vi.fn();
@@ -1498,6 +1499,31 @@ describe("the picture of the game", () => {
     sharp.view.setPicture({ pixels: null, glow: false });
     expect(last.uniforms.glow?.value).toBeNull();
     sharp.view.dispose();
+  });
+
+  it("leaves out parts of the picture while the game runs, shows them again, and times some pictures", () => {
+    const { view, scene } = createView();
+    const state = createState(1);
+    const composer = gpu.composers.at(-1)!;
+    const shown = () => scene.children.filter((child) => child.visible).length;
+    show(view, state, 0.05);
+    const all = shown();
+    view.setHidden(["background", "enemies"]);
+    show(view, state, 0.05);
+    expect(shown()).toBe(all - 2);
+    view.setHidden([]);
+    show(view, state, 0.05);
+    expect(shown()).toBe(all);
+    composer.render.mockClear();
+    const { done, sent } = view.timePictures(5);
+    expect(composer.render).toHaveBeenCalledTimes(5);
+    expect(done).toBeGreaterThanOrEqual(sent);
+    // Without a picture, nothing draws.
+    composer.render.mockClear();
+    view.setHidden(["all"]);
+    view.draw();
+    expect(view.timePictures(5)).toEqual({ done: 0, sent: 0 });
+    expect(composer.render).not.toHaveBeenCalled();
   });
 
   it("draws with fewer pixels when many frames one after the other are slow", () => {

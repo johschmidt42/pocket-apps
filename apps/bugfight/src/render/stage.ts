@@ -16,6 +16,7 @@ import {
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import type { DrawTime } from "../game/self-test.ts";
 import { FIELD } from "../sim/field.ts";
 import { GlowPass } from "./glow-pass.ts";
 import { OutputSmoothingPass } from "./output-smoothing.ts";
@@ -85,6 +86,12 @@ export type Stage = {
   setPicture: (picture: { pixels: number | null; glow: boolean }) => void;
   /** The factor of the pixels that the picture draws now: 1 is the full resolution. */
   pixelFactor: () => number;
+  /**
+   * Draws the same picture some times one after the other and waits until the graphics chip is done: the time of one
+   * picture in milliseconds (the self-test, `game/self-test.ts`). Nothing else can tell this in Safari: a frame of the
+   * screen waits for the screen, and WebKit has no timer of the graphics chip.
+   */
+  timePictures: (pictures: number) => DrawTime;
   dispose: () => void;
 };
 
@@ -284,6 +291,30 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
     lastRender = now;
   };
 
+  const draw = () => {
+    if (ground === null) {
+      composer.render();
+      return;
+    }
+    // The ground: only what is behind the cut, with no background, and without the work before a picture.
+    drawsGround = true;
+    scene.background = null;
+    camera.near = GROUND_CUT;
+    camera.far = FAR;
+    camera.updateProjectionMatrix();
+    renderer.setRenderTarget(ground.target);
+    renderer.render(scene, camera);
+    // The rest: only what is in front of the cut, over the ground. The matrices are new from the ground pass.
+    drawsGround = false;
+    scene.background = ground.target.texture;
+    camera.near = NEAR;
+    camera.far = GROUND_CUT;
+    camera.updateProjectionMatrix();
+    scene.matrixWorldAutoUpdate = false;
+    composer.render();
+    scene.matrixWorldAutoUpdate = true;
+  };
+
   return {
     scene,
     canvas,
@@ -293,27 +324,23 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
     },
     render: () => {
       measure();
-      if (ground === null) {
-        composer.render();
-        return;
-      }
-      // The ground: only what is behind the cut, with no background, and without the work before a picture.
-      drawsGround = true;
-      scene.background = null;
-      camera.near = GROUND_CUT;
-      camera.far = FAR;
-      camera.updateProjectionMatrix();
-      renderer.setRenderTarget(ground.target);
-      renderer.render(scene, camera);
-      // The rest: only what is in front of the cut, over the ground. The matrices are new from the ground pass.
-      drawsGround = false;
-      scene.background = ground.target.texture;
-      camera.near = NEAR;
-      camera.far = GROUND_CUT;
-      camera.updateProjectionMatrix();
-      scene.matrixWorldAutoUpdate = false;
-      composer.render();
-      scene.matrixWorldAutoUpdate = true;
+      draw();
+    },
+    timePictures(pictures) {
+      const context = renderer.getContext();
+      // The browser waits for the graphics chip when the page reads a pixel.
+      const wait = () => {
+        context.readPixels(0, 0, 1, 1, context.RGBA, context.UNSIGNED_BYTE, new Uint8Array(4));
+      };
+      wait();
+      const start = performance.now();
+      for (let picture = 0; picture < pictures; picture++) draw();
+      const sent = performance.now();
+      wait();
+      return {
+        done: (performance.now() - start) / pictures,
+        sent: (sent - start) / pictures,
+      };
     },
     beforeDraw(next) {
       work = next;

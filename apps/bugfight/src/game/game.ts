@@ -42,6 +42,13 @@ import {
   wavesOfLevel,
   workshopsBefore,
 } from "../content/campaign.ts";
+import {
+  createSelfTest,
+  type SelfTestInfo,
+  type SelfTestStep,
+  SKIPPED_SECONDS,
+  TIMED_PICTURES,
+} from "./self-test.ts";
 import { sevenFigure } from "../models/seven-looks.ts";
 import {
   DEFAULT_SCENE,
@@ -329,6 +336,8 @@ export type GameInfo = {
    * the top right.
    */
   fps: boolean;
+  /** The self-test (`?selftest`): its running step and its lines. Null without it. */
+  selfTest: SelfTestInfo | null;
   hitAreas: boolean;
   /** Debug: nothing can hurt Seven. */
   immortal: boolean;
@@ -498,6 +507,8 @@ export type GameOptions = {
    * which part of the picture costs the time on a device? See `PictureOptions.hide`.
    */
   hide?: string[];
+  /** `?selftest`: the game plays and measures itself on this device, and shows a table (`self-test.ts`). */
+  selfTest?: boolean;
   /** The level of the fire power at the start. */
   level?: number;
   /**
@@ -674,6 +685,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  *   `?effects=false`): no short sounds. `?hide=seeds,effects,shake`: the picture does not show these layers. `?ground=0.5`:
  *   the painted ground has a part of the pixels. These seven are the only options with which the game still saves
  *   (`savesWith()`).
+ * - `?selftest`: the game measures itself on this device and shows a table (`self-test.ts`).
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
  *   `?flights=2`. A flyby and the lanes ignore `?entry`.
  * - `?crawl=rack` (`WOODLOUSE_ENTRIES` or `COCKROACH_ENTRIES`): the way in of the runners on the floor.
@@ -692,6 +704,7 @@ export function readOptions(search: string): GameOptions {
     bot: query.has("bot"),
   };
   if (query.has("log")) options.log = true;
+  if (query.has("selftest")) options.selfTest = true;
   if (query.has("fps") && query.get("fps") !== "false") options.fps = true;
   const pixels = numberOf(query, "pixels");
   if (pixels !== undefined) options.pixels = pixels;
@@ -1009,7 +1022,8 @@ export function createGame(
   const startLevel = () => levelOf(options.level ?? (mode === "free" ? firePower : 1));
   state.player.level = startLevel();
   if (options.spots !== undefined) state.player.spots = options.spots;
-  const bot = createBot({ rockets: true });
+  let bot = createBot({ rockets: true });
+  const selfTest = options.selfTest === true ? createSelfTest() : null;
   const loop = createLoop(TICK_SECONDS);
   const listeners = new Set<() => void>();
 
@@ -1116,6 +1130,7 @@ export function createGame(
     result,
     debug,
     fps: showsFps(),
+    selfTest: selfTest?.info() ?? null,
     hitAreas,
     immortal: state.player.immortal,
     timeFactor: debugFactor,
@@ -1400,6 +1415,39 @@ export function createGame(
     });
   };
 
+  /** The step of the self-test that the game plays now. */
+  let testedStep: SelfTestStep | null = null;
+  /**
+   * Starts the next step of the self-test: the same game from its start, up to the same moment. Then each step shows
+   * the same fight. After the last step, the game goes back to the title, under the table.
+   */
+  const startTestStep = (next: SelfTestStep | null) => {
+    testedStep = next;
+    if (next === null) {
+      view.setHidden([]);
+      screen = "title";
+      publish();
+      return;
+    }
+    mode = "free";
+    round = roundOf("ants");
+    games = 0;
+    bot = createBot({ rockets: true });
+    newGame();
+    state.player.immortal = true;
+    for (let tick = 0; tick < SKIPPED_SECONDS * TICKS_PER_SECOND; tick++) step(state, bot(state));
+    view.setHidden(next.hide);
+    view.setPicture({ pixels: next.pixels, glow: next.glow });
+    screen = "playing";
+    publish();
+  };
+  /** Gives a picture to the self-test. At the end of a step, it times some pictures and starts the next step. */
+  const measureStep = (now: number, worked: number) => {
+    if (selfTest === null || testedStep === null || !selfTest.picture(now, worked)) return;
+    selfTest.end(view.timePictures(TIMED_PICTURES));
+    startTestStep(selfTest.info().step);
+  };
+
   let handle = 0;
   const drawsNow = createFramePacer();
   let last = performance.now();
@@ -1416,6 +1464,8 @@ export function createGame(
     const real = Math.max(now - last, 0) / 1000;
     last = now;
     const workStart = performance.now();
+    if (selfTest !== null && testedStep === null && selfTest.info().lines.length === 0)
+      startTestStep(selfTest.info().step);
     let seconds = 0;
     // True in the picture of the big blast of a dead boss: the sounds play its explosion then.
     let bossBlast = false;
@@ -1487,7 +1537,8 @@ export function createGame(
       }
       seconds = frame.seconds;
       alpha = frame.alpha;
-      publishHud();
+      // The self-test also plays without the displays: then nothing tells the user interface about a new value.
+      if (testedStep?.displays !== false) publishHud();
       if (victoryIn !== null) {
         victoryIn -= real;
         if (victoryIn <= 0) {
@@ -1549,7 +1600,8 @@ export function createGame(
     } else if (screen !== "paused") {
       seconds = Math.min(real, LONGEST_FRAME_SECONDS);
     }
-    onFrame?.({
+    const sounds = testedStep?.sounds === false ? undefined : onFrame;
+    sounds?.({
       events,
       state,
       screen,
@@ -1567,7 +1619,9 @@ export function createGame(
 
     statSeconds += real;
     statPictures += 1;
-    statWork += performance.now() - workStart;
+    const worked = performance.now() - workStart;
+    statWork += worked;
+    measureStep(now, worked);
     if (statSeconds >= STATS_SECONDS) {
       picturesPerSecond = Math.round(statPictures / statSeconds);
       pictureMilliseconds = statWork / statPictures;
@@ -1804,6 +1858,8 @@ export function createGame(
     },
     setGraphics(next) {
       graphics = next;
+      // The self-test sets the picture itself.
+      if (testedStep !== null) return;
       view.setPicture({
         pixels: options.pixels ?? pixelsOf(next.resolution),
         glow: options.bloom !== false && next.glow,

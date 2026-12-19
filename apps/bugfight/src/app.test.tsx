@@ -26,6 +26,8 @@ function fakeFactory(supported = true) {
       hideFigures: vi.fn<View["hideFigures"]>(),
       setPicture: vi.fn<View["setPicture"]>(),
       pixelFactor: () => 1,
+      setHidden: vi.fn<View["setHidden"]>(),
+      timePictures: vi.fn<View["timePictures"]>(() => ({ done: 12, sent: 3 })),
       dispose: vi.fn<View["dispose"]>(),
     } satisfies View;
   }

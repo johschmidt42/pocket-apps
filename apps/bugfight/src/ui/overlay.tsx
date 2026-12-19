@@ -35,6 +35,7 @@ import { LevelToast } from "./level-toast.tsx";
 import { LogButton } from "./log-button.tsx";
 import { PauseScreen } from "./pause-screen.tsx";
 import { Score } from "./score.tsx";
+import { SelfTestPanel } from "./self-test-panel.tsx";
 import { SettingsScreen, type SaveGame } from "./settings-screen.tsx";
 import { SetupScreen } from "./setup-screen.tsx";
 import { SoundsScreen } from "./sounds-screen.tsx";
@@ -165,8 +166,12 @@ export function Overlay({
   const shop = info.screen === "workshop" && info.level?.kind === "workshop" ? info.level : null;
   const choice = shop === null ? null : openChoiceIn(shop, info.progress);
   const fork = shop === null ? null : openForkIn(shop, info.progress);
+  // The self-test shows its table in place of the screens. While it plays, the displays of the game are a part of the test.
+  if (info.selfTest !== null && info.selfTest.step?.displays !== true)
+    return <SelfTestPanel test={info.selfTest} />;
   return (
     <>
+      {info.selfTest !== null && <SelfTestPanel test={info.selfTest} />}
       {/* The boss first: its cry makes the field dark, but not the displays over it. */}
       {inGame && info.hud.boss !== null && <BossDisplay boss={info.hud.boss} />}
       {inGame && <Hud hud={info.hud} />}

@@ -110,6 +110,8 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress, saved?: S
     hideFigures: vi.fn<View["hideFigures"]>(),
     setPicture: vi.fn<View["setPicture"]>(),
     pixelFactor: () => 0.75,
+    setHidden: vi.fn<View["setHidden"]>(),
+    timePictures: vi.fn<View["timePictures"]>(() => ({ done: 12, sent: 3 })),
     dispose: vi.fn<() => void>(),
   } satisfies View;
   // jsdom has no layout. The picture of the field is 800 x 450 pixels at the top left of the window.
@@ -186,6 +188,51 @@ describe("the fixed pixels of the picture (?pixels)", () => {
     expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), expect.any(String), {
       pixels: 0.5,
     });
+  });
+});
+
+describe("the self-test (?selftest)", () => {
+  it("comes from the address, and the game does not save with it", () => {
+    expect(readOptions("?selftest")).toMatchObject({ selfTest: true });
+    expect(readOptions("?log")).not.toHaveProperty("selfTest");
+    expect(savesWith("?selftest")).toBe(false);
+  });
+
+  it("plays the same fight in each step, leaves out a part of the work, and ends with its lines", () => {
+    const { game, view } = setup({ selfTest: true });
+    expect(game.info().selfTest).toMatchObject({ number: 1, lines: [] });
+    runFrames(1);
+    expect(game.info().screen).toBe("playing");
+    expect(game.info().immortal).toBe(true);
+    const ticks: number[] = [];
+    const enemies: number[] = [];
+    for (let number = 1; number <= 12; number++) {
+      expect(game.info().selfTest?.number).toBe(number);
+      ticks.push(game.info().stats.tick);
+      enemies.push(game.info().stats.enemies);
+      // The settings of the player do not change the picture of the test.
+      view.setPicture.mockClear();
+      game.setGraphics({ resolution: "half", glow: false, showFps: false });
+      expect(view.setPicture).not.toHaveBeenCalled();
+      for (let frame = 0; frame < 400 && game.info().selfTest?.lines.length !== number; frame++)
+        runFrames(1);
+    }
+    // The first step: one picture came before this test read its tick.
+    expect(new Set(ticks.slice(1)).size).toBe(1);
+    expect(new Set(enemies).size).toBe(1);
+    expect(enemies[0]).toBeGreaterThan(10);
+    expect(view.setHidden).toHaveBeenCalledWith(["enemies", "player"]);
+    expect(view.setHidden).toHaveBeenCalledWith(["all"]);
+    expect(view.setHidden).toHaveBeenLastCalledWith([]);
+    const test = game.info().selfTest;
+    expect(test?.step).toBeNull();
+    expect(test?.lines).toHaveLength(12);
+    expect(test?.lines[0]).toMatchObject({ name: "normal", late: 0, draw: { done: 12, sent: 3 } });
+    expect(test?.lines[0]?.picturesPerSecond).toBeCloseTo(60, 0);
+    expect(game.info().screen).toBe("title");
+    // The test does not start again.
+    runFrames(5);
+    expect(game.info().screen).toBe("title");
   });
 });
 
