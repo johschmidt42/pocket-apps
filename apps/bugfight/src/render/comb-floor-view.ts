@@ -15,6 +15,9 @@ export type CombFloorView = {
   dispose: () => void;
 };
 
+/** A pixel with this alpha hides all that is behind it. */
+const SOLID = 0.998;
+
 export function createCombFloorView(): CombFloorView {
   const object = new Group();
   object.name = "comb-floor";
@@ -24,15 +27,21 @@ export function createCombFloorView(): CombFloorView {
   let picture: {
     texture: CanvasTexture;
     plane: PlaneGeometry;
-    material: MeshBasicMaterial;
+    materials: MeshBasicMaterial[];
   } | null = null;
   const paint = () => {
     const { width, height, wide, high } = COMB_FLOOR_PICTURE;
     const texture = canvasTexture(width, height, paintCombFloor);
     const plane = new PlaneGeometry(wide, high);
-    const material = new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
-    object.add(new Mesh(plane, material));
-    return { texture, plane, material };
+    // The solid part draws first and keeps its depth: the graphics chip then skips each pixel of the ground behind it. The
+    // floor covers nearly the whole field, and the ground has three or more full layers.
+    const solid = new MeshBasicMaterial({ map: texture, alphaTest: SOLID });
+    // The soft edges lie behind it: only they draw here.
+    const soft = new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
+    const edges = new Mesh(plane, soft);
+    edges.position.z = -0.1;
+    object.add(new Mesh(plane, solid), edges);
+    return { texture, plane, materials: [solid, soft] };
   };
 
   return {
@@ -46,7 +55,7 @@ export function createCombFloorView(): CombFloorView {
     dispose() {
       picture?.texture.dispose();
       picture?.plane.dispose();
-      picture?.material.dispose();
+      for (const material of picture?.materials ?? []) material.dispose();
     },
   };
 }

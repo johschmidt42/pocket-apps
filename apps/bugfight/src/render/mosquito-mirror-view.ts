@@ -10,7 +10,6 @@ import {
   PlaneGeometry,
   Scene,
   ShaderMaterial,
-  Vector4,
   WebGLRenderTarget,
   type CanvasTexture,
   type WebGLRenderer,
@@ -46,6 +45,8 @@ export type MosquitoMirrorView = {
   object: Group;
   /** `ground`: the way of the ground that is still to come, or less than 0: the way that it made since the end of the fight. */
   update: (state: GameState, events: readonly SimEvent[], seconds: number, ground: number) => void;
+  /** Draws her mirror image into its own picture, if it shows. It must be done before the stage draws (`Stage.drawFirst`). */
+  drawImage: (renderer: WebGLRenderer) => void;
   reset: () => void;
   dispose: () => void;
 };
@@ -57,6 +58,13 @@ const PLANE_VERTEX = /* glsl */ `
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
+
+/** Reads her picture at 8 places around a point: their sum shows where her edge is. The places are numbers, not math. */
+const AROUND = Array.from({ length: 8 }, (_, index) => {
+  const angle = (index / 8) * 2 * Math.PI;
+  const at = [Math.cos(angle), Math.sin(angle)].map((part) => (0.0062 * part).toFixed(6));
+  return `around += texture2D(picture, at + vec2(${at.join(", ")})).a;`;
+}).join("\n    ");
 
 /** Her mirror image: `tremble` makes the waves stronger (her song, a stab). `part`: how clear it is. */
 const IMAGE_FRAGMENT = /* glsl */ `
@@ -74,10 +82,7 @@ const IMAGE_FRAGMENT = /* glsl */ `
     vec2 at = bend(vUv);
     vec4 here = texture2D(picture, at);
     float around = 0.0;
-    for (int index = 0; index < 8; index++) {
-      float angle = float(index) * 0.7853982;
-      around += texture2D(picture, at + 0.0062 * vec2(cos(angle), sin(angle))).a;
-    }
+    ${AROUND}
     around /= 8.0;
     float light = dot(here.rgb, vec3(0.3, 0.55, 0.15));
     // Dark as ink with cold light: on the moon she is a silhouette, on the black water her silver rim shows her.
@@ -201,15 +206,15 @@ function createImage(plane: PlaneGeometry) {
   const mesh = new Mesh(plane, material);
   mesh.scale.set(IMAGE.size, IMAGE.size, 1);
   mesh.position.z = LAYER.weather + 12;
-  mesh.onBeforeRender = (renderer) => {
-    drawInto(renderer, target, scene, camera);
+  const draw = (renderer: WebGLRenderer) => {
+    if (mesh.visible) drawInto(renderer, target, scene, camera);
   };
-  return { figure, mesh, uniforms, target, material };
+  return { figure, mesh, uniforms, target, material, draw };
 }
 
 const oldClear = new Color();
 
-/** Draws a scene into a picture with a clear ground, in the middle of another picture. It leaves the renderer as it was. */
+/** Draws a scene into a picture with a clear ground. It leaves the renderer as it was. */
 function drawInto(
   renderer: WebGLRenderer,
   target: WebGLRenderTarget,
@@ -217,7 +222,6 @@ function drawInto(
   camera: OrthographicCamera,
 ): void {
   const before = renderer.getRenderTarget();
-  const viewport = renderer.getCurrentViewport(new Vector4());
   renderer.getClearColor(oldClear);
   const alpha = renderer.getClearAlpha();
   const { autoClear } = renderer;
@@ -228,7 +232,6 @@ function drawInto(
   renderer.autoClear = autoClear;
   renderer.setClearColor(oldClear, alpha);
   renderer.setRenderTarget(before);
-  renderer.state.viewport(viewport);
 }
 
 /** The looks of the leaves: dark greens of the night. */
@@ -388,6 +391,8 @@ function showPads({ pads }: Parts, list: readonly LilyPad[], boss: GiantMosquito
   });
 }
 
+/** A thinner mist does not show: then it does not draw. It covers the whole field, and its clouds take much math. */
+const LEAST_MIST = 0.002;
 /** How strong the mist is: it comes with her cry at the start of the phase of the mirror, and gets thin in the last phase. */
 export function mistOf(boss: GiantMosquito): number {
   if (boss.phase < 4) return 0;
@@ -521,6 +526,7 @@ export function createMosquitoMirrorView(): MosquitoMirrorView {
       parts.mistLook.time.value = time;
       if (boss === undefined) {
         parts.mistLook.strength.value *= Math.exp(-1.6 * seconds);
+        parts.mist.visible = parts.mistLook.strength.value > LEAST_MIST;
         for (const { material, holeMaterial } of parts.pads) {
           material.opacity *= Math.exp(-1.2 * seconds);
           holeMaterial.opacity = material.opacity;
@@ -533,8 +539,12 @@ export function createMosquitoMirrorView(): MosquitoMirrorView {
       before = 0;
       parts.ripple.visible = false;
       parts.mistLook.strength.value = mistOf(boss);
+      parts.mist.visible = parts.mistLook.strength.value > LEAST_MIST;
       showPads(parts, boss.pads, boss, time);
       showImage(parts, state, boss, seconds);
+    },
+    drawImage(renderer) {
+      parts?.image.draw(renderer);
     },
     reset() {
       place = null;

@@ -1,9 +1,9 @@
 import {
+  CircleGeometry,
   DynamicDrawUsage,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   Mesh,
-  PlaneGeometry,
   ShaderMaterial,
 } from "three";
 import { COMB } from "../content/waspqueen.ts";
@@ -50,6 +50,12 @@ export function cellLooks(cells: readonly BurstingCell[]): CellLook[] {
 
 /** More than the cells of the board: each one shows once. */
 const MOST = 140;
+
+/**
+ * The corners of the plane of a cell, from its middle: a burst reaches to 1.2 in the shader (`hex()`), and 1.3 is the scale
+ * of its plane.
+ */
+const REACH = (1.2 / 1.3) * 1.002;
 
 const VERTEX = /* glsl */ `
   attribute vec3 place;
@@ -126,7 +132,8 @@ const FRAGMENT = /* glsl */ `
       vec3 deep = mix(vec3(0.012, 0.008, 0.008), vec3(0.16, 0.11, 0.08), wall * (0.45 + 0.55 * smoothstep(0.2, -0.9, p.y - p.x * 0.4)));
       // The floor is broken: the meadow shows, far below. The rim of the hole throws a shade on the view.
       float day = 1.0 - smoothstep(0.35, 0.95, hex(p + vec2(0.1, -0.14)));
-      deep = mix(deep, meadow(vPlace) * (0.45 + 0.75 * day), broken * smoothstep(0.3, 1.0, since));
+      // Its clouds take much math: only a broken cell needs them.
+      if (broken > 0.5) deep = mix(deep, meadow(vPlace) * (0.45 + 0.75 * day), smoothstep(0.3, 1.0, since));
       color = vec4(deep, hole);
       // The torn edge of the paper is light, with a dark line.
       float torn = (1.0 - smoothstep(0.0, 0.05, abs(far - rim - 0.035))) * step(far, 0.97) * (1.0 - close);
@@ -170,14 +177,14 @@ const FRAGMENT = /* glsl */ `
       vec3 jet = mix(hot * 0.95, vec3(1.0, 0.8, 0.88), smoothstep(0.62, 0.05, far + 0.3 * part * rays));
       color = mix(color, vec4(jet, 1.0), inside * strong * (0.55 + 0.45 * rays));
     }
-    if (color.a < 0.01) discard;
     gl_FragColor = color;
     #include <colorspace_fragment>
   }
 `;
 
 export function createCombCellsMesh(): CombCellsMesh {
-  const plane = new PlaneGeometry(2, 2);
+  // A hexagon, not a square: the cells cover most of the field, and a square draws 80 % more pixels with nothing in them.
+  const plane = new CircleGeometry(REACH, 6, Math.PI / 6);
   const geometry = new InstancedBufferGeometry();
   geometry.index = plane.index;
   geometry.setAttribute("position", plane.getAttribute("position"));

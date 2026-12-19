@@ -1,3 +1,4 @@
+import type { Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import { Color } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PICNIC_FORMS } from "../content/scenes.ts";
@@ -157,7 +158,12 @@ describe("the hall of combs", () => {
     expect(view.object.visible).toBe(true);
     expect(view.object.position.y).toBe(600);
     view.update(true, 0);
-    expect(view.object.children).toHaveLength(1);
+    // The solid part hides the ground behind it. The soft edges lie behind the solid part.
+    expect(view.object.children).toHaveLength(2);
+    const [solid, edges] = view.object.children as Mesh<PlaneGeometry, MeshBasicMaterial>[];
+    expect(solid!.material).toMatchObject({ transparent: false, depthWrite: true });
+    expect(edges!.material).toMatchObject({ transparent: true, map: solid!.material.map });
+    expect(edges!.position.z).toBeLessThan(solid!.position.z);
     view.dispose();
   });
 });

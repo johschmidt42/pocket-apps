@@ -15,7 +15,7 @@ export function GraphicsScreen({
   onFrameLimit,
   graphics,
   onGraphics,
-  onSelfTest,
+  onBenchmark,
   onBack,
 }: {
   /** The limit of the frame rate: the rate of the screen, or 60 to save the battery. */
@@ -23,8 +23,8 @@ export function GraphicsScreen({
   onFrameLimit: (limit: FrameLimit) => void;
   graphics: GraphicsSettings;
   onGraphics: (graphics: GraphicsSettings) => void;
-  /** Starts the self-test: the game plays for about three minutes and measures this device. */
-  onSelfTest: () => void;
+  /** Opens the benchmark: the game plays by itself and measures this device. */
+  onBenchmark: () => void;
   onBack: () => void;
 }) {
   const texts = useTexts();
@@ -75,8 +75,8 @@ export function GraphicsScreen({
         />
       </div>
       <div className="flex items-center gap-[1.2cqw]">
-        <ActionButton onClick={onSelfTest}>{texts.selfTest.start}</ActionButton>
-        <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.selfTest.startInfo}</p>
+        <ActionButton onClick={onBenchmark}>{texts.selfTest.title}</ActionButton>
+        <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.selfTest.info}</p>
       </div>
     </MenuScreen>
   );

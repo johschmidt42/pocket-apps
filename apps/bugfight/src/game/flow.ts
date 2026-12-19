@@ -11,6 +11,7 @@
  * - "sounds": the sound lab: the candidates of the sounds of the game.
  * - "music": the music page: each piece of music of the game, and where it plays.
  * - "graphics": the settings of the picture: the frame rate, the resolution, the glow and the counter of the frames.
+ * - "benchmark": the choice of the fights that measure this device (`self-test.ts`).
  * - "gear": the gear of Seven, from the map or from a workshop: he changes the ways, the special weapons and the talismans that he owns.
  * - "workshop": the workshop of the mechanic, after Seven flew to her shop: the player buys upgrades.
  */
@@ -24,6 +25,7 @@ export type Screen =
   | "sounds"
   | "music"
   | "graphics"
+  | "benchmark"
   | "playing"
   | "gear"
   | "workshop"
@@ -65,6 +67,7 @@ export type FlowEvent =
   | "sounds"
   | "music"
   | "graphics"
+  | "benchmark"
   | "back"
   | "start"
   | "pause"
@@ -105,12 +108,15 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
       return screen === "settings" ? "music" : screen;
     case "graphics":
       return screen === "settings" ? "graphics" : screen;
+    case "benchmark":
+      return screen === "graphics" ? "benchmark" : screen;
     case "gear":
       return screen === "campaign" || screen === "workshop" ? "gear" : screen;
     case "bench":
       return screen === "gear" ? "workshop" : screen;
     case "back":
       if (screen === "gear") return "campaign";
+      if (screen === "benchmark") return "graphics";
       if (
         screen === "figures" ||
         screen === "catalog" ||

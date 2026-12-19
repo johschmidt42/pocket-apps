@@ -13,8 +13,9 @@ import { BoostTimers } from "./boost-timers.tsx";
 import { TalismanSigns } from "./talisman-signs.tsx";
 import type { Language } from "@pocket-apps/core/language";
 import type { Fullscreen } from "@pocket-apps/core/use-fullscreen";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Screen } from "../game/flow.ts";
+import { ALL_FIGHTS } from "../game/self-test.ts";
 import type { Game } from "../game/game.ts";
 import { DebugPanel } from "./debug-panel.tsx";
 import { CatalogScreen } from "./catalog-screen.tsx";
@@ -26,6 +27,7 @@ import { GearScreen } from "./gear-screen.tsx";
 import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
 import { FpsCounter } from "./fps-counter.tsx";
+import { BenchmarkScreen } from "./benchmark-screen.tsx";
 import { GraphicsScreen } from "./graphics-screen.tsx";
 import { Hud } from "./hud.tsx";
 import { FiguresScreen } from "./figures-screen.tsx";
@@ -105,6 +107,8 @@ export function Overlay({
   onToggleMute: () => void;
 }) {
   const info = useSyncExternalStore(game.subscribe, game.info);
+  // The chosen fights of the benchmark stay while the page is open: a second run is one click.
+  const [benchmark, setBenchmark] = useState(ALL_FIGHTS);
 
   // "#" or F1 opens and closes the debug panel. On a Mac, F1 needs the fn key, thus the second key.
   // The Enter key does the same as the main button of the screen: the campaign, start, fight, resume, a new game, or
@@ -267,7 +271,17 @@ export function Overlay({
           onFrameLimit={onFrameLimit}
           graphics={graphics}
           onGraphics={onGraphics}
-          onSelfTest={game.startSelfTest}
+          onBenchmark={game.openBenchmark}
+          onBack={game.back}
+        />
+      )}
+      {info.screen === "benchmark" && (
+        <BenchmarkScreen
+          chosen={benchmark}
+          onChoose={setBenchmark}
+          onStart={() => {
+            game.startSelfTest(benchmark);
+          }}
           onBack={game.back}
         />
       )}

@@ -83,7 +83,7 @@ export function SelfTestPanel({
           ))}
         </tbody>
       </table>
-      <p className="text-[1.1cqw] text-[#e6d2ad]">{texts.info}</p>
+      <p className="text-[1.1cqw] text-[#e6d2ad]">{texts.tableInfo}</p>
       <p role="status" className="text-[1.1cqw] font-bold">
         {saved !== null && texts.saved[saved]}
       </p>

@@ -289,9 +289,18 @@ const ENGLISH = {
   glow: "Glow",
   showFps: "Show FPS",
   selfTest: {
-    start: "Benchmark",
+    info: "Shows how fast this device is.",
     startInfo:
-      "The game plays levels of all chapters by itself for about three minutes and shows how fast this device is. Esc stops it.",
+      "The game plays these fights by itself, with all pixels and with fewer. Esc stops it.",
+    fights: "Fights",
+    all: "All",
+    none: "None",
+    chooseOne: "Choose one fight or more.",
+    time: (seconds: number) =>
+      seconds < 90
+        ? `About ${String(Math.round(seconds / 5) * 5)} seconds`
+        : `About ${String(Math.round(seconds / 60))} minutes`,
+    go: "Start",
     title: "Benchmark",
     running: "Benchmark",
     saved: {
@@ -303,7 +312,8 @@ const ENGLISH = {
     columns: ["FPS", "Late", "Longest ms", "JS ms", "Most JS ms"],
     pixels: (percent: number) => `${String(percent)} % pixels`,
     again: (name: string) => `${name}, again`,
-    info: "Late: frames of the screen without a new picture, in 4 seconds. JS: the work of the game for one picture.",
+    tableInfo:
+      "Late: frames of the screen without a new picture, in 4 seconds. JS: the work of the game for one picture.",
   },
   sevenLook: "Seven's look",
   sevenLookNames: { new: "New", classic: "Classic" } satisfies Record<SevenLook, string>,
@@ -3397,9 +3407,18 @@ const GERMAN: Texts = {
   glow: "Leuchten",
   showFps: "FPS zeigen",
   selfTest: {
-    start: "Benchmark",
+    info: "Zeigt, wie schnell dieses Gerät ist.",
     startInfo:
-      "Das Spiel spielt etwa drei Minuten lang allein Level aus allen Kapiteln und zeigt, wie schnell dieses Gerät ist. Esc beendet es.",
+      "Das Spiel spielt diese Kämpfe allein, mit allen Pixeln und mit weniger. Esc beendet es.",
+    fights: "Kämpfe",
+    all: "Alle",
+    none: "Keine",
+    chooseOne: "Wähle mindestens einen Kampf.",
+    time: (seconds: number) =>
+      seconds < 90
+        ? `Etwa ${String(Math.round(seconds / 5) * 5)} Sekunden`
+        : `Etwa ${String(Math.round(seconds / 60))} Minuten`,
+    go: "Start",
     title: "Benchmark",
     running: "Benchmark",
     saved: {
@@ -3411,7 +3430,8 @@ const GERMAN: Texts = {
     columns: ["FPS", "Spät", "Längste ms", "JS ms", "Meiste JS ms"],
     pixels: (percent: number) => `${String(percent)} % Pixel`,
     again: (name: string) => `${name}, noch einmal`,
-    info: "Spät: Bilder des Bildschirms ohne ein neues Bild vom Spiel, in 4 Sekunden. JS: die Arbeit des Spiels für ein Bild.",
+    tableInfo:
+      "Spät: Bilder des Bildschirms ohne ein neues Bild vom Spiel, in 4 Sekunden. JS: die Arbeit des Spiels für ein Bild.",
   },
   sevenLook: "Aussehen von Seven",
   sevenLookNames: { new: "Neu", classic: "Klassisch" },

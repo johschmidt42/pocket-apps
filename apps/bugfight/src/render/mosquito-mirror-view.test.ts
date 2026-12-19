@@ -109,6 +109,19 @@ describe("the mirror image of the giant mosquito", () => {
     expect(mistOf(boss)).toBeLessThan(0.7);
   });
 
+  it("draws the mist only while it shows: it covers the whole field", () => {
+    const { mist, boss, state, draw } = show(4);
+    expect(mist.visible).toBe(true);
+    const death = { type: "enemy-died", kind: "giantmosquito", x: boss.x, y: boss.y } as const;
+    expect(show(1).mist.visible).toBe(false);
+    // After her death, it goes away slowly.
+    state.enemies = [];
+    draw([death as never]);
+    expect(mist.visible).toBe(true);
+    for (let picture = 0; picture < 60; picture++) draw([], 0.1);
+    expect(mist.visible).toBe(false);
+  });
+
   it("shows the leaves, with the hole of her needle", () => {
     const { boss, draw, pads, view } = show(1);
     expect(pads.every(({ visible }) => !visible)).toBe(true);
@@ -163,23 +176,23 @@ describe("the mirror image of the giant mosquito", () => {
     expect(view.object.visible).toBe(false);
   });
 
-  it("draws its figure into a picture, and leaves the renderer as it was", () => {
-    const { image, view } = show(1);
+  it("draws its figure into a picture only while it shows, and leaves the renderer as it was", () => {
     const renderer = {
       getRenderTarget: () => "before",
-      getCurrentViewport: () => "viewport",
       getClearColor: vi.fn(),
       getClearAlpha: () => 0.5,
       autoClear: false,
       setRenderTarget: vi.fn(),
       setClearColor: vi.fn(),
       render: vi.fn(),
-      state: { viewport: vi.fn() },
     };
-    image.onBeforeRender(
-      renderer as never,
-      ...([] as never as [never, never, never, never, never]),
-    );
+    createMosquitoMirrorView().drawImage(renderer as never);
+    const { image, view } = show(1);
+    image.visible = false;
+    view.drawImage(renderer as never);
+    expect(renderer.render).not.toHaveBeenCalled();
+    image.visible = true;
+    view.drawImage(renderer as never);
     expect(renderer.render).toHaveBeenCalledTimes(1);
     expect(renderer.setRenderTarget).toHaveBeenLastCalledWith("before");
     expect(renderer.autoClear).toBe(false);

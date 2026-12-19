@@ -79,10 +79,30 @@ const VERTEX = `
   }
 `;
 
+/** How strong the two waves of the edge of a pool are. */
+const WOBBLE = { three: 0.025, five: 0.018 };
+/** The light of a lamp ends at 1.1 times its radius, and the waves move this edge: so far, squared. */
+const POOL_REACH = ((1.1 * (1 + WOBBLE.three + WOBBLE.five)) ** 2).toFixed(4);
+
+/**
+ * The waves at the edge of a pool, for its place: `three * sin(3 a + x) + five * sin(5 a + 2 x)` at the angle a. The shader
+ * multiplies these with the cosine and the sine of 3 a and 5 a.
+ */
+export function wavesAt(x: number): [number, number, number, number] {
+  return [
+    WOBBLE.three * Math.sin(x),
+    WOBBLE.three * Math.cos(x),
+    WOBBLE.five * Math.sin(2 * x),
+    WOBBLE.five * Math.cos(2 * x),
+  ];
+}
+
 // Each lamp is (x, y, radius, warmth). The edge of a pool wobbles a little: no hard, perfect circle. The blending
 // multiplies the floor with `gl_FragColor.rgb + gl_FragColor.a`: the light shows the stones, it does not cover them.
 const FRAGMENT = `
   uniform vec4 lamps[${String(MOST_LAMPS)}];
+  uniform vec4 waves[${String(MOST_LAMPS)}];
+  uniform int count;
   uniform vec3 night;
   uniform vec3 warm;
   uniform float dark;
@@ -90,13 +110,21 @@ const FRAGMENT = `
   void main() {
     float light = 0.0;
     float warmth = 0.0;
-    for (int i = 0; i < ${String(MOST_LAMPS)}; i++) {
+    for (int i = 0; i < count; i++) {
       vec4 lamp = lamps[i];
-      if (lamp.z <= 0.0) continue;
       vec2 way = at - lamp.xy;
-      float angle = atan(way.y, way.x);
-      float wobble = 1.0 + 0.025 * sin(angle * 3.0 + lamp.x) + 0.018 * sin(angle * 5.0 + lamp.x * 2.0);
-      float part = length(way) / (lamp.z * wobble);
+      float far = dot(way, way);
+      // Out of the pool, also with the wobble: most pixels are there. A lamp that is off has a radius of 0.
+      if (far >= lamp.z * lamp.z * ${POOL_REACH}) continue;
+      far = sqrt(far);
+      // The direction turned 3 and 5 times (complex numbers) gives the sine of 3 and 5 times its angle, with no atan and
+      // no sine. This runs for each pixel of the field.
+      vec2 one = way / max(far, 0.001);
+      vec2 two = vec2(one.x * one.x - one.y * one.y, 2.0 * one.x * one.y);
+      vec2 three = vec2(two.x * one.x - two.y * one.y, two.x * one.y + two.y * one.x);
+      vec2 five = vec2(three.x * two.x - three.y * two.y, three.x * two.y + three.y * two.x);
+      float wobble = 1.0 + dot(three, waves[i].xy) + dot(five, waves[i].zw);
+      float part = far / (lamp.z * wobble);
       light = 1.0 - (1.0 - light) * smoothstep(0.3, 1.1, part);
       float near = 1.0 - smoothstep(0.0, 1.05, part);
       warmth += lamp.w * near;
@@ -122,12 +150,21 @@ export function createDarkView(): DarkView {
   const lamps = new Group();
   lamps.name = "lamps";
   const pools = Array.from({ length: MOST_LAMPS }, () => new Vector4());
+  const waves = Array.from({ length: MOST_LAMPS }, () => new Vector4());
+  const count = { value: 0 };
   const dark = { value: 0 };
   const warm = { value: new Color() };
   const material = new ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
-    uniforms: { lamps: { value: pools }, night: { value: NIGHT }, warm, dark },
+    uniforms: {
+      lamps: { value: pools },
+      waves: { value: waves },
+      count,
+      night: { value: NIGHT },
+      warm,
+      dark,
+    },
     transparent: true,
     depthWrite: false,
     blending: CustomBlending,
@@ -193,6 +230,7 @@ export function createDarkView(): DarkView {
       cover.visible = plan !== undefined;
       dark.value = darkOf(state);
       if (plan !== undefined) warm.value.copy(LIGHTS[plan.kind]);
+      count.value = plan === undefined ? 0 : Math.min(state.lamps.length, MOST_LAMPS);
       pools.forEach((pool, index) => {
         const lamp = plan === undefined ? undefined : state.lamps[index];
         const thing = things[index];
@@ -207,6 +245,7 @@ export function createDarkView(): DarkView {
           return;
         }
         const { x, y } = between(lamp, alpha);
+        waves[index]?.set(...wavesAt(x));
         const flaring = lamp.flareTicks > 0;
         const beat = flicker(plan.kind, lamp.id, time);
         if (lamp.ball !== null) {

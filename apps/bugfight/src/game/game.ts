@@ -459,11 +459,13 @@ export type Game = {
   /** The gallery: turns the figure by a move of the mouse, in pixels, or back to the front view. */
   turnFigure: (dx: number, dy: number) => void;
   frontView: () => void;
+  /** Opens the choice of the fights of the self-test, from the settings of the picture. */
+  openBenchmark: () => void;
   /**
-   * Starts the self-test (`self-test.ts`) from the settings of the picture. It plays its own fights: nothing of them goes
-   * into the save game, and after it, the game has its setup again.
+   * Starts the self-test (`self-test.ts`) with these fights, from their choice. It plays its own fights: nothing of them
+   * goes into the save game, and after it, the game has its setup again.
    */
-  startSelfTest: () => void;
+  startSelfTest: (levels: readonly LevelId[]) => void;
   /** Closes the table of the self-test. While the test still plays, it stops it. */
   closeSelfTest: () => void;
   toggleDebug: () => void;
@@ -1466,7 +1468,7 @@ export function createGame(
    * Starts the self-test. Its fights are the same on each device: it does not take the setup or the
    * progress of the player. But it takes the limit of the frame rate: at 60, a fast computer shows no difference.
    */
-  const startTest = () => {
+  const startTest = (levels?: readonly LevelId[]) => {
     const before = { mode, level, progress, journey, games, screen };
     const { immortal } = state.player;
     endTest = () => {
@@ -1484,7 +1486,7 @@ export function createGame(
       ({ journey, games, screen } = before);
     };
     mode = "campaign";
-    selfTest = createSelfTest(frameLimit);
+    selfTest = createSelfTest(frameLimit, levels);
     testStops = false;
     startTestStep(selfTest.info().step);
   };
@@ -1948,6 +1950,9 @@ export function createGame(
     openGraphics() {
       change("graphics");
     },
+    openBenchmark() {
+      change("benchmark");
+    },
     openMusic() {
       if (screen !== "settings") return;
       piece = "musicMenu";
@@ -1974,8 +1979,8 @@ export function createGame(
     frontView() {
       changeGallery(frontView(gallery));
     },
-    startSelfTest() {
-      if (screen === "graphics" && selfTest === null) startTest();
+    startSelfTest(levels) {
+      if (screen === "benchmark" && selfTest === null && levels.length > 0) startTest(levels);
     },
     closeSelfTest() {
       if (selfTest !== null) closeTest();

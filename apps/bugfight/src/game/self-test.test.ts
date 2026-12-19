@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CAMPAIGN_LEVELS } from "../content/campaign.ts";
 import type { FrameLimit } from "../content/frame-limits.ts";
-import { createSelfTest, FIGHTS, type SelfTest } from "./self-test.ts";
+import { createSelfTest, FIGHTS, secondsOfTest, type SelfTest } from "./self-test.ts";
 
 /** Gives the running step pictures with these gaps in turn, until it is over. Returns the time of the last one. */
 function play(test: SelfTest, gaps: readonly number[], work: (picture: number) => number): number {
@@ -26,22 +26,24 @@ describe("the fights of the self-test", () => {
     expect(kinds).not.toContain("workshop");
   });
 
-  it("are all different, but the last one is the first one again", () => {
-    expect(new Set(FIGHTS.slice(1).map(({ level }) => level)).size).toBe(FIGHTS.length - 1);
-    expect(FIGHTS.at(-1)).toEqual(FIGHTS[0]);
+  it("are all different", () => {
+    expect(new Set(FIGHTS.map(({ level }) => level)).size).toBe(FIGHTS.length);
+  });
+
+  it("take about 11 seconds each, and all of them about three minutes", () => {
+    expect(secondsOfTest(["queen"])).toBeCloseTo(11, 0);
+    expect(secondsOfTest(["queen", "flood"])).toBeCloseTo(22, 0);
+    expect(secondsOfTest(FIGHTS.map(({ level }) => level))).toBeCloseTo(165, 0);
   });
 });
 
 describe("the self-test", () => {
-  const fights = [
-    { level: "toolbox", seconds: 10 },
-    { level: "queen", seconds: 30 },
-  ] as const;
+  const levels = ["toolbox", "queen"] as const;
 
   it("measures the pictures of a step after a moment to settle", () => {
-    const test = createSelfTest("60", fights);
+    const test = createSelfTest("60", levels);
     expect(test.info()).toEqual({
-      step: { level: "toolbox", seconds: 10, pixels: 1 },
+      step: { level: "toolbox", seconds: 33, pixels: 1 },
       number: 1,
       fights: 2,
       limit: "60",
@@ -77,7 +79,7 @@ describe("the self-test", () => {
 
   it("finds the frames without a picture at 60 and at the rate of the screen", () => {
     const late = (limit: FrameLimit, gaps: readonly number[]) => {
-      const test = createSelfTest(limit, fights);
+      const test = createSelfTest(limit, levels);
       for (let step = 0; step < 2; step++) {
         play(test, gaps, () => 4);
         test.end();
@@ -92,18 +94,25 @@ describe("the self-test", () => {
     expect(late("screen", [33, 34])).toBeGreaterThan(50);
   });
 
-  it("is done after its last step, and has a line for each fight", () => {
+  it("is done after its last step. All fights end with the first one again: it shows if the device got slower", () => {
     const test = createSelfTest();
     while (test.info().step !== null) test.end();
-    expect(test.info().lines.map(({ level }) => level)).toEqual(FIGHTS.map(({ level }) => level));
-    expect(test.info().number).toBe(FIGHTS.length);
+    const all = FIGHTS.map(({ level }) => level);
+    expect(test.info().lines.map(({ level }) => level)).toEqual([...all, all[0]]);
+    expect(test.info().number).toBe(FIGHTS.length + 1);
     // No step is left: one more end changes nothing.
     test.end();
-    expect(test.info().lines).toHaveLength(FIGHTS.length);
+    expect(test.info().lines).toHaveLength(FIGHTS.length + 1);
+  });
+
+  it("plays only the chosen fights, in their own order", () => {
+    const test = createSelfTest("60", ["roach-king", "flood"]);
+    while (test.info().step !== null) test.end();
+    expect(test.info().lines.map(({ level }) => level)).toEqual(["flood", "roach-king"]);
   });
 
   it("gives 0 for a step without pictures", () => {
-    const test = createSelfTest("60", fights);
+    const test = createSelfTest("60", levels);
     test.end();
     test.end();
     expect(test.info().lines[0]?.results[0]).toMatchObject({

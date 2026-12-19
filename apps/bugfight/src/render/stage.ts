@@ -71,6 +71,12 @@ export type Stage = {
    */
   beforeDraw: (work: () => void) => void;
   /**
+   * Gives the work that draws pictures of its own, before the stage starts its picture. Never draw into another target in
+   * the middle of it (for example in `Mesh.onBeforeRender`): the graphics chip of a tablet then saves the whole picture and
+   * loads it again.
+   */
+  drawFirst: (work: (renderer: WebGLRenderer) => void) => void;
+  /**
    * Changes the picture while the game runs (the settings of the graphics): `pixels` fixes the factor of the pixels,
    * null lets it follow the speed of the device; `glow` turns the glow effect on or off.
    */
@@ -264,7 +270,10 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
     lastRender = now;
   };
 
+  /** The pictures that must be ready before the picture of the stage (`drawFirst`). */
+  let first: (renderer: WebGLRenderer) => void = () => undefined;
   const draw = () => {
+    first(renderer);
     composer.render();
   };
 
@@ -281,6 +290,9 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
     },
     beforeDraw(next) {
       work = next;
+    },
+    drawFirst(next) {
+      first = next;
     },
     prepare(object) {
       // The scene is drawn into the target of the effects, not into the canvas: a program for the canvas has another

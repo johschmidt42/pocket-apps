@@ -56,7 +56,7 @@ it("writes each finished benchmark once into its own file", async () => {
     device: object;
     frameLimit: string;
   };
-  expect(report.lines).toHaveLength(FIGHTS.length);
+  expect(report.lines).toHaveLength(FIGHTS.length + 1);
   expect(report.lines[0]).toEqual({
     level: FIGHTS[0]?.level,
     results: [1, 0.9].map((pixels) => ({

@@ -8,13 +8,13 @@ it("shows the running step, and at the end a table with a line for each fight an
   const test = createSelfTest("screen");
   const onClose = vi.fn();
   const { rerender } = render(<SelfTestPanel test={test.info()} saved={null} onClose={onClose} />);
-  expect(screen.getByText(`Benchmark 1 / ${String(FIGHTS.length)}`)).toBeVisible();
+  expect(screen.getByText(`Benchmark 1 / ${String(FIGHTS.length + 1)}`)).toBeVisible();
   expect(screen.queryByRole("table")).toBeNull();
   while (test.info().step !== null) test.end();
   rerender(<SelfTestPanel test={test.info()} saved="saved" onClose={onClose} />);
   const rows = within(screen.getByRole("table")).getAllByRole("row");
   // Two rows are the head of the table. The last fight is the first one again.
-  expect(rows).toHaveLength(FIGHTS.length + 2);
+  expect(rows).toHaveLength(FIGHTS.length + 3);
   expect(screen.getByRole("columnheader", { name: "90 % pixels" })).toBeVisible();
   expect(screen.getByRole("heading")).toHaveTextContent("Frame rate: Maximum");
   const last = screen.getByRole("row", { name: /, again/ });

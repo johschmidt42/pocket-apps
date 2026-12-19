@@ -665,10 +665,22 @@ describe("the save game", () => {
     await user.click(await screen.findByRole("button", { name: "Settings" }));
     await user.click(await screen.findByRole("button", { name: "Graphics" }));
     await user.click(await screen.findByRole("button", { name: "Benchmark" }));
-    expect(await screen.findByText(/^Benchmark 1 \//)).toBeVisible();
+    // The choice of the fights: none, one, and the start.
+    await user.click(await screen.findByRole("button", { name: "None" }));
+    expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "The Queen" }));
+    expect(screen.getByText("About 10 seconds")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    expect(await screen.findByText("Benchmark 1 / 1")).toBeVisible();
     // Longer than the store waits before it saves a change.
     await new Promise((resolve) => setTimeout(resolve, 1500));
     expect(folder.files.get(FILE)?.text).toBe(before);
+    await user.keyboard("{Escape}");
+    // The choice comes back, and it is the same.
+    expect(await screen.findByRole("button", { name: "The Queen", pressed: true })).toBeVisible();
+    expect(screen.getByRole("button", { name: "The Flood", pressed: false })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "All" }));
+    expect(screen.getByText("About 3 minutes")).toBeVisible();
     await user.keyboard("{Escape}");
     expect(await screen.findByRole("heading", { level: 2, name: "Graphics" })).toBeVisible();
     await new Promise((resolve) => setTimeout(resolve, 1500));

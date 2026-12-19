@@ -1728,6 +1728,9 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     batch.sync();
     uploads.sync();
   });
+  stage.drawFirst((renderer) => {
+    if (mosquitoMirror.object.visible) mosquitoMirror.drawImage(renderer);
+  });
   prepareAll();
   let figures = true;
 

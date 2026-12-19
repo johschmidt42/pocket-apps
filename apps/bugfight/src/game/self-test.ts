@@ -16,8 +16,7 @@ type Fight = {
 
 /**
  * The fights in their order. Most of them take the most time of the graphics chip in their chapter (measured for all
- * levels on a Mac, 2026-12-19: `PERFORMANCE.md`). The last one is the first one again: it shows if the device got slower
- * (heat).
+ * levels on a Mac, 2026-12-19: `PERFORMANCE.md`).
  */
 export const FIGHTS: readonly Fight[] = [
   { level: "before-storm", seconds: 3 },
@@ -34,8 +33,25 @@ export const FIGHTS: readonly Fight[] = [
   { level: "boiler-room", seconds: 8 },
   { level: "candlelight", seconds: 26 },
   { level: "roach-king", seconds: 42 },
-  { level: "before-storm", seconds: 3 },
 ];
+
+/** The levels of all fights, in their order. */
+export const ALL_FIGHTS: readonly LevelId[] = FIGHTS.map(({ level }) => level);
+
+/**
+ * The fights of a test: the chosen ones, in the order of `FIGHTS`. With all of them, the first one comes again at the end:
+ * it shows if the device got slower (heat).
+ */
+function fightsOf(levels: readonly LevelId[]): readonly Fight[] {
+  const chosen = FIGHTS.filter(({ level }) => levels.includes(level));
+  return chosen.length < FIGHTS.length ? chosen : [...chosen, ...chosen.slice(0, 1)];
+}
+
+/** About how long a test of these fights takes, in seconds. A step also needs a moment to play up to its start. */
+export function secondsOfTest(levels: readonly LevelId[]): number {
+  const step = (SETTLE_MS + MEASURED_MS) / 1000 + 0.3;
+  return fightsOf(levels).length * TESTED_PIXELS.length * step;
+}
 
 /** Each fight plays once with each of these parts of the pixels in each direction. */
 export const TESTED_PIXELS = [1, 0.9] as const;
@@ -101,8 +117,9 @@ export type SelfTest = {
 
 export function createSelfTest(
   limit: FrameLimit = "60",
-  fights: readonly Fight[] = FIGHTS,
+  levels: readonly LevelId[] = ALL_FIGHTS,
 ): SelfTest {
+  const fights = fightsOf(levels);
   const lines: SelfTestLine[] = [];
   let results: SelfTestResult[] = [];
   let start: number | null = null;

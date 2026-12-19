@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { arenaLamps, CELLAR_LAMPS, LAMP_KINDS, type LampPlan } from "../content/lamps.ts";
 import { moveLamps } from "../sim/lamps.ts";
 import { createState } from "../sim/state.ts";
-import { createDarkView, flicker, LIGHTS } from "./dark-view.ts";
+import { createDarkView, flicker, LIGHTS, wavesAt } from "./dark-view.ts";
 
 beforeEach(() => {
   // jsdom has no 2D canvas.
@@ -82,6 +82,23 @@ describe("the dark of the cellar", () => {
     }
     const lights = LAMP_KINDS.map((kind) => LIGHTS[kind].getHexString());
     expect(new Set(lights).size).toBe(LAMP_KINDS.length);
+  });
+
+  it("gives a pool the waves of its edge for any place of its lamp", () => {
+    for (const x of [-470, 0, 33.3]) {
+      const [a, b, c, d] = wavesAt(x);
+      for (const angle of [-2.5, 0, 0.4, 3]) {
+        const edge =
+          a * Math.cos(3 * angle) +
+          b * Math.sin(3 * angle) +
+          c * Math.cos(5 * angle) +
+          d * Math.sin(5 * angle);
+        expect(edge).toBeCloseTo(
+          0.025 * Math.sin(3 * angle + x) + 0.018 * Math.sin(5 * angle + 2 * x),
+          10,
+        );
+      }
+    }
   });
 
   it("flickers only a little", () => {

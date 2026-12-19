@@ -231,14 +231,14 @@ describe("the self-test (?selftest)", () => {
     }
     // Both steps of a fight start at the same moment of the same fight. The first one had two pictures before this.
     for (let step = 2; step < starts.length; step += 2) expect(starts[step]).toBe(starts[step + 1]);
-    expect(starts).toHaveLength(2 * FIGHTS.length);
+    expect(starts).toHaveLength(2 * (FIGHTS.length + 1));
     expect(quiet).toEqual([]);
     // A fight with waves starts in the middle of one: many figures are a large part of the work.
     expect(crowds.filter(({ enemies }) => enemies <= 20)).toEqual([]);
     expect(onFrame).not.toHaveBeenCalled();
     expect(view.setPicture).toHaveBeenLastCalledWith({ pixels: 0.5, glow: false });
     const test = game.info().selfTest;
-    expect(test?.lines).toHaveLength(FIGHTS.length);
+    expect(test?.lines).toHaveLength(FIGHTS.length + 1);
     expect(test?.lines[0]?.results[0]).toMatchObject({ pixels: 1, late: 0 });
     expect(test?.lines[0]?.results[0]?.picturesPerSecond).toBeCloseTo(60, 0);
     expect(game.info().screen).toBe("title");
@@ -254,9 +254,9 @@ describe("the self-test (?selftest)", () => {
 });
 
 describe("the self-test from the settings", () => {
-  it("starts only on the page of the graphics, stops with Esc, and gives the setup back", () => {
+  it("starts only on its page, and not without a fight, stops with Esc, and gives the setup back", () => {
     const { game, view } = setup();
-    game.startSelfTest();
+    game.startSelfTest(["queen", "flood"]);
     expect(game.info().selfTest).toBeNull();
     game.openSetup();
     game.setScene("pond");
@@ -265,10 +265,13 @@ describe("the self-test from the settings", () => {
     game.back();
     game.openSettings();
     game.openGraphics();
+    game.openBenchmark();
     game.closeSelfTest();
-    expect(game.info().screen).toBe("graphics");
+    game.startSelfTest([]);
+    expect(game.info().selfTest).toBeNull();
+    expect(game.info().screen).toBe("benchmark");
 
-    game.startSelfTest();
+    game.startSelfTest(["queen", "flood"]);
     runFrames(3);
     expect(game.info()).toMatchObject({ screen: "playing", mode: "campaign" });
     expect(game.info().selfTest?.number).toBe(1);
@@ -276,30 +279,31 @@ describe("the self-test from the settings", () => {
     runFrames(1);
     expect(game.info()).toMatchObject({
       selfTest: null,
-      screen: "graphics",
+      screen: "benchmark",
       scene: "pond",
       firePower: 3,
     });
     expect(game.info().round).toBe(round);
     expect(view.setScene).toHaveBeenLastCalledWith("pond", undefined);
     runFrames(3);
-    expect(game.info().screen).toBe("graphics");
+    expect(game.info().screen).toBe("benchmark");
 
     // The close button does the same while the test plays.
-    game.startSelfTest();
+    game.startSelfTest(["queen", "flood"]);
     runFrames(3);
     game.closeSelfTest();
-    expect(game.info()).toMatchObject({ selfTest: null, screen: "graphics" });
+    expect(game.info()).toMatchObject({ selfTest: null, screen: "benchmark" });
   });
 
   it("takes the frame rate of the settings: 60, or each frame of the screen", () => {
     const { game, view } = setup();
     game.openSettings();
     game.openGraphics();
+    game.openBenchmark();
     /** The pictures of one second on a screen of 120 Hz. */
     const pictures = (limit: FrameLimit) => {
       game.setFrameLimit(limit);
-      game.startSelfTest();
+      game.startSelfTest(["queen", "flood"]);
       runFrames(10, 1000 / 120);
       expect(game.info().selfTest?.limit).toBe(limit);
       view.draw.mockClear();
@@ -318,11 +322,12 @@ describe("the self-test from the settings", () => {
     const { mode, level } = game.info();
     game.openSettings();
     game.openGraphics();
+    game.openBenchmark();
     const [scene] = view.setScene.mock.lastCall ?? [];
-    game.startSelfTest();
+    game.startSelfTest(["queen", "flood"]);
     runFrames(3);
     game.closeSelfTest();
-    expect(game.info()).toMatchObject({ mode, level, screen: "graphics" });
+    expect(game.info()).toMatchObject({ mode, level, screen: "benchmark" });
     expect(view.setScene.mock.lastCall?.[0]).toBe(scene);
   });
 });
