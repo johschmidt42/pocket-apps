@@ -21,6 +21,7 @@ import type { Moment, View } from "../render/view.ts";
 import type { SoundFrame } from "../audio/game-sounds.ts";
 import type { GameState } from "../sim/state.ts";
 import { DEFAULT_ROUND, FACTORS, RANDOM, roundOf, type Round } from "../content/rounds.ts";
+import { FIGHTS } from "./self-test.ts";
 import { createGame, readOptions, savesWith, type Game, type GameOptions } from "./game.ts";
 import { schema, type CampaignProgress, type SavedSetup } from "../schema.ts";
 
@@ -110,9 +111,6 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress, saved?: S
     hideFigures: vi.fn<View["hideFigures"]>(),
     setPicture: vi.fn<View["setPicture"]>(),
     pixelFactor: () => 0.75,
-    setHidden: vi.fn<View["setHidden"]>(),
-    setGroundApart: vi.fn<View["setGroundApart"]>(),
-    timePictures: vi.fn<View["timePictures"]>(() => ({ done: 12, sent: 3 })),
     dispose: vi.fn<() => void>(),
   } satisfies View;
   // jsdom has no layout. The picture of the field is 800 x 450 pixels at the top left of the window.
@@ -199,48 +197,59 @@ describe("the self-test (?selftest)", () => {
     expect(savesWith("?selftest")).toBe(false);
   });
 
-  it("plays the same fight in each step, leaves out a part of the work, and ends with its lines", () => {
-    const { game, view } = setup({ selfTest: true });
-    runFrames(1);
-    expect(game.info().selfTest).toMatchObject({ number: 1, lines: [] });
-    expect(game.info().screen).toBe("playing");
-    expect(game.info().immortal).toBe(true);
-    const ticks: number[] = [];
-    const enemies: number[] = [];
-    for (let number = 1; number <= 11; number++) {
-      expect(game.info().selfTest?.number).toBe(number);
-      ticks.push(game.info().stats.tick);
-      enemies.push(game.info().stats.enemies);
+  it("plays each fight with all and with fewer pixels, the bot shoots while it measures, and the table shows", () => {
+    const { game, view, state, onFrame } = setup({ selfTest: true });
+    const { progress } = game.info();
+    runFrames(2);
+    expect(game.info()).toMatchObject({ screen: "playing", mode: "campaign", immortal: true });
+    const starts: string[] = [];
+    const quiet: string[] = [];
+    const crowds: { level: string; enemies: number }[] = [];
+    for (let { selfTest } = game.info(); selfTest?.step != null; { selfTest } = game.info()) {
+      const { step, number } = selfTest;
+      expect(game.info().level?.id).toBe(step.level);
+      expect(view.setPicture).toHaveBeenLastCalledWith({ pixels: step.pixels, glow: true });
       // The settings of the player do not change the picture of the test.
       view.setPicture.mockClear();
       game.setGraphics({ resolution: "half", glow: false, showFps: false });
       expect(view.setPicture).not.toHaveBeenCalled();
-      for (let frame = 0; frame < 400 && game.info().selfTest?.lines.length !== number; frame++)
+      const { enemies, tick } = game.info().stats;
+      if (game.info().level?.kind === "waves") crowds.push({ level: step.level, enemies });
+      starts.push(`${step.level}: ${String(enemies)} enemies at ${String(tick)}`);
+      let shots = 0;
+      while (
+        game.info().selfTest?.number === number &&
+        game.info().selfTest?.step?.pixels === step.pixels
+      ) {
         runFrames(1);
+        shots += view.update.mock.lastCall![1].events.filter(
+          ({ type }) => type === "seed-shot",
+        ).length;
+      }
+      if (shots === 0) quiet.push(step.level);
     }
-    // The first step: one picture came before this test read its tick.
-    expect(new Set(ticks.slice(1)).size).toBe(1);
-    expect(new Set(enemies).size).toBe(1);
-    expect(enemies[0]).toBeGreaterThan(10);
-    expect(view.setHidden).toHaveBeenCalledWith(["enemies", "player"]);
-    expect(view.setHidden).toHaveBeenCalledWith(["all"]);
-    expect(view.setHidden).toHaveBeenLastCalledWith([]);
-    expect(view.setGroundApart).toHaveBeenCalledWith(true);
-    expect(view.setGroundApart).toHaveBeenLastCalledWith(false);
+    // Both steps of a fight start at the same moment of the same fight. The first one had two pictures before this.
+    for (let step = 2; step < starts.length; step += 2) expect(starts[step]).toBe(starts[step + 1]);
+    expect(starts).toHaveLength(2 * FIGHTS.length);
+    expect(quiet).toEqual([]);
+    // A fight with waves starts in the middle of one: many figures are a large part of the work.
+    expect(crowds.filter(({ enemies }) => enemies <= 20)).toEqual([]);
+    expect(onFrame).not.toHaveBeenCalled();
     expect(view.setPicture).toHaveBeenLastCalledWith({ pixels: 0.5, glow: false });
     const test = game.info().selfTest;
-    expect(test?.step).toBeNull();
-    expect(test?.lines).toHaveLength(11);
-    expect(test?.lines[0]).toMatchObject({ name: "normal", late: 0, draw: { done: 12, sent: 3 } });
-    expect(test?.lines[0]?.picturesPerSecond).toBeCloseTo(60, 0);
+    expect(test?.lines).toHaveLength(FIGHTS.length);
+    expect(test?.lines[0]?.results[0]).toMatchObject({ pixels: 1, late: 0 });
+    expect(test?.lines[0]?.results[0]?.picturesPerSecond).toBeCloseTo(60, 0);
     expect(game.info().screen).toBe("title");
+    // The fights do not count for the player.
+    expect(game.info().progress).toBe(progress);
+    expect(state().player.immortal).toBe(false);
     // The test does not start again. "Back" closes the table.
     runFrames(5);
-    expect(game.info().screen).toBe("title");
-    expect(game.info().immortal).toBe(false);
+    expect(game.info()).toMatchObject({ screen: "title", immortal: false });
     game.back();
     expect(game.info()).toMatchObject({ selfTest: null, screen: "title" });
-  });
+  }, 30_000);
 });
 
 describe("the self-test from the settings", () => {
@@ -260,7 +269,7 @@ describe("the self-test from the settings", () => {
 
     game.startSelfTest();
     runFrames(3);
-    expect(game.info()).toMatchObject({ screen: "playing", scene: "garden", firePower: 1 });
+    expect(game.info()).toMatchObject({ screen: "playing", mode: "campaign" });
     expect(game.info().selfTest?.number).toBe(1);
     window.dispatchEvent(new Event("blur"));
     runFrames(1);

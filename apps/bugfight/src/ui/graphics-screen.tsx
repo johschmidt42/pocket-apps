@@ -23,7 +23,7 @@ export function GraphicsScreen({
   onFrameLimit: (limit: FrameLimit) => void;
   graphics: GraphicsSettings;
   onGraphics: (graphics: GraphicsSettings) => void;
-  /** Starts the self-test: the game plays for a minute and measures this device. */
+  /** Starts the self-test: the game plays for about three minutes and measures this device. */
   onSelfTest: () => void;
   onBack: () => void;
 }) {

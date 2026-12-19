@@ -6,6 +6,7 @@ import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/se
 import { DEFAULT_SEVEN_LOOK, type SevenLook } from "../content/seven-looks.ts";
 import type { CampaignFlow, CampaignProgress, SavedSetup } from "../schema.ts";
 import {
+  CAMPAIGN_LEVELS,
   type Bonuses,
   bonusesOf,
   CAMPAIGN_WEAPONS,
@@ -47,8 +48,7 @@ import {
   type SelfTest,
   type SelfTestInfo,
   type SelfTestStep,
-  SKIPPED_SECONDS,
-  steadyDrawTime,
+  TEST_SEED,
 } from "./self-test.ts";
 import { sevenFigure } from "../models/seven-looks.ts";
 import {
@@ -460,7 +460,7 @@ export type Game = {
   turnFigure: (dx: number, dy: number) => void;
   frontView: () => void;
   /**
-   * Starts the self-test (`self-test.ts`) from the settings of the picture. It plays its own fight: nothing of it goes
+   * Starts the self-test (`self-test.ts`) from the settings of the picture. It plays its own fights: nothing of them goes
    * into the save game, and after it, the game has its setup again.
    */
   startSelfTest: () => void;
@@ -946,6 +946,8 @@ export function createGame(
     rolled = rollRound(round, () => random(dice));
     return wavesOfFight(round, rolled);
   };
+  /** The step of the self-test that the game plays now. */
+  let testedStep: SelfTestStep | null = null;
   /**
    * The state of a new game.
    * - In the free play, the blocks get the next pattern in each game and in each wave. Thus each wave looks new.
@@ -997,7 +999,9 @@ export function createGame(
               (freeTalismans.includes("thistle") ? 1 + TALISMAN.thistle.pollen : 1),
             drops: FACTORS.drops[round.settings.drops],
           };
-    const created = createState(seedBase + games, first, { next, again, ...rules });
+    // The self-test plays the same fights each time, on each device.
+    const seed = testedStep === null ? seedBase + games : TEST_SEED;
+    const created = createState(seed, first, { next, again, ...rules });
     const weapons = weaponsOfGame();
     created.player.primary = weapons.primary;
     created.player.weapon = startWeapon();
@@ -1435,13 +1439,11 @@ export function createGame(
       glow: options.bloom !== false && graphics.glow,
     });
   };
-  /** The step of the self-test that the game plays now. */
-  let testedStep: SelfTestStep | null = null;
   /** Puts back what the self-test changed. Null when no test plays. */
   let endTest: (() => void) | null = null;
   /**
-   * Starts the next step of the self-test: the same game from its start, up to the same moment. Then each step shows
-   * the same fight. After the last step, the table shows.
+   * Starts the next step of the self-test: its level from the start, up to its moment. Seven has the gear of a player who
+   * won all levels before it. After the last step, the table shows.
    */
   const startTestStep = (next: SelfTestStep | null) => {
     testedStep = next;
@@ -1450,38 +1452,25 @@ export function createGame(
       publish();
       return;
     }
-    games = 0;
+    progress = progressBefore(next.level);
+    level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === next.level)?.level ?? null;
     bot = createBot({ rockets: true });
-    newGame();
+    showLevel();
     state.player.immortal = true;
-    for (let tick = 0; tick < SKIPPED_SECONDS * TICKS_PER_SECOND; tick++) step(state, bot(state));
-    view.setHidden(next.hide);
-    view.setGroundApart(next.groundApart);
-    view.setPicture({ pixels: next.pixels, glow: next.glow });
+    for (let tick = 0; tick < next.seconds * TICKS_PER_SECOND; tick++) step(state, bot(state));
+    view.setPicture({ pixels: next.pixels, glow: true });
     screen = "playing";
     publish();
   };
-  /** Starts the self-test. Its fight is the same on each device: it does not take the setup of the player. */
+  /** Starts the self-test. Its fights are the same on each device: it does not take the setup or the progress of the player. */
   const startTest = () => {
-    const before = {
-      mode,
-      round,
-      games,
-      primary,
-      special,
-      firePower,
-      freeTalismans,
-      scene,
-      screen,
-    };
+    const before = { mode, level, progress, journey, games, screen };
     const { immortal } = state.player;
     endTest = () => {
       endTest = null;
       testedStep = null;
-      ({ mode, round, games, primary, special, firePower, freeTalismans, scene, screen } = before);
+      ({ mode, level, progress } = before);
       state.player.immortal = immortal;
-      view.setHidden(options.hide ?? []);
-      view.setGroundApart(options.ground === "apart");
       applyPicture();
       // The title hides the scene, but the other menus show it.
       if (mode === "campaign") showLevel();
@@ -1489,16 +1478,9 @@ export function createGame(
         view.setScene(scene, options.form);
         newGame();
       }
-      games = before.games;
+      ({ journey, games, screen } = before);
     };
-    mode = "free";
-    round = roundOf("ants");
-    primary = DEFAULT_PRIMARY;
-    special = DEFAULT_SPECIAL;
-    firePower = 1;
-    freeTalismans = [];
-    scene = DEFAULT_SCENE;
-    view.setScene(scene);
+    mode = "campaign";
     selfTest = createSelfTest();
     testStops = false;
     startTestStep(selfTest.info().step);
@@ -1509,13 +1491,10 @@ export function createGame(
     selfTest = null;
     publish();
   };
-  /** Gives a picture to the self-test. At the end of a step, it times some pictures and starts the next step. */
+  /** Gives a picture to the self-test. At the end of a step, it starts the next one. */
   const measureStep = (now: number, worked: number) => {
     if (selfTest === null || testedStep === null || !selfTest.picture(now, worked)) return;
-    const before = () => {
-      update(1 / 60, []);
-    };
-    selfTest.end(steadyDrawTime((pictures) => view.timePictures(pictures, before)));
+    selfTest.end();
     startTestStep(selfTest.info().step);
   };
 
@@ -1555,7 +1534,9 @@ export function createGame(
       const frame = loop.advance(real);
       for (let tick = 0; tick < frame.ticks; tick++) {
         const input = controls.read(state.player.x, state.player.y);
-        events.push(...step(state, options.bot === true ? bot(state) : input));
+        // In the self-test, the bot plays on while it measures: shots, hits and bursts are a large part of the work.
+        const botPlays = options.bot === true || testedStep !== null;
+        events.push(...step(state, botPlays ? bot(state) : input));
       }
       bestProgress = Math.max(bestProgress, roundProgress(state));
       log?.happened(events, state);
@@ -1631,7 +1612,8 @@ export function createGame(
             slowSeconds = SLOW_MOTION.holdSeconds + SLOW_MOTION.returnSeconds;
         }
       }
-      if (state.over !== null) {
+      // The bot can win a fight of the self-test: that is no win of the player.
+      if (state.over !== null && testedStep === null) {
         endSeconds += seconds;
         if (bossHoldsEnd(state)) heldSeconds = endSeconds;
         const endAt = state.over === "won" ? (wonEnd ?? END_SECONDS.won) : END_SECONDS.lost;
@@ -1672,18 +1654,20 @@ export function createGame(
     } else if (screen !== "paused") {
       seconds = Math.min(real, LONGEST_FRAME_SECONDS);
     }
-    onFrame?.({
-      events,
-      state,
-      screen,
-      scene: shownScene(),
-      variation: musicVariation(),
-      part: shownPart(),
-      piece,
-      bossBlast,
-      levelUnlocked,
-      ended: false,
-    });
+    // The self-test is quiet: it goes through many places, and each one has its own music.
+    if (testedStep === null)
+      onFrame?.({
+        events,
+        state,
+        screen,
+        scene: shownScene(),
+        variation: musicVariation(),
+        part: shownPart(),
+        piece,
+        bossBlast,
+        levelUnlocked,
+        ended: false,
+      });
     update(seconds, events);
     // Without the screens on top (`?hide_ui=true`), the scene shows on each screen.
     if (options.hideUi === true || !COVERING_SCREENS.includes(screen)) view.draw();

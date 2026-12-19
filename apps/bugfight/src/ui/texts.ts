@@ -1,4 +1,3 @@
-import type { SelfTestName } from "../game/self-test.ts";
 import type { FrameLimit } from "../content/frame-limits.ts";
 import type { ResolutionChoice } from "../content/graphics.ts";
 import type { SevenLook } from "../content/seven-looks.ts";
@@ -292,7 +291,7 @@ const ENGLISH = {
   selfTest: {
     start: "Benchmark",
     startInfo:
-      "The game plays by itself for a minute and shows how fast this device is. Esc stops it.",
+      "The game plays levels of all chapters by itself for about three minutes and shows how fast this device is. Esc stops it.",
     title: "Benchmark",
     running: "Benchmark",
     saved: {
@@ -300,22 +299,11 @@ const ENGLISH = {
       saved: "The result is in your data folder.",
       failed: "The result is not saved. Take a screenshot.",
     },
-    without: "Setup",
-    columns: ["FPS", "Late", "Longest ms", "JS ms", "Most JS ms", "Draw ms", "Sent ms"],
-    info: "Late: gaps over 25 ms in 4 seconds. Draw: one picture until the GPU is done. Over 16.7 ms, 60 FPS are not possible.",
-    names: {
-      normal: "All",
-      groundApart: "Ground: layer by layer",
-      noFigures: "No figures",
-      noGround: "No ground",
-      noGlow: "No glow",
-      pixels90: "90 % pixels",
-      pixels75: "75 % pixels",
-      pixels50: "50 % pixels",
-      noPicture: "No picture",
-      groundApartAgain: "Ground: layer by layer, again",
-      normalAgain: "All, again",
-    } satisfies Record<SelfTestName, string>,
+    fight: "Fight",
+    columns: ["FPS", "Late", "Longest ms", "JS ms", "Most JS ms"],
+    pixels: (percent: number) => `${String(percent)} % pixels`,
+    again: (name: string) => `${name}, again`,
+    info: "Late: gaps over 25 ms between two pictures, in 4 seconds. JS: the work of the game for one picture.",
   },
   sevenLook: "Seven's look",
   sevenLookNames: { new: "New", classic: "Classic" } satisfies Record<SevenLook, string>,
@@ -3411,7 +3399,7 @@ const GERMAN: Texts = {
   selfTest: {
     start: "Benchmark",
     startInfo:
-      "Das Spiel spielt eine Minute allein und zeigt, wie schnell dieses Gerät ist. Esc beendet es.",
+      "Das Spiel spielt etwa drei Minuten lang allein Level aus allen Kapiteln und zeigt, wie schnell dieses Gerät ist. Esc beendet es.",
     title: "Benchmark",
     running: "Benchmark",
     saved: {
@@ -3419,22 +3407,11 @@ const GERMAN: Texts = {
       saved: "Das Ergebnis ist in deinem Datenordner.",
       failed: "Das Ergebnis ist nicht gespeichert. Mach ein Bildschirmfoto.",
     },
-    without: "Aufbau",
-    columns: ["FPS", "Spät", "Längste ms", "JS ms", "Meiste JS ms", "Bild ms", "Gesendet ms"],
-    info: "Spät: Abstände über 25 ms in 4 Sekunden. Bild: ein Bild, bis die GPU fertig ist. Über 16,7 ms sind 60 FPS nicht möglich.",
-    names: {
-      normal: "Alles",
-      groundApart: "Boden: Schicht für Schicht",
-      noFigures: "Ohne Figuren",
-      noGround: "Ohne Boden",
-      noGlow: "Ohne Leuchten",
-      pixels90: "90 % Pixel",
-      pixels75: "75 % Pixel",
-      pixels50: "50 % Pixel",
-      noPicture: "Ohne Bild",
-      groundApartAgain: "Boden: Schicht für Schicht, noch einmal",
-      normalAgain: "Alles, noch einmal",
-    },
+    fight: "Kampf",
+    columns: ["FPS", "Spät", "Längste ms", "JS ms", "Meiste JS ms"],
+    pixels: (percent: number) => `${String(percent)} % Pixel`,
+    again: (name: string) => `${name}, noch einmal`,
+    info: "Spät: Abstände über 25 ms zwischen zwei Bildern, in 4 Sekunden. JS: die Arbeit des Spiels für ein Bild.",
   },
   sevenLook: "Aussehen von Seven",
   sevenLookNames: { new: "Neu", classic: "Klassisch" },

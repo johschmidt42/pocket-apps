@@ -23,15 +23,16 @@ function reportOf(lines: readonly SelfTestLine[], at: string): string {
       // The canvas of the game, at full resolution.
       field: document.querySelector("canvas")?.clientWidth ?? null,
     },
-    lines: lines.map(({ name, late, draw, ...line }) => ({
-      name,
-      picturesPerSecond: round(line.picturesPerSecond),
-      late,
-      longest: round(line.longest),
-      work: round(line.work),
-      mostWork: round(line.mostWork),
-      drawn: round(draw.done),
-      sent: round(draw.sent),
+    lines: lines.map(({ level, results }) => ({
+      level,
+      results: results.map(({ pixels, late, ...result }) => ({
+        pixels,
+        picturesPerSecond: round(result.picturesPerSecond),
+        late,
+        longest: round(result.longest),
+        work: round(result.work),
+        mostWork: round(result.mostWork),
+      })),
     })),
   };
   return `${JSON.stringify(report, null, 2)}\n`;

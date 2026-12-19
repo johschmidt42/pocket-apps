@@ -15,7 +15,6 @@ import {
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import type { DrawTime } from "../game/self-test.ts";
 import { FIELD } from "../sim/field.ts";
 import { GlowPass } from "./glow-pass.ts";
 import { OutputSmoothingPass } from "./output-smoothing.ts";
@@ -80,12 +79,6 @@ export type Stage = {
   pixelFactor: () => number;
   /** True if the browser can make many draws with one call (`WEBGL_multi_draw`). */
   multiDraw: boolean;
-  /**
-   * Draws some pictures one after the other and waits until the graphics chip is done: the time of one picture in
-   * milliseconds (the self-test, `game/self-test.ts`). `before` runs before each picture. Nothing else can tell this in
-   * Safari: a frame of the screen waits for the screen, and WebKit has no timer of the graphics chip.
-   */
-  timePictures: (pictures: number, before: () => void) => DrawTime;
   dispose: () => void;
 };
 
@@ -285,25 +278,6 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
     render: () => {
       measure();
       draw();
-    },
-    timePictures(pictures, before) {
-      const context = renderer.getContext();
-      // The browser waits for the graphics chip when the page reads a pixel.
-      const wait = () => {
-        context.readPixels(0, 0, 1, 1, context.RGBA, context.UNSIGNED_BYTE, new Uint8Array(4));
-      };
-      wait();
-      const start = performance.now();
-      for (let picture = 0; picture < pictures; picture++) {
-        before();
-        draw();
-      }
-      const sent = performance.now();
-      wait();
-      return {
-        done: (performance.now() - start) / pictures,
-        sent: (sent - start) / pictures,
-      };
     },
     beforeDraw(next) {
       work = next;

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createSelfTest, type SelfTest, steadyDrawTime } from "./self-test.ts";
-
-const DRAW = { done: 12, sent: 3 };
+import { CAMPAIGN_LEVELS } from "../content/campaign.ts";
+import { createSelfTest, FIGHTS, type SelfTest } from "./self-test.ts";
 
 /** Gives the running step pictures with these gaps in turn, until it is over. Returns the time of the last one. */
 function play(test: SelfTest, gaps: readonly number[], work: (picture: number) => number): number {
@@ -11,60 +10,84 @@ function play(test: SelfTest, gaps: readonly number[], work: (picture: number) =
   return now;
 }
 
-it("takes the middle time of some rounds, after pictures that only warm up the graphics chip", () => {
-  const times = [99, 9, 30, 12];
-  const pictures: number[] = [];
-  const time = steadyDrawTime((count) => {
-    pictures.push(count);
-    return { done: times.shift() ?? 0, sent: 1 };
+describe("the fights of the self-test", () => {
+  const entries = FIGHTS.flatMap((fight) =>
+    CAMPAIGN_LEVELS.filter(({ level }) => level.id === fight.level),
+  );
+
+  it("come from all parts of the campaign: waves, hazards and bosses", () => {
+    expect(entries).toHaveLength(FIGHTS.length);
+    expect(new Set(entries.map(({ part }) => part.id))).toEqual(
+      new Set(CAMPAIGN_LEVELS.map(({ part }) => part.id)),
+    );
+    const kinds = new Set(entries.map(({ level }) => level.kind));
+    for (const kind of ["waves", "hazard", "boss"] as const) expect(kinds).toContain(kind);
+    expect(kinds).not.toContain("workshop");
   });
-  expect(time).toEqual({ done: 12, sent: 1 });
-  expect(pictures).toEqual([40, 15, 15, 15]);
+
+  it("are all different, but the last one is the first one again", () => {
+    expect(new Set(FIGHTS.slice(1).map(({ level }) => level)).size).toBe(FIGHTS.length - 1);
+    expect(FIGHTS.at(-1)).toEqual(FIGHTS[0]);
+  });
 });
 
 describe("the self-test", () => {
+  const fights = [
+    { level: "toolbox", seconds: 10 },
+    { level: "queen", seconds: 30 },
+  ] as const;
+
   it("measures the pictures of a step after a moment to settle", () => {
-    const test = createSelfTest();
-    expect(test.info()).toMatchObject({
-      step: { name: "normal" },
+    const test = createSelfTest(fights);
+    expect(test.info()).toEqual({
+      step: { level: "toolbox", seconds: 10, pixels: 1 },
       number: 1,
-      steps: 11,
+      fights: 2,
       lines: [],
     });
     // Each fourth gap is twice as long. The long work of the first pictures does not count.
     const end = play(test, [16, 16, 16, 32], (picture) =>
       picture < 10 ? 200 : picture % 2 ? 4 : 6,
     );
-    expect(end).toBeGreaterThanOrEqual(1000 + 4800);
-    test.end(DRAW);
+    expect(end).toBeGreaterThanOrEqual(1000 + 5200);
+    test.end();
+    // The same fight with fewer pixels comes next. Its line comes after it.
+    expect(test.info()).toMatchObject({
+      step: { level: "toolbox", pixels: 0.9 },
+      number: 1,
+      lines: [],
+    });
+    play(test, [16], () => 4);
+    test.end();
+    expect(test.info()).toMatchObject({ step: { level: "queen", pixels: 1 }, number: 2 });
     const [line] = test.info().lines;
-    expect(line?.picturesPerSecond).toBeCloseTo(50, 0);
-    expect(line?.late).toBe(50);
-    expect(line).toMatchObject({ name: "normal", longest: 32, mostWork: 6, draw: DRAW });
-    expect(line?.work).toBeCloseTo(5, 1);
-    expect(test.info()).toMatchObject({ step: { name: "groundApart" }, number: 2 });
+    expect(line).toMatchObject({
+      level: "toolbox",
+      results: [
+        { pixels: 1, late: 50, longest: 32, mostWork: 6 },
+        { pixels: 0.9, late: 0, longest: 16, work: 4, mostWork: 4 },
+      ],
+    });
+    expect(line?.results[0]?.picturesPerSecond).toBeCloseTo(50, 0);
+    expect(line?.results[0]?.work).toBeCloseTo(5, 1);
+    expect(line?.results[1]?.picturesPerSecond).toBeCloseTo(62.5, 1);
   });
 
-  it("is done after its last step, and has a line for each one", () => {
+  it("is done after its last step, and has a line for each fight", () => {
     const test = createSelfTest();
-    const names: string[] = [];
-    for (let { step } = test.info(); step !== null; { step } = test.info()) {
-      names.push(step.name);
-      play(test, [16], () => 4);
-      test.end(DRAW);
-    }
-    expect(new Set(names).size).toBe(11);
-    expect(test.info().lines.map((line) => line.name)).toEqual(names);
-    expect(test.info().number).toBe(11);
+    while (test.info().step !== null) test.end();
+    expect(test.info().lines.map(({ level }) => level)).toEqual(FIGHTS.map(({ level }) => level));
+    expect(test.info().number).toBe(FIGHTS.length);
     // No step is left: one more end changes nothing.
-    test.end(DRAW);
-    expect(test.info().lines).toHaveLength(11);
+    test.end();
+    expect(test.info().lines).toHaveLength(FIGHTS.length);
   });
 
   it("gives 0 for a step without pictures", () => {
-    const test = createSelfTest();
-    test.end(DRAW);
-    expect(test.info().lines[0]).toMatchObject({
+    const test = createSelfTest(fights);
+    test.end();
+    test.end();
+    expect(test.info().lines[0]?.results[0]).toMatchObject({
       picturesPerSecond: 0,
       late: 0,
       longest: 0,

@@ -58,7 +58,7 @@ import { startLesson, VISIT } from "../sim/lesson.ts";
 import { step } from "../sim/step.ts";
 import { runUntil } from "../sim/testing.ts";
 import { paceToward, SCENE_SCALE } from "./background.ts";
-import { LAYER } from "./stage.ts";
+import { LAYER, type PictureOptions } from "./stage.ts";
 import { cellAt } from "../sim/webs.ts";
 import { PICNIC_ARTS } from "./picnic-forms.ts";
 import { GlowPass } from "./glow-pass.ts";
@@ -191,7 +191,10 @@ function fakeCanvas(webgl = false) {
   return { context2d, loseContext, getContext };
 }
 
-function createView(painted: SceneName = "garden"): {
+function createView(
+  painted: SceneName = "garden",
+  picture?: PictureOptions,
+): {
   view: View;
   container: HTMLElement;
   scene: Scene;
@@ -199,7 +202,7 @@ function createView(painted: SceneName = "garden"): {
 } {
   const container = document.createElement("div");
   document.body.append(container);
-  const view = webglViewFactory.create(container, painted);
+  const view = webglViewFactory.create(container, painted, picture);
   const pass = gpu.renderPasses.at(-1)!;
   return { view, container, scene: pass.scene, camera: pass.camera };
 }
@@ -1389,25 +1392,22 @@ describe("the picture of the game", () => {
     expect(renderer.dispose).toHaveBeenCalledOnce();
   });
 
-  it("joins the painted layers of the ground, but not while something lies between them, or on request", () => {
-    const { view, scene } = createView();
-    const shown = () => {
+  it("joins the painted layers of the ground, but not with ?ground=apart", () => {
+    const shown = (picture?: PictureOptions) => {
+      const { view, scene } = createView("garden", picture);
+      show(view, createState(), 0.05);
       const floor = scene.getObjectByName("joined-floor")!.visible;
       const front = scene.getObjectByName("joined-front")!.visible;
       const apart = sceneLayers(scene).map((layer) => layer.visible);
+      view.dispose();
       return { floor, front, apart };
     };
-    const state = createState();
-    show(view, state, 0.05);
-    const joined = { floor: true, front: true, apart: [false, false, false, false] };
-    expect(shown()).toEqual(joined);
-    view.setGroundApart(true);
-    show(view, state, 0.05);
-    expect(shown()).toEqual({ floor: false, front: false, apart: [true, true, true, true] });
-    view.setGroundApart(false);
-    show(view, state, 0.05);
-    expect(shown()).toEqual(joined);
-    view.dispose();
+    expect(shown()).toEqual({ floor: true, front: true, apart: [false, false, false, false] });
+    expect(shown({ ground: "apart" })).toEqual({
+      floor: false,
+      front: false,
+      apart: [true, true, true, true],
+    });
   });
 
   it("ends with one pass for the colors and the smoothing on a sharp screen, else with the output of three.js", () => {
@@ -1471,33 +1471,6 @@ describe("the picture of the game", () => {
     sharp.view.setPicture({ pixels: null, glow: false });
     expect(last.uniforms.glow?.value).toBeNull();
     sharp.view.dispose();
-  });
-
-  it("leaves out parts of the picture while the game runs, shows them again, and times some pictures", () => {
-    const { view, scene } = createView();
-    const state = createState(1);
-    const composer = gpu.composers.at(-1)!;
-    const shown = () => scene.children.filter((child) => child.visible).length;
-    show(view, state, 0.05);
-    const all = shown();
-    view.setHidden(["background", "enemies"]);
-    show(view, state, 0.05);
-    expect(shown()).toBe(all - 2);
-    view.setHidden([]);
-    show(view, state, 0.05);
-    expect(shown()).toBe(all);
-    composer.render.mockClear();
-    const before = vi.fn();
-    const { done, sent } = view.timePictures(5, before);
-    expect(composer.render).toHaveBeenCalledTimes(5);
-    expect(before).toHaveBeenCalledTimes(5);
-    expect(done).toBeGreaterThanOrEqual(sent);
-    // Without a picture, nothing draws.
-    composer.render.mockClear();
-    view.setHidden(["all"]);
-    view.draw();
-    expect(view.timePictures(5, before)).toEqual({ done: 0, sent: 0 });
-    expect(composer.render).not.toHaveBeenCalled();
   });
 
   it("draws with fewer pixels when many frames one after the other are slow", () => {

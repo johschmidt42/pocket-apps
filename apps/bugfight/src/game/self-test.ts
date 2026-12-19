@@ -1,79 +1,58 @@
-/**
- * The self-test of the picture (`?selftest`): which part of a picture costs the time on this device? The bot plays the
- * same seconds of the same fight again and again, each time with another part of the work left out. At the end, the game
- * shows a table. The user of the iPad compared many links by eye before (2026-12-19): the counter of the frames shows
- * only a mean, and no two fights are the same.
- */
-type StepSettings = {
-  name: string;
-  /** The layers that the picture does not show, as in `?hide=`. `all`: no picture. */
-  hide: readonly string[];
-  glow: boolean;
-  /** The part of the pixels in each direction. */
-  pixels: number;
-  /** True: the painted layers of the ground draw one after the other, as before 87.10 (`render/joined-layers.ts`). */
-  groundApart: boolean;
-};
+import type { LevelId } from "../content/campaign.ts";
 
-const FULL: Omit<StepSettings, "name"> = {
-  hide: [],
-  glow: true,
-  pixels: 1,
-  groundApart: false,
+/**
+ * The self-test of the picture (the benchmark in the settings, or `?selftest`): how fast is each part of the game on this
+ * device? The bot plays some seconds of levels from all chapters: waves, hazards and bosses, each in its own place. At the
+ * end, the game shows a table. Up to 87.10, it played one fight in the garden and left out parts of the picture. That
+ * showed that the number of the pixels is the limit of the iPad (`PERFORMANCE.md`). But one fight does not stand for the
+ * game (the user, 2026-12-19).
+ */
+type Fight = {
+  level: LevelId;
+  /** The bot plays so many seconds of the level first, without a picture: then the field is full. */
+  seconds: number;
 };
 
 /**
- * The steps in their order. The last one is the first one again: it shows if the device got slower (heat). What is new in
- * a version, here the joined layers of the ground, plays two times in both ways: single values differ by some milliseconds.
+ * The fights in their order. Most of them take the most time of the graphics chip in their chapter (measured for all
+ * levels on a Mac, 2026-12-19: `PERFORMANCE.md`). The last one is the first one again: it shows if the device got slower
+ * (heat).
  */
-const STEPS = [
-  { name: "normal", ...FULL },
-  { name: "groundApart", ...FULL, groundApart: true },
-  { name: "noGround", ...FULL, hide: ["background"] },
-  { name: "noFigures", ...FULL, hide: ["enemies", "player"] },
-  { name: "noGlow", ...FULL, glow: false },
-  { name: "pixels90", ...FULL, pixels: 0.9 },
-  { name: "pixels75", ...FULL, pixels: 0.75 },
-  { name: "pixels50", ...FULL, pixels: 0.5 },
-  { name: "noPicture", ...FULL, hide: ["all"] },
-  { name: "groundApartAgain", ...FULL, groundApart: true },
-  { name: "normalAgain", ...FULL },
-] as const satisfies readonly StepSettings[];
+export const FIGHTS: readonly Fight[] = [
+  { level: "before-storm", seconds: 3 },
+  { level: "toolbox", seconds: 33 },
+  { level: "crumbling-roof", seconds: 3 },
+  { level: "flood", seconds: 54 },
+  { level: "queen", seconds: 30 },
+  { level: "forest-edge", seconds: 3 },
+  { level: "giant-centipede", seconds: 24 },
+  { level: "paper-nest", seconds: 3 },
+  { level: "wasp-queen", seconds: 33 },
+  { level: "thunderstorm", seconds: 30 },
+  { level: "giant-mosquito", seconds: 33 },
+  { level: "boiler-room", seconds: 8 },
+  { level: "candlelight", seconds: 26 },
+  { level: "roach-king", seconds: 42 },
+  { level: "before-storm", seconds: 3 },
+];
 
-export type SelfTestName = (typeof STEPS)[number]["name"];
-export type SelfTestStep = StepSettings & { name: SelfTestName };
+/** Each fight plays once with each of these parts of the pixels in each direction. */
+export const TESTED_PIXELS = [1, 0.9] as const;
 
-/** The bot plays so long before each step, without a picture: then the ants are in their block. */
-export const SKIPPED_SECONDS = 6;
-/** The first part of a step does not count: the picture changes its size, and the caches fill. */
-const SETTLE_MS = 800;
+export type SelfTestStep = Fight & { pixels: number };
+
+/** The seed of the fights: they are the same on each device and in each version that does not change their levels. */
+export const TEST_SEED = 7;
+/** The first part of a step does not count: the place paints itself, the picture changes its size, and the caches fill. */
+const SETTLE_MS = 1200;
 /** The time of a step that counts. */
 const MEASURED_MS = 4000;
 /** On a screen of 60 Hz, a longer gap means that a frame of the screen had no new picture. */
 const LATE_MS = 25;
 
-/**
- * At the end of a step, the game draws pictures one after the other, without the screen (`DrawTime`). The first ones do
- * not count: a tablet lowers the clock of its graphics chip while the game holds 60 pictures per second, and it needs a
- * moment to run at full speed. On the iPad, the same picture took 8 or 15 ms without them (2026-12-19).
- */
-const WARM_PICTURES = 40;
-const TIMED_PICTURES = 15;
-const TIMED_ROUNDS = 3;
-
-/**
- * The time of some pictures that the game draws one after the other, without the screen: per picture, in milliseconds.
- * It counts all the work of a picture: the new places of its things, what goes to the graphics chip, and the drawing.
- */
-export type DrawTime = {
-  /** Until the graphics chip is done. Over 16.7 ms, the device cannot show 60 pictures per second. */
-  done: number;
-  /** The part of it in which the JavaScript gives the work to the browser. */
-  sent: number;
-};
-
-export type SelfTestLine = {
-  name: SelfTestName;
+/** What the self-test measured in one step. */
+export type SelfTestResult = {
+  pixels: number;
   picturesPerSecond: number;
   /** The gaps between two pictures that were too long, and the longest one in milliseconds. */
   late: number;
@@ -81,15 +60,18 @@ export type SelfTestLine = {
   /** The time of the JavaScript of a picture in milliseconds: the mean and the longest one. */
   work: number;
   mostWork: number;
-  draw: DrawTime;
 };
+
+/** A fight of the table. `results` has one entry for each entry of `TESTED_PIXELS`. */
+export type SelfTestLine = { level: LevelId; results: readonly SelfTestResult[] };
 
 /** What the user interface shows of the self-test. `step` is null when it is done. */
 export type SelfTestInfo = {
   step: SelfTestStep | null;
-  /** The number of the running step, from 1, and the number of all steps. */
+  /** The number of the running fight, from 1, and the number of all fights. */
   number: number;
-  steps: number;
+  fights: number;
+  /** The fights that are done. */
   lines: readonly SelfTestLine[];
 };
 
@@ -97,24 +79,29 @@ export type SelfTest = {
   info: () => SelfTestInfo;
   /** Notes a picture: the time of its frame and of its JavaScript. Returns true when the step has enough pictures. */
   picture: (now: number, work: number) => boolean;
-  /** Ends the step: writes its line and goes to the next one. */
-  end: (draw: DrawTime) => void;
+  /** Ends the step: writes its result and goes to the next one. */
+  end: () => void;
 };
 
-export function createSelfTest(): SelfTest {
+export function createSelfTest(fights: readonly Fight[] = FIGHTS): SelfTest {
   const lines: SelfTestLine[] = [];
+  let results: SelfTestResult[] = [];
   let start: number | null = null;
   let last: number | null = null;
   let gaps: number[] = [];
   let works: number[] = [];
-  const info = (): SelfTestInfo => ({
-    step: STEPS[lines.length] ?? null,
-    number: Math.min(lines.length + 1, STEPS.length),
-    steps: STEPS.length,
-    lines: [...lines],
-  });
+  const stepNow = (): SelfTestStep | null => {
+    const fight = fights[lines.length];
+    const pixels = TESTED_PIXELS[results.length];
+    return fight === undefined || pixels === undefined ? null : { ...fight, pixels };
+  };
   return {
-    info,
+    info: () => ({
+      step: stepNow(),
+      number: Math.min(lines.length + 1, fights.length),
+      fights: fights.length,
+      lines: [...lines],
+    }),
     picture(now, work) {
       start ??= now;
       if (now - start < SETTLE_MS) return false;
@@ -125,33 +112,28 @@ export function createSelfTest(): SelfTest {
       last = now;
       return now - start >= SETTLE_MS + MEASURED_MS;
     },
-    end(draw) {
-      const { step } = info();
+    end() {
+      const step = stepNow();
       if (step === null) return;
       const time = sum(gaps);
-      lines.push({
-        name: step.name,
+      results.push({
+        pixels: step.pixels,
         picturesPerSecond: time === 0 ? 0 : (gaps.length * 1000) / time,
         late: gaps.filter((gap) => gap > LATE_MS).length,
         longest: Math.max(0, ...gaps),
         work: works.length === 0 ? 0 : sum(works) / works.length,
         mostWork: Math.max(0, ...works),
-        draw,
       });
+      if (results.length === TESTED_PIXELS.length) {
+        lines.push({ level: step.level, results });
+        results = [];
+      }
       start = null;
       last = null;
       gaps = [];
       works = [];
     },
   };
-}
-
-/** The time of a picture at the full speed of the device: the middle one of some rounds. `time` draws the pictures. */
-export function steadyDrawTime(time: (pictures: number) => DrawTime): DrawTime {
-  time(WARM_PICTURES);
-  const rounds = Array.from({ length: TIMED_ROUNDS }, () => time(TIMED_PICTURES));
-  rounds.sort((one, other) => one.done - other.done);
-  return rounds[Math.floor(TIMED_ROUNDS / 2)] ?? { done: 0, sent: 0 };
 }
 
 function sum(numbers: readonly number[]): number {

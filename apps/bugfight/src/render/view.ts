@@ -167,12 +167,6 @@ export type View = {
   setPicture: Stage["setPicture"];
   /** The factor of the pixels that the picture draws now (`Stage.pixelFactor`). */
   pixelFactor: () => number;
-  /** Leaves out these parts of the picture from now on, as the address option `?hide=` does, and shows all others. */
-  setHidden: (names: readonly string[]) => void;
-  /** True: the painted layers of the ground draw one after the other (`PictureOptions.ground` in `stage.ts`). */
-  setGroundApart: (apart: boolean) => void;
-  /** The time of a picture (`Stage.timePictures`). 0 when the whole picture is hidden. */
-  timePictures: Stage["timePictures"];
   dispose: () => void;
 };
 
@@ -494,10 +488,10 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   // The test option `?hide=`: the layers that the view does not draw, a camera that does not shake, and with `all` no
   // picture at all: the game runs, but the graphics chip gets no work.
   const asked = picture?.hide ?? [];
-  let hidden = SCENE_ORDER.filter((name) => asked.includes(name));
-  let still = asked.includes("shake");
-  let blank = asked.includes("all");
-  let apart = picture?.ground === "apart";
+  const hidden = SCENE_ORDER.filter((name) => asked.includes(name));
+  const still = asked.includes("shake");
+  const blank = asked.includes("all");
+  const apart = picture?.ground === "apart";
 
   let shown = scene;
   let shownForm: SceneForm | null = null;
@@ -1756,18 +1750,6 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     draw() {
       if (!blank) stage.render();
     },
-    setHidden(names) {
-      // Not each layer sets in its update whether it shows: the ones that were hidden show again.
-      for (const name of hidden) layers[name].object.visible = true;
-      hidden = SCENE_ORDER.filter((name) => names.includes(name));
-      still = names.includes("shake");
-      blank = names.includes("all");
-    },
-    setGroundApart(next) {
-      apart = next;
-    },
-    timePictures: (pictures, before) =>
-      blank ? { done: 0, sent: 0 } : stage.timePictures(pictures, before),
     setPicture: stage.setPicture,
     pixelFactor: stage.pixelFactor,
     reset() {
