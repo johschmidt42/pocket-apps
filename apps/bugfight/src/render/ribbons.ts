@@ -1,6 +1,7 @@
 import type { Color } from "three";
 import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Mesh, MeshBasicMaterial } from "three";
 import type { Point } from "../sim/enemy-helpers.ts";
+import { sendFirst } from "./send-first.ts";
 
 /**
  * Bands along curves that change in each picture, for example the long antennas of the Cockroach King. All bands of a group are
@@ -88,7 +89,8 @@ export function createRibbons(most: number): Ribbons {
     },
     done() {
       geometry.setDrawRange(0, corners);
-      for (const attribute of [places, colors, index]) attribute.needsUpdate = true;
+      for (const attribute of [places, colors]) sendFirst(attribute, used * ACROSS.length);
+      sendFirst(index, corners);
     },
     dispose() {
       geometry.dispose();

@@ -35,6 +35,7 @@ import { createGalleryView, type GalleryShot } from "./gallery-view.ts";
 import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
 import { createShopView } from "./shop-view.ts";
+import { createInstanceUploads } from "./instance-uploads.ts";
 import { createFigureBatch } from "./figure-batch.ts";
 import { arrivalLeft } from "../sim/arrival.ts";
 import { departPace } from "./shop-tree.ts";
@@ -1698,8 +1699,10 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   /** Paints the background of a scene in place of the one before, with its lights. */
   // The programs of all things in the scene now, also of those that show nothing yet (the seeds, the pollen and the
   // stains before the first one): else the frame that shows the first one compiles them, in the middle of the fight.
+  const uploads = createInstanceUploads();
   const prepareAll = () => {
     stage.prepare(stage.scene);
+    uploads.collect(stage.scene);
   };
   const paintScene = (next: SceneName, form: SceneForm | null) => {
     if (next === shown && form === shownForm) return;
@@ -1723,7 +1726,10 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     () => stage.canvas.width / FIELD.width,
   );
   stage.scene.add(batch.object);
-  stage.beforeDraw(batch.sync);
+  stage.beforeDraw(() => {
+    batch.sync();
+    uploads.sync();
+  });
   prepareAll();
   let figures = true;
 

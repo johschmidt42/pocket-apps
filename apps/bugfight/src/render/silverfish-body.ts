@@ -6,6 +6,7 @@ import {
   ShaderMaterial,
 } from "three";
 import { EYES, paintSilverfishSkins, SKIN } from "./silverfish-painter.ts";
+import { sendFirst } from "./send-first.ts";
 
 /**
  * The bodies of all silverfish in one mesh: each body is a band with its painted skin, and it bends on the way of its
@@ -133,7 +134,9 @@ export function createSilverfishBodies(most: number): SilverfishBodies {
     },
     end() {
       geometry.setDrawRange(0, count * (BODY_POINTS - 1) * 6);
-      for (const attribute of [places, uvs, looks, more]) attribute.needsUpdate = true;
+      for (const attribute of [places, uvs, looks, more]) {
+        sendFirst(attribute, count * BODY_POINTS * 2);
+      }
     },
     dispose() {
       geometry.dispose();

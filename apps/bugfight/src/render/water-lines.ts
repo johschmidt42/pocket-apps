@@ -5,6 +5,7 @@ import {
   Mesh,
   MeshBasicMaterial,
 } from "three";
+import { sendFirst } from "./send-first.ts";
 
 /**
  * Painted lines on the water that change in each frame, all in one mesh: the wakes of the whirligig beetles and the rings
@@ -83,8 +84,8 @@ export function createWaterLines(name: string, mostParts: number): WaterLines {
     },
     end() {
       geometry.setDrawRange(0, count);
-      places.needsUpdate = true;
-      colors.needsUpdate = true;
+      sendFirst(places, count);
+      sendFirst(colors, count);
     },
     dispose() {
       geometry.dispose();

@@ -35,6 +35,7 @@ import { lookOf } from "./enemy-looks.ts";
 import { GLOW, LAYER } from "./stage.ts";
 import { toonMaterial } from "./toon.ts";
 import { between } from "./between.ts";
+import { sendFirst } from "./send-first.ts";
 
 /**
  * The picture of the webs of the orb weavers: all threads of all webs as one mesh of thin strips, the thread on which a
@@ -461,12 +462,8 @@ export function createWebView(): WebView {
         });
       }
       geometry.setDrawRange(0, count * 6);
-      positionAttribute.clearUpdateRanges();
-      positionAttribute.addUpdateRange(0, count * 12);
-      positionAttribute.needsUpdate = true;
-      silkAttribute.clearUpdateRanges();
-      silkAttribute.addUpdateRange(0, count * 16);
-      silkAttribute.needsUpdate = true;
+      sendFirst(positionAttribute, count * 4);
+      sendFirst(silkAttribute, count * 4);
 
       // The stones: in the webs they shake with the web, out of a torn web they fall and tumble.
       let stoneCount = 0;
