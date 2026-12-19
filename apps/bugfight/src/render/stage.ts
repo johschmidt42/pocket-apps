@@ -4,9 +4,11 @@ import {
   Material,
   type Object3D,
   OrthographicCamera,
+  RGBFormat,
   Scene,
   ShaderMaterial,
   Texture,
+  UnsignedInt101111Type,
   Vector2,
   WebGLRenderer,
   WebGLRenderTarget,
@@ -14,8 +16,8 @@ import {
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { FIELD } from "../sim/field.ts";
+import { GlowPass } from "./glow-pass.ts";
 import { OutputSmoothingPass } from "./output-smoothing.ts";
 import {
   createResolution,
@@ -31,7 +33,7 @@ export type PictureOptions = {
   pixels?: number;
   /**
    * `?bloom=0`: false turns the glow effect off. A test: how much of a frame does the glow cost on the graphics chip?
-   * It blurs the picture about 10 times at smaller sizes, and each pass writes a full picture into the memory.
+   * It blurs the bright parts of the picture about 10 times at smaller sizes (`glow-pass.ts`).
    */
   bloom?: boolean;
   /**
@@ -207,27 +209,38 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
 
   // The picture keeps values over 1 (brighter than white) until the glow effect used them.
   // The edges are smoothed in this target, but not on a sharp screen (see `edgeSamples`).
+  // A pixel with three small numbers (11, 11 and 10 bits) takes 4 bytes, and 8 bytes with four numbers of 16 bits: each
+  // pass then moves half as much memory, which is slow on a tablet (a frame of the graphics chip: 1.29 to 1.07 ms on an
+  // M3 Pro, 2026-12-19). The colors change by one step of 255 at most places: nobody sees it. No part of the picture reads
+  // the alpha of this target. A graphics chip that cannot draw into this format gets the 16 bits.
+  const colors = renderer.extensions.has("EXT_color_buffer_float")
+    ? ({ type: UnsignedInt101111Type, format: RGBFormat } as const)
+    : { type: HalfFloatType };
   const target = new WebGLRenderTarget(1, 1, {
     samples: edgeSamples(window.devicePixelRatio),
-    type: HalfFloatType,
+    ...colors,
   });
   // With `?ground`, the ground goes into its own smaller picture first. The main pass then shows it as the background
   // of the scene, and draws only what is in front of the cut.
   const ground =
     picture.ground === undefined
       ? null
-      : { share: picture.ground, target: new WebGLRenderTarget(1, 1, { type: HalfFloatType }) };
+      : { share: picture.ground, target: new WebGLRenderTarget(1, 1, colors) };
   const composer = new EffectComposer(renderer, target);
   composer.setPixelRatio(fullPixelRatio * resolution.factor);
   composer.addPass(new RenderPass(scene, camera));
-  // Strength 0.55, radius 0.5, and only colors over 1 glow. A pass that is off costs nothing: the composer skips it.
-  const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.55, 0.5, 1);
-  bloom.enabled = picture.bloom !== false;
-  composer.addPass(bloom);
   // Without MSAA, the edges of the 3D shapes showed steps (the user saw them, 2026-12-09). A cheap smoothing of the
   // finished picture (FXAA) takes its place: in full screen, it costs a little of the time that MSAA cost. Since 87.3 it
-  // also makes the colors for the screen: one full pass less (`output-smoothing.ts`).
+  // also makes the colors for the screen, and since 87.4 it adds the glow: two full passes less (`output-smoothing.ts`).
   const smoothing = edgeSamples(window.devicePixelRatio) === 0 ? new OutputSmoothingPass() : null;
+  const glow = new GlowPass(smoothing === null);
+  // A pass that is off costs nothing: the composer skips it. The last pass must then not add its old picture.
+  const showGlow = (shows: boolean) => {
+    glow.enabled = shows;
+    smoothing?.setGlow(shows ? glow.light : null);
+  };
+  showGlow(picture.bloom !== false);
+  composer.addPass(glow);
   composer.addPass(smoothing ?? new OutputPass());
 
   const fit = () => {
@@ -322,8 +335,8 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
       });
       for (const texture of textures) renderer.initTexture(texture);
     },
-    setPicture({ pixels: fixed, glow }) {
-      bloom.enabled = glow;
+    setPicture({ pixels: fixed, glow: shows }) {
+      showGlow(shows);
       // The same choice keeps its resolution: the auto resolution keeps what it counted.
       const same =
         fixed === null ? !resolution.fixed : resolution.fixed && resolution.factor === fixed;
@@ -332,7 +345,7 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
     pixelFactor: () => resolution.factor,
     dispose() {
       observer.disconnect();
-      bloom.dispose();
+      glow.dispose();
       smoothing?.dispose();
       composer.dispose();
       target.dispose();

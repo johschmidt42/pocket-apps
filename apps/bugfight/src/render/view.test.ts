@@ -60,6 +60,7 @@ import { runUntil } from "../sim/testing.ts";
 import { paceToward, SCENE_SCALE } from "./background.ts";
 import { cellAt } from "../sim/webs.ts";
 import { PICNIC_ARTS } from "./picnic-forms.ts";
+import { GlowPass } from "./glow-pass.ts";
 import { OutputSmoothingPass } from "./output-smoothing.ts";
 import { createStage, LAYER } from "./stage.ts";
 import { PART_PLACES } from "./tree-painter.ts";
@@ -97,6 +98,7 @@ vi.mock("three", async (importOriginal) => ({
   ...(await importOriginal<typeof Three>()),
   WebGLRenderer: class {
     domElement = document.createElement("canvas");
+    extensions = { has: () => true };
     setPixelRatio = vi.fn();
     setSize = vi.fn();
     compile = vi.fn();
@@ -136,13 +138,6 @@ vi.mock("three/addons/postprocessing/RenderPass.js", () => ({
     constructor(scene: Scene, camera: OrthographicCamera) {
       gpu.renderPasses.push({ scene, camera });
     }
-  },
-}));
-vi.mock("three/addons/postprocessing/UnrealBloomPass.js", () => ({
-  UnrealBloomPass: class {
-    readonly bloom = true;
-    enabled = true;
-    dispose = vi.fn();
   },
 }));
 vi.mock("three/addons/postprocessing/OutputPass.js", () => ({
@@ -1464,11 +1459,8 @@ describe("the picture of the game", () => {
       const view = webglViewFactory.create(container, "garden", picture);
       const composer = gpu.composers.at(-1)!;
       const passes: unknown[] = composer.addPass.mock.calls.map(([pass]: unknown[]) => pass);
-      const bloom = passes.find(
-        (pass): pass is { enabled: boolean } =>
-          typeof pass === "object" && pass !== null && "bloom" in pass,
-      )!;
-      return { view, bloom };
+      const bloom = passes.find((pass) => pass instanceof GlowPass)!;
+      return { view, bloom, passes };
     };
     const off = create({ bloom: false });
     expect(off.bloom.enabled).toBe(false);
@@ -1493,7 +1485,19 @@ describe("the picture of the game", () => {
     expect(bloom.enabled).toBe(true);
     view.setPicture({ pixels: null, glow: true });
     expect(view.pixelFactor()).toBe(1);
+    // On this screen, the glow pass adds its light itself.
+    expect(bloom.blendMaterial.visible).toBe(true);
     view.dispose();
+
+    // On a sharp screen, the last pass adds the light. With the glow off, it must not add the last light again.
+    vi.stubGlobal("devicePixelRatio", 2);
+    const sharp = create();
+    const last = sharp.passes.find((pass) => pass instanceof OutputSmoothingPass)!;
+    expect(sharp.bloom.blendMaterial.visible).toBe(false);
+    expect(last.uniforms.glow?.value).toBe(sharp.bloom.light);
+    sharp.view.setPicture({ pixels: null, glow: false });
+    expect(last.uniforms.glow?.value).toBeNull();
+    sharp.view.dispose();
   });
 
   it("draws with fewer pixels when many frames one after the other are slow", () => {
