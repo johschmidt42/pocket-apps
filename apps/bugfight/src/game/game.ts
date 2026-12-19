@@ -1,6 +1,6 @@
 import { withLamps } from "../content/lamps.ts";
 import { shopLayoutOf } from "../render/bench-places.ts";
-import { drawsNow, type FrameLimit } from "../content/frame-limits.ts";
+import { createFramePacer, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, pixelsOf, type GraphicsSettings } from "../content/graphics.ts";
 import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
 import { DEFAULT_SEVEN_LOOK, type SevenLook } from "../content/seven-looks.ts";
@@ -1401,6 +1401,7 @@ export function createGame(
   };
 
   let handle = 0;
+  const drawsNow = createFramePacer();
   let last = performance.now();
   let statSeconds = 0;
   let statPictures = 0;
@@ -1408,7 +1409,7 @@ export function createGame(
   let statWork = 0;
   const picture = (now: number) => {
     // With a limit of the frame rate, this frame of the screen can have no picture. The time goes on to the next one.
-    if (!drawsNow(now - last, frameLimit)) {
+    if (!drawsNow(now, frameLimit)) {
       handle = requestAnimationFrame(picture);
       return;
     }
