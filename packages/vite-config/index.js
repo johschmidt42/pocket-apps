@@ -8,7 +8,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { z } from "zod";
-import { pwaPlugin } from "./pwa.js";
+import { appOnlyPlugin, pwaPlugin } from "./pwa.js";
 
 /** The repository root folder. */
 export const ROOT_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -68,6 +68,8 @@ const packageSchema = z.object({
         )
         .optional(),
       backLink: z.boolean().optional(),
+      // False: the installed app shows only the app, without the header and the storage line.
+      installedHeader: z.boolean().optional(),
     })
     .refine((app) => app.ai !== true || (app.stateful && app.network), {
       message: 'An app with "ai": true needs "stateful": true and "network": true.',
@@ -133,6 +135,7 @@ export function readAppInfo(appDir) {
       ...(pocketApp.stateful ? STORAGE_ORIGINS : []),
     ],
     backLink: showBackLink ? { href: backLink.href, label: backLink.label } : null,
+    installedHeader: pocketApp.installedHeader !== false,
   };
 }
 
@@ -233,6 +236,7 @@ export function createAppConfig(configUrl, options = {}) {
       react(),
       tailwindcss(),
       viteSingleFile(),
+      appOnlyPlugin(app),
       appMetaPlugin(app),
       cspPlugin(app),
       pwaPlugin(app, { installable: options.installable !== false }),

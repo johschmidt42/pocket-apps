@@ -14,6 +14,7 @@ export function testAppInfo(overrides: Partial<AppInfo> = {}): AppInfo {
     apis: false,
     allowedOrigins: [],
     backLink: { href: "./index.html", label: "Alle Apps" },
+    installedHeader: true,
     ...overrides,
   };
 }

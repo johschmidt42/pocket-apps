@@ -1,8 +1,8 @@
 import "@pocket-apps/ui/globals.css";
 import { StrictMode, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
-import { listenForInstall } from "./install.ts";
-import { initTheme } from "./theme.ts";
+import { listenForInstall, showsAppOnly } from "./install.ts";
+import { applyTheme, initTheme } from "./theme.ts";
 import { listenForUpdate } from "./update.ts";
 
 /**
@@ -13,7 +13,9 @@ export function mountApp(App: ComponentType): void {
   const root = document.getElementById("root");
   if (!root) throw new Error("Element #root is missing in index.html.");
 
-  initTheme();
+  // A window with only the app has no theme switch. It is always dark, and the saved theme stays for the other apps.
+  if (showsAppOnly()) applyTheme("dark");
+  else initTheme();
   listenForInstall();
   listenForUpdate();
   createRoot(root).render(

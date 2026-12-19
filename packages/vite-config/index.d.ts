@@ -30,6 +30,11 @@ export type AppInfo = {
   allowedOrigins: string[];
   /** The link back to the launcher, or `null` if it is off. */
   backLink: BackLink | null;
+  /**
+   * False: the installed app shows no header and no storage line, and it is dark (`pocketApp.installedHeader`). For a
+   * game. True in all other apps.
+   */
+  installedHeader: boolean;
 };
 
 /** The APIs of the AI providers. Every app with "ai": true may call them. */

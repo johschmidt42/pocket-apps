@@ -1,6 +1,8 @@
 import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
 import { Button } from "@pocket-apps/ui/components/button";
 import { ArrowLeftRight } from "lucide-react";
+import { useState } from "react";
+import { showsAppOnly } from "../app-shell/install.ts";
 import type { StorageKind } from "./folder.ts";
 import { RawDataButton } from "./raw-data-button.tsx";
 import type { RawFile } from "./raw-data-dialog.tsx";
@@ -32,15 +34,34 @@ export type DataFileStatusProps = {
   readRaw: () => Promise<RawFile>;
 };
 
+/** The error of the last failed save, or null when a save worked since then. A conflict has its own message. */
+function failureAfter(last: string | null, save: SaveStatus, error: string | null): string | null {
+  if (save === "failed") return error;
+  return save === "saved" || save === "conflict" ? null : last;
+}
+
 /**
  * The line under the header: where the data is (with the icon of the storage), whether it is
  * saved, and what to do on a problem. A click on the name shows the raw data of the file. On a
- * phone, the line shows only the name of the storage, not the file.
+ * phone, the line shows only the name of the storage, not the file. A window with only the app (`showsAppOnly()`) shows
+ * the line only on a problem. Else the state is there for screen readers.
  */
 export function DataFileStatus(props: DataFileStatusProps) {
   const place = `${props.folderName} / ${props.fileName}`;
   const storage = STORAGE_TEXTS[props.folderKind];
   const Icon = storage.icon;
+  // The app tries a failed save again and again. The message stays until a save works: else it comes and goes every few
+  // seconds, and the app below it jumps. React allows this change of the state during the render.
+  const [lastFailure, setLastFailure] = useState<string | null>(null);
+  const failure = failureAfter(lastFailure, props.save, props.error);
+  if (failure !== lastFailure) setLastFailure(failure);
+  if (showsAppOnly() && failure === null && props.save !== "conflict") {
+    return (
+      <p role="status" className="sr-only">
+        {STATUS_TEXT[props.save]}
+      </p>
+    );
+  }
   return (
     <div className="border-b">
       <div className="mx-auto flex max-w-3xl flex-col gap-2 px-2 py-1.5">
@@ -89,10 +110,10 @@ export function DataFileStatus(props: DataFileStatusProps) {
             <span className="hidden sm:inline">Speicherort wechseln</span>
           </Button>
         </div>
-        {props.save === "failed" && (
+        {failure !== null && (
           <Alert variant="destructive">
             <AlertDescription className="flex flex-col items-start gap-2">
-              <span>Speichern fehlgeschlagen: {props.error}</span>
+              <span>Speichern fehlgeschlagen: {failure}</span>
               <span>Die App versucht es gleich noch einmal.</span>
               <Button size="sm" variant="outline" onClick={props.onRetry}>
                 Jetzt erneut versuchen

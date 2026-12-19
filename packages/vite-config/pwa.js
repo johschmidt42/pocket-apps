@@ -119,6 +119,15 @@ function renderIcon(emoji, { size, radius, emojiShare }) {
 }
 
 /**
+ * The color of an installed app at its start. Without a header, it is always dark.
+ *
+ * @param {import("./index.d.ts").AppInfo} app
+ */
+function startColor(app) {
+  return app.installedHeader ? THEME_COLORS.light : THEME_COLORS.dark;
+}
+
+/**
  * The web app manifest of one app. Each app is its own installed app: the scope is only the page
  * of the app. The paths are relative to the manifest file in release/.
  *
@@ -135,8 +144,8 @@ function manifestOf(app) {
     start_url: page,
     scope: page,
     display: "standalone",
-    background_color: THEME_COLORS.light,
-    theme_color: THEME_COLORS.light,
+    background_color: startColor(app),
+    theme_color: startColor(app),
     icons: ICONS.filter((icon) => icon.purpose !== "apple").map((icon) => ({
       src: iconFile(app.name, icon),
       sizes: `${String(icon.size)}x${String(icon.size)}`,
@@ -149,6 +158,44 @@ function manifestOf(app) {
 // Registers the one service worker of the site. It fails without a web server (file://) and in
 // `vite preview`: then the page works as before, only without the offline copy.
 const REGISTER_SCRIPT = `if ("serviceWorker" in navigator) addEventListener("load", () => { navigator.serviceWorker.register("./${SERVICE_WORKER_FILE}").catch(() => undefined); });`;
+
+const APP_ONLY_SCRIPT = [
+  // An installed app in the full screen has another display mode. `navigator.standalone` (only iPad and iPhone) stays.
+  'if (navigator.standalone === true || matchMedia("(display-mode: standalone)").matches) {',
+  'const page = document.documentElement; page.dataset.window = "app-only";',
+  `page.style.background = "${THEME_COLORS.dark}";`,
+  // The first tag with this name counts. The tag with the light color comes after the code of the app.
+  'const color = document.createElement("meta"); color.name = "theme-color";',
+  `color.content = "${THEME_COLORS.dark}"; document.head.append(color); }`,
+].join(" ");
+
+/**
+ * For an app with "installedHeader": false. Marks an installed app at the start of the page: `showsAppOnly()` in
+ * packages/core reads the mark. The tags are at the start of <head>, before the code of the app: the window is dark at
+ * once, not white until the large app file is loaded. Put this plugin before the plugin with the version: its tags must
+ * come after the version, because the search for an update reads the file only up to the first script.
+ *
+ * @param {import("./index.d.ts").AppInfo} app
+ * @returns {import("vite").Plugin}
+ */
+export function appOnlyPlugin(app) {
+  return {
+    name: "pocket-apps:app-only",
+    apply: "build",
+    transformIndexHtml() {
+      if (app.installedHeader) return [];
+      return [
+        // The bar with the clock on an iPad and an iPhone: light text on black.
+        {
+          tag: "meta",
+          attrs: { name: "apple-mobile-web-app-status-bar-style", content: "black" },
+          injectTo: "head-prepend",
+        },
+        { tag: "script", children: APP_ONLY_SCRIPT, injectTo: "head-prepend" },
+      ];
+    },
+  };
+}
 
 /**
  * Adds the icons, the theme color and the service worker to the built page. With `installable`,
