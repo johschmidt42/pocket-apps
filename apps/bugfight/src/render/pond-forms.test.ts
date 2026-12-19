@@ -190,7 +190,7 @@ describe("the forms of the pond", () => {
     expect(films).toHaveLength(2);
     // The floor is the first layer.
     const ground = background.object.children[0] as Mesh;
-    expect(materialOf(ground).defines).toHaveProperty("SWAY");
+    expect(materialOf(ground).fragmentShader).toContain("+ swayOf(vUv");
     const turn = () => (materialOf(ground).uniforms.wave!.value as Vector3).z;
     const still = turn();
     background.update(0.1, 1);
@@ -217,5 +217,28 @@ describe("the forms of the pond", () => {
     expect(namesOf("swamp")).toContain("water-marks");
     expect(POND_ARTS.swamp.water?.marks?.kind).toBe("bubbles");
     expect(namesOf()).toEqual([]);
+  });
+
+  it("joins the layers of the ground only where nothing lies between them", () => {
+    const joined = (background: ReturnType<typeof createBackground>) =>
+      ["joined-floor", "joined-front"].map(
+        (name) => background.object.getObjectByName(name)?.visible,
+      );
+    const garden = createBackground("garden", 3);
+    expect(joined(garden)).toEqual([true, true]);
+    garden.setBetween({ floor: true, haze: false });
+    expect(joined(garden)).toEqual([false, true]);
+    garden.setBetween({ floor: false, haze: true });
+    expect(joined(garden)).toEqual([true, false]);
+    garden.dispose();
+    for (const form of POND_FORMS) {
+      const { films = [], fish } = POND_ARTS[form].water ?? {};
+      const pond = createBackground("pond", 3, form);
+      expect(joined(pond)).toEqual([
+        fish === undefined && !films.some(({ over }) => over === "ground"),
+        !films.some(({ over }) => over === "near"),
+      ]);
+      pond.dispose();
+    }
   });
 });

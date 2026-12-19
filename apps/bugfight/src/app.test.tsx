@@ -27,7 +27,7 @@ function fakeFactory(supported = true) {
       setPicture: vi.fn<View["setPicture"]>(),
       pixelFactor: () => 1,
       setHidden: vi.fn<View["setHidden"]>(),
-      setFigureTest: vi.fn<View["setFigureTest"]>(),
+      setGroundApart: vi.fn<View["setGroundApart"]>(),
       timePictures: vi.fn<View["timePictures"]>(() => ({ done: 12, sent: 3 })),
       dispose: vi.fn<View["dispose"]>(),
     } satisfies View;
@@ -668,7 +668,7 @@ describe("the save game", () => {
     await user.click(await screen.findByRole("button", { name: "Settings" }));
     await user.click(await screen.findByRole("button", { name: "Graphics" }));
     await user.click(await screen.findByRole("button", { name: "Benchmark" }));
-    expect(await screen.findByText("Benchmark 1 / 12")).toBeVisible();
+    expect(await screen.findByText("Benchmark 1 / 11")).toBeVisible();
     // Longer than the store waits before it saves a change.
     await new Promise((resolve) => setTimeout(resolve, 1500));
     expect(folder.files.get(FILE)?.text).toBe(before);

@@ -58,11 +58,11 @@ import { startLesson, VISIT } from "../sim/lesson.ts";
 import { step } from "../sim/step.ts";
 import { runUntil } from "../sim/testing.ts";
 import { paceToward, SCENE_SCALE } from "./background.ts";
+import { LAYER } from "./stage.ts";
 import { cellAt } from "../sim/webs.ts";
 import { PICNIC_ARTS } from "./picnic-forms.ts";
 import { GlowPass } from "./glow-pass.ts";
 import { OutputSmoothingPass } from "./output-smoothing.ts";
-import { createStage, LAYER } from "./stage.ts";
 import { PART_PLACES } from "./tree-painter.ts";
 import { webglViewFactory, type View } from "./view.ts";
 import { SEED_SHOOTER, SNOWBERRIES } from "../content/weapons.ts";
@@ -416,8 +416,12 @@ describe("the picture of the game", () => {
     // field, and comes with the ground: nothing fades in (the user's wish, 2026-12-09).
     const boss = fight.enemies[0]!;
     runUntil(fight, () => boss.state === "entering");
+    const floor = scene.getObjectByName("joined-floor")!;
+    expect(floor.visible).toBe(true);
     frame(fight);
     expect(parts.every((part) => part.visible)).toBe(true);
+    // Its roots lie on the lawn and under the plants: the two are no longer joined.
+    expect(floor.visible).toBe(false);
     // The tree paints its parts the first time that it shows.
     const [roots, bough, light] = parts.map((part) => part.children[0]);
     const opacity = () => (roots as Mesh<BufferGeometry, MeshBasicMaterial>).material.opacity;
@@ -1031,7 +1035,8 @@ describe("the picture of the game", () => {
     view.hideFigures();
     view.update(createState(), { seconds: 1, alpha: 1, events: [], hitAreas: false });
     expect(scene.getObjectByName("player")?.visible ?? false).toBe(false);
-    for (const layer of sceneLayers(scene)) expect(layer.visible).toBe(true);
+    for (const name of ["joined-floor", "joined-front"])
+      expect(scene.getObjectByName(name)?.visible).toBe(true);
     view.dispose();
   });
 
@@ -1384,58 +1389,25 @@ describe("the picture of the game", () => {
     expect(renderer.dispose).toHaveBeenCalledOnce();
   });
 
-  it("draws the ground into its own smaller picture with ?ground, and the rest over it", () => {
-    const container = document.createElement("div");
-    document.body.append(container);
-    const stage = createStage(container, { ground: 0.5 });
-    const renderer = gpu.renderers.at(-1)!;
-    const composer = gpu.composers.at(-1)!;
-    const { scene, camera } = gpu.renderPasses.at(-1)!;
-    const work = vi.fn();
-    stage.beforeDraw(work);
-    const passes: {
-      near: number;
-      far: number;
-      background: unknown;
-      updates: boolean;
-      work: number;
-    }[] = [];
-    const pass = () => {
-      // three.js calls the hook of the scene in each pass.
-      scene.onBeforeRender(
-        renderer as never,
-        scene,
-        camera,
-        null as never,
-        null as never,
-        null as never,
-      );
-      passes.push({
-        near: camera.near,
-        far: camera.far,
-        background: scene.background,
-        updates: scene.matrixWorldAutoUpdate,
-        work: work.mock.calls.length,
-      });
+  it("joins the painted layers of the ground, but not while something lies between them, or on request", () => {
+    const { view, scene } = createView();
+    const shown = () => {
+      const floor = scene.getObjectByName("joined-floor")!.visible;
+      const front = scene.getObjectByName("joined-front")!.visible;
+      const apart = sceneLayers(scene).map((layer) => layer.visible);
+      return { floor, front, apart };
     };
-    renderer.render.mockImplementation(pass);
-    composer.render.mockImplementation(pass);
-    stage.render();
-    expect(passes).toEqual([
-      // The ground: all behind the large blurred leaves, without the work for the figures.
-      { near: 1225, far: 2000, background: null, updates: true, work: 0 },
-      // The rest: in front of the cut, with the picture of the ground as its background.
-      { near: 1, far: 1225, background: { fake: "picture of a target" }, updates: false, work: 1 },
-    ]);
-    expect(scene.matrixWorldAutoUpdate).toBe(true);
-    // The picture of the ground has half the pixels in each direction (the fake screen has 2360 × 1326 pixels).
-    const target = renderer.setRenderTarget.mock.calls.at(-1)?.[0] as {
-      texture: unknown;
-      setSize: { mock: { calls: unknown[] } };
-    };
-    expect(target.texture).toEqual({ fake: "picture of a target" });
-    expect(target.setSize.mock.calls.at(-1)).toEqual([1180, 663]);
-    stage.dispose();
+    const state = createState();
+    show(view, state, 0.05);
+    const joined = { floor: true, front: true, apart: [false, false, false, false] };
+    expect(shown()).toEqual(joined);
+    view.setGroundApart(true);
+    show(view, state, 0.05);
+    expect(shown()).toEqual({ floor: false, front: false, apart: [true, true, true, true] });
+    view.setGroundApart(false);
+    show(view, state, 0.05);
+    expect(shown()).toEqual(joined);
+    view.dispose();
   });
 
   it("ends with one pass for the colors and the smoothing on a sharp screen, else with the output of three.js", () => {

@@ -30,7 +30,8 @@ import { createFilmsView } from "./water-films-view.ts";
 import { createDriftersView, createFishView, createMarksView } from "./water-things-view.ts";
 import { createWorkersView } from "./workers-view.ts";
 import { wrap } from "./workers.ts";
-import { HAZE_OF, TO_LINEAR } from "./glsl.ts";
+import { HAZE_OF } from "./glsl.ts";
+import { createJoinedLayers, type JoinedPart, layerCode } from "./joined-layers.ts";
 
 /**
  * The scene behind the fight, seen from above: a painted picture in four layers, for example the garden.
@@ -61,8 +62,16 @@ export type Background = {
    * field units. A scene with no arena does not change.
    */
   aim: (way: number) => void;
+  /**
+   * Tells the background what other views show between its layers now: on the `floor` (under the plants), and over the
+   * `haze` (under the blurred leaves). These layers then draw one after the other. Else they are joined
+   * (`joined-layers.ts`): the same picture with less work.
+   */
+  setBetween: (between: Between) => void;
   dispose: () => void;
 };
+
+export type Between = { floor: boolean; haze: boolean };
 
 export { SCENE_SCALE };
 
@@ -90,36 +99,9 @@ const VERTEX = `
   }
 `;
 
-// Shows one painted layer. The layer repeats in the direction of the flight, and "scroll" moves it.
-// The picture has its colors multiplied by its alpha (as the canvas keeps them). Thus the soft edge
-// of a shape has no dark line. The shader divides, converts the color and multiplies again.
-// With SWAY, two waves that run in two directions bend the picture: "sway" is how far (in parts of the picture), "wave" is
-// the size of the field in waves and the turn of the waves now.
-const FRAGMENT = `
-  uniform sampler2D map;
-  uniform vec2 scroll;
-  uniform float opacity;
-  #ifdef SWAY
-    uniform vec2 sway;
-    uniform vec3 wave;
-  #endif
-  varying vec2 vUv;
-  ${TO_LINEAR}
-  void main() {
-    vec2 at = vec2(vUv.x, vUv.y * scroll.x + scroll.y);
-    #ifdef SWAY
-      vec2 turn = vUv * wave.xy;
-      at.x += sway.x * (sin(turn.y + 0.35 * turn.x + wave.z) + 0.5 * sin(1.9 * turn.y - 0.8 * turn.x - 1.3 * wave.z));
-      at.y += sway.y * (sin(turn.x - 0.3 * turn.y - 0.9 * wave.z) + 0.5 * sin(1.7 * turn.x + 0.9 * turn.y + 1.2 * wave.z));
-    #endif
-    vec4 paint = texture2D(map, at);
-    vec3 color = toLinear(paint.rgb / max(paint.a, 0.001));
-    float alpha = paint.a * opacity;
-    gl_FragColor = vec4(color * alpha, alpha);
-    #include <colorspace_fragment>
-  }
-`;
-
+// Shows one painted layer. The layer repeats in the direction of the flight, and "scroll" moves it: x is the part of the
+// painting that the field shows, y is how far it moved. For a sway, "sway" is how far it goes (in parts of the picture),
+// "wave" is the size of the field in waves and the turn of the waves now. The code is in `joined-layers.ts`.
 // A thin dark haze over the scene and a dark frame around it. They are still, in front of the ground,
 // the plants and the near blades. Only the large blurred leaves and the dust pass in front of them.
 // The haze makes the scene calm, most at the top, where the enemies are. The frame moves the eye to the center.
@@ -219,7 +201,7 @@ function layersOf(art: SceneArt): LayerArt[] {
 }
 
 type Layer = {
-  mesh: Mesh;
+  mesh: Mesh<PlaneGeometry, ShaderMaterial>;
   tile: number;
   move: (time: number, rush: Rush) => void;
   /** Moves its sway on. `time` is the time of the scene in seconds. */
@@ -249,20 +231,17 @@ function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometr
   // x: the part of the tile that the field shows. y: how far the layer moved, in tiles.
   const scroll = new Vector2(FIELD.height / painting.tile, 0);
   const swaying = look.sway === undefined ? null : swayUniforms(look.sway, painting.tile);
+  const opacity = { value: look.opacity };
   const material = new ShaderMaterial({
     vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
     transparent: look.transparent,
     premultipliedAlpha: true,
     depthWrite: !look.transparent,
-    defines: swaying === null ? {} : { SWAY: "" },
-    uniforms: {
-      map: { value: texture },
-      scroll: { value: scroll },
-      opacity: { value: look.opacity },
-      ...swaying,
-    },
+    uniforms: { map: { value: texture }, scroll: { value: scroll }, opacity, ...swaying },
   });
+  const alone = layerCode([{ kind: "paint", material }]);
+  material.fragmentShader = alone.fragment;
+  Object.assign(material.uniforms, alone.uniforms);
   const mesh = new Mesh(geometry, material);
   mesh.position.z = look.z;
   return {
@@ -275,8 +254,7 @@ function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometr
       // The large blurred leaves would wipe over the picture in a rush: they go.
       if (look.z !== LAYER.leaves) return;
       const stays = 1 - Math.min(rush.speed / FULL_RUSH, 1);
-      mesh.visible = stays > 0;
-      material.uniforms.opacity = { value: look.opacity * stays };
+      opacity.value = look.opacity * stays;
     },
     swing(time) {
       if (swaying === null || look.sway === undefined) return;
@@ -374,6 +352,40 @@ export function createBackground(
   haze.position.z = LAYER.haze;
   object.add(haze);
 
+  // The layers of a water have fish and films between them. The plants and the floor have nothing else between them than
+  // what the view knows (`setBetween`), also the near plants, the haze and the blurred leaves.
+  const films = art.water?.films ?? [];
+  const joins = {
+    floor: art.water?.fish === undefined && films.every(({ over }) => over !== "ground"),
+    haze: films.every(({ over }) => over !== "near"),
+  };
+  const painted = layers.map(({ mesh }): JoinedPart => ({
+    kind: "paint",
+    material: mesh.material,
+  }));
+  const veil: JoinedPart = { kind: "haze", material: hazeMaterial };
+  const floor = createJoinedLayers(painted.slice(0, 2), geometry, VERTEX, true);
+  const front = createJoinedLayers(
+    [...painted.slice(2, 3), veil, ...painted.slice(3)],
+    geometry,
+    VERTEX,
+    false,
+  );
+  floor.name = "joined-floor";
+  floor.position.z = LAYER.background;
+  front.name = "joined-front";
+  front.position.z = LAYER.leaves;
+  object.add(floor, front);
+  const setBetween = (between: Between) => {
+    floor.visible = joins.floor && !between.floor;
+    front.visible = joins.haze && !between.haze;
+    layers.forEach(({ mesh }, index) => {
+      mesh.visible = !(index < 2 ? floor : front).visible;
+    });
+    haze.visible = !front.visible;
+  };
+  setBetween({ floor: false, haze: false });
+
   const dotTexture = new CanvasTexture(paintDot());
   const dotGeometry = new PlaneGeometry(1, 1);
   const dotMaterial = new MeshBasicMaterial({
@@ -452,8 +464,10 @@ export function createBackground(
       travel =
         wrap(tile - FIELD.height / 2 - way / SCENE_SCALE - art.arena, tile) / art.ground.speed;
     },
+    setBetween,
     dispose() {
       for (const layer of layers) layer.dispose();
+      for (const mesh of [floor, front]) mesh.material.dispose();
       workers?.dispose();
       fliers?.dispose();
       sparks?.dispose();

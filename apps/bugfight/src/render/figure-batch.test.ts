@@ -262,47 +262,6 @@ describe("the batches of the figures", () => {
     expect(body.layers.mask).toBe(1);
   });
 
-  it("draw the figures in another way for the self-test, also in a batch that comes later", () => {
-    const { root } = figure();
-    const batch = createFigureBatch([root], () => 100);
-    const find = (kind: string) =>
-      batchesOf(batch).find((mesh) => mesh.name.startsWith(`figure-batch ${kind}`))!;
-    const together = (kind: string) => {
-      const { material } = find(kind);
-      return "SHAPES_TOGETHER" in (material.defines ?? {});
-    };
-    batch.setTest("noOutlines");
-    batch.sync();
-    expect([find("toon").visible, find("outline").visible]).toEqual([true, false]);
-    // The wings have an order: their copies cannot come together.
-    expect(["toon", "outline", "flat", "wing"].map(together)).toEqual([true, true, true, false]);
-    const toon = find("toon").material;
-    batch.setTest("plain");
-    expect(find("outline").visible).toBe(true);
-    expect(find("toon").material).toBeInstanceOf(MeshBasicMaterial);
-    batch.setTest("apart");
-    expect(find("toon").material).toBe(toon);
-    expect(["toon", "outline", "flat", "wing"].some(together)).toBe(false);
-    batch.setTest(null);
-    expect(together("toon")).toBe(true);
-    batch.dispose();
-  });
-
-  it("take the fewest segments for the coarse figures of the self-test", () => {
-    const root = new Group();
-    root.add(new Mesh(new SphereGeometry(1, 28, 18), toonMaterial("#aa3322")));
-    const batch = createFigureBatch([root], () => 100);
-    const corners = () => {
-      batch.sync();
-      const [mesh] = batchesOf(batch);
-      return mesh!.getGeometryRangeAt(mesh!.getGeometryIdAt(0)).indexCount;
-    };
-    const normal = corners();
-    batch.setTest("coarse");
-    expect(corners()).toBeLessThan(normal / 3);
-    batch.dispose();
-  });
-
   it("leave each part alone in a browser that cannot make many draws with one call", () => {
     const { root } = figure();
     const batch = createFigureBatch([root], () => 100, false);

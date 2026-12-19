@@ -500,10 +500,10 @@ export type GameOptions = {
   /** `?bloom=0`: no glow effect. A test: how much does the glow cost on the graphics chip? */
   bloom?: boolean;
   /**
-   * `?ground=0.5`: the part of the pixels in each direction for the painted ground, from 0.25 to 1 (`PictureOptions` in
-   * `render/stage.ts`). A test: does the ground look the same with fewer pixels, and is the game faster on a tablet?
+   * `?ground=apart`: the painted layers of the ground draw one after the other, not joined (`render/joined-layers.ts`).
+   * A test: is the picture the same, and how much faster are the joined layers?
    */
-  ground?: number;
+  ground?: "apart";
   /**
    * `?effects=0`: no short sounds (shots, hits, deaths). The music and the lasting sounds stay. A test: how much do the
    * sounds cost on a device? Each sound makes some audio nodes.
@@ -690,8 +690,8 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?campaign=all`: all levels are won.
  * - `?log`: a log of the play. `?fps` (or `?fps=true`): the pictures per second at the top right. `?pixels=0.5`: the
  *   picture has a fixed part of its pixels. `?bloom=0` (or `?bloom=false`): no glow effect. `?effects=0` (or
- *   `?effects=false`): no short sounds. `?hide=seeds,effects,shake`: the picture does not show these layers. `?ground=0.5`:
- *   the painted ground has a part of the pixels. These seven are the only options with which the game still saves
+ *   `?effects=false`): no short sounds. `?hide=seeds,effects,shake`: the picture does not show these layers. `?ground=apart`:
+ *   the painted layers of the ground draw one after the other. These seven are the only options with which the game still saves
  *   (`savesWith()`).
  * - `?selftest`: the game measures itself on this device and shows a table, as with the button in the settings.
  * - `?formation=ring` (`BLOCK_FORMATIONS`), `?entry=loop` (`BLOCK_ENTRIES`), `?motion=orbit` (`BLOCK_MOTIONS`),
@@ -716,8 +716,7 @@ export function readOptions(search: string): GameOptions {
   if (query.has("fps") && query.get("fps") !== "false") options.fps = true;
   const pixels = numberOf(query, "pixels");
   if (pixels !== undefined) options.pixels = pixels;
-  const ground = numberOf(query, "ground");
-  if (ground !== undefined) options.ground = Math.min(Math.max(ground, 0.25), 1);
+  if (query.get("ground") === "apart") options.ground = "apart";
   const bloom = query.get("bloom");
   if (bloom === "0" || bloom === "false") options.bloom = false;
   const hide = query.get("hide");
@@ -1457,7 +1456,7 @@ export function createGame(
     state.player.immortal = true;
     for (let tick = 0; tick < SKIPPED_SECONDS * TICKS_PER_SECOND; tick++) step(state, bot(state));
     view.setHidden(next.hide);
-    view.setFigureTest(next.figures);
+    view.setGroundApart(next.groundApart);
     view.setPicture({ pixels: next.pixels, glow: next.glow });
     screen = "playing";
     publish();
@@ -1482,7 +1481,7 @@ export function createGame(
       ({ mode, round, games, primary, special, firePower, freeTalismans, scene, screen } = before);
       state.player.immortal = immortal;
       view.setHidden(options.hide ?? []);
-      view.setFigureTest(null);
+      view.setGroundApart(options.ground === "apart");
       applyPicture();
       // The title hides the scene, but the other menus show it.
       if (mode === "campaign") showLevel();

@@ -36,7 +36,7 @@ import { createGasView } from "./gas-view.ts";
 import { createLights } from "./lights.ts";
 import { createShopView } from "./shop-view.ts";
 import { createInstanceUploads } from "./instance-uploads.ts";
-import { createFigureBatch, type FigureBatch } from "./figure-batch.ts";
+import { createFigureBatch } from "./figure-batch.ts";
 import { arrivalLeft } from "../sim/arrival.ts";
 import { departPace } from "./shop-tree.ts";
 import { secondsSinceLeft } from "../sim/lesson.ts";
@@ -169,8 +169,8 @@ export type View = {
   pixelFactor: () => number;
   /** Leaves out these parts of the picture from now on, as the address option `?hide=` does, and shows all others. */
   setHidden: (names: readonly string[]) => void;
-  /** Draws the figures in another way, for the self-test. */
-  setFigureTest: FigureBatch["setTest"];
+  /** True: the painted layers of the ground draw one after the other (`PictureOptions.ground` in `stage.ts`). */
+  setGroundApart: (apart: boolean) => void;
   /** The time of a picture (`Stage.timePictures`). 0 when the whole picture is hidden. */
   timePictures: Stage["timePictures"];
   dispose: () => void;
@@ -497,6 +497,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   let hidden = SCENE_ORDER.filter((name) => asked.includes(name));
   let still = asked.includes("shake");
   let blank = asked.includes("all");
+  let apart = picture?.ground === "apart";
 
   let shown = scene;
   let shownForm: SceneForm | null = null;
@@ -1740,6 +1741,11 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     canvas: stage.canvas,
     update(state, moment) {
       for (const name of UPDATE_ORDER) layers[name].update(state, moment);
+      // The roots of the tree and the shade of the hill of a shop lie on the floor. The queen's shade is over the haze.
+      background.setBetween({
+        floor: apart || tree.ground.visible || shop.object.visible,
+        haze: apart || court.object.visible,
+      });
       // Some layers show or hide their object in each update: hide them after it.
       for (const name of hidden) layers[name].object.visible = false;
       if (figures) return;
@@ -1757,7 +1763,9 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       still = names.includes("shake");
       blank = names.includes("all");
     },
-    setFigureTest: batch.setTest,
+    setGroundApart(next) {
+      apart = next;
+    },
     timePictures: (pictures, before) =>
       blank ? { done: 0, sent: 0 } : stage.timePictures(pictures, before),
     setPicture: stage.setPicture,

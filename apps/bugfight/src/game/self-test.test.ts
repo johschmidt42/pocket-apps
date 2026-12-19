@@ -28,7 +28,7 @@ describe("the self-test", () => {
     expect(test.info()).toMatchObject({
       step: { name: "normal" },
       number: 1,
-      steps: 12,
+      steps: 11,
       lines: [],
     });
     // Each fourth gap is twice as long. The long work of the first pictures does not count.
@@ -42,7 +42,7 @@ describe("the self-test", () => {
     expect(line?.late).toBe(50);
     expect(line).toMatchObject({ name: "normal", longest: 32, mostWork: 6, draw: DRAW });
     expect(line?.work).toBeCloseTo(5, 1);
-    expect(test.info()).toMatchObject({ step: { name: "figuresApart" }, number: 2 });
+    expect(test.info()).toMatchObject({ step: { name: "groundApart" }, number: 2 });
   });
 
   it("is done after its last step, and has a line for each one", () => {
@@ -53,12 +53,12 @@ describe("the self-test", () => {
       play(test, [16], () => 4);
       test.end(DRAW);
     }
-    expect(new Set(names).size).toBe(12);
+    expect(new Set(names).size).toBe(11);
     expect(test.info().lines.map((line) => line.name)).toEqual(names);
-    expect(test.info().number).toBe(12);
+    expect(test.info().number).toBe(11);
     // No step is left: one more end changes nothing.
     test.end(DRAW);
-    expect(test.info().lines).toHaveLength(12);
+    expect(test.info().lines).toHaveLength(11);
   });
 
   it("gives 0 for a step without pictures", () => {

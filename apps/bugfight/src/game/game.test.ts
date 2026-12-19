@@ -111,7 +111,7 @@ function setup(options: GameOptions = {}, progress?: CampaignProgress, saved?: S
     setPicture: vi.fn<View["setPicture"]>(),
     pixelFactor: () => 0.75,
     setHidden: vi.fn<View["setHidden"]>(),
-    setFigureTest: vi.fn<View["setFigureTest"]>(),
+    setGroundApart: vi.fn<View["setGroundApart"]>(),
     timePictures: vi.fn<View["timePictures"]>(() => ({ done: 12, sent: 3 })),
     dispose: vi.fn<() => void>(),
   } satisfies View;
@@ -207,7 +207,7 @@ describe("the self-test (?selftest)", () => {
     expect(game.info().immortal).toBe(true);
     const ticks: number[] = [];
     const enemies: number[] = [];
-    for (let number = 1; number <= 12; number++) {
+    for (let number = 1; number <= 11; number++) {
       expect(game.info().selfTest?.number).toBe(number);
       ticks.push(game.info().stats.tick);
       enemies.push(game.info().stats.enemies);
@@ -225,12 +225,12 @@ describe("the self-test (?selftest)", () => {
     expect(view.setHidden).toHaveBeenCalledWith(["enemies", "player"]);
     expect(view.setHidden).toHaveBeenCalledWith(["all"]);
     expect(view.setHidden).toHaveBeenLastCalledWith([]);
-    expect(view.setFigureTest).toHaveBeenCalledWith("apart");
-    expect(view.setFigureTest).toHaveBeenLastCalledWith(null);
+    expect(view.setGroundApart).toHaveBeenCalledWith(true);
+    expect(view.setGroundApart).toHaveBeenLastCalledWith(false);
     expect(view.setPicture).toHaveBeenLastCalledWith({ pixels: 0.5, glow: false });
     const test = game.info().selfTest;
     expect(test?.step).toBeNull();
-    expect(test?.lines).toHaveLength(12);
+    expect(test?.lines).toHaveLength(11);
     expect(test?.lines[0]).toMatchObject({ name: "normal", late: 0, draw: { done: 12, sent: 3 } });
     expect(test?.lines[0]?.picturesPerSecond).toBeCloseTo(60, 0);
     expect(game.info().screen).toBe("title");
@@ -329,16 +329,14 @@ describe("the settings of the graphics", () => {
   });
 });
 
-describe("the pixels of the painted ground (?ground)", () => {
-  it("reads the part from the address, from 0.25 to 1, gives it to the view, and the game still saves with it", () => {
-    expect(readOptions("?ground=0.5")).toMatchObject({ ground: 0.5 });
-    expect(readOptions("?ground=0.1")).toMatchObject({ ground: 0.25 });
-    expect(readOptions("?ground=3")).toMatchObject({ ground: 1 });
-    expect(readOptions("?ground=")).not.toHaveProperty("ground");
-    expect(savesWith("?fps&ground=0.5")).toBe(true);
-    const { createView } = setup({ ground: 0.5 });
+describe("the layers of the painted ground (?ground=apart)", () => {
+  it("draw one after the other, and the game still saves with it", () => {
+    expect(readOptions("?ground=apart")).toMatchObject({ ground: "apart" });
+    expect(readOptions("?ground=0.5")).not.toHaveProperty("ground");
+    expect(savesWith("?fps&ground=apart")).toBe(true);
+    const { createView } = setup({ ground: "apart" });
     expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), expect.any(String), {
-      ground: 0.5,
+      ground: "apart",
     });
   });
 });

@@ -52,7 +52,7 @@ it("writes each finished benchmark once into its own file", async () => {
   const [name, content] = write.mock.calls[0]!;
   expect(name).toMatch(/^benchmark-\d{4}-\d\d-\d\dt\d\d-\d\d-\d\d\.json$/);
   const report = JSON.parse(await content.text()) as { lines: unknown[]; device: object };
-  expect(report.lines).toHaveLength(12);
+  expect(report.lines).toHaveLength(11);
   expect(report.lines[0]).toMatchObject({ name: "normal", drawn: 14.3, sent: 7.4 });
   expect(report.device).toMatchObject({ pixelRatio: window.devicePixelRatio });
 

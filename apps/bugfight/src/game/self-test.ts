@@ -1,5 +1,3 @@
-import type { FigureTest } from "../render/figure-batch.ts";
-
 /**
  * The self-test of the picture (`?selftest`): which part of a picture costs the time on this device? The bot plays the
  * same seconds of the same fight again and again, each time with another part of the work left out. At the end, the game
@@ -13,30 +11,32 @@ type StepSettings = {
   glow: boolean;
   /** The part of the pixels in each direction. */
   pixels: number;
-  /** Another way to draw the figures. */
-  figures: FigureTest | null;
+  /** True: the painted layers of the ground draw one after the other, as before 87.10 (`render/joined-layers.ts`). */
+  groundApart: boolean;
 };
 
 const FULL: Omit<StepSettings, "name"> = {
   hide: [],
   glow: true,
   pixels: 1,
-  figures: null,
+  groundApart: false,
 };
 
-/** The steps in their order. The last one is the first one again: it shows if the device got slower (heat). */
+/**
+ * The steps in their order. The last one is the first one again: it shows if the device got slower (heat). What is new in
+ * a version, here the joined layers of the ground, plays two times in both ways: single values differ by some milliseconds.
+ */
 const STEPS = [
   { name: "normal", ...FULL },
-  { name: "figuresApart", ...FULL, figures: "apart" },
-  { name: "figuresCoarse", ...FULL, figures: "coarse" },
-  { name: "figuresPlain", ...FULL, figures: "plain" },
-  { name: "noOutlines", ...FULL, figures: "noOutlines" },
-  { name: "noFigures", ...FULL, hide: ["enemies", "player"] },
+  { name: "groundApart", ...FULL, groundApart: true },
   { name: "noGround", ...FULL, hide: ["background"] },
+  { name: "noFigures", ...FULL, hide: ["enemies", "player"] },
   { name: "noGlow", ...FULL, glow: false },
+  { name: "pixels90", ...FULL, pixels: 0.9 },
   { name: "pixels75", ...FULL, pixels: 0.75 },
   { name: "pixels50", ...FULL, pixels: 0.5 },
   { name: "noPicture", ...FULL, hide: ["all"] },
+  { name: "groundApartAgain", ...FULL, groundApart: true },
   { name: "normalAgain", ...FULL },
 ] as const satisfies readonly StepSettings[];
 
