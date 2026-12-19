@@ -77,7 +77,8 @@ test.describe("bugfight", () => {
     expect((await game.getByRole("main").boundingBox())?.y).toBe(0);
 
     const closed = game.waitForEvent("close");
-    await exit.click();
+    // The window can close before Playwright sees the end of the click. Then the click fails, but the window is closed.
+    await exit.click().catch(() => undefined);
     await closed;
   });
 
