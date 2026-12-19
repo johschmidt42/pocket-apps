@@ -6,9 +6,10 @@ describe("the detail of the round parts", () => {
   it("gives a small circle few segments and a large one many", () => {
     expect(segmentsFor(0)).toBe(8);
     expect(segmentsFor(6)).toBe(8);
-    expect(segmentsFor(12)).toBe(12);
-    expect(segmentsFor(24)).toBe(16);
-    expect(segmentsFor(48)).toBe(22);
+    expect(segmentsFor(12)).toBe(8);
+    expect(segmentsFor(24)).toBe(12);
+    expect(segmentsFor(48)).toBe(16);
+    expect(segmentsFor(98)).toBe(22);
     expect(segmentsFor(500)).toBe(Number.POSITIVE_INFINITY);
   });
 
@@ -27,8 +28,8 @@ describe("the detail of the round parts", () => {
 
   it("keeps the part of the circle of a half ball", () => {
     const half = new SphereGeometry(1, 16, 18, Math.PI / 2, Math.PI);
-    // 12 pixels wide: 12 segments for a full circle, 6 for the half.
-    expect(detailOf(half, 6)).toMatchObject({
+    // 24 pixels wide: 12 segments for a full circle, 6 for the half.
+    expect(detailOf(half, 12)).toMatchObject({
       parameters: {
         widthSegments: 6,
         heightSegments: 7,

@@ -220,6 +220,20 @@ describe("the settings of the graphics", () => {
   });
 });
 
+describe("the pixels of the painted ground (?ground)", () => {
+  it("reads the part from the address, from 0.25 to 1, gives it to the view, and the game still saves with it", () => {
+    expect(readOptions("?ground=0.5")).toMatchObject({ ground: 0.5 });
+    expect(readOptions("?ground=0.1")).toMatchObject({ ground: 0.25 });
+    expect(readOptions("?ground=3")).toMatchObject({ ground: 1 });
+    expect(readOptions("?ground=")).not.toHaveProperty("ground");
+    expect(savesWith("?fps&ground=0.5")).toBe(true);
+    const { createView } = setup({ ground: 0.5 });
+    expect(createView).toHaveBeenCalledWith(expect.any(HTMLElement), expect.any(String), {
+      ground: 0.5,
+    });
+  });
+});
+
 describe("the hidden layers of the picture (?hide)", () => {
   it("reads the list of ?hide=, gives it to the view, and the game still saves with it", () => {
     expect(readOptions("?hide=seeds,shake")).toMatchObject({ hide: ["seeds", "shake"] });

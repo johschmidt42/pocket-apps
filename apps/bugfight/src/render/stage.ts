@@ -12,11 +12,11 @@ import {
   WebGLRenderTarget,
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { FXAAPass } from "three/addons/postprocessing/FXAAPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { FIELD } from "../sim/field.ts";
+import { OutputSmoothingPass } from "./output-smoothing.ts";
 import {
   createResolution,
   edgeSamples,
@@ -40,7 +40,23 @@ export type PictureOptions = {
    * the graphics chip goes away. The stage itself does not read it.
    */
   hide?: readonly string[];
+  /**
+   * `?ground=0.5`: the part of the pixels in each direction for all that is behind the large blurred leaves: the
+   * painted ground, its plants, the haze and the small things between them. A test: the ground has five layers over
+   * the whole field, and on the tablet it costs about 10 frames per second. It is a blurred painting: with fewer
+   * pixels it may look the same. The figures, the shots and the effects keep all pixels.
+   */
+  ground?: number;
 };
+
+/**
+ * The cut of the scene for `?ground`, as a distance from the camera: all that is farther than the large blurred leaves
+ * (`LAYER.leaves`, 1,250 from the camera) is the ground. The dust (`LAYER.dust`, 1,200) is in front of the cut.
+ */
+const GROUND_CUT = 1225;
+/** The nearest and the farthest distance from the camera that it shows. The camera is at 1,000 over the field. */
+const NEAR = 1;
+const FAR = 2000;
 
 /** The canvas, the camera and the scene. The picture always has the shape of the field (16:9). */
 export type Stage = {
@@ -55,6 +71,11 @@ export type Stage = {
    * Call it when `object` is in the scene, so that the programs get the lights of the scene.
    */
   prepare: (object: Object3D) => void;
+  /**
+   * Gives the work that must run before each picture, after three.js updated the matrices: the batches of the figures
+   * (`figure-batch.ts`). With `?ground`, it runs only for the main pass: no figure is behind the cut.
+   */
+  beforeDraw: (work: () => void) => void;
   /**
    * Changes the picture while the game runs (the settings of the graphics): `pixels` fixes the factor of the pixels,
    * null lets it follow the speed of the device; `glow` turns the glow effect on or off.
@@ -168,13 +189,19 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
   container.append(canvas);
 
   const scene = new Scene();
+  /** The work before each picture (`beforeDraw`), and true while the ground pass of `?ground` draws. */
+  let work: () => void = () => undefined;
+  let drawsGround = false;
+  scene.onBeforeRender = () => {
+    if (!drawsGround) work();
+  };
   const camera = new OrthographicCamera(
     -FIELD.width / 2,
     FIELD.width / 2,
     FIELD.height / 2,
     -FIELD.height / 2,
-    1,
-    2000,
+    NEAR,
+    FAR,
   );
   camera.position.z = 1000;
 
@@ -184,6 +211,12 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
     samples: edgeSamples(window.devicePixelRatio),
     type: HalfFloatType,
   });
+  // With `?ground`, the ground goes into its own smaller picture first. The main pass then shows it as the background
+  // of the scene, and draws only what is in front of the cut.
+  const ground =
+    picture.ground === undefined
+      ? null
+      : { share: picture.ground, target: new WebGLRenderTarget(1, 1, { type: HalfFloatType }) };
   const composer = new EffectComposer(renderer, target);
   composer.setPixelRatio(fullPixelRatio * resolution.factor);
   composer.addPass(new RenderPass(scene, camera));
@@ -191,11 +224,11 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
   const bloom = new UnrealBloomPass(new Vector2(1, 1), 0.55, 0.5, 1);
   bloom.enabled = picture.bloom !== false;
   composer.addPass(bloom);
-  composer.addPass(new OutputPass());
   // Without MSAA, the edges of the 3D shapes showed steps (the user saw them, 2026-12-09). A cheap smoothing of the
-  // finished picture (FXAA) takes its place: in full screen, it costs a little of the time that MSAA cost.
-  const smoothing = edgeSamples(window.devicePixelRatio) === 0 ? new FXAAPass() : null;
-  if (smoothing !== null) composer.addPass(smoothing);
+  // finished picture (FXAA) takes its place: in full screen, it costs a little of the time that MSAA cost. Since 87.3 it
+  // also makes the colors for the screen: one full pass less (`output-smoothing.ts`).
+  const smoothing = edgeSamples(window.devicePixelRatio) === 0 ? new OutputSmoothingPass() : null;
+  composer.addPass(smoothing ?? new OutputPass());
 
   const fit = () => {
     const scale = Math.min(
@@ -206,6 +239,13 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
     const height = Math.max(Math.floor(FIELD.height * scale), 1);
     renderer.setSize(width, height);
     composer.setSize(width, height);
+    if (ground !== null) {
+      const size = renderer.getDrawingBufferSize(new Vector2());
+      ground.target.setSize(
+        Math.max(Math.round(size.x * ground.share), 1),
+        Math.max(Math.round(size.y * ground.share), 1),
+      );
+    }
   };
   const observer = new ResizeObserver(fit);
   observer.observe(container);
@@ -240,7 +280,30 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
     },
     render: () => {
       measure();
+      if (ground === null) {
+        composer.render();
+        return;
+      }
+      // The ground: only what is behind the cut, with no background, and without the work before a picture.
+      drawsGround = true;
+      scene.background = null;
+      camera.near = GROUND_CUT;
+      camera.far = FAR;
+      camera.updateProjectionMatrix();
+      renderer.setRenderTarget(ground.target);
+      renderer.render(scene, camera);
+      // The rest: only what is in front of the cut, over the ground. The matrices are new from the ground pass.
+      drawsGround = false;
+      scene.background = ground.target.texture;
+      camera.near = NEAR;
+      camera.far = GROUND_CUT;
+      camera.updateProjectionMatrix();
+      scene.matrixWorldAutoUpdate = false;
       composer.render();
+      scene.matrixWorldAutoUpdate = true;
+    },
+    beforeDraw(next) {
+      work = next;
     },
     prepare(object) {
       // The scene is drawn into the target of the effects, not into the canvas: a program for the canvas has another
@@ -273,6 +336,7 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
       smoothing?.dispose();
       composer.dispose();
       target.dispose();
+      ground?.target.dispose();
       renderer.dispose();
       canvas.remove();
     },

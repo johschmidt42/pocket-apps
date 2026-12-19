@@ -8,11 +8,14 @@ const STEPS = [8, 12, 16, 22, 28, 40];
 
 /**
  * The segments around a full circle that a round shape needs at `diameter` device pixels on the screen: then its edge
- * is at most a quarter of a pixel from a true circle. With n segments, the edge is r·(1 − cos(π/n)) ≈ r·π²/(2n²) from
- * the circle, thus n ≥ π·√(2r) = π·√diameter.
+ * is at most half a pixel from a true circle. With n segments, the edge is r·(1 − cos(π/n)) ≈ r·π²/(2n²) from the
+ * circle, thus n ≥ π·√r = π·√(diameter / 2).
+ *
+ * Until 87.2 the limit was a quarter of a pixel. Half a pixel has 20 % fewer triangles in a wave, and 0.04 % of the
+ * pixels of a frame change, at the edges of small balls (2026-12-18). The tablet then has less work with the triangles.
  */
 export function segmentsFor(diameter: number): number {
-  const needed = Math.PI * Math.sqrt(Math.max(diameter, 0));
+  const needed = Math.PI * Math.sqrt(Math.max(diameter, 0) / 2);
   return STEPS.find((step) => step >= needed) ?? Number.POSITIVE_INFINITY;
 }
 

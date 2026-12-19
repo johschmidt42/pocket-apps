@@ -60,7 +60,8 @@ import { runUntil } from "../sim/testing.ts";
 import { paceToward, SCENE_SCALE } from "./background.ts";
 import { cellAt } from "../sim/webs.ts";
 import { PICNIC_ARTS } from "./picnic-forms.ts";
-import { LAYER } from "./stage.ts";
+import { OutputSmoothingPass } from "./output-smoothing.ts";
+import { createStage, LAYER } from "./stage.ts";
 import { PART_PLACES } from "./tree-painter.ts";
 import { webglViewFactory, type View } from "./view.ts";
 import { SEED_SHOOTER, SNOWBERRIES } from "../content/weapons.ts";
@@ -78,6 +79,7 @@ const gpu = vi.hoisted(() => ({
     domElement: HTMLCanvasElement;
     setPixelRatio: ReturnType<typeof vi.fn>;
     compile: ReturnType<typeof vi.fn>;
+    render: ReturnType<typeof vi.fn>;
     setRenderTarget: ReturnType<typeof vi.fn>;
     initTexture: ReturnType<typeof vi.fn>;
     dispose: ReturnType<typeof vi.fn>;
@@ -98,6 +100,10 @@ vi.mock("three", async (importOriginal) => ({
     setPixelRatio = vi.fn();
     setSize = vi.fn();
     compile = vi.fn();
+    render = vi.fn();
+    getDrawingBufferSize = vi.fn((size: { set: (x: number, y: number) => unknown }) =>
+      size.set(2360, 1326),
+    );
     getRenderTarget = vi.fn(() => null);
     setRenderTarget = vi.fn();
     initTexture = vi.fn();
@@ -107,6 +113,8 @@ vi.mock("three", async (importOriginal) => ({
     }
   },
   WebGLRenderTarget: class {
+    texture = { fake: "picture of a target" };
+    setSize = vi.fn();
     dispose = vi.fn();
   },
 }));
@@ -134,11 +142,6 @@ vi.mock("three/addons/postprocessing/UnrealBloomPass.js", () => ({
   UnrealBloomPass: class {
     readonly bloom = true;
     enabled = true;
-    dispose = vi.fn();
-  },
-}));
-vi.mock("three/addons/postprocessing/FXAAPass.js", () => ({
-  FXAAPass: class {
     dispose = vi.fn();
   },
 }));
@@ -1383,6 +1386,75 @@ describe("the picture of the game", () => {
     view.dispose();
     expect(container).toBeEmptyDOMElement();
     expect(renderer.dispose).toHaveBeenCalledOnce();
+  });
+
+  it("draws the ground into its own smaller picture with ?ground, and the rest over it", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    const stage = createStage(container, { ground: 0.5 });
+    const renderer = gpu.renderers.at(-1)!;
+    const composer = gpu.composers.at(-1)!;
+    const { scene, camera } = gpu.renderPasses.at(-1)!;
+    const work = vi.fn();
+    stage.beforeDraw(work);
+    const passes: {
+      near: number;
+      far: number;
+      background: unknown;
+      updates: boolean;
+      work: number;
+    }[] = [];
+    const pass = () => {
+      // three.js calls the hook of the scene in each pass.
+      scene.onBeforeRender(
+        renderer as never,
+        scene,
+        camera,
+        null as never,
+        null as never,
+        null as never,
+      );
+      passes.push({
+        near: camera.near,
+        far: camera.far,
+        background: scene.background,
+        updates: scene.matrixWorldAutoUpdate,
+        work: work.mock.calls.length,
+      });
+    };
+    renderer.render.mockImplementation(pass);
+    composer.render.mockImplementation(pass);
+    stage.render();
+    expect(passes).toEqual([
+      // The ground: all behind the large blurred leaves, without the work for the figures.
+      { near: 1225, far: 2000, background: null, updates: true, work: 0 },
+      // The rest: in front of the cut, with the picture of the ground as its background.
+      { near: 1, far: 1225, background: { fake: "picture of a target" }, updates: false, work: 1 },
+    ]);
+    expect(scene.matrixWorldAutoUpdate).toBe(true);
+    // The picture of the ground has half the pixels in each direction (the fake screen has 2360 × 1326 pixels).
+    const target = renderer.setRenderTarget.mock.calls.at(-1)?.[0] as {
+      texture: unknown;
+      setSize: { mock: { calls: unknown[] } };
+    };
+    expect(target.texture).toEqual({ fake: "picture of a target" });
+    expect(target.setSize.mock.calls.at(-1)).toEqual([1180, 663]);
+    stage.dispose();
+  });
+
+  it("ends with one pass for the colors and the smoothing on a sharp screen, else with the output of three.js", () => {
+    const lastPass = (ratio: number) => {
+      vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(ratio);
+      const container = document.createElement("div");
+      document.body.append(container);
+      const view = webglViewFactory.create(container, "garden");
+      const composer = gpu.composers.at(-1)!;
+      const last: unknown = composer.addPass.mock.calls.at(-1)?.[0];
+      view.dispose();
+      return last;
+    };
+    expect(lastPass(2)).toBeInstanceOf(OutputSmoothingPass);
+    expect(lastPass(1)).toMatchObject({ fake: true });
   });
 
   it("has the glow effect, none with ?bloom=0, and changes the glow and the pixels with the settings", () => {

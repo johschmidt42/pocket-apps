@@ -1718,7 +1718,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     () => stage.canvas.width / FIELD.width,
   );
   stage.scene.add(batch.object);
-  stage.scene.onBeforeRender = batch.sync;
+  stage.beforeDraw(batch.sync);
   prepareAll();
   let figures = true;
 
