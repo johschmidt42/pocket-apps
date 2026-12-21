@@ -594,28 +594,30 @@ const CHAPTER_4_TOUGHER: Partial<Record<EnemyKindName, number>> = {
 
 /**
  * The tougher enemies of chapter 5: Seven brings the fire power 6, the third step of two forks, his coating and a new
- * attachment. Since 77.1, all enemies of the chapter are 1.6 times as tough as at first, also the new guests of the cellar
- * (the user, 2026-12-16: the chapter was still too easy, and 1.3 times was not enough; the upgrades stay as they are). The values before: ant 3.4, carpenter 3.1, mosquito 3, anopheles
- * 2.4, hover fly 1.8, house fly 1.4, firefly 2.5, the cellar guests 1. The bosses and the egg clusters stay as they are.
+ * attachment. All enemies of the chapter are 1.5 times as tough as at first, also the new guests of the cellar. In 77.1,
+ * they got 1.6 times (the user, 2026-12-16: the chapter was still too easy, and 1.3 times was not enough). In 89.2, the
+ * fan and the crank got weaker (the user, 2026-12-21: "deutlich zu stark"), and 1.5 times keeps the chapter as hard as
+ * before for the bot. The values at first: ant 3.4, carpenter 3.1, mosquito 3, anopheles 2.4, hover fly 1.8, house fly
+ * 1.4, firefly 2.5, the cellar guests 1. The bosses and the egg clusters stay as they are.
  */
 const CHAPTER_5_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ant: 5.4,
-  fireant: 5.4,
-  leafcutter: 5.4,
-  carpenter: 5,
-  mosquito: 4.8,
-  anopheles: 3.8,
-  hoverfly: 2.9,
-  fruitfly: 2.9,
-  housefly: 2.2,
-  greenbottle: 2.2,
-  firefly: 4,
-  woodlouse: 1.6,
-  cockroach: 1.6,
-  mealmoth: 1.6,
-  silverfish: 1.6,
-  cellarspider: 1.6,
-  millipede: 1.6,
+  ant: 5.1,
+  fireant: 5.1,
+  leafcutter: 5.1,
+  carpenter: 4.7,
+  mosquito: 4.5,
+  anopheles: 3.6,
+  hoverfly: 2.7,
+  fruitfly: 2.7,
+  housefly: 2.1,
+  greenbottle: 2.1,
+  firefly: 3.8,
+  woodlouse: 1.5,
+  cockroach: 1.5,
+  mealmoth: 1.5,
+  silverfish: 1.5,
+  cellarspider: 1.5,
+  millipede: 1.5,
 };
 
 export const CAMPAIGN: CampaignPart[] = [

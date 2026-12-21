@@ -252,16 +252,17 @@ export const SEED_SHOOTER = {
    * The fan: each shot also throws a small stone to each side, `angle` (radians, 17 degrees) from straight up, with `damage` of the
    * damage of a plain stone and `size` of its radius. A double barrel throws them one time for each shot, not for each
    * stone. They are plain stones, without the coating and the kind of the stones (the user, 2026-12-16). They cost no round, thus the refill drum gets none of them back. They are never a blast stone
-   * of the finale drum and never a pearl.
+   * of the finale drum and never a pearl. (Until 89.1: 30, 40 and 50 % of the damage; the user, 2026-12-21: much too
+   * strong.)
    */
-  fan: { angle: 0.3, damage: [0.3, 0.4, 0.5], size: 0.72 },
+  fan: { angle: 0.3, damage: [0.15, 0.2, 0.25], size: 0.72 },
   /**
    * The crank: while Seven holds the fire, the gun gets faster, up to `faster` more shots per second after `seconds`. In a
    * pause and while an empty drum fills again, the wheel runs down in `stopSeconds`. The rush of sugar replaces it. (First
    * 30, 45 and 60 % with a wheel that ran for 3 seconds, also on top of the rush: the gun was always fast and much too strong,
-   * the user, 2026-12-14.)
+   * the user, 2026-12-14. Until 89.1: 20, 28 and 36 % after 2 seconds; the user, 2026-12-21: still much too strong.)
    */
-  crank: { faster: [0.2, 0.28, 0.36], seconds: 2, stopSeconds: 1.5 },
+  crank: { faster: [0.14, 0.2, 0.26], seconds: 2.5, stopSeconds: 1.5 },
 };
 
 /**

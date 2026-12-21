@@ -1281,11 +1281,11 @@ The workshops of chapter 5 sell an attachment for the barrel, the last steps of 
 
 **The attachment** (`TOP_FORK`, the field `forks.top`). It goes on top of the barrel and replaces nothing. The steps 2 and 3 cost 280 and 400 pollen (the other ways 200 and 300): chapter 5 gives more pollen, and nearly no other step is left to buy.
 
-- **The fan** ("Fächer-Aufsatz"). Each shot also throws one small stone to each side, 17 degrees from straight up, with 30 %, 40 % or 50 % of the damage of a stone (step 1, 2 or 3).
+- **The fan** ("Fächer-Aufsatz"). Each shot also throws one small stone to each side, 17 degrees from straight up, with 15 %, 20 % or 25 % of the damage of a stone (step 1, 2 or 3). Until 89.1: 30 %, 40 % and 50 %.
   - The side stones come once for each shot, not for each stone: a double barrel has two of them, not four.
   - They are always plain stones: no coating and no kind (no piercing, no splinters). Until 77.0, they had the coating and the kind of the stones. With splitting stones and resin, chapter 5 was then much too easy (the user, 2026-12-16). Damage in 6 seconds on a block of ants that cannot die, with splitting 3, resin 2 and the fan 1: 8380 before, 6981 after; without the fan 6319.
   - They cost no round. Thus the refill drum gives none of them back. They are never the blast stone of the finale drum and never a pearl.
-- **The crank** ("Kurbel-Aufsatz"). While Seven holds the fire, the wheel at the gun turns faster and faster. After 2 seconds, the gun fires 20 %, 28 % or 36 % more shots per second. The wheel is a flywheel: in a pause, it needs 1.5 seconds to stop. The rush of sugar and the crank do not multiply: the faster one counts. The sound of the shot gets up to three half tones higher.
+- **The crank** ("Kurbel-Aufsatz"). While Seven holds the fire, the wheel at the gun turns faster and faster. After 2.5 seconds, the gun fires 14 %, 20 % or 26 % more shots per second. Until 89.1: 20 %, 28 % and 36 % after 2 seconds. The wheel is a flywheel: in a pause, it needs 1.5 seconds to stop. The rush of sugar and the crank do not multiply: the faster one counts. The sound of the shot gets up to three half tones higher.
 - **Why a flywheel:** the first plan was that a pause or a reload stops the crank at once. Then the reload took the gain away after each drum, and the bot was faster with the fan in all levels and against all bosses. With the flywheel, the crank keeps a part of its speed after a reload.
 - **The balance.** The bot with the fire power 6, piercing stones (step 3) with chili (step 2), and splitting stones with resin, with both barrels (step 3) and two drums (step 2). Waves: the 7 levels with waves of chapter 4 (84 games). Bosses: the dragonfly, the Master Builder, the giant mosquito, the queen of the wasps, the stag beetle and the Lord of the Flies (120 games). The table shows the time as a part of the time without an attachment:
 
@@ -1301,6 +1301,17 @@ The workshops of chapter 5 sell an attachment for the barrel, the last steps of 
 - **The crank is weaker now** (2026-12-14). The table shows its first values: 30 %, 45 % and 60 %, full after 1.5 seconds, 3 seconds to stop. The user found it much too strong: it was nearly always at full speed, and with a rush of sugar he fired twice as fast as without both. The bot wins the levels of chapter 5 with the fan and the new crank in about the same time, and loses 2 of 78 games with each.
 
 With the first values, both were equal in all. The fan is better against waves, the crank against bosses. With 14 degrees, the two side stones hit a big boss nearly always: the fan needs its 17 degrees.
+
+- **Both are weaker in 89.2** (the user, 2026-12-21: "deutlich zu stark"). Claude's goal: each step gives about half of what it gave before. Measured with the bot and the end gear of chapter 5 (the fire power 6, piercing 3 with chili 1, the double barrel 3, the refill drum 2): the 7 levels with waves of chapter 5 (168 games each), and the Iron Woodlouse, the Cockroach King, the Deathwatch, the stag beetle, the wasp queen and the giant mosquito (96 games each). The time as a part of the time without an attachment:
+
+  | Attachment    | Waves, before | Waves, 89.2 | Bosses, before | Bosses, 89.2 |
+  | ------------- | ------------- | ----------- | -------------- | ------------ |
+  | Fan, step 1   |               | 98 %        | 91 %           | 96 %         |
+  | Fan, step 3   | 94 %          | 97 %        | 89 %           | 92 %         |
+  | Crank, step 1 |               | 97 %        | 93 %           | 96 %         |
+  | Crank, step 3 |               | 98 %        | 90 %           | 94 %         |
+
+  The waves of chapter 5 are tough: there, the bot gains only a little from each attachment. A first try (the fan 20, 27 and 33 %, the crank 12, 17 and 22 % after 3 seconds) left the fan nearly as strong against bosses as before (91 % at step 3), and made the crank much weaker than the fan (96 %). The noise of the values is about 1 %.
 
 **The champagne cork** ("Sektkorken", 130 pollen, `CHAMPAGNE_CORK`). It pops out of a bottle with a bang and foam, and then it is a pinball.
 

@@ -2776,9 +2776,9 @@ const ENGLISH = {
       "Each stone sets the enemy on fire: it burns on, also through its shell. A boss does not burn. Strong against shells and tough enemies.",
     resin:
       "Each stone splashes: the enemies near the hit stick, get slower, and take 30 % more damage. A boss does not stick. Strong against crowds and divers.",
-    fan: "Each shot also throws two small stones to the sides, with 30 % of the damage each. They cost no rounds. Strong against wide waves and swarms.",
+    fan: "Each shot also throws two small stones to the sides, with 15 % of the damage each. They cost no rounds. Strong against wide waves and swarms.",
     crank:
-      "Hold the fire: your gun gets faster and faster, up to 20 % more shots after 2 seconds. In a pause, it runs down. Strong against tough enemies and bosses.",
+      "Hold the fire: your gun gets faster and faster, up to 14 % more shots after 2.5 seconds. In a pause, it runs down. Strong against tough enemies and bosses.",
     rocket: "Flies straight up and bursts at the first enemy: much damage in a big circle.",
     silk: "Wraps all enemies in its net for 3 seconds. They do not move and do not attack. A boss tears the silk sooner.",
     berries:
@@ -2850,12 +2850,12 @@ const ENGLISH = {
       "The splash gets even wider, and sticky enemies take 180 % more damage.",
     ],
     fan: [
-      "The two small stones hit with 40 % of the damage each.",
-      "The two small stones hit with 50 % of the damage each.",
+      "The two small stones hit with 20 % of the damage each.",
+      "The two small stones hit with 25 % of the damage each.",
     ],
     crank: [
-      "At full speed, your gun shoots 28 % more stones.",
-      "At full speed, your gun shoots 36 % more stones.",
+      "At full speed, your gun shoots 20 % more stones.",
+      "At full speed, your gun shoots 26 % more stones.",
     ],
   } satisfies Record<ForkWay, [string, string]>,
   /**
@@ -2890,11 +2890,11 @@ const ENGLISH = {
       "sticky: 180 % more, wider splash",
     ],
     fan: [
-      "2 side stones, 30 % damage each",
-      "2 side stones, 40 % damage each",
-      "2 side stones, 50 % damage each",
+      "2 side stones, 15 % damage each",
+      "2 side stones, 20 % damage each",
+      "2 side stones, 25 % damage each",
     ],
-    crank: ["up to 20 % more shots", "up to 28 % more shots", "up to 36 % more shots"],
+    crank: ["up to 14 % more shots", "up to 20 % more shots", "up to 26 % more shots"],
   } satisfies Record<ForkWay, [string, string, string]>,
   /** `more`: the percent on top of the plain damage or size. */
   strengthValue: (more: number) => `+${String(more)} % damage`,
@@ -5873,9 +5873,9 @@ const GERMAN: Texts = {
       "Jeder Kern setzt den Gegner in Brand: Er brennt weiter, auch durch seinen Panzer. Ein Boss brennt nicht. Stark gegen Panzer und zähe Gegner.",
     resin:
       "Jeder Kern spritzt: Die Gegner um den Treffer kleben, werden langsam und nehmen 30 % mehr Schaden. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
-    fan: "Jeder Schuss wirft auch zwei kleine Kerne zur Seite, mit je 30 % des Schadens. Sie kosten keinen Schuss. Stark gegen breite Wellen und Schwärme.",
+    fan: "Jeder Schuss wirft auch zwei kleine Kerne zur Seite, mit je 15 % des Schadens. Sie kosten keinen Schuss. Stark gegen breite Wellen und Schwärme.",
     crank:
-      "Halte das Feuer: Dein Kernspucker wird immer schneller, bis zu 20 % mehr Schüsse nach 2 Sekunden. In einer Pause läuft die Kurbel aus. Stark gegen zähe Gegner und Bosse.",
+      "Halte das Feuer: Dein Kernspucker wird immer schneller, bis zu 14 % mehr Schüsse nach 2,5 Sekunden. In einer Pause läuft die Kurbel aus. Stark gegen zähe Gegner und Bosse.",
     rocket: "Fliegt geradeaus und platzt am ersten Gegner: viel Schaden in einem großen Kreis.",
     silk: "Wickelt alle Gegner in ihrem Netz 3 Sekunden lang ein. Sie bewegen sich nicht und greifen nicht an. Ein Boss zerreißt die Seide früher.",
     berries:
@@ -5947,12 +5947,12 @@ const GERMAN: Texts = {
       "Das Harz spritzt noch weiter, und klebrige Gegner nehmen 180 % mehr Schaden.",
     ],
     fan: [
-      "Die zwei kleinen Kerne treffen mit je 40 % des Schadens.",
-      "Die zwei kleinen Kerne treffen mit je 50 % des Schadens.",
+      "Die zwei kleinen Kerne treffen mit je 20 % des Schadens.",
+      "Die zwei kleinen Kerne treffen mit je 25 % des Schadens.",
     ],
     crank: [
-      "Mit vollem Schwung schießt dein Kernspucker 28 % mehr Kerne.",
-      "Mit vollem Schwung schießt dein Kernspucker 36 % mehr Kerne.",
+      "Mit vollem Schwung schießt dein Kernspucker 20 % mehr Kerne.",
+      "Mit vollem Schwung schießt dein Kernspucker 26 % mehr Kerne.",
     ],
   },
   stepNow: "Jetzt",
@@ -5991,11 +5991,11 @@ const GERMAN: Texts = {
       "klebrig: 180 % mehr, spritzt weiter",
     ],
     fan: [
-      "2 Seitenkerne mit je 30 % Schaden",
-      "2 Seitenkerne mit je 40 % Schaden",
-      "2 Seitenkerne mit je 50 % Schaden",
+      "2 Seitenkerne mit je 15 % Schaden",
+      "2 Seitenkerne mit je 20 % Schaden",
+      "2 Seitenkerne mit je 25 % Schaden",
     ],
-    crank: ["bis zu 20 % mehr Schüsse", "bis zu 28 % mehr Schüsse", "bis zu 36 % mehr Schüsse"],
+    crank: ["bis zu 14 % mehr Schüsse", "bis zu 20 % mehr Schüsse", "bis zu 26 % mehr Schüsse"],
   },
   strengthValue: (more) => `+${String(more)} % Schaden`,
   chargesValue: (charges) => `${String(charges)} Ladungen in jedem Level`,
