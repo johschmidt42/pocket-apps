@@ -21,6 +21,11 @@ export type EnemyBase = {
    * kind that dives by itself says its depth in its `under` (`enemy-kinds.ts`).
    */
   sunk?: number;
+  /**
+   * True for a guest of a hazard level of the greenhouse (`sim/guests.ts`): it drops no share of the pollen of the level,
+   * because the hazard pays it.
+   */
+  guest?: true;
 };
 
 /** A point of the way of the head of a chain: its place and its way from the start of the chain. */

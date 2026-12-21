@@ -1,0 +1,11 @@
+# The two hazard levels of chapter 6 (2026-12-21): "Pest Control" and "Midday Heat". One take each.
+sprayerWarn	1	0.8	play	0	A small brass garden sprayer nozzle rattles and gurgles, a short wet mouth-made pumping squish that warns of a spray
+sprayerPuff	1	0.9	play	0	A garden hand sprayer puffs a soft cloud of mist, a breathy wet psssht with a tiny gurgle, cartoon foley
+pestPoisoned	1	0.4	play	0	A tiny bug coughs once in a cloud of poison and falls, a short squeaky cartoon cough and a soft plop
+pestsGone	1	1.2	play	0	The poison mist clears with a soft airy whoosh, and a happy little rising chime, the garden is clean
+roofDropForm	1	0.5	play	0	A drop of water forms on a glass roof, a tiny soft wet blip, mouth-made
+roofDropBurst	1	0.5	play	0	A drop of water on a glass pane bursts when a seed hits it, a short bright wet splat with a tiny glassy tick
+spotHot	1	0.8	play	0	A spot of focused sunlight gets hot, a soft rising warm sizzle that warns, cartoon foley
+spotBurn	1	0.9	play	0	A spot of focused sunlight starts to burn the floor, a short crackle with a puff of smoke, cartoon foley
+sevenScorch	1	0.7	play	0	A little ladybug hero gets too hot in the sun, a short worried hiss of steam and a tiny yelp, cartoon
+sunCovered	1	1.5	play	0	A cloud passes in front of the sun, a soft cool airy whoosh and a calm falling chime, relief

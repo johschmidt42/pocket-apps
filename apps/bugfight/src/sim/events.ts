@@ -10,6 +10,7 @@ import type { CoalStuff, FossilName, LumpSize } from "../content/coal.ts";
 import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import type { Talisman } from "../content/talismans.ts";
 import type { SwatTool } from "../content/swatter.ts";
+import type { SprayPattern } from "../content/poison.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
 
@@ -1000,7 +1001,27 @@ export type SimEvent =
   /** "Feeding Time": a hungry trap trembles before it bites here. A new swarm comes. The fed enemies reach the goal. */
   | { type: "flytrap-warn"; x: number; y: number }
   | { type: "feeding-swarm"; x: number; y: number }
-  | { type: "feeding-goal"; x: number; y: number };
+  | { type: "feeding-goal"; x: number; y: number }
+  /** A nozzle of the gardener shakes and drips: it sprays in a moment. Then it sprays clouds of poison. */
+  | { type: "sprayer-warn"; x: number; y: number }
+  | { type: "sprayer-puff"; x: number; y: number; pattern: SprayPattern }
+  /** The poison kills a pest. */
+  | { type: "pest-poisoned"; x: number; y: number }
+  /** The sprays are over, and the last pest is gone. */
+  | { type: "pests-gone"; x: number; y: number }
+  /** A drop forms on the glass of the roof. A stone hits it, or it bursts (`heat`: the step of its spot). */
+  | { type: "roof-drop-forms"; x: number; y: number }
+  | { type: "roof-drop-hit"; x: number; y: number }
+  | { type: "roof-drop-burst"; x: number; y: number; heat: number }
+  /** The spot of a drop gets hot (the warning), and then it burns. */
+  | { type: "spot-hot"; x: number; y: number }
+  | { type: "spot-burns"; x: number; y: number }
+  /** A burning spot sets an enemy on fire. */
+  | { type: "sun-burns"; x: number; y: number }
+  /** Seven is in a burning spot: he smokes, and soon it burns him. */
+  | { type: "seven-smokes"; x: number; y: number }
+  /** The last drop and the last guest are gone: a cloud covers the sun. */
+  | { type: "sun-covered"; x: number; y: number };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

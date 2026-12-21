@@ -41,6 +41,8 @@ import type { PearlGroup } from "./pearl.ts";
 import type { FrogGroup } from "./frog.ts";
 import type { StormGroup } from "./storm.ts";
 import type { CandleGroup } from "./candles.ts";
+import type { PoisonGroup } from "./poison.ts";
+import type { HeatGroup } from "./heat.ts";
 import type { MousetrapGroup } from "./mousetraps.ts";
 import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
@@ -302,6 +304,10 @@ export type Wave = {
   candles?: CandleGroup;
   /** The hungry flytraps and their swarms: only in the hazard level "Feeding Time" of chapter 6 (see `content/feeding.ts`). */
   feeding?: FeedingGroup;
+  /** The poison of the gardener: only in its hazard level of chapter 6 (see `content/poison.ts`). */
+  poison?: PoisonGroup;
+  /** The drops on the glass of the roof: only in the hazard level of the midday heat of chapter 6 (`content/heat.ts`). */
+  heat?: HeatGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */

@@ -62,8 +62,10 @@ export function moveAphid(state: GameState, aphid: Aphid, group: AphidGroup): vo
 
 /**
  * A dead aphid drops one grain of pollen: the lesson teaches Seven to collect it. In the campaign, the last aphids of a
- * group can drop nothing: the group has a fixed sum (`openGrains()`).
+ * group can drop nothing: the group has a fixed sum (`openGrains()`). An aphid that is a guest of a hazard level drops
+ * nothing: its hazard pays its share (`sim/guests.ts`).
  */
 export function aphidDied(state: GameState, aphid: Aphid): void {
+  if (aphid.guest === true) return;
   dropPollen(state, aphid.x, aphid.y, 1);
 }

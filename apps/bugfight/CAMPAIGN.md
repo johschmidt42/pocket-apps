@@ -504,7 +504,7 @@ A hazard level makes the game less uniform. Seven dodges things, and sometimes h
 | Picnic          | The fly swatter, the popcorn, the bottle run     | Built on 2026-12-14                                  |
 | Pond            | The frog, the thunderstorm, the water pearl      | Built on 2026-12-14, see DESIGN.md                   |
 | Vaulted cellar  | The mousetraps, the coal chute, the candles      | Built on 2026-12-14, see DESIGN.md                   |
-| Greenhouse      | The gardener sprays poison: clouds to dodge      | Idea                                                 |
+| Greenhouse      | The poison of the gardener, the midday heat      | Built on 2026-12-21, see DESIGN.md                   |
 | Sunflower field | Falling seeds, a bird that pecks                 | Idea                                                 |
 | Garden at night | Moths around a lamp, a bat                       | Idea                                                 |
 | Autumn garden   | Falling chestnuts and acorns                     | Idea; the autumn garden is not a chapter (free play) |

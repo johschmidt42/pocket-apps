@@ -85,6 +85,12 @@ const KEYS: Record<Hint, ReactNode> = {
   feeding: <MouseButton side="left" />,
   hungry: <ShieldAlert aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   fed: POLLEN,
+  poison: POLLEN,
+  sprayers: <ShieldAlert aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  pestsGone: POLLEN,
+  heat: <MouseButton side="left" />,
+  noon: <ShieldAlert aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  sunCovered: POLLEN,
   catchCharge: BUBBLE,
   catchShield: BUBBLE,
   catchSpot: BUBBLE,
@@ -108,6 +114,7 @@ const PAD_KEYS: Partial<Record<Hint, ReactNode>> = {
   coal: <PadButton part="rt" />,
   mousetraps: <PadButton part="rt" />,
   feeding: <PadButton part="rt" />,
+  heat: <PadButton part="rt" />,
 };
 
 /**

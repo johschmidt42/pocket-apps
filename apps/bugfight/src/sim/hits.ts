@@ -4,6 +4,7 @@ import { hazardOf } from "./hazards.ts";
 import { tongueHurts } from "./frog.ts";
 import { stormHurts } from "./storm.ts";
 import { candlesHurt } from "./candles.ts";
+import { greenhouseHurts } from "./greenhouse-hazards.ts";
 import { trapsHurt } from "./trap-hits.ts";
 import { flytrapsHurt } from "./flytraps.ts";
 import { swatterHurts } from "./swatter.ts";
@@ -573,8 +574,20 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const cellar = trapsHurt(state) || candlesHurt(state);
   // A hungry flytrap of "Feeding Time" that bites by itself.
   const plants = flytrapsHurt(state);
+  // A cloud of poison of the gardener, or a burning spot of the sun.
+  const greenhouse = greenhouseHurts(state) || plants;
   const others =
-    blast || stink || fall || jet || spout || silk || dust || bosses || hazard || cellar || plants;
+    blast ||
+    stink ||
+    fall ||
+    jet ||
+    spout ||
+    silk ||
+    dust ||
+    bosses ||
+    hazard ||
+    cellar ||
+    greenhouse;
   if (drop === -1 && bodies.length === 0 && !others) return;
 
   const hitBy = state.drops[drop];

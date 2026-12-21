@@ -110,6 +110,7 @@ import { createMousetrapsView } from "./mousetraps-view.ts";
 import { trapFloorOf } from "../sim/trap-chain.ts";
 import { createCandlesView } from "./candles-view.ts";
 import { createFlytrapsView } from "./flytraps-view.ts";
+import { createGreenhouseHazardsView } from "./greenhouse-hazards-view.ts";
 import { createSwatterView } from "./swatter-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
@@ -277,6 +278,7 @@ const SCENE_ORDER = [
   "flytraps",
   "popcorn",
   "coal",
+  "greenhouse",
   "pearl",
   "water",
   "driftLeaves",
@@ -334,6 +336,7 @@ const SCENE_ORDER = [
   "flytrapsOver",
   "popcornOver",
   "coalOver",
+  "greenhouseOver",
   "pearlOver",
   "striderSpouts",
   "mayflies",
@@ -411,6 +414,7 @@ const UPDATE_ORDER = allLayers([
   "flytraps",
   "popcorn",
   "coal",
+  "greenhouse",
   "pearl",
   "water",
   "driftLeaves",
@@ -467,6 +471,7 @@ const UPDATE_ORDER = allLayers([
   "flytrapsOver",
   "popcornOver",
   "coalOver",
+  "greenhouseOver",
   "pearlOver",
   "striderSpouts",
   "mayflies",
@@ -590,6 +595,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const flytraps = createFlytrapsView();
   const popcorn = createPopcornView();
   const coal = createCoalView();
+  const greenhouse = createGreenhouseHazardsView();
   const pearl = createPearlView();
   const dark = createDarkView();
   const water = createWaterView();
@@ -1324,6 +1330,25 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       reset: null,
       dispose: () => {
         // Nothing: see the popcorn.
+      },
+    },
+    // The poison of the gardener and the midday heat. It moves the clouds, the nozzles and the drops on the roof too.
+    greenhouse: {
+      object: greenhouse.floor,
+      update: (state, moment) => {
+        greenhouse.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: greenhouse.reset,
+      dispose: greenhouse.dispose,
+    },
+    greenhouseOver: {
+      object: greenhouse.over,
+      update: () => {
+        // Nothing: see the greenhouse.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the greenhouse.
       },
     },
     coalOver: {

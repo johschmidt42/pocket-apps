@@ -453,6 +453,8 @@ import {
 import { moveCricket } from "./crickets.ts";
 import { firstTrapFloor, trapsPlay } from "./mousetraps.ts";
 import { candlesPlay, firstChandelier, hawkmothDied, moveHawkmoth } from "./candles.ts";
+import { firstPestControl } from "./poison.ts";
+import { firstMiddayHeat } from "./heat.ts";
 import { addRafts, firstFloodAttack, floodFlows, moveRaft, raftDied } from "./flood.ts";
 import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
 import {
@@ -2860,10 +2862,12 @@ export function isReachable(enemy: Enemy): boolean {
 }
 
 /**
- * True if the enemy drops nothing at its death: its whole kind, a firefly that a female called, or a fruit fly without
- * pollen.
+ * True if the enemy drops nothing at its death: its whole kind, a firefly that a female called, a fruit fly without
+ * pollen, or a guest of a hazard level.
  */
 export function isLootless(enemy: Enemy): boolean {
+  // A guest of a hazard level gets its pollen from the hazard (`guests.ts`).
+  if (enemy.guest === true) return true;
   if (enemy.kind === "fruitfly") return !enemy.loaded;
   // A cockroach drops its loot when its head pops off.
   if (isHeadless(enemy)) return true;
@@ -2928,5 +2932,7 @@ export function firstAttacks(): Attacks {
     cattail: firstStormAttack(),
     cricket: firstTrapFloor(),
     hawkmoth: firstChandelier(),
+    sprayer: firstPestControl(),
+    sun: firstMiddayHeat(),
   };
 }

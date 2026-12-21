@@ -3501,6 +3501,53 @@ The lamps are the tool of the cellar. The Venus flytraps are the tool of the gre
 - **Balance** (the gun at the end of chapter 5: fire power 6, the third steps of the stone, the barrel and the drum, the chili 3, the fan 2; the fruit flies 3 times and the house flies 2.3 times as tough, 1.1 times the values of chapter 5). The bot won 4 of 4 games in 60 to 119 seconds. It fed 40 to 82 enemies and kept 6 to 7 of 7 spots. 70 to 100 grains fell, and the bot collected 25 to 59 of them (it does not chase the pollen). The hungry traps bit 7 to 35 times, and the bot lost at most one spot. A player who does nothing loses after about 24 seconds. A player who only stands and fires loses after about 34 seconds: he shoots the swarms, but the traps stay hungry. The test is `sim/play-feeding.test.ts`.
 - **Files:** `content/feeding.ts`, `sim/feeding.ts`, `sim/feeding-pollen.ts`, and the files of the flytraps. To play it: `?hazard=feeding&scene=greenhouse&form=carnivores`, then "Free play" and "Fight". The campaign does not have the level yet.
 
+### The two hazards of the greenhouse (built on 2026-12-21)
+
+"Pest Control" ("Schädlingsbekämpfung", hazard `poison`, form `tomatoes`) and "Midday Heat" ("Mittagshitze", hazard `heat`, form `cacti`) are two hazard levels for chapter 6. Claude's choice, 2026-12-21: the user asked for the first and the second hazard of the chapter and was not there. Each level takes about 75 seconds and has about 100 grains. The levels are not in the campaign yet: `?hazard=poison&scene=greenhouse&form=tomatoes` and `?hazard=heat&scene=greenhouse&form=cacti`, then "Free play" and "Fight".
+
+Both levels have no enemy of their own. Their state is in `state.attacks` (`sprayer` and `sun`, in `sim/greenhouse-hazards-state.ts`), and `greenhousePlay()` runs them in each tick. Known enemies come as **guests** (`content/guests.ts`, `sim/guests.ts`): small waves at fixed times. A wave waits while an enemy of one of its kinds lives. A guest drops no share of its own. The hazard pays its share, and two times its share if the hazard killed it. The grains of a kill by the hazard fly to Seven: he cannot fetch them out of a cloud or a burning spot.
+
+#### Pest Control
+
+The gardener sprays poison against the pests of the tomato house.
+
+- **The sprayer:** a brass nozzle on a lance, in a green glove. It slides along a rail at the top, the left or the right edge. Before it sprays, it shakes and drips for 0.9 seconds, and a row of pink dots on the floor shows the way of each cloud. The dots come one after the other from the nozzle.
+- **The patterns:** a puff (one cloud), a fan (3), a wide fan (5), a burst (3 clouds in a line) and a sweep (the nozzle moves along its rail while it sprays: a curtain). 32 sprays come in five parts: single puffs, fans and bursts from the sides, curtains, long curtains from all rails, and a finale with a second sprayer.
+- **The clouds:** dull yellow green. They fly out, slow down, grow from a radius of 34 to 108, drift a little down and fade after 6.6 seconds. A thick cloud hurts Seven (one spot).
+- **The pests:** a cloud kills each pest in it when it rests (slower than 160 units per second). A cloud in flight kills nothing: else the clouds killed the pests without the player. The pests are in one list, `POISON_PESTS` (aphids, fruit flies, mosquitoes, house flies). The whiteflies and the fungus gnats go into it when they are built. The guests are rows of aphids, squads of mosquitoes, swarms of fruit flies and a wave of house flies.
+- **The play:** Seven leads the pests into the clouds. A pest that the poison kills gives two times its share. When the last pest is gone after the last spray, the mist clears, and the end gives 10 grains.
+
+#### Midday Heat
+
+Drops of water on the glass roof of the cactus house focus the sun into spots on the floor.
+
+- **A drop:** a small clear lens with a glint, 150 units over its spot, so that the player sees it above the spot. It sticks for 0.9 to 2 seconds, then it slides down 90 to 160 units, and its spot wanders with it. It leaves a faint wet trail.
+- **The steps:** the drop forms (0.8 s, no light), its spot gets warm (2 s, pale and large), hot (1.5 s, smaller, with a pink ring that pulses faster and the first smoke), and then it burns (an orange core, smoke and embers). Only the light of a spot glows: the floor does not. From the noon at second 47, each step takes 0.6 times as long.
+- **The danger:** a burning spot sets the enemies in it on fire (24 damage, each 0.4 seconds). Seven in a burning spot smokes, and after 0.32 seconds it burns him (one spot). A guest that dies while the sun burns it gives two times its share.
+- **The answer:** Seven shoots the drop on the roof. A drop has 100 hit points: a few stones burst it. A drop that bursts gives a grain, and its spot goes out at once. The special weapons and the beam burst drops too.
+- **The guests:** the enemies of the cactus house come in waves (`HEAT_GUESTS`: ants, fire ants, carpenter ants and hover flies). The mealybugs go into the list when they are built. When the last drop and the last guest are gone, a cloud covers the sun, and the end gives 6 grains.
+
+**Balance** (2026-12-21). The gear of the start of chapter 6: fire power 6, double barrel, chili pierce stones, the refill drum (all third steps), the fan (second step). The enemies are 1.1 times as tough as in chapter 5 (chapter 6 has no own values yet).
+
+| Player, seeds 1 to 3 | Pest Control                                      | Midday Heat                                  |
+| -------------------- | ------------------------------------------------- | -------------------------------------------- |
+| The bot              | Won in 72 to 80 s, 0 to 1 spot lost, 65–71 grains | Won in 74 s, 0 to 2 spots lost, 60–65 grains |
+| Does nothing         | Lost after 50 s, 43 grains                        | Lost after 59 s, 15 grains                   |
+| Only fires           | Lost after 53 s                                   | Lost after 110 s                             |
+
+The bot burst 37 or 38 of the 38 drops. The poison killed 83 to 99 pests. The bot dodges much better than a person, so for a person both levels are harder than for the bot.
+
+**First tries that failed:**
+
+- The clouds killed the pests while they flew. A player who did nothing got most of the pollen. Now only a cloud that rests kills, and most sprays come from the sides, low through the field.
+- The heat was too safe: the spots were small and slow. Now they are larger, they slide faster and farther, and they burn Seven sooner.
+- A long stripe on the floor showed the way of a spray. It looked like a wooden stick. Now a row of soft dots shows it.
+- The burning core was white and too bright. Now it is pale amber, and the warning ring has soft edges.
+
+**The work for the computer:** each level paints its pictures one time, when it first shows. The poison has three batches of sprites, the heat four (one of them adds light).
+
+**Files.** `content/guests.ts`, `content/poison.ts`, `content/heat.ts`, `sim/guests.ts`, `sim/poison.ts`, `sim/heat.ts`, `sim/greenhouse-hazards.ts`, `sim/greenhouse-hazards-state.ts`, `sim/bot-greenhouse.ts`, `render/greenhouse-hazards-view.ts`, `render/poison-view.ts`, `render/poison-painter.ts`, `render/heat-view.ts`, `render/heat-painter.ts`, and the map signs `ui/poison-sign.tsx` and `ui/heat-sign.tsx`. The events play takes of other sounds at the moment. The wished new sounds are in `sound-library/ch6-hazards.tsv`.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:

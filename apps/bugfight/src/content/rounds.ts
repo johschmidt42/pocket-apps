@@ -494,6 +494,9 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     mousetraps: wave.mousetraps,
     candles: wave.candles,
     feeding: wave.feeding,
+    // The guests of the hazards of the greenhouse come in their own small waves: the amount does not change them.
+    poison: wave.poison,
+    heat: wave.heat,
   };
   return withoutEmpty(scaledWave);
 }
