@@ -2,12 +2,10 @@ import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Card } from "@pocket-apps/ui/components/card";
 import { ExternalLink, FileText, ImageIcon, LoaderCircle } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { mediaType } from "./file-types.ts";
-import { useDataFile, type ReceiptFile } from "./schema.ts";
-
-type FileState =
-  { kind: "loading" } | { kind: "ok"; url: string } | { kind: "missing" } | { kind: "failed" };
+import { useFolderFile } from "./folder-file.ts";
+import type { ReceiptFile } from "./schema.ts";
 
 export type ReceiptFileViewProps = { file: ReceiptFile; title: string };
 
@@ -16,35 +14,8 @@ export type ReceiptFileViewProps = { file: ReceiptFile; title: string };
  * phone (Chrome on Android) shows no PDF file in the page, so there "Öffnen" hands it to a viewer.
  */
 export function ReceiptFileView({ file, title }: ReceiptFileViewProps) {
-  const { files } = useDataFile();
-  const [state, setState] = useState<FileState>({ kind: "loading" });
   const type = mediaType(file);
-
-  // The file is in the data folder (an external system).
-  useEffect(() => {
-    let active = true;
-    let url: string | null = null;
-    const read = files ? files.read(file.name) : Promise.resolve(null);
-    read.then(
-      (blob) => {
-        if (!active) return;
-        if (!blob) {
-          setState({ kind: "missing" });
-          return;
-        }
-        // A cloud storage gives the bytes without their type: the browser needs it to show them.
-        url = URL.createObjectURL(new Blob([blob], { type }));
-        setState({ kind: "ok", url });
-      },
-      () => {
-        if (active) setState({ kind: "failed" });
-      },
-    );
-    return () => {
-      active = false;
-      if (url !== null) URL.revokeObjectURL(url);
-    };
-  }, [files, file.name, type]);
+  const state = useFolderFile(file.name, type);
 
   const isPdf = type === "application/pdf";
   const Icon = type.startsWith("image/") ? ImageIcon : FileText;

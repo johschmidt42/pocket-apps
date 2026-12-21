@@ -64,7 +64,7 @@ import {
   titleAnswerSchema,
   titleRequest,
 } from "./receipt-ai.ts";
-import { saveReceipt } from "./receipts.ts";
+import { linePhoto, photosGone, photosOf, saveReceipt } from "./receipts.ts";
 import { useDataFile, type Receipt, type ReceiptFile } from "./schema.ts";
 
 export type ReceiptFormPageProps = {
@@ -207,6 +207,8 @@ export function ReceiptFormPage({
 
   if (!group) return null;
   const busy = phase.kind !== "idle";
+  /** The photo of a line in the saved receipt. Only the page of the receipt changes photos. */
+  const photoOf = (lineId: string) => (receipt ? linePhoto(receipt, lineId) : null);
   const lostFile = file === null && receipt === null && draft.fileName !== null;
 
   function changeLine(changed: DraftLine) {
@@ -332,7 +334,7 @@ export function ReceiptFormPage({
       setError("Die Datei fehlt. Wähle sie noch einmal, oder speichere ohne Datei.");
       return;
     }
-    const check = checkDraft(draft, data.groups);
+    const check = checkDraft(draft, data.groups, photoOf);
     if (check.kind === "error") {
       setError(null);
       setProblem(check.field);
@@ -351,6 +353,10 @@ export function ReceiptFormPage({
     // The old file goes after a new file or a new name. A failed remove only leaves a file behind.
     if (files && oldFile && savedFile && oldFile.name !== savedFile.name) {
       files.remove(oldFile.name).catch(() => undefined);
+    }
+    // The photos of removed lines go too.
+    if (files && receipt) {
+      for (const name of photosGone(receipt, saved)) files.remove(name).catch(() => undefined);
     }
     onSaved(saved);
   }
@@ -603,6 +609,8 @@ export function ReceiptFormPage({
                     invalid={linePart(open?.field, line.id)}
                     onChange={changeLine}
                     onRemove={() => {
+                      const question = `„${line.text.trim() || `Position ${String(index + 1)}`}“ hat ein Foto. Es wird beim Speichern gelöscht.`;
+                      if (photoOf(line.id) !== null && !window.confirm(question)) return;
                       onDraft({
                         ...draft,
                         lines: draft.lines.filter((item) => item.id !== line.id),
@@ -724,8 +732,11 @@ export function ReceiptFormPage({
                   size="sm"
                   disabled={busy}
                   onClick={() => {
-                    const question =
-                      "Die KI liest den Beleg noch einmal. Deine Änderungen an den Positionen gehen verloren.";
+                    const photos =
+                      receipt && photosOf(receipt).length > 0
+                        ? " Ein Foto bleibt nur an einer Position mit gleichem Text."
+                        : "";
+                    const question = `Die KI liest den Beleg noch einmal. Deine Änderungen an den Positionen gehen verloren.${photos}`;
                     if (window.confirm(question)) void read(askAi, picked, draft);
                   }}
                 >

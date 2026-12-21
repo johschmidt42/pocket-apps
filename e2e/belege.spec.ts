@@ -15,12 +15,18 @@ type SavedFile = {
   data: {
     receipts: {
       title: string;
-      items: { text: string; amountCents: number }[];
+      items: { text: string; amountCents: number; photo: string | null }[];
       skipped: { text: string; amountCents: number | null }[];
       file: { name: string; originalName: string; type: string } | null;
     }[];
   };
 };
+
+/** A PNG image of 2 × 1 pixels, as a phone would give a photo. */
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR4nGM4EaDxX6PixH8AEvsEp4W07HkAAAAASUVORK5CYII=",
+  "base64",
+);
 
 /** The answer of the fake AI: an invoice with a book for work and a private item. */
 const ANSWER = {
@@ -112,6 +118,23 @@ test.describe("belege in Chrome and Edge", () => {
     ).toBeVisible();
     await page.getByRole("button", { name: "Nicht übernommen (1)" }).click();
     await expect(page.getByRole("list", { name: "Nicht übernommen" })).toContainText("Zahnbürste");
+
+    // A photo of the book: the app makes a JPEG of it in the app folder.
+    await page.getByRole("button", { name: "Foto zu Fachbuch TypeScript hinzufügen" }).click();
+    const dialog = page.getByRole("dialog", { name: "Foto: Fachbuch TypeScript" });
+    await dialog
+      .getByLabel("Foto-Datei für Fachbuch TypeScript")
+      .setInputFiles({ name: "buch.png", mimeType: "image/png", buffer: PNG });
+    await expect(dialog.getByRole("img", { name: "Foto von Fachbuch TypeScript" })).toBeVisible();
+    // The open dialog hides the status line from the screen reader.
+    await dialog.getByRole("button", { name: "Fertig" }).click();
+    const photo = (await savedFile(page)).data.receipts[0]?.items[0]?.photo ?? "";
+    expect(photo).toMatch(/^foto-[0-9a-f]{16}\.jpg$/);
+    expect(await readDataFile(page, `belege/${photo}`)).not.toBeNull();
+    await page.reload();
+    await expect(
+      page.getByRole("button", { name: "Foto von Fachbuch TypeScript" }).locator("img"),
+    ).toBeVisible();
     await page.goBack();
     await expect(page.getByRole("heading", { level: 2, name: String(YEAR) })).toBeVisible();
     const sums = page.getByRole("list", { name: "Summen nach Kategorie" });

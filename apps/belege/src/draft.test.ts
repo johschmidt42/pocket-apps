@@ -50,7 +50,7 @@ describe("draft", () => {
     expect(draftOfReceipt(MONITOR, GROUPS)).toMatchObject({ total: "", fileName: null });
     const noAmount = {
       ...BOOK,
-      skipped: [{ id: "s1", text: "", amountCents: null, categoryId: "" }],
+      skipped: [{ id: "s1", text: "", amountCents: null, categoryId: "", photo: null }],
     };
     // A category that the group no longer has: the first category of the group.
     expect(draftOfReceipt(noAmount, GROUPS).lines[1]).toMatchObject({
@@ -98,14 +98,23 @@ describe("draft", () => {
         vendor: "Thalia",
         title: "Buch",
         invoiceTotalCents: 2000,
-        items: [{ id: "l1", text: "Buch", amountCents: 1250, categoryId: "c2" }],
+        items: [{ id: "l1", text: "Buch", amountCents: 1250, categoryId: "c2", photo: null }],
         // The unchecked lines stay, without a check of their amount. An empty line goes.
         skipped: [
-          { id: "l2", text: "", amountCents: 1250, categoryId: "c2" },
-          { id: "l3", text: "Zahnbürste", amountCents: null, categoryId: "c2" },
+          { id: "l2", text: "", amountCents: 1250, categoryId: "c2", photo: null },
+          { id: "l3", text: "Zahnbürste", amountCents: null, categoryId: "c2", photo: null },
         ],
         note: "für die Arbeit",
       },
+    });
+    // The photos come from the saved receipt, by the ID of the line.
+    const photos = new Map([
+      ["l1", "foto-1.jpg"],
+      ["l3", "foto-3.jpg"],
+    ]);
+    const lines = [line(), line({ id: "l3", checked: false })];
+    expect(checkDraft(draft({ lines }), GROUPS, (id) => photos.get(id) ?? null)).toMatchObject({
+      fields: { items: [{ photo: "foto-1.jpg" }], skipped: [{ photo: "foto-3.jpg" }] },
     });
     expect(checkDraft(draft({ total: " " }), GROUPS)).toMatchObject({
       fields: { invoiceTotalCents: null },

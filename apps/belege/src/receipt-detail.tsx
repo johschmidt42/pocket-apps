@@ -11,8 +11,10 @@ import { Progress } from "@pocket-apps/ui/components/progress";
 import { ArrowLeft, CalendarDays, Folder, Pencil, StickyNote, Store, Trash2 } from "lucide-react";
 import { formatDay } from "./format.ts";
 import { formatEuro } from "./money.ts";
+import { LinePhoto } from "./line-photo.tsx";
+import type { ShrinkPhoto } from "./photo.ts";
 import { ReceiptFileView } from "./receipt-file-view.tsx";
-import { lineCategory, receiptSum, removeReceipt } from "./receipts.ts";
+import { lineCategory, photosOf, receiptSum, removeReceipt } from "./receipts.ts";
 import { useDataFile, type Receipt } from "./schema.ts";
 
 export type ReceiptDetailProps = {
@@ -20,24 +22,49 @@ export type ReceiptDetailProps = {
   onBack: () => void;
   onEdit: () => void;
   onDeleted: () => void;
+  shrinkPhoto: ShrinkPhoto;
 };
+
+/** The question before the delete of a receipt. It names what goes with it. */
+function deleteQuestion(title: string, hasFile: boolean, hasPhotos: boolean): string {
+  const goes =
+    hasFile && hasPhotos
+      ? " Die Datei und die Fotos werden auch gelöscht."
+      : hasFile
+        ? " Die Datei wird auch gelöscht."
+        : hasPhotos
+          ? " Die Fotos werden auch gelöscht."
+          : "";
+  return `Beleg „${title}“ löschen?${goes}`;
+}
 
 /**
  * One receipt: the amount that counts, its lines, its note and its file. On a wide screen the
  * file is at the right of the data.
  */
-export function ReceiptDetail({ receipt, onBack, onEdit, onDeleted }: ReceiptDetailProps) {
+export function ReceiptDetail({
+  receipt,
+  onBack,
+  onEdit,
+  onDeleted,
+  shrinkPhoto,
+}: ReceiptDetailProps) {
   const { data, update, files } = useDataFile();
   const group = data.groups.find((item) => item.id === receipt.groupId);
   const sum = receiptSum(receipt);
   const total = receipt.invoiceTotalCents;
 
   function remove() {
-    if (!window.confirm(`Beleg „${receipt.title}“ löschen? Die Datei wird auch gelöscht.`)) return;
+    const photos = photosOf(receipt);
+    if (!window.confirm(deleteQuestion(receipt.title, receipt.file !== null, photos.length > 0))) {
+      return;
+    }
     update((current) => removeReceipt(current, receipt.id));
-    if (files && receipt.file) {
+    if (files) {
       // A failed delete only leaves a file behind.
-      files.remove(receipt.file.name).catch(() => undefined);
+      for (const name of [...(receipt.file ? [receipt.file.name] : []), ...photos]) {
+        files.remove(name).catch(() => undefined);
+      }
     }
     onDeleted();
   }
@@ -144,6 +171,13 @@ export function ReceiptDetail({ receipt, onBack, onEdit, onDeleted }: ReceiptDet
                       <span className="shrink-0 font-medium tabular-nums">
                         {formatEuro(item.amountCents)}
                       </span>
+                      <LinePhoto
+                        receiptId={receipt.id}
+                        lineId={item.id}
+                        text={item.text}
+                        photo={item.photo}
+                        shrinkPhoto={shrinkPhoto}
+                      />
                     </li>
                   );
                 })}
@@ -159,7 +193,7 @@ export function ReceiptDetail({ receipt, onBack, onEdit, onDeleted }: ReceiptDet
                         {receipt.skipped.map((item) => (
                           <li
                             key={item.id}
-                            className="flex items-baseline gap-3 text-muted-foreground"
+                            className="flex items-center gap-3 text-muted-foreground"
                           >
                             <span className="min-w-0 flex-1 wrap-anywhere">
                               {item.text === "" ? "Ohne Text" : item.text}
@@ -167,6 +201,15 @@ export function ReceiptDetail({ receipt, onBack, onEdit, onDeleted }: ReceiptDet
                             <span className="shrink-0 tabular-nums">
                               {item.amountCents === null ? "–" : formatEuro(item.amountCents)}
                             </span>
+                            {item.photo !== null && (
+                              <LinePhoto
+                                receiptId={receipt.id}
+                                lineId={item.id}
+                                text={item.text}
+                                photo={item.photo}
+                                shrinkPhoto={shrinkPhoto}
+                              />
+                            )}
                           </li>
                         ))}
                       </ul>

@@ -4,6 +4,7 @@ import { newId } from "@pocket-apps/core/new-id";
 import { z } from "zod";
 import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
+import { toV4 } from "./migrations/to-v4.ts";
 
 /** The largest amount, in cents: 10 million euros. */
 export const MAX_CENTS = 1_000_000_000;
@@ -24,6 +25,13 @@ const groupSchema = z.object({
   categories: z.array(categorySchema).min(1),
 });
 
+/**
+ * The photo of a line: the name of an extra file in the app folder, for example
+ * `foto-1a2b3c4d5e6f7a8b.jpg`. The user adds it after the save, to see later what the item was.
+ * `null`: no photo.
+ */
+const linePhotoSchema = z.string().min(1).nullable();
+
 /** One line of a receipt that the user took, for example a book of an Amazon order. */
 const itemSchema = z.object({
   id: z.string().min(1),
@@ -32,6 +40,7 @@ const itemSchema = z.object({
   amountCents: amountSchema,
   /** The ID of a category of the group of the receipt. */
   categoryId: z.string().min(1),
+  photo: linePhotoSchema,
 });
 
 /**
@@ -45,6 +54,8 @@ const skippedItemSchema = z.object({
   amountCents: amountSchema.nullable(),
   /** The category in the form. It can be a category that the group no longer has. */
   categoryId: z.string(),
+  /** The photo stays when the user takes the check mark away. */
+  photo: linePhotoSchema,
 });
 
 /** The file of a receipt: an extra file in the app folder, for example `beleg-1a2b.pdf`. */
@@ -136,7 +147,7 @@ export const schema = defineDataSchema<ReceiptData>({
   validate: receiptDataSchema,
   initial: initialData,
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2, toV3],
+  migrations: [toV2, toV3, toV4],
 });
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {

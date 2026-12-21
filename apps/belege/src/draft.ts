@@ -136,11 +136,19 @@ function problem(message: string, field: DraftField): DraftCheck {
   return { kind: "error", message, field };
 }
 
+/** The photo of a line of the saved receipt, by the ID of the line. */
+export type PhotoOf = (lineId: string) => string | null;
+
 /**
  * Checks the form. Gives the fields of the receipt, or the first problem as a German sentence
- * with its field.
+ * with its field. The form does not change the photos: `photoOf` gives the photo of each line
+ * from the saved receipt. A new line has no photo.
  */
-export function checkDraft(draft: Draft, groups: readonly Group[]): DraftCheck {
+export function checkDraft(
+  draft: Draft,
+  groups: readonly Group[],
+  photoOf: PhotoOf = () => null,
+): DraftCheck {
   const group = groups.find((item) => item.id === draft.groupId);
   if (!group) return problem("Wähle eine Gruppe.", { kind: "group" });
   if (!ISO_DAY.safeParse(draft.date).success) {
@@ -171,6 +179,7 @@ export function checkDraft(draft: Draft, groups: readonly Group[]): DraftCheck {
       text: line.text.trim(),
       amountCents: cents,
       categoryId: line.categoryId,
+      photo: photoOf(line.id),
     });
   }
   // The unchecked lines stay, so that the user can take them later. An empty line goes.
@@ -181,6 +190,7 @@ export function checkDraft(draft: Draft, groups: readonly Group[]): DraftCheck {
       text: line.text.trim(),
       amountCents: parseEuro(line.amount),
       categoryId: line.categoryId,
+      photo: photoOf(line.id),
     }));
   return {
     kind: "ok",

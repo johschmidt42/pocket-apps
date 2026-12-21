@@ -6,6 +6,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 import { App } from "./app.tsx";
+import type { ShrinkPhoto } from "./photo.ts";
 import { schema, type Receipt, type ReceiptData } from "./schema.ts";
 import { fileText, testData } from "./test-data.ts";
 
@@ -26,8 +27,18 @@ export function dataOfThisYear(data: ReceiptData = testData()): ReceiptData {
   return { ...data, receipts: data.receipts.map(inThisYear) };
 }
 
+/** A fake for the smaller photo: jsdom has no canvas. */
+export async function fakeShrinkPhoto(file: Blob): Promise<Blob> {
+  return new Blob([`klein: ${await file.text()}`], { type: "image/jpeg" });
+}
+
 export async function openApp(
-  options: { data?: ReceiptData; ask?: AskAi; files?: Record<string, Blob> } = {},
+  options: {
+    data?: ReceiptData;
+    ask?: AskAi;
+    files?: Record<string, Blob>;
+    shrinkPhoto?: ShrinkPhoto;
+  } = {},
 ) {
   const folder = createMemoryFolder();
   folder.files.set(DATA_FILE, {
@@ -42,6 +53,7 @@ export async function openApp(
     <App
       folderHost={createMemoryFolderHost({ saved: folder })}
       {...(options.ask && { ask: options.ask })}
+      shrinkPhoto={options.shrinkPhoto ?? fakeShrinkPhoto}
     />,
   );
   await screen.findByRole("button", { name: "Gruppen" });

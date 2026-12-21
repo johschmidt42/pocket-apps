@@ -479,7 +479,10 @@ describe("a saved receipt", () => {
 
   it("shows a skipped line without text and amount", async () => {
     const { user } = await openWith(
-      { ...MONITOR, skipped: [{ id: "s9", text: "", amountCents: null, categoryId: "" }] },
+      {
+        ...MONITOR,
+        skipped: [{ id: "s9", text: "", amountCents: null, categoryId: "", photo: null }],
+      },
       {},
     );
     await user.click(screen.getByRole("button", { name: /Monitor und Tastatur/ }));

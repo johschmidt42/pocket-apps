@@ -108,7 +108,8 @@ function nonEmpty(text: string | null): string | null {
 
 /**
  * The form with the answer of the AI. The AI lines replace the lines of the form. A field that
- * the AI left empty keeps its value. The group and the note do not change.
+ * the AI left empty keeps its value. The group and the note do not change. An AI line with the
+ * text of an old line keeps the ID of the old line: then it keeps its photo too.
  */
 export function draftFromAnswer(draft: Draft, answer: AiAnswer, group: Group): Draft {
   const byName = new Map(
@@ -116,6 +117,12 @@ export function draftFromAnswer(draft: Draft, answer: AiAnswer, group: Group): D
   );
   const fallback =
     byName.get("sonstiges") ?? group.categories[group.categories.length - 1]?.id ?? "";
+  const key = (text: string) => text.trim().toLowerCase();
+  // The IDs of the old lines by their text. Each old ID goes to one AI line only.
+  const oldIds = new Map<string, string[]>();
+  for (const line of draft.lines) {
+    oldIds.set(key(line.text), [...(oldIds.get(key(line.text)) ?? []), line.id]);
+  }
   return {
     ...draft,
     vendor: nonEmpty(answer.vendor) ?? draft.vendor,
@@ -123,7 +130,7 @@ export function draftFromAnswer(draft: Draft, answer: AiAnswer, group: Group): D
     title: nonEmpty(answer.title) ?? draft.title,
     total: answer.total === null ? draft.total : centsToInput(Math.round(answer.total * 100)),
     lines: answer.items.map((item) => ({
-      id: newId(),
+      id: oldIds.get(key(item.text))?.shift() ?? newId(),
       checked: item.fits,
       text: item.text.trim(),
       amount: centsToInput(Math.round(item.amount * 100)),
