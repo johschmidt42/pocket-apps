@@ -11,7 +11,7 @@ import {
   SPECIAL_WEAPONS,
 } from "./content/weapons.ts";
 import { powersSchema, upgradesSchema } from "./content/upgrades.ts";
-import { forksSchema, waysSchema } from "./content/forks.ts";
+import { forksSchema, freeGearSchema, NO_FREE_GEAR, waysSchema } from "./content/forks.ts";
 import { slotsSchema } from "./content/slots.ts";
 import { MOST_FREE_TALISMANS, TALISMANS } from "./content/talismans.ts";
 import { toV2 } from "./migrations/to-v2.ts";
@@ -42,7 +42,7 @@ import { BARREL_AIMS, DEFAULT_BARREL_AIM } from "./content/barrel-aims.ts";
  * The data file of Bugfight (`bugfight/bugfight.json` in the data folder).
  * - `setup`: the choices of the last game: the round (its waves and its settings), the location, the two weapons, the
  *   color of Seven, the fire power at the start of a game of the free play and the talismans of the free play (up to 3,
- *   since schema version 16). The setup screen shows them again at the next start.
+ *   since schema version 16) and the parts of the "Kernspucker" in the free play (`gear`, since schema version 19). The setup screen shows them again at the next start.
  * - `records`: the games, the games that Seven won, and the most pollen in one game.
  * - `campaign`: the progress in the campaign: the ids of the levels that the player won (`LEVEL_IDS` in
  *   `content/campaign.ts`), and the pollen that Seven has. An unknown id does no harm: the game asks only for the ids
@@ -73,6 +73,7 @@ const setupSchema = z.object({
   sevenColor: z.enum(SEVEN_COLORS),
   firePower: z.number().int().min(1).max(MOST_FIRE_POWER),
   talismans: z.array(z.enum(TALISMANS)).max(MOST_FREE_TALISMANS),
+  gear: freeGearSchema,
 });
 
 const count = z.number().int().nonnegative();
@@ -128,6 +129,7 @@ export const schema = defineDataSchema<BugfightData>({
       sevenColor: DEFAULT_SEVEN_COLOR,
       firePower: 1,
       talismans: [],
+      gear: NO_FREE_GEAR,
     },
     records: { games: 0, wins: 0, bestPollen: 0 },
     campaign: NEW_PROGRESS,

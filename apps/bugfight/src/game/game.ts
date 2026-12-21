@@ -133,7 +133,16 @@ import { refillCharges } from "../sim/specials.ts";
 import { equip, fullCharges, magazineOfPlayer, wearTalismans } from "../sim/upgrades.ts";
 import { isTalismanOn, talismanOf } from "../sim/talisman-signs.ts";
 import { LEAST_SPOTS } from "../content/upgrades.ts";
-import { FORK_WAYS, NO_FORKS, withWay, WAY_STEPS } from "../content/forks.ts";
+import {
+  FORK_WAYS,
+  gearWithStep,
+  gearWithWay,
+  NO_FREE_GEAR,
+  withWay,
+  WAY_STEPS,
+  type FreeGear,
+  type SeedPart,
+} from "../content/forks.ts";
 import {
   NO_SPECIALS,
   gearOf,
@@ -360,6 +369,8 @@ export type GameInfo = {
   firePower: number;
   /** The talismans of Seven in the free play (up to `MOST_FREE_TALISMANS`), on the setup screen. */
   talismans: Talisman[];
+  /** The parts of the "Kernspucker" in the free play: the way and the step of each part, on the parts screen. */
+  freeGear: FreeGear;
   /** The gallery of the figures: the figure, its motion and the speed. */
   gallery: Gallery;
   /** The piece that the music page plays. */
@@ -443,6 +454,12 @@ export type Game = {
   setFirePower: (level: number) => void;
   /** Puts a talisman of the free play on, or takes it off (`toggleFreeTalisman()`). Only on the setup screen. */
   toggleTalisman: (talisman: Talisman) => void;
+  /** Opens the parts of the "Kernspucker" in the free play, from the setup. */
+  openParts: () => void;
+  /** Gives a part of the "Kernspucker" in the free play this way. Only on the parts screen. */
+  setFreeWay: (part: SeedPart, way: string) => void;
+  /** Gives a part of the "Kernspucker" in the free play this step (1 to 3). Only on the parts screen. */
+  setFreeStep: (part: SeedPart, step: number) => void;
   /** Opens the gallery of the figures. Only in the settings. `back()` goes back to the settings. */
   openFigures: () => void;
   /** Opens the overview of all upgrades. Only in the settings. `back()` goes back to the settings. */
@@ -869,6 +886,7 @@ export function createGame(
   // The weapon capsules are gone: in the free play, the player chooses the fire power (the user's choice, 2026-12-07).
   let firePower = saved?.firePower ?? 1;
   let freeTalismans: Talisman[] = saved?.talismans ?? [];
+  let freeGear: FreeGear = saved?.gear ?? NO_FREE_GEAR;
   let mode: Mode = "free";
   let progress = savedProgress;
   if (options.campaign === "all") progress = progressOfAll();
@@ -1015,18 +1033,21 @@ export function createGame(
     created.player.special = special;
     // The free play has the talismans of the setup. In the campaign, `equip()` puts his own ones on him.
     if (mode !== "campaign") wearTalismans(created.player, freeTalismans);
-    // In the campaign, the ways of the forks that the player took (`content/forks.ts`). The address options go on top.
-    const forks = mode === "campaign" ? progress.forks : NO_FORKS;
+    // In the campaign, the ways of the forks that the player took (`content/forks.ts`); in the free play, the parts of
+    // the setup; the self-test has none. The address options go on top.
+    const gear = testedStep === null ? freeGear : NO_FREE_GEAR;
+    const forks = mode === "campaign" ? progress.forks : gear.forks;
+    const steps = mode === "campaign" ? NO_FREE_GEAR.steps : gear.steps;
     created.player.core = options.core ?? forks.core;
     created.player.coat = options.coat ?? forks.coat;
     created.player.barrel = options.barrel ?? forks.barrel;
     created.player.drum = options.drum ?? forks.drum;
     created.player.top = options.top ?? forks.top;
-    created.player.coreStep = options.steps ?? 1;
-    created.player.coatStep = options.steps ?? 1;
-    created.player.barrelStep = options.steps ?? 1;
-    created.player.drumStep = options.steps ?? 1;
-    created.player.topStep = options.steps ?? 1;
+    created.player.coreStep = options.steps ?? steps.core;
+    created.player.coatStep = options.steps ?? steps.coat;
+    created.player.barrelStep = options.steps ?? steps.barrel;
+    created.player.drumStep = options.steps ?? steps.drum;
+    created.player.topStep = options.steps ?? steps.top;
     created.player.swivelLimit = swivelLimitOf(barrelAim);
     created.player.gauges.seeds = fullMagazine(magazineOfPlayer("seeds", created.player));
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
@@ -1167,6 +1188,7 @@ export function createGame(
     special,
     firePower,
     talismans: freeTalismans,
+    freeGear,
     gallery,
     piece,
     hud: readHud(),
@@ -1964,6 +1986,22 @@ export function createGame(
     },
     openGraphics() {
       change("graphics");
+    },
+    openParts() {
+      change("parts");
+    },
+    setFreeWay(part, way) {
+      if (screen !== "parts") return;
+      freeGear = gearWithWay(freeGear, part, way);
+      // The setup shows the next game: it gets the parts.
+      newGame();
+      publish();
+    },
+    setFreeStep(part, step) {
+      if (screen !== "parts") return;
+      freeGear = gearWithStep(freeGear, part, step);
+      newGame();
+      publish();
     },
     openBenchmark() {
       change("benchmark");

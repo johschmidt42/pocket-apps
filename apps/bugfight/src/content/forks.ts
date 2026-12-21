@@ -168,3 +168,51 @@ export function stepOf(forks: Forks, ways: Ways, fork: Fork): number {
   const way = wayAt(forks, fork);
   return way === null ? 1 : (ways[way] ?? 1);
 }
+
+/** The parts of the "Kernspucker" with a way, in the order of the forks on the weapon: stones, coating, barrel, drum, top. */
+export const SEED_PARTS = ["core", "coat", "barrel", "drum", "top"] as const;
+export type SeedPart = (typeof SEED_PARTS)[number];
+
+/** The fork of each part. */
+export const FORK_OF_PART: Record<SeedPart, Fork> = {
+  core: STONE_FORK,
+  coat: COATING_FORK,
+  barrel: BARREL_FORK,
+  drum: DRUM_FORK,
+  top: TOP_FORK,
+};
+
+/** The choices of a part in the free play: its way before the fork ("plain", "none", "single"), then the ways of its fork. */
+export function choicesOf(part: SeedPart): readonly string[] {
+  return [NO_FORKS[part], ...FORK_OF_PART[part].ways];
+}
+
+const wayStep = z.number().int().min(1).max(WAY_STEPS);
+
+/**
+ * The parts of the "Kernspucker" in the free play (the user, 2026-12-21: "I want to be able to test things"): the way of
+ * each part and its step. The setup keeps them for the next games (since schema version 19).
+ */
+export const freeGearSchema = z.object({
+  forks: forksSchema,
+  steps: z.object({ core: wayStep, coat: wayStep, barrel: wayStep, drum: wayStep, top: wayStep }),
+});
+export type FreeGear = z.infer<typeof freeGearSchema>;
+
+/** The free play before a choice: no way on any part, as at the start of the campaign. */
+export const NO_FREE_GEAR: FreeGear = {
+  forks: NO_FORKS,
+  steps: { core: 1, coat: 1, barrel: 1, drum: 1, top: 1 },
+};
+
+/** The parts with this way of a part, or the same parts: the way is not one of the part. */
+export function gearWithWay(gear: FreeGear, part: SeedPart, way: string): FreeGear {
+  const forks = forksSchema.safeParse({ ...gear.forks, [part]: way });
+  return forks.success ? { ...gear, forks: forks.data } : gear;
+}
+
+/** The parts with this step of a part (1 to `WAY_STEPS`). */
+export function gearWithStep(gear: FreeGear, part: SeedPart, step: number): FreeGear {
+  const steps = Math.min(Math.max(Math.round(step), 1), WAY_STEPS);
+  return { ...gear, steps: { ...gear.steps, [part]: steps } };
+}

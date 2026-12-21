@@ -1200,6 +1200,30 @@ describe("the game", () => {
     expect(state().player.special).toBe("silk");
   });
 
+  it("gives Seven the parts of the Kernspucker of the parts screen in the free play, also in the next game", async () => {
+    const { game, state } = setup();
+    game.openSetup();
+    // Only on the parts screen.
+    game.setFreeWay("core", "pierce");
+    expect(game.info().freeGear.forks.core).toBe("plain");
+    game.openParts();
+    expect(game.info().screen).toBe("parts");
+    game.setFreeWay("core", "pierce");
+    game.setFreeStep("core", 3);
+    game.setFreeWay("top", "fan");
+    // A way of another part changes nothing.
+    game.setFreeWay("top", "long");
+    expect(game.info().freeGear.forks).toMatchObject({ core: "pierce", top: "fan" });
+    game.back();
+    expect(game.info().screen).toBe("setup");
+    game.start();
+    await untilTick(state, 3);
+    expect(state().player).toMatchObject({ core: "pierce", coreStep: 3, top: "fan", topStep: 1 });
+    game.quit();
+    expect(state().player).toMatchObject({ core: "pierce", coreStep: 3 });
+    game.dispose();
+  });
+
   it("puts the talismans of the setup on Seven in the free play, and keeps them for the next game", async () => {
     const { game, state } = setup();
     // Not on the title.

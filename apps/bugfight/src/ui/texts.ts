@@ -3,7 +3,7 @@ import type { ResolutionChoice } from "../content/graphics.ts";
 import type { SevenLook } from "../content/seven-looks.ts";
 import type { BarrelAim } from "../content/barrel-aims.ts";
 import type { Language } from "@pocket-apps/core/language";
-import type { ForkId, ForkOnTop, ForkWay } from "../content/forks.ts";
+import type { ForkId, ForkOnTop, ForkWay, SeedPart } from "../content/forks.ts";
 import { BARK_DOLL, type SpecialWeapon } from "../content/weapons.ts";
 import type { News, WorkbenchItem } from "../content/workshop.ts";
 import type { BenchZone } from "../render/bench-places.ts";
@@ -49,6 +49,20 @@ const ENGLISH = {
   setupTitle: "Choose your fight",
   /** The button of the setup that starts the game. */
   fight: "Fight!",
+  /** The button of the setup and the heading of the parts of the "Kernspucker" in the free play. */
+  freeParts: "Seed Spitter parts",
+  freePartNames: {
+    core: "Stones",
+    coat: "Coating",
+    barrel: "Barrel",
+    drum: "Drum",
+    top: "Attachment",
+  } satisfies Record<SeedPart, string>,
+  /** The name of a part before its fork. */
+  freeBaseNames: { plain: "Plain", none: "None", single: "Single" },
+  freeStep: "Step",
+  freeStepNames: { "1": "1", "2": "2", "3": "3" },
+  freePartsInfo: "Only for the free play. The campaign keeps the parts that Seven won.",
   location: "Location",
   /** The choice of the primary weapon on the setup screen. */
   weapon: "Weapon",
@@ -3217,6 +3231,19 @@ const GERMAN: Texts = {
   updating: "Lädt …",
   setupTitle: "Wähle deinen Kampf",
   fight: "Los!",
+  freeParts: "Kernspucker-Teile",
+  freePartNames: {
+    core: "Kerne",
+    coat: "Beschichtung",
+    barrel: "Lauf",
+    drum: "Trommel",
+    top: "Aufsatz",
+  },
+  freeBaseNames: { plain: "Normal", none: "Ohne", single: "Einfach" },
+  freeStep: "Stufe",
+  freeStepNames: { "1": "1", "2": "2", "3": "3" },
+  freePartsInfo:
+    "Nur für das freie Spiel. In der Kampagne hat Seven die Teile, die er gewonnen hat.",
   location: "Ort",
   weapon: "Waffe",
   weaponNames: { lens: "Brennglas", seeds: "Kernspucker", dandelion: "Pusteblume" },

@@ -41,6 +41,7 @@ import { Score } from "./score.tsx";
 import { SelfTestPanel } from "./self-test-panel.tsx";
 import { SettingsScreen, type SaveGame } from "./settings-screen.tsx";
 import { SetupScreen } from "./setup-screen.tsx";
+import { PartsScreen } from "./parts-screen.tsx";
 import { SoundsScreen } from "./sounds-screen.tsx";
 import type { SoundPlayer } from "../audio/player.ts";
 import type { SoundSettings } from "../audio/game-sounds.ts";
@@ -247,7 +248,16 @@ export function Overlay({
           onRound={game.setRound}
           onStart={game.start}
           onBack={game.back}
+          onParts={game.openParts}
           device={info.device}
+        />
+      )}
+      {info.screen === "parts" && (
+        <PartsScreen
+          gear={info.freeGear}
+          onWay={game.setFreeWay}
+          onStep={game.setFreeStep}
+          onBack={game.back}
         />
       )}
       {info.screen === "settings" && (

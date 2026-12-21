@@ -44,6 +44,7 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device 
         }}
         onStart={ignore}
         onBack={ignore}
+        onParts={ignore}
         device={device}
       />
     );

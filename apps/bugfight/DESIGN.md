@@ -1117,6 +1117,14 @@ The user asked to choose the primary weapon at the start, as the enemies: the bu
 - **The game** keeps the choice for the next games. Each game starts with the primary weapon. The address option `?weapon=lens` chooses the burning glass. With `?weapon=spray`, each game starts with the gas, and the primary weapon is the "Kernspucker".
 - **The bot** takes the gas for an earwig with armor, its primary weapon for a beetle, a bombardier, a stink bug, a nest and an orb weaver, and else the weapon of the start. It wins each wave with each primary weapon.
 
+### The parts of the "Kernspucker" in the free play (built in version 90.0)
+
+The user wanted to test the ways of the forks without the campaign (2026-12-21: "I want to be able to test things").
+
+- **The button** "Seed Spitter parts" ("Kernspucker-Teile") is on the setup screen, at the left of "Fight!". It shows only while the "Kernspucker" is the chosen weapon. It opens the screen "parts" (`src/ui/parts-screen.tsx`). Esc and "Back" go back to the setup.
+- **The parts screen** has one row for each part with a fork: the stones, the coating, the barrel, the drum and the attachment. Each row has the way of the part (the plain way before the fork, then the two ways of its fork) and its step (1 to 3). The drums "big" and "fast" of the address options are not in it: no fork sells them.
+- **The setup keeps them** for the next games of the free play (`setup.gear`, schema version 19, `freeGearSchema` in `src/content/forks.ts`). The campaign keeps the parts that Seven won. The self-test uses no parts. The address options (`?core=`, `?steps=`, and so on) go on top.
+
 ### The swivel barrels (built in version 90.0)
 
 The user wanted a second way for the attachment fork of chapter 5 in the place of the crank (2026-12-21): the fire rate comes only from the sugar rush. A prototype of the swivel barrel (branch `proto/bugfight-swivel`) did not convince the user as a way of a fork. Thus it is a setting: the user wants to play a chapter with it first.

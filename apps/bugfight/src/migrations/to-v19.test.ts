@@ -44,8 +44,18 @@ const V18 = {
   graphics: { resolution: "auto", glow: true, showFps: false },
 };
 
-it("gives the old file the straight barrels, and keeps the rest", () => {
-  expect(toV19(V18)).toEqual({ ...V18, barrelAim: "straight" });
+it("gives the old file the straight barrels and no parts in the free play, and keeps the rest", () => {
+  expect(toV19(V18)).toEqual({
+    ...V18,
+    setup: {
+      ...V18.setup,
+      gear: {
+        forks: { core: "plain", coat: "none", barrel: "single", drum: "plain", top: "none" },
+        steps: { core: 1, coat: 1, barrel: 1, drum: 1, top: 1 },
+      },
+    },
+    barrelAim: "straight",
+  });
 });
 
 it("refuses data with no settings of the picture", () => {
