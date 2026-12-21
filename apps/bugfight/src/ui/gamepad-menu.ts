@@ -29,7 +29,8 @@ export type MenuGame = { info: () => Pick<GameInfo, "screen" | "device"> } & Pic
  * direction. A presses the button with the focus; with no focus, it presses the main button of the screen, or else
  * gives the focus to the first button. While the player uses the gamepad, the main button of a new screen gets the focus
  * at once (the end of a level: Continue), so that the player sees what A does. Start does the same as the Enter key. B does the same as the Esc key (one step
- * back), and in the pause it goes on. Left and right move a slider with the focus (the volume), not the focus. In a
+ * back), and in the pause it goes on. LB and RB open the tab before or after the open one (the settings, the setup:
+ * the user, 2026-12-21). Left and right move a slider with the focus (the volume), not the focus. In a
  * running game, the controls take the gamepad (`controls.ts`), and this does nothing.
  *
  * While the player uses the gamepad, the field has the attribute `data-pad`: the field hides the pointer of the mouse
@@ -70,6 +71,8 @@ export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLEleme
       }
       if (game.info().device === "gamepad" && focusedIn(root) === null) focusMain(root);
       if (pressed.has("a")) pressFocused(root);
+      if (pressed.has("lb")) switchTab(root, -1);
+      if (pressed.has("rb")) switchTab(root, 1);
       if (pressed.has("start")) sendKey("Enter");
       if (pressed.has("b")) {
         if (game.info().screen === "paused") game.resume();
@@ -91,6 +94,22 @@ export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLEleme
       window.removeEventListener("pointermove", onPointerMove);
     };
   }, [game, field]);
+}
+
+/**
+ * Opens the tab before (-1) or after (1) the open one, in the first row of tabs that the player can see. After the last
+ * tab comes the first. The tab gets the focus: a tab opens when it gets the focus (`radix-ui`), and the next direction
+ * goes from there into its content.
+ */
+function switchTab(root: HTMLElement, step: -1 | 1): void {
+  const list = [...root.querySelectorAll<HTMLElement>("[role='tablist']")].find((element) => {
+    const box = element.getBoundingClientRect();
+    return box.width > 0 && box.height > 0;
+  });
+  if (list === undefined) return;
+  const tabs = [...list.querySelectorAll<HTMLElement>("[role='tab']:not([disabled])")];
+  const open = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+  tabs[(open + step + tabs.length) % tabs.length]?.focus({ focusVisible: true });
 }
 
 /** The keys of the keyboard that move a slider, for each direction to the side. */

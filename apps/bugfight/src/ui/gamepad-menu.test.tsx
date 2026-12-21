@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { useRef } from "react";
+import { Tabs, TabsList, TabsTrigger } from "@pocket-apps/ui/components/tabs";
+import { useRef, useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { connectFakePad, type FakePad } from "../game/fake-gamepad.ts";
 import type { GameInfo } from "../game/game.ts";
@@ -287,4 +288,47 @@ it("moves a slider with the focus to the sides, and the focus up and down", asyn
   await waitFor(() => {
     expect(screen.getByRole("button", { name: "Below" })).toHaveFocus();
   });
+});
+
+/** A menu with three tabs. */
+function TabsMenu() {
+  const field = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState("one");
+  useGamepadMenu(game, field);
+  return (
+    <div ref={field}>
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList data-left={0} data-top={0}>
+          {["one", "two", "three"].map((name) => (
+            <TabsTrigger key={name} value={name}>
+              {name}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </div>
+  );
+}
+
+it("opens the next tab with RB and the tab before with LB, and goes round", async () => {
+  render(<TabsMenu />);
+  const selected = (name: string) =>
+    expect(screen.getByRole("tab", { name })).toHaveAttribute("aria-selected", "true");
+  fake.press("rb");
+  await waitFor(() => {
+    selected("two");
+  });
+  fake.release("rb");
+  await frames();
+  fake.press("lb");
+  await waitFor(() => {
+    selected("one");
+  });
+  fake.release("lb");
+  await frames();
+  fake.press("lb");
+  await waitFor(() => {
+    selected("three");
+  });
+  expect(screen.getByRole("tab", { name: "three" })).toHaveFocus();
 });

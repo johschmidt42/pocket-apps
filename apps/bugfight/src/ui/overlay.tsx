@@ -41,6 +41,7 @@ import { Score } from "./score.tsx";
 import { SelfTestPanel } from "./self-test-panel.tsx";
 import { SettingsScreen, type SaveGame } from "./settings-screen.tsx";
 import type { SettingsTab } from "./settings-tabs.ts";
+import type { SetupTab } from "./setup-tabs.ts";
 import { SetupScreen } from "./setup-screen.tsx";
 import { PartsScreen } from "./parts-screen.tsx";
 import { SpecialsScreen } from "./specials-screen.tsx";
@@ -125,6 +126,8 @@ export function Overlay({
   const [benchmark, setBenchmark] = useState(ALL_FIGHTS);
   // The open tab of the settings: back from the benchmark or the jukebox, the same tab is open.
   const [settingsTab, setSettingsTab] = useState<SettingsTab>("game");
+  // The open tab of the setup: back from the screen of the talismans or after a game, the same tab is open.
+  const [setupTab, setSetupTab] = useState<SetupTab>("location");
 
   // "#" or F1 opens and closes the debug panel. On a Mac, F1 needs the fn key, thus the second key.
   // The Enter key does the same as the main button of the screen: the campaign, start, fight, resume, a new game, or
@@ -219,7 +222,11 @@ export function Overlay({
       {info.screen === "title" && (
         <TitleScreen
           onCampaign={game.openCampaign}
-          onFreePlay={game.openSetup}
+          onFreePlay={() => {
+            // From the title, the setup opens at its first tab.
+            setSetupTab("location");
+            game.openSetup();
+          }}
           onSettings={() => {
             // From the title, the settings open at their first tab.
             setSettingsTab("game");
@@ -243,6 +250,8 @@ export function Overlay({
       )}
       {info.screen === "setup" && (
         <SetupScreen
+          tab={setupTab}
+          onTab={setSetupTab}
           scene={info.scene}
           special={info.special}
           firePower={info.firePower}
@@ -281,6 +290,7 @@ export function Overlay({
         <SettingsScreen
           tab={settingsTab}
           onTab={setSettingsTab}
+          device={info.device}
           language={language}
           onLanguage={onLanguageChange}
           onFigures={game.openFigures}

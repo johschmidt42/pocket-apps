@@ -1,7 +1,10 @@
-/** The parts of a gamepad that a hint of a lesson shows: the triggers RT and LT, the bumper RB and the left stick. */
-export type PadPart = "rt" | "lt" | "rb" | "stick";
+/**
+ * The parts of a gamepad that a hint shows: the triggers RT and LT, the bumpers RB and LB (also the tabs of a menu) and
+ * the left stick.
+ */
+export type PadPart = "rt" | "lt" | "rb" | "lb" | "stick";
 
-const LABELS = { rt: "RT", lt: "LT", rb: "RB" } as const;
+const LABELS = { rt: "RT", lt: "LT", rb: "RB", lb: "LB" } as const;
 
 /**
  * A part of an Xbox controller, in the orange of the game, as `MouseButton` shows a mouse button: the key of a hint of a
@@ -26,7 +29,7 @@ export function PadButton({ part }: { part: PadPart }) {
         y="1.5"
         width="33"
         height="21"
-        rx={part === "rb" ? 6 : 10}
+        rx={part === "rb" || part === "lb" ? 6 : 10}
         fill="#10171a"
         stroke="#b9c4b0"
         strokeWidth="2"

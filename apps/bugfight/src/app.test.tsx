@@ -165,7 +165,8 @@ describe("bugfight", () => {
     await user.keyboard("{Escape}");
     await user.click(await screen.findByRole("button", { name: "Choose fight" }));
     expect(await screen.findByRole("heading", { name: "Choose your fight" })).toBeVisible();
-    expect(screen.getByRole("radiogroup", { name: "Waves" })).toBeVisible();
+    // The setup comes back with the tab that was open, the first one.
+    expect(screen.getByRole("radiogroup", { name: "Location" })).toBeVisible();
     // A new game starts from there.
     await user.click(screen.getByRole("button", { name: "Fight!" }));
     expect(await lives(7)).toBeInTheDocument();
@@ -220,7 +221,8 @@ describe("bugfight", () => {
   it("lets the player choose the silk bomb as the special weapon, and fires it with the right mouse button", async () => {
     const { user, views } = setup();
     await user.click(await screen.findByRole("button", { name: "Free Play" }));
-    // The button of the special weapon opens its screen. "Back" goes back to the setup.
+    await user.click(await screen.findByRole("tab", { name: "Gear" }));
+    // The button of the special weapon opens its screen. "Back" goes back to the setup, to the same tab.
     await user.click(await screen.findByRole("button", { name: "Special: Chestnut Rocket" }));
     expect(screen.getByRole("radio", { name: "Chestnut Rocket" })).toBeChecked();
     await user.click(screen.getByRole("radio", { name: "Silk Bomb" }));
@@ -510,6 +512,7 @@ describe("bugfight", () => {
     const { user } = setup();
     const panel = await screen.findByRole("complementary", { name: "Debug" });
     await user.click(screen.getByRole("button", { name: "Free Play" }));
+    await user.click(await screen.findByRole("tab", { name: "Enemies" }));
     const grid = await screen.findByRole("toolbar", { name: "Enemies of wave 1 (1/3)" });
     expect(grid).toBeVisible();
     expect(screen.getByRole("button", { name: "Ants" })).toHaveAttribute("aria-pressed", "true");
@@ -536,6 +539,7 @@ describe("bugfight", () => {
     const { user } = setup();
     const panel = await screen.findByRole("complementary", { name: "Debug" });
     await user.click(screen.getByRole("button", { name: "Free Play" }));
+    await user.click(await screen.findByRole("tab", { name: "Enemies" }));
     // The first wave stays the first one in the game.
     await user.click(await screen.findByRole("radio", { name: "Wave 2: empty" }));
     await user.click(screen.getByRole("radio", { name: "Beetles" }));
@@ -664,8 +668,10 @@ describe("the language", () => {
     await user.click(screen.getByRole("button", { name: "← Zurück" }));
     await user.click(await screen.findByRole("button", { name: "Freies Spiel" }));
     expect(await screen.findByRole("heading", { name: "Wähle deinen Kampf" })).toBeVisible();
+    await user.click(screen.getByRole("tab", { name: "Gegner" }));
     expect(screen.getByRole("radiogroup", { name: "Wellen" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Ameisen" })).toBeVisible();
+    await user.click(screen.getByRole("tab", { name: "Ort" }));
     expect(screen.getByRole("radiogroup", { name: "Ort" })).toBeVisible();
     expect(screen.getByRole("radio", { name: "Teich" })).toBeVisible();
     expect(screen.getByRole("radio", { name: "Sonnenblumen" })).toBeVisible();

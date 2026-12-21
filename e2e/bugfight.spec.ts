@@ -184,7 +184,8 @@ test.describe("bugfight", () => {
     await page.getByRole("button", { name: "Free Play" }).click();
     await expect(page.getByRole("radiogroup", { name: "Location" })).toBeVisible();
     await expect(page.getByRole("radio", { name: "Seed Spitter" })).toHaveCount(0);
-    // Each button of the gear opens its own screen. "Back" goes back to the setup.
+    // Each button of the gear opens its own screen. "Back" goes back to the setup, to the same tab.
+    await page.getByRole("tab", { name: "Gear" }).click();
     for (const [button, heading] of [
       [/^Special:/, "Special weapon"],
       [/^Talismans 0\/3:/, "Talismans"],
@@ -193,8 +194,9 @@ test.describe("bugfight", () => {
       await page.getByRole("button", { name: button }).click();
       await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
       await page.getByRole("button", { name: /Back/ }).click();
-      await expect(page.getByRole("radiogroup", { name: "Location" })).toBeVisible();
+      await expect(page.getByRole("tab", { name: "Gear", selected: true })).toBeVisible();
     }
+    await page.getByRole("tab", { name: "Location" }).click();
     // The garden is the first location. A click on another location paints its background at once.
     // The test paints each location one time: a painter with an error shows as a page error at the end.
     // This game is in the garden at night, the game of the next test is in the garden.
@@ -282,12 +284,9 @@ test.describe("bugfight", () => {
         await page.getByRole("radio", { name: language }).click();
         await page.getByRole("button", { name: /Back|Zurück/ }).click();
         await page.getByRole("button", { name: /^(Free Play|Freies Spiel)$/ }).click();
-        await expect(page.getByRole("radiogroup", { name: /Waves|Wellen/ })).toBeVisible();
-        await expect(
-          page.getByRole("toolbar", { name: /Enemies of wave 1|Gegner der Welle 1/ }),
-        ).toBeVisible();
+        // The locations are in the first tab: no item is cut.
+        await expect(page.getByRole("radiogroup", { name: /Location|Ort/ })).toBeVisible();
         expect(await scrolling()).toBe(0);
-        // The locations are a row of icons: no item is cut.
         const cut = await page
           .getByRole("radiogroup", { name: /Location|Ort/ })
           .getByRole("radio")
@@ -295,6 +294,14 @@ test.describe("bugfight", () => {
             (items) => items.filter((item) => item.scrollWidth > item.clientWidth + 1).length,
           );
         expect(cut).toBe(0);
+        await page.getByRole("tab", { name: /^(Gear|Ausrüstung)$/ }).click();
+        expect(await scrolling()).toBe(0);
+        await page.getByRole("tab", { name: /^(Enemies|Gegner)$/ }).click();
+        await expect(page.getByRole("radiogroup", { name: /Waves|Wellen/ })).toBeVisible();
+        await expect(
+          page.getByRole("toolbar", { name: /Enemies of wave 1|Gegner der Welle 1/ }),
+        ).toBeVisible();
+        expect(await scrolling()).toBe(0);
         // The tab of the bosses fits too, and the tab of the waves comes back.
         await page.getByRole("radio", { name: /^(Bosses|Bosse)$/ }).click();
         await expect(
@@ -316,6 +323,12 @@ test.describe("bugfight", () => {
     await page.goto(releaseUrl("bugfight.html"));
     await page.getByRole("button", { name: "Free Play" }).click();
     const fight = page.getByRole("button", { name: "Fight!" });
+    // "Fight!" stays in its place in each tab.
+    const first = await fight.boundingBox();
+    for (const tab of ["Gear", "Enemies"]) {
+      await page.getByRole("tab", { name: tab }).click();
+      expect(await fight.boundingBox()).toEqual(first);
+    }
     const crawlers = page.getByRole("radio", { name: "Crawlers", exact: true });
     /** The places of "Fight!" and of a family, to the next pixel: the browser draws parts of a pixel. */
     const box = async (locator: ReturnType<Page["getByRole"]>) => {
@@ -335,7 +348,9 @@ test.describe("bugfight", () => {
     const cut = async (button: ReturnType<Page["getByRole"]>) =>
       button.evaluate((element) => element.scrollWidth > element.clientWidth + 1);
     expect(await cut(page.getByRole("radio", { name: /^Wave 1/ }))).toBe(false);
+    await page.getByRole("tab", { name: "Gear" }).click();
     expect(await cut(page.getByRole("button", { name: /^Seed Spitter parts/ }))).toBe(false);
+    await page.getByRole("tab", { name: "Enemies" }).click();
     // The bosses take the room of the families and the enemies.
     await page.getByRole("radio", { name: "Bosses", exact: true }).click();
     expect(await box(fight)).toEqual(start[0]);

@@ -1,16 +1,17 @@
 import { showsAppOnly } from "@pocket-apps/core/app-shell";
 import type { Language } from "@pocket-apps/core/language";
-import { isOneOf } from "@pocket-apps/core/one-of";
 import { Button } from "@pocket-apps/ui/components/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@pocket-apps/ui/components/tabs";
+import { TabsContent } from "@pocket-apps/ui/components/tabs";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import type { FrameLimit } from "../content/frame-limits.ts";
+import type { Device } from "../game/controls.ts";
 import type { GraphicsSettings as Graphics } from "../content/graphics.ts";
 import { CAMPAIGN_FLOWS } from "../content/campaign.ts";
 import { SEVEN_LOOKS, type SevenLook } from "../content/seven-looks.ts";
 import { BARREL_AIMS, type BarrelAim } from "../content/barrel-aims.ts";
 import type { CampaignFlow, Records, SoundVolume } from "../schema.ts";
-import { CHOICE_ITEM, MENU_ITEM, SETTING_INFO } from "./choice-style.ts";
+import { MENU_ITEM, SETTING_INFO } from "./choice-style.ts";
+import { MenuTabs } from "./menu-tabs.tsx";
 import { GraphicsSettings } from "./graphics-settings.tsx";
 import { LanguageSwitch } from "./language-switch.tsx";
 import { MenuChoice } from "./menu-choice.tsx";
@@ -32,16 +33,6 @@ export type SaveGame = {
   onChoose: () => void;
 };
 
-/**
- * A tab of the settings: an item of a choice in the menus. The open tab has the colors of the main button. The shadcn
- * tab has its own size, colors and height: these classes replace them.
- */
-const TAB = cn(
-  CHOICE_ITEM,
-  "h-auto rounded-[0.6cqw] border-[0.15cqw] border-solid border-[#1a0d06] px-[0.6cqw] py-[0.6cqw] text-[1.45cqw] text-[#f4f7ee]",
-  "data-[state=active]:[background-image:linear-gradient(180deg,#ffe45c,#ff9a1f),url(/src/ui/wood/plank.webp)] data-[state=active]:text-[#1a0508] data-[state=active]:[background-blend-mode:overlay,normal] data-[state=active]:hover:text-[#1a0508]",
-);
-
 /** The content of a tab: its settings one under the other, with room between them. */
 const TAB_CONTENT = "flex flex-col gap-[1.5cqw] pt-[0.8cqw]";
 
@@ -53,11 +44,12 @@ const TAB_CONTENT = "flex flex-col gap-[1.5cqw] pt-[0.8cqw]";
  * - the picture: the frame rate, the resolution, the glow, the counter of the frames and the benchmark;
  * - the extras: the ways to the overview of all upgrades and to the gallery of the figures;
  * - the save game: the data folder, the records, the start of the campaign again and the version.
- * The painted picture of the title is behind the panel. The arrow keys move from tab to tab.
+ * The painted picture of the title is behind the panel. The arrow keys move from tab to tab, and on a gamepad LB and RB.
  */
 export function SettingsScreen({
   tab,
   onTab,
+  device,
   language,
   onLanguage,
   onFigures,
@@ -85,6 +77,8 @@ export function SettingsScreen({
   /** The open tab. */
   tab: SettingsTab;
   onTab: (tab: SettingsTab) => void;
+  /** The device that the player used last: with a gamepad, the tabs show LB and RB. */
+  device: Device;
   language: Language;
   onLanguage: (language: Language) => void;
   onFigures: () => void;
@@ -130,22 +124,13 @@ export function SettingsScreen({
   };
   return (
     <MenuScreen title={texts.settings} onBack={onBack} picture>
-      <Tabs
+      <MenuTabs
+        tabs={SETTINGS_TABS}
+        names={tabNames}
         value={tab}
-        onValueChange={(next) => {
-          if (!isOneOf(SETTINGS_TABS, next) || next === tab) return;
-          play("uiChoice");
-          onTab(next);
-        }}
-        className="gap-[0.8cqw]"
+        onChange={onTab}
+        gamepad={device === "gamepad"}
       >
-        <TabsList className="grid w-full grid-cols-5 gap-[0.6cqw] bg-transparent p-0 group-data-horizontal/tabs:h-auto">
-          {SETTINGS_TABS.map((name) => (
-            <TabsTrigger key={name} value={name} className={TAB}>
-              {tabNames[name]}
-            </TabsTrigger>
-          ))}
-        </TabsList>
         <TabsContent value="game" className={TAB_CONTENT}>
           <div className="grid grid-cols-2 gap-[1.5cqw]">
             <LanguageSwitch language={language} onChange={onLanguage} />
@@ -249,7 +234,7 @@ export function SettingsScreen({
             </p>
           )}
         </TabsContent>
-      </Tabs>
+      </MenuTabs>
     </MenuScreen>
   );
 }

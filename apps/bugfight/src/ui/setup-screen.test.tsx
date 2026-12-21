@@ -13,6 +13,7 @@ import {
 import { MAGAZINE_SPECS, SPECIAL } from "../content/weapons.ts";
 import type { Device } from "../game/controls.ts";
 import { SetupScreen } from "./setup-screen.tsx";
+import type { SetupTab } from "./setup-tabs.ts";
 import { TEXTS, TextsContext, type Texts } from "./texts.ts";
 
 /** The setup screen in a language, with a round that the screen can change. Other handlers do nothing. */
@@ -28,8 +29,11 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device 
     const [shown, setShown] = useState(0);
     const [power, setPower] = useState(1);
     const [upgrades, setUpgrades] = useState(NO_FREE_UPGRADES);
+    const [tab, setTab] = useState<SetupTab>("location");
     return (
       <SetupScreen
+        tab={tab}
+        onTab={setTab}
         scene="night"
         special="silk"
         firePower={power}
@@ -69,7 +73,10 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device 
       <Setup />
     </TextsContext>,
   );
-  return { rounds, powers, upgraded, opened, starts: () => started, user: userEvent.setup() };
+  const user = userEvent.setup();
+  /** Opens a tab of the setup, as the player does. */
+  const openTab = (name: string) => user.click(screen.getByRole("tab", { name }));
+  return { rounds, powers, upgraded, opened, starts: () => started, user, openTab };
 }
 
 /** The names of the items of each choice on the setup screen, in English. */
@@ -160,8 +167,10 @@ const enemyGrid = (wave = 1) =>
   screen.getByRole("toolbar", { name: `Enemies of wave ${String(wave)} (1/3)` });
 
 it("shows an icon in each item of each choice, and the name stays the name of the item", async () => {
-  const { user } = renderSetup(TEXTS.en);
+  const { user, openTab } = renderSetup(TEXTS.en);
   for (const [label, names] of Object.entries(CHOICES)) {
+    // The locations are in their own tab, the settings of the round with the enemies.
+    await openTab(label === "Location" ? "Location" : "Enemies");
     const radios = within(screen.getByRole("radiogroup", { name: label })).getAllByRole("radio");
     expect(radios.map((radio) => radio.textContent)).toEqual(names);
     for (const [index, radio] of radios.entries()) {
@@ -187,10 +196,12 @@ it("shows an icon in each item of each choice, and the name stays the name of th
 });
 
 it("keeps the German names as the names of the items", async () => {
-  const { user } = renderSetup(TEXTS.de);
+  const { user, openTab } = renderSetup(TEXTS.de);
   expect(screen.getByRole("radio", { name: "Nacht" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Ameisenbau" })).not.toBeChecked();
+  await openTab("Ausrüstung");
   expect(screen.getByRole("button", { name: "Spezial: Seidenbombe" })).toBeVisible();
+  await openTab("Gegner");
   expect(screen.getByRole("button", { name: "Ameisen" })).toHaveAttribute("aria-pressed", "true");
   await user.click(screen.getByRole("radio", { name: "Käfer" }));
   expect(screen.getByRole("button", { name: "Bombardierkäfer" })).toHaveAttribute(
@@ -203,7 +214,8 @@ it("keeps the German names as the names of the items", async () => {
 });
 
 it("switches between the waves and the bosses: a click on a boss chooses it, and the waves stay", async () => {
-  const { rounds, user } = renderSetup(TEXTS.en);
+  const { openTab, rounds, user } = renderSetup(TEXTS.en);
+  await openTab("Enemies");
   const fight = screen.getByRole("radiogroup", { name: "Fight" });
   await user.click(within(fight).getByRole("radio", { name: "Bosses" }));
   expect(rounds.at(-1)).toMatchObject({ fight: "boss", waves: DEFAULT_ROUND.waves });
@@ -223,7 +235,8 @@ it("switches between the waves and the bosses: a click on a boss chooses it, and
 });
 
 it("builds a round: up to 3 enemies in a wave, and up to 5 waves", async () => {
-  const { rounds, user } = renderSetup(TEXTS.en);
+  const { openTab, rounds, user } = renderSetup(TEXTS.en);
+  await openTab("Enemies");
   // Wave 1 has the ants. Two more enemies make it full: the others are off, its own enemies stay on.
   await user.click(family("Flyers"));
   await user.click(within(enemyGrid()).getByRole("button", { name: "Mosquitoes" }));
@@ -270,7 +283,8 @@ it("builds a round: up to 3 enemies in a wave, and up to 5 waves", async () => {
 });
 
 it("makes a wave random with the dice, and a full wave still takes the dice", async () => {
-  const { rounds, user } = renderSetup(TEXTS.en);
+  const { openTab, rounds, user } = renderSetup(TEXTS.en);
+  await openTab("Enemies");
   await user.click(screen.getByRole("button", { name: "Random" }));
   expect(rounds.at(-1)!.waves[0]).toEqual(["random"]);
   expect(screen.getByRole("radio", { name: "Wave 1: Random" })).toBeChecked();
@@ -286,7 +300,8 @@ it("makes a wave random with the dice, and a full wave still takes the dice", as
 });
 
 it("shows the name of the enemy under the mouse or under the keyboard at the end of the row of the waves", async () => {
-  const { user } = renderSetup(TEXTS.en);
+  const { openTab, user } = renderSetup(TEXTS.en);
+  await openTab("Enemies");
   const shown = () =>
     screen.getByText(/.*/, { selector: "span[aria-hidden='true'].truncate" }).textContent;
   expect(shown()).toBe("");
@@ -309,7 +324,8 @@ it("shows the name of the enemy under the mouse or under the keyboard at the end
 });
 
 it("shows what a step of a setting does on a board, and no name next to the label", async () => {
-  const { user } = renderSetup(TEXTS.en);
+  const { openTab, user } = renderSetup(TEXTS.en);
+  await openTab("Enemies");
   const often = screen.getByRole("radio", { name: "Lots" });
   // No tooltip of the browser: the text is the description of the item, and the board shows it.
   expect(often).not.toHaveAttribute("title");
@@ -327,22 +343,25 @@ it("shows what a step of a setting does on a board, and no name next to the labe
   expect(board(TEXTS.en.stepTexts.toughness.high)).toBeNull();
   await user.keyboard("{ArrowLeft}");
   expect(board(TEXTS.en.stepTexts.toughness.normal)).toBeInTheDocument();
-  // The row of the settings has no names next to its labels. Only the location (a row of icons) shows the name of its
-  // choice next to its heading (`renderSetup` gives the scene "night"), and the basics show their values.
+  // The row of the settings has no names next to its labels. The basics show their values.
   const shown = (selector: string) =>
     screen.queryAllByText(/.+/, { selector }).map((name) => name.textContent);
-  expect(shown("h3 + span[aria-hidden='true']")).toEqual(["Night"]);
+  expect(shown("p + span[aria-hidden='true']")).toEqual([]);
+  await openTab("Gear");
   expect(shown("p + span[aria-hidden='true']")).toEqual([
     "Level 1",
     TEXTS.en.magazineShots(MAGAZINE_SPECS.seeds.rounds),
     TEXTS.en.chargesCount(SPECIAL.charges),
   ]);
-  // The other choices keep no tooltip.
+  // The locations keep no tooltip: each one shows its name.
+  await openTab("Location");
   expect(screen.getByRole("radio", { name: "Pond" })).not.toHaveAttribute("title");
+  expect(screen.getByRole("radio", { name: "Pond" })).toHaveTextContent("Pond");
 });
 
 it("chooses the fire power at the start: from 1 up to 7, with minus and plus", async () => {
-  const { powers, user } = renderSetup(TEXTS.en);
+  const { openTab, powers, user } = renderSetup(TEXTS.en);
+  await openTab("Gear");
   const firePower = screen.getByRole("group", { name: "Firepower" });
   expect(within(firePower).getByRole("img", { name: "Firepower: level 1 of 7" })).toBeVisible();
   expect(within(firePower).getByRole("button", { name: "Less firepower" })).toBeDisabled();
@@ -356,7 +375,8 @@ it("chooses the fire power at the start: from 1 up to 7, with minus and plus", a
 });
 
 it("chooses the steps of the magazine and of the charges that the workshops sell", async () => {
-  const { upgraded, user } = renderSetup(TEXTS.en);
+  const { openTab, upgraded, user } = renderSetup(TEXTS.en);
+  await openTab("Gear");
   const magazine = screen.getByRole("group", { name: "Magazine" });
   const base = MAGAZINE_SPECS.seeds.rounds;
   expect(
@@ -381,23 +401,33 @@ it("chooses the steps of the magazine and of the charges that the workshops sell
   expect(upgraded.at(-1)).toEqual({ magazine: 4, charges: 2 });
 });
 
-it("orders the setup in three parts with headings: the location, the gear and the enemies", () => {
-  renderSetup(TEXTS.en);
+it("orders the setup in three tabs: the location, the gear and the enemies, with the fight under them", async () => {
+  const { openTab } = renderSetup(TEXTS.en);
+  expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+    "Location",
+    "Gear",
+    "Enemies",
+  ]);
+  expect(screen.getByRole("tab", { name: "Location" })).toHaveAttribute("aria-selected", "true");
+  await openTab("Gear");
   expect(
-    screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent),
-  ).toEqual(["Location", "Gear", "Enemies"]);
-  expect(
-    within(screen.getByRole("region", { name: "Gear" })).getByRole("group", { name: "Firepower" }),
+    within(screen.getByRole("tabpanel", { name: "Gear" })).getByRole("group", {
+      name: "Firepower",
+    }),
   ).toBeVisible();
+  await openTab("Enemies");
   expect(
-    within(screen.getByRole("region", { name: "Enemies" })).getByRole("radiogroup", {
+    within(screen.getByRole("tabpanel", { name: "Enemies" })).getByRole("radiogroup", {
       name: "Toughness",
     }),
   ).toBeVisible();
+  // The button that starts the fight is under the tabs, in each one.
+  expect(screen.getByRole("button", { name: "Fight!" })).toBeVisible();
 });
 
 it("takes out the last enemy too: then the fight cannot start, and a line tells why", async () => {
-  const { starts, user } = renderSetup(TEXTS.en);
+  const { openTab, starts, user } = renderSetup(TEXTS.en);
+  await openTab("Enemies");
   const fight = screen.getByRole("button", { name: "Fight!" });
   expect(fight).toBeEnabled();
   await user.click(within(enemyGrid()).getByRole("button", { name: "Ants" }));
@@ -424,7 +454,8 @@ it("names the buttons of the gamepad in the line of the controls when the player
 });
 
 it("shows the gear of the free play as three buttons that open their screens, and no choice of the primary weapon", async () => {
-  const { user, opened } = renderSetup(TEXTS.en);
+  const { openTab, user, opened } = renderSetup(TEXTS.en);
+  await openTab("Gear");
   expect(screen.queryByRole("radiogroup", { name: "Weapon" })).not.toBeInTheDocument();
   expect(screen.queryByRole("radio", { name: "Burning Glass" })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Special: Silk Bomb" }));
