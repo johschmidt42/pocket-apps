@@ -30,6 +30,7 @@ const CHOICE_OF = {
   woodant: "woodants",
   kamikaze: "kamikazes",
   hoverfly: "hoverflies",
+  mealybug: "mealybugs",
 } as const satisfies Record<BlockKind, EnemyChoice>;
 
 /** The blocks of a wave with their members, once for each wave: a test asks for them in each tick. */

@@ -956,7 +956,24 @@ export type SimEvent =
   | { type: "great-gust" }
   /** No candle burns: the dark comes nearer, and then it bites. */
   | { type: "dark-comes" }
-  | { type: "dark-bites"; x: number; y: number };
+  | { type: "dark-bites"; x: number; y: number }
+  /**
+   * A hit takes wax off a mealybug: flakes fly. `left`: the part of the wax that it has left, from 0 (bare) to 1.
+   * `burnt`: true when a fire burnt all of it at once.
+   */
+  | { type: "mealybug-wax"; x: number; y: number; left: number; burnt: boolean }
+  /** A mealybug lifts its back end (the warning), then flicks a drop of honeydew. */
+  | { type: "mealybug-warn"; x: number; y: number }
+  | { type: "mealybug-flick"; x: number; y: number }
+  /** The ant of a mealybug died: the bug falls to the floor. Then it lands there. */
+  | { type: "mealybug-fall"; x: number; y: number }
+  | { type: "mealybug-land"; x: number; y: number }
+  /** An owl butterfly flutters (the warning), opens its wings, and shoots a fan. */
+  | { type: "owl-flutter"; x: number; y: number }
+  | { type: "owl-open"; x: number; y: number }
+  | { type: "owl-fan"; x: number; y: number }
+  /** A hit on an owl butterfly: on its closed wings (bark dust), or on its open ones (bright scales fly). */
+  | { type: "owl-hit"; x: number; y: number; open: boolean };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

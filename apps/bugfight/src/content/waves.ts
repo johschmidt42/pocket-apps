@@ -28,6 +28,7 @@ import type { DamselflyGroup, MayflyGroup } from "./dancers.ts";
 import type { CellarSpiderGroup, MillipedeGroup } from "./longlegs.ts";
 import type { StriderGroup, WhirligigGroup } from "./swimmers.ts";
 import type { MealmothGroup, SilverfishGroup } from "./lightfolk.ts";
+import type { OwlButterflyGroup } from "./owlbutterflies.ts";
 import type { SceneName } from "./scenes.ts";
 import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
@@ -281,6 +282,10 @@ export type Wave = {
   mousetraps?: MousetrapGroup;
   /** The candles on their wheel: only in their hazard level of chapter 5 (see `content/candles.ts`). */
   candles?: CandleGroup;
+  /** The block of mealybugs, each one with the ant that carries it (see `content/mealybugs.ts`). */
+  mealybugs?: AntGroup;
+  /** The owl butterflies on their loops (see `content/owlbutterflies.ts`). */
+  owlbutterflies?: OwlButterflyGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -397,6 +402,9 @@ export const GROUP_OF = {
   eggraft: "eggRafts",
   wriggler: "wrigglers",
   hatchling: "hatchlings",
+  mealybug: "mealybugs",
+  herder: "mealybugs",
+  owlbutterfly: "owlbutterflies",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -708,6 +716,8 @@ export const ENEMY_CHOICES = [
   "millipedes",
   "mealmoths",
   "silverfish",
+  "mealybugs",
+  "owlbutterflies",
   "all",
 ] as const;
 
@@ -760,6 +770,8 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   millipedes: ["millipede"],
   mealmoths: ["mealmoth"],
   silverfish: ["silverfish"],
+  mealybugs: ["mealybug", "herder"],
+  owlbutterflies: ["owlbutterfly"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -903,6 +915,24 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   mealmoths: { mealmoths: { count: 30, top: 230 } },
   // 10 silverfish in 3 shoals, on the joints of the floor.
   silverfish: { silverfish: { count: 10 } },
+  // 8 mealybugs in 2 rows of 4, each one with the ant that carries it. The wax takes the first hits.
+  mealybugs: {
+    mealybugs: {
+      ...FIRST_ANTS,
+      columns: 4,
+      rows: 2,
+      spacingX: 210,
+      spacingY: 130,
+      // A little high: its wide room (the bug and its ant) makes the wheels large.
+      top: 340,
+      swayDistance: 150,
+      swaySeconds: 8,
+      entrySeconds: 2.6,
+      entryGapSeconds: 0.3,
+    },
+  },
+  // 4 owl butterflies on wide loops. Closed, they take half the damage; open, they shoot, and they take double.
+  owlbutterflies: { owlbutterflies: { count: 4, top: 250 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its

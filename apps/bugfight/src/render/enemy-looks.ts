@@ -49,6 +49,11 @@ import { cattail } from "../models/cattail.ts";
 import { cleg } from "../models/cleg.ts";
 import { cricket, CRICKET_COLORS } from "../models/cricket.ts";
 import { hawkmoth, HAWKMOTH_COLORS } from "../models/hawkmoth.ts";
+import { mealybug, MEALYBUG_COLORS } from "../models/mealybug.ts";
+import { herder } from "../models/herder.ts";
+import { owlbutterfly, OWL_COLORS } from "../models/owlbutterfly.ts";
+import { fallOf, waxLeft } from "../sim/mealybugs.ts";
+import { openness } from "../sim/owlbutterflies.ts";
 import { cricketHop } from "../sim/crickets.ts";
 import { midge } from "../models/midge.ts";
 import { waternut } from "../models/waternut.ts";
@@ -3437,6 +3442,87 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
         new Color(HAWKMOTH_COLORS.yellow),
         new Color(HAWKMOTH_COLORS.skull),
       ],
+      size: 6,
+      fall: 120,
+    },
+  },
+  // The swarms of the greenhouse (chapter 6).
+  mealybug: {
+    figure: mealybug,
+    motion: byState({
+      waiting: "hang",
+      entering: "hang",
+      formation: "hang",
+      flicking: "flick",
+      falling: "fall",
+      fallen: "fall",
+    }),
+    attackMotions: ["flick"],
+    // Its wax gets less with each hit, and it falls when its ant dies.
+    input: (bug) => ({ wear: 1 - waxLeft(bug), fall: fallOf(bug) }),
+    seenFromAbove: null,
+    // Its carrier is its ant: an enemy of its own.
+    carrier: null,
+    lantern: null,
+    // It fades while it falls to the floor, far under the camera.
+    opacity: (bug) => 1 - fallOf(bug) ** 2,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [
+        new Color(MEALYBUG_COLORS.wax),
+        new Color(MEALYBUG_COLORS.body),
+        new Color(MEALYBUG_COLORS.waxShade),
+      ],
+      size: 7,
+      fall: 260,
+    },
+  },
+  herder: {
+    figure: herder,
+    motion: byState({
+      waiting: "carry",
+      carrying: "carry",
+      rage: "rage",
+      diving: "plunge",
+      returning: "enter",
+      free: "hover",
+      spitting: "spit",
+    }),
+    attackMotions: ["spit", "rage", "plunge"],
+    input: null,
+    seenFromAbove: null,
+    carrier: null,
+    lantern: null,
+    // It holds its bug from above: its legs lie over the wool.
+    depth: (ant) => (ant.state === "carrying" ? 25 : 0),
+    splinters: {
+      ...SPLINTERS,
+      count: 10,
+      colors: [new Color("#3a3236"), new Color("#2a2428"), new Color("#5c4e48")],
+    },
+  },
+  owlbutterfly: {
+    figure: owlbutterfly,
+    motion: byState({
+      waiting: "glide",
+      entering: "glide",
+      gliding: "glide",
+      fluttering: "flutter",
+      open: "spread",
+      closing: "glide",
+    }),
+    attackMotions: ["flutter", "spread"],
+    input: (owl) => ({ open: openness(owl) }),
+    // From above: it turns its head along its loop, and to Seven at once when it opens.
+    seenFromAbove: (owl) => ({ front: owl, atOnce: owl.state === "open" }),
+    carrier: null,
+    lantern: null,
+    deathSeconds: 0.9,
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color(OWL_COLORS.bark), new Color(OWL_COLORS.root), new Color(OWL_COLORS.band)],
       size: 6,
       fall: 120,
     },

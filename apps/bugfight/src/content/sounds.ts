@@ -438,6 +438,20 @@ export const SOUND_NAMES = [
   "silverGlint",
   "silverRush",
   "silverFlee",
+  // The swarms of the greenhouse (chapter 6). They use takes of other sounds for now: the wished takes are in
+  // `sound-library/ch6-swarms.tsv`.
+  "mealyWax",
+  "waxBurn",
+  "mealyWarn",
+  "mealyFlick",
+  "mealyFall",
+  "mealyLand",
+  "deathMealybug",
+  "owlFlutter",
+  "owlOpen",
+  "owlFan",
+  "owlHitOpen",
+  "deathOwl",
   "silverScales",
   "deathSilverfish",
   "lampFlare",
@@ -2131,6 +2145,24 @@ const CATALOG = {
   // The thunder after a lightning. It comes a moment after the flash: the light is faster than the sound.
   thunder: later(randomAndTakes("thunder", [0.55, 0.56, 0.54], 3), THUNDER_DELAY), // -29
   beetleRecoil: oneTake("beetleRecoil-2", 0.28, 0.7), // -36
+  // The swarms of the greenhouse: takes of other sounds, some of them slower (lower) or faster (higher).
+  // A flake of wax flies off a mealybug: a muffled puff of fluff.
+  mealyWax: { a: slower(recording("fluffHit-3", 0.14, 0.12), 0.8) },
+  // The chili coating burns the wax off at once.
+  waxBurn: oneTake("muffinBurnt-1", 0.42, 0.4),
+  // A mealybug gathers a drop of honeydew (the warning) and flicks it.
+  mealyWarn: { a: slower(recording("honeyDrop-1", 0.3, 0.3), 0.75) },
+  mealyFlick: { a: slower(recording("honeyDrop-1", 0.48, 0.2), 1.3) },
+  // Its ant died: the mealybug falls and lands on the floor.
+  mealyFall: oneTake("mayflyFall-1", 0.26, 0.4),
+  mealyLand: { a: slower(recording("roachPlop-1", 0.5, 0.4), 0.85) },
+  deathMealybug: { a: slower(recording("hitSquish-2", 0.5, 0.1), 0.8) },
+  // The owl butterfly flutters (the warning), opens its wings, shoots a fan, and a hit on the open wings.
+  owlFlutter: { a: slower(recording("cuckooFan-1", 0.3, 0.3), 0.8) },
+  owlOpen: { a: slower(recording("cuckooOpen-1", 0.38, 0.5), 0.75) },
+  owlFan: { a: slower(recording("mothLine-1", 0.28, 0.2), 0.85) },
+  owlHitOpen: { a: slower(recording("hitSquish-2", 0.5, 0.09), 1.15) },
+  deathOwl: { a: slower(recording("deathMoth-1", 0.24, 0.1), 0.8) },
 } satisfies Record<SoundName, Candidates>;
 
 /**

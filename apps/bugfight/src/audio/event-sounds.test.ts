@@ -144,4 +144,13 @@ describe("the sound of an event", () => {
     expect(soundFor({ ...launch, kind: "cork" })).toBe("corkShot");
     expect(soundFor({ ...launch, kind: "rocket" })).not.toBe("corkShot");
   });
+
+  it("lets the chili burn the wax of a mealybug with its own sound, and a hit on the closed wings of an owl butterfly sound dry", () => {
+    const at = { x: 0, y: 0 };
+    expect(soundFor({ type: "mealybug-wax", ...at, left: 0.5, burnt: false })).toBe("mealyWax");
+    expect(soundFor({ type: "mealybug-wax", ...at, left: 0, burnt: true })).toBe("waxBurn");
+    expect(soundFor({ type: "owl-hit", ...at, open: true })).toBe("owlHitOpen");
+    expect(soundFor({ type: "owl-hit", ...at, open: false })).toBe("hitPaper");
+    expect(soundFor({ type: "enemy-died", id: 1, kind: "owlbutterfly", ...at })).toBe("deathOwl");
+  });
 });

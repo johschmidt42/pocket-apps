@@ -125,6 +125,7 @@ const ENEMIES = {
     "Damselflies",
     "Mayflies",
     "Meal Moths",
+    "Owl Butterflies",
   ],
   Beetles: [
     "Rhino Beetles",
@@ -153,6 +154,7 @@ const ENEMIES = {
     "Cockroaches",
     "Millipedes",
     "Silverfish",
+    "Mealybugs",
   ],
 };
 
