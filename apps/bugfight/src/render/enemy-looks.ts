@@ -105,6 +105,10 @@ import { giantMosquito } from "../models/giantmosquito.ts";
 import { hatchling } from "../models/hatchling.ts";
 import { wriggler } from "../models/wriggler.ts";
 import { isOnlyImage } from "../sim/giantmosquito.ts";
+import { mantis } from "../models/mantis.ts";
+import { mantisNymph } from "../models/mantisnymph.ts";
+import { ootheca } from "../models/ootheca.ts";
+import { ripeOf } from "../sim/mantis-brood.ts";
 import { DOUBLE_FADE_SECONDS, ripeness } from "../sim/mosquito-brood.ts";
 import { isUnderCap } from "../sim/waspqueen.ts";
 import { PAPER_COLORS } from "./waspqueen-effects.ts";
@@ -237,6 +241,7 @@ export type KindInput = Pick<
   | "sick"
   | "stolen"
   | "iron"
+  | "mantis"
   | "shades"
   | "tilt"
 >;
@@ -354,6 +359,9 @@ function bossInput(boss: Boss): { hurt: number; blocked: number; mad: number } {
     mad: isDesperate(boss) ? 1 : 0,
   };
 }
+
+/** In a leap, the praying mantis looks larger by this part at her highest place. */
+const MANTIS_HIGH = 0.3;
 
 /** In a leap, the Iron Woodlouse looks larger by this part at its highest place: it is near the camera. */
 const IRON_HIGH = 0.35;
@@ -2266,6 +2274,88 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     splinters: {
       ...SPLINTERS,
       colors: [new Color("#7f86b8"), new Color("#ffffff"), new Color("#ffd0d6")],
+    },
+  },
+  mantis: {
+    figure: mantis,
+    motion: byState({
+      waiting: "stem",
+      entering: "stem",
+      noticing: "notice",
+      rising: "unfold",
+      roaring: "roar",
+      raging: "rage",
+      lurking: "pray",
+      walking: "walk",
+      aligning: "walk",
+      cocking: "cock",
+      striking: "strike",
+      recovering: "recover",
+      leaping: "leap",
+      rearing: "rear",
+      rattling: "rattle",
+      closing: "close",
+      laying: "lay",
+      grooming: "groom",
+    }),
+    // No hit hides a motion of the boss: she flinches through her input (`hurt`).
+    attackMotions: mantis.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      // She loses the tip of an antenna in phase 4, and the tip of a wing cover in phase 5.
+      wear: boss.phase === 5 ? 2 : boss.phase === 4 ? 1 : 0,
+      mantis: { head: boss.head, reach: boss.reach, air: boss.air },
+      ...bossInput(boss),
+    }),
+    // In a leap she is near the camera.
+    size: (boss) => 1 + MANTIS_HIGH * boss.air,
+    depth: () => 20,
+    // Her head is at -y of her figure.
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 26,
+      size: 9,
+      seconds: 1.1,
+      colors: [new Color("#6f9036"), new Color("#465f22"), new Color("#a9bd62")],
+    },
+  },
+  ootheca: {
+    figure: ootheca,
+    motion: byState({ waiting: "grow", growing: "grow", ripening: "rest" }),
+    attackMotions: ["grow"],
+    input: (egg) => ({ ripe: ripeOf(egg) }),
+    depth: () => -30,
+    seenFromAbove: (egg) => ({
+      front: { x: egg.x, y: egg.y, aimX: egg.aimX, aimY: egg.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [new Color("#cdb88c"), new Color("#9c8458"), new Color("#ece0bf")],
+    },
+  },
+  mantisnymph: {
+    figure: mantisNymph,
+    motion: (nymph) => (nymph.delayTicks > 0 ? "hatch" : "hop"),
+    attackMotions: ["hop", "hatch"],
+    input: null,
+    seenFromAbove: (nymph) => ({ front: nymph, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 8,
+      size: 4,
+      colors: [new Color("#a9c46a"), new Color("#6f8c3c"), new Color("#2b2a22")],
     },
   },
   // One hexagon of her paper walls: the less life it has, the more torn it is.

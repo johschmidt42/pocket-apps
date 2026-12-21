@@ -614,6 +614,20 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "owl-open": "owlOpen",
   "owl-fan": "owlFan",
   "owl-hit": "owlHitOpen",
+  "mantis-notice": "mantisNotice",
+  "mantis-unfold": "mantisUnfold",
+  "mantis-walk": "mantisWalk",
+  "mantis-leap": "mantisLeap",
+  "mantis-land": "mantisLand",
+  "mantis-cock": "mantisCock",
+  "mantis-lock": "mantisLock",
+  "mantis-strike": "mantisStrike",
+  "mantis-miss": "mantisMiss",
+  "mantis-display": "mantisDisplay",
+  "mantis-rattle": "mantisRattle",
+  "mantis-groom": "mantisGroom",
+  "mantis-lay": "mantisLay",
+  "mantis-hatch": "mantisHatch",
 };
 
 /** The sound of each drop when Seven catches it. */
@@ -687,6 +701,9 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   cockroach: "shell",
   ironwoodlouse: "shell",
   ironpart: "shell",
+  mantis: "shell",
+  ootheca: "sac",
+  mantisnymph: "shell",
   housefly: "wasp",
   fruitfly: "mosquito",
   greenbottle: "sac",
@@ -866,6 +883,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   dragonfly: "dragonflyDeath",
   ironwoodlouse: "ironDeath",
   walkingleaf: "leafDeath",
+  mantis: "mantisDeath",
 };
 
 /** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
@@ -887,6 +905,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   ironwoodlouse: "ironRoar",
   roachking: "roachKingRoar",
   walkingleaf: "leafRoar",
+  mantis: "mantisRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -908,6 +927,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   ironwoodlouse: "ironRage",
   roachking: "roachKingRage",
   walkingleaf: "leafRage",
+  mantis: "mantisRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
@@ -1066,6 +1086,7 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   leafDeath: ["bossHit", "enemyDied"],
   roachKingDeath: ["bossHit", "enemyDied"],
   ironDeath: ["bossHit", "enemyDied"],
+  mantisDeath: ["bossHit", "enemyDied"],
   harvestmanDeath: ["bossHit", "enemyDied"],
   flylordDeath: ["bossHit", "enemyDied"],
   waspQueenDeath: ["bossHit", "enemyDied"],

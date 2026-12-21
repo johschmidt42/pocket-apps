@@ -109,6 +109,10 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   // The Iron Woodlouse walks and rolls.
   "ironwoodlouse",
   "ironpart",
+  // The praying mantis walks and climbs, and her egg cases and her nymphs have no wings.
+  "mantis",
+  "ootheca",
+  "mantisnymph",
   // Their king flies only in phase 3, and his wings rattle.
   "roachking",
   "roachkinghead",
@@ -383,11 +387,11 @@ const LASTING = [
   "musicBossDeathwatch",
   "musicBossRoach",
   "musicBossWoodlouse",
+  "musicBossMantis",
   "musicBossMosquito",
   "musicBossDragonfly",
   "musicBossLeaf",
   "musicBossAtlas",
-  "musicBossMantis",
   "musicRain",
   "ambGarden",
   "ambPond",

@@ -63,6 +63,8 @@ export const BOSS_MUSIC = {
   ironwoodlouse: "musicBossWoodlouse",
   // For now the old piece of the giant centipede (CAMPAIGN.md, chapter 6).
   walkingleaf: "musicBossLeaf",
+  // For now: an old take that no fight plays any more. The main session can set her own piece (a duel).
+  mantis: "musicBossMantis",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /**

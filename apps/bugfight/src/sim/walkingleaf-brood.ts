@@ -258,7 +258,7 @@ function turnTo(nymph: LeafNymph, want: { aimX: number; aimY: number }): void {
 }
 
 /** The nymphs for one tick (`startAttacks` of the kind "leafnymph"): a nymph out of the field is gone. */
-export function nymphsLeave(state: GameState): void {
+export function leafNymphsLeave(state: GameState): void {
   state.enemies = state.enemies.filter(
     (enemy) =>
       enemy.kind !== "leafnymph" || enemy.state !== "running" || !isOut(enemy, LEAF_NYMPH.radius),

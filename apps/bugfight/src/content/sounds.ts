@@ -442,6 +442,23 @@ export const SOUND_NAMES = [
   "ironHeat",
   "ironWheel",
   "ironCool",
+  "mantisRoar",
+  "mantisRage",
+  "mantisDeath",
+  "mantisNotice",
+  "mantisUnfold",
+  "mantisWalk",
+  "mantisLeap",
+  "mantisLand",
+  "mantisCock",
+  "mantisLock",
+  "mantisStrike",
+  "mantisMiss",
+  "mantisDisplay",
+  "mantisRattle",
+  "mantisGroom",
+  "mantisLay",
+  "mantisHatch",
   "corkShot",
   "corkBounce",
   "corkFoam",
@@ -846,11 +863,11 @@ export const SOUND_NAMES = [
   "musicBossDeathwatch",
   "musicBossRoach",
   "musicBossWoodlouse",
+  "musicBossMantis",
   "musicBossMosquito",
   "musicBossDragonfly",
   "musicBossLeaf",
   "musicBossAtlas",
-  "musicBossMantis",
   "musicRain",
   // The places
   "ambGarden",
@@ -1618,6 +1635,7 @@ const CATALOG = {
   musicBossDeathwatch: music("loop-musicBossDeathwatch-2", 48.082, 0.36), // -32 integrated
   musicBossRoach: music("loop-musicBossRoach-1", 48.082, 0.18), // -32 integrated
   musicBossWoodlouse: music("loop-musicBossWoodlouse-1", 48.082, 0.25), // -32 integrated
+  // For now: the first take of the centipede piece, which no fight plays any more (the user, 2026-12-21: few credits).
   musicBossMosquito: music("loop-musicBossMosquito-1", 48.082, 0.175), // -32 integrated
   musicBossDragonfly: music("loop-musicBossDragonfly-2", 48.082, 0.2), // -32 integrated
   // The shower of rain: calm music, quiet under the rain (the user's wish).
@@ -1911,6 +1929,24 @@ const CATALOG = {
   ironHeat: takes("ironHeat", [0.42, 0.43], 0.5), // -31
   ironWheel: takes("ironWheel", [0.55, 0.58], 0.3), // -29
   ironCool: takes("ironCool", [0.38, 0.38], 0.5), // -32
+  // The praying mantis (chapter 6): takes of other sounds for now. Her own wishes are in `sound-library/ch6-mantis.tsv`.
+  mantisRoar: oneTake("dragonflyRoar-1", 1.05, 2.1),
+  mantisRage: oneTake("dragonflyRage-1", 0.93, 1.6),
+  mantisDeath: oneTake("dragonflyDeath-1", 0.8, 2.2),
+  mantisNotice: oneTake("scorpionFound-1", 0.48, 0.15),
+  mantisUnfold: oneTake("dragonflyUnfold-1", 0.46, 1),
+  mantisWalk: oneTake("spiderClimb-2", 0.19, 1.1),
+  mantisLeap: oneTake("beetleLeap-1", 0.52, 0.12),
+  mantisLand: oneTake("leapLand-1", 0.6, 0.4),
+  mantisCock: oneTake("scorpionRaise-1", 0.37, 0.15),
+  mantisLock: oneTake("laneWarn-1", 0.33, 0.3),
+  mantisStrike: oneTake("scorpionStrike-1", 1.24, 0.12),
+  mantisMiss: oneTake("earwigSnap-2", 0.35, 0.3),
+  mantisDisplay: oneTake("cuckooFan-1", 0.3, 0.3),
+  mantisRattle: oneTake("centipedeRattle-1", 0.51, 0.3),
+  mantisGroom: oneTake("houseflyRub-1", 0.12, 0.5),
+  mantisLay: oneTake("corkFoam-1", 0.32, 0.2),
+  mantisHatch: oneTake("eggsacBurst-1", 0.59, 0.9),
   corkShot: takes("corkShot", [0.44, 1.01], 0.2), // -31
   corkBounce: takes("corkBounce", [0.24, 0.27, 0.4], 0.05), // -37
   corkFoam: takes("corkFoam", [0.32, 0.32], 0.2), // -35

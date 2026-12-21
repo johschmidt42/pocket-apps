@@ -689,6 +689,18 @@ import {
   moveIronWoodlouse,
 } from "./ironwoodlouse.ts";
 import {
+  addMantis,
+  hurtMantis,
+  isMantisHarmless,
+  isMantisUntouchable,
+  mantisDamage,
+  mantisDied,
+  mantisSparks,
+  moveMantis,
+} from "./mantis.ts";
+import { mantisBodies, mantisLine, mantisTargets } from "./mantis-lanes.ts";
+import { addNoMantisBrood, moveNymph, moveOotheca, nymphsLeave } from "./mantis-brood.ts";
+import {
   addStagBranches,
   branchEnds,
   branchesLeave,
@@ -767,7 +779,7 @@ import {
   moveFallenLeaf,
   moveLeafNymph,
   nymphRadius,
-  nymphsLeave,
+  leafNymphsLeave,
 } from "./walkingleaf-brood.ts";
 
 /**
@@ -1892,6 +1904,52 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botIgnores: isIronUntouchable,
     botWeapon: () => "own",
   },
+  // The boss of chapter 6 (see `mantis.ts`). Nothing hurts her in her entrance and her cries. While she prays on her stem,
+  // her folded forelegs cover her: the stones make sparks. Her arms hurt Seven while they strike.
+  mantis: {
+    ...PLAIN,
+    add: addMantis,
+    move: moveMantis,
+    damage: (boss, _by, damage) => mantisDamage(boss, damage),
+    sparks: mantisSparks,
+    gasProof: isMantisUntouchable,
+    silkProof: isMantisUntouchable,
+    harmless: isMantisHarmless,
+    moreBodies: mantisBodies,
+    moreTargets: mantisTargets,
+    inLine: mantisLine,
+    onHurt: (state, boss, before, events) => {
+      hurtMantis(state, boss, before, events);
+    },
+    onDeath: mantisDied,
+    lootless: true,
+    botIgnores: isMantisUntouchable,
+    botWeapon: () => "own",
+  },
+  // The egg case of the praying mantis (see `mantis-brood.ts`): a target on her stem. It does not hurt. It drops nothing.
+  ootheca: {
+    ...PLAIN,
+    add: addNoMantisBrood,
+    move: (state, ootheca, _group, events) => {
+      moveOotheca(state, ootheca, events);
+    },
+    harmless: () => true,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // Her nymphs: they hop at Seven. One that touched him, or that left the field, is gone. They drop nothing.
+  mantisnymph: {
+    ...PLAIN,
+    add: addNoMantisBrood,
+    move: (state, nymph) => {
+      moveNymph(state, nymph);
+    },
+    startAttacks: (state, nymphs) => {
+      nymphsLeave(state, nymphs);
+    },
+    lootless: true,
+    botWeapon: () => "own",
+  },
   // The boss of chapter 3 (see `waspqueen.ts`). Nothing hurts her in her entrance and her cries. In her parry, each hit
   // comes back. The cells of her board have their own check in `hits.ts`.
   waspqueen: {
@@ -2827,7 +2885,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
       moveLeafNymph(state, nymph, events);
     },
     startAttacks: (state) => {
-      nymphsLeave(state);
+      leafNymphsLeave(state);
     },
     hidden: (nymph) => nymph.state === "flying",
     harmless: (nymph) => nymph.state !== "running",
