@@ -401,6 +401,15 @@ describe("bugfight", () => {
     expect(within(look).getByRole("radio", { name: "Classic" })).toBeChecked();
   });
 
+  it("sets the aim of the barrels in the settings: straight first, then swivel", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    const aim = screen.getByRole("radiogroup", { name: "Barrels" });
+    expect(within(aim).getByRole("radio", { name: "Straight" })).toBeChecked();
+    await user.click(within(aim).getByRole("radio", { name: "Swivel" }));
+    expect(within(aim).getByRole("radio", { name: "Swivel" })).toBeChecked();
+  });
+
   it("opens the overview of all upgrades from the settings, and goes back", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));

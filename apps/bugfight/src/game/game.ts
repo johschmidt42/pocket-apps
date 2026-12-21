@@ -4,6 +4,7 @@ import { createFramePacer, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, pixelsOf, type GraphicsSettings } from "../content/graphics.ts";
 import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
 import { DEFAULT_SEVEN_LOOK, type SevenLook } from "../content/seven-looks.ts";
+import { DEFAULT_BARREL_AIM, swivelLimitOf, type BarrelAim } from "../content/barrel-aims.ts";
 import type { CampaignFlow, CampaignProgress, SavedSetup } from "../schema.ts";
 import {
   CAMPAIGN_LEVELS,
@@ -429,6 +430,8 @@ export type Game = {
   setFrameLimit: (limit: FrameLimit) => void;
   /** Sets the look of Seven (a setting of the save game), on any screen. */
   setSevenLook: (look: SevenLook) => void;
+  /** The aim of the barrels from the settings: straight, or swivel. It works at once, also in a running game. */
+  setBarrelAim: (aim: BarrelAim) => void;
   /**
    * Sets the settings of the graphics (a setting of the save game), on any screen: the picture changes at once. The
    * test options of the address (`?pixels`, `?bloom=0`, `?fps`) come before the settings.
@@ -950,6 +953,8 @@ export function createGame(
   };
   /** The step of the self-test that the game plays now. */
   let testedStep: Fight | null = null;
+  /** The aim of the barrels from the settings. `stateOfGame()` reads it: thus it comes first. */
+  let barrelAim: BarrelAim = DEFAULT_BARREL_AIM;
   /**
    * The state of a new game.
    * - In the free play, the blocks get the next pattern in each game and in each wave. Thus each wave looks new.
@@ -1022,6 +1027,7 @@ export function createGame(
     created.player.barrelStep = options.steps ?? 1;
     created.player.drumStep = options.steps ?? 1;
     created.player.topStep = options.steps ?? 1;
+    created.player.swivelLimit = swivelLimitOf(barrelAim);
     created.player.gauges.seeds = fullMagazine(magazineOfPlayer("seeds", created.player));
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
     created.player.hasGas = weapons.gas && !created.player.onlyPrimary;
@@ -1931,6 +1937,10 @@ export function createGame(
       if (testedStep !== null) return;
       applyPicture();
       publish();
+    },
+    setBarrelAim(next) {
+      barrelAim = next;
+      state.player.swivelLimit = swivelLimitOf(next);
     },
     setSevenLook(next) {
       if (next === sevenLook) return;

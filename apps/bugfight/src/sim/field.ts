@@ -6,3 +6,6 @@ export const TICKS_PER_SECOND = 120;
 
 /** The length of one tick in seconds. */
 export const TICK_SECONDS = 1 / TICKS_PER_SECOND;
+
+/** The speed of Seven with the keys and with the gamepad at full tilt, in field units per second. */
+export const KEY_SPEED = 900;

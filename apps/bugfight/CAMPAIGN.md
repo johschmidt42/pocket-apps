@@ -948,6 +948,7 @@ The game saves at the end of each won level (also of a hazard level and of the b
 | The attachment (`forks.top`) and the power of each special weapon (`powers`)                             | 69.0, schema 13 |
 | The levels with each bonus, for the map (`bonuses`)                                                      | 71.0, schema 14 |
 | The look of Seven (`sevenLook`, a setting)                                                               | 76.0, schema 15 |
+| The aim of the barrels (`barrelAim`, a setting)                                                          | 90.0, schema 19 |
 
 The best score of a level is not saved (later, maybe). The migrations are in `src/migrations/`.
 

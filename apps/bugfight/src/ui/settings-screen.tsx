@@ -14,6 +14,7 @@ import { useUiSound } from "./ui-sound.ts";
 import type { CampaignFlow, SoundVolume } from "../schema.ts";
 import { CAMPAIGN_FLOWS } from "../content/campaign.ts";
 import { SEVEN_LOOKS, type SevenLook } from "../content/seven-looks.ts";
+import { BARREL_AIMS, type BarrelAim } from "../content/barrel-aims.ts";
 
 /** The save game as the settings show it. */
 export type SaveGame = {
@@ -55,6 +56,8 @@ export function SettingsScreen({
   onResetCampaign,
   sevenLook,
   onSevenLook,
+  barrelAim,
+  onBarrelAim,
 }: {
   language: Language;
   onLanguage: (language: Language) => void;
@@ -81,20 +84,34 @@ export function SettingsScreen({
   /** The look of Seven: his new look after his design sheet, or his classic look. */
   sevenLook: SevenLook;
   onSevenLook: (look: SevenLook) => void;
+  /** The aim of the barrels of the "Kernspucker": straight up, or swivel to the side to which Seven flies. */
+  barrelAim: BarrelAim;
+  onBarrelAim: (aim: BarrelAim) => void;
 }) {
   const play = useUiSound();
   const texts = useTexts();
   return (
     <MenuScreen title={texts.settings} onBack={onBack}>
       <LanguageSwitch language={language} onChange={onLanguage} />
-      <MenuChoice
-        label={texts.campaignFlow}
-        choices={CAMPAIGN_FLOWS}
-        names={texts.campaignFlowNames}
-        columns={2}
-        value={flow}
-        onChange={onFlow}
-      />
+      {/* The flow and the aim of the barrels: two short choices side by side, so that the panel stays low. */}
+      <div className="grid grid-cols-2 gap-[1.2cqw]">
+        <MenuChoice
+          label={texts.campaignFlow}
+          choices={CAMPAIGN_FLOWS}
+          names={texts.campaignFlowNames}
+          columns={2}
+          value={flow}
+          onChange={onFlow}
+        />
+        <MenuChoice
+          label={texts.barrelAim}
+          choices={BARREL_AIMS}
+          names={texts.barrelAimNames}
+          columns={2}
+          value={barrelAim}
+          onChange={onBarrelAim}
+        />
+      </div>
       {/* The look of Seven and the sound: two short choices side by side, so that the panel stays low. */}
       <div className="grid grid-cols-2 gap-[1.2cqw]">
         <MenuChoice

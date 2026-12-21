@@ -1,6 +1,7 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
 import type { GraphicsSettings } from "../content/graphics.ts";
 import type { SevenLook } from "../content/seven-looks.ts";
+import type { BarrelAim } from "../content/barrel-aims.ts";
 import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
@@ -73,6 +74,8 @@ export function Overlay({
   onGraphics,
   sevenLook,
   onSevenLook,
+  barrelAim,
+  onBarrelAim,
   onToggleMute,
 }: {
   game: Game;
@@ -103,6 +106,9 @@ export function Overlay({
   /** The look of Seven, from the save game, and its change. */
   sevenLook: SevenLook;
   onSevenLook: (look: SevenLook) => void;
+  /** The aim of the barrels of the "Kernspucker", from the save game, and its change. */
+  barrelAim: BarrelAim;
+  onBarrelAim: (aim: BarrelAim) => void;
   /** The key M turns the sound off and on again. */
   onToggleMute: () => void;
 }) {
@@ -263,6 +269,8 @@ export function Overlay({
           onResetCampaign={game.resetCampaign}
           sevenLook={sevenLook}
           onSevenLook={onSevenLook}
+          barrelAim={barrelAim}
+          onBarrelAim={onBarrelAim}
         />
       )}
       {info.screen === "graphics" && (

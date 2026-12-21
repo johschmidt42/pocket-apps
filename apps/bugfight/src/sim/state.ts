@@ -866,6 +866,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       drumStep: 1,
       top: "none",
       topStep: 1,
+      swivelLimit: 0,
+      swivel: 0,
       crank: 0,
       crankRest: 0,
       freshStones: 0,

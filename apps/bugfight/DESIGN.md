@@ -1117,6 +1117,15 @@ The user asked to choose the primary weapon at the start, as the enemies: the bu
 - **The game** keeps the choice for the next games. Each game starts with the primary weapon. The address option `?weapon=lens` chooses the burning glass. With `?weapon=spray`, each game starts with the gas, and the primary weapon is the "Kernspucker".
 - **The bot** takes the gas for an earwig with armor, its primary weapon for a beetle, a bombardier, a stink bug, a nest and an orb weaver, and else the weapon of the start. It wins each wave with each primary weapon.
 
+### The swivel barrels (built in version 90.0)
+
+The user wanted a second way for the attachment fork of chapter 5 in the place of the crank (2026-12-21): the fire rate comes only from the sugar rush. A prototype of the swivel barrel (branch `proto/bugfight-swivel`) did not convince the user as a way of a fork. Thus it is a setting: the user wants to play a chapter with it first.
+
+- **The setting** "Barrels" ("Rohre") in the settings: "Straight" ("Gerade", the default) or "Swivel" ("Schwenkend"). The save game keeps it (`barrelAim`, schema version 19). It works at once, also in a running game, in the campaign and in the free play.
+- **The swivel:** the barrels of the "Kernspucker" turn to the side to which Seven flies. At the speed of the keys (900 units per second), they reach 20° (`SWIVEL_DEGREES` in `src/content/barrel-aims.ts`). They follow the flight with a short delay (0.12 s), so that a jump of the mouse does not flick them. When Seven stops, they turn back to straight up. Each stone flies in the direction of the barrels (`src/sim/swivel.ts`, `src/sim/seeds.ts`).
+- **The picture:** the barrels turn on Seven, in both looks. The attachment does not turn.
+- **The other weapons** shoot straight up, as before.
+
 ### The dandelion (built in version 15.0)
 
 The user chose the dandelion ("Pusteblume") as a third primary weapon from four ideas. A subagent began it and stopped on a refused tool call; the lead built it from its numbers.

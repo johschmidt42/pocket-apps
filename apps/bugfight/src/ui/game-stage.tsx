@@ -22,7 +22,7 @@ import { useGamepadMenu } from "./gamepad-menu.ts";
 import { DEFAULT_LANGUAGE, TEXTS, TextsContext } from "./texts.ts";
 
 /** The settings in the save game that the settings screen changes. */
-type SettingKey = "sound" | "flow" | "frameLimit" | "sevenLook" | "graphics";
+type SettingKey = "sound" | "flow" | "frameLimit" | "sevenLook" | "graphics" | "barrelAim";
 
 /**
  * A setting of the save game and its change: with a data folder, in the save game; without one, only in this tab
@@ -86,13 +86,14 @@ export function GameStage({
     latestPlayer.current = soundPlayer;
   }, [soundPlayer]);
   // The settings of the save game: the volume, the flow of the campaign, the limit of the frame rate, the look of
-  // Seven and the graphics.
+  // Seven, the graphics and the aim of the barrels.
   const [volume, changeVolume] = useSetting("sound");
   const [flow, changeFlow] = useSetting("flow");
   const [frameLimit, changeFrameLimit] = useSetting("frameLimit");
   const [sevenLook, changeSevenLook] = useSetting("sevenLook");
   const [graphics, changeGraphics] = useSetting("graphics");
-  // The flow, the limit, the look and the graphics go to the game: the game is an external system.
+  const [barrelAim, changeBarrelAim] = useSetting("barrelAim");
+  // The flow, the limit, the look, the graphics and the aim go to the game: the game is an external system.
   useEffect(() => {
     game?.setFlow(flow);
   }, [game, flow]);
@@ -105,6 +106,9 @@ export function GameStage({
   useEffect(() => {
     game?.setGraphics(graphics);
   }, [game, graphics]);
+  useEffect(() => {
+    game?.setBarrelAim(barrelAim);
+  }, [game, barrelAim]);
   const benchmarkSave = useBenchmarkFile(game, files);
   // The volume goes to the player: the player is an external system.
   useEffect(() => {
@@ -233,6 +237,8 @@ export function GameStage({
                 onGraphics={changeGraphics}
                 sevenLook={sevenLook}
                 onSevenLook={changeSevenLook}
+                barrelAim={barrelAim}
+                onBarrelAim={changeBarrelAim}
                 onToggleMute={() => {
                   changeVolume({ ...volume, muted: !volume.muted });
                 }}

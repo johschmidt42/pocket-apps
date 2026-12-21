@@ -1471,12 +1471,14 @@ function seedsGear(input: FigureInput, level: number): Pose {
   const { count, gap } = barrelOf(kind, seedsOf(level));
   for (let barrel = 1; barrel <= MOST_BARRELS; barrel++) {
     const move: Vec3 = [(barrel - 1 - (count - 1) / 2) * gap, 0, 0];
+    // The swivel barrels (a setting) turn to the side of the flight.
+    const turn: Vec3 = [0, 0, -(input.swivel ?? 0)];
     pose[`barrel-${String(barrel)}`] =
       barrel > count
         ? { grow: 0 }
         : kind === "long"
-          ? { move, grow: [1, LONG_BARREL, 1] }
-          : { move };
+          ? { move, turn, grow: [1, LONG_BARREL, 1] }
+          : { move, turn };
   }
   // The attachment on the barrel, in front of the head: the head covers the lower part of the barrel.
   const top = input.top ?? "none";

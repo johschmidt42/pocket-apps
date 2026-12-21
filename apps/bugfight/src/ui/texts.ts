@@ -1,6 +1,7 @@
 import type { FrameLimit } from "../content/frame-limits.ts";
 import type { ResolutionChoice } from "../content/graphics.ts";
 import type { SevenLook } from "../content/seven-looks.ts";
+import type { BarrelAim } from "../content/barrel-aims.ts";
 import type { Language } from "@pocket-apps/core/language";
 import type { ForkId, ForkOnTop, ForkWay } from "../content/forks.ts";
 import { BARK_DOLL, type SpecialWeapon } from "../content/weapons.ts";
@@ -322,6 +323,8 @@ const ENGLISH = {
   },
   sevenLook: "Seven's look",
   sevenLookNames: { new: "New", classic: "Classic" } satisfies Record<SevenLook, string>,
+  barrelAim: "Barrels",
+  barrelAimNames: { straight: "Straight", swivel: "Swivel" } satisfies Record<BarrelAim, string>,
   campaignFlow: "Campaign",
   campaignFlowNames: { levels: "Level by level", journey: "One flight" } satisfies Record<
     CampaignFlow,
@@ -3444,6 +3447,8 @@ const GERMAN: Texts = {
   },
   sevenLook: "Aussehen von Seven",
   sevenLookNames: { new: "Neu", classic: "Klassisch" },
+  barrelAim: "Rohre",
+  barrelAimNames: { straight: "Gerade", swivel: "Schwenkend" },
   campaignFlow: "Kampagne",
   campaignFlowNames: { levels: "Level für Level", journey: "Durchgehend" },
   volumeLevels: { "0": "Aus", "25": "25 %", "50": "50 %", "75": "75 %", "100": "100 %" },

@@ -110,6 +110,13 @@ export type Player = {
    */
   top: SeedTop;
   topStep: number;
+  /**
+   * The swivel barrels of the "Kernspucker" (a setting, `content/barrel-aims.ts`). `swivelLimit` is their largest angle
+   * in radians (0: straight barrels), `swivel` their angle now (more: to the right). They turn with the flight of Seven
+   * to the side (`sim/swivel.ts`).
+   */
+  swivelLimit: number;
+  swivel: number;
   crank: number;
   crankRest: number;
   /** The stones in the refill drum that came back and are fresh: they hit harder, and fly out first. */

@@ -1,4 +1,4 @@
-import { FIELD, TICK_SECONDS } from "../sim/field.ts";
+import { FIELD, KEY_SPEED, TICK_SECONDS } from "../sim/field.ts";
 import type { Input } from "../sim/input.ts";
 import {
   firstPad,
@@ -33,9 +33,6 @@ export type Controls = {
   rumble: (rumble: Rumble) => void;
   dispose: () => void;
 };
-
-/** The speed of Seven with the keys, in field units per second. */
-const KEY_SPEED = 900;
 
 /** A turn of the mouse wheel by this many pixels changes the weapon. One notch of a mouse wheel is about 100 pixels. */
 const WHEEL_STEP_PIXELS = 50;

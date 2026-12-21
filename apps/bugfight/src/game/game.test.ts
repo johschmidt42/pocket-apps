@@ -1,5 +1,6 @@
 import { COATING_FORK, NO_FORKS, WAY_PRICE } from "../content/forks.ts";
 import { TALISMAN } from "../content/talismans.ts";
+import { swivelLimitOf } from "../content/barrel-aims.ts";
 import userEvent from "@testing-library/user-event";
 import { LEAST_SPOTS, NO_UPGRADES, spotPrice, UPGRADES } from "../content/upgrades.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
@@ -1030,6 +1031,21 @@ describe("the game", () => {
     expect(game.info().piece).toBe("musicBossQueen");
     game.dispose();
     expect(onFrame.mock.lastCall![0]).toMatchObject({ screen: "music", piece: "musicBossQueen" });
+  });
+
+  it("gives the aim of the barrels from the settings to Seven, also in a running game and in the next game", async () => {
+    const { game, state } = setup();
+    game.openSetup();
+    game.start();
+    await untilTick(state, 3);
+    expect(state().player.swivelLimit).toBe(0);
+    game.setBarrelAim("swivel");
+    expect(state().player.swivelLimit).toBeCloseTo(swivelLimitOf("swivel"));
+    game.quit();
+    expect(state().player.swivelLimit).toBeCloseTo(swivelLimitOf("swivel"));
+    game.setBarrelAim("straight");
+    expect(state().player.swivelLimit).toBe(0);
+    game.dispose();
   });
 
   it("gives the look of Seven from the settings to the picture, once for each change", () => {

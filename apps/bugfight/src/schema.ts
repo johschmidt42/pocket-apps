@@ -31,10 +31,12 @@ import { toV15 } from "./migrations/to-v15.ts";
 import { toV16 } from "./migrations/to-v16.ts";
 import { toV17 } from "./migrations/to-v17.ts";
 import { toV18 } from "./migrations/to-v18.ts";
+import { toV19 } from "./migrations/to-v19.ts";
 import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, graphicsSchema } from "./content/graphics.ts";
 import { DEFAULT_SEVEN_LOOK, SEVEN_LOOKS } from "./content/seven-looks.ts";
+import { BARREL_AIMS, DEFAULT_BARREL_AIM } from "./content/barrel-aims.ts";
 
 /**
  * The data file of Bugfight (`bugfight/bugfight.json` in the data folder).
@@ -60,6 +62,8 @@ import { DEFAULT_SEVEN_LOOK, SEVEN_LOOKS } from "./content/seven-looks.ts";
  * - `sevenLook`: the look of Seven, a setting (`content/seven-looks.ts`).
  * - `graphics`: the settings of the picture: the resolution, the glow and the counter of the frames (since schema
  *   version 18, `content/graphics.ts`).
+ * - `barrelAim`: the aim of the barrels of the "Kernspucker", a setting: straight, or swivel (since schema version 19,
+ *   `content/barrel-aims.ts`).
  */
 const setupSchema = z.object({
   round: roundSchema,
@@ -102,6 +106,7 @@ const bugfightSchema = z.object({
   frameLimit: z.enum(FRAME_LIMITS),
   sevenLook: z.enum(SEVEN_LOOKS),
   graphics: graphicsSchema,
+  barrelAim: z.enum(BARREL_AIMS),
 });
 
 export type BugfightData = z.infer<typeof bugfightSchema>;
@@ -131,6 +136,7 @@ export const schema = defineDataSchema<BugfightData>({
     frameLimit: "60",
     sevenLook: DEFAULT_SEVEN_LOOK,
     graphics: DEFAULT_GRAPHICS,
+    barrelAim: DEFAULT_BARREL_AIM,
   }),
   // Append new migrations at the end. Never change old ones.
   migrations: [
@@ -151,6 +157,7 @@ export const schema = defineDataSchema<BugfightData>({
     toV16,
     toV17,
     toV18,
+    toV19,
   ],
 });
 

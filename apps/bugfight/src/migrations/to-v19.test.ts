@@ -1,0 +1,53 @@
+import { expect, it } from "vitest";
+import { toV19 } from "./to-v19.ts";
+
+/** Data of schema version 18, as Bugfight 89.2 wrote it. */
+const V18 = {
+  setup: {
+    round: {
+      fight: "waves",
+      boss: "antqueen",
+      waves: [["ants"], ["fireants"]],
+      settings: { amount: "normal", toughness: "normal", pollen: "normal", drops: "normal" },
+    },
+    scene: "cellar",
+    primary: "seeds",
+    special: "cork",
+    sevenColor: "black-red",
+    firePower: 6,
+    talismans: ["amber"],
+  },
+  records: { games: 80, wins: 51, bestPollen: 260 },
+  campaign: {
+    cleared: ["first-wings", "toolbox", "rain", "workshop", "fork-1"],
+    pollen: 340,
+    upgrades: { strength: 4, magazine: 2, charges: 1 },
+    spots: 7,
+    forks: { core: "split", coat: "resin", barrel: "long", drum: "finale", top: "fan" },
+    ways: { split: 3, long: 3, resin: 2, finale: 2, fan: 1 },
+    specials: { owned: ["rocket"], worn: ["rocket"], places: 1 },
+    powers: {},
+    talismans: {
+      owned: ["pouch", "clover", "jelly"],
+      worn: ["pouch", "clover", "jelly"],
+      places: 3,
+    },
+    shelf: ["horn", "key"],
+    seenTalismans: ["horn", "key", "pouch"],
+    earned: { "first-wings": 23, toolbox: 28 },
+    bonuses: { noDamage: ["rain"], allPollen: ["toolbox"] },
+  },
+  sound: { music: 0.7, effects: 0.8, muted: false },
+  flow: "levels",
+  frameLimit: "60",
+  sevenLook: "new",
+  graphics: { resolution: "auto", glow: true, showFps: false },
+};
+
+it("gives the old file the straight barrels, and keeps the rest", () => {
+  expect(toV19(V18)).toEqual({ ...V18, barrelAim: "straight" });
+});
+
+it("refuses data with no settings of the picture", () => {
+  expect(() => toV19({ setup: {} })).toThrow();
+});

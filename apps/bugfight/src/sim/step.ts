@@ -31,6 +31,7 @@ import { fireSpecial, moveSpecials, specialHits, switchSpecial } from "./special
 import { PLAYER_MARGIN, type GameState } from "./state.ts";
 import { moveStink } from "./stink.ts";
 import { fireWeapons, moveShots, weaponHits } from "./weapon-kinds.ts";
+import { swivelBarrel } from "./swivel.ts";
 
 /** Calculates one tick. Changes `state` in place. Returns what happened in this tick. */
 export function step(state: GameState, wanted: Input): SimEvent[] {
@@ -51,6 +52,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
     player.y = clamp(player.y + input.moveY, -maxY, maxY);
     // A net of the Master Builder stops him, as the edge of the field does.
     stopAtNets(state, from);
+    swivelBarrel(player, player.x - from.x);
     // Without the gas (in the campaign), Seven cannot change to it.
     if (player.hasGas) {
       if (input.weapon === "next") player.weapon = nextWeapon(player.weapon, player.primary);

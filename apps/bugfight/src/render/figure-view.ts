@@ -39,6 +39,7 @@ export type LiveInput = Pick<
   | "barrel"
   | "top"
   | "crankTurn"
+  | "swivel"
   | "level"
   | "pressure"
   | "locked"
