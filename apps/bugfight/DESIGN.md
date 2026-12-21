@@ -3437,6 +3437,77 @@ A new phase starts with a cry of rage. The cry blows the leaves away, and the or
 
 **Files.** `content/walkingleaf.ts` (numbers), `sim/walkingleaf.ts` (her moves), `sim/walkingleaf-hide.ts` (the places of the hide, the sway of the wind), `sim/walkingleaf-brood.ts` (the fallen leaves, the eggs and the nymphs), `sim/state-boss-walkingleaf.ts` (types), `sim/bot-walkingleaf.ts`, `models/walkingleaf.ts`, `models/fallenleaf.ts`, `models/leafnymph.ts`, `render/walkingleaf-marks-view.ts` (the mark of her glide and the shadows of the eggs), `render/walkingleaf-effects.ts`, the look "dryleaf" in `render/drops-view.ts`. To play it: `?boss=walkingleaf&scene=greenhouse&form=orchids`, then "Free play" and "Fight". In the free play, she is in the tab of the bosses.
 
+### The Atlas Moth, the second mini boss of chapter 6 (Claude's choice, 2026-12-21)
+
+**The animal.** The Atlas Moth (_Attacus atlas_) is one of the largest moths of the world. Its wings are red brown, with
+cream bands and a clear "window" in each wing. The tips of its fore wings look like the heads of cobras. In danger, it
+drops to the ground and beats its wings slowly: the snakes scare the birds. It has no mouth. It lives only some days on the
+fat of its caterpillar. As each moth, it cannot leave a light alone. All moves of the boss come from this.
+
+**The idea of the fight.** The moth fights with its whole body and with its wings. The wind of its wings bends the stones
+of Seven. The player can use the lamps of the palm house against it.
+
+**The figure** (`models/atlasmoth.ts`, `models/atlasmoth-wings.ts`, `render/atlasmoth-painter.ts`). A huge moth, seen from
+above: its wings are about 60 % of the width of the field. Each wing is one painted picture (a plane), with the cream band,
+the clear window, the scales and a dark margin. The right and the left side are two pictures, and a torn copy of each
+wing shows in phase 3. Thus all four wings need only four draws. The snake heads at the tips of the fore wings are a
+picture of their own: they grow out of the tip only when a head rears up. The head has the angry boss eyes, steep brows
+and two feathery antennas. The barbs of the antennas use one shape. It has no mouth, only two small palps.
+
+**Its entrance.** It rests flat on the floor of the palm house with its wings open, and it comes with the ground. It looks
+like a dead leaf. Then its eyes open, its antennas rise, it sees Seven and flies up to its line near the top edge. Then it
+cries out. A new try has a short entrance.
+
+**Its attacks.** An attack never comes two times in a row.
+
+| Attack       | Phase   | Warning                                                                   | Danger                                                                               | The way out                                                      |
+| ------------ | ------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Gust         | 1, 2, 3 | It lifts its wings high for 0.95 s. Dust gathers at the side of the wind. | 3 to 5 beats. The wind bends the stones aside. Each beat throws a fan of 5 scales.   | Aim up wind. From phase 2 the wind turns after half the beats.   |
+| Snake head   | 1, 2, 3 | A head rears up and hisses for 0.9 s (0.72 s in phase 3). Pink dots aim.  | The wing strikes at Seven as a cobra. The aim is fixed for the last 0.3 s.           | Leave the line of the dots. In phase 2 and 3, two heads.         |
+| Reflex       | 1, 2, 3 | None: Seven stays under a wing for 1.4 s.                                 | The head on that side strikes by itself, at most each 4.5 s.                         | Do not stay under a wing.                                        |
+| Scale clouds | 1, 2, 3 | It shivers for 0.75 s.                                                    | 8 to 12 soft clouds of scales drift down slowly in two waves and sway. They hurt.    | Go between the clouds. They do not hide the field.               |
+| Threat show  | 2       | Its shadow with a pink rim follows Seven for 1.15 s, then it stops.       | It falls on the floor. A ring of 12 scales flies off. One head strikes after 0.95 s. | Leave the shadow. It lies on the floor for 2.6 s: a weak moment. |
+| Spiral       | 3       | It flies 1.6 turns around the lamp on the side of Seven and sheds scales. | It stops, aims at Seven for 0.7 s (a pink line), and dives 150 past his place.       | Leave the line. It lies dazed for 1.7 s: a weak moment.          |
+
+**The lamps** (`ATLAS_LAMPS`, the lamp kind `bulb`). Two grow lamps hang low at the sides of the palm house. It is dusk. A
+stone on a lamp makes it flare. Then the moth must go to the light: it flies to the lamp, flutters around it for 1 s, bumps
+against the hot glass and lies dazed under it for 2 s. In the spiral it falls at once, for 2.6 s. It comes again at most
+after 8 s. The bot does not use the lamps: the fight is fair without them.
+
+**Its phases** (at 2/3 and 1/3 of its hit points, each with its cry of rage):
+
+1. Gusts, single snake heads and scale clouds.
+2. The threat show joins, the wind turns in a gust, and two snake heads strike one after the other.
+3. Its wings are torn. The spiral around a lamp and the dive join. It is desperate (`isDesperate()`): the mad face, the
+   faster music.
+
+**Its death** uses the shared death motion of the bosses (`models/boss-death.ts`), and 14 clumps of pollen fly.
+
+**Numbers** (`content/atlasmoth.ts`): 14000 hit points (the Cockroach King has 6650, but the gear of chapter 6 is
+stronger). A hit on the head, the thorax or the abdomen counts 100 %, a hit on a wing 35 %. In a weak moment: 180 % on the
+body, 60 % on a wing. In its entrance and its cries, nothing hurts it.
+
+**Balance** (the bot, 2026-12-21, the start gear of chapter 6: double barrel, "pierce", "chili" and the drum with 3 steps,
+the fan with 2 steps, strength 5, magazine 2): 5 of 5 seeds won, in 75 to 80 s, with 1 to 3 hits. The phases start at about
+25 s and 45 s. The unit test `sim/play-atlasmoth.test.ts` checks seeds 1 to 3 (60 to 110 s). A player who does nothing
+dies in less than 120 s.
+
+**Rules that came out of the tests.**
+
+- The snake heads show only when they rear up. Else the tips of the wings look like two more enemies.
+- The scale clouds are pink, as all enemy shots, and soft. They never cover the screen: no blinding.
+- The bot keeps up wind: it moves to the place where the wind carries its stones onto the body.
+
+**Files.** `content/atlasmoth.ts` (numbers), `sim/atlasmoth.ts` (moves), `sim/atlasmoth-attacks.ts`,
+`sim/atlasmoth-body.ts`, `sim/state-boss-atlasmoth.ts`, `sim/bot-atlasmoth.ts`, `models/atlasmoth.ts`,
+`models/atlasmoth-wings.ts`, `render/atlasmoth-painter.ts`, `render/atlasmoth-marks-view.ts` (wind, aim dots, the shadow),
+`render/atlasmoth-effects.ts`. The scales are a new drop look (`scale`, `render/drops-view.ts`). To play it:
+`?boss=atlasmoth&scene=greenhouse&form=palmhouse`.
+
+**Sounds:** for now its sounds (`atlas…`) are takes of other sounds. The wishes for its own sounds are in
+`sound-library/ch6-atlas.tsv`. Its music is the old alarm of the ant nest (`musicBossAtlas`, `loop-musicAntnestAlarm-2`):
+each boss has its own music, and no new piece was made.
+
 ### The two hazards of the cellar (built on 2026-12-14)
 
 "The Mousetraps" ("Die Mausefallen", hazard `mousetraps`, form `pantry`) and "Candlelight" ("Kerzenlicht", hazard `candles`, form `vault`) are two hazard levels for chapter 5. The first one has 60 seconds, the second one about 80. Each one has at most 100 grains. The traps and the candles are things, no enemies: their state is in `sim/cellar-hazards-state.ts`.
@@ -3575,6 +3646,7 @@ The bot burst 37 or 38 of the 38 drops. The poison killed 83 to 99 pests. The bo
 **The work for the computer:** each level paints its pictures one time, when it first shows. The poison has three batches of sprites, the heat four (one of them adds light).
 
 **Files.** `content/guests.ts`, `content/poison.ts`, `content/heat.ts`, `sim/guests.ts`, `sim/poison.ts`, `sim/heat.ts`, `sim/greenhouse-hazards.ts`, `sim/greenhouse-hazards-state.ts`, `sim/bot-greenhouse.ts`, `render/greenhouse-hazards-view.ts`, `render/poison-view.ts`, `render/poison-painter.ts`, `render/heat-view.ts`, `render/heat-painter.ts`, and the map signs `ui/poison-sign.tsx` and `ui/heat-sign.tsx`. The events play takes of other sounds at the moment. The wished new sounds are in `sound-library/ch6-hazards.tsv`.
+
 ### The praying mantis, the boss of chapter 6 (Claude's choice, 2026-12-21)
 
 **The animal.** A praying mantis (Mantis religiosa) is a hunter that waits. She is green and thin and looks as one more stem among the stems. She is the only insect that turns her head to look over her shoulder. Her strike with her two spiny forelegs is one of the fastest moves in the animal world. Before it she holds her forelegs folded, as hands in prayer. On the inner side of each foreleg is a black spot with a white middle: the sign of her kind. When a mantis is in danger, she rears up, spreads her wings and rattles them. A female lays her eggs in a ball of foam (an ootheca) on a stem. It gets hard, and many tiny nymphs come out of it at once. After a hunt she cleans her forelegs with her mouth. All parts of the fight come from this.

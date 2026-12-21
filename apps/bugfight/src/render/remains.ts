@@ -184,6 +184,7 @@ const STAIN_COLORS: Partial<Record<EnemyKindName, string>> = {
   mantis: "#b9c93c",
   ootheca: "#cdb88c",
   mantisnymph: "#b9c93c",
+  atlasmoth: "#b0583a",
 };
 
 /** The color of a stain of a kind with no color in `STAIN_COLORS`: the juice of an insect, yellow green. */

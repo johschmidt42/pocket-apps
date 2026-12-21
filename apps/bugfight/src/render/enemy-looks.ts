@@ -103,6 +103,9 @@ import { GIANT_MOSQUITO } from "../content/giantmosquito.ts";
 import { eggRaft } from "../models/eggraft.ts";
 import { giantMosquito } from "../models/giantmosquito.ts";
 import { hatchling } from "../models/hatchling.ts";
+import { atlasMoth } from "../models/atlasmoth.ts";
+import { cobraPose } from "../sim/atlasmoth-body.ts";
+import { atlasMothHeight } from "../sim/atlasmoth.ts";
 import { wriggler } from "../models/wriggler.ts";
 import { isOnlyImage } from "../sim/giantmosquito.ts";
 import { mantis } from "../models/mantis.ts";
@@ -2356,6 +2359,72 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       count: 8,
       size: 4,
       colors: [new Color("#a9c46a"), new Color("#6f8c3c"), new Color("#2b2a22")],
+    },
+  },
+  // The second mini boss of chapter 6. Its snake heads rear from the tips of its fore wings (`cobraPose()`), and its
+  // wings are torn in phase 3.
+  atlasmoth: {
+    figure: atlasMoth,
+    motion: byState({
+      waiting: "rest",
+      entering: "rest",
+      noticing: "wake",
+      rising: "takeoff",
+      roaring: "roar",
+      raging: "rage",
+      hovering: "hover",
+      returning: "hover",
+      lifting: "gather",
+      beating: "flap",
+      rearing: "hood",
+      striking: "hood",
+      recoiling: "hood",
+      shivering: "shiver",
+      shadowing: "soar",
+      falling: "drop",
+      displaying: "display",
+      circling: "circle",
+      aiming: "aim",
+      diving: "plunge",
+      grounded: "crash",
+      lured: "flutter",
+      fluttering: "flutter",
+      dazed: "dazed",
+    }),
+    attackMotions: atlasMoth.motions.map((motion) => motion.name),
+    input: (boss) => {
+      const cobra = cobraPose(boss);
+      return {
+        angry: boss.phase > 1,
+        wear: boss.phase === 3 ? 1 : 0,
+        tilt: cobra?.side ?? 0,
+        open: cobra?.rear ?? 0,
+        arm: cobra?.turn ?? 0,
+        ...bossInput(boss),
+      };
+    },
+    size: atlasMothHeight,
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: boss.state === "diving" || boss.state === "striking",
+    }),
+    carrier: null,
+    lantern: null,
+    // Pieces of its red brown wings, of its cream bands and of its lilac tips.
+    splinters: {
+      ...SPLINTERS,
+      count: 44,
+      size: 11,
+      fastest: 640,
+      seconds: 1.2,
+      fall: 160,
+      colors: [
+        new Color("#8c3a22"),
+        new Color("#c0603a"),
+        new Color("#ecdcb8"),
+        new Color("#c9a0b2"),
+        new Color("#d8a24e"),
+      ],
     },
   },
   // One hexagon of her paper walls: the less life it has, the more torn it is.

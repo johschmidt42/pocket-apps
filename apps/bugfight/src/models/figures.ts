@@ -55,6 +55,7 @@ import { ootheca } from "./ootheca.ts";
 import { eggRaft } from "./eggraft.ts";
 import { wriggler } from "./wriggler.ts";
 import { hatchling } from "./hatchling.ts";
+import { atlasMoth } from "./atlasmoth.ts";
 import { princess } from "./princess.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
@@ -261,4 +262,5 @@ export const FIGURES: Figure[] = [
   mantis,
   ootheca,
   mantisNymph,
+  atlasMoth,
 ];

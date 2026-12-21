@@ -18,6 +18,7 @@ import { ironCry } from "./ironwoodlouse.ts";
 import { mantisCry } from "./mantis.ts";
 import { roachKingCry } from "./roachking.ts";
 import { dragonflyCry } from "./dragonfly-body.ts";
+import { atlasMothCry } from "./atlasmoth-body.ts";
 import { isBoss, isDesperate, isEntering, phaseStarts, type Boss } from "./boss.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { GameState } from "./state.ts";
@@ -108,6 +109,8 @@ export function cryLengthOf(boss: Boss): number | null {
       return walkingLeafCry(boss);
     case "dragonfly":
       return dragonflyCry(boss);
+    case "atlasmoth":
+      return atlasMothCry(boss);
     case "giantmosquito":
       return giantMosquitoCry(boss);
     case "waspqueen":

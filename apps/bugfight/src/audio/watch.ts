@@ -171,6 +171,8 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   ironwoodlouse: { entering: "bossIntro" },
   // The praying mantis: all her other moments are events.
   mantis: { entering: "bossIntro" },
+  // The Atlas Moth: its weak moments on the floor. Its attacks are events.
+  atlasmoth: { entering: "bossIntro", grounded: "cutterDizzy", dazed: "cutterDizzy" },
   hatchling: { aiming: "mosquitoWarn" },
   giantmosquito: { entering: "bossIntro" },
   waspguard: { hatching: "waspGuardHatch", aiming: "mosquitoWarn" },

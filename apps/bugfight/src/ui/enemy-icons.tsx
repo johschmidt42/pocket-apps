@@ -3123,6 +3123,78 @@ const mantis = (
   </>
 );
 
+/**
+ * The Atlas Moth: four huge red brown wings with cream bands and clear windows, lilac snake heads at the tips of its fore
+ * wings, a furry body with a cream collar, feathery antennas and an angry face.
+ */
+const atlasMoth = (
+  <>
+    {both(
+      <>
+        <path
+          d="M18 22 Q10 22 5.4 27 Q4 33 9 36.4 Q15 37 18.6 28 Z"
+          fill="#a8482a"
+          stroke={OUTLINE}
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        <path d="M8.6 26 Q8 31 11.4 34.6" fill="none" stroke="#ecdcb8" strokeWidth="1.1" />
+        <path d="M12.6 26.6 L15.4 27.4 L13.4 30 Z" fill="#f4ecd8" />
+        <path
+          d="M18 15 Q12 9 3.2 8.6 Q0.6 10 1.6 12.6 Q2.6 13.6 3 15 Q3 21 7 25 Q13 26 18.4 22 Z"
+          fill="#8c3a22"
+          stroke={OUTLINE}
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M9 10.4 Q6.6 15 8 19.4 Q7 22 9.4 24.6"
+          fill="none"
+          stroke="#ecdcb8"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M12.6 15 L16.4 16 L13.4 19.6 Z"
+          fill="#f4ecd8"
+          stroke="#2a120c"
+          strokeWidth="0.6"
+        />
+        <ellipse cx="3.4" cy="10.8" rx="2.6" ry="2" fill="#c9a0b2" />
+        <circle cx="3" cy="10.6" r="0.9" fill="#1a0d10" />
+        {limb("M18.6 10 Q15 5 11 3.6", "#c58447", 1.1)}
+        <path
+          d="M17.4 8.4 L16.4 6 M16 7 L14.6 4.6 M14.4 5.8 L13 3.4 M17.4 8.4 L18.8 6.2 M16 7 L16.8 4.6"
+          stroke="#c58447"
+          strokeWidth="0.8"
+        />
+      </>,
+    )}
+    <ellipse cx="20" cy="27.6" rx="3" ry="6" fill="#8c3a22" stroke={OUTLINE} strokeWidth="1.3" />
+    <path
+      d="M17.4 26 L22.6 26 M17.2 29 L22.8 29 M17.8 32 L22.2 32"
+      stroke="#ecdcb8"
+      strokeWidth="0.9"
+    />
+    <ellipse cx="20" cy="18.6" rx="4.6" ry="5" fill="#8c3a22" stroke={OUTLINE} strokeWidth="1.3" />
+    <path d="M16.2 15.4 Q20 13.6 23.8 15.4" fill="none" stroke="#ecdcb8" strokeWidth="1.4" />
+    <ellipse
+      cx="20"
+      cy="11.6"
+      rx="3.8"
+      ry="3.2"
+      fill="#93412a"
+      stroke={OUTLINE}
+      strokeWidth="1.2"
+    />
+    {both(
+      <>
+        {eye(18.2, 11.4, 1.5)}
+        {brow("M16 9.4 L19.4 10.6")}
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
@@ -3143,4 +3215,5 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   giantmosquito: giantMosquito,
   walkingleaf: walkingLeaf,
   mantis,
+  atlasmoth: atlasMoth,
 };

@@ -1,0 +1,10 @@
+atlasRoar	1	2	boss	0	A giant moth with no mouth roars by its wings: a deep papery wing rumble that swells into a breathy cartoon howl, dusty and angry
+atlasRage	1	1.6	boss	0	A huge angry moth shakes all four wings at once: a fast dry flutter rattle that ends in a breathy cartoon snarl, puffs of dust
+atlasDeath	1	2.5	boss	0	A giant moth falls out of the air: a long sad papery sigh, wings fold with a soft crumple, then a heavy soft thump on leaves and a puff of dust
+atlasWake	1	0.8	play	0	A sleeping giant moth opens its wings: a slow soft paper unfold with a small breathy yawn
+atlasBeat	1	0.7	play	0	One big wing beat of a giant moth: a deep soft whoomp of air through a sheet of velvet paper, a gust that pushes
+atlasHiss	1	0.6	play	0	A painted snake head on a moth wing hisses as a warning: a short breathy mouth-made cartoon hiss with a dry rattle of paper
+atlasStrike	1	0.4	play	0	A painted snake head on a moth wing snaps forward: a fast papery whip swish that ends in a soft cartoon snap
+atlasShiver	1	1.2	play	0	A giant moth shakes scales off its wings: a soft glittery dusty rustle, like flour shaken from a velvet cloth
+atlasSlam	1	1	boss	0	A giant moth drops onto the ground with its whole body: a heavy soft whump into leaves and earth, a puff of dust, cartoon weight
+atlasLured	1	1.5	play	0	A giant moth sees a warm lamp and turns dreamy: a soft breathy cartoon coo with a slow happy wing flutter

@@ -1417,7 +1417,7 @@ Chapter 5, the Deathwatch (2026-12-14):
 
 The user found three pieces wrong at their place. The take with the smallest loudness range plays in the game. The loops are made as in "Steps for music", from an even copy of the take.
 
-- `musicAntnestHollow` replaces `musicAntnestAlarm` in the last levels of the ant nest: the old piece is good for a boss fight, but not for a level. No boss uses it now: it waits for the next one.
+- `musicAntnestHollow` replaces `musicAntnestAlarm` in the last levels of the ant nest: the old piece is good for a boss fight, but not for a level. Since chapter 6, the Atlas Moth fights to it (`loop-musicAntnestAlarm-2`, `musicBossAtlas`).
 - `musicForestBreeze` replaces `musicForestWild` in the last levels of the forest: the fiddles and the bagpipe were annoying.
 - `musicBossShears` is the new music of the giant leafcutter. Her old piece (`musicBossCutter`) plays for the giant centipede now. The old piece of the centipede (`musicBossCentipede`) is free.
 

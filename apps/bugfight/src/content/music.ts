@@ -65,6 +65,8 @@ export const BOSS_MUSIC = {
   walkingleaf: "musicBossLeaf",
   // For now: an old take that no fight plays any more. The main session can set her own piece (a duel).
   mantis: "musicBossMantis",
+  // The alarm of the ant nest, as planned in CAMPAIGN.md: no level plays it now, and each boss has a piece of its own.
+  atlasmoth: "musicBossAtlas",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /**

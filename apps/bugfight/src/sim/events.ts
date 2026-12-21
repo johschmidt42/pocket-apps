@@ -509,6 +509,34 @@ export type SimEvent =
   | { type: "dragonfly-skin-hit"; x: number; y: number }
   /** Its empty skin tears. */
   | { type: "dragonfly-skin-torn"; x: number; y: number }
+  /** The Atlas Moth (`atlasmoth.ts`) wakes up on the floor and sees Seven. */
+  | { type: "atlasmoth-wake"; x: number; y: number }
+  /** It lifts its wings for a gust. */
+  | { type: "atlasmoth-lift"; x: number; y: number }
+  /** One heavy beat of its wings: the wind blows to `side` (1: to the right). */
+  | { type: "atlasmoth-beat"; x: number; y: number; side: number }
+  /** A snake head at the tip of a wing rears up and hisses. */
+  | { type: "atlasmoth-hiss"; x: number; y: number }
+  /** The wing strikes at Seven: its head will be here. */
+  | { type: "atlasmoth-strike"; x: number; y: number }
+  /** The snake head snaps here. */
+  | { type: "atlasmoth-snap"; x: number; y: number }
+  /** Its wings shiver: the scales come off. */
+  | { type: "atlasmoth-shiver"; x: number; y: number }
+  /** A wave of clouds of scales comes off its wings. */
+  | { type: "atlasmoth-shed"; x: number; y: number }
+  /** It lands on the floor with its whole weight, for its threat display. */
+  | { type: "atlasmoth-slam"; x: number; y: number }
+  /** It stops in its spiral and aims at Seven. */
+  | { type: "atlasmoth-aim"; x: number; y: number }
+  /** It dives at Seven. */
+  | { type: "atlasmoth-dive"; x: number; y: number }
+  /** It hits the floor at the end of its dive. */
+  | { type: "atlasmoth-crash"; x: number; y: number }
+  /** A lamp that flares draws it in. */
+  | { type: "atlasmoth-lured"; x: number; y: number }
+  /** It bumps against the hot glass of the lamp and falls. */
+  | { type: "atlasmoth-bump"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */

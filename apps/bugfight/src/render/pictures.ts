@@ -12,6 +12,7 @@ import {
 import { paintPaperHex } from "./paper-hex-painter.ts";
 import { paintPerch } from "./perch-painter.ts";
 import { paintCloak, paintCrownCork } from "./roachking-painter.ts";
+import { paintCobraHead, paintWing } from "./atlasmoth-painter.ts";
 import { paintRollBall } from "./roll-ball-painter.ts";
 
 /** The painter of each picture that a figure can show (`PictureShape` and `GlobeShape` in `models/model.ts`). */
@@ -53,6 +54,16 @@ const PAINTERS: Record<PictureName, () => HTMLCanvasElement> = {
   // The crown cork and the bag of chips of the Cockroach King.
   "roach-crown": paintCrownCork,
   "roach-cloak": paintCloak,
+  // The wings of the Atlas Moth: whole and torn, right and left, and the snake head at the tip of its fore wings.
+  "atlas-fore-right": () => paintWing("fore", 1, false),
+  "atlas-fore-left": () => paintWing("fore", -1, false),
+  "atlas-fore-torn-right": () => paintWing("fore", 1, true),
+  "atlas-fore-torn-left": () => paintWing("fore", -1, true),
+  "atlas-hind-right": () => paintWing("hind", 1, false),
+  "atlas-hind-left": () => paintWing("hind", -1, false),
+  "atlas-hind-torn-right": () => paintWing("hind", 1, true),
+  "atlas-hind-torn-left": () => paintWing("hind", -1, true),
+  "atlas-cobra": paintCobraHead,
 };
 
 /** The pictures that the field shows much smaller than they are: without smaller copies (mipmaps), they flicker. */

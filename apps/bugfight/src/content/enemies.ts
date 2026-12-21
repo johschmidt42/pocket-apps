@@ -32,6 +32,7 @@ import { CELLAR_SPIDER, MILLIPEDE } from "./longlegs.ts";
 import { MEAL_MOTH, SILVERFISH } from "./lightfolk.ts";
 import { FROGHOPPER, FUNGUS_GNAT, WHITEFLY } from "./pests.ts";
 import { DRAGONFLY } from "./dragonfly.ts";
+import { ATLAS_MOTH } from "./atlasmoth.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
 import { ROACH_KING, ROACH_KING_HEAD } from "./roachking.ts";
 import { CADDIS, CADDIS_NET, CADDIS_PART, CADDIS_THING } from "./caddis.ts";
@@ -170,6 +171,7 @@ export const ENEMY_KINDS = [
   "mantis",
   "ootheca",
   "mantisnymph",
+  "atlasmoth",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2933,6 +2935,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   mantis: MANTIS,
   ootheca: OOTHECA,
   mantisnymph: MANTIS_NYMPH,
+  atlasmoth: ATLAS_MOTH,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,

@@ -73,6 +73,7 @@ import { createIronMarksView } from "./iron-marks-view.ts";
 import { createMantisMarksView } from "./mantis-marks-view.ts";
 import { createCreamCakeView } from "./cream-cake-view.ts";
 import { createDragonflyMarksView } from "./dragonfly-marks-view.ts";
+import { createAtlasMothMarksView } from "./atlasmoth-marks-view.ts";
 import { createFlylordMarksView } from "./flylord-marks-view.ts";
 import { createRoachKingFeelersView } from "./roachking-feelers-view.ts";
 import { createRoachKingHallView } from "./roachking-hall-view.ts";
@@ -309,6 +310,7 @@ const SCENE_ORDER = [
   "roachKingFeelers",
   "dragonflyMarks",
   "walkingLeafMarks",
+  "atlasMothMarks",
   "millipedes",
   "enemies",
   "fruitflies",
@@ -445,6 +447,7 @@ const UPDATE_ORDER = allLayers([
   "roachKingFeelers",
   "dragonflyMarks",
   "walkingLeafMarks",
+  "atlasMothMarks",
   "millipedes",
   "enemies",
   "remains",
@@ -583,6 +586,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const roachKingFeelers = createRoachKingFeelersView();
   const dragonflyMarks = createDragonflyMarksView();
   const walkingLeafMarks = createWalkingLeafMarksView();
+  const atlasMothMarks = createAtlasMothMarksView();
   const combFloor = createCombFloorView();
   const burrow = createBurrowView();
   const seedPile = createSeedPileView();
@@ -1086,6 +1090,15 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: dragonflyMarks.reset,
       dispose: dragonflyMarks.dispose,
+    },
+    // The wind, the aims and the shadow of the Atlas Moth.
+    atlasMothMarks: {
+      object: atlasMothMarks.object,
+      update: (state, moment) => {
+        atlasMothMarks.update(state, moment.seconds);
+      },
+      reset: atlasMothMarks.reset,
+      dispose: atlasMothMarks.dispose,
     },
     // The floor of the hall of combs: the arena of the wasp queen.
     combFloor: {
