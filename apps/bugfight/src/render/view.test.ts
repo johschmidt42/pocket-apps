@@ -686,6 +686,35 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows a clay pot in the greenhouse, with the bench of the jumping spider on its soil in a calm sun", () => {
+    const { view, scene } = createView("greenhouse");
+    const shop = scene.getObjectByName("shop")!;
+    const state = createState();
+    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "pot" }]);
+    state.tick = 12;
+    const show = () => {
+      view.update(state, { seconds: 0.05, alpha: 1, events: [], hitAreas: false });
+    };
+    show();
+    const pot = shop.getObjectByName("workshop-mound")!;
+    for (const part of ["mound-foot", "mound-slope", "mound-top", "mound-sign", "lantern-light"]) {
+      expect(pot.getObjectByName(part)).toBeDefined();
+    }
+    expect(shop.getObjectByName("mechanic")).toBeDefined();
+    expect(shop.getObjectByName("headband")).toBeUndefined();
+    // The sun through the glass does not flicker as a lantern: it changes only a little in a second.
+    const sun = pot.getObjectByName("lantern-light") as Three.Mesh<
+      Three.BufferGeometry,
+      Three.MeshBasicMaterial
+    >;
+    const strengths = Array.from({ length: 20 }, () => {
+      show();
+      return sun.material.opacity;
+    });
+    expect(Math.max(...strengths) - Math.min(...strengths)).toBeLessThan(0.01);
+    view.dispose();
+  });
+
   it("shows a raft on the pond that rocks a little, and the mechanic rocks with it", () => {
     const { view, scene } = createView("pond");
     const shop = scene.getObjectByName("shop")!;

@@ -81,10 +81,14 @@ const FOOT_CUT: Record<MoundKind, number> = {
   basket: 0.5,
   raft: 0.1,
   barrel: 0,
+  pot: 0.5,
 };
 
 /** The light of the lantern: its radius, how bright it is, and how much and how fast it flickers. */
 const LIGHT = { radius: 80, strength: 0.2, flicker: 0.05, speed: [7.3, 11.9] as const };
+
+/** The light of the sun on the clay pot: larger and calmer than a lantern. It changes only slowly, as thin clouds go by. */
+const SUN = { radius: 130, strength: 0.14, flicker: 0.02, speed: [0.31, 0.53] as const };
 
 /**
  * The way from the foot to the top of each kind: the radius at each part of the height. The mound of the tunnels is
@@ -145,6 +149,20 @@ const PROFILES: Record<Exclude<MoundKind, "raft">, [number, number][]> = {
     [0.85, 0.68],
     [0.79, 0.84],
     [0.735, 0.95],
+    [MOUND.radius / MOUND.foot, 1],
+  ],
+  // A clay pot: narrower at its foot, with a thick rim that stands out at its top. Each point has its row of the
+  // picture of the sides (`paintPotSide`): the last four are the rim.
+  pot: [
+    [0.56, 0],
+    [0.578, 0.12],
+    [0.596, 0.25],
+    [0.616, 0.38],
+    [0.636, 0.52],
+    [0.66, 0.68],
+    [0.7, 0.7],
+    [0.712, 0.79],
+    [0.712, 0.92],
     [MOUND.radius / MOUND.foot, 1],
   ],
 };
@@ -388,6 +406,8 @@ const STUCK = {
       raft: ["#6b5540", "#52402f", "#56632f", "#8b7f6e"],
       // Sawdust, chips of cork and of oak.
       barrel: ["#7a5c3e", "#5a4430", "#927250", "#6a5a4c"],
+      // Potting soil, a grain of perlite and a chip of clay.
+      pot: ["#3e2c20", "#2e2119", "#a8a296", "#84503a"],
     },
     seed: 4417,
   },
@@ -604,6 +624,8 @@ export function createMoundView(kind: MoundKind): MoundView {
   const pupa = kind === "brood" ? createPupa(haze) : null;
   if (pupa !== null) object.add(pupa.object);
 
+  // The light of the top: the lantern, or the sun on the pot.
+  const glowing = kind === "pot" ? SUN : LIGHT;
   const lightPicture = softLight();
   const lightMaterial = withPerspective(
     new MeshBasicMaterial({
@@ -612,11 +634,11 @@ export function createMoundView(kind: MoundKind): MoundView {
       transparent: true,
       depthWrite: false,
       blending: AdditiveBlending,
-      opacity: LIGHT.strength,
+      opacity: glowing.strength,
     }),
     haze,
   );
-  const lightGeometry = new PlaneGeometry(2 * LIGHT.radius, 2 * LIGHT.radius);
+  const lightGeometry = new PlaneGeometry(2 * glowing.radius, 2 * glowing.radius);
   lightGeometry.translate(GLOWS[kind].x, GLOWS[kind].y, MOUND.lift + 2);
   const light = drawnInFront(new Mesh(lightGeometry, lightMaterial));
   light.name = "lantern-light";
@@ -670,10 +692,10 @@ export function createMoundView(kind: MoundKind): MoundView {
     },
     update(time) {
       if (raft) rock(time);
-      const [slow, fast] = LIGHT.speed;
+      const [slow, fast] = glowing.speed;
       lightMaterial.opacity =
-        LIGHT.strength +
-        LIGHT.flicker * (Math.sin(time * slow) * 0.6 + Math.sin(time * fast) * 0.4);
+        glowing.strength +
+        glowing.flicker * (Math.sin(time * slow) * 0.6 + Math.sin(time * fast) * 0.4);
     },
     dispose() {
       sign.dispose();

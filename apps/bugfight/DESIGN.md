@@ -1380,6 +1380,19 @@ With the first values, both were equal in all. The fan is better against waves, 
 
 **Logic:** `src/sim/attachment.ts` (the fan and the crank), `src/sim/cork.ts`, `src/sim/rubber.ts` and `src/sim/seeds.ts`. Pictures: `src/models/attachments.ts`, `src/render/cork-look.ts`, `src/render/player-view.ts` (the wheel of the crank) and `src/render/shop-effects.ts`. The new events play existing sounds until they have their own ones. To test a way, use `?campaign=<level>&barrel=double&top=crank&steps=3`. To test the cork, add `&special=cork`.
 
+### The clay pot of the workshops of chapter 6 (2026-12-21)
+
+The workshops of the greenhouse stand on a large clay pot: the stand "pot" in `SHOP_STANDS`, the kind "pot" of `mound-painter.ts`, and the pictures in `src/render/pot-stand-painter.ts`. CAMPAIGN.md ("Chapter 6") asks for it. The look is Claude's choice, 2026-12-21. It has the same shape as the barrel of chapter 5: a 3D shape with the perspective of the tall tree, a painted top, painted sides and a painted foot. The spider is the mechanic.
+
+- **Seen from above.** The camera sees the thick round rim of terracotta and the soil in it, never the pot from the side. The rim is light at the top left and darker at the bottom right. Under the rim, a band of the inner wall is in shade at the top left and lit at the bottom right. The edge is nearly a circle, a little uneven, as a pot made by hand (`potEdge()`).
+- **The soil.** Dark, moist potting soil, lower than the rim: the rim throws its shade on it from the top left. It has wet patches, crumbs, fibers of peat, bits of bark and small white grains of perlite.
+- **The things.** The bench of the mechanic stands on the soil (the same bench as on the barrel). Around it: a seed packet with a tomato on it and some seeds that fell out, a plant label of wood that leans in the soil, a small trowel with soil on its blade, a ring of moss with a seedling in it, and a drop of water on the rim. Moss grows in five clumps along the rim on the side away from the sun. Old pots have a dull crust of salt on the rim. The sign of the workshop stands in a heap of soil, perlite and chips of clay. A test checks that all things lie on the soil, inside the rim, and that only the drop lies on the rim.
+- **The sun in place of the lamp.** No lamp hangs over the bench. The sun comes through the glass roof from the top left: a warm light over all of the top, and the faint shade of a bar of the roof across the pot (the bars of the greenhouse floor go across too). The light of the shop (`WARMTHS.pot`) is pale and warm, high at the top left, and it reaches far. The soft spot of light on the top (`GLOWS.pot`) is larger than a lantern and does not flicker: it changes only slowly, as thin clouds go by (`SUN` in `mound-view.ts`).
+- **The sides and the foot.** The pot is narrower at its foot, with a thick rim that stands out at its top (`PROFILES.pot` in `mound-view.ts`). From above, the sides show only a little. The pot stands in a wide saucer of clay with a film of water in it. A stack of two small empty pots, a fallen leaf of a tomato plant and some spilt soil lie on the floor next to it.
+- **The colors.** A dull terracotta, a little lighter than the pots of the greenhouse, as the pot is near the camera. The soil is nearly black brown, the moss a deep dull green. A test checks that no color looks like an enemy shot (pink) or like pollen (golden). No outlines: the edges are soft changes of light and shade.
+- **The speed.** All is painted one time, when the stand is made: no filter, and no painting in a frame.
+- **To see it** before the levels of chapter 6 exist: the main session puts `stand: "pot"` in the `shop` of a workshop level of chapter 6, then `?campaign=<id of that level>`. The test `view.test.ts` ("shows a clay pot in the greenhouse") builds it in the greenhouse.
+
 ## 9. Enemies and waves
 
 - A kind of enemy is data in `content/`: figure, size, hit points, behavior, attack.

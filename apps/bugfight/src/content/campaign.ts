@@ -205,6 +205,7 @@ export type Hazard = (typeof HAZARDS)[number];
  * - "basket": a closed picnic basket of wicker at the picnic, with the workshop on its lid.
  * - "raft": a raft of sticks and bark on the pond, tied with grass. It lies on lily pads and rocks a little on the water.
  * - "barrel": the head of a large wine barrel in the vaulted cellar, with the bench of the mechanic under a hanging lamp.
+ * - "pot": a large clay pot full of potting soil in the greenhouse, with the bench of the mechanic on the soil in the sun.
  */
 export const SHOP_STANDS = [
   "tree",
@@ -215,6 +216,7 @@ export const SHOP_STANDS = [
   "basket",
   "raft",
   "barrel",
+  "pot",
 ] as const;
 export type ShopStand = (typeof SHOP_STANDS)[number];
 

@@ -2,13 +2,24 @@ import { expect, test } from "vitest";
 import {
   CAP,
   edgeOf,
+  GLOWS,
   lumpOf,
   MOUND,
   PUPA,
   THINGS_ON_TOP,
   TOP_REACH,
+  WARMTHS,
   type MoundKind,
 } from "./mound-painter.ts";
+import { looksGolden, looksPink } from "./paint-shapes.ts";
+import {
+  PACKET_PAPER,
+  PACKET_TOMATO,
+  POT_CLAY,
+  POT_MOSS,
+  POT_RIM,
+  POT_SOIL,
+} from "./pot-stand-painter.ts";
 
 /** How far the edge of the top is from its middle in the direction of a place (y up, from the sister). */
 function room(place: { x: number; y: number }, kind: MoundKind) {
@@ -17,7 +28,7 @@ function room(place: { x: number; y: number }, kind: MoundKind) {
   return { distance: Math.hypot(x, y), edge: MOUND.radius * edgeOf(Math.atan2(y, x), kind) };
 }
 
-test.each(["tunnels", "brood", "stump", "basket", "raft", "barrel"] as const)(
+test.each(["tunnels", "brood", "stump", "basket", "raft", "barrel", "pot"] as const)(
   "each thing on the top of the mound (%s) lies inside its edge",
   (kind) => {
     for (const thing of [...THINGS_ON_TOP[kind], { ...CAP, radius: CAP.radius * 1.1 }]) {
@@ -83,4 +94,41 @@ test("the barrel is nearly round, with a small flat side for each stave", () => 
   expect(Math.min(...edges)).toBeGreaterThan(0.97);
   expect(Math.max(...edges)).toBeLessThan(1.02);
   expect(lumpOf(1.2, 0.5, "barrel")).toBe(0);
+});
+
+test("the clay pot is round, only a little uneven, as a pot made by hand", () => {
+  const edges = Array.from({ length: 720 }, (_, step) => edgeOf((step / 360) * Math.PI, "pot"));
+  expect(Math.min(...edges)).toBeGreaterThan(0.985);
+  expect(Math.max(...edges)).toBeLessThan(1.015);
+  expect(Math.max(...edges) - Math.min(...edges)).toBeGreaterThan(0.005);
+  expect(lumpOf(1.2, 0.5, "pot")).toBe(0);
+});
+
+test("the things on the pot lie on its soil, inside its rim; only the drop of water lies on the rim", () => {
+  const [drop, ...things] = [...THINGS_ON_TOP.pot].sort(
+    (one, other) => room(other, "pot").distance - room(one, "pot").distance,
+  );
+  expect(drop?.radius).toBeLessThan(12);
+  for (const thing of things) {
+    const { distance } = room(thing, "pot");
+    // The sign stands in a heap of soil at the edge of the soil: its board is a 3D model over the rim.
+    const reach = thing.radius === 36 ? thing.radius * 0.6 : thing.radius;
+    expect(distance + reach).toBeLessThan(MOUND.radius * POT_RIM.inner);
+  }
+});
+
+test("the colors of the clay pot are dull: nothing looks like an enemy shot or like pollen", () => {
+  for (const tone of [POT_CLAY, POT_SOIL, POT_MOSS, PACKET_PAPER, PACKET_TOMATO]) {
+    expect(looksPink(tone)).toBe(false);
+    expect(looksGolden(tone)).toBe(false);
+    expect(tone.saturation).toBeLessThanOrEqual(50);
+  }
+});
+
+test("the sun on the pot comes from the top left, high over the figures", () => {
+  expect(WARMTHS.pot.x).toBeLessThan(0);
+  expect(WARMTHS.pot.y).toBeGreaterThan(0);
+  expect(WARMTHS.pot.height).toBeGreaterThan(WARMTHS.barrel.height);
+  expect(GLOWS.pot.x).toBeLessThan(0);
+  expect(GLOWS.pot.y).toBeGreaterThan(0);
 });
