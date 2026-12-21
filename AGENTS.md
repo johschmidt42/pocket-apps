@@ -94,6 +94,7 @@ packages/ui/               UI components (vendor code) and the Tailwind theme (g
   src/drag-sort.ts         useDragSort(), moveTo(), moveById(): drag and drop to sort a list (own code).
   src/drag-handle.tsx      DragHandle: the grip at the left of a row (own code).
   src/sort-hint.tsx        SortHint: the screen reader hint for the grips. Once per page (own code).
+  src/slider.tsx           Slider: a slider for one number, with a name for screen readers (own code).
 packages/vite-config/      Shared Vite config. Reads app info and pocket-apps.config.json.
   pwa.js                   The PWA files of an app: manifest, icons from the emoji, theme color.
   service-worker.js        The one service worker of the site (release/sw.js). Apps start from the copy.
