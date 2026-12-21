@@ -1513,6 +1513,47 @@ export function createEffects(seed: number): Effects {
           // The falling raindrop of the lesson only has a sound.
           case "drop-falling":
             break;
+          // Seven in a burning spot of the midday heat: a wisp of steam.
+          case "seven-smokes":
+            particles.burst(event.x, event.y, STEAM);
+            break;
+          // The big feet of the mantis hit the crown: dust.
+          case "mantis-land":
+            particles.burst(event.x, event.y, LANDING_DUST);
+            break;
+          // The greenhouse: these have only a sound, or their own view draws them (`flytraps-view.ts`,
+          // `poison-view.ts`, `heat-view.ts`, `mantis-marks-view.ts`).
+          case "feeding-goal":
+          case "feeding-swarm":
+          case "flytrap-bounce":
+          case "flytrap-ready":
+          case "flytrap-snap":
+          case "flytrap-warn":
+          case "pest-poisoned":
+          case "pests-gone":
+          case "sprayer-puff":
+          case "sprayer-warn":
+          case "roof-drop-burst":
+          case "roof-drop-forms":
+          case "roof-drop-hit":
+          case "spot-burns":
+          case "spot-hot":
+          case "sun-burns":
+          case "sun-covered":
+          case "mantis-cock":
+          case "mantis-display":
+          case "mantis-groom":
+          case "mantis-hatch":
+          case "mantis-lay":
+          case "mantis-leap":
+          case "mantis-lock":
+          case "mantis-miss":
+          case "mantis-notice":
+          case "mantis-rattle":
+          case "mantis-strike":
+          case "mantis-unfold":
+          case "mantis-walk":
+            break;
           case "bombard":
           case "mortar-shot":
             particles.burst(event.x, event.y, BANG);
