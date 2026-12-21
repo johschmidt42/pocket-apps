@@ -4,6 +4,7 @@ import { CandleSign } from "./candle-sign.tsx";
 import { FeedingSign } from "./feeding-sign.tsx";
 import { HeatSign } from "./heat-sign.tsx";
 import { JungleSign } from "./jungle-sign.tsx";
+import { PitcherSign } from "./pitcher-sign.tsx";
 import { PoisonSign } from "./poison-sign.tsx";
 import { VaultSign } from "./vault-sign.tsx";
 import { FrogSign } from "./frog-sign.tsx";
@@ -2285,6 +2286,7 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "cactus-house": mealybug,
   "midday-heat": <HeatSign />,
   "palm-house": owlbutterfly,
+  "bog-bench": <PitcherSign />,
   "feeding-time": <FeedingSign />,
   jungle: <JungleSign />,
 };

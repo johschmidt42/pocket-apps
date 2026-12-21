@@ -61,11 +61,10 @@ export const BOSS_MUSIC = {
   dragonfly: "musicBossDragonfly",
   giantmosquito: "musicBossMosquito",
   ironwoodlouse: "musicBossWoodlouse",
-  // For now the old piece of the giant centipede (CAMPAIGN.md, chapter 6).
+  // Chapter 6 takes pieces of the library again (the user, 2026-12-21: few credits for music; CAMPAIGN.md, chapter 6):
+  // the old piece of the giant centipede, the alarm of the ant nest, and the western title (a duel).
   walkingleaf: "musicBossLeaf",
-  // For now: an old take that no fight plays any more. The main session can set her own piece (a duel).
   mantis: "musicBossMantis",
-  // The alarm of the ant nest, as planned in CAMPAIGN.md: no level plays it now, and each boss has a piece of its own.
   atlasmoth: "musicBossAtlas",
 } as const satisfies Record<BossChoice, SoundName>;
 

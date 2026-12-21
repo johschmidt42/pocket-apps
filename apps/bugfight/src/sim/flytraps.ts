@@ -1,6 +1,11 @@
 import { bodyOf } from "../content/enemies.ts";
 import { FEEDING } from "../content/feeding.ts";
-import { FLYTRAP, type FlytrapBody, type FlytrapPlan } from "../content/flytraps.ts";
+import {
+  FLYTRAP,
+  type FlytrapBody,
+  type FlytrapPlace,
+  type FlytrapPlan,
+} from "../content/flytraps.ts";
 import { CHAMPAGNE_CORK } from "../content/weapons.ts";
 import { hurtsBoss } from "./boss.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
@@ -43,12 +48,7 @@ export function restOf(trap: Pick<Flytrap, "x" | "y" | "turn" | "long">): Point 
   };
 }
 
-function trapAt(
-  id: number,
-  place: { x: number; y: number; turn: number },
-  long: number,
-  plan: FlytrapPlan,
-): Flytrap {
+function trapAt(id: number, place: FlytrapPlace, long: number, plan: FlytrapPlan): Flytrap {
   const trap: Flytrap = {
     id,
     ...place,

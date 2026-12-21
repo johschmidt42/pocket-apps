@@ -1,4 +1,4 @@
-import { CAMPAIGN, type CampaignLevel, type PartId } from "./campaign.ts";
+import { CAMPAIGN, chapterWorkshop, type CampaignLevel, type PartId } from "./campaign.ts";
 import {
   forkOf,
   passed,
@@ -85,9 +85,9 @@ export const firstLoop = (): PartId | null =>
   firstPartWith(({ stock }) => stock.talismanPlaces > NO_TALISMANS.places);
 
 /**
- * The chapters with a column in the overview: all parts that start with a workshop (the fork workshop; in chapter 6 it
- * has no fork yet). The tutorial sells only spots.
+ * The chapters with a column in the overview: all parts that start with a workshop (`chapterWorkshop()`). The tutorial
+ * sells only spots.
  */
 export const CATALOG_PARTS: readonly PartId[] = CAMPAIGN.filter(
-  ({ levels }) => levels[0]?.kind === "workshop",
+  (part) => chapterWorkshop(part) !== null,
 ).map(({ id }) => id);

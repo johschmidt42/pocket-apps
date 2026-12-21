@@ -696,9 +696,10 @@ const CHAPTER_5_TOUGHER: Partial<Record<EnemyKindName, number>> = {
 };
 
 /**
- * The tougher enemies of chapter 6: Seven brings the end gear of chapter 5. The known guests are 1.1 times as tough as in
- * chapter 5. The new guests of the greenhouse (from the fungus gnats to the owl butterflies) are not in the list: their
- * hit points are for this chapter. The chapter is harder through more danger: the poison, the heat, the swarms.
+ * The tougher enemies of chapter 6: Seven brings the end gear of chapter 5. The guests of chapter 5 are 1.1 times as tough
+ * as there. The wood ants, the kamikaze ants and the caterpillars were not in chapter 5: they get the values of their
+ * kin (the carpenter ants, the flying ants). The new guests of the greenhouse (from the fungus gnats to the owl
+ * butterflies) are not in the list: their hit points are for this chapter. The chapter is harder through more danger: the poison, the heat, the swarms.
  */
 const CHAPTER_6_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   ant: 5.6,
@@ -2390,13 +2391,25 @@ export function levelToShowIn(
 }
 
 /**
- * The number of workshops of its part that the player passed before this level, without the workshop at the start of a
- * chapter (the fork workshop; in chapter 6 it has no fork yet). After each of these workshops, the fight gets a variation
- * of its music (the user's wish, 2026-12-13).
+ * The workshop at the start of a chapter: its first level (the fork workshop; in chapter 6 it has no fork yet), or null.
+ * The tutorial starts with a lesson.
+ */
+export function chapterWorkshop(part: CampaignPart): CampaignLevel | null {
+  const [first] = part.levels;
+  return first?.kind === "workshop" ? first : null;
+}
+
+/**
+ * The number of workshops of its part that the player passed before this level, without the workshop at the start of the
+ * chapter (`chapterWorkshop()`). After each of these workshops, the fight gets a variation of its music (the user's wish,
+ * 2026-12-13).
  */
 export function workshopsBefore(level: CampaignLevel): number {
-  const { levels } = partOf(level);
-  return levels.slice(1, levels.indexOf(level)).filter((entry) => entry.kind === "workshop").length;
+  const part = partOf(level);
+  const start = chapterWorkshop(part);
+  return part.levels
+    .slice(0, part.levels.indexOf(level))
+    .filter((entry) => entry.kind === "workshop" && entry !== start).length;
 }
 
 /**

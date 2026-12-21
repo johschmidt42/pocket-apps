@@ -76,8 +76,7 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
 
 /**
  * The first chapter whose workshops sell each talisman (the user, 2026-12-17). The cheap ones (less than 200 pollen) come
- * from chapter 1 on, the ones for 200 from chapter 3 on, and the ones for 250 or more from chapter 6 on. Chapters 6 to 9
- * are not built yet: until then, only the free play has these talismans.
+ * from chapter 1 on, the ones for 200 from chapter 3 on, and the ones for 250 or more from chapter 6 on.
  */
 export const TALISMAN_CHAPTERS: Record<Talisman, number> = {
   pouch: 1,

@@ -428,17 +428,17 @@ The greenhouse (`greenhouse`). The user on 2026-12-21: "Dann Zeit für chapter 6
 0. "The Potting Bench" ("Der Pflanztisch"), a workshop in the form `potting`. Later it gets the fork of the chapter.
 1. "The Seed Trays" ("Die Anzuchtschalen"), waves in `potting`: the fungus gnats rise out of the soil of the trays. Fungus gnats; flying ants; fungus gnats with caterpillars; leafcutter ants with fungus gnats; fungus gnats with hover flies. 1.4 times the normal number.
 2. "The Tomato House" ("Das Tomatenhaus"), waves in `tomatoes`: the whiteflies in their clouds. Whiteflies; fire ants; whiteflies with fungus gnats; whiteflies with carpenter ants; mosquitoes with whiteflies. 1.7 times.
-3. The first hazard level: "Pest Control" ("Schädlingsbekämpfung"), in `tomatoes`: the gardener sprays poison against the pests. The clouds drift through the field: they hurt Seven, and they kill the enemies in them. Seven leads the pests into the clouds.
+3. The first hazard level: "Pest Control" ("Schädlingsbekämpfung"), in `tomatoes`: the gardener sprays poison against the pests. The clouds drift through the field: they hurt Seven, and they kill the enemies in them. Seven leads the pests into the clouds. The pests are aphids, fruit flies, mosquitoes, whiteflies and fungus gnats.
 4. "The Orchid House" ("Das Orchideenhaus"), waves in `orchids`: the froghoppers and their foam. Froghoppers; hover flies; froghoppers with whiteflies; wood ants with froghoppers; froghoppers with fungus gnats. 1.25 times.
 5. The first mini boss: "The Walking Leaf" ("Das Wandelnde Blatt"), in `orchids`: a giant leaf insect that hides among the leaves that fall.
 6. Workshop 1.
 7. "The Cactus House" ("Das Kakteenhaus"), waves in `cacti`: the mealybugs in their wax wool. Mealybugs; froghoppers; mealybugs with fungus gnats; fire ants with whiteflies; mealybugs with froghoppers. 1.15 times.
-8. The second hazard level: "Midday Heat" ("Mittagshitze"), in `cacti`: the drops on the glass of the roof focus the sun. Burning spots move over the field: they burn the enemies that fly through them, and they hurt Seven.
+8. The second hazard level: "Midday Heat" ("Mittagshitze"), in `cacti`: the drops on the glass of the roof focus the sun. Burning spots move over the field: they burn the enemies that fly through them, and they hurt Seven. The guests are ants, hover flies and the mealybugs with their ants.
 9. "The Palm House" ("Das Palmenhaus"), waves in `palmhouse`: the owl butterflies with the eyes on their wings. Owl butterflies; leafcutter ants; owl butterflies with whiteflies; mealybugs with owl butterflies; owl butterflies with froghoppers. 0.75 times.
 10. The second mini boss: "The Atlas Moth" ("Der Atlasspinner"), in `palmhouse`: a giant moth whose wing tips look like the heads of snakes.
 11. Workshop 2.
 12. "The Bog Bench" ("Das Moorbeet"), waves in `carnivores`, among the pitcher plants and the sundews. Fungus gnats with whiteflies; kamikaze ants; froghoppers with mealybugs; owl butterflies; mealybugs with fire ants. The normal number.
-13. The third hazard level: "Feeding Time" ("Fütterungszeit"), in `carnivores`: large flytraps at all edges, and swarms that Seven feeds to them.
+13. The third hazard level: "Feeding Time" ("Fütterungszeit"), in `carnivores`: large flytraps at the sides and at the top (the bottom stays free for Seven), and swarms that Seven feeds to them. These traps are hungry: they bite by themselves, and a bite can hurt Seven.
 14. "The Jungle" ("Der Dschungel"), six waves in `carnivores` with nearly all guests of the chapter: the longest level. Owl butterflies with fungus gnats; flying ants; froghoppers with whiteflies; mealybugs with hover flies; owl butterflies with froghoppers; mealybugs, owl butterflies and fungus gnats. 0.7 times.
 15. Workshop 3, in `dome`.
 16. "The Praying Mantis" ("Die Gottesanbeterin"): the boss fight with 5 phases, in `dome`, on the crown of a large plant under the glass dome. She hides as a stem and strikes fast. She never holds Seven.
@@ -447,9 +447,9 @@ Rules and numbers:
 
 - **New enemies:** the fungus gnat (it comes from below, out of the pots), the whitefly (a cloud that splits when a stone goes into it), the froghopper (it jumps far, and it leaves a ball of foam that stops stones), the mealybug (its wax wool takes the first hits; it does not fly, so ants carry it) and the owl butterfly (it opens its wings to show two large eyes and shoots; open, it takes more damage). See their sections in [DESIGN.md](DESIGN.md).
 - **The flytraps** are in each level of the chapter, at other places in each form (`GREENHOUSE_FLYTRAPS` in `src/content/flytraps.ts`, `wavesOfLevel()` gives them to the waves). The bosses have none.
-- **The map** has no painted picture yet: the path is the snake of chapter 5, which has the same order of levels. New signs: the poison, the heat, the feeding time (an open flytrap) and the jungle (eyes between large leaves).
+- **The map** has no painted picture yet: the path is the snake of chapter 5, which has the same order of levels. New signs: the poison, the heat, the bog bench (a pitcher plant), the feeding time (an open flytrap) and the jungle (eyes between large leaves).
 - **Tougher enemies:** `CHAPTER_6_TOUGHER`: the known kinds are 1.1 times as tough as in chapter 5. Seven comes with the end gear of chapter 5. The chapter is harder through more danger, not only through hit points (see "The difficulty rises like a saw").
-- **The workshops** stand on a large clay pot (the stand "pot"). They sell the third place for a talisman, the bark doll (a special weapon, 130) and the talismans of chapter 6.
+- **The workshops** stand on a large clay pot (the stand "pot"). They sell the third place for a talisman, the bark doll (a special weapon, 130), the talismans of chapter 6, the fifth step of the magazine (550, after the Walking Leaf) and the fire power 7 (600, after the Atlas Moth).
 - **The music** reuses pieces of the library (the user, 2026-12-21: few credits are left for music): the greenhouse piece for the levels, its second take after the first workshop, the second take of the pond piece after the second workshop, the old piece of the giant centipede for the Walking Leaf, the alarm of the ant nest for the Atlas Moth, the western title for the mantis (a duel), and the calm title for the map.
 
 ## The journey (a test since 2026-12-07, a setting since 53.0)

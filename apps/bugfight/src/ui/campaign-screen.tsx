@@ -163,7 +163,7 @@ export function CampaignScreen({
         />
         <div className="absolute bottom-[2.5cqw] left-[5cqw] flex h-[9cqw] w-[38cqw] flex-col justify-center gap-[0.5cqw]">
           {level === null ? (
-            <p className={cn(SMALL, "text-[2cqw]")}>{texts.campaignDone}</p>
+            <p className={cn(SMALL, "text-[2cqw]")}>{texts.campaignDone(CAMPAIGN.length - 1)}</p>
           ) : (
             <>
               <p

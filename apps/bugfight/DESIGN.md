@@ -3613,7 +3613,7 @@ The gardener sprays poison against the pests of the tomato house.
 - **The sprayer:** a brass nozzle on a lance, in a green glove. It slides along a rail at the top, the left or the right edge. Before it sprays, it shakes and drips for 0.9 seconds, and a row of pink dots on the floor shows the way of each cloud. The dots come one after the other from the nozzle.
 - **The patterns:** a puff (one cloud), a fan (3), a wide fan (5), a burst (3 clouds in a line) and a sweep (the nozzle moves along its rail while it sprays: a curtain). 32 sprays come in five parts: single puffs, fans and bursts from the sides, curtains, long curtains from all rails, and a finale with a second sprayer.
 - **The clouds:** dull yellow green. They fly out, slow down, grow from a radius of 34 to 108, drift a little down and fade after 6.6 seconds. A thick cloud hurts Seven (one spot).
-- **The pests:** a cloud kills each pest in it when it rests (slower than 160 units per second). A cloud in flight kills nothing: else the clouds killed the pests without the player. The pests are in one list, `POISON_PESTS` (aphids, fruit flies, mosquitoes, house flies). The whiteflies and the fungus gnats go into it when they are built. The guests are rows of aphids, squads of mosquitoes, swarms of fruit flies and a wave of house flies.
+- **The pests:** a cloud kills each pest in it when it rests (slower than 160 units per second). A cloud in flight kills nothing: else the clouds killed the pests without the player. The pests are in one list, `POISON_PESTS` (aphids, fruit flies, mosquitoes, house flies, whiteflies, fungus gnats). The guests are rows of aphids, squads of mosquitoes, a swarm of fruit flies, the clouds of the whiteflies and the fungus gnats (2026-12-22: they took the places of a swarm of fruit flies and of the house flies).
 - **The play:** Seven leads the pests into the clouds. A pest that the poison kills gives two times its share. When the last pest is gone after the last spray, the mist clears, and the end gives 10 grains.
 
 #### Midday Heat
@@ -3624,7 +3624,7 @@ Drops of water on the glass roof of the cactus house focus the sun into spots on
 - **The steps:** the drop forms (0.8 s, no light), its spot gets warm (2 s, pale and large), hot (1.5 s, smaller, with a pink ring that pulses faster and the first smoke), and then it burns (an orange core, smoke and embers). Only the light of a spot glows: the floor does not. From the noon at second 47, each step takes 0.6 times as long.
 - **The danger:** a burning spot sets the enemies in it on fire (24 damage, each 0.4 seconds). Seven in a burning spot smokes, and after 0.32 seconds it burns him (one spot). A guest that dies while the sun burns it gives two times its share.
 - **The answer:** Seven shoots the drop on the roof. A drop has 100 hit points: a few stones burst it. A drop that bursts gives a grain, and its spot goes out at once. The special weapons and the beam burst drops too.
-- **The guests:** the enemies of the cactus house come in waves (`HEAT_GUESTS`: ants, fire ants, carpenter ants and hover flies). The mealybugs go into the list when they are built. When the last drop and the last guest are gone, a cloud covers the sun, and the end gives 6 grains.
+- **The guests:** the enemies of the cactus house come in waves (`HEAT_GUESTS`: ants, fire ants, hover flies, and the mealybugs with the ants that carry them; 2026-12-22: the mealybugs took the place of the carpenter ants). When the last drop and the last guest are gone, a cloud covers the sun, and the end gives 6 grains.
 
 **Balance** (2026-12-21). The gear of the start of chapter 6: fire power 6, double barrel, chili pierce stones, the refill drum (all third steps), the fan (second step). The enemies are 1.1 times as tough as in chapter 5 (chapter 6 has no own values yet).
 
@@ -3634,7 +3634,7 @@ Drops of water on the glass roof of the cactus house focus the sun into spots on
 | Does nothing         | Lost after 50 s, 43 grains                        | Lost after 59 s, 15 grains                   |
 | Only fires           | Lost after 53 s                                   | Lost after 110 s                             |
 
-The bot burst 37 or 38 of the 38 drops. The poison killed 83 to 99 pests. The bot dodges much better than a person, so for a person both levels are harder than for the bot.
+The bot burst 37 or 38 of the 38 drops. The poison killed 83 to 99 pests. The bot dodges much better than a person, so for a person both levels are harder than for the bot. With the new guests (2026-12-22, 12 games, the tougher enemies of chapter 6), the bot lost 2.4 spots in Pest Control and 1.7 in Midday Heat.
 
 **First tries that failed:**
 

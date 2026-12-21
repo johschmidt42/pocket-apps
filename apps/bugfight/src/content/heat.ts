@@ -1,6 +1,6 @@
 import type { AntGroup, EnemyKindName } from "./enemies.ts";
 import { mostGuestGrains, type GuestWave } from "./guests.ts";
-import { FIRST_ANTS } from "./waves.ts";
+import { FIRST_ANTS, WAVES } from "./waves.ts";
 
 // The numbers of "Midday Heat" ("Mittagshitze"): the second hazard level of chapter 6, in the cactus house (2026-12-21).
 // Drops of water hang on the glass of the roof. Each drop is a small lens: it focuses the sun into a spot on the floor
@@ -10,14 +10,16 @@ import { FIRST_ANTS } from "./waves.ts";
 // times in seconds.
 
 /**
- * The kinds of the enemies that come into the cactus house: the ants that keep the mealybugs, and the hover flies. The
- * mealybugs of chapter 6 go into this list when they are built.
+ * The kinds of the enemies that come into the cactus house: the mealybugs with the ants that carry them, other ants,
+ * and the hover flies.
  */
 export const HEAT_GUESTS = [
   "ant",
   "fireant",
   "carpenter",
   "hoverfly",
+  "mealybug",
+  "herder",
 ] as const satisfies readonly EnemyKindName[];
 
 /** A drop forms on the glass at the second `at`, at this x. Its height on the glass is `y` (without it, `HEAT.drop.y`). */
@@ -72,7 +74,7 @@ export const HEAT = {
     { at: 0.4, wave: { ants: block(8, 3) }, grains: 6 },
     { at: 14, wave: { hoverflies: block(8, 3) }, grains: 6 },
     { at: 29, wave: { fireants: block(10, 3) }, grains: 7 },
-    { at: 46.5, wave: { carpenters: block(8, 2) }, grains: 6 },
+    { at: 46.5, wave: WAVES.mealybugs, grains: 6 },
     { at: 55, wave: { ants: block(8, 2) }, grains: 4 },
   ] satisfies GuestWave[],
   noon: 47,

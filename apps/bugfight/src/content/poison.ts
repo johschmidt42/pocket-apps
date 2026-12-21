@@ -10,14 +10,16 @@ import { WAVES } from "./waves.ts";
 // `sim/poison.ts`. All lengths are in field units, all times in seconds.
 
 /**
- * The kinds that the poison kills: the pests of the tomato house. Only these kinds come as guests in the level. The new
- * pests of chapter 6 (the whiteflies and the fungus gnats) go into this list when they are built.
+ * The kinds that the poison kills: the pests of the tomato house, with the whiteflies and the fungus gnats of chapter 6.
+ * Only these kinds come as guests in the level.
  */
 export const POISON_PESTS = [
   "aphid",
   "fruitfly",
   "mosquito",
   "housefly",
+  "whitefly",
+  "fungusgnat",
 ] as const satisfies readonly EnemyKindName[];
 
 /** The rail of a nozzle: along the top edge (it sprays down), or along the left or the right edge (it sprays across). */
@@ -113,9 +115,9 @@ export const POISON = {
   guests: [
     { at: 0.4, wave: aphids(10, 130), grains: 5 },
     { at: 10.5, wave: { mosquitoes: { squads: 3, top: 300 } }, grains: 6 },
-    { at: 25.5, wave: { fruitflies: { count: 36, top: 190 } }, grains: 6 },
+    { at: 25.5, wave: WAVES.whiteflies, grains: 6 },
     { at: 33.5, wave: aphids(8, 150), grains: 3 },
-    { at: 41.5, wave: WAVES.houseflies, grains: 5 },
+    { at: 41.5, wave: WAVES.fungusgnats, grains: 5 },
     { at: 47.5, wave: { mosquitoes: { squads: 4, top: 300 } }, grains: 6 },
     { at: 54.5, wave: { fruitflies: { count: 30, top: 190 } }, grains: 5 },
     { at: 60, wave: aphids(12, 140), grains: 4 },

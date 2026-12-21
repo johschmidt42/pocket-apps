@@ -3482,8 +3482,9 @@ const ENGLISH = {
     `Level ${String(number)}: ${name}${cleared ? ` (${["cleared", ...got.map((bonus) => bonus.toLowerCase()), ...(full ? ["complete"] : [])].join(", ")})` : ""}`,
   /** The pollen that Seven has, at the jar of the workshop. */
   pollenOwned: (pollen: number) => `Your pollen: ${String(pollen)}`,
-  /** The map after the last level. */
-  campaignDone: "Chapter 6 complete! Chapter 7 comes soon.",
+  /** The map after the last level, with the number of the last chapter. */
+  campaignDone: (last: number) =>
+    `Chapter ${String(last)} complete! Chapter ${String(last + 1)} comes soon.`,
   /** The end of a won level of the campaign. */
   levelWon: "Level cleared!",
   /** The title after the last level of a part in one journey. */
@@ -5970,7 +5971,7 @@ const GERMAN: Texts = {
     froghopper:
       "Der beste Springer von allen: Sie sitzt still, duckt sich und springt dann weit in einem flachen Bogen. In der Luft ist sie über deinen Kernen. Ihr alter Platz behält einen Ball aus Schaum, der einige Sekunden lang Kerne fängt. Duckt sie sich und sieht dich an, springt sie auf dich: Flieg weg.",
     mealybug:
-      "Ein weiches Insekt des Gewächshauses unter einem Mantel aus weißer Wachswolle. Es kann nicht fliegen: Eine Ameise trägt es. Das Wachs fängt die ersten Treffer ab, und ein Kern macht nur einen Teil seines Schadens, bis das Wachs weg ist. Chili brennt das Wachs auf einmal ab. Ab und zu schnippt sie einen klebrigen Tropfen Honigtau auf Seven. Schieß auf ihre Ameise: Die Laus fällt zu Boden und gibt ihren Pollen.",
+      "Ein weiches Insekt des Gewächshauses unter einem Mantel aus weißer Wachswolle. Es kann nicht fliegen: Eine Ameise trägt es. Das Wachs fängt die ersten Treffer ab, und ein Kern macht nur einen Teil seines Schadens, bis das Wachs weg ist. Chili brennt das Wachs auf einmal ab. Ab und zu schnippt es einen klebrigen Tropfen Honigtau auf Seven. Schieß auf seine Ameise: Die Laus fällt zu Boden und gibt ihren Pollen.",
     herder:
       "Wegameisen halten Wollläuse wie Vieh für ihren süßen Honigtau und tragen sie zu neuen Pflanzen. Sie hält ihre Laus von oben: Ihre Flügel an den Seiten sind ein Ziel. Ist ihre Laus weg, wird sie wütend, stürzt sich auf Seven und spuckt dann.",
     owlbutterfly:
@@ -6926,7 +6927,8 @@ const GERMAN: Texts = {
   levelLabel: (number, name, cleared, full, got) =>
     `Level ${String(number)}: ${name}${cleared ? ` (${["geschafft", ...got.map((bonus) => bonus.charAt(0).toLowerCase() + bonus.slice(1)), ...(full ? ["komplett"] : [])].join(", ")})` : ""}`,
   pollenOwned: (pollen) => `Deine Pollen: ${String(pollen)}`,
-  campaignDone: "Kapitel 6 geschafft! Kapitel 7 kommt bald.",
+  campaignDone: (last) =>
+    `Kapitel ${String(last)} geschafft! Kapitel ${String(last + 1)} kommt bald.`,
   levelWon: "Level geschafft!",
   partCleared: {
     tutorial: "Tutorial geschafft!",
