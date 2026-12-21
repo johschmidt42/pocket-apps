@@ -1,4 +1,6 @@
 import type { LampPlan } from "./lamps.ts";
+import type { FlytrapPlan } from "./flytraps.ts";
+import type { FeedingGroup } from "./feeding.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import {
   ANT_QUEEN,
@@ -121,6 +123,8 @@ import type {
 export type Wave = {
   /** The lamps of the cellar (chapter 5). Without them, the place is bright. */
   lamps?: LampPlan;
+  /** The Venus flytraps of the greenhouse (chapter 6). */
+  flytraps?: FlytrapPlan;
   ants?: AntGroup;
   /** The block of carpenter ants: a block as the one of the flying ants. */
   carpenters?: AntGroup;
@@ -281,6 +285,8 @@ export type Wave = {
   mousetraps?: MousetrapGroup;
   /** The candles on their wheel: only in their hazard level of chapter 5 (see `content/candles.ts`). */
   candles?: CandleGroup;
+  /** The hungry flytraps and their swarms: only in the hazard level "Feeding Time" of chapter 6 (see `content/feeding.ts`). */
+  feeding?: FeedingGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */

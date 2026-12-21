@@ -13,6 +13,7 @@ import {
 } from "../content/weapons.ts";
 import type { Course } from "./bottle-course.ts";
 import type { Chandelier, TrapFloor } from "./cellar-hazards-state.ts";
+import type { Feeding, Flytrap } from "./state-flytraps.ts";
 import { createEnemies } from "./enemies.ts";
 import type { Countdown, Point, RowAttack } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
@@ -171,6 +172,7 @@ export type * from "./state-forest.ts";
 export type * from "./state-picnic.ts";
 export type * from "./state-pond.ts";
 export type * from "./state-cellar.ts";
+export type * from "./state-flytraps.ts";
 export type * from "./state-boss-seedcracker.ts";
 export type * from "./state-boss-giantcutter.ts";
 export type * from "./state-boss-bulletant.ts";
@@ -693,6 +695,10 @@ export type GameState = {
   wave: Wave;
   /** The lamps of the cellar, from the lowest to the highest one. Empty in all other places (`lamps.ts`). */
   lamps: Lamp[];
+  /** The Venus flytraps of the greenhouse. Empty in all other places (`flytraps.ts`). */
+  flytraps: Flytrap[];
+  /** The level "Feeding Time", or null in all other levels (`feeding.ts`). */
+  feeding: Feeding | null;
   player: Player;
   puffs: Puff[];
   seeds: Seed[];
@@ -841,6 +847,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     lootDice: { seed: (seed ^ 0x9e3779b9) >>> 0 },
     wave,
     lamps: [],
+    flytraps: [],
+    feeding: null,
     player: {
       x: 0,
       y: -FIELD.height / 2 + 150,

@@ -289,6 +289,13 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "great-gust": "greatGust",
   "dark-comes": "darkComes",
   "dark-bites": "darkBites",
+  // The Venus flytraps and "Feeding Time".
+  "flytrap-snap": "flytrapSnap",
+  "flytrap-ready": "flytrapReady",
+  "flytrap-bounce": "flytrapBounce",
+  "flytrap-warn": "flytrapWarn",
+  "feeding-swarm": "feedingSwarm",
+  "feeding-goal": "feedingGoal",
   "seed-crack": "seedCrack",
   "seed-toss": "seedToss",
   "seed-slam": "seedSlam",

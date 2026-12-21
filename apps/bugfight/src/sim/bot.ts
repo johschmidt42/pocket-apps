@@ -21,6 +21,7 @@ import { fightRoachKing } from "./bot-roachking.ts";
 import { fightStag } from "./bot-stag.ts";
 import { createBottlePilot } from "./bot-bottles.ts";
 import { fightCellar } from "./bot-cellar.ts";
+import { isUnderHead, outOfBites, trapToShoot, trapToWait } from "./bot-flytraps.ts";
 import { fightWeather } from "./bot-weather.ts";
 import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
 import { playPearl } from "./bot-pearl.ts";
@@ -77,6 +78,9 @@ const BODY_KEEP = 100;
 /** The bot fires a chestnut rocket at a group of at least this many enemies, and then waits this time. */
 const ROCKET_GROUP = 5;
 const ROCKET_PAUSE_SECONDS = 6;
+/** The bot shoots a flytrap with this many enemies in its jaws, and in "Feeding Time" with this many. */
+const TRAP_PREY = 2;
+const FEED_PREY = 3;
 
 /**
  * The weapon for a target. The kind of the target chooses (see `botWeapon` in `enemy-kinds.ts`): for example the gas
@@ -170,8 +174,17 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const wanted =
       hint === "gas" || hint === "spray" ? "spray" : weaponFor(target, own, player.primary);
     const weapon = wanted === "spray" && !player.hasGas ? player.primary : wanted;
+    // A flytrap of the greenhouse with enemies in its jaws: under its head, and fire (`bot-flytraps.ts`).
+    const trap = trapToShoot(state, state.wave.feeding === undefined ? TRAP_PREY : FEED_PREY);
+    // In "Feeding Time", it waits under the trap nearest to the swarm, and holds its fire.
+    const wait = trap === null ? trapToWait(state) : null;
+    if (trap !== null) wantX = trap.x;
+    else if (wait !== null) wantX = wait.x;
     // In the bottle run, it fires all the time: the glasses in the way break.
-    const aimed = nearest < 50 || state.wave.bottles !== undefined;
+    const aimed =
+      (nearest < 50 && wait === null) ||
+      state.wave.bottles !== undefined ||
+      (trap !== null && isUnderHead(state, trap));
     const targetX = wantX;
     if (weapon === "spray" && wantY === height) {
       const column = targets.filter((enemy) => Math.abs(enemy.x - wantX) < COLUMN_WIDTH);
@@ -362,6 +375,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The bottle run: along the best way between the things.
     const pilot = throughBottles(state);
     if (pilot !== undefined) ({ x: wantX, y: wantY } = pilot);
+
+    // A hungry flytrap of "Feeding Time" that warns: out of its bite.
+    if (state.flytraps.length > 0)
+      ({ x: wantX, y: wantY } = outOfBites(state, { x: wantX, y: wantY }));
 
     wantX = outOfRisingLanes(state, wantX);
     const away = awayFromStink(state, wantX, wantY);

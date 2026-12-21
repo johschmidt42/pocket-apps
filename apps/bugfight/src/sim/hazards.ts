@@ -17,6 +17,7 @@ import { candleHint, candlePart, doCandlesBurn } from "./candles.ts";
 import { areTrapsThere, trapHint } from "./mousetraps.ts";
 import { trapPart } from "./trap-chain.ts";
 import { isStormOn, showsStormHint, stormPart } from "./storm.ts";
+import { feedingHint, feedingPart, isFeedingOn } from "./feeding.ts";
 import { isSwatterComing, showsSwatterHint, swatterPart } from "./swatter.ts";
 
 /**
@@ -52,6 +53,7 @@ export const HAZARD_GROUPS = [
   "mousetraps",
   "candles",
   "coal",
+  "feeding",
 ] as const satisfies readonly (keyof Wave)[];
 type HazardGroup = (typeof HAZARD_GROUPS)[number];
 
@@ -155,6 +157,8 @@ const HAZARD_SIMS: Record<HazardGroup, HazardSim> = {
   candles: { running: doCandlesBurn, part: candlePart, hint: candleHint, stands: true },
   // Won when the last lump of the last load is gone. The lumps roll over the floor.
   coal: { running: isCoalComing, part: coalPart, hint: coalHint, stands: true },
+  // Won when the goal is reached or the last swarm came, and no enemy is left. The pots stand on the bog bench.
+  feeding: { running: isFeedingOn, part: feedingPart, hint: feedingHint, stands: true },
 };
 
 /** The hazard of the wave now, or null in a level with waves, a lesson or a boss fight. */

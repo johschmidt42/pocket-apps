@@ -1,6 +1,7 @@
 import type { LessonStep } from "../content/campaign.ts";
 import { isBoss } from "./boss.ts";
 import { isLootless } from "./enemy-kinds.ts";
+import { feedingKept } from "./feeding-pollen.ts";
 import type { Enemy, GameState } from "./state.ts";
 
 // The fixed sum of pollen of a level of the campaign (`round.budget`; the user's wish, 2026-12-12: "ich würde gerne fix
@@ -40,7 +41,8 @@ export function openGrains(state: GameState): number {
   if (budget === null) return Infinity;
   if (bossKeepsPollen(state)) return 0;
   const open = Math.round((budget * openWaves(state)) / count);
-  return Math.max(open - state.dropped, 0);
+  // "Feeding Time" opens its pollen with its swarms, and keeps the shower of its goal until the goal.
+  return Math.max(open - state.dropped - feedingKept(state), 0);
 }
 
 /** True if the enemy is alive and drops a share of the pollen of its wave when it dies. */

@@ -7,6 +7,8 @@ import { moveDrops, moveEnemies } from "./enemies.ts";
 import { moveSkins } from "./mayflies.ts";
 import { woodlouseClashes } from "./woodlouse-balls.ts";
 import { lampHits, moveLamps } from "./lamps.ts";
+import { flytrapHits, moveFlytraps } from "./flytraps.ts";
+import { feedingTime } from "./feeding.ts";
 import { candleHits } from "./candles.ts";
 import { trapHits } from "./trap-hits.ts";
 import { moveLeaves } from "./leafcutters.ts";
@@ -64,6 +66,8 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
     if (input.weapon === "primary") player.weapon = player.primary;
   }
   moveLamps(state);
+  feedingTime(state, events);
+  moveFlytraps(state, events);
   moveShots(state, events);
   // The weapon that Seven does not use fills again in this time.
   fireWeapons(state, alive && input.fire, events);
@@ -81,6 +85,8 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   moveSkins(state, events);
   moveShells(state, events);
   moveStink(state, events);
+  // A stone on the head of a flytrap sets it off, also with an enemy at the same place.
+  flytrapHits(state, events);
   weaponHits(state, events);
   burnEnemies(state, events);
   // A rocket can kill a caterpillar: its burst comes in the same tick.

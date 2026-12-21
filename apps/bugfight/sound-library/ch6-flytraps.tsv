@@ -1,0 +1,10 @@
+# Wished sounds of the Venus flytraps and of "Feeding Time" (chapter 6, 2026-12-21). One take each. Until they exist, the game plays the stand-ins in src/content/sounds.ts.
+flytrapSnap	1	0.7	play	0	A fleshy plant trap snaps shut fast, a wet leafy clap with a soft rubbery smack, cartoon mouth-made snap
+flytrapGulp	1	1.2	play	0	A plant swallows a small bug, a muffled squishy gulp and a tiny satisfied burp, organic cartoon foley
+flytrapWriggle	1	1	play	0	A tiny bug buzzes and wriggles inside a closed leaf, a muffled trapped buzz with soft leafy rustles
+flytrapReady	1	0.9	play	0	Two sticky leaves peel open slowly, a soft moist creak and a little sparkly drip of nectar, gentle and inviting
+flytrapBounce	1	0.4	play	0	A small pebble bounces off a thick rubbery leaf, a dull boing thud, short and soft
+flytrapWarn	1	1.1	play	0	A hungry plant trembles and growls with a low rumbling tummy, leafy rattling teeth chattering, cartoon menace but funny
+flytrapHungryBite	1	0.8	play	0	A big hungry plant mouth chomps hard by itself, a deep juicy chomp with leafy teeth clacking, cartoon
+feedingSwarm	1	1.5	play	0	A small cloud of tiny flies arrives, a rising thin buzzing whirr that swells in, light and playful
+feedingGoal	1	1.6	jingle	0	A row of plants is full and happy, a chorus of small satisfied burps that ends in a bright little wooden marimba flourish

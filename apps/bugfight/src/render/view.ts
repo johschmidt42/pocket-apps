@@ -107,6 +107,7 @@ import { createStormView } from "./storm-view.ts";
 import { createMousetrapsView } from "./mousetraps-view.ts";
 import { trapFloorOf } from "../sim/trap-chain.ts";
 import { createCandlesView } from "./candles-view.ts";
+import { createFlytrapsView } from "./flytraps-view.ts";
 import { createSwatterView } from "./swatter-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
@@ -271,6 +272,7 @@ const SCENE_ORDER = [
   "storm",
   "mousetraps",
   "candles",
+  "flytraps",
   "popcorn",
   "coal",
   "pearl",
@@ -325,6 +327,7 @@ const SCENE_ORDER = [
   "stormOver",
   "mousetrapsOver",
   "candlesOver",
+  "flytrapsOver",
   "popcornOver",
   "coalOver",
   "pearlOver",
@@ -401,6 +404,7 @@ const UPDATE_ORDER = allLayers([
   "storm",
   "mousetraps",
   "candles",
+  "flytraps",
   "popcorn",
   "coal",
   "pearl",
@@ -454,6 +458,7 @@ const UPDATE_ORDER = allLayers([
   "stormOver",
   "mousetrapsOver",
   "candlesOver",
+  "flytrapsOver",
   "popcornOver",
   "coalOver",
   "pearlOver",
@@ -574,6 +579,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const storm = createStormView();
   const mousetraps = createMousetrapsView();
   const candles = createCandlesView();
+  const flytraps = createFlytrapsView();
   const popcorn = createPopcornView();
   const coal = createCoalView();
   const pearl = createPearlView();
@@ -1182,6 +1188,25 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       reset: null,
       dispose: () => {
         // Nothing: see the mousetraps.
+      },
+    },
+    // The Venus flytraps of the greenhouse, and the sign of "Feeding Time".
+    flytraps: {
+      object: flytraps.floor,
+      update: (state, moment) => {
+        flytraps.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: flytraps.reset,
+      dispose: flytraps.dispose,
+    },
+    flytrapsOver: {
+      object: flytraps.over,
+      update: () => {
+        // Nothing: see the flytraps.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the flytraps.
       },
     },
     // The wheel with the candles, the drafts and the eyes in the dark. It moves the flames and the drops too.

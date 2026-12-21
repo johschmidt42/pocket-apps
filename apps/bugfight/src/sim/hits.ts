@@ -5,6 +5,7 @@ import { tongueHurts } from "./frog.ts";
 import { stormHurts } from "./storm.ts";
 import { candlesHurt } from "./candles.ts";
 import { trapsHurt } from "./trap-hits.ts";
+import { flytrapsHurt } from "./flytraps.ts";
 import { swatterHurts } from "./swatter.ts";
 import { pearlHurts } from "./pearl.ts";
 import { isLessonRunning } from "./lesson.ts";
@@ -567,8 +568,10 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     swatterHurts(state) || tongueHurts(state) || stormHurts(state) || pearlHurts(state);
   // An open mousetrap or the paw of the mouse, and the dark when no candle burns.
   const cellar = trapsHurt(state) || candlesHurt(state);
+  // A hungry flytrap of "Feeding Time" that bites by itself.
+  const plants = flytrapsHurt(state);
   const others =
-    blast || stink || fall || jet || spout || silk || dust || bosses || hazard || cellar;
+    blast || stink || fall || jet || spout || silk || dust || bosses || hazard || cellar || plants;
   if (drop === -1 && bodies.length === 0 && !others) return;
 
   const hitBy = state.drops[drop];
