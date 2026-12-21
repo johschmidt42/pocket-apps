@@ -747,6 +747,7 @@ export const SOUND_NAMES = [
   "musicMapPicnic",
   "musicMapPond",
   "musicMapCellar",
+  "musicMapGreenhouse",
   "musicFight",
   "musicPond",
   "musicPondStorm",
@@ -754,6 +755,8 @@ export const SOUND_NAMES = [
   "musicSunflowers",
   "musicAutumn",
   "musicGreenhouse",
+  "musicGreenhouseWarm",
+  "musicGreenhousePalm",
   "musicCellar",
   "musicCellarCoal",
   "musicCellarVault",
@@ -784,6 +787,9 @@ export const SOUND_NAMES = [
   "musicBossWoodlouse",
   "musicBossMosquito",
   "musicBossDragonfly",
+  "musicBossLeaf",
+  "musicBossAtlas",
+  "musicBossMantis",
   "musicRain",
   // The places
   "ambGarden",
@@ -1512,6 +1518,12 @@ const CATALOG = {
   musicSunflowers: music("loop-musicSunflowers-2", 48.082, 0.17), // -34 integrated
   musicAutumn: music("loop-musicAutumn-2", 48.029, 0.2), // -34 integrated
   musicGreenhouse: music("loop-musicGreenhouse-1", 48.082, 0.16), // -34 integrated
+  musicGreenhouseWarm: music("loop-musicGreenhouse-2", 48.082, 0.16), // -34 integrated
+  musicGreenhousePalm: music("loop-musicPond-1", 48.082, 0.186), // -34 integrated
+  musicMapGreenhouse: music("loop-musicTitleCalm-1", 48.082, 0.16), // -34 integrated
+  musicBossLeaf: music("loop-musicBossCentipede-1", 48.082, 0.257), // -34 integrated
+  musicBossAtlas: music("loop-musicAntnestAlarm-2", 48.082, 0.216), // -34 integrated
+  musicBossMantis: music("loop-musicTitleWestern-1", 48.029, 0.143), // -34 integrated
   musicCellar: music("loop-musicCellarDark-1", 48.029, 0.24), // -34 integrated (darker: it should sound a little threatening)
   musicCellarCoal: music("loop-musicCellarCoal-2", 48.082, 0.21), // -34 integrated
   musicCellarVault: music("loop-musicCellarVault-2", 48.082, 0.14), // -34 integrated

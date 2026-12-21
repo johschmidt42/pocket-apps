@@ -28,6 +28,7 @@ export const FIGHT_VARIATIONS = {
   picnic: ["musicPicnicDusk", "musicPicnicWasps"],
   pond: ["musicPondStorm", "musicPondNight"],
   cellar: ["musicCellarCoal", "musicCellarVault"],
+  greenhouse: ["musicGreenhouseWarm", "musicGreenhousePalm"],
 } as const satisfies Partial<Record<SceneName, readonly SoundName[]>>;
 
 /** All pieces of the fight at a place: its own piece first, then its variations. */
