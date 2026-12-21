@@ -235,14 +235,14 @@ export type Doll = {
   size: number;
 };
 
-/** PROTOTYPE: the wave of the watering can (`sim/watering-can.ts`). It runs up over the whole field. */
-export type WaterWave = {
-  /** The front of the wave, and its front one tick before. */
-  y: number;
-  prevY: number;
-  /** The ids of the enemies that it hurt: each one only one time. */
-  hurt: number[];
-  /** The height of its band and the strength of its water: 1 without a step of its power. */
+/** PROTOTYPE: the spin of the whirl spring (`sim/spring-spin.ts`): Seven fires a full drum all around him. */
+export type SpringSpin = {
+  /** The ticks since the spin started. */
+  age: number;
+  /** The stones of the spin, and the stones that are out. */
+  stones: number;
+  fired: number;
+  /** The size of the stones and their strength: 1 without a step of its power. */
   size: number;
   power: number;
 };

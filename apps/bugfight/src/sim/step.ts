@@ -26,7 +26,7 @@ import { stingBack } from "./nettle.ts";
 import { movePods, podHits } from "./pods.ts";
 import { moveDoll } from "./bark-doll.ts";
 import { moveFunnels } from "./ant-lion.ts";
-import { moveWave } from "./watering-can.ts";
+import { moveSpin } from "./spring-spin.ts";
 import { nextWave } from "./round.ts";
 import { cuckooBalls } from "./cuckoo-balls.ts";
 import { moveCocoons } from "./cocoons.ts";
@@ -77,7 +77,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   moveSpecials(state);
   movePods(state);
   moveDoll(state, events);
-  moveWave(state, events);
+  moveSpin(state, events);
   moveFunnels(state, events);
   fireSpecial(state, alive && input.special && !player.onlyPrimary, events);
   moveCocoons(state, events);

@@ -426,7 +426,7 @@ export const SPECIAL_WEAPONS = [
   "balsam",
   "cork",
   "doll",
-  "can",
+  "spring",
   "funnel",
 ] as const;
 export type SpecialWeapon = (typeof SPECIAL_WEAPONS)[number];
@@ -614,21 +614,18 @@ export const BARK_DOLL = {
 };
 
 /**
- * PROTOTYPE (2026-12-21, branch `proto/bugfight-specials`): the watering can ("Gießkanne"). A wave of water runs from Seven
- * up over the whole width of the field. It washes away each enemy shot that it passes and does a little damage to each
- * enemy one time. Its own use: the emergency button against a rain of shots. The user tests it as a new special weapon.
+ * PROTOTYPE (2026-12-21, branch `proto/bugfight-specials`): the whirl spring ("Wirbelfeder"), the idea of the user. The
+ * mechanic winds a spring into the "Kernspucker". Seven lets it go: he spins one time around himself and fires a full
+ * drum of stones all around him, evenly. Then his drum is empty and fills again. Its own use: Seven is in the middle of
+ * a swarm, and the enemies come from all sides. It replaces the watering can of the first prototype: too strong.
  */
-export const WATERING_CAN = {
-  /** The can tips just over Seven: the wave starts there, after this short flight. */
-  reach: 40,
-  seconds: 0.1,
-  radius: 10,
-  /** The speed of the wave: it crosses the field (900 units high) in about 0.75 second. */
-  waveSpeed: 1200,
-  /** The height of the band of water: a shot in it is gone. */
-  band: 70,
-  /** The damage to each enemy that the wave passes, one time. */
-  damage: 12,
+export const WHIRL_SPRING = {
+  /** No flight: the spring lets go on Seven at once. The special shot lives for one tick. */
+  radius: 6,
+  /** Seven spins one time in this time. The stones leave the barrel one by one, as a spiral. */
+  spinSeconds: 0.5,
+  /** The speed of the stones: a little slower than the plain stones, so that the ring is visible. */
+  speed: 1100,
 };
 
 /**
@@ -665,7 +662,7 @@ export const SPECIAL_HIT_STOP_SECONDS: Record<SpecialWeapon, number | null> = {
   balsam: null,
   cork: null,
   doll: null,
-  can: null,
+  spring: null,
   funnel: null,
 };
 

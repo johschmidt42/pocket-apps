@@ -5,7 +5,7 @@ import { BALSAM_LOOK } from "./balsam-look.ts";
 import { BERRIES_LOOK } from "./berries-look.ts";
 import { CORK_LOOK } from "./cork-look.ts";
 import { DOLL_LOOK } from "./doll-look.ts";
-import { CAN_LOOK, FUNNEL_LOOK } from "./garden-tool-looks.ts";
+import { FUNNEL_LOOK, SPRING_LOOK } from "./garden-tool-looks.ts";
 import type { Burst } from "./particles.ts";
 import { ROCKET_LOOK } from "./rocket-look.ts";
 import { SILK_LOOK } from "./silk-look.ts";
@@ -75,6 +75,6 @@ export const SPECIAL_LOOKS: Record<SpecialWeapon, SpecialLook> = {
   balsam: BALSAM_LOOK,
   cork: CORK_LOOK,
   doll: DOLL_LOOK,
-  can: CAN_LOOK,
+  spring: SPRING_LOOK,
   funnel: FUNNEL_LOOK,
 };

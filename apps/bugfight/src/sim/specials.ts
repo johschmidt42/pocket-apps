@@ -10,12 +10,12 @@ import {
   SNOWBERRIES,
   SPECIAL,
   TOUCH_ME_NOT,
-  WATERING_CAN,
+  WHIRL_SPRING,
   type SpecialWeapon,
 } from "../content/weapons.ts";
 import { placeDoll } from "./bark-doll.ts";
 import { openFunnel } from "./ant-lion.ts";
-import { startWave } from "./watering-can.ts";
+import { startSpin } from "./spring-spin.ts";
 import { wrap } from "./cocoons.ts";
 import { corkBurst, flyCork, newCork } from "./cork.ts";
 import { ticksOf } from "./enemy-helpers.ts";
@@ -66,8 +66,7 @@ export const SILK_TICKS = ticksOf(SILK_BOMB.seconds);
 export const POD_TICKS = ticksOf(TOUCH_ME_NOT.seconds);
 /** The bark doll flies up just over Seven in this number of ticks. */
 export const DOLL_TICKS = ticksOf(BARK_DOLL.seconds);
-/** PROTOTYPE: the flight of the watering can and of the clump of sand of the ant lion. */
-export const CAN_TICKS = ticksOf(WATERING_CAN.seconds);
+/** PROTOTYPE: the flight of the clump of sand of the ant lion. */
 export const SAND_TICKS = ticksOf(ANT_LION.seconds);
 /** A shot that leaves the field at the top bursts there. */
 const TOP = FIELD.height / 2 + 30;
@@ -286,14 +285,14 @@ const SPECIAL_SIMS: Record<SpecialWeapon, SpecialSim> = {
     isAtEnd: (shot) => shot.age >= DOLL_TICKS,
     burst: placeDoll,
   },
-  // PROTOTYPE: the watering can tips over just above Seven. A wave of water runs up the field (`sim/watering-can.ts`).
-  can: {
-    speed: WATERING_CAN.reach / WATERING_CAN.seconds,
+  // PROTOTYPE: the whirl spring has no flight. It lets go at once, and Seven spins (`sim/spring-spin.ts`).
+  spring: {
+    speed: 0,
     fan: null,
     speedUp: null,
-    radius: WATERING_CAN.radius,
-    isAtEnd: (shot) => shot.age >= CAN_TICKS,
-    burst: startWave,
+    radius: WHIRL_SPRING.radius,
+    isAtEnd: (shot) => shot.age >= 1,
+    burst: startSpin,
   },
   // PROTOTYPE: a clump of sand flies forward as the silk bomb does. It opens a funnel of the ant lion (`sim/ant-lion.ts`).
   funnel: {

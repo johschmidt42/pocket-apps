@@ -1,14 +1,15 @@
 import { CircleGeometry, Color, Group, Mesh, MeshBasicMaterial, RingGeometry } from "three";
 import { ease } from "../models/pose.ts";
-import { CAN_TICKS, SAND_TICKS } from "../sim/specials.ts";
+import { SAND_TICKS } from "../sim/specials.ts";
 import type { Burst } from "./particles.ts";
 import type { BurstLook, FlightLook, SpecialLook } from "./special-looks.ts";
 
 /**
- * PROTOTYPE (2026-12-21): the looks of the watering can and of the funnel of the ant lion, in one file.
- * - The flight: the thing tumbles in a small arc, and its shadow stays on the ground (as the pod of the touch-me-not).
- * - The burst: a ring of light, and drops of water or grains of sand. The wave and the funnel themselves are in
- *   `garden-tools-view.ts`.
+ * PROTOTYPE (2026-12-21): the looks of the whirl spring and of the funnel of the ant lion, in one file.
+ * - The whirl spring has no flight. When it lets go, a ring of brass light grows around Seven, and sparks fly. Seven
+ *   himself spins in `player-view.ts`; the stones are plain stones.
+ * - The clump of sand tumbles in a small arc, and its shadow stays on the ground (as the pod of the touch-me-not). When
+ *   it lands, grains of sand fly. The funnel itself is in `funnels-view.ts`.
  */
 
 /** A flight in an arc of `ticks`. The figure is `scale` times as large, and it turns over `tumble` radians a second. */
@@ -73,15 +74,15 @@ function ringBurst(color: string, radius: number, seconds: number): () => BurstL
   };
 }
 
-/** The drops of water when the can tips over. */
-export const CAN_SPLASH: Burst = {
-  count: 26,
-  colors: [new Color("#8fd3ff"), new Color("#d8f2ff"), new Color("#4aa6e0")],
-  slowest: 80,
-  fastest: 360,
-  size: 4,
-  seconds: 0.5,
-  fall: 300,
+/** The sparks of brass when the spring lets go. */
+const SPRING_SPARKS: Burst = {
+  count: 18,
+  colors: [new Color("#ffd27a"), new Color("#d9a640"), new Color("#fff2c4")],
+  slowest: 120,
+  fastest: 420,
+  size: 3,
+  seconds: 0.4,
+  fall: 0,
 };
 
 /** The grains of sand when the funnel opens and when it closes. */
@@ -95,13 +96,27 @@ export const SAND_GRAINS: Burst = {
   fall: 200,
 };
 
-export const CAN_LOOK: SpecialLook = {
-  flight: arcFlight(CAN_TICKS, 1.6, 4),
-  burst: ringBurst("#bfe8ff", 90, 0.3),
+/** The spring has no flight: its special shot lives for one tick, and the view shows nothing of it. */
+function noFlight(): FlightLook {
+  return {
+    dress(_holder, spin) {
+      return () => {
+        spin.visible = false;
+      };
+    },
+    dispose() {
+      // The look owns no geometry and no material.
+    },
+  };
+}
+
+export const SPRING_LOOK: SpecialLook = {
+  flight: noFlight,
+  burst: ringBurst("#ffd27a", 110, 0.5),
   launch: null,
   trail: [],
-  burstParticles: [CAN_SPLASH],
-  trauma: 0.12,
+  burstParticles: [SPRING_SPARKS],
+  trauma: 0.06,
 };
 
 export const FUNNEL_LOOK: SpecialLook = {

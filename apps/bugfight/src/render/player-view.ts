@@ -17,7 +17,8 @@ import { LAYER } from "./stage.ts";
 export type PlayerView = {
   object: Group;
   /** Shows Seven as the sim has him. `seconds` is the time since the last picture. */
-  update: (player: Player, seconds: number, events: SimEvent[]) => void;
+  /** `spin` is the turn of the spin of the whirl spring (PROTOTYPE), in radians: 0 without a spin. */
+  update: (player: Player, seconds: number, events: SimEvent[], spin?: number) => void;
   /** Shows Seven as at the start. For a new game. */
   reset: () => void;
   /** Gives Seven another color of his back: a new figure takes the place of the old one. */
@@ -115,7 +116,7 @@ export function createPlayerView(): PlayerView {
 
   return {
     object,
-    update(player, seconds, events) {
+    update(player, seconds, events, spin = 0) {
       const { x, y } = player;
       time += seconds;
       if (lastX !== undefined && seconds > 0) {
@@ -188,7 +189,7 @@ export function createPlayerView(): PlayerView {
       // The pose can move the figure a little. The turner carries it to the place of the sim.
       figure.object.position.z = LAYER.player;
       turner.position.set(x, y, 0);
-      turner.rotation.z = player.heading;
+      turner.rotation.z = player.heading + spin;
       // His shade comes when he sits, and goes when he takes off.
       const step = seconds / PERCH_SHADE.seconds;
       shadeDarkness = player.perched

@@ -55,7 +55,8 @@ import { createFinaleView } from "./finale-view.ts";
 import { createRefillsView } from "./refills-view.ts";
 import { createPodsView } from "./pods-view.ts";
 import { createDollView } from "./doll-view.ts";
-import { createGardenToolsView } from "./garden-tools-view.ts";
+import { createFunnelsView } from "./funnels-view.ts";
+import { spinOf } from "../sim/spring-spin.ts";
 import { createResinView } from "./resin-view.ts";
 import { createTalismansView } from "./talismans-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
@@ -352,7 +353,7 @@ const SCENE_ORDER = [
   "drops",
   "pods",
   "doll",
-  "gardenTools",
+  "antLion",
   "seeds",
   "refills",
   "finale",
@@ -490,7 +491,7 @@ const UPDATE_ORDER = allLayers([
   "drops",
   "pods",
   "doll",
-  "gardenTools",
+  "antLion",
   "seeds",
   "refills",
   "finale",
@@ -629,7 +630,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const burns = createBurnsView();
   const pods = createPodsView();
   const doll = createDollView();
-  const gardenTools = createGardenToolsView();
+  const antLion = createFunnelsView();
   const resin = createResinView();
   const gallery = createGalleryView();
   const armory = createArmoryView();
@@ -1592,13 +1593,13 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       reset: null,
       dispose: doll.dispose,
     },
-    gardenTools: {
-      object: gardenTools.object,
+    antLion: {
+      object: antLion.object,
       update: (state, moment) => {
-        gardenTools.update(state, moment.alpha);
+        antLion.update(state, moment.alpha);
       },
       reset: null,
-      dispose: gardenTools.dispose,
+      dispose: antLion.dispose,
     },
     pods: {
       object: pods.object,
@@ -1683,7 +1684,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     player: {
       object: playerHolder,
       update: (state, moment) => {
-        player.update(state.player, moment.seconds, moment.events);
+        player.update(state.player, moment.seconds, moment.events, spinOf(state, moment.alpha));
         playerHolder.visible =
           moment.gallery === undefined &&
           moment.armory === undefined &&

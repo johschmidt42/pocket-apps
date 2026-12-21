@@ -5,6 +5,8 @@ import type { PrimaryWeapon, SpecialWeapon } from "../content/weapons.ts";
 // (`src/models/seven.ts`) and the dark outline of the cockpit icons.
 
 const OUTLINE = "#1a0d10";
+/** The teal of the mechanic, who made the silk bomb and the whirl spring. */
+const TEAL = "#17a59c";
 const BRASS = "#d39a2f";
 const GLASS = "#9fe3ff";
 const GUNMETAL = "#4a4f5c";
@@ -128,8 +130,9 @@ const CORK =
 /** The outline of the bark doll: a round back, seen from above, with its head at the top. */
 const DOLL = "M20 11 Q31 11 32 23 Q32 35 20 36 Q8 35 8 23 Q9 11 20 11 Z";
 
-/** PROTOTYPE: the outline of the watering can from the side: a tank, a spout to the upper right and a handle. */
-const CAN = "M8 16 L26 16 L26 34 L8 34 Z M26 22 L35 12 L37 14 L28 27";
+/** PROTOTYPE: the coil of the whirl spring: a spiral from the middle out, as half circles that grow. */
+const COIL =
+  "M20 20 A2 2 0 0 1 24 20 A4 4 0 0 1 16 20 A6 6 0 0 1 28 20 A8 8 0 0 1 12 20 A10 10 0 0 1 32 20 A12 12 0 0 1 8 20";
 
 /** PROTOTYPE: the outline of the funnel of the ant lion: a round pit, seen from above. */
 const PIT = "M20 5 A15 15 0 1 1 19.9 5 Z";
@@ -263,28 +266,14 @@ export const SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
       ))}
     </>
   ),
-  can: (
+  spring: (
     <>
-      <path d="M12 16 Q8 8 17 8 Q26 8 22 16" fill="none" stroke="#4f7480" strokeWidth="2.4" />
-      <path d="M26 22 L34 12 L37 15 L28 27 Z" fill="#7fa7b0" stroke={OUTLINE} strokeWidth="1.6" />
-      <rect
-        x="7"
-        y="15"
-        width="20"
-        height="20"
-        rx="3"
-        fill="#7fa7b0"
-        stroke={OUTLINE}
-        strokeWidth="2"
-      />
-      <path d="M9 21 L25 21" stroke="#4f7480" strokeWidth="1.4" />
-      {[
-        [36, 18],
-        [38, 22],
-        [35, 24],
-      ].map(([cx, cy]) => (
-        <circle key={`${String(cx)}-${String(cy)}`} cx={cx} cy={cy} r="1.5" fill="#8fd3ff" />
-      ))}
+      <path d={COIL} fill="none" stroke={OUTLINE} strokeWidth="4.6" strokeLinecap="round" />
+      <path d={COIL} fill="none" stroke="#d9a640" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M14 20 L26 20" stroke={OUTLINE} strokeWidth="4.4" strokeLinecap="round" />
+      <ellipse cx="13" cy="20" rx="3" ry="4" fill={TEAL} stroke={OUTLINE} strokeWidth="1.4" />
+      <ellipse cx="27" cy="20" rx="3" ry="4" fill={TEAL} stroke={OUTLINE} strokeWidth="1.4" />
+      <path d="M15 20 L25 20" stroke={TEAL} strokeWidth="2.4" strokeLinecap="round" />
     </>
   ),
   funnel: (
@@ -326,6 +315,6 @@ export const USED_SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
     />
   ),
   doll: <path d={DOLL} fill="none" stroke={PALE} strokeWidth="2" strokeLinejoin="round" />,
-  can: <path d={CAN} fill="none" stroke={PALE} strokeWidth="2" strokeLinejoin="round" />,
+  spring: <path d={COIL} fill="none" stroke={PALE} strokeWidth="2" />,
   funnel: <path d={PIT} fill="none" stroke={PALE} strokeWidth="2" />,
 };

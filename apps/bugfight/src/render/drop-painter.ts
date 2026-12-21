@@ -576,44 +576,37 @@ function paintDoll(context: Context): void {
   context.restore();
 }
 
-/** PROTOTYPE: a charge of the watering can: a can of zinc from the side, with drops at its spout. */
-function paintCan(context: Context): void {
+/** PROTOTYPE: a charge of the whirl spring: a coil of brass with a teal key. */
+function paintSpring(context: Context): void {
   context.save();
-  context.translate(60, 70);
-  inked(
-    context,
-    () => {
-      context.beginPath();
-      context.moveTo(18, -8);
-      context.lineTo(44, -36);
-      context.lineTo(50, -30);
-      context.lineTo(24, 8);
-      context.closePath();
-    },
-    "#7fa7b0",
-  );
-  inked(
-    context,
-    () => {
-      context.beginPath();
-      context.roundRect(-30, -20, 50, 50, 8);
-    },
-    "#7fa7b0",
-  );
-  context.strokeStyle = "#4f7480";
-  context.lineWidth = 5;
-  context.beginPath();
-  context.arc(-5, -20, 16, Math.PI, 0);
-  context.stroke();
-  context.fillStyle = "#8fd3ff";
-  for (const [x, y] of [
-    [52, -20],
-    [56, -8],
-    [48, -4],
+  context.translate(64, 64);
+  context.lineCap = "round";
+  for (const [width, color] of [
+    [11, "#2b1a0c"],
+    [6, "#d9a640"],
   ] as const) {
+    context.strokeStyle = color;
+    context.lineWidth = width;
     context.beginPath();
-    context.arc(x, y, 4, 0, Math.PI * 2);
-    context.fill();
+    for (let step = 0; step <= 120; step++) {
+      const turn = (step / 120) * Math.PI * 6;
+      const radius = 4 + (step / 120) * 34;
+      const x = Math.cos(turn) * radius;
+      const y = Math.sin(turn) * radius;
+      if (step === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.stroke();
+  }
+  for (const side of [-1, 1]) {
+    inked(
+      context,
+      () => {
+        context.beginPath();
+        context.ellipse(side * 14, 0, 8, 11, 0, 0, Math.PI * 2);
+      },
+      "#17a59c",
+    );
   }
   context.restore();
 }
@@ -672,8 +665,8 @@ function paintCharge(context: Context, special: SpecialWeapon): void {
     case "doll":
       paintDoll(context);
       return;
-    case "can":
-      paintCan(context);
+    case "spring":
+      paintSpring(context);
       return;
     case "funnel":
       paintSandPit(context);

@@ -116,7 +116,7 @@ export const SPECIAL_PRICES: Record<SpecialWeapon, number> = {
   cork: 130,
   doll: 130,
   // PROTOTYPE: no workshop sells them yet.
-  can: 130,
+  spring: 130,
   funnel: 130,
 };
 

@@ -35,8 +35,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The bark doll lands with a knock, and at the end of its time it breaks.
   "doll-burst": "ballKnock",
   "doll-broken": "shellCrack",
-  // PROTOTYPE: the wave of the watering can splashes like the vault; the funnel opens and closes with the sound of a burrow.
-  "can-burst": "vaultSplash",
+  // PROTOTYPE: the whirl spring lets go with a knock; the funnel opens and closes with the sound of a burrow.
+  "spring-burst": "ballKnock",
   "funnel-burst": "burrowBurst",
   "funnel-closed": "burrowBurst",
   // A stone comes back from the edge of the field (the rubber ring).
@@ -1045,7 +1045,7 @@ export function soundFor(event: SimEvent): SoundName {
   if (event.type === "special-fired" && event.kind === "berries") return "berryThrow";
   if (event.type === "special-fired" && event.kind === "balsam") return "balsamThrow";
   if (event.type === "special-fired" && event.kind === "doll") return "balsamThrow";
-  if (event.type === "special-fired" && (event.kind === "can" || event.kind === "funnel")) {
+  if (event.type === "special-fired" && (event.kind === "spring" || event.kind === "funnel")) {
     return "balsamThrow";
   }
   if (event.type === "lamp-switch" && !event.on) return "roachLightOff";

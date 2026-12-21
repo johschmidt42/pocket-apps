@@ -114,7 +114,7 @@ const ENGLISH = {
     balsam: "Touch-me-not",
     cork: "Champagne Cork",
     doll: "Bark Doll",
-    can: "Watering Can",
+    spring: "Whirl Spring",
     funnel: "Ant-Lion Funnel",
   },
   /** The choice of the talismans of the free play on the setup screen, with how many are on. */
@@ -3083,7 +3083,7 @@ const ENGLISH = {
     balsam: "Touch-me-not",
     cork: "Champagne Cork",
     doll: "Bark Doll",
-    can: "Watering can",
+    spring: "Whirl spring",
     funnel: "Ant-lion funnel",
     "special-place": "Double holster",
     pouch: "Pollen pouch",
@@ -3135,7 +3135,8 @@ const ENGLISH = {
       "Throw it in the way before the enemies come: 5 ripe pods wait there for 7 seconds. Each one is a mine: it bursts when an enemy touches it.",
     cork: "Pop! It bounces off enemies and walls like a pinball: up to 8 hits. After each one, it looks for the next enemy. At the end, it bursts into foam.",
     doll: "A small ladybug of bark lands just above you. For 5 seconds, the enemies aim at it and not at you. It catches the shots that touch it. Bosses do not fall for it.",
-    can: "The can tips over just above you. A wave of water runs up over the whole field. It washes away all enemy shots, and each enemy in its way takes a little damage.",
+    spring:
+      "You spin one time around yourself and fire a full drum of stones all around you. Then your drum is empty and fills again.",
     funnel:
       "A clump of sand flies forward and opens a funnel for 4 seconds. The enemies near it slip in, slide to the middle and take damage there. Bosses do not slip in, but take the damage in the middle.",
     "special-place":
@@ -3262,7 +3263,7 @@ const ENGLISH = {
     cork: (more: number, size: number) => `+${String(more)} % damage, foam +${String(size)} %`,
     doll: (more: number, size: number) =>
       `${String(Math.round(BARK_DOLL.standSeconds * (100 + more)) / 100)} s as a decoy, doll +${String(size)} %`,
-    can: (more: number, size: number) => `+${String(more)} % damage, wave +${String(size)} %`,
+    spring: (more: number, size: number) => `+${String(more)} % damage, stones +${String(size)} %`,
     funnel: (more: number, size: number) => `+${String(more)} % damage, funnel +${String(size)} %`,
   } satisfies Record<SpecialWeapon, (more: number, size: number, seconds: number) => string>,
   /** The marks on the tag of a thing: its price, what Seven lacks, and why there is nothing to buy. */
@@ -3659,7 +3660,7 @@ const GERMAN: Texts = {
     balsam: "Springkraut",
     cork: "Sektkorken",
     doll: "Rindenpuppe",
-    can: "Gießkanne",
+    spring: "Wirbelfeder",
     funnel: "Ameisenlöwen-Trichter",
   },
   talismanChoice: (worn, most) => `Talismane ${String(worn)}/${String(most)}`,
@@ -6567,7 +6568,7 @@ const GERMAN: Texts = {
     balsam: "Springkraut",
     cork: "Sektkorken",
     doll: "Rindenpuppe",
-    can: "Gießkanne",
+    spring: "Wirbelfeder",
     funnel: "Ameisenlöwen-Trichter",
     "special-place": "Doppelholster",
     pouch: "Pollenbeutel",
@@ -6619,7 +6620,8 @@ const GERMAN: Texts = {
       "Wirf es in den Weg, bevor die Gegner kommen: 5 reife Schoten warten dort 7 Sekunden. Jede ist eine Mine: Sie platzt, wenn ein Gegner sie berührt.",
     cork: "Plopp! Er prallt von Gegnern und Wänden ab wie eine Flipperkugel: bis zu 8 Treffer. Nach jedem sucht er den nächsten Gegner. Am Ende platzt er in Schaum.",
     doll: "Ein kleiner Marienkäfer aus Rinde landet direkt über dir. 5 Sekunden lang zielen die Gegner auf ihn und nicht auf dich. Er fängt die Schüsse, die ihn treffen. Bosse fallen nicht darauf herein.",
-    can: "Die Kanne kippt direkt über dir um. Eine Welle aus Wasser läuft über das ganze Feld nach oben. Sie spült alle Schüsse der Gegner weg, und jeder Gegner auf ihrem Weg bekommt etwas Schaden.",
+    spring:
+      "Du drehst dich einmal um dich selbst und verschießt eine volle Trommel Kerne rundum. Danach ist deine Trommel leer und füllt sich wieder.",
     funnel:
       "Ein Klumpen Sand fliegt nach vorn und öffnet 4 Sekunden lang einen Trichter. Die Gegner in seiner Nähe rutschen hinein, gleiten zur Mitte und bekommen dort Schaden. Bosse rutschen nicht hinein, aber sie bekommen in der Mitte den Schaden.",
     "special-place":
@@ -6747,7 +6749,7 @@ const GERMAN: Texts = {
     cork: (more, size) => `+${String(more)} % Schaden, Schaum +${String(size)} %`,
     doll: (more, size) =>
       `${String(Math.round(BARK_DOLL.standSeconds * (100 + more)) / 100).replace(".", ",")} s als Köder, Puppe +${String(size)} %`,
-    can: (more, size) => `+${String(more)} % Schaden, Welle +${String(size)} %`,
+    spring: (more, size) => `+${String(more)} % Schaden, Kerne +${String(size)} %`,
     funnel: (more, size) => `+${String(more)} % Schaden, Trichter +${String(size)} %`,
   },
   pollenPrice: (pollen) => `${String(pollen)} Pollen`,

@@ -98,7 +98,7 @@ import type {
   Cocoon,
   Doll,
   Funnel,
-  WaterWave,
+  SpringSpin,
   Fluff,
   Magazine,
   Player,
@@ -815,7 +815,8 @@ export type GameState = {
   /** The bark doll that stands in the field, or null. */
   doll: Doll | null;
   /** PROTOTYPE: the wave of the watering can, or null. */
-  waterWave: WaterWave | null;
+  /** PROTOTYPE: the spin of the whirl spring, or null (`sim/spring-spin.ts`). */
+  springSpin: SpringSpin | null;
   /** PROTOTYPE: the funnels of the ant lion in the field. */
   funnels: Funnel[];
   /** The bursts of the special shots in this tick. `step()` empties the list at the start of each tick. */
@@ -991,7 +992,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     specials: [],
     pods: [],
     doll: null,
-    waterWave: null,
+    springSpin: null,
     funnels: [],
     specialBursts: [],
     cocoons: [],

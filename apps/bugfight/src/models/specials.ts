@@ -549,61 +549,54 @@ const doll: Figure = {
   pose: still,
 };
 
-/** PROTOTYPE: the zinc of the watering can, its darker rim, and the water in its rose. */
-const ZINC = "#7fa7b0";
-const ZINC_DARK = "#4f7480";
-const WATER = "#8fd3ff";
+/** PROTOTYPE: the brass of the whirl spring, and the teal of the mechanic on its key. */
+const BRASS = "#d9a640";
+const BRASS_DARK = "#9a6c1e";
+
+/** One turn of the coil of the spring: a flat ring of brass. */
+function coil(name: string, radius: number, z: number): Part {
+  return {
+    name,
+    at: [0, 0, z],
+    shape: { kind: "torus", radius, tube: 1.1 },
+    color: z > 1 ? BRASS : BRASS_DARK,
+    shine: 0.5,
+  };
+}
 
 /**
- * PROTOTYPE: a small watering can of zinc, seen from above: a round tank with its handle, and a long spout to the front
- * with a rose at its end.
+ * PROTOTYPE: the whirl spring, seen from above: a flat coil of brass, as in a clock, with a teal key in its middle. The
+ * mechanic winds it up.
  */
-export const WATERING_CAN_PART: Part = {
-  name: "tank",
-  shape: { kind: "cylinder", radius: 8.5, length: 9 },
+export const WHIRL_SPRING_PART: Part = {
+  name: "spring",
+  shape: { kind: "cylinder", radius: 2.6, length: 4 },
   shapeTurn: [Math.PI / 2, 0, 0],
-  color: ZINC,
-  shine: 0.35,
+  color: BRASS_DARK,
   parts: [
+    coil("coil-1", 4.5, 0.5),
+    coil("coil-2", 7, 1.5),
+    coil("coil-3", 9.5, 0.5),
     {
-      name: "water",
-      at: [0, 0, 4.7],
-      shape: { kind: "cylinder", radius: 6.6, length: 0.4 },
-      shapeTurn: [Math.PI / 2, 0, 0],
-      color: WATER,
-      outline: false,
-    },
-    {
-      name: "handle",
-      at: [0, -6, 6],
-      turn: [0, Math.PI / 2, 0],
-      shape: { kind: "torus", radius: 5, tube: 1.1 },
-      color: ZINC_DARK,
-    },
-    {
-      name: "spout",
-      at: [0, 7, 1],
-      turn: [-0.25, 0, 0],
-      shape: { kind: "capsule", radius: 1.4, length: 12 },
-      shapeAt: [0, 6, 0],
-      color: ZINC,
-      parts: [
-        {
-          name: "rose",
-          at: [0, 13.5, 0],
-          shape: { kind: "cone", radius: 3.4, length: 3.6 },
-          color: ZINC_DARK,
-          outline: false,
-        },
-      ],
+      name: "key",
+      at: [0, 0, 4],
+      shape: { kind: "capsule", radius: 1.3, length: 9 },
+      shapeTurn: [0, 0, Math.PI / 2],
+      color: TEAL,
+      parts: [-1, 1].map((side): Part => ({
+        name: side < 0 ? "wing-left" : "wing-right",
+        at: [side * 4.5, 0, 0],
+        shape: { kind: "sphere", size: [2.6, 3.6, 1.6] },
+        color: TEAL,
+      })),
     },
   ],
 };
 
-const can: Figure = {
-  name: "special-can",
-  label: "Gießkanne",
-  spec: { root: WATERING_CAN_PART },
+const spring: Figure = {
+  name: "special-spring",
+  label: "Wirbelfeder",
+  spec: { root: WHIRL_SPRING_PART },
   motions: [{ name: "still", label: "Ruhe", seconds: null }],
   pose: still,
 };
@@ -674,6 +667,6 @@ export const SPECIAL_FIGURES: Record<SpecialWeapon, Figure> = {
   balsam,
   cork,
   doll,
-  can,
+  spring,
   funnel,
 };
