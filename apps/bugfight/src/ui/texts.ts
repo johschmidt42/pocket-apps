@@ -2764,6 +2764,12 @@ const ENGLISH = {
       "Tick, tock, quiet! The old clock stopped, and you won. Somebody left a bottle of sparkling wine here. Pollen for better weapons?",
     head: "He had a crown, and then he had no head! I looked for it under the shelf. Now I wish I had not. Pollen?",
     iron: "Do you hear it roll? That is the Iron Woodlouse. No stone goes through its iron. So make yours harder!",
+    sun: "Light at last! After the cellar, the sun through the glass feels like a holiday. But careful: here the plants bite back. Pollen for better weapons?",
+    veins:
+      "A leaf with legs! On my way here, I looked at each leaf two times. Pollen for better weapons?",
+    dust: "So much dust from such big wings! I sneezed for an hour. No mouth, but a big temper. Pollen?",
+    prayer:
+      "She does not pray. She waits. Under the glass dome, the mantis waits for you. Take all that you need, and do not blink!",
   } satisfies Record<WorkshopGreeting, string>,
   workshopHint: "Buy an upgrade",
   /** The hints of a workshop that sells only spots, and of one that has nothing more to sell. */
@@ -5947,6 +5953,12 @@ const GERMAN: Texts = {
       "Tick, tack, Ruhe! Die alte Uhr steht still, und du hast gewonnen. Hier hat jemand eine Flasche Sekt vergessen. Pollen gegen bessere Waffen?",
     head: "Erst hatte er eine Krone, dann keinen Kopf mehr! Ich habe ihn unter dem Regal gesucht. Hätte ich das bloß gelassen. Pollen?",
     iron: "Hörst du es rollen? Das ist die Eiserne Assel. Durch ihr Eisen kommt kein Kern. Also mach deine härter!",
+    sun: "Endlich Licht! Nach dem Keller fühlt sich die Sonne durch das Glas wie Urlaub an. Aber Vorsicht: Hier beißen die Pflanzen zurück. Pollen gegen bessere Waffen?",
+    veins:
+      "Ein Blatt mit Beinen! Auf dem Weg hierher habe ich jedes Blatt zweimal angeschaut. Pollen gegen bessere Waffen?",
+    dust: "So viel Staub von so großen Flügeln! Ich habe eine Stunde lang geniest. Kein Mund, aber viel Wut. Pollen?",
+    prayer:
+      "Sie betet nicht. Sie wartet. Unter der Glaskuppel wartet die Gottesanbeterin auf dich. Nimm alles, was du brauchst, und blinzle nicht!",
   },
   workshopHint: "Kauf ein Upgrade",
   workshopSpotHint: "Kauf einen Lebenspunkt",

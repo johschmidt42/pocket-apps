@@ -253,7 +253,8 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
  * before the queen of the wasps). At the pond: "coating" (the fork of the coating, on a raft of bark), "wings" (after
  * the Emperor Dragonfly), "pebbles" (after the Master Builder) and "whine" (just before the giant mosquito). In the cellar:
  * "top" (the fork of the attachment, on the stairs), "clock" (after the Deathwatch), "head" (after the Cockroach King) and
- * "iron" (just before the Iron Woodlouse).
+ * "iron" (just before the Iron Woodlouse). In the greenhouse: "sun" (the first workshop, on the potting bench), "veins" (after
+ * the Walking Leaf), "dust" (after the Atlas Moth) and "prayer" (just before the praying mantis).
  */
 export const WORKSHOP_GREETINGS = [
   "promise",
@@ -277,6 +278,10 @@ export const WORKSHOP_GREETINGS = [
   "clock",
   "head",
   "iron",
+  "sun",
+  "veins",
+  "dust",
+  "prayer",
 ] as const;
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
@@ -529,6 +534,36 @@ export const STOCKS_OF_CHAPTER_5 = {
   first: CHAPTER_5_FIRST,
   second: { ...CHAPTER_5_FIRST, waySteps: { stones: 3, barrel: 3, drum: 3, coating: 3, top: 2 } },
   third: { ...CHAPTER_5_FIRST, waySteps: { stones: 3, barrel: 3, drum: 3, coating: 3, top: 3 } },
+} satisfies Record<string, PlannedStock>;
+
+/**
+ * The stocks of the four workshops of chapter 6 (Claude's plan, 2026-12-21). All ways have their last steps. The chapter
+ * sells its new things one workshop after the other:
+ * - `first`: the first level of the chapter, on the potting bench. The bark doll and the third place for a talisman are
+ *   new. It has no fork yet (the user, 2026-12-21: "Überspring aber erstmal die Gabelung").
+ * - `second`: after the Walking Leaf. The fifth step of the magazine is new.
+ * - `third`: after the Atlas Moth. The fire power 7 is new.
+ * - `fourth`: before the praying mantis.
+ */
+const CHAPTER_6_FIRST: PlannedStock = {
+  ...CHAPTER_5_FIRST,
+  waySteps: { stones: 3, barrel: 3, drum: 3, coating: 3, top: 3 },
+  specials: ["rocket", "silk", "berries", "balsam", "cork", "doll"],
+  talismanPlaces: 3,
+};
+const CHAPTER_6_SECOND: PlannedStock = {
+  ...CHAPTER_6_FIRST,
+  upgrades: { ...CHAPTER_4_UPGRADES, magazine: 5 },
+};
+const CHAPTER_6_THIRD: PlannedStock = {
+  ...CHAPTER_6_SECOND,
+  upgrades: { ...CHAPTER_6_SECOND.upgrades, strength: 6 },
+};
+export const STOCKS_OF_CHAPTER_6 = {
+  first: CHAPTER_6_FIRST,
+  second: CHAPTER_6_SECOND,
+  third: CHAPTER_6_THIRD,
+  fourth: CHAPTER_6_THIRD,
 } satisfies Record<string, PlannedStock>;
 
 /**
