@@ -1058,7 +1058,7 @@ export const CAMPAIGN: CampaignPart[] = [
         waves: [
           ["stinkbugs"],
           ["mortars", "ants"],
-          ["peacocks", "stinkbugs"],
+          ["caterpillars", "stinkbugs"],
           ["mortars", "woodants"],
           ["stinkbugs", "bombardiers"],
         ],
@@ -1223,7 +1223,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "braid", motion: "march" },
           { entry: "curls", motion: "sway" },
         ],
-        amount: 1.1,
+        amount: 1.15,
         onlyPrimary: false,
       },
       // Over the blanket: ants from the lawn carry the crumbs away, and the first cloud of fruit flies comes.
@@ -1305,7 +1305,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["harlequins", "greenbottles"],
         ],
         moves: [null, null, { entry: "braid", motion: "split" }, null, null],
-        amount: 1.5,
+        amount: 1.65,
         onlyPrimary: false,
       },
       // At the grill in the dusk: the light of the embers pulls the fireflies and the hornets.
@@ -1328,7 +1328,7 @@ export const CAMPAIGN: CampaignPart[] = [
           null,
           { entry: "helix", motion: "figure8" },
         ],
-        amount: 1.5,
+        amount: 1.55,
         onlyPrimary: false,
       },
       // The second hazard level: hot kernels fly out of the pan on the grill.
@@ -1364,7 +1364,7 @@ export const CAMPAIGN: CampaignPart[] = [
           null,
           { entry: "spiral", motion: "dart" },
         ],
-        amount: 1.5,
+        amount: 1.65,
         onlyPrimary: false,
       },
       // The third hazard level: the fast flight between the bottles.
@@ -1391,7 +1391,7 @@ export const CAMPAIGN: CampaignPart[] = [
           null,
           { entry: "curls", motion: "dart" },
         ],
-        amount: 1.6,
+        amount: 1.75,
         onlyPrimary: false,
       },
       // The last workshop, just before the queen of the wasps.
@@ -1447,7 +1447,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "surface", motion: "march" },
           null,
         ],
-        amount: 1.4,
+        amount: 1.7,
         onlyPrimary: false,
       },
       // In the reeds: the damselflies between the stalks.
@@ -1470,7 +1470,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { formation: "fish", entry: "surface", motion: "current" },
           { entry: "braid", motion: "dart" },
         ],
-        amount: 1.4,
+        amount: 1.7,
         onlyPrimary: false,
       },
       // The first hazard level: the frog sees only what moves.
@@ -1487,6 +1487,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["divingbeetles", "mosquitoes"],
           ["harlequins", "fruitflies"],
           ["divingbeetles", "leafcutters"],
+          ["mosquitoes", "fruitflies"],
         ],
         moves: [
           null,
@@ -1494,6 +1495,7 @@ export const CAMPAIGN: CampaignPart[] = [
           null,
           null,
           { entry: "curls", motion: "split" },
+          null,
         ],
         amount: 1,
         onlyPrimary: false,
@@ -1529,7 +1531,7 @@ export const CAMPAIGN: CampaignPart[] = [
           null,
           { entry: "helix", motion: "dive" },
         ],
-        amount: 1.5,
+        amount: 1.9,
         onlyPrimary: false,
       },
       // The second hazard level: the lightning jumps from cattail to cattail.
@@ -1554,7 +1556,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "snake", motion: "orbit" },
           null,
         ],
-        amount: 1.5,
+        amount: 1.9,
         onlyPrimary: false,
       },
       // The second mini boss: the Master Builder in its house of stones and lost things.
@@ -1582,7 +1584,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["mayflies", "caterpillars"],
         ],
         moves: [null, null, { entry: "carousel", motion: "breathe" }, null, null],
-        amount: 1.35,
+        amount: 1.7,
         onlyPrimary: false,
       },
       // The third hazard level: a pearl of water breaks the plants on the pond (a tribute to Breakout and Arkanoid).

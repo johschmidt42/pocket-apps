@@ -20,11 +20,17 @@ const GUN = {
 /** A level of chapter 4 with enemies all over the field. */
 const { level } = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "wild-brook")!;
 
+/**
+ * A level of chapter 4 with enemies that stand far apart: the damselflies. Since the wild brook has more enemies
+ * (2026-12-21), the fan makes it only about 2 % faster there.
+ */
+const reeds = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "reeds")!.level;
+
 describe("the things of the workshops of chapter 5 in a whole game", () => {
   // The table in `DESIGN.md` has all levels and bosses. Each way is here at the place where it is the better one.
   it("the fan makes a level of chapter 4 faster", () => {
-    const bare = playLevel("chapter4", level, 1, GUN);
-    const fan = playLevel("chapter4", level, 1, { ...GUN, top: "fan", topStep: 2 });
+    const bare = playLevel("chapter4", reeds, 1, GUN);
+    const fan = playLevel("chapter4", reeds, 1, { ...GUN, top: "fan", topStep: 2 });
     expect([bare.won, fan.won]).toEqual([true, true]);
     expect(fan.seconds).toBeLessThan(bare.seconds * 0.97);
   });

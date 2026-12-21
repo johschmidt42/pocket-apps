@@ -16,7 +16,8 @@ const GUN = {
 /**
  * The levels with waves of chapter 4, with what a player has there: the fire power 5, the third step of the piercing
  * stone with chili on it, and the double barrel. In the balance test of 2026-12-14, the bot won about 9 of 10 games, in
- * 85 to 170 seconds, with 1 to 6 spots lost.
+ * 85 to 170 seconds, with 1 to 6 spots lost. Since 2026-12-21, the levels have 20 to 25 % more enemies, and the water lilies a
+ * sixth wave (see "The difficulty rises like a saw" in CAMPAIGN.md).
  */
 test.each(waveLevelsOf("chapter4"))(
   "the bot wins the level $id of chapter 4 with the weapons of the chapter, in at least two of three games",

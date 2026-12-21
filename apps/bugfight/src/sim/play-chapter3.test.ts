@@ -7,7 +7,7 @@ vi.setConfig({ testTimeout: 120_000 });
 /**
  * The levels with waves of chapter 3, with what a player brings from chapter 2: the fire power 4, a piercing stone and the
  * double barrel. In the balance test of 2026-12-14, the bot won 28 of 28 games, in 90 to 137 seconds, with 0 to 6 spots
- * lost.
+ * lost. Since 2026-12-21, the levels have 5 to 10 % more enemies (see "The difficulty rises like a saw" in CAMPAIGN.md).
  */
 test.each(waveLevelsOf("chapter3"))(
   "the bot wins the level $id of chapter 3 with the weapons of the chapter before, in at least two of three games",

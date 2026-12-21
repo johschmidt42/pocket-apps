@@ -167,6 +167,17 @@ The parts that each kind of level needs. They hold for all parts.
 - **Each level has its own form of the scene** (the user's wish: the place changes a little with each level; first in chapter 1 in 50.0). A level names a form of the scene of its part (`form`, `SCENE_FORMS` in `src/content/scenes.ts`). The free play keeps the scenes with no form. **The middle is not empty** (the user, 2026-12-07): things in the middle may stand out, and the figures and the shots still show well on them.
 - **The journey from form to form:** in the journey, Seven flies through a dark passage to the form of the next level: the floor gets dark, the new form comes, and the floor gets light again (`render/passage-view.ts`; the user wanted a soft change, not a cut).
 - **The bot checks each level.** The tests let the bot play the levels of each chapter (`src/sim/play-chapter*.test.ts`). The balance notes of each chapter tell what it measured.
+- **The difficulty rises like a saw** (Claude's recommendation of 2026-12-16, measured and tuned on 2026-12-21 with the user's OK): inside a chapter, the enemies stay the same and Seven gets stronger in each workshop. At a new chapter, the difficulty jumps up. Each chapter is tuned for the gear at its start, not at its end, and gets harder through danger (more enemies at a time, more shots), not only through hit points. Measured with the bot, the levels with waves, 16 games each (the mean of the spots lost in a level, with the start gear → with the end gear of the chapter):
+
+  | Chapter | Start gear (after the fork of the chapter) | Spots lost | End gear (about 80 % of the pollen)  | Spots lost |
+  | ------- | ------------------------------------------ | ---------- | ------------------------------------ | ---------- |
+  | 1       | fire power 1, piercing 1                   | 0.9        | fire power 3, magazine 1             | 0.5        |
+  | 2       | fire power 3, double barrel 1              | 2.9        | fire power 4, piercing 2, magazine 2 | 2.3        |
+  | 3       | fire power 4, refill drum 1                | 2.2        | fire power 5, piercing 3, double 2   | 1.5        |
+  | 4       | fire power 5, chili 1                      | 2.5        | fire power 6, double 3, refill 2     | 2.0        |
+  | 5       | fire power 6, fan 1                        | 3.0        | chili 3, fan 2                       | 2.4        |
+
+  Each gear has the gear of the row before it. Chapter 1 has 5 games of each level. Chapter 2 is hard for the bot (Mushroom Glade, the old oak), but the user found it "very doable" (2026-12-21). The values have a noise of about ±0.2 spots. Before 2026-12-21, chapters 3 and 4 lost only 1.8 and 1.9 spots with the start gear: their levels got 5 to 25 % more enemies (`amount`), and the water lilies a sixth wave. The upgrades make a wave 10 to 20 % faster and cost the bot fewer spots.
 
 ## Add a chapter
 
@@ -272,7 +283,7 @@ The forest floor (`forest`). The user let Claude decide on 2026-12-13: "Work on 
 4. "The Leaf Road" ("Die Blattstraße"), waves: leafcutter ants with wood ants; kamikaze ants with rose chafers; processionary caterpillars with trap-jaw ants; army ants with green caterpillars; leafcutter ants with bombardier beetles and carpenter ants.
 5. The mini boss: "The Giant Leafcutter" ("Die Riesen-Blattschneiderin"), on her road of leaves (a prototype of 2026-12-10, see DESIGN.md). She is the mother of the road: her ants cut the leaves of the forest.
 6. Workshop 1, just after her, on a stump at the road.
-7. "The Mushroom Glade" ("Die Pilzlichtung"), waves: stink bugs; mortar beetles with flying ants; peacock caterpillars with stink bugs; mortar beetles with wood ants; stink bugs with bombardier beetles.
+7. "The Mushroom Glade" ("Die Pilzlichtung"), waves: stink bugs; mortar beetles with flying ants; green caterpillars with stink bugs (peacock caterpillars until 2026-12-21, the user's wish); mortar beetles with wood ants; stink bugs with bombardier beetles.
 8. The second hazard level: "The Egg Thieves" ("Die Eierdiebe"), see "The egg thieves".
 9. "The Spider Thicket" ("Das Spinnendickicht"), waves: orb weavers; glowworms with fireflies; spider mothers with green caterpillars; wasp spiders with kamikaze ants; orb weavers with fireflies and peacock caterpillars.
 10. The second mini boss: "The Giant Centipede" ("Der Riesen-Hundertfüßer"), see DESIGN.md. The user missed a second mini boss (2026-12-13); chapter 1 has two.
@@ -309,20 +320,20 @@ The picnic (`picnic`). The user let Claude decide again on 2026-12-13: "Leave al
 **The idea:** a summer picnic from noon to dusk. The food pulls the guests that nobody invited: hover flies, house flies, fruit flies, greenbottles, harlequin ladybugs and wasps. Ants are rare here: after the blocks of chapter 1 and the crawlers of chapter 2, this is the chapter of the good fliers. The way goes over the lawn, the blankets and the food to the grill at dusk, and then into the paper nest of the wasps.
 
 0. "The Fork" ("Die Gabelung"), a workshop with the fork of the drum, on a picnic basket: a drum that gets stones back from a kill ("refill"), or a drum with a strong last stone ("finale").
-1. "On the Lawn" ("Auf der Wiese"), waves: the hover flies as a daisy on a carousel; house flies; hover flies with rose chafers; house flies with fire ants; hover flies with the green caterpillars. 1.1 times.
+1. "On the Lawn" ("Auf der Wiese"), waves: the hover flies as a daisy on a carousel; house flies; hover flies with rose chafers; house flies with fire ants; hover flies with the green caterpillars. 1.15 times (before 2026-12-21: 1.1).
 2. "The Picnic Blanket" ("Die Picknickdecke"), waves: house flies with leafcutter ants; the fruit flies; army ants with hover flies; fruit flies with carpenter ants; house flies, hover flies and peacock caterpillars. 1.35 times.
 3. The first hazard level: "The Fly Swatter" ("Die Fliegenklatsche"): a person hits at the flies, and Seven flies among them (see "The fly swatter").
 4. "The Cream Cake" ("Die Sahnetorte"), waves: the greenbottles and their bombs; fruit flies with hover flies; greenbottles with house flies; kamikaze ants with rose chafers; greenbottles, fruit flies and fire ants. 1.4 times.
 5. The first mini boss: "The Lord of the Flies" ("Der Herr der Fliegen"), in the form "blanket": he brings his own cake, and he eats it up. 3250 hit points.
 6. Workshop 1, over the cake.
-7. "The Melon" ("Die Melone"), waves: the harlequin ladybugs, the rivals of Seven; fruit flies with stink bugs; harlequins with hover flies; house flies with trap-jaw ants; harlequins with greenbottles. 1.5 times.
+7. "The Melon" ("Die Melone"), waves: the harlequin ladybugs, the rivals of Seven; fruit flies with stink bugs; harlequins with hover flies; house flies with trap-jaw ants; harlequins with greenbottles. 1.65 times (before 2026-12-21: 1.5).
 8. "At the Grill" ("Am Grill"), waves in the light of the embers: fire ants as a windmill; hornets with house flies; bombardier beetles with hover flies; harlequins with fireflies; hornets, greenbottles and wood ants. 1.5 times: a hard level.
 9. The second hazard level: "Popcorn!" ("Popcorn!"): hot kernels fly out of the pan on the grill, and Seven guards the muffins (see "The popcorn"; a tribute to Missile Command).
 10. The second mini boss: "The Harvestman" ("Der Weberknecht"), in the form "grill": eight giant legs, and a small body high over them. 4940 hit points.
 11. Workshop 2, at the grill.
-12. "The Jam Jars" ("Die Marmeladengläser"), waves: the wasps with their nests (for the first time in the campaign), the cuckoo wasps, and a block of hover flies as an hourglass that swaps its halves. 1.5 times.
+12. "The Jam Jars" ("Die Marmeladengläser"), waves: the wasps with their nests (for the first time in the campaign), the cuckoo wasps, and a block of hover flies as an hourglass that swaps its halves. 1.65 times (before 2026-12-21: 1.5).
 13. The third hazard level: "The Bottle Run" ("Der Flaschenslalom"): a fast flight between tall bottles (see "The bottle run").
-14. "The Paper Nest" ("Das Papiernest"), six waves with nearly all guests of the chapter: the longest level. 1.6 times.
+14. "The Paper Nest" ("Das Papiernest"), six waves with nearly all guests of the chapter: the longest level. 1.75 times (before 2026-12-21: 1.6).
 15. Workshop 3, just before the queen.
 16. "The Wasp Queen" ("Die Wespenkönigin"): the boss fight, a duel with 5 phases in her hall of combs (the form "comb").
 
@@ -345,18 +356,18 @@ The pond (`pond`). The user after chapter 3: "Das ist das abwechslungsreichste K
 **The idea:** the surface of the water. Until now, all enemies were over the ground. Here, they are over the water, on it and under it. An enemy under the water is a dark shade: no shot reaches it, and it does not hurt Seven. Rings and bubbles on the surface warn him before it comes up. The day passes from the misty morning over a hot noon, a thunderstorm and a red evening to the black water at night.
 
 0. "The Fork" ("Die Gabelung"), a workshop on a raft of bark with the fork of the coating: chili (the stones burn) or resin (they stick). The coating goes on top of the piercing or the splitting stones and does not replace them (the user's idea, 2026-12-14).
-1. "The Misty Shore" ("Das neblige Ufer"), waves in the form `mist`: whirligig beetles; a water lily of hover flies that skip over the water; water striders; whirligig beetles with fire ants out of the water; water striders with mosquitoes. 1.4 times.
-2. "In the Reeds" ("Im Schilf"), waves in `reeds`: damselflies, alone, with whirligig beetles and with hover flies; between them leafcutter ants with mosquitoes, and a fish of carpenter ants. 1.4 times.
+1. "The Misty Shore" ("Das neblige Ufer"), waves in the form `mist`: whirligig beetles; a water lily of hover flies that skip over the water; water striders; whirligig beetles with fire ants out of the water; water striders with mosquitoes. 1.7 times (before 2026-12-21: 1.4).
+2. "In the Reeds" ("Im Schilf"), waves in `reeds`: damselflies, alone, with whirligig beetles and with hover flies; between them leafcutter ants with mosquitoes, and a fish of carpenter ants. 1.7 times (before 2026-12-21: 1.4).
 3. The first hazard level: "Don't Move!" ("Nicht bewegen!"): a frog sees only what moves (`lilies`). See "The two hazards of the pond" in DESIGN.md.
-4. "The Water Lilies" ("Die Seerosen"), waves in `lilies`: diving beetles, alone, with mosquitoes and with leafcutter ants; a paper boat of hover flies in a whirlpool; harlequins with fruit flies. 1 time: each diving beetle is a hard enemy.
+4. "The Water Lilies" ("Die Seerosen"), waves in `lilies`: diving beetles, alone, with mosquitoes and with leafcutter ants; a paper boat of hover flies in a whirlpool; harlequins with fruit flies; since 2026-12-21 a sixth wave of mosquitoes with fruit flies (the level was the shortest one). 1 time: each diving beetle is a hard enemy.
 5. The first mini boss: "The Emperor Dragonfly" ("Die Königslibelle"), in `lilies`: first a larva in the water, then a hunter that aims at the place where Seven will be.
 6. Workshop 1.
-7. "Before the Storm" ("Vor dem Gewitter"), waves in `storm`: ants as a windmill in a whirlpool; hornets with whirligig beetles; wood ants and ants; damselflies with diving beetles; hornets with fire ants. 1.5 times.
+7. "Before the Storm" ("Vor dem Gewitter"), waves in `storm`: ants as a windmill in a whirlpool; hornets with whirligig beetles; wood ants and ants; damselflies with diving beetles; hornets with fire ants. 1.9 times (before 2026-12-21: 1.5).
 8. The second hazard level: "The Thunderstorm" ("Das Gewitter"): the lightning jumps from cattail to cattail. See "The two hazards of the pond" in DESIGN.md.
-9. "The Wild Brook" ("Der wilde Bach"), waves in `brook`: water scorpions between drifting leaves, alone, with mosquitoes and with whirligig beetles; leafcutter ants with water striders; carpenter ants with bombardier beetles. 1.5 times.
+9. "The Wild Brook" ("Der wilde Bach"), waves in `brook`: water scorpions between drifting leaves, alone, with mosquitoes and with whirligig beetles; leafcutter ants with water striders; carpenter ants with bombardier beetles. 1.9 times (before 2026-12-21: 1.5).
 10. The second mini boss: "The Master Builder" ("Der Baumeister"), in `brook`: a giant caddisfly larva in a case of stones, shells and sticks. 6600 hit points.
 11. Workshop 2.
-12. "The Dance of a Day" ("Der Tanz für einen Tag"), waves in `dusk`: mayflies, alone, with hover flies and with the green caterpillars; fireflies with damselflies; cuckoo wasps with water striders. 1.35 times.
+12. "The Dance of a Day" ("Der Tanz für einen Tag"), waves in `dusk`: mayflies, alone, with hover flies and with the green caterpillars; fireflies with damselflies; cuckoo wasps with water striders. 1.7 times (before 2026-12-21: 1.35).
 13. The third hazard level: "The Water Pearl" ("Die Wasserperle"), in `dusk`: a pearl of water bounces off the back of Seven and breaks the water plants; a tribute to Breakout and Arkanoid. See "The water pearl, the third hazard of chapter 4" in DESIGN.md.
 14. "The Black Water" ("Das schwarze Wasser"), six waves with nearly all guests of the chapter, in `swamp`: the longest level. 1.3 times.
 15. Workshop 3.
