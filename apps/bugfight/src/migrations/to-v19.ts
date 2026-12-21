@@ -8,7 +8,9 @@ const v18 = z.looseObject({ setup: z.looseObject({}), graphics: z.looseObject({}
  * Version 19 (90.0): the aim of the barrels is a setting (`barrelAim`, the user's wish, 2026-12-21): straight, or the
  * swivel barrels that turn to the side to which Seven flies. An old file gets the straight barrels, as before. And the
  * setup keeps the parts of the "Kernspucker" in the free play (`setup.gear`, the user's wish, 2026-12-21): an old file
- * gets no way on any part, as the free play had before.
+ * gets no way on any part, as the free play had before. The setup also keeps the steps of the magazine and of the
+ * charges in the free play (`setup.upgrades`, the user's wish, 2026-12-21): an old file gets no step. The setting of
+ * the drops of the round is gone (the talismans do this now): the schema drops the old field.
  */
 export const toV19: Migration = (data) => {
   const old = v18.parse(data);
@@ -20,6 +22,7 @@ export const toV19: Migration = (data) => {
         forks: { core: "plain", coat: "none", barrel: "single", drum: "plain", top: "none" },
         steps: { core: 1, coat: 1, barrel: 1, drum: 1, top: 1 },
       },
+      upgrades: { magazine: 0, charges: 0 },
     },
     barrelAim: "straight",
   };

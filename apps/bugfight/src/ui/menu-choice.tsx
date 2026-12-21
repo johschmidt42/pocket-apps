@@ -2,7 +2,7 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { useId, useRef, useState, type ReactNode } from "react";
-import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
+import { MENU_ITEM, MENU_LABEL, SECTION_LABEL } from "./choice-style.ts";
 import { ItemTip, type TipPlace } from "./item-tip.tsx";
 import { useUiSound } from "./ui-sound.ts";
 
@@ -27,6 +27,7 @@ const COLUMNS = {
 export function MenuChoice<Choice extends string>({
   label,
   labelIcon,
+  section = false,
   choices,
   names,
   namesInOwnLanguage = false,
@@ -43,6 +44,8 @@ export function MenuChoice<Choice extends string>({
   label: string;
   /** A small picture after the label, for example the mouse button that uses the choice. */
   labelIcon?: ReactNode;
+  /** True if the choice is a part of its panel of its own: its label is a heading (`SECTION_LABEL`), as the location. */
+  section?: boolean;
   choices: readonly Choice[];
   /** The name of each item on the screen. */
   names: Record<Choice, string>;
@@ -100,10 +103,16 @@ export function MenuChoice<Choice extends string>({
     // The board of a tip is over the label too, or under the row.
     <div className="relative flex flex-col gap-[0.35cqw]">
       <div className="flex items-center gap-[0.8cqw]">
-        <p id={labelId} className={cn(MENU_LABEL, "flex items-center gap-[0.5cqw]")}>
-          {label}
-          {labelIcon}
-        </p>
+        {section ? (
+          <h3 id={labelId} className={SECTION_LABEL}>
+            {label}
+          </h3>
+        ) : (
+          <p id={labelId} className={cn(MENU_LABEL, "flex items-center gap-[0.5cqw]")}>
+            {label}
+            {labelIcon}
+          </p>
+        )}
         {iconsOnly && nameNextToLabel && (
           // Only for the eyes: a screen reader reads the name of each item.
           <span aria-hidden="true" className="text-[1.15cqw] leading-none text-[#ffd83a] italic">

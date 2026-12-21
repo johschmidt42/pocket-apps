@@ -4,6 +4,13 @@ import { useState } from "react";
 import { expect, it } from "vitest";
 import { DEFAULT_ROUND, type Round } from "../content/rounds.ts";
 import { NO_FREE_GEAR } from "../content/forks.ts";
+import {
+  magazineOf,
+  NO_FREE_UPGRADES,
+  NO_UPGRADES,
+  type FreeUpgrades,
+} from "../content/upgrades.ts";
+import { MAGAZINE_SPECS, SPECIAL } from "../content/weapons.ts";
 import type { Device } from "../game/controls.ts";
 import { SetupScreen } from "./setup-screen.tsx";
 import { TEXTS, TextsContext, type Texts } from "./texts.ts";
@@ -14,10 +21,13 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device 
   const rounds: Round[] = [];
   const powers: number[] = [];
   const opened: string[] = [];
+  const upgraded: FreeUpgrades[] = [];
+  let started = 0;
   function Setup() {
     const [round, setRound] = useState(first);
     const [shown, setShown] = useState(0);
     const [power, setPower] = useState(1);
+    const [upgrades, setUpgrades] = useState(NO_FREE_UPGRADES);
     return (
       <SetupScreen
         scene="night"
@@ -26,6 +36,12 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device 
         onFirePower={(next) => {
           powers.push(next);
           setPower(next);
+        }}
+        upgrades={upgrades}
+        onUpgrade={(name, steps) => {
+          const next = { ...upgrades, [name]: steps };
+          upgraded.push(next);
+          setUpgrades(next);
         }}
         talismans={["maple", "cherries"]}
         gear={{ ...NO_FREE_GEAR, forks: { ...NO_FREE_GEAR.forks, core: "pierce", top: "fan" } }}
@@ -39,7 +55,9 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device 
           setRound(next);
           setShown(wave);
         }}
-        onStart={ignore}
+        onStart={() => {
+          started += 1;
+        }}
         onBack={ignore}
         onParts={() => opened.push("parts")}
         device={device}
@@ -51,7 +69,7 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device 
       <Setup />
     </TextsContext>,
   );
-  return { rounds, powers, opened, user: userEvent.setup() };
+  return { rounds, powers, upgraded, opened, starts: () => started, user: userEvent.setup() };
 }
 
 /** The names of the items of each choice on the setup screen, in English. */
@@ -72,7 +90,6 @@ const CHOICES = {
   Amount: ["Few", "Normal", "Many"],
   Toughness: ["Soft", "Normal", "Tough"],
   Pollen: ["Little", "Normal", "Lots"],
-  Drops: ["Rare", "Normal", "Often"],
 };
 
 /** The enemies of each family, in the order of the grid. The dice is at the end of each family. */
@@ -241,12 +258,10 @@ it("builds a round: up to 3 enemies in a wave, and up to 5 waves", async () => {
   // The settings of the round.
   await user.click(screen.getByRole("radio", { name: "Tough" }));
   await user.click(screen.getByRole("radio", { name: "Lots" }));
-  await user.click(screen.getByRole("radio", { name: "Rare" }));
   expect(rounds.at(-1)!.settings).toEqual({
     amount: "normal",
     toughness: "high",
     pollen: "high",
-    drops: "low",
   });
   // A click on the wave that is on changes nothing.
   const before = rounds.length;
@@ -295,16 +310,16 @@ it("shows the name of the enemy under the mouse or under the keyboard at the end
 
 it("shows what a step of a setting does on a board, and no name next to the label", async () => {
   const { user } = renderSetup(TEXTS.en);
-  const often = screen.getByRole("radio", { name: "Often" });
+  const often = screen.getByRole("radio", { name: "Lots" });
   // No tooltip of the browser: the text is the description of the item, and the board shows it.
   expect(often).not.toHaveAttribute("title");
-  expect(often).toHaveAccessibleDescription(TEXTS.en.stepTexts.drops.high);
+  expect(often).toHaveAccessibleDescription(TEXTS.en.stepTexts.pollen.high);
   const board = (text: string) => screen.queryByText(text, { ignore: "[hidden], script, style" });
-  expect(board(TEXTS.en.stepTexts.drops.high)).toBeNull();
+  expect(board(TEXTS.en.stepTexts.pollen.high)).toBeNull();
   await user.hover(often);
-  expect(board(TEXTS.en.stepTexts.drops.high)).toBeInTheDocument();
+  expect(board(TEXTS.en.stepTexts.pollen.high)).toBeInTheDocument();
   await user.unhover(often);
-  expect(board(TEXTS.en.stepTexts.drops.high)).toBeNull();
+  expect(board(TEXTS.en.stepTexts.pollen.high)).toBeNull();
   // A click gives no board. The keyboard does.
   const tough = screen.getByRole("radio", { name: "Tough" });
   await user.click(tough);
@@ -313,9 +328,15 @@ it("shows what a step of a setting does on a board, and no name next to the labe
   await user.keyboard("{ArrowLeft}");
   expect(board(TEXTS.en.stepTexts.toughness.normal)).toBeInTheDocument();
   // The row of the settings has no names next to its labels. Only the location (a row of icons) shows the name of its
-  // choice next to its label: `renderSetup` gives the scene "night".
-  const names = screen.queryAllByText(/.+/, { selector: "p + span[aria-hidden='true']" });
-  expect(names.map((name) => name.textContent)).toEqual(["Night"]);
+  // choice next to its heading (`renderSetup` gives the scene "night"), and the basics show their values.
+  const shown = (selector: string) =>
+    screen.queryAllByText(/.+/, { selector }).map((name) => name.textContent);
+  expect(shown("h3 + span[aria-hidden='true']")).toEqual(["Night"]);
+  expect(shown("p + span[aria-hidden='true']")).toEqual([
+    "Level 1",
+    TEXTS.en.magazineShots(MAGAZINE_SPECS.seeds.rounds),
+    TEXTS.en.chargesCount(SPECIAL.charges),
+  ]);
   // The other choices keep no tooltip.
   expect(screen.getByRole("radio", { name: "Pond" })).not.toHaveAttribute("title");
 });
@@ -332,6 +353,63 @@ it("chooses the fire power at the start: from 1 up to 7, with minus and plus", a
   expect(within(firePower).getByRole("button", { name: "More firepower" })).toBeDisabled();
   await user.click(within(firePower).getByRole("button", { name: "Less firepower" }));
   expect(powers.at(-1)).toBe(6);
+});
+
+it("chooses the steps of the magazine and of the charges that the workshops sell", async () => {
+  const { upgraded, user } = renderSetup(TEXTS.en);
+  const magazine = screen.getByRole("group", { name: "Magazine" });
+  const base = MAGAZINE_SPECS.seeds.rounds;
+  expect(
+    within(magazine).getByRole("img", { name: `Magazine: ${String(base)} shots, step 0 of 4` }),
+  ).toBeVisible();
+  expect(within(magazine).getByRole("button", { name: "Smaller magazine" })).toBeDisabled();
+  for (let step = 0; step < 4; step++) {
+    await user.click(within(magazine).getByRole("button", { name: "Bigger magazine" }));
+  }
+  expect(within(magazine).getByRole("button", { name: "Bigger magazine" })).toBeDisabled();
+  const most = magazineOf(MAGAZINE_SPECS.seeds, { ...NO_UPGRADES, magazine: 4 }).rounds;
+  expect(within(magazine).getByText(`${String(most)} shots`)).toBeInTheDocument();
+  const charges = screen.getByRole("group", { name: "Charges" });
+  await user.click(within(charges).getByRole("button", { name: "More charges" }));
+  await user.click(within(charges).getByRole("button", { name: "More charges" }));
+  expect(within(charges).getByRole("button", { name: "More charges" })).toBeDisabled();
+  expect(
+    within(charges).getByRole("img", {
+      name: `Charges: ${String(SPECIAL.charges + 2)} for each special weapon, step 2 of 2`,
+    }),
+  ).toBeVisible();
+  expect(upgraded.at(-1)).toEqual({ magazine: 4, charges: 2 });
+});
+
+it("orders the setup in three parts with headings: the location, the gear and the enemies", () => {
+  renderSetup(TEXTS.en);
+  expect(
+    screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent),
+  ).toEqual(["Location", "Gear", "Enemies"]);
+  expect(
+    within(screen.getByRole("region", { name: "Gear" })).getByRole("group", { name: "Firepower" }),
+  ).toBeVisible();
+  expect(
+    within(screen.getByRole("region", { name: "Enemies" })).getByRole("radiogroup", {
+      name: "Toughness",
+    }),
+  ).toBeVisible();
+});
+
+it("takes out the last enemy too: then the fight cannot start, and a line tells why", async () => {
+  const { starts, user } = renderSetup(TEXTS.en);
+  const fight = screen.getByRole("button", { name: "Fight!" });
+  expect(fight).toBeEnabled();
+  await user.click(within(enemyGrid()).getByRole("button", { name: "Ants" }));
+  expect(screen.getByRole("toolbar", { name: "Enemies of wave 1 (0/3)" })).toBeInTheDocument();
+  expect(fight).toBeDisabled();
+  expect(screen.getByRole("status")).toHaveTextContent("Choose at least one enemy.");
+  expect(screen.queryByText(/Left click: fire/)).not.toBeInTheDocument();
+  // A boss fight needs no enemy in the waves.
+  await user.click(screen.getByRole("radio", { name: "Bosses" }));
+  expect(fight).toBeEnabled();
+  await user.click(fight);
+  expect(starts()).toBe(1);
 });
 
 it("names the mouse and the keys in the line of the controls", () => {

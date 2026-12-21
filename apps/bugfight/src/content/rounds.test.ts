@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  canFight,
   DEFAULT_ROUND,
   MAX_KINDS,
   playedWaves,
@@ -42,12 +43,18 @@ describe("a round", () => {
     expect(toggleChoice(round, 7, "ants")).toBe(round);
   });
 
-  test("keeps at least one wave with enemies", () => {
-    expect(toggleChoice(DEFAULT_ROUND, 0, "ants")).toBe(DEFAULT_ROUND);
+  test("takes out the last enemy too, and then the round cannot start", () => {
+    expect(canFight(DEFAULT_ROUND)).toBe(true);
+    const empty = toggleChoice(DEFAULT_ROUND, 0, "ants");
+    expect(empty.waves).toEqual([[], [], [], [], []]);
+    expect(canFight(empty)).toBe(false);
+    // A boss fight needs no waves.
+    expect(canFight({ ...empty, fight: "boss" })).toBe(true);
     // With a second wave, the first one can be empty: it is not played.
     const two = toggleChoice(DEFAULT_ROUND, 2, "wasps");
     const emptied = toggleChoice(two, 0, "ants");
     expect(playedWaves(emptied.waves)).toEqual([["wasps"]]);
+    expect(canFight(emptied)).toBe(true);
   });
 
   test("the settings have three steps each", () => {
@@ -56,7 +63,6 @@ describe("a round", () => {
       amount: "normal",
       toughness: "high",
       pollen: "normal",
-      drops: "normal",
     });
   });
 
@@ -64,10 +70,8 @@ describe("a round", () => {
     const random = toggleChoice(toggleChoice(DEFAULT_ROUND, 0, "wasps"), 0, RANDOM);
     expect(random.waves[0]).toEqual([RANDOM]);
     expect(toggleChoice(random, 0, "hornets").waves[0]).toEqual(["hornets"]);
-    // The dice out again: the wave is empty, but not the last wave with enemies.
-    const two = toggleChoice(random, 1, "ants");
-    expect(toggleChoice(two, 0, RANDOM).waves[0]).toEqual([]);
-    expect(toggleChoice(random, 0, RANDOM)).toBe(random);
+    // The dice out again: the wave is empty.
+    expect(toggleChoice(random, 0, RANDOM).waves[0]).toEqual([]);
     expect(WAVE_ITEMS.at(-1)).toBe(RANDOM);
   });
 

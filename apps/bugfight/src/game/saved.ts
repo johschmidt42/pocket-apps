@@ -19,6 +19,7 @@ export function setupOf(info: GameInfo): SavedSetup {
     firePower: info.firePower,
     talismans: info.talismans,
     gear: info.freeGear,
+    upgrades: info.freeUpgrades,
   };
 }
 
@@ -37,7 +38,8 @@ export function sameSetup(one: SavedSetup, two: SavedSetup): boolean {
     one.sevenColor !== two.sevenColor ||
     one.firePower !== two.firePower ||
     one.talismans.join() !== two.talismans.join() ||
-    JSON.stringify(one.gear) !== JSON.stringify(two.gear)
+    JSON.stringify(one.gear) !== JSON.stringify(two.gear) ||
+    JSON.stringify(one.upgrades) !== JSON.stringify(two.upgrades)
   ) {
     return false;
   }

@@ -19,6 +19,7 @@ export function SceneChoice({
   return (
     <MenuChoice
       label={texts.location}
+      section
       choices={SCENES}
       names={texts.sceneNames}
       icons={SCENE_ICONS}

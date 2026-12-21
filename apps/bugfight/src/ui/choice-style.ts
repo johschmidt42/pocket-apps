@@ -35,6 +35,16 @@ export const MENU_LABEL = cn(
   "text-[1cqw] leading-none tracking-[0.3em] text-[#e6d2ad]",
 );
 
+/**
+ * The heading of a part of a menu panel with several groups of buttons (the setup: the location, the gear and the
+ * enemies; the user, 2026-12-21: the setup had no clear order). Larger than `MENU_LABEL` and orange: the labels of
+ * its groups stay small and cream.
+ */
+export const SECTION_LABEL = cn(
+  ACTION_FONT,
+  "text-[1.3cqw] leading-none tracking-[0.2em] text-[#ffb02e] [text-shadow:0_0.1cqw_0_#1a0508]",
+);
+
 /** One item of a choice or one small button in a menu panel. */
 export const MENU_ITEM = cn(
   CHOICE_ITEM,

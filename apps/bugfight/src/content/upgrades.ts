@@ -96,3 +96,30 @@ export function magazineOf(spec: MagazineSpec, upgrades: Upgrades): MagazineSpec
     refillSeconds: spec.refillSeconds * factor,
   };
 }
+
+/**
+ * The upgrades of the free play (the user, 2026-12-21: "we actually need the firepower and magazine level from the
+ * workshop"): the steps of the magazine and of the charges, as many as the workshops sell. The strength of the workshop
+ * is the fire power at the start: the setup keeps it in `firePower`. The setup of the data file keeps these
+ * (`schema.ts`).
+ */
+export const FREE_UPGRADES = ["magazine", "charges"] as const satisfies readonly UpgradeName[];
+export type FreeUpgrade = (typeof FREE_UPGRADES)[number];
+export const freeUpgradesSchema = z.object({
+  magazine: z.number().int().min(0).max(UPGRADES.magazine.prices.length),
+  charges: z.number().int().min(0).max(UPGRADES.charges.prices.length),
+}) satisfies z.ZodType<Record<FreeUpgrade, number>>;
+export type FreeUpgrades = z.infer<typeof freeUpgradesSchema>;
+
+/** The free play before a choice: no step, as at the start of the campaign. */
+export const NO_FREE_UPGRADES: FreeUpgrades = { magazine: 0, charges: 0 };
+
+/** The upgrades of the free play with this many steps of one: from 0 to the steps that the workshops sell. */
+export function withFreeUpgrade(
+  upgrades: FreeUpgrades,
+  name: FreeUpgrade,
+  steps: number,
+): FreeUpgrades {
+  const most = UPGRADES[name].prices.length;
+  return { ...upgrades, [name]: Math.min(Math.max(Math.round(steps), 0), most) };
+}

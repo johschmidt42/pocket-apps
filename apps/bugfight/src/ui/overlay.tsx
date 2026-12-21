@@ -239,6 +239,8 @@ export function Overlay({
           special={info.special}
           firePower={info.firePower}
           onFirePower={game.setFirePower}
+          upgrades={info.freeUpgrades}
+          onUpgrade={game.setFreeUpgrade}
           talismans={info.talismans}
           gear={info.freeGear}
           round={info.round}

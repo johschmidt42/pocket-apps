@@ -11,10 +11,9 @@ const iconsOf = (setting: Setting) => ({
 });
 
 /**
- * The four settings of the round on the setup screen, side by side: the amount of the enemies, their toughness, the
- * pollen and the drops (in their bubbles) that they drop. Each has three steps: one, two or three ants,
- * shields, grains of pollen or bubbles. Only the icons show: four labels and four names do not fit in one row. The
- * name of a step shows as a tooltip under the mouse. Thus the player can test a wave with many weak enemies, or with
+ * The three settings of the round on the setup screen, side by side: the amount of the enemies, their toughness and the
+ * pollen that they drop. Each has three steps: one, two or three ants, shields or grains of pollen. Only the icons
+ * show. The board of a step shows under the mouse. Thus the player can test a wave with many weak enemies, or with
  * few tough ones.
  */
 export function RoundSettings({
@@ -28,7 +27,7 @@ export function RoundSettings({
   return (
     // A gap with a thin line between two settings, as between the weapons and the special weapons: the player sees
     // which buttons belong together.
-    <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] gap-[0.6cqw]">
+    <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] gap-[0.6cqw]">
       {SETTINGS.map((setting, index) => [
         index > 0 && (
           <div
@@ -47,7 +46,7 @@ export function RoundSettings({
           nameNextToLabel={false}
           tips={{
             texts: texts.stepTexts[setting],
-            // The row is at the bottom of the panel: the boards are over it. The two at the right end at its right edge.
+            // The row is at the bottom of the panel: the boards are over it. The one at the right ends at its right edge.
             place: { side: "above", align: index < 2 ? "left" : "right" },
           }}
           columns={3}

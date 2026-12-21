@@ -13,12 +13,18 @@ import { useUiSound } from "./ui-sound.ts";
 export function ActionButton({
   main = false,
   sound = "uiClick",
+  disabled = false,
+  flat = false,
   onClick,
   children,
 }: {
   /** The main button of a screen is larger and has the color of fire. The Enter key does the same as it. */
   main?: boolean;
   sound?: SoundName | null;
+  /** True when the button does nothing now, for example "Fight!" with no enemy. */
+  disabled?: boolean;
+  /** True for a main button in a row of other choices (the setup): less high, as high as the row. */
+  flat?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -28,6 +34,7 @@ export function ActionButton({
       // A gamepad gives the focus to the main button first (`gamepad-menu.ts`).
       data-main={main ? "" : undefined}
       variant={main ? "default" : "secondary"}
+      disabled={disabled}
       onClick={() => {
         if (sound !== null) play(sound);
         onClick();
@@ -38,6 +45,7 @@ export function ActionButton({
         // A board has only slightly round corners.
         "h-auto -skew-x-6 rounded-[0.5cqw] border-[0.22cqw] tracking-wider text-[#1a0508] italic hover:brightness-110",
         main ? "px-[4.5cqw] py-[1cqw] text-[2.6cqw]" : "px-[2.5cqw] py-[0.6cqw] text-[1.6cqw]",
+        flat && "px-[3.5cqw] py-[0.55cqw]",
       )}
     >
       {children}

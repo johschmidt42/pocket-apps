@@ -34,7 +34,8 @@ function partIcon(gear: FreeGear, part: SeedPart): ReactNode {
 
 /**
  * The gear of the free play on the setup screen (the user, 2026-12-21): three big buttons, for the special weapon, the
- * talismans and the parts of the "Kernspucker". Each one shows what is on now, and opens its own screen.
+ * talismans and the parts of the "Kernspucker". Each one shows what is on now, and opens its own screen. The setup
+ * gives them their heading.
  */
 export function LoadoutButtons({
   special,
@@ -61,7 +62,7 @@ export function LoadoutButtons({
         play("uiClick");
         onClick();
       }}
-      className={cn(MENU_ITEM, "min-w-0 flex-col items-start gap-[0.4cqw] py-[0.5cqw] not-italic")}
+      className={cn(MENU_ITEM, "min-w-0 flex-col items-start gap-[0.3cqw] py-[0.35cqw] not-italic")}
     >
       <span className={MENU_LABEL}>{label}</span>
       <span className="flex min-w-0 items-center gap-[0.5cqw] text-[1.2cqw] italic">{content}</span>
@@ -73,35 +74,32 @@ export function LoadoutButtons({
   };
   const talismanNames = talismans.map((talisman) => texts.itemNames[talisman]).join(", ");
   return (
-    <div className="flex flex-col gap-[0.35cqw]">
-      <p className={MENU_LABEL}>{texts.loadout}</p>
-      <div className="grid grid-cols-3 gap-[0.8cqw]">
-        {button(
-          texts.special,
-          texts.specialNames[special],
-          <>
-            {icon(SPECIAL_ICONS[special], special)}
-            <span className="truncate">{texts.specialNames[special]}</span>
-          </>,
-          onSpecials,
-        )}
-        {button(
-          texts.talismanChoice(talismans.length, MOST_FREE_TALISMANS),
-          talismans.length === 0 ? texts.noTalisman : talismanNames,
-          talismans.length === 0 ? (
-            <span className="flex h-[2.6cqw] items-center">{texts.noTalisman}</span>
-          ) : (
-            talismans.map((talisman) => icon(TALISMAN_ICONS[talisman], talisman))
-          ),
-          onTalismans,
-        )}
-        {button(
-          texts.freeParts,
-          SEED_PARTS.map((part) => partName(gear, part)).join(", "),
-          SEED_PARTS.map((part) => icon(partIcon(gear, part), part)),
-          onParts,
-        )}
-      </div>
+    <div className="grid grid-cols-3 gap-[0.8cqw]">
+      {button(
+        texts.special,
+        texts.specialNames[special],
+        <>
+          {icon(SPECIAL_ICONS[special], special)}
+          <span className="truncate">{texts.specialNames[special]}</span>
+        </>,
+        onSpecials,
+      )}
+      {button(
+        texts.talismanChoice(talismans.length, MOST_FREE_TALISMANS),
+        talismans.length === 0 ? texts.noTalisman : talismanNames,
+        talismans.length === 0 ? (
+          <span className="flex h-[2.6cqw] items-center">{texts.noTalisman}</span>
+        ) : (
+          talismans.map((talisman) => icon(TALISMAN_ICONS[talisman], talisman))
+        ),
+        onTalismans,
+      )}
+      {button(
+        texts.freeParts,
+        SEED_PARTS.map((part) => partName(gear, part)).join(", "),
+        SEED_PARTS.map((part) => icon(partIcon(gear, part), part)),
+        onParts,
+      )}
     </div>
   );
 }

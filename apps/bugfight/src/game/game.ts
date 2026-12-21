@@ -73,8 +73,8 @@ import {
   type Wave,
 } from "../content/waves.ts";
 import {
+  canFight,
   FACTORS,
-  playedWaves,
   rollRound,
   roundOf,
   wavesOfFight,
@@ -132,7 +132,14 @@ import { roundProgress, waveBanner, type WaveBanner } from "../sim/round.ts";
 import { refillCharges } from "../sim/specials.ts";
 import { equip, fullCharges, magazineOfPlayer, wearTalismans } from "../sim/upgrades.ts";
 import { isTalismanOn, talismanOf } from "../sim/talisman-signs.ts";
-import { LEAST_SPOTS } from "../content/upgrades.ts";
+import {
+  LEAST_SPOTS,
+  NO_FREE_UPGRADES,
+  NO_UPGRADES,
+  withFreeUpgrade,
+  type FreeUpgrade,
+  type FreeUpgrades,
+} from "../content/upgrades.ts";
 import {
   FORK_WAYS,
   gearWithStep,
@@ -371,6 +378,8 @@ export type GameInfo = {
   talismans: Talisman[];
   /** The parts of the "Kernspucker" in the free play: the way and the step of each part, on the parts screen. */
   freeGear: FreeGear;
+  /** The steps of the magazine and of the charges in the free play, on the setup screen. */
+  freeUpgrades: FreeUpgrades;
   /** The gallery of the figures: the figure, its motion and the speed. */
   gallery: Gallery;
   /** The piece that the music page plays. */
@@ -411,7 +420,8 @@ export type Game = {
   back: () => void;
   /**
    * Starts the game from the setup or the map. Start, again and resume ask for the pointer lock. Call them in a click.
-   * A level that the player won before: the first call only asks (`replayAsked`), the second one starts it.
+   * A level that the player won before: the first call only asks (`replayAsked`), the second one starts it. A round of
+   * the free play with no enemy does not start (`canFight()`).
    */
   start: () => void;
   /** Starts a new game after a game that is over. After a won level of the campaign, the first call only asks. */
@@ -425,7 +435,7 @@ export type Game = {
   quit: () => void;
   /**
    * Sets the round of the next game. Only on the setup screen. `shown` is the number of the wave (from 0) whose
-   * enemies the setup shows at its sides.
+   * enemies the setup shows at its sides. A round with no enemy is allowed: `start()` then does nothing.
    */
   setRound: (round: Round, shown: number) => void;
   /** Chooses the scene. Only on the setup screen. The background changes at once. */
@@ -452,6 +462,11 @@ export type Game = {
   setSpecial: (special: SpecialWeapon) => void;
   /** Chooses the fire power at the start of a game of the free play. Only on the setup screen. */
   setFirePower: (level: number) => void;
+  /**
+   * Gives the magazine or the charges in the free play this many steps of the workshop (`withFreeUpgrade()`). Only on
+   * the setup screen.
+   */
+  setFreeUpgrade: (name: FreeUpgrade, steps: number) => void;
   /** Puts a talisman of the free play on, or takes it off (`toggleFreeTalisman()`). Only on the setup screen. */
   toggleTalisman: (talisman: Talisman) => void;
   /** Opens the special weapons of the free play, from the setup. */
@@ -893,6 +908,7 @@ export function createGame(
   let firePower = saved?.firePower ?? 1;
   let freeTalismans: Talisman[] = saved?.talismans ?? [];
   let freeGear: FreeGear = saved?.gear ?? NO_FREE_GEAR;
+  let freeUpgrades: FreeUpgrades = saved?.upgrades ?? NO_FREE_UPGRADES;
   let mode: Mode = "free";
   let progress = savedProgress;
   if (options.campaign === "all") progress = progressOfAll();
@@ -1028,7 +1044,6 @@ export function createGame(
             pollen:
               FACTORS.pollen[round.settings.pollen] *
               (freeTalismans.includes("thistle") ? 1 + TALISMAN.thistle.pollen : 1),
-            drops: FACTORS.drops[round.settings.drops],
           };
     // The self-test plays the same fights each time, on each device.
     const seed = testedStep === null ? seedBase + games : TEST_SEED;
@@ -1039,6 +1054,12 @@ export function createGame(
     created.player.special = special;
     // The free play has the talismans of the setup. In the campaign, `equip()` puts his own ones on him.
     if (mode !== "campaign") wearTalismans(created.player, freeTalismans);
+    // The free play has the steps of the magazine and of the charges of the setup; the self-test has none. In the
+    // campaign, `equip()` gives him the upgrades that he bought.
+    if (mode !== "campaign" && testedStep === null) {
+      created.player.upgrades = { ...NO_UPGRADES, ...freeUpgrades };
+      created.player.charges = fullCharges(created.player);
+    }
     // In the campaign, the ways of the forks that the player took (`content/forks.ts`); in the free play, the parts of
     // the setup; the self-test has none. The address options go on top.
     const gear = testedStep === null ? freeGear : NO_FREE_GEAR;
@@ -1195,6 +1216,7 @@ export function createGame(
     firePower,
     talismans: freeTalismans,
     freeGear,
+    freeUpgrades,
     gallery,
     piece,
     hud: readHud(),
@@ -1881,6 +1903,8 @@ export function createGame(
     },
     cancelReplay,
     start() {
+      // The free play starts no round without enemies (`canFight()`).
+      if (screen === "setup" && options.hazard === undefined && !canFight(round)) return;
       if (screen === "campaign" && (level === null || !canPlay(level, progress))) return;
       if (screen === "campaign" && askForReplay()) return;
       if (!change("start")) return;
@@ -1920,7 +1944,7 @@ export function createGame(
     setRound(next, shown) {
       if (screen !== "setup") return;
       shownWave = shown;
-      if (next !== round && playedWaves(next.waves).length > 0) {
+      if (next !== round) {
         round = next;
         newGame();
       }
@@ -1944,6 +1968,14 @@ export function createGame(
       if (screen !== "setup" || level === firePower) return;
       firePower = level;
       state.player.level = startLevel();
+      publish();
+    },
+    setFreeUpgrade(name, steps) {
+      const next = withFreeUpgrade(freeUpgrades, name, steps);
+      if (screen !== "setup" || next[name] === freeUpgrades[name]) return;
+      freeUpgrades = next;
+      // The setup shows the next game: it gets the magazine and the charges.
+      newGame();
       publish();
     },
     toggleTalisman(talisman) {

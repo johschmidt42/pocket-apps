@@ -44,7 +44,7 @@ const V18 = {
   graphics: { resolution: "auto", glow: true, showFps: false },
 };
 
-it("gives the old file the straight barrels and no parts in the free play, and keeps the rest", () => {
+it("gives the old file the straight barrels, and no parts and no upgrades in the free play, and keeps the rest", () => {
   expect(toV19(V18)).toEqual({
     ...V18,
     setup: {
@@ -53,6 +53,7 @@ it("gives the old file the straight barrels and no parts in the free play, and k
         forks: { core: "plain", coat: "none", barrel: "single", drum: "plain", top: "none" },
         steps: { core: 1, coat: 1, barrel: 1, drum: 1, top: 1 },
       },
+      upgrades: { magazine: 0, charges: 0 },
     },
     barrelAim: "straight",
   });

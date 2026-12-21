@@ -53,6 +53,10 @@ const ENGLISH = {
   freeParts: "Seed Spitter parts",
   /** The row of the gear on the setup, and the headings of its screens. */
   loadout: "Gear",
+  /** The heading of the enemies on the setup screen: the waves or the boss, and the settings of the round. */
+  enemiesSection: "Enemies",
+  /** Under the button "Fight!" when the round has no enemy. */
+  needsEnemy: "Choose at least one enemy.",
   specialTitle: "Special weapon",
   talismanTitle: "Talismans",
   noTalisman: "None",
@@ -185,13 +189,11 @@ const ENGLISH = {
     amount: "Amount",
     toughness: "Toughness",
     pollen: "Pollen",
-    drops: "Drops",
   },
   stepNames: {
     amount: { low: "Few", normal: "Normal", high: "Many" },
     toughness: { low: "Soft", normal: "Normal", high: "Tough" },
     pollen: { low: "Little", normal: "Normal", high: "Lots" },
-    drops: { low: "Rare", normal: "Normal", high: "Often" },
   },
   /** What each step of a setting of the round does: the tip of its item on the setup screen (`FACTORS`). */
   stepTexts: {
@@ -209,11 +211,6 @@ const ENGLISH = {
       low: "The enemies drop half as much pollen.",
       normal: "The enemies drop the normal amount of pollen.",
       high: "The enemies drop twice as much pollen.",
-    },
-    drops: {
-      low: "Bubbles with help come half as often.",
-      normal: "Bubbles with help come as often as normal.",
-      high: "Bubbles with help come twice as often.",
     },
   },
   /** The dice in the grid of a wave: the wave gets random enemies. */
@@ -3226,6 +3223,21 @@ const ENGLISH = {
   firePowerChoice: "Firepower",
   firePowerLess: "Less firepower",
   firePowerMore: "More firepower",
+  /** The value next to the label of the fire power on the setup screen. */
+  levelShort: (level: number) => `Level ${String(level)}`,
+  /** The steps of the magazine and of the charges in the free play: their labels, values and buttons. */
+  magazineChoice: "Magazine",
+  magazineShots: (rounds: number) => `${String(rounds)} shots`,
+  magazineSteps: (rounds: number, steps: number, all: number) =>
+    `Magazine: ${String(rounds)} shots, step ${String(steps)} of ${String(all)}`,
+  magazineLess: "Smaller magazine",
+  magazineMore: "Bigger magazine",
+  chargesChoice: "Charges",
+  chargesCount: (charges: number) => `${String(charges)} charges`,
+  chargesSteps: (charges: number, steps: number, all: number) =>
+    `Charges: ${String(charges)} for each special weapon, step ${String(steps)} of ${String(all)}`,
+  chargesLess: "Fewer charges",
+  chargesMore: "More charges",
   score: (score: number) => `Pollen: ${String(score)}`,
 
   // The words for a new level.
@@ -3267,6 +3279,8 @@ const GERMAN: Texts = {
   fight: "Los!",
   freeParts: "Kernspucker-Teile",
   loadout: "Ausrüstung",
+  enemiesSection: "Gegner",
+  needsEnemy: "Wähle mindestens einen Gegner.",
   specialTitle: "Spezialwaffe",
   talismanTitle: "Talismane",
   noTalisman: "Keine",
@@ -3367,12 +3381,11 @@ const GERMAN: Texts = {
     ironwoodlouse: "Kapitel 5 · Der Gewölbekeller",
   },
   bossCries: (name: string) => `${name} schreit`,
-  settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen", drops: "Drops" },
+  settingNames: { amount: "Menge", toughness: "Zähigkeit", pollen: "Pollen" },
   stepNames: {
     amount: { low: "Wenige", normal: "Normal", high: "Viele" },
     toughness: { low: "Weich", normal: "Normal", high: "Zäh" },
     pollen: { low: "Wenig", normal: "Normal", high: "Viel" },
-    drops: { low: "Selten", normal: "Normal", high: "Oft" },
   },
   stepTexts: {
     amount: {
@@ -3389,11 +3402,6 @@ const GERMAN: Texts = {
       low: "Die Gegner lassen halb so viel Pollen fallen.",
       normal: "Die Gegner lassen die normale Menge Pollen fallen.",
       high: "Die Gegner lassen doppelt so viel Pollen fallen.",
-    },
-    drops: {
-      low: "Blasen mit Hilfe kommen halb so oft.",
-      normal: "Blasen mit Hilfe kommen so oft wie normal.",
-      high: "Blasen mit Hilfe kommen doppelt so oft.",
     },
   },
   randomWave: "Zufall",
@@ -6318,6 +6326,19 @@ const GERMAN: Texts = {
   firePowerChoice: "Feuerkraft",
   firePowerLess: "Weniger Feuerkraft",
   firePowerMore: "Mehr Feuerkraft",
+  levelShort: (level) => `Stufe ${String(level)}`,
+  magazineChoice: "Magazin",
+  magazineShots: (rounds) => `${String(rounds)} Schuss`,
+  magazineSteps: (rounds, steps, all) =>
+    `Magazin: ${String(rounds)} Schuss, Stufe ${String(steps)} von ${String(all)}`,
+  magazineLess: "Kleineres Magazin",
+  magazineMore: "Größeres Magazin",
+  chargesChoice: "Ladungen",
+  chargesCount: (charges) => `${String(charges)} Ladungen`,
+  chargesSteps: (charges, steps, all) =>
+    `Ladungen: ${String(charges)} für jede Spezialwaffe, Stufe ${String(steps)} von ${String(all)}`,
+  chargesLess: "Weniger Ladungen",
+  chargesMore: "Mehr Ladungen",
   score: (score) => `Pollen: ${String(score)}`,
 
   strongerSeeds: "Stärkere Kerne",

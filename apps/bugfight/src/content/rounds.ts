@@ -30,16 +30,16 @@ export type Step = (typeof STEPS)[number];
 const stepSchema = z.enum(STEPS);
 
 /**
- * The settings of a round: the number of the enemies, their hit points, the pollen they drop, and the drops
- * (`content/drops.ts`) they drop.
+ * The settings of a round: the number of the enemies, their hit points and the pollen they drop. Until 90.0, a fourth
+ * setting made the drops (`content/drops.ts`) come more or less often: the talismans do this now (the user,
+ * 2026-12-21). An old file keeps the field: the schema drops it.
  */
-export const SETTINGS = ["amount", "toughness", "pollen", "drops"] as const;
+export const SETTINGS = ["amount", "toughness", "pollen"] as const;
 export type Setting = (typeof SETTINGS)[number];
 const roundSettingsSchema = z.object({
   amount: stepSchema,
   toughness: stepSchema,
   pollen: stepSchema,
-  drops: stepSchema,
 });
 export type RoundSettings = z.infer<typeof roundSettingsSchema>;
 
@@ -48,7 +48,6 @@ export const FACTORS: Record<Setting, Record<Step, number>> = {
   amount: { low: 0.5, normal: 1, high: 1.5 },
   toughness: { low: 0.5, normal: 1, high: 2 },
   pollen: { low: 0.5, normal: 1, high: 2 },
-  drops: { low: 0.5, normal: 1, high: 2 },
 };
 
 /**
@@ -138,17 +137,15 @@ export const FIGHTS = ["waves", "boss"] as const;
 export type Fight = (typeof FIGHTS)[number];
 
 /**
- * A round: `MAX_WAVES` waves, each a list of up to `MAX_KINDS` items. An empty wave is not played, but a round has at
- * least one wave with enemies. With the fight "boss", the round fights its boss instead: it keeps its waves for the
- * next fight with waves. The data file keeps the last round (see `schema.ts`): the schema checks it.
+ * A round: `MAX_WAVES` waves, each a list of up to `MAX_KINDS` items. An empty wave is not played. A round with no
+ * enemies at all cannot start (`canFight()`): the player can take out the last enemy before he puts in the next one
+ * (the user, 2026-12-21). With the fight "boss", the round fights its boss instead: it keeps its waves for the next
+ * fight with waves. The data file keeps the last round (see `schema.ts`): the schema checks it.
  */
 export const roundSchema = z.object({
   fight: z.enum(FIGHTS),
   boss: z.enum(BOSS_CHOICES),
-  waves: z
-    .array(z.array(waveItemSchema).max(MAX_KINDS))
-    .length(MAX_WAVES)
-    .refine((waves) => waves.some((wave) => wave.length > 0), "A round needs a wave with enemies."),
+  waves: z.array(z.array(waveItemSchema).max(MAX_KINDS)).length(MAX_WAVES),
   settings: roundSettingsSchema,
 });
 export type Round = z.infer<typeof roundSchema>;
@@ -157,7 +154,7 @@ export const DEFAULT_ROUND: Round = {
   fight: "waves",
   boss: "bigcaterpillar",
   waves: [["ants"], [], [], [], []],
-  settings: { amount: "normal", toughness: "normal", pollen: "normal", drops: "normal" },
+  settings: { amount: "normal", toughness: "normal", pollen: "normal" },
 };
 
 /** A round with one wave of one choice: for the option `?enemies=` and for the tests. */
@@ -165,10 +162,14 @@ export function roundOf(choice: EnemyChoice): Round {
   return { ...DEFAULT_ROUND, waves: [[choice], [], [], [], []] };
 }
 
+/** True if a game can start with the round: a boss fight, or a round with enemies in at least one wave. */
+export function canFight(round: Round): boolean {
+  return round.fight === "boss" || round.waves.some((wave) => wave.length > 0);
+}
+
 /**
  * Adds an item to a wave, or takes it out if it is in the wave. A full wave takes no more choices. The dice makes the
- * wave a random wave: it replaces the choices, and a choice replaces the dice. A wave that would be empty keeps its
- * item when it is the only wave with enemies: a round has at least one wave.
+ * wave a random wave: it replaces the choices, and a choice replaces the dice.
  */
 export function toggleChoice(round: Round, wave: number, item: WaveItem): Round {
   const items = round.waves[wave];
@@ -178,8 +179,6 @@ export function toggleChoice(round: Round, wave: number, item: WaveItem): Round 
   let next: WaveItem[];
   if (items.includes(item)) {
     next = items.filter((other) => other !== item);
-    const others = round.waves.filter((other, index) => index !== wave && other.length > 0);
-    if (next.length === 0 && others.length === 0) return round;
   } else if (item === RANDOM) {
     next = [RANDOM];
   } else if (choices.length < MAX_KINDS) {

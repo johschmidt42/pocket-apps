@@ -2,7 +2,8 @@ import { COATING_FORK, NO_FORKS, WAY_PRICE } from "../content/forks.ts";
 import { TALISMAN } from "../content/talismans.ts";
 import { swivelLimitOf } from "../content/barrel-aims.ts";
 import userEvent from "@testing-library/user-event";
-import { LEAST_SPOTS, NO_UPGRADES, spotPrice, UPGRADES } from "../content/upgrades.ts";
+import { LEAST_SPOTS, magazineOf, NO_UPGRADES, spotPrice, UPGRADES } from "../content/upgrades.ts";
+import { MAGAZINE_SPECS, SPECIAL } from "../content/weapons.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import { dropFactorOf } from "../sim/loot.ts";
 import {
@@ -21,7 +22,7 @@ import type { PictureOptions } from "../render/stage.ts";
 import type { Moment, View } from "../render/view.ts";
 import type { SoundFrame } from "../audio/game-sounds.ts";
 import type { GameState } from "../sim/state.ts";
-import { DEFAULT_ROUND, FACTORS, RANDOM, roundOf, type Round } from "../content/rounds.ts";
+import { DEFAULT_ROUND, RANDOM, roundOf, type Round } from "../content/rounds.ts";
 import type { FrameLimit } from "../content/frame-limits.ts";
 import { FIGHTS } from "./self-test.ts";
 import { createGame, readOptions, savesWith, type Game, type GameOptions } from "./game.ts";
@@ -834,9 +835,15 @@ describe("the game", () => {
     await until(() => {
       expect(view.update.mock.lastCall![1].showcase).toEqual([]);
     });
-    // A round with no wave is no round.
-    game.setRound({ ...mosquitoes, waves: [[], [], [], [], []] }, 0);
-    expect(game.info().round).toBe(mosquitoes);
+    // A round with no enemy: the setup shows none, and the fight does not start.
+    const empty = { ...mosquitoes, waves: [[], [], [], [], []] };
+    game.setRound(empty, 0);
+    expect(game.info().round).toBe(empty);
+    await until(() => {
+      expect(view.update.mock.lastCall![1].showcase).toEqual([]);
+    });
+    game.start();
+    expect(game.info().screen).toBe("setup");
     game.setRound(mosquitoes, 0);
     await until(() => {
       expect(view.update.mock.lastCall![1].showcase).toEqual(["mosquito"]);
@@ -878,11 +885,11 @@ describe("the game", () => {
     const round = {
       ...DEFAULT_ROUND,
       waves: [["hornets"], [], ["mothers"], [], []],
-      settings: { amount: "low", toughness: "low", pollen: "high", drops: "low" },
+      settings: { amount: "low", toughness: "low", pollen: "high" },
     } satisfies Round;
     game.setRound(round, 0);
     await until(() => {
-      expect(state().round).toMatchObject({ count: 2, toughness: 0.5, pollen: 2, drops: 0.5 });
+      expect(state().round).toMatchObject({ count: 2, toughness: 0.5, pollen: 2, drops: 1 });
     });
     expect(state().enemies.filter((enemy) => enemy.kind === "hornet")).toHaveLength(2);
     game.start();
@@ -1224,6 +1231,28 @@ describe("the game", () => {
     game.dispose();
   });
 
+  it("gives Seven the magazine and the charges of the setup in the free play", async () => {
+    const { game, state } = setup();
+    // Not on the title.
+    game.setFreeUpgrade("magazine", 2);
+    expect(game.info().freeUpgrades).toEqual({ magazine: 0, charges: 0 });
+    game.openSetup();
+    game.setFreeUpgrade("magazine", 2);
+    // More steps than the workshops sell: the most steps.
+    game.setFreeUpgrade("charges", 9);
+    expect(game.info().freeUpgrades).toEqual({
+      magazine: 2,
+      charges: UPGRADES.charges.prices.length,
+    });
+    const charges = SPECIAL.charges + UPGRADES.charges.prices.length;
+    const rounds = magazineOf(MAGAZINE_SPECS.seeds, { ...NO_UPGRADES, magazine: 2 }).rounds;
+    game.start();
+    await untilTick(state, 3);
+    expect(state().player).toMatchObject({ charges, upgrades: { magazine: 2 } });
+    expect(state().player.gauges.seeds).toMatchObject({ rounds });
+    game.dispose();
+  });
+
   it("puts the talismans of the setup on Seven in the free play, and keeps them for the next game", async () => {
     const { game, state } = setup();
     // Not on the title.
@@ -1237,11 +1266,11 @@ describe("the game", () => {
     // The clover makes more drops.
     await until(() => {
       expect(state().player).toMatchObject({ talismans: ["maple", "clover"], maple: { angle: 0 } });
-      expect(dropFactorOf(state())).toBeCloseTo(FACTORS.drops.normal * TALISMAN.clover.drops);
+      expect(dropFactorOf(state())).toBeCloseTo(TALISMAN.clover.drops);
     });
     game.toggleTalisman("clover");
     await until(() => {
-      expect(dropFactorOf(state())).toBeCloseTo(FACTORS.drops.normal);
+      expect(dropFactorOf(state())).toBeCloseTo(1);
     });
 
     game.start();

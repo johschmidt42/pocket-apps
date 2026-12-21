@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_ROUND } from "../content/rounds.ts";
 import { NO_FREE_GEAR, gearWithStep } from "../content/forks.ts";
+import { NO_FREE_UPGRADES } from "../content/upgrades.ts";
 import { recordsAfter, sameSetup } from "./saved.ts";
 import type { SavedSetup } from "../schema.ts";
 
@@ -13,6 +14,7 @@ const SETUP: SavedSetup = {
   firePower: 1,
   talismans: ["maple"],
   gear: NO_FREE_GEAR,
+  upgrades: NO_FREE_UPGRADES,
 };
 const RECORDS = { games: 3, wins: 1, bestPollen: 40 };
 
@@ -25,6 +27,8 @@ describe("the setup in the data file", () => {
     expect(sameSetup(SETUP, { ...SETUP, talismans: ["maple"] })).toBe(true);
     expect(sameSetup(SETUP, { ...SETUP, gear: gearWithStep(NO_FREE_GEAR, "core", 2) })).toBe(false);
     expect(sameSetup(SETUP, { ...SETUP, gear: { ...NO_FREE_GEAR } })).toBe(true);
+    expect(sameSetup(SETUP, { ...SETUP, upgrades: { magazine: 1, charges: 0 } })).toBe(false);
+    expect(sameSetup(SETUP, { ...SETUP, upgrades: { ...NO_FREE_UPGRADES } })).toBe(true);
     expect(
       sameSetup(SETUP, {
         ...SETUP,

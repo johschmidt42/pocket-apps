@@ -51,13 +51,14 @@ describe("the data file of Bugfight", () => {
     expect(schema.validate.parse(file).campaign).toEqual(campaign);
   });
 
-  it("refuses a round with no wave of enemies, too many waves, or an unknown location", () => {
+  it("keeps a round with no enemy, and refuses too many waves or an unknown location", () => {
     const initial = schema.initial();
     const round = (waves: string[][]) => ({
       ...initial,
       setup: { ...initial.setup, round: { ...DEFAULT_ROUND, waves } },
     });
-    expect(schema.validate.safeParse(round([[], [], [], [], []])).success).toBe(false);
+    // The player can take out the last enemy: the setup then does not start the fight (`canFight()`).
+    expect(schema.validate.safeParse(round([[], [], [], [], []])).success).toBe(true);
     expect(schema.validate.safeParse(round([["ants"], [], [], [], [], []])).success).toBe(false);
     expect(
       schema.validate.safeParse({ ...initial, setup: { ...initial.setup, scene: "winter" } })
