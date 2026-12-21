@@ -28,6 +28,7 @@ import { bottleEffects, isBottleEvent } from "./bottle-effects.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
 import { deathwatchEffects, isDeathwatchEvent, OAK_CHIPS } from "./deathwatch-effects.ts";
 import { CADDIS_CHIPS, caddisEffects, isCaddisEvent } from "./caddis-effects.ts";
+import { isWalkingLeafEvent, walkingLeafEffects } from "./walkingleaf-effects.ts";
 import { footBursts, harvestmanEffects, isHarvestmanEvent } from "./harvestman-effects.ts";
 import { WATER_DROPS } from "./water-view.ts";
 import { isPearlEvent, pearlEffects } from "./pearl-effects.ts";
@@ -1279,6 +1280,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isCaddisEvent(event)) {
           trauma = Math.max(trauma, caddisEffects(event, particles));
+          continue;
+        }
+        if (isWalkingLeafEvent(event)) {
+          trauma = Math.max(trauma, walkingLeafEffects(event, particles));
           continue;
         }
         switch (event.type) {

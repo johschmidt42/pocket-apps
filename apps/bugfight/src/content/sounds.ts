@@ -304,6 +304,20 @@ export const SOUND_NAMES = [
   "deathwatchRoar",
   "deathwatchRage",
   "deathwatchDeath",
+  "leafGust",
+  "leafFound",
+  "leafRustle",
+  "leafThrow",
+  "leafEgg",
+  "leafEggLand",
+  "leafHatch",
+  "leafLift",
+  "leafLand",
+  "leafRoar",
+  "leafRage",
+  "leafDeath",
+  "fallenLeafTorn",
+  "leafNymphDeath",
   "trapLands",
   "trapSnap",
   "trapFull",
@@ -1732,6 +1746,21 @@ const CATALOG = {
   deathwatchRoar: takes("deathwatchRoar", [0.54, 0.57], 0.5), // -29
   deathwatchRage: takes("deathwatchRage", [0.52, 0.53], 0.5), // -29
   deathwatchDeath: takes("deathwatchDeath", [0.5, 0.51], 0.5), // -29
+  // The sounds of the Walking Leaf, the first mini boss of chapter 6: one own take each (`sound-library/ch6-leaf.tsv`).
+  leafGust: takes("leafGust", [0.29], 0.2), // -34
+  leafFound: takes("leafFound", [0.48], 0.15), // -34
+  leafRustle: takes("cutterFan", [0.43], 0.4), // -32
+  leafThrow: takes("leafThrow", [0.43], 0.3), // -31
+  leafEgg: takes("leafEgg", [0.35], 0.1), // -33
+  leafEggLand: takes("seedBounce", [0.44], 0.1), // -37
+  leafHatch: takes("leafHatch", [0.43], 0.08), // -33
+  leafLift: takes("leafLift", [0.46], 1), // -30
+  leafLand: takes("leafLand", [0.9], 0.4), // -27
+  leafRoar: takes("leafRoar", [0.54], 2.1), // -24
+  leafRage: takes("leafRage", [0.54], 1.6), // -24
+  leafDeath: takes("leafDeath", [0.79], 2.2), // -26
+  fallenLeafTorn: oneTake("leafTorn-3", 0.22, 0.2), // -37
+  leafNymphDeath: takes("deathWoodant", [0.34], 0.1), // -34
   trapLands: takes("trapLands", [0.24, 0.79], 0.05), // -38
   trapSnap: takes("trapSnap", [0.54, 1.03, 0.37], 0.05), // -34
   trapFull: takes("trapFull", [0.6, 0.58], 0.5), // -28

@@ -108,6 +108,13 @@ import { centipede } from "../models/centipede.ts";
 import { centipedeSegment } from "../models/centipedesegment.ts";
 import { caddis } from "../models/caddis.ts";
 import { deathwatch } from "../models/deathwatch.ts";
+import { walkingLeaf } from "../models/walkingleaf.ts";
+import { fallenLeaf } from "../models/fallenleaf.ts";
+import { leafNymph } from "../models/leafnymph.ts";
+import { FALLEN_LEAF, WALKING_LEAF } from "../content/walkingleaf.ts";
+import { isHiding } from "../sim/walkingleaf.ts";
+import { eggHeight, eggRipe, leafOpacity } from "../sim/walkingleaf-brood.ts";
+import { aimOf } from "../sim/walkingleaf-hide.ts";
 import { deathwatchPart } from "../models/deathwatch-part.ts";
 import { clockTremble } from "./deathwatch-pose.ts";
 import { caddisNet, caddisPart, caddisThing } from "../models/caddis-parts.ts";
@@ -3524,6 +3531,105 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       ],
       size: 6,
       fall: 120,
+    },
+  },
+  // The first mini boss of chapter 6, seen from above: a leaf among the fallen leaves while she hides (under them), larger
+  // and over all things while the warm air lifts her in her glide. On the floor in her entrance she is smaller.
+  walkingleaf: {
+    figure: walkingLeaf,
+    motion: byState({
+      waiting: "hide",
+      entering: "hide",
+      noticing: "notice",
+      rising: "standup",
+      roaring: "roar",
+      raging: "roar",
+      walking: "idle",
+      returning: "idle",
+      gathering: "gather",
+      hiding: "hide",
+      shuffling: "shuffle",
+      startled: "startled",
+      winding: "wind",
+      throwing: "throw",
+      curling: "curl",
+      flicking: "flick",
+      lifting: "soar",
+      gliding: "soar",
+      landed: "landed",
+    }),
+    // No hit hides a motion of the boss: it has no motion "hit". It flinches through its input (`hurt`).
+    attackMotions: walkingLeaf.motions.map((motion) => motion.name),
+    input: (boss) => ({ angry: boss.phase > 1, ...bossInput(boss) }),
+    size: (boss) =>
+      (1 + WALKING_LEAF.glide.high * boss.lift) *
+      (1 - WALKING_LEAF.entrance.sitting * (1 - boss.up)),
+    depth: (boss) => (isHiding(boss) || boss.state === "entering" ? -30 : 10 + 60 * boss.lift),
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: boss.aimX, aimY: boss.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    // Green and dry bits of her leaf, and its brown veins.
+    splinters: {
+      ...SPLINTERS,
+      count: 48,
+      size: 10,
+      fastest: 600,
+      seconds: 1,
+      colors: [
+        new Color("#86a94a"),
+        new Color("#b6cf7a"),
+        new Color("#b8935a"),
+        new Color("#6f5230"),
+        new Color("#fff1c8"),
+      ],
+    },
+  },
+  // A fallen leaf of the orchids: it lies on the floor and sways in the wind. A stone tears holes into it.
+  fallenleaf: {
+    figure: fallenLeaf,
+    motion: () => "rest",
+    attackMotions: [],
+    input: (leaf) => ({ earth: leaf.look, wear: 1 - leaf.hitPoints / FALLEN_LEAF.hitPoints }),
+    size: (leaf) => leaf.size,
+    opacity: leafOpacity,
+    depth: () => -30,
+    seenFromAbove: (leaf) => ({
+      front: { x: leaf.x, y: leaf.y, ...aimOf(leaf.turn) },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    // It tears into dry bits.
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      size: 7,
+      colors: [new Color("#86a94a"), new Color("#b8935a"), new Color("#7a5a34")],
+    },
+  },
+  // An egg of the Walking Leaf, larger at the top of its arc, and the nymph that hatches from it.
+  leafnymph: {
+    figure: leafNymph,
+    motion: byState({ flying: "egg", lying: "egg", running: "run" }),
+    attackMotions: [],
+    input: (nymph) => ({ ripe: eggRipe(nymph) }),
+    size: (nymph) => 1 + 0.5 * eggHeight(nymph),
+    depth: (nymph) => 30 * eggHeight(nymph),
+    seenFromAbove: (nymph) => ({
+      front: { x: nymph.x, y: nymph.y, aimX: nymph.aimX, aimY: nymph.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    // Bits of its brown shell, or of its red-brown body.
+    splinters: {
+      ...SPLINTERS,
+      count: 12,
+      size: 6,
+      colors: [new Color("#6e4a2a"), new Color("#d8c89a"), new Color("#9a4428")],
     },
   },
 };

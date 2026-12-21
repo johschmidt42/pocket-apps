@@ -116,6 +116,9 @@ import { bottle } from "./bottle.ts";
 import { chaser } from "./chaser.ts";
 import { wasp } from "./wasp.ts";
 import { weaver } from "./weaver.ts";
+import { walkingLeaf } from "./walkingleaf.ts";
+import { fallenLeaf } from "./fallenleaf.ts";
+import { leafNymph } from "./leafnymph.ts";
 
 /**
  * All figures of the game. A test checks each of them. The gallery shows them in this order.
@@ -221,6 +224,9 @@ export const FIGURES: Figure[] = [
   harvestmanFoot,
   deathwatch,
   deathwatchPart,
+  walkingLeaf,
+  fallenLeaf,
+  leafNymph,
   caddis,
   caddisPart,
   caddisThing,

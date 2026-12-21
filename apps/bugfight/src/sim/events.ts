@@ -428,6 +428,20 @@ export type SimEvent =
   | { type: "deathwatch-twitch"; x: number; y: number }
   /** A shot woke it. */
   | { type: "deathwatch-wake"; x: number; y: number }
+  /** A gust blows the fallen leaves in: the Walking Leaf hides among them, or the leaves shuffle. */
+  | { type: "leaf-gust"; x: number; y: number }
+  /** A shot found the Walking Leaf in her hiding place: she jumps up. */
+  | { type: "leaf-found"; x: number; y: number }
+  /** She lifts the lobes of her legs: a gust of dry leaves comes. Then the dry leaves fly. */
+  | { type: "leaf-rustle"; x: number; y: number }
+  | { type: "leaf-throw"; x: number; y: number }
+  /** She flicks an egg, an egg lands, or a nymph hatches from it. */
+  | { type: "leaf-egg"; x: number; y: number }
+  | { type: "leaf-egg-land"; x: number; y: number }
+  | { type: "leaf-hatch"; x: number; y: number }
+  /** She rises for her glide, and she lands at its end. */
+  | { type: "leaf-lift"; x: number; y: number }
+  | { type: "leaf-land"; x: number; y: number }
   /** The larva of the Emperor Dragonfly dives. */
   | { type: "dragonfly-dive"; x: number; y: number }
   /** A bubble comes up over it. */

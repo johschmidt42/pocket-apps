@@ -2,6 +2,7 @@ import { MIDGE, WATER_NUT } from "../content/frog.ts";
 import { CLEG } from "../content/storm.ts";
 import { CRICKET } from "../content/mousetraps.ts";
 import { HAWKMOTH } from "../content/candles.ts";
+import { WALKING_LEAF } from "../content/walkingleaf.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import type { Circle } from "./enemy-helpers.ts";
 import {
@@ -723,6 +724,27 @@ import {
   partSparks,
   strikePart as hitDeathwatchPart,
 } from "./deathwatch-parts.ts";
+import {
+  addWalkingLeaf,
+  botSkipsLeaf,
+  hurtWalkingLeaf,
+  isLeafHarmless,
+  isLeafUntouchable,
+  moveWalkingLeaf,
+  walkingLeafDamage,
+  walkingLeafDied,
+  walkingLeafRadius,
+} from "./walkingleaf.ts";
+import {
+  addFallenLeaves,
+  addNoNymphs,
+  leafRadius,
+  leavesGo,
+  moveFallenLeaf,
+  moveLeafNymph,
+  nymphRadius,
+  nymphsLeave,
+} from "./walkingleaf-brood.ts";
 
 /**
  * The sim logic of each kind of enemy, in one record. Each kind has its own file with its start, its moves and its
@@ -2733,6 +2755,62 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     onDeath: hawkmothDied,
     lootless: true,
     botKeep: () => HAWKMOTH.radius + 45,
+    botWeapon: () => "own",
+  },
+  // The first mini boss of chapter 6 (see `walkingleaf.ts`). Nothing hurts her in her entrance and her cries. While she
+  // hides among the leaves, her body does not hurt, and a hit finds her. Startled, and flat after her glide, she is open.
+  walkingleaf: {
+    ...PLAIN,
+    add: addWalkingLeaf,
+    move: moveWalkingLeaf,
+    damage: (boss, _by, damage) => walkingLeafDamage(boss, damage),
+    gasProof: isLeafUntouchable,
+    silkProof: isLeafUntouchable,
+    harmless: isLeafHarmless,
+    bodyRadius: walkingLeafRadius,
+    targetRadius: () => WALKING_LEAF.radius,
+    onHurt: hurtWalkingLeaf,
+    onDeath: walkingLeafDied,
+    lootless: true,
+    botIgnores: botSkipsLeaf,
+    botWeapon: () => "own",
+  },
+  // A fallen leaf of the orchids (see `walkingleaf-brood.ts`): she hides among them. It never hurts Seven, and three
+  // stones tear it. The bot does not aim at it: it knows where she hides.
+  fallenleaf: {
+    ...PLAIN,
+    add: addFallenLeaves,
+    move: (state, leaf) => {
+      moveFallenLeaf(state, leaf);
+    },
+    startAttacks: (state) => {
+      leavesGo(state);
+    },
+    hidden: (leaf) => leaf.state === "away",
+    harmless: () => true,
+    gasProof: (leaf) => leaf.state === "away",
+    targetRadius: leafRadius,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // An egg of the Walking Leaf, and the nymph that hatches from it (see `walkingleaf-brood.ts`). The egg flies over
+  // Seven and lies on the floor: it does not hurt. The nymph runs at Seven.
+  leafnymph: {
+    ...PLAIN,
+    add: addNoNymphs,
+    move: (state, nymph, _group, events) => {
+      moveLeafNymph(state, nymph, events);
+    },
+    startAttacks: (state) => {
+      nymphsLeave(state);
+    },
+    hidden: (nymph) => nymph.state === "flying",
+    harmless: (nymph) => nymph.state !== "running",
+    bodyRadius: nymphRadius,
+    targetRadius: nymphRadius,
+    lootless: true,
+    botIgnores: (nymph) => nymph.state === "flying",
     botWeapon: () => "own",
   },
 };

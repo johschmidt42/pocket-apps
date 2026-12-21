@@ -21,6 +21,7 @@ import { IRON_PART, IRON_WOODLOUSE } from "./ironwoodlouse.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
 import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "./waspqueen.ts";
 import { EGG_RAFT, GIANT_MOSQUITO, HATCHLING, MOSQUITO_DOUBLE, WRIGGLER } from "./giantmosquito.ts";
+import { FALLEN_LEAF, LEAF_NYMPH, WALKING_LEAF } from "./walkingleaf.ts";
 import { CENTIPEDE, CENTIPEDE_SEGMENT } from "./centipede.ts";
 import { EGG_CLUSTER, FRUIT_FLY, GREENBOTTLE, HOUSEFLY } from "./flies.ts";
 import { HARVESTMAN, HARVESTMAN_FOOT } from "./harvestman.ts";
@@ -156,6 +157,9 @@ export const ENEMY_KINDS = [
   "eggraft",
   "wriggler",
   "hatchling",
+  "walkingleaf",
+  "fallenleaf",
+  "leafnymph",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2912,6 +2916,9 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   eggraft: EGG_RAFT,
   wriggler: WRIGGLER,
   hatchling: HATCHLING,
+  walkingleaf: WALKING_LEAF,
+  fallenleaf: FALLEN_LEAF,
+  leafnymph: LEAF_NYMPH,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,

@@ -40,6 +40,7 @@ import type { RoachKing, RoachKingHead } from "./state-boss-roachking.ts";
 import type { BigSeed, SeedCracker } from "./state-boss-seedcracker.ts";
 import type { StagBeetle, StagBranch } from "./state-boss-stagbeetle.ts";
 import type { PaperWall, WaspGuard, WaspQueen } from "./state-boss-waspqueen.ts";
+import type { FallenLeaf, LeafNymph, WalkingLeaf } from "./state-boss-walkingleaf.ts";
 import type {
   CellarSpider,
   CoalBurst,
@@ -198,6 +199,7 @@ export type * from "./state-boss-deathwatch.ts";
 export type * from "./state-boss-harvestman.ts";
 export type * from "./state-boss-antqueen.ts";
 export type * from "./state-boss-bigcaterpillar.ts";
+export type * from "./state-boss-walkingleaf.ts";
 export type * from "./state-wave-kinds.ts";
 
 /** A full magazine. */
@@ -320,7 +322,10 @@ export type Enemy =
   | MosquitoDouble
   | EggRaft
   | Wriggler
-  | Hatchling;
+  | Hatchling
+  | WalkingLeaf
+  | FallenLeaf
+  | LeafNymph;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -605,7 +610,8 @@ export type DropLook =
   | "wine"
   | "rust"
   | "cheese"
-  | "nut";
+  | "nut"
+  | "dryleaf";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
@@ -630,7 +636,7 @@ export type Drop = {
    * pond water of the Emperor Dragonfly, "petal" for a petal of a water lily in its wind (`sim/dragonfly-hunt.ts`), and
    * "gravel" for a grain of gravel of the Master Builder (`sim/caddis.ts`), "rust" for a needle of rust of the Iron
    * Woodlouse (`sim/ironwoodlouse.ts`), "splinter" for a splinter of oak and "wine" for a drop of wine of the Deathwatch
-   * (`sim/deathwatch.ts`). Without it, the view draws the pink shot of an enemy.
+   * (`sim/deathwatch.ts`), "dryleaf" for a sharp dry leaf of the Walking Leaf (`sim/walkingleaf.ts`). Without it, the view draws the pink shot of an enemy.
    */
   look?: DropLook;
   /** Optional. A bait that a mousetrap threw ("cheese" or "nut"; `mousetraps-view.ts` draws it). So often a jar throws it back. */
