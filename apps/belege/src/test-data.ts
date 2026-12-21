@@ -26,6 +26,7 @@ export const BOOK: Receipt = {
   title: "Fachbuch TypeScript",
   invoiceTotalCents: 5298,
   items: [{ id: "i1", text: "Fachbuch TypeScript", amountCents: 4999, categoryId: "c2" }],
+  skipped: [{ id: "s1", text: "Zahnbürste", amountCents: 299, categoryId: "c3" }],
   file: { name: "beleg-r1.pdf", originalName: "Rechnung.pdf", type: "application/pdf" },
   note: "",
 };
@@ -41,6 +42,7 @@ export const MONITOR: Receipt = {
     { id: "i2", text: "Monitor", amountCents: 32_990, categoryId: "c1" },
     { id: "i3", text: "Tastatur", amountCents: 8990, categoryId: "c1" },
   ],
+  skipped: [],
   file: null,
   note: "Fürs Homeoffice",
 };
@@ -62,7 +64,7 @@ export function testData(): ReceiptData {
 export function fileText(data: ReceiptData): string {
   return JSON.stringify({
     app: "belege",
-    schemaVersion: 2,
+    schemaVersion: 3,
     savedWith: "1.0",
     savedAt: "2026-12-10T12:00:00.000Z",
     data,

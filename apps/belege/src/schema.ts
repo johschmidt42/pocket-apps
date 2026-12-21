@@ -3,6 +3,7 @@ import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-fi
 import { newId } from "@pocket-apps/core/new-id";
 import { z } from "zod";
 import { toV2 } from "./migrations/to-v2.ts";
+import { toV3 } from "./migrations/to-v3.ts";
 
 /** The largest amount, in cents: 10 million euros. */
 export const MAX_CENTS = 1_000_000_000;
@@ -33,6 +34,19 @@ const itemSchema = z.object({
   categoryId: z.string().min(1),
 });
 
+/**
+ * A line of the invoice that the user did not take, for example a toothbrush on an invoice with
+ * a book. It does not count. The user sees it and can take it later.
+ */
+const skippedItemSchema = z.object({
+  id: z.string().min(1),
+  text: z.string().trim(),
+  /** The gross amount, in cents. `null`: the form had no valid amount. */
+  amountCents: amountSchema.nullable(),
+  /** The category in the form. It can be a category that the group no longer has. */
+  categoryId: z.string(),
+});
+
 /** The file of a receipt: an extra file in the app folder, for example `beleg-1a2b.pdf`. */
 const receiptFileSchema = z.object({
   /** The name of the extra file. */
@@ -56,6 +70,8 @@ const receiptSchema = z.object({
   invoiceTotalCents: amountSchema.nullable(),
   /** The lines that count. */
   items: z.array(itemSchema).min(1),
+  /** The other lines of the invoice. The form shows them after the lines that count. */
+  skipped: z.array(skippedItemSchema),
   /** `null`: a receipt without a file, for example typed by hand. */
   file: receiptFileSchema.nullable(),
   note: z.string(),
@@ -85,6 +101,7 @@ const receiptDataSchema = z
 export type Category = z.infer<typeof categorySchema>;
 export type Group = z.infer<typeof groupSchema>;
 export type Item = z.infer<typeof itemSchema>;
+export type SkippedItem = z.infer<typeof skippedItemSchema>;
 export type ReceiptFile = z.infer<typeof receiptFileSchema>;
 export type Receipt = z.infer<typeof receiptSchema>;
 export type ReceiptData = z.infer<typeof receiptDataSchema>;
@@ -119,7 +136,7 @@ export const schema = defineDataSchema<ReceiptData>({
   validate: receiptDataSchema,
   initial: initialData,
   // Append new migrations at the end. Never change old ones.
-  migrations: [toV2],
+  migrations: [toV2, toV3],
 });
 
 export const { DataFileProvider, useDataFile } = createDataFileStore(schema, {

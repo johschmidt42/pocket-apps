@@ -446,6 +446,49 @@ describe("a saved receipt", () => {
     expect(folder.blobs.has("belege/beleg-r1.pdf")).toBe(false);
   });
 
+  it("shows the skipped lines folded, and takes one after a change", async () => {
+    const { user, folder } = await openApp();
+    await user.click(screen.getByRole("button", { name: /Fachbuch TypeScript/ }));
+    const fold = screen.getByRole("button", { name: "Nicht übernommen (1)" });
+    expect(fold).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("list", { name: "Nicht übernommen" })).not.toBeInTheDocument();
+    await user.click(fold);
+    const skipped = screen.getByRole("list", { name: "Nicht übernommen" });
+    expect(skipped).toHaveTextContent("Zahnbürste");
+    expect(skipped).toHaveTextContent("2,99 €");
+
+    await user.click(screen.getByRole("button", { name: "Bearbeiten" }));
+    const brush = screen.getByRole("checkbox", { name: "Zahnbürste übernehmen" });
+    expect(brush).not.toBeChecked();
+    await user.click(brush);
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Fachbuch TypeScript" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Nicht übernommen/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Positionen" })).toHaveTextContent("Zahnbürste");
+    await waitForSaved(folder, (data) => {
+      expect(data.receipts[0]?.items.map((item) => item.text)).toEqual([
+        "Fachbuch TypeScript",
+        "Zahnbürste",
+      ]);
+      expect(data.receipts[0]?.skipped).toEqual([]);
+    });
+  });
+
+  it("shows a skipped line without text and amount", async () => {
+    const { user } = await openWith(
+      { ...MONITOR, skipped: [{ id: "s9", text: "", amountCents: null, categoryId: "" }] },
+      {},
+    );
+    await user.click(screen.getByRole("button", { name: /Monitor und Tastatur/ }));
+    await user.click(screen.getByRole("button", { name: "Nicht übernommen (1)" }));
+    const skipped = screen.getByRole("list", { name: "Nicht übernommen" });
+    expect(skipped).toHaveTextContent("Ohne Text");
+    expect(skipped).toHaveTextContent("–");
+  });
+
   it("renames its file after a change of the title, and keeps the name when that fails", async () => {
     const { user, folder } = await openApp({
       files: { "beleg-r1.pdf": new Blob(["%PDF"]) },

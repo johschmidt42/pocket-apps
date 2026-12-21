@@ -1,3 +1,9 @@
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@pocket-apps/ui/components/accordion";
 import { Badge } from "@pocket-apps/ui/components/badge";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Card, CardContent } from "@pocket-apps/ui/components/card";
@@ -142,6 +148,35 @@ export function ReceiptDetail({ receipt, onBack, onEdit, onDeleted }: ReceiptDet
                   );
                 })}
               </ul>
+              {receipt.skipped.length > 0 && (
+                <Accordion type="single" collapsible className="rounded-xl border-dashed">
+                  <AccordionItem value="skipped">
+                    <AccordionTrigger className="py-2.5 text-muted-foreground">
+                      Nicht übernommen ({receipt.skipped.length})
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-3">
+                      <ul aria-label="Nicht übernommen" className="flex flex-col gap-2">
+                        {receipt.skipped.map((item) => (
+                          <li
+                            key={item.id}
+                            className="flex items-baseline gap-3 text-muted-foreground"
+                          >
+                            <span className="min-w-0 flex-1 wrap-anywhere">
+                              {item.text === "" ? "Ohne Text" : item.text}
+                            </span>
+                            <span className="shrink-0 tabular-nums">
+                              {item.amountCents === null ? "–" : formatEuro(item.amountCents)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="mt-3 text-xs text-muted-foreground">
+                        Sie zählen nicht. Unter „Bearbeiten“ kannst du sie anhaken.
+                      </p>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              )}
             </CardContent>
           </Card>
 

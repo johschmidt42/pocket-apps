@@ -3,7 +3,7 @@
 
 import { z } from "zod";
 import { centsToInput, parseEuro } from "./money.ts";
-import type { Group, Item, Receipt } from "./schema.ts";
+import type { Group, Item, Receipt, SkippedItem } from "./schema.ts";
 
 const draftLineSchema = z.object({
   id: z.string().min(1),
@@ -46,24 +46,38 @@ export function emptyDraft(group: Group, today: string): Draft {
   };
 }
 
-/** The form of a saved receipt. All its lines are checked. */
-export function draftOfReceipt(receipt: Receipt): Draft {
-  return {
+/**
+ * The form of a saved receipt. Its lines are checked, its skipped lines follow unchecked. A
+ * skipped line with a category that the group no longer has gets the first category of the group.
+ */
+export function draftOfReceipt(receipt: Receipt, groups: readonly Group[]): Draft {
+  const draft: Draft = {
     groupId: receipt.groupId,
     date: receipt.date,
     vendor: receipt.vendor,
     title: receipt.title,
     total: receipt.invoiceTotalCents === null ? "" : centsToInput(receipt.invoiceTotalCents),
     note: receipt.note,
-    lines: receipt.items.map((item) => ({
-      id: item.id,
-      checked: true,
-      text: item.text,
-      amount: centsToInput(item.amountCents),
-      categoryId: item.categoryId,
-    })),
+    lines: [
+      ...receipt.items.map((item) => ({
+        id: item.id,
+        checked: true,
+        text: item.text,
+        amount: centsToInput(item.amountCents),
+        categoryId: item.categoryId,
+      })),
+      ...receipt.skipped.map((item) => ({
+        id: item.id,
+        checked: false,
+        text: item.text,
+        amount: item.amountCents === null ? "" : centsToInput(item.amountCents),
+        categoryId: item.categoryId,
+      })),
+    ],
     fileName: receipt.file?.originalName ?? null,
   };
+  const group = groups.find((item) => item.id === receipt.groupId);
+  return group ? moveDraft(draft, group) : draft;
 }
 
 /**
@@ -159,6 +173,15 @@ export function checkDraft(draft: Draft, groups: readonly Group[]): DraftCheck {
       categoryId: line.categoryId,
     });
   }
+  // The unchecked lines stay, so that the user can take them later. An empty line goes.
+  const skipped: SkippedItem[] = draft.lines
+    .filter((line) => !line.checked && (line.text.trim() !== "" || line.amount.trim() !== ""))
+    .map((line) => ({
+      id: line.id,
+      text: line.text.trim(),
+      amountCents: parseEuro(line.amount),
+      categoryId: line.categoryId,
+    }));
   return {
     kind: "ok",
     fields: {
@@ -168,6 +191,7 @@ export function checkDraft(draft: Draft, groups: readonly Group[]): DraftCheck {
       title: draft.title.trim(),
       invoiceTotalCents: total,
       items,
+      skipped,
       note: draft.note.trim(),
     },
   };

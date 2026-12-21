@@ -16,6 +16,7 @@ type SavedFile = {
     receipts: {
       title: string;
       items: { text: string; amountCents: number }[];
+      skipped: { text: string; amountCents: number | null }[];
       file: { name: string; originalName: string; type: string } | null;
     }[];
   };
@@ -94,6 +95,9 @@ test.describe("belege in Chrome and Edge", () => {
     expect(receipt?.items).toEqual([
       expect.objectContaining({ text: "Fachbuch TypeScript", amountCents: 4999 }),
     ]);
+    expect(receipt?.skipped).toEqual([
+      expect.objectContaining({ text: "Zahnbürste", amountCents: 299 }),
+    ]);
     expect(receipt?.file).toMatchObject({
       originalName: "Rechnung 4711.pdf",
       type: "application/pdf",
@@ -106,6 +110,8 @@ test.describe("belege in Chrome and Edge", () => {
     await expect(
       page.getByRole("heading", { level: 2, name: "Fachbuch TypeScript" }),
     ).toBeVisible();
+    await page.getByRole("button", { name: "Nicht übernommen (1)" }).click();
+    await expect(page.getByRole("list", { name: "Nicht übernommen" })).toContainText("Zahnbürste");
     await page.goBack();
     await expect(page.getByRole("heading", { level: 2, name: String(YEAR) })).toBeVisible();
     const sums = page.getByRole("list", { name: "Summen nach Kategorie" });
