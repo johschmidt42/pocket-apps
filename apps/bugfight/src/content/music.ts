@@ -60,6 +60,8 @@ export const BOSS_MUSIC = {
   dragonfly: "musicBossDragonfly",
   giantmosquito: "musicBossMosquito",
   ironwoodlouse: "musicBossWoodlouse",
+  // The alarm of the ant nest, as planned in CAMPAIGN.md: no level plays it now, and each boss has a piece of its own.
+  atlasmoth: "musicBossAtlas",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /**

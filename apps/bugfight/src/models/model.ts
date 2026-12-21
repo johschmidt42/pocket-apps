@@ -54,7 +54,16 @@ export type PictureName =
   | "iron-husk-front"
   | "iron-husk-back"
   | "roach-crown"
-  | "roach-cloak";
+  | "roach-cloak"
+  | "atlas-fore-right"
+  | "atlas-fore-left"
+  | "atlas-fore-torn-right"
+  | "atlas-fore-torn-left"
+  | "atlas-hind-right"
+  | "atlas-hind-left"
+  | "atlas-hind-torn-right"
+  | "atlas-hind-torn-left"
+  | "atlas-cobra";
 
 /**
  * A flat painted picture in the plane of x and y, `width` wide and `height` high, with its center at the joint. It

@@ -172,6 +172,7 @@ const STAIN_COLORS: Partial<Record<EnemyKindName, string>> = {
   giantmosquito: "#b3202a",
   wriggler: "#a86a50",
   hatchling: "#8f96c8",
+  atlasmoth: "#b0583a",
 };
 
 /** The color of a stain of a kind with no color in `STAIN_COLORS`: the juice of an insect, yellow green. */

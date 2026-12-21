@@ -533,6 +533,21 @@ import {
   isDragonflyUntouchable,
 } from "./dragonfly-body.ts";
 import {
+  addAtlasMoth,
+  atlasMothDied,
+  atlasMothKeep,
+  botIgnoresAtlasMoth,
+  hurtAtlasMoth,
+  moveAtlasMoth,
+} from "./atlasmoth.ts";
+import {
+  atlasMothDamage,
+  atlasMothParts,
+  atlasMothTargets,
+  isAtlasMothUntouchable,
+  markHit,
+} from "./atlasmoth-body.ts";
+import {
   addRoachKing,
   botIgnoresRoachKing,
   hurtRoachKing,
@@ -2112,6 +2127,28 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     lootless: true,
     botIgnores: botIgnoresDragonfly,
     botKeep: dragonflyKeep,
+    botWeapon: () => "own",
+  },
+  // The second mini boss of chapter 6 (see `atlasmoth.ts`). Its body is its weak spot: its wide wings take less damage
+  // (`markHit()` tells where a hit was). A snake head that strikes hurts Seven too.
+  atlasmoth: {
+    ...PLAIN,
+    add: addAtlasMoth,
+    move: moveAtlasMoth,
+    push: (boss, from) => {
+      markHit(boss, from);
+    },
+    damage: (boss, _by, damage) => atlasMothDamage(boss, damage),
+    gasProof: isAtlasMothUntouchable,
+    silkProof: isAtlasMothUntouchable,
+    harmless: isAtlasMothUntouchable,
+    moreBodies: atlasMothParts,
+    moreTargets: atlasMothTargets,
+    onHurt: hurtAtlasMoth,
+    onDeath: atlasMothDied,
+    lootless: true,
+    botIgnores: botIgnoresAtlasMoth,
+    botKeep: atlasMothKeep,
     botWeapon: () => "own",
   },
   // His courtiers (see `courtiers.ts`): they catch shots while he eats. They drop nothing.

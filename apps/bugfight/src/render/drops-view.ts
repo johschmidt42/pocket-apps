@@ -86,6 +86,10 @@ const WINE_SHINE = "#ffb9c2";
 const RUST_BODY = "#8c3a16";
 const RUST_LIGHT = "#f0934a";
 
+/** The colors of a cloud of wing scales of the Atlas Moth: dusty cream and red brown flakes in the pink of the shots. */
+const SCALE_LIGHT = "#e6d2bc";
+const SCALE_DARK = "#8c3a22";
+
 /** A drop of honey looks a little larger than its hit area, as a raindrop. */
 const HONEY_LOOK_SIZE = 1.2;
 
@@ -121,6 +125,7 @@ type DropPicture = {
   petal: Group;
   needle: Group;
   midge: Group;
+  scale: Group;
 };
 
 export function createDropsView(): DropsView {
@@ -180,6 +185,8 @@ export function createDropsView(): DropsView {
   const jetBody = new MeshBasicMaterial({ color: JET_BODY });
   const petalEdge = new MeshBasicMaterial({ color: PETAL_EDGE });
   const shardMetal = new MeshBasicMaterial({ color: new Color(SHARD_METAL) });
+  const scaleLight = new MeshBasicMaterial({ color: SCALE_LIGHT });
+  const scaleDark = new MeshBasicMaterial({ color: SCALE_DARK });
   /** One picture per drop. The list grows when the sim has more drops. */
   const pictures: DropPicture[] = [];
 
@@ -560,6 +567,30 @@ export function createDropsView(): DropsView {
     return midge;
   };
 
+  /**
+   * A cloud of wing scales of the Atlas Moth: two dusty flakes, one light and one red brown, in a soft pink rim and the
+   * pink glow of the shots: it hurts. It rocks as it drifts (`update` sets its turn).
+   */
+  const createScale = (): Group => {
+    const scale = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.setScalar(3);
+    halo.position.z = -3;
+    const rim = new Mesh(ball, pink);
+    rim.scale.set(1.05, 0.85, 1);
+    rim.position.z = -2;
+    const light = new Mesh(ball, scaleLight);
+    light.scale.set(0.62, 0.42, 1);
+    light.position.set(-0.22, 0.16, 0);
+    light.rotation.z = 0.5;
+    const dark = new Mesh(ball, scaleDark);
+    dark.scale.set(0.46, 0.3, 1);
+    dark.position.set(0.32, -0.2, 1);
+    dark.rotation.z = -0.4;
+    scale.add(halo, rim, light, dark);
+    return scale;
+  };
+
   const create = (): DropPicture => {
     const group = new Group();
     const shot = createShot();
@@ -579,6 +610,7 @@ export function createDropsView(): DropsView {
     const petal = createPetal();
     const needle = createNeedle();
     const midge = createMidge();
+    const scale = createScale();
     const flat = {
       shot,
       rain,
@@ -597,6 +629,7 @@ export function createDropsView(): DropsView {
       petal,
       needle,
       midge,
+      scale,
     };
     group.add(...Object.values(flat));
     object.add(group);
@@ -636,6 +669,10 @@ export function createDropsView(): DropsView {
           picture.petal.rotation.z = 0.9 * Math.sin(at.y * 0.021 + drop.speedY);
         picture.needle.visible = drop.look === "needle";
         picture.midge.visible = drop.look === "midge";
+        picture.scale.visible = drop.look === "scale";
+        // A cloud of scales rocks as it drifts: as a petal, its turn comes from its place.
+        if (drop.look === "scale")
+          picture.scale.rotation.z = 0.7 * Math.sin(at.y * 0.017 + at.x * 0.01);
       });
     },
     dispose() {
@@ -678,6 +715,8 @@ export function createDropsView(): DropsView {
         wineShine,
         rustBody,
         rustLight,
+        scaleLight,
+        scaleDark,
       ])
         material.dispose();
     },

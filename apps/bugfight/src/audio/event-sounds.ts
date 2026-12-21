@@ -494,6 +494,21 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "dragonfly-beat": "bossSwing",
   "dragonfly-skin-hit": "hitPaper",
   "dragonfly-skin-torn": "silkTorn",
+  // The Atlas Moth: some smaller sounds are of other insects.
+  "atlasmoth-wake": "atlasWake",
+  "atlasmoth-lift": "dragonflyWind",
+  "atlasmoth-beat": "atlasBeat",
+  "atlasmoth-hiss": "atlasHiss",
+  "atlasmoth-strike": "atlasStrike",
+  "atlasmoth-snap": "earwigSnap",
+  "atlasmoth-shiver": "atlasShiver",
+  "atlasmoth-shed": "bossSpit",
+  "atlasmoth-slam": "atlasSlam",
+  "atlasmoth-aim": "laneWarn",
+  "atlasmoth-dive": "bulletDash",
+  "atlasmoth-crash": "deathwatchCrash",
+  "atlasmoth-lured": "atlasLured",
+  "atlasmoth-bump": "roachBump",
   // The water pearl. A broken plant has a tone for its number in the row (`ROW_TONES` in `soundFor()`).
   "pearl-roll": "pearlRoll",
   "pearl-back": "pearlBack",
@@ -787,6 +802,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   flylord: "flylordDeath",
   dragonfly: "dragonflyDeath",
   ironwoodlouse: "ironDeath",
+  atlasmoth: "atlasDeath",
 };
 
 /** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
@@ -807,6 +823,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   giantmosquito: "giantMosquitoRoar",
   ironwoodlouse: "ironRoar",
   roachking: "roachKingRoar",
+  atlasmoth: "atlasRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -827,6 +844,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   giantmosquito: "giantMosquitoRage",
   ironwoodlouse: "ironRage",
   roachking: "roachKingRage",
+  atlasmoth: "atlasRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
@@ -985,6 +1003,7 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   harvestmanDeath: ["bossHit", "enemyDied"],
   flylordDeath: ["bossHit", "enemyDied"],
   waspQueenDeath: ["bossHit", "enemyDied"],
+  atlasDeath: ["bossHit", "enemyDied"],
   deathShell: ["hitShell"],
   nestDeath: ["hitPaper"],
 };

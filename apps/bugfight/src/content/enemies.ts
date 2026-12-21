@@ -29,6 +29,7 @@ import { STRIDER, WHIRLIGIG } from "./swimmers.ts";
 import { CELLAR_SPIDER, MILLIPEDE } from "./longlegs.ts";
 import { MEAL_MOTH, SILVERFISH } from "./lightfolk.ts";
 import { DRAGONFLY } from "./dragonfly.ts";
+import { ATLAS_MOTH } from "./atlasmoth.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
 import { ROACH_KING, ROACH_KING_HEAD } from "./roachking.ts";
 import { CADDIS, CADDIS_NET, CADDIS_PART, CADDIS_THING } from "./caddis.ts";
@@ -152,6 +153,7 @@ export const ENEMY_KINDS = [
   "eggraft",
   "wriggler",
   "hatchling",
+  "atlasmoth",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2905,6 +2907,7 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   eggraft: EGG_RAFT,
   wriggler: WRIGGLER,
   hatchling: HATCHLING,
+  atlasmoth: ATLAS_MOTH,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,

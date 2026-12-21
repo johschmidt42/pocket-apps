@@ -58,6 +58,7 @@ import {
   type CaddisThingGroup,
 } from "./caddis.ts";
 import { DEATHWATCH, type DeathwatchGroup, type DeathwatchPartGroup } from "./deathwatch.ts";
+import { ATLAS_LAMPS, ATLAS_MOTH, type AtlasMothGroup } from "./atlasmoth.ts";
 import { IRON_WOODLOUSE, type IronPartGroup, type IronWoodlouseGroup } from "./ironwoodlouse.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
@@ -232,6 +233,8 @@ export type Wave = {
   deathwatchParts?: DeathwatchPartGroup;
   /** The Emperor Dragonfly: a mini boss of chapter 4 (see `content/dragonfly.ts`). */
   dragonfly?: DragonflyGroup;
+  /** The Atlas Moth: a mini boss of chapter 6 (see `content/atlasmoth.ts`). */
+  atlasMoth?: AtlasMothGroup;
   /** The wasp queen: the boss of chapter 3 (see `content/waspqueen.ts`), her walls of paper and her guard. */
   waspQueen?: WaspQueenGroup;
   paperWalls?: PaperWallGroup;
@@ -397,6 +400,7 @@ export const GROUP_OF = {
   eggraft: "eggRafts",
   wriggler: "wrigglers",
   hatchling: "hatchlings",
+  atlasmoth: "atlasMoth",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -938,6 +942,7 @@ export const BOSS_CHOICES = [
   "deathwatch",
   "roachking",
   "ironwoodlouse",
+  "atlasmoth",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -973,6 +978,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   deathwatch: ["deathwatch"],
   ironwoodlouse: ["ironwoodlouse"],
   roachking: ["roachking"],
+  atlasmoth: ["atlasmoth"],
 };
 
 /** The wave of each boss fight. */
@@ -1036,6 +1042,8 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     cockroaches: { count: 0 },
     lamps: ROACH_LIGHT,
   },
+  // It brings the two grow lamps of the palm house: a lamp that flares draws it in.
+  atlasmoth: { atlasMoth: { top: 190 }, lamps: ATLAS_LAMPS },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -1058,4 +1066,5 @@ export const BOSS_INFO: {
   deathwatch: DEATHWATCH,
   ironwoodlouse: IRON_WOODLOUSE,
   roachking: ROACH_KING,
+  atlasmoth: ATLAS_MOTH,
 };

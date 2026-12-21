@@ -55,6 +55,7 @@ import {
   fallIntoWater,
   isDragonflyEvent,
 } from "./dragonfly-effects.ts";
+import { ATLAS_MOTH_CHIPS, atlasMothEffects, isAtlasMothEvent } from "./atlasmoth-effects.ts";
 import { creamRain, flylordEffects, flylordSkin, isFlylordEvent } from "./flylord-effects.ts";
 import { ironEffects, ironFallsApart, ironStroke, isIronEvent } from "./iron-effects.ts";
 import { isRoachKingEvent, roachKingEffects, roachKingSkin } from "./roachking-effects.ts";
@@ -775,6 +776,7 @@ const BOSS_CHIPS: Partial<Record<EnemyKindName, Burst>> = {
   waspqueen: WASP_CHIPS,
   giantmosquito: MOSQUITO_CHIPS,
   mosquitodouble: MOSQUITO_CHIPS,
+  atlasmoth: ATLAS_MOTH_CHIPS,
 };
 
 /** The bits of a hit on a boss: some bosses change their body in the fight. */
@@ -1190,6 +1192,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isDragonflyEvent(event)) {
           trauma = Math.max(trauma, dragonflyEffects(event, particles));
+          continue;
+        }
+        if (isAtlasMothEvent(event)) {
+          trauma = Math.max(trauma, atlasMothEffects(event, particles));
           continue;
         }
         if (isFlylordEvent(event)) {

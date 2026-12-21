@@ -382,6 +382,7 @@ const LASTING = [
   "musicBossWoodlouse",
   "musicBossMosquito",
   "musicBossDragonfly",
+  "musicBossAtlas",
   "musicRain",
   "ambGarden",
   "ambPond",

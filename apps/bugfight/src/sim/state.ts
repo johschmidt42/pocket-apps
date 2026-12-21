@@ -24,6 +24,7 @@ import type { Caddis, CaddisNet, CaddisPart, CaddisThing } from "./state-boss-ca
 import type { Centipede, CentipedeSegment } from "./state-boss-centipede.ts";
 import type { Deathwatch, DeathwatchPart } from "./state-boss-deathwatch.ts";
 import type { Dragonfly } from "./state-boss-dragonfly.ts";
+import type { AtlasMoth } from "./state-boss-atlasmoth.ts";
 import type { Courtier, Flylord, Pupa } from "./state-boss-flylord.ts";
 import type { GiantCutter, LeafBlade } from "./state-boss-giantcutter.ts";
 import type {
@@ -182,6 +183,7 @@ export type * from "./state-boss-centipede.ts";
 export type * from "./state-boss-flylord.ts";
 export type * from "./state-boss-roachking.ts";
 export type * from "./state-boss-dragonfly.ts";
+export type * from "./state-boss-atlasmoth.ts";
 export type * from "./state-boss-caddis.ts";
 export type * from "./state-boss-deathwatch.ts";
 export type * from "./state-boss-harvestman.ts";
@@ -291,6 +293,7 @@ export type Enemy =
   | RoachKing
   | RoachKingHead
   | Dragonfly
+  | AtlasMoth
   | Courtier
   | Pupa
   | Caddis
@@ -579,7 +582,8 @@ export type DropLook =
   | "wine"
   | "rust"
   | "cheese"
-  | "nut";
+  | "nut"
+  | "scale";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
@@ -604,7 +608,8 @@ export type Drop = {
    * pond water of the Emperor Dragonfly, "petal" for a petal of a water lily in its wind (`sim/dragonfly-hunt.ts`), and
    * "gravel" for a grain of gravel of the Master Builder (`sim/caddis.ts`), "rust" for a needle of rust of the Iron
    * Woodlouse (`sim/ironwoodlouse.ts`), "splinter" for a splinter of oak and "wine" for a drop of wine of the Deathwatch
-   * (`sim/deathwatch.ts`). Without it, the view draws the pink shot of an enemy.
+   * (`sim/deathwatch.ts`), "scale" for a cloud of wing scales of the Atlas Moth (`sim/atlasmoth-attacks.ts`). Without
+   * it, the view draws the pink shot of an enemy.
    */
   look?: DropLook;
   /** Optional. A bait that a mousetrap threw ("cheese" or "nut"; `mousetraps-view.ts` draws it). So often a jar throws it back. */

@@ -16,6 +16,7 @@ import { fightDeathwatch } from "./bot-deathwatch.ts";
 import { dodgeRope, loopZones } from "./bot-longlegs.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightDragonfly } from "./bot-dragonfly.ts";
+import { fightAtlasMoth } from "./bot-atlasmoth.ts";
 import { fightFlylord } from "./bot-flylord.ts";
 import { fightRoachKing } from "./bot-roachking.ts";
 import { fightStag } from "./bot-stag.ts";
@@ -314,6 +315,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The Emperor Dragonfly: off the line of its arm, out of the boiling water, off the line of its flight.
     const fromDragonfly = fightDragonfly(state, { x: wantX, y: wantY });
     if (fromDragonfly !== undefined) ({ x: wantX, y: wantY } = fromDragonfly);
+    // The Atlas Moth: off the marks of its snake heads, its shadow and its dive, and upwind in its gust.
+    const fromAtlasMoth = fightAtlasMoth(state, { x: wantX, y: wantY });
+    if (fromAtlasMoth !== undefined) ({ x: wantX, y: wantY } = fromAtlasMoth);
 
     // An earwig that crawls along its edge to the bot: go away from the edge, to the field.
     // An earwig that snaps or sweeps: get out of its line, down if there is room. When it passes over the bot,
