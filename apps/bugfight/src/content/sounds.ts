@@ -1743,15 +1743,13 @@ const CATALOG = {
   greatGust: takes("greatGust", [0.69, 0.61], 0.5), // -28
   darkComes: takes("darkComes", [0.46, 0.45], 0.5), // -30
   darkBites: takes("darkBites", [0.69, 0.79], 0.4), // -29
-  // The Venus flytraps (chapter 6): takes of other things for now. New ones are wished in
-  // `sound-library/ch6-flytraps.tsv`. The snap of the stag beetle, a bud that opens, a knock on a plant, the warning of a
-  // trap-jaw ant, a swarm that forms, and the flower of a bonus.
-  flytrapSnap: oneTake("stagSnap-1", 0.83, 0.12), // -27
-  flytrapReady: oneTake("budOpen-1", 0.48, 0.3), // -35
-  flytrapBounce: oneTake("plantKnock-1", 0.52, 0.06), // -38
-  flytrapWarn: oneTake("jawOpen-1", 0.47, 0.25), // -32
-  feedingSwarm: oneTake("swarmForm-1", 0.24, 0.5), // -36
-  feedingGoal: oneTake("bonusFlower-1", 0.64, 0.5), // -28
+  // The Venus flytraps (chapter 6), and "Feeding Time": one take each (prompts in `sound-library/ch6-flytraps.tsv`).
+  flytrapSnap: oneTake("flytrapSnap-1", 0.83, 0.12), // -27
+  flytrapReady: oneTake("flytrapReady-1", 0.48, 0.3), // -35
+  flytrapBounce: oneTake("flytrapBounce-1", 0.52, 0.06), // -38
+  flytrapWarn: oneTake("flytrapWarn-1", 0.47, 0.25), // -32
+  feedingSwarm: oneTake("feedingSwarm-1", 0.24, 0.5), // -36
+  feedingGoal: oneTake("feedingGoal-1", 0.64, 0.5), // -28
   coalChute: takes("coalChute", [0.38, 0.38], 0.4), // -32
   coalTip: takes("coalTip", [0.28, 0.24, 0.25], 0.12), // -36
   coalTipBlock: takes("coalTipBlock", [0.58, 0.59], 0.5), // -28
