@@ -95,7 +95,7 @@ export function BelegeView({ ask }: { ask: AskAi | undefined }) {
             receipt={receipt}
             initialFile={null}
             onInitialFileRead={() => undefined}
-            draft={draftOr(draftOfReceipt(receipt))}
+            draft={draftOr(draftOfReceipt(receipt, data.groups))}
             ask={ask}
             onDraft={subPage.setData}
             onSaved={showSaved}
@@ -113,7 +113,7 @@ export function BelegeView({ ask }: { ask: AskAi | undefined }) {
             receipt={receipt}
             onBack={subPage.back}
             onEdit={() => {
-              subPage.open(editPage(receipt.id), draftOfReceipt(receipt));
+              subPage.open(editPage(receipt.id), draftOfReceipt(receipt, data.groups));
             }}
             onDeleted={subPage.back}
           />

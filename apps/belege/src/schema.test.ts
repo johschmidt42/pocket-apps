@@ -8,9 +8,9 @@ describe("belege schema", () => {
     expect(schema.app).toBe("belege");
   });
 
-  it("is at version 2", () => {
+  it("is at version 3", () => {
     // When you add a migration, update this test and add a test for the migration.
-    expect(currentVersion(schema)).toBe(2);
+    expect(currentVersion(schema)).toBe(3);
   });
 
   it("starts with the group Werbungskosten and its categories", () => {

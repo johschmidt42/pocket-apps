@@ -33,8 +33,8 @@ describe("draft", () => {
     expect(draftSchema.safeParse(empty).success).toBe(true);
   });
 
-  it("makes the form of a saved receipt with all lines checked", () => {
-    expect(draftOfReceipt(BOOK)).toEqual({
+  it("makes the form of a saved receipt, with the skipped lines unchecked", () => {
+    expect(draftOfReceipt(BOOK, GROUPS)).toEqual({
       groupId: "g1",
       date: "2026-03-15",
       vendor: "Thalia",
@@ -43,10 +43,23 @@ describe("draft", () => {
       note: "",
       lines: [
         { id: "i1", checked: true, text: "Fachbuch TypeScript", amount: "49,99", categoryId: "c2" },
+        { id: "s1", checked: false, text: "Zahnbürste", amount: "2,99", categoryId: "c3" },
       ],
       fileName: "Rechnung.pdf",
     });
-    expect(draftOfReceipt(MONITOR)).toMatchObject({ total: "", fileName: null });
+    expect(draftOfReceipt(MONITOR, GROUPS)).toMatchObject({ total: "", fileName: null });
+    const noAmount = {
+      ...BOOK,
+      skipped: [{ id: "s1", text: "", amountCents: null, categoryId: "" }],
+    };
+    // A category that the group no longer has: the first category of the group.
+    expect(draftOfReceipt(noAmount, GROUPS).lines[1]).toMatchObject({
+      checked: false,
+      amount: "",
+      categoryId: "c1",
+    });
+    // Without its group, the form keeps the categories.
+    expect(draftOfReceipt(noAmount, []).lines[1]?.categoryId).toBe("");
   });
 
   it("keeps the categories that the new group has, else takes its first one", () => {
@@ -68,7 +81,12 @@ describe("draft", () => {
         title: " Buch ",
         total: "20",
         note: " für die Arbeit ",
-        lines: [line({ text: " Buch " }), line({ id: "l2", checked: false, text: "" })],
+        lines: [
+          line({ text: " Buch " }),
+          line({ id: "l2", checked: false, text: "" }),
+          line({ id: "l3", checked: false, text: " Zahnbürste ", amount: "viel" }),
+          line({ id: "l4", checked: false, text: " ", amount: " " }),
+        ],
       }),
       GROUPS,
     );
@@ -81,6 +99,11 @@ describe("draft", () => {
         title: "Buch",
         invoiceTotalCents: 2000,
         items: [{ id: "l1", text: "Buch", amountCents: 1250, categoryId: "c2" }],
+        // The unchecked lines stay, without a check of their amount. An empty line goes.
+        skipped: [
+          { id: "l2", text: "", amountCents: 1250, categoryId: "c2" },
+          { id: "l3", text: "Zahnbürste", amountCents: null, categoryId: "c2" },
+        ],
         note: "für die Arbeit",
       },
     });
