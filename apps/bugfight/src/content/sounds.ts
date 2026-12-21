@@ -2154,17 +2154,17 @@ const CATALOG = {
   dragonflyLock: takes("dragonflyLock", [0.51, 0.65], 0.3), // -30
   dragonflyStrike: takes("dragonflyStrike", [0.59, 0.77], 0.3), // -29
   dragonflyWind: takes("dragonflyWind", [0.67, 0.54], 0.8), // -30
-  // The Atlas Moth (chapter 6): for now, takes of other sounds (`sound-library/ch6-atlas.tsv` has the wishes for its own).
-  atlasRoar: takes("dragonflyRoar", [1.05, 1.07], 2.1), // -24
-  atlasRage: takes("dragonflyRage", [0.93, 0.94], 1.6), // -24
-  atlasDeath: takes("dragonflyDeath", [0.8, 0.77], 2.2), // -26
-  atlasWake: takes("mothGather", [0.35, 0.31], 0.5), // -34
-  atlasBeat: takes("greatGust", [0.69, 0.61], 0.4), // -28
-  atlasHiss: takes("roachHiss", [0.38, 0.4], 0.3), // -32
-  atlasStrike: takes("scorpionStrike", [1.24, 0.96], 0.12), // -32
-  atlasShiver: takes("silverScales", [0.34, 0.26], 0.3), // -37
-  atlasSlam: takes("giantLands", [3.04, 2.41, 3.26], 1), // -21
-  atlasLured: takes("mothLure", [0.22, 0.22], 0.5), // -37
+  // The Atlas Moth (chapter 6), from `sound-library/ch6-atlas.tsv`.
+  atlasRoar: takes("atlasRoar", [0.92], 2.1), // -24
+  atlasRage: takes("atlasRage", [0.94], 1.6), // -24
+  atlasDeath: takes("atlasDeath", [1.46], 2.2), // -26
+  atlasWake: takes("atlasWake", [0.38], 0.5), // -34
+  atlasBeat: takes("atlasBeat", [0.74], 0.4), // -28
+  atlasHiss: takes("atlasHiss", [0.39], 0.3), // -32
+  atlasStrike: takes("atlasStrike", [0.39], 0.12), // -32
+  atlasShiver: takes("atlasShiver", [0.23], 0.3), // -37
+  atlasSlam: takes("atlasSlam", [2.51], 1), // -21
+  atlasLured: takes("atlasLured", [0.21], 0.5), // -37
   whirligigSpin: takes("whirligigSpin", [0.25, 0.24], 0.2), // -36
   whirligigThrow: takes("whirligigThrow", [0.47, 0.34], 0.1), // -34
   whirligigDive: takes("whirligigDive", [0.28, 0.26], 0.15), // -38
