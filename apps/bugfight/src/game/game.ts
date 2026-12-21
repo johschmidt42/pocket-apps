@@ -487,8 +487,6 @@ export type Game = {
   openSounds: () => void;
   /** Opens the music page with the music of the menu. Only in the settings. `back()` goes back to the settings. */
   openMusic: () => void;
-  /** Opens the settings of the picture, from the settings. */
-  openGraphics: () => void;
   /** Plays a piece of music. Only on the music page. */
   playPiece: (piece: MusicPiece) => void;
   /** The gallery: shows another figure, plays another motion, sets the speed of the motions. */
@@ -498,7 +496,7 @@ export type Game = {
   /** The gallery: turns the figure by a move of the mouse, in pixels, or back to the front view. */
   turnFigure: (dx: number, dy: number) => void;
   frontView: () => void;
-  /** Opens the choice of the fights of the self-test, from the settings of the picture. */
+  /** Opens the choice of the fights of the self-test, from the settings (the tab of the picture). */
   openBenchmark: () => void;
   /**
    * Starts the self-test (`self-test.ts`) with these fights, from their choice. It plays its own fights: nothing of them
@@ -2028,9 +2026,6 @@ export function createGame(
     },
     openSounds() {
       change("sounds");
-    },
-    openGraphics() {
-      change("graphics");
     },
     openSpecials() {
       change("specials");

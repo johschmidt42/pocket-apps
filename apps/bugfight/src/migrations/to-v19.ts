@@ -2,7 +2,11 @@ import type { Migration } from "@pocket-apps/core/data-file";
 import { z } from "zod";
 
 /** The data of schema version 18 (Bugfight 87.0 to 89.2). The fields go through as they are. */
-const v18 = z.looseObject({ setup: z.looseObject({}), graphics: z.looseObject({}) });
+const v18 = z.looseObject({
+  setup: z.looseObject({}),
+  graphics: z.looseObject({}),
+  sound: z.object({ music: z.number(), effects: z.number(), muted: z.boolean() }),
+});
 
 /**
  * Version 19 (90.0): the aim of the barrels is a setting (`barrelAim`, the user's wish, 2026-12-21): straight, or the
@@ -10,12 +14,16 @@ const v18 = z.looseObject({ setup: z.looseObject({}), graphics: z.looseObject({}
  * setup keeps the parts of the "Kernspucker" in the free play (`setup.gear`, the user's wish, 2026-12-21): an old file
  * gets no way on any part, as the free play had before. The setup also keeps the steps of the magazine and of the
  * charges in the free play (`setup.upgrades`, the user's wish, 2026-12-21): an old file gets no step. The setting of
- * the drops of the round is gone (the talismans do this now): the schema drops the old field.
+ * the drops of the round is gone (the talismans do this now): the schema drops the old field. The music and the sounds
+ * have a switch each (`musicOn`, `effectsOn`, the user's wish, 2026-12-21: the key M for the music, the key N for the
+ * sounds): an old file that was muted gets both off.
  */
 export const toV19: Migration = (data) => {
   const old = v18.parse(data);
+  const { muted, ...volume } = old.sound;
   return {
     ...old,
+    sound: { ...volume, musicOn: !muted, effectsOn: !muted },
     setup: {
       ...old.setup,
       gear: {

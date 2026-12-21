@@ -50,3 +50,6 @@ export const MENU_ITEM = cn(
   CHOICE_ITEM,
   "rounded-[0.6cqw] border-[0.12cqw] px-[0.8cqw] py-[0.35cqw] text-[1.25cqw]",
 );
+
+/** A short text that explains a setting, next to it or under it (the settings): cream, and large enough to read. */
+export const SETTING_INFO = "text-[1.3cqw] leading-snug text-[#e6d2ad]";

@@ -291,6 +291,7 @@ describe("bugfight", () => {
     });
     const { user, views } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(await screen.findByRole("tab", { name: "Extras" }));
     await user.click(await screen.findByRole("button", { name: "Figures" }));
     expect(await screen.findByRole("heading", { name: "Figures" })).toBeVisible();
     // Seven is first, with his motions.
@@ -338,26 +339,48 @@ describe("bugfight", () => {
     expect(await screen.findByRole("button", { name: "Free Play" })).toBeVisible();
   });
 
-  it("sets the volume of the music in the settings, and the key M turns the sound off and on", async () => {
+  it("sets the music and the sounds in the settings, and the keys M and N turn each one off and on", async () => {
     const { user, setVolume } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));
-    expect(setVolume).toHaveBeenLastCalledWith({ music: 1, effects: 1, muted: false });
-    const music = screen.getByRole("radiogroup", { name: "Music" });
-    await user.click(within(music).getByRole("radio", { name: "50 %" }));
-    expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: false });
+    await user.click(await screen.findByRole("tab", { name: "Sound" }));
+    const on = { music: 1, effects: 1, musicOn: true, effectsOn: true };
+    expect(setVolume).toHaveBeenLastCalledWith(on);
+    // The slider of the music: the arrow keys move it in steps of 5 %.
+    const music = screen.getByRole("slider", { name: "Music" });
+    expect(music).toHaveAttribute("aria-valuetext", "100 %");
+    music.focus();
+    await user.keyboard("{ArrowLeft}{ArrowLeft}");
+    expect(setVolume).toHaveBeenLastCalledWith({ ...on, music: 0.9 });
+    expect(screen.getByRole("slider", { name: "Music" })).toHaveAttribute("aria-valuetext", "90 %");
+    // M turns the music off, and N the sounds. The switch of the row and the switch at the top right show it.
     await user.keyboard("m");
-    expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: true });
-    expect(
-      within(screen.getByRole("radiogroup", { name: "Sound (key M)" })).getByRole("radio", {
-        name: "Off",
-      }),
-    ).toBeChecked();
-    await user.keyboard("m");
-    expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: false });
+    expect(setVolume).toHaveBeenLastCalledWith({ ...on, music: 0.9, musicOn: false });
+    for (const button of screen.getAllByRole("button", { name: "Music" })) {
+      expect(button).toHaveAttribute("aria-pressed", "false");
+    }
+    await user.keyboard("n");
+    expect(setVolume).toHaveBeenLastCalledWith({
+      ...on,
+      music: 0.9,
+      musicOn: false,
+      effectsOn: false,
+    });
+    expect(screen.getByRole("slider", { name: "Sounds" })).toHaveAttribute(
+      "aria-valuetext",
+      "100 %, Off",
+    );
+    // The switch of the row turns the sounds on again. A move of the slider of the music turns the music on.
+    const [rowSwitch] = screen.getAllByRole("button", { name: "Sounds" });
+    await user.click(rowSwitch!);
+    expect(setVolume).toHaveBeenLastCalledWith({ ...on, music: 0.9, musicOn: false });
+    screen.getByRole("slider", { name: "Music" }).focus();
+    await user.keyboard("{ArrowRight}");
+    const after = { ...on, music: 0.95 };
+    expect(setVolume).toHaveBeenLastCalledWith(after);
+    // With a key for the browser, M does nothing.
     await user.keyboard("{Meta>}m{/Meta}");
-    expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: false });
     await user.keyboard("{Control>}m{/Control}");
-    expect(setVolume).toHaveBeenLastCalledWith({ music: 0.5, effects: 1, muted: false });
+    expect(setVolume).toHaveBeenLastCalledWith(after);
   });
 
   it("sets the flow of the campaign in the settings: level by level first, then one flight", async () => {
@@ -372,7 +395,7 @@ describe("bugfight", () => {
   it("sets the limit of the frame rate on the page of the graphics: 60 first, then the maximum", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));
-    await user.click(screen.getByRole("button", { name: "Graphics" }));
+    await user.click(await screen.findByRole("tab", { name: "Graphics" }));
     const limit = screen.getByRole("radiogroup", { name: "Frame rate" });
     expect(within(limit).getByRole("radio", { name: "60" })).toBeChecked();
     await user.click(within(limit).getByRole("radio", { name: "Maximum" }));
@@ -382,8 +405,8 @@ describe("bugfight", () => {
   it("sets the resolution, the glow and the counter of the frames on the page of the graphics, and goes back", async () => {
     const { user, views } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));
-    await user.click(screen.getByRole("button", { name: "Graphics" }));
-    expect(screen.getByRole("heading", { level: 2, name: "Graphics" })).toBeVisible();
+    await user.click(await screen.findByRole("tab", { name: "Graphics" }));
+    expect(screen.getByRole("tab", { name: "Graphics" })).toHaveAttribute("aria-selected", "true");
     const resolution = screen.getByRole("radiogroup", { name: "Resolution" });
     expect(within(resolution).getByRole("radio", { name: "Auto" })).toBeChecked();
     expect(screen.queryByLabelText(/Frames per second/)).not.toBeInTheDocument();
@@ -398,9 +421,13 @@ describe("bugfight", () => {
     // Half the pixels.
     await user.click(within(resolution).getByRole("radio", { name: "Half" }));
     expect(views.at(-1)!.setPicture).toHaveBeenLastCalledWith({ pixels: 0.5, glow: false });
-    // Esc goes back to the settings.
+    // Esc goes back to the title. From there, the settings open at their first tab.
     await user.keyboard("{Escape}");
-    expect(await screen.findByRole("heading", { level: 2, name: "Settings" })).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    expect(await screen.findByRole("tab", { name: "Game" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 
   it("sets the look of Seven in the settings: classic first, then new", async () => {
@@ -424,6 +451,7 @@ describe("bugfight", () => {
   it("opens the overview of all upgrades from the settings, and goes back", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(await screen.findByRole("tab", { name: "Extras" }));
     await user.click(await screen.findByRole("button", { name: "All upgrades" }));
     expect(await screen.findByRole("heading", { name: "All upgrades" })).toBeVisible();
     expect(screen.getByRole("row", { name: /^Piercing stones/ })).toBeVisible();
@@ -434,8 +462,9 @@ describe("bugfight", () => {
   it("opens the music page from the settings, and goes back", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));
-    await user.click(await screen.findByRole("button", { name: "Music" }));
-    expect(await screen.findByRole("heading", { name: "Music" })).toBeVisible();
+    await user.click(await screen.findByRole("tab", { name: "Sound" }));
+    await user.click(await screen.findByRole("button", { name: "Jukebox" }));
+    expect(await screen.findByRole("heading", { name: "Jukebox" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Title and menus" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -452,6 +481,7 @@ describe("bugfight", () => {
   it("opens the sound lab from the settings, and goes back", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(await screen.findByRole("tab", { name: "Sound" }));
     await user.click(await screen.findByRole("button", { name: "Sound lab" }));
     expect(await screen.findByRole("heading", { name: "Sound lab" })).toBeVisible();
     expect(screen.getByRole("radiogroup", { name: "Kernspucker" })).toBeVisible();
@@ -683,7 +713,7 @@ describe("the save game", () => {
     const before = folder.files.get(FILE)?.text;
     await user.keyboard("{Escape}");
     await user.click(await screen.findByRole("button", { name: "Settings" }));
-    await user.click(await screen.findByRole("button", { name: "Graphics" }));
+    await user.click(await screen.findByRole("tab", { name: "Graphics" }));
     await user.click(await screen.findByRole("button", { name: "Benchmark" }));
     // The choice of the fights: none, one, and the start.
     await user.click(await screen.findByRole("button", { name: "None" }));
@@ -698,8 +728,12 @@ describe("the save game", () => {
     expect(screen.getByRole("button", { name: "The Flood", pressed: false })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "All" }));
     expect(screen.getByText("About 3 minutes")).toBeVisible();
+    // Back in the settings, the tab of the picture is still open.
     await user.keyboard("{Escape}");
-    expect(await screen.findByRole("heading", { level: 2, name: "Graphics" })).toBeVisible();
+    expect(await screen.findByRole("tab", { name: "Graphics" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     // Longer than the store waits before it saves a change. A save in the middle would show too: it changes `savedAt`.
     await new Promise((resolve) => setTimeout(resolve, 1500));
     expect(folder.files.get(FILE)?.text).toBe(before);
@@ -748,6 +782,7 @@ describe("the save game", () => {
 
     const second = setup({ folderHost: host });
     await second.user.click(await screen.findByRole("button", { name: "Settings" }));
+    await second.user.click(await screen.findByRole("tab", { name: "Save game" }));
     // The first click only asks.
     await second.user.click(await screen.findByRole("button", { name: "Restart campaign" }));
     await second.user.click(screen.getByRole("button", { name: "Cancel" }));
@@ -799,6 +834,7 @@ describe("the save game", () => {
     expect(await screen.findByRole("button", { name: "Skip tutorial" })).toBeVisible();
     await user.click(screen.getByRole("button", { name: /Back/ }));
     await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(await screen.findByRole("tab", { name: "Save game" }));
     await user.click(screen.getByRole("button", { name: "Choose storage" }));
     await user.click(await screen.findByRole("button", { name: "Ordner wählen …" }));
 
@@ -813,6 +849,7 @@ describe("the save game", () => {
     host.nextPick = createMemoryFolder("Spiele");
     const { user } = setup({ folderHost: host });
     await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(await screen.findByRole("tab", { name: "Save game" }));
     expect(screen.getByText("Not saved. Choose where your data lives.")).toBeVisible();
     // No card above the field: the settings offer the storage.
     expect(
@@ -824,6 +861,7 @@ describe("the save game", () => {
 
     // With the folder, the game starts again with the data of the file.
     await user.click(await screen.findByRole("button", { name: "Settings" }));
+    await user.click(await screen.findByRole("tab", { name: "Save game" }));
     expect(await screen.findByText("Saved in your data folder.")).toBeVisible();
     expect(screen.getByText("0 games, 0 won, best: 0 pollen")).toBeVisible();
     expect(screen.getByRole("button", { name: "Change storage" })).toBeVisible();

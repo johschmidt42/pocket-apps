@@ -300,7 +300,7 @@ const ENGLISH = {
   /** The settings: the way to the sound lab, and what it does. */
   sounds: "Sound lab",
   soundsInfo: "Listen to the candidates of each sound and choose one.",
-  music: "Music",
+  music: "Jukebox",
   musicInfo: "Listen to each piece of music of the game, and see where it plays.",
   musicGroups: { menus: "Menus", maps: "Maps", places: "Places", bosses: "Bosses" },
   musicOther: {
@@ -322,15 +322,26 @@ const ENGLISH = {
   /** The sound lab: the switch of the variation, the buttons of a sound, and a tip. */
   soundVariation: "Variation",
   onOffNames: { off: "Off", on: "On" } satisfies Record<"off" | "on", string>,
-  /** The settings: the sound on or off (also the key M), and the volume of the music and of the sounds. */
-  soundOnOff: "Sound (key M)",
+  /**
+   * The settings: the tabs of the settings, and the music and the sounds: each one on or off (also the keys M and N, and
+   * the two switches at the top right of the game), and its volume.
+   */
+  settingsGame: "Game",
+  settingsSound: "Sound",
   volumeMusic: "Music",
   volumeEffects: "Sounds",
+  volumeKey: (key: string) => `Key ${key}`,
+  volumeValue: (percent: number) => `${String(percent)} %`,
+  musicSwitch: "Music",
+  musicSwitchOn: "Music on (key M)",
+  musicSwitchOff: "Music off (key M)",
+  effectsSwitch: "Sounds",
+  effectsSwitchOn: "Sounds on (key N)",
+  effectsSwitchOff: "Sounds off (key N)",
   /** The settings: the limit of the frame rate. */
   frameLimit: "Frame rate",
   frameLimitNames: { "60": "60", screen: "Maximum" } satisfies Record<FrameLimit, string>,
   graphics: "Graphics",
-  graphicsInfo: "The frame rate, the sharpness and the glow of the picture.",
   resolution: "Resolution",
   resolutionNames: { auto: "Auto", full: "Full", half: "Half" } satisfies Record<
     ResolutionChoice,
@@ -375,13 +386,6 @@ const ENGLISH = {
     CampaignFlow,
     string
   >,
-  volumeLevels: {
-    "0": "Off",
-    "25": "25 %",
-    "50": "50 %",
-    "75": "75 %",
-    "100": "100 %",
-  } satisfies Record<"0" | "25" | "50" | "75" | "100", string>,
   soundPlay: "Play",
   soundFiveTimes: "5×",
   soundPlayLabel: (name: string) => `Play ${name}`,
@@ -3480,7 +3484,7 @@ const GERMAN: Texts = {
   figuresInfo: "Jede Figur des Spiels in 3D, mit ihren Bewegungen.",
   sounds: "Klanglabor",
   soundsInfo: "Hör dir die Kandidaten jedes Klangs an und wähle einen.",
-  music: "Musik",
+  music: "Jukebox",
   musicInfo: "Hör dir jedes Musikstück des Spiels an und sieh, wo es läuft.",
   musicGroups: { menus: "Menüs", maps: "Karten", places: "Orte", bosses: "Bosse" },
   musicOther: {
@@ -3500,13 +3504,21 @@ const GERMAN: Texts = {
   musicPiece: (place, piece) => `${place}, Stück ${String(piece)}`,
   soundVariation: "Variation",
   onOffNames: { off: "Aus", on: "An" },
-  soundOnOff: "Ton (Taste M)",
+  settingsGame: "Spiel",
+  settingsSound: "Ton",
   volumeMusic: "Musik",
   volumeEffects: "Klänge",
+  volumeKey: (key: string) => `Taste ${key}`,
+  volumeValue: (percent: number) => `${String(percent)} %`,
+  musicSwitch: "Musik",
+  musicSwitchOn: "Musik an (Taste M)",
+  musicSwitchOff: "Musik aus (Taste M)",
+  effectsSwitch: "Klänge",
+  effectsSwitchOn: "Klänge an (Taste N)",
+  effectsSwitchOff: "Klänge aus (Taste N)",
   frameLimit: "Bildrate",
   frameLimitNames: { "60": "60", screen: "Maximal" },
   graphics: "Grafik",
-  graphicsInfo: "Die Bildrate, die Schärfe und das Leuchten des Bildes.",
   resolution: "Auflösung",
   resolutionNames: { auto: "Auto", full: "Voll", half: "Halb" },
   resolutionInfo:
@@ -3545,7 +3557,6 @@ const GERMAN: Texts = {
   barrelAimNames: { straight: "Gerade", swivel: "Schwenkend" },
   campaignFlow: "Kampagne",
   campaignFlowNames: { levels: "Level für Level", journey: "Durchgehend" },
-  volumeLevels: { "0": "Aus", "25": "25 %", "50": "50 %", "75": "75 %", "100": "100 %" },
   soundPlay: "Abspielen",
   soundFiveTimes: "5×",
   soundPlayLabel: (name: string) => `${name} abspielen`,

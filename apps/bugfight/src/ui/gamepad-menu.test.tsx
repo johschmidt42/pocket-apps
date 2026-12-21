@@ -59,7 +59,8 @@ function Menu({ onClick, main = true }: { onClick: (name: string) => void; main?
   const field = useRef<HTMLDivElement>(null);
   useGamepadMenu(game, field);
   return (
-    <div ref={field}>
+    // The field has no role: the test finds it by its test ID.
+    <div ref={field} data-testid="field">
       {(["Left", "Middle", "Right"] as const).map((name, index) => (
         <button
           key={name}
@@ -220,4 +221,70 @@ it("does nothing in a running game, and the Start that paused the game does not 
   await frames();
   expect(keys).toEqual([]);
   stop();
+});
+
+it("hides the pointer of the mouse while the player uses the gamepad, and shows it after a move of the mouse", async () => {
+  setup();
+  const field = screen.getByTestId("field");
+  await frames();
+  expect(field).not.toHaveAttribute("data-pad");
+  fake.press("a");
+  await waitFor(() => {
+    expect(field).toHaveAttribute("data-pad");
+  });
+  fake.release("a");
+  await frames();
+  // A move without a distance: the page changed under the still pointer.
+  window.dispatchEvent(new PointerEvent("pointermove", { movementX: 0, movementY: 0 }));
+  expect(field).toHaveAttribute("data-pad");
+  window.dispatchEvent(new PointerEvent("pointermove", { movementX: 3, movementY: 0 }));
+  expect(field).not.toHaveAttribute("data-pad");
+});
+
+/** A menu with a slider and a button under it. The slider writes the arrow keys that it gets. */
+function SliderMenu({ keys }: { keys: string[] }) {
+  const field = useRef<HTMLDivElement>(null);
+  useGamepadMenu(game, field);
+  return (
+    <div ref={field}>
+      <span
+        role="slider"
+        aria-label="Music"
+        aria-valuenow={50}
+        tabIndex={0}
+        data-left={0}
+        data-top={0}
+        onKeyDown={(event) => {
+          keys.push(event.key);
+        }}
+      />
+      <button type="button" data-left={0} data-top={100}>
+        Below
+      </button>
+    </div>
+  );
+}
+
+it("moves a slider with the focus to the sides, and the focus up and down", async () => {
+  const keys: string[] = [];
+  render(<SliderMenu keys={keys} />);
+  const slider = screen.getByRole("slider", { name: "Music" });
+  slider.focus();
+  fake.press("right");
+  await waitFor(() => {
+    expect(keys).toEqual(["ArrowRight"]);
+  });
+  fake.release("right");
+  await frames();
+  fake.press("left");
+  await waitFor(() => {
+    expect(keys).toEqual(["ArrowRight", "ArrowLeft"]);
+  });
+  expect(slider).toHaveFocus();
+  fake.release("left");
+  await frames();
+  fake.press("down");
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Below" })).toHaveFocus();
+  });
 });

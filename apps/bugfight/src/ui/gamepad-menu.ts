@@ -11,7 +11,8 @@ import {
 import { nextBox } from "./next-box.ts";
 
 /** The things of a menu that a gamepad can choose. */
-const CHOOSABLE = "button:not([disabled]), [role='button'], a[href], select, input";
+const CHOOSABLE =
+  "button:not([disabled]), [role='button'], [role='slider'], a[href], select, input";
 
 /** A held direction moves the focus again after this time, and then after each `REPEAT_MILLISECONDS`. */
 const FIRST_REPEAT_MILLISECONDS = 420;
@@ -28,8 +29,11 @@ export type MenuGame = { info: () => Pick<GameInfo, "screen" | "device"> } & Pic
  * direction. A presses the button with the focus; with no focus, it presses the main button of the screen, or else
  * gives the focus to the first button. While the player uses the gamepad, the main button of a new screen gets the focus
  * at once (the end of a level: Continue), so that the player sees what A does. Start does the same as the Enter key. B does the same as the Esc key (one step
- * back), and in the pause it goes on. In a running game, the controls take the gamepad (`controls.ts`), and this does
- * nothing.
+ * back), and in the pause it goes on. Left and right move a slider with the focus (the volume), not the focus. In a
+ * running game, the controls take the gamepad (`controls.ts`), and this does nothing.
+ *
+ * While the player uses the gamepad, the field has the attribute `data-pad`: the field hides the pointer of the mouse
+ * (the user's wish, 2026-12-21, for the full screen). A move of the mouse or of the touchpad shows it again.
  */
 export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLElement | null>): void {
   useEffect(() => {
@@ -40,6 +44,12 @@ export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLEleme
     let held: Direction | null = null;
     let repeatAt = 0;
     let wasPlaying = false;
+    // A move of the mouse shows the pointer again. The browser also sends a move without a distance when the page
+    // under a still pointer changes: that one does not count.
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.movementX !== 0 || event.movementY !== 0) delete field.current?.dataset.pad;
+    };
+    window.addEventListener("pointermove", onPointerMove);
     const step = (now: number) => {
       frame = requestAnimationFrame(step);
       const pad = readPad(firstPad());
@@ -54,7 +64,10 @@ export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLEleme
         held = null;
         return;
       }
-      if (inUse(pad)) game.gamepadUsed();
+      if (inUse(pad)) {
+        game.gamepadUsed();
+        root.dataset.pad = "";
+      }
       if (game.info().device === "gamepad" && focusedIn(root) === null) focusMain(root);
       if (pressed.has("a")) pressFocused(root);
       if (pressed.has("start")) sendKey("Enter");
@@ -66,17 +79,33 @@ export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLEleme
       if (direction !== held) {
         held = direction;
         repeatAt = now + FIRST_REPEAT_MILLISECONDS;
-        if (direction !== null) moveFocus(root, direction);
+        if (direction !== null) move(root, direction);
       } else if (direction !== null && now >= repeatAt) {
         repeatAt = now + REPEAT_MILLISECONDS;
-        moveFocus(root, direction);
+        move(root, direction);
       }
     };
     frame = requestAnimationFrame(step);
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onPointerMove);
     };
   }, [game, field]);
+}
+
+/** The keys of the keyboard that move a slider, for each direction to the side. */
+const SLIDER_KEYS: Partial<Record<Direction, string>> = { left: "ArrowLeft", right: "ArrowRight" };
+
+/** A direction of the gamepad: to the side, it moves a slider with the focus. Else it moves the focus. */
+function move(root: HTMLElement, direction: Direction): void {
+  const focused = focusedIn(root);
+  const key = SLIDER_KEYS[direction];
+  if (focused?.getAttribute("role") === "slider" && key !== undefined) {
+    // The slider answers the arrow keys, as with the keyboard.
+    focused.dispatchEvent(new KeyboardEvent("keydown", { key, code: key, bubbles: true }));
+    return;
+  }
+  moveFocus(root, direction);
 }
 
 /** The key event of a key on the keyboard: the menus answer the Enter key and the Esc key (`overlay.tsx`). */

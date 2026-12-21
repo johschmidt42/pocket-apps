@@ -1,22 +1,21 @@
 import { FRAME_LIMITS, type FrameLimit } from "../content/frame-limits.ts";
 import { RESOLUTIONS, type GraphicsSettings } from "../content/graphics.ts";
 import { ActionButton } from "./action-button.tsx";
+import { SETTING_INFO } from "./choice-style.ts";
 import { MenuChoice } from "./menu-choice.tsx";
 import { ON_OFF } from "./on-off.ts";
-import { MenuScreen } from "./menu-screen.tsx";
 import { useTexts } from "./texts.ts";
 
 /**
- * The settings of the picture, from the settings: the frame rate, the resolution, the glow and the counter of the
- * frames (the user's wish, 2026-12-18: the test options of the address also as settings).
+ * The tab of the picture in the settings: the frame rate, the resolution, the glow and the counter of the frames (the
+ * user's wish, 2026-12-18: the test options of the address also as settings), and the way to the benchmark.
  */
-export function GraphicsScreen({
+export function GraphicsSettings({
   frameLimit,
   onFrameLimit,
   graphics,
   onGraphics,
   onBenchmark,
-  onBack,
 }: {
   /** The limit of the frame rate: the rate of the screen, or 60 to save the battery. */
   frameLimit: FrameLimit;
@@ -25,11 +24,10 @@ export function GraphicsScreen({
   onGraphics: (graphics: GraphicsSettings) => void;
   /** Opens the benchmark: the game plays by itself and measures this device. */
   onBenchmark: () => void;
-  onBack: () => void;
 }) {
   const texts = useTexts();
   return (
-    <MenuScreen title={texts.graphics} onBack={onBack}>
+    <>
       <MenuChoice
         label={texts.frameLimit}
         choices={FRAME_LIMITS}
@@ -49,7 +47,7 @@ export function GraphicsScreen({
             onGraphics({ ...graphics, resolution });
           }}
         />
-        <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.resolutionInfo}</p>
+        <p className={SETTING_INFO}>{texts.resolutionInfo}</p>
       </div>
       {/* Two short choices side by side, so that the panel stays low. */}
       <div className="grid grid-cols-2 gap-[1.2cqw]">
@@ -76,8 +74,8 @@ export function GraphicsScreen({
       </div>
       <div className="flex items-center gap-[1.2cqw]">
         <ActionButton onClick={onBenchmark}>{texts.selfTest.title}</ActionButton>
-        <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.selfTest.info}</p>
+        <p className={SETTING_INFO}>{texts.selfTest.info}</p>
       </div>
-    </MenuScreen>
+    </>
   );
 }

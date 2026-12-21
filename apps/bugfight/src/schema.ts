@@ -63,7 +63,7 @@ import { BARREL_AIMS, DEFAULT_BARREL_AIM } from "./content/barrel-aims.ts";
  *   other ones as new), and
  *   `earned`: the grains that he earned in each level, by its id. A level gives its pollen only one time. `bonuses`: the
  *   ids of the levels in which he got the bonus for no damage and the bonus for all pollen (the map shows them).
- * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if the game is muted (the key M).
+ * - `sound`: the volume of the music and of the sounds, from 0 to 1, and if each one is on (the keys M and N).
  * - `flow`: the flow of the campaign, a setting (`CAMPAIGN_FLOWS` in `content/campaign.ts`).
  * - `frameLimit`: the limit of the frame rate, a setting (`content/frame-limits.ts`).
  * - `sevenLook`: the look of Seven, a setting (`content/seven-looks.ts`).
@@ -104,7 +104,12 @@ const campaignSchema = z.object({
 });
 
 const volume = z.number().min(0).max(1);
-const soundSchema = z.object({ music: volume, effects: volume, muted: z.boolean() });
+const soundSchema = z.object({
+  music: volume,
+  effects: volume,
+  musicOn: z.boolean(),
+  effectsOn: z.boolean(),
+});
 
 const bugfightSchema = z.object({
   setup: setupSchema,
@@ -142,7 +147,7 @@ export const schema = defineDataSchema<BugfightData>({
     },
     records: { games: 0, wins: 0, bestPollen: 0 },
     campaign: NEW_PROGRESS,
-    sound: { music: 1, effects: 1, muted: false },
+    sound: { music: 1, effects: 1, musicOn: true, effectsOn: true },
     flow: "levels",
     frameLimit: "60",
     sevenLook: DEFAULT_SEVEN_LOOK,

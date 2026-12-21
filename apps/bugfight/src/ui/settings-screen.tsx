@@ -1,20 +1,27 @@
 import { showsAppOnly } from "@pocket-apps/core/app-shell";
 import type { Language } from "@pocket-apps/core/language";
-import type { Records } from "../schema.ts";
+import { isOneOf } from "@pocket-apps/core/one-of";
 import { Button } from "@pocket-apps/ui/components/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@pocket-apps/ui/components/tabs";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
-import { LanguageSwitch } from "./language-switch.tsx";
-import { MenuChoice } from "./menu-choice.tsx";
-import { ON_OFF } from "./on-off.ts";
-import { MenuScreen } from "./menu-screen.tsx";
-import { ResetCampaign } from "./reset-campaign.tsx";
-import { useTexts } from "./texts.ts";
-import { useUiSound } from "./ui-sound.ts";
-import type { CampaignFlow, SoundVolume } from "../schema.ts";
+import type { FrameLimit } from "../content/frame-limits.ts";
+import type { GraphicsSettings as Graphics } from "../content/graphics.ts";
 import { CAMPAIGN_FLOWS } from "../content/campaign.ts";
 import { SEVEN_LOOKS, type SevenLook } from "../content/seven-looks.ts";
 import { BARREL_AIMS, type BarrelAim } from "../content/barrel-aims.ts";
+import type { CampaignFlow, Records, SoundVolume } from "../schema.ts";
+import { CHOICE_ITEM, MENU_ITEM, SETTING_INFO } from "./choice-style.ts";
+import { GraphicsSettings } from "./graphics-settings.tsx";
+import { LanguageSwitch } from "./language-switch.tsx";
+import { MenuChoice } from "./menu-choice.tsx";
+import { MenuLink } from "./menu-link.tsx";
+import { MenuScreen } from "./menu-screen.tsx";
+import { ResetCampaign } from "./reset-campaign.tsx";
+import { SETTINGS_TABS, type SettingsTab } from "./settings-tabs.ts";
+import { SoundIcon } from "./sound-icon.tsx";
+import { useTexts } from "./texts.ts";
+import { useUiSound } from "./ui-sound.ts";
+import { VolumeRow } from "./volume-row.tsx";
 
 /** The save game as the settings show it. */
 export type SaveGame = {
@@ -25,27 +32,39 @@ export type SaveGame = {
   onChoose: () => void;
 };
 
-/** The steps of a volume, in percent. */
-const LEVELS = ["0", "25", "50", "75", "100"] as const;
+/**
+ * A tab of the settings: an item of a choice in the menus. The open tab has the colors of the main button. The shadcn
+ * tab has its own size, colors and height: these classes replace them.
+ */
+const TAB = cn(
+  CHOICE_ITEM,
+  "h-auto rounded-[0.6cqw] border-[0.15cqw] border-solid border-[#1a0d06] px-[0.6cqw] py-[0.6cqw] text-[1.45cqw] text-[#f4f7ee]",
+  "data-[state=active]:[background-image:linear-gradient(180deg,#ffe45c,#ff9a1f),url(/src/ui/wood/plank.webp)] data-[state=active]:text-[#1a0508] data-[state=active]:[background-blend-mode:overlay,normal] data-[state=active]:hover:text-[#1a0508]",
+);
 
-/** The step of a volume from 0 to 1: the nearest step. */
-function levelOf(value: number): (typeof LEVELS)[number] {
-  return LEVELS[Math.round(value * 4)] ?? "100";
-}
+/** The content of a tab: its settings one under the other, with room between them. */
+const TAB_CONTENT = "flex flex-col gap-[1.5cqw] pt-[0.8cqw]";
 
 /**
- * The settings, after "Settings" on the title: the language, the color of Seven, the flow of the campaign, the sound,
- * and the ways to the settings of the picture (the graphics), to the overview of all upgrades, to the music page, to
- * the gallery of the figures and to the sound lab.
+ * The settings, after "Settings" on the title, in five tabs (the user, 2026-12-21: one long list was hard to read):
+ * - the game: the language, the flow of the campaign, the barrels and the look of Seven;
+ * - the sound: the music and the sounds, each one on or off and its volume, and the ways to the music page and to the
+ *   sound lab;
+ * - the picture: the frame rate, the resolution, the glow, the counter of the frames and the benchmark;
+ * - the extras: the ways to the overview of all upgrades and to the gallery of the figures;
+ * - the save game: the data folder, the records, the start of the campaign again and the version.
+ * The painted picture of the title is behind the panel. The arrow keys move from tab to tab.
  */
 export function SettingsScreen({
+  tab,
+  onTab,
   language,
   onLanguage,
   onFigures,
   onCatalog,
   onMusic,
   onSounds,
-  onGraphics,
+  onBenchmark,
   onBack,
   saveGame,
   volume,
@@ -58,7 +77,14 @@ export function SettingsScreen({
   onSevenLook,
   barrelAim,
   onBarrelAim,
+  frameLimit,
+  onFrameLimit,
+  graphics,
+  onGraphics,
 }: {
+  /** The open tab. */
+  tab: SettingsTab;
+  onTab: (tab: SettingsTab) => void;
   language: Language;
   onLanguage: (language: Language) => void;
   onFigures: () => void;
@@ -67,18 +93,18 @@ export function SettingsScreen({
   /** Opens the music page: each piece of music of the game. */
   onMusic: () => void;
   onSounds: () => void;
-  /** Opens the settings of the picture: the frame rate, the resolution, the glow and the counter of the frames. */
-  onGraphics: () => void;
+  /** Opens the benchmark: the game plays by itself and measures this device. */
+  onBenchmark: () => void;
   onBack: () => void;
   /** The save game: is there a data folder, the records, and the dialog that chooses where the data lives. */
   saveGame: SaveGame;
-  /** The volume of the music and of the sounds, and if the game is muted. */
+  /** The volume of the music and of the sounds, and if each one is on. */
   volume: SoundVolume;
   onVolume: (volume: SoundVolume) => void;
   /** The flow of the campaign: level by level, or one flight through each part. */
   flow: CampaignFlow;
   onFlow: (flow: CampaignFlow) => void;
-  /** True when the player won a level of the campaign: then he can start it again from its first level. */
+  /** True when the player won a level of the campaign: then the player can start it again from its first level. */
   campaignStarted: boolean;
   onResetCampaign: () => void;
   /** The look of Seven: his new look after his design sheet, or his classic look. */
@@ -87,174 +113,141 @@ export function SettingsScreen({
   /** The aim of the barrels of the "Kernspucker": straight up, or swivel to the side to which Seven flies. */
   barrelAim: BarrelAim;
   onBarrelAim: (aim: BarrelAim) => void;
+  /** The limit of the frame rate: the rate of the screen, or 60 to save the battery. */
+  frameLimit: FrameLimit;
+  onFrameLimit: (limit: FrameLimit) => void;
+  graphics: Graphics;
+  onGraphics: (graphics: Graphics) => void;
 }) {
   const play = useUiSound();
   const texts = useTexts();
+  const tabNames: Record<SettingsTab, string> = {
+    game: texts.settingsGame,
+    sound: texts.settingsSound,
+    graphics: texts.graphics,
+    extras: texts.extras,
+    save: texts.saveGame,
+  };
   return (
-    <MenuScreen title={texts.settings} onBack={onBack}>
-      <LanguageSwitch language={language} onChange={onLanguage} />
-      {/* The flow and the aim of the barrels: two short choices side by side, so that the panel stays low. */}
-      <div className="grid grid-cols-2 gap-[1.2cqw]">
-        <MenuChoice
-          label={texts.campaignFlow}
-          choices={CAMPAIGN_FLOWS}
-          names={texts.campaignFlowNames}
-          columns={2}
-          value={flow}
-          onChange={onFlow}
-        />
-        <MenuChoice
-          label={texts.barrelAim}
-          choices={BARREL_AIMS}
-          names={texts.barrelAimNames}
-          columns={2}
-          value={barrelAim}
-          onChange={onBarrelAim}
-        />
-      </div>
-      {/* The look of Seven and the sound: two short choices side by side, so that the panel stays low. */}
-      <div className="grid grid-cols-2 gap-[1.2cqw]">
-        <MenuChoice
-          label={texts.sevenLook}
-          choices={SEVEN_LOOKS}
-          names={texts.sevenLookNames}
-          columns={2}
-          value={sevenLook}
-          onChange={onSevenLook}
-        />
-        <MenuChoice
-          label={texts.soundOnOff}
-          choices={ON_OFF}
-          names={texts.onOffNames}
-          columns={2}
-          value={volume.muted ? "off" : "on"}
-          onChange={(value) => {
-            onVolume({ ...volume, muted: value === "off" });
-          }}
-        />
-      </div>
-      <MenuChoice
-        label={texts.volumeMusic}
-        choices={LEVELS}
-        names={texts.volumeLevels}
-        columns={5}
-        value={levelOf(volume.music)}
-        onChange={(value) => {
-          onVolume({ ...volume, music: Number(value) / 100 });
+    <MenuScreen title={texts.settings} onBack={onBack} picture>
+      <Tabs
+        value={tab}
+        onValueChange={(next) => {
+          if (!isOneOf(SETTINGS_TABS, next) || next === tab) return;
+          play("uiChoice");
+          onTab(next);
         }}
-      />
-      <MenuChoice
-        label={texts.volumeEffects}
-        choices={LEVELS}
-        names={texts.volumeLevels}
-        columns={5}
-        value={levelOf(volume.effects)}
-        onChange={(value) => {
-          onVolume({ ...volume, effects: Number(value) / 100 });
-        }}
-      />
-      <div className="flex flex-col gap-[0.35cqw]">
-        <p className={MENU_LABEL}>{texts.extras}</p>
-        <div className="flex items-center gap-[1cqw]">
-          <Button
-            variant="ghost"
-            onClick={() => {
-              play("uiClick");
-              onGraphics();
-            }}
-            className={cn(MENU_ITEM, "py-[0.6cqw] text-[1.5cqw]")}
-          >
-            {texts.graphics}
-          </Button>
-          <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.graphicsInfo}</p>
-        </div>
-        <div className="flex items-center gap-[1cqw]">
-          <Button
-            variant="ghost"
-            onClick={() => {
-              play("uiClick");
-              onCatalog();
-            }}
-            className={cn(MENU_ITEM, "py-[0.6cqw] text-[1.5cqw]")}
-          >
-            {texts.catalog}
-          </Button>
-          <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.catalogInfo}</p>
-        </div>
-        <div className="flex items-center gap-[1cqw]">
-          <Button
-            variant="ghost"
-            onClick={() => {
-              play("uiClick");
-              onMusic();
-            }}
-            className={cn(MENU_ITEM, "py-[0.6cqw] text-[1.5cqw]")}
-          >
-            {texts.music}
-          </Button>
-          <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.musicInfo}</p>
-        </div>
-        <div className="flex items-center gap-[1cqw]">
-          <Button
-            variant="ghost"
-            onClick={() => {
-              play("uiClick");
-              onFigures();
-            }}
-            className={cn(MENU_ITEM, "py-[0.6cqw] text-[1.5cqw]")}
-          >
-            {texts.figures}
-          </Button>
-          <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.figuresInfo}</p>
-        </div>
-        <div className="flex items-center gap-[1cqw]">
-          <Button
-            variant="ghost"
-            onClick={() => {
-              play("uiClick");
-              onSounds();
-            }}
-            className={cn(MENU_ITEM, "py-[0.6cqw] text-[1.5cqw]")}
-          >
-            {texts.sounds}
-          </Button>
-          <p className="text-[1.15cqw] text-[#e6d2ad]">{texts.soundsInfo}</p>
-        </div>
-      </div>
-      <div className="flex flex-col gap-[0.35cqw]">
-        <p className={MENU_LABEL}>{texts.saveGame}</p>
-        <div className="flex items-center gap-[1cqw]">
-          <Button
-            variant="ghost"
-            onClick={() => {
-              play("uiClick");
-              saveGame.onChoose();
-            }}
-            className={cn(MENU_ITEM, "py-[0.6cqw] text-[1.5cqw]")}
-          >
-            {saveGame.saved ? texts.changeStorage : texts.chooseStorage}
-          </Button>
-          <div className="text-[1.15cqw] text-[#e6d2ad]">
-            <p>{saveGame.saved ? texts.saved : texts.notSaved}</p>
-            {saveGame.saved && (
-              <p>
-                {texts.records(
-                  saveGame.records.games,
-                  saveGame.records.wins,
-                  saveGame.records.bestPollen,
-                )}
-              </p>
-            )}
+        className="gap-[0.8cqw]"
+      >
+        <TabsList className="grid w-full grid-cols-5 gap-[0.6cqw] bg-transparent p-0 group-data-horizontal/tabs:h-auto">
+          {SETTINGS_TABS.map((name) => (
+            <TabsTrigger key={name} value={name} className={TAB}>
+              {tabNames[name]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="game" className={TAB_CONTENT}>
+          <div className="grid grid-cols-2 gap-[1.5cqw]">
+            <LanguageSwitch language={language} onChange={onLanguage} />
+            <MenuChoice
+              label={texts.sevenLook}
+              choices={SEVEN_LOOKS}
+              names={texts.sevenLookNames}
+              columns={2}
+              value={sevenLook}
+              onChange={onSevenLook}
+            />
           </div>
-        </div>
-        <ResetCampaign started={campaignStarted} onReset={onResetCampaign} />
-      </div>
-      {/* The installed game has no header with the version. */}
-      {showsAppOnly() && (
-        <p className="text-right text-[1cqw] text-[#e6d2ad]">
-          {__POCKET_APP__.title} {__POCKET_APP__.version}
-        </p>
-      )}
+          <div className="grid grid-cols-2 gap-[1.5cqw]">
+            <MenuChoice
+              label={texts.campaignFlow}
+              choices={CAMPAIGN_FLOWS}
+              names={texts.campaignFlowNames}
+              columns={2}
+              value={flow}
+              onChange={onFlow}
+            />
+            <MenuChoice
+              label={texts.barrelAim}
+              choices={BARREL_AIMS}
+              names={texts.barrelAimNames}
+              columns={2}
+              value={barrelAim}
+              onChange={onBarrelAim}
+            />
+          </div>
+        </TabsContent>
+        <TabsContent value="sound" className={TAB_CONTENT}>
+          <VolumeRow
+            label={texts.volumeMusic}
+            keyName="M"
+            icon={<SoundIcon kind="music" on={volume.musicOn} />}
+            on={volume.musicOn}
+            volume={volume.music}
+            onChange={(next) => {
+              onVolume({ ...volume, musicOn: next.on, music: next.volume });
+            }}
+          />
+          <VolumeRow
+            label={texts.volumeEffects}
+            keyName="N"
+            icon={<SoundIcon kind="effects" on={volume.effectsOn} />}
+            on={volume.effectsOn}
+            volume={volume.effects}
+            onChange={(next) => {
+              onVolume({ ...volume, effectsOn: next.on, effects: next.volume });
+            }}
+          />
+          <MenuLink label={texts.music} info={texts.musicInfo} onOpen={onMusic} />
+          <MenuLink label={texts.sounds} info={texts.soundsInfo} onOpen={onSounds} />
+        </TabsContent>
+        <TabsContent value="graphics" className={TAB_CONTENT}>
+          <GraphicsSettings
+            frameLimit={frameLimit}
+            onFrameLimit={onFrameLimit}
+            graphics={graphics}
+            onGraphics={onGraphics}
+            onBenchmark={onBenchmark}
+          />
+        </TabsContent>
+        <TabsContent value="extras" className={TAB_CONTENT}>
+          <MenuLink label={texts.catalog} info={texts.catalogInfo} onOpen={onCatalog} />
+          <MenuLink label={texts.figures} info={texts.figuresInfo} onOpen={onFigures} />
+        </TabsContent>
+        <TabsContent value="save" className={TAB_CONTENT}>
+          <div className="flex items-center gap-[1.2cqw]">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                play("uiClick");
+                saveGame.onChoose();
+              }}
+              className={cn(MENU_ITEM, "shrink-0 py-[0.6cqw] text-[1.5cqw]")}
+            >
+              {saveGame.saved ? texts.changeStorage : texts.chooseStorage}
+            </Button>
+            <div className={SETTING_INFO}>
+              <p>{saveGame.saved ? texts.saved : texts.notSaved}</p>
+              {saveGame.saved && (
+                <p>
+                  {texts.records(
+                    saveGame.records.games,
+                    saveGame.records.wins,
+                    saveGame.records.bestPollen,
+                  )}
+                </p>
+              )}
+            </div>
+          </div>
+          <ResetCampaign started={campaignStarted} onReset={onResetCampaign} />
+          {/* The installed game has no header with the version. */}
+          {showsAppOnly() && (
+            <p className={SETTING_INFO}>
+              {__POCKET_APP__.title} {__POCKET_APP__.version}
+            </p>
+          )}
+        </TabsContent>
+      </Tabs>
     </MenuScreen>
   );
 }

@@ -94,6 +94,7 @@ test.describe("bugfight", () => {
     await page.goto(releaseUrl("bugfight.html"));
     // Without a folder, the game plays: no card above the field asks for the storage.
     await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("tab", { name: "Save game" }).click();
     await expect(page.getByText("Not saved. Choose where your data lives.")).toBeVisible();
     await page.getByRole("button", { name: "Choose storage" }).click();
     await page.getByRole("button", { name: "Ordner wählen …" }).click();
@@ -107,17 +108,19 @@ test.describe("bugfight", () => {
     // The volume of the music goes into the data file too.
     await page.getByRole("button", { name: "← Back" }).click();
     await page.getByRole("button", { name: "Settings" }).click();
-    await page
-      .getByRole("radiogroup", { name: "Music" })
-      .getByRole("radio", { name: "50 %" })
-      .click();
+    await page.getByRole("tab", { name: "Sound" }).click();
+    // Each press of an arrow key is a step of 5 %.
+    const music = page.getByRole("slider", { name: "Music" });
+    for (let step = 0; step < 10; step++) await music.press("ArrowLeft");
     await expect.poll(async () => (await savedData(page))?.sound.music).toBe(0.5);
 
     await page.reload();
     await page.getByRole("button", { name: "Settings" }).click();
-    await expect(
-      page.getByRole("radiogroup", { name: "Music" }).getByRole("radio", { name: "50 %" }),
-    ).toBeChecked();
+    await page.getByRole("tab", { name: "Sound" }).click();
+    await expect(page.getByRole("slider", { name: "Music" })).toHaveAttribute(
+      "aria-valuetext",
+      "50 %",
+    );
     await page.getByRole("button", { name: "← Back" }).click();
     await page.getByRole("button", { name: "Free Play" }).click();
     await expect(page.getByRole("radio", { name: "Cave" })).toBeChecked();
@@ -134,6 +137,7 @@ test.describe("bugfight", () => {
     await page.goto(releaseUrl("bugfight.html"));
     await writeDataFile(page, FILE, dataFileText("bugfight", 2, V2_DATA));
     await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("tab", { name: "Save game" }).click();
     await page.getByRole("button", { name: "Choose storage" }).click();
     await page.getByRole("button", { name: "Ordner wählen …" }).click();
 

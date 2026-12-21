@@ -205,17 +205,20 @@ describe("the player of the browser", () => {
     expect(made).toHaveBeenCalledOnce();
   });
 
-  it("sets the volume of the music and of the sounds, also before the first sound, and mutes both", () => {
+  it("sets the volume of the music and of the sounds, also before the first sound, and turns each one off", () => {
     const { context } = stubAudio();
     const player = webAudioPlayer(() => 0.5);
-    player.setVolume({ music: 0.5, effects: 0.25, muted: false });
+    player.setVolume({ music: 0.5, effects: 0.25, musicOn: true, effectsOn: true });
     player.play(SOUND, { times: 1, varied: false });
     const [, effects, music] = context.gains;
     expect(effects!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0.25 });
     expect(music!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0.5 });
-    player.setVolume({ music: 0.5, effects: 0.25, muted: true });
-    expect(effects!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0 });
+    player.setVolume({ music: 0.5, effects: 0.25, musicOn: false, effectsOn: true });
+    expect(effects!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0.25 });
     expect(music!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0 });
+    player.setVolume({ music: 0.5, effects: 0.25, musicOn: true, effectsOn: false });
+    expect(effects!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0 });
+    expect(music!.gain.planned.at(-1)).toMatchObject({ kind: "target", value: 0.5 });
   });
 
   it("dips the music under a big sound, and makes it dull and clear again", () => {

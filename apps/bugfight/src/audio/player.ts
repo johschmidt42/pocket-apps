@@ -55,8 +55,6 @@ const DUCKED = 0.5;
 /** The frequency of the filter of the dull music, in hertz. */
 const DULL_MUSIC = 700;
 
-/** The volume of the music and of the sounds, and if the game is muted. */
-
 /** The time in which a lasting sound gets to a new speed, in seconds. */
 const PACE_FADE = 0.4;
 
@@ -86,14 +84,14 @@ export function webAudioPlayer(random: () => number = Math.random): SoundPlayer 
     { gain: GainNode; level: number; speeds: LoopSpeed[]; pace: number }
   >();
   const loading = new Set<Sound>();
-  let volume: SoundVolume = { music: 1, effects: 1, muted: false };
+  let volume: SoundVolume = { music: 1, effects: 1, musicOn: true, effectsOn: true };
   let dull = false;
 
   /** Gives the volume to the two controls of the mixer. */
   function applyVolume(target: Mixer): void {
     const now = target.context.currentTime;
-    target.input.gain.setTargetAtTime(volume.muted ? 0 : volume.effects, now, VOLUME_FADE);
-    target.music.gain.setTargetAtTime(volume.muted ? 0 : volume.music, now, VOLUME_FADE);
+    target.input.gain.setTargetAtTime(volume.effectsOn ? volume.effects : 0, now, VOLUME_FADE);
+    target.music.gain.setTargetAtTime(volume.musicOn ? volume.music : 0, now, VOLUME_FADE);
   }
 
   function start(): { clock: AudioContext; ready: Mixer } {

@@ -3,6 +3,13 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-21: A slider with a name in packages/ui (ui, bugfight)
+
+- **Context:** The settings of `bugfight` had five buttons for each volume (Off, 25 %, 50 %, 75 %, 100 %). The user wanted a slider. The shadcn component `slider` gives its knob no name: a screen reader says only "slider", and a test cannot find it by its label.
+- **Decision:** `Slider` in `@pocket-apps/ui/slider` (own code, `packages/ui/src/slider.tsx`). It uses the slider of `radix-ui`, as shadcn does, and it has the look of the shadcn slider. It takes one number, a `label` for the knob and an optional `valueText` (for example "70 %"). The arrow keys, Page Up, Page Down, Home and End move it. An app changes its look with `className` and the `data-slot` names of its parts.
+- **Decision:** In `bugfight`, a gamepad moves a slider with the focus to the left and to the right (the arrow keys), and the focus up and down.
+- **Rejected:** The shadcn `slider` as vendor code: we do not change vendor code, and the knob needs the name. A native `<input type="range">`: its look needs CSS for each browser engine, and the apps style only with Tailwind classes.
+
 ## 2026-12-19: An installed game shows only the game (core, vite-config, bugfight)
 
 - **Context:** The user installed `bugfight` on the iPad. The header and the storage line stood above the game. The user found them annoying in a game, and wanted a button that closes the game.

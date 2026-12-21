@@ -7,13 +7,13 @@
  *   it.
  * - "specials", "talismans", "parts": the choices of the free play, from the setup: the special weapon, the talismans,
  *   and the way and the step of each part of the "Kernspucker".
- * - "settings": the language and the way to the figures.
+ * - "settings": the settings in tabs: the game, the sound, the picture, the extras (the ways to the figures, the
+ *   overview, the music page and the sound lab) and the save game.
  * - "figures": the figures of the game in 3D.
  * - "catalog": the overview of all upgrades, special weapons and talismans.
  * - "sounds": the sound lab: the candidates of the sounds of the game.
  * - "music": the music page: each piece of music of the game, and where it plays.
- * - "graphics": the settings of the picture: the frame rate, the resolution, the glow and the counter of the frames.
- * - "benchmark": the choice of the fights that measure this device (`self-test.ts`).
+ * - "benchmark": the choice of the fights that measure this device (`self-test.ts`), from the tab of the picture.
  * - "gear": the gear of Seven, from the map or from a workshop: he changes the ways, the special weapons and the talismans that he owns.
  * - "workshop": the workshop of the mechanic, after Seven flew to her shop: the player buys upgrades.
  */
@@ -29,7 +29,6 @@ export type Screen =
   | "catalog"
   | "sounds"
   | "music"
-  | "graphics"
   | "benchmark"
   | "playing"
   | "gear"
@@ -39,12 +38,12 @@ export type Screen =
   | "lost";
 
 /**
- * The screens that cover the whole field with a painted picture of their own: the title and the map. Behind them, the
+ * The screens that cover the whole field with a painted picture of their own: the title, the map and the settings. Behind them, the
  * game moves its 3D scene on, but it does not draw it: a picture that nobody sees cost about 345 draw calls per frame,
  * time of the graphics chip, and the battery of a tablet (measured 2026-12-18). A screen that shows the 3D scene through
  * a part of it must not be in this list.
  */
-export const COVERING_SCREENS: readonly Screen[] = ["title", "campaign"];
+export const COVERING_SCREENS: readonly Screen[] = ["title", "campaign", "settings"];
 
 /**
  * What can change the screen.
@@ -52,13 +51,13 @@ export const COVERING_SCREENS: readonly Screen[] = ["title", "campaign"];
  * - "map": back to the map of the campaign, from the pause, after a level, or out of the workshop.
  * - "shop": Seven is at the shop of the mechanic: the workshop opens.
  * - "leave": out of the workshop, the journey goes on (the setting "One flight"): the game runs again.
- * - "figures", "catalog", "sounds", "music", "graphics": the buttons of the settings that open the figures, the
- *   overview, the sound lab, the music page and the settings of the picture.
+ * - "figures", "catalog", "sounds", "music", "benchmark": the buttons of the settings that open the figures, the
+ *   overview, the sound lab, the music page and the benchmark.
  * - "specials", "talismans", "parts": the buttons of the setup that open the special weapon, the talismans and the parts
  *   of the "Kernspucker" in the free play.
  * - "gear": the button of the map and of a workshop that opens the gear of Seven. "bench": back from it to the workshop.
- * - "back": one step back in the menus: to the title, from the figures, the overview, the sound lab or the music page to the settings, or from the
- *   gear to the map.
+ * - "back": one step back in the menus: to the title, from the figures, the overview, the sound lab, the music page or
+ *   the benchmark to the settings, or from the gear to the map.
  * - "start": the button of the setup or of the map. "again": the button after a game. Both start a new game.
  * - "pause", "resume": the Esc key and the button of the pause.
  * - "quit": back to the title, from the pause or after a game.
@@ -76,7 +75,6 @@ export type FlowEvent =
   | "catalog"
   | "sounds"
   | "music"
-  | "graphics"
   | "benchmark"
   | "back"
   | "start"
@@ -121,10 +119,8 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
       return screen === "settings" ? "sounds" : screen;
     case "music":
       return screen === "settings" ? "music" : screen;
-    case "graphics":
-      return screen === "settings" ? "graphics" : screen;
     case "benchmark":
-      return screen === "graphics" ? "benchmark" : screen;
+      return screen === "settings" ? "benchmark" : screen;
     case "gear":
       return screen === "campaign" || screen === "workshop" ? "gear" : screen;
     case "bench":
@@ -132,13 +128,12 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
     case "back":
       if (screen === "gear") return "campaign";
       if (screen === "specials" || screen === "talismans" || screen === "parts") return "setup";
-      if (screen === "benchmark") return "graphics";
       if (
         screen === "figures" ||
         screen === "catalog" ||
         screen === "sounds" ||
         screen === "music" ||
-        screen === "graphics"
+        screen === "benchmark"
       ) {
         return "settings";
       }

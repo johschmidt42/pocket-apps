@@ -261,7 +261,6 @@ describe("the self-test from the settings", () => {
     const { round } = game.info();
     game.back();
     game.openSettings();
-    game.openGraphics();
     game.openBenchmark();
     game.closeSelfTest();
     game.startSelfTest([]);
@@ -295,7 +294,6 @@ describe("the self-test from the settings", () => {
   it("takes the frame rate of the settings: 60, or each frame of the screen", () => {
     const { game, view } = setup();
     game.openSettings();
-    game.openGraphics();
     game.openBenchmark();
     /** The pictures of one second on a screen of 120 Hz. */
     const pictures = (limit: FrameLimit) => {
@@ -318,7 +316,6 @@ describe("the self-test from the settings", () => {
     game.back();
     const { mode, level } = game.info();
     game.openSettings();
-    game.openGraphics();
     game.openBenchmark();
     const [scene] = view.setScene.mock.lastCall ?? [];
     game.startSelfTest(["queen", "flood"]);
@@ -350,11 +347,11 @@ describe("the settings of the graphics", () => {
     expect(game.info().fps).toBe(true);
   });
 
-  it("open from the settings, and go back to them", () => {
+  it("have their benchmark in the settings: back from it goes to the settings", () => {
     const { game } = setup();
     game.openSettings();
-    game.openGraphics();
-    expect(game.info().screen).toBe("graphics");
+    game.openBenchmark();
+    expect(game.info().screen).toBe("benchmark");
     game.back();
     expect(game.info().screen).toBe("settings");
   });

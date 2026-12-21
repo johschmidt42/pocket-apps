@@ -55,10 +55,19 @@ it("gives the old file the straight barrels, and no parts and no upgrades in the
       },
       upgrades: { magazine: 0, charges: 0 },
     },
+    sound: { music: 0.7, effects: 0.8, musicOn: true, effectsOn: true },
     barrelAim: "straight",
+  });
+});
+
+it("turns off the music and the sounds of a file that was muted", () => {
+  const muted = { ...V18, sound: { music: 0.7, effects: 0.8, muted: true } };
+  expect(toV19(muted)).toMatchObject({
+    sound: { music: 0.7, effects: 0.8, musicOn: false, effectsOn: false },
   });
 });
 
 it("refuses data with no settings of the picture", () => {
   expect(() => toV19({ setup: {} })).toThrow();
+  expect(() => toV19({ ...V18, sound: { music: 1, effects: 1 } })).toThrow();
 });

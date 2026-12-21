@@ -27,9 +27,9 @@ import { ChoiceScreen } from "./choice-screen.tsx";
 import { GearScreen } from "./gear-screen.tsx";
 import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
+import { SoundSwitches } from "./sound-switches.tsx";
 import { FpsCounter } from "./fps-counter.tsx";
 import { BenchmarkScreen } from "./benchmark-screen.tsx";
-import { GraphicsScreen } from "./graphics-screen.tsx";
 import { Hud } from "./hud.tsx";
 import { FiguresScreen } from "./figures-screen.tsx";
 import { LessonHint } from "./lesson-hint.tsx";
@@ -40,6 +40,7 @@ import { PauseScreen } from "./pause-screen.tsx";
 import { Score } from "./score.tsx";
 import { SelfTestPanel } from "./self-test-panel.tsx";
 import { SettingsScreen, type SaveGame } from "./settings-screen.tsx";
+import type { SettingsTab } from "./settings-tabs.ts";
 import { SetupScreen } from "./setup-screen.tsx";
 import { PartsScreen } from "./parts-screen.tsx";
 import { SpecialsScreen } from "./specials-screen.tsx";
@@ -56,6 +57,12 @@ import type { CampaignFlow, SoundVolume } from "../schema.ts";
 const IN_GAME: readonly Screen[] = ["playing", "paused", "won", "lost"];
 
 /** All that lies on top of the picture: the displays, the screen of the game flow and the debug panel. */
+/** The keys that turn the music or the sounds off and on: the field of the volume that each one switches. */
+const SWITCH_KEYS: Partial<Record<string, "musicOn" | "effectsOn">> = {
+  m: "musicOn",
+  n: "effectsOn",
+};
+
 export function Overlay({
   game,
   fullscreen,
@@ -79,7 +86,6 @@ export function Overlay({
   onSevenLook,
   barrelAim,
   onBarrelAim,
-  onToggleMute,
 }: {
   game: Game;
   fullscreen: Fullscreen;
@@ -112,12 +118,12 @@ export function Overlay({
   /** The aim of the barrels of the "Kernspucker", from the save game, and its change. */
   barrelAim: BarrelAim;
   onBarrelAim: (aim: BarrelAim) => void;
-  /** The key M turns the sound off and on again. */
-  onToggleMute: () => void;
 }) {
   const info = useSyncExternalStore(game.subscribe, game.info);
   // The chosen fights of the benchmark stay while the page is open: a second run is one click.
   const [benchmark, setBenchmark] = useState(ALL_FIGHTS);
+  // The open tab of the settings: back from the benchmark or the jukebox, the same tab is open.
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>("game");
 
   // "#" or F1 opens and closes the debug panel. On a Mac, F1 needs the fn key, thus the second key.
   // The Enter key does the same as the main button of the screen: the campaign, start, fight, resume, a new game, or
@@ -155,14 +161,11 @@ export function Overlay({
         if (game.info().screen !== before) play("uiBack");
         return;
       }
-      if (
-        (event.key === "m" || event.key === "M") &&
-        !event.repeat &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.altKey
-      ) {
-        onToggleMute();
+      // The key M turns the music off and on, the key N the sounds (the user, 2026-12-21).
+      const plain = !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey;
+      const switched = plain ? SWITCH_KEYS[event.key.toLowerCase()] : undefined;
+      if (switched !== undefined) {
+        onVolume({ ...volume, [switched]: !volume[switched] });
         return;
       }
       if (event.key !== "F1" && event.key !== "#") return;
@@ -173,7 +176,7 @@ export function Overlay({
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [game, play, onToggleMute]);
+  }, [game, play, volume, onVolume]);
 
   // The displays of the game show in a game, not in the menus.
   const inGame = IN_GAME.includes(info.screen);
@@ -216,7 +219,11 @@ export function Overlay({
         <TitleScreen
           onCampaign={game.openCampaign}
           onFreePlay={game.openSetup}
-          onSettings={game.openSettings}
+          onSettings={() => {
+            // From the title, the settings open at their first tab.
+            setSettingsTab("game");
+            game.openSettings();
+          }}
         />
       )}
       {info.screen === "campaign" && (
@@ -271,13 +278,15 @@ export function Overlay({
       )}
       {info.screen === "settings" && (
         <SettingsScreen
+          tab={settingsTab}
+          onTab={setSettingsTab}
           language={language}
           onLanguage={onLanguageChange}
           onFigures={game.openFigures}
           onCatalog={game.openCatalog}
           onMusic={game.openMusic}
           onSounds={game.openSounds}
-          onGraphics={game.openGraphics}
+          onBenchmark={game.openBenchmark}
           onBack={game.back}
           saveGame={saveGame}
           volume={volume}
@@ -290,16 +299,10 @@ export function Overlay({
           onSevenLook={onSevenLook}
           barrelAim={barrelAim}
           onBarrelAim={onBarrelAim}
-        />
-      )}
-      {info.screen === "graphics" && (
-        <GraphicsScreen
           frameLimit={frameLimit}
           onFrameLimit={onFrameLimit}
           graphics={graphics}
           onGraphics={onGraphics}
-          onBenchmark={game.openBenchmark}
-          onBack={game.back}
         />
       )}
       {info.screen === "benchmark" && (
@@ -402,15 +405,17 @@ export function Overlay({
           onQuit={game.quit}
         />
       )}
-      {/* The button of the full screen. During the game, the browser keeps the mouse pointer: nobody can click it. */}
+      {/* The switches of the music and of the sounds, and the button of the full screen. During the game, the browser
+          keeps the mouse pointer: nobody can click them. */}
       {info.screen !== "playing" && (
-        <div className="absolute top-[1.5%] right-[1%]">
+        <div className="absolute top-[1.5%] right-[1%] flex gap-2">
+          <SoundSwitches volume={volume} onVolume={onVolume} />
           <FullscreenButton fullscreen={fullscreen} />
         </div>
       )}
       {/* The log of the play (`?log`): a button copies it, while the player has the mouse pointer. */}
       {info.screen !== "playing" && game.playLog() !== null && (
-        <div className="absolute top-[1.5%] right-[5%]">
+        <div className="absolute top-[1.5%] right-[12%]">
           <LogButton textOf={() => game.playLog() ?? ""} />
         </div>
       )}

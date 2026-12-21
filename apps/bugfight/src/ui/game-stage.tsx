@@ -207,7 +207,7 @@ export function GameStage({
       {/* The field is a size container too: the texts on it use its width as their unit. */}
       <div
         ref={field}
-        className="[container-type:size] relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden text-[#f4f7ee] select-none"
+        className="[container-type:size] relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden text-[#f4f7ee] select-none data-pad:cursor-none data-pad:**:cursor-none"
       >
         <div
           ref={container}
@@ -239,9 +239,6 @@ export function GameStage({
                 onSevenLook={changeSevenLook}
                 barrelAim={barrelAim}
                 onBarrelAim={changeBarrelAim}
-                onToggleMute={() => {
-                  changeVolume({ ...volume, muted: !volume.muted });
-                }}
               />
             </UiSoundContext>
           </TextsContext>
