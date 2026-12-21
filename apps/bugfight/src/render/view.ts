@@ -26,6 +26,7 @@ import { createCellarSpidersView } from "./cellarspiders-view.ts";
 import { createMillipedesView } from "./millipedes-view.ts";
 import { createMealmothsView } from "./mealmoths-view.ts";
 import { createSilverfishView } from "./silverfish-view.ts";
+import { createPestsView } from "./pests-view.ts";
 import { createBurnsView } from "./burns-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
 import { createEffects } from "./effects.ts";
@@ -287,6 +288,7 @@ const SCENE_ORDER = [
   "crawlerFloor",
   "cellarSpiderFloor",
   "silverfishFloor",
+  "pests",
   "resin",
   "leapMark",
   "bossMarks",
@@ -418,6 +420,7 @@ const UPDATE_ORDER = allLayers([
   "crawlerFloor",
   "cellarSpiderFloor",
   "silverfishFloor",
+  "pests",
   "resin",
   "leapMark",
   "bossMarks",
@@ -534,6 +537,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const millipedes = createMillipedesView();
   const mealmoths = createMealmothsView();
   const silverfish = createSilverfishView();
+  const pests = createPestsView();
   const stink = createStinkView();
   const webs = createWebView();
   const threads = createThreadsView();
@@ -869,6 +873,15 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: silverfish.reset,
       dispose: silverfish.dispose,
+    },
+    // The shades, the soil, the pounces and the foam of the pests of the greenhouse.
+    pests: {
+      object: pests.object,
+      update: (state, moment) => {
+        pests.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: pests.dispose,
     },
     silverfishFloor: {
       object: silverfish.floor,

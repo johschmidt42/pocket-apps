@@ -14,6 +14,7 @@ import { dodgeWave, swimmerZones } from "./bot-swimmers.ts";
 import { fightCaddis } from "./bot-caddis.ts";
 import { fightDeathwatch } from "./bot-deathwatch.ts";
 import { dodgeRope, loopZones } from "./bot-longlegs.ts";
+import { fightPests, pestZones } from "./bot-pests.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightDragonfly } from "./bot-dragonfly.ts";
 import { fightFlylord } from "./bot-flylord.ts";
@@ -376,6 +377,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const pilot = throughBottles(state);
     if (pilot !== undefined) ({ x: wantX, y: wantY } = pilot);
 
+    // The fungus gnats: under their rows, out of the lanes of their columns.
+    const fromPests = fightPests(state, { x: wantX, y: wantY });
+    if (fromPests !== undefined) ({ x: wantX, y: wantY } = fromPests);
     // A hungry flytrap of "Feeding Time" that warns: out of its bite.
     if (state.flytraps.length > 0)
       ({ x: wantX, y: wantY } = outOfBites(state, { x: wantX, y: wantY }));
@@ -505,6 +509,8 @@ function stinkZones(state: GameState): Zone[] {
     ...dancerZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
     // The loops of the cellar spiders.
     ...loopZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
+    // Under a cloud of whiteflies that sinks.
+    ...pestZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
     // A young cloud still grows: the bot keeps away from its full size.
     ...state.clouds.map((cloud) => ({
       x: cloud.x,

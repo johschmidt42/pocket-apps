@@ -1,3 +1,4 @@
+import { isFeedingDone } from "./feeding.ts";
 import { bodyOf } from "../content/enemies.ts";
 import { FLYTRAP } from "../content/flytraps.ts";
 import type { Point } from "./enemy-helpers.ts";
@@ -54,6 +55,9 @@ export function trapToShoot(state: GameState, least: number): Point | null {
 /** The bot holds its fire in "Feeding Time" while no enemy is nearer than this: the traps must get the swarm. */
 const DEFEND = 170;
 
+/** With this many prey or fewer in the field, the bot hunts them and does not wait at a trap. */
+const LAST_FEW = 2;
+
 /**
  * In "Feeding Time", while no trap has enough prey: the head of the ready trap that is nearest to the middle of the
  * swarm. The bot waits under it and holds its fire, so that the swarm comes to the trap. Null in other levels, when no
@@ -62,8 +66,9 @@ const DEFEND = 170;
 export function trapToWait(state: GameState): Point | null {
   if (state.wave.feeding === undefined) return null;
   const prey = state.enemies.filter(isPrey);
-  if (prey.length === 0 || prey.some((enemy) => distanceOf(enemy, state.player) < DEFEND))
-    return null;
+  // After the goal, and for the last few of a swarm, it hunts: a single fungus gnat rises near Seven and never comes to a trap.
+  if (isFeedingDone(state) || prey.length <= LAST_FEW) return null;
+  if (prey.some((enemy) => distanceOf(enemy, state.player) < DEFEND)) return null;
   const middle = {
     x: prey.reduce((sum, { x }) => sum + x, 0) / prey.length,
     y: prey.reduce((sum, { y }) => sum + y, 0) / prey.length,

@@ -37,6 +37,7 @@ import { isPondEvent, pondEffects } from "./pond-weather-effects.ts";
 import { cellarHazardEffects, isCellarHazardEvent } from "./cellar-hazard-effects.ts";
 import { isLonglegsEvent, longlegsEffects } from "./longlegs-effects.ts";
 import { isLightfolkEvent, lightfolkEffects } from "./lightfolk-effects.ts";
+import { isPestEvent, pestEffects } from "./pests-effects.ts";
 import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
 import { crawlerEffects, crawlerTrails, isCrawlerEvent } from "./crawler-effects.ts";
 import { dancerEffects, isDancerEvent } from "./dancer-effects.ts";
@@ -1258,6 +1259,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isLightfolkEvent(event)) {
           trauma = Math.max(trauma, lightfolkEffects(event, particles));
+          continue;
+        }
+        if (isPestEvent(event)) {
+          trauma = Math.max(trauma, pestEffects(event, particles));
           continue;
         }
         if (isCentipedeEvent(event)) {

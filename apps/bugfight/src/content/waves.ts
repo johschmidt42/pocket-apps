@@ -30,6 +30,7 @@ import type { DamselflyGroup, MayflyGroup } from "./dancers.ts";
 import type { CellarSpiderGroup, MillipedeGroup } from "./longlegs.ts";
 import type { StriderGroup, WhirligigGroup } from "./swimmers.ts";
 import type { MealmothGroup, SilverfishGroup } from "./lightfolk.ts";
+import type { FroghopperGroup, FungusGnatGroup, WhiteflyGroup } from "./pests.ts";
 import type { SceneName } from "./scenes.ts";
 import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
@@ -189,6 +190,10 @@ export type Wave = {
   /** Two kinds of the cellar (see `content/lightfolk.ts`): the meal moths love the light, the silverfish hate it. */
   mealmoths?: MealmothGroup;
   silverfish?: SilverfishGroup;
+  /** Three pests of the greenhouse (see `content/pests.ts`): the fungus gnats, the whiteflies and the froghoppers. */
+  fungusgnats?: FungusGnatGroup;
+  whiteflies?: WhiteflyGroup;
+  froghoppers?: FroghopperGroup;
   weavers?: WeaverGroup;
   /** The wasp spiders: webs as the ones of the orb weavers. */
   argiopes?: WeaverGroup;
@@ -336,6 +341,9 @@ export const GROUP_OF = {
   millipede: "millipedes",
   mealmoth: "mealmoths",
   silverfish: "silverfish",
+  fungusgnat: "fungusgnats",
+  whitefly: "whiteflies",
+  froghopper: "froghoppers",
   weaver: "weavers",
   argiope: "argiopes",
   mother: "mothers",
@@ -714,6 +722,9 @@ export const ENEMY_CHOICES = [
   "millipedes",
   "mealmoths",
   "silverfish",
+  "fungusgnats",
+  "whiteflies",
+  "froghoppers",
   "all",
 ] as const;
 
@@ -766,6 +777,9 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   millipedes: ["millipede"],
   mealmoths: ["mealmoth"],
   silverfish: ["silverfish"],
+  fungusgnats: ["fungusgnat"],
+  whiteflies: ["whitefly"],
+  froghoppers: ["froghopper"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -909,6 +923,12 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   mealmoths: { mealmoths: { count: 30, top: 230 } },
   // 10 silverfish in 3 shoals, on the joints of the floor.
   silverfish: { silverfish: { count: 10 } },
+  // 16 fungus gnats. They rise in columns out of the soil at the bottom edge, and dive from their places at the top.
+  fungusgnats: { fungusgnats: { count: 16, top: 330 } },
+  // 24 whiteflies in 2 clouds. A stone kills one, and its cloud breaks into two.
+  whiteflies: { whiteflies: { count: 24, top: 330 } },
+  // 6 froghoppers. Each leap leaves a ball of foam that stops the stones.
+  froghoppers: { froghoppers: { count: 6, top: 320 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its

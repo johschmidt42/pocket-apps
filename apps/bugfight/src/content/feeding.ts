@@ -11,10 +11,10 @@ import type { Wave } from "./waves.ts";
 // units, all times in seconds.
 
 /**
- * The kinds of the swarms. The fruit flies and the house flies are stand-ins: the whiteflies (a cloud) and the fungus
- * gnats of chapter 6 take their places later. Change only this record and `swarmWave()`.
+ * The kinds of the swarms: the whiteflies in their clouds, and the fungus gnats that rise out of the pots. Change only
+ * this record and `swarmWave()`.
  */
-export const FEEDING_KINDS = { cloud: "fruitfly", gnats: "housefly" } as const;
+export const FEEDING_KINDS = { cloud: "whitefly", gnats: "fungusgnat" } as const;
 export type FeedingSlot = keyof typeof FEEDING_KINDS;
 
 /** A swarm that comes at `at` seconds at the earliest: it waits until no enemy of its kind is left in the field. */
@@ -27,9 +27,9 @@ export type FeedingGroup = { swarms: readonly FeedingSwarm[]; goal: number };
 export function swarmWave({ slot, count }: Pick<FeedingSwarm, "slot" | "count">): Wave {
   switch (slot) {
     case "cloud":
-      return { fruitflies: { count, top: 300 } };
+      return { whiteflies: { count, top: 300 } };
     case "gnats":
-      return { houseflies: { count, top: 280 } };
+      return { fungusgnats: { count, top: 280 } };
   }
 }
 
@@ -69,17 +69,17 @@ export const FEEDING = {
    */
   swarms: [
     { at: 1, slot: "cloud", count: 22 },
-    { at: 9, slot: "gnats", count: 5 },
+    { at: 9, slot: "gnats", count: 4 },
     { at: 15, slot: "cloud", count: 26 },
-    { at: 22, slot: "gnats", count: 6 },
+    { at: 22, slot: "gnats", count: 5 },
     { at: 28, slot: "cloud", count: 28 },
-    { at: 34, slot: "gnats", count: 7 },
+    { at: 34, slot: "gnats", count: 6 },
     { at: 40, slot: "cloud", count: 30 },
-    { at: 46, slot: "gnats", count: 7 },
+    { at: 46, slot: "gnats", count: 6 },
     { at: 52, slot: "cloud", count: 32 },
-    { at: 58, slot: "gnats", count: 8 },
+    { at: 58, slot: "gnats", count: 7 },
     { at: 64, slot: "cloud", count: 34 },
-    { at: 70, slot: "gnats", count: 8 },
+    { at: 70, slot: "gnats", count: 7 },
   ] satisfies FeedingSwarm[],
   /** The fed enemies of the goal. */
   goal: 70,

@@ -93,6 +93,8 @@ export const FAMILY_CHOICES: Record<Family, readonly (typeof WAVE_CHOICES)[numbe
     "damselflies",
     "mayflies",
     "mealmoths",
+    "fungusgnats",
+    "whiteflies",
   ],
   // The bugs are here too: to the player, they look like beetles.
   beetles: [
@@ -108,6 +110,7 @@ export const FAMILY_CHOICES: Record<Family, readonly (typeof WAVE_CHOICES)[numbe
     "waterscorpions",
     "whirligigs",
     "striders",
+    "froghoppers",
   ],
   crawlers: [
     "caterpillars",
@@ -276,6 +279,9 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
   millipedes: ["millipedes"],
   mealmoths: ["mealmoths"],
   silverfish: ["silverfish"],
+  fungusgnats: ["fungusgnats"],
+  whiteflies: ["whiteflies"],
+  froghoppers: ["froghoppers"],
   all: ["ants", "mosquitoes", "caterpillars", "earwigs", "beetles", "bombardiers"],
 };
 
@@ -313,6 +319,9 @@ const BANDED: GroupKey[] = [
   "mosquitoes",
   "anopheles",
   "mealmoths",
+  // A cloud of whiteflies, and the places of the fungus gnats: they dive from there.
+  "whiteflies",
+  "fungusgnats",
   // They swim on the water, under all that flies.
   "striders",
   "whirligigs",
@@ -320,6 +329,8 @@ const BANDED: GroupKey[] = [
   "woodlice",
   // They are a wall on the floor: the others are safe behind it.
   "millipedes",
+  // They sit on the leaves, under all that flies.
+  "froghoppers",
 ];
 
 /** The height of each band, for 2 and for 3 groups in bands. One group keeps its own height. */
@@ -414,6 +425,9 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     millipedes: withCount(wave.millipedes),
     mealmoths: withCount(wave.mealmoths),
     silverfish: withCount(wave.silverfish),
+    fungusgnats: withCount(wave.fungusgnats),
+    whiteflies: withCount(wave.whiteflies),
+    froghoppers: withCount(wave.froghoppers),
     weavers: withCount(wave.weavers),
     argiopes: withCount(wave.argiopes),
     mothers: withCount(wave.mothers),

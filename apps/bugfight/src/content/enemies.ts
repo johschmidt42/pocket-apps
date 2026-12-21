@@ -28,6 +28,7 @@ import { DAMSELFLY, MAYFLY } from "./dancers.ts";
 import { STRIDER, WHIRLIGIG } from "./swimmers.ts";
 import { CELLAR_SPIDER, MILLIPEDE } from "./longlegs.ts";
 import { MEAL_MOTH, SILVERFISH } from "./lightfolk.ts";
+import { FROGHOPPER, FUNGUS_GNAT, WHITEFLY } from "./pests.ts";
 import { DRAGONFLY } from "./dragonfly.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
 import { ROACH_KING, ROACH_KING_HEAD } from "./roachking.ts";
@@ -85,6 +86,9 @@ export const ENEMY_KINDS = [
   "millipede",
   "mealmoth",
   "silverfish",
+  "fungusgnat",
+  "whitefly",
+  "froghopper",
   "weaver",
   "argiope",
   "mother",
@@ -2863,6 +2867,9 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   millipede: MILLIPEDE,
   mealmoth: MEAL_MOTH,
   silverfish: SILVERFISH,
+  fungusgnat: FUNGUS_GNAT,
+  whitefly: WHITEFLY,
+  froghopper: FROGHOPPER,
   weaver: WEAVER,
   argiope: ARGIOPE,
   mother: MOTHER,

@@ -36,6 +36,7 @@ import { finaleBlast, ignite, jumpFire, splash, stickyFactor } from "./core-effe
 import { dustHurts } from "./moth-dust.ts";
 import { striderWaterHurts } from "./strider-rings.ts";
 import { whirlOff } from "./cellarspiders.ts";
+import { catchInFoam } from "./froghoppers.ts";
 import { silkHurts } from "./silk-loops.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
@@ -235,7 +236,8 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         catchSeed(state, seed, events) ||
         catchInLeaf(state, seed, events) ||
         catchInSkin(state, seed, events) ||
-        catchInDrift(state, seed, events),
+        catchInDrift(state, seed, events) ||
+        catchInFoam(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
       killed: (seed, enemy) => {
@@ -308,7 +310,8 @@ export function fluffHits(state: GameState, events: SimEvent[]): void {
       },
       caught: (fluff) =>
         catchInSkin(state, { ...fluff, radius: DANDELION.radius }, events) ||
-        catchInDrift(state, { ...fluff, radius: DANDELION.radius }, events),
+        catchInDrift(state, { ...fluff, radius: DANDELION.radius }, events) ||
+        catchInFoam(state, { ...fluff, radius: DANDELION.radius }, events),
     },
     events,
   );

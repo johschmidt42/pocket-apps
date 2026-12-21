@@ -53,7 +53,10 @@ describe("the bot and the flytraps", () => {
     expect(trapToWait(state)).toBeNull();
     const ants = state.enemies.filter(({ kind }) => kind === "ant");
     place(ants[0], -300, 300);
+    expect(trapToWait(state)).toBeNull();
+    // Two prey are the last few: the bot hunts them. With three, it waits.
     place(ants[1], -200, 260);
+    place(ants[3], -250, 320);
     expect(trapToWait(state)).toEqual({ x: -714, y: 250 });
     place(ants[2], state.player.x + 50, state.player.y + 50);
     expect(trapToWait(state)).toBeNull();

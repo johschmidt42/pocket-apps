@@ -775,6 +775,25 @@ export type SimEvent =
   /** A flock of meal moths winds up tight and gathers dust: it attacks soon. Then it flies off in a line. */
   | { type: "moth-gather"; x: number; y: number }
   | { type: "moth-line"; x: number; y: number }
+  /** A column of fungus gnats comes: crumbs of soil jump at the bottom edge. Then a gnat rises, or one dives at Seven. */
+  | { type: "gnat-column"; x: number; y: number }
+  | { type: "gnat-crumbs"; x: number; y: number }
+  | { type: "gnat-rise"; x: number; y: number }
+  | { type: "gnat-dive"; x: number; y: number }
+  /** A cloud of whiteflies breaks into two, two clouds join, a cloud sinks onto Seven, a fly drops honeydew. */
+  | { type: "whitefly-split"; x: number; y: number }
+  | { type: "whitefly-join"; x: number; y: number }
+  | { type: "whitefly-sink"; x: number; y: number }
+  | { type: "honeydew-drop"; x: number; y: number }
+  /** A froghopper crouches (`pounce`: at Seven), leaps, lands or spits. */
+  | { type: "hopper-crouch"; x: number; y: number; pounce: boolean }
+  | { type: "hopper-leap"; x: number; y: number }
+  | { type: "hopper-land"; x: number; y: number; pounce: boolean }
+  | { type: "hopper-spit"; x: number; y: number }
+  /** A ball of foam comes at the old place of a froghopper, catches a stone, or bursts. */
+  | { type: "foam-puff"; x: number; y: number }
+  | { type: "foam-catch"; x: number; y: number }
+  | { type: "foam-burst"; x: number; y: number }
   /** The lane of a shoal of silverfish glitters: it rushes soon. Then it rushes. */
   | { type: "silverfish-glint"; x: number; y: number }
   | { type: "silverfish-rush"; x: number; y: number }

@@ -139,8 +139,8 @@ describe("Feeding Time", () => {
   });
 
   it("has a wave for each kind of swarm, and enough fliers for the goal", () => {
-    expect(swarmWave({ slot: "cloud", count: 3 })).toEqual({ fruitflies: { count: 3, top: 300 } });
-    expect(swarmWave({ slot: "gnats", count: 2 })).toEqual({ houseflies: { count: 2, top: 280 } });
+    expect(swarmWave({ slot: "cloud", count: 3 })).toEqual({ whiteflies: { count: 3, top: 300 } });
+    expect(swarmWave({ slot: "gnats", count: 2 })).toEqual({ fungusgnats: { count: 2, top: 280 } });
     expect(swarmMembers(FEEDING)).toBeGreaterThan(2 * FEEDING.goal);
   });
 });
