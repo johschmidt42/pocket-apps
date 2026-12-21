@@ -1,7 +1,7 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Slider } from "@pocket-apps/ui/slider";
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { CHOICE_ITEM, MENU_LABEL } from "./choice-style.ts";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
@@ -22,14 +22,17 @@ const SLIDER_LOOK = cn(
  */
 export function VolumeRow({
   label,
+  sliderLabel,
   keyName,
   icon,
   on,
   volume,
   onChange,
 }: {
-  /** The name of the row, for example "Music". */
+  /** The name of the row and of its switch, for example "Music". */
   label: string;
+  /** The name of the slider, for example "Music volume". */
+  sliderLabel: string;
   /** The key that turns it on or off, for example "M". */
   keyName: string;
   /** The picture of the switch: a note or a speaker, with a line through it when it is off. */
@@ -41,11 +44,10 @@ export function VolumeRow({
 }) {
   const texts = useTexts();
   const play = useUiSound();
-  const labelId = useId();
   const percent = Math.round(volume * 100);
   return (
     <div className="flex flex-col gap-[0.5cqw]">
-      <p id={labelId} className={cn(MENU_LABEL, "flex items-center gap-[0.8cqw] text-[1.2cqw]")}>
+      <p className={cn(MENU_LABEL, "flex items-center gap-[0.8cqw] text-[1.2cqw]")}>
         {label}
         <kbd className="rounded-[0.3cqw] border-[0.1cqw] border-[#e6d2ad]/60 px-[0.4cqw] py-[0.15cqw] font-sans text-[0.95cqw] tracking-normal">
           {texts.volumeKey(keyName)}
@@ -55,7 +57,6 @@ export function VolumeRow({
         <Button
           variant="secondary"
           aria-label={label}
-          aria-describedby={labelId}
           aria-pressed={on}
           onClick={() => {
             onChange({ on: !on, volume });
@@ -69,7 +70,7 @@ export function VolumeRow({
           {icon}
         </Button>
         <Slider
-          label={label}
+          label={sliderLabel}
           value={percent}
           valueText={
             on

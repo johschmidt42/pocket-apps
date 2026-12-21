@@ -113,8 +113,7 @@ export const TALISMAN_CHAPTERS: Record<Talisman, number> = {
  * - `horn`: with `spots` or fewer, a stone does `damage` times its damage (the user, 2026-12-21: first 1.4).
  * - `maple`: the seed flies a circle of `orbit` field units around Seven in `seconds`. It catches a shot or hits an enemy
  *   that comes nearer than `radius` to it. Then it spins away, and comes back after `restSeconds` (the user,
- *   2026-12-21: first 1.6 seconds). Its hit does `damage`
- *   times the damage of a stone of Seven.
+ *   2026-12-21: first 1.6 seconds). Its hit does `damage` times the damage of a stone of Seven.
  * - `nettle`: the burst destroys all enemy shots in `clear` field units, and does `damage` times the damage of a stone of
  *   Seven to each enemy in `radius`.
  * - `pearl`: the enemy shots nearer than `radius` field units to Seven move at `slow` times their speed. (First, each 8th

@@ -23,7 +23,7 @@ export function PickBoard<Item extends string>({
   chosen,
   multiple = false,
   columns,
-  hint,
+  hint = "",
   onPick,
 }: {
   label: string;
@@ -36,8 +36,8 @@ export function PickBoard<Item extends string>({
   chosen: readonly Item[];
   multiple?: boolean;
   columns: keyof typeof COLUMNS;
-  /** The text of the board when no item is under the mouse and none is on. */
-  hint: string;
+  /** Optional. The text of the board when no item is under the mouse and none is on. */
+  hint?: string;
   /** A click on an item: the one to put on, or (with `multiple`) to take off. */
   onPick: (item: Item) => void;
 }) {
@@ -46,7 +46,7 @@ export function PickBoard<Item extends string>({
   const [pointed, setPointed] = useState<Item | null>(null);
   const [focused, setFocused] = useState<Item | null>(null);
   const shown = pointed ?? focused ?? chosen.at(-1) ?? null;
-  const items_ = items.map((item) => (
+  const buttons = items.map((item) => (
     <ToggleGroupItem
       key={item}
       value={item}
@@ -96,7 +96,7 @@ export function PickBoard<Item extends string>({
             onPick(clicked);
           }}
         >
-          {items_}
+          {buttons}
         </ToggleGroup>
       ) : (
         <ToggleGroup
@@ -111,7 +111,7 @@ export function PickBoard<Item extends string>({
             onPick(clicked);
           }}
         >
-          {items_}
+          {buttons}
         </ToggleGroup>
       )}
       {/* What each item does, for a screen reader: the description of its item. */}

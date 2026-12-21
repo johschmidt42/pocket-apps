@@ -106,7 +106,9 @@ export function ChoiceScreen({
                       <span className="rounded-[0.4cqw] bg-[#fdf6e3]/20 px-[0.5cqw]">
                         {texts.catalogStep(at + 2)}
                       </span>
-                      <span>{value}</span>
+                      <span>
+                        <PercentText text={value} />
+                      </span>
                     </span>
                   ))}
               </span>

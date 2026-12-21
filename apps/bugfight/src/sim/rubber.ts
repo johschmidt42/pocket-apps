@@ -51,17 +51,36 @@ export function canBounce(state: GameState, seed: Seed): boolean {
   return seed.back !== true && seed.kind !== "splinter" && seed.hit.length === 0;
 }
 
+/**
+ * The direction, turned so that it goes away from the edges that the stone hit: a turn to the side must not send a
+ * stone that came in flat back into a side, or up into the top.
+ */
+function awayFromEdges(direction: number, side: number, top: boolean): number {
+  let away = direction;
+  // Each angle is from straight up: its sine is the part to the right, its cosine the part up.
+  if (side * Math.sin(away) > 0) away = -away;
+  if (top && Math.cos(away) > 0) away = Math.PI - away;
+  return away;
+}
+
 /** The stone bounces off the edge of the field. */
 export function bounceBack(state: GameState, seed: Seed, events: SimEvent[]): void {
-  const speedX = Math.abs(seed.x) > SIDE ? -seed.speedX : seed.speedX;
-  const speedY = seed.y > TOP ? -seed.speedY : seed.speedY;
+  /** The side that the stone hit: 1 for the right one, -1 for the left one, 0 for none. */
+  const side = Math.abs(seed.x) > SIDE ? Math.sign(seed.x) : 0;
+  const top = seed.y > TOP;
+  const speedX = side !== 0 ? -seed.speedX : seed.speedX;
+  const speedY = top ? -seed.speedY : seed.speedY;
   seed.x = Math.min(Math.max(seed.x, -SIDE), SIDE);
   seed.y = Math.min(seed.y, TOP);
   // The picture shows no jump from the place behind the edge.
   seed.prevX = seed.x;
   seed.prevY = seed.y;
   const way = bounceWayOf(random(state));
-  const direction = aimed(state, seed, Math.atan2(speedX, speedY) + way * TALISMAN.rubber.side);
+  const direction = awayFromEdges(
+    aimed(state, seed, Math.atan2(speedX, speedY) + way * TALISMAN.rubber.side),
+    side,
+    top,
+  );
   const speed = Math.hypot(speedX, speedY);
   seed.speedX = Math.sin(direction) * speed;
   seed.speedY = Math.cos(direction) * speed;

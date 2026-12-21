@@ -65,7 +65,11 @@ function StepCard({
           {price === 0 ? texts.catalogFree : texts.pollenPrice(price)}
         </span>
       </div>
-      {value !== undefined && <p className="text-[1.05cqw]">{value}</p>}
+      {value !== undefined && (
+        <p className="text-[1.05cqw]">
+          <PercentText text={value} />
+        </p>
+      )}
     </div>
   );
 }

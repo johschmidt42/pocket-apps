@@ -1,6 +1,7 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Check, Lock } from "lucide-react";
 import type { Steps } from "../content/workshop.ts";
+import { PercentText } from "./percent-text.tsx";
 import { useTexts } from "./texts.ts";
 
 /** How a step shows: Seven has it, it is the next one for sale, or it comes later. */
@@ -54,7 +55,10 @@ export function StepLadder({ values, steps }: { values: readonly string[]; steps
                 mark === "later" && "text-[#2a1405]/70",
               )}
             >
-              {value}
+              <PercentText
+                text={value}
+                tone={mark === "next" || mark === "later" ? "line" : "light"}
+              />
             </span>
           </span>
         );

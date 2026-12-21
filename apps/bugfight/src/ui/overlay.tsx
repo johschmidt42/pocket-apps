@@ -56,12 +56,13 @@ import type { CampaignFlow, SoundVolume } from "../schema.ts";
 /** The screens of a game: they show the displays and the score. */
 const IN_GAME: readonly Screen[] = ["playing", "paused", "won", "lost"];
 
-/** All that lies on top of the picture: the displays, the screen of the game flow and the debug panel. */
 /** The keys that turn the music or the sounds off and on: the field of the volume that each one switches. */
 const SWITCH_KEYS: Partial<Record<string, "musicOn" | "effectsOn">> = {
   m: "musicOn",
   n: "effectsOn",
 };
+
+/** All that lies on top of the picture: the displays, the screen of the game flow and the debug panel. */
 
 export function Overlay({
   game,

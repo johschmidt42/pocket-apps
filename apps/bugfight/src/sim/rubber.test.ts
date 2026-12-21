@@ -99,6 +99,25 @@ describe("the rubber ring", () => {
     expect([0, 0.34, 0.67, 0.999].map(bounceWayOf)).toEqual([-1, 0, 1, 1]);
   });
 
+  it("never turns a stone back into the edge that it hit", () => {
+    const state = game();
+    state.enemies = [];
+    // Nearly straight up at the right side: a turn to the right of the mirror would point into the side again.
+    const steep = { x: SIDE - 2, y: 0, speedX: Math.sin(0.3) * 1200, speedY: Math.cos(0.3) * 1200 };
+    for (const way of [-1, 0, 1] as const) {
+      state.seed = seedFor(way);
+      const back = moved(steep, state).seed!;
+      expect(back.speedX).toBeLessThan(0);
+      expect(Math.hypot(back.speedX, back.speedY)).toBeCloseTo(1200);
+    }
+    // Flat at the top: a turn must not point up into the top again.
+    const flat = { x: 0, y: TOP - 2, speedX: Math.sin(1.3) * 1200, speedY: Math.cos(1.3) * 1200 };
+    for (const way of [-1, 0, 1] as const) {
+      state.seed = seedFor(way);
+      expect(moved(flat, state).seed!.speedY).toBeLessThan(0);
+    }
+  });
+
   it.each([
     ["without the ring", {}, game([])],
     ["after a hit", { hit: [7] }, game()],

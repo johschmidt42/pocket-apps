@@ -180,6 +180,7 @@ export function SettingsScreen({
         <TabsContent value="sound" className={TAB_CONTENT}>
           <VolumeRow
             label={texts.volumeMusic}
+            sliderLabel={texts.musicVolume}
             keyName="M"
             icon={<SoundIcon kind="music" on={volume.musicOn} />}
             on={volume.musicOn}
@@ -190,6 +191,7 @@ export function SettingsScreen({
           />
           <VolumeRow
             label={texts.volumeEffects}
+            sliderLabel={texts.effectsVolume}
             keyName="N"
             icon={<SoundIcon kind="effects" on={volume.effectsOn} />}
             on={volume.effectsOn}

@@ -110,14 +110,14 @@ test.describe("bugfight", () => {
     await page.getByRole("button", { name: "Settings" }).click();
     await page.getByRole("tab", { name: "Sound" }).click();
     // Each press of an arrow key is a step of 5 %.
-    const music = page.getByRole("slider", { name: "Music" });
+    const music = page.getByRole("slider", { name: "Music volume" });
     for (let step = 0; step < 10; step++) await music.press("ArrowLeft");
     await expect.poll(async () => (await savedData(page))?.sound.music).toBe(0.5);
 
     await page.reload();
     await page.getByRole("button", { name: "Settings" }).click();
     await page.getByRole("tab", { name: "Sound" }).click();
-    await expect(page.getByRole("slider", { name: "Music" })).toHaveAttribute(
+    await expect(page.getByRole("slider", { name: "Music volume" })).toHaveAttribute(
       "aria-valuetext",
       "50 %",
     );

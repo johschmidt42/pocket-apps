@@ -17,11 +17,15 @@ function ChangeLines({ now, next }: StepChange) {
       <span className="rounded-[0.4cqw] bg-[#e6d6b4] px-[0.5cqw] text-center text-[1cqw]">
         {texts.stepNow}
       </span>
-      <span>{now}</span>
+      <span>
+        <PercentText text={now} tone="light" />
+      </span>
       <span className="rounded-[0.4cqw] bg-[#2f7d23] px-[0.5cqw] text-center text-[1cqw] text-white">
         {texts.stepNext}
       </span>
-      <span className="text-[#23661a]">{next}</span>
+      <span className="text-[#23661a]">
+        <PercentText text={next} tone="line" />
+      </span>
     </span>
   );
 }

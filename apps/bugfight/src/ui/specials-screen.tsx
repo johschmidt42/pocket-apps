@@ -25,7 +25,6 @@ export function SpecialsScreen({
         texts={texts.itemTexts}
         chosen={[special]}
         columns={3}
-        hint=""
         onPick={onSpecial}
       />
     </MenuScreen>

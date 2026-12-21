@@ -330,6 +330,9 @@ const ENGLISH = {
   settingsSound: "Sound",
   volumeMusic: "Music",
   volumeEffects: "Sounds",
+  /** The names of the sliders, for a screen reader: the switch of the row has the name of the row. */
+  musicVolume: "Music volume",
+  effectsVolume: "Sound volume",
   volumeKey: (key: string) => `Key ${key}`,
   volumeValue: (percent: number) => `${String(percent)} %`,
   musicSwitch: "Music",
@@ -3508,6 +3511,8 @@ const GERMAN: Texts = {
   settingsSound: "Ton",
   volumeMusic: "Musik",
   volumeEffects: "Klänge",
+  musicVolume: "Lautstärke der Musik",
+  effectsVolume: "Lautstärke der Klänge",
   volumeKey: (key: string) => `Taste ${key}`,
   volumeValue: (percent: number) => `${String(percent)} %`,
   musicSwitch: "Musik",

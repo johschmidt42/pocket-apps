@@ -23,6 +23,10 @@ import {
 import type { CampaignProgress } from "../schema.ts";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 
+/** Finds a text whose percentages are in their own spans (`PercentText`): the element that holds the whole text. */
+const whole = (text: string) => (_: string, element: Element | null) =>
+  element?.textContent === text;
+
 const STOCK: Stock = {
   upgrades: { strength: 2, magazine: 1, charges: 0 },
   waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0 },
@@ -130,10 +134,10 @@ it("tells the picture which thing is under the pointer or has the focus, and the
   const user = userEvent.setup();
   const strength = screen.getByRole("button", { name: /^More strength:/ });
   const text = "+25 % damage";
-  expect(screen.queryByText(text)).not.toBeInTheDocument();
+  expect(screen.queryByText(whole(text))).not.toBeInTheDocument();
   await user.hover(strength);
   expect(calls.onHover).toHaveBeenLastCalledWith("strength");
-  expect(screen.getByText(text)).toBeInTheDocument();
+  expect(screen.getByText(whole(text))).toBeInTheDocument();
   await user.unhover(strength);
   expect(calls.onHover).toHaveBeenLastCalledWith(null);
   await user.tab();
@@ -313,7 +317,7 @@ it("shows all steps of a way in the bubble, also the ones of a later chapter", a
     .setup()
     .hover(screen.getByRole("button", { name: "Splitting stones (In use): Comes later" }));
   for (const step of ["2 splinters, 50 % damage each", "3 splinters", "4 splinters"])
-    expect(screen.getByText(step)).toBeVisible();
+    expect(screen.getByText(whole(step))).toBeVisible();
   expect(screen.getByText("Step 3")).toBeVisible();
 });
 
@@ -365,7 +369,7 @@ it("sells the power of each special weapon as its next steps, and changes to one
   );
   expect(calls.onBuy).toHaveBeenLastCalledWith("rocket");
   // All steps stand in the bubble.
-  expect(screen.getByText("+75 % damage, circle +36 %")).toBeVisible();
+  expect(screen.getByText(whole("+75 % damage, circle +36 %"))).toBeVisible();
   // The silk bomb is not his own yet: the bubble says what it does.
   await user.hover(screen.getByRole("button", { name: /^Silk Bomb: Step 0 of 4\./ }));
   expect(screen.queryByText("plain strength")).not.toBeInTheDocument();
@@ -415,7 +419,7 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
       name: /^Chili coating: Step 0 of 3\. .* it replaces Resin coating\./,
     }),
   );
-  expect(screen.getByText("fire: +190 %, jumps to 2 enemies")).toBeVisible();
+  expect(screen.getByText(whole("fire: +190 %, jumps to 2 enemies"))).toBeVisible();
   await user.click(
     screen.getByRole("button", {
       name: /^Piercing stones \(In use\): Step 1 of 3\. .* 200 pollen$/,

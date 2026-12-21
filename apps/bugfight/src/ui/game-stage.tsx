@@ -200,6 +200,9 @@ export function GameStage({
       className={cn(
         // The area is a size container: the field measures itself against its width and height.
         "[container-type:size] grid min-h-0 flex-1 place-items-center bg-[#070b08]",
+        // While the player uses the gamepad, the pointer of the mouse hides, also over the bars beside the field
+        // (`gamepad-menu.ts` marks the field).
+        "has-data-pad:cursor-none has-data-pad:**:cursor-none",
         // The whole page is in full screen, and the game covers it.
         fullscreen.active && "fixed inset-0 z-40",
       )}
@@ -207,7 +210,7 @@ export function GameStage({
       {/* The field is a size container too: the texts on it use its width as their unit. */}
       <div
         ref={field}
-        className="[container-type:size] relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden text-[#f4f7ee] select-none data-pad:cursor-none data-pad:**:cursor-none"
+        className="[container-type:size] relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden text-[#f4f7ee] select-none"
       >
         <div
           ref={container}

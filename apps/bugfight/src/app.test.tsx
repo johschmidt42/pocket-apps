@@ -346,12 +346,15 @@ describe("bugfight", () => {
     const on = { music: 1, effects: 1, musicOn: true, effectsOn: true };
     expect(setVolume).toHaveBeenLastCalledWith(on);
     // The slider of the music: the arrow keys move it in steps of 5 %.
-    const music = screen.getByRole("slider", { name: "Music" });
+    const music = screen.getByRole("slider", { name: "Music volume" });
     expect(music).toHaveAttribute("aria-valuetext", "100 %");
     music.focus();
     await user.keyboard("{ArrowLeft}{ArrowLeft}");
     expect(setVolume).toHaveBeenLastCalledWith({ ...on, music: 0.9 });
-    expect(screen.getByRole("slider", { name: "Music" })).toHaveAttribute("aria-valuetext", "90 %");
+    expect(screen.getByRole("slider", { name: "Music volume" })).toHaveAttribute(
+      "aria-valuetext",
+      "90 %",
+    );
     // M turns the music off, and N the sounds. The switch of the row and the switch at the top right show it.
     await user.keyboard("m");
     expect(setVolume).toHaveBeenLastCalledWith({ ...on, music: 0.9, musicOn: false });
@@ -365,7 +368,7 @@ describe("bugfight", () => {
       musicOn: false,
       effectsOn: false,
     });
-    expect(screen.getByRole("slider", { name: "Sounds" })).toHaveAttribute(
+    expect(screen.getByRole("slider", { name: "Sound volume" })).toHaveAttribute(
       "aria-valuetext",
       "100 %, Off",
     );
@@ -373,7 +376,7 @@ describe("bugfight", () => {
     const [rowSwitch] = screen.getAllByRole("button", { name: "Sounds" });
     await user.click(rowSwitch!);
     expect(setVolume).toHaveBeenLastCalledWith({ ...on, music: 0.9, musicOn: false });
-    screen.getByRole("slider", { name: "Music" }).focus();
+    screen.getByRole("slider", { name: "Music volume" }).focus();
     await user.keyboard("{ArrowRight}");
     const after = { ...on, music: 0.95 };
     expect(setVolume).toHaveBeenLastCalledWith(after);

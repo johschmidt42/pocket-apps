@@ -55,7 +55,7 @@ export function Slider({
         data-slot="slider-thumb"
         aria-label={label}
         aria-valuetext={valueText}
-        className="block size-4 shrink-0 cursor-grab rounded-4xl border border-primary bg-white shadow-sm ring-ring/50 transition-colors select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden active:cursor-grabbing"
+        className="block size-4 shrink-0 cursor-grab rounded-4xl border border-primary bg-background shadow-sm ring-ring/50 transition-colors select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden active:cursor-grabbing pointer-coarse:size-8"
       />
     </SliderPrimitive.Root>
   );
