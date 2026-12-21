@@ -60,6 +60,8 @@ export const BOSS_MUSIC = {
   dragonfly: "musicBossDragonfly",
   giantmosquito: "musicBossMosquito",
   ironwoodlouse: "musicBossWoodlouse",
+  // For now the old piece of the giant centipede (CAMPAIGN.md, chapter 6).
+  walkingleaf: "musicBossCentipede",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /**

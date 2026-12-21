@@ -87,6 +87,7 @@ import { createFallsView } from "./falls-view.ts";
 import { createShellsView } from "./shells-view.ts";
 import { createLeapMarkView } from "./leap-mark-view.ts";
 import { createBossMarksView } from "./boss-marks-view.ts";
+import { createWalkingLeafMarksView } from "./walkingleaf-marks-view.ts";
 import { createSapStumpView } from "./sap-stump-view.ts";
 import { createLeafPileView } from "./leaf-pile-view.ts";
 import { createBurrowView } from "./burrow-view.ts";
@@ -299,6 +300,7 @@ const SCENE_ORDER = [
   "roachKingThings",
   "roachKingFeelers",
   "dragonflyMarks",
+  "walkingLeafMarks",
   "millipedes",
   "enemies",
   "fruitflies",
@@ -428,6 +430,7 @@ const UPDATE_ORDER = allLayers([
   "roachKingThings",
   "roachKingFeelers",
   "dragonflyMarks",
+  "walkingLeafMarks",
   "millipedes",
   "enemies",
   "remains",
@@ -561,6 +564,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const roachKingThings = createRoachKingThingsView();
   const roachKingFeelers = createRoachKingFeelersView();
   const dragonflyMarks = createDragonflyMarksView();
+  const walkingLeafMarks = createWalkingLeafMarksView();
   const combFloor = createCombFloorView();
   const burrow = createBurrowView();
   const seedPile = createSeedPileView();
@@ -1359,6 +1363,15 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: null,
       dispose: bossMarks.dispose,
+    },
+    // The marks of the Walking Leaf: the shadow and the ring of her glide, and the shadows of her eggs in their flight.
+    walkingLeafMarks: {
+      object: walkingLeafMarks.object,
+      update: (state) => {
+        walkingLeafMarks.update(state);
+      },
+      reset: null,
+      dispose: walkingLeafMarks.dispose,
     },
     // The marks of the attacks of the stag beetle, the waves of his stamps, and the flow of sap of his entrance.
     stagMarks: {

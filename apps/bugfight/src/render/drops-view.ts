@@ -51,6 +51,15 @@ const LEAF_RIM = "#2c4a1c";
 const LEAF_VEIN = "#c4e89a";
 
 /**
+ * The colors of a sharp dry leaf of the Walking Leaf: tan and brown, with a dark rim and a pale midrib. It is dry and not
+ * green: the player does not take it for a fallen leaf. It glows pink: it hurts.
+ */
+const DRY_LEAF = "#b8935a";
+const DRY_LEAF_RIM = "#4a3018";
+const DRY_LEAF_SHADE = "#8a6236";
+const DRY_LEAF_VEIN = "#e8d4a4";
+
+/**
  * The colors of a drop of sap of the stag beetle: dark, thick resin, red-brown as old amber. It is not golden: golden is
  * only the pollen. It glows in the pink of the shots of the enemies: it hurts.
  */
@@ -109,6 +118,7 @@ type DropPicture = {
   honey: Group;
   grain: Group;
   leaf: Group;
+  dryleaf: Group;
   sap: Group;
   spine: Group;
   shard: Group;
@@ -161,6 +171,10 @@ export function createDropsView(): DropsView {
   const leafBody = new MeshBasicMaterial({ color: LEAF });
   const leafRim = new MeshBasicMaterial({ color: LEAF_RIM });
   const leafVein = new MeshBasicMaterial({ color: LEAF_VEIN });
+  const dryLeafBody = new MeshBasicMaterial({ color: DRY_LEAF });
+  const dryLeafRim = new MeshBasicMaterial({ color: DRY_LEAF_RIM });
+  const dryLeafShade = new MeshBasicMaterial({ color: DRY_LEAF_SHADE });
+  const dryLeafVein = new MeshBasicMaterial({ color: DRY_LEAF_VEIN });
   const sapBody = new MeshBasicMaterial({ color: SAP_BODY });
   const sapRim = new MeshBasicMaterial({ color: SAP_RIM });
   const sapDeep = new MeshBasicMaterial({ color: SAP_DEEP });
@@ -290,6 +304,30 @@ export function createDropsView(): DropsView {
     vein.position.z = 1;
     leaf.add(halo, outline, body, vein);
     leaf.rotation.z = 0.5;
+    return leaf;
+  };
+
+  /**
+   * A sharp dry leaf of the Walking Leaf: a narrow pointed tan oval with a dark rim, a brown shade on one half and a pale
+   * midrib, in the pink glow of the enemy shots.
+   */
+  const createDryLeaf = (): Group => {
+    const leaf = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.setScalar(2.4);
+    halo.position.z = -2;
+    const outline = new Mesh(ball, dryLeafRim);
+    outline.scale.set(0.66, 1.42, 1);
+    outline.position.z = -1;
+    const body = new Mesh(ball, dryLeafBody);
+    body.scale.set(0.54, 1.3, 0.5);
+    const shade = new Mesh(ball, dryLeafShade);
+    shade.scale.set(0.26, 1.1, 0.5);
+    shade.position.set(0.24, -0.04, 0.4);
+    const vein = new Mesh(ball, dryLeafVein);
+    vein.scale.set(0.07, 1.12, 0.1);
+    vein.position.z = 1;
+    leaf.add(halo, outline, body, shade, vein);
     return leaf;
   };
 
@@ -567,6 +605,7 @@ export function createDropsView(): DropsView {
     const honey = createHoney();
     const grain = createGrain();
     const leaf = createLeaf();
+    const dryleaf = createDryLeaf();
     const sap = createSap();
     const spine = createSpine();
     const shard = createShard();
@@ -585,6 +624,7 @@ export function createDropsView(): DropsView {
       honey,
       grain,
       leaf,
+      dryleaf,
       sap,
       spine,
       shard,
@@ -621,6 +661,10 @@ export function createDropsView(): DropsView {
         picture.honey.visible = drop.look === "honey";
         picture.grain.visible = drop.look === "grain";
         picture.leaf.visible = drop.look === "leaf";
+        picture.dryleaf.visible = drop.look === "dryleaf";
+        // A dry leaf spins in its flight: its turn comes from its way, so it needs no time.
+        if (drop.look === "dryleaf")
+          picture.dryleaf.rotation.z = 0.012 * (at.x * Math.sign(drop.speedX) + at.y);
         picture.sap.visible = drop.look === "sap";
         picture.spine.visible = drop.look === "spine";
         picture.shard.visible = drop.look === "shard";
@@ -659,6 +703,10 @@ export function createDropsView(): DropsView {
         leafBody,
         leafRim,
         leafVein,
+        dryLeafBody,
+        dryLeafRim,
+        dryLeafShade,
+        dryLeafVein,
         sapBody,
         sapRim,
         sapDeep,

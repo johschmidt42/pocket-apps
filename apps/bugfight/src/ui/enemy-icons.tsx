@@ -2813,6 +2813,56 @@ const roachKing = (
   </>
 );
 
+/** The Walking Leaf from above: a green leaf with brown veins and a dry tip, legs with leaf lobes, a small angry head. */
+const walkingLeaf = (
+  <>
+    {both(
+      <>
+        {limb("M17.4 13 L11 9.6 L9.4 4", "#68873a", 1.6)}
+        {limb("M16.4 18 L7.6 17 L4.4 21.6", "#68873a", 1.6)}
+        <path
+          d="M11.6 16.4 Q8 14.6 6 17.6 Q9.6 18.8 11.6 16.4 Z"
+          fill="#8aad4e"
+          stroke={OUTLINE}
+          strokeWidth="0.8"
+        />
+        {limb("M16.6 22 L9 26.4 L7.6 31.6", "#68873a", 1.6)}
+        <path
+          d="M12.4 24.4 Q8.4 24 7.6 27.8 Q11.2 27.4 12.4 24.4 Z"
+          fill="#8aad4e"
+          stroke={OUTLINE}
+          strokeWidth="0.8"
+        />
+      </>,
+    )}
+    <path
+      d="M20 14 C29.6 17.4 30.4 28 20 38.6 C9.6 28 10.4 17.4 20 14 Z"
+      fill="#86a94a"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    <path d="M20 15.6 L20 36.4" fill="none" stroke="#6f5230" strokeWidth="1" />
+    {both(
+      <>
+        <path d="M20 21 L14.4 18.6" fill="none" stroke="#6f5230" strokeWidth="0.8" />
+        <path d="M20 26 L13.4 23.6" fill="none" stroke="#6f5230" strokeWidth="0.8" />
+        <path d="M20 31 L15.4 29.2" fill="none" stroke="#6f5230" strokeWidth="0.8" />
+      </>,
+    )}
+    <ellipse cx="24.4" cy="25" rx="2" ry="1.4" fill="#b8935a" />
+    <path d="M18.6 36.4 Q20 39.4 21.4 36.4 Z" fill="#7a5a34" />
+    <ellipse cx="20" cy="12.6" rx="5" ry="3.4" fill="#7ea34a" stroke={OUTLINE} strokeWidth="1.3" />
+    <ellipse cx="20" cy="7.6" rx="6" ry="4.8" fill="#7f9c44" stroke={OUTLINE} strokeWidth="1.5" />
+    {both(
+      <>
+        {limb("M18.4 3.6 L16.6 0.8", "#8c4a2c", 1.2)}
+        {eye(16.8, 7.6, 2.1)}
+        {brow("M14 4.8 L18.6 6.6")}
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
@@ -2831,4 +2881,5 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   waspqueen: waspQueen,
   dragonfly,
   giantmosquito: giantMosquito,
+  walkingleaf: walkingLeaf,
 };

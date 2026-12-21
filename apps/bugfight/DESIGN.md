@@ -3272,6 +3272,58 @@ A player who does nothing dies after about 34 s.
 
 **Sounds:** he has his own sounds (`roach…`) and his own music (`musicBossRoach`).
 
+### The Walking Leaf, the first mini boss of chapter 6 (Claude's choice, 2026-12-21)
+
+"The Walking Leaf" ("Das Wandelnde Blatt", kind and boss choice `walkingleaf`), in the greenhouse form `orchids`. **The idea: a game of hide and seek.** She looks like a leaf, and the orchids drop leaves. She hides among them, and the player must find her.
+
+**The biology.** A leaf insect (_Phyllium_) is flat and green. Its abdomen is a leaf with veins and brown, dry spots. Its legs have flat lobes like small leaves. It walks with a rocking sway, as a leaf in the wind. Its eggs look like plant seeds. Its young are red-brown and run fast, as ants. All of this is in the fight.
+
+**Her look.** Seen from above: her abdomen is a leaf blade (`leafBlade()` in `models/walkingleaf.ts`) with bites, a midrib, brown veins and dry spots. Her legs have green lobes. Her head is small, with the eyes of the bosses (heavy lids, V brows) and short red-brown feelers. Her angry face shows from her entrance on.
+
+**The fallen leaves** (`fallenleaf`) have the same blade, with other bites and other dry spots. At the base they have a thick green part, a short stalk and two narrow scales. These look as her thorax, her tucked head and her folded front legs. A leaf never hurts Seven. The stones tear holes into it, and three stones destroy it. The leaves are green, not golden: they do not look like pollen.
+
+**The entrance.** She lies as a leaf among four leaves, and all come with the ground. Her feelers twitch. She sees Seven, stands up and cries out. Her cry blows the leaves out of the field. Nothing hurts her before her cry ends.
+
+**Her attacks.**
+
+| Attack | What happens                                                                                                                                                                                                                                                                                 | The answer of the player                                                                            |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Hide   | A gust blows 5 to 9 leaves in from the top edge. She runs to her own place among them and folds up as a leaf. All drift down slowly and sway in the wind. In phases 2 and 3, a gust shuffles all of them one or two times, on curves.                                                        | Find her and hit her. She jumps up (startled for 1.6 s, 1.6 times the damage).                      |
+| Gust   | She lifts her lobes and throws 2 or 3 fans of 7 to 11 sharp dry leaves at Seven. Each next fan is turned by half a gap.                                                                                                                                                                      | Go through the gaps.                                                                                |
+| Eggs   | She curls her abdomen and flicks 4 to 6 eggs around Seven. A shadow shows where each one lands. An egg lies there for 2.6 s and cracks more and more. Then a nymph runs at Seven for 5 s.                                                                                                    | Shoot the eggs on the floor (22 hit points), or the nymphs (40).                                    |
+| Glide  | The warm air lifts her (she gets larger). She glides down at Seven in swings that get smaller, as a falling leaf. Her soft shadow follows Seven, with a ring of pink dots. In the last 0.45 s the mark is fixed and the dots burn bright. Her landing hurts and throws a ring of dry leaves. | Get out of the ring when it burns. Then hit her while she lies flat (1.35 s, 1.5 times the damage). |
+
+If nobody finds her in her hide in time (7 to 7.5 s), the leaves fly away and she glides at Seven out of her hiding place.
+
+**Her tells in the hide.** A player who looks well can find her:
+
+- She sways 0.3 of a sway later than the leaves around her: she is out of step with the wind.
+- Her feelers twitch out from under her leaf each 1.5 seconds.
+- Each 2.3 seconds, her red eyes open a crack.
+- In a shuffle, the player can follow her with the eyes.
+
+A hit on her way to her place does not find her: the stones that fly at the start of her hide must not end it at once.
+
+**The phases.**
+
+| Phase          | Order of the attacks                 | Leaves | Shuffles | Fans × leaves | Eggs | Glides in a row |
+| -------------- | ------------------------------------ | ------ | -------- | ------------- | ---- | --------------- |
+| 1 (from 100 %) | gust, eggs, hide                     | 5      | 0        | 2 × 7         | 4    | 1               |
+| 2 (from 67 %)  | hide, glide, gust, eggs, glide, gust | 7      | 1        | 3 × 9         | 5    | 1               |
+| 3 (from 33 %)  | hide, glide, eggs, gust, glide, gust | 9      | 2        | 3 × 11        | 6    | 2               |
+
+A new phase starts with a cry of rage. The cry blows the leaves away, and the order of the attacks starts again: thus each new phase starts with a hide.
+
+**Numbers.** 12 000 hit points. In her normal moments she takes 85 % of the damage.
+
+**The bot** (`sim/bot-walkingleaf.ts`) gets out of the ring of her landing when it sees that the mark is fixed, keeps off her body, keeps away from the nymphs and looks for a way through many dry leaves. **The bot cheats in the hide:** it knows where she is. To act as a player who looks for the tells, it waits 2.2 seconds in each hide before it shoots at her (`botSkipsLeaf()` in `sim/walkingleaf.ts`).
+
+**Balance** (the bot, 2026-12-21, seeds 1 to 6, with the entrance; the start gear of chapter 6: fire power 6, the third steps of the pierce core, of the double barrel, of the chili and of the refill drum, the second step of the fan, the second step of the magazine, 7 spots): the bot won 6 of 6 games in 70 to 103 seconds (87 s on average) and kept 5 to 7 spots. A player who does nothing dies after 37 seconds.
+
+**Sounds and music.** For now, her sounds are takes of other sounds (see `content/sounds.ts`), and she uses the old piece of the giant centipede (`musicBossCentipede`). Her cry is the cry of the giant leafcutter, slower (`roarAt("cutterRoar", …, 0.92)`). The wishes for her own takes are in `sound-library/ch6-leaf.tsv`.
+
+**Files.** `content/walkingleaf.ts` (numbers), `sim/walkingleaf.ts` (her moves), `sim/walkingleaf-hide.ts` (the places of the hide, the sway of the wind), `sim/walkingleaf-brood.ts` (the fallen leaves, the eggs and the nymphs), `sim/state-boss-walkingleaf.ts` (types), `sim/bot-walkingleaf.ts`, `models/walkingleaf.ts`, `models/fallenleaf.ts`, `models/leafnymph.ts`, `render/walkingleaf-marks-view.ts` (the mark of her glide and the shadows of the eggs), `render/walkingleaf-effects.ts`, the look "dryleaf" in `render/drops-view.ts`. To play it: `?boss=walkingleaf&scene=greenhouse&form=orchids`, then "Free play" and "Fight". In the free play, she is in the tab of the bosses.
+
 ### The two hazards of the cellar (built on 2026-12-14)
 
 "The Mousetraps" ("Die Mausefallen", hazard `mousetraps`, form `pantry`) and "Candlelight" ("Kerzenlicht", hazard `candles`, form `vault`) are two hazard levels for chapter 5. The first one has 60 seconds, the second one about 80. Each one has at most 100 grains. The traps and the candles are things, no enemies: their state is in `sim/cellar-hazards-state.ts`.

@@ -406,6 +406,15 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "deathwatch-dead": "deathwatchFall",
   "deathwatch-twitch": "deathwatchTwitch",
   "deathwatch-wake": "deathwatchWake",
+  "leaf-gust": "leafGust",
+  "leaf-found": "leafFound",
+  "leaf-rustle": "leafRustle",
+  "leaf-throw": "leafThrow",
+  "leaf-egg": "leafEgg",
+  "leaf-egg-land": "leafEggLand",
+  "leaf-hatch": "leafHatch",
+  "leaf-lift": "leafLift",
+  "leaf-land": "leafLand",
   // The Master Builder: each of its moments has its own sound.
   "caddis-peek": "caddisPeek",
   "caddis-clack": "caddisClack",
@@ -648,6 +657,10 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   mosquito: "mosquito",
   mosquitodouble: "mosquito",
   hatchling: "mosquito",
+  // The Walking Leaf and her leaves are soft, as leaves. Her nymphs are small and soft too.
+  walkingleaf: "soft",
+  fallenleaf: "soft",
+  leafnymph: "soft",
   wriggler: "soft",
   eggraft: "sac",
   anopheles: "mosquito",
@@ -767,6 +780,9 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   ironpart: "ironBreak",
   // A leaf blade of the giant leafcutter tears.
   leafblade: "bladeTorn",
+  // A fallen leaf of the orchid house tears, or an egg or a nymph of the Walking Leaf dies.
+  fallenleaf: "fallenLeafTorn",
+  leafnymph: "leafNymphDeath",
 };
 
 /** The whoosh of each trick of Seven before he lands at a workshop. */
@@ -787,6 +803,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   flylord: "flylordDeath",
   dragonfly: "dragonflyDeath",
   ironwoodlouse: "ironDeath",
+  walkingleaf: "leafDeath",
 };
 
 /** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
@@ -807,6 +824,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
   giantmosquito: "giantMosquitoRoar",
   ironwoodlouse: "ironRoar",
   roachking: "roachKingRoar",
+  walkingleaf: "leafRoar",
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
@@ -827,6 +845,7 @@ const BOSS_RAGES: Record<BossChoice, SoundName> = {
   giantmosquito: "giantMosquitoRage",
   ironwoodlouse: "ironRage",
   roachking: "roachKingRage",
+  walkingleaf: "leafRage",
 };
 
 /** The sound of the death of an enemy of this kind: a boss has its build-up to the big blast (see `bossBlast`). */
@@ -980,6 +999,7 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   caddisDeath: ["bossHit", "enemyDied"],
   giantMosquitoDeath: ["bossHit", "enemyDied"],
   deathwatchDeath: ["bossHit", "enemyDied"],
+  leafDeath: ["bossHit", "enemyDied"],
   roachKingDeath: ["bossHit", "enemyDied"],
   ironDeath: ["bossHit", "enemyDied"],
   harvestmanDeath: ["bossHit", "enemyDied"],

@@ -75,6 +75,12 @@ import {
   type WrigglerGroup,
 } from "./giantmosquito.ts";
 import {
+  WALKING_LEAF,
+  type FallenLeafGroup,
+  type LeafNymphGroup,
+  type WalkingLeafGroup,
+} from "./walkingleaf.ts";
+import {
   BULLET_ANT,
   GIANT_CUTTER,
   type BulletAntGroup,
@@ -245,6 +251,10 @@ export type Wave = {
   eggRafts?: EggRaftGroup;
   wrigglers?: WrigglerGroup;
   hatchlings?: HatchlingGroup;
+  /** The Walking Leaf: the first mini boss of chapter 6 (see `content/walkingleaf.ts`), her leaves and her eggs. */
+  walkingLeaf?: WalkingLeafGroup;
+  fallenLeaves?: FallenLeafGroup;
+  leafNymphs?: LeafNymphGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -397,6 +407,9 @@ export const GROUP_OF = {
   eggraft: "eggRafts",
   wriggler: "wrigglers",
   hatchling: "hatchlings",
+  walkingleaf: "walkingLeaf",
+  fallenleaf: "fallenLeaves",
+  leafnymph: "leafNymphs",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -938,6 +951,7 @@ export const BOSS_CHOICES = [
   "deathwatch",
   "roachking",
   "ironwoodlouse",
+  "walkingleaf",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -973,6 +987,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   deathwatch: ["deathwatch"],
   ironwoodlouse: ["ironwoodlouse"],
   roachking: ["roachking"],
+  walkingleaf: ["walkingleaf"],
 };
 
 /** The wave of each boss fight. */
@@ -1036,6 +1051,12 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     cockroaches: { count: 0 },
     lamps: ROACH_LIGHT,
   },
+  // The leaves of her entrance lie around her. More leaves come when she hides, her eggs when she drops them.
+  walkingleaf: {
+    walkingLeaf: { top: 200 },
+    fallenLeaves: { count: WALKING_LEAF.entrance.leaves },
+    leafNymphs: { count: 0 },
+  },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -1058,4 +1079,5 @@ export const BOSS_INFO: {
   deathwatch: DEATHWATCH,
   ironwoodlouse: IRON_WOODLOUSE,
   roachking: ROACH_KING,
+  walkingleaf: WALKING_LEAF,
 };
