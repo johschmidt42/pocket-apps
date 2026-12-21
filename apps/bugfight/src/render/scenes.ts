@@ -1,6 +1,7 @@
 import {
   CELLAR_FORMS,
   FOREST_FORMS,
+  GREENHOUSE_FORMS,
   NEST_FORMS,
   PICNIC_FORMS,
   POND_FORMS,
@@ -17,6 +18,7 @@ import { NEST_ARTS } from "./nest-forms.ts";
 import { FOREST_ARTS } from "./forest-forms.ts";
 import { FOREST_ART } from "./forest-painter.ts";
 import { GARDEN_ART } from "./garden-painter.ts";
+import { GREENHOUSE_ARTS } from "./greenhouse-forms.ts";
 import { GREENHOUSE_ART } from "./greenhouse-painter.ts";
 import { NIGHT_ART } from "./night-painter.ts";
 import { PICNIC_ARTS } from "./picnic-forms.ts";
@@ -44,7 +46,10 @@ export const SCENE_ARTS: Record<SceneName, SceneArt> = {
   night: NIGHT_ART,
 };
 
-/** The picture of a scene in a form (the ant nest, the forest, the picnic, the pond and the cellar have forms), or of the scene itself with no form. */
+/**
+ * The picture of a scene in a form (the ant nest, the forest, the picnic, the pond, the cellar and the greenhouse have
+ * forms), or of the scene itself with no form.
+ */
 export function artOf(scene: SceneName, form: SceneForm | null): SceneArt {
   if (form === null) return SCENE_ARTS[scene];
   if (scene === "antnest" && isOneOf(NEST_FORMS, form)) return NEST_ARTS[form];
@@ -52,5 +57,6 @@ export function artOf(scene: SceneName, form: SceneForm | null): SceneArt {
   if (scene === "picnic" && isOneOf(PICNIC_FORMS, form)) return PICNIC_ARTS[form];
   if (scene === "pond" && isOneOf(POND_FORMS, form)) return POND_ARTS[form];
   if (scene === "cellar" && isOneOf(CELLAR_FORMS, form)) return CELLAR_ARTS[form];
+  if (scene === "greenhouse" && isOneOf(GREENHOUSE_FORMS, form)) return GREENHOUSE_ARTS[form];
   return SCENE_ARTS[scene];
 }

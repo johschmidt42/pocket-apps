@@ -109,18 +109,19 @@ const GREEN: Tone = { hue: 128, saturation: 32, lightness: 20 };
 /**
  * Paints one wet board of the path, from `top` to `bottom` (which can be larger than the tile: the board goes over the
  * seam). The board is lighter at its left edge, darker and wetter at its two ends, with the grain of the wood along
- * it, some knots, and the heads of the nails at its ends.
+ * it, some knots, and the heads of the nails at its ends. `tones` are the colors of the wood.
  */
-function paintPlank(
+export function paintPlank(
   sheet: Sheet,
   random: () => number,
   left: number,
   right: number,
   top: number,
   bottom: number,
+  tones: Tone[] = PLANK_TONES,
 ): void {
   const { context, tile } = sheet;
-  const tone = pick(random, PLANK_TONES, { hue: 48, saturation: 9, lightness: 19 });
+  const tone = pick(random, tones, { hue: 48, saturation: 9, lightness: 19 });
   const lift = between(random, -1.5, 1.5);
   const width = right - left;
   const length = bottom - top;
@@ -418,7 +419,7 @@ function paintFloor(random: () => number): Painting {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** Paints a board along y: a box of wood with its grain, a light top left edge and a dark joint around it. */
-function paintSlat(
+export function paintSlat(
   context: CanvasRenderingContext2D,
   random: () => number,
   box: Box,
@@ -452,7 +453,11 @@ function paintSlat(
  * Paints a clay pot from above at (0, 0): its thick rim, lighter at the top left, the inner wall in shade, and the wet
  * dark soil in it. Some pots have a white crust of salt on the rim. `rim` is the width of the rim.
  */
-function paintPot(context: CanvasRenderingContext2D, random: () => number, radius: number): void {
+export function paintPot(
+  context: CanvasRenderingContext2D,
+  random: () => number,
+  radius: number,
+): void {
   const clay = pick(random, TERRACOTTA_TONES, CLAY);
   const rim = Math.max(radius * 0.16, 4);
   const middle = { x: 0, y: 0 };
@@ -503,7 +508,7 @@ function paintPot(context: CanvasRenderingContext2D, random: () => number, radiu
 }
 
 /** Paints a leaf of the list `LEAF_GREENS` with a light side, a vein and a dark edge. */
-function paintGreenLeaf(
+export function paintGreenLeaf(
   context: CanvasRenderingContext2D,
   outline: Point[],
   tone: Tone,
@@ -521,7 +526,7 @@ function paintGreenLeaf(
  * Paints the leaf of a tomato plant: the stalk, and the small toothed leaves, each with a light middle vein. Without
  * `withStalk`, it paints only the small leaves: a plant paints all its stalks first, so that the leaves hide them.
  */
-function paintTomatoLeaf(
+export function paintTomatoLeaf(
   context: CanvasRenderingContext2D,
   shape: CompoundLeaf,
   tone: Tone,
@@ -552,7 +557,7 @@ function paintTomatoLeaf(
 }
 
 /** Paints a round fruit (a tomato): its color, a dark side at the bottom right, a soft gleam and the green calyx. */
-function paintFruit(
+export function paintFruit(
   context: CanvasRenderingContext2D,
   random: () => number,
   center: Point,
@@ -595,9 +600,17 @@ function paintFruit(
 /**
  * Paints a tomato plant in the bed, from above: 7 to 9 large leaves that grow out from the stake in its middle, and one
  * or two trusses of tomatoes. Most tomatoes are green, some orange red, few ripe red. `inward` is the direction to the
- * middle of the field: the plant grows more leaves to the light there.
+ * middle of the field: the plant grows more leaves to the light there. `green` is the share of the green tomatoes, and
+ * `trusses` the most trusses of a plant.
  */
-function paintTomatoPlant(sheet: Sheet, random: () => number, center: Point, inward: number): void {
+export function paintTomatoPlant(
+  sheet: Sheet,
+  random: () => number,
+  center: Point,
+  inward: number,
+  green = 0.72,
+  trusses = 2,
+): void {
   drawTurned(sheet, random, center, 0, 200, (context, own) => {
     const tone = pick(own, LEAF_GREENS, GREEN);
     const count = Math.floor(between(own, 7, 10));
@@ -630,16 +643,16 @@ function paintTomatoPlant(sheet: Sheet, random: () => number, center: Point, inw
     stroke(context, hsl(200, 10, 8, 0.8), 1.2, () => {
       traceOval(context, { x: 0, y: 0 }, 4.5, 4.5, 0, 0);
     });
-    const trusses = own() < 0.5 ? 1 : 2;
-    for (let truss = 0; truss < trusses; truss++) {
+    const held = own() < 0.5 ? 1 : trusses;
+    for (let truss = 0; truss < held; truss++) {
       const place = away({ x: 0, y: 0 }, inward + between(own, -1.6, 1.6), between(own, 35, 70));
       const fruits = Math.floor(between(own, 3, 6));
       for (let fruit = 0; fruit < fruits; fruit++) {
         const ripe = own();
         const fruitTone =
-          ripe < 0.72
+          ripe < green
             ? { hue: between(own, 92, 104), saturation: 32, lightness: 25 }
-            : ripe < 0.9
+            : ripe < green + ((1 - green) * 9) / 14
               ? pick(own, RIPE_TONES.slice(2), { hue: 14, saturation: 70, lightness: 36 })
               : pick(own, RIPE_TONES.slice(0, 2), { hue: 3, saturation: 70, lightness: 34 });
         paintFruit(
@@ -659,7 +672,7 @@ function paintTomatoPlant(sheet: Sheet, random: () => number, center: Point, inw
  * leaves at its two sides, and some pods that hang at the ends of the branches. The rim of the pot stays free at most
  * places. Most pods are green, some red.
  */
-function paintChiliPlant(
+export function paintChiliPlant(
   context: CanvasRenderingContext2D,
   random: () => number,
   radius: number,
@@ -747,7 +760,7 @@ function paintSeedlingPot(
 }
 
 /** Paints one seedling: two round seed leaves on opposite sides of its stem. */
-function paintSeedling(
+export function paintSeedling(
   context: CanvasRenderingContext2D,
   random: () => number,
   center: Point,
@@ -780,12 +793,17 @@ function paintSeedling(
   });
 }
 
-/** Paints a seed tray of dark plastic from above: a grid of cells with soil, and a seedling in most cells. */
-function paintTray(
+/**
+ * Paints a seed tray of dark plastic from above: a grid of `columns` x `rows` cells with soil, and a seedling in most
+ * cells.
+ */
+export function paintTray(
   context: CanvasRenderingContext2D,
   random: () => number,
   width: number,
   height: number,
+  columns = 4,
+  rows = 6,
 ): void {
   const tray = { left: -width / 2, top: -height / 2, width, height };
   context.fillStyle = hsl(190, 8, 12);
@@ -795,7 +813,7 @@ function paintTray(
     context.lineTo(tray.left + 1, tray.top + 1);
     context.lineTo(tray.left + width - 1, tray.top + 1);
   });
-  const cells = trayCells(tray, 4, 6, 4);
+  const cells = trayCells(tray, columns, rows, 4);
   for (const cell of cells) {
     context.fillStyle = hsl(24, 28, between(random, 8, 11));
     context.fillRect(cell.left, cell.top, cell.width, cell.height);
@@ -820,7 +838,7 @@ function paintTray(
 }
 
 /** Paints a stack of empty clay pots: each pot sits in the pot under it, thus the camera sees rings in rings. */
-function paintPotStack(
+export function paintPotStack(
   context: CanvasRenderingContext2D,
   random: () => number,
   radius: number,
@@ -853,7 +871,11 @@ function paintPotStack(
  * end. The zinc is a cool gray with soft gleams. `turn` is the turn of the can in the field: the light stays at the top
  * left of the field.
  */
-function paintCan(context: CanvasRenderingContext2D, random: () => number, turn: number): void {
+export function paintCan(
+  context: CanvasRenderingContext2D,
+  random: () => number,
+  turn: number,
+): void {
   const body = { x: 0, y: 0 };
   const sun = SUN_SIDE - turn;
   // The spout: a long narrow tube to the rose.
@@ -896,7 +918,11 @@ function paintCan(context: CanvasRenderingContext2D, random: () => number, turn:
  * Paints drops on glass: a dark edge at the bottom right, a lighter body, and in a larger drop a very small, soft light
  * of the sky at the top left. The lights are small and faint: they must not look like pollen or like a shot.
  */
-function paintDrops(context: CanvasRenderingContext2D, drops: Drop[], gleamFrom: number): void {
+export function paintDrops(
+  context: CanvasRenderingContext2D,
+  drops: Drop[],
+  gleamFrom: number,
+): void {
   fill(context, hsl(160, 30, 6, 0.35), () => {
     for (const drop of drops) {
       const under = { x: drop.center.x + drop.radius * 0.25, y: drop.center.y + drop.radius * 0.3 };
@@ -921,7 +947,7 @@ function paintDrops(context: CanvasRenderingContext2D, drops: Drop[], gleamFrom:
 }
 
 /** Paints one soft band of the light of the sky across a pane, from its top left to its bottom right. */
-function paintSkyBand(context: CanvasRenderingContext2D, pane: Box, alpha: number): void {
+export function paintSkyBand(context: CanvasRenderingContext2D, pane: Box, alpha: number): void {
   const { left, top, width, height } = pane;
   const band = context.createLinearGradient(left, top, left + width, top + height);
   band.addColorStop(0.25, hsl(170, 30, 90, 0));
