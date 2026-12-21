@@ -455,6 +455,8 @@ const RAGE_PACE = 1.06;
 const MUSIC_OF: Record<Screen, "musicMenu" | "map" | "fight" | "piece" | null> = {
   title: "musicMenu",
   setup: "musicMenu",
+  specials: "musicMenu",
+  talismans: "musicMenu",
   parts: "musicMenu",
   settings: "musicMenu",
   figures: "musicMenu",

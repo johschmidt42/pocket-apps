@@ -3,7 +3,7 @@ import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it } from "vitest";
 import { DEFAULT_ROUND, type Round } from "../content/rounds.ts";
-import { toggleFreeTalisman, type Talisman } from "../content/talismans.ts";
+import { NO_FREE_GEAR } from "../content/forks.ts";
 import type { Device } from "../game/controls.ts";
 import { SetupScreen } from "./setup-screen.tsx";
 import { TEXTS, TextsContext, type Texts } from "./texts.ts";
@@ -13,30 +13,27 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device 
   const ignore = () => undefined;
   const rounds: Round[] = [];
   const powers: number[] = [];
+  const opened: string[] = [];
   function Setup() {
     const [round, setRound] = useState(first);
     const [shown, setShown] = useState(0);
     const [power, setPower] = useState(1);
-    const [talismans, setTalismans] = useState<Talisman[]>([]);
     return (
       <SetupScreen
         scene="night"
-        weapon="lens"
         special="silk"
         firePower={power}
         onFirePower={(next) => {
           powers.push(next);
           setPower(next);
         }}
-        talismans={talismans}
-        onTalisman={(talisman) => {
-          setTalismans((worn) => toggleFreeTalisman(worn, talisman));
-        }}
+        talismans={["maple", "cherries"]}
+        gear={{ ...NO_FREE_GEAR, forks: { ...NO_FREE_GEAR.forks, core: "pierce", top: "fan" } }}
+        onSpecials={() => opened.push("specials")}
+        onTalismans={() => opened.push("talismans")}
         round={round}
         shownWave={shown}
         onScene={ignore}
-        onWeapon={ignore}
-        onSpecial={ignore}
         onRound={(next, wave) => {
           rounds.push(next);
           setRound(next);
@@ -44,7 +41,7 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device 
         }}
         onStart={ignore}
         onBack={ignore}
-        onParts={ignore}
+        onParts={() => opened.push("parts")}
         device={device}
       />
     );
@@ -54,7 +51,7 @@ function renderSetup(texts: Texts, first: Round = DEFAULT_ROUND, device: Device 
       <Setup />
     </TextsContext>,
   );
-  return { rounds, powers, user: userEvent.setup() };
+  return { rounds, powers, opened, user: userEvent.setup() };
 }
 
 /** The names of the items of each choice on the setup screen, in English. */
@@ -71,15 +68,6 @@ const CHOICES = {
     "Forest Floor",
     "Cave",
     "Night",
-  ],
-  Weapon: ["Burning Glass", "Seed Spitter", "Dandelion"],
-  Special: [
-    "Chestnut Rocket",
-    "Silk Bomb",
-    "Snowberries",
-    "Touch-me-not",
-    "Champagne Cork",
-    "Bark Doll",
   ],
   Amount: ["Few", "Normal", "Many"],
   Toughness: ["Soft", "Normal", "Tough"],
@@ -185,8 +173,7 @@ it("keeps the German names as the names of the items", async () => {
   const { user } = renderSetup(TEXTS.de);
   expect(screen.getByRole("radio", { name: "Nacht" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Ameisenbau" })).not.toBeChecked();
-  expect(screen.getByRole("radio", { name: "Brennglas" })).toBeChecked();
-  expect(screen.getByRole("radio", { name: "Seidenbombe" })).toBeChecked();
+  expect(screen.getByRole("button", { name: "Spezial: Seidenbombe" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Ameisen" })).toHaveAttribute("aria-pressed", "true");
   await user.click(screen.getByRole("radio", { name: "Käfer" }));
   expect(screen.getByRole("button", { name: "Bombardierkäfer" })).toHaveAttribute(
@@ -325,13 +312,10 @@ it("shows what a step of a setting does on a board, and no name next to the labe
   expect(board(TEXTS.en.stepTexts.toughness.high)).toBeNull();
   await user.keyboard("{ArrowLeft}");
   expect(board(TEXTS.en.stepTexts.toughness.normal)).toBeInTheDocument();
-  // The special weapons have a board too.
-  await user.hover(screen.getByRole("radio", { name: "Champagne Cork" }));
-  expect(board(TEXTS.en.itemTexts.cork)).toBeInTheDocument();
-  // The row of the settings has no names next to its labels. Only the location and the special weapon (rows of icons)
-  // show the name of their choice next to their label: `renderSetup` gives the scene "night".
+  // The row of the settings has no names next to its labels. Only the location (a row of icons) shows the name of its
+  // choice next to its label: `renderSetup` gives the scene "night".
   const names = screen.queryAllByText(/.+/, { selector: "p + span[aria-hidden='true']" });
-  expect(names.map((name) => name.textContent)).toEqual(["Night", "Champagne Cork"]);
+  expect(names.map((name) => name.textContent)).toEqual(["Night"]);
   // The other choices keep no tooltip.
   expect(screen.getByRole("radio", { name: "Pond" })).not.toHaveAttribute("title");
 });
@@ -361,47 +345,18 @@ it("names the buttons of the gamepad in the line of the controls when the player
   expect(screen.queryByText(/Left click/)).not.toBeInTheDocument();
 });
 
-it("puts up to three talismans on Seven: a fourth one takes the place of the oldest one", async () => {
-  const { user } = renderSetup(TEXTS.en);
-  const group = screen.getByRole("toolbar", { name: "Talismans 0/3" });
-  const item = (name: string) => within(group).getByRole("button", { name });
-  // The pollen pouch and the old key do nothing in the free play.
-  expect(within(group).queryByRole("button", { name: "Pollen pouch" })).toBeNull();
-  expect(within(group).queryByRole("button", { name: "Old key" })).toBeNull();
-  for (const name of ["Rubber ring", "Royal jelly", "Maple seed", "Diving bell"]) {
-    await user.click(item(name));
-  }
-  expect(screen.getByRole("toolbar", { name: "Talismans 3/3" })).toBeInTheDocument();
-  const pressed = within(group)
-    .getAllByRole("button", { pressed: true })
-    .map((button) => button.textContent);
-  // The rubber ring was the oldest one. The items keep their order on the screen.
-  expect(pressed).toEqual(["Royal jelly", "Maple seed", "Diving bell"]);
-  await user.click(item("Maple seed"));
-  expect(item("Maple seed")).toHaveAttribute("aria-pressed", "false");
-  expect(screen.getByRole("toolbar", { name: "Talismans 2/3" })).toBeInTheDocument();
-});
-
-it("shows what a talisman does on a board under the row, for the mouse and for the keyboard", async () => {
-  const { user } = renderSetup(TEXTS.en);
-  const group = screen.getByRole("toolbar", { name: "Talismans 0/3" });
-  const cherries = within(group).getByRole("button", { name: "Twin cherries" });
-  expect(cherries).toHaveAccessibleDescription(TEXTS.en.itemTexts.cherries);
-  // The board, not the hidden description of the item.
-  const board = () =>
-    screen.queryByText(TEXTS.en.itemTexts.cherries, { ignore: "[hidden], script, style" });
-  // No board yet.
-  expect(board()).toBeNull();
-  await user.hover(cherries);
-  expect(board()).toBeInTheDocument();
-  await user.unhover(cherries);
-  expect(board()).toBeNull();
-  // A click gives the focus to the item, but only the keyboard focus shows the board.
-  await user.click(cherries);
-  await user.unhover(cherries);
-  expect(board()).toBeNull();
-  await user.tab();
-  await user.tab({ shift: true });
-  expect(cherries).toHaveFocus();
-  expect(board()).toBeInTheDocument();
+it("shows the gear of the free play as three buttons that open their screens, and no choice of the primary weapon", async () => {
+  const { user, opened } = renderSetup(TEXTS.en);
+  expect(screen.queryByRole("radiogroup", { name: "Weapon" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("radio", { name: "Burning Glass" })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Special: Silk Bomb" }));
+  await user.click(
+    screen.getByRole("button", { name: "Talismans 2/3: Maple seed, Twin cherries" }),
+  );
+  await user.click(
+    screen.getByRole("button", {
+      name: "Seed Spitter parts: Piercing, None, Single, Plain, Fan",
+    }),
+  );
+  expect(opened).toEqual(["specials", "talismans", "parts"]);
 });

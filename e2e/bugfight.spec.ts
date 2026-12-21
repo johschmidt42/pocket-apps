@@ -171,16 +171,26 @@ test.describe("bugfight", () => {
     // is much less work: the 40 ants of the full wave are about 2400 objects to draw.
     // A small window too: see the bot test below.
     await page.setViewportSize({ width: 800, height: 450 });
-    await page.goto(releaseUrl("bugfight.html?rows=1"));
+    // The free play has only the "Kernspucker": the address option gives the burning glass for this test.
+    await page.goto(releaseUrl("bugfight.html?rows=1&weapon=lens"));
     await expect(page.getByRole("heading", { level: 2, name: "Bugfight" })).toBeVisible();
     await expect(page.locator("canvas")).toBeVisible();
 
-    // "Free Play" opens the setup of the next game: the location, the weapon and the enemies. "Fight!" starts the game.
+    // "Free Play" opens the setup of the next game: the location, the gear and the enemies. "Fight!" starts the game.
     await page.getByRole("button", { name: "Free Play" }).click();
     await expect(page.getByRole("radiogroup", { name: "Location" })).toBeVisible();
-    // The "Kernspucker" is the default primary weapon. This test takes the burning glass.
-    await expect(page.getByRole("radio", { name: "Seed Spitter" })).toBeChecked();
-    await page.getByRole("radio", { name: "Burning Glass" }).click();
+    await expect(page.getByRole("radio", { name: "Seed Spitter" })).toHaveCount(0);
+    // Each button of the gear opens its own screen. "Back" goes back to the setup.
+    for (const [button, heading] of [
+      [/^Special:/, "Special weapon"],
+      [/^Talismans 0\/3:/, "Talismans"],
+      [/^Seed Spitter parts:/, "Seed Spitter parts"],
+    ] as const) {
+      await page.getByRole("button", { name: button }).click();
+      await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
+      await page.getByRole("button", { name: /Back/ }).click();
+      await expect(page.getByRole("radiogroup", { name: "Location" })).toBeVisible();
+    }
     // The garden is the first location. A click on another location paints its background at once.
     // The test paints each location one time: a painter with an error shows as a page error at the end.
     // This game is in the garden at night, the game of the next test is in the garden.

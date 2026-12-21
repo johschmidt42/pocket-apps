@@ -216,3 +216,9 @@ export function gearWithStep(gear: FreeGear, part: SeedPart, step: number): Free
   const steps = Math.min(Math.max(Math.round(step), 1), WAY_STEPS);
   return { ...gear, steps: { ...gear.steps, [part]: steps } };
 }
+
+/** The way of the fork of a part in the free play, or null: the part has its plain way. */
+export function freeWayOf(gear: FreeGear, part: SeedPart): ForkWay | null {
+  const ways: readonly ForkWay[] = FORK_OF_PART[part].ways;
+  return ways.find((way) => way === gear.forks[part]) ?? null;
+}

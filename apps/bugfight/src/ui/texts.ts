@@ -51,6 +51,13 @@ const ENGLISH = {
   fight: "Fight!",
   /** The button of the setup and the heading of the parts of the "Kernspucker" in the free play. */
   freeParts: "Seed Spitter parts",
+  /** The row of the gear on the setup, and the headings of its screens. */
+  loadout: "Gear",
+  specialTitle: "Special weapon",
+  talismanTitle: "Talismans",
+  noTalisman: "None",
+  talismanHint: (most: number) =>
+    `Choose up to ${String(most)} talismans. Click one again to take it off.`,
   freePartNames: {
     core: "Stones",
     coat: "Coating",
@@ -59,7 +66,34 @@ const ENGLISH = {
     top: "Attachment",
   } satisfies Record<SeedPart, string>,
   /** The name of a part before its fork. */
-  freeBaseNames: { plain: "Plain", none: "None", single: "Single" },
+  freeBaseNames: {
+    core: "Plain",
+    coat: "None",
+    barrel: "Single",
+    drum: "Plain",
+    top: "None",
+  } satisfies Record<SeedPart, string>,
+  /** What each part does before its fork: the tip of its first choice. */
+  freeBaseTexts: {
+    core: "Plain stones: each stone hits one enemy and is gone.",
+    coat: "No coating on the stones.",
+    barrel: "One barrel: one stone for each shot.",
+    drum: "The plain drum: when it is empty, it fills up again.",
+    top: "No attachment on the barrel.",
+  } satisfies Record<SeedPart, string>,
+  /** The short names of the ways on the parts screen: the long names do not fit in the items. */
+  freeWayNames: {
+    pierce: "Piercing",
+    split: "Splitting",
+    chili: "Chili",
+    resin: "Resin",
+    double: "Double",
+    long: "Long",
+    refill: "Refill",
+    finale: "Finale",
+    fan: "Fan",
+    crank: "Crank",
+  } satisfies Record<ForkWay, string>,
   freeStep: "Step",
   freeStepNames: { "1": "1", "2": "2", "3": "3" },
   freePartsInfo: "Only for the free play. The campaign keeps the parts that Seven won.",
@@ -3232,14 +3266,39 @@ const GERMAN: Texts = {
   setupTitle: "Wähle deinen Kampf",
   fight: "Los!",
   freeParts: "Kernspucker-Teile",
+  loadout: "Ausrüstung",
+  specialTitle: "Spezialwaffe",
+  talismanTitle: "Talismane",
+  noTalisman: "Keine",
+  talismanHint: (most) =>
+    `Wähle bis zu ${String(most)} Talismane. Klicke noch einmal, um einen abzulegen.`,
   freePartNames: {
     core: "Kerne",
-    coat: "Beschichtung",
+    coat: "Überzug",
     barrel: "Lauf",
     drum: "Trommel",
     top: "Aufsatz",
   },
-  freeBaseNames: { plain: "Normal", none: "Ohne", single: "Einfach" },
+  freeBaseNames: { core: "Normal", coat: "Ohne", barrel: "Einfach", drum: "Normal", top: "Ohne" },
+  freeBaseTexts: {
+    core: "Normale Kerne: Jeder Kern trifft einen Gegner und ist dann weg.",
+    coat: "Kein Überzug auf den Kernen.",
+    barrel: "Ein Lauf: ein Kern pro Schuss.",
+    drum: "Die normale Trommel: Wenn sie leer ist, füllt sie sich wieder.",
+    top: "Kein Aufsatz auf dem Lauf.",
+  },
+  freeWayNames: {
+    pierce: "Durchschlag",
+    split: "Splitter",
+    chili: "Chili",
+    resin: "Harz",
+    double: "Doppellauf",
+    long: "Lang",
+    refill: "Nachfüll",
+    finale: "Finale",
+    fan: "Fächer",
+    crank: "Kurbel",
+  },
   freeStep: "Stufe",
   freeStepNames: { "1": "1", "2": "2", "3": "3" },
   freePartsInfo:

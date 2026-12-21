@@ -1121,9 +1121,17 @@ The user asked to choose the primary weapon at the start, as the enemies: the bu
 
 The user wanted to test the ways of the forks without the campaign (2026-12-21: "I want to be able to test things").
 
-- **The button** "Seed Spitter parts" ("Kernspucker-Teile") is on the setup screen, at the left of "Fight!". It shows only while the "Kernspucker" is the chosen weapon. It opens the screen "parts" (`src/ui/parts-screen.tsx`). Esc and "Back" go back to the setup.
-- **The parts screen** has one row for each part with a fork: the stones, the coating, the barrel, the drum and the attachment. Each row has the way of the part (the plain way before the fork, then the two ways of its fork) and its step (1 to 3). The drums "big" and "fast" of the address options are not in it: no fork sells them.
+- **The button** "Seed Spitter parts" ("Kernspucker-Teile") is in the row "Gear" of the setup screen (see "The gear of the free play" below). It opens the screen "parts" (`src/ui/parts-screen.tsx`). Esc and "Back" go back to the setup.
+- **The parts screen** has one row for each part with a fork: the stones, the coating, the barrel, the drum and the attachment. Each row has the way of the part (the plain way before the fork, then the two ways of its fork) and its step (1 to 3). Each way has an icon (`src/ui/way-icons.tsx`) and a tip with what it does. The tip of a step tells its values. The drums "big" and "fast" of the address options are not in it: no fork sells them.
 - **The setup keeps them** for the next games of the free play (`setup.gear`, schema version 19, `freeGearSchema` in `src/content/forks.ts`). The campaign keeps the parts that Seven won. The self-test uses no parts. The address options (`?core=`, `?steps=`, and so on) go on top.
+
+### The gear of the free play (built in version 90.0)
+
+The user found the setup screen hard to use (2026-12-21): too many small rows. Now the setup has the location, a row "Gear" ("Ausrüstung"), the round and "Fight!".
+
+- **The row "Gear"** has three big buttons (`src/ui/loadout-buttons.tsx`): the special weapon (its icon and its name), the talismans (their icons, and "Talismans 2/3") and the parts of the "Kernspucker" (the icons of its five parts). Each one opens its own screen: "specials", "talismans" or "parts". Esc and "Back" go back to the setup.
+- **The screens of the special weapon and of the talismans** (`specials-screen.tsx`, `talismans-screen.tsx`) show big items with the picture over the name (`pick-board.tsx`). A board under the grid tells what the item under the mouse or the keyboard does, else the item that is on.
+- **Only the "Kernspucker":** the free play has no choice of the primary weapon for now (the user, 2026-12-21). An old choice of the save game does not count. `?weapon=lens` (or `dandelion`) still gives another one, for tests.
 
 ### The swivel barrels (built in version 90.0)
 

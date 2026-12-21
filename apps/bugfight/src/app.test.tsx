@@ -178,25 +178,21 @@ describe("bugfight", () => {
     expect(await screen.findByText("Seeds: 24 of 24")).toBeInTheDocument();
   });
 
-  it("lets the player choose the dandelion as the primary weapon on the setup screen", async () => {
+  it("has only the Seed Spitter as the primary weapon in the free play", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Free Play" }));
-    await user.click(await screen.findByRole("radio", { name: "Dandelion" }));
-    expect(screen.getByRole("radio", { name: "Dandelion" })).toBeChecked();
+    expect(screen.queryByRole("radiogroup", { name: "Weapon" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Fight!" }));
-    expect(await screen.findByText("Dandelion seeds: 30 of 30")).toBeInTheDocument();
+    expect(await screen.findByText(/^Seeds: /)).toBeInTheDocument();
   });
 
-  it("lets the player choose the burning glass as the primary weapon on the setup screen", async () => {
+  it("starts with the burning glass from the address, and changes to the gas and back", async () => {
+    window.history.replaceState(null, "", "?weapon=lens");
+    onTestFinished(() => {
+      window.history.replaceState(null, "", "/");
+    });
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Free Play" }));
-    const choice = await screen.findByRole("radiogroup", { name: "Weapon" });
-    expect(choice).toBeVisible();
-    expect(screen.getByRole("radio", { name: "Seed Spitter" })).toBeChecked();
-    await user.click(screen.getByRole("radio", { name: "Burning Glass" }));
-    // A click on the weapon that is on keeps it.
-    await user.click(screen.getByRole("radio", { name: "Burning Glass" }));
-    expect(screen.getByRole("radio", { name: "Burning Glass" })).toBeChecked();
     await user.click(screen.getByRole("button", { name: "Fight!" }));
     expect(await screen.findByRole("progressbar", { name: "Lens heat" })).toHaveAttribute(
       "aria-valuenow",
@@ -212,10 +208,13 @@ describe("bugfight", () => {
   it("lets the player choose the silk bomb as the special weapon, and fires it with the right mouse button", async () => {
     const { user, views } = setup();
     await user.click(await screen.findByRole("button", { name: "Free Play" }));
-    expect(await screen.findByRole("radiogroup", { name: "Special" })).toBeVisible();
+    // The button of the special weapon opens its screen. "Back" goes back to the setup.
+    await user.click(await screen.findByRole("button", { name: "Special: Chestnut Rocket" }));
     expect(screen.getByRole("radio", { name: "Chestnut Rocket" })).toBeChecked();
     await user.click(screen.getByRole("radio", { name: "Silk Bomb" }));
     expect(screen.getByRole("radio", { name: "Silk Bomb" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: /Back/ }));
+    expect(await screen.findByRole("button", { name: "Special: Silk Bomb" })).toBeVisible();
     // The controls tell the player the key.
     expect(screen.getByText(/Right click or F: special/)).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Fight!" }));

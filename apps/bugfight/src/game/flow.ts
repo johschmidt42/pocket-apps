@@ -5,7 +5,8 @@
  *   a level.
  * - "setup": the choice of the next game of the free play (the location and the enemies), and the button that starts
  *   it.
- * - "parts": the parts of the "Kernspucker" in the free play, from the setup: the way and the step of each part.
+ * - "specials", "talismans", "parts": the choices of the free play, from the setup: the special weapon, the talismans,
+ *   and the way and the step of each part of the "Kernspucker".
  * - "settings": the language and the way to the figures.
  * - "figures": the figures of the game in 3D.
  * - "catalog": the overview of all upgrades, special weapons and talismans.
@@ -20,6 +21,8 @@ export type Screen =
   | "title"
   | "campaign"
   | "setup"
+  | "specials"
+  | "talismans"
   | "parts"
   | "settings"
   | "figures"
@@ -51,7 +54,8 @@ export const COVERING_SCREENS: readonly Screen[] = ["title", "campaign"];
  * - "leave": out of the workshop, the journey goes on (the setting "One flight"): the game runs again.
  * - "figures", "catalog", "sounds", "music", "graphics": the buttons of the settings that open the figures, the
  *   overview, the sound lab, the music page and the settings of the picture.
- * - "parts": the button of the setup that opens the parts of the "Kernspucker" in the free play.
+ * - "specials", "talismans", "parts": the buttons of the setup that open the special weapon, the talismans and the parts
+ *   of the "Kernspucker" in the free play.
  * - "gear": the button of the map and of a workshop that opens the gear of Seven. "bench": back from it to the workshop.
  * - "back": one step back in the menus: to the title, from the figures, the overview, the sound lab or the music page to the settings, or from the
  *   gear to the map.
@@ -64,6 +68,8 @@ export type FlowEvent =
   | "campaign"
   | "map"
   | "setup"
+  | "specials"
+  | "talismans"
   | "parts"
   | "settings"
   | "figures"
@@ -100,8 +106,10 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
     case "setup":
       // After a game of the free play, the setup comes back with its settings (the user, 2026-12-17).
       return screen === "title" || over ? "setup" : screen;
+    case "specials":
+    case "talismans":
     case "parts":
-      return screen === "setup" ? "parts" : screen;
+      return screen === "setup" ? event : screen;
     case "settings":
       return screen === "title" ? "settings" : screen;
     case "figures":
@@ -122,7 +130,7 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
       return screen === "gear" ? "workshop" : screen;
     case "back":
       if (screen === "gear") return "campaign";
-      if (screen === "parts") return "setup";
+      if (screen === "specials" || screen === "talismans" || screen === "parts") return "setup";
       if (screen === "benchmark") return "graphics";
       if (
         screen === "figures" ||

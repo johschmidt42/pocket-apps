@@ -35,15 +35,27 @@ it("chooses the way and the step of each part of the Kernspucker, from the plain
   const { onBack, user } = renderParts();
   const stones = screen.getByRole("radiogroup", { name: "Stones" });
   expect(within(stones).getByRole("radio", { name: "Plain" })).toBeChecked();
-  await user.click(within(stones).getByRole("radio", { name: "Piercing stones" }));
-  expect(within(stones).getByRole("radio", { name: "Piercing stones" })).toBeChecked();
+  await user.click(within(stones).getByRole("radio", { name: "Piercing" }));
+  expect(within(stones).getByRole("radio", { name: "Piercing" })).toBeChecked();
   const step = screen.getByRole("radiogroup", { name: "Stones · Step" });
   await user.click(within(step).getByRole("radio", { name: "3" }));
   expect(within(step).getByRole("radio", { name: "3" })).toBeChecked();
   const top = screen.getByRole("radiogroup", { name: "Attachment" });
   expect(within(top).getByRole("radio", { name: "None" })).toBeChecked();
-  await user.click(within(top).getByRole("radio", { name: "Fan attachment" }));
-  expect(within(top).getByRole("radio", { name: "Fan attachment" })).toBeChecked();
+  await user.click(within(top).getByRole("radio", { name: "Fan" }));
+  expect(within(top).getByRole("radio", { name: "Fan" })).toBeChecked();
+  // Each item tells what it does, and each step its values.
+  expect(within(top).getByRole("radio", { name: "Fan" })).toHaveAccessibleDescription(
+    TEXTS.en.itemTexts.fan,
+  );
+  expect(within(step).getByRole("radio", { name: "3" })).toHaveAccessibleDescription(
+    TEXTS.en.wayValues.pierce[2],
+  );
+  await user.hover(within(top).getByRole("radio", { name: "Crank" }));
+  // The board of the tip, not the hidden description of the item.
+  expect(
+    screen.getByText(TEXTS.en.itemTexts.crank, { ignore: "[hidden], script, style" }),
+  ).toBeVisible();
   for (const name of ["Coating", "Barrel", "Drum"]) {
     expect(screen.getByRole("radiogroup", { name })).toBeVisible();
   }

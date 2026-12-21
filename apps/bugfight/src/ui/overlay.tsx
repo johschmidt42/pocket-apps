@@ -42,6 +42,8 @@ import { SelfTestPanel } from "./self-test-panel.tsx";
 import { SettingsScreen, type SaveGame } from "./settings-screen.tsx";
 import { SetupScreen } from "./setup-screen.tsx";
 import { PartsScreen } from "./parts-screen.tsx";
+import { SpecialsScreen } from "./specials-screen.tsx";
+import { TalismansScreen } from "./talismans-screen.tsx";
 import { SoundsScreen } from "./sounds-screen.tsx";
 import type { SoundPlayer } from "../audio/player.ts";
 import type { SoundSettings } from "../audio/game-sounds.ts";
@@ -234,23 +236,28 @@ export function Overlay({
       {info.screen === "setup" && (
         <SetupScreen
           scene={info.scene}
-          weapon={info.primary}
-          onWeapon={game.setPrimary}
           special={info.special}
-          onSpecial={game.setSpecial}
           firePower={info.firePower}
           onFirePower={game.setFirePower}
           talismans={info.talismans}
-          onTalisman={game.toggleTalisman}
+          gear={info.freeGear}
           round={info.round}
           shownWave={info.shownWave}
           onScene={game.setScene}
           onRound={game.setRound}
+          onSpecials={game.openSpecials}
+          onTalismans={game.openTalismans}
+          onParts={game.openParts}
           onStart={game.start}
           onBack={game.back}
-          onParts={game.openParts}
           device={info.device}
         />
+      )}
+      {info.screen === "specials" && (
+        <SpecialsScreen special={info.special} onSpecial={game.setSpecial} onBack={game.back} />
+      )}
+      {info.screen === "talismans" && (
+        <TalismansScreen worn={info.talismans} onToggle={game.toggleTalisman} onBack={game.back} />
       )}
       {info.screen === "parts" && (
         <PartsScreen

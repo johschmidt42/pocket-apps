@@ -454,6 +454,10 @@ export type Game = {
   setFirePower: (level: number) => void;
   /** Puts a talisman of the free play on, or takes it off (`toggleFreeTalisman()`). Only on the setup screen. */
   toggleTalisman: (talisman: Talisman) => void;
+  /** Opens the special weapons of the free play, from the setup. */
+  openSpecials: () => void;
+  /** Opens the talismans of the free play, from the setup. */
+  openTalismans: () => void;
   /** Opens the parts of the "Kernspucker" in the free play, from the setup. */
   openParts: () => void;
   /** Gives a part of the "Kernspucker" in the free play this way. Only on the parts screen. */
@@ -878,10 +882,12 @@ export function createGame(
   let shownWave = 0;
   /** The waves of the round with the dice of this game rolled: the setup shows the enemies of a random wave too. */
   let rolled: EnemyChoice[][] = [];
+  // The free play has only the "Kernspucker" for now (the user, 2026-12-21): the setup shows no other primary weapon,
+  // and an old choice of the save game does not count. `?weapon=lens` (or `dandelion`) still gives another one.
   let primary: PrimaryWeapon =
     options.weapon !== undefined && isOneOf(PRIMARY_WEAPONS, options.weapon)
       ? options.weapon
-      : (saved?.primary ?? DEFAULT_PRIMARY);
+      : DEFAULT_PRIMARY;
   let special: SpecialWeapon = options.special ?? saved?.special ?? DEFAULT_SPECIAL;
   // The weapon capsules are gone: in the free play, the player chooses the fire power (the user's choice, 2026-12-07).
   let firePower = saved?.firePower ?? 1;
@@ -1928,7 +1934,7 @@ export function createGame(
       publish();
     },
     setSpecial(next) {
-      if (screen !== "setup" || next === special) return;
+      if ((screen !== "setup" && screen !== "specials") || next === special) return;
       special = next;
       state.player.special = special;
       publish();
@@ -1941,7 +1947,7 @@ export function createGame(
       publish();
     },
     toggleTalisman(talisman) {
-      if (screen !== "setup") return;
+      if (screen !== "setup" && screen !== "talismans") return;
       freeTalismans = toggleFreeTalisman(freeTalismans, talisman);
       // The setup shows the next game: it gets the talismans.
       newGame();
@@ -1986,6 +1992,12 @@ export function createGame(
     },
     openGraphics() {
       change("graphics");
+    },
+    openSpecials() {
+      change("specials");
+    },
+    openTalismans() {
+      change("talismans");
     },
     openParts() {
       change("parts");
