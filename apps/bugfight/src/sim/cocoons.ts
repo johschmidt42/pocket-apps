@@ -50,7 +50,7 @@ export function moveCocoons(state: GameState, events: SimEvent[]): void {
     if (enemy === undefined) continue;
     if (cocoon.wrapTicks > 0) {
       cocoon.wrapTicks -= 1;
-      if (cocoon.wrapTicks === 0 && cocoon.sand !== true) {
+      if (cocoon.wrapTicks === 0 && cocoon.held !== true) {
         events.push({ type: "silk-torn", id: enemy.id, x: enemy.x, y: enemy.y });
       }
     } else {

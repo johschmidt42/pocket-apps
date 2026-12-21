@@ -115,7 +115,7 @@ const ENGLISH = {
     cork: "Champagne Cork",
     doll: "Bark Doll",
     spring: "Whirl Spring",
-    funnel: "Ant-Lion Funnel",
+    vortex: "Air Vortex",
   },
   /** The choice of the talismans of the free play on the setup screen, with how many are on. */
   talismanChoice: (worn: number, most: number) => `Talismans ${String(worn)}/${String(most)}`,
@@ -3084,7 +3084,7 @@ const ENGLISH = {
     cork: "Champagne Cork",
     doll: "Bark Doll",
     spring: "Whirl spring",
-    funnel: "Ant-lion funnel",
+    vortex: "Air vortex",
     "special-place": "Double holster",
     pouch: "Pollen pouch",
     acorn: "Acorn cap",
@@ -3137,8 +3137,8 @@ const ENGLISH = {
     doll: "A small ladybug of bark lands just above you. For 5 seconds, the enemies aim at it and not at you. It catches the shots that touch it. Bosses do not fall for it.",
     spring:
       "You spin one time around yourself and fire a full drum of stones all around you. Then your drum is empty and fills again.",
-    funnel:
-      "A clump of sand flies forward and opens a funnel for 4 seconds. The enemies near it slip in, slide to the middle and take damage there. Bosses do not slip in, but take the damage in the middle.",
+    vortex:
+      "A gust flies forward and turns into a vortex of air for 4 seconds. Enemy shots in it fall into its eye and are gone. Enemies in it circle around the eye and take damage. Bosses do not circle, but take the damage near the eye.",
     "special-place":
       "Carry two special weapons, each with its own charges. The mouse wheel or the key E changes between them.",
     pouch: "Each level that you win gives you 15 % more pollen.",
@@ -3264,7 +3264,7 @@ const ENGLISH = {
     doll: (more: number, size: number) =>
       `${String(Math.round(BARK_DOLL.standSeconds * (100 + more)) / 100)} s as a decoy, doll +${String(size)} %`,
     spring: (more: number, size: number) => `+${String(more)} % damage, stones +${String(size)} %`,
-    funnel: (more: number, size: number) => `+${String(more)} % damage, funnel +${String(size)} %`,
+    vortex: (more: number, size: number) => `+${String(more)} % damage, vortex +${String(size)} %`,
   } satisfies Record<SpecialWeapon, (more: number, size: number, seconds: number) => string>,
   /** The marks on the tag of a thing: its price, what Seven lacks, and why there is nothing to buy. */
   pollenPrice: (pollen: number) => `${String(pollen)} pollen`,
@@ -3661,7 +3661,7 @@ const GERMAN: Texts = {
     cork: "Sektkorken",
     doll: "Rindenpuppe",
     spring: "Wirbelfeder",
-    funnel: "Ameisenlöwen-Trichter",
+    vortex: "Luftstrudel",
   },
   talismanChoice: (worn, most) => `Talismane ${String(worn)}/${String(most)}`,
   enemies: "Gegner",
@@ -6569,7 +6569,7 @@ const GERMAN: Texts = {
     cork: "Sektkorken",
     doll: "Rindenpuppe",
     spring: "Wirbelfeder",
-    funnel: "Ameisenlöwen-Trichter",
+    vortex: "Luftstrudel",
     "special-place": "Doppelholster",
     pouch: "Pollenbeutel",
     acorn: "Eichelhut",
@@ -6622,8 +6622,8 @@ const GERMAN: Texts = {
     doll: "Ein kleiner Marienkäfer aus Rinde landet direkt über dir. 5 Sekunden lang zielen die Gegner auf ihn und nicht auf dich. Er fängt die Schüsse, die ihn treffen. Bosse fallen nicht darauf herein.",
     spring:
       "Du drehst dich einmal um dich selbst und verschießt eine volle Trommel Kerne rundum. Danach ist deine Trommel leer und füllt sich wieder.",
-    funnel:
-      "Ein Klumpen Sand fliegt nach vorn und öffnet 4 Sekunden lang einen Trichter. Die Gegner in seiner Nähe rutschen hinein, gleiten zur Mitte und bekommen dort Schaden. Bosse rutschen nicht hinein, aber sie bekommen in der Mitte den Schaden.",
+    vortex:
+      "Ein Windstoß fliegt nach vorn und wird 4 Sekunden lang zu einem Luftstrudel. Gegnerische Schüsse darin fallen in sein Auge und sind weg. Gegner darin kreisen um das Auge und bekommen Schaden. Bosse kreisen nicht, aber sie bekommen nahe am Auge den Schaden.",
     "special-place":
       "Trage zwei Spezialwaffen, jede mit eigenen Ladungen. Mit dem Mausrad oder der Taste E wechselst du.",
     pouch: "Jedes gewonnene Level gibt dir 15 % mehr Pollen.",
@@ -6750,7 +6750,7 @@ const GERMAN: Texts = {
     doll: (more, size) =>
       `${String(Math.round(BARK_DOLL.standSeconds * (100 + more)) / 100).replace(".", ",")} s als Köder, Puppe +${String(size)} %`,
     spring: (more, size) => `+${String(more)} % Schaden, Kerne +${String(size)} %`,
-    funnel: (more, size) => `+${String(more)} % Schaden, Trichter +${String(size)} %`,
+    vortex: (more, size) => `+${String(more)} % Schaden, Strudel +${String(size)} %`,
   },
   pollenPrice: (pollen) => `${String(pollen)} Pollen`,
   pollenMissing: (pollen) => `Dir fehlen ${String(pollen)}`,

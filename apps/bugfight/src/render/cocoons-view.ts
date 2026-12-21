@@ -108,8 +108,8 @@ export function createCocoonsView(): CocoonsView {
       time += seconds;
       const shown = new Set<number>();
       for (const cocoon of state.cocoons) {
-        // The sand of the funnel of the ant lion holds an enemy too, but it has no silk.
-        if (cocoon.wrapTicks <= 0 || cocoon.sand === true) continue;
+        // An air vortex holds an enemy too, but it has no silk.
+        if (cocoon.wrapTicks <= 0 || cocoon.held === true) continue;
         const enemy = state.enemies.find((candidate) => candidate.id === cocoon.id);
         if (enemy === undefined) continue;
         shown.add(enemy.id);

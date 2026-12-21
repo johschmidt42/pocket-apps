@@ -644,8 +644,8 @@ export type SimEvent =
   | { type: "airbell-burst"; x: number; y: number }
   /** A ripe pod of the touch-me-not burst here. `size`: its circle, as of a special burst. */
   | { type: "pod-burst"; x: number; y: number; size: number }
-  /** PROTOTYPE: the time of a funnel of the ant lion is over: the sand runs flat. */
-  | { type: "funnel-closed"; x: number; y: number }
+  /** PROTOTYPE: the time of an air vortex is over: it blows out. */
+  | { type: "vortex-closed"; x: number; y: number }
   /** A champagne cork bounces: off an enemy that it hit (`hit`), or off the edge of the field. */
   | { type: "cork-bounce"; x: number; y: number; hit: boolean }
   /** The rubber ring (a talisman) sends a stone back from the edge of the field. */

@@ -117,7 +117,7 @@ export const SPECIAL_PRICES: Record<SpecialWeapon, number> = {
   doll: 130,
   // PROTOTYPE: no workshop sells them yet.
   spring: 130,
-  funnel: 130,
+  vortex: 130,
 };
 
 /** The price of the second place for a special weapon (the user's wish of 2026-12-10: one more each 2 chapters). */

@@ -3,7 +3,7 @@ import { CRANK_ITEM, CRANK_WHEEL, FAN_ITEM } from "./attachments.ts";
 import {
   BALSAM_TWIG,
   BARK_DOLL_PART,
-  SAND_CLUMP_PART,
+  GUST_PART,
   WHIRL_SPRING_PART,
   BERRY_TWIG,
   CORK_BOTTLE,
@@ -728,7 +728,7 @@ export const WORKSHOP_ITEMS = {
   cork: item("item-cork", "Sektkorken", CORK_BOTTLE),
   doll: item("item-doll", "Rindenpuppe", BARK_DOLL_PART),
   spring: item("item-spring", "Wirbelfeder", WHIRL_SPRING_PART),
-  funnel: item("item-funnel", "Ameisenlöwen-Trichter", SAND_CLUMP_PART),
+  vortex: item("item-vortex", "Luftstrudel", GUST_PART),
   "special-place": item("item-special-place", "Doppelholster", doubleHolster),
   pouch: item("item-pouch", "Pollenbeutel", TALISMAN_PARTS.pouch),
   acorn: item("item-acorn", "Eichelhut", TALISMAN_PARTS.acorn),

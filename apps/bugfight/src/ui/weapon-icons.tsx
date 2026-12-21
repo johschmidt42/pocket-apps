@@ -134,8 +134,9 @@ const DOLL = "M20 11 Q31 11 32 23 Q32 35 20 36 Q8 35 8 23 Q9 11 20 11 Z";
 const COIL =
   "M20 20 A2 2 0 0 1 24 20 A4 4 0 0 1 16 20 A6 6 0 0 1 28 20 A8 8 0 0 1 12 20 A10 10 0 0 1 32 20 A12 12 0 0 1 8 20";
 
-/** PROTOTYPE: the outline of the funnel of the ant lion: a round pit, seen from above. */
-const PIT = "M20 5 A15 15 0 1 1 19.9 5 Z";
+/** PROTOTYPE: the air vortex: a spiral that turns into its eye, seen from above. */
+const SWIRL =
+  "M20 20 A2.5 2.5 0 0 0 17.5 22.5 A5 5 0 0 0 25 25 A7.5 7.5 0 0 0 25 12.5 A10 10 0 0 0 10 15 A12.5 12.5 0 0 0 15 33";
 
 /**
  * The icon of each special weapon, next to its name on the setup screen. The cockpit shows one for each charge. The
@@ -276,17 +277,19 @@ export const SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
       <path d="M15 20 L25 20" stroke={TEAL} strokeWidth="2.4" strokeLinecap="round" />
     </>
   ),
-  funnel: (
+  vortex: (
     <>
-      <circle cx="20" cy="20" r="15" fill="#d9bf86" stroke={OUTLINE} strokeWidth="2" />
-      <circle cx="20" cy="20" r="10" fill="#c4a56c" />
-      <circle cx="20" cy="20" r="5.5" fill="#a88a52" />
-      <path
-        d="M17.5 20 Q14 15 16 11 M22.5 20 Q26 15 24 11"
-        fill="none"
-        stroke="#5b3b22"
-        strokeWidth="2"
-        strokeLinecap="round"
+      <path d={SWIRL} fill="none" stroke={OUTLINE} strokeWidth="5" strokeLinecap="round" />
+      <path d={SWIRL} fill="none" stroke="#eef6ff" strokeWidth="3" strokeLinecap="round" />
+      <ellipse
+        cx="30"
+        cy="12"
+        rx="2.2"
+        ry="4"
+        transform="rotate(40 30 12)"
+        fill="#7fa64a"
+        stroke={OUTLINE}
+        strokeWidth="1.2"
       />
     </>
   ),
@@ -316,5 +319,5 @@ export const USED_SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
   ),
   doll: <path d={DOLL} fill="none" stroke={PALE} strokeWidth="2" strokeLinejoin="round" />,
   spring: <path d={COIL} fill="none" stroke={PALE} strokeWidth="2" />,
-  funnel: <path d={PIT} fill="none" stroke={PALE} strokeWidth="2" />,
+  vortex: <path d={SWIRL} fill="none" stroke={PALE} strokeWidth="2" />,
 };

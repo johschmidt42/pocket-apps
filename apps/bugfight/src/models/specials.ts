@@ -601,60 +601,49 @@ const spring: Figure = {
   pose: still,
 };
 
-/** PROTOTYPE: the light sand and its dark grains, and the brown of the ant lion. */
-const SAND = "#d9bf86";
-const SAND_DARK = "#a88a52";
-const ANT_LION_BROWN = "#5b3b22";
+/** PROTOTYPE: the white air of the gust, and the green of a leaf in it. */
+const AIR = "#eef6ff";
+const AIR_SHADE = "#bcd3e6";
+const GUST_LEAF = "#7fa64a";
 
-/** A grain on the clump of sand. */
-function grain(name: string, at: Vec3, size: number): Part {
+/** One turn of the gust: a thin ring of air, tilted a little. */
+function gustRing(name: string, radius: number, z: number, tilt: number): Part {
   return {
     name,
-    at,
-    shape: { kind: "sphere", size: [size, size, size] },
-    color: SAND_DARK,
+    at: [0, 0, z],
+    turn: [tilt, tilt * 0.6, 0],
+    shape: { kind: "torus", radius, tube: 1.2 },
+    color: z > 2 ? AIR : AIR_SHADE,
+    shine: 0,
     outline: false,
   };
 }
 
-/** A jaw of the ant lion: a long, bent hook. */
-function jaw(side: number): Part {
-  return {
-    name: side < 0 ? "jaw-left" : "jaw-right",
-    at: [side * 3, 7, 2.5],
-    turn: [0, 0, -side * 0.35],
-    shape: { kind: "cone", radius: 1.3, length: 9 },
-    shapeAt: [0, 4, 0],
-    color: ANT_LION_BROWN,
-    outline: false,
-  };
-}
-
-/** PROTOTYPE: a clump of sand with an ant lion in it: only its two long jaws look out at the front. */
-export const SAND_CLUMP_PART: Part = {
-  name: "clump",
-  shape: { kind: "sphere", size: [10, 10, 7] },
-  color: SAND,
+/** PROTOTYPE: the gust that opens the air vortex: three rings of air around one another, with a small leaf in them. */
+export const GUST_PART: Part = {
+  name: "gust",
+  shape: { kind: "sphere", size: [3, 3, 2] },
+  color: AIR,
   shine: 0,
   parts: [
-    grain("grain-1", [-4, 3, 5.5], 1.6),
-    grain("grain-2", [3.5, -2, 5.8], 1.3),
-    grain("grain-3", [-1, -5.5, 5], 1.5),
-    grain("grain-4", [5.5, 4, 4], 1.2),
+    gustRing("ring-1", 4.5, 3, 0.2),
+    gustRing("ring-2", 7.5, 1.5, -0.25),
+    gustRing("ring-3", 10.5, 0, 0.15),
     {
-      name: "head",
-      at: [0, 6.5, 2.5],
-      shape: { kind: "sphere", size: [4.2, 3.2, 2.6] },
-      color: ANT_LION_BROWN,
-      parts: [-1, 1].map(jaw),
+      name: "leaf",
+      at: [6, 2, 3],
+      turn: [0, 0, 0.8],
+      shape: { kind: "sphere", size: [1.6, 3.6, 0.6] },
+      color: GUST_LEAF,
+      outline: false,
     },
   ],
 };
 
-const funnel: Figure = {
-  name: "special-funnel",
-  label: "Ameisenlöwen-Trichter",
-  spec: { root: SAND_CLUMP_PART },
+const vortex: Figure = {
+  name: "special-vortex",
+  label: "Luftstrudel",
+  spec: { root: GUST_PART },
   motions: [{ name: "still", label: "Ruhe", seconds: null }],
   pose: still,
 };
@@ -668,5 +657,5 @@ export const SPECIAL_FIGURES: Record<SpecialWeapon, Figure> = {
   cork,
   doll,
   spring,
-  funnel,
+  vortex,
 };

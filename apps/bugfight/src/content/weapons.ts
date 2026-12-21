@@ -427,7 +427,7 @@ export const SPECIAL_WEAPONS = [
   "cork",
   "doll",
   "spring",
-  "funnel",
+  "vortex",
 ] as const;
 export type SpecialWeapon = (typeof SPECIAL_WEAPONS)[number];
 /** The special weapon of a new game: the chestnut rocket. */
@@ -629,29 +629,33 @@ export const WHIRL_SPRING = {
 };
 
 /**
- * PROTOTYPE (2026-12-21, branch `proto/bugfight-specials`): the ant-lion funnel ("Ameisenlöwen-Trichter"). The larva of
- * the ant lion digs a funnel in loose sand and waits at its bottom: an ant that slips over the edge slides down. Seven
- * throws a clump of sand forward. It opens a funnel there for 4 seconds. Each enemy near it slips in: it does not attack,
- * it slides to the middle, and it takes damage there. Small enemies die. After the funnel, the others fly back to their
- * path. A boss does not slip in. Its own use: it gathers a swarm at one place, and Seven shoots into it.
+ * PROTOTYPE (2026-12-21, branch `proto/bugfight-specials`): the air vortex ("Luftstrudel"), the wish of the user in place of
+ * the ant-lion funnel. Seven throws a gust forward. It turns into a vortex of air for 4 seconds, and it pulls as a
+ * gravity: the enemy shots in it fall fast into its eye and are gone. The enemies in it are caught: they circle around
+ * the eye and take damage. After the vortex, they fly back to their path. A boss is too heavy: near the eye, it takes the
+ * damage, but it does not circle. Its own use: it gathers a swarm and its shots at one place.
  */
-export const ANT_LION = {
-  /** The way forward of the clump of sand, and the time of its flight. */
+export const AIR_VORTEX = {
+  /** The gust flies forward this far in this time, and opens the vortex there. */
   reach: 300,
   seconds: 0.45,
-  /** The radius of the clump: it opens at the first enemy that it touches. */
   radius: 14,
-  /** The funnel stays for this time. In the last `closeSeconds`, it fills with sand again. */
+  /** The vortex stays for this time. In the first and the last `closeSeconds`, it grows and fades. */
   staySeconds: 4,
   closeSeconds: 0.4,
-  /** An enemy slips in when its body comes this near to the middle. */
+  /** The vortex pulls the enemies and the shots in this radius. */
   pullRadius: 230,
-  /** The enemies in it slide to the middle with this speed, and stop this near to it. */
+  /** The enemies circle at this distance from the eye. They get there at `slideSpeed`. */
+  orbit: 95,
   slideSpeed: 260,
-  middle: 28,
-  /** The damage per second to each enemy in the funnel. A boss near the middle takes it too, but does not slip in. */
+  /** The speed of the enemies on their circle, in field units per second. */
+  orbitSpeed: 420,
+  /** The shots: they fall to the eye at `fall` (more near the eye), and turn with `spin`. In `eye`, they are gone. */
+  fall: 520,
+  spin: 380,
+  eye: 22,
+  /** The damage per second to each enemy that circles. A boss in `bossRadius` of the eye takes it too. */
   damagePerSecond: 26,
-  /** A boss takes the damage when its body is this near to the middle. */
   bossRadius: 90,
 };
 /** The game holds for this time at the burst of each special weapon: only the rocket does. */
@@ -663,7 +667,7 @@ export const SPECIAL_HIT_STOP_SECONDS: Record<SpecialWeapon, number | null> = {
   cork: null,
   doll: null,
   spring: null,
-  funnel: null,
+  vortex: null,
 };
 
 /**

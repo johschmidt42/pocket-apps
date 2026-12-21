@@ -2,7 +2,7 @@ import { blastEnemies, blastThings, clearShots } from "./blast-circle.ts";
 import { isWebSpider } from "./weavers.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import {
-  ANT_LION,
+  AIR_VORTEX,
   BARK_DOLL,
   CHAMPAGNE_CORK,
   CHESTNUT_ROCKET,
@@ -14,7 +14,7 @@ import {
   type SpecialWeapon,
 } from "../content/weapons.ts";
 import { placeDoll } from "./bark-doll.ts";
-import { openFunnel } from "./ant-lion.ts";
+import { openVortex } from "./air-vortex.ts";
 import { startSpin } from "./spring-spin.ts";
 import { wrap } from "./cocoons.ts";
 import { corkBurst, flyCork, newCork } from "./cork.ts";
@@ -66,8 +66,8 @@ export const SILK_TICKS = ticksOf(SILK_BOMB.seconds);
 export const POD_TICKS = ticksOf(TOUCH_ME_NOT.seconds);
 /** The bark doll flies up just over Seven in this number of ticks. */
 export const DOLL_TICKS = ticksOf(BARK_DOLL.seconds);
-/** PROTOTYPE: the flight of the clump of sand of the ant lion. */
-export const SAND_TICKS = ticksOf(ANT_LION.seconds);
+/** PROTOTYPE: the flight of the gust of the air vortex. */
+export const GUST_TICKS = ticksOf(AIR_VORTEX.seconds);
 /** A shot that leaves the field at the top bursts there. */
 const TOP = FIELD.height / 2 + 30;
 
@@ -294,13 +294,13 @@ const SPECIAL_SIMS: Record<SpecialWeapon, SpecialSim> = {
     isAtEnd: (shot) => shot.age >= 1,
     burst: startSpin,
   },
-  // PROTOTYPE: a clump of sand flies forward as the silk bomb does. It opens a funnel of the ant lion (`sim/ant-lion.ts`).
-  funnel: {
-    speed: ANT_LION.reach / ANT_LION.seconds,
+  // PROTOTYPE: a gust flies forward as the silk bomb does. It opens an air vortex (`sim/air-vortex.ts`).
+  vortex: {
+    speed: AIR_VORTEX.reach / AIR_VORTEX.seconds,
     fan: null,
     speedUp: null,
-    radius: ANT_LION.radius,
-    isAtEnd: (shot) => shot.age >= SAND_TICKS,
-    burst: openFunnel,
+    radius: AIR_VORTEX.radius,
+    isAtEnd: (shot) => shot.age >= GUST_TICKS,
+    burst: openVortex,
   },
 };

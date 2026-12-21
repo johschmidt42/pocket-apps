@@ -97,7 +97,7 @@ import type {
   Burn,
   Cocoon,
   Doll,
-  Funnel,
+  Vortex,
   SpringSpin,
   Fluff,
   Magazine,
@@ -817,8 +817,8 @@ export type GameState = {
   /** PROTOTYPE: the wave of the watering can, or null. */
   /** PROTOTYPE: the spin of the whirl spring, or null (`sim/spring-spin.ts`). */
   springSpin: SpringSpin | null;
-  /** PROTOTYPE: the funnels of the ant lion in the field. */
-  funnels: Funnel[];
+  /** PROTOTYPE: the air vortices in the field. */
+  vortices: Vortex[];
   /** The bursts of the special shots in this tick. `step()` empties the list at the start of each tick. */
   specialBursts: SpecialBurst[];
   /** The wrapped enemies. */
@@ -993,7 +993,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     pods: [],
     doll: null,
     springSpin: null,
-    funnels: [],
+    vortices: [],
     specialBursts: [],
     cocoons: [],
     burns: [],

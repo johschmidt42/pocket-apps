@@ -247,28 +247,28 @@ export type SpringSpin = {
   power: number;
 };
 
-/** PROTOTYPE: a funnel of the ant lion in the field (`sim/ant-lion.ts`). */
-export type Funnel = {
+/** PROTOTYPE: an air vortex in the field (`sim/air-vortex.ts`). */
+export type Vortex = {
   x: number;
   y: number;
   /** The ticks since it opened. */
   age: number;
-  /** The size of its circle and the strength of its pull: 1 without a step of its power. */
+  /** The size of its circle and the strength of its damage: 1 without a step of its power. */
   size: number;
   power: number;
 };
 
 /**
  * The silk around a wrapped enemy. While `wrapTicks` is over 0, the enemy does not move and does not attack. Then the
- * silk tears, and the enemy glides back into its path for `settleTicks`. PROTOTYPE: `sand` is true for an enemy in the
- * funnel of an ant lion: it is held as in silk, but the picture shows no silk.
+ * silk tears, and the enemy glides back into its path for `settleTicks`. PROTOTYPE: `held` is true for an enemy in an
+ * air vortex: it is held as in silk and circles there, but the picture shows no silk.
  */
 export type Cocoon = {
   /** The id of the enemy. */
   id: number;
   wrapTicks: number;
   settleTicks: number;
-  sand?: boolean;
+  held?: boolean;
 };
 
 /** The fire of a chili stone on an enemy (`sim/core-effects.ts`). */

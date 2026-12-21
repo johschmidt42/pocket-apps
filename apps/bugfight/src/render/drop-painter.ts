@@ -611,36 +611,36 @@ function paintSpring(context: Context): void {
   context.restore();
 }
 
-/** PROTOTYPE: a charge of the funnel of the ant lion: a round pit of sand with two jaws in the middle. */
-function paintSandPit(context: Context): void {
+/** PROTOTYPE: a charge of the air vortex: a white spiral of air with a green leaf. */
+function paintVortex(context: Context): void {
   context.save();
   context.translate(64, 64);
+  context.lineCap = "round";
+  for (const [width, color] of [
+    [12, "#2b1a0c"],
+    [7, "#eef6ff"],
+  ] as const) {
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.beginPath();
+    for (let step = 0; step <= 100; step++) {
+      const turn = (step / 100) * Math.PI * 4.5;
+      const radius = 3 + (step / 100) * 36;
+      const x = Math.cos(turn) * radius;
+      const y = -Math.sin(turn) * radius;
+      if (step === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.stroke();
+  }
   inked(
     context,
     () => {
       context.beginPath();
-      context.arc(0, 0, 38, 0, Math.PI * 2);
+      context.ellipse(28, -26, 6, 12, 0.7, 0, Math.PI * 2);
     },
-    "#d9bf86",
+    "#7fa64a",
   );
-  for (const [radius, color] of [
-    [26, "#c4a56c"],
-    [14, "#a88a52"],
-  ] as const) {
-    context.fillStyle = color;
-    context.beginPath();
-    context.arc(0, 0, radius, 0, Math.PI * 2);
-    context.fill();
-  }
-  context.strokeStyle = "#5b3b22";
-  context.lineWidth = 5;
-  context.lineCap = "round";
-  context.beginPath();
-  context.moveTo(-6, 2);
-  context.quadraticCurveTo(-14, -12, -8, -22);
-  context.moveTo(6, 2);
-  context.quadraticCurveTo(14, -12, 8, -22);
-  context.stroke();
   context.restore();
 }
 
@@ -668,8 +668,8 @@ function paintCharge(context: Context, special: SpecialWeapon): void {
     case "spring":
       paintSpring(context);
       return;
-    case "funnel":
-      paintSandPit(context);
+    case "vortex":
+      paintVortex(context);
       return;
   }
 }

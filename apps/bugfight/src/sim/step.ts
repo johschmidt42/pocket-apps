@@ -25,7 +25,7 @@ import { circleMaple } from "./maple.ts";
 import { stingBack } from "./nettle.ts";
 import { movePods, podHits } from "./pods.ts";
 import { moveDoll } from "./bark-doll.ts";
-import { moveFunnels } from "./ant-lion.ts";
+import { moveVortices } from "./air-vortex.ts";
 import { moveSpin } from "./spring-spin.ts";
 import { nextWave } from "./round.ts";
 import { cuckooBalls } from "./cuckoo-balls.ts";
@@ -78,7 +78,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   movePods(state);
   moveDoll(state, events);
   moveSpin(state, events);
-  moveFunnels(state, events);
+  moveVortices(state, events);
   fireSpecial(state, alive && input.special && !player.onlyPrimary, events);
   moveCocoons(state, events);
   drySticky(state);

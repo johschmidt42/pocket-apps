@@ -55,7 +55,7 @@ import { createFinaleView } from "./finale-view.ts";
 import { createRefillsView } from "./refills-view.ts";
 import { createPodsView } from "./pods-view.ts";
 import { createDollView } from "./doll-view.ts";
-import { createFunnelsView } from "./funnels-view.ts";
+import { createVortexView } from "./vortex-view.ts";
 import { spinOf } from "../sim/spring-spin.ts";
 import { createResinView } from "./resin-view.ts";
 import { createTalismansView } from "./talismans-view.ts";
@@ -353,7 +353,7 @@ const SCENE_ORDER = [
   "drops",
   "pods",
   "doll",
-  "antLion",
+  "airVortex",
   "seeds",
   "refills",
   "finale",
@@ -491,7 +491,7 @@ const UPDATE_ORDER = allLayers([
   "drops",
   "pods",
   "doll",
-  "antLion",
+  "airVortex",
   "seeds",
   "refills",
   "finale",
@@ -630,7 +630,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const burns = createBurnsView();
   const pods = createPodsView();
   const doll = createDollView();
-  const antLion = createFunnelsView();
+  const airVortex = createVortexView();
   const resin = createResinView();
   const gallery = createGalleryView();
   const armory = createArmoryView();
@@ -1593,13 +1593,13 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       reset: null,
       dispose: doll.dispose,
     },
-    antLion: {
-      object: antLion.object,
+    airVortex: {
+      object: airVortex.object,
       update: (state, moment) => {
-        antLion.update(state, moment.alpha);
+        airVortex.update(state, moment.alpha);
       },
       reset: null,
-      dispose: antLion.dispose,
+      dispose: airVortex.dispose,
     },
     pods: {
       object: pods.object,

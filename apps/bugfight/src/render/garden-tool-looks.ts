@@ -1,15 +1,15 @@
 import { CircleGeometry, Color, Group, Mesh, MeshBasicMaterial, RingGeometry } from "three";
 import { ease } from "../models/pose.ts";
-import { SAND_TICKS } from "../sim/specials.ts";
+import { GUST_TICKS } from "../sim/specials.ts";
 import type { Burst } from "./particles.ts";
 import type { BurstLook, FlightLook, SpecialLook } from "./special-looks.ts";
 
 /**
- * PROTOTYPE (2026-12-21): the looks of the whirl spring and of the funnel of the ant lion, in one file.
+ * PROTOTYPE (2026-12-21): the looks of the whirl spring and of the air vortex, in one file.
  * - The whirl spring has no flight. When it lets go, a ring of brass light grows around Seven, and sparks fly. Seven
  *   himself spins in `player-view.ts`; the stones are plain stones.
- * - The clump of sand tumbles in a small arc, and its shadow stays on the ground (as the pod of the touch-me-not). When
- *   it lands, grains of sand fly. The funnel itself is in `funnels-view.ts`.
+ * - The gust tumbles in a small arc, and its shadow stays on the ground (as the pod of the touch-me-not). When it opens,
+ *   bits of leaves fly. The vortex itself is in `vortex-view.ts`.
  */
 
 /** A flight in an arc of `ticks`. The figure is `scale` times as large, and it turns over `tumble` radians a second. */
@@ -85,10 +85,10 @@ const SPRING_SPARKS: Burst = {
   fall: 0,
 };
 
-/** The grains of sand when the funnel opens and when it closes. */
-export const SAND_GRAINS: Burst = {
+/** The bits of leaves and the dust when the vortex opens and when it blows out. */
+export const VORTEX_LEAVES: Burst = {
   count: 22,
-  colors: [new Color("#d9bf86"), new Color("#a88a52"), new Color("#efe0b4")],
+  colors: [new Color("#7fa64a"), new Color("#c9b27a"), new Color("#eef6ff")],
   slowest: 40,
   fastest: 220,
   size: 3.4,
@@ -119,11 +119,11 @@ export const SPRING_LOOK: SpecialLook = {
   trauma: 0.06,
 };
 
-export const FUNNEL_LOOK: SpecialLook = {
-  flight: arcFlight(SAND_TICKS, 1.6, 9),
-  burst: ringBurst("#f2dca0", 120, 0.35),
+export const VORTEX_LOOK: SpecialLook = {
+  flight: arcFlight(GUST_TICKS, 1.6, 9),
+  burst: ringBurst("#eef6ff", 140, 0.35),
   launch: null,
   trail: [],
-  burstParticles: [SAND_GRAINS],
+  burstParticles: [VORTEX_LEAVES],
   trauma: 0.08,
 };
