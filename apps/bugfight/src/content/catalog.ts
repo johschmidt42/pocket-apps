@@ -84,7 +84,10 @@ export const firstTalismans = (): PartId | null =>
 export const firstLoop = (): PartId | null =>
   firstPartWith(({ stock }) => stock.talismanPlaces > NO_TALISMANS.places);
 
-/** The chapters with a column in the overview: all parts with a fork. The tutorial sells only spots. */
-export const CATALOG_PARTS: readonly PartId[] = CAMPAIGN.filter(({ levels }) =>
-  levels.some((level) => level.kind === "workshop" && level.fork !== undefined),
+/**
+ * The chapters with a column in the overview: all parts that start with a workshop (the fork workshop; in chapter 6 it
+ * has no fork yet). The tutorial sells only spots.
+ */
+export const CATALOG_PARTS: readonly PartId[] = CAMPAIGN.filter(
+  ({ levels }) => levels[0]?.kind === "workshop",
 ).map(({ id }) => id);

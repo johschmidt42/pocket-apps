@@ -13,13 +13,21 @@ const partsOf = (steps: { part: string | null }[]) => steps.map(({ part }) => pa
 
 describe("the overview of all that the mechanic sells", () => {
   test("each step of an upgrade stands in the first chapter that sells it", () => {
-    expect(CATALOG_PARTS).toEqual(["chapter1", "chapter2", "chapter3", "chapter4", "chapter5"]);
+    expect(CATALOG_PARTS).toEqual([
+      "chapter1",
+      "chapter2",
+      "chapter3",
+      "chapter4",
+      "chapter5",
+      "chapter6",
+    ]);
     expect(partsOf(stepsOfUpgrade("strength"))).toEqual([
       "chapter1",
       "chapter1",
       "chapter2",
       "chapter3",
       "chapter4",
+      "chapter6",
     ]);
     expect(partsOf(stepsOfUpgrade("charges"))).toEqual(["chapter2", "chapter3"]);
     for (const name of UPGRADE_NAMES) {
@@ -54,6 +62,7 @@ describe("the overview of all that the mechanic sells", () => {
       ["berries", 120, "chapter3"],
       ["balsam", 120, "chapter4"],
       ["cork", 130, "chapter5"],
+      ["doll", 130, "chapter6"],
     ] as const) {
       expect(stepsOfSpecial(special, [])[0]).toEqual({ step: 1, price, part });
       expect(partsOf(stepsOfSpecial(special, [])).slice(1)).toEqual([part, part, part]);

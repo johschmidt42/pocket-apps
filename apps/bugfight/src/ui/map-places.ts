@@ -125,6 +125,25 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "old-vault": { x: 49.5, y: 34.5, place: "top-[34.5cqw] left-[49.5cqw]", size: "step" },
   "woodlouse-workshop": { x: 57.5, y: 37, place: "top-[37cqw] left-[57.5cqw]", size: "step" },
   "iron-woodlouse": { x: 78, y: 35.4, place: "top-[35.4cqw] left-[78cqw]", size: "end" },
+  // Chapter 6: the greenhouse has no painted map yet. Its path is the snake of chapter 5: the same order of steps, mini
+  // bosses and workshops.
+  "potting-workshop": { x: 16, y: 15.5, place: "top-[15.5cqw] left-[16cqw]", size: "step" },
+  "seed-trays": { x: 31, y: 17.5, place: "top-[17.5cqw] left-[31cqw]", size: "step" },
+  "tomato-house": { x: 46, y: 15, place: "top-[15cqw] left-[46cqw]", size: "step" },
+  "pest-control": { x: 61, y: 17.5, place: "top-[17.5cqw] left-[61cqw]", size: "step" },
+  "orchid-house": { x: 74.5, y: 15.5, place: "top-[15.5cqw] left-[74.5cqw]", size: "step" },
+  "walking-leaf": { x: 86, y: 23, place: "top-[23cqw] left-[86cqw]", size: "mini" },
+  "leaf-workshop": { x: 75, y: 23.5, place: "top-[23.5cqw] left-[75cqw]", size: "step" },
+  "cactus-house": { x: 62, y: 24.5, place: "top-[24.5cqw] left-[62cqw]", size: "step" },
+  "midday-heat": { x: 49, y: 25.5, place: "top-[25.5cqw] left-[49cqw]", size: "step" },
+  "palm-house": { x: 31, y: 24.5, place: "top-[24.5cqw] left-[31cqw]", size: "step" },
+  "atlas-moth": { x: 14, y: 28, place: "top-[28cqw] left-[14cqw]", size: "mini" },
+  "moth-workshop": { x: 22.5, y: 36.5, place: "top-[36.5cqw] left-[22.5cqw]", size: "step" },
+  "bog-bench": { x: 31.5, y: 34.5, place: "top-[34.5cqw] left-[31.5cqw]", size: "step" },
+  "feeding-time": { x: 40.5, y: 37, place: "top-[37cqw] left-[40.5cqw]", size: "step" },
+  jungle: { x: 49.5, y: 34.5, place: "top-[34.5cqw] left-[49.5cqw]", size: "step" },
+  "mantis-workshop": { x: 57.5, y: 37, place: "top-[37cqw] left-[57.5cqw]", size: "step" },
+  "praying-mantis": { x: 78, y: 35.4, place: "top-[35.4cqw] left-[78cqw]", size: "end" },
 };
 
 /**

@@ -1,6 +1,10 @@
 import { CoalSign } from "./coal-sign.tsx";
 import { MousetrapSign } from "./mousetrap-sign.tsx";
 import { CandleSign } from "./candle-sign.tsx";
+import { FeedingSign } from "./feeding-sign.tsx";
+import { HeatSign } from "./heat-sign.tsx";
+import { JungleSign } from "./jungle-sign.tsx";
+import { PoisonSign } from "./poison-sign.tsx";
 import { VaultSign } from "./vault-sign.tsx";
 import { FrogSign } from "./frog-sign.tsx";
 import { StormSign } from "./storm-sign.tsx";
@@ -2274,6 +2278,15 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "old-drain": silverfish,
   candlelight: <CandleSign />,
   "old-vault": <VaultSign />,
+  "seed-trays": fungusgnat,
+  "tomato-house": whitefly,
+  "pest-control": <PoisonSign />,
+  "orchid-house": froghopper,
+  "cactus-house": mealybug,
+  "midday-heat": <HeatSign />,
+  "palm-house": owlbutterfly,
+  "feeding-time": <FeedingSign />,
+  jungle: <JungleSign />,
 };
 
 /**

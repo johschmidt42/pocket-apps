@@ -80,6 +80,7 @@ export const MAP_MUSIC = {
   chapter3: "musicMapPicnic",
   chapter4: "musicMapPond",
   chapter5: "musicMapCellar",
+  chapter6: "musicMapGreenhouse",
 } as const satisfies Record<PartId, SoundName>;
 
 /** The music of the menus, and of a shower of rain in a fight. */

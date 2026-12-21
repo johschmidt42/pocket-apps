@@ -118,7 +118,7 @@ it("shows the things on the workbench with their prices; a click on one buys it,
   const user = userEvent.setup();
   await user.click(
     screen.getByRole("button", {
-      name: "Bigger magazine: Step 0 of 4. Now: 24 shots. Next step: 28 shots. Buy for 150 pollen",
+      name: "Bigger magazine: Step 0 of 5. Now: 24 shots. Next step: 28 shots. Buy for 150 pollen",
     }),
   );
   expect(calls.onBuy).toHaveBeenCalledWith("magazine");
@@ -157,7 +157,7 @@ it("names the pollen that Seven lacks for a thing, and a click on it buys nothin
 it("tells a thing at the end of this chapter from a thing that Seven has in full", () => {
   workshop({
     progress: {
-      upgrades: { strength: 2, magazine: 4, charges: 0 },
+      upgrades: { strength: 2, magazine: 5, charges: 0 },
       talismans: { owned: ["pouch"], worn: ["pouch"], places: 1 },
     },
   });
@@ -428,7 +428,7 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
   await user.click(screen.getByRole("button", { name: /^Touch-me-not: .* Buy for 120 pollen$/ }));
   await user.click(screen.getByRole("button", { name: /^River pearl: .* Buy for 250 pollen$/ }));
   await user.click(
-    screen.getByRole("button", { name: /^More strength: Step 4 of 5\. .* Buy for 500 pollen$/ }),
+    screen.getByRole("button", { name: /^More strength: Step 4 of 6\. .* Buy for 500 pollen$/ }),
   );
   expect(calls.onBuy.mock.calls).toEqual([["pierce"], ["balsam"], ["pearl"], ["strength"]]);
 });

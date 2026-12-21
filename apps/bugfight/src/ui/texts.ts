@@ -322,6 +322,7 @@ const ENGLISH = {
     musicMapPicnic: "Picnic",
     musicMapPond: "Pond",
     musicMapCellar: "Vaulted Cellar",
+    musicMapGreenhouse: "Greenhouse",
     musicRain: "Shower of rain",
   } satisfies Record<OtherPiece, string>,
   musicPlaces:
@@ -2877,6 +2878,7 @@ const ENGLISH = {
     chapter3: "Chapter 3 · The Picnic",
     chapter4: "Chapter 4 · The Pond",
     chapter5: "Chapter 5 · The Vaulted Cellar",
+    chapter6: "Chapter 6 · The Greenhouse",
   } satisfies Record<PartId, string>,
   levelNames: {
     "first-wings": "First Wings",
@@ -2968,6 +2970,23 @@ const ENGLISH = {
     "old-vault": "The Old Vault",
     "woodlouse-workshop": "Workshop",
     "iron-woodlouse": "The Iron Woodlouse",
+    "potting-workshop": "The Potting Bench",
+    "seed-trays": "The Seed Trays",
+    "tomato-house": "The Tomato House",
+    "pest-control": "Pest Control",
+    "orchid-house": "The Orchid House",
+    "walking-leaf": "The Walking Leaf",
+    "leaf-workshop": "Workshop",
+    "cactus-house": "The Cactus House",
+    "midday-heat": "Midday Heat",
+    "palm-house": "The Palm House",
+    "atlas-moth": "The Atlas Moth",
+    "moth-workshop": "Workshop",
+    "bog-bench": "The Bog Bench",
+    "feeding-time": "Feeding Time",
+    jungle: "The Jungle",
+    "mantis-workshop": "Workshop",
+    "praying-mantis": "The Praying Mantis",
   } satisfies Record<LevelId, string>,
   /** The round arrows at the sides of the map: they go to the part before or after. */
   goToPart: (name: string) => `Go to ${name}`,
@@ -3464,7 +3483,7 @@ const ENGLISH = {
   /** The pollen that Seven has, at the jar of the workshop. */
   pollenOwned: (pollen: number) => `Your pollen: ${String(pollen)}`,
   /** The map after the last level. */
-  campaignDone: "Chapter 5 complete! Chapter 6 comes soon.",
+  campaignDone: "Chapter 6 complete! Chapter 7 comes soon.",
   /** The end of a won level of the campaign. */
   levelWon: "Level cleared!",
   /** The title after the last level of a part in one journey. */
@@ -3475,6 +3494,7 @@ const ENGLISH = {
     chapter3: "Chapter 3 cleared!",
     chapter4: "Chapter 4 cleared!",
     chapter5: "Chapter 5 cleared!",
+    chapter6: "Chapter 6 cleared!",
   } satisfies Record<PartId, string>,
   /** The grains that the pollen pouch (a talisman) added. */
   pouchBonus: (bonus: number) => `Pollen pouch: +${String(bonus)}`,
@@ -3803,6 +3823,7 @@ const GERMAN: Texts = {
     musicMapPicnic: "Picknick",
     musicMapPond: "Teich",
     musicMapCellar: "Gewölbekeller",
+    musicMapGreenhouse: "Gewächshaus",
     musicRain: "Regenschauer",
   },
   musicPlaces:
@@ -6340,6 +6361,7 @@ const GERMAN: Texts = {
     chapter3: "Kapitel 3 · Das Picknick",
     chapter4: "Kapitel 4 · Der Teich",
     chapter5: "Kapitel 5 · Der Gewölbekeller",
+    chapter6: "Kapitel 6 · Das Gewächshaus",
   },
   levelNames: {
     "first-wings": "Erste Flügel",
@@ -6431,6 +6453,23 @@ const GERMAN: Texts = {
     "old-vault": "Das alte Gewölbe",
     "woodlouse-workshop": "Werkstatt",
     "iron-woodlouse": "Die Eiserne Assel",
+    "potting-workshop": "Der Pflanztisch",
+    "seed-trays": "Die Anzuchtschalen",
+    "tomato-house": "Das Tomatenhaus",
+    "pest-control": "Schädlingsbekämpfung",
+    "orchid-house": "Das Orchideenhaus",
+    "walking-leaf": "Das Wandelnde Blatt",
+    "leaf-workshop": "Werkstatt",
+    "cactus-house": "Das Kakteenhaus",
+    "midday-heat": "Mittagshitze",
+    "palm-house": "Das Palmenhaus",
+    "atlas-moth": "Der Atlasspinner",
+    "moth-workshop": "Werkstatt",
+    "bog-bench": "Das Moorbeet",
+    "feeding-time": "Fütterungszeit",
+    jungle: "Der Dschungel",
+    "mantis-workshop": "Werkstatt",
+    "praying-mantis": "Die Gottesanbeterin",
   },
   goToPart: (name) => `Zu ${name}`,
   bossLevel: "Bosskampf",
@@ -6887,7 +6926,7 @@ const GERMAN: Texts = {
   levelLabel: (number, name, cleared, full, got) =>
     `Level ${String(number)}: ${name}${cleared ? ` (${["geschafft", ...got.map((bonus) => bonus.charAt(0).toLowerCase() + bonus.slice(1)), ...(full ? ["komplett"] : [])].join(", ")})` : ""}`,
   pollenOwned: (pollen) => `Deine Pollen: ${String(pollen)}`,
-  campaignDone: "Kapitel 5 geschafft! Kapitel 6 kommt bald.",
+  campaignDone: "Kapitel 6 geschafft! Kapitel 7 kommt bald.",
   levelWon: "Level geschafft!",
   partCleared: {
     tutorial: "Tutorial geschafft!",
@@ -6896,6 +6935,7 @@ const GERMAN: Texts = {
     chapter3: "Kapitel 3 geschafft!",
     chapter4: "Kapitel 4 geschafft!",
     chapter5: "Kapitel 5 geschafft!",
+    chapter6: "Kapitel 6 geschafft!",
   },
   pouchBonus: (bonus) => `Pollenbeutel: +${String(bonus)}`,
   thistleBonus: (bonus) => `Distelkopf: +${String(bonus)}`,

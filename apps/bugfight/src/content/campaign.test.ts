@@ -76,6 +76,7 @@ describe("the campaign", () => {
       "chapter3",
       "chapter4",
       "chapter5",
+      "chapter6",
     ]);
     expect(CAMPAIGN[0]?.scene).toBe("garden");
     expect(CAMPAIGN_LEVELS.map(({ level }) => level.id)).toEqual(LEVEL_IDS);
@@ -115,13 +116,16 @@ describe("the campaign", () => {
       greeting: "fork",
       form: "trails",
     });
-    // Each chapter has one fork: its first level.
+    // Each chapter has one fork: its first level. The fork of chapter 6 comes later (the user, 2026-12-21): its first
+    // level is a workshop with no fork.
     const forks = CAMPAIGN_LEVELS.filter(
       ({ level }) => level.kind === "workshop" && level.fork !== undefined,
     );
     expect(forks.map(({ level }) => level)).toEqual(
-      CAMPAIGN.slice(1).map((part) => part.levels[0]),
+      CAMPAIGN.slice(1, -1).map((part) => part.levels[0]),
     );
+    expect(levelOf("potting-workshop")).toMatchObject({ kind: "workshop", greeting: "sun" });
+    expect(CAMPAIGN.at(-1)?.levels[0]?.id).toBe("potting-workshop");
     // The two mini bosses: the bullet ant first, at least 3 levels before the seed cracker (the user, 2026-12-10).
     const ids = chapter?.levels.map((level) => level.id) ?? [];
     expect(levelOf("bullet-ant")).toMatchObject({ boss: "bulletant", form: "burrow" });
@@ -211,6 +215,7 @@ describe("the campaign", () => {
       chapter3: [...first, "berries"],
       chapter4: [...first, "berries", "balsam"],
       chapter5: [...first, "berries", "balsam", "cork"],
+      chapter6: [...first, "berries", "balsam", "cork", "doll"],
     };
     for (const { id, part, stock } of shops) {
       // The user switched the double holster off for now (2026-12-14).
@@ -407,6 +412,9 @@ describe("the campaign", () => {
       ["deathwatch", "little-heart"],
       ["roach-king", "little-heart"],
       ["iron-woodlouse", "heart"],
+      ["walking-leaf", "little-heart"],
+      ["atlas-moth", "little-heart"],
+      ["praying-mantis", "heart"],
     ]);
   });
 
@@ -526,6 +534,16 @@ describe("the campaign", () => {
       "old-drain": 2,
       candlelight: 2,
       "old-vault": 2,
+      "seed-trays": 0,
+      "tomato-house": 0,
+      "pest-control": 0,
+      "orchid-house": 0,
+      "cactus-house": 1,
+      "midday-heat": 1,
+      "palm-house": 1,
+      "bog-bench": 2,
+      "feeding-time": 2,
+      jungle: 2,
     });
   });
 
@@ -608,8 +626,8 @@ describe("the campaign", () => {
         stock: { upgrades: { strength: 2, magazine: 1, charges: 0 } },
       });
     }
-    expect(UPGRADES.strength.prices).toEqual([150, 200, 300, 400, 500]);
-    expect(UPGRADES.magazine.prices).toEqual([150, 250, 350, 450]);
+    expect(UPGRADES.strength.prices).toEqual([150, 200, 300, 400, 500, 600]);
+    expect(UPGRADES.magazine.prices).toEqual([150, 250, 350, 450, 550]);
   });
 
   it("names the highest fire power of a chapter, and in the tutorial the one of chapter 1", () => {

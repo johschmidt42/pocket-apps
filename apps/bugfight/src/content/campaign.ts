@@ -1,4 +1,5 @@
 import { withLamps } from "./lamps.ts";
+import { withFlytraps } from "./flytraps.ts";
 import { PEARL_POLLEN } from "./pearl.ts";
 import { STORM_POLLEN } from "./storm.ts";
 import { FROG_POLLEN } from "./frog.ts";
@@ -32,9 +33,9 @@ import { PEARL } from "./pearl.ts";
 import { FROG } from "./frog.ts";
 import { STORM } from "./storm.ts";
 import { CANDLES, CANDLES_POLLEN } from "./candles.ts";
-import { FEEDING } from "./feeding.ts";
-import { POISON } from "./poison.ts";
-import { HEAT } from "./heat.ts";
+import { FEEDING, FEEDING_POLLEN } from "./feeding.ts";
+import { POISON, POISON_POLLEN } from "./poison.ts";
+import { HEAT, HEAT_POLLEN } from "./heat.ts";
 import { MOUSETRAPS, MOUSETRAPS_POLLEN } from "./mousetraps.ts";
 import { SWATTER, SWATTER_POLLEN } from "./swatter.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
@@ -155,6 +156,23 @@ export const LEVEL_IDS = [
   "old-vault",
   "woodlouse-workshop",
   "iron-woodlouse",
+  "potting-workshop",
+  "seed-trays",
+  "tomato-house",
+  "pest-control",
+  "orchid-house",
+  "walking-leaf",
+  "leaf-workshop",
+  "cactus-house",
+  "midday-heat",
+  "palm-house",
+  "atlas-moth",
+  "moth-workshop",
+  "bog-bench",
+  "feeding-time",
+  "jungle",
+  "mantis-workshop",
+  "praying-mantis",
 ] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
@@ -302,6 +320,7 @@ export const PART_IDS = [
   "chapter3",
   "chapter4",
   "chapter5",
+  "chapter6",
 ] as const;
 export type PartId = (typeof PART_IDS)[number];
 
@@ -674,6 +693,23 @@ const CHAPTER_5_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   silverfish: 1.5,
   cellarspider: 1.5,
   millipede: 1.5,
+};
+
+/**
+ * The tougher enemies of chapter 6: Seven brings the end gear of chapter 5. The known guests are 1.1 times as tough as in
+ * chapter 5. The new guests of the greenhouse (from the fungus gnats to the owl butterflies) are not in the list: their
+ * hit points are for this chapter. The chapter is harder through more danger: the poison, the heat, the swarms.
+ */
+const CHAPTER_6_TOUGHER: Partial<Record<EnemyKindName, number>> = {
+  ant: 5.6,
+  fireant: 5.6,
+  leafcutter: 5.6,
+  carpenter: 5.2,
+  woodant: 5.2,
+  kamikaze: 5.6,
+  mosquito: 5,
+  hoverfly: 3,
+  caterpillar: 4,
 };
 
 export const CAMPAIGN: CampaignPart[] = [
@@ -1935,6 +1971,241 @@ export const CAMPAIGN: CampaignPart[] = [
       { id: "iron-woodlouse", pollen: 150, kind: "boss", boss: "ironwoodlouse", form: "well" },
     ],
   },
+  {
+    // Chapter 6: the greenhouse (Claude's plan, 2026-12-21). The idea is that the plants fight back: the Venus flytraps
+    // are a tool of the player. The way goes from the potting bench through the glass houses to the dome of the mantis.
+    // See "Chapter 6" in CAMPAIGN.md.
+    id: "chapter6",
+    scene: "greenhouse",
+    tougher: CHAPTER_6_TOUGHER,
+    levels: [
+      // The first level of the chapter: the workshop on the potting bench. Its fork comes later (the user, 2026-12-21).
+      {
+        id: "potting-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "pot" },
+        stock: STOCKS_OF_CHAPTER_6.first,
+        form: "potting",
+        greeting: "sun",
+      },
+      // The seed trays: the fungus gnats rise out of the soil.
+      {
+        id: "seed-trays",
+        pollen: 80,
+        kind: "waves",
+        form: "potting",
+        waves: [
+          ["fungusgnats"],
+          ["ants"],
+          ["fungusgnats", "caterpillars"],
+          ["leafcutters", "fungusgnats"],
+          ["fungusgnats", "hoverflies"],
+        ],
+        moves: [
+          null,
+          { formation: "wheels", entry: "spiral", motion: "orbit" },
+          null,
+          { entry: "swoop", motion: "sweep" },
+          { entry: "loop", motion: "bounce" },
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // The tomato house: the whiteflies in their clouds.
+      {
+        id: "tomato-house",
+        pollen: 80,
+        kind: "waves",
+        form: "tomatoes",
+        waves: [
+          ["whiteflies"],
+          ["fireants"],
+          ["whiteflies", "fungusgnats"],
+          ["whiteflies", "carpenters"],
+          ["mosquitoes", "whiteflies"],
+        ],
+        moves: [
+          null,
+          { formation: "coil", entry: "helix", motion: "pendulum" },
+          null,
+          { entry: "fountain", motion: "dart" },
+          null,
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // The first hazard level: the gardener sprays poison against the pests.
+      {
+        id: "pest-control",
+        pollen: POISON_POLLEN,
+        kind: "hazard",
+        hazard: "poison",
+        form: "tomatoes",
+      },
+      // The orchid house: the froghoppers and their foam.
+      {
+        id: "orchid-house",
+        pollen: 80,
+        kind: "waves",
+        form: "orchids",
+        waves: [
+          ["froghoppers"],
+          ["hoverflies"],
+          ["froghoppers", "whiteflies"],
+          ["woodants", "froghoppers"],
+          ["froghoppers", "fungusgnats"],
+        ],
+        moves: [
+          null,
+          { formation: "lily", entry: "eight", motion: "breathe" },
+          null,
+          { entry: "zigzag", motion: "march" },
+          null,
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // The first mini boss: the Walking Leaf hides among the leaves that fall.
+      { id: "walking-leaf", pollen: 90, kind: "boss", boss: "walkingleaf", form: "orchids" },
+      {
+        id: "leaf-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "pot", trick: "flip" },
+        stock: STOCKS_OF_CHAPTER_6.second,
+        form: "orchids",
+        greeting: "veins",
+      },
+      // The cactus house: the mealybugs in their wax wool, carried by their ants.
+      {
+        id: "cactus-house",
+        pollen: 80,
+        kind: "waves",
+        form: "cacti",
+        waves: [
+          ["mealybugs"],
+          ["froghoppers"],
+          ["mealybugs", "fungusgnats"],
+          ["fireants", "whiteflies"],
+          ["mealybugs", "froghoppers"],
+        ],
+        moves: [
+          { formation: "pillars", entry: "rain", motion: "sway" },
+          null,
+          { entry: "sides", motion: "split" },
+          { entry: "corners", motion: "figure8" },
+          { entry: "rise", motion: "dive" },
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // The second hazard level: the drops on the glass of the roof focus the sun.
+      { id: "midday-heat", pollen: HEAT_POLLEN, kind: "hazard", hazard: "heat", form: "cacti" },
+      // The palm house: the owl butterflies with the eyes on their wings.
+      {
+        id: "palm-house",
+        pollen: 80,
+        kind: "waves",
+        form: "palmhouse",
+        waves: [
+          ["owlbutterflies"],
+          ["leafcutters"],
+          ["owlbutterflies", "whiteflies"],
+          ["mealybugs", "owlbutterflies"],
+          ["owlbutterflies", "froghoppers"],
+        ],
+        moves: [
+          null,
+          { formation: "windmill", entry: "burst", motion: "scatter" },
+          null,
+          { motion: "flyby" },
+          null,
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // The second mini boss: the Atlas Moth, with the heads of snakes on its wings.
+      { id: "atlas-moth", pollen: 90, kind: "boss", boss: "atlasmoth", form: "palmhouse" },
+      {
+        id: "moth-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "pot", trick: "twist" },
+        stock: STOCKS_OF_CHAPTER_6.third,
+        form: "palmhouse",
+        greeting: "dust",
+      },
+      // The bog bench: among the pitcher plants and the sundews.
+      {
+        id: "bog-bench",
+        pollen: 80,
+        kind: "waves",
+        form: "carnivores",
+        waves: [
+          ["fungusgnats", "whiteflies"],
+          ["kamikazes"],
+          ["froghoppers", "mealybugs"],
+          ["owlbutterflies"],
+          ["mealybugs", "fireants"],
+        ],
+        moves: [
+          null,
+          { formation: "fish", entry: "cascade", motion: "ripple" },
+          { entry: "braid", motion: "swap" },
+          null,
+          { motion: "lanes" },
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // The third hazard level: Seven feeds the swarms to the large hungry flytraps.
+      {
+        id: "feeding-time",
+        pollen: FEEDING_POLLEN,
+        kind: "hazard",
+        hazard: "feeding",
+        form: "carnivores",
+      },
+      // The jungle: the longest level, with nearly all guests of the chapter.
+      {
+        id: "jungle",
+        pollen: 110,
+        kind: "waves",
+        form: "carnivores",
+        waves: [
+          ["owlbutterflies", "fungusgnats"],
+          ["ants"],
+          ["froghoppers", "whiteflies"],
+          ["mealybugs", "hoverflies"],
+          ["owlbutterflies", "froghoppers"],
+          ["mealybugs", "owlbutterflies", "fungusgnats"],
+        ],
+        moves: [
+          null,
+          { formation: "paperboat", entry: "whirlpool", motion: "tide" },
+          null,
+          { entry: "curls", motion: "sweep", own: { hoverflies: { entry: "heart" } } },
+          null,
+          { entry: "snake", motion: "bounce" },
+        ],
+        amount: 1,
+        onlyPrimary: false,
+      },
+      // The last workshop, under the glass dome, just before the mantis.
+      {
+        id: "mantis-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 80, stand: "pot", trick: "loops" },
+        stock: STOCKS_OF_CHAPTER_6.fourth,
+        form: "dome",
+        greeting: "prayer",
+      },
+      // The end boss of the chapter: the praying mantis on the crown of a large plant under the dome.
+      { id: "praying-mantis", pollen: 150, kind: "boss", boss: "mantis", form: "dome" },
+    ],
+  },
 ];
 
 /** All levels of the campaign in their order, with their part. */
@@ -2119,14 +2390,13 @@ export function levelToShowIn(
 }
 
 /**
- * The number of workshops of its part that the player passed before this level, without the fork workshop at the start
- * of a chapter. After each of these workshops, the fight gets a variation of its music (the user's wish, 2026-12-13).
+ * The number of workshops of its part that the player passed before this level, without the workshop at the start of a
+ * chapter (the fork workshop; in chapter 6 it has no fork yet). After each of these workshops, the fight gets a variation
+ * of its music (the user's wish, 2026-12-13).
  */
 export function workshopsBefore(level: CampaignLevel): number {
   const { levels } = partOf(level);
-  return levels
-    .slice(0, levels.indexOf(level))
-    .filter((entry) => entry.kind === "workshop" && entry.fork === undefined).length;
+  return levels.slice(1, levels.indexOf(level)).filter((entry) => entry.kind === "workshop").length;
 }
 
 /**
@@ -2401,10 +2671,13 @@ const BROOK_FLOW = 135;
 
 /**
  * The waves of a level, in their order: the waves of its choices of the enemies, or its boss. In the cellar, they have the
- * lamps of its form.
+ * lamps of its form, and in the greenhouse its flytraps.
  */
 export function wavesOfLevel(level: CampaignLevel): Wave[] {
-  return plainWavesOf(level).map((wave) => withLamps(wave, formOf(level), level.kind === "boss"));
+  const boss = level.kind === "boss";
+  return plainWavesOf(level).map((wave) =>
+    withFlytraps(withLamps(wave, formOf(level), boss), formOf(level), boss),
+  );
 }
 
 function plainWavesOf(level: CampaignLevel): Wave[] {

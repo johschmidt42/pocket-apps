@@ -151,12 +151,12 @@ describe("the offers of a workshop", () => {
     expect(stateOf(EARLY, some, "strength")).toEqual({ kind: "most" });
     expect(stateOf(LATE, some, "strength")).toMatchObject({ kind: "price", price: 300 });
     expect(stateOf(LATE, some, "magazine")).toEqual({ kind: "most" });
-    const full = progressWith({ upgrades: { strength: 5, magazine: 4, charges: 2 } });
+    const full = progressWith({ upgrades: { strength: 6, magazine: 5, charges: 2 } });
     for (const name of UPGRADE_NAMES) {
       expect(stateOf(LATE, full, name)).toEqual({ kind: "all" });
     }
     const strength = offersIn(EARLY, some).find(({ item }) => item === "strength");
-    expect(strength?.steps).toEqual({ has: 2, here: 2, all: 5 });
+    expect(strength?.steps).toEqual({ has: 2, here: 2, all: 6 });
   });
 
   it("are only spots in the tutorial, with no choice: Seven has the silk bomb from the start", () => {
@@ -422,7 +422,8 @@ describe("the workshops of chapter 4", () => {
     const armed = progressAfterBuy(shop, rich, "balsam");
     expect(armed).toMatchObject({ pollen: 1880, specials: { worn: ["balsam"] } });
     const strong = progressAfterBuy(shop, armed, "strength");
-    expect(stateOf(shop, strong, "strength")).toEqual({ kind: "all" });
+    // Its last step comes in chapter 6.
+    expect(stateOf(shop, strong, "strength")).toEqual({ kind: "most" });
   });
 
   it("have no coating before its fork", () => {
