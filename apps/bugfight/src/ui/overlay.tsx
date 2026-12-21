@@ -7,6 +7,7 @@ import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 import { highestFirePower, isClosed, shownLevel, soldBefore } from "../content/campaign.ts";
 import { gearOf } from "../content/gear.ts";
+import { DeviceContext } from "./device.ts";
 import { openChoiceIn, openForkIn, priceFor, shopOf } from "../content/workshop.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
@@ -196,7 +197,7 @@ export function Overlay({
       <SelfTestPanel test={info.selfTest} saved={benchmarkSave} onClose={game.closeSelfTest} />
     );
   return (
-    <>
+    <DeviceContext value={info.device}>
       {info.selfTest !== null && (
         <SelfTestPanel test={info.selfTest} saved={benchmarkSave} onClose={game.closeSelfTest} />
       )}
@@ -444,6 +445,6 @@ export function Overlay({
         save={save}
         checkpoint={info.screen === "playing" ? info.hud.checkpoint : null}
       />
-    </>
+    </DeviceContext>
   );
 }

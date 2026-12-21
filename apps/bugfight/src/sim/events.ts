@@ -666,6 +666,8 @@ export type SimEvent =
    * as a beetle. `water-ring`: only a soft ring on the surface, for example the step of a water strider.
    */
   | { type: "water-splash"; x: number; y: number; size: number }
+  /** The raindrop of the tutorial starts to fall on Seven (`sim/lesson.ts`). */
+  | { type: "drop-falling" }
   | { type: "water-ring"; x: number; y: number; size: number }
   /** A lamp of the cellar flares up: a stone or a burst hit it. */
   | { type: "lamp-flare"; x: number; y: number }

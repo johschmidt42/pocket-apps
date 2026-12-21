@@ -42,4 +42,19 @@ describe("the next box in a direction", () => {
     expect(nextBox(from, [beside], "down")).toBe(0);
     expect(nextBox(from, [beside], "right")).toBe(0);
   });
+
+  it("goes straight down in a grid whose cards touch, also from a card that grew with the focus (the talismans)", () => {
+    // The measures of the talismans at 1280 × 720: cards of 113 × 76 pixels, 112 pixels apart.
+    const card = (column: number, row: number): Box => ({
+      left: 359 + 112 * column,
+      top: 188 + 83 * row,
+      width: 113,
+      height: 76,
+    });
+    const cards = [0, 1, 2, 3, 4].map((column) => card(column, 1));
+    const grown = { left: 575, top: 184, width: 129, height: 84 };
+    expect(nextBox(grown, cards, "down")).toBe(2);
+    expect(nextBox(card(0, 0), cards, "down")).toBe(0);
+    expect(nextBox(card(4, 0), cards, "down")).toBe(4);
+  });
 });

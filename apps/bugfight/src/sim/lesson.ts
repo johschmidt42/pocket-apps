@@ -28,9 +28,10 @@ const CATCH_START = { x: -480, y: FIELD.height / 2 + 30 };
 
 /**
  * The raindrop of the step "catch" with a spot: it falls on Seven while he has all spots, and takes one (the user,
- * 2026-12-21: else the spot of the bubble gives nothing). It flies at him, also when he dodges, at this speed.
+ * 2026-12-21: else the spot of the bubble gives nothing). It falls slowly, with a whistle, and he cannot move until it
+ * hits him (the user's wish). It flies at him at this speed.
  */
-const SPLASH = { speed: 900, radius: RAIN.smallRadius };
+const SPLASH = { speed: 300, radius: RAIN.smallRadius };
 
 /** The hint of the step "catch" before Seven caught its bubble: each drop has its own words. */
 const CATCH_HINTS = {
@@ -143,9 +144,16 @@ export type LessonHint =
   | "heart";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
-export function startLesson(state: GameState, steps: LessonStep[]): void {
+export function startLesson(
+  state: GameState,
+  steps: LessonStep[],
+  bubbles: ChanceDrop[] = [],
+): void {
   state.lesson = {
     steps,
+    bubbles,
+    bubblesCaught: 0,
+    bubbleWave: -1,
     step: 0,
     stepTicks: 0,
     flowers: [],
@@ -183,7 +191,7 @@ export function lessonHint(state: GameState): LessonHint | null {
   if (hazard !== null) return hazard;
   if (lesson === null) return null;
   const step = lesson.steps[lesson.step];
-  if (step === undefined) return null;
+  if (step === undefined) return bubbleHint(state, lesson);
   switch (step.kind) {
     case "empty":
       return lesson.drum === "emptied" ? "refill" : "empty";
@@ -192,7 +200,8 @@ export function lessonHint(state: GameState): LessonHint | null {
     case "rocket":
       return rocketHit(state, lesson) ? "shoot" : "rocket";
     case "silk":
-      return lesson.wrapped ? "unwrap" : "silk";
+      if (lesson.wrapped) return "unwrap";
+      return step.chargeBubble === true && state.player.charges === 0 ? CATCH_HINTS.charge : "silk";
     case "catch":
       // After the catch: shoot the aphids of the step. A step without enemies has no hint until the next step.
       if (lesson.caught) return step.wave === undefined ? null : "shoot";
@@ -256,12 +265,18 @@ function startStep(state: GameState, lesson: LessonState): void {
     case "silk":
       takeSpecial(state, "silk");
       lesson.wrapped = false;
+      // The charge comes in a bubble.
+      if (step.chargeBubble === true) {
+        state.player.charges = 0;
+        pushDrop(state, "charge", CATCH_START.x, CATCH_START.y);
+      }
       bringWave(state, step.wave);
       return;
     case "catch":
       lesson.caught = false;
       lesson.caughtBefore = state.caughtDrops;
-      offerDrop(state, lesson, step);
+      // The raindrop starts in the first tick of the step, with the event of its whistle.
+      if (!splashes(state, step)) offerDrop(state, lesson, step, []);
       if (step.wave !== undefined) bringWave(state, step.wave);
       return;
     case "collect":
@@ -440,6 +455,8 @@ export function departed(state: GameState): boolean {
  */
 export function sceneInput(state: GameState): Input | null {
   const { lesson, player } = state;
+  // The raindrop of the lesson falls on him: he holds still.
+  if (splashFalls(state)) return NO_INPUT;
   // The whole level of a workshop is a scene: after the visit, Seven waits at the entrance, turned to her.
   if (lesson?.shop === undefined || lesson.shop === null) return null;
   // He left the shop: he looks up, in the direction of the flight.
@@ -532,7 +549,12 @@ function splashes({ player, lesson }: GameState, step: CatchStep): boolean {
  * The drop of a step "catch" while Seven did not catch it: its bubble from the top, again when he missed it. In a step
  * with a spot, first the raindrop: it flies at him until it hits him.
  */
-function offerDrop(state: GameState, lesson: LessonState, step: CatchStep): void {
+function offerDrop(
+  state: GameState,
+  lesson: LessonState,
+  step: CatchStep,
+  events: SimEvent[],
+): void {
   if (lesson.caught) return;
   if (splashes(state, step)) {
     const { player } = state;
@@ -550,6 +572,7 @@ function offerDrop(state: GameState, lesson: LessonState, step: CatchStep): void
       };
       splash.look = "water";
       state.drops.push(splash);
+      events.push({ type: "drop-falling" });
     }
     const way = Math.hypot(player.x - splash.x, player.y - splash.y);
     if (way > 0) {
@@ -563,12 +586,59 @@ function offerDrop(state: GameState, lesson: LessonState, step: CatchStep): void
   }
 }
 
+/** The wave after the lesson whose bubble may come now (0 for the first), and its drop. Null if none. */
+function bubbleNow(
+  { round }: GameState,
+  lesson: LessonState,
+): { wave: number; drop: ChanceDrop } | null {
+  // The lesson is the first wave of its level.
+  const wave = round.number - 2;
+  const drop = lesson.bubbles[wave];
+  return drop === undefined || lesson.bubblesCaught > wave ? null : { wave, drop };
+}
+
+/**
+ * The bubble of a wave after the lesson: it comes with the enemies of the wave, and again when Seven missed it, until
+ * he caught it.
+ */
+function moveBubble(state: GameState, lesson: LessonState): void {
+  const now = bubbleNow(state, lesson);
+  if (now === null || state.enemies.length === 0) return;
+  if (lesson.bubbleWave === now.wave && state.caughtDrops > lesson.caughtBefore) {
+    lesson.bubblesCaught = now.wave + 1;
+    return;
+  }
+  if (state.loot.some((piece) => piece.kind === "drop")) return;
+  if (lesson.bubbleWave !== now.wave) {
+    lesson.bubbleWave = now.wave;
+    lesson.caughtBefore = state.caughtDrops;
+  }
+  pushDrop(state, now.drop, CATCH_START.x, CATCH_START.y);
+}
+
+/** The hint of the bubble of a wave after the lesson, while it floats in the field. Else null. */
+function bubbleHint(state: GameState, lesson: LessonState): LessonHint | null {
+  const now = bubbleNow(state, lesson);
+  if (now === null) return null;
+  if (lesson.bubbleWave !== now.wave) return null;
+  return state.loot.some((piece) => piece.kind === "drop") ? CATCH_HINTS[now.drop] : null;
+}
+
+/** True while the raindrop of the lesson falls on Seven: he cannot move. */
+function splashFalls(state: GameState): boolean {
+  const step = state.lesson?.steps[state.lesson.step];
+  return step?.kind === "catch" && splashes(state, step);
+}
+
 /** The lesson in one tick: Seven reaches the flowers, and a done step gives the next one. */
 export function moveLesson(state: GameState, events: SimEvent[]): void {
   const { lesson, player } = state;
   if (lesson === null || state.over !== null) return;
   const step = lesson.steps[lesson.step];
-  if (step === undefined) return;
+  if (step === undefined) {
+    moveBubble(state, lesson);
+    return;
+  }
   lesson.flowers = lesson.flowers.filter((flower) => {
     const reached =
       Math.hypot(flower.x - player.x, flower.y - player.y) < FLOWER_RADIUS + PLAYER_HIT_RADIUS;
@@ -578,7 +648,7 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
   lesson.stepTicks += 1;
   if (step.kind === "catch") {
     if (state.caughtDrops > lesson.caughtBefore) lesson.caught = true;
-    offerDrop(state, lesson, step);
+    offerDrop(state, lesson, step, events);
   }
   // The scene of the workshop: Seven sees the mechanic. Just before he lands, he flies his trick.
   if (step.kind === "visit") {
@@ -603,7 +673,14 @@ export function moveLesson(state: GameState, events: SimEvent[]): void {
     // The wheel and E change the special weapon. Here, only the one of the step helps: it comes back into his hand.
     if (player.special !== step.kind) takeSpecial(state, step.kind);
     if (state.enemies.length === 0) bringWave(state, step.wave);
-    if (state.player.charges === 0 && state.specials.length === 0) refillCharges(state);
+    if (state.player.charges === 0 && state.specials.length === 0) {
+      // A miss: a new bubble with a charge, or new charges at once.
+      const bubble = step.kind === "silk" && step.chargeBubble === true;
+      if (!bubble) refillCharges(state);
+      else if (!state.loot.some((piece) => piece.kind === "drop")) {
+        pushDrop(state, "charge", CATCH_START.x, CATCH_START.y);
+      }
+    }
   }
   if (isStepDone(state, lesson, step) && lesson.stepTicks >= ticksOf(SHORTEST_STEP_SECONDS)) {
     // Seven lands on the platform of the mechanic and sits there.

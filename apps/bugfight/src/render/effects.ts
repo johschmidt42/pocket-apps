@@ -1489,6 +1489,9 @@ export function createEffects(seed: number): Effects {
           // The view of Seven shows the end of the shield and of the rush.
           case "boost-ended":
             break;
+          // The falling raindrop of the lesson only has a sound.
+          case "drop-falling":
+            break;
           case "bombard":
           case "mortar-shot":
             particles.burst(event.x, event.y, BANG);

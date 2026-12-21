@@ -5,6 +5,8 @@ import { canTakeOff, gearOf, type GearItem } from "../content/gear.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { placed } from "../render/bench-places.ts";
 import type { CampaignProgress } from "../schema.ts";
+import { useGamepad } from "./device.ts";
+import { PadButton } from "./pad-button.tsx";
 import { ActionButton } from "./action-button.tsx";
 import { BasicsBoard } from "./basics-board.tsx";
 import { BenchBubble } from "./bench-bubble.tsx";
@@ -41,6 +43,7 @@ export function GearScreen({
   onBack: () => void;
 }) {
   const texts = useTexts();
+  const gamepad = useGamepad();
   const play = useUiSound();
   const [shown, setShown] = useState<GearItem | null>(null);
   const gear = gearOf(progress);
@@ -113,7 +116,7 @@ export function GearScreen({
       </div>
       <div className="absolute bottom-[0.7cqw] left-[28.7%] -translate-x-1/2">
         <ActionButton main sound="uiBack" onClick={onBack}>
-          {texts.back}
+          {gamepad && <PadButton part="b" />} {texts.back}
         </ActionButton>
       </div>
     </section>

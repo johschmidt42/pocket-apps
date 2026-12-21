@@ -153,6 +153,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "fly-squashed": "flySquashed",
   // The surface of the pond: something dives or comes up, or steps on it.
   "water-splash": "raindropSplash",
+  "drop-falling": "dropFalling",
   "water-ring": "raindropSplash",
   // The lamps of the cellar: the light flares up with a soft call of light.
   "lamp-flare": "lampFlare",

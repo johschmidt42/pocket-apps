@@ -38,8 +38,11 @@ export function nextBox(from: Box, boxes: Box[], direction: Direction): number {
     if ((middle(span) - middle(start)) * sign <= 1) return [];
     const forward = gapOf(start, span);
     const side = gapOf(across(from), across(box));
-    // Of two boxes with the same gaps, the one whose middle is nearer.
-    const near = Math.abs(middle(span) - middle(start)) * 0.01;
+    // Of two boxes with the same gaps, the one whose middle is nearer: first to the side, then in the direction. (A box
+    // in a grid touches its neighbors, and a box with the focus grows: down from it, three boxes overlap it.)
+    const near =
+      Math.abs(middle(across(box)) - middle(across(from))) * 0.01 +
+      Math.abs(middle(span) - middle(start)) * 0.001;
     return [{ index, past: isPast(span), score: forward + side * SIDE_WEIGHT + near }];
   });
   const past = ahead.filter((one) => one.past);

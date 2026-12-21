@@ -299,7 +299,8 @@ export type PartId = (typeof PART_IDS)[number];
  *   (`gasOnly` of the aphids). No lesson has this step now: the campaign has no gas (`CAMPAIGN_WEAPONS`).
  * - "rocket": its enemies come (a group), and Seven fires a special shot at them. The step fills his charges first. If
  *   the group is dead and he fired no special shot, the group comes again.
- * - "silk": the same with the silk bomb: it must wrap one of the enemies, and then Seven shoots them all.
+ * - "silk": the same with the silk bomb: it must wrap one of the enemies, and then Seven shoots them all. Optional:
+ *   `chargeBubble`: Seven has no charge at the start. A bubble with a charge comes, and a new one after each miss.
  * - "catch": a bubble with its drop floats down, and Seven catches it. A bubble that he missed comes again. Optional:
  *   its enemies (`wave`), which he then shoots too.
  * - "visit": a short scene with no control of the player: the shop of the mechanic (a hollow in a tree at this
@@ -312,7 +313,7 @@ export type LessonStep =
   | { kind: "empty" }
   | { kind: "spray"; wave: Wave }
   | { kind: "rocket"; wave: Wave }
-  | { kind: "silk"; wave: Wave }
+  | { kind: "silk"; wave: Wave; chargeBubble?: boolean }
   | { kind: "catch"; drop: ChanceDrop; wave?: Wave }
   | ({ kind: "visit" } & ShopPlace);
 
@@ -388,6 +389,11 @@ export type CampaignLevel = {
       calm: boolean;
       /** Optional. Enemies of these kinds do not hold the next wave: they stay and fight on with it. */
       staying?: EnemyKindName[];
+      /**
+       * Optional. A bubble with a drop for each wave after the lesson, in the order of the waves: it comes with the
+       * enemies of its wave, with its hint, and again when Seven missed it (`sim/lesson.ts`). Without it, none.
+       */
+      bubbles?: ChanceDrop[];
     }
   | { id: LevelId; kind: "hazard"; hazard: "rain"; seconds: number; form?: SceneForm }
   | {
@@ -663,22 +669,19 @@ export const CAMPAIGN: CampaignPart[] = [
         pollen: 25,
         kind: "lesson",
         steps: [
-          // A tight group: the silk bomb wraps it, and Seven shoots it.
-          { kind: "silk", wave: { aphids: { count: 8, top: 150, width: 0.16 } } },
-          // Each kind of drop once (the user, 2026-12-21: not only the rush). First the charge: the silk bomb is
-          // ready again. Then the spot: a raindrop takes one of his spots first. Then the shield (it would stop the
-          // raindrop).
-          { kind: "catch", drop: "charge" },
+          // A raindrop falls on Seven and takes a spot: he cannot move while it falls (the user, 2026-12-21). Then a
+          // bubble with a spot comes.
           { kind: "catch", drop: "spot" },
-          { kind: "catch", drop: "shield" },
-          // Last the rush, with a swarm of aphids: Seven catches it and fires fast at them (the user found the rush gone
-          // before the first wave came).
+          // A bubble with a charge, and then the silk bomb against a tight group: it wraps the group, and Seven
+          // shoots it. A miss brings a new bubble with a charge, until the silk bomb wraps one.
           {
-            kind: "catch",
-            drop: "rush",
-            wave: { aphids: { count: 10, top: 150, width: 0.3 } },
+            kind: "silk",
+            wave: { aphids: { count: 8, top: 150, width: 0.16 } },
+            chargeBubble: true,
           },
         ],
+        // The sugar rush comes with the first ants, and the shield of dew with the fire ants (the user, 2026-12-21).
+        bubbles: ["rush", "shield"],
         waves: [["ants", "caterpillars"], ["fireants"]],
         // The fire ants come when the flying ants are dead: the caterpillars stay (the user's wish).
         staying: ["caterpillar"],
@@ -2449,6 +2452,11 @@ export function stayingIn(level: CampaignLevel): EnemyKindName[] {
 }
 
 /** The steps of the lesson of a level, or null: a lesson has its steps, the workshop asks Seven to visit the shop. */
+/** The bubbles of the waves after the lesson of a level (`bubbles` of a lesson). None in the other levels. */
+export function bubblesOf(level: CampaignLevel): ChanceDrop[] {
+  return level.kind === "lesson" ? (level.bubbles ?? []) : [];
+}
+
 export function lessonOf(level: CampaignLevel): LessonStep[] | null {
   switch (level.kind) {
     case "lesson":

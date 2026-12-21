@@ -439,6 +439,7 @@ describe("the scene of the visit of the workshop", () => {
     // Seven has all spots: first a raindrop falls on him, with no hint. It follows him when he flies away.
     expect(lessonHint(state)).toBeNull();
     expect(state.loot.some((piece) => piece.kind === "drop")).toBe(false);
+    step(state, NO_INPUT);
     const splash = state.drops.find(({ look }) => look === "water")!;
     state.player.x += 300;
     step(state, NO_INPUT);
@@ -448,6 +449,78 @@ describe("the scene of the visit of the workshop", () => {
     catchBubble("catchSpot");
     catchBubble("catchShield");
     expect(isLessonOver(state.lesson!)).toBe(true);
+  });
+
+  test("the raindrop falls on Seven with a whistle: he cannot move until it hits him, then the bubble comes", () => {
+    const state = createState(1, {});
+    startLesson(state, [{ kind: "catch", drop: "spot" }]);
+    const events: SimEvent[] = [];
+    events.push(...step(state, NO_INPUT));
+    expect(events).toContainEqual({ type: "drop-falling" });
+    // He holds still: the scene takes his input.
+    expect(sceneInput(state)).toEqual(NO_INPUT);
+    expect(lessonHint(state)).toBeNull();
+    const { x } = state.player;
+    step(state, { ...NO_INPUT, moveX: 1 });
+    expect(state.player.x).toBe(x);
+    runUntil(state, () => state.player.spots < PLAYER.spots, 4);
+    step(state, NO_INPUT);
+    // After the hit, he can move, and the bubble with the spot comes.
+    expect(sceneInput(state)).toBeNull();
+    expect(lessonHint(state)).toBe("catchSpot");
+    expect(state.loot.some((piece) => piece.kind === "drop")).toBe(true);
+  });
+
+  test("the silk bomb gets its charge from a bubble, and a new bubble after a miss", () => {
+    const state = createState(1, {});
+    startLesson(state, [
+      { kind: "silk", wave: { aphids: { count: 4, top: 150, width: 0.2 } }, chargeBubble: true },
+    ]);
+    expect(state.player.charges).toBe(0);
+    expect(lessonHint(state)).toBe("catchCharge");
+    expect(state.loot.filter((piece) => piece.kind === "drop")).toHaveLength(1);
+    // He caught it: now the silk bomb.
+    state.loot = [];
+    state.player.charges = 1;
+    expect(lessonHint(state)).toBe("silk");
+    // He threw it and missed: no charge, no bomb, and a new bubble comes.
+    state.player.charges = 0;
+    step(state, NO_INPUT);
+    expect(state.loot.filter((piece) => piece.kind === "drop")).toHaveLength(1);
+    expect(lessonHint(state)).toBe("catchCharge");
+  });
+
+  test("brings the bubble of each wave after the lesson with its enemies, again after a miss, until Seven caught it", () => {
+    const state = createState(1, WAVES.ants);
+    startLesson(state, [], ["rush", "shield"]);
+    const drops = () => state.loot.filter((piece) => piece.kind === "drop");
+    // The lesson is the first wave: no bubble yet.
+    step(state, NO_INPUT);
+    expect(drops()).toHaveLength(0);
+    expect(lessonHint(state)).toBeNull();
+    state.round.number = 2;
+    step(state, NO_INPUT);
+    expect(drops()).toHaveLength(1);
+    expect(lessonHint(state)).toBe("catchRush");
+    // Missed: it comes again.
+    state.loot = [];
+    step(state, NO_INPUT);
+    expect(drops()).toHaveLength(1);
+    // Caught: no more bubbles in this wave.
+    state.loot = [];
+    state.caughtDrops += 1;
+    step(state, NO_INPUT);
+    step(state, NO_INPUT);
+    expect(drops()).toHaveLength(0);
+    expect(lessonHint(state)).toBeNull();
+    // The next wave brings the shield. After the last bubble, none.
+    state.round.number = 3;
+    step(state, NO_INPUT);
+    expect(lessonHint(state)).toBe("catchShield");
+    state.round.number = 4;
+    state.loot = [];
+    step(state, NO_INPUT);
+    expect(drops()).toHaveLength(0);
   });
 
   test("has no scene input outside of the visit", () => {

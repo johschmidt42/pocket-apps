@@ -1,8 +1,8 @@
 /**
- * The parts of a gamepad that a hint shows: the triggers RT and LT, the bumpers RB and LB (also the tabs of a menu) and
- * the left stick.
+ * The parts of a gamepad that a hint shows: the triggers RT and LT, the bumpers RB and LB (also the tabs of a menu), the
+ * button B (back, in a menu) and the left stick.
  */
-export type PadPart = "rt" | "lt" | "rb" | "lb" | "stick";
+export type PadPart = "rt" | "lt" | "rb" | "lb" | "b" | "stick";
 
 const LABELS = { rt: "RT", lt: "LT", rb: "RB", lb: "LB" } as const;
 
@@ -13,6 +13,29 @@ const LABELS = { rt: "RT", lt: "LT", rb: "RB", lb: "LB" } as const;
  * reader.
  */
 export function PadButton({ part }: { part: PadPart }) {
+  if (part === "b") {
+    // The round button B of an Xbox controller: a red letter on a dark button.
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="inline-block h-[1.8cqw] shrink-0 align-[-0.3cqw]"
+      >
+        <circle cx="12" cy="12" r="10.5" fill="#10171a" stroke="#b9c4b0" strokeWidth="2" />
+        <text
+          x="12"
+          y="16.5"
+          textAnchor="middle"
+          fontSize="13"
+          fontWeight="bold"
+          fontFamily="sans-serif"
+          fill="#ff5a4a"
+        >
+          B
+        </text>
+      </svg>
+    );
+  }
   if (part === "stick") {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[2cqw] shrink-0">

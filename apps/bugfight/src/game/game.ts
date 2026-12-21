@@ -21,6 +21,7 @@ import {
   HAZARDS,
   heartOf,
   isClosed,
+  bubblesOf,
   lessonOf,
   LEVEL_IDS,
   type LevelId,
@@ -1077,7 +1078,7 @@ export function createGame(
     created.player.gauges.seeds = fullMagazine(magazineOfPlayer("seeds", created.player));
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
     created.player.hasGas = weapons.gas && !created.player.onlyPrimary;
-    if (lesson !== null) startLesson(created, lesson);
+    if (lesson !== null) startLesson(created, lesson, level === null ? [] : bubblesOf(level));
     // Without the gas, the gas of the address option does not count either.
     if (!created.player.hasGas) created.player.weapon = weapons.primary;
     return created;
@@ -1656,6 +1657,11 @@ export function createGame(
       seconds = frame.seconds;
       alpha = frame.alpha;
       publishHud();
+    } else if (controls.device() !== info.device) {
+      // In a menu too: the menus show the buttons of the gamepad only while the player uses it.
+      publish();
+    }
+    if (screen === "playing") {
       if (victoryIn !== null) {
         victoryIn -= real;
         if (victoryIn <= 0) {

@@ -57,22 +57,20 @@ describe("the fixed sum of pollen of a level", () => {
     if (level.kind !== "lesson") throw new Error("No lesson.");
     const state = gameOf("toolbox");
     startLesson(state, level.steps);
-    // Two steps have enemies: the silk bomb and the last bubble. Each opens half of the part of the lesson.
-    expect(openGrains(state)).toBe(4);
-    state.dropped = 4;
-    // A bubble without enemies opens no pollen.
-    state.lesson!.step = 1;
+    // Only the step of the silk bomb has enemies: the bubble with the spot opens no pollen, the silk bomb all of the
+    // part of the lesson.
     expect(openGrains(state)).toBe(0);
-    state.lesson!.step = 4;
-    expect(openGrains(state)).toBe(4);
+    state.lesson!.step = 1;
+    expect(openGrains(state)).toBe(8);
+    state.dropped = 8;
     // After the lesson, its whole part is open, and the next wave opens its own part.
-    state.lesson!.step = 5;
-    expect(openGrains(state)).toBe(4);
+    state.lesson!.step = 2;
+    expect(openGrains(state)).toBe(0);
     state.round.number = 2;
-    expect(openGrains(state)).toBe(13);
+    expect(openGrains(state)).toBe(9);
     // A workshop is a lesson without enemies.
     startLesson(state, [{ kind: "visit", x: 0, y: 0 }]);
-    expect(openGrains(state)).toBe(13);
+    expect(openGrains(state)).toBe(9);
   });
 
   it("has a file of tests for the levels of each part of the campaign", () => {

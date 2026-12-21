@@ -37,6 +37,7 @@ import {
   openLevels,
   openParts,
   partOf,
+  bubblesOf,
   progressAfterSkip,
   SKIP_POLLEN,
   workshopsBefore,
@@ -289,19 +290,20 @@ describe("the campaign", () => {
     expect(spitting?.ants?.calm).toBeUndefined();
   });
 
-  it("has the lesson The Toolbox: the silk bomb against a group, each kind of drop, then ants that spit", () => {
+  it("has the lesson The Toolbox: a spot after a raindrop, a charge for the silk bomb, then ants with a rush and a shield", () => {
     const lesson = levelOf("toolbox");
     expect(lesson.kind).toBe("lesson");
     if (lesson.kind !== "lesson") return;
-    expect(lesson.steps.map((step) => step.kind)).toEqual([
-      "silk",
-      "catch",
-      "catch",
-      "catch",
-      "catch",
+    expect(lesson.steps).toMatchObject([
+      { kind: "catch", drop: "spot" },
+      { kind: "silk", chargeBubble: true },
     ]);
-    const drops = lesson.steps.flatMap((step) => (step.kind === "catch" ? [step.drop] : []));
-    expect(drops.toSorted()).toEqual([...CHANCE_DROPS].toSorted());
+    // All four drops: the spot, the charge of the silk bomb, and the bubbles of the two waves.
+    expect(bubblesOf(lesson)).toEqual(["rush", "shield"]);
+    expect([...bubblesOf(lesson), "spot", "charge"].toSorted()).toEqual(
+      [...CHANCE_DROPS].toSorted(),
+    );
+    expect(bubblesOf(levelOf("rain"))).toEqual([]);
     // The drops come by chance after this level: it has only its own drop.
     expect(dropsIn(lesson)).toBe(false);
     expect(dropsIn(levelOf("rain"))).toBe(true);

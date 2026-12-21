@@ -254,7 +254,8 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
       if (locked()) document.exitPointerLock();
     },
     pointer: () => (locked() ? "locked" : "free"),
-    device: () => device,
+    // A gamepad that is gone is no device: then the hints show the mouse and the keys again.
+    device: () => (device === "gamepad" && firstPad() === null ? "mouse" : device),
     padUsed() {
       device = "gamepad";
     },

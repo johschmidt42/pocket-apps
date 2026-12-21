@@ -1,3 +1,4 @@
+import type { ChanceDrop } from "../content/drops.ts";
 import type { LessonStep, ShopStand, Stunt } from "../content/campaign.ts";
 
 // The state of the game (`sim/state.ts`): the lessons of the tutorial and the visits of the workshops.
@@ -29,8 +30,17 @@ export type LessonState = {
   leftAt: number | null;
   /** True after Seven caught the drop of the step "catch". */
   caught: boolean;
-  /** The drops that Seven caught in the game at the start of the step "catch": one more is a catch. */
+  /**
+   * The drops that Seven caught in the game at the start of the step "catch", or when the bubble of a wave came: one
+   * more is a catch.
+   */
   caughtBefore: number;
+  /** The bubbles of the waves after the lesson (`bubbles` of the level). */
+  bubbles: ChanceDrop[];
+  /** The waves after the lesson whose bubble Seven caught, from the first one on. */
+  bubblesCaught: number;
+  /** The wave after the lesson (0 for the first) whose bubble came, or -1 before. */
+  bubbleWave: number;
   /** The rocket kills of the game at the start of the step "rocket": a rocket that kills more is a hit. */
   rocketKillsBefore: number;
   /** True after a silk bomb wrapped an enemy in the step "silk". */

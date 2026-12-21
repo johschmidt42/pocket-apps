@@ -235,6 +235,7 @@ export const SOUND_NAMES = [
   "leafCut",
   "rainLoop",
   "raindropSplash",
+  "dropFalling",
   "ambCavein",
   "caveinCrumb",
   "caveinClod",
@@ -1605,6 +1606,8 @@ const CATALOG = {
     c: loopFile("loop-rainLoop-3", 2.4, 0.56),
   }, // -37, a loop
   raindropSplash: randomAndTakes("raindropSplash", [0.4, 0.46, 0.47], 0.15), // -33
+  // The raindrop of the tutorial falls on Seven with a whistle, as a bomb (the user, 2026-12-21). One take for now.
+  dropFalling: oneTake("dropFalling-1", 0.45, 1), // -32
   // The falls from the roof of the ant nest: the rumble of the earth, the landings, a shot clod, the crack of the roof.
   // They came first in the cave-in of chapter 1 (removed in 57.0). (A root fell too, with its own sound: the user found
   // the roots silly.) The second set (2026-12-08): the first one (`ambCavein-*`, `caveinCrumb-*` and so on) was not
