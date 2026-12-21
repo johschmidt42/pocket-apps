@@ -122,8 +122,25 @@ export const CELLAR_FORMS = [
 export type CellarForm = (typeof CELLAR_FORMS)[number];
 
 /**
- * A form of a scene: the place changes from level to level. The ant nest, the forest, the picnic, the pond and the
- * cellar have forms.
+ * The forms of the greenhouse: the places of chapter 6. The way goes from the cool potting bench in the morning, through
+ * the tomatoes, the orchids, the cacti and the palm house, to the bench of the carnivorous plants. The praying mantis
+ * fights in her own arena (`dome`), on the crown of a large plant under the glass dome. The free play shows the
+ * greenhouse with no form. See `GREENHOUSE_ARTS` in `render/greenhouse-forms.ts`.
+ */
+export const GREENHOUSE_FORMS = [
+  "potting",
+  "tomatoes",
+  "orchids",
+  "cacti",
+  "palmhouse",
+  "carnivores",
+  "dome",
+] as const;
+export type GreenhouseForm = (typeof GREENHOUSE_FORMS)[number];
+
+/**
+ * A form of a scene: the place changes from level to level. The ant nest, the forest, the picnic, the pond, the cellar
+ * and the greenhouse have forms.
  */
 export const SCENE_FORMS = [
   ...NEST_FORMS,
@@ -131,6 +148,7 @@ export const SCENE_FORMS = [
   ...PICNIC_FORMS,
   ...POND_FORMS,
   ...CELLAR_FORMS,
+  ...GREENHOUSE_FORMS,
 ] as const;
 export type SceneForm = (typeof SCENE_FORMS)[number];
 
