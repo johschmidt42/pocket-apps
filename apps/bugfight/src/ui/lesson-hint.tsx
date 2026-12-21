@@ -82,7 +82,10 @@ const KEYS: Record<Hint, ReactNode> = {
   relight: POLLEN,
   blaze: POLLEN,
   chain: POLLEN,
-  catch: BUBBLE,
+  catchCharge: BUBBLE,
+  catchShield: BUBBLE,
+  catchSpot: BUBBLE,
+  catchRush: BUBBLE,
   heart: (
     <Heart aria-hidden="true" className="size-[2cqw] shrink-0 fill-[#e3262e] text-[#ff8a7a]" />
   ),

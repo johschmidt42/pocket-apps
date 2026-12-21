@@ -27,13 +27,21 @@ export function isGearItem(item: WorkbenchItem): item is GearItem {
 }
 
 /**
- * The first special weapons (the user's wish, 2026-12-14): Seven tries both in the tutorial, and takes one of them in its
- * workshop for free. If the player skips the tutorial, the dice decide. The workshops of chapter 1 sell the other one.
+ * The first special weapon: the silk bomb (the user, 2026-12-21: the tutorial starts with the silk bomb only, with no
+ * choice). Seven has it from the start of the campaign. The workshops of chapter 1 sell the chestnut rocket. (From
+ * 2026-12-14 to 90.0, he tried the rocket and the silk bomb in the tutorial, and took one of them in its workshop.)
  */
-export const FIRST_SPECIALS = ["rocket", "silk"] as const satisfies readonly SpecialWeapon[];
+export const FIRST_SPECIAL = "silk" satisfies SpecialWeapon;
 
-/** The special weapons at the start of the campaign: none is his own yet. */
+/** No special weapon: none is his own. */
 export const NO_SPECIALS: Slots<SpecialWeapon> = { owned: [], worn: [], places: 1 };
+
+/** The special weapons at the start of the campaign: the silk bomb, which he carries. */
+export const START_SPECIALS: Slots<SpecialWeapon> = {
+  owned: [FIRST_SPECIAL],
+  worn: [FIRST_SPECIAL],
+  places: 1,
+};
 
 /** All things that Seven owns and can use, in a fixed order, and if he uses each one now. */
 export function gearOf(progress: CampaignProgress): { item: GearItem; worn: boolean }[] {

@@ -429,7 +429,11 @@ function lessonGoal(state: GameState): { x: number; y: number } | null {
       ? (state.lesson?.flowers ?? [])
       : hint === "collect"
         ? state.loot.filter((piece) => piece.kind === "pollen")
-        : hint === "catch" || hint === "heart"
+        : hint === "catchCharge" ||
+            hint === "catchShield" ||
+            hint === "catchSpot" ||
+            hint === "catchRush" ||
+            hint === "heart"
           ? state.loot.filter((piece) => piece.kind === "drop")
           : [];
   let nearest: { x: number; y: number } | null = null;

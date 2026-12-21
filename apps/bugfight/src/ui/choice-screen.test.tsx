@@ -10,7 +10,6 @@ import {
   type Fork,
   TOP_FORK,
 } from "../content/forks.ts";
-import { FIRST_SPECIALS } from "../content/gear.ts";
 import { ChoiceScreen } from "./choice-screen.tsx";
 
 function fork(shown: Fork = STONE_FORK, under: ReturnType<typeof underOf> = null) {
@@ -87,28 +86,4 @@ it("says at the fork of the attachment that it goes on top of his barrel", () =>
   ).toBeVisible();
   expect(screen.getByRole("radio", { name: /^Fan attachment/ })).toBeVisible();
   expect(screen.getByRole("radio", { name: /^Crank attachment/ })).toBeVisible();
-});
-
-it("gives Seven his first special weapon, and shows the steps of each one", async () => {
-  const onTake = vi.fn();
-  render(
-    <ChoiceScreen
-      items={FIRST_SPECIALS}
-      greeting="gift"
-      under={null}
-      later={90}
-      onTake={onTake}
-      onHover={vi.fn()}
-    />,
-  );
-  expect(screen.getByText(/^You tried the chestnut rocket and the silk bomb/)).toBeVisible();
-  const silk = screen.getByRole("radio", { name: /^Silk Bomb/ });
-  expect(silk).toHaveTextContent(/Step 23\.8 s in the silk, net \+12 %/);
-  const user = userEvent.setup();
-  await user.click(silk);
-  expect(screen.getByRole("radio", { name: /^Chestnut Rocket/ })).toHaveTextContent(
-    "Later 90 pollen",
-  );
-  await user.click(screen.getByRole("button", { name: "I take it!" }));
-  expect(onTake).toHaveBeenCalledExactlyOnceWith("silk");
 });

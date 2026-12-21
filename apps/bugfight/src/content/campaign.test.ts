@@ -1,3 +1,4 @@
+import { CHANCE_DROPS } from "./drops.ts";
 import { STONE_FORK } from "./forks.ts";
 import { FLOOD } from "./flood.ts";
 import { describe, expect, it } from "vitest";
@@ -288,11 +289,19 @@ describe("the campaign", () => {
     expect(spitting?.ants?.calm).toBeUndefined();
   });
 
-  it("has the lesson The Toolbox: a chestnut rocket and a silk bomb against a group each, a drop, then ants that spit", () => {
+  it("has the lesson The Toolbox: the silk bomb against a group, each kind of drop, then ants that spit", () => {
     const lesson = levelOf("toolbox");
     expect(lesson.kind).toBe("lesson");
     if (lesson.kind !== "lesson") return;
-    expect(lesson.steps.map((step) => step.kind)).toEqual(["rocket", "silk", "catch"]);
+    expect(lesson.steps.map((step) => step.kind)).toEqual([
+      "silk",
+      "catch",
+      "catch",
+      "catch",
+      "catch",
+    ]);
+    const drops = lesson.steps.flatMap((step) => (step.kind === "catch" ? [step.drop] : []));
+    expect(drops.toSorted()).toEqual([...CHANCE_DROPS].toSorted());
     // The drops come by chance after this level: it has only its own drop.
     expect(dropsIn(lesson)).toBe(false);
     expect(dropsIn(levelOf("rain"))).toBe(true);
@@ -306,8 +315,6 @@ describe("the campaign", () => {
     expect(progressBefore("mini-boss")).toEqual({
       ...NEW_PROGRESS,
       cleared: ["first-wings", "toolbox", "rain", "workshop"],
-      // He took the rocket in the workshop.
-      specials: { owned: ["rocket"], worn: ["rocket"], places: 1 },
     });
     expect(progressBefore("first-wings")).toEqual(NEW_PROGRESS);
   });
@@ -425,22 +432,17 @@ describe("the campaign", () => {
       earned: { "first-wings": 18 },
     };
     expect(canSkipTutorial(before)).toBe(true);
-    const after = progressAfterSkip(before, () => 0.7);
-    // He starts chapter 1 with all spots, as after the boss of the tutorial, and with some pollen.
+    const after = progressAfterSkip(before);
+    // He starts chapter 1 with all spots, as after the boss of the tutorial, and with some pollen. He keeps his silk bomb.
     expect(after).toEqual({
       ...before,
       cleared: progressBefore("fork-workshop").cleared,
       pollen: SKIP_POLLEN,
       spots: 7,
-      // The dice choose his first special weapon.
-      specials: { owned: ["silk"], worn: ["silk"], places: 1 },
     });
-    expect(progressAfterSkip(before, () => 0.2).specials.owned).toEqual(["rocket"]);
-    // He took one in the workshop already: he keeps it.
-    const { specials } = progressAfterSkip(before, () => 0.2);
-    expect(progressAfterSkip({ ...before, specials }, () => 0.7).specials).toEqual(specials);
+    expect(after.specials).toEqual({ owned: ["silk"], worn: ["silk"], places: 1 });
     // More pollen than that stay.
-    expect(progressAfterSkip({ ...before, pollen: 64 }, () => 0).pollen).toBe(64);
+    expect(progressAfterSkip({ ...before, pollen: 64 }).pollen).toBe(64);
     expect(nextLevel(after)?.id).toBe("fork-workshop");
     expect(canSkipTutorial(after)).toBe(false);
   });

@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { FIGURES } from "./figures.ts";
 import type { WeaponName } from "../content/weapons.ts";
-import { mirror, partNames, type FigureInput } from "./model.ts";
+import { GAIN_DELAY, gainGrow, mirror, partNames, type FigureInput } from "./model.ts";
+import { sevenFigure } from "./seven-looks.ts";
 import { WEAPON_PARTS } from "./seven.ts";
 
 const INPUT: FigureInput = {
@@ -175,4 +176,26 @@ test("Seven has the attachment on his gun, and the wheel of the crank turns", ()
     ["top-crank"],
   ]);
   expect(partsWith("crank")["top-wheel"]!.turn).toEqual([0, 0, 1.5]);
+});
+
+test("Seven pops a spot that came back, in both looks: hidden first, then large, then normal", () => {
+  expect(gainGrow(0)).toBe(0);
+  expect(gainGrow(GAIN_DELAY + 0.12)).toBeCloseTo(2);
+  expect(gainGrow(GAIN_DELAY + 0.23)).toBeCloseTo(1.5);
+  expect(gainGrow(GAIN_DELAY + 1)).toBe(1);
+  for (const look of ["new", "classic"] as const) {
+    const seven = sevenFigure(look, "red");
+    const popping = (spotGain?: number) =>
+      Object.entries(
+        seven.pose({ ...INPUT, spots: 6, ...(spotGain === undefined ? {} : { spotGain }) }).parts,
+      )
+        .filter(
+          ([name, part]) =>
+            name.startsWith("spot-") &&
+            [part.grow].flat().some((size) => size !== undefined && size > 1.5),
+        )
+        .map(([name]) => name);
+    expect(popping()).toEqual([]);
+    expect(popping(GAIN_DELAY + 0.12).length).toBeGreaterThan(0);
+  }
 });

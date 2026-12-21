@@ -555,8 +555,11 @@ export type SimEvent =
   | { type: "silk-torn"; id: number; x: number; y: number }
   /** Seven collected a clump of pollen with this number of grains. */
   | { type: "loot-collected"; x: number; y: number; grains: number }
-  /** Seven caught a drop in its bubble (`content/drops.ts`): the bubble pops. */
-  | { type: "drop-caught"; kind: DropKind; x: number; y: number }
+  /**
+   * Seven caught a drop in its bubble (`content/drops.ts`): the bubble pops. `gained`: the spots or the charges that it
+   * gave him (0 when he had all of them; 1 for a shield or a rush).
+   */
+  | { type: "drop-caught"; kind: DropKind; x: number; y: number; gained: number }
   /** The shield of dew or the rush of sugar is over. */
   | { type: "boost-ended"; kind: BoostKind }
   /** The acorn cap of Seven (a talisman) took a hit and flew off. He lost nothing. */

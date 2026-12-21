@@ -1,3 +1,4 @@
+import { isOneOf } from "@pocket-apps/core/one-of";
 /**
  * The drops (see "Drops" in CAMPAIGN.md, the user's choice of 2026-12-07): things that a dead enemy can drop besides
  * pollen. They replace the weapon capsules. Each drop floats in a soap bubble that sinks slowly; Seven catches it.
@@ -25,6 +26,14 @@ export type DropKind = (typeof DROP_KINDS)[number];
 
 /** The drops that last some seconds: the shield of dew and the rush of sugar. */
 export type BoostKind = Extract<DropKind, "shield" | "rush">;
+
+/** The drops that give spots back: the spot and the hearts of the bosses. */
+export const SPOT_DROPS = ["spot", ...BOSS_HEARTS] as const satisfies readonly DropKind[];
+
+/** True for a drop that gives spots back (`SPOT_DROPS`). */
+export function isSpotDrop(kind: DropKind): boolean {
+  return isOneOf(SPOT_DROPS, kind);
+}
 
 /** All lengths are in field units, all times in seconds. */
 export const DROPS = {

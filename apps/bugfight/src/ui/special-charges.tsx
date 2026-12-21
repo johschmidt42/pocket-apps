@@ -37,11 +37,25 @@ export function SpecialCharges({
           emptyPresses > 0 && "animate-in duration-300 ease-out slide-in-from-left-[0.8cqw]",
         )}
       >
-        {Array.from({ length: full }, (_, index) => index).map((slot) => (
-          <svg key={slot} viewBox="0 0 40 40" aria-hidden="true" className="size-[2.5cqw]">
-            {slot < charges ? SPECIAL_ICONS[special] : USED_SPECIAL_ICONS[special]}
-          </svg>
-        ))}
+        {Array.from({ length: full }, (_, index) => index).map((slot) => {
+          const filled = slot < charges;
+          return (
+            <svg
+              // A new key for a slot that gets its charge: the icon pops when the charge from Seven arrives
+              // (`CHARGE_FLIGHT` in `render/catch-signs.ts`).
+              key={`${String(slot)}-${String(filled)}`}
+              viewBox="0 0 40 40"
+              aria-hidden="true"
+              className={cn(
+                "size-[2.5cqw]",
+                filled &&
+                  "animate-in delay-500 duration-500 ease-out fill-mode-backwards fade-in zoom-in-250",
+              )}
+            >
+              {filled ? SPECIAL_ICONS[special] : USED_SPECIAL_ICONS[special]}
+            </svg>
+          );
+        })}
       </div>
       {spare.map(({ kind, charges: left }) => (
         <div

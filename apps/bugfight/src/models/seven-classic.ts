@@ -4,7 +4,14 @@ import { FEW_SPOTS } from "../content/tuning.ts";
 import { barrelOf, DANDELION, SEED_SHOOTER, seedsOf, type WeaponName } from "../content/weapons.ts";
 import { SEVEN_CRANK_WHEEL, SEVEN_TOPS, TOP_PART_NAMES } from "./attachments.ts";
 import { acornCap } from "./talismans.ts";
-import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
+import {
+  gainGrow,
+  pair,
+  type Figure,
+  type FigureInput,
+  type FigurePose,
+  type Part,
+} from "./model.ts";
 import {
   addPoses,
   bothSides,
@@ -641,10 +648,15 @@ function flight(
   );
 }
 
-/** Hides the lost spots. During a hit, the spot that Seven lost last pops first. */
-function spots(left: number, popTime: number | null): Pose {
+/**
+ * Hides the lost spots. During a hit, the spot that Seven lost last pops first. A spot that came back pops too
+ * (`spotGain`).
+ */
+function spots({ spots: left, spotGain }: FigureInput, popTime: number | null): Pose {
   const pose: Pose = {};
   const lost = SPOT_ORDER.length - left;
+  const gained = spotGain === undefined ? undefined : SPOT_ORDER[lost];
+  if (gained !== undefined) pose[gained] = { grow: gainGrow(spotGain ?? 0) };
   SPOT_ORDER.forEach((name, index) => {
     if (index >= lost) return;
     const pops = popTime !== null && index === lost - 1;
@@ -825,7 +837,7 @@ function motionPose(input: FigureInput): FigurePose {
     case "spray": {
       const recoil: Pose = { nozzle: { move: [0, -1.6 + wave(time, 28) * 0.5, 0] } };
       return {
-        parts: addPoses(base(1, 0.08), spots(input.spots, null), recoil, {
+        parts: addPoses(base(1, 0.08), spots(input, null), recoil, {
           body: { move: [wave(time, 31) * 0.3, 0, 0] },
           tank: { grow: 1 + wave(time, 14) * 0.03 },
         }),
@@ -836,7 +848,7 @@ function motionPose(input: FigureInput): FigurePose {
       // The kick of one shot: the barrel and Seven jump back, and Seven gets short and wide for a moment.
       const kick = 1 - ease(t / 0.16);
       return {
-        parts: addPoses(base(), spots(input.spots, null), {
+        parts: addPoses(base(), spots(input, null), {
           barrel: { move: [0, -4 * kick, 0] },
           body: { move: [0, -2 * kick, 0], grow: [1 + 0.07 * kick, 1 - 0.1 * kick, 1] },
           drum: { grow: 1 + 0.08 * kick },
@@ -848,7 +860,7 @@ function motionPose(input: FigureInput): FigurePose {
       // The drum is empty: it lifts a little and spins two times, while the stones come back.
       const part = Math.min(t / 1.1, 1);
       return {
-        parts: addPoses(base(), spots(input.spots, null), {
+        parts: addPoses(base(), spots(input, null), {
           drum: {
             turn: [0, 0, ease(part) * 4 * Math.PI],
             move: [0, 0, 2 * Math.sin(Math.PI * part)],
@@ -870,7 +882,7 @@ function motionPose(input: FigureInput): FigurePose {
       );
       const fade = 1 - ease(t / 0.55);
       return {
-        parts: addPoses(base(), spots(input.spots, t), {
+        parts: addPoses(base(), spots(input, t), {
           body: {
             turn: [0, 0, wave(t, 6) * 0.5 * fade],
             grow: [1 + 0.3 * squash, 1 - 0.22 * squash, 1],
@@ -891,7 +903,7 @@ function motionPose(input: FigureInput): FigurePose {
         t,
       );
       return {
-        parts: addPoses(base(), spots(input.spots, null), {
+        parts: addPoses(base(), spots(input, null), {
           tank: { turn: [0, 0, wave(t, 9) * 0.55 * shake], move: [0, 0, 3 * shake] },
           body: { turn: [0, 0, wave(t, 9, 0.5) * 0.08 * shake] },
         }),
@@ -910,7 +922,7 @@ function motionPose(input: FigureInput): FigurePose {
         t,
       );
       return {
-        parts: addPoses(base(open), spots(input.spots, null), {
+        parts: addPoses(base(open), spots(input, null), {
           body: { turn: [0, 0, t * t * 9], grow: size },
         }),
         flash: 1 - ease(t / 0.25),
@@ -931,7 +943,7 @@ function motionPose(input: FigureInput): FigurePose {
       return {
         parts: addPoses(
           base(1, 0.22 * jump),
-          spots(input.spots, null),
+          spots(input, null),
           {
             body: { move: [0, 9 * jump, 0], grow: [1 - 0.1 * jump, 1 + 0.16 * jump, 1] },
             head: { turn: [-0.25 * jump, 0, 0] },
@@ -954,20 +966,20 @@ function motionPose(input: FigureInput): FigurePose {
         t,
       );
       return {
-        parts: addPoses(base(open), spots(input.spots, null), {
+        parts: addPoses(base(open), spots(input, null), {
           body: { grow: [1 + 0.14 * squash, 1 - 0.12 * squash, 1] },
         }),
         flash: 0,
       };
     }
     case "flip":
-      return somersault(base, spots(input.spots, null), t, FLIP_SECONDS, 0);
+      return somersault(base, spots(input, null), t, FLIP_SECONDS, 0);
     case "twist":
-      return somersault(base, spots(input.spots, null), t, TWIST_SECONDS, 1);
+      return somersault(base, spots(input, null), t, TWIST_SECONDS, 1);
     case "perch": {
       // He sits with closed wing covers and breathes.
       return {
-        parts: addPoses(flight(time, 0, 0, 0, 0), spots(input.spots, null)),
+        parts: addPoses(flight(time, 0, 0, 0, 0), spots(input, null)),
         flash: 0,
       };
     }
@@ -991,14 +1003,14 @@ function motionPose(input: FigureInput): FigurePose {
         t,
       );
       return {
-        parts: addPoses(base(1, flare), spots(input.spots, null), {
+        parts: addPoses(base(1, flare), spots(input, null), {
           body: { turn: [0, roll, 0], grow: size },
         }),
         flash: 0,
       };
     }
     default:
-      return { parts: addPoses(base(), spots(input.spots, null)), flash: 0 };
+      return { parts: addPoses(base(), spots(input, null)), flash: 0 };
   }
 }
 

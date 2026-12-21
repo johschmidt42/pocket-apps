@@ -14,7 +14,6 @@ import {
   type Ways,
   type WaySteps,
 } from "./forks.ts";
-import { FIRST_SPECIALS } from "./gear.ts";
 import { gain, withPlace } from "./slots.ts";
 import {
   NO_TALISMANS,
@@ -86,14 +85,14 @@ export function dealTalismans(
 
 /** A workshop of the campaign as it is now: its planned stock, with the talismans that the game dealt for it. */
 export function shopOf(
-  { stock, fork, gift }: { stock: PlannedStock; fork?: Fork; gift?: boolean },
+  { stock, fork, drawings }: { stock: PlannedStock; fork?: Fork; drawings?: boolean },
   { shelf }: CampaignProgress,
 ): Shop {
   const shop = { stock: { ...stock, talismans: shelf ?? [] } };
   return {
     ...shop,
     ...(fork === undefined ? {} : { fork }),
-    ...(gift === undefined ? {} : { gift }),
+    ...(drawings === undefined ? {} : { drawings }),
   };
 }
 
@@ -108,7 +107,7 @@ export const ONLY_SPOTS: PlannedStock = {
   talismanPlaces: NO_TALISMANS.places,
 };
 
-/** The price of each special weapon in pollen. Seven gets the rocket or the silk bomb for free in the tutorial. */
+/** The price of each special weapon in pollen. Seven has the silk bomb from the start (`START_SPECIALS`). */
 export const SPECIAL_PRICES: Record<SpecialWeapon, number> = {
   rocket: 90,
   silk: 90,
@@ -168,10 +167,10 @@ export type Steps = { has: number; here: number; all: number };
 export type Offer = { item: WorkbenchItem; steps: Steps | null; state: OfferState };
 
 /**
- * The part of a workshop level that the offers need: its stock, its fork, and if Seven gets his first special weapon there
- * (`gift`).
+ * The part of a workshop level that the offers need: its stock, its fork, and if its bench shows the drawings of later
+ * things (`drawings`).
  */
-export type Shop = { stock: Stock; fork?: Fork; gift?: boolean };
+export type Shop = { stock: Stock; fork?: Fork; drawings?: boolean };
 
 /**
  * The fork at which the player has to choose one of two ways for free, before the workshop sells anything, or null: the
@@ -182,18 +181,17 @@ export function openForkIn({ fork }: { fork?: Fork }, { ways }: CampaignProgress
   return fork !== undefined && !passed(ways, fork) ? fork : null;
 }
 
-/** A thing of a choice: a way of a fork, or a first special weapon. */
-export type ChoiceItem = ForkWay | (typeof FIRST_SPECIALS)[number];
+/** A thing of a choice: a way of a fork. */
+export type ChoiceItem = ForkWay;
 
 /**
- * The two things of which the player has to take one for free before the workshop sells anything, or null: the ways of an open
- * fork, or the first special weapons in the workshop of the tutorial, while he owns none.
+ * The two things of which the player has to take one for free before the workshop sells anything, or null: the ways of an
+ * open fork (`openForkIn()`).
  */
 export function openChoiceIn(
-  shop: { fork?: Fork; gift?: boolean },
+  shop: { fork?: Fork },
   progress: CampaignProgress,
 ): readonly ChoiceItem[] | null {
-  if (shop.gift === true && progress.specials.owned.length === 0) return FIRST_SPECIALS;
   return openForkIn(shop, progress)?.ways ?? null;
 }
 
@@ -403,7 +401,6 @@ export function progressAfterBuy(
   if (choice !== null) {
     const taken = choice.find((one) => one === item);
     if (taken === undefined) return progress;
-    if (isOneOf(FIRST_SPECIALS, taken)) return withItem(progress, taken);
     return {
       ...progress,
       ways: withFreeWay(progress.ways, taken),

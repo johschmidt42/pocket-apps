@@ -2635,6 +2635,12 @@ describe("the picture of the game", () => {
     expect(beetle.position.y).toBeLessThan(0);
     expect(Math.cos(beetle.rotation.z)).toBeLessThan(0);
 
+    // A boss is only one: one figure, at the right.
+    // (The figure of the queen has its body in a group: the place is on the group.)
+    title(["antqueen"]);
+    expect(shown()).toHaveLength(1);
+    expect(shown()[0]!.parent!.position.x).toBeGreaterThan(0);
+
     title([]);
     expect(shown()).toHaveLength(0);
     title(["mosquito"]);
@@ -2975,7 +2981,7 @@ describe("the picture of the game", () => {
       age: 0,
     });
     state.loot.push(drop("rush", DROPS.radius), drop("heart", DROPS.heart.radius));
-    show(view, state, 0.05, [{ type: "drop-caught", kind: "heart", x: 0, y: 0 }]);
+    show(view, state, 0.05, [{ type: "drop-caught", kind: "heart", x: 0, y: 0, gained: 1 }]);
     const loot = scene.children.find((child) => child.name === "loot")!;
     const [rush, heart] = loot.children.map((picture) => picture.getObjectByName("drop")!);
     expect(heart!.scale.x).toBeGreaterThan(rush!.scale.x * 1.3);
@@ -2994,7 +3000,7 @@ describe("the picture of the game", () => {
       homeX: -40,
       age: 0,
     });
-    show(view, state, 0.05, [{ type: "drop-caught", kind: "shield", x: 0, y: 0 }]);
+    show(view, state, 0.05, [{ type: "drop-caught", kind: "shield", x: 0, y: 0, gained: 1 }]);
     const group = scene.children.find((child) => child.name === "loot")!;
     const picture = group.children[0]!;
     expect(picture.getObjectByName("drop")!.visible).toBe(true);

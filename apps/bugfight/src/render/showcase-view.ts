@@ -1,13 +1,14 @@
 import { Group } from "three";
 import type { EnemyKindName } from "../content/enemies.ts";
+import { BOSS_KINDS } from "../content/waves.ts";
 import { ease } from "../models/pose.ts";
 import { FIELD } from "../sim/field.ts";
 import { lookOf } from "./enemy-looks.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 
 /**
- * The enemies of the next game on the title screen. One kind: one big figure at each side of the title.
- * More kinds: smaller figures in rows at both sides. The first, the third and the fifth kind are at the left,
+ * The enemies of the next game on the title screen. One kind: one big figure at each side of the title. A boss is
+ * only one: one big figure at the right (the user, 2026-12-21: "don't show the boss twice"). More kinds: smaller figures in rows at both sides. The first, the third and the fifth kind are at the left,
  * the others at the right. When the player chooses other enemies, the new figures pop into the picture.
  */
 export type ShowcaseView = {
@@ -23,6 +24,10 @@ const TWO_PLACES: Place[] = [
   { x: -FIELD.width * 0.37, y: 40, size: 2.5 },
   { x: FIELD.width * 0.37, y: 40, size: 2.5 },
 ];
+/** The place of a boss: the right one of `TWO_PLACES`. */
+const BOSS_PLACE: Place[] = TWO_PLACES.slice(1);
+/** The figures of the bosses. */
+const BOSS_FIGURES: ReadonlySet<EnemyKindName> = new Set(Object.values(BOSS_KINDS).flat());
 /** With more kinds, the figures are smaller, in up to three rows at each side: left, right, left, and so on. */
 const ROW_PLACES: Place[] = [
   { x: -FIELD.width * 0.36, y: 200, size: 1.8 },
@@ -58,11 +63,17 @@ export function createShowcaseView(): ShowcaseView {
   return {
     object,
     update(kinds, seconds) {
-      const places = kinds.length > 1 ? ROW_PLACES : TWO_PLACES;
+      const [only] = kinds;
+      const places =
+        kinds.length > 1
+          ? ROW_PLACES
+          : only !== undefined && BOSS_FIGURES.has(only)
+            ? BOSS_PLACE
+            : TWO_PLACES;
       for (let index = 0; index < SLOTS; index++) {
         const place = places[index];
-        // One kind stands at both sides. More kinds take one place each.
-        const kind = kinds.length === 1 ? kinds[0] : kinds[index];
+        // One kind stands at both sides (a boss only at the right). More kinds take one place each.
+        const kind = kinds.length === 1 ? only : kinds[index];
         if (kind === undefined || place === undefined) {
           clear(index);
           continue;

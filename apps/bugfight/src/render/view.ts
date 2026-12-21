@@ -58,6 +58,7 @@ import { createResinView } from "./resin-view.ts";
 import { createTalismansView } from "./talismans-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
 import { createShowcaseView } from "./showcase-view.ts";
+import { createCatchSigns } from "./catch-signs.ts";
 import { createSpecialBurstsView } from "./special-bursts-view.ts";
 import { createSpecialsView } from "./specials-view.ts";
 import { createStage, type PictureOptions, type Stage } from "./stage.ts";
@@ -347,6 +348,7 @@ const SCENE_ORDER = [
   "effects",
   "player",
   "weather",
+  "catchSigns",
   "crownLight",
   "debug",
 ] as const;
@@ -477,6 +479,7 @@ const UPDATE_ORDER = allLayers([
   "workbench",
   "effects",
   "weather",
+  "catchSigns",
   "tree",
   "bough",
   "crownLight",
@@ -587,6 +590,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const player = createPlayerView();
   const debug = createDebugOverlay();
   const showcase = createShowcaseView();
+  const catchSigns = createCatchSigns();
   const blasts = createBlastView();
   const specials = createSpecialsView();
   const specialBursts = createSpecialBurstsView();
@@ -1553,6 +1557,14 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: null,
       dispose: loot.dispose,
+    },
+    catchSigns: {
+      object: catchSigns.object,
+      update: (state, moment) => {
+        catchSigns.update(state.player, moment.seconds, moment.events);
+      },
+      reset: catchSigns.reset,
+      dispose: catchSigns.dispose,
     },
     player: {
       object: playerHolder,

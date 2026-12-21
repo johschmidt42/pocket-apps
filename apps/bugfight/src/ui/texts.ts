@@ -2708,14 +2708,11 @@ const ENGLISH = {
   bossLevel: "Boss fight",
   /** Under the name of a workshop on the map. */
   workshopLevel: "Buy upgrades",
-  /** Under the name of the workshop in which Seven gets his first special weapon. */
-  giftLevel: "Choose a special weapon",
   /** Under the name of a workshop with a fork on the map. */
   forkLevel: "Choose a way",
   /** The workshop of the mechanic: its heading, her words, the hint, and the button that goes on. */
   workshopTitle: "Workshop",
   workshopGreetings: {
-    gift: "You tried the chestnut rocket and the silk bomb, right? One of them is a gift. Which one do you want?",
     promise:
       "My sisters and I are working on a few things. Come by soon, and I will show you what I mean.",
     disguise:
@@ -3098,14 +3095,20 @@ const ENGLISH = {
     relight: "Light them all again!",
     blaze: "All six candles burn!",
     chain: "Chain reaction!",
-    catch: "Catch the bubble: a sugar rush!",
+    catchCharge: "Catch the bubble: a charge for your special weapon!",
+    catchShield: "Catch the bubble: a shield of dew! For a short time, nothing hurts you",
+    catchSpot: "Catch the bubble: it gives back a lost spot!",
+    catchRush: "Catch the bubble: a sugar rush! You fire very fast",
     heart: "Catch the heart!",
   } satisfies Record<LessonHint, string>,
   lessonKeys: {
     fly: "Mouse or WASD",
     shoot: "Left mouse button or Space",
     collect: "Fly over it",
-    catch: "Fly into it",
+    catchCharge: "Fly into it",
+    catchShield: "Fly into it",
+    catchSpot: "Fly into it",
+    catchRush: "Fly into it",
     empty: "Left mouse button or Space",
     refill: "Wait a moment",
     gas: "Key 2 or the mouse wheel",
@@ -5872,11 +5875,9 @@ const GERMAN: Texts = {
   goToPart: (name) => `Zu ${name}`,
   bossLevel: "Bosskampf",
   workshopLevel: "Upgrades kaufen",
-  giftLevel: "Wähle eine Spezialwaffe",
   forkLevel: "Wähle einen Weg",
   workshopTitle: "Werkstatt",
   workshopGreetings: {
-    gift: "Rakete und Seidenbombe hast du ja schon ausprobiert. Eine davon schenke ich dir. Welche willst du?",
     promise:
       "Meine Schwestern und ich arbeiten gerade an ein paar Dingen. Komm bald vorbei, dann zeige ich dir, was ich meine.",
     disguise:
@@ -6195,7 +6196,10 @@ const GERMAN: Texts = {
     fly: "Flieg zu den leuchtenden Blüten",
     shoot: "Schieß die Blattläuse ab",
     collect: "Sammle die Pollen ein",
-    catch: "Fang die Blase: ein Zuckerrausch!",
+    catchCharge: "Fang die Blase: eine Ladung für deine Spezialwaffe!",
+    catchShield: "Fang die Blase: ein Tauschild! Kurze Zeit tut dir nichts weh",
+    catchSpot: "Fang die Blase: Sie gibt dir einen verlorenen Punkt zurück!",
+    catchRush: "Fang die Blase: ein Zuckerrausch! Du schießt sehr schnell",
     empty: "Schieß, bis deine Trommel leer ist",
     refill: "Sie füllt sich von selbst",
     gas: "Nimm das Gas",
@@ -6240,7 +6244,10 @@ const GERMAN: Texts = {
     fly: "Maus oder WASD",
     shoot: "Linke Maustaste oder Leertaste",
     collect: "Flieg drüber",
-    catch: "Flieg hinein",
+    catchCharge: "Flieg hinein",
+    catchShield: "Flieg hinein",
+    catchSpot: "Flieg hinein",
+    catchRush: "Flieg hinein",
     empty: "Linke Maustaste oder Leertaste",
     refill: "Warte kurz",
     gas: "Taste 2 oder das Mausrad",

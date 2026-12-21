@@ -29,11 +29,10 @@ import { useUiSound } from "./ui-sound.ts";
 
 /** The line under the name of a workshop: what the player does there. */
 function workshopLine(
-  { fork, gift }: Extract<CampaignLevel, { kind: "workshop" }>,
+  { fork }: Extract<CampaignLevel, { kind: "workshop" }>,
   texts: ReturnType<typeof useTexts>,
 ): string {
-  if (fork !== undefined) return texts.forkLevel;
-  return gift === true ? texts.giftLevel : texts.workshopLevel;
+  return fork === undefined ? texts.workshopLevel : texts.forkLevel;
 }
 
 /** A round button at the side of the path: it goes to the part before or after the part on the map. */
@@ -101,7 +100,7 @@ export function CampaignScreen({
   /** The tutorial counts as won. The map of the tutorial has a button for it until the player won all its levels. */
   onSkipTutorial: () => void;
   /** Opens the gear of Seven: a button for it shows next to him, from chapter 1 on, and in the
-   * tutorial when he comes back with more than his first special weapon. */
+   * tutorial when he comes back with more than his silk bomb. */
   onGear: () => void;
   onStart: () => void;
   /** True while the map asks if the player wants to play the chosen level again (`onStart` is the yes). */

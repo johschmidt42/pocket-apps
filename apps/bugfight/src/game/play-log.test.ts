@@ -21,7 +21,7 @@ it("writes one line for each thing that counts for the balance, and keeps all li
       { type: "player-hit" },
       { type: "special-fired", kind: "rocket", x: 0, y: 0 },
       { type: "wave-done", number: 1 },
-      { type: "drop-caught", kind: "shield", x: 0, y: 0 },
+      { type: "drop-caught", kind: "shield", x: 0, y: 0, gained: 1 },
       { type: "special-empty" },
     ],
     state,
@@ -62,7 +62,7 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   expect(lines[8]).toMatch(/^LOST after 10\.0s, hits 2, .*fallen \(level: 40\) \| has pollen 14/);
   expect(lines[9]).toMatch(/^LEFT after 10\.0s/);
   expect(lines[10]).toBe("  10.0s hit: the acorn cap flew off, 6 spots left");
-  expect(lines[0]).toMatch(/charges \+0, core plain, .*top none, special none, talisman none$/);
+  expect(lines[0]).toMatch(/charges \+0, core plain, .*top none, special silk \+0, talisman none$/);
   expect(lines[11]).toMatch(
     /^USES split \| .*core split 2, coat chili, barrel single, drum plain, top crank 1, special silk \+0 and rocket \+0, talisman horn$/,
   );

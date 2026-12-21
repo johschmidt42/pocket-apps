@@ -265,7 +265,7 @@ export function WorkshopScreen({
   const hint = (): string | null => {
     if (bought.size > 0) return null;
     // In the workshop of the tutorial, the things that she sells later lie on the bench as drawings.
-    if (prices.length === 0) return shop.gift === true ? null : texts.workshopFull;
+    if (prices.length === 0) return shop.drawings === true ? null : texts.workshopFull;
     if (!offers.some(canBuy)) return texts.workshopPoor;
     return offers.length === 1 ? texts.workshopSpotHint : texts.workshopHint;
   };
@@ -290,7 +290,7 @@ export function WorkshopScreen({
           {progress.pollen}
         </p>
       </BenchHead>
-      {shop.gift === true && <BenchDrawings />}
+      {shop.drawings === true && <BenchDrawings />}
       <BenchZones items={items} layout={layout} />
       <WayTrays items={items} layout={layout} progress={progress} />
       {items.some((item) => zoneOf(item) === "basics") && (

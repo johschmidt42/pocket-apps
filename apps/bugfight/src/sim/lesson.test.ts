@@ -1,3 +1,4 @@
+import { PLAYER } from "../content/tuning.ts";
 import { describe, expect, test } from "vitest";
 import {
   CAMPAIGN_LEVELS,
@@ -398,13 +399,13 @@ describe("the scene of the visit of the workshop", () => {
     ]);
     expect(state.loot.filter((piece) => piece.kind === "drop")).toHaveLength(1);
     expect(state.enemies.length).toBeGreaterThan(0);
-    expect(lessonHint(state)).toBe("catch");
+    expect(lessonHint(state)).toBe("catchRush");
     // A bubble that Seven misses comes again.
     state.loot = [];
     step(state, NO_INPUT);
     expect(state.loot.some((piece) => piece.kind === "drop")).toBe(true);
     // He catches it: the hint asks him to shoot, and the step waits for the aphids.
-    state.player.rushTicks = 100;
+    state.caughtDrops += 1;
     step(state, NO_INPUT);
     expect(state.lesson!.caught).toBe(true);
     expect(lessonHint(state)).toBe("shoot");
@@ -412,6 +413,40 @@ describe("the scene of the visit of the workshop", () => {
     for (const enemy of state.enemies) hurt(state, enemy, 1000, []);
     state.enemies = [];
     runUntil(state, () => isLessonOver(state.lesson!), 3);
+    expect(isLessonOver(state.lesson!)).toBe(true);
+  });
+
+  test("the step catch without enemies: each drop has its own hint, and the catch ends the step", () => {
+    const state = createState(1, {});
+    startLesson(state, [
+      { kind: "catch", drop: "charge" },
+      { kind: "catch", drop: "spot" },
+      { kind: "catch", drop: "shield" },
+    ]);
+    expect(state.enemies).toEqual([]);
+    /** Seven flies into the bubble of the step: no enemies, thus no hint to shoot after the catch. */
+    const catchBubble = (hint: string) => {
+      expect(lessonHint(state)).toBe(hint);
+      const bubble = state.loot.find((piece) => piece.kind === "drop")!;
+      state.player.x = bubble.x;
+      state.player.y = bubble.y;
+      const before = state.lesson!.step;
+      runUntil(state, () => state.lesson!.caught, 3);
+      expect(lessonHint(state)).toBeNull();
+      runUntil(state, () => state.lesson!.step > before, 3);
+    };
+    catchBubble("catchCharge");
+    // Seven has all spots: first a raindrop falls on him, with no hint. It follows him when he flies away.
+    expect(lessonHint(state)).toBeNull();
+    expect(state.loot.some((piece) => piece.kind === "drop")).toBe(false);
+    const splash = state.drops.find(({ look }) => look === "water")!;
+    state.player.x += 300;
+    step(state, NO_INPUT);
+    expect(splash.speedX).toBeGreaterThan(0);
+    runUntil(state, () => state.player.spots < PLAYER.spots, 3);
+    step(state, NO_INPUT);
+    catchBubble("catchSpot");
+    catchBubble("catchShield");
     expect(isLessonOver(state.lesson!)).toBe(true);
   });
 

@@ -29,6 +29,8 @@ export type LessonState = {
   leftAt: number | null;
   /** True after Seven caught the drop of the step "catch". */
   caught: boolean;
+  /** The drops that Seven caught in the game at the start of the step "catch": one more is a catch. */
+  caughtBefore: number;
   /** The rocket kills of the game at the start of the step "rocket": a rocket that kills more is a hit. */
   rocketKillsBefore: number;
   /** True after a silk bomb wrapped an enemy in the step "silk". */

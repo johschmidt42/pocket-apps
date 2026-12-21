@@ -159,18 +159,13 @@ describe("the offers of a workshop", () => {
     expect(strength?.steps).toEqual({ has: 2, here: 2, all: 5 });
   });
 
-  it("come in the tutorial after a gift: the rocket or the silk bomb for free, and then only spots", () => {
-    const gift: Shop = { ...SPOTS, gift: true };
+  it("are only spots in the tutorial, with no choice: Seven has the silk bomb from the start", () => {
+    const drawings: Shop = { ...SPOTS, drawings: true };
     const guest = { ...NEW_PROGRESS, spots: 5, pollen: 30 };
-    expect(openChoiceIn(gift, guest)).toEqual(["rocket", "silk"]);
-    expect(progressAfterBuy(gift, guest, "spot")).toBe(guest);
-    const chosen = progressAfterBuy(gift, guest, "silk");
-    expect(chosen).toEqual({
-      ...guest,
-      specials: { owned: ["silk"], worn: ["silk"], places: 1 },
-    });
-    expect(openChoiceIn(gift, chosen)).toBeNull();
-    expect(progressAfterBuy(gift, chosen, "spot").spots).toBe(6);
+    expect(guest.specials).toEqual({ owned: ["silk"], worn: ["silk"], places: 1 });
+    expect(openChoiceIn(drawings, guest)).toBeNull();
+    expect(progressAfterBuy(drawings, guest, "silk")).toBe(guest);
+    expect(progressAfterBuy(drawings, guest, "spot").spots).toBe(6);
   });
 
   it("are only spots in the tutorial", () => {

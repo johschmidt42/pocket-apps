@@ -170,6 +170,11 @@ export type FigureInput = {
   look: [number, number];
   /** Only Seven: the number of spots that he has left. */
   spots: number;
+  /**
+   * Only Seven, optional: the seconds since a spot came back (a drop or a heart). The spot that came back pops on his
+   * back when the sign of the catch reaches him (`GAIN_DELAY`). Without it, no spot pops.
+   */
+  spotGain?: number;
   /** Only Seven: the weapon that he carries. Without it, he carries the spray. */
   weapon?: WeaponName;
   /** Only Seven: the stones in the drum of the "Kernspucker". Without it, the drum is full. */
@@ -384,4 +389,19 @@ function mapColors(part: Part, colorOf: (part: Part) => string | undefined): Par
       ? {}
       : { parts: part.parts.map((child) => mapColors(child, colorOf)) }),
   };
+}
+
+/**
+ * The spot that came back stays hidden for this time, then it pops on the back of Seven: the sign of the catch flies to
+ * him first (`render/catch-signs.ts`).
+ */
+export const GAIN_DELAY = 0.45;
+
+/** The size of the spot that came back, `seconds` after the catch: hidden, then larger than normal, then normal. */
+export function gainGrow(seconds: number): number {
+  if (seconds < GAIN_DELAY) return 0;
+  const time = seconds - GAIN_DELAY;
+  if (time < 0.12) return (time / 0.12) * 2;
+  if (time < 0.34) return 2 - (time - 0.12) / 0.22;
+  return 1;
 }

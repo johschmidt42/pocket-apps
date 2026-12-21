@@ -4,7 +4,14 @@ import { FEW_SPOTS } from "../content/tuning.ts";
 import { barrelOf, DANDELION, SEED_SHOOTER, seedsOf, type WeaponName } from "../content/weapons.ts";
 import { SEVEN_CRANK_WHEEL, SEVEN_TOPS, TOP_PART_NAMES } from "./attachments.ts";
 import { acornCap } from "./talismans.ts";
-import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
+import {
+  gainGrow,
+  pair,
+  type Figure,
+  type FigureInput,
+  type FigurePose,
+  type Part,
+} from "./model.ts";
 import {
   addPoses,
   bothSides,
@@ -1400,10 +1407,15 @@ function flight(
   );
 }
 
-/** Hides the lost spots. During a hit, the spot that Seven lost last pops first. */
-function spots(left: number, popTime: number | null): Pose {
+/**
+ * Hides the lost spots. During a hit, the spot that Seven lost last pops first. A spot that came back pops too
+ * (`spotGain`).
+ */
+function spots({ spots: left, spotGain }: FigureInput, popTime: number | null): Pose {
   const pose: Pose = {};
   const lost = SPOT_ORDER.length - left;
+  const gained = spotGain === undefined ? null : SPOT_ORDER[lost];
+  for (const name of gained ?? []) pose[name] = { grow: gainGrow(spotGain ?? 0) };
   SPOT_ORDER.forEach((names, index) => {
     if (index >= lost) return;
     const pops = popTime !== null && index === lost - 1;
@@ -1584,7 +1596,7 @@ function motionPose(input: FigureInput): FigurePose {
    * flight.
    */
   const flying = (pose: Pose, open = 1, extraSpread = 0): FigurePose => ({
-    parts: addPoses(base(open, extraSpread), spots(input.spots, null), pose),
+    parts: addPoses(base(open, extraSpread), spots(input, null), pose),
     flash: 0,
   });
 
@@ -1631,7 +1643,7 @@ function motionPose(input: FigureInput): FigurePose {
       );
       const fade = 1 - ease(t / 0.55);
       return {
-        parts: addPoses(base(), spots(input.spots, t), {
+        parts: addPoses(base(), spots(input, t), {
           body: {
             turn: [0, 0, wave(t, 6) * 0.5 * fade],
             grow: [1 + 0.3 * squash, 1 - 0.22 * squash, 1],
@@ -1709,13 +1721,13 @@ function motionPose(input: FigureInput): FigurePose {
       return flying({ body: { grow: [1 + 0.14 * squash, 1 - 0.12 * squash, 1] } }, open);
     }
     case "flip":
-      return somersault(base, spots(input.spots, null), t, FLIP_SECONDS, 0);
+      return somersault(base, spots(input, null), t, FLIP_SECONDS, 0);
     case "twist":
-      return somersault(base, spots(input.spots, null), t, TWIST_SECONDS, 1);
+      return somersault(base, spots(input, null), t, TWIST_SECONDS, 1);
     case "perch": {
       // He sits with closed wing covers and breathes.
       return {
-        parts: addPoses(flight(time, 0, 0, 0, 0), spots(input.spots, null)),
+        parts: addPoses(flight(time, 0, 0, 0, 0), spots(input, null)),
         flash: 0,
       };
     }

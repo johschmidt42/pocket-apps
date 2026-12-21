@@ -13,8 +13,8 @@ const RICH: CampaignProgress = {
   talismans: { owned: ["horn", "amber"], worn: ["horn"], places: 1 },
 };
 
-it("is empty at the start: Seven takes his first special weapon in the workshop of the tutorial", () => {
-  expect(gearOf(NEW_PROGRESS)).toEqual([]);
+it("has only the silk bomb at the start", () => {
+  expect(gearOf(NEW_PROGRESS)).toEqual([{ item: "silk", worn: true }]);
 });
 
 it("lists all things that Seven owns, and marks the ones that he uses", () => {

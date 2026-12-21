@@ -210,6 +210,7 @@ test("Seven catches a drop that he touches: the rush of sugar starts", () => {
     kind: "rush",
     x: state.player.x + 10,
     y: state.player.y,
+    gained: 1,
   });
 });
 

@@ -7,7 +7,7 @@ import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 import { highestFirePower, isClosed, shownLevel, soldBefore } from "../content/campaign.ts";
 import { gearOf } from "../content/gear.ts";
-import { openChoiceIn, openForkIn, priceFor, shopOf, SPECIAL_PRICES } from "../content/workshop.ts";
+import { openChoiceIn, openForkIn, priceFor, shopOf } from "../content/workshop.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { BoostTimers } from "./boost-timers.tsx";
@@ -362,9 +362,9 @@ export function Overlay({
       {shop !== null && choice !== null && (
         <ChoiceScreen
           items={choice}
-          greeting={fork === null ? "gift" : (shop.greeting ?? "fork")}
+          greeting={shop.greeting ?? "fork"}
           under={fork === null ? null : underOf(fork, info.progress.forks)}
-          later={priceFor(info.progress, fork === null ? SPECIAL_PRICES.silk : WAY_PRICE)}
+          later={priceFor(info.progress, WAY_PRICE)}
           onTake={game.buy}
           onHover={game.hoverWorkbench}
         />

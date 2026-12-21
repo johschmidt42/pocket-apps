@@ -1,4 +1,3 @@
-import { isOneOf } from "@pocket-apps/core/one-of";
 import { CAMPAIGN, type CampaignLevel, type PartId } from "./campaign.ts";
 import {
   forkOf,
@@ -9,7 +8,7 @@ import {
   type ForkWay,
   type Ways,
 } from "./forks.ts";
-import { FIRST_SPECIALS } from "./gear.ts";
+import { FIRST_SPECIAL } from "./gear.ts";
 import { NO_TALISMANS } from "./talismans.ts";
 import { POWER_PRICES, UPGRADES, type UpgradeName } from "./upgrades.ts";
 import { SPECIAL_PRICES } from "./workshop.ts";
@@ -59,15 +58,18 @@ export function stepsOfWay(way: ForkWay, ways: Ways): CatalogStep[] {
 }
 
 /**
- * The steps of a special weapon: the weapon itself, and its power. Seven gets one of `FIRST_SPECIALS` for free in the tutorial,
- * before the first chapter: it is the first one that he owns. The other one costs its price. `owned`: the special weapons that he has.
+ * The steps of a special weapon: the weapon itself, and its power. The first one that Seven owns costs nothing: the
+ * `FIRST_SPECIAL`, which he has from the start, or in an old save the gift of the workshop of the tutorial (the rocket or
+ * the silk bomb, until 90.0). The others cost their price. `owned`: the special weapons that he has.
  */
 export function stepsOfSpecial(
   special: SpecialWeapon,
   owned: readonly SpecialWeapon[],
 ): CatalogStep[] {
-  const isGift = isOneOf(FIRST_SPECIALS, special) && (owned.length === 0 || owned[0] === special);
-  return [isGift ? 0 : SPECIAL_PRICES[special], ...POWER_PRICES].map((price, index) => ({
+  return [
+    special === (owned[0] ?? FIRST_SPECIAL) ? 0 : SPECIAL_PRICES[special],
+    ...POWER_PRICES,
+  ].map((price, index) => ({
     step: index + 1,
     price,
     part: firstPartWith(

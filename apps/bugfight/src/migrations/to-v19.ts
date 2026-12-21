@@ -6,6 +6,13 @@ const v18 = z.looseObject({
   setup: z.looseObject({}),
   graphics: z.looseObject({}),
   sound: z.object({ music: z.number(), effects: z.number(), muted: z.boolean() }),
+  campaign: z.looseObject({
+    specials: z.object({
+      owned: z.array(z.string()),
+      worn: z.array(z.string()),
+      places: z.number(),
+    }),
+  }),
 });
 
 /**
@@ -16,13 +23,20 @@ const v18 = z.looseObject({
  * charges in the free play (`setup.upgrades`, the user's wish, 2026-12-21): an old file gets no step. The setting of
  * the drops of the round is gone (the talismans do this now): the schema drops the old field. The music and the sounds
  * have a switch each (`musicOn`, `effectsOn`, the user's wish, 2026-12-21: the key M for the music, the key N for the
- * sounds): an old file that was muted gets both off.
+ * sounds): an old file that was muted gets both off. Seven has the silk bomb from the start of the campaign (the user's
+ * wish, 2026-12-21: no choice in the tutorial): an old file in which he owns no special weapon yet gets the silk bomb.
  */
 export const toV19: Migration = (data) => {
   const old = v18.parse(data);
   const { muted, ...volume } = old.sound;
+  const { specials } = old.campaign;
   return {
     ...old,
+    campaign: {
+      ...old.campaign,
+      specials:
+        specials.owned.length > 0 ? specials : { ...specials, owned: ["silk"], worn: ["silk"] },
+    },
     sound: { ...volume, musicOn: !muted, effectsOn: !muted },
     setup: {
       ...old.setup,

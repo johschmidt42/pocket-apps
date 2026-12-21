@@ -19,8 +19,7 @@ import { PercentText } from "./percent-text.tsx";
 const CARDS = ["left-[5%]", "left-[38.75%]"];
 
 /**
- * The choice between two things, before the workshop sells anything: the ways of a fork, or the first special weapons (the user,
- * 2026-12-13: "Es muss dem Nutzer klar werden, dass man sich zwischen 2 Sachen entscheiden muss"). Both lie big on the
+ * The choice between two things, before the workshop sells anything: the ways of a fork (the user, 2026-12-13: "Es muss dem Nutzer klar werden, dass man sich zwischen 2 Sachen entscheiden muss"). Both lie big on the
  * workbench, with "or" between them. A click on one only picks it: its card lights up, the other one goes dark and shows its
  * price from then on. The big button takes it, and the workshop opens.
  */

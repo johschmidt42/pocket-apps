@@ -2,7 +2,7 @@ import { withLamps } from "./lamps.ts";
 import { PEARL_POLLEN } from "./pearl.ts";
 import { STORM_POLLEN } from "./storm.ts";
 import { FROG_POLLEN } from "./frog.ts";
-import type { BoostKind, BossHeart } from "./drops.ts";
+import type { BossHeart, ChanceDrop } from "./drops.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
 import { ALL_POLLEN_BONUS, NO_DAMAGE_BONUS, PLAYER } from "./tuning.ts";
@@ -18,8 +18,7 @@ import {
   type Fork,
   type ForkWay,
 } from "./forks.ts";
-import { FIRST_SPECIALS, NO_SPECIALS } from "./gear.ts";
-import { gain } from "./slots.ts";
+import { START_SPECIALS } from "./gear.ts";
 import { NO_TALISMANS, TALISMAN } from "./talismans.ts";
 import { ONLY_SPOTS, soldIn, soldInAll, type PlannedStock, type Sold } from "./workshop.ts";
 import { EGG_THIEVES } from "./egg-thieves.ts";
@@ -244,7 +243,7 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
 
 /**
  * What the mechanic says in a workshop (the user's wish, 2026-12-09: the sister in the nest has her own words):
- * "gift" (the mechanic in the garden, before the choice of the first special weapon), "promise" (the same, after it), "fork" (her sister at the fork of the stones), "disguise" (her sister in the
+ * "promise" (the mechanic in the garden, in the tutorial), "fork" (her sister at the fork of the stones), "disguise" (her sister in the
  * tunnels, about her false antennas), "grains" (her sister after the seed cracker), "ahead" (her sister just before the
  * queen: she ran ahead). In the forest, the mechanic herself: "barrel" (the fork of the barrel), "leaves" (after the giant
  * leafcutter), "legs" (after the giant centipede) and "pincers" (just before the stag beetle). At the picnic: "drum" (the
@@ -255,7 +254,6 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
  * "iron" (just before the Iron Woodlouse).
  */
 export const WORKSHOP_GREETINGS = [
-  "gift",
   "promise",
   "fork",
   "disguise",
@@ -302,6 +300,8 @@ export type PartId = (typeof PART_IDS)[number];
  * - "rocket": its enemies come (a group), and Seven fires a special shot at them. The step fills his charges first. If
  *   the group is dead and he fired no special shot, the group comes again.
  * - "silk": the same with the silk bomb: it must wrap one of the enemies, and then Seven shoots them all.
+ * - "catch": a bubble with its drop floats down, and Seven catches it. A bubble that he missed comes again. Optional:
+ *   its enemies (`wave`), which he then shoots too.
  * - "visit": a short scene with no control of the player: the shop of the mechanic (a hollow in a tree at this
  *   place) or a mark comes, and Seven flies to it by himself (the workshop).
  */
@@ -313,7 +313,7 @@ export type LessonStep =
   | { kind: "spray"; wave: Wave }
   | { kind: "rocket"; wave: Wave }
   | { kind: "silk"; wave: Wave }
-  | { kind: "catch"; drop: BoostKind; wave: Wave }
+  | { kind: "catch"; drop: ChanceDrop; wave?: Wave }
   | ({ kind: "visit" } & ShopPlace);
 
 /**
@@ -416,8 +416,11 @@ export type CampaignLevel = {
       greeting?: WorkshopGreeting;
       /** Optional. The fork of the workshop: the player takes one of its ways (`content/forks.ts`). */
       fork?: Fork;
-      /** Optional. True for the workshop in which Seven gets his first special weapon: one of `FIRST_SPECIALS`. */
-      gift?: boolean;
+      /**
+       * Optional. True for the first workshop (in the tutorial): the bench shows the drawings of the things that come
+       * later.
+       */
+      drawings?: boolean;
     }
 );
 
@@ -437,8 +440,9 @@ const CHAPTER_3_UPGRADES: Upgrades = { strength: 4, magazine: 3, charges: 2 };
 const CHAPTER_4_UPGRADES: Upgrades = { strength: 5, magazine: 4, charges: 2 };
 
 /**
- * The stock of a workshop of chapter 1. The rocket and the silk bomb are for sale from its first workshop on: Seven has one of them
- * from the tutorial.
+ * The stock of a workshop of chapter 1. The rocket is for sale from its first workshop on, and the power of the silk
+ * bomb: Seven has the silk bomb from the start. (An old save can have the rocket from the tutorial: then the silk bomb is
+ * for sale.)
  */
 const STOCK_OF_CHAPTER_1: PlannedStock = {
   upgrades: CHAPTER_1_UPGRADES,
@@ -649,21 +653,26 @@ export const CAMPAIGN: CampaignPart[] = [
         onlyPrimary: true,
         calm: true,
       },
-      // The second lesson: the chestnut rocket and the silk bomb against a group each, and a drop to catch. Then ants that spit, together with
-      // caterpillars, and then fire ants: another kind of ant comes (the user's wish). The step with the gas (a swarm
-      // that only the gas hurts) is gone: the campaign has no gas (`CAMPAIGN_WEAPONS`, the user's choice of 2026-12-10).
+      // The second lesson: the silk bomb against a group, and each kind of drop to catch. Then ants that spit, together
+      // with caterpillars, and then fire ants: another kind of ant comes (the user's wish). The step with the gas (a
+      // swarm that only the gas hurts) is gone: the campaign has no gas (`CAMPAIGN_WEAPONS`, the user's choice of
+      // 2026-12-10). The step with the chestnut rocket is gone too: Seven has only the silk bomb in the tutorial (the
+      // user, 2026-12-21). The rocket comes in the workshops of chapter 1.
       {
         id: "toolbox",
         pollen: 25,
         kind: "lesson",
         steps: [
-          // A tight group: one target for one rocket (the user's wish).
-          { kind: "rocket", wave: { aphids: { count: 6, top: 150, width: 0.1 } } },
-          // The same with the silk bomb: it wraps the group, and Seven shoots it (the user, 2026-12-14: he tries both
-          // special weapons, and takes one of them in the workshop). From here on, he carries both until then.
+          // A tight group: the silk bomb wraps it, and Seven shoots it.
           { kind: "silk", wave: { aphids: { count: 8, top: 150, width: 0.16 } } },
-          // A drop: a bubble with a rush of sugar floats down, with a swarm of aphids. Seven catches it and fires fast
-          // at them (the user found the rush gone before the first wave came).
+          // Each kind of drop once (the user, 2026-12-21: not only the rush). First the charge: the silk bomb is
+          // ready again. Then the spot: a raindrop takes one of his spots first. Then the shield (it would stop the
+          // raindrop).
+          { kind: "catch", drop: "charge" },
+          { kind: "catch", drop: "spot" },
+          { kind: "catch", drop: "shield" },
+          // Last the rush, with a swarm of aphids: Seven catches it and fires fast at them (the user found the rush gone
+          // before the first wave came).
           {
             kind: "catch",
             drop: "rush",
@@ -689,8 +698,8 @@ export const CAMPAIGN: CampaignPart[] = [
         // The entrance of the shop at the foot of the tree, right of the middle.
         shop: { x: 230, y: 60 },
         stock: ONLY_SPOTS,
-        // Seven tried the rocket and the silk bomb in the lesson before: he takes one of them with him (the user, 2026-12-14).
-        gift: true,
+        // The first workshop: the mechanic shows what she and her sisters make for later.
+        drawings: true,
       },
       { id: "mini-boss", pollen: 40, kind: "boss", boss: "bigcaterpillar" },
     ],
@@ -1922,7 +1931,7 @@ export const NEW_PROGRESS: CampaignProgress = {
   spots: PLAYER.spots,
   forks: NO_FORKS,
   ways: {},
-  specials: NO_SPECIALS,
+  specials: START_SPECIALS,
   powers: {},
   talismans: NO_TALISMANS,
   shelf: null,
@@ -1977,9 +1986,7 @@ export function progressBefore(id: LevelId): CampaignProgress {
     ...NEW_PROGRESS,
     cleared: before.map(({ level }) => level.id),
     upgrades: upgradesSoldIn(past),
-    specials: before.some(({ level }) => level.kind === "workshop" && level.gift === true)
-      ? gain(NO_SPECIALS, FIRST_SPECIALS[0])
-      : NO_SPECIALS,
+    specials: START_SPECIALS,
   });
 }
 
@@ -1991,7 +1998,7 @@ export function progressOfAll(): CampaignProgress {
   const all: CampaignProgress = {
     ...NEW_PROGRESS,
     cleared: [...LEVEL_IDS],
-    specials: gain(NO_SPECIALS, FIRST_SPECIALS[0]),
+    specials: START_SPECIALS,
     // All pollen of each second level: the map shows both marks.
     earned: Object.fromEntries(
       CAMPAIGN_LEVELS.filter((_, index) => index % 2 === 0).map(({ level }) => [
@@ -2300,19 +2307,12 @@ export const SKIP_POLLEN = 50;
 /**
  * The progress after the player skips the tutorial: all its levels count as won, without their pollen. He can still play
  * them on the map and earn it, but not its workshop and its boss (`isClosed()`). He starts chapter 1 with all spots, as
- * with the heart of its boss, and with at least `SKIP_POLLEN` pollen. The dice choose his first special weapon (the user,
- * 2026-12-14).
+ * with the heart of its boss, and with at least `SKIP_POLLEN` pollen. He keeps his silk bomb (`START_SPECIALS`).
  */
-export function progressAfterSkip(
-  progress: CampaignProgress,
-  dice: () => number,
-): CampaignProgress {
+export function progressAfterSkip(progress: CampaignProgress): CampaignProgress {
   const missing = tutorialLevels().filter((level) => !progress.cleared.includes(level.id));
-  const { specials } = progress;
-  const [rocket, silk] = FIRST_SPECIALS;
   return {
     ...progress,
-    specials: specials.owned.length > 0 ? specials : gain(specials, dice() < 0.5 ? rocket : silk),
     cleared: [...progress.cleared, ...missing.map((level) => level.id)],
     pollen: Math.max(progress.pollen, SKIP_POLLEN),
     spots: PLAYER.spots,

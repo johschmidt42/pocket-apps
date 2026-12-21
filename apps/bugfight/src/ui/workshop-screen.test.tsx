@@ -38,7 +38,7 @@ const STOCK: Stock = {
 };
 
 /** The workshop of the tutorial sells only spots, after its gift. */
-const SPOTS = shopOf({ stock: ONLY_SPOTS, gift: true }, NEW_PROGRESS);
+const SPOTS = shopOf({ stock: ONLY_SPOTS, drawings: true }, NEW_PROGRESS);
 
 /** Seven took the rocket in the tutorial. */
 const ROCKET: CampaignProgress["specials"] = { owned: ["rocket"], worn: ["rocket"], places: 1 };

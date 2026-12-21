@@ -151,7 +151,7 @@ import {
   type SeedPart,
 } from "../content/forks.ts";
 import {
-  NO_SPECIALS,
+  START_SPECIALS,
   gearOf,
   progressAfterPick,
   type Gear,
@@ -972,11 +972,11 @@ export function createGame(
   /** The weapons of a game: the choices of the setup and the gas, or the weapons of the campaign. */
   const weaponsOfGame = () => (mode === "campaign" ? CAMPAIGN_WEAPONS : { primary, gas: true });
   /**
-   * The gear of Seven in a level of the campaign. A lesson teaches both first special weapons: he carries them there, also
-   * when he plays the lesson again with his own one.
+   * The gear of Seven in a level of the campaign. A lesson teaches the silk bomb: he carries only it there, also when he
+   * plays the lesson again with other special weapons.
    */
   const gearOfLevel = (): Gear =>
-    level?.kind === "lesson" ? { ...progress, specials: NO_SPECIALS } : progress;
+    level?.kind === "lesson" ? { ...progress, specials: START_SPECIALS } : progress;
   /** Each game starts with the primary weapon, or with the gas of the option. */
   const startWeapon = (): WeaponName =>
     options.weapon === "spray" ? "spray" : weaponsOfGame().primary;
@@ -1801,7 +1801,7 @@ export function createGame(
     },
     skipTutorial() {
       if (screen !== "campaign" || !canSkipTutorial(progress)) return;
-      progress = progressAfterSkip(progress, () => random(shelfDice));
+      progress = progressAfterSkip(progress);
       unlockPending = true;
       level = nextLevel(progress) ?? level;
       replayAsked = false;

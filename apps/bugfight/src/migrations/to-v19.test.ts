@@ -71,3 +71,13 @@ it("refuses data with no settings of the picture", () => {
   expect(() => toV19({ setup: {} })).toThrow();
   expect(() => toV19({ ...V18, sound: { music: 1, effects: 1 } })).toThrow();
 });
+
+it("gives the silk bomb to an old file in which Seven owns no special weapon yet", () => {
+  const before = {
+    ...V18,
+    campaign: { ...V18.campaign, specials: { owned: [], worn: [], places: 1 } },
+  };
+  expect(toV19(before)).toMatchObject({
+    campaign: { specials: { owned: ["silk"], worn: ["silk"], places: 1 } },
+  });
+});

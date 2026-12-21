@@ -142,6 +142,7 @@ export function catchDrop(
   events: SimEvent[],
 ): void {
   const { player } = state;
+  const before = player.spots + chargesOf(player);
   switch (kind) {
     case "spot":
       player.spots = Math.min(player.spots + timesOf(state, x, y, events), PLAYER.spots);
@@ -169,7 +170,15 @@ export function catchDrop(
   if ((kind === "shield" || kind === "rush") && player.talismans.includes("jelly")) {
     events.push({ type: "talisman-worked", talisman: "jelly", x, y });
   }
-  events.push({ type: "drop-caught", kind, x, y });
+  state.caughtDrops += 1;
+  const boost = kind === "shield" || kind === "rush";
+  const gained = boost ? 1 : player.spots + chargesOf(player) - before;
+  events.push({ type: "drop-caught", kind, x, y, gained });
+}
+
+/** All charges of Seven: of the special weapon in his hand and of the spare ones. */
+function chargesOf({ charges, spareSpecials }: Player): number {
+  return spareSpecials.reduce((sum, spare) => sum + spare.charges, charges);
 }
 
 /** The shield and the rush for one tick: they get shorter, and an end is an event. */

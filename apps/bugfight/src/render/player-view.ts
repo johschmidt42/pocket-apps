@@ -4,6 +4,7 @@ import { DEFAULT_SEVEN_COLOR, type SevenColor } from "../content/seven-colors.ts
 import { DEFAULT_SEVEN_LOOK, type SevenLook } from "../content/seven-looks.ts";
 import { clamp } from "../models/pose.ts";
 import { sevenFigure } from "../models/seven-looks.ts";
+import { isSpotDrop } from "../content/drops.ts";
 import { isMagazineWeapon, type WeaponName } from "../content/weapons.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { Player } from "../sim/state.ts";
@@ -107,6 +108,8 @@ export function createPlayerView(): PlayerView {
   /** The weapon that Seven carried in the last picture, and the time of the last change of the weapon. */
   let lastWeapon: WeaponName | null = null;
   let switchedAt = Number.NEGATIVE_INFINITY;
+  /** The time at which a spot came back (a drop or a heart): it pops on his back. */
+  let gainedAt = Number.NEGATIVE_INFINITY;
   /** The turn of the wheel of his crank, in radians. */
   let crankTurn = 0;
 
@@ -135,6 +138,9 @@ export function createPlayerView(): PlayerView {
         // The scene of the workshop: he sees the mechanic, and he lands on her platform.
         if (event.type === "seven-surprised") figure.play("surprise");
         if (event.type === "seven-landed") figure.play("land");
+        if (event.type === "drop-caught" && event.gained > 0 && isSpotDrop(event.kind)) {
+          gainedAt = time;
+        }
         // Just before he lands at a workshop, he flies a trick: the motion has its name.
         if (event.type === "seven-trick") figure.play(event.trick);
         if (event.type === "player-died") {
@@ -177,6 +183,7 @@ export function createPlayerView(): PlayerView {
         pressure: spray.pressure,
         locked: spray.locked,
         switched: time - switchedAt,
+        ...(time - gainedAt < 1 ? { spotGain: time - gainedAt } : {}),
       });
       // The pose can move the figure a little. The turner carries it to the place of the sim.
       figure.object.position.z = LAYER.player;
@@ -212,6 +219,7 @@ export function createPlayerView(): PlayerView {
       shade.setDarkness(0);
       lastWeapon = null;
       switchedAt = Number.NEGATIVE_INFINITY;
+      gainedAt = Number.NEGATIVE_INFINITY;
       lastX = undefined;
       speedX = 0;
       speedY = 0;

@@ -722,6 +722,8 @@ export type GameState = {
   sinceCharge: number;
   /** The enemies that the bursts of chestnut rockets killed in this game. The lesson asks for a hit. */
   rocketKills: number;
+  /** The drops that Seven caught in this game. The lesson asks for a catch. */
+  caughtDrops: number;
   /** The next attack of each kind of enemy that attacks in turns. */
   attacks: Attacks;
   stinkBombs: StinkBomb[];
@@ -903,6 +905,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     sinceDrop: 0,
     sinceCharge: 0,
     rocketKills: 0,
+    caughtDrops: 0,
     attacks: firstAttacks(),
     stinkBombs: [],
     clouds: [],

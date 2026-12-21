@@ -6,7 +6,7 @@ import {
   stepOf,
   TOP_FORK,
 } from "../content/forks.ts";
-import { FIRST_SPECIALS, type Gear } from "../content/gear.ts";
+import { FIRST_SPECIAL, type Gear } from "../content/gear.ts";
 import { TALISMAN, type Talisman } from "../content/talismans.ts";
 import { MAX_LEVEL } from "../content/tuning.ts";
 import { magazineOf } from "../content/upgrades.ts";
@@ -84,9 +84,9 @@ export function equip(state: GameState, gear: Gear): void {
   player.topStep = stepOf(forks, ways, TOP_FORK);
   wearTalismans(player, talismans.worn);
   const charges = fullCharges(player);
-  // Before he chooses one in the workshop of the tutorial, he tries both.
+  // An old save with no special weapon of his own: he carries the first one.
   const [first = DEFAULT_SPECIAL, ...others] =
-    specials.owned.length === 0 ? FIRST_SPECIALS : specials.worn;
+    specials.owned.length === 0 ? [FIRST_SPECIAL] : specials.worn;
   player.special = first;
   player.charges = charges;
   player.spareSpecials = others.map((kind) => ({ kind, charges }));

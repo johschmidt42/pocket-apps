@@ -1468,7 +1468,7 @@ describe("the campaign", () => {
     // The workshop sells spots: a spot drop is rare in the campaign.
     expect(state().round.rareSpots).toBe(true);
     expect(state().player.primary).toBe("seeds");
-    expect(state().player.special).toBe("rocket");
+    expect(state().player.special).toBe("silk");
     // The first level teaches the primary weapon alone: no gas, no special weapon.
     expect(state().player.onlyPrimary).toBe(true);
     expect(game.info().hud.onlyPrimary).toBe(true);
@@ -1812,17 +1812,9 @@ describe("the campaign", () => {
       { timeout: 5000 },
     );
     game.setTimeFactor(1);
-    // First he takes one of the two special weapons, for free. Until then, he gets nothing else, no color and no gear.
-    game.buy("spot");
-    game.paint("yellow");
-    game.openGear();
-    expect(game.info()).toMatchObject({ screen: "workshop", progress: { spots: 5 } });
+    // The workshop of the tutorial sells only spots: no special weapon.
     game.buy("rocket");
-    expect(game.info().progress.specials).toEqual({
-      owned: ["rocket"],
-      worn: ["rocket"],
-      places: 1,
-    });
+    expect(game.info().progress.specials).toEqual(NEW_PROGRESS.specials);
     game.buy("spot");
     expect(game.info().progress).toMatchObject({ spots: 6, pollen: spotPrice(6) + 5 });
     expect(state().player.spots).toBe(6);
@@ -1917,7 +1909,7 @@ describe("the campaign", () => {
     expect(game.info().screen).toBe("campaign");
   });
 
-  it("sells the upgrades, the silk bomb and the talismans at the fork too", async () => {
+  it("sells the upgrades, the chestnut rocket and the talismans at the fork too", async () => {
     // The game dealt the talismans of this workshop before a reload: they stay the same.
     const before: CampaignProgress = {
       ...progressBefore("fork-workshop"),
@@ -1926,11 +1918,11 @@ describe("the campaign", () => {
     };
     const { game, state } = setup({}, before);
     await openWorkshop(game);
-    for (const item of ["split", "strength", "silk", "acorn"] as const) game.buy(item);
+    for (const item of ["split", "strength", "rocket", "acorn"] as const) game.buy(item);
     expect(game.info().progress).toMatchObject({
       pollen: 600 - 150 - 90 - 200,
       upgrades: { ...NO_UPGRADES, strength: 1 },
-      specials: { owned: ["rocket", "silk"], worn: ["silk"], places: 1 },
+      specials: { owned: ["silk", "rocket"], worn: ["rocket"], places: 1 },
       talismans: { owned: ["acorn"], worn: ["acorn"], places: 1 },
       forks: { core: "split" },
       shelf: ["horn", "acorn"],
@@ -1943,7 +1935,7 @@ describe("the campaign", () => {
     expect(state().player).toMatchObject({
       level: 2,
       core: "split",
-      special: "silk",
+      special: "rocket",
       acorn: true,
       talismans: ["acorn"],
     });
@@ -2142,21 +2134,18 @@ describe("the campaign", () => {
     expect(game.info()).toMatchObject({ sevenColor: "red", progress: { pollen: 50 } });
   });
 
-  it("gives Seven both first special weapons in a lesson, also when he has only one of them", async () => {
+  it("gives Seven only the silk bomb in a lesson, also when he wears another special weapon", async () => {
     const { game, state } = setup(
       {},
-      { ...OWNER, specials: { ...OWNER.specials, worn: ["silk"] } },
+      { ...OWNER, specials: { ...OWNER.specials, worn: ["rocket"] } },
     );
     game.openCampaign();
     await until(() => {
-      expect(state().player.special).toBe("silk");
+      expect(state().player.special).toBe("rocket");
     });
     game.chooseLevel("toolbox");
     await until(() => {
-      expect(state().player).toMatchObject({
-        special: "rocket",
-        spareSpecials: [{ kind: "silk" }],
-      });
+      expect(state().player).toMatchObject({ special: "silk", spareSpecials: [] });
     });
   });
 
@@ -2203,7 +2192,7 @@ describe("the campaign", () => {
     );
     expect(game.info().progress).toMatchObject({
       ways: { pierce: 2 },
-      specials: { owned: ["rocket", "silk"], worn: ["silk"] },
+      specials: { owned: ["silk"], worn: ["silk"] },
       talismans: { owned: ["horn"], worn: ["horn"] },
     });
     expect(readOptions("?steps=9")).toMatchObject({ steps: 3 });
@@ -2409,10 +2398,7 @@ describe("the campaign", () => {
       },
       { timeout: 15000 },
     );
-    // He takes his first special weapon: before that, the workshop does not let him go.
-    game.leaveWorkshop();
-    expect(game.info().screen).toBe("workshop");
-    game.buy("silk");
+    // There is no choice: he can go at once.
     game.leaveWorkshop();
     // He leaves the shop: the game runs again, and the mini boss comes when the tree is gone.
     expect(game.info().screen).toBe("playing");
