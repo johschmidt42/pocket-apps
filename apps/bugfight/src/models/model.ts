@@ -1,5 +1,6 @@
 import type { SeedBarrel, SeedTop, WeaponName } from "../content/weapons.ts";
 import type { IronLook } from "../content/ironwoodlouse.ts";
+import type { MantisLook } from "../content/mantis.ts";
 import type { Pose, Vec3 } from "./pose.ts";
 
 /**
@@ -270,6 +271,8 @@ export type FigureInput = {
   mouth?: number;
   /** Only the Iron Woodlouse: the shape of its body and the state of its plates. Without it, the motion decides. */
   iron?: IronLook;
+  /** Only the praying mantis: the turn of her head, the reach of her arms and her leap. Without it, at rest. */
+  mantis?: MantisLook;
   /** Only a big clod of the roof: the part of its fall that is over, from 0 (at the roof) to 1 (on the floor). */
   fall?: number;
 };

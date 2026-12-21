@@ -35,6 +35,7 @@ import type {
 } from "./state-boss-giantmosquito.ts";
 import type { Harvestman, HarvestmanFoot } from "./state-boss-harvestman.ts";
 import type { IronPart, IronWoodlouse } from "./state-boss-ironwoodlouse.ts";
+import type { Mantis, MantisNymph, Ootheca } from "./state-boss-mantis.ts";
 import type { RoachKing, RoachKingHead } from "./state-boss-roachking.ts";
 import type { BigSeed, SeedCracker } from "./state-boss-seedcracker.ts";
 import type { StagBeetle, StagBranch } from "./state-boss-stagbeetle.ts";
@@ -178,6 +179,7 @@ export type * from "./state-boss-waspqueen.ts";
 export type * from "./state-boss-giantmosquito.ts";
 export type * from "./state-boss-stagbeetle.ts";
 export type * from "./state-boss-ironwoodlouse.ts";
+export type * from "./state-boss-mantis.ts";
 export type * from "./state-boss-centipede.ts";
 export type * from "./state-boss-flylord.ts";
 export type * from "./state-boss-roachking.ts";
@@ -283,6 +285,9 @@ export type Enemy =
   | StagBranch
   | IronWoodlouse
   | IronPart
+  | Mantis
+  | Ootheca
+  | MantisNymph
   | Centipede
   | CentipedeSegment
   | Harvestman

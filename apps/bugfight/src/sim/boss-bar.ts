@@ -14,6 +14,7 @@ import { deathwatchCry } from "./deathwatch.ts";
 import { harvestmanCry } from "./harvestman.ts";
 import { flylordCry } from "./flylord.ts";
 import { ironCry } from "./ironwoodlouse.ts";
+import { mantisCry } from "./mantis.ts";
 import { roachKingCry } from "./roachking.ts";
 import { dragonflyCry } from "./dragonfly-body.ts";
 import { isBoss, isDesperate, isEntering, phaseStarts, type Boss } from "./boss.ts";
@@ -92,6 +93,8 @@ export function cryLengthOf(boss: Boss): number | null {
       return stagCry(boss);
     case "ironwoodlouse":
       return ironCry(boss);
+    case "mantis":
+      return mantisCry(boss);
     case "flylord":
       return flylordCry(boss);
     case "roachking":

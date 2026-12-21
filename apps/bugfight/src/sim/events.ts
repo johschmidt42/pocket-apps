@@ -184,6 +184,34 @@ export type SimEvent =
   | { type: "iron-wheel"; x: number; y: number }
   /** The wheel stands at its line again and hisses. */
   | { type: "iron-cool"; x: number; y: number }
+  /** The praying mantis turns her head to Seven in her entrance: she saw him. */
+  | { type: "mantis-notice"; x: number; y: number }
+  /** The praying mantis unfolds from her stem. */
+  | { type: "mantis-unfold"; x: number; y: number }
+  /** The praying mantis walks to a new stem. */
+  | { type: "mantis-walk"; x: number; y: number }
+  /** The praying mantis leaps to a new place. */
+  | { type: "mantis-leap"; x: number; y: number }
+  /** The praying mantis lands after a leap. */
+  | { type: "mantis-land"; x: number; y: number }
+  /** The arms of the praying mantis open: the warning of a strike. Her lane shows. */
+  | { type: "mantis-cock"; x: number; y: number }
+  /** The lane of her strike is fixed now. */
+  | { type: "mantis-lock"; x: number; y: number }
+  /** She strikes along her lane, in this direction. */
+  | { type: "mantis-strike"; x: number; y: number; aimX: number; aimY: number }
+  /** Her strike is over: her arms stay out, her weak moment starts. */
+  | { type: "mantis-miss"; x: number; y: number }
+  /** She rears up and spreads her wings: her display. */
+  | { type: "mantis-display"; x: number; y: number }
+  /** She rattles her wings, and a fan of shots flies. */
+  | { type: "mantis-rattle"; x: number; y: number }
+  /** She cleans her forelegs. */
+  | { type: "mantis-groom"; x: number; y: number }
+  /** She lays an egg case here. */
+  | { type: "mantis-lay"; x: number; y: number }
+  /** An egg case hatches here: the nymphs come. */
+  | { type: "mantis-hatch"; x: number; y: number }
   /** The giant centipede uncurls and runs out of its heap of leaves, here. */
   | { type: "centipede-uncurl"; x: number; y: number }
   /** The giant centipede starts to run: across the field, or around Seven. */

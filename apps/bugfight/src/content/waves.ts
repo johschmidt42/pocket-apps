@@ -59,6 +59,7 @@ import {
 } from "./caddis.ts";
 import { DEATHWATCH, type DeathwatchGroup, type DeathwatchPartGroup } from "./deathwatch.ts";
 import { IRON_WOODLOUSE, type IronPartGroup, type IronWoodlouseGroup } from "./ironwoodlouse.ts";
+import { MANTIS, type MantisBroodGroup, type MantisGroup } from "./mantis.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
   WASP_QUEEN,
@@ -245,6 +246,10 @@ export type Wave = {
   eggRafts?: EggRaftGroup;
   wrigglers?: WrigglerGroup;
   hatchlings?: HatchlingGroup;
+  /** The praying mantis: the boss of chapter 6 (see `content/mantis.ts`), her egg cases and her nymphs. */
+  mantis?: MantisGroup;
+  oothecas?: MantisBroodGroup;
+  mantisNymphs?: MantisBroodGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -397,6 +402,9 @@ export const GROUP_OF = {
   eggraft: "eggRafts",
   wriggler: "wrigglers",
   hatchling: "hatchlings",
+  mantis: "mantis",
+  ootheca: "oothecas",
+  mantisnymph: "mantisNymphs",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -938,6 +946,7 @@ export const BOSS_CHOICES = [
   "deathwatch",
   "roachking",
   "ironwoodlouse",
+  "mantis",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -952,6 +961,7 @@ export const CHAPTER_BOSSES = [
   "waspqueen",
   "giantmosquito",
   "ironwoodlouse",
+  "mantis",
 ] as const satisfies BossChoice[];
 export type ChapterBoss = (typeof CHAPTER_BOSSES)[number];
 
@@ -973,6 +983,7 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   deathwatch: ["deathwatch"],
   ironwoodlouse: ["ironwoodlouse"],
   roachking: ["roachking"],
+  mantis: ["mantis"],
 };
 
 /** The wave of each boss fight. */
@@ -1036,6 +1047,12 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     cockroaches: { count: 0 },
     lamps: ROACH_LIGHT,
   },
+  // Her egg cases and her nymphs come only in the fight. She brings the stems of the crown.
+  mantis: {
+    mantis: { top: MANTIS.entrance.floorY },
+    oothecas: { count: 0 },
+    mantisNymphs: { count: 0 },
+  },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -1058,4 +1075,5 @@ export const BOSS_INFO: {
   deathwatch: DEATHWATCH,
   ironwoodlouse: IRON_WOODLOUSE,
   roachking: ROACH_KING,
+  mantis: MANTIS,
 };

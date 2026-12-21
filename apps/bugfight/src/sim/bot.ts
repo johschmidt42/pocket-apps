@@ -27,6 +27,7 @@ import { playPearl } from "./bot-pearl.ts";
 import { clearCoal } from "./bot-coal.ts";
 import { fightWaspQueen } from "./bot-waspqueen.ts";
 import { createIronPilot } from "./bot-ironwoodlouse.ts";
+import { createMantisPilot } from "./bot-mantis.ts";
 import { createMosquitoPilot } from "./bot-giantmosquito.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
@@ -120,6 +121,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
   const throughBottles = createBottlePilot();
   const aroundMosquito = createMosquitoPilot();
   const aroundIron = createIronPilot();
+  const aroundMantis = createMantisPilot();
   return (state) => {
     const { player } = state;
     own ??= player.weapon;
@@ -283,6 +285,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const fromIron = aroundIron(state);
     if (fromIron !== undefined) ({ x: wantX, y: wantY } = fromIron);
 
+    // The praying mantis: out of the lane of her strike, off her body and her nymphs, under her in her weak moments.
+    const fromMantis = aroundMantis(state);
+    if (fromMantis !== undefined) ({ x: wantX, y: wantY } = fromMantis);
+
     // The giant centipede: out of its ring, off its way and its body, under its head.
     const fromCentipede = fightCentipede(state);
     if (fromCentipede !== undefined) ({ x: wantX, y: wantY } = fromCentipede);
@@ -385,6 +391,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
         fromDeathwatch?.fire ??
         fromWaspQueen?.fire ??
         fromIron?.fire ??
+        fromMantis?.fire ??
         ((aimed && !resting) || emptying),
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
       // In a lesson, the bot fires its special shot when the group floats at its places.

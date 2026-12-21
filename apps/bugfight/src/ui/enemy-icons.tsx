@@ -2813,6 +2813,44 @@ const roachKing = (
   </>
 );
 
+/**
+ * The praying mantis: her long green back part under her wing covers, her thin neck, her triangle head with the large
+ * eyes at its corners, and her forelegs folded in prayer under it, with the black spot of her kind.
+ */
+const mantis = (
+  <>
+    {both(
+      <>
+        {limb("M18.4 16.6 L9.6 12.6 L4.2 18.4", "#86a346", 1.3)}
+        {limb("M18.8 13 L10.6 6 L6.4 1.8", "#86a346", 1.3)}
+        {limb("M18.6 28.4 Q12 33 5.6 38.4", "#56732c", 0.8)}
+        {limb("M18.2 22.6 L13.2 29.6 L17.6 35.6", "#86a346", 2)}
+        <circle cx="14.6" cy="27.4" r="1.2" fill="#2a2420" />
+      </>,
+    )}
+    <ellipse cx="20" cy="9.4" rx="4.8" ry="8.4" fill="#86a346" stroke={OUTLINE} strokeWidth="1.4" />
+    <path
+      d="M17.6 2.4 Q16.4 9.4 18.6 17 M22.4 2.4 Q23.6 9.4 21.4 17"
+      fill="none"
+      stroke="#c2d47c"
+    />
+    <path d="M20 16 L20 25" stroke={OUTLINE} strokeWidth="4" strokeLinecap="round" />
+    <path d="M20 16.6 L20 24.4" stroke="#86a346" strokeWidth="2" strokeLinecap="round" />
+    <path
+      d="M11.6 25.4 Q20 22.6 28.4 25.4 Q24.6 32.6 20 34.6 Q15.4 32.6 11.6 25.4 Z"
+      fill="#93b152"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    {both(
+      <>
+        {eye(14.8, 26.4, 2.6)}
+        {brow("M12 22.6 L17.8 24.8")}
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
@@ -2831,4 +2869,5 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   waspqueen: waspQueen,
   dragonfly,
   giantmosquito: giantMosquito,
+  mantis,
 };

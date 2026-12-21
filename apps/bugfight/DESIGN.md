@@ -3336,6 +3336,61 @@ A player who does nothing loses after 13 to 15 seconds (traps) and 39 seconds (c
 
 **Files.** `content/mousetraps.ts`, `content/candles.ts`, `sim/mousetraps.ts` (the course), `sim/traps.ts` (one trap), `sim/trap-hits.ts`, `sim/trap-chain.ts`, `sim/trap-ways.ts`, `sim/mouse-paw.ts`, `sim/crickets.ts`, `sim/candles.ts`, `sim/bot-cellar.ts`, `models/cricket.ts`, `models/hawkmoth.ts`, `render/mousetraps-view.ts`, `render/trap-painter.ts`, `render/mouse-paw-view.ts`, `render/paw-painter.ts`, `render/candles-view.ts`, `render/candle-painter.ts`, `render/cellar-hazard-effects.ts`. To play them: `?hazard=mousetraps&scene=cellar&form=pantry` and `?hazard=candles&scene=cellar&form=vault`, then "Free play" and "Fight". Their events play sounds of other things at the moment.
 
+### The praying mantis, the boss of chapter 6 (Claude's choice, 2026-12-21)
+
+**The animal.** A praying mantis (Mantis religiosa) is a hunter that waits. She is green and thin and looks as one more stem among the stems. She is the only insect that turns her head to look over her shoulder. Her strike with her two spiny forelegs is one of the fastest moves in the animal world. Before it she holds her forelegs folded, as hands in prayer. On the inner side of each foreleg is a black spot with a white middle: the sign of her kind. When a mantis is in danger, she rears up, spreads her wings and rattles them. A female lays her eggs in a ball of foam (an ootheca) on a stem. It gets hard, and many tiny nymphs come out of it at once. After a hunt she cleans her forelegs with her mouth. All parts of the fight come from this.
+
+**The idea.** A duel. She never holds Seven (the rule of the user): a strike costs a spot, and he flies on. The fight is about the moment: her lane shows, Seven leaves it, and then her arms lie out on the leaves and she is open.
+
+**Her arena** is the crown of a large plant under the glass dome (the form "dome" of the greenhouse). Seven stems come from a root over the top of the field (`render/mantis-marks-view.ts`). She sits on them, her head down. Two large leaves at the sides are her places for a strike across the field.
+
+**Her entrance.** She sits on the middle stem as one more stem, and the crown comes with the ground. Then her head turns to Seven, slowly. She unfolds from the stem and cries out. Nothing hurts her until her cry ends.
+
+**The damage** (`mantisFactor()` in `sim/mantis.ts`):
+
+| What the hit finds                                                     | Part of the damage |
+| ---------------------------------------------------------------------- | ------------------ |
+| She prays on her stem: her folded forelegs cover her, the stones spark | 30 %               |
+| She walks to a stem                                                    | 75 %               |
+| Her arms are open: her warning and her strike, and while she lays eggs | 100 %              |
+| Her display: she rears up with open wings                              | 125 %              |
+| Her groom                                                              | 150 %              |
+| Her weak moment: after a strike her arms lie out for about 1 s         | 160 %              |
+| High in a leap                                                         | 50 %               |
+
+**Her attacks.**
+
+| Attack  | Warning                                                                                                                              | Danger                                                                                           | The way out, and what it gives                                                |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Strike  | Her arms open wide. A lane shows: a soft shadow and two pink lines. It follows Seven. 0.22 s before the strike it flashes and stays. | Her arms shoot out along the lane, and her body lunges after them, at most to the line y = -200. | Leave the lane after the flash. Then her arms lie out: her weak moment.       |
+| Double  | As the strike.                                                                                                                       | One strike, then she leaps to the large leaf on the other side and strikes across the field.     | Two times the way out of a strike.                                            |
+| Display | She rears up and opens her wings with the two eye spots.                                                                             | 2 or 3 volleys: a fan of 5 or 6 shots from each eye spot.                                        | Seven is always in the middle between two shots of each fan. She takes 125 %. |
+| Eggs    | She bends her back part and lays an egg case behind her, on her stem.                                                                | After 4.8 s it trembles and hatches 6 to 8 nymphs that hop at Seven. Then they run on.           | Break it before (420 hit points). At most two at a time.                      |
+| Groom   | She lifts one foreleg to her mouth.                                                                                                  | Nothing.                                                                                         | A gift: 150 % for 1.25 to 1.9 s.                                              |
+| Frenzy  | Her madness (phase 5).                                                                                                               | 4 strikes in a row, each after a leap to a new place around Seven, never under him.              | The same way out each time. In the air her body does not hurt.                |
+
+After each strike she walks to the stem over Seven, never to the same one again. In phase 5 she leaps there.
+
+**Her phases** (at 80, 60, 40 and 20 % of her hit points, each with her cry of rage):
+
+1. The hunter. Strike, strike, groom.
+2. The threat. Her display comes.
+3. The mother. Her egg cases and the double strike come.
+4. Faster, with two double strikes.
+5. Her madness. The frenzy, and each fan of her display is a ring of shots with three gaps. One gap is at Seven.
+
+Her warning gets shorter in each phase (0.62 to 0.44 s), and so do her waits. At the start of the phases 3 and 5, one drop falls for Seven. She loses the tip of an antenna in phase 4, and the tip of a wing cover in phase 5. From phase 2 on her face is angry and her jaws work.
+
+**Her death.** She rears up with her forelegs wide and shakes, then she tips over on her side, her legs curl in and her wings hang open (`models/mantis.ts`). Then the blast of all bosses.
+
+**Balance** (the bot, 2026-12-21, gear of the start of chapter 6: fire power 6, double barrel step 3, pierce step 3, chili step 3, drum "refill" step 3, fan step 2, magazine 2, 26,000 hit points, times with the entrance): seed 1 won in 112 s, seed 2 in 107 s, with 0 hits on the bot. A player that does nothing dies after about 50 s. The bot (`sim/bot-mantis.ts`) looks 0.48 s ahead, thinks again each 0.24 s, and at once when she does something new. The bot is better than a player: the play test of the user decides if her warning is long enough.
+
+**The work for the computer.** The stems are one painted picture (painted once), seven planes. The lane is four planes. She is one figure.
+
+**Her sounds** are old takes for now (`content/sounds.ts`). The wished new takes are in `sound-library/ch6-mantis.tsv`. **Her music** is the first take of the old centipede piece, which no fight played (`musicBossMantis`).
+
+**Files.** `content/mantis.ts` (numbers), `sim/mantis.ts` (entrance, attacks, phases), `sim/mantis-lanes.ts` (her body and her lanes), `sim/mantis-brood.ts` (egg cases and nymphs), `sim/bot-mantis.ts`, `models/mantis.ts`, `models/ootheca.ts`, `models/mantisnymph.ts`, `render/mantis-marks-view.ts`. To play it: `?boss=mantis&scene=greenhouse&form=dome`.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:

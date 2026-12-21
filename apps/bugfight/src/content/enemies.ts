@@ -18,6 +18,7 @@ import { LAZY_FLY } from "./swatter.ts";
 import { DANCE_MIDGE, PEARL_BODY, POND_TILE } from "./pearl.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { IRON_PART, IRON_WOODLOUSE } from "./ironwoodlouse.ts";
+import { MANTIS, MANTIS_NYMPH, OOTHECA } from "./mantis.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
 import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "./waspqueen.ts";
 import { EGG_RAFT, GIANT_MOSQUITO, HATCHLING, MOSQUITO_DOUBLE, WRIGGLER } from "./giantmosquito.ts";
@@ -152,6 +153,9 @@ export const ENEMY_KINDS = [
   "eggraft",
   "wriggler",
   "hatchling",
+  "mantis",
+  "ootheca",
+  "mantisnymph",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2905,6 +2909,9 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   eggraft: EGG_RAFT,
   wriggler: WRIGGLER,
   hatchling: HATCHLING,
+  mantis: MANTIS,
+  ootheca: OOTHECA,
+  mantisnymph: MANTIS_NYMPH,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,

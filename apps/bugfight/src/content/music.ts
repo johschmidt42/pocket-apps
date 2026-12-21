@@ -60,6 +60,8 @@ export const BOSS_MUSIC = {
   dragonfly: "musicBossDragonfly",
   giantmosquito: "musicBossMosquito",
   ironwoodlouse: "musicBossWoodlouse",
+  // For now: an old take that no fight plays any more. The main session can set her own piece (a duel).
+  mantis: "musicBossMantis",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /**
