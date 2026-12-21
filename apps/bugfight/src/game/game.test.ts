@@ -2277,7 +2277,7 @@ describe("the campaign", () => {
     const { game } = setup(readOptions("?campaign=all"));
     expect(game.info().progress).toMatchObject({
       cleared: [...LEVEL_IDS],
-      upgrades: { strength: 5, magazine: 4 },
+      upgrades: { strength: 6, magazine: 5 },
       forks: { core: "pierce", barrel: "double", drum: "refill", coat: "chili" },
     });
     game.openCampaign();
