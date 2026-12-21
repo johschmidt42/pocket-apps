@@ -55,6 +55,7 @@ import { createFinaleView } from "./finale-view.ts";
 import { createRefillsView } from "./refills-view.ts";
 import { createPodsView } from "./pods-view.ts";
 import { createDollView } from "./doll-view.ts";
+import { createGardenToolsView } from "./garden-tools-view.ts";
 import { createResinView } from "./resin-view.ts";
 import { createTalismansView } from "./talismans-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
@@ -351,6 +352,7 @@ const SCENE_ORDER = [
   "drops",
   "pods",
   "doll",
+  "gardenTools",
   "seeds",
   "refills",
   "finale",
@@ -488,6 +490,7 @@ const UPDATE_ORDER = allLayers([
   "drops",
   "pods",
   "doll",
+  "gardenTools",
   "seeds",
   "refills",
   "finale",
@@ -626,6 +629,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const burns = createBurnsView();
   const pods = createPodsView();
   const doll = createDollView();
+  const gardenTools = createGardenToolsView();
   const resin = createResinView();
   const gallery = createGalleryView();
   const armory = createArmoryView();
@@ -1587,6 +1591,14 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: null,
       dispose: doll.dispose,
+    },
+    gardenTools: {
+      object: gardenTools.object,
+      update: (state, moment) => {
+        gardenTools.update(state, moment.alpha);
+      },
+      reset: null,
+      dispose: gardenTools.dispose,
     },
     pods: {
       object: pods.object,

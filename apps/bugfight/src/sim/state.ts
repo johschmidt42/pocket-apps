@@ -97,6 +97,8 @@ import type {
   Burn,
   Cocoon,
   Doll,
+  Funnel,
+  WaterWave,
   Fluff,
   Magazine,
   Player,
@@ -812,6 +814,10 @@ export type GameState = {
   pods: Pod[];
   /** The bark doll that stands in the field, or null. */
   doll: Doll | null;
+  /** PROTOTYPE: the wave of the watering can, or null. */
+  waterWave: WaterWave | null;
+  /** PROTOTYPE: the funnels of the ant lion in the field. */
+  funnels: Funnel[];
   /** The bursts of the special shots in this tick. `step()` empties the list at the start of each tick. */
   specialBursts: SpecialBurst[];
   /** The wrapped enemies. */
@@ -985,6 +991,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     specials: [],
     pods: [],
     doll: null,
+    waterWave: null,
+    funnels: [],
     specialBursts: [],
     cocoons: [],
     burns: [],

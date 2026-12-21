@@ -419,7 +419,16 @@ export function lensOf(level: number): { damage: number; halfWidth: number; focu
  * snowberries, the touch-me-not, the champagne cork or the bark doll. Seven fires it with the right mouse button (or the key F). He has
  * only a few charges.
  */
-export const SPECIAL_WEAPONS = ["rocket", "silk", "berries", "balsam", "cork", "doll"] as const;
+export const SPECIAL_WEAPONS = [
+  "rocket",
+  "silk",
+  "berries",
+  "balsam",
+  "cork",
+  "doll",
+  "can",
+  "funnel",
+] as const;
 export type SpecialWeapon = (typeof SPECIAL_WEAPONS)[number];
 /** The special weapon of a new game: the chestnut rocket. */
 export const DEFAULT_SPECIAL: SpecialWeapon = "rocket";
@@ -604,6 +613,50 @@ export const BARK_DOLL = {
   catchRadius: 30,
 };
 
+/**
+ * PROTOTYPE (2026-12-21, branch `proto/bugfight-specials`): the watering can ("Gießkanne"). A wave of water runs from Seven
+ * up over the whole width of the field. It washes away each enemy shot that it passes and does a little damage to each
+ * enemy one time. Its own use: the emergency button against a rain of shots. The user tests it as a new special weapon.
+ */
+export const WATERING_CAN = {
+  /** The can tips just over Seven: the wave starts there, after this short flight. */
+  reach: 40,
+  seconds: 0.1,
+  radius: 10,
+  /** The speed of the wave: it crosses the field (900 units high) in about 0.75 second. */
+  waveSpeed: 1200,
+  /** The height of the band of water: a shot in it is gone. */
+  band: 70,
+  /** The damage to each enemy that the wave passes, one time. */
+  damage: 12,
+};
+
+/**
+ * PROTOTYPE (2026-12-21, branch `proto/bugfight-specials`): the ant-lion funnel ("Ameisenlöwen-Trichter"). The larva of
+ * the ant lion digs a funnel in loose sand and waits at its bottom: an ant that slips over the edge slides down. Seven
+ * throws a clump of sand forward. It opens a funnel there for 4 seconds. Each enemy near it slips in: it does not attack,
+ * it slides to the middle, and it takes damage there. Small enemies die. After the funnel, the others fly back to their
+ * path. A boss does not slip in. Its own use: it gathers a swarm at one place, and Seven shoots into it.
+ */
+export const ANT_LION = {
+  /** The way forward of the clump of sand, and the time of its flight. */
+  reach: 300,
+  seconds: 0.45,
+  /** The radius of the clump: it opens at the first enemy that it touches. */
+  radius: 14,
+  /** The funnel stays for this time. In the last `closeSeconds`, it fills with sand again. */
+  staySeconds: 4,
+  closeSeconds: 0.4,
+  /** An enemy slips in when its body comes this near to the middle. */
+  pullRadius: 230,
+  /** The enemies in it slide to the middle with this speed, and stop this near to it. */
+  slideSpeed: 260,
+  middle: 28,
+  /** The damage per second to each enemy in the funnel. A boss near the middle takes it too, but does not slip in. */
+  damagePerSecond: 26,
+  /** A boss takes the damage when its body is this near to the middle. */
+  bossRadius: 90,
+};
 /** The game holds for this time at the burst of each special weapon: only the rocket does. */
 export const SPECIAL_HIT_STOP_SECONDS: Record<SpecialWeapon, number | null> = {
   rocket: 0.06,
@@ -612,6 +665,8 @@ export const SPECIAL_HIT_STOP_SECONDS: Record<SpecialWeapon, number | null> = {
   balsam: null,
   cork: null,
   doll: null,
+  can: null,
+  funnel: null,
 };
 
 /**

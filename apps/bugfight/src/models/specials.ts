@@ -549,6 +549,123 @@ const doll: Figure = {
   pose: still,
 };
 
+/** PROTOTYPE: the zinc of the watering can, its darker rim, and the water in its rose. */
+const ZINC = "#7fa7b0";
+const ZINC_DARK = "#4f7480";
+const WATER = "#8fd3ff";
+
+/**
+ * PROTOTYPE: a small watering can of zinc, seen from above: a round tank with its handle, and a long spout to the front
+ * with a rose at its end.
+ */
+export const WATERING_CAN_PART: Part = {
+  name: "tank",
+  shape: { kind: "cylinder", radius: 8.5, length: 9 },
+  shapeTurn: [Math.PI / 2, 0, 0],
+  color: ZINC,
+  shine: 0.35,
+  parts: [
+    {
+      name: "water",
+      at: [0, 0, 4.7],
+      shape: { kind: "cylinder", radius: 6.6, length: 0.4 },
+      shapeTurn: [Math.PI / 2, 0, 0],
+      color: WATER,
+      outline: false,
+    },
+    {
+      name: "handle",
+      at: [0, -6, 6],
+      turn: [0, Math.PI / 2, 0],
+      shape: { kind: "torus", radius: 5, tube: 1.1 },
+      color: ZINC_DARK,
+    },
+    {
+      name: "spout",
+      at: [0, 7, 1],
+      turn: [-0.25, 0, 0],
+      shape: { kind: "capsule", radius: 1.4, length: 12 },
+      shapeAt: [0, 6, 0],
+      color: ZINC,
+      parts: [
+        {
+          name: "rose",
+          at: [0, 13.5, 0],
+          shape: { kind: "cone", radius: 3.4, length: 3.6 },
+          color: ZINC_DARK,
+          outline: false,
+        },
+      ],
+    },
+  ],
+};
+
+const can: Figure = {
+  name: "special-can",
+  label: "Gießkanne",
+  spec: { root: WATERING_CAN_PART },
+  motions: [{ name: "still", label: "Ruhe", seconds: null }],
+  pose: still,
+};
+
+/** PROTOTYPE: the light sand and its dark grains, and the brown of the ant lion. */
+const SAND = "#d9bf86";
+const SAND_DARK = "#a88a52";
+const ANT_LION_BROWN = "#5b3b22";
+
+/** A grain on the clump of sand. */
+function grain(name: string, at: Vec3, size: number): Part {
+  return {
+    name,
+    at,
+    shape: { kind: "sphere", size: [size, size, size] },
+    color: SAND_DARK,
+    outline: false,
+  };
+}
+
+/** A jaw of the ant lion: a long, bent hook. */
+function jaw(side: number): Part {
+  return {
+    name: side < 0 ? "jaw-left" : "jaw-right",
+    at: [side * 3, 7, 2.5],
+    turn: [0, 0, -side * 0.35],
+    shape: { kind: "cone", radius: 1.3, length: 9 },
+    shapeAt: [0, 4, 0],
+    color: ANT_LION_BROWN,
+    outline: false,
+  };
+}
+
+/** PROTOTYPE: a clump of sand with an ant lion in it: only its two long jaws look out at the front. */
+export const SAND_CLUMP_PART: Part = {
+  name: "clump",
+  shape: { kind: "sphere", size: [10, 10, 7] },
+  color: SAND,
+  shine: 0,
+  parts: [
+    grain("grain-1", [-4, 3, 5.5], 1.6),
+    grain("grain-2", [3.5, -2, 5.8], 1.3),
+    grain("grain-3", [-1, -5.5, 5], 1.5),
+    grain("grain-4", [5.5, 4, 4], 1.2),
+    {
+      name: "head",
+      at: [0, 6.5, 2.5],
+      shape: { kind: "sphere", size: [4.2, 3.2, 2.6] },
+      color: ANT_LION_BROWN,
+      parts: [-1, 1].map(jaw),
+    },
+  ],
+};
+
+const funnel: Figure = {
+  name: "special-funnel",
+  label: "Ameisenlöwen-Trichter",
+  spec: { root: SAND_CLUMP_PART },
+  motions: [{ name: "still", label: "Ruhe", seconds: null }],
+  pose: still,
+};
+
 /** The figure of each special weapon. */
 export const SPECIAL_FIGURES: Record<SpecialWeapon, Figure> = {
   rocket,
@@ -557,4 +674,6 @@ export const SPECIAL_FIGURES: Record<SpecialWeapon, Figure> = {
   balsam,
   cork,
   doll,
+  can,
+  funnel,
 };

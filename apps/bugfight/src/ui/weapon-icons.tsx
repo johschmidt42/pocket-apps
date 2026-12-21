@@ -128,6 +128,12 @@ const CORK =
 /** The outline of the bark doll: a round back, seen from above, with its head at the top. */
 const DOLL = "M20 11 Q31 11 32 23 Q32 35 20 36 Q8 35 8 23 Q9 11 20 11 Z";
 
+/** PROTOTYPE: the outline of the watering can from the side: a tank, a spout to the upper right and a handle. */
+const CAN = "M8 16 L26 16 L26 34 L8 34 Z M26 22 L35 12 L37 14 L28 27";
+
+/** PROTOTYPE: the outline of the funnel of the ant lion: a round pit, seen from above. */
+const PIT = "M20 5 A15 15 0 1 1 19.9 5 Z";
+
 /**
  * The icon of each special weapon, next to its name on the setup screen. The cockpit shows one for each charge. The
  * chestnut rocket is the spiky green shell, open at the top, with the brown nut and its light eye. The silk bomb is a
@@ -257,6 +263,44 @@ export const SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
       ))}
     </>
   ),
+  can: (
+    <>
+      <path d="M12 16 Q8 8 17 8 Q26 8 22 16" fill="none" stroke="#4f7480" strokeWidth="2.4" />
+      <path d="M26 22 L34 12 L37 15 L28 27 Z" fill="#7fa7b0" stroke={OUTLINE} strokeWidth="1.6" />
+      <rect
+        x="7"
+        y="15"
+        width="20"
+        height="20"
+        rx="3"
+        fill="#7fa7b0"
+        stroke={OUTLINE}
+        strokeWidth="2"
+      />
+      <path d="M9 21 L25 21" stroke="#4f7480" strokeWidth="1.4" />
+      {[
+        [36, 18],
+        [38, 22],
+        [35, 24],
+      ].map(([cx, cy]) => (
+        <circle key={`${String(cx)}-${String(cy)}`} cx={cx} cy={cy} r="1.5" fill="#8fd3ff" />
+      ))}
+    </>
+  ),
+  funnel: (
+    <>
+      <circle cx="20" cy="20" r="15" fill="#d9bf86" stroke={OUTLINE} strokeWidth="2" />
+      <circle cx="20" cy="20" r="10" fill="#c4a56c" />
+      <circle cx="20" cy="20" r="5.5" fill="#a88a52" />
+      <path
+        d="M17.5 20 Q14 15 16 11 M22.5 20 Q26 15 24 11"
+        fill="none"
+        stroke="#5b3b22"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </>
+  ),
 };
 
 /** A used charge of each special weapon in the cockpit: only a pale outline of its icon. */
@@ -282,4 +326,6 @@ export const USED_SPECIAL_ICONS: Record<SpecialWeapon, ReactNode> = {
     />
   ),
   doll: <path d={DOLL} fill="none" stroke={PALE} strokeWidth="2" strokeLinejoin="round" />,
+  can: <path d={CAN} fill="none" stroke={PALE} strokeWidth="2" strokeLinejoin="round" />,
+  funnel: <path d={PIT} fill="none" stroke={PALE} strokeWidth="2" />,
 };

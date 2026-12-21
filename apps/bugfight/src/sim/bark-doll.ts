@@ -15,7 +15,7 @@ export function placeDoll(state: GameState, { x, y, size, power }: SpecialBurst)
  * The drops that are not shots, and that the doll does not catch: the rain of a shower and of the seed cracker, the honey
  * of a honeypot ant, the petals in the wind of the dragonfly, and the bait of a mousetrap.
  */
-const NO_SHOTS: readonly DropLook[] = ["water", "grain", "honey", "petal", "cheese", "nut"];
+export const NO_SHOTS: readonly DropLook[] = ["water", "grain", "honey", "petal", "cheese", "nut"];
 
 /**
  * The bark doll for one tick: it catches the enemy shots that touch it (not the drops in `NO_SHOTS`), and it breaks at

@@ -576,6 +576,81 @@ function paintDoll(context: Context): void {
   context.restore();
 }
 
+/** PROTOTYPE: a charge of the watering can: a can of zinc from the side, with drops at its spout. */
+function paintCan(context: Context): void {
+  context.save();
+  context.translate(60, 70);
+  inked(
+    context,
+    () => {
+      context.beginPath();
+      context.moveTo(18, -8);
+      context.lineTo(44, -36);
+      context.lineTo(50, -30);
+      context.lineTo(24, 8);
+      context.closePath();
+    },
+    "#7fa7b0",
+  );
+  inked(
+    context,
+    () => {
+      context.beginPath();
+      context.roundRect(-30, -20, 50, 50, 8);
+    },
+    "#7fa7b0",
+  );
+  context.strokeStyle = "#4f7480";
+  context.lineWidth = 5;
+  context.beginPath();
+  context.arc(-5, -20, 16, Math.PI, 0);
+  context.stroke();
+  context.fillStyle = "#8fd3ff";
+  for (const [x, y] of [
+    [52, -20],
+    [56, -8],
+    [48, -4],
+  ] as const) {
+    context.beginPath();
+    context.arc(x, y, 4, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
+}
+
+/** PROTOTYPE: a charge of the funnel of the ant lion: a round pit of sand with two jaws in the middle. */
+function paintSandPit(context: Context): void {
+  context.save();
+  context.translate(64, 64);
+  inked(
+    context,
+    () => {
+      context.beginPath();
+      context.arc(0, 0, 38, 0, Math.PI * 2);
+    },
+    "#d9bf86",
+  );
+  for (const [radius, color] of [
+    [26, "#c4a56c"],
+    [14, "#a88a52"],
+  ] as const) {
+    context.fillStyle = color;
+    context.beginPath();
+    context.arc(0, 0, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.strokeStyle = "#5b3b22";
+  context.lineWidth = 5;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(-6, 2);
+  context.quadraticCurveTo(-14, -12, -8, -22);
+  context.moveTo(6, 2);
+  context.quadraticCurveTo(14, -12, 8, -22);
+  context.stroke();
+  context.restore();
+}
+
 /** A charge of the special weapon of Seven. */
 function paintCharge(context: Context, special: SpecialWeapon): void {
   switch (special) {
@@ -596,6 +671,12 @@ function paintCharge(context: Context, special: SpecialWeapon): void {
       return;
     case "doll":
       paintDoll(context);
+      return;
+    case "can":
+      paintCan(context);
+      return;
+    case "funnel":
+      paintSandPit(context);
       return;
   }
 }
