@@ -16,7 +16,7 @@ The tutorial and chapters 1 to 5 are built: 89 levels in `src/content/campaign.t
 | Chapter 3 | Picnic (`picnic`)              | 17     | The Lord of the Flies, the harvestman     | The wasp queen                          | Built, 67.0 (2026-12-14); the user played it 2026-12-14 |
 | Chapter 4 | Pond (`pond`)                  | 17     | The Emperor Dragonfly, the Master Builder | The giant mosquito                      | Built, 68.0 (2026-12-14); the user played it 2026-12-14 |
 | Chapter 5 | Vaulted cellar (`cellar`)      | 17     | The Deathwatch, the Cockroach King        | The Iron Woodlouse                      | Built, 69.0 (2026-12-14); the user played it 2026-12-14 |
-| Chapter 6 | Greenhouse (`greenhouse`)      | -      | -                                         | A praying mantis (proposal)             | Plan                                                    |
+| Chapter 6 | Greenhouse (`greenhouse`)      | 17     | The Walking Leaf, the Atlas Moth          | The praying mantis                      | Built, 91.0 (2026-12-21/22), without its fork           |
 | Chapter 7 | Sunflower field (`sunflowers`) | -      | -                                         | A grasshopper (proposal)                | Plan                                                    |
 | Chapter 8 | Cave (`cave`)                  | -      | -                                         | A giant spider (decided)                | Plan                                                    |
 | Chapter 9 | Garden at night (`night`)      | -      | -                                         | A death's-head hawkmoth (proposal)      | Plan                                                    |
@@ -417,6 +417,38 @@ Rules and numbers:
 - **The workshops** stand on the head of a large wine barrel (the stand "barrel"). Each of the four workshops has something new: the attachment, the last steps of the coating and the drum, the champagne cork (a new special weapon, 130) and two new talismans (the old key and the rubber ring). The strength and the magazine have no new step. See "What a workshop sells" and "The things of the workshops of chapter 5" in DESIGN.md.
 - **The music:** three pieces for the levels (the cellar, the coal after the first workshop, the vault after the second), and one for each boss.
 - **The map:** on the painted map of chapter 5 (85.0): the vaulted cellar as one large hall without its roof, made from a layout sketch of Claude. The way goes down: along the top from the stairs in the daylight past the pantry with the mousetraps to the wine cellar and the Deathwatch at its old barrel in the right curve, back through the middle past the coal and the chute to the boiler and the Cockroach King in the left curve, then along the bottom past the old drain and the candles of the old vault to the Iron Woodlouse on the edge of the old well.
+
+## Chapter 6 (built in 91.0, 2026-12-21 and 2026-12-22)
+
+The greenhouse (`greenhouse`). The user on 2026-12-21: "Dann Zeit für chapter 6. Überspring aber erstmal die Gabelung, den Rest darfst du machen." Everything here is Claude's choice. The fork of the chapter comes later: the first workshop has no fork yet.
+
+**The idea: the plants fight back.** The greenhouse is full of plants that eat insects or defend themselves. **The Venus flytraps are a tool of the player:** they stand in pots at the edges of most levels. A stone that hits the open trap makes it snap shut: it catches each enemy in its jaws. Then it needs some seconds to open again. Thus the player leads the enemies over a trap and shoots it at the right moment. A flytrap never catches Seven. The way goes from the cool potting bench in the morning, through the tomatoes, the orchids, the cacti and the palm house, to the bench of the carnivorous plants and the glass dome in the middle of the greenhouse, where the mantis waits.
+
+0. "The Potting Bench" ("Der Pflanztisch"), a workshop in the form `potting`. Later it gets the fork of the chapter.
+1. "The Seed Trays" ("Die Anzuchtschalen"), waves in `potting`: the fungus gnats rise out of the soil of the trays.
+2. "The Tomato House" ("Das Tomatenhaus"), waves in `tomatoes`: the whiteflies in their clouds.
+3. The first hazard level: "Pest Control" ("Schädlingsbekämpfung"), in `tomatoes`: the gardener sprays poison against the pests. The clouds drift through the field: they hurt Seven, and they kill the enemies in them. Seven leads the pests into the clouds.
+4. "The Orchid House" ("Das Orchideenhaus"), waves in `orchids`: the froghoppers and their foam.
+5. The first mini boss: "The Walking Leaf" ("Das Wandelnde Blatt"), in `orchids`: a giant leaf insect that hides among the leaves that fall.
+6. Workshop 1.
+7. "The Cactus House" ("Das Kakteenhaus"), waves in `cacti`: the mealybugs in their wax wool.
+8. The second hazard level: "Midday Heat" ("Mittagshitze"), in `cacti`: the drops on the glass of the roof focus the sun. Burning spots move over the field: they burn the enemies that fly through them, and they hurt Seven.
+9. "The Palm House" ("Das Palmenhaus"), waves in `palmhouse`: the owl butterflies with the eyes on their wings.
+10. The second mini boss: "The Atlas Moth" ("Der Atlasspinner"), in `palmhouse`: a giant moth whose wing tips look like the heads of snakes.
+11. Workshop 2.
+12. "The Bog Bench" ("Das Moorbeet"), waves in `carnivores`, among the pitcher plants and the sundews.
+13. The third hazard level: "Feeding Time" ("Fütterungszeit"), in `carnivores`: large flytraps at all edges, and swarms that Seven feeds to them.
+14. "The Jungle" ("Der Dschungel"), six waves in `carnivores` with nearly all guests of the chapter: the longest level.
+15. Workshop 3, in `dome`.
+16. "The Praying Mantis" ("Die Gottesanbeterin"): the boss fight with 5 phases, in `dome`, on the crown of a large plant under the glass dome. She hides as a stem and strikes fast. She never holds Seven.
+
+Rules and numbers:
+
+- **New enemies:** the fungus gnat (it comes from below, out of the pots), the whitefly (a cloud that splits when a stone goes into it), the froghopper (it jumps far, and it leaves a ball of foam that stops stones), the mealybug (its wax wool takes the first hits; it does not fly, so ants carry it) and the owl butterfly (it opens its wings to show two large eyes and shoots; open, it takes more damage). See their sections in [DESIGN.md](DESIGN.md).
+- **The flytraps** are in each level of the chapter, at other places in each form (`src/sim/flytraps.ts`). The bosses have none.
+- **Tougher enemies:** `CHAPTER_6_TOUGHER`. Seven comes with the end gear of chapter 5. The chapter is harder through more danger, not only through hit points (see "The difficulty rises like a saw").
+- **The workshops** stand on a large clay pot (the stand "pot"). They sell the third place for a talisman, the bark doll (a special weapon, 130) and the talismans of chapter 6.
+- **The music** reuses pieces of the library (the user, 2026-12-21: few credits are left for music): the greenhouse piece for the levels, its second take after the first workshop, the second take of the pond piece after the second workshop, the old piece of the giant centipede for the Walking Leaf, the alarm of the ant nest for the Atlas Moth, the western title for the mantis (a duel), and the calm title for the map.
 
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
