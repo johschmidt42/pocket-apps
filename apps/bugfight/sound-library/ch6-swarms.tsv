@@ -1,0 +1,12 @@
+# The swarms of the greenhouse (chapter 6): the mealybug with its ant, and the owl butterfly. One take each.
+# The game plays takes of other sounds for these names now (content/sounds.ts). With the new takes, use takes("<name>", ...).
+mealyWax	1	0.4	play	0	Soft muffled puff of cotton wool torn off a tiny bug, a dry fluffy pluck, playful hand-drawn cartoon foley, mouth-made, short
+waxBurn	1	0.8	play	0	Quick soft sizzle as a little coat of wax melts off, a gentle hiss with a tiny pop and a crackle, playful organic cartoon foley
+mealyFlick	1	0.5	play	0	A tiny sticky drop flicked away, a wet little thwip with a sticky smack, playful mouth-made cartoon sound, short
+mealyFall	1	1.2	play	0	A soft woolly bug tumbles down slowly, a gentle descending whistle with a fluffy rustle, playful hand-drawn cartoon foley
+mealyLand	1	0.5	play	0	A soft fluffy bug lands on garden soil, a muted cushioned plop with a puff of dust, playful organic cartoon foley
+deathMealybug	1	0.6	play	0	A small soft woolly bug bursts, a squishy muffled pop with fluff scattering, playful mouth-made cartoon sound
+owlFlutter	1	0.7	play	0	Big papery butterfly wings flutter fast in a nervous burst, a soft dry flapping rattle, playful hand-drawn cartoon foley
+owlOpen	1	0.8	play	0	Large butterfly wings snap open wide with a soft papery whoosh and a low wooden hoot like a tiny owl, playful organic cartoon sound
+owlFan	1	0.5	play	0	A fan of small soft shots puffed out at once, a breathy round pff-pff-pff from a mouth, playful cartoon foley, short
+deathOwl	1	0.9	play	0	A large butterfly is hit and spins down like a dry leaf, a papery crumple and a gentle falling flutter, playful hand-drawn cartoon foley

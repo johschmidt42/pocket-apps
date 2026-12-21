@@ -126,7 +126,7 @@ const ENEMIES = {
     "Mayflies",
     "Meal Moths",
     "Fungus Gnats",
-    "Whiteflies",
+    "Owl Butterflies",
   ],
   Beetles: [
     "Rhino Beetles",
@@ -142,6 +142,7 @@ const ENEMIES = {
     "Whirligigs",
     "Water Striders",
     "Froghoppers",
+    "Whiteflies",
   ],
   Crawlers: [
     "Caterpillars",
@@ -156,6 +157,7 @@ const ENEMIES = {
     "Cockroaches",
     "Millipedes",
     "Silverfish",
+    "Mealybugs",
   ],
 };
 
@@ -383,14 +385,14 @@ it("chooses the steps of the magazine and of the charges that the workshops sell
   const magazine = screen.getByRole("group", { name: "Magazine" });
   const base = MAGAZINE_SPECS.seeds.rounds;
   expect(
-    within(magazine).getByRole("img", { name: `Magazine: ${String(base)} shots, step 0 of 4` }),
+    within(magazine).getByRole("img", { name: `Magazine: ${String(base)} shots, step 0 of 5` }),
   ).toBeVisible();
   expect(within(magazine).getByRole("button", { name: "Smaller magazine" })).toBeDisabled();
-  for (let step = 0; step < 4; step++) {
+  for (let step = 0; step < 5; step++) {
     await user.click(within(magazine).getByRole("button", { name: "Bigger magazine" }));
   }
   expect(within(magazine).getByRole("button", { name: "Bigger magazine" })).toBeDisabled();
-  const most = magazineOf(MAGAZINE_SPECS.seeds, { ...NO_UPGRADES, magazine: 4 }).rounds;
+  const most = magazineOf(MAGAZINE_SPECS.seeds, { ...NO_UPGRADES, magazine: 5 }).rounds;
   expect(within(magazine).getByText(`${String(most)} shots`)).toBeInTheDocument();
   const charges = screen.getByRole("group", { name: "Charges" });
   await user.click(within(charges).getByRole("button", { name: "More charges" }));
@@ -401,7 +403,7 @@ it("chooses the steps of the magazine and of the charges that the workshops sell
       name: `Charges: ${String(SPECIAL.charges + 2)} for each special weapon, step 2 of 2`,
     }),
   ).toBeVisible();
-  expect(upgraded.at(-1)).toEqual({ magazine: 4, charges: 2 });
+  expect(upgraded.at(-1)).toEqual({ magazine: 5, charges: 2 });
 });
 
 it("orders the setup in three tabs: the location, the gear and the enemies, with the fight under them", async () => {

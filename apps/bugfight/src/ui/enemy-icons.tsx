@@ -1873,6 +1873,92 @@ const cockroach = (
   </>
 );
 
+/**
+ * The mealybug with its ant: a white oval of wax wool with threads at its rim, and the black garden ant over it that
+ * holds it with its legs.
+ */
+const mealybug = (
+  <>
+    {both(
+      <>
+        {limb("M12 20 L6.4 18.6 M11.4 25 L5.6 25.4 M12.4 30 L7.4 32.6", "#ece6dc", 1.6)}
+        {limb("M15 34.6 L12.6 39", "#ece6dc", 1.5)}
+        {limb("M17 11.4 L12.6 14.6 L13 19 M17.4 13.2 L14.6 17.6", "#5c4e48", 1.2)}
+        <path
+          d="M17.4 4 C15.6 2.6 13 2.4 11 3.4 L10.4 8 C13 8.6 16 7.6 17.4 6 Z"
+          fill="#e4e1dc"
+          opacity="0.8"
+        />
+      </>,
+    )}
+    <ellipse
+      cx="20"
+      cy="26.5"
+      rx="8.6"
+      ry="11.2"
+      fill="#ece6dc"
+      stroke={OUTLINE}
+      strokeWidth="1.7"
+    />
+    <path
+      d="M13.2 21 C16 22.4 24 22.4 26.8 21 M12 25.6 C15.6 27 24.4 27 28 25.6 M12.4 30.4 C16 31.8 24 31.8 27.6 30.4"
+      fill="none"
+      stroke="#b89a9c"
+      strokeWidth="1.4"
+    />
+    <ellipse
+      cx="20"
+      cy="12.4"
+      rx="3.4"
+      ry="4.4"
+      fill="#3a3236"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <ellipse cx="20" cy="6.4" rx="4.2" ry="3.4" fill="#3a3236" stroke={OUTLINE} strokeWidth="1.4" />
+    {both(<>{eye(17.6, 5.6, 1.6)}</>)}
+  </>
+);
+
+/** The owl butterfly from above: wide brown wings with a cream band and a big owl eye on each hind wing. */
+const owlbutterfly = (
+  <>
+    {both(
+      <>
+        {limb("M18.6 6 C17 3.4 15 2 12.6 1.6", "#3f3026", 1.1)}
+        <path
+          d="M18 10 C13 5 5 4.4 1.6 8.4 C0.6 13 3.4 18 9 19.4 C12.6 20 16 18.6 18 16.4 Z"
+          fill="#6e5038"
+          stroke={OUTLINE}
+          strokeWidth="1.5"
+        />
+        <path d="M17.6 11.6 C14 9.4 9.6 9 7 10.6 C9 13.4 13.6 15.4 17.6 15 Z" fill="#5f6a78" />
+        <path d="M4 10 C6.4 12.6 9.6 14 13 14.4" fill="none" stroke="#d9c9a4" strokeWidth="1.8" />
+        <path
+          d="M18 18 C13 18.2 5.6 21 5 27.4 C5.4 33 10.6 36 14.6 34.4 C17 32.4 18.2 26 18.4 21 Z"
+          fill="#6b5440"
+          stroke={OUTLINE}
+          strokeWidth="1.5"
+        />
+        <circle cx="11.6" cy="27.2" r="4.2" fill="#b8934a" />
+        <circle cx="11.6" cy="27.2" r="2.6" fill="#1e1814" />
+        <circle cx="12.4" cy="26.2" r="0.8" fill="#efe6d0" />
+      </>,
+    )}
+    <ellipse cx="20" cy="22" rx="2.6" ry="10" fill="#4a3a30" stroke={OUTLINE} strokeWidth="1.4" />
+    <ellipse
+      cx="20"
+      cy="10.6"
+      rx="3.6"
+      ry="4.4"
+      fill="#7a6450"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <ellipse cx="20" cy="5.8" rx="2.6" ry="2.2" fill="#4a3a30" stroke={OUTLINE} strokeWidth="1.3" />
+  </>
+);
+
 /** The icon of each choice of the enemies, next to its name. */
 export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   ants: ant,
@@ -1923,6 +2009,8 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   fungusgnats: fungusgnat,
   whiteflies: whitefly,
   froghoppers: froghopper,
+  mealybugs: mealybug,
+  owlbutterflies: owlbutterfly,
   all,
 };
 

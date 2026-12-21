@@ -41,6 +41,7 @@ import { isLightfolkEvent, lightfolkEffects } from "./lightfolk-effects.ts";
 import { isPestEvent, pestEffects } from "./pests-effects.ts";
 import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
 import { crawlerEffects, crawlerTrails, isCrawlerEvent } from "./crawler-effects.ts";
+import { isSwarmEvent, swarmEffects } from "./swarm-effects.ts";
 import { dancerEffects, isDancerEvent } from "./dancer-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
 import { isShopEvent, shopEffects } from "./shop-effects.ts";
@@ -1224,6 +1225,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isCrawlerEvent(event)) {
           trauma = Math.max(trauma, crawlerEffects(event, particles));
+          continue;
+        }
+        if (isSwarmEvent(event)) {
+          trauma = Math.max(trauma, swarmEffects(event, particles));
           continue;
         }
         if (isDancerEvent(event)) {

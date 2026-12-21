@@ -35,6 +35,8 @@ import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
 import { ROACH_KING, ROACH_KING_HEAD } from "./roachking.ts";
 import { CADDIS, CADDIS_NET, CADDIS_PART, CADDIS_THING } from "./caddis.ts";
 import { DEATHWATCH, DEATHWATCH_PART } from "./deathwatch.ts";
+import { HERDER, MEALYBUG } from "./mealybugs.ts";
+import { OWL_BUTTERFLY } from "./owlbutterflies.ts";
 
 /**
  * The kinds of enemies, in the order in which a wave creates them. The ids of the enemies follow this order: the nests
@@ -160,6 +162,10 @@ export const ENEMY_KINDS = [
   "walkingleaf",
   "fallenleaf",
   "leafnymph",
+  // Chapter 6: the mealybug and its ant (the ant after its bug: its add is in the one of the bug), the owl butterfly.
+  "mealybug",
+  "herder",
+  "owlbutterfly",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -181,6 +187,7 @@ export const BLOCK_KINDS = [
   "woodant",
   "kamikaze",
   "hoverfly",
+  "mealybug",
 ] as const;
 export type BlockKind = (typeof BLOCK_KINDS)[number];
 
@@ -2944,6 +2951,9 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   cleg: CLEG,
   cricket: CRICKET,
   hawkmoth: HAWKMOTH,
+  mealybug: MEALYBUG,
+  herder: HERDER,
+  owlbutterfly: OWL_BUTTERFLY,
 };
 
 /** The size and the hit points of a kind of enemy. */

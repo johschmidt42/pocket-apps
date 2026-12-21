@@ -382,6 +382,28 @@ import { FROGHOPPER } from "../content/pests.ts";
 import { firstMothAttack, flareMoon, moveFlocks } from "./moth-flocks.ts";
 import { firstShoals, moveShoals } from "./shoals.ts";
 import {
+  addHerders,
+  addMealybugs,
+  dropBug,
+  firstHoneydew,
+  herderLine,
+  herderWings,
+  isDown,
+  moveHerder,
+  moveMealybug,
+  startMealybugAttacks,
+  waxTakes,
+} from "./mealybugs.ts";
+import {
+  addOwlButterflies,
+  firstOwlAttack,
+  isOpen,
+  moveOwlButterfly,
+  owlDamage,
+  owlTargetRadius,
+  startOwlAttacks,
+} from "./owlbutterflies.ts";
+import {
   addSilverfish,
   backOfSilverfish,
   isSilverfishOut,
@@ -2815,6 +2837,45 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botIgnores: (nymph) => nymph.state === "flying",
     botWeapon: () => "own",
   },
+  // The mealybug flies in a block, under the ant that carries it (see `mealybugs.ts`). Its wax takes the first hits.
+  // Without its ant, it falls to the floor: nothing reaches it there, and it hurts nobody.
+  mealybug: {
+    ...PLAIN,
+    add: addMealybugs,
+    move: moveMealybug,
+    startAttacks: startMealybugAttacks,
+    shell: (bug, damage, events, state) => waxTakes(state, bug, damage, events),
+    hidden: isDown,
+    harmless: isDown,
+    gasProof: isDown,
+    silkProof: isDown,
+    botIgnores: isDown,
+    botWeapon: () => "own",
+  },
+  // The ant of a mealybug: one for each bug of the block. Its wings stick out at the sides of the wool. Its death lets the bug fall.
+  herder: {
+    ...PLAIN,
+    add: addHerders,
+    move: moveHerder,
+    moreTargets: herderWings,
+    onDeath: dropBug,
+    inLine: herderLine,
+    botWeapon: () => "own",
+  },
+  // The owl butterfly on its loops (see `owlbutterflies.ts`): closed, its wings take half of each hit; open, it shoots
+  // fans and takes double.
+  owlbutterfly: {
+    ...PLAIN,
+    add: addOwlButterflies,
+    move: moveOwlButterfly,
+    startAttacks: startOwlAttacks,
+    damage: (owl, _by, damage) => owlDamage(owl, damage),
+    targetRadius: owlTargetRadius,
+    onHurt: (_state, owl, _before, events) => {
+      events.push({ type: "owl-hit", x: owl.x, y: owl.y, open: isOpen(owl) });
+    },
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -2934,5 +2995,7 @@ export function firstAttacks(): Attacks {
     hawkmoth: firstChandelier(),
     sprayer: firstPestControl(),
     sun: firstMiddayHeat(),
+    mealybug: firstHoneydew(),
+    owlbutterfly: firstOwlAttack(),
   };
 }

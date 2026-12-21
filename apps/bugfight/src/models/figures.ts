@@ -97,6 +97,9 @@ import { silverfish } from "./silverfish.ts";
 import { fungusgnat } from "./fungusgnat.ts";
 import { whitefly } from "./whitefly.ts";
 import { froghopper } from "./froghopper.ts";
+import { mealybug } from "./mealybug.ts";
+import { herder } from "./herder.ts";
+import { owlbutterfly } from "./owlbutterfly.ts";
 import { whirligig } from "./whirligig.ts";
 import { strider } from "./strider.ts";
 import { damselfly } from "./damselfly.ts";
@@ -197,6 +200,9 @@ export const FIGURES: Figure[] = [
   fungusgnat,
   whitefly,
   froghopper,
+  mealybug,
+  herder,
+  owlbutterfly,
   strider,
   damselfly,
   mayfly,

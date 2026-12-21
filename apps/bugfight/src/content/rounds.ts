@@ -94,9 +94,10 @@ export const FAMILY_CHOICES: Record<Family, readonly (typeof WAVE_CHOICES)[numbe
     "mayflies",
     "mealmoths",
     "fungusgnats",
-    "whiteflies",
+    "owlbutterflies",
   ],
-  // The bugs are here too: to the player, they look like beetles.
+  // The bugs are here too: to the player, they look like beetles. The whiteflies are bugs too (as the froghoppers), and the
+  // wings have no more room.
   beetles: [
     "beetles",
     "chafers",
@@ -111,6 +112,7 @@ export const FAMILY_CHOICES: Record<Family, readonly (typeof WAVE_CHOICES)[numbe
     "whirligigs",
     "striders",
     "froghoppers",
+    "whiteflies",
   ],
   crawlers: [
     "caterpillars",
@@ -125,6 +127,7 @@ export const FAMILY_CHOICES: Record<Family, readonly (typeof WAVE_CHOICES)[numbe
     "cockroaches",
     "millipedes",
     "silverfish",
+    "mealybugs",
   ],
 };
 
@@ -282,6 +285,8 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
   fungusgnats: ["fungusgnats"],
   whiteflies: ["whiteflies"],
   froghoppers: ["froghoppers"],
+  mealybugs: ["mealybugs"],
+  owlbutterflies: ["owlbutterflies"],
   all: ["ants", "mosquitoes", "caterpillars", "earwigs", "beetles", "bombardiers"],
 };
 
@@ -289,8 +294,8 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
  * The groups that have a place in a band across the field (a `top`), from the highest band down. In a mixed wave,
  * each of these groups gets its own band. The other groups have their places at the edges (the earwigs), on their
  * threads (the weavers, the mothers), low on blades of grass (the glowworms), or they come one after the other (the
- * caterpillars). The house flies, the damselflies, the mayflies, the cellar spiders and the silverfish (on the floor) need
- * the whole upper part of the field. The row of the
+ * caterpillars). The house flies, the damselflies, the mayflies, the cellar spiders, the silverfish (on the floor) and
+ * the owl butterflies (on their wide loops) need the whole upper part of the field. The row of the
  * trap-jaw ants is over the blocks: a block can dive or circle down (`BAND_MOTIONS`), and all blocks under it move with it.
  * The wood ants have the highest band of the blocks: their fans aim at Seven, and from high up, the gaps of a fan are wide.
  */
@@ -315,6 +320,8 @@ const BANDED: GroupKey[] = [
   "leafcutters",
   "kamikazes",
   "hoverflies",
+  // The block of mealybugs: each pair needs the room of a bug and its ant.
+  "mealybugs",
   "fireflies",
   "mosquitoes",
   "anopheles",
@@ -378,6 +385,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     woodants: block(wave.woodants),
     kamikazes: block(wave.kamikazes),
     hoverflies: block(wave.hoverflies),
+    mealybugs: block(wave.mealybugs),
     armyants: wave.armyants && {
       ...wave.armyants,
       length: scaled(wave.armyants.length, factor, 4),
@@ -428,6 +436,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     fungusgnats: withCount(wave.fungusgnats),
     whiteflies: withCount(wave.whiteflies),
     froghoppers: withCount(wave.froghoppers),
+    owlbutterflies: withCount(wave.owlbutterflies),
     weavers: withCount(wave.weavers),
     argiopes: withCount(wave.argiopes),
     mothers: withCount(wave.mothers),

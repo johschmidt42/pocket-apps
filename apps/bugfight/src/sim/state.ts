@@ -71,6 +71,7 @@ import type {
   Whitefly,
   WhiteflyCloud,
 } from "./state-pests.ts";
+import type { Herder, Mealybug, OwlButterfly } from "./state-greenhouse-swarms.ts";
 import type { Egg, Puffball, RollBall, Roller, Thief } from "./state-forest.ts";
 import type { LessonState } from "./state-lesson.ts";
 import type { Aphid, Clod, Drone, Fall, Honeypot, Princess, Raft, Raindrop } from "./state-nest.ts";
@@ -202,6 +203,7 @@ export type * from "./state-boss-antqueen.ts";
 export type * from "./state-boss-bigcaterpillar.ts";
 export type * from "./state-boss-walkingleaf.ts";
 export type * from "./state-wave-kinds.ts";
+export type * from "./state-greenhouse-swarms.ts";
 
 /** A full magazine. */
 export function fullMagazine(spec: MagazineSpec): Magazine {
@@ -326,7 +328,10 @@ export type Enemy =
   | Hatchling
   | WalkingLeaf
   | FallenLeaf
-  | LeafNymph;
+  | LeafNymph
+  | Mealybug
+  | Herder
+  | OwlButterfly;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -590,6 +595,10 @@ export type Attacks = {
   /** Two hazard levels of the greenhouse with no kind of their own: the poison of the gardener, and the midday heat. */
   sprayer: PestControl;
   sun: MiddayHeat;
+  /** After `ticks`, the next mealybug flicks a drop of honeydew. */
+  mealybug: Countdown;
+  /** After `ticks`, the next owl butterfly flutters and opens its wings. */
+  owlbutterfly: Countdown;
 };
 
 /** A burst of a caterpillar in this tick. */
@@ -643,6 +652,11 @@ export type Drop = {
    * (`sim/deathwatch.ts`), "dryleaf" for a sharp dry leaf of the Walking Leaf (`sim/walkingleaf.ts`). Without it, the view draws the pink shot of an enemy.
    */
   look?: DropLook;
+  /**
+   * Optional. A drop on a curve (the honeydew of a mealybug): it turns by `rate` radians in a second (more than 0: to the
+   * left) for `ticks` more ticks. Then it flies straight on.
+   */
+  bend?: { rate: number; ticks: number };
   /** Optional. A bait that a mousetrap threw ("cheese" or "nut"; `mousetraps-view.ts` draws it). So often a jar throws it back. */
   bounces?: number;
 };

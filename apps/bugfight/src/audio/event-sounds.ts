@@ -603,6 +603,17 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "iron-heat": "ironHeat",
   "iron-wheel": "ironWheel",
   "iron-cool": "ironCool",
+  // The mealybug: a flake of wax (or the chili burns the wax off, see `soundFor()`), a drop of honeydew, its fall.
+  "mealybug-wax": "mealyWax",
+  "mealybug-warn": "mealyWarn",
+  "mealybug-flick": "mealyFlick",
+  "mealybug-fall": "mealyFall",
+  "mealybug-land": "mealyLand",
+  // The owl butterfly. A hit on the closed wings sounds as the usual hit on bark (`soundFor()`).
+  "owl-flutter": "owlFlutter",
+  "owl-open": "owlOpen",
+  "owl-fan": "owlFan",
+  "owl-hit": "owlHitOpen",
 };
 
 /** The sound of each drop when Seven catches it. */
@@ -708,6 +719,8 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   hoverfly: "mosquito",
   firefly: "light",
   glowworm: "light",
+  mealybug: "soft",
+  owlbutterfly: "paper",
 };
 
 /** The hit on each body. An ant and a body without its own hit get "hit". */
@@ -828,6 +841,10 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   // A fallen leaf of the orchid house tears, or an egg or a nymph of the Walking Leaf dies.
   fallenleaf: "fallenLeafTorn",
   leafnymph: "leafNymphDeath",
+  // The swarms of the greenhouse. The black garden ant that carries a mealybug dies as the other black ant.
+  mealybug: "deathMealybug",
+  herder: "deathCarpenter",
+  owlbutterfly: "deathOwl",
 };
 
 /** The whoosh of each trick of Seven before he lands at a workshop. */
@@ -1022,6 +1039,8 @@ export function soundFor(event: SimEvent): SoundName {
   // The last water strider sends a wave; a large spout throws drops.
   if (event.type === "strider-tap" && event.hurts) return "striderWave";
   if (event.type === "spout" && event.size > 1) return "spoutLarge";
+  if (event.type === "mealybug-wax" && event.burnt) return "waxBurn";
+  if (event.type === "owl-hit" && !event.open) return "hitPaper";
   return EVENT_SOUNDS[event.type];
 }
 
@@ -1052,4 +1071,6 @@ export const HIDES: Partial<Record<SoundName, readonly SoundName[]>> = {
   waspQueenDeath: ["bossHit", "enemyDied"],
   deathShell: ["hitShell"],
   nestDeath: ["hitPaper"],
+  // A hit on the open wings of an owl butterfly is a soft hit, not the dry hit on its closed wings.
+  owlHitOpen: ["hitPaper"],
 };

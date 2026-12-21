@@ -14,7 +14,7 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import { ownsEntry, tickMarch } from "./motions.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { ticksOf } from "./enemy-helpers.ts";
-import type { Enemy, GameState } from "./state.ts";
+import type { Drop, Enemy, GameState } from "./state.ts";
 
 /**
  * All enemies together. Each kind of enemy has its own file with its start, its moves and its attacks. `enemy-kinds.ts`
@@ -39,6 +39,8 @@ export function createEnemies(wave: Wave, firstId = 1): Enemy[] {
     enemy.id += shift;
     // A wasp knows its nest by its id.
     if (enemy.kind === "wasp") enemy.nestId += shift;
+    // An ant of a mealybug knows its bug by its id.
+    if (enemy.kind === "herder") enemy.bugId += shift;
   }
   return enemies;
 }
@@ -117,6 +119,17 @@ function glideBack(state: GameState, enemy: Enemy): void {
   enemy.y = enemy.prevY + (enemy.y - enemy.prevY) * share;
 }
 
+/** A drop on a curve turns its way for one tick (`bend` of the drop). `part`: the part of its speed now. */
+function bendDrop(drop: Drop, bend: { rate: number; ticks: number }, part: number): void {
+  const angle = bend.rate * TICK_SECONDS * part;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const { speedX, speedY } = drop;
+  drop.speedX = speedX * cos - speedY * sin;
+  drop.speedY = speedX * sin + speedY * cos;
+  bend.ticks -= 1;
+}
+
 /** Moves each drop for one tick. A drop out of the field goes away. */
 export function moveDrops(state: GameState): void {
   const out = 40;
@@ -126,6 +139,7 @@ export function moveDrops(state: GameState): void {
     drop.prevY = drop.y;
     // In the still water of the river pearl, a shot is slower.
     const part = speedIn(state, drop);
+    if (drop.bend !== undefined && drop.bend.ticks > 0) bendDrop(drop, drop.bend, part);
     drop.x += drop.speedX * TICK_SECONDS * part;
     drop.y += drop.speedY * TICK_SECONDS * part;
     const gone =
