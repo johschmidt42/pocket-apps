@@ -13,6 +13,7 @@ import {
 } from "../content/weapons.ts";
 import type { Course } from "./bottle-course.ts";
 import type { Chandelier, TrapFloor } from "./cellar-hazards-state.ts";
+import type { MiddayHeat, PestControl } from "./greenhouse-hazards-state.ts";
 import { createEnemies } from "./enemies.ts";
 import type { Countdown, Point, RowAttack } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
@@ -555,6 +556,9 @@ export type Attacks = {
   /** The mousetraps on the floor, and the candles on their wheel. */
   cricket: TrapFloor;
   hawkmoth: Chandelier;
+  /** Two hazard levels of the greenhouse with no kind of their own: the poison of the gardener, and the midday heat. */
+  sprayer: PestControl;
+  sun: MiddayHeat;
 };
 
 /** A burst of a caterpillar in this tick. */

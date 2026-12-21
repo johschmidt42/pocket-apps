@@ -15,6 +15,8 @@ import { areRollersComing, rollPart, showsRollHint, showsStrikeHint } from "./ro
 import type { GameState } from "./state.ts";
 import { candleHint, candlePart, doCandlesBurn } from "./candles.ts";
 import { areTrapsThere, trapHint } from "./mousetraps.ts";
+import { isPoisonRunning, poisonHint, poisonPart } from "./poison.ts";
+import { heatHint, heatPartOfLevel, isHeatOn } from "./heat.ts";
 import { trapPart } from "./trap-chain.ts";
 import { isStormOn, showsStormHint, stormPart } from "./storm.ts";
 import { isSwatterComing, showsSwatterHint, swatterPart } from "./swatter.ts";
@@ -52,6 +54,8 @@ export const HAZARD_GROUPS = [
   "mousetraps",
   "candles",
   "coal",
+  "poison",
+  "heat",
 ] as const satisfies readonly (keyof Wave)[];
 type HazardGroup = (typeof HAZARD_GROUPS)[number];
 
@@ -155,6 +159,10 @@ const HAZARD_SIMS: Record<HazardGroup, HazardSim> = {
   candles: { running: doCandlesBurn, part: candlePart, hint: candleHint, stands: true },
   // Won when the last lump of the last load is gone. The lumps roll over the floor.
   coal: { running: isCoalComing, part: coalPart, hint: coalHint, stands: true },
+  // Won when the sprays are over and the last pest is gone. The ground of the tomato house stands still.
+  poison: { running: isPoisonRunning, part: poisonPart, hint: poisonHint, stands: true },
+  // Won when the last drop and the last guest are gone, and a cloud covers the sun.
+  heat: { running: isHeatOn, part: heatPartOfLevel, hint: heatHint, stands: true },
 };
 
 /** The hazard of the wave now, or null in a level with waves, a lesson or a boss fight. */

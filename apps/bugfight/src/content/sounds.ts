@@ -344,6 +344,16 @@ export const SOUND_NAMES = [
   "fossilFree",
   "fossilWake",
   "cleanFloor",
+  "sprayerWarn",
+  "sprayerPuff",
+  "pestPoisoned",
+  "pestsGone",
+  "roofDropForm",
+  "roofDropBurst",
+  "spotHot",
+  "spotBurn",
+  "sevenScorch",
+  "sunCovered",
   "roachKingWake",
   "roachKingRoar",
   "roachKingRage",
@@ -1737,6 +1747,18 @@ const CATALOG = {
   fossilFree: takes("fossilFree", [0.85, 0.72], 0.3), // -32
   fossilWake: takes("fossilWake", [0.6, 0.58], 0.5), // -28
   cleanFloor: takes("cleanFloor", [0.38, 0.39], 0.5), // -32
+  // The two hazards of the greenhouse (2026-12-21). For now, each one plays a take of another sound that fits: the new
+  // takes are wishes in `sound-library/ch6-hazards.tsv`.
+  sprayerWarn: oneTake("draftWarn-1", 0.3, 0.4), // -35
+  sprayerPuff: oneTake("stinkCloud-2", 0.37, 0.3), // -33
+  pestPoisoned: oneTake("deathMidge-1", 0.3, 0.06), // -36
+  pestsGone: oneTake("cleanFloor-1", 0.38, 0.5), // -32
+  roofDropForm: oneTake("vaultDrip-1", 0.25, 0.2), // -38
+  roofDropBurst: oneTake("vaultSpray-1", 0.3, 0.08), // -37
+  spotHot: oneTake("ironHeat-1", 0.22, 0.4), // -37
+  spotBurn: oneTake("lensHotStone-1", 0.3, 0.3), // -35
+  sevenScorch: oneTake("roachSteam-1", 0.3, 0.5), // -34
+  sunCovered: oneTake("ironCool-1", 0.4, 1), // -32
   roachKingWake: takes("roachKingWake", [0.37, 0.37], 0.5), // -32
   roachKingRoar: takes("roachKingRoar", [0.59, 0.58], 0.5), // -28
   roachKingRage: takes("roachKingRage", [0.59, 0.59], 0.5), // -28

@@ -32,6 +32,8 @@ import { PEARL } from "./pearl.ts";
 import { FROG } from "./frog.ts";
 import { STORM } from "./storm.ts";
 import { CANDLES, CANDLES_POLLEN } from "./candles.ts";
+import { POISON } from "./poison.ts";
+import { HEAT } from "./heat.ts";
 import { MOUSETRAPS, MOUSETRAPS_POLLEN } from "./mousetraps.ts";
 import { SWATTER, SWATTER_POLLEN } from "./swatter.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
@@ -168,8 +170,10 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * the thunderstorm, which lasts until its last lightning burned the cattails (`STORM` in `content/storm.ts`), the
  * water pearl, which lasts until its last picture is gone (`PEARL` in `content/pearl.ts`), the mousetraps, which last
  * until the giant trap has the paw of the mouse (`MOUSETRAPS` in `content/mousetraps.ts`), the candles, which last until all
- * flames stand high after the great gust (`CANDLES` in `content/candles.ts`), and the coal chute, which lasts until the
- * last lump of its last load is gone (`COAL` in `content/coal.ts`).
+ * flames stand high after the great gust (`CANDLES` in `content/candles.ts`), the coal chute, which lasts until the
+ * last lump of its last load is gone (`COAL` in `content/coal.ts`), the poison of the gardener, which lasts until its
+ * sprays are over and the last pest is gone (`POISON` in `content/poison.ts`), and the midday heat, which lasts until
+ * the last drop on the roof and the last guest are gone (`HEAT` in `content/heat.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -188,6 +192,8 @@ export const HAZARDS = [
   "mousetraps",
   "candles",
   "coal",
+  "poison",
+  "heat",
 ] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
@@ -2433,6 +2439,8 @@ const HAZARD_WAVES: Record<Exclude<Hazard, "rain">, Wave> = {
     },
     lamps: CANDLES.lamps,
   },
+  poison: { poison: { puffs: POISON.puffs, guests: POISON.guests } },
+  heat: { heat: { drops: HEAT.drops, guests: HEAT.guests, noon: HEAT.noon } },
 };
 
 /** The wave of a hazard. The free play takes it for `?hazard=` (`game.ts`). */

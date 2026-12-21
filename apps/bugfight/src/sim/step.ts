@@ -8,6 +8,7 @@ import { moveSkins } from "./mayflies.ts";
 import { woodlouseClashes } from "./woodlouse-balls.ts";
 import { lampHits, moveLamps } from "./lamps.ts";
 import { candleHits } from "./candles.ts";
+import { greenhousePlay } from "./greenhouse-hazards.ts";
 import { trapHits } from "./trap-hits.ts";
 import { moveLeaves } from "./leafcutters.ts";
 import { moveShells } from "./mortars.ts";
@@ -98,6 +99,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   // A dead boss takes all other enemies with it.
   burstWithBoss(state, events);
   moveLesson(state, events);
+  greenhousePlay(state, events);
   checkWon(state, events);
   nextWave(state);
   moveShowers(state);

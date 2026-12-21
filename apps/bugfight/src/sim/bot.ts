@@ -21,6 +21,7 @@ import { fightRoachKing } from "./bot-roachking.ts";
 import { fightStag } from "./bot-stag.ts";
 import { createBottlePilot } from "./bot-bottles.ts";
 import { fightCellar } from "./bot-cellar.ts";
+import { fightGreenhouse } from "./bot-greenhouse.ts";
 import { fightWeather } from "./bot-weather.ts";
 import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
 import { playPearl } from "./bot-pearl.ts";
@@ -358,6 +359,9 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The mousetraps and the candles of the cellar: under the right trap, and under the flames.
     const fromCellar = fightCellar(state);
     if (fromCellar !== undefined) ({ x: wantX, y: wantY } = fromCellar);
+    // The poison and the heat of the greenhouse: out of the clouds and the burning spots, under the drops that come down.
+    const fromGreenhouse = fightGreenhouse(state, { x: wantX, y: wantY }, SPEED);
+    if (fromGreenhouse !== undefined) ({ x: wantX, y: wantY } = fromGreenhouse);
 
     // The bottle run: along the best way between the things.
     const pilot = throughBottles(state);
@@ -378,6 +382,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       moveY: dy * part,
       fire:
         fromCellar?.fire ??
+        fromGreenhouse?.fire ??
         fromPearl?.fire ??
         fromCoal?.fire ??
         fromRoach?.fire ??
