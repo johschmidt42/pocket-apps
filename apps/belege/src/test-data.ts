@@ -25,8 +25,10 @@ export const BOOK: Receipt = {
   vendor: "Thalia",
   title: "Fachbuch TypeScript",
   invoiceTotalCents: 5298,
-  items: [{ id: "i1", text: "Fachbuch TypeScript", amountCents: 4999, categoryId: "c2" }],
-  skipped: [{ id: "s1", text: "Zahnbürste", amountCents: 299, categoryId: "c3" }],
+  items: [
+    { id: "i1", text: "Fachbuch TypeScript", amountCents: 4999, categoryId: "c2", photo: null },
+  ],
+  skipped: [{ id: "s1", text: "Zahnbürste", amountCents: 299, categoryId: "c3", photo: null }],
   file: { name: "beleg-r1.pdf", originalName: "Rechnung.pdf", type: "application/pdf" },
   note: "",
 };
@@ -39,8 +41,8 @@ export const MONITOR: Receipt = {
   title: "Monitor und Tastatur",
   invoiceTotalCents: null,
   items: [
-    { id: "i2", text: "Monitor", amountCents: 32_990, categoryId: "c1" },
-    { id: "i3", text: "Tastatur", amountCents: 8990, categoryId: "c1" },
+    { id: "i2", text: "Monitor", amountCents: 32_990, categoryId: "c1", photo: null },
+    { id: "i3", text: "Tastatur", amountCents: 8990, categoryId: "c1", photo: null },
   ],
   skipped: [],
   file: null,
@@ -52,7 +54,7 @@ export const OLD_BOOK: Receipt = {
   id: "r3",
   date: "2025-11-20",
   title: "Fachbuch React",
-  items: [{ id: "i4", text: "Fachbuch React", amountCents: 3990, categoryId: "c2" }],
+  items: [{ id: "i4", text: "Fachbuch React", amountCents: 3990, categoryId: "c2", photo: null }],
   file: { name: "beleg-r3.jpg", originalName: "foto.jpg", type: "image/jpeg" },
 };
 
@@ -64,7 +66,7 @@ export function testData(): ReceiptData {
 export function fileText(data: ReceiptData): string {
   return JSON.stringify({
     app: "belege",
-    schemaVersion: 3,
+    schemaVersion: 4,
     savedWith: "1.0",
     savedAt: "2026-12-10T12:00:00.000Z",
     data,

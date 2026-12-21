@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   categoryColor,
+  linePhoto,
+  photosGone,
+  photosOf,
   receiptSum,
   removeReceipt,
   saveReceipt,
+  setLinePhoto,
   yearOf,
   yearsToChoose,
   yearSummary,
@@ -47,5 +51,29 @@ describe("receipts", () => {
     expect(changed.receipts.map((receipt) => receipt.title)).toEqual(["Neu", MONITOR.title]);
     expect(removeReceipt(changed, BOOK.id).receipts).toEqual([MONITOR]);
     expect(removeReceipt(changed, OLD_BOOK.id).receipts).toHaveLength(2);
+  });
+
+  it("gives a line a photo, finds the photos, and the photos that a change removes", () => {
+    const data = testData();
+    const withPhotos = setLinePhoto(
+      setLinePhoto(data, BOOK.id, "i1", "foto-1.jpg"),
+      BOOK.id,
+      "s1",
+      "foto-2.jpg",
+    );
+    const book = withPhotos.receipts.find((receipt) => receipt.id === BOOK.id);
+    expect(book && photosOf(book)).toEqual(["foto-1.jpg", "foto-2.jpg"]);
+    // The other receipts do not change.
+    expect(withPhotos.receipts.filter((receipt) => receipt.id !== BOOK.id)).toEqual(
+      data.receipts.filter((receipt) => receipt.id !== BOOK.id),
+    );
+    const without = setLinePhoto(withPhotos, BOOK.id, "i1", null);
+    const changed = without.receipts.find((receipt) => receipt.id === BOOK.id);
+    expect(changed && photosOf(changed)).toEqual(["foto-2.jpg"]);
+    expect(book && changed && photosGone(book, changed)).toEqual(["foto-1.jpg"]);
+    expect(photosOf(MONITOR)).toEqual([]);
+    expect(changed && linePhoto(changed, "s1")).toBe("foto-2.jpg");
+    expect(changed && linePhoto(changed, "i1")).toBeNull();
+    expect(linePhoto(MONITOR, "nope")).toBeNull();
   });
 });

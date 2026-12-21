@@ -56,6 +56,27 @@ describe("receipt AI", () => {
     ]);
   });
 
+  it("keeps the IDs of old lines with the same text, so that their photos stay", () => {
+    const old = (id: string, text: string) => ({
+      id,
+      checked: true,
+      text,
+      amount: "1",
+      categoryId: "c1",
+    });
+    const draft = {
+      ...emptyDraft(WORK, "2026-12-10"),
+      lines: [old("o1", "fachbuch"), old("o2", "Kabel"), old("o3", "Fachbuch")],
+    };
+    const answer = { ...ANSWER, items: [...ANSWER.items, ANSWER.items[0]!, ANSWER.items[0]!] };
+    const ids = draftFromAnswer(draft, answer, WORK).lines.map((line) => line.id);
+    expect(ids.slice(0, 1)).toEqual(["o1"]);
+    expect(ids[3]).toBe("o3");
+    // A third "Fachbuch" and the other lines get new IDs.
+    expect(ids[4]).toMatch(/^[0-9a-f]{16}$/);
+    expect(ids).not.toContain("o2");
+  });
+
   it("keeps the fields that the AI left empty, and takes the last category without Sonstiges", () => {
     const draft = {
       ...emptyDraft(CAR, "2026-12-10"),

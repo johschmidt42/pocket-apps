@@ -5,6 +5,7 @@ import { DropHint } from "./drop-hint.tsx";
 import { useFileDrop } from "./file-drop.ts";
 import { draftOfReceipt, draftSchema, emptyDraft, type Draft } from "./draft.ts";
 import { GroupsPage } from "./groups-page.tsx";
+import type { ShrinkPhoto } from "./photo.ts";
 import { editPage, GROUPS_PAGE, NEW_PAGE, pageOf } from "./pages.ts";
 import { ReceiptDetail } from "./receipt-detail.tsx";
 import { ReceiptFormPage } from "./receipt-form-page.tsx";
@@ -21,7 +22,13 @@ function today(): string {
 }
 
 /** The main page and the sub-pages. Use it only inside `DataFileProvider`. */
-export function BelegeView({ ask }: { ask: AskAi | undefined }) {
+export function BelegeView({
+  ask,
+  shrinkPhoto,
+}: {
+  ask: AskAi | undefined;
+  shrinkPhoto: ShrinkPhoto;
+}) {
   const { data } = useDataFile();
   const subPage = useSubPage();
   // The year and the group of the main page. They stay while a sub-page shows.
@@ -116,6 +123,7 @@ export function BelegeView({ ask }: { ask: AskAi | undefined }) {
               subPage.open(editPage(receipt.id), draftOfReceipt(receipt, data.groups));
             }}
             onDeleted={subPage.back}
+            shrinkPhoto={shrinkPhoto}
           />
         );
       }

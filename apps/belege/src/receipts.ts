@@ -94,3 +94,40 @@ export function saveReceipt(data: ReceiptData, receipt: Receipt): ReceiptData {
 export function removeReceipt(data: ReceiptData, id: string): ReceiptData {
   return { ...data, receipts: data.receipts.filter((receipt) => receipt.id !== id) };
 }
+
+/** The names of the photos of the lines of a receipt. */
+export function photosOf(receipt: Receipt): string[] {
+  return [...receipt.items, ...receipt.skipped].flatMap((line) =>
+    line.photo === null ? [] : [line.photo],
+  );
+}
+
+/** The photos of `old` that `saved` no longer has: the app removes their files. */
+export function photosGone(old: Receipt, saved: Receipt): string[] {
+  const kept = new Set(photosOf(saved));
+  return photosOf(old).filter((name) => !kept.has(name));
+}
+
+/** Gives the line `lineId` of the receipt `receiptId` a photo, or `null` for no photo. */
+export function setLinePhoto(
+  data: ReceiptData,
+  receiptId: string,
+  lineId: string,
+  photo: string | null,
+): ReceiptData {
+  const change = <T extends { id: string; photo: string | null }>(line: T): T =>
+    line.id === lineId ? { ...line, photo } : line;
+  return {
+    ...data,
+    receipts: data.receipts.map((receipt) =>
+      receipt.id === receiptId
+        ? { ...receipt, items: receipt.items.map(change), skipped: receipt.skipped.map(change) }
+        : receipt,
+    ),
+  };
+}
+
+/** The photo of the line `lineId` of a receipt, or `null`. */
+export function linePhoto(receipt: Receipt, lineId: string): string | null {
+  return [...receipt.items, ...receipt.skipped].find((line) => line.id === lineId)?.photo ?? null;
+}
