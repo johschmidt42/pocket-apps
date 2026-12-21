@@ -2009,7 +2009,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "swoop", motion: "sweep" },
           { entry: "loop", motion: "bounce" },
         ],
-        amount: 1,
+        amount: 1.4,
         onlyPrimary: false,
       },
       // The tomato house: the whiteflies in their clouds.
@@ -2032,7 +2032,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "fountain", motion: "dart" },
           null,
         ],
-        amount: 1,
+        amount: 1.7,
         onlyPrimary: false,
       },
       // The first hazard level: the gardener sprays poison against the pests.
@@ -2063,7 +2063,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "zigzag", motion: "march" },
           null,
         ],
-        amount: 1,
+        amount: 1.25,
         onlyPrimary: false,
       },
       // The first mini boss: the Walking Leaf hides among the leaves that fall.
@@ -2097,7 +2097,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "corners", motion: "figure8" },
           { entry: "rise", motion: "dive" },
         ],
-        amount: 1,
+        amount: 1.15,
         onlyPrimary: false,
       },
       // The second hazard level: the drops on the glass of the roof focus the sun.
@@ -2122,7 +2122,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { motion: "flyby" },
           null,
         ],
-        amount: 1,
+        amount: 0.75,
         onlyPrimary: false,
       },
       // The second mini boss: the Atlas Moth, with the heads of snakes on its wings.
@@ -2156,7 +2156,7 @@ export const CAMPAIGN: CampaignPart[] = [
           null,
           { motion: "lanes" },
         ],
-        amount: 1,
+        amount: 1.0,
         onlyPrimary: false,
       },
       // The third hazard level: Seven feeds the swarms to the large hungry flytraps.
@@ -2189,7 +2189,7 @@ export const CAMPAIGN: CampaignPart[] = [
           null,
           { entry: "snake", motion: "bounce" },
         ],
-        amount: 1,
+        amount: 0.7,
         onlyPrimary: false,
       },
       // The last workshop, under the glass dome, just before the mantis.

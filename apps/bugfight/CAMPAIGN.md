@@ -176,8 +176,9 @@ The parts that each kind of level needs. They hold for all parts.
   | 3       | fire power 4, refill drum 1                | 2.2        | fire power 5, piercing 3, double 2   | 1.5        |
   | 4       | fire power 5, chili 1                      | 2.5        | fire power 6, double 3, refill 2     | 2.0        |
   | 5       | fire power 6, fan 1                        | 3.1        | chili 3, fan 2                       | 2.5        |
+  | 6       | fire power 6, chili 3, fan 2               | 3.2        | fire power 7, refill 3, fan 3        | 2.2        |
 
-  Each gear has the gear of the row before it. Chapter 1 has 5 games of each level. Chapter 2 is hard for the bot (Mushroom Glade, the old oak), but the user found it "very doable" (2026-12-21). The values have a noise of about ±0.2 spots. Before 2026-12-21, chapters 3 and 4 lost only 1.8 and 1.9 spots with the start gear: their levels got 5 to 25 % more enemies (`amount`), and the water lilies a sixth wave. The upgrades make a wave 10 to 20 % faster and cost the bot fewer spots. Chapter 5 was measured again in 89.2, with the weaker fan and crank and 1.5 times as tough enemies (48 games of each level): 3.0 to 3.04 and 2.35 to 2.4 before.
+  Each gear has the gear of the row before it. Chapter 1 has 5 games of each level. Chapter 2 is hard for the bot (Mushroom Glade, the old oak), but the user found it "very doable" (2026-12-21). The values have a noise of about ±0.2 spots. Before 2026-12-21, chapters 3 and 4 lost only 1.8 and 1.9 spots with the start gear: their levels got 5 to 25 % more enemies (`amount`), and the water lilies a sixth wave. The upgrades make a wave 10 to 20 % faster and cost the bot fewer spots. Chapter 5 was measured again in 89.2, with the weaker fan and crank and 1.5 times as tough enemies (48 games of each level): 3.0 to 3.04 and 2.35 to 2.4 before. Chapter 6 was measured on 2026-12-22 with 24 games of each level (16 with the end gear): from 1.9 spots in the Tomato House to 4.0 in the Jungle. Its hazard levels and bosses cost the bot 0 to 3.1 spots, as in chapter 5 (0 to 1.75): the bot is better at them than a player.
 
 ## Add a chapter
 
