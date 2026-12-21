@@ -2,7 +2,7 @@ import { TRICK_SECONDS } from "../content/campaign.ts";
 import { SHELL_COLORS, type SevenColor, type ShellColors } from "../content/seven-colors.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
 import { barrelOf, DANDELION, SEED_SHOOTER, seedsOf, type WeaponName } from "../content/weapons.ts";
-import { SEVEN_CRANK_WHEEL, SEVEN_TOPS, TOP_PART_NAMES } from "./attachments.ts";
+import { SEVEN_CRANK_WHEEL, SEVEN_SIGHT, SEVEN_TOPS, TOP_PART_NAMES } from "./attachments.ts";
 import { acornCap } from "./talismans.ts";
 import {
   gainGrow,
@@ -753,6 +753,8 @@ function gear(input: FigureInput): Pose {
   for (const each of ["fan", "crank"] as const) {
     pose[TOP_PART_NAMES[each]] = top === each ? { move: along } : { grow: 0 };
   }
+  // PROTOTYPE: the sight on the barrel.
+  pose[SEVEN_SIGHT] = input.sight === true ? { move: along } : { grow: 0 };
   pose[SEVEN_CRANK_WHEEL] = { turn: [0, 0, input.crankTurn ?? 0] };
   for (let stone = 1; stone <= STONES; stone++) {
     // The stones with the low numbers are in the outer ring. They go first.

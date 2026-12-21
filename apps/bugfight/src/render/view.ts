@@ -28,6 +28,7 @@ import { createMealmothsView } from "./mealmoths-view.ts";
 import { createSilverfishView } from "./silverfish-view.ts";
 import { createPestsView } from "./pests-view.ts";
 import { createBurnsView } from "./burns-view.ts";
+import { createSightView } from "./sight-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
 import { createEffects } from "./effects.ts";
 import { createEnemiesView } from "./enemies-view.ts";
@@ -328,6 +329,7 @@ const SCENE_ORDER = [
   "lamps",
   "cocoons",
   "burns",
+  "sight",
   "showcase",
   "bough",
   "blasts",
@@ -467,6 +469,7 @@ const UPDATE_ORDER = allLayers([
   "showcase",
   "cocoons",
   "burns",
+  "sight",
   "blasts",
   "specialBursts",
   "specials",
@@ -628,6 +631,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const specialBursts = createSpecialBurstsView();
   const cocoons = createCocoonsView();
   const burns = createBurnsView();
+  const sight = createSightView();
   const pods = createPodsView();
   const doll = createDollView();
   const airVortex = createVortexView();
@@ -958,6 +962,14 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: null,
       dispose: burns.dispose,
+    },
+    sight: {
+      object: sight.object,
+      update: (state, moment) => {
+        sight.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: sight.dispose,
     },
     blasts: {
       object: blasts.object,

@@ -246,6 +246,13 @@ export const SEED_SHOOTER = {
     more: [1.3, 1.9, 2.8],
   },
   /**
+   * PROTOTYPE (`?sight`, branch proto/bugfight-sight): the sight ("Kimme"), a candidate for the second attachment of
+   * chapter 5 in the place of the crank (the user, 2026-12-21). Each stone that hits the same enemy gives the next stones
+   * `more` damage on it (2 %), up to `most` hits. After `seconds` with no hit on it, the marks are gone. Not on a boss.
+   * Some kinds slip out of the sight (`UNSIGHTED` in `sim/sight.ts`).
+   */
+  sight: { more: 0.02, most: 10, seconds: 1.2 },
+  /**
    * The attachments on the barrel (`SeedTop`, the fork of chapter 5). They go on top of the barrel, the stones, the coating
    * and the drum, and replace none of them.
    *

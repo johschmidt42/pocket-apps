@@ -203,6 +203,8 @@ export const CRANK_ITEM: Part = {
 export const TOP_PART_NAMES = { fan: "top-fan", crank: "top-crank" } as const;
 /** The part of the crank on Seven that turns with each shot. */
 export const SEVEN_CRANK_WHEEL = "top-wheel";
+/** PROTOTYPE (`?sight`): the sight ("Kimme") on Seven, on top of the other attachments. */
+export const SEVEN_SIGHT = "top-sight";
 
 /**
  * The attachments on the barrel of Seven, as children of his barrels: the fan is a collar with two small nozzles that lean out,
@@ -239,6 +241,42 @@ export const SEVEN_TOPS: Part[] = [
         shine: 0.6,
       },
       wheel(SEVEN_CRANK_WHEEL, [0, 0, 1], 5.6, 8.6),
+    ],
+  },
+  {
+    // PROTOTYPE: the sight, seen from above. A bar of brass across the barrel with two posts (the notch, "Kimme"), and
+    // a red bead at the front (the front sight, "Korn"). The eye looks from the notch over the bead.
+    name: SEVEN_SIGHT,
+    at: [0, 3, 6],
+    parts: [
+      {
+        name: "sight-bar",
+        turn: [0, 0, Math.PI / 2],
+        shape: { kind: "capsule", radius: 1.7, length: 12 },
+        color: "#f0c050",
+        shine: 0.9,
+      },
+      {
+        name: "sight-post-left",
+        at: [-2.4, 0.8, 0.6],
+        shape: { kind: "sphere", size: [1.6, 2.2, 1.6] },
+        color: DARK_BRASS,
+        shine: 0.7,
+      },
+      {
+        name: "sight-post-right",
+        at: [2.4, 0.8, 0.6],
+        shape: { kind: "sphere", size: [1.6, 2.2, 1.6] },
+        color: DARK_BRASS,
+        shine: 0.7,
+      },
+      {
+        name: "sight-bead",
+        at: [0, 9, 0.4],
+        shape: { kind: "sphere", size: [2.2, 2.2, 2.2] },
+        color: KNOB,
+        shine: 1,
+      },
     ],
   },
 ];

@@ -1733,6 +1733,10 @@ export function createEffects(seed: number): Effects {
           case "seed-stick":
             particles.burst(event.x, event.y, RESIN_SPLASH);
             break;
+          // PROTOTYPE: the sight view shows them (`sight-view.ts`).
+          case "sight-full":
+          case "sight-slip":
+            break;
           // The ticks of the finale drum: the glow at the muzzle shows them (`finale-view.ts`).
           case "finale-tick":
             break;

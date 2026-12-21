@@ -178,6 +178,7 @@ export function createPlayerView(): PlayerView {
         top: player.top,
         crankTurn,
         swivel: player.swivel,
+        sight: player.sight,
         level: player.level,
         cap: player.acorn,
         // The gas in the tank on his back shows the pressure, and a red light blinks while the tank is locked.

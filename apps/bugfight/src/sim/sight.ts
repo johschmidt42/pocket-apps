@@ -1,0 +1,59 @@
+import { SEED_SHOOTER } from "../content/weapons.ts";
+import { isCoatProof } from "./boss.ts";
+import type { SimEvent } from "./events.ts";
+import { TICKS_PER_SECOND } from "./field.ts";
+import type { Enemy, GameState } from "./state.ts";
+
+// PROTOTYPE (`?sight`, branch proto/bugfight-sight): the sight ("Kimme") on the barrel of the "Kernspucker". Each
+// stone that hits the same enemy makes the next stones a little stronger on it. A boss and its parts get no marks.
+
+/**
+ * The kinds that slip out of the sight: the silverfish (quick, with slippery scales), the meal moth (its dust of scales
+ * blurs it) and the firefly (its light blinds the sight).
+ */
+const UNSIGHTED: readonly Enemy["kind"][] = ["silverfish", "mealmoth", "firefly"];
+
+/** A kind that slips out of the sight shows the slip again after this time. */
+export const SLIP_SECONDS = 0.6;
+
+/** The damage of a stone on an enemy, as a factor: more with each mark of the sight on it. */
+export function sightFactor(state: GameState, enemy: Enemy): number {
+  const sighted = state.sighted.find((one) => one.id === enemy.id);
+  return sighted === undefined ? 1 : 1 + sighted.hits * SEED_SHOOTER.sight.more;
+}
+
+/** A stone hit an enemy: the sight puts one more mark on it, up to the most. */
+export function markSight(state: GameState, enemy: Enemy, events: SimEvent[]): void {
+  if (!state.player.sight || isCoatProof(enemy.kind)) return;
+  const sighted = state.sighted.find((one) => one.id === enemy.id);
+  if (UNSIGHTED.includes(enemy.kind)) {
+    if (sighted !== undefined) return;
+    state.sighted.push({ id: enemy.id, hits: 0, ticks: SLIP_SECONDS * TICKS_PER_SECOND, slips: true });
+    events.push({ type: "sight-slip", x: enemy.x, y: enemy.y });
+    return;
+  }
+  const ticks = SEED_SHOOTER.sight.seconds * TICKS_PER_SECOND;
+  if (sighted === undefined) {
+    state.sighted.push({ id: enemy.id, hits: 1, ticks, slips: false });
+    return;
+  }
+  sighted.ticks = ticks;
+  if (sighted.hits >= SEED_SHOOTER.sight.most) return;
+  sighted.hits += 1;
+  if (sighted.hits === SEED_SHOOTER.sight.most) {
+    events.push({ type: "sight-full", x: enemy.x, y: enemy.y });
+  }
+}
+
+/** The marks fade for one tick. The marks of a dead enemy are gone. */
+export function fadeSights(state: GameState): void {
+  let kept = 0;
+  for (const sighted of state.sighted) {
+    sighted.ticks -= 1;
+    if (sighted.ticks <= 0) continue;
+    if (!state.enemies.some((enemy) => enemy.id === sighted.id)) continue;
+    state.sighted[kept] = sighted;
+    kept += 1;
+  }
+  state.sighted.length = kept;
+}

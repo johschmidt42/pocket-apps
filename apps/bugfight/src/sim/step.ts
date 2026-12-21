@@ -32,6 +32,7 @@ import { cuckooBalls } from "./cuckoo-balls.ts";
 import { moveCocoons } from "./cocoons.ts";
 import { clamp } from "./curves.ts";
 import { burnEnemies, drySticky } from "./core-effects.ts";
+import { fadeSights } from "./sight.ts";
 import { fireSpecial, moveSpecials, specialHits, switchSpecial } from "./specials.ts";
 import { PLAYER_MARGIN, type GameState } from "./state.ts";
 import { moveStink } from "./stink.ts";
@@ -82,6 +83,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   fireSpecial(state, alive && input.special && !player.onlyPrimary, events);
   moveCocoons(state, events);
   drySticky(state);
+  fadeSights(state);
   moveEnemies(state, events);
   cuckooBalls(state, events);
   woodlouseClashes(state, events);

@@ -1,3 +1,4 @@
+import { markSight, sightFactor } from "./sight.ts";
 import { fallHurts } from "./cavein.ts";
 import { floodHurts } from "./flood.ts";
 import { hazardOf } from "./hazards.ts";
@@ -231,7 +232,13 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         }
         countStone(state, seed, enemy, events);
         simOf(enemy.kind).push?.(enemy, seed, seed.damage, events);
-        return damageOf(enemy, "stone", seed.damage * stickyFactor(state, enemy));
+        const damage = damageOf(
+          enemy,
+          "stone",
+          seed.damage * stickyFactor(state, enemy) * sightFactor(state, enemy),
+        );
+        markSight(state, enemy, events);
+        return damage;
       },
       caught: (seed) =>
         catchSeed(state, seed, events) ||

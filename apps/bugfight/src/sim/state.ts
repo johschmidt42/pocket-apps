@@ -105,6 +105,7 @@ import type {
   Pod,
   Puff,
   Seed,
+  Sighted,
   SpecialBurst,
   SpecialShot,
   Sticky,
@@ -827,6 +828,8 @@ export type GameState = {
   burns: Burn[];
   /** The sticky enemies (resin stones). */
   sticky: Sticky[];
+  /** PROTOTYPE: the enemies with the marks of the sight. */
+  sighted: Sighted[];
   /** The stones in each enemy, only with the refill drum. */
   stoneHits: StoneHits[];
   /** `null` while the game runs. */
@@ -941,6 +944,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       drumStep: 1,
       top: "none",
       topStep: 1,
+      sight: false,
       swivelLimit: 0,
       swivel: 0,
       crank: 0,
@@ -998,6 +1002,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     cocoons: [],
     burns: [],
     sticky: [],
+    sighted: [],
     stoneHits: [],
     round: {
       next,

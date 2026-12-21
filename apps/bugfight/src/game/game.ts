@@ -529,6 +529,8 @@ export type GameOptions = {
   debug?: boolean;
   /** Show the hit areas at the start. */
   hitAreas?: boolean;
+  /** PROTOTYPE (`?sight`): Seven has the sight ("Kimme") on his barrel. */
+  sight?: boolean;
   /** Write a log of the play to the console (`play-log.ts`). The menus have a button that copies it. */
   log?: boolean;
   /** Show the pictures per second at the top right of the field. */
@@ -753,6 +755,7 @@ export function readOptions(search: string): GameOptions {
     bot: query.has("bot"),
   };
   if (query.has("log")) options.log = true;
+  if (query.has("sight")) options.sight = true;
   if (query.has("selftest")) options.selfTest = true;
   if (query.has("fps") && query.get("fps") !== "false") options.fps = true;
   const pixels = numberOf(query, "pixels");
@@ -1081,6 +1084,9 @@ export function createGame(
     created.player.drumStep = options.steps ?? steps.drum;
     created.player.topStep = options.steps ?? steps.top;
     created.player.swivelLimit = swivelLimitOf(barrelAim);
+    // PROTOTYPE: the sight takes the place of the attachment (the crank).
+    created.player.sight = options.sight === true;
+    if (created.player.sight) created.player.top = "none";
     created.player.gauges.seeds = fullMagazine(magazineOfPlayer("seeds", created.player));
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
     created.player.hasGas = weapons.gas && !created.player.onlyPrimary;

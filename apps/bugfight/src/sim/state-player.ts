@@ -115,6 +115,8 @@ export type Player = {
    * in radians (0: straight barrels), `swivel` their angle now (more: to the right). They turn with the flight of Seven
    * to the side (`sim/swivel.ts`).
    */
+  /** PROTOTYPE (`?sight`): Seven has the sight ("Kimme") on his barrel. */
+  sight: boolean;
   swivelLimit: number;
   swivel: number;
   crank: number;
@@ -290,6 +292,18 @@ export type StoneHits = {
   /** The id of the enemy. */
   id: number;
   hits: number;
+};
+
+/**
+ * PROTOTYPE: the marks of the sight on an enemy (`sim/sight.ts`). `hits`: the stones that hit it, up to the most. A
+ * kind that slips out of the sight has an entry with `slips` (0 hits): it shows the slip only once in a while.
+ */
+export type Sighted = {
+  id: number;
+  hits: number;
+  /** The ticks until the marks are gone. */
+  ticks: number;
+  slips: boolean;
 };
 
 /** The resin of a resin stone on an enemy (`sim/core-effects.ts`). */
