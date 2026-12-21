@@ -119,27 +119,41 @@ export function PickBoard<Item extends string>({
           {texts[item]}
         </span>
       ))}
-      {/* Only for the eyes: a screen reader reads the description of each item. */}
+      {/* Only for the eyes: a screen reader reads the description of each item. All texts lie in the same cell, and
+          only the shown one is visible: thus the board is as tall as its longest text, and the screen does not move
+          when the mouse goes from item to item (the user, 2026-12-21). */}
       <div
         aria-hidden="true"
         className={cn(
           DARK_WOOD,
-          "flex min-h-[6cqw] items-center gap-[1cqw] rounded-[0.8cqw] border-[0.12cqw] border-[#ffb02e]/60 px-[1cqw] py-[0.6cqw]",
+          "grid min-h-[6cqw] rounded-[0.8cqw] border-[0.12cqw] border-[#ffb02e]/60 px-[1cqw] py-[0.6cqw]",
         )}
       >
-        {shown === null ? (
-          <p className="text-[1.15cqw] text-[#e6d2ad]">{hint}</p>
-        ) : (
-          <>
+        <p
+          className={cn(
+            "col-start-1 row-start-1 self-center text-[1.15cqw] text-[#e6d2ad]",
+            shown !== null && "invisible",
+          )}
+        >
+          {hint}
+        </p>
+        {items.map((item) => (
+          <div
+            key={item}
+            className={cn(
+              "col-start-1 row-start-1 flex items-center gap-[1cqw]",
+              shown !== item && "invisible",
+            )}
+          >
             <svg viewBox="0 0 40 40" role="presentation" className="size-[4cqw] shrink-0">
-              {icons[shown]}
+              {icons[item]}
             </svg>
             <div className="flex flex-col gap-[0.2cqw]">
-              <p className="text-[1.35cqw] font-bold text-[#ffd83a] italic">{names[shown]}</p>
-              <p className="text-[1.1cqw] leading-snug text-[#f4f7ee]">{texts[shown]}</p>
+              <p className="text-[1.35cqw] font-bold text-[#ffd83a] italic">{names[item]}</p>
+              <p className="text-[1.1cqw] leading-snug text-[#f4f7ee]">{texts[item]}</p>
             </div>
-          </>
-        )}
+          </div>
+        ))}
       </div>
     </div>
   );

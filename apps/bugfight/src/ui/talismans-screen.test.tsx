@@ -28,8 +28,9 @@ function renderTalismans() {
   return { onBack, user: userEvent.setup() };
 }
 
-/** The board under the grid, not the hidden description of an item. */
-const board = (text: string) => screen.queryByText(text, { ignore: "[hidden], script, style" });
+/** The visible text of the board under the grid: not the hidden description of an item, not an invisible text. */
+const board = (text: string) =>
+  screen.queryByText(text, { ignore: "[hidden], script, style, .invisible *" });
 
 it("puts up to three talismans on Seven: a fourth one takes the place of the oldest one", async () => {
   const { user, onBack } = renderTalismans();
