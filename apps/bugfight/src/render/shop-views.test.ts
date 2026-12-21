@@ -42,10 +42,9 @@ describe("the pods of the touch-me-not in the picture", () => {
     const groups = view.object.children.filter((child) => child instanceof Group);
     expect(groups.filter(({ visible }) => visible)).toHaveLength(TOUCH_ME_NOT.places.length);
     expect(tensionOf(state.pods[0]!)).toBe(0);
-    expect(tensionOf({ age: OPEN_TICKS + STAY_TICKS, fuseTicks: null })).toBe(1);
-    expect(tensionOf({ age: OPEN_TICKS, fuseTicks: 4 })).toBe(1);
+    expect(tensionOf({ age: OPEN_TICKS + STAY_TICKS })).toBe(1);
     state.pods = [];
-    view.update(state, [{ type: "pod-burst", x: 0, y: 0, size: 1, chain: 1 }], 0, 0.05);
+    view.update(state, [{ type: "pod-burst", x: 0, y: 0, size: 1 }], 0, 0.05);
     expect(groups.some(({ visible }) => visible)).toBe(false);
     const seeds = named(view.object, "pod-seeds") as InstancedMesh;
     expect(seeds.count).toBeGreaterThan(10);
@@ -54,7 +53,7 @@ describe("the pods of the touch-me-not in the picture", () => {
     expect(seeds.count).toBe(0);
     // More bursts than the picture has room for: the rest of them shows nothing.
     const many = Array.from({ length: 30 }, () => ({
-      ...({ type: "pod-burst", x: 0, y: 0, size: 1, chain: 1 } as const),
+      ...({ type: "pod-burst", x: 0, y: 0, size: 1 } as const),
     }));
     view.update(state, many, 0, 0.05);
     expect(seeds.count).toBe(seeds.instanceMatrix.count);
@@ -218,7 +217,7 @@ describe("the effects of the things of the chapters 4 and 5", () => {
     const events: ShopEvent[] = [
       { type: "fire-jump", fromX: 0, fromY: 0, x: 90, y: 0 },
       { type: "airbell-burst", x: 1, y: 2 },
-      { type: "pod-burst", x: 1, y: 2, size: 1, chain: 1 },
+      { type: "pod-burst", x: 1, y: 2, size: 1 },
       { type: "cork-bounce", x: 1, y: 2, hit: true },
       { type: "cork-bounce", x: 1, y: 2, hit: false },
       { type: "rubber-bounce", x: 1, y: 2 },

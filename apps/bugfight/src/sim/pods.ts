@@ -5,19 +5,18 @@ import { ticksOf } from "./enemy-helpers.ts";
 import { isReachable } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
-import { touch, touchesTarget } from "./hits.ts";
+import { touchesTarget } from "./hits.ts";
 import type { GameState, Pod, SpecialBurst } from "./state.ts";
 
 /**
  * The ripe pods of the touch-me-not (`TOUCH_ME_NOT`): the big pod that Seven throws opens into them. They spread out, hang in
  * the field, and wait. A pod bursts at the touch of an enemy or at the end of its time. Its seeds hurt the enemies in a
- * circle, and touch the pods in it: they burst a moment later, one after the other.
+ * circle. Each pod is a mine of its own: it does not set off the others (since 90.0).
  */
 
 export const OPEN_TICKS = ticksOf(TOUCH_ME_NOT.openSeconds);
 export const STAY_TICKS = ticksOf(TOUCH_ME_NOT.staySeconds);
 export const WARN_TICKS = ticksOf(TOUCH_ME_NOT.warnSeconds);
-const CHAIN_TICKS = ticksOf(TOUCH_ME_NOT.chainSeconds);
 
 /** A pod keeps this far from the edges of the field: all pods of a throw move to the middle together. */
 const EDGE = 40;
@@ -37,8 +36,6 @@ export function openPods(state: GameState, { x, y, size, power }: SpecialBurst):
       toX: middleX + place.x,
       toY: middleY + place.y,
       age: 0,
-      fuseTicks: null,
-      chain: 1,
       size,
       power,
     });
@@ -54,7 +51,6 @@ export function isRipe(pod: Pod): boolean {
 export function movePods({ pods }: GameState): void {
   for (const pod of pods) {
     pod.age += 1;
-    if (pod.fuseTicks !== null) pod.fuseTicks -= 1;
     const part = Math.min(pod.age / OPEN_TICKS, 1);
     const ease = 1 - (1 - part) ** 2;
     pod.x = pod.fromX + (pod.toX - pod.fromX) * ease;
@@ -64,7 +60,6 @@ export function movePods({ pods }: GameState): void {
 
 /** True if the pod bursts in this tick. */
 function bursts(state: GameState, pod: Pod): boolean {
-  if (pod.fuseTicks !== null) return pod.fuseTicks <= 0;
   if (!isRipe(pod)) return false;
   return (
     pod.age >= OPEN_TICKS + STAY_TICKS ||
@@ -74,22 +69,16 @@ function bursts(state: GameState, pod: Pod): boolean {
   );
 }
 
-/** The pods burst, and their seeds set off the next ones. Call it with the bursts of the special shots. */
+/** The pods that an enemy touches, or whose time is over, burst. Call it with the bursts of the special shots. */
 export function podHits(state: GameState, events: SimEvent[]): void {
   if (state.pods.length === 0) return;
   const ready = state.pods.filter((pod) => bursts(state, pod));
   if (ready.length === 0) return;
   state.pods = state.pods.filter((pod) => !ready.includes(pod));
-  for (const { x, y, size, power, chain } of ready) {
+  for (const { x, y, size, power } of ready) {
     const circle = { x, y, radius: TOUCH_ME_NOT.blastRadius * size };
-    events.push({ type: "pod-burst", x, y, size, chain });
+    events.push({ type: "pod-burst", x, y, size });
     blastEnemies(state, circle, () => TOUCH_ME_NOT.damage * power, events);
     blastThings(state, circle, events);
-    for (const pod of state.pods) {
-      const reached = touch(x, y, pod.x, pod.y, circle.radius + TOUCH_ME_NOT.touchRadius);
-      if (!reached || pod.fuseTicks !== null || !isRipe(pod)) continue;
-      pod.fuseTicks = CHAIN_TICKS;
-      pod.chain = chain + 1;
-    }
   }
 }

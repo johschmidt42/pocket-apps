@@ -115,7 +115,7 @@ export function shopEffects(event: ShopEvent, particles: Particles): number {
       return 0.15;
     case "pod-burst":
       particles.burst(event.x, event.y, POD_BITS);
-      return Math.min(0.06 + 0.03 * event.chain, 0.2);
+      return 0.09;
     case "cork-bounce":
       particles.burst(event.x, event.y, CORK_DROPS);
       if (!event.hit) return 0.03;

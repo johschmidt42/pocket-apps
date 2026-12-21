@@ -1278,8 +1278,9 @@ The splitting stones were already 11 % to 14 % faster than the piercing stones b
 
 **The touch-me-not** ("Springkraut", 120 pollen). The ripe pods of this plant burst at the lightest touch and fling their seeds several meters.
 
-- One charge throws a big pod 330 units forward. It opens into 5 ripe pods that hang in the field in a bow, 380 units wide. They stay for 7 seconds. In the last 0.9 second, they tremble.
-- A pod bursts when an enemy touches it. Its seeds do 40 damage in a circle of 112 units, destroy the enemy shots there, and set off the next pods after 0.11 second. Thus a chain runs through the row.
+- One charge throws a big pod 330 units forward. It opens into 5 ripe pods that hang in the field in a bow, 660 units wide (since 90.0; before 380). They stay for 7 seconds. In the last 0.9 second, they tremble.
+- A pod bursts when an enemy touches it. Its seeds do 40 damage in a circle of 95 units (since 90.0; before 112) and destroy the enemy shots there.
+- **No chain since 90.0** (the user, 2026-12-21: the touch-me-not and the snowberries were too similar). Until then, the seeds of a pod set off the next pods after 0.11 second. The pods hung so near that one touch burst all five in less than half a second: one wide burst, as the snowberries. Now each pod is a mine of its own, and the five mines close a zone for 7 seconds. The snowberries hit a swarm that is there at once; the touch-me-not catches the enemies that come.
 - Its own use: the player throws it before the enemies come, into the way of a dive or a flyby. The other special weapons work at once.
 - **The balance.** The average kills of one charge with no shot of Seven (30 throws, toughness 1.4):
 

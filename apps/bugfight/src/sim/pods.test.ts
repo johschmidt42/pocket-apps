@@ -48,7 +48,7 @@ describe("the ripe pods of the touch-me-not", () => {
     expect(middle).toBeCloseTo(state.player.x, 0);
   });
 
-  it("burst at the touch of an enemy, one after the other: the seeds open the next pods", () => {
+  it("burst one by one at the touch of an enemy: each pod is a mine of its own, and the others wait", () => {
     const state = quiet();
     openPods(state, { kind: "balsam", x: 0, y: 0, size: 1, power: 1 });
     run(state, OPEN_TICKS + 2);
@@ -56,14 +56,16 @@ describe("the ripe pods of the touch-me-not", () => {
     const ant = state.enemies[0]!;
     Object.assign(ant, { x: left.x, y: left.y });
     const first = run(state, 1);
-    expect(burstsIn(first)).toEqual([expect.objectContaining({ chain: 1 })]);
+    expect(burstsIn(first)).toEqual([expect.objectContaining({ x: left.x, y: left.y })]);
     expect(ant.hitPoints).toBeLessThanOrEqual(1000 - TOUCH_ME_NOT.damage);
-    const next = run(state, 90);
-    const chain = burstsIn(next).map((event) => event.chain);
-    expect(chain).toHaveLength(TOUCH_ME_NOT.places.length - 1);
-    expect(chain).toEqual([...chain].sort((a, b) => a - b));
-    expect(chain.at(-1)).toBeGreaterThan(2);
-    expect(state.pods).toHaveLength(0);
+    // The ant goes away: the other pods stay until their time is over.
+    Object.assign(ant, { x: 700, y: 400 });
+    expect(burstsIn(run(state, 90))).toHaveLength(0);
+    expect(state.pods).toHaveLength(TOUCH_ME_NOT.places.length - 1);
+    // No circle of a pod reaches the next pod: the zone is wide.
+    const xs = TOUCH_ME_NOT.places.map(({ x }) => x).sort((a, b) => a - b);
+    const gaps = xs.slice(1).map((x, index) => x - xs[index]!);
+    expect(Math.min(...gaps)).toBeGreaterThan(TOUCH_ME_NOT.blastRadius);
   });
 
   it("do not burst before they are ripe, and burst by themselves at the end of their time", () => {
@@ -81,7 +83,8 @@ describe("the ripe pods of the touch-me-not", () => {
       const state = quiet();
       openPods(state, { kind: "balsam", x: 0, y: 0, size, power });
       run(state, OPEN_TICKS + 2);
-      state.pods = [{ ...state.pods[0]!, fuseTicks: 1 }];
+      // Its time is over: it bursts in the next tick.
+      state.pods = [{ ...state.pods[0]!, age: OPEN_TICKS + STAY_TICKS }];
       const [pod] = state.pods;
       Object.assign(state.enemies[0]!, { x: pod!.x + away, y: pod!.y });
       state.drops = [

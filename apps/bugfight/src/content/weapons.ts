@@ -524,8 +524,11 @@ export const SNOWBERRIES = {
  * The touch-me-not ("Springkraut", from chapter 4 on). Its ripe pods burst at the lightest touch and fling their seeds
  * several meters. Seven throws one big pod. At the end of its way (or at an enemy), it opens into ripe pods (`places`), which
  * stay in the field as mines. A pod bursts when an enemy touches it, or at the end of its time. Its seeds hurt all enemies
- * in a circle, destroy the enemy shots there, and touch the other pods: a chain. Its own use: Seven puts it in the way
- * before the enemies come.
+ * in a circle and destroy the enemy shots there. Its own use: Seven puts it in the way before the enemies come.
+ *
+ * Until 90.0, the seeds of a pod set off the other pods: a chain. The pods hung so near that one touch burst all five in
+ * less than half a second, and the touch-me-not was one wide burst, as the snowberries (the user, 2026-12-21). Now each
+ * pod is a mine of its own: the five pods hang farther apart and close a zone for 7 seconds.
  */
 export const TOUCH_ME_NOT = {
   /** The way forward of the big pod, and the time of its flight. */
@@ -535,11 +538,11 @@ export const TOUCH_ME_NOT = {
   radius: 13,
   /** The ripe pods: their places around the place where the big pod opened, and the time until they hang there. */
   places: [
-    { x: 0, y: 48 },
-    { x: -104, y: 10 },
-    { x: 104, y: 10 },
-    { x: -190, y: -42 },
-    { x: 190, y: -42 },
+    { x: 0, y: 60 },
+    { x: -170, y: 15 },
+    { x: 170, y: 15 },
+    { x: -330, y: -35 },
+    { x: 330, y: -35 },
   ],
   openSeconds: 0.35,
   /** A pod that nothing touches bursts after this time. In the last `warnSeconds`, it trembles. */
@@ -548,14 +551,13 @@ export const TOUCH_ME_NOT = {
   /** A pod bursts when the body of an enemy comes this near to its middle. */
   touchRadius: 20,
   /**
-   * The circle that the seeds of one pod reach, and their damage (the same in the whole circle). Measured with one charge
-   * into a wave with toughness 1.4 (2026-12-14, the average kills of 30 throws; rocket, berries, pods): ants 2.7, 6.4,
-   * 6.1; army ants 1.6, 0, 5.1; wood ants 3.0, 0, 5.0; mosquitoes 2.9, 1.0, 1.8; beetles and guards 0 for all.
+   * The circle that the seeds of one pod reach, and their damage (the same in the whole circle). Measured with the chain
+   * and a circle of 112, with one charge into a wave with toughness 1.4 (2026-12-14, the average kills of 30 throws;
+   * rocket, berries, pods): ants 2.7, 6.4, 6.1; army ants 1.6, 0, 5.1; wood ants 3.0, 0, 5.0; mosquitoes 2.9, 1.0, 1.8;
+   * beetles and guards 0 for all. Without the chain (90.0), the circle is smaller: a mine catches the enemies near it.
    */
-  blastRadius: 112,
+  blastRadius: 95,
   damage: 40,
-  /** The seeds need this time to the next pod: the chain runs from pod to pod, and the player sees it. */
-  chainSeconds: 0.11,
 };
 
 /**

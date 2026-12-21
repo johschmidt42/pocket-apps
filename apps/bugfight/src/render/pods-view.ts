@@ -51,9 +51,8 @@ const MOST_BURSTS = 15;
 type Picture = { group: Group; pod: Mesh; halo: Mesh; shadow: Mesh };
 type Burst = { x: number; y: number; radius: number; seconds: number; turn: number };
 
-/** How much a pod swells, from 0 to 1: at the end of its time, or while the seeds of another pod open it. */
-export function tensionOf({ age, fuseTicks }: Pick<Pod, "age" | "fuseTicks">): number {
-  if (fuseTicks !== null) return 1;
+/** How much a pod swells, from 0 to 1: at the end of its time. */
+export function tensionOf({ age }: Pick<Pod, "age">): number {
   const left = OPEN_TICKS + STAY_TICKS - age;
   return Math.min(Math.max(1 - left / WARN_TICKS, 0), 1);
 }

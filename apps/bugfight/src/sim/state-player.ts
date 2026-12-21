@@ -219,10 +219,6 @@ export type Pod = {
   toY: number;
   /** The ticks since the big pod opened. */
   age: number;
-  /** The ticks until the seeds of another pod set it off, or null. */
-  fuseTicks: number | null;
-  /** Its number in the chain, from 1. */
-  chain: number;
   /** The size of its circle and the strength of its seeds: 1 without a step of its power. */
   size: number;
   power: number;
