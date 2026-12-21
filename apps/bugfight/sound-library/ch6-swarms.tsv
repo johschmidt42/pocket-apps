@@ -1,6 +1,5 @@
 # The swarms of the greenhouse (chapter 6): the mealybug with its ant, and the owl butterfly. One take each.
-# The game plays takes of other sounds for these names now (content/sounds.ts). With the new takes, use takes("<name>", ...).
-mealyWax	1	0.4	play	0	Soft muffled puff of cotton wool torn off a tiny bug, a dry fluffy pluck, playful hand-drawn cartoon foley, mouth-made, short
+mealyWax	1	0.5	play	0	Soft muffled puff of cotton wool torn off a tiny bug, a dry fluffy pluck, playful hand-drawn cartoon foley, mouth-made, short
 waxBurn	1	0.8	play	0	Quick soft sizzle as a little coat of wax melts off, a gentle hiss with a tiny pop and a crackle, playful organic cartoon foley
 mealyFlick	1	0.5	play	0	A tiny sticky drop flicked away, a wet little thwip with a sticky smack, playful mouth-made cartoon sound, short
 mealyFall	1	1.2	play	0	A soft woolly bug tumbles down slowly, a gentle descending whistle with a fluffy rustle, playful hand-drawn cartoon foley

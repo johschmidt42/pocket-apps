@@ -486,8 +486,7 @@ export const SOUND_NAMES = [
   "silverGlint",
   "silverRush",
   "silverFlee",
-  // The swarms of the greenhouse (chapter 6). They use takes of other sounds for now: the wished takes are in
-  // `sound-library/ch6-swarms.tsv`.
+  // The swarms of the greenhouse (chapter 6), from `sound-library/ch6-swarms.tsv`.
   "mealyWax",
   "waxBurn",
   "mealyWarn",
@@ -1790,17 +1789,17 @@ const CATALOG = {
   deathwatchDeath: takes("deathwatchDeath", [0.5, 0.51], 0.5), // -29
   // The sounds of the Walking Leaf, the first mini boss of chapter 6: one own take each (`sound-library/ch6-leaf.tsv`).
   leafGust: takes("leafGust", [0.29], 0.2), // -34
-  leafFound: takes("leafFound", [0.48], 0.15), // -34
+  leafFound: takes("leafFound", [0.32], 0.15), // -34
   leafRustle: takes("cutterFan", [0.43], 0.4), // -32
-  leafThrow: takes("leafThrow", [0.43], 0.3), // -31
-  leafEgg: takes("leafEgg", [0.35], 0.1), // -33
+  leafThrow: takes("leafThrow", [0.7], 0.3), // -31
+  leafEgg: takes("leafEgg", [1.39], 0.1), // -33
   leafEggLand: takes("seedBounce", [0.44], 0.1), // -37
-  leafHatch: takes("leafHatch", [0.43], 0.08), // -33
+  leafHatch: takes("leafHatch", [0.58], 0.08), // -33
   leafLift: takes("leafLift", [0.46], 1), // -30
-  leafLand: takes("leafLand", [0.9], 0.4), // -27
-  leafRoar: takes("leafRoar", [0.54], 2.1), // -24
-  leafRage: takes("leafRage", [0.54], 1.6), // -24
-  leafDeath: takes("leafDeath", [0.79], 2.2), // -26
+  leafLand: takes("leafLand", [0.67], 0.4), // -27
+  leafRoar: takes("leafRoar", [0.95], 2.1), // -24
+  leafRage: takes("leafRage", [0.94], 1.6), // -24
+  leafDeath: takes("leafDeath", [0.72], 2.2), // -26
   fallenLeafTorn: oneTake("leafTorn-3", 0.22, 0.2), // -37
   leafNymphDeath: takes("deathWoodant", [0.34], 0.1), // -34
   trapLands: takes("trapLands", [0.24, 0.79], 0.05), // -38
@@ -1831,12 +1830,12 @@ const CATALOG = {
   darkComes: takes("darkComes", [0.46, 0.45], 0.5), // -30
   darkBites: takes("darkBites", [0.69, 0.79], 0.4), // -29
   // The Venus flytraps (chapter 6), and "Feeding Time": one take each (prompts in `sound-library/ch6-flytraps.tsv`).
-  flytrapSnap: oneTake("flytrapSnap-1", 0.83, 0.12), // -27
-  flytrapReady: oneTake("flytrapReady-1", 0.48, 0.3), // -35
-  flytrapBounce: oneTake("flytrapBounce-1", 0.52, 0.06), // -38
-  flytrapWarn: oneTake("flytrapWarn-1", 0.47, 0.25), // -32
-  feedingSwarm: oneTake("feedingSwarm-1", 0.24, 0.5), // -36
-  feedingGoal: oneTake("feedingGoal-1", 0.64, 0.5), // -28
+  flytrapSnap: oneTake("flytrapSnap-1", 3.16, 0.12), // -27
+  flytrapReady: oneTake("flytrapReady-1", 0.25, 0.3), // -35
+  flytrapBounce: oneTake("flytrapBounce-1", 0.32, 0.06), // -38
+  flytrapWarn: oneTake("flytrapWarn-1", 0.4, 0.25), // -32
+  feedingSwarm: oneTake("feedingSwarm-1", 0.23, 0.5), // -36
+  feedingGoal: oneTake("feedingGoal-1", 0.63, 0.5), // -28
   coalChute: takes("coalChute", [0.38, 0.38], 0.4), // -32
   coalTip: takes("coalTip", [0.28, 0.24, 0.25], 0.12), // -36
   coalTipBlock: takes("coalTipBlock", [0.58, 0.59], 0.5), // -28
@@ -1850,18 +1849,17 @@ const CATALOG = {
   fossilFree: takes("fossilFree", [0.85, 0.72], 0.3), // -32
   fossilWake: takes("fossilWake", [0.6, 0.58], 0.5), // -28
   cleanFloor: takes("cleanFloor", [0.38, 0.39], 0.5), // -32
-  // The two hazards of the greenhouse (2026-12-21). For now, each one plays a take of another sound that fits: the new
-  // takes are wishes in `sound-library/ch6-hazards.tsv`.
-  sprayerWarn: oneTake("draftWarn-1", 0.3, 0.4), // -35
-  sprayerPuff: oneTake("stinkCloud-2", 0.37, 0.3), // -33
-  pestPoisoned: oneTake("deathMidge-1", 0.3, 0.06), // -36
-  pestsGone: oneTake("cleanFloor-1", 0.38, 0.5), // -32
-  roofDropForm: oneTake("vaultDrip-1", 0.25, 0.2), // -38
-  roofDropBurst: oneTake("vaultSpray-1", 0.3, 0.08), // -37
-  spotHot: oneTake("ironHeat-1", 0.22, 0.4), // -37
-  spotBurn: oneTake("lensHotStone-1", 0.3, 0.3), // -35
-  sevenScorch: oneTake("roachSteam-1", 0.3, 0.5), // -34
-  sunCovered: oneTake("ironCool-1", 0.4, 1), // -32
+  // The two hazards of the greenhouse (2026-12-21), from `sound-library/ch6-hazards.tsv`.
+  sprayerWarn: takes("sprayerWarn", [0.3], 0.4), // -35
+  sprayerPuff: takes("sprayerPuff", [0.36], 0.3), // -33
+  pestPoisoned: takes("pestPoisoned", [0.33], 0.06), // -36
+  pestsGone: takes("pestsGone", [0.43], 0.5), // -32
+  roofDropForm: takes("roofDropForm", [0.3], 0.2), // -38
+  roofDropBurst: takes("roofDropBurst", [0.23], 0.08), // -37
+  spotHot: takes("spotHot", [0.25], 0.4), // -37
+  spotBurn: takes("spotBurn", [0.88], 0.3), // -35
+  sevenScorch: takes("sevenScorch", [0.32], 0.5), // -34
+  sunCovered: takes("sunCovered", [0.44], 1), // -32
   roachKingWake: takes("roachKingWake", [0.37, 0.37], 0.5), // -32
   roachKingRoar: takes("roachKingRoar", [0.59, 0.58], 0.5), // -28
   roachKingRage: takes("roachKingRage", [0.59, 0.59], 0.5), // -28
@@ -1929,24 +1927,24 @@ const CATALOG = {
   ironHeat: takes("ironHeat", [0.42, 0.43], 0.5), // -31
   ironWheel: takes("ironWheel", [0.55, 0.58], 0.3), // -29
   ironCool: takes("ironCool", [0.38, 0.38], 0.5), // -32
-  // The praying mantis (chapter 6): takes of other sounds for now. Her own wishes are in `sound-library/ch6-mantis.tsv`.
-  mantisRoar: oneTake("dragonflyRoar-1", 1.05, 2.1),
-  mantisRage: oneTake("dragonflyRage-1", 0.93, 1.6),
-  mantisDeath: oneTake("dragonflyDeath-1", 0.8, 2.2),
-  mantisNotice: oneTake("scorpionFound-1", 0.48, 0.15),
-  mantisUnfold: oneTake("dragonflyUnfold-1", 0.46, 1),
-  mantisWalk: oneTake("spiderClimb-2", 0.19, 1.1),
-  mantisLeap: oneTake("beetleLeap-1", 0.52, 0.12),
-  mantisLand: oneTake("leapLand-1", 0.6, 0.4),
-  mantisCock: oneTake("scorpionRaise-1", 0.37, 0.15),
-  mantisLock: oneTake("laneWarn-1", 0.33, 0.3),
-  mantisStrike: oneTake("scorpionStrike-1", 1.24, 0.12),
-  mantisMiss: oneTake("earwigSnap-2", 0.35, 0.3),
-  mantisDisplay: oneTake("cuckooFan-1", 0.3, 0.3),
-  mantisRattle: oneTake("centipedeRattle-1", 0.51, 0.3),
-  mantisGroom: oneTake("houseflyRub-1", 0.12, 0.5),
-  mantisLay: oneTake("corkFoam-1", 0.32, 0.2),
-  mantisHatch: oneTake("eggsacBurst-1", 0.59, 0.9),
+  // The praying mantis (chapter 6). Her steps, leaps and display use takes of other sounds.
+  mantisRoar: takes("mantisRoar", [0.95], 2.1), // -24
+  mantisRage: takes("mantisRage", [1.03], 1.6), // -24
+  mantisDeath: takes("mantisDeath", [0.74], 2.2), // -26
+  mantisNotice: oneTake("scorpionFound-1", 0.68, 0.15), // -31
+  mantisUnfold: oneTake("dragonflyUnfold-1", 0.43, 1), // -31
+  mantisWalk: oneTake("spiderClimb-2", 0.21, 1.1), // -38
+  mantisLeap: oneTake("beetleLeap-1", 0.52, 0.12), // -33
+  mantisLand: oneTake("leapLand-1", 0.64, 0.4), // -30
+  mantisCock: takes("mantisCock", [0.28], 0.15), // -35
+  mantisLock: takes("mantisLock", [0.44], 0.3), // -34
+  mantisStrike: takes("mantisStrike", [0.53], 0.12), // -30
+  mantisMiss: oneTake("earwigSnap-2", 0.56, 0.3), // -34
+  mantisDisplay: oneTake("cuckooFan-1", 0.4, 0.3), // -33
+  mantisRattle: takes("mantisRattle", [0.38], 0.3), // -33
+  mantisGroom: takes("mantisGroom", [0.24], 0.5), // -37
+  mantisLay: takes("mantisLay", [0.3], 0.2), // -34
+  mantisHatch: takes("mantisHatch", [0.57], 0.9), // -31
   corkShot: takes("corkShot", [0.44, 1.01], 0.2), // -31
   corkBounce: takes("corkBounce", [0.24, 0.27, 0.4], 0.05), // -37
   corkFoam: takes("corkFoam", [0.32, 0.32], 0.2), // -35
@@ -1978,20 +1976,20 @@ const CATALOG = {
   deathSilverfish: takes("deathSilverfish", [0.21, 0.21], 0.08), // -37
   // The pests of the greenhouse (chapter 6): own takes (`sound-library/ch6-pests.tsv`), five takes of other sounds.
   gnatColumn: oneTake("clodCrunch-1", 0.28, 0.5), // -37
-  gnatCrumbs: oneTake("gnatCrumbs-1", 0.16, 0.45), // -38
-  gnatRise: oneTake("gnatRise-1", 0.24, 0.3), // -36
-  gnatDive: oneTake("gnatDive-1", 0.28, 0.2), // -35
-  whiteflySplit: oneTake("whiteflySplit-1", 0.3, 0.12), // -36
-  whiteflyJoin: oneTake("mothGather-1", 0.24, 0.4), // -37
-  whiteflySink: oneTake("whiteflySink-1", 0.28, 0.5), // -38
-  honeydewDrop: oneTake("honeydewDrop-1", 0.18, 0.25), // -38
-  hopperCrouch: oneTake("hopperCrouch-1", 0.24, 0.2), // -38
-  hopperLeap: oneTake("hopperLeap-1", 0.3, 0.12), // -36
-  hopperLand: oneTake("leapLand-1", 0.28, 0.12), // -37
-  hopperSpit: oneTake("venomSpit-1", 0.24, 0.2), // -37
-  foamPuff: oneTake("foamPuff-1", 0.24, 0.12), // -38
-  foamCatch: oneTake("hitHoney-1", 0.2, 0.08), // -37
-  foamBurst: oneTake("foamBurst-1", 0.24, 0.12), // -37
+  gnatCrumbs: oneTake("gnatCrumbs-1", 0.22, 0.45), // -38
+  gnatRise: oneTake("gnatRise-1", 0.23, 0.3), // -36
+  gnatDive: oneTake("gnatDive-1", 0.31, 0.2), // -35
+  whiteflySplit: oneTake("whiteflySplit-1", 0.28, 0.12), // -36
+  whiteflyJoin: oneTake("mothGather-1", 0.25, 0.4), // -37
+  whiteflySink: oneTake("whiteflySink-1", 0.18, 0.5), // -38
+  honeydewDrop: oneTake("honeydewDrop-1", 0.5, 0.25), // -38
+  hopperCrouch: oneTake("hopperCrouch-1", 0.2, 0.2), // -38
+  hopperLeap: oneTake("hopperLeap-1", 0.36, 0.12), // -36
+  hopperLand: oneTake("leapLand-1", 0.29, 0.12), // -37
+  hopperSpit: oneTake("venomSpit-1", 0.3, 0.2), // -37
+  foamPuff: oneTake("foamPuff-1", 0.31, 0.12), // -38
+  foamCatch: oneTake("hitHoney-1", 0.73, 0.08), // -37
+  foamBurst: oneTake("foamBurst-1", 0.21, 0.12), // -37
   lampFlare: takes("lampFlare", [0.26, 0.3, 0.26], 0.08), // -36
   louseCurl: takes("louseCurl", [0.46, 0.24], 0.06), // -38
   lousePush: takes("lousePush", [0.73, 0.68], 0.06), // -38
@@ -2290,24 +2288,24 @@ const CATALOG = {
   // The thunder after a lightning. It comes a moment after the flash: the light is faster than the sound.
   thunder: later(randomAndTakes("thunder", [0.55, 0.56, 0.54], 3), THUNDER_DELAY), // -29
   beetleRecoil: oneTake("beetleRecoil-2", 0.28, 0.7), // -36
-  // The swarms of the greenhouse: takes of other sounds, some of them slower (lower) or faster (higher).
+  // The swarms of the greenhouse. The warnings and the hit on the open wings use slower or faster takes of other sounds.
   // A flake of wax flies off a mealybug: a muffled puff of fluff.
-  mealyWax: { a: slower(recording("fluffHit-3", 0.14, 0.12), 0.8) },
+  mealyWax: takes("mealyWax", [0.24], 0.12), // -37
   // The chili coating burns the wax off at once.
-  waxBurn: oneTake("muffinBurnt-1", 0.42, 0.4),
+  waxBurn: takes("waxBurn", [0.35], 0.4), // -33
   // A mealybug gathers a drop of honeydew (the warning) and flicks it.
   mealyWarn: { a: slower(recording("honeyDrop-1", 0.3, 0.3), 0.75) },
-  mealyFlick: { a: slower(recording("honeyDrop-1", 0.48, 0.2), 1.3) },
+  mealyFlick: takes("mealyFlick", [0.31], 0.2), // -36
   // Its ant died: the mealybug falls and lands on the floor.
-  mealyFall: oneTake("mayflyFall-1", 0.26, 0.4),
-  mealyLand: { a: slower(recording("roachPlop-1", 0.5, 0.4), 0.85) },
-  deathMealybug: { a: slower(recording("hitSquish-2", 0.5, 0.1), 0.8) },
+  mealyFall: takes("mealyFall", [0.3], 0.4), // -35
+  mealyLand: takes("mealyLand", [0.35], 0.4), // -36
+  deathMealybug: takes("deathMealybug", [0.39], 0.1), // -33
   // The owl butterfly flutters (the warning), opens its wings, shoots a fan, and a hit on the open wings.
-  owlFlutter: { a: slower(recording("cuckooFan-1", 0.3, 0.3), 0.8) },
-  owlOpen: { a: slower(recording("cuckooOpen-1", 0.38, 0.5), 0.75) },
-  owlFan: { a: slower(recording("mothLine-1", 0.28, 0.2), 0.85) },
+  owlFlutter: takes("owlFlutter", [0.26], 0.3), // -35
+  owlOpen: takes("owlOpen", [0.57], 0.5), // -31
+  owlFan: takes("owlFan", [0.47], 0.2), // -34
   owlHitOpen: { a: slower(recording("hitSquish-2", 0.5, 0.09), 1.15) },
-  deathOwl: { a: slower(recording("deathMoth-1", 0.24, 0.1), 0.8) },
+  deathOwl: takes("deathOwl", [0.46], 0.1), // -31
 } satisfies Record<SoundName, Candidates>;
 
 /**
