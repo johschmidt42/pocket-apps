@@ -1,3 +1,4 @@
+import { cn } from "@pocket-apps/ui/lib/utils";
 import { useId } from "react";
 import { canFight, type Round } from "../content/rounds.ts";
 import type { SceneName } from "../content/scenes.ts";
@@ -120,17 +121,25 @@ export function SetupScreen({
             </ActionButton>
           </div>
         </section>
-        {ready ? (
-          // In a narrow field, the line of the controls is too small to read: the browser makes it at least 6 pixels
-          // high, and then the panel does not fit. It shows from a field of 600 pixels on.
-          <p className="text-center text-[0.95cqw] leading-none text-[#e6d2ad] @max-[600px]:hidden">
-            {device === "gamepad" ? texts.padControls : texts.controls}
-          </p>
-        ) : (
-          <p role="status" className="text-right text-[1.1cqw] leading-none text-[#ffd83a] italic">
-            {texts.needsEnemy}
-          </p>
-        )}
+        {/* One line of the same height for the controls and for the hint: the panel does not move when the hint comes.
+            In a narrow field, the line of the controls is too small to read: the browser makes it at least 6 pixels
+            high, and then the panel does not fit. It shows from a field of 600 pixels on; the hint shows always. */}
+        <div
+          className={cn(
+            "flex h-[1.1cqw] items-center justify-center",
+            ready && "@max-[600px]:hidden",
+          )}
+        >
+          {ready ? (
+            <p className="text-[0.95cqw] leading-none text-[#e6d2ad]">
+              {device === "gamepad" ? texts.padControls : texts.controls}
+            </p>
+          ) : (
+            <p role="status" className="text-[1.1cqw] leading-none text-[#ffd83a] italic">
+              {texts.needsEnemy}
+            </p>
+          )}
+        </div>
       </div>
     </MenuScreen>
   );

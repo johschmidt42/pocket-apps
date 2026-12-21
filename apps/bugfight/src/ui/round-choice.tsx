@@ -77,6 +77,13 @@ const GRID_ITEM = cn(
   "min-w-0 px-[0.2cqw] py-[0.15cqw] aria-disabled:cursor-not-allowed aria-disabled:opacity-35",
 );
 
+/**
+ * The part under the first row: the families and the enemies, or the bosses. The bosses are one row: they get the
+ * height of the two rows (measured in Chrome at 1280 × 720: 5.46 cqw), so that nothing moves when the player switches
+ * the tabs.
+ */
+const LOWER_PART = "flex min-h-[5.5cqw] flex-col gap-[0.35cqw]";
+
 /** The numbers of the waves as the values of their buttons. */
 const WAVE_VALUES = ["0", "1", "2", "3", "4"] as const;
 
@@ -90,8 +97,10 @@ const WAVE_VALUES = ["0", "1", "2", "3", "4"] as const;
  *   enemies: then the other enemies are off. The dice makes the wave a random wave (see `rollRound()`). An empty wave is
  *   not played.
  * - Bosses: the grid of the bosses. A click chooses the boss. The round keeps its waves for the next fight with waves.
- * The name of the item under the mouse or under the keyboard shows at the end of the first row (with the bosses: else
- * the name of the boss). The grids have no line of their own for their label: the panel must fit without a scrollbar.
+ * The name of the item under the mouse or under the keyboard shows at the end of the row of the families. With the
+ * bosses, it shows at the end of the first row (else the name of the boss that is on). The grids have no line of their
+ * own for their label: the panel must fit without a scrollbar. Nothing moves when the player chooses: the families keep
+ * the room of their dots, and the bosses take the room of the families and the enemies (the user, 2026-12-21).
  */
 export function RoundChoice({
   round,
@@ -136,9 +145,19 @@ export function RoundChoice({
       setFocused(null);
     },
   });
+  /** The name of the item under the mouse or the keyboard. Only for the eyes: a screen reader reads the name of each item. */
+  const nameTag = (
+    <span
+      aria-hidden="true"
+      className="min-w-0 truncate pr-[0.2em] text-[1.15cqw] leading-[1.35] text-[#ffd83a] italic"
+    >
+      {named === null ? "" : nameOf(named, texts)}
+    </span>
+  );
   return (
     <div className="flex flex-col gap-[0.35cqw]">
-      <div className="flex items-center gap-[0.8cqw]">
+      {/* As high as the buttons of the waves, also with the bosses (measured in Chrome at 1280 × 720: 2.1 cqw). */}
+      <div className="flex min-h-[2.1cqw] items-center gap-[0.8cqw]">
         <ToggleGroup
           type="single"
           aria-label={texts.fightKind}
@@ -171,7 +190,7 @@ export function RoundChoice({
           <ToggleGroup
             type="single"
             aria-labelledby={wavesId}
-            className="grid w-[40%] grid-cols-5 gap-[0.4cqw]"
+            className="grid min-w-0 flex-1 grid-cols-5 gap-[0.4cqw]"
             value={WAVE_VALUES[shown]}
             onValueChange={(next) => {
               // A click on the wave that is on gives no value. The choice stays.
@@ -183,19 +202,19 @@ export function RoundChoice({
                 // The waves are fixed places of the round: their number is their key.
                 key={WAVE_VALUES[index]}
                 value={WAVE_VALUES[index] ?? "0"}
-                className={cn(
-                  MENU_ITEM,
-                  "min-w-0 gap-[0.3cqw] px-[0.4cqw] py-[0.15cqw] text-[1.1cqw]",
-                )}
+                className={cn(MENU_ITEM, "min-w-0 gap-0 px-[0.4cqw] py-[0.15cqw] text-[1.1cqw]")}
               >
-                <span aria-hidden="true">{index + 1}</span>
+                <span aria-hidden="true" className="mr-[0.3cqw]">
+                  {index + 1}
+                </span>
+                {/* The icons overlap a little: three enemies fit into the button. */}
                 {wave.map((choice) => (
                   <svg
                     key={choice}
                     viewBox="0 0 40 40"
                     role="presentation"
                     aria-hidden="true"
-                    className="size-[1.7cqw]"
+                    className="-mx-[0.15cqw] size-[1.7cqw] shrink-0"
                   >
                     {iconOf(choice)}
                   </svg>
@@ -211,101 +230,109 @@ export function RoundChoice({
             ))}
           </ToggleGroup>
         ) : null}
-        {/* Only for the eyes: a screen reader reads the name of each item. */}
-        <span
-          aria-hidden="true"
-          className="min-w-0 truncate pr-[0.2em] text-[1.15cqw] leading-[1.35] text-[#ffd83a] italic"
-        >
-          {named === null ? "" : nameOf(named, texts)}
-        </span>
+        {round.fight === "boss" ? nameTag : null}
       </div>
-      {round.fight === "boss" ? (
-        <>
-          <p id={bossesId} className="sr-only">
-            {texts.bossOfFight}
-          </p>
-          <ToggleGroup
-            type="single"
-            aria-labelledby={bossesId}
-            className="grid w-full grid-cols-15 gap-[0.3cqw]"
-            value={round.boss}
-            onValueChange={(next) => {
-              // A click on the boss that is on gives no value. The choice stays.
-              if (isOneOf(BOSS_CHOICES, next)) choose({ ...round, boss: next }, shown);
-            }}
-          >
-            {BOSS_CHOICES.map((boss) => (
-              <ToggleGroupItem key={boss} value={boss} {...naming(boss)} className={GRID_ITEM}>
-                {gridIcon(boss, texts)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </>
-      ) : (
-        <>
-          <ToggleGroup
-            type="single"
-            aria-label={texts.families}
-            className="flex gap-[0.3cqw]"
-            value={family}
-            onValueChange={(next) => {
-              // A click on the family that is on gives no value. The choice stays.
-              if (!isOneOf(FAMILIES, next)) return;
-              play("uiChoice");
-              setFamily(next);
-            }}
-          >
-            {FAMILIES.map((one) => (
-              <ToggleGroupItem
-                key={one}
-                value={one}
-                className={cn(MENU_ITEM, "gap-[0.4cqw] px-[0.8cqw] py-[0.15cqw] text-[1.05cqw]")}
+      {/* The bosses take the room of the families and the enemies (`LOWER_PART`): the panel keeps its height. */}
+      <div className={LOWER_PART}>
+        {round.fight === "boss" ? (
+          <>
+            <p id={bossesId} className="sr-only">
+              {texts.bossOfFight}
+            </p>
+            <ToggleGroup
+              type="single"
+              aria-labelledby={bossesId}
+              // All bosses in one row, also when a new boss comes: then each item gets a little narrower.
+              className="grid w-full auto-cols-fr grid-flow-col gap-[0.3cqw]"
+              value={round.boss}
+              onValueChange={(next) => {
+                // A click on the boss that is on gives no value. The choice stays.
+                if (isOneOf(BOSS_CHOICES, next)) choose({ ...round, boss: next }, shown);
+              }}
+            >
+              {BOSS_CHOICES.map((boss) => (
+                <ToggleGroupItem key={boss} value={boss} {...naming(boss)} className={GRID_ITEM}>
+                  {gridIcon(boss, texts)}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </>
+        ) : (
+          <>
+            {/* The families, and at their right the name of the enemy under the mouse: the row of the waves has no room
+              for it. */}
+            <div className="flex items-center gap-[0.8cqw]">
+              <ToggleGroup
+                type="single"
+                aria-label={texts.families}
+                className="flex shrink-0 gap-[0.3cqw]"
+                value={family}
+                onValueChange={(next) => {
+                  // A click on the family that is on gives no value. The choice stays.
+                  if (!isOneOf(FAMILIES, next)) return;
+                  play("uiChoice");
+                  setFamily(next);
+                }}
               >
-                {texts.familyNames[one]}
-                {choices.some((choice) => familyOf(choice) === one) ? (
-                  <span
-                    aria-hidden="true"
-                    className="size-[0.5cqw] rounded-full border border-black/60 bg-[#ffd83a]"
-                  />
-                ) : null}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-          {/* The label of the grid, for a screen reader. The eyes see the wave that is on. */}
-          <p id={enemiesId} className="sr-only">
-            {`${texts.enemiesOfWave} ${String(shown + 1)} (${String(choices.length)}/${String(MAX_KINDS)})`}
-          </p>
-          <ToggleGroup
-            type="multiple"
-            aria-labelledby={enemiesId}
-            className="grid w-full grid-cols-15 gap-[0.3cqw]"
-            value={choices}
-            onValueChange={(next) => {
-              // One click puts one enemy in or takes one out: the one that differs.
-              const changed =
-                next.find((choice) => !choices.some((other) => other === choice)) ??
-                choices.find((choice) => !next.includes(choice));
-              if (changed !== undefined && isOneOf(WAVE_ITEMS, changed)) {
-                choose(toggleChoice(round, shown, changed), shown);
-              }
-            }}
-          >
-            {items.map((choice) => (
-              <ToggleGroupItem
-                key={choice}
-                value={choice}
-                // A full wave takes no more enemies (`toggleChoice()` keeps the round). Its own enemies can still go out. The
-                // other items look off, but they are not disabled: they still show their names under the mouse.
-                aria-disabled={full && choice !== RANDOM && !choices.includes(choice)}
-                {...naming(choice)}
-                className={GRID_ITEM}
-              >
-                {gridIcon(choice, texts)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </>
-      )}
+                {FAMILIES.map((one) => (
+                  <ToggleGroupItem
+                    key={one}
+                    value={one}
+                    className={cn(
+                      MENU_ITEM,
+                      "gap-[0.4cqw] px-[0.8cqw] py-[0.15cqw] text-[1.05cqw]",
+                    )}
+                  >
+                    {texts.familyNames[one]}
+                    {/* The dot keeps its room when it is off: the families do not move when the wave changes. */}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "size-[0.5cqw] rounded-full border border-black/60 bg-[#ffd83a]",
+                        !choices.some((choice) => familyOf(choice) === one) && "invisible",
+                      )}
+                    />
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+              {nameTag}
+            </div>
+            {/* The label of the grid, for a screen reader. The eyes see the wave that is on. */}
+            <p id={enemiesId} className="sr-only">
+              {`${texts.enemiesOfWave} ${String(shown + 1)} (${String(choices.length)}/${String(MAX_KINDS)})`}
+            </p>
+            <ToggleGroup
+              type="multiple"
+              aria-labelledby={enemiesId}
+              className="grid w-full grid-cols-15 gap-[0.3cqw]"
+              value={choices}
+              onValueChange={(next) => {
+                // One click puts one enemy in or takes one out: the one that differs.
+                const changed =
+                  next.find((choice) => !choices.some((other) => other === choice)) ??
+                  choices.find((choice) => !next.includes(choice));
+                if (changed !== undefined && isOneOf(WAVE_ITEMS, changed)) {
+                  choose(toggleChoice(round, shown, changed), shown);
+                }
+              }}
+            >
+              {items.map((choice) => (
+                <ToggleGroupItem
+                  key={choice}
+                  value={choice}
+                  // A full wave takes no more enemies (`toggleChoice()` keeps the round). Its own enemies can still go out. The
+                  // other items look off, but they are not disabled: they still show their names under the mouse.
+                  aria-disabled={full && choice !== RANDOM && !choices.includes(choice)}
+                  {...naming(choice)}
+                  className={GRID_ITEM}
+                >
+                  {gridIcon(choice, texts)}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </>
+        )}
+      </div>
     </div>
   );
 }

@@ -304,6 +304,50 @@ test.describe("bugfight", () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test("keeps the setup still while the player chooses, and no button is too small for its icons", async ({
+    page,
+    pageErrors,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(releaseUrl("bugfight.html"));
+    await page.getByRole("button", { name: "Free Play" }).click();
+    const fight = page.getByRole("button", { name: "Fight!" });
+    const crawlers = page.getByRole("radio", { name: "Crawlers", exact: true });
+    /** The places of "Fight!" and of a family, to the next pixel: the browser draws parts of a pixel. */
+    const box = async (locator: ReturnType<Page["getByRole"]>) => {
+      const found = await locator.boundingBox();
+      return found === null ? null : [found.x, found.y, found.width, found.height].map(Math.round);
+    };
+    const place = async () => [await box(fight), await box(crawlers)];
+    const start = await place();
+    // Three enemies in the first wave, one of them a flyer: its family gets a dot.
+    const grid = page.getByRole("toolbar", { name: /Enemies of wave 1/ });
+    await grid.getByRole("button", { name: "Fire Ants", exact: true }).click();
+    await page.getByRole("radio", { name: "Flyers", exact: true }).click();
+    await grid.getByRole("button", { name: "Mosquitoes", exact: true }).click();
+    await expect(page.getByRole("toolbar", { name: /Enemies of wave 1 \(3\/3\)/ })).toBeVisible();
+    expect(await place()).toEqual(start);
+    // The buttons with icons hold all of them: the wave with three enemies, and the parts of the "Kernspucker".
+    const cut = async (button: ReturnType<Page["getByRole"]>) =>
+      button.evaluate((element) => element.scrollWidth > element.clientWidth + 1);
+    expect(await cut(page.getByRole("radio", { name: /^Wave 1/ }))).toBe(false);
+    expect(await cut(page.getByRole("button", { name: /^Seed Spitter parts/ }))).toBe(false);
+    // The bosses take the room of the families and the enemies.
+    await page.getByRole("radio", { name: "Bosses", exact: true }).click();
+    expect(await box(fight)).toEqual(start[0]);
+    await page.getByRole("radio", { name: "Waves", exact: true }).click();
+    // Without an enemy, a line says why "Fight!" is off: the panel does not move.
+    await page.getByRole("radio", { name: "Ants", exact: true }).click();
+    await grid.getByRole("button", { name: "Ants", exact: true }).click();
+    await grid.getByRole("button", { name: "Fire Ants", exact: true }).click();
+    await page.getByRole("radio", { name: "Flyers", exact: true }).click();
+    await grid.getByRole("button", { name: "Mosquitoes", exact: true }).click();
+    await expect(fight).toBeDisabled();
+    await expect(page.getByText("Choose at least one enemy.")).toBeVisible();
+    expect(await place()).toEqual(start);
+    expect(pageErrors).toEqual([]);
+  });
+
   test("the bot wins a wave, and a new game starts", async ({ page, pageErrors }) => {
     test.setTimeout(180_000);
     // A wave of one row, as in the first test. The full wave of 40 ants in software took so much of

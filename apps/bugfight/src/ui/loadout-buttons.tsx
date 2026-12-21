@@ -19,7 +19,7 @@ function icon(shapes: ReactNode, key: string): ReactNode {
       viewBox="0 0 40 40"
       role="presentation"
       aria-hidden="true"
-      className="size-[2.6cqw] shrink-0"
+      className="size-[2.3cqw] shrink-0"
     >
       {shapes}
     </svg>
@@ -65,7 +65,8 @@ export function LoadoutButtons({
       className={cn(MENU_ITEM, "min-w-0 flex-col items-start gap-[0.3cqw] py-[0.35cqw] not-italic")}
     >
       <span className={MENU_LABEL}>{label}</span>
-      <span className="flex min-w-0 items-center gap-[0.5cqw] text-[1.2cqw] italic">{content}</span>
+      {/* Five icons of the parts fit into one third of the panel. */}
+      <span className="flex min-w-0 items-center gap-[0.3cqw] text-[1.2cqw] italic">{content}</span>
     </Button>
   );
   const partName = (of: FreeGear, part: SeedPart): string => {
@@ -88,7 +89,7 @@ export function LoadoutButtons({
         texts.talismanChoice(talismans.length, MOST_FREE_TALISMANS),
         talismans.length === 0 ? texts.noTalisman : talismanNames,
         talismans.length === 0 ? (
-          <span className="flex h-[2.6cqw] items-center">{texts.noTalisman}</span>
+          <span className="flex h-[2.3cqw] items-center">{texts.noTalisman}</span>
         ) : (
           talismans.map((talisman) => icon(TALISMAN_ICONS[talisman], talisman))
         ),
