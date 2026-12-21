@@ -58,6 +58,7 @@ const CHANGES: [Screen, FlowEvent, Screen][] = [
   ["won", "map", "campaign"],
   ["won", "setup", "setup"],
   ["lost", "setup", "setup"],
+  ["paused", "setup", "setup"],
   ["lost", "map", "campaign"],
   ["title", "setup", "setup"],
   ["title", "settings", "settings"],

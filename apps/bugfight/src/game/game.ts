@@ -1774,6 +1774,13 @@ export function createGame(
     },
     openSetup() {
       if (nextScreen(screen, "setup") === screen) return;
+      // The pause of the campaign goes to the map, not to the setup.
+      if (screen === "paused" && mode === "campaign") return;
+      if (screen === "paused") {
+        // The game of the pause ends: the setup shows the next one.
+        logLeft();
+        newGame();
+      }
       // After the campaign, the game of the free play comes back: its scene, its weapons and its round.
       if (mode === "campaign") {
         mode = "free";

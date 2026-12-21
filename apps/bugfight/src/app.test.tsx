@@ -159,6 +159,18 @@ describe("bugfight", () => {
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
+  it("goes back to the setup from the pause of the free play, with the choices of the setup", async () => {
+    const { user } = setup();
+    await startGame(user);
+    await user.keyboard("{Escape}");
+    await user.click(await screen.findByRole("button", { name: "Choose fight" }));
+    expect(await screen.findByRole("heading", { name: "Choose your fight" })).toBeVisible();
+    expect(screen.getByRole("radiogroup", { name: "Waves" })).toBeVisible();
+    // A new game starts from there.
+    await user.click(screen.getByRole("button", { name: "Fight!" }));
+    expect(await lives(7)).toBeInTheDocument();
+  });
+
   it("presses a button that has the focus with the Enter key, and not the main button", async () => {
     const { user } = setup();
     await startGame(user);

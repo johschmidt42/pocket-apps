@@ -104,8 +104,9 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
     case "leave":
       return screen === "workshop" ? "playing" : screen;
     case "setup":
-      // After a game of the free play, the setup comes back with its settings (the user, 2026-12-17).
-      return screen === "title" || over ? "setup" : screen;
+      // After a game of the free play, the setup comes back with its settings (the user, 2026-12-17). The pause of
+      // the free play goes there too (the user, 2026-12-21): the game ends.
+      return screen === "title" || screen === "paused" || over ? "setup" : screen;
     case "specials":
     case "talismans":
     case "parts":

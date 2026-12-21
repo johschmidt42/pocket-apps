@@ -655,6 +655,27 @@ describe("the game", () => {
     await untilTick(state, tick + 5);
   });
 
+  it("ends the game of the pause and goes to the setup in the free play, but not in the campaign", async () => {
+    const { game, state, user } = setup();
+    game.openSetup();
+    game.start();
+    await untilTick(state, 5);
+    await user.keyboard("{Escape}");
+    game.openSetup();
+    expect(game.info().screen).toBe("setup");
+    // The setup shows the next game.
+    expect(state().tick).toBeLessThan(5);
+
+    game.back();
+    game.openCampaign();
+    game.start();
+    await untilTick(state, 5);
+    await user.keyboard("{Escape}");
+    game.openSetup();
+    expect(game.info()).toMatchObject({ screen: "paused", mode: "campaign" });
+    game.dispose();
+  });
+
   it("makes a single tick only in the pause", async () => {
     const { game, state } = setup();
     game.singleTick();

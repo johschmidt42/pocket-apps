@@ -339,6 +339,7 @@ export function Overlay({
       {info.screen === "paused" && (
         <PauseScreen
           onResume={game.resume}
+          onSetup={game.openSetup}
           onQuit={game.quit}
           onMap={info.mode === "campaign" ? game.toMap : null}
           gear={info.mode === "campaign" && gearOf(info.progress).length > 1 ? info.progress : null}
