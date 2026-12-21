@@ -7,6 +7,11 @@ import { TALISMANS, TALISMAN_CHAPTERS } from "../content/talismans.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { GearScreen } from "./gear-screen.tsx";
+import { TEXTS } from "./texts.ts";
+
+/** Finds a text whose percentages are in their own spans (`PercentText`): the element that holds the whole text. */
+const whole = (text: string) => (_: string, element: Element | null) =>
+  element?.textContent === text;
 
 /** Seven with both ways of the stones and two talismans. */
 const PROGRESS: CampaignProgress = {
@@ -47,7 +52,7 @@ it("says what the thing under the pointer does, and else how many talismans Seve
   const wing = screen.getByRole("button", { name: "Dragonfly wing: In use. Take it off" });
   await user.hover(wing);
   expect(onHover).toHaveBeenLastCalledWith("wing");
-  expect(screen.getByText("Your magazine fills again 30 % faster.")).toBeVisible();
+  expect(screen.getByText(whole(TEXTS.en.itemTexts.wing))).toBeVisible();
   await user.hover(screen.getByRole("button", { name: "Splitting stones: In use" }));
   // All steps of the way: he has the first two.
   expect(screen.getByText("3 splinters")).toBeVisible();

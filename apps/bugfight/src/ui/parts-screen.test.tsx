@@ -6,6 +6,10 @@ import { gearWithStep, gearWithWay, NO_FREE_GEAR } from "../content/forks.ts";
 import { PartsScreen } from "./parts-screen.tsx";
 import { TEXTS, TextsContext } from "./texts.ts";
 
+/** Finds a text whose percentages are in their own spans (`PercentText`): the element that holds the whole text. */
+const whole = (text: string) => (_: string, element: Element | null) =>
+  element?.textContent === text;
+
 function renderParts() {
   const onBack = vi.fn();
   function Parts() {
@@ -54,7 +58,7 @@ it("chooses the way and the step of each part of the Kernspucker, from the plain
   await user.hover(within(top).getByRole("radio", { name: "Crank" }));
   // The board of the tip, not the hidden description of the item.
   expect(
-    screen.getByText(TEXTS.en.itemTexts.crank, { ignore: "[hidden], script, style" }),
+    screen.getByText(whole(TEXTS.en.itemTexts.crank), { ignore: "[hidden], script, style" }),
   ).toBeVisible();
   for (const name of ["Coating", "Barrel", "Drum"]) {
     expect(screen.getByRole("radiogroup", { name })).toBeVisible();

@@ -403,13 +403,13 @@ describe("bugfight", () => {
     expect(await screen.findByRole("heading", { level: 2, name: "Settings" })).toBeVisible();
   });
 
-  it("sets the look of Seven in the settings: new first, then classic", async () => {
+  it("sets the look of Seven in the settings: classic first, then new", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));
     const look = screen.getByRole("radiogroup", { name: "Seven's look" });
-    expect(within(look).getByRole("radio", { name: "New" })).toBeChecked();
-    await user.click(within(look).getByRole("radio", { name: "Classic" }));
     expect(within(look).getByRole("radio", { name: "Classic" })).toBeChecked();
+    await user.click(within(look).getByRole("radio", { name: "New" }));
+    expect(within(look).getByRole("radio", { name: "New" })).toBeChecked();
   });
 
   it("sets the aim of the barrels in the settings: straight first, then swivel", async () => {

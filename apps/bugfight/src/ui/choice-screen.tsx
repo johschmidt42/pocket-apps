@@ -13,6 +13,7 @@ import { BenchHead } from "./bench-head.tsx";
 import { stepValues } from "./step-values.ts";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
+import { PercentText } from "./percent-text.tsx";
 
 /** The card of each thing: over its mat in the picture (`CHOICE_MATS` in `render/bench-places.ts`). */
 const CARDS = ["left-[5%]", "left-[38.75%]"];
@@ -93,7 +94,9 @@ export function ChoiceScreen({
               >
                 {texts.itemNames[item]}
               </span>
-              <span className="text-[1.15cqw] leading-snug font-bold">{texts.itemTexts[item]}</span>
+              <span className="text-[1.15cqw] leading-snug font-bold">
+                <PercentText text={texts.itemTexts[item]} />
+              </span>
               {/* The first step is the text above. The later ones cost pollen: he sees where it goes. */}
               <span className="grid grid-cols-[max-content_1fr] items-center gap-x-[0.6cqw] gap-y-[0.3cqw] text-left text-[1cqw] leading-normal font-bold whitespace-nowrap">
                 {stepValues(texts, item)

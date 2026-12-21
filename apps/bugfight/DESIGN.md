@@ -1300,6 +1300,16 @@ In whole levels, the bot is as fast with the pods (1406 seconds) as with the ber
 - **The river pearl** (180 pollen). Still water lies around Seven, in a circle of 120 units: the enemy shots in it fly at half their speed (`src/sim/pearl-ring.ts`). (150 units was a little too large: the user, 2026-12-15.) It hurts nobody and stops no shot. No circle shows: each slow shot gets a shell of water that wobbles. A ring around Seven was in the way (the user, 2026-12-15). The first pearl (each 8th shot 2.5 times the damage) felt the same as the finale drum. The second one (2026-12-14) also destroyed the enemy shots on its way: too strong (the user, 2026-12-15). The bot cannot measure it: it plans its way with the full speed of the shots.
 - **The diving bell** (140 pollen) is the bubble of air of a water spider. After a hit, a bubble protects Seven for 2.5 times the usual time. Then it bursts, destroys the enemy shots in 286 units and does 12 damage to each enemy in the wave. Until 2026-12-14, it was 2 times, 260 units and no damage: the user did not find it useful, because each hit protects him for a moment anyway.
 - The bot played the same levels with the toughness 1.1 (5 games of each level). Without a talisman, it loses 10.0 spots in 1388 seconds. With the acorn cap: 4.8 spots. With the pearl: 1282 seconds. With the diving bell: 9.8 spots; the bot gets few hits, and the bell helps a player who gets many.
+- **The balance of 2026-12-21 (the user, 90.0).** The numbers above are older; `TALISMAN` in `src/content/talismans.ts` has the numbers of now:
+  - The dragonfly wing fills the magazine 25 % faster (first 30 %).
+  - The amber pulls only the pollen, from 3.6 times as far (first 4.8 times, and the bubbles too).
+  - The royal jelly and the lucky clover give 30 % (first 40 % and 50 %). The beetle horn gives 30 % (first 40 %).
+  - The maple seed comes back after 5 seconds (first 1.6 seconds).
+  - The river pearl has 108 units (first 120). The burst of the diving bell has 143 units (first 286).
+  - The rubber ring sends a stone back on a random way: straight back as from a mirror, or 0.6 radians to the left or to the right of it.
+  - The stag beetle tooth: 15 % more damage to the bosses, but 20 % less to all other enemies (first 10 % less).
+  - The classic look of Seven is the default. A save game with a look keeps it.
+  - The percentages in the texts of the things have their own color (`ui/percent-text.tsx`).
 - A third one, the lotus leaf, is gone: a shot rolled off it, again after each 20 seconds (then 45). The user found it too strong next to the acorn cap, which helps only once in a level (2026-12-14).
 
 **The gear** has a place for the two kinds of stones and the two coatings, four special weapons and all eleven talismans. The stones and the coatings share one row, as on the bench. The places are in `src/render/bench-places.ts`.

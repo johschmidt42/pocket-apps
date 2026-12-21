@@ -4,6 +4,8 @@ import { FIRST_ANTS } from "../content/waves.ts";
 import { FIELD } from "./field.ts";
 import type { SimEvent } from "./events.ts";
 import { NO_INPUT } from "./input.ts";
+import { random } from "./random.ts";
+import { bounceWayOf } from "./rubber.ts";
 import { moveSeeds } from "./seeds.ts";
 import { createState, type GameState, type Seed } from "./state.ts";
 import { step } from "./step.ts";
@@ -17,7 +19,12 @@ const stone = (changes: Partial<Seed>): Seed => ({
   ...{ radius: 5, damage: 10, kind: "stone", pierce: 0, finale: false, hit: [], ...changes },
 });
 
-/** A game with the rubber ring and one ant far away from the way of the stones. */
+/** A seed of the random numbers whose next number gives this way back. */
+function seedFor(way: -1 | 0 | 1): number {
+  for (let seed = 1; ; seed++) if (bounceWayOf(random({ seed })) === way) return seed;
+}
+
+/** A game with the rubber ring and one ant far away from the way of the stones. The next bounce goes straight back. */
 function game(talismans: GameState["player"]["talismans"] = ["rubber"]): GameState {
   const state = createState(1, { ants: { ...FIRST_ANTS, columns: 1, rows: 1, swayDistance: 0 } });
   const ant = state.enemies[0]!;
@@ -25,6 +32,7 @@ function game(talismans: GameState["player"]["talismans"] = ["rubber"]): GameSta
   ant.x = 700;
   ant.y = 400;
   Object.assign(state.player, { talismans });
+  state.seed = seedFor(0);
   return state;
 }
 
@@ -56,6 +64,7 @@ describe("the rubber ring", () => {
     const right = moved({ x: SIDE - 2, y: 0, speedX: 600, speedY: 900 }, state);
     expect(right.seed!.speedX).toBeCloseTo(-600);
     expect(right.seed!.speedY).toBeCloseTo(900);
+    state.seed = seedFor(0);
     const left = moved({ x: 2 - SIDE, y: 0, speedX: -600, speedY: 900 }, state);
     expect(left.seed!.speedX).toBeCloseTo(600);
   });
@@ -69,7 +78,25 @@ describe("the rubber ring", () => {
     expect(Math.atan2(near.speedX, -near.speedY)).toBeCloseTo(Math.atan2(100, 500), 2);
     expect(Math.hypot(near.speedX, near.speedY)).toBeCloseTo(1200);
     ant.x = 700;
+    state.seed = seedFor(0);
     expect(moved({}, state).seed!.speedX).toBeCloseTo(0);
+  });
+
+  it("sends a stone back to the left or to the right of a mirror bounce, by chance", () => {
+    const state = game();
+    state.enemies = [];
+    const { side } = TALISMAN.rubber;
+    for (const way of [-1, 1] as const) {
+      state.seed = seedFor(way);
+      const back = moved({}, state).seed!;
+      // From straight up, the mirror sends it straight down: the turn is from there.
+      expect(Math.atan2(back.speedX, back.speedY)).toBeCloseTo(
+        Math.PI + way * side - 2 * Math.PI * (way > 0 ? 1 : 0),
+        5,
+      );
+      expect(Math.hypot(back.speedX, back.speedY)).toBeCloseTo(1200);
+    }
+    expect([0, 0.34, 0.67, 0.999].map(bounceWayOf)).toEqual([-1, 0, 1, 1]);
   });
 
   it.each([

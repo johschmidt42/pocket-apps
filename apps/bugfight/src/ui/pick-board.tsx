@@ -4,6 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import { MENU_ITEM, MENU_LABEL } from "./choice-style.ts";
 import { useUiSound } from "./ui-sound.ts";
 import { DARK_WOOD } from "./wood-style.ts";
+import { PercentText } from "./percent-text.tsx";
 
 /** The columns of the grid: 3 for the special weapons, 5 for the talismans. */
 const COLUMNS = { 3: "grid-cols-3", 5: "grid-cols-5" } as const;
@@ -150,7 +151,9 @@ export function PickBoard<Item extends string>({
             </svg>
             <div className="flex flex-col gap-[0.2cqw]">
               <p className="text-[1.35cqw] font-bold text-[#ffd83a] italic">{names[item]}</p>
-              <p className="text-[1.1cqw] leading-snug text-[#f4f7ee]">{texts[item]}</p>
+              <p className="text-[1.1cqw] leading-snug text-[#f4f7ee]">
+                <PercentText text={texts[item]} />
+              </p>
             </div>
           </div>
         ))}

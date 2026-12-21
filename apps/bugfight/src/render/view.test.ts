@@ -1491,6 +1491,8 @@ describe("the picture of the game", () => {
 
   it("shows Seven at the place of the sim, with his 7 spots and his weapon on his back", () => {
     const { view, scene } = createView();
+    // These parts and colors are the ones of the new look. The classic look is the default (the user, 2026-12-21).
+    view.setSevenLook("new");
     const state = createState();
     state.player.x = 120;
     state.player.y = -80;
@@ -1532,6 +1534,8 @@ describe("the picture of the game", () => {
 
   it("gives Seven the color of the settings, and keeps his place, his spots and his weapon", () => {
     const { view, scene } = createView();
+    // These parts and colors are the ones of the new look. The classic look is the default (the user, 2026-12-21).
+    view.setSevenLook("new");
     const state = createState();
     state.player.x = 120;
     state.player.spots = 6;
@@ -1558,6 +1562,8 @@ describe("the picture of the game", () => {
 
   it("gives Seven the look of the settings, in his color, and keeps his place, his spots and his weapon", () => {
     const { view, scene } = createView();
+    // These parts and colors are the ones of the new look. The classic look is the default (the user, 2026-12-21).
+    view.setSevenLook("new");
     const state = createState();
     state.player.x = 120;
     state.player.spots = 6;

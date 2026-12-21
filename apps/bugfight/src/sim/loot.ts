@@ -319,7 +319,6 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
   // A dead Seven collects nothing.
   const alive = state.over !== "lost";
   const restTicks = Math.round(LOOT.restSeconds * TICKS_PER_SECOND);
-  const magnet = magnetOf(player);
 
   let kept = 0;
   for (const piece of state.loot) {
@@ -333,7 +332,7 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
       collect(state, piece, events);
       continue;
     }
-    if (alive && (distance < magnet || isHoming(piece))) {
+    if (alive && (distance < magnetOf(player, piece) || isHoming(piece))) {
       // The magnet: the piece flies straight to Seven. A drop takes its home with it.
       const part = Math.min((LOOT.magnetSpeed * TICK_SECONDS) / distance, 1);
       piece.x += dx * part;
@@ -374,18 +373,22 @@ export function dropFactorOf(state: GameState): number {
   return state.round.drops * cloverOf(state.player);
 }
 
-/** How far the magnet of Seven pulls the loot. Rubbed amber (a talisman) pulls the pieces from farther away. */
-function magnetOf(player: Pick<Player, "talismans">): number {
-  return LOOT.magnetDistance * (player.talismans.includes("amber") ? TALISMAN.amber.reach : 1);
+/**
+ * How far the magnet of Seven pulls this piece of loot. Rubbed amber (a talisman) pulls the pollen from farther away,
+ * but not the bubbles (the user, 2026-12-21).
+ */
+function magnetOf(player: Pick<Player, "talismans">, piece: Pick<Loot, "kind">): number {
+  const amber = piece.kind === "pollen" && player.talismans.includes("amber");
+  return LOOT.magnetDistance * (amber ? TALISMAN.amber.reach : 1);
 }
 
 /** True while the rubbed amber pulls a piece that the plain magnet would not reach yet. */
 export function isAmberPulling(state: GameState): boolean {
   const { player } = state;
-  const magnet = magnetOf(player);
-  if (state.over === "lost" || magnet <= LOOT.magnetDistance) return false;
+  if (state.over === "lost") return false;
   return state.loot.some((piece) => {
     const distance = Math.hypot(player.x - piece.x, player.y - piece.y);
+    const magnet = magnetOf(player, piece);
     return distance >= LOOT.magnetDistance && distance < magnet && !isHoming(piece);
   });
 }

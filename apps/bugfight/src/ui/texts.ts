@@ -2824,7 +2824,7 @@ const ENGLISH = {
       "Each stone sets the enemy on fire: it burns on, also through its shell. A boss does not burn. Strong against shells and tough enemies.",
     resin:
       "Each stone splashes: the enemies near the hit stick, get slower, and take 30 % more damage. A boss does not stick. Strong against crowds and divers.",
-    fan: "Each shot also throws two small stones to the sides, with 15 % of the damage each. They cost no rounds. Strong against wide waves and swarms.",
+    fan: "Each shot also throws two small stones to the sides, with 15 % of the damage each. They cost no rounds, and they are plain stones: they do not pierce, split or burn. Strong against wide waves and swarms.",
     crank:
       "Hold the fire: your gun gets faster and faster, up to 14 % more shots after 2.5 seconds. In a pause, it runs down. Strong against tough enemies and bosses.",
     rocket: "Flies straight up and bursts at the first enemy: much damage in a big circle.",
@@ -2841,13 +2841,13 @@ const ENGLISH = {
     acorn:
       "A helmet. It takes the first hit of each level, then it flies off. In the next level you have it again.",
     amber:
-      "A magnet: it pulls pollen and bubbles to you, from almost 5 times as far away as without it. You do not have to fly to each grain.",
-    wing: "Your magazine fills again 30 % faster.",
-    clover: "Enemies drop bubbles 50 % more often.",
-    jelly: "The shield of dew and the sugar rush from bubbles last 40 % longer.",
-    horn: "With one or two spots left, your stones hit 40 % harder.",
+      "A magnet: it pulls pollen to you, from 3.6 times as far away as without it. You do not have to fly to each grain.",
+    wing: "Your magazine fills again 25 % faster.",
+    clover: "Enemies drop bubbles 30 % more often.",
+    jelly: "The shield of dew and the sugar rush from bubbles last 30 % longer.",
+    horn: "With one or two spots left, your stones hit 30 % harder.",
     maple:
-      "A winged seed flies in circles around you. It catches an enemy shot or hits an enemy. It comes back after 1.6 seconds, again and again.",
+      "A winged seed flies in circles around you. It catches an enemy shot or hits an enemy. It comes back after 5 seconds, again and again.",
     nettle:
       "It stings back: each hit on you sets off a burst. It hurts the enemies near you and destroys the shots around you.",
     pearl:
@@ -2856,13 +2856,13 @@ const ENGLISH = {
       "A bubble of air, as the water spider makes one. After a hit, it protects you 2.5 times as long. Then it bursts: a wave of water hits the enemies near you hard and washes their shots away.",
     key: "It opens the good drawer: everything in the workshops costs you 10 % less.",
     rubber:
-      "The seal of a jam jar. A stone that misses everything bounces back once from the top or from a side, with half of its damage.",
+      "The seal of a jam jar. A stone that misses everything bounces back once from the top or from a side, with half of its damage: straight back, or by chance to the left or to the right.",
     cherries:
       "Two cherries on one stalk. When a bubble gives you a charge or a spot, you get two of it with a chance of 40 %.",
     thistle:
       "The head of a thistle, full of spines. The enemies are 20 % tougher, but you get 30 % more pollen.",
     tooth:
-      "The tooth of a stag beetle, made for fights. You hurt bosses 15 % more, and all other enemies 10 % less.",
+      "The tooth of a stag beetle, made for fights. You hurt bosses 15 % more, but all other enemies 20 % less.",
     "talisman-place": "One more loop on your belt: wear one more talisman at a time.",
     spot: "One more spot on your wing covers: one more life. Your spots stay from level to level.",
   } satisfies Record<WorkbenchItem, string>,
@@ -5972,7 +5972,7 @@ const GERMAN: Texts = {
       "Jeder Kern setzt den Gegner in Brand: Er brennt weiter, auch durch seinen Panzer. Ein Boss brennt nicht. Stark gegen Panzer und zähe Gegner.",
     resin:
       "Jeder Kern spritzt: Die Gegner um den Treffer kleben, werden langsam und nehmen 30 % mehr Schaden. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
-    fan: "Jeder Schuss wirft auch zwei kleine Kerne zur Seite, mit je 15 % des Schadens. Sie kosten keinen Schuss. Stark gegen breite Wellen und Schwärme.",
+    fan: "Jeder Schuss wirft auch zwei kleine Kerne zur Seite, mit je 15 % des Schadens. Sie kosten keinen Schuss und sind einfache Kerne: Sie durchschlagen, splittern und brennen nicht. Stark gegen breite Wellen und Schwärme.",
     crank:
       "Halte das Feuer: Dein Kernspucker wird immer schneller, bis zu 14 % mehr Schüsse nach 2,5 Sekunden. In einer Pause läuft die Kurbel aus. Stark gegen zähe Gegner und Bosse.",
     rocket: "Fliegt geradeaus und platzt am ersten Gegner: viel Schaden in einem großen Kreis.",
@@ -5989,13 +5989,13 @@ const GERMAN: Texts = {
     acorn:
       "Ein Helm. Er fängt den ersten Treffer in jedem Level ab, dann fliegt er weg. Im nächsten Level hast du ihn wieder.",
     amber:
-      "Ein Magnet: Er zieht Pollen und Blasen zu dir, fast 5-mal so weit wie sonst. Du musst nicht mehr zu jedem Korn hinfliegen.",
-    wing: "Dein Magazin füllt sich 30 % schneller.",
-    clover: "Gegner lassen 50 % öfter Blasen fallen.",
-    jelly: "Tauschild und Zuckerrausch aus Blasen halten 40 % länger.",
-    horn: "Mit einem oder zwei Lebenspunkten treffen deine Kerne 40 % härter.",
+      "Ein Magnet: Er zieht Pollen zu dir, 3,6-mal so weit wie sonst. Du musst nicht mehr zu jedem Korn hinfliegen.",
+    wing: "Dein Magazin füllt sich 25 % schneller.",
+    clover: "Gegner lassen 30 % öfter Blasen fallen.",
+    jelly: "Tauschild und Zuckerrausch aus Blasen halten 30 % länger.",
+    horn: "Mit einem oder zwei Lebenspunkten treffen deine Kerne 30 % härter.",
     maple:
-      "Ein Flügelsamen kreist um dich. Er fängt einen Schuss ab oder trifft einen Gegner. Nach 1,6 Sekunden ist er wieder da, immer wieder.",
+      "Ein Flügelsamen kreist um dich. Er fängt einen Schuss ab oder trifft einen Gegner. Nach 5 Sekunden ist er wieder da, immer wieder.",
     nettle:
       "Sie sticht zurück: Jeder Treffer auf dich löst eine Welle aus. Sie verletzt Gegner in der Nähe und zerstört die Schüsse um dich herum.",
     pearl:
@@ -6004,13 +6004,13 @@ const GERMAN: Texts = {
       "Eine Luftblase, wie die Wasserspinne sie baut. Nach einem Treffer schützt sie dich 2,5-mal so lange. Dann platzt sie: Eine Welle trifft die Gegner um dich hart und spült ihre Schüsse weg.",
     key: "Er öffnet die gute Schublade: In den Werkstätten kostet dich alles 10 % weniger.",
     rubber:
-      "Der Gummi vom Einmachglas. Ein Kern, der alles verfehlt, prallt einmal vom oberen Rand oder von der Seite zurück, mit halbem Schaden.",
+      "Der Gummi vom Einmachglas. Ein Kern, der alles verfehlt, prallt einmal vom oberen Rand oder von der Seite zurück, mit halbem Schaden: gerade zurück oder zufällig nach links oder rechts.",
     cherries:
       "Zwei Kirschen an einem Stiel. Wenn dir eine Blase eine Ladung oder einen Lebenspunkt gibt, bekommst du mit 40 % Chance zwei davon.",
     thistle:
       "Der Kopf einer Distel, voller Stacheln. Die Gegner sind 20 % zäher, aber du bekommst 30 % mehr Pollen.",
     tooth:
-      "Der Zahn eines Hirschkäfers, gemacht für Kämpfe. Du triffst Bosse 15 % stärker und alle anderen Gegner 10 % schwächer.",
+      "Der Zahn eines Hirschkäfers, gemacht für Kämpfe. Du triffst Bosse 15 % stärker, aber alle anderen Gegner 20 % schwächer.",
     "talisman-place":
       "Eine Schlaufe mehr an deinem Gürtel: Trage einen Talisman mehr gleichzeitig.",
     spot: "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Lebenspunkte bleiben von Level zu Level.",

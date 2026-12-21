@@ -29,8 +29,12 @@ function renderTalismans() {
 }
 
 /** The visible text of the board under the grid: not the hidden description of an item, not an invisible text. */
+/** Finds a text whose percentages are in their own spans (`PercentText`): the element that holds the whole text. */
+const whole = (text: string) => (_: string, element: Element | null) =>
+  element?.textContent === text;
+
 const board = (text: string) =>
-  screen.queryByText(text, { ignore: "[hidden], script, style, .invisible *" });
+  screen.queryByText(whole(text), { ignore: "[hidden], script, style, .invisible *" });
 
 it("puts up to three talismans on Seven: a fourth one takes the place of the oldest one", async () => {
   const { user, onBack } = renderTalismans();

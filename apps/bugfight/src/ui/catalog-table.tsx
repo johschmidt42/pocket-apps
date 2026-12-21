@@ -12,6 +12,7 @@ import { Fragment, type ReactNode } from "react";
 import type { PartId } from "../content/campaign.ts";
 import { CATALOG_PARTS, type CatalogStep } from "../content/catalog.ts";
 import { useTexts } from "./texts.ts";
+import { PercentText } from "./percent-text.tsx";
 
 /** A thing in the overview: what it does, and its steps. `values`: what each step gives. `has`: the steps that Seven has. */
 export type CatalogRow = {
@@ -125,7 +126,9 @@ export function CatalogTable({ groups }: { groups: readonly CatalogGroup[] }) {
                       {row.icon}
                       <span className="flex flex-col gap-[0.15cqw]">
                         <span className="text-[1.25cqw] leading-tight font-bold">{row.name}</span>
-                        <span className="text-[1cqw] leading-snug text-[#e6d2ad]">{row.text}</span>
+                        <span className="text-[1cqw] leading-snug text-[#e6d2ad]">
+                          <PercentText text={row.text} />
+                        </span>
                       </span>
                     </span>
                   </TableHead>

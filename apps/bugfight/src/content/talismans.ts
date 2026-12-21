@@ -102,49 +102,53 @@ export const TALISMAN_CHAPTERS: Record<Talisman, number> = {
  * The values of the talismans.
  * - `pouch.extra`: this part more pollen (the user's choice, 2026-12-13: first 20 %). From the start of chapter 1 to the
  *   end of chapter 2, 15 % are about 250 grains.
- * - `amber.reach`: the magnet of Seven (`LOOT.magnetDistance`) reaches this many times as far (the user, 2026-12-14: twice as
- *   far as at first).
- * - `wing.refill`: the magazine fills again in this part of the time (the user's choice, 2026-12-13: first 0.6).
- * - `clover.drops`: this many times the chance of a drop.
- * - `jelly.extra`: the shield of dew and the rush of sugar last this part longer.
+ * - `amber.reach`: the magnet of Seven (`LOOT.magnetDistance`) reaches this many times as far for the pollen (the user,
+ *   2026-12-14: twice as far as at first; 2026-12-21: 25 % less, and no more pull on the bubbles).
+ * - `wing.refill`: the magazine fills again in this part of the time (the user's choice, 2026-12-13: first 0.6; then 0.7;
+ *   2026-12-21: 0.75).
+ * - `clover.drops`: this many times the chance of a drop (the user, 2026-12-21: first 1.5).
+ * - `jelly.extra`: the shield of dew and the rush of sugar last this part longer (the user, 2026-12-21: first 0.4).
  * - `cherries.chance`: a charge or a spot from a bubble counts twice with this chance. (A charge and a spot cannot be a
  *   part larger, as a shield can.)
- * - `horn`: with `spots` or fewer, a stone does `damage` times its damage.
+ * - `horn`: with `spots` or fewer, a stone does `damage` times its damage (the user, 2026-12-21: first 1.4).
  * - `maple`: the seed flies a circle of `orbit` field units around Seven in `seconds`. It catches a shot or hits an enemy
- *   that comes nearer than `radius` to it. Then it spins away, and comes back after `restSeconds`. Its hit does `damage`
+ *   that comes nearer than `radius` to it. Then it spins away, and comes back after `restSeconds` (the user,
+ *   2026-12-21: first 1.6 seconds). Its hit does `damage`
  *   times the damage of a stone of Seven.
  * - `nettle`: the burst destroys all enemy shots in `clear` field units, and does `damage` times the damage of a stone of
  *   Seven to each enemy in `radius`.
  * - `pearl`: the enemy shots nearer than `radius` field units to Seven move at `slow` times their speed. (First, each 8th
  *   shot was a stronger pearl: the user felt no difference to the blast stones of the finale drum. Then it also took the
  *   enemy shots on its way with it: too strong, the user, 2026-12-15. Then 150 units: the user found the circle a little too
- *   large, 2026-12-15.)
+ *   large, 2026-12-15. Then 108 units: 10 % less, the user, 2026-12-21.)
  * - `airbell`: after a hit, Seven is safe for `safe` times the usual time. At its end, the bubble bursts in `radius` field
  *   units: it destroys the enemy shots and does `damage` times the damage of a stone of Seven to each enemy. (First 2 times,
- *   260 units and no damage: too weak, the user, 2026-12-14.)
+ *   260 units and no damage: too weak, the user, 2026-12-14. Then 286 units: the user found it too large, 2026-12-21.)
  * - `key.part`: a thing costs this part of its price.
  * - `thistle`: the enemies have `toughness` times their hit points, and a won level gives `pollen` of its new grains on
  *   top.
- * - `tooth`: Seven does `boss` times his damage to a boss, and `others` times his damage to all other enemies.
+ * - `tooth`: Seven does `boss` times his damage to a boss, and `others` times his damage to all other enemies (the user,
+ *   2026-12-21: first 0.9).
  * - `rubber`: a stone that comes back has `damage` of its damage. It turns to the nearest enemy that is at most `turn`
- *   (radians) away from the way of a plain bounce, and at most `reach` field units far.
+ *   (radians) away from its way back, and at most `reach` field units far. Its way back is random (the user, 2026-12-21): straight
+ *   back as from a mirror, or `side` radians to the left or to the right of it.
  */
 export const TALISMAN = {
   pouch: { extra: 0.15 },
-  amber: { reach: 4.8 },
-  wing: { refill: 0.7 },
-  clover: { drops: 1.5 },
-  jelly: { extra: 0.4 },
+  amber: { reach: 3.6 },
+  wing: { refill: 0.75 },
+  clover: { drops: 1.3 },
+  jelly: { extra: 0.3 },
   cherries: { chance: 0.4 },
-  horn: { spots: 2, damage: 1.4 },
-  maple: { orbit: 74, seconds: 1.15, radius: 24, restSeconds: 1.6, damage: 3 },
+  horn: { spots: 2, damage: 1.3 },
+  maple: { orbit: 74, seconds: 1.15, radius: 24, restSeconds: 5, damage: 3 },
   nettle: { clear: 420, radius: 270, damage: 8 },
-  pearl: { radius: 120, slow: 0.5 },
-  airbell: { safe: 2.5, radius: 286, damage: 12 },
+  pearl: { radius: 108, slow: 0.5 },
+  airbell: { safe: 2.5, radius: 143, damage: 12 },
   key: { part: 0.9 },
-  rubber: { damage: 0.5, turn: 0.45, reach: 900 },
+  rubber: { damage: 0.5, turn: 0.45, reach: 900, side: 0.6 },
   thistle: { toughness: 1.2, pollen: 0.3 },
-  tooth: { boss: 1.15, others: 0.9 },
+  tooth: { boss: 1.15, others: 0.8 },
 };
 
 /** The toughness of the enemies with these talismans on: the thistle head makes them tougher. */

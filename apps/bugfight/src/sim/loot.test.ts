@@ -361,6 +361,17 @@ test("rubbed amber pulls the clumps from farther away", () => {
   expect(state.score).toBe(1);
 });
 
+test("rubbed amber does not pull the bubbles: only the plain magnet does (the user, 2026-12-21)", () => {
+  const state = emptyField();
+  state.player.talismans = ["amber"];
+  const bubble = dropAt(state.player.x + LOOT.magnetDistance + 60, state.player.y);
+  state.loot.push(bubble);
+  expect(isAmberPulling(state)).toBe(false);
+  run(state, 0.1);
+  // It sways to the sides on its way down, but its home does not go to Seven.
+  expect(bubble.homeX).toBe(state.player.x + LOOT.magnetDistance + 60);
+});
+
 test("a dead Seven collects nothing", () => {
   const state = emptyField();
   state.over = "lost";

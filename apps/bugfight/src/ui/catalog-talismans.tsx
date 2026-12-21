@@ -11,6 +11,7 @@ import type { CampaignProgress } from "../schema.ts";
 import { DoneMark } from "./done-mark.tsx";
 import { TALISMAN_ICONS } from "./talisman-icons.tsx";
 import { useTexts } from "./texts.ts";
+import { PercentText } from "./percent-text.tsx";
 
 /** The talismans in the overview: a card for each one with its price, and the rule how a workshop lays them out. */
 export function CatalogTalismans({ progress }: { progress: CampaignProgress }) {
@@ -54,7 +55,9 @@ export function CatalogTalismans({ progress }: { progress: CampaignProgress }) {
                   {texts.catalogFromChapter(TALISMAN_CHAPTERS[talisman])}
                 </p>
               )}
-              <p className="text-[1cqw] leading-snug text-[#e6d2ad]">{texts.itemTexts[talisman]}</p>
+              <p className="text-[1cqw] leading-snug text-[#e6d2ad]">
+                <PercentText text={texts.itemTexts[talisman]} />
+              </p>
             </div>
           </li>
         ))}

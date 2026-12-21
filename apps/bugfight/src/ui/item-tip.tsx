@@ -1,6 +1,7 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import type { ReactNode } from "react";
 import { DARK_WOOD } from "./wood-style.ts";
+import { PercentText } from "./percent-text.tsx";
 
 /**
  * The point of the board under the middle of each item, for a row of 2, 3, 4, 5, 6, 8 or 12 items (the columns of
@@ -152,7 +153,9 @@ export function ItemTip({
           <span className="text-[1.35cqw] leading-none font-bold text-[#ffd83a] italic">
             {name}
           </span>
-          <span className="text-[1.05cqw] leading-snug text-[#f4f7ee]">{text}</span>
+          <span className="text-[1.05cqw] leading-snug text-[#f4f7ee]">
+            <PercentText text={text} />
+          </span>
         </span>
       </div>
     </div>

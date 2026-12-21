@@ -6,6 +6,10 @@ import type { SpecialWeapon } from "../content/weapons.ts";
 import { SpecialsScreen } from "./specials-screen.tsx";
 import { TEXTS, TextsContext } from "./texts.ts";
 
+/** Finds a text whose percentages are in their own spans (`PercentText`): the element that holds the whole text. */
+const whole = (text: string) => (_: string, element: Element | null) =>
+  element?.textContent === text;
+
 it("chooses one special weapon, and shows what it does", async () => {
   const onBack = vi.fn();
   function Specials() {
@@ -23,7 +27,7 @@ it("chooses one special weapon, and shows what it does", async () => {
   expect(within(group).getByRole("radio", { name: "Chestnut Rocket" })).toBeChecked();
   // The board tells what the chosen one does.
   const board = (text: string) =>
-    screen.queryByText(text, { ignore: "[hidden], script, style, .invisible *" });
+    screen.queryByText(whole(text), { ignore: "[hidden], script, style, .invisible *" });
   expect(board(TEXTS.en.itemTexts.rocket)).toBeInTheDocument();
   await user.click(within(group).getByRole("radio", { name: "Bark Doll" }));
   expect(within(group).getByRole("radio", { name: "Bark Doll" })).toBeChecked();

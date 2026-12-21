@@ -1078,11 +1078,11 @@ describe("the game", () => {
 
   it("gives the look of Seven from the settings to the picture, once for each change", () => {
     const { game, view } = setup();
-    game.setSevenLook("new");
+    game.setSevenLook("classic");
     expect(view.setSevenLook).not.toHaveBeenCalled();
-    game.setSevenLook("classic");
-    game.setSevenLook("classic");
-    expect(view.setSevenLook).toHaveBeenCalledExactlyOnceWith("classic");
+    game.setSevenLook("new");
+    game.setSevenLook("new");
+    expect(view.setSevenLook).toHaveBeenCalledExactlyOnceWith("new");
     game.dispose();
   });
 
@@ -1101,7 +1101,8 @@ describe("the game", () => {
         ? part
         : part.parts?.map(cover).find((found) => found !== undefined);
     await until(() => {
-      expect(cover(view.update.mock.lastCall![1].gallery!.figure.spec.root)?.color).toBe("#1c1b1f");
+      // The black of the classic look, the default (the user, 2026-12-21).
+      expect(cover(view.update.mock.lastCall![1].gallery!.figure.spec.root)?.color).toBe("#1b1b22");
     });
   });
 

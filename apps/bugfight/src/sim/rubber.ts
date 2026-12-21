@@ -2,12 +2,14 @@ import { TALISMAN } from "../content/talismans.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
+import { random } from "./random.ts";
 import type { GameState, Seed } from "./state.ts";
 
 /**
  * The rubber ring (the talisman "rubber"): a stone that hit nothing and reaches the top or a side of the field bounces back one
- * time, with a part of its damage. A plain bounce sends a stone that flew straight up back on its own way, where it just met
- * nobody. Thus it turns a little to the nearest enemy.
+ * time, with a part of its damage. Its way back is random: straight back as from a mirror, or a little to the left or to
+ * the right of it (the user, 2026-12-21). Straight back, a stone that flew straight up flies on its own way, where it
+ * just met nobody. Thus it also turns a little to the nearest enemy.
  */
 
 const TOP = FIELD.height / 2;
@@ -34,6 +36,14 @@ function aimed(state: GameState, { x, y }: Seed, direction: number): number {
   return best;
 }
 
+/** The ways back of a stone: to the left of a mirror bounce, straight back as from a mirror, or to its right. */
+export const BOUNCE_WAYS = [-1, 0, 1] as const;
+
+/** The way back for a random number from 0 to 1: each way has the same chance. */
+export function bounceWayOf(roll: number): (typeof BOUNCE_WAYS)[number] {
+  return BOUNCE_WAYS[Math.min(Math.floor(roll * BOUNCE_WAYS.length), BOUNCE_WAYS.length - 1)] ?? 0;
+}
+
 /** True if the stone is at the edge of the field and the ring can send it back: it bounced not yet and hit nothing. */
 export function canBounce(state: GameState, seed: Seed): boolean {
   if (!state.player.talismans.includes("rubber")) return false;
@@ -50,7 +60,8 @@ export function bounceBack(state: GameState, seed: Seed, events: SimEvent[]): vo
   // The picture shows no jump from the place behind the edge.
   seed.prevX = seed.x;
   seed.prevY = seed.y;
-  const direction = aimed(state, seed, Math.atan2(speedX, speedY));
+  const way = bounceWayOf(random(state));
+  const direction = aimed(state, seed, Math.atan2(speedX, speedY) + way * TALISMAN.rubber.side);
   const speed = Math.hypot(speedX, speedY);
   seed.speedX = Math.sin(direction) * speed;
   seed.speedY = Math.cos(direction) * speed;

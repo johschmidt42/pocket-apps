@@ -4,6 +4,7 @@ import type { Steps } from "../content/workshop.ts";
 import { StepLadder } from "./step-ladder.tsx";
 import type { StepChange } from "./step-values.ts";
 import { useTexts } from "./texts.ts";
+import { PercentText } from "./percent-text.tsx";
 
 /** A text with more letters than this gets a smaller font: it fits the bubble in both languages. */
 const LONG_TEXT = 130;
@@ -57,7 +58,9 @@ export function BenchBubble({
         ) : change !== null ? (
           <ChangeLines {...change} />
         ) : (
-          <span className={cn(text.length > LONG_TEXT && "text-[1.06cqw]")}>{text}</span>
+          <span className={cn(text.length > LONG_TEXT && "text-[1.06cqw]")}>
+            <PercentText text={text} tone="light" />
+          </span>
         )}
       </p>
       {/* 10 units are 1 cqw. The fill covers the line of the bubble where the tail starts. */}
