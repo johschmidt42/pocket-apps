@@ -22,7 +22,7 @@ it("PROTOTYPE: each hit on the same enemy gives 2 % more, up to 20 %, and the ma
   for (let hit = 0; hit < 20; hit++) markSight(state, enemy, events);
   expect(sightFactor(state, enemy)).toBeCloseTo(1.2);
   expect(events.filter((event) => event.type === "sight-full")).toHaveLength(1);
-  for (let tick = 0; tick < 1.2 * 120; tick++) fadeSights(state);
+  for (let tick = 0; tick < 120; tick++) fadeSights(state);
   expect(sightFactor(state, enemy)).toBe(1);
 });
 

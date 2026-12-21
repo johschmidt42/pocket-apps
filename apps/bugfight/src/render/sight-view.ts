@@ -6,13 +6,16 @@ import { SLIP_SECONDS } from "../sim/sight.ts";
 import type { GameState } from "../sim/state.ts";
 import { between } from "./between.ts";
 import { canvasOf, textureOf } from "./canvas-of.ts";
+import { createGlowTexture } from "./glow-texture.ts";
 import { LAYER } from "./stage.ts";
 
 /**
- * PROTOTYPE (`?sight`, branch proto/bugfight-sight): the marks of the sight ("Kimme") on the enemies. A ring with four
- * notches lies around each marked enemy. With each hit, the ring gets tighter and warmer: from a pale gold, wide ring to
- * a tight, red-hot ring. At the most marks, it beats. An enemy that slips out of the sight shows a gray ring that slides
- * off: it grows, turns and fades.
+ * PROTOTYPE (`?sight`, branch proto/bugfight-sight): the marks of the sight ("Kimme") on the enemies, in three looks
+ * to compare (`?sight=glow`, `?sight=marks`, `?sight=sparks`; the user did not like the ring of the first try):
+ * - glow: a warm light behind the marked enemy. It gets larger and hotter with each mark, and beats at the most.
+ * - marks: small notches of brass in a row over the enemy, one for each two marks. The last ones glow red.
+ * - sparks: no lasting sign. Each new mark gives a short flash on the enemy, larger and hotter with each mark.
+ * In each look, an enemy that slips out of the sight gives a short gray puff.
  */
 export type SightView = {
   object: Group;
@@ -20,86 +23,86 @@ export type SightView = {
   dispose: () => void;
 };
 
-/** The ring in radii of the enemy (its diameter): wide at the first mark, tight at the most marks. */
-const WIDE = 4.4;
-const TIGHT = 3;
-const PALE = new Color("#ffe9a8");
-const HOT = new Color("#ff4a1f").multiplyScalar(1.6);
-const SLIP = new Color("#aab3c2");
-/** The marks fade in this last time. */
-const FADE_SECONDS = 0.3;
-/** The gray ring of a slip shows for this time. */
-const SLIP_SHOW = 0.35;
+const LOOKS = ["glow", "marks", "sparks"] as const;
+type SightLook = (typeof LOOKS)[number];
 
-/**
- * The ring: a circle with four notches that point to the middle, as in a sight, and one bright dot for each mark (`pips`),
- * clockwise from the top. White: the material tints it.
- */
-function paintRing(pips: number): HTMLCanvasElement {
-  return canvasOf(100, 100, 2.56, (context) => {
+/** PROTOTYPE: the look from the address. */
+function lookOfAddress(): SightLook {
+  const asked = new URLSearchParams(window.location.search).get("sight");
+  return LOOKS.find((look) => look === asked) ?? "glow";
+}
+
+const PALE = new Color("#ffd27a");
+const HOT = new Color("#ff3a12").multiplyScalar(1.5);
+const SLIP = new Color("#9aa3b2");
+const BRASS = new Color("#f0c050");
+/** The marks fade in this last time. */
+const FADE_SECONDS = 0.25;
+/** The gray puff of a slip shows for this time. */
+const SLIP_SHOW = 0.3;
+/** A flash of the look "sparks" shows for this time. */
+const FLASH_SECONDS = 0.16;
+/** One notch of the look "marks" for this many marks. */
+const MARKS_PER_NOTCH = 2;
+
+/** A notch: a small chevron that points down to the enemy. White: the material tints it. */
+function paintNotch(): HTMLCanvasElement {
+  return canvasOf(20, 14, 6, (context) => {
     context.strokeStyle = "#ffffff";
-    context.fillStyle = "#ffffff";
-    context.lineWidth = 4.5;
-    // Four arcs with gaps between them, at the notches.
-    for (let quarter = 0; quarter < 4; quarter++) {
-      const middle = (quarter * Math.PI) / 2 + Math.PI / 4;
-      context.beginPath();
-      context.arc(0, 0, 40, middle + 0.2, middle + Math.PI / 2 - 0.2);
-      context.stroke();
-    }
-    context.lineWidth = 6;
-    for (let quarter = 0; quarter < 4; quarter++) {
-      const angle = (quarter * Math.PI) / 2 + Math.PI / 4;
-      const [x, y] = [Math.cos(angle), Math.sin(angle)];
-      context.beginPath();
-      context.moveTo(x * 46, y * 46);
-      context.lineTo(x * 29, y * 29);
-      context.stroke();
-    }
-    for (let pip = 0; pip < pips; pip++) {
-      const angle = -Math.PI / 2 + ((pip + 0.5) / SEED_SHOOTER.sight.most) * Math.PI * 2;
-      context.beginPath();
-      context.arc(Math.cos(angle) * 47, Math.sin(angle) * 47, 3.6, 0, Math.PI * 2);
-      context.fill();
-    }
+    context.lineWidth = 3.4;
+    context.beginPath();
+    context.moveTo(-7, -4);
+    context.lineTo(0, 3.5);
+    context.lineTo(7, -4);
+    context.stroke();
   });
 }
 
-type Ring = { mesh: Mesh; material: MeshBasicMaterial };
+type Sprite = { mesh: Mesh; material: MeshBasicMaterial };
+type Flash = { x: number; y: number; size: number; part: number; seconds: number };
 
 export function createSightView(): SightView {
+  const look = lookOfAddress();
   const object = new Group();
   object.name = "sight";
-  // In front of the enemies and of their fire, behind the shots.
-  object.position.z = LAYER.shots - 20;
   const plane = new PlaneGeometry(1, 1);
-  /** One picture for each number of marks, from 0 to the most. */
-  const textures = Array.from({ length: SEED_SHOOTER.sight.most + 1 }, (_, pips) =>
-    textureOf(paintRing(pips)),
-  );
-  const rings: Ring[] = [];
+  const glow = createGlowTexture();
+  const notch = textureOf(paintNotch());
+  const sprites: Sprite[] = [];
+  /** The marks of each enemy in the picture before: a new mark gives a flash (look "sparks"). */
+  let marksBefore = new Map<number, number>();
+  let flashes: Flash[] = [];
   let time = 0;
+  let used = 0;
 
-  const ringAt = (index: number): Ring => {
-    const old = rings[index];
-    if (old !== undefined) return old;
-    const material = new MeshBasicMaterial({
-      map: textures[0] ?? null,
-      transparent: true,
-      blending: AdditiveBlending,
-      depthWrite: false,
-    });
-    const ring = { mesh: new Mesh(plane, material), material };
-    rings.push(ring);
-    object.add(ring.mesh);
-    return ring;
+  /** The next free sprite, with this picture, at this height (z) of the field. */
+  const sprite = (map: typeof glow, z: number): Sprite => {
+    let next = sprites[used];
+    if (next === undefined) {
+      const material = new MeshBasicMaterial({
+        map,
+        transparent: true,
+        blending: AdditiveBlending,
+        depthWrite: false,
+      });
+      next = { mesh: new Mesh(plane, material), material };
+      sprites.push(next);
+      object.add(next.mesh);
+    }
+    used += 1;
+    next.material.map = map;
+    next.mesh.visible = true;
+    next.mesh.position.z = z;
+    next.mesh.rotation.z = 0;
+    return next;
   };
 
   return {
     object,
     update(state, alpha, seconds) {
       time += seconds;
-      let used = 0;
+      used = 0;
+      const marksNow = new Map<number, number>();
       for (const sighted of state.sighted) {
         const enemy = state.enemies.find((candidate) => candidate.id === sighted.id);
         if (enemy === undefined) continue;
@@ -110,37 +113,70 @@ export function createSightView(): SightView {
           const age = SLIP_SECONDS - left;
           if (age > SLIP_SHOW) continue;
           const part = age / SLIP_SHOW;
-          const { mesh, material } = ringAt(used);
-          used += 1;
-          mesh.visible = true;
-          mesh.position.set(at.x, at.y, 0);
-          mesh.rotation.z = part * 1.6;
-          mesh.scale.setScalar(radius * (2.6 + 1.6 * part));
-          material.map = textures[0] ?? null;
+          const { mesh, material } = sprite(glow, LAYER.shots - 20);
+          mesh.position.set(at.x, at.y, mesh.position.z);
+          mesh.scale.setScalar(radius * (2 + 2.5 * part));
           material.color.copy(SLIP);
-          material.opacity = 0.8 * (1 - part);
+          material.opacity = 0.9 * (1 - part);
           continue;
         }
+        marksNow.set(sighted.id, sighted.hits);
         const part = sighted.hits / SEED_SHOOTER.sight.most;
         const full = sighted.hits >= SEED_SHOOTER.sight.most;
-        const beat = full ? 1 + 0.07 * Math.sin(time * 14) : 1;
-        const { mesh, material } = ringAt(used);
-        used += 1;
-        mesh.visible = true;
-        mesh.position.set(at.x, at.y, 0);
-        // The ring stands still: its dots count the marks from the top.
-        mesh.rotation.z = 0;
-        mesh.scale.setScalar(radius * (WIDE + (TIGHT - WIDE) * part) * beat);
-        material.map = textures[sighted.hits] ?? null;
-        material.color.copy(PALE).lerp(HOT, part);
-        material.opacity = (0.55 + 0.45 * part) * Math.min(left / FADE_SECONDS, 1);
+        const fade = Math.min(left / FADE_SECONDS, 1);
+        switch (look) {
+          case "glow": {
+            // Behind the enemy: the body of the enemy covers the middle of the light.
+            const beat = full ? 1 + 0.12 * Math.sin(time * 16) : 1;
+            const { mesh, material } = sprite(glow, -50);
+            mesh.position.set(at.x, at.y, mesh.position.z);
+            mesh.scale.setScalar(radius * (2.4 + 2.2 * part) * beat);
+            material.color.copy(PALE).lerp(HOT, part);
+            material.opacity = (0.45 + 0.55 * part) * fade;
+            break;
+          }
+          case "marks": {
+            const notches = Math.ceil(sighted.hits / MARKS_PER_NOTCH);
+            const most = SEED_SHOOTER.sight.most / MARKS_PER_NOTCH;
+            for (let index = 0; index < notches; index++) {
+              const { mesh, material } = sprite(notch, LAYER.shots - 20);
+              const width = radius * 0.9;
+              mesh.position.set(
+                at.x + (index - (notches - 1) / 2) * width * 0.75,
+                at.y + radius * 1.45 + (full ? Math.sin(time * 14) * 1.5 : 0),
+                mesh.position.z,
+              );
+              mesh.scale.set(width, width * 0.7, 1);
+              material.color.copy(BRASS).lerp(HOT, Math.max(index + 1 - (most - 2), 0) / 2);
+              material.opacity = 0.95 * fade;
+            }
+            break;
+          }
+          case "sparks":
+            if (sighted.hits > (marksBefore.get(sighted.id) ?? 0)) {
+              flashes.push({ x: at.x, y: at.y, size: radius, part, seconds: 0 });
+            }
+            break;
+        }
       }
-      for (const ring of rings.slice(used)) ring.mesh.visible = false;
+      marksBefore = marksNow;
+      for (const flash of flashes) flash.seconds += seconds;
+      flashes = flashes.filter((flash) => flash.seconds < FLASH_SECONDS).slice(-24);
+      for (const flash of flashes) {
+        const age = flash.seconds / FLASH_SECONDS;
+        const { mesh, material } = sprite(glow, LAYER.shots - 20);
+        mesh.position.set(flash.x, flash.y, mesh.position.z);
+        mesh.scale.setScalar(flash.size * (1.6 + 3 * flash.part) * (0.6 + 0.4 * age));
+        material.color.copy(PALE).lerp(HOT, flash.part);
+        material.opacity = (0.6 + 0.4 * flash.part) * (1 - age);
+      }
+      for (const unused of sprites.slice(used)) unused.mesh.visible = false;
     },
     dispose() {
       plane.dispose();
-      for (const texture of textures) texture.dispose();
-      for (const { material } of rings) material.dispose();
+      glow.dispose();
+      notch.dispose();
+      for (const { material } of sprites) material.dispose();
     },
   };
 }

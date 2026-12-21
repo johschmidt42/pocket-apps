@@ -251,7 +251,7 @@ export const SEED_SHOOTER = {
    * `more` damage on it (2 %), up to `most` hits. After `seconds` with no hit on it, the marks are gone. Not on a boss.
    * Some kinds slip out of the sight (`UNSIGHTED` in `sim/sight.ts`).
    */
-  sight: { more: 0.02, most: 10, seconds: 1.2 },
+  sight: { more: 0.02, most: 10, seconds: 1 },
   /**
    * The attachments on the barrel (`SeedTop`, the fork of chapter 5). They go on top of the barrel, the stones, the coating
    * and the drum, and replace none of them.
