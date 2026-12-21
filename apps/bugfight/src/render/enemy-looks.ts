@@ -148,6 +148,11 @@ import { heightOfSpider } from "../sim/cellarspiders.ts";
 import { mayfly, MAYFLY_COLORS, MAYFLY_DEATH_SECONDS } from "../models/mayfly.ts";
 import { MEAL_MOTH_COLORS, MEAL_MOTH_DEATH_SECONDS, mealmoth } from "../models/mealmoth.ts";
 import { silverfish, SILVERFISH_COLORS, SILVERFISH_DEATH_SECONDS } from "../models/silverfish.ts";
+import { fungusgnat, FUNGUS_GNAT_COLORS } from "../models/fungusgnat.ts";
+import { whitefly, WHITEFLY_COLORS } from "../models/whitefly.ts";
+import { froghopper, FROGHOPPER_COLORS } from "../models/froghopper.ts";
+import { SOIL_Y } from "../sim/fungusgnats.ts";
+import { heightOfHopper } from "../sim/froghoppers.ts";
 import { STRIDER } from "../content/swimmers.ts";
 import { leapOfStrider } from "../sim/striders.ts";
 import { EGG_CLUSTER, GREENBOTTLE } from "../content/flies.ts";
@@ -1533,6 +1538,86 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       fastest: 330,
       size: 5,
       fall: 260,
+    },
+  },
+  fungusgnat: {
+    figure: fungusgnat,
+    motion: byState({
+      waiting: "hover",
+      warning: "ascend",
+      rising: "ascend",
+      turning: "hover",
+      hovering: "hover",
+      quivering: "quiver",
+      diving: "plunge",
+    }),
+    attackMotions: ["quiver", "plunge"],
+    input: null,
+    seenFromAbove: (enemy) => ({
+      front: enemy,
+      atOnce: enemy.state === "rising" || enemy.state === "quivering" || enemy.state === "diving",
+    }),
+    carrier: null,
+    lantern: null,
+    // In the soil, it has no picture. Out of the soil, it fades in.
+    opacity: (enemy) =>
+      enemy.state === "warning" ? 0 : Math.min(1, Math.max(0, (enemy.y - SOIL_Y - 30) / 70)),
+    // Bits of its dark body and its smoky wings.
+    splinters: {
+      ...SPLINTERS,
+      count: 7,
+      colors: [new Color(FUNGUS_GNAT_COLORS.body), new Color(FUNGUS_GNAT_COLORS.wing)],
+      size: 4,
+      fall: 300,
+    },
+  },
+  whitefly: {
+    figure: whitefly,
+    motion: (enemy) => (enemy.sinking ? "sink" : "hover"),
+    attackMotions: ["sink"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: enemy.sinking }),
+    carrier: null,
+    lantern: null,
+    // The wax of its wings: it sails down as white dust.
+    splinters: {
+      ...SPLINTERS,
+      count: 6,
+      colors: [new Color(WHITEFLY_COLORS.wax), new Color(WHITEFLY_COLORS.waxShade)],
+      fastest: 200,
+      size: 4,
+      fall: 80,
+    },
+  },
+  froghopper: {
+    figure: froghopper,
+    motion: byState({
+      waiting: "leap",
+      sitting: "sit",
+      crouching: "crouch",
+      leaping: "leap",
+      landing: "land",
+    }),
+    attackMotions: ["crouch", "leap"],
+    input: null,
+    seenFromAbove: (enemy) => ({
+      front: enemy,
+      atOnce: enemy.state === "leaping" || enemy.state === "crouching",
+    }),
+    carrier: null,
+    lantern: null,
+    // High in its leap, it is nearer to the camera.
+    size: (enemy) => 1 + 0.55 * heightOfHopper(enemy),
+    deathSeconds: 0.75,
+    // Splinters of its brown wing covers and its cream bands.
+    splinters: {
+      ...SPLINTERS,
+      count: 11,
+      colors: [
+        new Color(FROGHOPPER_COLORS.wing),
+        new Color(FROGHOPPER_COLORS.band),
+        new Color(FROGHOPPER_COLORS.head),
+      ],
     },
   },
   weaver: {

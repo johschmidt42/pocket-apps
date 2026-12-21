@@ -352,6 +352,32 @@ import { addPearls, firstPearlAttack, movePearl, pearlsPlay, pushPearl } from ".
 import { isAdrift, isBreakable, movePlant, plantBroke, plantShapeOf } from "./pearl-plants.ts";
 import { MEAL_MOTH } from "../content/lightfolk.ts";
 import { addMealmoths, lineOfMoth, moveMealmoth } from "./mealmoths.ts";
+import {
+  addFungusgnats,
+  firstGnatAttack,
+  isInSoil,
+  lineOfGnat,
+  moveFungusgnat,
+  startGnatAttacks,
+} from "./fungusgnats.ts";
+import {
+  addWhiteflies,
+  firstWhiteflyAttack,
+  lineOfWhitefly,
+  moveClouds,
+  moveWhitefly,
+  splitCloud,
+  whiteflyDamage,
+} from "./whiteflies.ts";
+import {
+  addFroghoppers,
+  firstFroghopperAttack,
+  isOverSeven,
+  lineOfHopper,
+  moveFroghopper,
+  startFroghopperAttacks,
+} from "./froghoppers.ts";
+import { FROGHOPPER } from "../content/pests.ts";
 import { firstMothAttack, flareMoon, moveFlocks } from "./moth-flocks.ts";
 import { firstShoals, moveShoals } from "./shoals.ts";
 import {
@@ -1433,6 +1459,50 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     moreBodies: backOfSilverfish,
     moreTargets: backOfSilverfish,
     botIgnores: isSilverfishOut,
+    botWeapon: () => "own",
+  },
+  // The fungus gnats (see `fungusgnats.ts`): they rise in columns out of the soil, and dive from their places at the top.
+  fungusgnat: {
+    ...PLAIN,
+    add: addFungusgnats,
+    move: moveFungusgnat,
+    startAttacks: startGnatAttacks,
+    // In the soil, also under the crumbs of the warning, no weapon reaches it, and it does not hurt.
+    hidden: isInSoil,
+    harmless: isInSoil,
+    inLine: lineOfGnat,
+    // The bot gets out of a column and a dive, and shoots at the gnats at their places.
+    botIgnores: (gnat) => isInSoil(gnat) || gnat.state === "rising" || gnat.state === "diving",
+    botWeapon: () => "own",
+  },
+  // The whiteflies in their clouds (see `whiteflies.ts`). The clouds move in `startAttacks`. A dead fly breaks its cloud.
+  whitefly: {
+    ...PLAIN,
+    add: addWhiteflies,
+    move: (state, fly) => {
+      moveWhitefly(state, fly);
+    },
+    startAttacks: moveClouds,
+    damage: whiteflyDamage,
+    onHurt: (state, fly, _before, events) => {
+      splitCloud(state, fly, events);
+    },
+    inLine: lineOfWhitefly,
+    botWeapon: () => "own",
+  },
+  // The froghoppers (see `froghoppers.ts`): each leap leaves a ball of foam that stops the stones.
+  froghopper: {
+    ...PLAIN,
+    add: addFroghoppers,
+    move: moveFroghopper,
+    startAttacks: startFroghopperAttacks,
+    // High in its leap, it is over Seven.
+    harmless: isOverSeven,
+    inLine: lineOfHopper,
+    // In the air it is too fast for the bot: it waits for the landing. After a pounce, it keeps away from it.
+    botIgnores: (hopper) => hopper.state === "leaping",
+    botKeep: (hopper) =>
+      hopper.pounce && hopper.state === "landing" ? FROGHOPPER.radius + 80 : null,
     botWeapon: () => "own",
   },
   // The whirligig beetles in their whirls (see `whirligigs.ts`). The whirls move in `startAttacks` (see `whirls.ts`).
@@ -2759,6 +2829,9 @@ export function firstAttacks(): Attacks {
     millipede: firstMillipedes(),
     mealmoth: firstMothAttack(),
     silverfish: firstShoals(),
+    fungusgnat: firstGnatAttack(),
+    whitefly: firstWhiteflyAttack(),
+    froghopper: firstFroghopperAttack(),
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),
     raindrop: firstLightning(),

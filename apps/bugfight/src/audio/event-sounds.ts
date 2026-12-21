@@ -202,6 +202,23 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "mayfly-gather": "mayflyGather",
   "mayfly-ring": "mayflyRing",
   // The meal moths: a flare draws many, a flock winds up, its line flies off.
+  // The pests of the greenhouse: the columns and the dives of the fungus gnats, the clouds of the whiteflies, the leaps and
+  // the foam of the froghoppers.
+  "gnat-column": "gnatColumn",
+  "gnat-crumbs": "gnatCrumbs",
+  "gnat-rise": "gnatRise",
+  "gnat-dive": "gnatDive",
+  "whitefly-split": "whiteflySplit",
+  "whitefly-join": "whiteflyJoin",
+  "whitefly-sink": "whiteflySink",
+  "honeydew-drop": "honeydewDrop",
+  "hopper-crouch": "hopperCrouch",
+  "hopper-leap": "hopperLeap",
+  "hopper-land": "hopperLand",
+  "hopper-spit": "hopperSpit",
+  "foam-puff": "foamPuff",
+  "foam-catch": "foamCatch",
+  "foam-burst": "foamBurst",
   "moth-lure": "mothLure",
   "moth-gather": "mothGather",
   "moth-line": "mothLine",
@@ -642,6 +659,9 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   damselfly: "wasp",
   mayfly: "mosquito",
   mealmoth: "soft",
+  fungusgnat: "mosquito",
+  whitefly: "soft",
+  froghopper: "shell",
   silverfish: "shell",
   bottle: "shell",
   chaser: "wasp",
@@ -733,6 +753,10 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   // The folk of the cellar.
   mealmoth: "deathMoth",
   silverfish: "deathSilverfish",
+  // Takes of other deaths until their own takes come (ch6-pests.tsv).
+  fungusgnat: "deathMidge",
+  whitefly: "deathMoth",
+  froghopper: "deathCricket",
   // The guests of the picnic.
   hoverfly: "deathHoverfly",
   housefly: "deathHousefly",

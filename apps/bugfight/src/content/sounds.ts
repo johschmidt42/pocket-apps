@@ -440,6 +440,22 @@ export const SOUND_NAMES = [
   "silverFlee",
   "silverScales",
   "deathSilverfish",
+  // The pests of the greenhouse (chapter 6).
+  "gnatColumn",
+  "gnatCrumbs",
+  "gnatRise",
+  "gnatDive",
+  "whiteflySplit",
+  "whiteflyJoin",
+  "whiteflySink",
+  "honeydewDrop",
+  "hopperCrouch",
+  "hopperLeap",
+  "hopperLand",
+  "hopperSpit",
+  "foamPuff",
+  "foamCatch",
+  "foamBurst",
   "lampFlare",
   "louseCurl",
   "lousePush",
@@ -1833,6 +1849,21 @@ const CATALOG = {
   silverFlee: takes("silverFlee", [0.19, 0.19], 0.2), // -38
   silverScales: takes("silverScales", [0.34, 0.26], 0.08), // -37
   deathSilverfish: takes("deathSilverfish", [0.21, 0.21], 0.08), // -37
+  gnatColumn: oneTake("clodCrunch-1", 0.28, 0.5), // A take of another sound until its own take comes (ch6-pests.tsv).
+  gnatCrumbs: oneTake("clodCrunch-1", 0.16, 0.45), // A take of another sound until its own take comes (ch6-pests.tsv).
+  gnatRise: oneTake("hoverDart-1", 0.24, 0.3), // A take of another sound until its own take comes (ch6-pests.tsv).
+  gnatDive: oneTake("mosquitoDive-1", 0.28, 0.2), // A take of another sound until its own take comes (ch6-pests.tsv).
+  whiteflySplit: oneTake("puffBurst-1", 0.3, 0.12), // A take of another sound until its own take comes (ch6-pests.tsv).
+  whiteflyJoin: oneTake("mothGather-1", 0.24, 0.4), // A take of another sound until its own take comes (ch6-pests.tsv).
+  whiteflySink: oneTake("swarmWarn-1", 0.28, 0.5), // A take of another sound until its own take comes (ch6-pests.tsv).
+  honeydewDrop: oneTake("honeyDrop-1", 0.18, 0.25), // A take of another sound until its own take comes (ch6-pests.tsv).
+  hopperCrouch: oneTake("beetleWarn-1", 0.24, 0.2), // A take of another sound until its own take comes (ch6-pests.tsv).
+  hopperLeap: oneTake("striderLeap-1", 0.3, 0.12), // A take of another sound until its own take comes (ch6-pests.tsv).
+  hopperLand: oneTake("leapLand-1", 0.28, 0.12), // A take of another sound until its own take comes (ch6-pests.tsv).
+  hopperSpit: oneTake("venomSpit-1", 0.24, 0.2), // A take of another sound until its own take comes (ch6-pests.tsv).
+  foamPuff: oneTake("corkFoam-1", 0.24, 0.12), // A take of another sound until its own take comes (ch6-pests.tsv).
+  foamCatch: oneTake("hitHoney-1", 0.2, 0.08), // A take of another sound until its own take comes (ch6-pests.tsv).
+  foamBurst: oneTake("airbellBurst-1", 0.24, 0.12), // A take of another sound until its own take comes (ch6-pests.tsv).
   lampFlare: takes("lampFlare", [0.26, 0.3, 0.26], 0.08), // -36
   louseCurl: takes("louseCurl", [0.46, 0.24], 0.06), // -38
   lousePush: takes("lousePush", [0.73, 0.68], 0.06), // -38

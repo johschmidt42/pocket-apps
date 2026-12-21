@@ -94,6 +94,9 @@ import { greenbottle } from "./greenbottle.ts";
 import { eggcluster } from "./eggcluster.ts";
 import { mealmoth } from "./mealmoth.ts";
 import { silverfish } from "./silverfish.ts";
+import { fungusgnat } from "./fungusgnat.ts";
+import { whitefly } from "./whitefly.ts";
+import { froghopper } from "./froghopper.ts";
 import { whirligig } from "./whirligig.ts";
 import { strider } from "./strider.ts";
 import { damselfly } from "./damselfly.ts";
@@ -188,6 +191,9 @@ export const FIGURES: Figure[] = [
   whirligig,
   mealmoth,
   silverfish,
+  fungusgnat,
+  whitefly,
+  froghopper,
   strider,
   damselfly,
   mayfly,

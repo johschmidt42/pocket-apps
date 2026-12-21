@@ -1633,6 +1633,137 @@ const silverfish = (
   </>
 );
 
+/** The fungus gnat from above: a thin dark body, smoky wings with a dark fork, long legs and antennae of beads. */
+const fungusgnat = (
+  <>
+    {both(
+      <>
+        <path
+          d="M18 11 L11 6 L8 2 M18 15 L9 16 L4 20 M18.4 19 L12 26 L9 33"
+          fill="none"
+          stroke="#75685d"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M18.6 6 C17 3.6 15.4 2.4 13.4 1.6"
+          fill="none"
+          stroke="#4b4240"
+          strokeWidth="1.3"
+          strokeDasharray="1.8 0.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M18 14 C13 15 7.6 20 7 26.5 C7.4 30 10.6 30.4 13 28 C16 25 17.8 19.6 18.6 15.4 Z"
+          fill="#8e8a91"
+          fillOpacity="0.75"
+          stroke={OUTLINE}
+          strokeWidth="1.3"
+        />
+        <path
+          d="M16.6 16.4 C14.6 19.6 12.4 22.6 10.2 25.8 M13.8 20.6 L14.6 27"
+          fill="none"
+          stroke="#4a4548"
+          strokeWidth="1.1"
+        />
+      </>,
+    )}
+    <ellipse cx="20" cy="26" rx="2.8" ry="9" fill="#2f2a2c" stroke={OUTLINE} strokeWidth="1.5" />
+    <path d="M17.6 24 H22.4 M17.8 28 H22.2" stroke="#5d5350" strokeWidth="1.1" />
+    <ellipse cx="20" cy="14.5" rx="4.4" ry="5" fill="#3d3537" stroke={OUTLINE} strokeWidth="1.5" />
+    <circle cx="20" cy="8" r="3" fill="#272224" stroke={OUTLINE} strokeWidth="1.4" />
+    {both(<>{eye(18.4, 7.4, 1.5)}</>)}
+  </>
+);
+
+/** The whitefly from above: four powdery white wings in a roof, a pale yellow body and small red eyes. */
+const whitefly = (
+  <>
+    {both(
+      <>
+        <path
+          d="M18.4 9 C16 5 13 3.4 10 3.6"
+          fill="none"
+          stroke="#8c8678"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M18.4 18 C13 19 6 24 5.2 30.4 C6 35 12.4 35.6 16 31.6 C18.4 28.6 19.4 23.6 19.6 19 Z"
+          fill="#cfcbc0"
+          stroke={OUTLINE}
+          strokeWidth="1.4"
+        />
+        <path
+          d="M18.6 13 C12 11.4 4.4 14 3 20.4 C2.6 26.6 9 28 13.6 25.4 C17 23.4 19 19 19.6 15 Z"
+          fill="#ece9e0"
+          stroke={OUTLINE}
+          strokeWidth="1.5"
+        />
+        <path
+          d="M6.6 16.6 C8.4 15.4 11 15 13.4 15.4"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </>,
+    )}
+    <ellipse cx="20" cy="22" rx="2.8" ry="7" fill="#e9d77a" stroke={OUTLINE} strokeWidth="1.4" />
+    <ellipse cx="20" cy="11" rx="4.2" ry="3.6" fill="#e6e3da" stroke={OUTLINE} strokeWidth="1.4" />
+    {both(<circle cx="17.4" cy="10.4" r="1.7" fill="#a8322a" />)}
+  </>
+);
+
+/** The froghopper from above: a stout brown drop with two cream bands, a wide head with eyes at its corners, and thick hind legs. */
+const froghopper = (
+  <>
+    {both(
+      <>
+        <path
+          d="M13 22 L7.6 27.6 L10 37 M14 15 L8.6 14.4 M14.6 11 L10.6 8"
+          fill="none"
+          stroke="#a87848"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M8.2 31 L6.4 31.6 M9.2 35 L7.4 35.8"
+          stroke="#3e2716"
+          strokeWidth="1"
+          strokeLinecap="round"
+        />
+        <path
+          d="M19.8 13.6 C15 13.6 11.6 17 11.8 23 C12 30 15.6 35.6 19.8 37.6 Z"
+          fill="#8b5a33"
+          stroke={OUTLINE}
+          strokeWidth="1.6"
+        />
+        <path
+          d="M19.6 20 C17 19.4 14.2 20.2 12.4 21.6 M19.6 28.4 C17.4 28 15 28.8 13.6 30"
+          fill="none"
+          stroke="#e8d3a6"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      </>,
+    )}
+    <path d="M20 13.4 V37.6" stroke="#5f3a20" strokeWidth="1.2" />
+    <ellipse
+      cx="20"
+      cy="12.6"
+      rx="7.6"
+      ry="3.8"
+      fill="#9c6a3d"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    <ellipse cx="20" cy="7.6" rx="8.6" ry="3.4" fill="#c99b63" stroke={OUTLINE} strokeWidth="1.6" />
+    <ellipse cx="20" cy="5.8" rx="4.4" ry="1.6" fill="#ead6a9" />
+    {both(<>{eye(12.4, 7.4, 2.2)}</>)}
+  </>
+);
+
 /** The mayfly from above: large pale wings and three long threads at its tail. */
 const mayfly = (
   <>
@@ -1789,6 +1920,9 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   millipedes: millipede,
   mealmoths: mealmoth,
   silverfish,
+  fungusgnats: fungusgnat,
+  whiteflies: whitefly,
+  froghoppers: froghopper,
   all,
 };
 

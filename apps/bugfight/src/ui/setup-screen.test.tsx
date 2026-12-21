@@ -125,6 +125,8 @@ const ENEMIES = {
     "Damselflies",
     "Mayflies",
     "Meal Moths",
+    "Fungus Gnats",
+    "Whiteflies",
   ],
   Beetles: [
     "Rhino Beetles",
@@ -139,6 +141,7 @@ const ENEMIES = {
     "Water Scorpions",
     "Whirligigs",
     "Water Striders",
+    "Froghoppers",
   ],
   Crawlers: [
     "Caterpillars",

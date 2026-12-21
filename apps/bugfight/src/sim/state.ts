@@ -60,6 +60,14 @@ import type {
   Woodlouse,
 } from "./state-cellar.ts";
 import type { Chain, Side } from "./state-enemy-base.ts";
+import type {
+  Foam,
+  Froghopper,
+  Fungusgnat,
+  GnatColumn,
+  Whitefly,
+  WhiteflyCloud,
+} from "./state-pests.ts";
 import type { Egg, Puffball, RollBall, Roller, Thief } from "./state-forest.ts";
 import type { LessonState } from "./state-lesson.ts";
 import type { Aphid, Clod, Drone, Fall, Honeypot, Princess, Raft, Raindrop } from "./state-nest.ts";
@@ -171,6 +179,7 @@ export type * from "./state-forest.ts";
 export type * from "./state-picnic.ts";
 export type * from "./state-pond.ts";
 export type * from "./state-cellar.ts";
+export type * from "./state-pests.ts";
 export type * from "./state-boss-seedcracker.ts";
 export type * from "./state-boss-giantcutter.ts";
 export type * from "./state-boss-bulletant.ts";
@@ -240,6 +249,9 @@ export type Enemy =
   | Millipede
   | Mealmoth
   | Silverfish
+  | Fungusgnat
+  | Whitefly
+  | Froghopper
   | Weaver
   | Argiope
   | Mother
@@ -405,6 +417,18 @@ export type Attacks = {
   mealmoth: { ticks: number; flocks: MothFlock[]; dust: MothDust[]; nextDust: number };
   /** After `ticks`, the next shoal of silverfish rushes. `drift`: how far the ground went down. */
   silverfish: { ticks: number; drift: number; shoals: Shoal[] };
+  /** The fungus gnats: the ticks to the next column, dive and spit, and the columns in their warning. */
+  fungusgnat: {
+    columnTicks: number;
+    diveTicks: number;
+    spitTicks: number;
+    columns: GnatColumn[];
+    nextColumn: number;
+  };
+  /** The clouds of the whiteflies, the next id of a cloud, and the ticks to the next sink. */
+  whitefly: { clouds: WhiteflyCloud[]; nextCloud: number; sinkTicks: number };
+  /** The balls of foam of the froghoppers, the next id of one, and the ticks to the next pounce. */
+  froghopper: { foams: Foam[]; nextFoam: number; pounceTicks: number };
   /** After `ticks`, the next weaver can bite. */
   weaver: Countdown;
   /** After `ticks`, the next wasp spider can bite. */
