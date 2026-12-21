@@ -6,6 +6,7 @@ import {
   draftSchema,
   emptyDraft,
   moveDraft,
+  sameField,
   type Draft,
 } from "./draft.ts";
 import { BOOK, CAR, MONITOR, WORK } from "./test-data.ts";
@@ -105,5 +106,31 @@ describe("draft", () => {
     expect(message({ lines: [line({ categoryId: "a1" })] })).toBe(
       "Wähle eine Kategorie für „Buch“.",
     );
+  });
+
+  it("names the field of the first problem", () => {
+    const field = (changes: Partial<Draft>) => {
+      const check = checkDraft(draft(changes), GROUPS);
+      return check.kind === "error" ? check.field : null;
+    };
+    expect(field({ groupId: "nope" })).toEqual({ kind: "group" });
+    expect(field({ date: "" })).toEqual({ kind: "date" });
+    expect(field({ title: " " })).toEqual({ kind: "title" });
+    expect(field({ total: "viel" })).toEqual({ kind: "total" });
+    expect(field({ lines: [] })).toEqual({ kind: "lines" });
+    expect(field({ lines: [line({ text: "" })] })).toEqual({ kind: "text", lineId: "l1" });
+    expect(field({ lines: [line({ amount: "x" })] })).toEqual({ kind: "amount", lineId: "l1" });
+    expect(field({ lines: [line({ categoryId: "a1" })] })).toEqual({
+      kind: "category",
+      lineId: "l1",
+    });
+  });
+
+  it("knows the same field", () => {
+    expect(sameField({ kind: "title" }, { kind: "title" })).toBe(true);
+    expect(sameField({ kind: "title" }, { kind: "date" })).toBe(false);
+    expect(sameField({ kind: "text", lineId: "l1" }, { kind: "text", lineId: "l1" })).toBe(true);
+    expect(sameField({ kind: "text", lineId: "l1" }, { kind: "text", lineId: "l2" })).toBe(false);
+    expect(sameField({ kind: "text", lineId: "l1" }, { kind: "amount", lineId: "l1" })).toBe(false);
   });
 });

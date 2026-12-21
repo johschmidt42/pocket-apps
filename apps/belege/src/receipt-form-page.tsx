@@ -37,7 +37,17 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
-import { checkDraft, checkedSum, moveDraft, type Draft, type DraftLine } from "./draft.ts";
+import {
+  checkDraft,
+  checkedSum,
+  linePartId,
+  moveDraft,
+  sameField,
+  type Draft,
+  type DraftField,
+  type DraftLine,
+  type LinePart,
+} from "./draft.ts";
 import { LineRow } from "./line-row.tsx";
 import { formatEuro } from "./money.ts";
 import { DropHint } from "./drop-hint.tsx";
@@ -97,6 +107,48 @@ async function fileMessage(file: File): Promise<AiMessage | string> {
   return "Die KI liest nur Fotos und PDF-Dateien.";
 }
 
+const ADD_LINE_ID = "receipt-add-line";
+
+/** The id of the input of a field: the form focuses it after a failed save. */
+function fieldId(field: DraftField, draft: Draft): string {
+  switch (field.kind) {
+    case "group":
+      return "receipt-group";
+    case "date":
+      return "receipt-date";
+    case "title":
+      return "receipt-title";
+    case "total":
+      return "receipt-total";
+    case "lines": {
+      const first = draft.lines[0];
+      return first ? linePartId(first.id, "check") : ADD_LINE_ID;
+    }
+    case "text":
+    case "amount":
+    case "category":
+      return linePartId(field.lineId, field.kind);
+  }
+}
+
+/** The part of a line with the problem `field`, or `null`. */
+function linePart(field: DraftField | undefined, lineId: string): LinePart | null {
+  if (!field) return null;
+  switch (field.kind) {
+    case "group":
+    case "date":
+    case "title":
+    case "total":
+      return null;
+    case "lines":
+      return "check";
+    case "text":
+    case "amount":
+    case "category":
+      return field.lineId === lineId ? field.kind : null;
+  }
+}
+
 /**
  * The form of a new or a saved receipt. The user picks a photo or a PDF file, lets the AI read
  * it, checks the lines that count and saves. Without the AI, the user types the lines.
@@ -117,6 +169,8 @@ export function ReceiptFormPage({
   const [file, setFile] = useState<File | null>(initialFile);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [error, setError] = useState<string | null>(null);
+  // The field with the problem of the last save. It has a red frame until the user fixes it.
+  const [problem, setProblem] = useState<DraftField | null>(null);
   const [usage, setUsage] = useState<AiUsage | null>(null);
   // True after the AI read the picked file. Then a new read is a quiet button with a question.
   const [readDone, setReadDone] = useState(false);
@@ -280,10 +334,14 @@ export function ReceiptFormPage({
     }
     const check = checkDraft(draft, data.groups);
     if (check.kind === "error") {
-      setError(check.message);
+      setError(null);
+      setProblem(check.field);
+      // The focus scrolls the page to the field. On a phone, the keyboard opens for it.
+      document.getElementById(fieldId(check.field, draft))?.focus();
       return;
     }
     setError(null);
+    setProblem(null);
     const id = receipt?.id ?? newId();
     const oldFile = receipt?.file ?? null;
     const savedFile = await saveFile(id, check.fields, oldFile);
@@ -298,6 +356,11 @@ export function ReceiptFormPage({
   }
 
   const sum = checkedSum(draft);
+  // The problem of the last save, as long as the form still has it.
+  const recheck = problem ? checkDraft(draft, data.groups) : null;
+  const open =
+    problem && recheck?.kind === "error" && sameField(recheck.field, problem) ? recheck : null;
+  const invalid = (kind: DraftField["kind"]) => open?.field.kind === kind;
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
@@ -404,6 +467,7 @@ export function ReceiptFormPage({
             <Field label="Gruppe" id="receipt-group">
               <NativeSelect
                 id="receipt-group"
+                aria-invalid={invalid("group")}
                 className="w-full"
                 value={group.id}
                 disabled={busy}
@@ -422,6 +486,7 @@ export function ReceiptFormPage({
             <Field label="Datum der Zahlung" id="receipt-date">
               <Input
                 id="receipt-date"
+                aria-invalid={invalid("date")}
                 type="date"
                 value={draft.date}
                 disabled={busy}
@@ -435,6 +500,7 @@ export function ReceiptFormPage({
                 <div className="relative">
                   <Input
                     id="receipt-title"
+                    aria-invalid={invalid("title")}
                     className={ai.status === "ready" ? "pr-11" : ""}
                     value={draft.title}
                     placeholder="z. B. Fachbuch TypeScript"
@@ -502,6 +568,7 @@ export function ReceiptFormPage({
             <Field label="Summe der ganzen Rechnung (optional)" id="receipt-total">
               <EuroInput
                 id="receipt-total"
+                aria-invalid={invalid("total")}
                 value={draft.total}
                 placeholder="0,00"
                 disabled={busy}
@@ -533,6 +600,7 @@ export function ReceiptFormPage({
                     number={index + 1}
                     categories={group.categories}
                     disabled={busy}
+                    invalid={linePart(open?.field, line.id)}
                     onChange={changeLine}
                     onRemove={() => {
                       onDraft({
@@ -546,6 +614,7 @@ export function ReceiptFormPage({
             )}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Button
+                id={ADD_LINE_ID}
                 type="button"
                 variant="outline"
                 size="sm"
@@ -584,9 +653,9 @@ export function ReceiptFormPage({
 
         {usage && <AiUsageSummary usage={usage} label="KI bisher" />}
 
-        {error && (
+        {(error ?? open) && (
           <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
+            <AlertDescription>{error ?? open?.message}</AlertDescription>
           </Alert>
         )}
 

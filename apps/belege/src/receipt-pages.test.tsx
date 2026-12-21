@@ -56,8 +56,28 @@ describe("a new receipt", () => {
 
     await user.click(screen.getByRole("button", { name: "Speichern" }));
     expect(screen.getByText("Gib dem Beleg einen Titel.")).toBeInTheDocument();
+    const title = screen.getByLabelText("Titel");
+    expect(title).toHaveFocus();
+    expect(title).toHaveAttribute("aria-invalid", "true");
 
-    await user.type(screen.getByLabelText("Titel"), "USB-Kabel");
+    await user.type(title, "USB-Kabel");
+    expect(title).toHaveAttribute("aria-invalid", "false");
+    expect(screen.queryByText("Gib dem Beleg einen Titel.")).not.toBeInTheDocument();
+
+    // Without lines, the focus goes to the button that adds one.
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    expect(screen.getByText("Hake mindestens eine Position an.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Position hinzufügen" })).toHaveFocus();
+
+    // A line without an amount: the focus goes to its amount.
+    await user.click(screen.getByRole("button", { name: "Position hinzufügen" }));
+    await user.type(screen.getByLabelText("Text von Position 1"), "Kabel");
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    const amount = screen.getByLabelText("Betrag von Kabel");
+    expect(amount).toHaveFocus();
+    expect(amount).toHaveAttribute("aria-invalid", "true");
+    await user.click(screen.getByRole("button", { name: "Kabel entfernen" }));
+
     await user.type(screen.getByLabelText("Händler"), "Saturn");
     await user.type(screen.getByLabelText("Summe der ganzen Rechnung (optional)"), "9,99");
     await user.type(screen.getByLabelText("Notiz"), "Für den Laptop");
@@ -103,6 +123,18 @@ describe("a new receipt", () => {
     const request = ask.mock.calls[0]?.[0] as Parameters<AskAi>[0];
     expect(request.messages[0]).toMatchObject({ role: "user", pdfs: [{ base64: "JVBERi0xLjQ=" }] });
     expect(request.instructions).toContain('"Werbungskosten"');
+
+    // No line checked: the focus goes to the first check mark, and all check marks are red.
+    await user.click(screen.getByRole("checkbox", { name: "Fachbuch Go übernehmen" }));
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    const book = screen.getByRole("checkbox", { name: "Fachbuch Go übernehmen" });
+    expect(book).toHaveFocus();
+    expect(screen.getByRole("checkbox", { name: "Zahnbürste übernehmen" })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    await user.click(book);
+    expect(book).toHaveAttribute("aria-invalid", "false");
 
     // Take the toothbrush, then not; remove it.
     await user.click(screen.getByRole("checkbox", { name: "Zahnbürste übernehmen" }));

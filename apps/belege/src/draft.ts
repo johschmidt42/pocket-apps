@@ -97,30 +97,60 @@ export type DraftCheck =
       kind: "ok";
       fields: Omit<Receipt, "id" | "file">;
     }
-  | { kind: "error"; message: string };
+  | { kind: "error"; message: string; field: DraftField };
 
-/** Checks the form. Gives the fields of the receipt, or the first problem as a German sentence. */
+/** The field of the form with a problem: a field of the receipt, the lines, or a part of a line. */
+export type DraftField =
+  | { kind: "group" | "date" | "title" | "total" | "lines" }
+  | { kind: "text" | "amount" | "category"; lineId: string };
+
+/** A part of a line in the form. */
+export type LinePart = "check" | "text" | "amount" | "category";
+
+/** The id of the input of one part of a line. The form uses it to focus a part with a problem. */
+export function linePartId(lineId: string, part: LinePart): string {
+  return `line-${lineId}-${part}`;
+}
+
+/** True if `a` and `b` are the same field. */
+export function sameField(a: DraftField, b: DraftField): boolean {
+  if (a.kind !== b.kind) return false;
+  return !("lineId" in a) || !("lineId" in b) || a.lineId === b.lineId;
+}
+
+function problem(message: string, field: DraftField): DraftCheck {
+  return { kind: "error", message, field };
+}
+
+/**
+ * Checks the form. Gives the fields of the receipt, or the first problem as a German sentence
+ * with its field.
+ */
 export function checkDraft(draft: Draft, groups: readonly Group[]): DraftCheck {
   const group = groups.find((item) => item.id === draft.groupId);
-  if (!group) return { kind: "error", message: "Wähle eine Gruppe." };
+  if (!group) return problem("Wähle eine Gruppe.", { kind: "group" });
   if (!ISO_DAY.safeParse(draft.date).success) {
-    return { kind: "error", message: "Gib das Datum der Zahlung ein." };
+    return problem("Gib das Datum der Zahlung ein.", { kind: "date" });
   }
-  if (draft.title.trim() === "") return { kind: "error", message: "Gib dem Beleg einen Titel." };
+  if (draft.title.trim() === "") return problem("Gib dem Beleg einen Titel.", { kind: "title" });
   const total = draft.total.trim() === "" ? null : parseEuro(draft.total);
   if (total === null && draft.total.trim() !== "") {
-    return { kind: "error", message: "Die Gesamtsumme ist kein Betrag." };
+    return problem("Die Gesamtsumme ist kein Betrag.", { kind: "total" });
   }
   const checked = draft.lines.filter((line) => line.checked);
-  if (checked.length === 0) return { kind: "error", message: "Hake mindestens eine Position an." };
+  if (checked.length === 0) return problem("Hake mindestens eine Position an.", { kind: "lines" });
   const items: Item[] = [];
   for (const [index, line] of checked.entries()) {
     const name = line.text.trim() === "" ? `Position ${String(index + 1)}` : `„${line.text}“`;
-    if (line.text.trim() === "") return { kind: "error", message: `${name} hat keinen Text.` };
+    if (line.text.trim() === "") {
+      return problem(`${name} hat keinen Text.`, { kind: "text", lineId: line.id });
+    }
     const cents = parseEuro(line.amount);
-    if (cents === null) return { kind: "error", message: `${name} hat keinen gültigen Betrag.` };
+    if (cents === null) {
+      return problem(`${name} hat keinen gültigen Betrag.`, { kind: "amount", lineId: line.id });
+    }
     if (!group.categories.some((category) => category.id === line.categoryId)) {
-      return { kind: "error", message: `Wähle eine Kategorie für ${name}.` };
+      return problem(`Wähle eine Kategorie für ${name}.`, { kind: "category", lineId: line.id });
     }
     items.push({
       id: line.id,
