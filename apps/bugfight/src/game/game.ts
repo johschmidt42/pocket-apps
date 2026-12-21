@@ -1,4 +1,5 @@
 import { withLamps } from "../content/lamps.ts";
+import { withFlytraps } from "../content/flytraps.ts";
 import { shopLayoutOf } from "../render/bench-places.ts";
 import { createFramePacer, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, pixelsOf, type GraphicsSettings } from "../content/graphics.ts";
@@ -1005,14 +1006,19 @@ export function createGame(
     // A level of the campaign names the moves of its waves itself (`moves` in `content/campaign.ts`). The pattern of
     // the address goes on top, also in the campaign.
     const patterns = patternsOn(scene);
-    // The free play in a form of the cellar (`?form=`) has its lamps too. A level has them already.
+    // The free play in a form of the cellar (`?form=`) has its lamps too, and a form of the greenhouse its flytraps. A
+    // level has them already.
+    const bossOfPlay = mode !== "campaign" && round.fight === "boss";
     const inPlace = wavesOfGame().map((wave, index) =>
-      withCrawlers(withLamps(wave, options.form, mode !== "campaign" && round.fight === "boss"), {
-        ...(mode === "campaign"
-          ? {}
-          : CRAWLER_PATTERNS[(games - 1 + index) % CRAWLER_PATTERNS.length]),
-        ...options.crawlers,
-      }),
+      withCrawlers(
+        withFlytraps(withLamps(wave, options.form, bossOfPlay), options.form, bossOfPlay),
+        {
+          ...(mode === "campaign"
+            ? {}
+            : CRAWLER_PATTERNS[(games - 1 + index) % CRAWLER_PATTERNS.length]),
+          ...options.crawlers,
+        },
+      ),
     );
     const patterned = inPlace.map((wave, index) =>
       withPattern(withRows(wave, options.rows), {

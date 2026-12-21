@@ -359,6 +359,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     group === undefined ? undefined : { ...group, count: scaled(group.count, factor) };
   const scaledWave: LooseWave = {
     lamps: wave.lamps,
+    flytraps: wave.flytraps,
     ants: block(wave.ants),
     carpenters: block(wave.carpenters),
     fireants: block(wave.fireants),
@@ -475,6 +476,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     storm: wave.storm,
     mousetraps: wave.mousetraps,
     candles: wave.candles,
+    feeding: wave.feeding,
   };
   return withoutEmpty(scaledWave);
 }

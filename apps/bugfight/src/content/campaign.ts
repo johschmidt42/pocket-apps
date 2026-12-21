@@ -32,6 +32,7 @@ import { PEARL } from "./pearl.ts";
 import { FROG } from "./frog.ts";
 import { STORM } from "./storm.ts";
 import { CANDLES, CANDLES_POLLEN } from "./candles.ts";
+import { FEEDING } from "./feeding.ts";
 import { MOUSETRAPS, MOUSETRAPS_POLLEN } from "./mousetraps.ts";
 import { SWATTER, SWATTER_POLLEN } from "./swatter.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
@@ -168,8 +169,9 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * the thunderstorm, which lasts until its last lightning burned the cattails (`STORM` in `content/storm.ts`), the
  * water pearl, which lasts until its last picture is gone (`PEARL` in `content/pearl.ts`), the mousetraps, which last
  * until the giant trap has the paw of the mouse (`MOUSETRAPS` in `content/mousetraps.ts`), the candles, which last until all
- * flames stand high after the great gust (`CANDLES` in `content/candles.ts`), and the coal chute, which lasts until the
- * last lump of its last load is gone (`COAL` in `content/coal.ts`).
+ * flames stand high after the great gust (`CANDLES` in `content/candles.ts`), the coal chute, which lasts until the
+ * last lump of its last load is gone (`COAL` in `content/coal.ts`), and "Feeding Time", which lasts until the flytraps
+ * are fed or its last swarm is gone (`FEEDING` in `content/feeding.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -188,6 +190,7 @@ export const HAZARDS = [
   "mousetraps",
   "candles",
   "coal",
+  "feeding",
 ] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
@@ -2432,6 +2435,11 @@ const HAZARD_WAVES: Record<Exclude<Hazard, "rain">, Wave> = {
       gust: CANDLES.gust,
     },
     lamps: CANDLES.lamps,
+  },
+  // The large hungry flytraps stand at the edges: the wave brings them.
+  feeding: {
+    feeding: { swarms: FEEDING.swarms, goal: FEEDING.goal },
+    flytraps: FEEDING.traps,
   },
 };
 

@@ -956,7 +956,18 @@ export type SimEvent =
   | { type: "great-gust" }
   /** No candle burns: the dark comes nearer, and then it bites. */
   | { type: "dark-comes" }
-  | { type: "dark-bites"; x: number; y: number };
+  | { type: "dark-bites"; x: number; y: number }
+  /**
+   * A Venus flytrap snaps shut at its bite (`flytraps.ts`): `caught` enemies are in its jaws, `big` in "Feeding Time".
+   * `hungry`: it bit by itself. It opens again, ready for the next stone. A stone bounces off a shut trap.
+   */
+  | { type: "flytrap-snap"; x: number; y: number; caught: number; big: boolean; hungry: boolean }
+  | { type: "flytrap-ready"; x: number; y: number }
+  | { type: "flytrap-bounce"; x: number; y: number }
+  /** "Feeding Time": a hungry trap trembles before it bites here. A new swarm comes. The fed enemies reach the goal. */
+  | { type: "flytrap-warn"; x: number; y: number }
+  | { type: "feeding-swarm"; x: number; y: number }
+  | { type: "feeding-goal"; x: number; y: number };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

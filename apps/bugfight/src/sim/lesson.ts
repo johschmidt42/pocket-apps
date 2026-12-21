@@ -141,6 +141,9 @@ export type LessonHint =
   | "coal"
   | "fossil"
   | "cleanFloor"
+  | "feeding"
+  | "hungry"
+  | "fed"
   | "heart";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
