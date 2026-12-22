@@ -1,5 +1,5 @@
 import type { AskAi } from "@pocket-apps/core/ai";
-import { DropHint, useFileDrop } from "@pocket-apps/core/receipt-file";
+import { DropHint, useFileDrop, type ShrinkPhoto } from "@pocket-apps/core/receipt-file";
 import { useSubPage } from "@pocket-apps/core/sub-page";
 import { todayIso } from "@pocket-apps/core/today";
 import { useState, type ReactNode } from "react";
@@ -12,7 +12,13 @@ import { startYear, yearOf, type Period } from "./purchases.ts";
 import { useDataFile, type Purchase } from "./schema.ts";
 
 /** The main page and the sub-pages. Use it only inside `DataFileProvider`. */
-export function PurchasesView({ ask }: { ask: AskAi | undefined }) {
+export function PurchasesView({
+  ask,
+  shrinkPhoto,
+}: {
+  ask: AskAi | undefined;
+  shrinkPhoto: ShrinkPhoto;
+}) {
   const { data } = useDataFile();
   const subPage = useSubPage();
   // The period of the main page. It stays while a sub-page shows.
@@ -102,6 +108,7 @@ export function PurchasesView({ ask }: { ask: AskAi | undefined }) {
             subPage.open(editPage(opened.id), draftOfPurchase(opened));
           }}
           onDeleted={subPage.back}
+          shrinkPhoto={shrinkPhoto}
         />
       );
     }

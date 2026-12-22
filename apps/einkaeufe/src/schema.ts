@@ -41,6 +41,11 @@ const itemSchema = z.object({
    * The AI or an agent writes it, and still picks a value for each field. Empty: no doubt.
    */
   note: z.string().trim(),
+  /**
+   * The photo of the item: the name of an extra file in the app folder, for example
+   * `foto-1a2b3c4d5e6f7a8b.jpg`. The user adds it after the save. `null`: no photo.
+   */
+  photo: z.string().min(1).nullable(),
 });
 
 /** The file of a receipt: an extra file in the app folder, for example `2026-12-09-edeka.pdf`. */

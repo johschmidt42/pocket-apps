@@ -1,7 +1,7 @@
 // The request to the AI that reads a receipt, and how its answer fills the form.
 
 import { centsToInput } from "@pocket-apps/core/euro";
-import { newId } from "@pocket-apps/core/new-id";
+import { lineIds } from "@pocket-apps/core/receipt-file";
 import { z } from "zod";
 import { CATEGORY_INFO } from "./categories.ts";
 import { quantityToInput, type Draft } from "./draft.ts";
@@ -82,6 +82,10 @@ function textOr(text: string | null, fallback: string): string {
  * goes empty: the form starts with today, and the receipt of another day must not get this day.
  */
 export function draftFromAnswer(draft: Draft, answer: AiAnswer): Draft {
+  // The text on the receipt is the same at each reading. A discount can have only a name.
+  const idOf = lineIds(
+    draft.lines.map((line) => ({ id: line.id, text: textOr(line.text, line.name) })),
+  );
   return {
     ...draft,
     store: textOr(answer.store, draft.store),
@@ -90,7 +94,7 @@ export function draftFromAnswer(draft: Draft, answer: AiAnswer): Draft {
     time: TIME.safeParse(answer.time).data ?? draft.time,
     total: answer.total === null ? draft.total : centsToInput(Math.round(answer.total * 100)),
     lines: answer.items.map((item) => ({
-      id: newId(),
+      id: idOf(textOr(item.text, item.name)),
       text: item.text?.trim() ?? "",
       name: item.name.trim(),
       quantity: quantityToInput(item.quantity > 0 ? item.quantity : 1),

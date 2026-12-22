@@ -192,8 +192,13 @@ export function noteCount(purchase: Purchase): number {
   return purchase.items.filter((item) => item.note !== "").length;
 }
 
-/** Removes the note of one item: the user says that the item is right. */
-export function clearNote(data: PurchaseData, purchaseId: string, itemId: string): PurchaseData {
+/** Changes the item `itemId` of the purchase `purchaseId`. */
+export function changeItem(
+  data: PurchaseData,
+  purchaseId: string,
+  itemId: string,
+  fields: Partial<Omit<Item, "id">>,
+): PurchaseData {
   return {
     ...data,
     purchases: data.purchases.map((purchase) =>
@@ -201,10 +206,21 @@ export function clearNote(data: PurchaseData, purchaseId: string, itemId: string
         ? {
             ...purchase,
             items: purchase.items.map((item) =>
-              item.id === itemId ? { ...item, note: "" } : item,
+              item.id === itemId ? { ...item, ...fields } : item,
             ),
           }
         : purchase,
     ),
   };
+}
+
+/** The names of the photos of the items of a purchase. */
+export function photosOf(purchase: Pick<Purchase, "items">): string[] {
+  return purchase.items.flatMap((item) => (item.photo === null ? [] : [item.photo]));
+}
+
+/** The photos of `old` that `saved` no longer has: the app removes their files. */
+export function photosGone(old: Pick<Purchase, "items">, saved: Pick<Purchase, "items">): string[] {
+  const kept = new Set(photosOf(saved));
+  return photosOf(old).filter((name) => !kept.has(name));
 }

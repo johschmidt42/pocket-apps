@@ -14,15 +14,21 @@ const DATA_FILE = "einkaeufe/einkaeufe.json";
 
 const envelopeSchema = z.object({ data: z.unknown() });
 
-export async function openApp(options: { data?: PurchaseData; ask?: AskAi } = {}) {
+export async function openApp(
+  options: { data?: PurchaseData; ask?: AskAi; files?: Record<string, Blob> } = {},
+) {
   const folder = createMemoryFolder();
   folder.files.set(DATA_FILE, { text: fileText(options.data ?? testData()), lastModified: 1 });
   folder.blobs.set("einkaeufe/2022-12-09-edeka.pdf", new Blob(["%PDF"]));
+  for (const [name, blob] of Object.entries(options.files ?? {})) {
+    folder.blobs.set(`einkaeufe/${name}`, blob);
+  }
   const user = userEvent.setup();
   render(
     <App
       folderHost={createMemoryFolderHost({ saved: folder })}
       {...(options.ask && { ask: options.ask })}
+      shrinkPhoto={(file) => Promise.resolve(file)}
     />,
   );
   await screen.findByRole("button", { name: "Einkauf hinzufügen" });

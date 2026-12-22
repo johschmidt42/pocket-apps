@@ -4,6 +4,7 @@ import { IDBFactory } from "fake-indexeddb";
 import { describe, expect, it, vi } from "vitest";
 import type { AiAnswer } from "./purchase-ai.ts";
 import { fakeAi, fakeObjectUrls, ok, openApp, waitForSaved } from "./test-app.tsx";
+import { EDEKA } from "./test-data.ts";
 
 const ANSWER: AiAnswer = {
   status: "receipt",
@@ -101,7 +102,7 @@ describe("a new purchase", () => {
     expect(await screen.findByText("Frisch oder tiefgekühlt?")).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText("Kategorie von Kohlrabi"), "frozen");
     expect(screen.queryByText("Frisch oder tiefgekühlt?")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Passt: Topfreiniger" }));
+    await user.click(screen.getByRole("button", { name: "Stimmt: Topfreiniger" }));
     expect(screen.queryByText("Topf oder Kopf?")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Speichern" }));
     await waitForSaved(folder, (data) => {
@@ -251,6 +252,28 @@ describe("a new purchase", () => {
 });
 
 describe("a saved purchase", () => {
+  it("asks before the photos go, when the AI reads another file", async () => {
+    fakeObjectUrls();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const items = EDEKA.items.map((item) => ({ ...item, photo: `foto-${item.id}.jpg` }));
+    const { user, folder } = await openApp({
+      data: { purchases: [{ ...EDEKA, items }] },
+      ask: fakeAi(ok(ANSWER)),
+      files: { "foto-i1.jpg": new Blob(["1"]) },
+    });
+    await user.click(screen.getByRole("button", { name: /^Edeka/ }));
+    await user.click(screen.getByRole("button", { name: "Bearbeiten" }));
+    await user.upload(screen.getByLabelText("Bon-Datei"), pdf("Neu.pdf"));
+    await screen.findByText("Passt zum Bon");
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    // The line "KOHLRABI" is on both receipts: its photo stays.
+    expect(confirm).toHaveBeenLastCalledWith(
+      "3 Positionen mit Foto sind nicht mehr da. Speichern und die Fotos löschen?",
+    );
+    expect(screen.getByRole("heading", { name: "Einkauf bearbeiten" })).toBeInTheDocument();
+    expect(folder.blobs.has("einkaeufe/foto-i1.jpg")).toBe(true);
+  });
+
   it("warns when its new file is gone after a reload", async () => {
     fakeObjectUrls();
     const { user } = await openApp({ ask: fakeAi(ok(ANSWER)) as unknown as AskAi });

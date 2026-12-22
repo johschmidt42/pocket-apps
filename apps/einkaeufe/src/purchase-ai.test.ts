@@ -36,7 +36,7 @@ const ANSWER: AiAnswer = {
 
 describe("the answer of the AI", () => {
   it("fills the form", () => {
-    const check = checkDraft(draftFromAnswer(emptyDraft("2026-12-22"), ANSWER));
+    const check = checkDraft(draftFromAnswer(emptyDraft("2026-12-22"), ANSWER), () => null);
     expect(check).toMatchObject({
       kind: "ok",
       fields: {
@@ -63,6 +63,12 @@ describe("the answer of the AI", () => {
       time: "19:26",
       total: "5,67",
     });
+  });
+
+  it("keeps the IDs of the lines with the same text, so that their photos stay", () => {
+    const first = draftFromAnswer(emptyDraft("2026-12-22"), ANSWER);
+    const again = draftFromAnswer(first, ANSWER);
+    expect(again.lines.map((line) => line.id)).toEqual(first.lines.map((line) => line.id));
   });
 
   it("explains each category to the AI", () => {

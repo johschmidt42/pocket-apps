@@ -3,9 +3,11 @@ import {
   amountOf,
   byMonth,
   categorySums,
-  clearNote,
+  changeItem,
   duplicateOf,
   noteCount,
+  photosGone,
+  photosOf,
   productsOf,
   purchasesIn,
   removePurchase,
@@ -83,12 +85,22 @@ describe("changes of the list", () => {
     expect(duplicateOf(testData(), { ...again, items: LIDL.items }, null)).toBeNull();
   });
 
-  it("counts the notes and removes one of them", () => {
+  it("counts the notes and changes one item", () => {
     expect(noteCount(EDEKA)).toBe(1);
-    const [october, edeka] = clearNote(testData(), "p1", "i3").purchases;
+    const [october, edeka] = changeItem(testData(), "p1", "i3", { note: "" }).purchases;
     expect(october).toBe(EDEKA_OCTOBER);
     expect(edeka && noteCount(edeka)).toBe(0);
-    expect(clearNote(testData(), "p1", "i1")).toEqual(testData());
+    expect(edeka?.items[0]).toBe(EDEKA.items[0]);
+  });
+
+  it("finds the photos, and the photos that a change removes", () => {
+    const [saved] = changeItem({ purchases: [EDEKA] }, "p1", "i2", {
+      photo: "foto-1.jpg",
+    }).purchases;
+    expect(photosOf(EDEKA)).toEqual([]);
+    expect(saved && photosOf(saved)).toEqual(["foto-1.jpg"]);
+    expect(saved && photosGone(saved, EDEKA)).toEqual(["foto-1.jpg"]);
+    expect(saved && photosGone(saved, saved)).toEqual([]);
   });
 
   it("adds, replaces and removes a purchase", () => {
