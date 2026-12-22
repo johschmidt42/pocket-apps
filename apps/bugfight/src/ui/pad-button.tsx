@@ -14,12 +14,14 @@ const LABELS = { rt: "RT", lt: "LT", rb: "RB", lb: "LB" } as const;
  */
 export function PadButton({ part }: { part: PadPart }) {
   if (part === "b") {
-    // The round button B of an Xbox controller: a red letter on a dark button.
+    // The round button B of an Xbox controller: a red letter on a dark button. It shows in a button, and a button gives
+    // each svg without a class "size-" the size of a small icon (16 px): thus the size is "size-".
     return (
       <svg
         viewBox="0 0 24 24"
+        role="img"
         aria-hidden="true"
-        className="inline-block h-[1.8cqw] shrink-0 align-[-0.3cqw]"
+        className="inline-block size-[2.2cqw] shrink-0 align-[-0.45cqw]"
       >
         <circle cx="12" cy="12" r="10.5" fill="#10171a" stroke="#b9c4b0" strokeWidth="2" />
         <text
