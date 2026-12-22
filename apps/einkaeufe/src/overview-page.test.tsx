@@ -102,6 +102,22 @@ describe("a purchase", () => {
     expect(folder.blobs.has(`einkaeufe/${EDEKA.file!.name}`)).toBe(false);
   });
 
+  it("shows a note until the user says that the item is right", async () => {
+    fakeObjectUrls();
+    const { user, folder } = await openApp();
+    await user.click(screen.getByRole("button", { name: /^Edeka.*1 Hinweis/ }));
+    expect(screen.getByText("4 Positionen · 1 Hinweis")).toBeInTheDocument();
+    expect(screen.getByText("Bio oder nicht?")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Passt: Bananen" }));
+    expect(screen.queryByText("Bio oder nicht?")).not.toBeInTheDocument();
+    expect(screen.getByText("4 Positionen")).toBeInTheDocument();
+    await waitForSaved(folder, (data) => {
+      expect(data.purchases[1]?.items[2]).toMatchObject({ name: "Bananen", note: "" });
+    });
+    await user.click(screen.getByRole("button", { name: "Zurück" }));
+    expect(screen.queryByText(/Hinweis/)).not.toBeInTheDocument();
+  });
+
   it("warns when the items do not fit the receipt", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const { user } = await openApp();

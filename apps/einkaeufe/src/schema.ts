@@ -36,6 +36,11 @@ const itemSchema = z.object({
   /** The amount of the whole line, in cents: 298 for "2 x 1,49". */
   amountCents: amountSchema,
   category: categorySchema,
+  /**
+   * A doubt about this line, in one short German sentence, for example "Frisch oder tiefgekühlt?".
+   * The AI or an agent writes it, and still picks a value for each field. Empty: no doubt.
+   */
+  note: z.string().trim(),
 });
 
 /** The file of a receipt: an extra file in the app folder, for example `2026-12-09-edeka.pdf`. */

@@ -17,6 +17,8 @@ const draftLineSchema = z.object({
   unit: unitSchema,
   amount: z.string(),
   category: categorySchema,
+  /** The doubt about this line. The user cannot edit it: a correction of the line removes it. */
+  note: z.string(),
 });
 
 export const draftSchema = z.object({
@@ -49,6 +51,7 @@ export function emptyLine(): DraftLine {
     unit: "piece",
     amount: "",
     category: "other",
+    note: "",
   };
 }
 
@@ -72,6 +75,7 @@ export function draftOfPurchase(purchase: Purchase): Draft {
       unit: item.unit,
       amount: centsToInput(item.amountCents),
       category: item.category,
+      note: item.note,
     })),
     fileName: purchase.file?.originalName ?? null,
   };
@@ -140,6 +144,7 @@ export function checkDraft(draft: Draft): DraftCheck {
       unit: line.unit,
       amountCents,
       category: line.category,
+      note: line.note.trim(),
     });
   }
   return {

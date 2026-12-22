@@ -20,6 +20,7 @@ const ANSWER: AiAnswer = {
       unit: "piece",
       amount: 0.89,
       category: "dairy",
+      note: " Büffel oder Kuh? ",
     },
     {
       text: null,
@@ -28,6 +29,7 @@ const ANSWER: AiAnswer = {
       unit: "piece",
       amount: -0.1,
       category: "dairy",
+      note: null,
     },
   ],
 };
@@ -44,8 +46,8 @@ describe("the answer of the AI", () => {
         time: "18:09",
         totalCents: 237,
         items: [
-          { text: "G&G MOZZARELLA", name: "Mozzarella", amountCents: 89, category: "dairy" },
-          { text: "", quantity: 1, amountCents: -10 },
+          { text: "G&G MOZZARELLA", name: "Mozzarella", amountCents: 89, note: "Büffel oder Kuh?" },
+          { text: "", quantity: 1, amountCents: -10, note: "" },
         ],
       },
     });

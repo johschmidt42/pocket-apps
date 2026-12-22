@@ -6,6 +6,7 @@ import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/nat
 import { X } from "lucide-react";
 import { CATEGORY_INFO } from "./categories.ts";
 import { lineFieldId, type DraftLine } from "./draft.ts";
+import { ItemNote } from "./item-note.tsx";
 import { CATEGORIES, categorySchema } from "./schema.ts";
 
 export type LineRowProps = {
@@ -26,6 +27,12 @@ export function LineRow({ line, number, disabled, invalidId, onChange, onRemove 
   const quantityId = lineFieldId(line.id, "quantity");
   const amountId = lineFieldId(line.id, "amount");
   const categoryId = `line-${line.id}-category`;
+
+  /** The user corrects the line: this answers the note too. */
+  function change(fields: Partial<DraftLine>) {
+    onChange({ ...line, ...fields, note: "" });
+  }
+
   return (
     <li className="flex flex-col gap-2 rounded-2xl border p-2">
       <div className="flex items-center gap-2">
@@ -40,7 +47,7 @@ export function LineRow({ line, number, disabled, invalidId, onChange, onRemove 
           title={line.text === "" ? undefined : `Auf dem Bon: ${line.text}`}
           disabled={disabled}
           onChange={(event) => {
-            onChange({ ...line, name: event.target.value });
+            change({ name: event.target.value });
           }}
         />
         <Button
@@ -55,7 +62,7 @@ export function LineRow({ line, number, disabled, invalidId, onChange, onRemove 
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative w-20 shrink-0">
+        <div className="relative w-24 shrink-0">
           <Label htmlFor={quantityId} className="sr-only">
             Menge von {name}
           </Label>
@@ -67,7 +74,7 @@ export function LineRow({ line, number, disabled, invalidId, onChange, onRemove 
             value={line.quantity}
             disabled={disabled}
             onChange={(event) => {
-              onChange({ ...line, quantity: event.target.value });
+              change({ quantity: event.target.value });
             }}
           />
           <span
@@ -88,7 +95,7 @@ export function LineRow({ line, number, disabled, invalidId, onChange, onRemove 
           placeholder="0,00"
           disabled={disabled}
           onChange={(event) => {
-            onChange({ ...line, amount: event.target.value });
+            change({ amount: event.target.value });
           }}
         />
         <Label htmlFor={categoryId} className="sr-only">
@@ -100,7 +107,7 @@ export function LineRow({ line, number, disabled, invalidId, onChange, onRemove 
           value={line.category}
           disabled={disabled}
           onChange={(event) => {
-            onChange({ ...line, category: categorySchema.parse(event.target.value) });
+            change({ category: categorySchema.parse(event.target.value) });
           }}
         >
           {CATEGORIES.map((category) => (
@@ -110,6 +117,16 @@ export function LineRow({ line, number, disabled, invalidId, onChange, onRemove 
           ))}
         </NativeSelect>
       </div>
+      {line.note !== "" && (
+        <ItemNote
+          note={line.note}
+          itemName={name}
+          disabled={disabled}
+          onClear={() => {
+            onChange({ ...line, note: "" });
+          }}
+        />
+      )}
     </li>
   );
 }

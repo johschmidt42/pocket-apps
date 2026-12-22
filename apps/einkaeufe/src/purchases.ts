@@ -186,3 +186,25 @@ export function takenNames(data: PurchaseData, ownId: string): Set<string> {
     ),
   );
 }
+
+/** The number of items with a note: a doubt that the user did not answer yet. */
+export function noteCount(purchase: Purchase): number {
+  return purchase.items.filter((item) => item.note !== "").length;
+}
+
+/** Removes the note of one item: the user says that the item is right. */
+export function clearNote(data: PurchaseData, purchaseId: string, itemId: string): PurchaseData {
+  return {
+    ...data,
+    purchases: data.purchases.map((purchase) =>
+      purchase.id === purchaseId
+        ? {
+            ...purchase,
+            items: purchase.items.map((item) =>
+              item.id === itemId ? { ...item, note: "" } : item,
+            ),
+          }
+        : purchase,
+    ),
+  };
+}
