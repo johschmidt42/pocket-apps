@@ -2187,7 +2187,7 @@ describe("the campaign", () => {
     const { game } = setup({}, { ...progressBefore("dragonfly-workshop"), pollen: 50 });
     game.openCampaign();
     game.openBenchPage("talismans");
-    expect(game.info().benchPage).toBe("spitter");
+    expect(game.info().benchPage).toBe("basics");
     await openWorkshop(game);
     game.openBenchPage("talismans");
     expect(game.info().benchPage).toBe("talismans");

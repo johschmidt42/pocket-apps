@@ -1,6 +1,6 @@
 import { withLamps } from "../content/lamps.ts";
 import { withFlytraps } from "../content/flytraps.ts";
-import { shopLayoutOf, type ShopPage } from "../render/bench-places.ts";
+import { SHOP_PAGES, shopLayoutOf, type ShopPage } from "../render/bench-places.ts";
 import { createFramePacer, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, pixelsOf, type GraphicsSettings } from "../content/graphics.ts";
 import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
@@ -975,7 +975,7 @@ export function createGame(
   /** The thing on the workbench of the workshop under the pointer, or null. */
   let workbenchHover: WorkbenchItem | null = null;
   /** The open page of the workshop. Each workshop opens with the first one. */
-  let benchPage: ShopPage = "spitter";
+  let benchPage: ShopPage = SHOP_PAGES[0];
   /** The screen that opened the gear: `back()` goes back to it. */
   let gearFrom: Screen = "campaign";
   /** True while the player looks at the gear in a game: it stands still, as in the pause. */
@@ -1771,7 +1771,7 @@ export function createGame(
                 );
                 progress = { ...progress, shelf };
               }
-              benchPage = "spitter";
+              benchPage = SHOP_PAGES[0];
               change("shop");
               controls.release();
             } else if (departed(state)) continueJourney();

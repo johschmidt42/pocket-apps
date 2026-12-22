@@ -225,14 +225,11 @@ it("sells a spot of Seven at its rising price", async () => {
   expect(calls.onBuy).toHaveBeenCalledWith("spot");
 });
 
-it("says which talisman Seven wears, puts another one on with a click, and opens his gear", async () => {
+it("puts another one on with a click, and opens his gear", async () => {
   const { calls } = workshop({
     progress: { talismans: { owned: ["pouch", "acorn"], worn: ["acorn"], places: 1 } },
   });
   const user = userEvent.setup();
-  expect(
-    screen.getByRole("img", { name: "Talismans: Acorn cap (1 of 1 in use)" }),
-  ).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /^Pollen pouch: .* Use it$/ }));
   expect(calls.onWear).toHaveBeenCalledExactlyOnceWith("pouch");
   // A click on the talisman that he wears takes it off.
@@ -243,10 +240,9 @@ it("says which talisman Seven wears, puts another one on with a click, and opens
   expect(calls.onGear).toHaveBeenCalledOnce();
 });
 
-it("shows the empty places for talismans too, but no gear before he owns a special weapon", () => {
+it("shows no button for the gear before he owns a special weapon", () => {
   const { rerender } = workshop();
   expect(screen.getByRole("button", { name: "Gear" })).toBeVisible();
-  expect(screen.getByRole("img", { name: "Talismans: none (0 of 1 in use)" })).toBeInTheDocument();
   rerender({ progress: { specials: NO_SPECIALS } });
   expect(screen.queryByRole("button", { name: "Gear" })).not.toBeInTheDocument();
 });
@@ -373,7 +369,6 @@ it("has room for the three forks in chapter 3: the drums, the snowberries, and t
   await user.click(screen.getByRole("button", { name: /^Third loop: .* Buy for 250 pollen$/ }));
   expect(calls.onBuy.mock.calls).toEqual([["berries"], ["talisman-place"]]);
   rerender({ progress: { talismans: { owned: ["maple"], worn: ["maple"], places: 3 } } });
-  expect(screen.getByRole("img", { name: "Talismans: Maple seed (1 of 3 in use)" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Third loop: Yours" })).toBeVisible();
   // A check mark at the name is enough.
   expect(screen.queryByText("Yours")).not.toBeInTheDocument();
@@ -385,7 +380,6 @@ it("sells the power of each special weapon as its next steps, and changes to one
     shop: { stock: late },
     progress: { pollen: 900, powers: { rocket: 1 } },
   });
-  expect(screen.getByRole("img", { name: "Special weapon: Chestnut Rocket" })).toBeInTheDocument();
   const user = userEvent.setup();
   await user.click(
     screen.getByRole("button", {
@@ -405,7 +399,6 @@ it("sells the power of each special weapon as its next steps, and changes to one
     places: 1,
   };
   rerender({ progress: { pollen: 900, specials, powers: { rocket: 1 } } });
-  expect(screen.getByRole("img", { name: "Special weapon: Silk Bomb" })).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Use Chestnut Rocket" }));
   expect(calls.onWear).toHaveBeenCalledExactlyOnceWith("rocket");
   // With all steps, a click on the weapon itself uses it.

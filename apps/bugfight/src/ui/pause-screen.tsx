@@ -1,7 +1,6 @@
-import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
 import { ScreenFrame } from "./screen-frame.tsx";
-import { SevenGear } from "./seven-gear.tsx";
+import { GearButton } from "./gear-button.tsx";
 import { useTexts } from "./texts.ts";
 
 /**
@@ -13,7 +12,6 @@ export function PauseScreen({
   onSetup,
   onQuit,
   onMap,
-  gear,
   onGear,
 }: {
   onResume: () => void;
@@ -22,10 +20,8 @@ export function PauseScreen({
   onQuit: () => void;
   /** Back to the map of the campaign. Null in the free play. */
   onMap: (() => void) | null;
-  /** The progress of the campaign with the gear of Seven, or null: the free play has none. */
-  gear: CampaignProgress | null;
-  /** Opens the gear, only to look at it. */
-  onGear: () => void;
+  /** Opens the gear, only to look at it. Null in the free play, and while Seven owns only his first special weapon. */
+  onGear: (() => void) | null;
 }) {
   const texts = useTexts();
   return (
@@ -42,7 +38,7 @@ export function PauseScreen({
       ) : (
         <ActionButton onClick={onMap}>{texts.toMap}</ActionButton>
       )}
-      {gear !== null && <SevenGear progress={gear} onGear={onGear} />}
+      {onGear !== null && <GearButton onGear={onGear} />}
     </ScreenFrame>
   );
 }

@@ -20,34 +20,23 @@ function Socket({ look, children }: { look: string; children: ReactNode }) {
 
 const BOARD =
   "flex items-center gap-[0.5cqw] rounded-[0.6cqw] border-[0.12cqw] px-[0.6cqw] py-[0.25cqw] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]";
-const NAME = "text-[1.05cqw] leading-none font-bold whitespace-nowrap text-[#f3e7c9]";
 
 /**
- * What Seven uses now, on two small boards, one over the other: his special weapon with its name, and under it one round
+ * What Seven uses now, on two small boards, one over the other: his special weapon, and under it one round
  * socket for each place of a talisman, with the icon of the talisman in it, or a plus in an empty one. The boards have the
  * colors of their patches on the workbench (the user, 2026-12-14: on one board, the special weapon looked like one more
- * talisman). The map, the workshop, the gear and the pause show it.
+ * talisman). Only the gear shows it: over the button "Gear" on the map, in the workshop
+ * and in the pause, nobody needed it (the user, 2026-12-22).
  */
 export function WornGear({
   progress: { specials, talismans },
-  named = true,
-  row = false,
 }: {
   progress: Pick<CampaignProgress, "specials" | "talismans">;
-  /** False in a narrow place: without the word "Talismans" in front of the sockets. */
-  named?: boolean;
-  /** True beside the bench of the gear: no names, and the boards of two special weapons lie side by side over the talismans. */
-  row?: boolean;
 }) {
   const texts = useTexts();
   const { worn, places } = talismans;
   return (
-    <div
-      className={cn(
-        "flex w-max items-center",
-        row ? "max-w-[10.8cqw] flex-wrap justify-center gap-[0.5cqw]" : "flex-col gap-[0.4cqw]",
-      )}
-    >
+    <div className="flex w-max max-w-[10.8cqw] flex-wrap items-center justify-center gap-[0.5cqw]">
       {specials.worn.map((special) => (
         <div
           key={special}
@@ -60,11 +49,6 @@ export function WornGear({
               {SPECIAL_ICONS[special]}
             </svg>
           </Socket>
-          {!row && (
-            <span aria-hidden="true" className={NAME}>
-              {texts.itemNames[special]}
-            </span>
-          )}
         </div>
       ))}
       <div
@@ -75,11 +59,6 @@ export function WornGear({
         )}
         className={cn(BOARD, "border-[#9db4ff]/45 bg-[#2f3a63]/95")}
       >
-        {named && (
-          <span aria-hidden="true" className={NAME}>
-            {texts.benchZones.talisman}
-          </span>
-        )}
         {Array.from({ length: places }, (_, place) => place).map((place) => {
           const talisman = worn[place];
           return talisman === undefined ? (

@@ -26,7 +26,7 @@ import {
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { PaintPots } from "./paint-pots.tsx";
-import { SevenGear } from "./seven-gear.tsx";
+import { GearButton } from "./gear-button.tsx";
 import { canTakeOff, isGearItem, type GearItem } from "../content/gear.ts";
 import { PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
 import { ACTION_FONT } from "./action-font.ts";
@@ -436,10 +436,10 @@ export function WorkshopScreen({
         <div
           className={cn(
             "absolute -translate-x-1/2",
-            layout !== "shop" ? "top-[37%] left-[91.3%]" : "top-[44.2%] left-[90%]",
+            layout !== "shop" ? "top-[39.5%] left-[91.3%]" : "top-[46%] left-[90%]",
           )}
         >
-          <SevenGear progress={progress} named={false} onGear={onGear} />
+          <GearButton onGear={onGear} />
         </div>
       )}
       {layout === "shop" && pots}

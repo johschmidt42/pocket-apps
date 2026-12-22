@@ -19,7 +19,7 @@ const BIG_COIN = "size-[3.9cqw] text-[1.15cqw]";
 const SMALL_COIN = "size-[2.5cqw] text-[0.85cqw]";
 /** The tray under a pair in each layout, without its place. */
 const BIG_TRAY = "h-[12.7cqw] w-[23.6cqw] -translate-y-[3.5cqw]";
-const GEAR_TRAY = "h-[10.4cqw] w-[17.8cqw] -translate-y-[3.8cqw]";
+const GEAR_TRAY = "h-[10cqw] w-[16.7cqw] -translate-y-[3.8cqw]";
 
 /** The place of each pair in each layout: its middle, as in `OFFER_PLACES`. */
 const PAIRS: Record<ZoneLayout, Partial<Record<ForkId, PairPlace>>> = {
@@ -28,11 +28,11 @@ const PAIRS: Record<ZoneLayout, Partial<Record<ForkId, PairPlace>>> = {
     barrel: pair("top-[33.33%] left-[37.81%]", BIG_TRAY, BIG_COIN),
   },
   spitter: {
-    stones: pair("top-[36.89%] left-[15.69%]", BIG_TRAY, BIG_COIN),
-    barrel: pair("top-[36.89%] left-[42.5%]", BIG_TRAY, BIG_COIN),
-    drum: pair("top-[36.89%] left-[69.31%]", BIG_TRAY, BIG_COIN),
-    coating: pair("top-[65%] left-[15.69%]", BIG_TRAY, BIG_COIN),
-    top: pair("top-[65%] left-[42.5%]", BIG_TRAY, BIG_COIN),
+    stones: pair("top-[36.22%] left-[15.69%]", BIG_TRAY, BIG_COIN),
+    barrel: pair("top-[36.22%] left-[42.5%]", BIG_TRAY, BIG_COIN),
+    drum: pair("top-[36.22%] left-[69.31%]", BIG_TRAY, BIG_COIN),
+    coating: pair("top-[65.67%] left-[15.69%]", BIG_TRAY, BIG_COIN),
+    top: pair("top-[65.67%] left-[42.5%]", BIG_TRAY, BIG_COIN),
   },
   basics: {},
   specials: {},

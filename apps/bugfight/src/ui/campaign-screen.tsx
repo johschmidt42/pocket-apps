@@ -25,7 +25,7 @@ import { MAP_PICTURES } from "./map-pictures.ts";
 import { PadButton } from "./pad-button.tsx";
 import { ReplayQuestion } from "./replay-question.tsx";
 import { Score } from "./score.tsx";
-import { SevenGear } from "./seven-gear.tsx";
+import { GearButton } from "./gear-button.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
 
@@ -230,7 +230,7 @@ export function CampaignScreen({
           needs its place. */}
       {!replayAsked && (part?.id !== "tutorial" || gearOf(progress).length > 1) && (
         <div className="absolute bottom-[3cqw] left-[65%] -translate-x-1/2">
-          <SevenGear progress={progress} onGear={onGear} />
+          <GearButton onGear={onGear} />
         </div>
       )}
       {part?.id === "tutorial" && canSkipTutorial(progress) && (

@@ -382,7 +382,8 @@ it("shows the talismans of Seven and the button of his gear on each map after th
   rerender(view({ ...progress, cleared: [...LEVEL_IDS] }, null));
   expect(screen.getByRole("button", { name: "Gear" })).toBeVisible();
   rerender(view(progress, levelOf("nest-entrance")));
-  expect(screen.getByRole("img", { name: "Talismans: Amber (1 of 2 in use)" })).toBeInTheDocument();
+  // The button stands alone: what he wears shows in the gear.
+  expect(screen.queryByRole("img", { name: /^Talismans:/ })).not.toBeInTheDocument();
   await userEvent.setup().click(screen.getByRole("button", { name: "Gear" }));
   expect(onGear).toHaveBeenCalledOnce();
 });

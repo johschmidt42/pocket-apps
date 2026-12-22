@@ -130,7 +130,7 @@ export function GearScreen({
       </ul>
       <WayCoins items={items} layout="gear" progress={progress} onWear={onWear} />
       <div className="absolute top-[7.4%] right-[8.6%]">
-        <WornGear progress={progress} named={false} row />
+        <WornGear progress={progress} />
       </div>
       <BackButton onBack={onBack} />
     </section>

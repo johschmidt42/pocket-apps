@@ -370,8 +370,7 @@ export function Overlay({
           onSetup={game.openSetup}
           onQuit={game.quit}
           onMap={info.mode === "campaign" ? game.toMap : null}
-          gear={info.mode === "campaign" && gearOf(levelGear).length > 1 ? levelGear : null}
-          onGear={game.openGear}
+          onGear={info.mode === "campaign" && gearOf(levelGear).length > 1 ? game.openGear : null}
         />
       )}
       {shop !== null && choice !== null && (

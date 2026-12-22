@@ -1,11 +1,11 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
-import { COATING_FORK, DRUM_FORK, FORK_WAYS, forkOf } from "../content/forks.ts";
+import { COATING_FORK, DRUM_FORK, FORK_WAYS, FORKS } from "../content/forks.ts";
 import { TALISMANS } from "../content/talismans.ts";
 import { UPGRADE_NAMES } from "../content/upgrades.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 
 /** The pages of a large workshop, in the order of their tabs. */
-export const SHOP_PAGES = ["spitter", "basics", "specials", "talismans", "colors"] as const;
+export const SHOP_PAGES = ["basics", "spitter", "specials", "talismans", "colors"] as const;
 export type ShopPage = (typeof SHOP_PAGES)[number];
 /** The layouts of a workshop. */
 export type ShopLayout = "shop" | ShopPage;
@@ -13,7 +13,7 @@ export type ShopLayout = "shop" | ShopPage;
 export type ZoneLayout = ShopLayout | "gear";
 
 /**
- * The places of the things on the workbench (`workbench-view.ts`). The bench has four zones, each on its own mat:
+ * The places of the things on the workbench (`workbench-view.ts`). The bench has four zones, each on its own mat (the ways: each fork on its own one):
  * - "weapon": the two ways of each fork that Seven passed, in pairs. The weapon itself is not on the bench.
  * - "basics": the general upgrades, beside the board with the values of Seven (the user, 2026-12-14: they have to lie apart
  *   from the ways. Between the trays, they looked like one more choice, and they covered other things).
@@ -37,7 +37,7 @@ export type ZoneLayout = ShopLayout | "gear";
  * - "choice": two things to choose from, before the workshop sells anything (the user, 2026-12-13: it has to be clear that he chooses one of two
  *   things). Only the two things lie on the bench, big, each on its own mat.
  *
- * The two ways of a fork lie on one tray, with "or" between them (`ui/way-pairs.tsx`).
+ * The two ways of a fork lie on one tray on their own mat, with "or" between them (`ui/way-pairs.tsx`).
  */
 export type BenchLayout = ZoneLayout | "choice";
 
@@ -61,16 +61,16 @@ export const BENCH_PLACES = {
   m2: { x: -285, y: -128, fill: 92 },
   m3: { x: -120, y: -128, fill: 92 },
   // The page of the "Kernspucker": three pairs (p), and two pairs under them (q).
-  p1: { x: -641, y: 118, fill: 100 },
-  p2: { x: -457, y: 118, fill: 100 },
-  p3: { x: -212, y: 118, fill: 100 },
-  p4: { x: -28, y: 118, fill: 100 },
-  p5: { x: 217, y: 118, fill: 100 },
-  p6: { x: 401, y: 118, fill: 100 },
-  q1: { x: -641, y: -135, fill: 100 },
-  q2: { x: -457, y: -135, fill: 100 },
-  q3: { x: -212, y: -135, fill: 100 },
-  q4: { x: -28, y: -135, fill: 100 },
+  p1: { x: -641, y: 124, fill: 100 },
+  p2: { x: -457, y: 124, fill: 100 },
+  p3: { x: -212, y: 124, fill: 100 },
+  p4: { x: -28, y: 124, fill: 100 },
+  p5: { x: 217, y: 124, fill: 100 },
+  p6: { x: 401, y: 124, fill: 100 },
+  q1: { x: -641, y: -141, fill: 100 },
+  q2: { x: -457, y: -141, fill: 100 },
+  q3: { x: -212, y: -141, fill: 100 },
+  q4: { x: -28, y: -141, fill: 100 },
   // The page of the special weapons.
   k1: { x: -565, y: 122, fill: 115 },
   k2: { x: -120, y: 122, fill: 115 },
@@ -254,11 +254,23 @@ const MAT_COLORS: Record<BenchZone, string> = {
   talisman: "#2b3560",
 };
 
-/** The layouts with a mat for each zone. A page of a large workshop has only one mat. */
+/**
+ * The mat of each fork: every decision has its own one (the user, 2026-12-22). It is as wide as both ways, also with only one of
+ * them on it. It goes this far over and under the middle of the ways.
+ */
+const FORK_MATS: Record<
+  "shop" | "spitter" | "gear",
+  { width: number; over: number; under: number }
+> = {
+  shop: { width: 392, over: 95, under: 158 },
+  spitter: { width: 412, over: 90, under: 160 },
+  gear: { width: 286, over: 74, under: 102 },
+};
+
+/** The layouts with a mat for each zone. A page of a large workshop has only one mat, but the page of the ways has one for each fork. */
 type MixedLayout = "shop" | "gear";
-/** The left edge of the mats of the weapon and of the basics, and how far a mat goes over the middle of its last thing. */
+/** The left edge of the mat of the basics and of a page, and how far the mat of the basics goes over the middle of its last thing. */
 const LEFT_EDGE = -788;
-const PAST: Record<MixedLayout, number> = { shop: 98, gear: 82 };
 const PAST_BASICS = 86;
 /** The left and the right edge of the mats of the special weapons and of the talismans: as wide as their full rows. */
 const RIGHT_SIDES: Record<MixedLayout, readonly [number, number]> = {
@@ -269,9 +281,8 @@ const RIGHT_SIDES: Record<MixedLayout, readonly [number, number]> = {
 const PAGE_RIGHT_EDGE = 548;
 
 /** A mat goes this far over the middle of its first row, and this far under the middle of its last row. */
-const MAT_EDGES: Record<ZoneLayout, { over: number; under: number }> = {
+const MAT_EDGES: Record<Exclude<ZoneLayout, "spitter">, { over: number; under: number }> = {
   shop: { over: 95, under: 150 },
-  spitter: { over: 94, under: 160 },
   // The board with the values of Seven lies under the things.
   basics: { over: 172, under: 275 },
   specials: { over: 90, under: 175 },
@@ -282,8 +293,7 @@ const MAT_EDGES: Record<ZoneLayout, { over: number; under: number }> = {
 };
 
 /** The color of the mat of each page. The tab has the same color (`ui/bench-pages.tsx`). */
-const PAGE_COLORS: Record<ShopPage, string> = {
-  spitter: MAT_COLORS.weapon,
+const PAGE_COLORS: Record<Exclude<ShopPage, "spitter">, string> = {
   basics: MAT_COLORS.basics,
   specials: MAT_COLORS.special,
   talismans: MAT_COLORS.talisman,
@@ -292,34 +302,34 @@ const PAGE_COLORS: Record<ShopPage, string> = {
 /** The middle of the row on the page of the colors: they are no things of the bench. */
 const COLOR_ROW = 40;
 
-/** The right edge of the mat under a thing. A tray is as wide as both ways of its fork, also with only one of them on it. */
-function rightEdge({ item, place }: Placed, layout: MixedLayout): number {
-  const ways: readonly WorkbenchItem[] = isOneOf(FORK_WAYS, item) ? forkOf(item).ways : [];
-  const xs = ways.map((way) => BENCH_PLACES[FIXED_PLACES[layout][way] ?? place].x);
-  return Math.max(BENCH_PLACES[place].x, ...xs);
+/** The mats of the forks that have a way on the bench. */
+function forkMats(things: readonly Placed[], layout: keyof typeof FORK_MATS): BenchMat[] {
+  const { width, over, under } = FORK_MATS[layout];
+  return FORKS.flatMap((fork) => {
+    const lying: readonly WorkbenchItem[] = fork.ways;
+    if (!things.some(({ item }) => lying.includes(item))) return [];
+    const places = fork.ways.flatMap((way) => {
+      const place = FIXED_PLACES[layout][way];
+      return place === undefined ? [] : [BENCH_PLACES[place]];
+    });
+    const x = places.reduce((sum, place) => sum + place.x, 0) / places.length;
+    const y = Math.max(...places.map((place) => place.y));
+    return [
+      { x, y: y + (over - under) / 2, width, height: over + under, color: MAT_COLORS.weapon },
+    ];
+  });
 }
 
-/** A part of a zone with rows of the same width: from its first to its last row, and its right edge. */
+/** A part of a zone: its first and its last row, and its right edge. */
 type Block = { first: number; last: number; right: number };
 
-/** The blocks of the mat of the weapon: the rows have different widths, thus the mat has steps. */
-function weaponBlocks(things: readonly Placed[], layout: MixedLayout): Block[] {
-  const rows = new Map<number, number>();
-  for (const thing of things) {
-    const { y } = BENCH_PLACES[thing.place];
-    rows.set(y, Math.max(rows.get(y) ?? -Infinity, rightEdge(thing, layout) + PAST[layout]));
-  }
-  const blocks: Block[] = [];
-  for (const [y, right] of [...rows].sort(([one], [other]) => other - one)) {
-    const block = blocks.at(-1);
-    if (block?.right === right) block.last = y;
-    else blocks.push({ first: y, last: y, right });
-  }
-  return blocks;
-}
-
 /** A mat from its left edge, with its rows. */
-function matOf(left: number, { first, last, right }: Block, layout: ZoneLayout, color: string) {
+function matOf(
+  left: number,
+  { first, last, right }: Block,
+  layout: keyof typeof MAT_EDGES,
+  color: string,
+) {
   const { over, under } = MAT_EDGES[layout];
   return {
     x: (left + right) / 2,
@@ -330,13 +340,14 @@ function matOf(left: number, { first, last, right }: Block, layout: ZoneLayout, 
   };
 }
 
-/** The mats under the things: the mat of the page, or one for each zone that has things now, as high as its rows. */
+/** The mats under the things: the mat of the page, or one for each fork and for each other zone that has things now. */
 export function matsOf(items: readonly WorkbenchItem[], layout: ZoneLayout): BenchMat[] {
   const things = placed(items, layout).filter(({ item }) => zoneOf(item) !== null);
   const rowsOf = (own: readonly Placed[]) => {
     const ys = own.map(({ place }) => BENCH_PLACES[place].y);
     return { first: Math.max(...ys), last: Math.min(...ys) };
   };
+  if (layout === "spitter") return forkMats(things, layout);
   if (layout !== "shop" && layout !== "gear") {
     const rows = layout === "colors" ? { first: COLOR_ROW, last: COLOR_ROW } : rowsOf(things);
     return [matOf(LEFT_EDGE, { ...rows, right: PAGE_RIGHT_EDGE }, layout, PAGE_COLORS[layout])];
@@ -344,10 +355,8 @@ export function matsOf(items: readonly WorkbenchItem[], layout: ZoneLayout): Ben
   return BENCH_ZONES.flatMap((zone) => {
     const own = things.filter(({ item }) => zoneOf(item) === zone);
     if (own.length === 0) return [];
+    if (zone === "weapon") return forkMats(own, layout);
     const color = MAT_COLORS[zone];
-    if (zone === "weapon") {
-      return weaponBlocks(own, layout).map((block) => matOf(LEFT_EDGE, block, layout, color));
-    }
     if (zone === "basics") {
       const right = Math.max(...own.map(({ place }) => BENCH_PLACES[place].x)) + PAST_BASICS;
       return [matOf(LEFT_EDGE, { ...rowsOf(own), right }, layout, color)];

@@ -6,7 +6,7 @@ import {
   STOCK_OF_CHAPTER_4,
   STOCKS_OF_CHAPTER_5,
 } from "../content/campaign.ts";
-import { FORK_WAYS, STONE_FORK } from "../content/forks.ts";
+import { FORK_WAYS, FORKS, STONE_FORK } from "../content/forks.ts";
 import { gearOf } from "../content/gear.ts";
 import { TALISMAN_CHAPTERS, TALISMANS } from "../content/talismans.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
@@ -54,6 +54,9 @@ describe("the places on the workbench", () => {
           shelf: TALISMANS.slice(0, level.stock.talismans),
         });
         const items = offersIn(shop, progress).map(({ item }) => item);
+        // A large workshop opens with its first page: each one sells something there.
+        const large = shopLayoutOf(items, "spitter") !== "shop";
+        expect(!large || items.some((item) => pageOf(item) === SHOP_PAGES[0])).toBe(true);
         for (const page of SHOP_PAGES) {
           const layout = shopLayoutOf(items, page);
           const things = placed(items, layout);
@@ -92,7 +95,11 @@ describe("the places on the workbench", () => {
         }
       }
       const mats = matsOf(items, page);
-      expect(mats).toHaveLength(1);
+      // Each decision between two ways has its own mat. The other pages have one.
+      const forks = new Set(
+        things.flatMap(({ item }) => FORKS.filter((fork) => fork.ways.some((way) => way === item))),
+      );
+      expect(mats).toHaveLength(page === "spitter" ? forks.size : 1);
       // Each thing lies on the mat. (The pot of paint stands on the bench.)
       for (const { item, place } of things) {
         if (zoneOf(item) === null) continue;
@@ -164,15 +171,15 @@ describe("the places on the workbench", () => {
 
   it("lie on the mats: one for each zone with things, as high as its rows", () => {
     expect(matsOf(["spot"], "shop")).toEqual([]);
-    const [weapon, basics, special, ...others] = matsOf(
+    const [stones, barrel, basics, special, ...others] = matsOf(
       ["strength", "magazine", "pierce", "double", "silk"],
       "shop",
     );
     expect(others).toEqual([]);
     for (const [mat, item] of [
-      [weapon!, "a1"],
+      [stones!, "a1"],
       // The tray of the barrel has room for both ways.
-      [weapon!, "a4"],
+      [barrel!, "a4"],
       [basics!, "m2"],
       [special!, "c1"],
     ] as const) {
@@ -180,10 +187,17 @@ describe("the places on the workbench", () => {
       expect(Math.abs(x - mat.x)).toBeLessThan(mat.width / 2);
       expect(Math.abs(y - mat.y)).toBeLessThan(mat.height / 2);
     }
-    // Two rows of the same width are one mat. A shorter row under them has its own one.
-    const ways = matsOf(["pierce", "chili", "double", "refill", "fan"], "gear");
-    expect(ways).toHaveLength(2);
-    expect(ways[0]!.height).toBeGreaterThan(ways[1]!.height);
-    expect(ways[0]!.width).toBeGreaterThan(ways[1]!.width);
+    // Each decision has its own mat, also with only one of its ways, and none lies over another one.
+    for (const layout of ["spitter", "gear"] as const) {
+      const ways = matsOf(["pierce", "chili", "double", "refill", "fan"], layout);
+      expect(ways).toHaveLength(5);
+      ways.forEach((one, index) => {
+        for (const other of ways.slice(index + 1)) {
+          const beside = Math.abs(one.x - other.x) >= (one.width + other.width) / 2;
+          const under = Math.abs(one.y - other.y) >= (one.height + other.height) / 2;
+          expect(beside || under).toBe(true);
+        }
+      });
+    }
   });
 });
