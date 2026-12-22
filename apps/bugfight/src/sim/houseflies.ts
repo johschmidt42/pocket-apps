@@ -151,10 +151,8 @@ function jumpAside(state: GameState, fly: Housefly, events: SimEvent[]): boolean
 
 /** It dashes through the place of Seven, some way past him. The way is the one at the end of the warning. */
 function startCharge(state: GameState, fly: Housefly): void {
-  const far = Math.max(
-    (state.player.x - fly.x) * fly.aimX + (state.player.y - fly.y) * fly.aimY,
-    0,
-  );
+  const aim = aimPointOf(state, fly);
+  const far = Math.max((aim.x - fly.x) * fly.aimX + (aim.y - fly.y) * fly.aimY, 0);
   const way = far + HOUSEFLY.chargePast;
   const edge = FIELD.width / 2 - 30;
   const floor = -FIELD.height / 2 + 30;

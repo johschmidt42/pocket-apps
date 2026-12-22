@@ -32,9 +32,9 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The champagne cork: its pop (`soundFor()`), its bounces and its foam.
   "cork-bounce": "corkBounce",
   "cork-burst": "corkFoam",
-  // The bark doll lands with a knock, and at the end of its time it breaks.
+  // The bark doll lands with a knock, and at the end of its time it bursts.
   "doll-burst": "ballKnock",
-  "doll-broken": "shellCrack",
+  "doll-broken": "blast",
   // PROTOTYPE: the whirl spring lets go with the snap of a mousetrap; the vortex opens and blows out with the sound of a burrow.
   "spring-burst": "trapSnap",
   "vortex-burst": "burrowBurst",

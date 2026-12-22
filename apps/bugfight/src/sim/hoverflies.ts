@@ -52,9 +52,12 @@ export function isShadowing(fly: Hoverfly): boolean {
   return fly.state !== "waiting" && fly.state !== "entering" && fly.state !== "formation";
 }
 
-/** The height at which a hover fly stands over Seven. */
+/** Faster than this, its aim did not fly: it is another one. */
+const FASTEST_AIM = 3000;
+
+/** The height at which a hover fly stands over Seven (or over the bark doll: it shadows the doll while it stands). */
 function heightOver(state: GameState): number {
-  return Math.min(state.player.y + HOVERFLY.over, HOVERFLY.highest);
+  return Math.min(aimPointOf(state, null).y + HOVERFLY.over, HOVERFLY.highest);
 }
 
 /** A place to the side, inside the field. */
@@ -73,8 +76,11 @@ function dart(fly: Hoverfly, to: "darting" | "returning", events: SimEvent[]): v
 
 /** The speed of Seven to the side, as the hover fly sees it: smooth, over a short time. */
 function watch(state: GameState, fly: Hoverfly): void {
-  const now = (state.player.x - fly.seenX) / TICK_SECONDS;
-  fly.seenX = state.player.x;
+  const { x } = aimPointOf(state, fly);
+  const now = (x - fly.seenX) / TICK_SECONDS;
+  fly.seenX = x;
+  // Its aim changed between Seven and the bark doll: that is no move.
+  if (Math.abs(now) > FASTEST_AIM) return;
   fly.paceX += (now - fly.paceX) * Math.min(TICK_SECONDS / HOVERFLY.watchSeconds, 1);
 }
 
@@ -129,7 +135,7 @@ export function moveHoverfly(
       return;
     case "darting": {
       const part = fly.stateTicks / ticksOf(HOVERFLY.dartSeconds);
-      const to = { x: inside(state.player.x + fly.aside), y: heightOver(state) };
+      const to = { x: inside(aimPointOf(state, null).x + fly.aside), y: heightOver(state) };
       fly.x = fly.fromX + (to.x - fly.fromX) * smoother(part);
       fly.y = fly.fromY + (to.y - fly.fromY) * smoother(part);
       lookDown(fly);
@@ -137,7 +143,7 @@ export function moveHoverfly(
       return;
     }
     case "shadowing":
-      follow(state, fly, state.player.x + fly.aside, HOVERFLY.lagSeconds);
+      follow(state, fly, aimPointOf(state, null).x + fly.aside, HOVERFLY.lagSeconds);
       if (fly.stateTicks < ticksOf(HOVERFLY.shadowSeconds)) return;
       setState(fly, "warning");
       events.push({ type: "hover-warn", x: fly.x, y: fly.y });
@@ -146,13 +152,13 @@ export function moveHoverfly(
       const { leadSeconds, mostLead, lagSeconds, strikeLagSeconds, strikeSeconds } = HOVERFLY;
       const left = ticksOf(HOVERFLY.warnSeconds) - fly.stateTicks;
       if (left > ticksOf(strikeSeconds)) {
-        follow(state, fly, state.player.x + fly.aside, lagSeconds);
+        follow(state, fly, aimPointOf(state, null).x + fly.aside, lagSeconds);
         return;
       }
       // It no longer copies him: it darts to the place where he will be when its drops arrive.
       if (left === ticksOf(strikeSeconds)) events.push({ type: "hover-dart", x: fly.x, y: fly.y });
       const lead = clamp(fly.paceX * leadSeconds, -mostLead, mostLead);
-      follow(state, fly, state.player.x + lead, strikeLagSeconds);
+      follow(state, fly, aimPointOf(state, null).x + lead, strikeLagSeconds);
       if (left <= 0) setState(fly, "shooting");
       return;
     }
@@ -205,11 +211,11 @@ export function startHoverflyAttacks(
   attack.ticks -= 1;
   if (attack.ticks > 0) return;
   const away = free.filter(isShadowing);
-  const hasRoom = heightOver(state) - state.player.y >= HOVERFLY.leastOver;
+  const hasRoom = heightOver(state) - aimPointOf(state, null).y >= HOVERFLY.leastOver;
   let nearest: Hoverfly | undefined;
   let nearestSide = Infinity;
   for (const fly of free) {
-    const side = Math.abs(fly.x - state.player.x);
+    const side = Math.abs(fly.x - aimPointOf(state, null).x);
     if (mayAttack(state, fly) && side < nearestSide) {
       nearest = fly;
       nearestSide = side;
@@ -224,10 +230,10 @@ export function startHoverflyAttacks(
   }
   // It comes to the side of its own place, but not between Seven and a near side edge. A second one takes the other side.
   const other = away.find((fly) => fly.state !== "returning");
-  const own = nearest.x < state.player.x ? -1 : 1;
+  const own = nearest.x < aimPointOf(state, null).x ? -1 : 1;
   const wanted = other === undefined ? own : -Math.sign(other.aside);
   const aside = wanted * HOVERFLY.asideDistance;
-  const hasSide = inside(state.player.x + aside) === state.player.x + aside;
+  const hasSide = inside(aimPointOf(state, null).x + aside) === aimPointOf(state, null).x + aside;
   nearest.aside = hasSide ? aside : -aside;
   dart(nearest, "darting", events);
   attack.ticks = ticksOf(HOVERFLY.attackEverySeconds);

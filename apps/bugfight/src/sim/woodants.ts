@@ -4,6 +4,7 @@ import type { SimEvent } from "./events.ts";
 import { blockStarts, enterBlock, motionTick, placeOf } from "./formations.ts";
 import { mayAttack } from "./motions.ts";
 import type { Enemy, GameState, WoodAnt } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The wood ant ("Rote Waldameise"): a big ant of the block that does not spit straight down. Its own attack is the fan
 // of acid (the user's choice, 2026-12-07): in turns, the wood ant nearest over Seven rears up and bends its back part
@@ -85,8 +86,7 @@ export function moveWoodAnt(
     case "formation":
       return;
     case "aiming":
-      ant.aimX = state.player.x;
-      ant.aimY = state.player.y;
+      aimSpray(state, ant);
       if (ant.stateTicks >= ticksOf(WOODANT.aimSeconds)) setState(ant, "spraying");
       return;
     case "spraying":
@@ -94,6 +94,13 @@ export function moveWoodAnt(
       if (ant.stateTicks >= ticksOf(WOODANT.spraySeconds)) setState(ant, "formation");
       return;
   }
+}
+
+/** It aims its fan at Seven (or at the bark doll). */
+function aimSpray(state: GameState, ant: WoodAnt): void {
+  const aim = aimPointOf(state, ant);
+  ant.aimX = aim.x;
+  ant.aimY = aim.y;
 }
 
 /** The first fan of the wood ants comes after a time. */
@@ -125,7 +132,6 @@ export function startWoodAntAttacks(state: GameState, free: WoodAnt[]): void {
     return;
   }
   setState(nearest, "aiming");
-  nearest.aimX = state.player.x;
-  nearest.aimY = state.player.y;
+  aimSpray(state, nearest);
   attack.ticks = ticksOf(WOODANT.attackEverySeconds);
 }

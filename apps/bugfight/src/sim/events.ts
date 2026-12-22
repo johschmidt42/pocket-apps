@@ -625,7 +625,7 @@ export type SimEvent =
    */
   | SpecialBurstEvent
   /** The time of the bark doll is over: it breaks into splinters. */
-  | { type: "doll-broken"; x: number; y: number }
+  | { type: "doll-broken"; x: number; y: number; size: number }
   /** The bark doll threw a caught shot back (its last step). */
   | { type: "doll-threw"; x: number; y: number }
   /** The spin of the whirl spring swept an enemy shot away here (its last step). */

@@ -88,13 +88,14 @@ function headToFlight(stinkbug: Stinkbug): void {
 }
 
 /**
- * Lobs a stink bomb at the place of Seven. The bomb flies in an arc and reaches its target after
+ * Lobs a stink bomb at the place of Seven (or of the bark doll). The bomb flies in an arc and reaches its target after
  * `STINKBUG.bombSeconds`. It bursts at least `STINKBUG.lowestDrop` under the stink bug.
  */
 function lob(state: GameState, stinkbug: Stinkbug, events: SimEvent[]): void {
   const seconds = STINKBUG.bombSeconds;
-  const targetX = state.player.x;
-  const targetY = Math.min(state.player.y, stinkbug.y - STINKBUG.lowestDrop);
+  const aim = aimPointOf(state, stinkbug);
+  const targetX = aim.x;
+  const targetY = Math.min(aim.y, stinkbug.y - STINKBUG.lowestDrop);
   state.stinkBombs.push({
     x: stinkbug.x,
     y: stinkbug.y,

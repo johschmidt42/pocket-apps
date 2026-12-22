@@ -5,6 +5,7 @@ import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
 import type { GameState, Mantis, MantisNymph, Ootheca } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 /**
  * The brood of the praying mantis (`mantis.ts`): her egg cases and the nymphs that hatch out of them. See `OOTHECA` and
@@ -118,7 +119,8 @@ export function moveNymph(state: GameState, nymph: MantisNymph): void {
   }
   if (nymph.state === "hunting") {
     const now = Math.atan2(nymph.aimY, nymph.aimX);
-    const wanted = Math.atan2(state.player.y - nymph.y, state.player.x - nymph.x);
+    const aim = aimPointOf(state, nymph);
+    const wanted = Math.atan2(aim.y - nymph.y, aim.x - nymph.x);
     const gap = Math.atan2(Math.sin(wanted - now), Math.cos(wanted - now));
     const step = NYMPH.turn * TICK_SECONDS;
     const next = now + clamp(gap, -step, step);

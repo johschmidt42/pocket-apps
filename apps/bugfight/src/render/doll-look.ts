@@ -3,6 +3,9 @@ import { ease } from "../models/pose.ts";
 import { DOLL_TICKS } from "../sim/specials.ts";
 import type { Burst } from "./particles.ts";
 import type { BurstLook, FlightLook, SpecialLook } from "./special-looks.ts";
+import { GLOW } from "./stage.ts";
+
+const glow = (hex: string) => new Color(hex).multiplyScalar(GLOW);
 
 /**
  * The look of the bark doll.
@@ -33,15 +36,36 @@ export const BARK_DUST: Burst = {
 };
 
 /** The splinters when the time of the doll is over. */
-export const BARK_SPLINTERS: Burst = {
-  count: 22,
+const BARK_SPLINTERS: Burst = {
+  count: 46,
   colors: [new Color("#8a5a36"), new Color("#4a2c18"), new Color("#c9a27a")],
   slowest: 80,
-  fastest: 320,
-  size: 4.4,
-  seconds: 0.6,
+  fastest: 620,
+  size: 5.4,
+  seconds: 0.8,
   fall: 260,
 };
+
+/** The sparks and the smoke of the burst of the doll. */
+const DOLL_SPARKS: Burst = {
+  count: 40,
+  colors: [glow("#ffd27a"), glow("#ff9a2a"), glow("#fff2c4")],
+  slowest: 220,
+  fastest: 880,
+  size: 5,
+  seconds: 0.45,
+};
+const DOLL_SMOKE: Burst = {
+  count: 14,
+  colors: [new Color("#6b4a34"), new Color("#4a372a"), new Color("#8a6a50")],
+  slowest: 30,
+  fastest: 190,
+  size: 15,
+  seconds: 1,
+  fall: -80,
+};
+/** All bits of the burst of the doll at the end of its time. */
+export const DOLL_BLAST = [BARK_SPLINTERS, DOLL_SPARKS, DOLL_SMOKE] as const;
 
 function dollFlight(): FlightLook {
   const disc = new CircleGeometry(1, 24);

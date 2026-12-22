@@ -58,6 +58,7 @@ import { createPodsView } from "./pods-view.ts";
 import { createCorkFoamView } from "./cork-foam-view.ts";
 import { createSilkLinksView } from "./silk-links-view.ts";
 import { createDollView } from "./doll-view.ts";
+import { createEndBlastsView } from "./end-blasts-view.ts";
 import { createVortexView } from "./vortex-view.ts";
 import { spinOf } from "../sim/spring-spin.ts";
 import { createResinView } from "./resin-view.ts";
@@ -360,6 +361,7 @@ const SCENE_ORDER = [
   "pods",
   "doll",
   "airVortex",
+  "endBlasts",
   "seeds",
   "refills",
   "finale",
@@ -501,6 +503,7 @@ const UPDATE_ORDER = allLayers([
   "pods",
   "doll",
   "airVortex",
+  "endBlasts",
   "seeds",
   "refills",
   "finale",
@@ -643,6 +646,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const pods = createPodsView();
   const doll = createDollView();
   const airVortex = createVortexView();
+  const endBlasts = createEndBlastsView();
   const resin = createResinView();
   const gallery = createGalleryView();
   const armory = createArmoryView();
@@ -1624,10 +1628,18 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     airVortex: {
       object: airVortex.object,
       update: (state, moment) => {
-        airVortex.update(state, moment.events, moment.alpha, moment.seconds);
+        airVortex.update(state, moment.alpha);
       },
-      reset: airVortex.reset,
+      reset: null,
       dispose: airVortex.dispose,
+    },
+    endBlasts: {
+      object: endBlasts.object,
+      update: (_, moment) => {
+        endBlasts.update(moment.events, moment.seconds);
+      },
+      reset: endBlasts.reset,
+      dispose: endBlasts.dispose,
     },
     corkFoam: {
       object: corkFoam.object,

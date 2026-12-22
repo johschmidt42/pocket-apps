@@ -219,16 +219,14 @@ export function firstSilk(): Attacks["cellarspider"] {
 
 /** Where the next loop goes: the first one of a throw to Seven (or the bark doll), the second one beside him, where he flies to. */
 function targetOf(state: GameState, second: boolean): Point {
-  const { player } = state;
+  const aim = aimPointOf(state, null);
   const { seven } = state.attacks.cellarspider;
-  if (!second) return inField(aimPointOf(state, null));
-  const pace = Math.hypot(seven.paceX, seven.paceY);
-  // He stands still: it lies to the side with more room.
+  if (!second) return inField(aim);
+  const pace = state.doll === null ? Math.hypot(seven.paceX, seven.paceY) : 0;
+  // He stands still (as the doll does): it lies to the side with more room.
   const way =
-    pace < 0.4
-      ? { x: player.x > 0 ? -1 : 1, y: 0 }
-      : { x: seven.paceX / pace, y: seven.paceY / pace };
-  return inField({ x: player.x + way.x * lasso.beside, y: player.y + way.y * lasso.beside });
+    pace < 0.4 ? { x: aim.x > 0 ? -1 : 1, y: 0 } : { x: seven.paceX / pace, y: seven.paceY / pace };
+  return inField({ x: aim.x + way.x * lasso.beside, y: aim.y + way.y * lasso.beside });
 }
 
 /** A loop that left its spider less than this time ago belongs to the same throw. */

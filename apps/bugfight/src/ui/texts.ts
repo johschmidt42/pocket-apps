@@ -3136,7 +3136,7 @@ const ENGLISH = {
     balsam:
       "Throw it in the way before the enemies come: 5 ripe pods wait there for 7 seconds. Each one is a mine: it bursts when an enemy touches it.",
     cork: "Pop! It bounces off enemies and walls like a pinball: up to 8 hits. After each one, it looks for the next enemy. At the end, it bursts into foam.",
-    doll: "A small ladybug of bark lands just above you. For 5 seconds, the enemies aim at it and not at you. It catches the shots that touch it. Bosses do not fall for it.",
+    doll: "A small ladybug of bark lands just above you. For 5 seconds, the enemies aim at it and not at you. It catches shots and explodes at the end. Bosses do not fall for it.",
     spring:
       "You spin one time around yourself and fire a full drum of stones all around you. Then your drum is empty and fills again.",
     vortex:
@@ -6633,7 +6633,7 @@ const GERMAN: Texts = {
     balsam:
       "Wirf es in den Weg, bevor die Gegner kommen: 5 reife Schoten warten dort 7 Sekunden. Jede ist eine Mine: Sie platzt, wenn ein Gegner sie berührt.",
     cork: "Plopp! Er prallt von Gegnern und Wänden ab wie eine Flipperkugel: bis zu 8 Treffer. Nach jedem sucht er den nächsten Gegner. Am Ende platzt er in Schaum.",
-    doll: "Ein kleiner Marienkäfer aus Rinde landet direkt über dir. 5 Sekunden lang zielen die Gegner auf ihn und nicht auf dich. Er fängt die Schüsse, die ihn treffen. Bosse fallen nicht darauf herein.",
+    doll: "Ein kleiner Marienkäfer aus Rinde landet direkt über dir. 5 Sekunden lang zielen die Gegner auf ihn und nicht auf dich. Er fängt Schüsse und explodiert am Ende. Bosse fallen nicht darauf herein.",
     spring:
       "Du drehst dich einmal um dich selbst und verschießt eine volle Trommel Kerne rundum. Danach ist deine Trommel leer und füllt sich wieder.",
     vortex:

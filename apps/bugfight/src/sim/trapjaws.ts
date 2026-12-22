@@ -14,6 +14,7 @@ import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
 import type { Enemy, GameState, Trapjaw } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The trap-jaw ant ("Schnappkieferameise", the user's choice, 2026-12-07): its jaws snap shut so fast that it throws
 // itself through the air with them, as the real trap-jaw ant does. A loose row at the top. In turns, one opens its jaws
@@ -66,8 +67,9 @@ export function isSnapping(ant: Trapjaw): boolean {
  */
 function landingNear(state: GameState): Point {
   const angle = Math.PI / 2 + (random(state) * 2 - 1) * TRAPJAW.landSpread;
-  const x = state.player.x + Math.cos(angle) * TRAPJAW.landDistance;
-  const y = state.player.y + Math.sin(angle) * TRAPJAW.landDistance;
+  const aim = aimPointOf(state, null);
+  const x = aim.x + Math.cos(angle) * TRAPJAW.landDistance;
+  const y = aim.y + Math.sin(angle) * TRAPJAW.landDistance;
   return {
     x: Math.min(Math.max(x, -FIELD.width / 2 + 60), FIELD.width / 2 - 60),
     y: Math.min(Math.max(y, -FIELD.height / 2 + 60), FIELD.height / 2 - 80),

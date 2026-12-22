@@ -7,6 +7,7 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import { columnNear, corner, groundStep, pointOfWay, rowNear, rowY, straight } from "./joints.ts";
 import { random } from "./random.ts";
 import type { GameState, Shoal, Side, Silverfish } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The shoals of the silverfish ("Silberfischchen", chapter 5). The head of a shoal runs on the net of joints
 // (`joints.ts`), as in the old games with a maze: it turns only at the crossings. It hunts Seven through the lanes, warns
@@ -145,7 +146,8 @@ function comeThroughRow(
   fish: Silverfish[],
   events: SimEvent[],
 ): void {
-  const { player, attacks } = state;
+  const { attacks } = state;
+  const player = aimPointOf(state, null);
   const row = rowNear(player.y + COMING_DOWN, attacks.silverfish.drift);
   const side: Side = player.x >= 0 ? -1 : 1;
   startRow(shoal, side, row, lengthOf(fish));
@@ -182,7 +184,7 @@ function costOf(state: GameState, shoal: Shoal, dir: Point): number {
     return lampLightAt(state, { x, y }, true) * lightWay * 2 - far * 2 + high + low * 0.3;
   }
   const hunts = shoal.ticks >= shoal.lastTicks;
-  const wanted = columnNear(state.player.x) + offsetOf(shoal);
+  const wanted = columnNear(aimPointOf(state, null).x) + offsetOf(shoal);
   const goalX = clamp(wanted, -columns, columns) * cell.x;
   const goalY = Math.max(HUNT_HEIGHT, lowestOf(state));
   const way = hunts ? Math.abs(goalX - x) * 1.6 + Math.abs(goalY - y) * 0.5 : 0;

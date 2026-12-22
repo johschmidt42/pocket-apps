@@ -5,6 +5,7 @@ import { VORTEX_TICKS } from "../sim/air-vortex.ts";
 import { FOAM_TICKS } from "../sim/cork-foam.ts";
 import { createState } from "../sim/state.ts";
 import { createCorkFoamView } from "./cork-foam-view.ts";
+import { createEndBlastsView } from "./end-blasts-view.ts";
 import { createSilkLinksView, webOf } from "./silk-links-view.ts";
 import { createSpecialBurstsView } from "./special-bursts-view.ts";
 import { createVortexView } from "./vortex-view.ts";
@@ -76,26 +77,41 @@ it("the foam of the cork swells, stays, and fades at its end", () => {
 });
 
 describe("the vortex with its last step", () => {
-  it("shrinks into its eye, and its burst is a ring that fades", () => {
+  it("shrinks into its eye", () => {
     const view = createVortexView();
     const state = createState();
     state.player.powers = { vortex: 3 };
     state.vortices = [{ x: 0, y: 0, age: 120, size: 1, power: 1 }];
-    view.update(state, [], 0, 0);
+    view.update(state, 0);
     const [holder] = view.object.children;
     const full = holder!.scale.x;
     state.vortices[0]!.age = VORTEX_TICKS - 1;
-    view.update(state, [], 0, 0);
+    view.update(state, 0);
     expect(holder!.scale.x).toBeLessThan(full / 2);
-    const before = view.object.children.length;
-    const burst = { type: "vortex-imploded", x: 0, y: 0, size: 1 } as const;
-    view.update(state, [burst], 0, 0.1);
-    expect(view.object.children).toHaveLength(before + 1);
-    view.update(state, [], 0, 1);
-    expect(view.object.children).toHaveLength(before);
-    view.update(state, [burst], 0, 0.1);
+    view.dispose();
+  });
+});
+
+describe("the blasts at the end of the doll and of the vortex", () => {
+  it.each(["doll-broken", "vortex-imploded"] as const)("%s: grows, fades and goes away", (type) => {
+    const view = createEndBlastsView();
+    const burst = { type, x: 40, y: 60, size: 1 };
+    view.update([burst], 0.02);
+    const [group] = view.object.children;
+    expect(group!.position.x).toBe(40);
+    const shown = group!.children.filter(({ visible }) => visible) as Mesh[];
+    expect(shown.length).toBeGreaterThan(2);
+    // A late layer waits.
+    expect(shown.length).toBeLessThan(group!.children.length);
+    const wave = shown.at(-3)!;
+    const small = wave.scale.x;
+    view.update([], 0.1);
+    expect(wave.scale.x).toBeGreaterThan(small);
+    view.update([], 2);
+    expect(view.object.children).toHaveLength(0);
+    view.update([burst], 0);
     view.reset();
-    expect(view.object.children).toHaveLength(before);
+    expect(view.object.children).toHaveLength(0);
     view.dispose();
   });
 });

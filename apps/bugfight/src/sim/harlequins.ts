@@ -194,7 +194,7 @@ const isLocked = (pilot: Pilot) =>
  * in the field: near an edge, it is nearer to Seven.
  */
 function attack(state: GameState, pilot: Pilot, side: number): void {
-  const { player } = state;
+  const player = aimPointOf(state, pilot);
   const mostX = FIELD.width / 2 - 70;
   pilot.spotX = Math.min(Math.max(player.x + side * HARLEQUIN.spotX, -mostX), mostX);
   pilot.spotY = Math.min(
@@ -273,7 +273,10 @@ export function moveHarlequin(
         return;
       }
       // It tips over its outer wing: the dive starts to its side, not straight down.
-      aimAt(pilot, { x: pilot.spotX + (pilot.spotX - player.x) * 2, y: pilot.spotY });
+      aimAt(pilot, {
+        x: pilot.spotX + (pilot.spotX - aimPointOf(state, pilot).x) * 2,
+        y: pilot.spotY,
+      });
       setState(pilot, "diving");
       return;
     }

@@ -647,7 +647,7 @@ const LONGEST_FRAME_SECONDS = 0.1;
  * The game stands still for this real time after a hit of Seven. The moment gets weight. The hold after the burst of a
  * special weapon is in `SPECIAL_HIT_STOP_SECONDS` in `content/weapons.ts`.
  */
-const HIT_STOP_SECONDS = { hit: 0.08, died: 0.16 };
+const HIT_STOP_SECONDS = { hit: 0.08, died: 0.16, endBlast: 0.06 };
 /** A gamepad shakes a little when Seven loses a spot, and longer when he loses the last one. */
 const RUMBLE = {
   hit: { strength: 0.45, milliseconds: 140 },
@@ -1649,6 +1649,9 @@ export function createGame(
           if (isSpecialBurst(event) && event.small === true) continue;
           if (event.type === burstTypeOf(kind) && hitStopSeconds !== null)
             loop.hitStop(hitStopSeconds);
+        }
+        if (event.type === "vortex-imploded" || event.type === "doll-broken") {
+          loop.hitStop(HIT_STOP_SECONDS.endBlast);
         }
         if (event.type === "special-empty") emptyPresses += 1;
         // The death of a boss: the game holds, and the slow motion waits for its blast.

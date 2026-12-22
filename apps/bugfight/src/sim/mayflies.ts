@@ -5,6 +5,7 @@ import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
 import type { Attacks, Enemy, GameState, Mayfly } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The mayflies of the pond. They come up out of the water and dance in columns: steeply up, slowly down, each column in its
 // own time. The first hit takes only their skin (`moult()`): the empty skin sinks and catches stones. Some fall at the place
@@ -295,7 +296,7 @@ export function fallLine(fly: Mayfly): Heading | null {
 /** The next ones fall: the first one at the place of Seven, the next ones beside him. */
 function startFall(state: GameState, free: Mayfly[]): void {
   const attack = state.attacks.mayfly;
-  const { player } = state;
+  const player = aimPointOf(state, null);
   const { apart } = MAYFLY.fall;
   const edge = FIELD.width / 2 - 40;
   const count = Math.max(Math.floor(free.length / MAYFLY.perFaller), 1);
@@ -351,7 +352,8 @@ function moveBall(state: GameState, ball: Point, events: SimEvent[]): void {
   const { follow, everySeconds, drops, gap, dropSpeed, dropRadius } = MAYFLY.ball;
   attack.turned += TICK_SECONDS;
   const step = follow * TICK_SECONDS;
-  ball.x += clamp(state.player.x - ball.x, -step, step);
+  const aim = aimPointOf(state, null);
+  ball.x += clamp(aim.x - ball.x, -step, step);
   if (state.over !== null) return;
   attack.ticks -= 1;
   if (attack.ticks > 0) return;
@@ -359,7 +361,7 @@ function moveBall(state: GameState, ball: Point, events: SimEvent[]): void {
   events.push({ type: "mayfly-ring", x: ball.x, y: ball.y });
   // A ring of sparks with a gap. The gap is not at Seven, but near him.
   const all = drops + gap;
-  const atSeven = Math.atan2(state.player.y - ball.y, state.player.x - ball.x);
+  const atSeven = Math.atan2(aim.y - ball.y, aim.x - ball.x);
   const side = random(state) < 0.5 ? -1 : 1;
   const start = atSeven + (side * 2.2 * 2 * Math.PI) / all;
   for (let index = 0; index < drops; index++) {

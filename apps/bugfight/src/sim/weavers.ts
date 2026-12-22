@@ -243,7 +243,7 @@ export function startWeaverAttacks(state: GameState, free: Weaver[]): void {
 
 /** The spiders of a kind bite one after the other, with this countdown (see `startWeaverAttacks()`). */
 export function startBites(state: GameState, free: WebSpider[], attack: Countdown): void {
-  const { player } = state;
+  const player = aimPointOf(state, null);
   if (state.over !== null) return;
   attack.ticks -= 1;
   if (attack.ticks > 0) return;

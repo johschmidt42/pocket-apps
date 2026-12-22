@@ -23,7 +23,7 @@ import { lookOf, PAPER } from "./enemy-looks.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createParticles, puffsIn, type Burst, type Particles } from "./particles.ts";
 import { SPECIAL_LOOKS } from "./special-looks.ts";
-import { BARK_SPLINTERS } from "./doll-look.ts";
+import { DOLL_BLAST } from "./doll-look.ts";
 import { VORTEX_LEAVES } from "./garden-tool-looks.ts";
 import { bottleEffects, isBottleEvent } from "./bottle-effects.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
@@ -904,6 +904,9 @@ const BOSS_POPS_MOST = 22;
  * The trauma of the screen: 0 is calm, 1 is the strongest shake. An event adds to it, and time takes from it. The
  * trauma of the burst of a special weapon is in `SPECIAL_LOOKS`.
  */
+/** The leaves of an air vortex when it bursts: more of them, and much faster. */
+const TORN_AIR = { count: 90, slowest: 160, fastest: 1150, seconds: 0.75, size: 4.4 };
+
 const TRAUMA = {
   bang: 0.1,
   nestBroke: 0.5,
@@ -911,7 +914,9 @@ const TRAUMA = {
   armorBroke: 0.25,
   blast: 0.45,
   /** An air vortex with the last step bursts in its eye. */
-  implosion: 0.5,
+  implosion: 0.8,
+  /** The bark doll bursts at the end of its time. */
+  dollBlast: 0.6,
   playerHit: 0.65,
   playerDied: 1,
   /** The leaf of the big caterpillar comes down: its weight bends the twig. */
@@ -1452,14 +1457,15 @@ export function createEffects(seed: number): Effects {
             particles.burst(event.x, event.y, TORN_SILK);
             break;
           case "doll-broken":
-            particles.burst(event.x, event.y, BARK_SPLINTERS);
+            for (const bits of DOLL_BLAST) particles.burst(event.x, event.y, bits);
+            trauma += TRAUMA.dollBlast;
             break;
           case "doll-threw":
           case "shot-swept":
             particles.burst(event.x, event.y, SAVED_SHOT);
             break;
           case "vortex-imploded":
-            particles.burst(event.x, event.y, { ...VORTEX_LEAVES, count: 44, fastest: 620 });
+            particles.burst(event.x, event.y, { ...VORTEX_LEAVES, ...TORN_AIR });
             trauma += TRAUMA.implosion;
             break;
           case "vortex-closed":

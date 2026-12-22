@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import { BARK_DOLL, SPECIAL } from "../content/weapons.ts";
 import { BOSS_WAVES, FIRST_ANTS, WAVES } from "../content/waves.ts";
+import { moveDoll, placeDoll } from "./bark-doll.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
@@ -86,6 +87,48 @@ describe("the bark doll", () => {
     const boss = createState(1, BOSS_WAVES.seedcracker);
     boss.doll = { x: 0, y: 0, age: 0, standTicks: 100, size: 1 };
     expect(aimPointOf(boss, boss.enemies[0]!)).toBe(boss.player);
+  });
+
+  test("bursts at its end: it hurts the enemies near it, and their shots are gone", () => {
+    const state = createState(1, { ants: { ...FIRST_ANTS, columns: 2, rows: 1 } });
+    const [near, far] = state.enemies;
+    state.doll = { x: 0, y: 0, age: 299, standTicks: 300, size: 1 };
+    Object.assign(near!, { state: "formation", x: 90, y: 0, hitPoints: 1000 });
+    Object.assign(far!, { state: "formation", x: 600, y: 0, hitPoints: 1000 });
+    const drop = { x: 80, y: 60, prevX: 80, prevY: 60, speedX: 0, speedY: 0, radius: 8 };
+    state.drops = [drop, { ...drop, x: 500 }];
+    const events: SimEvent[] = [];
+    moveDoll(state, events);
+    expect(state.doll).toBeNull();
+    expect(near!.hitPoints).toBe(1000 - BARK_DOLL.blast.damage);
+    expect(far!.hitPoints).toBe(1000);
+    expect(state.drops).toHaveLength(1);
+    expect(events).toContainEqual({ type: "doll-broken", x: 0, y: 0, size: 1 });
+  });
+
+  test("bursts at once when a new doll takes its place", () => {
+    const state = withDoll();
+    state.doll = { x: -200, y: 0, age: 0, standTicks: 300, size: 1 };
+    const events: SimEvent[] = [];
+    placeDoll(state, { kind: "doll", x: 100, y: 0, size: 1, power: 1 }, events);
+    expect(events).toContainEqual({ type: "doll-broken", x: -200, y: 0, size: 1 });
+    expect(state.doll.x).toBe(100);
+  });
+
+  test("draws the hover flies: they shadow it and shoot at it, not at Seven", () => {
+    const state = createState(1, WAVES.hoverflies);
+    state.player.immortal = true;
+    Object.assign(state.player, { x: 420, y: -330 });
+    // It stands far from Seven, for the whole test.
+    state.doll = { x: -300, y: -250, age: 0, standTicks: Infinity, size: 1 };
+    const strings: number[] = [];
+    for (let tick = 0; tick < 25 * TICKS_PER_SECOND && strings.length < 2; tick++) {
+      for (const event of step(state, NO_INPUT)) {
+        if (event.type === "hover-string") strings.push(event.x);
+      }
+    }
+    expect(strings).toHaveLength(2);
+    for (const x of strings) expect(Math.abs(x + 300)).toBeLessThan(60);
   });
 
   test("draws the dive of a kamikaze ant: it flies at the doll, not at Seven", () => {

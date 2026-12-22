@@ -295,7 +295,7 @@ function roll(state: GameState, ball: RollBall): void {
 
 /** The beetles turn a ball slowly to its aim: to Seven until it is near him, or to its place at the bottom. */
 function turnAim(state: GameState, ball: RollBall): void {
-  const { player } = state;
+  const player = aimPointOf(state, ball);
   // Near to Seven, it keeps its way: he can step aside. A ball out of a side comes in flat, so both ways count.
   const near = Math.hypot(ball.x - player.x, ball.y - player.y) < 190 || ball.y < player.y - 20;
   if (ball.to === null && near) ball.to = ball.x + ball.aimX * 320;
@@ -531,7 +531,7 @@ function lookForBall(state: GameState, beetle: Roller): void {
 /** A beetle without a ball runs down to Seven and weaves to the sides. Under him, it runs on out of the field. */
 function runAlone(state: GameState, beetle: Roller): void {
   const { speed, weave, weavePerSecond } = ROLLERS.beetle;
-  const { player } = state;
+  const player = aimPointOf(state, beetle);
   const dx = beetle.y > player.y + 30 ? clamp((player.x - beetle.x) * 0.9, -speed, speed) : 0;
   const swing = beetle.stateTicks * TICK_SECONDS * weavePerSecond * 2 * Math.PI + beetle.id;
   const way = { x: dx + weave * Math.sin(swing), y: -speed * 0.8 };

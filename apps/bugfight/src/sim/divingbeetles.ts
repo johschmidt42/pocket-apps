@@ -123,8 +123,9 @@ function hunt(state: GameState, beetle: Divingbeetle): void {
   const turns = state.tick / ticksOf(DIVING_BEETLE.circleSeconds) + beetle.slot * 0.27;
   const angle = turns * 2 * Math.PI;
   const { circle, huntSpeed, turnSpeed } = DIVING_BEETLE;
-  const x = state.player.x + Math.cos(angle) * circle;
-  const y = state.player.y + Math.sin(angle) * circle;
+  const prey = aimPointOf(state, beetle);
+  const x = prey.x + Math.cos(angle) * circle;
+  const y = prey.y + Math.sin(angle) * circle;
   swimTo(beetle, inX(x), inY(y), huntSpeed * strokeOf(beetle), turnSpeed);
 }
 

@@ -233,7 +233,10 @@ function feelSeven({ player, attacks }: GameState): void {
 }
 
 /** The place where the rings of the next concert meet: the place of Seven, and by turns, the place that he flies to. */
-function goalOf({ player, attacks }: GameState): Point {
+function goalOf(state: GameState): Point {
+  // The bark doll does not fly: then they aim at its place.
+  if (state.doll !== null) return { x: state.doll.x, y: state.doll.y };
+  const { player, attacks } = state;
   const ahead = attacks.strider.concerts % 2 === 1 ? STRIDER.leadSeconds * TICKS_PER_SECOND : 0;
   const { width, height } = FIELD;
   const { seven } = attacks.strider;
@@ -273,7 +276,7 @@ function startConcert(state: GameState, singers: Strider[]): void {
 /** The last strider alone: by turns, a wave with a gap, and a leap at Seven. */
 function attackAlone(state: GameState, strider: Strider): void {
   const attack = state.attacks.strider;
-  const { player } = state;
+  const player = aimPointOf(state, strider);
   attack.concerts += 1;
   if (attack.concerts % 2 === 0) {
     const maxX = FIELD.width / 2 - LEAP_EDGE;

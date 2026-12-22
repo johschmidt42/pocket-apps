@@ -645,6 +645,11 @@ export const BARK_DOLL = {
   /** It catches each enemy shot that comes nearer than this to its middle. */
   catchRadius: 30,
   /**
+   * At the end of its time it bursts (the user, 2026-12-22): damage in this circle, and the enemy shots in it are gone. The
+   * enemies that dive at the doll are near then.
+   */
+  blast: { radius: 150, damage: 40 },
+  /**
    * The feature of the last step: each shot that the doll catches flies back as a stone, to the nearest enemy, also to a
    * boss.
    */
@@ -705,7 +710,7 @@ export const AIR_VORTEX = {
    * The feature of the last step: in its last `pullSeconds`, the vortex pulls its enemies into the eye. Then it bursts and hurts
    * all enemies in `radius`.
    */
-  implosion: { pullSeconds: 0.6, radius: 150, damage: 35 },
+  implosion: { pullSeconds: 0.6, radius: 200, damage: 45 },
 };
 /** The game holds for this time at the burst of each special weapon: only the rocket does. */
 export const SPECIAL_HIT_STOP_SECONDS: Record<SpecialWeapon, number | null> = {

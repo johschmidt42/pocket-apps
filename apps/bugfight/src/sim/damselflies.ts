@@ -14,6 +14,7 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import { alongPath, pathLength, samplePath } from "./paths.ts";
 import { random } from "./random.ts";
 import type { Damselfly, Enemy, GameState, Side } from "./state.ts";
+import { aimPointOf } from "./target.ts";
 
 // The damselflies of the pond. They hang and jerk, and step aside from a stone (`stepAside()`): each stone costs a breath.
 // Without breath, they hang still and take double damage. Two of them draw a wheel in the air, then they dart in mirror
@@ -215,7 +216,7 @@ function inWheel(fly: Damselfly, part: number): Point {
 /** The wheel follows Seven to the sides: one of its two lines goes through his place. */
 function follow(state: GameState, fly: Damselfly): void {
   const most = FIELD.width / 2 - EDGE - half;
-  const wanted = clamp(state.player.x + fly.aside, -most, most);
+  const wanted = clamp(aimPointOf(state, fly).x + fly.aside, -most, most);
   const step = DAMSELFLY.wheel.follow * TICK_SECONDS;
   fly.wheelX += clamp(wanted - fly.wheelX, -step, step);
 }
@@ -356,7 +357,7 @@ export function startWheels(state: GameState, free: Damselfly[]): void {
   const far = (fly: Damselfly) => Math.hypot(fly.x - first.x, fly.y - first.y);
   const pair = ready.toSorted((one, other) => far(one) - far(other)).slice(0, 2);
   // The wheel goes to the side on which the field has more room, else by the dice.
-  const { player } = state;
+  const player = aimPointOf(state, null);
   const roomy = Math.abs(player.x) > 300 ? -Math.sign(player.x) : random(state) < 0.5 ? -1 : 1;
   const ordered = pair.toSorted((one, other) => one.x - other.x);
   for (const [index, fly] of ordered.entries()) {

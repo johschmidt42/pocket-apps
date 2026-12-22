@@ -1,19 +1,19 @@
 import {
   AdditiveBlending,
   BufferGeometry,
-  CircleGeometry,
   Color,
   DoubleSide,
   Float32BufferAttribute,
   Group,
   Mesh,
   MeshBasicMaterial,
+  PlaneGeometry,
   RingGeometry,
 } from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { CHAMPAGNE_CORK } from "../content/weapons.ts";
 import { ease } from "../models/pose.ts";
 import type { Burst } from "./particles.ts";
+import { createPuffTexture, FOAM_COLORS as PAINTED_FOAM } from "./puff-painter.ts";
 import type { BurstLook, FlightLook, SpecialLook } from "./special-looks.ts";
 import { GLOW, ONE_PASS } from "./stage.ts";
 
@@ -29,10 +29,9 @@ const glow = (hex: string) => new Color(hex).multiplyScalar(GLOW);
 const TUMBLE = 26;
 /** The streak behind the cork: its length and its width at the cork. */
 const STREAK = { length: 130, wide: 24 };
-/** The foam of the burst grows in this time, and then goes away until the end. */
-const FOAM_SECONDS = { grow: 0.16, all: 0.5 };
-/** The lumps of the foam cloud: their number in the outer ring, and their size as a part of the cloud. */
-const LUMPS = { count: 9, size: 0.36 };
+/** The foam of the burst grows in this time. In the second half of its time, it goes away. */
+const FOAM_SECONDS = { grow: 0.16, all: 0.75 };
+const GOLD = glow("#ffd75a");
 
 const FOAM_COLORS = [new Color("#ffffff"), new Color("#fff3cf"), new Color("#f7e3b0")];
 const DROPS = [glow("#ffd75a"), new Color("#ffe9a0"), new Color("#f2b93c")];
@@ -122,71 +121,45 @@ function corkFlight(): FlightLook {
   };
 }
 
-/** A cloud of foam with the radius 1: lumps in a ring around a big one. */
-function cloudGeometry(): BufferGeometry {
-  const lumps = Array.from({ length: LUMPS.count }, (_, index) => {
-    const angle = (index / LUMPS.count) * 2 * Math.PI;
-    const size = LUMPS.size * (index % 2 === 0 ? 1 : 0.78);
-    return new CircleGeometry(size, 20).translate(
-      Math.cos(angle) * (1 - size),
-      Math.sin(angle) * (1 - size),
-      0,
-    );
-  });
-  const parts = [new CircleGeometry(0.72, 28), ...lumps];
-  const merged = mergeGeometries(parts);
-  for (const part of parts) part.dispose();
-  return merged;
-}
-
+/** The burst: thick painted foam that swells up with a spring and slowly goes away, and a golden wave. */
 function corkBurst(): BurstLook {
-  const cloud = cloudGeometry();
-  const ring = new RingGeometry(0.9, 1, 44);
+  const plane = new PlaneGeometry(2, 2);
+  const texture = createPuffTexture(101, PAINTED_FOAM, 130);
+  const ring = new RingGeometry(0.94, 1, 56);
   return {
     add(x, y) {
       const group = new Group();
       group.position.set(x, y, 0);
-      const material = (color: string) =>
-        new MeshBasicMaterial({ color, transparent: true, depthWrite: false });
-      const shade = material("#c99a4a");
-      const foam = material("#fff6dc");
-      const edge = material("#ffd75a");
-      const under = new Mesh(cloud, shade);
-      const over = new Mesh(cloud, foam);
+      const foam = new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
+      const edge = new MeshBasicMaterial({ color: GOLD, transparent: true, depthWrite: false });
+      const cloud = new Mesh(plane, foam);
       const line = new Mesh(ring, edge);
-      over.position.set(-0.02, 0.03, 1);
-      over.scale.setScalar(0.93);
-      line.position.z = 2;
-      const lumps = new Group();
-      lumps.rotation.z = (x + y) % 1.4;
-      lumps.add(under, over);
-      group.add(lumps, line);
+      line.position.z = -1;
+      group.add(line, cloud);
       return {
         group,
         move(seconds) {
           const part = Math.min(seconds / FOAM_SECONDS.all, 1);
           const grown = ease(Math.min(seconds / FOAM_SECONDS.grow, 1));
-          const gone = Math.max(
-            (seconds - FOAM_SECONDS.grow) / (FOAM_SECONDS.all - FOAM_SECONDS.grow),
-            0,
-          );
+          const gone = Math.max(part * 2 - 1, 0);
           const radius = CHAMPAGNE_CORK.blastRadius;
-          lumps.scale.setScalar(radius * (0.25 + 0.65 * grown));
-          line.scale.setScalar(radius * (0.4 + 0.6 * grown));
-          foam.opacity = 0.9 * (1 - gone);
-          shade.opacity = 0.7 * (1 - gone);
-          edge.opacity = 1 - part;
+          const spring = 0.12 * Math.exp(-seconds * 8) * Math.sin(seconds * 30);
+          const size = radius * (0.2 + 0.85 * grown);
+          cloud.scale.set(size * (1 + spring), size * (1 - spring), 1);
+          line.scale.setScalar(radius * (0.4 + 0.85 * (1 - (1 - part) ** 3)));
+          foam.opacity = 1 - gone ** 2;
+          edge.opacity = (1 - part) ** 2;
           return part < 1;
         },
         dispose() {
-          shade.dispose();
           foam.dispose();
           edge.dispose();
         },
       };
     },
     dispose() {
-      cloud.dispose();
+      plane.dispose();
+      texture.dispose();
       ring.dispose();
     },
   };

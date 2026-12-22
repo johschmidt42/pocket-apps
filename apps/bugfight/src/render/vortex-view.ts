@@ -6,13 +6,11 @@ import {
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
-  RingGeometry,
   SRGBColorSpace,
 } from "three";
 import { ease } from "../models/pose.ts";
 import { AIR_VORTEX } from "../content/weapons.ts";
 import { implosionPart, VORTEX_TICKS } from "../sim/air-vortex.ts";
-import type { SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS, TICKS_PER_SECOND } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
@@ -25,13 +23,11 @@ import { LAYER } from "./stage.ts";
  * - The ground under it is a little darker: the pull has a place that the eye finds.
  * - Bits of leaves and dust fly on spirals into the eye.
  * - It grows in `AIR_VORTEX.closeSeconds` and fades in the same time at its end. With the last step of its power, it does
- *   not fade: it shrinks into its eye, turns faster, and bursts with a flash and a ring of air.
+ *   not fade: it shrinks into its eye and turns faster. `end-blasts-view.ts` draws its burst.
  */
 export type VortexView = {
   object: Group;
-  update: (state: GameState, events: SimEvent[], alpha: number, seconds: number) => void;
-  /** Forgets the bursts: a new game starts. */
-  reset: () => void;
+  update: (state: GameState, alpha: number) => void;
   dispose: () => void;
 };
 
@@ -46,11 +42,9 @@ const LAYERS = [
 /** The bits that fly into the eye, and the time of one way from the rim to the eye. */
 const BITS = { count: 26, seconds: 0.9, turns: 1.1, size: 0.028 };
 const SIZE = 256;
-/** The burst of a vortex with the last step: its flash and its ring. */
-const BURST_SECONDS = 0.38;
 
 /** The painted air: five arms of a spiral, white and thin at their outer end, stronger to the middle. */
-function paintSwirl(): HTMLCanvasElement {
+export function paintSwirl(): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = SIZE;
   canvas.height = SIZE;
@@ -166,43 +160,9 @@ export function createVortexView(): VortexView {
     return { holder, layers, bits, materials: [shadeMaterial, ...airMaterials, ...bitMaterials] };
   });
 
-  const ring = new RingGeometry(0.84, 1, 56);
-  const disc = new CircleGeometry(1, 40);
-  type Implosion = { group: Group; material: MeshBasicMaterial; radius: number; seconds: number };
-  let implosions: Implosion[] = [];
-  const remove = ({ group, material }: Implosion) => {
-    object.remove(group);
-    material.dispose();
-  };
-  const implode = (x: number, y: number, size: number) => {
-    const material = new MeshBasicMaterial({
-      color: new Color("#eef6ff").multiplyScalar(1.5),
-      transparent: true,
-      depthWrite: false,
-    });
-    const group = new Group();
-    group.position.set(x, y, 4);
-    const flash = new Mesh(disc, material);
-    flash.scale.setScalar(0.45);
-    group.add(new Mesh(ring, material), flash);
-    object.add(group);
-    implosions.push({ group, material, radius: AIR_VORTEX.implosion.radius * size, seconds: 0 });
-  };
-
   return {
     object,
-    update(state, events, alpha, passed) {
-      for (const event of events) {
-        if (event.type === "vortex-imploded") implode(event.x, event.y, event.size);
-      }
-      implosions = implosions.filter((one) => {
-        one.seconds += passed;
-        const part = Math.min(one.seconds / BURST_SECONDS, 1);
-        one.group.scale.setScalar(one.radius * (0.15 + 0.9 * (1 - (1 - part) ** 2)));
-        one.material.opacity = 0.9 * (1 - part);
-        if (part >= 1) remove(one);
-        return part < 1;
-      });
+    update(state, alpha) {
       shown.forEach(({ holder, layers, bits, materials }, index) => {
         const vortex = state.vortices[index];
         holder.visible = vortex !== undefined;
@@ -238,14 +198,7 @@ export function createVortexView(): VortexView {
         });
       });
     },
-    reset() {
-      implosions.forEach(remove);
-      implosions = [];
-    },
     dispose() {
-      implosions.forEach(remove);
-      ring.dispose();
-      disc.dispose();
       plane.dispose();
       swirl.dispose();
       shade.dispose();

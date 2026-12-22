@@ -103,8 +103,10 @@ function feelStones(state: GameState, scorpion: Waterscorpion): void {
   if (near) scorpion.twitchTicks = ticksOf(seconds);
 }
 
-const farFrom = (state: GameState, scorpion: Waterscorpion) =>
-  Math.hypot(state.player.x - scorpion.x, state.player.y - scorpion.y);
+function farFrom(state: GameState, scorpion: Waterscorpion): number {
+  const aim = aimPointOf(state, scorpion);
+  return Math.hypot(aim.x - scorpion.x, aim.y - scorpion.y);
+}
 
 /** It lifts its front legs, if no other one struck just now. */
 function raise(state: GameState, scorpion: Waterscorpion, events: SimEvent[]): void {
@@ -119,13 +121,10 @@ function raise(state: GameState, scorpion: Waterscorpion, events: SimEvent[]): v
 function swim(state: GameState, scorpion: Waterscorpion, events: SimEvent[]): void {
   const { beside, over, jerkSeconds, jerkSpeed, drag } = WATER_SCORPION;
   if (scorpion.stateTicks % ticksOf(jerkSeconds) === 1) {
+    const aim = aimPointOf(state, scorpion);
     const goal = {
-      x: clamp(
-        state.player.x + scorpion.side * beside,
-        -FIELD.width / 2 + 60,
-        FIELD.width / 2 - 60,
-      ),
-      y: clamp(state.player.y + over, -FIELD.height / 2 + 60, FIELD.height / 2 - 60),
+      x: clamp(aim.x + scorpion.side * beside, -FIELD.width / 2 + 60, FIELD.width / 2 - 60),
+      y: clamp(aim.y + over, -FIELD.height / 2 + 60, FIELD.height / 2 - 60),
     };
     const dx = goal.x - scorpion.x;
     const dy = goal.y - scorpion.y;

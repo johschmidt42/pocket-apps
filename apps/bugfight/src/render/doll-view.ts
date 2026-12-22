@@ -10,8 +10,8 @@ import { LAYER } from "./stage.ts";
 
 /**
  * The bark doll that stands in the field (`sim/bark-doll.ts`). It rocks a little on its belly, and a warm light pulses
- * under it: the enemies look at it. In its last second it trembles, and the light fades. Its splinters at the end are
- * particles (`BARK_SPLINTERS` in `doll-look.ts`).
+ * under it: the enemies look at it. In its last second it trembles, and the light flickers: it will burst. `end-blasts-view.ts` draws the
+ * burst, and `DOLL_BLAST` in `doll-look.ts` has its bits.
  */
 export type DollView = {
   object: Group;
@@ -72,7 +72,9 @@ export function createDollView(): DollView {
       body.scale.setScalar(doll.size * DOLL_LOOK_SIZE);
       const pulse = 0.5 + 0.5 * Math.sin(age * PULSE.perSecond * 2 * Math.PI);
       light.scale.setScalar(BARK_DOLL.catchRadius * doll.size * PULSE.size * (0.9 + 0.2 * pulse));
-      lightMaterial.opacity = (0.35 + 0.25 * pulse) * (1 - warn * 0.7);
+      // Before its burst, the light flickers faster and gets strong.
+      const flicker = warn * (0.45 + 0.35 * Math.sin(age * (18 + 30 * warn)));
+      lightMaterial.opacity = Math.min(0.35 + 0.25 * pulse + flicker, 1);
     },
     dispose() {
       plane.dispose();

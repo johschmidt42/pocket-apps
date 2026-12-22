@@ -1,5 +1,5 @@
 import { AIR_VORTEX } from "../content/weapons.ts";
-import { blastEnemies } from "./blast-circle.ts";
+import { blastEnemies, blastThings } from "./blast-circle.ts";
 import { isBoss } from "./boss.ts";
 import { cocoonOf } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
@@ -33,7 +33,9 @@ export function implosionPart(state: Pick<GameState, "player">, age: number): nu
 function implode(state: GameState, { x, y, size, power }: Vortex, events: SimEvent[]): void {
   const { radius, damage } = AIR_VORTEX.implosion;
   events.push({ type: "vortex-imploded", x, y, size });
-  blastEnemies(state, { x, y, radius: radius * size }, () => damage * power, events);
+  const circle = { x, y, radius: radius * size };
+  blastEnemies(state, circle, () => damage * power, events);
+  blastThings(state, circle, events);
 }
 
 /** The gust lands: a vortex opens at the place of its burst. */

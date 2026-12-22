@@ -1,4 +1,5 @@
 import { BARK_DOLL } from "../content/weapons.ts";
+import { blastEnemies, blastThings } from "./blast-circle.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
@@ -9,8 +10,22 @@ import { hasFeature } from "./upgrades.ts";
 // The bark doll, a special weapon (`BARK_DOLL` in `content/weapons.ts`): a decoy just above Seven. While it stands, the
 // enemies aim at it (`aimPointOf()` in `target.ts`), and it catches the enemy shots that touch it.
 
-/** The doll lands: it stands at the place of its burst. A new doll takes the place of the old one. */
-export function placeDoll(state: GameState, { x, y, size, power }: SpecialBurst): void {
+/** The doll bursts: it hurts the enemies around it and destroys their shots. */
+function breakDoll(state: GameState, { x, y, size }: Doll, events: SimEvent[]): void {
+  const { radius, damage } = BARK_DOLL.blast;
+  const circle = { x, y, radius: radius * size };
+  events.push({ type: "doll-broken", x, y, size });
+  blastEnemies(state, circle, () => damage, events);
+  blastThings(state, circle, events);
+}
+
+/** The doll lands: it stands at the place of its burst. The old one bursts at once. */
+export function placeDoll(
+  state: GameState,
+  { x, y, size, power }: SpecialBurst,
+  events: SimEvent[],
+): void {
+  if (state.doll !== null) breakDoll(state, state.doll, events);
   state.doll = { x, y, age: 0, standTicks: ticksOf(BARK_DOLL.standSeconds * power), size };
 }
 
@@ -58,7 +73,7 @@ function throwBack(state: GameState, doll: Doll, drop: Drop, events: SimEvent[])
 }
 
 /**
- * The bark doll for one tick: it catches the enemy shots that touch it (`enemy-shots.ts`), and it breaks at
+ * The bark doll for one tick: it catches the enemy shots that touch it (`enemy-shots.ts`), and it bursts at
  * the end of its time. With the last step of its power, it throws them back.
  */
 export function moveDoll(state: GameState, events: SimEvent[]): void {
@@ -71,6 +86,6 @@ export function moveDoll(state: GameState, events: SimEvent[]): void {
   }
   doll.age += 1;
   if (doll.age < doll.standTicks) return;
-  events.push({ type: "doll-broken", x: doll.x, y: doll.y });
+  breakDoll(state, doll, events);
   state.doll = null;
 }
