@@ -2,17 +2,14 @@ import type { ReactNode } from "react";
 import type { Talisman } from "../content/talismans.ts";
 
 // The icons of the talismans, in a box of 40 by 40 units: the things of the workbench (`src/models/talismans.ts`) drawn
-// flat, with the dark outline of the other icons.
+// flat, with the dark outline of the other icons. They have no loop of red thread: so small, it looked like a stray
+// circle (the user, 2026-12-22).
 
 const OUTLINE = "#1a0d10";
 const THREAD = "#c8323a";
 
-/** The loop of red thread at the top of a talisman. */
-const loop = <circle cx="20" cy="5.5" r="3" fill="none" stroke={THREAD} strokeWidth="2" />;
-
 const pouch = (
   <>
-    {loop}
     <path
       d="M14 14 Q4 24 9 33 Q20 40 31 33 Q36 24 26 14 Z"
       fill="#7d9a3c"
@@ -70,7 +67,6 @@ const acorn = (
 
 const amber = (
   <>
-    {loop}
     <path
       d="M20 9 Q33 20 30 29 Q27 37 20 37 Q13 37 10 29 Q7 20 20 9 Z"
       fill="#f0951a"
@@ -145,7 +141,6 @@ const clover = (
 
 const jelly = (
   <>
-    {loop}
     <path d="M9 17 L12 35 H28 L31 17 Z" fill="#d98a1e" stroke={OUTLINE} strokeWidth="2" />
     <path
       d="M8 17 Q10 9 20 9 Q30 9 32 17 Q31 20 28 19 V26 Q26 29 24.5 26 V20 H18 V23 Q16 26 14 23 V19 Q9 20 8 17 Z"
@@ -195,7 +190,6 @@ const horn = (
 
 const maple = (
   <>
-    {loop}
     <path
       d="M13 27 Q18 12 34 9 Q39 20 30 28 Q24 33 17 33 Z"
       fill="#ffd98a"
@@ -226,7 +220,6 @@ const maple = (
 
 const nettle = (
   <>
-    {loop}
     <path
       d="M20 9 L24 14 L28 15 L28 20 L32 23 L29 27 L29 32 L24 33 L20 38 L16 33 L11 32 L11 27 L8 23 L12 20 L12 15 L16 14 Z"
       fill="#4f9a34"
@@ -252,7 +245,6 @@ const nettle = (
 
 const pearl = (
   <>
-    {loop}
     <path
       d="M4 20 Q6 8 20 8 Q34 8 36 20 Q28 25 20 25 Q12 25 4 20 Z"
       fill="#4a4a34"
@@ -277,7 +269,6 @@ const pearl = (
 
 const airbell = (
   <>
-    {loop}
     <path
       d="M6 38 Q3 24 7 12 M6 30 L2 26 M6 22 L2 18 M34 38 Q37 24 33 12 M34 30 L38 26 M34 22 L38 18"
       fill="none"
@@ -312,7 +303,6 @@ const airbell = (
 
 const key = (
   <>
-    {loop}
     <g transform="rotate(38 20 22)">
       <path
         d="M20 18 V38 M20 31 H27 M20 36.5 H28.5"
@@ -344,7 +334,6 @@ const key = (
 
 const rubber = (
   <>
-    {loop}
     <path
       d="M10 31 Q4 34 3 39 Q10 39 14 35 Z"
       fill="#e2542c"
@@ -383,7 +372,6 @@ const rubber = (
 
 const cherries = (
   <>
-    {loop}
     <path
       d="M20 9 Q16 16 11 24 M20 9 Q24 17 28 25"
       fill="none"
@@ -414,7 +402,6 @@ const cherries = (
 
 const thistle = (
   <>
-    {loop}
     <path d="M20 38 L20 27" fill="none" stroke={OUTLINE} strokeWidth="4" strokeLinecap="round" />
     <path d="M20 38 L20 27" fill="none" stroke="#5f8a34" strokeWidth="2" strokeLinecap="round" />
     <path
@@ -450,7 +437,6 @@ const thistle = (
 
 const tooth = (
   <>
-    {loop}
     <path
       d="M15 37 Q11 24 16 14 Q20 7 28 5 Q23 11 22 16 L26 18 L21 21 Q19 28 22 37 Z"
       fill="#7a3f1e"
