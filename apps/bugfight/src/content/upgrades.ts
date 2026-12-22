@@ -66,8 +66,11 @@ export const powersSchema = z.partialRecord(
 );
 export type Powers = z.infer<typeof powersSchema>;
 
-/** The price of each step of the power of a special weapon, in pollen. */
-export const POWER_PRICES: readonly number[] = [120, 200, 300];
+/**
+ * The price of each step of the power of a special weapon, in pollen. The last step gives a feature: it costs the most (the
+ * user, 2026-12-22; before, 300).
+ */
+export const POWER_PRICES: readonly number[] = [120, 200, 500];
 
 /**
  * Seven starts each level of the campaign with at least this many spots (the user's decision of 2026-12-10). The save

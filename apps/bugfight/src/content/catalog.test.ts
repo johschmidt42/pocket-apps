@@ -51,7 +51,7 @@ describe("the overview of all that the mechanic sells", () => {
       { step: 1, price: 0, part: "chapter1" },
       { step: 2, price: 120, part: "chapter1" },
       { step: 3, price: 200, part: "chapter2" },
-      { step: 4, price: 300, part: "chapter3" },
+      { step: 4, price: 500, part: "chapter3" },
     ]);
     expect(stepsOfSpecial("silk", ["rocket"])[0]).toEqual({ step: 1, price: 90, part: "chapter1" });
     expect(stepsOfSpecial("silk", [])[0]).toMatchObject({ price: 0 });

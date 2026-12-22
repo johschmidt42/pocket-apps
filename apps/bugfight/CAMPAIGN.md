@@ -843,7 +843,7 @@ The user's wishes of 2026-12-13: the fork workshops sell upgrades too, the ways 
 | The coating (a way)    | no            | no            | no            | step 1        | steps 2 and 3 | fork or 250, 200, 300   |
 | The attachment (a way) | no            | no            | no            | no            | steps 1 to 3  | fork or 250, 280, 400   |
 | Rocket, silk bomb      | yes           | yes           | yes           | yes           | yes           | one is free, 90         |
-| Power of each special  | step 1        | step 2        | step 3        | no new step   | no new step   | 120, 200, 300           |
+| Power of each special  | step 1        | step 2        | step 3        | no new step   | no new step   | 120, 200, 500           |
 | Snowberries            | no            | no            | yes           | yes           | yes           | 120                     |
 | Touch-me-not           | no            | no            | no            | yes           | yes           | 120                     |
 | Champagne cork         | no            | no            | no            | no            | yes           | 130                     |
@@ -868,7 +868,7 @@ The four workshops of chapter 5 differ (`STOCKS_OF_CHAPTER_5` in `src/content/ca
   - Fan: 15 %, 20 %, 25 % of the damage for each of the two side stones. Sight (since 93.0, in the place of the crank): each hit on the same enemy makes the next ones 2, 3 or 4 % stronger, up to 20, 30 or 40 %, also on a boss. The old crank: up to 14 %, 20 %, 26 % more shots per second, after 2.5 seconds (89.2, the user, 2026-12-21: "deutlich zu stark"; before 30/40/50 % and 20/28/36 % after 2 seconds; first 30 %, 45 %, 60 %). Their steps cost 280 and 400 pollen.
   - Measured with the bot: the steps of the stones help against groups (the block of flying ants with piercing stones: 15 s, 11 s, 9 s), not against a single boss. The steps of the barrel help against all.
 - **Each special weapon has its own power** (`SPECIAL.blast`, `POWER_PRICES` in `src/content/upgrades.ts`, `powers` in the progress): the weapon itself gives the first power. Each of the first two bought steps makes its circle 12 % larger and its effect 25 % stronger: more damage, or a longer time in the silk. The third step gives a feature and no more strength (see the next point). Until 2026-12-14, one upgrade "Special power" counted for all of them, and the user did not see that it made the silk bomb stronger, too ("Special Power sollte nicht allgemein sein, sondern pro special weapon!"). "Extra charge" ("Extra-Ladung") stays general: one charge more for each special weapon. A special weapon that Seven owns and does not use has a small button "Use" over its tag: a click on the weapon itself buys its next step.
-- **The third step of a special weapon is a feature** (the user, 2026-12-22; 94.0): more damage at each step was dull. `SPECIAL.featureStep` and `hasFeature()` in `src/sim/upgrades.ts` decide it. The strength of step 3 is the strength of step 2. In the free play, the page "Special weapon" has a row for the step (0 to 3; data file since schema version 21).
+- **The third step of a special weapon is a feature** (the user, 2026-12-22; 94.0): more damage at each step was dull. `SPECIAL.featureStep` and `hasFeature()` in `src/sim/upgrades.ts` decide it. The strength of step 3 is the strength of step 2. It costs 500 pollen (first 300). In the free play, the page "Special weapon" has a row for the step (0 to 3; data file since schema version 21).
   - Silk bomb: silk links the cocoons of one net. If one of them takes damage, each other one takes 50 % of it (`src/sim/silk-links.ts`).
   - Chestnut rocket: three small chestnuts fly on out of the burst. Each one does 50 % of the damage.
   - Snowberries: each enemy that a berry hits burns. (The first idea was a chain of bursts. The user suggested fire.)
@@ -877,6 +877,20 @@ The four workshops of chapter 5 differ (`STOCKS_OF_CHAPTER_5` in `src/content/ca
   - Bark doll: it throws each caught shot back at the nearest enemy, also at a boss.
   - Whirl spring: while Seven spins, the enemy shots near him are gone.
   - Air vortex: at its end, it pulls its enemies into its eye and bursts there (45 damage in a circle of 200). `src/render/end-blasts-view.ts` draws this burst and the one of the doll.
+- **The special weapons compared** (measured 2026-12-22 for 94.0). One charge, without other shots, at the best of ten places; the average damage in 14 waves with toughness 1.5, and in 6 boss fights. The user wants the air vortex to be the strongest one.
+
+  | Weapon          | Waves: plain, step 2, step 3 | Bosses: plain, step 2, step 3 |
+  | --------------- | ---------------------------- | ----------------------------- |
+  | Air vortex      | 226, 287, 335                | 42, 63, 132                   |
+  | Champagne cork  | 181, 236, 319                | 125, 182, 226                 |
+  | Touch-me-not    | 170, 221, 288                | 50, 75, 124                   |
+  | Snowberries     | 141, 180, 216                | 20, 30, 37                    |
+  | Chestnut rocket | 110, 153, 228                | 56, 90, 166                   |
+  | Whirl spring    | 105, 144, 144                | 88, 133, 133                  |
+  | Bark doll       | 0, 0, 23                     | 0, 0, 20                      |
+
+  The silk bomb and the bark doll protect more than they hurt. The cork is too strong: it needs no aim, and it is the best one against bosses.
+
 - **The silk bomb holds a boss for a shorter time** (the user, 2026-12-14): 40 % of the time (`SILK_BOMB.bossPart`), 1.2 seconds without an upgrade and 1.8 seconds with all steps (2.1 seconds before 94.0). Before, five charges with all steps held a boss for 26 seconds: more than a quarter of a fight.
 - **The double holster is off for now** (the user, 2026-12-14): no workshop sells it (`specialPlaces: 1` in each stock). A save game that has it keeps it. How it works (the user's wish of 2026-12-10: places for special weapons): it is the second place. It shows next to the silk bomb as soon as Seven owns it (first, it took the place of the silk bomb: a double click bought both). Then he carries both weapons, each with its own charges. The mouse wheel or the key E changes between them (`switchSpecial()`). The cockpit shows the other one small. A third place can come two chapters later.
 - **The talismans** (`src/content/talismans.ts`): small things on a ring. There are 16 (the twin cherries, the thistle head and the tooth of the stag beetle since 78.0). Each workshop deals two random talismans that Seven does not own yet (the user, 2026-12-13; first, each workshop had two fixed ones): `dealTalismans()` in `src/content/workshop.ts`. The save game keeps the hand (`shelf`) until Seven leaves the workshop: a reload does not deal again.
