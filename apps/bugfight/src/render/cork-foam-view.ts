@@ -9,7 +9,7 @@ import { LAYER } from "./stage.ts";
 
 /**
  * The clouds of foam that the champagne cork leaves at its bounces (its last step, `sim/cork-foam.ts`): thick painted foam
- * with bubbles. It is opaque, and it lies under the enemies: thus it hides none of them. A cloud swells up with a spring,
+ * with bubbles. The ground shows through it, and it lies under the enemies: thus it hides none of them. A cloud swells up with a spring,
  * breathes, and sinks together at its end.
  */
 export type CorkFoamView = {
@@ -20,6 +20,8 @@ export type CorkFoamView = {
 
 const GROW_SECONDS = 0.22;
 const FADE_SECONDS = 0.5;
+/** The enemies in the foam must stay easy to see (the user, 2026-12-22). */
+const OPACITY = 0.28;
 /** The foam is a little larger than its circle in the sim: the soft lumps at its edge do not count. */
 const LOOK_SIZE = 1.12;
 /** The seeds of the painted clouds: neighbors do not look the same. */
@@ -62,7 +64,7 @@ export function createCorkFoamView(): CorkFoamView {
         const size = radius * (0.25 + 0.75 * grown) * (0.75 + 0.25 * fade);
         mesh.position.set(one.x, one.y, index * 0.02);
         mesh.scale.set(size * (1 + spring + breath), size * (1 - spring + breath), 1);
-        material.opacity = Math.min(fade * 1.6, 1);
+        material.opacity = OPACITY * Math.min(fade * 1.6, 1);
       });
     },
     dispose() {

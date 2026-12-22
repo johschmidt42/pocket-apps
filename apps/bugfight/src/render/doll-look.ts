@@ -16,7 +16,7 @@ const glow = (hex: string) => new Color(hex).multiplyScalar(GLOW);
  */
 
 /** The figure of the doll is small: the picture shows it this many times as large, so that the eye finds it at once. */
-export const DOLL_LOOK_SIZE = 2.2;
+export const DOLL_LOOK_SIZE = 1.76;
 /** The doll is this much larger at the top of its arc. */
 const ARC_GROWTH = 0.45;
 /** Its shadow is this far under it at the top of the arc. */

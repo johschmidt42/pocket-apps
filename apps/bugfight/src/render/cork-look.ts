@@ -29,6 +29,8 @@ const glow = (hex: string) => new Color(hex).multiplyScalar(GLOW);
 const TUMBLE = 26;
 /** The streak behind the cork: its length and its width at the cork. */
 const STREAK = { length: 130, wide: 24 };
+/** The burst lies over the enemies: they must show through it. */
+const FOAM_OPACITY = 0.28;
 /** The foam of the burst grows in this time. In the second half of its time, it goes away. */
 const FOAM_SECONDS = { grow: 0.16, all: 0.75 };
 const GOLD = glow("#ffd75a");
@@ -147,7 +149,7 @@ function corkBurst(): BurstLook {
           const size = radius * (0.2 + 0.85 * grown);
           cloud.scale.set(size * (1 + spring), size * (1 - spring), 1);
           line.scale.setScalar(radius * (0.4 + 0.85 * (1 - (1 - part) ** 3)));
-          foam.opacity = 1 - gone ** 2;
+          foam.opacity = FOAM_OPACITY * (1 - gone ** 2);
           edge.opacity = (1 - part) ** 2;
           return part < 1;
         },

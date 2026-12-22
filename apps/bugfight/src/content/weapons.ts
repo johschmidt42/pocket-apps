@@ -643,7 +643,7 @@ export const BARK_DOLL = {
   /** It stands for this time (the user, 2026-12-17: 5 s). */
   standSeconds: 5,
   /** It catches each enemy shot that comes nearer than this to its middle. */
-  catchRadius: 30,
+  catchRadius: 24,
   /**
    * At the end of its time it bursts (the user, 2026-12-22): damage in this circle, and the enemy shots in it are gone. The
    * enemies that dive at the doll are near then.
