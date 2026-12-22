@@ -3,6 +3,15 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-22: Code of an app that a job runs in Node.js (core, einkaeufe)
+
+- **Context:** The private repository `automations` has jobs on GitHub that add data to an app without the app, for example the receipts from mails to `einkaeufe`. An AI writes the new entry. The job had its own copy of the data shape, so each new schema version needed a change in both repositories.
+- **Decision:** An app can have the file `src/automation.ts`. It checks a new entry and gives the new text of the data file. The job downloads the published version of this repository and runs the file in Node.js. Thus a new data shape and its check change in the same commit, and the typecheck finds a mistake.
+- **Decision:** Such an app splits its shape from the store: `src/data-shape.ts` has the zod schema and the migrations, `src/schema.ts` adds the store and exports both. Code for Node.js imports only `@pocket-apps/core/data-file/shape` and other modules without a `.tsx` file.
+- **Decision:** The job never migrates. `readCurrentData()` refuses an older file, and the job waits until the user opened the app: the app keeps a backup, and other devices can still have the old version.
+- **Decision:** The AI gets the file and the instructions, but no data of the user. Afterwards, `automation.ts` gives a known article the name, the category and the note that it has in the data.
+- **Rejected:** The AI changes the data file itself: a mistake could damage old entries. A bundle of the app code for Node.js: `schema.ts` starts the storage of the browser.
+
 ## 2026-12-22: The timeline of the purchases as an own SVG (einkaeufe)
 
 - **Context:** `einkaeufe` shows when the user went shopping: one line with a dot per purchase, at its day and time. A click on a month opens the month. A click on a purchase opens the purchase.

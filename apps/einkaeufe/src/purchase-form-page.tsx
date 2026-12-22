@@ -37,7 +37,7 @@ import {
 } from "./draft.ts";
 import { formatDay } from "./format.ts";
 import { LineRow } from "./line-row.tsx";
-import { aiAnswerSchema, draftFromAnswer, FILE_TEXT, READ_INSTRUCTIONS } from "./purchase-ai.ts";
+import { APP_INSTRUCTIONS, aiAnswerSchema, draftFromAnswer, FILE_TEXT } from "./purchase-ai.ts";
 import { duplicateOf, photosGone, photosOf, savePurchase, takenNames } from "./purchases.ts";
 import { useDataFile, type Purchase, type PurchaseFile } from "./schema.ts";
 import { SumCheck } from "./sum-check.tsx";
@@ -167,7 +167,7 @@ export function PurchaseFormPage({
       return;
     }
     const result = await askAi({
-      instructions: READ_INSTRUCTIONS,
+      instructions: APP_INSTRUCTIONS,
       messages: [message],
       schema: aiAnswerSchema,
       signal: controller.signal,

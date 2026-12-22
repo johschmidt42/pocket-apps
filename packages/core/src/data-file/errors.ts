@@ -3,6 +3,7 @@ export type DataFileErrorCode =
   | "invalid-envelope"
   | "wrong-app"
   | "too-new"
+  | "not-migrated"
   | "missing-migration"
   | "invalid-data"
   | "invalid-file-name"
