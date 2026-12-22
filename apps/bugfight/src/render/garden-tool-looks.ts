@@ -1,4 +1,5 @@
 import { CircleGeometry, Color, Group, Mesh, MeshBasicMaterial, RingGeometry } from "three";
+import { MUZZLE_Y } from "../content/tuning.ts";
 import { ease } from "../models/pose.ts";
 import { GUST_TICKS } from "../sim/specials.ts";
 import type { Burst } from "./particles.ts";
@@ -6,7 +7,8 @@ import type { BurstLook, FlightLook, SpecialLook } from "./special-looks.ts";
 
 /**
  * PROTOTYPE (2026-12-21): the looks of the whirl spring and of the air vortex, in one file.
- * - The whirl spring has no flight. When it lets go, a ring of brass light grows around Seven, and sparks fly. Seven
+ * - The whirl spring has no flight. When it lets go, the screen shakes, a wide wave of air and a ring of brass light
+ *   grow around Seven, and sparks fly (the user, 2026-12-22: the first look had too little punch). Seven
  *   himself spins in `player-view.ts`; the stones are plain stones.
  * - The gust tumbles in a small arc, and its shadow stays on the ground (as the pod of the touch-me-not). When it opens,
  *   bits of leaves fly. The vortex itself is in `vortex-view.ts`.
@@ -44,10 +46,15 @@ function arcFlight(ticks: number, scale: number, tumble: number): () => FlightLo
   };
 }
 
-/** A ring of light that grows to `radius` in `seconds` and fades. */
-function ringBurst(color: string, radius: number, seconds: number): () => BurstLook {
+/** A ring of light that grows to `radius` in `seconds` and fades. `inner` is its inner edge, `opacity` its light. */
+function ringBurst(
+  color: string,
+  radius: number,
+  seconds: number,
+  { inner = 0.72, opacity = 0.75 } = {},
+): () => BurstLook {
   return () => {
-    const ring = new RingGeometry(0.72, 1, 40);
+    const ring = new RingGeometry(inner, 1, 64);
     return {
       add(x, y) {
         const group = new Group();
@@ -59,7 +66,7 @@ function ringBurst(color: string, radius: number, seconds: number): () => BurstL
           move(age) {
             const part = Math.min(age / seconds, 1);
             group.scale.setScalar(radius * (0.2 + 0.8 * ease(part)));
-            light.opacity = 0.75 * (1 - part);
+            light.opacity = opacity * (1 - part);
             return part < 1;
           },
           dispose() {
@@ -74,13 +81,38 @@ function ringBurst(color: string, radius: number, seconds: number): () => BurstL
   };
 }
 
+/** The wave of air of the whirl spring: a wide, pale ring, and a smaller ring of brass light in it. */
+function airWave(): BurstLook {
+  const air = ringBurst("#eef6ff", 270, 0.45, { inner: 0.93, opacity: 0.6 })();
+  const brass = ringBurst("#ffd27a", 170, 0.5, { inner: 0.9 })();
+  return {
+    add(x, y) {
+      // The burst is at the end of the barrel: the wave goes out from the middle of Seven.
+      const parts = [air.add(x, y - MUZZLE_Y), brass.add(x, y - MUZZLE_Y)];
+      const group = new Group();
+      for (const part of parts) group.add(part.group);
+      return {
+        group,
+        move: (age) => parts.map((part) => part.move(age)).some(Boolean),
+        dispose() {
+          for (const part of parts) part.dispose();
+        },
+      };
+    },
+    dispose() {
+      air.dispose();
+      brass.dispose();
+    },
+  };
+}
+
 /** The sparks of brass when the spring lets go. */
 const SPRING_SPARKS: Burst = {
-  count: 18,
+  count: 34,
   colors: [new Color("#ffd27a"), new Color("#d9a640"), new Color("#fff2c4")],
   slowest: 120,
-  fastest: 420,
-  size: 3,
+  fastest: 620,
+  size: 3.6,
   seconds: 0.4,
   fall: 0,
 };
@@ -112,11 +144,11 @@ function noFlight(): FlightLook {
 
 export const SPRING_LOOK: SpecialLook = {
   flight: noFlight,
-  burst: ringBurst("#ffd27a", 110, 0.5),
+  burst: airWave,
   launch: null,
   trail: [],
   burstParticles: [SPRING_SPARKS],
-  trauma: 0.06,
+  trauma: 0.4,
 };
 
 export const VORTEX_LOOK: SpecialLook = {

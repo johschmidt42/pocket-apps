@@ -35,8 +35,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // The bark doll lands with a knock, and at the end of its time it breaks.
   "doll-burst": "ballKnock",
   "doll-broken": "shellCrack",
-  // PROTOTYPE: the whirl spring lets go with a knock; the vortex opens and blows out with the sound of a burrow.
-  "spring-burst": "ballKnock",
+  // PROTOTYPE: the whirl spring lets go with the snap of a mousetrap; the vortex opens and blows out with the sound of a burrow.
+  "spring-burst": "trapSnap",
   "vortex-burst": "burrowBurst",
   "vortex-closed": "burrowBurst",
   // A stone comes back from the edge of the field (the rubber ring).

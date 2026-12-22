@@ -28,7 +28,12 @@ export function markSight(state: GameState, enemy: Enemy, events: SimEvent[]): v
   const sighted = state.sighted.find((one) => one.id === enemy.id);
   if (UNSIGHTED.includes(enemy.kind)) {
     if (sighted !== undefined) return;
-    state.sighted.push({ id: enemy.id, hits: 0, ticks: SLIP_SECONDS * TICKS_PER_SECOND, slips: true });
+    state.sighted.push({
+      id: enemy.id,
+      hits: 0,
+      ticks: SLIP_SECONDS * TICKS_PER_SECOND,
+      slips: true,
+    });
     events.push({ type: "sight-slip", x: enemy.x, y: enemy.y });
     return;
   }

@@ -110,6 +110,8 @@ const BACK: Pick<Look, "halo" | "trail" | "core"> = {
   core: null,
 };
 const BACK_SIZE = 0.82;
+/** A stone of the whirl spring looks larger by this factor. Its hit area stays the same. */
+const SPUN_SIZE = 1.6;
 
 /** The last stones of the finale drum before its blast stones glow like embers: more with each shot. */
 function emberOf(heat: number): Pick<Look, "halo" | "trail"> {
@@ -242,7 +244,9 @@ export function createSeedsView(): SeedsView {
         const look = lookOf(seed);
         const at = between(seed, alpha);
         picture.group.position.set(at.x, at.y, 0);
-        picture.group.scale.setScalar(seed.radius * (seed.back === true ? BACK_SIZE : 1));
+        picture.group.scale.setScalar(
+          seed.radius * (seed.back === true ? BACK_SIZE : 1) * (seed.spun === true ? SPUN_SIZE : 1),
+        );
         picture.group.rotation.z = -Math.atan2(seed.speedX, seed.speedY);
         const { wide, long, flames } = SHAPES[seed.kind];
         picture.shape.scale.set(wide, long, wide);

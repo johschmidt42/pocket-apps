@@ -20,7 +20,7 @@ import type { WorkbenchItem } from "../content/workshop.ts";
  *   other and have small tags.
  * - "gear": the gear of Seven, from the map. Nobody sells there: Seven stands at the top right. It has room for all that he
  *   can own: the two layers of the stones in one row, the pairs of the barrel and the drum under them, the pair of the
- *   attachment, five special weapons, and the talismans in three rows. The button "Gear" of a workshop opens it too.
+ *   attachment, five special weapons (Seven stands beside them), and the talismans in three rows. The button "Gear" of a workshop opens it too.
  * - "choice": two things to choose from, before the workshop sells anything (the user, 2026-12-13: it has to be clear that he chooses one of two
  *   things). Only the two things lie on the bench, big, each on its own mat.
  *
@@ -89,7 +89,7 @@ export const BENCH_PLACES = {
   n8: { x: 310, y: -207, fill: 84 },
   n9: { x: 465, y: -207, fill: 84 },
   // The gear: the ways of the stones in one row (g), the pairs of the barrel and the drum under them (h), the pair of the
-  // attachment (i), the special weapons (s), and the talismans in three rows with five places (t, u, o).
+  // attachment (i), the special weapons (s), and the talismans in three rows with five or six places (t, u, o).
   g1: { x: -706, y: 82, fill: 84 },
   g2: { x: -560, y: 82, fill: 84 },
   g3: { x: -414, y: 82, fill: 84 },
@@ -106,20 +106,22 @@ export const BENCH_PLACES = {
   s4: { x: 378, y: 194, fill: 84 },
   s5: { x: 524, y: 194, fill: 84 },
   t1: { x: -64, y: 4, fill: 84 },
-  t2: { x: 82, y: 4, fill: 84 },
-  t3: { x: 228, y: 4, fill: 84 },
-  t4: { x: 374, y: 4, fill: 84 },
-  t5: { x: 520, y: 4, fill: 84 },
+  t2: { x: 78, y: 4, fill: 84 },
+  t3: { x: 220, y: 4, fill: 84 },
+  t4: { x: 362, y: 4, fill: 84 },
+  t5: { x: 504, y: 4, fill: 84 },
   u1: { x: -64, y: -153, fill: 84 },
-  u2: { x: 82, y: -153, fill: 84 },
-  u3: { x: 228, y: -153, fill: 84 },
-  u4: { x: 374, y: -153, fill: 84 },
-  u5: { x: 520, y: -153, fill: 84 },
+  u2: { x: 78, y: -153, fill: 84 },
+  u3: { x: 220, y: -153, fill: 84 },
+  u4: { x: 362, y: -153, fill: 84 },
+  u5: { x: 504, y: -153, fill: 84 },
+  u6: { x: 646, y: -153, fill: 84 },
   o1: { x: -64, y: -310, fill: 84 },
-  o2: { x: 82, y: -310, fill: 84 },
-  o3: { x: 228, y: -310, fill: 84 },
-  o4: { x: 374, y: -310, fill: 84 },
-  o5: { x: 520, y: -310, fill: 84 },
+  o2: { x: 78, y: -310, fill: 84 },
+  o3: { x: 220, y: -310, fill: 84 },
+  o4: { x: 362, y: -310, fill: 84 },
+  o5: { x: 504, y: -310, fill: 84 },
+  o6: { x: 646, y: -310, fill: 84 },
   // The two things of a choice.
   left: { x: -500, y: 110, fill: 190 },
   right: { x: 40, y: 110, fill: 190 },
@@ -160,7 +162,7 @@ const ROWS: Record<ZoneLayout, Record<Exclude<BenchZone, "weapon">, readonly Ben
     basics: [],
     special: ["s1", "s2", "s3", "s4", "s5"],
     // prettier-ignore
-    talisman: ["t1", "t2", "t3", "t4", "t5", "u1", "u2", "u3", "u4", "u5", "o1", "o2", "o3", "o4", "o5"],
+    talisman: ["t1", "t2", "t3", "t4", "t5", "u1", "u2", "u3", "u4", "u5", "u6", "o1", "o2", "o3", "o4", "o5", "o6"],
   },
 };
 /** The fixed places of the two ways of each fork, and of the pot of paint: a way always lies at the same place. */
@@ -263,6 +265,8 @@ const RIGHT_SIDES: Record<ZoneLayout, readonly [number, number]> = {
   layered: [74, 548],
   gear: [-140, 600],
 };
+/** The row of the talismans in the gear is longer than the row of the special weapons: Seven stands beside that one. */
+const GEAR_TALISMANS = [-140, 722] as const;
 
 /** A mat goes this far over the middle of its first row, and this far under the middle of its last row. */
 const MAT_EDGES: Record<ZoneLayout, { over: number; under: number }> = {
@@ -324,7 +328,8 @@ export function matsOf(
       const right = Math.max(...own.map(({ place }) => BENCH_PLACES[place].x)) + PAST_BASICS;
       return [mat(LEFT_EDGE, { ...rows, right })];
     }
-    const [left, right] = RIGHT_SIDES[layout];
+    const [left, right] =
+      layout === "gear" && zone === "talisman" ? GEAR_TALISMANS : RIGHT_SIDES[layout];
     return [mat(left, { ...rows, right })];
   });
 }

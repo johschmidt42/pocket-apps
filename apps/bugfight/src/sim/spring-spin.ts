@@ -51,6 +51,7 @@ export function moveSpin(state: GameState, events: SimEvent[]): void {
       kind: "stone",
       pierce: 0,
       finale: false,
+      spun: true,
       hit: [],
     });
     if (whirl.fired % SOUND_EVERY === 0) events.push({ type: "seed-shot" });

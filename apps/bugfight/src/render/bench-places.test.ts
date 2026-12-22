@@ -16,19 +16,20 @@ import { BENCH_PLACES, CHOICE_MATS, matsOf, placed, shopLayoutOf, zoneOf } from 
 
 /** Seven with all things of the campaign. */
 /**
- * The talismans that Seven can own now: the ones of the built chapters (1 to 5), and the river pearl of a save game from
- * before 78.0 (then chapter 4 sold it). The talismans of chapters 6 to 8 need a larger bench when those chapters come.
+ * The talismans that Seven can own now: the ones of the built chapters (1 to 6), and the river pearl of a save game from
+ * before 78.0 (then chapter 4 sold it). The talismans of chapters 7 and 8 need a larger bench when those chapters come.
  */
 const OWNABLE = TALISMANS.filter(
-  (talisman) => TALISMAN_CHAPTERS[talisman] <= 5 || talisman === "pearl",
+  (talisman) => TALISMAN_CHAPTERS[talisman] <= 6 || talisman === "pearl",
 );
 
 const ALL: CampaignProgress = {
   ...progressOfAll(),
   ways: Object.fromEntries(FORK_WAYS.map((way) => [way, 3])),
-  // The bark doll comes with chapter 6: the bench of the gear gets a place for it then.
+  // The bench of the gear has only five places for them. The bark doll (sold in chapter 6) has none yet, if Seven owns all
+  // others. No workshop sells the whirl spring and the air vortex.
   specials: {
-    owned: SPECIAL_WEAPONS.filter((special) => special !== "doll"),
+    owned: SPECIAL_WEAPONS.filter((special) => !["doll", "spring", "vortex"].includes(special)),
     worn: ["silk", "rocket"],
     places: 2,
   },

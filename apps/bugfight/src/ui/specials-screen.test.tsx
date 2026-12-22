@@ -23,7 +23,7 @@ it("chooses one special weapon, and shows what it does", async () => {
   );
   const user = userEvent.setup();
   const group = screen.getByRole("radiogroup", { name: "Special" });
-  expect(within(group).getAllByRole("radio")).toHaveLength(6);
+  expect(within(group).getAllByRole("radio")).toHaveLength(8);
   expect(within(group).getByRole("radio", { name: "Chestnut Rocket" })).toBeChecked();
   // The board tells what the chosen one does.
   const board = (text: string) =>

@@ -13,7 +13,7 @@ function stateWithEnemy() {
   return { state, enemy: state.enemies[0]! };
 }
 
-it("PROTOTYPE: each hit on the same enemy gives 2 % more, up to 20 %, and the marks fade", () => {
+it("each hit on the same enemy gives 2 % more, up to 20 %, and the marks fade", () => {
   const { state, enemy } = stateWithEnemy();
   const events: SimEvent[] = [];
   expect(sightFactor(state, enemy)).toBe(1);
@@ -26,7 +26,7 @@ it("PROTOTYPE: each hit on the same enemy gives 2 % more, up to 20 %, and the ma
   expect(sightFactor(state, enemy)).toBe(1);
 });
 
-it("PROTOTYPE: a silverfish slips out of the sight, and a boss gets no marks", () => {
+it("a silverfish slips out of the sight, and a boss gets no marks", () => {
   const { state, enemy } = stateWithEnemy();
   const events: SimEvent[] = [];
   const silverfish = { ...enemy, id: 900, kind: "silverfish" } as Enemy;

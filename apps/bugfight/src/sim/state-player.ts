@@ -418,6 +418,8 @@ export type Seed = {
   side?: boolean;
   /** Optional. True after the rubber ring (a talisman) sent it back from the edge of the field. */
   back?: boolean;
+  /** Optional. True for a stone of the whirl spring: the picture shows it larger. It hits as a plain stone. */
+  spun?: true;
   /** Optional. True for a stone that flew through the flame of a candle: it lights a wick (`candles.ts`). */
   burning?: true;
 };
