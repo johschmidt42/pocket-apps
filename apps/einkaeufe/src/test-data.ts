@@ -11,6 +11,7 @@ function item(id: string, name: string, amountCents: number, more: Partial<Item>
     unit: "piece",
     amountCents,
     category: "produce",
+    note: "",
     ...more,
   };
 }
@@ -25,7 +26,7 @@ export const EDEKA: Purchase = {
   items: [
     item("i1", "Thunfisch", 298, { quantity: 2, category: "meat" }),
     item("i2", "Kohlrabi", 99),
-    item("i3", "Bananen", 180, { quantity: 1.2, unit: "kg" }),
+    item("i3", "Bananen", 180, { quantity: 1.2, unit: "kg", note: "Bio oder nicht?" }),
     item("i4", "Rabatt auf Kohlrabi", -10, { text: "" }),
   ],
   file: { name: "2022-12-09-edeka.pdf", originalName: "Kassenbon.pdf", type: "application/pdf" },

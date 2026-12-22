@@ -3,7 +3,9 @@ import {
   amountOf,
   byMonth,
   categorySums,
+  clearNote,
   duplicateOf,
+  noteCount,
   productsOf,
   purchasesIn,
   removePurchase,
@@ -79,6 +81,14 @@ describe("changes of the list", () => {
     expect(duplicateOf(testData(), { ...EDEKA_OCTOBER, time: "19:30" }, null)).toBe(EDEKA_OCTOBER);
     expect(duplicateOf(testData(), again, "p1")).toBeNull();
     expect(duplicateOf(testData(), { ...again, items: LIDL.items }, null)).toBeNull();
+  });
+
+  it("counts the notes and removes one of them", () => {
+    expect(noteCount(EDEKA)).toBe(1);
+    const [october, edeka] = clearNote(testData(), "p1", "i3").purchases;
+    expect(october).toBe(EDEKA_OCTOBER);
+    expect(edeka && noteCount(edeka)).toBe(0);
+    expect(clearNote(testData(), "p1", "i1")).toEqual(testData());
   });
 
   it("adds, replaces and removes a purchase", () => {

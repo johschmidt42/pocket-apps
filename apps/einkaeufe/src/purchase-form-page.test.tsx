@@ -21,6 +21,7 @@ const ANSWER: AiAnswer = {
       unit: "piece",
       amount: 0.99,
       category: "produce",
+      note: null,
     },
     {
       text: "TOPF-REINIGER",
@@ -29,6 +30,7 @@ const ANSWER: AiAnswer = {
       unit: "piece",
       amount: 0.69,
       category: "household",
+      note: null,
     },
     {
       text: null,
@@ -37,6 +39,7 @@ const ANSWER: AiAnswer = {
       unit: "piece",
       amount: -0.1,
       category: "produce",
+      note: null,
     },
   ],
 };
@@ -82,6 +85,32 @@ describe("a new purchase", () => {
     expect(folder.blobs.has("einkaeufe/2022-10-22-edeka.pdf")).toBe(true);
     await user.click(screen.getByRole("button", { name: "Zurück" }));
     expect(screen.getByText(/3 Einkäufe/)).toBeInTheDocument();
+  });
+
+  it("shows the doubts of the AI, and a correction or a tap removes them", async () => {
+    fakeObjectUrls();
+    const [kohlrabi, cleaner, discount] = ANSWER.items;
+    const items = [
+      { ...kohlrabi!, note: "Frisch oder tiefgekühlt?" },
+      { ...cleaner!, note: "Topf oder Kopf?" },
+      { ...discount!, note: "Rabatt worauf?" },
+    ];
+    const { user, folder } = await openApp({ ask: fakeAi(ok({ ...ANSWER, items })) });
+    await user.click(screen.getByRole("button", { name: "Einkauf hinzufügen" }));
+    await user.upload(screen.getByLabelText("Bon-Datei"), pdf());
+    expect(await screen.findByText("Frisch oder tiefgekühlt?")).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Kategorie von Kohlrabi"), "frozen");
+    expect(screen.queryByText("Frisch oder tiefgekühlt?")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Passt: Topfreiniger" }));
+    expect(screen.queryByText("Topf oder Kopf?")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    await waitForSaved(folder, (data) => {
+      expect(data.purchases[3]?.items.map((item) => [item.category, item.note])).toEqual([
+        ["frozen", ""],
+        ["household", ""],
+        ["produce", "Rabatt worauf?"],
+      ]);
+    });
   });
 
   it("is typed by hand, with a check of the form", async () => {

@@ -57,3 +57,8 @@ export function unitPriceText(item: Item): string | null {
     ? `${formatQuantity(item)} × ${price}`
     : `${formatQuantity(item)} ${price}`;
 }
+
+/** The number of notes: "1 Hinweis", "3 Hinweise". */
+export function notesText(count: number): string {
+  return count === 1 ? "1 Hinweis" : `${String(count)} Hinweise`;
+}

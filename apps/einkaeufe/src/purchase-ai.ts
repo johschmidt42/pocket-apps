@@ -29,6 +29,8 @@ export const aiAnswerSchema = z.object({
       /** The amount of the whole line, in euros. A discount is negative. */
       amount: z.number(),
       category: categorySchema,
+      /** A doubt about this line, in German. */
+      note: z.string().nullable(),
     }),
   ),
 });
@@ -56,6 +58,7 @@ export const READ_INSTRUCTIONS = [
   "- amount: the amount of the whole line in euros. Do not multiply it again.",
   "- category: the best category of this list:",
   ...CATEGORIES.map((category) => `  - ${category}: ${CATEGORY_INFO[category].hint}`),
+  '- note: null if you are sure. If you are in doubt about the name, the quantity, the amount or the category, still pick the most likely value, and write the doubt in German in at most 12 words, for example "Frisch oder tiefgekühlt?" or "„SO.“ ist unklar.".',
   "- If the receipt prints the same article on two lines, give two items.",
   "",
   'Discounts and coupons are items with a negative amount, quantity 1 and the category of the articles that they are for. A minus amount without a text right below an article is a discount on this article: name it "Rabatt auf …". A coupon can print a positive amount although it lowers the sum: give it as negative.',
@@ -94,6 +97,7 @@ export function draftFromAnswer(draft: Draft, answer: AiAnswer): Draft {
       unit: item.unit,
       amount: centsToInput(Math.round(item.amount * 100)),
       category: item.category,
+      note: item.note?.trim() ?? "",
     })),
   };
 }

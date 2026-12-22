@@ -6,8 +6,9 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { Card, CardContent } from "@pocket-apps/ui/components/card";
 import { ArrowLeft, CalendarDays, Clock, MapPin, Pencil, Trash2 } from "lucide-react";
 import { CATEGORY_INFO } from "./categories.ts";
-import { formatDay, unitPriceText } from "./format.ts";
-import { amountOf, removePurchase } from "./purchases.ts";
+import { formatDay, notesText, unitPriceText } from "./format.ts";
+import { ItemNote } from "./item-note.tsx";
+import { amountOf, clearNote, noteCount, removePurchase } from "./purchases.ts";
 import { useDataFile, type Purchase } from "./schema.ts";
 
 export type PurchaseDetailProps = {
@@ -21,6 +22,7 @@ export type PurchaseDetailProps = {
 export function PurchaseDetail({ purchase, onBack, onEdit, onDeleted }: PurchaseDetailProps) {
   const { update, files } = useDataFile();
   const sum = amountOf(purchase);
+  const notes = noteCount(purchase);
   const { file, totalCents } = purchase;
 
   function remove() {
@@ -92,6 +94,7 @@ export function PurchaseDetail({ purchase, onBack, onEdit, onDeleted }: Purchase
                 {purchase.items.length === 1
                   ? "1 Position"
                   : `${String(purchase.items.length)} Positionen`}
+                {notes > 0 && ` · ${notesText(notes)}`}
               </span>
               <span className="text-4xl font-semibold tracking-tight tabular-nums">
                 {formatEuro(sum)}
@@ -109,20 +112,31 @@ export function PurchaseDetail({ purchase, onBack, onEdit, onDeleted }: Purchase
                 const info = CATEGORY_INFO[item.category];
                 const price = unitPriceText(item);
                 return (
-                  <li key={item.id} className="flex items-center gap-3 py-2.5 last:pb-0">
-                    <span
-                      aria-hidden="true"
-                      className={`size-2.5 shrink-0 rounded-full ${info.dot}`}
-                    />
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="font-medium wrap-anywhere">{item.name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {price === null ? info.label : `${info.label} · ${price}`}
+                  <li key={item.id} className="flex flex-col gap-2 py-2.5 last:pb-0">
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className={`size-2.5 shrink-0 rounded-full ${info.dot}`}
+                      />
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="font-medium wrap-anywhere">{item.name}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {price === null ? info.label : `${info.label} · ${price}`}
+                        </span>
                       </span>
-                    </span>
-                    <span className="shrink-0 font-medium tabular-nums">
-                      {formatEuro(item.amountCents)}
-                    </span>
+                      <span className="shrink-0 font-medium tabular-nums">
+                        {formatEuro(item.amountCents)}
+                      </span>
+                    </div>
+                    {item.note !== "" && (
+                      <ItemNote
+                        note={item.note}
+                        itemName={item.name}
+                        onClear={() => {
+                          update((current) => clearNote(current, purchase.id, item.id));
+                        }}
+                      />
+                    )}
                   </li>
                 );
               })}

@@ -1,8 +1,8 @@
 import { formatEuro } from "@pocket-apps/core/euro";
 import { Button } from "@pocket-apps/ui/components/button";
-import { ChevronRight } from "lucide-react";
-import { formatDay, monthName } from "./format.ts";
-import { amountOf, byMonth } from "./purchases.ts";
+import { ChevronRight, MessageCircleQuestionMark } from "lucide-react";
+import { formatDay, monthName, notesText } from "./format.ts";
+import { amountOf, byMonth, noteCount } from "./purchases.ts";
 import type { Purchase } from "./schema.ts";
 
 export type PurchaseListProps = {
@@ -48,6 +48,12 @@ export function PurchaseList({ purchases, onOpen }: PurchaseListProps) {
                     <span className="truncate text-xs text-muted-foreground">
                       {purchase.items.map((item) => item.name).join(", ")}
                     </span>
+                    {noteCount(purchase) > 0 && (
+                      <span className="flex items-center gap-1 text-xs font-medium">
+                        <MessageCircleQuestionMark aria-hidden="true" className="size-3.5" />
+                        {notesText(noteCount(purchase))}
+                      </span>
+                    )}
                   </span>
                   <span className="shrink-0 font-medium tabular-nums">
                     {formatEuro(amountOf(purchase))}

@@ -27,6 +27,7 @@ const ANSWER = {
       unit: "piece",
       amount: 2.98,
       category: "meat",
+      note: "In Öl oder in Wasser?",
     },
     {
       text: "KOHLRABI",
@@ -35,6 +36,7 @@ const ANSWER = {
       unit: "piece",
       amount: 0.99,
       category: "produce",
+      note: null,
     },
     {
       text: null,
@@ -43,6 +45,7 @@ const ANSWER = {
       unit: "piece",
       amount: -0.1,
       category: "produce",
+      note: null,
     },
   ],
 };
@@ -89,6 +92,12 @@ test.describe("einkaeufe in Chrome and Edge", () => {
     await expect(page.getByRole("status").filter({ hasText: "Gespeichert" })).toBeVisible();
     expect(await readDataFile(page, FILE)).toContain('"text": "G&G THUNFISCHFILET"');
     expect(await readDataFile(page, "einkaeufe/2022-12-09-edeka.pdf")).toBe("%PDF-1.4 Bon");
+
+    // The doubt of the AI shows until the user says that the item is right.
+    await expect(page.getByText("In Öl oder in Wasser?")).toBeVisible();
+    await page.getByRole("button", { name: "Passt: Thunfischfilet" }).click();
+    await expect(page.getByText("In Öl oder in Wasser?")).toBeHidden();
+    await expect.poll(() => readDataFile(page, FILE)).not.toContain("In Öl oder in Wasser?");
 
     // The main page starts with the year of the newest purchase.
     await page.goBack();
