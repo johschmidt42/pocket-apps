@@ -812,9 +812,9 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("hides the shop while the workbench covers the picture: its tree and its sign reach through it", () => {
+  it("hides the shop while the workbench covers the picture, and the camera stands still over it", () => {
     fakeCanvas();
-    const { view, scene } = createView();
+    const { view, scene, camera } = createView();
     const shop = scene.getObjectByName("shop")!;
     const state = createState();
     startLesson(state, [{ kind: "visit", x: 410, y: 120 }]);
@@ -835,9 +835,18 @@ describe("the picture of the game", () => {
       talismans: [],
       weapon: { barrel: "single", top: "none", level: 1 },
     };
-    view.update(state, { ...moment, workbench });
+    // A hit shakes the camera. The things on the bench lie under the buttons of the screen: they do not shake.
+    view.update(state, { ...moment, events: [{ type: "player-hit" }] });
+    view.update(state, { ...moment, seconds: 0, benchSeconds: 0.1, workbench });
     expect(shop.visible).toBe(false);
+    expect([camera.position.x, camera.position.y]).toEqual([0, 0]);
+    // Nothing of the fight shows over the bench, and all of it is back after it.
+    const over = ["mealmoths", "silverfish", "catchSigns", "weather"].map((name) =>
+      scene.getObjectByName(name)!,
+    );
+    expect(over.map((layer) => layer.visible)).toEqual([false, false, false, false]);
     view.update(state, moment);
+    expect(over.map((layer) => layer.visible)).toEqual([true, true, true, true]);
     expect(shop.visible).toBe(true);
   });
 

@@ -372,3 +372,62 @@ it("goes up from a thing to the open tab, not to the tab over the thing, and fro
   });
   expect(screen.getByRole("tab", { name: "two", selected: true })).toBeVisible();
 });
+
+/** A menu with the buttons that have their own button on the gamepad. */
+function KeyMenu({ onClick }: { onClick: (name: string) => void }) {
+  const field = useRef<HTMLDivElement>(null);
+  useGamepadMenu(game, field);
+  return (
+    <div ref={field}>
+      {(["lb", "rb", "view"] as const).map((name, index) => (
+        <button
+          key={name}
+          type="button"
+          data-pad-key={name}
+          data-left={index * 100}
+          data-top={0}
+          onClick={() => {
+            onClick(name);
+          }}
+        >
+          {name}
+        </button>
+      ))}
+      <button type="button" data-left={300} data-top={0}>
+        Level
+      </button>
+    </div>
+  );
+}
+
+it("presses the buttons with their own button on the gamepad, and gives them no focus", async () => {
+  const clicks: string[] = [];
+  render(<KeyMenu onClick={(name) => clicks.push(name)} />);
+  for (const name of ["lb", "rb", "view"] as const) {
+    fake.press(name);
+    await waitFor(() => {
+      expect(clicks.at(-1)).toBe(name);
+    });
+    fake.release(name);
+    await frames();
+  }
+  fake.press("right");
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Level" })).toHaveFocus();
+  });
+  fake.release("right");
+  await frames();
+  fake.press("left");
+  await frames();
+  expect(screen.getByRole("button", { name: "Level" })).toHaveFocus();
+});
+
+it("closes the gear with View, as with the Esc key", async () => {
+  const { keys, stop } = setup();
+  shown = "gear";
+  fake.press("view");
+  await waitFor(() => {
+    expect(keys).toEqual(["Escape"]);
+  });
+  stop();
+});

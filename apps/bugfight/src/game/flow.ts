@@ -15,6 +15,7 @@
  * - "music": the music page: each piece of music of the game, and where it plays.
  * - "benchmark": the choice of the fights that measure this device (`self-test.ts`), from the tab of the picture.
  * - "gear": the gear of Seven, from the map or from a workshop: he changes the ways, the special weapons and the talismans that he owns.
+ *   From a game or its pause, the player only looks at it.
  * - "workshop": the workshop of the mechanic, after Seven flew to her shop: the player buys upgrades.
  */
 export type Screen =
@@ -55,7 +56,8 @@ export const COVERING_SCREENS: readonly Screen[] = ["title", "campaign", "settin
  *   overview, the sound lab, the music page and the benchmark.
  * - "specials", "talismans", "parts": the buttons of the setup that open the special weapon, the talismans and the parts
  *   of the "Kernspucker" in the free play.
- * - "gear": the button of the map and of a workshop that opens the gear of Seven. "bench": back from it to the workshop.
+ * - "gear": the button of the map, of a workshop and of the pause that opens the gear of Seven, or the button View of a
+ *   gamepad in a game. "bench": back from it to the workshop. "halt": back to the pause. "fly": back to the game.
  * - "back": one step back in the menus: to the title, from the figures, the overview, the sound lab, the music page or
  *   the benchmark to the settings, or from the gear to the map.
  * - "start": the button of the setup or of the map. "again": the button after a game. Both start a new game.
@@ -87,7 +89,9 @@ export type FlowEvent =
   | "shop"
   | "leave"
   | "gear"
-  | "bench";
+  | "bench"
+  | "halt"
+  | "fly";
 
 /** The next screen after an event. An event that does not fit the screen changes nothing. */
 export function nextScreen(screen: Screen, event: FlowEvent): Screen {
@@ -122,9 +126,18 @@ export function nextScreen(screen: Screen, event: FlowEvent): Screen {
     case "benchmark":
       return screen === "settings" ? "benchmark" : screen;
     case "gear":
-      return screen === "campaign" || screen === "workshop" ? "gear" : screen;
+      return screen === "campaign" ||
+        screen === "workshop" ||
+        screen === "playing" ||
+        screen === "paused"
+        ? "gear"
+        : screen;
     case "bench":
       return screen === "gear" ? "workshop" : screen;
+    case "halt":
+      return screen === "gear" ? "paused" : screen;
+    case "fly":
+      return screen === "gear" ? "playing" : screen;
     case "back":
       if (screen === "gear") return "campaign";
       if (screen === "specials" || screen === "talismans" || screen === "parts") return "setup";

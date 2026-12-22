@@ -14,8 +14,11 @@ import { nextBox } from "./next-box.ts";
 const CHOOSABLE =
   "button:not([disabled]), [role='button'], [role='slider'], a[href], select, input";
 
-/** An area for the mouse and the keyboard only. */
-const NO_PAD = "[data-no-pad]";
+/**
+ * What the focus of the gamepad does not reach: an area for the mouse and the keyboard only, and a button that has its own
+ * button on the gamepad (`data-pad-key`: Back, the gear, the arrows of the map; the user, 2026-12-22).
+ */
+const NO_PAD = "[data-no-pad], [data-pad-key]";
 
 /** A held direction moves the focus again after this time, and then after each `REPEAT_MILLISECONDS`. */
 const FIRST_REPEAT_MILLISECONDS = 420;
@@ -33,7 +36,7 @@ export type MenuGame = { info: () => Pick<GameInfo, "screen" | "device"> } & Pic
  * gives the focus to the first button. While the player uses the gamepad, the main button of a new screen gets the focus
  * at once (the end of a level: Continue), so that the player sees what A does. Start does the same as the Enter key. B does the same as the Esc key (one step
  * back), and in the pause it goes on. LB and RB open the tab before or after the open one (the settings, the setup:
- * the user, 2026-12-21). With the focus on the open tab, left and right do it too. Left and right move a slider with the focus (the volume), not the focus. In a
+ * the user, 2026-12-21), and on the map the part before or after. View opens the gear and closes it (the user, 2026-12-22). With the focus on the open tab, left and right do it too. Left and right move a slider with the focus (the volume), not the focus. In a
  * running game, the controls take the gamepad (`controls.ts`), and this does nothing.
  *
  * While the player uses the gamepad, the field has the attribute `data-pad`: the field hides the pointer of the mouse
@@ -74,8 +77,12 @@ export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLEleme
       }
       if (game.info().device === "gamepad" && focusedIn(root) === null) focusMain(root);
       if (pressed.has("a")) pressFocused(root);
-      if (pressed.has("lb")) switchTab(root, -1);
-      if (pressed.has("rb")) switchTab(root, 1);
+      if (pressed.has("lb") && !pressPadKey(root, "lb")) switchTab(root, -1);
+      if (pressed.has("rb") && !pressPadKey(root, "rb")) switchTab(root, 1);
+      if (pressed.has("view")) {
+        if (game.info().screen === "gear") sendKey("Escape");
+        else pressPadKey(root, "view");
+      }
       if (pressed.has("start")) sendKey("Enter");
       if (pressed.has("b")) {
         if (game.info().screen === "paused") game.resume();
@@ -113,6 +120,13 @@ function switchTab(root: HTMLElement, step: -1 | 1): void {
   const tabs = [...list.querySelectorAll<HTMLElement>("[role='tab']:not([disabled])")];
   const open = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
   tabs[(open + step + tabs.length) % tabs.length]?.focus({ focusVisible: true });
+}
+
+/** Presses the button of the screen that belongs to this button of the gamepad. False if the screen has none. */
+function pressPadKey(root: HTMLElement, key: "lb" | "rb" | "view"): boolean {
+  const button = root.querySelector<HTMLElement>(`[data-pad-key="${key}"]:not([disabled])`);
+  button?.click();
+  return button !== null;
 }
 
 /** The keys of the keyboard that move a slider, for each direction to the side. */

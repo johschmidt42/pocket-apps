@@ -14,6 +14,8 @@ export const PAD = {
   rb: 5,
   lt: 6,
   rt: 7,
+  /** The small button at the left of the middle, with two rectangles on it. */
+  view: 8,
   start: 9,
   up: 12,
   down: 13,

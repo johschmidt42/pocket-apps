@@ -31,8 +31,9 @@ function setup() {
     toJSON: () => ({}),
   });
   const onPause = vi.fn();
-  controls = createControls(element, onPause);
-  return { element, onPause, controls, user: userEvent.setup() };
+  const onGear = vi.fn();
+  controls = createControls(element, onPause, onGear);
+  return { element, onPause, onGear, controls, user: userEvent.setup() };
 }
 
 /**
@@ -413,6 +414,14 @@ describe("with a gamepad", () => {
     controls.lock();
     controls.read(0, 0);
     expect(onPause).toHaveBeenCalledOnce();
+  });
+
+  it("opens the gear with View, one time for each press", () => {
+    const { controls, onGear, pad } = setupPad();
+    pad.press("view");
+    controls.read(0, 0);
+    controls.read(0, 0);
+    expect(onGear).toHaveBeenCalledOnce();
   });
 
   it("knows the device that the player used last, and shakes only a gamepad in use", async () => {

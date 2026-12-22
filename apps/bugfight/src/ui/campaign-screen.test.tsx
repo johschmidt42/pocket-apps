@@ -11,6 +11,7 @@ import {
 } from "../content/campaign.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { CampaignScreen } from "./campaign-screen.tsx";
+import { DeviceContext } from "./device.ts";
 import { MAP_PLACES } from "./map-places.ts";
 
 /** The level with this id. */
@@ -384,4 +385,32 @@ it("shows the talismans of Seven and the button of his gear on each map after th
   expect(screen.getByRole("img", { name: "Talismans: Amber (1 of 2 in use)" })).toBeInTheDocument();
   await userEvent.setup().click(screen.getByRole("button", { name: "Gear" }));
   expect(onGear).toHaveBeenCalledOnce();
+});
+
+it("shows the buttons of the gamepad at the arrows, at Back and at the gear", () => {
+  render(
+    <DeviceContext value="gamepad">
+      <CampaignScreen
+        progress={progressBefore("dragonfly-workshop")}
+        level={levelOf("reeds")}
+        sevenColor="red"
+        onLevel={vi.fn()}
+        onGear={vi.fn()}
+        onSkipTutorial={vi.fn()}
+        onStart={vi.fn()}
+        replayAsked={false}
+        onCancelReplay={vi.fn()}
+        onBack={vi.fn()}
+      />
+    </DeviceContext>,
+  );
+  expect(screen.getByRole("button", { name: /Go to Chapter 3/ })).toHaveTextContent("LB");
+  for (const [name, key] of [
+    [/Go to Chapter 3/, "lb"],
+    [/Back/, "b"],
+    ["Gear", "view"],
+  ] as const) {
+    expect(screen.getByRole("button", { name })).toHaveAttribute("data-pad-key", key);
+  }
+  expect(screen.getByRole("button", { name: /Back/ })).not.toHaveTextContent("←");
 });

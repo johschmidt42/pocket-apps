@@ -58,8 +58,13 @@ const PAD_NEXT: PadButtonName[] = ["rb", "lb", "y"];
 /**
  * Listens on `element` (the picture of the field) and on the window.
  * `onPause` runs when the player leaves the game: the Esc key, a lost pointer lock, or another window.
+ * `onGear` runs when the player wants to see the gear in a game: the button View of a gamepad.
  */
-export function createControls(element: HTMLElement, onPause: () => void): Controls {
+export function createControls(
+  element: HTMLElement,
+  onPause: () => void,
+  onGear: () => void,
+): Controls {
   /** The gamepad in the last tick: a press is a button that is held now and was not then. */
   let pad = IDLE_PAD;
   /** True while A or RT is still held from the menu: it fires only after a new press. */
@@ -211,6 +216,7 @@ export function createControls(element: HTMLElement, onPause: () => void): Contr
       moveX += padX * KEY_SPEED * TICK_SECONDS;
       moveY += padY * KEY_SPEED * TICK_SECONDS;
       if (pressed.has("start")) onPause();
+      if (pressed.has("view")) onGear();
       if (PAD_NEXT.some((name) => pressed.has(name))) chosen ??= "next";
       if (PAD_SPECIAL.some((name) => pressed.has(name))) special = true;
       const padFireHeld = PAD_FIRE.some((name) => pad.held.has(name));

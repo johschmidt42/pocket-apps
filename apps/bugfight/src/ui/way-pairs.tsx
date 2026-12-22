@@ -125,7 +125,8 @@ export function WayCoins({
   items: readonly WorkbenchItem[];
   layout: ZoneLayout;
   progress: CampaignProgress;
-  onWear: (way: ForkWay) => void;
+  /** Null in a game: the coin only says "or". */
+  onWear: ((way: ForkWay) => void) | null;
 }) {
   const texts = useTexts();
   const play = useUiSound();
@@ -136,7 +137,7 @@ export function WayCoins({
     const used = wayAt(progress.forks, fork);
     const other = ways.every(owns) ? ways.find((way) => way !== used) : undefined;
     const look = cn(ACTION_FONT, COIN, coin);
-    return other === undefined ? (
+    return other === undefined || onWear === null ? (
       <span key={fork.id} aria-hidden="true" className={cn(look, "pointer-events-none")}>
         {texts.choiceOr}
       </span>

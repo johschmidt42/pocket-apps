@@ -1,3 +1,4 @@
+import { cn } from "@pocket-apps/ui/lib/utils";
 import type { FrameLimit } from "../content/frame-limits.ts";
 import type { GraphicsSettings } from "../content/graphics.ts";
 import type { SevenLook } from "../content/seven-looks.ts";
@@ -6,7 +7,7 @@ import type { SaveStatus } from "@pocket-apps/core/data-file";
 import { BossDisplay } from "./boss-display.tsx";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 import { highestFirePower, isClosed, shownLevel, soldBefore } from "../content/campaign.ts";
-import { gearOf } from "../content/gear.ts";
+import { gearInLevel, gearOf } from "../content/gear.ts";
 import { DeviceContext } from "./device.ts";
 import { openChoiceIn, openForkIn, priceFor, shopOf } from "../content/workshop.ts";
 import { WaveBanner } from "./wave-banner.tsx";
@@ -184,7 +185,9 @@ export function Overlay({
   }, [game, play, volume, onVolume]);
 
   // The displays of the game show in a game, not in the menus.
-  const inGame = IN_GAME.includes(info.screen);
+  const inGame = IN_GAME.includes(info.screen) || info.gearLocked;
+  /** In a level, the pause and the gear show what Seven has there. */
+  const levelGear = gearInLevel(info.level, info.progress);
   /** The gear belongs to the chapter of the level on the map. */
   const gearLevel = shownLevel(info.level);
   /** The workshop that is open, or null. At a choice, the player takes one of two things first. */
@@ -201,25 +204,29 @@ export function Overlay({
       {info.selfTest !== null && (
         <SelfTestPanel test={info.selfTest} saved={benchmarkSave} onClose={game.closeSelfTest} />
       )}
-      {/* The boss first: its cry makes the field dark, but not the displays over it. */}
-      {inGame && info.hud.boss !== null && <BossDisplay boss={info.hud.boss} />}
-      {inGame && <Hud hud={info.hud} />}
-      {inGame && <BoostTimers boosts={info.hud.boosts} />}
-      {inGame && <TalismanSigns signs={info.hud.talismans} />}
-      {inGame && <Score score={info.hud.pollen} />}
-      {/* The waves are inside a level of the campaign: it shows the way to the goal. */}
-      {inGame && info.mode === "free" && <WaveBanner wave={info.hud.wave} />}
-      {info.screen === "playing" && info.hud.lesson !== null && (
-        // A new key pops the new hint in.
-        <LessonHint key={info.hud.lesson} hint={info.hud.lesson} device={info.device} />
-      )}
-      {(info.screen === "playing" || info.screen === "paused") && info.hud.progress !== null && (
-        <LevelProgress progress={info.hud.progress} color={info.sevenColor} />
-      )}
-      {/* Only in a running game: a new game sets the level back, and that is no loss. */}
-      {(info.screen === "playing" || info.screen === "paused") && (
-        <LevelToast level={info.hud.level} weapon={info.hud.weapon} />
-      )}
+      {/* Behind the gear, the displays of the game stay, but nobody sees them: else they would come in again after it. */}
+      <div className={cn("contents", info.gearLocked && "invisible")}>
+        {/* The boss first: its cry makes the field dark, but not the displays over it. */}
+        {inGame && info.hud.boss !== null && <BossDisplay boss={info.hud.boss} />}
+        {inGame && <Hud hud={info.hud} />}
+        {inGame && <BoostTimers boosts={info.hud.boosts} />}
+        {inGame && <TalismanSigns signs={info.hud.talismans} />}
+        {inGame && <Score score={info.hud.pollen} />}
+        {/* The waves are inside a level of the campaign: it shows the way to the goal. */}
+        {inGame && info.mode === "free" && <WaveBanner wave={info.hud.wave} />}
+        {info.screen === "playing" && info.hud.lesson !== null && (
+          // A new key pops the new hint in.
+          <LessonHint key={info.hud.lesson} hint={info.hud.lesson} device={info.device} />
+        )}
+        {(info.screen === "playing" || info.screen === "paused" || info.gearLocked) &&
+          info.hud.progress !== null && (
+            <LevelProgress progress={info.hud.progress} color={info.sevenColor} />
+          )}
+        {/* Only in a running game: a new game sets the level back, and that is no loss. */}
+        {(info.screen === "playing" || info.screen === "paused" || info.gearLocked) && (
+          <LevelToast level={info.hud.level} weapon={info.hud.weapon} />
+        )}
+      </div>
       {info.screen === "title" && (
         <TitleScreen
           onCampaign={game.openCampaign}
@@ -363,7 +370,8 @@ export function Overlay({
           onSetup={game.openSetup}
           onQuit={game.quit}
           onMap={info.mode === "campaign" ? game.toMap : null}
-          gear={info.mode === "campaign" && gearOf(info.progress).length > 1 ? info.progress : null}
+          gear={info.mode === "campaign" && gearOf(levelGear).length > 1 ? levelGear : null}
+          onGear={game.openGear}
         />
       )}
       {shop !== null && choice !== null && (
@@ -397,9 +405,9 @@ export function Overlay({
       )}
       {info.screen === "gear" && gearLevel !== undefined && (
         <GearScreen
-          progress={info.progress}
+          progress={info.gearLocked ? levelGear : info.progress}
           highest={highestFirePower(gearLevel)}
-          onWear={game.wear}
+          onWear={info.gearLocked ? null : game.wear}
           onHover={game.hoverWorkbench}
           onBack={game.back}
         />

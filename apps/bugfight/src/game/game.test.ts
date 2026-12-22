@@ -24,6 +24,7 @@ import type { SoundFrame } from "../audio/game-sounds.ts";
 import type { GameState } from "../sim/state.ts";
 import { DEFAULT_ROUND, RANDOM, roundOf, type Round } from "../content/rounds.ts";
 import type { FrameLimit } from "../content/frame-limits.ts";
+import { connectFakePad } from "./fake-gamepad.ts";
 import { FIGHTS } from "./self-test.ts";
 import { createGame, readOptions, savesWith, type Game, type GameOptions } from "./game.ts";
 import { schema, type CampaignProgress, type SavedSetup } from "../schema.ts";
@@ -2123,6 +2124,56 @@ describe("the campaign", () => {
     expect(game.info()).toMatchObject({ sevenColor: "yellow", progress: { pollen: 5 } });
     game.leaveWorkshop();
     expect(game.info().screen).toBe("campaign");
+  });
+
+  it("shows the gear in a game only to look at: the fight stands still, and goes on after it", async () => {
+    const pad = connectFakePad();
+    const { game, state, view } = setup({}, OWNER);
+    game.openCampaign();
+    game.start();
+    await untilTick(state, 5);
+    pad.press("view");
+    await until(() => {
+      expect(game.info()).toMatchObject({ screen: "gear", gearLocked: true });
+    });
+    pad.release("view");
+    const { tick } = state();
+    const before = game.info().progress;
+    game.wear("split");
+    runFrames(5);
+    expect(state().tick).toBe(tick);
+    expect(game.info().progress).toBe(before);
+    // The game behind the workbench stands still, the workbench does not.
+    const moment = view.update.mock.lastCall![1];
+    expect(moment.seconds).toBe(0);
+    expect(moment.benchSeconds).toBeGreaterThan(0);
+    game.back();
+    expect(game.info()).toMatchObject({ screen: "playing", gearLocked: false });
+    await untilTick(state, tick + 3);
+    // From the pause, it goes back to the pause.
+    window.dispatchEvent(new Event("blur"));
+    expect(game.info().screen).toBe("paused");
+    game.openGear();
+    expect(game.info()).toMatchObject({ screen: "gear", gearLocked: true });
+    game.back();
+    expect(game.info().screen).toBe("paused");
+    pad.disconnect();
+  });
+
+  it("opens no gear in the free play, and none while Seven owns only his first special weapon", async () => {
+    const free = setup();
+    free.game.openSetup();
+    free.game.start();
+    await untilTick(free.state, 1);
+    free.game.openGear();
+    expect(free.game.info().screen).toBe("playing");
+    free.game.dispose();
+    const { game, state } = setup();
+    game.openCampaign();
+    game.start();
+    await untilTick(state, 1);
+    game.openGear();
+    expect(game.info().screen).toBe("playing");
   });
 
   it("keeps the open page of a large workshop over the gear, and only a workshop has pages", async () => {

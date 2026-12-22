@@ -1,8 +1,8 @@
 /**
  * The parts of a gamepad that a hint shows: the triggers RT and LT, the bumpers RB and LB (also the tabs of a menu), the
- * button B (back, in a menu) and the left stick.
+ * button B (back, in a menu), the button View (the gear) and the left stick.
  */
-export type PadPart = "rt" | "lt" | "rb" | "lb" | "b" | "stick";
+export type PadPart = "rt" | "lt" | "rb" | "lb" | "b" | "view" | "stick";
 
 const LABELS = { rt: "RT", lt: "LT", rb: "RB", lb: "LB" } as const;
 
@@ -35,6 +35,23 @@ export function PadButton({ part }: { part: PadPart }) {
         >
           B
         </text>
+      </svg>
+    );
+  }
+  if (part === "view") {
+    // The small round button View: two rectangles, one over the other. Its size is "size-", as for B.
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        role="img"
+        aria-hidden="true"
+        className="inline-block size-[2.2cqw] shrink-0 align-[-0.45cqw]"
+      >
+        <circle cx="12" cy="12" r="10.5" fill="#10171a" stroke="#b9c4b0" strokeWidth="2" />
+        <g fill="#10171a" stroke="#f4f7ee" strokeWidth="1.6">
+          <rect x="6" y="7" width="8.5" height="6.5" rx="0.8" />
+          <rect x="9.5" y="10.5" width="8.5" height="6.5" rx="0.8" />
+        </g>
       </svg>
     );
   }

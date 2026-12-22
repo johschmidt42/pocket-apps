@@ -19,8 +19,10 @@ import type { CampaignProgress } from "../schema.ts";
 import { ACTION_FONT, FIRE_LETTERS } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
 import { BackButton } from "./back-button.tsx";
+import { useGamepad } from "./device.ts";
 import { LevelMap } from "./level-map.tsx";
 import { MAP_PICTURES } from "./map-pictures.ts";
+import { PadButton } from "./pad-button.tsx";
 import { ReplayQuestion } from "./replay-question.tsx";
 import { Score } from "./score.tsx";
 import { SevenGear } from "./seven-gear.tsx";
@@ -35,7 +37,10 @@ function workshopLine(
   return fork === undefined ? texts.workshopLevel : texts.forkLevel;
 }
 
-/** A round button at the side of the path: it goes to the part before or after the part on the map. */
+/**
+ * A round button at the side of the path: it goes to the part before or after the part on the map. On a gamepad, LB and RB do
+ * the same, as for tabs (the user, 2026-12-22): the button shows it.
+ */
 function PartButton({
   part,
   side,
@@ -47,10 +52,13 @@ function PartButton({
 }) {
   const texts = useTexts();
   const play = useUiSound();
+  const gamepad = useGamepad();
   if (part === undefined) return null;
+  const padKey = side === "before" ? "lb" : "rb";
   return (
     <button
       type="button"
+      data-pad-key={padKey}
       aria-label={texts.goToPart(texts.partNames[part.id])}
       onClick={() => {
         play("uiChoice");
@@ -65,6 +73,11 @@ function PartButton({
         <ChevronLeft aria-hidden="true" className="size-[2.4cqw]" />
       ) : (
         <ChevronRight aria-hidden="true" className="size-[2.4cqw]" />
+      )}
+      {gamepad && (
+        <span className="absolute top-full left-1/2 mt-[0.4cqw] -translate-x-1/2">
+          <PadButton part={padKey} />
+        </span>
       )}
     </button>
   );
@@ -187,15 +200,18 @@ export function CampaignScreen({
             </>
           )}
         </div>
-        <div className="absolute right-[5cqw] bottom-[2.5cqw] flex h-[9cqw] w-[32cqw] flex-col items-end justify-center gap-[0.8cqw]">
+        <div className="absolute right-[5cqw] bottom-[0.8cqw] flex w-[32cqw] flex-col items-end gap-[0.8cqw]">
           {level !== null &&
             (replayAsked ? (
-              <ReplayQuestion
-                spots={progress.spots}
-                side="right"
-                onYes={onStart}
-                onNo={onCancelReplay}
-              />
+              // The boss of a map can lie under the question: a dark ground keeps it readable.
+              <div className="-m-[1cqw] rounded-[1cqw] bg-[rgb(8_14_10/0.8)] p-[1cqw]">
+                <ReplayQuestion
+                  spots={progress.spots}
+                  side="right"
+                  onYes={onStart}
+                  onNo={onCancelReplay}
+                />
+              </div>
             ) : (
               <ActionButton
                 main
@@ -209,9 +225,10 @@ export function CampaignScreen({
         </div>
       </section>
       <BackButton onBack={onBack} />
-      <Score score={progress.pollen} place="left-[15cqw]" />
-      {/* Next to Seven at the bottom. At his first visit of the tutorial, he owns nothing yet. */}
-      {(part?.id !== "tutorial" || gearOf(progress).length > 1) && (
+      <Score score={progress.pollen} place="left-[16.5cqw]" />
+      {/* Next to Seven at the bottom. At his first visit of the tutorial, he owns nothing yet. The question before a won level
+          needs its place. */}
+      {!replayAsked && (part?.id !== "tutorial" || gearOf(progress).length > 1) && (
         <div className="absolute bottom-[3cqw] left-[65%] -translate-x-1/2">
           <SevenGear progress={progress} onGear={onGear} />
         </div>

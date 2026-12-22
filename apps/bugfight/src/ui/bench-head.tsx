@@ -10,6 +10,7 @@ export function BenchHead({
   title,
   hint,
   line,
+  back = false,
   children,
 }: {
   title: string;
@@ -17,11 +18,13 @@ export function BenchHead({
   hint: string | null;
   /** A line about the screen, or null. */
   line: string | null;
+  /** True with the button "Back" at the top left (`BackButton`): the title stands at its right. */
+  back?: boolean;
   children?: ReactNode;
 }) {
   return (
     <div className="absolute top-[1.4cqw] left-[2cqw] flex flex-col gap-[0.3cqw]">
-      <div className="flex items-center gap-[1.2cqw]">
+      <div className={cn("flex items-center gap-[1.2cqw]", back && "ml-[14cqw]")}>
         <h2 className={cn(ACTION_FONT, FIRE_LETTERS, "text-[3.6cqw]")}>{title}</h2>
         {children}
       </div>

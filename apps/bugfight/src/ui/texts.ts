@@ -3364,6 +3364,9 @@ const ENGLISH = {
   /** The gear of Seven, from the map and from a workshop: its button and heading, its hint, and the marks on the tags. */
   gear: "Gear",
   gearHint: "Click a thing to use it. Changing is free.",
+  /** The gear in a game: the player cannot change it there. */
+  gearLook: "Only to look at. Change it on the map or in a workshop.",
+  gearLookBubble: "Choose a thing to see what it does.",
   worn: "In use",
   /** The mark of a talisman that Seven wears: a click takes it off. */
   takeOff: "Take off",
@@ -6850,6 +6853,8 @@ const GERMAN: Texts = {
   oneOfTwo: (name) => `Nur eins zur gleichen Zeit: ersetzt ${name}.`,
   gear: "Ausrüstung",
   gearHint: "Klick auf ein Ding, um es zu benutzen. Wechseln kostet nichts.",
+  gearLook: "Nur zum Ansehen. Wechseln kannst du auf der Karte oder in der Werkstatt.",
+  gearLookBubble: "Wähl ein Ding, um zu sehen, was es kann.",
   worn: "Im Einsatz",
   takeOff: "Ablegen",
   takeItemOff: (name) => `${name}: Im Einsatz. Ablegen`,

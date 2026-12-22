@@ -1,5 +1,6 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import type { CampaignProgress } from "../schema.ts";
+import type { CampaignLevel } from "./campaign.ts";
 import { FORK_WAYS, forkOf, withWay } from "./forks.ts";
 import type { WorkbenchItem } from "./workshop.ts";
 import { takeOff, wear, type Slots } from "./slots.ts";
@@ -42,6 +43,17 @@ export const START_SPECIALS: Slots<SpecialWeapon> = {
   worn: [FIRST_SPECIAL],
   places: 1,
 };
+
+/**
+ * The progress with the gear that Seven has in this level. A lesson teaches the silk bomb: he carries only it there, also
+ * when he plays the lesson again with other special weapons.
+ */
+export function gearInLevel(
+  level: Pick<CampaignLevel, "kind"> | null,
+  progress: CampaignProgress,
+): CampaignProgress {
+  return level?.kind === "lesson" ? { ...progress, specials: START_SPECIALS } : progress;
+}
 
 /** All things that Seven owns and can use, in a fixed order, and if he uses each one now. */
 export function gearOf(progress: CampaignProgress): { item: GearItem; worn: boolean }[] {

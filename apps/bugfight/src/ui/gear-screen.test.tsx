@@ -133,3 +133,20 @@ it("shows the coating beside the stones: he uses one of each, and changes each p
   await user.hover(screen.getByRole("button", { name: /^Silk Bomb: .* Use it$/ }));
   expect(screen.getByText(whole("Cocoons share 50 % of each hit"))).toBeVisible();
 });
+
+it("only shows the gear in a game: no click changes anything", async () => {
+  const onHover = vi.fn();
+  render(
+    <GearScreen progress={PROGRESS} highest={3} onWear={null} onHover={onHover} onBack={vi.fn()} />,
+  );
+  expect(screen.getByText(TEXTS.en.gearLook)).toBeVisible();
+  expect(screen.getByText(TEXTS.en.gearLookBubble)).toBeVisible();
+  // No button changes a way or takes a talisman off.
+  expect(screen.queryByRole("button", { name: /Change to|Take it off|Use it/ })).toBeNull();
+  expect(screen.queryByText("Use")).not.toBeInTheDocument();
+  const amber = screen.getByRole("button", { name: /^Amber: / });
+  expect(amber).toHaveAttribute("aria-disabled", "true");
+  await userEvent.setup().hover(amber);
+  expect(onHover).toHaveBeenLastCalledWith("amber");
+  expect(screen.getByText(whole(TEXTS.en.itemTexts.amber))).toBeVisible();
+});

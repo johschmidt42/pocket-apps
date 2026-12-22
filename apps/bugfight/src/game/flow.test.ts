@@ -45,6 +45,8 @@ const EVENTS: FlowEvent[] = [
   "shop",
   "gear",
   "bench",
+  "halt",
+  "fly",
 ];
 
 /** All changes of the screen. Each other pair of screen and event changes nothing. */
@@ -94,6 +96,10 @@ const CHANGES: [Screen, FlowEvent, Screen][] = [
   ["gear", "back", "campaign"],
   ["workshop", "gear", "gear"],
   ["gear", "bench", "workshop"],
+  ["playing", "gear", "gear"],
+  ["paused", "gear", "gear"],
+  ["gear", "halt", "paused"],
+  ["gear", "fly", "playing"],
 ];
 
 test.each(CHANGES)("on the screen %s, the event %s gives the screen %s", (screen, event, next) => {

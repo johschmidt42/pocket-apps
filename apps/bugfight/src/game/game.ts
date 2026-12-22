@@ -153,13 +153,7 @@ import {
   type FreeGear,
   type SeedPart,
 } from "../content/forks.ts";
-import {
-  START_SPECIALS,
-  gearOf,
-  progressAfterPick,
-  type Gear,
-  type GearItem,
-} from "../content/gear.ts";
+import { gearInLevel, gearOf, progressAfterPick, type GearItem } from "../content/gear.ts";
 import { gain } from "../content/slots.ts";
 import {
   TALISMAN,
@@ -344,6 +338,8 @@ export type GameInfo = {
   progress: CampaignProgress;
   /** The open page of a workshop with tabs: the picture shows its things too. */
   benchPage: ShopPage;
+  /** True while the gear is open from a game or its pause: the player only looks at it. */
+  gearLocked: boolean;
   /** The level of the campaign that the map shows and that "Start" plays. Null after the last level. */
   level: CampaignLevel | null;
   /**
@@ -412,9 +408,12 @@ export type Game = {
   toMap: () => void;
   /** The workshop: Seven gets a thing of the workbench, for its price or for free (`offersIn()`), if he can. */
   buy: (item: WorkbenchItem) => void;
-  /** The map and a workshop: opens the gear of Seven (`content/gear.ts`). `back()` goes back to where he came from. */
+  /**
+   * The map, a workshop, a game of the campaign and its pause: opens the gear of Seven (`content/gear.ts`). `back()` goes
+   * back to where he came from. In a game, the fight stands still, and the player only looks at the gear.
+   */
   openGear: () => void;
-  /** The gear and a workshop: Seven uses this thing that he owns from the next level on. */
+  /** The gear and a workshop: Seven uses this thing that he owns from the next level on. Not in a game (`gearLocked`). */
   wear: (item: GearItem) => void;
   /** A workshop: the mechanic paints Seven in this color for `PAINT_PRICE` pollen. */
   paint: (color: SevenColor) => void;
@@ -978,6 +977,8 @@ export function createGame(
   let benchPage: ShopPage = "spitter";
   /** The screen that opened the gear: `back()` goes back to it. */
   let gearFrom: Screen = "campaign";
+  /** True while the player looks at the gear in a game: it stands still, as in the pause. */
+  const gearLocked = () => screen === "gear" && (gearFrom === "playing" || gearFrom === "paused");
   /** The last thing that the player bought or put on: it flies over the workbench. */
   let taken: { item: WorkbenchItem; number: number } | null = null;
   const take = (item: WorkbenchItem) => {
@@ -989,12 +990,8 @@ export function createGame(
   let bestProgress = 0;
   /** The weapons of a game: the choices of the setup and the gas, or the weapons of the campaign. */
   const weaponsOfGame = () => (mode === "campaign" ? CAMPAIGN_WEAPONS : { primary, gas: true });
-  /**
-   * The gear of Seven in a level of the campaign. A lesson teaches the silk bomb: he carries only it there, also when he
-   * plays the lesson again with other special weapons.
-   */
-  const gearOfLevel = (): Gear =>
-    level?.kind === "lesson" ? { ...progress, specials: START_SPECIALS } : progress;
+  /** The gear of Seven in the level of the campaign. */
+  const gearOfLevel = () => gearInLevel(level, progress);
   /** Each game starts with the primary weapon, or with the gas of the option. */
   const startWeapon = (): WeaponName =>
     options.weapon === "spray" ? "spray" : weaponsOfGame().primary;
@@ -1173,12 +1170,34 @@ export function createGame(
   let checkpoint = 0;
   let checkpointSeconds = 0;
 
-  const controls = createControls(view.canvas, () => {
-    // The self-test has no pause: its times would be wrong. It stops in the next picture: the Esc key also calls
-    // `back()`, and that must find the test, not the page behind it.
-    if (selfTest !== null) testStops = true;
-    else if (change("pause")) controls.release();
-  });
+  const controls = createControls(
+    view.canvas,
+    () => {
+      // The self-test has no pause: its times would be wrong. It stops in the next picture: the Esc key also calls
+      // `back()`, and that must find the test, not the page behind it.
+      if (selfTest !== null) testStops = true;
+      else if (change("pause")) controls.release();
+    },
+    openGear,
+  );
+
+  function openGear(): void {
+    if (screen === "playing" || screen === "paused") {
+      // Only the campaign has a gear. The self-test never stops.
+      if (mode !== "campaign" || selfTest !== null) return;
+      // He owns only his first special weapon: there is nothing to look at.
+      if (gearOf(gearOfLevel()).length <= 1) return;
+    }
+    // At a choice, the player takes one of the two things first.
+    if (level?.kind === "workshop" && screen === "workshop" && openChoiceIn(level, progress))
+      return;
+    const from = screen;
+    if (nextScreen(screen, "gear") === screen) return;
+    gearFrom = from;
+    workbenchHover = null;
+    change("gear");
+    if (gearLocked()) controls.release();
+  }
 
   /**
    * The number at the top left. In the campaign, all pollen of Seven (the user, 2026-12-12), and it grows while he
@@ -1224,6 +1243,7 @@ export function createGame(
     device: controls.device(),
     progress,
     benchPage,
+    gearLocked: gearLocked(),
     level,
     replayAsked,
     result,
@@ -1461,7 +1481,7 @@ export function createGame(
     const items = offersIn(shop, progress).map(({ item }) => item);
     return { layout: shopLayoutOf(items, benchPage), items };
   };
-  const update = (seconds: number, events: SimEvent[]) => {
+  const update = (seconds: number, events: SimEvent[], benchSeconds = seconds) => {
     // The setup screen shows the enemies and the primary weapon that the player chose. The gallery shows one figure
     // big.
     const showcase = screen === "setup" ? showcaseOf() : [];
@@ -1487,13 +1507,15 @@ export function createGame(
       showcase,
       ...(screen === "setup" ? { armory: { primary, special } } : {}),
       ...(shot === undefined ? {} : { gallery: shot }),
+      benchSeconds,
       ...(screen === "gear"
         ? {
             workbench: {
               layout: "gear" as const,
-              items: gearOf(progress).map(({ item }) => item),
+              items: gearOf(gearLocked() ? gearOfLevel() : progress).map(({ item }) => item),
               taken,
-              spots: Math.max(progress.spots, LEAST_SPOTS),
+              // In a game, he has the spots of this moment.
+              spots: gearLocked() ? state.player.spots : Math.max(progress.spots, LEAST_SPOTS),
               hover: workbenchHover,
               helper: null,
               seven: sevenColor,
@@ -1764,7 +1786,7 @@ export function createGame(
           }
         }
       }
-    } else if (screen !== "paused") {
+    } else if (screen !== "paused" && !gearLocked()) {
       seconds = Math.min(real, LONGEST_FRAME_SECONDS);
     }
     // The self-test is quiet: it goes through many places, and each one has its own music.
@@ -1772,7 +1794,8 @@ export function createGame(
       onFrame?.({
         events,
         state,
-        screen,
+        // The gear in a game sounds as the pause: the music of the fight goes on, softly.
+        screen: gearLocked() ? "paused" : screen,
         scene: shownScene(),
         variation: musicVariation(),
         part: shownPart(),
@@ -1781,7 +1804,8 @@ export function createGame(
         levelUnlocked,
         ended: false,
       });
-    update(seconds, events);
+    // The workbench moves also while the game behind it stands still.
+    update(seconds, events, gearLocked() ? Math.min(real, LONGEST_FRAME_SECONDS) : seconds);
     // Without the screens on top (`?hide_ui=true`), the scene shows on each screen.
     if (options.hideUi === true || !COVERING_SCREENS.includes(screen)) view.draw();
 
@@ -1876,16 +1900,9 @@ export function createGame(
       state.player.spots = progress.spots;
       publish();
     },
-    openGear() {
-      // At a choice, the player takes one of the two things first.
-      if (level?.kind === "workshop" && screen === "workshop" && openChoiceIn(level, progress))
-        return;
-      gearFrom = screen;
-      workbenchHover = null;
-      change("gear");
-    },
+    openGear,
     wear(item) {
-      if (screen !== "gear" && screen !== "workshop") return;
+      if ((screen !== "gear" && screen !== "workshop") || gearLocked()) return;
       const next = progressAfterPick(progress, item);
       if (next === progress) return;
       log?.wore(item, next);
@@ -1959,7 +1976,13 @@ export function createGame(
       }
       // First back from the question.
       if (replayAsked) cancelReplay();
-      else change(screen === "gear" && gearFrom === "workshop" ? "bench" : "back");
+      else if (screen !== "gear") change("back");
+      else if (gearFrom === "workshop") change("bench");
+      else if (gearFrom === "paused") change("halt");
+      else if (gearFrom === "playing") {
+        change("fly");
+        controls.lock();
+      } else change("back");
     },
     cancelReplay,
     start() {

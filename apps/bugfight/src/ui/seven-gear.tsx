@@ -5,7 +5,8 @@ import { WornGear } from "./worn-gear.tsx";
 
 /**
  * The gear of Seven next to him, on the map and in a workshop (the user, 2026-12-13: "Wo im Workshop sieht man welche
- * Talismans ausgewählt worden sind?"): what he uses now, and the button that opens all that he owns.
+ * Talismans ausgewählt worden sind?"), and in the pause: what he uses now, and the button that opens all that he owns. On a
+ * gamepad, View does the same (the user, 2026-12-22).
  */
 export function SevenGear({
   progress,
@@ -21,7 +22,9 @@ export function SevenGear({
   return (
     <div className="flex w-max flex-col items-center gap-[0.3cqw]">
       <WornGear progress={progress} named={named} />
-      <ActionButton onClick={onGear}>{texts.gear}</ActionButton>
+      <ActionButton padKey="view" onClick={onGear}>
+        {texts.gear}
+      </ActionButton>
     </div>
   );
 }

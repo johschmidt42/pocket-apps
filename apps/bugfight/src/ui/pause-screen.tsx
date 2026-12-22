@@ -1,8 +1,8 @@
 import type { CampaignProgress } from "../schema.ts";
 import { ActionButton } from "./action-button.tsx";
 import { ScreenFrame } from "./screen-frame.tsx";
+import { SevenGear } from "./seven-gear.tsx";
 import { useTexts } from "./texts.ts";
-import { WornGear } from "./worn-gear.tsx";
 
 /**
  * The screen of a paused game. In the campaign, the second button goes back to the map. In the free play, it goes back
@@ -14,6 +14,7 @@ export function PauseScreen({
   onQuit,
   onMap,
   gear,
+  onGear,
 }: {
   onResume: () => void;
   /** Back to the setup of the free play. */
@@ -23,6 +24,8 @@ export function PauseScreen({
   onMap: (() => void) | null;
   /** The progress of the campaign with the gear of Seven, or null: the free play has none. */
   gear: CampaignProgress | null;
+  /** Opens the gear, only to look at it. */
+  onGear: () => void;
 }) {
   const texts = useTexts();
   return (
@@ -39,7 +42,7 @@ export function PauseScreen({
       ) : (
         <ActionButton onClick={onMap}>{texts.toMap}</ActionButton>
       )}
-      {gear !== null && <WornGear progress={gear} />}
+      {gear !== null && <SevenGear progress={gear} onGear={onGear} />}
     </ScreenFrame>
   );
 }

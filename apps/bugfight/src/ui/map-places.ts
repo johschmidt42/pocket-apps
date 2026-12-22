@@ -107,7 +107,7 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   "mosquito-workshop": { x: 45.5, y: 25, place: "top-[25cqw] left-[45.5cqw]", size: "step" },
   "giant-mosquito": { x: 26.5, y: 27.5, place: "top-[27.5cqw] left-[26.5cqw]", size: "end" },
   // Chapter 5: the way goes down. Along the top to the Deathwatch in the right curve, back through the middle to the
-  // Cockroach King in the left curve, then along the bottom to the Iron Woodlouse on the edge of the old well.
+  // Cockroach King in the left curve, then along the bottom to the Iron Woodlouse in the middle of the old well (the user, 2026-12-22).
   "attachment-workshop": { x: 16, y: 15.5, place: "top-[15.5cqw] left-[16cqw]", size: "step" },
   "cellar-stairs": { x: 31, y: 17.5, place: "top-[17.5cqw] left-[31cqw]", size: "step" },
   pantry: { x: 46, y: 15, place: "top-[15cqw] left-[46cqw]", size: "step" },
@@ -124,7 +124,7 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   candlelight: { x: 40.5, y: 37, place: "top-[37cqw] left-[40.5cqw]", size: "step" },
   "old-vault": { x: 49.5, y: 34.5, place: "top-[34.5cqw] left-[49.5cqw]", size: "step" },
   "woodlouse-workshop": { x: 57.5, y: 37, place: "top-[37cqw] left-[57.5cqw]", size: "step" },
-  "iron-woodlouse": { x: 78, y: 35.4, place: "top-[35.4cqw] left-[78cqw]", size: "end" },
+  "iron-woodlouse": { x: 85, y: 41, place: "top-[41cqw] left-[85cqw]", size: "end" },
   // Chapter 6: the greenhouse has no painted map yet. Its path is the snake of chapter 5: the same order of steps, mini
   // bosses and workshops.
   "potting-workshop": { x: 16, y: 15.5, place: "top-[15.5cqw] left-[16cqw]", size: "step" },

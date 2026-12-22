@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { NEW_PROGRESS } from "./campaign.ts";
 import { NO_FORKS } from "./forks.ts";
-import { gearOf, progressAfterPick } from "./gear.ts";
+import { gearInLevel, gearOf, progressAfterPick, START_SPECIALS } from "./gear.ts";
 import type { CampaignProgress } from "../schema.ts";
 
 /** Seven with both ways of the stones, one barrel, both special weapons, and two talismans. */
@@ -50,4 +50,14 @@ it("takes a talisman off with a second click, and his last one too: its place st
   expect(progressAfterPick(bare, "amber").talismans.worn).toEqual(["amber"]);
   // He always has a special weapon and a way at each fork.
   expect(progressAfterPick(RICH, "silk")).toBe(RICH);
+});
+
+it("gives Seven only the silk bomb in a lesson, and his own gear in each other level", () => {
+  const progress = {
+    ...NEW_PROGRESS,
+    specials: { owned: ["silk", "rocket"], worn: ["rocket"], places: 1 },
+  } satisfies CampaignProgress;
+  expect(gearInLevel({ kind: "lesson" }, progress).specials).toEqual(START_SPECIALS);
+  expect(gearInLevel({ kind: "waves" }, progress)).toBe(progress);
+  expect(gearInLevel(null, progress)).toBe(progress);
 });

@@ -145,6 +145,10 @@ export type Moment = {
   gallery?: GalleryShot;
   /** The workshop shows its workbench over the whole picture (`workbench-view.ts`). Without it, none. */
   workbench?: Workbench;
+  /**
+   * The time of the workbench, in seconds, when the game behind it stands still (the gear in a game). Without it, `seconds`.
+   */
+  benchSeconds?: number;
 };
 
 /** The picture of the game. It reads the state of the sim and never changes it. */
@@ -1052,8 +1056,6 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       object: shop.object,
       update: (state, moment) => {
         shop.update(state, moment.seconds, background.haze);
-        // The tree and the sign of the shop are tall: they would reach through the workbench that covers the picture.
-        if (moment.workbench !== undefined) shop.object.visible = false;
       },
       reset: shop.reset,
       dispose: shop.dispose,
@@ -1759,7 +1761,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     workbench: {
       object: workbench.object,
       update: (_state, moment) => {
-        workbench.update(moment.workbench ?? null, moment.seconds);
+        workbench.update(moment.workbench ?? null, moment.benchSeconds ?? moment.seconds);
       },
       reset: null,
       dispose: workbench.dispose,
@@ -1776,7 +1778,9 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       object: effects.particles.object,
       update: (state, moment) => {
         effects.update(state, moment.events, moment.seconds);
-        const shake = still ? { x: 0, y: 0 } : effects.shake();
+        // The things on the workbench lie exactly under the buttons of the screen: the camera stands still there.
+        const calm = still || moment.workbench !== undefined;
+        const shake = calm ? { x: 0, y: 0 } : effects.shake();
         stage.setCameraOffset(shake.x, shake.y);
       },
       reset: effects.reset,
@@ -1915,10 +1919,14 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   });
   prepareAll();
   let figures = true;
+  /** The layers that were in the picture before the workbench covered them. */
+  let covered: Object3D[] = [];
 
   return {
     canvas: stage.canvas,
     update(state, moment) {
+      for (const object of covered) object.visible = true;
+      covered = [];
       for (const name of UPDATE_ORDER) layers[name].update(state, moment);
       // The roots of the tree and the shade of the hill of a shop lie on the floor. The queen's shade is over the haze.
       background.setBetween({
@@ -1927,6 +1935,14 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       });
       // Some layers show or hide their object in each update: hide them after it.
       for (const name of hidden) layers[name].object.visible = false;
+      // The workbench covers the picture. In a game (the gear), a fight stands still behind it: its moths, its signs and its
+      // lightning would show over the bench.
+      if (moment.workbench !== undefined) {
+        covered = SCENE_ORDER.filter((name) => name !== "background" && name !== "workbench")
+          .map((name) => layers[name].object)
+          .filter((object) => object.visible);
+        for (const object of covered) object.visible = false;
+      }
       if (figures) return;
       for (const name of SCENE_ORDER) {
         if (name !== "background") layers[name].object.visible = false;

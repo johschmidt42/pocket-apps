@@ -5,9 +5,7 @@ import { canTakeOff, gearOf, type GearItem } from "../content/gear.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { placed } from "../render/bench-places.ts";
 import type { CampaignProgress } from "../schema.ts";
-import { useGamepad } from "./device.ts";
-import { PadButton } from "./pad-button.tsx";
-import { ActionButton } from "./action-button.tsx";
+import { BackButton } from "./back-button.tsx";
 import { BasicsBoard } from "./basics-board.tsx";
 import { BenchBubble } from "./bench-bubble.tsx";
 import { BenchHead } from "./bench-head.tsx";
@@ -26,6 +24,9 @@ import { UseTag } from "./use-tag.tsx";
  * The gear of Seven, from the map or a workshop (the user's wish, 2026-12-13): all ways, special weapons and talismans that he owns lie
  * on the workbench. A click uses one from now on, for free. The other way of the same fork, or the special weapon or the
  * talisman without a place, goes back to the bench. A click on a talisman that he wears takes it off.
+ *
+ * In a game, the player only looks at the gear (the user, 2026-12-22): the bubble says what each thing does, and no click
+ * changes anything.
  */
 export function GearScreen({
   progress,
@@ -37,13 +38,13 @@ export function GearScreen({
   progress: CampaignProgress;
   /** The highest fire power of this chapter: the board of the basics shows it. */
   highest: number;
-  onWear: (item: GearItem) => void;
+  /** Uses a thing, or takes it off. Null in a game: the player only looks. */
+  onWear: ((item: GearItem) => void) | null;
   /** The thing under the pointer or with the focus, or null: it grows and glows in the picture. */
   onHover: (item: WorkbenchItem | null) => void;
   onBack: () => void;
 }) {
   const texts = useTexts();
-  const gamepad = useGamepad();
   const play = useUiSound();
   const [shown, setShown] = useState<GearItem | null>(null);
   const gear = gearOf(progress);
@@ -64,7 +65,12 @@ export function GearScreen({
   };
   return (
     <section className="absolute inset-0">
-      <BenchHead title={texts.gear} hint={null} line={texts.gearHint} />
+      <BenchHead
+        title={texts.gear}
+        hint={null}
+        line={onWear === null ? texts.gearLook : texts.gearHint}
+        back
+      />
       <BenchZones items={items} layout="gear" />
       <WayTrays items={items} layout="gear" progress={progress} />
       <BasicsBoard progress={progress} most={highest} layout="gear" />
@@ -72,7 +78,11 @@ export function GearScreen({
         tail={false}
         name={shown === null ? null : texts.itemNames[shown]}
         text={
-          shown === null ? texts.talismanPlaces(progress.talismans.places) : texts.itemTexts[shown]
+          shown !== null
+            ? texts.itemTexts[shown]
+            : onWear === null
+              ? texts.gearLookBubble
+              : texts.talismanPlaces(progress.talismans.places)
         }
         ladder={shown === null ? null : ladderOf(shown)}
       />
@@ -81,19 +91,26 @@ export function GearScreen({
           const name = texts.itemNames[item];
           const used = worn.has(item);
           /** A talisman that he wears comes off with a click. The other things are always in use. */
-          const loose = used && canTakeOff(item);
-          const label = loose ? texts.takeItemOff(name) : `${name}: ${texts.worn}`;
+          const loose = onWear !== null && used && canTakeOff(item);
+          const label = loose
+            ? texts.takeItemOff(name)
+            : used
+              ? `${name}: ${texts.worn}`
+              : onWear === null
+                ? `${name}: ${textOf(item)}`
+                : texts.wearItem(name, textOf(item));
+          const bright = onWear !== null && !isOneOf(FORK_WAYS, item);
           return (
             <BenchThing
               key={item}
               place={place}
               name={isOneOf(FORK_WAYS, item) ? texts.wayShortNames[item] : name}
-              label={used ? label : texts.wearItem(name, textOf(item))}
+              label={label}
               small
-              look={used ? "worn" : isOneOf(FORK_WAYS, item) ? "aside" : "open"}
+              look={used ? "worn" : bright ? "open" : "aside"}
               used={used}
               onPick={
-                used && !loose
+                onWear === null || (used && !loose)
                   ? null
                   : () => {
                       play("talismanWorn");
@@ -105,7 +122,7 @@ export function GearScreen({
                 onHover(on ? item : null);
               }}
             >
-              {!used && <UseTag />}
+              {!used && onWear !== null && <UseTag />}
               {loose && <TakeOffMark />}
             </BenchThing>
           );
@@ -115,11 +132,7 @@ export function GearScreen({
       <div className="absolute top-[7.4%] right-[8.6%]">
         <WornGear progress={progress} named={false} row />
       </div>
-      <div className="absolute bottom-[0.7cqw] left-[28.7%] -translate-x-1/2">
-        <ActionButton main sound="uiBack" onClick={onBack}>
-          {gamepad && <PadButton part="b" />} {texts.back}
-        </ActionButton>
-      </div>
+      <BackButton onBack={onBack} />
     </section>
   );
 }
