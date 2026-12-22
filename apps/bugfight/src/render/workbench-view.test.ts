@@ -14,6 +14,7 @@ const WORKBENCH: Workbench = {
   look: "new",
   cap: false,
   talismans: [],
+  weapon: { barrel: "single", top: "none", level: 1 },
 };
 
 /** The glow under the thing under the pointer: the mesh of a circle in the workbench. */
@@ -84,6 +85,24 @@ describe("the workbench of the workshop", () => {
     view.dispose();
   });
 
+  it.each(["new", "classic"] as const)(
+    "shows the parts of his Kernspucker on Seven in the look %s, and no gas tank",
+    (look) => {
+      const view = createWorkbenchView();
+      const shows = (name: string) => {
+        const part = view.object.getObjectByName(name);
+        return part !== undefined && part.visible && part.scale.x > 0.01;
+      };
+      view.update({ ...WORKBENCH, look }, 0.1);
+      expect(shows("tank")).toBe(false);
+      expect(shows("drum")).toBe(true);
+      expect(shows("barrel-2")).toBe(false);
+      view.update({ ...WORKBENCH, look, weapon: { barrel: "double", top: "fan", level: 3 } }, 0.1);
+      expect(shows("barrel-2")).toBe(true);
+      view.dispose();
+    },
+  );
+
   it("hangs the talismans on Seven: a new one when it reaches him", () => {
     const view = createWorkbenchView();
     const pendant = (name: string) => view.object.getObjectByName(`pendant-${name}`);
@@ -104,10 +123,10 @@ describe("the workbench of the workshop", () => {
   it("paints the bench again when the mats have more rows, and keeps each painted bench", () => {
     const view = createWorkbenchView();
     const painted = vi.spyOn(HTMLCanvasElement.prototype, "getContext");
-    const items = ["pierce", "split", "chili", "resin", "silk", "spot"] as const;
-    const early: Workbench = { ...WORKBENCH, layout: "layered", items };
+    const items = ["pierce", "split", "chili", "resin", "silk", "rocket", "spot"] as const;
+    const early: Workbench = { ...WORKBENCH, layout: "specials", items };
     // The same zones, but the touch-me-not gives the mat of the special weapons one more row.
-    const late: Workbench = { ...early, items: [...items, "rocket", "berries", "balsam"] };
+    const late: Workbench = { ...early, items: [...items, "berries", "balsam"] };
     view.update(early, 0.1);
     const first = painted.mock.calls.length;
     view.update(late, 0.1);
@@ -129,6 +148,37 @@ describe("the workbench of the workshop", () => {
     expect(restsAt(view.object, "a2")).toBe(false);
     for (let frame = 0; frame < 20; frame++) view.update(shop, 0.05);
     expect(restsAt(view.object, "a2")).toBe(true);
+    view.dispose();
+  });
+
+  it("shows only the things of the open page, and the pot of paint on each one", () => {
+    const view = createWorkbenchView();
+    const items = ["pierce", "chili", "silk", "amber", "spot"] as const;
+    const pages: [Workbench["layout"], BenchPlace][] = [
+      ["spitter", "p1"],
+      ["specials", "k1"],
+      ["talismans", "l1"],
+    ];
+    for (const [layout, place] of pages) {
+      view.update({ ...WORKBENCH, layout, items }, 0.1);
+      for (const [, other] of pages) {
+        expect(restsAt(view.object, other)).toBe(other === place);
+      }
+      expect(restsAt(view.object, "pot")).toBe(true);
+    }
+    view.dispose();
+  });
+
+  it("puts the pot of paint back when the page changes during its flight", () => {
+    const view = createWorkbenchView();
+    const items = ["pierce", "chili", "silk", "spot"] as const;
+    const page: Workbench = { ...WORKBENCH, layout: "spitter", items };
+    view.update(page, 0.1);
+    const taken = { item: "spot", number: 1 } as const;
+    view.update({ ...page, taken }, 0.2);
+    expect(restsAt(view.object, "pot")).toBe(false);
+    view.update({ ...page, taken, layout: "specials" }, 0.05);
+    expect(restsAt(view.object, "pot")).toBe(true);
     view.dispose();
   });
 

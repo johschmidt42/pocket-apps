@@ -115,6 +115,33 @@ describe("the pendants on Seven", () => {
     view.dispose();
   });
 
+  it("ends a hop before the next one when its talisman works all the time", () => {
+    const view = createPendantsView();
+    const size = () => view.object.getObjectByName("pendant-clover")!.children[1]!.scale.x;
+    const sizes = Array.from({ length: 12 }, () => {
+      view.update({ ...STILL, worked: ["clover"] }, 0.05);
+      return size();
+    });
+    // The first hop goes up and comes down again.
+    const top = sizes.indexOf(Math.max(...sizes));
+    expect(top).toBeGreaterThan(3);
+    expect(sizes[10]!).toBeLessThan(sizes[top]! * 0.8);
+    view.dispose();
+  });
+
+  it("swings on when another pendant comes or goes", () => {
+    const view = createPendantsView();
+    const amber = () => view.object.getObjectByName("pendant-amber")!;
+    view.update({ ...STILL, talismans: ["amber"], worked: ["amber"] }, 0.2);
+    const [before, size] = [amber(), amber().children[1]!.scale.x];
+    view.update({ ...STILL, talismans: ["clover", "amber"] }, 0.01);
+    expect(amber()).toBe(before);
+    expect(amber().children[1]!.scale.x).toBeCloseTo(size, 0);
+    view.update({ ...STILL, talismans: ["amber"] }, 0.01);
+    expect(view.object.children).toEqual([before]);
+    view.dispose();
+  });
+
   it("hides with Seven, and without a belly", () => {
     const view = createPendantsView();
     view.update({ ...STILL, visible: false }, 0.1);

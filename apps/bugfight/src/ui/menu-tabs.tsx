@@ -30,7 +30,10 @@ export function MenuTabs<Tab extends string>({
   value,
   onChange,
   gamepad,
+  extras,
   className,
+  barClassName,
+  tabClassNames,
   children,
 }: {
   tabs: readonly Tab[];
@@ -40,7 +43,13 @@ export function MenuTabs<Tab extends string>({
   onChange: (tab: Tab) => void;
   /** True while the player uses a gamepad: the row shows LB and RB. */
   gamepad: boolean;
+  /** What stands behind the name of a tab, for example how many things the player can buy there. */
+  extras?: Partial<Record<Tab, ReactNode>>;
   className?: string;
+  /** The classes of the row of tabs, for example its place. */
+  barClassName?: string;
+  /** The classes of each tab, for example its color. */
+  tabClassNames?: Record<Tab, string>;
   children: ReactNode;
 }) {
   const play = useUiSound();
@@ -54,7 +63,12 @@ export function MenuTabs<Tab extends string>({
       }}
       className={cn("gap-[0.8cqw]", className)}
     >
-      <div className="flex items-end gap-[0.6cqw] border-b-[0.2cqw] border-[#ffb02e]/50">
+      <div
+        className={cn(
+          "flex items-end gap-[0.6cqw] border-b-[0.2cqw] border-[#ffb02e]/50",
+          barClassName,
+        )}
+      >
         {gamepad && (
           <span className="pb-[0.5cqw]">
             <PadButton part="lb" />
@@ -62,8 +76,9 @@ export function MenuTabs<Tab extends string>({
         )}
         <TabsList className="flex h-auto w-full items-end gap-[0.4cqw] rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto">
           {tabs.map((tab) => (
-            <TabsTrigger key={tab} value={tab} className={TAB}>
+            <TabsTrigger key={tab} value={tab} className={cn(TAB, tabClassNames?.[tab])}>
               {names[tab]}
+              {extras?.[tab]}
             </TabsTrigger>
           ))}
         </TabsList>

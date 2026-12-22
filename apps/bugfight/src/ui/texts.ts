@@ -6,7 +6,7 @@ import type { Language } from "@pocket-apps/core/language";
 import type { ForkId, ForkOnTop, ForkWay, SeedPart } from "../content/forks.ts";
 import { BARK_DOLL, type SpecialWeapon } from "../content/weapons.ts";
 import type { News, WorkbenchItem } from "../content/workshop.ts";
-import type { BenchZone } from "../render/bench-places.ts";
+import type { BenchZone, ShopPage } from "../render/bench-places.ts";
 import { createContext, useContext } from "react";
 import type { SceneName } from "../content/scenes.ts";
 import type { Family, Fight } from "../content/rounds.ts";
@@ -3064,6 +3064,16 @@ const ENGLISH = {
     special: "Special weapon",
     talisman: "Talismans",
   } satisfies Record<BenchZone, string>,
+  /** The tabs of a large workshop, and how many things of a tab the player can buy now. */
+  benchPages: {
+    spitter: "Seed Spitter",
+    basics: "Basics",
+    specials: "Special weapons",
+    talismans: "Talismans",
+    colors: "Color",
+  } satisfies Record<ShopPage, string>,
+  affordable: (count: number) =>
+    count === 1 ? "1 thing to buy" : `${String(count)} things to buy`,
   /** Each thing on the workbench: its name and what it does. */
   itemNames: {
     strength: "More strength",
@@ -3268,14 +3278,17 @@ const ENGLISH = {
     spring: (more: number, size: number) => `+${String(more)} % damage, stones +${String(size)} %`,
     vortex: (more: number, size: number) => `+${String(more)} % damage, vortex +${String(size)} %`,
   } satisfies Record<SpecialWeapon, (more: number, size: number, seconds: number) => string>,
-  /** What the last step of each special weapon gives (`SPECIAL.featureStep`). One short line each. */
+  /**
+   * What the last step of each special weapon gives (`SPECIAL.featureStep`). One short line each, at most 36 letters: it has to
+   * fit the bubble of the workshop.
+   */
   powerFeatures: {
-    rocket: "Three small chestnuts fly on (50 % damage)",
-    silk: "Linked cocoons: 50 % of each hit for all",
+    rocket: "Three chestnuts fly on (50 % damage)",
+    silk: "Cocoons share 50 % of each hit",
     berries: "Enemies that a berry hits burn",
     balsam: "Each pod grows again one time",
     cork: "Each bounce leaves a cloud of foam",
-    doll: "Throws caught shots back at the enemies",
+    doll: "Throws shots back at the enemies",
     spring: "The spin sweeps enemy shots away",
     vortex: "Pulls all into its eye and bursts",
   } satisfies Record<SpecialWeapon, string>,
@@ -3324,7 +3337,7 @@ const ENGLISH = {
     top: (name: string) =>
       `You keep your ${name.toLowerCase()}. The attachment comes on top of it.`,
   } satisfies Record<ForkOnTop, (name: string) => string>,
-  /** The ways of the forks where they lie near to each other: in the gear, and in the workshops of chapter 4. */
+  /** The ways of the forks where a tray names their part: in the gear, and in a large workshop. */
   wayShortNames: {
     pierce: "Piercing",
     split: "Splitting",
@@ -6562,6 +6575,14 @@ const GERMAN: Texts = {
     special: "Spezialwaffe",
     talisman: "Talismane",
   },
+  benchPages: {
+    spitter: "Kernspucker",
+    basics: "Grundwerte",
+    specials: "Spezialwaffen",
+    talismans: "Talismane",
+    colors: "Farbe",
+  },
+  affordable: (count) => (count === 1 ? "1 Sache zu kaufen" : `${String(count)} Sachen zu kaufen`),
   itemNames: {
     strength: "Mehr Stärke",
     magazine: "Größeres Magazin",
@@ -6767,12 +6788,12 @@ const GERMAN: Texts = {
     vortex: (more, size) => `+${String(more)} % Schaden, Strudel +${String(size)} %`,
   },
   powerFeatures: {
-    rocket: "Drei kleine Kastanien fliegen weiter (50 % Schaden)",
-    silk: "Verbundene Kokons: 50 % jedes Treffers für alle",
+    rocket: "3 Kastanien extra (je 50 % Schaden)",
+    silk: "50 % jedes Treffers für alle Kokons",
     berries: "Getroffene Gegner brennen",
     balsam: "Jede Kapsel wächst einmal nach",
-    cork: "Jeder Abprall lässt eine Schaumwolke stehen",
-    doll: "Wirft gefangene Schüsse auf die Gegner zurück",
+    cork: "Jeder Abprall lässt Schaum stehen",
+    doll: "Wirft Schüsse auf die Gegner zurück",
     spring: "Die Drehung fegt Schüsse weg",
     vortex: "Zieht alle in die Mitte und platzt",
   },

@@ -1,6 +1,6 @@
 import { withLamps } from "../content/lamps.ts";
 import { withFlytraps } from "../content/flytraps.ts";
-import { shopLayoutOf } from "../render/bench-places.ts";
+import { shopLayoutOf, type ShopPage } from "../render/bench-places.ts";
 import { createFramePacer, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, pixelsOf, type GraphicsSettings } from "../content/graphics.ts";
 import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
@@ -342,6 +342,8 @@ export type GameInfo = {
   device: Device;
   /** The progress in the campaign: the levels that the player won, and the pollen that Seven has. */
   progress: CampaignProgress;
+  /** The open page of a workshop with tabs: the picture shows its things too. */
+  benchPage: ShopPage;
   /** The level of the campaign that the map shows and that "Start" plays. Null after the last level. */
   level: CampaignLevel | null;
   /**
@@ -420,6 +422,8 @@ export type Game = {
   leaveWorkshop: () => void;
   /** The workshop and the gear: the thing on the workbench under the pointer (or with the focus), or null. It grows and glows. */
   hoverWorkbench: (item: WorkbenchItem | null) => void;
+  /** The workshop: opens one of its pages. */
+  openBenchPage: (page: ShopPage) => void;
   openSettings: () => void;
   /** One step back in the menus: to the title, from the figures, the overview or the sound lab to the settings, or from the gear to the map or the workshop. */
   back: () => void;
@@ -970,6 +974,8 @@ export function createGame(
   };
   /** The thing on the workbench of the workshop under the pointer, or null. */
   let workbenchHover: WorkbenchItem | null = null;
+  /** The open page of the workshop. Each workshop opens with the first one. */
+  let benchPage: ShopPage = "spitter";
   /** The screen that opened the gear: `back()` goes back to it. */
   let gearFrom: Screen = "campaign";
   /** The last thing that the player bought or put on: it flies over the workbench. */
@@ -1217,6 +1223,7 @@ export function createGame(
     mode,
     device: controls.device(),
     progress,
+    benchPage,
     level,
     replayAsked,
     result,
@@ -1441,12 +1448,18 @@ export function createGame(
     round.fight === "boss"
       ? BOSS_KINDS[round.boss]
       : (rolled[shownWave] ?? []).flatMap((choice) => KINDS_OF[choice]);
+  /** The "Kernspucker" on Seven on the workbench: with the ways that he uses, and the strength of the start of a level. */
+  const benchWeapon = (): Workbench["weapon"] => ({
+    barrel: progress.forks.barrel,
+    top: progress.forks.top,
+    level: 1 + progress.upgrades.strength,
+  });
   /** The things on the bench of a workshop: first the two things of its choice, then all offers. */
   const benchOf = (shop: Shop): Pick<Workbench, "layout" | "items"> => {
     const choice = openChoiceIn(shop, progress);
     if (choice !== null) return { layout: "choice", items: choice };
     const items = offersIn(shop, progress).map(({ item }) => item);
-    return { layout: shopLayoutOf(items), items };
+    return { layout: shopLayoutOf(items, benchPage), items };
   };
   const update = (seconds: number, events: SimEvent[]) => {
     // The setup screen shows the enemies and the primary weapon that the player chose. The gallery shows one figure
@@ -1487,6 +1500,7 @@ export function createGame(
               look: sevenLook,
               cap: progress.talismans.worn.includes("acorn"),
               talismans: progress.talismans.worn,
+              weapon: benchWeapon(),
             },
           }
         : {}),
@@ -1506,6 +1520,7 @@ export function createGame(
               look: sevenLook,
               cap: progress.talismans.worn.includes("acorn"),
               talismans: progress.talismans.worn,
+              weapon: benchWeapon(),
             },
           }
         : {}),
@@ -1733,6 +1748,7 @@ export function createGame(
                 );
                 progress = { ...progress, shelf };
               }
+              benchPage = "spitter";
               change("shop");
               controls.release();
             } else if (departed(state)) continueJourney();
@@ -1894,6 +1910,12 @@ export function createGame(
     },
     hoverWorkbench(item) {
       workbenchHover = screen === "workshop" || screen === "gear" ? item : null;
+    },
+    openBenchPage(page) {
+      if (screen !== "workshop") return;
+      benchPage = page;
+      workbenchHover = null;
+      publish();
     },
     leaveWorkshop() {
       if (

@@ -20,7 +20,10 @@ import {
   type Sold,
   type Stock,
 } from "../content/workshop.ts";
+import { useState } from "react";
+import type { ShopPage } from "../render/bench-places.ts";
 import type { CampaignProgress } from "../schema.ts";
+import { TEXTS } from "./texts.ts";
 import { WorkshopScreen } from "./workshop-screen.tsx";
 
 /** Finds a text whose percentages are in their own spans (`PercentText`): the element that holds the whole text. */
@@ -52,7 +55,24 @@ type View = {
   shop: Shop;
   before: Sold;
   greeting: WorkshopGreeting;
+  gamepad: boolean;
 };
+
+it("keeps the text of the last step of each special weapon short: it has to fit the bubble", () => {
+  for (const { powerFeatures } of Object.values(TEXTS)) {
+    for (const text of Object.values(powerFeatures)) expect(text.length).toBeLessThanOrEqual(36);
+  }
+});
+
+/** The workshop with its open page: the game keeps it. */
+function PagedWorkshop(props: Omit<Parameters<typeof WorkshopScreen>[0], "page" | "onPage">) {
+  const [page, setPage] = useState<ShopPage>("spitter");
+  return <WorkshopScreen {...props} page={page} onPage={setPage} />;
+}
+
+/** Opens a page of a large workshop. */
+const openPage = (user: ReturnType<typeof userEvent.setup>, name: RegExp) =>
+  user.click(screen.getByRole("tab", { name }));
 
 /** A workshop of chapter 1. Seven has 155 pollen, all his spots and the rocket. The callbacks are mocks. */
 function workshop(first: Partial<View> = {}) {
@@ -67,8 +87,9 @@ function workshop(first: Partial<View> = {}) {
   const view = (next: Partial<View>) => {
     const { progress, ...rest } = { ...first, ...next };
     return (
-      <WorkshopScreen
+      <PagedWorkshop
         greeting="promise"
+        gamepad={false}
         shop={{ stock: STOCK }}
         before={ALL_SOLD}
         highest={3}
@@ -346,12 +367,16 @@ it("has room for the three forks in chapter 3: the drums, the snowberries, and t
   await user.hover(screen.getByRole("button", { name: /^Finale drum: Step 0 of 3\./ }));
   expect(screen.getByText("last stone bursts: 4 times the damage")).toBeVisible();
   expect(screen.getByText("last 3 stones burst")).toBeVisible();
+  await openPage(user, /^Special weapons/);
   await user.click(screen.getByRole("button", { name: /^Snowberries: .* Buy for 120 pollen$/ }));
+  await openPage(user, /^Talismans/);
   await user.click(screen.getByRole("button", { name: /^Third loop: .* Buy for 250 pollen$/ }));
   expect(calls.onBuy.mock.calls).toEqual([["berries"], ["talisman-place"]]);
   rerender({ progress: { talismans: { owned: ["maple"], worn: ["maple"], places: 3 } } });
   expect(screen.getByRole("img", { name: "Talismans: Maple seed (1 of 3 in use)" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Third loop: Yours" })).toBeVisible();
+  // A check mark at the name is enough.
+  expect(screen.queryByText("Yours")).not.toBeInTheDocument();
 });
 
 it("sells the power of each special weapon as its next steps, and changes to one that he owns", async () => {
@@ -369,7 +394,7 @@ it("sells the power of each special weapon as its next steps, and changes to one
   );
   expect(calls.onBuy).toHaveBeenLastCalledWith("rocket");
   // All steps stand in the bubble.
-  expect(screen.getByText(whole("Three small chestnuts fly on (50 % damage)"))).toBeVisible();
+  expect(screen.getByText(whole("Three chestnuts fly on (50 % damage)"))).toBeVisible();
   // The silk bomb is not his own yet: the bubble says what it does.
   await user.hover(screen.getByRole("button", { name: /^Silk Bomb: Step 0 of 4\./ }));
   expect(screen.queryByText("plain strength")).not.toBeInTheDocument();
@@ -425,12 +450,15 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
       name: /^Piercing stones \(In use\): Step 1 of 3\. .* 200 pollen$/,
     }),
   );
-  await user.click(screen.getByRole("button", { name: /^Touch-me-not: .* Buy for 120 pollen$/ }));
-  await user.click(screen.getByRole("button", { name: /^River pearl: .* Buy for 250 pollen$/ }));
+  await openPage(user, /^Basics/);
   await user.click(
     screen.getByRole("button", { name: /^More strength: Step 4 of 6\. .* Buy for 500 pollen$/ }),
   );
-  expect(calls.onBuy.mock.calls).toEqual([["pierce"], ["balsam"], ["pearl"], ["strength"]]);
+  await openPage(user, /^Special weapons/);
+  await user.click(screen.getByRole("button", { name: /^Touch-me-not: .* Buy for 120 pollen$/ }));
+  await openPage(user, /^Talismans/);
+  await user.click(screen.getByRole("button", { name: /^River pearl: .* Buy for 250 pollen$/ }));
+  expect(calls.onBuy.mock.calls).toEqual([["pierce"], ["strength"], ["balsam"], ["pearl"]]);
 });
 
 it("sells the attachment in chapter 5: five trays with two ways, and the strength and the magazine as single goods", async () => {
@@ -449,7 +477,6 @@ it("sells the attachment in chapter 5: five trays with two ways, and the strengt
   }
   // The two ways of a fork have an "or" between them. Of the strength and the magazine, he can buy both.
   expect(screen.getAllByText("or")).toHaveLength(5);
-  expect(screen.getByRole("heading", { name: "Basics" })).toBeVisible();
   const user = userEvent.setup();
   // The old key takes 10 % off each price.
   await user.click(
@@ -457,9 +484,64 @@ it("sells the attachment in chapter 5: five trays with two ways, and the strengt
       name: /^Sight attachment \(In use\): Step 1 of 3\. .* Buy for 252 pollen$/,
     }),
   );
+  await openPage(user, /^Special weapons/);
   await user.click(screen.getByRole("button", { name: /^Champagne Cork: .* Buy for 117 pollen$/ }));
+  await openPage(user, /^Talismans/);
   await user.click(screen.getByRole("button", { name: /^Rubber ring: .* Buy for 144 pollen$/ }));
   expect(calls.onBuy.mock.calls).toEqual([["sight"], ["cork"], ["rubber"]]);
+});
+
+it("has its own page for the colors of Seven in a large workshop", async () => {
+  const { calls } = workshop({
+    progress: { pollen: 30, ways: { refill: 1 }, forks: { ...NO_FORKS, drum: "refill" } },
+    shop: { stock: { ...STOCK_OF_CHAPTER_3, talismans: ["maple", "nettle"] } },
+  });
+  expect(screen.queryByRole("button", { name: "Color Yellow: 10 pollen" })).not.toBeInTheDocument();
+  const user = userEvent.setup();
+  await openPage(user, /^Color$/);
+  expect(screen.getByRole("button", { name: "Red: In use" })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Color Yellow: 10 pollen" }));
+  expect(calls.onPaint).toHaveBeenCalledExactlyOnceWith("yellow");
+  expect(screen.getByText("I paint you in this color for 10 pollen.")).toBeVisible();
+  // On another page, the bubble does not speak of the color any more.
+  await openPage(user, /^Talismans/);
+  expect(screen.queryByText("I paint you in this color for 10 pollen.")).not.toBeInTheDocument();
+});
+
+it("shows one page of a large workshop at a time, and each tab says what waits there", async () => {
+  workshop({
+    greeting: "drum",
+    gamepad: true,
+    before: { ...ALL_SOLD, rocket: 1, berries: 0 },
+    progress: {
+      pollen: 130,
+      ways: { pierce: 3, refill: 1 },
+      seenTalismans: [],
+      forks: { ...NO_FORKS, core: "pierce", drum: "refill" },
+      upgrades: { strength: 3, magazine: 2, charges: 0 },
+    },
+    shop: {
+      stock: {
+        ...STOCK_OF_CHAPTER_3,
+        waySteps: { ...STOCK_OF_CHAPTER_3.waySteps, stones: 3 },
+        talismans: ["pouch", "nettle"],
+      },
+    },
+  });
+  expect(screen.getAllByRole("tab")).toHaveLength(5);
+  // The snowberries and the talismans are new, and the rocket has a new step.
+  expect(screen.getByRole("tab", { name: /^Special weapons.*to buy\).*\(New\)$/ })).toBeVisible();
+  const talismans = screen.getByRole("tab", { name: /^Talismans.*\(1 thing to buy\).*\(New\)$/ });
+  expect(screen.getByRole("tab", { name: /^Seed Spitter/, selected: true })).toBeVisible();
+  // A finished way needs no words.
+  expect(
+    screen.getByRole("button", { name: /^Piercing stones \(In use\): Highest step/ }),
+  ).toBeVisible();
+  expect(screen.queryByText("Highest step")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Snowberries/ })).not.toBeInTheDocument();
+  await userEvent.setup().click(talismans);
+  expect(screen.getByRole("button", { name: /^New: Pollen pouch/i })).toBeVisible();
+  expect(screen.queryByRole("button", { name: /^Piercing stones/ })).not.toBeInTheDocument();
 });
 
 it("marks the things that are new here and the new steps, and the mark stays after a look", async () => {

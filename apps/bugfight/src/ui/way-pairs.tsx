@@ -19,8 +19,6 @@ const BIG_COIN = "size-[3.9cqw] text-[1.15cqw]";
 const SMALL_COIN = "size-[2.5cqw] text-[0.85cqw]";
 /** The tray under a pair in each layout, without its place. */
 const BIG_TRAY = "h-[12.7cqw] w-[23.6cqw] -translate-y-[3.5cqw]";
-const NARROW_TRAY = "h-[11.6cqw] w-[17.1cqw] -translate-y-[3.5cqw]";
-const LOW_TRAY = "h-[10.8cqw] w-[17.1cqw] -translate-y-[3.5cqw]";
 const GEAR_TRAY = "h-[10.4cqw] w-[17.8cqw] -translate-y-[3.8cqw]";
 
 /** The place of each pair in each layout: its middle, as in `OFFER_PLACES`. */
@@ -29,18 +27,17 @@ const PAIRS: Record<ZoneLayout, Partial<Record<ForkId, PairPlace>>> = {
     stones: pair("top-[33.33%] left-[12.81%]", BIG_TRAY, BIG_COIN),
     barrel: pair("top-[33.33%] left-[37.81%]", BIG_TRAY, BIG_COIN),
   },
-  full: {
-    stones: pair("top-[33.33%] left-[9.25%]", NARROW_TRAY, SMALL_COIN),
-    barrel: pair("top-[33.33%] left-[27.13%]", NARROW_TRAY, SMALL_COIN),
-    drum: pair("top-[33.33%] left-[45%]", NARROW_TRAY, SMALL_COIN),
+  spitter: {
+    stones: pair("top-[36.89%] left-[15.69%]", BIG_TRAY, BIG_COIN),
+    barrel: pair("top-[36.89%] left-[42.5%]", BIG_TRAY, BIG_COIN),
+    drum: pair("top-[36.89%] left-[69.31%]", BIG_TRAY, BIG_COIN),
+    coating: pair("top-[65%] left-[15.69%]", BIG_TRAY, BIG_COIN),
+    top: pair("top-[65%] left-[42.5%]", BIG_TRAY, BIG_COIN),
   },
-  layered: {
-    stones: pair("top-[31.89%] left-[9.25%]", LOW_TRAY, SMALL_COIN),
-    barrel: pair("top-[31.89%] left-[27.13%]", LOW_TRAY, SMALL_COIN),
-    drum: pair("top-[31.89%] left-[45%]", LOW_TRAY, SMALL_COIN),
-    coating: pair("top-[52.44%] left-[9.25%]", LOW_TRAY, SMALL_COIN),
-    top: pair("top-[52.44%] left-[27.13%]", LOW_TRAY, SMALL_COIN),
-  },
+  basics: {},
+  specials: {},
+  talismans: {},
+  colors: {},
   gear: {
     stones: pair("top-[40.89%] left-[10.44%]", GEAR_TRAY, SMALL_COIN),
     coating: pair("top-[40.89%] left-[28.69%]", GEAR_TRAY, SMALL_COIN),
@@ -104,12 +101,7 @@ export function WayTrays({
             )}
           />
         ))}
-        <p
-          className={cn(
-            "absolute left-1/2 -translate-x-1/2 rounded-[0.3cqw] bg-[#e8d6ad] px-[0.6cqw] py-[0.05cqw] text-[0.9cqw] leading-snug font-bold tracking-[0.08em] text-[#3a2410] uppercase shadow-[0_0.15cqw_0.3cqw_rgb(0_0_0/0.5)]",
-            layout === "layered" ? "-top-[0.45cqw]" : "-top-[0.75cqw]",
-          )}
-        >
+        <p className="absolute -top-[0.75cqw] left-1/2 -translate-x-1/2 rounded-[0.3cqw] bg-[#e8d6ad] px-[0.6cqw] py-[0.05cqw] text-[0.9cqw] leading-snug font-bold tracking-[0.08em] text-[#3a2410] uppercase shadow-[0_0.15cqw_0.3cqw_rgb(0_0_0/0.5)]">
           {texts.weaponPartNames[fork.id]}
         </p>
       </div>
@@ -160,7 +152,7 @@ export function WayCoins({
       >
         <ArrowLeftRight
           aria-hidden="true"
-          className={layout === "shop" ? "size-[1.9cqw]" : "size-[1.3cqw]"}
+          className={layout === "gear" ? "size-[1.3cqw]" : "size-[1.9cqw]"}
         />
       </Button>
     );

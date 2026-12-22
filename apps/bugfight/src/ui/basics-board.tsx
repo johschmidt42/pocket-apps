@@ -8,11 +8,13 @@ import { fullCharges, magazineOfPlayer } from "../sim/upgrades.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { useTexts } from "./texts.ts";
 
-/** The place of the board in each layout: at the left on the mat of the basics. In the gear, it lies flat under the head. */
-const PLACES: Record<ZoneLayout, string> = {
+/**
+ * The place of the board in each layout: at the left on the mat of the basics. In a large
+ * workshop, it lies flat under them, and in the gear flat under the head.
+ */
+const PLACES: Partial<Record<ZoneLayout, string>> = {
   shop: "top-[67.5%] left-[9.2%] -translate-y-1/2",
-  full: "top-[67.5%] left-[9.2%] -translate-y-1/2",
-  layered: "top-[75.6%] left-[9.2%] -translate-y-1/2",
+  basics: "top-[72%] left-[42.5%] -translate-y-1/2",
   gear: "top-[18.4%] left-[18.5%]",
 };
 
@@ -64,7 +66,7 @@ export function BasicsBoard({
     <dl
       className={cn(
         "absolute flex -translate-x-1/2 rounded-[0.5cqw] bg-[#2a1405]/85 px-[0.75cqw] text-[#f3e7c9] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]",
-        layout === "gear"
+        layout !== "shop"
           ? "w-max gap-[1.6cqw] py-[0.6cqw]"
           : "w-[14.4cqw] flex-col gap-[0.75cqw] py-[0.8cqw]",
         PLACES[layout],

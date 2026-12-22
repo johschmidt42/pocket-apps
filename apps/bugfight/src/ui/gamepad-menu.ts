@@ -14,6 +14,9 @@ import { nextBox } from "./next-box.ts";
 const CHOOSABLE =
   "button:not([disabled]), [role='button'], [role='slider'], a[href], select, input";
 
+/** An area for the mouse and the keyboard only. */
+const NO_PAD = "[data-no-pad]";
+
 /** A held direction moves the focus again after this time, and then after each `REPEAT_MILLISECONDS`. */
 const FIRST_REPEAT_MILLISECONDS = 420;
 const REPEAT_MILLISECONDS = 150;
@@ -30,7 +33,7 @@ export type MenuGame = { info: () => Pick<GameInfo, "screen" | "device"> } & Pic
  * gives the focus to the first button. While the player uses the gamepad, the main button of a new screen gets the focus
  * at once (the end of a level: Continue), so that the player sees what A does. Start does the same as the Enter key. B does the same as the Esc key (one step
  * back), and in the pause it goes on. LB and RB open the tab before or after the open one (the settings, the setup:
- * the user, 2026-12-21). Left and right move a slider with the focus (the volume), not the focus. In a
+ * the user, 2026-12-21). With the focus on the open tab, left and right do it too. Left and right move a slider with the focus (the volume), not the focus. In a
  * running game, the controls take the gamepad (`controls.ts`), and this does nothing.
  *
  * While the player uses the gamepad, the field has the attribute `data-pad`: the field hides the pointer of the mouse
@@ -132,18 +135,24 @@ function sendKey(key: "Enter" | "Escape"): void {
   window.dispatchEvent(new KeyboardEvent("keydown", { key, code: key }));
 }
 
-/** The choosable things of the menu that the player can see now. */
+/**
+ * The choosable things of the menu that the player can see now. An area with `data-no-pad` is only for the mouse and the
+ * keyboard: the buttons in the corner (the user, 2026-12-22).
+ */
 function choosables(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(CHOOSABLE)].filter((element) => {
     const box = element.getBoundingClientRect();
-    return box.width > 0 && box.height > 0;
+    return box.width > 0 && box.height > 0 && element.closest(NO_PAD) === null;
   });
 }
 
-/** The thing with the focus, if it is in the menu. */
+/** The thing with the focus, if it is in the menu and the gamepad can choose it. */
 function focusedIn(root: HTMLElement): HTMLElement | null {
   const focused = document.activeElement;
-  return focused instanceof HTMLElement && focused !== root && root.contains(focused)
+  return focused instanceof HTMLElement &&
+    focused !== root &&
+    root.contains(focused) &&
+    focused.closest(NO_PAD) === null
     ? focused
     : null;
 }
@@ -170,6 +179,18 @@ function pressFocused(root: HTMLElement): void {
 }
 
 /**
+ * True if the focus can go from one thing to the other one. A tab opens as soon as it has the focus. Thus the way up from the
+ * things of a page goes only to its own tab: the tab over a thing would open another page by mistake. From a tab, left and
+ * right go to the tabs beside it (the user, 2026-12-22).
+ */
+function canMove(from: HTMLElement, to: HTMLElement, direction: Direction): boolean {
+  const toTab = to.getAttribute("role") === "tab";
+  const alongTabs =
+    from.getAttribute("role") === "tab" && (direction === "left" || direction === "right");
+  return alongTabs ? toTab : !toTab || to.getAttribute("aria-selected") === "true";
+}
+
+/**
  * Moves the focus to the next thing in the direction. With no focus, the first press gives the focus to the main button
  * of the screen, or else to the first thing.
  */
@@ -181,7 +202,9 @@ function moveFocus(root: HTMLElement, direction: Direction): void {
     main?.focus({ focusVisible: true });
     return;
   }
-  const others = all.filter((element) => element !== focused);
+  const others = all.filter(
+    (element) => element !== focused && canMove(focused, element, direction),
+  );
   const index = nextBox(
     focused.getBoundingClientRect(),
     others.map((element) => element.getBoundingClientRect()),

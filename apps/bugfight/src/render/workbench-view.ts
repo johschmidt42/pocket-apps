@@ -15,6 +15,7 @@ import type { SevenLook } from "../content/seven-looks.ts";
 import type { Talisman } from "../content/talismans.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { antSpider } from "../models/antspider.ts";
+import type { FigureInput } from "../models/model.ts";
 import { ease } from "../models/pose.ts";
 import { sevenFigure } from "../models/seven-looks.ts";
 import { spider } from "../models/spider.ts";
@@ -26,7 +27,6 @@ import {
   placed,
   type BenchLayout,
   type BenchPlace,
-  type ZoneLayout,
 } from "./bench-places.ts";
 import { createStand, type Stand } from "./figure-stand.ts";
 import { createGlowTexture } from "./glow-texture.ts";
@@ -69,22 +69,22 @@ export type Workbench = {
   look: SevenLook;
   /** True while he wears the acorn cap (a talisman): it shows on his head. */
   cap: boolean;
+  /** His "Kernspucker": it shows on him as in a level. The spray with its gas tank is not in the campaign. */
+  weapon: Pick<FigureInput, "barrel" | "top" | "level">;
   /** The talismans that he wears: they hang on him as pendants (`pendants-view.ts`). */
   talismans: readonly Talisman[];
 };
 
+/** Where the figures stand: in a small workshop and at a choice, in a workshop with pages, and in the gear. */
+type Cast = "shop" | "pages" | "gear";
 /** The helper at the top right, and Seven: at the bottom right, or in her place in the gear. */
-const STANDS: Record<ZoneLayout, { helper: Stand; seven: Stand }> = {
+const STANDS: Record<Cast, { helper: Stand; seven: Stand }> = {
   shop: {
     helper: { x: 605, y: 190, fill: 270 },
     seven: { x: 640, y: -196, fill: 160 },
   },
   // The things have more room: the figures are smaller and stand at the edge.
-  full: {
-    helper: { x: 672, y: 222, fill: 200 },
-    seven: { x: 738, y: -109, fill: 116 },
-  },
-  layered: {
+  pages: {
     helper: { x: 672, y: 222, fill: 200 },
     seven: { x: 738, y: -109, fill: 116 },
   },
@@ -93,9 +93,12 @@ const STANDS: Record<ZoneLayout, { helper: Stand; seven: Stand }> = {
     seven: { x: 738, y: 330, fill: 116 },
   },
 };
-const ZONE_LAYOUTS = ["shop", "full", "layered", "gear"] as const satisfies readonly ZoneLayout[];
-/** The stands of a layout: at a choice, the figures stand as in a small workshop. */
-const standsIn = (layout: BenchLayout): ZoneLayout => (layout === "choice" ? "shop" : layout);
+const CASTS = ["shop", "pages", "gear"] as const satisfies readonly Cast[];
+/** The figures of a layout. They stay the same on each page of a workshop. */
+const castIn = (layout: BenchLayout): Cast => {
+  if (layout === "choice" || layout === "shop") return "shop";
+  return layout === "gear" ? "gear" : "pages";
+};
 
 /**
  * The depths of the parts, from the place of the workbench (`LAYER.workbench`): the bench far behind, the figures far
@@ -209,18 +212,17 @@ export function createWorkbenchView(): WorkbenchView {
   particles.object.position.z = DEPTH.particles;
   object.add(particles.object);
 
-  const castOf = (layout: ZoneLayout) => ({
-    helper: createStand(figures, STANDS[layout].helper, { turnShift: 0, speed: 0, tilt: -0.15 }),
-    seven: createStand(figures, STANDS[layout].seven, { turnShift: 0, speed: 0, tilt: -0.1 }),
+  const castOf = (cast: Cast) => ({
+    helper: createStand(figures, STANDS[cast].helper, { turnShift: 0, speed: 0, tilt: -0.15 }),
+    seven: createStand(figures, STANDS[cast].seven, { turnShift: 0, speed: 0, tilt: -0.1 }),
   });
   const casts = {
     shop: castOf("shop"),
-    full: castOf("full"),
-    layered: castOf("layered"),
+    pages: castOf("pages"),
     gear: castOf("gear"),
   };
-  const clearCast = (layout: ZoneLayout) => {
-    const { helper, seven } = casts[layout];
+  const clearCast = (cast: Cast) => {
+    const { helper, seven } = casts[cast];
     helper.clear();
     seven.clear();
   };
@@ -255,7 +257,7 @@ export function createWorkbenchView(): WorkbenchView {
 
   const clear = () => {
     color = null;
-    ZONE_LAYOUTS.forEach(clearCast);
+    CASTS.forEach(clearCast);
     for (const stand of stands.values()) stand.clear();
     particles.reset();
     pendants.reset();
@@ -277,8 +279,8 @@ export function createWorkbenchView(): WorkbenchView {
   /** Moves each flight: to Seven, a burst there, and back to its place. Gives the things that reached him now. */
   const fly = (seconds: number, layout: BenchLayout): WorkbenchItem[] => {
     const landed: WorkbenchItem[] = [];
-    const cast = casts[standsIn(layout)];
-    const target = STANDS[standsIn(layout)].seven;
+    const cast = casts[castIn(layout)];
+    const target = STANDS[castIn(layout)].seven;
     for (const flight of flights) {
       flight.age += seconds;
       const holder = standAt(flight.place).holder();
@@ -331,14 +333,18 @@ export function createWorkbenchView(): WorkbenchView {
       const { layout } = workbench;
       showBench(workbench);
       // Another layout has other things at the places: a flight from before would move the wrong thing.
-      if (layout !== layoutBefore) flights.length = 0;
+      if (layout !== layoutBefore) {
+        // The pot of paint keeps its place on each page: its stand starts again there, not in the air.
+        for (const { place } of flights) standAt(place).clear();
+        flights.length = 0;
+      }
       layoutBefore = layout;
       time += seconds;
       age += seconds;
       bench.opacity = ease(Math.min(age / FADE_SECONDS, 1));
-      const now = standsIn(layout);
+      const now = castIn(layout);
       const { helper, seven } = casts[now];
-      for (const other of ZONE_LAYOUTS) if (other !== now) clearCast(other);
+      for (const other of CASTS) if (other !== now) clearCast(other);
       if (workbench.helper === null) {
         helper.clear();
       } else {
@@ -351,6 +357,8 @@ export function createWorkbenchView(): WorkbenchView {
         look: [-0.4, 0.2],
         spots: workbench.spots,
         cap: workbench.cap,
+        weapon: "seeds",
+        ...workbench.weapon,
       });
       if (color !== null && color !== workbench.seven) {
         const { x, y } = STANDS[now].seven;

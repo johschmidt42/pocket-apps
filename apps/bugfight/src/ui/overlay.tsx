@@ -383,6 +383,9 @@ export function Overlay({
           before={soldBefore(shop)}
           highest={highestFirePower(shop)}
           progress={info.progress}
+          page={info.benchPage}
+          gamepad={info.device === "gamepad"}
+          onPage={game.openBenchPage}
           sevenColor={info.sevenColor}
           onBuy={game.buy}
           onWear={game.wear}
@@ -424,16 +427,16 @@ export function Overlay({
         />
       )}
       {/* The switches of the music and of the sounds, and the button of the full screen. During the game, the browser
-          keeps the mouse pointer: nobody can click them. */}
+          keeps the mouse pointer: nobody can click them. The focus of a gamepad does not go there (`data-no-pad`). */}
       {info.screen !== "playing" && (
-        <div className="absolute top-[1.5%] right-[1%] flex gap-2">
+        <div data-no-pad="" className="absolute top-[1.5%] right-[1%] flex gap-2">
           <SoundSwitches volume={volume} onVolume={onVolume} />
           <FullscreenButton fullscreen={fullscreen} />
         </div>
       )}
       {/* The log of the play (`?log`): a button copies it, while the player has the mouse pointer. */}
       {info.screen !== "playing" && game.playLog() !== null && (
-        <div className="absolute top-[1.5%] right-[12%]">
+        <div data-no-pad="" className="absolute top-[1.5%] right-[12%]">
           <LogButton textOf={() => game.playLog() ?? ""} />
         </div>
       )}

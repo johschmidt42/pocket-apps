@@ -2125,6 +2125,19 @@ describe("the campaign", () => {
     expect(game.info().screen).toBe("campaign");
   });
 
+  it("keeps the open page of a large workshop over the gear, and only a workshop has pages", async () => {
+    const { game } = setup({}, { ...progressBefore("dragonfly-workshop"), pollen: 50 });
+    game.openCampaign();
+    game.openBenchPage("talismans");
+    expect(game.info().benchPage).toBe("spitter");
+    await openWorkshop(game);
+    game.openBenchPage("talismans");
+    expect(game.info().benchPage).toBe("talismans");
+    game.openGear();
+    game.back();
+    expect(game.info()).toMatchObject({ screen: "workshop", benchPage: "talismans" });
+  });
+
   it("opens neither the gear nor the paint pots while the choice at a fork is open", async () => {
     const { game } = setup({}, { ...progressBefore("fork-workshop"), pollen: 50 });
     await openWorkshop(game);

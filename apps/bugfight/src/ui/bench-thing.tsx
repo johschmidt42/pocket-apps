@@ -1,10 +1,11 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { ArrowBigUp, Check, Lock, Sparkles } from "lucide-react";
+import { Check, Lock, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import type { News, Steps } from "../content/workshop.ts";
 import type { BenchPlace } from "../render/bench-places.ts";
 import { ACTION_FONT } from "./action-font.ts";
+import { NewsSticker } from "./news-sticker.tsx";
 import { OFFER_PLACES } from "./offer-places.ts";
 import { useTexts } from "./texts.ts";
 
@@ -32,12 +33,34 @@ const TAGS: Record<ThingLook, string> = {
 const RIBBON =
   "absolute bottom-full left-1/2 mb-[-0.15cqw] -translate-x-1/2 rounded-t-[0.5cqw] leading-tight font-bold whitespace-nowrap shadow-[0_0.1cqw_0.3cqw_rgb(0_0_0/0.5)]";
 
-/** The steps of a thing: a full light for each step that Seven has, an empty one for sale here, a lock for later ones. */
-function StepLights({ steps: { has, here, all }, small }: { steps: Steps; small: boolean }) {
+/**
+ * The steps of a thing: a full light for each step that Seven has, an empty one for sale here, a lock for later ones. The last
+ * step of a special weapon is a star: it gives a new feature, not only more damage (the user, 2026-12-22). `feature`: true for
+ * such a thing.
+ */
+function StepLights({
+  steps: { has, here, all },
+  small,
+  feature,
+}: {
+  steps: Steps;
+  small: boolean;
+  feature: boolean;
+}) {
   return (
     <span aria-hidden="true" className="flex items-center justify-center gap-[0.35cqw]">
       {Array.from({ length: all }, (_, index) => index + 1).map((step) =>
-        step > Math.max(here, has) ? (
+        feature && step === all ? (
+          <Star
+            key={step}
+            className={cn(
+              "-my-[0.2cqw] fill-[#ffb01f]/25 stroke-[#b36a00] stroke-[2.5]",
+              small ? "size-[1.15cqw]" : "size-[1.35cqw]",
+              step <= has && "fill-[#ffb01f] drop-shadow-[0_0_0.3cqw_#ffb01f]",
+              step > Math.max(here, has) && "opacity-60",
+            )}
+          />
+        ) : step > Math.max(here, has) ? (
           <Lock
             key={step}
             className={cn("opacity-60", small ? "size-[0.8cqw]" : "size-[0.9cqw]")}
@@ -57,12 +80,6 @@ function StepLights({ steps: { has, here, all }, small }: { steps: Steps; small:
   );
 }
 
-/** The mark of news over the thing, as a sticker: red with sparkles for a new thing, gold with an arrow for a new step. */
-const NEWS_MARKS: Record<News, string> = {
-  new: "bg-[linear-gradient(180deg,#ff7a1a,#d0122a)] text-white",
-  step: "bg-[linear-gradient(180deg,#fff1a8,#ffc933)] text-[#2a1405]",
-};
-
 /**
  * Where the mark of news stands at the top of a thing. The label of a tray with two ways stands in the middle between them:
  * the mark of a way goes to its outer side.
@@ -75,32 +92,6 @@ const NEWS_SIDES: Record<NewsSide, string> = {
   left: "left-0 -translate-x-[20%]",
   right: "right-0 translate-x-[20%]",
 };
-
-/** The mark of news at the top of the thing. The ribbon "In use" is under the thing: the two do not touch. */
-function NewsMark({ news, side, small }: { news: News; side: NewsSide; small: boolean }) {
-  const texts = useTexts();
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        ACTION_FONT,
-        "pointer-events-none absolute -top-[0.7cqw] flex -rotate-[5deg] items-center gap-[0.2cqw] rounded-[0.4cqw] leading-tight whitespace-nowrap italic shadow-[0_0.15cqw_0.4cqw_rgb(0_0_0/0.6)]",
-        small ? "px-[0.45cqw] text-[0.85cqw]" : "px-[0.55cqw] py-[0.05cqw] text-[0.95cqw]",
-        NEWS_SIDES[side],
-        NEWS_MARKS[news],
-      )}
-    >
-      {news === "new" ? (
-        <Sparkles className={cn("shrink-0", small ? "size-[0.8cqw]" : "size-[0.9cqw]")} />
-      ) : (
-        <ArrowBigUp
-          className={cn("shrink-0 fill-current", small ? "size-[0.8cqw]" : "size-[0.9cqw]")}
-        />
-      )}
-      {texts.newsMarks[news]}
-    </span>
-  );
-}
 
 /**
  * One thing on the workbench: a round button over the thing in the picture (`render/workbench-view.ts`), and a tag of
@@ -115,7 +106,9 @@ export function BenchThing({
   label,
   look,
   steps = null,
+  feature = false,
   used = false,
+  finished = false,
   small = false,
   news = null,
   newsSide = "middle",
@@ -131,9 +124,13 @@ export function BenchThing({
   label: string;
   look: ThingLook;
   steps?: Steps | null;
+  /** The last step gives a feature: it shows as a star. */
+  feature?: boolean;
   /** Seven uses the thing now: the green ribbon "In use" stands over the tag. It is the one sign for it on the whole bench. */
   used?: boolean;
-  /** True where the things lie near to each other (`full`, `layered` and the gear): the tag is a little smaller. */
+  /** There is nothing more to buy: a check mark stands at the name, and the tag has no lights for the steps. */
+  finished?: boolean;
+  /** True where the things lie near to each other (the gear): the tag is a little smaller. */
   small?: boolean;
   /** Why the thing is news (`newsOf()`), or null. */
   news?: News | null;
@@ -184,7 +181,14 @@ export function BenchThing({
           size,
         )}
       />
-      {news !== null && <NewsMark news={news} side={newsSide} small={small} />}
+      {/* The ribbon "In use" is under the thing: the two do not touch. */}
+      {news !== null && (
+        <NewsSticker
+          news={news}
+          small={small}
+          className={cn("pointer-events-none absolute -top-[0.7cqw]", NEWS_SIDES[newsSide])}
+        />
+      )}
       <div
         className={cn(
           "pointer-events-none absolute top-full left-1/2 w-max -translate-x-1/2",
@@ -204,13 +208,16 @@ export function BenchThing({
           <span
             className={cn(
               ACTION_FONT,
-              "-skew-x-6 leading-none italic",
+              "flex -skew-x-6 items-center gap-[0.3cqw] leading-none italic",
               small ? "text-[1.1cqw]" : "text-[1.2cqw]",
             )}
           >
+            {finished && <Check className="size-[1.2cqw] shrink-0 stroke-[3.5] text-[#9fe07a]" />}
             {name}
           </span>
-          {steps !== null && <StepLights steps={steps} small={small} />}
+          {steps !== null && !finished && (
+            <StepLights steps={steps} small={small} feature={feature} />
+          )}
           {children}
         </div>
         {used && (

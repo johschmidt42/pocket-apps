@@ -11,7 +11,7 @@ import { useTexts } from "./texts.ts";
 
 /**
  * The place of the name of each zone: over its mat (`matsOf()`), at the left. Where the tags of the row before hang over the
- * top edge of a mat, the name stands upright at its left edge.
+ * top edge of a mat, the name stands upright at its left edge. On a page of a large workshop, the tab is the name.
  */
 const PLACES: Record<ZoneLayout, Partial<Record<BenchZone, string>>> = {
   shop: {
@@ -20,18 +20,11 @@ const PLACES: Record<ZoneLayout, Partial<Record<BenchZone, string>>> = {
     special: "top-[20.6%] left-[52.5%]",
     talisman: "top-[51.4%] left-[52.5%]",
   },
-  full: {
-    weapon: "top-[20.6%] left-[2%]",
-    basics: "top-[51.4%] left-[2%]",
-    special: "top-[20.6%] left-[55.6%]",
-    talisman: "top-[51.4%] left-[55.6%]",
-  },
-  layered: {
-    weapon: "top-[20.5%] left-[2%]",
-    basics: "top-[61.6%] left-[37%]",
-    special: "top-[20.5%] left-[55.6%]",
-    talisman: "top-[64.5%] left-[53.8%] rotate-180 [writing-mode:vertical-rl]",
-  },
+  spitter: {},
+  basics: {},
+  specials: {},
+  talismans: {},
+  colors: {},
   gear: {
     weapon: "top-[28.8%] left-[1.6%]",
     special: "top-[19.7%] left-[42%]",
@@ -49,15 +42,17 @@ export function BenchZones({
 }) {
   const texts = useTexts();
   const zones = new Set(placed(items, layout).map(({ item }) => zoneOf(item)));
-  return BENCH_ZONES.filter((zone) => zones.has(zone)).map((zone) => (
-    <h3
-      key={zone}
-      className={cn(
-        "absolute rounded-[0.3cqw] bg-[#e8d6ad] px-[0.8cqw] py-[0.15cqw] text-[1.05cqw] font-bold tracking-[0.18em] text-[#3a2410] uppercase shadow-[0_0.15cqw_0.3cqw_rgb(0_0_0/0.5)]",
-        PLACES[layout][zone],
-      )}
-    >
-      {texts.benchZones[zone]}
-    </h3>
-  ));
+  return BENCH_ZONES.filter((zone) => zones.has(zone) && PLACES[layout][zone] !== undefined).map(
+    (zone) => (
+      <h3
+        key={zone}
+        className={cn(
+          "absolute rounded-[0.3cqw] bg-[#e8d6ad] px-[0.8cqw] py-[0.15cqw] text-[1.05cqw] font-bold tracking-[0.18em] text-[#3a2410] uppercase shadow-[0_0.15cqw_0.3cqw_rgb(0_0_0/0.5)]",
+          PLACES[layout][zone],
+        )}
+      >
+        {texts.benchZones[zone]}
+      </h3>
+    ),
+  );
 }

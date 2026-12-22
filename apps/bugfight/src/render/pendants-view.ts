@@ -164,12 +164,16 @@ export function createPendantsView(): PendantsView {
     return { pendant, object: group, thread, charm, material, ...STILL };
   };
 
-  const clearAll = () => {
-    for (const { object: group, material } of hanging) {
+  /** Shows these pendants. The ones that hang already swing on. */
+  const show = (worn: readonly Pendant[]) => {
+    for (const { pendant, object: group, material } of hanging) {
+      if (worn.includes(pendant)) continue;
       object.remove(group);
       material.dispose();
     }
-    hanging = [];
+    hanging = worn.map(
+      (pendant) => hanging.find((each) => each.pendant === pendant) ?? hang(pendant),
+    );
   };
 
   /** Moves a pendulum on: a spring pulls it to `goal`, and its thread to the length `long`. */
@@ -195,8 +199,7 @@ export function createPendantsView(): PendantsView {
     update({ talismans, belly, side, forward, visible, worked }, seconds) {
       const worn = talismans.filter(isPendant);
       if (worn.join() !== hanging.map(({ pendant }) => pendant).join()) {
-        clearAll();
-        hanging = worn.map(hang);
+        show(worn);
       }
       object.visible = visible && belly !== null;
       if (belly === null) {
@@ -217,7 +220,8 @@ export function createPendantsView(): PendantsView {
       const places = PLACES[Math.min(hanging.length, PLACES.length - 1)] ?? [];
       hanging.forEach((each, index) => {
         const { angle, length } = places[index % places.length] ?? { angle: 0, length: 0 };
-        if (worked.includes(each.pendant)) {
+        // A talisman can work many times in a second (the rubber ring): the pendant ends its hop before the next one.
+        if (worked.includes(each.pendant) && each.worked >= HOP.seconds) {
           each.worked = 0;
           each.speed += index % 2 === 0 ? SWING.kick : -SWING.kick;
           each.stretchSpeed += BOUNCE.kick;
@@ -277,7 +281,7 @@ export function createPendantsView(): PendantsView {
       for (const each of hanging) Object.assign(each, STILL);
     },
     dispose() {
-      clearAll();
+      show([]);
       for (const texture of textures.values()) texture.dispose();
       threadTexture.dispose();
       threadMaterial.dispose();

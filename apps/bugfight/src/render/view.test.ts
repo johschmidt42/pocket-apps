@@ -833,6 +833,7 @@ describe("the picture of the game", () => {
       look: "new",
       cap: false,
       talismans: [],
+      weapon: { barrel: "single", top: "none", level: 1 },
     };
     view.update(state, { ...moment, workbench });
     expect(shop.visible).toBe(false);

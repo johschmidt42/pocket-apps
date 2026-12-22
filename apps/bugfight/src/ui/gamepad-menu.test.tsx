@@ -77,6 +77,11 @@ function Menu({ onClick, main = true }: { onClick: (name: string) => void; main?
         </button>
       ))}
       <button type="button">Hidden</button>
+      <div data-no-pad="">
+        <button type="button" data-left={300} data-top={0}>
+          Corner
+        </button>
+      </div>
     </div>
   );
 }
@@ -116,7 +121,7 @@ it("gives the focus to the main button first, then moves it in the direction of 
   });
   fake.release("right");
   await frames();
-  // There is nothing more to the right: the focus stays.
+  // The button in the corner is not for the gamepad: the focus stays.
   fake.press("right");
   await frames();
   expect(screen.getByRole("button", { name: "Right" })).toHaveFocus();
@@ -125,6 +130,15 @@ it("gives the focus to the main button first, then moves it in the direction of 
   fake.stick(-1, 0);
   await waitFor(() => {
     expect(screen.getByRole("button", { name: "Middle" })).toHaveFocus();
+  });
+});
+
+it("presses the main button with A, not a button in the corner that the mouse clicked before", async () => {
+  const { clicks } = setup();
+  screen.getByRole("button", { name: "Corner" }).focus();
+  fake.press("a");
+  await waitFor(() => {
+    expect(clicks).toEqual(["Middle"]);
   });
 });
 
@@ -299,13 +313,16 @@ function TabsMenu() {
     <div ref={field}>
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList data-left={0} data-top={0}>
-          {["one", "two", "three"].map((name) => (
-            <TabsTrigger key={name} value={name}>
+          {["one", "two", "three"].map((name, index) => (
+            <TabsTrigger key={name} value={name} data-left={index * 100} data-top={0}>
               {name}
             </TabsTrigger>
           ))}
         </TabsList>
       </Tabs>
+      <button type="button" data-left={200} data-top={100}>
+        Thing
+      </button>
     </div>
   );
 }
@@ -331,4 +348,27 @@ it("opens the next tab with RB and the tab before with LB, and goes round", asyn
     selected("three");
   });
   expect(screen.getByRole("tab", { name: "three" })).toHaveFocus();
+});
+
+it("goes up from a thing to the open tab, not to the tab over the thing, and from there to the sides", async () => {
+  render(<TabsMenu />);
+  // The thing lies under the third tab, and the first one is open.
+  screen.getByRole("button", { name: "Thing" }).focus();
+  fake.press("up");
+  await waitFor(() => {
+    expect(screen.getByRole("tab", { name: "one", selected: true })).toHaveFocus();
+  });
+  fake.release("up");
+  await frames();
+  fake.press("right");
+  await waitFor(() => {
+    expect(screen.getByRole("tab", { name: "two", selected: true })).toHaveFocus();
+  });
+  fake.release("right");
+  await frames();
+  fake.press("down");
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Thing" })).toHaveFocus();
+  });
+  expect(screen.getByRole("tab", { name: "two", selected: true })).toBeVisible();
 });

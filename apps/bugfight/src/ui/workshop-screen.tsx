@@ -15,7 +15,14 @@ import {
   type Sold,
   type WorkbenchItem,
 } from "../content/workshop.ts";
-import { placed, shopLayoutOf, zoneOf } from "../render/bench-places.ts";
+import {
+  pageOf,
+  placed,
+  SHOP_PAGES,
+  shopLayoutOf,
+  zoneOf,
+  type ShopPage,
+} from "../render/bench-places.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { PaintPots } from "./paint-pots.tsx";
@@ -28,6 +35,7 @@ import { BasicsBoard } from "./basics-board.tsx";
 import { BenchBubble } from "./bench-bubble.tsx";
 import { BenchDrawings } from "./bench-drawings.tsx";
 import { BenchHead } from "./bench-head.tsx";
+import { BenchPages, type PageSigns } from "./bench-pages.tsx";
 import { BenchThing, type NewsSide, type ThingLook } from "./bench-thing.tsx";
 import { BenchZones } from "./bench-zones.tsx";
 import { DoneMark } from "./done-mark.tsx";
@@ -138,7 +146,10 @@ export function WorkshopScreen({
   before,
   highest,
   progress,
+  page,
+  gamepad,
   sevenColor,
+  onPage,
   onBuy,
   onWear,
   onPaint,
@@ -155,7 +166,13 @@ export function WorkshopScreen({
   /** The highest fire power of this chapter: the board of the basics shows it. */
   highest: number;
   progress: CampaignProgress;
+  /** The open page of a large workshop. */
+  page: ShopPage;
+  /** True while the player uses a gamepad: the tabs show LB and RB. */
+  gamepad: boolean;
   sevenColor: SevenColor;
+  /** Opens another page. */
+  onPage: (page: ShopPage) => void;
   /** Seven buys this thing. */
   onBuy: (item: WorkbenchItem) => void;
   /** Seven uses a thing that he owns. */
@@ -181,12 +198,24 @@ export function WorkshopScreen({
   const offers = offersIn(shop, progress);
   const items = offers.map(({ item }) => item);
   const paint = priceFor(progress, PAINT_PRICE);
-  const layout = shopLayoutOf(items);
+  const layout = shopLayoutOf(items, page);
   const news = new Map(
     offers.map((offer) => [
       offer.item,
       bought.has(offer.item) ? null : newsOf(offer, before, progress),
     ]),
+  );
+  /** What each tab says about its page. */
+  const signs = new Map<ShopPage, PageSigns>(
+    SHOP_PAGES.flatMap((one): [ShopPage, PageSigns][] => {
+      // The colors are no news, and no upgrade that the player could miss.
+      if (one === "colors") return [[one, { affordable: 0, news: null }]];
+      const own = offers.filter(({ item }) => pageOf(item) === one);
+      if (own.length === 0) return [];
+      const marks = own.map(({ item }) => news.get(item));
+      const mark = marks.includes("new") ? "new" : marks.includes("step") ? "step" : null;
+      return [[one, { affordable: own.filter(canBuy).length, news: mark }]];
+    }),
   );
   const places = new Map(placed(items, layout).map(({ item, place }) => [item, place]));
 
@@ -214,6 +243,11 @@ export function WorkshopScreen({
     if (values === null || steps === null) return null;
     return isOneOf(FORK_WAYS, item) || steps.has > 0 ? { values, steps } : null;
   };
+  /** The name on the tag. In a large workshop, the tray names the part: a short name is enough for a way. */
+  const tagNameOf = (item: WorkbenchItem): string =>
+    layout !== "shop" && isOneOf(FORK_WAYS, item)
+      ? texts.wayShortNames[item]
+      : texts.itemNames[item];
   const labelOf = (offer: Offer): string => {
     const { item, steps, state } = offer;
     const mark = news.get(item) ?? null;
@@ -270,30 +304,24 @@ export function WorkshopScreen({
     return offers.length === 1 ? texts.workshopSpotHint : texts.workshopHint;
   };
   const words = shop.fork === undefined ? texts.workshopGreetings[greeting] : texts.forkChosen;
-  const pointed = offers.find(({ item }) => item === shown);
-  return (
-    <section className="absolute inset-0">
-      {/* The map does not open a visited workshop again: the player knows it before he goes on. */}
-      <BenchHead title={texts.workshopTitle} hint={hint()} line={texts.workshopOnce}>
-        <JarPicture
-          share={Math.min(progress.pollen / dearest, 1)}
-          label={texts.pollenOwned(progress.pollen)}
-          className="h-[4.6cqw]"
-        />
-        <p
-          aria-hidden="true"
-          className={cn(
-            ACTION_FONT,
-            "-skew-x-6 text-[3.2cqw] leading-none text-[#ffd83a] italic [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]",
-          )}
-        >
-          {progress.pollen}
-        </p>
-      </BenchHead>
-      {shop.drawings === true && <BenchDrawings />}
+  // A thing on a closed page is not under the pointer any more: its button left without an event.
+  const pointed = offers.find(({ item }) => item === shown && places.has(item));
+  const pots = (
+    <PaintPots
+      large={layout !== "shop"}
+      color={sevenColor}
+      pollen={progress.pollen}
+      price={paint}
+      onPaint={onPaint}
+      onPoint={setShownColor}
+    />
+  );
+  const bench = (
+    <>
+      {layout === "colors" && pots}
       <BenchZones items={items} layout={layout} />
       <WayTrays items={items} layout={layout} progress={progress} />
-      {items.some((item) => zoneOf(item) === "basics") && (
+      {[...places.keys()].some((item) => zoneOf(item) === "basics") && (
         <BasicsBoard
           progress={progress}
           most={highest}
@@ -301,36 +329,24 @@ export function WorkshopScreen({
           next={pointed?.state.kind === "price" ? pointed.item : null}
         />
       )}
-      {shownColor === null ? (
-        <BenchBubble
-          name={pointed === undefined ? null : texts.itemNames[pointed.item]}
-          text={pointed === undefined ? words : textOf(pointed)}
-          change={pointed === undefined ? null : changeOf(pointed)}
-          ladder={pointed === undefined ? null : ladderOf(pointed)}
-        />
-      ) : (
-        <BenchBubble name={texts.sevenColorNames[shownColor]} text={texts.paintText(paint)} />
-      )}
       <ul>
         {offers.map((offer) => {
           const { item, state } = offer;
           const place = places.get(item);
           if (place === undefined) return null;
           const mark = news.get(item) ?? null;
+          // A finished thing on a page needs only its name and a check mark.
+          const finished = layout !== "shop" && state.kind === "all" && !idle(offer);
           return (
             <BenchThing
               key={item}
               place={place}
-              // From the third fork on, the ways lie nearer to each other: they have short names, as in the gear.
-              name={
-                layout !== "shop" && isOneOf(FORK_WAYS, item)
-                  ? texts.wayShortNames[item]
-                  : texts.itemNames[item]
-              }
+              name={tagNameOf(item)}
               label={labelOf(offer)}
               look={lookOf(offer, used(offer))}
-              small={layout !== "shop"}
+              finished={finished}
               steps={offer.steps}
+              feature={isOneOf(SPECIAL_WEAPONS, item)}
               used={used(offer) || (state.kind === "owned" && state.worn)}
               news={mark}
               newsSide={newsSideOf(item)}
@@ -359,7 +375,7 @@ export function WorkshopScreen({
                 onHover(on ? item : null);
               }}
             >
-              {isOneOf(FORK_WAYS, item) || isOneOf(SPECIAL_WEAPONS, item) ? (
+              {finished ? null : isOneOf(FORK_WAYS, item) || isOneOf(SPECIAL_WEAPONS, item) ? (
                 <LadderLine offer={offer} idle={idle(offer)} />
               ) : (
                 <StateLine offer={offer} />
@@ -369,6 +385,53 @@ export function WorkshopScreen({
         })}
       </ul>
       <WayCoins items={items} layout={layout} progress={progress} onWear={onWear} />
+    </>
+  );
+  return (
+    <section className="absolute inset-0">
+      {/* The map does not open a visited workshop again: the player knows it before he goes on. */}
+      <BenchHead title={texts.workshopTitle} hint={hint()} line={texts.workshopOnce}>
+        <JarPicture
+          share={Math.min(progress.pollen / dearest, 1)}
+          label={texts.pollenOwned(progress.pollen)}
+          className="h-[4.6cqw]"
+        />
+        <p
+          aria-hidden="true"
+          className={cn(
+            ACTION_FONT,
+            "-skew-x-6 text-[3.2cqw] leading-none text-[#ffd83a] italic [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]",
+          )}
+        >
+          {progress.pollen}
+        </p>
+      </BenchHead>
+      {shop.drawings === true && <BenchDrawings />}
+      {shownColor === null ? (
+        <BenchBubble
+          name={pointed === undefined ? null : texts.itemNames[pointed.item]}
+          text={pointed === undefined ? words : textOf(pointed)}
+          change={pointed === undefined ? null : changeOf(pointed)}
+          ladder={pointed === undefined ? null : ladderOf(pointed)}
+        />
+      ) : (
+        <BenchBubble name={texts.sevenColorNames[shownColor]} text={texts.paintText(paint)} />
+      )}
+      {layout === "shop" ? (
+        bench
+      ) : (
+        <BenchPages
+          page={page}
+          signs={signs}
+          gamepad={gamepad}
+          onPage={(next) => {
+            setShownColor(null);
+            onPage(next);
+          }}
+        >
+          {bench}
+        </BenchPages>
+      )}
       {progress.specials.owned.length > 0 && (
         <div
           className={cn(
@@ -379,19 +442,8 @@ export function WorkshopScreen({
           <SevenGear progress={progress} named={false} onGear={onGear} />
         </div>
       )}
-      <PaintPots
-        color={sevenColor}
-        pollen={progress.pollen}
-        price={paint}
-        onPaint={onPaint}
-        onPoint={setShownColor}
-      />
-      <div
-        className={cn(
-          "absolute left-[38%] -translate-x-1/2",
-          layout === "layered" ? "bottom-[0.8cqw]" : "bottom-[2cqw]",
-        )}
-      >
+      {layout === "shop" && pots}
+      <div className="absolute bottom-[2cqw] left-[38%] -translate-x-1/2">
         <ActionButton
           main
           onClick={() => {
