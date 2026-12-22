@@ -1501,3 +1501,13 @@ now. After a wave, the user wants only a very short cheer of Seven, without musi
 | `sevenCheerYes-*`        | 1.4      | P     | 1 (at random)    | A small brave cartoon ladybug hero cheers "woohoo, yeah!", proud and quick, a single cute high-pitched cartoon voice, cheeky and excited, voice only, no music                                                                                                                                                                                                                                                                                             |
 | `sevenCheerYodel-*`      | 1.4      | P     | (library only)   | A small brave cartoon ladybug hero cheers with a tiny funny yodel "yoo-hoo-hooo!", a single cute high-pitched cartoon voice, cheeky and excited, voice only, no music                                                                                                                                                                                                                                                                                      |
 | `sevenCheerWings-*`      | 1.4      | P     | 1 (at random)    | A small brave cartoon ladybug hero shouts a happy "woo-hoo!" and buzzes his little wings with joy for a moment, a single cute high-pitched cartoon voice, cheeky and excited, voice only, no music                                                                                                                                                                                                                                                         |
+
+## Prompt of the full drum (2026-12-22)
+
+The drum loads silently after a pause in the fire. The idea: one quiet click when it is full again, if at least a third of the
+stones was gone. It was built with four clicks at random (these two, `weaponSwitch-1` and `reloadTick-1`), and the user took it out
+again the same day, for now.
+
+| Files        | Seconds | End | Take in the game | Prompt                                                                                                                                                    |
+| ------------ | ------- | --- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drumFull-*` | 0.5     | P   | (library only)   | A small wooden drum magazine clicks shut when it is full, one short soft woody clack with a tiny latch click, dry and quiet, no chime, no ring, no melody |
