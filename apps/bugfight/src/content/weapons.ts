@@ -259,8 +259,9 @@ export const SEED_SHOOTER = {
   /**
    * The sight ("Visier", the user, 2026-12-21: it takes the place of the crank, and the fire rate comes only from the rush of
    * sugar). Each stone that hits the same enemy makes the next stones stronger on it: `more` damage for each hit, up to
-   * `most` hits (20, 30 or 40 %). After `seconds` with no hit on it, the marks are gone. Not on a boss. Some kinds slip out
-   * of the sight (`UNSIGHTED` in `sim/sight.ts`).
+   * `most` hits (20, 30 or 40 %). After `seconds` with no hit on it, the marks are gone. It works on bosses
+   * too (the user, 2026-12-22): they fall in 93, 91 and 89 % of the time (the bot, 10 bosses). Some kinds slip out of the
+   * sight (`UNSIGHTED` in `sim/sight.ts`).
    */
   sight: { more: [0.02, 0.03, 0.04], most: 10, seconds: 1 },
 };
@@ -300,7 +301,7 @@ export type SeedDrum = (typeof SEED_DRUMS)[number];
 
 /**
  * The attachment on the barrel (the fork of chapter 5): "none", "fan" (two small stones more to the sides: strong against
- * enemies that stand far apart) or "sight" (each hit on the same enemy makes the next ones stronger: strong against tough enemies).
+ * enemies that stand far apart) or "sight" (each hit on the same enemy makes the next ones stronger: strong against tough enemies and bosses).
  */
 export const SEED_TOPS = ["none", "fan", "sight"] as const;
 export type SeedTop = (typeof SEED_TOPS)[number];

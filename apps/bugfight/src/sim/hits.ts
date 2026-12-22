@@ -237,7 +237,8 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
           "stone",
           seed.damage * stickyFactor(state, enemy) * sightFactor(state, enemy),
         );
-        markSight(state, enemy, events);
+        // A stone that does no damage (on a shield, or on a boss that nothing hurts now) gives no mark.
+        if (damage > 0) markSight(state, enemy, events);
         return damage;
       },
       caught: (seed) =>

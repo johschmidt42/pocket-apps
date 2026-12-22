@@ -1,11 +1,10 @@
 import { ofStep, SEED_SHOOTER } from "../content/weapons.ts";
-import { isCoatProof } from "./boss.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import type { Enemy, GameState } from "./state.ts";
 
 // The sight ("Visier", an attachment, the other way of the fork of chapter 5) on the barrel of the "Kernspucker". Each
-// stone that hits the same enemy makes the next stones a little stronger on it. A boss and its parts get no marks.
+// stone that hits the same enemy makes the next stones a little stronger on it. It works on a boss too (the user, 2026-12-22).
 
 /**
  * The kinds that slip out of the sight: the silverfish (quick, with slippery scales), the meal moth (its dust of scales
@@ -26,7 +25,7 @@ export function sightFactor(state: GameState, enemy: Enemy): number {
 
 /** A stone hit an enemy: the sight puts one more mark on it, up to the most. */
 export function markSight(state: GameState, enemy: Enemy, events: SimEvent[]): void {
-  if (state.player.top !== "sight" || isCoatProof(enemy.kind)) return;
+  if (state.player.top !== "sight") return;
   const sighted = state.sighted.find((one) => one.id === enemy.id);
   if (UNSIGHTED.includes(enemy.kind)) {
     if (sighted !== undefined) return;

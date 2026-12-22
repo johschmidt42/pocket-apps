@@ -58,7 +58,7 @@ export const COATING_FORK = { id: "coating", part: "coat", ways: ["chili", "resi
 
 /**
  * The fork of the attachment, the fifth fork (chapter 5): it goes on top of the barrel. A fan (two small stones more to the
- * sides: enemies that stand far apart) or a sight (each hit on the same enemy makes the next ones stronger: tough enemies). Until 92.0, a crank was in its place.
+ * sides: enemies that stand far apart) or a sight (each hit on the same enemy makes the next ones stronger: tough enemies and bosses). Until 92.0, a crank was in its place.
  */
 export const TOP_FORK = { id: "top", part: "top", ways: ["fan", "sight"] } as const;
 

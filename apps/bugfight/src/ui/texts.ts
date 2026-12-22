@@ -3126,7 +3126,7 @@ const ENGLISH = {
       "Each stone splashes: the enemies near the hit stick, get slower, and take 30 % more damage. A boss does not stick. Strong against crowds and divers.",
     fan: "Each shot also throws two small stones to the sides, with 15 % of the damage each. They cost no rounds, and they are plain stones: they do not pierce, split or burn. Strong against wide waves and swarms.",
     sight:
-      "Stay on one enemy: each hit makes the next ones on it 2 % stronger, up to 20 %. After 1 second without a hit, it starts again. It does not work on a boss. Strong against tough enemies.",
+      "Stay on one enemy: each hit makes the next ones on it 2 % stronger, up to 20 %. After 1 second without a hit, it starts again. Strong against tough enemies and bosses.",
     rocket: "Flies straight up and bursts at the first enemy: much damage in a big circle.",
     silk: "Wraps all enemies in its net for 3 seconds. They do not move and do not attack. A boss tears the silk sooner.",
     berries:
@@ -6611,7 +6611,7 @@ const GERMAN: Texts = {
       "Jeder Kern spritzt: Die Gegner um den Treffer kleben, werden langsam und nehmen 30 % mehr Schaden. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
     fan: "Jeder Schuss wirft auch zwei kleine Kerne zur Seite, mit je 15 % des Schadens. Sie kosten keinen Schuss und sind einfache Kerne: Sie durchschlagen, splittern und brennen nicht. Stark gegen breite Wellen und Schwärme.",
     sight:
-      "Bleib auf einem Gegner: Jeder Treffer macht die nächsten auf ihn 2 % stärker, bis zu 20 %. Nach 1 Sekunde ohne Treffer beginnt es von vorn. Bei einem Boss wirkt es nicht. Stark gegen zähe Gegner.",
+      "Bleib auf einem Gegner: Jeder Treffer macht die nächsten auf ihn 2 % stärker, bis zu 20 %. Nach 1 Sekunde ohne Treffer beginnt es von vorn. Stark gegen zähe Gegner und Bosse.",
     rocket: "Fliegt geradeaus und platzt am ersten Gegner: viel Schaden in einem großen Kreis.",
     silk: "Wickelt alle Gegner in ihrem Netz 3 Sekunden lang ein. Sie bewegen sich nicht und greifen nicht an. Ein Boss zerreißt die Seide früher.",
     berries:
