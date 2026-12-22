@@ -65,6 +65,10 @@ packages/core/             Shared code:
   src/data-file/           Data folder and data file: pick, load, save, migrate, validate. README.md.
   src/ai/                  AI for all apps: useAi(), the settings dialog, the notices and the chat
                            about one thing (AiChatDialog). README.md.
+  src/euro/                formatEuro(), parseEuro(), centsToInput() for amounts in cents, and EuroInput.
+  src/receipt-file/        The photo or PDF file of a receipt (belege, einkaeufe): drop and paste
+                           (useFileDrop), the message to the AI, the file in the app folder
+                           (storeReceiptFile) and its view (ReceiptFileView).
   src/numbers.ts           parseNumber() for German number inputs ("1.234,5").
   src/fetch-json.ts        fetchJson() for apps with "network": true. It never throws.
   src/error-text.ts        errorText(error): the message of an error, as text.

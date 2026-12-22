@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { checkDraft, draftOfPurchase, emptyDraft } from "./draft.ts";
+import { draftFromAnswer, READ_INSTRUCTIONS, type AiAnswer } from "./purchase-ai.ts";
+import { CATEGORIES } from "./schema.ts";
+import { EDEKA } from "./test-data.ts";
+
+const ANSWER: AiAnswer = {
+  status: "receipt",
+  message: null,
+  store: " Edeka ",
+  branch: "Musterstr. 3, Würzburg",
+  date: "2022-10-21",
+  time: "18:09",
+  total: 2.37,
+  items: [
+    {
+      text: "G&G MOZZARELLA",
+      name: "Mozzarella",
+      quantity: 1,
+      unit: "piece",
+      amount: 0.89,
+      category: "dairy",
+    },
+    {
+      text: null,
+      name: "Rabatt auf Mozzarella",
+      quantity: 0,
+      unit: "piece",
+      amount: -0.1,
+      category: "dairy",
+    },
+  ],
+};
+
+describe("the answer of the AI", () => {
+  it("fills the form", () => {
+    const check = checkDraft(draftFromAnswer(emptyDraft("2026-12-22"), ANSWER));
+    expect(check).toMatchObject({
+      kind: "ok",
+      fields: {
+        store: "Edeka",
+        branch: "Musterstr. 3, Würzburg",
+        date: "2022-10-21",
+        time: "18:09",
+        totalCents: 237,
+        items: [
+          { text: "G&G MOZZARELLA", name: "Mozzarella", amountCents: 89, category: "dairy" },
+          { text: "", quantity: 1, amountCents: -10 },
+        ],
+      },
+    });
+  });
+
+  it("keeps the fields that the AI left empty or filled with a wrong day or time", () => {
+    const draft = draftOfPurchase(EDEKA);
+    const empty = { ...ANSWER, store: null, branch: " ", date: "gestern", time: null, total: null };
+    expect(draftFromAnswer(draft, empty)).toMatchObject({
+      store: "Edeka",
+      branch: EDEKA.branch,
+      date: "2022-12-09",
+      time: "19:26",
+      total: "5,67",
+    });
+  });
+
+  it("explains each category to the AI", () => {
+    for (const category of CATEGORIES) expect(READ_INSTRUCTIONS).toContain(`- ${category}: `);
+  });
+});
