@@ -387,7 +387,7 @@ it("shows the talismans of Seven and the button of his gear on each map after th
   expect(onGear).toHaveBeenCalledOnce();
 });
 
-it("shows the buttons of the gamepad at the arrows, at Back and at the gear", () => {
+it("shows the buttons of the gamepad at the arrows and at Back, but not at the gear", () => {
   render(
     <DeviceContext value="gamepad">
       <CampaignScreen
@@ -408,9 +408,9 @@ it("shows the buttons of the gamepad at the arrows, at Back and at the gear", ()
   for (const [name, key] of [
     [/Go to Chapter 3/, "lb"],
     [/Back/, "b"],
-    ["Gear", "view"],
   ] as const) {
     expect(screen.getByRole("button", { name })).toHaveAttribute("data-pad-key", key);
   }
   expect(screen.getByRole("button", { name: /Back/ })).not.toHaveTextContent("←");
+  expect(screen.getByRole("button", { name: "Gear" })).not.toHaveAttribute("data-pad-key");
 });

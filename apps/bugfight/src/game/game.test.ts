@@ -586,6 +586,13 @@ describe("the game", () => {
     expect(view.draw).toHaveBeenCalledTimes(6);
   });
 
+  it("draws the scene behind the map of a part that has no painted picture", () => {
+    const { game, view } = setup({}, progressBefore("jungle"));
+    game.openCampaign();
+    runFrames(6);
+    expect(view.draw).toHaveBeenCalledTimes(6);
+  });
+
   it("draws the scene behind the title with ?hide_ui=true: no screen covers it", () => {
     const { view } = setup({ hideUi: true });
     runFrames(6);

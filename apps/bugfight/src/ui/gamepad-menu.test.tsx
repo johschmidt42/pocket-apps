@@ -379,7 +379,7 @@ function KeyMenu({ onClick }: { onClick: (name: string) => void }) {
   useGamepadMenu(game, field);
   return (
     <div ref={field}>
-      {(["lb", "rb", "view"] as const).map((name, index) => (
+      {(["lb", "rb"] as const).map((name, index) => (
         <button
           key={name}
           type="button"
@@ -403,7 +403,7 @@ function KeyMenu({ onClick }: { onClick: (name: string) => void }) {
 it("presses the buttons with their own button on the gamepad, and gives them no focus", async () => {
   const clicks: string[] = [];
   render(<KeyMenu onClick={(name) => clicks.push(name)} />);
-  for (const name of ["lb", "rb", "view"] as const) {
+  for (const name of ["lb", "rb"] as const) {
     fake.press(name);
     await waitFor(() => {
       expect(clicks.at(-1)).toBe(name);
@@ -420,6 +420,36 @@ it("presses the buttons with their own button on the gamepad, and gives them no 
   fake.press("left");
   await frames();
   expect(screen.getByRole("button", { name: "Level" })).toHaveFocus();
+});
+
+/** A menu with the button of the gear. */
+function GearMenu({ onGear }: { onGear: () => void }) {
+  const field = useRef<HTMLDivElement>(null);
+  useGamepadMenu(game, field);
+  return (
+    <div ref={field}>
+      <div data-gear="">
+        <button type="button" data-left={0} data-top={0} onClick={onGear}>
+          Gear
+        </button>
+      </div>
+    </div>
+  );
+}
+
+it("presses the button of the gear with View, and the button is a choice as the others", async () => {
+  const onGear = vi.fn();
+  render(<GearMenu onGear={onGear} />);
+  fake.press("view");
+  await waitFor(() => {
+    expect(onGear).toHaveBeenCalledOnce();
+  });
+  fake.release("view");
+  await frames();
+  fake.press("down");
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Gear" })).toHaveFocus();
+  });
 });
 
 it("closes the gear with View, as with the Esc key", async () => {

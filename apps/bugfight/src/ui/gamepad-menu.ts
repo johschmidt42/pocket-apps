@@ -16,7 +16,7 @@ const CHOOSABLE =
 
 /**
  * What the focus of the gamepad does not reach: an area for the mouse and the keyboard only, and a button that has its own
- * button on the gamepad (`data-pad-key`: Back, the gear, the arrows of the map; the user, 2026-12-22).
+ * button on the gamepad (`data-pad-key`: Back, the arrows of the map; the user, 2026-12-22).
  */
 const NO_PAD = "[data-no-pad], [data-pad-key]";
 
@@ -81,7 +81,7 @@ export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLEleme
       if (pressed.has("rb") && !pressPadKey(root, "rb")) switchTab(root, 1);
       if (pressed.has("view")) {
         if (game.info().screen === "gear") sendKey("Escape");
-        else pressPadKey(root, "view");
+        else root.querySelector<HTMLElement>("[data-gear] button")?.click();
       }
       if (pressed.has("start")) sendKey("Enter");
       if (pressed.has("b")) {
@@ -123,7 +123,7 @@ function switchTab(root: HTMLElement, step: -1 | 1): void {
 }
 
 /** Presses the button of the screen that belongs to this button of the gamepad. False if the screen has none. */
-function pressPadKey(root: HTMLElement, key: "lb" | "rb" | "view"): boolean {
+function pressPadKey(root: HTMLElement, key: "lb" | "rb"): boolean {
   const button = root.querySelector<HTMLElement>(`[data-pad-key="${key}"]:not([disabled])`);
   button?.click();
   return button !== null;

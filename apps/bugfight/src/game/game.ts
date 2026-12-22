@@ -33,6 +33,7 @@ import {
   openLevels,
   type PartId,
   partOf,
+  PARTS_WITHOUT_PICTURE,
   pollenInGame,
   pouchPollen,
   progressAfterSkip,
@@ -1807,7 +1808,11 @@ export function createGame(
     // The workbench moves also while the game behind it stands still.
     update(seconds, events, gearLocked() ? Math.min(real, LONGEST_FRAME_SECONDS) : seconds);
     // Without the screens on top (`?hide_ui=true`), the scene shows on each screen.
-    if (options.hideUi === true || !COVERING_SCREENS.includes(screen)) view.draw();
+    // A part with no painted map shows the scene too: else the last picture of another screen stays behind its map.
+    const covered =
+      COVERING_SCREENS.includes(screen) &&
+      !(screen === "campaign" && PARTS_WITHOUT_PICTURE.includes(shownPart()));
+    if (options.hideUi === true || !covered) view.draw();
 
     statSeconds += real;
     statPictures += 1;

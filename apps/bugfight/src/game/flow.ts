@@ -42,7 +42,7 @@ export type Screen =
  * The screens that cover the whole field with a painted picture of their own: the title, the map and the settings. Behind them, the
  * game moves its 3D scene on, but it does not draw it: a picture that nobody sees cost about 345 draw calls per frame,
  * time of the graphics chip, and the battery of a tablet (measured 2026-12-18). A screen that shows the 3D scene through
- * a part of it must not be in this list.
+ * a part of it must not be in this list. The map covers the field only with a painted picture (`PARTS_WITHOUT_PICTURE`).
  */
 export const COVERING_SCREENS: readonly Screen[] = ["title", "campaign", "settings"];
 

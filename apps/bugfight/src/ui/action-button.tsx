@@ -32,7 +32,7 @@ export function ActionButton({
    * The button of the gamepad that does the same. The button shows it while the player uses a gamepad, and the focus of the
    * gamepad does not go there (`gamepad-menu.ts`).
    */
-  padKey?: "b" | "view";
+  padKey?: "b";
   onClick: () => void;
   children: ReactNode;
 }) {

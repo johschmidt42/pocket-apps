@@ -325,6 +325,12 @@ export const PART_IDS = [
 export type PartId = (typeof PART_IDS)[number];
 
 /**
+ * The parts whose map has no painted picture yet (`MAP_PICTURES`; a test checks that both agree). Their map shows the scene of the
+ * game behind a dark veil, thus the game draws it.
+ */
+export const PARTS_WITHOUT_PICTURE: readonly PartId[] = ["chapter6"];
+
+/**
  * One step of a lesson (`sim/lesson.ts`). It shows a hint and waits until Seven does what it asks:
  * - "fly": Seven flies to each of its flowers (places in the field).
  * - "shoot": its enemies come (for example aphids), and Seven shoots them all.
