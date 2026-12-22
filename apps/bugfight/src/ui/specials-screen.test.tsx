@@ -45,7 +45,7 @@ it("chooses one special weapon, and shows what it does", async () => {
   // Its step: the last one is the feature of the weapon.
   const steps = screen.getByRole("radiogroup", { name: "Step" });
   expect(within(steps).getByRole("radio", { name: "–" })).toBeChecked();
-  expect(screen.getByText(TEXTS.en.powerPlain)).toBeInTheDocument();
+  expect(screen.getByText(TEXTS.en.powerStarts.doll)).toBeInTheDocument();
   await user.click(within(steps).getByRole("radio", { name: "3" }));
   expect(screen.getByText(TEXTS.en.powerFeatures.doll)).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /Back/ }));

@@ -1395,7 +1395,7 @@ With the first values, both were equal in all. The fan is better against waves, 
 
 **The two new talismans:**
 
-- **The old key** (120 pollen). Everything in the workshops costs 10 % less while Seven wears it: the steps, the second ways, the special weapons, the talismans, the spots and the paint (`priceFor()` in `src/content/workshop.ts`). The tags show the new price. Seven puts on a new talisman at once: thus the key first, then the rest. With all places full, the key takes the place of the oldest talisman, and the next talisman that he buys can push the key out. The key itself costs its full price. It pays back after 1200 pollen: a player who finds it early gets a small gain.
+- (The old key made everything in the workshops 10 % cheaper. It is gone since 98.0: Seven wore it in each workshop and never else.)
 - **The rubber ring** (160 pollen). A stone that hit nothing and leaves the field at the top or at the sides bounces back once, with half of its damage (`src/sim/rubber.ts`). It turns a little to the nearest enemy. A stone that hit an enemy does not bounce. Splinters do not bounce. A stone that comes back can refill the drum as each other stone. It is smaller, with a light blue glow and no flame: a red stone that comes down looks as a danger.
 - No new talisman protects Seven: the lotus leaf of chapter 4 was too strong.
 

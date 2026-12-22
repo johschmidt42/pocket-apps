@@ -8,8 +8,8 @@ import {
   toggleFreeTalisman,
 } from "./talismans.ts";
 
-it("offers all talismans in the free play but the pollen pouch and the old key", () => {
-  expect(FREE_TALISMANS).toEqual(TALISMANS.filter((one) => one !== "pouch" && one !== "key"));
+it("offers all talismans in the free play but the pollen pouch", () => {
+  expect(FREE_TALISMANS).toEqual(TALISMANS.filter((one) => one !== "pouch"));
   expect(FREE_TALISMANS).toContain("cherries");
 });
 
@@ -23,7 +23,7 @@ it("puts a talisman on or takes it off, and a fourth one takes the place of the 
 
 it("puts no talisman of the campaign only on, and takes one away that came in", () => {
   expect(toggleFreeTalisman(["maple"], "pouch")).toEqual(["maple"]);
-  expect(toggleFreeTalisman(["key", "maple"], "rubber")).toEqual(["maple", "rubber"]);
+  expect(toggleFreeTalisman(["pouch", "maple"], "rubber")).toEqual(["maple", "rubber"]);
 });
 
 it("makes the enemies tougher with the thistle head on, and only then", () => {

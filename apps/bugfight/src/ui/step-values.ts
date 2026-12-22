@@ -2,13 +2,16 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import { FORK_WAYS } from "../content/forks.ts";
 import { POWER_PRICES, UPGRADE_NAMES, type Upgrades } from "../content/upgrades.ts";
 import { seedsOf, SILK_BOMB, SPECIAL, SPECIAL_WEAPONS } from "../content/weapons.ts";
-import type { WorkbenchItem } from "../content/workshop.ts";
+import type { OfferState, WorkbenchItem } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { blastOf, fullCharges, magazineOfPlayer } from "../sim/upgrades.ts";
 import type { useTexts } from "./texts.ts";
 
-/** What Seven has now, and what the next step of a thing gives him. */
-export type StepChange = { now: string; next: string };
+/**
+ * What Seven has now, and what the next step of a thing gives him. `next` is null if this workshop sells no next step: then
+ * `later` tells if a later chapter sells one.
+ */
+export type StepChange = { now: string } & ({ next: string } | { next: null; later: boolean });
 
 type Texts = ReturnType<typeof useTexts>;
 
@@ -38,21 +41,23 @@ export function upgradeValue(
 
 /**
  * What the next step of a thing on the workbench changes, or null: the thing has no steps, or it is a way of a fork or a special
- * weapon that Seven does not own yet.
+ * weapon that Seven does not own yet or that has no next step here (the bubble shows its ladder). An upgrade without a next
+ * step here says only what Seven has: "15 % more shots" is wrong when he cannot buy it (the user, 2026-12-22).
  */
 export function stepChange(
   texts: Texts,
   progress: CampaignProgress,
   item: WorkbenchItem,
+  state: OfferState,
 ): StepChange | null {
   if (isOneOf(UPGRADE_NAMES, item)) {
     const { upgrades } = progress;
+    const now = upgradeValue(texts, progress, item, upgrades);
+    if (state.kind !== "price") return { now, next: null, later: state.kind === "most" };
     const more = { ...upgrades, [item]: upgrades[item] + 1 };
-    return {
-      now: upgradeValue(texts, progress, item, upgrades),
-      next: upgradeValue(texts, progress, item, more),
-    };
+    return { now, next: upgradeValue(texts, progress, item, more) };
   }
+  if (state.kind !== "price") return null;
   const values = stepValues(texts, item) ?? [];
   const has = stepsHad(progress, item);
   const now = values[has - 1];
@@ -65,6 +70,13 @@ export function stepsHad(progress: CampaignProgress, item: WorkbenchItem): numbe
   if (isOneOf(FORK_WAYS, item)) return progress.ways[item] ?? 0;
   if (!isOneOf(SPECIAL_WEAPONS, item) || !progress.specials.owned.includes(item)) return 0;
   return 1 + (progress.powers[item] ?? 0);
+}
+
+/** What a thing with steps does, in one short line, or null for each other thing. */
+export function briefOf(texts: Texts, item: WorkbenchItem): string | null {
+  return isOneOf(UPGRADE_NAMES, item) || isOneOf(FORK_WAYS, item) || isOneOf(SPECIAL_WEAPONS, item)
+    ? texts.itemBriefs[item]
+    : null;
 }
 
 /**
@@ -81,5 +93,5 @@ export function stepValues(texts: Texts, item: WorkbenchItem): readonly string[]
     const value = texts.powerValues[item];
     return value(moreThanPlain(power), moreThanPlain(size), SILK_BOMB.wrapSeconds * power);
   });
-  return [texts.powerPlain, ...powers];
+  return [texts.powerStarts[item], ...powers];
 }

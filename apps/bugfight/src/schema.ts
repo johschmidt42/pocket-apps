@@ -40,6 +40,7 @@ import { toV18 } from "./migrations/to-v18.ts";
 import { toV19 } from "./migrations/to-v19.ts";
 import { toV20 } from "./migrations/to-v20.ts";
 import { toV21 } from "./migrations/to-v21.ts";
+import { toV22 } from "./migrations/to-v22.ts";
 import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, graphicsSchema } from "./content/graphics.ts";
@@ -182,6 +183,7 @@ export const schema = defineDataSchema<BugfightData>({
     toV19,
     toV20,
     toV21,
+    toV22,
   ],
 });
 

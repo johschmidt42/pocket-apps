@@ -17,7 +17,6 @@ import {
 import { gain, withPlace } from "./slots.ts";
 import {
   NO_TALISMANS,
-  TALISMAN,
   TALISMAN_CHAPTERS,
   TALISMAN_PRICES,
   TALISMANS,
@@ -126,18 +125,6 @@ export const SPECIAL_PLACE_PRICE = 250;
 /** The price of the third place for a talisman, from chapter 3 on (the user's wish of 2026-12-13). */
 export const TALISMAN_PLACE_PRICE = 250;
 
-/**
- * The price of a thing for Seven. With the old key (a talisman that he wears), all things in the workshops cost 10 % less: the
- * steps, the second ways, the talismans, the spots and the paint. The key itself costs its full price: he wears it only after
- * he bought it.
- */
-export function priceFor(
-  { talismans }: Pick<CampaignProgress, "talismans">,
-  price: number,
-): number {
-  return talismans.worn.includes("key") ? Math.round(price * TALISMAN.key.part) : price;
-}
-
 /** The things on the workbench: each thing that a workshop sells, and each thing that Seven can wear. */
 export const WORKBENCH_ITEMS = [
   ...UPGRADE_NAMES,
@@ -201,10 +188,11 @@ export function openChoiceIn(
 /** All offers of a workshop, in the order of the workbench: also the things that Seven cannot buy now. */
 export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
   const { pollen, upgrades, powers, ways, specials, talismans, spots } = progress;
-  const priced = (full: number): OfferState => {
-    const price = priceFor(progress, full);
-    return { kind: "price", price, missing: Math.max(price - pollen, 0) };
-  };
+  const priced = (price: number): OfferState => ({
+    kind: "price",
+    price,
+    missing: Math.max(price - pollen, 0),
+  });
   /** A thing with steps: the price of the next one, or the mark that there is none here. */
   const stepped = (item: WorkbenchItem, steps: Steps, price: number | undefined): Offer => ({
     item,

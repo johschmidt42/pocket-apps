@@ -1,6 +1,6 @@
 import { withLamps } from "../content/lamps.ts";
 import { withFlytraps } from "../content/flytraps.ts";
-import { SHOP_PAGES, shopLayoutOf, type ShopPage } from "../render/bench-places.ts";
+import { firstPageOf, SHOP_PAGES, shopLayoutOf, type ShopPage } from "../render/bench-places.ts";
 import { createFramePacer, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, pixelsOf, type GraphicsSettings } from "../content/graphics.ts";
 import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
@@ -40,6 +40,7 @@ import {
   progressAfterWin,
   progressBefore,
   progressOfAll,
+  withAllOwned,
   shownLevel,
   stayingIn,
   thistlePollen,
@@ -170,7 +171,6 @@ import {
   shopOf,
   progressAfterBuy,
   progressAfterWorkshop,
-  priceFor,
   withFreeWay,
   type Shop,
   type WorkbenchItem,
@@ -632,6 +632,8 @@ export type GameOptions = {
   top?: SeedTop;
   /** The step of all these ways, from 1 to `WAY_STEPS`. */
   steps?: number;
+  /** Seven owns all that the workshops sell, on its last step (`withAllOwned()`). Only with `campaign`. */
+  allOwned?: boolean;
   /** The talismans that Seven owns and wears in the campaign, in this order. */
   talismans?: Talisman[];
   /** The pattern of the block in each game, in place of the pattern of the order (`BLOCK_PATTERNS`). */
@@ -751,6 +753,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  *   coating on top of the stones; the old `?core=chili` gives plain stones with it), `?barrel=double` (or `long`),
  *   `?drum=big` (or `fast`, `refill`, `finale`), `?top=fan` (or `sight`: the attachment), `?steps=2` (the step of the
  *   ways and of the special weapon).
+ * - `?owned=all`: with `?campaign=`, Seven owns all that the workshops sell, on its last step.
  * - `?talisman=amber` (or another name in `TALISMANS`), or a list: `?talisman=pouch,clover,jelly`. Seven wears them in the
  *   campaign.
  */
@@ -822,6 +825,7 @@ export function readOptions(search: string): GameOptions {
   if (top !== null && isOneOf(SEED_TOPS, top)) options.top = top;
   const steps = numberOf(query, "steps");
   if (steps !== undefined) options.steps = Math.min(Math.max(Math.round(steps), 1), WAY_STEPS);
+  if (query.get("owned") === "all") options.allOwned = true;
   const talismans = [
     ...new Set((query.get("talisman") ?? "").split(",").filter((name) => isOneOf(TALISMANS, name))),
   ];
@@ -923,6 +927,8 @@ export function createGame(
   let progress = savedProgress;
   if (options.campaign === "all") progress = progressOfAll();
   else if (options.campaign !== undefined) progress = progressBefore(options.campaign);
+  if (options.campaign !== undefined && options.allOwned === true)
+    progress = withAllOwned(progress);
   // A test start of a level of the campaign with "?core=", "?coat=", "?barrel=", "?drum=" or "?top=": the player took this way
   // at its fork.
   for (const way of [options.core, options.coat, options.barrel, options.drum, options.top]) {
@@ -1771,7 +1777,8 @@ export function createGame(
                 );
                 progress = { ...progress, shelf };
               }
-              benchPage = SHOP_PAGES[0];
+              if (level?.kind === "workshop")
+                benchPage = firstPageOf(offersIn(shopOf(level, progress), progress));
               change("shop");
               controls.release();
             } else if (departed(state)) continueJourney();
@@ -1921,9 +1928,8 @@ export function createGame(
     paint(color) {
       if (screen !== "workshop" || level?.kind !== "workshop") return;
       if (openChoiceIn(level, progress) !== null) return;
-      const price = priceFor(progress, PAINT_PRICE);
-      if (color === sevenColor || progress.pollen < price) return;
-      const next = { ...progress, pollen: progress.pollen - price };
+      if (color === sevenColor || progress.pollen < PAINT_PRICE) return;
+      const next = { ...progress, pollen: progress.pollen - PAINT_PRICE };
       log?.bought(`paint ${color}`, progress, next);
       progress = next;
       sevenColor = color;

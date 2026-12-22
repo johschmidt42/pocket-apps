@@ -4,7 +4,8 @@ import type { SevenLook } from "../content/seven-looks.ts";
 import type { BarrelAim } from "../content/barrel-aims.ts";
 import type { Language } from "@pocket-apps/core/language";
 import type { ForkId, ForkOnTop, ForkWay, SeedPart } from "../content/forks.ts";
-import { BARK_DOLL, type SpecialWeapon } from "../content/weapons.ts";
+import type { UpgradeName } from "../content/upgrades.ts";
+import { BARK_DOLL, SILK_BOMB, type SpecialWeapon } from "../content/weapons.ts";
 import type { News, WorkbenchItem } from "../content/workshop.ts";
 import type { BenchZone, ShopPage } from "../render/bench-places.ts";
 import { createContext, useContext } from "react";
@@ -476,7 +477,6 @@ const ENGLISH = {
     beamLoop: "Burning beam",
     silkWrap: "Silk wraps",
     sevenGag: "Seven coughs",
-    waveStart: "Wave starts",
     hitShell: "Hit on a shell",
     hitSquish: "Hit on a caterpillar",
     hitSpider: "Hit on a spider",
@@ -1326,7 +1326,7 @@ const ENGLISH = {
     webMended: "A spider mends a cell of its web.",
     leafHit: "A stone or the beam hits a falling leaf.",
     leafTorn: "A falling leaf tears.",
-    waveDone: "The last enemy of a wave is dead, and the next wave comes.",
+    waveDone: "The last enemy of a wave is dead, and the next wave comes: Seven cheers.",
     waveCleared: "The last enemy of the last wave is dead: the game is won.",
     reloadTick: "A stone or a seed comes back into the drum or on the clock.",
     weaponReady: "An empty or hot weapon can fire again.",
@@ -1340,7 +1340,6 @@ const ENGLISH = {
     beamLoop: "The beam of the Brennglas burns, all the time while it burns.",
     silkWrap: "Silk wraps an enemy into a cocoon.",
     sevenGag: "Seven flies in a stink cloud.",
-    waveStart: "The next wave of enemies comes after the pause.",
     hitShell: "A weapon hits a beetle or an earwig.",
     hitSquish: "A weapon hits a caterpillar or an egg sac.",
     hitSpider: "A weapon hits a spider.",
@@ -3072,6 +3071,8 @@ const ENGLISH = {
     talismans: "Talismans",
     colors: "Color",
   } satisfies Record<ShopPage, string>,
+  /** What the tab of a page with nothing to buy says to a screen reader. */
+  pageSales: { later: "more in a later workshop", done: "you have it all" },
   affordable: (count: number) =>
     count === 1 ? "1 thing to buy" : `${String(count)} things to buy`,
   /** Each thing on the workbench: its name and what it does. */
@@ -3109,7 +3110,6 @@ const ENGLISH = {
     nettle: "Nettle leaf",
     pearl: "River pearl",
     airbell: "Diving bell",
-    key: "Old key",
     rubber: "Rubber ring",
     cherries: "Twin cherries",
     thistle: "Thistle head",
@@ -3170,7 +3170,6 @@ const ENGLISH = {
       "Still water lies around you, as in a calm bend of the river. Enemy shots in it fly at only half their speed: you have more time to dodge them.",
     airbell:
       "A bubble of air, as the water spider makes one. After a hit, it protects you 2.5 times as long. Then it bursts: a wave of water hits the enemies near you hard and washes their shots away.",
-    key: "It opens the good drawer: everything in the workshops costs you 10 % less.",
     rubber:
       "The seal of a jam jar. A stone that misses everything bounces back once from the top or from a side, with half of its damage: straight back, or by chance to the left or to the right.",
     cherries:
@@ -3182,6 +3181,33 @@ const ENGLISH = {
     "talisman-place": "One more loop on your belt: wear one more talisman at a time.",
     spot: "One more spot on your wing covers: one more life. Your spots stay from level to level.",
   } satisfies Record<WorkbenchItem, string>,
+  /**
+   * What a thing with steps does, in one short line (at most 44 letters: it has to fit the bubble). It stands over the steps: they alone did
+   * not say what a thing is for (the user, 2026-12-22).
+   */
+  itemBriefs: {
+    strength: "Your stones hit harder.",
+    magazine: "More shots in your magazine.",
+    charges: "More charges for your special weapon.",
+    pierce: "Your stones fly on through enemies.",
+    split: "Your stones burst into splinters.",
+    double: "Two stones side by side.",
+    long: "Faster stones that hit harder.",
+    refill: "Stones in beaten enemies come back.",
+    finale: "The last stone of your drum bursts.",
+    chili: "Your stones set enemies on fire.",
+    resin: "Hit enemies get sticky and slow.",
+    fan: "Two small extra stones to the sides.",
+    sight: "Hits on the same enemy get stronger.",
+    rocket: "Bursts at the first enemy in a big circle.",
+    silk: "Wraps enemies: they stop and do not attack.",
+    berries: "A wide fan of berries that pop at a hit.",
+    balsam: "Pods wait in the field as mines.",
+    cork: "Bounces from enemy to enemy.",
+    doll: "Enemies aim at it and not at you.",
+    spring: "You spin and fire a full drum all around.",
+    vortex: "Whirls enemies around and swallows shots.",
+  } satisfies Record<UpgradeName | ForkWay | SpecialWeapon, string>,
   /** What the steps 2 and 3 of a way do. */
   wayStepTexts: {
     pierce: [
@@ -3229,11 +3255,7 @@ const ENGLISH = {
   stepNow: "Now",
   stepNext: "Next step",
   wayValues: {
-    pierce: [
-      "through 1 enemy, keeps 75 % damage",
-      "through 2 enemies, keeps 85 %",
-      "through 3 enemies, full damage",
-    ],
+    pierce: ["1 enemy, keeps 75 % damage", "2 enemies, keeps 85 %", "3 enemies, full damage"],
     split: ["2 splinters, 50 % damage each", "3 splinters", "4 splinters"],
     double: [
       "2 stones, 70 % damage each",
@@ -3242,29 +3264,27 @@ const ENGLISH = {
     ],
     long: ["+40 % damage", "+60 % damage", "+80 % damage"],
     refill: ["up to 3 stones back per enemy", "… and hit 30 % harder", "… and hit 60 % harder"],
-    finale: ["last stone bursts: 4 times the damage", "last 2 stones burst", "last 3 stones burst"],
-    chili: [
-      "fire: +120 % damage",
-      "fire: +155 %, jumps to 1 enemy",
-      "fire: +190 %, jumps to 2 enemies",
-    ],
-    resin: [
-      "sticky: 30 % more damage",
-      "sticky: 90 % more, wider splash",
-      "sticky: 180 % more, wider splash",
-    ],
-    fan: [
-      "2 side stones, 15 % damage each",
-      "2 side stones, 20 % damage each",
-      "2 side stones, 25 % damage each",
-    ],
+    finale: ["1 stone, 4 times the damage", "the last 2 stones", "the last 3 stones"],
+    chili: ["+120 % damage", "+155 %, jumps to 1 enemy", "+190 %, jumps to 2 enemies"],
+    resin: ["30 % more damage", "90 % more, wider splash", "180 % more, wider splash"],
+    fan: ["2 stones, 15 % damage each", "2 stones, 20 % damage each", "2 stones, 25 % damage each"],
     sight: ["up to 20 % more damage", "up to 30 % more damage", "up to 40 % more damage"],
   } satisfies Record<ForkWay, [string, string, string]>,
   /** `more`: the percent on top of the plain damage or size. */
   strengthValue: (more: number) => `+${String(more)} % damage`,
   chargesValue: (charges: number) => `${String(charges)} charges in each level`,
-  /** The power of a special weapon without a step, and with steps. */
-  powerPlain: "plain strength",
+  /** What each special weapon gives on its first step: the weapon itself. */
+  powerStarts: {
+    rocket: "one big blast",
+    silk: `${String(SILK_BOMB.wrapSeconds)} s in the silk`,
+    berries: "a full handful",
+    balsam: "5 pods for 7 s",
+    cork: "up to 6 hits, then foam",
+    doll: `${String(BARK_DOLL.standSeconds)} s as a decoy`,
+    spring: "one full spin",
+    vortex: "4 s of whirl",
+  } satisfies Record<SpecialWeapon, string>,
+  /** The power of a special weapon with steps. */
   powerValues: {
     rocket: (more: number, size: number) => `+${String(more)} % damage, circle +${String(size)} %`,
     silk: (_: number, size: number, seconds: number) =>
@@ -3302,6 +3322,8 @@ const ENGLISH = {
   fullyUpgraded: "Highest step",
   owned: "Yours",
   spotsFull: "All spots",
+  /** What the spots do, when Seven has all of them: he cannot buy one more. */
+  spotsHeld: "Each spot on your wing covers is one life. Your spots stay from level to level.",
   spotsOwned: (spots: number, most: number) => `Your spots: ${String(spots)} of ${String(most)}`,
   /** The steps of a thing, for a screen reader. */
   stepsOf: (has: number, all: number) => `Step ${String(has)} of ${String(all)}.`,
@@ -3321,12 +3343,10 @@ const ENGLISH = {
   forkChosen: "Good choice! It is yours. Do you have some pollen? I sell more things.",
   /** The paint pots of a workshop: their name with the price, what one does, and the button of each color. */
   paintTitle: (pollen: number) => `New color: ${String(pollen)} pollen`,
-  paintText: (pollen: number) => `I paint you in this color for ${String(pollen)} pollen.`,
+  /** What the mechanic says on the page of the colors. */
+  paintWords:
+    "Each color tells the birds: I taste awful! I paint with eight legs at once. Hold still, and do not lick it!",
   paintColor: (color: string, pollen: number) => `Color ${color}: ${String(pollen)} pollen`,
-  /** The label at Seven in a workshop and on the map: the special weapon that he uses, and the talismans that he wears. */
-  wornSpecials: (names: string[]) => `Special weapon: ${names.join(", ")}`,
-  wornTalismans: (names: string[], places: number) =>
-    `Talismans: ${names.length === 0 ? "none" : names.join(", ")} (${String(names.length)} of ${String(places)} in use)`,
   /**
    * At a fork of a part that comes on top of another one, with the name of the way that Seven uses there: the coating on the
    * stones, the attachment on the barrel.
@@ -3366,7 +3386,6 @@ const ENGLISH = {
   gearHint: "Click a thing to use it. Changing is free.",
   /** The gear in a game: the player cannot change it there. */
   gearLook: "Only to look at. Change it on the map or in a workshop.",
-  gearLookBubble: "Choose a thing to see what it does.",
   worn: "In use",
   /** The mark of a talisman that Seven wears: a click takes it off. */
   takeOff: "Take off",
@@ -3375,10 +3394,6 @@ const ENGLISH = {
   /** The button over a special weapon that Seven owns and does not use, for a screen reader. */
   wearNamed: (name: string) => `Use ${name}`,
   wearItem: (name: string, text: string) => `${name}: ${text} Use it`,
-  talismanPlaces: (places: number) =>
-    places === 1
-      ? "You wear one talisman at a time."
-      : `You wear ${String(places)} talismans at a time. One more takes the place of the oldest one. A click on a worn one takes it off.`,
   /** After a lost level of the campaign: the spots of the next try. */
   nextTrySpots: (spots: number) => `Your next try starts with ${String(spots)} spots.`,
   /** The bar at the top of a level of the campaign: the way to the goal, for a screen reader. */
@@ -4002,7 +4017,6 @@ const GERMAN: Texts = {
     beamLoop: "Brennstrahl",
     silkWrap: "Seide wickelt ein",
     sevenGag: "Seven hustet",
-    waveStart: "Welle beginnt",
     hitShell: "Treffer auf Panzer",
     hitSquish: "Treffer auf Raupe",
     hitSpider: "Treffer auf Spinne",
@@ -4853,7 +4867,7 @@ const GERMAN: Texts = {
     webMended: "Eine Spinne flickt eine Zelle ihres Netzes.",
     leafHit: "Ein Stein oder der Strahl trifft ein fallendes Blatt.",
     leafTorn: "Ein fallendes Blatt reißt.",
-    waveDone: "Der letzte Gegner einer Welle ist tot, und die nächste Welle kommt.",
+    waveDone: "Der letzte Gegner einer Welle ist tot, und die nächste Welle kommt: Seven jubelt.",
     waveCleared: "Der letzte Gegner der letzten Welle ist tot: Das Spiel ist gewonnen.",
     reloadTick: "Ein Stein oder ein Samen kommt zurück in die Trommel oder auf die Uhr.",
     weaponReady: "Eine leere oder heiße Waffe kann wieder feuern.",
@@ -4872,7 +4886,6 @@ const GERMAN: Texts = {
     beamLoop: "Der Strahl des Brennglases brennt, die ganze Zeit, solange er brennt.",
     silkWrap: "Seide wickelt einen Gegner in einen Kokon.",
     sevenGag: "Seven fliegt in einer Stinkwolke.",
-    waveStart: "Die nächste Welle der Gegner kommt nach der Pause.",
     hitShell: "Eine Waffe trifft einen Käfer oder einen Ohrwurm.",
     hitSquish: "Eine Waffe trifft eine Raupe oder einen Eikokon.",
     hitSpider: "Eine Waffe trifft eine Spinne.",
@@ -6585,6 +6598,7 @@ const GERMAN: Texts = {
     talismans: "Talismane",
     colors: "Farbe",
   },
+  pageSales: { later: "mehr in einer späteren Werkstatt", done: "du hast alles" },
   affordable: (count) => (count === 1 ? "1 Sache zu kaufen" : `${String(count)} Sachen zu kaufen`),
   itemNames: {
     strength: "Mehr Stärke",
@@ -6620,7 +6634,6 @@ const GERMAN: Texts = {
     nettle: "Brennnessel",
     pearl: "Flussperle",
     airbell: "Taucherglocke",
-    key: "Alter Schlüssel",
     rubber: "Gummiring",
     cherries: "Doppelkirsche",
     thistle: "Distelkopf",
@@ -6681,7 +6694,6 @@ const GERMAN: Texts = {
       "Um dich liegt stilles Wasser, wie in einer ruhigen Flussbiegung. Gegnerische Schüsse darin fliegen nur halb so schnell: Du hast mehr Zeit zum Ausweichen.",
     airbell:
       "Eine Luftblase, wie die Wasserspinne sie baut. Nach einem Treffer schützt sie dich 2,5-mal so lange. Dann platzt sie: Eine Welle trifft die Gegner um dich hart und spült ihre Schüsse weg.",
-    key: "Er öffnet die gute Schublade: In den Werkstätten kostet dich alles 10 % weniger.",
     rubber:
       "Der Gummi vom Einmachglas. Ein Kern, der alles verfehlt, prallt einmal vom oberen Rand oder von der Seite zurück, mit halbem Schaden: gerade zurück oder zufällig nach links oder rechts.",
     cherries:
@@ -6693,6 +6705,29 @@ const GERMAN: Texts = {
     "talisman-place":
       "Eine Schlaufe mehr an deinem Gürtel: Trage einen Talisman mehr gleichzeitig.",
     spot: "Ein Punkt mehr auf deinen Flügeldecken: ein Leben mehr. Deine Lebenspunkte bleiben von Level zu Level.",
+  },
+  itemBriefs: {
+    strength: "Deine Kerne treffen härter.",
+    magazine: "Mehr Schüsse in deinem Magazin.",
+    charges: "Mehr Ladungen für deine Spezialwaffe.",
+    pierce: "Deine Kerne fliegen durch Gegner hindurch.",
+    split: "Deine Kerne zerplatzen in Splitter.",
+    double: "Zwei Kerne nebeneinander.",
+    long: "Schnellere Kerne, die härter treffen.",
+    refill: "Kerne in besiegten Gegnern kommen zurück.",
+    finale: "Der letzte Kern deiner Trommel platzt.",
+    chili: "Deine Kerne setzen Gegner in Brand.",
+    resin: "Getroffene Gegner kleben und sind langsam.",
+    fan: "Zwei kleine Kerne extra zur Seite.",
+    sight: "Treffer auf denselben Gegner werden stärker.",
+    rocket: "Platzt am ersten Gegner in großem Kreis.",
+    silk: "Wickelt Gegner ein: Sie stehen still.",
+    berries: "Ein breiter Fächer aus Beeren, die platzen.",
+    balsam: "Schoten warten als Minen im Feld.",
+    cork: "Prallt von Gegner zu Gegner.",
+    doll: "Gegner zielen auf sie und nicht auf dich.",
+    spring: "Du drehst dich und schießt rundum.",
+    vortex: "Wirbelt Gegner herum, verschluckt Schüsse.",
   },
   wayStepTexts: {
     pierce: [
@@ -6737,9 +6772,9 @@ const GERMAN: Texts = {
   stepNext: "Nächste Stufe",
   wayValues: {
     pierce: [
-      "durch 1 Gegner, behält 75 % Schaden",
-      "durch 2 Gegner, behält je 85 %",
-      "durch 3 Gegner, voller Schaden",
+      "1 Gegner, behält 75 % Schaden",
+      "2 Gegner, behält je 85 %",
+      "3 Gegner, voller Schaden",
     ],
     split: ["2 Splitter mit je 50 % Schaden", "3 Splitter", "4 Splitter"],
     double: [
@@ -6748,36 +6783,29 @@ const GERMAN: Texts = {
       "2 Kerne mit je 90 % Schaden",
     ],
     long: ["+40 % Schaden", "+60 % Schaden", "+80 % Schaden"],
-    refill: [
-      "bis zu 3 Kerne je Gegner zurück",
-      "… und treffen 30 % härter",
-      "… und treffen 60 % härter",
-    ],
-    finale: [
-      "letzter Kern platzt: 4-facher Schaden",
-      "letzte 2 Kerne platzen",
-      "letzte 3 Kerne platzen",
-    ],
-    chili: [
-      "Feuer: +120 % Schaden",
-      "Feuer: +155 %, springt auf 1 Gegner",
-      "Feuer: +190 %, springt auf 2 Gegner",
-    ],
-    resin: [
-      "klebrig: 30 % mehr Schaden",
-      "klebrig: 90 % mehr, spritzt weiter",
-      "klebrig: 180 % mehr, spritzt weiter",
-    ],
+    refill: ["bis zu 3 Kerne je Gegner", "… und treffen 30 % härter", "… und treffen 60 % härter"],
+    finale: ["1 Kern, 4-facher Schaden", "die letzten 2 Kerne", "die letzten 3 Kerne"],
+    chili: ["+120 % Schaden", "+155 %, springt auf 1 Gegner", "+190 %, springt auf 2 Gegner"],
+    resin: ["30 % mehr Schaden", "90 % mehr, spritzt weiter", "180 % mehr, spritzt weiter"],
     fan: [
-      "2 Seitenkerne mit je 15 % Schaden",
-      "2 Seitenkerne mit je 20 % Schaden",
-      "2 Seitenkerne mit je 25 % Schaden",
+      "2 Kerne mit je 15 % Schaden",
+      "2 Kerne mit je 20 % Schaden",
+      "2 Kerne mit je 25 % Schaden",
     ],
     sight: ["bis zu 20 % mehr Schaden", "bis zu 30 % mehr Schaden", "bis zu 40 % mehr Schaden"],
   },
   strengthValue: (more) => `+${String(more)} % Schaden`,
   chargesValue: (charges) => `${String(charges)} Ladungen in jedem Level`,
-  powerPlain: "normale Stärke",
+  powerStarts: {
+    rocket: "ein großer Knall",
+    silk: `${String(SILK_BOMB.wrapSeconds)} s in der Seide`,
+    berries: "eine ganze Handvoll",
+    balsam: "5 Schoten für 7 s",
+    cork: "bis zu 6 Treffer, dann Schaum",
+    doll: `${String(BARK_DOLL.standSeconds)} s als Köder`,
+    spring: "eine ganze Drehung",
+    vortex: "4 s Wirbel",
+  },
   powerValues: {
     rocket: (more, size) => `+${String(more)} % Schaden, Kreis +${String(size)} %`,
     silk: (_, size, seconds) =>
@@ -6808,6 +6836,8 @@ const GERMAN: Texts = {
   fullyUpgraded: "Höchste Stufe",
   owned: "Gehört dir",
   spotsFull: "Du hast alle",
+  spotsHeld:
+    "Jeder Punkt auf deinen Flügeldecken ist ein Leben. Deine Lebenspunkte bleiben von Level zu Level.",
   spotsOwned: (spots, most) => `Deine Lebenspunkte: ${String(spots)} von ${String(most)}`,
   stepsOf: (has, all) => `Stufe ${String(has)} von ${String(all)}.`,
   buyOffer: (name, text, pollen) => `${name}: ${text} Kaufen für ${String(pollen)} Pollen`,
@@ -6820,11 +6850,9 @@ const GERMAN: Texts = {
   choiceTake: "Das nehme ich!",
   forkChosen: "Gute Wahl! Das gehört jetzt dir. Hast du noch Pollen? Ich verkaufe noch mehr.",
   paintTitle: (pollen) => `Neue Farbe: ${String(pollen)} Pollen`,
-  paintText: (pollen) => `Für ${String(pollen)} Pollen male ich dich in dieser Farbe an.`,
+  paintWords:
+    "Jede Farbe sagt den Vögeln: Ich schmecke scheußlich! Ich male mit acht Beinen zugleich. Halt still, und nicht dran lecken!",
   paintColor: (color, pollen) => `Farbe ${color}: ${String(pollen)} Pollen`,
-  wornSpecials: (names) => `Spezialwaffe: ${names.join(", ")}`,
-  wornTalismans: (names, places) =>
-    `Talismane: ${names.length === 0 ? "keiner" : names.join(", ")} (${String(names.length)} von ${String(places)} im Einsatz)`,
   forkOnTop: {
     coating: (name) => `Deine ${name} bleiben. Der Überzug kommt oben drauf.`,
     top: (name) =>
@@ -6854,17 +6882,12 @@ const GERMAN: Texts = {
   gear: "Ausrüstung",
   gearHint: "Klick auf ein Ding, um es zu benutzen. Wechseln kostet nichts.",
   gearLook: "Nur zum Ansehen. Wechseln kannst du auf der Karte oder in der Werkstatt.",
-  gearLookBubble: "Wähl ein Ding, um zu sehen, was es kann.",
   worn: "Im Einsatz",
   takeOff: "Ablegen",
   takeItemOff: (name) => `${name}: Im Einsatz. Ablegen`,
   wear: "Benutzen",
   wearNamed: (name) => `${name} benutzen`,
   wearItem: (name, text) => `${name}: ${text} Benutzen`,
-  talismanPlaces: (places) =>
-    places === 1
-      ? "Du trägst einen Talisman gleichzeitig."
-      : `Du trägst ${String(places)} Talismane gleichzeitig. Ein weiterer ersetzt den ältesten. Ein Klick auf einen getragenen legt ihn ab.`,
   nextTrySpots: (spots) => `Dein nächster Versuch beginnt mit ${String(spots)} Lebenspunkten.`,
   levelProgress: "Weg zum Ziel",
   pollenSummary: "Deine Pollen",

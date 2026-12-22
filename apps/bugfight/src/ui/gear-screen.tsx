@@ -15,15 +15,16 @@ import { useTexts } from "./texts.ts";
 import { TakeOffMark } from "./take-off-mark.tsx";
 import { useUiSound } from "./ui-sound.ts";
 import { wayText } from "./way-text.ts";
-import { stepsHad, stepValues } from "./step-values.ts";
+import { briefOf, stepsHad, stepValues } from "./step-values.ts";
 import { WayCoins, WayTrays } from "./way-pairs.tsx";
-import { WornGear } from "./worn-gear.tsx";
 import { UseTag } from "./use-tag.tsx";
 
 /**
  * The gear of Seven, from the map or a workshop (the user's wish, 2026-12-13): all ways, special weapons and talismans that he owns lie
  * on the workbench. A click uses one from now on, for free. The other way of the same fork, or the special weapon or the
  * talisman without a place, goes back to the bench. A click on a talisman that he wears takes it off.
+ *
+ * The bubble stands there only while the pointer or the focus is on a thing (the user, 2026-12-22: no instruction in it).
  *
  * In a game, the player only looks at the gear (the user, 2026-12-22): the bubble says what each thing does, and no click
  * changes anything.
@@ -74,18 +75,15 @@ export function GearScreen({
       <BenchZones items={items} layout="gear" />
       <WayTrays items={items} layout="gear" progress={progress} />
       <BasicsBoard progress={progress} most={highest} layout="gear" />
-      <BenchBubble
-        tail={false}
-        name={shown === null ? null : texts.itemNames[shown]}
-        text={
-          shown !== null
-            ? texts.itemTexts[shown]
-            : onWear === null
-              ? texts.gearLookBubble
-              : texts.talismanPlaces(progress.talismans.places)
-        }
-        ladder={shown === null ? null : ladderOf(shown)}
-      />
+      {shown !== null && (
+        <BenchBubble
+          tail={false}
+          name={texts.itemNames[shown]}
+          text={texts.itemTexts[shown]}
+          brief={briefOf(texts, shown)}
+          ladder={ladderOf(shown)}
+        />
+      )}
       <ul>
         {things.map(({ item, place }) => {
           const name = texts.itemNames[item];
@@ -129,9 +127,6 @@ export function GearScreen({
         })}
       </ul>
       <WayCoins items={items} layout="gear" progress={progress} onWear={onWear} />
-      <div className="absolute top-[7.4%] right-[8.6%]">
-        <WornGear progress={progress} />
-      </div>
       <BackButton onBack={onBack} />
     </section>
   );

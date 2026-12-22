@@ -301,37 +301,6 @@ const airbell = (
   </>
 );
 
-const key = (
-  <>
-    <g transform="rotate(38 20 22)">
-      <path
-        d="M20 18 V38 M20 31 H27 M20 36.5 H28.5"
-        fill="none"
-        stroke={OUTLINE}
-        strokeWidth="7"
-        strokeLinecap="round"
-      />
-      <path
-        d="M20 18 V38 M20 31 H27 M20 36.5 H28.5"
-        fill="none"
-        stroke="#d9a441"
-        strokeWidth="3.6"
-        strokeLinecap="round"
-      />
-      {[
-        [14.6, 14],
-        [25.4, 14],
-        [20, 7.4],
-      ].map(([cx, cy]) => (
-        <g key={`${String(cx)}-${String(cy)}`} fill="none">
-          <circle cx={cx} cy={cy} r="4.4" stroke={OUTLINE} strokeWidth="6" />
-          <circle cx={cx} cy={cy} r="4.4" stroke="#e9bb62" strokeWidth="2.8" />
-        </g>
-      ))}
-    </g>
-  </>
-);
-
 const rubber = (
   <>
     <path
@@ -466,7 +435,6 @@ export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   nettle,
   pearl,
   airbell,
-  key,
   rubber,
   cherries,
   thistle,

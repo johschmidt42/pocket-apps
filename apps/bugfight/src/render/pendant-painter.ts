@@ -184,17 +184,6 @@ const PAINTERS: Record<Pendant, (context: Paint) => void> = {
     });
     shine(context, -6, -8, 4.4);
   },
-  key(context) {
-    rod(context, "#f0bd55", 4.6, (path) => {
-      path.moveTo(0, -2);
-      path.lineTo(0, 16);
-      path.moveTo(0, 8);
-      path.lineTo(8, 8);
-      path.moveTo(0, 16);
-      path.lineTo(9, 16);
-    });
-    rod(context, "#f0bd55", 4.6, oval(0, -9, 7, 7));
-  },
   rubber(context) {
     rod(context, "#f0603a", 7, oval(0, 0, 12, 12));
     stroke(context, "#ffc0a6", 2.6, () => {

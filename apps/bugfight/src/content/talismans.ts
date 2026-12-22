@@ -21,8 +21,6 @@ import type { Slots } from "./slots.ts";
  * - "pearl": a river pearl. Still water lies around Seven: the enemy shots in it fly slower (`sim/pearl-ring.ts`).
  * - "airbell": the diving bell of a water spider. After a hit, a bubble of air protects Seven longer, and bursts
  *   (`sim/airbell.ts`).
- * - "key": the old key of the cellar. All things in the workshops cost less while he wears it (`priceFor()` in
- *   `content/workshop.ts`).
  * - "rubber": the rubber ring of a preserving jar. A stone that hits nothing and leaves the field at the top or at a side
  *   bounces back one time (`sim/rubber.ts`).
  * - "thistle": the head of a thistle, full of spines. The enemies are tougher, but each won level gives more pollen
@@ -30,6 +28,8 @@ import type { Slots } from "./slots.ts";
  * - "tooth": the tooth of a stag beetle. Seven hurts the bosses more and all other enemies less (`sim/hits.ts`).
  * The last two are for the late chapters (the user, 2026-12-17: more talismans for 250 pollen or more; the user chose
  * these two from a list of ideas).
+ * Until 97.2, there was an old key too: everything in the workshops cost 10 % less. The user took it out (2026-12-22): one
+ * wears it in each workshop and never else, thus it was no choice.
  */
 export const TALISMANS = [
   "pouch",
@@ -43,7 +43,6 @@ export const TALISMANS = [
   "nettle",
   "pearl",
   "airbell",
-  "key",
   "rubber",
   "cherries",
   "thistle",
@@ -67,7 +66,6 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
   nettle: 140,
   pearl: 250,
   airbell: 140,
-  key: 120,
   rubber: 160,
   cherries: 200,
   thistle: 250,
@@ -81,7 +79,6 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
 export const TALISMAN_CHAPTERS: Record<Talisman, number> = {
   pouch: 1,
   amber: 1,
-  key: 1,
   nettle: 1,
   airbell: 1,
   clover: 1,
@@ -122,7 +119,6 @@ export const TALISMAN_CHAPTERS: Record<Talisman, number> = {
  * - `airbell`: after a hit, Seven is safe for `safe` times the usual time. At its end, the bubble bursts in `radius` field
  *   units: it destroys the enemy shots and does `damage` times the damage of a stone of Seven to each enemy. (First 2 times,
  *   260 units and no damage: too weak, the user, 2026-12-14. Then 286 units: the user found it too large, 2026-12-21.)
- * - `key.part`: a thing costs this part of its price.
  * - `thistle`: the enemies have `toughness` times their hit points, and a won level gives `pollen` of its new grains on
  *   top.
  * - `tooth`: Seven does `boss` times his damage to a boss, and `others` times his damage to all other enemies (the user,
@@ -143,7 +139,6 @@ export const TALISMAN = {
   nettle: { clear: 420, radius: 270, damage: 8 },
   pearl: { radius: 108, slow: 0.5 },
   airbell: { safe: 2.5, radius: 143, damage: 12 },
-  key: { part: 0.9 },
   rubber: { damage: 0.5, turn: 0.45, reach: 900, side: 0.6 },
   thistle: { toughness: 1.2, pollen: 0.3 },
   tooth: { boss: 1.15, others: 0.8 },
@@ -162,11 +157,10 @@ export const NO_TALISMANS: Slots<Talisman> = { owned: [], worn: [], places: 1 };
 
 /**
  * The talismans of the free play: the player chooses up to `MOST_FREE_TALISMANS` of them on the setup screen (the user,
- * 2026-12-17: to test them). The pollen pouch and the old key are not in the list: the free play has no workshop and
- * keeps no pollen.
+ * 2026-12-17: to test them). The pollen pouch is not in the list: the free play keeps no pollen.
  */
 export const FREE_TALISMANS: readonly Talisman[] = TALISMANS.filter(
-  (talisman) => talisman !== "pouch" && talisman !== "key",
+  (talisman) => talisman !== "pouch",
 );
 
 /** At most this many talismans in the free play: as many as the places of the campaign. */

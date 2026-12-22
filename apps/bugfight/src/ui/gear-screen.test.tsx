@@ -45,9 +45,9 @@ it("shows what Seven owns, marks what he uses, and a click on another thing uses
   expect(onBack).toHaveBeenCalledOnce();
 });
 
-it("says what the thing under the pointer does, and else how many talismans Seven can wear", async () => {
+it("says what the thing under the pointer does, and nothing without one", async () => {
   const { onHover } = gear();
-  expect(screen.getByText("You wear one talisman at a time.")).toBeVisible();
+  expect(screen.queryByText(whole(TEXTS.en.itemTexts.wing))).not.toBeInTheDocument();
   const user = userEvent.setup();
   const wing = screen.getByRole("button", { name: "Dragonfly wing: In use. Take it off" });
   await user.hover(wing);
@@ -59,13 +59,8 @@ it("says what the thing under the pointer does, and else how many talismans Seve
   expect(screen.getByText("4 splinters")).toBeVisible();
   await user.hover(wing);
   await user.unhover(wing);
+  expect(screen.queryByText(whole(TEXTS.en.itemTexts.wing))).not.toBeInTheDocument();
   expect(onHover).toHaveBeenLastCalledWith(null);
-});
-
-it("names the number of places when Seven can wear more talismans", () => {
-  gear({ ...PROGRESS, talismans: { ...PROGRESS.talismans, places: 2 } });
-  expect(screen.getByText(/^You wear 2 talismans at a time\./)).toBeVisible();
-  expect(screen.getByRole("img", { name: /^Talismans: .* of 2 in use\)$/ })).toBeInTheDocument();
 });
 
 it("changes between the two ways of a fork with the coin between them", async () => {
@@ -87,9 +82,11 @@ it("shows the things of chapter 3: both drums with a coin, three special weapons
       places: 3,
     },
   });
-  expect(
-    screen.getByRole("img", { name: /Maple seed, Nettle leaf, Dragonfly wing \(3 of 3/ }),
-  ).toBeVisible();
+  // The ribbons on the bench show what Seven wears: no second list of it stands on the screen.
+  for (const name of ["Maple seed", "Nettle leaf", "Dragonfly wing"]) {
+    expect(screen.getByRole("button", { name: `${name}: In use. Take it off` })).toBeVisible();
+  }
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Change to: Finale drum" }));
   await user.click(screen.getByRole("button", { name: /^Snowberries: .* Use it$/ }));
@@ -99,13 +96,12 @@ it("shows the things of chapter 3: both drums with a coin, three special weapons
   expect(screen.getByText(whole("… and hit 30 % harder"))).toBeVisible();
 });
 
-it("takes off a talisman that Seven wears with a click, and shows his special weapon next to them", async () => {
+it("takes off a talisman that Seven wears with a click", async () => {
   const { onWear } = gear();
   await userEvent
     .setup()
     .click(screen.getByRole("button", { name: "Dragonfly wing: In use. Take it off" }));
   expect(onWear).toHaveBeenCalledExactlyOnceWith("wing");
-  expect(screen.getByRole("img", { name: "Special weapon: Chestnut Rocket" })).toBeInTheDocument();
 });
 
 it("shows the coating beside the stones: he uses one of each, and changes each pair alone", async () => {
@@ -127,7 +123,7 @@ it("shows the coating beside the stones: he uses one of each, and changes each p
   await user.click(screen.getByRole("button", { name: "Change to: Splitting stones" }));
   expect(onWear).toHaveBeenLastCalledWith("split");
   await user.hover(screen.getByRole("button", { name: "Chili coating: In use" }));
-  expect(screen.getByText(whole("fire: +155 %, jumps to 1 enemy"))).toBeVisible();
+  expect(screen.getByText(whole("+155 %, jumps to 1 enemy"))).toBeVisible();
   expect(screen.getByRole("button", { name: "Touch-me-not: In use" })).toBeInTheDocument();
   // The bubble shows all steps of a special weapon too.
   await user.hover(screen.getByRole("button", { name: /^Silk Bomb: .* Use it$/ }));
@@ -140,7 +136,6 @@ it("only shows the gear in a game: no click changes anything", async () => {
     <GearScreen progress={PROGRESS} highest={3} onWear={null} onHover={onHover} onBack={vi.fn()} />,
   );
   expect(screen.getByText(TEXTS.en.gearLook)).toBeVisible();
-  expect(screen.getByText(TEXTS.en.gearLookBubble)).toBeVisible();
   // No button changes a way or takes a talisman off.
   expect(screen.queryByRole("button", { name: /Change to|Take it off|Use it/ })).toBeNull();
   expect(screen.queryByText("Use")).not.toBeInTheDocument();

@@ -57,7 +57,6 @@ export function PaintPots({
   pollen,
   price,
   onPaint,
-  onPoint,
 }: {
   /** True on the page of a large workshop. */
   large: boolean;
@@ -67,8 +66,6 @@ export function PaintPots({
   /** The pollen for one color. */
   price: number;
   onPaint: (color: SevenColor) => void;
-  /** The color under the pointer or with the focus, or null. */
-  onPoint: (color: SevenColor | null) => void;
 }) {
   const texts = useTexts();
   const play = useUiSound();
@@ -91,9 +88,6 @@ export function PaintPots({
         {SEVEN_COLORS.map((one) => {
           const name = texts.sevenColorNames[one];
           const worn = one === color;
-          const point = (on: boolean) => {
-            onPoint(on ? one : null);
-          };
           return (
             <li key={one} className="flex flex-col items-center gap-[0.8cqw]">
               <Button
@@ -104,18 +98,6 @@ export function PaintPots({
                   if (worn || poor) return;
                   play("sevenPainted");
                   onPaint(one);
-                }}
-                onPointerEnter={() => {
-                  point(true);
-                }}
-                onPointerLeave={() => {
-                  point(false);
-                }}
-                onFocus={() => {
-                  point(true);
-                }}
-                onBlur={() => {
-                  point(false);
                 }}
                 className={cn(
                   "block border-transparent hover:bg-white/15 aria-disabled:cursor-default",

@@ -15,9 +15,9 @@ import { useTexts } from "./texts.ts";
  */
 const PLACES: Record<ZoneLayout, Partial<Record<BenchZone, string>>> = {
   shop: {
-    weapon: "top-[20.6%] left-[2%]",
+    weapon: "top-[19.7%] left-[2%]",
     basics: "top-[51.4%] left-[2%]",
-    special: "top-[20.6%] left-[52.5%]",
+    special: "top-[19.7%] left-[52.5%]",
     talisman: "top-[51.4%] left-[52.5%]",
   },
   spitter: {},

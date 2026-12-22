@@ -34,6 +34,7 @@ export function MenuTabs<Tab extends string>({
   className,
   barClassName,
   tabClassNames,
+  closed,
   children,
 }: {
   tabs: readonly Tab[];
@@ -50,6 +51,8 @@ export function MenuTabs<Tab extends string>({
   barClassName?: string;
   /** The classes of each tab, for example its color. */
   tabClassNames?: Record<Tab, string>;
+  /** The tabs that the player cannot open now. */
+  closed?: ReadonlySet<Tab>;
   children: ReactNode;
 }) {
   const play = useUiSound();
@@ -76,7 +79,12 @@ export function MenuTabs<Tab extends string>({
         )}
         <TabsList className="flex h-auto w-full items-end gap-[0.4cqw] rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto">
           {tabs.map((tab) => (
-            <TabsTrigger key={tab} value={tab} className={cn(TAB, tabClassNames?.[tab])}>
+            <TabsTrigger
+              key={tab}
+              value={tab}
+              disabled={closed?.has(tab)}
+              className={cn(TAB, tabClassNames?.[tab])}
+            >
               {names[tab]}
               {extras?.[tab]}
             </TabsTrigger>

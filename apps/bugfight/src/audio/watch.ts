@@ -7,7 +7,7 @@ import type { Enemy, GameState } from "../sim/state.ts";
 /**
  * Most attacks of the enemies are states of the enemy, not events: a beetle that warns, rams and sticks in the
  * ground. The watcher compares each picture with the last one and finds the moments that have a sound: an enemy that
- * starts a state, a weapon that loads or is ready again, Seven in a stink cloud, a new wave, the pause.
+ * starts a state, a weapon that loads or is ready again, Seven in a stink cloud, the pause.
  */
 
 /** The states of a spider that weaves a web: the orb weaver and the wasp spider. */
@@ -229,7 +229,6 @@ type Seen = {
   locked: Set<string>;
   weapon: string;
   stink: number;
-  breakTicks: number;
   /** The pollen and the drops that fall or lie on the field. */
   pollen: number;
   drops: number;
@@ -268,7 +267,6 @@ function see(state: GameState, screen: Screen): Seen {
     ),
     weapon: state.player.weapon,
     stink: state.player.stink,
-    breakTicks: state.round.breakTicks,
     pollen: state.loot.filter((loot) => loot.kind === "pollen").length,
     drops: state.loot.filter((loot) => loot.kind === "drop").length,
     safeTicks: state.player.safeTicks,
@@ -361,7 +359,6 @@ export function createWatcher(): (state: GameState, screen: Screen) => Heard[] {
     }
     if (now.weapon !== before.weapon) hear("weaponSwitch", sevenX);
     if (now.stink > before.stink) hear("sevenGag", sevenX);
-    if (before.breakTicks > 0 && now.breakTicks === 0) hear("waveStart");
     // New loot comes at the end of the list.
     const newest = (kind: "pollen" | "drop") =>
       state.loot.findLast((loot) => loot.kind === kind)?.x ?? null;

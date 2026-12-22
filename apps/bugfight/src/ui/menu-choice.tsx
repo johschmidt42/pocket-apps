@@ -83,9 +83,9 @@ export function MenuChoice<Choice extends string>({
   /**
    * Optional. What each item does: a board next to the row (`ItemTip`) shows it for the item under the mouse or under
    * the keyboard, with its picture and its name. A screen reader reads it as the description of the item. With tips, an
-   * item shows no tooltip.
+   * item shows no tooltip. `names`: the names on the boards, if the ones of the items are too short there ("3").
    */
-  tips?: { texts: Record<Choice, string>; place: TipPlace };
+  tips?: { texts: Record<Choice, string>; names?: Record<Choice, string>; place: TipPlace };
   columns: keyof typeof COLUMNS;
   value: Choice;
   onChange: (value: Choice) => void;
@@ -226,7 +226,7 @@ export function MenuChoice<Choice extends string>({
         {tips !== undefined && tipped !== null && (
           <ItemTip
             icon={icons?.[tipped]}
-            name={names[tipped]}
+            name={(tips.names ?? names)[tipped]}
             text={tips.texts[tipped]}
             index={choices.indexOf(tipped)}
             columns={columns}

@@ -734,7 +734,6 @@ export const WORKSHOP_ITEMS = {
   nettle: item("item-nettle", "Brennnessel", TALISMAN_PARTS.nettle),
   pearl: item("item-pearl", "Flussperle", TALISMAN_PARTS.pearl),
   airbell: item("item-airbell", "Taucherglocke", TALISMAN_PARTS.airbell),
-  key: item("item-key", "Alter Schlüssel", TALISMAN_PARTS.key),
   rubber: item("item-rubber", "Gummiring", TALISMAN_PARTS.rubber),
   cherries: item("item-cherries", "Doppelkirsche", TALISMAN_PARTS.cherries),
   thistle: item("item-thistle", "Distelkopf", TALISMAN_PARTS.thistle),

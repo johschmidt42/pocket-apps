@@ -1,5 +1,5 @@
 import { FIELD } from "../sim/field.ts";
-import type { BenchMat } from "./bench-places.ts";
+import { MAT_SEAM, type BenchMat } from "./bench-places.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 
 /**
@@ -198,7 +198,13 @@ function paintMat(context: CanvasRenderingContext2D, mat: BenchMat): void {
   context.lineWidth = 2.5;
   context.setLineDash([11, 8]);
   context.beginPath();
-  context.roundRect(left + 10, top + 10, width - 20, height - 20, 18);
+  context.roundRect(
+    left + MAT_SEAM,
+    top + MAT_SEAM,
+    width - 2 * MAT_SEAM,
+    height - 2 * MAT_SEAM,
+    18,
+  );
   context.stroke();
   context.restore();
 }

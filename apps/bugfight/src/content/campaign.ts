@@ -18,9 +18,11 @@ import {
   withWay,
   type Fork,
   type ForkWay,
+  FORK_WAYS,
+  WAY_STEPS,
 } from "./forks.ts";
 import { START_SPECIALS } from "./gear.ts";
-import { NO_TALISMANS, TALISMAN } from "./talismans.ts";
+import { NO_TALISMANS, TALISMAN, TALISMANS } from "./talismans.ts";
 import { ONLY_SPOTS, soldIn, soldInAll, type PlannedStock, type Sold } from "./workshop.ts";
 import { EGG_THIEVES } from "./egg-thieves.ts";
 import { FLOOD } from "./flood.ts";
@@ -50,7 +52,7 @@ import {
   type CrawlerMoves,
   type WaveMoves,
 } from "./waves.ts";
-import type { PrimaryWeapon } from "./weapons.ts";
+import { SPECIAL, type PrimaryWeapon } from "./weapons.ts";
 
 /**
  * The campaign (see CAMPAIGN.md): parts one after the other, each at one location, each with its levels. The player
@@ -2339,6 +2341,30 @@ export function progressOfAll(): CampaignProgress {
     withOwnWay,
     all,
   );
+}
+
+/**
+ * This progress with all things that the workshops sell, on their last step (`?owned=all`): for a look at a workshop where
+ * nothing is left to buy. Two talismans lie on its shelf: one that he wears and one that he does not.
+ */
+export function withAllOwned(progress: CampaignProgress): CampaignProgress {
+  const specials = [
+    ...new Set(
+      CAMPAIGN_LEVELS.flatMap(({ level }) =>
+        level.kind === "workshop" ? level.stock.specials : [],
+      ),
+    ),
+  ];
+  return {
+    ...progress,
+    upgrades: progressOfAll().upgrades,
+    ways: Object.fromEntries(FORK_WAYS.map((way) => [way, WAY_STEPS])),
+    specials: { ...progress.specials, owned: specials },
+    powers: Object.fromEntries(specials.map((special) => [special, SPECIAL.featureStep])),
+    talismans: { owned: [...TALISMANS], worn: ["clover", "amber", "cherries"], places: 3 },
+    shelf: ["clover", "thistle"],
+    seenTalismans: [...TALISMANS],
+  };
 }
 
 /** The next level to play: the first level that the player has not won. Null after the last level. */

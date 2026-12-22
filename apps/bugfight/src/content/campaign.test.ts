@@ -11,7 +11,7 @@ import {
 } from "./enemies.ts";
 import { LEAST_SPOTS, spotPrice, UPGRADES } from "./upgrades.ts";
 import { TALISMANS } from "./talismans.ts";
-import { ONLY_SPOTS } from "./workshop.ts";
+import { offersIn, shopOf, ONLY_SPOTS } from "./workshop.ts";
 import {
   dropsIn,
   movesOfWave,
@@ -47,6 +47,7 @@ import {
   bonusesWon,
   progressBefore,
   progressOfAll,
+  withAllOwned,
   wavesOfLevel,
   type CampaignLevel,
 } from "./campaign.ts";
@@ -748,4 +749,18 @@ describe("the campaign", () => {
     expect(wavesOfLevel(levelOf("rain"))).toEqual([{ rain: { seconds: 35 } }]);
     expect(wavesOfLevel(levelOf("mini-boss"))).toEqual([BOSS_WAVES.bigcaterpillar]);
   });
+});
+
+it("gives Seven all that the workshops sell with ?owned=all: the last workshop has no price left", () => {
+  const level = CAMPAIGN_LEVELS.map((entry) => entry.level).findLast(
+    (one) => one.kind === "workshop",
+  );
+  if (level?.kind !== "workshop") throw new Error("no workshop");
+  const progress = withAllOwned({ ...NEW_PROGRESS, pollen: 9999 });
+  const states = offersIn(shopOf(level, progress), progress).map(({ item, state }) => [
+    item,
+    state.kind,
+  ]);
+  expect(states.length).toBeGreaterThan(20);
+  expect(states.filter(([, kind]) => kind === "price")).toEqual([]);
 });

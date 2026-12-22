@@ -130,8 +130,9 @@ describe("the watcher of the sounds", () => {
     expect(next()).toEqual(["weaponSwitch"]);
     state.player.stink = 0.2;
     expect(next()).toEqual(["sevenGag"]);
+    // A new wave comes without a sound.
     state.round.breakTicks = 0;
-    expect(next()).toEqual(["waveStart"]);
+    expect(next()).toEqual([]);
   });
 
   it("hears the pause and the return to the game, and nothing of the enemies in the pause", () => {

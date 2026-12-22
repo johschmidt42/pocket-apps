@@ -24,6 +24,12 @@ const placeOf = (part: SeedPart): TipPlace =>
     ? { side: "above", align: "item" }
     : { side: "below", align: "item" };
 
+/**
+ * The tips of the steps end at the right edge of their row: it is at the right edge of the panel, and narrower than a tip (the
+ * user, 2026-12-22: the panel cut the tip).
+ */
+const stepPlaceOf = (part: SeedPart): TipPlace => ({ ...placeOf(part), align: "right" });
+
 /** The name, the icon and the tip of each choice of a part: its plain way first, then the ways of its fork. */
 function choiceParts(texts: Texts, part: SeedPart) {
   const base = NO_FORKS[part];
@@ -88,7 +94,12 @@ export function PartsScreen({
                 : {
                     tips: {
                       texts: { "1": values[0], "2": values[1], "3": values[2] },
-                      place: placeOf(part),
+                      names: {
+                        "1": `${texts.freeStep} 1`,
+                        "2": `${texts.freeStep} 2`,
+                        "3": `${texts.freeStep} 3`,
+                      },
+                      place: stepPlaceOf(part),
                     },
                   })}
               columns={WAY_STEPS}

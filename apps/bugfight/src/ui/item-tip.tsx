@@ -91,8 +91,8 @@ export function ItemTip({
   place,
   socket,
 }: {
-  /** The shapes of the picture of the item, in a box of 40 by 40 units. */
-  icon: ReactNode;
+  /** The shapes of the picture of the item, in a box of 40 by 40 units. Without a picture, the board has no circle. */
+  icon?: ReactNode;
   name: string;
   text: string;
   /** The place of the item in its row, from 0. */
@@ -139,16 +139,18 @@ export function ItemTip({
           board,
         )}
       >
-        <span
-          className={cn(
-            "grid size-[3.4cqw] shrink-0 place-items-center rounded-full border-[0.18cqw] border-[#ffc933] shadow-[0_0_0.8cqw_#ffc933]",
-            socket === "light" ? "bg-[#f8ecd0]" : "bg-[#24140a]",
-          )}
-        >
-          <svg viewBox="0 0 40 40" className="size-[2.6cqw]">
-            {icon}
-          </svg>
-        </span>
+        {icon !== undefined && (
+          <span
+            className={cn(
+              "grid size-[3.4cqw] shrink-0 place-items-center rounded-full border-[0.18cqw] border-[#ffc933] shadow-[0_0_0.8cqw_#ffc933]",
+              socket === "light" ? "bg-[#f8ecd0]" : "bg-[#24140a]",
+            )}
+          >
+            <svg viewBox="0 0 40 40" className="size-[2.6cqw]">
+              {icon}
+            </svg>
+          </span>
+        )}
         <span className="flex min-w-0 flex-col gap-[0.35cqw]">
           <span className="text-[1.35cqw] leading-none font-bold text-[#ffd83a] italic">
             {name}

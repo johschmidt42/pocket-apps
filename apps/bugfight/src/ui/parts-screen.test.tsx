@@ -55,6 +55,10 @@ it("chooses the way and the step of each part of the Kernspucker, from the plain
   expect(within(step).getByRole("radio", { name: "3" })).toHaveAccessibleDescription(
     TEXTS.en.wayValues.pierce[2],
   );
+  // The board of a step says "Step 3", and it ends at the right edge of the panel: the panel cut it (the user, 2026-12-22).
+  await user.hover(within(step).getByRole("radio", { name: "3" }));
+  // eslint-disable-next-line testing-library/no-node-access -- the board is only for the eyes: it has no role
+  expect(screen.getByText("Step 3").closest("div")).toHaveClass("right-0");
   await user.hover(within(top).getByRole("radio", { name: "Sight" }));
   // The board of the tip, not the hidden description of the item.
   expect(

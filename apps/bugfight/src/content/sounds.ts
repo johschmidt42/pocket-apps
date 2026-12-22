@@ -820,7 +820,6 @@ export const SOUND_NAMES = [
   "jawDash",
   "jawSnap",
   "thunder",
-  "waveStart",
   "waveDone",
   "flowerGlow",
   "lessonStep",
@@ -1407,7 +1406,10 @@ const CATALOG = {
   webMended: takes("webMended", [0.13, 0.13, 0.15], 0.6), // -42
   leafHit: takes("leafHit", [0.24, 0.23, 0.2], 0.4), // -42
   leafTorn: takes("leafTorn", [0.22, 0.23, 0.22], 0.6), // -37
-  waveDone: takes("waveDone", [0.45, 0.44, 0.45], 1.1), // -31
+  // Seven cheers after a wave: no jingle. The first one, and a horn at the start of each wave, were very annoying (the
+  // player, 2026-12-22). A new wave has no sound now.
+  // One of two cheers at random (the player): "Woohoo, yeah!", or "Woo-hoo!" and a buzz of the wings.
+  waveDone: { a: anyOf(["sevenCheerYes-1", "sevenCheerWings-1"], 0.45, 1.6) }, // -31
   // The tutorial: Seven reaches a glowing flower, and a step of a lesson is done.
   flowerGlow: takes("flowerGlow", [0.31, 0.28, 0.28], 0.5), // -35
   lessonStep: takes("lessonStep", [0.44, 0.56, 0.52], 0.6), // -33
@@ -1438,7 +1440,6 @@ const CATALOG = {
   beamLoop: oneTake("loop-beamLoop-1", 0.48, 3.2), // -36
   silkWrap: oneTake("silkWrap-2", 0.23, 0.9), // -36
   sevenGag: oneTake("sevenGag-1", 0.37, 1.1), // -32
-  waveStart: oneTake("waveStart-2", 0.5, 1.4), // -30
   enemyRage: oneTake("enemyRage-1", 0.19, 0.6), // -38
   fireantAlarm: oneTake("fireantAlarm-3", 0.19, 1.1), // -38
   mosquitoWarn: oneTake("mosquitoWarn-2", 0.19, 1.1), // -38

@@ -21,7 +21,6 @@ import {
   offersIn,
   openChoiceIn,
   openForkIn,
-  priceFor,
   progressAfterBuy,
   SPECIAL_PLACE_PRICE,
   SPECIAL_PRICES,
@@ -434,45 +433,9 @@ describe("the workshops of chapter 4", () => {
   });
 });
 
-describe("the old key", () => {
-  const worn = { owned: ["key"], worn: ["key"], places: 2 } satisfies CampaignProgress["talismans"];
-  const rich = progressWith({ pollen: 1000, ways: { pierce: 1 } });
-
-  it("takes 10 % off each price in the workshop, and only while Seven wears it", () => {
-    const pricesWith = (talismans: CampaignProgress["talismans"]) =>
-      offersIn(LATE, { ...rich, talismans }).flatMap(({ item, state }) =>
-        state.kind === "price" ? [[item, state.price] as const] : [],
-      );
-    const full = new Map<string, number>(pricesWith({ ...worn, worn: [] }));
-    expect(full.size).toBeGreaterThan(6);
-    expect(pricesWith(worn)).toEqual(
-      [...full].map(([item, price]) => [item, Math.round(price * 0.9)]),
-    );
-    expect(priceFor({ talismans: worn }, 10)).toBe(9);
-  });
-
-  it("costs its full price, and the next purchase is cheaper at once", () => {
-    const shop: Shop = { stock: { ...LATE.stock, talismans: ["key", "amber"] } };
-    const bought = progressAfterBuy(shop, rich, "key");
-    expect(bought.pollen).toBe(1000 - TALISMAN_PRICES.key);
-    const next = progressAfterBuy(shop, bought, "amber");
-    expect(bought.pollen - next.pollen).toBe(Math.round(TALISMAN_PRICES.amber * 0.9));
-    // Also the second way of a fork: he pays less, and has both ways.
-    const second = progressAfterBuy(shop, bought, "split");
-    expect(bought.pollen - second.pollen).toBe(Math.round(WAY_PRICE * 0.9));
-    expect(second.ways).toEqual({ pierce: 1, split: 1 });
-  });
-
-  it("lets Seven buy a thing that he cannot pay without it", () => {
-    const poor = progressWith({ pollen: 110, talismans: { owned: ["key"], worn: [], places: 2 } });
-    expect(stateOf(LATE, poor, "amber")).toEqual({ kind: "price", price: 120, missing: 10 });
-    expect(stateOf(LATE, { ...poor, talismans: worn }, "amber")).toMatchObject({ missing: 0 });
-  });
-});
-
 describe("the workshops of chapter 5", () => {
   const shopWith = (name: keyof typeof STOCKS_OF_CHAPTER_5): Shop => ({
-    stock: { ...STOCKS_OF_CHAPTER_5[name], talismans: ["key", "rubber"] },
+    stock: { ...STOCKS_OF_CHAPTER_5[name], talismans: ["amber", "rubber"] },
   });
   const owner = progressWith({
     pollen: 2000,

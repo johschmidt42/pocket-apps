@@ -6,11 +6,12 @@ import {
   STOCK_OF_CHAPTER_3,
   STOCK_OF_CHAPTER_4,
   STOCKS_OF_CHAPTER_5,
+  withAllOwned,
   type WorkshopGreeting,
 } from "../content/campaign.ts";
 import { NO_FORKS, STONE_FORK, WAY_PRICE } from "../content/forks.ts";
 import { NO_SPECIALS } from "../content/gear.ts";
-import { TALISMANS } from "../content/talismans.ts";
+import { NO_TALISMANS, TALISMANS } from "../content/talismans.ts";
 import { NO_UPGRADES } from "../content/upgrades.ts";
 import {
   ONLY_SPOTS,
@@ -61,6 +62,12 @@ type View = {
 it("keeps the text of the last step of each special weapon short: it has to fit the bubble", () => {
   for (const { powerFeatures } of Object.values(TEXTS)) {
     for (const text of Object.values(powerFeatures)) expect(text.length).toBeLessThanOrEqual(36);
+  }
+});
+
+it("keeps the line over the steps of each thing short: it has to fit the bubble", () => {
+  for (const { itemBriefs } of Object.values(TEXTS)) {
+    for (const text of Object.values(itemBriefs)) expect(text.length).toBeLessThanOrEqual(44);
   }
 });
 
@@ -139,7 +146,7 @@ it("shows the things on the workbench with their prices; a click on one buys it,
   const user = userEvent.setup();
   await user.click(
     screen.getByRole("button", {
-      name: "Bigger magazine: Step 0 of 5. Now: 24 shots. Next step: 28 shots. Buy for 150 pollen",
+      name: "Bigger magazine: Step 0 of 5. More shots in your magazine. Now: 24 shots. Next step: 28 shots. Buy for 150 pollen",
     }),
   );
   expect(calls.onBuy).toHaveBeenCalledWith("magazine");
@@ -266,13 +273,10 @@ it("paints Seven in another color for 10 pollen, if he has them", async () => {
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Red: In use" }));
   expect(calls.onPaint).not.toHaveBeenCalled();
-  const yellow = screen.getByRole("button", { name: "Color Yellow: 10 pollen" });
-  await user.hover(yellow);
-  expect(screen.getByText("I paint you in this color for 10 pollen.")).toBeVisible();
-  await user.click(yellow);
+  await user.click(screen.getByRole("button", { name: "Color Yellow: 10 pollen" }));
   expect(calls.onPaint).toHaveBeenCalledExactlyOnceWith("yellow");
   rerender({ progress: { pollen: 9 } });
-  await user.click(yellow);
+  await user.click(screen.getByRole("button", { name: "Color Yellow: 10 pollen" }));
   expect(calls.onPaint).toHaveBeenCalledOnce();
 });
 
@@ -314,13 +318,13 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
   ).toHaveAttribute("aria-disabled", "false");
   expect(
     screen.getByRole("button", {
-      name: "Piercing stones (In use): Step 1 of 3. Now: through 1 enemy, keeps 75 % damage. Next step: through 2 enemies, keeps 85 %. Buy for 200 pollen",
+      name: "Piercing stones (In use): Step 1 of 3. Your stones fly on through enemies. Now: 1 enemy, keeps 75 % damage. Next step: 2 enemies, keeps 85 %. Buy for 200 pollen",
     }),
   ).toBeVisible();
   rerender({ progress: { ways: { pierce: 2 } } });
   expect(
     screen.getByRole("button", {
-      name: /^Piercing stones \(In use\): Step 2 of 3\. Now: through 2 enemies, keeps 85 %\. Next step: through 3 enemies, full damage\./,
+      name: /^Piercing stones \(In use\): Step 2 of 3\. Your stones fly on through enemies\. Now: 2 enemies, keeps 85 %\. Next step: 3 enemies, full damage\./,
     }),
   ).toBeVisible();
 });
@@ -335,7 +339,7 @@ it("shows all steps of a way in the bubble, also the ones of a later chapter", a
     .hover(screen.getByRole("button", { name: "Splitting stones (In use): Comes later" }));
   for (const step of ["2 splinters, 50 % damage each", "3 splinters", "4 splinters"])
     expect(screen.getByText(whole(step))).toBeVisible();
-  expect(screen.getByText("Step 3")).toBeVisible();
+  expect(screen.getByText("Step 3:")).toBeInTheDocument();
 });
 
 it("shows the strength and the size of the magazine on the board, with what the upgrade added", () => {
@@ -361,8 +365,8 @@ it("has room for the three forks in chapter 3: the drums, the snowberries, and t
   expect(screen.getByRole("button", { name: "Refill drum (In use): Comes later" })).toBeVisible();
   const user = userEvent.setup();
   await user.hover(screen.getByRole("button", { name: /^Finale drum: Step 0 of 3\./ }));
-  expect(screen.getByText("last stone bursts: 4 times the damage")).toBeVisible();
-  expect(screen.getByText("last 3 stones burst")).toBeVisible();
+  expect(screen.getByText("1 stone, 4 times the damage")).toBeVisible();
+  expect(screen.getByText("the last 3 stones")).toBeVisible();
   await openPage(user, /^Special weapons/);
   await user.click(screen.getByRole("button", { name: /^Snowberries: .* Buy for 120 pollen$/ }));
   await openPage(user, /^Talismans/);
@@ -383,7 +387,7 @@ it("sells the power of each special weapon as its next steps, and changes to one
   const user = userEvent.setup();
   await user.click(
     screen.getByRole("button", {
-      name: "Chestnut Rocket (In use): Step 2 of 4. Now: +25 % damage, circle +12 %. Next step: +50 % damage, circle +24 %. Buy for 200 pollen",
+      name: "Chestnut Rocket (In use): Step 2 of 4. Bursts at the first enemy in a big circle. Now: +25 % damage, circle +12 %. Next step: +50 % damage, circle +24 %. Buy for 200 pollen",
     }),
   );
   expect(calls.onBuy).toHaveBeenLastCalledWith("rocket");
@@ -437,7 +441,7 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
       name: /^Chili coating: Step 0 of 3\. .* it replaces Resin coating\./,
     }),
   );
-  expect(screen.getByText(whole("fire: +190 %, jumps to 2 enemies"))).toBeVisible();
+  expect(screen.getByText(whole("+190 %, jumps to 2 enemies"))).toBeVisible();
   await user.click(
     screen.getByRole("button", {
       name: /^Piercing stones \(In use\): Step 1 of 3\. .* 200 pollen$/,
@@ -461,7 +465,6 @@ it("sells the attachment in chapter 5: five trays with two ways, and the strengt
       pollen: 900,
       ways: { pierce: 3, chili: 2, long: 3, refill: 2, sight: 1 },
       forks: { core: "pierce", coat: "chili", barrel: "long", drum: "refill", top: "sight" },
-      talismans: { owned: ["key"], worn: ["key"], places: 3 },
     },
     shop: { stock: { ...STOCKS_OF_CHAPTER_5.second, talismans: ["rubber", "pearl"] } },
   });
@@ -471,16 +474,15 @@ it("sells the attachment in chapter 5: five trays with two ways, and the strengt
   // The two ways of a fork have an "or" between them. Of the strength and the magazine, he can buy both.
   expect(screen.getAllByText("or")).toHaveLength(5);
   const user = userEvent.setup();
-  // The old key takes 10 % off each price.
   await user.click(
     screen.getByRole("button", {
-      name: /^Sight attachment \(In use\): Step 1 of 3\. .* Buy for 252 pollen$/,
+      name: /^Sight attachment \(In use\): Step 1 of 3\. .* Buy for 280 pollen$/,
     }),
   );
   await openPage(user, /^Special weapons/);
-  await user.click(screen.getByRole("button", { name: /^Champagne Cork: .* Buy for 117 pollen$/ }));
+  await user.click(screen.getByRole("button", { name: /^Champagne Cork: .* Buy for 130 pollen$/ }));
   await openPage(user, /^Talismans/);
-  await user.click(screen.getByRole("button", { name: /^Rubber ring: .* Buy for 144 pollen$/ }));
+  await user.click(screen.getByRole("button", { name: /^Rubber ring: .* Buy for 160 pollen$/ }));
   expect(calls.onBuy.mock.calls).toEqual([["sight"], ["cork"], ["rubber"]]);
 });
 
@@ -495,10 +497,44 @@ it("has its own page for the colors of Seven in a large workshop", async () => {
   expect(screen.getByRole("button", { name: "Red: In use" })).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Color Yellow: 10 pollen" }));
   expect(calls.onPaint).toHaveBeenCalledExactlyOnceWith("yellow");
-  expect(screen.getByText("I paint you in this color for 10 pollen.")).toBeVisible();
-  // On another page, the bubble does not speak of the color any more.
+  // The mechanic talks about her paint, not about one color. On another page, she says her usual words again.
+  expect(screen.getByText(TEXTS.en.paintWords)).toBeVisible();
   await openPage(user, /^Talismans/);
-  expect(screen.queryByText("I paint you in this color for 10 pollen.")).not.toBeInTheDocument();
+  expect(screen.queryByText(TEXTS.en.paintWords)).not.toBeInTheDocument();
+});
+
+it("closes the pages with nothing to buy: with a check mark, or with a lock when a later workshop sells more", async () => {
+  const full = withAllOwned({ ...NEW_PROGRESS, pollen: 900 });
+  const shop = { stock: { ...STOCK_OF_CHAPTER_3, talismans: ["maple", "nettle"] as const } };
+  const { rerender } = workshop({ shop, progress: full });
+  // The open page stays open, also with nothing left on it.
+  expect(screen.getByRole("tab", { name: /^Seed Spitter/, selected: true })).toBeEnabled();
+  expect(screen.getByRole("tab", { name: "Talismans(you have it all)" })).toBeDisabled();
+  const user = userEvent.setup();
+  await openPage(user, /^Color$/);
+  expect(screen.getByRole("tab", { name: /^Seed Spitter/ })).toBeDisabled();
+  // He has all steps of the basics that chapter 3 sells, but not the ones of the later chapters.
+  rerender({
+    progress: { ...full, upgrades: { ...STOCK_OF_CHAPTER_3.upgrades }, talismans: NO_TALISMANS },
+  });
+  expect(screen.getByRole("tab", { name: "Basics(more in a later workshop)" })).toBeDisabled();
+  // A thing that is only too dear keeps its page open.
+  rerender({ progress: { ...full, pollen: 0, talismans: NO_TALISMANS } });
+  expect(screen.getByRole("tab", { name: /^Talismans/ })).toBeEnabled();
+});
+
+it("says what a thing with steps does in one line over them, also when Seven has it", async () => {
+  workshop();
+  const user = userEvent.setup();
+  await user.hover(screen.getByRole("button", { name: /^Chestnut Rocket/ }));
+  expect(screen.getByText(TEXTS.en.itemBriefs.rocket)).toBeVisible();
+  expect(screen.getByText(TEXTS.en.powerStarts.rocket)).toBeVisible();
+  await user.hover(screen.getByRole("button", { name: /^More strength/ }));
+  expect(screen.getByText(TEXTS.en.itemBriefs.strength)).toBeVisible();
+  // Before he has a weapon, the bubble has its whole text.
+  await user.hover(screen.getByRole("button", { name: /^Silk Bomb/ }));
+  expect(screen.queryByText(TEXTS.en.itemBriefs.silk)).not.toBeInTheDocument();
+  expect(screen.getByText(whole(TEXTS.en.itemTexts.silk))).toBeVisible();
 });
 
 it("shows one page of a large workshop at a time, and each tab says what waits there", async () => {
@@ -558,4 +594,23 @@ it("marks the things that are new here and the new steps, and the mark stays aft
   expect(calls.onBuy).toHaveBeenCalledWith("rocket");
   expect(screen.queryByText("Upgrade!")).not.toBeInTheDocument();
   expect(screen.getByText("New!")).toBeVisible();
+});
+
+it("offers no next step for an upgrade or a spot that Seven cannot buy here", async () => {
+  workshop({
+    shop: { stock: { ...STOCK, upgrades: { strength: 2, magazine: 5, charges: 0 } } },
+    progress: { spots: 7, upgrades: { strength: 2, magazine: 5, charges: 0 } },
+  });
+  const user = userEvent.setup();
+  await user.hover(screen.getByRole("button", { name: "Bigger magazine: Highest step" }));
+  expect(screen.getByText("Now")).toBeVisible();
+  // On the board of the basics, and in the bubble.
+  expect(screen.getAllByText("42 shots")).toHaveLength(2);
+  expect(screen.queryByText("Next step")).not.toBeInTheDocument();
+  expect(screen.queryByText(whole(TEXTS.en.itemTexts.magazine))).not.toBeInTheDocument();
+  await user.hover(screen.getByRole("button", { name: /: Comes later$/ }));
+  expect(screen.getByText("Now")).toBeVisible();
+  expect(screen.queryByText("Next step")).not.toBeInTheDocument();
+  await user.hover(screen.getByRole("button", { name: "A spot: All spots" }));
+  expect(screen.getByText(`${TEXTS.en.spotsHeld} Your spots: 7 of 7.`)).toBeVisible();
 });

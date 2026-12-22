@@ -40,9 +40,8 @@ it("puts up to three talismans on Seven: a fourth one takes the place of the old
   const { user, onBack } = renderTalismans();
   const group = screen.getByRole("toolbar", { name: "Talismans 0/3" });
   const item = (name: string) => within(group).getByRole("button", { name });
-  // The pollen pouch and the old key do nothing in the free play.
+  // The pollen pouch does nothing in the free play.
   expect(within(group).queryByRole("button", { name: "Pollen pouch" })).toBeNull();
-  expect(within(group).queryByRole("button", { name: "Old key" })).toBeNull();
   // Before a choice, the board tells what to do.
   expect(board(TEXTS.en.talismanHint(3))).toBeInTheDocument();
   for (const name of ["Rubber ring", "Royal jelly", "Maple seed", "Diving bell"]) {

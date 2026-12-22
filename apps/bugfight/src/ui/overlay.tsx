@@ -9,7 +9,7 @@ import { WorkshopScreen } from "./workshop-screen.tsx";
 import { highestFirePower, isClosed, shownLevel, soldBefore } from "../content/campaign.ts";
 import { gearInLevel, gearOf } from "../content/gear.ts";
 import { DeviceContext } from "./device.ts";
-import { openChoiceIn, openForkIn, priceFor, shopOf } from "../content/workshop.ts";
+import { openChoiceIn, openForkIn, shopOf } from "../content/workshop.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { BoostTimers } from "./boost-timers.tsx";
@@ -378,7 +378,7 @@ export function Overlay({
           items={choice}
           greeting={shop.greeting ?? "fork"}
           under={fork === null ? null : underOf(fork, info.progress.forks)}
-          later={priceFor(info.progress, WAY_PRICE)}
+          later={WAY_PRICE}
           onTake={game.buy}
           onHover={game.hoverWorkbench}
         />

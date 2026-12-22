@@ -476,6 +476,11 @@ describe("the options in the address", () => {
     expect(readOptions("")).toEqual({ debug: false, hitAreas: false, bot: false });
   });
 
+  it("give Seven all things of the workshops", () => {
+    expect(readOptions("?campaign=mantis-workshop&owned=all")).toMatchObject({ allOwned: true });
+    expect(readOptions("?owned=some")).not.toHaveProperty("allOwned");
+  });
+
   it("come from the query", () => {
     expect(
       readOptions(

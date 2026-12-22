@@ -2,7 +2,7 @@ import { isOneOf } from "@pocket-apps/core/one-of";
 import { COATING_FORK, DRUM_FORK, FORK_WAYS, FORKS } from "../content/forks.ts";
 import { TALISMANS } from "../content/talismans.ts";
 import { UPGRADE_NAMES } from "../content/upgrades.ts";
-import type { WorkbenchItem } from "../content/workshop.ts";
+import type { Offer, WorkbenchItem } from "../content/workshop.ts";
 
 /** The pages of a large workshop, in the order of their tabs. */
 export const SHOP_PAGES = ["basics", "spitter", "specials", "talismans", "colors"] as const;
@@ -47,37 +47,37 @@ export type BenchLayout = ZoneLayout | "choice";
  */
 export const BENCH_PLACES = {
   // The workshop of chapter 1 and 2: two pairs (a), and two columns at the right (c, d).
-  a1: { x: -690, y: 150, fill: 92 },
-  a2: { x: -500, y: 150, fill: 92 },
-  a3: { x: -290, y: 150, fill: 92 },
-  a4: { x: -100, y: 150, fill: 92 },
-  c1: { x: 120, y: 150, fill: 92 },
-  c2: { x: 310, y: 150, fill: 92 },
-  d1: { x: 120, y: -128, fill: 92 },
-  d2: { x: 310, y: -128, fill: 92 },
+  a1: { x: -686, y: 160, fill: 92 },
+  a2: { x: -504, y: 160, fill: 92 },
+  a3: { x: -286, y: 160, fill: 92 },
+  a4: { x: -104, y: 160, fill: 92 },
+  c1: { x: 120, y: 160, fill: 92 },
+  c2: { x: 310, y: 160, fill: 92 },
+  d1: { x: 120, y: -118, fill: 92 },
+  d2: { x: 310, y: -118, fill: 92 },
   spot: { x: 512, y: -300, fill: 92 },
   // The basics, beside the board.
-  m1: { x: -450, y: -128, fill: 92 },
-  m2: { x: -285, y: -128, fill: 92 },
-  m3: { x: -120, y: -128, fill: 92 },
+  m1: { x: -450, y: -118, fill: 92 },
+  m2: { x: -285, y: -118, fill: 92 },
+  m3: { x: -120, y: -118, fill: 92 },
   // The page of the "Kernspucker": three pairs (p), and two pairs under them (q).
-  p1: { x: -641, y: 124, fill: 100 },
-  p2: { x: -457, y: 124, fill: 100 },
-  p3: { x: -212, y: 124, fill: 100 },
-  p4: { x: -28, y: 124, fill: 100 },
-  p5: { x: 217, y: 124, fill: 100 },
-  p6: { x: 401, y: 124, fill: 100 },
-  q1: { x: -641, y: -141, fill: 100 },
-  q2: { x: -457, y: -141, fill: 100 },
-  q3: { x: -212, y: -141, fill: 100 },
-  q4: { x: -28, y: -141, fill: 100 },
+  p1: { x: -645, y: 134, fill: 100 },
+  p2: { x: -453, y: 134, fill: 100 },
+  p3: { x: -216, y: 134, fill: 100 },
+  p4: { x: -24, y: 134, fill: 100 },
+  p5: { x: 213, y: 134, fill: 100 },
+  p6: { x: 405, y: 134, fill: 100 },
+  q1: { x: -645, y: -131, fill: 100 },
+  q2: { x: -453, y: -131, fill: 100 },
+  q3: { x: -216, y: -131, fill: 100 },
+  q4: { x: -24, y: -131, fill: 100 },
   // The page of the special weapons.
-  k1: { x: -565, y: 122, fill: 115 },
-  k2: { x: -120, y: 122, fill: 115 },
-  k3: { x: 325, y: 122, fill: 115 },
-  k4: { x: -565, y: -120, fill: 115 },
-  k5: { x: -120, y: -120, fill: 115 },
-  k6: { x: 325, y: -120, fill: 115 },
+  k1: { x: -565, y: 124, fill: 115 },
+  k2: { x: -120, y: 124, fill: 115 },
+  k3: { x: 325, y: 124, fill: 115 },
+  k4: { x: -565, y: -116, fill: 115 },
+  k5: { x: -120, y: -116, fill: 115 },
+  k6: { x: 325, y: -116, fill: 115 },
   // The pages of the basics and of the talismans.
   l1: { x: -565, y: 40, fill: 150 },
   l2: { x: -120, y: 40, fill: 150 },
@@ -86,40 +86,40 @@ export const BENCH_PLACES = {
   pot: { x: 628, y: -112, fill: 88 },
   // The gear: the ways of the stones in one row (g), the pairs of the barrel and the drum under them (h), the pair of the
   // attachment (i), the special weapons (s), and the talismans in three rows with six places (t, u, o).
-  g1: { x: -706, y: 82, fill: 84 },
-  g2: { x: -560, y: 82, fill: 84 },
-  g3: { x: -414, y: 82, fill: 84 },
-  g4: { x: -268, y: 82, fill: 84 },
-  h1: { x: -706, y: -100, fill: 84 },
-  h2: { x: -560, y: -100, fill: 84 },
-  h3: { x: -414, y: -100, fill: 84 },
-  h4: { x: -268, y: -100, fill: 84 },
-  i1: { x: -706, y: -282, fill: 84 },
-  i2: { x: -560, y: -282, fill: 84 },
-  s1: { x: -64, y: 194, fill: 84 },
-  s2: { x: 78, y: 194, fill: 84 },
-  s3: { x: 220, y: 194, fill: 84 },
-  s4: { x: 362, y: 194, fill: 84 },
-  s5: { x: 504, y: 194, fill: 84 },
-  s6: { x: 646, y: 194, fill: 84 },
-  t1: { x: -64, y: 4, fill: 84 },
-  t2: { x: 78, y: 4, fill: 84 },
-  t3: { x: 220, y: 4, fill: 84 },
-  t4: { x: 362, y: 4, fill: 84 },
-  t5: { x: 504, y: 4, fill: 84 },
-  t6: { x: 646, y: 4, fill: 84 },
-  u1: { x: -64, y: -153, fill: 84 },
-  u2: { x: 78, y: -153, fill: 84 },
-  u3: { x: 220, y: -153, fill: 84 },
-  u4: { x: 362, y: -153, fill: 84 },
-  u5: { x: 504, y: -153, fill: 84 },
-  u6: { x: 646, y: -153, fill: 84 },
-  o1: { x: -64, y: -310, fill: 84 },
-  o2: { x: 78, y: -310, fill: 84 },
-  o3: { x: 220, y: -310, fill: 84 },
-  o4: { x: 362, y: -310, fill: 84 },
-  o5: { x: 504, y: -310, fill: 84 },
-  o6: { x: 646, y: -310, fill: 84 },
+  g1: { x: -706, y: 89, fill: 84 },
+  g2: { x: -570, y: 89, fill: 84 },
+  g3: { x: -396, y: 89, fill: 84 },
+  g4: { x: -260, y: 89, fill: 84 },
+  h1: { x: -706, y: -105, fill: 84 },
+  h2: { x: -570, y: -105, fill: 84 },
+  h3: { x: -396, y: -105, fill: 84 },
+  h4: { x: -260, y: -105, fill: 84 },
+  i1: { x: -706, y: -299, fill: 84 },
+  i2: { x: -570, y: -299, fill: 84 },
+  s1: { x: -64, y: 204, fill: 84 },
+  s2: { x: 78, y: 204, fill: 84 },
+  s3: { x: 220, y: 204, fill: 84 },
+  s4: { x: 362, y: 204, fill: 84 },
+  s5: { x: 504, y: 204, fill: 84 },
+  s6: { x: 646, y: 204, fill: 84 },
+  t1: { x: -64, y: 14, fill: 84 },
+  t2: { x: 78, y: 14, fill: 84 },
+  t3: { x: 220, y: 14, fill: 84 },
+  t4: { x: 362, y: 14, fill: 84 },
+  t5: { x: 504, y: 14, fill: 84 },
+  t6: { x: 646, y: 14, fill: 84 },
+  u1: { x: -64, y: -143, fill: 84 },
+  u2: { x: 78, y: -143, fill: 84 },
+  u3: { x: 220, y: -143, fill: 84 },
+  u4: { x: 362, y: -143, fill: 84 },
+  u5: { x: 504, y: -143, fill: 84 },
+  u6: { x: 646, y: -143, fill: 84 },
+  o1: { x: -64, y: -300, fill: 84 },
+  o2: { x: 78, y: -300, fill: 84 },
+  o3: { x: 220, y: -300, fill: 84 },
+  o4: { x: 362, y: -300, fill: 84 },
+  o5: { x: 504, y: -300, fill: 84 },
+  o6: { x: 646, y: -300, fill: 84 },
   // The two things of a choice.
   left: { x: -500, y: 110, fill: 190 },
   right: { x: 40, y: 110, fill: 190 },
@@ -145,6 +145,26 @@ export function pageOf(item: WorkbenchItem): ShopPage | null {
   if (zone === "special") return "specials";
   if (zone === "talisman") return "talismans";
   return zone === "basics" ? "basics" : "spitter";
+}
+
+/**
+ * What a page of a workshop has for the player now (the user, 2026-12-22: a page with nothing to buy is closed):
+ * - "open": something is for sale, also a thing that is too dear for him now. The colors are always for sale.
+ * - "later": he has all that this workshop sells there. A later one sells more steps.
+ * - "done": he has all of it.
+ */
+export type PageSale = "open" | "later" | "done";
+
+/** What this page has for the player now. */
+export function saleOn(offers: readonly Offer[], page: ShopPage): PageSale {
+  const kinds = offers.filter(({ item }) => pageOf(item) === page).map(({ state }) => state.kind);
+  if (page === "colors" || kinds.includes("price")) return "open";
+  return kinds.includes("most") ? "later" : "done";
+}
+
+/** The page that a workshop shows first: the first one with something to buy. With nothing left, the colors. */
+export function firstPageOf(offers: readonly Offer[]): ShopPage {
+  return SHOP_PAGES.find((page) => saleOn(offers, page) === "open") ?? "colors";
 }
 
 /** The layout of a workshop with these things: with the ways of the drum or of the coating, it shows one page at a time. */
@@ -256,16 +276,19 @@ const MAT_COLORS: Record<BenchZone, string> = {
 
 /**
  * The mat of each fork: every decision has its own one (the user, 2026-12-22). It is as wide as both ways, also with only one of
- * them on it. It goes this far over and under the middle of the ways.
+ * them on it. It goes this far over and under the middle of the ways. Its seam is the frame of the pair: the HTML puts the halves
+ * of the two ways inside it, with the same gap on all sides (`ui/way-pairs.tsx`; a test checks it).
  */
 const FORK_MATS: Record<
   "shop" | "spitter" | "gear",
   { width: number; over: number; under: number }
 > = {
-  shop: { width: 392, over: 95, under: 158 },
-  spitter: { width: 412, over: 90, under: 160 },
-  gear: { width: 286, over: 74, under: 102 },
+  shop: { width: 392, over: 80, under: 168 },
+  spitter: { width: 412, over: 80, under: 173 },
+  gear: { width: 298, over: 66, under: 122 },
 };
+/** The seam of a mat goes round this far inside its edge. */
+export const MAT_SEAM = 10;
 
 /** The layouts with a mat for each zone. A page of a large workshop has only one mat, but the page of the ways has one for each fork. */
 type MixedLayout = "shop" | "gear";
@@ -280,16 +303,20 @@ const RIGHT_SIDES: Record<MixedLayout, readonly [number, number]> = {
 /** The right edge of the mat of a page. All pages have the same width, also with a free place in a row. */
 const PAGE_RIGHT_EDGE = 548;
 
-/** A mat goes this far over the middle of its first row, and this far under the middle of its last row. */
+/**
+ * A mat goes this far over the middle of its first row, and this far under the middle of its last row. The mats of all pages
+ * start at the same height: the tabs stand on their top edge (`ui/bench-pages.tsx`).
+ */
 const MAT_EDGES: Record<Exclude<ZoneLayout, "spitter">, { over: number; under: number }> = {
-  shop: { over: 95, under: 150 },
+  // A tag with a price ends about 150 under the middle, and 158 on the page of the special weapons: it stays inside the seam.
+  shop: { over: 85, under: 170 },
   // The board with the values of Seven lies under the things.
-  basics: { over: 172, under: 275 },
-  specials: { over: 90, under: 175 },
-  talismans: { over: 172, under: 200 },
-  colors: { over: 172, under: 200 },
-  // The rows of the gear are nearer to each other.
-  gear: { over: 76, under: 114 },
+  basics: { over: 174, under: 275 },
+  specials: { over: 90, under: 189 },
+  talismans: { over: 174, under: 212 },
+  colors: { over: 174, under: 200 },
+  // The rows of the gear are nearer to each other. A tag with a button ends 105 under the middle: it stays inside the seam.
+  gear: { over: 66, under: 124 },
 };
 
 /** The color of the mat of each page. The tab has the same color (`ui/bench-pages.tsx`). */

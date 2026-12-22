@@ -22,8 +22,8 @@ describe("the overview of all upgrades", () => {
       expect.arrayContaining(["Chapter 1 · The Ant Nest", "Chapter 5 · The Vaulted Cellar"]),
     );
     const stones = line(/^Piercing stones/).getAllByRole("cell");
-    expect(stones[0]).toHaveTextContent("Step 1Freethrough 1 enemy");
-    expect(stones[1]).toHaveTextContent("Step 2200 pollenthrough 2 enemies, keeps 85 %");
+    expect(stones[0]).toHaveTextContent("Step 1Free1 enemy");
+    expect(stones[1]).toHaveTextContent("Step 2200 pollen2 enemies, keeps 85 %");
     expect(stones[3]).toHaveTextContent("");
     const strength = line(/^More strength/).getAllByRole("cell");
     expect(strength[0]).toHaveTextContent("+25 % damage");
@@ -53,7 +53,7 @@ describe("the overview of all upgrades", () => {
     await user.click(screen.getByRole("radio", { name: "Special weapons" }));
     // The rocket itself is its first step. The next ones are its own power.
     const rocket = line(/^Chestnut Rocket/).getAllByRole("cell");
-    expect(rocket[0]).toHaveTextContent("Step 1You have itFreeplain strength");
+    expect(rocket[0]).toHaveTextContent("Step 1You have itFreeone big blast");
     expect(rocket[0]).toHaveTextContent("Step 2You have it120 pollen+25 % damage, circle +12 %");
     expect(rocket[1]).toHaveTextContent("200 pollen+50 % damage, circle +24 %");
     expect(line(/^Snowberries/).getAllByRole("cell")[2]).toHaveTextContent("120 pollen");

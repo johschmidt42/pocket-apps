@@ -10,14 +10,16 @@ import { FORK_WAYS, FORKS, STONE_FORK } from "../content/forks.ts";
 import { gearOf } from "../content/gear.ts";
 import { TALISMAN_CHAPTERS, TALISMANS } from "../content/talismans.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
-import { offersIn, shopOf } from "../content/workshop.ts";
+import { offersIn, shopOf, type Offer, type WorkbenchItem } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import {
   BENCH_PLACES,
   CHOICE_MATS,
+  firstPageOf,
   matsOf,
   pageOf,
   placed,
+  saleOn,
   SHOP_PAGES,
   shopLayoutOf,
   zoneOf,
@@ -134,7 +136,7 @@ describe("the places on the workbench", () => {
     const places = things.map(({ place }) => BENCH_PLACES[place]);
     for (const [index, one] of places.entries()) {
       for (const other of places.slice(index + 1)) {
-        expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThan(140);
+        expect(Math.hypot(one.x - other.x, one.y - other.y)).toBeGreaterThan(135);
       }
     }
   });
@@ -200,4 +202,19 @@ describe("the places on the workbench", () => {
       });
     }
   });
+});
+
+it("opens a workshop on the first page with something to buy, and on the colors with nothing left", () => {
+  const offer = (item: WorkbenchItem, state: Offer["state"]): Offer => ({
+    item,
+    steps: null,
+    state,
+  });
+  const strength = offer("strength", { kind: "most" });
+  const pierce = offer("pierce", { kind: "all" });
+  const silk = offer("silk", { kind: "price", price: 120, missing: 120 });
+  expect(firstPageOf([strength, pierce, silk])).toBe("specials");
+  expect(firstPageOf([strength, pierce])).toBe("colors");
+  expect(saleOn([strength, pierce], "basics")).toBe("later");
+  expect(saleOn([strength, pierce], "spitter")).toBe("done");
 });

@@ -17,33 +17,37 @@ type PairPlace = { tray: string; coin: string };
 
 const BIG_COIN = "size-[3.9cqw] text-[1.15cqw]";
 const SMALL_COIN = "size-[2.5cqw] text-[0.85cqw]";
-/** The tray under a pair in each layout, without its place. */
-const BIG_TRAY = "h-[12.7cqw] w-[23.6cqw] -translate-y-[3.5cqw]";
-const GEAR_TRAY = "h-[10cqw] w-[16.7cqw] -translate-y-[3.8cqw]";
+/**
+ * The tray under a pair in each layout, without its place: the seam of its mat in the picture is its frame (`FORK_MATS`), and the
+ * two halves have the same gap to the seam on all sides.
+ */
+const SHOP_TRAY = "h-[14.25cqw] w-[23.25cqw] -translate-y-[4.38cqw] gap-[0.5cqw] p-[0.5cqw]";
+const PAGE_TRAY = "h-[14.56cqw] w-[24.5cqw] -translate-y-[4.38cqw] gap-[0.5cqw] p-[0.5cqw]";
+const GEAR_TRAY = "h-[10.5cqw] w-[17.38cqw] -translate-y-[3.5cqw] gap-[0.38cqw] p-[0.38cqw]";
 
 /** The place of each pair in each layout: its middle, as in `OFFER_PLACES`. */
 const PAIRS: Record<ZoneLayout, Partial<Record<ForkId, PairPlace>>> = {
   shop: {
-    stones: pair("top-[33.33%] left-[12.81%]", BIG_TRAY, BIG_COIN),
-    barrel: pair("top-[33.33%] left-[37.81%]", BIG_TRAY, BIG_COIN),
+    stones: pair("top-[32.22%] left-[12.81%]", SHOP_TRAY, BIG_COIN),
+    barrel: pair("top-[32.22%] left-[37.81%]", SHOP_TRAY, BIG_COIN),
   },
   spitter: {
-    stones: pair("top-[36.22%] left-[15.69%]", BIG_TRAY, BIG_COIN),
-    barrel: pair("top-[36.22%] left-[42.5%]", BIG_TRAY, BIG_COIN),
-    drum: pair("top-[36.22%] left-[69.31%]", BIG_TRAY, BIG_COIN),
-    coating: pair("top-[65.67%] left-[15.69%]", BIG_TRAY, BIG_COIN),
-    top: pair("top-[65.67%] left-[42.5%]", BIG_TRAY, BIG_COIN),
+    stones: pair("top-[35.11%] left-[15.69%]", PAGE_TRAY, BIG_COIN),
+    barrel: pair("top-[35.11%] left-[42.50%]", PAGE_TRAY, BIG_COIN),
+    drum: pair("top-[35.11%] left-[69.31%]", PAGE_TRAY, BIG_COIN),
+    coating: pair("top-[64.56%] left-[15.69%]", PAGE_TRAY, BIG_COIN),
+    top: pair("top-[64.56%] left-[42.50%]", PAGE_TRAY, BIG_COIN),
   },
   basics: {},
   specials: {},
   talismans: {},
   colors: {},
   gear: {
-    stones: pair("top-[40.89%] left-[10.44%]", GEAR_TRAY, SMALL_COIN),
-    coating: pair("top-[40.89%] left-[28.69%]", GEAR_TRAY, SMALL_COIN),
-    barrel: pair("top-[61.11%] left-[10.44%]", GEAR_TRAY, SMALL_COIN),
-    drum: pair("top-[61.11%] left-[28.69%]", GEAR_TRAY, SMALL_COIN),
-    top: pair("top-[81.33%] left-[10.44%]", GEAR_TRAY, SMALL_COIN),
+    stones: pair("top-[40.11%] left-[10.12%]", GEAR_TRAY, SMALL_COIN),
+    coating: pair("top-[40.11%] left-[29.50%]", GEAR_TRAY, SMALL_COIN),
+    barrel: pair("top-[61.67%] left-[10.12%]", GEAR_TRAY, SMALL_COIN),
+    drum: pair("top-[61.67%] left-[29.50%]", GEAR_TRAY, SMALL_COIN),
+    top: pair("top-[83.22%] left-[10.12%]", GEAR_TRAY, SMALL_COIN),
   },
 };
 
@@ -83,20 +87,14 @@ export function WayTrays({
   return pairsOf(items, layout).map(({ fork, tray }) => {
     const used = wayAt(progress.forks, fork);
     return (
-      <div
-        key={fork.id}
-        className={cn(
-          "pointer-events-none absolute flex -translate-x-1/2 gap-[0.3cqw] rounded-[1cqw] bg-[#f3dfae]/12 p-[0.3cqw] outline-[0.14cqw] outline-[#ffd98a]/45",
-          tray,
-        )}
-      >
+      <div key={fork.id} className={cn("pointer-events-none absolute flex -translate-x-1/2", tray)}>
         {fork.ways.map((way) => (
           <span
             key={way}
             className={cn(
               "flex-1 rounded-[0.8cqw]",
               used === way &&
-                "bg-[#ffd83a]/14 shadow-[0_0_1.2cqw_rgb(255_201_51/0.45)] outline-[0.26cqw] outline-[#ffc933]",
+                "bg-[#ffd83a]/14 shadow-[0_0_1.2cqw_rgb(255_201_51/0.45)] outline-[0.26cqw] outline-offset-[-0.26cqw] outline-[#ffc933]",
               used !== null && used !== way && items.includes(way) && "bg-black/50",
             )}
           />
