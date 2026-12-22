@@ -156,8 +156,8 @@ export function RoundChoice({
   );
   return (
     <div className="flex flex-col gap-[0.35cqw]">
-      {/* As high as the buttons of the waves, also with the bosses (measured in Chrome at 1280 × 720: 2.1 cqw). */}
-      <div className="flex min-h-[2.1cqw] items-center gap-[0.8cqw]">
+      {/* As high as the buttons of the waves, also with the bosses (measured in Chrome at 1280 × 720: 2.17 cqw with an icon). */}
+      <div className="flex min-h-[2.2cqw] items-center gap-[0.8cqw]">
         <ToggleGroup
           type="single"
           aria-label={texts.fightKind}

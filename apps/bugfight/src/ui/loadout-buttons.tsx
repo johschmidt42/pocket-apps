@@ -64,7 +64,8 @@ export function LoadoutButtons({
       }}
       className={cn(MENU_ITEM, "min-w-0 flex-col items-start gap-[0.3cqw] py-[0.35cqw] not-italic")}
     >
-      <span className={MENU_LABEL}>{label}</span>
+      {/* Letters closer together: without the font Impact (Linux, Android), the label is wider than the button. */}
+      <span className={cn(MENU_LABEL, "tracking-[0.1em]")}>{label}</span>
       {/* Five icons of the parts fit into one third of the panel. */}
       <span className="flex min-w-0 items-center gap-[0.3cqw] text-[1.2cqw] italic">{content}</span>
     </Button>
