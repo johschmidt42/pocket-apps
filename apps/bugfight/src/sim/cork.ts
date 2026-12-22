@@ -6,7 +6,8 @@ import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
 import { damageOf, hurt, touchesTarget } from "./hits.ts";
 import type { Cork, Enemy, GameState, SpecialBurst, SpecialShot } from "./state.ts";
-import { blastOf } from "./upgrades.ts";
+import { leaveFoam } from "./cork-foam.ts";
+import { blastOf, hasFeature } from "./upgrades.ts";
 
 /**
  * The champagne cork (a special weapon, from chapter 5 on): a pinball. It bounces off the edges of the field and off each enemy
@@ -50,6 +51,12 @@ function seek(state: GameState, shot: SpecialShot, cork: Cork): void {
   shot.speedY = ((target.y - shot.y) / far) * CHAMPAGNE_CORK.speed;
 }
 
+/** With the last step of its power, the cork leaves a cloud of foam at each bounce. */
+function foamAt(state: GameState, { x, y }: SpecialShot): void {
+  if (hasFeature(state.player, "cork"))
+    leaveFoam(state, { x, y, ...blastOf(state.player, "cork") });
+}
+
 /** The cork bounces off the edges of the field, as a pinball does. Then it can hit its last enemy again. */
 function bounceOffEdges(state: GameState, shot: SpecialShot, cork: Cork, events: SimEvent[]): void {
   const atSide = Math.abs(shot.x) > WIDE;
@@ -61,6 +68,7 @@ function bounceOffEdges(state: GameState, shot: SpecialShot, cork: Cork, events:
   shot.y = Math.min(Math.max(shot.y, -HIGH), HIGH);
   cork.last = null;
   events.push({ type: "cork-bounce", x: shot.x, y: shot.y, hit: false });
+  foamAt(state, shot);
   seek(state, shot, cork);
 }
 
@@ -100,6 +108,7 @@ export function flyCork(
   if (hurt(state, enemy, damageOf(enemy, "blast", blow), events)) state.enemies.splice(index, 1);
   clearShots(state, { x: shot.x, y: shot.y, radius: foamRadius * size });
   events.push({ type: "cork-bounce", x: shot.x, y: shot.y, hit: true });
+  foamAt(state, shot);
   cork.last = enemy.id;
   cork.left -= 1;
   if (cork.left <= 0) return false;

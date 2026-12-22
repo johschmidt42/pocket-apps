@@ -1,7 +1,7 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { FORK_WAYS } from "../content/forks.ts";
 import { POWER_PRICES, UPGRADE_NAMES, type Upgrades } from "../content/upgrades.ts";
-import { seedsOf, SILK_BOMB, SPECIAL_WEAPONS } from "../content/weapons.ts";
+import { seedsOf, SILK_BOMB, SPECIAL, SPECIAL_WEAPONS } from "../content/weapons.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { blastOf, fullCharges, magazineOfPlayer } from "../sim/upgrades.ts";
@@ -75,6 +75,8 @@ export function stepValues(texts: Texts, item: WorkbenchItem): readonly string[]
   if (isOneOf(FORK_WAYS, item)) return texts.wayValues[item];
   if (!isOneOf(SPECIAL_WEAPONS, item)) return null;
   const powers = POWER_PRICES.map((_, index) => {
+    // The last step gives the feature of the weapon, not more strength.
+    if (index + 1 === SPECIAL.featureStep) return texts.powerFeatures[item];
     const { size, power } = blastOf({ powers: { [item]: index + 1 } }, item);
     const value = texts.powerValues[item];
     return value(moreThanPlain(power), moreThanPlain(size), SILK_BOMB.wrapSeconds * power);

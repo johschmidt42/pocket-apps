@@ -88,8 +88,10 @@ function airWave(): BurstLook {
   return {
     add(x, y) {
       // The burst is at the end of the barrel: the wave goes out from the middle of Seven.
-      const parts = [air.add(x, y - MUZZLE_Y), brass.add(x, y - MUZZLE_Y)];
+      const parts = [air.add(0, 0), brass.add(0, 0)];
       const group = new Group();
+      // The place is on the whole group: the size of the weapon makes it larger around this place.
+      group.position.set(x, y - MUZZLE_Y, 0);
       for (const part of parts) group.add(part.group);
       return {
         group,

@@ -27,6 +27,8 @@ import { movePods, podHits } from "./pods.ts";
 import { moveDoll } from "./bark-doll.ts";
 import { moveVortices } from "./air-vortex.ts";
 import { moveSpin } from "./spring-spin.ts";
+import { moveFoam } from "./cork-foam.ts";
+import { shareLinkedHits } from "./silk-links.ts";
 import { nextWave } from "./round.ts";
 import { cuckooBalls } from "./cuckoo-balls.ts";
 import { moveCocoons } from "./cocoons.ts";
@@ -80,6 +82,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   moveDoll(state, events);
   moveSpin(state, events);
   moveVortices(state, events);
+  moveFoam(state, events);
   fireSpecial(state, alive && input.special && !player.onlyPrimary, events);
   moveCocoons(state, events);
   drySticky(state);
@@ -107,6 +110,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   eggBurstHits(state, events);
   circleMaple(state, events);
   stingBack(state, events);
+  shareLinkedHits(state, events);
   burstBell(state, events);
   // A dead boss takes all other enemies with it.
   burstWithBoss(state, events);

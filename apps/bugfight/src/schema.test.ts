@@ -4,8 +4,8 @@ import { DEFAULT_ROUND } from "./content/rounds.ts";
 import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
-  it("is at schema version 19: the aim of the barrels is a setting, and the free play keeps its parts", () => {
-    expect(currentVersion(schema)).toBe(20);
+  it("is at schema version 21: the free play keeps the step of the special weapon", () => {
+    expect(currentVersion(schema)).toBe(21);
   });
 
   it("starts with the default setup and no records", () => {

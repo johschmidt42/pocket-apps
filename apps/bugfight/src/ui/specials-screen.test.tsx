@@ -14,7 +14,16 @@ it("chooses one special weapon, and shows what it does", async () => {
   const onBack = vi.fn();
   function Specials() {
     const [special, setSpecial] = useState<SpecialWeapon>("rocket");
-    return <SpecialsScreen special={special} onSpecial={setSpecial} onBack={onBack} />;
+    const [step, setStep] = useState(0);
+    return (
+      <SpecialsScreen
+        special={special}
+        step={step}
+        onSpecial={setSpecial}
+        onStep={setStep}
+        onBack={onBack}
+      />
+    );
   }
   render(
     <TextsContext value={TEXTS.en}>
@@ -33,6 +42,12 @@ it("chooses one special weapon, and shows what it does", async () => {
   expect(within(group).getByRole("radio", { name: "Bark Doll" })).toBeChecked();
   await user.unhover(within(group).getByRole("radio", { name: "Bark Doll" }));
   expect(board(TEXTS.en.itemTexts.doll)).toBeInTheDocument();
+  // Its step: the last one is the feature of the weapon.
+  const steps = screen.getByRole("radiogroup", { name: "Step" });
+  expect(within(steps).getByRole("radio", { name: "–" })).toBeChecked();
+  expect(screen.getByText(TEXTS.en.powerPlain)).toBeInTheDocument();
+  await user.click(within(steps).getByRole("radio", { name: "3" }));
+  expect(screen.getByText(TEXTS.en.powerFeatures.doll)).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /Back/ }));
   expect(onBack).toHaveBeenCalledOnce();
 });

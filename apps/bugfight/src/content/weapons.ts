@@ -444,6 +444,11 @@ export const SPECIAL = {
   /** The charges at the start of a level, without upgrades. */
   charges: 3,
   blast: { radius: 0.12, power: 0.25 },
+  /**
+   * This step of the power, the last one, makes nothing larger or stronger: it gives the special weapon its own feature
+   * (the user, 2026-12-22), for example the linked cocoons of the silk bomb.
+   */
+  featureStep: 3,
   /** After a shot, the next one is possible after this time. Thus a double click does not fire two charges. */
   pauseSeconds: 0.45,
 };
@@ -468,6 +473,19 @@ export const CHESTNUT_ROCKET = {
   /** The damage in the middle of the burst, and at its edge. Between the two, it falls in a straight line. */
   centerDamage: 100,
   edgeDamage: 35,
+  /**
+   * The feature of the last step: three small chestnuts fly on out of the burst, up and to both sides, and burst too. They fly
+   * over the enemies for `freeSeconds`: else all three burst at once in the same swarm. `part` is the part of the damage
+   * (the user: 50 %), `size` the part of the radius.
+   */
+  small: {
+    angles: [-1.05, 0, 1.05],
+    speed: 620,
+    seconds: 0.36,
+    freeSeconds: 0.14,
+    part: 0.5,
+    size: 0.62,
+  },
 };
 
 /**
@@ -493,6 +511,8 @@ export const SILK_BOMB = {
   bossPart: 0.4,
   /** After the cocoon tears, the enemy glides back into its path in this time: it does not jump. */
   settleSeconds: 0.5,
+  /** The feature of the last step: a hit on one cocoon of a net does this part of its damage to all others (the user: 50 %). */
+  linkPart: 0.5,
 };
 
 /**
@@ -528,6 +548,11 @@ export const SNOWBERRIES = {
    */
   blastRadius: 82,
   damage: 22,
+  /**
+   * The feature of the last step: each enemy that a berry hurts burns, for this part of the damage more, in the time of the
+   * fire of the chili. A boss does not burn.
+   */
+  fire: 0.9,
 };
 
 /**
@@ -568,6 +593,8 @@ export const TOUCH_ME_NOT = {
    */
   blastRadius: 95,
   damage: 40,
+  /** The feature of the last step: a pod that burst grows again at its place, one time, in this time. */
+  regrowSeconds: 1.2,
 };
 
 /**
@@ -594,6 +621,11 @@ export const CHAMPAGNE_CORK = {
   /** The burst of foam at its end: its radius, and its damage (the same in the whole circle). */
   blastRadius: 120,
   blastDamage: 22,
+  /**
+   * The feature of the last step: each bounce leaves a cloud of foam. It swallows the enemy shots, and it bites the enemies in
+   * it.
+   */
+  trail: { seconds: 2.5, radius: 54, biteDamage: 5, biteSeconds: 0.5 },
 };
 
 /**
@@ -612,6 +644,11 @@ export const BARK_DOLL = {
   standSeconds: 5,
   /** It catches each enemy shot that comes nearer than this to its middle. */
   catchRadius: 30,
+  /**
+   * The feature of the last step: each shot that the doll catches flies back as a stone, to the nearest enemy, also to a
+   * boss.
+   */
+  back: { damage: 14, speed: 900, radius: 7 },
 };
 
 /**
@@ -627,6 +664,8 @@ export const WHIRL_SPRING = {
   spinSeconds: 0.5,
   /** The speed of the stones: a little slower than the plain stones, so that the ring is visible. */
   speed: 1100,
+  /** The feature of the last step: while Seven spins, the enemy shots in this radius around him are gone. */
+  sweepRadius: 210,
 };
 
 /**
@@ -662,6 +701,11 @@ export const AIR_VORTEX = {
   biteDamage: 6.5,
   biteSeconds: 0.5,
   bossRadius: 90,
+  /**
+   * The feature of the last step: in its last `pullSeconds`, the vortex pulls its enemies into the eye. Then it bursts and hurts
+   * all enemies in `radius`.
+   */
+  implosion: { pullSeconds: 0.6, radius: 150, damage: 35 },
 };
 /** The game holds for this time at the burst of each special weapon: only the rocket does. */
 export const SPECIAL_HIT_STOP_SECONDS: Record<SpecialWeapon, number | null> = {

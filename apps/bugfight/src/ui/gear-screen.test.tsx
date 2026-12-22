@@ -131,5 +131,5 @@ it("shows the coating beside the stones: he uses one of each, and changes each p
   expect(screen.getByRole("button", { name: "Touch-me-not: In use" })).toBeInTheDocument();
   // The bubble shows all steps of a special weapon too.
   await user.hover(screen.getByRole("button", { name: /^Silk Bomb: .* Use it$/ }));
-  expect(screen.getByText(whole("5.3 s in the silk, net +36 %"))).toBeVisible();
+  expect(screen.getByText(whole("Linked cocoons: 50 % of each hit for all"))).toBeVisible();
 });

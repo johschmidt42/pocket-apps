@@ -25,7 +25,8 @@ import { isReachable, simOf } from "./enemy-kinds.ts";
 import { targetRadiusOf, touch, touchesTarget } from "./hits.ts";
 import { openPods } from "./pods.ts";
 import type { GameState, Player, SpecialBurst, SpecialShot } from "./state.ts";
-import { blastOf, fullCharges } from "./upgrades.ts";
+import { setFire } from "./core-effects.ts";
+import { blastOf, fullCharges, hasFeature } from "./upgrades.ts";
 
 /**
  * The special weapons: the chestnut rocket, the silk bomb, the snowberries, the touch-me-not, the champagne cork and the
@@ -68,6 +69,9 @@ export const POD_TICKS = ticksOf(TOUCH_ME_NOT.seconds);
 export const DOLL_TICKS = ticksOf(BARK_DOLL.seconds);
 /** PROTOTYPE: the flight of the gust of the air vortex. */
 export const GUST_TICKS = ticksOf(AIR_VORTEX.seconds);
+/** The flight of a small chestnut, and the first part of it in which it touches no enemy. */
+const SMALL_TICKS = ticksOf(CHESTNUT_ROCKET.small.seconds);
+const SMALL_FREE_TICKS = ticksOf(CHESTNUT_ROCKET.small.freeSeconds);
 /** A shot that leaves the field at the top bursts there. */
 const TOP = FIELD.height / 2 + 30;
 
@@ -137,15 +141,26 @@ export function moveSpecials(state: GameState): void {
     shot.prevY = shot.y;
     shot.age += 1;
     const { speedUp } = SPECIAL_SIMS[shot.kind];
-    if (speedUp !== null) shot.speedY = speedUp(shot.speedY);
-    shot.x += (shot.handful?.speedX ?? shot.cork?.speedX ?? 0) * TICK_SECONDS;
+    if (speedUp !== null && shot.small === undefined) shot.speedY = speedUp(shot.speedY);
+    const sideways = shot.handful ?? shot.cork ?? shot.small;
+    shot.x += (sideways?.speedX ?? 0) * TICK_SECONDS;
     shot.y += shot.speedY * TICK_SECONDS;
   }
 }
 
 /** True if the shot is at the end of its way, or over the top of the field. */
 function isAtEnd(shot: SpecialShot): boolean {
-  return shot.y > TOP || SPECIAL_SIMS[shot.kind].isAtEnd(shot);
+  if (shot.y > TOP) return true;
+  return shot.small === undefined ? SPECIAL_SIMS[shot.kind].isAtEnd(shot) : shot.age >= SMALL_TICKS;
+}
+
+/** True if the shot touches an enemy. A small chestnut flies over the enemies at first. */
+function touchesEnemy(state: GameState, shot: SpecialShot): boolean {
+  if (shot.small !== undefined && shot.age < SMALL_FREE_TICKS) return false;
+  const { radius } = SPECIAL_SIMS[shot.kind];
+  return state.enemies.some(
+    (enemy) => isReachable(enemy) && touchesTarget(enemy, shot.x, shot.y, radius),
+  );
 }
 
 /**
@@ -157,20 +172,20 @@ function isAtEnd(shot: SpecialShot): boolean {
 export function specialHits(state: GameState, events: SimEvent[]): void {
   let kept = 0;
   for (const shot of state.specials) {
-    const { radius } = SPECIAL_SIMS[shot.kind];
     const ends =
       shot.cork === undefined
-        ? isAtEnd(shot) ||
-          state.enemies.some(
-            (enemy) => isReachable(enemy) && touchesTarget(enemy, shot.x, shot.y, radius),
-          )
+        ? isAtEnd(shot) || touchesEnemy(state, shot)
         : !flyCork(state, shot, shot.cork, events);
     if (ends) {
+      const { size, power } = blastOf(state.player, shot.kind);
+      const small = shot.small === undefined ? null : CHESTNUT_ROCKET.small;
       state.specialBursts.push({
         kind: shot.kind,
         x: shot.x,
         y: Math.min(shot.y, TOP),
-        ...blastOf(state.player, shot.kind),
+        size: size * (small?.size ?? 1),
+        power: power * (small?.part ?? 1),
+        ...(small === null ? {} : { small: true }),
         ...(shot.handful === undefined ? {} : { hurt: shot.handful.hurt }),
       });
       continue;
@@ -181,7 +196,14 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
   state.specials.length = kept;
 
   for (const burst of state.specialBursts) {
-    events.push({ type: burstTypeOf(burst.kind), x: burst.x, y: burst.y, size: burst.size });
+    const { x, y, size, small } = burst;
+    events.push({
+      type: burstTypeOf(burst.kind),
+      x,
+      y,
+      size,
+      ...(small === true ? { small } : {}),
+    });
     SPECIAL_SIMS[burst.kind].burst(state, burst, events);
   }
 }
@@ -199,28 +221,60 @@ function rocketBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]):
     (centerDamage - (centerDamage - edgeDamage) * part) * burst.power;
   state.rocketKills += blastEnemies(state, circle, damageAt, events);
   blastThings(state, circle, events);
+  if (burst.small !== true && hasFeature(state.player, "rocket")) throwSmall(state, burst);
+}
+
+/** The last step of the rocket: three small chestnuts fly on out of its burst. */
+function throwSmall(state: GameState, { x, y }: SpecialBurst): void {
+  const { angles, speed } = CHESTNUT_ROCKET.small;
+  for (const angle of angles) {
+    state.specials.push({
+      kind: "rocket",
+      x,
+      y,
+      prevX: x,
+      prevY: y,
+      startY: y,
+      speedY: Math.cos(angle) * speed,
+      age: 0,
+      small: { speedX: Math.sin(angle) * speed },
+    });
+  }
 }
 
 /**
  * The pop of a snowberry: a small blast with the same damage in its whole circle. All berries of one handful share the
- * list `burst.hurt`: an enemy in two pops takes the damage one time.
+ * list `burst.hurt`: an enemy in two pops takes the damage one time. With the last step of its power, each enemy that it
+ * hurts burns.
  */
 function berryBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]): void {
   const circle = { x: burst.x, y: burst.y, radius: SNOWBERRIES.blastRadius * burst.size };
-  blastEnemies(state, circle, () => SNOWBERRIES.damage * burst.power, events, burst.hurt);
+  const damage = SNOWBERRIES.damage * burst.power;
+  const struck = burst.hurt ?? [];
+  const before = struck.length;
+  blastEnemies(state, circle, () => damage, events, struck);
+  if (hasFeature(state.player, "berries")) {
+    // `blastEnemies()` adds each enemy that it hurts to the list.
+    const newlyHurt = struck.slice(before);
+    for (const enemy of state.enemies) {
+      if (newlyHurt.includes(enemy.id)) setFire(state, enemy, damage * SNOWBERRIES.fire, 0);
+    }
+  }
   blastThings(state, circle, events);
 }
 
 /** The net of a silk bomb. It wraps each enemy in its circle in a cocoon, and catches the enemy shots in it. */
 function silkBurst(state: GameState, burst: SpecialBurst): void {
   const radius = SILK_BOMB.netRadius * burst.size;
+  // The last step of the silk bomb: threads link all cocoons of this net. The tick is the number of the net.
+  const net = hasFeature(state.player, "silk") ? state.tick : undefined;
   for (const enemy of state.enemies) {
     const inNet =
       isReachable(enemy) &&
       touch(burst.x, burst.y, enemy.x, enemy.y, radius + targetRadiusOf(enemy));
     // A spider in its web climbs out of the silk at once: silk is its own stuff (the user's wish).
     const proof = isWebSpider(enemy) || simOf(enemy.kind).silkProof?.(enemy) === true;
-    if (inNet && !proof) wrap(state, enemy, burst.power);
+    if (inNet && !proof) wrap(state, enemy, burst.power, net);
   }
   clearShots(state, { x: burst.x, y: burst.y, radius });
 }

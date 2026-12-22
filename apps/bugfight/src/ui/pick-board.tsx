@@ -6,8 +6,8 @@ import { useUiSound } from "./ui-sound.ts";
 import { DARK_WOOD } from "./wood-style.ts";
 import { PercentText } from "./percent-text.tsx";
 
-/** The columns of the grid: 3 for the special weapons, 5 for the talismans. */
-const COLUMNS = { 3: "grid-cols-3", 5: "grid-cols-5" } as const;
+/** The columns of the grid: 4 for the special weapons, 5 for the talismans. */
+const COLUMNS = { 4: "grid-cols-4", 5: "grid-cols-5" } as const;
 
 /**
  * A large choice in its own screen of the free play (the user, 2026-12-21: the setup must be easier to use): a grid of

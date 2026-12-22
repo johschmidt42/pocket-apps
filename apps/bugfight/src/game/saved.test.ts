@@ -10,6 +10,7 @@ const SETUP: SavedSetup = {
   scene: "garden",
   primary: "seeds",
   special: "rocket",
+  specialStep: 0,
   sevenColor: "red",
   firePower: 1,
   talismans: ["maple"],
@@ -27,6 +28,7 @@ describe("the setup in the data file", () => {
     expect(sameSetup(SETUP, { ...SETUP, talismans: ["maple"] })).toBe(true);
     expect(sameSetup(SETUP, { ...SETUP, gear: gearWithStep(NO_FREE_GEAR, "core", 2) })).toBe(false);
     expect(sameSetup(SETUP, { ...SETUP, gear: { ...NO_FREE_GEAR } })).toBe(true);
+    expect(sameSetup(SETUP, { ...SETUP, specialStep: 3 })).toBe(false);
     expect(sameSetup(SETUP, { ...SETUP, upgrades: { magazine: 1, charges: 0 } })).toBe(false);
     expect(sameSetup(SETUP, { ...SETUP, upgrades: { ...NO_FREE_UPGRADES } })).toBe(true);
     expect(

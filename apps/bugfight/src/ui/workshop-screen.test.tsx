@@ -369,7 +369,7 @@ it("sells the power of each special weapon as its next steps, and changes to one
   );
   expect(calls.onBuy).toHaveBeenLastCalledWith("rocket");
   // All steps stand in the bubble.
-  expect(screen.getByText(whole("+75 % damage, circle +36 %"))).toBeVisible();
+  expect(screen.getByText(whole("Three small chestnuts fly on (50 % damage)"))).toBeVisible();
   // The silk bomb is not his own yet: the bubble says what it does.
   await user.hover(screen.getByRole("button", { name: /^Silk Bomb: Step 0 of 4\./ }));
   expect(screen.queryByText("plain strength")).not.toBeInTheDocument();

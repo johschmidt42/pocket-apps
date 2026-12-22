@@ -27,21 +27,29 @@ const SPLASH_TICKS = ticksOf(SEED_SHOOTER.resin.splashSeconds);
  * burn (the user's wish, 2026-12-10). Returns true if the enemy burns.
  */
 export function ignite(state: GameState, enemy: Enemy, damage: number): boolean {
-  if (isCoatProof(enemy.kind)) return false;
   const added = damage * ofStep(SEED_SHOOTER.chili.burn, state.player.coatStep);
+  return setFire(state, enemy, added, damage);
+}
+
+/**
+ * Sets the enemy on fire: the fire burns this damage. `stone` is the damage of its chili stone; a fire with 0 (of a
+ * snowberry) does not jump. Returns true if the enemy burns.
+ */
+export function setFire(state: GameState, enemy: Enemy, added: number, stone: number): boolean {
+  if (isCoatProof(enemy.kind)) return false;
   const burn = state.burns.find((candidate) => candidate.id === enemy.id);
   if (burn === undefined) {
     state.burns.push({
       id: enemy.id,
       damage: added,
-      stone: damage,
+      stone,
       ticks: BURN_TICKS,
       pulseTicks: PULSE_TICKS,
     });
     return true;
   }
   burn.damage += added;
-  burn.stone = Math.max(burn.stone, damage);
+  burn.stone = Math.max(burn.stone, stone);
   burn.ticks = BURN_TICKS;
   return true;
 }
@@ -52,7 +60,7 @@ export function ignite(state: GameState, enemy: Enemy, damage: number): boolean 
  */
 export function jumpFire(state: GameState, dead: Enemy, events: SimEvent[]): void {
   const burn = state.burns.find((candidate) => candidate.id === dead.id);
-  if (burn === undefined) return;
+  if (burn === undefined || burn.stone <= 0) return;
   const { jumps, jumpReach, jumpBurn } = SEED_SHOOTER.chili;
   const near = state.enemies
     .filter(

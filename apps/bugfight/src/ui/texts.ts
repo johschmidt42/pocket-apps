@@ -58,6 +58,8 @@ const ENGLISH = {
   /** Under the button "Fight!" when the round has no enemy. */
   needsEnemy: "Choose at least one enemy.",
   specialTitle: "Special weapon",
+  /** The steps of the special weapon in the free play: 0 is its plain strength. */
+  specialStepNames: { "0": "–", "1": "1", "2": "2", "3": "3" },
   talismanTitle: "Talismans",
   noTalisman: "None",
   talismanHint: (most: number) =>
@@ -3266,6 +3268,17 @@ const ENGLISH = {
     spring: (more: number, size: number) => `+${String(more)} % damage, stones +${String(size)} %`,
     vortex: (more: number, size: number) => `+${String(more)} % damage, vortex +${String(size)} %`,
   } satisfies Record<SpecialWeapon, (more: number, size: number, seconds: number) => string>,
+  /** What the last step of each special weapon gives (`SPECIAL.featureStep`). One short line each. */
+  powerFeatures: {
+    rocket: "Three small chestnuts fly on (50 % damage)",
+    silk: "Linked cocoons: 50 % of each hit for all",
+    berries: "Enemies that a berry hits burn",
+    balsam: "Each pod grows again one time",
+    cork: "Each bounce leaves a cloud of foam",
+    doll: "Throws caught shots back at the enemies",
+    spring: "The spin sweeps enemy shots away",
+    vortex: "Pulls all into its eye and bursts",
+  } satisfies Record<SpecialWeapon, string>,
   /** The marks on the tag of a thing: its price, what Seven lacks, and why there is nothing to buy. */
   pollenPrice: (pollen: number) => `${String(pollen)} pollen`,
   pollenMissing: (pollen: number) => `${String(pollen)} too few`,
@@ -3614,6 +3627,7 @@ const GERMAN: Texts = {
   enemiesSection: "Gegner",
   needsEnemy: "Wähle mindestens einen Gegner.",
   specialTitle: "Spezialwaffe",
+  specialStepNames: { "0": "–", "1": "1", "2": "2", "3": "3" },
   talismanTitle: "Talismane",
   noTalisman: "Keine",
   talismanHint: (most) =>
@@ -6751,6 +6765,16 @@ const GERMAN: Texts = {
       `${String(Math.round(BARK_DOLL.standSeconds * (100 + more)) / 100).replace(".", ",")} s als Köder, Puppe +${String(size)} %`,
     spring: (more, size) => `+${String(more)} % Schaden, Kerne +${String(size)} %`,
     vortex: (more, size) => `+${String(more)} % Schaden, Strudel +${String(size)} %`,
+  },
+  powerFeatures: {
+    rocket: "Drei kleine Kastanien fliegen weiter (50 % Schaden)",
+    silk: "Verbundene Kokons: 50 % jedes Treffers für alle",
+    berries: "Getroffene Gegner brennen",
+    balsam: "Jede Kapsel wächst einmal nach",
+    cork: "Jeder Abprall lässt eine Schaumwolke stehen",
+    doll: "Wirft gefangene Schüsse auf die Gegner zurück",
+    spring: "Die Drehung fegt Schüsse weg",
+    vortex: "Zieht alle in die Mitte und platzt",
   },
   pollenPrice: (pollen) => `${String(pollen)} Pollen`,
   pollenMissing: (pollen) => `Dir fehlen ${String(pollen)}`,

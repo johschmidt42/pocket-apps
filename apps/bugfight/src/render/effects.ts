@@ -839,6 +839,16 @@ const TORN_SILK: Burst = {
   fall: 700,
 };
 
+/** An enemy shot that a special weapon with its last step took away: light blue sparks, the color of what helps Seven. */
+const SAVED_SHOT: Burst = {
+  count: 6,
+  colors: [new Color("#8fdcff"), new Color("#eef9ff")],
+  slowest: 50,
+  fastest: 240,
+  size: 3.4,
+  seconds: 0.28,
+};
+
 /** A small blast on the body of a dying boss: hot sparks of fire and white light. */
 const BOSS_POP: Burst = {
   look: "spark",
@@ -900,6 +910,8 @@ const TRAUMA = {
   enemyDied: 0.14,
   armorBroke: 0.25,
   blast: 0.45,
+  /** An air vortex with the last step bursts in its eye. */
+  implosion: 0.5,
   playerHit: 0.65,
   playerDied: 1,
   /** The leaf of the big caterpillar comes down: its weight bends the twig. */
@@ -1159,8 +1171,12 @@ export function createEffects(seed: number): Effects {
     for (const kind of SPECIAL_WEAPONS) {
       if (event.type !== burstTypeOf(kind)) continue;
       const look = SPECIAL_LOOKS[kind];
-      for (const burst of look.burstParticles) particles.burst(event.x, event.y, burst);
-      trauma += look.trauma;
+      // A small chestnut (the last step of the rocket) has a third of the bits and of the shake.
+      const part = event.small === true ? 1 / 3 : 1;
+      for (const burst of look.burstParticles) {
+        particles.burst(event.x, event.y, { ...burst, count: Math.ceil(burst.count * part) });
+      }
+      trauma += look.trauma * part;
     }
   };
 
@@ -1438,6 +1454,14 @@ export function createEffects(seed: number): Effects {
           case "doll-broken":
             particles.burst(event.x, event.y, BARK_SPLINTERS);
             break;
+          case "doll-threw":
+          case "shot-swept":
+            particles.burst(event.x, event.y, SAVED_SHOT);
+            break;
+          case "vortex-imploded":
+            particles.burst(event.x, event.y, { ...VORTEX_LEAVES, count: 44, fastest: 620 });
+            trauma += TRAUMA.implosion;
+            break;
           case "vortex-closed":
             particles.burst(event.x, event.y, VORTEX_LEAVES);
             break;
@@ -1526,7 +1550,8 @@ export function createEffects(seed: number): Effects {
             particles.burst(event.x, event.y, LANDING_DUST);
             break;
           // The greenhouse: these have only a sound, or their own view draws them (`flytraps-view.ts`,
-          // `poison-view.ts`, `heat-view.ts`, `mantis-marks-view.ts`).
+          // `poison-view.ts`, `heat-view.ts`, `mantis-marks-view.ts`). Also the silk between cocoons (`silk-links-view.ts`).
+          case "silk-shared":
           case "feeding-goal":
           case "feeding-swarm":
           case "flytrap-bounce":

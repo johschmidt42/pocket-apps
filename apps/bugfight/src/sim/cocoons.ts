@@ -26,17 +26,23 @@ export function isWrapped(state: GameState, enemy: Enemy): boolean {
 
 /**
  * Wraps an enemy in silk, for `power` times the usual time. A boss tears the silk sooner (`SILK_BOMB.bossPart`). A new net
- * on an enemy in a cocoon makes its time full again.
+ * on an enemy in a cocoon makes its time full again. `net`: the number of a net that links its cocoons (`silk-links.ts`).
  */
-export function wrap(state: GameState, enemy: Enemy, power = 1): void {
+export function wrap(state: GameState, enemy: Enemy, power = 1, net?: number): void {
   const wrapTicks = Math.round(WRAP_TICKS * power * (isBoss(enemy) ? SILK_BOMB.bossPart : 1));
   const cocoon = cocoonOf(state, enemy.id);
   if (cocoon === undefined) {
-    state.cocoons.push({ id: enemy.id, wrapTicks, settleTicks: SETTLE_TICKS });
+    state.cocoons.push({
+      id: enemy.id,
+      wrapTicks,
+      settleTicks: SETTLE_TICKS,
+      ...(net === undefined ? {} : { net }),
+    });
     return;
   }
   cocoon.wrapTicks = wrapTicks;
   cocoon.settleTicks = SETTLE_TICKS;
+  if (net !== undefined) cocoon.net = net;
 }
 
 /**

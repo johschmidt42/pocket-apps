@@ -26,6 +26,8 @@ const glow = (hex: string) => new Color(hex).multiplyScalar(GLOW);
 
 /** The rocket is a little larger than its model, so that the player sees it well. */
 const ROCKET_SIZE = 1.6;
+/** A small chestnut (the last step of the rocket) is this part of a rocket. */
+const SMALL_SIZE = 0.6;
 /** The rocket spins this many radians per second. */
 const ROCKET_SPIN = 11;
 /** The flame flickers this many times per second. */
@@ -131,6 +133,9 @@ function rocketFlight(): FlightLook {
       holder.add(fire, heart);
       return (shot, _alpha, time) => {
         spin.rotation.z = time * ROCKET_SPIN;
+        holder.scale.setScalar(shot.small === undefined ? 1 : SMALL_SIZE);
+        // The flame lies behind the way of the shell: a small chestnut also flies to the side.
+        holder.rotation.z = -Math.atan2(shot.small?.speedX ?? 0, shot.speedY);
         // The flame grows with the speed and flickers.
         const flicker = 1 + 0.25 * Math.sin(time * FLICKER * 2 * Math.PI);
         fire.scale.set(15 * flicker, (20 + shot.speedY / 45) * flicker, 1);

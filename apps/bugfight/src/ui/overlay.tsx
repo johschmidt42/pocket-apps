@@ -274,7 +274,13 @@ export function Overlay({
         />
       )}
       {info.screen === "specials" && (
-        <SpecialsScreen special={info.special} onSpecial={game.setSpecial} onBack={game.back} />
+        <SpecialsScreen
+          special={info.special}
+          step={info.specialStep}
+          onSpecial={game.setSpecial}
+          onStep={game.setSpecialStep}
+          onBack={game.back}
+        />
       )}
       {info.screen === "talismans" && (
         <TalismansScreen worn={info.talismans} onToggle={game.toggleTalisman} onBack={game.back} />

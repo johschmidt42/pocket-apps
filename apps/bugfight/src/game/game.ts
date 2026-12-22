@@ -95,6 +95,7 @@ import {
   SEED_TOPS,
   SEED_CORES,
   SEED_DRUMS,
+  SPECIAL,
   SPECIAL_HIT_STOP_SECONDS,
   SPECIAL_WEAPONS,
   WEAPONS,
@@ -117,7 +118,7 @@ import { isBossKind } from "../sim/boss.ts";
 import { createBot } from "../sim/bot.ts";
 import type { SoundFrame } from "../audio/game-sounds.ts";
 import type { MusicPiece } from "../content/music.ts";
-import { burstTypeOf, type SimEvent } from "../sim/events.ts";
+import { burstTypeOf, isSpecialBurst, type SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS, TICKS_PER_SECOND } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import { random } from "../sim/random.ts";
@@ -374,6 +375,8 @@ export type GameInfo = {
   primary: PrimaryWeapon;
   /** The special weapon of the next game. The player chooses it on the setup screen. */
   special: SpecialWeapon;
+  /** The step of the special weapon in the free play: 0 for its plain strength, up to `SPECIAL.featureStep`. */
+  specialStep: number;
   /** The fire power at the start of a game of the free play (1 to `MOST_FIRE_POWER`), on the setup screen. */
   firePower: number;
   /** The talismans of Seven in the free play (up to `MOST_FREE_TALISMANS`), on the setup screen. */
@@ -462,6 +465,8 @@ export type Game = {
   setGraphics: (graphics: GraphicsSettings) => void;
   /** Chooses the special weapon. Only on the setup screen. */
   setSpecial: (special: SpecialWeapon) => void;
+  /** Gives the special weapon of the free play this many steps of its power. Only on its screen. */
+  setSpecialStep: (step: number) => void;
   /** Chooses the fire power at the start of a game of the free play. Only on the setup screen. */
   setFirePower: (level: number) => void;
   /**
@@ -741,7 +746,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?special=silk` (or `rocket`, `berries`, `balsam`, `cork`), `?core=pierce` (or `split`), `?coat=chili` (or `resin`: the
  *   coating on top of the stones; the old `?core=chili` gives plain stones with it), `?barrel=double` (or `long`),
  *   `?drum=big` (or `fast`, `refill`, `finale`), `?top=fan` (or `sight`: the attachment), `?steps=2` (the step of the
- *   ways).
+ *   ways and of the special weapon).
  * - `?talisman=amber` (or another name in `TALISMANS`), or a list: `?talisman=pouch,clover,jelly`. Seven wears them in the
  *   campaign.
  */
@@ -903,6 +908,7 @@ export function createGame(
     options.weapon !== undefined && isOneOf(PRIMARY_WEAPONS, options.weapon)
       ? options.weapon
       : DEFAULT_PRIMARY;
+  let specialStep = options.steps ?? saved?.specialStep ?? 0;
   let special: SpecialWeapon = options.special ?? saved?.special ?? DEFAULT_SPECIAL;
   // The weapon capsules are gone: in the free play, the player chooses the fire power (the user's choice, 2026-12-07).
   let firePower = saved?.firePower ?? 1;
@@ -928,7 +934,11 @@ export function createGame(
   }
   // The same for the special weapon and a talisman: he owns it and carries it.
   if (options.campaign !== undefined && options.special !== undefined) {
-    progress = { ...progress, specials: gain(progress.specials, options.special) };
+    progress = {
+      ...progress,
+      specials: gain(progress.specials, options.special),
+      powers: { ...progress.powers, [options.special]: options.steps ?? 0 },
+    };
   }
   if (options.campaign !== undefined && options.talismans !== undefined) {
     // He has a place for each of them.
@@ -1063,6 +1073,10 @@ export function createGame(
     // campaign, `equip()` gives him the upgrades that he bought.
     if (mode !== "campaign" && testedStep === null) {
       created.player.upgrades = { ...NO_UPGRADES, ...freeUpgrades };
+      // The step counts for each special weapon: the player can change to another one.
+      created.player.powers = Object.fromEntries(
+        SPECIAL_WEAPONS.map((weapon) => [weapon, specialStep]),
+      );
       created.player.charges = fullCharges(created.player);
     }
     // In the campaign, the ways of the forks that the player took (`content/forks.ts`); in the free play, the parts of
@@ -1222,6 +1236,7 @@ export function createGame(
     talismans: freeTalismans,
     freeGear,
     freeUpgrades,
+    specialStep,
     gallery,
     piece,
     hud: readHud(),
@@ -1631,6 +1646,7 @@ export function createGame(
         for (const kind of SPECIAL_WEAPONS) {
           // The burst of a special weapon can hold the game too.
           const hitStopSeconds = SPECIAL_HIT_STOP_SECONDS[kind];
+          if (isSpecialBurst(event) && event.small === true) continue;
           if (event.type === burstTypeOf(kind) && hitStopSeconds !== null)
             loop.hitStop(hitStopSeconds);
         }
@@ -1978,6 +1994,13 @@ export function createGame(
       if ((screen !== "setup" && screen !== "specials") || next === special) return;
       special = next;
       state.player.special = special;
+      publish();
+    },
+    setSpecialStep(next) {
+      if (screen !== "specials") return;
+      specialStep = Math.min(Math.max(Math.round(next), 0), SPECIAL.featureStep);
+      // The setup shows the next game: it gets the step.
+      newGame();
       publish();
     },
     setFirePower(next) {

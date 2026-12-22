@@ -96,7 +96,9 @@ import type {
   Beam,
   Burn,
   Cocoon,
+  CorkFoam,
   Doll,
+  LinkedHit,
   Vortex,
   SpringSpin,
   Fluff,
@@ -813,6 +815,10 @@ export type GameState = {
   specials: SpecialShot[];
   /** The ripe pods of the touch-me-not that hang in the field. */
   pods: Pod[];
+  /** The clouds of foam of the champagne cork. */
+  corkFoams: CorkFoam[];
+  /** The hits of this tick on enemies in linked cocoons. `shareLinkedHits()` empties the list. */
+  linkedHits: LinkedHit[];
   /** The bark doll that stands in the field, or null. */
   doll: Doll | null;
   /** PROTOTYPE: the wave of the watering can, or null. */
@@ -992,6 +998,8 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     eggBursts: [],
     specials: [],
     pods: [],
+    corkFoams: [],
+    linkedHits: [],
     doll: null,
     springSpin: null,
     vortices: [],

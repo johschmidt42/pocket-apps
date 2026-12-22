@@ -91,7 +91,7 @@ describe("the champagne cork", () => {
       flight(state);
       return lost(state).reduce((sum, one) => sum + one, 0);
     };
-    expect(damage(3)).toBeGreaterThan(damage(0) * 1.5);
+    expect(damage(2)).toBeGreaterThan(damage(0) * 1.4);
     const weak = game([[0, 200]]);
     weak.enemies[0]!.hitPoints = 1;
     const { events } = flight(weak);

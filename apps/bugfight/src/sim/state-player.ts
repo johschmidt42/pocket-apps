@@ -180,6 +180,8 @@ export type SpecialShot = {
   handful?: Handful;
   /** Only for a champagne cork. */
   cork?: Cork;
+  /** Only for a small chestnut of the last step of the rocket: its speed to the side. */
+  small?: { speedX: number };
 };
 
 /**
@@ -204,6 +206,8 @@ export type SpecialBurst = {
   power: number;
   /** The enemies that the handful of this snowberry hurt already (`Handful`). */
   hurt?: number[];
+  /** True for the burst of a small chestnut. */
+  small?: true;
 };
 
 /** A ripe pod of the touch-me-not that hangs in the field (`sim/pods.ts`). */
@@ -220,7 +224,22 @@ export type Pod = {
   /** The size of its circle and the strength of its seeds: 1 without a step of its power. */
   size: number;
   power: number;
+  /** True for a pod that grew again (the last step of the touch-me-not): it does not grow one more time. */
+  regrown?: true;
 };
+
+/** A cloud of foam that a bounce of the champagne cork left (`sim/cork-foam.ts`). */
+export type CorkFoam = {
+  x: number;
+  y: number;
+  /** The ticks since the bounce. */
+  age: number;
+  size: number;
+  power: number;
+};
+
+/** The damage that the weapons did in this tick to an enemy in a linked cocoon of this net (`sim/silk-links.ts`). */
+export type LinkedHit = { net: number; id: number; damage: number };
 
 /** The bark doll in the field (`sim/bark-doll.ts`): a decoy. The enemies aim at it while it stands. */
 export type Doll = {
@@ -267,6 +286,8 @@ export type Cocoon = {
   wrapTicks: number;
   settleTicks: number;
   held?: boolean;
+  /** Only with the last step of the silk bomb: the number of the net. It links all its cocoons (`sim/silk-links.ts`). */
+  net?: number;
 };
 
 /** The fire of a chili stone on an enemy (`sim/core-effects.ts`). */

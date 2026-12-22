@@ -7,13 +7,16 @@ import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
 import { touchesTarget } from "./hits.ts";
 import type { GameState, Pod, SpecialBurst } from "./state.ts";
+import { hasFeature } from "./upgrades.ts";
 
 /**
  * The ripe pods of the touch-me-not (`TOUCH_ME_NOT`): the big pod that Seven throws opens into them. They spread out, hang in
  * the field, and wait. A pod bursts at the touch of an enemy or at the end of its time. Its seeds hurt the enemies in a
- * circle. Each pod is a mine of its own: it does not set off the others (since 90.0).
+ * circle. Each pod is a mine of its own: it does not set off the others (since 90.0). With the last step of its power, each pod
+ * grows again one time.
  */
 
+const REGROW_TICKS = ticksOf(TOUCH_ME_NOT.regrowSeconds);
 export const OPEN_TICKS = ticksOf(TOUCH_ME_NOT.openSeconds);
 export const STAY_TICKS = ticksOf(TOUCH_ME_NOT.staySeconds);
 export const WARN_TICKS = ticksOf(TOUCH_ME_NOT.warnSeconds);
@@ -42,9 +45,14 @@ export function openPods(state: GameState, { x, y, size, power }: SpecialBurst):
   }
 }
 
+/** The ticks until a pod is ripe: its flight to its place, or its growth after the first burst (the last step). */
+export function openTicksOf({ regrown }: Pick<Pod, "regrown">): number {
+  return regrown === true ? REGROW_TICKS : OPEN_TICKS;
+}
+
 /** True while the pod hangs at its place: before, nothing sets it off. */
 export function isRipe(pod: Pod): boolean {
-  return pod.age >= OPEN_TICKS;
+  return pod.age >= openTicksOf(pod);
 }
 
 /** The pods for one tick: they fly to their places, and their time runs. */
@@ -62,7 +70,7 @@ export function movePods({ pods }: GameState): void {
 function bursts(state: GameState, pod: Pod): boolean {
   if (!isRipe(pod)) return false;
   return (
-    pod.age >= OPEN_TICKS + STAY_TICKS ||
+    pod.age >= openTicksOf(pod) + STAY_TICKS ||
     state.enemies.some(
       (enemy) => isReachable(enemy) && touchesTarget(enemy, pod.x, pod.y, TOUCH_ME_NOT.touchRadius),
     )
@@ -75,7 +83,12 @@ export function podHits(state: GameState, events: SimEvent[]): void {
   const ready = state.pods.filter((pod) => bursts(state, pod));
   if (ready.length === 0) return;
   state.pods = state.pods.filter((pod) => !ready.includes(pod));
-  for (const { x, y, size, power } of ready) {
+  const regrows = hasFeature(state.player, "balsam");
+  for (const { x, y, size, power, regrown } of ready) {
+    if (regrows && regrown !== true) {
+      const place = { x, y, fromX: x, fromY: y, toX: x, toY: y };
+      state.pods.push({ ...place, age: 0, size, power, regrown: true });
+    }
     const circle = { x, y, radius: TOUCH_ME_NOT.blastRadius * size };
     events.push({ type: "pod-burst", x, y, size });
     blastEnemies(state, circle, () => TOUCH_ME_NOT.damage * power, events);

@@ -46,13 +46,21 @@ export function fullCharges({ upgrades }: Pick<Player, "upgrades">): number {
   return SPECIAL.charges + upgrades.charges;
 }
 
-/** The size of the burst of a special weapon and the strength of its effect, with the steps of its power. */
+/** True with the last step of the power of this special weapon: it has its feature (`SPECIAL.featureStep`). */
+export function hasFeature({ powers }: Pick<Player, "powers">, special: SpecialWeapon): boolean {
+  return (powers[special] ?? 0) >= SPECIAL.featureStep;
+}
+
+/**
+ * The size of the burst of a special weapon and the strength of its effect, with the steps of its power. The last step
+ * adds nothing here: it gives the feature.
+ */
 export function blastOf(
   { powers }: Pick<Player, "powers">,
   special: SpecialWeapon,
 ): { size: number; power: number } {
   const { radius, power } = SPECIAL.blast;
-  const steps = powers[special] ?? 0;
+  const steps = Math.min(powers[special] ?? 0, SPECIAL.featureStep - 1);
   return { size: 1 + radius * steps, power: 1 + power * steps };
 }
 

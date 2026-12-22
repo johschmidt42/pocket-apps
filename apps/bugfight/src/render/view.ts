@@ -55,6 +55,8 @@ import { createLootView } from "./loot-view.ts";
 import { createFinaleView } from "./finale-view.ts";
 import { createRefillsView } from "./refills-view.ts";
 import { createPodsView } from "./pods-view.ts";
+import { createCorkFoamView } from "./cork-foam-view.ts";
+import { createSilkLinksView } from "./silk-links-view.ts";
 import { createDollView } from "./doll-view.ts";
 import { createVortexView } from "./vortex-view.ts";
 import { spinOf } from "../sim/spring-spin.ts";
@@ -327,6 +329,7 @@ const SCENE_ORDER = [
   "falls",
   "lanterns",
   "lamps",
+  "silkLinks",
   "cocoons",
   "burns",
   "sight",
@@ -353,6 +356,7 @@ const SCENE_ORDER = [
   "mealmoths",
   "shells",
   "drops",
+  "corkFoam",
   "pods",
   "doll",
   "airVortex",
@@ -467,6 +471,7 @@ const UPDATE_ORDER = allLayers([
   "falls",
   "lanterns",
   "showcase",
+  "silkLinks",
   "cocoons",
   "burns",
   "sight",
@@ -492,6 +497,7 @@ const UPDATE_ORDER = allLayers([
   "mealmoths",
   "shells",
   "drops",
+  "corkFoam",
   "pods",
   "doll",
   "airVortex",
@@ -629,9 +635,11 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const blasts = createBlastView();
   const specials = createSpecialsView();
   const specialBursts = createSpecialBurstsView();
+  const silkLinks = createSilkLinksView();
   const cocoons = createCocoonsView();
   const burns = createBurnsView();
   const sight = createSightView();
+  const corkFoam = createCorkFoamView();
   const pods = createPodsView();
   const doll = createDollView();
   const airVortex = createVortexView();
@@ -946,6 +954,14 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: null,
       dispose: showcase.dispose,
+    },
+    silkLinks: {
+      object: silkLinks.object,
+      update: (state, moment) => {
+        silkLinks.update(state, moment.events, moment.alpha, moment.seconds);
+      },
+      reset: silkLinks.reset,
+      dispose: silkLinks.dispose,
     },
     cocoons: {
       object: cocoons.object,
@@ -1608,10 +1624,18 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     airVortex: {
       object: airVortex.object,
       update: (state, moment) => {
-        airVortex.update(state, moment.alpha);
+        airVortex.update(state, moment.events, moment.alpha, moment.seconds);
+      },
+      reset: airVortex.reset,
+      dispose: airVortex.dispose,
+    },
+    corkFoam: {
+      object: corkFoam.object,
+      update: (state, moment) => {
+        corkFoam.update(state, moment.alpha);
       },
       reset: null,
-      dispose: airVortex.dispose,
+      dispose: corkFoam.dispose,
     },
     pods: {
       object: pods.object,

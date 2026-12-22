@@ -8,6 +8,7 @@ import {
   DEFAULT_PRIMARY,
   DEFAULT_SPECIAL,
   PRIMARY_WEAPONS,
+  SPECIAL,
   SPECIAL_WEAPONS,
 } from "./content/weapons.ts";
 import {
@@ -38,6 +39,7 @@ import { toV17 } from "./migrations/to-v17.ts";
 import { toV18 } from "./migrations/to-v18.ts";
 import { toV19 } from "./migrations/to-v19.ts";
 import { toV20 } from "./migrations/to-v20.ts";
+import { toV21 } from "./migrations/to-v21.ts";
 import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, graphicsSchema } from "./content/graphics.ts";
@@ -49,7 +51,8 @@ import { BARREL_AIMS, DEFAULT_BARREL_AIM } from "./content/barrel-aims.ts";
  * - `setup`: the choices of the last game: the round (its waves and its settings), the location, the two weapons, the
  *   color of Seven, the fire power at the start of a game of the free play and the talismans of the free play (up to 3,
  *   since schema version 16), the parts of the "Kernspucker" in the free play (`gear`, since schema version 19) and the
- *   steps of the magazine and of the charges in the free play (`upgrades`, since schema version 19). The setup screen
+ *   steps of the magazine and of the charges in the free play (`upgrades`, since schema version 19), and the step of the
+ *   special weapon in the free play (`specialStep`, since schema version 21). The setup screen
  *   shows them again at the next start.
  * - `records`: the games, the games that Seven won, and the most pollen in one game.
  * - `campaign`: the progress in the campaign: the ids of the levels that the player won (`LEVEL_IDS` in
@@ -78,6 +81,7 @@ const setupSchema = z.object({
   scene: z.enum(SCENES),
   primary: z.enum(PRIMARY_WEAPONS),
   special: z.enum(SPECIAL_WEAPONS),
+  specialStep: z.number().int().min(0).max(SPECIAL.featureStep),
   sevenColor: z.enum(SEVEN_COLORS),
   firePower: z.number().int().min(1).max(MOST_FIRE_POWER),
   talismans: z.array(z.enum(TALISMANS)).max(MOST_FREE_TALISMANS),
@@ -140,6 +144,7 @@ export const schema = defineDataSchema<BugfightData>({
       scene: DEFAULT_SCENE,
       primary: DEFAULT_PRIMARY,
       special: DEFAULT_SPECIAL,
+      specialStep: 0,
       sevenColor: DEFAULT_SEVEN_COLOR,
       firePower: 1,
       talismans: [],
@@ -176,6 +181,7 @@ export const schema = defineDataSchema<BugfightData>({
     toV18,
     toV19,
     toV20,
+    toV21,
   ],
 });
 

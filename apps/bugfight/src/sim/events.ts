@@ -626,6 +626,14 @@ export type SimEvent =
   | SpecialBurstEvent
   /** The time of the bark doll is over: it breaks into splinters. */
   | { type: "doll-broken"; x: number; y: number }
+  /** The bark doll threw a caught shot back (its last step). */
+  | { type: "doll-threw"; x: number; y: number }
+  /** The spin of the whirl spring swept an enemy shot away here (its last step). */
+  | { type: "shot-swept"; x: number; y: number }
+  /** The air vortex pulled its enemies into the eye and burst (its last step). `size`: as of a special burst. */
+  | { type: "vortex-imploded"; x: number; y: number; size: number }
+  /** A hit on a cocoon of this net went through the silk to the others (the last step of the silk bomb). */
+  | { type: "silk-shared"; net: number }
   /** The cocoon of a wrapped enemy tore. The enemy is free again. */
   | { type: "silk-torn"; id: number; x: number; y: number }
   /** Seven collected a clump of pollen with this number of grains. */
@@ -1105,10 +1113,10 @@ export type SimEvent =
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special
  * weapon gets its own member of the union: a test can find the event of one of them. `size`: its circle, 1 without a
- * step of its power.
+ * step of its power. `small`: a small chestnut of the last step of the rocket.
  */
 export type SpecialBurstEvent = {
-  [S in SpecialWeapon]: { type: `${S}-burst`; x: number; y: number; size: number };
+  [S in SpecialWeapon]: { type: `${S}-burst`; x: number; y: number; size: number; small?: true };
 }[SpecialWeapon];
 
 /** The type of the event of the burst of this special weapon, for example "rocket-burst". */

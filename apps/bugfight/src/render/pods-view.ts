@@ -15,7 +15,7 @@ import {
 import { TOUCH_ME_NOT } from "../content/weapons.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
-import { OPEN_TICKS, STAY_TICKS, WARN_TICKS } from "../sim/pods.ts";
+import { openTicksOf, STAY_TICKS, WARN_TICKS } from "../sim/pods.ts";
 import type { GameState, Pod } from "../sim/state.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { paintPod, paintSeed, paintShell, POD_SIDE } from "./pod-painter.ts";
@@ -52,8 +52,8 @@ type Picture = { group: Group; pod: Mesh; halo: Mesh; shadow: Mesh };
 type Burst = { x: number; y: number; radius: number; seconds: number; turn: number };
 
 /** How much a pod swells, from 0 to 1: at the end of its time. */
-export function tensionOf({ age }: Pick<Pod, "age">): number {
-  const left = OPEN_TICKS + STAY_TICKS - age;
+export function tensionOf(pod: Pick<Pod, "age" | "regrown">): number {
+  const left = openTicksOf(pod) + STAY_TICKS - pod.age;
   return Math.min(Math.max(1 - left / WARN_TICKS, 0), 1);
 }
 
@@ -128,22 +128,27 @@ export function createPodsView(): PodsView {
         group.visible = one !== undefined;
         if (one === undefined) return;
         const age = one.age + alpha;
-        const open = Math.min(age / OPEN_TICKS, 1);
+        const open = Math.min(age / openTicksOf(one), 1);
         const tension = tensionOf(one);
         // Each pod has its own beat: they do not sway together.
         const own = one.toX * 0.037 + one.toY * 0.011;
         const beat = (age / TICKS_PER_SECOND) * SWAY.perSecond * 2 * Math.PI + own;
         const tremble = tension * 2.2 * Math.sin(time * 78 + own);
         group.position.set(one.x + Math.sin(beat * 0.7) * 2 * open + tremble, one.y, 0);
-        pod.rotation.z = Math.sin(beat) * SWAY.turn + (1 - open) * 5;
-        const swell = 0.35 + 0.65 * open + 0.16 * tension;
+        // A thrown pod turns on its way. One that grows again starts as a tiny bud.
+        const bud = one.regrown === true;
+        pod.rotation.z = Math.sin(beat) * SWAY.turn + (1 - open) * (bud ? 0.8 : 5);
+        const least = bud ? 0.05 : 0.35;
+        const swell = least + (1 - least) * open + 0.16 * tension;
         pod.scale.set(
           POD_SIDE * POD_SIZE * swell * (1 + 0.12 * tension),
           POD_SIDE * POD_SIZE * swell,
           1,
         );
         halo.scale.setScalar(
-          TOUCH_ME_NOT.touchRadius * (5 + 0.4 * Math.sin(beat * 1.6) + 2 * tension),
+          TOUCH_ME_NOT.touchRadius *
+            (5 + 0.4 * Math.sin(beat * 1.6) + 2 * tension) *
+            (bud ? 0.2 + 0.8 * open : 1),
         );
         shadow.visible = open >= 1;
       });

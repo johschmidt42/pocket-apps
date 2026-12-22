@@ -39,6 +39,12 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "spring-burst": "trapSnap",
   "vortex-burst": "burrowBurst",
   "vortex-closed": "burrowBurst",
+  // The features of the last step (2026-12-22): the vortex bursts in its eye, the doll throws a shot back, the whirl
+  // spring sweeps a shot away, and a hit runs through the silk of the linked cocoons.
+  "vortex-imploded": "blast",
+  "doll-threw": "whirlPing",
+  "shot-swept": "fluff",
+  "silk-shared": "caddisThread",
   // A stone comes back from the edge of the field (the rubber ring).
   "rubber-bounce": "rubberBounce",
   // A talisman worked (the twin cherries, the royal jelly, the clover): a silver glint.

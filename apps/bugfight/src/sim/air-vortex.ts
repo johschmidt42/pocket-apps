@@ -1,13 +1,15 @@
 import { AIR_VORTEX } from "../content/weapons.ts";
-import { NO_SHOTS } from "./bark-doll.ts";
+import { blastEnemies } from "./blast-circle.ts";
 import { isBoss } from "./boss.ts";
 import { cocoonOf } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { isReachable } from "./enemy-kinds.ts";
+import { isShot } from "./enemy-shots.ts";
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
 import { damageOf, hurt, targetRadiusOf } from "./hits.ts";
 import type { Drop, Enemy, GameState, SpecialBurst, Vortex } from "./state.ts";
+import { hasFeature } from "./upgrades.ts";
 
 // PROTOTYPE (2026-12-21): the air vortex, a special weapon (`AIR_VORTEX` in `content/weapons.ts`). It pulls as a
 // gravity. The enemy shots in it fall fast into its eye, on a spiral, and are gone there. The enemies in it are held (a
@@ -18,6 +20,21 @@ export const VORTEX_TICKS = ticksOf(AIR_VORTEX.staySeconds);
 /** The vortex hurts its enemies in steps of this time: one hit at each step, not one in each tick. */
 const BITE_TICKS = ticksOf(AIR_VORTEX.biteSeconds);
 const SETTLE_TICKS = ticksOf(0.5);
+/** The last step of the vortex: it pulls its enemies into the eye in this time before its end. */
+const PULL_TICKS = ticksOf(AIR_VORTEX.implosion.pullSeconds);
+
+/** How far the vortex with the last step is in its last pull: 0 before it, 1 at the burst. */
+export function implosionPart(state: Pick<GameState, "player">, age: number): number {
+  if (!hasFeature(state.player, "vortex")) return 0;
+  return Math.min(Math.max(1 - (VORTEX_TICKS - age) / PULL_TICKS, 0), 1);
+}
+
+/** The vortex bursts in its eye (its last step). */
+function implode(state: GameState, { x, y, size, power }: Vortex, events: SimEvent[]): void {
+  const { radius, damage } = AIR_VORTEX.implosion;
+  events.push({ type: "vortex-imploded", x, y, size });
+  blastEnemies(state, { x, y, radius: radius * size }, () => damage * power, events);
+}
 
 /** The gust lands: a vortex opens at the place of its burst. */
 export function openVortex(state: GameState, { x, y, size, power }: SpecialBurst): void {
@@ -36,11 +53,11 @@ function hold(state: GameState, enemy: Enemy, ticks: number): void {
 
 /**
  * The pull of the vortex on an enemy shot: it falls to the eye, faster near it, and turns around it. Returns false if
- * the shot is in the eye: then it is gone. A drop that is not a shot (`NO_SHOTS`) and a shot out of the pull stay as
+ * the shot is in the eye: then it is gone. A drop that is not a shot (`isShot()`) and a shot out of the pull stay as
  * they are.
  */
 function pullShot(vortex: Vortex, drop: Drop): boolean {
-  if (drop.look !== undefined && NO_SHOTS.includes(drop.look)) return true;
+  if (!isShot(drop)) return true;
   const dx = vortex.x - drop.x;
   const dy = vortex.y - drop.y;
   const distance = Math.hypot(dx, dy);
@@ -77,8 +94,9 @@ function swirl(
   if (distance >= AIR_VORTEX.pullRadius * vortex.size) return false;
   hold(state, enemy, left);
   // It goes to its circle and turns on it.
-  const orbit = AIR_VORTEX.orbit * vortex.size;
-  const step = AIR_VORTEX.slideSpeed * TICK_SECONDS;
+  const pull = implosionPart(state, vortex.age);
+  const orbit = AIR_VORTEX.orbit * vortex.size * (1 - 0.85 * pull ** 2);
+  const step = AIR_VORTEX.slideSpeed * TICK_SECONDS * (pull > 0 ? 2 : 1);
   const radius =
     distance > orbit ? Math.max(distance - step, orbit) : Math.min(distance + step, orbit);
   const angle = Math.atan2(dy, dx) + (AIR_VORTEX.orbitSpeed * TICK_SECONDS) / Math.max(radius, 30);
@@ -94,7 +112,8 @@ export function moveVortices(state: GameState, events: SimEvent[]): void {
     vortex.age += 1;
     const left = VORTEX_TICKS - vortex.age;
     if (left <= 0) {
-      events.push({ type: "vortex-closed", x: vortex.x, y: vortex.y });
+      if (hasFeature(state.player, "vortex")) implode(state, vortex, events);
+      else events.push({ type: "vortex-closed", x: vortex.x, y: vortex.y });
       continue;
     }
     state.drops = state.drops.filter((drop) => pullShot(vortex, drop));

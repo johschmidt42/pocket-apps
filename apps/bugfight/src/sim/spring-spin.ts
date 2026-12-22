@@ -1,9 +1,11 @@
 import { seedsOf, WHIRL_SPRING } from "../content/weapons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
+import { takeShots } from "./enemy-shots.ts";
 import type { SimEvent } from "./events.ts";
+import { touch } from "./hits.ts";
 import { hornFactor } from "./seeds.ts";
 import type { GameState, SpecialBurst } from "./state.ts";
-import { magazineOfPlayer } from "./upgrades.ts";
+import { hasFeature, magazineOfPlayer } from "./upgrades.ts";
 
 // PROTOTYPE (2026-12-21): the whirl spring, a special weapon (`WHIRL_SPRING` in `content/weapons.ts`). Seven spins one
 // time and fires a full drum of stones all around him, one by one. Then his drum is empty: it fills again as after the
@@ -29,11 +31,24 @@ export function startSpin(
   events.push({ type: "drum-empty" });
 }
 
+/** The last step of the whirl spring: the spin sweeps the enemy shots and the stink bombs around Seven away. */
+function sweepShots(state: GameState, size: number, events: SimEvent[]): void {
+  const { x, y } = state.player;
+  const radius = WHIRL_SPRING.sweepRadius * size;
+  const gone = [
+    ...takeShots(state, { x, y, radius }),
+    ...state.stinkBombs.filter((bomb) => touch(bomb.x, bomb.y, x, y, radius)),
+  ];
+  state.stinkBombs = state.stinkBombs.filter((bomb) => !gone.includes(bomb));
+  for (const shot of gone) events.push({ type: "shot-swept", x: shot.x, y: shot.y });
+}
+
 /** The spin for one tick: the stones that are due in this tick leave the barrel, in the turn of Seven now. */
 export function moveSpin(state: GameState, events: SimEvent[]): void {
   const { springSpin: whirl, player } = state;
   if (whirl === null) return;
   whirl.age += 1;
+  if (hasFeature(player, "spring")) sweepShots(state, whirl.size, events);
   const due = Math.min(Math.ceil((whirl.stones * whirl.age) / SPIN_TICKS), whirl.stones);
   const plain = seedsOf(player.level);
   for (; whirl.fired < due; whirl.fired += 1) {

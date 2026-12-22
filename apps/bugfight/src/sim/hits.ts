@@ -40,6 +40,7 @@ import { striderWaterHurts } from "./strider-rings.ts";
 import { whirlOff } from "./cellarspiders.ts";
 import { catchInFoam } from "./froghoppers.ts";
 import { silkHurts } from "./silk-loops.ts";
+import { noteLinkedHit } from "./silk-links.ts";
 import { stinkHurts } from "./stink.ts";
 import { snapHurts } from "./stagbeetle.ts";
 import { centipedeStrikes } from "./centipede.ts";
@@ -91,6 +92,8 @@ export function hurt(state: GameState, enemy: Enemy, damage: number, events: Sim
     return false;
   }
   if (sim.shell?.(enemy, taken, events, state) === true) return false;
+  // A hit that stays in a shell does not go through the silk to the other cocoons.
+  noteLinkedHit(state, enemy, damage);
   const before = enemy.hitPoints;
   enemy.hitPoints -= taken;
   sim.onHurt?.(state, enemy, before, events);
