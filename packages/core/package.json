@@ -25,6 +25,7 @@
     "./cloud-files/testing": "./src/cloud-files/testing.ts",
     "./sub-page": "./src/sub-page.ts",
     "./testing": "./src/testing.ts",
+    "./today": "./src/today.ts",
     "./use-fullscreen": "./src/use-fullscreen.ts",
     "./use-width": "./src/use-width.ts",
     "./webgl": "./src/webgl.ts"

@@ -11,11 +11,13 @@ import { EuroInput } from "@pocket-apps/core/euro";
 import { newId } from "@pocket-apps/core/new-id";
 import {
   DropHint,
+  ReceiptFileCard,
   receiptFileMessage,
   removeOldFile,
   slugWords,
   storeReceiptFile,
   useFileDrop,
+  type ReceiptFileTexts,
 } from "@pocket-apps/core/receipt-file";
 import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
 import { Button } from "@pocket-apps/ui/components/button";
@@ -33,7 +35,6 @@ import {
   TOTAL_ID,
   type Draft,
 } from "./draft.ts";
-import { FileCard } from "./file-card.tsx";
 import { formatDay } from "./format.ts";
 import { LineRow } from "./line-row.tsx";
 import { aiAnswerSchema, draftFromAnswer, FILE_TEXT, READ_INSTRUCTIONS } from "./purchase-ai.ts";
@@ -55,6 +56,27 @@ export type PurchaseFormPageProps = {
   onDraft: (draft: Draft) => void;
   onSaved: (purchase: Purchase) => void;
   onCancel: () => void;
+};
+
+const FILE_TEXTS: ReceiptFileTexts = {
+  title: "Kassenbon",
+  empty: (
+    <>
+      Ein Foto, ein Bildschirmfoto oder ein PDF. Die KI liest den Bon und trägt alles ein.
+      {/* Only with a mouse: a phone has no drag and drop of files. */}
+      <span className="hidden pointer-fine:inline">
+        {" "}
+        Du kannst die Datei auch auf die Seite ziehen oder mit Strg+V einfügen (Mac: ⌘V).
+      </span>
+    </>
+  ),
+  inputLabel: "Bon-Datei",
+  feature: "liest deine Kassenbons",
+  data: "der Kassenbon",
+  reading: "Die KI liest den Kassenbon …",
+  read: "Die KI hat den Kassenbon gelesen.",
+  readAgainQuestion:
+    "Die KI liest den Kassenbon noch einmal. Deine Änderungen an den Positionen gehen verloren.",
 };
 
 type Phase = "idle" | "reading" | "saving";
@@ -108,7 +130,9 @@ export function PurchaseFormPage({
 
   const busy = phase !== "idle";
   const savedName = purchase?.file ? purchase.file.originalName || purchase.file.name : null;
-  const lostName = file === null && purchase === null ? draft.fileName : null;
+  const savedFileName = purchase?.file?.originalName ?? null;
+  // After a reload, the form still has the name of a picked file, but not the file.
+  const lostName = file === null && draft.fileName !== savedFileName ? draft.fileName : null;
   const check = checkDraft(draft);
   // The problem of the last save, as long as the form still has it.
   const problem = check.kind === "error" && check.fieldId === problemId ? check : null;
@@ -116,6 +140,8 @@ export function PurchaseFormPage({
     check.kind === "ok" ? duplicateOf(data, check.fields, purchase?.id ?? null) : null;
 
   function pickFile(picked: File) {
+    // This file replaces a file that waits for the setup of the AI.
+    autoRead.current = false;
     setFile(picked);
     setReadDone(false);
     setError(null);
@@ -160,7 +186,7 @@ export function PurchaseFormPage({
 
   async function save() {
     if (lostName !== null) {
-      setError("Die Datei fehlt. Wähle sie noch einmal, oder speichere ohne Datei.");
+      setError("Die Datei fehlt. Wähle sie noch einmal, oder geh ohne sie weiter.");
       return;
     }
     setError(null);
@@ -214,7 +240,8 @@ export function PurchaseFormPage({
           void save();
         }}
       >
-        <FileCard
+        <ReceiptFileCard
+          texts={FILE_TEXTS}
           file={file}
           savedName={savedName}
           lostName={lostName}
@@ -223,13 +250,14 @@ export function PurchaseFormPage({
           disabled={busy}
           onPick={pickFile}
           onClear={() => {
+            autoRead.current = false;
             setFile(null);
             setReadDone(false);
-            onDraft({ ...draft, fileName: savedName });
+            onDraft({ ...draft, fileName: savedFileName });
           }}
           onForget={() => {
             setError(null);
-            onDraft({ ...draft, fileName: null });
+            onDraft({ ...draft, fileName: savedFileName });
           }}
           onRead={(askAi, source) => void read(askAi, source, draft)}
           onAbort={() => {

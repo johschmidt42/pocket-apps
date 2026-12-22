@@ -20,7 +20,7 @@ export const CATEGORY_INFO: Record<Category, CategoryInfo> = {
     bar: "fill-chart-1",
   },
   dairy: {
-    label: "Milchprodukte & Eier",
+    label: "Milch, Käse & Eier",
     hint: "milk, cheese, yoghurt, butter, eggs, also the plant-based versions",
     dot: "bg-chart-2",
     bar: "fill-chart-2",

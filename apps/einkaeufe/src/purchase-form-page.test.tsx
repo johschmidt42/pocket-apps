@@ -196,8 +196,8 @@ describe("a new purchase", () => {
     vi.stubGlobal("indexedDB", new IDBFactory());
     const { user } = await openApp();
     await user.click(screen.getByRole("button", { name: "Einkauf hinzufügen" }));
-    expect(await screen.findByText(/Die KI liest deine Kassenbons/)).toBeInTheDocument();
     await user.upload(screen.getByLabelText("Bon-Datei"), pdf());
+    expect(await screen.findByText(/Die KI liest deine Kassenbons/)).toBeInTheDocument();
     // Back and forward: the form comes from the browser history, the file does not.
     await user.click(screen.getByRole("button", { name: "Zurück" }));
     act(() => {
@@ -222,6 +222,28 @@ describe("a new purchase", () => {
 });
 
 describe("a saved purchase", () => {
+  it("warns when its new file is gone after a reload", async () => {
+    fakeObjectUrls();
+    const { user } = await openApp({ ask: fakeAi(ok(ANSWER)) as unknown as AskAi });
+    await user.click(screen.getByRole("button", { name: /^Edeka.*09\.12\.2022/ }));
+    await user.click(screen.getByRole("button", { name: "Bearbeiten" }));
+    await user.upload(screen.getByLabelText("Bon-Datei"), pdf("Neu.pdf"));
+    await screen.findByText("Passt zum Bon");
+    // Back and forward: the form comes from the browser history, the file does not.
+    act(() => {
+      window.history.back();
+    });
+    await screen.findByRole("heading", { level: 2, name: "2022" });
+    act(() => {
+      window.history.forward();
+    });
+    expect(await screen.findByText(/„Neu.pdf“ ist nach dem Neuladen weg/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    expect(screen.getByText(/Die Datei fehlt/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Alte Datei behalten" }));
+    expect(screen.getByText("Kassenbon.pdf")).toBeInTheDocument();
+  });
+
   it("changes, and its file gets the new name", async () => {
     fakeObjectUrls();
     const { user, folder } = await openApp({ ask: fakeAi() });

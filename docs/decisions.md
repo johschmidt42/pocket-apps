@@ -3,6 +3,13 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-22: The timeline of the purchases as an own SVG (einkaeufe)
+
+- **Context:** `einkaeufe` shows when the user went shopping: one line with a dot per purchase, at its day and time. A click on a month opens the month. A click on a purchase opens the purchase.
+- **Decision:** An own SVG (`apps/einkaeufe/src/timeline.tsx`), as in `zeitstrahl`. Transparent buttons of `packages/ui` in `<foreignObject>` elements are above the drawing. Thus each click target is a real button with a name, and it works with the keyboard.
+- **Limit:** On a narrow phone, these buttons are less than 32 px wide, because 12 months share the width. They are as high as the timeline. The select box "Monat" and the list of the purchases do the same with large targets.
+- **Rejected:** Recharts: its marks are no buttons, so they do not work with the keyboard or a screen reader.
+
 ## 2026-12-16: The AI settings in the header of each AI app
 
 - **Context:** Only the launcher had a button to change the API key or the model after the setup. An installed app has no back link, so the user could not get to the launcher. The error "Der API-Key ist ungültig" told the user to go to "KI einrichten", but the app had no such button.

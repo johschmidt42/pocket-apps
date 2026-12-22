@@ -1,6 +1,7 @@
 import type { AskAi } from "@pocket-apps/core/ai";
 import { DropHint, useFileDrop } from "@pocket-apps/core/receipt-file";
 import { useSubPage } from "@pocket-apps/core/sub-page";
+import { todayIso } from "@pocket-apps/core/today";
 import { useState, type ReactNode } from "react";
 import { draftOfPurchase, draftSchema, emptyDraft, type Draft } from "./draft.ts";
 import { OverviewPage } from "./overview-page.tsx";
@@ -9,14 +10,6 @@ import { PurchaseDetail } from "./purchase-detail.tsx";
 import { PurchaseFormPage } from "./purchase-form-page.tsx";
 import { startYear, yearOf, type Period } from "./purchases.ts";
 import { useDataFile, type Purchase } from "./schema.ts";
-
-/** Today as "YYYY-MM-DD", in the time zone of the device. */
-function today(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${String(now.getFullYear())}-${month}-${day}`;
-}
 
 /** The main page and the sub-pages. Use it only inside `DataFileProvider`. */
 export function PurchasesView({ ask }: { ask: AskAi | undefined }) {
@@ -42,7 +35,7 @@ export function PurchasesView({ ask }: { ask: AskAi | undefined }) {
       ? null
       : (file) => {
           setDroppedFile(file);
-          subPage.open(NEW_PAGE, { ...emptyDraft(today()), fileName: file.name });
+          subPage.open(NEW_PAGE, { ...emptyDraft(todayIso()), fileName: file.name });
         },
   );
 
@@ -75,7 +68,7 @@ export function PurchasesView({ ask }: { ask: AskAi | undefined }) {
           onInitialFileRead={() => {
             setDroppedFile(null);
           }}
-          draft={draftOr(emptyDraft(today()))}
+          draft={draftOr(emptyDraft(todayIso()))}
           ask={ask}
           onDraft={subPage.setData}
           onSaved={showSaved}
@@ -119,7 +112,7 @@ export function PurchasesView({ ask }: { ask: AskAi | undefined }) {
         onPeriod={setPeriod}
         onAdd={() => {
           setDroppedFile(null);
-          subPage.open(NEW_PAGE, emptyDraft(today()));
+          subPage.open(NEW_PAGE, emptyDraft(todayIso()));
         }}
         onOpen={subPage.open}
       />

@@ -106,10 +106,14 @@ describe("a purchase", () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     const { user } = await openApp();
     await user.click(screen.getByRole("button", { name: "Jahr davor" }));
+    await user.selectOptions(screen.getByLabelText("Laden"), "Lidl");
     await user.click(screen.getByRole("button", { name: /Lidl/ }));
     expect(screen.getByText(/Auf dem Bon stehen 5,00/)).toBeInTheDocument();
     expect(screen.getByText("1 Position")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Löschen" }));
     expect(screen.getByRole("heading", { level: 2, name: "2021" })).toBeInTheDocument();
+    // The store of the filter is gone: all stores show again.
+    await user.click(screen.getByRole("button", { name: "Jahr danach" }));
+    expect(screen.getByText(/2 Einkäufe/)).toBeInTheDocument();
   });
 });

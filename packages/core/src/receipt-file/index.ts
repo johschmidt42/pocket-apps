@@ -5,6 +5,11 @@ export { firstReceiptFile, isReceiptFile, pastedFile, useFileDrop } from "./file
 export { fileSize, receiptFileMessage } from "./file-message.ts";
 export { slugWords, uniqueName } from "./file-names.ts";
 export { fileExtension, mediaType } from "./file-types.ts";
+export {
+  ReceiptFileCard,
+  type ReceiptFileCardProps,
+  type ReceiptFileTexts,
+} from "./receipt-file-card.tsx";
 export { useFolderFile, type FolderFile } from "./folder-file.ts";
 export {
   ReceiptFileView,

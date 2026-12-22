@@ -1,7 +1,7 @@
-import { AiDataNotice, AiSetupNotice, type AiState, type AskAi } from "@pocket-apps/core/ai";
-import { CameraButton } from "@pocket-apps/core/camera-button";
-import { FileButton } from "@pocket-apps/core/file-button";
-import { fileSize } from "@pocket-apps/core/receipt-file";
+import { AiDataNotice, AiSetupNotice, type AiState, type AskAi } from "../ai/index.ts";
+import { CameraButton } from "../camera-button.tsx";
+import { FileButton } from "../file-button.tsx";
+import { fileSize } from "./file-message.ts";
 import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@pocket-apps/ui/components/card";
@@ -17,7 +17,26 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-export type FileCardProps = {
+/** The German texts of the card: each app has its own word for a receipt. */
+export type ReceiptFileTexts = {
+  /** The heading, for example "Kassenbon". */
+  title: string;
+  /** What shows while there is no file. */
+  empty: ReactNode;
+  /** The label of the file input, for example "Bon-Datei". */
+  inputLabel: string;
+  /** The verb phrase after "Die KI …" in the setup notice: "liest deine Kassenbons". */
+  feature: string;
+  /** What goes to the AI, for `AiDataNotice`: "der Kassenbon". */
+  data: string;
+  reading: string;
+  read: string;
+  /** The question before the AI reads the file once more. */
+  readAgainQuestion: string;
+};
+
+export type ReceiptFileCardProps = {
+  texts: ReceiptFileTexts;
   /** The picked file. */
   file: File | null;
   /** The name of the saved file, or `null`. */
@@ -30,7 +49,7 @@ export type FileCardProps = {
   disabled: boolean;
   onPick: (file: File) => void;
   onClear: () => void;
-  /** The user goes on without the lost file. */
+  /** The user goes on without the lost file: with the saved file, or with none. */
   onForget: () => void;
   onRead: (ask: AskAi, file: File) => void;
   onAbort: () => void;
@@ -39,7 +58,8 @@ export type FileCardProps = {
 };
 
 /** The card of the form with the photo or the PDF file, and what the AI does with it. */
-export function FileCard({
+export function ReceiptFileCard({
+  texts,
   file,
   savedName,
   lostName,
@@ -52,12 +72,12 @@ export function FileCard({
   onRead,
   onAbort,
   onSetupClose,
-}: FileCardProps) {
+}: ReceiptFileCardProps) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>
-          <h3>Kassenbon</h3>
+          <h3>{texts.title}</h3>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -82,7 +102,7 @@ export function FileCard({
             <AlertDescription className="flex flex-col items-start gap-2">
               Die Datei „{lostName}“ ist nach dem Neuladen weg. Wähle sie noch einmal.
               <Button type="button" variant="outline" size="sm" onClick={onForget}>
-                Ohne Datei weiter
+                {savedName === null ? "Ohne Datei weiter" : "Alte Datei behalten"}
               </Button>
             </AlertDescription>
           </Alert>
@@ -92,9 +112,7 @@ export function FileCard({
             <span className="truncate">{savedName}</span>
           </p>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            Ein Foto, ein Bildschirmfoto oder ein PDF. Die KI liest den Bon und trägt alles ein.
-          </p>
+          <div className="text-sm text-muted-foreground">{texts.empty}</div>
         )}
         <div className="grid grid-cols-1 gap-2 sm:flex">
           <CameraButton variant="outline" inputLabel="Kamera" disabled={disabled} onFile={onPick}>
@@ -104,7 +122,7 @@ export function FileCard({
           <FileButton
             variant={(file ?? savedName) ? "outline" : "default"}
             accept="image/*,application/pdf"
-            inputLabel="Bon-Datei"
+            inputLabel={texts.inputLabel}
             disabled={disabled}
             onFile={onPick}
           >
@@ -112,22 +130,18 @@ export function FileCard({
             {(file ?? savedName) ? "Andere Datei wählen" : "Datei wählen"}
           </FileButton>
         </div>
-        {/* Only with a mouse: a phone has no drag and drop of files. */}
-        <p className="hidden text-xs text-muted-foreground pointer-fine:block">
-          Tipp: Zieh die Datei auf die Seite, oder füge sie mit Strg+V ein (Mac: ⌘V).
-        </p>
-        {aiPart()}
+        {file && aiPart(file)}
       </CardContent>
     </Card>
   );
 
   /** The notice and the button of the AI, or what the AI needs first. */
-  function aiPart(): ReactNode {
+  function aiPart(picked: File): ReactNode {
     switch (ai.status) {
       case "loading":
         return null;
       case "not-set-up":
-        return <AiSetupNotice feature="liest deine Kassenbons" onClose={onSetupClose} />;
+        return <AiSetupNotice feature={texts.feature} onClose={onSetupClose} />;
       case "error":
         return (
           <Alert variant="destructive">
@@ -140,23 +154,23 @@ export function FileCard({
     const { ask } = ai;
     return (
       <div className="flex flex-col gap-3 border-t pt-3">
-        <AiDataNotice provider={ai.provider} data="der Kassenbon" />
-        {file && status === "reading" && (
+        <AiDataNotice provider={ai.provider} data={texts.data} />
+        {status === "reading" && (
           <div className="flex items-center justify-between gap-2">
             <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
               <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-              Die KI liest den Kassenbon …
+              {texts.reading}
             </p>
             <Button type="button" variant="ghost" size="sm" onClick={onAbort}>
               Abbrechen
             </Button>
           </div>
         )}
-        {file && status === "read" && (
+        {status === "read" && (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <CircleCheck aria-hidden="true" className="size-4 text-chart-3" />
-              Die KI hat den Kassenbon gelesen.
+              {texts.read}
             </p>
             <Button
               type="button"
@@ -164,9 +178,7 @@ export function FileCard({
               size="sm"
               disabled={disabled}
               onClick={() => {
-                const question =
-                  "Die KI liest den Kassenbon noch einmal. Deine Änderungen an den Positionen gehen verloren.";
-                if (window.confirm(question)) onRead(ask, file);
+                if (window.confirm(texts.readAgainQuestion)) onRead(ask, picked);
               }}
             >
               <RotateCcw data-icon="inline-start" />
@@ -174,13 +186,13 @@ export function FileCard({
             </Button>
           </div>
         )}
-        {file && status === "idle" && (
+        {status === "idle" && (
           <Button
             type="button"
             className="self-start"
             disabled={disabled}
             onClick={() => {
-              onRead(ask, file);
+              onRead(ask, picked);
             }}
           >
             <Sparkles data-icon="inline-start" />
