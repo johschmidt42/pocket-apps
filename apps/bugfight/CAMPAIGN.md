@@ -882,14 +882,14 @@ The four workshops of chapter 5 differ (`STOCKS_OF_CHAPTER_5` in `src/content/ca
   | Weapon          | Waves: plain, step 2, step 3 | Bosses: plain, step 2, step 3 |
   | --------------- | ---------------------------- | ----------------------------- |
   | Air vortex      | 226, 287, 335                | 42, 63, 132                   |
-  | Champagne cork  | 181, 236, 319                | 125, 182, 226                 |
+  | Champagne cork  | 134, 190, 260                | 91, 135, 171                  |
   | Touch-me-not    | 170, 221, 288                | 50, 75, 124                   |
   | Snowberries     | 141, 180, 216                | 20, 30, 37                    |
   | Chestnut rocket | 110, 153, 228                | 56, 90, 166                   |
   | Whirl spring    | 105, 144, 144                | 88, 133, 133                  |
   | Bark doll       | 0, 0, 23                     | 0, 0, 20                      |
 
-  The silk bomb and the bark doll protect more than they hurt. The cork is too strong: it needs no aim, and it is the best one against bosses.
+  The silk bomb and the bark doll protect more than they hurt. The cork was too strong (181, 236, 319 and 125, 182, 226): it needs no aim. The user agreed to make it weaker: 6 bounces in place of 8, 15 damage in place of 18, and 4 in place of 5 for a bite of the foam.
 
 - **The silk bomb holds a boss for a shorter time** (the user, 2026-12-14): 40 % of the time (`SILK_BOMB.bossPart`), 1.2 seconds without an upgrade and 1.8 seconds with all steps (2.1 seconds before 94.0). Before, five charges with all steps held a boss for 26 seconds: more than a quarter of a fight.
 - **The double holster is off for now** (the user, 2026-12-14): no workshop sells it (`specialPlaces: 1` in each stock). A save game that has it keeps it. How it works (the user's wish of 2026-12-10: places for special weapons): it is the second place. It shows next to the silk bomb as soon as Seven owns it (first, it took the place of the silk bomb: a double click bought both). Then he carries both weapons, each with its own charges. The mouse wheel or the key E changes between them (`switchSpecial()`). The cockpit shows the other one small. A third place can come two chapters later.

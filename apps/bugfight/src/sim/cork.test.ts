@@ -59,7 +59,7 @@ describe("the champagne cork", () => {
     expect(hits).toBe(CHAMPAGNE_CORK.bounces);
     expect(events).toContainEqual(expect.objectContaining({ type: "cork-burst" }));
     // Each of them got some of the hits: the cork does not hit the same one two times in a row.
-    for (const damage of lost(state)) expect(damage).toBeGreaterThan(CHAMPAGNE_CORK.damage);
+    for (const damage of lost(state)) expect(damage).toBeGreaterThanOrEqual(CHAMPAGNE_CORK.damage);
     expect(lost(state).reduce((sum, damage) => sum + damage, 0)).toBeGreaterThanOrEqual(
       CHAMPAGNE_CORK.bounces * CHAMPAGNE_CORK.damage,
     );

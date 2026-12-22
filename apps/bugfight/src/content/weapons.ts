@@ -607,9 +607,12 @@ export const CHAMPAGNE_CORK = {
   speed: 1150,
   /** The radius of the cork: it bounces when it touches the body of an enemy. */
   radius: 17,
-  /** The hits on enemies, each with this damage. After the last one, or at the end of its time, it bursts. */
-  bounces: 8,
-  damage: 18,
+  /**
+   * The hits on enemies, each with this damage. After the last one, or at the end of its time, it bursts. (Until 2026-12-22: 8
+   * hits with 18. It was the strongest special weapon without any aim.)
+   */
+  bounces: 6,
+  damage: 15,
   seconds: 3.6,
   /**
    * After a bounce, it seeks the nearest enemy in `reach`. One nearer than `least` counts only without another one: the
@@ -625,7 +628,7 @@ export const CHAMPAGNE_CORK = {
    * The feature of the last step: each bounce leaves a cloud of foam. It swallows the enemy shots, and it bites the enemies in
    * it.
    */
-  trail: { seconds: 2.5, radius: 54, biteDamage: 5, biteSeconds: 0.5 },
+  trail: { seconds: 2.5, radius: 54, biteDamage: 4, biteSeconds: 0.5 },
 };
 
 /**
