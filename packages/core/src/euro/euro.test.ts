@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { centsToInput, formatEuro, parseEuro } from "./money.ts";
+import { centsToInput, formatEuro, parseEuro } from "./euro.ts";
 
-describe("money", () => {
+describe("euro", () => {
   it("formats cents as euros", () => {
     expect(formatEuro(123_456)).toBe("1.234,56\u00a0€");
     expect(formatEuro(-250)).toBe("-2,50\u00a0€");

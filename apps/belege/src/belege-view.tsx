@@ -1,8 +1,7 @@
 import type { AskAi } from "@pocket-apps/core/ai";
+import { DropHint, useFileDrop } from "@pocket-apps/core/receipt-file";
 import { useSubPage } from "@pocket-apps/core/sub-page";
 import { useState, type ReactNode } from "react";
-import { DropHint } from "./drop-hint.tsx";
-import { useFileDrop } from "./file-drop.ts";
 import { draftOfReceipt, draftSchema, emptyDraft, type Draft } from "./draft.ts";
 import { GroupsPage } from "./groups-page.tsx";
 import type { ShrinkPhoto } from "./photo.ts";

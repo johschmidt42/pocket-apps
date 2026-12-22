@@ -2,6 +2,7 @@ import { CameraButton } from "@pocket-apps/core/camera-button";
 import { errorText } from "@pocket-apps/core/error-text";
 import { FileButton } from "@pocket-apps/core/file-button";
 import { newId } from "@pocket-apps/core/new-id";
+import { useFolderFile } from "@pocket-apps/core/receipt-file";
 import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
 import { Button } from "@pocket-apps/ui/components/button";
 import {
@@ -15,8 +16,6 @@ import {
 } from "@pocket-apps/ui/components/dialog";
 import { Camera, ImageIcon, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { useState } from "react";
-
-import { useFolderFile } from "./folder-file.ts";
 import { photoName, type ShrinkPhoto } from "./photo.ts";
 import { setLinePhoto } from "./receipts.ts";
 import { useDataFile } from "./schema.ts";
@@ -168,7 +167,8 @@ export function LinePhoto({ receiptId, lineId, text, photo, shrinkPhoto }: LineP
 
 /** The small photo in the row of a line. It opens the dialog. */
 function Thumbnail({ photo, name, onClick }: { photo: string; name: string; onClick: () => void }) {
-  const state = useFolderFile(photo, PHOTO_TYPE);
+  const { files } = useDataFile();
+  const state = useFolderFile(files, photo, PHOTO_TYPE);
   return (
     <Button
       variant="outline"
@@ -189,7 +189,8 @@ function Thumbnail({ photo, name, onClick }: { photo: string; name: string; onCl
 
 /** The large photo in the dialog, or why it does not show. */
 function LargePhoto({ photo, name }: { photo: string; name: string }) {
-  const state = useFolderFile(photo, PHOTO_TYPE);
+  const { files } = useDataFile();
+  const state = useFolderFile(files, photo, PHOTO_TYPE);
   switch (state.kind) {
     case "loading":
       return (

@@ -1,3 +1,4 @@
+import { EuroInput } from "@pocket-apps/core/euro";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Checkbox } from "@pocket-apps/ui/components/checkbox";
 import { Input } from "@pocket-apps/ui/components/input";
@@ -5,7 +6,6 @@ import { Label } from "@pocket-apps/ui/components/label";
 import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/native-select";
 import { X } from "lucide-react";
 import { linePartId, type DraftLine, type LinePart } from "./draft.ts";
-import { EuroInput } from "./euro-input.tsx";
 import type { Category } from "./schema.ts";
 
 export type LineRowProps = {

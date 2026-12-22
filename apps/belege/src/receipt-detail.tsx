@@ -1,3 +1,5 @@
+import { formatEuro } from "@pocket-apps/core/euro";
+import { ReceiptFileView } from "@pocket-apps/core/receipt-file";
 import {
   Accordion,
   AccordionContent,
@@ -10,10 +12,8 @@ import { Card, CardContent } from "@pocket-apps/ui/components/card";
 import { Progress } from "@pocket-apps/ui/components/progress";
 import { ArrowLeft, CalendarDays, Folder, Pencil, StickyNote, Store, Trash2 } from "lucide-react";
 import { formatDay } from "./format.ts";
-import { formatEuro } from "./money.ts";
 import { LinePhoto } from "./line-photo.tsx";
 import type { ShrinkPhoto } from "./photo.ts";
-import { ReceiptFileView } from "./receipt-file-view.tsx";
 import { lineCategory, photosOf, receiptSum, removeReceipt } from "./receipts.ts";
 import { useDataFile, type Receipt } from "./schema.ts";
 
@@ -237,7 +237,9 @@ export function ReceiptDetail({
           )}
         </div>
 
-        {receipt.file && <ReceiptFileView file={receipt.file} title={receipt.title} />}
+        {receipt.file && (
+          <ReceiptFileView files={files} file={receipt.file} title={receipt.title} />
+        )}
       </div>
     </main>
   );

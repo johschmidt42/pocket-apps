@@ -1,8 +1,8 @@
+import { formatEuro } from "@pocket-apps/core/euro";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Card, CardContent } from "@pocket-apps/ui/components/card";
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { ChevronLeft, ChevronRight, Plus, Settings2 } from "lucide-react";
-import { formatEuro } from "./money.ts";
 import { ReceiptRow } from "./receipt-row.tsx";
 import { yearsToChoose, yearSummary } from "./receipts.ts";
 import { useDataFile, type Group } from "./schema.ts";

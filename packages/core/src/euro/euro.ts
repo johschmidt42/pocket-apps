@@ -1,5 +1,9 @@
-import { parseNumber } from "@pocket-apps/core/numbers";
-import { MAX_CENTS } from "./schema.ts";
+// Amounts in euros. The apps keep them in cents.
+
+import { parseNumber } from "../numbers.ts";
+
+/** The largest amount, in cents: 10 million euros. */
+export const MAX_CENTS = 1_000_000_000;
 
 const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 

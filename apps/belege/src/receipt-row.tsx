@@ -1,7 +1,7 @@
+import { formatEuro } from "@pocket-apps/core/euro";
 import { Button } from "@pocket-apps/ui/components/button";
 import { ChevronRight, FileText, ImageIcon } from "lucide-react";
 import { formatDay } from "./format.ts";
-import { formatEuro } from "./money.ts";
 import { receiptSum } from "./receipts.ts";
 import type { Receipt } from "./schema.ts";
 

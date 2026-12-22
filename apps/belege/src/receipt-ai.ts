@@ -1,9 +1,9 @@
 // The request to the AI that reads a receipt, and how its answer fills the form.
 
+import { centsToInput } from "@pocket-apps/core/euro";
 import { newId } from "@pocket-apps/core/new-id";
 import { z } from "zod";
 import type { Draft } from "./draft.ts";
-import { centsToInput } from "./money.ts";
 import type { Group } from "./schema.ts";
 
 /**

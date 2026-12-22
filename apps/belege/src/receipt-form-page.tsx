@@ -4,19 +4,23 @@ import {
   aiMessage,
   AiSetupNotice,
   AiUsageSummary,
-  imageForAi,
-  imageMessage,
-  pdfForAi,
-  pdfMessage,
   useAi,
-  type AiMessage,
   type AiUsage,
   type AskAi,
 } from "@pocket-apps/core/ai";
 import { CameraButton } from "@pocket-apps/core/camera-button";
 import { errorText } from "@pocket-apps/core/error-text";
+import { EuroInput, formatEuro } from "@pocket-apps/core/euro";
 import { FileButton } from "@pocket-apps/core/file-button";
 import { newId } from "@pocket-apps/core/new-id";
+import {
+  DropHint,
+  fileSize,
+  receiptFileMessage,
+  removeOldFile,
+  storeReceiptFile,
+  useFileDrop,
+} from "@pocket-apps/core/receipt-file";
 import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@pocket-apps/ui/components/card";
@@ -49,11 +53,7 @@ import {
   type LinePart,
 } from "./draft.ts";
 import { LineRow } from "./line-row.tsx";
-import { formatEuro } from "./money.ts";
-import { DropHint } from "./drop-hint.tsx";
-import { EuroInput } from "./euro-input.tsx";
-import { useFileDrop } from "./file-drop.ts";
-import { fileNameFor, newReceiptFile, takenNames } from "./file-names.ts";
+import { fileBaseName, takenNames } from "./file-names.ts";
 import {
   aiAnswerSchema,
   buildInstructions,
@@ -85,27 +85,6 @@ export type ReceiptFormPageProps = {
 
 /** What runs: the AI reads the file, the AI gives a title, or the file goes to the folder. */
 type Phase = { kind: "idle" } | { kind: "reading" } | { kind: "naming" } | { kind: "saving" };
-
-/** The size of a file for the screen: "240 KB" or "3,4 MB". */
-function fileSize(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${String(Math.max(1, Math.round(bytes / 1024)))} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} MB`;
-}
-
-/** The message to the AI with the file, or the problem with the file as a German sentence. */
-async function fileMessage(file: File): Promise<AiMessage | string> {
-  if (file.type === "application/pdf") {
-    const check = await pdfForAi(file);
-    if (check.kind !== "ok") return pdfMessage(check);
-    return { role: "user", text: FILE_TEXT, pdfs: [check.pdf] };
-  }
-  if (file.type.startsWith("image/")) {
-    const check = await imageForAi(file);
-    if (check.kind !== "ok") return imageMessage(check);
-    return { role: "user", text: FILE_TEXT, images: [check.image] };
-  }
-  return "Die KI liest nur Fotos und PDF-Dateien.";
-}
 
 const ADD_LINE_ID = "receipt-add-line";
 
@@ -232,7 +211,7 @@ export function ReceiptFormPage({
   async function read(askAi: AskAi, source: File, base: Draft) {
     if (!group) return;
     setError(null);
-    const message = await fileMessage(source);
+    const message = await receiptFileMessage(source, FILE_TEXT);
     if (typeof message === "string") {
       setError(message);
       return;
@@ -285,50 +264,6 @@ export function ReceiptFormPage({
     if (title !== "") onDraft({ ...draft, title });
   }
 
-  /**
-   * Writes the file of the receipt with its name of day, vendor and title: the picked file, or
-   * the saved file under a new name. Gives the file for the data, or `undefined` if the picked
-   * file could not be written (the page then shows the message). A failed rename keeps the old
-   * name: the name is only for the folder.
-   */
-  async function saveFile(
-    id: string,
-    fields: Pick<Receipt, "date" | "vendor" | "title">,
-    oldFile: ReceiptFile | null,
-  ): Promise<ReceiptFile | null | undefined> {
-    if (!files) {
-      if (file) setError("Die App hat keinen Speicherort für die Datei.");
-      return file ? undefined : oldFile;
-    }
-    const taken = takenNames(data.receipts, id);
-    setPhase({ kind: "saving" });
-    try {
-      if (file) {
-        const picked = newReceiptFile(fields, file, taken);
-        try {
-          await files.write(picked.name, file);
-        } catch (writeError) {
-          setError(`Die Datei wurde nicht gespeichert: ${errorText(writeError)}`);
-          return undefined;
-        }
-        return picked;
-      }
-      if (!oldFile) return null;
-      const name = fileNameFor(fields, oldFile, taken);
-      if (name === oldFile.name) return oldFile;
-      try {
-        const blob = await files.read(oldFile.name);
-        if (!blob) return oldFile;
-        await files.write(name, blob);
-        return { ...oldFile, name };
-      } catch {
-        return oldFile;
-      }
-    } finally {
-      setPhase({ kind: "idle" });
-    }
-  }
-
   async function save() {
     if (lostFile) {
       setError("Die Datei fehlt. Wähle sie noch einmal, oder speichere ohne Datei.");
@@ -346,14 +281,25 @@ export function ReceiptFormPage({
     setProblem(null);
     const id = receipt?.id ?? newId();
     const oldFile = receipt?.file ?? null;
-    const savedFile = await saveFile(id, check.fields, oldFile);
-    if (savedFile === undefined) return;
+    let savedFile: ReceiptFile | null;
+    setPhase({ kind: "saving" });
+    try {
+      savedFile = await storeReceiptFile({
+        files,
+        baseName: fileBaseName(check.fields),
+        taken: takenNames(data.receipts, id),
+        picked: file,
+        old: oldFile,
+      });
+    } catch (writeError) {
+      setError(`Die Datei wurde nicht gespeichert: ${errorText(writeError)}`);
+      return;
+    } finally {
+      setPhase({ kind: "idle" });
+    }
     const saved: Receipt = { id, file: savedFile, ...check.fields };
     update((current) => saveReceipt(current, saved));
-    // The old file goes after a new file or a new name. A failed remove only leaves a file behind.
-    if (files && oldFile && savedFile && oldFile.name !== savedFile.name) {
-      files.remove(oldFile.name).catch(() => undefined);
-    }
+    removeOldFile(files, oldFile, savedFile);
     // The photos of removed lines go too.
     if (files && receipt) {
       for (const name of photosGone(receipt, saved)) files.remove(name).catch(() => undefined);

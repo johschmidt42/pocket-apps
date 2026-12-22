@@ -1,8 +1,8 @@
 // The form of a receipt while the user types: texts of the inputs and the check marks of the
 // lines. The sub-page keeps it in the browser history, so it stays over a reload.
 
+import { centsToInput, parseEuro } from "@pocket-apps/core/euro";
 import { z } from "zod";
-import { centsToInput, parseEuro } from "./money.ts";
 import type { Group, Item, Receipt, SkippedItem } from "./schema.ts";
 
 const draftLineSchema = z.object({
