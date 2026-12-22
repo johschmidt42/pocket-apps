@@ -9,7 +9,7 @@ import { createGlowTexture } from "./glow-texture.ts";
 import { LAYER } from "./stage.ts";
 
 /**
- * PROTOTYPE (`?sight`): the marks of the sight ("Kimme") on the enemies: a warm light behind the marked enemy. It gets
+ * The marks of the sight (an attachment) on the enemies: a warm light behind the marked enemy. It gets
  * larger and hotter with each mark, and beats at the most. An enemy that slips out of the sight gives a short gray puff.
  * (The user chose the glow on 2026-12-22, out of four looks: a ring, notches over the enemy, and flashes were the others.)
  */

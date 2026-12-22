@@ -84,7 +84,7 @@ const STANDS: Record<ZoneLayout, { helper: Stand; seven: Stand }> = {
   },
   gear: {
     helper: { x: 605, y: 190, fill: 270 },
-    seven: { x: 690, y: 232, fill: 178 },
+    seven: { x: 738, y: 330, fill: 116 },
   },
 };
 const ZONE_LAYOUTS = ["shop", "full", "layered", "gear"] as const satisfies readonly ZoneLayout[];

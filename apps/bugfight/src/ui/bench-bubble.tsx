@@ -41,6 +41,7 @@ export function BenchBubble({
   text,
   change = null,
   ladder = null,
+  tail = true,
 }: {
   name: string | null;
   text: string;
@@ -48,6 +49,8 @@ export function BenchBubble({
   change?: StepChange | null;
   /** A thing with a ladder of steps: the bubble shows all of them in place of the text. */
   ladder?: { values: readonly string[]; steps: Steps } | null;
+  /** False in the gear: nobody speaks there, and the things that Seven wears lie where the tail would be. */
+  tail?: boolean;
 }) {
   return (
     <div className="absolute top-[1.6cqw] right-[21.5cqw] h-[9.2cqw] w-[30cqw]">
@@ -67,18 +70,20 @@ export function BenchBubble({
           </span>
         )}
       </p>
-      {/* 10 units are 1 cqw. The fill covers the line of the bubble where the tail starts. */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 80 70"
-        className="pointer-events-none absolute top-[5cqw] left-[28cqw] h-[7cqw] w-[8cqw]"
-      >
-        <path d="M17 5 C34 14 52 28 68 56 C46 50 24 42 6 37 Z" className="fill-[#fdf6e3]" />
-        <path
-          d="M19.5 6 C36 15 53 29 68 56 C46 50 26 43 8 40.5"
-          className="fill-none stroke-[#1a0a08] stroke-[2.2] [stroke-linejoin:round]"
-        />
-      </svg>
+      {tail && (
+        // 10 units are 1 cqw. The fill covers the line of the bubble where the tail starts.
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 80 70"
+          className="pointer-events-none absolute top-[5cqw] left-[28cqw] h-[7cqw] w-[8cqw]"
+        >
+          <path d="M17 5 C34 14 52 28 68 56 C46 50 24 42 6 37 Z" className="fill-[#fdf6e3]" />
+          <path
+            d="M19.5 6 C36 15 53 29 68 56 C46 50 26 43 8 40.5"
+            className="fill-none stroke-[#1a0a08] stroke-[2.2] [stroke-linejoin:round]"
+          />
+        </svg>
+      )}
     </div>
   );
 }

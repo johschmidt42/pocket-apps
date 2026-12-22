@@ -34,14 +34,6 @@ function atPitch(sound: Sound, factor: number): Sound {
   };
 }
 
-/** How much higher a shot sounds at the full speed of the crank: three half tones. */
-const HIGHER = 2 ** (3 / 12) - 1;
-
-/** A shot with the crank (from 0 to 1 of its speed): higher and higher. Without it, the shot stays as it is. */
-export function cranked(sound: Sound, crank: number): Sound {
-  return crank <= 0 ? sound : atPitch(sound, 1 + HIGHER * crank);
-}
-
 /** The bass under a shot: its volume grows with the power, from silence at level 1. */
 export function thumpOf(thump: Sound, power: number): Sound {
   return { ...thump, volume: thump.volume * power };

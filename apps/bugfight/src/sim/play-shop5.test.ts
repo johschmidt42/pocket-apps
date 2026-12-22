@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { CAMPAIGN_LEVELS, wavesOfLevel } from "../content/campaign.ts";
-import { BOSS_WAVES } from "../content/waves.ts";
 import { CHAMPAGNE_CORK } from "../content/weapons.ts";
 import { createBot } from "./bot.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
-import { play, playLevel, type Gun } from "./play-testing.ts";
+import { playLevel, type Gun } from "./play-testing.ts";
 import { createState } from "./state.ts";
 import { step } from "./step.ts";
 
@@ -33,14 +32,6 @@ describe("the things of the workshops of chapter 5 in a whole game", () => {
     const fan = playLevel("chapter4", reeds, 1, { ...GUN, top: "fan", topStep: 2 });
     expect([bare.won, fan.won]).toEqual([true, true]);
     expect(fan.seconds).toBeLessThan(bare.seconds * 0.97);
-  });
-
-  it("the crank beats a boss faster", () => {
-    const fight = (gun: Gun) => play(1, createBot(), 300, "seeds", BOSS_WAVES.stagbeetle, gun);
-    const bare = fight(GUN);
-    const crank = fight({ ...GUN, top: "crank", topStep: 2 });
-    expect([bare.state.over, crank.state.over]).toEqual(["won", "won"]);
-    expect(crank.seconds).toBeLessThan(bare.seconds * 0.95);
   });
 
   it("the bot wins with the champagne cork: it hits one enemy after the other", () => {

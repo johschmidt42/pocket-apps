@@ -58,9 +58,9 @@ export const COATING_FORK = { id: "coating", part: "coat", ways: ["chili", "resi
 
 /**
  * The fork of the attachment, the fifth fork (chapter 5): it goes on top of the barrel. A fan (two small stones more to the
- * sides: enemies that stand far apart) or a crank (faster and faster while he fires: tough enemies and bosses).
+ * sides: enemies that stand far apart) or a sight (each hit on the same enemy makes the next ones stronger: tough enemies). Until 92.0, a crank was in its place.
  */
-export const TOP_FORK = { id: "top", part: "top", ways: ["fan", "crank"] } as const;
+export const TOP_FORK = { id: "top", part: "top", ways: ["fan", "sight"] } as const;
 
 export type Fork =
   typeof STONE_FORK | typeof BARREL_FORK | typeof DRUM_FORK | typeof COATING_FORK | typeof TOP_FORK;
@@ -137,7 +137,7 @@ const FORK_OF: Record<ForkWay, Fork> = {
   chili: COATING_FORK,
   resin: COATING_FORK,
   fan: TOP_FORK,
-  crank: TOP_FORK,
+  sight: TOP_FORK,
 };
 
 /** The fork of a way. */

@@ -513,7 +513,7 @@ describe("the options in the address", () => {
     expect(readOptions("?core=split&coat=chili")).toMatchObject({ core: "split", coat: "chili" });
     expect(readOptions("?coat=mud").coat).toBeUndefined();
     expect(readOptions("?top=fan").top).toBe("fan");
-    expect(readOptions("?top=crank").top).toBe("crank");
+    expect(readOptions("?top=sight").top).toBe("sight");
     expect(readOptions("?top=hat").top).toBeUndefined();
     // The old addresses: plain stones with the coating.
     expect(readOptions("?core=chili")).toMatchObject({ core: "plain", coat: "chili" });

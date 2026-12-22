@@ -195,12 +195,8 @@ export type FigureInput = {
   barrel?: SeedBarrel;
   /** Only Seven: the attachment on the barrel. Without it, none. */
   top?: SeedTop;
-  /** Only Seven: the turn of his crank so far, in radians. Without it, 0. */
-  crankTurn?: number;
   /** The angle of the swivel barrels now, in radians (more: to the right). 0: straight up. */
   swivel?: number;
-  /** PROTOTYPE (`?sight`): the sight ("Kimme") on the barrel. */
-  sight?: boolean;
   /** Only Seven: the level of the fire power. It shows on his weapon. Without it, the level is 1. */
   level?: number;
   /** Only Seven: true while he wears the cap of an acorn (a talisman) on his head. Without it, false. */

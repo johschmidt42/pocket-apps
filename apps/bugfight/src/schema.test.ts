@@ -5,7 +5,7 @@ import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
   it("is at schema version 19: the aim of the barrels is a setting, and the free play keeps its parts", () => {
-    expect(currentVersion(schema)).toBe(19);
+    expect(currentVersion(schema)).toBe(20);
   });
 
   it("starts with the default setup and no records", () => {
@@ -35,7 +35,7 @@ describe("the data file of Bugfight", () => {
   it("keeps the things of the later chapters: the coating, the drums, the snowberries, the talismans and the third place", () => {
     const campaign = {
       ...schema.initial().campaign,
-      forks: { core: "pierce", coat: "resin", barrel: "long", drum: "finale", top: "crank" },
+      forks: { core: "pierce", coat: "resin", barrel: "long", drum: "finale", top: "sight" },
       ways: { pierce: 3, resin: 2, long: 2, refill: 1, finale: 2 },
       upgrades: { strength: 4, magazine: 3, charges: 2 },
       specials: { owned: ["rocket", "berries"], worn: ["berries"], places: 2 },

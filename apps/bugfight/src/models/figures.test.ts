@@ -164,18 +164,17 @@ test("the mirror picture of a part has the other side in each name and the other
   });
 });
 
-test("Seven has the attachment on his gun, and the wheel of the crank turns", () => {
+test("Seven has the attachment on his gun, one at a time", () => {
   const seven = FIGURES.find((figure) => figure.name === "seven")!;
-  const partsWith = (top: "none" | "fan" | "crank") =>
-    seven.pose({ ...INPUT, weapon: "seeds", top, crankTurn: 1.5 }).parts;
-  const shown = (top: "none" | "fan" | "crank") =>
-    ["top-fan", "top-crank"].filter((part) => String(partsWith(top)[part]!.grow) !== "0,0,0");
-  expect(["none", "fan", "crank"].map((top) => shown(top as "fan"))).toEqual([
+  const partsWith = (top: "none" | "fan" | "sight") =>
+    seven.pose({ ...INPUT, weapon: "seeds", top }).parts;
+  const shown = (top: "none" | "fan" | "sight") =>
+    ["top-fan", "top-sight"].filter((part) => String(partsWith(top)[part]!.grow) !== "0,0,0");
+  expect(["none", "fan", "sight"].map((top) => shown(top as "fan"))).toEqual([
     [],
     ["top-fan"],
-    ["top-crank"],
+    ["top-sight"],
   ]);
-  expect(partsWith("crank")["top-wheel"]!.turn).toEqual([0, 0, 1.5]);
 });
 
 test("Seven pops a spot that came back, in both looks: hidden first, then large, then normal", () => {

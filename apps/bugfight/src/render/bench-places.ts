@@ -18,9 +18,9 @@ import type { WorkbenchItem } from "../content/workshop.ts";
  * - "layered": the workshop from chapter 4 on. Three pairs in the first row: the stones, the barrel and the drum. Under the
  *   stones lies what comes on top of them, the coating, and under the barrel its attachment. The three rows lie near to each
  *   other and have small tags.
- * - "gear": the gear of Seven, from the map. Nobody sells there: Seven stands at the top right. It has room for all that he
+ * - "gear": the gear of Seven, from the map. Nobody sells there: Seven stands in the top right corner. It has room for all that he
  *   can own: the two layers of the stones in one row, the pairs of the barrel and the drum under them, the pair of the
- *   attachment, five special weapons (Seven stands beside them), and the talismans in three rows. The button "Gear" of a workshop opens it too.
+ *   attachment, six special weapons, and the talismans in three rows. The button "Gear" of a workshop opens it too.
  * - "choice": two things to choose from, before the workshop sells anything (the user, 2026-12-13: it has to be clear that he chooses one of two
  *   things). Only the two things lie on the bench, big, each on its own mat.
  *
@@ -89,7 +89,7 @@ export const BENCH_PLACES = {
   n8: { x: 310, y: -207, fill: 84 },
   n9: { x: 465, y: -207, fill: 84 },
   // The gear: the ways of the stones in one row (g), the pairs of the barrel and the drum under them (h), the pair of the
-  // attachment (i), the special weapons (s), and the talismans in three rows with five or six places (t, u, o).
+  // attachment (i), the special weapons (s), and the talismans in three rows with six places (t, u, o).
   g1: { x: -706, y: 82, fill: 84 },
   g2: { x: -560, y: 82, fill: 84 },
   g3: { x: -414, y: 82, fill: 84 },
@@ -100,16 +100,18 @@ export const BENCH_PLACES = {
   h4: { x: -268, y: -100, fill: 84 },
   i1: { x: -706, y: -282, fill: 84 },
   i2: { x: -560, y: -282, fill: 84 },
-  s1: { x: -60, y: 194, fill: 84 },
-  s2: { x: 86, y: 194, fill: 84 },
-  s3: { x: 232, y: 194, fill: 84 },
-  s4: { x: 378, y: 194, fill: 84 },
-  s5: { x: 524, y: 194, fill: 84 },
+  s1: { x: -64, y: 194, fill: 84 },
+  s2: { x: 78, y: 194, fill: 84 },
+  s3: { x: 220, y: 194, fill: 84 },
+  s4: { x: 362, y: 194, fill: 84 },
+  s5: { x: 504, y: 194, fill: 84 },
+  s6: { x: 646, y: 194, fill: 84 },
   t1: { x: -64, y: 4, fill: 84 },
   t2: { x: 78, y: 4, fill: 84 },
   t3: { x: 220, y: 4, fill: 84 },
   t4: { x: 362, y: 4, fill: 84 },
   t5: { x: 504, y: 4, fill: 84 },
+  t6: { x: 646, y: 4, fill: 84 },
   u1: { x: -64, y: -153, fill: 84 },
   u2: { x: 78, y: -153, fill: 84 },
   u3: { x: 220, y: -153, fill: 84 },
@@ -160,9 +162,9 @@ const ROWS: Record<ZoneLayout, Record<Exclude<BenchZone, "weapon">, readonly Ben
   },
   gear: {
     basics: [],
-    special: ["s1", "s2", "s3", "s4", "s5"],
+    special: ["s1", "s2", "s3", "s4", "s5", "s6"],
     // prettier-ignore
-    talisman: ["t1", "t2", "t3", "t4", "t5", "u1", "u2", "u3", "u4", "u5", "u6", "o1", "o2", "o3", "o4", "o5", "o6"],
+    talisman: ["t1", "t2", "t3", "t4", "t5", "t6", "u1", "u2", "u3", "u4", "u5", "u6", "o1", "o2", "o3", "o4", "o5", "o6"],
   },
 };
 /** The fixed places of the two ways of each fork, and of the pot of paint: a way always lies at the same place. */
@@ -187,7 +189,7 @@ const FIXED_PLACES: Record<ZoneLayout, Partial<Record<WorkbenchItem, BenchPlace>
     chili: "l1",
     resin: "l2",
     fan: "l3",
-    crank: "l4",
+    sight: "l4",
     spot: "pot",
   },
   gear: {
@@ -200,7 +202,7 @@ const FIXED_PLACES: Record<ZoneLayout, Partial<Record<WorkbenchItem, BenchPlace>
     refill: "h3",
     finale: "h4",
     fan: "i1",
-    crank: "i2",
+    sight: "i2",
   },
 };
 
@@ -263,10 +265,8 @@ const RIGHT_SIDES: Record<ZoneLayout, readonly [number, number]> = {
   shop: [22, 408],
   full: [74, 548],
   layered: [74, 548],
-  gear: [-140, 600],
+  gear: [-140, 722],
 };
-/** The row of the talismans in the gear is longer than the row of the special weapons: Seven stands beside that one. */
-const GEAR_TALISMANS = [-140, 722] as const;
 
 /** A mat goes this far over the middle of its first row, and this far under the middle of its last row. */
 const MAT_EDGES: Record<ZoneLayout, { over: number; under: number }> = {
@@ -328,8 +328,7 @@ export function matsOf(
       const right = Math.max(...own.map(({ place }) => BENCH_PLACES[place].x)) + PAST_BASICS;
       return [mat(LEFT_EDGE, { ...rows, right })];
     }
-    const [left, right] =
-      layout === "gear" && zone === "talisman" ? GEAR_TALISMANS : RIGHT_SIDES[layout];
+    const [left, right] = RIGHT_SIDES[layout];
     return [mat(left, { ...rows, right })];
   });
 }

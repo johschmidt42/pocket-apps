@@ -438,8 +438,8 @@ it("sells the attachment in chapter 5: five trays with two ways, and the strengt
     greeting: "head",
     progress: {
       pollen: 900,
-      ways: { pierce: 3, chili: 2, long: 3, refill: 2, crank: 1 },
-      forks: { core: "pierce", coat: "chili", barrel: "long", drum: "refill", top: "crank" },
+      ways: { pierce: 3, chili: 2, long: 3, refill: 2, sight: 1 },
+      forks: { core: "pierce", coat: "chili", barrel: "long", drum: "refill", top: "sight" },
       talismans: { owned: ["key"], worn: ["key"], places: 3 },
     },
     shop: { stock: { ...STOCKS_OF_CHAPTER_5.second, talismans: ["rubber", "pearl"] } },
@@ -454,12 +454,12 @@ it("sells the attachment in chapter 5: five trays with two ways, and the strengt
   // The old key takes 10 % off each price.
   await user.click(
     screen.getByRole("button", {
-      name: /^Crank attachment \(In use\): Step 1 of 3\. .* Buy for 252 pollen$/,
+      name: /^Sight attachment \(In use\): Step 1 of 3\. .* Buy for 252 pollen$/,
     }),
   );
   await user.click(screen.getByRole("button", { name: /^Champagne Cork: .* Buy for 117 pollen$/ }));
   await user.click(screen.getByRole("button", { name: /^Rubber ring: .* Buy for 144 pollen$/ }));
-  expect(calls.onBuy.mock.calls).toEqual([["crank"], ["cork"], ["rubber"]]);
+  expect(calls.onBuy.mock.calls).toEqual([["sight"], ["cork"], ["rubber"]]);
 });
 
 it("marks the things that are new here and the new steps, and the mark stays after a look", async () => {

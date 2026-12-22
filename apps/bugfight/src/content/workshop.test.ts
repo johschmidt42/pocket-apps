@@ -483,10 +483,10 @@ describe("the workshops of chapter 5", () => {
   it("have the fork of the attachment first: the way goes on top of all other parts", () => {
     const fork: Shop = { ...shopWith("fork"), fork: TOP_FORK };
     expect(openForkIn(fork, owner)).toBe(TOP_FORK);
-    const crank = progressAfterBuy(fork, owner, "crank");
-    expect(crank.pollen).toBe(2000);
-    expect(crank.forks).toEqual({ ...owner.forks, top: "crank" });
-    expect(stateOf(fork, crank, "fan")).toMatchObject({ kind: "price", price: WAY_PRICE });
+    const sight = progressAfterBuy(fork, owner, "sight");
+    expect(sight.pollen).toBe(2000);
+    expect(sight.forks).toEqual({ ...owner.forks, top: "sight" });
+    expect(stateOf(fork, sight, "fan")).toMatchObject({ kind: "price", price: WAY_PRICE });
   });
 
   it("sell one more step of the attachment in each workshop, and the cork after the fork", () => {

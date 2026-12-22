@@ -96,7 +96,7 @@ const ENGLISH = {
     refill: "Refill",
     finale: "Finale",
     fan: "Fan",
-    crank: "Crank",
+    sight: "Sight",
   } satisfies Record<ForkWay, string>,
   freeStep: "Step",
   freeStepNames: { "1": "1", "2": "2", "3": "3" },
@@ -3076,7 +3076,7 @@ const ENGLISH = {
     chili: "Chili coating",
     resin: "Resin coating",
     fan: "Fan attachment",
-    crank: "Crank attachment",
+    sight: "Sight attachment",
     rocket: "Chestnut Rocket",
     silk: "Silk Bomb",
     berries: "Snowberries",
@@ -3125,8 +3125,8 @@ const ENGLISH = {
     resin:
       "Each stone splashes: the enemies near the hit stick, get slower, and take 30 % more damage. A boss does not stick. Strong against crowds and divers.",
     fan: "Each shot also throws two small stones to the sides, with 15 % of the damage each. They cost no rounds, and they are plain stones: they do not pierce, split or burn. Strong against wide waves and swarms.",
-    crank:
-      "Hold the fire: your gun gets faster and faster, up to 14 % more shots after 2.5 seconds. In a pause, it runs down. Strong against tough enemies and bosses.",
+    sight:
+      "Stay on one enemy: each hit makes the next ones on it 2 % stronger, up to 20 %. After 1 second without a hit, it starts again. It does not work on a boss. Strong against tough enemies.",
     rocket: "Flies straight up and bursts at the first enemy: much damage in a big circle.",
     silk: "Wraps all enemies in its net for 3 seconds. They do not move and do not attack. A boss tears the silk sooner.",
     berries:
@@ -3205,9 +3205,9 @@ const ENGLISH = {
       "The two small stones hit with 20 % of the damage each.",
       "The two small stones hit with 25 % of the damage each.",
     ],
-    crank: [
-      "At full speed, your gun shoots 20 % more stones.",
-      "At full speed, your gun shoots 26 % more stones.",
+    sight: [
+      "Each hit makes the next ones 3 % stronger, up to 30 %.",
+      "Each hit makes the next ones 4 % stronger, up to 40 %.",
     ],
   } satisfies Record<ForkWay, [string, string]>,
   /**
@@ -3246,7 +3246,7 @@ const ENGLISH = {
       "2 side stones, 20 % damage each",
       "2 side stones, 25 % damage each",
     ],
-    crank: ["up to 14 % more shots", "up to 20 % more shots", "up to 26 % more shots"],
+    sight: ["up to 20 % more damage", "up to 30 % more damage", "up to 40 % more damage"],
   } satisfies Record<ForkWay, [string, string, string]>,
   /** `more`: the percent on top of the plain damage or size. */
   strengthValue: (more: number) => `+${String(more)} % damage`,
@@ -3322,7 +3322,7 @@ const ENGLISH = {
     chili: "Chili",
     resin: "Resin",
     fan: "Fan",
-    crank: "Crank",
+    sight: "Sight",
   } satisfies Record<ForkWay, string>,
   /** The parts of the Seed Spitter with a fork: the names of the trays on the bench. One way of each part works. */
   weaponPartNames: {
@@ -3643,7 +3643,7 @@ const GERMAN: Texts = {
     refill: "Nachfüll",
     finale: "Finale",
     fan: "Fächer",
-    crank: "Kurbel",
+    sight: "Visier",
   },
   freeStep: "Stufe",
   freeStepNames: { "1": "1", "2": "2", "3": "3" },
@@ -6561,7 +6561,7 @@ const GERMAN: Texts = {
     chili: "Chili-Überzug",
     resin: "Harz-Überzug",
     fan: "Fächer-Aufsatz",
-    crank: "Kurbel-Aufsatz",
+    sight: "Visier-Aufsatz",
     rocket: "Kastanien-Rakete",
     silk: "Seidenbombe",
     berries: "Knallerbsen",
@@ -6610,8 +6610,8 @@ const GERMAN: Texts = {
     resin:
       "Jeder Kern spritzt: Die Gegner um den Treffer kleben, werden langsam und nehmen 30 % mehr Schaden. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
     fan: "Jeder Schuss wirft auch zwei kleine Kerne zur Seite, mit je 15 % des Schadens. Sie kosten keinen Schuss und sind einfache Kerne: Sie durchschlagen, splittern und brennen nicht. Stark gegen breite Wellen und Schwärme.",
-    crank:
-      "Halte das Feuer: Dein Kernspucker wird immer schneller, bis zu 14 % mehr Schüsse nach 2,5 Sekunden. In einer Pause läuft die Kurbel aus. Stark gegen zähe Gegner und Bosse.",
+    sight:
+      "Bleib auf einem Gegner: Jeder Treffer macht die nächsten auf ihn 2 % stärker, bis zu 20 %. Nach 1 Sekunde ohne Treffer beginnt es von vorn. Bei einem Boss wirkt es nicht. Stark gegen zähe Gegner.",
     rocket: "Fliegt geradeaus und platzt am ersten Gegner: viel Schaden in einem großen Kreis.",
     silk: "Wickelt alle Gegner in ihrem Netz 3 Sekunden lang ein. Sie bewegen sich nicht und greifen nicht an. Ein Boss zerreißt die Seide früher.",
     berries:
@@ -6690,9 +6690,9 @@ const GERMAN: Texts = {
       "Die zwei kleinen Kerne treffen mit je 20 % des Schadens.",
       "Die zwei kleinen Kerne treffen mit je 25 % des Schadens.",
     ],
-    crank: [
-      "Mit vollem Schwung schießt dein Kernspucker 20 % mehr Kerne.",
-      "Mit vollem Schwung schießt dein Kernspucker 26 % mehr Kerne.",
+    sight: [
+      "Jeder Treffer macht die nächsten 3 % stärker, bis zu 30 %.",
+      "Jeder Treffer macht die nächsten 4 % stärker, bis zu 40 %.",
     ],
   },
   stepNow: "Jetzt",
@@ -6735,7 +6735,7 @@ const GERMAN: Texts = {
       "2 Seitenkerne mit je 20 % Schaden",
       "2 Seitenkerne mit je 25 % Schaden",
     ],
-    crank: ["bis zu 14 % mehr Schüsse", "bis zu 20 % mehr Schüsse", "bis zu 26 % mehr Schüsse"],
+    sight: ["bis zu 20 % mehr Schaden", "bis zu 30 % mehr Schaden", "bis zu 40 % mehr Schaden"],
   },
   strengthValue: (more) => `+${String(more)} % Schaden`,
   chargesValue: (charges) => `${String(charges)} Ladungen in jedem Level`,
@@ -6792,7 +6792,7 @@ const GERMAN: Texts = {
     chili: "Chili",
     resin: "Harz",
     fan: "Fächer",
-    crank: "Kurbel",
+    sight: "Visier",
   },
   weaponPartNames: {
     stones: "Kerne",

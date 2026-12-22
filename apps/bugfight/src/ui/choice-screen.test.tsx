@@ -85,5 +85,5 @@ it("says at the fork of the attachment that it goes on top of his barrel", () =>
     screen.getByText("You keep your long barrel. The attachment comes on top of it."),
   ).toBeVisible();
   expect(screen.getByRole("radio", { name: /^Fan attachment/ })).toBeVisible();
-  expect(screen.getByRole("radio", { name: /^Crank attachment/ })).toBeVisible();
+  expect(screen.getByRole("radio", { name: /^Sight attachment/ })).toBeVisible();
 });

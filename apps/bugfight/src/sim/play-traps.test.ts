@@ -18,7 +18,7 @@ function playHazard(
   hazard: keyof typeof POLLEN,
   seed: number,
   input: (state: GameState) => Input,
-  top: "fan" | "crank" = "fan",
+  top: "fan" | "sight" = "fan",
 ): GameState {
   const state = createState(seed, waveOfHazard(hazard), { budget: POLLEN[hazard] });
   const gun = { level: 6, barrel: "double", core: "pierce", coreStep: 3, coat: "chili", top };
@@ -31,7 +31,7 @@ describe.each(["mousetraps", "candles"] as const)("the hazard level %s", (hazard
   test("the bot wins it, and gets a good part of the pollen, but never more than all", () => {
     const games = [
       ...[1, 2].map((seed) => playHazard(hazard, seed, createBot(), "fan")),
-      ...[3, 4].map((seed) => playHazard(hazard, seed, createBot(), "crank")),
+      ...[3, 4].map((seed) => playHazard(hazard, seed, createBot(), "sight")),
     ];
     expect(winsEnough(games, 4, ({ over }) => over === "won")).toBe(true);
     const scores = games.map(({ score }) => score);

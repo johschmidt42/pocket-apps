@@ -79,7 +79,7 @@ describe("the forks of the Kernspucker", () => {
   });
 
   it("has a value for each step of each way, and a price for each step after the first one", () => {
-    const { pierceThrough, pierceDamage, split, barrels, drums, chili, resin, fan, crank } =
+    const { pierceThrough, pierceDamage, split, barrels, drums, chili, resin, fan, sight } =
       SEED_SHOOTER;
     for (const values of [
       pierceThrough,
@@ -94,7 +94,7 @@ describe("the forks of the Kernspucker", () => {
       resin.splash,
       resin.more,
       fan.damage,
-      crank.faster,
+      sight.more,
     ]) {
       expect(values).toHaveLength(WAY_STEPS);
       expect([...values].sort((a, b) => a - b)).toEqual(values);

@@ -26,10 +26,9 @@ const OWNABLE = TALISMANS.filter(
 const ALL: CampaignProgress = {
   ...progressOfAll(),
   ways: Object.fromEntries(FORK_WAYS.map((way) => [way, 3])),
-  // The bench of the gear has only five places for them. The bark doll (sold in chapter 6) has none yet, if Seven owns all
-  // others. No workshop sells the whirl spring and the air vortex.
+  // No workshop sells the whirl spring and the air vortex yet: the bench of the gear has no places for them.
   specials: {
-    owned: SPECIAL_WEAPONS.filter((special) => !["doll", "spring", "vortex"].includes(special)),
+    owned: SPECIAL_WEAPONS.filter((special) => !["spring", "vortex"].includes(special)),
     worn: ["silk", "rocket"],
     places: 2,
   },
@@ -109,7 +108,7 @@ describe("the places on the workbench", () => {
       { item: "chili", place: "g3" },
       { item: "resin", place: "g4" },
       { item: "fan", place: "i1" },
-      { item: "crank", place: "i2" },
+      { item: "sight", place: "i2" },
     ]);
     const places = things.map(({ place }) => BENCH_PLACES[place]);
     for (const [index, one] of places.entries()) {

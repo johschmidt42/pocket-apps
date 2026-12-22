@@ -208,22 +208,28 @@ export const WAY_ICONS: Record<ForkWay, ReactNode> = {
       {stone(32, 6, 3)}
     </>
   ),
-  // The crank: a wheel of brass with its handle on top of the barrel.
-  crank: (
+  // The sight: a wide notch of brass across the barrel, and a small red bead between its posts.
+  sight: (
     <>
       {tube(20, 4, 38)}
-      <circle cx="20" cy="20" r="11" fill="none" stroke={DARK_BRASS} strokeWidth="5" />
-      <circle
-        cx="20"
-        cy="20"
-        r="11"
+      <path
+        d="M8 11 V28 H32 V11"
+        fill="none"
+        stroke={OUTLINE}
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8 11 V28 H32 V11"
         fill="none"
         stroke={BRASS}
-        strokeWidth="2.6"
-        strokeDasharray="3 2.4"
+        strokeWidth="4.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <path d="M20 20 L31 12" stroke={IRON} strokeWidth="3" strokeLinecap="round" />
-      <circle cx="31" cy="12" r="3" fill="#d3261c" stroke={OUTLINE} strokeWidth="1.2" />
+      <path d="M20 26 V14" stroke={DARK_BRASS} strokeWidth="2.4" />
+      <circle cx="20" cy="12" r="3.2" fill="#d3261c" stroke={OUTLINE} strokeWidth="1.2" />
     </>
   ),
 };

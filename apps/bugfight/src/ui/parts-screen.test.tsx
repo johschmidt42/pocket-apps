@@ -55,10 +55,10 @@ it("chooses the way and the step of each part of the Kernspucker, from the plain
   expect(within(step).getByRole("radio", { name: "3" })).toHaveAccessibleDescription(
     TEXTS.en.wayValues.pierce[2],
   );
-  await user.hover(within(top).getByRole("radio", { name: "Crank" }));
+  await user.hover(within(top).getByRole("radio", { name: "Sight" }));
   // The board of the tip, not the hidden description of the item.
   expect(
-    screen.getByText(whole(TEXTS.en.itemTexts.crank), { ignore: "[hidden], script, style" }),
+    screen.getByText(whole(TEXTS.en.itemTexts.sight), { ignore: "[hidden], script, style" }),
   ).toBeVisible();
   for (const name of ["Coating", "Barrel", "Drum"]) {
     expect(screen.getByRole("radiogroup", { name })).toBeVisible();

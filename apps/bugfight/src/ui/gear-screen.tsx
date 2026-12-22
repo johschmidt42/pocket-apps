@@ -69,6 +69,7 @@ export function GearScreen({
       <WayTrays items={items} layout="gear" progress={progress} />
       <BasicsBoard progress={progress} most={highest} layout="gear" />
       <BenchBubble
+        tail={false}
         name={shown === null ? null : texts.itemNames[shown]}
         text={
           shown === null ? texts.talismanPlaces(progress.talismans.places) : texts.itemTexts[shown]
@@ -111,7 +112,7 @@ export function GearScreen({
         })}
       </ul>
       <WayCoins items={items} layout="gear" progress={progress} onWear={onWear} />
-      <div className="absolute top-[34.4%] right-[1.6%]">
+      <div className="absolute top-[7.4%] right-[8.6%]">
         <WornGear progress={progress} named={false} row />
       </div>
       <div className="absolute bottom-[0.7cqw] left-[28.7%] -translate-x-1/2">

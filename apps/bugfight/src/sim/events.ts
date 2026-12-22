@@ -547,9 +547,9 @@ export type SimEvent =
   | { type: "fire-jump"; fromX: number; fromY: number; x: number; y: number }
   /** A resin stone splashes on an enemy: the enemies in this radius stick too. */
   | { type: "seed-stick"; x: number; y: number; radius: number }
-  /** PROTOTYPE: the sight has the most marks on an enemy. */
+  /** The sight has the most marks on an enemy. */
   | { type: "sight-full"; x: number; y: number }
-  /** PROTOTYPE: an enemy slips out of the sight (`UNSIGHTED` in `sim/sight.ts`). */
+  /** An enemy slips out of the sight (`UNSIGHTED` in `sim/sight.ts`). */
   | { type: "sight-slip"; x: number; y: number }
   /** The finale drum: a tick that climbs to its first blast stone. This stone is the number `left` from now (6 to 2). */
   | { type: "finale-tick"; left: number }

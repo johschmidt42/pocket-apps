@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SEVEN_COLORS } from "../content/seven-colors.ts";
 import { SEVEN_LOOKS } from "../content/seven-looks.ts";
-import { SEVEN_CRANK_WHEEL, TOP_PART_NAMES } from "./attachments.ts";
+import { TOP_PART_NAMES } from "./attachments.ts";
 import { partNames, type Part } from "./model.ts";
 import { WEAPON_PARTS } from "./seven.ts";
 import { sevenFigure } from "./seven-looks.ts";
@@ -13,7 +13,6 @@ import { sevenFigure } from "./seven-looks.ts";
 const SHARED_PARTS = [
   ...Object.values(WEAPON_PARTS).flat(),
   ...Object.values(TOP_PART_NAMES),
-  SEVEN_CRANK_WHEEL,
   "cap",
 ];
 

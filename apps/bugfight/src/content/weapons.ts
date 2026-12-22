@@ -246,13 +246,6 @@ export const SEED_SHOOTER = {
     more: [1.3, 1.9, 2.8],
   },
   /**
-   * PROTOTYPE (`?sight`, branch proto/bugfight-sight): the sight ("Kimme"), a candidate for the second attachment of
-   * chapter 5 in the place of the crank (the user, 2026-12-21). Each stone that hits the same enemy gives the next stones
-   * `more` damage on it (2 %), up to `most` hits. After `seconds` with no hit on it, the marks are gone. Not on a boss.
-   * Some kinds slip out of the sight (`UNSIGHTED` in `sim/sight.ts`).
-   */
-  sight: { more: 0.02, most: 10, seconds: 1 },
-  /**
    * The attachments on the barrel (`SeedTop`, the fork of chapter 5). They go on top of the barrel, the stones, the coating
    * and the drum, and replace none of them.
    *
@@ -264,12 +257,12 @@ export const SEED_SHOOTER = {
    */
   fan: { angle: 0.3, damage: [0.15, 0.2, 0.25], size: 0.72 },
   /**
-   * The crank: while Seven holds the fire, the gun gets faster, up to `faster` more shots per second after `seconds`. In a
-   * pause and while an empty drum fills again, the wheel runs down in `stopSeconds`. The rush of sugar replaces it. (First
-   * 30, 45 and 60 % with a wheel that ran for 3 seconds, also on top of the rush: the gun was always fast and much too strong,
-   * the user, 2026-12-14. Until 89.1: 20, 28 and 36 % after 2 seconds; the user, 2026-12-21: still much too strong.)
+   * The sight ("Visier", the user, 2026-12-21: it takes the place of the crank, and the fire rate comes only from the rush of
+   * sugar). Each stone that hits the same enemy makes the next stones stronger on it: `more` damage for each hit, up to
+   * `most` hits (20, 30 or 40 %). After `seconds` with no hit on it, the marks are gone. Not on a boss. Some kinds slip out
+   * of the sight (`UNSIGHTED` in `sim/sight.ts`).
    */
-  crank: { faster: [0.14, 0.2, 0.26], seconds: 2.5, stopSeconds: 1.5 },
+  sight: { more: [0.02, 0.03, 0.04], most: 10, seconds: 1 },
 };
 
 /**
@@ -307,9 +300,9 @@ export type SeedDrum = (typeof SEED_DRUMS)[number];
 
 /**
  * The attachment on the barrel (the fork of chapter 5): "none", "fan" (two small stones more to the sides: strong against
- * enemies that stand far apart) or "crank" (the gun gets faster while it fires: strong against tough enemies and bosses).
+ * enemies that stand far apart) or "sight" (each hit on the same enemy makes the next ones stronger: strong against tough enemies).
  */
-export const SEED_TOPS = ["none", "fan", "crank"] as const;
+export const SEED_TOPS = ["none", "fan", "sight"] as const;
 export type SeedTop = (typeof SEED_TOPS)[number];
 
 /** The magazine of the "Kernspucker" with its drum: more stones, or a faster fill. */

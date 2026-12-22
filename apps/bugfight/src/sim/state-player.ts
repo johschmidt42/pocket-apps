@@ -105,8 +105,8 @@ export type Player = {
   drum: SeedDrum;
   drumStep: number;
   /**
-   * The attachment on the barrel (`SEED_TOPS`) and the step of its way: none, a fan or a crank (`sim/attachment.ts`). `crank`
-   * is the speed of the crank, from 0 to 1. `crankRest`: the part of a tick that the next shot waits longer.
+   * The attachment on the barrel (`SEED_TOPS`) and the step of its way: none, a fan (`sim/attachment.ts`)
+   * or a sight (`sim/sight.ts`).
    */
   top: SeedTop;
   topStep: number;
@@ -115,12 +115,8 @@ export type Player = {
    * in radians (0: straight barrels), `swivel` their angle now (more: to the right). They turn with the flight of Seven
    * to the side (`sim/swivel.ts`).
    */
-  /** PROTOTYPE (`?sight`): Seven has the sight ("Kimme") on his barrel. */
-  sight: boolean;
   swivelLimit: number;
   swivel: number;
-  crank: number;
-  crankRest: number;
   /** The stones in the refill drum that came back and are fresh: they hit harder, and fly out first. */
   freshStones: number;
   /**
@@ -295,7 +291,7 @@ export type StoneHits = {
 };
 
 /**
- * PROTOTYPE: the marks of the sight on an enemy (`sim/sight.ts`). `hits`: the stones that hit it, up to the most. A
+ * The marks of the sight on an enemy (`sim/sight.ts`). `hits`: the stones that hit it, up to the most. A
  * kind that slips out of the sight has an entry with `slips` (0 hits): it shows the slip only once in a while.
  */
 export type Sighted = {

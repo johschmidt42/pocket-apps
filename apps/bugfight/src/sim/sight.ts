@@ -1,10 +1,10 @@
-import { SEED_SHOOTER } from "../content/weapons.ts";
+import { ofStep, SEED_SHOOTER } from "../content/weapons.ts";
 import { isCoatProof } from "./boss.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import type { Enemy, GameState } from "./state.ts";
 
-// PROTOTYPE (`?sight`, branch proto/bugfight-sight): the sight ("Kimme") on the barrel of the "Kernspucker". Each
+// The sight ("Visier", an attachment, the other way of the fork of chapter 5) on the barrel of the "Kernspucker". Each
 // stone that hits the same enemy makes the next stones a little stronger on it. A boss and its parts get no marks.
 
 /**
@@ -19,12 +19,14 @@ export const SLIP_SECONDS = 0.6;
 /** The damage of a stone on an enemy, as a factor: more with each mark of the sight on it. */
 export function sightFactor(state: GameState, enemy: Enemy): number {
   const sighted = state.sighted.find((one) => one.id === enemy.id);
-  return sighted === undefined ? 1 : 1 + sighted.hits * SEED_SHOOTER.sight.more;
+  return sighted === undefined
+    ? 1
+    : 1 + sighted.hits * ofStep(SEED_SHOOTER.sight.more, state.player.topStep);
 }
 
 /** A stone hit an enemy: the sight puts one more mark on it, up to the most. */
 export function markSight(state: GameState, enemy: Enemy, events: SimEvent[]): void {
-  if (!state.player.sight || isCoatProof(enemy.kind)) return;
+  if (state.player.top !== "sight" || isCoatProof(enemy.kind)) return;
   const sighted = state.sighted.find((one) => one.id === enemy.id);
   if (UNSIGHTED.includes(enemy.kind)) {
     if (sighted !== undefined) return;

@@ -24,7 +24,7 @@ import { isDeathwatchFlying } from "../sim/deathwatch.ts";
 import { weatherOf } from "../sim/weather.ts";
 import { rumbleOf } from "../sim/cavein.ts";
 import { HIDES, soundFor } from "./event-sounds.ts";
-import { cranked, powered, powerOf, thumpOf } from "./power.ts";
+import { powered, powerOf, thumpOf } from "./power.ts";
 import type { SoundPlayer } from "./player.ts";
 import type { Sound } from "./sound.ts";
 import { createWatcher } from "./watch.ts";
@@ -242,17 +242,17 @@ function xOf(event: SimEvent, state: GameState): number | null {
 /** The shots that sound deeper and louder at a higher fire power, with a bass under them (see `power.ts`). */
 const POWERED: ReadonlySet<SoundName> = new Set(["spit", "fluff"]);
 
-/** Plays a shot at the fire power of the level: the shot itself, higher with the speed of the crank, and the bass under it. */
+/** Plays a shot at the fire power of the level: the shot itself, and the bass under it. */
 function playShot(
   player: SoundPlayer,
   settings: SoundSettings,
   name: SoundName,
-  { level, crank }: Pick<Player, "level" | "crank">,
+  { level }: Pick<Player, "level">,
   pan?: number,
 ): void {
   const power = powerOf(level);
   const options = { times: 1, varied: settings.varied, ...(pan !== undefined && { pan }) };
-  player.play(cranked(powered(soundOf(name, candidateIn(settings, name)), power), crank), options);
+  player.play(powered(soundOf(name, candidateIn(settings, name)), power), options);
   if (power > 0) {
     player.play(
       thumpOf(soundOf("powerThump", candidateIn(settings, "powerThump")), power),

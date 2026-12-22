@@ -5,7 +5,7 @@ import { barrelOf, ofStep, seedsOf, SEED_SHOOTER, type SeedCore } from "../conte
 import { isBossKind } from "./boss.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { cranked, sideStones, turnCrank } from "./attachment.ts";
+import { sideStones } from "./attachment.ts";
 import { cycleMagazine } from "./magazine.ts";
 import { bounceBack, canBounce } from "./rubber.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
@@ -21,12 +21,8 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
   const weapon = SEED_SHOOTER;
   // In the rush of sugar, it fires faster and does not empty.
   const { seeds: magazine } = player.gauges;
-  turnCrank(player, wanted && !magazine.locked && magazine.rounds > 0);
-  // The rush and the crank do not add up: together, the gun fired twice as fast (the user, 2026-12-14).
   const bought = magazineOfPlayer("seeds", player);
-  const { spec, rest } = isRushing(player)
-    ? { spec: rushed(bought, player), rest: 0 }
-    : cranked(bought, player);
+  const spec = isRushing(player) ? rushed(bought, player) : bought;
   const result = cycleMagazine(magazine, spec, wanted, (left) => {
     const plain = seedsOf(player.level);
     const { count, damage, radius, speed, gap } = barrelOf(player.barrel, plain, player.barrelStep);
@@ -63,7 +59,6 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
     return used;
   });
   if (result !== null) {
-    player.crankRest = rest;
     events.push({ type: "seed-shot" });
   }
   // The last stones of the finale drum tick higher and higher; when only blast stones are left, the player hears and
