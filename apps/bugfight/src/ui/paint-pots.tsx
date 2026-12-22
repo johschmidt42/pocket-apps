@@ -7,7 +7,8 @@ import { useUiSound } from "./ui-sound.ts";
 
 /**
  * The colors of Seven at the bottom right of a workshop (the user's wish, 2026-12-13): a click paints him in another
- * color for a few pollen. His color now has a golden edge.
+ * color for a few pollen. His color now has a golden edge. The board is at the bottom edge: over it, the pendants of Seven
+ * need the room (the user, 2026-12-22).
  */
 export function PaintPots({
   color,
@@ -31,7 +32,7 @@ export function PaintPots({
   return (
     <section
       aria-label={texts.paintTitle(price)}
-      className="absolute top-[78.5%] right-[0.5%] flex flex-col items-center gap-[0.3cqw] rounded-[0.5cqw] bg-[#2a1405]/85 p-[0.45cqw] text-[#f3e7c9] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]"
+      className="absolute top-[84%] right-[0.5%] flex flex-col items-center gap-[0.3cqw] rounded-[0.5cqw] bg-[#2a1405]/85 p-[0.45cqw] text-[#f3e7c9] shadow-[0_0.25cqw_0.6cqw_rgb(0_0_0/0.55)]"
     >
       <p aria-hidden="true" className="text-[0.88cqw] leading-tight font-bold">
         {texts.paintTitle(price)}

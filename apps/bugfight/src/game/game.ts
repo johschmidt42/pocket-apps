@@ -1486,6 +1486,7 @@ export function createGame(
               seven: sevenColor,
               look: sevenLook,
               cap: progress.talismans.worn.includes("acorn"),
+              talismans: progress.talismans.worn,
             },
           }
         : {}),
@@ -1504,6 +1505,7 @@ export function createGame(
               seven: sevenColor,
               look: sevenLook,
               cap: progress.talismans.worn.includes("acorn"),
+              talismans: progress.talismans.worn,
             },
           }
         : {}),

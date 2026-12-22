@@ -832,6 +832,7 @@ describe("the picture of the game", () => {
       seven: "black-yellow",
       look: "new",
       cap: false,
+      talismans: [],
     };
     view.update(state, { ...moment, workbench });
     expect(shop.visible).toBe(false);

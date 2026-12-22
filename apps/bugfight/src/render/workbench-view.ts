@@ -3,6 +3,7 @@ import {
   CircleGeometry,
   Color,
   Group,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
@@ -11,6 +12,7 @@ import {
 import { FIELD } from "../sim/field.ts";
 import { SHELL_COLORS, type SevenColor } from "../content/seven-colors.ts";
 import type { SevenLook } from "../content/seven-looks.ts";
+import type { Talisman } from "../content/talismans.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { antSpider } from "../models/antspider.ts";
 import { ease } from "../models/pose.ts";
@@ -29,6 +31,8 @@ import {
 import { createStand, type Stand } from "./figure-stand.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { createParticles, type Burst } from "./particles.ts";
+import { isPendant } from "./pendant-painter.ts";
+import { createPendantsView } from "./pendants-view.ts";
 import { LAYER } from "./stage.ts";
 import { canvasTexture } from "./tree-perspective.ts";
 import { BENCH_MARGIN, paintWorkbench, WORKBENCH_PICTURE } from "./workbench-painter.ts";
@@ -65,6 +69,8 @@ export type Workbench = {
   look: SevenLook;
   /** True while he wears the acorn cap (a talisman): it shows on his head. */
   cap: boolean;
+  /** The talismans that he wears: they hang on him as pendants (`pendants-view.ts`). */
+  talismans: readonly Talisman[];
 };
 
 /** The helper at the top right, and Seven: at the bottom right, or in her place in the gear. */
@@ -105,6 +111,8 @@ const FADE_SECONDS = 0.35;
 /** A bought thing flies to Seven in this time; then it comes back to its place in `BACK_SECONDS`. */
 const FLY_SECONDS = 0.45;
 const BACK_SECONDS = 0.35;
+/** The pendants of Seven swing by this part of their swing in a fast flight. */
+const IDLE_SWING = 0.25;
 /** The thing under the pointer is this much larger. */
 const HOVER_GROW = 1.25;
 
@@ -192,6 +200,11 @@ export function createWorkbenchView(): WorkbenchView {
   const figures = new Group();
   figures.position.z = DEPTH.figures;
   object.add(figures);
+  // The pendants of Seven. They swing a little all the time: he sits still here.
+  const pendants = createPendantsView();
+  object.add(pendants.object);
+  /** The belly of Seven, in the space of the workbench. */
+  const belly = new Matrix4();
   const particles = createParticles(23);
   particles.object.position.z = DEPTH.particles;
   object.add(particles.object);
@@ -245,6 +258,7 @@ export function createWorkbenchView(): WorkbenchView {
     ZONE_LAYOUTS.forEach(clearCast);
     for (const stand of stands.values()) stand.clear();
     particles.reset();
+    pendants.reset();
     flights.length = 0;
     before = null;
     age = 0;
@@ -260,8 +274,9 @@ export function createWorkbenchView(): WorkbenchView {
     before = number;
   };
 
-  /** Moves each flight: to Seven, a burst there, and back to its place. */
-  const fly = (seconds: number, layout: BenchLayout) => {
+  /** Moves each flight: to Seven, a burst there, and back to its place. Gives the things that reached him now. */
+  const fly = (seconds: number, layout: BenchLayout): WorkbenchItem[] => {
+    const landed: WorkbenchItem[] = [];
     const cast = casts[standsIn(layout)];
     const target = STANDS[standsIn(layout)].seven;
     for (const flight of flights) {
@@ -281,6 +296,7 @@ export function createWorkbenchView(): WorkbenchView {
       }
       if (!flight.burst) {
         flight.burst = true;
+        landed.push(flight.item);
         particles.burst(target.x, target.y, flight.item === "spot" ? PAINT : SPARKS);
         sevenBounce = 0;
         cast.seven.view()?.play("win");
@@ -294,6 +310,7 @@ export function createWorkbenchView(): WorkbenchView {
       if (flight !== undefined && flight.age >= FLY_SECONDS + BACK_SECONDS)
         flights.splice(index, 1);
     }
+    return landed;
   };
 
   /** A short bounce of a holder: it grows a little and comes back. */
@@ -357,9 +374,23 @@ export function createWorkbenchView(): WorkbenchView {
         if (workbench.hover === item) stand.holder()?.scale.multiplyScalar(HOVER_GROW);
       }
       watchTaken(workbench);
-      fly(seconds, layout);
+      const landed = fly(seconds, layout);
       sevenBounce += seconds;
       bounce(seven.holder(), sevenBounce);
+      const place = seven.view()?.matrixOf("abdomen") ?? null;
+      // A new talisman hangs on him when it reaches him, not before.
+      const inFlight = flights.filter(({ burst }) => !burst).map(({ item }) => item);
+      pendants.update(
+        {
+          talismans: workbench.talismans.filter((talisman) => !inFlight.includes(talisman)),
+          belly: place === null ? null : belly.copy(object.matrixWorld).invert().multiply(place),
+          side: IDLE_SWING * Math.sin(time * 1.7),
+          forward: 0,
+          visible: true,
+          worked: landed.filter(isPendant),
+        },
+        seconds,
+      );
       // The glow under the thing under the pointer.
       const under = things.find(({ item }) => item === workbench.hover);
       const hovered = under === undefined ? null : BENCH_PLACES[under.place];
@@ -378,6 +409,7 @@ export function createWorkbenchView(): WorkbenchView {
       disc.dispose();
       glow.dispose();
       glowTexture.dispose();
+      pendants.dispose();
       particles.dispose();
     },
   };

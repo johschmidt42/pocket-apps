@@ -62,6 +62,7 @@ import { createEndBlastsView } from "./end-blasts-view.ts";
 import { createVortexView } from "./vortex-view.ts";
 import { spinOf } from "../sim/spring-spin.ts";
 import { createResinView } from "./resin-view.ts";
+import { isTalismanOn } from "../sim/talisman-signs.ts";
 import { createTalismansView } from "./talismans-view.ts";
 import { createSeedsView } from "./seeds-view.ts";
 import { createShowcaseView } from "./showcase-view.ts";
@@ -1732,7 +1733,13 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     player: {
       object: playerHolder,
       update: (state, moment) => {
-        player.update(state.player, moment.seconds, moment.events, spinOf(state, moment.alpha));
+        player.update(
+          state.player,
+          moment.seconds,
+          moment.events,
+          spinOf(state, moment.alpha),
+          (talisman) => isTalismanOn(state, talisman),
+        );
         playerHolder.visible =
           moment.gallery === undefined &&
           moment.armory === undefined &&

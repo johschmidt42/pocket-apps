@@ -13,6 +13,7 @@ const WORKBENCH: Workbench = {
   seven: "black-yellow",
   look: "new",
   cap: false,
+  talismans: [],
 };
 
 /** The glow under the thing under the pointer: the mesh of a circle in the workbench. */
@@ -80,6 +81,23 @@ describe("the workbench of the workshop", () => {
     // A workshop with fewer offers shows fewer things.
     view.update({ ...WORKBENCH, items: ["spot"] }, 0.1);
     expect(view.object.visible).toBe(true);
+    view.dispose();
+  });
+
+  it("hangs the talismans on Seven: a new one when it reaches him", () => {
+    const view = createWorkbenchView();
+    const pendant = (name: string) => view.object.getObjectByName(`pendant-${name}`);
+    view.update({ ...WORKBENCH, talismans: ["amber"] }, 0.1);
+    expect(pendant("amber")).toBeDefined();
+    const bought: Workbench = {
+      ...WORKBENCH,
+      talismans: ["amber", "pouch"],
+      taken: { item: "pouch", number: 1 },
+    };
+    view.update(bought, 0.1);
+    expect(pendant("pouch")).toBeUndefined();
+    for (let frame = 0; frame < 10; frame++) view.update(bought, 0.05);
+    expect(pendant("pouch")).toBeDefined();
     view.dispose();
   });
 

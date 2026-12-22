@@ -17,6 +17,7 @@ import {
   TorusGeometry,
   Vector3,
   type Material,
+  type Matrix4,
   type Object3D,
 } from "three";
 import type { Figure, FigureInput, FigurePose, Part, Shape } from "../models/model.ts";
@@ -79,6 +80,11 @@ export type FigureView = {
    * for a name that the figure does not have.
    */
   placeOf: (name: string) => PartPlace | null;
+  /**
+   * The place, the turn in all directions and the size of a part in the field now, for a thing that hangs on it. The
+   * matrix is the one of the part: read it at once and do not change it. `null` for a name that the figure does not have.
+   */
+  matrixOf: (name: string) => Matrix4 | null;
   /**
    * How large the figure looks now, in field units: the mean of the width and the height of its body and its wings.
    * Not its legs and its feelers: they are thin. A part that the figure hides does not count. 0 with nothing to see.
@@ -432,6 +438,12 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
       joint.group.matrixWorld.decompose(where, facing, size);
       euler.setFromQuaternion(facing, "ZYX");
       return { x: where.x, y: where.y, turn: euler.z, size: Math.abs(size.x) };
+    },
+    matrixOf(name) {
+      const joint = joints.get(name);
+      if (joint === undefined) return null;
+      joint.group.updateWorldMatrix(true, false);
+      return joint.group.matrixWorld;
     },
     bodySize() {
       object.updateMatrixWorld(true);

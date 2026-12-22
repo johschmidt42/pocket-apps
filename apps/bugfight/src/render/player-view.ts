@@ -5,12 +5,16 @@ import { DEFAULT_SEVEN_LOOK, type SevenLook } from "../content/seven-looks.ts";
 import { clamp } from "../models/pose.ts";
 import { sevenFigure } from "../models/seven-looks.ts";
 import { isSpotDrop } from "../content/drops.ts";
+import type { Talisman } from "../content/talismans.ts";
 import { isMagazineWeapon, type WeaponName } from "../content/weapons.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { Player } from "../sim/state.ts";
+import { talismanOf } from "../sim/talisman-signs.ts";
 import { magazineOfPlayer } from "../sim/upgrades.ts";
 import { createBoostView } from "./boost-view.ts";
 import { createFigureView } from "./figure-view.ts";
+import { isPendant } from "./pendant-painter.ts";
+import { createPendantsView } from "./pendants-view.ts";
 import { LAYER } from "./stage.ts";
 
 /** The picture of Seven in the game. */
@@ -18,7 +22,14 @@ export type PlayerView = {
   object: Group;
   /** Shows Seven as the sim has him. `seconds` is the time since the last picture. */
   /** `spin` is the turn of the spin of the whirl spring (PROTOTYPE), in radians: 0 without a spin. */
-  update: (player: Player, seconds: number, events: SimEvent[], spin?: number) => void;
+  /** `isOn` tells whether a talisman works all the time now (`isTalismanOn()`): its pendant hops when it starts. */
+  update: (
+    player: Player,
+    seconds: number,
+    events: SimEvent[],
+    spin?: number,
+    isOn?: (talisman: Talisman) => boolean,
+  ) => void;
   /** Shows Seven as at the start. For a new game. */
   reset: () => void;
   /** Gives Seven another color of his back: a new figure takes the place of the old one. */
@@ -72,11 +83,13 @@ export function createPlayerView(): PlayerView {
   const turner = new Group();
   // The shield of dew and the rush of sugar around him (drops).
   const boosts = createBoostView();
+  // His talismans, as pendants at the end of his belly.
+  const pendants = createPendantsView();
   const shade = createSoftShade("perch-shade");
   /** How dark his shade is now, from 0 to 1. */
   let shadeDarkness = 0;
   shade.object.scale.set(PERCH_SHADE.wide, PERCH_SHADE.high, 1);
-  object.add(shade.object, turner, boosts.object);
+  object.add(shade.object, pendants.object, turner, boosts.object);
   let color: SevenColor = DEFAULT_SEVEN_COLOR;
   let look: SevenLook = DEFAULT_SEVEN_LOOK;
   let figure = createFigureView(sevenFigure(look, color));
@@ -108,10 +121,12 @@ export function createPlayerView(): PlayerView {
   let switchedAt = Number.NEGATIVE_INFINITY;
   /** The time at which a spot came back (a drop or a heart): it pops on his back. */
   let gainedAt = Number.NEGATIVE_INFINITY;
+  /** The talismans that worked all the time in the last picture. */
+  let lastOn: readonly Talisman[] = [];
 
   return {
     object,
-    update(player, seconds, events, spin = 0) {
+    update(player, seconds, events, spin = 0, isOn = () => false) {
       const { x, y } = player;
       time += seconds;
       if (lastX !== undefined && seconds > 0) {
@@ -204,6 +219,21 @@ export function createPlayerView(): PlayerView {
         const blinks = player.safeTicks > 0 && !player.inAirbell && figure.motion() !== "hit";
         figure.object.visible = !blinks || Math.floor(time * BLINKS_PER_SECOND * 2) % 2 === 0;
       }
+
+      const on = player.talismans.filter(isOn);
+      const worked = events.map(talismanOf).filter((talisman) => talisman !== null);
+      pendants.update(
+        {
+          talismans: player.talismans,
+          belly: player.talismans.some(isPendant) ? figure.matrixOf("abdomen") : null,
+          side: clamp(side / FULL_LEAN_SPEED, -1, 1),
+          forward: clamp(forward / FULL_LEAN_SPEED, -1, 1),
+          visible: figure.object.visible,
+          worked: [...worked, ...on.filter((talisman) => !lastOn.includes(talisman))],
+        },
+        seconds,
+      );
+      lastOn = on;
     },
     reset() {
       dead = null;
@@ -215,6 +245,8 @@ export function createPlayerView(): PlayerView {
       lastX = undefined;
       speedX = 0;
       speedY = 0;
+      lastOn = [];
+      pendants.reset();
       figure.object.visible = true;
       figure.play("hover");
     },
@@ -229,6 +261,7 @@ export function createPlayerView(): PlayerView {
     dispose() {
       figure.dispose();
       boosts.dispose();
+      pendants.dispose();
       shade.dispose();
     },
   };
