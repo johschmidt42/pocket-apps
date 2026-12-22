@@ -74,13 +74,16 @@ function textOr(text: string | null, fallback: string): string {
   return trimmed === "" ? fallback : trimmed;
 }
 
-/** The form with the answer of the AI. A field that the AI left empty keeps its value. */
+/**
+ * The form with the answer of the AI. A field that the AI left empty keeps its value. Only the day
+ * goes empty: the form starts with today, and the receipt of another day must not get this day.
+ */
 export function draftFromAnswer(draft: Draft, answer: AiAnswer): Draft {
   return {
     ...draft,
     store: textOr(answer.store, draft.store),
     branch: textOr(answer.branch, draft.branch),
-    date: ISO_DAY.safeParse(answer.date).data ?? draft.date,
+    date: ISO_DAY.safeParse(answer.date).data ?? "",
     time: TIME.safeParse(answer.time).data ?? draft.time,
     total: answer.total === null ? draft.total : centsToInput(Math.round(answer.total * 100)),
     lines: answer.items.map((item) => ({

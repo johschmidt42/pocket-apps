@@ -2,6 +2,7 @@ import { AiButton, AiChatDialog, type AskAi } from "@pocket-apps/core/ai";
 import { formatEuro } from "@pocket-apps/core/euro";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@pocket-apps/ui/components/card";
+import { Label } from "@pocket-apps/ui/components/label";
 import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/native-select";
 import { ChevronLeft, ChevronRight, Plus, ShoppingCart, Sparkles } from "lucide-react";
 import { useState } from "react";
@@ -30,12 +31,15 @@ export type OverviewPageProps = {
 };
 
 /** The main page: the sum of a period, its timeline, its categories and its purchases. */
-export function OverviewPage({ period, ask, onPeriod, onAdd, onOpen }: OverviewPageProps) {
+export function OverviewPage({ period: chosen, ask, onPeriod, onAdd, onOpen }: OverviewPageProps) {
   const { data } = useDataFile();
   const [chatOpen, setChatOpen] = useState(false);
+  const stores = storesOf(data);
+  // The last purchase of the chosen store can be gone: then all stores show.
+  const store = stores.some((item) => item.key === chosen.store) ? chosen.store : null;
+  const period: Period = { ...chosen, store };
   const purchases = purchasesIn(data, period);
   const total = totalOf(purchases);
-  const stores = storesOf(data);
   const years = yearsToChoose(data, new Date().getFullYear());
   const older = years.find((year) => year < period.year);
   const newer = years.toReversed().find((year) => year > period.year);
@@ -96,9 +100,12 @@ export function OverviewPage({ period, ask, onPeriod, onAdd, onOpen }: OverviewP
         {addButton}
       </div>
 
-      <div className="grid grid-cols-1 gap-2 min-[26rem]:grid-cols-2 sm:flex">
+      <div className="grid grid-cols-2 gap-2 sm:flex">
+        <Label htmlFor="period-month" className="sr-only">
+          Monat
+        </Label>
         <NativeSelect
-          aria-label="Monat"
+          id="period-month"
           className="w-full sm:w-44"
           value={period.month === null ? "" : String(period.month)}
           onChange={(event) => {
@@ -114,22 +121,27 @@ export function OverviewPage({ period, ask, onPeriod, onAdd, onOpen }: OverviewP
           ))}
         </NativeSelect>
         {stores.length > 1 && (
-          <NativeSelect
-            aria-label="Laden"
-            className="w-full sm:w-44"
-            value={period.store ?? ""}
-            onChange={(event) => {
-              const { value } = event.target;
-              onPeriod({ ...period, store: value === "" ? null : value });
-            }}
-          >
-            <NativeSelectOption value="">Alle Läden</NativeSelectOption>
-            {stores.map((store) => (
-              <NativeSelectOption key={store.key} value={store.key}>
-                {store.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <>
+            <Label htmlFor="period-store" className="sr-only">
+              Laden
+            </Label>
+            <NativeSelect
+              id="period-store"
+              className="w-full sm:w-44"
+              value={period.store ?? ""}
+              onChange={(event) => {
+                const { value } = event.target;
+                onPeriod({ ...period, store: value === "" ? null : value });
+              }}
+            >
+              <NativeSelectOption value="">Alle Läden</NativeSelectOption>
+              {stores.map((store) => (
+                <NativeSelectOption key={store.key} value={store.key}>
+                  {store.name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </>
         )}
       </div>
 

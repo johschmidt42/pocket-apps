@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import {
   fakeClaude,
   FOLDER_NAME,
@@ -47,6 +47,17 @@ const ANSWER = {
   ],
 };
 
+/** Sets up the AI with a fake key, with the button in the header. */
+async function setUpAi(page: Page) {
+  await page.getByRole("banner").getByRole("button", { name: "KI einrichten" }).click();
+  const setup = page.getByRole("dialog", { name: "KI einrichten" });
+  await setup.getByLabel("API-Key").fill("sk-ant-e2e");
+  await setup.getByRole("button", { name: "Verbindung prüfen" }).click();
+  await expect(setup.getByText(/Der Key funktioniert/)).toBeVisible();
+  await setup.getByRole("button", { name: "Speichern" }).click();
+  await expect(setup).toBeHidden();
+}
+
 test.describe("einkaeufe in Chrome and Edge", () => {
   test("reads a receipt with the AI, keeps it, and shows it on the timeline after a reload", async ({
     page,
@@ -59,13 +70,7 @@ test.describe("einkaeufe in Chrome and Edge", () => {
     await expect(page.getByRole("button", { name: `${FOLDER_NAME} / ${FILE}` })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Noch keine Einkäufe" })).toBeVisible();
 
-    await page.getByRole("banner").getByRole("button", { name: "KI einrichten" }).click();
-    const setup = page.getByRole("dialog", { name: "KI einrichten" });
-    await setup.getByLabel("API-Key").fill("sk-ant-e2e");
-    await setup.getByRole("button", { name: "Verbindung prüfen" }).click();
-    await expect(setup.getByText(/Der Key funktioniert/)).toBeVisible();
-    await setup.getByRole("button", { name: "Speichern" }).click();
-    await expect(setup).toBeHidden();
+    await setUpAi(page);
 
     // The AI reads the file at once and fills the form.
     await page.getByRole("button", { name: "Einkauf hinzufügen" }).click();
@@ -98,6 +103,37 @@ test.describe("einkaeufe in Chrome and Edge", () => {
     await expect(page.getByLabel("Monat")).toHaveValue("12");
     await timeline.getByRole("button", { name: /09\.12\.2022/ }).click();
     await expect(page.getByRole("heading", { level: 2, name: "Edeka" })).toBeVisible();
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("does not read a dropped file that another file replaced before the setup of the AI", async ({
+    page,
+    pageErrors,
+  }) => {
+    const requests = await fakeClaude(page, ANSWER);
+    await withDataFolder(page);
+    await page.goto(releaseUrl("einkaeufe.html"));
+    await page.getByRole("button", { name: "Ordner wählen …" }).click();
+    await expect(page.getByRole("heading", { name: "Noch keine Einkäufe" })).toBeVisible();
+    const dropped = await page.evaluateHandle(() => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File(["%PDF-1.4"], "Alt.pdf", { type: "application/pdf" }));
+      return transfer;
+    });
+    await page.dispatchEvent("main", "drop", { dataTransfer: dropped });
+    await expect(page.getByText("Alt.pdf")).toBeVisible();
+    await page.getByLabel("Bon-Datei").setInputFiles({
+      name: "Neu.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4 Neu"),
+    });
+    await setUpAi(page);
+
+    await expect(page.getByRole("button", { name: "Mit KI lesen" })).toBeVisible();
+    expect(requests).toHaveLength(0);
+    await page.getByRole("button", { name: "Mit KI lesen" }).click();
+    await expect(page.getByText("Passt zum Bon")).toBeVisible();
+    expect(requests[0]).toContain(Buffer.from("%PDF-1.4 Neu").toString("base64"));
     expect(pageErrors).toEqual([]);
   });
 });

@@ -350,7 +350,7 @@ describe("a new receipt", () => {
 
     await user.click(screen.getByRole("button", { name: "Speichern" }));
     expect(
-      screen.getByText("Die Datei fehlt. Wähle sie noch einmal, oder speichere ohne Datei."),
+      screen.getByText("Die Datei fehlt. Wähle sie noch einmal, oder geh ohne sie weiter."),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Ohne Datei weiter" }));
     expect(screen.queryByText(/Neuladen weg/)).not.toBeInTheDocument();

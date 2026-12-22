@@ -73,7 +73,6 @@ const purchaseDataSchema = z.object({
 });
 
 export type Category = z.infer<typeof categorySchema>;
-export type Unit = z.infer<typeof unitSchema>;
 export type Item = z.infer<typeof itemSchema>;
 export type PurchaseFile = z.infer<typeof purchaseFileSchema>;
 export type Purchase = z.infer<typeof purchaseSchema>;

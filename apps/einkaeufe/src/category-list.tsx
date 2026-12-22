@@ -25,7 +25,7 @@ function boughtText(product: Product): string {
   const newest = product.bought[0];
   if (!newest) return "";
   const day = formatDay(newest.purchase.date);
-  const count = product.bought.length;
+  const count = new Set(product.bought.map((entry) => entry.purchase.id)).size;
   return count === 1 ? day : `${String(count)} Mal, zuletzt ${day}`;
 }
 
@@ -45,7 +45,7 @@ export function CategoryList({ sums, total }: CategoryListProps) {
             <AccordionTrigger className="items-center gap-3 px-0 py-3 hover:no-underline">
               <span className="flex min-w-0 flex-1 flex-col gap-2">
                 <span className="flex items-baseline gap-2">
-                  <span className="min-w-0 flex-1 truncate">{info.label}</span>
+                  <span className="min-w-0 flex-1">{info.label}</span>
                   <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">
                     {Math.round(percent)} %
                   </span>

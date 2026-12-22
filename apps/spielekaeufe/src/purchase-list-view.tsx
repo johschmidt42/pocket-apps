@@ -1,3 +1,4 @@
+import { todayIso } from "@pocket-apps/core/today";
 import { Button } from "@pocket-apps/ui/components/button";
 import {
   Card,
@@ -27,14 +28,6 @@ import {
   type Sort,
 } from "./purchases.ts";
 import { useDataFile } from "./schema.ts";
-
-/** Today as an ISO day in the time zone of the device. */
-function todayIso(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${String(now.getFullYear())}-${month}-${day}`;
-}
 
 /** The purchases with their sum, the order and the dialog. Use it only inside `DataFileProvider`. */
 export function PurchaseListView() {

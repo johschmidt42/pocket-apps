@@ -29,7 +29,9 @@ export function placeOf(purchase: Purchase, period: Period): number {
 }
 
 /** Round steps for the top of the scale, in cents. */
-const STEPS = [1000, 2000, 5000, 10_000, 20_000, 50_000, 100_000, 200_000, 500_000];
+const STEPS = [
+  1000, 2000, 3000, 5000, 10_000, 15_000, 20_000, 30_000, 50_000, 100_000, 200_000, 500_000,
+];
 
 /** The top of the scale: the first round amount that is not smaller than the largest purchase. */
 export function scaleTop(purchases: readonly Purchase[]): number {

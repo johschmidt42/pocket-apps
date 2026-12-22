@@ -1,6 +1,7 @@
 import type { AskAi } from "@pocket-apps/core/ai";
 import { DropHint, useFileDrop } from "@pocket-apps/core/receipt-file";
 import { useSubPage } from "@pocket-apps/core/sub-page";
+import { todayIso } from "@pocket-apps/core/today";
 import { useState, type ReactNode } from "react";
 import { draftOfReceipt, draftSchema, emptyDraft, type Draft } from "./draft.ts";
 import { GroupsPage } from "./groups-page.tsx";
@@ -11,14 +12,6 @@ import { ReceiptFormPage } from "./receipt-form-page.tsx";
 import { yearOf } from "./receipts.ts";
 import { useDataFile, type Group, type Receipt } from "./schema.ts";
 import { YearView } from "./year-view.tsx";
-
-/** Today as "YYYY-MM-DD", in the time zone of the device. */
-function today(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${String(now.getFullYear())}-${month}-${day}`;
-}
 
 /** The main page and the sub-pages. Use it only inside `DataFileProvider`. */
 export function BelegeView({
@@ -50,7 +43,7 @@ export function BelegeView({
   /** Opens the form of a new receipt with a dropped or pasted file. */
   function openWithFile(file: File) {
     setDroppedFile(file);
-    subPage.open(NEW_PAGE, { ...emptyDraft(group, today()), fileName: file.name });
+    subPage.open(NEW_PAGE, { ...emptyDraft(group, todayIso()), fileName: file.name });
   }
 
   /** The form of the sub-page: from the browser history, or else `fallback`. */
@@ -85,7 +78,7 @@ export function BelegeView({
             onInitialFileRead={() => {
               setDroppedFile(null);
             }}
-            draft={draftOr(emptyDraft(group, today()))}
+            draft={draftOr(emptyDraft(group, todayIso()))}
             ask={ask}
             onDraft={subPage.setData}
             onSaved={showSaved}
@@ -139,7 +132,7 @@ export function BelegeView({
         onGroup={setGroupId}
         onAdd={() => {
           setDroppedFile(null);
-          subPage.open(NEW_PAGE, emptyDraft(group, today()));
+          subPage.open(NEW_PAGE, emptyDraft(group, todayIso()));
         }}
         onOpen={subPage.open}
         onGroups={() => {

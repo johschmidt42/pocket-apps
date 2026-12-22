@@ -51,13 +51,13 @@ describe("the answer of the AI", () => {
     });
   });
 
-  it("keeps the fields that the AI left empty or filled with a wrong day or time", () => {
+  it("keeps the fields that the AI left empty, but not the day", () => {
     const draft = draftOfPurchase(EDEKA);
     const empty = { ...ANSWER, store: null, branch: " ", date: "gestern", time: null, total: null };
     expect(draftFromAnswer(draft, empty)).toMatchObject({
       store: "Edeka",
       branch: EDEKA.branch,
-      date: "2022-12-09",
+      date: "",
       time: "19:26",
       total: "5,67",
     });

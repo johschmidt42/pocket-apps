@@ -2,20 +2,17 @@ import {
   addUsage,
   AiDataNotice,
   aiMessage,
-  AiSetupNotice,
   AiUsageSummary,
   useAi,
   type AiUsage,
   type AskAi,
 } from "@pocket-apps/core/ai";
-import { CameraButton } from "@pocket-apps/core/camera-button";
 import { errorText } from "@pocket-apps/core/error-text";
 import { EuroInput, formatEuro } from "@pocket-apps/core/euro";
-import { FileButton } from "@pocket-apps/core/file-button";
 import { newId } from "@pocket-apps/core/new-id";
 import {
   DropHint,
-  fileSize,
+  ReceiptFileCard,
   receiptFileMessage,
   removeOldFile,
   storeReceiptFile,
@@ -28,18 +25,7 @@ import { Input } from "@pocket-apps/ui/components/input";
 import { Label } from "@pocket-apps/ui/components/label";
 import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/native-select";
 import { Textarea } from "@pocket-apps/ui/components/textarea";
-import {
-  ArrowLeft,
-  Camera,
-  CircleCheck,
-  FileText,
-  LoaderCircle,
-  Paperclip,
-  Plus,
-  RotateCcw,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { ArrowLeft, LoaderCircle, Plus, Sparkles } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import {
   checkDraft,
@@ -188,7 +174,9 @@ export function ReceiptFormPage({
   const busy = phase.kind !== "idle";
   /** The photo of a line in the saved receipt. Only the page of the receipt changes photos. */
   const photoOf = (lineId: string) => (receipt ? linePhoto(receipt, lineId) : null);
-  const lostFile = file === null && receipt === null && draft.fileName !== null;
+  const savedFileName = receipt?.file?.originalName ?? null;
+  // After a reload, the form still has the name of a picked file, but not the file.
+  const lostFile = file === null && draft.fileName !== null && draft.fileName !== savedFileName;
 
   function changeLine(changed: DraftLine) {
     onDraft({
@@ -198,6 +186,8 @@ export function ReceiptFormPage({
   }
 
   function pickFile(picked: File) {
+    // This file replaces a file that waits for the setup of the AI.
+    autoRead.current = false;
     setFile(picked);
     setReadDone(false);
     setError(null);
@@ -266,7 +256,7 @@ export function ReceiptFormPage({
 
   async function save() {
     if (lostFile) {
-      setError("Die Datei fehlt. Wähle sie noch einmal, oder speichere ohne Datei.");
+      setError("Die Datei fehlt. Wähle sie noch einmal, oder geh ohne sie weiter.");
       return;
     }
     const check = checkDraft(draft, data.groups, photoOf);
@@ -332,82 +322,45 @@ export function ReceiptFormPage({
           void save();
         }}
       >
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h3>Datei</h3>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            {file ? (
-              <div className="flex min-w-0 items-center gap-2 rounded-xl border p-2 text-sm">
-                <FileText aria-hidden="true" className="size-4 shrink-0" />
-                <span className="min-w-0 flex-1 truncate">{file.name}</span>
-                <span className="shrink-0 text-muted-foreground">{fileSize(file.size)}</span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="pointer-coarse:size-8"
-                  aria-label={`${file.name} abwählen`}
-                  disabled={busy}
-                  onClick={() => {
-                    setFile(null);
-                    setReadDone(false);
-                    onDraft({ ...draft, fileName: receipt?.file?.originalName ?? null });
-                  }}
-                >
-                  <X />
-                </Button>
-              </div>
-            ) : receipt?.file ? (
-              <p className="flex min-w-0 items-center gap-2 text-sm">
-                <Paperclip aria-hidden="true" className="size-4 shrink-0" />
-                <span className="truncate">{receipt.file.originalName || receipt.file.name}</span>
-              </p>
-            ) : lostFile ? (
-              <Alert>
-                <AlertDescription className="flex flex-col items-start gap-2">
-                  Die Datei „{draft.fileName}“ ist nach dem Neuladen weg. Wähle sie noch einmal.
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setError(null);
-                      onDraft({ ...draft, fileName: null });
-                    }}
-                  >
-                    Ohne Datei weiter
-                  </Button>
-                </AlertDescription>
-              </Alert>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Ein Foto oder ein PDF der Rechnung. Ohne Datei trägst du die Positionen von Hand
-                ein.
-              </p>
-            )}
-            <div className="grid grid-cols-1 gap-2 sm:flex">
-              <CameraButton variant="outline" inputLabel="Kamera" disabled={busy} onFile={pickFile}>
-                <Camera data-icon="inline-start" />
-                Foto aufnehmen
-              </CameraButton>
-              <FileButton
-                variant="outline"
-                accept="image/*,application/pdf"
-                inputLabel="Beleg-Datei"
-                disabled={busy}
-                onFile={pickFile}
-              >
-                <Paperclip data-icon="inline-start" />
-                {receipt?.file || file ? "Andere Datei wählen" : "Datei wählen"}
-              </FileButton>
-            </div>
-
-            {file && aiPart(file)}
-          </CardContent>
-        </Card>
+        <ReceiptFileCard
+          texts={{
+            title: "Datei",
+            empty:
+              "Ein Foto oder ein PDF der Rechnung. Ohne Datei trägst du die Positionen von Hand ein.",
+            inputLabel: "Beleg-Datei",
+            feature: "liest deine Belege",
+            data: "die Datei und die Namen der Gruppe und ihrer Kategorien",
+            reading: "Die KI liest den Beleg …",
+            read: "Die KI hat den Beleg gelesen.",
+            readAgainQuestion: `Die KI liest den Beleg noch einmal. Deine Änderungen an den Positionen gehen verloren.${
+              receipt && photosOf(receipt).length > 0
+                ? " Ein Foto bleibt nur an einer Position mit gleichem Text."
+                : ""
+            }`,
+          }}
+          file={file}
+          savedName={receipt?.file ? receipt.file.originalName || receipt.file.name : null}
+          lostName={lostFile ? draft.fileName : null}
+          ai={ai}
+          status={phase.kind === "reading" ? "reading" : readDone ? "read" : "idle"}
+          disabled={busy}
+          onPick={pickFile}
+          onClear={() => {
+            autoRead.current = false;
+            setFile(null);
+            setReadDone(false);
+            onDraft({ ...draft, fileName: savedFileName });
+          }}
+          onForget={() => {
+            setError(null);
+            onDraft({ ...draft, fileName: savedFileName });
+          }}
+          onRead={(askAi, source) => void read(askAi, source, draft)}
+          onAbort={() => {
+            request.current?.abort();
+          }}
+          onSetupClose={reload}
+        />
 
         <Card>
           <CardHeader>
@@ -627,85 +580,6 @@ export function ReceiptFormPage({
       </form>
     </main>
   );
-
-  /** The AI part under the file: the notice and the button, or what the AI needs first. */
-  function aiPart(picked: File): ReactNode {
-    switch (ai.status) {
-      case "loading":
-        return null;
-      case "not-set-up":
-        return <AiSetupNotice feature="liest deine Belege" onClose={reload} />;
-      case "error":
-        return (
-          <Alert variant="destructive">
-            <AlertDescription>{ai.message}</AlertDescription>
-          </Alert>
-        );
-      case "ready": {
-        const askAi = ai.ask;
-        return (
-          <div className="flex flex-col gap-3 border-t pt-3">
-            <AiDataNotice
-              provider={ai.provider}
-              data="die Datei und die Namen der Gruppe und ihrer Kategorien"
-            />
-            {phase.kind === "reading" ? (
-              <div className="flex items-center justify-between gap-2">
-                <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-                  Die KI liest den Beleg …
-                </p>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    request.current?.abort();
-                  }}
-                >
-                  Abbrechen
-                </Button>
-              </div>
-            ) : readDone ? (
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <CircleCheck aria-hidden="true" className="size-4 text-chart-3" />
-                  Die KI hat den Beleg gelesen.
-                </p>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => {
-                    const photos =
-                      receipt && photosOf(receipt).length > 0
-                        ? " Ein Foto bleibt nur an einer Position mit gleichem Text."
-                        : "";
-                    const question = `Die KI liest den Beleg noch einmal. Deine Änderungen an den Positionen gehen verloren.${photos}`;
-                    if (window.confirm(question)) void read(askAi, picked, draft);
-                  }}
-                >
-                  <RotateCcw data-icon="inline-start" />
-                  Noch einmal lesen
-                </Button>
-              </div>
-            ) : (
-              <Button
-                type="button"
-                className="self-start"
-                disabled={busy}
-                onClick={() => void read(askAi, picked, draft)}
-              >
-                <Sparkles data-icon="inline-start" />
-                Mit KI lesen
-              </Button>
-            )}
-          </div>
-        );
-      }
-    }
-  }
 }
 
 /** A label above an input. */

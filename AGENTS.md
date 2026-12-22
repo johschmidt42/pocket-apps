@@ -68,7 +68,8 @@ packages/core/             Shared code:
   src/euro/                formatEuro(), parseEuro(), centsToInput() for amounts in cents, and EuroInput.
   src/receipt-file/        The photo or PDF file of a receipt (belege, einkaeufe): drop and paste
                            (useFileDrop), the message to the AI, the file in the app folder
-                           (storeReceiptFile) and its view (ReceiptFileView).
+                           (storeReceiptFile), its card in the form (ReceiptFileCard) and its view
+                           (ReceiptFileView).
   src/numbers.ts           parseNumber() for German number inputs ("1.234,5").
   src/fetch-json.ts        fetchJson() for apps with "network": true. It never throws.
   src/error-text.ts        errorText(error): the message of an error, as text.
@@ -86,6 +87,7 @@ packages/core/             Shared code:
   src/language.ts          readSavedLanguage(), saveLanguage(): the language ("en", "de") of an app that
                            offers English too. The browser keeps it, as it keeps the theme.
   src/check-marks.ts       useCheckMarks(list): check marks of a list (e.g. ingredients) in this browser.
+  src/today.ts             todayIso(): today as "YYYY-MM-DD" in the time zone of the device.
   src/use-width.ts         useWidth(ref): the width of an element in pixels. 0 in jsdom.
   src/use-fullscreen.ts    useFullscreen(): the full screen for an app that shows a picture.
   src/webgl.ts             supportsWebGL2(): true if the browser can draw with WebGL 2.
