@@ -3,19 +3,35 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { Card } from "@pocket-apps/ui/components/card";
 import { ExternalLink, FileText, ImageIcon, LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
+import type { ExtraFiles } from "../data-file/index.ts";
 import { mediaType } from "./file-types.ts";
 import { useFolderFile } from "./folder-file.ts";
-import type { ReceiptFile } from "./schema.ts";
 
-export type ReceiptFileViewProps = { file: ReceiptFile; title: string };
+/** The file of a receipt in the data file: an extra file in the app folder. */
+export type StoredReceiptFile = {
+  /** The name of the extra file, for example "2026-12-09-edeka.pdf". */
+  name: string;
+  /** The name of the file on the device, for example "Rechnung 4711.pdf". */
+  originalName: string;
+  /** The media type, for example "application/pdf". A cloud storage gives files without it. */
+  type: string;
+};
+
+export type ReceiptFileViewProps = {
+  /** The extra files of the app, from `useDataFile()`. */
+  files: ExtraFiles | null;
+  file: StoredReceiptFile;
+  /** The name of the receipt, for the screen reader. */
+  title: string;
+};
 
 /**
  * The file of a receipt from the app folder, in a card with its name: a photo, or a PDF file. A
  * phone (Chrome on Android) shows no PDF file in the page, so there "Öffnen" hands it to a viewer.
  */
-export function ReceiptFileView({ file, title }: ReceiptFileViewProps) {
+export function ReceiptFileView({ files, file, title }: ReceiptFileViewProps) {
   const type = mediaType(file);
-  const state = useFolderFile(file.name, type);
+  const state = useFolderFile(files, file.name, type);
 
   const isPdf = type === "application/pdf";
   const Icon = type.startsWith("image/") ? ImageIcon : FileText;

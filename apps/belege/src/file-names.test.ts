@@ -1,21 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  fileBaseName,
-  fileNameFor,
-  newReceiptFile,
-  slugWords,
-  takenNames,
-  uniqueName,
-  vendorSlug,
-} from "./file-names.ts";
+import { fileBaseName, takenNames, vendorSlug } from "./file-names.ts";
 import { BOOK, MONITOR, OLD_BOOK } from "./test-data.ts";
 
 describe("file names", () => {
-  it("writes words without umlauts, accents and signs", () => {
-    expect(slugWords("Bücher, Größe & Café!")).toEqual(["buecher", "groesse", "cafe"]);
-    expect(slugWords("  ")).toEqual([]);
-  });
-
   it("shortens the vendor: name in brackets, no legal form, at most two words", () => {
     expect(vendorSlug("Sczygiel & Pfrang KG (Edeka)")).toBe("edeka");
     expect(vendorSlug("Amazon EU S.à r.l.")).toBe("amazon-eu");
@@ -38,22 +25,7 @@ describe("file names", () => {
     );
   });
 
-  it("adds a number to a name that another receipt has", () => {
-    const taken = new Set(["a.pdf", "a-2.pdf"]);
-    expect(uniqueName("a", "pdf", taken)).toBe("a-3.pdf");
-    expect(uniqueName("b", "pdf", taken)).toBe("b.pdf");
+  it("gives the names of the files of the other receipts", () => {
     expect([...takenNames([BOOK, MONITOR, OLD_BOOK], "r1")]).toEqual(["beleg-r3.jpg"]);
-  });
-
-  it("names a picked file and a saved file", () => {
-    const receipt = { date: "2026-03-15", vendor: "Thalia", title: "Fachbuch TypeScript" };
-    expect(newReceiptFile(receipt, { name: "Scan.PNG", type: "image/png" }, new Set())).toEqual({
-      name: "2026-03-15-thalia-fachbuch-typescript.png",
-      originalName: "Scan.PNG",
-      type: "image/png",
-    });
-    expect(fileNameFor(receipt, { name: "beleg-r1.pdf", type: "" }, new Set())).toBe(
-      "2026-03-15-thalia-fachbuch-typescript.pdf",
-    );
   });
 });

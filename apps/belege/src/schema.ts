@@ -1,13 +1,11 @@
 import { AiSettingsButton } from "@pocket-apps/core/ai";
 import { createDataFileStore, defineDataSchema } from "@pocket-apps/core/data-file";
+import { MAX_CENTS } from "@pocket-apps/core/euro";
 import { newId } from "@pocket-apps/core/new-id";
 import { z } from "zod";
 import { toV2 } from "./migrations/to-v2.ts";
 import { toV3 } from "./migrations/to-v3.ts";
 import { toV4 } from "./migrations/to-v4.ts";
-
-/** The largest amount, in cents: 10 million euros. */
-export const MAX_CENTS = 1_000_000_000;
 
 const amountSchema = z.number().int().min(-MAX_CENTS).max(MAX_CENTS);
 

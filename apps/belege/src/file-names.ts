@@ -1,8 +1,8 @@
 // The names of the extra files: readable and the same format for all receipts, for example
 // "2026-12-09-edeka-wocheneinkauf.pdf". The day comes first, so a folder sorts them by day.
 
-import { fileExtension } from "./file-types.ts";
-import type { Receipt, ReceiptFile } from "./schema.ts";
+import { slugWords } from "@pocket-apps/core/receipt-file";
+import type { Receipt } from "./schema.ts";
 
 /** Words of a company name that tell only its legal form, for example "GmbH" or "KG". */
 const LEGAL_WORDS = new Set([
@@ -28,20 +28,6 @@ const LEGAL_WORDS = new Set([
 /** The most characters of the vendor and of the title in a file name. */
 const MAX_VENDOR = 20;
 const MAX_TITLE = 40;
-
-/** The words of a text in lowercase, without umlauts and accents: "Bücher & Co." → ["buecher", "co"]. */
-export function slugWords(text: string): string[] {
-  return text
-    .toLowerCase()
-    .replaceAll("ä", "ae")
-    .replaceAll("ö", "oe")
-    .replaceAll("ü", "ue")
-    .replaceAll("ß", "ss")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .split(/[^a-z0-9]+/)
-    .filter((word) => word !== "");
-}
 
 /** The first words that fit into `max` characters, joined with "-". At least a part of one word. */
 function takeWords(words: readonly string[], max: number): string {
@@ -73,13 +59,6 @@ export function fileBaseName(receipt: Pick<Receipt, "date" | "vendor" | "title">
     .join("-");
 }
 
-/** `base.extension`, or `base-2.extension` and so on if another receipt has the name. */
-export function uniqueName(base: string, extension: string, taken: ReadonlySet<string>): string {
-  let name = `${base}.${extension}`;
-  for (let number = 2; taken.has(name); number++) name = `${base}-${String(number)}.${extension}`;
-  return name;
-}
-
 /** The names of the files of all other receipts. */
 export function takenNames(receipts: readonly Receipt[], ownId: string): Set<string> {
   return new Set(
@@ -87,25 +66,4 @@ export function takenNames(receipts: readonly Receipt[], ownId: string): Set<str
       receipt.id !== ownId && receipt.file ? [receipt.file.name] : [],
     ),
   );
-}
-
-/**
- * The name of the file of a receipt: day, vendor and title, with the extension of `file`. It
- * changes when the day, the vendor or the title changes.
- */
-export function fileNameFor(
-  receipt: Pick<Receipt, "date" | "vendor" | "title">,
-  file: { name: string; type: string },
-  taken: ReadonlySet<string>,
-): string {
-  return uniqueName(fileBaseName(receipt), fileExtension(file), taken);
-}
-
-/** The file of a receipt for a picked file. */
-export function newReceiptFile(
-  receipt: Pick<Receipt, "date" | "vendor" | "title">,
-  file: { name: string; type: string },
-  taken: ReadonlySet<string>,
-): ReceiptFile {
-  return { name: fileNameFor(receipt, file, taken), originalName: file.name, type: file.type };
 }
