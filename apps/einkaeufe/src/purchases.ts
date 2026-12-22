@@ -6,7 +6,7 @@ import {
   type Item,
   type Purchase,
   type PurchaseData,
-} from "./schema.ts";
+} from "./data-shape.ts";
 
 /** What the main page shows: a year or one month of it, of all stores or of one. */
 export type Period = {

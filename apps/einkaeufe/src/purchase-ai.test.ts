@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkDraft, draftOfPurchase, emptyDraft } from "./draft.ts";
-import { draftFromAnswer, READ_INSTRUCTIONS, type AiAnswer } from "./purchase-ai.ts";
+import { draftFromAnswer, type AiAnswer } from "./purchase-ai.ts";
+import { READ_INSTRUCTIONS } from "./read-instructions.ts";
 import { CATEGORIES } from "./schema.ts";
 import { EDEKA } from "./test-data.ts";
 

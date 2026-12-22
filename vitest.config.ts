@@ -17,6 +17,7 @@ const THRESHOLDS = {
   // Shared logic and data schemas: every line, every branch.
   "packages/core/src/**": { ...FULL, perFile: true },
   "apps/*/src/schema.ts": FULL,
+  "apps/*/src/data-shape.ts": FULL,
   "apps/*/src/migrations/**": FULL,
   // Everything else (app UI).
   lines: 95,

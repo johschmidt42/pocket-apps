@@ -6,7 +6,7 @@
 
 All names come from `@pocket-apps/core/data-file`. The test helpers come from `@pocket-apps/core/data-file/testing`.
 
-1. In `src/schema.ts`, call `defineDataSchema({ app, validate, initial, migrations })`. `app` is the app ID, `validate` the zod schema, `initial()` the data of a new file and `migrations` the list of migrations. A new app has `migrations: []`. The schema version is `1 + migrations.length`. See `apps/app-ideen/src/schema.ts`.
+1. In `src/schema.ts`, call `defineDataSchema({ app, validate, initial, migrations })`. `app` is the app ID, `validate` the zod schema, `initial()` the data of a new file and `migrations` the list of migrations. A new app has `migrations: []`. The schema version is `1 + migrations.length`. See `apps/app-ideen/src/schema.ts`. If a job in Node.js also uses the schema, put this call into `src/data-shape.ts` and import from `@pocket-apps/core/data-file/shape` (see `apps/einkaeufe`).
 2. Call `createDataFileStore(schema, { app: __POCKET_APP__ })` once, at module level. It returns `{ DataFileProvider, useDataFile }`. An app with AI also gives `headerButton: AiSettingsButton` (see the README of `ai`).
 3. `App` wraps its screen in `<DataFileProvider>`. The provider shows the header (`AppHeader`) and the status line. It shows the screen of the app only when the data is loaded.
 4. Components inside call `useDataFile()`. It returns `{ data, update, hasFolder, files, chooseFolder, save }`.

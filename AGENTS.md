@@ -63,6 +63,7 @@ packages/core/             Shared code:
                            switch), the theme logic, the install events (install.ts) and the search
                            for a new version (update.ts).
   src/data-file/           Data folder and data file: pick, load, save, migrate, validate. README.md.
+                           shape.ts: the part without browser code, for an automation.
   src/ai/                  AI for all apps: useAi(), the settings dialog, the notices and the chat
                            about one thing (AiChatDialog). README.md.
   src/euro/                formatEuro(), parseEuro(), centsToInput() for amounts in cents, and EuroInput.
@@ -290,6 +291,7 @@ The app file name has no version (`app-ideen.html`). A new file replaces the old
 Read `packages/core/src/data-file/README.md` before you write or change a stateful app. It shows how to use the store, what the user sees, how a migration runs and how to test with the memory folder.
 
 - A stateful app defines its data in `src/schema.ts` with `defineDataSchema()`. See `apps/app-ideen/src/schema.ts`.
+- An app with `src/automation.ts` (code that a job runs in Node.js) has the schema and the migrations in `src/data-shape.ts`. Then `schema.ts` holds only the store. See `apps/einkaeufe/src/automation.ts` and the decision "Code of an app that a job runs in Node.js".
 - Data files are JSON. Use SQLite (sql.js) only when an app needs queries that are hard with JSON. See `docs/decisions.md`.
 
 ### Change the data shape
@@ -310,7 +312,7 @@ Use a migration as soon as a version with the old shape is on GitHub Pages. Befo
 
 - Put unit tests next to the code: `name.test.ts` or `name.test.tsx`.
 - `packages/core` must have 100 % coverage per file: lines, branches, functions and statements.
-- `apps/*/src/schema.ts` and `apps/*/src/migrations/` must have 100 % coverage.
+- `apps/*/src/schema.ts`, `apps/*/src/data-shape.ts` and `apps/*/src/migrations/` must have 100 % coverage.
 - All other code must have 95 % line coverage and 90 % branch coverage.
 - Test from the user's view. Query by role and label (`getByRole`, `getByLabelText`). Use `userEvent`, not `fireEvent`. Do not use snapshots.
 - Do not mock internals. For data files, use the memory folder from `@pocket-apps/core/data-file/testing` (see the README of `data-file`).
