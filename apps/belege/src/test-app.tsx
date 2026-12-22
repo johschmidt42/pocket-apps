@@ -2,11 +2,11 @@
 
 import type { AskAi } from "@pocket-apps/core/ai";
 import { createMemoryFolder, createMemoryFolderHost } from "@pocket-apps/core/data-file/testing";
+import type { ShrinkPhoto } from "@pocket-apps/core/receipt-file";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { z } from "zod";
 import { App } from "./app.tsx";
-import type { ShrinkPhoto } from "./photo.ts";
 import { schema, type Receipt, type ReceiptData } from "./schema.ts";
 import { fileText, testData } from "./test-data.ts";
 

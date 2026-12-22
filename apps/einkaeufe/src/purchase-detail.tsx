@@ -1,14 +1,16 @@
 import { formatEuro } from "@pocket-apps/core/euro";
-import { ReceiptFileView } from "@pocket-apps/core/receipt-file";
+import { LinePhoto, ReceiptFileView, type ShrinkPhoto } from "@pocket-apps/core/receipt-file";
 import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
 import { Badge } from "@pocket-apps/ui/components/badge";
 import { Button } from "@pocket-apps/ui/components/button";
 import { Card, CardContent } from "@pocket-apps/ui/components/card";
 import { ArrowLeft, CalendarDays, Clock, MapPin, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { CATEGORY_INFO } from "./categories.ts";
+import { CorrectItemDialog } from "./correct-item-dialog.tsx";
 import { formatDay, notesText, unitPriceText } from "./format.ts";
 import { ItemNote } from "./item-note.tsx";
-import { amountOf, clearNote, noteCount, removePurchase } from "./purchases.ts";
+import { amountOf, changeItem, noteCount, photosOf, removePurchase } from "./purchases.ts";
 import { useDataFile, type Purchase } from "./schema.ts";
 
 export type PurchaseDetailProps = {
@@ -16,21 +18,42 @@ export type PurchaseDetailProps = {
   onBack: () => void;
   onEdit: () => void;
   onDeleted: () => void;
+  shrinkPhoto: ShrinkPhoto;
 };
 
+/** What goes with a purchase, for the question before the delete. */
+function deleteNotice(hasFile: boolean, hasPhotos: boolean): string {
+  if (hasFile && hasPhotos) return " Der Kassenbon und die Fotos werden auch gelöscht.";
+  if (hasFile) return " Der Kassenbon wird auch gelöscht.";
+  return hasPhotos ? " Die Fotos werden auch gelöscht." : "";
+}
+
 /** One purchase: its amount, its items and its receipt. On a wide screen the receipt is at the right. */
-export function PurchaseDetail({ purchase, onBack, onEdit, onDeleted }: PurchaseDetailProps) {
+export function PurchaseDetail({
+  purchase,
+  onBack,
+  onEdit,
+  onDeleted,
+  shrinkPhoto,
+}: PurchaseDetailProps) {
   const { update, files } = useDataFile();
+  // The item in the dialog "Position korrigieren".
+  const [wrongId, setWrongId] = useState<string | null>(null);
+  const wrongIndex = purchase.items.findIndex((item) => item.id === wrongId);
+  const wrongItem = purchase.items[wrongIndex];
   const sum = amountOf(purchase);
   const notes = noteCount(purchase);
   const { file, totalCents } = purchase;
 
   function remove() {
     const question = `Einkauf bei ${purchase.store} vom ${formatDay(purchase.date)} löschen?`;
-    if (!window.confirm(file ? `${question} Der Kassenbon wird auch gelöscht.` : question)) return;
+    const photos = photosOf(purchase);
+    if (!window.confirm(question + deleteNotice(file !== null, photos.length > 0))) return;
     update((current) => removePurchase(current, purchase.id));
     // A failed delete only leaves a file behind.
-    if (files && file) files.remove(file.name).catch(() => undefined);
+    for (const name of [...(file ? [file.name] : []), ...photos]) {
+      files?.remove(name).catch(() => undefined);
+    }
     onDeleted();
   }
 
@@ -127,13 +150,32 @@ export function PurchaseDetail({ purchase, onBack, onEdit, onDeleted }: Purchase
                       <span className="shrink-0 font-medium tabular-nums">
                         {formatEuro(item.amountCents)}
                       </span>
+                      {/* A discount is no thing to take a photo of. */}
+                      {(item.amountCents >= 0 || item.photo !== null) && (
+                        <LinePhoto
+                          files={files}
+                          text={item.name}
+                          photo={item.photo}
+                          shrinkPhoto={shrinkPhoto}
+                          onChange={(photo) => {
+                            update((current) =>
+                              changeItem(current, purchase.id, item.id, { photo }),
+                            );
+                          }}
+                        />
+                      )}
                     </div>
                     {item.note !== "" && (
                       <ItemNote
                         note={item.note}
                         itemName={item.name}
-                        onClear={() => {
-                          update((current) => clearNote(current, purchase.id, item.id));
+                        onAccept={() => {
+                          update((current) =>
+                            changeItem(current, purchase.id, item.id, { note: "" }),
+                          );
+                        }}
+                        onReject={() => {
+                          setWrongId(item.id);
                         }}
                       />
                     )}
@@ -151,6 +193,20 @@ export function PurchaseDetail({ purchase, onBack, onEdit, onDeleted }: Purchase
           />
         )}
       </div>
+      {wrongItem && (
+        <CorrectItemDialog
+          key={wrongItem.id}
+          item={wrongItem}
+          number={wrongIndex + 1}
+          onSave={(item) => {
+            update((current) => changeItem(current, purchase.id, item.id, item));
+            setWrongId(null);
+          }}
+          onClose={() => {
+            setWrongId(null);
+          }}
+        />
+      )}
     </main>
   );
 }

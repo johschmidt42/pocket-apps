@@ -12,6 +12,7 @@ function item(id: string, name: string, amountCents: number, more: Partial<Item>
     amountCents,
     category: "produce",
     note: "",
+    photo: null,
     ...more,
   };
 }

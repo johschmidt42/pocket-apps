@@ -108,7 +108,7 @@ describe("a purchase", () => {
     await user.click(screen.getByRole("button", { name: /^Edeka.*1 Hinweis/ }));
     expect(screen.getByText("4 Positionen · 1 Hinweis")).toBeInTheDocument();
     expect(screen.getByText("Bio oder nicht?")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Passt: Bananen" }));
+    await user.click(screen.getByRole("button", { name: "Stimmt: Bananen" }));
     expect(screen.queryByText("Bio oder nicht?")).not.toBeInTheDocument();
     expect(screen.getByText("4 Positionen")).toBeInTheDocument();
     await waitForSaved(folder, (data) => {
@@ -116,6 +116,100 @@ describe("a purchase", () => {
     });
     await user.click(screen.getByRole("button", { name: "Zurück" }));
     expect(screen.queryByText(/Hinweis/)).not.toBeInTheDocument();
+  });
+
+  it("corrects an item with the X at its note", async () => {
+    fakeObjectUrls();
+    const { user, folder } = await openApp();
+    await user.click(screen.getByRole("button", { name: /^Edeka.*1 Hinweis/ }));
+    const wrong = screen.getByRole("button", { name: "Stimmt nicht: Bananen" });
+    await user.click(wrong);
+    const dialog = screen.getByRole("dialog", { name: "Position korrigieren" });
+    expect(dialog).toHaveTextContent("Bio oder nicht? Auf dem Bon: BANANEN");
+    expect(within(dialog).getByLabelText("Kategorie von Bananen")).toHaveFocus();
+    // Without a save, the note stays.
+    await user.click(within(dialog).getByRole("button", { name: "Abbrechen" }));
+    expect(screen.getByText("Bio oder nicht?")).toBeInTheDocument();
+
+    await user.click(wrong);
+    await user.clear(screen.getByLabelText("Betrag von Bananen"));
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    expect(screen.getByText("„Bananen“ hat keinen gültigen Betrag.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Betrag von Bananen")).toHaveFocus();
+    await user.type(screen.getByLabelText("Betrag von Bananen"), "1,80");
+    await user.selectOptions(screen.getByLabelText("Kategorie von Bananen"), "sweets");
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByText("Bio oder nicht?")).not.toBeInTheDocument();
+    await waitForSaved(folder, (data) => {
+      expect(data.purchases[1]?.items[2]).toEqual({
+        ...EDEKA.items[2],
+        category: "sweets",
+        note: "",
+      });
+    });
+  });
+
+  it("gets a photo for an item, but not for a discount", async () => {
+    fakeObjectUrls();
+    const { user, folder } = await openApp();
+    await user.click(screen.getByRole("button", { name: /^Edeka.*09\.12\.2022/ }));
+    expect(
+      screen.queryByRole("button", { name: "Foto zu Rabatt auf Kohlrabi hinzufügen" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Foto zu Kohlrabi hinzufügen" }));
+    await user.upload(
+      screen.getByLabelText("Foto-Datei für Kohlrabi"),
+      new File(["foto"], "k.jpg", { type: "image/jpeg" }),
+    );
+    expect(await screen.findByRole("img", { name: "Foto von Kohlrabi" })).toBeInTheDocument();
+    await waitForSaved(folder, (data) => {
+      const photo = data.purchases[1]?.items[1]?.photo ?? "";
+      expect(folder.blobs.has(`einkaeufe/${photo}`)).toBe(true);
+    });
+  });
+
+  it("goes with its photos, and a removed item with its photo", async () => {
+    fakeObjectUrls();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValue(true);
+    const withPhotos = {
+      ...EDEKA,
+      items: EDEKA.items.map((item) =>
+        item.id === "i1" || item.id === "i2" ? { ...item, photo: `foto-${item.id}.jpg` } : item,
+      ),
+    };
+    const { user, folder } = await openApp({
+      data: { purchases: [withPhotos] },
+      files: { "foto-i1.jpg": new Blob(["1"]), "foto-i2.jpg": new Blob(["2"]) },
+    });
+    await user.click(screen.getByRole("button", { name: /^Edeka/ }));
+    await user.click(screen.getByRole("button", { name: "Bearbeiten" }));
+    await user.click(screen.getByRole("button", { name: "Kohlrabi entfernen" }));
+    // The form stays open when the user wants to keep the photo.
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    expect(confirm).toHaveBeenLastCalledWith(
+      "Eine Position mit Foto ist nicht mehr da. Speichern und das Foto löschen?",
+    );
+    expect(folder.blobs.has("einkaeufe/foto-i2.jpg")).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    await waitForSaved(folder, (data) => {
+      expect(data.purchases[0]?.items.map((item) => item.photo)).toEqual([
+        "foto-i1.jpg",
+        null,
+        null,
+      ]);
+    });
+    expect(folder.blobs.has("einkaeufe/foto-i2.jpg")).toBe(false);
+    expect(folder.blobs.has("einkaeufe/foto-i1.jpg")).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "Löschen" }));
+    expect(confirm).toHaveBeenLastCalledWith(
+      "Einkauf bei Edeka vom Fr., 09.12.2022 löschen? Der Kassenbon und die Fotos werden auch gelöscht.",
+    );
+    await waitForSaved(folder, (data) => {
+      expect(data.purchases).toEqual([]);
+    });
+    expect(folder.blobs.has("einkaeufe/foto-i1.jpg")).toBe(false);
   });
 
   it("warns when the items do not fit the receipt", async () => {

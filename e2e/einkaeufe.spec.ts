@@ -10,6 +10,12 @@ import {
 
 const FILE = "einkaeufe/einkaeufe.json";
 
+/** A PNG image of 2 × 1 pixels, as a phone would give a photo. */
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR4nGM4EaDxX6PixH8AEvsEp4W07HkAAAAASUVORK5CYII=",
+  "base64",
+);
+
 /** The answer of the fake AI: a receipt with an article, a quantity and a discount. */
 const ANSWER = {
   status: "receipt",
@@ -95,16 +101,27 @@ test.describe("einkaeufe in Chrome and Edge", () => {
 
     // The doubt of the AI shows until the user says that the item is right.
     await expect(page.getByText("In Öl oder in Wasser?")).toBeVisible();
-    await page.getByRole("button", { name: "Passt: Thunfischfilet" }).click();
+    await page.getByRole("button", { name: "Stimmt nicht: Thunfischfilet" }).click();
+    await page.getByLabel("Kategorie von Thunfischfilet").selectOption("pantry");
+    await page.getByRole("dialog").getByRole("button", { name: "Speichern" }).click();
     await expect(page.getByText("In Öl oder in Wasser?")).toBeHidden();
     await expect.poll(() => readDataFile(page, FILE)).not.toContain("In Öl oder in Wasser?");
+
+    // A photo of the item: the app makes a JPEG of it in the app folder.
+    await page.getByRole("button", { name: "Foto zu Thunfischfilet hinzufügen" }).click();
+    await page
+      .getByLabel("Foto-Datei für Thunfischfilet")
+      .setInputFiles({ name: "dose.png", mimeType: "image/png", buffer: PNG });
+    await expect(page.getByRole("img", { name: "Foto von Thunfischfilet" })).toBeVisible();
+    await page.getByRole("button", { name: "Fertig" }).click();
+    await expect.poll(() => readDataFile(page, FILE)).toMatch(/"photo": "foto-[0-9a-f]{16}\.jpg"/);
 
     // The main page starts with the year of the newest purchase.
     await page.goBack();
     await page.reload();
     await expect(page.getByRole("heading", { level: 2, name: "2022" })).toBeVisible();
-    await page.getByRole("button", { name: /Fleisch & Fisch/ }).click();
-    await expect(page.getByRole("list", { name: "Produkte: Fleisch & Fisch" })).toContainText(
+    await page.getByRole("button", { name: /Brot & Vorräte/ }).click();
+    await expect(page.getByRole("list", { name: "Produkte: Brot & Vorräte" })).toContainText(
       "Thunfischfilet",
     );
     const timeline = page.getByRole("group", { name: "Zeitstrahl" });

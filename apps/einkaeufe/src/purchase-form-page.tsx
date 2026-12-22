@@ -38,7 +38,7 @@ import {
 import { formatDay } from "./format.ts";
 import { LineRow } from "./line-row.tsx";
 import { aiAnswerSchema, draftFromAnswer, FILE_TEXT, READ_INSTRUCTIONS } from "./purchase-ai.ts";
-import { duplicateOf, savePurchase, takenNames } from "./purchases.ts";
+import { duplicateOf, photosGone, photosOf, savePurchase, takenNames } from "./purchases.ts";
 import { useDataFile, type Purchase, type PurchaseFile } from "./schema.ts";
 import { SumCheck } from "./sum-check.tsx";
 
@@ -133,7 +133,10 @@ export function PurchaseFormPage({
   const savedFileName = purchase?.file?.originalName ?? null;
   // After a reload, the form still has the name of a picked file, but not the file.
   const lostName = file === null && draft.fileName !== savedFileName ? draft.fileName : null;
-  const check = checkDraft(draft);
+  /** The photo of a line in the saved purchase. Only the page of the purchase changes photos. */
+  const photoOf = (lineId: string) =>
+    purchase?.items.find((item) => item.id === lineId)?.photo ?? null;
+  const check = checkDraft(draft, photoOf);
   // The problem of the last save, as long as the form still has it.
   const problem = check.kind === "error" && check.fieldId === problemId ? check : null;
   const duplicate =
@@ -196,6 +199,13 @@ export function PurchaseFormPage({
       document.getElementById(check.fieldId)?.focus();
       return;
     }
+    // The user removed a line, or the AI read another text: then the photo of the old line goes.
+    const lost = purchase ? photosGone(purchase, check.fields) : [];
+    const question =
+      lost.length === 1
+        ? "Eine Position mit Foto ist nicht mehr da. Speichern und das Foto löschen?"
+        : `${String(lost.length)} Positionen mit Foto sind nicht mehr da. Speichern und die Fotos löschen?`;
+    if (lost.length > 0 && !window.confirm(question)) return;
     const id = purchase?.id ?? newId();
     const oldFile = purchase?.file ?? null;
     let savedFile: PurchaseFile | null;
@@ -217,6 +227,8 @@ export function PurchaseFormPage({
     const saved: Purchase = { id, file: savedFile, ...check.fields };
     update((current) => savePurchase(current, saved));
     removeOldFile(files, oldFile, savedFile);
+    // A failed delete only leaves a file behind.
+    for (const name of lost) files?.remove(name).catch(() => undefined);
     onSaved(saved);
   }
 
@@ -241,7 +253,14 @@ export function PurchaseFormPage({
         }}
       >
         <ReceiptFileCard
-          texts={FILE_TEXTS}
+          texts={
+            purchase && photosOf(purchase).length > 0
+              ? {
+                  ...FILE_TEXTS,
+                  readAgainQuestion: `${FILE_TEXTS.readAgainQuestion} Ein Foto bleibt nur an einer Position mit gleichem Text.`,
+                }
+              : FILE_TEXTS
+          }
           file={file}
           savedName={savedName}
           lostName={lostName}

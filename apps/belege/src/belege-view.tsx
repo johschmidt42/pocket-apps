@@ -1,11 +1,10 @@
 import type { AskAi } from "@pocket-apps/core/ai";
-import { DropHint, useFileDrop } from "@pocket-apps/core/receipt-file";
+import { DropHint, useFileDrop, type ShrinkPhoto } from "@pocket-apps/core/receipt-file";
 import { useSubPage } from "@pocket-apps/core/sub-page";
 import { todayIso } from "@pocket-apps/core/today";
 import { useState, type ReactNode } from "react";
 import { draftOfReceipt, draftSchema, emptyDraft, type Draft } from "./draft.ts";
 import { GroupsPage } from "./groups-page.tsx";
-import type { ShrinkPhoto } from "./photo.ts";
 import { editPage, GROUPS_PAGE, NEW_PAGE, pageOf } from "./pages.ts";
 import { ReceiptDetail } from "./receipt-detail.tsx";
 import { ReceiptFormPage } from "./receipt-form-page.tsx";

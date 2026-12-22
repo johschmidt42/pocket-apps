@@ -1,7 +1,7 @@
 // The request to the AI that reads a receipt, and how its answer fills the form.
 
 import { centsToInput } from "@pocket-apps/core/euro";
-import { newId } from "@pocket-apps/core/new-id";
+import { lineIds } from "@pocket-apps/core/receipt-file";
 import { z } from "zod";
 import type { Draft } from "./draft.ts";
 import type { Group } from "./schema.ts";
@@ -117,12 +117,7 @@ export function draftFromAnswer(draft: Draft, answer: AiAnswer, group: Group): D
   );
   const fallback =
     byName.get("sonstiges") ?? group.categories[group.categories.length - 1]?.id ?? "";
-  const key = (text: string) => text.trim().toLowerCase();
-  // The IDs of the old lines by their text. Each old ID goes to one AI line only.
-  const oldIds = new Map<string, string[]>();
-  for (const line of draft.lines) {
-    oldIds.set(key(line.text), [...(oldIds.get(key(line.text)) ?? []), line.id]);
-  }
+  const idOf = lineIds(draft.lines);
   return {
     ...draft,
     vendor: nonEmpty(answer.vendor) ?? draft.vendor,
@@ -130,7 +125,7 @@ export function draftFromAnswer(draft: Draft, answer: AiAnswer, group: Group): D
     title: nonEmpty(answer.title) ?? draft.title,
     total: answer.total === null ? draft.total : centsToInput(Math.round(answer.total * 100)),
     lines: answer.items.map((item) => ({
-      id: oldIds.get(key(item.text))?.shift() ?? newId(),
+      id: idOf(item.text),
       checked: item.fits,
       text: item.text.trim(),
       amount: centsToInput(Math.round(item.amount * 100)),

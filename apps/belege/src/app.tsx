@@ -1,7 +1,7 @@
 import type { AskAi } from "@pocket-apps/core/ai";
 import type { FolderHost } from "@pocket-apps/core/data-file";
+import { shrinkPhoto, type ShrinkPhoto } from "@pocket-apps/core/receipt-file";
 import { BelegeView } from "./belege-view.tsx";
-import { shrinkPhoto, type ShrinkPhoto } from "./photo.ts";
 import { DataFileProvider } from "./schema.ts";
 
 export type AppProps = {

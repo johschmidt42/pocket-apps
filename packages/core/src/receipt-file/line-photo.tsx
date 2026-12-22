@@ -1,8 +1,3 @@
-import { CameraButton } from "@pocket-apps/core/camera-button";
-import { errorText } from "@pocket-apps/core/error-text";
-import { FileButton } from "@pocket-apps/core/file-button";
-import { newId } from "@pocket-apps/core/new-id";
-import { useFolderFile } from "@pocket-apps/core/receipt-file";
 import { Alert, AlertDescription } from "@pocket-apps/ui/components/alert";
 import { Button } from "@pocket-apps/ui/components/button";
 import {
@@ -16,18 +11,25 @@ import {
 } from "@pocket-apps/ui/components/dialog";
 import { Camera, ImageIcon, ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { CameraButton } from "../camera-button.tsx";
+import type { ExtraFiles } from "../data-file/index.ts";
+import { errorText } from "../error-text.ts";
+import { FileButton } from "../file-button.tsx";
+import { newId } from "../new-id.ts";
+import { useFolderFile } from "./folder-file.ts";
 import { photoName, type ShrinkPhoto } from "./photo.ts";
-import { setLinePhoto } from "./receipts.ts";
-import { useDataFile } from "./schema.ts";
 
 export type LinePhotoProps = {
-  receiptId: string;
-  lineId: string;
+  /** The extra files of the app, from `useDataFile()`. */
+  files: ExtraFiles | null;
   /** The text of the line, for the labels. */
   text: string;
   /** The name of the photo in the app folder, or `null`. */
   photo: string | null;
+  /** `shrinkPhoto` from this module. Unit tests give a fake. */
   shrinkPhoto: ShrinkPhoto;
+  /** The app writes the name of the new photo into its data, or `null` after a delete. */
+  onChange: (photo: string | null) => void;
 };
 
 /** The media type of a stored photo: `shrinkPhoto` makes a JPEG. */
@@ -40,8 +42,7 @@ type Phase = { kind: "idle" } | { kind: "saving" } | { kind: "error"; message: s
  * The photo of one line of a saved receipt: a small picture, or a button to add one. It opens a
  * dialog with the large photo, where the user takes, picks or removes the photo.
  */
-export function LinePhoto({ receiptId, lineId, text, photo, shrinkPhoto }: LinePhotoProps) {
-  const { update, files } = useDataFile();
+export function LinePhoto({ files, text, photo, shrinkPhoto, onChange }: LinePhotoProps) {
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const name = text === "" ? "Position" : text;
@@ -66,7 +67,7 @@ export function LinePhoto({ receiptId, lineId, text, photo, shrinkPhoto }: LineP
       });
       return;
     }
-    update((data) => setLinePhoto(data, receiptId, lineId, newPhoto));
+    onChange(newPhoto);
     // A failed remove only leaves the old photo behind.
     if (photo !== null) files.remove(photo).catch(() => undefined);
     setPhase({ kind: "idle" });
@@ -74,7 +75,7 @@ export function LinePhoto({ receiptId, lineId, text, photo, shrinkPhoto }: LineP
 
   function remove() {
     if (photo === null || !window.confirm(`Das Foto von „${name}“ löschen?`)) return;
-    update((data) => setLinePhoto(data, receiptId, lineId, null));
+    onChange(null);
     files?.remove(photo).catch(() => undefined);
   }
 
@@ -104,6 +105,7 @@ export function LinePhoto({ receiptId, lineId, text, photo, shrinkPhoto }: LineP
         </Button>
       ) : (
         <Thumbnail
+          files={files}
           photo={photo}
           name={name}
           onClick={() => {
@@ -116,7 +118,7 @@ export function LinePhoto({ receiptId, lineId, text, photo, shrinkPhoto }: LineP
           <DialogTitle className="wrap-anywhere">Foto: {name}</DialogTitle>
           <DialogDescription>Ein Foto zeigt dir später, was diese Position war.</DialogDescription>
         </DialogHeader>
-        {photo !== null && <LargePhoto photo={photo} name={name} />}
+        {photo !== null && <LargePhoto files={files} photo={photo} name={name} />}
         {phase.kind === "error" && (
           <Alert variant="destructive">
             <AlertDescription>{phase.message}</AlertDescription>
@@ -165,9 +167,10 @@ export function LinePhoto({ receiptId, lineId, text, photo, shrinkPhoto }: LineP
   );
 }
 
+type PhotoProps = { files: ExtraFiles | null; photo: string; name: string };
+
 /** The small photo in the row of a line. It opens the dialog. */
-function Thumbnail({ photo, name, onClick }: { photo: string; name: string; onClick: () => void }) {
-  const { files } = useDataFile();
+function Thumbnail({ files, photo, name, onClick }: PhotoProps & { onClick: () => void }) {
   const state = useFolderFile(files, photo, PHOTO_TYPE);
   return (
     <Button
@@ -188,8 +191,7 @@ function Thumbnail({ photo, name, onClick }: { photo: string; name: string; onCl
 }
 
 /** The large photo in the dialog, or why it does not show. */
-function LargePhoto({ photo, name }: { photo: string; name: string }) {
-  const { files } = useDataFile();
+function LargePhoto({ files, photo, name }: PhotoProps) {
   const state = useFolderFile(files, photo, PHOTO_TYPE);
   switch (state.kind) {
     case "loading":

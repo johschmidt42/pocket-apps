@@ -60,6 +60,19 @@ export function quantityToInput(quantity: number): string {
   return String(quantity).replace(".", ",");
 }
 
+export function lineOfItem(item: Item): DraftLine {
+  return {
+    id: item.id,
+    text: item.text,
+    name: item.name,
+    quantity: quantityToInput(item.quantity),
+    unit: item.unit,
+    amount: centsToInput(item.amountCents),
+    category: item.category,
+    note: item.note,
+  };
+}
+
 export function draftOfPurchase(purchase: Purchase): Draft {
   return {
     store: purchase.store,
@@ -67,16 +80,7 @@ export function draftOfPurchase(purchase: Purchase): Draft {
     date: purchase.date,
     time: purchase.time ?? "",
     total: purchase.totalCents === null ? "" : centsToInput(purchase.totalCents),
-    lines: purchase.items.map((item) => ({
-      id: item.id,
-      text: item.text,
-      name: item.name,
-      quantity: quantityToInput(item.quantity),
-      unit: item.unit,
-      amount: centsToInput(item.amountCents),
-      category: item.category,
-      note: item.note,
-    })),
+    lines: purchase.items.map(lineOfItem),
     fileName: purchase.file?.originalName ?? null,
   };
 }
@@ -86,8 +90,16 @@ export function draftSum(draft: Draft): number {
   return draft.lines.reduce((sum, line) => sum + (parseEuro(line.amount) ?? 0), 0);
 }
 
+/** The name of a line for labels and messages. `number` is its number on the screen, from 1. */
+export function lineName(line: DraftLine, number: number): string {
+  return line.name.trim() || `Position ${String(number)}`;
+}
+
 /** The id of an input of a line. */
-export function lineFieldId(lineId: string, field: "name" | "quantity" | "amount"): string {
+export function lineFieldId(
+  lineId: string,
+  field: "name" | "quantity" | "amount" | "category",
+): string {
   return `line-${lineId}-${field}`;
 }
 
@@ -96,20 +108,55 @@ export const DATE_ID = "purchase-date";
 export const TOTAL_ID = "purchase-total";
 export const ADD_LINE_ID = "purchase-add-line";
 
-export type DraftCheck =
-  | { kind: "ok"; fields: Omit<Purchase, "id" | "file"> }
-  /** `fieldId` is the id of the input with the problem. */
-  | { kind: "error"; message: string; fieldId: string };
+/** `fieldId` is the id of the input with the problem. */
+type Problem = { kind: "error"; message: string; fieldId: string };
+
+export type DraftCheck = { kind: "ok"; fields: Omit<Purchase, "id" | "file"> } | Problem;
 
 const ISO_DAY = z.iso.date();
 
-/** Checks the form. Gives the fields of the purchase, or the first problem as a German sentence. */
-export function checkDraft(draft: Draft): DraftCheck {
-  const problem = (message: string, fieldId: string): DraftCheck => ({
-    kind: "error",
-    message,
-    fieldId,
-  });
+function problem(message: string, fieldId: string): Problem {
+  return { kind: "error", message, fieldId };
+}
+
+/** Checks one line. `number` is its number on the screen, from 1. The form has no photos. */
+export function checkLine(
+  line: DraftLine,
+  number: number,
+): { kind: "ok"; item: Omit<Item, "photo"> } | Problem {
+  const name = line.name.trim();
+  if (name === "") {
+    return problem(`Position ${String(number)} hat keinen Namen.`, lineFieldId(line.id, "name"));
+  }
+  const quantity = parseNumber(line.quantity);
+  if (quantity === null || quantity <= 0) {
+    return problem(`„${name}“ hat keine gültige Menge.`, lineFieldId(line.id, "quantity"));
+  }
+  const amountCents = parseEuro(line.amount);
+  if (amountCents === null) {
+    return problem(`„${name}“ hat keinen gültigen Betrag.`, lineFieldId(line.id, "amount"));
+  }
+  return {
+    kind: "ok",
+    item: {
+      id: line.id,
+      text: line.text.trim(),
+      name,
+      quantity,
+      unit: line.unit,
+      amountCents,
+      category: line.category,
+      note: line.note.trim(),
+    },
+  };
+}
+
+/**
+ * Checks the form. Gives the fields of the purchase, or the first problem as a German sentence.
+ * The form does not change the photos: `photoOf` gives the photo of each line of the saved
+ * purchase. A new line has no photo.
+ */
+export function checkDraft(draft: Draft, photoOf: (lineId: string) => string | null): DraftCheck {
   if (draft.store.trim() === "") return problem("Gib den Laden ein.", STORE_ID);
   if (!ISO_DAY.safeParse(draft.date).success) {
     return problem("Gib das Datum des Einkaufs ein.", DATE_ID);
@@ -121,31 +168,9 @@ export function checkDraft(draft: Draft): DraftCheck {
   if (draft.lines.length === 0) return problem("Füge mindestens eine Position hinzu.", ADD_LINE_ID);
   const items: Item[] = [];
   for (const [index, line] of draft.lines.entries()) {
-    const name = line.name.trim();
-    if (name === "") {
-      return problem(
-        `Position ${String(index + 1)} hat keinen Namen.`,
-        lineFieldId(line.id, "name"),
-      );
-    }
-    const quantity = parseNumber(line.quantity);
-    if (quantity === null || quantity <= 0) {
-      return problem(`„${name}“ hat keine gültige Menge.`, lineFieldId(line.id, "quantity"));
-    }
-    const amountCents = parseEuro(line.amount);
-    if (amountCents === null) {
-      return problem(`„${name}“ hat keinen gültigen Betrag.`, lineFieldId(line.id, "amount"));
-    }
-    items.push({
-      id: line.id,
-      text: line.text.trim(),
-      name,
-      quantity,
-      unit: line.unit,
-      amountCents,
-      category: line.category,
-      note: line.note.trim(),
-    });
+    const check = checkLine(line, index + 1);
+    if (check.kind === "error") return check;
+    items.push({ ...check.item, photo: photoOf(line.id) });
   }
   return {
     kind: "ok",
