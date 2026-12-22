@@ -16,7 +16,7 @@ import type { Drop, Enemy, GameState, SpecialBurst, Vortex } from "./state.ts";
 
 export const VORTEX_TICKS = ticksOf(AIR_VORTEX.staySeconds);
 /** The vortex hurts its enemies in steps of this time: one hit at each step, not one in each tick. */
-const BITE_TICKS = ticksOf(0.25);
+const BITE_TICKS = ticksOf(AIR_VORTEX.biteSeconds);
 const SETTLE_TICKS = ticksOf(0.5);
 
 /** The gust lands: a vortex opens at the place of its burst. */
@@ -98,10 +98,7 @@ export function moveVortices(state: GameState, events: SimEvent[]): void {
       continue;
     }
     state.drops = state.drops.filter((drop) => pullShot(vortex, drop));
-    const bite =
-      vortex.age % BITE_TICKS === 0
-        ? AIR_VORTEX.damagePerSecond * vortex.power * BITE_TICKS * TICK_SECONDS
-        : null;
+    const bite = vortex.age % BITE_TICKS === 0 ? AIR_VORTEX.biteDamage * vortex.power : null;
     let kept = 0;
     for (const enemy of state.enemies) {
       if (isReachable(enemy) && swirl(state, vortex, enemy, left, bite, events)) continue;

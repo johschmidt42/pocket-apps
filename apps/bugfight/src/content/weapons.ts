@@ -661,8 +661,12 @@ export const AIR_VORTEX = {
   fall: 520,
   spin: 380,
   eye: 22,
-  /** The damage per second to each enemy that circles. A boss in `bossRadius` of the eye takes it too. */
-  damagePerSecond: 26,
+  /**
+   * The damage of one bite to each enemy that circles, and the time between two bites. A boss in `bossRadius` of the eye
+   * takes it too. (Until 2026-12-22: a bite each 0.25 s, about 100 damage in all; the user: too much damage.)
+   */
+  biteDamage: 6.5,
+  biteSeconds: 0.5,
   bossRadius: 90,
 };
 /** The game holds for this time at the burst of each special weapon: only the rocket does. */
