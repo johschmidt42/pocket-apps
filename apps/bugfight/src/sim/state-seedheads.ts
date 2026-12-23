@@ -6,7 +6,7 @@ import type { SeedheadLook } from "../content/seedheads.ts";
 /**
  * - "ripe": it waits, full of seeds. A stone shakes it.
  * - "nodding": a stone hit it. At the end of its nod, the seeds fly.
- * - "empty": its cells are empty, and new seeds get ripe in them.
+ * - "empty": its cells are empty. In a sunflower, new seeds get ripe in them. A dandelion stays bare.
  */
 export type SeedheadPhase = "ripe" | "nodding" | "empty";
 

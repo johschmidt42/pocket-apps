@@ -82,6 +82,20 @@ describe("the ripe heads", () => {
     expect(state.seedheads.length).toBeLessThanOrEqual(5);
   });
 
+  it("a dandelion that lost its seeds stays bare", () => {
+    const state = stateWith();
+    const head = headOf(state, -1);
+    head.look = "dandelion";
+    stoneAt(state, head.x + 10, head.y - 30);
+    run(state, 0.2);
+    expect(head.phase).toBe("empty");
+    head.y = 300;
+    expect(count(run(state, SEEDHEAD.ripenSeconds + 1), "seedhead-ripe")).toBe(0);
+    expect(head.phase).toBe("empty");
+    expect(ripenessOf(head)).toBe(0);
+    expect(isRipe(head)).toBe(false);
+  });
+
   it("nod when a stone hits them, throw their seeds, are empty, and get ripe again", () => {
     const state = stateWith();
     const head = headOf(state, -1);

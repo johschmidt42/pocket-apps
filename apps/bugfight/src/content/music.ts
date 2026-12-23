@@ -19,8 +19,8 @@ export const FIGHT_MUSIC = {
 } as const satisfies Record<SceneName, SoundName>;
 
 /**
- * The variations of the music of a place, in their order: after each workshop of a chapter, the levels get the next one
- * (the user's wish, 2026-12-13). The last one stays for all later levels.
+ * The variations of the music of a place, in their order: each workshop of a chapter and the levels after it get the next one
+ * (the user's wishes, 2026-12-13 and 2026-12-23). The last one stays for all later levels.
  */
 export const FIGHT_VARIATIONS = {
   antnest: ["musicAntnestDeep", "musicAntnestHollow"],
@@ -74,8 +74,8 @@ export const BOSS_MUSIC = {
 } as const satisfies Record<BossChoice, SoundName>;
 
 /**
- * The music of the map of each part of the campaign: its workshops and its gear screen play it too (the user's wish,
- * 2026-12-17: each chapter has its own map music).
+ * The music of the map of each part of the campaign: its gear screen plays it too (the user's wish,
+ * 2026-12-17: each chapter has its own map music). A workshop plays the music of the levels after it.
  */
 export const MAP_MUSIC = {
   tutorial: "musicMap",
@@ -91,7 +91,7 @@ export const MAP_MUSIC = {
 /** The music of the menus, and of a shower of rain in a fight. */
 export const MENU_MUSIC = ["musicMenu", "musicRain"] as const;
 
-/** The music outside of the fight: the menus, the maps with their workshops, and a shower of rain in a fight. */
+/** The music outside of the fight: the menus, the maps, and a shower of rain in a fight. */
 export const OTHER_MUSIC = [...MENU_MUSIC, ...Object.values(MAP_MUSIC)] as const;
 export type OtherPiece = (typeof OTHER_MUSIC)[number];
 

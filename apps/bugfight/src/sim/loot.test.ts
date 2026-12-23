@@ -317,6 +317,20 @@ test("a clump falls, hops at the bottom edge each time less high, lies still and
   expect(state.score).toBe(0);
 });
 
+test("the pollen of a dead boss does not go away: what Seven does not fetch flies to him", () => {
+  const state = emptyField();
+  Object.assign(state.player, { x: -600, y: 300 });
+  dropShower(state, 500, 0, 6);
+  run(state, 8);
+  // It lies still for much longer than other pollen, and all of it is there.
+  const all = grainsIn(state.loot);
+  expect(all).toBeGreaterThan(0);
+  expect(state.score).toBe(0);
+  run(state, 6);
+  expect(state.loot).toHaveLength(0);
+  expect(state.score).toBe(all);
+});
+
 test("the side edges of the field send a clump back", () => {
   const state = emptyField();
   const clump = { ...grainAt(FIELD.width / 2 - 20, 300), speedX: 400 };

@@ -2712,7 +2712,7 @@ describe("the campaign", () => {
       });
       return state().round.tougher;
     };
-    expect(await start("forest-edge")).toMatchObject({ ant: 1.7, beetle: 2 });
+    expect(await start("forest-edge")).toMatchObject({ ant: 1.5, beetle: 1.5 });
     expect(await start("rain")).toEqual({});
   });
 

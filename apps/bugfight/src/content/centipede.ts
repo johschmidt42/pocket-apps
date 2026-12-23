@@ -38,13 +38,16 @@ export type CentipedePhase = {
   runSpeed: number;
   /** Its run: 1 is one wave across the field, 2 is there and back: the two waves cross each other. */
   sweeps: number;
-  /** True if its legs shed spines in its run, one segment after the other. */
+  /** True if its legs shoot in its run, one segment after the other. */
   spines: boolean;
   /** Its venom: this many fans of this many drops, one after the other. */
   fans: number;
   shots: number;
   /** After its fans, a whip of this many drops: they leave its claws one by one while its head swings. */
   whip: number;
+  /** Its coil: when its claws clash, this many rings of this many drops fly out of the middle. */
+  coilRings: number;
+  coilShots: number;
   /** Its dive: it bursts out this many times, each time with this many drops around it. */
   bursts: number;
   burstShots: number;
@@ -85,8 +88,11 @@ export const CENTIPEDE = {
   stage: { edge: 330, beside: 110 },
   /** Its run: the mark shows for `warnSeconds`. The waves are `high` high, and `waves` of them cross the field. */
   run: { warnSeconds: 1.05, high: 125, waves: 1.75, lowest: -270, highest: -60, out: 150 },
-  /** The spines of its legs in its run: a segment sheds two, to its sides. Its legs glow for `warnSeconds` before. */
-  spines: { everySeconds: 0.3, warnSeconds: 0.45, speed: 190, radius: 9 },
+  /**
+   * The shots of its legs in its run: a segment shoots two, to its sides. Its legs glow for `warnSeconds` before. They are
+   * plain shots (the user, 2026-12-23; before, they looked like needles).
+   */
+  spines: { everySeconds: 0.3, warnSeconds: 0.45, speed: 190, radius: 10 },
   /**
    * Its venom: it rises for `riseSeconds`, spits a fan each `everySeconds`, and gapes for `gapeSeconds` after the last
    * drop. A fan is `spread` wide. The whip swings `swing` to each side, `swingsPerSecond` times per second.
@@ -108,6 +114,8 @@ export const CENTIPEDE = {
    * the ring, waits `holdSeconds`, and the ring gets tight in `closeSeconds`: the gap closes. Then its claws clash
    * (`biteSeconds`): they hurt within `reach`. The ring is as large as its body is long: the body covers `cover` radians
    * of it, but its radius is at least `least` and at most `most`. If it missed Seven, it crawls up to its place and is dizzy for `dizzySeconds`.
+   * With the clash, rings of drops fly out of the middle, one each `ringSeconds` (`coilRings` of the phase; the user,
+   * 2026-12-23). Seven is between two drops of the first ring, and the next ring closes these gaps.
    */
   coil: {
     warnSeconds: 0.75,
@@ -120,6 +128,8 @@ export const CENTIPEDE = {
     tightest: 50,
     reach: 62,
     biteSeconds: 0.5,
+    ringSeconds: 0.22,
+    shotSpeed: 220,
     dizzySeconds: 1.9,
   },
   /**
@@ -148,6 +158,8 @@ export const CENTIPEDE = {
       fans: 3,
       shots: 5,
       whip: 0,
+      coilRings: 1,
+      coilShots: 8,
       bursts: 0,
       burstShots: 0,
     },
@@ -161,6 +173,8 @@ export const CENTIPEDE = {
       fans: 4,
       shots: 6,
       whip: 0,
+      coilRings: 1,
+      coilShots: 10,
       bursts: 1,
       burstShots: 8,
     },
@@ -174,6 +188,8 @@ export const CENTIPEDE = {
       fans: 2,
       shots: 7,
       whip: 26,
+      coilRings: 2,
+      coilShots: 10,
       bursts: 2,
       burstShots: 8,
     },

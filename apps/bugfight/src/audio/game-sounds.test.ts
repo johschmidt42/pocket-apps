@@ -404,7 +404,7 @@ describe("the sounds of the game", () => {
     expect(on).not.toContain("musicMenu");
   });
 
-  it("plays the map music of the part on the map, in its workshops and on its gear screen", () => {
+  it("plays the map music of the part on the map and on its gear screen", () => {
     const { sustain, frame, state } = setup({ candidates: {}, varied: false });
     const musicAt = (screen: Screen, part: PartId) => {
       sustain.mockClear();
@@ -426,10 +426,10 @@ describe("the sounds of the game", () => {
     };
     expect(musicAt("campaign", "tutorial")).toEqual([SOUNDS.musicMap.a]);
     expect(musicAt("campaign", "chapter1")).toEqual([SOUNDS.musicMapAntnest.a]);
-    expect(musicAt("workshop", "chapter2")).toEqual([SOUNDS.musicMapForest.a]);
+    expect(musicAt("campaign", "chapter2")).toEqual([SOUNDS.musicMapForest.a]);
     expect(musicAt("gear", "chapter3")).toEqual([SOUNDS.musicMapPicnic.a]);
     expect(musicAt("campaign", "chapter4")).toEqual([SOUNDS.musicMapPond.a]);
-    expect(musicAt("workshop", "chapter5")).toEqual([SOUNDS.musicMapCellar.a]);
+    expect(musicAt("gear", "chapter5")).toEqual([SOUNDS.musicMapCellar.a]);
   });
 
   it("plays the next variation of the fight music after each workshop, and the last one stays", () => {
@@ -465,6 +465,27 @@ describe("the sounds of the game", () => {
     expect(musicAt("cellar", 2)).toEqual([SOUNDS.musicCellarVault.a]);
     // A place with one piece only plays it in each level.
     expect(musicAt("garden", 2)).toEqual([SOUNDS.musicFight.a]);
+  });
+
+  it("plays the music of the next levels in a workshop, also when the flight to it is over", () => {
+    const { sustain, frame, state } = setup({ candidates: {}, varied: false });
+    state.over = "won";
+    frame({
+      events: [],
+      state,
+      screen: "workshop",
+      scene: "forest",
+      variation: 1,
+      part: "chapter2",
+      piece: "musicMenu",
+      bossBlast: false,
+      levelUnlocked: false,
+      ended: false,
+    });
+    const on = sustain.mock.calls
+      .filter(([sound, level]) => sound.bus === "music" && level > 0)
+      .map(([sound]) => sound);
+    expect(on).toEqual([SOUNDS.musicForestDeep.a]);
   });
 
   it("plays the own music of a level in place of the music of its place", () => {

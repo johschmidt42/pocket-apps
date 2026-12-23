@@ -61,7 +61,7 @@ function stateOf(boss: Centipede, up: number): CentipedeSegment["state"] {
   return isCentipedeCalm(boss) ? "calm" : "crawling";
 }
 
-/** It sheds two spines, to its left and to its right. Out of the field, none. */
+/** Its legs shoot two drops, to its left and to its right. Out of the field, none. */
 function shedSpines(state: GameState, segment: CentipedeSegment, events: SimEvent[]): void {
   const inField =
     Math.abs(segment.x) < FIELD.width / 2 - 30 && Math.abs(segment.y) < FIELD.height / 2 - 30;
@@ -70,7 +70,7 @@ function shedSpines(state: GameState, segment: CentipedeSegment, events: SimEven
   for (const side of [1, -1]) {
     const angle = way + (side * Math.PI) / 2;
     const from = { x: segment.x + Math.cos(angle) * 40, y: segment.y + Math.sin(angle) * 40 };
-    shoot(state, from, angle, { ...spines, look: "spine" });
+    shoot(state, from, angle, spines);
   }
   events.push({ type: "centipede-spine", x: segment.x, y: segment.y });
 }

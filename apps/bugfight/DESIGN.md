@@ -2472,7 +2472,7 @@ The user asked for something that enemies drop and that the player collects: not
 - **What:** golden grains of pollen. All enemies of the game live in the same garden, and nearly all of them feed at flowers. A grain is a round golden ball, and an enemy shot is a long pink drop: the player does not confuse them. Gold shows well on the green garden.
 - **How often:** about each fourth dead enemy drops pollen.
 - **Clumps** (the user's wish): one grain is one point. Sometimes the pollen comes as a clump of 2, 3 or 4 grains. The shares are 60 %, 25 %, 10 % and 5 %.
-- **Motion:** a clump pops up a little, falls, and hops at the bottom edge, each time less high. At the third contact it lies still, blinks for 1.2 seconds and goes away. Thus the player has a second chance, and must go down, away from the enemies, to get it.
+- **Motion:** a clump pops up a little, falls, and hops at the bottom edge, each time less high. At the third contact it lies still, blinks for 1.2 seconds and goes away. The pollen of a dead boss or mini boss never goes away (the user, 2026-12-23): it lies still without a blink, and after 5 seconds the rest of it flies to Seven. Thus the player has a second chance, and must go down, away from the enemies, to get it.
 - **Magnet:** nearer than 110 units to Seven, a clump flies to him. The player does not have to hit it exactly.
 - **Score:** the display at the top left shows the grains that Seven collected. The screens "won" and "lost" show the score too.
 - The numbers are in `LOOT` in `src/content/tuning.ts`, and the logic is in `src/sim/loot.ts`.
@@ -2694,22 +2694,24 @@ sees Seven, gets furious, uncurls, runs out of the heap and cries out. Nothing h
 
 **Its attacks.** All marks have one picture: a pink way with the prints of its legs. An attack never comes two times in a row.
 
-| Attack | Warning                                                                                                 | Danger                                                                                                                                                 | The way out                                                                                                         |
-| ------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Venom  | It rises for 0.75 s and opens its claws.                                                                | It spits fans of pink drops, in phase 3 also a whip: 26 drops, one by one, while its head swings.                                                      | Fly between the drops. Its head is open: the weak moment.                                                           |
-| Run    | For 1.05 s, the mark shows its way in waves from edge to edge.                                          | It runs the way with its whole body. In phase 2 it comes back: the two waves cross. In phase 3 its legs shed spines. They glow pink for 0.45 s before. | Stay in a bend of the wave or under it.                                                                             |
-| Coil   | For 0.75 s, a ring with a gap follows Seven. Arrows show the gap. The ring is fixed for the last 0.2 s. | It runs the ring, waits 0.3 s, and gets tight in 1.05 s. Then its claws clash in the middle.                                                           | Leave through the gap. It is at a side or at the bottom. If the claws miss, it is dizzy for 1.9 s: the weak moment. |
-| Dive   | It digs into the leaves. A trembling trail shows its way. A pink circle is fixed for 0.9 s.             | It bursts out in the circle (88 units) with 8 drops around it. Its body follows, away from Seven.                                                      | Leave the circle.                                                                                                   |
+| Attack | Warning                                                                                                 | Danger                                                                                                                                           | The way out                                                                                                         |
+| ------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Venom  | It rises for 0.75 s and opens its claws.                                                                | It spits fans of pink drops, in phase 3 also a whip: 26 drops, one by one, while its head swings.                                                | Fly between the drops. Its head is open: the weak moment.                                                           |
+| Run    | For 1.05 s, the mark shows its way in waves from edge to edge.                                          | It runs the way with its whole body. In phase 2 it comes back: the two waves cross. In phase 3 its legs shoot. They glow pink for 0.45 s before. | Stay in a bend of the wave or under it.                                                                             |
+| Coil   | For 0.75 s, a ring with a gap follows Seven. Arrows show the gap. The ring is fixed for the last 0.2 s. | It runs the ring, waits 0.3 s, and gets tight in 1.05 s. Then its claws clash in the middle, and a ring of drops flies out (2 rings in phase 3). | Leave through the gap. It is at a side or at the bottom. If the claws miss, it is dizzy for 1.9 s: the weak moment. |
+| Dive   | It digs into the leaves. A trembling trail shows its way. A pink circle is fixed for 0.9 s.             | It bursts out in the circle (88 units) with 8 drops around it. Its body follows, away from Seven.                                                | Leave the circle.                                                                                                   |
 
 **Its phases** (at 2/3 and 1/3 of its hit points, each with its cry of rage):
 
 1. Venom (3 fans), coil, run.
 2. Dive, venom (4 fans), run (there and back), coil, venom.
-3. Run with spines, venom (2 fans and the whip), dive (it bursts out two times), coil. A sure help drop comes at the start.
+3. Run with shots of its legs, venom (2 fans and the whip), dive (it bursts out two times), coil. A sure help drop comes at the start.
 
 Each time it loses a part of its life, its last segment breaks off: from 14 segments down to 6. It gets up to 20 % faster.
 At its death it gets stiff, and its segments burst one after the other from the tail to the head. Segments give no pollen:
 only the boss does.
+
+**The shots of the coil** (the user, 2026-12-23): Seven is between two drops of the first ring, and the second ring closes these gaps. The first build had 2 to 3 rings of up to 12 faster drops: too hard. The bot dodges badly so near to it: without the rings it won 9 of 10 games, with them 3 of 10.
 
 **Numbers** (`content/centipede.ts`): 3250 hit points (2500 before the user's second play-test: 30 % more). Its head takes 135 % of the damage in a weak moment, else 70 %.
 

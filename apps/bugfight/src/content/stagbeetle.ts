@@ -65,7 +65,8 @@ export type StagPhase = {
 export const STAG_BEETLE = {
   /** The circle covers his head shield and the front of his wing covers. With the antlers he is about 370 units long. */
   radius: 78,
-  hitPoints: 7400,
+  /** 7400 before 2026-12-23: 15 % less, because his guests catch stones too (the user). */
+  hitPoints: 6290,
   entrySeconds: ARRIVAL.seconds,
   /**
    * He stands at the flow of sap near the top edge, his back to Seven, and licks it. Then he hears Seven, turns round,

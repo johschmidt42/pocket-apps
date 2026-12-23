@@ -40,7 +40,7 @@ import {
   bubblesOf,
   progressAfterSkip,
   SKIP_POLLEN,
-  workshopsBefore,
+  workshopsUpTo,
   soldBefore,
   canSkipTutorial,
   progressAfterWin,
@@ -519,11 +519,21 @@ describe("the campaign", () => {
     expect(soldBefore(level("field-workshop"))).toMatchObject({ refill: 1, finale: 1, doll: 4 });
   });
 
+  it("gives a workshop the music of the levels after it, not of the levels before it", () => {
+    const at = (id: string) => workshopsUpTo(levelOf(id));
+    expect(at("fork-workshop")).toBe(at("nest-entrance"));
+    expect(at("nest-workshop")).toBe(at("storerooms"));
+    expect(at("cracker-workshop")).toBe(at("crumbling-roof"));
+    expect(at("barrel-workshop")).toBe(at("forest-edge"));
+    expect(at("leafcutter-workshop")).toBe(at("mushroom-glade"));
+    expect(at("centipede-workshop")).toBe(at("leaf-litter"));
+  });
+
   it("gives the levels after each workshop of a chapter the next variation of the music", () => {
     const turns = CAMPAIGN.flatMap(({ levels }) =>
       levels
         .filter(({ kind }) => kind === "waves" || kind === "hazard")
-        .map((level) => [level.id, workshopsBefore(level)]),
+        .map((level) => [level.id, workshopsUpTo(level)]),
     );
     expect(Object.fromEntries(turns)).toEqual({
       rain: 0,

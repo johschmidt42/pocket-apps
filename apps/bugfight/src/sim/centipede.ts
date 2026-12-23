@@ -273,12 +273,12 @@ function clawsOf(boss: Centipede): Point {
   return { x: boss.x + boss.aimX * reach, y: boss.y + boss.aimY * reach };
 }
 
-/** A drop of pink venom, or a spine, flies off. */
+/** A drop of pink venom flies off. */
 export function shoot(
   state: GameState,
   from: Point,
   angle: number,
-  { speed, radius, look }: { speed: number; radius: number; look?: "spine" },
+  { speed, radius }: { speed: number; radius: number },
 ): void {
   state.drops.push({
     x: from.x,
@@ -288,7 +288,6 @@ export function shoot(
     speedX: Math.cos(angle) * speed,
     speedY: Math.sin(angle) * speed,
     radius,
-    ...(look === undefined ? {} : { look }),
   });
 }
 
@@ -646,7 +645,7 @@ export function moveCentipede(
       events.push({ type: "centipede-bite", x: boss.markX, y: boss.markY });
       return;
     case "biting":
-      bite(state, boss, group);
+      bite(state, boss, group, events);
       return;
     case "reeling": {
       const there = crawl(boss, crawlSpeed, true);
@@ -689,9 +688,27 @@ export function moveCentipede(
   }
 }
 
-/** Its claws clash in the middle of the ring. Seven was not there: it crawls up, dizzy. */
-function bite(state: GameState, boss: Centipede, group: CentipedeGroup): void {
+/** A ring of drops flies out of the middle of its coil. Seven is between two drops of the first one, the next one closes the gaps. */
+function spitRing(state: GameState, boss: Centipede, events: SimEvent[]): void {
+  const { coilShots } = phaseOf(boss);
+  const middle = { x: boss.markX, y: boss.markY };
+  const toSeven = Math.atan2(state.player.y - middle.y, state.player.x - middle.x);
+  const shift = boss.fired % 2 === 0 ? 0.5 : 0;
+  for (let shot = 0; shot < coilShots; shot++)
+    shoot(state, middle, toSeven + ((shot + shift) * 2 * Math.PI) / coilShots, {
+      speed: BOSS.coil.shotSpeed,
+      radius: BOSS.venom.radius,
+    });
+  boss.fired += 1;
+  events.push({ type: "centipede-spit", ...middle });
+}
+
+/** Its claws clash in the middle of the ring, and rings of drops fly out. Seven was not there: it crawls up, dizzy. */
+function bite(state: GameState, boss: Centipede, group: CentipedeGroup, events: SimEvent[]): void {
   placeHead(boss);
+  const { coilRings } = phaseOf(boss);
+  if (boss.fired < coilRings && after(boss, boss.fired * BOSS.coil.ringSeconds))
+    spitRing(state, boss, events);
   // It looks into the ring.
   const dx = boss.markX - boss.x;
   const dy = boss.markY - boss.y;

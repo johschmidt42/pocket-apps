@@ -86,7 +86,7 @@ export type SoundFrame = {
   variation: number;
   /** The own music of the level in the fight (`music` in `content/campaign.ts`). Without it, the music of the place plays. */
   own?: MusicPiece | null;
-  /** The part of the campaign that the map shows: the map, its workshops and its gear play its music (`MAP_MUSIC`). */
+  /** The part of the campaign that the map shows: the map and its gear play its music (`MAP_MUSIC`). */
   part: PartId;
   /** The piece that the music page plays (`MusicScreen`). */
   piece: MusicPiece;
@@ -502,8 +502,8 @@ const MUSIC_OF: Record<Screen, "musicMenu" | "map" | "fight" | "piece" | null> =
   sounds: null,
   campaign: "map",
   playing: "fight",
-  // The workshop is calm: the music of the map.
-  workshop: "map",
+  // The music of the levels after it, as on the flight to it (the user, 2026-12-23; before, the music of the map).
+  workshop: "fight",
   gear: "map",
   paused: "fight",
   won: null,
@@ -523,8 +523,8 @@ const PAUSED_MUSIC = 0.35;
 const MUSIC_FADE = 0.8;
 
 /**
- * The music of a picture, and its level. The game over ends the music: the victory or the defeat plays. `null`: no
- * music.
+ * The music of a picture, and its level. The game over ends the music: the victory or the defeat plays. In a
+ * workshop, the flight to it is over, but its music goes on. `null`: no music.
  */
 function musicOf({
   state,
@@ -536,7 +536,8 @@ function musicOf({
   piece: chosen,
 }: MusicFrame): [SoundName, number] | null {
   const piece = MUSIC_OF[screen];
-  if (piece === null || (piece === "fight" && state.over !== null)) return null;
+  if (piece === null || (piece === "fight" && screen !== "workshop" && state.over !== null))
+    return null;
   const level = screen === "paused" ? PAUSED_MUSIC : 1;
   if (piece === "piece") return [chosen, level];
   if (piece === "map") return [MAP_MUSIC[part], level];

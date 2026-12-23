@@ -195,7 +195,9 @@ describe("the attacks of the giant centipede", () => {
     runUntil(state, () => segments(state).some(({ glow }) => glow > 0.5), 2);
     const events = runUntil(state, () => boss.state === "crawling", 6);
     expect(countOf(events, "centipede-spine")).toBeGreaterThan(3);
-    expect(state.drops.filter(({ look }) => look === "spine").length).toBeGreaterThan(0);
+    // They are plain shots, as those of the other enemies.
+    expect(state.drops.length).toBeGreaterThan(0);
+    expect(state.drops.every(({ look }) => look === undefined)).toBe(true);
   });
 
   test("the venom: it rises, spits its fans at Seven, and gapes", () => {
@@ -247,6 +249,21 @@ describe("the attacks of the giant centipede", () => {
     expect(ringClosed(boss)).toBe(1);
     expect(centipedeStrikes(state)).toBe(true);
     expect(Math.hypot(boss.x - boss.markX, boss.y - boss.markY)).toBeLessThan(BOSS.coil.reach);
+  });
+
+  test("with the clash of its claws, rings of plain shots fly out of its coil, more of them in phase 3", () => {
+    for (const phase of [1, 3] as const) {
+      const { state, boss } = atAttack(phase, "coil");
+      runUntil(state, () => boss.state === "closing", 6);
+      runUntil(state, () => boss.state === "biting", 3);
+      Object.assign(state.player, { x: boss.markX, y: boss.markY - 130 });
+      state.drops = [];
+      const events = runUntil(state, () => boss.state !== "biting", 2);
+      const { coilRings, coilShots } = BOSS.phases[phase];
+      expect(countOf(events, "centipede-spit")).toBe(coilRings);
+      expect(state.drops).toHaveLength(coilRings * coilShots);
+      expect(state.drops.every(({ look }) => look === undefined)).toBe(true);
+    }
   });
 
   test("if its claws miss Seven, it crawls up, dizzy: it does not hurt him, and it takes more damage", () => {

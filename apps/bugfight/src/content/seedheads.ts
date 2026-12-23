@@ -23,7 +23,7 @@ export const SEEDHEAD = {
   inset: 112,
   /** The head nods for this time before its seeds fly. */
   nodSeconds: 0.1,
-  /** The empty head has ripe seeds again after this time. */
+  /** The empty head of a sunflower has ripe seeds again after this time. A dandelion stays bare (the user, 2026-12-23). */
   ripenSeconds: 8,
   /** The fan: the number of its seeds, and the whole angle between its two outer seeds (radians). */
   seeds: 11,

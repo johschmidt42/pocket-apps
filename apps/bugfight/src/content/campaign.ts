@@ -716,50 +716,51 @@ export const STOCKS_OF_CHAPTER_7 = {
 
 /**
  * The tougher enemies of chapter 2 (the user, 2026-12-13: the ants, the rhinoceros beetles and the spiders died too fast
- * with the fire power and the barrel that he had there). One stone of the fire power 3 does not kill an ant any more.
+ * with the fire power and the barrel that he had there). All ants, the rhinoceros beetles and the rose chafers
+ * have 1.5 times their life (before 2026-12-23, up to 2 times: too much for the weaker strength of 100.2).
  */
 const CHAPTER_2_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ant: 1.7,
-  fireant: 1.7,
-  leafcutter: 1.7,
-  armyant: 1.7,
-  kamikaze: 1.7,
+  ant: 1.5,
+  fireant: 1.5,
+  leafcutter: 1.5,
+  armyant: 1.5,
+  kamikaze: 1.5,
   woodant: 1.5,
   carpenter: 1.5,
   trapjaw: 1.5,
-  beetle: 2,
-  chafer: 1.7,
+  beetle: 1.5,
+  chafer: 1.5,
   weaver: 1.5,
   argiope: 1.5,
   mother: 1.5,
-  processionary: 1.6,
-  firefly: 1.3,
+  processionary: 1.5,
+  firefly: 1.2,
   glowworm: 1.5,
 };
 
 /**
  * The tougher enemies of chapter 3, as in chapter 2: Seven brings the fire power 4, two forks and the special weapons. The
  * new guests of the picnic (hover flies, flies, harlequins, cuckoo wasps) are not in the list: their own life is for this
- * chapter.
+ * chapter. All have 1.8 times their life (1.6 was too weak), the fireflies 1.3 times (the user, 2026-12-23; before, 1.6 to 2.5 times).
  */
 const CHAPTER_3_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ant: 2.3,
-  fireant: 2.3,
-  leafcutter: 2.3,
-  armyant: 2.3,
-  kamikaze: 2.3,
-  woodant: 2.1,
-  carpenter: 2.1,
-  trapjaw: 2.1,
-  beetle: 2.5,
-  bombardier: 1.6,
-  stinkbug: 2,
-  chafer: 2.3,
-  caterpillar: 2,
-  peacock: 2,
-  firefly: 1.7,
-  hornet: 2.2,
-  wasp: 2.4,
+  ant: 1.8,
+  fireant: 1.8,
+  leafcutter: 1.8,
+  armyant: 1.8,
+  kamikaze: 1.8,
+  woodant: 1.8,
+  carpenter: 1.8,
+  trapjaw: 1.8,
+  beetle: 1.8,
+  bombardier: 1.8,
+  stinkbug: 1.8,
+  chafer: 1.8,
+  caterpillar: 1.8,
+  peacock: 1.8,
+  firefly: 1.3,
+  hornet: 1.8,
+  wasp: 1.8,
 };
 
 /**
@@ -2823,15 +2824,15 @@ export function chapterWorkshop(part: CampaignPart): CampaignLevel | null {
 }
 
 /**
- * The number of workshops of its part that the player passed before this level, without the workshop at the start of the
- * chapter (`chapterWorkshop()`). After each of these workshops, the fight gets a variation of its music (the user's wish,
- * 2026-12-13).
+ * The number of workshops of its part up to this level, without the workshop at the start of the chapter
+ * (`chapterWorkshop()`). A workshop counts itself: with each of them, the fight gets a variation of its music (the user's
+ * wish, 2026-12-13), and the workshop already plays it (2026-12-23).
  */
-export function workshopsBefore(level: CampaignLevel): number {
+export function workshopsUpTo(level: CampaignLevel): number {
   const part = partOf(level);
   const start = chapterWorkshop(part);
   return part.levels
-    .slice(0, part.levels.indexOf(level))
+    .slice(0, part.levels.indexOf(level) + 1)
     .filter((entry) => entry.kind === "workshop" && entry !== start).length;
 }
 

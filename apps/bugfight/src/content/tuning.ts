@@ -98,6 +98,11 @@ export const LOOT = {
   bounces: 4,
   /** A clump that lies still goes away after this time. It blinks in this time. */
   restSeconds: 1.2,
+  /**
+   * The pollen of a dead boss never goes away (the user, 2026-12-23): it lies still without a blink. What Seven did not
+   * fetch in this time flies to him.
+   */
+  bossRestSeconds: 5,
   /** Nearer than this to Seven, the clump flies to him with this speed. */
   magnetDistance: 110,
   magnetSpeed: 900,

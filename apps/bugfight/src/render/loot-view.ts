@@ -181,7 +181,9 @@ export function createLootView(): LootView {
           return;
         }
         const resting = piece.kind === "pollen" && piece.restTicks > 0;
-        const blinks = resting && Math.floor(time * BLINKS_PER_SECOND * 2) % 2 === 1;
+        // The pollen of a boss does not go away: it does not blink.
+        const goes = resting && piece.stays !== true;
+        const blinks = goes && Math.floor(time * BLINKS_PER_SECOND * 2) % 2 === 1;
         group.visible = !blinks;
         const at = between(piece, alpha);
         group.position.set(at.x, at.y, 0);

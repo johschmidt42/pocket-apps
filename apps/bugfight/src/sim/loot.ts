@@ -232,9 +232,15 @@ export function moveShowers(state: GameState): void {
 
 /**
  * The clumps of a shower pop up and fly to the sides. The setting "pollen" of the round makes the shower bigger or
- * smaller. In a level with a fixed sum of pollen, the shower is all pollen of the level.
+ * smaller. In a level with a fixed sum of pollen, the shower is all pollen of the level. None of it goes away (`stays`).
  */
 function fallShower(state: GameState, x: number, y: number, clumps: number): void {
+  const before = state.loot.length;
+  pushShower(state, x, y, clumps);
+  for (const piece of state.loot.slice(before)) if (piece.kind === "pollen") piece.stays = true;
+}
+
+function pushShower(state: GameState, x: number, y: number, clumps: number): void {
   if (state.round.budget !== null) {
     for (let rest = openGrains(state); rest > 0; rest = openGrains(state)) {
       const pop = popOf(random(state.lootDice), random(state.lootDice));
@@ -309,7 +315,7 @@ function sink(drop: DropLoot, bottom: number): boolean {
 
 /**
  * Moves each piece of loot for one tick. Pollen falls, hops at the bottom edge some times, lies still
- * for a moment and goes away (in a lesson, it stays until Seven collects it). A drop sinks slowly in its bubble,
+ * for a moment and goes away (in a lesson, it stays until Seven collects it; the pollen of a boss flies to him). A drop sinks slowly in its bubble,
  * sways to the sides, and leaves the field at the bottom.
  * Near Seven, each piece flies to him, and he collects a piece that he touches.
  */
@@ -318,6 +324,7 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
   // A dead Seven collects nothing.
   const alive = state.over !== "lost";
   const restTicks = Math.round(LOOT.restSeconds * TICKS_PER_SECOND);
+  const bossRestTicks = ticksOf(LOOT.bossRestSeconds);
 
   let kept = 0;
   for (const piece of state.loot) {
@@ -346,7 +353,10 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
       // In a lesson, pollen lies until Seven collects it: the step "collect" needs it.
       if (!isLessonRunning(state)) {
         piece.restTicks += 1;
-        if (piece.restTicks > restTicks) continue;
+        if (piece.stays === true) {
+          // It waited long enough: now it comes to him (`isHoming()` wants a clump that sinks).
+          if (piece.restTicks > bossRestTicks) Object.assign(piece, { homing: true, speedY: -1 });
+        } else if (piece.restTicks > restTicks) continue;
       }
     } else {
       fall(piece, state.field);

@@ -755,6 +755,8 @@ export type Pollen = LootMotion & {
   restTicks: number;
   /** True for pollen that Seven earned already: it flies to him from any distance (`sendPollen()`). */
   homing?: boolean;
+  /** True for the pollen of a dead boss: it does not go away. After `LOOT.bossRestSeconds` it flies to Seven. */
+  stays?: boolean;
   /** True for pollen that lies on the ground and moves with it at `speedY` (the bottle run): it does not fall. */
   lies?: boolean;
 };

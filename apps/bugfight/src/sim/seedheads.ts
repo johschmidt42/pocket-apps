@@ -52,9 +52,14 @@ export function firstSeedheads(plan: SeedheadPlan | undefined): Seedhead[] {
   return heads;
 }
 
-/** How ripe the seeds of a head are, from 0 (its cells are empty) to 1 (ripe). */
-export function ripenessOf({ phase, ticks }: Pick<Seedhead, "phase" | "ticks">): number {
-  return phase === "empty" ? Math.min(ticks / RIPEN_TICKS, 1) : 1;
+/** How ripe the seeds of a head are, from 0 (its cells are empty) to 1 (ripe). A dandelion that lost its seeds stays bare. */
+export function ripenessOf({
+  look,
+  phase,
+  ticks,
+}: Pick<Seedhead, "look" | "phase" | "ticks">): number {
+  if (phase !== "empty") return 1;
+  return look === "dandelion" ? 0 : Math.min(ticks / RIPEN_TICKS, 1);
 }
 
 /** True if a stone shakes the head now: it is ripe, and it is in the field. */
@@ -116,7 +121,7 @@ function tickHead(state: GameState, head: Seedhead, events: SimEvent[]): void {
       head.ticks = 0;
       return;
     case "empty":
-      if (head.ticks < RIPEN_TICKS) return;
+      if (head.look === "dandelion" || head.ticks < RIPEN_TICKS) return;
       head.phase = "ripe";
       head.ticks = 0;
       if (Math.abs(head.y) < SIGHT) {

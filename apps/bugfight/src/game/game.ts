@@ -49,7 +49,7 @@ import {
   viewOfLevel,
   waveOfHazard,
   wavesOfLevel,
-  workshopsBefore,
+  workshopsUpTo,
 } from "../content/campaign.ts";
 import {
   createSelfTest,
@@ -686,8 +686,11 @@ const END_SECONDS = { won: 1.7, lost: 1.5 };
  * at most this time (the user, 2026-12-12: more time to collect all pollen after a won level).
  */
 const COLLECT_SECONDS = 6;
-/** After a boss, it waits longer: the player beats a boss only one time, so he cannot come back for its pollen. */
-const COLLECT_BOSS_SECONDS = 9;
+/**
+ * After a boss, it waits until Seven has all pollen: what he does not fetch flies to him (`LOOT.bossRestSeconds`). This time
+ * is only the limit for the case that something holds a clump back.
+ */
+const COLLECT_BOSS_SECONDS = 20;
 
 /** After Seven took the heart of a boss, the game runs on for this time: the player sees his spots come back. */
 const HEART_SECONDS = 1.6;
@@ -1461,10 +1464,10 @@ export function createGame(
     const shown = campaignLevel();
     return shown === undefined ? scene : partOf(shown).scene;
   };
-  /** The variation of the music of the fight: the next one after each workshop of a chapter. */
+  /** The variation of the music of the fight: the next one from each workshop of a chapter on. */
   const musicVariation = () => {
     const shown = campaignLevel();
-    return shown === undefined ? 0 : workshopsBefore(shown);
+    return shown === undefined ? 0 : workshopsUpTo(shown);
   };
   /** The own music of the level, or null: then the music of its part plays. */
   const ownMusic = () => {
