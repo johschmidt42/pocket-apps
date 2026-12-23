@@ -1903,9 +1903,12 @@ export function createGame(
     },
     buy(item) {
       if (screen !== "workshop" || level?.kind !== "workshop") return;
-      const next = progressAfterBuy(shopOf(level, progress), progress, item);
+      const shop = shopOf(level, progress);
+      const next = progressAfterBuy(shop, progress, item);
       if (next === progress) return;
       log?.bought(item, progress, next);
+      // The bench has the ways of a fork only after the choice: only then the first page with something to buy is clear.
+      if (openChoiceIn(shop, progress) !== null) benchPage = firstPageOf(offersIn(shop, next));
       progress = next;
       take(item);
       // Seven flies on with his new spot (in the journey, the next level comes after the workshop).

@@ -3072,7 +3072,7 @@ const ENGLISH = {
     colors: "Color",
   } satisfies Record<ShopPage, string>,
   /** What the tab of a page with nothing to buy says to a screen reader. */
-  pageSales: { later: "more in a later workshop", done: "you have it all" },
+  pageSales: { later: "more in a later workshop", done: "you have all of it here" },
   affordable: (count: number) =>
     count === 1 ? "1 thing to buy" : `${String(count)} things to buy`,
   /** Each thing on the workbench: its name and what it does. */
@@ -3321,6 +3321,9 @@ const ENGLISH = {
   newsLabels: { new: "New", step: "Upgrade" } satisfies Record<News, string>,
   fullyUpgraded: "Highest step",
   owned: "Yours",
+  /** What the loops of the belt do, when Seven has all that this workshop sells. */
+  loopsHeld: (loops: number) =>
+    `Each loop on your belt holds one talisman: you wear ${String(loops)} at a time.`,
   spotsFull: "All spots",
   /** What the spots do, when Seven has all of them: he cannot buy one more. */
   spotsHeld: "Each spot on your wing covers is one life. Your spots stay from level to level.",
@@ -6598,7 +6601,7 @@ const GERMAN: Texts = {
     talismans: "Talismane",
     colors: "Farbe",
   },
-  pageSales: { later: "mehr in einer späteren Werkstatt", done: "du hast alles" },
+  pageSales: { later: "mehr in einer späteren Werkstatt", done: "hier hast du alles" },
   affordable: (count) => (count === 1 ? "1 Sache zu kaufen" : `${String(count)} Sachen zu kaufen`),
   itemNames: {
     strength: "Mehr Stärke",
@@ -6835,6 +6838,8 @@ const GERMAN: Texts = {
   newsLabels: { new: "Neu", step: "Upgrade" } satisfies Record<News, string>,
   fullyUpgraded: "Höchste Stufe",
   owned: "Gehört dir",
+  loopsHeld: (loops) =>
+    `Jede Schlaufe an deinem Gürtel hält einen Talisman: Du trägst ${String(loops)} zugleich.`,
   spotsFull: "Du hast alle",
   spotsHeld:
     "Jeder Punkt auf deinen Flügeldecken ist ein Leben. Deine Lebenspunkte bleiben von Level zu Level.",

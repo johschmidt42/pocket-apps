@@ -70,6 +70,7 @@ export function PartsScreen({
         const forkWay = freeWayOf(gear, part);
         // The values of the steps of the chosen way. The plain way has no steps.
         const values = forkWay === null ? null : texts.wayValues[forkWay];
+        const what = forkWay === null ? "" : texts.itemBriefs[forkWay];
         return (
           // The way and its step side by side: one row for each part.
           <div key={part} className="grid grid-cols-[5fr_2fr] items-end gap-[1.2cqw]">
@@ -93,7 +94,12 @@ export function PartsScreen({
                 ? {}
                 : {
                     tips: {
-                      texts: { "1": values[0], "2": values[1], "3": values[2] },
+                      // The line of the bubble in the workshop first: "the last 2 stones" alone does not say what they do.
+                      texts: {
+                        "1": `${what} ${values[0]}`,
+                        "2": `${what} ${values[1]}`,
+                        "3": `${what} ${values[2]}`,
+                      },
                       names: {
                         "1": `${texts.freeStep} 1`,
                         "2": `${texts.freeStep} 2`,

@@ -509,7 +509,7 @@ it("closes the pages with nothing to buy: with a check mark, or with a lock when
   const { rerender } = workshop({ shop, progress: full });
   // The open page stays open, also with nothing left on it.
   expect(screen.getByRole("tab", { name: /^Seed Spitter/, selected: true })).toBeEnabled();
-  expect(screen.getByRole("tab", { name: "Talismans(you have it all)" })).toBeDisabled();
+  expect(screen.getByRole("tab", { name: "Talismans(you have all of it here)" })).toBeDisabled();
   const user = userEvent.setup();
   await openPage(user, /^Color$/);
   expect(screen.getByRole("tab", { name: /^Seed Spitter/ })).toBeDisabled();
@@ -613,4 +613,12 @@ it("offers no next step for an upgrade or a spot that Seven cannot buy here", as
   expect(screen.queryByText("Next step")).not.toBeInTheDocument();
   await user.hover(screen.getByRole("button", { name: "A spot: All spots" }));
   expect(screen.getByText(`${TEXTS.en.spotsHeld} Your spots: 7 of 7.`)).toBeVisible();
+});
+
+it("does not offer one more loop for the belt when Seven has all of this workshop", async () => {
+  const talismans = { ...NO_TALISMANS, places: 2 };
+  workshop({ shop: { stock: { ...STOCK_OF_CHAPTER_3, talismans: [] } }, progress: { talismans } });
+  const user = userEvent.setup();
+  await user.hover(screen.getByRole("button", { name: "Third loop: Yours" }));
+  expect(screen.getByText(TEXTS.en.loopsHeld(2))).toBeVisible();
 });

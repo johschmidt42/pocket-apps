@@ -12,6 +12,7 @@ import {
   NEW_PROGRESS,
   progressBefore,
   STOCK_OF_CHAPTER_4,
+  withAllOwned,
 } from "../content/campaign.ts";
 import { NO_DAMAGE_BONUS } from "../content/tuning.ts";
 import { openForkIn } from "../content/workshop.ts";
@@ -2199,6 +2200,23 @@ describe("the campaign", () => {
     game.openGear();
     game.back();
     expect(game.info()).toMatchObject({ screen: "workshop", benchPage: "talismans" });
+  });
+
+  it("opens the first page with something to buy only after the choice at a fork", async () => {
+    // He has all but the ways of the drum: the page of the "Kernspucker" is for sale only after the choice.
+    const { game } = setup(
+      {},
+      {
+        ...withAllOwned(progressBefore("drum-workshop")),
+        ways: { pierce: 3, split: 3, double: 3, long: 3 },
+        forks: { ...NO_FORKS, core: "pierce" },
+        pollen: 900,
+      },
+    );
+    await openWorkshop(game);
+    expect(game.info().benchPage).not.toBe("spitter");
+    game.buy("refill");
+    expect(game.info().benchPage).toBe("spitter");
   });
 
   it("opens neither the gear nor the paint pots while the choice at a fork is open", async () => {

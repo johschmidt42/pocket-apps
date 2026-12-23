@@ -227,6 +227,9 @@ export function WorkshopScreen({
       const what = offer.state.kind === "all" ? texts.spotsHeld : texts.itemTexts.spot;
       return `${what} ${texts.spotsOwned(progress.spots, PLAYER.spots)}.`;
     }
+    if (item === "talisman-place" && offer.state.kind === "all") {
+      return texts.loopsHeld(progress.talismans.places);
+    }
     if (!isOneOf(FORK_WAYS, item) || steps === null) return texts.itemTexts[item];
     const text = wayText(texts, item, steps.has);
     // He can own both ways of a fork, but he uses only one of them at a time.
@@ -242,7 +245,7 @@ export function WorkshopScreen({
     if (values === null || steps === null) return null;
     return isOneOf(FORK_WAYS, item) || steps.has > 0 ? { values, steps } : null;
   };
-  /** The name on the tag. In a large workshop, the tray names the part: a short name is enough for a way. */
+  /** The name on the tag. The label over the mat names the part: a short name is enough for a way. */
   const tagNameOf = (item: WorkbenchItem): string =>
     isOneOf(FORK_WAYS, item) ? texts.wayShortNames[item] : texts.itemNames[item];
   const labelOf = (offer: Offer): string => {
@@ -419,14 +422,7 @@ export function WorkshopScreen({
       {layout === "shop" ? (
         bench
       ) : (
-        <BenchPages
-          page={page}
-          signs={signs}
-          gamepad={gamepad}
-          onPage={(next) => {
-            onPage(next);
-          }}
-        >
+        <BenchPages page={page} signs={signs} gamepad={gamepad} onPage={onPage}>
           {bench}
         </BenchPages>
       )}
