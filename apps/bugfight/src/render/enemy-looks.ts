@@ -3588,21 +3588,15 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
   },
   clod: {
     figure: clod,
-    motion: byState({ falling: "fall", landed: "fall", lying: "fall" }),
+    motion: byState({ loose: "fall", falling: "fall" }),
     attackMotions: [],
-    // The part of its fall that is over: it gets smaller on its way down. Each clod has its own size and its own turn;
-    // on the floor, it turns no more.
-    input: (enemy) => {
-      const fallen =
-        enemy.state === "falling" ? Math.min(enemy.stateTicks, enemy.fallTicks) : enemy.fallTicks;
-      return {
-        fall: fallen / enemy.fallTicks,
-        size: enemy.size,
-        turn: fallTurn(enemy.look, fallen * TICK_SECONDS),
-        // A rich clod shows its veins of pollen; the others are of one of the other kinds of earth.
-        earth: enemy.rich ? RICH_PICTURE : Math.floor(enemy.look * RICH_PICTURE),
-      };
-    },
+    // Each rock has its own size and its own turn.
+    input: (enemy) => ({
+      size: enemy.size,
+      turn: fallTurn(enemy.look, enemy.stateTicks * TICK_SECONDS),
+      // A rich rock shows its veins of pollen; the others are of one of the other kinds of earth.
+      earth: enemy.rich ? RICH_PICTURE : Math.floor(enemy.look * RICH_PICTURE),
+    }),
     seenFromAbove: null,
     carrier: null,
     lantern: null,

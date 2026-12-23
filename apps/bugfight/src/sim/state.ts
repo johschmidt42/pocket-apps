@@ -94,7 +94,7 @@ import type {
 import type { ClickBeetle, Locust, LocustAttack } from "./state-hoppers.ts";
 import type { Egg, Puffball, RollBall, Roller, Thief } from "./state-forest.ts";
 import type { LessonState } from "./state-lesson.ts";
-import type { Aphid, Clod, Drone, Fall, Honeypot, Princess, Raft, Raindrop } from "./state-nest.ts";
+import type { Aphid, Clod, Drone, Honeypot, Princess, Raft, Raindrop } from "./state-nest.ts";
 import type {
   Bottle,
   Chaser,
@@ -834,8 +834,6 @@ export type GameState = {
   beam: Beam | null;
   enemies: Enemy[];
   drops: Drop[];
-  /** The crumbs of the crumbling roof that fall now, and the rubble on the floor. */
-  falls: Fall[];
   loot: Loot[];
   /** The pollen of the dead bosses that did not burst yet. */
   showers: Shower[];
@@ -1050,7 +1048,6 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     beam: null,
     enemies,
     drops: [],
-    falls: [],
     loot: [],
     showers: [],
     score: 0,

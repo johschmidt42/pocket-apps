@@ -1465,6 +1465,11 @@ export function createGame(
     const shown = campaignLevel();
     return shown === undefined ? 0 : workshopsBefore(shown);
   };
+  /** The own music of the level, or null: then the music of its part plays. */
+  const ownMusic = () => {
+    const shown = campaignLevel();
+    return shown?.kind === "waves" ? (shown.music ?? null) : null;
+  };
   /** The part of the campaign that the map shows: its map music plays. Outside the campaign, the tutorial. */
   const shownPart = () => {
     const shown = campaignLevel();
@@ -1735,7 +1740,7 @@ export function createGame(
           talismanLit.set(worked, (talismanLit.get(worked) ?? 0) + 1);
           talismanNamed.set(worked, TALISMAN_NAME_SECONDS);
         }
-        if (event.type === "player-hit" || event.type === "player-died") hurt = true;
+        if (event.type === "player-hit" && event.taught !== true) hurt = true;
         if (event.type === "player-hit") {
           loop.hitStop(HIT_STOP_SECONDS.hit);
           controls.rumble(RUMBLE.hit);
@@ -1862,6 +1867,7 @@ export function createGame(
         screen: gearLocked() ? "paused" : screen,
         scene: shownScene(),
         variation: musicVariation(),
+        own: ownMusic(),
         part: shownPart(),
         piece,
         bossBlast,
@@ -2286,6 +2292,7 @@ export function createGame(
         screen,
         scene: shownScene(),
         variation: musicVariation(),
+        own: ownMusic(),
         part: shownPart(),
         piece,
         bossBlast: false,

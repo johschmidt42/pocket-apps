@@ -41,6 +41,7 @@ import { BenchZones } from "./bench-zones.tsx";
 import { DoneMark } from "./done-mark.tsx";
 import { JarPicture } from "./jar-picture.tsx";
 import { LadderLine } from "./ladder-line.tsx";
+import { TALISMANS } from "../content/talismans.ts";
 import { useTexts } from "./texts.ts";
 import { briefOf, stepChange, stepValues } from "./step-values.ts";
 import { TakeOffMark } from "./take-off-mark.tsx";
@@ -233,6 +234,17 @@ export function WorkshopScreen({
     if (item === "talisman-place" && offer.state.kind === "all") {
       return texts.loopsHeld(progress.talismans.places);
     }
+    if (isOneOf(TALISMANS, item)) {
+      const { worn, places: most } = progress.talismans;
+      if (worn.includes(item)) return texts.itemTexts[item];
+      // With all places taken, the oldest talisman comes off (`wear()`).
+      const [oldest] = worn;
+      const rule =
+        oldest === undefined || worn.length < most
+          ? texts.talismanFree(most)
+          : texts.talismanSwap(most, texts.itemNames[oldest]);
+      return `${texts.itemTexts[item]} ${rule}`;
+    }
     if (!isOneOf(FORK_WAYS, item) || steps === null) return texts.itemTexts[item];
     const text = wayText(texts, item, steps.has);
     // He can own both ways of a fork, but he uses only one of them at a time.
@@ -332,7 +344,7 @@ export function WorkshopScreen({
   const bench = (
     <>
       {layout === "colors" && pots}
-      <BenchZones items={items} layout={layout} />
+      <BenchZones items={items} layout={layout} talismanPlaces={progress.talismans.places} />
       <WayTrays items={items} layout={layout} progress={progress} />
       {[...places.keys()].some((item) => zoneOf(item) === "basics") && (
         <BasicsBoard

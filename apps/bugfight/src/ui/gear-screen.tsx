@@ -72,7 +72,7 @@ export function GearScreen({
         line={onWear === null ? texts.gearLook : texts.gearHint}
         back
       />
-      <BenchZones items={items} layout="gear" />
+      <BenchZones items={items} layout="gear" talismanPlaces={progress.talismans.places} />
       <WayTrays items={items} layout="gear" progress={progress} />
       <BasicsBoard progress={progress} most={highest} layout="gear" />
       {shown !== null && (

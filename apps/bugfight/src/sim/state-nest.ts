@@ -29,32 +29,27 @@ export type Raindrop = EnemyBase & {
   look: number;
 };
 
-/**
- * A big clod of the roof. It falls from the roof to its place on the floor (`x`, `y`: the middle of its shadow) for
- * `fallTicks`. Then it lands. See `cavein.ts`.
- */
+/** A rock of the crumbling roof. See `cavein.ts`. */
 export type Clod = EnemyBase & {
   kind: "clod";
-  /**
-   * "falling": Seven can shoot it, its body does not hurt (it is over him). "landed": it hurts in its shadow, for one
-   * tick. "lying": a big one lies on the floor as a boulder; its body hurts, and Seven can shoot it.
-   */
-  state: "falling" | "landed" | "lying";
-  fallTicks: number;
-  /** The ticks that it lies on the floor after it landed. 0: it bursts when it lands. */
-  lieTicks: number;
-  /** True if it has veins of pollen: it always lies on the floor, and it drops more pollen (`CLOD.richPollen`). */
+  /** "loose": it waits over the top edge, and sand trickles there. "falling": it falls through the field. */
+  state: "loose" | "falling";
+  /** Its speed in field units per second. */
+  speed: number;
+  /** True if it has veins of pollen: it drops more pollen (`CLOD.richPollen`). */
   rich: boolean;
-  /** A number from 0 to 1 that differs for each clod: its shape and its turn. */
+  /** A number from 0 to 1 that differs for each rock: its picture and its turn. */
   look: number;
-  /** Its size: a factor for its radius, its hit points, its picture and the place where it hurts (`CLOD.size`). */
+  /** Its size: a factor for its radius, its hit points, its picture and its damage (`CLOD.small`, `CLOD.big`). */
   size: number;
+  /** The enemies that it hit already. */
+  hit: number[];
 };
 
 /**
- * A crumb of the roof: no enemy. It falls from the roof to its place on the floor for `fallTicks`, and its shadow
- * grows there. When it lands (`ticks` reaches `fallTicks`), it hurts Seven in its shadow, a circle of `radius`. Then it
- * lies as rubble for a time. See `cavein.ts`.
+ * A brick of the vault that the Iron Woodlouse shakes loose: no enemy. It falls from the roof to its place on the floor for
+ * `fallTicks`, and its shadow lies there. When it lands (`ticks` reaches `fallTicks`), it hurts Seven in its shadow, a
+ * circle of `radius`. Then it lies as rubble for a time. See `iron-things.ts`.
  */
 export type Fall = {
   x: number;

@@ -33,6 +33,21 @@ test("the wave has 40 ants that wait out of the field, 20 per corner", () => {
   expect(new Set(delays).size).toBe(20);
 });
 
+test("an ant that leaves the field in the lanes jumps to the other side: the picture never draws it on the way", () => {
+  const state = createState(1, withMoves({ ants: FIRST_ANTS }, { motion: "lanes" }));
+  let jumps = 0;
+  for (let tick = 0; tick < 25 * TICKS_PER_SECOND; tick++) {
+    const before = new Map(state.enemies.map(({ id, x }) => [id, x]));
+    step(state, NO_INPUT);
+    for (const { id, x, prevX } of state.enemies) {
+      if (Math.abs(x - (before.get(id) ?? x)) < 150) continue;
+      jumps += 1;
+      expect(prevX).toBe(x);
+    }
+  }
+  expect(jumps).toBeGreaterThan(0);
+});
+
 test("the ants fly in one after the other and take their places in the block", () => {
   const state = createState();
   run(state, 1);

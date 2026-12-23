@@ -65,6 +65,8 @@ describe("the view of the hall of the queen", () => {
     // The hill is the painted picture of the user, with its own soft edge (no white square).
     expect(hill(view).map?.image).toBeDefined();
     expect(hill(view).transparent).toBe(true);
+    // It fades into the floor before the light edge of its painted sand.
+    expect(hill(view).alphaMap?.image).toBeDefined();
     view.update(FIGHT);
     expect(view.object.position.y).toBe(0);
     expect(fadeOf(view)).toBe(1);

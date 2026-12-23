@@ -1,6 +1,5 @@
 import { isFriendShot, isSpared } from "./friend-shots.ts";
 import { markSight, sightFactor } from "./sight.ts";
-import { fallHurts } from "./cavein.ts";
 import { divaChoirStrikes } from "./diva-choir.ts";
 import { divaStrikes } from "./diva-song.ts";
 import { floodHurts } from "./flood.ts";
@@ -16,7 +15,7 @@ import { flytrapsHurt } from "./flytraps.ts";
 import { pinwheelHurts } from "./pinwheel.ts";
 import { swatterHurts } from "./swatter.ts";
 import { pearlHurts } from "./pearl.ts";
-import { isLessonRunning } from "./lesson.ts";
+import { isLessonRunning, splashFalls } from "./lesson.ts";
 import { bodyOf, CATERPILLAR, WEAVER } from "../content/enemies.ts";
 import {
   GAS_HITS_PER_SECOND,
@@ -302,7 +301,8 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
   const step = seed.side === true ? 1 : state.player.coreStep;
   switch (seed.kind) {
     case "piercer":
-      if (seed.pierce <= 0) return [];
+      // A boss stops the stone (the user, 2026-12-23): it does not hit what is behind the boss, or a second part of it.
+      if (seed.pierce <= 0 || hurtsBoss(enemy.kind)) return [];
       seed.pierce -= 1;
       seed.damage *= ofStep(SEED_SHOOTER.pierceDamage, step);
       seed.hit.push(enemy.id);
@@ -567,7 +567,6 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     ),
   );
   const stink = stinkHurts(state);
-  const fall = fallHurts(state);
   const jet = floodHurts(state);
   // The stag beetle: a wave in the year rings, or his antlers that snap shut.
   const antlers = ringsHurt(state) || snapHurts(state);
@@ -615,7 +614,6 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     harvester ||
     blast ||
     stink ||
-    fall ||
     jet ||
     spout ||
     silk ||
@@ -640,12 +638,14 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     return;
   }
   needleStole(state, hitBy);
+  // The raindrop of the tutorial takes a spot on purpose, before the bubble with a spot.
+  const taught = splashFalls(state);
   // A hit costs only spots. The fire power stays: the user does not want to lose a level.
   // A burst or the sting of some kinds (the hornet) costs more spots.
   // When several enemies touch him, the most costly sting counts.
   const sting = Math.max(1, ...bodies.map((body) => simOf(body.kind).stingSpots ?? 1));
   player.spots = Math.max(player.spots - (blast ? CATERPILLAR.blastSpots : sting), 0);
-  events.push({ type: "player-hit" });
+  events.push(taught ? { type: "player-hit", taught } : { type: "player-hit" });
   if (player.spots <= 0) {
     state.over = "lost";
     player.gauges.spray.active = false;

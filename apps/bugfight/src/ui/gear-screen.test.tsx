@@ -31,7 +31,7 @@ function gear(progress = PROGRESS) {
 it("shows what Seven owns, marks what he uses, and a click on another thing uses it", async () => {
   const { onWear, onBack } = gear();
   expect(screen.getByRole("heading", { name: "Gear" })).toBeVisible();
-  expect(screen.getByRole("heading", { name: "Talismans" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Talismans only 1 at a time" })).toBeVisible();
   const user = userEvent.setup();
   const used = screen.getByRole("button", { name: "Splitting stones: In use" });
   expect(used).toHaveAttribute("aria-disabled", "true");

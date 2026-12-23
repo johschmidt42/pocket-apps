@@ -1555,6 +1555,38 @@ describe("the campaign", () => {
     expect(game.info().hud.lesson).toBe("fly");
   });
 
+  it("gives the bonus for no damage also in the level whose raindrop takes a spot from Seven", async () => {
+    const { game, state } = setup(
+      { bot: true, level: 10 },
+      { ...NEW_PROGRESS, cleared: ["first-wings"] },
+    );
+    game.setTimeFactor(30);
+    game.openCampaign();
+    expect(game.info().level?.id).toBe("toolbox");
+    game.start();
+    await until(() => {
+      expect(state().player.spots).toBe(6);
+    });
+    // Nothing else hurts him.
+    game.setImmortal(true);
+    await until(
+      () => {
+        expect(game.info().screen).toBe("won");
+      },
+      { timeout: 30000 },
+    );
+    expect(game.info().result?.noDamage).toBeGreaterThan(0);
+  }, 40000);
+
+  it("plays the own music of a level: the brood chambers do not sound as calm as the levels before", async () => {
+    const { game, onFrame } = setup({ campaign: "brood-chambers" });
+    game.openCampaign();
+    game.start();
+    await until(() => {
+      expect(onFrame.mock.lastCall?.[0]).toMatchObject({ screen: "playing", own: "musicCave" });
+    });
+  });
+
   it("counts a won level, with its pollen and the bonus for no damage, and the map shows the next level", async () => {
     const { game } = setup({ bot: true, level: 10 });
     game.setImmortal(true);

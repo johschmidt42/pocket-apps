@@ -2,12 +2,11 @@ import { CLOD } from "../content/enemies.ts";
 import type { Figure, FigureInput, FigurePose, Part, PictureName } from "./model.ts";
 import { addPoses, ease, keys, type Pose } from "./pose.ts";
 
-// A big clod of the crumbling roof of the tunnels of chapter 1: a painted chunk of packed loam with pebbles,
-// cracks and fibres of roots. It has no face: it is earth, not an enemy. It falls from the roof to the floor, away from
-// the camera: at the roof it is near the camera and big, and it gets smaller until it lands (input `fall`). It turns
-// slowly in its fall. +y is up, +z is to the camera.
+// A rock of the crumbling roof of the tunnels of chapter 1: a painted chunk of packed loam or stone with pebbles, cracks
+// and fibres of roots. It has no face: it is earth, not an enemy. It falls through the field, from the top edge to the
+// bottom edge, and turns. +y is up, +z is to the camera.
 
-/** The picture is this wide: the chunk in it is about as wide as the shadow of a clod of the size 1 (`CLOD.radius`). */
+/** The picture is this wide: the chunk in it is about as wide as the hit area of a rock of the size 1 (`CLOD.radius`). */
 const PICTURE_SIZE = CLOD.radius * 2.6;
 
 /**
@@ -65,14 +64,9 @@ export function fallTurn(look: number, seconds: number): number {
   return start + direction * speed * seconds;
 }
 
-/** The size of the clod near the roof, as a factor of its size on the floor. */
-const ROOF_SIZE = 2.4;
-
-/** Its fall: big near the camera, smaller and smaller to the floor, and it turns (input `turn`). */
+/** Its fall: it turns (input `turn`), and it keeps its size. */
 function falling(input: FigureInput): Pose {
-  const part = input.fall ?? 1;
-  const size = (ROOF_SIZE + (1 - ROOF_SIZE) * ease(part)) * (input.size ?? 1);
-  return { body: { grow: size, turn: [0, 0, input.turn ?? input.time * 0.9] } };
+  return { body: { grow: input.size ?? 1, turn: [0, 0, input.turn ?? input.time * 0.9] } };
 }
 
 function pose(input: FigureInput): FigurePose {

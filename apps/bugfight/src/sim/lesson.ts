@@ -651,7 +651,7 @@ function bubbleHint(state: GameState, lesson: LessonState): LessonHint | null {
 }
 
 /** True while the raindrop of the lesson falls on Seven: he cannot move. */
-function splashFalls(state: GameState): boolean {
+export function splashFalls(state: GameState): boolean {
   const step = state.lesson?.steps[state.lesson.step];
   return step?.kind === "catch" && splashes(state, step);
 }

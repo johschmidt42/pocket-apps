@@ -32,11 +32,9 @@ import {
   addClods,
   caveinFalls,
   clodDied,
-  clodGone,
-  clodImpact,
-  clodImpactRadius,
+  clodBody,
   clodRadius,
-  isFalling,
+  isLoose,
   moveClod,
 } from "./cavein.ts";
 import type { Field } from "./field.ts";
@@ -2786,28 +2784,22 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     inLine: (drop) => (drop.y < 0 ? { x: drop.x, y: drop.y, aimX: 0, aimY: -1 } : null),
     botWeapon: () => "own",
   },
-  // A big clod of the crumbling roof (see `cavein.ts`). Its kind brings the crumbling roof: the crumbs fall in its
-  // `startAttacks`. In its fall it is over Seven: its body does not hurt, but Seven can shoot it. When it lands, it hurts
-  // in its shadow, and it is gone.
+  // A rock of the crumbling roof (see `cavein.ts`). Its kind brings the crumbling roof: the rocks come in its
+  // `startAttacks`. It falls through the field and hits the other enemies too.
   clod: {
     ...PLAIN,
     add: addClods,
     move: moveClod,
     startAttacks: caveinFalls,
     onDeath: clodDied,
-    fuseOver: clodGone,
-    harmless: isFalling,
-    moreBodies: clodImpact,
+    hidden: isLoose,
+    // Each rock has its own size: its body is in `moreBodies`.
+    harmless: isLoose,
+    moreBodies: clodBody,
     lootless: true,
-    // Each clod has its own size.
     targetRadius: clodRadius,
-    // The bot gets out of the shadow of a clod that lands soon, and keeps away from a boulder.
-    botKeep: (clod) => {
-      if (clod.state === "lying") return clodRadius(clod) + 30;
-      return clod.state === "falling" && clod.fallTicks - clod.stateTicks < ticksOf(0.9)
-        ? clodImpactRadius(clod) + 30
-        : null;
-    },
+    // The bot leaves the way of a rock.
+    botKeep: (clod) => (isLoose(clod) ? null : clodRadius(clod) + 95),
     botWeapon: () => "own",
   },
   // A winged male of the nuptial flight (see `nuptial.ts`). Its kind brings the swarms: they start in its

@@ -224,6 +224,28 @@ describe("the kinds of stones (a prototype of the upgrades)", () => {
     ]);
   });
 
+  test("a boss stops a piercing stone: what is behind the boss is safe", () => {
+    const state = createState(1, BOSS_WAVES.bigcaterpillar);
+    const boss = state.enemies[0]!;
+    run(state, 8, NO_INPUT);
+    Object.assign(state.player, {
+      immortal: true,
+      primary: "seeds",
+      core: "pierce",
+      special: null,
+    });
+    step(state, { ...NO_INPUT, weapon: "primary" });
+    state.seeds = [];
+    const before = boss.hitPoints;
+    const events: SimEvent[] = [];
+    for (let tick = 0; tick < 4 * TICKS_PER_SECOND && boss.hitPoints === before; tick++) {
+      state.player.x = boss.x;
+      events.push(...step(state, FIRE));
+    }
+    expect(boss.hitPoints).toBeLessThan(before);
+    expect(count(events, "seed-pierce")).toBe(0);
+  });
+
   test("a splitting stone bursts at its first hit into two weaker splinters that fly on to the sides", () => {
     const state = twoInLine("split");
     step(state, FIRE);

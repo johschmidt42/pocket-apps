@@ -703,9 +703,9 @@ export type SimEvent =
   | { type: "queen-emerge"; x: number; y: number }
   /** Her carriers take off with her at the foot of the ramp: the wind of their wings blows dust over the floor. */
   | { type: "queen-takeoff"; x: number; y: number }
-  /** A clod of the crumbling roof lands: 1 a crumb, 3 a big clod. */
+  /** A rock of the crumbling roof hits an enemy: 1 a small one, 3 a big one. */
   | { type: "clod-impact"; x: number; y: number; size: 1 | 3 }
-  /** The roof cracks over the place where a big clod of the crumbling roof will land. */
+  /** The roof cracks at the top edge, where a rock comes next. */
   | { type: "roof-crack"; x: number; y: number }
   /** A trap-jaw ant opens its jaws wide: the first warning before its jump. */
   | { type: "jaw-open"; x: number; y: number }
@@ -807,7 +807,8 @@ export type SimEvent =
    */
   | { type: "talisman-worked"; talisman: Talisman; x: number; y: number }
   /** Seven lost a spot. */
-  | { type: "player-hit" }
+  /** `taught`: the raindrop of the tutorial, which nobody can dodge. It does not count for the bonus for no damage. */
+  | { type: "player-hit"; taught?: true }
   /** Seven lost his last spot. The game is lost. */
   | { type: "player-died" }
   /** Seven reached a flower of a lesson, here. */

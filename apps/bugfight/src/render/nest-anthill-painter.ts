@@ -233,20 +233,23 @@ const SUN: Spot[] = [
   { center: { x: 980, y: 500 }, radius: 400 },
 ];
 
+/** The apron reaches this far from the middle of the hill, in its radius. */
+const APRON_REACH = 1.6;
+
 /** The pale apron of sand under the edge of the hill, and the contact shade of the hill at its bottom right. */
 function paintApron(sheet: Sheet): void {
   const { context } = sheet;
   // The wide flat foot: pale near the hill, into the sand of the clearing.
   fill(
     context,
-    glow(context, HILL_FLOOR, 0, HILL_RADIUS * 2.4, [
+    glow(context, HILL_FLOOR, 0, HILL_RADIUS * APRON_REACH, [
       toneColor(APRON, 0, 0.95),
       toneColor(APRON, 0, 0.95),
       toneColor(APRON, -6, 0.55),
       toneColor(APRON, -12, 0),
     ]),
     () => {
-      traceOval(context, HILL_FLOOR, HILL_RADIUS * 2.4, HILL_RADIUS * 2.4, 0, 0);
+      traceOval(context, HILL_FLOOR, HILL_RADIUS * APRON_REACH, HILL_RADIUS * APRON_REACH, 0, 0);
     },
   );
   // The hill stands up: its shade falls on the apron to the bottom right, away from the evening sun.

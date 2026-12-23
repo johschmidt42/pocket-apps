@@ -475,7 +475,11 @@ describe("the scene of the visit of the workshop", () => {
     const { x } = state.player;
     step(state, { ...NO_INPUT, moveX: 1 });
     expect(state.player.x).toBe(x);
-    runUntil(state, () => state.player.spots < PLAYER.spots, 4);
+    const hits: SimEvent[] = [];
+    for (let tick = 0; tick < 4 * 120 && state.player.spots === PLAYER.spots; tick++)
+      hits.push(...step(state, NO_INPUT).filter(({ type }) => type === "player-hit"));
+    // The hit belongs to the lesson: it does not count for the bonus.
+    expect(hits).toEqual([{ type: "player-hit", taught: true }]);
     step(state, NO_INPUT);
     // After the hit, he can move, and the bubble with the spot comes.
     expect(sceneInput(state)).toBeNull();

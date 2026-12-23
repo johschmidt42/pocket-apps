@@ -1,6 +1,6 @@
 {
   "name": "bugfight",
-  "version": "100.0.0",
+  "version": "100.1.0",
   "private": true,
   "type": "module",
   "description": "Shoot 'em up für den PC: ein Marienkäfer mit Fliegerbrille gegen Insekten und Spinnen.",

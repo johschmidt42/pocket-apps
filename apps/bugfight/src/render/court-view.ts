@@ -167,6 +167,26 @@ function hillTexture(): Texture {
   return texture;
 }
 
+/**
+ * How much of the picture of the hill shows, from its middle to its side (0 to 1): its painted sand ends in a hard light
+ * edge. On the darker floor it looked cut out (the user, 2026-12-23). Thus it fades into the floor before that edge.
+ */
+const HILL_FADE = { from: 0.62, to: 0.87 };
+
+/** The mask of the hill: white in the middle, and black before the edge of the painted sand. */
+function hillMask(): CanvasTexture {
+  const pixels = 256;
+  return picture(pixels, (context) => {
+    const middle = pixels / 2;
+    const gradient = context.createRadialGradient(middle, middle, 0, middle, middle, middle);
+    gradient.addColorStop(HILL_FADE.from, "#fff");
+    gradient.addColorStop((HILL_FADE.from + HILL_FADE.to) / 2, "#777");
+    gradient.addColorStop(HILL_FADE.to, "#000");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, pixels, pixels);
+  });
+}
+
 /** From 0 at `from` to 1 at `to`. */
 function ramp(value: number, from: number, to: number): number {
   return clamp((value - from) / (to - from), 0, 1);
@@ -260,6 +280,7 @@ export function createCourtView(): CourtView {
       map.value = workerPicture(step);
     });
     hillMaterial.map = hillTexture();
+    hillMaterial.alphaMap = hillMask();
     hillMaterial.needsUpdate = true;
     shadeMaterial.map = shadePicture();
     shadeMaterial.needsUpdate = true;
@@ -350,6 +371,7 @@ export function createCourtView(): CourtView {
       geometry.dispose();
       for (const material of [hillMaterial, shadeMaterial]) {
         material.map?.dispose();
+        material.alphaMap?.dispose();
         material.dispose();
       }
       for (const { mesh, material, shape, map } of crowds) {

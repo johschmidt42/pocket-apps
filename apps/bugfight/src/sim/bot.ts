@@ -620,7 +620,6 @@ function stinkZones(state: GameState): Zone[] {
       y: shell.targetY,
       keep: MORTAR.markRadius + STINK_MARGIN,
     })),
-    ...fallZones(state),
     ...entryZones(state),
   ];
 }
@@ -741,24 +740,6 @@ function entryZones(state: GameState): Zone[] {
         keep,
       }));
     });
-}
-
-/**
- * The bot gets out of the shadow of a crumb that lands within this time, and the time to fly out of it: a large crumb
- * has a wide shadow.
- */
-const FALL_WARNING_SECONDS = 0.8;
-
-/** The shadows of the crumbs of the crumbling roof that land soon. */
-function fallZones(state: GameState): Zone[] {
-  return state.falls
-    .filter(
-      (fall) =>
-        fall.ticks < fall.fallTicks &&
-        (fall.fallTicks - fall.ticks) * TICK_SECONDS <
-          FALL_WARNING_SECONDS + fall.radius / BOT_SPEED,
-    )
-    .map((fall) => ({ x: fall.x, y: fall.y, keep: fall.radius + STINK_MARGIN }));
 }
 
 /** A place in a zone moves to the edge of the zone. Two rounds: a place that leaves one zone can land in the next. */

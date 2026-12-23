@@ -767,89 +767,62 @@ export const APHID = {
 export type RainGroup = { seconds: number };
 
 /**
- * The crumbling roof of the ant nest (`ROOF`): while Seven fights other enemies, big clods and some crumbs fall, one
- * each `clodEvery` and `crumbEvery` seconds on average, as long as other enemies live.
+ * The crumbling roof of the ant nest (`ROOF`): while Seven fights other enemies, rocks fall through the field, one each
+ * `every` seconds on average, as long as other enemies live.
  */
-export type CaveinGroup = { clodEvery: number; crumbEvery: number };
+export type CaveinGroup = { every: number };
 
 /** A range: each fall gets its own number in it, so that no two are the same. */
 export type Range = { min: number; max: number };
 
 /**
- * The falls from the roof of the ant nest (the crumbling roof, `ROOF`): clods of earth fall from the roof to the floor,
- * toward the floor and away from the camera. First a shadow grows on the floor where a clod will land (the warning),
- * then it lands there with a cloud of dust, and it hurts Seven in its shadow. Two kinds fall: crumbs (small, they are
- * no enemies) and big clods (an enemy kind, `CLOD`: Seven can shoot them in their fall, and they give pollen). (These
- * falls came first in the cave-in, the hazard level of the tunnels, 2026-12-07 to 2026-12-10.) All lengths are in
- * field units, all times in seconds.
- */
-export const CAVEIN = {
-  /** A crumb: its radius and its fall. Each crumb gets its own numbers. */
-  crumb: {
-    radius: { min: 28, max: 68 } satisfies Range,
-    fallSeconds: { min: 0.7, max: 1.3 } satisfies Range,
-  },
-  /** This part of the falls lands near Seven: at most `aimSpread` from him. */
-  aimedPart: 0.45,
-  aimSpread: 180,
-  /** The places stay this far from the side edges. */
-  edge: 60,
-  /** A landed crumb lies on the floor as rubble for this time. It does not hurt. */
-  rubbleSeconds: 1.8,
-};
-
-/**
- * The roof crumbles while Seven fights (the user's wish, 2026-12-08): a level that mixes waves and clods. Big clods
- * and crumbs fall (`CAVEIN`). Half of the big clods are rich with veins of gold. Things fall only while other enemies
- * live. When the last one is dead, nothing more falls, and a rich clod on the floor crumbles. (Some clods fell in the
- * last phase of the queen too: the user wanted more ants there instead.) All times are in seconds.
+ * The roof crumbles while Seven fights (the user's wish, 2026-12-08): a level that mixes waves and falls. Rocks (`CLOD`)
+ * fall through the field while other enemies live. All times are in seconds.
  */
 export const ROOF = {
   /** In a level with waves (`roof` in `content/campaign.ts`). */
-  waves: { clodEvery: 3.5, crumbEvery: 1.8 } satisfies CaveinGroup,
+  waves: { every: 1.9 } satisfies CaveinGroup,
   /** At the start of a wave, nothing falls for this time: the enemies fly in first. */
   calmSeconds: 4,
-  /**
-   * In the first wave of a level, the hint shows for this time when the first things fall. The crumbling roof is the
-   * first level with falls: the cave-in taught them before (until version 57.0).
-   */
+  /** In the first wave of a level, the hint shows for this time when the first rocks fall. */
   hintSeconds: 5,
   /** The roof rumbles this loud (0 to 1) while it crumbles. */
   rumble: 0.35,
+  /** This part of the rocks falls near Seven: at most `aimSpread` to his side. */
+  aimedPart: 0.4,
+  aimSpread: 220,
+  /** The rocks stay this far from the side edges. */
+  edge: 40,
 };
 
 /**
- * A big clod of the crumbling roof: an enemy kind. It falls slowly from the roof: Seven can shoot it in its fall (it
- * bursts into crumbs and gives pollen). If it lands, it hurts Seven in its shadow. All lengths are in field units, all
- * times in seconds.
+ * A rock of the crumbling roof: an enemy kind. The roof cracks at the top edge (`warnSeconds`), then the rock falls straight
+ * down through the field. It hurts Seven and the other enemies in its way, and Seven can shoot it (the user's idea,
+ * 2026-12-23). Before, clods fell from the camera down to the floor, with a shadow as the warning: they hurt only
+ * Seven, and they were hard to read. All lengths are in field units, all times in seconds.
  */
 export const CLOD = {
-  /** The hit area of the shots, for a clod of the size 1. */
+  /** The hit area, for a rock of the size 1. */
   radius: 46,
-  /** Four stones of the "Kernspucker", for a clod of the size 1. */
+  /** Four stones of the "Kernspucker", for a rock of the size 1. */
   hitPoints: 28,
-  /**
-   * The size of each clod, a factor for its radius, its hit points, its picture and the place where it hurts. (All
-   * clods were of the size 1 and fell in 2.4 seconds: the user found them too much the same.)
-   */
-  size: { min: 0.75, max: 1.35 } satisfies Range,
-  /** Its fall takes this long: time to shoot it. Each clod gets its own time. */
-  fallSeconds: { min: 1.9, max: 2.9 } satisfies Range,
-  /** When it lands, it hurts Seven this far from its middle, for a clod of the size 1. */
-  impactRadius: 85,
-  /** A clod that Seven shoots in its fall drops this much pollen. */
-  pollen: 2,
-  /**
-   * This part of the big clods is rich: it has veins of pollen, which shine golden (the user wanted the level more
-   * enjoyable, 2026-12-08). Only a rich clod does not burst when it lands: it lies on the floor as a boulder for
-   * `lieSeconds` (the user's idea), or until the last other enemy is dead. Its body hurts. It drops `richPollen`,
-   * in its fall or on the floor: a reason to fly into the danger. Then it crumbles. (First all big clods of the size 1.05
-   * or more lay on the floor: the user wanted to see which ones stay.)
-   */
+  /** The size of each rock, a factor for its radius, its hit points, its picture and its damage: many small ones, some big ones. */
+  small: { min: 0.5, max: 0.75 } satisfies Range,
+  big: { min: 0.95, max: 1.4 } satisfies Range,
+  bigPart: 0.35,
+  /** The crack and the sand at the top edge come this long before the rock. */
+  warnSeconds: 0.9,
+  /** Its speed: each rock gets its own one. */
+  speed: { min: 230, max: 340 } satisfies Range,
+  /** The damage to an enemy in its way, for a rock of the size 1: a big one kills a flying ant, a small one hurts it. */
+  damage: 9,
+  /** A rock hurts at most this many enemies: else the rocks alone cleared a whole wave. */
+  mostHits: { small: 1, big: 2 },
+  /** The pollen of a rock that Seven shoots: a small one, and a big one. */
+  pollen: { small: 1, big: 2 },
+  /** This part of the big rocks has veins of pollen, which shine golden: they drop `richPollen`. */
   richPart: 0.5,
-  // (5 grains were planned for a few rich clods. Then the user had only one in a game of the cave-in, 2026-12-08.)
   richPollen: 4,
-  lieSeconds: 10,
 };
 
 /**
@@ -2561,9 +2534,9 @@ export const ANT_QUEEN = {
    * user did not like a straight way up.
    */
   hall: {
-    hill: { x: -54, y: 259, radius: 170 },
-    tunnel: { x: 0, y: 211 },
-    rampFoot: { x: 36, y: 128 },
+    hill: { x: -108, y: 265, radius: 340 },
+    tunnel: { x: 0, y: 168 },
+    rampFoot: { x: 72, y: 2 },
     riseSeconds: 3.6,
     riseFrom: 0.15,
     crawl: { part: 0.35, rise: 0.4 },

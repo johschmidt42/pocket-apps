@@ -710,8 +710,8 @@ const ENGLISH = {
     raindropSplash: "Raindrop splash",
     dropFalling: "Falling drop",
     ambCavein: "Rumble of the roof",
-    caveinCrumb: "Landing crumb",
-    caveinClod: "Landing clod",
+    caveinCrumb: "Small rock hits",
+    caveinClod: "Big rock hits",
     clodBurst: "Bursting clod",
     roofCrack: "Cracking roof",
     ambFlood: "Water of the flood",
@@ -1707,10 +1707,10 @@ const ENGLISH = {
     raindropSplash: "A big raindrop bursts.",
     dropFalling: "In the tutorial, a raindrop falls on Seven and takes one of his spots.",
     ambCavein: "The earth rumbles softly while the roof of the tunnel crumbles.",
-    caveinCrumb: "A crumb of earth falls from the roof and lands.",
-    caveinClod: "A big clod falls from the roof and lands.",
-    clodBurst: "A shot big clod bursts into crumbs.",
-    roofCrack: "The roof cracks over the place where a big clod will land.",
+    caveinCrumb: "A small rock of the crumbling roof hits an ant.",
+    caveinClod: "A big rock of the crumbling roof hits an ant.",
+    clodBurst: "A shot rock bursts into crumbs.",
+    roofCrack: "The roof cracks at the top edge, where a rock comes next.",
     ambFlood: "The water rushes through the tunnel in the flood.",
     jetCrack: "The wall cracks: a jet of water comes soon.",
     jetBurst: "A jet of water shoots out of the wall.",
@@ -3431,7 +3431,7 @@ const ENGLISH = {
     magazine: "Your primary weapon holds 15 % more shots.",
     charges: "One more charge for each of your special weapons, in each level.",
     pierce:
-      "Each stone flies through the first enemy and hits the next one with 75 % of its damage. Strong against columns and tough enemies.",
+      "Each stone flies through the first enemy and hits the next one with 75 % of its damage. A boss stops it. Strong against columns and tough enemies.",
     split:
       "Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms.",
     double:
@@ -3716,6 +3716,19 @@ const ENGLISH = {
   /** The coin between the two ways of a fork that Seven owns, and the rule for a way that he does not use. */
   swapWay: (name: string) => `Change to: ${name}`,
   oneOfTwo: (name: string) => `Only one at a time: it replaces ${name}.`,
+  /** How many talismans Seven can wear, at the name of their mat and in the words about one. */
+  talismanLimit: (places: number) =>
+    places === 1 ? "only 1 at a time" : `${String(places)} at a time`,
+  /** What a talisman says while all places are taken. */
+  talismanSwap: (places: number, name: string) =>
+    places === 1
+      ? `You can wear only 1 talisman at a time: it replaces ${name}.`
+      : `You can wear ${String(places)} talismans at a time: it replaces ${name}.`,
+  /** The same while a place is free. */
+  talismanFree: (places: number) =>
+    places === 1
+      ? "You can wear only 1 talisman at a time."
+      : `You can wear ${String(places)} talismans at a time.`,
   /** The gear of Seven, from the map and from a workshop: its button and heading, its hint, and the marks on the tags. */
   gear: "Gear",
   gearHint: "Click a thing to use it. Changing is free.",
@@ -3749,7 +3762,7 @@ const ENGLISH = {
     rain: "Dodge the drops, burst the big ones",
     nuptial: "The nuptial flight: shoot the swarms!",
     perfect: "Perfect! The whole swarm!",
-    roof: "The roof crumbles: get out of the shadows!",
+    roof: "The roof crumbles: dodge the rocks, or shoot them!",
     honey: "Honeypot ants: shoot them, dodge the honey!",
     flood: "Water breaks in: dodge the jets!",
     puffballs: "Puffballs in the wind: big ones burst into smaller ones!",
@@ -3822,7 +3835,7 @@ const ENGLISH = {
     rain: "Big drops give pollen",
     nuptial: "They do not attack, but do not touch them",
     perfect: "Bonus pollen",
-    roof: "Golden clods give pollen",
+    roof: "Rocks hit the ants too. Golden ones give pollen",
     honey: "Each one bursts into pollen",
     flood: "Shoot the rafts of fire ants for pollen",
     puffballs: "Only the small ones have pollen",
@@ -4615,8 +4628,8 @@ const GERMAN: Texts = {
     raindropSplash: "Platschender Tropfen",
     dropFalling: "Fallender Tropfen",
     ambCavein: "Grollen der Decke",
-    caveinCrumb: "Landendes Bröckchen",
-    caveinClod: "Landender Brocken",
+    caveinCrumb: "Kleiner Brocken trifft",
+    caveinClod: "Großer Brocken trifft",
     clodBurst: "Zerplatzender Brocken",
     roofCrack: "Knackende Decke",
     ambFlood: "Wasser der Flut",
@@ -5621,10 +5634,10 @@ const GERMAN: Texts = {
     raindropSplash: "Ein großer Regentropfen platzt.",
     dropFalling: "Im Tutorial fällt ein Regentropfen auf Seven und nimmt ihm einen Punkt.",
     ambCavein: "Die Erde grollt leise, während die Decke des Gangs bröckelt.",
-    caveinCrumb: "Ein Bröckchen Erde fällt von der Decke und landet.",
-    caveinClod: "Ein großer Brocken fällt von der Decke und landet.",
+    caveinCrumb: "Ein kleiner Brocken der Decke trifft eine Ameise.",
+    caveinClod: "Ein großer Brocken der Decke trifft eine Ameise.",
     clodBurst: "Ein abgeschossener Brocken zerfällt in Krümel.",
-    roofCrack: "Die Decke knackt über der Stelle, an der ein großer Brocken landen wird.",
+    roofCrack: "Die Decke knackt am oberen Rand, wo gleich ein Brocken kommt.",
     ambFlood: "Das Wasser rauscht durch den Gang, solange die Flut dauert.",
     jetCrack: "Die Wand knackt: Gleich kommt ein Wasserstrahl.",
     jetBurst: "Ein Wasserstrahl schießt aus der Wand.",
@@ -7323,7 +7336,7 @@ const GERMAN: Texts = {
     magazine: "Deine Hauptwaffe fasst 15 % mehr Schuss.",
     charges: "Eine Ladung mehr für jede deiner Spezialwaffen, in jedem Level.",
     pierce:
-      "Jeder Kern fliegt durch den ersten Gegner und trifft den nächsten mit 75 % seines Schadens. Stark gegen Kolonnen und zähe Gegner.",
+      "Jeder Kern fliegt durch den ersten Gegner und trifft den nächsten mit 75 % seines Schadens. Ein Boss hält ihn auf. Stark gegen Kolonnen und zähe Gegner.",
     split:
       "Jeder Kern zerplatzt beim Treffer in zwei Splitter mit je 50 % seines Schadens. Stark gegen Blöcke und Schwärme.",
     double:
@@ -7578,6 +7591,15 @@ const GERMAN: Texts = {
   },
   swapWay: (name) => `Wechseln zu: ${name}`,
   oneOfTwo: (name) => `Nur eins zur gleichen Zeit: ersetzt ${name}.`,
+  talismanLimit: (places) => (places === 1 ? "nur 1 zugleich" : `${String(places)} zugleich`),
+  talismanSwap: (places, name) =>
+    places === 1
+      ? `Du kannst nur 1 Talisman zugleich tragen: ersetzt ${name}.`
+      : `Du kannst ${String(places)} Talismane zugleich tragen: ersetzt ${name}.`,
+  talismanFree: (places) =>
+    places === 1
+      ? "Du kannst nur 1 Talisman zugleich tragen."
+      : `Du kannst ${String(places)} Talismane zugleich tragen.`,
   gear: "Ausrüstung",
   gearHint: "Klick auf ein Ding, um es zu benutzen. Wechseln kostet nichts.",
   gearLook: "Nur zum Ansehen. Wechseln kannst du auf der Karte oder in der Werkstatt.",
@@ -7609,7 +7631,7 @@ const GERMAN: Texts = {
     rain: "Weich den Tropfen aus, schieß die großen ab",
     nuptial: "Hochzeitsflug: Schieß die Schwärme ab!",
     perfect: "Perfekt! Der ganze Schwarm!",
-    roof: "Die Decke bröckelt: Raus aus den Schatten!",
+    roof: "Die Decke bröckelt: Weich den Brocken aus oder schieß sie ab!",
     heart: "Fang das Herz!",
     honey: "Honigtopfameisen: Abschießen, dem Honig ausweichen!",
     flood: "Wassereinbruch: Weich den Strahlen aus!",
@@ -7678,7 +7700,7 @@ const GERMAN: Texts = {
     rain: "Große Tropfen geben Pollen",
     nuptial: "Sie greifen nicht an. Aber berühr sie nicht",
     perfect: "Bonus-Pollen",
-    roof: "Goldene Brocken geben Pollen",
+    roof: "Brocken treffen auch Ameisen. Goldene geben Pollen",
     honey: "Jede platzt voller Pollen",
     flood: "Schieß die Ameisenflöße ab: Sie tragen Pollen",
     puffballs: "Nur die kleinen haben Pollen",

@@ -84,6 +84,8 @@ export type SoundFrame = {
   scene: SceneName;
   /** The variation of the music of the fight (`FIGHT_VARIATIONS`): 0 is the piece of the place itself. */
   variation: number;
+  /** The own music of the level in the fight (`music` in `content/campaign.ts`). Without it, the music of the place plays. */
+  own?: MusicPiece | null;
   /** The part of the campaign that the map shows: the map, its workshops and its gear play its music (`MAP_MUSIC`). */
   part: PartId;
   /** The piece that the music page plays (`MusicScreen`). */
@@ -509,7 +511,10 @@ const MUSIC_OF: Record<Screen, "musicMenu" | "map" | "fight" | "piece" | null> =
 };
 
 /** What the music needs of a picture. */
-type MusicFrame = Pick<SoundFrame, "state" | "screen" | "scene" | "variation" | "part" | "piece">;
+type MusicFrame = Pick<
+  SoundFrame,
+  "state" | "screen" | "scene" | "variation" | "own" | "part" | "piece"
+>;
 
 /** The level of the music in the pause: quieter, but on. */
 const PAUSED_MUSIC = 0.35;
@@ -526,6 +531,7 @@ function musicOf({
   screen,
   scene,
   variation,
+  own,
   part,
   piece: chosen,
 }: MusicFrame): [SoundName, number] | null {
@@ -539,7 +545,7 @@ function musicOf({
   if (state.wave.rain !== undefined) return ["musicRain", level];
   // (A crumbling roof keeps the music of the fight.)
   const boss = state.enemies.find(isBoss);
-  if (boss === undefined) return [fightMusic(scene, variation), level];
+  if (boss === undefined) return [own ?? fightMusic(scene, variation), level];
   return [BOSS_MUSIC[boss.kind], level];
 }
 

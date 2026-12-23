@@ -140,7 +140,7 @@ async function leave(user: ReturnType<typeof userEvent.setup>, onDone: () => voi
 it("shows the things on the workbench with their prices; a click on one buys it, and Continue goes on", async () => {
   const { calls } = workshop();
   expect(screen.getByRole("heading", { name: "Workshop" })).toBeVisible();
-  for (const zone of ["Basics", "Special weapon", "Talismans"]) {
+  for (const zone of ["Basics", "Special weapon", "Talismans only 1 at a time"]) {
     expect(screen.getByRole("heading", { name: zone })).toBeVisible();
   }
   expect(screen.getByRole("img", { name: "Your pollen: 155" })).toBeVisible();
@@ -232,6 +232,28 @@ it("sells a spot of Seven at its rising price", async () => {
   });
   await userEvent.setup().click(spot);
   expect(calls.onBuy).toHaveBeenCalledWith("spot");
+});
+
+it("says how many talismans Seven can wear at a time, and what a new one replaces", async () => {
+  const { rerender } = workshop({
+    progress: { talismans: { owned: ["pouch", "acorn"], worn: ["acorn"], places: 1 } },
+  });
+  expect(screen.getByRole("heading", { name: /^Talismans.*only 1 at a time$/ })).toBeVisible();
+  const user = userEvent.setup();
+  const pouch = () => screen.getByRole("button", { name: /^Pollen pouch: / });
+  await user.hover(pouch());
+  expect(
+    screen.getByText(/You can wear only 1 talisman at a time: it replaces Acorn cap\./),
+  ).toBeVisible();
+  await user.unhover(pouch());
+  rerender({ progress: { talismans: { owned: ["pouch", "acorn"], worn: [], places: 1 } } });
+  await user.hover(pouch());
+  expect(screen.getByText(/You can wear only 1 talisman at a time\./)).toBeVisible();
+  await user.unhover(pouch());
+  rerender({ progress: { talismans: { owned: ["pouch", "acorn"], worn: ["acorn"], places: 2 } } });
+  expect(screen.getByRole("heading", { name: /^Talismans.*2 at a time$/ })).toBeVisible();
+  await user.hover(pouch());
+  expect(screen.getByText(/You can wear 2 talismans at a time\./)).toBeVisible();
 });
 
 it("puts another one on with a click, and opens his gear", async () => {

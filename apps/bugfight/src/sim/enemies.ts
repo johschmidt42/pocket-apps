@@ -11,7 +11,7 @@ import { movesNow } from "./core-effects.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FRONT_FIELD, isOutside, TICK_SECONDS, type Field } from "./field.ts";
-import { ownsEntry, tickMarch } from "./motions.ts";
+import { inView, ownsEntry, tickMarch } from "./motions.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
@@ -91,7 +91,10 @@ export function moveEnemies(state: GameState, events: SimEvent[]): void {
     // An enemy comes only from a group of the wave: its group is always there.
     const group = groupOf(state.wave, enemy.kind);
     if (group !== undefined) simOf(enemy.kind).move(state, enemy, group, events);
-    glideBack(state, enemy);
+    if (jumped(enemy)) {
+      enemy.prevX = enemy.x;
+      enemy.prevY = enemy.y;
+    } else glideBack(state, enemy);
   }
 }
 
@@ -109,6 +112,19 @@ function startAttacks(state: GameState, kind: EnemyKindName, events: SimEvent[])
     group,
     events,
   );
+}
+
+/** No enemy flies this far in one tick: a longer step is a jump to a new start. */
+const JUMP = 150;
+
+/**
+ * True if an enemy out of the field jumped to a new start in this tick, for example a row of the lanes that left the field
+ * at one side and comes back at the other one. The picture must not draw it between the two places: it flashed up in the
+ * middle of the field, and after a cocoon it even slid through it (the user, 2026-12-23).
+ */
+function jumped(enemy: Enemy): boolean {
+  const step = Math.hypot(enemy.x - enemy.prevX, enemy.y - enemy.prevY);
+  return step > JUMP && !inView({ x: enemy.prevX, y: enemy.prevY });
 }
 
 /** After its cocoon tore, an enemy glides back into its path: it makes only a part of its move. */

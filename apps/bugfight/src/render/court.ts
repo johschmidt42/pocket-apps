@@ -62,7 +62,7 @@ const TRIES = 2600;
 /** The part of the workers near the tunnel that come out of it, and that run back into it after her death. */
 const FROM_HILL = 0.6;
 /** A worker this near to the foot of the ramp can run home into the tunnel after her death. */
-const HOME_REACH = 480;
+const HOME_REACH = 600;
 /** The workers that come from out of the picture start this far out of the field. */
 const WALK_OUT = 80;
 
@@ -92,7 +92,7 @@ export function courtiers(): Courtier[] {
     const ragged = 1 + 0.08 * Math.sin(angle * 7 + 1) + 0.05 * Math.sin(angle * 13);
     if (openness(place) < ragged) continue;
     if (random() > 0.25 + 0.75 * crowding(place)) continue;
-    if (Math.hypot(place.x - HILL.x, place.y - HILL.y) < HILL.radius * 1.2) continue;
+    if (Math.hypot(place.x - HILL.x, place.y - HILL.y) < HILL.radius * 1.08) continue;
     if (places.some((other) => Math.hypot(other.x - place.x, other.y - place.y) < SPACING)) {
       continue;
     }
@@ -111,7 +111,7 @@ export function courtiers(): Courtier[] {
       panic: {
         home: random() < FROM_HILL && nearHill(place),
         turn: (random() - 0.5) * 2.2,
-        speed: 380 + random() * 260,
+        speed: 480 + random() * 260,
         delay: random() * 0.3,
       },
     };
@@ -160,18 +160,18 @@ function hillWay(place: Point): Point[] {
     lane(ENTRANCE_WAY.deep),
     lane(ENTRANCE_WAY.rampTop),
     foot,
-    { x: foot.x + side * HILL.radius * 0.8, y: foot.y - 15 },
+    { x: foot.x + side * HILL.radius * 0.4, y: foot.y - 15 },
     place,
   ];
 }
 
 /** Each lane of the workers out of the tunnel is this far from the middle of the tunnel. */
-const LANE = 9;
+const LANE = 18;
 /**
  * A worker comes out of the dark of the tunnel on this first part of its way: it gets clear (from nothing) and grows
  * (from half its size: it is far down).
  */
-const OUT_OF_DARK = 90;
+const OUT_OF_DARK = 150;
 
 /** How clear and how big a worker is, this far from the deep end of the tunnel. */
 function outOfTunnel(distance: number): { opacity: number; size: number } {
@@ -209,7 +209,7 @@ export type CourtierPose = {
 };
 
 /** The workers walk in at this speed. */
-const WALK_SPEED = 240;
+const WALK_SPEED = 280;
 /**
  * The first worker starts after this time (the hill fades in first: a worker under it must not show through), the
  * last one this much later: they do not come as one block.

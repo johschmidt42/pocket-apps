@@ -2185,68 +2185,35 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("draws the crumbling roof: shadows with fills of time, the painted crumbs that fall onto them with sand behind them, and rubble", () => {
+  it("draws the crumbling roof: a dark spot that fills with light and sand at the top edge before a rock, and sand behind it", () => {
     const { view, scene } = createView();
     const state = createState(1, { cavein: ROOF.waves });
     state.player.immortal = true;
-    const fall = (ticks: number) => ({
-      x: 100,
-      y: 50,
-      radius: 40,
-      ticks,
-      fallTicks: 60,
-      look: 0.4,
+    const rock = (id: number, change: object) => ({
+      ...{ kind: "clod" as const, id, x: -200, y: 0, prevX: -200, prevY: 0, hitPoints: 20 },
+      ...{ state: "falling" as const, stateTicks: 30, delayTicks: 0, gasTicks: 0 },
+      ...{ speed: 300, rich: false, look: 0.2, size: 1.2, hit: [], ...change },
     });
-    state.falls = [fall(10), fall(50), fall(60)];
+    const loose = { state: "loose" as const, y: 520, prevY: 520 };
     state.enemies = [
-      {
-        kind: "clod",
-        id: 1,
-        x: -200,
-        y: 0,
-        prevX: -200,
-        prevY: 0,
-        hitPoints: 20,
-        state: "falling",
-        stateTicks: 30,
-        delayTicks: 0,
-        gasTicks: 0,
-        fallTicks: 156,
-        lieTicks: 0,
-        rich: false,
-        look: 0.2,
-        size: 1.2,
-      },
+      rock(1, {}),
+      rock(2, { ...loose, stateTicks: 10 }),
+      rock(3, { ...loose, stateTicks: 90 }),
     ];
     show(view, state, 1 / 60);
-    const [shadows, rubble, sand, timeFills, ...crumbKinds] = scene
+    const [shadows, sand, timeFills] = scene
       .getObjectByName("falls")!
       .children.filter((child): child is InstancedMesh => "isInstancedMesh" in child);
-    // Two crumbs and the big clod in the air have shadows, fills of time and trails of sand; the landed crumb is rubble.
-    expect(shadows!.count).toBe(3);
-    expect(timeFills!.count).toBe(3);
-    expect(sand!.count).toBe(3 * 5);
-    expect(rubble!.count).toBe(1);
-    // The fill of time grows in the shadow: early in the fall it is smaller than late in the fall.
+    expect(shadows!.count).toBe(2);
+    expect(timeFills!.count).toBe(2);
+    expect(sand!.count).toBe(5 + 2 * 14);
+    // The spot fills while the rock waits.
     const width = (mesh: InstancedMesh, index: number) => mesh.instanceMatrix.array[index * 16]!;
     expect(width(timeFills!, 0)).toBeLessThan(width(timeFills!, 1));
     expect(width(timeFills!, 1)).toBeLessThan(width(shadows!, 1));
-    // The crumbs show one of ten painted kinds of five kinds of earth, by their look.
-    expect(crumbKinds).toHaveLength(10);
-    const crumbs = crumbKinds[4]!;
-    expect(crumbs.count).toBe(2);
-    // High up, a crumb is up and to the left of its shadow; it comes down onto it.
-    const at = (mesh: InstancedMesh, index: number) =>
-      mesh.instanceMatrix.array.slice(index * 16 + 12, index * 16 + 14);
-    const [highX = 0, highY = 0] = at(crumbs, 0);
-    const [lowX = 0, lowY = 0] = at(crumbs, 1);
-    expect(highX).toBeLessThan(lowX);
-    expect(highY).toBeGreaterThan(lowY);
-    state.falls = [];
     state.enemies = [];
     show(view, state, 1 / 60);
     expect(shadows!.count).toBe(0);
-    expect(rubble!.count).toBe(0);
     view.dispose();
   });
 

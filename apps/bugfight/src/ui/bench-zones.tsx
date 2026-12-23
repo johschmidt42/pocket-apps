@@ -39,9 +39,12 @@ const HIGH_SIGN = "top-[2.3%] left-[42%]";
 export function BenchZones({
   items,
   layout,
+  talismanPlaces,
 }: {
   items: readonly WorkbenchItem[];
   layout: ZoneLayout;
+  /** The talismans that Seven can wear at a time: the name of their mat says it. */
+  talismanPlaces: number;
 }) {
   const texts = useTexts();
   const things = placed(items, layout);
@@ -57,6 +60,14 @@ export function BenchZones({
         )}
       >
         {texts.benchZones[zone]}
+        {zone === "talisman" && " "}
+        {/* The space keeps the two parts apart for a screen reader. */}
+        {zone === "talisman" && " "}
+        {zone === "talisman" && (
+          <span className="ml-[0.6cqw] tracking-normal text-[#8a3412] normal-case">
+            {texts.talismanLimit(talismanPlaces)}
+          </span>
+        )}
       </h3>
     ),
   );

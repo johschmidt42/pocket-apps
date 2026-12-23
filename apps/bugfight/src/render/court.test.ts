@@ -50,7 +50,7 @@ describe("the court of the queen", () => {
     expect(fromHill.every((pose) => pose.size === 0.5 && pose.opacity === 0)).toBe(true);
     // In its lane: a little to the side of the deep end of the tunnel.
     expect(fromHill.every((pose) => Math.abs(pose.y - deep.y) < 1e-6)).toBe(true);
-    expect(fromHill.every((pose) => Math.abs(Math.abs(pose.x - deep.x) - 9) < 1e-6)).toBe(true);
+    expect(fromHill.every((pose) => Math.abs(Math.abs(pose.x - deep.x) - 18) < 1e-6)).toBe(true);
     const fromOut = court.flatMap((courtier, index) => (courtier.fromHill ? [] : [start[index]!]));
     expect(fromOut.some(inField)).toBe(false);
     const coming = at(4);

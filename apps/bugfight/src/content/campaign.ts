@@ -54,6 +54,7 @@ import { BALES, BALES_POLLEN } from "./bales.ts";
 import { MOUSETRAPS, MOUSETRAPS_POLLEN } from "./mousetraps.ts";
 import { SWATTER, SWATTER_POLLEN } from "./swatter.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
+import type { MusicPiece } from "./music.ts";
 import { ANT_QUEEN, HONEY, NUPTIAL, ROOF, type EnemyKindName } from "./enemies.ts";
 import {
   BOSS_WAVES,
@@ -474,7 +475,9 @@ export type CampaignLevel = {
       moves?: (WaveMoves | null)[];
       /** Optional. The way in of the runners on the floor of each wave (null: "mixed"): `content/crawlers.ts`. */
       crawlers?: (CrawlerMoves | null)[];
-      /** Optional. True if the roof crumbles in each wave: big clods and crumbs fall (`ROOF.waves`). */
+      /** Optional. Its own music, in place of the music of its part. */
+      music?: MusicPiece;
+      /** Optional. True if the roof crumbles in each wave: rocks fall through the field (`ROOF.waves`). */
       roof?: boolean;
       /**
        * Optional. "side": Seven flies to the right, and the enemies come from the right ("The level from the side" in
@@ -1068,8 +1071,8 @@ export const CAMPAIGN: CampaignPart[] = [
         form: "granary",
         greeting: "grains",
       },
-      // The roof crumbles (the user's wish, 2026-12-08: a level with waves and clods at the same time, a mix of both):
-      // in each wave, big clods and crumbs fall while the ants fight.
+      // The roof crumbles (the user's wish, 2026-12-08: a level with waves and falls at the same time, a mix of both):
+      // in each wave, rocks fall through the field while the ants fight.
       {
         id: "crumbling-roof",
         pollen: 60,
@@ -1081,13 +1084,13 @@ export const CAMPAIGN: CampaignPart[] = [
           ["carpenters", "woodants"],
           ["armyants", "fireants"],
         ],
-        // The fire ants come as a helix and turn in coils that get larger and smaller; the rows of the ants and the
-        // leafcutter ants slide through the field as in lanes (the lanes with the carpenter ants that dive were too
-        // hard for the bot); the carpenter ants zigzag while the wood ants come from the sides; the last fire ants draw
-        // a heart.
+        // The fire ants come as a helix and turn in coils that get larger and smaller; the ants and the leafcutter
+        // ants come on a spiral and as rain, and fly from edge to edge, a step lower at each turn (first they slid as in lanes:
+        // half of them were always out of the field and did not shoot, the user, 2026-12-23); the carpenter ants
+        // zigzag while the wood ants come from the sides; the last fire ants draw a heart.
         moves: [
           { formation: "coil", entry: "helix", motion: "breathe" },
-          { motion: "lanes" },
+          { entry: "spiral", motion: "sweep", own: { leafcutters: { entry: "rain" } } },
           { entry: "zigzag", motion: "dive", own: { woodants: { entry: "sides" } } },
           { entry: "heart", motion: "sway" },
         ],
@@ -1103,6 +1106,9 @@ export const CAMPAIGN: CampaignPart[] = [
         id: "brood-chambers",
         pollen: 70,
         kind: "waves",
+        // The deep drums of the cave: the music of the levels before it was too calm for the last level before the queen
+        // (the user, 2026-12-23).
+        music: "musicCave",
         form: "nursery",
         waves: [
           ["fireants", "woodants"],

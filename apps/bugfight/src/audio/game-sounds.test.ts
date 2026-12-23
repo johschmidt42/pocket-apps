@@ -467,6 +467,27 @@ describe("the sounds of the game", () => {
     expect(musicAt("garden", 2)).toEqual([SOUNDS.musicFight.a]);
   });
 
+  it("plays the own music of a level in place of the music of its place", () => {
+    const { sustain, frame, state } = setup({ candidates: {}, varied: false });
+    frame({
+      events: [],
+      state,
+      screen: "playing",
+      scene: "antnest",
+      variation: 1,
+      own: "musicCave",
+      part: "chapter1",
+      piece: "musicMenu",
+      bossBlast: false,
+      levelUnlocked: false,
+      ended: false,
+    });
+    const playing = sustain.mock.calls
+      .filter(([sound, level]) => sound.bus === "music" && level > 0)
+      .map(([sound]) => sound);
+    expect(playing).toEqual([SOUNDS.musicCave.a]);
+  });
+
   it("plays the epic explosion in the picture in which a dead boss bursts", () => {
     const { play, frame, state } = setup({ candidates: {}, varied: true });
     frame({
