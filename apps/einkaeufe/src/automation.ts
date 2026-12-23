@@ -140,8 +140,10 @@ export function addEntry(
     file: { name: fileName, originalName: source.originalName, type: source.type },
   };
   // The app asks the user if a time is missing. Nobody looks here, so a doubtful purchase comes in twice
-  // rather than not at all.
-  const sameTime = data.purchases.filter((other) => other.time === purchase.time);
+  // rather than not at all. Two purchases without a time are doubtful too.
+  const sameTime = data.purchases.filter(
+    (other) => other.time !== null && other.time === purchase.time,
+  );
   if (duplicateOf({ purchases: sameTime }, purchase, null)) return { status: "known" };
 
   const doubts = noteCount(purchase);
