@@ -1088,7 +1088,9 @@ export function createGame(
       mode === "campaign"
         ? {
             // The thistle head (a talisman) makes the enemies tougher. Its pollen come after the level.
-            toughness: thistleToughness(gearOfLevel().talismans.worn),
+            toughness:
+              thistleToughness(gearOfLevel().talismans.worn) *
+              (level === null ? 1 : (partOf(level).toughness ?? 1)),
             tougher: level === null ? {} : (partOf(level).tougher ?? {}),
             pollen: 1,
             budget: level?.pollen ?? null,

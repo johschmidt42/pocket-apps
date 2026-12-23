@@ -3,7 +3,7 @@ import { waveOfChoices } from "../content/rounds.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "./bot.ts";
 import { NO_INPUT } from "./input.ts";
-import { DOUBLE, play, winsEnough, type Gun } from "./play-testing.ts";
+import { DOUBLE, play, winsEnough, type Gun, toughnessOf } from "./play-testing.ts";
 
 // Whole games against the hunters of the sunflower field, with the strength of Seven at the start of chapter 7: the end of
 // chapter 6.
@@ -25,7 +25,8 @@ describe("the hunters of the sunflower field", () => {
     { name: "all three", wave: waveOfChoices([...HUNTERS], 1), seconds: 60 },
   ])("the bot beats $name in $seconds seconds", ({ wave, seconds }) => {
     const won = (seed: number) =>
-      play(seed, createBot(), seconds, "seeds", wave, CHAPTER_7).state.over === "won";
+      play(seed, createBot(), seconds, "seeds", wave, CHAPTER_7, toughnessOf("chapter7")).state
+        .over === "won";
     expect(winsEnough([1, 2, 3], 2, won)).toBe(true);
   });
 

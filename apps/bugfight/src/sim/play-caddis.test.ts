@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { BOSS_WAVES } from "../content/waves.ts";
 import { createBot } from "./bot.ts";
 import { NO_INPUT } from "./input.ts";
-import { play, winsEnough } from "./play-testing.ts";
+import { play, winsEnough, toughnessOf } from "./play-testing.ts";
 
 // Each test plays whole games of some minutes of game time.
 vi.setConfig({ testTimeout: 60_000 });
@@ -15,7 +15,8 @@ vi.setConfig({ testTimeout: 60_000 });
 test("the bot beats the Master Builder with the fire power 5 and the double barrel in most games", () => {
   const gun = { level: 5, barrel: "double", core: "pierce", coreStep: 3, coat: "chili" } as const;
   const won = (seed: number) =>
-    play(seed, createBot(), 200, "seeds", BOSS_WAVES.caddis, gun).state.over === "won";
+    play(seed, createBot(), 200, "seeds", BOSS_WAVES.caddis, gun, toughnessOf("chapter4")).state
+      .over === "won";
   expect(winsEnough([1, 2, 3], 2, won)).toBe(true);
 });
 

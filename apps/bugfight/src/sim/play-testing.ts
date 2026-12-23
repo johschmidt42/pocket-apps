@@ -11,7 +11,7 @@ import { createBot } from "./bot.ts";
 import { createCompanion } from "./companion.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import type { Input } from "./input.ts";
-import { createState, type GameState } from "./state.ts";
+import { createState, type GameState, type RoundRules } from "./state.ts";
 import { step } from "./step.ts";
 
 /**
@@ -56,6 +56,12 @@ export function giveGun({ player }: GameState, { firefly = false, ...parts }: Gu
   if (firefly) player.companion = createCompanion(player);
 }
 
+/** How tough the enemies of this chapter are, as in the campaign. */
+export function toughnessOf(chapter: PartId) {
+  const { toughness = 1, tougher = {} } = CAMPAIGN.find((part) => part.id === chapter) ?? {};
+  return { toughness, tougher };
+}
+
 /** Plays a game until it is over or the time ends. Returns the state and the seconds that the game took. */
 export function play(
   seed: number,
@@ -64,8 +70,9 @@ export function play(
   weapon: WeaponName = "seeds",
   wave: Wave = FIRST_WAVE,
   gun: Gun = {},
+  rules: RoundRules = {},
 ) {
-  const state = createState(seed, wave);
+  const state = createState(seed, wave, rules);
   giveGun(state, gun);
   // The game starts with the weapon. With the gas, the primary weapon is the burning glass.
   state.player.primary = weapon === "spray" ? "lens" : weapon;
@@ -102,11 +109,10 @@ export function waveLevelsOf(chapter: PartId): { id: string; level: CampaignLeve
  */
 export function playLevel(chapter: PartId, level: CampaignLevel, seed: number, gun: Gun) {
   const [first = {}, ...next] = wavesOfLevel(level);
-  const tougher = CAMPAIGN.find((part) => part.id === chapter)?.tougher ?? {};
   const state = createState(seed, first, {
     next,
     drops: 1,
-    tougher,
+    ...toughnessOf(chapter),
     view: viewOfLevel(level),
   });
   Object.assign(state.player, {

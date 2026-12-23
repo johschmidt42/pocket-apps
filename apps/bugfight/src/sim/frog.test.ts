@@ -21,15 +21,20 @@ import {
 import { NO_INPUT, type Input } from "./input.ts";
 import { lessonHint } from "./lesson.ts";
 import { createState, type Frog, type GameState, type Midge, type WaterNut } from "./state.ts";
+import { toughnessOf } from "./play-testing.ts";
 import { step } from "./step.ts";
 
 /** A frog at the top that looks from second 2 to 4. */
 const VISIT: FrogVisit = { seat: "top", come: 0, looks: [{ at: 2, seconds: 2 }] };
 
 function frogGame(group: Partial<FrogGroup> = {}): GameState {
-  const state = createState(1, {
-    frog: { visits: [VISIT], swarms: [], nuts: [], baits: [], ...group },
-  });
+  const state = createState(
+    1,
+    {
+      frog: { visits: [VISIT], swarms: [], nuts: [], baits: [], ...group },
+    },
+    toughnessOf("chapter4"),
+  );
   state.round.budget = FROG_POLLEN;
   return state;
 }

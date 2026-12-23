@@ -20,6 +20,7 @@ import type { LessonHint } from "./lesson.ts";
 import { isPollenFlying } from "./loot.ts";
 import { PLAYER_HIT_RADIUS, type GameState, type Wasp } from "./state.ts";
 import { newWasp } from "./wasps.ts";
+import { onThing } from "./thing-damage.ts";
 
 // "Rolling Bales" ("Rollende Ballen"): a hazard level of chapter 7, from the side. The storm rolls bales of straw down the
 // turned field (on the screen: from the right to the left). Lines of dust show the lane of each bale first. A bale takes the
@@ -260,7 +261,7 @@ function shotsAtBales(state: GameState, storm: BaleStorm, events: SimEvent[]): v
   const hits = (shot: Point, size: number, damage: number): boolean => {
     const bale = baleAt(state, shot, size);
     if (bale === undefined) return false;
-    pushBale(bale, shot, damage);
+    pushBale(bale, shot, onThing(state, damage));
     events.push({ type: "bale-hit", x: shot.x, y: shot.y });
     return true;
   };

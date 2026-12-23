@@ -3,7 +3,7 @@ import { BOSS_WAVES } from "../content/waves.ts";
 import { createBot } from "./bot.ts";
 import { greenKnightOf } from "./greenknight-body.ts";
 import { NO_INPUT } from "./input.ts";
-import { play, winsEnough } from "./play-testing.ts";
+import { play, winsEnough, toughnessOf } from "./play-testing.ts";
 import type { GameState } from "./state.ts";
 
 // Each test plays whole games of up to some minutes of game time: they need more time on the computers of the CI.
@@ -38,7 +38,15 @@ test("the bot beats the Green Knight in most games, in 100 to 165 seconds, and s
       if (boss !== undefined) phases.add(boss.phase);
       return bot(state);
     };
-    const game = play(seed, watch, 200, "seeds", BOSS_WAVES.greenknight, GUN);
+    const game = play(
+      seed,
+      watch,
+      200,
+      "seeds",
+      BOSS_WAVES.greenknight,
+      GUN,
+      toughnessOf("chapter7"),
+    );
     if (game.state.over === "won") seconds.push(game.seconds);
     return game.state.over === "won";
   };

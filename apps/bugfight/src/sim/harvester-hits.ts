@@ -10,6 +10,7 @@ import { sendGrains } from "./guests.ts";
 import { harvesterOf, isReelTurning, placeOnMachine } from "./harvester-places.ts";
 import { hurt } from "./hits.ts";
 import { PLAYER_HIT_RADIUS, type GameState, type Harvester, type HarvesterHead } from "./state.ts";
+import { onThing } from "./thing-damage.ts";
 
 // The stones of Seven on the things of the harvester: the clods of earth, the heads of the sunflowers, the fuses and the
 // bolts. And the reel and the heads on Seven. See `HARVESTER` in `content/harvester.ts`.
@@ -121,7 +122,7 @@ export function shotsOnHarvester(state: GameState, machine: Harvester, events: S
     const target = harvesterTargets(state, machine, events).find(
       (one) => distanceOf(one, shot) < one.radius + size,
     );
-    target?.hit(damage);
+    target?.hit(onThing(state, damage));
     return target !== undefined;
   };
   state.seeds = state.seeds.filter((seed) => !hits(seed, seed.radius, seed.damage));

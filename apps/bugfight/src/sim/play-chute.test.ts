@@ -6,7 +6,7 @@ import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
 import { step } from "./step.ts";
-import { winsEnough, type Gun } from "./play-testing.ts";
+import { winsEnough, type Gun, toughnessOf } from "./play-testing.ts";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -21,7 +21,7 @@ const GUN = {
 
 /** Plays the level of the coal chute with the gun of chapter 5. */
 function playCoal(seed: number, input: (state: GameState) => Input, gun: Gun = {}): GameState {
-  const state = createState(seed, waveOfHazard("coal"));
+  const state = createState(seed, waveOfHazard("coal"), toughnessOf("chapter5"));
   state.round.budget = COAL_POLLEN;
   Object.assign(state.player, { primary: "seeds", weapon: "seeds", hasGas: false }, GUN, gun);
   while (state.over === null && state.tick < 130 * TICKS_PER_SECOND) step(state, input(state));

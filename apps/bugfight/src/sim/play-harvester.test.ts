@@ -1,11 +1,11 @@
 import { expect, test, vi } from "vitest";
-import { CAMPAIGN, waveOfHazard } from "../content/campaign.ts";
+import { waveOfHazard } from "../content/campaign.ts";
 import { HARVESTER_POLLEN } from "../content/harvester.ts";
 import { createBot } from "./bot.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
-import { giveGun, type Gun } from "./play-testing.ts";
+import { giveGun, type Gun, toughnessOf } from "./play-testing.ts";
 import { step } from "./step.ts";
 
 // Each test plays whole games of more than a minute of game time.
@@ -19,13 +19,10 @@ const CHAPTER_7_GEAR: Gun = {
   upgrades: { strength: 6, magazine: 5, charges: 0 },
 };
 
-/** The enemies are as tough as in the campaign. */
-const TOUGHER = CAMPAIGN.find(({ id }) => id === "chapter7")?.tougher ?? {};
-
 function run(seed: number, control: (state: GameState) => Input) {
   const state = createState(seed, waveOfHazard("harvester"), {
     budget: HARVESTER_POLLEN,
-    tougher: TOUGHER,
+    ...toughnessOf("chapter7"),
   });
   Object.assign(state.player, { weapon: "seeds", primary: "seeds", hasGas: false });
   giveGun(state, CHAPTER_7_GEAR);

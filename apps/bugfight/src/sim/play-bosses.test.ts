@@ -9,16 +9,31 @@ import { DOUBLE, play, winsEnough } from "./play-testing.ts";
 // longest games need more than the 5 seconds that a test has by default.
 vi.setConfig({ testTimeout: 120_000 });
 
+/**
+ * What a player has at the bosses of chapter 3 since 100.2: the fire power 5, the third step of the double barrel and the little
+ * firefly. With it, the bot won 6 of 6 games against each boss: the Lord of the Flies in about 79 seconds, the harvestman in 76
+ * and the wasp queen in 155 (2026-12-23).
+ */
+const CHAPTER_3 = {
+  level: 5,
+  barrel: "double",
+  barrelStep: 3,
+  core: "pierce",
+  firefly: true,
+} as const;
+
 // The seed cracker, the mini boss of chapter 1: with the "Kernspucker" and the fire power 2 (a player at its place in
 // the chapter), the bot won 5 of 6 games in about 68 seconds and kept 1 or 2 spots; with the fire power 3, 5 of 6 in
 // about 63 seconds (2026-12-10). With the fire power 1, it lost. Then it got 25 % more hit points (1600 -> 2000; the
 // user, 2026-12-12: too short). With the fire power 2, the fight takes about 83 seconds: the bot lost 6 of 6, twice with
 // less than 110 of the 2000 hit points left (it does not use its rockets here). With the fire power 3, it won 5 of 6 in
 // about 69 seconds and kept 1 or 2 spots. A long game can end in another way on the Linux of the CI: the test asks for
-// 3 wins of 4 known games. A player who does nothing died after about 26 seconds.
-test("the bot beats the seed cracker with the Kernspucker and the fire power 3 in most games", () => {
+// 3 wins of 4 known games. A player who does nothing died after about 26 seconds. Since 100.2, a level of the fire power is
+// worth less: with the level 4, the bot won 6 of 6 in about 67 seconds, with the level 3 only 1 of 6. A player beat it well with
+// the level 2 (the play test of 2026-12-23).
+test("the bot beats the seed cracker with the Kernspucker and the fire power 4 in most games", () => {
   const won = (seed: number) =>
-    play(seed, createBot(), 120, "seeds", BOSS_WAVES.seedcracker, { level: 3 }).state.over ===
+    play(seed, createBot(), 120, "seeds", BOSS_WAVES.seedcracker, { level: 4 }).state.over ===
     "won";
   expect(winsEnough([1, 2, 3, 6], 3, won)).toBe(true);
 });
@@ -83,14 +98,17 @@ test.each(QUEEN_GAMES)(
  * does. The bot won 5 of 5
  * games in 57 to 85 seconds, 1 of 5 with the fire power 5 and none with 4. A long game can end in another way on another computer (the CI runs on Linux): small differences in the
  * numbers grow. Thus the test asks for two wins of the five.
+ * Since 100.2, a level is worth less: with the level 9 and the third step of the double barrel (as strong as the old level 6), the
+ * bot won 6 of 6, in 72 to 114 seconds.
  */
 const QUEEN_WINS = [1, 2, 3, 4, 5];
 
-test("the bot can beat the ant queen with the fire power 6 and the double barrel: it wins at least two of five games, through her five phases", () => {
+test("the bot can beat the ant queen with the fire power 9 and the double barrel: it wins at least two of five games, through her five phases", () => {
   const enough = winsEnough(QUEEN_WINS, 2, (seed) => {
     const { state, seconds } = play(seed, createBot(), 300, "seeds", BOSS_WAVES.antqueen, {
       ...DOUBLE,
-      level: 6,
+      barrelStep: 3,
+      level: 9,
     });
     return state.over === "won" && seconds > 40;
   });
@@ -101,11 +119,17 @@ test("the bot can beat the ant queen with the fire power 6 and the double barrel
  * Games against the stag beetle, the boss of chapter 2, with the drops of his level and the double barrel of the first
  * workshop. In the balance test of 2026-12-13, the bot won 5 of 6 games with the fire power 4, in about 130 seconds,
  * and 4 of 6 with the fire power 3, in about 155 seconds, with 1 to 5 of its 7 spots left. A player who does nothing
- * dies after about half a minute.
+ * dies after about half a minute. Since 100.2 (a level is worth less) and with the guests at the sap, the bot needs more
+ * than a player has there: a player beat him with the fire power 4 (the play test of 2026-12-23).
  */
-test("the bot beats the stag beetle with the fire power 4 and the double barrel, in at least two of three games, through his five phases", () => {
+test("the bot beats the stag beetle with the fire power 9 and the double barrel, in at least two of three games, through his five phases", () => {
   const enough = winsEnough([1, 2, 3], 2, (seed) => {
-    const { state, seconds } = play(seed, createBot(), 240, "seeds", BOSS_WAVES.stagbeetle, DOUBLE);
+    const { state, seconds } = play(seed, createBot(), 240, "seeds", BOSS_WAVES.stagbeetle, {
+      ...DOUBLE,
+      core: "pierce",
+      barrelStep: 3,
+      level: 9,
+    });
     return state.over === "won" && seconds > 60;
   });
   expect(enough).toBe(true);
@@ -123,8 +147,8 @@ test("a player who does nothing loses against the stag beetle in 20 to 50 second
  * with the fire power 4: in about 155 seconds with the single barrel, 114 with the double and 115 with the long one,
  * with 2 to 6 of its 7 spots left. A player who does nothing dies after 54 seconds.
  */
-test("the bot beats the wasp queen with the fire power 4 and the double barrel, through her five phases", () => {
-  const { state, seconds } = play(1, createBot(), 240, "seeds", BOSS_WAVES.waspqueen, DOUBLE);
+test("the bot beats the wasp queen with the fire power 5 and the double barrel, through her five phases", () => {
+  const { state, seconds } = play(1, createBot(), 240, "seeds", BOSS_WAVES.waspqueen, CHAPTER_3);
   expect(state.over).toBe("won");
   expect(seconds).toBeGreaterThan(70);
 });
@@ -142,11 +166,12 @@ test("a player who does nothing loses against the wasp queen in 25 to 75 seconds
  * one (about 9 seconds of them are its entrance), with 1 to 5 of its 7 spots left. A player who does nothing dies after
  * 50 seconds.
  */
-test("the bot beats the giant centipede with the fire power 3, in at least one of two games, through its three phases", () => {
+test("the bot beats the giant centipede with the fire power 4, in at least one of two games, through its three phases", () => {
   const enough = winsEnough([1, 2], 1, (seed) => {
     const { state, seconds } = play(seed, createBot(), 120, "seeds", BOSS_WAVES.centipede, {
-      level: 3,
+      level: 4,
       barrel: "double",
+      barrelStep: 3,
     });
     return state.over === "won" && seconds > 45;
   });
@@ -166,8 +191,8 @@ test("a player who does nothing loses against the giant centipede in 30 to 65 se
  * (about 10 seconds of them are its entrance), with 2 to 6 of its 7 spots left. A player who does nothing dies after 31
  * seconds.
  */
-test("the bot beats the harvestman with the fire power 4, through its three phases", () => {
-  const { state, seconds } = play(1, createBot(), 120, "seeds", BOSS_WAVES.harvestman, DOUBLE);
+test("the bot beats the harvestman with the fire power 5, through its three phases", () => {
+  const { state, seconds } = play(1, createBot(), 120, "seeds", BOSS_WAVES.harvestman, CHAPTER_3);
   expect(state.over).toBe("won");
   expect(seconds).toBeGreaterThan(45);
 });
@@ -184,11 +209,8 @@ test("a player who does nothing loses against the harvestman in 20 to 50 seconds
  * 24 of 24 games with the fire power 4: in about 88 seconds with the single barrel, 71 with the double and 68 with the
  * long one, with 2 to 6 of its 7 spots left. A player who does nothing dies after 29 seconds.
  */
-test("the bot beats the Lord of the Flies with the fire power 4, through his three phases", () => {
-  const { state, seconds } = play(1, createBot(), 120, "seeds", BOSS_WAVES.flylord, {
-    ...DOUBLE,
-    core: "pierce",
-  });
+test("the bot beats the Lord of the Flies with the fire power 5, through his three phases", () => {
+  const { state, seconds } = play(1, createBot(), 120, "seeds", BOSS_WAVES.flylord, CHAPTER_3);
   expect(state.over).toBe("won");
   expect(seconds).toBeGreaterThan(50);
 });

@@ -42,6 +42,8 @@ export function gameOf(id: LevelId, seed = 1): GameState {
   const [first = {}, ...next] = level.kind === "lesson" ? [{}, ...waves] : waves;
   return createState(seed, first, {
     next,
+    // Weak enemies: these tests are about the pollen, and the bot has no parts of the gun.
+    toughness: 0.5,
     budget: level.pollen,
     drops: dropFactorIn(level),
     rareSpots: true,

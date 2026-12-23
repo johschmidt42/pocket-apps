@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { BOSS_WAVES } from "../content/waves.ts";
 import { createBot } from "./bot.ts";
 import { NO_INPUT } from "./input.ts";
-import { play, winsEnough } from "./play-testing.ts";
+import { play, winsEnough, toughnessOf } from "./play-testing.ts";
 
 // Each test plays whole games of some minutes of game time.
 vi.setConfig({ testTimeout: 60_000 });
@@ -16,7 +16,8 @@ test("the bot beats the Deathwatch with the fire power 6 and the double barrel i
   const ways = { core: "pierce", coreStep: 3, coat: "chili", coatStep: 3 } as const;
   const gun = { level: 6, barrel: "double", barrelStep: 3, ...ways } as const;
   const won = (seed: number) =>
-    play(seed, createBot(), 200, "seeds", BOSS_WAVES.deathwatch, gun).state.over === "won";
+    play(seed, createBot(), 200, "seeds", BOSS_WAVES.deathwatch, gun, toughnessOf("chapter5")).state
+      .over === "won";
   expect(winsEnough([1, 2, 3], 2, won)).toBe(true);
 });
 

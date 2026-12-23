@@ -28,10 +28,14 @@ const reeds = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "reeds")!.level
 describe("the things of the workshops of chapter 5 in a whole game", () => {
   // The table in `DESIGN.md` has all levels and bosses. Each way is here at the place where it is the better one.
   it("the fan makes a level of chapter 4 faster", () => {
-    const bare = playLevel("chapter4", reeds, 1, GUN);
-    const fan = playLevel("chapter4", reeds, 1, { ...GUN, top: "fan", topStep: 2 });
-    expect([bare.won, fan.won]).toEqual([true, true]);
-    expect(fan.seconds).toBeLessThan(bare.seconds * 0.97);
+    // One game says little: the time of a level changes by 20 % from seed to seed.
+    const seconds = (gun: Gun) =>
+      [1, 2, 3, 4, 5, 6].reduce((sum, seed) => {
+        const game = playLevel("chapter4", reeds, seed, gun);
+        expect(game.won).toBe(true);
+        return sum + game.seconds;
+      }, 0);
+    expect(seconds({ ...GUN, top: "fan", topStep: 2 })).toBeLessThan(seconds(GUN) * 0.97);
   });
 
   it("the bot wins with the champagne cork: it hits one enemy after the other", () => {

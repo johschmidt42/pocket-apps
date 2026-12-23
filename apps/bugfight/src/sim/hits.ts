@@ -62,6 +62,7 @@ import { mosquitoStrikes, needleStole } from "./giantmosquito.ts";
 import { ironStrikes } from "./iron-things.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
+import { onThing } from "./thing-damage.ts";
 
 /** A touch of the body of an enemy counts only near its center: its legs and wings do not hurt. */
 const BODY_PART = 0.8;
@@ -241,7 +242,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
           events.push({ type: "armor-hit", kind: enemy.kind, x: seed.x, y: seed.y });
         }
         countStone(state, seed, enemy, events);
-        simOf(enemy.kind).push?.(enemy, seed, seed.damage, events);
+        simOf(enemy.kind).push?.(enemy, seed, onThing(state, seed.damage), events);
         const damage = damageOf(
           enemy,
           "stone",
@@ -330,7 +331,7 @@ export function fluffHits(state: GameState, events: SimEvent[]): void {
       radius: () => DANDELION.radius,
       strike: (fluff, enemy) => {
         events.push({ type: "fluff-hit", x: fluff.x, y: fluff.y });
-        simOf(enemy.kind).push?.(enemy, fluff, fluff.damage, events);
+        simOf(enemy.kind).push?.(enemy, fluff, onThing(state, fluff.damage), events);
         return damageOf(enemy, "fluff", fluff.damage);
       },
       caught: (fluff) =>

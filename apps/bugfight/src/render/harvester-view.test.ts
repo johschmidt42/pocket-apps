@@ -52,7 +52,7 @@ describe("the picture of the harvester", () => {
 
   it("shows each act of the level: the animals, the reel, the heads, the parts, the steam and the seeds", () => {
     const view = createHarvesterView();
-    const state = createState(3, waveOfHazard("harvester"));
+    const state = createState(3, waveOfHazard("harvester"), { toughness: 0.4 });
     const machine = state.attacks.harvester;
     Object.assign(state.player, { level: 7, barrel: "double", barrelStep: 3 });
     const bot = createBot();

@@ -42,7 +42,7 @@ test("the bot wins the honey chamber with the Kernspucker, and a player that doe
   const level = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "honey-chamber")?.level;
   if (level === undefined) throw new Error("No honey chamber.");
   const [wave = {}] = wavesOfLevel(level);
-  const won = play(2, createBot(), 100, "seeds", wave, { level: 2 });
+  const won = play(2, createBot(), 100, "seeds", wave, { level: 3 });
   expect(won.state.over).toBe("won");
   expect(won.state.player.spots).toBeGreaterThanOrEqual(2);
   // The bot does not chase the pollen: it collects only about 10 of the 70 grains.
@@ -74,8 +74,8 @@ test("the bot saves most eggs from the egg thieves, and a player that does nothi
   if (level === undefined) throw new Error("No egg thieves.");
   const [wave = {}] = wavesOfLevel(level);
   const state = createState(1, wave);
-  Object.assign(state.player, { weapon: "seeds", primary: "seeds", level: 3 });
-  Object.assign(state.player, { barrel: "double", core: "pierce" });
+  Object.assign(state.player, { weapon: "seeds", primary: "seeds", level: 4 });
+  Object.assign(state.player, { barrel: "double", barrelStep: 2, core: "pierce", coreStep: 2 });
   const bot = createBot();
   while (state.over === null && state.tick < 90 * TICKS_PER_SECOND) step(state, bot(state));
   expect(state.over).toBe("won");
@@ -95,8 +95,8 @@ test.each([
     const run = (control: (state: GameState) => Input) => {
       const state = createState(1, waveOfHazard(hazard));
       state.round.budget = pollen;
-      Object.assign(state.player, { weapon: "seeds", primary: "seeds", level: 3 });
-      Object.assign(state.player, { barrel: "double", core: "pierce" });
+      Object.assign(state.player, { weapon: "seeds", primary: "seeds", level: 5 });
+      Object.assign(state.player, { barrel: "double", barrelStep: 3, core: "pierce", coreStep: 2 });
       const events: SimEvent[] = [];
       while (state.over === null && state.tick < 90 * TICKS_PER_SECOND)
         events.push(...step(state, control(state)));
@@ -129,8 +129,8 @@ test("the bot wins the ball rollers, and a player that does nothing loses", () =
   const run = (control: (state: GameState) => Input) => {
     const state = createState(1, wave);
     state.round.budget = level.pollen;
-    Object.assign(state.player, { weapon: "seeds", primary: "seeds", level: 3 });
-    Object.assign(state.player, { barrel: "double", core: "pierce" });
+    Object.assign(state.player, { weapon: "seeds", primary: "seeds", level: 4 });
+    Object.assign(state.player, { barrel: "double", barrelStep: 2, core: "pierce", coreStep: 2 });
     let bowled = 0;
     while (state.over === null && state.tick < 90 * TICKS_PER_SECOND) {
       bowled += step(state, control(state)).filter(({ type }) => type === "bowled").length;

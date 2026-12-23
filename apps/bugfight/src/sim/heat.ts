@@ -14,6 +14,7 @@ import type { LessonHint } from "./lesson.ts";
 import { isPollenFlying } from "./loot.ts";
 import { random } from "./random.ts";
 import type { GameState } from "./state.ts";
+import { onThing } from "./thing-damage.ts";
 
 // "Midday Heat" ("Mittagshitze"): a hazard level in the cactus house. Drops of water on the glass of the roof focus the
 // sun into spots on the floor. Each drop slides down, and its spot wanders with it. A burning spot sets the enemies in it on
@@ -292,7 +293,7 @@ export function roofDropHits(state: GameState, events: SimEvent[]): void {
       (one) => one.hitPoints > 0 && distanceOf(one, shot) < radius + size,
     );
     if (drop === undefined) return false;
-    drop.hitPoints -= damage;
+    drop.hitPoints -= onThing(state, damage);
     if (drop.hitPoints > 0) events.push({ type: "roof-drop-hit", x: shot.x, y: shot.y });
     return true;
   };

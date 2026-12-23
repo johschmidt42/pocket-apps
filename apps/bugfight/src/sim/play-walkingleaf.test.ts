@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { BOSS_WAVES } from "../content/waves.ts";
 import { createBot } from "./bot.ts";
 import { NO_INPUT } from "./input.ts";
-import { play, winsEnough } from "./play-testing.ts";
+import { play, winsEnough, toughnessOf } from "./play-testing.ts";
 
 // Each test plays whole games of some minutes of game time.
 vi.setConfig({ testTimeout: 60_000 });
@@ -31,7 +31,8 @@ const GUN = {
 // lost after 37 seconds. A long game can end in another way on the Linux of the CI: the test asks for 2 wins of 3.
 test("the bot beats the Walking Leaf with the start gear of chapter 6 in most games", () => {
   const won = (seed: number) =>
-    play(seed, createBot(), 160, "seeds", BOSS_WAVES.walkingleaf, GUN).state.over === "won";
+    play(seed, createBot(), 160, "seeds", BOSS_WAVES.walkingleaf, GUN, toughnessOf("chapter6"))
+      .state.over === "won";
   expect(winsEnough([1, 2, 3], 2, won)).toBe(true);
 });
 

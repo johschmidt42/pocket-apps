@@ -3,13 +3,19 @@ import { waveOfChoices } from "../content/rounds.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "./bot.ts";
 import { NO_INPUT } from "./input.ts";
-import { play, winsEnough } from "./play-testing.ts";
+import { play, winsEnough, toughnessOf } from "./play-testing.ts";
 
 // Whole games against the cellar spiders and the millipedes, with the strength of Seven in chapter 5.
 
 vi.setConfig({ testTimeout: 60_000 });
 
-const CHAPTER_5 = { level: 6, barrel: "double", core: "split", coreStep: 3 } as const;
+const CHAPTER_5 = {
+  level: 6,
+  barrel: "double",
+  barrelStep: 3,
+  core: "split",
+  coreStep: 3,
+} as const;
 
 describe("the long legs of the cellar", () => {
   test.each([
@@ -22,7 +28,8 @@ describe("the long legs of the cellar", () => {
     },
   ])("the bot beats $name in $seconds seconds", ({ wave, seconds }) => {
     const won = (seed: number) =>
-      play(seed, createBot(), seconds, "seeds", wave, CHAPTER_5).state.over === "won";
+      play(seed, createBot(), seconds, "seeds", wave, CHAPTER_5, toughnessOf("chapter5")).state
+        .over === "won";
     expect(winsEnough([1, 2, 3], 2, won)).toBe(true);
   });
 

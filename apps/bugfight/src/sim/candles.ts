@@ -16,6 +16,7 @@ import { dropPollen, sendPollen, isPollenFlying } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
 import { PLAYER_HIT_RADIUS, type GameState, type Hawkmoth, type Seed } from "./state.ts";
+import { onThing } from "./thing-damage.ts";
 
 // The candlelight ("Kerzenlicht"): a hazard level in the old vault. Six candles burn on a wheel that turns slowly. Moths,
 // drafts and drops of water put them out. A stone that flies through a flame lights the next wick behind it. With no flame
@@ -405,9 +406,11 @@ export function candleHits(state: GameState, events: SimEvent[]): void {
   const wheel = chandelierOf(state);
   if (wheel === null) return;
   state.seeds = state.seeds.filter(
-    (seed) => !hitsDrop(wheel, seed, seed.radius, seed.damage, events),
+    (seed) => !hitsDrop(wheel, seed, seed.radius, onThing(state, seed.damage), events),
   );
-  state.fluffs = state.fluffs.filter((fluff) => !hitsDrop(wheel, fluff, 8, fluff.damage, events));
+  state.fluffs = state.fluffs.filter(
+    (fluff) => !hitsDrop(wheel, fluff, 8, onThing(state, fluff.damage), events),
+  );
   for (const burst of state.specialBursts)
     for (const drop of wheel.drops)
       if (distanceOf(drop, burst) < 130 * burst.size) drop.hitPoints = 0;

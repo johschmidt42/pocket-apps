@@ -4,7 +4,7 @@ import { createBot } from "./bot.ts";
 import { NO_INPUT } from "./input.ts";
 import { isIronOpen, isIronUntouchable, plateValue } from "./iron-armor.ts";
 import { ironBossOf } from "./iron-parts.ts";
-import { play, winsEnough } from "./play-testing.ts";
+import { play, winsEnough, toughnessOf } from "./play-testing.ts";
 import type { GameState } from "./state.ts";
 
 // Each test plays whole games of up to some minutes of game time: they need more time on the computers of the CI.
@@ -34,7 +34,8 @@ test("the bot beats the Iron Woodlouse in most games, and in each phase there is
     return bot(state);
   };
   const won = (seed: number) =>
-    play(seed, watch, 260, "seeds", BOSS_WAVES.ironwoodlouse, gun).state.over === "won";
+    play(seed, watch, 260, "seeds", BOSS_WAVES.ironwoodlouse, gun, toughnessOf("chapter5")).state
+      .over === "won";
   expect(winsEnough([1, 3, 5], 2, won)).toBe(true);
   expect([...ticks.keys()]).toEqual([1, 2, 3, 4, 5]);
   for (const { all, good } of ticks.values()) expect(good / all).toBeGreaterThan(0.4);

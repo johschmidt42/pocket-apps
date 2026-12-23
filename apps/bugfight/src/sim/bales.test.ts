@@ -20,6 +20,7 @@ import { SIDE_FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
 import { step } from "./step.ts";
+import { toughnessOf } from "./play-testing.ts";
 
 // Some tests play the whole level.
 vi.setConfig({ testTimeout: 60_000 });
@@ -27,7 +28,11 @@ vi.setConfig({ testTimeout: 60_000 });
 /** A level with only these bales, and no guests. Seven is safe in a corner. */
 function levelWith(bales: BaleStart[], guests: typeof BALES.guests = []): GameState {
   const wave = waveOfHazard("bales");
-  const state = createState(1, { ...wave, bales: { bales, guests } }, { view: "side" });
+  const state = createState(
+    1,
+    { ...wave, bales: { bales, guests } },
+    { view: "side", ...toughnessOf("chapter7") },
+  );
   state.player.immortal = true;
   return state;
 }

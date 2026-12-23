@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { BOSS_WAVES } from "../content/waves.ts";
 import { createBot } from "./bot.ts";
 import { NO_INPUT } from "./input.ts";
-import { play, winsEnough } from "./play-testing.ts";
+import { play, winsEnough, toughnessOf } from "./play-testing.ts";
 
 // Whole games: one takes about 0.5 s here, and up to ten times as long on the CI.
 vi.setConfig({ testTimeout: 60_000 });
@@ -29,7 +29,8 @@ const GUN = {
 describe("whole games against the Atlas Moth", () => {
   test("a player with the gear of the start of chapter 6 wins in about 60 to 110 seconds", () => {
     const games = [1, 2, 3].map(
-      (seed) => () => play(seed, createBot(), 200, "seeds", BOSS_WAVES.atlasmoth, GUN),
+      (seed) => () =>
+        play(seed, createBot(), 200, "seeds", BOSS_WAVES.atlasmoth, GUN, toughnessOf("chapter6")),
     );
     const won = winsEnough(games, 2, (game) => {
       const { state, seconds } = game();

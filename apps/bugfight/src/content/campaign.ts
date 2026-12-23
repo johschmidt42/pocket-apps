@@ -553,6 +553,12 @@ export type CampaignPart = {
   scene: SceneName;
   /** These kinds of enemies have this many times their hit points in the part: Seven comes with a stronger weapon. */
   tougher?: Partial<Record<EnemyKindName, number>>;
+  /**
+   * Optional. All enemies of the part have this many times their hit points, on top of `tougher`: also the new kinds and
+   * the bosses. Below 1, it makes a chapter weaker as a whole. The numbers of chapters 4 to 7 are from before 100.2, when the fire power grew
+   * much faster (3.8 times at the level 7, now 2.2 times).
+   */
+  toughness?: number;
   levels: CampaignLevel[];
 };
 
@@ -1657,6 +1663,7 @@ export const CAMPAIGN: CampaignPart[] = [
     id: "chapter4",
     scene: "pond",
     tougher: CHAPTER_4_TOUGHER,
+    toughness: 0.7,
     levels: [
       // The second fork of the stones, the first level of the chapter: a coating on top of them.
       {
@@ -1877,6 +1884,7 @@ export const CAMPAIGN: CampaignPart[] = [
     id: "chapter5",
     scene: "cellar",
     tougher: CHAPTER_5_TOUGHER,
+    toughness: 0.55,
     levels: [
       // The fifth fork, the first level of the chapter: an attachment on top of the barrel.
       {
@@ -2124,6 +2132,7 @@ export const CAMPAIGN: CampaignPart[] = [
     id: "chapter6",
     scene: "greenhouse",
     tougher: CHAPTER_6_TOUGHER,
+    toughness: 0.5,
     levels: [
       // The first level of the chapter: the workshop on the potting bench. The mentor brings the double holster.
       {
@@ -2359,6 +2368,7 @@ export const CAMPAIGN: CampaignPart[] = [
     id: "chapter7",
     scene: "sunflowers",
     tougher: CHAPTER_7_TOUGHER,
+    toughness: 0.43,
     levels: [
       // The first level of the chapter: the fork of the drum, at the edge of the field.
       {

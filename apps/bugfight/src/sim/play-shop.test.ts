@@ -13,7 +13,7 @@ vi.setConfig({ testTimeout: 60_000 });
 const { level } = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "grill")!;
 
 /** What a player has at the start of chapter 4. */
-const GUN = { level: 5, barrel: "double" } as const;
+const GUN = { level: 5, barrel: "double", barrelStep: 3 } as const;
 
 describe("the things of the workshops of chapter 4 in a whole level", () => {
   // Each coating on one kind of stones: all pairs take too long here (the table in `DESIGN.md` has them).

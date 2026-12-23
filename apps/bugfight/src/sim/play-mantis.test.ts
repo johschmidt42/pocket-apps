@@ -3,7 +3,7 @@ import { BOSS_WAVES } from "../content/waves.ts";
 import { createBot } from "./bot.ts";
 import { NO_INPUT } from "./input.ts";
 import { mantisOf } from "./mantis-lanes.ts";
-import { play, winsEnough } from "./play-testing.ts";
+import { play, winsEnough, toughnessOf } from "./play-testing.ts";
 import type { GameState } from "./state.ts";
 
 // Each test plays whole games of up to some minutes of game time: they need more time on the computers of the CI.
@@ -36,7 +36,7 @@ test("the bot beats the praying mantis in most games, in 90 to 130 seconds, and 
     return bot(state);
   };
   const won = (seed: number) => {
-    const game = play(seed, watch, 200, "seeds", BOSS_WAVES.mantis, GUN);
+    const game = play(seed, watch, 200, "seeds", BOSS_WAVES.mantis, GUN, toughnessOf("chapter6"));
     seconds.push(game.seconds);
     return game.state.over === "won";
   };
