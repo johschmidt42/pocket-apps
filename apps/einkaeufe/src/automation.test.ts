@@ -83,6 +83,15 @@ describe("addEntry", () => {
     expect(addEntry(FILE, entry, SOURCE, NOW).status).toBe("added");
   });
 
+  it("adds two purchases of the same shop, day and amount if both have no time", () => {
+    const entry = { ...ENTRY, time: null };
+    const first = addEntry(FILE, entry, SOURCE, NOW);
+    if (first.status !== "added") throw new Error(first.status);
+    const second = { ...SOURCE, id: "00000000000000b2" };
+    expect(addEntry(first.text, entry, second, NOW).status).toBe("added");
+    expect(addEntry(first.text, entry, SOURCE, NOW).status).toBe("known");
+  });
+
   it("starts with an empty file, and writes umlauts in the file name as letters", () => {
     const result = addEntry(emptyFile(), { ...ENTRY, store: "Müller" }, SOURCE, NOW);
     expect(result).toMatchObject({ fileName: "2026-12-19-mueller-00000000000000a1.pdf" });
