@@ -4,10 +4,11 @@
 
 import { newDataFile, readCurrentData, withData } from "@pocket-apps/core/data-file/shape";
 import { newId } from "@pocket-apps/core/new-id";
-import { slugWords } from "@pocket-apps/core/receipt-file/names";
+import { slugWords, uniqueName } from "@pocket-apps/core/receipt-file/names";
+import { fileExtension } from "@pocket-apps/core/receipt-file/types";
 import { z } from "zod";
 import { itemSchema, purchaseSchema, schema, type Item, type Purchase } from "./data-shape.ts";
-import { amountOf, duplicateOf, noteCount, savePurchase } from "./purchases.ts";
+import { amountOf, duplicateOf, noteCount, savePurchase, takenNames } from "./purchases.ts";
 import { READ_INSTRUCTIONS } from "./read-instructions.ts";
 
 const fields = itemSchema.shape;
@@ -43,6 +44,8 @@ export type Source = {
   extension: string;
   /** The media type, for example "application/pdf". */
   type: string;
+  /** Names in the app folder that the data does not know, for example of a run that stopped. */
+  takenNames?: readonly string[];
 };
 
 export type AddResult =
@@ -124,9 +127,12 @@ export function addEntry(
   if (problems.length > 0) return { status: "wrong", problems };
 
   const known = knownArticles(data.purchases);
-  // The ID makes the name unique. Thus a run that stopped can write the same file again.
-  const name = [parsed.data.date, ...slugWords(parsed.data.store), source.id].join("-");
-  const fileName = `${name}${source.extension}`;
+  // The same names as in the app: "2026-12-09-edeka.pdf", and "-2" for the next one of the day.
+  const fileName = uniqueName(
+    [parsed.data.date, ...slugWords(parsed.data.store)].join("-"),
+    fileExtension({ name: source.extension, type: source.type }),
+    new Set([...takenNames(data, source.id), ...(source.takenNames ?? [])]),
+  );
   const purchase: Purchase = {
     id: source.id,
     ...parsed.data,

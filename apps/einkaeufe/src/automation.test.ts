@@ -57,7 +57,7 @@ describe("addEntry", () => {
   it("adds the purchase and keeps the others", () => {
     const result = add();
     if (result.status !== "added") throw new Error(result.status);
-    expect(result.fileName).toBe("2026-12-19-edeka-00000000000000a1.pdf");
+    expect(result.fileName).toBe("2026-12-19-edeka.pdf");
     expect(result.title).toBe("Edeka, 2026-12-19, 2,25 €, 3 lines, 2 doubts");
     expect(result.notes).toEqual(["Milch: Frisch oder haltbar?", "Bananen: Bio oder nicht?"]);
     const saved = JSON.parse(result.text) as { savedAt: string; data: unknown };
@@ -92,9 +92,27 @@ describe("addEntry", () => {
     expect(addEntry(first.text, entry, SOURCE, NOW).status).toBe("known");
   });
 
+  it("counts up if the data or the folder has a file with this name", () => {
+    const first = add();
+    if (first.status !== "added") throw new Error(first.status);
+    const other = { ...ENTRY, time: "18:00" };
+    const second = { ...SOURCE, id: "00000000000000b2", extension: ".JPEG", type: "image/jpeg" };
+    expect(addEntry(first.text, other, second, NOW)).toMatchObject({
+      fileName: "2026-12-19-edeka.jpg",
+    });
+    const third = { ...SOURCE, id: second.id };
+    expect(addEntry(first.text, other, third, NOW)).toMatchObject({
+      fileName: "2026-12-19-edeka-2.pdf",
+    });
+    const takenNames = ["2026-12-19-edeka-2.pdf"];
+    expect(addEntry(first.text, other, { ...third, takenNames }, NOW)).toMatchObject({
+      fileName: "2026-12-19-edeka-3.pdf",
+    });
+  });
+
   it("starts with an empty file, and writes umlauts in the file name as letters", () => {
     const result = addEntry(emptyFile(), { ...ENTRY, store: "Müller" }, SOURCE, NOW);
-    expect(result).toMatchObject({ fileName: "2026-12-19-mueller-00000000000000a1.pdf" });
+    expect(result).toMatchObject({ fileName: "2026-12-19-mueller.pdf" });
   });
 
   it("keeps the name of a discount that repeats the text of an article", () => {
