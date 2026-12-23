@@ -3,6 +3,7 @@ import {
   ROACH_KING as BOSS,
   ROACH_POTATO as POTATO,
 } from "../content/roachking.ts";
+import { cheapest, placesAround } from "./bot-places.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { distanceToLine } from "./geometry.ts";
@@ -115,19 +116,11 @@ export function fightRoachKing(state: GameState): (Point & { fire: boolean }) | 
       });
     return on(1) + (on(0.2) + on(0.5)) * 0.6;
   };
-  const places = [want, { x: player.x, y: player.y }];
-  for (let direction = 0; direction < DIRECTIONS; direction++) {
-    const angle = (direction / DIRECTIONS) * 2 * Math.PI;
-    for (const far of DISTANCES)
-      places.push({ x: player.x + Math.cos(angle) * far, y: player.y + Math.sin(angle) * far });
-  }
-  let best = want;
-  let least = Infinity;
-  for (const place of places) {
-    const score = dangerOf(place) * 100 + Math.hypot(place.x - want.x, place.y - want.y);
-    if (score >= least) continue;
-    least = score;
-    best = place;
-  }
+  const places = [{ x: player.x, y: player.y }, ...placesAround(player, DIRECTIONS, DISTANCES)];
+  const best = cheapest(
+    want,
+    places,
+    (place) => dangerOf(place) * 100 + Math.hypot(place.x - want.x, place.y - want.y),
+  );
   return { ...best, fire };
 }

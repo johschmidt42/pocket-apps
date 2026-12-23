@@ -1,8 +1,8 @@
 import { MANTIS as BOSS, MANTIS_NYMPH } from "../content/mantis.ts";
+import { createPilot, type Danger, isUnderTarget, LOOK_STEP, near } from "./bot-pilot.ts";
 import { clamp } from "./curves.ts";
-import { ticksOf, type Point } from "./enemy-helpers.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
-import { alongLine } from "./geometry.ts";
+import type { Point } from "./enemy-helpers.ts";
+import { TICK_SECONDS } from "./field.ts";
 import { isMantisHarmless, mantisFactor } from "./mantis.ts";
 import { oothecasOf } from "./mantis-brood.ts";
 import { bodyCircles, inLane, mantisOf, mantisTargets, strikeIn } from "./mantis-lanes.ts";
@@ -14,33 +14,10 @@ import { PLAYER_HIT_RADIUS, type GameState, type Mantis } from "./state.ts";
  * prays it waits out of her reach, as a player does.
  */
 
-/** The bot flies at this speed, in field units per second (as in `bot.ts`). */
-const SPEED = 700;
-/** The places that the bot looks at: in so many directions, at these distances. */
-const DIRECTIONS = 16;
-const REACHES = [60, 130, 220, 330];
-/** The bot stays this far from the edges of the field. */
-const EDGE = 40;
-/** It looks this far ahead, in this step (seconds). */
-const AHEAD = 0.48;
-const STEP = 0.06;
-const TIMES = Array.from({ length: Math.round(AHEAD / STEP) + 1 }, (_, index) => index * STEP);
 /** The bot keeps this far more from each danger than it must. */
 const MARGIN = 8;
-/** The bot stays with its last choice, if no other place is better than this. */
-const STAY = 45;
-/** It looks again after this time, or at once when the boss does something new. */
-const LOOK_SECONDS = 0.24;
-/** The cost of a hit: a later one is a little less bad, because something can change until then. */
-const HIT = 2200;
 /** The bot fights from this height. */
 const LOW = -320;
-
-/** True if something hits this place in this time from now (seconds). */
-type Danger = (at: Point, seconds: number) => boolean;
-
-const near = (at: Point, place: Point, keep: number) =>
-  Math.hypot(at.x - place.x, at.y - place.y) < keep;
 
 /** Her strike: the lane hurts from the moment it starts, for the time that her arms are out. */
 function laneDanger(boss: Mantis): Danger | null {
@@ -49,8 +26,8 @@ function laneDanger(boss: Mantis): Danger | null {
   if (lane === null || starts === null) return null;
   const { outSeconds, holdSeconds } = BOSS.strike;
   return (at, seconds) =>
-    seconds >= starts - STEP &&
-    seconds <= starts + outSeconds + holdSeconds + STEP &&
+    seconds >= starts - LOOK_STEP &&
+    seconds <= starts + outSeconds + holdSeconds + LOOK_STEP &&
     inLane(lane, at, PLAYER_HIT_RADIUS + MARGIN);
 }
 
@@ -125,18 +102,6 @@ function dangersOf(state: GameState, boss: Mantis): Danger[] {
   return dangers;
 }
 
-/** The cost of the hits on the way to a place and at it. */
-function costOf(player: Point, to: Point, dangers: readonly Danger[]): number {
-  if (Math.abs(to.x) > FIELD.width / 2 - EDGE || Math.abs(to.y) > FIELD.height / 2 - EDGE)
-    return 3 * HIT;
-  let cost = 0;
-  for (const seconds of TIMES) {
-    const at = alongLine({ from: player, to }, seconds * SPEED);
-    if (dangers.some((hits) => hits(at, seconds))) cost += HIT * (1 - seconds / 2);
-  }
-  return cost;
-}
-
 /** The lowest circle of her body or her arms that the stones hit: under it the bot fires. */
 function lowestTarget(boss: Mantis): Point {
   const circles = mantisTargets(boss);
@@ -169,61 +134,23 @@ export type MantisPlan = Point & { fire: boolean };
  * `undefined` without her.
  */
 export function createMantisPilot(): (state: GameState) => MantisPlan | undefined {
-  let last: Point | null = null;
-  let now: Point | null = null;
-  let waitTicks = 0;
-  let seen = "";
-  const look = (state: GameState, boss: Mantis): Point => {
-    const { player } = state;
-    const goal = goalOf(state, boss);
-    const dangers = dangersOf(state, boss);
-    if (costOf(player, goal, dangers) === 0) {
-      last = null;
-      return goal;
-    }
-    const wayOf = (place: Point) =>
-      0.5 * Math.hypot(place.x - goal.x, place.y - goal.y) +
-      0.4 * Math.hypot(place.x - player.x, place.y - player.y);
-    const around = Array.from({ length: DIRECTIONS }, (_, direction) => {
-      const angle = (direction / DIRECTIONS) * 2 * Math.PI;
-      return REACHES.map((reach) => ({
-        x: player.x + Math.cos(angle) * reach,
-        y: player.y + Math.sin(angle) * reach,
-      }));
-    }).flat();
-    let best = last ?? { x: player.x, y: player.y };
-    let least = wayOf(best) - STAY + costOf(player, best, dangers);
-    for (const place of [goal, { x: player.x, y: player.y }, ...around]) {
-      const way = wayOf(place);
-      if (way >= least) continue;
-      const cost = way + costOf(player, place, dangers);
-      if (cost >= least) continue;
-      best = place;
-      least = cost;
-    }
-    last = best;
-    return best;
-  };
+  const pilot = createPilot<Mantis>({
+    bossOf: mantisOf,
+    goalOf,
+    dangersOf,
+    reaches: [60, 130, 220, 330],
+    ahead: 0.48,
+    lookSeconds: 0.24,
+    // It looks again when she does something new, and when the aim of her strike is fixed.
+    doing: (state, boss) => {
+      const locked = boss.state === "cocking" && (strikeIn(boss) ?? 1) <= BOSS.strike.lockSeconds;
+      return `${boss.state}-${String(locked)}-${String(state.enemies.length)}`;
+    },
+  });
   return (state) => {
     const boss = mantisOf(state);
-    if (boss === undefined) return undefined;
-    waitTicks -= 1;
-    // It looks again when she does something new, and when the aim of her strike is fixed.
-    const locked = boss.state === "cocking" && (strikeIn(boss) ?? 1) <= BOSS.strike.lockSeconds;
-    const doing = `${boss.state}-${String(locked)}-${String(state.enemies.length)}`;
-    if (now === null || waitTicks <= 0 || doing !== seen) {
-      now = look(state, boss);
-      waitTicks = ticksOf(LOOK_SECONDS);
-      seen = doing;
-    }
-    const { player } = state;
-    const over =
-      mantisTargets(boss).some(
-        ({ x, y, radius }) => y > player.y && Math.abs(x - player.x) < radius + 10,
-      ) ||
-      state.enemies.some(
-        ({ x, y, kind }) => kind !== "mantis" && y > player.y && Math.abs(x - player.x) < 40,
-      );
-    return { ...now, fire: over };
+    const place = pilot(state);
+    if (boss === undefined || place === undefined) return undefined;
+    return { ...place, fire: isUnderTarget(state, mantisTargets(boss), "mantis") };
   };
 }

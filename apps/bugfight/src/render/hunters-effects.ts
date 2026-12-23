@@ -1,6 +1,6 @@
 import { Color } from "three";
 import type { SimEvent } from "../sim/events.ts";
-import type { PetalTint } from "../sim/state-hunters.ts";
+import type { PetalTint } from "../sim/state.ts";
 import type { Burst, Particles } from "./particles.ts";
 
 /**

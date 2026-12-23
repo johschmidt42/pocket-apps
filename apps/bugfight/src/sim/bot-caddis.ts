@@ -1,6 +1,7 @@
 import { distanceToLine } from "./geometry.ts";
 import { CADDIS as BOSS } from "../content/caddis.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
+import { BOT_SPEED, placesAround } from "./bot-places.ts";
 import { isCaddisHarmless, isCaddisOpen, isCaddisUntouchable } from "./caddis.ts";
 import { caddisOf, frontPiece, houseOf, isNaked } from "./caddis-house.ts";
 import { loopPlace, thingRadius } from "./caddis-things.ts";
@@ -28,8 +29,6 @@ const EDGE = 40;
 /** The bot looks at places in this many directions, in these distances. */
 const DIRECTIONS = 16;
 const DISTANCES = [40, 95, 170, 270];
-/** It flies so fast (`bot.ts`), and it looks at the dangers so long before and after it is at a place, in seconds. */
-const SPEED = 700;
 const LOOKS = [0, 0.12, 0.26, 0.42];
 /** It keeps this much more than needed from a danger. */
 const MARGIN = 24;
@@ -212,7 +211,7 @@ export function fightCaddis(state: GameState): (Point & { fire: boolean }) | und
   const look = (place: Point) => {
     if (Math.abs(place.x) > maxX || Math.abs(place.y) > maxY) return;
     const far = Math.hypot(place.x - player.x, place.y - player.y);
-    const arrive = far / SPEED;
+    const arrive = far / BOT_SPEED;
     const middle = { x: (place.x + player.x) / 2, y: (place.y + player.y) / 2 };
     // The way there costs least to count: a place that is too bad already needs no more.
     let harm = Math.abs(place.x - wish.x) * 0.9 + Math.abs(place.y - wish.y) * 0.35;
@@ -232,14 +231,7 @@ export function fightCaddis(state: GameState): (Point & { fire: boolean }) | und
       x: player.x + ((wish.x - player.x) / gap) * 120,
       y: player.y + ((wish.y - player.y) / gap) * 120,
     });
-  for (let index = 0; index < DIRECTIONS; index++) {
-    const angle = (index * 2 * Math.PI) / DIRECTIONS;
-    for (const distance of DISTANCES)
-      look({
-        x: player.x + Math.cos(angle) * distance,
-        y: player.y + Math.sin(angle) * distance,
-      });
-  }
+  for (const place of placesAround(player, DIRECTIONS, DISTANCES)) look(place);
   // It fires when something is over it: the boss, a net, or a thing that comes.
   const over = state.enemies.some(
     (enemy) =>

@@ -1,11 +1,11 @@
 import { CLICK_BEETLE, LOCUST } from "../content/hoppers.ts";
+import { placesAround } from "./bot-places.ts";
 import { isOnBack } from "./clickbeetles.ts";
 import { clamp } from "./curves.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { pointInRiver } from "./locust-river.ts";
 import { flockOfLocust } from "./locusts.ts";
-import type { ClickBeetle, Locust } from "./state-hoppers.ts";
-import type { GameState } from "./state.ts";
+import type { GameState, ClickBeetle, Locust } from "./state.ts";
 
 /**
  * How the bot (`bot.ts`) gets along with the locusts and the click beetles: it looks at some places around it, and goes to
@@ -137,15 +137,7 @@ export function fightHoppers(
   const { player } = state;
   const goal = { x: underBack(state) ?? want.x, y: want.y };
   const dangers = dangersOf(state);
-  const places: Point[] = [goal, player];
-  for (const distance of DISTANCES)
-    for (let turn = 0; turn < DIRECTIONS; turn++) {
-      const angle = (turn / DIRECTIONS) * 2 * Math.PI;
-      places.push({
-        x: player.x + Math.cos(angle) * distance,
-        y: player.y + Math.sin(angle) * distance,
-      });
-    }
+  const places = [goal, player, ...placesAround(player, DIRECTIONS, DISTANCES)];
   const { left, right, top, bottom } = state.field;
   let best: Point = player;
   let least = Infinity;

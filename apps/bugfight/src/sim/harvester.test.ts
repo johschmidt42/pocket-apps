@@ -24,8 +24,7 @@ import {
   isHarvesterOn,
 } from "./harvester.ts";
 import { NO_INPUT } from "./input.ts";
-import { createState, type GameState } from "./state.ts";
-import type { Harvester } from "./state-harvester.ts";
+import { createState, type GameState, type Harvester } from "./state.ts";
 import { step } from "./step.ts";
 
 // Some tests play a minute of game time.

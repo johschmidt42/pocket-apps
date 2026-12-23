@@ -1,4 +1,5 @@
 import { DEATHWATCH as BOSS } from "../content/deathwatch.ts";
+import { BOT_SPEED, placesAround } from "./bot-places.ts";
 import { clamp } from "./curves.ts";
 import { circlesOf, headAt, isInReach, PLACES } from "./deathwatch-barrel.ts";
 import {
@@ -27,8 +28,6 @@ const EDGE = 22;
 /** The bot looks at places in this many directions, in these distances. */
 const DIRECTIONS = 16;
 const DISTANCES = [35, 85, 160, 260, 420];
-/** It flies so fast (`bot.ts`), and it looks at the dangers so long after it is at a place, in seconds. */
-const SPEED = 700;
 const LOOKS = [0, 0.08, 0.17, 0.27, 0.38, 0.5, 0.65, 0.85, 1.1];
 /** It keeps this much more than needed from a danger. */
 const MARGIN = 20;
@@ -191,7 +190,7 @@ export function fightDeathwatch(state: GameState): (Point & { fire: boolean }) |
   const look = (place: Point) => {
     if (Math.abs(place.x) > maxX || Math.abs(place.y) > maxY) return;
     const far = Math.hypot(place.x - player.x, place.y - player.y);
-    const arrive = far / SPEED;
+    const arrive = far / BOT_SPEED;
     let harm = Math.abs(place.x - wish.x) * 0.8 + Math.abs(place.y - wish.y) * 0.3;
     if (place.x < player.x) harm += LEFT;
     if (harm < least) harm += harmOfRam(boss, place);
@@ -213,13 +212,6 @@ export function fightDeathwatch(state: GameState): (Point & { fire: boolean }) |
   const gap = Math.max(Math.hypot(wish.x - player.x, wish.y - player.y), 1);
   const step = Math.min(gap, 120) / gap;
   look({ x: player.x + (wish.x - player.x) * step, y: player.y + (wish.y - player.y) * step });
-  for (let index = 0; index < DIRECTIONS; index++) {
-    const angle = (index * 2 * Math.PI) / DIRECTIONS;
-    for (const distance of DISTANCES)
-      look({
-        x: player.x + Math.cos(angle) * distance,
-        y: player.y + Math.sin(angle) * distance,
-      });
-  }
+  for (const place of placesAround(player, DIRECTIONS, DISTANCES)) look(place);
   return { ...best, fire };
 }

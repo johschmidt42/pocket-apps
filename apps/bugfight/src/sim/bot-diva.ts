@@ -1,4 +1,5 @@
 import { DIVA as BOSS, DIVA_CHOIR } from "../content/diva.ts";
+import { BOT_SPEED, cheapest, placesAround } from "./bot-places.ts";
 import {
   divaOf,
   divaPhase,
@@ -20,8 +21,6 @@ import type { Diva, GameState } from "./state.ts";
  * a drum while she sings, else under her body.
  */
 
-/** The bot flies at this speed (`bot.ts`). */
-const SPEED = 700;
 /** It looks this far ahead, in these steps. */
 const AHEAD_SECONDS = 1.3;
 const STEP_SECONDS = 0.05;
@@ -123,7 +122,7 @@ export function fightDiva(state: GameState, usual: Point): (Point & { fire: bool
     const far = Math.hypot(place.x - player.x, place.y - player.y);
     let cost = 0;
     for (let seconds = 0; seconds <= AHEAD_SECONDS; seconds += STEP_SECONDS) {
-      const part = Math.min((seconds * SPEED) / Math.max(far, 1), 1);
+      const part = Math.min((seconds * BOT_SPEED) / Math.max(far, 1), 1);
       const at = {
         x: player.x + (place.x - player.x) * part,
         y: player.y + (place.y - player.y) * part,
@@ -135,19 +134,11 @@ export function fightDiva(state: GameState, usual: Point): (Point & { fire: bool
     const off = Math.abs(place.x - want.x) + Math.abs(place.y - want.y) * 0.5;
     return cost * 4000 + (wide + high) * 100 + off;
   };
-  const places: Point[] = [want, { x: player.x, y: player.y }, { x: want.x, y: usual.y }];
-  for (let direction = 0; direction < DIRECTIONS; direction++) {
-    const angle = (direction / DIRECTIONS) * 2 * Math.PI;
-    for (const far of DISTANCES)
-      places.push({ x: player.x + Math.cos(angle) * far, y: player.y + Math.sin(angle) * far });
-  }
-  let best = want;
-  let least = Infinity;
-  for (const place of places) {
-    const cost = costOf(place);
-    if (cost >= least) continue;
-    least = cost;
-    best = place;
-  }
+  const places = [
+    { x: player.x, y: player.y },
+    { x: want.x, y: usual.y },
+    ...placesAround(player, DIRECTIONS, DISTANCES),
+  ];
+  const best = cheapest(want, places, costOf);
   return { ...best, fire: Math.abs(player.x - boss.x) < FIRE_WIDTH };
 }

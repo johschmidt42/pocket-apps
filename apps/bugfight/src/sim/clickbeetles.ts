@@ -13,8 +13,7 @@ import type { HitBy } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
-import type { ClickBeetle } from "./state-hoppers.ts";
-import type { Enemy, GameState } from "./state.ts";
+import type { Enemy, GameState, ClickBeetle } from "./state.ts";
 import { aimPointOf } from "./target.ts";
 
 // The click beetle ("Schnellkäfer", chapter 7). Its back is a shield: it dives at Seven back first. When it misses, or when

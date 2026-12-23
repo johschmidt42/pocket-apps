@@ -1,5 +1,6 @@
 import { alongLine, distanceToLine } from "./geometry.ts";
 import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "../content/waspqueen.ts";
+import { BOT_SPEED, placesAround } from "./bot-places.ts";
 import { BOARD, burstTimes, cellAt, cellCenter, cellsApart } from "./comb-cells.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD } from "./field.ts";
@@ -14,8 +15,6 @@ import { isParrying, isWaspHarmless, waspLane } from "./waspqueen.ts";
  * of paper, and it does not shoot at her parry.
  */
 
-/** The speed of the bot, as in `bot.ts`. */
-const SPEED = 700;
 /** The bot stays this far from the edges of the field. */
 const EDGE = 40;
 /** The bot looks in this many directions, at these distances. */
@@ -37,7 +36,7 @@ function dangerOf(state: GameState, boss: WaspQueen, to: Point): number {
   const { player } = state;
   if (Math.abs(to.x) > FIELD.width / 2 - EDGE || Math.abs(to.y) > FIELD.height / 2 - EDGE)
     return 5000;
-  const arrive = Math.hypot(to.x - player.x, to.y - player.y) / SPEED;
+  const arrive = Math.hypot(to.x - player.x, to.y - player.y) / BOT_SPEED;
   let danger = 0;
 
   // The cells: none may burst under the bot, at the place or on the way.
@@ -47,7 +46,7 @@ function dangerOf(state: GameState, boss: WaspQueen, to: Point): number {
     const seconds = arrive * part;
     for (const burst of burstTimes(
       boss.cells,
-      cellAt(alongLine({ from: player, to }, seconds * SPEED)),
+      cellAt(alongLine({ from: player, to }, seconds * BOT_SPEED)),
     ))
       if (Math.abs(burst - seconds) < 0.12) danger += 700;
   }
@@ -85,7 +84,7 @@ function dangerOf(state: GameState, boss: WaspQueen, to: Point): number {
   for (const drop of state.drops) {
     const keep = drop.radius + PLAYER_HIT_RADIUS + MARGIN;
     const hits = STING_STEPS.some((seconds) => {
-      const at = alongLine({ from: player, to }, seconds * SPEED);
+      const at = alongLine({ from: player, to }, seconds * BOT_SPEED);
       const x = drop.x + drop.speedX * seconds;
       const y = drop.y + drop.speedY * seconds;
       return Math.hypot(at.x - x, at.y - y) < keep;
@@ -146,15 +145,8 @@ export function fightWaspQueen(
     player,
     ...laneExits(boss, player),
     ...BOARD.filter((cell) => cellsApart(cell, own) <= 2).map(cellCenter),
+    ...placesAround(player, DIRECTIONS, REACHES),
   ];
-  for (let direction = 0; direction < DIRECTIONS; direction++) {
-    const angle = (direction / DIRECTIONS) * 2 * Math.PI;
-    for (const reach of REACHES)
-      places.push({
-        x: player.x + Math.cos(angle) * reach,
-        y: player.y + Math.sin(angle) * reach,
-      });
-  }
   let best: { place: Point; cost: number } | undefined;
   for (const place of places) {
     const way =

@@ -1,4 +1,5 @@
 import { LEAF_NYMPH, WALKING_LEAF as BOSS } from "../content/walkingleaf.ts";
+import { BOT_SPEED, cheapest, placesAround } from "./bot-places.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD } from "./field.ts";
 import type { GameState, LeafNymph } from "./state.ts";
@@ -78,24 +79,17 @@ export function fightWalkingLeaf(state: GameState, want: Point): Point | undefin
     const onWay = (part: number) =>
       dangerAt(
         { x: player.x + (place.x - player.x) * part, y: player.y + (place.y - player.y) * part },
-        (far * part) / 700,
+        (far * part) / BOT_SPEED,
       );
-    return dangerAt(place, far / 700) + onWay(0.5) + onWay(Math.min(30 / Math.max(far, 30), 1));
+    return (
+      dangerAt(place, far / BOT_SPEED) + onWay(0.5) + onWay(Math.min(30 / Math.max(far, 30), 1))
+    );
   };
   if (dangerOf(want) === 0) return undefined;
-  let best = want;
-  let least = Infinity;
-  const places = [want, { x: player.x, y: player.y }];
-  for (let direction = 0; direction < DIRECTIONS; direction++) {
-    const angle = (direction / DIRECTIONS) * 2 * Math.PI;
-    for (const far of DISTANCES)
-      places.push({ x: player.x + Math.cos(angle) * far, y: player.y + Math.sin(angle) * far });
-  }
-  for (const place of places) {
-    const score = dangerOf(place) * 100 + Math.hypot(place.x - want.x, place.y - want.y);
-    if (score >= least) continue;
-    least = score;
-    best = place;
-  }
-  return best;
+  const places = [{ x: player.x, y: player.y }, ...placesAround(player, DIRECTIONS, DISTANCES)];
+  return cheapest(
+    want,
+    places,
+    (place) => dangerOf(place) * 100 + Math.hypot(place.x - want.x, place.y - want.y),
+  );
 }

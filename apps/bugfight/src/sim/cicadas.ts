@@ -12,8 +12,13 @@ import {
   openGapRing,
   turnGap,
 } from "./song-rings.ts";
-import { PLAYER_HIT_RADIUS, type Enemy, type GameState } from "./state.ts";
-import type { Cicada, CicadaAttack } from "./state-hunters.ts";
+import {
+  PLAYER_HIT_RADIUS,
+  type Enemy,
+  type GameState,
+  type Cicada,
+  type CicadaAttack,
+} from "./state.ts";
 import { aimPointOf } from "./target.ts";
 
 // The cicada ("Singzikade", chapter 7). It sits on a stalk and sings: rings with one gap grow from it (`song-rings.ts`). They

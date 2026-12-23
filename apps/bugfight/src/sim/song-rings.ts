@@ -1,6 +1,7 @@
 import { shortestTurn } from "./curves.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
+import { ringLineTouches } from "./ring-line.ts";
 
 /**
  * A ring of sound with one gap: it grows from its middle, and its line hurts. The gap is a safe way through. The cicadas
@@ -81,11 +82,9 @@ export function offGapOf(ring: GapRing, { x, y }: Point): number {
 /** True if the line of a ring touches a circle at this place. A circle in the gap does not touch it. */
 export function gapRingTouches(ring: GapRing, at: Point, radius: number): boolean {
   if (!gapRingHurts(ring)) return false;
-  const far = Math.hypot(at.x - ring.x, at.y - ring.y);
-  if (Math.abs(far - ring.radius) > ring.half + radius) return false;
+  const line = { ...ring, gaps: [{ angle: ring.gap, half: ring.gapHalf }] };
   // The most part of the circle must be in the gap: the ends of the line are round and forgiving.
-  const room = (radius * 0.5) / Math.max(far, 1);
-  return Math.abs(offGapOf(ring, at)) > ring.gapHalf - room;
+  return ringLineTouches(line, { x: at.x, y: at.y, radius }, radius * 0.5);
 }
 
 /**

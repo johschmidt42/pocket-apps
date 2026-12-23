@@ -3,7 +3,7 @@ import { clamp, smooth } from "./curves.ts";
 import { ticksOf, type Heading, type Point } from "./enemy-helpers.ts";
 import type { Field } from "./field.ts";
 import type { Side } from "./state-enemy-base.ts";
-import type { RiverStone } from "./state-hoppers.ts";
+import type { RiverStone } from "./state.ts";
 
 // The river of the locusts (chapter 7), only its geometry: the courses over the field, the place of a locust in the river, and
 // the way of the river around a stone. `locusts.ts` lets the flocks flow along it. See `LOCUST` in `content/hoppers.ts`.

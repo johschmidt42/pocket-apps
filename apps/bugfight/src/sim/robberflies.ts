@@ -4,8 +4,7 @@ import { aimAt, setState, ticksOf, type Heading, type Point } from "./enemy-help
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
-import type { Enemy, GameState } from "./state.ts";
-import type { Quarry, RobberFly, RobberFlyAttack } from "./state-hunters.ts";
+import type { Enemy, GameState, Quarry, RobberFly, RobberFlyAttack } from "./state.ts";
 import { aimPointOf } from "./target.ts";
 
 // The robber fly ("Raubfliege", chapter 7): the best hunter of the air. It waits at an edge. Its aim line leads Seven: it goes

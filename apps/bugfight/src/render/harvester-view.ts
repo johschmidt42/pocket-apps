@@ -21,8 +21,7 @@ import {
   placeOnMachine,
   stationNow,
 } from "../sim/harvester-places.ts";
-import type { GameState } from "../sim/state.ts";
-import type { Harvester } from "../sim/state-harvester.ts";
+import type { GameState, Harvester } from "../sim/state.ts";
 import { between } from "./between.ts";
 import { textureOf } from "./canvas-of.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";

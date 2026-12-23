@@ -9,8 +9,7 @@ import { distanceOf } from "./geometry.ts";
 import { sendGrains } from "./guests.ts";
 import { harvesterOf, isReelTurning, placeOnMachine } from "./harvester-places.ts";
 import { hurt } from "./hits.ts";
-import { PLAYER_HIT_RADIUS, type GameState } from "./state.ts";
-import type { Harvester, HarvesterHead } from "./state-harvester.ts";
+import { PLAYER_HIT_RADIUS, type GameState, type Harvester, type HarvesterHead } from "./state.ts";
 
 // The stones of Seven on the things of the harvester: the clods of earth, the heads of the sunflowers, the fuses and the
 // bolts. And the reel and the heads on Seven. See `HARVESTER` in `content/harvester.ts`.

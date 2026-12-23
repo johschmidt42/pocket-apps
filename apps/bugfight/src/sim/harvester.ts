@@ -25,8 +25,7 @@ import { firstBook, payDeadGuests, sendGrains } from "./guests.ts";
 import { hurt } from "./hits.ts";
 import type { LessonHint } from "./lesson.ts";
 import { isPollenFlying } from "./loot.ts";
-import type { GameState } from "./state.ts";
-import type { Harvester } from "./state-harvester.ts";
+import type { GameState, Harvester } from "./state.ts";
 
 // "The Harvester" ("Der Mähdrescher"), the first hazard level of chapter 7: a combine harvester drives through the field.
 // First Seven flees from its reel and jams it with stones (`harvester-flight.ts`), then he flies over the machine and

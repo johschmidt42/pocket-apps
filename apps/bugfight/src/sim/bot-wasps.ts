@@ -1,4 +1,5 @@
 import { HORNET, NEST, WASP } from "../content/enemies.ts";
+import { BOT_SPEED } from "./bot-places.ts";
 import type { Point } from "./enemy-helpers.ts";
 import type { Field } from "./field.ts";
 import { isHornetHunting } from "./hornets.ts";
@@ -12,8 +13,6 @@ import { isHunting } from "./wasps.ts";
  * the safest one.
  */
 
-/** The bot moves with this speed (field units per second). It is the speed of the bot in `bot.ts`. */
-const BOT_SPEED = 700;
 /** The bot looks this far ahead (seconds), in steps of this length. */
 const LOOK_SECONDS = 0.45;
 const LOOK_STEP = 1 / 30;

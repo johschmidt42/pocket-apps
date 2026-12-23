@@ -3,10 +3,10 @@ import {
   KNIGHT_SHIELD as SHIELD,
   KNIGHT_SQUIRE as SQUIRE,
 } from "../content/greenknight.ts";
+import { createPilot, type Danger, isUnderTarget, LOOK_STEP, near } from "./bot-pilot.ts";
 import { clamp } from "./curves.ts";
-import { ticksOf, type Point } from "./enemy-helpers.ts";
+import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { alongLine } from "./geometry.ts";
 import { isKnightWeak } from "./greenknight-armor.ts";
 import {
   greenKnightOf,
@@ -35,33 +35,10 @@ import {
  * flies under him in his weak moments, as a player does.
  */
 
-/** The bot flies at this speed, in field units per second (as in `bot.ts`). */
-const SPEED = 700;
-/** The places that the bot looks at: in so many directions, at these distances. */
-const DIRECTIONS = 16;
-const REACHES = [60, 130, 220, 340];
-/** The bot stays this far from the edges of the field. */
-const EDGE = 40;
-/** It looks this far ahead, in this step (seconds). */
-const AHEAD = 0.54;
-const STEP = 0.06;
-const TIMES = Array.from({ length: Math.round(AHEAD / STEP) + 1 }, (_, index) => index * STEP);
 /** The bot keeps this far more from each danger than it must. */
 const MARGIN = 8;
-/** The bot stays with its last choice, if no other place is better than this. */
-const STAY = 45;
-/** It looks again after this time, or at once when he does something new. */
-const LOOK_SECONDS = 0.2;
-/** The cost of a hit: a later one is a little less bad, because something can change until then. */
-const HIT = 2200;
 /** The bot fights from this height. */
 const LOW = -320;
-
-/** True if something hits this place in this time from now (seconds). */
-type Danger = (at: Point, seconds: number) => boolean;
-
-const near = (at: Point, place: Point, keep: number) =>
-  Math.hypot(at.x - place.x, at.y - place.y) < keep;
 
 const KEEP = PLAYER_HIT_RADIUS + MARGIN;
 
@@ -74,11 +51,11 @@ function rideDanger(boss: GreenKnight): Danger | null {
   // How far he came along his lane.
   const done = onLane(lane, boss).along;
   return (at, seconds) => {
-    if (seconds < starts - STEP) return false;
+    if (seconds < starts - LOOK_STEP) return false;
     const { along, across } = onLane(lane, at);
     const middle = done + rideSpeed * Math.max(seconds - starts, 0);
     const ahead = along - middle;
-    return across < BOSS.ride.width + KEEP && ahead > -230 && ahead < 350 + rideSpeed * STEP;
+    return across < BOSS.ride.width + KEEP && ahead > -230 && ahead < 350 + rideSpeed * LOOK_STEP;
   };
 }
 
@@ -88,7 +65,7 @@ function landingDanger(boss: GreenKnight): Danger | null {
   if (starts === null) return null;
   const { x, y } = boss;
   return (at, seconds) =>
-    seconds >= starts - STEP && near(at, { x, y }, BOSS.leap.radius + KEEP + 6);
+    seconds >= starts - LOOK_STEP && near(at, { x, y }, BOSS.leap.radius + KEEP + 6);
 }
 
 /** The arc of his sword. */
@@ -98,7 +75,7 @@ function swordDanger(boss: GreenKnight): Danger | null {
     boss.state === "swinging" ? 0 : windSecondsOf(boss) - boss.stateTicks * TICK_SECONDS;
   const { to, radius, arc } = BOSS.sword;
   return (at, seconds) => {
-    if (seconds < starts - STEP) return false;
+    if (seconds < starts - LOOK_STEP) return false;
     const angle = Math.atan2(at.y - boss.y, at.x - boss.x) - boss.swingAt;
     const off = Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle)));
     return near(at, boss, to + radius + KEEP) && off < arc + 0.22;
@@ -166,18 +143,6 @@ function dangersOf(state: GameState, boss: GreenKnight): Danger[] {
     );
   }
   return dangers;
-}
-
-/** The cost of the hits on the way to a place and at it. */
-function costOf(player: Point, to: Point, dangers: readonly Danger[]): number {
-  if (Math.abs(to.x) > FIELD.width / 2 - EDGE || Math.abs(to.y) > FIELD.height / 2 - EDGE)
-    return 3 * HIT;
-  let cost = 0;
-  for (const seconds of TIMES) {
-    const at = alongLine({ from: player, to }, seconds * SPEED);
-    if (dangers.some((hits) => hits(at, seconds))) cost += HIT * (1 - seconds / 2);
-  }
-  return cost;
 }
 
 /** The middle of the widest gap in a row of shots, between the two edges. */
@@ -262,62 +227,24 @@ export type GreenKnightPlan = Point & { fire: boolean };
  * without him.
  */
 export function createGreenKnightPilot(): (state: GameState) => GreenKnightPlan | undefined {
-  let last: Point | null = null;
-  let now: Point | null = null;
-  let waitTicks = 0;
-  let seen = "";
-  const look = (state: GameState, boss: GreenKnight): Point => {
-    const { player } = state;
-    const goal = goalOf(state, boss);
-    const dangers = dangersOf(state, boss);
-    if (costOf(player, goal, dangers) === 0) {
-      last = null;
-      return goal;
-    }
-    const wayOf = (place: Point) =>
-      0.5 * Math.hypot(place.x - goal.x, place.y - goal.y) +
-      0.4 * Math.hypot(place.x - player.x, place.y - player.y);
-    const around = Array.from({ length: DIRECTIONS }, (_, direction) => {
-      const angle = (direction / DIRECTIONS) * 2 * Math.PI;
-      return REACHES.map((reach) => ({
-        x: player.x + Math.cos(angle) * reach,
-        y: player.y + Math.sin(angle) * reach,
-      }));
-    }).flat();
-    let best = last ?? { x: player.x, y: player.y };
-    let least = wayOf(best) - STAY + costOf(player, best, dangers);
-    for (const place of [goal, { x: player.x, y: player.y }, ...around]) {
-      const way = wayOf(place);
-      if (way >= least) continue;
-      const cost = way + costOf(player, place, dangers);
-      if (cost >= least) continue;
-      best = place;
-      least = cost;
-    }
-    last = best;
-    return best;
-  };
+  const pilot = createPilot<GreenKnight>({
+    bossOf: greenKnightOf,
+    goalOf,
+    dangersOf,
+    reaches: [60, 130, 220, 340],
+    ahead: 0.54,
+    lookSeconds: 0.2,
+    // It looks again when he does something new, and when the lane of his ride is fixed.
+    doing: (state, boss) => {
+      const locked = boss.state === "leveling" && (rideIn(boss) ?? 1) <= BOSS.ride.lockSeconds;
+      const stopped = (landsIn(boss) ?? 1) <= BOSS.leap.stopSeconds;
+      return `${boss.state}-${String(locked)}-${String(stopped)}-${String(state.enemies.length)}`;
+    },
+  });
   return (state) => {
     const boss = greenKnightOf(state);
-    if (boss === undefined) return undefined;
-    waitTicks -= 1;
-    // It looks again when he does something new, and when the lane of his ride is fixed.
-    const locked = boss.state === "leveling" && (rideIn(boss) ?? 1) <= BOSS.ride.lockSeconds;
-    const stopped = (landsIn(boss) ?? 1) <= BOSS.leap.stopSeconds;
-    const doing = `${boss.state}-${String(locked)}-${String(stopped)}-${String(state.enemies.length)}`;
-    if (now === null || waitTicks <= 0 || doing !== seen) {
-      now = look(state, boss);
-      waitTicks = ticksOf(LOOK_SECONDS);
-      seen = doing;
-    }
-    const { player } = state;
-    const over =
-      greenKnightTargets(boss).some(
-        ({ x, y, radius }) => y > player.y && Math.abs(x - player.x) < radius + 10,
-      ) ||
-      state.enemies.some(
-        ({ x, y, kind }) => kind !== "greenknight" && y > player.y && Math.abs(x - player.x) < 40,
-      );
-    return { ...now, fire: over };
+    const place = pilot(state);
+    if (boss === undefined || place === undefined) return undefined;
+    return { ...place, fire: isUnderTarget(state, greenKnightTargets(boss), "greenknight") };
   };
 }

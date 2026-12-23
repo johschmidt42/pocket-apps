@@ -13,8 +13,7 @@ import {
   pushClickBeetle,
   shakenClickBeetle,
 } from "./clickbeetles.ts";
-import type { ClickBeetle } from "./state-hoppers.ts";
-import { createState, type GameState } from "./state.ts";
+import { createState, type GameState, type ClickBeetle } from "./state.ts";
 import { runFor, runUntil } from "./testing.ts";
 
 const beetlesOf = (state: GameState): ClickBeetle[] =>

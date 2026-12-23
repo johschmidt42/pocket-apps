@@ -1,7 +1,8 @@
-import { alongLine, distanceToLine } from "./geometry.ts";
+import { distanceToLine } from "./geometry.ts";
 import { GIANT_MOSQUITO as BOSS, HATCHLING, LILY_PAD } from "../content/giantmosquito.ts";
+import { createPilot, type Danger, LOOK_STEP } from "./bot-pilot.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
+import { TICK_SECONDS } from "./field.ts";
 import {
   giantMosquitoKeep,
   giantMosquitoOf,
@@ -20,28 +21,10 @@ import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type GiantMosquito } fro
  * leaf of a water lily, and in the mist it stays under the one with the mirror image.
  */
 
-/** The speed of the bot, as in `bot.ts`. */
-const SPEED = 700;
-/** The bot stays this far from the edges of the field. */
-const EDGE = 40;
-/** The bot looks in this many directions, at these distances. */
-const DIRECTIONS = 16;
-const REACHES = [16, 34, 54, 78, 110, 160, 240];
-/** It looks this far ahead, in this step (seconds). */
+/** The bot looks this far ahead, in seconds. */
 const AHEAD = 0.48;
-const STEP = 0.06;
-const TIMES = Array.from({ length: Math.round(AHEAD / STEP) + 1 }, (_, index) => index * STEP);
 /** The bot keeps this far more from each danger than it must. */
 const MARGIN = 6;
-/** The bot stays with its last choice, if no other place is better than this. Else it turns back and forth between two. */
-const STAY = 45;
-/** It looks again after this time, as the eye of a player: else no attack would ever hit it. */
-const LOOK_SECONDS = 0.25;
-/** The cost of a hit: a later one is a little less bad, because something can change until then. */
-const HIT = 2200;
-
-/** True if something hits this place in this time from now (seconds). */
-type Danger = (at: Point, seconds: number) => boolean;
 
 /** The marks that strike soon and near. A mark that still follows Seven says nothing yet. */
 function markDangers(boss: GiantMosquito, player: Point): Danger[] {
@@ -57,8 +40,8 @@ function markDangers(boss: GiantMosquito, player: Point): Danger[] {
     .map((mark) => {
       const from = ticksLeft(mark) * TICK_SECONDS;
       return (at, seconds) =>
-        seconds > from - STEP &&
-        seconds < from + strikeSeconds + STEP &&
+        seconds > from - LOOK_STEP &&
+        seconds < from + strikeSeconds + LOOK_STEP &&
         Math.hypot(at.x - mark.x, at.y - mark.y) < keep;
     });
 }
@@ -72,8 +55,8 @@ function legDangers(boss: GiantMosquito): Danger[] {
   return legLanes(boss).map(({ from, to, after }) => {
     const start = (wait + after) * TICK_SECONDS;
     return (at, seconds) =>
-      seconds > start - STEP &&
-      seconds < start + slapSeconds + STEP &&
+      seconds > start - LOOK_STEP &&
+      seconds < start + slapSeconds + LOOK_STEP &&
       distanceToLine({ from, to }, at) < half + PLAYER_HIT_RADIUS + MARGIN;
   });
 }
@@ -141,18 +124,6 @@ function dangersOf(state: GameState, boss: GiantMosquito): Danger[] {
   ];
 }
 
-/** The cost of the hits on the way to a place and at it. */
-function costOf(player: Point, to: Point, dangers: readonly Danger[]): number {
-  if (Math.abs(to.x) > FIELD.width / 2 - EDGE || Math.abs(to.y) > FIELD.height / 2 - EDGE)
-    return 3 * HIT;
-  let cost = 0;
-  for (const seconds of TIMES) {
-    const at = alongLine({ from: player, to }, seconds * SPEED);
-    if (dangers.some((hits) => hits(at, seconds))) cost += HIT * (1 - seconds / 2);
-  }
-  return cost;
-}
-
 /** The place in the middle of the gap of the ring that comes to the bot next. */
 function gapPlace(boss: GiantMosquito, player: Point): Point | null {
   const { speed } = BOSS.whine;
@@ -194,51 +165,12 @@ function goalOf(state: GameState, boss: GiantMosquito, want: Point): Point {
  * without her.
  */
 export function createMosquitoPilot(): (state: GameState, want: Point) => Point | undefined {
-  let last: Point | null = null;
-  let now: Point | null = null;
-  let waitTicks = 0;
-  const look = (state: GameState, boss: GiantMosquito, want: Point): Point => {
-    const { player } = state;
-    const goal = goalOf(state, boss, want);
-    const dangers = dangersOf(state, boss);
-    const wayOf = (place: Point) =>
-      0.5 * Math.hypot(place.x - goal.x, place.y - goal.y) +
-      0.4 * Math.hypot(place.x - player.x, place.y - player.y);
-    const places: Point[] = [goal, player];
-    for (let direction = 0; direction < DIRECTIONS; direction++) {
-      const angle = (direction / DIRECTIONS) * 2 * Math.PI;
-      for (const reach of REACHES)
-        places.push({
-          x: player.x + Math.cos(angle) * reach,
-          y: player.y + Math.sin(angle) * reach,
-        });
-    }
-    if (costOf(player, goal, dangers) === 0) {
-      last = null;
-      return goal;
-    }
-    let best = last ?? player;
-    let least = wayOf(best) - STAY + costOf(player, best, dangers);
-    for (const place of places) {
-      const way = wayOf(place);
-      // A place that is farther than the best one is not looked at.
-      if (way >= least) continue;
-      const cost = way + costOf(player, place, dangers);
-      if (cost >= least) continue;
-      best = place;
-      least = cost;
-    }
-    last = { x: best.x, y: best.y };
-    return last;
-  };
-  return (state, want) => {
-    const boss = giantMosquitoOf(state);
-    if (boss === undefined) return undefined;
-    waitTicks -= 1;
-    if (now === null || waitTicks <= 0) {
-      now = look(state, boss, want);
-      waitTicks = ticksOf(LOOK_SECONDS);
-    }
-    return now;
-  };
+  return createPilot<GiantMosquito>({
+    bossOf: giantMosquitoOf,
+    goalOf,
+    dangersOf,
+    reaches: [16, 34, 54, 78, 110, 160, 240],
+    ahead: AHEAD,
+    lookSeconds: 0.25,
+  });
 }

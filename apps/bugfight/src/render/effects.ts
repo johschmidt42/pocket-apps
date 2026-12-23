@@ -25,58 +25,27 @@ import { createParticles, puffsIn, type Burst, type Particles } from "./particle
 import { SPECIAL_LOOKS } from "./special-looks.ts";
 import { DOLL_BLAST } from "./doll-look.ts";
 import { VORTEX_LEAVES } from "./garden-tool-looks.ts";
-import { bottleEffects, isBottleEvent } from "./bottle-effects.ts";
-import { isRollEvent, rollEffects } from "./roller-effects.ts";
-import { baleEffects, isBaleEvent } from "./bale-effects.ts";
-import { deathwatchEffects, isDeathwatchEvent, OAK_CHIPS } from "./deathwatch-effects.ts";
-import { CADDIS_CHIPS, caddisEffects, isCaddisEvent } from "./caddis-effects.ts";
-import { isWalkingLeafEvent, walkingLeafEffects } from "./walkingleaf-effects.ts";
-import { footBursts, harvestmanEffects, isHarvestmanEvent } from "./harvestman-effects.ts";
+import { OAK_CHIPS } from "./deathwatch-effects.ts";
+import { CADDIS_CHIPS } from "./caddis-effects.ts";
+import { footBursts } from "./harvestman-effects.ts";
 import { WATER_DROPS } from "./water-view.ts";
-import { isPearlEvent, pearlEffects } from "./pearl-effects.ts";
-import { coalEffects, isCoalEvent } from "./coal-effects.ts";
-import { isPicnicEvent, picnicEffects } from "./picnic-effects.ts";
-import { isPondEvent, pondEffects } from "./pond-weather-effects.ts";
-import { cellarHazardEffects, isCellarHazardEvent } from "./cellar-hazard-effects.ts";
-import { isLonglegsEvent, longlegsEffects } from "./longlegs-effects.ts";
-import { isLightfolkEvent, lightfolkEffects } from "./lightfolk-effects.ts";
-import { harvesterEffects, isHarvesterEvent } from "./harvester-effects.ts";
-import { isPestEvent, pestEffects } from "./pests-effects.ts";
-import { hunterEffects, isHunterEvent } from "./hunters-effects.ts";
-import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
-import { crawlerEffects, crawlerTrails, isCrawlerEvent } from "./crawler-effects.ts";
-import { isSwarmEvent, swarmEffects } from "./swarm-effects.ts";
-import { hopperEffects, isHopperEvent } from "./hoppers-effects.ts";
-import { dancerEffects, isDancerEvent } from "./dancer-effects.ts";
-import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
-import { isShopEvent, shopEffects } from "./shop-effects.ts";
-import { createGuestTrails, guestEffects, isGuestEvent } from "./guest-effects.ts";
-import { ambushEffects, isAmbushEvent } from "./ambush-effects.ts";
-import { EGG_SPLAT, flyEffects, GREEN_SPLASH, isFlyEvent } from "./fly-effects.ts";
+import { crawlerTrails } from "./crawler-effects.ts";
+import { segmentBursts } from "./centipede-effects.ts";
+import { createGuestTrails } from "./guest-effects.ts";
+import { EGG_SPLAT, GREEN_SPLASH } from "./fly-effects.ts";
 import { IRON_PLATES, IRON_WOODLOUSE } from "../content/ironwoodlouse.ts";
 import { EGG_CLUSTER } from "../content/flies.ts";
 import { GREENBOTTLE_POP_SECONDS } from "../models/greenbottle.ts";
-import {
-  armHitPlace,
-  dragonflyChips,
-  dragonflyEffects,
-  fallIntoWater,
-  isDragonflyEvent,
-} from "./dragonfly-effects.ts";
-import { ATLAS_MOTH_CHIPS, atlasMothEffects, isAtlasMothEvent } from "./atlasmoth-effects.ts";
-import { BIKER_CHIPS, BIKER_WOOD, bikerEffects, isBikerEvent } from "./blackbiker-effects.ts";
-import { DIVA_CHIPS, divaEffects, isDivaEvent } from "./diva-effects.ts";
-import { creamRain, flylordEffects, flylordSkin, isFlylordEvent } from "./flylord-effects.ts";
-import { greenKnightEffects, isGreenKnightEvent } from "./greenknight-effects.ts";
-import { ironEffects, ironFallsApart, ironStroke, isIronEvent } from "./iron-effects.ts";
-import { isRoachKingEvent, roachKingEffects, roachKingSkin } from "./roachking-effects.ts";
-import { isStagEvent, stagEffects } from "./stag-effects.ts";
-import { isWaspQueenEvent, PAPER_COLORS, waspQueenEffects } from "./waspqueen-effects.ts";
-import {
-  giantMosquitoEffects,
-  isGiantMosquitoEvent,
-  mosquitoDeath,
-} from "./giantmosquito-effects.ts";
+import { armHitPlace, dragonflyChips, fallIntoWater } from "./dragonfly-effects.ts";
+import { ATLAS_MOTH_CHIPS } from "./atlasmoth-effects.ts";
+import { BIKER_CHIPS, BIKER_WOOD } from "./blackbiker-effects.ts";
+import { DIVA_CHIPS } from "./diva-effects.ts";
+import { creamRain, flylordSkin } from "./flylord-effects.ts";
+import { ironFallsApart, ironStroke } from "./iron-effects.ts";
+import { roachKingSkin } from "./roachking-effects.ts";
+import { PAPER_COLORS } from "./waspqueen-effects.ts";
+import { mosquitoDeath } from "./giantmosquito-effects.ts";
+import { groupEffects, isGroupEvent } from "./group-effects.ts";
 import { GLOW } from "./stage.ts";
 
 /** The effects of the picture for the events of the sim: particles and the screen shake. */
@@ -1211,156 +1180,8 @@ export function createEffects(seed: number): Effects {
           emitBurst(event);
           continue;
         }
-        if (isGreenKnightEvent(event)) {
-          trauma = Math.max(trauma, greenKnightEffects(event, particles));
-          continue;
-        }
-        if (isIronEvent(event)) {
-          trauma = Math.max(trauma, ironEffects(event, particles));
-          continue;
-        }
-        if (isStagEvent(event)) {
-          trauma = Math.max(trauma, stagEffects(event, particles));
-          continue;
-        }
-        if (isAmbushEvent(event)) {
-          trauma = Math.max(trauma, ambushEffects(event, particles));
-          continue;
-        }
-        if (isFlyEvent(event)) {
-          trauma = Math.max(trauma, flyEffects(event, particles));
-          continue;
-        }
-        if (isBottleEvent(event)) {
-          trauma = Math.max(trauma, bottleEffects(event, particles));
-          continue;
-        }
-        if (isDragonflyEvent(event)) {
-          trauma = Math.max(trauma, dragonflyEffects(event, particles));
-          continue;
-        }
-        if (isAtlasMothEvent(event)) {
-          trauma = Math.max(trauma, atlasMothEffects(event, particles));
-          continue;
-        }
-        if (isBikerEvent(event)) {
-          trauma = Math.max(trauma, bikerEffects(event, particles));
-          continue;
-        }
-        if (isDivaEvent(event)) {
-          trauma = Math.max(trauma, divaEffects(event, particles));
-          continue;
-        }
-        if (isFlylordEvent(event)) {
-          trauma = Math.max(trauma, flylordEffects(event, particles));
-          continue;
-        }
-        if (isRoachKingEvent(event)) {
-          trauma = Math.max(trauma, roachKingEffects(event, particles));
-          continue;
-        }
-        if (isGiantMosquitoEvent(event)) {
-          trauma = Math.max(trauma, giantMosquitoEffects(event, particles));
-          continue;
-        }
-        if (isWaspQueenEvent(event)) {
-          trauma = Math.max(trauma, waspQueenEffects(event, particles));
-          continue;
-        }
-        if (isRollEvent(event)) {
-          trauma = Math.max(trauma, rollEffects(event, particles));
-          continue;
-        }
-        if (isBaleEvent(event)) {
-          trauma = Math.max(trauma, baleEffects(event, particles));
-          continue;
-        }
-        if (isGuestEvent(event)) {
-          trauma = Math.max(trauma, guestEffects(event, particles));
-          continue;
-        }
-        if (isPicnicEvent(event)) {
-          trauma = Math.max(trauma, picnicEffects(event, particles));
-          continue;
-        }
-        if (isCrawlerEvent(event)) {
-          trauma = Math.max(trauma, crawlerEffects(event, particles));
-          continue;
-        }
-        if (isHopperEvent(event)) {
-          trauma = Math.max(trauma, hopperEffects(event, particles));
-          continue;
-        }
-        if (isSwarmEvent(event)) {
-          trauma = Math.max(trauma, swarmEffects(event, particles));
-          continue;
-        }
-        if (isDancerEvent(event)) {
-          trauma = Math.max(trauma, dancerEffects(event, particles));
-          continue;
-        }
-        if (isPearlEvent(event)) {
-          trauma = Math.max(trauma, pearlEffects(event, particles));
-          continue;
-        }
-        if (isCoalEvent(event)) {
-          trauma = Math.max(trauma, coalEffects(event, particles));
-          continue;
-        }
-        if (isPondEvent(event)) {
-          trauma = Math.max(trauma, pondEffects(event, particles));
-          continue;
-        }
-        if (isCellarHazardEvent(event)) {
-          trauma = Math.max(trauma, cellarHazardEffects(event, particles));
-          continue;
-        }
-        if (isShopEvent(event)) {
-          trauma = Math.max(trauma, shopEffects(event, particles));
-          continue;
-        }
-        if (isLonglegsEvent(event)) {
-          trauma = Math.max(trauma, longlegsEffects(event, particles));
-          continue;
-        }
-        if (isSwimmerEvent(event)) {
-          trauma = Math.max(trauma, swimmerEffects(event, particles));
-          continue;
-        }
-        if (isLightfolkEvent(event)) {
-          trauma = Math.max(trauma, lightfolkEffects(event, particles));
-          continue;
-        }
-        if (isHarvesterEvent(event)) {
-          trauma = Math.max(trauma, harvesterEffects(event, particles));
-          continue;
-        }
-        if (isPestEvent(event)) {
-          trauma = Math.max(trauma, pestEffects(event, particles));
-          continue;
-        }
-        if (isHunterEvent(event)) {
-          trauma = Math.max(trauma, hunterEffects(event, particles));
-          continue;
-        }
-        if (isCentipedeEvent(event)) {
-          trauma = Math.max(trauma, centipedeEffects(event, particles));
-          continue;
-        }
-        if (isHarvestmanEvent(event)) {
-          trauma = Math.max(trauma, harvestmanEffects(event, particles));
-          continue;
-        }
-        if (isDeathwatchEvent(event)) {
-          trauma = Math.max(trauma, deathwatchEffects(event, particles));
-          continue;
-        }
-        if (isCaddisEvent(event)) {
-          trauma = Math.max(trauma, caddisEffects(event, particles));
-          continue;
-        }
-        if (isWalkingLeafEvent(event)) {
-          trauma = Math.max(trauma, walkingLeafEffects(event, particles));
+        if (isGroupEvent(event)) {
+          trauma = Math.max(trauma, groupEffects(event, particles));
           continue;
         }
         switch (event.type) {

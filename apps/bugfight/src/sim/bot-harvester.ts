@@ -13,8 +13,7 @@ import {
   stationNow,
   wiperLine,
 } from "./harvester-places.ts";
-import { PLAYER_HIT_RADIUS, type GameState } from "./state.ts";
-import type { Harvester } from "./state-harvester.ts";
+import { PLAYER_HIT_RADIUS, type GameState, type Harvester } from "./state.ts";
 
 // What the bot does in the level of the harvester: it keeps over the reel, out of the ways of the thrown heads, of the
 // wiper, of the hot smoke and of the seeds, and it shoots the clods over the gears, then the fuses.

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { GIANT_MOSQUITO as BOSS, type Pitch } from "../content/giantmosquito.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { inPhase } from "./giantmosquito-testing.ts";
-import { moveRings, offGap, ringTouches, sing, songHurts, startSong } from "./mosquito-song.ts";
+import { moveRings, ringTouches, sing, songHurts, startSong } from "./mosquito-song.ts";
 
 const { whine } = BOSS;
 
@@ -13,7 +13,7 @@ describe("the whine of the giant mosquito", () => {
     startSong(state, boss);
     sing(state, boss, { x: -100, y: 220 }, "low", false, []);
     const ring = boss.rings[0]!;
-    expect(offGap(ring, state.player)).toBeCloseTo(0);
+    expect(ring.gap).toBeCloseTo(Math.atan2(whine.gapY - 220, 300));
     const far = Math.hypot(300, 220 - whine.gapY);
     expect(ringTouches(ring, state.player, far)).toBe(false);
     ring.radius = far;

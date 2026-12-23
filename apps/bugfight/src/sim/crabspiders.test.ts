@@ -13,8 +13,7 @@ import { ticksOf } from "./enemy-helpers.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
-import type { CrabPetal, CrabSpider } from "./state-hunters.ts";
-import { createState, type GameState } from "./state.ts";
+import { createState, type GameState, type CrabPetal, type CrabSpider } from "./state.ts";
 import { runFor, runUntil } from "./testing.ts";
 
 const { leap, petal: PETAL, exposed } = CRAB_SPIDER;

@@ -261,7 +261,7 @@ The effects live in `render/` and `game/`. All but two are cosmetic and use thei
 
 How the effects are built (step P5):
 
-- `src/render/effects.ts` turns the events of the sim into bursts of particles and into the trauma of the screen shake.
+- `src/render/effects.ts` turns the events of the sim into bursts of particles and into the trauma of the screen shake. The events of a boss or of a hazard have their own file (`*-effects.ts`): add a new one to `GROUPS` in `src/render/group-effects.ts`.
 - The glow: the stage draws into a picture that keeps colors brighter than white. Only these colors glow. A color gets brighter than white with the factor `GLOW` of `src/render/stage.ts`. The sparks and the core of an enemy shot use it. The white flash of a hit adds white light to the color of the figure, which makes it brighter than white too. Thus the eyes of an ant and other white parts do not glow.
 - The hit stop is only for a hit of Seven (0.08 second), for his death (0.16 second) and for the death of a boss (0.25 second). A stop for each dead ant would make the game jerk, because the gas kills many ants in a short time.
 - Slow motion: after the last enemy, the game runs at about one eighth of its speed for 0.9 second and returns to the normal speed in 0.9 second more. The first version (a quarter of the speed, back to normal in one second) was nearly not visible for the user. After the death of a boss, the slow motion starts at its blast.

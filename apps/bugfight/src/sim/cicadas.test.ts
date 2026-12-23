@@ -4,8 +4,7 @@ import { STALK_ROOT_Y, stalkShift, swellOf } from "./cicadas.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { gapRingHurts } from "./song-rings.ts";
-import type { Cicada } from "./state-hunters.ts";
-import { createState, type GameState } from "./state.ts";
+import { createState, type GameState, type Cicada } from "./state.ts";
 import { runFor, runUntil } from "./testing.ts";
 
 const { song, hush, flee, beat } = CICADA;

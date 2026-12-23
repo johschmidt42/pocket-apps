@@ -4,8 +4,7 @@ import { simOf } from "./enemy-kinds.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { aimOf, leadPoint, lineOfRobberFly, PERCHES, perchOf, watchQuarry } from "./robberflies.ts";
-import type { Quarry, RobberFly } from "./state-hunters.ts";
-import { createState, type GameState } from "./state.ts";
+import { createState, type GameState, type Quarry, type RobberFly } from "./state.ts";
 import { step } from "./step.ts";
 import { runFor, runUntil } from "./testing.ts";
 

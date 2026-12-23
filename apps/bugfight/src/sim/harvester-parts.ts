@@ -13,8 +13,7 @@ import {
   wiperLine,
 } from "./harvester-places.ts";
 import { random } from "./random.ts";
-import { PLAYER_HIT_RADIUS, type DropLook, type GameState } from "./state.ts";
-import type { Harvester } from "./state-harvester.ts";
+import { PLAYER_HIT_RADIUS, type DropLook, type GameState, type Harvester } from "./state.ts";
 
 // The parts of the harvester that fight while Seven is over them: the wiper of the cab, the pipe of the grain tank, the
 // row of exhaust pipes and the two straw spreaders. See `HARVESTER` in `content/harvester.ts`.

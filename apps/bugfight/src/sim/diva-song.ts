@@ -3,6 +3,7 @@ import { blossomAt, divaPhase, isBroken, partOf } from "./diva-body.ts";
 import { clamp, smooth, shortestTurn } from "./curves.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
+import { ringLineTouches } from "./ring-line.ts";
 import {
   PLAYER_HIT_RADIUS,
   type Diva,
@@ -132,12 +133,10 @@ export function divaRingTouches(
   radius = ring.radius,
   more = 0,
 ): boolean {
-  const far = Math.hypot(at.x - ring.x, at.y - ring.y);
-  if (Math.abs(far - radius) > BOSS.song.half + PLAYER_HIT_RADIUS + more) return false;
-  const angle = Math.atan2(at.y - ring.y, at.x - ring.x);
+  const line = { x: ring.x, y: ring.y, radius, half: BOSS.song.half, gaps: ring.gaps };
+  const seven = { x: at.x, y: at.y, radius: PLAYER_HIT_RADIUS + more };
   // The body of Seven must fit into the gap.
-  const room = (PLAYER_HIT_RADIUS * 0.5 + more) / Math.max(far, 1);
-  return !ring.gaps.some((gap) => Math.abs(shortestTurn(gap.angle, angle)) < gap.half - room);
+  return ringLineTouches(line, seven, PLAYER_HIT_RADIUS * 0.5 + more);
 }
 
 /** The angle of the petal with the shelter after `seconds` of the note: it drifts to its side, and it can turn back. */

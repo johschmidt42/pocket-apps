@@ -1,4 +1,5 @@
 import { HARVESTMAN, HARVESTMAN_FOOT } from "../content/harvestman.ts";
+import { placesAround } from "./bot-places.ts";
 import { clamp } from "./curves.ts";
 import type { Circle, Point } from "./enemy-helpers.ts";
 import { FIELD } from "./field.ts";
@@ -111,13 +112,6 @@ export function fightHarvestman(state: GameState): Point | undefined {
     }
   };
   look({ x: player.x, y: player.y });
-  for (let index = 0; index < DIRECTIONS; index++) {
-    const angle = (index * 2 * Math.PI) / DIRECTIONS;
-    for (const distance of DISTANCES)
-      look({
-        x: player.x + Math.cos(angle) * distance,
-        y: player.y + Math.sin(angle) * distance,
-      });
-  }
+  for (const place of placesAround(player, DIRECTIONS, DISTANCES)) look(place);
   return best;
 }

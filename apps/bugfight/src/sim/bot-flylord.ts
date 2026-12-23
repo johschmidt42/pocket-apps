@@ -1,5 +1,6 @@
 import { distanceToLine } from "./geometry.ts";
 import { CREAM_GLOB, FLYLORD as BOSS } from "../content/flylord.ts";
+import { cheapest, placesAround } from "./bot-places.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import { FIELD } from "./field.ts";
 import { waysLeft } from "./flylord-ways.ts";
@@ -68,19 +69,10 @@ export function fightFlylord(state: GameState, want: Point): Point | undefined {
   const dangerOf = (place: Point) =>
     dangerAt(place) + dangerAt({ x: (place.x + player.x) / 2, y: (place.y + player.y) / 2 });
   if (dangerOf(want) === 0) return undefined;
-  let best = want;
-  let least = Infinity;
-  const places = [want, { x: player.x, y: player.y }];
-  for (let direction = 0; direction < DIRECTIONS; direction++) {
-    const angle = (direction / DIRECTIONS) * 2 * Math.PI;
-    for (const far of DISTANCES)
-      places.push({ x: player.x + Math.cos(angle) * far, y: player.y + Math.sin(angle) * far });
-  }
-  for (const place of places) {
-    const score = dangerOf(place) * 100 + Math.hypot(place.x - want.x, place.y - want.y);
-    if (score >= least) continue;
-    least = score;
-    best = place;
-  }
-  return best;
+  const places = [{ x: player.x, y: player.y }, ...placesAround(player, DIRECTIONS, DISTANCES)];
+  return cheapest(
+    want,
+    places,
+    (place) => dangerOf(place) * 100 + Math.hypot(place.x - want.x, place.y - want.y),
+  );
 }

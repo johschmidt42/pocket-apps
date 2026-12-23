@@ -11,8 +11,7 @@ import { bringGuests, payGuest, sendGrains } from "./guests.ts";
 import { goTo, headLift, isReelTurning, placeOnMachine, roundNow } from "./harvester-places.ts";
 import { hurt } from "./hits.ts";
 import { random } from "./random.ts";
-import type { GameState } from "./state.ts";
-import type { Harvester, HarvesterClod, HarvesterHead } from "./state-harvester.ts";
+import type { GameState, Harvester, HarvesterClod, HarvesterHead } from "./state.ts";
 
 // The flight from the harvester: the reel comes up from below, the insects flee out of it, stones roll into its gears, and
 // it throws heads of sunflowers. See `HARVESTER` in `content/harvester.ts`.

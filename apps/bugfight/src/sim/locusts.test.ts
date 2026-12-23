@@ -2,8 +2,7 @@ import { describe, expect, test } from "vitest";
 import { LOCUST } from "../content/hoppers.ts";
 import { riverLength } from "./locust-river.ts";
 import { flockOfLocust, heightOfLocust, stonesInRiver } from "./locusts.ts";
-import type { Locust } from "./state-hoppers.ts";
-import { createState, type GameState } from "./state.ts";
+import { createState, type GameState, type Locust } from "./state.ts";
 import { runFor, runUntil } from "./testing.ts";
 
 const locustsOf = (state: GameState): Locust[] =>

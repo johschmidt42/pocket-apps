@@ -1,4 +1,5 @@
 import { CENTIPEDE, CENTIPEDE_SEGMENT } from "../content/centipede.ts";
+import { placesAround } from "./bot-places.ts";
 import { burstMark, isCentipedeCalm, isCentipedeUntouchable } from "./centipede.ts";
 import { headOf } from "./centipede-body.ts";
 import { placeOn } from "./centipede-ways.ts";
@@ -100,13 +101,6 @@ export function fightCentipede(state: GameState): Point | undefined {
     }
   };
   look({ x: player.x, y: player.y });
-  for (let index = 0; index < DIRECTIONS; index++) {
-    const angle = (index * 2 * Math.PI) / DIRECTIONS;
-    for (const distance of DISTANCES)
-      look({
-        x: player.x + Math.cos(angle) * distance,
-        y: player.y + Math.sin(angle) * distance,
-      });
-  }
+  for (const place of placesAround(player, DIRECTIONS, DISTANCES)) look(place);
   return best;
 }

@@ -200,6 +200,7 @@ import type {
 // The state of the game. The types of the parts are in `sim/state-*.ts`: one file for Seven, one for the fields of all
 // enemies, one for the enemies of the free play, one for each chapter, and one for each boss. This file gives all of
 // them, so that each module imports the state from here. A new boss gets its own file (`state-boss-<kind>.ts`).
+// The hazards of a level have their own state files (`*-hazards-state.ts`, `bales-state.ts`): only their modules need them.
 export type * from "./state-player.ts";
 export type * from "./state-enemy-base.ts";
 export type * from "./state-lesson.ts";
@@ -212,6 +213,9 @@ export type * from "./state-flytraps.ts";
 export type * from "./state-seedheads.ts";
 export type * from "./state-pinwheel.ts";
 export type * from "./state-pests.ts";
+export type * from "./state-hunters.ts";
+export type * from "./state-hoppers.ts";
+export type * from "./state-harvester.ts";
 export type * from "./state-boss-seedcracker.ts";
 export type * from "./state-boss-giantcutter.ts";
 export type * from "./state-boss-bulletant.ts";

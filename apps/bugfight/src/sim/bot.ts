@@ -39,6 +39,7 @@ import { fightSwatter, kernelToShoot, meetX } from "./bot-swatter.ts";
 import { playPearl } from "./bot-pearl.ts";
 import { clearCoal } from "./bot-coal.ts";
 import { fightWaspQueen } from "./bot-waspqueen.ts";
+import { BOT_SPEED, cheapest, placesAround } from "./bot-places.ts";
 import { createIronPilot } from "./bot-ironwoodlouse.ts";
 import { createGreenKnightPilot } from "./bot-greenknight.ts";
 import { createMantisPilot } from "./bot-mantis.ts";
@@ -55,8 +56,6 @@ import { harmDistanceOf } from "./stink.ts";
 import { blastOf } from "./upgrades.ts";
 import { isBiting, isWebSpider } from "./weavers.ts";
 
-/** The speed of the bot in field units per second. A person with a mouse is much faster. */
-const SPEED = 700;
 /** The bot flies at this height with the "Kernspucker". Its stones reach each row from here. */
 const HEIGHT = -140;
 /** Its height in a level from the side: nearer to the enemies than its own edge, but with time to get out of the way. */
@@ -348,10 +347,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const fromSwatter = fightSwatter(state);
     if (fromSwatter !== undefined) ({ x: wantX, y: wantY } = fromSwatter);
     // The water pearl: under the pearl that falls first.
-    const fromPearl = playPearl(state, SPEED);
+    const fromPearl = playPearl(state, BOT_SPEED);
     if (fromPearl !== undefined) ({ x: wantX, y: wantY } = fromPearl);
     // The coal chute: where no lump rolls, under the next one.
-    const fromCoal = clearCoal(state, SPEED);
+    const fromCoal = clearCoal(state, BOT_SPEED);
     if (fromCoal !== undefined) ({ x: wantX, y: wantY } = fromCoal);
     // The Lord of the Flies: out of his marks and off his ways.
     const fromFlylord = fightFlylord(state, { x: wantX, y: wantY });
@@ -425,13 +424,13 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const fromCellar = fightCellar(state);
     if (fromCellar !== undefined) ({ x: wantX, y: wantY } = fromCellar);
     // The poison and the heat of the greenhouse: out of the clouds and the burning spots, under the drops that come down.
-    const fromGreenhouse = fightGreenhouse(state, { x: wantX, y: wantY }, SPEED);
+    const fromGreenhouse = fightGreenhouse(state, { x: wantX, y: wantY }, BOT_SPEED);
     if (fromGreenhouse !== undefined) ({ x: wantX, y: wantY } = fromGreenhouse);
     // The harvester: over its reel, off its thrown heads and its parts, under the clods and the fuses.
-    const fromHarvester = fightHarvester(state, { x: targetX, y: height }, SPEED);
+    const fromHarvester = fightHarvester(state, { x: targetX, y: height }, BOT_SPEED);
     if (fromHarvester !== undefined) ({ x: wantX, y: wantY } = fromHarvester);
     // The rolling bales: out of their lanes, and at the end of the next one.
-    const fromBales = fightBales(state, { x: wantX, y: wantY }, SPEED);
+    const fromBales = fightBales(state, { x: wantX, y: wantY }, BOT_SPEED);
     if (fromBales !== undefined) ({ x: wantX, y: wantY } = fromBales);
 
     // The bottle run: along the best way between the things.
@@ -442,10 +441,10 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const fromPests = fightPests(state, { x: wantX, y: wantY });
     if (fromPests !== undefined) ({ x: wantX, y: wantY } = fromPests);
     // The cicadas: through the gaps of their rings.
-    const fromSongs = throughSongs(state, { x: wantX, y: wantY }, SPEED);
+    const fromSongs = throughSongs(state, { x: wantX, y: wantY }, BOT_SPEED);
     if (fromSongs !== undefined) ({ x: wantX, y: wantY } = fromSongs);
     // The locusts and the click beetles: through the lanes of the river, off the lines of the dives and the bodies.
-    const fromHoppers = fightHoppers(state, { x: targetX, y: height }, SPEED);
+    const fromHoppers = fightHoppers(state, { x: targetX, y: height }, BOT_SPEED);
     if (fromHoppers !== undefined) ({ x: wantX, y: wantY } = fromHoppers);
     // A hungry flytrap of "Feeding Time" that warns: out of its bite.
     if (state.flytraps.length > 0)
@@ -458,7 +457,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The pinwheel: never up into its sails.
     ({ x: wantX, y: wantY } = underSails(state, { x: wantX, y: wantY }));
 
-    const most = SPEED * TICK_SECONDS;
+    const most = BOT_SPEED * TICK_SECONDS;
     const dx = wantX - player.x;
     const dy = wantY - player.y;
     const distance = Math.hypot(dx, dy);
@@ -756,7 +755,8 @@ function fallZones(state: GameState): Zone[] {
     .filter(
       (fall) =>
         fall.ticks < fall.fallTicks &&
-        (fall.fallTicks - fall.ticks) * TICK_SECONDS < FALL_WARNING_SECONDS + fall.radius / SPEED,
+        (fall.fallTicks - fall.ticks) * TICK_SECONDS <
+          FALL_WARNING_SECONDS + fall.radius / BOT_SPEED,
     )
     .map((fall) => ({ x: fall.x, y: fall.y, keep: fall.radius + STINK_MARGIN }));
 }
@@ -803,26 +803,10 @@ function awayFromStink(state: GameState, wantX: number, wantY: number): { x: num
     danger(x * 0.25 + player.x * 0.75, y * 0.25 + player.y * 0.75);
   if (dangerOfWay(wantX, wantY) === 0) return { x: wantX, y: wantY };
 
-  const candidates = [outOfZones(zones, wantX, wantY)];
-  for (let direction = 0; direction < DIRECTIONS; direction++) {
-    const angle = (direction / DIRECTIONS) * 2 * Math.PI;
-    for (const reach of [0.5, 1, 2]) {
-      candidates.push({
-        x: player.x + Math.cos(angle) * DODGE_STEP * reach,
-        y: player.y + Math.sin(angle) * DODGE_STEP * reach,
-      });
-    }
-  }
-  let best = candidates[0] ?? { x: wantX, y: wantY };
-  let bestScore = Infinity;
-  for (const candidate of candidates) {
-    const score =
-      dangerOfWay(candidate.x, candidate.y) * 1000 +
-      Math.hypot(candidate.x - wantX, candidate.y - wantY);
-    if (score < bestScore) {
-      bestScore = score;
-      best = candidate;
-    }
-  }
-  return best;
+  const candidates = placesAround(player, DIRECTIONS, [DODGE_STEP / 2, DODGE_STEP, DODGE_STEP * 2]);
+  return cheapest(
+    outOfZones(zones, wantX, wantY),
+    candidates,
+    ({ x, y }) => dangerOfWay(x, y) * 1000 + Math.hypot(x - wantX, y - wantY),
+  );
 }

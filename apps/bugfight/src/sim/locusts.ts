@@ -17,8 +17,7 @@ import {
   riverLength,
 } from "./locust-river.ts";
 import { random } from "./random.ts";
-import type { Locust, LocustFlock } from "./state-hoppers.ts";
-import type { Enemy, GameState } from "./state.ts";
+import type { Enemy, GameState, Locust, LocustFlock } from "./state.ts";
 import { aimPointOf } from "./target.ts";
 
 // The locust ("Wanderheuschrecke", chapter 7). A flock is one river: it flows along a course over the field and through the

@@ -1,8 +1,7 @@
 import { HARVESTER } from "../content/harvester.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { TICK_SECONDS } from "./field.ts";
-import type { GameState } from "./state.ts";
-import type { Harvester } from "./state-harvester.ts";
+import type { GameState, Harvester } from "./state.ts";
 
 // Where the things of the harvester are, for the rules, the bot and the picture. See `harvester.ts`.
 

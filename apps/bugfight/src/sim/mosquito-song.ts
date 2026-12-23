@@ -3,6 +3,7 @@ import type { Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
+import { ringLineTouches } from "./ring-line.ts";
 import { PLAYER_HIT_RADIUS, type GameState, type GiantMosquito, type SongRing } from "./state.ts";
 
 /**
@@ -78,19 +79,19 @@ export function moveRings(boss: GiantMosquito): void {
   boss.rings = boss.rings.filter((ring) => ring.radius < reach);
 }
 
-/** The angle between a place and the middle of the gap of a ring, as seen from the middle of the ring (0 to π). */
-export function offGap(ring: SongRing, { x, y }: Point): number {
-  const off = Math.atan2(y - ring.y, x - ring.x) - ring.gap;
-  return Math.abs(Math.atan2(Math.sin(off), Math.cos(off)));
-}
-
 /** True if the line of a ring of this radius touches this place: not in its gap. `more`: a wider line, for the bot. */
 export function ringTouches(ring: SongRing, at: Point, radius = ring.radius, more = 0): boolean {
-  const far = Math.hypot(at.x - ring.x, at.y - ring.y);
-  if (Math.abs(far - radius) > BOSS.whine.half + PLAYER_HIT_RADIUS + more) return false;
+  const { half, gap } = BOSS.whine;
+  const line = {
+    x: ring.x,
+    y: ring.y,
+    radius,
+    half,
+    gaps: [{ angle: ring.gap, half: gap[ring.pitch] }],
+  };
+  const seven = { x: at.x, y: at.y, radius: PLAYER_HIT_RADIUS + more };
   // The whole body of Seven must fit into the gap.
-  const room = (PLAYER_HIT_RADIUS * 0.6 + more) / Math.max(far, 1);
-  return offGap(ring, at) > BOSS.whine.gap[ring.pitch] - room;
+  return ringLineTouches(line, seven, PLAYER_HIT_RADIUS * 0.6 + more);
 }
 
 /** True if a ring of her whine hits Seven. */

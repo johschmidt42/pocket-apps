@@ -4,8 +4,14 @@ import { aimAt, rowX, setState, ticksOf, type Circle, type Heading } from "./ene
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
-import type { Enemy, GameState } from "./state.ts";
-import type { CrabPetal, CrabSpider, CrabSpiderAttack, PetalTint } from "./state-hunters.ts";
+import type {
+  Enemy,
+  GameState,
+  CrabPetal,
+  CrabSpider,
+  CrabSpiderAttack,
+  PetalTint,
+} from "./state.ts";
 import { aimPointOf } from "./target.ts";
 
 // The crab spider ("Krabbenspinne", chapter 7): the ambusher of the blossoms. Petals drift down over the field, some with a
