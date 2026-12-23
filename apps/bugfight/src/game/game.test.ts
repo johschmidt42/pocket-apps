@@ -249,7 +249,8 @@ describe("the self-test (?selftest)", () => {
     expect(game.info()).toMatchObject({ screen: "title", immortal: false });
     game.back();
     expect(game.info()).toMatchObject({ selfTest: null, screen: "title" });
-  }, 30_000);
+    // About 6 s here, and 31 s on the CI.
+  }, 90_000);
 });
 
 describe("the self-test from the settings", () => {

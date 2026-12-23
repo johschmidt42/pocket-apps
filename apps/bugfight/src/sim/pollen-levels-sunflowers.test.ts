@@ -4,7 +4,8 @@ import { gameOf, levelOf, levelsWithDrops, playToEnd, POLLEN_FILES } from "./pol
 import { step } from "./step.ts";
 
 // The bot plays each level to its end: on the computers of the CI, one level can need many seconds.
-vi.setConfig({ testTimeout: 60_000 });
+// The bot looks far ahead in the fight with the Diva: 51 s on the CI.
+vi.setConfig({ testTimeout: 120_000 });
 
 test.each(levelsWithDrops(POLLEN_FILES.sunflowers))(
   "the fixed sum of pollen falls in full in the level %s",
