@@ -22,7 +22,7 @@ export function moveAnopheles(state: GameState, mosquito: Anopheles, group: Mosq
   // `moveInSquad()` calls the attack only in the states "diving", "kinking" and "plunging".
   moveInSquad(state, mosquito, group, (place) => {
     if (mosquito.state === "diving") {
-      if (!diveOn(mosquito, place)) return;
+      if (!diveOn(state, mosquito, place)) return;
       if (mosquito.stateTicks >= ticksOf(ANOPHELES.firstDiveSeconds)) {
         setState(mosquito, "kinking");
         // It turns to Seven once: the player sees the new line while it blinks.
@@ -34,7 +34,7 @@ export function moveAnopheles(state: GameState, mosquito: Anopheles, group: Mosq
       if (mosquito.stateTicks >= ticksOf(ANOPHELES.kinkSeconds)) setState(mosquito, "plunging");
       return;
     }
-    diveOn(mosquito, place);
+    diveOn(state, mosquito, place);
   });
 }
 

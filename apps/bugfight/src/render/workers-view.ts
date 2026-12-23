@@ -43,9 +43,9 @@ export type WorkersView = {
   /**
    * Puts the workers at their places. `time` is the time of the background in seconds: the workers walk on their
    * trails for this time. `travel` is the way of the floor, as seconds at its full speed: in a boss fight the floor
-   * stops, and the workers walk on.
+   * stops, and the workers walk on. `high` is the height of the field: from the side, it is higher.
    */
-  update: (time: number, travel: number) => void;
+  update: (time: number, travel: number, high?: number) => void;
   dispose: () => void;
 };
 
@@ -536,14 +536,15 @@ export function createWorkersView(workers: Workers, speed: number): WorkersView 
 
   return {
     object: mesh,
-    update(time, travel) {
+    update(time, travel, high = FIELD.height) {
       let count = 0;
       for (const worker of workers.workers) {
         const trail = workers.trails[worker.trail];
         if (trail === undefined) continue;
         const pose = workerAt(trail, worker, time);
         const at = floorToField(pose.at, travel, speed, workers.tile);
-        if (pose.size <= 0 || Math.abs(at.y) > FIELD.height / 2 + margin) continue;
+        const up = at.y + FIELD.height / 2;
+        if (pose.size <= 0 || up < -margin || up > high + margin) continue;
         place.set(at.x, at.y, 0);
         // The floor has its y down and the field has its y up. The head of the picture points up in the field.
         turn.setFromAxisAngle(zAxis, -pose.angle - Math.PI / 2);

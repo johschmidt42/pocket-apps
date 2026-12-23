@@ -10,7 +10,7 @@ import {
   setState,
   ticksOf,
 } from "./enemy-helpers.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
+import { isOutside, TICK_SECONDS } from "./field.ts";
 import { random } from "./random.ts";
 import type { Carpenter, Enemy, GameState } from "./state.ts";
 import type { SimEvent } from "./events.ts";
@@ -121,10 +121,7 @@ export function moveCarpenter(
       const way = CARPENTER.diveSpeed * TICK_SECONDS;
       carpenter.x += carpenter.aimX * way;
       carpenter.y += carpenter.aimY * way;
-      const out =
-        Math.abs(carpenter.x) > FIELD.width / 2 + OUT_OF_FIELD ||
-        Math.abs(carpenter.y) > FIELD.height / 2 + OUT_OF_FIELD;
-      if (out) {
+      if (isOutside(state.field, carpenter, OUT_OF_FIELD)) {
         // It comes back from the top edge, over its place.
         setState(carpenter, "returning");
         restartOverPlace(carpenter, place);

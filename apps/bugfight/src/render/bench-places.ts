@@ -27,13 +27,13 @@ export type ZoneLayout = ShopLayout | "gear";
  *   - "spitter": three pairs in the first row: the stones, the barrel and the drum. Under the stones lies what comes on top of
  *     them, the coating, and under the barrel its attachment. The place under the drum is free for the fork of chapter 6.
  *   - "basics": the general upgrades in one row, over the board with the values of Seven.
- *   - "specials": the special weapons, in two rows.
+ *   - "specials": the special weapons, in two rows of three, and from the seventh one on in two rows of four.
  *   - "talismans": the talismans and the next place for one, in one row.
  *   - "colors": the paint for Seven. The colors are no things of the bench: the HTML draws them on its mat
  *     (`ui/paint-pots.tsx`).
  * - "gear": the gear of Seven, from the map. Nobody sells there: Seven stands in the top right corner. It has room for all that he
  *   can own: the two layers of the stones in one row, the pairs of the barrel and the drum under them, the pair of the
- *   attachment, six special weapons, and the talismans in three rows. The button "Gear" of a workshop opens it too.
+ *   attachment, eight special weapons, and the talismans in three rows. The button "Gear" of a workshop opens it too.
  * - "choice": two things to choose from, before the workshop sells anything (the user, 2026-12-13: it has to be clear that he chooses one of two
  *   things). Only the two things lie on the bench, big, each on its own mat.
  *
@@ -78,6 +78,15 @@ export const BENCH_PLACES = {
   k4: { x: -565, y: -116, fill: 115 },
   k5: { x: -120, y: -116, fill: 115 },
   k6: { x: 325, y: -116, fill: 115 },
+  // The same page with more than six of them.
+  j1: { x: -621, y: 124, fill: 115 },
+  j2: { x: -287, y: 124, fill: 115 },
+  j3: { x: 47, y: 124, fill: 115 },
+  j4: { x: 381, y: 124, fill: 115 },
+  j5: { x: -621, y: -116, fill: 115 },
+  j6: { x: -287, y: -116, fill: 115 },
+  j7: { x: 47, y: -116, fill: 115 },
+  j8: { x: 381, y: -116, fill: 115 },
   // The pages of the basics and of the talismans.
   l1: { x: -565, y: 40, fill: 150 },
   l2: { x: -120, y: 40, fill: 150 },
@@ -85,7 +94,8 @@ export const BENCH_PLACES = {
   // The pot of paint is next to Seven on each page.
   pot: { x: 628, y: -112, fill: 88 },
   // The gear: the ways of the stones in one row (g), the pairs of the barrel and the drum under them (h), the pair of the
-  // attachment (i), the special weapons (s), and the talismans in three rows with six places (t, u, o).
+  // attachment (i), the special weapons (s; more than six get a second row over it, r), and the talismans in three rows with
+  // six places (t, u, o).
   g1: { x: -706, y: 89, fill: 84 },
   g2: { x: -570, y: 89, fill: 84 },
   g3: { x: -396, y: 89, fill: 84 },
@@ -96,6 +106,10 @@ export const BENCH_PLACES = {
   h4: { x: -260, y: -105, fill: 84 },
   i1: { x: -706, y: -299, fill: 84 },
   i2: { x: -570, y: -299, fill: 84 },
+  r1: { x: -64, y: 361, fill: 84 },
+  r2: { x: 78, y: 361, fill: 84 },
+  r3: { x: 220, y: 361, fill: 84 },
+  r4: { x: 362, y: 361, fill: 84 },
   s1: { x: -64, y: 204, fill: 84 },
   s2: { x: 78, y: 204, fill: 84 },
   s3: { x: 220, y: 204, fill: 84 },
@@ -190,6 +204,18 @@ const ROWS: Record<ZoneLayout, Partial<Record<BenchZone, readonly BenchPlace[]>>
     talisman: ["t1", "t2", "t3", "t4", "t5", "t6", "u1", "u2", "u3", "u4", "u5", "u6", "o1", "o2", "o3", "o4", "o5", "o6"],
   },
 };
+/** With more special weapons than one of these rows has places, they lie in two rows of four. */
+const FOUR_IN_A_ROW: Partial<Record<ZoneLayout, readonly BenchPlace[]>> = {
+  specials: ["j1", "j2", "j3", "j4", "j5", "j6", "j7", "j8"],
+  gear: ["r1", "r2", "r3", "r4", "s1", "s2", "s3", "s4"],
+};
+/** The places of a zone for its `count` things. */
+function rowsFor(layout: ZoneLayout, zone: BenchZone, count: number): readonly BenchPlace[] {
+  const places = ROWS[layout][zone] ?? [];
+  const more = zone === "special" ? FOUR_IN_A_ROW[layout] : undefined;
+  return more !== undefined && count > places.length ? more : places;
+}
+
 /** The fixed places of the two ways of each fork, and of the pot of paint: a way always lies at the same place. */
 const FIXED_PLACES: Record<ZoneLayout, Partial<Record<WorkbenchItem, BenchPlace>>> = {
   shop: { pierce: "a1", split: "a2", double: "a3", long: "a4", spot: "spot" },
@@ -240,12 +266,13 @@ export function placed<T extends WorkbenchItem>(
     ];
   }
   const fixed = FIXED_PLACES[layout];
+  const special = items.filter((item) => zoneOf(item) === "special").length;
   const counts = { weapon: 0, basics: 0, special: 0, talisman: 0 };
   return items.flatMap((item) => {
     const zone = zoneOf(item);
     let place: BenchPlace | undefined = fixed[item];
     if (zone !== null && place === undefined) {
-      place = ROWS[layout][zone]?.[counts[zone]];
+      place = rowsFor(layout, zone, special)[counts[zone]];
       counts[zone] += 1;
     }
     return place === undefined ? [] : [{ item, place }];
@@ -300,6 +327,8 @@ const RIGHT_SIDES: Record<MixedLayout, readonly [number, number]> = {
   shop: [22, 408],
   gear: [-140, 722],
 };
+/** The right edge of the mat of the special weapons in the gear when they lie in two rows: Seven stands beside it. */
+const FOUR_RIGHT_EDGE = 440;
 /** The right edge of the mat of a page. All pages have the same width, also with a free place in a row. */
 const PAGE_RIGHT_EDGE = 548;
 
@@ -388,7 +417,8 @@ export function matsOf(items: readonly WorkbenchItem[], layout: ZoneLayout): Ben
       const right = Math.max(...own.map(({ place }) => BENCH_PLACES[place].x)) + PAST_BASICS;
       return [matOf(LEFT_EDGE, { ...rowsOf(own), right }, layout, color)];
     }
-    const [left, right] = RIGHT_SIDES[layout];
+    const [left, full] = RIGHT_SIDES[layout];
+    const right = own.some(({ place }) => place === "r1") ? FOUR_RIGHT_EDGE : full;
     return [matOf(left, { ...rowsOf(own), right }, layout, color)];
   });
 }

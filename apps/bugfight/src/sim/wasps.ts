@@ -9,7 +9,7 @@ import {
   type Point,
 } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
+import { FRONT_FIELD, isOutside, TICK_SECONDS, type Field } from "./field.ts";
 import type { Enemy, GameState, Nest, Wasp } from "./state.ts";
 import { aimPointOf } from "./target.ts";
 
@@ -22,9 +22,9 @@ import { aimPointOf } from "./target.ts";
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
 /** Adds the nests of a wave to the list. They wait over the field and come down on their twigs. */
-export function addNests(group: WaspGroup, enemies: Enemy[]): void {
+export function addNests(group: WaspGroup, enemies: Enemy[], field: Field = FRONT_FIELD): void {
   for (let slot = 0; slot < group.nests; slot++) {
-    const { x } = nestPlaceOf(group, slot);
+    const { x } = nestPlaceOf(group, slot, field);
     enemies.push({
       kind: "nest",
       id: enemies.length + 1,
@@ -44,8 +44,8 @@ export function addNests(group: WaspGroup, enemies: Enemy[]): void {
 }
 
 /** The place where a nest hangs. */
-export function nestPlaceOf(group: WaspGroup, slot: number): Point {
-  return { x: rowX(group.nests, NEST.rowWidth, slot), y: group.top };
+export function nestPlaceOf(group: WaspGroup, slot: number, field = FRONT_FIELD): Point {
+  return { x: rowX(group.nests, NEST.rowWidth, slot, field), y: group.top };
 }
 
 /**
@@ -53,7 +53,7 @@ export function nestPlaceOf(group: WaspGroup, slot: number): Point {
  * hole, and a wasp crawls out. While many of its wasps live, it waits.
  */
 export function moveNest(state: GameState, nest: Nest, group: WaspGroup, events: SimEvent[]): void {
-  const place = nestPlaceOf(group, nest.slot);
+  const place = nestPlaceOf(group, nest.slot, state.field);
   switch (nest.state) {
     case "waiting":
       if (nest.stateTicks < nest.delayTicks) return;
@@ -97,12 +97,12 @@ export function moveNest(state: GameState, nest: Nest, group: WaspGroup, events:
 }
 
 /** The wasps at the start of the game: they wait over the field and fly in to the swarm around their nest. */
-export function addWasps(group: WaspGroup, enemies: Enemy[]): void {
+export function addWasps(group: WaspGroup, enemies: Enemy[], field: Field = FRONT_FIELD): void {
   const nests = enemies.filter((enemy): enemy is Nest => enemy.kind === "nest");
   for (let index = 0; index < group.wasps; index++) {
     const nest = nests[index % Math.max(nests.length, 1)];
     // The nest still waits over the field: the swarm is around the place where it will hang.
-    const home = nest === undefined ? { x: 0, y: group.top } : nestPlaceOf(group, nest.slot);
+    const home = nest === undefined ? { x: 0, y: group.top } : nestPlaceOf(group, nest.slot, field);
     const x = home.x + (index % 2 === 0 ? -1 : 1) * (80 + 50 * index);
     enemies.push({
       ...newWasp(enemies.length + 1, nest?.id ?? 0, home, index),
@@ -148,14 +148,14 @@ export function newWasp(id: number, nestId: number, home: Point, slot: number): 
  * The place of a wasp in the swarm at a tick. The swarm is a flat ring around the nest that turns slowly. Each wasp
  * darts around its place in its own rhythm, as real wasps do.
  */
-export function swarmPlaceOf(wasp: Wasp, tick: number): Point {
+export function swarmPlaceOf(wasp: Wasp, tick: number, field = FRONT_FIELD): Point {
   const time = tick * TICK_SECONDS;
   const angle = wasp.slot * GOLDEN_ANGLE + time * WASP.swarmTurn;
   // The places are on rings of different size: the swarm is a cloud, not a line.
   const ring = WASP.swarmRadius * (0.7 + 0.3 * ((wasp.slot * 0.618034) % 1));
   const dartX = Math.sin(time * 2.7 + wasp.id) + 0.4 * Math.sin(time * 6.1 + wasp.id * 1.3);
   const dartY = Math.cos(time * 3.1 + wasp.id * 0.7) + 0.4 * Math.sin(time * 5.3 + wasp.id);
-  const most = FIELD.width / 2 - 60;
+  const most = field.right - 60;
   return {
     x: Math.min(Math.max(wasp.homeX + Math.cos(angle) * ring + dartX * WASP.jitter, -most), most),
     y: wasp.homeY - WASP.swarmDrop + Math.sin(angle) * ring * WASP.swarmFlat + dartY * WASP.jitter,
@@ -207,20 +207,24 @@ export function face(wasp: Flier, point: Point): void {
 }
 
 /** Moves the wasp forward, in its direction. It never flies more than `WASP.edgeOut` out of the field. */
-export function fly(wasp: Flier, speed: number): void {
-  const mostX = FIELD.width / 2 + WASP.edgeOut;
-  const mostY = FIELD.height / 2 + WASP.edgeOut;
-  wasp.x = Math.min(Math.max(wasp.x + wasp.aimX * speed * TICK_SECONDS, -mostX), mostX);
-  wasp.y = Math.min(Math.max(wasp.y + wasp.aimY * speed * TICK_SECONDS, -mostY), mostY);
+export function fly(wasp: Flier, speed: number, field: Field = FRONT_FIELD): void {
+  const { left, right, top, bottom } = field;
+  const x = wasp.x + wasp.aimX * speed * TICK_SECONDS;
+  const y = wasp.y + wasp.aimY * speed * TICK_SECONDS;
+  wasp.x = Math.min(Math.max(x, left - WASP.edgeOut), right + WASP.edgeOut);
+  wasp.y = Math.min(Math.max(y, bottom - WASP.edgeOut), top + WASP.edgeOut);
 }
 
 /** True if the wasp is out of the field, or near an edge on its way out. */
-export function leavesField(wasp: Flier): boolean {
-  const outX = Math.abs(wasp.x) > FIELD.width / 2;
-  const outY = Math.abs(wasp.y) > FIELD.height / 2;
-  const nearX = Math.abs(wasp.x) > FIELD.width / 2 - WASP.edgeTurn && wasp.aimX * wasp.x > 0;
-  const nearY = Math.abs(wasp.y) > FIELD.height / 2 - WASP.edgeTurn && wasp.aimY * wasp.y > 0;
-  return outX || outY || nearX || nearY;
+export function leavesField(wasp: Flier, field: Field = FRONT_FIELD): boolean {
+  if (isOutside(field, wasp, 0)) return true;
+  const { left, right, top, bottom } = field;
+  return (
+    (wasp.x > right - WASP.edgeTurn && wasp.aimX > 0) ||
+    (wasp.x < left + WASP.edgeTurn && wasp.aimX < 0) ||
+    (wasp.y > top - WASP.edgeTurn && wasp.aimY > 0) ||
+    (wasp.y < bottom + WASP.edgeTurn && wasp.aimY < 0)
+  );
 }
 
 /**
@@ -234,11 +238,12 @@ export function passEnds(
   passAngle: number,
   passTicks: number,
   outAfterTicks: number,
+  field: Field = FRONT_FIELD,
 ): boolean {
   const toSeven = Math.atan2(player.y - hunter.y, player.x - hunter.x);
   const heading = Math.atan2(hunter.aimY, hunter.aimX);
   const behind = Math.abs(Math.atan2(Math.sin(toSeven - heading), Math.cos(toSeven - heading)));
-  const out = Math.abs(hunter.x) > FIELD.width / 2 || Math.abs(hunter.y) > FIELD.height / 2;
+  const out = isOutside(field, hunter, 0);
   return (
     (out && hunter.stateTicks >= outAfterTicks) ||
     behind > passAngle ||
@@ -259,8 +264,9 @@ export function loopHome(
   most: number,
   speed: number,
   end: number,
+  field: Field = FRONT_FIELD,
 ): boolean {
-  if (leavesField(hunter)) {
+  if (leavesField(hunter, field)) {
     steer(hunter, place, most * WASP.edgeTurnSpeedUp);
   } else if (hunter.aimY < WASP.loopUp) {
     const side = hunter.aimX * (player.y - hunter.y) - hunter.aimY * (player.x - hunter.x);
@@ -268,7 +274,7 @@ export function loopHome(
   } else {
     steer(hunter, place, most);
   }
-  fly(hunter, speed);
+  fly(hunter, speed, field);
   return Math.hypot(place.x - hunter.x, place.y - hunter.y) < end;
 }
 
@@ -289,7 +295,7 @@ export function moveWasp(state: GameState, wasp: Wasp): void {
     }
     case "hovering": {
       // It flies to its place in the swarm, with a limit on the speed. Thus it does not jump after its loop.
-      const place = swarmPlaceOf(wasp, state.tick);
+      const place = swarmPlaceOf(wasp, state.tick, state.field);
       const dx = place.x - wasp.x;
       const dy = place.y - wasp.y;
       const distance = Math.hypot(dx, dy);
@@ -311,9 +317,9 @@ export function moveWasp(state: GameState, wasp: Wasp): void {
     }
     case "hunting": {
       steer(wasp, player, WASP.turnSpeed * speedUp(wasp) * TICK_SECONDS);
-      fly(wasp, WASP.huntSpeed * speedUp(wasp));
+      fly(wasp, WASP.huntSpeed * speedUp(wasp), state.field);
       // The pass: Seven is behind it. It cannot turn so far, so it flies on and makes a loop.
-      if (passEnds(wasp, player, WASP.passAngle, ticksOf(WASP.huntSeconds), 0)) {
+      if (passEnds(wasp, player, WASP.passAngle, ticksOf(WASP.huntSeconds), 0, state.field)) {
         setState(wasp, "looping");
       }
       return;
@@ -321,7 +327,7 @@ export function moveWasp(state: GameState, wasp: Wasp): void {
     case "looping": {
       // A loop back to its place in the swarm. While it flies down, it turns away from Seven: the loop goes around
       // him, not through him. Then it flies on a curve to its place. When it is near, it slows down and hovers again.
-      const place = swarmPlaceOf(wasp, state.tick);
+      const place = swarmPlaceOf(wasp, state.tick, state.field);
       const most = WASP.turnSpeed * speedUp(wasp) * TICK_SECONDS;
       const near = loopHome(
         wasp,
@@ -330,6 +336,7 @@ export function moveWasp(state: GameState, wasp: Wasp): void {
         most,
         WASP.loopSpeed * speedUp(wasp),
         WASP.loopEnd,
+        state.field,
       );
       if (near || wasp.stateTicks >= ticksOf(WASP.loopSeconds)) setState(wasp, "hovering");
       return;

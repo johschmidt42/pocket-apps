@@ -1,4 +1,5 @@
 import { ARRIVAL } from "./tuning.ts";
+import type { FieldView } from "./field-view.ts";
 import { DIVING_BEETLE, WATER_SCORPION } from "./ambush.ts";
 import { CUCKOO_WASP } from "./cuckoowasps.ts";
 import { COCKROACH, WOODLOUSE } from "./crawlers.ts";
@@ -18,6 +19,7 @@ import { LAZY_FLY } from "./swatter.ts";
 import { DANCE_MIDGE, PEARL_BODY, POND_TILE } from "./pearl.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { IRON_PART, IRON_WOODLOUSE } from "./ironwoodlouse.ts";
+import { GREEN_KNIGHT, KNIGHT_SHIELD, KNIGHT_SQUIRE } from "./greenknight.ts";
 import { MANTIS, MANTIS_NYMPH, OOTHECA } from "./mantis.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
 import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "./waspqueen.ts";
@@ -31,14 +33,18 @@ import { STRIDER, WHIRLIGIG } from "./swimmers.ts";
 import { CELLAR_SPIDER, MILLIPEDE } from "./longlegs.ts";
 import { MEAL_MOTH, SILVERFISH } from "./lightfolk.ts";
 import { FROGHOPPER, FUNGUS_GNAT, WHITEFLY } from "./pests.ts";
+import { CICADA, CRAB_SPIDER, ROBBER_FLY } from "./hunters.ts";
 import { DRAGONFLY } from "./dragonfly.ts";
 import { ATLAS_MOTH } from "./atlasmoth.ts";
+import { BIKER_BEE, BIKER_POST, BLACK_BIKER } from "./blackbiker.ts";
+import { DIVA, DIVA_CHOIR } from "./diva.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
 import { ROACH_KING, ROACH_KING_HEAD } from "./roachking.ts";
 import { CADDIS, CADDIS_NET, CADDIS_PART, CADDIS_THING } from "./caddis.ts";
 import { DEATHWATCH, DEATHWATCH_PART } from "./deathwatch.ts";
 import { HERDER, MEALYBUG } from "./mealybugs.ts";
 import { OWL_BUTTERFLY } from "./owlbutterflies.ts";
+import { CLICK_BEETLE, LOCUST } from "./hoppers.ts";
 
 /**
  * The kinds of enemies, in the order in which a wave creates them. The ids of the enemies follow this order: the nests
@@ -168,10 +174,27 @@ export const ENEMY_KINDS = [
   "mealybug",
   "herder",
   "owlbutterfly",
+  "crabspider",
+  "robberfly",
+  "cicada",
   "mantis",
   "ootheca",
   "mantisnymph",
   "atlasmoth",
+  // Chapter 7: the locust and the click beetle.
+  "locust",
+  "clickbeetle",
+  // The Black Biker comes before its post and its gang: its post knows its state of the same tick.
+  "blackbiker",
+  "bikerpost",
+  "bikerbee",
+  // Chapter 7: the Diva and the old shells of her chorus.
+  "diva",
+  "divachoir",
+  // The end boss of chapter 7, his squires and his shield.
+  "greenknight",
+  "knightsquire",
+  "knightshield",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -374,6 +397,8 @@ export type AntGroup = {
   motion: BlockMotion;
   /** True if the ants do not spit: the first lesson of the tutorial. Only the flying ant uses it. */
   calm?: boolean;
+  /** "side": the block comes in a level from the side (`sim/side-view.ts` sets it). Its field is narrow and deep. */
+  view?: FieldView;
 };
 
 /** The flying ant. It spits drops of formic acid. All times are in seconds. */
@@ -2936,6 +2961,14 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   ootheca: OOTHECA,
   mantisnymph: MANTIS_NYMPH,
   atlasmoth: ATLAS_MOTH,
+  blackbiker: BLACK_BIKER,
+  bikerpost: BIKER_POST,
+  bikerbee: BIKER_BEE,
+  diva: DIVA,
+  divachoir: DIVA_CHOIR,
+  greenknight: GREEN_KNIGHT,
+  knightsquire: KNIGHT_SQUIRE,
+  knightshield: KNIGHT_SHIELD,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,
@@ -2964,6 +2997,11 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   mealybug: MEALYBUG,
   herder: HERDER,
   owlbutterfly: OWL_BUTTERFLY,
+  crabspider: CRAB_SPIDER,
+  robberfly: ROBBER_FLY,
+  cicada: CICADA,
+  locust: LOCUST,
+  clickbeetle: CLICK_BEETLE,
 };
 
 /** The size and the hit points of a kind of enemy. */

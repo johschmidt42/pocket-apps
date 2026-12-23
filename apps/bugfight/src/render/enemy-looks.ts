@@ -1,3 +1,10 @@
+import { CRAB_SPIDER } from "../content/hunters.ts";
+import { crabspider, CRAB_SPIDER_COLORS } from "../models/crabspider.ts";
+import { robberfly, ROBBER_FLY_COLORS } from "../models/robberfly.ts";
+import { cicada, CICADA_COLORS } from "../models/cicada.ts";
+import { swellOf } from "../sim/cicadas.ts";
+import { isBare as isWithoutPetal } from "../sim/crabspiders.ts";
+import type { PetalTint } from "../sim/state-hunters.ts";
 import { aphid } from "../models/aphid.ts";
 import { raindrop } from "../models/raindrop.ts";
 import { Color } from "three";
@@ -52,6 +59,16 @@ import { hawkmoth, HAWKMOTH_COLORS } from "../models/hawkmoth.ts";
 import { mealybug, MEALYBUG_COLORS } from "../models/mealybug.ts";
 import { herder } from "../models/herder.ts";
 import { owlbutterfly, OWL_COLORS } from "../models/owlbutterfly.ts";
+import { clickbeetle, CLICK_BEETLE_COLORS } from "../models/clickbeetle.ts";
+import { locust, LOCUST_COLORS } from "../models/locust.ts";
+import { CLICK_BEETLE } from "../content/hoppers.ts";
+import {
+  flinchOfClickBeetle,
+  heightOfClickBeetle,
+  shakenClickBeetle,
+  tossPart,
+} from "../sim/clickbeetles.ts";
+import { heightOfLocust } from "../sim/locusts.ts";
 import { fallOf, waxLeft } from "../sim/mealybugs.ts";
 import { openness } from "../sim/owlbutterflies.ts";
 import { cricketHop } from "../sim/crickets.ts";
@@ -104,13 +121,30 @@ import { eggRaft } from "../models/eggraft.ts";
 import { giantMosquito } from "../models/giantmosquito.ts";
 import { hatchling } from "../models/hatchling.ts";
 import { atlasMoth } from "../models/atlasmoth.ts";
+import { bikerBee } from "../models/bikerbee.ts";
+import { bikerPost } from "../models/bikerpost.ts";
+import { blackBiker } from "../models/blackbiker.ts";
+import { BIKER_POST } from "../content/blackbiker.ts";
+import { bikerHeight, bikerLean, bikerOpacity, bikerSlip } from "../sim/blackbiker-body.ts";
+import { rollPart } from "../sim/blackbiker-post.ts";
 import { cobraPose } from "../sim/atlasmoth-body.ts";
 import { atlasMothHeight } from "../sim/atlasmoth.ts";
+import { DIVA_CHOIR } from "../content/diva.ts";
+import { diva } from "../models/diva.ts";
+import { divaChoir } from "../models/divachoir.ts";
+import { divaHeight, divaLook } from "../sim/diva-body.ts";
 import { wriggler } from "../models/wriggler.ts";
 import { isOnlyImage } from "../sim/giantmosquito.ts";
+import { greenKnight } from "../models/greenknight.ts";
+import { knightShield } from "../models/knightshield.ts";
+import { knightSquire } from "../models/knightsquire.ts";
 import { mantis } from "../models/mantis.ts";
 import { mantisNymph } from "../models/mantisnymph.ts";
 import { ootheca } from "../models/ootheca.ts";
+import { KNIGHT_SHIELD } from "../content/greenknight.ts";
+import { isKnightAloft } from "../sim/greenknight-body.ts";
+import { plateStage } from "../sim/greenknight-armor.ts";
+import { shieldClear } from "../sim/greenknight-court.ts";
 import { ripeOf } from "../sim/mantis-brood.ts";
 import { DOUBLE_FADE_SECONDS, ripeness } from "../sim/mosquito-brood.ts";
 import { isUnderCap } from "../sim/waspqueen.ts";
@@ -245,6 +279,8 @@ export type KindInput = Pick<
   | "stolen"
   | "iron"
   | "mantis"
+  | "diva"
+  | "knight"
   | "shades"
   | "tilt"
 >;
@@ -290,6 +326,8 @@ export type EnemyLook<K extends EnemyKindName> = {
   size?: (enemy: EnemyOf<K>) => number;
   /** Optional: how clear the figure is, from 0 to 1 (see `FigureView.fade`). Without it, 1. */
   opacity?: (enemy: EnemyOf<K>) => number;
+  /** Optional: the color that the figure takes on (see `FigureView.dye`), and the time for it in seconds. */
+  dye?: (enemy: EnemyOf<K>) => { color: Color; seconds: number };
   /** Optional: the length of its motion "death", if it is longer than `DEATH_SECONDS` in `enemies-view.ts`. */
   deathSeconds?: number;
   /**
@@ -298,6 +336,14 @@ export type EnemyLook<K extends EnemyKindName> = {
    */
   ownView?: true;
 };
+
+/** The colors of a crab spider: of a dull yellow, a cream and a dull rose petal, and its white without a petal. */
+const CRAB_DYES: Record<PetalTint, Color> = {
+  0: new Color("#e2b94f"),
+  1: new Color("#e9dfba"),
+  2: new Color("#d48f8d"),
+};
+const CRAB_WHITE = new Color("#f3efe2");
 
 /**
  * The carrier of an enemy that does not fly (the rule of DESIGN.md): a thread from a point over the field to the enemy
@@ -363,6 +409,14 @@ function bossInput(boss: Boss): { hurt: number; blocked: number; mad: number } {
   };
 }
 
+/** High in the air, the Green Knight is this much larger: he comes near the camera. Then he is out of the picture. */
+const KNIGHT_HIGH = 1.5;
+
+/** How clear the Green Knight is: high in his leap he goes out of the picture, and he comes back as he falls. */
+function knightClear({ air }: { air: number }): number {
+  return clamp((0.8 - air) / 0.3, 0, 1);
+}
+
 /** In a leap, the praying mantis looks larger by this part at her highest place. */
 const MANTIS_HIGH = 0.3;
 
@@ -373,6 +427,28 @@ const IRON_HIGH = 0.35;
 function byState<S extends string>(motions: Record<S, string>): (enemy: { state: S }) => string {
   return (enemy) => motions[enemy.state];
 }
+
+/** The motion of the Diva for each state. */
+const DIVA_MOTIONS: Record<EnemyOf<"diva">["state"], string> = {
+  waiting: "bud",
+  entering: "bud",
+  noticing: "unfold",
+  roaring: "roar",
+  raging: "rage",
+  resting: "sit",
+  singing: "aria",
+  faltering: "cough",
+  breathing: "breathe",
+  belting: "belt",
+  choking: "choke",
+  lifting: "lift",
+  flying: "fly",
+  landing: "land",
+  calling: "call",
+  aiming: "aim",
+  diving: "dive",
+  dizzy: "dizzy",
+};
 
 /** The motion of the Deathwatch for each state. */
 const DEATHWATCH_MOTIONS: Record<EnemyOf<"deathwatch">["state"], string> = {
@@ -2361,6 +2437,116 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       colors: [new Color("#a9c46a"), new Color("#6f8c3c"), new Color("#2b2a22")],
     },
   },
+  // The boss of chapter 7. His plates crack and break off (`plateStage()`), and in phase 5 one of his lances is broken.
+  greenknight: {
+    figure: greenKnight,
+    motion: byState({
+      waiting: "fly",
+      entering: "fly",
+      noticing: "notice",
+      greeting: "greet",
+      roaring: "roar",
+      raging: "rage",
+      guarding: "guard",
+      saluting: "salute-fast",
+      leveling: "level",
+      riding: "ride",
+      wheeling: "ride",
+      returning: "tired",
+      tumbling: "tumble",
+      fallen: "fallen",
+      crouching: "crouch",
+      soaring: "fly",
+      landed: "land",
+      hopping: "hop",
+      winding: "wind",
+      swinging: "swing",
+      stuck: "stuck",
+      reeling: "reel",
+      lifting: "lift",
+      singing: "sing",
+      calling: "call",
+      aiming: "aim",
+      kneeling: "kneel",
+    }),
+    // No hit hides a motion of the boss: he flinches through his input (`hurt`).
+    attackMotions: greenKnight.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      wear: boss.phase === 5 ? 1 : 0,
+      knight: {
+        head: boss.head,
+        air: boss.air,
+        plates: {
+          helm: plateStage(boss, "helm"),
+          collar: plateStage(boss, "collar"),
+          right: plateStage(boss, "right"),
+          left: plateStage(boss, "left"),
+          croup: plateStage(boss, "croup"),
+        },
+      },
+      ...bossInput(boss),
+    }),
+    size: (boss) => 1 + KNIGHT_HIGH * boss.air ** 1.5,
+    opacity: knightClear,
+    depth: (boss) => 20 + (isKnightAloft(boss) ? 60 : 60 * boss.air),
+    // His head is at -y of his figure.
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 30,
+      size: 9,
+      seconds: 1.2,
+      colors: [new Color("#4d7f31"), new Color("#46543a"), new Color("#7d6430")],
+    },
+  },
+  knightsquire: {
+    figure: knightSquire,
+    motion: byState({ waiting: "leap", hopping: "leap", saluting: "salute", resting: "sit" }),
+    attackMotions: ["leap", "salute"],
+    input: null,
+    size: (squire) => 1 + 0.35 * squire.air,
+    depth: (squire) => 4 + 20 * squire.air,
+    seenFromAbove: (squire) => ({ front: squire, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 12,
+      size: 5,
+      colors: [new Color("#86ad4c"), new Color("#4d5a41"), new Color("#6a4a2a")],
+    },
+  },
+  knightshield: {
+    figure: knightShield,
+    motion: byState({
+      waiting: "hold",
+      held: "hold",
+      stowed: "hold",
+      flying: "spin",
+      homing: "spin",
+    }),
+    attackMotions: ["spin"],
+    input: (shield) => ({ wear: 1 - shield.hitPoints / KNIGHT_SHIELD.hitPoints }),
+    opacity: shieldClear,
+    // In front of his lances.
+    depth: () => 60,
+    seenFromAbove: (shield) => ({ front: shield, atOnce: true }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 24,
+      size: 9,
+      seconds: 1,
+      colors: [new Color("#46543a"), new Color("#7d6430"), new Color("#76856a")],
+    },
+  },
   // The second mini boss of chapter 6. Its snake heads rear from the tips of its fore wings (`cobraPose()`), and its
   // wings are torn in phase 3.
   atlasmoth: {
@@ -2425,6 +2611,177 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
         new Color("#c9a0b2"),
         new Color("#d8a24e"),
       ],
+    },
+  },
+  // The second mini boss of chapter 7. In its jump over the post, it is near the camera; in its hole, it is small.
+  blackbiker: {
+    figure: blackBiker,
+    motion: byState({
+      waiting: "idle",
+      entering: "idle",
+      noticing: "arrive",
+      roaring: "roar",
+      raging: "rage",
+      idling: "idle",
+      revving: "rev",
+      racing: "race",
+      braking: "brake",
+      skidding: "skid",
+      crashed: "crash",
+      aiming: "rev",
+      ramming: "ram",
+      parking: "rev",
+      burning: "burn",
+      landing: "race",
+      gnawing: "gnaw",
+      inside: "peek",
+      looking: "peek",
+      whistling: "whistle",
+    }),
+    attackMotions: blackBiker.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      tilt: bikerLean(boss),
+      wear: bikerSlip(boss),
+      open: boss.phase === 3 ? 1 : 0,
+      ...bossInput(boss),
+    }),
+    size: bikerHeight,
+    opacity: bikerOpacity,
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: boss.state !== "idling",
+    }),
+    carrier: null,
+    lantern: null,
+    // Pieces of black lacquer, of violet wings and of leather, and some studs.
+    splinters: {
+      ...SPLINTERS,
+      count: 44,
+      size: 11,
+      fastest: 660,
+      seconds: 1.2,
+      fall: 160,
+      colors: [
+        new Color("#211c2b"),
+        new Color("#584b80"),
+        new Color("#8f82b8"),
+        new Color("#4a2f26"),
+        new Color("#b9b4bd"),
+      ],
+    },
+  },
+  // The post of its fence lies on the ground, under all other enemies.
+  bikerpost: {
+    figure: bikerPost,
+    motion: byState({ waiting: "lie", lying: "lie", rolling: "lie" }),
+    attackMotions: [],
+    input: (post) => ({
+      wear: 1 - post.hitPoints / BIKER_POST.hitPoints,
+      earth: post.gnawed.reduce((bits, hole) => bits + 2 ** hole, 0),
+      ripe: post.occupied ? 1 : 0,
+      rollX: (1 - rollPart(post)) * 9,
+    }),
+    depth: () => -60,
+    seenFromAbove: (post) => ({
+      front: { x: post.x, y: post.y, aimX: -Math.sin(post.angle), aimY: Math.cos(post.angle) },
+      atOnce: true,
+    }),
+    deathSeconds: 0.6,
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 40,
+      size: 12,
+      fastest: 560,
+      seconds: 1,
+      fall: 220,
+      colors: [
+        new Color("#8d8577"),
+        new Color("#b7ad99"),
+        new Color("#c9a071"),
+        new Color("#5d5549"),
+      ],
+    },
+  },
+  // A small bee of its gang.
+  bikerbee: {
+    figure: bikerBee,
+    motion: byState({
+      waiting: "circle",
+      riding: "ride",
+      wheeling: "circle",
+      aiming: "aim",
+      darting: "dart",
+    }),
+    attackMotions: ["aim", "dart"],
+    input: null,
+    size: () => 1.75,
+    seenFromAbove: (bee) => ({
+      front: { x: bee.x, y: bee.y, aimX: -bee.aimX, aimY: -bee.aimY },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [new Color("#211c2b"), new Color("#584b80"), new Color("#9c3a38")],
+    },
+  },
+  // The first mini boss of chapter 7. In the closed bud she is small. At the start of phase 3, she rips off her old shell.
+  diva: {
+    figure: diva,
+    motion: (boss) =>
+      boss.state === "raging" && boss.phase === 3 ? "moult" : DIVA_MOTIONS[boss.state],
+    attackMotions: diva.motions.map((motion) => motion.name),
+    input: (boss) => ({
+      angry: boss.phase > 1,
+      diva: divaLook(boss),
+      ...bossInput(boss),
+    }),
+    size: divaHeight,
+    seenFromAbove: (boss) => ({
+      front: { x: boss.x, y: boss.y, aimX: -boss.aimX, aimY: -boss.aimY },
+      atOnce: boss.state === "diving" || boss.state === "flying",
+    }),
+    carrier: null,
+    lantern: null,
+    // Pieces of her shell, of old gold, and of her clear wings.
+    splinters: {
+      ...SPLINTERS,
+      count: 44,
+      size: 11,
+      fastest: 640,
+      seconds: 1.2,
+      fall: 160,
+      colors: [
+        new Color("#a9c98f"),
+        new Color("#cfe3b2"),
+        new Color("#b48d3e"),
+        new Color("#2c4a37"),
+        new Color("#e8dfb8"),
+      ],
+    },
+  },
+  // The old shells of her chorus. Their blades of grass come from the side edges of the field.
+  divachoir: {
+    figure: divaChoir,
+    motion: (shell) => (shell.ring > 0 ? "aria" : "hang"),
+    attackMotions: ["aria"],
+    input: (shell) => ({ ripe: 1 - shell.ring / DIVA_CHOIR.reach }),
+    seenFromAbove: (shell) => ({
+      front: { x: shell.x, y: shell.y, aimX: shell.x > 0 ? -1 : 1, aimY: -0.22 },
+      atOnce: true,
+    }),
+    carrier: null,
+    lantern: null,
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      size: 8,
+      colors: [new Color("#9a7544"), new Color("#bf9a62"), new Color("#6d4e2a")],
     },
   },
   // One hexagon of her paper walls: the less life it has, the more torn it is.
@@ -3875,6 +4232,179 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       colors: [new Color(OWL_COLORS.bark), new Color(OWL_COLORS.root), new Color(OWL_COLORS.band)],
       size: 6,
       fall: 120,
+    },
+  },
+  crabspider: {
+    figure: crabspider,
+    motion: byState({
+      waiting: "lurk",
+      riding: "lurk",
+      rearing: "rear",
+      leaping: "leap",
+      snapping: "snap",
+      reeling: "reel",
+      exposed: "dangle",
+      climbing: "reel",
+    }),
+    attackMotions: ["rear", "leap", "snap"],
+    input: null,
+    // From above: its head looks at Seven. It climbs head first.
+    seenFromAbove: (crab) => ({
+      front:
+        crab.state === "reeling" || crab.state === "climbing"
+          ? { x: crab.x, y: crab.y, aimX: crab.anchorX - crab.x, aimY: crab.anchorY - crab.y + 1 }
+          : crab,
+      atOnce: crab.state === "rearing" || crab.state === "leaping",
+    }),
+    // It leaps from its petal on a thread. Without a petal, its thread comes from over the top edge.
+    carrier: (crab) =>
+      crab.state === "waiting" || crab.state === "riding" || crab.state === "rearing"
+        ? null
+        : { kind: "thread", from: { x: crab.anchorX, y: crab.anchorY } },
+    lantern: null,
+    // It takes the color of its petal, as the real one does in some days. In the open, it is white.
+    dye: (crab) =>
+      isWithoutPetal(crab)
+        ? { color: CRAB_WHITE, seconds: 0.5 }
+        : { color: CRAB_DYES[crab.tint], seconds: CRAB_SPIDER.dyeSeconds },
+    deathSeconds: 0.8,
+    splinters: {
+      ...SPLINTERS,
+      count: 13,
+      colors: [
+        new Color(CRAB_SPIDER_COLORS.yellow),
+        new Color(CRAB_SPIDER_COLORS.light),
+        new Color(CRAB_SPIDER_COLORS.band),
+      ],
+    },
+  },
+  robberfly: {
+    figure: robberfly,
+    motion: byState({
+      waiting: "hover",
+      flying: "hover",
+      hovering: "hover",
+      aiming: "aim",
+      locked: "lock",
+      striking: "strike",
+      turning: "brake",
+    }),
+    attackMotions: ["aim", "lock", "strike", "brake"],
+    input: null,
+    // From above: its beard points along its aim line.
+    seenFromAbove: (fly) => ({
+      front: fly,
+      atOnce: fly.state === "locked" || fly.state === "striking",
+    }),
+    carrier: null,
+    lantern: null,
+    deathSeconds: 0.75,
+    splinters: {
+      ...SPLINTERS,
+      count: 14,
+      colors: [
+        new Color(ROBBER_FLY_COLORS.chestLight),
+        new Color(ROBBER_FLY_COLORS.tail),
+        new Color(ROBBER_FLY_COLORS.beard),
+      ],
+    },
+  },
+  cicada: {
+    figure: cicada,
+    motion: byState({
+      waiting: "sit",
+      coming: "sit",
+      sitting: "sit",
+      swelling: "swell",
+      singing: "sing",
+      hushed: "sulk",
+      fleeing: "fly",
+    }),
+    attackMotions: ["swell", "sing", "sulk"],
+    input: (bug) => ({ open: swellOf(bug) }),
+    // From above: on its stalk, its head points down to Seven. In the air, it points along its flight.
+    seenFromAbove: (bug) => ({ front: bug, atOnce: false }),
+    carrier: null,
+    lantern: null,
+    deathSeconds: 0.9,
+    splinters: {
+      ...SPLINTERS,
+      count: 16,
+      colors: [
+        new Color(CICADA_COLORS.backLight),
+        new Color(CICADA_COLORS.mark),
+        new Color(CICADA_COLORS.wing),
+      ],
+      size: 7,
+    },
+  },
+  // Two guests of the sunflower field (chapter 7).
+  locust: {
+    figure: locust,
+    motion: byState({
+      waiting: "fly",
+      flying: "fly",
+      landing: "fly",
+      chewing: "chew",
+      leaving: "fly",
+    }),
+    attackMotions: ["chew"],
+    input: null,
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
+    carrier: null,
+    lantern: null,
+    size: (enemy) => 1.08 + 0.14 * heightOfLocust(enemy),
+    depth: (enemy) => 40 * heightOfLocust(enemy),
+    deathSeconds: 0.5,
+    // Bits of its sand yellow shell and its spotted wings.
+    splinters: {
+      ...SPLINTERS,
+      count: 7,
+      colors: [
+        new Color(LOCUST_COLORS.body),
+        new Color(LOCUST_COLORS.wing),
+        new Color(LOCUST_COLORS.spot),
+      ],
+      size: 5,
+    },
+  },
+  clickbeetle: {
+    figure: clickbeetle,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      hovering: "hover",
+      aiming: "aim",
+      diving: "dive",
+      tumbling: "tumble",
+      lying: "lie",
+      bending: "bend",
+      flipping: "flip",
+    }),
+    attackMotions: ["aim", "dive", "tumble", "lie", "bend", "flip"],
+    input: (enemy) => ({
+      hurt: flinchOfClickBeetle(enemy),
+      shaken: shakenClickBeetle(enemy),
+      ...(enemy.state === "tumbling" || enemy.state === "flipping"
+        ? { toss: tossPart(enemy) }
+        : {}),
+    }),
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: enemy.state === "diving" }),
+    carrier: null,
+    lantern: null,
+    // High in its flip, it is near the camera.
+    size: (enemy) => 1.35 * (1 + CLICK_BEETLE.toss.high * heightOfClickBeetle(enemy)),
+    depth: (enemy) => 60 * heightOfClickBeetle(enemy),
+    deathSeconds: 0.8,
+    // Splinters of its bronze shell and its pale belly.
+    splinters: {
+      ...SPLINTERS,
+      count: 18,
+      colors: [
+        new Color(CLICK_BEETLE_COLORS.cover),
+        new Color(CLICK_BEETLE_COLORS.ridge),
+        new Color(CLICK_BEETLE_COLORS.belly),
+      ],
     },
   },
 };

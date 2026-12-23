@@ -35,6 +35,15 @@ import {
   paintStumpRoots,
   paintStumpWood,
 } from "./stump-stand-painter.ts";
+import {
+  flowerEdge,
+  paintFeather,
+  paintFlowerDisc,
+  paintFlowerFoot,
+  paintHoneyDrop,
+  paintLooseSeed,
+  paintSeedSack,
+} from "./flower-stand-painter.ts";
 import { at } from "./picnic-form-kit.ts";
 import {
   paintMusselBowl,
@@ -112,8 +121,12 @@ export const CAP = {
  *   small pots at its foot. It has no entrance: the bench of the mechanic stands open on the soil, in the sun that comes
  *   through the glass from the top left. A seed packet, a plant label, a small trowel, a ring of moss and a drop of water
  *   are on it.
+ * - "flower": in the sunflower field (chapter 7), the disc of a giant sunflower (`flower-stand-painter.ts`) with two rings
+ *   of petals around it and its leaves far under it. It has no slopes, and it sways a little on its stem. The bench of the
+ *   mechanic stands open on the ripe seeds. A small sack of seeds, a drop of honey, a feather and loose seeds are on it.
  */
-export type MoundKind = "tunnels" | "brood" | "stump" | "basket" | "raft" | "barrel" | "pot";
+export type MoundKind =
+  "tunnels" | "brood" | "stump" | "basket" | "raft" | "barrel" | "pot" | "flower";
 
 /** The color over the pictures of each kind: the brood chambers have a warm, red light. */
 const TINT: Record<MoundKind, string | null> = {
@@ -124,6 +137,7 @@ const TINT: Record<MoundKind, string | null> = {
   raft: null,
   barrel: null,
   pot: null,
+  flower: null,
 };
 
 /** The entrance of her workshop into the mound, behind her: a dark hole with a warm light in it. */
@@ -166,6 +180,15 @@ export const WARMTHS: Record<MoundKind, typeof WARMTH> = {
     strength: 5,
     reach: 620,
   },
+  // The open sky over the field: weak and pale, so that the light of the morning, of the noon and of the evening stays.
+  flower: {
+    x: -150 * MOUND_SCALE,
+    y: 150 * MOUND_SCALE,
+    height: 260,
+    color: "#ffe4bc",
+    strength: 3,
+    reach: 620,
+  },
 };
 
 /** The lantern of the tunnels: a glass bead with a glowworm in it. */
@@ -197,6 +220,7 @@ export const GLOWS: Record<MoundKind, { x: number; y: number; color: string }> =
   raft: { x: RAFT_LANTERN.x, y: RAFT_LANTERN.y, color: "#ffd27a" },
   barrel: { x: HANGING_LAMP.x, y: HANGING_LAMP.y, color: "#ffd27a" },
   pot: { x: SUN_SPOT.x, y: SUN_SPOT.y, color: "#fff0d8" },
+  flower: { x: SUN_SPOT.x, y: SUN_SPOT.y, color: "#ffe2b4" },
 };
 
 /** The sign of the workshop: a 3D model (`mound-view.ts`), stuck in a heap of earth at this place on each kind. */
@@ -208,6 +232,7 @@ export const MOUND_SIGNS: Record<MoundKind, { x: number; y: number }> = {
   raft: { x: -30, y: 108 },
   barrel: { x: -44, y: 102 },
   pot: { x: -40, y: 92 },
+  flower: { x: -40, y: 96 },
 };
 const THIMBLE = { x: 96, y: -92 };
 const PINS = [
@@ -244,6 +269,17 @@ const LABEL = { x: -100, y: 34, turn: -0.35 };
 const MOSS_RING = { x: -20, y: -120 };
 /** The drop of water lies on the rim, at the top left. */
 const WATER_DROP = { x: -94, y: 118, size: 8 };
+/** The things on the giant sunflower: the bench stands as on the pot. */
+const SEED_SACK = { x: 134, y: -62 };
+/** The empty cells next to the sack: the seeds in it came from there. */
+const EMPTY_CELLS = { x: 82, y: -92 };
+const HONEY = { x: -118, y: 44, size: 11 };
+const FEATHER = { x: 6, y: -138, turn: 0.22 };
+const LOOSE_SEEDS = [
+  { x: 92, y: -78, turn: 0.6 },
+  { x: 76, y: -104, turn: 2.4 },
+  { x: 104, y: -102, turn: -0.4 },
+];
 const MATCH = { from: { x: -6, y: -128 }, to: { x: 62, y: -110 } };
 
 /**
@@ -323,6 +359,18 @@ export const THINGS_ON_TOP: Record<MoundKind, { x: number; y: number; radius: nu
     { x: WATER_DROP.x, y: WATER_DROP.y, radius: WATER_DROP.size + 3 },
     { ...MOUND_SIGNS.pot, radius: 36 },
   ],
+  flower: [
+    ...[-1, 1].map((side) => ({
+      x: POT_BENCH.x + side * Math.cos(POT_BENCH.turn) * (BENCH.long - BENCH.high),
+      y: POT_BENCH.y + side * Math.sin(POT_BENCH.turn) * (BENCH.long - BENCH.high),
+      radius: BENCH.high * 1.1,
+    })),
+    { ...SEED_SACK, radius: 32 },
+    { x: HONEY.x, y: HONEY.y, radius: HONEY.size },
+    { ...FEATHER, radius: 44 },
+    ...LOOSE_SEEDS.map(({ x, y }) => ({ x, y, radius: 9 })),
+    { ...MOUND_SIGNS.flower, radius: 36 },
+  ],
 };
 
 const FULL = 2 * Math.PI;
@@ -357,6 +405,8 @@ export function edgeOf(angle: number, kind: MoundKind): number {
       return barrelEdge(-angle);
     case "pot":
       return potEdge(-angle);
+    case "flower":
+      return flowerEdge(-angle);
   }
 }
 
@@ -372,6 +422,7 @@ export function lumpOf(angle: number, height: number, kind: MoundKind): number {
     case "raft":
     case "barrel":
     case "pot":
+    case "flower":
       return 0;
     case "brood":
       return (
@@ -415,6 +466,10 @@ export function paintTop(context: CanvasRenderingContext2D, kind: MoundKind): vo
   }
   if (kind === "pot") {
     paintClayPotTop(context);
+    return;
+  }
+  if (kind === "flower") {
+    paintFlowerTop(context);
     return;
   }
   const random = cosmeticRandom(9157);
@@ -565,6 +620,30 @@ function paintClayPotTop(context: CanvasRenderingContext2D): void {
   paintSunlight(context, MOUND.radius, TOP_REACH);
 }
 
+/** Paints the disc of the giant sunflower: its ripe seeds, the bench of the mechanic on them, and the things around it. */
+function paintFlowerTop(context: CanvasRenderingContext2D): void {
+  const random = cosmeticRandom(9210);
+  paintFlowerDisc(context, random, MOUND.radius, TOP_REACH, onTop(EMPTY_CELLS));
+  at(context, onTop(FEATHER), -FEATHER.turn, () => {
+    paintFeather(context, random);
+  });
+  at(context, onTop(HONEY), 0, () => {
+    paintHoneyDrop(context, HONEY.size);
+  });
+  for (const seed of LOOSE_SEEDS) {
+    at(context, onTop(seed), -seed.turn, () => {
+      paintLooseSeed(context, 9);
+    });
+  }
+  at(context, onTop(SEED_SACK), 0, () => {
+    paintSeedSack(context, random);
+  });
+  at(context, onTop(POT_BENCH), -POT_BENCH.turn, () => {
+    paintBench(context, random);
+  });
+  paintCap(context, onTop(CAP));
+}
+
 /** Paints the earth of the slopes, for the whole way around the mound (x) from its foot (bottom) to its top (top). */
 export function paintSlope(
   context: CanvasRenderingContext2D,
@@ -637,6 +716,10 @@ export function paintSlope(
 export function paintFoot(context: CanvasRenderingContext2D, kind: MoundKind): void {
   if (kind === "raft") {
     paintRaftPads(context);
+    return;
+  }
+  if (kind === "flower") {
+    paintFlowerFoot(context, MOUND.foot);
     return;
   }
   const random = cosmeticRandom(9159);

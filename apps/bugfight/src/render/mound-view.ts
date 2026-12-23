@@ -39,6 +39,7 @@ import {
   paintTop,
   TOP_REACH,
 } from "./mound-painter.ts";
+import { paintFlowerPetals, PETALS_REACH } from "./flower-stand-painter.ts";
 import { paintRaftUnderside } from "./raft-stand-painter.ts";
 import { SIGN_BOARD_SIZE, signGeometries, signTexture } from "./shop-sign.ts";
 import { drawnInFront, GROUND_Z, withPerspective } from "./tree-perspective.ts";
@@ -82,6 +83,7 @@ const FOOT_CUT: Record<MoundKind, number> = {
   raft: 0.1,
   barrel: 0,
   pot: 0.5,
+  flower: 0.02,
 };
 
 /** The light of the lantern: its radius, how bright it is, and how much and how fast it flickers. */
@@ -94,7 +96,7 @@ const SUN = { radius: 130, strength: 0.14, flicker: 0.02, speed: [0.31, 0.53] as
  * The way from the foot to the top of each kind: the radius at each part of the height. The mound of the tunnels is
  * steep and gets round at the top. The mound of the brood chambers has a wide foot and a round belly.
  */
-const PROFILES: Record<Exclude<MoundKind, "raft">, [number, number][]> = {
+const PROFILES: Record<Exclude<MoundKind, "raft" | "flower">, [number, number][]> = {
   tunnels: [
     [1, 0],
     [0.97, 0.08],
@@ -174,6 +176,19 @@ const PROFILES: Record<Exclude<MoundKind, "raft">, [number, number][]> = {
 const RAFT = { sides: [8, 16], pads: 25, padsSize: 720 };
 
 /**
+ * The giant sunflower has no slopes: under its disc are two rings of petals from one picture (their depth under the disc,
+ * their size and their turn), and its leaves.
+ */
+const FLOWER = {
+  rings: [
+    { under: 6, size: 1, turn: 0 },
+    { under: 22, size: 1.05, turn: 0.13 },
+  ],
+  leaves: 90,
+  leavesSize: 900,
+};
+
+/**
  * The raft rocks on the water: how far it goes (field units), turns and leans (radians), and how fast each of them is
  * (radians per second). It is little: Seven and the mechanic stand on it, and he stays at his place. The pads under it
  * go the other way, and farther.
@@ -235,6 +250,14 @@ function slopeGeometry(kind: MoundKind): BufferGeometry {
       new PlaneGeometry(2 * TOP_REACH, 2 * TOP_REACH).translate(0, 0, MOUND.lift - under),
     );
     return mergeGeometries(sides.toReversed());
+  }
+  if (kind === "flower") {
+    const rings = FLOWER.rings.map(({ under, size, turn }) =>
+      new PlaneGeometry(2 * PETALS_REACH * size, 2 * PETALS_REACH * size)
+        .rotateZ(turn)
+        .translate(0, 0, MOUND.lift - under),
+    );
+    return mergeGeometries(rings.toReversed());
   }
   const points = PROFILES[kind].map(
     ([radius, height]) => new Vector2(radius * MOUND.foot, height * MOUND.lift),
@@ -408,6 +431,8 @@ const STUCK = {
       barrel: ["#7a5c3e", "#5a4430", "#927250", "#6a5a4c"],
       // Potting soil, a grain of perlite and a chip of clay.
       pot: ["#3e2c20", "#2e2119", "#a8a296", "#84503a"],
+      // Loose seeds and husks.
+      flower: ["#3a2a1c", "#2c2018", "#b09a72", "#6b5030"],
     },
     seed: 4417,
   },
@@ -557,7 +582,10 @@ export function createMoundView(kind: MoundKind): MoundView {
   object.add(mound);
 
   const raft = kind === "raft";
-  const footSize = raft ? RAFT.padsSize : MOUND.foot * 3;
+  const flower = kind === "flower";
+  // The raft floats and the flower sways: they have no slopes, and their pictures end at an uneven, see-through edge.
+  const loose = raft || flower;
+  const footSize = raft ? RAFT.padsSize : flower ? FLOWER.leavesSize : MOUND.foot * 3;
   const footPicture = painted(
     footSize,
     footSize,
@@ -572,22 +600,32 @@ export function createMoundView(kind: MoundKind): MoundView {
     depthWrite: false,
   });
   const footGeometry = new PlaneGeometry(footSize, footSize);
-  // The foot lies flat on the floor. The pads of the raft lie on the water, just under its top.
-  if (raft) {
-    footGeometry.translate(0, 0, MOUND.lift - RAFT.pads);
+  // The foot lies flat on the floor. The pads of the raft lie on the water, just under its top, and the leaves of the
+  // flower are on its stem.
+  if (loose) {
+    footGeometry.translate(0, 0, MOUND.lift - (raft ? RAFT.pads : FLOWER.leaves));
     withPerspective(footMaterial, haze);
   }
   const foot = new Mesh(footGeometry, footMaterial);
-  if (raft) drawnInFront(foot);
+  if (loose) drawnInFront(foot);
   foot.name = "mound-foot";
   mound.add(foot);
 
   const slopePicture = raft
     ? painted(2 * TOP_REACH, 2 * TOP_REACH, { x: TOP_REACH, y: TOP_REACH }, paintRaftUnderside)
-    : painted(1024 / PIXELS_PER_UNIT, 256 / PIXELS_PER_UNIT, { x: 0, y: 0 }, (context) => {
-        paintSlope(context, 1024 / PIXELS_PER_UNIT, 256 / PIXELS_PER_UNIT, kind);
-      });
-  if (!raft) {
+    : flower
+      ? painted(
+          2 * PETALS_REACH,
+          2 * PETALS_REACH,
+          { x: PETALS_REACH, y: PETALS_REACH },
+          (context) => {
+            paintFlowerPetals(context, MOUND.radius);
+          },
+        )
+      : painted(1024 / PIXELS_PER_UNIT, 256 / PIXELS_PER_UNIT, { x: 0, y: 0 }, (context) => {
+          paintSlope(context, 1024 / PIXELS_PER_UNIT, 256 / PIXELS_PER_UNIT, kind);
+        });
+  if (!loose) {
     slopePicture.wrapS = RepeatWrapping;
     slopePicture.repeat.set(3, 1);
   }
@@ -624,8 +662,8 @@ export function createMoundView(kind: MoundKind): MoundView {
   const pupa = kind === "brood" ? createPupa(haze) : null;
   if (pupa !== null) object.add(pupa.object);
 
-  // The light of the top: the lantern, or the sun on the pot.
-  const glowing = kind === "pot" ? SUN : LIGHT;
+  // The light of the top: the lantern, or the sun on the pot and on the flower.
+  const glowing = kind === "pot" || flower ? SUN : LIGHT;
   const lightPicture = softLight();
   const lightMaterial = withPerspective(
     new MeshBasicMaterial({
@@ -643,10 +681,10 @@ export function createMoundView(kind: MoundKind): MoundView {
   const light = drawnInFront(new Mesh(lightGeometry, lightMaterial));
   light.name = "lantern-light";
   object.add(light);
-  // All that rocks on the water: the raft with the things on it, but not the pads under it.
+  // All that rocks: the raft with the things on it, but not the pads under it, or the flower on its stem.
   const deck = new Group();
   deck.name = "mound-deck";
-  if (raft) {
+  if (loose) {
     const floating = new Group();
     floating.position.copy(mound.position);
     floating.add(slope, top);
@@ -691,7 +729,7 @@ export function createMoundView(kind: MoundKind): MoundView {
       };
     },
     update(time) {
-      if (raft) rock(time);
+      if (loose) rock(time);
       const [slow, fast] = glowing.speed;
       lightMaterial.opacity =
         glowing.strength +

@@ -25,6 +25,7 @@ export const POLLEN_FILES = {
   picnic: ["chapter3"],
   late: ["chapter4", "chapter5"],
   greenhouse: ["chapter6"],
+  sunflowers: ["chapter7"],
 } as const satisfies Record<string, readonly PartId[]>;
 
 export function levelOf(id: LevelId): CampaignLevel {

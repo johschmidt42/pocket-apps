@@ -10,7 +10,7 @@ import { isSpotDrop, type DropKind } from "../content/drops.ts";
 import type { SpecialWeapon } from "../content/weapons.ts";
 import { GAIN_DELAY } from "../models/model.ts";
 import { ease } from "../models/pose.ts";
-import { FIELD } from "../sim/field.ts";
+import { FIELD, FRONT_FIELD, toScreen, type Field } from "../sim/field.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { Player } from "../sim/state.ts";
 import { canvasOf, textureOf } from "./canvas-of.ts";
@@ -24,11 +24,12 @@ import { LAYER } from "./stage.ts";
  * - Where it goes: the spot grows over the bubble and flies into Seven. The spot on his back pops when it arrives
  *   (`GAIN_DELAY`, `spotGain` of the figure). The charge flies from Seven to the cockpit at the bottom left. Its new icon
  *   there pops when it arrives (`special-charges.tsx`, `CHARGE_FLIGHT`).
+ * The signs are in the places of the screen: in a level from the side, the view turns this layer.
  * The shield and the rush need no sign: they show on Seven at once.
  */
 export type CatchSigns = {
   object: Group;
-  update: (player: Player, seconds: number, events: SimEvent[]) => void;
+  update: (player: Player, seconds: number, events: SimEvent[], field?: Field) => void;
   reset: () => void;
   dispose: () => void;
 };
@@ -47,6 +48,7 @@ const FLYER = { size: 46, rise: 60, riseSeconds: 0.15 };
  */
 const COCKPIT = { x: FIELD.width * 0.012 + 22, y: FIELD.height * 0.02 + 31, step: 44 };
 
+type Point = { x: number; y: number };
 type Word = { mesh: Mesh; material: MeshBasicMaterial; age: number; x: number; y: number };
 type Flyer = {
   mesh: Mesh;
@@ -107,7 +109,7 @@ export function createCatchSigns(): CatchSigns {
     material.dispose();
   };
 
-  const showWord = (gained: number, kind: "spot" | "charge", player: Player) => {
+  const showWord = (gained: number, kind: "spot" | "charge", player: Point) => {
     const text = catchWord(gained);
     const color = gained > 0 ? COLORS[kind] : COLORS.full;
     const map = textureFor(`${text}-${color}`, () => textureOf(paintWord(text, color)));
@@ -129,7 +131,7 @@ export function createCatchSigns(): CatchSigns {
   };
 
   /** The place and the size of a flyer at its age. */
-  const placeOf = (flyer: Flyer, player: Player): { x: number; y: number; size: number } => {
+  const placeOf = (flyer: Flyer, player: Point): { x: number; y: number; size: number } => {
     const { from, age } = flyer;
     if (flyer.kind === "spot") {
       // It grows over the bubble, then it flies into Seven and gets small.
@@ -158,14 +160,15 @@ export function createCatchSigns(): CatchSigns {
 
   return {
     object,
-    update(player, seconds, events) {
+    update(player, seconds, events, field = FRONT_FIELD) {
+      const at = toScreen(field, player);
       for (const event of events) {
         if (event.type !== "drop-caught") continue;
         const kind = isSpotDrop(event.kind) ? "spot" : event.kind === "charge" ? "charge" : null;
         if (kind === null) continue;
-        showWord(event.gained, kind, player);
+        showWord(event.gained, kind, at);
         if (event.gained === 0) continue;
-        const from = kind === "spot" ? { x: event.x, y: event.y } : { x: player.x, y: player.y };
+        const from = kind === "spot" ? toScreen(field, event) : at;
         showFlyer(kind, from, player.special, Math.max(player.charges - 1, 0));
       }
       for (const word of words) {
@@ -178,7 +181,7 @@ export function createCatchSigns(): CatchSigns {
       }
       for (const flyer of flyers) {
         flyer.age += seconds;
-        const { x, y, size } = placeOf(flyer, player);
+        const { x, y, size } = placeOf(flyer, at);
         flyer.mesh.position.set(x, y, 0);
         flyer.mesh.scale.set(FLYER.size * size, FLYER.size * size, 1);
       }

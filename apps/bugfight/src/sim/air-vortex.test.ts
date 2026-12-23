@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { AIR_VORTEX } from "../content/weapons.ts";
-import { BOSS_WAVES, FIRST_ANTS } from "../content/waves.ts";
+import { BOSS_WAVES, FIRST_ANTS, WAVES } from "../content/waves.ts";
 import { moveVortices, openVortex, VORTEX_TICKS } from "./air-vortex.ts";
 import type { SimEvent } from "./events.ts";
 import { createState, type GameState } from "./state.ts";
@@ -48,6 +48,18 @@ describe("the air vortex", () => {
     run(state, VORTEX_TICKS / 2);
     expect(state.enemies).toEqual([far]);
     expect(far.hitPoints).toBe(1000);
+  });
+
+  test("hurts a cicada on its stalk, but does not pull it away", () => {
+    const state = createState(1, WAVES.cicadas);
+    const cicada = state.enemies[0]!;
+    Object.assign(cicada, { state: "sitting", x: EYE.x + 150, y: EYE.y });
+    const before = cicada.hitPoints;
+    openVortex(state, { kind: "vortex", ...EYE, size: 1, power: 1 });
+    run(state, VORTEX_TICKS / 2);
+    expect(cicada).toMatchObject({ x: EYE.x + 150, y: EYE.y });
+    expect(cicada.hitPoints).toBeLessThan(before);
+    expect(state.cocoons).toEqual([]);
   });
 
   test("pulls the enemy shots into its eye, but not honey and not a shot far away", () => {

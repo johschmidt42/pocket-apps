@@ -159,6 +159,7 @@ const ENEMIES = {
     "Silverfish",
     "Mealybugs",
   ],
+  Field: ["Locusts", "Click Beetles", "Crab Spiders", "Robber Flies", "Cicadas"],
 };
 
 /** The button of a family of enemies. */
@@ -188,7 +189,7 @@ it("shows an icon in each item of each choice, and the name stays the name of th
   }
   // One family at a time: at first the one of the enemies of the wave.
   expect(family("Ants")).toBeChecked();
-  for (const name of ["Flyers", "Beetles", "Crawlers", "Ants"] as const) {
+  for (const name of ["Flyers", "Beetles", "Crawlers", "Field", "Ants"] as const) {
     await user.click(family(name));
     const enemies = within(enemyGrid()).getAllByRole("button");
     expect(enemies.map((enemy) => enemy.textContent)).toEqual([...ENEMIES[name], "Random"]);

@@ -11,7 +11,7 @@ import {
 import { clamp, smooth } from "./curves.ts";
 import { setState, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
+import { acrossOf, depthOf, FIELD, fieldOf, SIDE_FIELD, TICK_SECONDS } from "./field.ts";
 import {
   chevronPlace,
   DAISY,
@@ -552,6 +552,9 @@ function wheelCircles(count: number): { radius: number; members: number }[] {
 const squadRadius = (count: number, room: number): number =>
   count <= 1 ? 0 : room / (2 * Math.sin(Math.PI / Math.max(count, 2)));
 
+/** The clusters in one row in a level from the side. */
+const SIDE_CLUSTERS: Record<keyof typeof CLUSTERS, number> = { wheels: 1, squads: 3 };
+
 /** The place of a member in a formation of clusters ("wheels" or "squads"), with the middle at x = 0. */
 function clusterPlace(
   kind: keyof typeof CLUSTERS,
@@ -591,11 +594,16 @@ function clusterPlace(
     local = { radius: squadRadius(members, room), part: index / members };
   }
   // The clusters in rows from the top; a row is as wide as it needs.
-  const inOneRow = kind === "squads" ? Math.max(perRow, Math.ceil(clusters / 2)) : perRow;
+  // In a level from the side, the field is narrow and deep: the clusters stand more behind each other.
+  const side = block.view === "side";
+  const wideRow = kind === "squads" ? Math.max(perRow, Math.ceil(clusters / 2)) : perRow;
+  const inOneRow = side ? SIDE_CLUSTERS[kind] : wideRow;
   const row = Math.floor(cluster / inOneRow);
   const inRow = cluster - row * inOneRow;
   const rowCount = Math.min(inOneRow, clusters - row * inOneRow);
-  const across = Math.max(2 * radius + room + 60, block.spacingX * 2.6);
+  const across = side
+    ? 2 * radius + room + 20
+    : Math.max(2 * radius + room + 60, block.spacingX * 2.6);
   const down = 2 * radius + room + 40;
   const top = Math.min(block.top, FIELD.height / 2 - 40) - radius;
   const middle = { x: (inRow - (rowCount - 1) / 2) * across, y: top - row * down };
@@ -772,7 +780,7 @@ const TURN_SAMPLES: Partial<Record<BlockFormation, number>> = {
 const EXTENTS = new WeakMap<AntGroup, Map<BlockKind, Extent>>();
 
 /** The extent of the shape of a block of a kind (see `Extent`). */
-function extentOf(block: AntGroup, kind: BlockKind): Extent {
+export function extentOf(block: AntGroup, kind: BlockKind): Extent {
   const known = EXTENTS.get(block)?.get(kind);
   if (known !== undefined) return known;
   const places: Point[] = [];
@@ -805,6 +813,7 @@ function extentOf(block: AntGroup, kind: BlockKind): Extent {
     highest: Math.max(...ys) + (turns ? roomOf(kind) / 2 : 0),
     lowest: Math.min(...ys) - (turns ? roomOf(kind) / 2 : 0),
     margin: roomOf(kind) / 2,
+    field: fieldOf(block.view ?? "front"),
   };
   const byKind = EXTENTS.get(block) ?? new Map<BlockKind, Extent>();
   byKind.set(kind, extent);
@@ -1123,13 +1132,35 @@ function entryPoint(block: AntGroup, member: InBlock, place: Point, part: number
   }
 }
 
+/**
+ * A member on its way in, in the field of its block. In a level from the side, the way is the same way, drawn out of the
+ * wide field into the deep one: the place goes into the wide field, and each point of the way comes back. Thus the way
+ * ends exactly at the place.
+ */
+function wayPoint(block: AntGroup, member: InBlock, place: Point, part: number): Point {
+  if (block.view !== "side") return entryPoint(block, member, place, part);
+  const { x, y } = entryPoint(
+    block,
+    member,
+    {
+      x: place.x / acrossOf(SIDE_FIELD, 1),
+      y: SIDE_FIELD.top - (SIDE_FIELD.top - place.y) / depthOf(SIDE_FIELD, 1),
+    },
+    part,
+  );
+  return {
+    x: acrossOf(SIDE_FIELD, x),
+    y: SIDE_FIELD.top - depthOf(SIDE_FIELD, SIDE_FIELD.top - y),
+  };
+}
+
 /** The number of a member in its block, row by row. */
 const slotOf = (block: AntGroup, member: { column: number; row: number }): number =>
   member.row * block.columns + member.column;
 
 /** The start of the way in of a member, out of the field. It waits there. */
 export function entryStart(block: AntGroup, member: InBlock, place: Point): Point {
-  return entryPoint(block, member, place, 0);
+  return wayPoint(block, member, place, 0);
 }
 
 /** The time of the way in of one member, in ticks. */
@@ -1151,7 +1182,7 @@ export function entryOf(
   const done = Math.min(member.stateTicks / entryTicks, 1);
   const rest = 1 - done;
   return {
-    point: entryPoint(block, member, place, ENTRY[block.entry].evenSpeed ? done : 1 - rest * rest),
+    point: wayPoint(block, member, place, ENTRY[block.entry].evenSpeed ? done : 1 - rest * rest),
     arrived: member.stateTicks >= entryTicks,
   };
 }
@@ -1254,9 +1285,9 @@ function chainGap(block: AntGroup, kind: BlockKind): number {
   const member: InBlock = { kind, column: 0, row: 0, side: -1, stateTicks: 0 };
   const steps = 120;
   let slowest = Infinity;
-  let before = entryPoint(block, member, { x: 0, y: 0 }, 0);
+  let before = wayPoint(block, member, { x: 0, y: 0 }, 0);
   for (let step = 1; step <= steps; step++) {
-    const point = entryPoint(block, member, { x: 0, y: 0 }, (shared * step) / steps);
+    const point = wayPoint(block, member, { x: 0, y: 0 }, (shared * step) / steps);
     const speed = Math.hypot(point.x - before.x, point.y - before.y) / ((seconds * shared) / steps);
     slowest = Math.min(slowest, speed);
     before = point;

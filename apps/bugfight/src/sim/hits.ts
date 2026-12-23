@@ -1,13 +1,18 @@
 import { markSight, sightFactor } from "./sight.ts";
 import { fallHurts } from "./cavein.ts";
+import { divaChoirStrikes } from "./diva-choir.ts";
+import { divaStrikes } from "./diva-song.ts";
 import { floodHurts } from "./flood.ts";
 import { hazardOf } from "./hazards.ts";
 import { tongueHurts } from "./frog.ts";
 import { stormHurts } from "./storm.ts";
 import { candlesHurt } from "./candles.ts";
 import { greenhouseHurts } from "./greenhouse-hazards.ts";
+import { harvesterHurts, isFleeingReel } from "./harvester.ts";
+import { balesHurt } from "./bales.ts";
 import { trapsHurt } from "./trap-hits.ts";
 import { flytrapsHurt } from "./flytraps.ts";
+import { pinwheelHurts } from "./pinwheel.ts";
 import { swatterHurts } from "./swatter.ts";
 import { pearlHurts } from "./pearl.ts";
 import { isLessonRunning } from "./lesson.ts";
@@ -39,6 +44,8 @@ import { dustHurts } from "./moth-dust.ts";
 import { striderWaterHurts } from "./strider-rings.ts";
 import { whirlOff } from "./cellarspiders.ts";
 import { catchInFoam } from "./froghoppers.ts";
+import { catchInPetal } from "./crabspiders.ts";
+import { cicadaSongHurts } from "./cicadas.ts";
 import { silkHurts } from "./silk-loops.ts";
 import { noteLinkedHit } from "./silk-links.ts";
 import { stinkHurts } from "./stink.ts";
@@ -249,7 +256,8 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         catchInLeaf(state, seed, events) ||
         catchInSkin(state, seed, events) ||
         catchInDrift(state, seed, events) ||
-        catchInFoam(state, seed, events),
+        catchInFoam(state, seed, events) ||
+        catchInPetal(state, seed, events),
       passes: (seed, enemy) => seed.hit.includes(enemy.id),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
       killed: (seed, enemy) => {
@@ -323,7 +331,8 @@ export function fluffHits(state: GameState, events: SimEvent[]): void {
       caught: (fluff) =>
         catchInSkin(state, { ...fluff, radius: DANDELION.radius }, events) ||
         catchInDrift(state, { ...fluff, radius: DANDELION.radius }, events) ||
-        catchInFoam(state, { ...fluff, radius: DANDELION.radius }, events),
+        catchInFoam(state, { ...fluff, radius: DANDELION.radius }, events) ||
+        catchInPetal(state, { ...fluff, radius: DANDELION.radius }, events),
     },
     events,
   );
@@ -530,6 +539,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
       enemy.state !== "waiting" &&
       !isWrapped(state, enemy) &&
       !isUnderWater(enemy) &&
+      !isFleeingReel(state, enemy) &&
       simOf(enemy.kind).harmless?.(enemy) !== true &&
       (touch(
         enemy.x,
@@ -576,7 +586,9 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const iron = ironStrikes(state);
   // The Cockroach King: his antenna, his bones and potatoes, or the steam of his pipes.
   const whip = roachKingStrikes(state);
-  const bosses = antlers || claws || belly || cells || needle || strikes || iron || whip;
+  // The Diva: a ring of her aria or her high note, or a ring of her chorus.
+  const aria = divaStrikes(state) || divaChoirStrikes(state);
+  const bosses = antlers || claws || belly || cells || needle || strikes || iron || whip || aria;
   // The hazard levels: the fly swatter, the tongue of the frog, the lightning between the cattails, and the last
   // water pearl that burst.
   const hazard =
@@ -585,9 +597,17 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const cellar = trapsHurt(state) || candlesHurt(state);
   // A hungry flytrap of "Feeding Time" that bites by itself.
   const plants = flytrapsHurt(state);
-  // A cloud of poison of the gardener, or a burning spot of the sun.
-  const greenhouse = greenhouseHurts(state) || plants;
+  // A fast sail of the pinwheel.
+  const wheel = pinwheelHurts(state);
+  // A cloud of poison of the gardener, a burning spot of the sun, or a bale of straw.
+  const greenhouse = greenhouseHurts(state) || plants || wheel || balesHurt(state);
+  // The song of the cicadas: the line of a ring touches him.
+  const cicadaSong = cicadaSongHurts(state);
+  // The reel, a thrown head, the wiper or the hot smoke of the harvester.
+  const harvester = harvesterHurts(state);
   const others =
+    cicadaSong ||
+    harvester ||
     blast ||
     stink ||
     fall ||

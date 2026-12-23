@@ -1,5 +1,8 @@
+import type { FieldView } from "./field-view.ts";
 import { withLamps } from "./lamps.ts";
 import { withFlytraps } from "./flytraps.ts";
+import { NO_SEEDHEADS, withSeedheads } from "./seedheads.ts";
+import { PINWHEEL, PINWHEEL_POLLEN } from "./pinwheel.ts";
 import { PEARL_POLLEN } from "./pearl.ts";
 import { STORM_POLLEN } from "./storm.ts";
 import { FROG_POLLEN } from "./frog.ts";
@@ -37,7 +40,9 @@ import { STORM } from "./storm.ts";
 import { CANDLES, CANDLES_POLLEN } from "./candles.ts";
 import { FEEDING, FEEDING_POLLEN } from "./feeding.ts";
 import { POISON, POISON_POLLEN } from "./poison.ts";
+import { HARVESTER_GUESTS, HARVESTER_POLLEN } from "./harvester.ts";
 import { HEAT, HEAT_POLLEN } from "./heat.ts";
+import { BALES, BALES_POLLEN } from "./bales.ts";
 import { MOUSETRAPS, MOUSETRAPS_POLLEN } from "./mousetraps.ts";
 import { SWATTER, SWATTER_POLLEN } from "./swatter.ts";
 import type { SceneForm, SceneName } from "./scenes.ts";
@@ -175,6 +180,23 @@ export const LEVEL_IDS = [
   "jungle",
   "mantis-workshop",
   "praying-mantis",
+  "field-workshop",
+  "morning-dew",
+  "long-rows",
+  "the-harvester",
+  "big-blossoms",
+  "diva",
+  "diva-workshop",
+  "crosswind",
+  "the-pinwheel",
+  "poppy-strip",
+  "black-biker",
+  "biker-workshop",
+  "stubble-field",
+  "rolling-bales",
+  "scarecrow",
+  "knight-workshop",
+  "green-knight",
 ] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
@@ -194,8 +216,11 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * flames stand high after the great gust (`CANDLES` in `content/candles.ts`), the coal chute, which lasts until the
  * last lump of its last load is gone (`COAL` in `content/coal.ts`), the poison of the gardener, which lasts until its
  * sprays are over and the last pest is gone (`POISON` in `content/poison.ts`), the midday heat, which lasts until the
- * last drop on the roof and the last guest are gone (`HEAT` in `content/heat.ts`), and "Feeding Time", which lasts until
- * the flytraps are fed or its last swarm is gone (`FEEDING` in `content/feeding.ts`).
+ * last drop on the roof and the last guest are gone (`HEAT` in `content/heat.ts`), "Feeding Time", which lasts until
+ * the flytraps are fed or its last swarm is gone (`FEEDING` in `content/feeding.ts`), the pinwheel, which lasts until its
+ * last crowd is gone and the wheel took off (`PINWHEEL` in `content/pinwheel.ts`), the harvester, which lasts until its
+ * last fuse blew and its tank gave its seeds (`HARVESTER` in `content/harvester.ts`), and the rolling bales of straw,
+ * which play from the side and last until the last bale and the last guest are gone (`BALES` in `content/bales.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -217,8 +242,14 @@ export const HAZARDS = [
   "feeding",
   "poison",
   "heat",
+  "pinwheel",
+  "harvester",
+  "bales",
 ] as const;
 export type Hazard = (typeof HAZARDS)[number];
+
+/** The hazards that play from the side: Seven flies to the right (`FieldView`). */
+const SIDE_HAZARDS: readonly Hazard[] = ["bales"];
 
 /**
  * What stands at the place of a workshop (`ShopPlace`):
@@ -235,6 +266,7 @@ export type Hazard = (typeof HAZARDS)[number];
  * - "raft": a raft of sticks and bark on the pond, tied with grass. It lies on lily pads and rocks a little on the water.
  * - "barrel": the head of a large wine barrel in the vaulted cellar, with the bench of the mechanic under a hanging lamp.
  * - "pot": a large clay pot full of potting soil in the greenhouse, with the bench of the mechanic on the soil in the sun.
+ * - "flower": the disc of a giant sunflower in the sunflower field, with its petals around the bench of the mechanic.
  */
 export const SHOP_STANDS = [
   "tree",
@@ -246,6 +278,7 @@ export const SHOP_STANDS = [
   "raft",
   "barrel",
   "pot",
+  "flower",
 ] as const;
 export type ShopStand = (typeof SHOP_STANDS)[number];
 
@@ -283,7 +316,9 @@ export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt
  * the Emperor Dragonfly), "pebbles" (after the Master Builder) and "whine" (just before the giant mosquito). In the cellar:
  * "top" (the fork of the attachment, on the stairs), "clock" (after the Deathwatch), "head" (after the Cockroach King) and
  * "iron" (just before the Iron Woodlouse). In the greenhouse: "sun" (the first workshop, on the potting bench), "veins" (after
- * the Walking Leaf), "dust" (after the Atlas Moth) and "prayer" (just before the praying mantis).
+ * the Walking Leaf), "dust" (after the Atlas Moth) and "prayer" (just before the praying mantis). In the sunflower field:
+ * "harvest" (the first workshop, at the edge of the field), "encore" (after the Diva), "road" (after the Black Biker) and
+ * "lances" (just before the Green Knight).
  */
 export const WORKSHOP_GREETINGS = [
   "promise",
@@ -311,6 +346,10 @@ export const WORKSHOP_GREETINGS = [
   "veins",
   "dust",
   "prayer",
+  "harvest",
+  "encore",
+  "road",
+  "lances",
 ] as const;
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
@@ -323,6 +362,7 @@ export const PART_IDS = [
   "chapter4",
   "chapter5",
   "chapter6",
+  "chapter7",
 ] as const;
 export type PartId = (typeof PART_IDS)[number];
 
@@ -330,7 +370,7 @@ export type PartId = (typeof PART_IDS)[number];
  * The parts whose map has no painted picture yet (`MAP_PICTURES`; a test checks that both agree). Their map shows the scene of the
  * game behind a dark veil, thus the game draws it.
  */
-export const PARTS_WITHOUT_PICTURE: readonly PartId[] = ["chapter6"];
+export const PARTS_WITHOUT_PICTURE: readonly PartId[] = ["chapter6", "chapter7"];
 
 /**
  * One step of a lesson (`sim/lesson.ts`). It shows a hint and waits until Seven does what it asks:
@@ -421,6 +461,11 @@ export type CampaignLevel = {
       crawlers?: (CrawlerMoves | null)[];
       /** Optional. True if the roof crumbles in each wave: big clods and crumbs fall (`ROOF.waves`). */
       roof?: boolean;
+      /**
+       * Optional. "side": Seven flies to the right, and the enemies come from the right ("The level from the side" in
+       * `DESIGN.md`). Its waves can have only the kinds of `SIDE_KINDS` (`sim/side-view.ts`).
+       */
+      view?: FieldView;
     }
   | {
       id: LevelId;
@@ -603,6 +648,28 @@ export const STOCKS_OF_CHAPTER_6 = {
 } satisfies Record<string, PlannedStock>;
 
 /**
+ * The stocks of the four workshops of chapter 7 (Claude's plan, 2026-12-22). The strength, the magazine and the ways have no
+ * new step: the two last special weapons are new, and a special weapon has its own steps up to its feature.
+ * - `first`: the first level of the chapter, at the edge of the field. The whirl spring is new. It has no fork yet (the
+ *   user, 2026-12-22: ""Gabelung" erstmal weglassen").
+ * - `second`: after the Diva. The air vortex is new, the strongest special weapon of the game.
+ */
+const CHAPTER_7_FIRST: PlannedStock = {
+  ...CHAPTER_6_THIRD,
+  specials: [...CHAPTER_6_FIRST.specials, "spring"],
+};
+const CHAPTER_7_SECOND: PlannedStock = {
+  ...CHAPTER_7_FIRST,
+  specials: [...CHAPTER_7_FIRST.specials, "vortex"],
+};
+export const STOCKS_OF_CHAPTER_7 = {
+  first: CHAPTER_7_FIRST,
+  second: CHAPTER_7_SECOND,
+  third: CHAPTER_7_SECOND,
+  fourth: CHAPTER_7_SECOND,
+} satisfies Record<string, PlannedStock>;
+
+/**
  * The tougher enemies of chapter 2 (the user, 2026-12-13: the ants, the rhinoceros beetles and the spiders died too fast
  * with the fire power and the barrel that he had there). One stone of the fire power 3 does not kill an ant any more.
  */
@@ -719,6 +786,27 @@ const CHAPTER_6_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   mosquito: 5,
   hoverfly: 3,
   caterpillar: 4,
+};
+
+/**
+ * The tougher enemies of chapter 7: Seven brings the end gear of chapter 6. The known kinds are about 1.15 times as tough as
+ * there. The new guests of the field (from the locusts to the cicadas) are not in the list: their hit points are for this
+ * chapter. The chapter is harder through more danger: the rivers of locusts, the clicks, the ambushes, the songs.
+ */
+const CHAPTER_7_TOUGHER: Partial<Record<EnemyKindName, number>> = {
+  ant: 6.4,
+  fireant: 6.4,
+  leafcutter: 6.4,
+  kamikaze: 6.4,
+  carpenter: 6,
+  woodant: 6,
+  mosquito: 5.7,
+  hoverfly: 3.5,
+  housefly: 2.6,
+  caterpillar: 4.6,
+  wasp: 5,
+  hornet: 5,
+  damselfly: 3,
 };
 
 export const CAMPAIGN: CampaignPart[] = [
@@ -2215,6 +2303,249 @@ export const CAMPAIGN: CampaignPart[] = [
       { id: "praying-mantis", pollen: 150, kind: "boss", boss: "mantis", form: "dome" },
     ],
   },
+  {
+    // Chapter 7: the sunflower field at the harvest (Claude's plan, 2026-12-22). The ripe sunflowers are a tool of the
+    // player. The way goes from the dew of the morning to the last light of the evening. See "Chapter 7" in CAMPAIGN.md.
+    id: "chapter7",
+    scene: "sunflowers",
+    tougher: CHAPTER_7_TOUGHER,
+    levels: [
+      // The first level of the chapter: the workshop at the edge of the field. Its fork comes later (the user, 2026-12-22).
+      {
+        id: "field-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "flower" },
+        stock: STOCKS_OF_CHAPTER_7.first,
+        form: "edge",
+        greeting: "harvest",
+      },
+      // The edge of the field in the dew: the locusts come in rivers.
+      {
+        id: "morning-dew",
+        pollen: 80,
+        kind: "waves",
+        form: "edge",
+        waves: [
+          ["locusts"],
+          ["hoverflies"],
+          ["locusts", "ants"],
+          ["caterpillars", "hoverflies"],
+          ["locusts", "kamikazes"],
+        ],
+        moves: [
+          null,
+          { formation: "daisy", entry: "carousel", motion: "breathe" },
+          { entry: "sides", motion: "pendulum" },
+          { entry: "rise", motion: "sweep" },
+          { entry: "swoop", motion: "dive" },
+        ],
+        amount: 1.4,
+        onlyPrimary: false,
+      },
+      // The long rows: the click beetles dive with their hard backs in front.
+      {
+        id: "long-rows",
+        pollen: 80,
+        kind: "waves",
+        form: "rows",
+        waves: [
+          ["clickbeetles"],
+          ["fireants"],
+          ["clickbeetles", "hoverflies"],
+          ["locusts", "carpenters"],
+          ["clickbeetles", "ants"],
+        ],
+        moves: [
+          null,
+          { formation: "pillars", entry: "zigzag", motion: "march" },
+          { entry: "heart", motion: "sway" },
+          { entry: "corners", motion: "split" },
+          { motion: "lanes" },
+        ],
+        amount: 1.2,
+        onlyPrimary: false,
+      },
+      // The first hazard level: a combine harvester drives through the field.
+      {
+        id: "the-harvester",
+        pollen: HARVESTER_POLLEN,
+        kind: "hazard",
+        hazard: "harvester",
+        form: "rows",
+      },
+      // The big blossoms: the crab spiders lie in wait on the petals.
+      {
+        id: "big-blossoms",
+        pollen: 80,
+        kind: "waves",
+        form: "blossoms",
+        waves: [
+          ["crabspiders"],
+          ["hoverflies"],
+          ["crabspiders", "locusts"],
+          ["woodants", "clickbeetles"],
+          ["crabspiders", "kamikazes"],
+        ],
+        moves: [
+          null,
+          { formation: "hourglass", entry: "braid", motion: "swap" },
+          null,
+          { entry: "cascade", motion: "ripple" },
+          { entry: "burst", motion: "scatter" },
+        ],
+        amount: 1.0,
+        onlyPrimary: false,
+      },
+      // The first mini boss: the Diva, a giant cicada, and her song.
+      { id: "diva", pollen: 90, kind: "boss", boss: "diva", form: "blossoms" },
+      {
+        id: "diva-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "flower", trick: "flip" },
+        stock: STOCKS_OF_CHAPTER_7.second,
+        form: "blossoms",
+        greeting: "encore",
+      },
+      // The crosswind: the only level with waves from the side. Seven flies to the right, and the enemies come with the wind.
+      {
+        id: "crosswind",
+        pollen: 80,
+        kind: "waves",
+        form: "gale",
+        view: "side",
+        waves: [
+          ["hoverflies"],
+          ["locusts"],
+          ["kamikazes"],
+          ["locusts", "damselflies"],
+          ["woodants"],
+          ["hornets", "mosquitoes"],
+        ],
+        moves: [
+          { formation: "wedge", entry: "snake", motion: "sweep" },
+          null,
+          { formation: "squads", entry: "helix", motion: "scatter" },
+          null,
+          { formation: "wings", entry: "pincer", motion: "tide" },
+          null,
+        ],
+        amount: 1.7,
+        onlyPrimary: false,
+      },
+      // The second hazard level: the toy pinwheel, and Seven drives it with his stones.
+      {
+        id: "the-pinwheel",
+        pollen: PINWHEEL_POLLEN,
+        kind: "hazard",
+        hazard: "pinwheel",
+        form: "wildflowers",
+      },
+      // The poppy strip: the robber flies aim at the place where Seven will be.
+      {
+        id: "poppy-strip",
+        pollen: 80,
+        kind: "waves",
+        form: "wildflowers",
+        waves: [
+          ["robberflies"],
+          ["leafcutters", "clickbeetles"],
+          ["robberflies", "crabspiders"],
+          ["locusts", "fireants"],
+          ["robberflies", "hoverflies"],
+        ],
+        moves: [
+          null,
+          { entry: "loop", motion: "bounce" },
+          null,
+          { entry: "spiral", motion: "orbit" },
+          { entry: "curls", motion: "figure8" },
+        ],
+        amount: 1.2,
+        onlyPrimary: false,
+      },
+      // The second mini boss: the Black Biker, a giant carpenter bee.
+      { id: "black-biker", pollen: 90, kind: "boss", boss: "blackbiker", form: "wildflowers" },
+      {
+        id: "biker-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "flower", trick: "twist" },
+        stock: STOCKS_OF_CHAPTER_7.third,
+        form: "wildflowers",
+        greeting: "road",
+      },
+      // The stubble field in the heat of the afternoon: the cicadas sing on their stalks.
+      {
+        id: "stubble-field",
+        pollen: 80,
+        kind: "waves",
+        form: "stubble",
+        waves: [
+          ["cicadas"],
+          ["ants"],
+          ["cicadas", "clickbeetles"],
+          ["robberflies", "locusts"],
+          ["cicadas", "fireants"],
+        ],
+        moves: [
+          null,
+          { formation: "windmill", entry: "fountain", motion: "tide" },
+          null,
+          null,
+          { entry: "snake", motion: "pendulum" },
+        ],
+        amount: 0.9,
+        onlyPrimary: false,
+      },
+      // The third hazard level, from the side: the wind rolls the round bales over the field.
+      {
+        id: "rolling-bales",
+        pollen: BALES_POLLEN,
+        kind: "hazard",
+        hazard: "bales",
+        form: "gale",
+      },
+      // The scarecrow: the longest level, with nearly all guests of the chapter.
+      {
+        id: "scarecrow",
+        pollen: 110,
+        kind: "waves",
+        form: "scarecrow",
+        waves: [
+          ["locusts", "robberflies"],
+          ["carpenters"],
+          ["crabspiders", "clickbeetles"],
+          ["cicadas", "mosquitoes"],
+          ["clickbeetles", "hoverflies"],
+          ["locusts", "cicadas", "robberflies"],
+        ],
+        moves: [
+          null,
+          { formation: "wedge", motion: "flyby" },
+          null,
+          null,
+          { formation: "daisy", entry: "burst", motion: "breathe" },
+          null,
+        ],
+        amount: 0.85,
+        onlyPrimary: false,
+      },
+      // The last workshop, on the largest flower of the field, just before the knight.
+      {
+        id: "knight-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 80, stand: "flower", trick: "loops" },
+        stock: STOCKS_OF_CHAPTER_7.fourth,
+        form: "sunset",
+        greeting: "lances",
+      },
+      // The end boss of the chapter: the Green Knight, a giant bush-cricket, in the last light of the evening.
+      { id: "green-knight", pollen: 150, kind: "boss", boss: "greenknight", form: "sunset" },
+    ],
+  },
 ];
 
 /** All levels of the campaign in their order, with their part. */
@@ -2701,6 +3032,25 @@ export function onlyPrimaryIn(level: CampaignLevel): boolean {
   }
 }
 
+/** The view of a hazard: most play from the front. */
+export function viewOfHazard(hazard: Hazard): FieldView {
+  return SIDE_HAZARDS.includes(hazard) ? "side" : "front";
+}
+
+/** The view of a level: from the front, or from the side. */
+export function viewOfLevel(level: CampaignLevel): FieldView {
+  switch (level.kind) {
+    case "waves":
+      return level.view ?? "front";
+    case "hazard":
+      return viewOfHazard(level.hazard);
+    case "lesson":
+    case "boss":
+    case "workshop":
+      return "front";
+  }
+}
+
 /** The waves of lists of choices of the enemies, with an amount. */
 function choiceWaves(waves: EnemyChoice[][], amount: number): Wave[] {
   return waves.map((choices) => waveOfChoices(choices, amount));
@@ -2716,12 +3066,16 @@ const BROOK_FLOW = 135;
 
 /**
  * The waves of a level, in their order: the waves of its choices of the enemies, or its boss. In the cellar, they have the
- * lamps of its form, and in the greenhouse its flytraps.
+ * lamps of its form, in the greenhouse its flytraps, and in the sunflower field its ripe heads.
  */
 export function wavesOfLevel(level: CampaignLevel): Wave[] {
   const boss = level.kind === "boss";
   return plainWavesOf(level).map((wave) =>
-    withFlytraps(withLamps(wave, formOf(level), boss), formOf(level), boss),
+    withSeedheads(
+      withFlytraps(withLamps(wave, formOf(level), boss), formOf(level), boss),
+      formOf(level),
+      level.kind === "waves",
+    ),
   );
 }
 
@@ -2804,6 +3158,17 @@ const HAZARD_WAVES: Record<Exclude<Hazard, "rain">, Wave> = {
   },
   poison: { poison: { puffs: POISON.puffs, guests: POISON.guests } },
   heat: { heat: { drops: HEAT.drops, guests: HEAT.guests, noon: HEAT.noon } },
+  // The wheel is the toy of the level: no ripe heads.
+  pinwheel: {
+    pinwheel: { crowds: PINWHEEL.crowds, winds: PINWHEEL.winds, goal: PINWHEEL.goal },
+    seedheads: NO_SEEDHEADS,
+  },
+  harvester: { harvester: HARVESTER_GUESTS },
+  // The bales bring their wasps: the wave needs their group, with no nest and no wasp of its own.
+  bales: {
+    bales: { bales: BALES.bales, guests: BALES.guests },
+    wasps: { nests: 0, wasps: 0, top: 300 },
+  },
 };
 
 /** The wave of a hazard. The free play takes it for `?hazard=` (`game.ts`). */

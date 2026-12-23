@@ -1,4 +1,4 @@
-import { BufferGeometry, Float32BufferAttribute, Group, PlaneGeometry } from "three";
+import { Group, PlaneGeometry } from "three";
 import { GIANT_MOSQUITO as BOSS, WATER_MOON } from "../content/giantmosquito.ts";
 import { clamp } from "../models/pose.ts";
 import { ticksOf, type Point } from "../sim/enemy-helpers.ts";
@@ -8,6 +8,7 @@ import { isSlapping, legLanes, openNeedles, openTime } from "../sim/giantmosquit
 import { isStriking, ticksLeft } from "../sim/mosquito-stabs.ts";
 import type { GameState, GiantMosquito, SongRing } from "../sim/state.ts";
 import { createInstances, MARK_VERTEX, type Instances } from "./mark-instances.ts";
+import { ringStrip } from "./ring-strip.ts";
 import { LAYER } from "./stage.ts";
 
 /**
@@ -193,22 +194,6 @@ const HALO_FRAGMENT = /* glsl */ `
 
 /** The places of a group of marks: each draws with one call. */
 const MOST = { spots: 96, strips: 64, rings: 24, halos: 2 };
-
-/** The strip of a ring: `steps` parts around, from the inner edge (-1) to the outer one (1). */
-function ringStrip(steps: number): BufferGeometry {
-  const geometry = new BufferGeometry();
-  const points: number[] = [];
-  const index: number[] = [];
-  for (let step = 0; step <= steps; step++) {
-    points.push(step / steps, -1, 0, step / steps, 1, 0);
-    if (step === steps) continue;
-    const at = step * 2;
-    index.push(at, at + 1, at + 2, at + 1, at + 3, at + 2);
-  }
-  geometry.setAttribute("position", new Float32BufferAttribute(points, 3));
-  geometry.setIndex(index);
-  return geometry;
-}
 
 /** The kinds of the strips in their shader. */
 const STRIP = { thread: 0, needle: 1, leg: 2, sip: 3 };

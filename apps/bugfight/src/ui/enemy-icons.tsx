@@ -4,6 +4,11 @@ import { CandleSign } from "./candle-sign.tsx";
 import { FeedingSign } from "./feeding-sign.tsx";
 import { HeatSign } from "./heat-sign.tsx";
 import { JungleSign } from "./jungle-sign.tsx";
+import { HarvesterSign } from "./harvester-sign.tsx";
+import { PinwheelSign } from "./pinwheel-sign.tsx";
+import { BalesSign } from "./bales-sign.tsx";
+import { ScarecrowSign } from "./scarecrow-sign.tsx";
+import { CrosswindSign } from "./crosswind-sign.tsx";
 import { PitcherSign } from "./pitcher-sign.tsx";
 import { PoisonSign } from "./poison-sign.tsx";
 import { VaultSign } from "./vault-sign.tsx";
@@ -1964,6 +1969,278 @@ const owlbutterfly = (
   </>
 );
 
+/** The crab spider from above: a broad yellow back body with two red bands, on a rose petal, its front legs open as claws. */
+const crabspider = (
+  <>
+    <path
+      d="M20 1.6 C31 6 37.6 16 35 27 C32.6 35 26 38.6 20 38.6 C14 38.6 7.4 35 5 27 C2.4 16 9 6 20 1.6 Z"
+      fill="#c98582"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <path
+      d="M20 5 V36 M13 9 C10 17 10.4 27 14 35 M27 9 C30 17 29.6 27 26 35"
+      fill="none"
+      stroke="#a8646a"
+      strokeWidth="1.1"
+      strokeLinecap="round"
+    />
+    {both(
+      <>
+        <path
+          d="M16 16 C9 17.6 4.6 13 7.8 5.4 M15 19 C7 22 2.4 18.6 3.4 11.6 M14.6 24 L8 26.6 L7 31"
+          fill="none"
+          stroke={OUTLINE}
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M16 16 C9 17.6 4.6 13 7.8 5.4 M15 19 C7 22 2.4 18.6 3.4 11.6 M14.6 24 L8 26.6 L7 31"
+          fill="none"
+          stroke="#e0b750"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>,
+    )}
+    <path
+      d="M20 18.6 C25 18.6 30.4 23 30.2 28.6 C30 33.4 25 35.4 20 35.4 C15 35.4 10 33.4 9.8 28.6 C9.6 23 15 18.6 20 18.6 Z"
+      fill="#e2b94f"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    {both(
+      <path
+        d="M12.6 25 C11.8 27.6 12 30.4 13.4 32.2"
+        fill="none"
+        stroke="#a8505a"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />,
+    )}
+    <ellipse
+      cx="20"
+      cy="15.6"
+      rx="5.6"
+      ry="4.8"
+      fill="#ecc968"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    {both(<>{eye(17.6, 12.8, 1.8)}</>)}
+  </>
+);
+
+/** The robber fly from above: a high brown chest, a long banded tail, narrow wings, big red brown eyes and a cream beard. */
+const robberfly = (
+  <>
+    {both(
+      <>
+        <path
+          d="M16 15 L9.4 9 L8.6 3.4 M15.6 17.6 L6.4 17 L3 22.4 M16 20 L8.6 26 L8 34"
+          fill="none"
+          stroke="#8f5f34"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M16.4 16.6 C10.6 21 8.8 29 11.4 35.6 C15.2 32 17.6 24 18 18 Z"
+          fill="#d9cdb6"
+          fillOpacity="0.85"
+          stroke={OUTLINE}
+          strokeWidth="1.2"
+        />
+      </>,
+    )}
+    <path
+      d="M16.6 20 C16.4 27 18 34.4 20 39 C22 34.4 23.6 27 23.4 20 Z"
+      fill="#4c3d30"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    <path
+      d="M17 25 H23 M17.6 29.4 H22.4 M18.4 33.4 H21.6"
+      stroke="#bd9150"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    />
+    <ellipse cx="20" cy="17" rx="5.6" ry="6.4" fill="#8b7759" stroke={OUTLINE} strokeWidth="1.6" />
+    <path d="M20 12.6 V21.4" stroke="#3b3026" strokeWidth="1.5" strokeLinecap="round" />
+    <path
+      d="M16.6 7.4 L17.4 2.6 L19 4.6 L20 0.8 L21 4.6 L22.6 2.6 L23.4 7.4 Z"
+      fill="#e9d9b2"
+      stroke={OUTLINE}
+      strokeWidth="1.1"
+      strokeLinejoin="round"
+    />
+    {both(
+      <ellipse
+        cx="16.4"
+        cy="8.6"
+        rx="3.2"
+        ry="3.5"
+        fill="#9a3f2c"
+        stroke={OUTLINE}
+        strokeWidth="1.4"
+      />,
+    )}
+    {both(<circle cx="15.6" cy="7.6" r="0.9" fill="#f0c8a8" />)}
+  </>
+);
+
+/** The cicada from above: a wide head with red eyes at its corners, clear wings with strong veins, and two rings of its song. */
+const cicada = (
+  <>
+    <path
+      d="M4.4 9 C8.4 1.4 31.6 1.4 35.6 9"
+      fill="none"
+      stroke="#e07a98"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M20 14 C25 16 26.4 23 25 29 C23.8 33 21.6 35.4 20 36.4 C18.4 35.4 16.2 33 15 29 C13.6 23 15 16 20 14 Z"
+      fill="#6b4d33"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    <path
+      d="M16 26 H24 M16.8 29.6 H23.2"
+      stroke="#a97c4a"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+    {both(
+      <>
+        <path
+          d="M14.6 14.6 C6.6 19 3.6 30 7 38.4 C13 36 18 26 18.4 17 Z"
+          fill="#e6e0c8"
+          fillOpacity="0.86"
+          stroke={OUTLINE}
+          strokeWidth="1.4"
+        />
+        <path
+          d="M14.6 17 C9.6 22.6 7.6 30 8.4 35.6 M16.6 18 C13.6 24 11 30 9.4 34 M9.2 25 L13 27.4"
+          fill="none"
+          stroke="#5a5a34"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
+      </>,
+    )}
+    <path
+      d="M11.4 13 C14 10.8 26 10.8 28.6 13 C28.6 17.6 25 20.4 20 20.4 C15 20.4 11.4 17.6 11.4 13 Z"
+      fill="#807c4c"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    <path
+      d="M16.6 14.6 L18.6 18 L20 15.4 L21.4 18 L23.4 14.6"
+      fill="none"
+      stroke="#d0a04a"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M10.6 9.8 C13 6.4 27 6.4 29.4 9.8 C28 12.4 12 12.4 10.6 9.8 Z"
+      fill="#5b5a38"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    {both(<circle cx="10.8" cy="9.8" r="2.5" fill="#a8382c" stroke={OUTLINE} strokeWidth="1.3" />)}
+    {both(<circle cx="10.2" cy="9" r="0.8" fill="#f2c2ae" />)}
+  </>
+);
+/** The locust from above: a slim sand yellow body, long spotted fore wings, clear hind wings and thick thighs. */
+const locust = (
+  <>
+    {both(
+      <>
+        {limb("M18.8 6 C17.6 3.8 16 2.4 13.8 1.6", "#4a2f1c", 1.2)}
+        <path
+          d="M18 15 C12 16 5.4 20 4 26 C8.6 28.4 15.6 25 18.4 20 Z"
+          fill="#f2dfae"
+          stroke={OUTLINE}
+          strokeWidth="1.1"
+          opacity="0.85"
+        />
+        <path
+          d="M18 11.4 C12 9.2 5 9.4 1.8 12.6 C4 16.2 12.6 17.2 18 15.4 Z"
+          fill="#c9a468"
+          stroke={OUTLINE}
+          strokeWidth="1.4"
+        />
+        <ellipse cx="7.4" cy="12.8" rx="1.8" ry="1.3" fill="#6b4526" />
+        <ellipse cx="12.4" cy="13" rx="1.6" ry="1.2" fill="#6b4526" />
+        {limb("M15.4 33.6 L18 38.4", "#b5482e", 1.5)}
+        <ellipse
+          cx="15.4"
+          cy="27.4"
+          rx="2.2"
+          ry="6.6"
+          transform="rotate(8 15.4 27.4)"
+          fill="#c67f33"
+          stroke={OUTLINE}
+          strokeWidth="1.3"
+        />
+      </>,
+    )}
+    <ellipse cx="20" cy="25" rx="3.4" ry="11.4" fill="#a8702c" stroke={OUTLINE} strokeWidth="1.5" />
+    <path
+      d="M15.4 11 C16.6 9.4 23.4 9.4 24.6 11 L24 19.4 C22 21.4 18 21.4 16 19.4 Z"
+      fill="#c98a2e"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    <path d="M18 11.4 L17.8 19 M22 11.4 L22.2 19" fill="none" stroke="#4a2f1c" strokeWidth="1.5" />
+    <ellipse cx="20" cy="7.6" rx="4.2" ry="3.4" fill="#e2b65a" stroke={OUTLINE} strokeWidth="1.4" />
+    {both(<ellipse cx="16.8" cy="7" rx="1.4" ry="1.9" fill="#5a2416" />)}
+  </>
+);
+
+/** The click beetle from above: long and bronze, with two false eyes on its neck shield. */
+const clickbeetle = (
+  <>
+    {both(
+      <>
+        {limb("M17.6 4.6 C15.4 3.4 13 3 10.4 3.8", "#3d2817", 1.4)}
+        {limb("M14 14 L9 12 L7.4 8.8", "#5a3a20", 1.7)}
+        {limb("M13.6 21.4 L8.4 22.4 L6 26", "#5a3a20", 1.7)}
+        {limb("M14 28 L9.6 31 L9 35.4", "#5a3a20", 1.7)}
+        <path
+          d="M20 18.4 L13 18.4 C11.8 25 14 33.6 20 38.6 Z"
+          fill="#6b4a2a"
+          stroke={OUTLINE}
+          strokeWidth="1.5"
+        />
+        <path
+          d="M17.8 20.4 C17.6 26 18 31 18.8 34.6 M15.2 20.6 C15 25 15.8 29 17 32"
+          fill="none"
+          stroke="#b98a4a"
+          strokeWidth="1.1"
+        />
+      </>,
+    )}
+    <ellipse cx="20" cy="5.4" rx="4" ry="2.9" fill="#4a3220" stroke={OUTLINE} strokeWidth="1.3" />
+    <path
+      d="M14.6 7.4 C16.4 5.8 23.6 5.8 25.4 7.4 C27.4 10.4 27.6 14.6 28.4 19.6 L25.2 17.8 L14.8 17.8 L11.6 19.6 C12.4 14.6 12.6 10.4 14.6 7.4 Z"
+      fill="#7a5530"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    {both(
+      <>
+        <ellipse cx="16.8" cy="11.6" rx="2.2" ry="2.8" fill="#ecd9a8" />
+        <ellipse cx="16.8" cy="11.6" rx="1.4" ry="1.9" fill="#1f1510" />
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each choice of the enemies, next to its name. */
 export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   ants: ant,
@@ -2016,6 +2293,11 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   froghoppers: froghopper,
   mealybugs: mealybug,
   owlbutterflies: owlbutterfly,
+  crabspiders: crabspider,
+  robberflies: robberfly,
+  cicadas: cicada,
+  locusts: locust,
+  clickbeetles: clickbeetle,
   all,
 };
 
@@ -2289,6 +2571,16 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "bog-bench": <PitcherSign />,
   "feeding-time": <FeedingSign />,
   jungle: <JungleSign />,
+  "morning-dew": locust,
+  "long-rows": clickbeetle,
+  "the-harvester": <HarvesterSign />,
+  "big-blossoms": crabspider,
+  crosswind: <CrosswindSign />,
+  "the-pinwheel": <PinwheelSign />,
+  "poppy-strip": robberfly,
+  "stubble-field": cicada,
+  "rolling-bales": <BalesSign />,
+  scarecrow: <ScarecrowSign />,
 };
 
 /**
@@ -3210,6 +3502,188 @@ const atlasMoth = (
   </>
 );
 
+const blackBiker = (
+  <>
+    {both(
+      <>
+        <path
+          d="M23.5 18 Q33 14.4 38.4 18.6 Q38.6 22.4 32 23.6 Q26 23.6 22.6 21 Z"
+          fill="#6d5f98"
+          stroke={OUTLINE}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <path d="M25 19 Q31 17.4 36.6 19.4" fill="none" stroke="#a79cc6" strokeWidth="0.8" />
+        <path
+          d="M23 22 Q30 23 32.6 27.6 Q30.6 30 26.4 28 Q23.4 25.6 22.4 23.4 Z"
+          fill="#51456f"
+          stroke={OUTLINE}
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+        {limb("M22 7 Q27 2.6 31.4 5.8", "#8f8ca6", 1.5)}
+        {limb("M29.6 4.6 L32 6.4", "#2c2438", 2.4)}
+        {limb("M24.6 15 L29.6 11.4 L29.4 7.4", "#2c2438", 1.7)}
+      </>,
+    )}
+    <ellipse cx="20" cy="29" rx="7" ry="8.6" fill="#221c2e" stroke={OUTLINE} strokeWidth="1.4" />
+    <ellipse cx="17.6" cy="27.4" rx="2.6" ry="4.8" fill="#584b80" />
+    <path
+      d="M13.4 26.4 Q20 28.4 26.6 26.4 M13.4 30.6 Q20 32.6 26.6 30.6 M15 34.2 Q20 35.8 25 34.2"
+      fill="none"
+      stroke="#0f0c15"
+      strokeWidth="0.9"
+    />
+    <circle cx="20" cy="18" r="6.6" fill="#2c2438" stroke={OUTLINE} strokeWidth="1.4" />
+    <path d="M16 14 L18 23.6 M24 14 L22 23.6" stroke="#6b4536" strokeWidth="1.7" />
+    <path
+      d="M16.4 16 h0.1 M17.2 20 h0.1 M23.6 16 h0.1 M22.8 20 h0.1"
+      stroke="#d6d2da"
+      strokeWidth="1"
+      strokeLinecap="round"
+    />
+    <ellipse cx="20" cy="9.6" rx="5.4" ry="4.4" fill="#2c2438" stroke={OUTLINE} strokeWidth="1.3" />
+    <ellipse cx="20" cy="7.8" rx="3.8" ry="2.2" fill="#7d7a96" />
+    {both(
+      <>
+        {eye(17.8, 10.6, 1.6)}
+        {brow("M15.2 8.4 L19 9.9")}
+        <path d="M18.4 13.4 L19.4 15" stroke="#8a5a4a" strokeWidth="1.3" strokeLinecap="round" />
+      </>,
+    )}
+    <path d="M24.2 6.8 L22.6 13" stroke="#e09a9a" strokeWidth="0.7" />
+  </>
+);
+
+/**
+ * The Diva: a broad dark green cicada with clear wings with gold veins, eyes far apart under heavy brows, red jewels on her
+ * forehead, dark red lips, and her two gold drums at the sides of her belly.
+ */
+const divaIcon = (
+  <>
+    {both(
+      <>
+        <path
+          d="M15.4 15 Q6 19 3.6 32 Q4.4 37.6 9 36 Q15.6 31 18 21 Z"
+          fill="#e9e2bd"
+          fillOpacity="0.75"
+          stroke="#a8803a"
+          strokeWidth="1.3"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M15.6 16.6 Q9 22 6.4 34 M14.4 18.6 Q12 26 9.4 33 M8.4 24.4 L12.4 26.4"
+          fill="none"
+          stroke="#a8803a"
+          strokeWidth="0.8"
+        />
+      </>,
+    )}
+    <ellipse cx="20" cy="26.4" rx="6" ry="9" fill="#2c4a37" stroke={OUTLINE} strokeWidth="1.4" />
+    <path
+      d="M14.4 24 L25.6 24 M14.4 28 L25.6 28 M15.8 32 L24.2 32"
+      stroke="#b48d3e"
+      strokeWidth="1"
+    />
+    {both(
+      <>
+        <ellipse
+          cx="12.4"
+          cy="22.4"
+          rx="2.7"
+          ry="3.6"
+          fill="#ffe7ae"
+          stroke={OUTLINE}
+          strokeWidth="1.2"
+        />
+        <path d="M11.6 20.4 L11.6 24.4 M13.4 20.4 L13.4 24.4" stroke="#a8803a" strokeWidth="0.7" />
+      </>,
+    )}
+    <ellipse
+      cx="20"
+      cy="16.4"
+      rx="7.4"
+      ry="5.6"
+      fill="#38593f"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <path
+      d="M15.4 15.4 L17.6 19 L20 16 L22.4 19 L24.6 15.4"
+      fill="none"
+      stroke="#d0a850"
+      strokeWidth="1.2"
+    />
+    <ellipse cx="20" cy="9" rx="8" ry="4.6" fill="#2c4a37" stroke={OUTLINE} strokeWidth="1.4" />
+    <ellipse cx="20" cy="4.8" rx="2.4" ry="1.5" fill="#8e1f30" stroke={OUTLINE} strokeWidth="0.9" />
+    <circle cx="20" cy="9" r="0.9" fill="#c8372c" />
+    {both(
+      <>
+        <circle cx="18.4" cy="10.4" r="0.8" fill="#c8372c" />
+        {eye(12.6, 8.6, 2.5)}
+        {brow("M10 5.4 L15.6 7.6")}
+      </>,
+    )}
+  </>
+);
+
+/**
+ * The Green Knight: a green bush-cricket with the long head of a horse in a dark helmet with a spike, a crest of dried
+ * petals, an old saddle, his two long lances, his huge hind legs and the blade at his tail.
+ */
+const greenKnight = (
+  <>
+    <path
+      d="M20 1 L17.8 9 L22.2 9 Z"
+      fill="#c9cdb4"
+      stroke={OUTLINE}
+      strokeWidth="1"
+      strokeLinejoin="round"
+    />
+    {both(
+      <>
+        {limb("M17.4 15 L8.4 5.6 L4.6 17.4", "#6d9a45", 2)}
+        {limb("M16 21 L8.8 21.6 L5.6 27", "#6d9a45", 1.2)}
+        {limb("M18.6 30 Q12.6 33 9.4 39", "#5b3f26", 1)}
+      </>,
+    )}
+    <ellipse cx="20" cy="14" rx="5" ry="7.4" fill="#4d7f31" stroke={OUTLINE} strokeWidth="1.4" />
+    <path d="M20 7.4 L20 18" stroke="#6b4a2a" strokeWidth="2" strokeLinecap="round" />
+    <path
+      d="M13 21.4 Q13.4 16.6 20 16.4 Q26.6 16.6 27 21.4 Q23.6 25 20 25 Q16.4 25 13 21.4 Z"
+      fill="#4a583d"
+      stroke={OUTLINE}
+      strokeWidth="1.3"
+    />
+    <path d="M14 21.2 Q14.8 17.6 20 17.4 Q25.2 17.6 26 21.2" fill="none" stroke="#8a6f38" />
+    <path
+      d="M15.6 24.6 L14.4 20.4 L17.6 22.4 L20 18.8 L22.4 22.4 L25.6 20.4 L24.4 24.6 Z"
+      fill="#8a5a2a"
+      stroke={OUTLINE}
+      strokeWidth="0.9"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M14.4 25.4 Q20 21.6 25.6 25.4 Q25.4 31 22.8 35.4 Q20 38.4 17.2 35.4 Q14.6 31 14.4 25.4 Z"
+      fill="#a9c56c"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <path
+      d="M16.6 25 Q20 22.8 23.4 25 Q22.6 31 20 34.6 Q17.4 31 16.6 25 Z"
+      fill="#4a583d"
+      stroke="#8a6f38"
+      strokeWidth="0.9"
+    />
+    {both(
+      <>
+        {eye(15.4, 28, 2.1)}
+        {brow("M13 24.8 L17.6 26.9")}
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
@@ -3231,4 +3705,7 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   walkingleaf: walkingLeaf,
   mantis,
   atlasmoth: atlasMoth,
+  blackbiker: blackBiker,
+  diva: divaIcon,
+  greenknight: greenKnight,
 };

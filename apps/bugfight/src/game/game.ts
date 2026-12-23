@@ -1,5 +1,6 @@
 import { withLamps } from "../content/lamps.ts";
 import { withFlytraps } from "../content/flytraps.ts";
+import { withSeedheads } from "../content/seedheads.ts";
 import { firstPageOf, SHOP_PAGES, shopLayoutOf, type ShopPage } from "../render/bench-places.ts";
 import { createFramePacer, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, pixelsOf, type GraphicsSettings } from "../content/graphics.ts";
@@ -44,6 +45,8 @@ import {
   shownLevel,
   stayingIn,
   thistlePollen,
+  viewOfHazard,
+  viewOfLevel,
   waveOfHazard,
   wavesOfLevel,
   workshopsBefore,
@@ -121,8 +124,11 @@ import { createBot } from "../sim/bot.ts";
 import type { SoundFrame } from "../audio/game-sounds.ts";
 import type { MusicPiece } from "../content/music.ts";
 import { burstTypeOf, isSpecialBurst, type SimEvent } from "../sim/events.ts";
-import { TICK_SECONDS, TICKS_PER_SECOND } from "../sim/field.ts";
-import { NO_INPUT } from "../sim/input.ts";
+import { TICK_SECONDS, TICKS_PER_SECOND, toScreen } from "../sim/field.ts";
+import type { FieldView } from "../content/field-view.ts";
+import { NO_INPUT, turnedInput } from "../sim/input.ts";
+import { canPlaySide } from "../sim/side-view.ts";
+import { showsSideSign } from "../sim/side-entry.ts";
 import { random } from "../sim/random.ts";
 import {
   departed,
@@ -293,6 +299,8 @@ export type Hud = {
   lesson: LessonHint | null;
   /** The number of the checkpoint of the journey whose sign the field shows now, or null. */
   checkpoint: number | null;
+  /** True at the start of a level from the side: the field shows the sign that it goes to the right. */
+  toRight: boolean;
   /** The part that is left of the shield of dew and of the rush of sugar (drops), from 0 (none) to 1. */
   boosts: { shield: number; rush: number };
   /** The signs of the talismans that Seven wears in this game, in the order of the list. */
@@ -591,6 +599,11 @@ export type GameOptions = {
   /** A hazard of the campaign in each game of the free play, in place of its round (`?hazard=popcorn`): for tests. */
   hazard?: Exclude<Hazard, "rain">;
   /**
+   * The free play goes to the right ("The level from the side" in `DESIGN.md`), if all its enemies can fly there
+   * (`canPlaySide()`). For tests.
+   */
+  view?: FieldView;
+  /**
    * The campaign starts at this level: all levels before it count as won. "all": all levels are won. For tests of a
    * later level.
    */
@@ -738,6 +751,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?debug`, `?hit`, `?bot`, `?level=5`, `?weapon=spray`, `?spots=1`, `?rows=1`, `?pollen=60`, `?flow=journey`.
  * - `?enemies=mosquitoes`, `?boss=bigcaterpillar` (or another name in `BOSS_CHOICES`).
  * - `?hazard=popcorn` (or another name in `HAZARDS`, not the rain): the free play plays this hazard of the campaign.
+ * - `?view=side`: the free play goes to the right, if its enemies can (`SIDE_KINDS`).
  * - `?scene=pond` (or another name in `SCENES`), `?form=hollow` (or another name in `SCENE_FORMS`).
  * - `?campaign=mini-boss` (or another id in `LEVEL_IDS`), `?campaign=all`: all levels are won.
  * - `?log`: a log of the play. `?fps` (or `?fps=true`): the pictures per second at the top right. `?pixels=0.5`: the
@@ -790,6 +804,7 @@ export function readOptions(search: string): GameOptions {
   if (boss !== null && isOneOf(BOSS_CHOICES, boss)) options.boss = boss;
   const hazard = query.get("hazard");
   if (hazard !== null && isOneOf(HAZARDS, hazard) && hazard !== "rain") options.hazard = hazard;
+  if (query.get("view") === "side") options.view = "side";
   const campaign = query.get("campaign");
   if (campaign === "all" || (campaign !== null && isOneOf(LEVEL_IDS, campaign)))
     options.campaign = campaign;
@@ -1011,6 +1026,12 @@ export function createGame(
     rolled = rollRound(round, () => random(dice));
     return wavesOfFight(round, rolled);
   };
+  /** The view of a game with these waves: from the front, or from the side. */
+  const viewOfGame = (waves: Wave[]): FieldView => {
+    if (mode === "campaign") return level === null ? "front" : viewOfLevel(level);
+    if (options.hazard !== undefined) return viewOfHazard(options.hazard);
+    return options.view === "side" && waves.every(canPlaySide) ? "side" : "front";
+  };
   /** The step of the self-test that the game plays now. */
   let testedStep: Fight | null = null;
   /** The aim of the barrels from the settings. `stateOfGame()` reads it: thus it comes first. */
@@ -1026,12 +1047,16 @@ export function createGame(
     // A level of the campaign names the moves of its waves itself (`moves` in `content/campaign.ts`). The pattern of
     // the address goes on top, also in the campaign.
     const patterns = patternsOn(scene);
-    // The free play in a form of the cellar (`?form=`) has its lamps too, and a form of the greenhouse its flytraps. A
-    // level has them already.
+    // The free play in a form of the cellar (`?form=`) has its lamps too, a form of the greenhouse its flytraps, and a form
+    // of the sunflower field its ripe heads. A level has them already.
     const bossOfPlay = mode !== "campaign" && round.fight === "boss";
     const inPlace = wavesOfGame().map((wave, index) =>
       withCrawlers(
-        withFlytraps(withLamps(wave, options.form, bossOfPlay), options.form, bossOfPlay),
+        withSeedheads(
+          withFlytraps(withLamps(wave, options.form, bossOfPlay), options.form, bossOfPlay),
+          options.form,
+          !bossOfPlay && options.hazard === undefined,
+        ),
         {
           ...(mode === "campaign"
             ? {}
@@ -1072,7 +1097,12 @@ export function createGame(
           };
     // The self-test plays the same fights each time, on each device.
     const seed = testedStep === null ? seedBase + games : TEST_SEED;
-    const created = createState(seed, first, { next, again, ...rules });
+    const created = createState(seed, first, {
+      next,
+      again,
+      view: viewOfGame([first, ...next]),
+      ...rules,
+    });
     const weapons = weaponsOfGame();
     created.player.primary = weapons.primary;
     created.player.weapon = startWeapon();
@@ -1236,6 +1266,7 @@ export function createGame(
         : null,
     lesson: mode === "campaign" ? lessonHint(state) : null,
     checkpoint: checkpointSeconds > 0 ? checkpoint : null,
+    toRight: showsSideSign(state),
     boosts: boostsOf(state.player),
     talismans: state.player.talismans.map((talisman) => ({
       talisman,
@@ -1385,19 +1416,25 @@ export function createGame(
     const next = journeyNext();
     if (next === null) return;
     const { x, y, spots, immortal, shieldTicks, rushTicks } = state.player;
+    const { view: viewBefore } = state.field;
     // After a workshop, there is no result: the sums stay.
     if (result !== null) journey = result;
     level = next;
     games += 1;
     // In chapter 1, each level has its own part of the nest: Seven flies through a dark passage to it.
-    view.passTo(partOf(next).scene, formOf(next), next.kind === "boss");
+    view.passTo(
+      partOf(next).scene,
+      formOf(next),
+      next.kind === "boss",
+      viewOfLevel(next) !== viewBefore,
+    );
     Object.assign(state, stateOfGame());
     state.player.level = startLevel();
     equip(state, gearOfLevel());
     // Each level starts with at least `LEAST_SPOTS`, also a level of the journey.
     Object.assign(state.player, {
-      x,
-      y,
+      // A level from another side starts at its own place: his old one can be out of the field.
+      ...(state.field.view === viewBefore && { x, y }),
       spots: Math.max(spots, LEAST_SPOTS),
       immortal,
       shieldTicks,
@@ -1665,7 +1702,9 @@ export function createGame(
       loop.setTimeFactor(debugFactor * (1 - (1 - SLOW_MOTION.factor) * slow * slow));
       const frame = loop.advance(real);
       for (let tick = 0; tick < frame.ticks; tick++) {
-        const input = controls.read(state.player.x, state.player.y);
+        // The player steers on the screen. In a level from the side, right on the screen is up in the field.
+        const place = toScreen(state.field, state.player);
+        const input = turnedInput(state.field, controls.read(place.x, place.y));
         // In the self-test, the bot plays on while it measures: shots, hits and bursts are a large part of the work.
         const botPlays = options.bot === true || testedStep !== null;
         events.push(...step(state, botPlays ? bot(state) : input));

@@ -42,7 +42,7 @@ describe("the fights of the self-test", () => {
     const all = FIGHTS.map(({ level }) => level);
     expect(secondsOfTest(["queen", "flood"], "full")).toBeCloseTo(11, 0);
     expect(secondsOfTest(["queen", "flood"], "auto")).toBeCloseTo(21, 0);
-    expect(secondsOfTest(all, "full")).toBeCloseTo(93.5, 0);
+    expect(secondsOfTest(all, "full")).toBeCloseTo(110, 0);
   });
 });
 

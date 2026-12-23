@@ -907,6 +907,47 @@ Chapter 6 of the campaign is in the greenhouse. Each level shows its own house o
 
 **The numbers.** Painting time of all four layers, the median of five runs on the computer of the user: potting 176, tomatoes 262, orchids 275, cacti 244, palmhouse 236, carnivores 189 and dome 282 ms. In the same run: the free play greenhouse 250 ms, the stairs of the cellar 183 ms.
 
+### The forms of the sunflower field (built on 2026-12-22)
+
+Chapter 7 of the campaign is in the sunflower field. Each level shows its own part of it. The list is `SUNFLOWER_FORMS` in `src/content/scenes.ts`. The pictures are `SUNFLOWER_ARTS` in `src/render/sunflower-forms.ts`. Each form has its own painter (`sunflower-<form>-painter.ts`). The scarecrow has a second file with its things (`sunflower-scarecrow-things.ts`). The tools that all of them use (the head of a sunflower, its leaves, the long shades, the stamps) are in `sunflower-form-kit.ts`. The math of the shapes (rings of petals, straight rows, the waves of the wind, the winding of a bale, torn cloth) is in `sunflower-form-shapes.ts`. The free play shows the old field with no form, as before. To see a form: `?scene=sunflowers&form=edge&hide_ui=true`. Claude's choice, 2026-12-22.
+
+**The idea: one day in the field.** Seven comes to the edge of the field in the morning dew. He is on the largest flower in the last light of the evening. All is seen straight from above.
+
+| Form          | The ground                                         | The things on it                                                       | The light                      | What moves                        |
+| ------------- | -------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------ | --------------------------------- |
+| `edge`        | Wet grass, a band of earth at the right            | Webs and threads with dew, clover, young plants, the first tall row    | Cool morning, mist             | Ants                              |
+| `rows`        | Dry brown earth in straight ridges, cracks         | Two double rows of tall sunflowers, fallen petals, dry leaves          | Warm forenoon, shade of leaves | Ants in the middle, bumblebees    |
+| `blossoms`    | Large leaves deep below                            | Very large open heads: petals with folds, discs with spirals of seeds  | Golden, soft                   | Bumblebees, butterflies           |
+| `gale`        | Wheat that the wind presses into waves, wild grass | Ears of wheat, bent sunflowers, stones                                 | Pale, gray gold                | Gusts, dust, straw, fallen petals |
+| `wildflowers` | Short green grass, clover                          | Poppies, cornflowers, camomile, tufts, the edge of the field           | Bright noon                    | Ants, bumblebees, butterflies     |
+| `stubble`     | Dry earth with cracks, two tracks of a machine     | Rows of short stalks, straw, round bales at the sides                  | Hot afternoon                  | Ants, butterflies                 |
+| `scarecrow`   | Trampled red brown earth, footprints of crows      | The scarecrow with its shade, broken stalks, feathers, old heads       | Low sun, first long shades     | Ants, butterflies                 |
+| `sunset`      | Leaves in violet shade                             | The largest flower: its disc is the floor of the arena, petals outside | Deep orange, violet shade      | Nothing: the arena of the boss    |
+
+- **One field.** The heads in all forms come from one function (`paintHead`): two or three rings of petals, a dome with seeds at the golden angle, a soft shade on the leaves. Only the look changes: in flower (`BLOOM`), ripe (`RIPE`) or in the light of the evening.
+- **The speed.** The ground and the things on it go at 28 (`FIELD_FORM_SPEED`). Only the tall flowers move faster: 50 in `rows` (`PLANTS_SPEED`), 44 in `blossoms`. In `rows`, the ants walk only in the open band in the middle (`ROWS_OPEN_BAND`).
+- **The storm is for the turned camera.** The levels in `gale` play from the side: down in the painting is left on the screen. Thus the light in the painting comes from the bottom left (`SIDE_LIGHT`): after the turn, it is at the top left. A test checks this. The wind blows down the painting. The turned field shows only the middle 900 of the 1600 units of the width: the strips of grass and the sunflowers are in it. No insect flies or walks in the storm.
+- **The scarecrow** passes by one time in each tile of 3200 units (`SCARECROW`). It lies in the layer of the plants, at the speed of the ground. Its long shade shows the coat, the arms with their rags and the hat.
+- **The arena.** In `sunset`, the disc of the great flower (`GREAT_FLOWER`) is in the middle of the field when the flight ends. It is a dark, dull violet brown: a green boss stands out. Nothing flies and nothing walks there.
+- **The colors.** Nothing is pink, golden or bright blue. Tests check the painted colors, the films and the things in the wind.
+
+**Contrast.** Measured in screenshots of the game (HSL, the median of the area). "Middle" is the middle third of the field. A grain of pollen has about 72 % lightness and 100 % saturation, and it glows.
+
+| Form          | Hue of the middle | Lightness of the middle | Saturation of the middle | Lightness of the petals and the straw |
+| ------------- | ----------------- | ----------------------- | ------------------------ | ------------------------------------- |
+| `edge`        | 162               | 19 %                    | 24 %                     | (under the mist)                      |
+| `rows`        | 32                | 21 %                    | 34 %                     | 23 %, at most 32 %                    |
+| `blossoms`    | 93                | 16 %                    | 24 %                     | 22 %, at most 32 %                    |
+| `gale`        | 36                | 20 %                    | 27 %                     | 25 %, at most 33 %                    |
+| `wildflowers` | 94                | 24 %                    | 27 %                     | 23 %, at most 28 %                    |
+| `stubble`     | 34                | 21 %                    | 33 %                     | 20 %, at most 21 %                    |
+| `scarecrow`   | 24                | 21 %                    | 35 %                     | 21 %, at most 24 %                    |
+| `sunset`      | 0                 | 18 %                    | 22 %                     | 25 %                                  |
+
+- **What failed.** Strong shafts of light and mist (the painting alone looked good): in the game they were stains with ends, and they hid the paint. They now have less than half of the strength, and `sunset` has none. A hard ring of shade around each disc. A green heart with a clear edge in the disc: now the seeds change their color in ten steps. Many leaves on the stem of a bent sunflower: it looked like a caterpillar. The shade of the scarecrow as one dark stain.
+
+**The numbers.** Painting time of all four layers, the median of five runs on the computer of the user: edge 297, rows 331, blossoms 393, gale 372, wildflowers 281, stubble 281, scarecrow 310 and sunset 360 ms. In the same run: the free play field 178, the orchid house 288 and the potting bench 183 ms. `rows` and `gale` paint their plants and ears as stamps (`stampFor`): a thing is painted one time and copied. Before, they took 466 ms each.
+
 ### The painted cave (built in version 26.0)
 
 The tenth scene is a cave on the ground, seen from above: a long cave under rocks and roots, where many spiders live. Daylight falls in through gaps in the roof. The user asked for it before the winter: "a location on the ground, a kind of cave, but light comes in from outside", with many spiders. It is the home of the cocoons that come later as a part of the game (a shot cocoon releases spiderlings, see the plan of the campaign). The painter (`src/render/cave-painter.ts`) was written in the main session.
@@ -1420,6 +1461,16 @@ The workshops of the greenhouse stand on a large clay pot: the stand "pot" in `S
 - **The colors.** A dull terracotta, a little lighter than the pots of the greenhouse, as the pot is near the camera. The soil is nearly black brown, the moss a deep dull green. A test checks that no color looks like an enemy shot (pink) or like pollen (golden). No outlines: the edges are soft changes of light and shade.
 - **The speed.** All is painted one time, when the stand is made: no filter, and no painting in a frame.
 - **To see it** before the levels of chapter 6 exist: the main session puts `stand: "pot"` in the `shop` of a workshop level of chapter 6, then `?campaign=<id of that level>`. The test `view.test.ts` ("shows a clay pot in the greenhouse") builds it in the greenhouse.
+
+### The sunflower stand of the workshops of chapter 7 (Claude's choice, 2026-12-22)
+
+The workshops of the sunflower field stand on a giant sunflower that is open to the sky: the stand "flower" in `SHOP_STANDS`, the kind "flower" of `mound-painter.ts`, and the pictures in `src/render/flower-stand-painter.ts`. It has the same shape as the clay pot of chapter 6: a 3D shape with the perspective of the tall tree. The spider is the mechanic.
+
+- **The disc** is the floor of the workshop: dark brown seeds in the spirals of a real sunflower. The bench of the spider stands on it. A small linen sack of seeds, a drop of honey and a feather lie next to it. A patch of empty cells shows where the seeds of the sack came from.
+- **The petals** lie in two rings around the disc, one a little lower than the other. They reach far over the disc, so that the stand reads as a flower from above. Green leaves and the thick stalk are below them.
+- **It sways a little,** as the raft of the pond rocks: a flower is on a stalk, not on the ground.
+- **The colors** are dull, so that the petals do not look like pollen or like an enemy. A unit test checks that no color is the pink of the shots or the gold of the pollen.
+- **To see it:** `?campaign=field-workshop`. The test `view.test.ts` ("shows a giant sunflower in the field") builds it.
 
 ## 9. Enemies and waves
 
@@ -2339,6 +2390,70 @@ Claude's choice, 2026-12-21. The giant of the palm house ("Owl Butterflies", "Ba
 ### Sounds of the swarms (2026-12-21)
 
 The new sound names play takes of other sounds now: for example "mealyFlick" is a higher "honeyDrop", and "owlOpen" is a lower "cuckooOpen" (`src/content/sounds.ts`). The wished takes are in `sound-library/ch6-swarms.tsv` (10 rows, one take each). With the new takes, use `takes("<name>", ...)` for these names.
+
+### The crab spider (built on 2026-12-22 for chapter 7)
+
+Claude's choice, 2026-12-22. The ambusher of the blossoms ("Crab Spiders", "Krabbenspinnen"; the choice `crabspiders`, 8 spiders). Its one idea: **look well before it moves.** The numbers are in `CRAB_SPIDER` in `src/content/hunters.ts`. The sim is in `src/sim/crabspiders.ts`, the figure in `src/models/crabspider.ts`, the petals in `src/render/hunters-view.ts`. On the setup screen, it is in the family "Field".
+
+- **The real animal:** the crab spider (Misumena vatia) spins no web. It sits in a blossom with wide open front legs, as a crab. In some days, it takes the color of the blossom: white or yellow. Two red bands stay on its sides.
+- **The petals:** large petals drift down in dull yellow, cream or dull rose. Some are empty (0.6 for each spider, 2 to 6), and some carry a spider in their color. A petal has the form of a ray petal and stops the stones. After 78 damage, it curls in 0.75 seconds and falls.
+- **The tell:** the form, not the color: two claws in a wide bow, eyes that glint, and the red bands. The view dyes the figure softly when it lands on a petal of another color (`FigureView.dye`).
+- **The leap:** when Seven is less than 170 units beside its lane, it opens its claws for 0.62 seconds. For the first 0.37 seconds, its aim follows him. Then it leaps on a thread (1180 units per second), 45 units past his place, snaps for 0.42 seconds and climbs back. With a chance of one half, it takes another petal. At least 0.7 seconds lie between two leaps. After 2.1 seconds with no leap, the nearest spider leaps, so that a corner is not safe.
+- **Without its petal:** it hangs on a long thread for 2.4 seconds, gets white, does not bite and takes double damage. Then it climbs out and comes back on a new petal.
+- **The balance:** 460 hit points. With the gear at the start of chapter 7, the bot wins in 9.2 to 14.4 seconds with 6 of 7 spots. Twice as many: 18 to 22 seconds. A player who does nothing loses in 17 seconds.
+
+### The robber fly (built on 2026-12-22 for chapter 7)
+
+Claude's choice, 2026-12-22. The best hunter of the air ("Robber Flies", "Raubfliegen"; the choice `robberflies`, 6 flies). Its one idea: **change your direction.** The numbers are in `ROBBER_FLY` in `src/content/hunters.ts`. The sim is in `src/sim/robberflies.ts`, the figure in `src/models/robberfly.ts`.
+
+- **The real animal:** the robber fly (Asilidae) waits on a stem, works out where an insect will be, and catches it in the air. A beard of stiff hairs keeps its face safe. It has a high chest, a long tail and big eyes with a notch between them.
+- **The places:** 4 at each side edge and 4 at the top edge. The middle of the field stays free.
+- **The aim:** its thin dashed line goes to the place where Seven will be when the fly arrives, if he flies straight on (`leadPoint()`). It reads his speed over about 0.11 seconds. The line follows him for 0.85 seconds. Then it is fixed for 0.3 seconds: one hot pink line over the whole way of the strike. The fly shoots along it with 1750 units per second. At most 3 flies aim at the same time, about 0.5 seconds apart. The gap is a little random. The line uses `aimPointOf()`: the bark doll draws it.
+- **After the strike:** for 1.25 seconds, it is slow, does not hurt and takes 1.8 times the damage. Then it flies to the nearest free place.
+- **The balance:** 520 hit points. With the gear at the start of chapter 7, the bot wins in 7.7 to 9.2 seconds with 6 or 7 spots. Twice as many: 9 to 22 seconds with 4 to 7 spots. A player who does nothing loses in 19 seconds.
+
+### The cicada (built on 2026-12-22 for chapter 7)
+
+Claude's choice, 2026-12-22. The loudest insect ("Cicadas", "Singzikaden"; the choice `cicadas`, 5 cicadas). Its one idea: **choose which song to stop.** The numbers are in `CICADA` in `src/content/hunters.ts`. The sim is in `src/sim/cicadas.ts`, the rings in `src/sim/song-rings.ts`, the figure in `src/models/cicada.ts`.
+
+- **The real animal:** the male has two drums with ribs at the root of its belly. Many cicadas sing in a rhythm. A cicada that flees squirts, and it is a bad flier. It has a wide head with an eye at each corner, three tiny red eyes between them, and clear wings with strong veins.
+- **The stalks:** each cicada comes in on a stalk with a leaf from the top edge. When it dies or leaves, its stalk goes out again.
+- **The song:** each 1.6 seconds, the next cicada in the row sings. Its wings open, its drums beat and a pink shiver grows around it (0.8 seconds, the warning). Then 3 rings come, 0.55 seconds apart. A ring grows with 265 units per second up to 880 units and hurts. It has one gap (0.64 radians), and the gap turns 0.34 radians from ring to ring. The rings stop no stones. With 2 or fewer cicadas, a song comes only each 2.9 seconds: then there is silence between two songs.
+- **It stays fair:** `fitGap()` looks at the gaps of all rings in the field. It takes a gap that Seven can reach from the other gaps with at most 380 units per second. Without this rule, two songs could close the way.
+- **Hits:** 95 damage in a song stop it: its rings break, and it is silent for 3.4 seconds. At half of its hit points, it takes off one time, squirts 3 drops at Seven and flies to a new stalk.
+- **The bot:** `src/sim/bot-hunters.ts` works out where the bot is when each ring comes, and takes a place in all gaps. It shoots a cicada first that sings.
+- **The balance:** 760 hit points. With the gear at the start of chapter 7, the bot wins in 9.6 to 10.9 seconds with all 7 spots. Twice as many: 18 to 27 seconds with 3 to 7 spots. A player who does nothing loses in 17 seconds.
+
+The hit points of all three kinds are for the gear at the start of chapter 7: the levels need no factor for them. They give the usual pollen. The family "Field" is new on the setup screen: the families "Flyers" and "Beetles" were full (14 enemies and the dice in one row).
+
+**Sounds:** the prompts are in `sound-library/ch7-hunters.tsv` (8 sounds, one take each).
+
+### The locust (built on 2026-12-22 for chapter 7)
+
+Claude's choice, 2026-12-22. The river of the sunflower field ("Locusts", "Wanderheuschrecken"; the choice `locusts`, 40 locusts). Its one idea: **the flock is one body: a river that flows through the place of Seven.** The numbers are in `LOCUST` in `src/content/hoppers.ts`. The sim is in `src/sim/locusts.ts`, the geometry of the river in `src/sim/locust-river.ts`, the figure in `src/models/locust.ts`, the marks on the floor in `src/render/hoppers-view.ts`. In a wave: `locusts: { count: 40 }`. More than 40 make a second flock, 3.2 seconds later, from the other side. Use 36 to 40: the bot is through 24 in 4 seconds.
+
+- **The real animal:** the migratory locust is a shy grasshopper while it is alone. When many of them touch each other, they change their color and fly as one swarm, for days.
+- **The course:** each pass follows a course of points with even steps: the valley (down to Seven and up again), the serpent (three times across the field), the plunge (around Seven: he is safe between its two arms) and the loop (a wide circle through his place). The first pass of a wave is the valley. Then each pass is a random other one. The sides change.
+- **The warning:** before each pass, pale shades of locusts run along the whole course (1.25 seconds) and leave a band of dust. The band fades while the river comes. A dark shade alone did not show on the dark floor of the field.
+- **The river:** it flows with 480 units per second. Three scouts fly in front. Then the locusts come in clumps of 9, with gaps of 135 units: the lanes for Seven. When some die, the others close up. With 7 or fewer, they fly 1.35 times as fast.
+- **The stone in the river:** a blast, the burst of a special weapon and the bark doll part the river (165 units around their middle). It closes again after about a second. The vortex and the foam still catch the locusts that fly in.
+- **The landing:** each 2.1 seconds, up to 2 locusts leave the river over Seven. They sit, chew and spit twice, then they take off and come back with the next pass. At most 5 sit on the floor.
+- **The field:** all code asks `locustField()` for the size of the field. The courses are parts of this size, and the tests also check them on a field that is 900 wide and 1600 high.
+- **The balance:** 26 hit points: one main stone at the fire power 7 kills it. With the gear at the start of chapter 7, the bot wins in 12.8 to 17.0 seconds and loses no spot, because it knows the course of each locust. A player who does nothing loses all 7 spots in 17 seconds. The pollen is the usual drop of each enemy (a level of the campaign has its fixed pollen).
+- **The speed:** the figures are few parts in the shared batches, and all marks of the two kinds are one draw call.
+
+### The click beetle (built on 2026-12-22 for chapter 7)
+
+Claude's choice, 2026-12-22. The armored diver of the field ("Click Beetles", "Schnellkäfer"; the choice `clickbeetles`, 5 beetles). Its one idea: **its back is a shield, and on its back, it is weak: until it clicks.** The numbers are in `CLICK_BEETLE` in `src/content/hoppers.ts`. The sim is in `src/sim/clickbeetles.ts`, the figure in `src/models/clickbeetle.ts`. In a wave: `clickbeetles: { count: 5, top: 320 }`. 4 to 7 are good.
+
+- **The real animal:** a click beetle on its back cannot turn over with its short legs. A peg under its chest snaps into a groove with a loud click, and the beetle flies up. The two false eyes on its neck shield are those of the eyed click beetle (Alaus oculatus).
+- **The dive:** at its place, it holds its back to Seven. Each 1.15 seconds, one of them closes its covers and pulls up (0.55 seconds, with a pink lane on the floor), then it dives in a straight line. At most 2 aim and dive at the same time.
+- **The shield:** the stones bounce off with sparks, and do a tenth of their damage. But their force adds up: the beetle shakes more and more, and falls on its back.
+- **On its back:** after a miss, it crashes on the floor, turns over high in the air and lands on its back over Seven: there, his stones reach it. It kicks for 1.35 to 2 seconds, and each hit does 1.6 times its damage.
+- **The click:** it bends (0.9 seconds, two small ticks): the peg slides out, and a pink ring with a gap shows on the floor. Then it clicks: 20 pink shots fly out, but none into the gap. The gap is a little beside Seven: he must move. The beetle flips high, gets larger, and lands at a new place, or dives again at once.
+- **The balance:** 880 hit points. With the gear at the start of chapter 7, the bot wins in 11.5 to 12.0 seconds with 4 to 6 spots left; against 7 beetles in 12.3 to 19.4 seconds. With the locusts: 13.3 to 21.9 seconds, 6 to 7 spots left. A player who does nothing loses all 7 spots in 14 seconds.
+
+On the setup screen, both kinds are in the family "Field" ("Feld"): the families "Flyers" and "Beetles" have no more room. The prompts of their sounds are in `sound-library/ch7-hoppers.tsv` (8 sounds, one take each).
 
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)
 
@@ -3510,6 +3625,24 @@ dies in less than 120 s.
 `sound-library/ch6-atlas.tsv`. Its music is the old alarm of the ant nest (`musicBossAtlas`, `loop-musicAntnestAlarm-2`):
 each boss has its own music, and no new piece was made.
 
+### The Diva, the first mini boss of chapter 7 (Claude's choice, 2026-12-22)
+
+A giant old cicada (`diva`, `src/content/diva.ts`, `src/sim/diva.ts`). A periodical cicada lives under the earth for seventeen years, then it climbs up and sings. The Diva waited for seventeen years, and now she wants the whole stage. It is a rhythm fight, but no player needs to hear it: each beat is to be seen. She has 18,000 hit points and three phases. The fight is in the free play and at `?boss=diva&scene=sunflowers&form=blossoms`. In the campaign, she is the first mini boss of chapter 7.
+
+- **Look:** a broad, dark green body with rings and a "W" of old gold, a gold collar, a wide head with heavy mauve lids, V brows, dull red eyes and red lips, and large clear wings with gold veins (one picture for each wing). At the sides of her belly are her two drums, ribbed gold domes. In phase 3, she is pale green, as a cicada that just left its shell.
+- **Stage:** three large blossoms at the top of the field. They are part of her fight (`diva-marks-view.ts`), not of the scene. The one under her sinks, and it nods when she lands. All petals are one draw call.
+- **Entrance:** the middle blossom is a closed bud. Its petals open one after the other, she grows out of it, unfolds her wings, sees Seven, bows and cries. A new try has a short entrance.
+- **The aria:** at each beat, a pink ring with a lace hem goes out of her drums. The next petal lights up with a warm beam: the gap of the next ring is there. The gap moves by a rule. Phase 1: from petal to petal, to and fro. Phase 2: a second gap is its mirror picture, and each third ring comes back from the edge as a violet echo. The echo has its gaps where the ring has them that it meets near Seven: thus he can fly through both. Phase 3: two petals forward, one back, and faster. All gaps are at petals that Seven can always reach.
+- **Her drums:** they swell and glow on each beat. Only then they take the full damage, three times as much as her body. 950 damage on glowing drums in one aria is a false note: her rings fall apart, she coughs, and each hit counts more. A drum has 1,900 hit points. When it breaks, each ring has a wide hole on its side. A broken drum does not count for a false note. After the moult, both drums are new.
+- **The high note:** she breathes in for a long time, and a pink veil shows all that the note will hit. A petal comes off her blossom and hangs in the air: behind it is the only shelter. Her breath does not pull Seven, because nothing takes the control from the player. In phase 2, the petal drifts to a side. In phase 3, it goes to the side and comes back. 600 damage while she breathes in break the note, and she chokes. Thus the player has a choice: shelter or attack.
+- **The flight:** between her songs, she flies to another blossom, loud and heavy. Drops fall from her: a cicada drinks so much that it rains. From phase 2, the dew splashes when she lands.
+- **The chorus (phase 2):** four old shells of nymphs on blades of grass come from the sides. They sing a small ring at each second beat. A few stones break one. They never reach the middle of the field.
+- **The tour (phase 3):** she rips off her shell. Then she dives three times through the place of Seven, from blossom to blossom. Her lane shows, and it is fixed for the last 0.32 seconds. Then she is dizzy, and each hit counts more.
+- **Her death:** she tries one last note. It breaks off two times, then she bursts, and the chorus bursts with her. The blossoms stay.
+- **The bot** (`bot-diva.ts`) looks 1.3 seconds ahead and takes the nearest safe place. With the gear at the start of chapter 7, it won all five test games in 75 to 81 seconds, with one to three hits.
+- **What changed after the first screenshots:** the rings were thin neon lines with a gray haze over the field. Now they are soft waves with a hem. The bud was too small for her. The blossoms were too bright for the scene. The light of the drums hid their ribs. The lane of her dive was not to be seen at all: its strip turned its back to the camera.
+- **Her sounds:** the prompts are in `sound-library/ch7-diva.tsv`. **Her music** (`musicBossDiva`) is an old title piece for now.
+
 ### The two hazards of the cellar (built on 2026-12-14)
 
 "The Mousetraps" ("Die Mausefallen", hazard `mousetraps`, form `pantry`) and "Candlelight" ("Kerzenlicht", hazard `candles`, form `vault`) are two hazard levels for chapter 5. The first one has 60 seconds, the second one about 80. Each one has at most 100 grains. The traps and the candles are things, no enemies: their state is in `sim/cellar-hazards-state.ts`.
@@ -3649,6 +3782,83 @@ The bot burst 37 or 38 of the 38 drops. The poison killed 83 to 99 pests. The bo
 
 **Files.** `content/guests.ts`, `content/poison.ts`, `content/heat.ts`, `sim/guests.ts`, `sim/poison.ts`, `sim/heat.ts`, `sim/greenhouse-hazards.ts`, `sim/greenhouse-hazards-state.ts`, `sim/bot-greenhouse.ts`, `render/greenhouse-hazards-view.ts`, `render/poison-view.ts`, `render/poison-painter.ts`, `render/heat-view.ts`, `render/heat-painter.ts`, and the map signs `ui/poison-sign.tsx` and `ui/heat-sign.tsx`. The events play takes of other sounds at the moment. The wished new sounds are in `sound-library/ch6-hazards.tsv`.
 
+### The ripe sunflower heads, the tool of chapter 7 (Claude's choice, 2026-12-22)
+
+The Venus flytraps are the tool of the greenhouse. The ripe sunflower heads are the tool of the sunflower field: a heavy head leans over a side edge into the field on its bent stalk. Three or four of them are in the field at a time. They move down with the plants.
+
+- **The fan:** a stone that hits a ripe head shakes it. It nods for 0.1 seconds, then it throws 11 striped seeds in a fan of 72 degrees. The fan points into the field and turns a little (29 degrees at most) toward the nearest crowd. A burst of a special weapon near the head does the same.
+- **The damage:** each seed does the damage of 1.8 stones of the plain barrel at the fire power of Seven, and it flies through one enemy. A kill of a seed is a kill of the player. A boss takes only 30 % of it: a whole fan is worth about 6 stones, if all seeds hit.
+- **The seeds never hurt Seven.** They are large drops with a point, dark with cream stripes, and they leave a pale trail. No shot of an enemy looks like this.
+- **Ripe again:** an empty head gets ripe in 8 seconds. Empty, its disc is pale, with open cells. It fills in three steps: empty, half full, ripe. Ripe, it is dark and full of striped seeds, with a warm orange light around it, and a soft pop shows the moment.
+- **The places:** `SUNFLOWER_SEEDHEADS` in `src/content/seedheads.ts` gives each form its own order and distance. The `sunset` arena has none: it is free for the boss. The `gale` has none: Seven flies to the right there, and a head would stand in his way. Boss fights and hazard levels have none, unless the wave brings its own `seedheads`.
+- **The bot** shoots at a ripe head when at least 4 enemies are in its fan (`bot-seedheads.ts`). In a test with two games for each wave, the heads made the hover flies faster (6.6 to 4.9 seconds) and the carpenter ants much faster (14 to about 5.5 seconds). With ants and fire ants, the bot was a little slower (7.0 to about 7.3, and about 7.6 to 9 seconds): it loses time on the way to a head. Thus the heads help most against many or tough enemies.
+- **The code:** the numbers are in `src/content/seedheads.ts`, the logic is in `src/sim/seedheads.ts`, the picture is in `src/render/seedheads-view.ts` and `seedhead-painter.ts`.
+- **To see it:** `?scene=sunflowers&form=edge`, then the free play.
+
+### The Pinwheel, a hazard of chapter 7 (Claude's choice, 2026-12-22)
+
+"The Pinwheel" ("Das Windrad") is a hazard level among the wildflowers (the form `wildflowers`). A child left a large toy pinwheel in the field. Seen from above, its four curved sails turn over the field. The wheel is the weapon, and the player drives it.
+
+- **Drive it:** a stone on a sail pushes the wheel around, on the side that the stone hits. A stone near the tip pushes more than one near the hub. The wheel slowly loses its speed.
+- **The sails mow:** a sail that moves hits each enemy in its way, with 10 damage when it is slow and 105 at full speed. It hits Seven too, for one spot. A very slow sail (less than 0.55 radians per second) hurts nobody. Seven has a free strip under the sails.
+- **The gust:** a fast wheel (from 3.2 radians per second) throws a ring of air each 2.4 seconds. The ring blows the shots of the enemies away.
+- **The wind** turns the wheel too, at 12, 29 and 46 seconds. Arrows at the side show it 1.4 seconds before. At 62 seconds, a storm comes with a warning of 2 seconds. It blows for 9 seconds and makes the wheel very fast.
+- **The goal:** mow 180 enemies. A sign in the field counts them. The goal gives 16 grains of pollen, the end 6. An enemy that the wheel mows gives two times its pollen. All pollen of the level is 112 grains.
+- **The clock** runs four times faster while the field is empty. A good player does not wait for the next crowd.
+- **The end:** the wheel gets very fast, comes off its stick and flies away.
+- **The crowds** are in one constant, `PINWHEEL_CROWDS` in `src/content/pinwheel.ts`: 12 crowds of ants, hover flies, kamikaze ants, mosquitoes and fire ants. A new kind also goes into `PINWHEEL_KINDS`. The kamikaze crowds are small, because they are the hardest to dodge under the sails.
+- **The bot** drives the wheel from one side, and stays under the sails. With the gear of chapter 7, it won each of 3 games in about 61 seconds. It lost 1 or 2 spots, mowed 235 enemies and got 94 to 99 grains. A player who does nothing loses his 7 spots after about 30 seconds.
+- **The code:** the logic is in `src/sim/pinwheel.ts`, the picture is in `src/render/pinwheel-view.ts` and `pinwheel-painter.ts`. The sign for the map is `src/ui/pinwheel-sign.tsx`.
+- **To see it:** `?scene=sunflowers&form=wildflowers&hazard=pinwheel`, then the free play.
+
+### The Harvester, the first hazard of chapter 7 (Claude's choice, 2026-12-22)
+
+"The Harvester" ("Der Mähdrescher", hazard `harvester`, form `rows`) is a scene of a film: a combine harvester, as large as a house, drives through the sunflower field. It is no boss. To play it: `?campaign=the-harvester`, or `?hazard=harvester&scene=sunflowers&form=rows`, then "Free play" and "Fight". It takes 72 to 103 seconds.
+
+#### Act 1: the flight
+
+- **The start:** the ground shakes. Mice run up past Seven, and the shades of birds fly over him. After 3.2 seconds the reel comes in at the bottom, over the full width.
+- **The reel** takes everything that comes into it. At its edge, Seven loses one spot and is safe for a short time. It comes up slowly and stops at a height that leaves him the upper part of the field.
+- **The stones:** clods of earth with a field stone come with the ground, each over one of three gears. Seven shoots a clod (420 hit points). Its stone rolls down, runs over the insects in its way, and jams the gear: clank, steam, and the machine falls back with the ground for 2.7 seconds. Then it comes again, faster and higher. With the third stone, the reel breaks.
+- **The heads:** from the second round, the reel throws heads of sunflowers. A pink lane warns for 0.85 seconds. A head flies up and falls back, with a soft pink rim. Up to four insects near its way cling to it, and the reel takes them: two times their pollen. A head that Seven shoots bursts, and its seeds hurt the insects near it.
+- **The guests** flee up out of the reel, then they go to the places of their kind. In their panic they hurt nobody.
+
+#### Act 2: over the machine
+
+The machine goes on under Seven and stops at four parts. The five fuses are the goal. A sign at the top right shows the three gears, then the five fuses.
+
+| Part          | Fuses | What it does                                                                      | The free place                     |
+| ------------- | ----- | --------------------------------------------------------------------------------- | ---------------------------------- |
+| The cab       | 1     | The wiper sweeps over a pink sector. The washer sprays in its pauses.             | Under the reach of the wiper       |
+| The tank      | 1     | The pipe rattles, then it pours a stream of seeds that follows Seven slowly.      | Beside the stream: he flies around |
+| The exhaust   | 2     | Pink lanes warn, then hot smoke shoots down out of two to four of the five pipes. | The lanes of the other pipes       |
+| The spreaders | 1     | Two discs throw straw in arms that turn against each other.                       | Between two arms                   |
+
+A special shot bursts at each thing of the machine that Seven can shoot. A fuse has 880 to 2090 hit points. The pauses of a part get shorter (down to 0.55 times) after 6 seconds at it. Eight loose bolts on the machine give a grain each.
+
+#### The end
+
+The last fuse blows. The machine coughs and stands in steam, and the steam chases the last insects away. Seven flies back to the tank, and the seeds fly out of it: 22 grains.
+
+**The enemies** are in one record: `HARVESTER_GUESTS` in `content/harvester.ts` (ants, fire ants, kamikaze ants, carpenter ants and hover flies, and a small river of locusts out of the tank). The flight changes only their place, so each kind that a guest wave can have fits in.
+
+**The pollen:** at most 123 grains. This is more than a player can get, because it counts each guest two times, as if the reel took all of them.
+
+**Balance** (2026-12-22). The gear of the start of chapter 7: fire power 7, and the third steps of the double barrel, the chili pierce stones, the refill drum and the fan. The enemies are as tough as in the campaign. The bot won with each of the seeds 1 to 12, in 72 to 103 seconds. It lost 1 to 6 of 7 spots (3.3 on average). A player who does nothing loses after about 14 seconds. The test is `sim/play-harvester.test.ts`.
+
+**First tries that failed:**
+
+- 30 locusts fled from the reel in its last round. Their river had no room there, and the bot lost all spots in 5 of 12 games. Now 14 of them come out of the tank.
+- The guests came up from below and hit Seven without a warning. Now an insect that flees hurts nobody.
+- The reel took no insect: they flew too high for it. Now the thrown heads bring them down.
+- The stream of seeds turned too fast: nobody could fly around it. Now it turns at 0.5 radians per second.
+- The mark of the wiper was a large bright pink area. Now only its edge is bright.
+- The steam looked like gray balls, and the thrown heads looked like the flowers of the ground. Now the steam has many small lumps, and the heads have a pink rim.
+
+**The work for the computer:** the game paints the machine one time, when the level first shows: the stubble, the body, the header, the glass, the pipe, the wiper and its mark are single pictures. Two sheets hold all small parts. Six batches of sprites draw the bars of the reel, the plants, the moving parts, the heads and the air.
+
+**Files.** `content/harvester.ts`, `sim/harvester.ts` (the acts), `sim/harvester-flight.ts`, `sim/harvester-parts.ts`, `sim/harvester-hits.ts`, `sim/harvester-places.ts`, `sim/state-harvester.ts`, `sim/bot-harvester.ts`, `render/harvester-view.ts`, `render/harvester-air.ts`, `render/harvester-effects.ts`, `render/harvester-painter.ts`, `render/harvester-things.ts`, `render/harvester-kit.ts`, and the map sign `ui/harvester-sign.tsx`. The prompts of its sounds are in `sound-library/ch7-harvester.tsv`.
+
 ### The praying mantis, the boss of chapter 6 (Claude's choice, 2026-12-21)
 
 **The animal.** A praying mantis (Mantis religiosa) is a hunter that waits. She is green and thin and looks as one more stem among the stems. She is the only insect that turns her head to look over her shoulder. Her strike with her two spiny forelegs is one of the fastest moves in the animal world. Before it she holds her forelegs folded, as hands in prayer. On the inner side of each foreleg is a black spot with a white middle: the sign of her kind. When a mantis is in danger, she rears up, spreads her wings and rattles them. A female lays her eggs in a ball of foam (an ootheca) on a stem. It gets hard, and many tiny nymphs come out of it at once. After a hunt she cleans her forelegs with her mouth. All parts of the fight come from this.
@@ -3703,6 +3913,162 @@ Her warning gets shorter in each phase (0.62 to 0.44 s), and so do her waits. At
 **Her sounds** are old takes for now (`content/sounds.ts`). The wished new takes are in `sound-library/ch6-mantis.tsv`. **Her music** is the first take of the old centipede piece, which no fight played (`musicBossMantis`).
 
 **Files.** `content/mantis.ts` (numbers), `sim/mantis.ts` (entrance, attacks, phases), `sim/mantis-lanes.ts` (her body and her lanes), `sim/mantis-brood.ts` (egg cases and nymphs), `sim/bot-mantis.ts`, `models/mantis.ts`, `models/ootheca.ts`, `models/mantisnymph.ts`, `render/mantis-marks-view.ts`. To play it: `?boss=mantis&scene=greenhouse&form=dome`.
+
+### The Black Biker, the second mini boss of chapter 7 (Claude's choice, 2026-12-22)
+
+**The animal.** The violet carpenter bee (_Xylocopa violacea_) is the largest bee of the land. It is deep black, and its
+wings have a dull violet shine. It hums very low. It gnaws round holes and long passages into dry, old wood, and the
+sawdust falls out of the hole. The idea of the rocker comes from the task of the main session.
+
+**The idea of the fight.** It flies as a heavy motorbike. It does not hang at the top edge: it races through the whole
+field. The player reads the dust on the ground, goes to the inside of the curve and hits its side.
+
+**The figure** (`models/blackbiker.ts`, `render/blackbiker-painter.ts`). It is seen from above. Painted pictures lie on its
+round body: the fur of its back with a harness of leather, studs and a pale skull, the black lacquer of its abdomen, and a
+bald forehead of steel. It has two exhaust pipes, antennas as handlebars, a scar over one eye, heavy lids and always a red
+iris. It leans into the curves, and one leg slides over the ground. The first version had plain balls with hard white
+shines and wide round eyes. It looked surprised, not dangerous.
+
+**Its entrance.** The post of an old fence comes with the ground. The shadow of the biker races over the field two times,
+with dust behind it. Then it races in, brakes with a skid mark, turns its head to Seven, revs up and cries. A new try has
+one shadow.
+
+**Its attacks.** An attack never comes two times in a row. All splinters have the pink rim of the shots.
+
+| Attack  | Phase   | Warning                                                         | Danger                                                                                  | The way out                                                          |
+| ------- | ------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Race    | 1, 2, 3 | It revs up for about 1 s. Dust and pink dots show its road.     | It races along the road. In the curves, splinters fly to the outside.                   | Go to the inside of a curve. In phase 3, two roads show at one time. |
+| Burnout | 1, 2, 3 | It flies to the middle and revs up for 0.75 s.                  | It turns around itself. 2 wings (phase 3: also the exhaust) throw gusts of splinters.   | Turn with the gap. From phase 2 it stops after half and turns back.  |
+| Ram     | 1, 2, 3 | A line follows Seven for 1.15 s. It is fixed for the last 0.36. | It races along the line to the edge. From phase 2, splinters fly to both sides.         | Leave the line, or stand behind the post. In phase 3, two rams.      |
+| Drill   | 1, 2, 3 | Sawdust falls out of the right hole for 0.55 to 0.75 s.         | It looks out and spits a fan of splinters. Two other holes shoot out plugs of wood.     | Shoot its head: 1.3 times the damage. Or shoot the post to pieces.   |
+| Gang    | 2, 3    | It whistles, then dust shows the road of the V.                 | 3 or 4 small bees ride behind it, circle Seven as a wheel with a gap, shoot, then dart. | Shoot a bee: the gap is larger. A line shows each dart.              |
+
+The roads (`sim/blackbiker-roads.ts`) are a hairpin around Seven, a lap, an eight and a snake. In phase 3, its exhaust burns:
+sparks lie on its road for 0.95 s and hurt.
+
+**Its weak moments.** Its forehead takes only a quarter of the damage while it races or rams.
+
+- Enough hits on its side in one race: it slips, skids and lies dizzy for 2.2 s.
+- The post stops its ram: it lies dizzy for 2.8 s. Two such crashes break the post.
+- The post breaks while the biker is in the wood: it falls out and lies dizzy for 2.4 s.
+
+It takes 1.8 times the damage while it lies there. The post also stops the stones of Seven. When it is broken, the cry of
+the next phase shakes a new post off the fence, to the other side of the field.
+
+**Its death.** It loses its hold, spins faster and faster, and bursts in the big blast of a boss.
+
+**The balance.** It has 17000 hit points. With the gear at the end of chapter 6 (fire power 7, magazine 5, all third
+steps), the bot won six of six games in 85 to 105 seconds. A player who does nothing dies after about 40 seconds.
+
+**The sounds:** the prompts are in `sound-library/ch7-biker.tsv`.
+Free play: `?boss=blackbiker&scene=sunflowers&form=wildflowers`.
+
+### The Green Knight, the boss of chapter 7 (Claude's choice, 2026-12-22)
+
+**The animal.** A great green bush-cricket (Tettigonia viridissima). Its German name is "Grünes Heupferd": the green hay horse. Its long head looks like the head of a horse. Its two antennae are longer than its body, its hind legs throw it far, and it has a brown stripe on its back. In nature only the males sing, and only the females have the long blade at the tail (they lay eggs with it). This one has both: he is a legend of the field. All parts of the fight come from this.
+
+**The idea.** A tournament. He is the knight and his horse in one: his head wears the helmet of a war horse, his antennae are his lances, his blade is his sword. He is grim, but he is honorable: before each large attack he salutes. The praying mantis waits and strikes from a stem. He is the opposite: open, heavy, fast in a straight line. He uses the whole field and leaves it, and Seven fights him from all sides. He never holds Seven, and nothing moves Seven.
+
+**His arena** is the disc of the largest sunflower in the evening light (the form "sunset").
+
+**His entrance.** The disc comes with the ground. A long shadow falls over it from the evening sun and gets smaller: he lands, folds his wings, turns his head to Seven and salutes with his lances. Then his cry. Nothing hurts him until his cry ends. A new try after a death has a short entrance.
+
+**His armor.** Five plates of old iron with a rim of dull gold: helmet, collar, one on each wing cover, croup. Each hit wears the nearest plate (3000, 2600, 2300, 2300 and 2000 points). A plate cracks two times, then it breaks off with a loud moment, flies away and lies on the disc for a while. It stays off. Under it he is soft and light green. The plates never take a hit away from his body: they only make it smaller.
+
+| What the hit finds                                                            | Part of the damage |
+| ----------------------------------------------------------------------------- | ------------------ |
+| A plate                                                                       | 50 %               |
+| A place without a plate                                                       | 130 %              |
+| His back in a ride (behind his collar)                                        | 170 %              |
+| He comes back tired after a ride                                              | 150 %              |
+| His back while he sings: his wings are up                                     | 140 %              |
+| His weak moments: he fell, his sword bounced off, his shield broke, he kneels | 190 %              |
+| His sword (it counts for the parry)                                           | 35 %               |
+| In a leap                                                                     | 40 %               |
+
+**His attacks.**
+
+| Attack  | Warning                                                                                                                       | Danger                                                                                                                                                 | The way out, and what it gives                                                                                                            |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Joust   | His lances sink. A pink lane shows and follows Seven. 0.32 s before the ride it flashes and stays.                            | He rides along the lane and out of the field. He cannot turn. From phase 2 on his feet throw up seeds, and he rides again from the edge where he left. | Leave the lane after the flash. His back is open, and he comes back tired.                                                                |
+| Leap    | He ducks and leaps out of the picture. Only his shadow stays, with a faint ring. It hunts Seven and stops: the ring is clear. | He lands after 0.5 s: a shock in the ring, and 1 to 3 rings of seeds with 5 gaps.                                                                      | Leave the ring, then fly through a gap. The disc stays cracked there for 15 s. A crack in his lane catches his foot: he falls, for 2.3 s. |
+| Sword   | He leaps over Seven, his tail to him. The full arc shows.                                                                     | The blade swings through the arc: 1 to 3 times.                                                                                                        | Leave the arc. Or stay under the blade and fire: 300 points on it parry the swing, and he staggers for 2 s.                               |
+| Song    | He leaps to the middle of the top and lifts his wings.                                                                        | 3 to 5 fences of sound, each with one gate. In phase 4 each second fence comes from a side.                                                            | Fly through the gates. His back is open.                                                                                                  |
+| Squires | He points a lance to each side.                                                                                               | 4 young ones leap in, salute as he does, and leap at Seven (150 points each).                                                                          | Shoot them while they salute.                                                                                                             |
+| Shield  | He turns it, and a lane shows.                                                                                                | It bounces off the edges 5 times, a little to Seven each time, and comes back.                                                                         | In his hand it stops the stones: fire past it. If it breaks (2600 points) while he stands, he staggers.                                   |
+| Tourney | Each ride and each leap has its warning.                                                                                      | 5 rides from all four sides with 2 leaps between them.                                                                                                 | The same ways out, faster. Then he kneels for 2.4 s: he has no breath left. A crack ends the tourney at once.                             |
+
+The trap with the crack is the best thing to do in this fight: the player picks the place of the landing, and then he stands behind it.
+
+**His phases** (at 80, 60, 40 and 20 % of his hit points, each with his cry of rage):
+
+1. The duel. Joust, leap, sword.
+2. The song comes, his jousts have two rides, and his feet throw up seeds.
+3. The squires come, two leaps in a row, two swings.
+4. His collar breaks off, and he takes it as his shield. Three rides in a row. The fences cross.
+5. The last tourney. His last plates burst off and one lance is broken. Only the tourney and the sword with three swings.
+
+His warnings get shorter in each phase (the lane 0.85 to 0.46 s, the sword 0.95 to 0.68 s), and so do his waits. At the start of the phases 3 and 5, one drop falls for Seven.
+
+**His death.** He goes down on his knees and salutes Seven one more time. Then the blast of all bosses.
+
+**Balance** (the bot, 2026-12-22, gear of the start of chapter 7: fire power 7, double barrel step 3, pierce step 3, chili step 3, drum "refill" step 3, fan step 3, magazine 5; 26,500 hit points, times with the entrance): the seeds 1 to 4 won in 128, 142, 122 and 133 s, with 1 to 6 hits on the bot. That is 500 hit points more than the praying mantis, who never hit the bot. A player that does nothing loses. The bot (`sim/bot-greenknight.ts`) looks 0.54 s ahead, stays out of each warning, flies under the blade to parry it, and goes round his shield. It does not set the trap with the crack on purpose. The play test of the user is open.
+
+**The work for the computer.** His shadow, his lanes, his arc and his landing are one draw call, all his seeds and fences are one more. His pictures are painted once.
+
+**His sounds:** the prompts are in `sound-library/ch7-knight.tsv`. **His music** (`musicBossKnight`) is an old take of the stag beetle for now.
+
+**Files.** `content/greenknight.ts` (numbers), `sim/greenknight.ts` (entrance, attacks, phases), `sim/greenknight-body.ts`, `sim/greenknight-armor.ts`, `sim/greenknight-weapons.ts` (shots and cracks), `sim/greenknight-court.ts` (squires and shield), `sim/bot-greenknight.ts`, `models/greenknight.ts`, `models/knightsquire.ts`, `models/knightshield.ts`, `render/greenknight-painter.ts`, `render/greenknight-marks-view.ts`, `render/greenknight-effects.ts`. To play it: `?boss=greenknight&scene=sunflowers&form=sunset`.
+
+### The level from the side (Claude's choice, 2026-12-22)
+
+The user's wish: a level in which Seven is at the left and the enemies come from the right. A level says it with `view: "side"` (`content/campaign.ts`). The free play does it with `?view=side`, if all its enemies can come from the side.
+
+**How it works.** The sim does not know the side. Seven still flies at the bottom of a field, and the enemies still come over its top. Only the field has another shape, and the camera turns by 90 degrees.
+
+- **The field** is in the state: `state.field` (`FRONT_FIELD` or `SIDE_FIELD` in `sim/field.ts`). The side field is 900 wide and 1600 high. Its top is at the same height as in a normal level: thus the places that count from the top stay right. Up in the field is right on the screen, and right in the field is down on the screen (`toScreen()`, `fromScreen()`).
+- **The waves:** `sideWave()` (`sim/side-view.ts`) fits each wave into the narrow field: fewer columns, more rows, and nearer to Seven. A formation or a way in that has no room there gets a similar one.
+- **The controls:** the mouse, the touch, the keys and the gamepad steer on the screen. `turnedInput()` turns the result into the field. The gun, the sight and the special weapons shoot up in the field: thus to the right. A special weapon has its normal reach (the rocket: 520), so Seven must fly near for it.
+- **The picture:** `turnTo()` in `render/view.ts` turns the camera. The layers in the places of the screen (the dark, the passage, the weather, the signs of a catch) turn with it. The floor shows the middle 900 of its painting, turned, and it scrolls from the right to the left. The setup and the gallery always show from the front.
+- **The light:** the lights turn with the camera, so the figures have their light from the same side of the screen as always. The shadows in a painted floor are part of the painting. The form `gale` is painted for this view. Another scene has its painted light from the top right.
+- **The sound:** the place between the ears comes from the place on the screen.
+- **The start:** Seven flies in from the left edge in 1.3 seconds. The player can steer at once. For 3.4 seconds, an arrow of blown straw and the line "Off to the right, into the wind!" show the way (`ui/side-sign.tsx`). The camera never turns during the play.
+- Boss fights always play from the front.
+
+**The list of the enemies.** Only the kinds in `SIDE_KINDS` (`sim/side-view.ts`) can come from the side: the ants, the fire ants, the carpenter ants, the wood ants, the kamikaze ants, the hover flies, the mosquitoes, the anopheles, the house flies, the damselflies, the wasps with their nests, the hornets and the locusts. A new kind can join when its code obeys these rules:
+
+1. It reads the edges from `state.field`, never from `FIELD`. Its shots also end at these edges.
+2. It takes a distance to the sides with `acrossOf()` and a height with `depthOf()`. In a normal level, both give the number back as it is.
+3. A block kind gives the `view` of its block to its places and its ways in.
+4. It does not assume that Seven is at `y = -350`. From the side, he is near `y = -1000`.
+5. A picture of its own (a mark or a sign) that covers the screen or has a text uses `toScreen()`.
+6. Put it into `SIDE_KINDS`, and into `WAVE_OF` in `sim/side-view.test.ts`. If its group has a `top`, lower it in `sideWave()`. The test plays the kind on the side field: the bot must win.
+
+A normal level did not change: the same seed gives the same game, tick for tick.
+
+**Files.** `content/field-view.ts`, `sim/field.ts`, `sim/side-view.ts`, `sim/side-entry.ts`, `sim/input.ts`, `render/view.ts`, `render/stage.ts`, `render/background.ts`, `ui/side-sign.tsx`.
+
+### Rolling Bales, a hazard of chapter 7 (Claude's choice, 2026-12-22)
+
+"Rolling Bales" ("Rollende Ballen", hazard `bales`, form `gale`) always plays from the side. A storm rolls round bales of straw over the field, from the right to the left. To play it: `?hazard=bales&scene=sunflowers&form=gale`, then "Free play" and "Fight". In the campaign, it is the level `rolling-bales`.
+
+- **The warning:** lines of dust show the lane of a bale for 1.35 seconds. The two edges of the dust show how wide the bale is.
+- **The bales:** a small one (134 wide, 440 hit points, speed 390, 1 grain) and a big one (226 wide, 1350 hit points, speed 310, 2 grains). A bale takes all stones, and it costs Seven one spot. The straw goes round with the bale, and its cracks show how much it is broken.
+- **Shooting always helps:** each stone brakes a bale a little, to 40 percent of its speed at most. A stone at one end turns it to the other side: a small bale turns fast, a big one slowly. Enough stones burst it. A special shot bursts at a bale and takes up to 900 hit points.
+- **A bale as a weapon:** a bale that rolls to the side (faster than 75) rolls over the enemies in its way. They pay two times their share, and the number of them shows. Four under one bale are a strike. A bale also knocks other bales out of their lanes. A bale that rolls straight goes by under the flying enemies.
+- **The riders:** three big bales carry wasps (`BALE_RIDERS`). They fly off one after the other, and all at once, angry, when their bale bursts.
+- **The five parts** (about 70 seconds): single bales; the first big ones, with hover flies; walls with a gap, a stair and ants; wasps and mosquitoes; and the storm with walls whose gap changes, and fire ants. Then the wind stops, and the end gives 6 grains. The bar of the level shows the part of the storm that is over.
+
+**Balance** (the gear of the end of chapter 6: fire power 7, the third steps, 7 spots; seeds 1 to 3). The bot won in 70 seconds without a hit. The bales rolled over about 20 enemies, and it got 40 to 45 of the 133 grains. A player who does nothing loses after 22 seconds. A player who only shoots straight wins with 4 to 5 hits. A bot that does not shoot loses after about 40 seconds. The bot dodges better than a person. The test is in `sim/bales.test.ts`.
+
+**First tries that failed:**
+
+- Each bale rolled over the enemies. Then the storm killed all enemies without the player. Now only a bale that he turned does it.
+- The special shots flew over the bales. Now they burst at them.
+
+**The work for the computer:** one picture of straw, and one draw call for all bales, their shades and the dust.
+
+**Files.** `content/bales.ts`, `sim/bales.ts`, `sim/bales-state.ts`, `sim/bot-bales.ts`, `render/bales-view.ts`, `render/bale-painter.ts`, `render/bale-effects.ts`, and the map sign `ui/bales-sign.tsx`. The prompts of its sounds are in `sound-library/ch7-sideways.tsv`.
 
 ### Later
 

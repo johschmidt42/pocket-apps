@@ -2,7 +2,7 @@ import { distanceToLine } from "./geometry.ts";
 import { HOUSEFLY, type HouseflyGroup } from "../content/flies.ts";
 import { aimAt, RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
+import { acrossOf, depthOf, FRONT_FIELD, TICK_SECONDS, type Field } from "./field.ts";
 import { random } from "./random.ts";
 import type { Enemy, GameState, Housefly } from "./state.ts";
 import { aimPointOf } from "./target.ts";
@@ -13,7 +13,7 @@ import { aimPointOf } from "./target.ts";
 // `content/flies.ts`.
 
 /** The flies wait this far over the side edges of the field. */
-const OUTSIDE = FIELD.width / 2 + 70;
+const OUTSIDE = 70;
 /** A fly is at its place when it is this near. */
 const ARRIVED = 4;
 /** The tries for a new place that is not near another fly. */
@@ -31,11 +31,15 @@ function between(state: GameState, [from, to]: readonly number[]): number {
 }
 
 /** Adds the house flies of a wave to the list. They wait out of the field, by turns at the left and at the right. */
-export function addHouseflies(group: HouseflyGroup, enemies: Enemy[]): void {
+export function addHouseflies(
+  group: HouseflyGroup,
+  enemies: Enemy[],
+  field: Field = FRONT_FIELD,
+): void {
   for (let slot = 0; slot < group.count; slot++) {
     const side = slot % 2 === 0 ? -1 : 1;
-    const x = side * OUTSIDE;
-    const y = group.top - ((slot * 97) % HOUSEFLY.areaDown);
+    const x = side * (field.right + OUTSIDE);
+    const y = group.top - depthOf(field, (slot * 97) % HOUSEFLY.areaDown);
     enemies.push({
       kind: "housefly",
       id: enemies.length + 1,
@@ -77,9 +81,11 @@ function chooseGoal(state: GameState, fly: Housefly, group: HouseflyGroup): void
   const others = state.enemies.filter(
     (enemy): enemy is Housefly => enemy.kind === "housefly" && enemy.id !== fly.id,
   );
+  const wide = acrossOf(state.field, HOUSEFLY.areaX);
+  const lowest = group.top - depthOf(state.field, HOUSEFLY.areaDown);
   const inside = (x: number, y: number) => ({
-    x: Math.min(Math.max(x, -HOUSEFLY.areaX), HOUSEFLY.areaX),
-    y: Math.min(Math.max(y, group.top - HOUSEFLY.areaDown), group.top),
+    x: Math.min(Math.max(x, -wide), wide),
+    y: Math.min(Math.max(y, lowest), group.top),
   });
   let goal = inside(fly.x, fly.y);
   for (let tried = 0; tried < TRIES; tried++) {
@@ -139,7 +145,7 @@ function jumpAside(state: GameState, fly: Housefly, events: SimEvent[]): boolean
     const across = dx * alongY - dy * alongX;
     if (ahead < 0 || ahead > sight || Math.abs(across) > HOUSEFLY.radius + margin) continue;
     let side = across >= 0 ? 1 : -1;
-    if (Math.abs(fly.x + alongY * side * distance) > FIELD.width / 2 - 40) side = -side;
+    if (Math.abs(fly.x + alongY * side * distance) > state.field.right - 40) side = -side;
     fly.goalX = fly.x + alongY * side * distance;
     fly.goalY = fly.y - alongX * side * distance;
     setState(fly, "jumping");
@@ -154,17 +160,17 @@ function startCharge(state: GameState, fly: Housefly): void {
   const aim = aimPointOf(state, fly);
   const far = Math.max((aim.x - fly.x) * fly.aimX + (aim.y - fly.y) * fly.aimY, 0);
   const way = far + HOUSEFLY.chargePast;
-  const edge = FIELD.width / 2 - 30;
-  const floor = -FIELD.height / 2 + 30;
+  const edge = state.field.right - 30;
+  const floor = state.field.bottom + 30;
   fly.goalX = Math.min(Math.max(fly.x + fly.aimX * way, -edge), edge);
   fly.goalY = Math.max(fly.y + fly.aimY * way, floor);
   setState(fly, "charging");
 }
 
 /** After its attack, it flies low to the side, away from Seven. */
-function leave({ player }: GameState, fly: Housefly): void {
+function leave({ player, field }: GameState, fly: Housefly): void {
   let side = fly.x >= player.x ? 1 : -1;
-  if (Math.abs(fly.x + side * BESIDE_SEVEN) > FIELD.width / 2 - 30) side = -side;
+  if (Math.abs(fly.x + side * BESIDE_SEVEN) > field.right - 30) side = -side;
   fly.goalX = fly.x + side * BESIDE_SEVEN;
   fly.goalY = fly.y + 40;
   aimAt(fly, { x: fly.goalX, y: fly.goalY });
@@ -173,7 +179,7 @@ function leave({ player }: GameState, fly: Housefly): void {
 
 /** Then it flies up and lands there at once: the player can pay it back. */
 function flyUp(state: GameState, fly: Housefly, group: HouseflyGroup): void {
-  fly.goalY = group.top - HOUSEFLY.areaDown * (0.4 + 0.5 * random(state));
+  fly.goalY = group.top - depthOf(state.field, HOUSEFLY.areaDown) * (0.4 + 0.5 * random(state));
   fly.dashes = 0;
   aimAt(fly, { x: fly.goalX, y: fly.goalY });
   setState(fly, "flying");
@@ -258,7 +264,7 @@ export function startHouseflyAttacks(state: GameState, free: Housefly[]): void {
     .filter(
       (fly) =>
         (fly.state === "flying" || fly.state === "hanging") &&
-        Math.abs(fly.x) < HOUSEFLY.areaX &&
+        Math.abs(fly.x) < acrossOf(state.field, HOUSEFLY.areaX) &&
         fly.y > player.y + 120,
     )
     .toSorted((one, other) => far(one) - far(other));

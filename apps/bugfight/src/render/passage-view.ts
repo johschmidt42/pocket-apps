@@ -11,8 +11,11 @@ import { LAYER } from "./stage.ts";
  */
 export type PassageView = {
   object: Mesh;
-  /** Starts a passage: `change` paints the new picture when the floor is dark. A passage that runs ends at once. */
-  start: (change: () => void) => void;
+  /**
+   * Starts a passage: `change` paints the new picture when the floor is dark. A passage that runs ends at once. With `dark`,
+   * the floor is dark at once: when the camera turns, the old picture must not show from the wrong side.
+   */
+  start: (change: () => void, dark?: boolean) => void;
   /** Moves the passage on by `seconds`. */
   update: (seconds: number) => void;
   /** Ends a passage at once: its change comes now. */
@@ -62,10 +65,13 @@ export function createPassageView(): PassageView {
 
   return {
     object,
-    start(change) {
+    start(change, dark = false) {
       finish();
-      passage = { time: 0, change };
       object.visible = true;
+      passage = { time: dark ? DARKEN_SECONDS : 0, change: dark ? null : change };
+      if (!dark) return;
+      material.opacity = DARKEST;
+      change();
     },
     update(seconds) {
       if (passage === null) return;

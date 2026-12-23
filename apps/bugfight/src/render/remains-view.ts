@@ -3,7 +3,7 @@ import { ant } from "../models/ant.ts";
 import type { Figure } from "../models/model.ts";
 import type { Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
-import { FIELD } from "../sim/field.ts";
+import { FRONT_FIELD, type Field } from "../sim/field.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createFigureView, type FigureView, type PartPlace } from "./figure-view.ts";
 import { slidOf } from "./enemies-view.ts";
@@ -36,7 +36,7 @@ export type RemainsView = {
    */
   measured: (id: number, size: number) => void;
   /** `flow`: the way of the ground since the last update, in field units. `seconds` since then. */
-  update: (events: SimEvent[], flow: number, seconds: number) => void;
+  update: (events: SimEvent[], flow: number, seconds: number, field?: Field) => void;
   reset: () => void;
   dispose: () => void;
 };
@@ -47,7 +47,7 @@ const FLYING_Z = LAYER.weather + 30;
 const LANDED_Z = LAYER.workers - 2;
 const STAIN_Z = LAYER.workers - 4;
 /** A part or a stain that the ground took this far under the field is gone. */
-const GONE_BELOW = -FIELD.height / 2 - 80;
+const GONE_BELOW = 80;
 
 /**
  * A stain. `vLook`: how far it spread (0 to 1), how clear it is, its seed, and its color (`stainCode()`). A
@@ -165,6 +165,8 @@ export function createRemainsView(seed: number): RemainsView {
     object.add(sampleView.object);
   }
   let pieces: Piece[] = [];
+  /** Under this height, all is gone: the lower edge of the field of the last update. */
+  let lowest = FRONT_FIELD.bottom - GONE_BELOW;
   let stains: Stain[] = [];
   /** The sizes of the figures of the enemies that died since the last update (`measured()`). */
   const sizes = new Map<number, number>();
@@ -199,7 +201,7 @@ export function createRemainsView(seed: number): RemainsView {
     const clear = fadeOf(piece.seconds, flySeconds + lieSeconds, fadeSeconds);
     // On the ground, it is a little see-through: it does not shine as a thing in the air.
     piece.figure.fade(clear * (piece.seconds < flySeconds ? 1 : REMAINS_LOOK.landedOpacity));
-    return clear > 0 && piece.y > GONE_BELOW;
+    return clear > 0 && piece.y > lowest;
   };
 
   return {
@@ -237,7 +239,8 @@ export function createRemainsView(seed: number): RemainsView {
     measured(id, size) {
       sizes.set(id, size);
     },
-    update(events, flow, seconds) {
+    update(events, flow, seconds, field = FRONT_FIELD) {
+      lowest = field.bottom - GONE_BELOW;
       time.value += seconds;
       for (const event of events) {
         if (event.type !== "enemy-died") continue;
@@ -266,7 +269,7 @@ export function createRemainsView(seed: number): RemainsView {
       stains = stains.filter((stain) => {
         stain.seconds += seconds;
         if (stain.seconds > 0) stain.y -= flow;
-        return stain.y > GONE_BELOW && fadeOf(stain.seconds, stainSeconds, stainFadeSeconds) > 0;
+        return stain.y > lowest && fadeOf(stain.seconds, stainSeconds, stainFadeSeconds) > 0;
       });
       stainShapes.clear();
       for (const stain of stains) {

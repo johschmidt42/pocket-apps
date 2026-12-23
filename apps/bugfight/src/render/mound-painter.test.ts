@@ -13,6 +13,15 @@ import {
 } from "./mound-painter.ts";
 import { looksGolden, looksPink } from "./paint-shapes.ts";
 import {
+  FLOWER_CELL,
+  FLOWER_GREEN,
+  FLOWER_HONEY,
+  FLOWER_LINEN,
+  FLOWER_PETAL,
+  FLOWER_SEED,
+  PETALS_REACH,
+} from "./flower-stand-painter.ts";
+import {
   PACKET_PAPER,
   PACKET_TOMATO,
   POT_CLAY,
@@ -28,7 +37,7 @@ function room(place: { x: number; y: number }, kind: MoundKind) {
   return { distance: Math.hypot(x, y), edge: MOUND.radius * edgeOf(Math.atan2(y, x), kind) };
 }
 
-test.each(["tunnels", "brood", "stump", "basket", "raft", "barrel", "pot"] as const)(
+test.each(["tunnels", "brood", "stump", "basket", "raft", "barrel", "pot", "flower"] as const)(
   "each thing on the top of the mound (%s) lies inside its edge",
   (kind) => {
     for (const thing of [...THINGS_ON_TOP[kind], { ...CAP, radius: CAP.radius * 1.1 }]) {
@@ -122,6 +131,20 @@ test("the colors of the clay pot are dull: nothing looks like an enemy shot or l
     expect(looksPink(tone)).toBe(false);
     expect(looksGolden(tone)).toBe(false);
     expect(tone.saturation).toBeLessThanOrEqual(50);
+  }
+});
+
+test("the giant sunflower is round with small bumps of seeds, and its colors are dull", () => {
+  const edges = Array.from({ length: 720 }, (_, step) => edgeOf((step / 360) * Math.PI, "flower"));
+  expect(Math.min(...edges)).toBeGreaterThan(0.98);
+  expect(Math.max(...edges)).toBeLessThan(1.02);
+  expect(lumpOf(1.2, 0.5, "flower")).toBe(0);
+  // Its petals reach far over the picture of its disc.
+  expect(PETALS_REACH).toBeGreaterThan(TOP_REACH * 1.4);
+  const tones = [FLOWER_CELL, FLOWER_GREEN, FLOWER_HONEY, FLOWER_LINEN, FLOWER_PETAL, FLOWER_SEED];
+  for (const tone of tones) {
+    expect(looksPink(tone)).toBe(false);
+    expect(looksGolden(tone)).toBe(false);
   }
 });
 

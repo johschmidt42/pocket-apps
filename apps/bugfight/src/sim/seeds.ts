@@ -4,7 +4,7 @@ import { MUZZLE_Y } from "../content/tuning.ts";
 import { barrelOf, ofStep, seedsOf, SEED_SHOOTER, type SeedCore } from "../content/weapons.ts";
 import { isBossKind } from "./boss.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
+import { isOutside, TICK_SECONDS } from "./field.ts";
 import { sideStones } from "./attachment.ts";
 import { cycleMagazine } from "./magazine.ts";
 import { bounceBack, canBounce } from "./rubber.ts";
@@ -255,8 +255,6 @@ export function splintersOf(
  * bounces back from the edge (`rubber.ts`).
  */
 export function moveSeeds(state: GameState, events: SimEvent[] = []): void {
-  const top = FIELD.height / 2 + 40;
-  const side = FIELD.width / 2 + 40;
   let kept = 0;
   for (const seed of state.seeds) {
     seed.prevX = seed.x;
@@ -264,7 +262,7 @@ export function moveSeeds(state: GameState, events: SimEvent[] = []): void {
     seed.x += seed.speedX * TICK_SECONDS;
     seed.y += seed.speedY * TICK_SECONDS;
     if (canBounce(state, seed)) bounceBack(state, seed, events);
-    if (Math.abs(seed.y) > top || Math.abs(seed.x) > side) continue;
+    if (isOutside(state.field, seed, 40)) continue;
     state.seeds[kept] = seed;
     kept += 1;
   }

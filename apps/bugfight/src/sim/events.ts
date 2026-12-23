@@ -1,3 +1,4 @@
+import type { BaleSize } from "../content/bales.ts";
 import type { TrapKind } from "../content/mousetraps.ts";
 import type { BottleThing } from "../content/bottles.ts";
 import type { Trick } from "../content/campaign.ts";
@@ -11,6 +12,7 @@ import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import type { Talisman } from "../content/talismans.ts";
 import type { SwatTool } from "../content/swatter.ts";
 import type { SprayPattern } from "../content/poison.ts";
+import type { KnightPlateName } from "../content/greenknight.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
 
@@ -213,6 +215,62 @@ export type SimEvent =
   | { type: "mantis-lay"; x: number; y: number }
   /** An egg case hatches here: the nymphs come. */
   | { type: "mantis-hatch"; x: number; y: number }
+  /** The Green Knight folds his wings and turns his head to Seven: he saw him. */
+  | { type: "greenknight-notice"; x: number; y: number }
+  /** His shadow falls over the disc: he comes down, here. */
+  | { type: "greenknight-shadow"; x: number; y: number }
+  /** The Green Knight salutes with his lances: a large attack comes. */
+  | { type: "greenknight-salute"; x: number; y: number }
+  /** His lances sink: his lane shows, for a ride or for the throw of his shield. */
+  | { type: "greenknight-level"; x: number; y: number }
+  /** The lane of his ride is fixed now. */
+  | { type: "greenknight-lock"; x: number; y: number }
+  /** A crack in the disc caught his foot: he turns over in the air. */
+  | { type: "greenknight-trip"; x: number; y: number }
+  /** He lies flat on the disc. */
+  | { type: "greenknight-fall"; x: number; y: number }
+  /** He comes back into the field from a side, tired. */
+  | { type: "greenknight-return"; x: number; y: number }
+  /** His hind legs fold: a leap comes. */
+  | { type: "greenknight-crouch"; x: number; y: number }
+  /** He leaps out of the picture. */
+  | { type: "greenknight-leap"; x: number; y: number }
+  /** His shadow stops: he lands here. */
+  | { type: "greenknight-stop"; x: number; y: number }
+  /** He lands: the disc cracks, and seeds fly up. */
+  | { type: "greenknight-land"; x: number; y: number }
+  /** He starts a small leap to another place. */
+  | { type: "greenknight-hop"; x: number; y: number }
+  /** He lands softly after a small leap. */
+  | { type: "greenknight-step"; x: number; y: number }
+  /** His tail points to Seven: a swing of his sword comes. */
+  | { type: "greenknight-wind"; x: number; y: number }
+  /** His sword swings. */
+  | { type: "greenknight-swing"; x: number; y: number }
+  /** Stones threw his sword back. */
+  | { type: "greenknight-parry"; x: number; y: number }
+  /** He sings a fence of sound. */
+  | { type: "greenknight-chirp"; x: number; y: number }
+  /** He calls his squires. */
+  | { type: "greenknight-call"; x: number; y: number }
+  /** A squire leaps, from here. */
+  | { type: "greenknight-squire"; x: number; y: number }
+  /** He throws his shield. */
+  | { type: "greenknight-throw"; x: number; y: number }
+  /** His shield bounces off an edge of the field. */
+  | { type: "greenknight-ricochet"; x: number; y: number }
+  /** He takes his shield again. */
+  | { type: "greenknight-catch"; x: number; y: number }
+  /** His shield breaks. */
+  | { type: "greenknight-shield"; x: number; y: number }
+  /** One of his plates cracks. */
+  | { type: "greenknight-crack"; x: number; y: number }
+  /** He kneels: he has no breath left. */
+  | { type: "greenknight-kneel"; x: number; y: number }
+  /** The Green Knight charges along his lane. */
+  | { type: "greenknight-ride"; x: number; y: number; aimX: number; aimY: number }
+  /** A plate of his armor breaks off here. `angle` is the direction of his body in radians. */
+  | { type: "greenknight-plate"; x: number; y: number; plate: KnightPlateName; angle: number }
   /** The giant centipede uncurls and runs out of its heap of leaves, here. */
   | { type: "centipede-uncurl"; x: number; y: number }
   /** The giant centipede starts to run: across the field, or around Seven. */
@@ -537,6 +595,84 @@ export type SimEvent =
   | { type: "atlasmoth-lured"; x: number; y: number }
   /** It bumps against the hot glass of the lamp and falls. */
   | { type: "atlasmoth-bump"; x: number; y: number }
+  /** The shadow of the Black Biker (`blackbiker.ts`) races over the ground in its entrance. */
+  | { type: "blackbiker-pass"; x: number; y: number }
+  /** It brakes: in its entrance, at the end of a road or of a ram. */
+  | { type: "blackbiker-brake"; x: number; y: number }
+  /** It stands and revs up. */
+  | { type: "blackbiker-rev"; x: number; y: number }
+  /** It races off. */
+  | { type: "blackbiker-go"; x: number; y: number }
+  /** It starts to drift in a curve. */
+  | { type: "blackbiker-drift"; x: number; y: number }
+  /** Splinters fly out of a curve in the direction `angle`. */
+  | { type: "blackbiker-spray"; x: number; y: number; angle: number }
+  /** It jumps over the post. */
+  | { type: "blackbiker-leap"; x: number; y: number }
+  /** Enough hits on its side: it slips and spins off its road. */
+  | { type: "blackbiker-skid"; x: number; y: number }
+  /** It lies on the ground, dizzy. */
+  | { type: "blackbiker-crash"; x: number; y: number }
+  /** A line follows Seven for its ram. */
+  | { type: "blackbiker-aim"; x: number; y: number }
+  /** Its hard head hits the post. */
+  | { type: "blackbiker-bonk"; x: number; y: number }
+  /** One gust of splinters of its burnout. */
+  | { type: "blackbiker-gust"; x: number; y: number }
+  /** It gnaws a hole into the post. */
+  | { type: "blackbiker-gnaw"; x: number; y: number }
+  /** Sawdust falls out of a hole: it gnaws there, or it comes out there next. */
+  | { type: "blackbiker-sawdust"; x: number; y: number }
+  /** It is in the wood. */
+  | { type: "blackbiker-inside"; x: number; y: number }
+  /** Its head comes out of a hole. */
+  | { type: "blackbiker-peek"; x: number; y: number }
+  /** A plug of wood shoots out of another hole. */
+  | { type: "blackbiker-plug"; x: number; y: number }
+  /** It spits a fan of splinters out of its hole. */
+  | { type: "blackbiker-spit"; x: number; y: number }
+  /** The next post of the fence rolls in from the top edge. */
+  | { type: "blackbiker-post"; x: number; y: number }
+  /** It whistles for its gang. */
+  | { type: "blackbiker-whistle"; x: number; y: number }
+  /** Its gang races in from the top edge. */
+  | { type: "blackbiker-gang"; x: number; y: number }
+  /** A bee of the gang shoots into the wheel. */
+  | { type: "blackbiker-bee-shot"; x: number; y: number }
+  /** A bee of the gang darts through the wheel. */
+  | { type: "blackbiker-dart"; x: number; y: number }
+  /** The bud of the Diva (`diva.ts`) cracks and opens. */
+  | { type: "diva-bud"; x: number; y: number }
+  /** She starts an aria. */
+  | { type: "diva-tune"; x: number; y: number }
+  /** A beat of her aria: a ring of sound goes out. The first beat is 0. */
+  | { type: "diva-beat"; x: number; y: number; beat: number }
+  /** A false note: hits on her drums spoiled her song. */
+  | { type: "diva-false"; x: number; y: number }
+  /** One of her drums breaks. */
+  | { type: "diva-drum"; x: number; y: number }
+  /** She breathes in for her high note. */
+  | { type: "diva-breath"; x: number; y: number }
+  /** She holds the high note. */
+  | { type: "diva-note"; x: number; y: number }
+  /** Hits broke her high note: she chokes. */
+  | { type: "diva-choke"; x: number; y: number }
+  /** She calls her chorus. */
+  | { type: "diva-call"; x: number; y: number }
+  /** An old shell of the chorus sings its small ring. */
+  | { type: "diva-choir"; x: number; y: number }
+  /** She lifts off with a loud buzz. */
+  | { type: "diva-lift"; x: number; y: number }
+  /** She lands on a blossom with her whole weight. */
+  | { type: "diva-land"; x: number; y: number }
+  /** Her dive tour: she aims at Seven. */
+  | { type: "diva-aim"; x: number; y: number }
+  /** She dives. */
+  | { type: "diva-dive"; x: number; y: number }
+  /** The tour is over: she is dizzy. */
+  | { type: "diva-dizzy"; x: number; y: number }
+  /** She rips off her shell: her body is pale green and soft. */
+  | { type: "diva-moult"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */
@@ -1072,6 +1208,27 @@ export type SimEvent =
   | { type: "flytrap-warn"; x: number; y: number }
   | { type: "feeding-swarm"; x: number; y: number }
   | { type: "feeding-goal"; x: number; y: number }
+  /** A stone shakes a ripe sunflower head (`seedheads.ts`). Then it throws its seeds in the direction `aim` (radians). */
+  | { type: "seedhead-shake"; x: number; y: number }
+  | { type: "seedhead-throw"; x: number; y: number; aim: number }
+  /** The seeds of the head are ripe again. A seed of a head hits an enemy. */
+  | { type: "seedhead-ripe"; x: number; y: number }
+  | { type: "seedhead-hit"; x: number; y: number }
+  /**
+   * The toy pinwheel (`pinwheel.ts`): a stone pushes a sail here (`side`: -1 to the right, 1 to the left, seen from above).
+   * Its peg clacks as it turns past its stick (`part`: how fast it is, from 0 to 1). Its sail mows an enemy.
+   */
+  | { type: "pinwheel-push"; x: number; y: number; side: -1 | 1 }
+  | { type: "pinwheel-clack"; x: number; y: number; part: number }
+  | { type: "pinwheel-mow"; x: number; y: number; killed: boolean }
+  /** The very fast wheel throws a gust of air that blows the enemy shots away. */
+  | { type: "pinwheel-gust"; x: number; y: number }
+  /** A gust of wind comes soon and turns the wheel (`side` as above), then it blows. */
+  | { type: "pinwheel-wind-warn"; side: -1 | 1; storm: boolean }
+  | { type: "pinwheel-wind"; side: -1 | 1; storm: boolean }
+  /** The wheel mowed the enemies of the goal. At the end, it takes off. */
+  | { type: "pinwheel-goal"; x: number; y: number }
+  | { type: "pinwheel-lifts"; x: number; y: number }
   /** A nozzle of the gardener shakes and drips: it sprays in a moment. Then it sprays clouds of poison. */
   | { type: "sprayer-warn"; x: number; y: number }
   | { type: "sprayer-puff"; x: number; y: number; pattern: SprayPattern }
@@ -1092,6 +1249,54 @@ export type SimEvent =
   | { type: "seven-smokes"; x: number; y: number }
   /** The last drop and the last guest are gone: a cloud covers the sun. */
   | { type: "sun-covered"; x: number; y: number }
+  /** The rolling bales: dust shows a lane, and then its bale comes over the edge. */
+  | { type: "bale-gust"; x: number; y: number }
+  | { type: "bale-rolls"; x: number; y: number; size: BaleSize }
+  /** A stone hits a bale, two bales touch, and a bale bursts. */
+  | { type: "bale-hit"; x: number; y: number }
+  | { type: "bale-knock"; x: number; y: number }
+  | { type: "bale-burst"; x: number; y: number; size: BaleSize }
+  /** A bale rolls over an enemy: the enemy number `chain` of this bale. */
+  | { type: "bale-flattened"; x: number; y: number; chain: number }
+  /** The last bale and the last guest are gone: the storm is over. */
+  | { type: "bales-calm"; x: number; y: number }
+  /**
+   * The harvester (`harvester.ts`). The flight: it is near, it comes, it hoots; a stone jams a gear (the third one breaks
+   * the reel) or clinks off; a clod breaks; a head shakes, flies up and bursts; the reel takes an enemy. Over the machine:
+   * the warnings and the work of its parts, and a bolt that pops off. The end: it coughs, stands still and rains seeds.
+   */
+  | {
+      type:
+        | "harvester-rumbles"
+        | "harvester-comes"
+        | "harvester-hoots"
+        | "harvester-jams"
+        | "harvester-breaks"
+        | "harvester-clinks"
+        | "harvester-clod-breaks"
+        | "harvester-head-warns"
+        | "harvester-tosses"
+        | "harvester-head-bursts"
+        | "harvester-takes"
+        | "harvester-wiper-warns"
+        | "harvester-wipes"
+        | "harvester-squirts"
+        | "harvester-pipe-rattles"
+        | "harvester-pours"
+        | "harvester-pipe-coughs"
+        | "harvester-blows"
+        | "harvester-disc-warns"
+        | "harvester-spreads"
+        | "harvester-bolt-pops"
+        | "harvester-coughs"
+        | "harvester-stands"
+        | "harvester-rains"
+        | "harvester-dust";
+      x: number;
+      y: number;
+    }
+  | { type: "harvester-clod-hit"; id: number; x: number; y: number }
+  | { type: "harvester-fuse-hit" | "harvester-fuse-blows"; index: number; x: number; y: number }
   /**
    * A hit takes wax off a mealybug: flakes fly. `left`: the part of the wax that it has left, from 0 (bare) to 1.
    * `burnt`: true when a fire burnt all of it at once.
@@ -1108,7 +1313,42 @@ export type SimEvent =
   | { type: "owl-open"; x: number; y: number }
   | { type: "owl-fan"; x: number; y: number }
   /** A hit on an owl butterfly: on its closed wings (bark dust), or on its open ones (bright scales fly). */
-  | { type: "owl-hit"; x: number; y: number; open: boolean };
+  | { type: "owl-hit"; x: number; y: number; open: boolean }
+  /** A crab spider opens its front legs (the warning), leaps, snaps, or loses its petal and hangs in the open. */
+  | { type: "crabspider-rear"; x: number; y: number }
+  | { type: "crabspider-leap"; x: number; y: number }
+  | { type: "crabspider-snap"; x: number; y: number }
+  | { type: "crabspider-exposed"; x: number; y: number }
+  /** A stone hits a petal, or curls it. `tint`: 0 yellow, 1 cream, 2 rose. */
+  | { type: "petal-hit"; x: number; y: number; tint: 0 | 1 | 2 }
+  | { type: "petal-curl"; x: number; y: number; tint: 0 | 1 | 2 }
+  /** A robber fly begins to aim, its line is fixed, it strikes, and it brakes after the strike. */
+  | { type: "robberfly-aim"; x: number; y: number }
+  | { type: "robberfly-lock"; x: number; y: number }
+  | { type: "robberfly-strike"; x: number; y: number }
+  | { type: "robberfly-turn"; x: number; y: number }
+  /** The song of a cicada swells (the warning), a ring starts, hits stop the song, or it takes off to a new stalk. */
+  | { type: "cicada-swell"; x: number; y: number }
+  | { type: "cicada-sing"; x: number; y: number }
+  | { type: "cicada-hush"; x: number; y: number }
+  | { type: "cicada-flee"; x: number; y: number }
+  /** The shade of a flock of locusts runs along its course (the warning), and the flock comes in. */
+  | { type: "locusts-warn"; x: number; y: number }
+  | { type: "locusts-come"; x: number; y: number }
+  /** A locust leaves the river to land, spits, and takes off. */
+  | { type: "locust-land"; x: number; y: number }
+  | { type: "locust-spit"; x: number; y: number }
+  | { type: "locust-leave"; x: number; y: number }
+  /** A click beetle pulls up (the warning), dives, and crashes on the floor. */
+  | { type: "click-aim"; x: number; y: number }
+  | { type: "click-dive"; x: number; y: number }
+  | { type: "click-crash"; x: number; y: number }
+  /** Enough stones hit its shield: it falls. Then it lies on its back. */
+  | { type: "click-topple"; x: number; y: number }
+  | { type: "click-back"; x: number; y: number }
+  /** It bends (two small ticks), then it clicks: a ring of shots, and it flips through the air. */
+  | { type: "click-tick"; x: number; y: number }
+  | { type: "click-snap"; x: number; y: number };
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

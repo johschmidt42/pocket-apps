@@ -1,3 +1,4 @@
+import { FIELD } from "../sim/field.ts";
 import {
   AdditiveBlending,
   BufferGeometry,
@@ -31,8 +32,8 @@ import { waterRing } from "./water-view.ts";
  */
 export type ThingsView = {
   object: InstancedMesh;
-  /** `time` in seconds, `way`: how far the surface went, in field units. */
-  update: (time: number, way: number) => void;
+  /** `time` in seconds, `way`: how far the surface went, in field units. `size`: the size of the field. */
+  update: (time: number, way: number, size?: { width: number; height: number }) => void;
   dispose: () => void;
 };
 
@@ -242,9 +243,9 @@ export function createDriftersView(random: () => number, look: Drifters): Things
   object.name = "water-drifters";
   const matrix = new Matrix4();
   const turn = new Quaternion();
-  const update = (time: number, way: number) => {
+  const update = (time: number, way: number, size = FIELD) => {
     drifters.forEach((one, index) => {
-      const { x, y, angle } = drifterAt(one, look, time, way);
+      const { x, y, angle } = drifterAt(one, look, time, way, size);
       turn.setFromAxisAngle(UP, angle);
       matrix.compose(new Vector3(x, y, 0), turn, new Vector3(one.size, one.size, 1));
       object.setMatrixAt(index, matrix);

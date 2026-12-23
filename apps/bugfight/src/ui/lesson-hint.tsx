@@ -91,6 +91,18 @@ const KEYS: Record<Hint, ReactNode> = {
   heat: <MouseButton side="left" />,
   noon: <ShieldAlert aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
   sunCovered: POLLEN,
+  pinwheel: <MouseButton side="left" />,
+  pinwheelStorm: <ShieldAlert aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  pinwheelGoal: POLLEN,
+  pinwheelLifts: POLLEN,
+  harvester: <ShieldAlert aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  harvesterOver: POLLEN,
+  harvesterFuses: POLLEN,
+  harvesterStands: POLLEN,
+  bales: <MouseButton side="left" />,
+  baleStrike: POLLEN,
+  baleRiders: <ShieldAlert aria-hidden="true" className="size-[2cqw] shrink-0 text-[#ff9a1f]" />,
+  balesCalm: POLLEN,
   catchCharge: BUBBLE,
   catchShield: BUBBLE,
   catchSpot: BUBBLE,
@@ -115,6 +127,8 @@ const PAD_KEYS: Partial<Record<Hint, ReactNode>> = {
   mousetraps: <PadButton part="rt" />,
   feeding: <PadButton part="rt" />,
   heat: <PadButton part="rt" />,
+  pinwheel: <PadButton part="rt" />,
+  bales: <PadButton part="rt" />,
 };
 
 /**

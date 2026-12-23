@@ -138,12 +138,21 @@ export function makeDrifters(random: () => number, look: Drifters): Drifter[] {
   }));
 }
 
-/** A drifter at a time: the stream carries it down. At the bottom, it is gone and comes again at another place. */
-export function drifterAt(one: Drifter, look: Drifters, time: number, way: number): DrifterPose {
-  const high = FIELD.height + 2 * MARGIN;
+/**
+ * A drifter at a time (`size`: the size of the field): the stream carries it down. At the bottom, it is gone and comes again at another
+ * place.
+ */
+export function drifterAt(
+  one: Drifter,
+  look: Drifters,
+  time: number,
+  way: number,
+  size: { width: number; height: number } = FIELD,
+): DrifterPose {
+  const high = size.height + 2 * MARGIN;
   const gone = look.down * one.pace * time + way + one.y * high;
   const round = Math.floor(gone / high);
-  const wide = FIELD.width + 2 * MARGIN;
+  const wide = size.width + 2 * MARGIN;
   const swing = look.swing * Math.sin(time * 0.8 + one.phase);
   const x = wrap((one.x + round * GOLDEN) * wide + look.side * one.pace * time, wide) - wide / 2;
   return {

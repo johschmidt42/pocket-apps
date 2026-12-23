@@ -715,6 +715,29 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows a giant sunflower in the field that sways a little, with the bench of the jumping spider on its disc", () => {
+    const { view, scene } = createView("sunflowers");
+    const shop = scene.getObjectByName("shop")!;
+    const state = createState();
+    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "flower" }]);
+    state.tick = 12;
+    const show = () => {
+      view.update(state, { seconds: 0.5, alpha: 1, events: [], hitAreas: false });
+    };
+    show();
+    const flower = shop.getObjectByName("workshop-mound")!;
+    for (const part of ["mound-foot", "mound-slope", "mound-top", "mound-sign", "lantern-light"]) {
+      expect(flower.getObjectByName(part)).toBeDefined();
+    }
+    expect(shop.getObjectByName("mechanic")).toBeDefined();
+    const deck = flower.getObjectByName("mound-deck")!;
+    const before = deck.rotation.z;
+    show();
+    expect(deck.rotation.z).not.toBe(before);
+    expect(Math.abs(deck.rotation.z)).toBeLessThan(0.05);
+    view.dispose();
+  });
+
   it("shows a raft on the pond that rocks a little, and the mechanic rocks with it", () => {
     const { view, scene } = createView("pond");
     const shop = scene.getObjectByName("shop")!;
@@ -2617,6 +2640,25 @@ describe("the picture of the game", () => {
       { type: "fluff-blown" },
     ]);
     expect(instanced(scene, "fade").count).toBeGreaterThan(before + 10);
+    view.dispose();
+  });
+
+  it("turns the picture for a level from the side, and shows the setup from the front again", () => {
+    const { view, camera, scene } = createView("sunflowers");
+    const state = createState(1, WAVES.ants, { view: "side" });
+    play(view, state, 240);
+    expect(camera.rotation.z).toBeCloseTo(Math.PI / 2);
+    expect(camera.position.y).toBe(-350);
+    // Seven at the bottom of the field is at the left of the screen.
+    camera.updateMatrixWorld();
+    const place = camera.worldToLocal(seven(scene).getWorldPosition(new Vector3()));
+    expect(place.x).toBeLessThan(-300);
+    view.update(state, {
+      ...{ seconds: 0.1, alpha: 1, events: [], hitAreas: false },
+      showcase: ["ant"],
+    });
+    expect(camera.rotation.z).toBeCloseTo(0);
+    expect(camera.position.y).toBe(0);
     view.dispose();
   });
 

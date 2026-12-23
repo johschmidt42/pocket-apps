@@ -1,6 +1,8 @@
-import { Group, Matrix4, Mesh, Quaternion, type Object3D } from "three";
+import type { MeshToonMaterial } from "three";
+import { Color, Group, Matrix4, Mesh, Quaternion, type Object3D } from "three";
 import { describe, expect, it, vi } from "vitest";
 import { ant } from "../models/ant.ts";
+import { crabspider } from "../models/crabspider.ts";
 import type { FigureInput } from "../models/model.ts";
 import { createFigureView } from "./figure-view.ts";
 
@@ -68,5 +70,35 @@ describe("the programs of a figure", () => {
     view.dispose();
     expect(materials.size).toBeGreaterThan(3);
     expect(disposed).not.toHaveBeenCalled();
+  });
+});
+
+describe("the dye of a figure", () => {
+  /** The color of the material of a part now. */
+  const colorOf = (root: Object3D, name: string): Color => {
+    const mesh = root.getObjectByName(name)!.children.find((part) => part instanceof Mesh) as Mesh;
+    return (mesh.material as MeshToonMaterial).color.clone();
+  };
+  const step = { lean: [0, 0] as [number, number], look: [0, 0] as [number, number], spots: 0 };
+
+  it("takes the first color at once and the next one softly, and an eye keeps its color", () => {
+    const view = createFigureView(crabspider);
+    const built = colorOf(view.object, "belly-back");
+    const eye = colorOf(view.object, "eye-right");
+    view.dye(new Color("#d48f8d"), 1);
+    const rose = colorOf(view.object, "belly-back");
+    expect(rose.equals(built)).toBe(false);
+    view.dye(new Color("#d48f8d"), 1);
+    expect(colorOf(view.object, "belly-back").equals(rose)).toBe(true);
+    const white = new Color("#ffffff");
+    view.update(0.1, step);
+    view.dye(white, 1);
+    const pale = colorOf(view.object, "belly-back");
+    expect(pale.g).toBeGreaterThan(rose.g);
+    view.update(2, step);
+    view.dye(white, 1);
+    expect(colorOf(view.object, "belly-back").g).toBeGreaterThan(pale.g + 0.1);
+    expect(colorOf(view.object, "eye-right").equals(eye)).toBe(true);
+    view.dispose();
   });
 });

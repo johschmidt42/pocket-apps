@@ -1,3 +1,4 @@
+import type { FieldView } from "../content/field-view.ts";
 import type { BossHeart, DropKind } from "../content/drops.ts";
 import type { EnemyKindName } from "../content/enemies.ts";
 import { PLAYER } from "../content/tuning.ts";
@@ -14,11 +15,16 @@ import {
 import type { Course } from "./bottle-course.ts";
 import type { Chandelier, TrapFloor } from "./cellar-hazards-state.ts";
 import type { Feeding, Flytrap } from "./state-flytraps.ts";
+import type { HeadSeed, Seedhead } from "./state-seedheads.ts";
+import type { Pinwheel } from "./state-pinwheel.ts";
+import type { Harvester } from "./state-harvester.ts";
+import type { BaleStorm } from "./bales-state.ts";
 import type { MiddayHeat, PestControl } from "./greenhouse-hazards-state.ts";
 import { createEnemies } from "./enemies.ts";
 import type { Countdown, Point, RowAttack } from "./enemy-helpers.ts";
 import { firstAttacks } from "./enemy-kinds.ts";
-import { FIELD } from "./field.ts";
+import { fieldOf, SIDE_ENTRY, type Field } from "./field.ts";
+import { sideWave } from "./side-view.ts";
 import type { AntQueen, Bearer, Soldier } from "./state-boss-antqueen.ts";
 import type { BigCaterpillar } from "./state-boss-bigcaterpillar.ts";
 import type { BulletAnt } from "./state-boss-bulletant.ts";
@@ -27,6 +33,8 @@ import type { Centipede, CentipedeSegment } from "./state-boss-centipede.ts";
 import type { Deathwatch, DeathwatchPart } from "./state-boss-deathwatch.ts";
 import type { Dragonfly } from "./state-boss-dragonfly.ts";
 import type { AtlasMoth } from "./state-boss-atlasmoth.ts";
+import type { BikerBee, BikerPost, BlackBiker } from "./state-boss-blackbiker.ts";
+import type { Diva, DivaChoir } from "./state-boss-diva.ts";
 import type { Courtier, Flylord, Pupa } from "./state-boss-flylord.ts";
 import type { GiantCutter, LeafBlade } from "./state-boss-giantcutter.ts";
 import type {
@@ -38,6 +46,7 @@ import type {
 } from "./state-boss-giantmosquito.ts";
 import type { Harvestman, HarvestmanFoot } from "./state-boss-harvestman.ts";
 import type { IronPart, IronWoodlouse } from "./state-boss-ironwoodlouse.ts";
+import type { GreenKnight, KnightShield, KnightSquire } from "./state-boss-greenknight.ts";
 import type { Mantis, MantisNymph, Ootheca } from "./state-boss-mantis.ts";
 import type { RoachKing, RoachKingHead } from "./state-boss-roachking.ts";
 import type { BigSeed, SeedCracker } from "./state-boss-seedcracker.ts";
@@ -74,6 +83,15 @@ import type {
   WhiteflyCloud,
 } from "./state-pests.ts";
 import type { Herder, Mealybug, OwlButterfly } from "./state-greenhouse-swarms.ts";
+import type {
+  Cicada,
+  CicadaAttack,
+  CrabSpider,
+  CrabSpiderAttack,
+  RobberFly,
+  RobberFlyAttack,
+} from "./state-hunters.ts";
+import type { ClickBeetle, Locust, LocustAttack } from "./state-hoppers.ts";
 import type { Egg, Puffball, RollBall, Roller, Thief } from "./state-forest.ts";
 import type { LessonState } from "./state-lesson.ts";
 import type { Aphid, Clod, Drone, Fall, Honeypot, Princess, Raft, Raindrop } from "./state-nest.ts";
@@ -191,6 +209,8 @@ export type * from "./state-picnic.ts";
 export type * from "./state-pond.ts";
 export type * from "./state-cellar.ts";
 export type * from "./state-flytraps.ts";
+export type * from "./state-seedheads.ts";
+export type * from "./state-pinwheel.ts";
 export type * from "./state-pests.ts";
 export type * from "./state-boss-seedcracker.ts";
 export type * from "./state-boss-giantcutter.ts";
@@ -200,11 +220,14 @@ export type * from "./state-boss-giantmosquito.ts";
 export type * from "./state-boss-stagbeetle.ts";
 export type * from "./state-boss-ironwoodlouse.ts";
 export type * from "./state-boss-mantis.ts";
+export type * from "./state-boss-greenknight.ts";
 export type * from "./state-boss-centipede.ts";
 export type * from "./state-boss-flylord.ts";
 export type * from "./state-boss-roachking.ts";
 export type * from "./state-boss-dragonfly.ts";
 export type * from "./state-boss-atlasmoth.ts";
+export type * from "./state-boss-blackbiker.ts";
+export type * from "./state-boss-diva.ts";
 export type * from "./state-boss-caddis.ts";
 export type * from "./state-boss-deathwatch.ts";
 export type * from "./state-boss-harvestman.ts";
@@ -314,6 +337,9 @@ export type Enemy =
   | Mantis
   | Ootheca
   | MantisNymph
+  | GreenKnight
+  | KnightSquire
+  | KnightShield
   | Centipede
   | CentipedeSegment
   | Harvestman
@@ -323,6 +349,11 @@ export type Enemy =
   | RoachKingHead
   | Dragonfly
   | AtlasMoth
+  | BlackBiker
+  | BikerPost
+  | BikerBee
+  | Diva
+  | DivaChoir
   | Courtier
   | Pupa
   | Caddis
@@ -344,7 +375,12 @@ export type Enemy =
   | LeafNymph
   | Mealybug
   | Herder
-  | OwlButterfly;
+  | OwlButterfly
+  | CrabSpider
+  | RobberFly
+  | Cicada
+  | Locust
+  | ClickBeetle;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -608,10 +644,22 @@ export type Attacks = {
   /** Two hazard levels of the greenhouse with no kind of their own: the poison of the gardener, and the midday heat. */
   sprayer: PestControl;
   sun: MiddayHeat;
+  /** The combine harvester of the sunflower field, a hazard level with no kind of its own. */
+  harvester: Harvester;
+  /** The bales of straw of the hazard level of chapter 7: no kind of their own too. */
+  bales: BaleStorm;
   /** After `ticks`, the next mealybug flicks a drop of honeydew. */
   mealybug: Countdown;
   /** After `ticks`, the next owl butterfly flutters and opens its wings. */
   owlbutterfly: Countdown;
+  /** Three hunters of the sunflower field: the petals and the leaps, the aim of the robber flies, and the concert. */
+  crabspider: CrabSpiderAttack;
+  robberfly: RobberFlyAttack;
+  cicada: CicadaAttack;
+  /** The flocks of the locusts, the stones in their rivers, and the next landing. */
+  locust: LocustAttack;
+  /** After `ticks`, the next click beetle turns to Seven and dives. */
+  clickbeetle: Countdown;
 };
 
 /** A burst of a caterpillar in this tick. */
@@ -638,7 +686,10 @@ export type DropLook =
   | "cheese"
   | "nut"
   | "dryleaf"
-  | "scale";
+  | "scale"
+  | "plug"
+  | "knightseed"
+  | "knightsound";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
@@ -664,7 +715,8 @@ export type Drop = {
    * "gravel" for a grain of gravel of the Master Builder (`sim/caddis.ts`), "rust" for a needle of rust of the Iron
    * Woodlouse (`sim/ironwoodlouse.ts`), "splinter" for a splinter of oak and "wine" for a drop of wine of the Deathwatch
    * (`sim/deathwatch.ts`), "dryleaf" for a sharp dry leaf of the Walking Leaf (`sim/walkingleaf.ts`), "scale" for a cloud
-   * of wing scales of the Atlas Moth (`sim/atlasmoth-attacks.ts`). Without it, the view draws the pink shot of an enemy.
+   * of wing scales of the Atlas Moth (`sim/atlasmoth-attacks.ts`), "plug" for a plug of wood out of a hole of the Black
+   * Biker (`sim/blackbiker-attacks.ts`). Without it, the view draws the pink shot of an enemy.
    */
   look?: DropLook;
   /**
@@ -748,6 +800,8 @@ export type Lamp = {
 export type GameState = {
   /** The number of ticks since the start of the game. */
   tick: number;
+  /** The edges of the field: they are others in a level from the side. */
+  field: Field;
   /** The place of the generator of random numbers. See `random.ts`. */
   seed: number;
   /**
@@ -762,6 +816,11 @@ export type GameState = {
   flytraps: Flytrap[];
   /** The level "Feeding Time", or null in all other levels (`feeding.ts`). */
   feeding: Feeding | null;
+  /** The ripe heads of the sunflower field, and the seeds that they threw. Empty in all other places (`seedheads.ts`). */
+  seedheads: Seedhead[];
+  headSeeds: HeadSeed[];
+  /** The level "The Pinwheel", or null in all other levels (`pinwheel.ts`). */
+  pinwheel: Pinwheel | null;
   player: Player;
   puffs: Puff[];
   seeds: Seed[];
@@ -906,6 +965,8 @@ export type RoundRules = {
   again?: boolean;
   rareSpots?: boolean;
   heart?: BossHeart | null;
+  /** From where the player sees the fight. Without it, from the front. */
+  view?: FieldView;
 };
 
 /**
@@ -913,19 +974,27 @@ export type RoundRules = {
  * field.
  */
 export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules = {}): GameState {
-  const enemies = createEnemies(wave);
-  const next = rules.next ?? [];
+  const field = fieldOf(rules.view ?? "front");
+  // In a level from the side, each wave is fitted into the narrow and deep field.
+  const fit = (own: Wave) => (field.view === "side" ? sideWave(own) : own);
+  const first = fit(wave);
+  const enemies = createEnemies(first, 1, field);
+  const next = (rules.next ?? []).map(fit);
   return {
     tick: 0,
     seed,
+    field,
     lootDice: { seed: (seed ^ 0x9e3779b9) >>> 0 },
-    wave,
+    wave: first,
     lamps: [],
     flytraps: [],
     feeding: null,
+    seedheads: [],
+    headSeeds: [],
+    pinwheel: null,
     player: {
       x: 0,
-      y: -FIELD.height / 2 + 150,
+      y: field.view === "side" ? field.bottom - SIDE_ENTRY.out : field.bottom + 150,
       spots: PLAYER.spots,
       safeTicks: 0,
       immortal: false,

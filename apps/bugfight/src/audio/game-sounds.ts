@@ -15,7 +15,7 @@ import type { Screen } from "../game/flow.ts";
 import { isBoss, isDesperate } from "../sim/boss.ts";
 import { rushSpeed } from "../sim/bottles.ts";
 import type { SimEvent } from "../sim/events.ts";
-import { FIELD, TICKS_PER_SECOND } from "../sim/field.ts";
+import { FIELD, TICKS_PER_SECOND, toScreen } from "../sim/field.ts";
 import { FEW_SPOTS } from "../content/tuning.ts";
 import type { GameState, IronWoodlouse, Player } from "../sim/state.ts";
 import { isDragonflyOpen, isHatching, isLarva } from "../sim/dragonfly-body.ts";
@@ -113,6 +113,12 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "mantis",
   "ootheca",
   "mantisnymph",
+  // The old shells of the chorus of the Diva hang on their stalks.
+  "divachoir",
+  // The Green Knight rubs his wings only for his song. His squires have none yet.
+  "greenknight",
+  "knightsquire",
+  "knightshield",
   // Their king flies only in phase 3, and his wings rattle.
   "roachking",
   "roachkinghead",
@@ -151,6 +157,8 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   // The Deathwatch sits in its barrel and on its clock. In its flight, it drones (`isDroning()`).
   "deathwatch",
   "deathwatchpart",
+  // The post of the fence of the Black Biker.
+  "bikerpost",
   // The stag beetle walks. In his flight, he drones (`isDroning()`).
   "stagbeetle",
   "stagbranch",
@@ -231,11 +239,20 @@ export function panOf(x: number): number {
   return Math.min(Math.max(x / (FIELD.width / 2), -1), 1) * PAN_WIDTH;
 }
 
-/** The place of an event in the field from the left to the right, or null if it has none. */
+/** The place of an event on the screen from the left to the right, or null if it has none. */
 function xOf(event: SimEvent, state: GameState): number | null {
-  if ("x" in event) return event.x;
-  if ("id" in event) return state.enemies.find((enemy) => enemy.id === event.id)?.x ?? null;
-  if (event.type === "seed-shot" || event.type === "fluff-blown") return state.player.x;
+  const { field } = state;
+  if ("x" in event) {
+    // An event with no height of its own (a gust, for example) sounds from the middle in a level from the side.
+    if (field.view === "side" && !("y" in event)) return null;
+    return toScreen(field, { x: event.x, y: "y" in event ? event.y : 0 }).x;
+  }
+  if ("id" in event) {
+    const enemy = state.enemies.find(({ id }) => id === event.id);
+    return enemy === undefined ? null : toScreen(field, enemy).x;
+  }
+  if (event.type === "seed-shot" || event.type === "fluff-blown")
+    return toScreen(field, state.player).x;
   return null;
 }
 
@@ -350,6 +367,7 @@ const LASTING = [
   "musicMapPond",
   "musicMapCellar",
   "musicMapGreenhouse",
+  "musicMapSunflowers",
   "musicFight",
   "musicPond",
   "musicPondStorm",
@@ -359,6 +377,8 @@ const LASTING = [
   "musicGreenhouse",
   "musicGreenhouseWarm",
   "musicGreenhousePalm",
+  "musicSunflowersNoon",
+  "musicSunflowersDusk",
   "musicCellar",
   "musicCellarCoal",
   "musicCellarVault",
@@ -388,10 +408,13 @@ const LASTING = [
   "musicBossRoach",
   "musicBossWoodlouse",
   "musicBossMantis",
+  "musicBossKnight",
   "musicBossMosquito",
   "musicBossDragonfly",
   "musicBossLeaf",
+  "musicBossBiker",
   "musicBossAtlas",
+  "musicBossDiva",
   "musicRain",
   "ambGarden",
   "ambPond",

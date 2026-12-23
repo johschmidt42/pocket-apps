@@ -375,6 +375,29 @@ export const SOUND_NAMES = [
   "spotBurn",
   "sevenScorch",
   "sunCovered",
+  "seedheadShake",
+  "seedheadThrow",
+  "seedheadRipe",
+  "pinwheelPush",
+  "pinwheelClack",
+  "pinwheelMow",
+  "pinwheelGust",
+  "pinwheelLift",
+  "harvesterRumble",
+  "harvesterHorn",
+  "harvesterJam",
+  "harvesterBreak",
+  "harvesterWipe",
+  "harvesterBlow",
+  "harvesterFuse",
+  "harvesterStop",
+  "baleGust",
+  "baleRoll",
+  "baleHit",
+  "baleKnock",
+  "baleBurst",
+  "baleFlat",
+  "balesCalm",
   "roachKingWake",
   "roachKingRoar",
   "roachKingRage",
@@ -459,6 +482,35 @@ export const SOUND_NAMES = [
   "mantisGroom",
   "mantisLay",
   "mantisHatch",
+  "knightRoar",
+  "knightRage",
+  "knightDeath",
+  "knightShadow",
+  "knightNotice",
+  "knightSalute",
+  "knightLevel",
+  "knightLock",
+  "knightRide",
+  "knightTrip",
+  "knightFall",
+  "knightTired",
+  "knightCrouch",
+  "knightLeap",
+  "knightStop",
+  "knightLand",
+  "knightHop",
+  "knightStep",
+  "knightWind",
+  "knightSwing",
+  "knightParry",
+  "knightChirp",
+  "knightCall",
+  "knightSquire",
+  "knightThrow",
+  "knightRicochet",
+  "knightShield",
+  "knightCrack",
+  "knightPlate",
   "corkShot",
   "corkBounce",
   "corkFoam",
@@ -499,6 +551,21 @@ export const SOUND_NAMES = [
   "owlFan",
   "owlHitOpen",
   "deathOwl",
+  // The guests of the sunflower field (chapter 7): the locusts and the click beetles.
+  "locustsWarn",
+  "locustsCome",
+  "locustLand",
+  "locustSpit",
+  "locustLeave",
+  "deathLocust",
+  "clickAim",
+  "clickDive",
+  "clickCrash",
+  "clickTopple",
+  "clickBack",
+  "clickTick",
+  "clickSnap",
+  "deathClickbeetle",
   "silverScales",
   "deathSilverfish",
   // The pests of the greenhouse (chapter 6).
@@ -517,6 +584,23 @@ export const SOUND_NAMES = [
   "foamPuff",
   "foamCatch",
   "foamBurst",
+  "crabRear",
+  "crabLeap",
+  "crabSnap",
+  "crabExposed",
+  "petalHit",
+  "petalCurl",
+  "robberAim",
+  "robberLock",
+  "robberStrike",
+  "robberTurn",
+  "cicadaSwell",
+  "cicadaSing",
+  "cicadaHush",
+  "cicadaFlee",
+  "deathCrabspider",
+  "deathRobberfly",
+  "deathCicada",
   "lampFlare",
   "louseCurl",
   "lousePush",
@@ -681,6 +765,24 @@ export const SOUND_NAMES = [
   "atlasShiver",
   "atlasSlam",
   "atlasLured",
+  "bikerRoar",
+  "bikerRage",
+  "bikerDeath",
+  "bikerPass",
+  "bikerRev",
+  "bikerGo",
+  "bikerDrift",
+  "bikerCrash",
+  "bikerWhistle",
+  "divaRoar",
+  "divaRage",
+  "divaDeath",
+  "divaBeat",
+  "divaFalse",
+  "divaBreath",
+  "divaNote",
+  "divaMoult",
+  "divaLift",
   "whirligigSpin",
   "whirligigThrow",
   "whirligigDive",
@@ -834,11 +936,14 @@ export const SOUND_NAMES = [
   "musicMapPond",
   "musicMapCellar",
   "musicMapGreenhouse",
+  "musicMapSunflowers",
   "musicFight",
   "musicPond",
   "musicPondStorm",
   "musicPondNight",
   "musicSunflowers",
+  "musicSunflowersNoon",
+  "musicSunflowersDusk",
   "musicAutumn",
   "musicGreenhouse",
   "musicGreenhouseWarm",
@@ -872,10 +977,13 @@ export const SOUND_NAMES = [
   "musicBossRoach",
   "musicBossWoodlouse",
   "musicBossMantis",
+  "musicBossKnight",
   "musicBossMosquito",
   "musicBossDragonfly",
   "musicBossLeaf",
   "musicBossAtlas",
+  "musicBossBiker",
+  "musicBossDiva",
   "musicRain",
   // The places
   "ambGarden",
@@ -1612,6 +1720,14 @@ const CATALOG = {
   musicBossLeaf: music("loop-musicBossCentipede-1", 48.082, 0.257), // -34 integrated
   musicBossAtlas: music("loop-musicAntnestAlarm-2", 48.082, 0.216), // -34 integrated
   musicBossMantis: music("loop-musicTitleWestern-1", 48.029, 0.143), // -34 integrated
+  // Chapter 7 takes pieces of the library that no place played until now (no credits for new music, the user, 2026-12-22).
+  musicMapSunflowers: music("loop-musicMapPicnic-2", 48.029, 0.279), // -34 integrated
+  musicSunflowersNoon: music("loop-musicSunflowers-1", 48.082, 0.178), // -34 integrated
+  musicSunflowersDusk: music("loop-musicAutumn-1", 48.082, 0.224), // -34 integrated
+  // The three bosses of chapter 7: two title pieces of the library that no screen used, and an unused take of the stag beetle.
+  musicBossBiker: music("loop-musicTitleRock-1", 48.029, 0.151), // -34 integrated
+  musicBossDiva: music("loop-musicTitle80s-1", 48.029, 0.148), // -34 integrated
+  musicBossKnight: music("loop-musicBossStag-4", 48.082, 0.168), // -34 integrated
   musicCellar: music("loop-musicCellarDark-1", 48.029, 0.24), // -34 integrated (darker: it should sound a little threatening)
   musicCellarCoal: music("loop-musicCellarCoal-2", 48.082, 0.21), // -34 integrated
   musicCellarVault: music("loop-musicCellarVault-2", 48.082, 0.14), // -34 integrated
@@ -1871,6 +1987,32 @@ const CATALOG = {
   spotBurn: takes("spotBurn", [0.88], 0.3), // -35
   sevenScorch: takes("sevenScorch", [0.32], 0.5), // -34
   sunCovered: takes("sunCovered", [0.44], 1), // -32
+  // The ripe sunflower heads and the pinwheel of chapter 7, from `sound-library/ch7-seedheads.tsv`.
+  seedheadShake: oneTake("seedheadShake-1", 0.33, 0.12), // -34
+  seedheadThrow: oneTake("seedheadThrow-1", 0.34, 0.12), // -34
+  seedheadRipe: oneTake("seedheadRipe-1", 0.2, 0.3), // -38
+  pinwheelPush: oneTake("pinwheelPush-1", 0.32, 0.07), // -40
+  pinwheelClack: oneTake("pinwheelClack-1", 0.93, 0.08), // -40
+  pinwheelMow: oneTake("pinwheelMow-1", 0.46, 0.07), // -32
+  pinwheelGust: oneTake("pinwheelGust-1", 0.36, 0.5), // -35
+  pinwheelLift: oneTake("pinwheelLift-1", 0.57, 1), // -29
+  // The harvester (chapter 7), from `sound-library/ch7-harvester.tsv`.
+  harvesterRumble: oneTake("harvesterRumble-1", 0.38, 0.8), // -32
+  harvesterHorn: oneTake("harvesterHorn-1", 0.38, 0.8), // -32
+  harvesterJam: oneTake("harvesterJam-1", 0.64, 0.3), // -28
+  harvesterBreak: oneTake("harvesterBreak-1", 0.59, 0.5), // -29
+  harvesterWipe: oneTake("harvesterWipe-1", 0.44, 0.2), // -31
+  harvesterBlow: oneTake("harvesterBlow-1", 0.53, 0.2), // -31
+  harvesterFuse: oneTake("harvesterFuse-1", 0.4, 0.2), // -32
+  harvesterStop: oneTake("harvesterStop-1", 0.58, 0.8), // -28
+  // The rolling bales (2026-12-22, `sound-library/ch7-sideways.tsv`).
+  baleGust: oneTake("baleGust-1", 0.38, 0.3), // -33
+  baleRoll: oneTake("baleRoll-1", 0.26, 0.3), // -36
+  baleHit: oneTake("baleHit-1", 0.15, 0.09), // -42
+  baleKnock: oneTake("baleKnock-1", 0.33, 0.15), // -35
+  baleBurst: oneTake("baleBurst-1", 1, 0.08), // -32
+  baleFlat: oneTake("baleFlat-1", 0.49, 0.08), // -32
+  balesCalm: oneTake("balesCalm-1", 0.45, 1), // -32
   roachKingWake: takes("roachKingWake", [0.37, 0.37], 0.5), // -32
   roachKingRoar: takes("roachKingRoar", [0.59, 0.58], 0.5), // -28
   roachKingRage: takes("roachKingRage", [0.59, 0.59], 0.5), // -28
@@ -1956,6 +2098,36 @@ const CATALOG = {
   mantisGroom: takes("mantisGroom", [0.24], 0.5), // -37
   mantisLay: takes("mantisLay", [0.3], 0.2), // -34
   mantisHatch: takes("mantisHatch", [0.57], 0.9), // -31
+  // The Green Knight (chapter 7), from `sound-library/ch7-knight.tsv`, and some takes of other sounds.
+  knightRoar: oneTake("knightRoar-1", 1.06, 2.1), // -23
+  knightRage: oneTake("knightRage-1", 0.58, 1.7), // -29
+  knightDeath: oneTake("knightDeath-1", 0.65, 2.2), // -27
+  knightShadow: oneTake("dragonflyWind-1", 0.6, 1),
+  knightNotice: oneTake("dragonflyUnfold-1", 0.4, 0.5),
+  knightSalute: oneTake("knightSalute-1", 0.38, 0.3), // -32
+  knightLevel: oneTake("ironRear-1", 0.4, 0.3),
+  knightLock: oneTake("dragonflyLock-1", 0.42, 0.2),
+  knightRide: oneTake("knightRide-1", 0.47, 0.3), // -30
+  knightTrip: oneTake("roachUpended-1", 0.23, 0.5),
+  knightFall: oneTake("ironSlam-1", 0.75, 0.3),
+  knightTired: oneTake("bulletPant-1", 0.32, 1.2),
+  knightCrouch: oneTake("hopperCrouch-1", 0.36, 0.2),
+  knightLeap: oneTake("flylordJump-1", 0.5, 0.2),
+  knightStop: oneTake("beetleWarn-1", 0.27, 0.3),
+  knightLand: oneTake("stagStamp-1", 1.1, 0.3),
+  knightHop: oneTake("ironLeap-1", 0.36, 0.2),
+  knightStep: oneTake("leapLand-1", 0.45, 0.2),
+  knightWind: oneTake("ironWind-1", 0.42, 0.2),
+  knightSwing: oneTake("caddisSweep-1", 0.5, 0.2),
+  knightParry: oneTake("knightParry-1", 0.88, 0.3), // -29
+  knightChirp: oneTake("knightChirp-1", 0.33, 0.3), // -34
+  knightCall: oneTake("ironCall-1", 0.6, 0.5),
+  knightSquire: oneTake("hopperLeap-1", 0.26, 0.1),
+  knightThrow: oneTake("ironLaunch-1", 0.5, 0.3),
+  knightRicochet: oneTake("ironBounce-1", 0.5, 0.1),
+  knightShield: oneTake("plateBreak-1", 0.75, 0.3),
+  knightCrack: oneTake("ironCrack-1", 0.43, 0.1),
+  knightPlate: oneTake("knightPlate-1", 0.91, 0.2), // -30
   corkShot: takes("corkShot", [0.44, 1.01], 0.2), // -31
   corkBounce: takes("corkBounce", [0.24, 0.27, 0.4], 0.05), // -37
   corkFoam: takes("corkFoam", [0.32, 0.32], 0.2), // -35
@@ -2001,6 +2173,24 @@ const CATALOG = {
   foamPuff: oneTake("foamPuff-1", 0.31, 0.12), // -38
   foamCatch: oneTake("hitHoney-1", 0.73, 0.08), // -37
   foamBurst: oneTake("foamBurst-1", 0.21, 0.12), // -37
+  // The hunters of the sunflower field (chapter 7), from `sound-library/ch7-hunters.tsv`, and some takes of other sounds.
+  crabRear: oneTake("crabRear-1", 0.26, 0.3), // -36
+  crabLeap: oneTake("crabLeap-1", 0.55, 0.15), // -36
+  crabSnap: oneTake("earwigSnap-2", 0.35, 0.2), // -37
+  crabExposed: oneTake("spiderSwing-3", 0.29, 0.3), // -36
+  petalHit: oneTake("leafHit-1", 0.24, 0.08), // -42
+  petalCurl: oneTake("leafTorn-3", 0.22, 0.15), // -37
+  robberAim: oneTake("hoverWarn-1", 0.25, 0.2), // -36
+  robberLock: oneTake("jawOpen-1", 0.33, 0.15), // -35
+  robberStrike: oneTake("robberStrike-1", 0.45, 0.12), // -33
+  robberTurn: oneTake("damselflyWinded-1", 0.2, 0.3), // -37
+  cicadaSwell: oneTake("cicadaSwell-1", 0.21, 0.4), // -37
+  cicadaSing: oneTake("cicadaSing-1", 0.2, 0.2), // -38
+  cicadaHush: oneTake("midgeCaught-1", 0.3, 0.2), // -38
+  cicadaFlee: oneTake("owlFlutter-1", 0.26, 0.3), // -35
+  deathCrabspider: oneTake("deathCrabspider-1", 0.24, 0.12), // -36
+  deathRobberfly: oneTake("deathRobberfly-1", 0.24, 0.1), // -36
+  deathCicada: oneTake("deathCicada-1", 0.33, 0.1), // -39
   lampFlare: takes("lampFlare", [0.26, 0.3, 0.26], 0.08), // -36
   louseCurl: takes("louseCurl", [0.46, 0.24], 0.06), // -38
   lousePush: takes("lousePush", [0.73, 0.68], 0.06), // -38
@@ -2166,6 +2356,26 @@ const CATALOG = {
   atlasShiver: takes("atlasShiver", [0.23], 0.3), // -37
   atlasSlam: takes("atlasSlam", [2.51], 1), // -21
   atlasLured: takes("atlasLured", [0.21], 0.5), // -37
+  // The Black Biker (chapter 7), from `sound-library/ch7-biker.tsv`, and one take of another sound.
+  bikerRoar: oneTake("bikerRoar-1", 1.05, 2), // -23
+  bikerRage: oneTake("bikerRage-1", 1.14, 1.6), // -23
+  bikerDeath: oneTake("bikerDeath-1", 1.45, 2.2), // -20
+  bikerPass: oneTake("bikerPass-1", 0.87, 0.5), // -26
+  bikerRev: oneTake("bikerRev-1", 0.58, 0.4), // -29
+  bikerGo: oneTake("bikerGo-1", 0.34, 0.2), // -33
+  bikerDrift: oneTake("bikerDrift-1", 0.39, 0.3), // -34
+  bikerCrash: takes("roachCrash", [0.8], 0.6),
+  bikerWhistle: oneTake("bikerWhistle-1", 0.42, 0.6), // -32
+  // The Diva (chapter 7), from `sound-library/ch7-diva.tsv`, and one take of another sound.
+  divaRoar: oneTake("divaRoar-1", 1.15, 2.1), // -22
+  divaRage: { a: slower(recording("harvestmanRoar-1", 1.17, 1.6), 0.92) },
+  divaDeath: oneTake("divaDeath-1", 1.31, 2.2), // -21
+  divaBeat: oneTake("divaBeat-1", 0.33, 0.2), // -36
+  divaFalse: oneTake("divaFalse-1", 0.65, 0.5), // -29
+  divaBreath: oneTake("divaBreath-1", 0.33, 0.4), // -33
+  divaNote: oneTake("divaNote-1", 0.97, 0.8), // -26
+  divaMoult: oneTake("divaMoult-1", 0.38, 0.5), // -32
+  divaLift: oneTake("divaLift-1", 0.3, 0.3), // -34
   whirligigSpin: takes("whirligigSpin", [0.25, 0.24], 0.2), // -36
   whirligigThrow: takes("whirligigThrow", [0.47, 0.34], 0.1), // -34
   whirligigDive: takes("whirligigDive", [0.28, 0.26], 0.15), // -38
@@ -2328,6 +2538,23 @@ const CATALOG = {
   owlFan: takes("owlFan", [0.47], 0.2), // -34
   owlHitOpen: { a: slower(recording("hitSquish-2", 0.5, 0.09), 1.15) },
   deathOwl: takes("deathOwl", [0.46], 0.1), // -31
+  // The locusts and the click beetles (chapter 7), from `sound-library/ch7-hoppers.tsv`, and some takes of other sounds.
+  locustsWarn: oneTake("mothGather-1", 0.4, 0.6),
+  locustsCome: oneTake("locustsCome-1", 0.3, 0.6), // -34
+  locustLand: oneTake("leapLand-1", 0.2, 0.2),
+  locustSpit: oneTake("locustSpit-1", 0.23, 0.2), // -38
+  locustLeave: oneTake("hopperLeap-1", 0.24, 0.2),
+  // Many locusts die one after the other: quiet and short.
+  deathLocust: oneTake("deathLocust-1", 0.16, 0.07), // -40
+  clickAim: oneTake("beetleWarn-1", 0.24, 0.4),
+  clickDive: oneTake("clickDive-1", 0.23, 0.3), // -36
+  clickCrash: oneTake("clickCrash-1", 0.26, 0.15), // -39
+  clickTopple: oneTake("louseClack-1", 0.56, 0.15),
+  clickBack: oneTake("roachUpended-1", 0.26, 0.2),
+  clickTick: oneTake("clickTick-1", 0.35, 0.08), // -36
+  // The loudest sound of the kind: the player hears it without a look at the beetle.
+  clickSnap: oneTake("clickSnap-1", 1.06, 0.12), // -26
+  deathClickbeetle: oneTake("deathClickbeetle-1", 0.44, 0.2), // -33
 } satisfies Record<SoundName, Candidates>;
 
 /**

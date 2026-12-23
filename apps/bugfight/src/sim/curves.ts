@@ -1,4 +1,4 @@
-/** Small curves that many parts of the sim use: a clamp and two soft steps. */
+/** Small curves that many parts of the sim use: a clamp, two soft steps, and the turn between two angles. */
 
 /** `value`, but not less than `least` and not more than `most`. */
 export function clamp(value: number, least: number, most: number): number {
@@ -15,4 +15,9 @@ export function smooth(part: number): number {
 export function smoother(part: number): number {
   const clamped = clamp(part, 0, 1);
   return clamped * clamped * clamped * (clamped * (clamped * 6 - 15) + 10);
+}
+
+/** The turn from the angle `from` to the angle `to`, the short way round: from -π to π. */
+export function shortestTurn(from: number, to: number): number {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
 }

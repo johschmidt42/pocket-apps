@@ -20,6 +20,7 @@ describe("the overview of all that the mechanic sells", () => {
       "chapter4",
       "chapter5",
       "chapter6",
+      "chapter7",
     ]);
     expect(partsOf(stepsOfUpgrade("strength"))).toEqual([
       "chapter1",
@@ -63,6 +64,8 @@ describe("the overview of all that the mechanic sells", () => {
       ["balsam", 120, "chapter4"],
       ["cork", 130, "chapter5"],
       ["doll", 130, "chapter6"],
+      ["spring", 140, "chapter7"],
+      ["vortex", 200, "chapter7"],
     ] as const) {
       expect(stepsOfSpecial(special, [])[0]).toEqual({ step: 1, price, part });
       expect(partsOf(stepsOfSpecial(special, [])).slice(1)).toEqual([part, part, part]);

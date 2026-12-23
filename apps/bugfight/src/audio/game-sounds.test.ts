@@ -82,6 +82,29 @@ function played(play: ReturnType<typeof setup>["play"]) {
   return play.mock.calls.map(([sound]) => sound);
 }
 
+describe("the sounds of a level from the side", () => {
+  it("come from their place on the screen: Seven is at the left, and the enemies are at the right", () => {
+    const { play, frame, wait } = setup();
+    const state = createState(1, WAVES.ants, { view: "side" });
+    const [ant] = state.enemies;
+    Object.assign(ant!, { x: 0, y: 300 });
+    const panOfEvent = (event: SimEvent) => {
+      play.mockClear();
+      wait(2);
+      frame({
+        ...{ events: [event], state, screen: "playing", scene: "garden", variation: 0 },
+        ...{ part: "tutorial", piece: "musicMenu", bossBlast: false, levelUnlocked: false },
+        ended: false,
+      });
+      return play.mock.lastCall?.[1]?.pan;
+    };
+    expect(panOfEvent({ type: "seed-shot" })).toBeLessThan(-0.3);
+    expect(panOfEvent({ type: "bale-burst", x: 0, y: 300, size: "big" })).toBeGreaterThan(0.3);
+    // Down on the screen is right in the field: it changes nothing between the ears.
+    expect(panOfEvent({ type: "bale-burst", x: 400, y: -350, size: "big" })).toBeCloseTo(0);
+  });
+});
+
 describe("the sounds of the game", () => {
   it("plays the chosen candidate of the sound of an event, with the variation", () => {
     const settings: SoundSettings = {

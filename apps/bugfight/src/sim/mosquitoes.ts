@@ -9,7 +9,7 @@ import {
   ticksOf,
   type Point,
 } from "./enemy-helpers.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
+import { FRONT_FIELD, isOutside, TICK_SECONDS } from "./field.ts";
 import type { Anopheles, Attacks, Enemy, GameState, Mosquito } from "./state.ts";
 import { aimPointOf } from "./target.ts";
 
@@ -61,8 +61,13 @@ export function addSquads(
  * The place of a mosquito at a tick. The squads share the width of the field.
  * Each mosquito floats a little around its place, each one in its own rhythm.
  */
-export function squadPlaceOf(group: MosquitoGroup, mosquito: SquadMosquito, tick: number): Point {
-  const width = FIELD.width * 0.8;
+export function squadPlaceOf(
+  group: MosquitoGroup,
+  mosquito: SquadMosquito,
+  tick: number,
+  field = FRONT_FIELD,
+): Point {
+  const width = field.width * 0.8;
   const center = ((mosquito.squad + 0.5) / group.squads - 0.5) * width;
   const slot = MOSQUITO.slots[mosquito.slot] ?? { x: 0, y: 0 };
   const time = tick * TICK_SECONDS;
@@ -91,7 +96,7 @@ function flyToPlace(mosquito: SquadMosquito, place: Point): void {
 /** Moves one mosquito for one tick. Its sting is one dive in a straight line. */
 export function moveMosquito(state: GameState, mosquito: Mosquito, group: MosquitoGroup): void {
   moveInSquad(state, mosquito, group, (place) => {
-    diveOn(mosquito, place);
+    diveOn(state, mosquito, place);
   });
 }
 
@@ -105,7 +110,7 @@ export function moveInSquad(
   group: MosquitoGroup,
   attack: (place: Point) => void,
 ): void {
-  const place = squadPlaceOf(group, mosquito, state.tick);
+  const place = squadPlaceOf(group, mosquito, state.tick, state.field);
   switch (mosquito.state) {
     case "waiting":
       if (mosquito.stateTicks < mosquito.delayTicks) return;
@@ -148,14 +153,11 @@ export function moveInSquad(
  * The mosquito flies on in its direction. Out of the field, it comes back from the top edge, over its place. Returns
  * true while it is in the field.
  */
-export function diveOn(mosquito: SquadMosquito, place: Point): boolean {
+export function diveOn(state: GameState, mosquito: SquadMosquito, place: Point): boolean {
   const way = MOSQUITO.diveSpeed * TICK_SECONDS;
   mosquito.x += mosquito.aimX * way;
   mosquito.y += mosquito.aimY * way;
-  const out =
-    Math.abs(mosquito.x) > FIELD.width / 2 + OUT_OF_FIELD ||
-    Math.abs(mosquito.y) > FIELD.height / 2 + OUT_OF_FIELD;
-  if (!out) return true;
+  if (!isOutside(state.field, mosquito, OUT_OF_FIELD)) return true;
   setState(mosquito, "returning");
   restartOverPlace(mosquito, place);
   return false;

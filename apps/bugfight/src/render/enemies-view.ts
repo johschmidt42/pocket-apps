@@ -230,6 +230,8 @@ export function createEnemiesView(
         if (size !== undefined) figure.object.scale.multiplyScalar(size);
         const opacity = look.opacity?.(enemy);
         if (opacity !== undefined) figure.fade(opacity);
+        const dye = look.dye?.(enemy);
+        if (dye !== undefined) figure.dye(dye.color, dye.seconds);
         // Under water, it is a dark shade: smaller, and half as clear.
         const under = underOf(enemy);
         figure.sink(under);

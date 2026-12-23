@@ -37,6 +37,10 @@ export const FIGHTS: readonly Fight[] = [
   // Chapter 6 (not measured yet): the clouds of whiteflies, and the end boss.
   { level: "tomato-house", seconds: 3 },
   { level: "praying-mantis", seconds: 40 },
+  // Chapter 7 (not measured yet): a river of locusts, the large machine, and the end boss.
+  { level: "morning-dew", seconds: 3 },
+  { level: "the-harvester", seconds: 45 },
+  { level: "green-knight", seconds: 40 },
 ];
 
 /** The levels of all fights, in their order. */

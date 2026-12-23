@@ -840,6 +840,67 @@ describe("the game", () => {
     });
   });
 
+  it("goes to the right with the option `view`: the keys steer on the screen, and the sign shows at the start", async () => {
+    expect(readOptions("?view=side")).toMatchObject({ view: "side" });
+    expect(readOptions("?view=top")).not.toHaveProperty("view");
+    const { game, state, user } = setup({ view: "side" });
+    game.openSetup();
+    game.start();
+    await untilTick(state, 1);
+    runFrames(100);
+    expect(state().field.view).toBe("side");
+    expect(game.info().hud.toRight).toBe(true);
+    const { x, y } = state().player;
+    // Right on the screen is up in the field: to the enemies.
+    await user.keyboard("{d>}");
+    runFrames(12);
+    await user.keyboard("{/d}");
+    expect(state().player.y).toBeGreaterThan(y + 60);
+    expect(state().player.x).toBeCloseTo(x);
+    // Up on the screen is left in the field.
+    await user.keyboard("{w>}");
+    runFrames(12);
+    await user.keyboard("{/w}");
+    expect(state().player.x).toBeLessThan(x - 60);
+    // The pause keeps the place.
+    const place = { x: state().player.x, y: state().player.y };
+    await user.keyboard("{Escape}");
+    expect(game.info().screen).toBe("paused");
+    game.resume();
+    runFrames(3);
+    expect(state().player.x).toBeCloseTo(place.x);
+    expect(state().player.y).toBeCloseTo(place.y);
+  });
+
+  it("goes to the right again after the end of a game, with Seven at the left", async () => {
+    const { game, state } = setup({ view: "side", spots: 1, hazard: "bales" });
+    game.openSetup();
+    game.start();
+    await until(
+      () => {
+        expect(game.info().screen).toBe("lost");
+      },
+      { timeout: 60_000 },
+    );
+    game.again();
+    await until(() => {
+      expect(state().tick).toBeLessThan(60);
+    });
+    expect(state().field.view).toBe("side");
+    expect(state().player.y).toBeLessThan(-1000);
+  }, 20_000);
+
+  it("stays in front for a boss and for enemies that can not come from the side", () => {
+    for (const options of [{ boss: "bigcaterpillar" }, { hazard: "popcorn" }] as const) {
+      const { game, state } = setup({ view: "side", ...options });
+      game.openSetup();
+      game.start();
+      runFrames(5);
+      expect(state().field.view).toBe("front");
+      game.dispose();
+    }
+  });
+
   it("lets the player build the round on the setup screen, and keeps it for the next game", async () => {
     const { game, state, view, user } = setup();
     expect(game.info().round.waves[0]).toEqual(["ants"]);
@@ -2484,7 +2545,7 @@ describe("the campaign", () => {
     expect(game.info().hud.checkpoint).toBe(1);
     expect(game.info().progress.cleared).toContain("rain");
     // The picture passes softly to the place of the next level (in the tutorial, the same garden).
-    expect(view.passTo).toHaveBeenCalledWith("garden", null, false);
+    expect(view.passTo).toHaveBeenCalledWith("garden", null, false, false);
     // Seven flies to the shop by himself: the workshop opens.
     await until(
       () => {

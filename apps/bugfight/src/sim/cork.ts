@@ -1,9 +1,10 @@
 import { CHAMPAGNE_CORK } from "../content/weapons.ts";
 import { blastEnemies, blastThings, clearShots } from "./blast-circle.ts";
+import { clamp } from "./curves.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD } from "./field.ts";
+import { isOutside } from "./field.ts";
 import { damageOf, hurt, touchesTarget } from "./hits.ts";
 import type { Cork, Enemy, GameState, SpecialBurst, SpecialShot } from "./state.ts";
 import { leaveFoam } from "./cork-foam.ts";
@@ -15,8 +16,6 @@ import { blastOf, hasFeature } from "./upgrades.ts";
  */
 
 const CORK_TICKS = ticksOf(CHAMPAGNE_CORK.seconds);
-const WIDE = FIELD.width / 2 - CHAMPAGNE_CORK.radius;
-const HIGH = FIELD.height / 2 - CHAMPAGNE_CORK.radius;
 
 /** A cork that just left the bottle. */
 export function newCork(): Cork {
@@ -31,7 +30,7 @@ function nextTarget(state: GameState, { x, y }: SpecialShot, last: number | null
   for (const enemy of state.enemies) {
     if (enemy.id === last || !isReachable(enemy)) continue;
     if (simOf(enemy.kind).solid?.(enemy) === true) continue;
-    if (Math.abs(enemy.x) > WIDE || Math.abs(enemy.y) > HIGH) continue;
+    if (isOutside(state.field, enemy, -CHAMPAGNE_CORK.radius)) continue;
     const distance = Math.hypot(enemy.x - x, enemy.y - y);
     if (distance > reach) continue;
     const own = distance < least ? distance + reach : distance;
@@ -59,13 +58,15 @@ function foamAt(state: GameState, { x, y }: SpecialShot): void {
 
 /** The cork bounces off the edges of the field, as a pinball does. Then it can hit its last enemy again. */
 function bounceOffEdges(state: GameState, shot: SpecialShot, cork: Cork, events: SimEvent[]): void {
-  const atSide = Math.abs(shot.x) > WIDE;
-  const atEnd = Math.abs(shot.y) > HIGH;
-  if (!atSide && !atEnd) return;
-  if (atSide) cork.speedX = -Math.sign(shot.x) * Math.abs(cork.speedX);
-  if (atEnd) shot.speedY = -Math.sign(shot.y) * Math.abs(shot.speedY);
-  shot.x = Math.min(Math.max(shot.x, -WIDE), WIDE);
-  shot.y = Math.min(Math.max(shot.y, -HIGH), HIGH);
+  const { field } = state;
+  const { radius } = CHAMPAGNE_CORK;
+  if (!isOutside(field, shot, -radius)) return;
+  const x = clamp(shot.x, field.left + radius, field.right - radius);
+  const y = clamp(shot.y, field.bottom + radius, field.top - radius);
+  if (x !== shot.x) cork.speedX = Math.sign(x - shot.x) * Math.abs(cork.speedX);
+  if (y !== shot.y) shot.speedY = Math.sign(y - shot.y) * Math.abs(shot.speedY);
+  shot.x = x;
+  shot.y = y;
   cork.last = null;
   events.push({ type: "cork-bounce", x: shot.x, y: shot.y, hit: false });
   foamAt(state, shot);

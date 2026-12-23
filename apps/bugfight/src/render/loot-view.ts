@@ -25,7 +25,14 @@ import { between } from "./between.ts";
  */
 export type LootView = {
   object: Group;
-  update: (loot: Loot[], alpha: number, seconds: number, special: SpecialWeapon) => void;
+  /** `turn`: the angle at which the pictures in the bubbles stand upright on the screen. */
+  update: (
+    loot: Loot[],
+    alpha: number,
+    seconds: number,
+    special: SpecialWeapon,
+    turn?: number,
+  ) => void;
   dispose: () => void;
 };
 
@@ -164,7 +171,7 @@ export function createLootView(): LootView {
 
   return {
     object,
-    update(loot, alpha, seconds, special) {
+    update(loot, alpha, seconds, special, turn = 0) {
       time += seconds;
       while (pictures.length < loot.length) create();
       pictures.forEach(({ group, grains, drop, glow, content }, index) => {
@@ -180,7 +187,7 @@ export function createLootView(): LootView {
         group.position.set(at.x, at.y, 0);
         drop.visible = piece.kind === "drop";
         if (piece.kind === "drop") {
-          group.rotation.z = 0;
+          group.rotation.z = turn;
           content.material = contents.get(contentKey(piece.drop, special)) ?? content.material;
           // A soft film: the bubble gets a little wider and a little less high, and back.
           const wave = Math.sin((time + index * 0.37) * WOBBLES_PER_SECOND * 2 * Math.PI);

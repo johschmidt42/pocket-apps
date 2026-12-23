@@ -1,5 +1,7 @@
 import type { SeedBarrel, SeedTop, WeaponName } from "../content/weapons.ts";
 import type { IronLook } from "../content/ironwoodlouse.ts";
+import type { DivaLook } from "../content/diva.ts";
+import type { KnightLook, KnightPlateName } from "../content/greenknight.ts";
 import type { MantisLook } from "../content/mantis.ts";
 import type { Pose, Vec3 } from "./pose.ts";
 
@@ -64,7 +66,33 @@ export type PictureName =
   | "atlas-hind-left"
   | "atlas-hind-torn-right"
   | "atlas-hind-torn-left"
-  | "atlas-cobra";
+  | "atlas-cobra"
+  | "biker-fore-right"
+  | "biker-fore-left"
+  | "biker-hind-right"
+  | "biker-hind-left"
+  | "biker-post-right"
+  | "biker-post-left"
+  | "biker-post-worn-right"
+  | "biker-post-worn-left"
+  | "biker-hole"
+  | "biker-back"
+  | "biker-tank"
+  | "biker-forehead"
+  | "diva-fore-right"
+  | "diva-fore-left"
+  | "diva-fore-pale-right"
+  | "diva-fore-pale-left"
+  | "diva-hind-right"
+  | "diva-hind-left"
+  | "diva-hind-pale-right"
+  | "diva-hind-pale-left"
+  | `knight-${KnightPlateName}-${0 | 1 | 2}`
+  | "knight-wing-right"
+  | "knight-wing-left"
+  | "knight-sword"
+  | "knight-crest"
+  | `knight-shield-${0 | 1 | 2}`;
 
 /**
  * A flat painted picture in the plane of x and y, `width` wide and `height` high, with its center at the joint. It
@@ -280,8 +308,16 @@ export type FigureInput = {
   iron?: IronLook;
   /** Only the praying mantis: the turn of her head, the reach of her arms and her leap. Without it, at rest. */
   mantis?: MantisLook;
+  /** Only the Diva: her drums, her skin and her swollen belly. Without it, at rest. */
+  diva?: DivaLook;
+  /** Only the Green Knight: the turn of his head, his height and his plates. Without it, at rest with all plates. */
+  knight?: KnightLook;
   /** Only a big clod of the roof: the part of its fall that is over, from 0 (at the roof) to 1 (on the floor). */
   fall?: number;
+  /** Only the click beetle: the part of its toss that is over, from 0 to 1. Without it, the time of the motion decides. */
+  toss?: number;
+  /** Only the click beetle: how near the hits on its shield are to its fall, from 0 to 1. Without it, 0. */
+  shaken?: number;
 };
 
 /** The pose of a figure at one moment. */

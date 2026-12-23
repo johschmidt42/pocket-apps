@@ -39,6 +39,7 @@ import {
   isFalling,
   moveClod,
 } from "./cavein.ts";
+import type { Field } from "./field.ts";
 import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
 import { addWoodAnts, firstWoodAntAttack, moveWoodAnt, startWoodAntAttacks } from "./woodants.ts";
 import { addArmyAnts, isOutOfField, moveArmyAnt } from "./armyants.ts";
@@ -379,6 +380,30 @@ import {
   startFroghopperAttacks,
 } from "./froghoppers.ts";
 import { FROGHOPPER } from "../content/pests.ts";
+import {
+  addCrabSpiders,
+  crabSpiderDamage,
+  firstCrabSpiderAttack,
+  lineOfCrabSpider,
+  moveCrabSpider,
+  startCrabSpiderAttacks,
+} from "./crabspiders.ts";
+import {
+  addRobberFlies,
+  firstRobberFlyAttack,
+  lineOfRobberFly,
+  moveRobberFly,
+  robberFlyDamage,
+  startRobberFlyAttacks,
+} from "./robberflies.ts";
+import {
+  addCicadas,
+  cicadaDied,
+  firstCicadaAttack,
+  hushCicada,
+  moveCicada,
+  startCicadaAttacks,
+} from "./cicadas.ts";
 import { firstMothAttack, flareMoon, moveFlocks } from "./moth-flocks.ts";
 import { firstShoals, moveShoals } from "./shoals.ts";
 import {
@@ -403,6 +428,19 @@ import {
   owlTargetRadius,
   startOwlAttacks,
 } from "./owlbutterflies.ts";
+import {
+  addClickBeetles,
+  clickBeetleDamage,
+  firstClickBeetleAttack,
+  hurtClickBeetle,
+  isClickBeetleHigh,
+  isShielded,
+  lineOfClickBeetle,
+  moveClickBeetle,
+  pushClickBeetle,
+  startClickBeetleAttacks,
+} from "./clickbeetles.ts";
+import { addLocusts, firstLocustAttack, moveLocust, moveLocustFlocks } from "./locusts.ts";
 import {
   addSilverfish,
   backOfSilverfish,
@@ -476,7 +514,9 @@ import { moveCricket } from "./crickets.ts";
 import { firstTrapFloor, trapsPlay } from "./mousetraps.ts";
 import { candlesPlay, firstChandelier, hawkmothDied, moveHawkmoth } from "./candles.ts";
 import { firstPestControl } from "./poison.ts";
+import { firstHarvester } from "./harvester.ts";
 import { firstMiddayHeat } from "./heat.ts";
+import { firstBaleStorm } from "./bales.ts";
 import { addRafts, firstFloodAttack, floodFlows, moveRaft, raftDied } from "./flood.ts";
 import { addHoneypots, firstHoneyAttack, honeyFlies, honeypotDied, moveHoneypot } from "./honey.ts";
 import {
@@ -598,6 +638,29 @@ import {
   isAtlasMothUntouchable,
   markHit,
 } from "./atlasmoth-body.ts";
+import { addDiva, botIgnoresDiva, divaDied, divaKeep, hurtDiva, moveDiva } from "./diva.ts";
+import { divaDamage, divaMarkHit, divaParts, divaTargets, isDivaUntouchable } from "./diva-body.ts";
+import { addDivaChoir, moveDivaChoir } from "./diva-choir.ts";
+import {
+  addBlackBiker,
+  blackBikerDied,
+  blackBikerKeep,
+  botIgnoresBlackBiker,
+  hurtBlackBiker,
+  moveBlackBiker,
+} from "./blackbiker.ts";
+import {
+  bikerDamage,
+  bikerParts,
+  bikerSparks,
+  bikerTargets,
+  isBikerHarmless,
+  isBikerInside,
+  isBikerUntouchable,
+  markBikerHit,
+} from "./blackbiker-body.ts";
+import { addNoBikerBees, bikerBeeLine, bikerBeesLeave, moveBikerBee } from "./blackbiker-gang.ts";
+import { addBikerPosts, moveBikerPost, postCircles } from "./blackbiker-post.ts";
 import {
   addRoachKing,
   botIgnoresRoachKing,
@@ -714,6 +777,36 @@ import {
   moveMantis,
 } from "./mantis.ts";
 import { mantisBodies, mantisLine, mantisTargets } from "./mantis-lanes.ts";
+import {
+  addGreenKnight,
+  greenKnightDied,
+  hurtGreenKnight,
+  moveGreenKnight,
+  shieldBroke,
+  shieldGoes,
+} from "./greenknight.ts";
+import {
+  greenKnightDamage,
+  greenKnightSparks,
+  hitKnight,
+  wearKnight,
+} from "./greenknight-armor.ts";
+import {
+  greenKnightBodies,
+  greenKnightLine,
+  greenKnightTargets,
+  isKnightAloft,
+  isKnightHarmless,
+  isKnightUntouchable,
+} from "./greenknight-body.ts";
+import {
+  addNoKnightCourt,
+  isShieldHarmless,
+  isShieldStowed,
+  isSquireHarmless,
+  moveShield,
+  moveSquire,
+} from "./greenknight-court.ts";
 import { addNoMantisBrood, moveNymph, moveOotheca, nymphsLeave } from "./mantis-brood.ts";
 import {
   addStagBranches,
@@ -833,9 +926,9 @@ export type BotWeapon = "own" | "primary" | "spray" | "notLens";
 export type EnemyKindSim<K extends EnemyKindName> = {
   /**
    * Adds the enemies of the group of the kind to the end of the list. All wait out of the field. `createEnemies()` calls
-   * it only for a kind that has a group in the wave.
+   * it only for a kind that has a group in the wave. The `field` has other edges in a level from the side.
    */
-  add: (group: GroupOf<K>, enemies: Enemy[]) => void;
+  add: (group: GroupOf<K>, enemies: Enemy[], field: Field) => void;
   /**
    * Moves one enemy of the kind for one tick. `group` is the group of the kind in the wave. A wrapped enemy does not
    * move: `moveEnemies()` skips it.
@@ -911,6 +1004,8 @@ export type EnemyKindSim<K extends EnemyKindName> = {
   gasProof: ((enemy: EnemyOf<K>) => boolean) | null;
   /** True while the net of a silk bomb cannot wrap the enemy, for example a boss in its cry. `null`: it can. */
   silkProof: ((enemy: EnemyOf<K>) => boolean) | null;
+  /** True for a kind that stands or hangs at a fixed place: the air vortex hurts it, but does not pull it away. */
+  rooted: boolean;
   /** True while the body of the enemy does not hurt Seven, for example in the entrance of a boss. `null`: it hurts. */
   harmless: ((enemy: EnemyOf<K>) => boolean) | null;
   /**
@@ -974,6 +1069,7 @@ const PLAIN = {
   lightFuse: null,
   gasProof: null,
   silkProof: null,
+  rooted: false,
   harmless: null,
   lootless: false,
   moreBodies: null,
@@ -1965,6 +2061,69 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     lootless: true,
     botWeapon: () => "own",
   },
+  // The boss of chapter 7 (see `greenknight.ts` and `greenknight-armor.ts`). Nothing hurts him in his entrance, in his cries
+  // and high over the field. A hit wears the nearest plate of his armor.
+  greenknight: {
+    ...PLAIN,
+    add: addGreenKnight,
+    move: moveGreenKnight,
+    hidden: isKnightAloft,
+    push: (boss, seed, damage) => {
+      hitKnight(boss, seed, damage);
+    },
+    damage: (boss, _by, damage) => greenKnightDamage(boss, damage),
+    sparks: greenKnightSparks,
+    shell: (boss, _taken, events) => {
+      wearKnight(boss, events);
+      return false;
+    },
+    gasProof: isKnightUntouchable,
+    silkProof: isKnightUntouchable,
+    harmless: isKnightHarmless,
+    moreBodies: greenKnightBodies,
+    moreTargets: greenKnightTargets,
+    inLine: greenKnightLine,
+    onHurt: (state, boss, before, events) => {
+      hurtGreenKnight(state, boss, before, events);
+    },
+    onDeath: greenKnightDied,
+    lootless: true,
+    botIgnores: isKnightUntouchable,
+    botWeapon: () => "own",
+  },
+  // His squires (see `greenknight-court.ts`): they salute, and then they leap at Seven.
+  knightsquire: {
+    ...PLAIN,
+    add: addNoKnightCourt,
+    move: (state, squire, _group, events) => {
+      moveSquire(state, squire, events);
+    },
+    harmless: isSquireHarmless,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // His shield (see `greenknight-court.ts`): it stops the stones in front of him, and it hurts Seven only in its throw.
+  knightshield: {
+    ...PLAIN,
+    rooted: true,
+    add: addNoKnightCourt,
+    move: (state, shield, _group, events) => {
+      moveShield(state, shield, events);
+    },
+    startAttacks: (state) => {
+      shieldGoes(state);
+    },
+    hidden: isShieldStowed,
+    solid: () => true,
+    gasProof: () => true,
+    silkProof: () => true,
+    harmless: isShieldHarmless,
+    onHurt: (state, shield, _before, events) => {
+      if (shield.hitPoints <= 0) shieldBroke(state, shield, events);
+    },
+    lootless: true,
+    botWeapon: () => "own",
+  },
   // The boss of chapter 3 (see `waspqueen.ts`). Nothing hurts her in her entrance and her cries. In her parry, each hit
   // comes back. The cells of her board have their own check in `hits.ts`.
   waspqueen: {
@@ -2198,6 +2357,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // Its feet (see `harvestman-feet.ts`): a hit counts for its life. A lost leg twitches on the ground.
   harvestmanfoot: {
     ...PLAIN,
+    rooted: true,
     add: addHarvestmanFeet,
     move: (state, foot) => {
       moveHarvestmanFoot(state, foot);
@@ -2262,6 +2422,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // His head (see `roachkinghead.ts`): in phase 2 it is off, and a target with the same life.
   roachkinghead: {
     ...PLAIN,
+    rooted: true,
     add: addRoachKingHead,
     move: (state, head, _group, events) => {
       moveRoachKingHead(state, head, events);
@@ -2323,6 +2484,95 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     lootless: true,
     botIgnores: botIgnoresAtlasMoth,
     botKeep: atlasMothKeep,
+    botWeapon: () => "own",
+  },
+  // The second mini boss of chapter 7 (see `blackbiker.ts`). While it races, its forehead takes most of a hit (sparks), and
+  // a hit on its side in a curve makes it slip. In the wood of its post, nothing reaches it.
+  blackbiker: {
+    ...PLAIN,
+    add: addBlackBiker,
+    move: moveBlackBiker,
+    push: (boss, from) => {
+      markBikerHit(boss, from);
+    },
+    sparks: bikerSparks,
+    damage: (boss, _by, damage) => bikerDamage(boss, damage),
+    hidden: isBikerInside,
+    gasProof: isBikerUntouchable,
+    silkProof: isBikerUntouchable,
+    harmless: isBikerHarmless,
+    moreBodies: bikerParts,
+    moreTargets: bikerTargets,
+    onHurt: hurtBlackBiker,
+    onDeath: blackBikerDied,
+    lootless: true,
+    botIgnores: botIgnoresBlackBiker,
+    botKeep: blackBikerKeep,
+    botWeapon: () => "own",
+  },
+  // The post of the old fence (see `blackbiker-post.ts`): solid wood that stops each stone, and hurts nobody.
+  bikerpost: {
+    ...PLAIN,
+    rooted: true,
+    add: addBikerPosts,
+    move: (state, post) => {
+      moveBikerPost(state, post);
+    },
+    solid: () => true,
+    hidden: (post) => post.state !== "lying",
+    harmless: () => true,
+    moreTargets: postCircles,
+    lootless: true,
+    silkProof: () => true,
+    botIgnores: (post) => !post.occupied,
+    botWeapon: () => "own",
+  },
+  // A small bee of its gang (see `blackbiker-gang.ts`).
+  bikerbee: {
+    ...PLAIN,
+    add: addNoBikerBees,
+    move: (state, bee, _group, events) => {
+      moveBikerBee(state, bee, events);
+    },
+    startAttacks: (state) => {
+      bikerBeesLeave(state);
+    },
+    inLine: bikerBeeLine,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // The first mini boss of chapter 7 (see `diva.ts`). Her drums glow on each beat of her song: then they take the most damage.
+  diva: {
+    ...PLAIN,
+    add: addDiva,
+    move: moveDiva,
+    push: (boss, from) => {
+      divaMarkHit(boss, from);
+    },
+    damage: (boss, _by, damage) => divaDamage(boss, damage),
+    gasProof: isDivaUntouchable,
+    silkProof: isDivaUntouchable,
+    harmless: isDivaUntouchable,
+    moreBodies: divaParts,
+    moreTargets: divaTargets,
+    onHurt: hurtDiva,
+    onDeath: divaDied,
+    lootless: true,
+    botIgnores: botIgnoresDiva,
+    botKeep: divaKeep,
+    botWeapon: () => "own",
+  },
+  // The old shells of her chorus (see `diva-choir.ts`): they hang at the sides. They drop nothing.
+  divachoir: {
+    ...PLAIN,
+    rooted: true,
+    add: addDivaChoir,
+    move: (_state, shell) => {
+      moveDivaChoir(shell);
+    },
+    lootless: true,
+    // The bot stays under the Diva.
+    botIgnores: () => true,
     botWeapon: () => "own",
   },
   // His courtiers (see `courtiers.ts`): they catch shots while he eats. They drop nothing.
@@ -2419,6 +2669,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // A piece of its net (see `caddis-nets.ts`): it stops the stones and the flight of Seven. It hurts nobody.
   caddisnet: {
     ...PLAIN,
+    rooted: true,
     add: addCaddisNets,
     move: (_state, net) => {
       moveCaddisNet(net);
@@ -2456,6 +2707,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // Its barrel, the hands of its clock, its cork and its pendulum (see `deathwatch-parts.ts`).
   deathwatchpart: {
     ...PLAIN,
+    rooted: true,
     add: addDeathwatchParts,
     move: (state, part, _group, events) => {
       moveDeathwatchPart(state, part, events);
@@ -2768,6 +3020,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // it slowly; it makes only sparks on a pad and on the closed heart of the lily.
   pondtile: {
     ...PLAIN,
+    rooted: true,
     add: addPearls,
     move: (state, tile, _group, events) => {
       movePlant(state, tile, events);
@@ -2825,6 +3078,7 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   // A cattail (see `storm.ts`). Its kind brings the whole level: the cattails, the clegs, the gusts, the lightnings.
   cattail: {
     ...PLAIN,
+    rooted: true,
     add: addNothing,
     move: moveCattail,
     startAttacks: stormRages,
@@ -2971,6 +3225,76 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     },
     botWeapon: () => "own",
   },
+  // The crab spider on its petal (see `crabspiders.ts`). The petals move in `startAttacks`, and they stop the stones
+  // (`catchInPetal()` in `hits.ts`). Without its petal, it takes double.
+  crabspider: {
+    ...PLAIN,
+    add: addCrabSpiders,
+    move: moveCrabSpider,
+    startAttacks: startCrabSpiderAttacks,
+    damage: (crab, _by, damage) => crabSpiderDamage(crab, damage),
+    // In the open, it is weak and it does not bite.
+    harmless: (crab) => crab.state === "exposed" || crab.state === "climbing",
+    inLine: lineOfCrabSpider,
+    // On its thread, it is too fast: the bot gets out of its way and waits for the snap.
+    botIgnores: (crab) => crab.state === "leaping" || crab.state === "reeling",
+    botWeapon: () => "own",
+  },
+  // The robber fly at its edge (see `robberflies.ts`): its aim leads Seven. After its strike, it is slow and takes more.
+  robberfly: {
+    ...PLAIN,
+    add: addRobberFlies,
+    move: moveRobberFly,
+    startAttacks: startRobberFlyAttacks,
+    damage: (fly, _by, damage) => robberFlyDamage(fly, damage),
+    harmless: (fly) => fly.state === "turning",
+    inLine: lineOfRobberFly,
+    botIgnores: (fly) => fly.state === "striking",
+    botWeapon: () => "own",
+  },
+  // The cicada on its stalk (see `cicadas.ts`). Its rings are in `state.attacks.cicada`. The bot looks for their gaps
+  // (`bot-hunters.ts`).
+  cicada: {
+    ...PLAIN,
+    rooted: true,
+    add: addCicadas,
+    move: moveCicada,
+    startAttacks: startCicadaAttacks,
+    onHurt: hushCicada,
+    onDeath: cicadaDied,
+    botWeapon: () => "own",
+  },
+  // The locusts fly in a river over the whole field (see `locusts.ts`). The flock moves as one body: its move is in its attacks.
+  locust: {
+    ...PLAIN,
+    add: addLocusts,
+    move: (state, locust, _group, events) => {
+      moveLocust(state, locust, events);
+    },
+    startAttacks: moveLocustFlocks,
+    botWeapon: () => "own",
+  },
+  // The click beetle dives with its hard back in front (see `clickbeetles.ts`): the stones bounce off, until it lies on
+  // its back.
+  clickbeetle: {
+    ...PLAIN,
+    add: addClickBeetles,
+    move: moveClickBeetle,
+    startAttacks: startClickBeetleAttacks,
+    push: (beetle, _from, damage) => {
+      pushClickBeetle(beetle, damage);
+    },
+    solid: isShielded,
+    sparks: isShielded,
+    damage: clickBeetleDamage,
+    onHurt: (_state, beetle) => {
+      hurtClickBeetle(beetle);
+    },
+    gasProof: isShielded,
+    harmless: isClickBeetleHigh,
+    inLine: lineOfClickBeetle,
+    botWeapon: () => "own",
+  },
 };
 
 /** The line of the attack of an enemy that attacks in a straight line now (see `inLine`), else `null`. */
@@ -2987,8 +3311,9 @@ export function botKeepOf(enemy: Enemy): number | null {
  * True while the bot does not take the enemy as its target (see `botIgnores`). It also ignores each member of a block
  * that waits out of the field (a block that flies by), or under the water (the way in "surface").
  */
-export function botIgnores(enemy: Enemy): boolean {
-  if (isOneOf(BLOCK_KINDS, enemy.kind) && (awayInBlock(enemy) || isUnderWater(enemy))) return true;
+export function botIgnores(enemy: Enemy, field?: Field): boolean {
+  if (isOneOf(BLOCK_KINDS, enemy.kind) && (awayInBlock(enemy, field) || isUnderWater(enemy)))
+    return true;
   return simOf(enemy.kind).botIgnores?.(enemy) === true;
 }
 
@@ -3090,7 +3415,14 @@ export function firstAttacks(): Attacks {
     hawkmoth: firstChandelier(),
     sprayer: firstPestControl(),
     sun: firstMiddayHeat(),
+    harvester: firstHarvester(),
+    bales: firstBaleStorm(),
     mealybug: firstHoneydew(),
     owlbutterfly: firstOwlAttack(),
+    crabspider: firstCrabSpiderAttack(),
+    robberfly: firstRobberFlyAttack(),
+    cicada: firstCicadaAttack(),
+    locust: firstLocustAttack(),
+    clickbeetle: firstClickBeetleAttack(),
   };
 }

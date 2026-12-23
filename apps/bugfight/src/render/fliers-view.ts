@@ -37,9 +37,9 @@ export type FliersView = {
   /**
    * Puts the fliers and their shadows at their places. `time` is the time of the background in seconds: the fliers fly
    * for this time. `travel` is the way of the floor, as seconds at its full speed: in the arena of a boss the floor
-   * stops, the shadows stop with it, and the fliers fly on.
+   * stops, the shadows stop with it, and the fliers fly on. `high` is the height of the field: from the side, it is higher.
    */
-  update: (time: number, travel: number) => void;
+  update: (time: number, travel: number, high?: number) => void;
   dispose: () => void;
 };
 
@@ -732,8 +732,10 @@ export function createFliersView(fliers: Fliers): FliersView {
   const scale = new Vector3();
   /** Fliers and shadows out of the field by more than this are not drawn. */
   const margin = DRAGONFLY_SIZE * 1.5;
-  const inField = (at: Point) =>
-    Math.abs(at.y) <= FIELD.height / 2 + margin && Math.abs(at.x) <= FIELD.width / 2 + margin;
+  const inField = (at: Point, high: number) =>
+    at.y >= -FIELD.height / 2 - margin &&
+    at.y <= high - FIELD.height / 2 + margin &&
+    Math.abs(at.x) <= FIELD.width / 2 + margin;
 
   /** Adds one picture at the index `index`: a flier or a shadow. */
   const put = (
@@ -757,7 +759,7 @@ export function createFliersView(fliers: Fliers): FliersView {
 
   return {
     object: mesh,
-    update(time, travel) {
+    update(time, travel, high = FIELD.height) {
       const poses = fliers.fliers.map((flier) => {
         const pose = flierAt(flier, time, fliers.light);
         return { pose, field: flierInField(pose, travel, fliers) };
@@ -765,7 +767,7 @@ export function createFliersView(fliers: Fliers): FliersView {
       let count = 0;
       // The shadows first: the fliers are over them.
       for (const { pose, field } of poses) {
-        if (!inField(field.shadow)) continue;
+        if (!inField(field.shadow, high)) continue;
         const look = LOOKS[pose.look];
         put(
           count,
@@ -778,7 +780,7 @@ export function createFliersView(fliers: Fliers): FliersView {
         count += 1;
       }
       for (const { pose, field } of poses) {
-        if (!inField(field.body)) continue;
+        if (!inField(field.body, high)) continue;
         const look = LOOKS[pose.look];
         put(count, field.body, pose.angle, look.size, cellOf(pose.look), {
           opacity: look.opacity,

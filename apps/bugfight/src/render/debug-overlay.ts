@@ -1,6 +1,6 @@
 import { BufferGeometry, Group, LineBasicMaterial, LineLoop, Vector3 } from "three";
 import { bodyOf, STINK, STINKBUG, WEAVER } from "../content/enemies.ts";
-import { FIELD } from "../sim/field.ts";
+import { FRONT_FIELD, SIDE_FIELD, type Field } from "../sim/field.ts";
 import { PLAYER_HIT_RADIUS, PLAYER_MARGIN, type GameState } from "../sim/state.ts";
 import { LAYER } from "./stage.ts";
 
@@ -22,12 +22,13 @@ function circle(): BufferGeometry {
   return new BufferGeometry().setFromPoints(points);
 }
 
-function rectangle(halfWidth: number, halfHeight: number): BufferGeometry {
+/** The limits of the center of Seven in a field. */
+function limitsOf({ left, right, top, bottom }: Field): BufferGeometry {
   return new BufferGeometry().setFromPoints([
-    new Vector3(-halfWidth, -halfHeight, 0),
-    new Vector3(halfWidth, -halfHeight, 0),
-    new Vector3(halfWidth, halfHeight, 0),
-    new Vector3(-halfWidth, halfHeight, 0),
+    new Vector3(left + PLAYER_MARGIN, bottom + PLAYER_MARGIN, 0),
+    new Vector3(right - PLAYER_MARGIN, bottom + PLAYER_MARGIN, 0),
+    new Vector3(right - PLAYER_MARGIN, top - PLAYER_MARGIN, 0),
+    new Vector3(left + PLAYER_MARGIN, top - PLAYER_MARGIN, 0),
   ]);
 }
 
@@ -37,10 +38,7 @@ export function createDebugOverlay(): DebugOverlay {
   object.visible = false;
 
   const circleGeometry = circle();
-  const limitGeometry = rectangle(
-    FIELD.width / 2 - PLAYER_MARGIN,
-    FIELD.height / 2 - PLAYER_MARGIN,
-  );
+  const limits = { front: limitsOf(FRONT_FIELD), side: limitsOf(SIDE_FIELD) };
   const materials: LineBasicMaterial[] = [];
   const line = (color: string, opacity = 1) => {
     const material = new LineBasicMaterial({
@@ -98,13 +96,15 @@ export function createDebugOverlay(): DebugOverlay {
     });
   };
   // The center of Seven cannot leave this rectangle.
-  object.add(new LineLoop(limitGeometry, line("#ffffff", 0.6)));
+  const limit = new LineLoop(limits.front, line("#ffffff", 0.6));
+  object.add(limit);
 
   return {
     object,
     update(state, visible) {
       object.visible = visible;
       if (!visible) return;
+      limit.geometry = limits[state.field.view];
       showPlayer([{ x: state.player.x, y: state.player.y, radius: PLAYER_HIT_RADIUS }]);
       showPuffs(state.puffs);
       showEnemies(
@@ -125,7 +125,8 @@ export function createDebugOverlay(): DebugOverlay {
     dispose() {
       for (const material of materials) material.dispose();
       circleGeometry.dispose();
-      limitGeometry.dispose();
+      limits.front.dispose();
+      limits.side.dispose();
     },
   };
 }

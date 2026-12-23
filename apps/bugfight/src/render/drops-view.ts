@@ -99,6 +99,10 @@ const RUST_LIGHT = "#f0934a";
 const SCALE_LIGHT = "#e6d2bc";
 const SCALE_DARK = "#8c3a22";
 
+/** The colors of a plug of wood of the Black Biker: the pale fresh wood of a gnawed hole, in the pink of the shots. */
+const PLUG_BARK = "#8a7a66";
+const PLUG_WOOD = "#e2bf8a";
+
 /** A drop of honey looks a little larger than its hit area, as a raindrop. */
 const HONEY_LOOK_SIZE = 1.2;
 
@@ -136,6 +140,7 @@ type DropPicture = {
   needle: Group;
   midge: Group;
   scale: Group;
+  plug: Group;
 };
 
 export function createDropsView(): DropsView {
@@ -201,6 +206,8 @@ export function createDropsView(): DropsView {
   const shardMetal = new MeshBasicMaterial({ color: new Color(SHARD_METAL) });
   const scaleLight = new MeshBasicMaterial({ color: SCALE_LIGHT });
   const scaleDark = new MeshBasicMaterial({ color: SCALE_DARK });
+  const plugBark = new MeshBasicMaterial({ color: PLUG_BARK });
+  const plugWood = new MeshBasicMaterial({ color: PLUG_WOOD });
   /** One picture per drop. The list grows when the sim has more drops. */
   const pictures: DropPicture[] = [];
 
@@ -458,6 +465,27 @@ export function createDropsView(): DropsView {
     return drop;
   };
 
+  /** A plug of wood out of a gnawed hole: a round slice with its rings, in a thick pink rim and a pink glow. */
+  const createPlug = (): Group => {
+    const drop = new Group();
+    const halo = new Mesh(square, glow);
+    halo.scale.setScalar(2.7);
+    halo.position.z = -3;
+    const slice = (material: MeshBasicMaterial, size: number, z: number, x = 0) => {
+      const face = new Mesh(ball, material);
+      face.scale.set(size, size, 0.4);
+      face.position.set(x, 0, z);
+      drop.add(face);
+    };
+    slice(pink, 1.28, -2);
+    slice(plugBark, 1, -1);
+    slice(plugWood, 0.84, 0);
+    slice(plugBark, 0.5, 1, 0.08);
+    slice(plugWood, 0.38, 2, 0.08);
+    drop.add(halo);
+    return drop;
+  };
+
   /** A splinter of oak: a spear with a broken end, in a thick pink rim and a pink glow. Its point is in front. */
   const createSplinter = (): Group => {
     const drop = new Group();
@@ -650,6 +678,7 @@ export function createDropsView(): DropsView {
     const needle = createNeedle();
     const midge = createMidge();
     const scale = createScale();
+    const plug = createPlug();
     const flat = {
       shot,
       rain,
@@ -670,6 +699,7 @@ export function createDropsView(): DropsView {
       needle,
       midge,
       scale,
+      plug,
     };
     group.add(...Object.values(flat));
     object.add(group);
@@ -678,7 +708,9 @@ export function createDropsView(): DropsView {
 
   return {
     object,
-    update(drops, alpha) {
+    update(all, alpha) {
+      // The many seeds and fences of the Green Knight have a view of their own, in one draw call (`greenknight-marks-view.ts`).
+      const drops = all.filter(({ look }) => look !== "knightseed" && look !== "knightsound");
       while (pictures.length < drops.length) pictures.push(create());
       pictures.forEach((picture, index) => {
         const drop = drops[index];
@@ -714,6 +746,7 @@ export function createDropsView(): DropsView {
         picture.needle.visible = drop.look === "needle";
         picture.midge.visible = drop.look === "midge";
         picture.scale.visible = drop.look === "scale";
+        picture.plug.visible = drop.look === "plug";
         // A cloud of scales rocks as it drifts: as a petal, its turn comes from its place.
         if (drop.look === "scale")
           picture.scale.rotation.z = 0.7 * Math.sin(at.y * 0.017 + at.x * 0.01);
@@ -765,6 +798,8 @@ export function createDropsView(): DropsView {
         rustLight,
         scaleLight,
         scaleDark,
+        plugBark,
+        plugWood,
       ])
         material.dispose();
     },

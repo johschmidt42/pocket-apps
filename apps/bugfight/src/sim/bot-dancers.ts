@@ -15,13 +15,14 @@ const STEP = 0.04;
 
 /** The circles along the lines of the darts that the bot keeps out of. */
 export function dancerZones(state: GameState): Circle[] {
+  const { view } = state.field;
   const radius = bodyOf("damselfly").radius + MARGIN;
   return state.enemies.flatMap((enemy) => {
-    const from = enemy.kind === "damselfly" ? dartPart(enemy) : null;
+    const from = enemy.kind === "damselfly" ? dartPart(enemy, view) : null;
     if (enemy.kind !== "damselfly" || from === null) return [];
     const zones: Circle[] = [];
     for (let part = from; part <= 1; part += STEP)
-      zones.push({ ...dartPoint(enemy, part), radius });
+      zones.push({ ...dartPoint(enemy, part, view), radius });
     return zones;
   });
 }

@@ -9,10 +9,26 @@ import {
   paintIronHusk,
   paintIronPlate,
 } from "./iron-painter.ts";
+import {
+  paintKnightCrest,
+  paintKnightPlate,
+  paintKnightShield,
+  paintKnightSword,
+  paintKnightWing,
+} from "./greenknight-painter.ts";
 import { paintPaperHex } from "./paper-hex-painter.ts";
 import { paintPerch } from "./perch-painter.ts";
 import { paintCloak, paintCrownCork } from "./roachking-painter.ts";
 import { paintCobraHead, paintWing } from "./atlasmoth-painter.ts";
+import {
+  paintBikerBack,
+  paintBikerForehead,
+  paintBikerHole,
+  paintBikerPost,
+  paintBikerTank,
+  paintBikerWing,
+} from "./blackbiker-painter.ts";
+import { paintDivaWing } from "./diva-painter.ts";
 import { paintRollBall } from "./roll-ball-painter.ts";
 
 /** The painter of each picture that a figure can show (`PictureShape` and `GlobeShape` in `models/model.ts`). */
@@ -64,6 +80,51 @@ const PAINTERS: Record<PictureName, () => HTMLCanvasElement> = {
   "atlas-hind-torn-right": () => paintWing("hind", 1, true),
   "atlas-hind-torn-left": () => paintWing("hind", -1, true),
   "atlas-cobra": paintCobraHead,
+  // The violet wings of the Black Biker, the old post of the fence (its two halves, whole and worn) and a gnawed hole.
+  "biker-fore-right": () => paintBikerWing("fore", 1),
+  "biker-fore-left": () => paintBikerWing("fore", -1),
+  "biker-hind-right": () => paintBikerWing("hind", 1),
+  "biker-hind-left": () => paintBikerWing("hind", -1),
+  "biker-post-right": () => paintBikerPost(1, false),
+  "biker-post-left": () => paintBikerPost(-1, false),
+  "biker-post-worn-right": () => paintBikerPost(1, true),
+  "biker-post-worn-left": () => paintBikerPost(-1, true),
+  "biker-hole": paintBikerHole,
+  "biker-back": paintBikerBack,
+  "biker-tank": paintBikerTank,
+  "biker-forehead": paintBikerForehead,
+  // The clear wings of the Diva: with gold veins, and pale green after her moult.
+  "diva-fore-right": () => paintDivaWing("fore", 1, false),
+  "diva-fore-left": () => paintDivaWing("fore", -1, false),
+  "diva-fore-pale-right": () => paintDivaWing("fore", 1, true),
+  "diva-fore-pale-left": () => paintDivaWing("fore", -1, true),
+  "diva-hind-right": () => paintDivaWing("hind", 1, false),
+  "diva-hind-left": () => paintDivaWing("hind", -1, false),
+  "diva-hind-pale-right": () => paintDivaWing("hind", 1, true),
+  "diva-hind-pale-left": () => paintDivaWing("hind", -1, true),
+  // The Green Knight: the plates of his armor in three states, his wing covers, his sword, his crest and his shield.
+  "knight-helm-0": () => paintKnightPlate("helm", 0),
+  "knight-helm-1": () => paintKnightPlate("helm", 1),
+  "knight-helm-2": () => paintKnightPlate("helm", 2),
+  "knight-collar-0": () => paintKnightPlate("collar", 0),
+  "knight-collar-1": () => paintKnightPlate("collar", 1),
+  "knight-collar-2": () => paintKnightPlate("collar", 2),
+  "knight-right-0": () => paintKnightPlate("right", 0),
+  "knight-right-1": () => paintKnightPlate("right", 1),
+  "knight-right-2": () => paintKnightPlate("right", 2),
+  "knight-left-0": () => paintKnightPlate("left", 0),
+  "knight-left-1": () => paintKnightPlate("left", 1),
+  "knight-left-2": () => paintKnightPlate("left", 2),
+  "knight-croup-0": () => paintKnightPlate("croup", 0),
+  "knight-croup-1": () => paintKnightPlate("croup", 1),
+  "knight-croup-2": () => paintKnightPlate("croup", 2),
+  "knight-wing-right": () => paintKnightWing(1),
+  "knight-wing-left": () => paintKnightWing(-1),
+  "knight-sword": paintKnightSword,
+  "knight-crest": paintKnightCrest,
+  "knight-shield-0": () => paintKnightShield(0),
+  "knight-shield-1": () => paintKnightShield(1),
+  "knight-shield-2": () => paintKnightShield(2),
 };
 
 /** The pictures that the field shows much smaller than they are: without smaller copies (mipmaps), they flicker. */

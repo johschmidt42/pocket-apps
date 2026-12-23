@@ -3,7 +3,7 @@ import { roundsUsed, rushed } from "./drops.ts";
 import { CLOCK } from "../content/tuning.ts";
 import { DANDELION, dandelionOf } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { isOutside, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { cycleMagazine } from "./magazine.ts";
 import { random } from "./random.ts";
 import { magazineOfPlayer } from "./upgrades.ts";
@@ -118,9 +118,7 @@ export function moveFluffs(state: GameState): void {
     fluff.speedY = Math.sin(heading) * next;
     fluff.x += (fluff.speedX - Math.sin(heading) * sway) * TICK_SECONDS;
     fluff.y += (fluff.speedY + Math.cos(heading) * sway) * TICK_SECONDS;
-    const out =
-      Math.abs(fluff.x) > FIELD.width / 2 + OUT || Math.abs(fluff.y) > FIELD.height / 2 + OUT;
-    if (fluff.age >= fluff.life || out) continue;
+    if (fluff.age >= fluff.life || isOutside(state.field, fluff, OUT)) continue;
     state.fluffs[kept] = fluff;
     kept += 1;
   }

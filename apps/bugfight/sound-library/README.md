@@ -1511,3 +1511,29 @@ again the same day, for now.
 | Files        | Seconds | End | Take in the game | Prompt                                                                                                                                                    |
 | ------------ | ------- | --- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `drumFull-*` | 0.5     | P   | (library only)   | A small wooden drum magazine clicks shut when it is full, one short soft woody clack with a tiny latch click, dry and quiet, no chime, no ring, no melody |
+
+## The sounds of chapter 7 (2026-12-22)
+
+63 new sounds with one take each (`<name>-1`), because few credits are left. All of them are in the game. The prompts are in these files, in the format of `tools/make-sounds.sh`:
+
+| File                | What it has                                        |
+| ------------------- | -------------------------------------------------- |
+| `ch7-hoppers.tsv`   | The locusts and the click beetles                  |
+| `ch7-hunters.tsv`   | The crab spiders, the robber flies and the cicadas |
+| `ch7-seedheads.tsv` | The ripe sunflower heads and the Pinwheel          |
+| `ch7-diva.tsv`      | The Diva                                           |
+| `ch7-biker.tsv`     | The Black Biker                                    |
+| `ch7-knight.tsv`    | The Green Knight                                   |
+| `ch7-harvester.tsv` | The Harvester                                      |
+| `ch7-sideways.tsv`  | The rolling bales                                  |
+
+The music is not new (the user: "musik erstellen erstmal nicht, nimm bestehende"):
+
+| Sound in the game     | File                     |
+| --------------------- | ------------------------ |
+| `musicMapSunflowers`  | `loop-musicMapPicnic-2`  |
+| `musicSunflowersNoon` | `loop-musicSunflowers-1` |
+| `musicSunflowersDusk` | `loop-musicAutumn-1`     |
+| `musicBossDiva`       | `loop-musicTitle80s-1`   |
+| `musicBossBiker`      | `loop-musicTitleRock-1`  |
+| `musicBossKnight`     | `loop-musicBossStag-4`   |

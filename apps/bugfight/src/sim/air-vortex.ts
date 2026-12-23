@@ -3,7 +3,7 @@ import { blastEnemies, blastThings } from "./blast-circle.ts";
 import { isBoss } from "./boss.ts";
 import { cocoonOf } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
-import { isReachable } from "./enemy-kinds.ts";
+import { isReachable, simOf } from "./enemy-kinds.ts";
 import { isShot } from "./enemy-shots.ts";
 import type { SimEvent } from "./events.ts";
 import { TICK_SECONDS } from "./field.ts";
@@ -94,6 +94,8 @@ function swirl(
     return near && bite !== null && hurt(state, enemy, damageOf(enemy, "blast", bite), events);
   }
   if (distance >= AIR_VORTEX.pullRadius * vortex.size) return false;
+  if (simOf(enemy.kind).rooted)
+    return bite !== null && hurt(state, enemy, damageOf(enemy, "blast", bite), events);
   hold(state, enemy, left);
   // It goes to its circle and turns on it.
   const pull = implosionPart(state, vortex.age);

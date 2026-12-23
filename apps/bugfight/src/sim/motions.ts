@@ -23,7 +23,7 @@ import {
 } from "./block-steps.ts";
 import { clamp, smooth } from "./curves.ts";
 import type { Point } from "./enemy-helpers.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
+import { depthOf, FIELD, FRONT_FIELD, SIDE_FIELD, TICK_SECONDS, type Field } from "./field.ts";
 import { inCurrent, inRingwave, inTide, type Room } from "./pond-motions.ts";
 import type { GameState } from "./state.ts";
 
@@ -47,6 +47,8 @@ export type Extent = {
   highest: number;
   lowest: number;
   margin: number;
+  /** The field of the block. */
+  field: Field;
 };
 
 /** A body keeps at least this much room to the side edges and to the top edge of the field. */
@@ -54,6 +56,8 @@ const EDGE = 12;
 
 /** A block stays over this height: under it is the part of the field where Seven flies. */
 export const LOWEST_BODY = -FIELD.height / 2 + 160;
+/** The same in a level from the side: Seven has a deeper part of the field there. */
+const LOWEST_BODY_SIDE = SIDE_FIELD.bottom + 420;
 
 /** "orbit": the whole block flies in a circle, again and again. Each member circles in step with the others. */
 const ORBIT = { seconds: 7, high: 60 };
@@ -134,8 +138,10 @@ export function ownsEntry(motion: BlockMotion): boolean {
 }
 
 /** True if a member is in the field: only a member in the field attacks, and the bot looks only at these. */
-export function inView(point: Point): boolean {
-  return Math.abs(point.x) < FIELD.width / 2 - 10 && Math.abs(point.y) < FIELD.height / 2 - 10;
+export function inView(point: Point, field: Field = FRONT_FIELD): boolean {
+  return (
+    Math.abs(point.x) < field.right - 10 && point.y < field.top - 10 && point.y > field.bottom + 10
+  );
 }
 
 /** A member of a block: its place and its state. */
@@ -154,17 +160,18 @@ const ATTACK_INSET = 150;
  * A row of the lanes attacks only well inside the field (`ATTACK_INSET`). All kinds of blocks use this check.
  */
 export function mayAttack(state: GameState, member: Member & { kind: BlockKind }): boolean {
-  if (state.over !== null || member.state !== "formation" || !inView(member)) return false;
+  if (state.over !== null || member.state !== "formation" || !inView(member, state.field))
+    return false;
   const block = groupOf(state.wave, member.kind);
-  return block?.motion !== "lanes" || Math.abs(member.x) < FIELD.width / 2 - ATTACK_INSET;
+  return block?.motion !== "lanes" || Math.abs(member.x) < state.field.right - ATTACK_INSET;
 }
 
 /**
  * True if a member of a block waits at its place out of the field (a block that flies by, or a row of the lanes). The
  * bot ignores it.
  */
-export function awayInBlock(member: Member): boolean {
-  return member.state !== "entering" && !inView(member);
+export function awayInBlock(member: Member, field?: Field): boolean {
+  return member.state !== "entering" && !inView(member, field);
 }
 
 /** The members of a block spit this many times as often as usual: a block that flies by spits a short volley. */
@@ -176,7 +183,7 @@ export function volleyOf(block: AntGroup): number {
 function sideRoom(extent: Extent, halfWidth = extent.halfWidth): number {
   // A shape that is not in the middle (a formation that is not full) has less room at one side.
   const off = Math.abs(extent.middle.x);
-  return Math.max(FIELD.width / 2 - EDGE - extent.margin - halfWidth - (off < 1 ? 0 : off), 0);
+  return Math.max(extent.field.right - EDGE - extent.margin - halfWidth - (off < 1 ? 0 : off), 0);
 }
 
 /**
@@ -185,7 +192,8 @@ function sideRoom(extent: Extent, halfWidth = extent.halfWidth): number {
  */
 function downRoom(extent: Extent): number {
   const radius = extent.margin - BODY_GAP / 2;
-  return Math.max(extent.lowest - radius - LOWEST_BODY, 0);
+  const lowest = extent.field.view === "side" ? LOWEST_BODY_SIDE : LOWEST_BODY;
+  return Math.max(extent.lowest - radius - lowest, 0);
 }
 
 /** How far the block can move up: its highest body stays under the top edge. */
@@ -259,8 +267,10 @@ function splitOpen(seconds: number): number {
  * The offset of the flyby at a time: from out of the field at one side, over the field, out at the other side. While it
  * holds, it drifts by `drift`.
  */
-function flybyOffset(seconds: number, drift: number): Point {
-  const { inSeconds, holdSeconds, outSeconds, awaySeconds, heights, out } = FLYBY;
+function flybyOffset(seconds: number, drift: number, field: Field): Point {
+  const { inSeconds, holdSeconds, outSeconds, awaySeconds, heights } = FLYBY;
+  // In a level from the side, no block is wider than the narrow field: it waits nearer.
+  const out = field.view === "side" ? field.width : FLYBY.out;
   const cycle = inSeconds + holdSeconds + outSeconds + awaySeconds;
   const pass = Math.floor(seconds / cycle);
   const at = seconds - pass * cycle;
@@ -330,7 +340,8 @@ export function placeInMotion(
         x: shape.x + Math.sin(cycleAngle(ORBIT.seconds)) * reach,
         y:
           shape.y +
-          (Math.cos(cycleAngle(ORBIT.seconds)) - 1) * Math.min(ORBIT.high, downRoom(extent) / 2),
+          (Math.cos(cycleAngle(ORBIT.seconds)) - 1) *
+            Math.min(depthOf(extent.field, ORBIT.high), downRoom(extent) / 2),
       };
     case "figure8":
       return {
@@ -338,7 +349,7 @@ export function placeInMotion(
         y:
           shape.y +
           (Math.sin(2 * cycleAngle(FIGURE8.seconds)) - 1) *
-            Math.min(FIGURE8.high, downRoom(extent) / 2),
+            Math.min(depthOf(extent.field, FIGURE8.high), downRoom(extent) / 2),
       };
     case "pendulum": {
       const swing = Math.min(PENDULUM.mostSwing, sideRoom(extent));
@@ -358,7 +369,7 @@ export function placeInMotion(
     }
     case "dive": {
       const into = (seconds % DIVE.everySeconds) - (DIVE.everySeconds - DIVE.seconds);
-      const depth = Math.min(DIVE.depth, downRoom(extent));
+      const depth = Math.min(depthOf(extent.field, DIVE.depth), downRoom(extent));
       const dip = into > 0 ? Math.sin((Math.PI * into) / DIVE.seconds) ** 2 * depth : 0;
       return { x: shape.x + sway, y: shape.y - dip };
     }
@@ -379,7 +390,7 @@ export function placeInMotion(
     case "flyby": {
       // A low pass stays over the part of Seven, and the drift keeps the block in the field (with many members, a
       // block is lower and wider).
-      const offset = flybyOffset(seconds, Math.min(FLYBY.drift, sideRoom(extent)));
+      const offset = flybyOffset(seconds, Math.min(FLYBY.drift, sideRoom(extent)), extent.field);
       return { x: shape.x + offset.x, y: shape.y + Math.max(offset.y, -downRoom(extent)) };
     }
     case "ripple": {
@@ -391,7 +402,7 @@ export function placeInMotion(
       return { x: shape.x + sway, y: shape.y - high * (0.5 - 0.5 * Math.cos(phase)) };
     }
     case "lanes": {
-      const loop = FIELD.width + 2 * (extent.halfWidth + extent.margin + LANES.pad);
+      const loop = extent.field.width + 2 * (extent.halfWidth + extent.margin + LANES.pad);
       const way = isOneOf(ROW_FORMATIONS, block.formation) && slot.row % 2 === 1 ? -1 : 1;
       const moved = shape.x - extent.middle.x + way * (loop / 2 + LANES.speed * seconds);
       return { x: moved - loop * Math.floor(moved / loop + 0.5), y: shape.y };
@@ -400,7 +411,7 @@ export function placeInMotion(
       const free = sideRoom(extent);
       const across = free > 0 ? zigzag(0.25 + (BOUNCE.speedX * seconds) / (4 * free)) : 0;
       const down = 0.5 - 0.5 * zigzag(seconds / (2 * BOUNCE.downSeconds));
-      const depth = Math.min(BOUNCE.depth, downRoom(extent));
+      const depth = Math.min(depthOf(extent.field, BOUNCE.depth), downRoom(extent));
       return { x: shape.x + free * across, y: shape.y - depth * down };
     }
     case "sweep": {
@@ -420,7 +431,11 @@ export function placeInMotion(
       };
     }
     case "dart": {
-      const offset = dartOffset(seconds, sideRoom(extent), Math.min(DART.depth, downRoom(extent)));
+      const offset = dartOffset(
+        seconds,
+        sideRoom(extent),
+        Math.min(depthOf(extent.field, DART.depth), downRoom(extent)),
+      );
       return { x: shape.x + offset.x, y: shape.y + offset.y };
     }
     case "march": {
@@ -528,7 +543,7 @@ function cloudPlace(
 ): Point {
   const room = 2 * extent.margin;
   const count = block.columns * block.rows;
-  const wide = FIELD.width - 2 * EDGE - room;
+  const wide = extent.field.width - 2 * EDGE - room;
   // A shape that turns counts as a little higher than it is: the cloud stays under the top edge.
   const top = Math.min(extent.highest, FIELD.height / 2 - EDGE - extent.margin);
   const high = top - extent.lowest + downRoom(extent);

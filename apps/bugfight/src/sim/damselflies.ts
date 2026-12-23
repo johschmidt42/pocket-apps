@@ -1,3 +1,4 @@
+import type { FieldView } from "../content/field-view.ts";
 import { DAMSELFLY, type DamselflyGroup } from "../content/dancers.ts";
 import { clamp, smooth } from "./curves.ts";
 import {
@@ -10,7 +11,7 @@ import {
   type Point,
 } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
+import { acrossOf, depthOf, FRONT_FIELD, SIDE_FIELD, TICK_SECONDS, type Field } from "./field.ts";
 import { alongPath, pathLength, samplePath } from "./paths.ts";
 import { random } from "./random.ts";
 import type { Damselfly, Enemy, GameState, Side } from "./state.ts";
@@ -20,8 +21,8 @@ import { aimPointOf } from "./target.ts";
 // Without breath, they hang still and take double damage. Two of them draw a wheel in the air, then they dart in mirror
 // pictures through the field. See `DAMSELFLY` in `content/dancers.ts`.
 
-/** They wait this far from the middle, over the side edges. */
-const OUTSIDE = FIELD.width / 2 + 90;
+/** They wait this far over the side edges. */
+const OUTSIDE = 90;
 /** The tries for a new place that is not near another one. */
 const TRIES = 12;
 /** The middle of the wheel and the lines of the dart keep this distance from the side edges. */
@@ -33,20 +34,24 @@ function between(state: GameState, [from = 0, to = 0]: readonly number[]): numbe
 }
 
 /** The place number `slot` of `count` at the start: spread over the width, by turns high and low. */
-function firstPlace(slot: number, count: number, top: number): Point {
+function firstPlace(slot: number, { count, top }: DamselflyGroup, field: Field): Point {
   const { area } = DAMSELFLY;
   return {
-    x: count <= 1 ? 0 : ((slot / (count - 1)) * 2 - 1) * area.x * 0.85,
-    y: top - area.down * (slot % 2 === 0 ? 0.15 : 0.6),
+    x: count <= 1 ? 0 : ((slot / (count - 1)) * 2 - 1) * acrossOf(field, area.x) * 0.85,
+    y: top - depthOf(field, area.down) * (slot % 2 === 0 ? 0.15 : 0.6),
   };
 }
 
 /** Adds the damselflies of a wave. They wait out of the field, each one at the side of its place. */
-export function addDamselflies(group: DamselflyGroup, enemies: Enemy[]): void {
+export function addDamselflies(
+  group: DamselflyGroup,
+  enemies: Enemy[],
+  field: Field = FRONT_FIELD,
+): void {
   for (let slot = 0; slot < group.count; slot++) {
-    const goal = firstPlace(slot, group.count, group.top);
+    const goal = firstPlace(slot, group, field);
     const side: Side = goal.x < 0 ? -1 : 1;
-    const x = side * OUTSIDE;
+    const x = side * (field.right + OUTSIDE);
     const y = goal.y + 60;
     enemies.push({
       kind: "damselfly",
@@ -108,6 +113,8 @@ function hang(state: GameState, fly: Damselfly): void {
 /** A new place: in its area, in the distance of a jerk, not near the place of another one. */
 function nextPlace(state: GameState, fly: Damselfly, top: number): Point {
   const { area, jerk } = DAMSELFLY;
+  const wide = acrossOf(state.field, area.x);
+  const down = depthOf(state.field, area.down);
   const others = state.enemies.filter(
     (enemy): enemy is Damselfly => enemy.kind === "damselfly" && enemy.id !== fly.id,
   );
@@ -116,8 +123,8 @@ function nextPlace(state: GameState, fly: Damselfly, top: number): Point {
     const angle = random(state) * 2 * Math.PI;
     const reach = between(state, [jerk.least, jerk.most]);
     goal = {
-      x: clamp(fly.x + Math.cos(angle) * reach, -area.x, area.x),
-      y: clamp(fly.y + Math.sin(angle) * reach * 0.7, top - area.down, top),
+      x: clamp(fly.x + Math.cos(angle) * reach, -wide, wide),
+      y: clamp(fly.y + Math.sin(angle) * reach * 0.7, top - down, top),
     };
     const { x, y } = goal;
     const free = others.every((other) => Math.hypot(other.goalX - x, other.goalY - y) > area.apart);
@@ -151,7 +158,7 @@ export function stepAside(state: GameState, fly: Damselfly, events: SimEvent[]):
     stones += 1;
     if (way !== null) continue;
     let side = across >= 0 ? 1 : -1;
-    if (Math.abs(fly.x + alongY * side * distance) > FIELD.width / 2 - EDGE) side = -side;
+    if (Math.abs(fly.x + alongY * side * distance) > state.field.right - EDGE) side = -side;
     way = { x: alongY * side * distance, y: -alongX * side * distance };
   }
   if (way === null) return;
@@ -163,7 +170,7 @@ export function stepAside(state: GameState, fly: Damselfly, events: SimEvent[]):
 
 /** The line of the dart for the right one, from the top of the wheel: the middle of the wheel is x = 0. */
 const { half } = DAMSELFLY.dart;
-const DART = samplePath([
+const DART_POINTS: readonly Point[] = [
   { x: DAMSELFLY.wheel.radius[1] ?? 60, y: DAMSELFLY.wheel.height },
   { x: half * 0.9, y: 110 },
   { x: half, y: -20 },
@@ -173,12 +180,29 @@ const DART = samplePath([
   { x: half + 250, y: -405 },
   { x: half + 420, y: -350 },
   { x: half + 560, y: -200 },
-]);
-const DART_SECONDS = pathLength(DART) / DAMSELFLY.dart.speed;
+];
+
+/** A height of the wheel or of the dart in this field: as far from the top, in the measure of the field. */
+const heightIn = (field: Field, y: number): number => field.top - depthOf(field, field.top - y);
+
+/** The line of the dart in a field. In a level from the side, it is longer, and it turns out more tightly at its end. */
+function dartIn(field: Field) {
+  const line = samplePath(
+    DART_POINTS.map(({ x, y }) => ({
+      x: x > half ? half + acrossOf(field, x - half) : x,
+      y: heightIn(field, y),
+    })),
+  );
+  return { line, seconds: pathLength(line) / DAMSELFLY.dart.speed };
+}
+const DARTS: Record<FieldView, ReturnType<typeof dartIn>> = {
+  front: dartIn(FRONT_FIELD),
+  side: dartIn(SIDE_FIELD),
+};
 
 /** The point of the line of a damselfly in the wheel, at a part of it (0 to 1). */
-export function dartPoint(fly: Damselfly, part: number): Point {
-  const { x, y } = alongPath(DART, part);
+export function dartPoint(fly: Damselfly, part: number, view: FieldView = "front"): Point {
+  const { x, y } = alongPath(DARTS[view].line, part);
   return { x: fly.wheelX + fly.side * x, y };
 }
 
@@ -186,8 +210,8 @@ export function dartPoint(fly: Damselfly, part: number): Point {
  * The part of its line where it is now: 0 in the wheel while its line shows, then up to 1. Null without a line: the view
  * draws the warning with it, and the bot gets out of the way.
  */
-export function dartPart(fly: Damselfly): number | null {
-  if (fly.state === "darting") return partOf(fly, DART_SECONDS);
+export function dartPart(fly: Damselfly, view: FieldView = "front"): number | null {
+  if (fly.state === "darting") return partOf(fly, DARTS[view].seconds);
   return fly.state === "circling" && isLocked(fly) ? 0 : null;
 }
 
@@ -215,7 +239,7 @@ function inWheel(fly: Damselfly, part: number): Point {
 
 /** The wheel follows Seven to the sides: one of its two lines goes through his place. */
 function follow(state: GameState, fly: Damselfly): void {
-  const most = FIELD.width / 2 - EDGE - half;
+  const most = state.field.right - EDGE - half;
   const wanted = clamp(aimPointOf(state, fly).x + fly.aside, -most, most);
   const step = DAMSELFLY.wheel.follow * TICK_SECONDS;
   fly.wheelX += clamp(wanted - fly.wheelX, -step, step);
@@ -283,9 +307,9 @@ export function moveDamselfly(
       return;
     }
     case "darting": {
-      const part = partOf(fly, DART_SECONDS);
-      aimAt(fly, dartPoint(fly, Math.min(part + 0.04, 1)));
-      const at = dartPoint(fly, part);
+      const part = partOf(fly, DARTS[state.field.view].seconds);
+      aimAt(fly, dartPoint(fly, Math.min(part + 0.04, 1), state.field.view));
+      const at = dartPoint(fly, part, state.field.view);
       fly.x = at.x;
       fly.y = at.y;
       if (part < 1) return;
@@ -307,8 +331,8 @@ function nextHome(state: GameState, fly: Damselfly, group: DamselflyGroup): Poin
   const { area } = DAMSELFLY;
   const side = fly.x < 0 ? -1 : 1;
   return {
-    x: side * area.x * between(state, [0.35, 1]),
-    y: group.top - area.down * random(state) * 0.8,
+    x: side * acrossOf(state.field, area.x) * between(state, [0.35, 1]),
+    y: group.top - depthOf(state.field, area.down) * random(state) * 0.8,
   };
 }
 
@@ -358,17 +382,22 @@ export function startWheels(state: GameState, free: Damselfly[]): void {
   const pair = ready.toSorted((one, other) => far(one) - far(other)).slice(0, 2);
   // The wheel goes to the side on which the field has more room, else by the dice.
   const player = aimPointOf(state, null);
-  const roomy = Math.abs(player.x) > 300 ? -Math.sign(player.x) : random(state) < 0.5 ? -1 : 1;
+  const roomy =
+    Math.abs(player.x) > acrossOf(state.field, 300)
+      ? -Math.sign(player.x)
+      : random(state) < 0.5
+        ? -1
+        : 1;
   const ordered = pair.toSorted((one, other) => one.x - other.x);
   for (const [index, fly] of ordered.entries()) {
     fly.side = alone ? (roomy === 1 ? -1 : 1) : index === 0 ? -1 : 1;
     fly.aside = roomy * half;
     fly.wheelX = clamp(
       player.x + fly.aside,
-      half + EDGE - FIELD.width / 2,
-      FIELD.width / 2 - EDGE - half,
+      half + EDGE - state.field.right,
+      state.field.right - EDGE - half,
     );
-    fly.wheelY = DAMSELFLY.wheel.height;
+    fly.wheelY = heightIn(state.field, DAMSELFLY.wheel.height);
     setOff(fly, inWheel(fly, 0), "joining");
   }
   attack.ticks = ticksOf(DAMSELFLY.attackEverySeconds);

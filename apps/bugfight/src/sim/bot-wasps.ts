@@ -1,6 +1,6 @@
 import { HORNET, NEST, WASP } from "../content/enemies.ts";
 import type { Point } from "./enemy-helpers.ts";
-import { FIELD } from "./field.ts";
+import type { Field } from "./field.ts";
 import { isHornetHunting } from "./hornets.ts";
 import { PLAYER_MARGIN, type GameState, type Hornet, type Wasp } from "./state.ts";
 import { isHunting } from "./wasps.ts";
@@ -80,22 +80,20 @@ function hornetGhostOf(hornet: Hornet): Ghost {
 }
 
 /** The bot stays in the field: the same limits as in `step()`. */
-function clampToField(point: Point): Point {
-  const maxX = FIELD.width / 2 - PLAYER_MARGIN;
-  const maxY = FIELD.height / 2 - PLAYER_MARGIN;
+function clampToField({ left, right, top, bottom }: Field, point: Point): Point {
   return {
-    x: Math.min(Math.max(point.x, -maxX), maxX),
-    y: Math.min(Math.max(point.y, -maxY), maxY),
+    x: Math.min(Math.max(point.x, left + PLAYER_MARGIN), right - PLAYER_MARGIN),
+    y: Math.min(Math.max(point.y, bottom + PLAYER_MARGIN), top - PLAYER_MARGIN),
   };
 }
 
 /** How safe a direction is: the nearest that a wasp comes in the look ahead, less a part for a way up to the swarm. */
-function safetyOf(start: Point, direction: Point, wasps: (Wasp | Hornet)[]): number {
+function safetyOf(field: Field, start: Point, direction: Point, wasps: (Wasp | Hornet)[]): number {
   const ghosts = wasps.map(ghostOf);
   let bot = start;
   let nearest = Infinity;
   for (let time = 0; time < LOOK_SECONDS; time += LOOK_STEP) {
-    bot = clampToField({
+    bot = clampToField(field, {
       x: bot.x + direction.x * BOT_SPEED * LOOK_STEP,
       y: bot.y + direction.y * BOT_SPEED * LOOK_STEP,
     });
@@ -130,14 +128,14 @@ export function dodgeWasps(state: GameState, want: Point, step: number): Point |
   const plan = { x: want.x - player.x, y: want.y - player.y };
   const length = Math.hypot(plan.x, plan.y);
   const own = length < 1 ? { x: 0, y: 0 } : { x: plan.x / length, y: plan.y / length };
-  if (safetyOf(player, own, wasps) >= SAFE_DISTANCE) return undefined;
+  if (safetyOf(state.field, player, own, wasps) >= SAFE_DISTANCE) return undefined;
   // A safe direction near the own plan is best. If no direction is safe, the safest one is best.
   let best = own;
   let bestScore = -Infinity;
   for (let index = 0; index < DIRECTIONS; index++) {
     const angle = (2 * Math.PI * index) / DIRECTIONS;
     const direction = { x: Math.cos(angle), y: Math.sin(angle) };
-    const safety = Math.min(safetyOf(player, direction, wasps), SAFE_DISTANCE);
+    const safety = Math.min(safetyOf(state.field, player, direction, wasps), SAFE_DISTANCE);
     const score = safety + (direction.x * own.x + direction.y * own.y) * PLAN_WEIGHT;
     if (score > bestScore) {
       bestScore = score;

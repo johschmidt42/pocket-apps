@@ -1,5 +1,7 @@
 import type { LampPlan } from "./lamps.ts";
 import type { FlytrapPlan } from "./flytraps.ts";
+import type { SeedheadPlan } from "./seedheads.ts";
+import type { PinwheelGroup } from "./pinwheel.ts";
 import type { FeedingGroup } from "./feeding.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import {
@@ -32,6 +34,8 @@ import type { StriderGroup, WhirligigGroup } from "./swimmers.ts";
 import type { MealmothGroup, SilverfishGroup } from "./lightfolk.ts";
 import type { FroghopperGroup, FungusGnatGroup, WhiteflyGroup } from "./pests.ts";
 import type { OwlButterflyGroup } from "./owlbutterflies.ts";
+import type { CicadaGroup, CrabSpiderGroup, RobberFlyGroup } from "./hunters.ts";
+import type { ClickBeetleGroup, LocustGroup } from "./hoppers.ts";
 import type { SceneName } from "./scenes.ts";
 import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
@@ -43,7 +47,9 @@ import type { FrogGroup } from "./frog.ts";
 import type { StormGroup } from "./storm.ts";
 import type { CandleGroup } from "./candles.ts";
 import type { PoisonGroup } from "./poison.ts";
+import type { HarvesterGroup } from "./harvester.ts";
 import type { HeatGroup } from "./heat.ts";
+import type { BaleGroup } from "./bales.ts";
 import type { MousetrapGroup } from "./mousetraps.ts";
 import type { SwatterGroup } from "./swatter.ts";
 import { CENTIPEDE, type CentipedeGroup, type CentipedeSegmentGroup } from "./centipede.ts";
@@ -65,7 +71,15 @@ import {
 } from "./caddis.ts";
 import { DEATHWATCH, type DeathwatchGroup, type DeathwatchPartGroup } from "./deathwatch.ts";
 import { ATLAS_LAMPS, ATLAS_MOTH, type AtlasMothGroup } from "./atlasmoth.ts";
+import {
+  BLACK_BIKER,
+  type BikerBeeGroup,
+  type BikerPostGroup,
+  type BlackBikerGroup,
+} from "./blackbiker.ts";
+import { DIVA, type DivaChoirGroup, type DivaGroup } from "./diva.ts";
 import { IRON_WOODLOUSE, type IronPartGroup, type IronWoodlouseGroup } from "./ironwoodlouse.ts";
+import { GREEN_KNIGHT, type GreenKnightGroup, type KnightCourtGroup } from "./greenknight.ts";
 import { MANTIS, type MantisBroodGroup, type MantisGroup } from "./mantis.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
@@ -137,6 +151,8 @@ export type Wave = {
   lamps?: LampPlan;
   /** The Venus flytraps of the greenhouse (chapter 6). */
   flytraps?: FlytrapPlan;
+  /** The ripe heads of the sunflower field (chapter 7). */
+  seedheads?: SeedheadPlan;
   ants?: AntGroup;
   /** The block of carpenter ants: a block as the one of the flying ants. */
   carpenters?: AntGroup;
@@ -254,6 +270,13 @@ export type Wave = {
   dragonfly?: DragonflyGroup;
   /** The Atlas Moth: a mini boss of chapter 6 (see `content/atlasmoth.ts`). */
   atlasMoth?: AtlasMothGroup;
+  /** The Black Biker: a mini boss of chapter 7 (see `content/blackbiker.ts`), the post of the fence and its gang. */
+  blackBiker?: BlackBikerGroup;
+  bikerPosts?: BikerPostGroup;
+  bikerBees?: BikerBeeGroup;
+  /** The Diva: a mini boss of chapter 7, and the old shells of her chorus (see `content/diva.ts`). */
+  diva?: DivaGroup;
+  divaChoir?: DivaChoirGroup;
   /** The wasp queen: the boss of chapter 3 (see `content/waspqueen.ts`), her walls of paper and her guard. */
   waspQueen?: WaspQueenGroup;
   paperWalls?: PaperWallGroup;
@@ -275,6 +298,10 @@ export type Wave = {
   mantis?: MantisGroup;
   oothecas?: MantisBroodGroup;
   mantisNymphs?: MantisBroodGroup;
+  /** The Green Knight: the boss of chapter 7 (see `content/greenknight.ts`), his squires and his shield. */
+  greenKnight?: GreenKnightGroup;
+  knightSquires?: KnightCourtGroup;
+  knightShields?: KnightCourtGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -317,10 +344,24 @@ export type Wave = {
   poison?: PoisonGroup;
   /** The drops on the glass of the roof: only in the hazard level of the midday heat of chapter 6 (`content/heat.ts`). */
   heat?: HeatGroup;
+  /** The toy pinwheel: only in its hazard level of chapter 7 (see `content/pinwheel.ts`). */
+  pinwheel?: PinwheelGroup;
+  /** The combine harvester: only in its hazard level of chapter 7 (see `content/harvester.ts`). */
+  harvester?: HarvesterGroup;
+  /** The bales of straw in the storm: only in their hazard level of chapter 7 (`content/bales.ts`). */
+  bales?: BaleGroup;
   /** The block of mealybugs, each one with the ant that carries it (see `content/mealybugs.ts`). */
   mealybugs?: AntGroup;
   /** The owl butterflies on their loops (see `content/owlbutterflies.ts`). */
   owlbutterflies?: OwlButterflyGroup;
+  /** Three hunters of the sunflower field (see `content/hunters.ts`): the crab spiders, the robber flies and the cicadas. */
+  crabspiders?: CrabSpiderGroup;
+  robberflies?: RobberFlyGroup;
+  cicadas?: CicadaGroup;
+  /** The locusts: a river over the whole field (see `content/hoppers.ts`). */
+  locusts?: LocustGroup;
+  /** The click beetles (see `content/hoppers.ts`). */
+  clickbeetles?: ClickBeetleGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -446,10 +487,23 @@ export const GROUP_OF = {
   mealybug: "mealybugs",
   herder: "mealybugs",
   owlbutterfly: "owlbutterflies",
+  crabspider: "crabspiders",
+  robberfly: "robberflies",
+  cicada: "cicadas",
   mantis: "mantis",
   ootheca: "oothecas",
   mantisnymph: "mantisNymphs",
   atlasmoth: "atlasMoth",
+  locust: "locusts",
+  clickbeetle: "clickbeetles",
+  blackbiker: "blackBiker",
+  bikerpost: "bikerPosts",
+  bikerbee: "bikerBees",
+  diva: "diva",
+  divachoir: "divaChoir",
+  greenknight: "greenKnight",
+  knightsquire: "knightSquires",
+  knightshield: "knightShields",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -766,6 +820,11 @@ export const ENEMY_CHOICES = [
   "froghoppers",
   "mealybugs",
   "owlbutterflies",
+  "crabspiders",
+  "robberflies",
+  "cicadas",
+  "locusts",
+  "clickbeetles",
   "all",
 ] as const;
 
@@ -823,6 +882,11 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   froghoppers: ["froghopper"],
   mealybugs: ["mealybug", "herder"],
   owlbutterflies: ["owlbutterfly"],
+  crabspiders: ["crabspider"],
+  robberflies: ["robberfly"],
+  cicadas: ["cicada"],
+  locusts: ["locust"],
+  clickbeetles: ["clickbeetle"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -990,6 +1054,16 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   },
   // 4 owl butterflies on wide loops. Closed, they take half the damage; open, they shoot, and they take double.
   owlbutterflies: { owlbutterflies: { count: 4, top: 250 } },
+  // 8 crab spiders on petals that drift down, between empty petals. They leap at Seven on a thread.
+  crabspiders: { crabspiders: { count: 8, top: 330 } },
+  // 6 robber flies at the edges. Their aim line goes to the place where Seven will be.
+  robberflies: { robberflies: { count: 6, top: 330 } },
+  // 5 cicadas on stalks. They sing one after the other: rings with one gap.
+  cicadas: { cicadas: { count: 5, top: 350 } },
+  // 40 locusts in one river. It crosses the field in wide curves, and comes back until it is shot.
+  locusts: { locusts: { count: 40 } },
+  // 5 click beetles. Two of them dive at the same time: the others lie on their backs, or wait at the top.
+  clickbeetles: { clickbeetles: { count: 5, top: 320 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its
@@ -1028,6 +1102,9 @@ export const BOSS_CHOICES = [
   "walkingleaf",
   "mantis",
   "atlasmoth",
+  "blackbiker",
+  "diva",
+  "greenknight",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -1043,6 +1120,7 @@ export const CHAPTER_BOSSES = [
   "giantmosquito",
   "ironwoodlouse",
   "mantis",
+  "greenknight",
 ] as const satisfies BossChoice[];
 export type ChapterBoss = (typeof CHAPTER_BOSSES)[number];
 
@@ -1067,6 +1145,9 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   walkingleaf: ["walkingleaf"],
   mantis: ["mantis"],
   atlasmoth: ["atlasmoth"],
+  blackbiker: ["blackbiker"],
+  diva: ["diva", "divachoir"],
+  greenknight: ["greenknight"],
 };
 
 /** The wave of each boss fight. */
@@ -1144,6 +1225,19 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   },
   // It brings the two grow lamps of the palm house: a lamp that flares draws it in.
   atlasmoth: { atlasMoth: { top: 190 }, lamps: ATLAS_LAMPS },
+  // The post of the old fence comes with the ground, its gang only when it calls it.
+  blackbiker: {
+    blackBiker: { top: 215 },
+    bikerPosts: { count: 1 },
+    bikerBees: { count: 0 },
+  },
+  diva: { diva: { bud: 1 }, divaChoir: { count: 0 } },
+  // His squires come only when he calls them, and his shield only in phase 4.
+  greenknight: {
+    greenKnight: { top: 205 },
+    knightSquires: { count: 0 },
+    knightShields: { count: 0 },
+  },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -1169,4 +1263,7 @@ export const BOSS_INFO: {
   walkingleaf: WALKING_LEAF,
   mantis: MANTIS,
   atlasmoth: ATLAS_MOTH,
+  blackbiker: BLACK_BIKER,
+  diva: DIVA,
+  greenknight: GREEN_KNIGHT,
 };

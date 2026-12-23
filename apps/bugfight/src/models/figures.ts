@@ -49,6 +49,9 @@ import { paperWall } from "./paperwall.ts";
 import { waspGuard } from "./waspguard.ts";
 import { waspQueen } from "./waspqueen.ts";
 import { giantMosquito } from "./giantmosquito.ts";
+import { greenKnight } from "./greenknight.ts";
+import { knightShield } from "./knightshield.ts";
+import { knightSquire } from "./knightsquire.ts";
 import { mantis } from "./mantis.ts";
 import { mantisNymph } from "./mantisnymph.ts";
 import { ootheca } from "./ootheca.ts";
@@ -56,6 +59,11 @@ import { eggRaft } from "./eggraft.ts";
 import { wriggler } from "./wriggler.ts";
 import { hatchling } from "./hatchling.ts";
 import { atlasMoth } from "./atlasmoth.ts";
+import { bikerBee } from "./bikerbee.ts";
+import { bikerPost } from "./bikerpost.ts";
+import { blackBiker } from "./blackbiker.ts";
+import { diva } from "./diva.ts";
+import { divaChoir } from "./divachoir.ts";
 import { princess } from "./princess.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
@@ -104,6 +112,11 @@ import { froghopper } from "./froghopper.ts";
 import { mealybug } from "./mealybug.ts";
 import { herder } from "./herder.ts";
 import { owlbutterfly } from "./owlbutterfly.ts";
+import { crabspider } from "./crabspider.ts";
+import { robberfly } from "./robberfly.ts";
+import { cicada } from "./cicada.ts";
+import { locust } from "./locust.ts";
+import { clickbeetle } from "./clickbeetle.ts";
 import { whirligig } from "./whirligig.ts";
 import { strider } from "./strider.ts";
 import { damselfly } from "./damselfly.ts";
@@ -207,6 +220,11 @@ export const FIGURES: Figure[] = [
   mealybug,
   herder,
   owlbutterfly,
+  crabspider,
+  robberfly,
+  cicada,
+  locust,
+  clickbeetle,
   strider,
   damselfly,
   mayfly,
@@ -262,5 +280,13 @@ export const FIGURES: Figure[] = [
   mantis,
   ootheca,
   mantisNymph,
+  greenKnight,
+  knightSquire,
+  knightShield,
   atlasMoth,
+  blackBiker,
+  bikerPost,
+  bikerBee,
+  diva,
+  divaChoir,
 ];

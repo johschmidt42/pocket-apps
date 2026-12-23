@@ -64,7 +64,7 @@ export type WaveItem = z.infer<typeof waveItemSchema>;
 export const WAVE_ITEMS: readonly WaveItem[] = [...WAVE_CHOICES, RANDOM];
 
 /** The families of the enemies on the setup screen: it shows one family at a time. */
-export const FAMILIES = ["ants", "wings", "beetles", "crawlers"] as const;
+export const FAMILIES = ["ants", "wings", "beetles", "crawlers", "field"] as const;
 export type Family = (typeof FAMILIES)[number];
 
 /** The choices of each family. Each choice of a wave is in one family. */
@@ -129,6 +129,8 @@ export const FAMILY_CHOICES: Record<Family, readonly (typeof WAVE_CHOICES)[numbe
     "silverfish",
     "mealybugs",
   ],
+  // The guests of the sunflower field (chapter 7): the wings and the beetles are full.
+  field: ["locusts", "clickbeetles", "crabspiders", "robberflies", "cicadas"],
 };
 
 /** The family of an item of a wave, or `null`: the dice has none. */
@@ -287,6 +289,11 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
   froghoppers: ["froghoppers"],
   mealybugs: ["mealybugs"],
   owlbutterflies: ["owlbutterflies"],
+  crabspiders: ["crabspiders"],
+  robberflies: ["robberflies"],
+  cicadas: ["cicadas"],
+  locusts: ["locusts"],
+  clickbeetles: ["clickbeetles"],
   all: ["ants", "mosquitoes", "caterpillars", "earwigs", "beetles", "bombardiers"],
 };
 
@@ -295,7 +302,7 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
  * each of these groups gets its own band. The other groups have their places at the edges (the earwigs), on their
  * threads (the weavers, the mothers), low on blades of grass (the glowworms), or they come one after the other (the
  * caterpillars). The house flies, the damselflies, the mayflies, the cellar spiders, the silverfish (on the floor) and
- * the owl butterflies (on their wide loops) need the whole upper part of the field. The row of the
+ * the owl butterflies (on their wide loops) need the whole upper part of the field, and the river of the locusts all of it. The row of the
  * trap-jaw ants is over the blocks: a block can dive or circle down (`BAND_MOTIONS`), and all blocks under it move with it.
  * The wood ants have the highest band of the blocks: their fans aim at Seven, and from high up, the gaps of a fan are wide.
  */
@@ -338,6 +345,7 @@ const BANDED: GroupKey[] = [
   "millipedes",
   // They sit on the leaves, under all that flies.
   "froghoppers",
+  "clickbeetles",
 ];
 
 /** The height of each band, for 2 and for 3 groups in bands. One group keeps its own height. */
@@ -378,6 +386,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
   const scaledWave: LooseWave = {
     lamps: wave.lamps,
     flytraps: wave.flytraps,
+    seedheads: wave.seedheads,
     ants: block(wave.ants),
     carpenters: block(wave.carpenters),
     fireants: block(wave.fireants),
@@ -437,6 +446,11 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     whiteflies: withCount(wave.whiteflies),
     froghoppers: withCount(wave.froghoppers),
     owlbutterflies: withCount(wave.owlbutterflies),
+    crabspiders: withCount(wave.crabspiders),
+    robberflies: withCount(wave.robberflies),
+    cicadas: withCount(wave.cicadas),
+    locusts: withCount(wave.locusts),
+    clickbeetles: withCount(wave.clickbeetles),
     weavers: withCount(wave.weavers),
     argiopes: withCount(wave.argiopes),
     mothers: withCount(wave.mothers),
@@ -457,6 +471,9 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     mantis: wave.mantis,
     oothecas: wave.oothecas,
     mantisNymphs: wave.mantisNymphs,
+    greenKnight: wave.greenKnight,
+    knightSquires: wave.knightSquires,
+    knightShields: wave.knightShields,
     centipede: wave.centipede,
     centipedeSegments: wave.centipedeSegments,
     harvestman: wave.harvestman,
@@ -485,6 +502,11 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     fallenLeaves: wave.fallenLeaves,
     leafNymphs: wave.leafNymphs,
     atlasMoth: wave.atlasMoth,
+    blackBiker: wave.blackBiker,
+    bikerPosts: wave.bikerPosts,
+    bikerBees: wave.bikerBees,
+    diva: wave.diva,
+    divaChoir: wave.divaChoir,
     // The aphids come only in a lesson: the amount does not change them.
     aphids: wave.aphids,
     // The rain comes only in its level: the amount does not change it.
@@ -510,6 +532,9 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     // The guests of the hazards of the greenhouse come in their own small waves: the amount does not change them.
     poison: wave.poison,
     heat: wave.heat,
+    pinwheel: wave.pinwheel,
+    harvester: wave.harvester,
+    bales: wave.bales,
   };
   return withoutEmpty(scaledWave);
 }

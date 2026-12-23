@@ -1,4 +1,10 @@
-import { CAMPAIGN, wavesOfLevel, type CampaignLevel, type PartId } from "../content/campaign.ts";
+import {
+  CAMPAIGN,
+  viewOfLevel,
+  wavesOfLevel,
+  type CampaignLevel,
+  type PartId,
+} from "../content/campaign.ts";
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import type { WeaponName } from "../content/weapons.ts";
 import { createBot } from "./bot.ts";
@@ -87,7 +93,12 @@ export function waveLevelsOf(chapter: PartId): { id: string; level: CampaignLeve
 export function playLevel(chapter: PartId, level: CampaignLevel, seed: number, gun: Gun) {
   const [first = {}, ...next] = wavesOfLevel(level);
   const tougher = CAMPAIGN.find((part) => part.id === chapter)?.tougher ?? {};
-  const state = createState(seed, first, { next, drops: 1, tougher });
+  const state = createState(seed, first, {
+    next,
+    drops: 1,
+    tougher,
+    view: viewOfLevel(level),
+  });
   Object.assign(state.player, {
     primary: "seeds",
     weapon: "seeds",

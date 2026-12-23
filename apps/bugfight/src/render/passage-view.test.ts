@@ -26,6 +26,18 @@ describe("the passage to the next picture of a place", () => {
     view.dispose();
   });
 
+  it("is dark at once when the camera turns", () => {
+    const view = createPassageView();
+    const change = vi.fn();
+    view.start(change, true);
+    expect(change).toHaveBeenCalledOnce();
+    expect((view.object.material as { opacity: number }).opacity).toBeGreaterThan(0.9);
+    view.update(2);
+    expect(change).toHaveBeenCalledOnce();
+    expect(view.object.visible).toBe(false);
+    view.dispose();
+  });
+
   it("changes the picture at once when it ends early, and not at all when it is cancelled", () => {
     const view = createPassageView();
     const first = vi.fn();

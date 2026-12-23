@@ -4,7 +4,6 @@ import { clamp } from "./curves.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { isReachable } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD } from "./field.ts";
 import { touchesTarget } from "./hits.ts";
 import type { GameState, Pod, SpecialBurst } from "./state.ts";
 import { hasFeature } from "./upgrades.ts";
@@ -28,8 +27,8 @@ const EDGE = 40;
 export function openPods(state: GameState, { x, y, size, power }: SpecialBurst): void {
   const wide = Math.max(...TOUCH_ME_NOT.places.map((place) => place.x));
   const high = Math.max(...TOUCH_ME_NOT.places.map((place) => place.y));
-  const middleX = clamp(x, -FIELD.width / 2 + wide + EDGE, FIELD.width / 2 - wide - EDGE);
-  const middleY = Math.min(y, FIELD.height / 2 - high - EDGE);
+  const middleX = clamp(x, state.field.left + wide + EDGE, state.field.right - wide - EDGE);
+  const middleY = Math.min(y, state.field.top - high - EDGE);
   for (const place of TOUCH_ME_NOT.places) {
     state.pods.push({
       x,

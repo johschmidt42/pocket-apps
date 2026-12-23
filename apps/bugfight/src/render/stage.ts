@@ -15,7 +15,8 @@ import {
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { FIELD } from "../sim/field.ts";
+import type { FieldView } from "../content/field-view.ts";
+import { FIELD, SIDE_MIDDLE } from "../sim/field.ts";
 import { GlowPass } from "./glow-pass.ts";
 import { OutputSmoothingPass } from "./output-smoothing.ts";
 import {
@@ -58,6 +59,8 @@ export type Stage = {
   canvas: HTMLCanvasElement;
   /** Moves the camera away from the center of the field, in field units. For the screen shake. */
   setCameraOffset: (x: number, y: number) => void;
+  /** Turns the camera for a level from the side: up in the field is then right on the screen, and right is down. */
+  setView: (view: FieldView) => void;
   render: () => void;
   /**
    * Makes the shader programs of `object` and sends its pictures to the graphics card now. Without it, three.js does
@@ -277,12 +280,21 @@ export function createStage(container: HTMLElement, picture: PictureOptions = {}
     composer.render();
   };
 
+  /** The place of the camera in the height of the field: the middle of what it shows. */
+  let middle = 0;
+
   return {
     scene,
     canvas,
     setCameraOffset(x, y) {
       camera.position.x = x;
-      camera.position.y = y;
+      camera.position.y = middle + y;
+    },
+    setView(view) {
+      const side = view === "side";
+      middle = side ? SIDE_MIDDLE : 0;
+      camera.rotation.z = side ? Math.PI / 2 : 0;
+      camera.position.y = middle;
     },
     render: () => {
       measure();

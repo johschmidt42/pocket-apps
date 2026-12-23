@@ -62,12 +62,14 @@ const NO_REMAINS: ReadonlySet<EnemyKindName> = new Set<EnemyKindName>([
   "bigseed",
   "leafblade",
   "fallenleaf",
+  "divachoir",
   "stagbranch",
   "ironpart",
   "caddispart",
   "caddisthing",
   "caddisnet",
   "deathwatchpart",
+  "bikerpost",
   "paperwall",
   "nest",
   "eggcluster",
@@ -81,6 +83,8 @@ const NO_REMAINS: ReadonlySet<EnemyKindName> = new Set<EnemyKindName>([
   "centipedesegment",
   "harvestmanfoot",
   "mosquitodouble",
+  // Iron, not an animal.
+  "knightshield",
 ]);
 
 /**
@@ -161,6 +165,11 @@ const STAIN_COLORS: Partial<Record<EnemyKindName, string>> = {
   mealybug: "#b07a84",
   herder: "#6a4a40",
   owlbutterfly: "#c9a35e",
+  crabspider: "#c9b26a",
+  robberfly: "#a8854a",
+  cicada: "#a3a552",
+  locust: "#d9b45a",
+  clickbeetle: "#a87a44",
   seedcracker: "#8a5a44",
   giantcutter: "#b04e24",
   bulletant: "#8a5040",
@@ -184,7 +193,12 @@ const STAIN_COLORS: Partial<Record<EnemyKindName, string>> = {
   mantis: "#b9c93c",
   ootheca: "#cdb88c",
   mantisnymph: "#b9c93c",
+  greenknight: "#a9c25a",
+  knightsquire: "#a9c25a",
   atlasmoth: "#b0583a",
+  blackbiker: "#6a5a94",
+  bikerbee: "#6a5a94",
+  diva: "#a9c98f",
 };
 
 /** The color of a stain of a kind with no color in `STAIN_COLORS`: the juice of an insect, yellow green. */

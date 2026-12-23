@@ -1,0 +1,9 @@
+# Sounds of "The Harvester" (chapter 7, 2026-12-22). One take each.
+harvesterRumble	1	2.5	play	0	A huge combine harvester engine rumbles closer over a field, deep diesel growl, ground shaking, rattling metal, menacing cartoon machine
+harvesterHorn	1	1.4	play	0	A big old farm machine revs up and hoots its deep brassy horn once, angry, cartoon
+harvesterJam	1	1.2	play	0	A stone jams a big iron gear, a hard clank, grinding teeth, then a sudden hiss of steam
+harvesterBreak	1	2	play	0	A long metal reel breaks apart, snapping bars, a heavy iron crash, loose cogs roll away, steam hisses
+harvesterWipe	1	0.9	play	0	A giant rubber wiper sweeps fast over wet glass, a rubbery squeak with a heavy whoosh
+harvesterBlow	1	1.2	play	0	Hot smoke bursts out of a thick iron exhaust pipe, a deep chuffing blast with a rattle
+harvesterFuse	1	1	play	0	An electric fuse blows, a sharp crack, a fizzing spark shower and a falling hum
+harvesterStop	1	2.8	play	0	A huge engine coughs three times, sputters, winds down and dies with a long tired hiss of steam, comic

@@ -77,9 +77,11 @@ export function isCoatProof(kind: Enemy["kind"]): boolean {
     isBossKind(kind) ||
     kind === "caddispart" ||
     kind === "deathwatchpart" ||
+    kind === "bikerpost" ||
     kind === "pondtile" ||
     kind === "mosquitodouble" ||
-    kind === "roachkinghead"
+    kind === "roachkinghead" ||
+    kind === "knightshield"
   );
 }
 

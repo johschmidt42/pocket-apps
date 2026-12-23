@@ -27,6 +27,7 @@ import { DOLL_BLAST } from "./doll-look.ts";
 import { VORTEX_LEAVES } from "./garden-tool-looks.ts";
 import { bottleEffects, isBottleEvent } from "./bottle-effects.ts";
 import { isRollEvent, rollEffects } from "./roller-effects.ts";
+import { baleEffects, isBaleEvent } from "./bale-effects.ts";
 import { deathwatchEffects, isDeathwatchEvent, OAK_CHIPS } from "./deathwatch-effects.ts";
 import { CADDIS_CHIPS, caddisEffects, isCaddisEvent } from "./caddis-effects.ts";
 import { isWalkingLeafEvent, walkingLeafEffects } from "./walkingleaf-effects.ts";
@@ -39,10 +40,13 @@ import { isPondEvent, pondEffects } from "./pond-weather-effects.ts";
 import { cellarHazardEffects, isCellarHazardEvent } from "./cellar-hazard-effects.ts";
 import { isLonglegsEvent, longlegsEffects } from "./longlegs-effects.ts";
 import { isLightfolkEvent, lightfolkEffects } from "./lightfolk-effects.ts";
+import { harvesterEffects, isHarvesterEvent } from "./harvester-effects.ts";
 import { isPestEvent, pestEffects } from "./pests-effects.ts";
+import { hunterEffects, isHunterEvent } from "./hunters-effects.ts";
 import { isSwimmerEvent, swimmerEffects } from "./swimmer-effects.ts";
 import { crawlerEffects, crawlerTrails, isCrawlerEvent } from "./crawler-effects.ts";
 import { isSwarmEvent, swarmEffects } from "./swarm-effects.ts";
+import { hopperEffects, isHopperEvent } from "./hoppers-effects.ts";
 import { dancerEffects, isDancerEvent } from "./dancer-effects.ts";
 import { centipedeEffects, isCentipedeEvent, segmentBursts } from "./centipede-effects.ts";
 import { isShopEvent, shopEffects } from "./shop-effects.ts";
@@ -60,7 +64,10 @@ import {
   isDragonflyEvent,
 } from "./dragonfly-effects.ts";
 import { ATLAS_MOTH_CHIPS, atlasMothEffects, isAtlasMothEvent } from "./atlasmoth-effects.ts";
+import { BIKER_CHIPS, BIKER_WOOD, bikerEffects, isBikerEvent } from "./blackbiker-effects.ts";
+import { DIVA_CHIPS, divaEffects, isDivaEvent } from "./diva-effects.ts";
 import { creamRain, flylordEffects, flylordSkin, isFlylordEvent } from "./flylord-effects.ts";
+import { greenKnightEffects, isGreenKnightEvent } from "./greenknight-effects.ts";
 import { ironEffects, ironFallsApart, ironStroke, isIronEvent } from "./iron-effects.ts";
 import { isRoachKingEvent, roachKingEffects, roachKingSkin } from "./roachking-effects.ts";
 import { isStagEvent, stagEffects } from "./stag-effects.ts";
@@ -781,6 +788,13 @@ const BOSS_CHIPS: Partial<Record<EnemyKindName, Burst>> = {
   giantmosquito: MOSQUITO_CHIPS,
   mosquitodouble: MOSQUITO_CHIPS,
   atlasmoth: ATLAS_MOTH_CHIPS,
+  blackbiker: BIKER_CHIPS,
+  diva: DIVA_CHIPS,
+  // Old green iron, dull gold and his soft green.
+  greenknight: {
+    ...BOSS_SKIN,
+    colors: [new Color("#76856a"), new Color("#7d6430"), new Color("#c3d68f")],
+  },
 };
 
 /** The bits of a hit on a boss: some bosses change their body in the fight. */
@@ -939,6 +953,8 @@ function deathTrauma(kind: EnemyKindName): number {
   if (isBossKind(kind)) return TRAUMA.bossDied;
   // Many fruit flies die at once.
   if (kind === "fruitfly") return TRAUMA.enemyDied * 0.2;
+  // So do the locusts of a river.
+  if (kind === "locust") return TRAUMA.enemyDied * 0.4;
   return kind === "nest" ? TRAUMA.nestBroke : TRAUMA.enemyDied;
 }
 /** The longest move of the camera, in field units. */
@@ -1195,6 +1211,10 @@ export function createEffects(seed: number): Effects {
           emitBurst(event);
           continue;
         }
+        if (isGreenKnightEvent(event)) {
+          trauma = Math.max(trauma, greenKnightEffects(event, particles));
+          continue;
+        }
         if (isIronEvent(event)) {
           trauma = Math.max(trauma, ironEffects(event, particles));
           continue;
@@ -1223,6 +1243,14 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, atlasMothEffects(event, particles));
           continue;
         }
+        if (isBikerEvent(event)) {
+          trauma = Math.max(trauma, bikerEffects(event, particles));
+          continue;
+        }
+        if (isDivaEvent(event)) {
+          trauma = Math.max(trauma, divaEffects(event, particles));
+          continue;
+        }
         if (isFlylordEvent(event)) {
           trauma = Math.max(trauma, flylordEffects(event, particles));
           continue;
@@ -1243,6 +1271,10 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, rollEffects(event, particles));
           continue;
         }
+        if (isBaleEvent(event)) {
+          trauma = Math.max(trauma, baleEffects(event, particles));
+          continue;
+        }
         if (isGuestEvent(event)) {
           trauma = Math.max(trauma, guestEffects(event, particles));
           continue;
@@ -1253,6 +1285,10 @@ export function createEffects(seed: number): Effects {
         }
         if (isCrawlerEvent(event)) {
           trauma = Math.max(trauma, crawlerEffects(event, particles));
+          continue;
+        }
+        if (isHopperEvent(event)) {
+          trauma = Math.max(trauma, hopperEffects(event, particles));
           continue;
         }
         if (isSwarmEvent(event)) {
@@ -1295,8 +1331,16 @@ export function createEffects(seed: number): Effects {
           trauma = Math.max(trauma, lightfolkEffects(event, particles));
           continue;
         }
+        if (isHarvesterEvent(event)) {
+          trauma = Math.max(trauma, harvesterEffects(event, particles));
+          continue;
+        }
         if (isPestEvent(event)) {
           trauma = Math.max(trauma, pestEffects(event, particles));
+          continue;
+        }
+        if (isHunterEvent(event)) {
+          trauma = Math.max(trauma, hunterEffects(event, particles));
           continue;
         }
         if (isCentipedeEvent(event)) {
@@ -1480,6 +1524,7 @@ export function createEffects(seed: number): Effects {
               particles.burst(x, y, HIT_SPARKS);
             }
             if (enemy?.kind === "nest") particles.burst(enemy.x, enemy.y, PAPER_SCRAPS);
+            if (enemy?.kind === "bikerpost") particles.burst(player.x, enemy.y, BIKER_WOOD);
             if (enemy?.kind === "paperwall") particles.burst(enemy.x, enemy.y, WALL_SCRAPS);
             if (enemy !== undefined && isBoss(enemy)) {
               // A place on its body: the hits do not all spark at the same point.
@@ -1556,10 +1601,22 @@ export function createEffects(seed: number): Effects {
             particles.burst(event.x, event.y, LANDING_DUST);
             break;
           // The greenhouse: these have only a sound, or their own view draws them (`flytraps-view.ts`,
-          // `poison-view.ts`, `heat-view.ts`, `mantis-marks-view.ts`). Also the silk between cocoons (`silk-links-view.ts`).
+          // `poison-view.ts`, `heat-view.ts`, `mantis-marks-view.ts`), and the field (`seedheads-view.ts`, `pinwheel-view.ts`). Also the silk between cocoons (`silk-links-view.ts`).
           case "silk-shared":
           case "feeding-goal":
           case "feeding-swarm":
+          case "seedhead-shake":
+          case "seedhead-throw":
+          case "seedhead-ripe":
+          case "seedhead-hit":
+          case "pinwheel-push":
+          case "pinwheel-clack":
+          case "pinwheel-mow":
+          case "pinwheel-gust":
+          case "pinwheel-wind-warn":
+          case "pinwheel-wind":
+          case "pinwheel-goal":
+          case "pinwheel-lifts":
           case "flytrap-bounce":
           case "flytrap-ready":
           case "flytrap-snap":

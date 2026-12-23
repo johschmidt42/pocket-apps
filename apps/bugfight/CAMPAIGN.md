@@ -4,9 +4,9 @@ This document describes the campaign of Bugfight: its parts and levels, the work
 
 The rest of the game (figures, weapons, enemies, scenes, bosses) is in [DESIGN.md](DESIGN.md). Its section "Terms" and its topic 8 explain the words of the game, for example spot, gas, "Kernspucker" and drum. This document does not repeat the details of DESIGN.md: it gives the name of the section. The style of the painted pictures is in [prototypes/bugfight/art/STYLE.md](../../prototypes/bugfight/art/STYLE.md).
 
-## Status (version 76.4, 2026-12-16)
+## Status (version 99.0, 2026-12-22)
 
-The tutorial and chapters 1 to 5 are built: 89 levels in `src/content/campaign.ts`. Chapters 6 to 9 are a plan.
+The tutorial and chapters 1 to 7 are built: 123 levels in `src/content/campaign.ts`. Chapters 8 and 9 are a plan.
 
 | Part      | Place (scene)                  | Levels | Mini bosses                               | End boss                                | Status                                                  |
 | --------- | ------------------------------ | ------ | ----------------------------------------- | --------------------------------------- | ------------------------------------------------------- |
@@ -17,15 +17,16 @@ The tutorial and chapters 1 to 5 are built: 89 levels in `src/content/campaign.t
 | Chapter 4 | Pond (`pond`)                  | 17     | The Emperor Dragonfly, the Master Builder | The giant mosquito                      | Built, 68.0 (2026-12-14); the user played it 2026-12-14 |
 | Chapter 5 | Vaulted cellar (`cellar`)      | 17     | The Deathwatch, the Cockroach King        | The Iron Woodlouse                      | Built, 69.0 (2026-12-14); the user played it 2026-12-14 |
 | Chapter 6 | Greenhouse (`greenhouse`)      | 17     | The Walking Leaf, the Atlas Moth          | The praying mantis                      | Built, 91.0 (2026-12-21/22), without its fork           |
-| Chapter 7 | Sunflower field (`sunflowers`) | -      | -                                         | A grasshopper (proposal)                | Plan                                                    |
+| Chapter 7 | Sunflower field (`sunflowers`) | 17     | The Diva, the Black Biker                 | The Green Knight                        | Built, 99.0 (2026-12-22), without its fork              |
 | Chapter 8 | Cave (`cave`)                  | -      | -                                         | A giant spider (decided)                | Plan                                                    |
 | Chapter 9 | Garden at night (`night`)      | -      | -                                         | A death's-head hawkmoth (proposal)      | Plan                                                    |
 
-The scenes of chapters 6 to 9 are in the game already: the free play has them. The 16 bosses of chapters 1 to 5 and of the tutorial are also in the free play (tab "Bosses").
+The scenes of chapters 8 and 9 are in the game already: the free play has them. All bosses of the built parts are also in the free play (tab "Bosses").
 
 Not built yet:
 
-- Chapters 6 to 9: only their order and the ideas for their bosses (see "The order of the chapters").
+- The forks of chapters 6 and 7: the first workshop of each has no fork yet.
+- Chapters 8 and 9: only their order and the ideas for their bosses (see "The order of the chapters").
 - The encounter and the mentor (see "The mentor"). The campaign has no story yet.
 - The painted pictures of each chapter (see "Pictures"). Only the maps of the tutorial (72.0) and of chapter 1 (74.0) are painted.
 - Upgrades that show on Seven and on the "Kernspucker". Today the barrels, the attachment and all talismans show.
@@ -101,12 +102,12 @@ The campaign goes from the earth up, and it ends at night in the garden, where i
 | Chapter 3 | The queen of the wasps, a giant wasp    | The user                                              |
 | Chapter 4 | A giant mosquito                        | The user                                              |
 | Chapter 5 | The Iron Woodlouse                      | Claude, 2026-12-14                                    |
-| Chapter 6 | A praying mantis                        | Proposal                                              |
-| Chapter 7 | A grasshopper                           | Proposal                                              |
+| Chapter 6 | A praying mantis                        | Claude, 2026-12-21                                    |
+| Chapter 7 | The Green Knight, a giant bush-cricket  | Claude, 2026-12-22                                    |
 | Chapter 8 | A giant spider                          | The user                                              |
 | Chapter 9 | The final boss: a death's-head hawkmoth | The user decided a final boss; the moth is a proposal |
 
-Each boss fits its location and brings a mechanic of its own. The built bosses are in DESIGN.md, section "10. Bosses and 11. Progression", each in its own subsection. The ideas for the bosses of chapters 6 to 9:
+Each boss fits its location and brings a mechanic of its own. The built bosses are in DESIGN.md, section "10. Bosses and 11. Progression", each in its own subsection. The ideas for the bosses of chapters 6 to 9 (chapters 6 and 7 are built):
 
 - **A praying mantis** (chapter 6, proposal): it lives in the warm greenhouse. It hides as a stem among the plants and strikes fast. It never holds Seven: the user does not want a loss of control.
 - **A grasshopper** (chapter 7, proposal): it jumps from flower to flower of the sunflower field and kicks.
@@ -177,8 +178,9 @@ The parts that each kind of level needs. They hold for all parts.
   | 4       | fire power 5, chili 1                      | 2.5        | fire power 6, double 3, refill 2     | 2.0        |
   | 5       | fire power 6, fan 1                        | 3.1        | chili 3, fan 2                       | 2.5        |
   | 6       | fire power 6, chili 3, fan 2               | 3.2        | fire power 7, refill 3, fan 3        | 2.2        |
+  | 7       | fire power 7, refill 3, fan 3, magazine 5  | 2.8        | the same: only special weapons grow  | 2.8        |
 
-  Each gear has the gear of the row before it. Chapter 1 has 5 games of each level. Chapter 2 is hard for the bot (Mushroom Glade, the old oak), but the user found it "very doable" (2026-12-21). The values have a noise of about ±0.2 spots. Before 2026-12-21, chapters 3 and 4 lost only 1.8 and 1.9 spots with the start gear: their levels got 5 to 25 % more enemies (`amount`), and the water lilies a sixth wave. The upgrades make a wave 10 to 20 % faster and cost the bot fewer spots. Chapter 5 was measured again in 89.2, with the weaker fan and crank and 1.5 times as tough enemies (48 games of each level): 3.0 to 3.04 and 2.35 to 2.4 before. Chapter 6 was measured on 2026-12-22 with 24 games of each level (16 with the end gear): from 1.9 spots in the Tomato House to 4.0 in the Jungle. Its hazard levels and bosses cost the bot 0 to 3.1 spots, as in chapter 5 (0 to 1.75): the bot is better at them than a player.
+  Each gear has the gear of the row before it. Chapter 1 has 5 games of each level. Chapter 2 is hard for the bot (Mushroom Glade, the old oak), but the user found it "very doable" (2026-12-21). The values have a noise of about ±0.2 spots. Before 2026-12-21, chapters 3 and 4 lost only 1.8 and 1.9 spots with the start gear: their levels got 5 to 25 % more enemies (`amount`), and the water lilies a sixth wave. The upgrades make a wave 10 to 20 % faster and cost the bot fewer spots. Chapter 5 was measured again in 89.2, with the weaker fan and crank and 1.5 times as tough enemies (48 games of each level): 3.0 to 3.04 and 2.35 to 2.4 before. Chapter 6 was measured on 2026-12-22 with 24 games of each level (16 with the end gear): from 1.9 spots in the Tomato House to 4.0 in the Jungle. Its hazard levels and bosses cost the bot 0 to 3.1 spots, as in chapter 5 (0 to 1.75): the bot is better at them than a player. Chapter 7 was measured on 2026-12-22 with 12 games of each level: from 0.5 spots in Crosswind and 0.8 in Morning Dew to 4.9 in The Scarecrow. The bot fires no special weapon, so its end gear is its start gear. Its hazard levels and bosses cost the bot 0.1 to 3.3 spots.
 
 ## Add a chapter
 
@@ -452,6 +454,40 @@ Rules and numbers:
 - **The workshops** stand on a large clay pot (the stand "pot"). They sell the third place for a talisman, the bark doll (a special weapon, 130), the talismans of chapter 6, the fifth step of the magazine (550, after the Walking Leaf) and the fire power 7 (600, after the Atlas Moth).
 - **The music** reuses pieces of the library (the user, 2026-12-21: few credits are left for music): the greenhouse piece for the levels, its second take after the first workshop, the second take of the pond piece after the second workshop, the old piece of the giant centipede for the Walking Leaf, the alarm of the ant nest for the Atlas Moth, the western title for the mantis (a duel), and the calm title for the map.
 
+## Chapter 7 (built in 99.0, 2026-12-22)
+
+The sunflower field (`sunflowers`). The user on 2026-12-22: "Starte mit Kapitel 7. Top dich komplett aus. Sei kreativ." And: ""Gabelung" erstmal weglassen. Vielleicht auch mal ein Level, bei dem die Gegner von rechts kommen und Seven links ist? So hat es Chicken Invaders auch mal gemacht. Ansonsten bist du frei." Everything else here is Claude's choice. The fork of the chapter comes later: the first workshop has no fork yet.
+
+**The idea: harvest time.** The field is ripe, and all want its seeds: the locusts come with the wind, and the machines come too. **The ripe sunflowers are a tool of the player:** heavy ripe heads stand at the edges of most levels. A stone that hits a ripe head shakes it: it throws a fan of seeds into the field, and the seeds hit the enemies. Then the head is empty and gets ripe again after some seconds. A ripe head never hurts Seven. The day passes with the levels: from the dew of the morning at the edge of the field to the last light of the evening on the largest flower.
+
+0. "The Edge of the Field" ("Der Feldrand"), a workshop in the form `edge`. Later it gets the fork of the chapter.
+1. "Morning Dew" ("Morgentau"), waves in `edge`: the first locusts. Locusts; hover flies; locusts with ants; caterpillars with hover flies; locusts with kamikaze ants. 1.4 times the normal number.
+2. "The Long Rows" ("Die langen Reihen"), waves in `rows`: the click beetles. Click beetles; fire ants; click beetles with hover flies; locusts with carpenter ants; click beetles with ants. 1.2 times.
+3. The first hazard level: "The Harvester" ("Der Mähdrescher"), in `rows`: a combine harvester drives through the field. Seven flees from its reel and jams its gears with stones, then he flies over the machine and breaks its fuses.
+4. "The Blossoms" ("Die großen Blüten"), waves in `blossoms`: the crab spiders on the petals. Crab spiders; hover flies; crab spiders with locusts; wood ants with click beetles; crab spiders with kamikaze ants. The normal number.
+5. The first mini boss: "The Diva" ("Die Diva"), in `blossoms`: a giant cicada. She sings, and her song is her weapon.
+6. Workshop 1.
+7. "Crosswind" ("Seitenwind"), waves in `gale`: **the level from the side.** Seven is at the left and flies to the right, and the enemies come with the wind from the right. Six waves: hover flies; locusts; kamikaze ants; locusts with damselflies; wood ants; hornets with mosquitoes. 1.7 times.
+8. The second hazard level: "The Pinwheel" ("Das Windrad"), in `wildflowers`: a large toy pinwheel turns in the middle of the field. Seven drives it with his stones, and its sails mow the enemies.
+9. "The Poppy Strip" ("Der Mohnstreifen"), waves in `wildflowers`: the robber flies aim at the place where Seven will be. Robber flies; leafcutter ants with click beetles; robber flies with crab spiders; locusts with fire ants; robber flies with hover flies. 1.2 times.
+10. The second mini boss: "The Black Biker" ("Der Schwarze Brummer"), in `wildflowers`: a giant carpenter bee, black with violet wings, that rides like a heavy motorbike.
+11. Workshop 2.
+12. "The Stubble Field" ("Das Stoppelfeld"), waves in `stubble`: the cicadas on their stalks. Cicadas; ants; cicadas with click beetles; robber flies with locusts; cicadas with fire ants. 0.9 times.
+13. The third hazard level: "Rolling Bales" ("Rollende Ballen"), in `gale`, from the side again: the storm rolls bales of straw toward Seven.
+14. "The Scarecrow" ("Die Vogelscheuche"), six waves in `scarecrow` with nearly all guests of the chapter: the longest level. Locusts with robber flies; carpenter ants; crab spiders with click beetles; cicadas with mosquitoes; click beetles with hover flies; locusts, cicadas and robber flies. 0.85 times.
+15. Workshop 3, in `sunset`.
+16. "The Green Knight" ("Der Grüne Ritter"): the boss fight with 5 phases, in `sunset`: a giant great green bush-cricket ("Grünes Heupferd") with a head like the armor of a horse, antennae like lances and a sword at its tail.
+
+Rules and numbers:
+
+- **New enemies:** the locust (a flock is a river that flows over the field), the click beetle (it dives with its hard back in front, then it lies on its back for a moment), the crab spider (it has the color of its petal), the robber fly (it aims ahead of Seven) and the cicada (its song comes in rings with gaps). See their sections in [DESIGN.md](DESIGN.md).
+- **The ripe heads** are in the levels with waves, at other places in each form (`SUNFLOWER_SEEDHEADS` in `src/content/seedheads.ts`). The bosses, the hazard levels and the levels from the side have none.
+- **The level from the side:** `view: "side"` of a level with waves, and always for the hazard `bales`. See "The level from the side" in DESIGN.md: only some kinds of enemies can come there.
+- **The map** has no painted picture yet: the path is the snake of chapter 6, mirrored. Its sides alternate with each chapter.
+- **Tougher enemies:** `CHAPTER_7_TOUGHER`, for the known kinds. The new kinds have their own hit points for this chapter.
+- **The workshops** stand on a giant sunflower (the stand "flower"). They sell two new special weapons: the whirl spring from the first workshop on (140), and the air vortex after the Diva (200), the strongest one. With eight special weapons, their page of the workshop has two rows of four, and so has the gear. No upgrade and no way has a new step.
+- **The music** reuses pieces of the library (the user, 2026-12-22: "musik erstellen erstmal nicht, nimm bestehende"): the sunflower piece until the first workshop, its second take after it, an autumn piece after the second workshop, titles in the style of the 80s and of rock for the Diva and the Black Biker, and an old take of the stag beetle for the Green Knight. The sounds are new: see `sound-library/README.md`.
+
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
 The user's idea (2026-12-07): a part of the campaign is one flight, not a list of levels that the player starts on the
@@ -507,7 +543,7 @@ A hazard level makes the game less uniform. Seven dodges things, and sometimes h
 | Pond            | The frog, the thunderstorm, the water pearl      | Built on 2026-12-14, see DESIGN.md                   |
 | Vaulted cellar  | The mousetraps, the coal chute, the candles      | Built on 2026-12-14, see DESIGN.md                   |
 | Greenhouse      | The poison of the gardener, the midday heat      | Built on 2026-12-21, see DESIGN.md                   |
-| Sunflower field | Falling seeds, a bird that pecks                 | Idea                                                 |
+| Sunflower field | The pinwheel. Idea for later: a bird that pecks  | Built on 2026-12-22, see DESIGN.md                   |
 | Garden at night | Moths around a lamp, a bat                       | Idea                                                 |
 | Autumn garden   | Falling chestnuts and acorns                     | Idea; the autumn garden is not a chapter (free play) |
 

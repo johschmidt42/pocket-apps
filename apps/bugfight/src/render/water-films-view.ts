@@ -24,10 +24,15 @@ import { LAYER } from "./stage.ts";
  */
 export type FilmsView = {
   object: Group;
-  /** `time` in seconds, `way`: how far the ground went, in field units. */
-  update: (time: number, way: number) => void;
+  /**
+   * `time` in seconds, `way`: how far the ground went, in field units. `size`: the size of the field, which is narrow and
+   * high in a level from the side.
+   */
+  update: (time: number, way: number, size?: Size) => void;
   dispose: () => void;
 };
+
+type Size = { width: number; height: number };
 
 /** The depth of the films on each layer: a little in front of it. */
 const DEPTH: Record<Film["over"], number> = {
@@ -84,7 +89,8 @@ export function filmShift(way: number, size: number): number {
 export function createFilmsView(films: Film[], random: () => number): FilmsView {
   const object = new Group();
   object.name = "water-films";
-  const geometry = new PlaneGeometry(FIELD.width, FIELD.height);
+  let geometry = new PlaneGeometry(FIELD.width, FIELD.height);
+  let high = FIELD.height;
   const parts = films.map((film, index) => {
     const { pixels, wide, high } = film.pattern(random);
     const texture = new DataTexture(pixels, wide, high, RedFormat);
@@ -119,9 +125,17 @@ export function createFilmsView(films: Film[], random: () => number): FilmsView 
     const mesh = new Mesh(geometry, material);
     mesh.position.z = DEPTH[film.over] + index * 0.5;
     object.add(mesh);
-    return { film, texture, material, first, second };
+    return { film, mesh, texture, material, first, second };
   });
-  const update = (time: number, way: number) => {
+  const fitTo = ({ width, height }: Size) => {
+    if (height === high) return;
+    high = height;
+    geometry.dispose();
+    geometry = new PlaneGeometry(width, height);
+    for (const { mesh } of parts) mesh.geometry = geometry;
+  };
+  const update = (time: number, way: number, size: Size = FIELD) => {
+    fitTo(size);
     for (const { film, first, second } of parts) {
       const [one, two] = film.drifts;
       const down = way * film.flow;

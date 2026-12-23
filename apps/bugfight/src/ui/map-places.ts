@@ -144,6 +144,24 @@ export const MAP_PLACES: Record<LevelId, MapPlace> = {
   jungle: { x: 49.5, y: 34.5, place: "top-[34.5cqw] left-[49.5cqw]", size: "step" },
   "mantis-workshop": { x: 57.5, y: 37, place: "top-[37cqw] left-[57.5cqw]", size: "step" },
   "praying-mantis": { x: 78, y: 35.4, place: "top-[35.4cqw] left-[78cqw]", size: "end" },
+  // Chapter 7: no painted map yet. The snake of chapter 6 from right to left.
+  "field-workshop": { x: 84, y: 15.5, place: "top-[15.5cqw] left-[84cqw]", size: "step" },
+  "morning-dew": { x: 69, y: 17.5, place: "top-[17.5cqw] left-[69cqw]", size: "step" },
+  "long-rows": { x: 54, y: 15, place: "top-[15cqw] left-[54cqw]", size: "step" },
+  "the-harvester": { x: 39, y: 17.5, place: "top-[17.5cqw] left-[39cqw]", size: "step" },
+  "big-blossoms": { x: 25.5, y: 15.5, place: "top-[15.5cqw] left-[25.5cqw]", size: "step" },
+  diva: { x: 14, y: 23, place: "top-[23cqw] left-[14cqw]", size: "mini" },
+  "diva-workshop": { x: 25, y: 23.5, place: "top-[23.5cqw] left-[25cqw]", size: "step" },
+  crosswind: { x: 38, y: 24.5, place: "top-[24.5cqw] left-[38cqw]", size: "step" },
+  "the-pinwheel": { x: 51, y: 25.5, place: "top-[25.5cqw] left-[51cqw]", size: "step" },
+  "poppy-strip": { x: 69, y: 24.5, place: "top-[24.5cqw] left-[69cqw]", size: "step" },
+  "black-biker": { x: 86, y: 28, place: "top-[28cqw] left-[86cqw]", size: "mini" },
+  "biker-workshop": { x: 77.5, y: 36.5, place: "top-[36.5cqw] left-[77.5cqw]", size: "step" },
+  "stubble-field": { x: 68.5, y: 34.5, place: "top-[34.5cqw] left-[68.5cqw]", size: "step" },
+  "rolling-bales": { x: 59.5, y: 37, place: "top-[37cqw] left-[59.5cqw]", size: "step" },
+  scarecrow: { x: 50.5, y: 34.5, place: "top-[34.5cqw] left-[50.5cqw]", size: "step" },
+  "knight-workshop": { x: 42.5, y: 37, place: "top-[37cqw] left-[42.5cqw]", size: "step" },
+  "green-knight": { x: 22, y: 35.4, place: "top-[35.4cqw] left-[22cqw]", size: "end" },
 };
 
 /**

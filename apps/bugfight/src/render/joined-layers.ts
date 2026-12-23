@@ -58,7 +58,7 @@ export function layerCode(parts: readonly JoinedPart[]) {
     const number = String(at);
     steps.push(
       kind === "haze"
-        ? `one = vec4(dark${number}, 1.0) * hazeOf(vUv);`
+        ? `one = vec4(dark${number}, 1.0) * hazeOf(vScreen);`
         : `one = paintOf(texture2D(map${number}, placeOf(vUv, scroll${number})${
             sways ? ` + swayOf(vUv, sway${number}, wave${number})` : ""
           }), opacity${number});`,
@@ -68,6 +68,7 @@ export function layerCode(parts: readonly JoinedPart[]) {
   const fragment = `
     ${names.join("\n")}
     varying vec2 vUv;
+    varying vec2 vScreen;
     ${PLACE}
     ${PAINT}
     ${HAZE_OF}

@@ -16,10 +16,13 @@ import type { GameState } from "./state.ts";
 import { candleHint, candlePart, doCandlesBurn } from "./candles.ts";
 import { areTrapsThere, trapHint } from "./mousetraps.ts";
 import { isPoisonRunning, poisonHint, poisonPart } from "./poison.ts";
+import { harvesterHint, harvesterPart, isHarvesterOn } from "./harvester.ts";
 import { heatHint, heatPartOfLevel, isHeatOn } from "./heat.ts";
+import { areBalesRolling, balesHint, balesPart } from "./bales.ts";
 import { trapPart } from "./trap-chain.ts";
 import { isStormOn, showsStormHint, stormPart } from "./storm.ts";
 import { feedingHint, feedingPart, isFeedingOn } from "./feeding.ts";
+import { isPinwheelOn, pinwheelHint, pinwheelPart } from "./pinwheel.ts";
 import { isSwatterComing, showsSwatterHint, swatterPart } from "./swatter.ts";
 
 /**
@@ -58,6 +61,9 @@ export const HAZARD_GROUPS = [
   "feeding",
   "poison",
   "heat",
+  "pinwheel",
+  "harvester",
+  "bales",
 ] as const satisfies readonly (keyof Wave)[];
 type HazardGroup = (typeof HAZARD_GROUPS)[number];
 
@@ -167,6 +173,12 @@ const HAZARD_SIMS: Record<HazardGroup, HazardSim> = {
   poison: { running: isPoisonRunning, part: poisonPart, hint: poisonHint, stands: true },
   // Won when the last drop and the last guest are gone, and a cloud covers the sun.
   heat: { running: isHeatOn, part: heatPartOfLevel, hint: heatHint, stands: true },
+  // Won when the last crowd is gone and the wheel flew away. Its stick is in the ground.
+  pinwheel: { running: isPinwheelOn, part: pinwheelPart, hint: pinwheelHint, stands: true },
+  // Won when the last fuse blew and the tank gave its seeds. The ground goes exactly as far as the machine drives.
+  harvester: { running: isHarvesterOn, part: harvesterPart, hint: harvesterHint, stands: true },
+  // Won when the last bale and the last guest are gone, and the storm is over. Seven flies on over the field.
+  bales: { running: areBalesRolling, part: balesPart, hint: balesHint, stands: false },
 };
 
 /** The hazard of the wave now, or null in a level with waves, a lesson or a boss fight. */

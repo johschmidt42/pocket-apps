@@ -1,4 +1,6 @@
 import { blastEnemies, blastThings, clearShots } from "./blast-circle.ts";
+import { baleAt } from "./bales.ts";
+import { touchesHarvester } from "./harvester-hits.ts";
 import { isWebSpider } from "./weavers.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import {
@@ -154,9 +156,16 @@ function isAtEnd(shot: SpecialShot): boolean {
   return shot.small === undefined ? SPECIAL_SIMS[shot.kind].isAtEnd(shot) : shot.age >= SMALL_TICKS;
 }
 
-/** True if the shot touches an enemy. A small chestnut flies over the enemies at first. */
+/** True if the shot touches a thing of a hazard: a bale of straw of the storm, or a part of the harvester. */
+function touchesThing(state: GameState, shot: SpecialShot): boolean {
+  const { radius } = SPECIAL_SIMS[shot.kind];
+  return baleAt(state, shot, radius) !== undefined || touchesHarvester(state, shot, radius);
+}
+
+/** True if the shot touches an enemy or a thing of a hazard. A small chestnut flies over the enemies at first. */
 function touchesEnemy(state: GameState, shot: SpecialShot): boolean {
   if (shot.small !== undefined && shot.age < SMALL_FREE_TICKS) return false;
+  if (touchesThing(state, shot)) return true;
   const { radius } = SPECIAL_SIMS[shot.kind];
   return state.enemies.some(
     (enemy) => isReachable(enemy) && touchesTarget(enemy, shot.x, shot.y, radius),
@@ -175,7 +184,7 @@ export function specialHits(state: GameState, events: SimEvent[]): void {
     const ends =
       shot.cork === undefined
         ? isAtEnd(shot) || touchesEnemy(state, shot)
-        : !flyCork(state, shot, shot.cork, events);
+        : touchesThing(state, shot) || !flyCork(state, shot, shot.cork, events);
     if (ends) {
       const { size, power } = blastOf(state.player, shot.kind);
       const small = shot.small === undefined ? null : CHESTNUT_ROCKET.small;

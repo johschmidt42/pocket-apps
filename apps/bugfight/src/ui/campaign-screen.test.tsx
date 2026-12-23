@@ -156,10 +156,10 @@ it("says that the part is complete after its last level, and has no button that 
       onBack={vi.fn()}
     />,
   );
-  expect(screen.getByText("Chapter 6 complete! Chapter 7 comes soon.")).toBeVisible();
-  // The map shows the last part: chapter 6, with its levels from 1.
-  expect(screen.getByText("Chapter 6 · The Greenhouse")).toBeVisible();
-  expect(screen.getByRole("radio", { name: "Level 2: The Seed Trays (cleared)" })).toBeVisible();
+  expect(screen.getByText("Chapter 7 complete! Chapter 8 comes soon.")).toBeVisible();
+  // The map shows the last part: chapter 7, with its levels from 1.
+  expect(screen.getByText("Chapter 7 · The Sunflower Field")).toBeVisible();
+  expect(screen.getByRole("radio", { name: "Level 2: Morning Dew (cleared)" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
 });
 

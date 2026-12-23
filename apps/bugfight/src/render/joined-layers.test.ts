@@ -23,7 +23,7 @@ describe("the joined layers of the ground", () => {
     const parts = [paint(), haze, paint(true)];
     const { material } = createJoinedLayers(parts, new PlaneGeometry(), "", false);
     const code = material.fragmentShader;
-    const places = ["texture2D(map0", "hazeOf(vUv)", "texture2D(map2"].map((part) =>
+    const places = ["texture2D(map0", "hazeOf(vScreen)", "texture2D(map2"].map((part) =>
       code.indexOf(part, code.indexOf("void main")),
     );
     expect(places.every((place) => place > 0)).toBe(true);

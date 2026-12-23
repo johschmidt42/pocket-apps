@@ -73,6 +73,11 @@ export type FigureView = {
    * (an eye) keeps its color.
    */
   shade: (dark: number) => void;
+  /**
+   * Gives the figure another color, softly in about `seconds`: a crab spider takes the color of its petal. The light and
+   * the dark parts stay so. A part that `shines` (an eye) keeps its color. The first color comes at once.
+   */
+  dye: (color: Color, seconds: number) => void;
   /** Hides a part and its children for the rest of the life of the figure: a leg or a wing that a hit tore off. */
   lose: (name: string) => void;
   /**
@@ -116,6 +121,9 @@ const DEEP_PART = 0.82;
 /** The color of a figure in the dark of the cellar, and the most part of it: the figure stays easy to see. */
 const NIGHT = new Color("#0a0d1c");
 const NIGHT_PART = 0.8;
+/** The part of the color of `dye()`, and the light of the darkest part of a dyed figure. */
+const DYE_PART = 0.84;
+const DYE_DARKEST = 0.2;
 
 /** The shapes are the same for all figures. A map keeps one geometry for each shape. */
 const geometries = new Map<string, BufferGeometry>();
@@ -348,14 +356,26 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
   );
   let sunk = 0;
   let shaded = 0;
+  /** The color of `dye()` now, or `null` for a figure as built. */
+  let dyed: Color | null = null;
+  const lightOf = ({ r, g, b }: Color) => 0.3 * r + 0.59 * g + 0.11 * b;
+  const lightest = Math.max(0.01, ...dry.map(({ built: first }) => lightOf(first)));
+  const tone = new Color();
   const recolor = () => {
     for (const { now, built: first, shines } of dry) {
-      now.copy(first).lerp(DEEP, sunk * DEEP_PART);
+      now.copy(first);
+      if (dyed !== null && !shines) {
+        const light = DYE_DARKEST + (1 - DYE_DARKEST) * Math.sqrt(lightOf(first) / lightest);
+        now.lerp(tone.copy(dyed).multiplyScalar(light), DYE_PART);
+      }
+      now.lerp(DEEP, sunk * DEEP_PART);
       if (!shines) now.lerp(NIGHT, shaded * NIGHT_PART);
     }
   };
 
   let time = startTime;
+  /** The time of the last step of `dye()`. */
+  let dyedAt = startTime;
   let motion = base;
   let motionTime = 0;
   /** The motion before the last change. It runs on while the blend lasts. */
@@ -423,6 +443,13 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
     shade(dark) {
       if (dark === shaded) return;
       shaded = dark;
+      recolor();
+    },
+    dye(color, seconds) {
+      if (dyed === null) dyed = color.clone();
+      else if (dyed.equals(color)) return;
+      else dyed.lerp(color, 1 - Math.exp((-3 * (time - dyedAt)) / seconds));
+      dyedAt = time;
       recolor();
     },
     lose(name) {

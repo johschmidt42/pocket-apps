@@ -49,9 +49,12 @@ import {
   progressOfAll,
   withAllOwned,
   wavesOfLevel,
+  viewOfHazard,
+  viewOfLevel,
   type CampaignLevel,
 } from "./campaign.ts";
 import { HONEY, NUPTIAL, ROOF } from "./enemies.ts";
+import { canPlaySide } from "../sim/side-view.ts";
 import { blocksIn, BOSS_WAVES, type Wave } from "./waves.ts";
 
 /** The ways in of the blocks of a wave. */
@@ -68,6 +71,24 @@ function levelOf(id: string): CampaignLevel {
   return found.level;
 }
 
+describe("the view of a level", () => {
+  it("is the front, but a level can say that it plays from the side, and the rolling bales always do", () => {
+    const ants = CAMPAIGN_LEVELS.map(({ level }) => level).find(({ kind }) => kind === "waves")!;
+    expect(viewOfLevel(ants)).toBe("front");
+    expect(viewOfLevel({ ...ants, view: "side" } as CampaignLevel)).toBe("side");
+    expect(viewOfHazard("bales")).toBe("side");
+    expect(viewOfLevel(levelOf("flood"))).toBe("front");
+    expect(viewOfLevel(levelOf("mini-boss"))).toBe("front");
+  });
+
+  it("is the side only with enemies that can come from there", () => {
+    const wrong = CAMPAIGN_LEVELS.map(({ level }) => level)
+      .filter((level) => level.kind === "waves" && viewOfLevel(level) === "side")
+      .filter((level) => !wavesOfLevel(level).every(canPlaySide));
+    expect(wrong.map(({ id }) => id)).toEqual([]);
+  });
+});
+
 describe("the campaign", () => {
   it("starts with the tutorial in the garden: two lessons, the shower of rain and the mini boss", () => {
     expect(CAMPAIGN.map((part) => part.id)).toEqual([
@@ -78,6 +99,7 @@ describe("the campaign", () => {
       "chapter4",
       "chapter5",
       "chapter6",
+      "chapter7",
     ]);
     expect(CAMPAIGN[0]?.scene).toBe("garden");
     expect(CAMPAIGN_LEVELS.map(({ level }) => level.id)).toEqual(LEVEL_IDS);
@@ -117,16 +139,20 @@ describe("the campaign", () => {
       greeting: "fork",
       form: "trails",
     });
-    // Each chapter has one fork: its first level. The fork of chapter 6 comes later (the user, 2026-12-21): its first
-    // level is a workshop with no fork.
+    // Each chapter has one fork: its first level. The forks of chapters 6 and 7 come later (the user, 2026-12-21 and
+    // 2026-12-22): their first level is a workshop with no fork.
     const forks = CAMPAIGN_LEVELS.filter(
       ({ level }) => level.kind === "workshop" && level.fork !== undefined,
     );
     expect(forks.map(({ level }) => level)).toEqual(
-      CAMPAIGN.slice(1, -1).map((part) => part.levels[0]),
+      CAMPAIGN.slice(1, -2).map((part) => part.levels[0]),
     );
     expect(levelOf("potting-workshop")).toMatchObject({ kind: "workshop", greeting: "sun" });
-    expect(CAMPAIGN.at(-1)?.levels[0]?.id).toBe("potting-workshop");
+    expect(levelOf("field-workshop")).toMatchObject({ kind: "workshop", greeting: "harvest" });
+    expect(CAMPAIGN.slice(-2).map((part) => part.levels[0]?.id)).toEqual([
+      "potting-workshop",
+      "field-workshop",
+    ]);
     // The two mini bosses: the bullet ant first, at least 3 levels before the seed cracker (the user, 2026-12-10).
     const ids = chapter?.levels.map((level) => level.id) ?? [];
     expect(levelOf("bullet-ant")).toMatchObject({ boss: "bulletant", form: "burrow" });
@@ -217,12 +243,17 @@ describe("the campaign", () => {
       chapter4: [...first, "berries", "balsam"],
       chapter5: [...first, "berries", "balsam", "cork"],
       chapter6: [...first, "berries", "balsam", "cork", "doll"],
+      chapter7: [...first, "berries", "balsam", "cork", "doll", "spring", "vortex"],
     };
     for (const { id, part, stock } of shops) {
       // The user switched the double holster off for now (2026-12-14).
       expect(stock.specialPlaces).toBe(1);
-      // The corks come after the fork of chapter 5.
-      const known = specials[part].filter((s) => s !== "cork" || id !== "attachment-workshop");
+      // The corks come after the fork of chapter 5, and the air vortex after the Diva.
+      const known = specials[part].filter(
+        (s) =>
+          (s !== "cork" || id !== "attachment-workshop") &&
+          (s !== "vortex" || id !== "field-workshop"),
+      );
       expect(stock.specials).toEqual(known);
     }
   });
@@ -416,6 +447,9 @@ describe("the campaign", () => {
       ["walking-leaf", "little-heart"],
       ["atlas-moth", "little-heart"],
       ["praying-mantis", "heart"],
+      ["diva", "little-heart"],
+      ["black-biker", "little-heart"],
+      ["green-knight", "heart"],
     ]);
   });
 
@@ -545,6 +579,16 @@ describe("the campaign", () => {
       "bog-bench": 2,
       "feeding-time": 2,
       jungle: 2,
+      "morning-dew": 0,
+      "long-rows": 0,
+      "the-harvester": 0,
+      "big-blossoms": 0,
+      crosswind: 1,
+      "the-pinwheel": 1,
+      "poppy-strip": 1,
+      "stubble-field": 2,
+      "rolling-bales": 2,
+      scarecrow: 2,
     });
   });
 

@@ -8,7 +8,7 @@ import {
   type Countdown,
   type Point,
 } from "./enemy-helpers.ts";
-import { TICK_SECONDS } from "./field.ts";
+import { acrossOf, depthOf, FRONT_FIELD, TICK_SECONDS, type Field } from "./field.ts";
 import type { Enemy, GameState, Hornet } from "./state.ts";
 import { aimPointOf } from "./target.ts";
 import { face, fly, loopHome, passEnds, steer } from "./wasps.ts";
@@ -18,9 +18,9 @@ import { face, fly, loopHome, passEnds, steer } from "./wasps.ts";
 // two passes.
 
 /** Adds the hornets of a wave to the list. They wait over the top edge, over their stations. */
-export function addHornets(group: HornetGroup, enemies: Enemy[]): void {
+export function addHornets(group: HornetGroup, enemies: Enemy[], field: Field = FRONT_FIELD): void {
   for (let slot = 0; slot < group.count; slot++) {
-    const x = rowX(group.count, HORNET.stationWidth, slot);
+    const x = rowX(group.count, HORNET.stationWidth, slot, field);
     enemies.push({
       kind: "hornet",
       id: enemies.length + 1,
@@ -42,11 +42,18 @@ export function addHornets(group: HornetGroup, enemies: Enemy[]): void {
 }
 
 /** The place of a hornet on its patrol at a tick: a figure of eight around its station. */
-export function patrolPlaceOf(group: HornetGroup, hornet: Hornet, tick: number): Point {
+export function patrolPlaceOf(
+  group: HornetGroup,
+  hornet: Hornet,
+  tick: number,
+  field = FRONT_FIELD,
+): Point {
   const phase = (2 * Math.PI * tick * TICK_SECONDS) / HORNET.patrolSeconds + hornet.slot * 2;
   return {
-    x: rowX(group.count, HORNET.stationWidth, hornet.slot) + Math.sin(phase) * HORNET.patrolX,
-    y: group.top + Math.sin(phase * 2) * HORNET.patrolY,
+    x:
+      rowX(group.count, HORNET.stationWidth, hornet.slot, field) +
+      Math.sin(phase) * acrossOf(field, HORNET.patrolX),
+    y: group.top + Math.sin(phase * 2) * depthOf(field, HORNET.patrolY),
   };
 }
 
@@ -66,7 +73,7 @@ export function moveHornet(state: GameState, hornet: Hornet, group: HornetGroup)
       return;
     case "patrolling": {
       // It flies to its place on the patrol, with a limit on the speed. Its eyes stay on Seven.
-      const place = patrolPlaceOf(group, hornet, state.tick);
+      const place = patrolPlaceOf(group, hornet, state.tick, state.field);
       const dx = place.x - hornet.x;
       const dy = place.y - hornet.y;
       const distance = Math.hypot(dx, dy);
@@ -85,11 +92,12 @@ export function moveHornet(state: GameState, hornet: Hornet, group: HornetGroup)
       return;
     case "hunting": {
       steer(hornet, player, HORNET.turnSpeed * TICK_SECONDS);
-      fly(hornet, HORNET.huntSpeed);
+      fly(hornet, HORNET.huntSpeed, state.field);
       // The pass ends as the hunt of a wasp. After its turn, a hornet can start a little out of the field: the edge
       // counts only after the first moment of the pass.
       const passTicks = ticksOf(HORNET.passSeconds);
-      if (passEnds(hornet, player, HORNET.passAngle, passTicks, ticksOf(HORNET.outAfterSeconds))) {
+      const outTicks = ticksOf(HORNET.outAfterSeconds);
+      if (passEnds(hornet, player, HORNET.passAngle, passTicks, outTicks, state.field)) {
         hornet.passes -= 1;
         // It does not give up: it brakes and turns back for the next pass.
         setState(hornet, hornet.passes > 0 && state.over === null ? "turning" : "returning");
@@ -99,14 +107,15 @@ export function moveHornet(state: GameState, hornet: Hornet, group: HornetGroup)
     case "turning":
       // It brakes and turns back to Seven, much faster than in a pass.
       steer(hornet, player, HORNET.turnSpeed * HORNET.turnSpeedUp * TICK_SECONDS);
-      fly(hornet, HORNET.turnFlySpeed);
+      fly(hornet, HORNET.turnFlySpeed, state.field);
       if (hornet.stateTicks >= ticksOf(HORNET.turnSeconds)) setState(hornet, "hunting");
       return;
     case "returning": {
       // Back to its station, as a wasp flies its loop back to the swarm.
-      const place = patrolPlaceOf(group, hornet, state.tick);
+      const place = patrolPlaceOf(group, hornet, state.tick, state.field);
       const most = HORNET.turnSpeed * TICK_SECONDS;
-      const near = loopHome(hornet, place, player, most, HORNET.returnSpeed, HORNET.returnEnd);
+      const { returnSpeed, returnEnd } = HORNET;
+      const near = loopHome(hornet, place, player, most, returnSpeed, returnEnd, state.field);
       if (near || hornet.stateTicks >= ticksOf(HORNET.returnSeconds)) {
         setState(hornet, "patrolling");
       }

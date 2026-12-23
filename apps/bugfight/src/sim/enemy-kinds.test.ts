@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { ENEMY_KINDS } from "../content/enemies.ts";
 import { ENEMY_CHOICES, groupOf, WAVES } from "../content/waves.ts";
 import { simOf } from "./enemy-kinds.ts";
+import { FRONT_FIELD } from "./field.ts";
 import { createState, type Earwig, type Enemy } from "./state.ts";
 
 test("each kind adds only enemies of its own kind", () => {
@@ -9,7 +10,7 @@ test("each kind adds only enemies of its own kind", () => {
     for (const kind of ENEMY_KINDS) {
       const enemies: Enemy[] = [];
       const group = groupOf(WAVES[choice], kind);
-      if (group !== undefined) simOf(kind).add(group, enemies);
+      if (group !== undefined) simOf(kind).add(group, enemies, FRONT_FIELD);
       expect(enemies.every((enemy) => enemy.kind === kind)).toBe(true);
     }
   }

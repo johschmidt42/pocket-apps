@@ -15,10 +15,13 @@ import { walkingLeafCry } from "./walkingleaf.ts";
 import { harvestmanCry } from "./harvestman.ts";
 import { flylordCry } from "./flylord.ts";
 import { ironCry } from "./ironwoodlouse.ts";
+import { greenKnightCry } from "./greenknight-body.ts";
 import { mantisCry } from "./mantis.ts";
 import { roachKingCry } from "./roachking.ts";
 import { dragonflyCry } from "./dragonfly-body.ts";
 import { atlasMothCry } from "./atlasmoth-body.ts";
+import { blackBikerCry } from "./blackbiker-body.ts";
+import { divaCry } from "./diva-body.ts";
 import { isBoss, isDesperate, isEntering, phaseStarts, type Boss } from "./boss.ts";
 import { TICK_SECONDS } from "./field.ts";
 import type { GameState } from "./state.ts";
@@ -97,6 +100,8 @@ export function cryLengthOf(boss: Boss): number | null {
       return ironCry(boss);
     case "mantis":
       return mantisCry(boss);
+    case "greenknight":
+      return greenKnightCry(boss);
     case "flylord":
       return flylordCry(boss);
     case "roachking":
@@ -111,6 +116,10 @@ export function cryLengthOf(boss: Boss): number | null {
       return dragonflyCry(boss);
     case "atlasmoth":
       return atlasMothCry(boss);
+    case "blackbiker":
+      return blackBikerCry(boss);
+    case "diva":
+      return divaCry(boss);
     case "giantmosquito":
       return giantMosquitoCry(boss);
     case "waspqueen":

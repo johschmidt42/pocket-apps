@@ -1,6 +1,7 @@
 import {
   AdditiveBlending,
   CanvasTexture,
+  Float32BufferAttribute,
   type Color,
   Group,
   InstancedMesh,
@@ -16,7 +17,8 @@ import {
   Vector2,
   Vector3,
 } from "three";
-import { FIELD } from "../sim/field.ts";
+import type { FieldView } from "../content/field-view.ts";
+import { FIELD, SIDE_FIELD, SIDE_MIDDLE } from "../sim/field.ts";
 import type { SceneForm, SceneName } from "../content/scenes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import type { SceneLights } from "./lights.ts";
@@ -68,6 +70,11 @@ export type Background = {
    * (`joined-layers.ts`): the same picture with less work.
    */
   setBetween: (between: Between) => void;
+  /**
+   * Turns the scene for a level from the side: it then covers the narrow and high field (`SIDE_FIELD`). It shows the
+   * middle part of the paintings, at the same size.
+   */
+  setView: (view: FieldView) => void;
   dispose: () => void;
 };
 
@@ -92,9 +99,12 @@ export function paceToward(pace: number, target: number, seconds: number): numbe
 const DUST_COUNT = 26;
 
 const VERTEX = `
+  attribute vec2 screen;
   varying vec2 vUv;
+  varying vec2 vScreen;
   void main() {
     vUv = uv;
+    vScreen = screen;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
@@ -102,6 +112,7 @@ const VERTEX = `
 // Shows one painted layer. The layer repeats in the direction of the flight, and "scroll" moves it: x is the part of the
 // painting that the field shows, y is how far it moved. For a sway, "sway" is how far it goes (in parts of the picture),
 // "wave" is the size of the field in waves and the turn of the waves now. The code is in `joined-layers.ts`.
+// "screen" is the place on the screen, from 0 to 1: in a level from the side, it is not the place on the painting.
 // A thin dark haze over the scene and a dark frame around it. They are still, in front of the ground,
 // the plants and the near blades. Only the large blurred leaves and the dust pass in front of them.
 // The haze makes the scene calm, most at the top, where the enemies are. The frame moves the eye to the center.
@@ -110,10 +121,10 @@ const VERTEX = `
 // Its formula is `HAZE_OF` in `glsl.ts`.
 const HAZE_FRAGMENT = `
   uniform vec3 dark;
-  varying vec2 vUv;
+  varying vec2 vScreen;
   ${HAZE_OF}
   void main() {
-    float alpha = hazeOf(vUv);
+    float alpha = hazeOf(vScreen);
     gl_FragColor = vec4(dark * alpha, alpha);
     #include <colorspace_fragment>
   }
@@ -133,6 +144,31 @@ export function streakOf(x: number, size: number, fast: number): { wide: number;
   const edge = Math.min(Math.max((Math.abs(x) - 480) / 200, 0), 1);
   const stays = 1 - fast * (1 - edge);
   return { wide: size * stays * (1 - 0.8 * fast), high: size * stays * (1 + 7 * fast) };
+}
+
+/**
+ * The plane of the painted layers. From the side, the plane is narrow and high, and it shows the middle of the paintings
+ * and more of their way: 1 in `uv.y` is the height of the normal field.
+ */
+export function groundPlane(view: FieldView): PlaneGeometry {
+  const side = view === "side";
+  const { width, height } = side ? SIDE_FIELD : FIELD;
+  const plane = new PlaneGeometry(width, height);
+  const across = width / FIELD.width;
+  const along = height / FIELD.height;
+  const screens: number[] = [];
+  const places: number[] = [];
+  const uv = plane.getAttribute("uv");
+  for (let index = 0; index < uv.count; index++) {
+    const x = uv.getX(index);
+    const y = uv.getY(index);
+    // Up in the field is right on the screen, and right is down.
+    screens.push(...(side ? [y, 1 - x] : [x, y]));
+    places.push((1 - across) / 2 + x * across, y * along);
+  }
+  plane.setAttribute("screen", new Float32BufferAttribute(screens, 2));
+  plane.setAttribute("uv", new Float32BufferAttribute(places, 2));
+  return plane;
 }
 
 /** The waves of a sway run at 1, 1.3, 0.9 and 1.2 times its pace: after ten turns, all of them start again. */
@@ -271,7 +307,7 @@ function createLayer(painting: Painting, look: LayerLook, geometry: PlaneGeometr
 type WaterPart = {
   object: Object3D;
   speed: number;
-  update: (time: number, way: number) => void;
+  update: (time: number, way: number, size?: { width: number; height: number }) => void;
   dispose: () => void;
 };
 
@@ -316,7 +352,7 @@ export function createBackground(
 ): Background {
   const random = cosmeticRandom(seed);
   const object = new Group();
-  const geometry = new PlaneGeometry(FIELD.width, FIELD.height);
+  let geometry = groundPlane("front");
   const art = artOf(scene, form);
 
   const layers = layersOf(art).map((layer) =>
@@ -386,6 +422,25 @@ export function createBackground(
   };
   setBetween({ floor: false, haze: false });
 
+  /** The part of the field that the scene covers now, and how far its things lie under their place. */
+  let across = 1;
+  let size: { width: number; height: number } = FIELD;
+  const setView = (view: FieldView) => {
+    const side = view === "side";
+    const next = side ? SIDE_FIELD : FIELD;
+    if (next.height === size.height) return;
+    size = next;
+    across = next.width / FIELD.width;
+    geometry.dispose();
+    geometry = groundPlane(view);
+    for (const mesh of [...layers.map((layer) => layer.mesh), haze, floor, front])
+      mesh.geometry = geometry;
+    object.position.y = side ? SIDE_MIDDLE : 0;
+    const down = (FIELD.height - size.height) / 2;
+    if (workers !== null) workers.object.position.y = down;
+    if (fliers !== null) fliers.object.position.y = down;
+  };
+
   const dotTexture = new CanvasTexture(paintDot());
   const dotGeometry = new PlaneGeometry(1, 1);
   const dotMaterial = new MeshBasicMaterial({
@@ -422,7 +477,7 @@ export function createBackground(
     dots.forEach((dot, index) => {
       const { wide, high } = streakOf(dot.x, dot.size, fast);
       matrix.makeScale(wide, high, 1);
-      matrix.setPosition(dot.x + Math.sin(time * 0.6 + dot.sway) * 14, dot.y, 0);
+      matrix.setPosition(dot.x * across + Math.sin(time * 0.6 + dot.sway) * 14, dot.y, 0);
       dust.setMatrixAt(index, matrix);
     });
     dust.instanceMatrix.needsUpdate = true;
@@ -446,14 +501,14 @@ export function createBackground(
       }
       // The walkers and the fliers are on the table and over it: it takes them along.
       const along = rush.way / SCENE_SCALE / art.ground.speed;
-      workers?.update(time, travel + along);
-      fliers?.update(time, travel + along);
-      for (const part of water) part.update(time, (travel + along) * part.speed);
-      const bottom = -FIELD.height / 2 - 40;
+      workers?.update(time, travel + along, size.height);
+      fliers?.update(time, travel + along, size.height);
+      for (const part of water) part.update(time, (travel + along) * part.speed, size);
+      const bottom = -size.height / 2 - 40;
       const drift = Math.max(pace, DUST_LEAST);
       for (const dot of dots) {
         dot.y -= (dot.speed * drift + rush.speed * 1.4) * seconds;
-        if (dot.y < bottom) dot.y += FIELD.height + 80;
+        if (dot.y < bottom) dot.y += size.height + 80;
       }
       placeDust(Math.min(rush.speed / FULL_RUSH, 1));
     },
@@ -465,6 +520,7 @@ export function createBackground(
         wrap(tile - FIELD.height / 2 - way / SCENE_SCALE - art.arena, tile) / art.ground.speed;
     },
     setBetween,
+    setView,
     dispose() {
       for (const layer of layers) layer.dispose();
       for (const mesh of [floor, front]) mesh.material.dispose();

@@ -11,6 +11,7 @@ import { gearInLevel, gearOf } from "../content/gear.ts";
 import { DeviceContext } from "./device.ts";
 import { openChoiceIn, openForkIn, shopOf } from "../content/workshop.ts";
 import { WaveBanner } from "./wave-banner.tsx";
+import { SideSign } from "./side-sign.tsx";
 import { SaveIndicator } from "./save-indicator.tsx";
 import { BoostTimers } from "./boost-timers.tsx";
 import { TalismanSigns } from "./talisman-signs.tsx";
@@ -214,6 +215,7 @@ export function Overlay({
         {inGame && <Score score={info.hud.pollen} />}
         {/* The waves are inside a level of the campaign: it shows the way to the goal. */}
         {inGame && info.mode === "free" && <WaveBanner wave={info.hud.wave} />}
+        {inGame && info.hud.toRight && <SideSign />}
         {info.screen === "playing" && info.hud.lesson !== null && (
           // A new key pops the new hint in.
           <LessonHint key={info.hud.lesson} hint={info.hud.lesson} device={info.device} />

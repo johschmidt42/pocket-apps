@@ -150,6 +150,18 @@ export type LessonHint =
   | "heat"
   | "noon"
   | "sunCovered"
+  | "pinwheel"
+  | "pinwheelStorm"
+  | "pinwheelGoal"
+  | "pinwheelLifts"
+  | "harvester"
+  | "harvesterOver"
+  | "harvesterFuses"
+  | "harvesterStands"
+  | "bales"
+  | "baleStrike"
+  | "baleRiders"
+  | "balesCalm"
   | "heart";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
@@ -326,6 +338,7 @@ export const SPOTS: Record<ShopStand, { x: number; y: number }> = {
   raft: { x: -100, y: -52 },
   barrel: { x: -100, y: -52 },
   pot: { x: -100, y: -52 },
+  flower: { x: -100, y: -52 },
   mark: { x: 0, y: 0 },
 };
 
@@ -358,6 +371,7 @@ export const FLIGHTS: Record<ShopStand, { seconds: number; swing: number }> = {
   raft: { seconds: 4, swing: 110 },
   barrel: { seconds: 4, swing: 110 },
   pot: { seconds: 4, swing: 110 },
+  flower: { seconds: 4, swing: 110 },
 };
 
 /**

@@ -8,7 +8,7 @@ import {
 } from "../content/campaign.ts";
 import { FORK_WAYS, FORKS, STONE_FORK } from "../content/forks.ts";
 import { gearOf } from "../content/gear.ts";
-import { TALISMAN_CHAPTERS, TALISMANS } from "../content/talismans.ts";
+import { TALISMANS } from "../content/talismans.ts";
 import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import { offersIn, shopOf, type Offer, type WorkbenchItem } from "../content/workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
@@ -26,24 +26,15 @@ import {
 } from "./bench-places.ts";
 
 /** Seven with all things of the campaign. */
-/**
- * The talismans that Seven can own now: the ones of the built chapters (1 to 6), and the river pearl of a save game from
- * before 78.0 (then chapter 4 sold it). The talismans of chapters 7 and 8 need a larger bench when those chapters come.
- */
-const OWNABLE = TALISMANS.filter(
-  (talisman) => TALISMAN_CHAPTERS[talisman] <= 6 || talisman === "pearl",
-);
-
 const ALL: CampaignProgress = {
   ...progressOfAll(),
   ways: Object.fromEntries(FORK_WAYS.map((way) => [way, 3])),
-  // No workshop sells the whirl spring and the air vortex yet: the bench of the gear has no places for them.
   specials: {
-    owned: SPECIAL_WEAPONS.filter((special) => !["spring", "vortex"].includes(special)),
+    owned: [...SPECIAL_WEAPONS],
     worn: ["silk", "rocket"],
     places: 2,
   },
-  talismans: { owned: OWNABLE, worn: ["horn"], places: 1 },
+  talismans: { owned: [...TALISMANS], worn: ["horn"], places: 1 },
 };
 
 describe("the places on the workbench", () => {

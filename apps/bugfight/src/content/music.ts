@@ -29,6 +29,7 @@ export const FIGHT_VARIATIONS = {
   pond: ["musicPondStorm", "musicPondNight"],
   cellar: ["musicCellarCoal", "musicCellarVault"],
   greenhouse: ["musicGreenhouseWarm", "musicGreenhousePalm"],
+  sunflowers: ["musicSunflowersNoon", "musicSunflowersDusk"],
 } as const satisfies Partial<Record<SceneName, readonly SoundName[]>>;
 
 /** All pieces of the fight at a place: its own piece first, then its variations. */
@@ -66,6 +67,10 @@ export const BOSS_MUSIC = {
   walkingleaf: "musicBossLeaf",
   mantis: "musicBossMantis",
   atlasmoth: "musicBossAtlas",
+  blackbiker: "musicBossBiker",
+  diva: "musicBossDiva",
+  // An old take of the stag beetle for now: his own piece is a wish.
+  greenknight: "musicBossKnight",
 } as const satisfies Record<BossChoice, SoundName>;
 
 /**
@@ -80,6 +85,7 @@ export const MAP_MUSIC = {
   chapter4: "musicMapPond",
   chapter5: "musicMapCellar",
   chapter6: "musicMapGreenhouse",
+  chapter7: "musicMapSunflowers",
 } as const satisfies Record<PartId, SoundName>;
 
 /** The music of the menus, and of a shower of rain in a fight. */

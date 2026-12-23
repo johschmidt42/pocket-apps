@@ -9,14 +9,18 @@ import { woodlouseClashes } from "./woodlouse-balls.ts";
 import { lampHits, moveLamps } from "./lamps.ts";
 import { flytrapHits, moveFlytraps } from "./flytraps.ts";
 import { feedingTime } from "./feeding.ts";
+import { moveSeedheads, seedheadHits } from "./seedheads.ts";
+import { movePinwheel, pinwheelHits } from "./pinwheel.ts";
 import { candleHits } from "./candles.ts";
 import { greenhousePlay } from "./greenhouse-hazards.ts";
+import { harvesterPlay } from "./harvester.ts";
+import { balesPlay } from "./bales.ts";
 import { trapHits } from "./trap-hits.ts";
 import { moveLeaves } from "./leafcutters.ts";
 import { moveShells } from "./mortars.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD } from "./field.ts";
 import { eggBurstHits } from "./egg-bursts.ts";
+import { stonesInRiver } from "./locusts.ts";
 import { blastHits, checkWon, playerHits } from "./hits.ts";
 import type { Input } from "./input.ts";
 import { moveLoot, moveShowers } from "./loot.ts";
@@ -37,6 +41,7 @@ import { burnEnemies, drySticky } from "./core-effects.ts";
 import { fadeSights } from "./sight.ts";
 import { fireSpecial, moveSpecials, specialHits, switchSpecial } from "./specials.ts";
 import { PLAYER_MARGIN, type GameState } from "./state.ts";
+import { sideEntryFloor } from "./side-entry.ts";
 import { moveStink } from "./stink.ts";
 import { fireWeapons, moveShots, weaponHits } from "./weapon-kinds.ts";
 import { swivelBarrel } from "./swivel.ts";
@@ -53,11 +58,14 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   // A dead Seven does not move and does not use his weapon.
   const alive = state.over !== "lost";
   if (alive) {
-    const maxX = FIELD.width / 2 - PLAYER_MARGIN;
-    const maxY = FIELD.height / 2 - PLAYER_MARGIN;
+    const { left, right, top, bottom } = state.field;
     const from = { x: player.x, y: player.y };
-    player.x = clamp(player.x + input.moveX, -maxX, maxX);
-    player.y = clamp(player.y + input.moveY, -maxY, maxY);
+    player.x = clamp(player.x + input.moveX, left + PLAYER_MARGIN, right - PLAYER_MARGIN);
+    player.y = clamp(
+      player.y + input.moveY,
+      sideEntryFloor(state) ?? bottom + PLAYER_MARGIN,
+      top - PLAYER_MARGIN,
+    );
     // A net of the Master Builder stops him, as the edge of the field does.
     stopAtNets(state, from);
     swivelBarrel(player, player.x - from.x);
@@ -74,6 +82,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   moveLamps(state);
   feedingTime(state, events);
   moveFlytraps(state, events);
+  moveSeedheads(state, events);
   moveShots(state, events);
   // The weapon that Seven does not use fills again in this time.
   fireWeapons(state, alive && input.fire, events);
@@ -97,6 +106,10 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   moveStink(state, events);
   // A stone on the head of a flytrap sets it off, also with an enemy at the same place.
   flytrapHits(state, events);
+  // A stone on a ripe sunflower head shakes it, and the seeds of the heads hit the enemies.
+  seedheadHits(state, events);
+  // A stone on a sail of the pinwheel pushes it, and a fast sail mows the enemies.
+  pinwheelHits(state, events);
   weaponHits(state, events);
   burnEnemies(state, events);
   // A rocket can kill a caterpillar: its burst comes in the same tick.
@@ -106,6 +119,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   candleHits(state, events);
   podHits(state, events);
   blastHits(state, events);
+  stonesInRiver(state);
   // The egg clusters that Seven shot in the air burst among the flies.
   eggBurstHits(state, events);
   circleMaple(state, events);
@@ -116,6 +130,9 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   burstWithBoss(state, events);
   moveLesson(state, events);
   greenhousePlay(state, events);
+  movePinwheel(state, events);
+  harvesterPlay(state, events);
+  balesPlay(state, events);
   checkWon(state, events);
   nextWave(state);
   moveShowers(state);

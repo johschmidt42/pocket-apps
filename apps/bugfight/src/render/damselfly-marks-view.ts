@@ -1,3 +1,4 @@
+import type { FieldView } from "../content/field-view.ts";
 import { Group } from "three";
 import { DAMSELFLY } from "../content/dancers.ts";
 import { DAMSELFLY_COLORS } from "../models/damselfly.ts";
@@ -93,14 +94,14 @@ export function createDamselflyMarksView(): DamselflyMarksView {
   const trails = new Map<number, Trail>();
 
   /** The line of a dart: it draws itself in a moment, its dashes run along it, and it ends where the dart is. */
-  const drawDart = (fly: Damselfly, from: number, shown: number) => {
+  const drawDart = (fly: Damselfly, from: number, shown: number, view: FieldView) => {
     const points: LinePoint[] = [];
     const soft: LinePoint[] = [];
     for (let part = 0; part <= LINE.parts; part++) {
       const at = part / LINE.parts;
       if (at < from) continue;
       if (at > shown) break;
-      const point = dartPoint(fly, at);
+      const point = dartPoint(fly, at, view);
       // It fades at its end: there it leaves the field of Seven.
       const fade = Math.min((1 - at) * 5, 1);
       const run = (((part / LINE.dash - time * 5) % 1) + 1) % 1;
@@ -172,14 +173,19 @@ export function createDamselflyMarksView(): DamselflyMarksView {
         if (enemy.kind !== "damselfly" || enemy.state === "waiting") continue;
         const at = between(enemy, alpha);
         if (enemy.state === "winded") drawWeak(enemy, at);
-        const part = dartPart(enemy);
+        const part = dartPart(enemy, state.field.view);
         if (part !== null) {
           const warned =
             (enemy.stateTicks * TICK_SECONDS -
               DAMSELFLY.wheel.seconds +
               DAMSELFLY.wheel.lockSeconds) /
             0.28;
-          drawDart(enemy, part, enemy.state === "darting" ? 1 : clamp(warned, 0, 1));
+          drawDart(
+            enemy,
+            part,
+            enemy.state === "darting" ? 1 : clamp(warned, 0, 1),
+            state.field.view,
+          );
         }
         const trail = trails.get(enemy.id) ?? { points: [], seconds: 0, seen: true };
         trails.set(enemy.id, trail);

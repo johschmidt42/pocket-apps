@@ -1,7 +1,6 @@
 import { TALISMAN } from "../content/talismans.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD } from "./field.ts";
 import { random } from "./random.ts";
 import type { GameState, Seed } from "./state.ts";
 
@@ -11,9 +10,6 @@ import type { GameState, Seed } from "./state.ts";
  * the right of it (the user, 2026-12-21). Straight back, a stone that flew straight up flies on its own way, where it
  * just met nobody. Thus it also turns a little to the nearest enemy.
  */
-
-const TOP = FIELD.height / 2;
-const SIDE = FIELD.width / 2;
 
 /** The smallest turn from one direction to another one, from -π to π. */
 function turnBetween(from: number, to: number): number {
@@ -47,7 +43,8 @@ export function bounceWayOf(roll: number): (typeof BOUNCE_WAYS)[number] {
 /** True if the stone is at the edge of the field and the ring can send it back: it bounced not yet and hit nothing. */
 export function canBounce(state: GameState, seed: Seed): boolean {
   if (!state.player.talismans.includes("rubber")) return false;
-  if (seed.y <= TOP && Math.abs(seed.x) <= SIDE) return false;
+  const { top, right } = state.field;
+  if (seed.y <= top && Math.abs(seed.x) <= right) return false;
   return seed.back !== true && seed.kind !== "splinter" && seed.hit.length === 0;
 }
 
@@ -65,13 +62,14 @@ function awayFromEdges(direction: number, side: number, top: boolean): number {
 
 /** The stone bounces off the edge of the field. */
 export function bounceBack(state: GameState, seed: Seed, events: SimEvent[]): void {
+  const { right: wide, top: high } = state.field;
   /** The side that the stone hit: 1 for the right one, -1 for the left one, 0 for none. */
-  const side = Math.abs(seed.x) > SIDE ? Math.sign(seed.x) : 0;
-  const top = seed.y > TOP;
+  const side = Math.abs(seed.x) > wide ? Math.sign(seed.x) : 0;
+  const top = seed.y > high;
   const speedX = side !== 0 ? -seed.speedX : seed.speedX;
   const speedY = top ? -seed.speedY : seed.speedY;
-  seed.x = Math.min(Math.max(seed.x, -SIDE), SIDE);
-  seed.y = Math.min(seed.y, TOP);
+  seed.x = Math.min(Math.max(seed.x, -wide), wide);
+  seed.y = Math.min(seed.y, high);
   // The picture shows no jump from the place behind the edge.
   seed.prevX = seed.x;
   seed.prevY = seed.y;

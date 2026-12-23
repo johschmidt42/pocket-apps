@@ -10,7 +10,7 @@ import { isWrapped, settleShare } from "./cocoons.ts";
 import { movesNow } from "./core-effects.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
+import { FRONT_FIELD, isOutside, TICK_SECONDS, type Field } from "./field.ts";
 import { ownsEntry, tickMarch } from "./motions.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { ticksOf } from "./enemy-helpers.ts";
@@ -27,11 +27,11 @@ import type { Drop, Enemy, GameState } from "./state.ts";
  * the picture does not take a new enemy for an old one. The blocks of a mixed wave come one after the other
  * (`queueBlocks()`).
  */
-export function createEnemies(wave: Wave, firstId = 1): Enemy[] {
+export function createEnemies(wave: Wave, firstId = 1, field: Field = FRONT_FIELD): Enemy[] {
   const enemies: Enemy[] = [];
   for (const kind of ENEMY_KINDS) {
     const group = groupOf(wave, kind);
-    if (group !== undefined) simOf(kind).add(group, enemies);
+    if (group !== undefined) simOf(kind).add(group, enemies, field);
   }
   queueBlocks(wave, enemies);
   const shift = firstId - 1;
@@ -142,11 +142,7 @@ export function moveDrops(state: GameState): void {
     if (drop.bend !== undefined && drop.bend.ticks > 0) bendDrop(drop, drop.bend, part);
     drop.x += drop.speedX * TICK_SECONDS * part;
     drop.y += drop.speedY * TICK_SECONDS * part;
-    const gone =
-      drop.y < -FIELD.height / 2 - out ||
-      drop.y > FIELD.height / 2 + out ||
-      Math.abs(drop.x) > FIELD.width / 2 + out;
-    if (gone) continue;
+    if (isOutside(state.field, drop, out)) continue;
     state.drops[kept] = drop;
     kept += 1;
   }

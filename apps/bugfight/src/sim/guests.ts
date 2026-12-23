@@ -6,6 +6,7 @@ import type { GuestBook } from "./greenhouse-hazards-state.ts";
 import { dropPollen, sendPollen } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import type { GameState } from "./state.ts";
+import { sideWave } from "./side-view.ts";
 
 // The guests of a hazard level of the greenhouse: small waves of known enemies that come on time (`GuestWave` in
 // `content/guests.ts`). Their groups go into the wave of the level: each enemy moves with the group of its kind. A guest
@@ -32,7 +33,9 @@ export function bringGuests(
   const next = waves[book.next];
   if (next === undefined || next.at > seconds || isTaken(state, next.wave)) return;
   book.next += 1;
-  const coming = createEnemies(next.wave, state.nextId);
+  // In a level from the side, a wave of guests is fitted into its field, as each wave.
+  const wave = state.field.view === "side" ? sideWave(next.wave) : next.wave;
+  const coming = createEnemies(wave, state.nextId, state.field);
   const share = coming.length === 0 ? 0 : next.grains / coming.length;
   for (const enemy of coming) {
     enemy.guest = true;
@@ -40,7 +43,7 @@ export function bringGuests(
   }
   state.enemies.push(...coming);
   state.nextId += coming.length;
-  state.wave = { ...state.wave, ...next.wave };
+  state.wave = { ...state.wave, ...wave };
 }
 
 /** True when all waves of guests came and none of them lives. */

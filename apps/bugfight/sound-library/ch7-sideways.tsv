@@ -1,0 +1,8 @@
+# Sounds of "Rolling Bales" and of the level from the side (chapter 7, 2026-12-22). One take each.
+baleGust	1	1.2	play	0	A gust of dry wind comes: a breathy mouth-made whoosh that swells, with a soft rustle of loose straw, playful
+baleRoll	1	1	play	0	A big soft round bale of straw rolls past: a low bouncy rumble with a dry straw rustle, round and heavy but cuddly
+baleHit	1	0.5	play	0	A small pebble goes into a bale of straw: a very short soft dry pff, quiet, no melody
+baleKnock	1	0.6	play	0	Two bales of straw bump into each other: a short dull soft oomph with a dry rustle, a little grumpy, mouth-made
+baleBurst	1	0.9	play	0	A tight bale of straw bursts: the string snaps with a tiny twang, then a fluffy dry poof, straw rains down, funny
+baleFlat	1	0.6	play	0	A small bug gets rolled flat by a soft bale: a short squeaky oof and a flat paper splat, cartoon foley, not gross
+balesCalm	1	1.6	jingle	0	The storm is over: the wind breathes out with a long relieved sigh, a last straw lands with a tiny tick, warm and calm

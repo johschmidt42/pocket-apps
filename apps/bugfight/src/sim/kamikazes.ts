@@ -1,7 +1,7 @@
 import { KAMIKAZE, type AntGroup } from "../content/enemies.ts";
 import { RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS } from "./field.ts";
+import { TICK_SECONDS } from "./field.ts";
 import { blockStarts, enterBlock, motionTick, placeOf } from "./formations.ts";
 import { mayAttack } from "./motions.ts";
 import type { Enemy, GameState, Kamikaze } from "./state.ts";
@@ -68,7 +68,7 @@ function dive(state: GameState, ant: Kamikaze): void {
   ant.x += ant.speedX * TICK_SECONDS;
   ant.y += ant.speedY * TICK_SECONDS;
   const near = Math.hypot(target.x - ant.x, target.y - ant.y) < KAMIKAZE.burstDistance;
-  const out = Math.abs(ant.x) > FIELD.width / 2 + 40 || ant.y < -FIELD.height / 2 - 40;
+  const out = Math.abs(ant.x) > state.field.right + 40 || ant.y < state.field.bottom - 40;
   if (near || out || ant.stateTicks >= ticksOf(KAMIKAZE.diveSeconds)) ant.burst = true;
 }
 

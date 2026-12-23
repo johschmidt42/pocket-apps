@@ -65,7 +65,7 @@ export function nextWave(state: GameState): void {
   if (round.breakTicks > 0) return;
   const wave = round.next.shift();
   if (wave === undefined) return;
-  const coming = createEnemies(wave, state.nextId);
+  const coming = createEnemies(wave, state.nextId, state.field);
   state.wave = withGroupsOf(state.enemies, state.wave, wave);
   // The chains of the processionary caterpillars belong to their wave: a new chain starts new.
   if (state.enemies.length === 0) state.chains = [];

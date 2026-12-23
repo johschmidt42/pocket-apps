@@ -1,4 +1,4 @@
-import { FIELD, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, FRONT_FIELD, TICKS_PER_SECOND } from "./field.ts";
 import type { Enemy, GameState } from "./state.ts";
 
 /** The helpers that all kinds of enemies use. Each kind has its own file: `ants.ts`, `mosquitoes.ts` and so on. */
@@ -41,8 +41,8 @@ export function aimAt(enemy: Heading, point: Point): void {
  * The middle of a place in a row of enemies (the beetles, the bombardiers). The row has `count` places and uses
  * the part `width` of the width of the field.
  */
-export function rowX(count: number, width: number, slot: number): number {
-  return ((slot + 0.5) / count - 0.5) * FIELD.width * width;
+export function rowX(count: number, width: number, slot: number, field = FRONT_FIELD): number {
+  return ((slot + 0.5) / count - 0.5) * field.width * width;
 }
 
 /** The next attack of a kind comes after `ticks`. */

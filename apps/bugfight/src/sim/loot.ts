@@ -7,7 +7,7 @@ import { LOOT } from "../content/tuning.ts";
 import { catchDrop, hasFewSpots, needsCharge, pickDrop, pickHelp, pushDrop } from "./drops.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { TICK_SECONDS, TICKS_PER_SECOND, type Field } from "./field.ts";
 import { bossKeepsPollen, lootersLeft, openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
 import {
@@ -266,9 +266,8 @@ export function isHoming(piece: Loot): boolean {
 }
 
 /** Moves a clump of pollen that falls: it hops at the bottom edge, each time less high, then it lies still. */
-function fall(clump: Pollen): void {
-  const floor = -FIELD.height / 2;
-  const wall = FIELD.width / 2;
+function fall(clump: Pollen, field: Field): void {
+  const { bottom: floor, right: wall } = field;
   clump.speedY -= LOOT.gravity * TICK_SECONDS;
   clump.x += clump.speedX * TICK_SECONDS;
   clump.y += clump.speedY * TICK_SECONDS;
@@ -277,7 +276,7 @@ function fall(clump: Pollen): void {
     clump.x = Math.sign(clump.x) * (wall - clump.radius);
     clump.speedX = -clump.speedX;
   }
-  const ceiling = FIELD.height / 2 - clump.radius;
+  const ceiling = field.top - clump.radius;
   if (clump.y > ceiling && clump.speedY > 0) {
     clump.y = ceiling;
     clump.speedY = -clump.speedY * LOOT.bounce;
@@ -299,13 +298,13 @@ function fall(clump: Pollen): void {
  * Moves a drop for one tick: it sinks in its bubble and sways around its home. Returns false when it left the field. The
  * heart of an end boss does not leave: it goes to its height and waits there (a boss can die near the bottom too).
  */
-function sink(drop: DropLoot): boolean {
+function sink(drop: DropLoot, bottom: number): boolean {
   drop.age += 1;
   const way = Math.abs(drop.speedY) * TICK_SECONDS;
   drop.y -= drop.drop === "heart" ? clamp(drop.y - DROPS.heart.y, -way, way) : way;
   const { width, perSecond } = DROPS.sway;
   drop.x = drop.homeX + Math.sin(drop.age * TICK_SECONDS * perSecond * 2 * Math.PI) * width;
-  return drop.drop === "heart" || drop.y >= -FIELD.height / 2 - DROPS.radius * 2;
+  return drop.drop === "heart" || drop.y >= bottom - DROPS.radius * 2;
 }
 
 /**
@@ -340,9 +339,9 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
       if (piece.kind === "drop") piece.homeX += dx * part;
     } else if (piece.kind === "pollen" && piece.lies === true) {
       piece.y += piece.speedY * TICK_SECONDS;
-      if (piece.y < -FIELD.height / 2 - 2 * piece.radius) continue;
+      if (piece.y < state.field.bottom - 2 * piece.radius) continue;
     } else if (piece.kind === "drop") {
-      if (!sink(piece)) continue;
+      if (!sink(piece, state.field.bottom)) continue;
     } else if (piece.restTicks > 0) {
       // In a lesson, pollen lies until Seven collects it: the step "collect" needs it.
       if (!isLessonRunning(state)) {
@@ -350,7 +349,7 @@ export function moveLoot(state: GameState, events: SimEvent[]): void {
         if (piece.restTicks > restTicks) continue;
       }
     } else {
-      fall(piece);
+      fall(piece, state.field);
     }
     state.loot[kept] = piece;
     kept += 1;

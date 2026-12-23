@@ -195,6 +195,7 @@ function createStand(kind: MechanicStand): Stand {
     case "raft":
     case "barrel":
     case "pot":
+    case "flower":
     case "brood": {
       const moundKind = kind === "mound" ? "tunnels" : kind;
       const mound = createMoundView(moundKind);
@@ -221,6 +222,7 @@ const MECHANICS = {
   raft: spider,
   barrel: spider,
   pot: spider,
+  flower: spider,
 };
 
 /** The mark of a workshop without a shop: a flat circle on the floor. */

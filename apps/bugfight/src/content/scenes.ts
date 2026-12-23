@@ -139,8 +139,26 @@ export const GREENHOUSE_FORMS = [
 export type GreenhouseForm = (typeof GREENHOUSE_FORMS)[number];
 
 /**
- * A form of a scene: the place changes from level to level. The ant nest, the forest, the picnic, the pond, the cellar
- * and the greenhouse have forms.
+ * The forms of the sunflower field: the places of chapter 7. The day passes with the levels, from the dew at the edge of
+ * the field to the last light of the evening. In `gale`, the wind lies on the rows: Seven flies there from the left to the
+ * right. The Green Knight fights in its own arena (`sunset`), on the largest flower of the field. The free play shows the
+ * field with no form. See `SUNFLOWER_ARTS` in `render/sunflower-forms.ts`.
+ */
+export const SUNFLOWER_FORMS = [
+  "edge",
+  "rows",
+  "blossoms",
+  "gale",
+  "wildflowers",
+  "stubble",
+  "scarecrow",
+  "sunset",
+] as const;
+export type SunflowerForm = (typeof SUNFLOWER_FORMS)[number];
+
+/**
+ * A form of a scene: the place changes from level to level. The ant nest, the forest, the picnic, the pond, the cellar,
+ * the greenhouse and the sunflower field have forms.
  */
 export const SCENE_FORMS = [
   ...NEST_FORMS,
@@ -149,6 +167,7 @@ export const SCENE_FORMS = [
   ...POND_FORMS,
   ...CELLAR_FORMS,
   ...GREENHOUSE_FORMS,
+  ...SUNFLOWER_FORMS,
 ] as const;
 export type SceneForm = (typeof SCENE_FORMS)[number];
 

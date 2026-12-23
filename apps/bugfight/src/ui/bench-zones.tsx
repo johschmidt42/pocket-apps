@@ -32,6 +32,9 @@ const PLACES: Record<ZoneLayout, Partial<Record<BenchZone, string>>> = {
   },
 };
 
+/** The sign of the special weapons in the gear when they lie in two rows. */
+const HIGH_SIGN = "top-[2.3%] left-[42%]";
+
 /** The names of the zones of the workbench: each one stands as a sewn label at the top edge of its mat. */
 export function BenchZones({
   items,
@@ -41,14 +44,16 @@ export function BenchZones({
   layout: ZoneLayout;
 }) {
   const texts = useTexts();
-  const zones = new Set(placed(items, layout).map(({ item }) => zoneOf(item)));
+  const things = placed(items, layout);
+  const zones = new Set(things.map(({ item }) => zoneOf(item)));
+  const twoRows = things.some(({ place }) => place === "r1");
   return BENCH_ZONES.filter((zone) => zones.has(zone) && PLACES[layout][zone] !== undefined).map(
     (zone) => (
       <h3
         key={zone}
         className={cn(
           "absolute rounded-[0.3cqw] bg-[#e8d6ad] px-[0.8cqw] py-[0.15cqw] text-[1.05cqw] font-bold tracking-[0.18em] text-[#3a2410] uppercase shadow-[0_0.15cqw_0.3cqw_rgb(0_0_0/0.5)]",
-          PLACES[layout][zone],
+          zone === "special" && twoRows ? HIGH_SIGN : PLACES[layout][zone],
         )}
       >
         {texts.benchZones[zone]}

@@ -1,3 +1,4 @@
+import { harvesterGroundOf } from "../sim/harvester.ts";
 import { hazardOf } from "../sim/hazards.ts";
 import type { SevenColor } from "../content/seven-colors.ts";
 import type { SevenLook } from "../content/seven-looks.ts";
@@ -27,6 +28,8 @@ import { createMillipedesView } from "./millipedes-view.ts";
 import { createMealmothsView } from "./mealmoths-view.ts";
 import { createSilverfishView } from "./silverfish-view.ts";
 import { createPestsView } from "./pests-view.ts";
+import { createHuntersView } from "./hunters-view.ts";
+import { createHoppersView } from "./hoppers-view.ts";
 import { createBurnsView } from "./burns-view.ts";
 import { createSightView } from "./sight-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
@@ -42,7 +45,8 @@ import { createFigureBatch } from "./figure-batch.ts";
 import { arrivalLeft } from "../sim/arrival.ts";
 import { departPace } from "./shop-tree.ts";
 import { secondsSinceLeft } from "../sim/lesson.ts";
-import { FIELD, TICK_SECONDS } from "../sim/field.ts";
+import type { FieldView } from "../content/field-view.ts";
+import { FIELD, SIDE_MIDDLE, TICK_SECONDS } from "../sim/field.ts";
 import { createTreeView, OPEN_SKY } from "./tree-view.ts";
 import { createCourtView } from "./court-view.ts";
 import { createPassageView } from "./passage-view.ts";
@@ -77,10 +81,13 @@ import { createHarvestmanLegsView } from "./harvestman-legs-view.ts";
 import { createHarvestmanMarksView } from "./harvestman-marks-view.ts";
 import { createStagMarksView } from "./stag-marks-view.ts";
 import { createIronMarksView } from "./iron-marks-view.ts";
+import { createGreenKnightMarksView } from "./greenknight-marks-view.ts";
 import { createMantisMarksView } from "./mantis-marks-view.ts";
 import { createCreamCakeView } from "./cream-cake-view.ts";
 import { createDragonflyMarksView } from "./dragonfly-marks-view.ts";
 import { createAtlasMothMarksView } from "./atlasmoth-marks-view.ts";
+import { createBikerMarksView } from "./blackbiker-marks-view.ts";
+import { createDivaMarksView } from "./diva-marks-view.ts";
 import { createFlylordMarksView } from "./flylord-marks-view.ts";
 import { createRoachKingFeelersView } from "./roachking-feelers-view.ts";
 import { createRoachKingHallView } from "./roachking-hall-view.ts";
@@ -119,7 +126,11 @@ import { createMousetrapsView } from "./mousetraps-view.ts";
 import { trapFloorOf } from "../sim/trap-chain.ts";
 import { createCandlesView } from "./candles-view.ts";
 import { createFlytrapsView } from "./flytraps-view.ts";
+import { createSeedheadsView } from "./seedheads-view.ts";
+import { createPinwheelView } from "./pinwheel-view.ts";
 import { createGreenhouseHazardsView } from "./greenhouse-hazards-view.ts";
+import { createHarvesterView } from "./harvester-view.ts";
+import { createBalesView } from "./bales-view.ts";
 import { createSwatterView } from "./swatter-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
@@ -169,9 +180,10 @@ export type View = {
   /**
    * The same as `setScene`, but softly, in the flight of a journey: the floor gets dark, the new picture comes, and the
    * floor gets light again (`passage-view.ts`). When the picture is the same, this happens only with `toBoss`: the floor
-   * moves to the arena of the boss while it is dark.
+   * moves to the arena of the boss while it is dark. With `turned`, the camera turns too (a level from the side comes or
+   * ends): then the floor is dark at once.
    */
-  passTo: (scene: SceneName, form?: SceneForm | null, toBoss?: boolean) => void;
+  passTo: (scene: SceneName, form?: SceneForm | null, toBoss?: boolean, turned?: boolean) => void;
   /** Gives Seven another color of his back. */
   setSevenColor: (color: SevenColor) => void;
   /** Gives Seven another look (a setting): new or classic. */
@@ -289,9 +301,13 @@ const SCENE_ORDER = [
   "mousetraps",
   "candles",
   "flytraps",
+  "seedheads",
+  "pinwheel",
   "popcorn",
   "coal",
   "greenhouse",
+  "harvester",
+  "bales",
   "pearl",
   "water",
   "driftLeaves",
@@ -305,12 +321,15 @@ const SCENE_ORDER = [
   "cellarSpiderFloor",
   "silverfishFloor",
   "pests",
+  "hunters",
+  "hoppers",
   "resin",
   "leapMark",
   "bossMarks",
   "stagMarks",
   "ironMarks",
   "mantisMarks",
+  "greenKnightMarks",
   "waspQueenMarks",
   "mosquitoMirror",
   "mosquitoMarks",
@@ -322,6 +341,8 @@ const SCENE_ORDER = [
   "dragonflyMarks",
   "walkingLeafMarks",
   "atlasMothMarks",
+  "bikerMarks",
+  "divaMarks",
   "millipedes",
   "enemies",
   "fruitflies",
@@ -351,9 +372,12 @@ const SCENE_ORDER = [
   "mousetrapsOver",
   "candlesOver",
   "flytrapsOver",
+  "seedheadsOver",
+  "pinwheelOver",
   "popcornOver",
   "coalOver",
   "greenhouseOver",
+  "harvesterOver",
   "pearlOver",
   "striderSpouts",
   "mayflies",
@@ -395,6 +419,9 @@ function allLayers<const T extends readonly LayerName[]>(order: T & AllLayers<T>
   return order;
 }
 
+/** The layers in the places of the screen, not of the field: they cover it, or they have a text. */
+const ON_SCREEN = ["dark", "passage", "weather", "catchSigns"] as const satisfies LayerName[];
+
 /**
  * The order of the updates, the resets and the disposals. It is not the order of the scene: the gallery and the
  * armory come after Seven, and the effects come near the end, because they shake the camera. The debug overlay is
@@ -432,9 +459,13 @@ const UPDATE_ORDER = allLayers([
   "mousetraps",
   "candles",
   "flytraps",
+  "seedheads",
+  "pinwheel",
   "popcorn",
   "coal",
   "greenhouse",
+  "harvester",
+  "bales",
   "pearl",
   "water",
   "driftLeaves",
@@ -447,12 +478,15 @@ const UPDATE_ORDER = allLayers([
   "cellarSpiderFloor",
   "silverfishFloor",
   "pests",
+  "hunters",
+  "hoppers",
   "resin",
   "leapMark",
   "bossMarks",
   "stagMarks",
   "ironMarks",
   "mantisMarks",
+  "greenKnightMarks",
   "waspQueenMarks",
   "mosquitoMirror",
   "mosquitoMarks",
@@ -464,6 +498,8 @@ const UPDATE_ORDER = allLayers([
   "dragonflyMarks",
   "walkingLeafMarks",
   "atlasMothMarks",
+  "bikerMarks",
+  "divaMarks",
   "millipedes",
   "enemies",
   "remains",
@@ -493,9 +529,12 @@ const UPDATE_ORDER = allLayers([
   "mousetrapsOver",
   "candlesOver",
   "flytrapsOver",
+  "seedheadsOver",
+  "pinwheelOver",
   "popcornOver",
   "coalOver",
   "greenhouseOver",
+  "harvesterOver",
   "pearlOver",
   "striderSpouts",
   "mayflies",
@@ -573,6 +612,8 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const mealmoths = createMealmothsView();
   const silverfish = createSilverfishView();
   const pests = createPestsView();
+  const hunters = createHuntersView();
+  const hoppers = createHoppersView();
   const stink = createStinkView();
   const webs = createWebView();
   const threads = createThreadsView();
@@ -590,6 +631,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const stagMarks = createStagMarksView();
   const ironMarks = createIronMarksView();
   const mantisMarks = createMantisMarksView();
+  const greenKnightMarks = createGreenKnightMarksView();
   const waspQueenMarks = createWaspQueenMarksView();
   const mosquitoMirror = createMosquitoMirrorView();
   const mosquitoMarks = createMosquitoMarksView();
@@ -608,6 +650,8 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const dragonflyMarks = createDragonflyMarksView();
   const walkingLeafMarks = createWalkingLeafMarksView();
   const atlasMothMarks = createAtlasMothMarksView();
+  const bikerMarks = createBikerMarksView();
+  const divaMarks = createDivaMarksView();
   const combFloor = createCombFloorView();
   const burrow = createBurrowView();
   const seedPile = createSeedPileView();
@@ -622,9 +666,13 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const mousetraps = createMousetrapsView();
   const candles = createCandlesView();
   const flytraps = createFlytrapsView();
+  const seedheads = createSeedheadsView();
+  const pinwheel = createPinwheelView();
   const popcorn = createPopcornView();
   const coal = createCoalView();
   const greenhouse = createGreenhouseHazardsView();
+  const harvester = createHarvesterView();
+  const bales = createBalesView();
   const pearl = createPearlView();
   const dark = createDarkView();
   const water = createWaterView();
@@ -667,6 +715,30 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   /** True if the floor is the hall of combs: the arena of the wasp queen. */
   const onComb = () => shown === "picnic" && shownForm === "comb";
 
+  /**
+   * The view of the picture now. A screen that shows its own things in place of the game (the setup, the gallery, the
+   * workbench) looks from the front, also over a level from the side.
+   */
+  const viewOf = (state: GameState, moment: Moment): FieldView =>
+    moment.gallery === undefined &&
+    moment.armory === undefined &&
+    moment.workbench === undefined &&
+    (moment.showcase ?? []).length === 0
+      ? state.field.view
+      : "front";
+  let view: FieldView = "front";
+  /** Turns the picture for a level from the side: the camera, the floor, the light and all that covers the screen. */
+  const turnTo = (next: FieldView) => {
+    background.setView(next);
+    if (next === view) return;
+    view = next;
+    const side = view === "side";
+    stage.setView(view);
+    for (const object of [lights.object, ...ON_SCREEN.map((name) => layers[name].object)])
+      object.rotation.z = side ? Math.PI / 2 : 0;
+    for (const name of ON_SCREEN) layers[name].object.position.y = side ? SIDE_MIDDLE : 0;
+  };
+
   const layers: Record<LayerName, Layer> = {
     background: {
       // `setScene` replaces the background. Thus the layer always reads the background of now.
@@ -700,8 +772,8 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
         }
         arrived = arriving ? ahead : null;
         left = here ? 0 : left + pace * background.groundSpeed * moment.seconds;
-        // The floor of the mousetraps runs too, as far as the traps on it.
-        const run = trapFloorOf(state) ?? state.attacks.bottle;
+        // The floor of the mousetraps runs too, as far as the traps on it. The harvester drives over its ground.
+        const run = trapFloorOf(state) ?? harvesterGroundOf(state) ?? state.attacks.bottle;
         const way = run.travelled + run.speed * TICK_SECONDS * (moment.alpha - 1);
         const table = run === state.attacks.bottle ? TABLE : 1;
         background.update(moment.seconds, pace, { way: way * table, speed: run.speed * table });
@@ -778,11 +850,12 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     // The legs and the wings that hits tore off, and the stains of the dead enemies: they lie on the ground and go with it.
     remains: {
       object: remains.object,
-      update: (_state, moment) => {
+      update: (state, moment) => {
         remains.update(
           moment.events,
           background.groundSpeed * pace * moment.seconds,
           moment.seconds,
+          state.field,
         );
       },
       reset: remains.reset,
@@ -926,6 +999,24 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: null,
       dispose: pests.dispose,
+    },
+    // The petals of the crab spiders, the aim lines of the robber flies, the stalks and the rings of the cicadas.
+    hunters: {
+      object: hunters.object,
+      update: (state, moment) => {
+        hunters.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: hunters.dispose,
+    },
+    // The shades of the locusts and the click beetles, the shade before a river, the lanes of the dives and the rings of the clicks.
+    hoppers: {
+      object: hoppers.object,
+      update: (state, moment) => {
+        hoppers.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: hoppers.dispose,
     },
     silverfishFloor: {
       object: silverfish.floor,
@@ -1140,6 +1231,24 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       reset: atlasMothMarks.reset,
       dispose: atlasMothMarks.dispose,
     },
+    // The roads, the shadow, the dust and the skid marks of the Black Biker.
+    bikerMarks: {
+      object: bikerMarks.object,
+      update: (state, moment) => {
+        bikerMarks.update(state, moment.seconds);
+      },
+      reset: bikerMarks.reset,
+      dispose: bikerMarks.dispose,
+    },
+    // The blossoms of the Diva, her rings and her high note.
+    divaMarks: {
+      object: divaMarks.object,
+      update: (state, moment) => {
+        divaMarks.update(state, arrivalOf(state) - left, moment.seconds);
+      },
+      reset: divaMarks.reset,
+      dispose: divaMarks.dispose,
+    },
     // The floor of the hall of combs: the arena of the wasp queen.
     combFloor: {
       object: combFloor.object,
@@ -1289,6 +1398,44 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
         // Nothing: see the flytraps.
       },
     },
+    // The ripe heads of the sunflower field, and their seeds in the air.
+    seedheads: {
+      object: seedheads.floor,
+      update: (state, moment) => {
+        seedheads.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: seedheads.reset,
+      dispose: seedheads.dispose,
+    },
+    seedheadsOver: {
+      object: seedheads.over,
+      update: () => {
+        // Nothing: see the entry before.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the entry before.
+      },
+    },
+    // The toy pinwheel, its air and its sign.
+    pinwheel: {
+      object: pinwheel.floor,
+      update: (state, moment) => {
+        pinwheel.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: pinwheel.reset,
+      dispose: pinwheel.dispose,
+    },
+    pinwheelOver: {
+      object: pinwheel.over,
+      update: () => {
+        // Nothing: see the entry before.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the entry before.
+      },
+    },
     // The wheel with the candles, the drafts and the eyes in the dark. It moves the flames and the drops too.
     candles: {
       object: candles.floor,
@@ -1398,6 +1545,15 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       reset: greenhouse.reset,
       dispose: greenhouse.dispose,
     },
+    // The bales of straw of the storm, and the dust in their lanes.
+    bales: {
+      object: bales.object,
+      update: (state, moment) => {
+        bales.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: bales.reset,
+      dispose: bales.dispose,
+    },
     greenhouseOver: {
       object: greenhouse.over,
       update: () => {
@@ -1406,6 +1562,25 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       reset: null,
       dispose: () => {
         // Nothing: see the greenhouse.
+      },
+    },
+    // The harvester: its body and its reel, and over the enemies its dust, its smoke and the thrown heads.
+    harvester: {
+      object: harvester.floor,
+      update: (state, moment) => {
+        harvester.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: harvester.reset,
+      dispose: harvester.dispose,
+    },
+    harvesterOver: {
+      object: harvester.over,
+      update: () => {
+        // Nothing: see the harvester.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the harvester.
       },
     },
     coalOver: {
@@ -1521,6 +1696,16 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: mantisMarks.reset,
       dispose: mantisMarks.dispose,
+    },
+    // The lanes, the shadow, the cracks, the lost plates, the seeds and the fences of the Green Knight.
+    greenKnightMarks: {
+      object: greenKnightMarks.object,
+      update: (state, { events, seconds, alpha }) => {
+        greenKnightMarks.object.position.y = -left;
+        greenKnightMarks.update(state, events, seconds, alpha);
+      },
+      reset: greenKnightMarks.reset,
+      dispose: greenKnightMarks.dispose,
     },
     // The caps of the cells, the lane and the other marks of the attacks of the wasp queen.
     waspQueenMarks: {
@@ -1719,7 +1904,13 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     loot: {
       object: loot.object,
       update: (state, moment) => {
-        loot.update(state.loot, moment.alpha, moment.seconds, state.player.special);
+        loot.update(
+          state.loot,
+          moment.alpha,
+          moment.seconds,
+          state.player.special,
+          view === "side" ? Math.PI / 2 : 0,
+        );
       },
       reset: null,
       dispose: loot.dispose,
@@ -1727,7 +1918,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     catchSigns: {
       object: catchSigns.object,
       update: (state, moment) => {
-        catchSigns.update(state.player, moment.seconds, moment.events);
+        catchSigns.update(state.player, moment.seconds, moment.events, state.field);
       },
       reset: catchSigns.reset,
       dispose: catchSigns.dispose,
@@ -1927,6 +2118,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     update(state, moment) {
       for (const object of covered) object.visible = true;
       covered = [];
+      turnTo(viewOf(state, moment));
       for (const name of UPDATE_ORDER) layers[name].update(state, moment);
       // The roots of the tree and the shade of the hill of a shop lie on the floor. The queen's shade is over the haze.
       background.setBetween({
@@ -1965,13 +2157,13 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       passage.cancel();
       paintScene(next, form);
     },
-    passTo(next, form = null, toBoss = false) {
+    passTo(next, form = null, toBoss = false, turned = false) {
       const same = next === shown && form === shownForm;
-      if (same && !toBoss) return;
+      if (same && !toBoss && !turned) return;
       passage.start(() => {
         if (!same) paintScene(next, form);
         fresh = true;
-      });
+      }, turned);
     },
     dispose() {
       for (const name of UPDATE_ORDER) layers[name].dispose();
