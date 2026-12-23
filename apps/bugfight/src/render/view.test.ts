@@ -670,6 +670,24 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("shows the old scarab at a workshop with a gift, and the mechanic there as soon as Seven has it", () => {
+    const { view, scene } = createView("picnic");
+    const shop = scene.getObjectByName("shop")!;
+    const state = createState();
+    startLesson(state, [{ kind: "visit", x: 480, y: 110, stand: "basket", mentor: true }]);
+    state.tick = 12;
+    const frame = () => {
+      view.update(state, { seconds: 0.1, alpha: 1, events: [], hitAreas: false });
+    };
+    frame();
+    expect(shop.getObjectByName("crown")).toBeDefined();
+    state.lesson!.shop!.mentor = false;
+    frame();
+    expect(shop.getObjectByName("crown")).toBeUndefined();
+    expect(shop.getObjectByName("mechanic")).toBeDefined();
+    view.dispose();
+  });
+
   it("shows a wine barrel in the cellar, with the bench of the jumping spider on it", () => {
     const { view, scene } = createView("cellar");
     const shop = scene.getObjectByName("shop")!;
@@ -851,7 +869,9 @@ describe("the picture of the game", () => {
       taken: null,
       spots: 4,
       hover: null,
+      friend: null,
       helper: "spider",
+      companion: null,
       seven: "black-yellow",
       look: "new",
       cap: false,

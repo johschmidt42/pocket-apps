@@ -22,7 +22,9 @@ const SMALL_COIN = "size-[2.5cqw] text-[0.85cqw]";
  * two halves have the same gap to the seam on all sides.
  */
 const SHOP_TRAY = "h-[14.25cqw] w-[23.25cqw] -translate-y-[4.38cqw] gap-[0.5cqw] p-[0.5cqw]";
-const PAGE_TRAY = "h-[14.56cqw] w-[24.5cqw] -translate-y-[4.38cqw] gap-[0.5cqw] p-[0.5cqw]";
+/** The first row on the page of the ways: more room over the things, because the tabs stand on their mats. */
+const TAB_TRAY = "h-[15.75cqw] w-[24.5cqw] -translate-y-[5.88cqw] gap-[0.5cqw] p-[0.5cqw]";
+const PAGE_TRAY = "h-[14.25cqw] w-[24.5cqw] -translate-y-[4.38cqw] gap-[0.5cqw] p-[0.5cqw]";
 const GEAR_TRAY = "h-[10.5cqw] w-[17.38cqw] -translate-y-[3.5cqw] gap-[0.38cqw] p-[0.38cqw]";
 
 /** The place of each pair in each layout: its middle, as in `OFFER_PLACES`. */
@@ -32,11 +34,11 @@ const PAIRS: Record<ZoneLayout, Partial<Record<ForkId, PairPlace>>> = {
     barrel: pair("top-[32.22%] left-[37.81%]", SHOP_TRAY, BIG_COIN),
   },
   spitter: {
-    stones: pair("top-[35.11%] left-[15.69%]", PAGE_TRAY, BIG_COIN),
-    barrel: pair("top-[35.11%] left-[42.50%]", PAGE_TRAY, BIG_COIN),
-    drum: pair("top-[35.11%] left-[69.31%]", PAGE_TRAY, BIG_COIN),
-    coating: pair("top-[64.56%] left-[15.69%]", PAGE_TRAY, BIG_COIN),
-    top: pair("top-[64.56%] left-[42.50%]", PAGE_TRAY, BIG_COIN),
+    stones: pair("top-[37.78%] left-[15.69%]", TAB_TRAY, BIG_COIN),
+    barrel: pair("top-[37.78%] left-[42.50%]", TAB_TRAY, BIG_COIN),
+    drum: pair("top-[37.78%] left-[69.31%]", TAB_TRAY, BIG_COIN),
+    coating: pair("top-[66.22%] left-[15.69%]", PAGE_TRAY, BIG_COIN),
+    top: pair("top-[66.22%] left-[42.50%]", PAGE_TRAY, BIG_COIN),
   },
   basics: {},
   specials: {},

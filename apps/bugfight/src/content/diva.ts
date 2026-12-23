@@ -59,7 +59,7 @@ export type DivaPhase = {
 export const DIVA = {
   /** The circle of her thorax. Her head, her belly and her drums are circles of their own (`body`, `drum`). */
   radius: 58,
-  hitPoints: 18000,
+  hitPoints: 16000,
   /** The figure is this much larger than its parts (`models/diva.ts`). */
   size: 4,
   /** The middles of her head and of her belly, from the middle of her thorax to her back, and their radii. */
@@ -119,7 +119,7 @@ export const DIVA = {
     leadSeconds: 0.9,
     glowBefore: 0.2,
     glowAfter: 0.26,
-    poise: 950,
+    poise: 680,
     coughSeconds: 2,
     hole: { at: 0.62, half: 0.27 },
   },

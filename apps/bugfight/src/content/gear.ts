@@ -15,7 +15,7 @@ import { SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
 /** The part of the progress that Seven takes into a level (`equip()` in `sim/upgrades.ts`). */
 export type Gear = Pick<
   CampaignProgress,
-  "upgrades" | "powers" | "forks" | "ways" | "specials" | "talismans"
+  "upgrades" | "powers" | "forks" | "ways" | "specials" | "talismans" | "gifts"
 >;
 
 /** A thing that Seven can use or put aside. */
@@ -46,13 +46,13 @@ export const START_SPECIALS: Slots<SpecialWeapon> = {
 
 /**
  * The progress with the gear that Seven has in this level. A lesson teaches the silk bomb: he carries only it there, also
- * when he plays the lesson again with other special weapons.
+ * when he plays the lesson again with other special weapons. The gifts stay at home then: the firefly would shoot the targets.
  */
 export function gearInLevel(
   level: Pick<CampaignLevel, "kind"> | null,
   progress: CampaignProgress,
 ): CampaignProgress {
-  return level?.kind === "lesson" ? { ...progress, specials: START_SPECIALS } : progress;
+  return level?.kind === "lesson" ? { ...progress, specials: START_SPECIALS, gifts: [] } : progress;
 }
 
 /** All things that Seven owns and can use, in a fixed order, and if he uses each one now. */
@@ -74,26 +74,29 @@ export function gearOf(progress: CampaignProgress): { item: GearItem; worn: bool
   ];
 }
 
-/** True for a thing that Seven can do without: he always has a special weapon and a way at each fork, but no talisman is a must. */
-export function canTakeOff(item: GearItem): item is Talisman {
-  return isOneOf(TALISMANS, item);
+/**
+ * True for a thing that Seven can do without. He always has a way at each fork, but no talisman and no special weapon is a must
+ * (the user, 2026-12-23: "It's fine for the user to be able to deselect all of them to not use any special weapons").
+ */
+export function canTakeOff(item: GearItem): item is Talisman | SpecialWeapon {
+  return isOneOf(TALISMANS, item) || isOneOf(SPECIAL_WEAPONS, item);
 }
 
 /**
- * The progress after a click on a thing of the gear: Seven uses it from now on. A talisman that he wears comes off, and its
- * place stays empty (the user, 2026-12-14: "Man kann talismane nicht abwählen?"). The same progress if he does not own the
+ * The progress after a click on a thing of the gear: Seven uses it from now on. A talisman or a special weapon that he uses
+ * comes off, and its place stays empty (the user, 2026-12-14: "Man kann talismane nicht abwählen?"). The same progress if he does not own the
  * thing, or if he uses it already and cannot do without it.
  */
 export function progressAfterPick(progress: CampaignProgress, item: GearItem): CampaignProgress {
   const found = gearOf(progress).find((one) => one.item === item);
   if (found === undefined) return progress;
-  if (canTakeOff(item)) {
-    const { talismans } = progress;
-    return { ...progress, talismans: (found.worn ? takeOff : wear)(talismans, item) };
+  const change = found.worn ? takeOff : wear;
+  if (isOneOf(TALISMANS, item)) {
+    return { ...progress, talismans: change(progress.talismans, item) };
+  }
+  if (isOneOf(SPECIAL_WEAPONS, item)) {
+    return { ...progress, specials: change(progress.specials, item) };
   }
   if (found.worn) return progress;
-  if (isOneOf(SPECIAL_WEAPONS, item)) {
-    return { ...progress, specials: wear(progress.specials, item) };
-  }
   return { ...progress, forks: withWay(progress.forks, item) };
 }

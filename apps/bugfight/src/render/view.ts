@@ -61,6 +61,7 @@ import { createRefillsView } from "./refills-view.ts";
 import { createPodsView } from "./pods-view.ts";
 import { createCorkFoamView } from "./cork-foam-view.ts";
 import { createSilkLinksView } from "./silk-links-view.ts";
+import { createCompanionView } from "./companion-view.ts";
 import { createDollView } from "./doll-view.ts";
 import { createEndBlastsView } from "./end-blasts-view.ts";
 import { createVortexView } from "./vortex-view.ts";
@@ -389,6 +390,7 @@ const SCENE_ORDER = [
   "corkFoam",
   "pods",
   "doll",
+  "companion",
   "airVortex",
   "endBlasts",
   "seeds",
@@ -546,6 +548,7 @@ const UPDATE_ORDER = allLayers([
   "corkFoam",
   "pods",
   "doll",
+  "companion",
   "airVortex",
   "endBlasts",
   "seeds",
@@ -698,6 +701,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const corkFoam = createCorkFoamView();
   const pods = createPodsView();
   const doll = createDollView();
+  const companion = createCompanionView();
   const airVortex = createVortexView();
   const endBlasts = createEndBlastsView();
   const resin = createResinView();
@@ -1812,6 +1816,14 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: null,
       dispose: doll.dispose,
+    },
+    companion: {
+      object: companion.object,
+      update: (state, moment) => {
+        companion.update(state, moment.events, moment.alpha, moment.seconds);
+      },
+      reset: companion.reset,
+      dispose: companion.dispose,
     },
     airVortex: {
       object: airVortex.object,

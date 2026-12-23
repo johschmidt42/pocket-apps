@@ -23,9 +23,16 @@ export type LessonState = {
   drum: "filling" | "full" | "emptied";
   /**
    * The shop of the mechanic, from the first step "visit" on: she stays at her shop. Null before. Its `stand` (the tree,
-   * or only a mark) and the `trick` of Seven on his flight (null: none).
+   * or only a mark) and the `trick` of Seven on his flight (null: none). `mentor`: the old scarab waits there with a gift. The mechanic takes
+   * his place when Seven has it.
    */
-  shop: { x: number; y: number; stand: ShopStand; trick: Stunt | null } | null;
+  shop: {
+    x: number;
+    y: number;
+    stand: ShopStand;
+    trick: Stunt | null;
+    mentor: boolean;
+  } | null;
   /** The tick at which Seven left the shop in the journey (`leaveShop()`), or null. */
   leftAt: number | null;
   /** True after Seven caught the drop of the step "catch". */

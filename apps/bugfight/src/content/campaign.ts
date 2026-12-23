@@ -25,8 +25,16 @@ import {
   WAY_STEPS,
 } from "./forks.ts";
 import { START_SPECIALS } from "./gear.ts";
+import { COMPANIONS, GIFTS, openGiftsIn, type Gift } from "./gifts.ts";
 import { NO_TALISMANS, TALISMAN, TALISMANS } from "./talismans.ts";
-import { ONLY_SPOTS, soldIn, soldInAll, type PlannedStock, type Sold } from "./workshop.ts";
+import {
+  ONLY_SPOTS,
+  soldIn,
+  soldInAll,
+  withGift,
+  type PlannedStock,
+  type Sold,
+} from "./workshop.ts";
 import { EGG_THIEVES } from "./egg-thieves.ts";
 import { FLOOD } from "./flood.ts";
 import { PUFFBALLS } from "./puffballs.ts";
@@ -303,21 +311,28 @@ export type Stunt = (typeof STUNTS)[number];
  * The place of a workshop in the field: the shop of the mechanic (`stand` "tree") or the mark where Seven lands
  * ("mark"). Optional: `stand` (default "tree") and the `trick` of Seven on his flight (default none).
  */
-export type ShopPlace = { x: number; y: number; stand?: ShopStand; trick?: Stunt };
+export type ShopPlace = {
+  x: number;
+  y: number;
+  stand?: ShopStand;
+  trick?: Stunt;
+  /** Optional. True: the old scarab waits there with a gift, not the mechanic (`gifts` of the level). */
+  mentor?: boolean;
+};
 
 /**
  * What the mechanic says in a workshop (the user's wish, 2026-12-09: the sister in the nest has her own words):
  * "promise" (the mechanic in the garden, in the tutorial), "fork" (her sister at the fork of the stones), "disguise" (her sister in the
  * tunnels, about her false antennas), "grains" (her sister after the seed cracker), "ahead" (her sister just before the
  * queen: she ran ahead). In the forest, the mechanic herself: "barrel" (the fork of the barrel), "leaves" (after the giant
- * leafcutter), "legs" (after the giant centipede) and "pincers" (just before the stag beetle). At the picnic: "drum" (the
- * fork of the drum on the lawn), "flies" (after the Lord of the Flies), "stilts" (after the harvestman) and "sting" (just
+ * leafcutter), "legs" (after the giant centipede) and "pincers" (just before the stag beetle). At the picnic: "cake" (the
+ * first workshop, on the lawn), "flies" (after the Lord of the Flies), "stilts" (after the harvestman) and "sting" (just
  * before the queen of the wasps). At the pond: "coating" (the fork of the coating, on a raft of bark), "wings" (after
  * the Emperor Dragonfly), "pebbles" (after the Master Builder) and "whine" (just before the giant mosquito). In the cellar:
  * "top" (the fork of the attachment, on the stairs), "clock" (after the Deathwatch), "head" (after the Cockroach King) and
  * "iron" (just before the Iron Woodlouse). In the greenhouse: "sun" (the first workshop, on the potting bench), "veins" (after
  * the Walking Leaf), "dust" (after the Atlas Moth) and "prayer" (just before the praying mantis). In the sunflower field:
- * "harvest" (the first workshop, at the edge of the field), "encore" (after the Diva), "road" (after the Black Biker) and
+ * "harvest" (the fork of the drum, at the edge of the field), "encore" (after the Diva), "road" (after the Black Biker) and
  * "lances" (just before the Green Knight).
  */
 export const WORKSHOP_GREETINGS = [
@@ -330,7 +345,7 @@ export const WORKSHOP_GREETINGS = [
   "leaves",
   "legs",
   "pincers",
-  "drum",
+  "cake",
   "flies",
   "stilts",
   "sting",
@@ -510,6 +525,8 @@ export type CampaignLevel = {
       greeting?: WorkshopGreeting;
       /** Optional. The fork of the workshop: the player takes one of its ways (`content/forks.ts`). */
       fork?: Fork;
+      /** Optional. The gift of the mentor (`content/gifts.ts`): Seven gets it before the workshop sells anything. */
+      gifts?: readonly Gift[];
       /**
        * Optional. True for the first workshop (in the tutorial): the bench shows the drawings of the things that come
        * later.
@@ -543,54 +560,50 @@ const STOCK_OF_CHAPTER_1: PlannedStock = {
   waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0 },
   specials: ["rocket", "silk"],
   powerSteps: 1,
-  specialPlaces: 1,
   talismans: 2,
   talismanPlaces: 1,
 };
 
-/** The stock of a workshop of chapter 2: one more step of each thing. The second place for a special weapon is off. */
+/** The stock of a workshop of chapter 2: one more step of each thing. */
 const STOCK_OF_CHAPTER_2: PlannedStock = {
   upgrades: CHAPTER_2_UPGRADES,
   waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0, top: 0 },
   specials: ["rocket", "silk"],
   powerSteps: 2,
-  specialPlaces: 1,
   talismans: 2,
   talismanPlaces: 1,
 };
 
 /**
- * The stock of a workshop of chapter 3: one more step of each thing, the first step of the drum, the snowberries, and the
- * second place for a talisman (the third place comes in chapter 6, the user, 2026-12-17).
+ * The stock of a workshop of chapter 3: one more step of each thing, the snowberries, and the second
+ * place for a talisman (the third place comes in chapter 6, the user, 2026-12-17).
  */
 export const STOCK_OF_CHAPTER_3: PlannedStock = {
   upgrades: CHAPTER_3_UPGRADES,
-  waySteps: { stones: 3, barrel: 2, drum: 1, coating: 0, top: 0 },
+  waySteps: { stones: 3, barrel: 2, drum: 0, coating: 0, top: 0 },
   specials: ["rocket", "silk", "berries"],
   powerSteps: 3,
-  specialPlaces: 1,
   talismans: 2,
   talismanPlaces: 2,
 };
 
 /**
- * The stock of a workshop of chapter 4: one more step of the strength, the magazine, the barrel and the drum, the coating
+ * The stock of a workshop of chapter 4: one more step of the strength, the magazine and the barrel, the coating
  * of the stones (their second layer), and the touch-me-not. The kinds of stones stay on the bench: a player with only one
  * step of them can still buy the others.
  */
 export const STOCK_OF_CHAPTER_4: PlannedStock = {
   upgrades: CHAPTER_4_UPGRADES,
-  waySteps: { stones: 3, barrel: 3, drum: 2, coating: 1, top: 0 },
+  waySteps: { stones: 3, barrel: 3, drum: 0, coating: 1, top: 0 },
   specials: ["rocket", "silk", "berries", "balsam"],
   powerSteps: 3,
-  specialPlaces: 1,
   talismans: 2,
   talismanPlaces: 2,
 };
 
 /**
- * The stocks of the four workshops of chapter 5 (2026-12-14). New: the attachment on the barrel, the last steps of the coating
- * and the drum, and the champagne cork. The chapter sells its steps one workshop after the other: in each one, something is
+ * The stocks of the four workshops of chapter 5 (2026-12-14). New: the attachment on the barrel, the last steps of the
+ * coating, and the champagne cork. The chapter sells its steps one workshop after the other: in each one, something is
  * new. The strength and the magazine have no new step: the fire power 6 is the one of the whole chapter.
  * - `fork`: the first level of the chapter, with the fork of the attachment (`TOP_FORK`).
  * - `first`: after the first mini boss. The cork is new.
@@ -599,10 +612,9 @@ export const STOCK_OF_CHAPTER_4: PlannedStock = {
  */
 const CHAPTER_5_FORK: PlannedStock = {
   upgrades: CHAPTER_4_UPGRADES,
-  waySteps: { stones: 3, barrel: 3, drum: 3, coating: 2, top: 1 },
+  waySteps: { stones: 3, barrel: 3, drum: 0, coating: 2, top: 1 },
   specials: ["rocket", "silk", "berries", "balsam"],
   powerSteps: 3,
-  specialPlaces: 1,
   talismans: 2,
   talismanPlaces: 2,
 };
@@ -613,22 +625,22 @@ const CHAPTER_5_FIRST: PlannedStock = {
 export const STOCKS_OF_CHAPTER_5 = {
   fork: CHAPTER_5_FORK,
   first: CHAPTER_5_FIRST,
-  second: { ...CHAPTER_5_FIRST, waySteps: { stones: 3, barrel: 3, drum: 3, coating: 3, top: 2 } },
-  third: { ...CHAPTER_5_FIRST, waySteps: { stones: 3, barrel: 3, drum: 3, coating: 3, top: 3 } },
+  second: { ...CHAPTER_5_FIRST, waySteps: { stones: 3, barrel: 3, drum: 0, coating: 3, top: 2 } },
+  third: { ...CHAPTER_5_FIRST, waySteps: { stones: 3, barrel: 3, drum: 0, coating: 3, top: 3 } },
 } satisfies Record<string, PlannedStock>;
 
 /**
- * The stocks of the four workshops of chapter 6 (Claude's plan, 2026-12-21). All ways have their last steps. The chapter
+ * The stocks of the four workshops of chapter 6 (Claude's plan, 2026-12-21). All ways up to here have their last steps. The chapter
  * sells its new things one workshop after the other:
  * - `first`: the first level of the chapter, on the potting bench. The bark doll and the third place for a talisman are
- *   new. It has no fork yet (the user, 2026-12-21: "Überspring aber erstmal die Gabelung").
+ *   new. It has no fork: the mentor brings the double holster (`content/gifts.ts`).
  * - `second`: after the Walking Leaf. The fifth step of the magazine is new.
  * - `third`: after the Atlas Moth. The fire power 7 is new.
  * - `fourth`: before the praying mantis.
  */
 const CHAPTER_6_FIRST: PlannedStock = {
   ...CHAPTER_5_FIRST,
-  waySteps: { stones: 3, barrel: 3, drum: 3, coating: 3, top: 3 },
+  waySteps: { stones: 3, barrel: 3, drum: 0, coating: 3, top: 3 },
   specials: ["rocket", "silk", "berries", "balsam", "cork", "doll"],
   talismanPlaces: 3,
 };
@@ -648,25 +660,32 @@ export const STOCKS_OF_CHAPTER_6 = {
 } satisfies Record<string, PlannedStock>;
 
 /**
- * The stocks of the four workshops of chapter 7 (Claude's plan, 2026-12-22). The strength, the magazine and the ways have no
- * new step: the two last special weapons are new, and a special weapon has its own steps up to its feature.
- * - `first`: the first level of the chapter, at the edge of the field. The whirl spring is new. It has no fork yet (the
- *   user, 2026-12-22: ""Gabelung" erstmal weglassen").
+ * The stocks of the four workshops of chapter 7 (Claude's plan, 2026-12-22). The strength, the magazine and the ways of the
+ * earlier forks have no new step. New are the two last special weapons and the fork of the drum (the user, 2026-12-23: it was in
+ * chapter 3 before), with one more step in each of the first three workshops.
+ * - `first`: the first level of the chapter, at the edge of the field, with the fork. The whirl spring is new.
  * - `second`: after the Diva. The air vortex is new, the strongest special weapon of the game.
+ * - `third`: after the Black Biker. The step 3 of the drum is new.
  */
 const CHAPTER_7_FIRST: PlannedStock = {
   ...CHAPTER_6_THIRD,
+  waySteps: { ...CHAPTER_6_THIRD.waySteps, drum: 1 },
   specials: [...CHAPTER_6_FIRST.specials, "spring"],
 };
 const CHAPTER_7_SECOND: PlannedStock = {
   ...CHAPTER_7_FIRST,
+  waySteps: { ...CHAPTER_7_FIRST.waySteps, drum: 2 },
   specials: [...CHAPTER_7_FIRST.specials, "vortex"],
+};
+const CHAPTER_7_THIRD: PlannedStock = {
+  ...CHAPTER_7_SECOND,
+  waySteps: { ...CHAPTER_7_SECOND.waySteps, drum: 3 },
 };
 export const STOCKS_OF_CHAPTER_7 = {
   first: CHAPTER_7_FIRST,
   second: CHAPTER_7_SECOND,
-  third: CHAPTER_7_SECOND,
-  fourth: CHAPTER_7_SECOND,
+  third: CHAPTER_7_THIRD,
+  fourth: CHAPTER_7_THIRD,
 } satisfies Record<string, PlannedStock>;
 
 /**
@@ -1385,7 +1404,7 @@ export const CAMPAIGN: CampaignPart[] = [
     scene: "picnic",
     tougher: CHAPTER_3_TOUGHER,
     levels: [
-      // The fork of the drum, the first level of the chapter.
+      // The first level of the chapter: the mentor brings the little firefly. (Until 99.0, the fork of the drum. The id is from it.)
       {
         id: "drum-workshop",
         pollen: 0,
@@ -1393,8 +1412,8 @@ export const CAMPAIGN: CampaignPart[] = [
         shop: { x: 480, y: 110, stand: "basket" },
         stock: STOCK_OF_CHAPTER_3,
         form: "lawn",
-        greeting: "drum",
-        fork: DRUM_FORK,
+        greeting: "cake",
+        gifts: COMPANIONS,
       },
       // On the lawn at noon: the hover flies, the base enemy of the chapter, and the first house flies.
       {
@@ -2076,7 +2095,7 @@ export const CAMPAIGN: CampaignPart[] = [
     scene: "greenhouse",
     tougher: CHAPTER_6_TOUGHER,
     levels: [
-      // The first level of the chapter: the workshop on the potting bench. Its fork comes later (the user, 2026-12-21).
+      // The first level of the chapter: the workshop on the potting bench. The mentor brings the double holster.
       {
         id: "potting-workshop",
         pollen: 0,
@@ -2085,6 +2104,7 @@ export const CAMPAIGN: CampaignPart[] = [
         stock: STOCKS_OF_CHAPTER_6.first,
         form: "potting",
         greeting: "sun",
+        gifts: ["holster"],
       },
       // The seed trays: the fungus gnats rise out of the soil.
       {
@@ -2310,7 +2330,7 @@ export const CAMPAIGN: CampaignPart[] = [
     scene: "sunflowers",
     tougher: CHAPTER_7_TOUGHER,
     levels: [
-      // The first level of the chapter: the workshop at the edge of the field. Its fork comes later (the user, 2026-12-22).
+      // The first level of the chapter: the fork of the drum, at the edge of the field.
       {
         id: "field-workshop",
         pollen: 0,
@@ -2319,6 +2339,7 @@ export const CAMPAIGN: CampaignPart[] = [
         stock: STOCKS_OF_CHAPTER_7.first,
         form: "edge",
         greeting: "harvest",
+        fork: DRUM_FORK,
       },
       // The edge of the field in the dew: the locusts come in rivers.
       {
@@ -2594,6 +2615,7 @@ export const NEW_PROGRESS: CampaignProgress = {
   specials: START_SPECIALS,
   powers: {},
   talismans: NO_TALISMANS,
+  gifts: [],
   shelf: null,
   seenTalismans: [],
   earned: {},
@@ -2628,10 +2650,19 @@ function firstWays(levels: readonly CampaignLevel[]): ForkWay[] {
   );
 }
 
+/** The progress with the gifts of the workshops of these levels, in their order: of two gifts, the first one. */
+function withGifts(progress: CampaignProgress, levels: readonly CampaignLevel[]): CampaignProgress {
+  return levels.reduce(
+    (now, level) =>
+      (level.kind === "workshop" ? (level.gifts ?? []) : []).slice(0, 1).reduce(withGift, now),
+    progress,
+  );
+}
+
 /**
  * The progress of a player who won all levels before this level, with no pollen: for tests of a later level. From the
  * parts before its part, he has all upgrades. In the part of the level, he has bought nothing. He has the first way of each
- * fork that he passed: no player can pass a fork without a way.
+ * fork that he passed and each gift: no player can pass a fork without a way.
  */
 export function progressBefore(id: LevelId): CampaignProgress {
   const index = Math.max(
@@ -2641,18 +2672,19 @@ export function progressBefore(id: LevelId): CampaignProgress {
   const part = CAMPAIGN_LEVELS[index]?.part;
   const before = CAMPAIGN_LEVELS.slice(0, index);
   const past = before.filter((entry) => entry.part !== part).map(({ level }) => level);
-  const ways = firstWays(before.map(({ level }) => level));
-  return ways.reduce<CampaignProgress>(withOwnWay, {
+  const levels = before.map(({ level }) => level);
+  const progress = firstWays(levels).reduce<CampaignProgress>(withOwnWay, {
     ...NEW_PROGRESS,
-    cleared: before.map(({ level }) => level.id),
+    cleared: levels.map(({ id: won }) => won),
     upgrades: upgradesSoldIn(past),
     specials: START_SPECIALS,
   });
+  return withGifts(progress, levels);
 }
 
 /**
  * The progress of a player who won all levels (`?campaign=all`): for tests of the whole map. The workshops are closed
- * then, so he has all their upgrades, and the first way of each fork.
+ * then, so he has all their upgrades, the first way of each fork and all gifts.
  */
 export function progressOfAll(): CampaignProgress {
   const all: CampaignProgress = {
@@ -2668,10 +2700,8 @@ export function progressOfAll(): CampaignProgress {
     ),
     upgrades: upgradesSoldIn(CAMPAIGN_LEVELS.map(({ level }) => level)),
   };
-  return firstWays(CAMPAIGN_LEVELS.map(({ level }) => level)).reduce<CampaignProgress>(
-    withOwnWay,
-    all,
-  );
+  const levels = CAMPAIGN_LEVELS.map(({ level }) => level);
+  return withGifts(firstWays(levels).reduce<CampaignProgress>(withOwnWay, all), levels);
 }
 
 /**
@@ -2686,11 +2716,12 @@ export function withAllOwned(progress: CampaignProgress): CampaignProgress {
       ),
     ),
   ];
+  const gifted = GIFTS.reduce(withGift, progress);
   return {
-    ...progress,
+    ...gifted,
     upgrades: progressOfAll().upgrades,
     ways: Object.fromEntries(FORK_WAYS.map((way) => [way, WAY_STEPS])),
-    specials: { ...progress.specials, owned: specials },
+    specials: { ...gifted.specials, owned: specials },
     powers: Object.fromEntries(specials.map((special) => [special, SPECIAL.featureStep])),
     talismans: { owned: [...TALISMANS], worn: ["clover", "amber", "cherries"], places: 3 },
     shelf: ["clover", "thistle"],
@@ -2754,7 +2785,7 @@ export function levelToShowIn(
 }
 
 /**
- * The workshop at the start of a chapter: its first level (the fork workshop; in chapter 6 it has no fork yet), or null.
+ * The workshop at the start of a chapter: its first level (the fork workshop; in chapters 3 and 6, it has a gift in place of the fork), or null.
  * The tutorial starts with a lesson.
  */
 export function chapterWorkshop(part: CampaignPart): CampaignLevel | null {
@@ -3187,18 +3218,27 @@ export function stayingIn(level: CampaignLevel): EnemyKindName[] {
   return level.kind === "lesson" ? (level.staying ?? []) : [];
 }
 
-/** The steps of the lesson of a level, or null: a lesson has its steps, the workshop asks Seven to visit the shop. */
 /** The bubbles of the waves after the lesson of a level (`bubbles` of a lesson). None in the other levels. */
 export function bubblesOf(level: CampaignLevel): ChanceDrop[] {
   return level.kind === "lesson" ? (level.bubbles ?? []) : [];
 }
 
-export function lessonOf(level: CampaignLevel): LessonStep[] | null {
+/**
+ * The steps of the lesson of a level, or null: a lesson has its steps, the workshop asks Seven to visit the shop. The
+ * mentor waits there while Seven does not have his gift yet (`gifts`: the ones that he has).
+ */
+export function lessonOf(level: CampaignLevel, gifts: readonly Gift[] = []): LessonStep[] | null {
   switch (level.kind) {
     case "lesson":
       return level.steps;
     case "workshop":
-      return [{ kind: "visit", ...level.shop }];
+      return [
+        {
+          kind: "visit",
+          ...level.shop,
+          mentor: openGiftsIn(level, { gifts: [...gifts] }) !== null,
+        },
+      ];
     case "waves":
     case "hazard":
     case "boss":

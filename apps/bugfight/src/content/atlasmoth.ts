@@ -60,7 +60,7 @@ export type WingSpec = {
 export const ATLAS_MOTH = {
   /** The circle of its thorax. Its head and its abdomen are circles of their own (`body`). */
   radius: 56,
-  hitPoints: 14000,
+  hitPoints: 12500,
   /** The figure is this much larger than its parts (`models/atlasmoth.ts`). */
   size: 4,
   /**

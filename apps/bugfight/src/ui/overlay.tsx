@@ -9,6 +9,7 @@ import { WorkshopScreen } from "./workshop-screen.tsx";
 import { highestFirePower, isClosed, shownLevel, soldBefore } from "../content/campaign.ts";
 import { gearInLevel, gearOf } from "../content/gear.ts";
 import { DeviceContext } from "./device.ts";
+import { openGiftsIn } from "../content/gifts.ts";
 import { openChoiceIn, openForkIn, shopOf } from "../content/workshop.ts";
 import { WaveBanner } from "./wave-banner.tsx";
 import { SideSign } from "./side-sign.tsx";
@@ -26,7 +27,8 @@ import { CatalogScreen } from "./catalog-screen.tsx";
 import { MusicScreen } from "./music-screen.tsx";
 import { CampaignScreen } from "./campaign-screen.tsx";
 import { underOf, WAY_PRICE } from "../content/forks.ts";
-import { ChoiceScreen } from "./choice-screen.tsx";
+import { GiftScreen } from "./gift-screen.tsx";
+import { ForkChoiceScreen } from "./fork-choice-screen.tsx";
 import { GearScreen } from "./gear-screen.tsx";
 import { EndScreen } from "./end-screen.tsx";
 import { FullscreenButton } from "./fullscreen-button.tsx";
@@ -191,9 +193,10 @@ export function Overlay({
   const levelGear = gearInLevel(info.level, info.progress);
   /** The gear belongs to the chapter of the level on the map. */
   const gearLevel = shownLevel(info.level);
-  /** The workshop that is open, or null. At a choice, the player takes one of two things first. */
+  /** The workshop that is open, or null. The player takes its gift, or one of the two things of a choice, first. */
   const shop = info.screen === "workshop" && info.level?.kind === "workshop" ? info.level : null;
-  const choice = shop === null ? null : openChoiceIn(shop, info.progress);
+  const gifts = shop === null ? null : openGiftsIn(shop, info.progress);
+  const choice = shop === null || gifts !== null ? null : openChoiceIn(shop, info.progress);
   const fork = shop === null ? null : openForkIn(shop, info.progress);
   // The self-test shows its table in place of the screens. While it plays, the displays of the game are a part of the test.
   if (info.selfTest !== null && info.selfTest.step === null)
@@ -375,8 +378,16 @@ export function Overlay({
           onGear={info.mode === "campaign" && gearOf(levelGear).length > 1 ? game.openGear : null}
         />
       )}
+      {gifts !== null && (
+        <GiftScreen
+          gifts={gifts}
+          onTake={game.buy}
+          onHover={game.hoverWorkbench}
+          onFriend={game.pickFriend}
+        />
+      )}
       {shop !== null && choice !== null && (
-        <ChoiceScreen
+        <ForkChoiceScreen
           items={choice}
           greeting={shop.greeting ?? "fork"}
           under={fork === null ? null : underOf(fork, info.progress.forks)}
@@ -385,7 +396,7 @@ export function Overlay({
           onHover={game.hoverWorkbench}
         />
       )}
-      {shop !== null && choice === null && (
+      {shop !== null && gifts === null && choice === null && (
         <WorkshopScreen
           greeting={shop.greeting ?? "promise"}
           shop={shopOf(shop, info.progress)}
@@ -393,6 +404,7 @@ export function Overlay({
           highest={highestFirePower(shop)}
           progress={info.progress}
           page={info.benchPage}
+          wayTaken={info.wayTaken}
           gamepad={info.device === "gamepad"}
           onPage={game.openBenchPage}
           sevenColor={info.sevenColor}

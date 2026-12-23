@@ -10,11 +10,13 @@ import {
   type Fork,
   TOP_FORK,
 } from "../content/forks.ts";
-import { ChoiceScreen } from "./choice-screen.tsx";
+import { ForkChoiceScreen } from "./fork-choice-screen.tsx";
 
 function fork(shown: Fork = STONE_FORK, under: ReturnType<typeof underOf> = null) {
   const calls = { onTake: vi.fn(), onHover: vi.fn() };
-  render(<ChoiceScreen items={shown.ways} greeting="fork" under={under} later={250} {...calls} />);
+  render(
+    <ForkChoiceScreen items={shown.ways} greeting="fork" under={under} later={250} {...calls} />,
+  );
   return calls;
 }
 

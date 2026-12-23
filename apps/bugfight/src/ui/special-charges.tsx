@@ -1,6 +1,5 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import type { SpecialWeapon } from "../content/weapons.ts";
-import type { SpareSpecial } from "../sim/state.ts";
 import { useTexts } from "./texts.ts";
 import { SPECIAL_ICONS, USED_SPECIAL_ICONS } from "./weapon-icons.tsx";
 
@@ -8,7 +7,7 @@ import { SPECIAL_ICONS, USED_SPECIAL_ICONS } from "./weapon-icons.tsx";
  * The charges of the special weapon in the cockpit: one icon for each charge, a chestnut or a ball of silk. A used
  * charge is a pale outline. A press with no charge left jolts the icons: `emptyPresses` counts these presses.
  * The tutorial teaches the key. Thus the cockpit does not show it. The other special weapons that Seven carries
- * (`spare`) stand behind a thin line, small, each with the number of its charges.
+ * (`spare`) stand behind a thin line, small and without a number: all of them share the charges.
  */
 export function SpecialCharges({
   special,
@@ -21,7 +20,7 @@ export function SpecialCharges({
   charges: number;
   /** The most charges: the cockpit shows this many icons. */
   full: number;
-  spare: readonly SpareSpecial[];
+  spare: readonly SpecialWeapon[];
   emptyPresses: number;
 }) {
   const texts = useTexts();
@@ -57,17 +56,16 @@ export function SpecialCharges({
           );
         })}
       </div>
-      {spare.map(({ kind, charges: left }) => (
+      {spare.map((kind) => (
         <div
           key={kind}
           role="img"
-          aria-label={texts.charges(texts.specialNames[kind], left, full)}
-          className="flex items-center gap-[0.35cqw] border-l-[0.15cqw] border-[#e6d2ad]/50 pl-[0.9cqw] text-[1.4cqw] font-bold text-[#e6d2ad]"
+          aria-label={texts.specialNames[kind]}
+          className="flex items-center border-l-[0.15cqw] border-[#e6d2ad]/50 pl-[0.9cqw]"
         >
           <svg viewBox="0 0 40 40" aria-hidden="true" className="size-[1.8cqw]">
-            {left > 0 ? SPECIAL_ICONS[kind] : USED_SPECIAL_ICONS[kind]}
+            {charges > 0 ? SPECIAL_ICONS[kind] : USED_SPECIAL_ICONS[kind]}
           </svg>
-          {left}
         </div>
       ))}
     </div>

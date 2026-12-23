@@ -822,7 +822,7 @@ const ENGLISH = {
     flytrapSnap: "A flytrap snaps shut",
     flytrapReady: "A flytrap opens again",
     flytrapBounce: "A stone bounces off a shut flytrap",
-    flytrapWarn: "A hungry flytrap trembles",
+    flytrapWarn: "A flytrap trembles",
     feedingSwarm: "A swarm comes to the flytraps",
     feedingGoal: "All flytraps are fed",
     coalChute: "Coal chute rattles",
@@ -1338,6 +1338,8 @@ const ENGLISH = {
     berryThrow: "Snowberries fly",
     berryPop: "Snowberry pops",
     mapleStrike: "Maple seed hits",
+    fireflyShot: "Little firefly shoots",
+    giftTaken: "Gift of the mentor",
     nettleBurst: "Nettle bursts",
     hoverDart: "Hover fly darts",
     hoverWarn: "Hover fly warns",
@@ -1820,7 +1822,7 @@ const ENGLISH = {
     flytrapSnap: "A Venus flytrap snaps shut on what is in its jaws.",
     flytrapReady: "A Venus flytrap opened again: it is ready for the next stone.",
     flytrapBounce: "A stone hits a shut Venus flytrap and bounces off.",
-    flytrapWarn: "A hungry Venus flytrap trembles: it bites soon by itself.",
+    flytrapWarn: "A Venus flytrap trembles: it is hungry, or Seven flew over it. It bites soon.",
     feedingSwarm: "A new swarm of small fliers comes to the hungry Venus flytraps.",
     feedingGoal: "The Venus flytraps ate enough, and a shower of pollen comes out of them.",
     coalChute: "The iron chute rattles: a new load of coal comes.",
@@ -2339,6 +2341,8 @@ const ENGLISH = {
     berryThrow: "Seven throws a handful of snowberries.",
     berryPop: "A snowberry pops.",
     mapleStrike: "The maple seed that circles Seven hits an enemy.",
+    fireflyShot: "The little firefly beside Seven shoots at an enemy.",
+    giftTaken: "Seven takes a gift of the old scarab.",
     nettleBurst: "Something hurts Seven: his nettle leaf shoots its needles.",
     hoverDart: "A hover fly darts to another place.",
     hoverWarn: "A hover fly beside Seven blinks before it shoots.",
@@ -2437,6 +2441,7 @@ const ENGLISH = {
     spider: "Jumping Spider",
     antspider: "Ant-Mimic Spider",
     scarab: "Scarab",
+    companion: "Little firefly",
     ant: "Flying Ant",
     aphid: "Aphid",
     raindrop: "Raindrop",
@@ -2585,6 +2590,8 @@ const ENGLISH = {
       "A sister of the mechanic. She looks like an ant, with false antennas on a headband, and has her workshops deep in the ant nest.",
     scarab:
       "An old scarab with a crown of six gold teeth. He finds his way by the stars of the Milky Way, and Seven listens to his advice.",
+    companion:
+      "A child of the fireflies with a red scarf. The old scarab freed it from a jam jar. It flies with Seven and shoots small sparks.",
     ant: "Flies in a block with the others and spits drops of formic acid.",
     carpenter:
       "Black, big and very tough. It spits as the flying ant. Hit it, and it opens its jaws and dives straight at Seven.",
@@ -3197,7 +3204,7 @@ const ENGLISH = {
     "old-oak": "The Old Oak",
     "beetle-workshop": "Workshop",
     "stag-beetle": "The Stag Beetle",
-    "drum-workshop": "The Fork",
+    "drum-workshop": "The Gift",
     "picnic-lawn": "On the Lawn",
     "picnic-blanket": "The Picnic Blanket",
     "fly-swatter": "The Fly Swatter",
@@ -3248,7 +3255,7 @@ const ENGLISH = {
     "old-vault": "The Old Vault",
     "woodlouse-workshop": "Workshop",
     "iron-woodlouse": "The Iron Woodlouse",
-    "potting-workshop": "The Potting Bench",
+    "potting-workshop": "The Gift",
     "seed-trays": "The Seed Trays",
     "tomato-house": "The Tomato House",
     "pest-control": "Pest Control",
@@ -3265,7 +3272,7 @@ const ENGLISH = {
     jungle: "The Jungle",
     "mantis-workshop": "Workshop",
     "praying-mantis": "The Praying Mantis",
-    "field-workshop": "Workshop",
+    "field-workshop": "The Fork",
     "morning-dew": "Morning Dew",
     "long-rows": "The Long Rows",
     "the-harvester": "The Harvester",
@@ -3291,6 +3298,7 @@ const ENGLISH = {
   workshopLevel: "Buy upgrades",
   /** Under the name of a workshop with a fork on the map. */
   forkLevel: "Choose a way",
+  giftLevel: "Someone is waiting for you",
   /** The workshop of the mechanic: its heading, her words, the hint, and the button that goes on. */
   workshopTitle: "Workshop",
   workshopGreetings: {
@@ -3308,7 +3316,7 @@ const ENGLISH = {
       "She cut a whole bush into pieces! I collected the best leaves. Pollen for better weapons?",
     legs: "So many legs, and not one could kick you! Watch the sky now: hornets hunt over the old leaves.",
     pincers: "Hear the cracking in the old oak? That is the stag beetle. Get strong, then go!",
-    drum: "A blanket full of cake! The flies smelled it first. I made two new drums for you: one is a gift.",
+    cake: "A blanket full of cake! The flies smelled it first. Do you have some pollen for better weapons?",
     flies:
       "The Lord of the Flies is down, and the cake is ours! I saved you a crumb. Pollen for better weapons?",
     stilts: "Eight legs like stilts, and you brought him down! I hid under a cup. A small one.",
@@ -3334,7 +3342,7 @@ const ENGLISH = {
     prayer:
       "She does not pray. She waits. Under the glass dome, the mantis waits for you. Take all that you need, and do not blink!",
     harvest:
-      "Smell that? Dew, earth and ripe seeds! All want them, the locusts too. Shoot the heavy flower heads: they shoot with you. Pollen for better weapons?",
+      "Smell that? Dew, earth and ripe seeds! Shoot the heavy flower heads: they shoot with you. And look, two new drums!",
     encore:
       "What a voice! I still have cotton in my ears. No encore today, please. Pollen for better weapons?",
     road: "Do you see the skid marks in the poppies? I followed them to a very quiet biker. Nice work! Pollen?",
@@ -3397,7 +3405,9 @@ const ENGLISH = {
     doll: "Bark Doll",
     spring: "Whirl spring",
     vortex: "Air vortex",
-    "special-place": "Double holster",
+    firefly: "Little firefly",
+    butterfly: "Little butterfly",
+    holster: "Double holster",
     pouch: "Pollen pouch",
     acorn: "Acorn cap",
     amber: "Amber",
@@ -3450,8 +3460,12 @@ const ENGLISH = {
       "You spin one time around yourself and fire a full drum of stones all around you. Then your drum is empty and fills again.",
     vortex:
       "A gust flies forward and turns into a vortex of air for 4 seconds. Enemy shots in it fall into its eye and are gone. Enemies in it circle around the eye and take damage. Bosses do not circle, but take the damage near the eye.",
-    "special-place":
-      "Carry two special weapons, each with its own charges. The mouse wheel or the key E changes between them.",
+    firefly:
+      "It flies beside you from now on and shoots small sparks at the nearest enemy. Nothing can hurt it.",
+    butterfly:
+      "It flies beside you from now on and shoots small balls of pollen at the nearest enemy. Nothing can hurt it.",
+    holster:
+      "Carry two special weapons. They share the charges. To change: mouse wheel, key E, or LB and RB.",
     pouch: "Each level that you win gives you 15 % more pollen.",
     acorn:
       "A helmet. It takes the first hit of each level, then it flies off. In the next level you have it again.",
@@ -3643,6 +3657,25 @@ const ENGLISH = {
   choiceTake: "I take it!",
   /** The words of the mechanic after the choice: now she sells the other things. */
   forkChosen: "Good choice! It is yours. Do you have some pollen? I sell more things.",
+  /** The gift of the mentor, the old scarab, in the first workshop of a chapter: the title, his words and the button. */
+  giftTitle: "A gift",
+  giftHint: "The old scarab waited here for you.",
+  giftWords: {
+    companion:
+      "There you are, my boy. These two little ones sat in a jam jar. I opened the lid. Both want to fly with you, but you can look after only one. Who comes with you?",
+    holster:
+      "I wore this belt when I was young. Two pockets, two answers: a wise beetle always has a second plan. Now it is yours.",
+    follows: "Ha! Look how it dances around you. You two belong together.",
+  },
+  giftTake: "Thank you!",
+  /** The choice between the two companions: its heading, its rule, the tags of both, and the button. */
+  friendTitle: "Choose a friend",
+  friendRule: "Both help you in the same way. Follow your heart!",
+  friendFree: "A gift",
+  friendStays: "Stays with the scarab",
+  friendTake: "Come with me!",
+  /** The title while the new friend flies to Seven. */
+  friendComes: "A new friend!",
   /** The paint pots of a workshop: their name with the price, what one does, and the button of each color. */
   paintTitle: (pollen: number) => `New color: ${String(pollen)} pollen`,
   /** What the mechanic says on the page of the colors. */
@@ -3695,6 +3728,7 @@ const ENGLISH = {
   wear: "Use",
   /** The button over a special weapon that Seven owns and does not use, for a screen reader. */
   wearNamed: (name: string) => `Use ${name}`,
+  takeNamedOff: (name: string) => `Take off ${name}`,
   wearItem: (name: string, text: string) => `${name}: ${text} Use it`,
   /** After a lost level of the campaign: the spots of the next try. */
   nextTrySpots: (spots: number) => `Your next try starts with ${String(spots)} spots.`,
@@ -4693,7 +4727,7 @@ const GERMAN: Texts = {
     flytrapSnap: "Eine Venusfalle schnappt zu",
     flytrapReady: "Eine Venusfalle öffnet sich wieder",
     flytrapBounce: "Ein Kern prallt von einer geschlossenen Venusfalle ab",
-    flytrapWarn: "Eine hungrige Venusfalle zittert",
+    flytrapWarn: "Eine Venusfalle zittert",
     feedingSwarm: "Ein Schwarm kommt zu den Venusfallen",
     feedingGoal: "Alle Venusfallen sind satt",
     coalChute: "Kohlenrutsche rappelt",
@@ -5209,6 +5243,8 @@ const GERMAN: Texts = {
     berryThrow: "Knallerbsen fliegen",
     berryPop: "Knallerbse platzt",
     mapleStrike: "Ahornsamen trifft",
+    fireflyShot: "Kleines Glühwürmchen schießt",
+    giftTaken: "Geschenk des Mentors",
     nettleBurst: "Brennnessel platzt",
     hoverDart: "Schwebfliege flitzt",
     hoverWarn: "Schwebfliege warnt",
@@ -5703,7 +5739,8 @@ const GERMAN: Texts = {
     flytrapSnap: "Eine Venusfalle schnappt zu und fängt, was in ihrem Maul ist.",
     flytrapReady: "Eine Venusfalle ist wieder offen: Sie wartet auf den nächsten Kern.",
     flytrapBounce: "Ein Kern trifft eine geschlossene Venusfalle und prallt ab.",
-    flytrapWarn: "Eine hungrige Venusfalle zittert: Gleich beißt sie von selbst zu.",
+    flytrapWarn:
+      "Eine Venusfalle zittert: Sie ist hungrig, oder Seven flog über sie. Gleich beißt sie zu.",
     feedingSwarm: "Ein neuer Schwarm kleiner Flieger kommt zu den hungrigen Venusfallen.",
     feedingGoal: "Die Venusfallen haben genug gefressen, und ein Regen aus Pollen kommt aus ihnen.",
     coalChute: "Die Rutsche aus Blech rappelt: Eine neue Ladung Kohle kommt.",
@@ -6227,6 +6264,8 @@ const GERMAN: Texts = {
     berryThrow: "Seven wirft eine Handvoll Knallerbsen.",
     berryPop: "Eine Knallerbse platzt.",
     mapleStrike: "Der Ahornsamen, der um Seven kreist, trifft einen Gegner.",
+    fireflyShot: "Das kleine Glühwürmchen neben Seven schießt auf einen Gegner.",
+    giftTaken: "Seven nimmt ein Geschenk des alten Skarabäus an.",
     nettleBurst: "Etwas verletzt Seven: Sein Brennnesselblatt schießt seine Nadeln.",
     hoverDart: "Eine Schwebfliege flitzt an einen anderen Platz.",
     hoverWarn: "Eine Schwebfliege neben Seven blinkt, bevor sie schießt.",
@@ -6320,6 +6359,7 @@ const GERMAN: Texts = {
     spider: "Springspinne",
     antspider: "Ameisenspringspinne",
     scarab: "Skarabäus",
+    companion: "Kleines Glühwürmchen",
     ant: "Flugameise",
     aphid: "Blattlaus",
     raindrop: "Regentropfen",
@@ -6467,6 +6507,8 @@ const GERMAN: Texts = {
       "Eine Schwester der Mechanikerin. Sie sieht aus wie eine Ameise, mit falschen Fühlern an einem Haarreif, und hat ihre Werkstätten tief im Ameisennest.",
     scarab:
       "Ein alter Skarabäus mit einer Krone aus sechs goldenen Zähnen. Er findet seinen Weg an den Sternen der Milchstraße, und Seven hört auf seinen Rat.",
+    companion:
+      "Ein Glühwürmchen-Kind mit rotem Schal. Der alte Skarabäus hat es aus einem Marmeladenglas befreit. Es fliegt mit Seven und schießt kleine Funken.",
     ant: "Fliegt mit den anderen im Block und spuckt Tropfen aus Ameisensäure.",
     carpenter:
       "Schwarz, groß und sehr zäh. Sie spuckt wie die Flugameise. Triff sie, und sie öffnet ihre Kiefer und stürzt sich direkt auf Seven.",
@@ -7066,7 +7108,7 @@ const GERMAN: Texts = {
     "old-oak": "Die alte Eiche",
     "beetle-workshop": "Werkstatt",
     "stag-beetle": "Der Hirschkäfer",
-    "drum-workshop": "Die Gabelung",
+    "drum-workshop": "Das Geschenk",
     "picnic-lawn": "Auf der Wiese",
     "picnic-blanket": "Die Picknickdecke",
     "fly-swatter": "Die Fliegenklatsche",
@@ -7117,7 +7159,7 @@ const GERMAN: Texts = {
     "old-vault": "Das alte Gewölbe",
     "woodlouse-workshop": "Werkstatt",
     "iron-woodlouse": "Die Eiserne Assel",
-    "potting-workshop": "Der Pflanztisch",
+    "potting-workshop": "Das Geschenk",
     "seed-trays": "Die Anzuchtschalen",
     "tomato-house": "Das Tomatenhaus",
     "pest-control": "Schädlingsbekämpfung",
@@ -7134,7 +7176,7 @@ const GERMAN: Texts = {
     jungle: "Der Dschungel",
     "mantis-workshop": "Werkstatt",
     "praying-mantis": "Die Gottesanbeterin",
-    "field-workshop": "Werkstatt",
+    "field-workshop": "Die Gabelung",
     "morning-dew": "Morgentau",
     "long-rows": "Die langen Reihen",
     "the-harvester": "Der Mähdrescher",
@@ -7156,6 +7198,7 @@ const GERMAN: Texts = {
   bossLevel: "Bosskampf",
   workshopLevel: "Upgrades kaufen",
   forkLevel: "Wähle einen Weg",
+  giftLevel: "Jemand wartet auf dich",
   workshopTitle: "Werkstatt",
   workshopGreetings: {
     promise:
@@ -7172,7 +7215,7 @@ const GERMAN: Texts = {
       "Einen ganzen Busch hat sie zerschnitten! Die besten Blätter habe ich eingesammelt. Pollen gegen bessere Waffen?",
     legs: "So viele Beine, und keins hat dich getreten! Achte jetzt auf den Himmel: Über dem Laub jagen Hornissen.",
     pincers: "Hörst du das Knacken in der alten Eiche? Das ist der Hirschkäfer. Mach dich stark!",
-    drum: "Eine Decke voller Kuchen! Die Fliegen waren schneller. Zwei neue Trommeln habe ich gebaut: Eine schenke ich dir.",
+    cake: "Eine Decke voller Kuchen! Die Fliegen waren schneller. Hast du Pollen für bessere Waffen?",
     flies:
       "Der Herr der Fliegen ist erledigt, der Kuchen gehört uns! Einen Krümel habe ich dir aufgehoben. Pollen gegen bessere Waffen?",
     stilts:
@@ -7199,7 +7242,7 @@ const GERMAN: Texts = {
     prayer:
       "Sie betet nicht. Sie wartet. Unter der Glaskuppel wartet die Gottesanbeterin auf dich. Nimm alles, was du brauchst, und blinzle nicht!",
     harvest:
-      "Riechst du das? Tau, Erde und reife Kerne! Alle wollen sie, auch die Heuschrecken. Schieß auf die schweren Blütenköpfe: Sie schießen mit dir. Pollen gegen bessere Waffen?",
+      "Riechst du das? Tau, Erde und reife Kerne! Schieß auf die schweren Blütenköpfe: Sie schießen mit dir. Und schau: zwei neue Trommeln!",
     encore:
       "Was für eine Stimme! Ich habe noch Watte in den Ohren. Heute bitte keine Zugabe. Pollen gegen bessere Waffen?",
     road: "Siehst du die Bremsspuren im Mohn? Ich bin ihnen gefolgt, bis zu einem sehr stillen Rocker. Gut gemacht! Pollen?",
@@ -7254,7 +7297,9 @@ const GERMAN: Texts = {
     doll: "Rindenpuppe",
     spring: "Wirbelfeder",
     vortex: "Luftstrudel",
-    "special-place": "Doppelholster",
+    firefly: "Kleines Glühwürmchen",
+    butterfly: "Kleiner Schmetterling",
+    holster: "Doppelholster",
     pouch: "Pollenbeutel",
     acorn: "Eichelhut",
     amber: "Bernstein",
@@ -7307,8 +7352,12 @@ const GERMAN: Texts = {
       "Du drehst dich einmal um dich selbst und verschießt eine volle Trommel Kerne rundum. Danach ist deine Trommel leer und füllt sich wieder.",
     vortex:
       "Ein Windstoß fliegt nach vorn und wird 4 Sekunden lang zu einem Luftstrudel. Gegnerische Schüsse darin fallen in sein Auge und sind weg. Gegner darin kreisen um das Auge und bekommen Schaden. Bosse kreisen nicht, aber sie bekommen nahe am Auge den Schaden.",
-    "special-place":
-      "Trage zwei Spezialwaffen, jede mit eigenen Ladungen. Mit dem Mausrad oder der Taste E wechselst du.",
+    firefly:
+      "Es fliegt ab jetzt neben dir und schießt kleine Funken auf den nächsten Gegner. Nichts kann ihm wehtun.",
+    butterfly:
+      "Er fliegt ab jetzt neben dir und schießt kleine Pollenkugeln auf den nächsten Gegner. Nichts kann ihm wehtun.",
+    holster:
+      "Trage zwei Spezialwaffen. Sie teilen sich die Ladungen. Wechseln: Mausrad, Taste E oder LB und RB.",
     pouch: "Jedes gewonnene Level gibt dir 15 % mehr Pollen.",
     acorn:
       "Ein Helm. Er fängt den ersten Treffer in jedem Level ab, dann fliegt er weg. Im nächsten Level hast du ihn wieder.",
@@ -7483,6 +7532,22 @@ const GERMAN: Texts = {
   choiceLater: (pollen) => `Später ${String(pollen)} Pollen`,
   choiceTake: "Das nehme ich!",
   forkChosen: "Gute Wahl! Das gehört jetzt dir. Hast du noch Pollen? Ich verkaufe noch mehr.",
+  giftTitle: "Ein Geschenk",
+  giftHint: "Der alte Skarabäus hat hier auf dich gewartet.",
+  giftWords: {
+    companion:
+      "Da bist du ja, mein Junge. Die zwei Kleinen hier saßen in einem Marmeladenglas. Ich habe den Deckel geöffnet. Beide wollen mit dir fliegen, aber du kannst nur auf einen aufpassen. Wer kommt mit?",
+    holster:
+      "Diesen Gürtel trug ich, als ich jung war. Zwei Taschen, zwei Antworten: Ein kluger Käfer hat immer einen zweiten Plan. Jetzt gehört er dir.",
+    follows: "Ha! Schau, wie dein Freund um dich tanzt. Ihr zwei gehört zusammen.",
+  },
+  giftTake: "Danke!",
+  friendTitle: "Wähle einen Freund",
+  friendRule: "Beide helfen dir gleich gut. Folge deinem Herzen!",
+  friendFree: "Ein Geschenk",
+  friendStays: "Bleibt beim Skarabäus",
+  friendTake: "Komm mit!",
+  friendComes: "Ein neuer Freund!",
   paintTitle: (pollen) => `Neue Farbe: ${String(pollen)} Pollen`,
   paintWords:
     "Jede Farbe sagt den Vögeln: Ich schmecke scheußlich! Ich male mit acht Beinen zugleich. Halt still, und nicht dran lecken!",
@@ -7521,6 +7586,7 @@ const GERMAN: Texts = {
   takeItemOff: (name) => `${name}: Im Einsatz. Ablegen`,
   wear: "Benutzen",
   wearNamed: (name) => `${name} benutzen`,
+  takeNamedOff: (name) => `${name} ablegen`,
   wearItem: (name, text) => `${name}: ${text} Benutzen`,
   nextTrySpots: (spots) => `Dein nächster Versuch beginnt mit ${String(spots)} Lebenspunkten.`,
   levelProgress: "Weg zum Ziel",

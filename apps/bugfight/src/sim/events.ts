@@ -783,6 +783,8 @@ export type SimEvent =
   | { type: "boost-ended"; kind: BoostKind }
   /** The acorn cap of Seven (a talisman) took a hit and flew off. He lost nothing. */
   | { type: "acorn-broken"; x: number; y: number }
+  /** The little firefly shot. `angle`: the direction of the shot, from straight up. */
+  | { type: "companion-shot"; x: number; y: number; angle: number }
   /** The maple seed around Seven (a talisman) caught an enemy shot or hit an enemy here. It spins away for a moment. */
   | { type: "maple-strike"; x: number; y: number }
   /** The leaf of the nettle (a talisman) stings back after a hit on Seven: a burst around him. */
@@ -1199,12 +1201,12 @@ export type SimEvent =
   | { type: "dark-bites"; x: number; y: number }
   /**
    * A Venus flytrap snaps shut at its bite (`flytraps.ts`): `caught` enemies are in its jaws, `big` in "Feeding Time".
-   * `hungry`: it bit by itself. It opens again, ready for the next stone. A stone bounces off a shut trap.
+   * `hungry`: it bit after a warning, not after a shot. It opens again, ready for the next stone. A stone bounces off a shut trap.
    */
   | { type: "flytrap-snap"; x: number; y: number; caught: number; big: boolean; hungry: boolean }
   | { type: "flytrap-ready"; x: number; y: number }
   | { type: "flytrap-bounce"; x: number; y: number }
-  /** "Feeding Time": a hungry trap trembles before it bites here. A new swarm comes. The fed enemies reach the goal. */
+  /** A trap trembles before it bites here. In "Feeding Time": a new swarm comes, and the fed enemies reach the goal. */
   | { type: "flytrap-warn"; x: number; y: number }
   | { type: "feeding-swarm"; x: number; y: number }
   | { type: "feeding-goal"; x: number; y: number }

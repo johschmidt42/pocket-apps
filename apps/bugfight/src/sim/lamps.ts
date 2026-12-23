@@ -1,3 +1,4 @@
+import { ownStones } from "./friend-shots.ts";
 import { LAMPS, SWITCHED, type LampPlan } from "../content/lamps.ts";
 import { CHAMPAGNE_CORK } from "../content/weapons.ts";
 import { arrivalLeft } from "./arrival.ts";
@@ -129,7 +130,7 @@ export function lampHits(state: GameState, events: SimEvent[]): void {
     const near = (thing: Point, radius: number) =>
       Math.hypot(thing.x - at.x, thing.y - at.y) < reach + radius;
     const hit =
-      state.seeds.some((seed) => near(seed, seed.radius)) ||
+      ownStones(state).some((seed) => near(seed, seed.radius)) ||
       state.specials.some((shot) => shot.cork !== undefined && near(shot, CHAMPAGNE_CORK.radius)) ||
       state.specialBursts.some((burst) => near(burst, LAMPS.burstReach * burst.size));
     if (!hit) continue;

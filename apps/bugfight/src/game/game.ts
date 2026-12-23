@@ -116,6 +116,7 @@ import {
 } from "../content/weapons.ts";
 import type { PictureOptions } from "../render/stage.ts";
 import type { View } from "../render/view.ts";
+import type { FriendPick } from "../render/friend-choice.ts";
 import type { Workbench } from "../render/workbench-view.ts";
 import { BOSS_DEATH } from "../content/boss-death.ts";
 import { bossBar, type BossBar } from "../sim/boss-bar.ts";
@@ -173,7 +174,9 @@ import {
 import {
   dealTalismans,
   offersIn,
+  isOpenIn,
   openChoiceIn,
+  openForkIn,
   shopOf,
   progressAfterBuy,
   progressAfterWorkshop,
@@ -181,13 +184,8 @@ import {
   type Shop,
   type WorkbenchItem,
 } from "../content/workshop.ts";
-import {
-  createState,
-  fullMagazine,
-  type GameState,
-  type Player,
-  type SpareSpecial,
-} from "../sim/state.ts";
+import { companionOf, openGiftsIn } from "../content/gifts.ts";
+import { createState, fullMagazine, type GameState, type Player } from "../sim/state.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import { step } from "../sim/step.ts";
 import { createControls, type Device, type PointerMode } from "./controls.ts";
@@ -278,8 +276,8 @@ export type Hud = {
   /** The charges of the special weapon that are left, and the most that it can have. */
   charges: number;
   fullCharges: number;
-  /** The other special weapons that Seven carries, with their charges: the mouse wheel or the key E takes the next one. */
-  spareSpecials: readonly SpareSpecial[];
+  /** The other special weapons that Seven carries: the mouse wheel or the key E takes the next one. */
+  spareSpecials: readonly SpecialWeapon[];
   /** The number of presses with no charge left in this game. The cockpit shakes the charges at each one. */
   emptyPresses: number;
   /**
@@ -347,6 +345,8 @@ export type GameInfo = {
   progress: CampaignProgress;
   /** The open page of a workshop with tabs: the picture shows its things too. */
   benchPage: ShopPage;
+  /** True after Seven took a way in the fork of this workshop. */
+  wayTaken: boolean;
   /** True while the gear is open from a game or its pause: the player only looks at it. */
   gearLocked: boolean;
   /** The level of the campaign that the map shows and that "Start" plays. Null after the last level. */
@@ -430,6 +430,8 @@ export type Game = {
   leaveWorkshop: () => void;
   /** The workshop and the gear: the thing on the workbench under the pointer (or with the focus), or null. It grows and glows. */
   hoverWorkbench: (item: WorkbenchItem | null) => void;
+  /** The choice of a companion: the one that the player picked, or that flies to Seven now. `buy()` gives it to him. */
+  pickFriend: (pick: FriendPick) => void;
   /** The workshop: opens one of its pages. */
   openBenchPage: (page: ShopPage) => void;
   openSettings: () => void;
@@ -995,8 +997,12 @@ export function createGame(
   };
   /** The thing on the workbench of the workshop under the pointer, or null. */
   let workbenchHover: WorkbenchItem | null = null;
+  /** The companion that the player picked at the mentor, or null. */
+  let friendPick: FriendPick | null = null;
   /** The open page of the workshop. Each workshop opens with the first one. */
   let benchPage: ShopPage = SHOP_PAGES[0];
+  /** True after Seven took his way in the fork of this workshop, until the next workshop opens. */
+  let wayTaken = false;
   /** The screen that opened the gear: `back()` goes back to it. */
   let gearFrom: Screen = "campaign";
   /** True while the player looks at the gear in a game: it stands still, as in the pause. */
@@ -1072,7 +1078,7 @@ export function createGame(
       }),
     );
     // A lesson starts with its steps in an empty field: its waves come after them.
-    const lesson = mode === "campaign" && level !== null ? lessonOf(level) : null;
+    const lesson = mode === "campaign" && level !== null ? lessonOf(level, progress.gifts) : null;
     const [first = {}, ...next] = lesson === null ? patterned : [{}, ...patterned];
     const rules =
       mode === "campaign"
@@ -1225,9 +1231,8 @@ export function createGame(
       // He owns only his first special weapon: there is nothing to look at.
       if (gearOf(gearOfLevel()).length <= 1) return;
     }
-    // At a choice, the player takes one of the two things first.
-    if (level?.kind === "workshop" && screen === "workshop" && openChoiceIn(level, progress))
-      return;
+    // The player takes the gift, or one of the two things of a choice, first.
+    if (level?.kind === "workshop" && screen === "workshop" && isOpenIn(level, progress)) return;
     const from = screen;
     if (nextScreen(screen, "gear") === screen) return;
     gearFrom = from;
@@ -1281,6 +1286,7 @@ export function createGame(
     device: controls.device(),
     progress,
     benchPage,
+    wayTaken,
     gearLocked: gearLocked(),
     level,
     replayAsked,
@@ -1430,7 +1436,6 @@ export function createGame(
     );
     Object.assign(state, stateOfGame());
     state.player.level = startLevel();
-    equip(state, gearOfLevel());
     // Each level starts with at least `LEAST_SPOTS`, also a level of the journey.
     Object.assign(state.player, {
       // A level from another side starts at its own place: his old one can be out of the field.
@@ -1440,6 +1445,8 @@ export function createGame(
       shieldTicks,
       rushTicks,
     });
+    // After his place is set: the firefly starts beside him.
+    equip(state, gearOfLevel());
     resetRun();
     checkpoint += 1;
     checkpointSeconds = CHECKPOINT_SIGN_SECONDS;
@@ -1518,8 +1525,10 @@ export function createGame(
     top: progress.forks.top,
     level: 1 + progress.upgrades.strength,
   });
-  /** The things on the bench of a workshop: first the two things of its choice, then all offers. */
+  /** The things on the bench of a workshop: first its gifts or the two things of its choice, then all offers. */
   const benchOf = (shop: Shop): Pick<Workbench, "layout" | "items"> => {
+    const gifts = openGiftsIn(shop, progress);
+    if (gifts !== null) return { layout: gifts.length > 1 ? "choice" : "gift", items: gifts };
     const choice = openChoiceIn(shop, progress);
     if (choice !== null) return { layout: "choice", items: choice };
     const items = offersIn(shop, progress).map(({ item }) => item);
@@ -1561,10 +1570,12 @@ export function createGame(
               // In a game, he has the spots of this moment.
               spots: gearLocked() ? state.player.spots : Math.max(progress.spots, LEAST_SPOTS),
               hover: workbenchHover,
+              friend: null,
               helper: null,
               seven: sevenColor,
               look: sevenLook,
               cap: progress.talismans.worn.includes("acorn"),
+              companion: companionOf(progress.gifts),
               talismans: progress.talismans.worn,
               weapon: benchWeapon(),
             },
@@ -1577,14 +1588,19 @@ export function createGame(
               taken,
               spots: progress.spots,
               hover: workbenchHover,
+              friend: friendPick,
               // The mechanic is in the garden and in the forest; in the ant nest her sister, an ant-mimic spider.
+              // With a gift, the mentor stands there first.
               helper:
-                level.shop.stand === "mound" || level.shop.stand === "brood"
-                  ? "antspider"
-                  : "spider",
+                openGiftsIn(level, progress) !== null
+                  ? "scarab"
+                  : level.shop.stand === "mound" || level.shop.stand === "brood"
+                    ? "antspider"
+                    : "spider",
               seven: sevenColor,
               look: sevenLook,
               cap: progress.talismans.worn.includes("acorn"),
+              companion: companionOf(progress.gifts),
               talismans: progress.talismans.worn,
               weapon: benchWeapon(),
             },
@@ -1818,6 +1834,7 @@ export function createGame(
               }
               if (level?.kind === "workshop")
                 benchPage = firstPageOf(offersIn(shopOf(level, progress), progress));
+              wayTaken = false;
               change("shop");
               controls.release();
             } else if (departed(state)) continueJourney();
@@ -1946,9 +1963,14 @@ export function createGame(
       const next = progressAfterBuy(shop, progress, item);
       if (next === progress) return;
       log?.bought(item, progress, next);
-      // The bench has the ways of a fork only after the choice: only then the first page with something to buy is clear.
-      if (openChoiceIn(shop, progress) !== null) benchPage = firstPageOf(offersIn(shop, next));
+      // The bench has the things for sale only after the gift or the choice: only then the first page with something to buy is clear.
+      if (isOpenIn(shop, progress)) benchPage = firstPageOf(offersIn(shop, next));
+      if (openForkIn(shop, progress) !== null) wayTaken = true;
+      // The mentor leaves with his gift given: in the journey, the mechanic looks after Seven when he flies on.
+      if (openGiftsIn(shop, progress) !== null && state.lesson?.shop)
+        state.lesson.shop.mentor = false;
       progress = next;
+      friendPick = null;
       take(item);
       // Seven flies on with his new spot (in the journey, the next level comes after the workshop).
       state.player.spots = progress.spots;
@@ -1969,7 +1991,7 @@ export function createGame(
     },
     paint(color) {
       if (screen !== "workshop" || level?.kind !== "workshop") return;
-      if (openChoiceIn(level, progress) !== null) return;
+      if (isOpenIn(level, progress)) return;
       if (color === sevenColor || progress.pollen < PAINT_PRICE) return;
       const next = { ...progress, pollen: progress.pollen - PAINT_PRICE };
       log?.bought(`paint ${color}`, progress, next);
@@ -1978,6 +2000,9 @@ export function createGame(
       view.setSevenColor(sevenColor);
       publish();
     },
+    pickFriend(pick) {
+      friendPick = screen === "workshop" ? pick : null;
+    },
     hoverWorkbench(item) {
       workbenchHover = screen === "workshop" || screen === "gear" ? item : null;
     },
@@ -1985,16 +2010,13 @@ export function createGame(
       if (screen !== "workshop") return;
       benchPage = page;
       workbenchHover = null;
+      friendPick = null;
       publish();
     },
     leaveWorkshop() {
-      if (
-        screen !== "workshop" ||
-        level?.kind !== "workshop" ||
-        openChoiceIn(level, progress) !== null
-      )
-        return;
+      if (screen !== "workshop" || level?.kind !== "workshop" || isOpenIn(level, progress)) return;
       workbenchHover = null;
+      friendPick = null;
       // He saw the talismans of this workshop. The next workshop deals its own ones.
       progress = progressAfterWorkshop(progress);
       // The workshop counts as won: the next level opens on the map.
@@ -2023,6 +2045,7 @@ export function createGame(
     },
     back() {
       workbenchHover = null;
+      friendPick = null;
       if (selfTest !== null) {
         closeTest();
         return;

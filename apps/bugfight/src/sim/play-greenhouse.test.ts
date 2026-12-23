@@ -7,6 +7,7 @@ import { createBot } from "./bot.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
+import { giveGun, type Gun } from "./play-testing.ts";
 import { step } from "./step.ts";
 
 // Each test plays whole games of more than a minute of game time.
@@ -14,14 +15,14 @@ vi.setConfig({ testTimeout: 60_000 });
 
 /**
  * The gear at the start of chapter 6: the gear at the end of chapter 5 (the fire power 6, the third steps of the stones,
- * the barrel, the coating and the drum, the second step of the attachment).
+ * the barrel and the coating, the second step of the attachment) and the little firefly.
  */
-const CHAPTER_6_GEAR = {
-  ...{ weapon: "seeds", primary: "seeds", hasGas: false, level: 6 },
+const CHAPTER_6_GEAR: Gun = {
+  level: 6,
   ...{ barrel: "double", barrelStep: 3, core: "pierce", coreStep: 3, coat: "chili", coatStep: 3 },
-  ...{ drum: "refill", drumStep: 3, top: "fan", topStep: 2 },
+  ...{ firefly: true, top: "fan", topStep: 2 },
   upgrades: { strength: 5, magazine: 2, charges: 0 },
-} as const;
+};
 
 /**
  * The enemies of the tests: a little tougher than in chapter 5 (1.1 times its `tougher` values). Chapter 6 has no own
@@ -34,7 +35,8 @@ const TOUGHER: Partial<Record<EnemyKindName, number>> = {
 
 function run(hazard: "poison" | "heat", pollen: number, control: (state: GameState) => Input) {
   const state = createState(1, waveOfHazard(hazard), { budget: pollen, tougher: TOUGHER });
-  Object.assign(state.player, CHAPTER_6_GEAR);
+  Object.assign(state.player, { weapon: "seeds", primary: "seeds", hasGas: false });
+  giveGun(state, CHAPTER_6_GEAR);
   let hits = 0;
   while (state.over === null && state.tick < 120 * TICKS_PER_SECOND)
     hits += step(state, control(state)).filter(({ type }) => type === "player-hit").length;

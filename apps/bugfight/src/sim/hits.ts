@@ -1,3 +1,4 @@
+import { isFriendShot, isSpared } from "./friend-shots.ts";
 import { markSight, sightFactor } from "./sight.ts";
 import { fallHurts } from "./cavein.ts";
 import { divaChoirStrikes } from "./diva-choir.ts";
@@ -245,10 +246,13 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         const damage = damageOf(
           enemy,
           "stone",
-          seed.damage * stickyFactor(state, enemy) * sightFactor(state, enemy),
+          seed.damage *
+            stickyFactor(state, enemy) *
+            (isFriendShot(seed) ? 1 : sightFactor(state, enemy)),
         );
-        // A stone that does no damage (on a shield, or on a boss that nothing hurts now) gives no mark.
-        if (damage > 0) markSight(state, enemy, events);
+        // A stone that does no damage (on a shield, or on a boss that nothing hurts now) gives no mark. The sight is on the barrel of
+        // Seven: the shots of the firefly know nothing of it.
+        if (damage > 0 && !isFriendShot(seed)) markSight(state, enemy, events);
         return damage;
       },
       caught: (seed) =>
@@ -258,7 +262,8 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         catchInDrift(state, seed, events) ||
         catchInFoam(state, seed, events) ||
         catchInPetal(state, seed, events),
-      passes: (seed, enemy) => seed.hit.includes(enemy.id),
+      passes: (seed, enemy) =>
+        seed.hit.includes(enemy.id) || (isFriendShot(seed) && isSpared(enemy)),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
       killed: (seed, enemy) => {
         refundStones(state, seed, enemy, events);
@@ -595,7 +600,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     swatterHurts(state) || tongueHurts(state) || stormHurts(state) || pearlHurts(state);
   // An open mousetrap or the paw of the mouse, and the dark when no candle burns.
   const cellar = trapsHurt(state) || candlesHurt(state);
-  // A hungry flytrap of "Feeding Time" that bites by itself.
+  // A flytrap that bites: Seven flew over it, or it is a hungry one of "Feeding Time".
   const plants = flytrapsHurt(state);
   // A fast sail of the pinwheel.
   const wheel = pinwheelHurts(state);

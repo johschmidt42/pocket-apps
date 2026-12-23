@@ -5,7 +5,7 @@ import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
   it("is at schema version 22: the old key is gone", () => {
-    expect(currentVersion(schema)).toBe(22);
+    expect(currentVersion(schema)).toBe(23);
   });
 
   it("starts with the default setup and no records", () => {
@@ -25,6 +25,7 @@ describe("the data file of Bugfight", () => {
       specials: { owned: ["silk"], worn: ["silk"], places: 1 },
       powers: {},
       talismans: { owned: [], worn: [], places: 1 },
+      gifts: [],
       shelf: null,
       seenTalismans: [],
       earned: {},
@@ -45,6 +46,7 @@ describe("the data file of Bugfight", () => {
         worn: ["maple", "nettle", "horn"],
         places: 3,
       },
+      gifts: ["firefly", "holster"],
       shelf: ["maple", "nettle"],
     };
     const file: unknown = JSON.parse(JSON.stringify({ ...schema.initial(), campaign }));

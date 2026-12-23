@@ -446,7 +446,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The locusts and the click beetles: through the lanes of the river, off the lines of the dives and the bodies.
     const fromHoppers = fightHoppers(state, { x: targetX, y: height }, BOT_SPEED);
     if (fromHoppers !== undefined) ({ x: wantX, y: wantY } = fromHoppers);
-    // A hungry flytrap of "Feeding Time" that warns: out of its bite.
+    // A flytrap that warns: out of its bite.
     if (state.flytraps.length > 0)
       ({ x: wantX, y: wantY } = outOfBites(state, { x: wantX, y: wantY }));
 

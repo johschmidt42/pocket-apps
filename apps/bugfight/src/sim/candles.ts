@@ -1,3 +1,4 @@
+import { ownStones } from "./friend-shots.ts";
 import {
   CANDLES,
   HAWKMOTH,
@@ -427,7 +428,7 @@ export function candleHits(state: GameState, events: SimEvent[]): void {
       )
         light(candle, events, burning(state).length + 1);
   }
-  for (const seed of state.seeds) touchFlames(state, wheel, seed, events);
+  for (const seed of ownStones(state)) touchFlames(state, wheel, seed, events);
   wheel.drops = wheel.drops.filter(({ hitPoints, x, y }) => {
     if (hitPoints > 0) return true;
     events.push({ type: "vault-spray", x, y });

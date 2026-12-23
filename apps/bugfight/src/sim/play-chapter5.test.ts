@@ -12,8 +12,7 @@ const GUN = {
   coreStep: 3,
   coat: "chili",
   coatStep: 2,
-  drum: "refill",
-  drumStep: 2,
+  firefly: true,
   top: "fan",
   topStep: 1,
   upgrades: { strength: 5, magazine: 2, charges: 0 },
@@ -21,9 +20,8 @@ const GUN = {
 
 /**
  * The levels with waves of chapter 5, with what a player has there: the fire power 6, the third steps of the piercing
- * stone and of the double barrel, the second steps of the chili and of the refill drum, the second step of the magazine,
- * and the fan of the first workshop. In the balance test of 2026-12-14, the bot won all games, in 60 to 110 seconds.
- * (Until 89.1, this gun had no drum and no magazine: with the weaker fan of 89.2, it lost 2 of 10 games on the stairs.)
+ * stone and of the double barrel, the second step of the chili, the second step of the magazine, the fan of the first
+ * workshop and the little firefly (100.0; before, he had the refill drum). In the balance test of 2026-12-14, the bot won all games, in 60 to 110 seconds.
  */
 test.each(waveLevelsOf("chapter5"))(
   "the bot wins the level $id of chapter 5 with the weapons of the chapter, in at least two of three games",

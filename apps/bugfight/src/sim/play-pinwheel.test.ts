@@ -5,18 +5,19 @@ import { createBot } from "./bot.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
+import { giveGun, type Gun } from "./play-testing.ts";
 import { step } from "./step.ts";
 
 // Each test plays whole games of more than a minute of game time.
 vi.setConfig({ testTimeout: 60_000 });
 
-/** The gear of chapter 7: the fire power 7, and the third steps of all parts. */
-const CHAPTER_7_GEAR = {
-  ...{ weapon: "seeds", primary: "seeds", hasGas: false, level: 7 },
+/** The gear of chapter 7: the fire power 7, the third steps of the parts, and the second step of the drum. */
+const CHAPTER_7_GEAR: Gun = {
+  level: 7,
   ...{ barrel: "double", barrelStep: 3, core: "pierce", coreStep: 3, coat: "chili", coatStep: 3 },
-  ...{ drum: "refill", drumStep: 3, top: "fan", topStep: 3 },
+  ...{ drum: "refill", drumStep: 2, firefly: true, top: "fan", topStep: 3 },
   upgrades: { strength: 6, magazine: 4, charges: 0 },
-} as const;
+};
 
 /** The enemies are as tough as in the campaign. */
 const TOUGHER = CAMPAIGN.find(({ id }) => id === "chapter7")?.tougher ?? {};
@@ -26,7 +27,8 @@ function run(seed: number, control: (state: GameState) => Input) {
     budget: PINWHEEL_POLLEN,
     tougher: TOUGHER,
   });
-  Object.assign(state.player, CHAPTER_7_GEAR);
+  Object.assign(state.player, { weapon: "seeds", primary: "seeds", hasGas: false });
+  giveGun(state, CHAPTER_7_GEAR);
   let hits = 0;
   let fastest = 0;
   while (state.over === null && state.tick < 130 * TICKS_PER_SECOND) {

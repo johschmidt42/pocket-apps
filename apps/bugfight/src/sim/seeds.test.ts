@@ -471,7 +471,7 @@ describe("the coating of the stones", () => {
   });
 });
 
-describe("the refill and the finale drums (the fork of chapter 3)", () => {
+describe("the refill and the finale drums (the fork of chapter 7)", () => {
   test("the last shot of the finale drum is a blast stone: it bursts and hurts each enemy near it", () => {
     const state = twoInLine("plain");
     state.player.drum = "finale";

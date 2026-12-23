@@ -4,6 +4,7 @@ import {
   STOCK_OF_CHAPTER_3,
   STOCK_OF_CHAPTER_4,
   STOCKS_OF_CHAPTER_5,
+  STOCKS_OF_CHAPTER_7,
 } from "./campaign.ts";
 import {
   COATING_FORK,
@@ -14,15 +15,16 @@ import {
   WAY_PRICE,
   WAY_STEP_PRICES,
 } from "./forks.ts";
+import { COMPANIONS, openGiftsIn } from "./gifts.ts";
 import { TALISMAN_PRICES, TALISMANS } from "./talismans.ts";
 import { NO_UPGRADES, POWER_PRICES, UPGRADE_NAMES, UPGRADES } from "./upgrades.ts";
 import {
   canBuy,
   offersIn,
+  isOpenIn,
   openChoiceIn,
   openForkIn,
   progressAfterBuy,
-  SPECIAL_PLACE_PRICE,
   SPECIAL_PRICES,
   type Shop,
   type Sold,
@@ -35,18 +37,18 @@ import {
   ONLY_SPOTS,
   TALISMAN_PLACE_PRICE,
   shopOf,
+  withGift,
 } from "./workshop.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { NO_SPECIALS } from "./gear.ts";
 
-/** A workshop of an early chapter: two steps of the strength, one step of the ways, one place for a special weapon. */
+/** A workshop of an early chapter: two steps of the strength, one step of the ways. */
 const EARLY: Shop = {
   stock: {
     upgrades: { strength: 2, magazine: 1, charges: 0 },
     waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0 },
     specials: ["rocket", "silk"],
     powerSteps: 1,
-    specialPlaces: 1,
     talismans: ["pouch", "acorn"],
     talismanPlaces: 1,
   },
@@ -55,14 +57,13 @@ const EARLY: Shop = {
 const SPOTS = shopOf({ stock: ONLY_SPOTS }, NEW_PROGRESS);
 /** The same workshop at the fork of the stones. */
 const FORK: Shop = { ...EARLY, fork: STONE_FORK };
-/** A workshop of a later chapter: one more step of each thing, and the second place. */
+/** A workshop of a later chapter: one more step of each thing. */
 const LATE: Shop = {
   stock: {
     upgrades: { strength: 3, magazine: 2, charges: 1 },
     waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0, top: 0 },
     specials: ["rocket", "silk"],
     powerSteps: 2,
-    specialPlaces: 2,
     talismans: ["amber"],
     talismanPlaces: 1,
   },
@@ -185,18 +186,6 @@ describe("the offers of a workshop", () => {
     expect(stateOf(LATE, full, "split")).toEqual({ kind: "all" });
   });
 
-  it("have the second place for a special weapon only after Seven has two of them", () => {
-    expect(stateOf(LATE, progressWith({}), "special-place")).toBeUndefined();
-    const specials = { owned: ["rocket" as const, "silk" as const], worn: [], places: 1 };
-    const both = progressWith({ specials });
-    expect(stateOf(LATE, both, "special-place")).toMatchObject({ price: SPECIAL_PLACE_PRICE });
-    expect(
-      stateOf(LATE, progressWith({ specials: { ...specials, places: 2 } }), "special-place"),
-    ).toEqual({ kind: "all" });
-    // Chapter 1 sells no second place.
-    expect(stateOf(EARLY, both, "special-place")).toBeUndefined();
-  });
-
   it("sell the power of each special weapon as its next steps", () => {
     const steps = (shop: Shop, progress: CampaignProgress) =>
       offersIn(shop, progress).find(({ item }) => item === "rocket");
@@ -254,7 +243,7 @@ describe("a purchase", () => {
     expect(progressAfterBuy(EARLY, two, "spot")).toBe(two);
   });
 
-  it("puts a new talisman and a new special weapon on at once, and the second place holds both weapons", () => {
+  it("puts a new talisman and a new special weapon on at once", () => {
     // Two places, from a workshop of chapter 3.
     const roomy = { ...RICH, talismans: { ...RICH.talismans, places: 2 } };
     const pouch = progressAfterBuy(EARLY, roomy, "pouch");
@@ -267,13 +256,7 @@ describe("a purchase", () => {
     });
     const silk = progressAfterBuy(LATE, RICH, "silk");
     expect(silk.specials).toEqual({ owned: ["rocket", "silk"], worn: ["silk"], places: 1 });
-    const two = progressAfterBuy(LATE, silk, "special-place");
-    expect(two.specials).toEqual({
-      owned: ["rocket", "silk"],
-      worn: ["silk", "rocket"],
-      places: 2,
-    });
-    expect(two.pollen).toBe(1000 - SPECIAL_PRICES.silk - SPECIAL_PLACE_PRICE);
+    expect(silk.pollen).toBe(1000 - SPECIAL_PRICES.silk);
   });
 
   it("is only a way of the fork while it is open: one way for free, then the other one costs many pollen", () => {
@@ -318,9 +301,9 @@ describe("a purchase", () => {
   });
 });
 
-describe("the workshops of chapter 3", () => {
-  const plan = { stock: STOCK_OF_CHAPTER_3, fork: DRUM_FORK };
-  /** Seven at the first workshop of chapter 3, with these pollen. */
+describe("the workshops with the fork of the drum", () => {
+  const plan = { stock: STOCKS_OF_CHAPTER_7.first, fork: DRUM_FORK };
+  /** Seven at the first workshop of chapter 7, with these pollen. */
   const guest = (pollen: number) =>
     progressWith({
       pollen,
@@ -348,16 +331,16 @@ describe("the workshops of chapter 3", () => {
     });
   });
 
-  it("sell the second place for a talisman one time: then Seven wears two", () => {
+  it("sell the third place for a talisman one time: then Seven wears three", () => {
     const ready = { ...buy(guest(0), "finale"), pollen: TALISMAN_PLACE_PRICE + 200 + 140 };
     const worn = buy(
-      { ...ready, talismans: { owned: ["amber"], worn: ["amber"], places: 1 } },
+      { ...ready, talismans: { owned: ["amber"], worn: ["amber"], places: 2 } },
       "talisman-place",
       "maple",
       "nettle",
     );
-    expect(worn.talismans.worn).toEqual(["maple", "nettle"]);
-    expect(worn).toMatchObject({ pollen: 0, talismans: { places: 2 } });
+    expect(worn.talismans.worn).toEqual(["amber", "maple", "nettle"]);
+    expect(worn).toMatchObject({ pollen: 0, talismans: { places: 3 } });
     expect(stateOf(shopOf(plan, worn), worn, "talisman-place")).toEqual({ kind: "all" });
     expect(stateOf(LATE, worn, "talisman-place")).toBeUndefined();
   });
@@ -410,13 +393,14 @@ describe("the workshops of chapter 4", () => {
     expect(stateOf(shop, third, "pierce")).toEqual({ kind: "all" });
   });
 
-  it("sell one more step of the strength, the magazine, the barrel and the drum, and the touch-me-not", () => {
+  it("sell one more step of the strength, the magazine and the barrel, and the touch-me-not, but no drum", () => {
     const rich = progressWith({ ...PIERCER, pollen: 2000, ways: { ...PIERCER.ways, resin: 1 } });
     const shop = shopOf(plan, rich);
     expect(stateOf(shop, rich, "strength")).toMatchObject({ price: 500 });
     expect(stateOf(shop, rich, "magazine")).toMatchObject({ price: 450 });
     expect(stateOf(shop, rich, "double")).toMatchObject({ price: WAY_STEP_PRICES.stones[1] });
-    expect(stateOf(shop, rich, "refill")).toMatchObject({ price: WAY_STEP_PRICES.stones[0] });
+    // The fork of the drum is in chapter 7: also a player with a drum of an old save finds its steps only there.
+    expect(stateOf(shop, rich, "refill")).toBeUndefined();
     expect(stateOf(shop, rich, "airbell")).toMatchObject({ price: TALISMAN_PRICES.airbell });
     const armed = progressAfterBuy(shop, rich, "balsam");
     expect(armed).toMatchObject({ pollen: 1880, specials: { worn: ["balsam"] } });
@@ -489,12 +473,10 @@ describe("the news of a workshop", () => {
     expect(chapter1).toMatchObject({ strength: 2, magazine: 1, pierce: 1, split: 1, rocket: 2 });
     expect(chapter1["talisman-place"]).toBe(1);
     expect(chapter1.charges).toBeUndefined();
-    expect(chapter1["special-place"]).toBeUndefined();
     expect(chapter1.pouch).toBeUndefined();
     expect(soldIn({ ...LATE.stock, talismans: 0 })).toMatchObject({
       charges: 1,
       double: 1,
-      "special-place": 1,
     });
     expect(soldInAll([])).toEqual({});
     expect(soldInAll([{ strength: 2, rocket: 1 }, { strength: 3 }])).toEqual({
@@ -545,7 +527,6 @@ describe("the news of a workshop", () => {
       rocket: "step",
       silk: "step",
       long: "new",
-      "special-place": "new",
     });
   });
 
@@ -583,5 +564,55 @@ describe("the news of a workshop", () => {
     expect(after.shelf).toBeNull();
     expect(after.seenTalismans).toEqual(["pouch", "acorn"]);
     expect(progressAfterWorkshop({ ...ARMED, shelf: null }).seenTalismans).toEqual([]);
+  });
+});
+
+describe("the gift of a workshop", () => {
+  const shop: Shop = { ...EARLY, gifts: ["holster"] };
+  const two: CampaignProgress = {
+    ...NEW_PROGRESS,
+    pollen: 500,
+    specials: { owned: ["rocket", "silk"], worn: ["silk"], places: 1 },
+  };
+
+  it("is open until Seven takes it, and the workshop sells nothing before", () => {
+    expect(isOpenIn(EARLY, two)).toBe(false);
+    expect(isOpenIn(shop, two)).toBe(true);
+    expect(progressAfterBuy(shop, two, "strength")).toBe(two);
+    const taken = progressAfterBuy(shop, two, "holster");
+    expect(isOpenIn(shop, taken)).toBe(false);
+    expect(progressAfterBuy(shop, taken, "holster")).toBe(taken);
+    expect(progressAfterBuy(shop, taken, "strength").upgrades.strength).toBe(1);
+  });
+
+  it("costs nothing: the holster gives a second place, and Seven carries the weapon that he left at home", () => {
+    expect(progressAfterBuy(shop, two, "holster")).toEqual({
+      ...two,
+      gifts: ["holster"],
+      specials: { owned: ["rocket", "silk"], worn: ["silk", "rocket"], places: 2 },
+    });
+  });
+
+  it("does not give a third place to a player who has two already", () => {
+    const old = { ...two, specials: { ...two.specials, places: 2 } };
+    expect(withGift(old, "holster").specials).toEqual(old.specials);
+  });
+
+  it("is the little firefly in chapter 3: it changes nothing else", () => {
+    expect(progressAfterBuy({ ...EARLY, gifts: ["firefly"] }, two, "firefly")).toEqual({
+      ...two,
+      gifts: ["firefly"],
+    });
+    expect(withGift({ ...two, gifts: ["firefly"] }, "firefly").gifts).toEqual(["firefly"]);
+    // Of the two companions, only one flies with him.
+    const friends: Shop = { ...EARLY, gifts: COMPANIONS };
+    const taken = progressAfterBuy(friends, two, "butterfly");
+    expect(taken.gifts).toEqual(["butterfly"]);
+    expect(openGiftsIn(friends, taken)).toBeNull();
+    expect(withGift(taken, "firefly")).toBe(taken);
+  });
+
+  it("is a part of the shop of its level", () => {
+    expect(shopOf({ stock: ONLY_SPOTS, gifts: COMPANIONS }, NEW_PROGRESS).gifts).toBe(COMPANIONS);
   });
 });

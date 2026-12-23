@@ -6,7 +6,8 @@ import type { Point } from "./enemy-helpers.ts";
 
 /**
  * - "open": it waits, and its head bends toward the nearest enemy. A stone on its head makes it snap.
- * - "warning": only a hungry trap of "Feeding Time": it trembles, and the mark of its bite shows. Then it bites.
+ * - "warning": Seven flew over its head, or it is a hungry trap of "Feeding Time": it trembles, and the mark of its bite
+ *   shows. Then it bites.
  * - "snapping": its lobes close, and its head lunges to `aim`. At the end, it catches what is in its jaws.
  * - "shut": it digests. A stone bounces off.
  * - "opening": its lobes open slowly. A stone still bounces off.
@@ -38,8 +39,10 @@ export type Flytrap = {
   aim: Point | null;
   /** The enemies that its last snap caught. */
   caught: number;
-  /** True while it bites by itself, out of hunger: only this bite can hurt Seven. */
+  /** True while it bites after a warning, not after a shot: only this bite can hurt Seven. */
   impatient: boolean;
+  /** True in the tick in which it bit Seven. */
+  bitten: boolean;
   /** "Feeding Time" only: the ticks since it last caught something, and the ticks of its patience. */
   hunger: number;
   patience: number;
@@ -58,6 +61,4 @@ export type Feeding = {
   doneTicks: number | null;
   /** The ticks since the first warning of a hungry trap, or null before. */
   warnedTicks: number | null;
-  /** True in the tick in which a hungry trap bit Seven. */
-  bitten: boolean;
 };

@@ -105,19 +105,19 @@ it("shows the charges of the special weapon, and jolts them at a press with no c
   expect(screen.getByRole("img", { name: "Silk Bomb: 3 of 3" })).toBeVisible();
 });
 
-it("shows the other special weapon that Seven carries, with its own charges", () => {
+it("shows the other special weapon that Seven carries, without a number: they share the charges", () => {
   const { rerender } = render(
     <Hud
       hud={{
         ...FULL,
         charges: 4,
         fullCharges: 4,
-        spareSpecials: [{ kind: "silk", charges: 2 }],
+        spareSpecials: ["silk"],
       }}
     />,
   );
   expect(screen.getByRole("img", { name: "Chestnut Rocket: 4 of 4" })).toBeVisible();
-  expect(screen.getByRole("img", { name: "Silk Bomb: 2 of 4" })).toBeVisible();
-  rerender(<Hud hud={{ ...FULL, spareSpecials: [{ kind: "silk", charges: 0 }] }} />);
-  expect(screen.getByRole("img", { name: "Silk Bomb: 0 of 3" })).toBeVisible();
+  expect(screen.getByRole("img", { name: "Silk Bomb" })).toBeVisible();
+  rerender(<Hud hud={{ ...FULL, charges: 0, spareSpecials: ["silk"] }} />);
+  expect(screen.getByRole("img", { name: "Silk Bomb" })).toBeVisible();
 });

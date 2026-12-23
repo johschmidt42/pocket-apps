@@ -13,6 +13,8 @@ import {
   SRGBColorSpace,
 } from "three";
 import { antSpider } from "../models/antspider.ts";
+import type { Figure } from "../models/model.ts";
+import { scarab } from "../models/scarab.ts";
 import { HEAD_TURN, spider } from "../models/spider.ts";
 import type { ShopStand } from "../content/campaign.ts";
 import { secondsSinceLeft, SPOTS, spotOf, VISIT } from "../sim/lesson.ts";
@@ -225,6 +227,50 @@ const MECHANICS = {
   flower: spider,
 };
 
+/** Who waits at a shop: the figure, what it does until Seven lands, and what it does then. */
+type Host = {
+  figure: Figure;
+  greet: string;
+  joy: string;
+  /** Its size, as a factor of the size of the mechanic. */
+  size: number;
+  /** How much of the turn to the landing place its body makes. */
+  turns: number;
+  /** Its turn from standing to lying (`REAR`). */
+  rear: number;
+  /** Its "!" stands this much more to the right (field units). */
+  bangRight: number;
+};
+
+/**
+ * The old scarab waits with a gift. He raises his arm as an old teacher, and he laughs when Seven lands. He stands on two legs:
+ * turned and laid back as far as the spider, he looked as if he lay there, and his face
+ * did not show.
+ */
+const MENTOR: Host = {
+  figure: scarab,
+  greet: "advise",
+  joy: "laugh",
+  size: 1.3,
+  turns: 0.3,
+  rear: REAR * 0.2,
+  bangRight: 84,
+};
+
+/** The mechanic waves, and she jumps for joy when Seven lands: she is a jumping spider. */
+const hostOf = (kind: MechanicStand, mentor: boolean): Host =>
+  mentor
+    ? MENTOR
+    : {
+        figure: MECHANICS[kind],
+        greet: "wave",
+        joy: "jump",
+        size: 1,
+        turns: 1,
+        rear: REAR,
+        bangRight: 0,
+      };
+
 /** The mark of a workshop without a shop: a flat circle on the floor. */
 function createMark(): Picture {
   const texture = markTexture();
@@ -240,6 +286,8 @@ export function createShopView(prepare: (object: Object3D) => void): ShopView {
   object.visible = false;
   let parts: {
     kind: MechanicStand;
+    mentor: boolean;
+    host: Host;
     object: Group;
     figure: FigureView;
     /** The mechanic is built standing, with her face to the front: this holder shows her from above, turned to Seven. */
@@ -257,9 +305,10 @@ export function createShopView(prepare: (object: Object3D) => void): ShopView {
   /** The turn of the head of the mechanic from her body, to Seven (radians). */
   let look = 0;
 
-  const build = (kind: MechanicStand) => {
+  const build = (kind: MechanicStand, mentor: boolean) => {
+    const host = hostOf(kind, mentor);
     const stand = createStand(kind);
-    const figure = createFigureView(MECHANICS[kind]);
+    const figure = createFigureView(host.figure);
     const bang = picture(paintMark("!"), MARK_SIZE, MARK_SIZE);
     const question = picture(paintMark("?"), MARK_SIZE * 0.9, MARK_SIZE * 0.9);
     bang.mesh.name = "bang";
@@ -271,7 +320,7 @@ export function createShopView(prepare: (object: Object3D) => void): ShopView {
     // rears up to Seven, as a jumping spider does when it looks at a thing (`REAR`): the camera sees her back and her
     // face. The holder turns her to Seven: the figure sets the turn of its own root in each frame.
     const lying = new Group();
-    lying.rotation.x = REAR;
+    lying.rotation.x = host.rear;
     lying.add(figure.object);
     const holder = new Group();
     holder.name = "mechanic";
@@ -290,7 +339,19 @@ export function createShopView(prepare: (object: Object3D) => void): ShopView {
     object.add(group);
     // The shop is built far away, out of the view: its programs and pictures now, not in the frame that shows it.
     prepare(group);
-    return { kind, object: group, figure, holder, shade, stand, warm, bang, question };
+    return {
+      kind,
+      mentor,
+      host,
+      object: group,
+      figure,
+      holder,
+      shade,
+      stand,
+      warm,
+      bang,
+      question,
+    };
   };
 
   /** Frees the shop and its mechanic. */
@@ -339,32 +400,34 @@ export function createShopView(prepare: (object: Object3D) => void): ShopView {
         showMark(spotOf(place), left);
         return;
       }
-      // Another kind of shop than the last one: a new shop and a new mechanic.
-      if (parts !== null && parts.kind !== place.stand) freeParts();
-      parts ??= build(place.stand);
+      // Another kind of shop than the last one, or another host: a new shop and a new figure.
+      if (parts !== null && (parts.kind !== place.stand || parts.mentor !== place.mentor))
+        freeParts();
+      parts ??= build(place.stand, place.mentor);
       const spiderAt = parts.stand.place(place, left);
       parts.stand.update(time, haze);
       // She waves in the entrance while Seven comes to her (the step "visit"); then she waits.
       const step = state.lesson?.steps[state.lesson.step];
       const waiting = step?.kind === "visit";
-      if (waiting && parts.figure.motion() !== "wave") parts.figure.play("wave");
-      // When Seven lands, she jumps for joy: she is a jumping spider.
-      if (!waiting && parts.figure.motion() === "wave") parts.figure.play("jump");
+      const { greet, joy, size: tall, turns } = parts.host;
+      if (waiting && parts.figure.motion() !== greet) parts.figure.play(greet);
+      if (!waiting && parts.figure.motion() === greet) parts.figure.play(joy);
       // Her face is at the bottom of her figure. Her body faces the place where Seven lands, her head follows him.
       const spot = SPOTS[place.stand];
-      const facing = Math.atan2(spot.y, spot.x) + Math.PI / 2;
+      const ahead = Math.atan2(spot.y, spot.x) + Math.PI / 2;
+      const facing = turns * Math.atan2(Math.sin(ahead), Math.cos(ahead));
       const { player } = state;
       const toSeven = Math.atan2(player.y - spiderAt.y, player.x - spiderAt.x) + Math.PI / 2;
       const away = Math.atan2(Math.sin(toSeven - facing), Math.cos(toSeven - facing));
       const wanted = Math.min(Math.max(away, -HEAD_TURN), HEAD_TURN);
       look += (wanted - look) * Math.min(seconds / HEAD_SECONDS, 1);
       parts.figure.update(seconds, { lean: [0, 0], look: [look / HEAD_TURN, 0], spots: 0 });
-      parts.holder.scale.setScalar(SPIDER_SIZE * spiderAt.scale);
+      parts.holder.scale.setScalar(SPIDER_SIZE * tall * spiderAt.scale);
       parts.holder.position.set(spiderAt.x, spiderAt.y, 0);
       parts.holder.rotation.z = facing;
       // Her shade lies under her, to the bottom right (the light comes from the top left). It stays on the deck when
       // she jumps.
-      const size = spiderAt.scale;
+      const size = tall * spiderAt.scale;
       parts.shade.object.scale.set(MECHANIC_SHADE.wide * size, MECHANIC_SHADE.high * size, 1);
       parts.shade.object.position.set(
         spiderAt.x + MECHANIC_SHADE.offset.x * size,
@@ -380,9 +443,13 @@ export function createShopView(prepare: (object: Object3D) => void): ShopView {
         spiderAt,
         { x: Math.sin(facing + look), y: -Math.cos(facing + look) },
         BANG,
-        spiderAt.scale,
+        size,
       );
-      parts.bang.mesh.position.set(bang.x, bang.y + Math.sin(time * 5) * 4, SIGN_Z);
+      parts.bang.mesh.position.set(
+        bang.x + parts.host.bangRight,
+        bang.y + Math.sin(time * 5) * 4,
+        SIGN_Z,
+      );
       parts.bang.mesh.rotation.z = BANG.turn;
       parts.question.mesh.visible =
         waiting && time >= QUESTION_TIME.from && time < QUESTION_TIME.from + QUESTION_TIME.seconds;

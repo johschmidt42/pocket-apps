@@ -20,7 +20,7 @@ const CHAPTER_6: Gun = {
     coat: "chili",
     coatStep: 3,
   },
-  ...{ drum: "refill", drumStep: 3, top: "fan", topStep: 2 },
+  ...{ firefly: true, top: "fan", topStep: 2 },
   upgrades: { strength: 5, magazine: 2, charges: 0 },
 };
 

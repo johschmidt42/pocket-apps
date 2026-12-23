@@ -272,6 +272,7 @@ function startStep(state: GameState, lesson: LessonState): void {
         y: step.y,
         stand: step.stand ?? "tree",
         trick: step.trick ?? null,
+        mentor: step.mentor === true,
       };
       return;
     case "shoot":

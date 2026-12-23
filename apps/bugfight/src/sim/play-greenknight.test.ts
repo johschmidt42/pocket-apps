@@ -9,7 +9,7 @@ import type { GameState } from "./state.ts";
 // Each test plays whole games of up to some minutes of game time: they need more time on the computers of the CI.
 vi.setConfig({ testTimeout: 60_000 });
 
-/** The gear of Seven at the start of chapter 7: the end of chapter 6. */
+/** The gear of Seven before the boss of chapter 7: the last step of each part. */
 const GUN = {
   level: 7,
   barrel: "double",
@@ -20,6 +20,7 @@ const GUN = {
   coatStep: 3,
   drum: "refill",
   drumStep: 3,
+  firefly: true,
   top: "fan",
   topStep: 3,
   upgrades: { strength: 6, magazine: 5, charges: 0 },

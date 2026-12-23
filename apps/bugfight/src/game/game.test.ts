@@ -2046,14 +2046,14 @@ describe("the campaign", () => {
     const { player } = state();
     expect(player).toMatchObject({ level: 5, drum: "finale", drumStep: 2, charges: 5 });
     expect(player.maple).not.toBeNull();
-    expect([player.special, ...player.spareSpecials.map(({ kind }) => kind)]).toContain("berries");
+    expect([player.special, ...player.spareSpecials]).toContain("berries");
   });
 
   it("takes a coating at its fork: it goes on top of his stones, stays over a reload, and changes on the map", async () => {
     // The workshop of chapter 3 gets the stock of chapter 4 for this test.
     const { level } = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "drum-workshop")!;
-    const before = { ...level };
-    Object.assign(level, { stock: STOCK_OF_CHAPTER_4, fork: COATING_FORK });
+    const before = { ...level, fork: undefined };
+    Object.assign(level, { stock: STOCK_OF_CHAPTER_4, fork: COATING_FORK, gifts: undefined });
     onTestFinished(() => void Object.assign(level, before));
     const { game, state } = setup(
       {},
@@ -2269,8 +2269,8 @@ describe("the campaign", () => {
     const { game } = setup(
       {},
       {
-        ...withAllOwned(progressBefore("drum-workshop")),
-        ways: { pierce: 3, split: 3, double: 3, long: 3 },
+        ...withAllOwned(progressBefore("field-workshop")),
+        ways: { pierce: 3, split: 3, double: 3, long: 3, chili: 3, resin: 3, fan: 3, sight: 3 },
         forks: { ...NO_FORKS, core: "pierce" },
         pollen: 900,
       },
@@ -2279,6 +2279,27 @@ describe("the campaign", () => {
     expect(game.info().benchPage).not.toBe("spitter");
     game.buy("refill");
     expect(game.info().benchPage).toBe("spitter");
+  });
+
+  it("gives one of the two companions in chapter 3 before the workshop sells anything, and it flies with Seven from then on", async () => {
+    const { game, state, view } = setup({}, { ...progressBefore("drum-workshop"), pollen: 200 });
+    await openWorkshop(game);
+    expect(view.update.mock.lastCall![1].workbench).toMatchObject({
+      ...{ layout: "choice", items: ["firefly", "butterfly"], helper: "scarab", companion: null },
+    });
+    // First the gift: no gear, no sale, and no way on.
+    game.openGear();
+    game.buy("strength");
+    game.leaveWorkshop();
+    expect(game.info()).toMatchObject({ screen: "workshop", progress: { pollen: 200, gifts: [] } });
+    game.buy("butterfly");
+    game.buy("firefly");
+    expect(game.info().progress).toMatchObject({ pollen: 200, gifts: ["butterfly"] });
+    game.leaveWorkshop();
+    game.start();
+    await until(() => {
+      expect(state().player.companion?.kind).toBe("butterfly");
+    });
   });
 
   it("opens neither the gear nor the paint pots while the choice at a fork is open", async () => {

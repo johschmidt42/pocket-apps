@@ -56,6 +56,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "acorn-broken": "acornBreak",
   // The talismans of chapter 3: the winged seed strikes, and the nettle stings back.
   "maple-strike": "mapleStrike",
+  "companion-shot": "fireflyShot",
   "nettle-burst": "nettleBurst",
   // The talismans of chapter 4: a pearl flies, the bubble of the diving bell bursts.
   "airbell-burst": "airbellBurst",

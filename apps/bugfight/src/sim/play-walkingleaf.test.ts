@@ -9,7 +9,7 @@ vi.setConfig({ testTimeout: 60_000 });
 
 /**
  * The start gear of chapter 6: the end gear of chapter 5. The fire power 6, the third steps of the pierce core, of the
- * double barrel, of the chili and of the refill drum, the second step of the fan, and the second step of the magazine.
+ * double barrel and of the chili, the second step of the fan and of the magazine, and the little firefly.
  */
 const GUN = {
   level: 6,
@@ -19,8 +19,7 @@ const GUN = {
   coreStep: 3,
   coat: "chili",
   coatStep: 3,
-  drum: "refill",
-  drumStep: 3,
+  firefly: true,
   top: "fan",
   topStep: 2,
   upgrades: { strength: 5, magazine: 2, charges: 0 },

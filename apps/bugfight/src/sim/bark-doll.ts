@@ -2,9 +2,9 @@ import { BARK_DOLL } from "../content/weapons.ts";
 import { blastEnemies, blastThings } from "./blast-circle.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { isReachable, simOf } from "./enemy-kinds.ts";
+import { nearestTarget } from "./friend-shots.ts";
 import { takeShots } from "./enemy-shots.ts";
-import type { Doll, Drop, Enemy, GameState, SpecialBurst } from "./state.ts";
+import type { Doll, Drop, GameState, SpecialBurst } from "./state.ts";
 import { hasFeature } from "./upgrades.ts";
 
 // The bark doll, a special weapon (`BARK_DOLL` in `content/weapons.ts`): a decoy just above Seven. While it stands, the
@@ -29,26 +29,12 @@ export function placeDoll(
   state.doll = { x, y, age: 0, standTicks: ticksOf(BARK_DOLL.standSeconds * power), size };
 }
 
-/** The enemy that is nearest to the doll and that a stone can hit. A rock is no goal. */
-function nearestTo(state: GameState, doll: Doll): Enemy | null {
-  let best: Enemy | null = null;
-  let least = Infinity;
-  for (const enemy of state.enemies) {
-    const distance = Math.hypot(enemy.x - doll.x, enemy.y - doll.y);
-    if (distance >= least || !isReachable(enemy)) continue;
-    if (simOf(enemy.kind).solid?.(enemy) === true) continue;
-    best = enemy;
-    least = distance;
-  }
-  return best;
-}
-
 /**
  * The last step of the doll: a shot that it catches flies back to the nearest enemy, as a stone that costs no round. Without an
  * enemy, it flies back to where it came from.
  */
 function throwBack(state: GameState, doll: Doll, drop: Drop, events: SimEvent[]): void {
-  const target = nearestTo(state, doll);
+  const target = nearestTarget(state, doll);
   const wayX = target === null ? -drop.speedX : target.x - doll.x;
   const wayY = target === null ? -drop.speedY : target.y - doll.y;
   const far = Math.max(Math.hypot(wayX, wayY), 1);

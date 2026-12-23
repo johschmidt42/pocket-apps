@@ -1,3 +1,4 @@
+import { isOneOf } from "@pocket-apps/core/one-of";
 import {
   AdditiveBlending,
   CircleGeometry,
@@ -12,23 +13,28 @@ import {
 import { FIELD } from "../sim/field.ts";
 import { SHELL_COLORS, type SevenColor } from "../content/seven-colors.ts";
 import type { SevenLook } from "../content/seven-looks.ts";
+import { COMPANIONS, GIFTS, type CompanionKind } from "../content/gifts.ts";
 import type { Talisman } from "../content/talismans.ts";
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { antSpider } from "../models/antspider.ts";
 import type { FigureInput } from "../models/model.ts";
 import { ease } from "../models/pose.ts";
+import { COMPANION_FIGURES } from "../models/companions.ts";
+import { scarab } from "../models/scarab.ts";
 import { sevenFigure } from "../models/seven-looks.ts";
 import { spider } from "../models/spider.ts";
 import { WORKSHOP_ITEMS } from "../models/workshop-items.ts";
 import {
   BENCH_PLACES,
   CHOICE_MATS,
+  GIFT_MAT,
   matsOf,
   placed,
   type BenchLayout,
   type BenchPlace,
 } from "./bench-places.ts";
 import { createStand, type Stand } from "./figure-stand.ts";
+import { createFriendChoice, type FriendPick } from "./friend-choice.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { createParticles, type Burst } from "./particles.ts";
 import { isPendant } from "./pendant-painter.ts";
@@ -45,8 +51,17 @@ import { BENCH_MARGIN, paintWorkbench, WORKBENCH_PICTURE } from "./workbench-pai
  * with a tag over each one (`ui/workshop-screen.tsx`). The thing under the pointer grows and glows. A thing that the
  * player gets flies to Seven, and sparks (or black paint) burst there. The weapon does not lie on the bench: it took the place
  * of the things (the user, 2026-12-14). The gear of Seven (from the map or a workshop) uses the same bench
- * (`ui/gear-screen.tsx`): nobody sells there. At a choice, the two things lie alone on the bench first (`ui/choice-screen.tsx`).
+ * (`ui/gear-screen.tsx`): nobody sells there. At a choice, the two things lie alone on the bench first (`ui/choice-screen.tsx`),
+ * and so does a gift: then the old scarab stands in the place of the mechanic (`ui/gift-screen.tsx`).
  */
+
+/** Who stands at the bench: the figure, and what each one does first and at a sale. */
+const HELPERS = {
+  spider: { figure: spider, first: "wave", sale: "work" },
+  antspider: { figure: antSpider, first: "wave", sale: "work" },
+  scarab: { figure: scarab, first: "advise", sale: "laugh" },
+} as const;
+export type Helper = keyof typeof HELPERS;
 
 /** What the workbench shows now. */
 export type Workbench = {
@@ -58,11 +73,13 @@ export type Workbench = {
   spots: number;
   /** The thing under the pointer (or with the focus), or null. */
   hover: WorkbenchItem | null;
+  /** The companion that the player picked at the mentor, or that flies to Seven now (`friend-choice.ts`), or null. */
+  friend: FriendPick | null;
   /**
    * Who runs the workshop: the mechanic in the garden, her sister (an ant-mimic spider) in the ant nest. Null in the
-   * gear of Seven.
+   * gear of Seven. With a gift, the old scarab stands there.
    */
-  helper: "spider" | "antspider" | null;
+  helper: Helper | null;
   /** The color of Seven. The mechanic can paint him in another one. */
   seven: SevenColor;
   /** The look of Seven (a setting). */
@@ -71,32 +88,37 @@ export type Workbench = {
   cap: boolean;
   /** His "Kernspucker": it shows on him as in a level. The spray with its gas tank is not in the campaign. */
   weapon: Pick<FigureInput, "barrel" | "top" | "level">;
+  /** The companion that flies with him, or null: it hovers beside him. */
+  companion: CompanionKind | null;
   /** The talismans that he wears: they hang on him as pendants (`pendants-view.ts`). */
   talismans: readonly Talisman[];
 };
 
 /** Where the figures stand: in a small workshop and at a choice, in a workshop with pages, and in the gear. */
 type Cast = "shop" | "pages" | "gear";
-/** The helper at the top right, and Seven: at the bottom right, or in her place in the gear. */
-const STANDS: Record<Cast, { helper: Stand; seven: Stand }> = {
+/** The helper at the top right, Seven at the bottom right (or in her place in the gear), and the little firefly beside him. */
+const STANDS: Record<Cast, { helper: Stand; seven: Stand; friend: Stand }> = {
   shop: {
     helper: { x: 605, y: 190, fill: 270 },
     seven: { x: 640, y: -196, fill: 160 },
+    friend: { x: 748, y: -86, fill: 64 },
   },
   // The things have more room: the figures are smaller and stand at the edge.
   pages: {
     helper: { x: 672, y: 222, fill: 200 },
     seven: { x: 738, y: -109, fill: 116 },
+    friend: { x: 766, y: -14, fill: 48 },
   },
   gear: {
     helper: { x: 605, y: 190, fill: 270 },
     seven: { x: 738, y: 330, fill: 116 },
+    friend: { x: 640, y: 372, fill: 50 },
   },
 };
 const CASTS = ["shop", "pages", "gear"] as const satisfies readonly Cast[];
 /** The figures of a layout. They stay the same on each page of a workshop. */
 const castIn = (layout: BenchLayout): Cast => {
-  if (layout === "choice" || layout === "shop") return "shop";
+  if (layout === "choice" || layout === "gift" || layout === "shop") return "shop";
   return layout === "gear" ? "gear" : "pages";
 };
 
@@ -171,7 +193,12 @@ export function createWorkbenchView(): WorkbenchView {
   const benchTextures = new Map<string, CanvasTexture>();
   /** The bench with the mats of the zones that have things. */
   const showBench = ({ items, layout }: Workbench) => {
-    const mats = layout === "choice" ? Object.values(CHOICE_MATS) : matsOf(items, layout);
+    const mats =
+      layout === "choice"
+        ? Object.values(CHOICE_MATS)
+        : layout === "gift"
+          ? [GIFT_MAT]
+          : matsOf(items, layout);
     const key = `${layout} ${mats.map(({ x, y, height }) => [x, y, height].join(",")).join(" ")}`;
     let texture = benchTextures.get(key);
     if (texture === undefined) {
@@ -212,9 +239,14 @@ export function createWorkbenchView(): WorkbenchView {
   particles.object.position.z = DEPTH.particles;
   object.add(particles.object);
 
+  const friendChoice = createFriendChoice();
+  friendChoice.object.position.z = DEPTH.particles;
+  object.add(friendChoice.object);
+
   const castOf = (cast: Cast) => ({
     helper: createStand(figures, STANDS[cast].helper, { turnShift: 0, speed: 0, tilt: -0.15 }),
     seven: createStand(figures, STANDS[cast].seven, { turnShift: 0, speed: 0, tilt: -0.1 }),
+    friend: createStand(figures, STANDS[cast].friend, { turnShift: 0, speed: 0, tilt: -0.1 }),
   });
   const casts = {
     shop: castOf("shop"),
@@ -222,9 +254,7 @@ export function createWorkbenchView(): WorkbenchView {
     gear: castOf("gear"),
   };
   const clearCast = (cast: Cast) => {
-    const { helper, seven } = casts[cast];
-    helper.clear();
-    seven.clear();
+    for (const stand of Object.values(casts[cast])) stand.clear();
   };
   /** The stand of each place. Each thing sways to and fro at its own speed: from behind, nobody knew it. */
   const stands = new Map<BenchPlace, BenchStand>();
@@ -252,32 +282,47 @@ export function createWorkbenchView(): WorkbenchView {
 
   /** The color of Seven in the last picture: with a new one, paint splashes on him. */
   let color: SevenColor | null = null;
+  /** Who stood at the bench in the last picture. */
+  let helperBefore: Helper | null = null;
   /** The layout of the last picture. */
   let layoutBefore: BenchLayout | null = null;
 
   const clear = () => {
     color = null;
+    helperBefore = null;
     CASTS.forEach(clearCast);
     for (const stand of stands.values()) stand.clear();
     particles.reset();
     pendants.reset();
+    friendChoice.reset();
     flights.length = 0;
     before = null;
     age = 0;
   };
 
-  /** Starts the flight of the thing that the player got since the last picture. */
+  /** Sparks burst at Seven, and he cheers: he has a new thing. */
+  const cheer = (layout: BenchLayout, burst: Burst) => {
+    const { x, y } = STANDS[castIn(layout)].seven;
+    particles.burst(x, y, burst);
+    sevenBounce = 0;
+    casts[castIn(layout)].seven.view()?.play("win");
+  };
+
+  /** Starts the flight of the thing that the player got since the last picture. A gift has no place to come back to. */
   const watchTaken = ({ taken, items, layout }: Workbench) => {
     const number = taken?.number ?? 0;
     if (before !== null && taken !== null && number !== before) {
       const at = placed(items, layout).find(({ item }) => item === taken.item);
       if (at !== undefined) flights.push({ ...at, age: 0, burst: false });
+      // A companion already flew to him: he was glad then.
+      else if (isOneOf(GIFTS, taken.item) && !isOneOf(COMPANIONS, taken.item))
+        cheer(layout, SPARKS);
     }
     before = number;
   };
 
   /** Moves each flight: to Seven, a burst there, and back to its place. Gives the things that reached him now. */
-  const fly = (seconds: number, layout: BenchLayout): WorkbenchItem[] => {
+  const fly = (seconds: number, layout: BenchLayout, sale: string): WorkbenchItem[] => {
     const landed: WorkbenchItem[] = [];
     const cast = casts[castIn(layout)];
     const target = STANDS[castIn(layout)].seven;
@@ -299,10 +344,8 @@ export function createWorkbenchView(): WorkbenchView {
       if (!flight.burst) {
         flight.burst = true;
         landed.push(flight.item);
-        particles.burst(target.x, target.y, flight.item === "spot" ? PAINT : SPARKS);
-        sevenBounce = 0;
-        cast.seven.view()?.play("win");
-        cast.helper.view()?.play("work");
+        cheer(layout, flight.item === "spot" ? PAINT : SPARKS);
+        cast.helper.view()?.play(sale);
       }
       holder.position.set(place.x, place.y, 0);
       holder.scale.multiplyScalar(ease(Math.min((flight.age - FLY_SECONDS) / BACK_SECONDS, 1)));
@@ -343,15 +386,22 @@ export function createWorkbenchView(): WorkbenchView {
       age += seconds;
       bench.opacity = ease(Math.min(age / FADE_SECONDS, 1));
       const now = castIn(layout);
-      const { helper, seven } = casts[now];
+      const { helper, seven, friend } = casts[now];
+      const { figure, first, sale } = HELPERS[workbench.helper ?? "spider"];
       for (const other of CASTS) if (other !== now) clearCast(other);
       if (workbench.helper === null) {
         helper.clear();
       } else {
-        helper.update(workbench.helper === "spider" ? spider : antSpider, seconds, time);
-        // The first picture of the helper: she waves to Seven.
-        if (age === seconds) helper.view()?.play("wave");
+        // The first picture of the helper: she waves to Seven. The scarab gives his advice.
+        const comes = workbench.helper !== helperBefore || age === seconds;
+        helper.update(figure, seconds, time);
+        if (comes) helper.view()?.play(first);
       }
+      // From the gear back to the bench, the same helper does not greet again.
+      helperBefore = workbench.helper ?? helperBefore;
+      if (workbench.companion !== null)
+        friend.update(COMPANION_FIGURES[workbench.companion], seconds, time);
+      else friend.clear();
       seven.update(sevenFigure(workbench.look, workbench.seven), seconds, time, {
         lean: [0, 0],
         look: [-0.4, 0.2],
@@ -369,7 +419,7 @@ export function createWorkbenchView(): WorkbenchView {
           colors: [new Color(shell), new Color(spots)],
         });
         seven.view()?.play("win");
-        helper.view()?.play("work");
+        helper.view()?.play(sale);
       }
       color = workbench.seven;
       const things = placed(workbench.items, layout);
@@ -379,10 +429,32 @@ export function createWorkbenchView(): WorkbenchView {
       for (const { item, place } of things) {
         const stand = standAt(place);
         stand.update(WORKSHOP_ITEMS[item], seconds, time);
-        if (workbench.hover === item) stand.holder()?.scale.multiplyScalar(HOVER_GROW);
+        // The picked friend jumps: it needs its room under the words of the mentor.
+        if (workbench.hover === item && workbench.friend?.kind !== item)
+          stand.holder()?.scale.multiplyScalar(HOVER_GROW);
       }
+      if (layout === "choice") {
+        friendChoice.update(
+          {
+            pick: workbench.friend,
+            friends: things.flatMap(({ item, place }) =>
+              isOneOf(COMPANIONS, item)
+                ? [{ kind: item, stand: standAt(place), at: BENCH_PLACES[place] }]
+                : [],
+            ),
+            seven: STANDS[now].seven,
+            beside: STANDS[now].friend,
+            onArrival: () => {
+              cheer(layout, SPARKS);
+              helper.view()?.play(sale);
+            },
+          },
+          seconds,
+        );
+      }
+      friendChoice.updateHearts(seconds);
       watchTaken(workbench);
-      const landed = fly(seconds, layout);
+      const landed = fly(seconds, layout, sale);
       sevenBounce += seconds;
       bounce(seven.holder(), sevenBounce);
       const place = seven.view()?.matrixOf("abdomen") ?? null;
@@ -401,7 +473,10 @@ export function createWorkbenchView(): WorkbenchView {
       );
       // The glow under the thing under the pointer.
       const under = things.find(({ item }) => item === workbench.hover);
-      const hovered = under === undefined ? null : BENCH_PLACES[under.place];
+      const hovered =
+        under === undefined || workbench.friend?.stage === "follows"
+          ? null
+          : BENCH_PLACES[under.place];
       glowMesh.visible = hovered !== null;
       if (hovered !== null) {
         glowMesh.position.set(hovered.x, hovered.y, DEPTH.glow);
@@ -418,6 +493,7 @@ export function createWorkbenchView(): WorkbenchView {
       glow.dispose();
       glowTexture.dispose();
       pendants.dispose();
+      friendChoice.dispose();
       particles.dispose();
     },
   };

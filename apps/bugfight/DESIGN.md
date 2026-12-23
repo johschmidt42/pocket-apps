@@ -1270,9 +1270,9 @@ The user asked for special weapons on the right mouse button: a chestnut rocket 
 
 ### The things of the workshops of chapter 3 (2026-12-14)
 
-The workshops of chapter 3 sell a new fork, a third special weapon, two new talismans and a third place for a talisman. `STOCK_OF_CHAPTER_3` in `src/content/campaign.ts` has the steps that they sell. `src/content/workshop.ts` has the prices.
+The workshops of chapter 3 sell a third special weapon, two new talismans and a third place for a talisman. `STOCK_OF_CHAPTER_3` in `src/content/campaign.ts` has the steps that they sell. `src/content/workshop.ts` has the prices.
 
-**The fork of the drum** (`DRUM_FORK`). The first way is free at the fork. The step 2 costs 200 pollen, the step 3 costs 300. The player can buy the other way later, as at the other forks.
+**The fork of the drum** (`DRUM_FORK`; since 100.0 in the workshops of chapter 7, no longer in chapter 3). The balance notes of the enemies and bosses of chapters 3 to 7 before 2026-12-23 still use a gun with the refill drum. Without it, the bosses of chapter 6 took 20 to 30 % longer. Thus they have fewer hit points since 100.0 (the Walking Leaf 10,000, the Atlas Moth 12,500, the praying mantis 23,000), and so has the Diva of chapter 7 (16,000). The bot (12 games each, with the firefly): 99, 87, 122 and 85 seconds. The first way is free at the fork. The step 2 costs 200 pollen, the step 3 costs 300. The player can buy the other way later, as at the other forks.
 
 - **The refill drum:** a kill gives back the stones that Seven shot at the enemy, at most 3. A boss gives back one stone for every second shot that hits it. From the step 2 on, a stone that came back is fresh: it glows light blue and does 130 % of the damage (step 3: 160 %). The first idea was more stones for each kill. It did nothing, because an enemy that a stone kills gives back all its stones already.
 - **The finale drum:** the last stone of the drum is a blast stone. It does 4 times the damage in a circle of 120 units. The steps 2 and 3 give 2 and 3 blast stones. The stones before them glow more and more, and the clicks of the drum get higher.
@@ -1300,7 +1300,7 @@ The workshops of chapter 3 sell a new fork, a third special weapon, two new tali
 
 **The third place for a talisman** ("Third loop", "Dritte Schlaufe", 250 pollen) is one more loop on the belt of Seven. The workshop sells it one time. The gear and the gauges then show three sockets.
 
-**The bench.** All things of chapter 3 do not fit on the old bench. Thus the bench has pages with tabs as soon as it sells a way of the drum (`shopLayoutOf()` in `src/render/bench-places.ts`; since 96.0, see "Pages from chapter 3 on" in CAMPAIGN.md). The strength and the magazine have their own mat. The benches of the chapters 1 and 2 stay as they were.
+**The bench.** All things of chapter 3 do not fit on the old bench. Thus the bench has pages with tabs as soon as its things have no room on one bench (`shopLayoutOf()` in `src/render/bench-places.ts`; since 96.0, see "Pages from chapter 3 on" in CAMPAIGN.md). The strength and the magazine have their own mat. The benches of the chapters 1 and 2 stay as they were.
 
 **The data file.** The new things are only new names in lists that schema version 11 has. The third place is the number 3 in the field `places`. Thus there is no migration. An app before this version cannot read a file with a new name: it shows an error and does not change the file. The scenes, the enemies and the levels came into the file in the same way.
 
@@ -1308,7 +1308,7 @@ The workshops of chapter 3 sell a new fork, a third special weapon, two new tali
 
 ### The things of the workshops of chapter 4 (2026-12-14)
 
-The workshops of chapter 4 sell a coating for the stones, one more step of the strength and of the magazine, a fourth special weapon and the talismans. Two talismans are new: each workshop of the game can deal them. `STOCK_OF_CHAPTER_4` in `src/content/campaign.ts` has the steps that they sell. The ways of the first three forks stay on the bench: a player who has the step 1 of his piercing stones can still improve them.
+The workshops of chapter 4 sell a coating for the stones, one more step of the strength and of the magazine, a fourth special weapon and the talismans. Two talismans are new: each workshop of the game can deal them. `STOCK_OF_CHAPTER_4` in `src/content/campaign.ts` has the steps that they sell. The ways of the first two forks stay on the bench: a player who has the step 1 of his piercing stones can still improve them.
 
 **The coating of the stones** (`COATING_FORK`). Seven dips his stones into something: chili oil or the resin of a pine. The coating goes on top of the stones that he uses (the user, 2026-12-14: an addition to the choice that he made, not a new one). At first, the new way replaced the piercing or the splitting stones. Then a player gave up a way with three steps for a way with one step.
 
@@ -1388,7 +1388,7 @@ In whole levels, the bot is as fast with the pods (1406 seconds) as with the ber
 
 ### The things of the workshops of chapter 5 (2026-12-14)
 
-The workshops of chapter 5 sell an attachment for the barrel, the last steps of the coating and of the drum, a fifth special weapon and two new talismans. `STOCKS_OF_CHAPTER_5` in `src/content/campaign.ts` has one stock for each of the four workshops. Each one has something new. There is no new step of the strength and the magazine: the player has the fire power 6 in the whole chapter.
+The workshops of chapter 5 sell an attachment for the barrel, the last steps of the coating, a fifth special weapon and two new talismans. `STOCKS_OF_CHAPTER_5` in `src/content/campaign.ts` has one stock for each of the four workshops. Each one has something new. There is no new step of the strength and the magazine: the player has the fire power 6 in the whole chapter.
 
 **The attachment** (`TOP_FORK`, the field `forks.top`). It goes on top of the barrel and replaces nothing. The steps 2 and 3 cost 280 and 400 pollen (the other ways 200 and 300): chapter 5 gives more pollen, and nearly no other step is left to buy.
 
@@ -3544,7 +3544,7 @@ A hit on her way to her place does not find her: the stones that fly at the star
 
 A new phase starts with a cry of rage. The cry blows the leaves away, and the order of the attacks starts again: thus each new phase starts with a hide.
 
-**Numbers.** 12 000 hit points. In her normal moments she takes 85 % of the damage.
+**Numbers.** 10 000 hit points (until 99.0: 12 000, for a gun with the refill drum). In her normal moments she takes 85 % of the damage.
 
 **The bot** (`sim/bot-walkingleaf.ts`) gets out of the ring of her landing when it sees that the mark is fixed, keeps off her body, keeps away from the nymphs and looks for a way through many dry leaves. **The bot cheats in the hide:** it knows where she is. To act as a player who looks for the tells, it waits 2.2 seconds in each hide before it shoots at her (`botSkipsLeaf()` in `sim/walkingleaf.ts`).
 
@@ -3600,7 +3600,7 @@ after 8 s. The bot does not use the lamps: the fight is fair without them.
 
 **Its death** uses the shared death motion of the bosses (`models/boss-death.ts`), and 14 clumps of pollen fly.
 
-**Numbers** (`content/atlasmoth.ts`): 14000 hit points (the Cockroach King has 6650, but the gear of chapter 6 is
+**Numbers** (`content/atlasmoth.ts`): 12500 hit points (until 99.0: 14000, for a gun with the refill drum; the Cockroach King has 6650, but the gear of chapter 6 is
 stronger). A hit on the head, the thorax or the abdomen counts 100 %, a hit on a wing 35 %. In a weak moment: 180 % on the
 body, 60 % on a wing. In its entrance and its cries, nothing hurts it.
 
@@ -3633,7 +3633,7 @@ A giant old cicada (`diva`, `src/content/diva.ts`, `src/sim/diva.ts`). A periodi
 - **Stage:** three large blossoms at the top of the field. They are part of her fight (`diva-marks-view.ts`), not of the scene. The one under her sinks, and it nods when she lands. All petals are one draw call.
 - **Entrance:** the middle blossom is a closed bud. Its petals open one after the other, she grows out of it, unfolds her wings, sees Seven, bows and cries. A new try has a short entrance.
 - **The aria:** at each beat, a pink ring with a lace hem goes out of her drums. The next petal lights up with a warm beam: the gap of the next ring is there. The gap moves by a rule. Phase 1: from petal to petal, to and fro. Phase 2: a second gap is its mirror picture, and each third ring comes back from the edge as a violet echo. The echo has its gaps where the ring has them that it meets near Seven: thus he can fly through both. Phase 3: two petals forward, one back, and faster. All gaps are at petals that Seven can always reach.
-- **Her drums:** they swell and glow on each beat. Only then they take the full damage, three times as much as her body. 950 damage on glowing drums in one aria is a false note: her rings fall apart, she coughs, and each hit counts more. A drum has 1,900 hit points. When it breaks, each ring has a wide hole on its side. A broken drum does not count for a false note. After the moult, both drums are new.
+- **Her drums:** they swell and glow on each beat. Only then they take the full damage, three times as much as her body. 680 damage on glowing drums in one aria is a false note (until 99.0: 950, too much for a new drum with one step: the bot lost all its games): her rings fall apart, she coughs, and each hit counts more. A drum has 1,900 hit points. When it breaks, each ring has a wide hole on its side. A broken drum does not count for a false note. After the moult, both drums are new.
 - **The high note:** she breathes in for a long time, and a pink veil shows all that the note will hit. A petal comes off her blossom and hangs in the air: behind it is the only shelter. Her breath does not pull Seven, because nothing takes the control from the player. In phase 2, the petal drifts to a side. In phase 3, it goes to the side and comes back. 600 damage while she breathes in break the note, and she chokes. Thus the player has a choice: shelter or attack.
 - **The flight:** between her songs, she flies to another blossom, loud and heavy. Drops fall from her: a cicada drinks so much that it rains. From phase 2, the dew splashes when she lands.
 - **The chorus (phase 2):** four old shells of nymphs on blades of grass come from the sides. They sing a small ring at each second beat. A few stones break one. They never reach the middle of the field.
@@ -4158,7 +4158,7 @@ The user wants an iconic figure that repairs Seven and builds his weapons. After
 
 ### The mentor (built in version 20.1)
 
-The user wants an iconic old and wise figure, a "graybeard". I proposed an old dragonfly ace. The user chose a scarab (a dung beetle): it finds its way by the Milky Way, and in old Egypt it was the sun god Khepri. The mantis, the stag beetle and the moth were not options: they are ideas for bosses. He has no role in the game yet: in the campaign, he will tell the story (see "Encounter" in `CAMPAIGN.md`). Only the gallery shows him. His name is open: "Scarab" and "Skarabäus" for now ("Khepri" and "Old Khep" are ideas).
+The user wants an iconic old and wise figure, a "graybeard". I proposed an old dragonfly ace. The user chose a scarab (a dung beetle): it finds its way by the Milky Way, and in old Egypt it was the sun god Khepri. The mantis, the stag beetle and the moth were not options: they are ideas for bosses. Since 100.0, he brings the gifts of the campaign (see "The mentor" in `CAMPAIGN.md`). Later, he will tell the story (see "Encounter" there). His name is open: "Scarab" and "Skarabäus" for now ("Khepri" and "Old Khep" are ideas).
 
 - **Look:** an upright old beetle that stoops a little forward. His shell is a matte, worn black, with grooves on the wing covers and two crossed scars on the neck shield. Old gold is his color, against the red of Seven and the teal of the mechanic. `src/models/scarab.ts`.
 - **His marks:** a crown of six gold teeth with a gold band (the shovel of the head of a real scarab, as the rays of the sun), a gold collar that dips at the front as a chain, a white beard with a drooping moustache, white bushy brows, and amber eyes under heavy lids. His front legs are free, as arms: broad, with rakes at the edge, as the digging legs of a dung beetle. At rest, his hands are folded in front of his belly.

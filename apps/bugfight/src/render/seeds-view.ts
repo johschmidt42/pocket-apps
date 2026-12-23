@@ -113,6 +113,15 @@ const BACK_SIZE = 0.82;
 /** A stone of the whirl spring looks larger by this factor. Its hit area stays the same. */
 const SPUN_SIZE = 1.6;
 
+/** A shot of the little firefly: a small ball of warm light with a short tail. */
+const FRIEND: Look = {
+  body: new Color("#fff0a0").multiplyScalar(1.8),
+  halo: { color: new Color("#ffd24a"), size: 5.5, opacity: 0.7 },
+  trail: { color: new Color("#ffcf5a"), length: 6, width: 1.6, opacity: 0.7 },
+  core: null,
+  shine: false,
+};
+
 /** The last stones of the finale drum before its blast stones glow like embers: more with each shot. */
 function emberOf(heat: number): Pick<Look, "halo" | "trail"> {
   return {
@@ -136,6 +145,7 @@ function lookOf({ kind, coat, finale, glow, back }: Seed): Look {
   if (back === true) return { ...look, ...BACK };
   if (finale) return { ...look, ...FINALE, trail: look.trail ?? FINALE.trail };
   if (glow === undefined) return look;
+  if (glow.kind === "friend") return FRIEND;
   const { halo, trail } = glow.kind === "fresh" ? FRESH : emberOf(glow.heat);
   return { ...look, halo, trail: look.trail ?? trail };
 }
@@ -193,7 +203,7 @@ export function createSeedsView(): SeedsView {
   const glowTexture = createGlowTexture();
   const flameTexture = createFlameTexture();
   const bodies = new Map(
-    [...Object.values(SHAPES), ...Object.values(COATS)].map(({ body }) => [
+    [...Object.values(SHAPES), ...Object.values(COATS), FRIEND].map(({ body }) => [
       body,
       new MeshBasicMaterial({ color: body }),
     ]),

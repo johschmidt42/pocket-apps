@@ -22,7 +22,7 @@ import { UseTag } from "./use-tag.tsx";
 /**
  * The gear of Seven, from the map or a workshop (the user's wish, 2026-12-13): all ways, special weapons and talismans that he owns lie
  * on the workbench. A click uses one from now on, for free. The other way of the same fork, or the special weapon or the
- * talisman without a place, goes back to the bench. A click on a talisman that he wears takes it off.
+ * talisman without a place, goes back to the bench. A click on a talisman or a special weapon that he uses takes it off.
  *
  * The bubble stands there only while the pointer or the focus is on a thing (the user, 2026-12-22: no instruction in it).
  *
@@ -88,7 +88,7 @@ export function GearScreen({
         {things.map(({ item, place }) => {
           const name = texts.itemNames[item];
           const used = worn.has(item);
-          /** A talisman that he wears comes off with a click. The other things are always in use. */
+          /** A talisman or a special weapon that he uses comes off with a click. A way is always in use. */
           const loose = onWear !== null && used && canTakeOff(item);
           const label = loose
             ? texts.takeItemOff(name)

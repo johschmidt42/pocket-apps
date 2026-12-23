@@ -72,7 +72,7 @@ function perch(x: number, y: number): MantisPerch {
 export const MANTIS = {
   /** The circle of her middle (the base of her wings). The whole animal is about 380 units long. */
   radius: 44,
-  hitPoints: 26000,
+  hitPoints: 23000,
   /** Her figure reaches this far from her middle. */
   entryReach: 200,
   entrySeconds: ARRIVAL.seconds,

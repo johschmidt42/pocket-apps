@@ -7,7 +7,7 @@ import { play } from "./play-testing.ts";
 // Whole games: one takes about 0.5 s here, and up to ten times as long on the CI.
 vi.setConfig({ testTimeout: 60_000 });
 
-/** What a player has at the start of chapter 7: the gear at the end of chapter 6. */
+/** What a player has at the start of chapter 7: the gear at the end of chapter 6, and the first step of the drum. */
 const GUN = {
   level: 7,
   barrel: "double",
@@ -17,7 +17,8 @@ const GUN = {
   coat: "chili",
   coatStep: 3,
   drum: "refill",
-  drumStep: 3,
+  drumStep: 1,
+  firefly: true,
   top: "fan",
   topStep: 3,
   spots: 7,

@@ -50,6 +50,8 @@ const STONE = "#c99a62";
 const MOST_BARRELS = 2;
 /** A long barrel is this much longer. */
 const LONG_BARREL = 1.6;
+/** A barrel goes this far back from the front of his head, under his shoulders. */
+const BARREL_BACK = 14;
 
 /** The length of the gas in a full tank, from end to end. */
 const TANK_GAS_LENGTH = 19;
@@ -458,8 +460,9 @@ const root: Part = {
           const number = String(index + 1);
           return {
             name: `barrel-${number}`,
-            shape: { kind: "cylinder", radius: 2.6, length: 18 },
-            shapeAt: [0, 9, 0],
+            // It goes back under his shoulders: with two barrels, their ends showed beside his head (the user, 2026-12-23).
+            shape: { kind: "cylinder", radius: 2.6, length: 18 + BARREL_BACK },
+            shapeAt: [0, 9 - BARREL_BACK / 2, 0],
             color: GUNMETAL,
             parts: [
               {

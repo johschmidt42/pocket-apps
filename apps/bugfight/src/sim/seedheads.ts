@@ -1,3 +1,4 @@
+import { isFriendShot } from "./friend-shots.ts";
 import { SEEDHEAD, type SeedheadPlan } from "../content/seedheads.ts";
 import { CHAMPAGNE_CORK, seedsOf } from "../content/weapons.ts";
 import { hurtsBoss } from "./boss.ts";
@@ -215,7 +216,7 @@ export function seedheadHits(state: GameState, events: SimEvent[]): void {
   };
   const UP = { x: 0, y: 1 };
   state.seeds = state.seeds.filter(
-    (seed) => !stops(seed, { x: seed.speedX, y: seed.speedY }, seed.radius),
+    (seed) => isFriendShot(seed) || !stops(seed, { x: seed.speedX, y: seed.speedY }, seed.radius),
   );
   state.fluffs = state.fluffs.filter((fluff) => !stops(fluff, UP, 8));
   state.specials = state.specials.filter(

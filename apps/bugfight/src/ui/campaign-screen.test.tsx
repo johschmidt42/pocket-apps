@@ -415,3 +415,42 @@ it("shows the buttons of the gamepad at the arrows and at Back, but not at the g
   expect(screen.getByRole("button", { name: /Back/ })).not.toHaveTextContent("←");
   expect(screen.getByRole("button", { name: "Gear" })).not.toHaveAttribute("data-pad-key");
 });
+
+it("tells that someone is waiting in a workshop with a gift, and not what the gift is", () => {
+  render(
+    <CampaignScreen
+      progress={progressBefore("drum-workshop")}
+      level={levelOf("drum-workshop")}
+      sevenColor="red"
+      onLevel={vi.fn()}
+      onGear={vi.fn()}
+      onSkipTutorial={vi.fn()}
+      onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("radio", { name: "Level 1: The Gift" })).toBeChecked();
+  expect(screen.getByText("Someone is waiting for you")).toBeVisible();
+});
+
+it("offers no choice at the fork of the drum to a player who has a drum from an older version", () => {
+  const before = progressBefore("field-workshop");
+  render(
+    <CampaignScreen
+      progress={{ ...before, ways: { ...before.ways, refill: 2 } }}
+      level={levelOf("field-workshop")}
+      sevenColor="red"
+      onLevel={vi.fn()}
+      onGear={vi.fn()}
+      onSkipTutorial={vi.fn()}
+      onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("radio", { name: "Level 1: The Fork" })).toBeChecked();
+  expect(screen.queryByText("Choose a way")).not.toBeInTheDocument();
+});

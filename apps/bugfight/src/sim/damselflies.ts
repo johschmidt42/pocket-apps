@@ -1,3 +1,4 @@
+import { ownStones } from "./friend-shots.ts";
 import type { FieldView } from "../content/field-view.ts";
 import { DAMSELFLY, type DamselflyGroup } from "../content/dancers.ts";
 import { clamp, smooth } from "./curves.ts";
@@ -145,7 +146,7 @@ export function stepAside(state: GameState, fly: Damselfly, events: SimEvent[]):
   const { sight, margin, distance } = DAMSELFLY.dodge;
   let stones = 0;
   let way: Point | null = null;
-  for (const shot of [...state.seeds, ...state.fluffs]) {
+  for (const shot of [...ownStones(state), ...state.fluffs]) {
     const speed = Math.hypot(shot.speedX, shot.speedY);
     if (speed === 0) continue;
     const alongX = shot.speedX / speed;

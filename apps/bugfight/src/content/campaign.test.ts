@@ -139,14 +139,20 @@ describe("the campaign", () => {
       greeting: "fork",
       form: "trails",
     });
-    // Each chapter has one fork: its first level. The forks of chapters 6 and 7 come later (the user, 2026-12-21 and
-    // 2026-12-22): their first level is a workshop with no fork.
+    // Two chapters with a fork, then one with a gift of the mentor (the user, 2026-12-23): always in the first level.
     const forks = CAMPAIGN_LEVELS.filter(
       ({ level }) => level.kind === "workshop" && level.fork !== undefined,
     );
     expect(forks.map(({ level }) => level)).toEqual(
-      CAMPAIGN.slice(1, -2).map((part) => part.levels[0]),
+      [1, 2, 4, 5, 7].map((chapterOf) => CAMPAIGN[chapterOf]?.levels[0]),
     );
+    const gifts = CAMPAIGN.map(({ levels: [first] }) =>
+      first?.kind === "workshop" ? (first.gifts ?? null) : null,
+    );
+    expect(gifts).toEqual([
+      ...[null, null, null, ["firefly", "butterfly"]],
+      ...[null, null, ["holster"], null],
+    ]);
     expect(levelOf("potting-workshop")).toMatchObject({ kind: "workshop", greeting: "sun" });
     expect(levelOf("field-workshop")).toMatchObject({ kind: "workshop", greeting: "harvest" });
     expect(CAMPAIGN.slice(-2).map((part) => part.levels[0]?.id)).toEqual([
@@ -246,8 +252,6 @@ describe("the campaign", () => {
       chapter7: [...first, "berries", "balsam", "cork", "doll", "spring", "vortex"],
     };
     for (const { id, part, stock } of shops) {
-      // The user switched the double holster off for now (2026-12-14).
-      expect(stock.specialPlaces).toBe(1);
       // The corks come after the fork of chapter 5, and the air vortex after the Diva.
       const known = specials[part].filter(
         (s) =>
@@ -507,9 +511,12 @@ describe("the campaign", () => {
     expect(nest?.charges).toBeUndefined();
     // Chapter 2 sold one more step of each thing, and the barrel. At its fork, the choice showed both ways.
     expect(soldBefore(level("barrel-workshop"))).toMatchObject({ strength: 2, double: 1, long: 1 });
-    const drum = soldBefore(level("drum-workshop"));
-    expect(drum).toMatchObject({ strength: 3, charges: 1, double: 1, rocket: 3, refill: 1 });
-    expect(drum?.berries).toBeUndefined();
+    const picnic = soldBefore(level("drum-workshop"));
+    expect(picnic).toMatchObject({ strength: 3, charges: 1, double: 1, rocket: 3 });
+    expect(picnic?.berries).toBeUndefined();
+    // The fork of the drum is in chapter 7.
+    expect(picnic?.refill).toBeUndefined();
+    expect(soldBefore(level("field-workshop"))).toMatchObject({ refill: 1, finale: 1, doll: 4 });
   });
 
   it("gives the levels after each workshop of a chapter the next variation of the music", () => {

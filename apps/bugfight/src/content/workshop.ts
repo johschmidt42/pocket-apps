@@ -14,6 +14,7 @@ import {
   type Ways,
   type WaySteps,
 } from "./forks.ts";
+import { canTakeGift, GIFTS, HOLSTER_PLACES, openGiftsIn, type Gift } from "./gifts.ts";
 import { gain, withPlace } from "./slots.ts";
 import {
   NO_TALISMANS,
@@ -42,8 +43,7 @@ import { SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
  * The stock of a workshop.
  * - `upgrades`: the most steps of each upgrade that it sells. 0: not for sale.
  * - `waySteps`: the most steps of the ways of each fork. 0: they are not on the bench.
- * - `specials`: the special weapons for sale. `powerSteps`: the most steps of the power of each one. `specialPlaces`: the most
- *   places for them.
+ * - `specials`: the special weapons for sale. `powerSteps`: the most steps of the power of each one.
  * - `talismans`: the talismans for sale. The game deals them when the workshop opens (`dealTalismans()`).
  *   `talismanPlaces`: the most places for them.
  * Each workshop sells spots too, and the second way of each fork on its bench that the player passed.
@@ -53,7 +53,6 @@ export type Stock = {
   waySteps: WaySteps;
   specials: readonly SpecialWeapon[];
   powerSteps: number;
-  specialPlaces: number;
   talismans: readonly Talisman[];
   talismanPlaces: number;
 };
@@ -84,13 +83,19 @@ export function dealTalismans(
 
 /** A workshop of the campaign as it is now: its planned stock, with the talismans that the game dealt for it. */
 export function shopOf(
-  { stock, fork, drawings }: { stock: PlannedStock; fork?: Fork; drawings?: boolean },
+  {
+    stock,
+    fork,
+    gifts,
+    drawings,
+  }: { stock: PlannedStock; fork?: Fork; gifts?: readonly Gift[]; drawings?: boolean },
   { shelf }: CampaignProgress,
 ): Shop {
   const shop = { stock: { ...stock, talismans: shelf ?? [] } };
   return {
     ...shop,
     ...(fork === undefined ? {} : { fork }),
+    ...(gifts === undefined ? {} : { gifts }),
     ...(drawings === undefined ? {} : { drawings }),
   };
 }
@@ -101,7 +106,6 @@ export const ONLY_SPOTS: PlannedStock = {
   waySteps: { stones: 0, barrel: 0, drum: 0, coating: 0, top: 0 },
   specials: [],
   powerSteps: 0,
-  specialPlaces: 1,
   talismans: 0,
   talismanPlaces: NO_TALISMANS.places,
 };
@@ -119,21 +123,18 @@ export const SPECIAL_PRICES: Record<SpecialWeapon, number> = {
   vortex: 200,
 };
 
-/** The price of the second place for a special weapon (the user's wish of 2026-12-10: one more each 2 chapters). */
-export const SPECIAL_PLACE_PRICE = 250;
-
 /** The price of the third place for a talisman, from chapter 3 on (the user's wish of 2026-12-13). */
 export const TALISMAN_PLACE_PRICE = 250;
 
-/** The things on the workbench: each thing that a workshop sells, and each thing that Seven can wear. */
+/** The things on the workbench: each thing that a workshop sells, each thing that Seven can wear, and the gifts. */
 export const WORKBENCH_ITEMS = [
   ...UPGRADE_NAMES,
   "spot",
   ...FORK_WAYS,
   ...SPECIAL_WEAPONS,
-  "special-place",
   ...TALISMANS,
   "talisman-place",
+  ...GIFTS,
 ] as const;
 export type WorkbenchItem = (typeof WORKBENCH_ITEMS)[number];
 
@@ -157,10 +158,10 @@ export type Steps = { has: number; here: number; all: number };
 export type Offer = { item: WorkbenchItem; steps: Steps | null; state: OfferState };
 
 /**
- * The part of a workshop level that the offers need: its stock, its fork, and if its bench shows the drawings of later
+ * The part of a workshop level that the offers need: its stock, its fork, its gifts, and if its bench shows the drawings of later
  * things (`drawings`).
  */
-export type Shop = { stock: Stock; fork?: Fork; drawings?: boolean };
+export type Shop = { stock: Stock; fork?: Fork; gifts?: readonly Gift[]; drawings?: boolean };
 
 /**
  * The fork at which the player has to choose one of two ways for free, before the workshop sells anything, or null: the
@@ -183,6 +184,14 @@ export function openChoiceIn(
   progress: CampaignProgress,
 ): readonly ChoiceItem[] | null {
   return openForkIn(shop, progress)?.ways ?? null;
+}
+
+/** True while Seven has to take the gift or one of the two things of the choice first: the workshop sells nothing yet. */
+export function isOpenIn(
+  shop: { fork?: Fork; gifts?: readonly Gift[] },
+  progress: CampaignProgress,
+): boolean {
+  return openGiftsIn(shop, progress) !== null || openChoiceIn(shop, progress) !== null;
 }
 
 /** All offers of a workshop, in the order of the workbench: also the things that Seven cannot buy now. */
@@ -225,8 +234,6 @@ export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
     }),
   );
 
-  // The second place for a special weapon makes sense only with two of them. It lies next to the last special weapon, not
-  // in its place: with a double click, the player would buy both.
   const forSpecials = [
     // The first step of a special weapon is the weapon itself, as with a way of a fork. The next ones are its power.
     ...stock.specials.map((special): Offer => {
@@ -239,9 +246,6 @@ export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
       };
       return stepped(special, steps, owned ? POWER_PRICES[power] : SPECIAL_PRICES[special]);
     }),
-    ...(stock.specialPlaces > 1 && specials.owned.length > 1
-      ? [single("special-place", specials.places >= stock.specialPlaces, SPECIAL_PLACE_PRICE)]
-      : []),
   ];
 
   const forTalismans = [
@@ -287,7 +291,6 @@ export function soldIn(stock: PlannedStock): Sold {
     }
   }
   for (const special of stock.specials) sold[special] = 1 + stock.powerSteps;
-  if (stock.specialPlaces > 1) sold["special-place"] = stock.specialPlaces - 1;
   if (stock.talismanPlaces > NO_TALISMANS.places) {
     sold["talisman-place"] = stock.talismanPlaces - NO_TALISMANS.places;
   }
@@ -313,9 +316,8 @@ export function soldInAll(all: readonly Sold[]): Sold {
  */
 export type News = "new" | "step";
 
-/** How many places Seven has of a thing without steps: for a special weapon or for a talisman. */
-function placesOf(item: WorkbenchItem, { specials, talismans }: CampaignProgress): number {
-  if (item === "special-place") return specials.places - 1;
+/** How many places for a talisman Seven has more than at the start, for the thing that gives one. */
+function placesOf(item: WorkbenchItem, { talismans }: CampaignProgress): number {
   return item === "talisman-place" ? talismans.places - NO_TALISMANS.places : 0;
 }
 
@@ -354,11 +356,22 @@ export function withFreeWay(ways: Ways, way: ForkWay): Ways {
   return { ...Object.fromEntries(kept), [way]: 1 };
 }
 
+/** The progress with a gift of the mentor. With the double holster, he carries a second special weapon at once, if he owns one. */
+export function withGift(progress: CampaignProgress, gift: Gift): CampaignProgress {
+  const { gifts, specials } = progress;
+  if (!canTakeGift(gifts, gift)) return progress;
+  return {
+    ...progress,
+    gifts: [...gifts, gift],
+    specials:
+      gift === "holster" && specials.places < HOLSTER_PLACES ? withPlace(specials) : specials,
+  };
+}
+
 /** The progress with a thing that Seven got. He uses it at once: also a way or a special weapon with a new step. */
 function withItem(progress: CampaignProgress, item: WorkbenchItem): CampaignProgress {
   const { upgrades, powers, forks, ways, specials, talismans } = progress;
   if (item === "spot") return { ...progress, spots: progress.spots + 1 };
-  if (item === "special-place") return { ...progress, specials: withPlace(specials) };
   if (item === "talisman-place") return { ...progress, talismans: withPlace(talismans) };
   if (isOneOf(UPGRADE_NAMES, item)) {
     return { ...progress, upgrades: { ...upgrades, [item]: upgrades[item] + 1 } };
@@ -372,6 +385,7 @@ function withItem(progress: CampaignProgress, item: WorkbenchItem): CampaignProg
     };
   }
   if (isOneOf(TALISMANS, item)) return { ...progress, talismans: gain(talismans, item) };
+  if (isOneOf(GIFTS, item)) return withGift(progress, item);
   return {
     ...progress,
     ways: { ...ways, [item]: (ways[item] ?? 0) + 1 },
@@ -380,14 +394,16 @@ function withItem(progress: CampaignProgress, item: WorkbenchItem): CampaignProg
 }
 
 /**
- * The progress after Seven got a thing in the workshop. While a choice is open (`openChoiceIn()`), he gets only one of its
- * things, for free. Else he buys an offer. Without the offer or the pollen for it, the progress stays the same.
+ * The progress after Seven got a thing in the workshop. While gifts are open (`openGiftsIn()`), he gets only one of them. While a
+ * choice is open (`openChoiceIn()`), he gets only one of its things, for free. Else he buys an offer. Without the offer or the pollen for it, the progress stays the same.
  */
 export function progressAfterBuy(
   shop: Shop,
   progress: CampaignProgress,
   item: WorkbenchItem,
 ): CampaignProgress {
+  const gifts = openGiftsIn(shop, progress);
+  if (gifts !== null) return isOneOf(gifts, item) ? withGift(progress, item) : progress;
   const choice = openChoiceIn(shop, progress);
   if (choice !== null) {
     const taken = choice.find((one) => one === item);

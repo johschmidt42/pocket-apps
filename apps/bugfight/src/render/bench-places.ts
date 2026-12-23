@@ -1,7 +1,8 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
-import { COATING_FORK, DRUM_FORK, FORK_WAYS, FORKS } from "../content/forks.ts";
+import { FORK_WAYS, FORKS } from "../content/forks.ts";
 import { TALISMANS } from "../content/talismans.ts";
 import { UPGRADE_NAMES } from "../content/upgrades.ts";
+import { GIFTS } from "../content/gifts.ts";
 import type { Offer, WorkbenchItem } from "../content/workshop.ts";
 
 /** The pages of a large workshop, in the order of their tabs. */
@@ -25,7 +26,7 @@ export type ZoneLayout = ShopLayout | "gear";
  * - The pages of the workshop from chapter 3 on (`SHOP_PAGES`). All things on one bench were too close to each other
  *   (the user, 2026-12-22). Tabs over the bench change the page, and only the things of the open page lie there:
  *   - "spitter": three pairs in the first row: the stones, the barrel and the drum. Under the stones lies what comes on top of
- *     them, the coating, and under the barrel its attachment. The place under the drum is free for the fork of chapter 6.
+ *     them, the coating, and under the barrel its attachment. The place under the drum is free for the fork of chapter 8.
  *   - "basics": the general upgrades in one row, over the board with the values of Seven.
  *   - "specials": the special weapons, in two rows of three, and from the seventh one on in two rows of four.
  *   - "talismans": the talismans and the next place for one, in one row.
@@ -36,10 +37,11 @@ export type ZoneLayout = ShopLayout | "gear";
  *   attachment, eight special weapons, and the talismans in three rows. The button "Gear" of a workshop opens it too.
  * - "choice": two things to choose from, before the workshop sells anything (the user, 2026-12-13: it has to be clear that he chooses one of two
  *   things). Only the two things lie on the bench, big, each on its own mat.
+ * - "gift": the gift of the mentor (`ui/gift-screen.tsx`). It lies alone on the bench, very big.
  *
  * The two ways of a fork lie on one tray on their own mat, with "or" between them (`ui/way-pairs.tsx`).
  */
-export type BenchLayout = ZoneLayout | "choice";
+export type BenchLayout = ZoneLayout | "choice" | "gift";
 
 /**
  * The places: the middle of each thing in field units, and how much it fills. The letter is the row, the number is the
@@ -61,32 +63,32 @@ export const BENCH_PLACES = {
   m2: { x: -285, y: -118, fill: 92 },
   m3: { x: -120, y: -118, fill: 92 },
   // The page of the "Kernspucker": three pairs (p), and two pairs under them (q).
-  p1: { x: -645, y: 134, fill: 100 },
-  p2: { x: -453, y: 134, fill: 100 },
-  p3: { x: -216, y: 134, fill: 100 },
-  p4: { x: -24, y: 134, fill: 100 },
-  p5: { x: 213, y: 134, fill: 100 },
-  p6: { x: 405, y: 134, fill: 100 },
-  q1: { x: -645, y: -131, fill: 100 },
-  q2: { x: -453, y: -131, fill: 100 },
-  q3: { x: -216, y: -131, fill: 100 },
-  q4: { x: -24, y: -131, fill: 100 },
+  p1: { x: -645, y: 110, fill: 100 },
+  p2: { x: -453, y: 110, fill: 100 },
+  p3: { x: -216, y: 110, fill: 100 },
+  p4: { x: -24, y: 110, fill: 100 },
+  p5: { x: 213, y: 110, fill: 100 },
+  p6: { x: 405, y: 110, fill: 100 },
+  q1: { x: -645, y: -146, fill: 100 },
+  q2: { x: -453, y: -146, fill: 100 },
+  q3: { x: -216, y: -146, fill: 100 },
+  q4: { x: -24, y: -146, fill: 100 },
   // The page of the special weapons.
-  k1: { x: -565, y: 124, fill: 115 },
-  k2: { x: -120, y: 124, fill: 115 },
-  k3: { x: 325, y: 124, fill: 115 },
-  k4: { x: -565, y: -116, fill: 115 },
-  k5: { x: -120, y: -116, fill: 115 },
-  k6: { x: 325, y: -116, fill: 115 },
+  k1: { x: -565, y: 96, fill: 115 },
+  k2: { x: -120, y: 96, fill: 115 },
+  k3: { x: 325, y: 96, fill: 115 },
+  k4: { x: -565, y: -144, fill: 115 },
+  k5: { x: -120, y: -144, fill: 115 },
+  k6: { x: 325, y: -144, fill: 115 },
   // The same page with more than six of them.
-  j1: { x: -621, y: 124, fill: 115 },
-  j2: { x: -287, y: 124, fill: 115 },
-  j3: { x: 47, y: 124, fill: 115 },
-  j4: { x: 381, y: 124, fill: 115 },
-  j5: { x: -621, y: -116, fill: 115 },
-  j6: { x: -287, y: -116, fill: 115 },
-  j7: { x: 47, y: -116, fill: 115 },
-  j8: { x: 381, y: -116, fill: 115 },
+  j1: { x: -621, y: 96, fill: 115 },
+  j2: { x: -287, y: 96, fill: 115 },
+  j3: { x: 47, y: 96, fill: 115 },
+  j4: { x: 381, y: 96, fill: 115 },
+  j5: { x: -621, y: -144, fill: 115 },
+  j6: { x: -287, y: -144, fill: 115 },
+  j7: { x: 47, y: -144, fill: 115 },
+  j8: { x: 381, y: -144, fill: 115 },
   // The pages of the basics and of the talismans.
   l1: { x: -565, y: 40, fill: 150 },
   l2: { x: -120, y: 40, fill: 150 },
@@ -137,6 +139,8 @@ export const BENCH_PLACES = {
   // The two things of a choice.
   left: { x: -500, y: 110, fill: 190 },
   right: { x: 40, y: 110, fill: 190 },
+  // A gift.
+  gift: { x: -230, y: 100, fill: 300 },
 } satisfies Record<string, { x: number; y: number; fill: number }>;
 export type BenchPlace = keyof typeof BENCH_PLACES;
 
@@ -144,15 +148,15 @@ export type BenchPlace = keyof typeof BENCH_PLACES;
 export const BENCH_ZONES = ["weapon", "basics", "special", "talisman"] as const;
 export type BenchZone = (typeof BENCH_ZONES)[number];
 
-/** The zone of a thing, or null for a spot: the pot of paint stands near Seven. */
+/** The zone of a thing, or null: the pot of paint for a spot stands near Seven, and a gift has its own bench. */
 export function zoneOf(item: WorkbenchItem): BenchZone | null {
-  if (item === "spot") return null;
+  if (item === "spot" || isOneOf(GIFTS, item)) return null;
   if (isOneOf(FORK_WAYS, item)) return "weapon";
   if (isOneOf(UPGRADE_NAMES, item)) return "basics";
   return item === "talisman-place" || isOneOf(TALISMANS, item) ? "talisman" : "special";
 }
 
-/** The page of the workshop with this thing, or null for a spot: the pot of paint stands on each page. */
+/** The page of the workshop with this thing, or null: the pot of paint for a spot stands on each page. */
 export function pageOf(item: WorkbenchItem): ShopPage | null {
   const zone = zoneOf(item);
   if (zone === null) return null;
@@ -181,10 +185,9 @@ export function firstPageOf(offers: readonly Offer[]): ShopPage {
   return SHOP_PAGES.find((page) => saleOn(offers, page) === "open") ?? "colors";
 }
 
-/** The layout of a workshop with these things: with the ways of the drum or of the coating, it shows one page at a time. */
+/** The layout of a workshop with these things: when they have no room on one bench, it shows one page at a time. */
 export function shopLayoutOf(items: readonly WorkbenchItem[], page: ShopPage): ShopLayout {
-  const large: readonly WorkbenchItem[] = [...DRUM_FORK.ways, ...COATING_FORK.ways];
-  return items.some((item) => large.includes(item)) ? page : "shop";
+  return placed(items, "shop").length < items.length ? page : "shop";
 }
 
 /**
@@ -265,6 +268,9 @@ export function placed<T extends WorkbenchItem>(
       ...(right === undefined ? [] : [{ item: right, place: "right" as const }]),
     ];
   }
+  if (layout === "gift") {
+    return items.filter((item) => isOneOf(GIFTS, item)).map((item) => ({ item, place: "gift" }));
+  }
   const fixed = FIXED_PLACES[layout];
   const special = items.filter((item) => zoneOf(item) === "special").length;
   const counts = { weapon: 0, basics: 0, special: 0, talisman: 0 };
@@ -294,6 +300,9 @@ export const CHOICE_MATS: Record<"left" | "right", BenchMat> = {
   right: { x: 40, y: -35, width: 440, height: 550, color: "#2b3560" },
 };
 
+/** The mat of a gift. The HTML puts the card with its name and its words over it. */
+export const GIFT_MAT: BenchMat = { x: -230, y: -35, width: 640, height: 550, color: "#6b4d1c" };
+
 const MAT_COLORS: Record<BenchZone, string> = {
   weapon: "#2c4a3e",
   basics: "#6b4d1c",
@@ -311,9 +320,14 @@ const FORK_MATS: Record<
   { width: number; over: number; under: number }
 > = {
   shop: { width: 392, over: 80, under: 168 },
-  spitter: { width: 412, over: 80, under: 173 },
+  spitter: { width: 412, over: 80, under: 168 },
   gear: { width: 298, over: 66, under: 122 },
 };
+/**
+ * On the page of the ways, the mats of the first row go this far over the middle of the ways: the tabs stand on them, and the
+ * things need room under the tabs (the user, 2026-12-23).
+ */
+const UNDER_TABS = 104;
 /** The seam of a mat goes round this far inside its edge. */
 export const MAT_SEAM = 10;
 
@@ -341,7 +355,7 @@ const MAT_EDGES: Record<Exclude<ZoneLayout, "spitter">, { over: number; under: n
   shop: { over: 85, under: 170 },
   // The board with the values of Seven lies under the things.
   basics: { over: 174, under: 275 },
-  specials: { over: 90, under: 189 },
+  specials: { over: 118, under: 176 },
   talismans: { over: 174, under: 212 },
   colors: { over: 174, under: 200 },
   // The rows of the gear are nearer to each other. A tag with a button ends 105 under the middle: it stays inside the seam.
@@ -360,7 +374,7 @@ const COLOR_ROW = 40;
 
 /** The mats of the forks that have a way on the bench. */
 function forkMats(things: readonly Placed[], layout: keyof typeof FORK_MATS): BenchMat[] {
-  const { width, over, under } = FORK_MATS[layout];
+  const { width, over: least, under } = FORK_MATS[layout];
   return FORKS.flatMap((fork) => {
     const lying: readonly WorkbenchItem[] = fork.ways;
     if (!things.some(({ item }) => lying.includes(item))) return [];
@@ -370,6 +384,7 @@ function forkMats(things: readonly Placed[], layout: keyof typeof FORK_MATS): Be
     });
     const x = places.reduce((sum, place) => sum + place.x, 0) / places.length;
     const y = Math.max(...places.map((place) => place.y));
+    const over = layout === "spitter" && y === BENCH_PLACES.p1.y ? UNDER_TABS : least;
     return [
       { x, y: y + (over - under) / 2, width, height: over + under, color: MAT_COLORS.weapon },
     ];

@@ -73,22 +73,9 @@ export function dropWeights(player: Player, rareSpots = false): Record<ChanceDro
   };
 }
 
-/** True if Seven can use a charge: one of his special weapons is not full. Never with only the primary weapon. */
+/** True if Seven can use a charge: he does not have all of them. Never with only the primary weapon. */
 export function needsCharge(player: Player): boolean {
-  if (player.onlyPrimary) return false;
-  const full = fullCharges(player);
-  return player.charges < full || player.spareSpecials.some(({ charges }) => charges < full);
-}
-
-/** One more charge: for the special weapon that Seven uses, or for another one if it is full. */
-function addCharge(player: Player): void {
-  const full = fullCharges(player);
-  if (player.charges < full) {
-    player.charges += 1;
-    return;
-  }
-  const spare = player.spareSpecials.find(({ charges }) => charges < full);
-  if (spare !== undefined) spare.charges += 1;
+  return !player.onlyPrimary && player.charges < fullCharges(player);
 }
 
 /**
@@ -142,7 +129,7 @@ export function catchDrop(
   events: SimEvent[],
 ): void {
   const { player } = state;
-  const before = player.spots + chargesOf(player);
+  const before = player.spots + player.charges;
   switch (kind) {
     case "spot":
       player.spots = Math.min(player.spots + timesOf(state, x, y, events), PLAYER.spots);
@@ -154,7 +141,7 @@ export function catchDrop(
       player.spots = PLAYER.spots;
       break;
     case "charge":
-      for (let time = timesOf(state, x, y, events); time > 0; time--) addCharge(player);
+      player.charges = Math.min(player.charges + timesOf(state, x, y, events), fullCharges(player));
       break;
     case "shield":
       player.shieldTicks = Math.round(boostSeconds(player, "shield") * TICKS_PER_SECOND);
@@ -172,13 +159,8 @@ export function catchDrop(
   }
   state.caughtDrops += 1;
   const boost = kind === "shield" || kind === "rush";
-  const gained = boost ? 1 : player.spots + chargesOf(player) - before;
+  const gained = boost ? 1 : player.spots + player.charges - before;
   events.push({ type: "drop-caught", kind, x, y, gained });
-}
-
-/** All charges of Seven: of the special weapon in his hand and of the spare ones. */
-function chargesOf({ charges, spareSpecials }: Player): number {
-  return spareSpecials.reduce((sum, spare) => sum + spare.charges, charges);
 }
 
 /** The shield and the rush for one tick: they get shorter, and an end is an event. */

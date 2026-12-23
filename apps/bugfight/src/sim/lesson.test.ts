@@ -239,7 +239,13 @@ describe("the scene of the visit of the workshop", () => {
   test("Seven hovers, sees the mechanic, turns to her, flies to her on a light S line, lands and faces her", () => {
     const state = createState(1, {});
     startLesson(state, [{ kind: "visit", x: 410, y: 120 }]);
-    expect(state.lesson?.shop).toEqual({ x: 410, y: 120, stand: "tree", trick: null });
+    expect(state.lesson?.shop).toEqual({
+      x: 410,
+      y: 120,
+      stand: "tree",
+      trick: null,
+      mentor: false,
+    });
     // The player does nothing in the scene: no hint, and his input does not count.
     expect(lessonHint(state)).toBeNull();
     const start = { x: state.player.x, y: state.player.y };
@@ -295,7 +301,13 @@ describe("the scene of the visit of the workshop", () => {
   test("at a workshop with only a mark, Seven is not surprised, flies his trick just before he lands on the mark, and looks up", () => {
     const state = createState(1, {});
     startLesson(state, [{ kind: "visit", x: 170, y: 110, stand: "mark", trick: "flip" }]);
-    expect(state.lesson?.shop).toEqual({ x: 170, y: 110, stand: "mark", trick: "flip" });
+    expect(state.lesson?.shop).toEqual({
+      x: 170,
+      y: 110,
+      stand: "mark",
+      trick: "flip",
+      mentor: false,
+    });
     // He lands on the mark itself, not next to a mechanic.
     expect(spotOf(state.lesson!.shop!)).toEqual({ x: 170, y: 110 });
     const events: SimEvent[] = [];

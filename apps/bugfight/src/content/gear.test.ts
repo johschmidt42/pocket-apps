@@ -48,8 +48,12 @@ it("takes a talisman off with a second click, and his last one too: its place st
   const bare = progressAfterPick(RICH, "horn");
   expect(bare.talismans).toEqual({ owned: ["horn", "amber"], worn: [], places: 1 });
   expect(progressAfterPick(bare, "amber").talismans.worn).toEqual(["amber"]);
-  // He always has a special weapon and a way at each fork.
-  expect(progressAfterPick(RICH, "silk")).toBe(RICH);
+});
+
+it("takes a special weapon off with a second click, and his last one too", () => {
+  const bare = progressAfterPick(RICH, "silk");
+  expect(bare.specials).toEqual({ owned: ["rocket", "silk"], worn: [], places: 1 });
+  expect(progressAfterPick(bare, "rocket").specials.worn).toEqual(["rocket"]);
 });
 
 it("gives Seven only the silk bomb in a lesson, and his own gear in each other level", () => {

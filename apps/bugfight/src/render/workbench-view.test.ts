@@ -9,7 +9,9 @@ const WORKBENCH: Workbench = {
   taken: null,
   spots: 4,
   hover: null,
+  friend: null,
   helper: "antspider",
+  companion: null,
   seven: "black-yellow",
   look: "new",
   cap: false,
@@ -148,6 +150,74 @@ describe("the workbench of the workshop", () => {
     expect(restsAt(view.object, "a2")).toBe(false);
     for (let frame = 0; frame < 20; frame++) view.update(shop, 0.05);
     expect(restsAt(view.object, "a2")).toBe(true);
+    view.dispose();
+  });
+
+  it("shows a gift alone with the old scarab, and after it the mechanic comes and the firefly hovers beside Seven", () => {
+    const view = createWorkbenchView();
+    const gift: Workbench = { ...WORKBENCH, layout: "gift", items: ["firefly"], helper: "scarab" };
+    view.update(gift, 0.1);
+    expect(restsAt(view.object, "gift")).toBe(true);
+    // The gold crown of the scarab.
+    const crowns = () => view.object.getObjectsByProperty("name", "crown").length;
+    expect(crowns()).toBe(1);
+    const lanterns = () => view.object.getObjectsByProperty("name", "lantern").length;
+    expect(lanterns()).toBe(1);
+    view.update({ ...WORKBENCH, companion: "firefly", taken: { item: "firefly", number: 1 } }, 0.1);
+    expect(crowns()).toBe(0);
+    expect(restsAt(view.object, "gift")).toBe(false);
+    expect(lanterns()).toBe(1);
+    view.update({ ...WORKBENCH, companion: "butterfly" }, 0.1);
+    expect(lanterns()).toBe(0);
+    expect(view.object.getObjectByName("antenna-roll-right")).toBeDefined();
+    view.update(WORKBENCH, 0.1);
+    expect(view.object.getObjectByName("antenna-roll-right")).toBeUndefined();
+    view.dispose();
+  });
+
+  it("lets the two companions hover in their own ways, and the picked one jumps and flies to Seven with hearts", () => {
+    const view = createWorkbenchView();
+    const { left, right } = BENCH_PLACES;
+    const choice: Workbench = {
+      ...WORKBENCH,
+      layout: "choice",
+      items: ["firefly", "butterfly"],
+      helper: "scarab",
+    };
+    const hearts = () =>
+      view.object.getObjectByName("hearts")!.children.filter(({ visible }) => visible).length;
+    /** The holder of a figure: the parent of the group with the figure. */
+    const holderOf = (part: string) => {
+      let object = view.object.getObjectByName(part)!;
+      while (object.parent!.position.z !== 300) object = object.parent!;
+      return object;
+    };
+    const play = (workbench: Workbench, frames: number) => {
+      for (let frame = 0; frame < frames; frame++) view.update(workbench, 0.05);
+    };
+    let apart = 0;
+    for (let frame = 0; frame < 60; frame++) {
+      view.update(choice, 0.05);
+      const turns = ["lantern", "antenna-roll-right"].map((part) => holderOf(part).rotation.y);
+      apart = Math.max(apart, Math.abs(turns[0]! - turns[1]!));
+    }
+    expect(apart).toBeGreaterThan(0.15);
+    expect(hearts()).toBe(0);
+    const picked: Workbench = { ...choice, friend: { kind: "butterfly", stage: "picked" } };
+    play(picked, 5);
+    expect(hearts()).toBeGreaterThan(5);
+    expect(holderOf("antenna-roll-right").position.y).toBeGreaterThan(right.y + 5);
+    // It jumps again, and the other one stays on its mat.
+    play(picked, 40);
+    expect(holderOf("lantern").position.y).toBeLessThan(left.y);
+    const follows: Workbench = { ...choice, friend: { kind: "butterfly", stage: "follows" } };
+    play(follows, 40);
+    // It is beside Seven, at the right of the bench.
+    expect(holderOf("antenna-roll-right").position.x).toBeGreaterThan(700);
+    expect(hearts()).toBeGreaterThan(10);
+    view.update({ ...WORKBENCH, companion: "butterfly" }, 0.05);
+    play({ ...WORKBENCH, companion: "butterfly" }, 40);
+    expect(hearts()).toBe(0);
     view.dispose();
   });
 

@@ -1,3 +1,4 @@
+import type { CompanionKind } from "../content/gifts.ts";
 import type { Talisman } from "../content/talismans.ts";
 import type { Powers, Upgrades } from "../content/upgrades.ts";
 import type {
@@ -121,7 +122,7 @@ export type Player = {
   freshStones: number;
   /**
    * True if Seven has only his primary weapon: no gas and no special weapon. The first lesson of the tutorial teaches
-   * the primary weapon alone.
+   * the primary weapon alone, and the player can take off all special weapons in the gear.
    */
   onlyPrimary: boolean;
   /**
@@ -129,10 +130,13 @@ export type Player = {
    * (the user's choice of 2026-12-10, for now) and with only the primary weapon.
    */
   hasGas: boolean;
-  /** The charges of the special weapon that are left. `refillCharges()` fills them again. */
+  /**
+   * The special shots that are left, for all special weapons together (the user, 2026-12-23: own charges for each of two
+   * weapons are "deutlich zu stark"). `refillCharges()` fills them again.
+   */
   charges: number;
-  /** The other special weapons that he carries, each with its own charges. `switchSpecial()` takes the first one. */
-  spareSpecials: SpareSpecial[];
+  /** The other special weapons that he carries. `switchSpecial()` takes the first one. */
+  spareSpecials: SpecialWeapon[];
   /** The next special shot is possible after this number of ticks. */
   specialTicks: number;
   /** The shield of dew (a drop, `content/drops.ts`): nothing hurts Seven for this number of ticks. */
@@ -145,6 +149,8 @@ export type Player = {
   acorn: boolean;
   /** The winged seed that flies around Seven (the talisman "maple", `sim/maple.ts`), or null without it. */
   maple: Maple | null;
+  /** The companion that flies with him (a gift, `sim/companion.ts`), or null without it. */
+  companion: Companion | null;
   /** True after a hit on Seven with the leaf of the nettle (a talisman): it bursts in the next tick (`sim/nettle.ts`). */
   nettleStings: boolean;
   /** True while the bubble of the diving bell (a talisman) is around him after a hit (`sim/airbell.ts`). */
@@ -157,8 +163,15 @@ export type Player = {
  */
 export type Maple = { angle: number; restTicks: number };
 
-/** A special weapon that Seven carries and does not use now, with its charges. */
-export type SpareSpecial = { kind: SpecialWeapon; charges: number };
+/** The companion beside Seven (`content/gifts.ts`): which one it is, its place now and one tick before, and the ticks until its next shot. */
+export type Companion = {
+  kind: CompanionKind;
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  waitTicks: number;
+};
 
 /**
  * A chestnut rocket, a silk bomb, a snowberry, a pod of the touch-me-not or a champagne cork in its flight. The rocket flies straight up and
@@ -426,10 +439,11 @@ export type Seed = {
   /**
    * Optional. A glow that tells what the drum does: "ember" for the last stones of the finale drum before its blast
    * stones (`heat` from 0 to 1), "fresh" for a stone that came back to the refill drum and hits harder.
+   * "friend" for a shot of the little firefly.
    */
-  glow?: { kind: "ember"; heat: number } | { kind: "fresh" };
+  glow?: { kind: "ember"; heat: number } | { kind: "fresh" } | { kind: "friend" };
   /**
-   * Optional. True for a small stone of the fan, and for its splinters: it cost no round, thus the refill drum gets none back,
+   * Optional. True for a small stone of the fan, for its splinters, and for a shot of the little firefly: it cost no round, thus the refill drum gets none back,
    * and its kind works as at the first step.
    */
   side?: boolean;

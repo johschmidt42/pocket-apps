@@ -3,9 +3,8 @@ import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { Check } from "lucide-react";
 import { useState } from "react";
-import type { WorkshopGreeting } from "../content/campaign.ts";
-import type { ForkOnTop, ForkWay } from "../content/forks.ts";
-import type { ChoiceItem, WorkbenchItem } from "../content/workshop.ts";
+import type { WorkbenchItem } from "../content/workshop.ts";
+import type { SoundName } from "../content/sounds.ts";
 import { ACTION_FONT, FIRE_LETTERS } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
 import { BenchBubble } from "./bench-bubble.tsx";
@@ -19,44 +18,51 @@ import { PercentText } from "./percent-text.tsx";
 const CARDS = ["left-[5%]", "left-[38.75%]"];
 
 /**
- * The choice between two things, before the workshop sells anything: the ways of a fork (the user, 2026-12-13: "Es muss dem Nutzer klar werden, dass man sich zwischen 2 Sachen entscheiden muss"). Both lie big on the
- * workbench, with "or" between them. A click on one only picks it: its card lights up, the other one goes dark and shows its
- * price from then on. The big button takes it, and the workshop opens.
+ * The choice between two things, before the workshop sells anything: the ways of a fork (the user, 2026-12-13: "Es muss dem Nutzer klar werden, dass man sich zwischen 2 Sachen entscheiden muss"), or the two companions of the mentor. Both lie big on the
+ * workbench, with "or" between them. A click on one only picks it: its card lights up, the other one goes dark and says
+ * what comes of it. The big button takes it, and the workshop opens.
  */
-export function ChoiceScreen({
+export function ChoiceScreen<Item extends WorkbenchItem>({
   items,
-  greeting,
-  under,
-  later,
+  title,
+  hint,
+  line,
+  words,
+  tags,
+  take,
   onTake,
   onHover,
+  onPick,
 }: {
-  items: readonly ChoiceItem[];
-  /** What the mechanic says. */
-  greeting: WorkshopGreeting;
-  /** The way under this one, or null: the coating comes on top of his stones, the attachment on top of his barrel. */
-  under: { fork: ForkOnTop; way: ForkWay } | null;
-  /** The pollen for the other thing, in a later workshop. */
-  later: number;
+  items: readonly Item[];
+  title: string;
+  /** The rule of the choice. */
+  hint: string;
+  /** One more line under the title, or null. */
+  line: string | null;
+  /** What the figure at the bench says. */
+  words: string;
+  /** The tag of a thing that the player can still take, and of the one that he did not pick. */
+  tags: { free: string; other: string };
+  /** The button that takes the picked thing, and its sound. */
+  take: { label: string; sound: SoundName };
   /** Seven gets this thing, for free. */
-  onTake: (item: ChoiceItem) => void;
+  onTake: (item: Item) => void;
   /** The thing that grows and glows in the picture, or null. */
   onHover: (item: WorkbenchItem | null) => void;
+  /** The player picked this thing. He can still take the other one. */
+  onPick?: (item: Item) => void;
 }) {
   const texts = useTexts();
   const play = useUiSound();
-  const [picked, setPicked] = useState<ChoiceItem | null>(null);
+  const [picked, setPicked] = useState<Item | null>(null);
   return (
     <section className="absolute inset-0">
-      <BenchHead
-        title={texts.choiceTitle}
-        hint={texts.choiceRule(later)}
-        line={under === null ? null : texts.forkOnTop[under.fork](texts.itemNames[under.way])}
-      />
-      <BenchBubble name={null} text={texts.workshopGreetings[greeting]} />
+      <BenchHead title={title} hint={hint} line={line} />
+      <BenchBubble name={null} text={words} />
       <ToggleGroup
         type="single"
-        aria-label={texts.choiceTitle}
+        aria-label={title}
         className="static"
         value={picked ?? ""}
         onValueChange={(next) => {
@@ -65,6 +71,7 @@ export function ChoiceScreen({
           play("uiChoice");
           setPicked(next);
           onHover(next);
+          onPick?.(next);
         }}
       >
         {items.map((item, index) => {
@@ -117,7 +124,7 @@ export function ChoiceScreen({
                   other ? "bg-[#a89c88] text-[#3a2f24]" : "bg-[#ffd84a] text-[#2a1405]",
                 )}
               >
-                {other ? texts.choiceLater(later) : texts.choiceFree}
+                {other ? tags.other : tags.free}
               </span>
               {picked === item && (
                 <span className="absolute -top-[1.2cqw] -right-[1.2cqw] rounded-full bg-[#2f7d23] p-[0.5cqw] text-white shadow-[0_0.2cqw_0.6cqw_rgb(0_0_0/0.6)]">
@@ -138,13 +145,13 @@ export function ChoiceScreen({
         <div className="absolute bottom-[1.2cqw] left-[35.63%] -translate-x-1/2">
           <ActionButton
             main
-            sound="upgradeBought"
+            sound={take.sound}
             onClick={() => {
               onHover(null);
               onTake(picked);
             }}
           >
-            {texts.choiceTake}
+            {take.label}
           </ActionButton>
         </div>
       )}

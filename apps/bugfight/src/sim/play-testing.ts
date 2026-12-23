@@ -8,6 +8,7 @@ import {
 import { FIRST_WAVE, type Wave } from "../content/waves.ts";
 import type { WeaponName } from "../content/weapons.ts";
 import { createBot } from "./bot.ts";
+import { createCompanion } from "./companion.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import type { Input } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
@@ -44,7 +45,16 @@ export type Gun = Partial<
     | "talismans"
     | "upgrades"
   >
->;
+> & {
+  /** Optional. True: the little firefly flies with Seven (the gift of chapter 3). */
+  firefly?: boolean;
+};
+
+/** Seven gets these parts, and the firefly. */
+export function giveGun({ player }: GameState, { firefly = false, ...parts }: Gun): void {
+  Object.assign(player, parts);
+  if (firefly) player.companion = createCompanion(player);
+}
 
 /** Plays a game until it is over or the time ends. Returns the state and the seconds that the game took. */
 export function play(
@@ -56,7 +66,7 @@ export function play(
   gun: Gun = {},
 ) {
   const state = createState(seed, wave);
-  Object.assign(state.player, gun);
+  giveGun(state, gun);
   // The game starts with the weapon. With the gas, the primary weapon is the burning glass.
   state.player.primary = weapon === "spray" ? "lens" : weapon;
   state.player.weapon = weapon;
@@ -104,8 +114,8 @@ export function playLevel(chapter: PartId, level: CampaignLevel, seed: number, g
     weapon: "seeds",
     special: "rocket",
     hasGas: false,
-    ...gun,
   });
+  giveGun(state, gun);
   const bot = createBot();
   while (state.over === null && state.tick < 400 * TICKS_PER_SECOND) step(state, bot(state));
   return { won: state.over === "won", seconds: state.tick / TICKS_PER_SECOND };

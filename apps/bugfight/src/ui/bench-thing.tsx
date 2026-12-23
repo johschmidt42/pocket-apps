@@ -1,6 +1,6 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Check, Lock, Star } from "lucide-react";
+import { Check, Lock, Star, X } from "lucide-react";
 import type { ReactNode } from "react";
 import type { News, Steps } from "../content/workshop.ts";
 import type { BenchPlace } from "../render/bench-places.ts";
@@ -97,7 +97,8 @@ const NEWS_SIDES: Record<NewsSide, string> = {
  * One thing on the workbench: a round button over the thing in the picture (`render/workbench-view.ts`), and a tag of
  * paper on a thread under it with its name, its steps and one line about its state (`children`). What the thing does
  * stands in the bubble of the workbench while the pointer is on it. A thing that Seven owns and does not use has a button "Use"
- * at the place of the ribbon "In use" (`onUse`): a click on the thing itself buys its next step. A thing that is news has a mark
+ * at the place of the ribbon "In use" (`onUse`): a click on the thing itself buys its next step. For the same reason, the
+ * ribbon of a special weapon in use can be a button with a cross, which takes the weapon off (`onTakeOff`). A thing that is news has a mark
  * at the top of the thing (`news`), and a ring of light around it until the pointer was on it (`glow`).
  */
 export function BenchThing({
@@ -115,6 +116,7 @@ export function BenchThing({
   glow = false,
   onPick,
   onUse = null,
+  onTakeOff = null,
   onPoint,
   children,
 }: {
@@ -142,6 +144,8 @@ export function BenchThing({
   onPick: (() => void) | null;
   /** The click on the button "Use" over the tag, or null without it. `label`: its name for a screen reader. */
   onUse?: { label: string; pick: () => void } | null;
+  /** The click on the ribbon "In use", or null if the ribbon is no button. `label`: its name for a screen reader. */
+  onTakeOff?: { label: string; pick: () => void } | null;
   /** The pointer or the focus is on the thing (true), or it leaves. */
   onPoint: (on: boolean) => void;
   children: ReactNode;
@@ -220,7 +224,21 @@ export function BenchThing({
           )}
           {children}
         </div>
-        {used && (
+        {used && onTakeOff !== null && (
+          <Button
+            aria-label={onTakeOff.label}
+            onClick={onTakeOff.pick}
+            className={cn(
+              RIBBON,
+              "pointer-events-auto flex h-auto items-center gap-[0.35cqw] rounded-b-none bg-[#2f7d23] px-[0.7cqw] py-[0.12cqw] text-[0.95cqw] text-white hover:bg-[#3f9a31] pointer-coarse:h-8",
+            )}
+          >
+            <Check className="size-[1cqw] stroke-[3.5]" />
+            {texts.worn}
+            <X className="size-[1cqw] stroke-[3.5] text-[#ffe27a]" />
+          </Button>
+        )}
+        {used && onTakeOff === null && (
           <span
             aria-hidden="true"
             className={cn(

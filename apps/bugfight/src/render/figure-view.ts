@@ -48,6 +48,7 @@ export type LiveInput = Pick<
   | "plates"
   | "wear"
   | "angry"
+  | "light"
 >;
 
 /** The picture of one figure: three.js objects, built from the data of the figure. */

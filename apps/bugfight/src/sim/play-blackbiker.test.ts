@@ -8,8 +8,8 @@ import { play, winsEnough } from "./play-testing.ts";
 vi.setConfig({ testTimeout: 60_000 });
 
 /**
- * What a player has at the start of chapter 7: the gear at the end of chapter 6. The fire power 7, the magazine 5 and the
- * third steps of all ways. In the balance test of 2026-12-22, the bot won all six games, in 85 to 105 seconds.
+ * What a player has after the first workshop of chapter 7: the fire power 7, the magazine 5, the third steps of the ways,
+ * the second step of the drum and the little firefly. In the balance test of 2026-12-22, the bot won all six games, in 85 to 105 seconds.
  */
 const GUN = {
   level: 7,
@@ -20,7 +20,8 @@ const GUN = {
   coat: "chili",
   coatStep: 3,
   drum: "refill",
-  drumStep: 3,
+  drumStep: 2,
+  firefly: true,
   top: "fan",
   topStep: 3,
   upgrades: { strength: 6, magazine: 5, charges: 0 },

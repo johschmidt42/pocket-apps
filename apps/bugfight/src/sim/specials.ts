@@ -79,29 +79,26 @@ const TOP = FIELD.height / 2 + 30;
 
 /** Gives Seven all charges again: the debug panel, and the step "rocket" of a lesson (`sim/lesson.ts`). */
 export function refillCharges({ player }: GameState): void {
-  const charges = fullCharges(player);
-  player.charges = charges;
-  player.spareSpecials = player.spareSpecials.map(({ kind }) => ({ kind, charges }));
+  player.charges = fullCharges(player);
 }
 
 /** Seven takes this special weapon in his hand, with all charges: the steps "rocket" and "silk" of a lesson. */
 export function takeSpecial(state: GameState, kind: SpecialWeapon): void {
   const { player } = state;
   if (player.special !== kind) {
-    const others = player.spareSpecials.filter((spare) => spare.kind !== kind);
-    player.spareSpecials = [...others, { kind: player.special, charges: player.charges }];
+    const others = player.spareSpecials.filter((spare) => spare !== kind);
+    player.spareSpecials = [...others, player.special];
     player.special = kind;
   }
   refillCharges(state);
 }
 
-/** Seven takes the next special weapon that he carries. Each one keeps its charges. With one alone, nothing changes. */
+/** Seven takes the next special weapon that he carries. All of them share the charges. With one alone, nothing changes. */
 export function switchSpecial(player: Player): void {
   const [next, ...others] = player.spareSpecials;
   if (next === undefined) return;
-  player.spareSpecials = [...others, { kind: player.special, charges: player.charges }];
-  player.special = next.kind;
-  player.charges = next.charges;
+  player.spareSpecials = [...others, player.special];
+  player.special = next;
 }
 
 /**

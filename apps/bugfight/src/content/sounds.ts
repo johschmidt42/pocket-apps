@@ -868,6 +868,8 @@ export const SOUND_NAMES = [
   "berryThrow",
   "berryPop",
   "mapleStrike",
+  "fireflyShot",
+  "giftTaken",
   "nettleBurst",
   "hoverDart",
   "hoverWarn",
@@ -2461,6 +2463,9 @@ const CATALOG = {
   berryThrow: takes("berryThrow", [0.43, 0.32], 0.2), // -36
   berryPop: takes("berryPop", [0.47, 0.9], 0.04), // -34
   mapleStrike: takes("mapleStrike", [0.22, 0.26], 0.1), // -38
+  // The little firefly shoots about once a second: hardly louder than the wings.
+  fireflyShot: { a: anyTake("fireflyShot", [0.08, 0.08], 0.2) }, // -46
+  giftTaken: takes("giftTaken", [0.41, 0.49], 0.5), // -31
   nettleBurst: takes("nettleBurst", [0.42, 0.37], 0.3), // -32
   hoverDart: takes("hoverDart", [0.17, 0.21], 0.15), // -40
   hoverWarn: takes("hoverWarn", [0.25, 0.24], 0.2), // -36

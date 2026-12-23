@@ -1,3 +1,4 @@
+import { isFriendShot } from "./friend-shots.ts";
 import { bodyOf } from "../content/enemies.ts";
 import { FEEDING } from "../content/feeding.ts";
 import {
@@ -19,20 +20,21 @@ import { random } from "./random.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type Flytrap, type GameState } from "./state.ts";
 
 // The Venus flytraps of the greenhouse (chapter 6): their way with the floor, the bend of their heads, their snaps and
-// what they catch. The wave says which traps there are (`Wave.flytraps`): the sim does not know the form of the scene. In
-// "Feeding Time", the traps get hungry and bite by themselves (`FlytrapPlan.hungry`; the swarms are in `feeding.ts`).
+// what they catch. The wave says which traps there are (`Wave.flytraps`): the sim does not know the form of the scene. A
+// trap snaps at a shot on its head, and after a warning at Seven when he flies over it. In "Feeding Time", the traps get hungry and bite by themselves (`FlytrapPlan.hungry`; the swarms are in `feeding.ts`).
 
 /** A trap comes in and goes out this far over the edge: its head comes before its pot. */
 const OUTSIDE = FIELD.height / 2 + 180;
 const SNAP_TICKS = ticksOf(FLYTRAP.snapSeconds);
 const OPEN_TICKS = ticksOf(FLYTRAP.openSeconds);
-const WARN_TICKS = ticksOf(FEEDING.warnSeconds);
+const HUNGER_TICKS = ticksOf(FEEDING.warnSeconds);
+const TOUCH_TICKS = ticksOf(FLYTRAP.touchSeconds);
 /** A head over the top edge or under the bottom edge is out of sight: no stone sets it off. */
 const SIGHT = FIELD.height / 2 - 12;
-/** A hungry trap that warns pulls its head this far back from its bite, and trembles this much. */
+/** A trap that warns pulls its head this far back from its bite, and trembles this much. */
 const COCK = 22;
 const TREMBLE = 4;
-/** The bite of a hungry trap hurts Seven in this part of its jaws: the lobes close there. */
+/** The bite of a trap hurts Seven in this part of its jaws: the lobes close there. */
 const BITE_PART = 0.62;
 
 /** The numbers of the size of a trap. */
@@ -66,6 +68,7 @@ function trapAt(id: number, place: FlytrapPlace, long: number, plan: FlytrapPlan
     aim: null,
     caught: 0,
     impatient: false,
+    bitten: false,
     hunger: 0,
     // Each trap has its own patience at first: they do not all get hungry at one time.
     patience: ticksOf(FEEDING.firstPatienceSeconds + 1.7 * (id % 4)),
@@ -158,13 +161,13 @@ export function stoneBite(state: GameState, trap: Flytrap): Point {
   return towards(rest, preyNear(state, trap, rest) ?? rest, bodyOfTrap(trap).lunge);
 }
 
-/** Starts the snap of a trap. A stone lunges it to its prey; a hungry trap bites at its aim. */
-export function snap(state: GameState, trap: Flytrap, hungry: boolean): void {
+/** Starts the snap of a trap. A stone lunges it to its prey; after a warning (`impatient`), it bites at its aim. */
+export function snap(state: GameState, trap: Flytrap, impatient: boolean): void {
   const rest = restOf(trap);
-  trap.aim = hungry
+  trap.aim = impatient
     ? towards(rest, trap.aim ?? rest, bodyOfTrap(trap).lunge)
     : stoneBite(state, trap);
-  trap.impatient = hungry;
+  trap.impatient = impatient;
   trap.phase = "snapping";
   trap.ticks = 0;
 }
@@ -177,10 +180,10 @@ function rawDamage(state: GameState, enemy: Enemy, effective: number): number {
 
 /**
  * The lobes are shut: the trap catches each enemy in its jaws. A normal enemy dies (its loot falls, as for a kill of
- * Seven), a very tough one loses a large part of its life. The enemy shots in the jaws are gone. A hungry bite gets Seven
- * in the inner part of its jaws.
+ * Seven), a very tough one loses a large part of its life. The enemy shots in the jaws are gone. A bite after a
+ * warning gets Seven in the inner part of its jaws.
  */
-function shut(state: GameState, trap: Flytrap, events: SimEvent[]): void {
+function shut(state: GameState, trap: Flytrap, hungry: boolean, events: SimEvent[]): void {
   const at = trap.aim ?? { x: trap.headX, y: trap.headY };
   const { jawRadius } = bodyOfTrap(trap);
   const caught = new Set<number>();
@@ -198,14 +201,14 @@ function shut(state: GameState, trap: Flytrap, events: SimEvent[]): void {
     trap.hunger = 0;
     feedTheCount(state, caught.size, at, events);
   }
-  if (trap.impatient && state.feeding !== null && state.over === null) {
-    const near = distanceOf(state.player, at) < jawRadius * BITE_PART + PLAYER_HIT_RADIUS;
-    if (near) state.feeding.bitten = true;
-  }
+  trap.bitten =
+    trap.impatient &&
+    state.over === null &&
+    distanceOf(state.player, at) < jawRadius * BITE_PART + PLAYER_HIT_RADIUS;
   const big = trap.size === "big";
   events.push({ type: "flytrap-snap", ...at, caught: caught.size, big, hungry: trap.impatient });
   const seconds =
-    trap.impatient && caught.size === 0 ? FEEDING.missShutSeconds : FLYTRAP.shutSeconds;
+    hungry && trap.impatient && caught.size === 0 ? FEEDING.missShutSeconds : FLYTRAP.shutSeconds;
   trap.phase = "shut";
   trap.ticks = 0;
   trap.shutTicks = ticksOf(seconds);
@@ -220,25 +223,38 @@ function biteAim(state: GameState, trap: Flytrap, rest: Point): Point {
   return { x: rest.x + Math.cos(turn) * far, y: rest.y + Math.sin(turn) * far };
 }
 
-/** The phases of one trap for one tick. */
+/** True if Seven flies over the open head of the trap now: it feels him. */
+function feelsSeven(state: GameState, trap: Flytrap): boolean {
+  const head = { x: trap.headX, y: trap.headY };
+  return (
+    state.over === null &&
+    distanceOf(state.player, head) < bodyOfTrap(trap).hitRadius + PLAYER_HIT_RADIUS
+  );
+}
+
+/**
+ * The phases of one trap for one tick. `hungry`: a trap of "Feeding Time", which also bites out of hunger. After the goal,
+ * these traps are fed and bite no more.
+ */
 function tickTrap(state: GameState, trap: Flytrap, hungry: boolean, events: SimEvent[]): void {
   trap.ticks += 1;
   switch (trap.phase) {
     case "open": {
-      if (!hungry || isFeedingDone(state) || !isInSight(trap)) return;
-      trap.hunger += 1;
-      if (trap.hunger < trap.patience) return;
-      trap.aim = biteAim(state, trap, restOf(trap));
+      if (isFeedingDone(state) || !isInSight(trap)) return;
+      if (hungry) trap.hunger += 1;
+      const starved = hungry && trap.hunger >= trap.patience;
+      if (!starved && !feelsSeven(state, trap)) return;
+      trap.aim = hungry ? biteAim(state, trap, restOf(trap)) : { x: trap.headX, y: trap.headY };
       trap.phase = "warning";
       trap.ticks = 0;
       events.push({ type: "flytrap-warn", ...trap.aim });
       return;
     }
     case "warning":
-      if (trap.ticks >= WARN_TICKS) snap(state, trap, true);
+      if (trap.ticks >= (hungry ? HUNGER_TICKS : TOUCH_TICKS)) snap(state, trap, true);
       return;
     case "snapping":
-      if (trap.ticks >= SNAP_TICKS) shut(state, trap, events);
+      if (trap.ticks >= SNAP_TICKS) shut(state, trap, hungry, events);
       return;
     case "shut":
       if (trap.ticks < trap.shutTicks) return;
@@ -306,7 +322,13 @@ export function moveFlytraps(state: GameState, events: SimEvent[]): void {
   for (const trap of state.flytraps) {
     trap.prevX = trap.x;
     trap.prevY = trap.y;
-    if (!still) trap.y -= FLYTRAP.groundSpeed * TICK_SECONDS;
+    trap.bitten = false;
+    if (!still) {
+      const way = FLYTRAP.groundSpeed * TICK_SECONDS;
+      trap.y -= way;
+      // The place of its bite goes with the floor too.
+      if (trap.aim !== null) trap.aim = { x: trap.aim.x, y: trap.aim.y - way };
+    }
     tickTrap(state, trap, plan.hungry === true, events);
     moveHead(state, trap);
   }
@@ -317,9 +339,9 @@ export function moveFlytraps(state: GameState, events: SimEvent[]): void {
     state.flytraps.push(nextTrap(last, plan));
 }
 
-/** True if a hungry trap bit Seven in this tick. */
+/** True if a trap bit Seven in this tick. */
 export function flytrapsHurt(state: GameState): boolean {
-  return state.feeding?.bitten === true;
+  return state.flytraps.some(({ bitten }) => bitten);
 }
 
 /** The trap whose head a thing of this size at this place touches, or undefined. */
@@ -350,7 +372,9 @@ function shotOnHead(state: GameState, thing: Point, size: number, events: SimEve
  */
 export function flytrapHits(state: GameState, events: SimEvent[]): void {
   if (state.flytraps.length === 0) return;
-  state.seeds = state.seeds.filter((seed) => !shotOnHead(state, seed, seed.radius, events));
+  state.seeds = state.seeds.filter(
+    (seed) => isFriendShot(seed) || !shotOnHead(state, seed, seed.radius, events),
+  );
   state.fluffs = state.fluffs.filter((fluff) => !shotOnHead(state, fluff, 8, events));
   state.specials = state.specials.filter(
     (shot) => shot.cork === undefined || !shotOnHead(state, shot, CHAMPAGNE_CORK.radius, events),

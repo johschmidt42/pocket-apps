@@ -1,3 +1,4 @@
+import { isFriendShot } from "./friend-shots.ts";
 import { TALISMAN } from "../content/talismans.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
@@ -42,7 +43,7 @@ export function bounceWayOf(roll: number): (typeof BOUNCE_WAYS)[number] {
 
 /** True if the stone is at the edge of the field and the ring can send it back: it bounced not yet and hit nothing. */
 export function canBounce(state: GameState, seed: Seed): boolean {
-  if (!state.player.talismans.includes("rubber")) return false;
+  if (!state.player.talismans.includes("rubber") || isFriendShot(seed)) return false;
   const { top, right } = state.field;
   if (seed.y <= top && Math.abs(seed.x) <= right) return false;
   return seed.back !== true && seed.kind !== "splinter" && seed.hit.length === 0;

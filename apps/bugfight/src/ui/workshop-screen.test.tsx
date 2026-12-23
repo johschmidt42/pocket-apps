@@ -6,6 +6,7 @@ import {
   STOCK_OF_CHAPTER_3,
   STOCK_OF_CHAPTER_4,
   STOCKS_OF_CHAPTER_5,
+  STOCKS_OF_CHAPTER_7,
   withAllOwned,
   type WorkshopGreeting,
 } from "../content/campaign.ts";
@@ -36,9 +37,8 @@ const STOCK: Stock = {
   waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0 },
   specials: ["rocket", "silk"],
   powerSteps: 1,
-  specialPlaces: 1,
   talismans: ["pouch", "acorn"],
-  talismanPlaces: 2,
+  talismanPlaces: 1,
 };
 
 /** The workshop of the tutorial sells only spots, after its gift. */
@@ -57,6 +57,7 @@ type View = {
   before: Sold;
   greeting: WorkshopGreeting;
   gamepad: boolean;
+  wayTaken: boolean;
 };
 
 it("keeps the text of the last step of each special weapon short: it has to fit the bubble", () => {
@@ -97,6 +98,7 @@ function workshop(first: Partial<View> = {}) {
       <PagedWorkshop
         greeting="promise"
         gamepad={false}
+        wayTaken={false}
         shop={{ stock: STOCK }}
         before={ALL_SOLD}
         highest={3}
@@ -293,6 +295,7 @@ it("has other words after the choice at its fork, and a click right after it ope
   const { calls } = workshop({
     shop: { stock: STOCK, fork: STONE_FORK },
     progress: { ways: { split: 1 }, forks: { ...NO_FORKS, core: "split" } },
+    wayTaken: true,
   });
   expect(screen.getByText(/^Good choice!/)).toBeVisible();
   const user = userEvent.setup();
@@ -351,15 +354,15 @@ it("shows the strength and the size of the magazine on the board, with what the 
   expect(screen.getByText("+4")).toBeVisible();
 });
 
-it("has room for the three forks in chapter 3: the drums, the snowberries, and the third loop for a talisman", async () => {
+it("has room for the three forks in chapter 7: the drums, the snowberries, and the third loop for a talisman", async () => {
   const { calls, rerender } = workshop({
-    greeting: "drum",
+    greeting: "cake",
     progress: {
       pollen: 400,
       ways: { refill: 1 },
       forks: { core: "pierce", coat: "none", barrel: "long", drum: "refill", top: "none" },
     },
-    shop: { stock: { ...STOCK_OF_CHAPTER_3, talismans: ["maple", "nettle"] } },
+    shop: { stock: { ...STOCKS_OF_CHAPTER_7.first, talismans: ["maple", "nettle"] } },
   });
   // Only one of the two drums works at a time.
   expect(screen.getByRole("button", { name: "Refill drum (In use): Comes later" })).toBeVisible();
@@ -393,6 +396,10 @@ it("sells the power of each special weapon as its next steps, and changes to one
   expect(calls.onBuy).toHaveBeenLastCalledWith("rocket");
   // All steps stand in the bubble.
   expect(screen.getByText(whole("Three chestnuts fly on (50 % damage)"))).toBeVisible();
+  // He uses the rocket: a click on it buys, and the ribbon over it takes it off.
+  await user.click(screen.getByRole("button", { name: "Take off Chestnut Rocket" }));
+  expect(calls.onWear).toHaveBeenCalledExactlyOnceWith("rocket");
+  calls.onWear.mockClear();
   // The silk bomb is not his own yet: the bubble says what it does.
   await user.hover(screen.getByRole("button", { name: /^Silk Bomb: Step 0 of 4\./ }));
   expect(screen.queryByText("plain strength")).not.toBeInTheDocument();
@@ -410,6 +417,11 @@ it("sells the power of each special weapon as its next steps, and changes to one
   expect(screen.queryByRole("button", { name: "Use Chestnut Rocket" })).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /^Chestnut Rocket: .* Use it$/ }));
   expect(calls.onWear).toHaveBeenCalledTimes(2);
+  // With all steps and in use, a click on the weapon itself takes it off.
+  rerender({ progress: { pollen: 900, specials: ROCKET, powers: { rocket: 3 } } });
+  expect(screen.queryByRole("button", { name: "Take off Chestnut Rocket" })).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Chestnut Rocket: In use. Take it off" }));
+  expect(calls.onWear).toHaveBeenCalledTimes(3);
   expect(calls.onBuy).toHaveBeenCalledOnce();
 });
 
@@ -458,21 +470,21 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
   expect(calls.onBuy.mock.calls).toEqual([["pierce"], ["strength"], ["balsam"], ["pearl"]]);
 });
 
-it("sells the attachment in chapter 5: five trays with two ways, and the strength and the magazine as single goods", async () => {
+it("sells the attachment in chapter 5: four trays with two ways, and the strength and the magazine as single goods", async () => {
   const { calls } = workshop({
     greeting: "head",
     progress: {
       pollen: 900,
-      ways: { pierce: 3, chili: 2, long: 3, refill: 2, sight: 1 },
-      forks: { core: "pierce", coat: "chili", barrel: "long", drum: "refill", top: "sight" },
+      ways: { pierce: 3, chili: 2, long: 3, sight: 1 },
+      forks: { core: "pierce", coat: "chili", barrel: "long", drum: "plain", top: "sight" },
     },
     shop: { stock: { ...STOCKS_OF_CHAPTER_5.second, talismans: ["rubber", "pearl"] } },
   });
-  for (const part of ["Stones", "Coating", "Barrel", "Drum", "Attachment"]) {
+  for (const part of ["Stones", "Coating", "Barrel", "Attachment"]) {
     expect(screen.getByText(part)).toBeVisible();
   }
   // The two ways of a fork have an "or" between them. Of the strength and the magazine, he can buy both.
-  expect(screen.getAllByText("or")).toHaveLength(5);
+  expect(screen.getAllByText("or")).toHaveLength(4);
   const user = userEvent.setup();
   await user.click(
     screen.getByRole("button", {
@@ -539,7 +551,7 @@ it("says what a thing with steps does in one line over them, also when Seven has
 
 it("shows one page of a large workshop at a time, and each tab says what waits there", async () => {
   workshop({
-    greeting: "drum",
+    greeting: "cake",
     gamepad: true,
     before: { ...ALL_SOLD, rocket: 1, berries: 0 },
     progress: {
@@ -617,8 +629,12 @@ it("offers no next step for an upgrade or a spot that Seven cannot buy here", as
 
 it("does not offer one more loop for the belt when Seven has all of this workshop", async () => {
   const talismans = { ...NO_TALISMANS, places: 2 };
-  workshop({ shop: { stock: { ...STOCK_OF_CHAPTER_3, talismans: [] } }, progress: { talismans } });
+  workshop({
+    shop: { stock: { ...STOCK_OF_CHAPTER_3, talismans: ["maple"] } },
+    progress: { talismans },
+  });
   const user = userEvent.setup();
+  await openPage(user, /^Talismans/);
   await user.hover(screen.getByRole("button", { name: "Third loop: Yours" }));
   expect(screen.getByText(TEXTS.en.loopsHeld(2))).toBeVisible();
 });

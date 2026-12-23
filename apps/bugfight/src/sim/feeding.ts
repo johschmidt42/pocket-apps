@@ -19,7 +19,6 @@ function firstFeeding(): Feeding {
     fed: 0,
     doneTicks: null,
     warnedTicks: null,
-    bitten: false,
   };
 }
 
@@ -37,7 +36,6 @@ export function feedingTime(state: GameState, events: SimEvent[]): void {
   if (group === undefined) return;
   const feeding = (state.feeding ??= firstFeeding());
   feeding.ticks += 1;
-  feeding.bitten = false;
   if (feeding.doneTicks !== null) feeding.doneTicks += 1;
   if (feeding.warnedTicks !== null) feeding.warnedTicks += 1;
   else if (state.flytraps.some(({ phase }) => phase === "warning")) feeding.warnedTicks = 0;

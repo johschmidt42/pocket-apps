@@ -1,3 +1,4 @@
+import { isFriendShot } from "./friend-shots.ts";
 import { LAMPS } from "../content/lamps.ts";
 import { MOUSETRAPS } from "../content/mousetraps.ts";
 import type { Trap, TrapFloor } from "./cellar-hazards-state.ts";
@@ -24,7 +25,9 @@ export function trapHits(state: GameState, events: SimEvent[]): void {
   const floor = trapFloorOf(state);
   if (floor === null) return;
   shotsOnBaits(state, events);
-  state.seeds = state.seeds.filter((seed) => !stopsShot(state, floor, seed, seed.radius, events));
+  state.seeds = state.seeds.filter(
+    (seed) => isFriendShot(seed) || !stopsShot(state, floor, seed, seed.radius, events),
+  );
   state.fluffs = state.fluffs.filter((fluff) => !stopsShot(state, floor, fluff, 8, events));
   beamOnTraps(state, floor, events);
   burstsOnTraps(state, floor, events);
@@ -65,7 +68,7 @@ function shotsOnBaits(state: GameState, events: SimEvent[]): void {
   state.drops = state.drops.filter((drop) => {
     if (drop.bounces === undefined || drop.speedY > 60) return true;
     const seed = state.seeds.findIndex(
-      (one) => distanceOf(one, drop) < one.radius + drop.radius + 8,
+      (one) => !isFriendShot(one) && distanceOf(one, drop) < one.radius + drop.radius + 8,
     );
     if (seed === -1) return true;
     state.seeds.splice(seed, 1);

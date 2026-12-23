@@ -11,6 +11,8 @@ import {
 } from "./specials.ts";
 import { TALISMAN_PARTS } from "./talismans.ts";
 import type { Figure, FigureInput, FigurePose, Part } from "./model.ts";
+import { butterfly } from "./butterfly.ts";
+import { companion } from "./companion.ts";
 import { wave } from "./pose.ts";
 
 // The things on the workbench of the workshop (`render/workbench-view.ts`): each offer of the mechanic is a thing that
@@ -18,7 +20,7 @@ import { wave } from "./pose.ts";
 // black paint with a brush for a spot of Seven. At a fork, its two ways: the piercing and the splitting
 // stone, the double and the long barrel, the refill and the finale drum, the chili and the resin stone, or the fan and the sight
 // (`attachments.ts`). For the special weapons: a small keg of powder (a stronger burst), a belt with
-// loops for one more charge, the special weapons themselves, and a double holster for a second one. The talismans are in
+// loops for one more charge, the special weapons themselves, and the gifts of the mentor: the little firefly, the little butterfly, and a double holster for a second special weapon. The talismans are in
 // `talismans.ts`.
 
 /** A thing on the workbench floats a little: it calls the player. */
@@ -722,7 +724,9 @@ export const WORKSHOP_ITEMS = {
   doll: item("item-doll", "Rindenpuppe", BARK_DOLL_PART),
   spring: item("item-spring", "Wirbelfeder", WHIRL_SPRING_PART),
   vortex: item("item-vortex", "Luftstrudel", GUST_PART),
-  "special-place": item("item-special-place", "Doppelholster", doubleHolster),
+  firefly: companion,
+  butterfly,
+  holster: item("item-holster", "Doppelholster", doubleHolster),
   pouch: item("item-pouch", "Pollenbeutel", TALISMAN_PARTS.pouch),
   acorn: item("item-acorn", "Eichelhut", TALISMAN_PARTS.acorn),
   amber: item("item-amber", "Bernstein", TALISMAN_PARTS.amber),

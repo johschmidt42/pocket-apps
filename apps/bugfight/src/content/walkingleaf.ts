@@ -59,7 +59,7 @@ export type WalkingLeafPhase = {
 export const WALKING_LEAF = {
   /** Her flat body is about 110 units wide and 190 long, with her head and her legs: the circle covers her abdomen. */
   radius: 68,
-  hitPoints: 12000,
+  hitPoints: 10000,
   /** Her head and her legs reach this far under her middle while she waits over the field. */
   entryReach: 120,
   entrySeconds: ARRIVAL.seconds,

@@ -1,6 +1,6 @@
 import { useTexts } from "./texts.ts";
 
-/** The mark on the tag of a talisman that Seven wears: a click takes it off. */
+/** The mark on the tag of a talisman or a special weapon that Seven uses: a click takes it off. */
 export function TakeOffMark() {
   const texts = useTexts();
   return (

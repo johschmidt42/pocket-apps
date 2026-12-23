@@ -5,10 +5,10 @@ import type { Point } from "./enemy-helpers.ts";
 import { FIELD } from "./field.ts";
 import { bodyOfTrap, isPrey, isReady, preyAt, stoneBite } from "./flytraps.ts";
 import { distanceOf } from "./geometry.ts";
-import type { Enemy, Flytrap, GameState } from "./state.ts";
+import { PLAYER_HIT_RADIUS, type Enemy, type Flytrap, type GameState } from "./state.ts";
 
 // What the bot does with the Venus flytraps of the greenhouse (chapter 6): it shoots an open trap when enemies are in its
-// jaws, and it keeps out of the bite of a hungry trap in "Feeding Time".
+// jaws, and it keeps out of the bite of a trap that warns.
 
 /** The bot shoots a trap from at least this far under its head: else the stones fly past it. */
 const UNDER = 70;
@@ -16,8 +16,10 @@ const UNDER = 70;
 const EDGE = 60;
 /** It fires when its gun is this near under the head. */
 const AIMED = 22;
-/** It keeps this much more than the bite of a hungry trap from its mark. */
+/** It keeps this much more than the bite of a trap from its mark. */
 const BITE_MARGIN = 55;
+/** It keeps this much more than the touch of an open head from it: a touch sets the trap off. */
+const TOUCH_MARGIN = 14;
 
 /** The enemies that a snap of the trap would catch now. */
 function catchOf(state: GameState, trap: Flytrap): number {
@@ -90,14 +92,24 @@ export function isUnderHead(state: GameState, head: Point): boolean {
   return Math.abs(state.player.x - head.x) < AIMED;
 }
 
-/** A place out of the bites of the hungry traps that warn now, near the place that the bot wants. */
+/** What the bot keeps away from at this trap now: the mark of its bite, or its open head. Null if the trap is harmless. */
+function dangerOf(trap: Flytrap): { at: Point; keep: number } | null {
+  const head = { x: trap.headX, y: trap.headY };
+  const { hitRadius, jawRadius } = bodyOfTrap(trap);
+  if (trap.phase === "open") {
+    return isReady(trap) ? { at: head, keep: hitRadius + PLAYER_HIT_RADIUS + TOUCH_MARGIN } : null;
+  }
+  const bites = trap.phase === "warning" || (trap.phase === "snapping" && trap.impatient);
+  return bites ? { at: trap.aim ?? head, keep: jawRadius + BITE_MARGIN } : null;
+}
+
+/** A place out of the bites of the traps that warn now and off the open heads, near the place that the bot wants. */
 export function outOfBites(state: GameState, want: Point): Point {
   let at = want;
   for (const trap of state.flytraps) {
-    if (trap.phase !== "warning" && trap.phase !== "snapping") continue;
-    if (!trap.impatient && trap.phase === "snapping") continue;
-    const aim = trap.aim ?? { x: trap.headX, y: trap.headY };
-    const keep = bodyOfTrap(trap).jawRadius + BITE_MARGIN;
+    const danger = dangerOf(trap);
+    if (danger === null) continue;
+    const { at: aim, keep } = danger;
     for (const from of [state.player, at]) {
       const far = distanceOf(from, aim);
       if (far >= keep) continue;

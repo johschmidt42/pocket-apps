@@ -124,7 +124,8 @@ it("shows the coating beside the stones: he uses one of each, and changes each p
   expect(onWear).toHaveBeenLastCalledWith("split");
   await user.hover(screen.getByRole("button", { name: "Chili coating: In use" }));
   expect(screen.getByText(whole("+155 %, jumps to 1 enemy"))).toBeVisible();
-  expect(screen.getByRole("button", { name: "Touch-me-not: In use" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Touch-me-not: In use. Take it off" }));
+  expect(onWear).toHaveBeenLastCalledWith("balsam");
   // The bubble shows all steps of a special weapon too.
   await user.hover(screen.getByRole("button", { name: /^Silk Bomb: .* Use it$/ }));
   expect(screen.getByText(whole("Cocoons share 50 % of each hit"))).toBeVisible();

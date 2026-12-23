@@ -142,6 +142,7 @@ function StateLine({ offer }: { offer: Offer }) {
  */
 export function WorkshopScreen({
   greeting,
+  wayTaken,
   shop,
   before,
   highest,
@@ -159,6 +160,8 @@ export function WorkshopScreen({
 }: {
   /** What the mechanic says. */
   greeting: WorkshopGreeting;
+  /** True after Seven took a way in the fork of this workshop: then she praises his choice. */
+  wayTaken: boolean;
   /** What the workshop sells. After the choice at its fork, the mechanic has other words. */
   shop: Shop;
   /** What the workshops before this one sold (`soldBefore()`): the other things are news. Null: all are new, none is marked. */
@@ -264,6 +267,7 @@ export function WorkshopScreen({
           ? texts.buyOffer(name, text, state.price)
           : `${name}: ${text} ${texts.pollenPrice(state.price)}. ${texts.pollenMissing(state.missing)}`;
       case "most":
+        if (loose(offer)) return texts.takeItemOff(texts.itemNames[item]);
         return idle(offer) ? texts.wearItem(name, text) : `${name}: ${texts.moreLater}`;
       case "owned":
         if (!state.worn) return texts.wearItem(name, text);
@@ -271,6 +275,7 @@ export function WorkshopScreen({
           ? texts.takeItemOff(name)
           : `${name}: ${texts.worn}`;
       case "all":
+        if (loose(offer)) return texts.takeItemOff(texts.itemNames[item]);
         return idle(offer) ? texts.wearItem(name, text) : `${name}: ${allText(offer, texts)}`;
     }
   };
@@ -286,7 +291,10 @@ export function WorkshopScreen({
     !used(offer);
   /** True for one of these without a step for sale: a click uses it. */
   const idle = (offer: Offer) => aside(offer) && offer.state.kind !== "price";
-  /** A click uses a thing that he owns. */
+  /** True for a special weapon that he uses, without a step for sale: a click takes it off. */
+  const loose = (offer: Offer) =>
+    isOneOf(SPECIAL_WEAPONS, offer.item) && used(offer) && offer.state.kind !== "price";
+  /** A click uses a thing that he owns, or takes it off. */
   const use = (item: GearItem) => () => {
     play("talismanWorn");
     onWear(item);
@@ -307,9 +315,9 @@ export function WorkshopScreen({
   const words =
     layout === "colors"
       ? texts.paintWords
-      : shop.fork === undefined
-        ? texts.workshopGreetings[greeting]
-        : texts.forkChosen;
+      : wayTaken
+        ? texts.forkChosen
+        : texts.workshopGreetings[greeting];
   // A thing on a closed page is not under the pointer any more: its button left without an event.
   const pointed = offers.find(({ item }) => item === shown && places.has(item));
   const pots = (
@@ -341,7 +349,8 @@ export function WorkshopScreen({
           if (place === undefined) return null;
           const mark = news.get(item) ?? null;
           // A finished thing on a page needs only its name and a check mark.
-          const finished = layout !== "shop" && state.kind === "all" && !idle(offer);
+          const finished =
+            layout !== "shop" && state.kind === "all" && !idle(offer) && !loose(offer);
           return (
             <BenchThing
               key={item}
@@ -364,7 +373,9 @@ export function WorkshopScreen({
                       onBuy(item);
                     }
                   : isGearItem(item) &&
-                      ((state.kind === "owned" && (!state.worn || canTakeOff(item))) || idle(offer))
+                      ((state.kind === "owned" && (!state.worn || canTakeOff(item))) ||
+                        idle(offer) ||
+                        loose(offer))
                     ? use(item)
                     : null
               }
@@ -374,6 +385,12 @@ export function WorkshopScreen({
                   ? { label: texts.wearNamed(texts.itemNames[item]), pick: use(item) }
                   : null
               }
+              // For the same reason, its ribbon "In use" takes it off.
+              onTakeOff={
+                isOneOf(SPECIAL_WEAPONS, item) && used(offer) && !loose(offer)
+                  ? { label: texts.takeNamedOff(texts.itemNames[item]), pick: use(item) }
+                  : null
+              }
               onPoint={(on) => {
                 if (on && mark !== null) setSeen((old) => new Set(old).add(item));
                 setShown(on ? item : null);
@@ -381,7 +398,7 @@ export function WorkshopScreen({
               }}
             >
               {finished ? null : isOneOf(FORK_WAYS, item) || isOneOf(SPECIAL_WEAPONS, item) ? (
-                <LadderLine offer={offer} idle={idle(offer)} />
+                <LadderLine offer={offer} idle={idle(offer)} loose={loose(offer)} />
               ) : (
                 <StateLine offer={offer} />
               )}

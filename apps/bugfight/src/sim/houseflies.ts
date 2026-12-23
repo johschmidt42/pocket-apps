@@ -1,3 +1,4 @@
+import { ownStones } from "./friend-shots.ts";
 import { distanceToLine } from "./geometry.ts";
 import { HOUSEFLY, type HouseflyGroup } from "../content/flies.ts";
 import { aimAt, RETRY_SECONDS, setState, ticksOf, type Countdown } from "./enemy-helpers.ts";
@@ -134,7 +135,7 @@ function flyTo(fly: Housefly, speed: number): boolean {
 function jumpAside(state: GameState, fly: Housefly, events: SimEvent[]): boolean {
   if (fly.state !== "flying" && fly.state !== "hanging") return false;
   const { sight, margin, distance } = HOUSEFLY.jump;
-  for (const shot of [...state.seeds, ...state.fluffs]) {
+  for (const shot of [...ownStones(state), ...state.fluffs]) {
     const speed = Math.hypot(shot.speedX, shot.speedY);
     if (speed === 0) continue;
     const alongX = shot.speedX / speed;

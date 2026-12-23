@@ -25,6 +25,7 @@ import { blastHits, checkWon, playerHits } from "./hits.ts";
 import type { Input } from "./input.ts";
 import { moveLoot, moveShowers } from "./loot.ts";
 import { moveBoosts } from "./drops.ts";
+import { moveCompanion } from "./companion.ts";
 import { circleMaple } from "./maple.ts";
 import { stingBack } from "./nettle.ts";
 import { movePods, podHits } from "./pods.ts";
@@ -86,6 +87,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   moveShots(state, events);
   // The weapon that Seven does not use fills again in this time.
   fireWeapons(state, alive && input.fire, events);
+  moveCompanion(state, events);
   moveSpecials(state);
   movePods(state);
   moveDoll(state, events);

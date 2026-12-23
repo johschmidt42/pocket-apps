@@ -45,7 +45,7 @@ export const STONE_FORK = { id: "stones", part: "core", ways: ["pierce", "split"
 export const BARREL_FORK = { id: "barrel", part: "barrel", ways: ["double", "long"] } as const;
 
 /**
- * The fork of the drum, the third fork (chapter 3): a drum that gets stones back from a kill (swarms: it seldom gets
+ * The fork of the drum (chapter 7, until 99.0 chapter 3): a drum that gets stones back from a kill (swarms: it seldom gets
  * empty), or a drum whose last stones are blast stones (tough enemies and bosses: it wants to get empty).
  */
 export const DRUM_FORK = { id: "drum", part: "drum", ways: ["refill", "finale"] } as const;
@@ -105,7 +105,7 @@ export const WAY_STEP_PRICES: Record<ForkId, readonly [number, number]> = {
  */
 export type WaySteps = Record<ForkId, number>;
 
-/** The forks of the campaign, in their order. */
+/** The forks of the campaign. The bench and the table of all upgrades show them in this order. */
 export const FORKS: readonly Fork[] = [STONE_FORK, BARREL_FORK, DRUM_FORK, COATING_FORK, TOP_FORK];
 
 /**

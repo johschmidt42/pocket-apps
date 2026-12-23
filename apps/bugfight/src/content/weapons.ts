@@ -200,7 +200,7 @@ export const SEED_SHOOTER = {
    * power 1), the finale drum divers, wasps, beetles and bosses (the seed cracker 49.2 s and 4.3 spots lost against
    * 60.8 s and 6). With 6 times the damage in a radius of 120, the finale won nearly everywhere.
    *
-   * The fork of chapter 3 (2026-12-13), each way with 3 steps:
+   * The fork of the drum (2026-12-13), each way with 3 steps:
    * - "refill": a boss never dies in between: it gives back each `boss`-th shot that hits it. From the step 2 on, a stone
    *   that came back is fresh: it hits with `damage` times the damage. (More stones back for each kill did nothing: an
    *   enemy that a stone kills gives back all its stones already.)

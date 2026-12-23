@@ -137,7 +137,54 @@ describe("the flytraps of the greenhouse", () => {
     expect(trapOf(state).caught).toBe(1);
   });
 
-  it("never catches Seven, and never a boss", () => {
+  /** Seven flies over the head of the trap at once and stays there, or goes away after this time. */
+  function flyOver(leaveAfter: number) {
+    const state = stateWith(ONE);
+    const spots = state.player.spots;
+    const events: SimEvent[] = [];
+    for (let tick = 0; tick < TICKS_PER_SECOND; tick++) {
+      const there = tick < leaveAfter * TICKS_PER_SECOND;
+      Object.assign(state.player, there ? { x: -714, y: 0 } : { x: 0, y: -300 });
+      events.push(...step(state, NO_INPUT));
+    }
+    return { state, events, lost: spots - state.player.spots };
+  }
+
+  it("trembles when Seven flies over its open head, then it bites: he loses a spot if he stays", () => {
+    const { state, events, lost } = flyOver(1);
+    expect(events).toContainEqual({ type: "flytrap-warn", x: -714, y: 0 });
+    expect(events).toContainEqual(expect.objectContaining({ type: "flytrap-snap", big: false }));
+    expect(lost).toBe(1);
+    // It digests as long as after a stone.
+    expect(trapOf(state).shutTicks).toBe(FLYTRAP.shutSeconds * TICKS_PER_SECOND);
+  });
+
+  it("snaps at nothing when Seven gets away in time", () => {
+    const { events, lost } = flyOver(FLYTRAP.touchSeconds * 0.8);
+    expect(events).toContainEqual(expect.objectContaining({ type: "flytrap-snap" }));
+    expect(lost).toBe(0);
+  });
+
+  it("keeps the place of its bite on the floor in a flight", () => {
+    const state = createState(1, { flytraps: { places: null, size: "plain" } });
+    moveFlytraps(state, []);
+    const trap = state.flytraps.find(isReady)!;
+    Object.assign(state.player, { x: trap.headX, y: trap.headY });
+    run(state, 0.1);
+    const { y } = trap.aim!;
+    run(state, 0.1);
+    expect(y - trap.aim!.y).toBeCloseTo(FLYTRAP.groundSpeed * 0.1, 5);
+  });
+
+  it("feels nothing after the end of the level", () => {
+    const state = stateWith(ONE);
+    state.over = "won";
+    Object.assign(state.player, { x: -714, y: 0 });
+    run(state, 1);
+    expect(trapOf(state).phase).toBe("open");
+  });
+
+  it("does not hurt Seven after a stone, and never catches a boss", () => {
     const state = stateWith(ONE);
     Object.assign(state.player, { x: -714, y: 0 });
     const boss = enemyAt(state, "ant", -714, 0);

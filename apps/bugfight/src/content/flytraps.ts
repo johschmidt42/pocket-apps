@@ -6,8 +6,9 @@ import { GREENHOUSE_FORMS, type GreenhouseForm, type SceneForm } from "./scenes.
  * in a clay pot at an edge of the field, and its open head reaches into the field. A stone that hits the open head makes it
  * snap shut. It catches each enemy in its jaws: a normal enemy dies (a kill of the player), a very tough one takes much
  * damage, and a boss is safe. Enemy shots in the jaws are gone. Then the trap digests for some seconds and opens slowly
- * again. A flytrap never catches Seven, but in the level "Feeding Time" a hungry one bites at its area by itself
- * (`content/feeding.ts`). All lengths are in field units, all times in seconds.
+ * again. Seven sets a trap off too when he flies over its open head (the user, 2026-12-23: "Das macht die Umgebung etwas
+ * gefährlicher"): it trembles for a moment, a mark shows where it bites, and then it snaps. If he is still there, he loses a
+ * spot. In the level "Feeding Time", a hungry one also bites at its area by itself (`content/feeding.ts`). All lengths are in field units, all times in seconds.
  */
 
 /** The size of a trap: "plain" in the levels with waves, "big" in "Feeding Time". */
@@ -33,6 +34,8 @@ export const FLYTRAP = {
     plain: { hitRadius: 44, jawRadius: 112, reach: 112, lunge: 26, scale: 1 },
     big: { hitRadius: 58, jawRadius: 140, reach: 150, lunge: 120, scale: 1.4 },
   } satisfies Record<FlytrapSize, FlytrapBody>,
+  /** Seven flew over the open head: it trembles for this time before it bites. He has time to get away. */
+  touchSeconds: 0.5,
   /** The lobes close in this time: then the trap catches what is in its jaws. */
   snapSeconds: 0.15,
   /** It stays shut for this time. A caught enemy wriggles in it for the first part, then the trap digests. */

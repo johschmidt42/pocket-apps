@@ -13,7 +13,7 @@ import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { NO_UPGRADES } from "../content/upgrades.ts";
-import { refillCharges, specialHits, switchSpecial } from "./specials.ts";
+import { fireSpecial, refillCharges, specialHits, switchSpecial } from "./specials.ts";
 import { createState, type Enemy, type GameState, type SpecialShot } from "./state.ts";
 import { step } from "./step.ts";
 
@@ -282,36 +282,35 @@ test("with a step of its power, the net holds the enemies longer, and the steps 
   );
 });
 
-test("Seven changes to the next special weapon that he carries, and each one keeps its charges", () => {
-  const { player } = createState();
+test("Seven changes to the next special weapon that he carries, and a shot of one costs a charge of both", () => {
+  const state = createState();
+  const { player } = state;
   switchSpecial(player);
   expect(player).toMatchObject({ special: "rocket", spareSpecials: [] });
-  player.charges = 1;
-  player.spareSpecials = [{ kind: "silk", charges: 3 }];
+  player.spareSpecials = ["silk"];
+  fireSpecial(state, true, []);
   switchSpecial(player);
   expect(player).toMatchObject({
     special: "silk",
-    charges: 3,
-    spareSpecials: [{ kind: "rocket", charges: 1 }],
+    charges: SPECIAL.charges - 1,
+    spareSpecials: ["rocket"],
   });
 });
 
 test("the mouse wheel changes the special weapon in the campaign, where Seven has no gas", () => {
   const state = createState();
   state.player.hasGas = false;
-  state.player.spareSpecials = [{ kind: "silk", charges: 2 }];
+  state.player.spareSpecials = ["silk"];
   step(state, { ...NO_INPUT, weapon: "next" });
-  expect(state.player).toMatchObject({ special: "silk", charges: 2, weapon: state.player.primary });
+  expect(state.player).toMatchObject({ special: "silk", weapon: state.player.primary });
 });
 
-test("a refill fills all special weapons, with the charges of the upgrade", () => {
+test("a refill gives all charges, also the ones of the upgrade", () => {
   const state = createState();
   state.player.upgrades = { ...NO_UPGRADES, charges: 1 };
   state.player.charges = 0;
-  state.player.spareSpecials = [{ kind: "silk", charges: 0 }];
   refillCharges(state);
   expect(state.player.charges).toBe(SPECIAL.charges + 1);
-  expect(state.player.spareSpecials).toEqual([{ kind: "silk", charges: SPECIAL.charges + 1 }]);
 });
 
 /** One ant that stands still, with many hit points, and Seven with the snowberries under it. */

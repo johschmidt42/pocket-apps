@@ -1,3 +1,4 @@
+import { isFriendShot } from "./friend-shots.ts";
 import { PINWHEEL, type PinwheelGroup } from "../content/pinwheel.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
 import { clamp, smooth } from "./curves.ts";
@@ -232,7 +233,9 @@ function pushSails(state: GameState, wheel: Pinwheel, events: SimEvent[]): void 
   };
   const UP = { x: 0, y: 1 };
   state.seeds = state.seeds.filter(
-    (seed) => !stops(seed, { x: seed.speedX, y: seed.speedY }, seed.radius, seed.damage),
+    (seed) =>
+      isFriendShot(seed) ||
+      !stops(seed, { x: seed.speedX, y: seed.speedY }, seed.radius, seed.damage),
   );
   state.fluffs = state.fluffs.filter((fluff) => !stops(fluff, UP, 8, fluff.damage));
 }

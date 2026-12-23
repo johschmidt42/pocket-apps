@@ -76,6 +76,8 @@ import { peacock } from "./peacock.ts";
 import { processionary } from "./processionary.ts";
 import { chafer } from "./chafer.ts";
 import { earwig } from "./earwig.ts";
+import { butterfly } from "./butterfly.ts";
+import { companion } from "./companion.ts";
 import { firefly } from "./firefly.ts";
 import { glowworm } from "./glowworm.ts";
 import { eggsac } from "./eggsac.ts";
@@ -142,14 +144,14 @@ import { leafNymph } from "./leafnymph.ts";
 
 /**
  * All figures of the game. A test checks each of them. The gallery shows them in this order.
- * The spider, the mechanic of Seven, and the scarab, his mentor, have no role in the game yet: only the gallery shows
- * them.
  */
 export const FIGURES: Figure[] = [
   seven,
   spider,
   antSpider,
   scarab,
+  companion,
+  butterfly,
   ant,
   aphid,
   raindrop,

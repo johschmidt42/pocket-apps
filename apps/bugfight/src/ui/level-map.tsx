@@ -1,6 +1,6 @@
 import { ToggleGroup, ToggleGroupItem } from "@pocket-apps/ui/components/toggle-group";
 import { cn } from "@pocket-apps/ui/lib/utils";
-import { Split, Wrench } from "lucide-react";
+import { Gift, Split, Wrench } from "lucide-react";
 import { Fragment, type ReactNode, useId } from "react";
 import {
   bonusesWon,
@@ -48,7 +48,7 @@ function signOf(level: CampaignLevel, index: number): ReactNode {
     case "boss":
       return picture(BOSS_ICONS[level.boss]);
     case "workshop": {
-      const Icon = level.fork === undefined ? Wrench : Split;
+      const Icon = level.gifts !== undefined ? Gift : level.fork !== undefined ? Split : Wrench;
       return <Icon aria-hidden="true" className="size-[2.7cqw]" />;
     }
     case "waves":

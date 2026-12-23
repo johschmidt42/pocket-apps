@@ -9,8 +9,8 @@ vi.setConfig({ testTimeout: 60_000 });
 
 /**
  * What a player has at the start of chapter 6: the gear at the end of chapter 5. The fire power 6, the third steps of the
- * piercing stone, of the chili, of the double barrel and of the refill drum, the second step of the fan, and the second
- * step of the magazine. In the balance test of 2026-12-21, the bot won all games, in 75 to 80 seconds.
+ * piercing stone, of the chili, of the double barrel, the second step of the fan and of the
+ * magazine, and the little firefly. In the balance test of 2026-12-21, the bot won all games, in 75 to 80 seconds.
  */
 const GUN = {
   level: 6,
@@ -20,8 +20,7 @@ const GUN = {
   coreStep: 3,
   coat: "chili",
   coatStep: 3,
-  drum: "refill",
-  drumStep: 3,
+  firefly: true,
   top: "fan",
   topStep: 2,
   upgrades: { strength: 5, magazine: 2, charges: 0 },

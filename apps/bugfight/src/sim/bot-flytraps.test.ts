@@ -83,6 +83,11 @@ describe("the bot and the flytraps", () => {
     // On the mark itself, it goes toward the middle.
     Object.assign(state.player, { x: -600, y: -100 });
     expect(outOfBites(state, { x: -600, y: -100 }).x).toBeGreaterThan(-600);
+    // An open head snaps at a touch: the bot keeps off it.
+    const head = { x: trap.headX, y: trap.headY };
+    Object.assign(state.player, { x: head.x + 200, y: head.y });
+    const beside = outOfBites(state, { x: head.x + 40, y: head.y });
+    expect(Math.hypot(beside.x - head.x, beside.y - head.y)).toBeGreaterThan(40);
     // A trap that a stone set off does not bite Seven.
     Object.assign(trap, { phase: "snapping", impatient: false });
     expect(outOfBites(state, want)).toEqual(want);

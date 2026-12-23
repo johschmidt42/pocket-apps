@@ -1,3 +1,4 @@
+import { companionOf } from "../content/gifts.ts";
 import {
   BARREL_FORK,
   COATING_FORK,
@@ -20,6 +21,7 @@ import {
   type MagazineWeapon,
   type SpecialWeapon,
 } from "../content/weapons.ts";
+import { createCompanion } from "./companion.ts";
 import { fullMagazine, type GameState, type Player } from "./state.ts";
 
 /**
@@ -77,11 +79,11 @@ export function wearTalismans(player: Player, worn: readonly Talisman[]): void {
 /**
  * Gives Seven his gear at the start of a level of the campaign: the upgrades (his fire power starts higher, his
  * magazines hold more rounds and start full), the steps of the ways that he uses, his special weapons with all their
- * charges, and his talismans. The acorn cap and the maple seed are ready in each level.
+ * charges (or none, if the player took all of them off), his talismans, and his companion if he has one. The acorn cap and the maple seed are ready in each level.
  */
 export function equip(state: GameState, gear: Gear): void {
   const { player } = state;
-  const { upgrades, powers, forks, ways, specials, talismans } = gear;
+  const { upgrades, powers, forks, ways, specials, talismans, gifts } = gear;
   player.upgrades = upgrades;
   player.powers = powers;
   player.level = Math.min(player.level + upgrades.strength, MAX_LEVEL);
@@ -91,13 +93,16 @@ export function equip(state: GameState, gear: Gear): void {
   player.drumStep = stepOf(forks, ways, DRUM_FORK);
   player.topStep = stepOf(forks, ways, TOP_FORK);
   wearTalismans(player, talismans.worn);
-  const charges = fullCharges(player);
+  const friend = companionOf(gifts);
+  player.companion = friend === null ? null : createCompanion(player, friend);
+  player.charges = fullCharges(player);
   // An old save with no special weapon of his own: he carries the first one.
   const [first = DEFAULT_SPECIAL, ...others] =
     specials.owned.length === 0 ? [FIRST_SPECIAL] : specials.worn;
   player.special = first;
-  player.charges = charges;
-  player.spareSpecials = others.map((kind) => ({ kind, charges }));
+  player.spareSpecials = others;
+  // The player took all special weapons off: Seven fights without one.
+  if (specials.owned.length > 0 && specials.worn.length === 0) player.onlyPrimary = true;
   for (const weapon of MAGAZINE_WEAPONS) {
     player.gauges[weapon] = fullMagazine(magazineOfPlayer(weapon, player));
   }

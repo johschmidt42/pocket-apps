@@ -1537,3 +1537,12 @@ The music is not new (the user: "musik erstellen erstmal nicht, nimm bestehende"
 | `musicBossDiva`       | `loop-musicTitle80s-1`   |
 | `musicBossBiker`      | `loop-musicTitleRock-1`  |
 | `musicBossKnight`     | `loop-musicBossStag-4`   |
+
+## The sounds of the gifts (2026-12-23)
+
+Two takes each, all in the game.
+
+| Files           | Seconds | End | Take in the game    | Prompt                                                                                                                                                                  |
+| --------------- | ------- | --- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fireflyShot-*` | 0.5     | P   | 1 and 2 (at random) | A tiny friendly firefly flicks out a small spark of light: one very short soft glassy pip with a warm little pluck. Quiet, dry, cute, no music.                         |
+| `giftTaken-*`   | 2       | J   | see `sounds.ts`     | A warm magical little gift moment: a small music box and a soft kalimba play five rising notes, then a gentle shimmer of tiny bells. Cozy, short, a clear happy ending. |

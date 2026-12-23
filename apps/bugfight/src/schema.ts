@@ -41,7 +41,9 @@ import { toV19 } from "./migrations/to-v19.ts";
 import { toV20 } from "./migrations/to-v20.ts";
 import { toV21 } from "./migrations/to-v21.ts";
 import { toV22 } from "./migrations/to-v22.ts";
+import { toV23 } from "./migrations/to-v23.ts";
 import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
+import { giftsSchema } from "./content/gifts.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, graphicsSchema } from "./content/graphics.ts";
 import { DEFAULT_SEVEN_LOOK, SEVEN_LOOKS } from "./content/seven-looks.ts";
@@ -62,7 +64,7 @@ import { BARREL_AIMS, DEFAULT_BARREL_AIM } from "./content/barrel-aims.ts";
  *   spots of Seven: they stay from level to level, and the player buys more in the workshop, and the ways of the forks
  *   of the "Kernspucker" that he uses (`forks`, with the coating of his stones and the attachment on his barrel), all ways that he owns with their steps (`ways`, `content/forks.ts`), his
  *   special weapons and his talismans (`content/slots.ts`: what he owns, what he carries, and the places), `powers`: the steps of
- *   each special weapon, and `shelf`: the
+ *   each special weapon, `gifts`: the gifts of the mentor (since schema version 23, `content/gifts.ts`), and `shelf`: the
  *   talismans that the game dealt for the workshop that he visits now (null: none open, `dealTalismans()`),
  *   `seenTalismans`: the talismans that the workshops laid out for him before (since schema version 17: the workshop marks the
  *   other ones as new), and
@@ -103,6 +105,7 @@ const campaignSchema = z.object({
   specials: slotsSchema(z.enum(SPECIAL_WEAPONS)),
   powers: powersSchema,
   talismans: slotsSchema(z.enum(TALISMANS)),
+  gifts: giftsSchema,
   shelf: z.array(z.enum(TALISMANS)).nullable(),
   seenTalismans: z.array(z.enum(TALISMANS)),
   earned: z.record(z.string(), count),
@@ -184,6 +187,7 @@ export const schema = defineDataSchema<BugfightData>({
     toV20,
     toV21,
     toV22,
+    toV23,
   ],
 });
 

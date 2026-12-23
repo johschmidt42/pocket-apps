@@ -10,6 +10,7 @@ import { NO_INPUT } from "./input.ts";
 import { shoot } from "./seeds.ts";
 import { createState } from "./state.ts";
 import { step } from "./step.ts";
+import { needsCharge } from "./drops.ts";
 import { equip, magazineOfPlayer } from "./upgrades.ts";
 
 /** The gear of a new game with these parts. */
@@ -47,7 +48,7 @@ describe("the gear in a game", () => {
     }
   });
 
-  it("gives him his special weapons, each with all its charges", () => {
+  it("gives him his special weapons, with one supply of charges for all of them", () => {
     const state = createState();
     equip(
       state,
@@ -60,8 +61,32 @@ describe("the gear in a game", () => {
     expect(state.player).toMatchObject({
       special: "silk",
       charges,
-      spareSpecials: [{ kind: "rocket", charges }],
+      spareSpecials: ["rocket"],
+      onlyPrimary: false,
     });
+  });
+
+  it("gives him no special weapon if the player took all of them off", () => {
+    const state = createState();
+    equip(state, gearWith({ specials: { owned: ["rocket", "silk"], worn: [], places: 2 } }));
+    expect(state.player.onlyPrimary).toBe(true);
+    // A press fires nothing, and no charge falls.
+    expect(step(state, { ...NO_INPUT, special: true })).not.toContainEqual(
+      expect.objectContaining({ type: "special-empty" }),
+    );
+    expect(state.specials).toEqual([]);
+    state.player.charges = 0;
+    expect(needsCharge(state.player)).toBe(false);
+  });
+
+  it("lets the companion fly with him that he chose", () => {
+    const state = createState();
+    equip(state, gearWith({ gifts: ["firefly"] }));
+    expect(state.player.companion?.kind).toBe("firefly");
+    equip(state, gearWith({ gifts: ["butterfly", "holster"] }));
+    expect(state.player.companion?.kind).toBe("butterfly");
+    equip(state, gearWith({ gifts: [] }));
+    expect(state.player.companion).toBeNull();
   });
 
   it("gives him his talismans: the acorn is whole, and the wing fills the drum faster", () => {

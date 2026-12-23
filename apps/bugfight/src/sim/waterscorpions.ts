@@ -1,3 +1,4 @@
+import { ownStones } from "./friend-shots.ts";
 import { WATER_SCORPION, type WaterscorpionGroup } from "../content/ambush.ts";
 import { clamp } from "./curves.ts";
 import { drift, LEAF_OUTSIDE, moveDriftLeaves } from "./drift-leaves.ts";
@@ -96,7 +97,7 @@ function feelStones(state: GameState, scorpion: Waterscorpion): void {
   scorpion.twitchTicks = Math.max(scorpion.twitchTicks - 1, 0);
   const { distance, seconds } = WATER_SCORPION.twitch;
   if (scorpion.twitchTicks > 0) return;
-  const near = state.seeds.some(
+  const near = ownStones(state).some(
     (seed) =>
       Math.abs(seed.x - scorpion.x) < distance && Math.abs(seed.y - scorpion.y) < distance * 0.6,
   );

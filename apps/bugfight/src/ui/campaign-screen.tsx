@@ -1,3 +1,4 @@
+import { openForkIn } from "../content/workshop.ts";
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useId } from "react";
@@ -31,10 +32,13 @@ import { useUiSound } from "./ui-sound.ts";
 
 /** The line under the name of a workshop: what the player does there. */
 function workshopLine(
-  { fork }: Extract<CampaignLevel, { kind: "workshop" }>,
+  level: Extract<CampaignLevel, { kind: "workshop" }>,
+  progress: CampaignProgress,
   texts: ReturnType<typeof useTexts>,
 ): string {
-  return fork === undefined ? texts.workshopLevel : texts.forkLevel;
+  if (level.gifts !== undefined) return texts.giftLevel;
+  // Who has a drum from an older version has nothing to choose.
+  return openForkIn(level, progress) === null ? texts.workshopLevel : texts.forkLevel;
 }
 
 /**
@@ -189,7 +193,7 @@ export function CampaignScreen({
               </p>
               {(level.kind === "boss" || level.kind === "workshop") && (
                 <p className={cn(SMALL, "tracking-[0.3em] uppercase")}>
-                  {level.kind === "boss" ? texts.bossLevel : workshopLine(level, texts)}
+                  {level.kind === "boss" ? texts.bossLevel : workshopLine(level, progress, texts)}
                 </p>
               )}
               {level.pollen > 0 && (
