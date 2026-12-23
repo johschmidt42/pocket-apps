@@ -64,17 +64,18 @@ function StepCoin({
  * sehen können?"): he keeps such a thing for long, thus he sees where it goes before he pays for it. Each step is a coin on a
  * sewn thread (the user, 2026-12-22, did not like the bars with "Step 1" to "Step 4"): gold for the steps that Seven has, green
  * for the next one for sale, and pale for a later one, with a lock when this workshop does not sell it. `values`: what each step
- * gives (`stepValues()`). The last step of a special weapon gives a feature: it is a star, as on the tag.
+ * gives (`stepValues()`). The last one of four steps is a star, as on the tag: the feature of a special weapon, or the best step
+ * of a way.
  */
 export function StepLadder({ values, steps }: { values: readonly string[]; steps: Steps }) {
   const texts = useTexts();
-  // Only a special weapon has more than three steps.
-  const special = values.length > 3;
+  // A special weapon and a way of the stones have four steps: the last one is a star.
+  const long = values.length > 3;
   return (
     <span
       className={cn(
         "relative flex flex-col leading-tight",
-        special ? "gap-[0.3cqw] text-[1cqw]" : "gap-[0.6cqw] text-[1.05cqw]",
+        long ? "gap-[0.3cqw] text-[1cqw]" : "gap-[0.6cqw] text-[1.05cqw]",
       )}
     >
       <span
@@ -90,7 +91,7 @@ export function StepLadder({ values, steps }: { values: readonly string[]; steps
               step={step}
               mark={mark}
               locked={step > Math.max(steps.here, steps.has)}
-              feature={special && step === values.length}
+              feature={long && step === values.length}
             />
             <span className="sr-only">{texts.catalogStep(step)}: </span>
             <span className={LINES[mark]}>

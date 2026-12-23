@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { powerOf, streamsOf } from "./weapons.ts";
+import { powerOf, seedsOf, streamsOf } from "./weapons.ts";
 
 test("level 1 has one stream straight up", () => {
   expect(streamsOf(1)).toEqual([{ angle: 0 }]);
@@ -34,4 +34,12 @@ test("a higher level makes the puffs larger and stronger", () => {
   expect(powerOf(1)).toEqual({ radius: 1, damage: 1 });
   expect(powerOf(10).radius).toBeCloseTo(1.27);
   expect(powerOf(10).damage).toBeCloseTo(1.9);
+});
+
+test("each level of the fire power adds the same damage to a stone", () => {
+  const damages = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((level) => seedsOf(level).damage);
+  const wanted = [8, 9.6, 11.2, 12.8, 14.4, 16, 17.6, 19.2, 20.8];
+  damages.forEach((damage, index) => {
+    expect(damage).toBeCloseTo(wanted[index]!);
+  });
 });

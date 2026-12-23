@@ -2005,9 +2005,6 @@ describe("the campaign", () => {
     expect(new Set(game.info().progress.shelf)).toHaveProperty("size", 2);
     // Seven flew to the workshop with his piercing stones.
     expect(state().player.core).toBe("pierce");
-    // Only the other way is for sale.
-    game.buy("pierce");
-    expect(game.info().progress.pollen).toBe(WAY_PRICE + 5);
     game.buy("split");
     expect(game.info().progress).toMatchObject({ pollen: 5, forks: { core: "split" } });
     // Too few pollen to buy the next step.
@@ -2028,7 +2025,7 @@ describe("the campaign", () => {
     await openWorkshop(game);
     for (const item of ["split", "strength", "rocket", "acorn"] as const) game.buy(item);
     expect(game.info().progress).toMatchObject({
-      pollen: 600 - 150 - 90 - 200,
+      pollen: 600 - 100 - 90 - 200,
       upgrades: { ...NO_UPGRADES, strength: 1 },
       specials: { owned: ["silk", "rocket"], worn: ["rocket"], places: 1 },
       talismans: { owned: ["acorn"], worn: ["acorn"], places: 1 },
@@ -2302,7 +2299,7 @@ describe("the campaign", () => {
       {},
       {
         ...withAllOwned(progressBefore("field-workshop")),
-        ways: { pierce: 3, split: 3, double: 3, long: 3, chili: 3, resin: 3, fan: 3, sight: 3 },
+        ways: { pierce: 4, split: 4, double: 3, long: 3, chili: 3, resin: 3, fan: 3, sight: 3 },
         forks: { ...NO_FORKS, core: "pierce" },
         pollen: 900,
       },
@@ -2404,7 +2401,7 @@ describe("the campaign", () => {
       specials: { owned: ["silk"], worn: ["silk"] },
       talismans: { owned: ["horn"], worn: ["horn"] },
     });
-    expect(readOptions("?steps=9")).toMatchObject({ steps: 3 });
+    expect(readOptions("?steps=9")).toMatchObject({ steps: 4 });
     expect(readOptions("?talisman=ring")).not.toHaveProperty("talismans");
   });
 
@@ -2486,7 +2483,7 @@ describe("the campaign", () => {
     const { game } = setup(readOptions("?campaign=all"));
     expect(game.info().progress).toMatchObject({
       cleared: [...LEVEL_IDS],
-      upgrades: { strength: 6, magazine: 5 },
+      upgrades: { strength: 8, magazine: 5 },
       forks: { core: "pierce", barrel: "double", drum: "refill", coat: "chili" },
     });
     game.openCampaign();

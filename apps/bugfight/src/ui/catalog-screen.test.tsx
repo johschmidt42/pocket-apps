@@ -23,11 +23,12 @@ describe("the overview of all upgrades", () => {
     );
     const stones = line(/^Piercing stones/).getAllByRole("cell");
     expect(stones[0]).toHaveTextContent("Step 1Free1 enemy");
-    expect(stones[1]).toHaveTextContent("Step 2200 pollen2 enemies, keeps 85 %");
+    expect(stones[0]).toHaveTextContent("Step 2150 pollen1 enemy, keeps 85 %");
+    expect(stones[0]).toHaveTextContent("500 pollen2 enemies, full damage");
     expect(stones[3]).toHaveTextContent("");
     const strength = line(/^More strength/).getAllByRole("cell");
-    expect(strength[0]).toHaveTextContent("+25 % damage");
-    expect(strength[0]).toHaveTextContent("+56 % damage");
+    expect(strength[0]).toHaveTextContent("+20 % damage");
+    expect(strength[0]).toHaveTextContent("+40 % damage");
     expect(line(/^Extra charge/).getAllByRole("cell")[1]).toHaveTextContent(
       "4 charges in each level",
     );
@@ -37,9 +38,8 @@ describe("the overview of all upgrades", () => {
   test("marks what Seven has, and shows the price of the other way after the fork", () => {
     setup({ ...progressBefore("reeds"), ways: { pierce: 2 } });
     const stones = line(/^Piercing stones/).getAllByRole("cell");
-    expect(stones[0]).toHaveTextContent("You have it");
-    expect(stones[1]).toHaveTextContent("You have it");
-    expect(stones[2]).not.toHaveTextContent("You have it");
+    expect(stones[0]).toHaveTextContent("Step 2You have it");
+    expect(stones[0]).not.toHaveTextContent("Step 3You have it");
     expect(line(/^Splitting stones/).getAllByRole("cell")[0]).toHaveTextContent("250 pollen");
   });
 
@@ -55,7 +55,7 @@ describe("the overview of all upgrades", () => {
     const rocket = line(/^Chestnut Rocket/).getAllByRole("cell");
     expect(rocket[0]).toHaveTextContent("Step 1You have itFreeone big blast");
     expect(rocket[0]).toHaveTextContent("Step 2You have it120 pollen+25 % damage, circle +12 %");
-    expect(rocket[1]).toHaveTextContent("200 pollen+50 % damage, circle +24 %");
+    expect(rocket[0]).toHaveTextContent("200 pollen+50 % damage, circle +24 %");
     expect(line(/^Snowberries/).getAllByRole("cell")[2]).toHaveTextContent("120 pollen");
     await user.click(screen.getByRole("radio", { name: "Talismans" }));
     const cards = screen.getAllByRole("listitem");

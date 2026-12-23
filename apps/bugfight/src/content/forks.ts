@@ -10,7 +10,9 @@ import { SEED_BARRELS, SEED_COATS, SEED_CORES, SEED_DRUMS, SEED_TOPS } from "./w
  *   has its own fork and its own field in `forksSchema`. The attachment of chapter 5 is the second layer of the barrel.
  * - The first choice at a fork is free. In each later workshop, the player can buy the other way of the fork too, for
  *   many pollen (`WAY_PRICE`). He keeps both then, and changes between them on the map for free (2026-12-13).
- * - Each way has 3 steps (2026-12-13, `WAY_STEP_PRICES`): a chapter sells one more step than the chapter before.
+ * - Each way has 3 steps, and a way of the stones has 4 (`wayStepsOf()`). The last one of the stones is a star, as the feature of a
+ *   special weapon. Each workshop after the fork sells all of them: only the pollen set the limit (the user, 2026-12-23;
+ *   before, each chapter sold one more step).
  */
 
 /** The ways of the "Kernspucker" that the data file keeps: "plain", "none", "single", "plain" and "none" before a fork. */
@@ -84,20 +86,27 @@ export type ForkWay = (typeof FORK_WAYS)[number];
 export const waysSchema = z.partialRecord(z.enum(FORK_WAYS), z.number().int().min(1));
 export type Ways = z.infer<typeof waysSchema>;
 
-/** The most steps of a way. */
-export const WAY_STEPS = 3;
-
 /**
- * The pollen for the steps 2 and 3 of a way of each fork. The first one comes with the way. The attachment of chapter 5 is
+ * The pollen for the steps of a way of each fork after the first one. The first one comes with the way. The attachment of chapter 5 is
  * dearer: its steps make all shots better, against all enemies.
  */
-export const WAY_STEP_PRICES: Record<ForkId, readonly [number, number]> = {
-  stones: [200, 300],
+export const WAY_STEP_PRICES: Record<ForkId, readonly number[]> = {
+  stones: [150, 250, 500],
   barrel: [200, 300],
   drum: [200, 300],
   coating: [200, 300],
   top: [280, 400],
 };
+
+/** The steps of a way of this fork: the way itself, and one for each price. */
+export function wayStepsOf(id: ForkId): number {
+  return 1 + WAY_STEP_PRICES[id].length;
+}
+
+/** The most steps that a way of any fork has. */
+export const WAY_STEPS = Math.max(
+  ...Object.values(WAY_STEP_PRICES).map(({ length }) => 1 + length),
+);
 
 /**
  * The most steps of the ways of each fork that a workshop sells. 0: the ways of this fork are not on its bench: the
@@ -211,9 +220,9 @@ export function gearWithWay(gear: FreeGear, part: SeedPart, way: string): FreeGe
   return forks.success ? { ...gear, forks: forks.data } : gear;
 }
 
-/** The parts with this step of a part (1 to `WAY_STEPS`). */
+/** The parts with this step of a part, from 1 to the last one of its fork. */
 export function gearWithStep(gear: FreeGear, part: SeedPart, step: number): FreeGear {
-  const steps = Math.min(Math.max(Math.round(step), 1), WAY_STEPS);
+  const steps = Math.min(Math.max(Math.round(step), 1), wayStepsOf(FORK_OF_PART[part].id));
   return { ...gear, steps: { ...gear.steps, [part]: steps } };
 }
 

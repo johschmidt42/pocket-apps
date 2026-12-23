@@ -147,6 +147,8 @@ export const SEED_SHOOTER = {
   radius: 7,
   // One stone kills an ant.
   damage: 8,
+  /** Each level of the fire power adds this damage: 20 % of the first one. */
+  damagePerLevel: 1.6,
   /** Two stones of one shot fly side by side, with this distance. */
   gap: 12,
   /**
@@ -154,22 +156,23 @@ export const SEED_SHOOTER = {
    * it keeps `pierceDamage` of its damage. (With its full damage, it was much stronger than the splitting stone: it
    * hit two ants of a block nearly always. With 75 %, the second hit kills no flying ant at the fire power 1 and 2:
    * the splitting stone is better against blocks of weak ants, the piercing stone against columns and tough enemies.
-   * The user's question, measured with the bot on 2026-12-10.) Both numbers grow with each step of the way
-   * (`WAY_STEPS` in `content/forks.ts`): with more enemies alone, the steps 2 and 3 changed nearly nothing (the bot,
-   * 2026-12-13).
+   * The user's question, measured with the bot on 2026-12-10.) The steps 2 and 3 of the
+   * way make the second hit stronger, and the step 4 adds one more enemy (the user's plan, 2026-12-23; before, 1, 2 and 3
+   * enemies with 75, 85 and 100 %).
    */
-  pierceThrough: [1, 2, 3],
-  pierceDamage: [0.75, 0.85, 1],
+  pierceThrough: [1, 1, 1, 2],
+  pierceDamage: [0.7, 0.85, 1, 1],
   /**
    * A splitting stone (`SeedCore` "split") bursts at its hit into `count` splinters. They fly on up, `angle` (radians)
    * to the left and to the right, at `speed` of the speed of the stone, each with `damage` of its damage and `radius`
-   * of its radius. `count` grows with each step of the way.
+   * of its radius. The steps 2 and 3 of the way make the splinters stronger, and the step 4 adds one more (the user's plan,
+   * 2026-12-23; before, 2, 3 and 4 splinters with 50 %).
    */
   split: {
-    count: [2, 3, 4],
+    count: [2, 2, 2, 3],
     angle: 0.55,
     speed: 0.85,
-    damage: 0.5,
+    damage: [0.3, 0.4, 0.5, 0.5],
     radius: 0.7,
     aim: { reach: 230, least: 0.2, slanted: 1.15, most: 1.75 },
   },
@@ -325,7 +328,9 @@ export function withDrum(spec: MagazineSpec, drum: SeedDrum): MagazineSpec {
 }
 
 /**
- * The stones of one shot at a level of the fire power. Each level makes a stone a quarter stronger than the level before.
+ * The stones of one shot at a level of the fire power. Each level adds the same damage (`damagePerLevel`):
+ * the first levels count the most, and the curve gets flatter (the user, 2026-12-23; before, each level was a quarter stronger than
+ * the one before, and the level 7 did 3.8 times the damage of the level 1).
  * It never adds a stone: only the barrel does (the user, 2026-12-13: with the double barrel, the level 4 gave four
  * barrels). A stone also gets a little larger with each level: the player sees that it is stronger.
  */
@@ -333,7 +338,7 @@ export function seedsOf(level: number): Seeds {
   const steps = levelOf(level) - 1;
   return {
     count: 1,
-    damage: SEED_SHOOTER.damage * 1.25 ** steps,
+    damage: SEED_SHOOTER.damage + SEED_SHOOTER.damagePerLevel * steps,
     radius: SEED_SHOOTER.radius * (1 + 0.04 * steps),
   };
 }

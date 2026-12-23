@@ -365,19 +365,19 @@ it("shows what a step of a setting does on a board, and no name next to the labe
   expect(screen.getByRole("radio", { name: "Pond" })).toHaveTextContent("Pond");
 });
 
-it("chooses the fire power at the start: from 1 up to 7, with minus and plus", async () => {
+it("chooses the fire power at the start: from 1 up to 9, with minus and plus", async () => {
   const { openTab, powers, user } = renderSetup(TEXTS.en);
   await openTab("Gear");
   const firePower = screen.getByRole("group", { name: "Firepower" });
-  expect(within(firePower).getByRole("img", { name: "Firepower: level 1 of 7" })).toBeVisible();
+  expect(within(firePower).getByRole("img", { name: "Firepower: level 1 of 9" })).toBeVisible();
   expect(within(firePower).getByRole("button", { name: "Less firepower" })).toBeDisabled();
-  for (let step = 0; step < 6; step++) {
+  for (let step = 0; step < 8; step++) {
     await user.click(within(firePower).getByRole("button", { name: "More firepower" }));
   }
-  expect(powers).toEqual([2, 3, 4, 5, 6, 7]);
+  expect(powers).toEqual([2, 3, 4, 5, 6, 7, 8, 9]);
   expect(within(firePower).getByRole("button", { name: "More firepower" })).toBeDisabled();
   await user.click(within(firePower).getByRole("button", { name: "Less firepower" }));
-  expect(powers.at(-1)).toBe(6);
+  expect(powers.at(-1)).toBe(8);
 });
 
 it("chooses the steps of the magazine and of the charges that the workshops sell", async () => {

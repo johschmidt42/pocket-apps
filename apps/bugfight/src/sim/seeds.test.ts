@@ -155,7 +155,9 @@ test("a higher level makes the stones stronger and larger, and never adds a ston
   expect(seedsOf(1)).toEqual({ count: 1, damage: 8, radius: SEED_SHOOTER.radius });
   for (const level of [2, 3, 4, 10]) {
     expect(seedsOf(level).count).toBe(1);
-    expect(seedsOf(level).damage).toBeCloseTo(seedsOf(level - 1).damage * 1.25);
+    expect(seedsOf(level).damage).toBeCloseTo(
+      seedsOf(level - 1).damage + SEED_SHOOTER.damagePerLevel,
+    );
   }
   // A stone gets a little larger with each level.
   expect(seedsOf(2).radius).toBeGreaterThan(seedsOf(1).radius);
@@ -218,10 +220,8 @@ describe("the kinds of stones (a prototype of the upgrades)", () => {
     expect(hurtAnts(state)).toHaveLength(2);
     expect(count(events, "seed-pierce")).toBe(1);
     const losses = state.enemies.map((ant) => 1000 - ant.hitPoints).sort((a, b) => b - a);
-    expect(losses).toEqual([
-      SEED_SHOOTER.damage,
-      SEED_SHOOTER.damage * SEED_SHOOTER.pierceDamage[0]!,
-    ]);
+    expect(losses[0]).toBeCloseTo(SEED_SHOOTER.damage);
+    expect(losses[1]).toBeCloseTo(SEED_SHOOTER.damage * SEED_SHOOTER.pierceDamage[0]!);
   });
 
   test("a boss stops a piercing stone: what is behind the boss is safe", () => {
@@ -263,7 +263,7 @@ describe("the kinds of stones (a prototype of the upgrades)", () => {
     expect(splinters.map((seed) => Math.sign(seed.speedX)).sort()).toEqual([-1, 1]);
     for (const splinter of splinters) {
       expect(splinter.speedY).toBeGreaterThan(0);
-      expect(splinter.damage).toBe(SEED_SHOOTER.damage * SEED_SHOOTER.split.damage);
+      expect(splinter.damage).toBe(SEED_SHOOTER.damage * SEED_SHOOTER.split.damage[0]!);
       expect(splinter.radius).toBeLessThan(SEED_SHOOTER.radius);
     }
     // The splinters fly to the sides, out of the field: none hits the first ant again.
@@ -275,8 +275,8 @@ describe("the kinds of stones (a prototype of the upgrades)", () => {
 });
 
 describe("the steps of the way of the stones", () => {
-  test("a piercing stone goes through one more enemy with each step", () => {
-    for (const step of [1, 2, 3]) {
+  test("a piercing stone goes through one enemy, and through two with the last step", () => {
+    for (const step of [1, 2, 3, 4]) {
       const state = withSeeds();
       state.player.core = "pierce";
       state.player.coreStep = step;
@@ -285,16 +285,16 @@ describe("the steps of the way of the stones", () => {
     }
   });
 
-  test("a splitting stone bursts into one more splinter with each step", () => {
+  test("a splitting stone bursts into stronger splinters with each step, and into a third one with the last step", () => {
     const state = withSeeds();
     state.player.core = "split";
     shoot(state, true, []);
     const [seed] = state.seeds;
-    expect([1, 2, 3].map((step) => splintersOf(seed!, state.enemies[0]!, step).length)).toEqual(
+    expect([1, 2, 3, 4].map((step) => splintersOf(seed!, state.enemies[0]!, step).length)).toEqual(
       SEED_SHOOTER.split.count,
     );
     // Three splinters: one flies straight on.
-    expect(splintersOf(seed!, state.enemies[0]!, 2)[1]?.speedX).toBeCloseTo(0);
+    expect(splintersOf(seed!, state.enemies[0]!, 4)[1]?.speedX).toBeCloseTo(0);
   });
 
   // `across`: where the stone hits the ant, from its middle.
@@ -302,7 +302,7 @@ describe("the steps of the way of the stones", () => {
     { coreStep: 1, across: 0 },
     { coreStep: 1, across: -22 },
     { coreStep: 1, across: 22 },
-    { coreStep: 3, across: 12 },
+    { coreStep: 4, across: 12 },
   ])(
     "the outer splinters hit the neighbors at a slant of an ant in a block: $coreStep, $across",
     ({ coreStep, across }) => {

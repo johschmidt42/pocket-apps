@@ -372,7 +372,7 @@ export function WorkshopScreen({
               look={lookOf(offer, used(offer))}
               finished={finished}
               steps={offer.steps}
-              feature={isOneOf(SPECIAL_WEAPONS, item)}
+              feature={(stepValues(texts, item) ?? []).length > 3}
               used={used(offer) || (state.kind === "owned" && state.worn)}
               news={mark}
               newsSide={newsSideOf(item)}

@@ -35,7 +35,7 @@ export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0, charges: 0 };
  *
  * The pollen of each level is fixed (`pollen` in `content/campaign.ts`). In all, the levels have 100 grains in the
  * tutorial, 200 more before the first workshop of the nest, 240 more before the second one and 190 more before the queen:
- * 730. The three upgrades cost 500. With about 80 % of the pollen, the player can buy one upgrade in each workshop, and
+ * 730. The three upgrades cost 450 (500 before 100.2: the first step of the strength cost 150). With about 80 % of the pollen, the player can buy one upgrade in each workshop, and
  * only if he loses few spots.
  *
  * Chapter 2 sells one more step of each (Claude, 2026-12-13): the fire power 4 for 300, and the magazine once more for 250.
@@ -48,9 +48,10 @@ export const NO_UPGRADES: Upgrades = { strength: 0, magazine: 0, charges: 0 };
  * Chapter 3 sells one more step of each again (2026-12-13), and the prices go on as before: the fire power 5 for 400.
  * Chapter 4 sells the fire power 6 for 500 and the fourth step of the magazine for 450 (2026-12-14). The extra charge stays as
  * it is. Chapter 6 sells the fifth step of the magazine for 550 and the fire power 7 for 600 (Claude, 2026-12-21).
+ * Chapter 7 sells the fire power 8 for 700 and 9 for 800 (the user, 2026-12-23: eight steps, each one adds the same damage).
  */
 export const UPGRADES: Record<UpgradeName, { prices: number[] }> = {
-  strength: { prices: [150, 200, 300, 400, 500, 600] },
+  strength: { prices: [100, 200, 300, 400, 500, 600, 700, 800] },
   magazine: { prices: [150, 250, 350, 450, 550] },
   charges: { prices: [200, 300] },
 };

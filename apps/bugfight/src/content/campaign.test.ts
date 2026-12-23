@@ -507,12 +507,12 @@ describe("the campaign", () => {
     expect(soldBefore(level("fork-workshop"))).toBeNull();
     expect(() => soldBefore({ ...level("first-wings") })).toThrow("not in the campaign");
     const nest = soldBefore(level("nest-workshop"));
-    expect(nest).toMatchObject({ strength: 2, pierce: 1, rocket: 2 });
+    expect(nest).toMatchObject({ strength: 2, pierce: 4, rocket: 4 });
     expect(nest?.charges).toBeUndefined();
-    // Chapter 2 sold one more step of each thing, and the barrel. At its fork, the choice showed both ways.
+    // Chapter 2 sold one more step of the strength, and the barrel. At its fork, the choice showed both ways.
     expect(soldBefore(level("barrel-workshop"))).toMatchObject({ strength: 2, double: 1, long: 1 });
     const picnic = soldBefore(level("drum-workshop"));
-    expect(picnic).toMatchObject({ strength: 3, charges: 1, double: 1, rocket: 3 });
+    expect(picnic).toMatchObject({ strength: 3, charges: 1, double: 3, rocket: 4 });
     expect(picnic?.berries).toBeUndefined();
     // The fork of the drum is in chapter 7.
     expect(picnic?.refill).toBeUndefined();
@@ -678,7 +678,7 @@ describe("the campaign", () => {
         stock: { upgrades: { strength: 2, magazine: 1, charges: 0 } },
       });
     }
-    expect(UPGRADES.strength.prices).toEqual([150, 200, 300, 400, 500, 600]);
+    expect(UPGRADES.strength.prices).toEqual([100, 200, 300, 400, 500, 600, 700, 800]);
     expect(UPGRADES.magazine.prices).toEqual([150, 250, 350, 450, 550]);
   });
 

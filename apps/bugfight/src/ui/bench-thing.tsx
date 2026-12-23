@@ -35,8 +35,8 @@ const RIBBON =
 
 /**
  * The steps of a thing: a full light for each step that Seven has, an empty one for sale here, a lock for later ones. The last
- * step of a special weapon is a star: it gives a new feature, not only more damage (the user, 2026-12-22). `feature`: true for
- * such a thing.
+ * step of a special weapon and of a way of the stones is a star (the user, 2026-12-22 and 2026-12-23). `feature`: true for such
+ * a thing.
  */
 function StepLights({
   steps: { has, here, all },
@@ -47,8 +47,16 @@ function StepLights({
   small: boolean;
   feature: boolean;
 }) {
+  // The strength has 8 steps: its lights are smaller and nearer, so that its tag is not wider than its name.
+  const many = all > 5;
   return (
-    <span aria-hidden="true" className="flex items-center justify-center gap-[0.35cqw]">
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex items-center justify-center",
+        many ? "h-[0.85cqw] gap-[0.18cqw]" : "gap-[0.35cqw]",
+      )}
+    >
       {Array.from({ length: all }, (_, index) => index + 1).map((step) =>
         feature && step === all ? (
           <Star
@@ -63,14 +71,17 @@ function StepLights({
         ) : step > Math.max(here, has) ? (
           <Lock
             key={step}
-            className={cn("opacity-60", small ? "size-[0.8cqw]" : "size-[0.9cqw]")}
+            className={cn(
+              "opacity-60",
+              many ? "size-[0.65cqw]" : small ? "size-[0.8cqw]" : "size-[0.9cqw]",
+            )}
           />
         ) : (
           <span
             key={step}
             className={cn(
               "rounded-full border-[0.14cqw] border-current",
-              small ? "size-[0.75cqw]" : "size-[0.85cqw]",
+              many ? "size-[0.65cqw]" : small ? "size-[0.75cqw]" : "size-[0.85cqw]",
               step <= has && "border-[#b36a00] bg-[#ffb01f]",
             )}
           />
@@ -126,7 +137,7 @@ export function BenchThing({
   label: string;
   look: ThingLook;
   steps?: Steps | null;
-  /** The last step gives a feature: it shows as a star. */
+  /** The last step shows as a star. */
   feature?: boolean;
   /** Seven uses the thing now: the green ribbon "In use" stands over the tag. It is the one sign for it on the whole bench. */
   used?: boolean;

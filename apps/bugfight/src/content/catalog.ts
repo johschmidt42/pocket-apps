@@ -4,7 +4,7 @@ import {
   passed,
   WAY_PRICE,
   WAY_STEP_PRICES,
-  WAY_STEPS,
+  wayStepsOf,
   type ForkWay,
   type Ways,
 } from "./forks.ts";
@@ -48,7 +48,7 @@ export function stepsOfUpgrade(name: UpgradeName): CatalogStep[] {
 export function stepsOfWay(way: ForkWay, ways: Ways): CatalogStep[] {
   const fork = forkOf(way);
   const first = passed(ways, fork) && ways[way] === undefined ? WAY_PRICE : 0;
-  return Array.from({ length: WAY_STEPS }, (_, index) => ({
+  return Array.from({ length: wayStepsOf(fork.id) }, (_, index) => ({
     step: index + 1,
     price: WAY_STEP_PRICES[fork.id][index - 1] ?? first,
     part: firstPartWith((shop) =>

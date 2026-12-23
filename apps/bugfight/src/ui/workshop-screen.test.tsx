@@ -163,7 +163,7 @@ it("tells the picture which thing is under the pointer or has the focus, and the
   const { calls } = workshop();
   const user = userEvent.setup();
   const strength = screen.getByRole("button", { name: /^More strength:/ });
-  const text = "+25 % damage";
+  const text = "+20 % damage";
   expect(screen.queryByText(whole(text))).not.toBeInTheDocument();
   await user.hover(strength);
   expect(calls.onHover).toHaveBeenLastCalledWith("strength");
@@ -334,22 +334,22 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
       ways: { pierce: 1 },
       forks: { ...NO_FORKS, core: "pierce" },
     },
-    shop: { stock: { ...STOCK, waySteps: { stones: 3, barrel: 1, drum: 0, coating: 0, top: 0 } } },
+    shop: { stock: { ...STOCK, waySteps: { stones: 4, barrel: 1, drum: 0, coating: 0, top: 0 } } },
   });
   expect(
     screen.getByRole("button", {
-      name: `Splitting stones: Step 0 of 3. Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms. Only one at a time: it replaces Piercing stones. Buy for ${String(WAY_PRICE)} pollen`,
+      name: `Splitting stones: Step 0 of 4. Each stone bursts at its hit into two splinters with 30 % of its damage each. Strong against blocks and swarms. Only one at a time: it replaces Piercing stones. Buy for ${String(WAY_PRICE)} pollen`,
     }),
   ).toHaveAttribute("aria-disabled", "false");
   expect(
     screen.getByRole("button", {
-      name: "Piercing stones (In use): Step 1 of 3. Your stones fly on through enemies. Now: 1 enemy, keeps 75 % damage. Next step: 2 enemies, keeps 85 %. Buy for 200 pollen",
+      name: "Piercing stones (In use): Step 1 of 4. Your stones fly on through enemies. Now: 1 enemy, keeps 70 % damage. Next step: 1 enemy, keeps 85 %. Buy for 150 pollen",
     }),
   ).toBeVisible();
   rerender({ progress: { ways: { pierce: 2 } } });
   expect(
     screen.getByRole("button", {
-      name: /^Piercing stones \(In use\): Step 2 of 3\. Your stones fly on through enemies\. Now: 2 enemies, keeps 85 %\. Next step: 3 enemies, full damage\./,
+      name: /^Piercing stones \(In use\): Step 2 of 4\. Your stones fly on through enemies\. Now: 1 enemy, keeps 85 %\. Next step: 1 enemy, full damage\./,
     }),
   ).toBeVisible();
 });
@@ -362,7 +362,12 @@ it("shows all steps of a way in the bubble, also the ones of a later chapter", a
   await userEvent
     .setup()
     .hover(screen.getByRole("button", { name: "Splitting stones (In use): Comes later" }));
-  for (const step of ["2 splinters, 50 % damage each", "3 splinters", "4 splinters"])
+  for (const step of [
+    "2 splinters, 30 % damage each",
+    "2 splinters, 40 % each",
+    "2 splinters, 50 % each",
+    "3 splinters, 50 % each",
+  ])
     expect(screen.getByText(whole(step))).toBeVisible();
   expect(screen.getByText("Step 3:")).toBeInTheDocument();
 });
@@ -387,7 +392,9 @@ it("has room for the three forks in chapter 7: the drums, the snowberries, and t
     shop: { stock: { ...STOCKS_OF_CHAPTER_7.first, talismans: ["maple", "nettle"] } },
   });
   // Only one of the two drums works at a time.
-  expect(screen.getByRole("button", { name: "Refill drum (In use): Comes later" })).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: /^Refill drum \(In use\): Step 1 of 3\./ }),
+  ).toBeVisible();
   const user = userEvent.setup();
   await user.hover(screen.getByRole("button", { name: /^Finale drum: Step 0 of 3\./ }));
   expect(screen.getByText("1 stone, 4 times the damage")).toBeVisible();
@@ -478,12 +485,12 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
   expect(screen.getByText(whole("+190 %, jumps to 2 enemies"))).toBeVisible();
   await user.click(
     screen.getByRole("button", {
-      name: /^Piercing stones \(In use\): Step 1 of 3\. .* 200 pollen$/,
+      name: /^Piercing stones \(In use\): Step 1 of 4\. .* 150 pollen$/,
     }),
   );
   await openPage(user, /^Basics/);
   await user.click(
-    screen.getByRole("button", { name: /^More strength: Step 4 of 6\. .* Buy for 500 pollen$/ }),
+    screen.getByRole("button", { name: /^More strength: Step 4 of 8\. .* Buy for 500 pollen$/ }),
   );
   await openPage(user, /^Special weapons/);
   await user.click(screen.getByRole("button", { name: /^Touch-me-not: .* Buy for 120 pollen$/ }));
@@ -578,7 +585,7 @@ it("shows one page of a large workshop at a time, and each tab says what waits t
     before: { ...ALL_SOLD, rocket: 1, berries: 0 },
     progress: {
       pollen: 130,
-      ways: { pierce: 3, refill: 1 },
+      ways: { pierce: 4, refill: 1 },
       seenTalismans: [],
       forks: { ...NO_FORKS, core: "pierce", drum: "refill" },
       upgrades: { strength: 3, magazine: 2, charges: 0 },
@@ -586,7 +593,6 @@ it("shows one page of a large workshop at a time, and each tab says what waits t
     shop: {
       stock: {
         ...STOCK_OF_CHAPTER_3,
-        waySteps: { ...STOCK_OF_CHAPTER_3.waySteps, stones: 3 },
         talismans: ["pouch", "nettle"],
       },
     },

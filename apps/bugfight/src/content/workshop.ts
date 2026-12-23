@@ -7,7 +7,7 @@ import {
   passed,
   WAY_PRICE,
   WAY_STEP_PRICES,
-  WAY_STEPS,
+  wayStepsOf,
   withWay,
   type Fork,
   type ForkWay,
@@ -229,7 +229,7 @@ export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
   const forWays = onBench.flatMap((fork) =>
     fork.ways.map((way): Offer => {
       const has = ways[way] ?? 0;
-      const steps = { has, here: stock.waySteps[fork.id], all: WAY_STEPS };
+      const steps = { has, here: stock.waySteps[fork.id], all: wayStepsOf(fork.id) };
       return stepped(way, steps, has === 0 ? WAY_PRICE : WAY_STEP_PRICES[fork.id][has - 1]);
     }),
   );

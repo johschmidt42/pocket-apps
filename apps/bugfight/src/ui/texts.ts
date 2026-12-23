@@ -102,7 +102,7 @@ const ENGLISH = {
     sight: "Sight",
   } satisfies Record<ForkWay, string>,
   freeStep: "Step",
-  freeStepNames: { "1": "1", "2": "2", "3": "3" },
+  freeStepNames: { "1": "1", "2": "2", "3": "3", "4": "★" },
   freePartsInfo: "Only for the free play. The campaign keeps the parts that Seven won.",
   location: "Location",
   /** The choice of the primary weapon on the setup screen. */
@@ -3427,13 +3427,14 @@ const ENGLISH = {
     spot: "A spot",
   } satisfies Record<WorkbenchItem, string>,
   itemTexts: {
-    strength: "Your stones hit harder: one more level of strength, with 25 % more damage.",
+    strength:
+      "Your stones hit harder: one more level of strength. Each one adds 20 % of the damage that you started with.",
     magazine: "Your primary weapon holds 15 % more shots.",
     charges: "One more charge for each of your special weapons, in each level.",
     pierce:
-      "Each stone flies through the first enemy and hits the next one with 75 % of its damage. A boss stops it. Strong against columns and tough enemies.",
+      "Each stone flies through the first enemy and hits the next one with 70 % of its damage. A boss stops it. Strong against columns and tough enemies.",
     split:
-      "Each stone bursts at its hit into two splinters with 50 % of its damage each. Strong against blocks and swarms.",
+      "Each stone bursts at its hit into two splinters with 30 % of its damage each. Strong against blocks and swarms.",
     double:
       "Two stones side by side with 70 % of the damage each. Strong against swarms and wide blocks.",
     long: "The stones fly 25 % faster and hit 40 % harder. Strong against shells and bosses.",
@@ -3521,13 +3522,18 @@ const ENGLISH = {
     spring: "You spin and fire a full drum all around.",
     vortex: "Whirls enemies around and swallows shots.",
   } satisfies Record<UpgradeName | ForkWay | SpecialWeapon, string>,
-  /** What the steps 2 and 3 of a way do. */
+  /** What each step of a way after the first one does. */
   wayStepTexts: {
     pierce: [
-      "Each stone flies through two enemies and keeps 85 % of its damage each time.",
-      "Each stone flies through three enemies with its full damage.",
+      "Each stone flies through the first enemy and hits the next one with 85 % of its damage.",
+      "Each stone flies through the first enemy and hits the next one with its full damage.",
+      "Each stone flies through two enemies with its full damage.",
     ],
-    split: ["Each stone bursts into three splinters.", "Each stone bursts into four splinters."],
+    split: [
+      "The two splinters hit with 40 % of the damage each.",
+      "The two splinters hit with 50 % of the damage each.",
+      "Each stone bursts into three splinters with 50 % of its damage each.",
+    ],
     double: [
       "Your two stones hit with 80 % of the damage each.",
       "Your two stones hit with 90 % of the damage each.",
@@ -3560,7 +3566,7 @@ const ENGLISH = {
       "Each hit makes the next ones 3 % stronger, up to 30 %.",
       "Each hit makes the next ones 4 % stronger, up to 40 %.",
     ],
-  } satisfies Record<ForkWay, [string, string]>,
+  } satisfies Record<ForkWay, readonly string[]>,
   /**
    * What Seven has now, and what the next step gives (the user, 2026-12-14: he did not see what he had before). Each text is
    * one short line: the bubble shows the two values under each other.
@@ -3568,8 +3574,18 @@ const ENGLISH = {
   stepNow: "Now",
   stepNext: "Next step",
   wayValues: {
-    pierce: ["1 enemy, keeps 75 % damage", "2 enemies, keeps 85 %", "3 enemies, full damage"],
-    split: ["2 splinters, 50 % damage each", "3 splinters", "4 splinters"],
+    pierce: [
+      "1 enemy, keeps 70 % damage",
+      "1 enemy, keeps 85 %",
+      "1 enemy, full damage",
+      "2 enemies, full damage",
+    ],
+    split: [
+      "2 splinters, 30 % damage each",
+      "2 splinters, 40 % each",
+      "2 splinters, 50 % each",
+      "3 splinters, 50 % each",
+    ],
     double: [
       "2 stones, 70 % damage each",
       "2 stones, 80 % damage each",
@@ -3582,7 +3598,7 @@ const ENGLISH = {
     resin: ["30 % more damage", "90 % more, wider splash", "180 % more, wider splash"],
     fan: ["2 stones, 15 % damage each", "2 stones, 20 % damage each", "2 stones, 25 % damage each"],
     sight: ["up to 20 % more damage", "up to 30 % more damage", "up to 40 % more damage"],
-  } satisfies Record<ForkWay, [string, string, string]>,
+  } satisfies Record<ForkWay, readonly string[]>,
   /** `more`: the percent on top of the plain damage or size. */
   strengthValue: (more: number) => `+${String(more)} % damage`,
   chargesValue: (charges: number) => `${String(charges)} charges in each level`,
@@ -4065,7 +4081,7 @@ const GERMAN: Texts = {
     sight: "Visier",
   },
   freeStep: "Stufe",
-  freeStepNames: { "1": "1", "2": "2", "3": "3" },
+  freeStepNames: { "1": "1", "2": "2", "3": "3", "4": "★" },
   freePartsInfo:
     "Nur für das freie Spiel. In der Kampagne hat Seven die Teile, die er gewonnen hat.",
   location: "Ort",
@@ -7332,13 +7348,14 @@ const GERMAN: Texts = {
     spot: "Ein Lebenspunkt",
   },
   itemTexts: {
-    strength: "Deine Kerne treffen härter: eine Stufe mehr Stärke, mit 25 % mehr Schaden.",
+    strength:
+      "Deine Kerne treffen härter: eine Stufe mehr Stärke. Jede gibt 20 % von deinem Schaden am Anfang dazu.",
     magazine: "Deine Hauptwaffe fasst 15 % mehr Schuss.",
     charges: "Eine Ladung mehr für jede deiner Spezialwaffen, in jedem Level.",
     pierce:
-      "Jeder Kern fliegt durch den ersten Gegner und trifft den nächsten mit 75 % seines Schadens. Ein Boss hält ihn auf. Stark gegen Kolonnen und zähe Gegner.",
+      "Jeder Kern fliegt durch den ersten Gegner und trifft den nächsten mit 70 % seines Schadens. Ein Boss hält ihn auf. Stark gegen Kolonnen und zähe Gegner.",
     split:
-      "Jeder Kern zerplatzt beim Treffer in zwei Splitter mit je 50 % seines Schadens. Stark gegen Blöcke und Schwärme.",
+      "Jeder Kern zerplatzt beim Treffer in zwei Splitter mit je 30 % seines Schadens. Stark gegen Blöcke und Schwärme.",
     double:
       "Zwei Kerne nebeneinander mit je 70 % des Schadens. Stark gegen Schwärme und breite Blöcke.",
     long: "Die Kerne fliegen 25 % schneller und treffen 40 % härter. Stark gegen Panzer und Bosse.",
@@ -7425,10 +7442,15 @@ const GERMAN: Texts = {
   },
   wayStepTexts: {
     pierce: [
-      "Jeder Kern fliegt durch zwei Gegner und behält jedes Mal 85 % seines Schadens.",
-      "Jeder Kern fliegt mit vollem Schaden durch drei Gegner.",
+      "Jeder Kern fliegt durch den ersten Gegner und trifft den nächsten mit 85 % seines Schadens.",
+      "Jeder Kern fliegt durch den ersten Gegner und trifft den nächsten mit vollem Schaden.",
+      "Jeder Kern fliegt mit vollem Schaden durch zwei Gegner.",
     ],
-    split: ["Jeder Kern zerplatzt in drei Splitter.", "Jeder Kern zerplatzt in vier Splitter."],
+    split: [
+      "Die zwei Splitter treffen mit je 40 % des Schadens.",
+      "Die zwei Splitter treffen mit je 50 % des Schadens.",
+      "Jeder Kern zerplatzt in drei Splitter mit je 50 % seines Schadens.",
+    ],
     double: [
       "Deine zwei Kerne treffen mit je 80 % des Schadens.",
       "Deine zwei Kerne treffen mit je 90 % des Schadens.",
@@ -7466,11 +7488,17 @@ const GERMAN: Texts = {
   stepNext: "Nächste Stufe",
   wayValues: {
     pierce: [
-      "1 Gegner, behält 75 % Schaden",
-      "2 Gegner, behält je 85 %",
-      "3 Gegner, voller Schaden",
+      "1 Gegner, behält 70 % Schaden",
+      "1 Gegner, behält 85 %",
+      "1 Gegner, voller Schaden",
+      "2 Gegner, voller Schaden",
     ],
-    split: ["2 Splitter mit je 50 % Schaden", "3 Splitter", "4 Splitter"],
+    split: [
+      "2 Splitter mit je 30 % Schaden",
+      "2 Splitter mit je 40 %",
+      "2 Splitter mit je 50 %",
+      "3 Splitter mit je 50 %",
+    ],
     double: [
       "2 Kerne mit je 70 % Schaden",
       "2 Kerne mit je 80 % Schaden",

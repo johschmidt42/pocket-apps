@@ -10,7 +10,13 @@ import type { BossHeart, ChanceDrop } from "./drops.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
 import { ALL_POLLEN_BONUS, NO_DAMAGE_BONUS, PLAYER } from "./tuning.ts";
-import { LEAST_SPOTS, NO_UPGRADES, UPGRADE_NAMES, type Upgrades } from "./upgrades.ts";
+import {
+  LEAST_SPOTS,
+  NO_UPGRADES,
+  POWER_PRICES,
+  UPGRADE_NAMES,
+  type Upgrades,
+} from "./upgrades.ts";
 import {
   NO_FORKS,
   BARREL_FORK,
@@ -22,7 +28,10 @@ import {
   type Fork,
   type ForkWay,
   FORK_WAYS,
-  WAY_STEPS,
+  forkOf,
+  wayStepsOf,
+  type WaySteps,
+  type ForkId,
 } from "./forks.ts";
 import { START_SPECIALS } from "./gear.ts";
 import { COMPANIONS, GIFTS, openGiftsIn, type Gift } from "./gifts.ts";
@@ -548,6 +557,22 @@ export type CampaignPart = {
 };
 
 /** The most steps of each upgrade that the workshops of a chapter sell. */
+/**
+ * The ways of these forks, with all their steps: a way that Seven has can always get better, in each workshop (the user,
+ * 2026-12-23). So can the special weapons (`ALL_POWERS`). The strength and the magazine keep a limit for each chapter.
+ */
+function allSteps(...forks: ForkId[]): WaySteps {
+  const steps = (id: ForkId) => (forks.includes(id) ? wayStepsOf(id) : 0);
+  return {
+    stones: steps("stones"),
+    barrel: steps("barrel"),
+    drum: steps("drum"),
+    coating: steps("coating"),
+    top: steps("top"),
+  };
+}
+const ALL_POWERS = POWER_PRICES.length;
+
 const CHAPTER_1_UPGRADES: Upgrades = { strength: 2, magazine: 1, charges: 0 };
 const CHAPTER_2_UPGRADES: Upgrades = { strength: 3, magazine: 2, charges: 1 };
 const CHAPTER_3_UPGRADES: Upgrades = { strength: 4, magazine: 3, charges: 2 };
@@ -560,9 +585,9 @@ const CHAPTER_4_UPGRADES: Upgrades = { strength: 5, magazine: 4, charges: 2 };
  */
 const STOCK_OF_CHAPTER_1: PlannedStock = {
   upgrades: CHAPTER_1_UPGRADES,
-  waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0 },
+  waySteps: allSteps("stones"),
   specials: ["rocket", "silk"],
-  powerSteps: 1,
+  powerSteps: ALL_POWERS,
   talismans: 2,
   talismanPlaces: 1,
 };
@@ -570,9 +595,9 @@ const STOCK_OF_CHAPTER_1: PlannedStock = {
 /** The stock of a workshop of chapter 2: one more step of each thing. */
 const STOCK_OF_CHAPTER_2: PlannedStock = {
   upgrades: CHAPTER_2_UPGRADES,
-  waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0, top: 0 },
+  waySteps: allSteps("stones", "barrel"),
   specials: ["rocket", "silk"],
-  powerSteps: 2,
+  powerSteps: ALL_POWERS,
   talismans: 2,
   talismanPlaces: 1,
 };
@@ -583,9 +608,9 @@ const STOCK_OF_CHAPTER_2: PlannedStock = {
  */
 export const STOCK_OF_CHAPTER_3: PlannedStock = {
   upgrades: CHAPTER_3_UPGRADES,
-  waySteps: { stones: 3, barrel: 2, drum: 0, coating: 0, top: 0 },
+  waySteps: allSteps("stones", "barrel"),
   specials: ["rocket", "silk", "berries"],
-  powerSteps: 3,
+  powerSteps: ALL_POWERS,
   talismans: 2,
   talismanPlaces: 2,
 };
@@ -597,27 +622,26 @@ export const STOCK_OF_CHAPTER_3: PlannedStock = {
  */
 export const STOCK_OF_CHAPTER_4: PlannedStock = {
   upgrades: CHAPTER_4_UPGRADES,
-  waySteps: { stones: 3, barrel: 3, drum: 0, coating: 1, top: 0 },
+  waySteps: allSteps("stones", "barrel", "coating"),
   specials: ["rocket", "silk", "berries", "balsam"],
-  powerSteps: 3,
+  powerSteps: ALL_POWERS,
   talismans: 2,
   talismanPlaces: 2,
 };
 
 /**
- * The stocks of the four workshops of chapter 5 (2026-12-14). New: the attachment on the barrel, the last steps of the
- * coating, and the champagne cork. The chapter sells its steps one workshop after the other: in each one, something is
- * new. The strength and the magazine have no new step: the fire power 6 is the one of the whole chapter.
+ * The stocks of the four workshops of chapter 5 (2026-12-14). New: the attachment on the barrel and the champagne cork.
+ * The strength and the magazine have no new step: the fire power 6 is the one of the whole chapter.
  * - `fork`: the first level of the chapter, with the fork of the attachment (`TOP_FORK`).
  * - `first`: after the first mini boss. The cork is new.
- * - `second`: after the second mini boss. The step 2 of the attachment and the step 3 of the coating are new.
- * - `third`: before the end boss. The step 3 of the attachment is new.
+ * - `second`: after the second mini boss.
+ * - `third`: before the end boss.
  */
 const CHAPTER_5_FORK: PlannedStock = {
   upgrades: CHAPTER_4_UPGRADES,
-  waySteps: { stones: 3, barrel: 3, drum: 0, coating: 2, top: 1 },
+  waySteps: allSteps("stones", "barrel", "coating", "top"),
   specials: ["rocket", "silk", "berries", "balsam"],
-  powerSteps: 3,
+  powerSteps: ALL_POWERS,
   talismans: 2,
   talismanPlaces: 2,
 };
@@ -628,8 +652,8 @@ const CHAPTER_5_FIRST: PlannedStock = {
 export const STOCKS_OF_CHAPTER_5 = {
   fork: CHAPTER_5_FORK,
   first: CHAPTER_5_FIRST,
-  second: { ...CHAPTER_5_FIRST, waySteps: { stones: 3, barrel: 3, drum: 0, coating: 3, top: 2 } },
-  third: { ...CHAPTER_5_FIRST, waySteps: { stones: 3, barrel: 3, drum: 0, coating: 3, top: 3 } },
+  second: CHAPTER_5_FIRST,
+  third: CHAPTER_5_FIRST,
 } satisfies Record<string, PlannedStock>;
 
 /**
@@ -643,7 +667,6 @@ export const STOCKS_OF_CHAPTER_5 = {
  */
 const CHAPTER_6_FIRST: PlannedStock = {
   ...CHAPTER_5_FIRST,
-  waySteps: { stones: 3, barrel: 3, drum: 0, coating: 3, top: 3 },
   specials: ["rocket", "silk", "berries", "balsam", "cork", "doll"],
   talismanPlaces: 3,
 };
@@ -663,26 +686,26 @@ export const STOCKS_OF_CHAPTER_6 = {
 } satisfies Record<string, PlannedStock>;
 
 /**
- * The stocks of the four workshops of chapter 7 (Claude's plan, 2026-12-22). The strength, the magazine and the ways of the
- * earlier forks have no new step. New are the two last special weapons and the fork of the drum (the user, 2026-12-23: it was in
- * chapter 3 before), with one more step in each of the first three workshops.
+ * The stocks of the four workshops of chapter 7 (Claude's plan, 2026-12-22). The magazine and the ways of the earlier forks
+ * have no new step. The strength has its two last ones (the user, 2026-12-23): one in `first`, one in `third`. New are the
+ * two last special weapons and the fork of the drum (the user, 2026-12-23: it was in chapter 3 before), with all its steps.
  * - `first`: the first level of the chapter, at the edge of the field, with the fork. The whirl spring is new.
  * - `second`: after the Diva. The air vortex is new, the strongest special weapon of the game.
- * - `third`: after the Black Biker. The step 3 of the drum is new.
+ * - `third`: after the Black Biker. The last step of the strength is new.
  */
 const CHAPTER_7_FIRST: PlannedStock = {
   ...CHAPTER_6_THIRD,
-  waySteps: { ...CHAPTER_6_THIRD.waySteps, drum: 1 },
+  upgrades: { ...CHAPTER_6_THIRD.upgrades, strength: 7 },
+  waySteps: allSteps("stones", "barrel", "coating", "top", "drum"),
   specials: [...CHAPTER_6_FIRST.specials, "spring"],
 };
 const CHAPTER_7_SECOND: PlannedStock = {
   ...CHAPTER_7_FIRST,
-  waySteps: { ...CHAPTER_7_FIRST.waySteps, drum: 2 },
   specials: [...CHAPTER_7_FIRST.specials, "vortex"],
 };
 const CHAPTER_7_THIRD: PlannedStock = {
   ...CHAPTER_7_SECOND,
-  waySteps: { ...CHAPTER_7_SECOND.waySteps, drum: 3 },
+  upgrades: { ...CHAPTER_7_SECOND.upgrades, strength: 8 },
 };
 export const STOCKS_OF_CHAPTER_7 = {
   first: CHAPTER_7_FIRST,
@@ -2726,7 +2749,7 @@ export function withAllOwned(progress: CampaignProgress): CampaignProgress {
   return {
     ...gifted,
     upgrades: progressOfAll().upgrades,
-    ways: Object.fromEntries(FORK_WAYS.map((way) => [way, WAY_STEPS])),
+    ways: Object.fromEntries(FORK_WAYS.map((way) => [way, wayStepsOf(forkOf(way).id)])),
     specials: { ...gifted.specials, owned: specials },
     powers: Object.fromEntries(specials.map((special) => [special, SPECIAL.featureStep])),
     talismans: { owned: [...TALISMANS], worn: ["clover", "amber", "cherries"], places: 3 },

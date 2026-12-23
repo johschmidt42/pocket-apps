@@ -53,7 +53,7 @@ it("chooses the way and the step of each part of the Kernspucker, from the plain
     TEXTS.en.itemTexts.fan,
   );
   expect(within(step).getByRole("radio", { name: "3" })).toHaveAccessibleDescription(
-    `${TEXTS.en.itemBriefs.pierce} ${TEXTS.en.wayValues.pierce[2]}`,
+    `${TEXTS.en.itemBriefs.pierce} ${TEXTS.en.wayValues.pierce[2]!}`,
   );
   // The board of a step says "Step 3", and it ends at the right edge of the panel: the panel cut it (the user, 2026-12-22).
   await user.hover(within(step).getByRole("radio", { name: "3" }));

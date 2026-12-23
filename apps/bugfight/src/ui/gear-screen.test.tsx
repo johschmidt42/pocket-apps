@@ -55,8 +55,8 @@ it("says what the thing under the pointer does, and nothing without one", async 
   expect(screen.getByText(whole(TEXTS.en.itemTexts.wing))).toBeVisible();
   await user.hover(screen.getByRole("button", { name: "Splitting stones: In use" }));
   // All steps of the way: he has the first two.
-  expect(screen.getByText("3 splinters")).toBeVisible();
-  expect(screen.getByText("4 splinters")).toBeVisible();
+  expect(screen.getByText(whole("2 splinters, 40 % each"))).toBeVisible();
+  expect(screen.getByText(whole("3 splinters, 50 % each"))).toBeVisible();
   await user.hover(wing);
   await user.unhover(wing);
   expect(screen.queryByText(whole(TEXTS.en.itemTexts.wing))).not.toBeInTheDocument();

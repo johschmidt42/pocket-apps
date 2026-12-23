@@ -29,6 +29,8 @@ describe("the overview of all that the mechanic sells", () => {
       "chapter3",
       "chapter4",
       "chapter6",
+      "chapter7",
+      "chapter7",
     ]);
     expect(partsOf(stepsOfUpgrade("charges"))).toEqual(["chapter2", "chapter3"]);
     for (const name of UPGRADE_NAMES) {
@@ -36,23 +38,24 @@ describe("the overview of all that the mechanic sells", () => {
     }
   });
 
-  test("a way is free at its fork, or it costs a lot after the other choice; later steps can come later", () => {
+  test("a way is free at its fork, or it costs a lot after the other choice; all its steps come with the fork", () => {
     expect(stepsOfWay("pierce", {})).toEqual([
       { step: 1, price: 0, part: "chapter1" },
-      { step: 2, price: 200, part: "chapter2" },
-      { step: 3, price: 300, part: "chapter3" },
+      { step: 2, price: 150, part: "chapter1" },
+      { step: 3, price: 250, part: "chapter1" },
+      { step: 4, price: 500, part: "chapter1" },
     ]);
     expect(stepsOfWay("split", { pierce: 2 })[0]).toMatchObject({ price: 250 });
     expect(stepsOfWay("pierce", { pierce: 2 })[0]).toMatchObject({ price: 0 });
-    expect(partsOf(stepsOfWay("chili", {}))).toEqual(["chapter4", "chapter5", "chapter5"]);
+    expect(partsOf(stepsOfWay("chili", {}))).toEqual(["chapter4", "chapter4", "chapter4"]);
   });
 
   test("one of the first two special weapons is free; the others come later, and each one has its own steps", () => {
     expect(stepsOfSpecial("rocket", ["rocket"])).toEqual([
       { step: 1, price: 0, part: "chapter1" },
       { step: 2, price: 120, part: "chapter1" },
-      { step: 3, price: 200, part: "chapter2" },
-      { step: 4, price: 500, part: "chapter3" },
+      { step: 3, price: 200, part: "chapter1" },
+      { step: 4, price: 500, part: "chapter1" },
     ]);
     expect(stepsOfSpecial("silk", ["rocket"])[0]).toEqual({ step: 1, price: 90, part: "chapter1" });
     expect(stepsOfSpecial("silk", [])[0]).toMatchObject({ price: 0 });

@@ -222,7 +222,8 @@ export function splintersOf(
   step = 1,
   enemies: readonly Enemy[] = [],
 ): Seed[] {
-  const { angle, speed, damage, radius } = SEED_SHOOTER.split;
+  const { angle, speed, radius } = SEED_SHOOTER.split;
+  const damage = ofStep(SEED_SHOOTER.split.damage, step);
   const count = ofStep(SEED_SHOOTER.split.count, step);
   const along = Math.hypot(seed.speedX, seed.speedY) * speed;
   return Array.from({ length: count }, (_, index) => {

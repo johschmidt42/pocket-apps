@@ -5,7 +5,7 @@ import {
   freeWayOf,
   NO_FORKS,
   SEED_PARTS,
-  WAY_STEPS,
+  wayStepsOf,
   type FreeGear,
   type SeedPart,
 } from "../content/forks.ts";
@@ -16,7 +16,7 @@ import { useTexts, type Texts } from "./texts.ts";
 import { BASE_ICONS, WAY_ICONS } from "./way-icons.tsx";
 
 /** The steps of a way, as the names of the choices. */
-const STEPS = ["1", "2", "3"] as const;
+const STEPS = ["1", "2", "3", "4"] as const;
 
 /** The tips of the first three rows show under the row, the tips of the last two over it: they stay in the panel. */
 const placeOf = (part: SeedPart): TipPlace =>
@@ -69,7 +69,8 @@ export function PartsScreen({
         const way = gear.forks[part];
         const forkWay = freeWayOf(gear, part);
         // The values of the steps of the chosen way. The plain way has no steps.
-        const values = forkWay === null ? null : texts.wayValues[forkWay];
+        const all = wayStepsOf(FORK_OF_PART[part].id);
+        const values: readonly string[] | null = forkWay === null ? null : texts.wayValues[forkWay];
         const what = forkWay === null ? "" : texts.itemBriefs[forkWay];
         return (
           // The way and its step side by side: one row for each part.
@@ -88,27 +89,23 @@ export function PartsScreen({
             />
             <MenuChoice
               label={`${texts.freePartNames[part]} · ${texts.freeStep}`}
-              choices={STEPS.slice(0, WAY_STEPS)}
+              choices={STEPS.slice(0, all)}
               names={texts.freeStepNames}
               {...(values === null
                 ? {}
                 : {
                     tips: {
                       // The line of the bubble in the workshop first: "the last 2 stones" alone does not say what they do.
-                      texts: {
-                        "1": `${what} ${values[0]}`,
-                        "2": `${what} ${values[1]}`,
-                        "3": `${what} ${values[2]}`,
-                      },
-                      names: {
-                        "1": `${texts.freeStep} 1`,
-                        "2": `${texts.freeStep} 2`,
-                        "3": `${texts.freeStep} 3`,
-                      },
+                      texts: Object.fromEntries(
+                        values.map((value, index) => [String(index + 1), `${what} ${value}`]),
+                      ),
+                      names: Object.fromEntries(
+                        STEPS.map((step) => [step, `${texts.freeStep} ${step}`]),
+                      ),
                       place: stepPlaceOf(part),
                     },
                   })}
-              columns={WAY_STEPS}
+              columns={all > 3 ? 4 : 3}
               value={String(gear.steps[part])}
               onChange={(step) => {
                 onStep(part, Number(step));

@@ -11,6 +11,7 @@ import {
   STONE_FORK,
   WAY_STEP_PRICES,
   WAY_STEPS,
+  wayStepsOf,
   TOP_FORK,
   underOf,
   wayAt,
@@ -81,10 +82,11 @@ describe("the forks of the Kernspucker", () => {
   it("has a value for each step of each way, and a price for each step after the first one", () => {
     const { pierceThrough, pierceDamage, split, barrels, drums, chili, resin, fan, sight } =
       SEED_SHOOTER;
+    for (const values of [pierceThrough, pierceDamage, split.count, split.damage]) {
+      expect(values).toHaveLength(wayStepsOf("stones"));
+      expect([...values].sort((a, b) => a - b)).toEqual(values);
+    }
     for (const values of [
-      pierceThrough,
-      pierceDamage,
-      split.count,
       barrels.double.damage,
       barrels.long.damage,
       drums.refill.damage,
@@ -96,11 +98,11 @@ describe("the forks of the Kernspucker", () => {
       fan.damage,
       sight.more,
     ]) {
-      expect(values).toHaveLength(WAY_STEPS);
+      expect(values).toHaveLength(3);
       expect([...values].sort((a, b) => a - b)).toEqual(values);
     }
-    for (const prices of Object.values(WAY_STEP_PRICES)) {
-      expect(prices).toHaveLength(WAY_STEPS - 1);
-    }
+    expect(FORKS.map(({ id }) => wayStepsOf(id))).toEqual([4, 3, 3, 3, 3]);
+    expect(WAY_STEPS).toBe(4);
+    expect(WAY_STEP_PRICES.stones).toEqual([150, 250, 500]);
   });
 });

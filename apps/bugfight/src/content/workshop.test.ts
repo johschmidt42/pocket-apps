@@ -136,7 +136,7 @@ describe("the offers of a workshop", () => {
     expect(stateOf(EARLY, progress, "strength")).toEqual({
       kind: "price",
       price,
-      missing: price - 130,
+      missing: Math.max(price - 130, 0),
     });
     expect(stateOf(EARLY, progress, "pouch")).toEqual({
       kind: "price",
@@ -151,12 +151,12 @@ describe("the offers of a workshop", () => {
     expect(stateOf(EARLY, some, "strength")).toEqual({ kind: "most" });
     expect(stateOf(LATE, some, "strength")).toMatchObject({ kind: "price", price: 300 });
     expect(stateOf(LATE, some, "magazine")).toEqual({ kind: "most" });
-    const full = progressWith({ upgrades: { strength: 6, magazine: 5, charges: 2 } });
+    const full = progressWith({ upgrades: { strength: 8, magazine: 5, charges: 2 } });
     for (const name of UPGRADE_NAMES) {
       expect(stateOf(LATE, full, name)).toEqual({ kind: "all" });
     }
     const strength = offersIn(EARLY, some).find(({ item }) => item === "strength");
-    expect(strength?.steps).toEqual({ has: 2, here: 2, all: 6 });
+    expect(strength?.steps).toEqual({ has: 2, here: 2, all: 8 });
   });
 
   it("are only spots in the tutorial, with no choice: Seven has the silk bomb from the start", () => {
@@ -178,11 +178,11 @@ describe("the offers of a workshop", () => {
   it("have the ways of a fork only after the choice at it", () => {
     expect(stateOf(EARLY, NEW_PROGRESS, "pierce")).toBeUndefined();
     const split = progressWith({ ways: { split: 1 }, forks: { ...NO_FORKS, core: "split" } });
-    // After the choice: the second way for many pollen, and the next step of the own way when the chapter sells it.
+    // After the choice: the second way for many pollen, and the next step of the own way when the stock has it.
     expect(stateOf(FORK, split, "pierce")).toMatchObject({ kind: "price", price: WAY_PRICE });
     expect(stateOf(EARLY, split, "split")).toEqual({ kind: "most" });
     expect(stateOf(LATE, split, "split")).toMatchObject({ price: WAY_STEP_PRICES.stones[0] });
-    const full = progressWith({ ...split, ways: { split: 3 } });
+    const full = progressWith({ ...split, ways: { split: 4 } });
     expect(stateOf(LATE, full, "split")).toEqual({ kind: "all" });
   });
 
@@ -321,7 +321,9 @@ describe("the workshops with the fork of the drum", () => {
     expect(items).toEqual(
       expect.arrayContaining(["refill", "finale", "berries", "maple", "nettle", "talisman-place"]),
     );
-    expect(stateOf(shopOf(plan, chosen), chosen, "refill")).toEqual({ kind: "most" });
+    expect(stateOf(shopOf(plan, chosen), chosen, "refill")).toMatchObject({
+      price: WAY_STEP_PRICES.drum[0],
+    });
     const rich = buy({ ...chosen, pollen: WAY_PRICE + 120 }, "finale", "berries");
     expect(rich).toMatchObject({
       pollen: 0,
@@ -377,7 +379,7 @@ describe("the workshops of chapter 4", () => {
     });
     const shop = shopOf(plan, one);
     expect(openForkIn(shop, one)).toBeNull();
-    expect(stateOf(shop, one, "chili")).toEqual({ kind: "most" });
+    expect(stateOf(shop, one, "chili")).toMatchObject({ price: WAY_STEP_PRICES.coating[0] });
     expect(stateOf(shop, one, "resin")).toMatchObject({ price: WAY_PRICE });
     expect(stateOf(shop, one, "split")).toMatchObject({ price: WAY_PRICE });
     // He uses the new coating at once, on the same stones, and owns both.
@@ -390,7 +392,7 @@ describe("the workshops of chapter 4", () => {
     expect(second).toMatchObject({ ways: { pierce: 2 }, forks: { core: "pierce", coat: "chili" } });
     const third = progressAfterBuy(shop, second, "pierce");
     expect(third.ways.pierce).toBe(3);
-    expect(stateOf(shop, third, "pierce")).toEqual({ kind: "all" });
+    expect(stateOf(shop, third, "pierce")).toMatchObject({ price: WAY_STEP_PRICES.stones[2] });
   });
 
   it("sell one more step of the strength, the magazine and the barrel, and the touch-me-not, but no drum", () => {
@@ -398,7 +400,7 @@ describe("the workshops of chapter 4", () => {
     const shop = shopOf(plan, rich);
     expect(stateOf(shop, rich, "strength")).toMatchObject({ price: 500 });
     expect(stateOf(shop, rich, "magazine")).toMatchObject({ price: 450 });
-    expect(stateOf(shop, rich, "double")).toMatchObject({ price: WAY_STEP_PRICES.stones[1] });
+    expect(stateOf(shop, rich, "double")).toMatchObject({ price: WAY_STEP_PRICES.barrel[1] });
     // The fork of the drum is in chapter 7: also a player with a drum of an old save finds its steps only there.
     expect(stateOf(shop, rich, "refill")).toBeUndefined();
     expect(stateOf(shop, rich, "airbell")).toMatchObject({ price: TALISMAN_PRICES.airbell });
@@ -436,16 +438,14 @@ describe("the workshops of chapter 5", () => {
     expect(stateOf(fork, sight, "fan")).toMatchObject({ kind: "price", price: WAY_PRICE });
   });
 
-  it("sell one more step of the attachment in each workshop, and the cork after the fork", () => {
+  it("sell all steps of the attachment in each workshop, and the cork after the fork", () => {
     let progress = progressAfterBuy({ ...shopWith("fork"), fork: TOP_FORK }, owner, "fan");
     expect(stateOf(shopWith("fork"), progress, "cork")).toBeUndefined();
     expect(stateOf(shopWith("first"), progress, "cork")).toMatchObject({ kind: "price" });
-    expect(stateOf(shopWith("first"), progress, "fan")).toEqual({ kind: "most" });
-    for (const name of ["second", "third"] as const) {
-      progress = progressAfterBuy(shopWith(name), progress, "fan");
-    }
+    progress = progressAfterBuy(shopWith("first"), progress, "fan");
+    progress = progressAfterBuy(shopWith("first"), progress, "fan");
     expect(progress.ways.fan).toBe(3);
-    expect(progress.pollen).toBe(2000 - WAY_STEP_PRICES.top[0] - WAY_STEP_PRICES.top[1]);
+    expect(progress.pollen).toBe(2000 - WAY_STEP_PRICES.top[0]! - WAY_STEP_PRICES.top[1]!);
     expect(stateOf(shopWith("third"), progress, "fan")).toEqual({ kind: "all" });
   });
 });
