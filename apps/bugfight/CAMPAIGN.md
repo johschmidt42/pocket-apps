@@ -709,13 +709,13 @@ The user's wish after the first play of chapter 1 (2026-12-08): a level that is 
 **Reworked in 100.1** (the user's idea, 2026-12-23): rocks come from the top of the screen, they also hit the ants, and Seven can shoot them down. Until 100.0, crumbs and clods fell from the camera down to the floor, with a shadow as the warning. They hurt only Seven, and the user found that they need a rework.
 
 - **The group:** the group `cavein` of a wave is the crumbling roof. A level with waves gets the roof in each wave with `roof: true` (`ROOF.waves`).
-- **The rocks** (the enemy kind `clod`): one each 1.9 seconds on average. First the roof cracks at the top edge: a spot fills and sand trickles for 0.9 seconds. Then the rock falls straight down through the field, and leaves it at the bottom. Each rock has its own speed. About two of three are small, the others are big. With the size, the hit area, the stones that it takes (four at the size 1), the picture and the damage grow. 40 % fall near Seven.
+- **The rocks** (the enemy kind `clod`): one each 1.9 seconds on average. A rock falls in at the top edge with the crack of the roof, and with no warning in the picture (first a spot filled there for 0.9 seconds: the user did not want it, 2026-12-23). It falls straight down through the field, and leaves it at the bottom. Each rock has its own speed. About two of three are small, the others are big. With the size, the hit area, the stones that it takes (four at the size 1), the picture and the damage grow. 40 % fall near Seven.
 - **They hit all:** a rock hurts Seven. It hurts the enemies in its way too: a big rock kills a flying ant. A small rock hurts one enemy at most, a big one two: without this limit, the rocks alone cleared a whole wave.
 - **Pollen:** a rock that Seven shoots drops 1 grain (small) or 2 (big). Half of the big ones have veins of pollen that shine golden: they drop 4. An enemy that a rock kills drops its pollen as always.
 - **When:** after 4 calm seconds at the start of each wave, and only while other enemies live. The way to the goal counts only the other enemies. In the first wave of the level, a hint shows for 5 seconds (`ROOF.hintSeconds`).
 - **Kinds of earth:** loam, red clay, dark humus, pale sand or gray stone (`EARTHS` in `src/render/clod-painter.ts`), and the golden one. About a third of the rocks tumbles, the others only rock a little (`fallTurn` in `src/models/clod.ts`).
 - **The bot** keeps out of the way of each rock (`botKeep`).
-- **The picture:** the warning and the sand behind each rock are in `src/render/falls-view.ts`. A shot rock breaks apart in big chunks and dust.
+- **The picture:** the sand behind each rock is in `src/render/falls-view.ts`. A shot rock breaks apart in big chunks and dust.
 - **The sounds** (ElevenLabs, see `sound-library/README.md`): a soft rumble of the earth (`ambCavein` at 0.35, with `rumbleOf()`), the crack of the roof (`roofCrack`), the hit of a small rock (`caveinCrumb`) and of a big one (`caveinClod`) on an enemy, and the burst of a shot rock (`clodBurst`).
 - **Balance:** the bot with the fire power 3 and piercing stones wins 8 of 8, in 67 to 86 seconds.
 

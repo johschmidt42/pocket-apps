@@ -1185,10 +1185,9 @@ export function createEffects(seed: number): Effects {
           continue;
         }
         switch (event.type) {
+          // The rings on the pond are in the view "water", and the little firefly shows its shot in its own view. The roof
+          // only sounds: a rock comes with no warning in the picture (the user, 2026-12-23).
           case "roof-crack":
-            particles.burst(event.x, event.y, ROOF_SAND);
-            break;
-          // The rings on the pond are in the view "water", and the little firefly shows its shot in its own view.
           case "companion-shot":
           case "water-ring":
             break;

@@ -2007,7 +2007,8 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
         court.update({
           // Her hall is only in her own form of the nest: the other forms have walls at the sides.
           show: shown === "antnest" && shownForm === "anthill",
-          arrival: arrivalOf(state),
+          // After her death, the ground flies on, and the hill goes with it.
+          arrival: arrivalOf(state) - left,
           queen: queen === undefined ? null : { x: queen.x, y: queen.y },
           rise: queen?.rise ?? 1,
           drum: queen === undefined ? 0 : antQueenAlarm(state, queen).drum,

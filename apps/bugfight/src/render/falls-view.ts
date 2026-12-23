@@ -10,22 +10,19 @@ import {
   SRGBColorSpace,
   Vector3,
 } from "three";
-import { CLOD } from "../content/enemies.ts";
 import { IRON_WOODLOUSE } from "../content/ironwoodlouse.ts";
 import { ironBossOf } from "../sim/iron-parts.ts";
 import { BRICK_PICTURE, paintBrickRubble, paintVaultBrick } from "./iron-marks-painter.ts";
 import { clodRadius } from "../sim/cavein.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
 import { ease } from "../models/pose.ts";
-import { FIELD } from "../sim/field.ts";
 import type { GameState } from "../sim/state.ts";
 import { context2d } from "./paint-canvas.ts";
 import { LAYER } from "./stage.ts";
 
 /**
  * What falls from a roof. The rocks of the crumbling roof (`sim/cavein.ts`) are figures (`models/clod.ts`): this view draws
- * the warning at the top edge (a dark spot that fills with light, and sand that trickles down) and the sand behind
- * them. The bricks of the vault of the Iron Woodlouse fall from near the camera to the floor: they get smaller, and
+ * the sand behind them. The bricks of the vault of the Iron Woodlouse fall from near the camera to the floor: they get smaller, and
  * their shadow and its fill of time show where and when they land.
  */
 export type FallsView = {
@@ -155,8 +152,6 @@ function centered(
 
 /** The grains of sand that trickle behind one fall. */
 const TRAIL = 5;
-/** The grains of sand at the top edge that warn of a rock. */
-const WARNING = 14;
 
 export function createFallsView(): FallsView {
   const object = new Group();
@@ -260,22 +255,10 @@ export function createFallsView(): FallsView {
         const turn = spin + 3.5 * high * (brick.look > 0.5 ? 1 : -1);
         if (kind !== undefined) put(kind.mesh, x, y, turn, wide, wide);
       }
-      // The rocks of the crumbling roof: sand trickles down at the top edge before a rock comes, more and more, and then
-      // behind it.
+      // The rocks of the crumbling roof: sand trickles behind each one.
       for (const enemy of state.enemies) {
         if (enemy.kind !== "clod") continue;
         const reach = clodRadius(enemy);
-        if (enemy.state === "loose") {
-          const part = Math.min(enemy.stateTicks / ticksOf(CLOD.warnSeconds), 1);
-          shadowAndFill(enemy.x, FIELD.height / 2, reach * 1.25, part);
-          for (let grain = 0; grain < WARNING; grain++) {
-            const down = (enemy.look * 7 + grain * 0.37 + part * 1.6) % 1;
-            const side = Math.sin(enemy.look * 90 + grain * 2.3) * reach * 0.8;
-            const size = 5 * part;
-            put(sand.mesh, enemy.x + side, FIELD.height / 2 - down * 130 * part, 0, size, size);
-          }
-          continue;
-        }
         for (let grain = 0; grain < TRAIL; grain++) {
           const side =
             Math.sin(enemy.look * 70 + grain * 2.3 + enemy.stateTicks * 0.05) * reach * 0.6;

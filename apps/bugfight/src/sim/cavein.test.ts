@@ -3,7 +3,7 @@ import { CLOD, ROOF } from "../content/enemies.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
 import { clodRadius, rumbleOf } from "./cavein.ts";
 import { ticksOf } from "./enemy-helpers.ts";
-import { isReachable, simOf } from "./enemy-kinds.ts";
+import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { hurt } from "./hits.ts";
@@ -82,16 +82,12 @@ describe("the crumbling roof", () => {
     for (const clod of all) expect(simOf("clod").targetRadius?.(clod)).toBe(clodRadius(clod));
   });
 
-  test("a rock waits over the top edge first: nothing hits it, and it hurts nobody; then it falls out of the field", () => {
+  test("a rock falls in from over the top edge at once, with no warning, and out of the field at the bottom", () => {
     const { state, clod } = withRock({ x: 700 });
-    expect(clod.state).toBe("loose");
     expect(clod.y - clodRadius(clod)).toBeGreaterThan(FIELD.height / 2);
-    expect(isReachable(clod)).toBe(false);
-    expect(simOf("clod").harmless?.(clod)).toBe(true);
-    expect(simOf("clod").moreBodies?.(clod)).toEqual([]);
-    expect(simOf("clod").botKeep?.(clod)).toBeNull();
-    runUntil(state, () => clod.state === "falling", CLOD.warnSeconds + 0.1);
-    expect(isReachable(clod)).toBe(true);
+    const start = clod.y;
+    step(state, NO_INPUT);
+    expect(clod.y).toBeLessThan(start);
     expect(simOf("clod").moreBodies?.(clod)).toEqual([
       { x: clod.x, y: clod.y, radius: clodRadius(clod) },
     ]);
@@ -112,7 +108,7 @@ describe("the crumbling roof", () => {
     const { state, clod } = withRock();
     state.enemies = [clod, ...state.enemies.filter(({ kind }) => kind === "ant")];
     Object.assign(state.player, { immortal: false, x: 0, y: -300, spots: 5 });
-    Object.assign(clod, { state: "falling", x: 0, y: -290 });
+    Object.assign(clod, { x: 0, y: -290 });
     expect(step(state, NO_INPUT)).toContainEqual({ type: "player-hit" });
     expect(state.player.spots).toBe(4);
   });
@@ -123,7 +119,6 @@ describe("the crumbling roof", () => {
     state.enemies = [clod, weak!, tough!];
     Object.assign(weak!, { hitPoints: 1 });
     Object.assign(tough!, { hitPoints: 500 });
-    clod.state = "falling";
     const events: SimEvent[] = [];
     // It stays on each ant for a while.
     for (const ant of [weak!, tough!])
@@ -140,7 +135,7 @@ describe("the crumbling roof", () => {
   });
 
   test("a small rock that hits an ant has the small sound", () => {
-    const { state, clod } = withRock({ size: CLOD.small.min, state: "falling" });
+    const { state, clod } = withRock({ size: CLOD.small.min });
     const ant = state.enemies.find(({ kind }) => kind === "ant")!;
     ant.state = "formation";
     Object.assign(clod, { x: ant.x, y: ant.y });
@@ -154,7 +149,7 @@ describe("the crumbling roof", () => {
     ["big", { size: CLOD.big.min, rich: false }, CLOD.pollen.big],
     ["golden", { size: CLOD.big.min, rich: true }, CLOD.richPollen],
   ])("a %s rock that Seven shoots drops its pollen", (_name, change, grains) => {
-    const { state, clod } = withRock({ ...change, state: "falling", y: 0 });
+    const { state, clod } = withRock({ ...change, y: 0 });
     expect(hurt(state, clod, 1000, [])).toBe(true);
     expect(grainsOf(state)).toBe(grains);
   });

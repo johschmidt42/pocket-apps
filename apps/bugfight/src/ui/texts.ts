@@ -1710,7 +1710,7 @@ const ENGLISH = {
     caveinCrumb: "A small rock of the crumbling roof hits an ant.",
     caveinClod: "A big rock of the crumbling roof hits an ant.",
     clodBurst: "A shot rock bursts into crumbs.",
-    roofCrack: "The roof cracks at the top edge, where a rock comes next.",
+    roofCrack: "The roof cracks, and a rock falls in at the top edge.",
     ambFlood: "The water rushes through the tunnel in the flood.",
     jetCrack: "The wall cracks: a jet of water comes soon.",
     jetBurst: "A jet of water shoots out of the wall.",

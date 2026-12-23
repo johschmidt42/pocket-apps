@@ -28,15 +28,7 @@ import type { GroupOf } from "../content/waves.ts";
 import { addAnts, moveAnt } from "./ants.ts";
 import { addAphids, aphidDied, moveAphid } from "./aphids.ts";
 import { addRaindrops, firstLightning, moveRaindrop, rainFalls, raindropDied } from "./rain.ts";
-import {
-  addClods,
-  caveinFalls,
-  clodDied,
-  clodBody,
-  clodRadius,
-  isLoose,
-  moveClod,
-} from "./cavein.ts";
+import { addClods, caveinFalls, clodDied, clodBody, clodRadius, moveClod } from "./cavein.ts";
 import type { Field } from "./field.ts";
 import { addFireAnts, alarmNeighbors, moveFireAnt } from "./fireants.ts";
 import { addWoodAnts, firstWoodAntAttack, moveWoodAnt, startWoodAntAttacks } from "./woodants.ts";
@@ -2792,14 +2784,12 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     move: moveClod,
     startAttacks: caveinFalls,
     onDeath: clodDied,
-    hidden: isLoose,
     // Each rock has its own size: its body is in `moreBodies`.
-    harmless: isLoose,
     moreBodies: clodBody,
     lootless: true,
     targetRadius: clodRadius,
     // The bot leaves the way of a rock.
-    botKeep: (clod) => (isLoose(clod) ? null : clodRadius(clod) + 95),
+    botKeep: (clod) => clodRadius(clod) + 95,
     botWeapon: () => "own",
   },
   // A winged male of the nuptial flight (see `nuptial.ts`). Its kind brings the swarms: they start in its

@@ -1,5 +1,5 @@
 import { bodyOf, CLOD, ROOF, type CaveinGroup, type Range } from "../content/enemies.ts";
-import { setState, ticksOf, type Circle } from "./enemy-helpers.ts";
+import { type Circle } from "./enemy-helpers.ts";
 import { isReachable } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
@@ -9,7 +9,7 @@ import { random } from "./random.ts";
 import type { Clod, GameState } from "./state.ts";
 
 // The crumbling roof (the user's wish, 2026-12-08): while Seven fights other enemies in a level with waves, rocks fall
-// through the field, from the top edge to the bottom edge. A crack and sand at the top edge warn of each one. A rock
+// through the field, from the top edge to the bottom edge. A rock
 // hurts Seven, and it hits the enemies in its way too. Seven can shoot it, for pollen: or he lets it fall into the ants. See
 // `ROOF` and `CLOD` in `content/enemies.ts`.
 
@@ -64,7 +64,10 @@ function fallX(state: GameState, radius: number): number {
   return Math.min(Math.max(x, -half), half);
 }
 
-/** A new rock waits over the top edge. The roof cracks there: the warning. */
+/**
+ * A new rock falls in from over the top edge, with the sound of the cracking roof. It has no warning in the picture (the
+ * user, 2026-12-23).
+ */
 function dropClod(state: GameState, events: SimEvent[]): void {
   const big = random(state) < CLOD.bigPart;
   const rich = big && random(state) < CLOD.richPart;
@@ -81,7 +84,7 @@ function dropClod(state: GameState, events: SimEvent[]): void {
     prevX: x,
     prevY: y,
     hitPoints: Math.round(CLOD.hitPoints * size),
-    state: "loose",
+    state: "falling",
     stateTicks: 0,
     delayTicks: 0,
     gasTicks: 0,
@@ -97,7 +100,6 @@ function dropClod(state: GameState, events: SimEvent[]): void {
 /** The falling rocks hit the enemies in their way, each one time and only some of them. A rock flies on through them. */
 function strikeOthers(state: GameState, clods: Clod[], events: SimEvent[]): void {
   for (const clod of clods) {
-    if (clod.state !== "falling") continue;
     const big = clod.size >= CLOD.big.min;
     const most = big ? CLOD.mostHits.big : CLOD.mostHits.small;
     for (const enemy of [...state.enemies]) {
@@ -129,18 +131,9 @@ export function caveinFalls(
   if (random(state) < TICK_SECONDS / group.every) dropClod(state, events);
 }
 
-/** Moves one rock for one tick: after its warning, it falls straight down. */
+/** Moves one rock for one tick: it falls straight down. */
 export function moveClod(_state: GameState, clod: Clod): void {
-  if (clod.state === "loose") {
-    if (clod.stateTicks >= ticksOf(CLOD.warnSeconds)) setState(clod, "falling");
-    return;
-  }
   clod.y -= clod.speed * TICK_SECONDS;
-}
-
-/** True while a rock waits over the top edge: nothing hits it, and it hurts nobody. */
-export function isLoose(clod: Clod): boolean {
-  return clod.state === "loose";
 }
 
 /** True for a rock that left the field at the bottom: it goes without a burst. */
@@ -150,7 +143,7 @@ function hasLeft(clod: Clod): boolean {
 
 /** The body of a rock: it hurts Seven. Each rock has its own size. */
 export function clodBody(clod: Clod): Circle[] {
-  return isLoose(clod) ? [] : [{ x: clod.x, y: clod.y, radius: clodRadius(clod) }];
+  return [{ x: clod.x, y: clod.y, radius: clodRadius(clod) }];
 }
 
 /** A rock that Seven shot drops its pollen. */

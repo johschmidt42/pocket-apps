@@ -1358,6 +1358,25 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it("lets the hill of the queen go with the ground when the flight goes on after her death", () => {
+    fakeCanvas();
+    const { view, scene } = createView();
+    view.setScene("antnest", "anthill");
+    const state = createState(1, BOSS_WAVES.antqueen);
+    state.round.again = true;
+    step(state, NO_INPUT);
+    const height = () => scene.getObjectByName("court")!.position.y;
+    show(view, state, 0.1);
+    expect(height()).toBe(0);
+    state.enemies = [];
+    show(view, state, 1);
+    const after = height();
+    expect(after).toBeLessThan(0);
+    show(view, state, 1);
+    expect(height()).toBeLessThan(after);
+    view.dispose();
+  });
+
   it("passes softly to another picture of the nest in a journey: dark first, then the new picture", () => {
     const { view, scene } = createView("antnest");
     const state = createState(1);
@@ -2185,7 +2204,7 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
-  it("draws the crumbling roof: a dark spot that fills with light and sand at the top edge before a rock, and sand behind it", () => {
+  it("draws the crumbling roof: sand behind each rock, and no shadow and no warning at the top edge", () => {
     const { view, scene } = createView();
     const state = createState(1, { cavein: ROOF.waves });
     state.player.immortal = true;
@@ -2194,26 +2213,17 @@ describe("the picture of the game", () => {
       ...{ state: "falling" as const, stateTicks: 30, delayTicks: 0, gasTicks: 0 },
       ...{ speed: 300, rich: false, look: 0.2, size: 1.2, hit: [], ...change },
     });
-    const loose = { state: "loose" as const, y: 520, prevY: 520 };
-    state.enemies = [
-      rock(1, {}),
-      rock(2, { ...loose, stateTicks: 10 }),
-      rock(3, { ...loose, stateTicks: 90 }),
-    ];
+    state.enemies = [rock(1, {}), rock(2, { y: 500, prevY: 500 })];
     show(view, state, 1 / 60);
     const [shadows, sand, timeFills] = scene
       .getObjectByName("falls")!
       .children.filter((child): child is InstancedMesh => "isInstancedMesh" in child);
-    expect(shadows!.count).toBe(2);
-    expect(timeFills!.count).toBe(2);
-    expect(sand!.count).toBe(5 + 2 * 14);
-    // The spot fills while the rock waits.
-    const width = (mesh: InstancedMesh, index: number) => mesh.instanceMatrix.array[index * 16]!;
-    expect(width(timeFills!, 0)).toBeLessThan(width(timeFills!, 1));
-    expect(width(timeFills!, 1)).toBeLessThan(width(shadows!, 1));
+    expect(shadows!.count).toBe(0);
+    expect(timeFills!.count).toBe(0);
+    expect(sand!.count).toBe(2 * 5);
     state.enemies = [];
     show(view, state, 1 / 60);
-    expect(shadows!.count).toBe(0);
+    expect(sand!.count).toBe(0);
     view.dispose();
   });
 

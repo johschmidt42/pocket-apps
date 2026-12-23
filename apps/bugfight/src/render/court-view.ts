@@ -59,7 +59,9 @@ export type CourtScene = {
   show: boolean;
   /**
    * The way of the ground to the hall that is still to come, in field units (`arrival.ts`): at the start of her fight,
-   * Seven flies to her hall, and the hill and the court come with the ground. 0 without an arrival.
+   * Seven flies to her hall, and the hill and the court come with the ground. 0 without an arrival. After her death,
+   * the ground flies on: then it is negative, and the hall goes out of the field with the ground (it stood still first,
+   * and slid over the ground; the user, 2026-12-23).
    */
   arrival: number;
   queen: Point | null;

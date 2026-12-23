@@ -796,7 +796,7 @@ export const ROOF = {
 };
 
 /**
- * A rock of the crumbling roof: an enemy kind. The roof cracks at the top edge (`warnSeconds`), then the rock falls straight
+ * A rock of the crumbling roof: an enemy kind. It comes in at the top edge and falls straight
  * down through the field. It hurts Seven and the other enemies in its way, and Seven can shoot it (the user's idea,
  * 2026-12-23). Before, clods fell from the camera down to the floor, with a shadow as the warning: they hurt only
  * Seven, and they were hard to read. All lengths are in field units, all times in seconds.
@@ -810,8 +810,6 @@ export const CLOD = {
   small: { min: 0.5, max: 0.75 } satisfies Range,
   big: { min: 0.95, max: 1.4 } satisfies Range,
   bigPart: 0.35,
-  /** The crack and the sand at the top edge come this long before the rock. */
-  warnSeconds: 0.9,
   /** Its speed: each rock gets its own one. */
   speed: { min: 230, max: 340 } satisfies Range,
   /** The damage to an enemy in its way, for a rock of the size 1: a big one kills a flying ant, a small one hurts it. */

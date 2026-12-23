@@ -32,8 +32,7 @@ export type Raindrop = EnemyBase & {
 /** A rock of the crumbling roof. See `cavein.ts`. */
 export type Clod = EnemyBase & {
   kind: "clod";
-  /** "loose": it waits over the top edge, and sand trickles there. "falling": it falls through the field. */
-  state: "loose" | "falling";
+  state: "falling";
   /** Its speed in field units per second. */
   speed: number;
   /** True if it has veins of pollen: it drops more pollen (`CLOD.richPollen`). */
