@@ -735,7 +735,6 @@ const CHAPTER_2_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   processionary: 1.6,
   firefly: 1.3,
   glowworm: 1.5,
-  hornet: 1.5,
 };
 
 /**
@@ -1327,7 +1326,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["glowworms"],
           ["mothers", "caterpillars"],
           ["argiopes", "kamikazes"],
-          ["weavers", "fireflies", "peacocks"],
+          ["weavers", "fireflies"],
         ],
         moves: [
           { entry: "rain", motion: "sway" },
@@ -1351,18 +1350,17 @@ export const CAMPAIGN: CampaignPart[] = [
         form: "litter",
         greeting: "legs",
       },
-      // Over the old leaves: the hornets hunt here for the first time. Real ones nest in hollow oaks and come to their sap.
-      // Under the leaves lurk the trap-jaw ants and the stink bugs.
+      // Over the old leaves. (The hornets of this level are gone: the user wants none in chapter 2, 2026-12-23.) Under the
+      // leaves lurk the earwigs, the trap-jaw ants and the stink bugs.
       {
         id: "leaf-litter",
         pollen: 70,
         kind: "waves",
         form: "litter",
         waves: [
-          ["hornets", "chafers"],
+          ["earwigs", "chafers"],
           ["trapjaws", "carpenters"],
-          ["armyants", "peacocks"],
-          // First the hornets with the kamikaze ants: too hard together (the user, 2026-12-16).
+          ["armyants"],
           ["kamikazes", "chafers"],
           ["beetles", "fireants", "stinkbugs"],
         ],
@@ -1421,6 +1419,8 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "boss",
         boss: "stagbeetle",
         form: "sapstump",
+        // As with the queen of the ants: his small ants are there for the drops (the user, 2026-12-23).
+        drops: 3.5,
       },
     ],
   },
@@ -3126,13 +3126,17 @@ const BROOK_FLOW = 135;
 
 /**
  * The waves of a level, in their order: the waves of its choices of the enemies, or its boss. In the cellar, they have the
- * lamps of its form, in the greenhouse its flytraps, and in the sunflower field its ripe heads.
+ * lamps of its form, in the greenhouse its flytraps, and in the sunflower field (and at two places of the forest) its ripe heads.
  */
 export function wavesOfLevel(level: CampaignLevel): Wave[] {
   const boss = level.kind === "boss";
+  const { scene } = partOf(
+    CAMPAIGN_LEVELS.find((one) => one.level.id === level.id)?.level ?? level,
+  );
   return plainWavesOf(level).map((wave) =>
     withSeedheads(
       withFlytraps(withLamps(wave, formOf(level), boss), formOf(level), boss),
+      scene,
       formOf(level),
       level.kind === "waves",
     ),

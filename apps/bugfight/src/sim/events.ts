@@ -1,3 +1,4 @@
+import type { SeedheadLook } from "../content/seedheads.ts";
 import type { BaleSize } from "../content/bales.ts";
 import type { TrapKind } from "../content/mousetraps.ts";
 import type { BottleThing } from "../content/bottles.ts";
@@ -1214,11 +1215,11 @@ export type SimEvent =
   | { type: "feeding-swarm"; x: number; y: number }
   | { type: "feeding-goal"; x: number; y: number }
   /** A stone shakes a ripe sunflower head (`seedheads.ts`). Then it throws its seeds in the direction `aim` (radians). */
-  | { type: "seedhead-shake"; x: number; y: number }
-  | { type: "seedhead-throw"; x: number; y: number; aim: number }
+  | { type: "seedhead-shake"; look: SeedheadLook; x: number; y: number }
+  | { type: "seedhead-throw"; look: SeedheadLook; x: number; y: number; aim: number }
   /** The seeds of the head are ripe again. A seed of a head hits an enemy. */
-  | { type: "seedhead-ripe"; x: number; y: number }
-  | { type: "seedhead-hit"; x: number; y: number }
+  | { type: "seedhead-ripe"; look: SeedheadLook; x: number; y: number }
+  | { type: "seedhead-hit"; look: SeedheadLook; x: number; y: number }
   /**
    * The toy pinwheel (`pinwheel.ts`): a stone pushes a sail here (`side`: -1 to the right, 1 to the left, seen from above).
    * Its peg clacks as it turns past its stick (`part`: how fast it is, from 0 to 1). Its sail mows an enemy.

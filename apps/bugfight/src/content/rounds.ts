@@ -421,7 +421,8 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     guards: withCount(wave.guards),
     trapjaws: withCount(wave.trapjaws),
     bombardiers: withCount(wave.bombardiers),
-    mortars: withCount(wave.mortars),
+    // The mortar beetles are always two: with more, there were too many rings on the ground (the user, 2026-12-23).
+    mortars: wave.mortars,
     stinkbugs: withCount(wave.stinkbugs),
     wasps: wave.wasps && { ...wave.wasps, wasps: scaled(wave.wasps.wasps, factor) },
     hornets: withCount(wave.hornets),

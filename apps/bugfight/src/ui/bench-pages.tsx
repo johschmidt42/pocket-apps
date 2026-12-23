@@ -103,6 +103,7 @@ export function BenchPages({
       gamepad={gamepad}
       extras={extras}
       closed={closed}
+      onlyShoulders
       className="static block"
       barClassName="absolute bottom-[73.78%] left-[2.6%] border-b-0"
       tabClassNames={TABS}

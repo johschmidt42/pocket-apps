@@ -1,3 +1,5 @@
+import type { SeedheadLook } from "../content/seedheads.ts";
+
 // The state of the ripe heads of the sunflower field (`seedheads.ts`), and of the seeds that they throw. The heads are
 // things, no enemies.
 
@@ -10,6 +12,7 @@ export type SeedheadPhase = "ripe" | "nodding" | "empty";
 
 export type Seedhead = {
   id: number;
+  look: SeedheadLook;
   /** The middle of the head. It comes with the plants of the field. */
   x: number;
   y: number;
@@ -27,9 +30,10 @@ export type Seedhead = {
   pushY: number;
 };
 
-/** A striped seed that a head threw. */
+/** A seed that a head threw. */
 export type HeadSeed = {
   id: number;
+  look: SeedheadLook;
   x: number;
   y: number;
   prevX: number;

@@ -1,5 +1,5 @@
 import { Group } from "three";
-import { SEEDHEAD } from "../content/seedheads.ts";
+import { SEEDHEAD, type SeedheadLook } from "../content/seedheads.ts";
 import { smooth } from "../sim/curves.ts";
 import type { SimEvent } from "../sim/events.ts";
 import { TICK_SECONDS, TICKS_PER_SECOND } from "../sim/field.ts";
@@ -21,7 +21,7 @@ import { LAYER } from "./stage.ts";
 /**
  * The ripe heads of the sunflower field (`sim/seedheads.ts`): the heads on their stalks with their shadows, the nod with
  * squash and stretch, the seeds that get ripe again, the soft warm light of a ripe head, the striped seeds in the air and
- * bits of husks. Two batches of sprites draw all of it: the heads lie under the enemies, the seeds fly over them.
+ * bits of husks. In the forest, the heads are the clocks of giant dandelions (`SeedheadLook`). For each kind of heads, two batches of sprites draw all of it: the heads lie under the enemies, the seeds fly over them.
  */
 export type SeedheadsView = {
   floor: Group;
@@ -30,6 +30,9 @@ export type SeedheadsView = {
   reset: () => void;
   dispose: () => void;
 };
+
+/** The two batches of one kind of heads. */
+type HeadBatches = { low: SpriteBatch; high: SpriteBatch; dispose: () => void };
 
 const MOST = { floor: 90, over: 420 };
 /** The shadow falls to the bottom right, away from the light. */
@@ -43,6 +46,7 @@ const SEED_SIZE = 25;
 type Husk = {
   x: number;
   y: number;
+  look: SeedheadLook;
   speedX: number;
   speedY: number;
   turn: number;
@@ -86,12 +90,12 @@ export function createSeedheadsView(): SeedheadsView {
   const over = new Group();
   over.name = "seedheadsOver";
   /** Painted when the first head shows: most places have none. */
-  let batches: { low: SpriteBatch; high: SpriteBatch; dispose: () => void } | null = null;
+  const batches = new Map<SeedheadLook, HeadBatches>();
   let husks: Husk[] = [];
   const random = cosmeticRandom(907);
 
-  const build = () => {
-    const sheet = textureOf(paintSeedheads());
+  const build = (look: SeedheadLook): HeadBatches => {
+    const sheet = textureOf(paintSeedheads(look));
     const looks = { sheet, frames: SEEDHEAD_FRAME_COUNT };
     const low = createSpriteBatch({ name: "seedheads", most: MOST.floor, ...looks });
     low.object.position.z = LAYER.mark + 14;
@@ -110,13 +114,29 @@ export function createSeedheadsView(): SeedheadsView {
     };
   };
 
+  /** The batches of a kind of heads: painted when its first head shows. They are ready for this picture. */
+  const batchesOf = (look: SeedheadLook): HeadBatches => {
+    const known = batches.get(look);
+    if (known !== undefined) return known;
+    const built = build(look);
+    built.low.begin();
+    built.high.begin();
+    batches.set(look, built);
+    return built;
+  };
+
   /** Bits of husks fly from a place: into one direction, or to all sides. */
-  const scatter = (x: number, y: number, count: number, speed: number, aim?: number) => {
+  const scatter = (
+    { x, y, look }: Pick<Husk, "x" | "y" | "look">,
+    count: number,
+    speed: number,
+    aim?: number,
+  ) => {
     for (let index = 0; index < count; index++) {
       const angle = aim === undefined ? random() * Math.PI * 2 : aim + (random() - 0.5) * 2;
       const own = speed * (0.4 + random() * 0.8);
       husks.push({
-        ...{ x, y, speedX: Math.cos(angle) * own, speedY: Math.sin(angle) * own, age: 0 },
+        ...{ x, y, look, speedX: Math.cos(angle) * own, speedY: Math.sin(angle) * own, age: 0 },
         ...{ turn: random() * 6, spin: (random() - 0.5) * 16, size: 5 + random() * 6 },
       });
     }
@@ -194,25 +214,19 @@ export function createSeedheadsView(): SeedheadsView {
     over,
     update(state, alpha, seconds, events) {
       for (const event of events) {
-        if (event.type === "seedhead-shake") scatter(event.x, event.y, 5, 200);
-        if (event.type === "seedhead-throw") scatter(event.x, event.y, 12, 520, event.aim);
-        if (event.type === "seedhead-hit") scatter(event.x, event.y, 4, 240);
+        if (event.type === "seedhead-shake") scatter(event, 5, 200);
+        if (event.type === "seedhead-throw") scatter(event, 12, 520, event.aim);
+        if (event.type === "seedhead-hit") scatter(event, 4, 240);
       }
       const { seedheads, headSeeds } = state;
-      if (seedheads.length === 0 && headSeeds.length === 0 && husks.length === 0) {
-        for (const batch of [batches?.low, batches?.high]) {
-          batch?.begin();
-          batch?.end();
-        }
-        return;
+      for (const { low, high } of batches.values()) {
+        low.begin();
+        high.begin();
       }
-      batches ??= build();
-      const { low, high } = batches;
-      low.begin();
-      high.begin();
       const time = (state.tick + alpha) / TICKS_PER_SECOND;
-      for (const head of seedheads) drawHead(low, head, alpha, time);
+      for (const head of seedheads) drawHead(batchesOf(head.look).low, head, alpha, time);
       for (const seed of headSeeds) {
+        const { high } = batchesOf(seed.look);
         const at = between(seed, alpha);
         const turn = Math.atan2(seed.speedY, seed.speedX);
         const way = { x: Math.cos(turn), y: Math.sin(turn) };
@@ -241,20 +255,22 @@ export function createSeedheadsView(): SeedheadsView {
         husk.turn += husk.spin * seconds;
         const left = 1 - husk.age / HUSK_SECONDS;
         const { x, y, turn, size } = husk;
-        high.add({
+        batchesOf(husk.look).high.add({
           ...{ x, y, turn, wide: size, high: size },
           ...{ frame: SEEDHEAD_FRAMES.husk, alpha: Math.min(Math.max(left, 0) * 1.6, 1) },
         });
       }
-      low.end();
-      high.end();
+      for (const { low, high } of batches.values()) {
+        low.end();
+        high.end();
+      }
     },
     reset() {
       husks = [];
     },
     dispose() {
-      batches?.dispose();
-      batches = null;
+      for (const built of batches.values()) built.dispose();
+      batches.clear();
     },
   };
 }

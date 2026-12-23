@@ -1273,6 +1273,10 @@ export function soundFor(event: SimEvent): SoundName {
   // The last water strider sends a wave; a large spout throws drops.
   if (event.type === "strider-tap" && event.hurts) return "striderWave";
   if (event.type === "spout" && event.size > 1) return "spoutLarge";
+  // The clock of a dandelion is soft: it puffs, and nothing rattles.
+  if (event.type === "seedhead-shake" && event.look === "dandelion") return "fluff";
+  if (event.type === "seedhead-throw" && event.look === "dandelion") return "windGust";
+  if (event.type === "seedhead-hit" && event.look === "dandelion") return "fluffHit";
   if (event.type === "mealybug-wax" && event.burnt) return "waxBurn";
   if (event.type === "owl-hit" && !event.open) return "hitPaper";
   return EVENT_SOUNDS[event.type];

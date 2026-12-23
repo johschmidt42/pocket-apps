@@ -14,12 +14,10 @@ import {
   nextPhase,
   roar,
 } from "./boss.ts";
-import { addChafers, firstChaferAttack } from "./chafers.ts";
 import { exitOf } from "./bulletant.ts";
 import { clamp } from "./curves.ts";
 import {
   aimAt,
-  joinFight,
   setState,
   ticksOf,
   type Circle,
@@ -31,6 +29,7 @@ import { FIELD, TICK_SECONDS } from "./field.ts";
 import { floorEntrance, moveOnWay } from "./floor-entrance.ts";
 import { dropHelp, dropShower } from "./loot.ts";
 import { random } from "./random.ts";
+import { letGuestsIn, tickGuests } from "./stag-guests.ts";
 import { newStagBranch } from "./stagbranches.ts";
 import {
   PLAYER_HIT_RADIUS,
@@ -83,7 +82,8 @@ export function addStagBeetle(_group: StagBeetleGroup, enemies: Enemy[]): void {
     gapSide: 1,
     sapLeft: 0,
     sapTicks: 0,
-    chaferTicks: ticksOf(BOSS.chafers.firstSeconds),
+    guestTicks: ticksOf(BOSS.guests.firstSeconds),
+    antTicks: ticksOf(BOSS.ants.firstSeconds),
     ...newBossParts(BOSS.hitPoints),
     phase: 1,
   });
@@ -513,7 +513,7 @@ export function moveStagBeetle(
   boss.rings = moveRings(boss.rings);
   boss.plateTicks -= 1;
   rainSap(state, boss);
-  boss.chaferTicks = chaferTicksOf(state, boss);
+  tickGuests(state, boss);
   const { walkSeconds, comboSeconds, branches, rings, drops, lanes } = phaseOf(boss);
   switch (boss.state) {
     case "waiting":
@@ -531,7 +531,7 @@ export function moveStagBeetle(
       return;
     case "walking":
       walk(state, boss, group);
-      callChafers(state, boss);
+      letGuestsIn(state, boss);
       boss.attackTicks -= 1;
       if (boss.attackTicks <= 0) attack(state, boss, group, events);
       return;
@@ -614,26 +614,6 @@ export function moveStagBeetle(
       if (after(boss, BOSS.flight.foldSeconds)) startWalk(boss, walkSeconds);
       return;
   }
-}
-
-/** The time to the next rose chafers: it runs in each move of his, but not in phase 1 and not while some live. */
-function chaferTicksOf(state: GameState, boss: StagBeetle): number {
-  const waits =
-    BOSS.chafers.count[boss.phase] === 0 || state.enemies.some((enemy) => enemy.kind === "chafer");
-  return waits ? boss.chaferTicks : boss.chaferTicks - 1;
-}
-
-/** Now and then a few rose chafers come to his sap (`chafers` in `STAG_BEETLE`). */
-function callChafers(state: GameState, boss: StagBeetle): void {
-  const { top, width, againSeconds, count } = BOSS.chafers;
-  if (boss.chaferTicks > 0) return;
-  boss.chaferTicks = ticksOf(againSeconds);
-  const chafers = { count: count[boss.phase], top, width };
-  state.wave = { ...state.wave, chafers };
-  state.attacks.chafer = firstChaferAttack();
-  const members: Enemy[] = [];
-  addChafers(chafers, members);
-  joinFight(state, members);
 }
 
 /** At a new phase, he jumps back to at least this height: Seven has room for the next attack. */

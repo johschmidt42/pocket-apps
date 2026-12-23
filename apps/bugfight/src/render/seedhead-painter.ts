@@ -1,5 +1,15 @@
+import type { SeedheadLook } from "../content/seedheads.ts";
 import { canvasOf } from "./canvas-of.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import {
+  paintBracts,
+  paintClock,
+  paintFluff,
+  paintPaleShine,
+  paintParachute,
+  paintToothedLeaf,
+  paintTube,
+} from "./dandelion-head-painter.ts";
 import {
   fill,
   FULL,
@@ -248,8 +258,54 @@ function paintHusk(context: Context): void {
   });
 }
 
-/** Paints all pictures side by side. */
-export function paintSeedheads(): HTMLCanvasElement {
+/** The soft warm light of a ripe sunflower. */
+function paintShine(context: Context): void {
+  const colors = [0.6, 0.6, 0.5, 0.3, 0.12, 0.03, 0].map(
+    (part) => `rgba(255, 186, 88, ${String(part)})`,
+  );
+  fill(context, glow(context, MIDDLE, 0, 98, colors), () => {
+    context.arc(0, 0, 98, 0, FULL);
+  });
+}
+
+/** The painters of the pictures of one kind of heads. All kinds share the shadow. */
+type HeadPictures = {
+  /** What is around the disc: `dry` is 1 for the second picture of it. */
+  crown: (context: Context, dry: 0 | 1) => void;
+  /** The disc: `ripe` goes from 0 (empty) to 1. */
+  disc: (context: Context, ripe: number) => void;
+} & Record<"stalk" | "leaf" | "seed" | "husk" | "shine", (context: Context) => void>;
+
+const PICTURES: Record<SeedheadLook, HeadPictures> = {
+  sunflower: {
+    crown: (context, dry) => {
+      paintCrown(context, dry === 1 ? 58 : 31, dry);
+    },
+    disc: paintDisc,
+    stalk: paintStalk,
+    leaf: paintLeaf,
+    seed: paintSeed,
+    husk: paintHusk,
+    shine: paintShine,
+  },
+  dandelion: {
+    crown: (context, dry) => {
+      paintBracts(context, 17 + dry);
+    },
+    disc: paintClock,
+    stalk: (context) => {
+      paintTube(context, SEEDHEAD_HALF);
+    },
+    leaf: paintToothedLeaf,
+    seed: paintParachute,
+    husk: paintFluff,
+    shine: paintPaleShine,
+  },
+};
+
+/** Paints all pictures of one kind of heads side by side. */
+export function paintSeedheads(look: SeedheadLook): HTMLCanvasElement {
+  const pictures = PICTURES[look];
   return canvasOf(SIDE * SEEDHEAD_FRAME_COUNT, SIDE, 1.7, (context) => {
     const at = (frame: number, paint: () => void) => {
       context.save();
@@ -261,21 +317,21 @@ export function paintSeedheads(): HTMLCanvasElement {
       context.restore();
     };
     at(SEEDHEAD_FRAMES.crown, () => {
-      paintCrown(context, 31, 0);
+      pictures.crown(context, 0);
     });
     at(SEEDHEAD_FRAMES.crownDry, () => {
-      paintCrown(context, 58, 1);
+      pictures.crown(context, 1);
     });
     for (let step = 0; step < DISC_STEPS; step++) {
       at(SEEDHEAD_FRAMES.disc + step, () => {
-        paintDisc(context, step / (DISC_STEPS - 1));
+        pictures.disc(context, step / (DISC_STEPS - 1));
       });
     }
     at(SEEDHEAD_FRAMES.stalk, () => {
-      paintStalk(context);
+      pictures.stalk(context);
     });
     at(SEEDHEAD_FRAMES.leaf, () => {
-      paintLeaf(context);
+      pictures.leaf(context);
     });
     at(SEEDHEAD_FRAMES.shadow, () => {
       const colors = ["rgba(12, 8, 2, 0.6)", "rgba(12, 8, 2, 0.5)", "rgba(12, 8, 2, 0)"];
@@ -284,18 +340,13 @@ export function paintSeedheads(): HTMLCanvasElement {
       });
     });
     at(SEEDHEAD_FRAMES.seed, () => {
-      paintSeed(context);
+      pictures.seed(context);
     });
     at(SEEDHEAD_FRAMES.husk, () => {
-      paintHusk(context);
+      pictures.husk(context);
     });
     at(SEEDHEAD_FRAMES.shine, () => {
-      const colors = [0.6, 0.6, 0.5, 0.3, 0.12, 0.03, 0].map(
-        (part) => `rgba(255, 186, 88, ${String(part)})`,
-      );
-      fill(context, glow(context, MIDDLE, 0, 98, colors), () => {
-        context.arc(0, 0, 98, 0, FULL);
-      });
+      pictures.shine(context);
     });
   });
 }

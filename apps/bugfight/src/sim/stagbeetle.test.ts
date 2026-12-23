@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { STAG_BEETLE as BOSS, type StagAttack } from "../content/stagbeetle.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
+import { seedsOf } from "../content/weapons.ts";
 import { cryLengthOf } from "./boss-bar.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
@@ -22,7 +23,7 @@ import {
   stagLine,
   stagParts,
 } from "./stagbeetle.ts";
-import { createState, type GameState, type StagBeetle } from "./state.ts";
+import { createState, type Enemy, type GameState, type StagBeetle } from "./state.ts";
 import { step } from "./step.ts";
 import { runUntil } from "./testing.ts";
 
@@ -243,29 +244,55 @@ describe("the armor of phase 2", () => {
   });
 });
 
-describe("the rose chafers at his sap", () => {
-  const chafersOf = (state: GameState) => state.enemies.filter((enemy) => enemy.kind === "chafer");
+describe("the guests at his sap", () => {
+  const { guests: GUESTS, ants: ANTS } = BOSS;
+  const countOf = (state: GameState, kind: Enemy["kind"]) =>
+    state.enemies.filter((enemy) => enemy.kind === kind).length;
+  const guestsOf = (state: GameState) => ({
+    chafers: countOf(state, "chafer"),
+    woodants: countOf(state, "woodant"),
+    bombardiers: countOf(state, "bombardier"),
+    beetles: countOf(state, "beetle"),
+  });
+  const hasGuests = (state: GameState) => Object.values(guestsOf(state)).some((count) => count > 0);
+  const NONE = { chafers: 0, woodants: 0, bombardiers: 0, beetles: 0 };
 
-  test("none comes in phase 1", () => {
-    const { state } = afterEntrance();
-    for (let tick = 0; tick < 30 * TICKS_PER_SECOND; tick++) step(state, NO_INPUT);
-    expect(chafersOf(state)).toHaveLength(0);
+  test.each([1, 2, 3, 4, 5] as const)("each phase has its own ones: phase %i", (phase) => {
+    const { state, boss } = phase === 1 ? afterEntrance() : inPhase(phase);
+    expect(guestsOf(state)).toEqual(NONE);
+    runUntil(state, () => hasGuests(state), 60);
+    expect(boss.state).toBe("walking");
+    expect(guestsOf(state)).toEqual({ ...NONE, ...GUESTS.phases[phase] });
+    // They fight as in a wave: some seconds later, all of them are in the field.
+    for (let tick = 0; tick < 6 * TICKS_PER_SECOND; tick++) step(state, NO_INPUT);
+    expect(hasGuests(state)).toBe(true);
   });
 
-  test("from phase 2, a few come while he walks, and the next ones only some time after their death", () => {
+  test("the next ones come only some time after their death, while he walks", () => {
     const { state, boss } = inPhase(2);
-    runUntil(state, () => chafersOf(state).length > 0, 60);
-    expect(boss.state).toBe("walking");
-    expect(chafersOf(state)).toHaveLength(BOSS.chafers.count[2]);
-    // They drop on Seven when he is under them.
-    state.player.x = chafersOf(state)[0]!.x;
-    runUntil(state, () => chafersOf(state).some((enemy) => enemy.state === "dropping"), 20);
-    expect(chafersOf(state)).toHaveLength(BOSS.chafers.count[2]);
-    state.enemies = state.enemies.filter((enemy) => enemy.kind !== "chafer");
+    runUntil(state, () => hasGuests(state), 60);
+    state.enemies = state.enemies.filter((enemy) => enemy === boss);
     const start = state.tick;
     // The time runs in his attacks too: the next ones come in his first walk after it.
-    runUntil(state, () => chafersOf(state).length > 0, BOSS.chafers.againSeconds + 12);
-    expect(state.tick - start).toBeGreaterThanOrEqual(BOSS.chafers.againSeconds * TICKS_PER_SECOND);
+    runUntil(state, () => hasGuests(state), GUESTS.againSeconds + 12);
+    expect(boss.state).toBe("walking");
+    expect(state.tick - start).toBeGreaterThanOrEqual(GUESTS.againSeconds * TICKS_PER_SECOND);
+  });
+
+  test("small ants come again and again: they never spit, and one stone kills each of them", () => {
+    const { state, boss } = afterEntrance();
+    runUntil(state, () => countOf(state, "ant") > 0, 20);
+    expect(countOf(state, "ant")).toBe(ANTS.count);
+    const ants = state.enemies.filter((enemy) => enemy.kind === "ant");
+    for (const ant of ants) expect(ant.hitPoints).toBeLessThanOrEqual(seedsOf(1).damage);
+    expect(state.wave.ants?.calm).toBe(true);
+    // The whole row is in view: not over the top edge.
+    const inView = () => ants.every((ant) => ant.y > 0 && ant.y < FIELD.height / 2 - 60);
+    for (let tick = 0; tick < 4 * TICKS_PER_SECOND; tick += 1) step(state, NO_INPUT);
+    expect(inView()).toBe(true);
+    state.enemies = state.enemies.filter((enemy) => enemy === boss);
+    runUntil(state, () => countOf(state, "ant") > 0, ANTS.againSeconds + 12);
+    expect(countOf(state, "ant")).toBe(ANTS.count);
   });
 });
 

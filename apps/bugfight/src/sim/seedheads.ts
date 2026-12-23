@@ -25,14 +25,17 @@ const SEED_LIFE = ticksOf(SEEDHEAD.life);
 const SIGHT = FIELD.height / 2 - 6;
 
 /** The head after the last one: in the next lane, `gap` over it. Null for a plan without heads. */
-function nextHead(last: Seedhead | undefined, { first, gap }: SeedheadPlan): Seedhead | null {
+function nextHead(
+  last: Seedhead | undefined,
+  { first, gap, look = "sunflower" }: SeedheadPlan,
+): Seedhead | null {
   if (first === null) return null;
   const id = (last?.id ?? 0) + 1;
   const lane = SEEDHEAD.lanes[(id - 1 + first) % SEEDHEAD.lanes.length] ?? SEEDHEAD.lanes[0];
   const x = lane.side * (FIELD.width / 2 - SEEDHEAD.inset - lane.reach);
   const y = last === undefined ? -FIELD.height / 2 + 190 : last.y + (gap ?? SEEDHEAD.gap);
   return {
-    ...{ id, x, y, prevX: x, prevY: y, side: lane.side, slant: lane.slant },
+    ...{ id, look, x, y, prevX: x, prevY: y, side: lane.side, slant: lane.slant },
     // It is ripe for long: it does not pop.
     ...{ phase: "ripe", ticks: ticksOf(5), pushX: 0, pushY: 1 },
   };
@@ -92,12 +95,12 @@ function throwSeeds(state: GameState, head: Seedhead, events: SimEvent[]): void 
     const x = head.x + way.x * from;
     const y = head.y + way.y * from;
     state.headSeeds.push({
-      ...{ id: state.nextId, x, y, prevX: x, prevY: y },
+      ...{ id: state.nextId, look: head.look, x, y, prevX: x, prevY: y },
       ...{ speedX: way.x * own, speedY: way.y * own, ticks: 0, pierce, hit: [] },
     });
     state.nextId += 1;
   }
-  events.push({ type: "seedhead-throw", x: head.x, y: head.y, aim });
+  events.push({ type: "seedhead-throw", look: head.look, x: head.x, y: head.y, aim });
 }
 
 /** The phases of one head for one tick. */
@@ -116,7 +119,9 @@ function tickHead(state: GameState, head: Seedhead, events: SimEvent[]): void {
       if (head.ticks < RIPEN_TICKS) return;
       head.phase = "ripe";
       head.ticks = 0;
-      if (Math.abs(head.y) < SIGHT) events.push({ type: "seedhead-ripe", x: head.x, y: head.y });
+      if (Math.abs(head.y) < SIGHT) {
+        events.push({ type: "seedhead-ripe", look: head.look, x: head.x, y: head.y });
+      }
   }
 }
 
@@ -166,7 +171,7 @@ export function shake(head: Seedhead, push: Point, events: SimEvent[]): void {
   Object.assign(head, { pushX: push.x / far, pushY: push.y / far });
   head.phase = "nodding";
   head.ticks = 0;
-  events.push({ type: "seedhead-shake", x: head.x, y: head.y });
+  events.push({ type: "seedhead-shake", look: head.look, x: head.x, y: head.y });
 }
 
 /** The damage of a seed on an enemy: as a strong stone of Seven, and a small part of it on a boss. */
@@ -190,7 +195,7 @@ function headSeedHits(state: GameState, events: SimEvent[]): void {
     );
     if (enemy === undefined) return false;
     seed.hit.push(enemy.id);
-    events.push({ type: "seedhead-hit", x: seed.x, y: seed.y });
+    events.push({ type: "seedhead-hit", look: seed.look, x: seed.x, y: seed.y });
     if (hurt(state, enemy, headSeedDamage(state, enemy), events)) dead.add(enemy.id);
     seed.pierce -= 1;
     return seed.pierce < 0;

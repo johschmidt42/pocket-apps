@@ -51,6 +51,8 @@ export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLEleme
     let held: Direction | null = null;
     let repeatAt = 0;
     let wasPlaying = false;
+    /** LB or RB opened a page whose tab the gamepad does not reach: the next step gives the focus to a thing on it. */
+    let turned = false;
     // A move of the mouse shows the pointer again. The browser also sends a move without a distance when the page
     // under a still pointer changes: that one does not count.
     const onPointerMove = (event: PointerEvent) => {
@@ -75,10 +77,12 @@ export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLEleme
         game.gamepadUsed();
         root.dataset.pad = "";
       }
+      if (turned) focusPage(root);
+      turned = false;
       if (game.info().device === "gamepad" && focusedIn(root) === null) focusMain(root);
       if (pressed.has("a")) pressFocused(root);
-      if (pressed.has("lb") && !pressPadKey(root, "lb")) switchTab(root, -1);
-      if (pressed.has("rb") && !pressPadKey(root, "rb")) switchTab(root, 1);
+      if (pressed.has("lb") && !pressPadKey(root, "lb")) turned = switchTab(root, -1);
+      if (pressed.has("rb") && !pressPadKey(root, "rb")) turned = switchTab(root, 1);
       if (pressed.has("view")) {
         if (game.info().screen === "gear") sendKey("Escape");
         else root.querySelector<HTMLElement>("[data-gear] button")?.click();
@@ -109,17 +113,25 @@ export function useGamepadMenu(game: MenuGame | null, field: RefObject<HTMLEleme
 /**
  * Opens the tab before (-1) or after (1) the open one, in the first row of tabs that the player can see. After the last
  * tab comes the first. The tab gets the focus: a tab opens when it gets the focus (`radix-ui`), and the next direction
- * goes from there into its content.
+ * goes from there into its content. True if the gamepad does not reach the tabs (the workshop; the user, 2026-12-23): then the focus
+ * has to go on to the page.
  */
-function switchTab(root: HTMLElement, step: -1 | 1): void {
+function switchTab(root: HTMLElement, step: -1 | 1): boolean {
   const list = [...root.querySelectorAll<HTMLElement>("[role='tablist']")].find((element) => {
     const box = element.getBoundingClientRect();
     return box.width > 0 && box.height > 0;
   });
-  if (list === undefined) return;
+  if (list === undefined) return false;
   const tabs = [...list.querySelectorAll<HTMLElement>("[role='tab']:not([disabled])")];
   const open = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
   tabs[(open + step + tabs.length) % tabs.length]?.focus({ focusVisible: true });
+  return list.closest(NO_PAD) !== null;
+}
+
+/** Gives the focus to the first thing on the open page of the tabs. A page without a thing leaves it to the main button. */
+function focusPage(root: HTMLElement): void {
+  const page = root.querySelector<HTMLElement>("[role='tabpanel'][data-state='active']");
+  if (page !== null) choosables(page)[0]?.focus({ focusVisible: true });
 }
 
 /** Presses the button of the screen that belongs to this button of the gamepad. False if the screen has none. */

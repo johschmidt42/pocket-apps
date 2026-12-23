@@ -57,31 +57,34 @@ describe("the picture of the ripe heads", () => {
     view.dispose();
   });
 
-  it("shows the heads, the seeds of a fan and the husks, and then they are gone", () => {
-    const view = createSeedheadsView();
-    const state = createState(1, { ...WAVES.ants, seedheads: { first: 0 } });
-    play(view, state, 0.1);
-    const heads = state.seedheads.length;
-    // Two shadows, the leaf, the stalk, the light, the crown and the disc of each head.
-    expect(seen(view.floor)).toBeGreaterThanOrEqual(7 * heads);
-    const calm = seen(view.over);
-    const events: SimEvent[] = [];
-    shake(state.seedheads.find(isRipe)!, { x: 0, y: 1 }, events);
-    play(view, state, 0.2, events);
-    // Each seed has two pale copies behind it.
-    expect(seen(view.over)).toBeGreaterThan(calm + SEEDHEAD.seeds);
-    play(view, state, 0.3, [{ type: "seedhead-hit", x: 0, y: 0 }]);
-    state.enemies = [];
-    state.headSeeds = [];
-    view.reset();
-    view.update(state, 0.5, 1 / 30, []);
-    expect(seen(view.over)).toBeLessThanOrEqual(1);
-    // In the next place, no head is left.
-    state.seedheads = [];
-    view.update(state, 0.5, 1 / 30, []);
-    expect(seen(view.floor)).toBeLessThanOrEqual(1);
-    view.dispose();
-  });
+  it.each(["sunflower", "dandelion"] as const)(
+    "shows the heads, the seeds of a fan and the husks, and then they are gone: %s",
+    (look) => {
+      const view = createSeedheadsView();
+      const state = createState(1, { ...WAVES.ants, seedheads: { first: 0, look } });
+      play(view, state, 0.1);
+      const heads = state.seedheads.length;
+      // Two shadows, the leaf, the stalk, the light, the crown and the disc of each head.
+      expect(seen(view.floor)).toBeGreaterThanOrEqual(7 * heads);
+      const calm = seen(view.over);
+      const events: SimEvent[] = [];
+      shake(state.seedheads.find(isRipe)!, { x: 0, y: 1 }, events);
+      play(view, state, 0.2, events);
+      // Each seed has two pale copies behind it.
+      expect(seen(view.over)).toBeGreaterThan(calm + SEEDHEAD.seeds);
+      play(view, state, 0.3, [{ type: "seedhead-hit", look, x: 0, y: 0 }]);
+      state.enemies = [];
+      state.headSeeds = [];
+      view.reset();
+      view.update(state, 0.5, 1 / 30, []);
+      expect(seen(view.over)).toBeLessThanOrEqual(1);
+      // In the next place, no head is left.
+      state.seedheads = [];
+      view.update(state, 0.5, 1 / 30, []);
+      expect(seen(view.floor)).toBeLessThanOrEqual(1);
+      view.dispose();
+    },
+  );
 
   it("nods with the stone, swings back, and pops softly when it is ripe again", () => {
     const nodTicks = SEEDHEAD.nodSeconds * TICKS_PER_SECOND;

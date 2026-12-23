@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { Tabs, TabsList, TabsTrigger } from "@pocket-apps/ui/components/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@pocket-apps/ui/components/tabs";
 import { useRef, useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { connectFakePad, type FakePad } from "../game/fake-gamepad.ts";
@@ -371,6 +371,49 @@ it("goes up from a thing to the open tab, not to the tab over the thing, and fro
     expect(screen.getByRole("button", { name: "Thing" })).toHaveFocus();
   });
   expect(screen.getByRole("tab", { name: "two", selected: true })).toBeVisible();
+});
+
+/** A menu whose tabs open only with LB and RB, with one thing on each page. */
+function ShoulderMenu() {
+  const field = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState("one");
+  useGamepadMenu(game, field);
+  return (
+    <div ref={field}>
+      <Tabs value={tab} onValueChange={setTab}>
+        <div data-no-pad="">
+          <TabsList data-left={0} data-top={0}>
+            {["one", "two"].map((name, index) => (
+              <TabsTrigger key={name} value={name} data-left={index * 100} data-top={0}>
+                {name}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        {["one", "two"].map((name) => (
+          <TabsContent key={name} value={name}>
+            <button type="button" data-left={0} data-top={100}>
+              Thing {name}
+            </button>
+          </TabsContent>
+        ))}
+      </Tabs>
+    </div>
+  );
+}
+
+it("opens some tabs only with LB and RB: the focus goes to the page, and no direction reaches the tabs", async () => {
+  render(<ShoulderMenu />);
+  fake.press("rb");
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Thing two" })).toHaveFocus();
+  });
+  expect(screen.getByRole("tab", { name: "two", selected: true })).toBeVisible();
+  fake.release("rb");
+  await frames();
+  fake.press("up");
+  await frames();
+  expect(screen.getByRole("button", { name: "Thing two" })).toHaveFocus();
 });
 
 /** A menu with the buttons that have their own button on the gamepad. */

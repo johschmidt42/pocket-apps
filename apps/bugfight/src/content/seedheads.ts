@@ -1,5 +1,12 @@
 import { isOneOf } from "@pocket-apps/core/one-of";
-import { SUNFLOWER_FORMS, type SceneForm, type SunflowerForm } from "./scenes.ts";
+import {
+  FOREST_FORMS,
+  SUNFLOWER_FORMS,
+  type ForestForm,
+  type SceneForm,
+  type SceneName,
+  type SunflowerForm,
+} from "./scenes.ts";
 
 /**
  * The ripe heads of the sunflower field (chapter 7): a tool of the player, as the lamps are in the cellar and the Venus
@@ -62,12 +69,20 @@ export const SEEDHEAD = {
   ],
 } as const;
 
+/**
+ * What the heads are: the ripe sunflowers of chapter 7, or the clocks of giant dandelions at two places of the forest in
+ * chapter 2 (the user, 2026-12-23: a sunflower means autumn there). Both work in the same way.
+ */
+export type SeedheadLook = "sunflower" | "dandelion";
+
 /** The ripe heads of a place. An empty plan (`NO_SEEDHEADS`) has none. */
 export type SeedheadPlan = {
   /** The number of the first lane: each form has its own order. Null: no heads at all. */
   first: number | null;
   /** Optional. The next head comes this far behind the last one (else `SEEDHEAD.gap`). */
   gap?: number;
+  /** Optional. What the heads are (else sunflowers). */
+  look?: SeedheadLook;
 };
 
 /** For a wave that wants no ripe heads, although its form has some. */
@@ -89,23 +104,41 @@ export const SUNFLOWER_SEEDHEADS: Record<
   scarecrow: { first: 5, gap: 280 },
 };
 
-/** The ripe heads of a form, or undefined: other places, `gale` and `sunset` have none. */
-export function seedheadsOf(form: SceneForm | null | undefined): SeedheadPlan | undefined {
-  if (form == null || !isOneOf(SUNFLOWER_FORMS, form)) return undefined;
+/**
+ * The clocks of the giant dandelions in the forest: on the sunny edge and at the road of the leafcutter ants. There are half as
+ * many of them as of the sunflowers (the user, 2026-12-23).
+ */
+export const FOREST_SEEDHEADS: Partial<Record<ForestForm, SeedheadPlan>> = {
+  edge: { first: 0, gap: 620, look: "dandelion" },
+  leafroad: { first: 3, gap: 620, look: "dandelion" },
+};
+
+/**
+ * The ripe heads of a form of a scene, or undefined: other places, `gale` and `sunset` have none. The scene counts too: the
+ * forest and the sunflower field both have a form "edge".
+ */
+export function seedheadsOf(
+  scene: SceneName,
+  form: SceneForm | null | undefined,
+): SeedheadPlan | undefined {
+  if (form == null) return undefined;
+  if (scene === "forest" && isOneOf(FOREST_FORMS, form)) return FOREST_SEEDHEADS[form];
+  if (scene !== "sunflowers" || !isOneOf(SUNFLOWER_FORMS, form)) return undefined;
   return form === "sunset" || form === "gale" ? undefined : SUNFLOWER_SEEDHEADS[form];
 }
 
 /**
- * A wave in this form of a place: the sunflower field gives it its ripe heads, unless the wave brings its own plan. `plain`
+ * A wave in this form of a scene: the sunflower field and two places of the forest give it its ripe heads, unless the wave brings its own plan. `plain`
  * is false for a boss fight (its arena is free for the boss) and for a hazard level (it has its own toy, and its ground
  * often stands still). Such a level can still ask for heads: its wave brings `seedheads`.
  */
 export function withSeedheads<T extends { seedheads?: SeedheadPlan }>(
   wave: T,
+  scene: SceneName,
   form: SceneForm | null | undefined,
   plain: boolean,
 ): T {
-  const seedheads = seedheadsOf(form);
+  const seedheads = seedheadsOf(scene, form);
   if (wave.seedheads !== undefined || !plain || seedheads === undefined) return wave;
   return { ...wave, seedheads };
 }

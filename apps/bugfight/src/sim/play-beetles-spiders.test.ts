@@ -175,7 +175,7 @@ test.each(WEAPON_SEEDS)(
     const { state, seconds } = play(seed, createBot(), 150, weapon, WAVES.mortars);
     expect(state.over).toBe("won");
     expect(state.player.spots).toBeGreaterThanOrEqual(4);
-    expect(seconds).toBeGreaterThan(8);
+    expect(seconds).toBeGreaterThan(3);
     expect(seconds).toBeLessThan(120);
   },
 );

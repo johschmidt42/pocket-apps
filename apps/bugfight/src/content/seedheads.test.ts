@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SUNFLOWER_FORMS } from "./scenes.ts";
+import { FOREST_FORMS, SUNFLOWER_FORMS } from "./scenes.ts";
 import { NO_SEEDHEADS, SEEDHEAD, seedheadsOf, withSeedheads } from "./seedheads.ts";
 import { WAVES } from "./waves.ts";
 import { PINWHEEL, PINWHEEL_KINDS, PINWHEEL_POLLEN } from "./pinwheel.ts";
@@ -8,22 +8,36 @@ import { GROUP_OF } from "./waves.ts";
 
 describe("the ripe heads of the sunflower field", () => {
   it("has heads in each form with plain waves, and none in the gale and in the arena of the boss", () => {
-    const without = SUNFLOWER_FORMS.filter((form) => seedheadsOf(form) === undefined);
+    const without = SUNFLOWER_FORMS.filter((form) => seedheadsOf("sunflowers", form) === undefined);
     expect([...without].sort()).toEqual(["gale", "sunset"]);
-    const firsts = SUNFLOWER_FORMS.flatMap((form) => seedheadsOf(form)?.first ?? []);
+    const firsts = SUNFLOWER_FORMS.flatMap((form) => seedheadsOf("sunflowers", form)?.first ?? []);
     expect(firsts).toHaveLength(SUNFLOWER_FORMS.length - 2);
     for (const first of firsts) expect(SEEDHEAD.lanes[first]).toBeDefined();
-    expect(seedheadsOf(null)).toBeUndefined();
-    expect(seedheadsOf("tomatoes")).toBeUndefined();
+    expect(seedheadsOf("sunflowers", null)).toBeUndefined();
+    expect(seedheadsOf("greenhouse", "tomatoes")).toBeUndefined();
+  });
+
+  it("has half as many heads at two places of the forest, and they are the clocks of dandelions", () => {
+    const plans = FOREST_FORMS.flatMap((form) => seedheadsOf("forest", form) ?? []);
+    expect(plans).toHaveLength(2);
+    for (const plan of plans) {
+      expect(plan).toMatchObject({ look: "dandelion", gap: SEEDHEAD.gap * 2 });
+    }
+    // The sunflower field has a form with the same name: there, the heads stay sunflowers.
+    expect(seedheadsOf("sunflowers", "edge")?.look).toBeUndefined();
+    expect(seedheadsOf("picnic", "lawn")).toBeUndefined();
   });
 
   it("gives the heads to a plain wave only, and a wave can bring its own plan", () => {
     const wave = WAVES.ants;
-    expect(withSeedheads(wave, "edge", true)).toEqual({ ...wave, seedheads: { first: 0 } });
-    expect(withSeedheads(wave, "edge", false)).toBe(wave);
-    expect(withSeedheads(wave, undefined, true)).toBe(wave);
+    expect(withSeedheads(wave, "sunflowers", "edge", true)).toEqual({
+      ...wave,
+      seedheads: { first: 0 },
+    });
+    expect(withSeedheads(wave, "sunflowers", "edge", false)).toBe(wave);
+    expect(withSeedheads(wave, "sunflowers", undefined, true)).toBe(wave);
     const without = { ...wave, seedheads: NO_SEEDHEADS };
-    expect(withSeedheads(without, "edge", true)).toBe(without);
+    expect(withSeedheads(without, "sunflowers", "edge", true)).toBe(without);
   });
 });
 

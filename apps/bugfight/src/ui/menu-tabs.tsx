@@ -35,6 +35,7 @@ export function MenuTabs<Tab extends string>({
   barClassName,
   tabClassNames,
   closed,
+  onlyShoulders,
   children,
 }: {
   tabs: readonly Tab[];
@@ -53,6 +54,8 @@ export function MenuTabs<Tab extends string>({
   tabClassNames?: Record<Tab, string>;
   /** The tabs that the player cannot open now. */
   closed?: ReadonlySet<Tab>;
+  /** With a gamepad, only LB and RB open a tab: the cross and the stick do not reach the row (`gamepad-menu.ts`). */
+  onlyShoulders?: boolean;
   children: ReactNode;
 }) {
   const play = useUiSound();
@@ -67,6 +70,7 @@ export function MenuTabs<Tab extends string>({
       className={cn("gap-[0.8cqw]", className)}
     >
       <div
+        data-no-pad={onlyShoulders ? "" : undefined}
         className={cn(
           "flex items-end gap-[0.6cqw] border-b-[0.2cqw] border-[#ffb02e]/50",
           barClassName,

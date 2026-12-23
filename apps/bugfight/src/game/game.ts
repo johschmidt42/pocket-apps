@@ -1060,6 +1060,7 @@ export function createGame(
       withCrawlers(
         withSeedheads(
           withFlytraps(withLamps(wave, options.form, bossOfPlay), options.form, bossOfPlay),
+          scene,
           options.form,
           !bossOfPlay && options.hazard === undefined,
         ),

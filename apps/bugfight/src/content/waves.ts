@@ -958,8 +958,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   trapjaws: { trapjaws: { count: 12, top: 320 } },
   // 4 bombardier beetles in a row.
   bombardiers: { bombardiers: { count: 4, top: 300 } },
-  // 4 mortar beetles in a row.
-  mortars: { mortars: { count: 4, top: 300 } },
+  // 2 mortar beetles in a row, also in a larger wave (the user, 2026-12-23; before, up to 4).
+  mortars: { mortars: { count: 2, top: 300 } },
   // 4 stink bugs over the field.
   stinkbugs: { stinkbugs: { count: 4, top: 270 } },
   // One wasp nest at the top, and 4 wasps that fly in at the start. The nest makes more wasps until it breaks.
@@ -1170,11 +1170,10 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
   centipede: { centipede: { top: 165 }, centipedeSegments: { count: CENTIPEDE.body.most } },
   // Its feet come with its body.
   harvestman: { harvestman: { top: 205 }, harvestmanFeet: { count: 8 } },
-  // His pieces of bark come only when he throws them, and the rose chafers from phase 2.
+  // His pieces of bark come only when he throws them, and his guests (`guests` in `STAG_BEETLE`) while he walks.
   stagbeetle: {
     stagBeetle: { top: 210 },
     stagBranches: { count: 0 },
-    chafers: { count: 0, top: STAG_BEETLE.chafers.top },
   },
   // His courtiers and his pupae come only when he calls them.
   flylord: { flylord: { top: 205 }, courtiers: { count: 0 }, pupae: { count: 0 } },

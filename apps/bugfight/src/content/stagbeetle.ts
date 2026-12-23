@@ -30,6 +30,11 @@ export type StagBranchGroup = {
  */
 export type StagAttack = "snap" | "toss" | "rings" | "sap" | "flight";
 
+/** The guests at his sap in one phase: how many of each kind come together. */
+export type StagGuests = Partial<
+  Record<"chafers" | "woodants" | "bombardiers" | "beetles", number>
+>;
+
 /** One phase of the stag beetle. */
 export type StagPhase = {
   /** The phase starts when his hit points fall to this part of the full hit points (1 for the first phase). */
@@ -108,18 +113,31 @@ export const STAG_BEETLE = {
    */
   helpPhases: [3, 5],
   /**
-   * Now and then a few rose chafers fly to the sap too, as real ones do (the user's wish, 2026-12-13: "ab und zu ein paar
-   * Käfer"): from phase 2, `count` of them, this long after the last ones died. They float over him, in a row at the
-   * height `top` (`width`: a part of the width of the field), and drop on Seven.
-   * They come only while he walks: never in the middle of an attack.
+   * Other insects of the chapter come to the sap too, as real ones do: stronger ones in each phase, as with the queen of the ants
+   * (the user, 2026-12-23; before, only rose chafers). The first ones come `firstSeconds` after his cry, the next ones
+   * `againSeconds` after the last one of them died. They float over him, in a row at the height `top` (the rhinoceros beetles at
+   * `beetleTop`, `chaferWidth`: a part of the width of the field). They come only while he walks: never in the middle of an attack.
+   * No hornets: the user does not want them in chapter 2.
    */
-  chafers: {
+  guests: {
     top: 390,
-    width: 0.5,
+    beetleTop: 325,
+    chaferWidth: 0.5,
     firstSeconds: 5,
     againSeconds: 14,
-    count: { 1: 0, 2: 2, 3: 2, 4: 3, 5: 3 } satisfies Record<PhaseNumber, number>,
+    phases: {
+      1: { chafers: 2 },
+      2: { woodants: 5 },
+      3: { bombardiers: 2 },
+      4: { beetles: 2 },
+      5: { beetles: 2, chafers: 3 },
+    } satisfies Record<PhaseNumber, StagGuests>,
   },
+  /**
+   * Rows of small flying ants that do not spit: one stone kills each of them. They are there for the drops: each dead enemy
+   * can drop one (the user, 2026-12-23). They fly under the other guests, in full view. The next row comes `againSeconds` after the last ant died.
+   */
+  ants: { count: 8, top: 250, firstSeconds: 3, againSeconds: 7 },
   phases: {
     1: {
       from: 1,

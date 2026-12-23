@@ -24,8 +24,9 @@ export type StagBeetle = EnemyBase &
   BossParts<PhaseNumber> &
   FloorWay & {
     kind: "stagbeetle";
-    /** The time to the next rose chafers at his sap. It runs only while none of them lives. */
-    chaferTicks: number;
+    /** The times to the next guests at his sap, and to the next small ants. Each one runs only while none of them lives. */
+    guestTicks: number;
+    antTicks: number;
     /**
      * - "waiting": over the field, before his start.
      * - "entering": he stands at the flow of sap, which comes with the ground, his back to Seven, and licks. Nothing
