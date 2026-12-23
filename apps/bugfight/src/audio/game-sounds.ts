@@ -253,7 +253,7 @@ function xOf(event: SimEvent, state: GameState): number | null {
     const enemy = state.enemies.find(({ id }) => id === event.id);
     return enemy === undefined ? null : toScreen(field, enemy).x;
   }
-  if (event.type === "seed-shot" || event.type === "fluff-blown")
+  if (event.type === "seed-shot" || event.type === "power-shot" || event.type === "fluff-blown")
     return toScreen(field, state.player).x;
   return null;
 }

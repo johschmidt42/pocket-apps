@@ -442,6 +442,16 @@ const MUZZLE_FLASH: Burst = {
   seconds: 0.09,
 };
 
+/** The flash of a power shot of the long barrel: a wide fan of gold. */
+const POWER_FLASH: Burst = {
+  count: 12,
+  colors: [glow("#ffd24a"), glow("#fff3c0")],
+  slowest: 120,
+  fastest: 420,
+  size: 7,
+  seconds: 0.18,
+};
+
 /** The steam of an angry beetle: small white puffs that rise and fade. */
 const STEAM: Burst = {
   count: 3,
@@ -1521,6 +1531,9 @@ export function createEffects(seed: number): Effects {
             break;
           case "seed-shot":
             particles.burst(player.x, player.y + MUZZLE_Y, MUZZLE_FLASH);
+            break;
+          case "power-shot":
+            particles.burst(player.x, player.y + MUZZLE_Y, POWER_FLASH);
             break;
           case "fluff-hit":
             particles.burst(event.x, event.y, FLUFF_PUFF);

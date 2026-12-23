@@ -182,6 +182,7 @@ export function createPlayerView(): PlayerView {
           ? { ammo: carried.rounds, ammoFull: magazineOfPlayer(player.weapon, player).rounds }
           : {}),
         barrel: player.barrel,
+        barrelStep: player.barrelStep,
         top: player.top,
         swivel: player.swivel,
         level: player.level,

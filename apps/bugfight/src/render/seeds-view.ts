@@ -100,6 +100,12 @@ const FRESH: Pick<Look, "halo" | "trail"> = {
   trail: { color: new Color("#7fd4ff"), length: 6.5, width: 1.5, opacity: 0.8 },
 };
 
+/** A power shot of the long barrel: a golden stone with a bright glow and a long tail. */
+const POWER: Pick<Look, "halo" | "trail"> = {
+  halo: { color: new Color("#ffc83a"), size: 5.4, opacity: 0.95 },
+  trail: { color: new Color("#ffd860").multiplyScalar(1.4), length: 11, width: 1.8, opacity: 1 },
+};
+
 /**
  * A stone that the rubber ring (a talisman) sent back: smaller, with a light blue glow and no flame. A red stone that comes down
  * looks as a danger.
@@ -146,6 +152,7 @@ function lookOf({ kind, coat, finale, glow, back }: Seed): Look {
   if (finale) return { ...look, ...FINALE, trail: look.trail ?? FINALE.trail };
   if (glow === undefined) return look;
   if (glow.kind === "friend") return FRIEND;
+  if (glow.kind === "power") return { ...look, ...POWER };
   const { halo, trail } = glow.kind === "fresh" ? FRESH : emberOf(glow.heat);
   return { ...look, halo, trail: look.trail ?? trail };
 }

@@ -2299,7 +2299,7 @@ describe("the campaign", () => {
       {},
       {
         ...withAllOwned(progressBefore("field-workshop")),
-        ways: { pierce: 4, split: 4, double: 3, long: 3, chili: 3, resin: 3, fan: 3, sight: 3 },
+        ways: { pierce: 4, split: 4, double: 4, long: 4, chili: 3, resin: 3, fan: 3, sight: 3 },
         forks: { ...NO_FORKS, core: "pierce" },
         pollen: 900,
       },

@@ -10,7 +10,7 @@ import { SEED_BARRELS, SEED_COATS, SEED_CORES, SEED_DRUMS, SEED_TOPS } from "./w
  *   has its own fork and its own field in `forksSchema`. The attachment of chapter 5 is the second layer of the barrel.
  * - The first choice at a fork is free. In each later workshop, the player can buy the other way of the fork too, for
  *   many pollen (`WAY_PRICE`). He keeps both then, and changes between them on the map for free (2026-12-13).
- * - Each way has 3 steps, and a way of the stones has 4 (`wayStepsOf()`). The last one of the stones is a star, as the feature of a
+ * - Each way has 3 steps, and a way of the stones and of the barrel has 4 (`wayStepsOf()`). The step 4 is a star, as the feature of a
  *   special weapon. Each workshop after the fork sells all of them: only the pollen set the limit (the user, 2026-12-23;
  *   before, each chapter sold one more step).
  */
@@ -92,7 +92,7 @@ export type Ways = z.infer<typeof waysSchema>;
  */
 export const WAY_STEP_PRICES: Record<ForkId, readonly number[]> = {
   stones: [150, 250, 500],
-  barrel: [200, 300],
+  barrel: [200, 300, 500],
   drum: [200, 300],
   coating: [200, 300],
   top: [280, 400],

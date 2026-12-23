@@ -118,6 +118,8 @@ export type Player = {
    */
   swivelLimit: number;
   swivel: number;
+  /** The shots since the last power shot of the long barrel (`SEED_SHOOTER.barrels.long.power`). */
+  powerCount: number;
   /** The stones in the refill drum that came back and are fresh: they hit harder, and fly out first. */
   freshStones: number;
   /**
@@ -439,9 +441,10 @@ export type Seed = {
   /**
    * Optional. A glow that tells what the drum does: "ember" for the last stones of the finale drum before its blast
    * stones (`heat` from 0 to 1), "fresh" for a stone that came back to the refill drum and hits harder.
-   * "friend" for a shot of the little firefly.
+   * "friend" for a shot of the little firefly. "power" for a power shot of the long barrel.
    */
-  glow?: { kind: "ember"; heat: number } | { kind: "fresh" } | { kind: "friend" };
+  glow?:
+    { kind: "ember"; heat: number } | { kind: "fresh" } | { kind: "friend" } | { kind: "power" };
   /**
    * Optional. True for a small stone of the fan, for its splinters, and for a shot of the little firefly: it cost no round, thus the refill drum gets none back,
    * and its kind works as at the first step.

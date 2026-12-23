@@ -1023,6 +1023,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       topStep: 1,
       swivelLimit: 0,
       swivel: 0,
+      powerCount: 0,
       freshStones: 0,
       onlyPrimary: false,
       hasGas: true,

@@ -512,7 +512,7 @@ describe("the campaign", () => {
     // Chapter 2 sold one more step of the strength, and the barrel. At its fork, the choice showed both ways.
     expect(soldBefore(level("barrel-workshop"))).toMatchObject({ strength: 2, double: 1, long: 1 });
     const picnic = soldBefore(level("drum-workshop"));
-    expect(picnic).toMatchObject({ strength: 3, charges: 1, double: 3, rocket: 4 });
+    expect(picnic).toMatchObject({ strength: 3, charges: 1, double: 4, rocket: 4 });
     expect(picnic?.berries).toBeUndefined();
     // The fork of the drum is in chapter 7.
     expect(picnic?.refill).toBeUndefined();

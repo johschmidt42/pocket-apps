@@ -400,7 +400,41 @@ describe("the barrels (a prototype of the upgrades)", () => {
     expect(barrelOf("double", seeds, 2).damage).toBe(seeds.damage * double.damage[1]!);
     expect(barrelOf("long", seeds, 3).damage).toBe(seeds.damage * long.damage[2]!);
     // Over the last step, the last one counts.
-    expect(barrelOf("long", seeds, 9)).toEqual(barrelOf("long", seeds, 3));
+    expect(barrelOf("long", seeds, 9)).toEqual(barrelOf("long", seeds, 4));
+  });
+
+  test("the double barrel gets a third tube with its last step", () => {
+    const state = withSeeds();
+    Object.assign(state.player, { barrel: "double", barrelStep: 4 });
+    step(state, FIRE);
+    expect(state.seeds).toHaveLength(3);
+    const [left, middle, right] = state.seeds.map(({ x }) => x);
+    expect(middle).toBeCloseTo(state.player.x);
+    expect(right! - middle!).toBeCloseTo(middle! - left!);
+  });
+
+  test("each sixth shot of the long barrel with its last step is a power shot: twice the damage, golden and larger", () => {
+    const shots = (barrelStep: number) => {
+      const state = withSeeds();
+      Object.assign(state.player, { barrel: "long", barrelStep });
+      const { usesPerSecond } = SEED_SHOOTER.magazine;
+      state.enemies = [];
+      const seen = new Set<GameState["seeds"][number]>();
+      let power = 0;
+      for (let tick = 0; tick < (12.5 / usesPerSecond) * TICKS_PER_SECOND; tick++) {
+        power += count(step(state, FIRE), "power-shot");
+        for (const seed of state.seeds) seen.add(seed);
+      }
+      return { seeds: [...seen], power };
+    };
+    const plain = shots(3);
+    expect(plain.power).toBe(0);
+    const { seeds, power } = shots(4);
+    expect(power).toBe(2);
+    const golden = seeds.flatMap((seed, index) => (seed.glow?.kind === "power" ? [index] : []));
+    expect(golden).toEqual([5, 11]);
+    expect(seeds[5]!.damage).toBeCloseTo(2 * seeds[4]!.damage);
+    expect(seeds[5]!.radius).toBeGreaterThan(seeds[4]!.radius);
   });
 
   test("a single barrel gives the stones of the level as they are", () => {

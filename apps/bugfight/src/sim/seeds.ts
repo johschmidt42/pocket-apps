@@ -28,6 +28,9 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
     const { count, damage, radius, speed, gap } = barrelOf(player.barrel, plain, player.barrelStep);
     const used = roundsUsed(player, 1);
     const drum = drumShot(player, used, left);
+    const power = isPowerShot(player);
+    if (power) events.push({ type: "power-shot" });
+    const { damage: harder, size: larger } = weapon.barrels.long.power;
     for (let index = 0; index < count; index++) {
       const x = player.x + (index - (count - 1) / 2) * gap;
       const y = player.y + MUZZLE_Y;
@@ -38,13 +41,15 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         prevY: y,
         speedX: Math.sin(player.swivel) * speed,
         speedY: Math.cos(player.swivel) * speed,
-        radius: drum.finale ? radius * SEED_SHOOTER.drums.finale.size : radius,
-        damage: damage * hornFactor(player) * drum.damage,
+        radius: drum.finale
+          ? radius * SEED_SHOOTER.drums.finale.size
+          : radius * (power ? larger : 1),
+        damage: damage * hornFactor(player) * drum.damage * (power ? harder : 1),
         kind: KIND_OF_CORE[player.core],
         ...(player.coat === "none" ? {} : { coat: player.coat }),
         pierce: player.core === "pierce" ? ofStep(weapon.pierceThrough, player.coreStep) : 0,
         finale: drum.finale,
-        ...(drum.glow === null ? {} : { glow: drum.glow }),
+        ...(power ? { glow: { kind: "power" } } : drum.glow === null ? {} : { glow: drum.glow }),
         hit: [],
       });
     }
@@ -71,6 +76,14 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
     }
   }
   if (result === "emptied") events.push({ type: "drum-empty" });
+}
+
+/** Counts a shot of the long barrel with its last step. True for each sixth one: the power shot. */
+function isPowerShot(player: Player): boolean {
+  const { step, every } = SEED_SHOOTER.barrels.long.power;
+  if (player.barrel !== "long" || player.barrelStep < step) return false;
+  player.powerCount = (player.powerCount + 1) % every;
+  return player.powerCount === 0;
 }
 
 /** What the drum does with a shot of the "Kernspucker" (`SeedDrum`). */
@@ -153,9 +166,9 @@ export function refundStones(
   giveBack(player, Math.min(rounds, SEED_SHOOTER.drums.refill.most), enemy, events);
 }
 
-/** The stones of one shot: two with the double barrel. */
-function stonesOfShot({ barrel }: Player): number {
-  return barrel === "double" ? 2 : 1;
+/** The stones of one shot: two with the double barrel, three with its last step. */
+function stonesOfShot({ barrel, barrelStep }: Player): number {
+  return barrel === "double" ? ofStep(SEED_SHOOTER.barrels.double.count, barrelStep) : 1;
 }
 
 /** These stones fly back from this place into the drum, but not more than it can hold. They are fresh. */

@@ -47,7 +47,7 @@ const STONE = "#c99a62";
  * Seven has at most this number of barrels: one, and two with the double barrel. A higher level gives no more barrels
  * (the user's rule, 2026-12-13).
  */
-const MOST_BARRELS = 2;
+const MOST_BARRELS = 3;
 /** A long barrel is this much longer. */
 const LONG_BARREL = 1.6;
 /** A barrel goes this far back from the front of his head, under his shoulders. */
@@ -738,7 +738,7 @@ function gear(input: FigureInput): Pose {
   };
   // One barrel for each stone of a shot, side by side as the stones fly. A long barrel is longer.
   const kind = input.barrel ?? "single";
-  const { count, gap } = barrelOf(kind, seedsOf(level));
+  const { count, gap } = barrelOf(kind, seedsOf(level), input.barrelStep);
   for (let barrel = 1; barrel <= MOST_BARRELS; barrel++) {
     const move: Vec3 = [(barrel - 1 - (count - 1) / 2) * gap, 0, 0];
     // The swivel barrels (a setting) turn to the side of the flight.

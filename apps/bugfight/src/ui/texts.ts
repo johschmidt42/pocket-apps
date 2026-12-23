@@ -3436,8 +3436,8 @@ const ENGLISH = {
     split:
       "Each stone bursts at its hit into two splinters with 30 % of its damage each. Strong against blocks and swarms.",
     double:
-      "Two stones side by side with 70 % of the damage each. Strong against swarms and wide blocks.",
-    long: "The stones fly 25 % faster and hit 40 % harder. Strong against shells and bosses.",
+      "Two stones side by side with 50 % of the damage each. Strong against swarms and wide blocks.",
+    long: "The stones fly 25 % faster and hit 25 % harder. Strong against shells and bosses.",
     refill:
       "The stones in a beaten enemy fly back into your drum, up to three. A boss gives back every second shot. Strong against swarms and blocks.",
     finale:
@@ -3535,12 +3535,14 @@ const ENGLISH = {
       "Each stone bursts into three splinters with 50 % of its damage each.",
     ],
     double: [
-      "Your two stones hit with 80 % of the damage each.",
-      "Your two stones hit with 90 % of the damage each.",
+      "Your two stones hit with 60 % of the damage each.",
+      "Your two stones hit with 70 % of the damage each.",
+      "A third barrel: three stones side by side with 70 % of the damage each.",
     ],
     long: [
-      "Your stones hit 60 % harder than plain ones.",
-      "Your stones hit 80 % harder than plain ones.",
+      "Your stones hit 40 % harder than plain ones.",
+      "Your stones hit 50 % harder than plain ones.",
+      "Each sixth shot is a power shot: it glows golden and hits twice as hard.",
     ],
     refill: [
       "Stones that came back glow blue and hit 30 % harder.",
@@ -3587,11 +3589,12 @@ const ENGLISH = {
       "3 splinters, 50 % each",
     ],
     double: [
+      "2 stones, 50 % damage each",
+      "2 stones, 60 % damage each",
       "2 stones, 70 % damage each",
-      "2 stones, 80 % damage each",
-      "2 stones, 90 % damage each",
+      "3 stones, 70 % damage each",
     ],
-    long: ["+40 % damage", "+60 % damage", "+80 % damage"],
+    long: ["+25 % damage", "+40 % damage", "+50 % damage", "+50 %, each 6th shot twice"],
     refill: ["up to 3 stones back per enemy", "… and hit 30 % harder", "… and hit 60 % harder"],
     finale: ["1 stone, 4 times the damage", "the last 2 stones", "the last 3 stones"],
     chili: ["+120 % damage", "+155 %, jumps to 1 enemy", "+190 %, jumps to 2 enemies"],
@@ -7357,8 +7360,8 @@ const GERMAN: Texts = {
     split:
       "Jeder Kern zerplatzt beim Treffer in zwei Splitter mit je 30 % seines Schadens. Stark gegen Blöcke und Schwärme.",
     double:
-      "Zwei Kerne nebeneinander mit je 70 % des Schadens. Stark gegen Schwärme und breite Blöcke.",
-    long: "Die Kerne fliegen 25 % schneller und treffen 40 % härter. Stark gegen Panzer und Bosse.",
+      "Zwei Kerne nebeneinander mit je 50 % des Schadens. Stark gegen Schwärme und breite Blöcke.",
+    long: "Die Kerne fliegen 25 % schneller und treffen 25 % härter. Stark gegen Panzer und Bosse.",
     refill:
       "Die Kerne in einem besiegten Gegner fliegen zurück in deine Trommel, bis zu drei. Ein Boss gibt jeden zweiten Schuss zurück. Stark gegen Schwärme und Blöcke.",
     finale:
@@ -7452,12 +7455,14 @@ const GERMAN: Texts = {
       "Jeder Kern zerplatzt in drei Splitter mit je 50 % seines Schadens.",
     ],
     double: [
-      "Deine zwei Kerne treffen mit je 80 % des Schadens.",
-      "Deine zwei Kerne treffen mit je 90 % des Schadens.",
+      "Deine zwei Kerne treffen mit je 60 % des Schadens.",
+      "Deine zwei Kerne treffen mit je 70 % des Schadens.",
+      "Ein dritter Lauf: drei Kerne nebeneinander mit je 70 % des Schadens.",
     ],
     long: [
-      "Deine Kerne treffen 60 % härter als normale.",
-      "Deine Kerne treffen 80 % härter als normale.",
+      "Deine Kerne treffen 40 % härter als normale.",
+      "Deine Kerne treffen 50 % härter als normale.",
+      "Jeder sechste Schuss ist ein Kraftschuss: Er leuchtet golden und trifft doppelt so hart.",
     ],
     refill: [
       "Zurückgeholte Kerne leuchten blau und treffen 30 % härter.",
@@ -7500,11 +7505,12 @@ const GERMAN: Texts = {
       "3 Splitter mit je 50 %",
     ],
     double: [
+      "2 Kerne mit je 50 % Schaden",
+      "2 Kerne mit je 60 % Schaden",
       "2 Kerne mit je 70 % Schaden",
-      "2 Kerne mit je 80 % Schaden",
-      "2 Kerne mit je 90 % Schaden",
+      "3 Kerne mit je 70 % Schaden",
     ],
-    long: ["+40 % Schaden", "+60 % Schaden", "+80 % Schaden"],
+    long: ["+25 % Schaden", "+40 % Schaden", "+50 % Schaden", "+50 %, jeder 6. Schuss doppelt"],
     refill: ["bis zu 3 Kerne je Gegner", "… und treffen 30 % härter", "… und treffen 60 % härter"],
     finale: ["1 Kern, 4-facher Schaden", "die letzten 2 Kerne", "die letzten 3 Kerne"],
     chili: ["+120 % Schaden", "+155 %, springt auf 1 Gegner", "+190 %, springt auf 2 Gegner"],

@@ -13,6 +13,8 @@ import type { SimEvent } from "../sim/events.ts";
 /** The sound of each event of the game. Hits and deaths choose another sound by the kind of the enemy. */
 const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "seed-shot": "spit",
+  // The bass of the strong shots, on top of the shot.
+  "power-shot": "powerThump",
   "fluff-blown": "fluff",
   "fluff-hit": "fluffHit",
   "drum-empty": "empty",

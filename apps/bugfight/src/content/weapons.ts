@@ -182,11 +182,18 @@ export const SEED_SHOOTER = {
    * Measured with the bot (2026-12-10): the double barrel clears blocks of ants, wasps and the soldiers of the queen
    * faster, the long barrel tough single enemies, fire ants and the seed cracker. With 60 % for each stone of the
    * double barrel, one stone no longer killed a plain ant; with 1.4 times the speed, the long barrel won everywhere.
-   * The damage grows with each step of the way.
+   * The damage grows with each step of the way. Since 2026-12-23, the double barrel does 50, 60 and 70 % (before 70, 80
+   * and 90 %): with all hits, it was as strong as the long barrel, and wider (the user). The long barrel does 125, 140 and 150 % (before 140, 160 and 180 %). The step 4
+   * of both is the plan of the user: a third stone, and one power shot each second.
    */
   barrels: {
-    double: { damage: [0.7, 0.8, 0.9], gap: 2 },
-    long: { speed: 1.25, damage: [1.4, 1.6, 1.8] },
+    double: { damage: [0.5, 0.6, 0.7, 0.7], count: [2, 2, 2, 3], gap: 2 },
+    long: {
+      speed: 1.25,
+      damage: [1.25, 1.4, 1.5, 1.5],
+      /** From the step `step` on, each `every`-th shot is a power shot: it does `damage` times the damage and is larger. */
+      power: { step: 4, every: 6, damage: 2, size: 1.45 },
+    },
   },
   /**
    * The drums (`SeedDrum`): a big drum holds `rounds` times the stones; a fast drum fills again in `refill` of the
@@ -352,8 +359,8 @@ export function ofStep(values: readonly number[], step: number): number {
 type Seeds = { count: number; damage: number; radius: number };
 
 /**
- * The stones of one shot through a barrel: a double barrel shoots twice the stones side by side and farther apart, each
- * weaker; a long barrel shoots faster and stronger stones. Each step of its way (from 1) makes the stones stronger.
+ * The stones of one shot through a barrel: a double barrel shoots two stones side by side and farther apart (three with its last
+ * step), each weaker; a long barrel shoots faster and stronger stones. Each step of its way (from 1) makes the stones stronger.
  */
 export function barrelOf(
   barrel: SeedBarrel,
@@ -368,7 +375,7 @@ export function barrelOf(
       const double = SEED_SHOOTER.barrels.double;
       return {
         ...seeds,
-        count: seeds.count * 2,
+        count: seeds.count * ofStep(double.count, step),
         damage: seeds.damage * ofStep(double.damage, step),
         speed,
         gap: gap * double.gap,

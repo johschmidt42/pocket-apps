@@ -221,6 +221,8 @@ export type FigureInput = {
   ammoFull?: number;
   /** Only Seven: the barrel of the "Kernspucker". Without it, the single barrel. */
   barrel?: SeedBarrel;
+  /** Only Seven: the step of the way of the barrel. The last one of the double barrel shows a third tube. */
+  barrelStep?: number;
   /** Only Seven: the attachment on the barrel. Without it, none. */
   top?: SeedTop;
   /** The angle of the swivel barrels now, in radians (more: to the right). 0: straight up. */

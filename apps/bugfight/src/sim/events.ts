@@ -33,6 +33,8 @@ export type SimEvent =
   | { type: "tank-empty" }
   /** Seven shot one time with the "Kernspucker". */
   | { type: "seed-shot" }
+  /** This shot of the long barrel is a power shot: twice the damage. A "seed-shot" comes with it. */
+  | { type: "power-shot" }
   /** The drum of the "Kernspucker" is empty. The weapon is locked now. */
   | { type: "drum-empty" }
   /** The lens of the "Brennglas" is full of heat. The weapon is locked now. */
