@@ -26,6 +26,7 @@
     "./cloud-files": "./src/cloud-files/index.ts",
     "./cloud-files/testing": "./src/cloud-files/testing.ts",
     "./receipt-file/names": "./src/receipt-file/file-names.ts",
+    "./receipt-file/types": "./src/receipt-file/file-types.ts",
     "./sub-page": "./src/sub-page.ts",
     "./testing": "./src/testing.ts",
     "./today": "./src/today.ts",
