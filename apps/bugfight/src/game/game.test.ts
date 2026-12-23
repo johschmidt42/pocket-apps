@@ -1966,7 +1966,7 @@ describe("the campaign", () => {
     // The choice counts at once: the other way costs pollen now.
     game.buy("pierce");
     await until(() => {
-      expect(view.update.mock.lastCall![1].workbench?.layout).toBe("shop");
+      expect(view.update.mock.lastCall![1].workbench?.layout).toBe("basics");
     });
     expect(game.info().progress).toMatchObject({
       pollen: 10,

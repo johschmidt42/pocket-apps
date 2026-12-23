@@ -73,17 +73,20 @@ it("keeps the line over the steps of each thing short: it has to fit the bubble"
 });
 
 /** The workshop with its open page: the game keeps it. */
-function PagedWorkshop(props: Omit<Parameters<typeof WorkshopScreen>[0], "page" | "onPage">) {
-  const [page, setPage] = useState<ShopPage>("spitter");
+function PagedWorkshop({
+  firstPage,
+  ...props
+}: Omit<Parameters<typeof WorkshopScreen>[0], "page" | "onPage"> & { firstPage: ShopPage }) {
+  const [page, setPage] = useState(firstPage);
   return <WorkshopScreen {...props} page={page} onPage={setPage} />;
 }
 
-/** Opens a page of a large workshop. */
+/** Opens a page of the workshop. */
 const openPage = (user: ReturnType<typeof userEvent.setup>, name: RegExp) =>
   user.click(screen.getByRole("tab", { name }));
 
 /** A workshop of chapter 1. Seven has 155 pollen, all his spots and the rocket. The callbacks are mocks. */
-function workshop(first: Partial<View> = {}) {
+function workshop(first: Partial<View> = {}, firstPage: ShopPage = "spitter") {
   const calls = {
     onBuy: vi.fn(),
     onWear: vi.fn(),
@@ -96,6 +99,7 @@ function workshop(first: Partial<View> = {}) {
     const { progress, ...rest } = { ...first, ...next };
     return (
       <PagedWorkshop
+        firstPage={firstPage}
         greeting="promise"
         gamepad={false}
         wayTaken={false}
@@ -138,11 +142,8 @@ async function leave(user: ReturnType<typeof userEvent.setup>, onDone: () => voi
 }
 
 it("shows the things on the workbench with their prices; a click on one buys it, and Continue goes on", async () => {
-  const { calls } = workshop();
+  const { calls } = workshop({}, "basics");
   expect(screen.getByRole("heading", { name: "Workshop" })).toBeVisible();
-  for (const zone of ["Basics", "Special weapon", "Talismans only 1 at a time"]) {
-    expect(screen.getByRole("heading", { name: zone })).toBeVisible();
-  }
   expect(screen.getByRole("img", { name: "Your pollen: 155" })).toBeVisible();
   expect(screen.getByRole("status")).toHaveTextContent("Buy an upgrade");
   const user = userEvent.setup();
@@ -152,6 +153,7 @@ it("shows the things on the workbench with their prices; a click on one buys it,
     }),
   );
   expect(calls.onBuy).toHaveBeenCalledWith("magazine");
+  await openPage(user, /^Special weapons/);
   await user.click(screen.getByRole("button", { name: /^Silk Bomb: .* Buy for 90 pollen$/ }));
   expect(calls.onBuy).toHaveBeenLastCalledWith("silk");
   // After a purchase, the hint is gone: the player knows what to do.
@@ -160,7 +162,7 @@ it("shows the things on the workbench with their prices; a click on one buys it,
 });
 
 it("tells the picture which thing is under the pointer or has the focus, and the bubble says what it does", async () => {
-  const { calls } = workshop();
+  const { calls } = workshop({}, "basics");
   const user = userEvent.setup();
   const strength = screen.getByRole("button", { name: /^More strength:/ });
   const text = "+20 % damage";
@@ -170,12 +172,12 @@ it("tells the picture which thing is under the pointer or has the focus, and the
   expect(screen.getByText(whole(text))).toBeInTheDocument();
   await user.unhover(strength);
   expect(calls.onHover).toHaveBeenLastCalledWith(null);
-  await user.tab();
+  strength.focus();
   expect(calls.onHover).toHaveBeenLastCalledWith("strength");
 });
 
 it("names the pollen that Seven lacks for a thing, and a click on it buys nothing", async () => {
-  const { calls } = workshop();
+  const { calls } = workshop({}, "talismans");
   const cap = screen.getByRole("button", {
     name: /^Acorn cap: .* 200 pollen\. 45 too few$/,
   });
@@ -185,12 +187,15 @@ it("names the pollen that Seven lacks for a thing, and a click on it buys nothin
 });
 
 it("tells a thing at the end of this chapter from a thing that Seven has in full", () => {
-  workshop({
-    progress: {
-      upgrades: { strength: 2, magazine: 5, charges: 0 },
-      talismans: { owned: ["pouch"], worn: ["pouch"], places: 1 },
+  workshop(
+    {
+      progress: {
+        upgrades: { strength: 2, magazine: 5, charges: 0 },
+        talismans: { owned: ["pouch"], worn: ["pouch"], places: 1 },
+      },
     },
-  });
+    "basics",
+  );
   for (const name of [
     "More strength: Comes later",
     "Bigger magazine: Highest step",
@@ -235,9 +240,12 @@ it("sells a spot of Seven at its rising price", async () => {
 });
 
 it("says how many talismans Seven can wear at a time, and what a new one replaces", async () => {
-  const { rerender } = workshop({
-    progress: { talismans: { owned: ["pouch", "acorn"], worn: ["acorn"], places: 1 } },
-  });
+  const { rerender } = workshop(
+    {
+      progress: { talismans: { owned: ["pouch", "acorn"], worn: ["acorn"], places: 1 } },
+    },
+    "talismans",
+  );
   expect(screen.getByRole("heading", { name: /^Talismans.*only 1 at a time$/ })).toBeVisible();
   const user = userEvent.setup();
   const pouch = () => screen.getByRole("button", { name: /^Pollen pouch: / });
@@ -257,9 +265,12 @@ it("says how many talismans Seven can wear at a time, and what a new one replace
 });
 
 it("puts another one on with a click, and opens his gear", async () => {
-  const { calls } = workshop({
-    progress: { talismans: { owned: ["pouch", "acorn"], worn: ["acorn"], places: 1 } },
-  });
+  const { calls } = workshop(
+    {
+      progress: { talismans: { owned: ["pouch", "acorn"], worn: ["acorn"], places: 1 } },
+    },
+    "talismans",
+  );
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: /^Pollen pouch: .* Use it$/ }));
   expect(calls.onWear).toHaveBeenCalledExactlyOnceWith("pouch");
@@ -293,7 +304,7 @@ it("changes between the two ways of a fork with the coin between them, once Seve
 });
 
 it("paints Seven in another color for 10 pollen, if he has them", async () => {
-  const { calls, rerender } = workshop();
+  const { calls, rerender } = workshop({}, "colors");
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Red: In use" }));
   expect(calls.onPaint).not.toHaveBeenCalled();
@@ -305,7 +316,7 @@ it("paints Seven in another color for 10 pollen, if he has them", async () => {
 });
 
 it("shows on the board what the next step of the strength and of the magazine gives", async () => {
-  workshop();
+  workshop({}, "basics");
   const user = userEvent.setup();
   await user.hover(screen.getByRole("button", { name: /^Bigger magazine/ }));
   expect(screen.getByText("→ 28")).toBeVisible();
@@ -373,7 +384,7 @@ it("shows all steps of a way in the bubble, also the ones of a later chapter", a
 });
 
 it("shows the strength and the size of the magazine on the board, with what the upgrade added", () => {
-  const { rerender } = workshop();
+  const { rerender } = workshop({}, "basics");
   expect(screen.getByText("Level 1 of 3")).toBeVisible();
   expect(screen.getByText("24 shots")).toBeVisible();
   rerender({ progress: { upgrades: { ...NO_UPGRADES, strength: 2, magazine: 1 } } });
@@ -412,10 +423,13 @@ it("has room for the three forks in chapter 7: the drums, the snowberries, and t
 
 it("sells the power of each special weapon as its next steps, and changes to one that he owns", async () => {
   const late = { ...STOCK, powerSteps: 3 };
-  const { calls, rerender } = workshop({
-    shop: { stock: late },
-    progress: { pollen: 900, powers: { rocket: 1 } },
-  });
+  const { calls, rerender } = workshop(
+    {
+      shop: { stock: late },
+      progress: { pollen: 900, powers: { rocket: 1 } },
+    },
+    "specials",
+  );
   const user = userEvent.setup();
   await user.click(
     screen.getByRole("button", {
@@ -455,10 +469,13 @@ it("sells the power of each special weapon as its next steps, and changes to one
 });
 
 it("shows the charges of the special weapons on the board, and what one more gives", async () => {
-  workshop({
-    shop: { stock: { ...STOCK, upgrades: { ...STOCK.upgrades, charges: 2 } } },
-    progress: { pollen: 300 },
-  });
+  workshop(
+    {
+      shop: { stock: { ...STOCK, upgrades: { ...STOCK.upgrades, charges: 2 } } },
+      progress: { pollen: 300 },
+    },
+    "basics",
+  );
   await userEvent.setup().hover(screen.getByRole("button", { name: /^Extra charge/ }));
   expect(screen.getByText("4 charges in each level")).toBeVisible();
   expect(screen.getByText("→ 4")).toBeVisible();
@@ -565,17 +582,18 @@ it("closes the pages with nothing to buy: with a check mark, or with a lock when
 });
 
 it("says what a thing with steps does in one line over them, also when Seven has it", async () => {
-  workshop();
+  workshop({}, "specials");
   const user = userEvent.setup();
   await user.hover(screen.getByRole("button", { name: /^Chestnut Rocket/ }));
   expect(screen.getByText(TEXTS.en.itemBriefs.rocket)).toBeVisible();
   expect(screen.getByText(TEXTS.en.powerStarts.rocket)).toBeVisible();
-  await user.hover(screen.getByRole("button", { name: /^More strength/ }));
-  expect(screen.getByText(TEXTS.en.itemBriefs.strength)).toBeVisible();
   // Before he has a weapon, the bubble has its whole text.
   await user.hover(screen.getByRole("button", { name: /^Silk Bomb/ }));
   expect(screen.queryByText(TEXTS.en.itemBriefs.silk)).not.toBeInTheDocument();
   expect(screen.getByText(whole(TEXTS.en.itemTexts.silk))).toBeVisible();
+  await openPage(user, /^Basics/);
+  await user.hover(screen.getByRole("button", { name: /^More strength/ }));
+  expect(screen.getByText(TEXTS.en.itemBriefs.strength)).toBeVisible();
 });
 
 it("shows one page of a large workshop at a time, and each tab says what waits there", async () => {
@@ -615,32 +633,38 @@ it("shows one page of a large workshop at a time, and each tab says what waits t
 
 it("marks the things that are new here and the new steps, and the mark stays after a look", async () => {
   // The workshops before sold the strength, the first step of the stones and the rocket, but not the second step of it.
-  const { calls } = workshop({
-    before: { strength: 2, magazine: 1, pierce: 1, split: 1, rocket: 1, silk: 2 },
-    progress: { ways: { pierce: 1 }, seenTalismans: ["pouch"] },
-  });
-  expect(screen.getByRole("button", { name: /^New: Acorn cap: / })).toBeVisible();
+  const { calls } = workshop(
+    {
+      before: { strength: 2, magazine: 1, pierce: 1, split: 1, rocket: 1, silk: 2 },
+      progress: { ways: { pierce: 1 }, seenTalismans: ["pouch"] },
+    },
+    "specials",
+  );
   const rocket = screen.getByRole("button", { name: /^Upgrade: Chestnut Rocket \(In use\): / });
-  expect(screen.getByRole("button", { name: /^More strength: / })).toBeVisible();
-  expect(screen.getAllByText("New!")).toHaveLength(1);
-  expect(screen.getAllByText("Upgrade!")).toHaveLength(1);
+  // On the thing and on its tab.
+  expect(screen.getAllByText("Upgrade!")).toHaveLength(2);
   const user = userEvent.setup();
   await user.hover(rocket);
   await user.unhover(rocket);
   expect(calls.onHover).toHaveBeenLastCalledWith(null);
   // The mark stays: the player sees what is new until he buys it. A thing that he bought here is not news any more.
-  expect(screen.getByText("Upgrade!")).toBeVisible();
+  expect(screen.getAllByText("Upgrade!")).toHaveLength(2);
   await user.click(rocket);
   expect(calls.onBuy).toHaveBeenCalledWith("rocket");
   expect(screen.queryByText("Upgrade!")).not.toBeInTheDocument();
-  expect(screen.getByText("New!")).toBeVisible();
+  await openPage(user, /^Talismans/);
+  expect(screen.getByRole("button", { name: /^New: Acorn cap: / })).toBeVisible();
+  expect(screen.getByRole("button", { name: /^Pollen pouch: / })).toBeVisible();
 });
 
 it("offers no next step for an upgrade or a spot that Seven cannot buy here", async () => {
-  workshop({
-    shop: { stock: { ...STOCK, upgrades: { strength: 2, magazine: 5, charges: 0 } } },
-    progress: { spots: 7, upgrades: { strength: 2, magazine: 5, charges: 0 } },
-  });
+  workshop(
+    {
+      shop: { stock: { ...STOCK, upgrades: { strength: 2, magazine: 5, charges: 0 } } },
+      progress: { spots: 7, upgrades: { strength: 2, magazine: 5, charges: 0 } },
+    },
+    "basics",
+  );
   const user = userEvent.setup();
   await user.hover(screen.getByRole("button", { name: "Bigger magazine: Highest step" }));
   expect(screen.getByText("Now")).toBeVisible();

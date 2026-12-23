@@ -11,7 +11,8 @@ import { useTexts } from "./texts.ts";
 
 /**
  * The place of the name of each zone: over its mat (`matsOf()`), at the left. Where the tags of the row before hang over the
- * top edge of a mat, the name stands upright at its left edge. On a page of a large workshop, the tab is the name.
+ * top edge of a mat, the name stands upright at its left edge. On a page of a workshop, the tab is the name:
+ * only the label of the talismans stays, to say how many of them Seven can wear at a time.
  */
 const PLACES: Record<ZoneLayout, Partial<Record<BenchZone, string>>> = {
   shop: {
@@ -23,7 +24,7 @@ const PLACES: Record<ZoneLayout, Partial<Record<BenchZone, string>>> = {
   spitter: {},
   basics: {},
   specials: {},
-  talismans: {},
+  talismans: { talisman: "top-[25%] right-[18%]" },
   colors: {},
   gear: {
     weapon: "top-[28.8%] left-[1.6%]",
@@ -59,12 +60,17 @@ export function BenchZones({
           zone === "special" && twoRows ? HIGH_SIGN : PLACES[layout][zone],
         )}
       >
-        {texts.benchZones[zone]}
+        <span className={cn(layout === "talismans" && "sr-only")}>{texts.benchZones[zone]}</span>
         {zone === "talisman" && " "}
         {/* The space keeps the two parts apart for a screen reader. */}
         {zone === "talisman" && " "}
         {zone === "talisman" && (
-          <span className="ml-[0.6cqw] tracking-normal text-[#8a3412] normal-case">
+          <span
+            className={cn(
+              "tracking-normal text-[#8a3412] normal-case",
+              layout !== "talismans" && "ml-[0.6cqw]",
+            )}
+          >
             {texts.talismanLimit(talismanPlaces)}
           </span>
         )}

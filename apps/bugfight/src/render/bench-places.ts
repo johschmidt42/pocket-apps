@@ -21,9 +21,9 @@ export type ZoneLayout = ShopLayout | "gear";
  * - "special" and "talisman": the special weapons and the talismans, at the right, between the weapon and Seven.
  *
  * These layouts use the bench:
- * - "shop": the workshop of chapter 1 and 2, with up to two big pairs of ways in one row, and the basics under them. The
- *   mechanic stands at the top right, Seven at the bottom right.
- * - The pages of the workshop from chapter 3 on (`SHOP_PAGES`). All things on one bench were too close to each other
+ * - "shop": one bench without pages. Only the workshop of the tutorial uses it, with just a spot. The mechanic stands at the top
+ *   right, Seven at the bottom right.
+ * - The pages of the workshop from chapter 1 on (`SHOP_PAGES`). All things on one bench were too close to each other
  *   (the user, 2026-12-22). Tabs over the bench change the page, and only the things of the open page lie there:
  *   - "spitter": three pairs in the first row: the stones, the barrel and the drum. Under the stones lies what comes on top of
  *     them, the coating, and under the barrel its attachment. The place under the drum is free for the fork of chapter 8.
@@ -48,7 +48,7 @@ export type BenchLayout = ZoneLayout | "choice" | "gift";
  * column. The HTML puts the button of a thing there (`ui/offer-places.ts`).
  */
 export const BENCH_PLACES = {
-  // The workshop of chapter 1 and 2: two pairs (a), and two columns at the right (c, d).
+  // The bench without pages: two pairs (a), and two columns at the right (c, d).
   a1: { x: -686, y: 160, fill: 92 },
   a2: { x: -504, y: 160, fill: 92 },
   a3: { x: -286, y: 160, fill: 92 },
@@ -185,9 +185,12 @@ export function firstPageOf(offers: readonly Offer[]): ShopPage {
   return SHOP_PAGES.find((page) => saleOn(offers, page) === "open") ?? "colors";
 }
 
-/** The layout of a workshop with these things: when they have no room on one bench, it shows one page at a time. */
+/**
+ * The layout of a workshop with these things: it shows one page at a time, from chapter 1 on (the user, 2026-12-23). The workshop
+ * of the tutorial sells only a spot, which has no page: it is one bench without tabs.
+ */
 export function shopLayoutOf(items: readonly WorkbenchItem[], page: ShopPage): ShopLayout {
-  return placed(items, "shop").length < items.length ? page : "shop";
+  return items.some((item) => pageOf(item) !== null) ? page : "shop";
 }
 
 /**
