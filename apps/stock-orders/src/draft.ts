@@ -4,8 +4,9 @@
 import { centsToInput, parseEuro } from "@pocket-apps/core/euro";
 import { parseNumber } from "@pocket-apps/core/numbers";
 import { z } from "zod";
+import { expectedCents, fits } from "./order-sum.ts";
 import { isSameSecurity, type Security } from "./orders.ts";
-import { KINDS, type Kind, type Order } from "./schema.ts";
+import { KINDS, type Order } from "./schema.ts";
 import { cleanId, isIsin, isWkn } from "./security-ids.ts";
 
 export const draftSchema = z.object({
@@ -111,12 +112,6 @@ function centsOrZero(text: string): number | null {
   return text.trim() === "" ? 0 : parseEuro(text);
 }
 
-/** The amount in cents that follows from shares, price, fees and taxes. */
-function expectedCents(kind: Kind, value: number, fees: number, tax: number): number {
-  const costs = fees + tax;
-  return Math.round(value * 100) + (kind === "buy" ? costs : -costs);
-}
-
 export type SumState =
   /** A number is missing or wrong. */
   | { kind: "open" }
@@ -124,23 +119,25 @@ export type SumState =
   | { kind: "missing" | "different"; expected: number }
   | { kind: "fits" };
 
-/**
- * Compares the amount with shares × price and the costs. The bank rounds the shares and the price
- * before it prints them, so a small difference is normal.
- */
+/** Compares the amount with shares × price and the costs. */
 export function sumState(draft: Draft): SumState {
   const shares = parseNumber(draft.shares);
   const price = parseNumber(draft.price);
   const fees = centsOrZero(draft.fees);
   const tax = centsOrZero(draft.tax);
   if (shares === null || price === null || fees === null || tax === null) return { kind: "open" };
-  const expected = expectedCents(draft.kind, shares * price, fees, tax);
+  const expected = expectedCents({
+    kind: draft.kind,
+    shares,
+    price,
+    feesCents: fees,
+    taxCents: tax,
+  });
   if (expected <= 0) return { kind: "open" };
   if (draft.total.trim() === "") return { kind: "missing", expected };
   const total = parseEuro(draft.total);
   if (total === null) return { kind: "open" };
-  const tolerance = 1 + price * 0.05 + shares * 0.5;
-  return Math.abs(total - expected) <= tolerance
+  return fits({ shares, price, totalCents: total }, expected)
     ? { kind: "fits" }
     : { kind: "different", expected };
 }
