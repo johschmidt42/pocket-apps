@@ -22,6 +22,8 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-ai: var(--ai);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
   --color-chart-other: var(--chart-other);
   --color-chart-8: var(--chart-8);
   --color-chart-7: var(--chart-7);
@@ -91,6 +93,9 @@
   --input: oklch(0.923 0.003 48.717);
   --ring: oklch(0.709 0.01 56.259);
   /* Categorical chart colors. Keep this order: it is the order that the dataviz palette check passed. */
+  /* Money that comes in and goes out, as text and in charts. */
+  --income: #0f7a52;
+  --expense: #c8322f;
   --chart-1: #2a78d6;
   --chart-2: #eb6834;
   --chart-3: #1baf7a;
@@ -132,6 +137,8 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.553 0.013 58.071);
+  --income: #3ccf91;
+  --expense: #f28482;
   --chart-1: #3987e5;
   --chart-2: #d95926;
   --chart-3: #199e70;

@@ -14,4 +14,9 @@ describe("EuroInput", () => {
     expect(screen.getByLabelText("Betrag")).toHaveClass("font-medium");
     expect(screen.getAllByText("€")).toHaveLength(2);
   });
+
+  it("has a full keyboard for an amount that can be negative", () => {
+    render(<EuroInput aria-label="Betrag" signed />);
+    expect(screen.getByLabelText("Betrag")).toHaveAttribute("inputmode", "text");
+  });
 });

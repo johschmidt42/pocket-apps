@@ -67,8 +67,8 @@ packages/core/             Shared code:
   src/ai/                  AI for all apps: useAi(), the settings dialog, the notices and the chat
                            about one thing (AiChatDialog). README.md.
   src/euro/                formatEuro(), parseEuro(), centsToInput() for amounts in cents, and EuroInput.
-  src/receipt-file/        The photo or PDF file of a receipt (belege, einkaeufe, stock-orders): drop and paste
-                           (useFileDrop), the message to the AI, the file in the app folder
+  src/receipt-file/        The photo or PDF file of a receipt (belege, einkaeufe, stock-orders,
+                           auszuege): drop and paste (useFileDrop), the message to the AI, the file in the app folder
                            (storeReceiptFile), its card in the form (ReceiptFileCard), its view
                            (ReceiptFileView) and the photo of one line (LinePhoto).
   src/numbers.ts           parseNumber() for German number inputs ("1.234,5").
