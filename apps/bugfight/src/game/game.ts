@@ -1,6 +1,4 @@
-import { withLamps } from "../content/lamps.ts";
-import { withFlytraps } from "../content/flytraps.ts";
-import { withSeedheads } from "../content/seedheads.ts";
+import { withPlaceThings } from "../content/place-things.ts";
 import { firstPageOf, SHOP_PAGES, shopLayoutOf, type ShopPage } from "../render/bench-places.ts";
 import { createFramePacer, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, pixelsOf, type GraphicsSettings } from "../content/graphics.ts";
@@ -98,6 +96,7 @@ import {
   SEED_BARRELS,
   SEED_COATS,
   SEED_TOPS,
+  SEED_TRIGGERS,
   SEED_CORES,
   SEED_DRUMS,
   SPECIAL,
@@ -110,6 +109,7 @@ import {
   type SeedCore,
   type SeedDrum,
   type SeedTop,
+  type SeedTrigger,
   type PrimaryWeapon,
   type SpecialWeapon,
   type WeaponName,
@@ -645,6 +645,8 @@ export type GameOptions = {
   drum?: SeedDrum;
   /** The attachment on the barrel: none, a fan or a sight. */
   top?: SeedTop;
+  /** The trigger: plain, rapid or drawn. */
+  trigger?: SeedTrigger;
   /** The step of all these ways, from 1 to `WAY_STEPS`. */
   steps?: number;
   /** Seven owns all that the workshops sell, on its last step (`withAllOwned()`). Only with `campaign`. */
@@ -770,7 +772,7 @@ function numberOf(query: URLSearchParams, name: string): number | undefined {
  * - `?crawl=rack` (`WOODLOUSE_ENTRIES` or `COCKROACH_ENTRIES`): the way in of the runners on the floor.
  * - `?special=silk` (or `rocket`, `berries`, `balsam`, `cork`), `?core=pierce` (or `split`), `?coat=chili` (or `resin`: the
  *   coating on top of the stones; the old `?core=chili` gives plain stones with it), `?barrel=double` (or `long`),
- *   `?drum=big` (or `fast`, `refill`, `finale`), `?top=fan` (or `sight`: the attachment), `?steps=2` (the step of the
+ *   `?drum=big` (or `fast`, `refill`, `finale`), `?top=fan` (or `sight`: the attachment), `?trigger=rapid` (or `drawn`), `?steps=2` (the step of the
  *   ways and of the special weapon).
  * - `?owned=all`: with `?campaign=`, Seven owns all that the workshops sell, on its last step.
  * - `?talisman=amber` (or another name in `TALISMANS`), or a list: `?talisman=pouch,clover,jelly`. Seven wears them in the
@@ -843,6 +845,8 @@ export function readOptions(search: string): GameOptions {
   if (drum !== null && isOneOf(SEED_DRUMS, drum)) options.drum = drum;
   const top = query.get("top");
   if (top !== null && isOneOf(SEED_TOPS, top)) options.top = top;
+  const trigger = query.get("trigger");
+  if (trigger !== null && isOneOf(SEED_TRIGGERS, trigger)) options.trigger = trigger;
   const steps = numberOf(query, "steps");
   if (steps !== undefined) options.steps = Math.min(Math.max(Math.round(steps), 1), WAY_STEPS);
   if (query.get("owned") === "all") options.allOwned = true;
@@ -949,9 +953,10 @@ export function createGame(
   else if (options.campaign !== undefined) progress = progressBefore(options.campaign);
   if (options.campaign !== undefined && options.allOwned === true)
     progress = withAllOwned(progress);
-  // A test start of a level of the campaign with "?core=", "?coat=", "?barrel=", "?drum=" or "?top=": the player took this way
-  // at its fork.
-  for (const way of [options.core, options.coat, options.barrel, options.drum, options.top]) {
+  // A test start of a level of the campaign with "?core=", "?coat=", "?barrel=", "?drum=", "?top=" or "?trigger=": the player
+  // took this way at its fork.
+  const { core, coat, barrel, drum, top, trigger } = options;
+  for (const way of [core, coat, barrel, drum, top, trigger]) {
     if (options.campaign !== undefined && way !== undefined && isOneOf(FORK_WAYS, way)) {
       const { steps = 1 } = options;
       progress = {
@@ -1057,16 +1062,14 @@ export function createGame(
     // the address goes on top, also in the campaign.
     const patterns = patternsOn(scene);
     // The free play in a form of the cellar (`?form=`) has its lamps too, a form of the greenhouse its flytraps, and a form
-    // of the sunflower field its ripe heads. A level has them already.
+    // of the sunflower field its ripe heads, a form of the cave its cocoons, and one of the autumn garden its chestnut husks. A level has them already.
     const bossOfPlay = mode !== "campaign" && round.fight === "boss";
     const inPlace = wavesOfGame().map((wave, index) =>
       withCrawlers(
-        withSeedheads(
-          withFlytraps(withLamps(wave, options.form, bossOfPlay), options.form, bossOfPlay),
-          scene,
-          options.form,
-          !bossOfPlay && options.hazard === undefined,
-        ),
+        withPlaceThings(wave, scene, options.form, {
+          boss: bossOfPlay,
+          plain: !bossOfPlay && options.hazard === undefined,
+        }),
         {
           ...(mode === "campaign"
             ? {}
@@ -1141,11 +1144,13 @@ export function createGame(
     created.player.barrel = options.barrel ?? forks.barrel;
     created.player.drum = options.drum ?? forks.drum;
     created.player.top = options.top ?? forks.top;
+    created.player.trigger = options.trigger ?? forks.trigger;
     created.player.coreStep = options.steps ?? steps.core;
     created.player.coatStep = options.steps ?? steps.coat;
     created.player.barrelStep = options.steps ?? steps.barrel;
     created.player.drumStep = options.steps ?? steps.drum;
     created.player.topStep = options.steps ?? steps.top;
+    created.player.triggerStep = options.steps ?? steps.trigger;
     created.player.swivelLimit = swivelLimitOf(barrelAim);
     created.player.gauges.seeds = fullMagazine(magazineOfPlayer("seeds", created.player));
     created.player.onlyPrimary = mode === "campaign" && level !== null && onlyPrimaryIn(level);
@@ -1534,6 +1539,7 @@ export function createGame(
   const benchWeapon = (): Workbench["weapon"] => ({
     barrel: progress.forks.barrel,
     top: progress.forks.top,
+    trigger: progress.forks.trigger,
     level: 1 + progress.upgrades.strength,
   });
   /** The things on the bench of a workshop: first its gifts or the two things of its choice, then all offers. */

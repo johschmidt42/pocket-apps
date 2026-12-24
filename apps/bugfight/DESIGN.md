@@ -948,6 +948,81 @@ Chapter 7 of the campaign is in the sunflower field. Each level shows its own pa
 
 **The numbers.** Painting time of all four layers, the median of five runs on the computer of the user: edge 297, rows 331, blossoms 393, gale 372, wildflowers 281, stubble 281, scarecrow 310 and sunset 360 ms. In the same run: the free play field 178, the orchid house 288 and the potting bench 183 ms. `rows` and `gale` paint their plants and ears as stamps (`stampFor`): a thing is painted one time and copied. Before, they took 466 ms each.
 
+### The forms of the cave (built on 2026-12-23)
+
+Chapter 8 of the campaign is in the cave. Each level shows its own part of it (Claude's choice, 2026-12-23). The list is `CAVE_FORMS` in `src/content/scenes.ts`. The pictures are `CAVE_ARTS` in `src/render/cave-forms.ts`. Each form has its own painter (`cave-<form>-painter.ts`). The tools that all of them use (the ground, silk, funnel webs, ropes, wrapped prey, stones, dripstones, the rock near the camera) are in `cave-form-kit.ts`. The math of the shapes is in `cave-form-shapes.ts`. The free play shows the old cave with no form, as before. To look at a form: `?scene=cave&form=lake&hide_ui=true`.
+
+**The idea: the way down.** Seven comes in from the daylight. With each level, he is deeper in the cave and nearer to the giant spider. All is seen straight from above.
+
+| Form          | The ground                                      | The things on it                                                | The light                     | What moves                                            |
+| ------------- | ----------------------------------------------- | --------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------- |
+| `mouth`       | Trodden earth, moss and short grass             | Roots, ferns, tufts, stones, heaps of dry leaves                | Daylight in warm pools        | Ants, spiders, butterflies, gnats, leaves in the wind |
+| `dripstones`  | Pale wet stone in terraces with low rims, water | Groups of dripstones, pools with cave pearls                    | The last daylight, pale       | Rings of drops, light on the water, some spiders      |
+| `crystals`    | Flat broken faces of dark stone                 | Clusters of crystals: dull violet, smoky, brown rose, clear     | Cool, a colored light at each | Small glints. Nothing lives here                      |
+| `silk`        | Dark rock under old dust                        | Gray sheets of silk, funnel webs, wrapped prey, long threads    | Flat and cold                 | Many small spiders, the silk moves in the air         |
+| `glowthreads` | Wet black rock                                  | Some hundred lights of glowworms with threads, round stones     | Nearly dark, green teal       | The lights get weaker and stronger                    |
+| `burrows`     | Warm sand in ripples, banks of red clay         | Round lids of trapdoor spiders with threads as rays, dry roots  | Warm                          | Ants, spiders                                         |
+| `roost`       | Guano in heaps                                  | Small mushrooms, thin bones, stones, sleeping bats at the edges | Moonlight from two shafts     | Beetles, the shades of bats                           |
+| `lake`        | Black still water, green near the banks         | Pale banks in low steps, dripstones, skins of lime on the water | Faint, as in a mirror         | Blind fish, shrimps, rare rings of drops              |
+| `larder`      | A brown carpet of silk in soft folds            | Large cocoons, ropes, old webs, wing cases of beetles           | Dim and warm, from nowhere    | Small spiders                                         |
+| `lair`        | A black shaft with ledges, rock around it       | Ropes that hold on to the rock and get lost in the dark         | Daylight from far above       | Nothing: the arena of the boss                        |
+
+- **The ground is a relief.** A painter gives a height for each place (`reliefSheet`). The kit computes the light of each pixel from the slope: the light comes from the top left. A ramp of colors for each material goes from the shade to the light. Thus rock, sand and earth have real volume, with no outlines. The picture has 640 x 1280 pixels. The stones, the grit and the grass on it are strokes in full size.
+- **The arena.** The flight stops when the shaft of `lair` is in the middle. `CAVE_SHAFT` in `src/content/scenes.ts` gives its place and its radius in units of the field (640 around the middle). A test compares it with the painting. The painting has no web over the shaft: the web is a part of the fight.
+- **Two new walkers:** `beetle` and `shrimp` (`src/render/cave-walkers.ts`). They are in the one mesh of the walkers.
+- **The shades of the bats** are "fish" with `wings: true` (`Fish` in `scene-art.ts`): their wings beat, and they lie over the things on the ground.
+- **The colors.** Nothing is pink, golden or bright blue. The silk is gray, never the cream white of the stones of Seven. Tests check the painted colors.
+- **What failed.** Dripstones with small round cups and even rings: they looked like something else. Now they have a broad top with folds. Sheets of silk with six corners: they looked like stars from a comic. Now they have about ten corners and nearly straight edges. Even terraces with high rims: they looked like the lines of a map. Soft mist over a very dark ground: its edge shows as rings, thus `glowthreads`, `lake` and `lair` have none. A shaft of light over the black shaft: the same rings.
+
+**The numbers.** Painting time of all four layers, the median of five runs in a headless browser, while other work ran on the computer: mouth 414, dripstones 420, crystals 326, silk 453, glowthreads 219, burrows 338, roost 371, lake 460, larder 388 and lair 444 ms. In the same runs: `blossoms` of the sunflower field 296 and `rows` 339 ms.
+
+### The forms of the autumn garden (built on 2026-12-23)
+
+Chapter 9 of the campaign is in the autumn garden. Each level shows its own part of it. The list is `AUTUMN_FORMS` in `src/content/scenes.ts`. The pictures are `AUTUMN_ARTS` in `src/render/autumn-forms.ts`. Each form has its own painter (`autumn-<form>-painter.ts`). The things are in files of their own: `autumn-fruit-things.ts` (fruit, ladder, basket), `autumn-wood-things.ts` (logs, split wood, axe), `autumn-pumpkin-things.ts`, `autumn-compost-things.ts`, `autumn-garden-things.ts` (cabbage, feather, stake, rake) and `autumn-puddle.ts`. The tools that all of them use (fallen leaves as stamps, twigs, chestnuts, webs) are in `autumn-form-kit.ts`. The math of the shapes is in `autumn-form-shapes.ts`. The free play shows the old garden with no form, as before. To see a form: `?scene=autumn&form=orchard&hide_ui=true`. Claude's choice, 2026-12-23.
+
+**The idea: the autumn passes.** The way begins in the golden afternoon under the apple trees. It goes through storm, fog and the first frost. It ends on the great heap of leaves in the last red light. Only `leafpile` has a carpet of leaves in the middle: each other form has its own ground. All is seen straight from above.
+
+| Form        | The ground                                | The things on it                                                   | The light                     | What moves                            |
+| ----------- | ----------------------------------------- | ------------------------------------------------------------------ | ----------------------------- | ------------------------------------- |
+| `orchard`   | Long dry grass                            | Apples, pears and plums (some bitten or with mold), ladder, basket | Golden afternoon              | Wasps at the fruit, flies             |
+| `oak`       | Green moss                                | Great roots with moss, acorns, empty cups, ferns                   | Green shade, spots of sun     | Ants on two roots                     |
+| `chestnuts` | A way of raked gravel, grass at the sides | Leaves like hands, open husks, nuts, a bench                       | Pale gray day                 | Wolf spiders                          |
+| `ivy`       | The garden, deep below and slower         | Large stones of the wall, lichen, ivy with its green flowers       | Honey                         | Bumblebees                            |
+| `woodpile`  | A yard with sawdust                       | The pile of long logs, split wood, the block with its axe          | Dull brown day                | Nothing: the arena of the Drillmaster |
+| `pumpkins`  | Wet dark earth, puddles, straw            | Big dull orange pumpkins, leaves, vines with tendrils              | Weak sun after the rain       | Wolf spiders, gnats                   |
+| `meadow`    | Mown grass in stripes                     | Rows of hay, molehills, puddles                                    | Gray storm                    | Waves, shade of clouds, flying leaves |
+| `fog`       | Bare gray earth in low ridges             | Cabbages, stakes, webs with dew, feathers of a crow                | Gray morning from all sides   | Banks of fog: the arena of the crow   |
+| `frost`     | Hard dark earth with rime, frozen puddles | Leaves and twigs with a crust of rime, stiff grass                 | Dull moon                     | A few spiders                         |
+| `feast`     | Dark mull between two old boards          | Carved pumpkins, peels, shells, cobs, old fruit, mushrooms         | Dusk, a dim light in the face | Steam, flies, ants                    |
+| `leafpile`  | Evening lawn                              | The heap of leaves (about 1540 wide), rake, basket                 | Last red light from the left  | Nothing: the arena of the end boss    |
+
+- **The arenas.** `woodpile`, `fog` and `leafpile` have an `arena` in the middle of the tile: the flight stops there. Nothing flies and nothing walks there. The middle is calm: the logs are dark there and have no moss and no holes, and a soft shade lies on the top of the heap.
+- **The wall is high.** In `ivy`, the garden below moves at 17, and the wall at 28 (`AUTUMN_FORM_SPEED`). All other forms have one speed for the ground and the things.
+- **The leaves.** All fallen leaves come from one function (`paintAutumnLeaf`): maple, oak, apple, heart, horse chestnut and ivy. One half of a leaf is always in the shade. The option `frost` puts the rime on its edge. The rime is a gray green, not white and not blue.
+- **The fog is thin.** The two films have at most 28 % and 20 %. They lie under the enemies.
+- **The colors.** Nothing is pink, golden or bright blue. Tests check the painted colors, the films and the flying leaves. The red brown enemies show on moss, gravel, stone, gray earth and dark mull. Leaves lie mostly at the sides.
+- **No side view.** No form is painted for the turned camera: the light would come from the wrong side.
+
+**Contrast.** Measured in screenshots of the game (HSL, the median of the middle third of the field). "Lightest" is the value that only 2 % of the area pass (dust included).
+
+| Form        | Hue | Lightness | Saturation | Lightest | Painting time |
+| ----------- | --- | --------- | ---------- | -------- | ------------- |
+| `orchard`   | 48  | 20 %      | 36 %       | 35 %     | 419 ms        |
+| `oak`       | 91  | 17 %      | 22 %       | 27 %     | 415 ms        |
+| `chestnuts` | 35  | 26 %      | 11 %       | 34 %     | 446 ms        |
+| `ivy`       | 37  | 28 %      | 20 %       | 38 %     | 375 ms        |
+| `woodpile`  | 29  | 21 %      | 27 %       | 33 %     | 304 ms        |
+| `pumpkins`  | 27  | 14 %      | 26 %       | 24 %     | 339 ms        |
+| `meadow`    | 96  | 20 %      | 13 %       | 28 %     | 236 ms        |
+| `fog`       | 42  | 25 %      | 6 %        | 31 %     | 223 ms        |
+| `frost`     | 180 | 13 %      | 8 %        | 28 %     | 264 ms        |
+| `feast`     | 20  | 13 %      | 18 %       | 25 %     | 237 ms        |
+| `leafpile`  | 19  | 11 %      | 29 %       | -        | 464 ms        |
+
+The painting time is all four layers, the median of three runs on the computer of the user. In an earlier run on the same day, the forms of the sunflower field took 282 ms (`stubble`) to 379 ms (`blossoms`). The values of `leafpile` are from the middle of its arena, in a fight.
+
+- **What failed.** Puddles from several round bays with a shade at each edge: they looked like stones. Now one outline goes around the whole puddle. Thin curled peels: they looked like worms. The lines of the rake on the gravel and the ridges in the fog as dark strokes: they looked like corrugated iron. Haze that looked good in the painting alone: in the game it made the ivy brown and hid the heap. Regular dots of mold: the apple looked like a strawberry. Red leaves on the meadow: they looked like enemies.
+
 ### The painted cave (built in version 26.0)
 
 The tenth scene is a cave on the ground, seen from above: a long cave under rocks and roots, where many spiders live. Daylight falls in through gaps in the roof. The user asked for it before the winter: "a location on the ground, a kind of cave, but light comes in from outside", with many spiders. It is the home of the cocoons that come later as a part of the game (a shot cocoon releases spiderlings, see the plan of the campaign). The painter (`src/render/cave-painter.ts`) was written in the main session.
@@ -1449,6 +1524,33 @@ With the first values, both were equal in all. The fan is better against waves, 
 
 **Logic:** `src/sim/attachment.ts` (the fan and the crank), `src/sim/cork.ts`, `src/sim/rubber.ts` and `src/sim/seeds.ts`. Pictures: `src/models/attachments.ts`, `src/render/cork-look.ts`, `src/render/player-view.ts` (the wheel of the crank) and `src/render/shop-effects.ts`. The new events play existing sounds until they have their own ones. To test a way, use `?campaign=<level>&barrel=double&top=crank&steps=3`. To test the cork, add `&special=cork`.
 
+### The trigger, the fork of chapter 8 (Claude's choice, 2026-12-23)
+
+The trigger ("Abzug", `TRIGGER_FORK`, the field `forks.trigger`) decides how Seven fires. It replaces no other part and works with all of them. It has three steps, as the coating, the attachment and the drum. The steps 2 and 3 cost 280 and 400 pollen.
+
+- **The rapid fire** ("Dauerfeuer", `rapid`). While Seven fires without a pause, the gun gets warm. After 2 seconds, it fires 18 %, 26 % or 34 % more shots per second. Without a shot, it is cold after 0.6 seconds. A reload is a pause too.
+  - The rush of sugar and the warm gun do not multiply: the faster one counts.
+  - The player sees a steady amber glow at the muzzle that grows, amber tails behind plain stones, and a brass wheel on Seven that turns and gets red-hot. The shot gets up to two half tones higher. The glow does not beat: only the finale drum beats.
+- **The drawn shot** ("Spannschuss", `drawn`). After 1.1 seconds without a shot, the next stone is a big one: 4, 6 or 8 times the damage, 1.9 times as large. An empty drum that is full again gives a big stone too, also when the dragonfly wing fills it faster.
+  - The big stone flies on through each enemy that it kills. At the first enemy that stands, it works as each other stone: it pierces, splits or stops.
+  - A double barrel fires two big stones. The small stones of the fan and the stones of the whirl spring stay plain. A big stone is never a power shot, and the count of the power shots waits. A blast stone of the finale drum stays a blast stone; the big stone waits for the next shot.
+  - The player sees a pale glow that comes together, then a star of light at the muzzle, with a quiet click. On Seven, a brass hammer goes back. At the shot, the picture of Seven jumps back by 13 units. Seven does not move in the sim.
+- **Known risk:** both ways are near to things that the user removed. The crank also made the fire faster ("deutlich zu stark", 2026-12-21), and the rest pulse also gave strong shots after a pause ("dull", 2026-12-10). Thus the rapid fire is cold at once in a pause, and the drawn shot is one big stone with its own look and its own use.
+- **The balance.** Measured with the bot (Seven cannot die, the strength 7, the magazine 5). The gun A has the double barrel, piercing stones, chili, the refill drum and the fan. The gun B has the long barrel, splitting stones, resin, the finale drum and the sight. The time as a part of the time without a trigger, for the steps 1, 2 and 3:
+
+  | Test                              | Rapid fire   | Drawn shot   |
+  | --------------------------------- | ------------ | ------------ |
+  | 7 levels of chapter 7, 2 games, A | 96, 95, 95 % | 91, 90, 93 % |
+  | 7 levels of chapter 7, 2 games, B | 96, 97, 95 % | 97, 94, 96 % |
+  | 5 bosses, 1 game, A               | 94, 90, 86 % | 91, 87, 85 % |
+  | 5 bosses, 1 game, B               | 94, 90, 89 % | 93, 88, 87 % |
+
+  The bosses are the diva, the black biker, the Green Knight, the mantis and the atlas moth. A game stops after 300 seconds: with the gun A, the Green Knight reached that limit. The noise is 2 to 3 %. The damage on one enemy that stands still, with the gun A: the rapid fire 109, 115 and 116 %, the drawn shot 106, 110 and 115 % when Seven holds the button, and 108, 119 and 131 % when he rests after a half drum. With the finale drum, a player must not rest: that drum wants to be empty (81 to 96 %).
+
+**The data file.** The trigger is a new field in `campaign.forks`, `setup.gear.forks` and `setup.gear.steps`. Thus the data file has the schema version 24 (`src/migrations/to-v24.ts`): an old file gets the plain trigger.
+
+**Logic:** `src/sim/trigger.ts`, `src/sim/seeds.ts` and `flyOn()` in `src/sim/hits.ts`. The numbers are in `triggers` of `SEED_SHOOTER`. The bot: `src/sim/bot-trigger.ts`. Pictures: `src/models/triggers.ts`, `src/render/trigger-view.ts` and `src/render/player-view.ts` (the recoil). To test a way in the free play, use `?trigger=drawn&steps=3&level=7`. With `?campaign=<level>`, `&trigger=rapid` gives Seven this way.
+
 ### The clay pot of the workshops of chapter 6 (2026-12-21)
 
 The workshops of the greenhouse stand on a large clay pot: the stand "pot" in `SHOP_STANDS`, the kind "pot" of `mound-painter.ts`, and the pictures in `src/render/pot-stand-painter.ts`. CAMPAIGN.md ("Chapter 6") asks for it. The look is Claude's choice, 2026-12-21. It has the same shape as the barrel of chapter 5: a 3D shape with the perspective of the tall tree, a painted top, painted sides and a painted foot. The spider is the mechanic.
@@ -1471,6 +1573,16 @@ The workshops of the sunflower field stand on a giant sunflower that is open to 
 - **It sways a little,** as the raft of the pond rocks: a flower is on a stalk, not on the ground.
 - **The colors** are dull, so that the petals do not look like pollen or like an enemy. A unit test checks that no color is the pink of the shots or the gold of the pollen.
 - **To see it:** `?campaign=field-workshop`. The test `view.test.ts` ("shows a giant sunflower in the field") builds it.
+
+### The geode and the pumpkin: the stands of chapters 8 and 9 (Claude's choice, 2026-12-23)
+
+Both are stands in `SHOP_STANDS` and kinds of `mound-painter.ts`, with the same shape as the clay pot: painted top, painted sides and a painted foot. Seven lands at the same place. The spider is the mechanic.
+
+- **"geode"** (the cave, `src/render/geode-stand-painter.ts`): a round stone, broken open. A crown of dull violet, smoky and gray crystals points to the middle, with some large groups, so that the row is not even. The crystals are short at the bottle cap. The floor is dark polished agate with rings. The light is a glass with glowing fungi behind the bench: pale green, weak, and it breathes slowly. It shines on the crystals near it. The shell is lighter than the floor of the cave, so that the stand is clear to see. A tray of sorted stones, a pick and loose crystals are on the floor, and two shards of the shell lie on the ground.
+- **"pumpkin"** (the autumn garden, `src/render/pumpkin-stand-painter.ts`): a giant dull orange pumpkin with twelve deep ribs. The ribs are in the 3D shape (`pumpkinLump()`), and the painted grooves fit to them. In the cut opening lies a floor of boards. The warm light from inside shines through the gaps. Straw, a heap of seeds, a small saw, half a hazelnut with nails and red-brown leaves are on it. The lid with its stem lies on the ground at the left.
+- **The foot over the plants.** The lid and the shards are large. Thus their picture is drawn over the plants of the ground (`WIDE_FEET` in `mound-view.ts`). three.js sorts clear shapes by the middle of their sphere: the foot has its own sphere for this.
+- **Not used:** open pockets with crystals in the side of the stone. They looked like a mouth with teeth.
+- **To see them:** put the `stand` into the `shop` of a workshop level, then `?campaign=<id of that level>`. The test `view.test.ts` ("shows the stand geode in its scene") builds both.
 
 ## 9. Enemies and waves
 
@@ -2454,6 +2566,124 @@ Claude's choice, 2026-12-22. The armored diver of the field ("Click Beetles", "S
 - **The balance:** 880 hit points. With the gear at the start of chapter 7, the bot wins in 11.5 to 12.0 seconds with 4 to 6 spots left; against 7 beetles in 12.3 to 19.4 seconds. With the locusts: 13.3 to 21.9 seconds, 6 to 7 spots left. A player who does nothing loses all 7 spots in 14 seconds.
 
 On the setup screen, both kinds are in the family "Field" ("Feld"): the families "Flyers" and "Beetles" have no more room. The prompts of their sounds are in `sound-library/ch7-hoppers.tsv` (8 sounds, one take each).
+
+### The springtail (built on 2026-12-23 for chapter 8)
+
+Claude's choice, 2026-12-23. The popcorn of the cave ("Springtails", "Springschwänze"; the choice `springtails`, 48 springtails in two crowds). Its one idea: **one flip scares the next ones: the player can start the chain.** The numbers are in `SPRINGTAIL` in `src/content/cave-jumpers.ts`. The sim is in `src/sim/springtails.ts`, the bumps in `src/sim/springtail-bumps.ts`, the figure in `src/models/springtail.ts`, the marks on the floor of all three kinds in `src/render/cave-jumpers-view.ts`. In a wave: `springtails: { count: 48 }`. A crowd has at most 26.
+
+- **The real animal:** the round springtails (Symphypleona) have a fork under their tail. The fork is under tension. When something scares the animal, the fork snaps down and throws it through the air, over and over.
+- **The crowd:** it strolls over the upper half of the field. Each one dances around its own place. They have four dull colors: amber, plum, moss and rust.
+- **The flip of their own:** each 1.7 seconds, the one nearest to Seven crouches (0.42 seconds, the warning) and flips at him. Its flip scares the ones less than 92 units away, for 2 steps of the chain. With 8 or fewer, they flip each 0.8 seconds.
+- **The flight:** two hops in a straight line. They bounce off the edges and off each other. High in a hop, a springtail is over Seven and does not hurt. Each landing scatters 2 pink drops. Then it lies on its back for 0.9 seconds.
+- **The wild chain:** a hit on a springtail on the floor scares the ones around it, for 5 steps. In this chain, each bump costs both of them 16 hit points, a bump into another enemy costs that enemy 60, and a landing scatters only 1 drop.
+- **The balance:** 30 hit points. With the gear at the end of chapter 7, the bot wins in 9.6 to 18.1 seconds with all 7 spots. A player who does nothing loses in 15 seconds.
+
+### The cave cricket (built on 2026-12-23 for chapter 8)
+
+Claude's choice, 2026-12-23. The blind leaper of the cave ("Cave Crickets", "Höhlenschrecken"; the choice `cavecrickets`, 5 crickets). Its one idea: **its feelers are the warning: where a tip finds Seven, it leaps next.** The numbers are in `CAVE_CRICKET` in `src/content/cave-jumpers.ts`. The sim is in `src/sim/cavecrickets.ts`, the figure in `src/models/cavecricket.ts`. In a wave: `cavecrickets: { count: 5, top: 345 }`. 3 to 6 are good.
+
+- **The real animal:** the cave cricket (Rhaphidophoridae) has no wings and cannot sing. It has a high hump. It sees nearly nothing, and feels its way with feelers that are many times as long as its body.
+- **The feelers:** it sits on a side wall. Its two feelers are 790 units long and sweep the field. Only the outer half finds Seven. The feelers do not hurt.
+- **The leap:** the feelers turn pink, and arrows show the arc (0.62 seconds): through the place of Seven to the other wall. For the first third of the warning, the arc still follows him. A cricket that finds nobody leaps after 2.4 to 3.8 seconds, but not at Seven. At most 2 crouch and leap at the same time.
+- **The curtain:** in the arc, its legs shake off a drop each 0.085 seconds. The drops fall straight down: a curtain in the form of the arc.
+- **On the wall:** it hits the wall hard and only clings to it for 1.15 seconds. Each hit then does 1.8 times its damage.
+- **The balance:** 640 hit points. With the gear at the end of chapter 7, the bot wins in 10.6 to 13.8 seconds with 6 to 7 spots. A player who does nothing loses in 26 seconds.
+
+### The trapdoor spider (built on 2026-12-23 for chapter 8)
+
+Claude's choice, 2026-12-23. The trap in the floor ("Trapdoor Spiders", "Falltürspinnen"; the choice `trapdoors`, 6 spiders). Its one idea: **closed, nothing reaches it: lure it out, then shoot it.** The numbers are in `TRAPDOOR` in `src/content/cave-jumpers.ts`. The sim is in `src/sim/trapdoors.ts`, the figure in `src/models/trapdoor.ts`. In a wave: `trapdoors: { count: 6, top: 350 }`. 3 to 6 are good: each burrow needs room.
+
+- **The real animal:** the trapdoor spider (Ctenizidae) lives in a hole with a lid of silk and earth. Threads lie around the lid as rays. The spider holds its legs on them and feels each step.
+- **The burrow:** the lid comes out of the ground (0.95 seconds) and goes with the floor. It has the colors of the floor: the 7 trip threads show it. A burrow that is too low sinks, and the spider digs a new one at the top.
+- **The lure:** Seven touches a thread or the lid. The lid trembles (0.62 seconds, pink threads and an arrow line), then the spider leaps at him, up to 290 units far. When it misses, it is dazed for 1.5 seconds: it does not hurt, and each hit does 2.4 times its damage.
+- **Its own time:** each 0.95 seconds, the one that waits longest comes out a little and shoots 3 fans of 3, 2 and 3 shots. Each hit in the open does 1.5 times its damage. At most 3 are out in this way at the same time. Thus no wave stays open.
+- **The speed of the floor:** `TRAPDOOR.groundSpeed` (27.3) is the speed of the floor in all forms of the cave (26, times `SCENE_SCALE`). A lid does not fit a floor with another speed: when a form of the cave has another speed, change this number too.
+- **The balance:** 480 hit points. With the gear at the end of chapter 7, the bot wins in 22.4 to 28.4 seconds with 4 to 7 spots. A player who does nothing loses in 14 seconds. All three kinds together: 22.1 to 30.4 seconds with 6 to 7 spots.
+
+On the setup screen, the three kinds are in the new family "Cave" ("Höhle"). All marks of the three kinds (shades, lids, threads, feelers, arrows) are one draw call. The hit points are for the gear at the end of chapter 7: the levels need no factor for them. The prompts of their sounds are in `sound-library/ch8-crawlers.tsv` (8 sounds, one take each).
+
+### The whip spider (built on 2026-12-23 for chapter 8)
+
+Claude's choice, 2026-12-23. The eerie guest of the cave ("Whip Spiders", "Geißelspinnen"; the choice `whipspiders`, 5 spiders). Its one idea: **it feels for you, and then its leg is a whip.** The numbers are in `WHIP_SPIDER` in `src/content/spinners.ts`. The sim is in `src/sim/whipspiders.ts`, the figure in `src/models/whipspider.ts`. In a wave: `whipspiders: { count: 5, top: 385 }`. 3 to 6 are good.
+
+- **The real animal:** a whip spider (Amblypygi) is flat and wide, and it runs to the side as a crab. Its first pair of legs is several times as long as its body. It does not walk on them: it feels its way with them in the dark.
+- **Its carrier:** it cannot fly. It rides on a slab of slate that hangs in silk from the roof. The slab swings slowly. When the spider dies, its slab goes up without it.
+- **The feeling:** the two legs go slowly over the field. A touch hurts nothing. But the spider now knows where Seven is, and it strikes next.
+- **The strike:** the slab comes down, and one leg draws back for 0.95 seconds. The arc shows on the floor, and it fills from the side where the whip starts. After the first half of the warning, the arc is fixed. Then the whip sweeps through it in 0.4 seconds. The whip hurts along its whole line, and its tip throws a curved row of 8 drops. At most two spiders strike at the same time.
+- **Its weak moment:** after the crack, the leg lies limp for 1.5 seconds. Then the spider takes 1.7 times the damage.
+- **With the cocoons:** a whip also opens the cocoons that it hits.
+- The figure has only two stumps in place of its long legs. `src/render/spinners-view.ts` draws the legs as soft bows, in one draw call for all spiders.
+- The bot gets out of the arcs (`src/sim/bot-spinners.ts`).
+
+### The spitting spider (built on 2026-12-23 for chapter 8)
+
+Claude's choice, 2026-12-23. The builder of the maze ("Spitting Spiders", "Speispinnen"; the choice `spitters`, 6 spiders on 3 ropes). Its one idea: **its shot stays in the air.** The numbers are in `SPITTER` in `src/content/spinners.ts`. The sim is in `src/sim/spitters.ts`, the figure in `src/models/spitter.ts`. In a wave: `spitters: { count: 6, top: 415 }`. 3 to 7 are good.
+
+- **The real animal:** a spitting spider (Scytodes) has a high dome with spots. The dome holds glue. The spider shakes its head and spits a zigzag of glue in a small part of a second.
+- **Its way:** it walks on a rope of silk that hangs from side to side. Two spiders share a rope. A rope without spiders falls.
+- **The spit:** its dome swells for 0.8 seconds, and a lane with small drops shows the way of the ribbon. Each second ribbon goes to a side of Seven: it closes a way, and it does not hit him.
+- **The ribbon:** it hangs in the air for 4.6 seconds and sinks slowly. It hurts at a touch. It never slows or holds Seven (the user wants no loss of control). Stones stop in it, and they cut it piece by piece. The burst of a special weapon and the burning glass cut all pieces that they reach. When the spider dies, its ribbon dries at once and crumbles.
+
+### The ivy bee (built on 2026-12-23 for chapter 9)
+
+Claude's choice, 2026-12-23. The rolling ball ("Ivy Bees", "Efeubienen"; the choice `ivybees`, 38 bees in 2 balls). Its one idea: **one large target, or many small ones: the player decides with each hit.** The numbers are in `IVY_BEE` in `src/content/ivy-guests.ts`. The sim is in `src/sim/ivybees.ts`, the figure in `src/models/ivybee.ts`. In a wave: `ivybees: { count: 38 }`. A ball has at most 24 bees.
+
+- **The real animal:** the ivy bee (Colletes hederae) flies in autumn, while the ivy is in flower. Many males hang on to one female: a ball that rolls over the ground.
+- **The ball:** it crosses the field and bounces off all four edges. Each bounce shakes a fan of drops into the field. The bees turn with the ball. A thin ball is small and fast.
+- **The coat:** the female is in the middle. With a full coat, she takes only 30 % of the damage. Each 85 points of damage peel 2 bees off. They fly out, turn (the warning), shoot two times and come back: the ball grows again.
+- **The burst:** when the female is dead, the ball bursts to all sides. The bees without a ball join the other ball, or they circle over Seven.
+- **The look:** brown fur, dull ochre bands, gray wings. Not golden: that is the color of the pollen.
+- **The balance:** a bee has 62 hit points, the female 620. With the gear at the end of chapter 7, the bot needs 12 to 27 seconds. A player who does nothing loses in 13 seconds.
+
+### The crane fly (built on 2026-12-23 for chapter 9)
+
+Claude's choice, 2026-12-23. The dancer on long legs ("Crane Flies", "Schnaken"; the choice `craneflies`, 12 flies). Its one idea: **a hit takes a leg, not the life, and the leg goes on.** The numbers are in `CRANE_FLY` in `src/content/ivy-guests.ts`. The sim is in `src/sim/craneflies.ts`, the figure in `src/models/cranefly.ts`. In a wave: `craneflies: { count: 12, top: 300 }`.
+
+- **The real animal:** the crane fly (Tipulidae) cannot bite. When something holds its leg, it throws the leg off. The leg twitches for a while.
+- **The dance:** it tumbles up and down, and the dance sinks through the field and comes up again. In turns, a fly spreads its legs, its feet get pink (0.5 seconds), and each foot throws a drop.
+- **The legs:** a stone finds the leg that the player sees. The leg falls, lies on the floor for some seconds and hurts at a touch. Each 1.05 seconds, it kicks out 4 drops: it gets pink before. Many legs make a pattern to fly through. At most 26 lie there.
+- **Light and fast:** each lost leg makes the fly faster. Without a leg, it darts at Seven.
+- **The clean hit:** a stone on the thin body kills it at once.
+- **The balance:** with the gear at the end of chapter 7, the bot needs 10 to 13 seconds. A player who does nothing loses in 44 seconds.
+
+In a level of 5 waves with both kinds and with the chestnut husks, the bot loses 2 to 5 spots (2.7 on average, 6 games) in 73 to 103 seconds. Without the husks, it loses 3.2 spots on average and needs about 12 seconds more. On the setup screen, the two kinds are in the new family "Autumn" ("Herbst"). The marks of both kinds (shades, the middle of a ball, the legs) are two draw calls (`src/render/ivy-guests-view.ts`). The prompts of their sounds are in `sound-library/ch9-husks.tsv`.
+
+### The red admiral (built on 2026-12-23 for chapter 9)
+
+Claude's choice, 2026-12-23. The drunk butterfly of the autumn garden ("Red Admirals", "Admirale"; the choice `admirals`, 12 butterflies). Its one idea: **it hiccups: shoot it while it is blown up.** The numbers are in `ADMIRAL` in `src/content/autumn-fliers.ts`. The sim is in `src/sim/admirals.ts`, the bumps in `src/sim/autumn-bumps.ts`, the figure in `src/models/admiral.ts`. In a wave: `admirals: { count: 12 }`. 6 to 12 are good.
+
+- **The real animal:** the red admiral (Vanessa atalanta) drinks the juice of fallen plums in October. The juice ferments, and the butterfly reels.
+- **The flight:** it reels in loops that swell and shrink, by turns fast and slow. The middle of the loop wanders over the upper half of the field.
+- **The hiccup:** each 0.25 seconds, one of them blows itself up (0.6 seconds, the warning): its belly and its eyes swell. Then it burps and flies out of its loop.
+- **The burps, by turns:** a braid at Seven (two snakes of 9 drops that swing against each other) or a ring of 14 drops. All drops reel too: their way swings to both sides. The places where the snakes cross are the safe way through the braid.
+- **The balloon:** a stone on a blown up one lets the air out. There is no burp, and it whizzes away from the stone.
+- **The bump:** two that touch spin for 1.15 seconds, are weak (1.6 times the damage) and scatter 5 drops each. A bump of a balloon costs both 95 hit points and scatters only 1 drop each.
+- **The balance:** 270 hit points. With the gear at the end of chapter 8, the bot wins in 18 to 36 seconds with 5 to 7 spots. A player who does nothing loses in 16 seconds.
+
+### The acorn weevil (built on 2026-12-23 for chapter 9)
+
+Claude's choice, 2026-12-23. The top of the autumn garden ("Acorn Weevils", "Eichelbohrer"; the choice `acornweevils`, 12 beetles). Its one idea: **it spins around its snout: go with the gap, then shoot it while it is stuck.** The numbers are in `ACORN_WEEVIL` in `src/content/autumn-fliers.ts`. The sim is in `src/sim/acornweevils.ts`, the figure in `src/models/acornweevil.ts`. In a wave: `acornweevils: { count: 12 }`. 6 to 12 are good: each top needs room.
+
+- **The real animal:** the acorn weevil (Curculio glandium) has a snout as long as its body. It turns around the snout to drill a hole into an acorn.
+- **The top:** the snout goes into the ground (0.65 seconds, a pink ring closes). Then the beetle runs around it for 3.1 seconds, from 3 to 15 radians in a second. It throws a spiral of drops. At most 5 spin at the same time.
+- **The gap:** no drop flies into the gap (0.42 radians to each side of its middle). It starts beside Seven and turns slowly. Two pale posts in the ring show it.
+- **The weak moment:** the snout is stuck for 1.3 seconds: each hit does 2.4 times its damage. The spinning top takes only 0.75 times the damage. When the snout comes out, a fan of 9 shots flies at Seven, and the beetle flies to a new place, often near him.
+- **The acorn:** each third weevil comes on an acorn. The acorn takes the hits (520 hit points) and rolls away from the stones. It bounces off the edges. A fast one costs each enemy that it hits 170 hit points and throws a weevil on its back. Two acorns push each other as billiard balls.
+- **The charge:** the acorn trembles (0.6 seconds, pink arrows) and rolls at Seven. When it breaks, its weevil lies on its back for 1.5 seconds (1.8 times the damage).
+- **The balance:** 240 hit points. With the gear at the end of chapter 8, the bot wins in 26 to 32 seconds with 5 to 7 spots. A player who does nothing loses in 14 seconds.
+
+### The winter moth (built on 2026-12-23 for chapter 9)
+
+Claude's choice, 2026-12-23. The frost of the autumn garden ("Winter Moths", "Frostspanner"; the choice `wintermoths`, 13 males and 5 females). Its one idea: **break the stars of ice before they burst: their splinters hit the moths.** The numbers are in `WINTER_MOTH` in `src/content/autumn-fliers.ts`. The sim is in `src/sim/wintermoths.ts` and `src/sim/ice-stars.ts`, both figures in `src/models/wintermoth.ts`. In a wave: `wintermoths: { count: 13, females: 5 }`. A male and a female are two kinds (`wintermoth`, `wintermothfemale`).
+
+- **The real animal:** the winter moth (Operophtera brumata) flies in November and December. The female has only stubs of wings: she walks up the trees and waits.
+- **The stars:** each male drops a star each 0.9 to 1.5 seconds, often near Seven. The star grows for 2.05 seconds and glows pink for the last 0.65 seconds. Then it bursts into six arms of 2 drops. The fast drop of each arm grows two side branches, as the arm of a snow crystal.
+- **The splinters:** each weapon breaks a star before that. The splinters fly 80 to 175 units far and cost each enemy there 35 to 135 hit points: a full star is the best bomb. They also break the stars near it, one after the other.
+- **The pair:** each 1.9 seconds, a female calls (dots in a ring). The nearest male carries her. A pair makes stars that are 1.5 times as large, with 4 drops for each arm. Seven kills one of the two: then the pair is over.
+- **The color:** the ice is dull and gray. It is not blue and not cream white: cream white are the stones of Seven.
+- **The balance:** 330 hit points (a female: 280). With the gear at the end of chapter 8, the bot wins in 15 to 40 seconds with 3 to 7 spots. A player who does nothing loses in 20 seconds. All three kinds together: 31 to 55 seconds with 4 to 6 spots.
+
+On the setup screen, the three kinds are in the new family "Autumn" ("Herbst"). All marks of the three kinds (shades, stars, holes, rings, arrows, scents) are one draw call (`src/render/autumn-fliers-view.ts`). The wings of both butterflies are painted pictures (`src/render/autumn-wings-painter.ts`): one picture for each side. The hit points are for the gear at the end of chapter 8: the levels need no factor for them. The prompts of their sounds are in `sound-library/ch9-fliers.tsv` (8 sounds, one take each).
 
 ### The choice of the enemies (built in version 6.0, larger in 7.0, 8.0 and 9.0)
 
@@ -3800,6 +4030,29 @@ The Venus flytraps are the tool of the greenhouse. The ripe sunflower heads are 
 - **In the forest of chapter 2**, the heads are the clocks of giant dandelions (`SeedheadLook`; the user, 2026-12-23): the same rules, half as many heads, white parachutes for the seeds and soft sounds. Their pictures are in `src/render/dandelion-head-painter.ts`.
 - **To see it:** `?scene=sunflowers&form=edge`, then the free play.
 
+### The hanging cocoons, the tool of chapter 8 (Claude's choice, 2026-12-23)
+
+The great spider keeps her prey in the cave. Her cocoons hang on silk at the side edges and come with the ground: 4 or 5 are in the field at a time. **Each cocoon shows what is in it: the player looks first, then he shoots.** Some stones open a cocoon.
+
+- **A warm light that breathes:** a caught firefly. It says thanks with a small loop and flies into the densest crowd. There it bursts in green sparks. They hurt only enemies, as much as 7 stones, and a boss takes 0.3 of it. With no enemy in the field, it waits around Seven.
+- **Dark legs that kick:** six spiderlings. They hunt Seven for 8 seconds, then they flee. They give no pollen, and they do not hold the end of a wave.
+- **A fat shape that turns slowly (rare):** the larva of a ladybug. It leaves 6 grains of pollen and crawls home. In a level, these grains are a part of the fixed sum.
+- **The places:** `CAVE_COCOONS` in `src/content/hanging-cocoons.ts` has a plan for each form of the cave with waves. At the mouth, most cocoons hold a firefly. In the larder, half of them hold spiderlings. The arenas and the hazards have none. A wave can bring its own plan (`cocoons`), or `NO_COCOONS`.
+- **The colors:** the silk is a dull grey-green, because cream is the color of the stones of Seven. The light is apricot, and the sparks are green, because gold is the color of the pollen.
+- **The names in the code:** `src/sim/cocoons.ts` has the cocoons of the silk bomb. Thus the files of this tool are called `hanging-cocoons`.
+- The bot opens a cocoon with a firefly when 4 or more enemies are in the field (`src/sim/bot-hanging-cocoons.ts`).
+
+### The chestnut husks, the tool of chapter 9 (Claude's choice, 2026-12-23)
+
+Green, spiny chestnut husks hang into the field on twigs from the side edges. They come with the ground. The numbers are in `HUSK` and `CHESTNUT` in `src/content/husks.ts`. The sim is in `src/sim/husks.ts`, the picture in `src/render/husks-view.ts` and `husk-painter.ts`.
+
+- **The cracks:** 4 stones make the first crack, 8 the second one: the brown nut shines in them. The 12th stone opens the husk. A burst of a special weapon opens it at once.
+- **The pinball:** a shiny chestnut shoots out at the nearest enemy. It bounces from enemy to enemy and off the edges, 15 times. For the first 3.4 seconds, the bottom edge is closed too. Each knock does 10 times the damage of a plain stone: one knock kills a bee (a boss takes 22 % of it). It never hurts Seven.
+- **The push:** a stone on the chestnut gives it a new push and 2 more bounces, also when it is tired. A tired one is dull. It hurts nobody and rolls out at the bottom.
+- **The chestnut man:** the first chestnut of each level has arms and legs of matches, the cap of an acorn as a hat, and two eyes that look in two directions. He flails, turns over at each knock, and waves when he rolls out. He is there to make the player laugh. He works as each other chestnut.
+- **Easy to tell apart:** the chestnut is red brown with a soft pale green light. Enemy shots are pink, pollen is golden, the stones of Seven are cream.
+- **The places:** the forms with waves have them, each one from another lane (`AUTUMN_HUSKS`). The bosses and the hazards have none, unless their wave brings a plan. A wave with `husks: NO_HUSKS` has none.
+
 ### The Pinwheel, a hazard of chapter 7 (Claude's choice, 2026-12-22)
 
 "The Pinwheel" ("Das Windrad") is a hazard level among the wildflowers (the form `wildflowers`). A child left a large toy pinwheel in the field. Seen from above, its four curved sails turn over the field. The wheel is the weapon, and the player drives it.
@@ -3968,6 +4221,23 @@ steps), the bot won six of six games in 85 to 105 seconds. A player who does not
 **The sounds:** the prompts are in `sound-library/ch7-biker.tsv`.
 Free play: `?boss=blackbiker&scene=sunflowers&form=wildflowers`.
 
+### The Drillmaster, the first mini boss of chapter 9 (Claude's choice, 2026-12-23)
+
+A giant wood wasp (`drillmaster`, "Der Bohrmeister", `src/content/drillmaster.ts`, `src/sim/drillmaster.ts`). A giant wood wasp does not sting: the long tool at its tail is a drill, and with it, it goes deep into solid wood and lays its eggs. He is the old, stubborn foreman of the wood pile. He drills through the arena itself, and each hole stays. He has 6,800 hit points and three phases. The fight is in the free play and at `?boss=drillmaster&scene=autumn&form=woodpile`. He is the first mini boss of chapter 9.
+
+- **Look:** a long tube in black and dull ocher, half a nutshell as a helmet, a red pencil behind one antenna, heavy brows, smoky amber wings and a drill at his tail that turns. No bright gold: that is pollen.
+- **Arena:** a deck of six great logs, part of his fight (`drillmaster-marks-view.ts`), not of the scene. It comes with the ground. There are seven places for holes, all in the upper half: thus Seven can shoot into each one. When there are too many holes, resin closes the oldest one.
+- **Entrance:** the tip of his drill comes out of the wood and cuts a round lid. He climbs out, shakes the dust off, sees Seven and roars. A new try has a short entrance.
+- **The bore:** he drills himself in and vanishes. The tip cuts through the bark and hunts Seven, and splinters fly to both sides. Old holes squirt resin. The bark bulges, then he bursts out of another place with a ring of splinters.
+- **The jam:** while he is in the wood and his drill turns, the open holes glow. 580 damage of stones into them jams the drill. He sticks in that hole for 2.9 seconds, and each hit counts more. Thus the player has a choice: get away from the tip, or attack through his holes.
+- **The saw:** he saws from side to side, and a curtain of splinters falls. It has gaps.
+- **Phase 2:** he throws round cores that roll at Seven (stones break them). He cuts a seam across the field: it opens and splinters fly to both sides, but not at the burls. He knocks on the wood, and grubs look out of his holes and spit. A grub covers its hole.
+- **Phase 3:** he breaks the pile. Rows of trunks roll through the field. One piece is missing, and one is hollow: stones break it. He drills from hole to hole five times, then his drill is hot and he rests. He dives at Seven three times, and the mark is fixed for the last 0.34 seconds. If the mark is on an open hole, he falls in up to his chest: a long weak moment for a player who lures him there.
+- **The bot** (`bot-drillmaster.ts`) shoots into the holes, goes to the gaps and gets out of the mark late. With the full gear of the end of chapter 7, it won all six test games in 87 to 115 seconds and lost two or three of its seven spots in each one. A player who does nothing loses after about 28 seconds.
+- **The strength** is set for the toughness 1. Chapter 9 has no `toughness`: these are his real hit points.
+- **What changed after the first screenshots:** the orange light covered the holes, so now it is a ring around each one. The light in the gap of the trunks looked like fire, so now it is pale. The trunks were flat and got round ends and a shade. Grubs sat on closed holes, so now they hide when the resin comes.
+- **His sounds:** the prompts are in `sound-library/ch9-drill.tsv`. His other sounds are takes of other sounds. **His music** (`musicBossDrill`) is an old take of the Master Builder.
+
 ### The Green Knight, the boss of chapter 7 (Claude's choice, 2026-12-22)
 
 **The animal.** A great green bush-cricket (Tettigonia viridissima). Its German name is "Grünes Heupferd": the green hay horse. Its long head looks like the head of a horse. Its two antennae are longer than its body, its hind legs throw it far, and it has a brown stripe on its back. In nature only the males sing, and only the females have the long blade at the tail (they lay eggs with it). This one has both: he is a legend of the field. All parts of the fight come from this.
@@ -4025,6 +4295,54 @@ His warnings get shorter in each phase (the lane 0.85 to 0.46 s, the sword 0.95 
 
 **Files.** `content/greenknight.ts` (numbers), `sim/greenknight.ts` (entrance, attacks, phases), `sim/greenknight-body.ts`, `sim/greenknight-armor.ts`, `sim/greenknight-weapons.ts` (shots and cracks), `sim/greenknight-court.ts` (squires and shield), `sim/bot-greenknight.ts`, `models/greenknight.ts`, `models/knightsquire.ts`, `models/knightshield.ts`, `render/greenknight-painter.ts`, `render/greenknight-marks-view.ts`, `render/greenknight-effects.ts`. To play it: `?boss=greenknight&scene=sunflowers&form=sunset`.
 
+### The Great Weaver, the boss of chapter 8 (Claude's choice, 2026-12-23)
+
+"Die Große Weberin" (`greatweaver`): a huge, very old orb weaver over a deep shaft. The user's wish for chapter 8: new enemies, an end boss and much creativity. Her idea: **her web is the arena, and it is alive.** All that she does goes through its threads, and the player can cut them.
+
+**Her look.** A dark, hairy back with a pale leaf on it, and in the leaf a mark as an old skull. Eight banded legs, two large red eyes and six small ones, red jaws. Her legs really walk: the sim gives each foot a thread, and a foot steps to the next thread when her body moved away from it (`sim/greatweaver-legs.ts`). The figure bends each leg to its foot. Her pictures are painted once.
+
+**Her web** (`sim/greatweaver-web.ts`, `render/greatweaver-web-view.ts`). 16 spokes and 12 rings of old gray silk with drops of dew. It bows under her weight. Each step, each landing and each cut sends a ripple through it. The web is one mesh and one draw call. The marks are three more.
+
+**The cuts.** The web has 16 panels in two bands. Each panel has a knot, and stones on the knot tear the panel (520 points; a rim shows what is left). A cut panel hangs in rags, and:
+
+- she breaks in there if she runs or lands on it. She hangs for 3 s, does not hurt, and takes 2.1 times the damage. This is her weak moment;
+- a pulse of a ring stops at the hole, and a plucked thin thread ends there;
+- the panel does not answer her landings.
+
+After 5 s she comes and mends one hole (1.4 times the damage while she does it).
+
+**Her entrance.** The flight stops over an empty web. It hangs still for 0.7 s. Then it trembles, more and more, and red eyes shine deep in the shaft. She climbs up out of it through the threads, sees Seven and cries out. In a new try all this takes about one second.
+
+| Attack  | The warning                                                                 | What comes                                                                                              | What helps                                                    |
+| ------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Harp    | A pink wave runs along a thread from the hub to the edge (0.78 to 0.66 s).  | The whole thread strikes. From phase 3 on it throws off pearls of glue. Chords of up to 8 threads.      | Fly between two threads.                                      |
+| Ring    | Two pulses run around a ring from both sides. A star shows where they meet. | A star of 10 to 12 pearls.                                                                              | Leave the place, or cut a panel on their way.                 |
+| Rush    | She braces, and a lane with the prints of her claws shows.                  | She runs along it past Seven. 1 or 2 times in a row.                                                    | Leave the lane. Stand behind a hole: she breaks in.           |
+| Nets    | Her hind legs spin.                                                         | 2 or 3 nets fly in a bow, open on the web and stay for 9 s. They hurt, and they stop the stones.        | Shoot them (520 points), or fly around them.                  |
+| Cocoons | The same.                                                                   | Cocoons hang on the web and kick more and more. After 4.6 s, 5 young come out of each one and hunt him. | Shoot the cocoons first (700 points).                         |
+| Climb   | She gathers and jumps up to the camera. Her shadow hunts Seven and stops.   | She drops on her shadow, 2 or 3 times. The web answers: the knots shine and throw 3 pearls each.        | Leave the claws of the mark. Cut panels do not answer.        |
+| Pour    | She shakes at her hub.                                                      | Her young pour from her back over the web: along the spokes, or in three arms that turn.                | Fly between the rows. Her back is bare then: the full damage. |
+
+She never holds Seven, and she never makes him slow.
+
+**Her phases** (at 80, 60, 40 and 20 % of her hit points, each with her cry of rage at the hub):
+
+1. The harp, the ring and the rush.
+2. The nets and the cocoons come. Chords of two and three threads.
+3. She climbs. Her threads throw off pearls.
+4. Her young ride on her back and take 30 % of the damage, and she pours them over the web.
+5. Four panels tear for good, and she mends nothing more. She hunts Seven: four rushes in a row, and then she pants for 1.9 s (1.4 times the damage). All threads of her harp strike in two turns.
+
+At the start of the phases 3 and 5, one drop falls for Seven.
+
+**Her death.** Her legs let go one after the other, and her web tears spoke by spoke. She falls into the shaft, smaller and smaller. Then the hit comes up from the depth: a heavy shake, dust, grit and the shower of pollen. No stain stays: there is no ground.
+
+**Balance** (the bot, 2026-12-23, the gear of the balance of the Green Knight, 12,000 hit points (the campaign has 1.2 times that), times with the entrance of 9 s): the seeds 1 to 6 won in 138 to 166 s, with 2 to 6 spots left and 1 to 3 falls into a hole. A player that does nothing loses. The bot (`sim/bot-greatweaver.ts`) looks ahead, stays out of each warning and cuts panels when she is far away. The play test of the user is open.
+
+**Her sounds:** the prompts are in `sound-library/ch8-weaver.tsv`. Her other sounds are old ones. **Her music** (`musicBossWeaver`) is an old take for now.
+
+**Files.** `content/greatweaver.ts` (numbers), `sim/greatweaver.ts` (entrance, attacks, phases), `sim/greatweaver-web.ts`, `sim/greatweaver-strings.ts` (harp, rings, answers), `sim/greatweaver-body.ts`, `sim/greatweaver-legs.ts`, `sim/greatweaver-prey.ts` (nets, cocoons, young), `sim/bot-greatweaver.ts`, `models/greatweaver.ts`, `models/weaverprey.ts`, `render/greatweaver-painter.ts`, `render/greatweaver-web-view.ts`, `render/greatweaver-marks-view.ts`, `render/greatweaver-effects.ts`. To play it: `?boss=greatweaver&scene=cave&form=lair`.
+
 ### The level from the side (Claude's choice, 2026-12-22)
 
 The user's wish: a level in which Seven is at the left and the enemies come from the right. A level says it with `view: "side"` (`content/campaign.ts`). The free play does it with `?view=side`, if all its enemies can come from the side.
@@ -4075,6 +4393,192 @@ A normal level did not change: the same seed gives the same game, tick for tick.
 
 **Files.** `content/bales.ts`, `sim/bales.ts`, `sim/bales-state.ts`, `sim/bot-bales.ts`, `render/bales-view.ts`, `render/bale-painter.ts`, `render/bale-effects.ts`, and the map sign `ui/bales-sign.tsx`. The prompts of its sounds are in `sound-library/ch7-sideways.tsv`.
 
+### The Blind Watchman, the first mini boss of chapter 8 (Claude's choice, 2026-12-23)
+
+"Der blinde Wächter" (`watchman`) guards the hall of crystals of the cave (the form `crystals`). Real model: the blind cave beetles _Leptodirus_ and _Anophthalmus_: a swollen body that shines like amber glass, a slim head without eyes, and extremely long legs and feelers. To see him: `?boss=watchman&scene=cave&form=crystals`.
+
+- **His idea: he hears.** Each shot of Seven adds noise, and silence takes it away. He turns to the last loud noise. A thin amber ring around Seven shows how loud Seven is. Arcs of sound run from the noise to his feelers, and his feelers point at it. He never knows where a silent Seven is.
+- **The crystals** (`watchcrystal`): three large crystals stand in the arena. They stop all stones. Five or six strong hits in a short time make one ring for 3.6 seconds: then he hears only the crystal. If he runs into a crystal that rings, it breaks into splinters, and he lies on his back for 3 seconds (1.9 times the damage). This is his weak moment. A silent crystal holds: he is dizzy for 1.2 seconds, and it begins to ring. A broken crystal grows again after 7.5 seconds, and at once at the cry of a new phase. Thus the player can always win.
+- **Silence is no free safety.** If he hears nothing, he walks through the field and searches with wide sweeps of his feelers. They hurt, and a pink light lies under them. Noise or a crystal calls him out of his search.
+- **Phase 1:** he listens and charges, stomps three fans of stones at the noise, and searches.
+- **Phase 2:** he stomps for the echo. Rings run over the floor. They do no harm, but where a ring meets Seven, crystals burst out of the floor 0.72 seconds later. Behind a large crystal, the ring has a gap: there he does not find Seven. He charges two times, and stones fly when he brakes and when he gets up.
+- **Phase 3:** his rampage. He screams until all crystals ring. Then he runs from one to the next. Each one breaks in another pattern: a ring, close fans with wide lanes, two rings one after the other. The last one throws him on his back for 3.6 seconds.
+- **His face has no eyes.** His anger shows in two heavy brow plates in a steep V, in his sickle jaws, and in the empty pits under the plates: a dim red smolders there, and it grows in each phase.
+- **His entrance:** he comes with the ground as a boulder of amber, with his legs folded. He hears the wings of Seven, and legs, neck and head shoot out. He taps on a crystal: it rings, and his head follows it at once. This shows the player the rule of the fight before the fight starts. Then he cries, and his name card shows.
+- **The feelers of the figure are the feelers of the sim:** both use the same turn and the same bend (`watchmanFeeler()`), so the danger is exactly where the picture is.
+- **The doll of bark does not fool him.** This is the rule for all bosses.
+- **More danger (second round, 2026-12-23):** in the first version, the bot lost no spot. Now a stump of a broken crystal throws one or two more rings of splinters (a pink ring closes around it first). His legs kick stones while he lies on his back. Each stomp also sends a slow ring of stones. From phase 2 on: he sometimes feints (he starts, stops after a few steps and aims again), but never at a crystal; his feelers close from both sides like scissors; and the echo brings a row of three crystals out of the floor. **The hall answers:** each crystal that a ring of his echo hits throws a few slow splinters. Thus the shade behind a crystal is no free place.
+- **The bot** (`bot-watchman.ts`) makes a crystal ring while he listens, and shoots at him on his back. With the gear of the end of chapter 7, it wins six of six games in 99 to 110 seconds, and loses 1 to 4 of 7 spots, 2.2 on average (17,500 hit points). A play test of a person is open.
+- **Files:** `content/watchman.ts`, `sim/watchman.ts` with `watchman-ears.ts`, `watchman-attacks.ts`, `watchman-body.ts` and `watch-crystals.ts`, `models/watchman.ts`, `models/watchcrystal.ts`, `render/watchman-painter.ts`, `render/watchman-marks-view.ts` and `render/watchman-effects.ts`.
+- **His sounds:** the prompts are in `sound-library/ch8-watchman.tsv`. His music (`musicBossWatchman`) is an old take of the Deathwatch.
+
+### The Count, the second mini boss of chapter 8 (Claude's choice, 2026-12-23)
+
+A lesser horseshoe bat (`count`, `src/content/count.ts`, `src/sim/count.ts`), an old, vain nobleman. He is the first boss that is no arthropod: next to Seven, he is a giant. His wings are his cape. His idea: **he sees with sound**. He has 6,300 hit points (1.35 times that in the campaign) and three phases. The fight is in the free play and at `?boss=count&scene=cave&form=roost`.
+
+- **Look:** grey brown fur with a silver ruff, large ears that turn alone, the horseshoe on his nose, silver brows over a red iris, a gold monocle with a chain, two fangs. Each wing has two parts, an arm and a hand that folds at the wrist. Its back is dusky, its inside is dark wine red. Wrapped, two halves of a closed cape with a high collar take the place of the wings. In phase 3, his wings are torn, and the monocle is gone.
+- **Stage:** a bridge of stone at the top, and four pillars of dripstone at the sides. They come with the ground and stay after his death. They are part of the fight (`count-marks-view.ts`), not of the scene.
+- **Entrance:** he hangs from the bridge and sleeps in his cape. An ear turns, one eye opens, then the other one. He throws his cape open, bows and cries.
+- **The echo:** he breathes in and cries. A pale lilac ring runs through the field. Where it meets Seven, an echo comes back: a pink mark. He dives there. The mark does not follow Seven. From phase 2 on, he cries again after each strike, and his claws throw drops.
+- **The herald moths** are friends. They flutter through the field. A moth swallows its part of the ring: behind it is a gap. When Seven hides there, no echo comes back, and the Count is puzzled: a weak moment. A dead moth leaves a cloud of dust. The dust is louder than Seven, so the Count dives into it. He sneezes, loses his way and crashes into a pillar: his great weak moment, with double damage for 3 seconds. Thus the player has a choice: hide behind a moth, or shoot it as a trap. The Count eats a moth that he meets: then its dust is lost.
+- **The cape:** closed, nothing hurts him. Then he throws it open from one side to the other, and a wall of drops flies out. After the last sweep, his chest is bare. One sweep in phase 1, two in phase 2, three in phase 3.
+- **The swoop:** he leaves the field. His shadow glides over the floor in a curve through the place of Seven, and a pink way stays behind it. Then he comes on the same way.
+- **The hunt (phase 2):** four or five fast lunges in a zigzag. The line shows, and it is fixed for the last 0.2 seconds. Then he is out of breath: a weak moment.
+- **The colony (phase 2):** he calls his family. A lane shows, then 21 small bats stream through it. In phase 3, a second lane comes from the top.
+- **The roof (phase 3):** he flies up to the camera and hangs there, large and out of reach. He listens, his shadow grows on the mark, and he lets go. Two rings of drops fly off. He kneels: a weak moment.
+- **His weak moments** are often low in the field, where Seven cannot fly under him. Thus he drags himself up a little.
+- **His death:** he wraps himself in his cape one last time and bursts into a cloud of small bats. They fly away.
+- **The bot** (`bot-count.ts`) leaves each mark, and shoots the moths while he is wrapped or away. With the gear at the end of chapter 7, it won all five test games in 83 to 100 seconds, with none to two hits.
+- **What changed after the first screenshots:** the bridge looked like a log of wood, and the pillars looked like shells of turtles. The ring was a zigzag, as electricity. The raised wings covered his ears. The dust looked like a starfish. The bats of his death were one large smear.
+- **Files.** `content/count.ts`, `sim/count*.ts`, `sim/bot-count.ts`, `sim/state-boss-count.ts`, `models/count.ts`, `models/count-wings.ts`, `models/countbat.ts`, `models/countmoth.ts`, `render/count-*.ts`. The prompts of his sounds are in `sound-library/ch8-count.tsv`. His other sounds are takes of other bosses. **His music** (`musicBossCount`) is an old piece for now.
+
+### The Dripstone Organ, a hazard of chapter 8 (Claude's choice, 2026-12-23)
+
+"The Dripstone Organ" ("Die Tropfsteinorgel", hazard `organ`, form `dripstones`) is a level where the cave is the weapon. Seven hollow dripstones lie side by side on the floor, as the pipes of an organ. Their round mouths point up the field.
+
+- **Play a pipe:** a stone in the mouth of a full pipe makes it sound. A column of air blows out and sweeps the enemies (190 damage) and their shots away. A light in the mouth shows that a pipe is full. It fills again in 5.6 seconds.
+- **The chord:** three neighbors sound one after the other, with at most 1.5 seconds between two tones. Then a wave of sound rolls over the full field (120 damage). It takes all shots with it, and a crystal at the edge starts to shine.
+- **Drops of water** fall from the roof onto the pipes. A ring shows the place 1.5 seconds before. A drop fills an empty pipe, and it plays a full one for free.
+- **Thin dripstones** fall too. A shade grows for 1.35 seconds. One that falls onto the place of Seven costs him one spot. One that falls into a pipe is a plug. Seven shoots the plug (110 hit points), and the pipe fires it up the field as a cannon (700 damage).
+- **The goal:** all 12 crystals shine. Each gives 2 grains of pollen, all of them together 8 more, and the end 6. An enemy that the air sweeps gives two times its pollen. All pollen of the level is 124 grains.
+- **The clock** runs 3.5 times faster while the field is empty.
+- **The end:** the pipes play up the scale without Seven, and then all together.
+- **The tones:** the seven pipes have the tones of a scale of five tones. Thus no order of the pipes sounds wrong.
+- **The crowds** are in `ORGAN_CROWDS` in `src/content/dripstone-organ.ts`: 11 crowds of ants, hover flies, fungus gnats, kamikaze ants, mosquitoes and fire ants. Most of them fly in columns over the pipes.
+- **The bot** won each of 3 games with the gear of chapter 7, in 63 to 72 seconds. It lost 0 to 2 of its 7 spots, and the organ swept about 245 enemies. It got 119 to 122 grains. A player who does nothing loses after 25 seconds.
+- **The code:** `src/sim/organ.ts`, `src/render/organ-view.ts` and `organ-painter.ts`. The sign for the map is `src/ui/organ-sign.tsx`.
+- **To see it:** `?hazard=organ&scene=cave&form=dripstones`, then the free play.
+
+### The Glowing Curtain, a hazard of chapter 8 (Claude's choice, 2026-12-23)
+
+"The Glowing Curtain" ("Der leuchtende Vorhang", hazard `curtain`, form `glowthreads`) is about gaps. The model is a real animal: the larva of a fungus gnat in the caves of New Zealand hangs threads with drops of glue from the roof, and it shines to catch midges.
+
+- **The curtains:** 15 curtains come down the field. The glue costs Seven one spot. Each larva (120 hit points) holds the threads at its two sides. When Seven shoots it, its threads fall and a gap opens. The threads that fall hit the enemies under them.
+- **Three kinds:** a curtain can stand still, sway from side to side, or close its gaps again to one half. Some curtains come close together: their gaps are at different places.
+- **Midges** stick in the glue. Seven sets them free when their threads fall. A free midge gives 1.5 grains. 18 of the 31 midges are the goal (10 grains).
+- **Fireflies** stick there too. A hit makes one burst, and all threads within 330 units fall.
+- **The big larva** (540 hit points) comes two times. She creeps to a gap and spins its threads again in 1.3 seconds, until Seven shoots her. She pays 4 grains.
+- **Drops of glue:** a larva swells for 0.65 seconds, and then it flings a pink drop at Seven.
+- **The guests** never dive, and their ways in stay in the upper half. Seven has no room for them in a gap.
+- **The end:** the last curtain falls, and the lights on the roof of the cave shine as stars. The end gives 8 grains. All pollen of the level is 114 grains.
+- **The bot** won each of 3 games in about 90 seconds. It lost 1 to 3 spots, and set 21 or 22 midges free. It got 65 to 69 grains, because it does not shoot at the guests much. A player who does nothing loses after 16 seconds.
+- **The code:** `src/content/glow-curtain.ts`, `src/sim/glow-curtain.ts`, `src/render/curtain-view.ts` and `curtain-painter.ts`. The sign for the map is `src/ui/curtain-sign.tsx`.
+- **To see it:** `?hazard=curtain&scene=cave&form=glowthreads`, then the free play.
+
+### The Echo, a hazard of chapter 8 (Claude's choice, 2026-12-23)
+
+"The Echo" ("Das Echo", hazard `echo`, form `lake`) is a flight in the dark. Seven flies over a black lake. He sees only what is near him, and his stones show him the rest.
+
+- **The rings of light:** each stone that hits a rock, a crystal or an enemy makes a ring of light. It runs outward and shows for a moment what is there. The ring of a rock reaches 380 units, the ring of a crystal 640.
+- **Rocks** come with the way. A rock costs Seven one spot. Between two rocks, there is always room for him.
+- **Crystals** keep the light for 6 seconds after a hit. The ring of a crystal lights the crystals within 330 units: a chain. Each crystal pays 2 grains, one time. 22 of the 34 crystals are the goal (10 grains).
+- **The olm** hunts under the water. It is blind. Pale pink waves along its line warn for 1.8 seconds, then it shoots through. It costs Seven one spot, and it eats each enemy on its way. A good player leads the enemies onto its line.
+- **It is fair:** the dark is never full black. The eyes of an enemy and the glint of a wet rock show when Seven is within 460 or 430 units. The shots of the enemies shine by themselves.
+- **The end:** the light comes back, and the full cave is full of crystals. The end gives 8 grains. All pollen of the level is 126 grains.
+- **The dark** is one small light map: `src/render/light-map.ts` adds soft spots of light on a canvas of low resolution and draws it one time over the field. Thus many lights cost only one draw call.
+- **The bot** won each of 3 games in 73 to 75 seconds. It lost 0 or 1 spots, lit all 34 crystals and got 100 to 104 grains. But the bot sees in the dark: for a player, the level is harder. A player who does nothing loses after 25 seconds.
+- **The code:** `src/content/echo-lake.ts`, `src/sim/echo-lake.ts`, `src/render/echo-view.ts` and `echo-painter.ts`. The sign for the map is `src/ui/echo-sign.tsx`.
+- **To see it:** `?hazard=echo&scene=cave&form=lake`, then the free play.
+
+The three levels share four files, so that the lists of the game need only one line for all of them: `src/sim/cave-hazards.ts`, `src/sim/bot-cave.ts`, `src/render/cave-hazards-view.ts` and `src/render/cave-hazard-effects.ts`. Their sounds use takes of older sounds. The wishes for own sounds are in `sound-library/ch8-hazards.tsv`.
+
+### The Fog Crow, the second mini boss of chapter 9 (Claude's choice, 2026-12-23)
+
+"The Fog Crow" ("Die Nebelkrähe", boss `fogcrow`) is a hooded crow (Corvus cornix) in the morning fog: a gray body, and a black head, black wings and a black tail. For Seven she is as large as a house: she never fits into the field. She is clever, cold and patient, and she plays with her food. To play it: `?boss=fogcrow&scene=autumn&form=fog`.
+
+**Her two ideas**
+
+- **The shade comes first, then the beak.** High in the fog only her shade shows. The player reads where she is, and no weapon reaches her there.
+- **She collects shiny things** (`crowthing`): a bottle cap, a coin, a shard of a mirror and a key. She throws them at Seven. A stone of Seven shoves a thing. After stones of 330 damage she cannot resist it: she turns to it and bares her neck for 2.5 seconds. This is her weak moment: her head takes 1.8 times the damage. A thing against her head costs her 900 hit points.
+
+**The entrance.** A bottle cap comes with the ground. Her shade glides over it two times. Then it is quiet. She lands with a thud, picks up the cap, turns one eye to Seven, and cries. Nothing hurts Seven or her in this time.
+
+**The attacks**
+
+- **Shade:** she flies up. Her shade glides to Seven for 2.1 seconds and stands still for the last 0.4 seconds, with a pink ring. Then she falls. Two rings of feathers fly off, and she pecks from there.
+- **Peck:** a chain of blows (3, 5 or 6). The mark follows Seven, and it is fixed 0.25 seconds before the blow. From the second blow on, it goes ahead of him on his way. Each blow leaves a hole and a ring of small feathers.
+- **Throw:** the cap bounces off the edges, the coin rolls in a curve, the mirror bursts into splinters at the edge, and the key flies a loop.
+- **Gale** (from phase 2): she opens her wings over the whole field and beats them. 7 or 8 rows of feathers sail down and sway together. Each row has a gap of 205 units.
+- **Feint** (from phase 2): a second, paler shade comes from the other side. It never gets a ring.
+- **Flock** (phase 3): she calls. 12 crows race through the field, one each 0.3 seconds. The lane of each crow shows 0.9 seconds before it, with arrows.
+- **Hunt** (phase 3): 5 short jumps after Seven, with one blow after each jump.
+
+She does not stay at the top: after each chain of blows she hops to another place, from phase 2 on also at the sides.
+
+**The look.** Each part is a painted picture with single feathers (`render/fogcrow-painter.ts`). She has three heads: one from above for her blows, and one from each side. From the side she looks at Seven with one red-brown eye under a heavy lid, which falls to the beak. The things have dull metal colors: no gold (the pollen), no cream white (the stones of Seven). Her feathers in the air have a pink rim as all enemy shots. The feathers of her death have none.
+
+**The death.** She does not burst as an insect. The last hit throws her back, she crashes, gets up, and flees over Seven with wild beats of her wings. Clouds of feathers come off her, and the last explosion of feathers covers her. The pollen comes as usual.
+
+**Balance** (the gear of the end of chapter 7: fire power 8, the third steps, 7 spots, and the trigger; 19,000 hit points). The bot won 5 of 5 games in 82 to 100 seconds. It kept 4 to 7 of its 7 spots. A player who does nothing loses after 26 seconds.
+
+**First tries that failed**
+
+- The circle of her back hurt Seven while only her shade was over him. Now she has no body in the air.
+- A white flash for each hit made a pale ghost of her, because her feathers are dark. Now her flash is weak.
+- The clouds of feathers at her death had the pink rim of the shots. They looked dangerous.
+
+**The work for the computer:** all pieces of one kind (the feathers, the holes, the arrows, the crows of the flock) are one draw. All pictures are painted one time, the blur of her shade too.
+
+**Files.** `content/fogcrow.ts`, `sim/fogcrow.ts` (her phases), `sim/fogcrow-attacks.ts`, `sim/fogcrow-body.ts`, `sim/fogcrow-things.ts`, `sim/state-boss-fogcrow.ts`, `sim/bot-fogcrow.ts`, `models/fogcrow.ts`, `models/fogcrow-pictures.ts`, `models/crowthing.ts`, `render/fogcrow-painter.ts`, `render/fogcrow-marks-view.ts` and `render/fogcrow-effects.ts`. The prompts of her sounds are in `sound-library/ch9-crow.tsv`. Her other sounds are takes of other bosses.
+
+### Chestnut Rain, a hazard of chapter 9 (Claude's choice, 2026-12-23)
+
+"Chestnut Rain" ("Kastanienregen", hazard `chestnuts`): the wind shakes a horse chestnut, and pests feast under it. To play it: `?hazard=chestnuts&scene=autumn&form=chestnuts`, then "Free play" and "Fight". Its one idea: **what falls is a danger and a weapon.** The numbers are in `CHESTNUTS` in `src/content/chestnuts.ts`.
+
+- **The warning:** leaves and a sound come before each gust. Then a shade grows on the ground under each thing that falls (1.25 to 2.7 seconds).
+- **The four things:** a husk (95 hit points, large), a chestnut, an acorn (in showers that run over the field) and a twig. Each one hits all that is in its circle on the ground, pests and Seven.
+- **Knock it aside:** a stone pushes a thing in the air to the other side and throws it up a little. The shade moves with it. A husk that breaks in the air throws its spines.
+- **The chestnuts on the ground:** a husk springs open, and its chestnut rolls. The player pushes it with his stones, and it bowls the pests over. A slow one hurts nobody.
+- **The feasts:** crowds of ants run in circles around their food. They see a shade at different times: the slow ones stay under it. After 11 seconds they are full and run down out of the field: then they are a danger too.
+- **The goal:** hit 60 pests with the nuts. A sign shows the count. The goal gives 14 grains.
+- **The end:** at 59 seconds, a giant husk falls (1650 hit points). Its spines stand up, then it shoots 18 of them in a ring each 1.7 seconds. Cracked, it throws three large chestnuts that roll for 5 seconds through the last crowds.
+
+**Balance** (`AUTUMN_GEAR` in `sim/play-autumn-testing.ts`: fire power 8, the third steps, 7 spots; seeds 1 to 4). The bot wins in 78 to 83 seconds and loses no spot: it sees each shade at once. A bot whose hands are 0.1 seconds late loses 0 to 3 spots. The nuts hit 63 to 118 pests. A player who does nothing loses after 29 seconds.
+
+**Files.** `content/chestnuts.ts`, `sim/chestnuts.ts`, `sim/state-chestnuts.ts`, `sim/chestnut-nuts.ts` (in the air), `sim/chestnut-balls.ts` (on the ground), `sim/chestnut-feasts.ts`, `render/chestnuts-view.ts`, `render/chestnut-painter.ts`, `render/chestnut-effects.ts`, and the map sign `ui/chestnuts-sign.tsx`.
+
+### The Kite, a hazard of chapter 9 (Claude's choice, 2026-12-23)
+
+"The Kite" ("Der Drachen", hazard `kite`): a paper kite with a cheeky face dances over the meadow in the storm. To play it: `?hazard=kite&scene=autumn&form=meadow`. Its one idea: **the player steers a whip.** The pinwheel of chapter 7 turns in one place. The kite flies free, and its tail is the weapon. The numbers are in `KITE` in `src/content/kite.ts`.
+
+- **Steer it:** a stone on its left half sends it to the right, and the other way round. The string pulls it home. At the end of the string, it jerks back.
+- **The tail:** a chain with inertia, with 8 bows. Its end gets much faster than the kite. A fast piece has a warm rim: it sweeps the pests out of the field, and it hurts Seven too. A slow tail hurts nobody. A swept pest pays two times its share.
+- **The looping:** many stones in a short time make the kite fly a circle, and the tail whirls around it.
+- **The moths:** they sit down on the last bow and eat it. Then the tail is shorter. The player shoots them off. 32 swept pests sew one bow on again. With no bow left, the moths fly at Seven.
+- **The gusts:** arrows and a sound warn for 1.4 seconds, then the wind pulls the kite. In the last ten seconds, the storm throws it from side to side.
+- **The end:** each bow that is left gives 3 grains, the string breaks, and the kite flies away with a wink.
+
+**Balance** (the same gear). The bot wins in 72 seconds, loses 1 or 2 spots, and the tail sweeps 116 to 196 of about 380 pests. The late bot loses 2 to 6 spots. A player who does nothing loses all bows, and then all spots after 64 seconds.
+
+**A first try that failed:** the tail had force only when it was very fast. Then the stones did all the work. Now it hurts from the speed 270 on.
+
+**Files.** `content/kite.ts`, `sim/kite.ts`, `sim/state-kite.ts`, `sim/kite-tail.ts`, `sim/kite-moths.ts`, `render/kite-view.ts`, `render/kite-painter.ts`, `render/kite-effects.ts`, and the map sign `ui/kite-sign.tsx`.
+
+### The First Frost, a hazard of chapter 9 (Claude's choice, 2026-12-23)
+
+"The First Frost" ("Der erste Frost", hazard `frost`): ice grows from the edges into the field, until the sun comes up. To play it: `?hazard=frost&scene=autumn&form=frost`. Its one idea: **the ice takes the room of Seven, and it holds the pests for him.** The numbers are in `FROST` in `src/content/frost.ts`.
+
+- **The ice:** 112 crooked plates in a fixed pattern (`sim/frost-plates.ts`). A plate starts at an edge or beside a full plate. The ice covers up to 50 percent of the field at the start and up to 93 percent at the end.
+- **Break it:** a stone stops at the ice and cracks it (47 hit points). A plate that breaks takes 18 from each neighbor: a cracked field breaks in one piece. For 2.2 seconds, nothing grows there.
+- **The cold:** over the ice, needles of frost close around Seven. After 1 second he loses a spot. Beside the ice he gets warm again.
+- **The frozen pests:** a pest over the ice freezes in 0.6 seconds and is harmless. After 7.5 seconds it shakes and breaks free. When its ice breaks, it bursts into 9 shards. A shard bursts the next frozen pest: a chain, with its number. A burst pest pays two times its share.
+- **The warm things:** lanterns and embers sink through the field and melt their way. Shot, they burst and melt a large hole. Their light shows how large.
+- **The cold breath:** a band of the ground blinks for 1.7 seconds, then ice shoots in from that side.
+- **The end:** at 60 seconds, the sun comes up from the top left. After 2.6 seconds, all ice breaks at once, and it gives 20 grains.
+
+**Balance** (the same gear). The bot wins in 61 to 64 seconds and loses 0 to 2 spots. 34 to 113 frozen pests burst. The late bot loses 1 or 2 spots. A player who does nothing loses after 37 seconds.
+
+**First tries that failed:**
+
+- The ice was slow and weak. Then nearly no pest froze. Now it grows about two times as fast.
+- The ice ended at the straight edges of its plates. Now crystals make these edges ragged.
+
+**The work for the computer:** the ice is one mesh and one draw call. A small texture holds the state of each plate. All other pictures of the frost are two draw calls and the numbers of the chains.
+
+**Files.** `content/frost.ts`, `sim/frost.ts`, `sim/state-frost.ts`, `sim/frost-ice.ts`, `sim/frost-plates.ts`, `render/frost-view.ts`, `render/frost-ice-mesh.ts`, `render/frost-painter.ts`, `render/frost-effects.ts`, and the map sign `ui/frost-sign.tsx`.
+
+The bot of all three levels is `sim/bot-autumn.ts`. The prompts of their sounds are in `sound-library/ch9-hazards.tsv`.
+
 ### Later
 
 Not in the prototype. The rules follow the reference game. The numbers come when we build these parts:
@@ -4084,6 +4588,58 @@ Not in the prototype. The rules follow the reference game. The numbers come when
 - Later, the pollen also fills the special attack.
 - Ten waves make a chapter. A boss ends the chapter. Then a rating shows score, hit rate, loot and rank.
 - All numbers of the balance are in one file, `content/tuning.ts`.
+
+### The Thorn King, the boss of chapter 9 (Claude's choice, 2026-12-23)
+
+**The animal.** A hedgehog (Erinaceus europaeus). In autumn he eats himself fat, then he sleeps until spring in a heap of leaves. For a ladybird he is a mountain, and Seven is only a snack. He is not cute: small red eyes under a heavy brow, a wet nose, yellow teeth, scars, broken spines, and a crown of larger spines. An apple and two leaves stick on his back.
+
+**The idea.** Spines and leaves. Raised spines throw each stone back, with sparks. Flat spines let it through. His nose, his face and his belly are always soft. Thus the player reads his spines, and he makes the weak moments himself: he tickles the nose, or he lures the ball over the rake. He never holds Seven, and nothing moves Seven.
+
+**His spines are the show.** 1500 spines lie on his dome. They rise in a wave as grass in the wind, and they are red while they stand up. The wave of the picture is the wave of the sim: a stone finds the same spines that the player sees (`quillsAt()`).
+
+**His entrance.** A quiet heap of leaves comes with the ground. It snores. Then the heap lifts, and one eye opens in the dark. His head breaks out, and he cries. Nothing hurts him until his cry ends. A new try after a death has a short entrance.
+
+| What the hit finds                                            | Part of the damage |
+| ------------------------------------------------------------- | ------------------ |
+| His nose                                                      | 150 %              |
+| His face                                                      | 115 %              |
+| Flat spines                                                   | 85 %               |
+| Raised spines, and his ball                                   | 6 %                |
+| The leaves over him                                           | 40 %               |
+| His crown in the hunt                                         | 60 %               |
+| His weak moments: he is dazed from a sneeze, or out of breath | 145 %              |
+| His belly: he lies on his back                                | 180 %              |
+
+**His attacks.**
+
+| Attack | Warning                                                       | Danger                                                                                                    | The way out, and what it gives                                                                                                                                     |
+| ------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Sniff  | His snout comes out and sniffs. A ring shows around his nose. | 3 or 4 fans of wet leaves.                                                                                | 800 points on his nose: he sneezes too early into his own leaves, and he is dazed for 2.1 s.                                                                       |
+| Heave  | His back lifts. Each husk has a mark on the ground.           | 5 to 8 chestnut husks fall and burst into rings of spines.                                                | Leave the marks. A stone opens a husk in the air.                                                                                                                  |
+| Ripple | His spines shiver for 0.65 s.                                 | Waves go over his back. The crest throws spines to both sides.                                            | Fly through the pattern. Fire at the flat places before and behind the crest.                                                                                      |
+| Ball   | He rolls up. A pink lane shows, follows Seven, and stays.     | He bounces off the edges 5 to 7 times, faster each time. Apples and leaves fly off him.                   | Leave the lane. Stones turn his way a little. Lead him over the teeth of the rake after the second bounce: the handle hits him, and he lies on his back for 2.5 s. |
+| Hunt   | He digs in. Only his crown sticks out, as the fin of a shark. | It hunts Seven, and leaves fly out of its furrow. At the end he breaks out: a ring of leaves with 5 gaps. | Fly in curves. 1500 points on his crown stop him: he comes up dazed.                                                                                               |
+| Fling  | A paw goes up.                                                | Bows of leaves, from the left and from the right in turns.                                                | Change the side with each bow.                                                                                                                                     |
+
+**His phases** (at 82, 62, 41 and 20 % of his hit points, each with his cry of rage):
+
+1. Only a mound that moves under the leaves. Only his snout comes out. Sniff and heave.
+2. He is awake. The waves of his spines come.
+3. The ball and the rake.
+4. The hunt under the leaves and the paws.
+5. The last light. His spines never lie flat, his crown glows in a dull red, and a storm of leaves blows. Its wind changes the side every 7 s. After each round of his attacks he is out of breath for 1.9 s.
+
+At the start of the phases 3 and 5, one drop falls for Seven.
+
+**His death.** His spines stand up one last time. Then they fall in one wave, he falls over, and the blast of all bosses comes. After it he lies there and sleeps for the winter, under a rain of leaves. There is no blood: he is not dead.
+
+**Balance** (the bot, 2026-12-23, the gear of the end of chapter 7: fire power 8, magazine 5, the third step of each way, 7 spots, and the trigger; 29,000 hit points; times with the entrance): the bot won 5 of 5 games in 141 to 157 s, with 3 to 7 spots left. A player that does nothing loses. The bot (`sim/bot-thornking.ts`) tickles the nose and lures the ball over the rake. The play test of the user is open.
+
+**The work for the computer.** All spines are one draw call, and all leaves of the heap are one more: the shader moves them (`render/thorn-cover.ts`). This is the shape kind `thorns` of a figure (`models/model.ts`). His marks on the ground are one draw call, and his shots and husks are one more. His pictures are painted once.
+
+**His sounds:** the prompts are in `sound-library/ch9-thorn.tsv`. The other sounds, and his music (`musicBossThorn`), are old takes for now.
+
+**Files.** `content/thornking.ts` (numbers), `sim/thornking.ts` (entrance, attacks, phases), `sim/thornking-body.ts` (body, spines, what a hit finds), `sim/thornking-weapons.ts` (shots, husks, rake), `sim/bot-thornking.ts`, `models/thornking.ts`, `render/thorn-cover.ts`, `render/thornking-painter.ts`, `render/thornking-marks-view.ts`, `render/thornking-effects.ts`. To play it: `?boss=thornking&scene=autumn&form=leafpile`.
 
 ## 12. Displays and menus
 

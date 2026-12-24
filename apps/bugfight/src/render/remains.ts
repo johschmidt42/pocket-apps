@@ -70,6 +70,8 @@ const NO_REMAINS: ReadonlySet<EnemyKindName> = new Set<EnemyKindName>([
   "caddisnet",
   "deathwatchpart",
   "bikerpost",
+  "watchcrystal",
+  "drilllog",
   "paperwall",
   "nest",
   "eggcluster",
@@ -85,6 +87,12 @@ const NO_REMAINS: ReadonlySet<EnemyKindName> = new Set<EnemyKindName>([
   "mosquitodouble",
   // Iron, not an animal.
   "knightshield",
+  // The Great Weaver falls into the shaft: no ground is there. Her nets and her cocoons are silk.
+  "greatweaver",
+  "weavernet",
+  "weavercocoon",
+  // A shiny thing of the Fog Crow is metal.
+  "crowthing",
 ]);
 
 /**
@@ -170,6 +178,17 @@ const STAIN_COLORS: Partial<Record<EnemyKindName, string>> = {
   cicada: "#a3a552",
   locust: "#d9b45a",
   clickbeetle: "#a87a44",
+  springtail: "#d9923a",
+  cavecricket: "#d6b592",
+  trapdoor: "#8a4a34",
+  whipspider: "#8f6450",
+  spitter: "#c08a52",
+  ivybee: "#8f6c42",
+  cranefly: "#a39c7e",
+  admiral: "#7a4a5c",
+  acornweevil: "#9a7440",
+  wintermoth: "#8d8576",
+  wintermothfemale: "#8d8576",
   seedcracker: "#8a5a44",
   giantcutter: "#b04e24",
   bulletant: "#8a5040",
@@ -194,11 +213,22 @@ const STAIN_COLORS: Partial<Record<EnemyKindName, string>> = {
   ootheca: "#cdb88c",
   mantisnymph: "#b9c93c",
   greenknight: "#a9c25a",
+  greatweaver: "#7f8f6a",
+  weaverling: "#a89a78",
   knightsquire: "#a9c25a",
+  thornking: "#8a5a3a",
   atlasmoth: "#b0583a",
   blackbiker: "#6a5a94",
   bikerbee: "#6a5a94",
+  watchman: "#b8703a",
+  // She leaves no juice: only dull down.
+  fogcrow: "#6f6a70",
   diva: "#a9c98f",
+  count: "#7a1c2c",
+  countmoth: "#c98a5a",
+  countbat: "#6a2c3e",
+  drillmaster: "#8f7440",
+  drillgrub: "#b9a583",
 };
 
 /** The color of a stain of a kind with no color in `STAIN_COLORS`: the juice of an insect, yellow green. */

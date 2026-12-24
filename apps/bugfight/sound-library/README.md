@@ -1538,6 +1538,43 @@ The music is not new (the user: "musik erstellen erstmal nicht, nimm bestehende"
 | `musicBossBiker`      | `loop-musicTitleRock-1`  |
 | `musicBossKnight`     | `loop-musicBossStag-4`   |
 
+## The sounds of chapters 8 and 9 (2026-12-23)
+
+50 new sounds for chapter 8 and 47 for chapter 9, with one take each (`<name>-1`). All of them are in the game. The loudness of each one is equal to the old take that it replaced. The prompts are in these files, in the format of `tools/make-sounds.sh`:
+
+| File               | What it has                                                 |
+| ------------------ | ----------------------------------------------------------- |
+| `ch8-crawlers.tsv` | The springtails, the cave crickets and the trapdoor spiders |
+| `ch8-spinners.tsv` | The whip spiders, the spitting spiders and the cocoons      |
+| `ch8-hazards.tsv`  | The organ, the glowing curtain and the echo                 |
+| `ch8-watchman.tsv` | The Blind Watchman                                          |
+| `ch8-count.tsv`    | The Count                                                   |
+| `ch8-weaver.tsv`   | The Great Weaver                                            |
+| `ch8-trigger.tsv`  | The rapid fire and the drawn shot                           |
+| `ch9-fliers.tsv`   | The red admirals, the acorn weevils and the winter moths    |
+| `ch9-husks.tsv`    | The ivy bees, the crane flies and the chestnut husks        |
+| `ch9-hazards.tsv`  | The chestnut rain, the kite and the first frost             |
+| `ch9-drill.tsv`    | The Drillmaster                                             |
+| `ch9-crow.tsv`     | The Fog Crow                                                |
+| `ch9-thorn.tsv`    | The Thorn King                                              |
+
+The music is not new (the user: "bitte erstell keine Musik"). These takes were free until now:
+
+| Sound in the game   | File                         |
+| ------------------- | ---------------------------- |
+| `musicMapCave`      | `loop-musicMapCellar-1`      |
+| `musicCaveSilk`     | `loop-musicCellarVault-1`    |
+| `musicCaveLake`     | `loop-musicPondNight-1`      |
+| `musicBossWatchman` | `loop-musicBossDeathwatch-1` |
+| `musicBossCount`    | `loop-musicBossMosquito-2`   |
+| `musicBossWeaver`   | `loop-musicBossHarvestman-2` |
+| `musicMapAutumn`    | `loop-musicMapPond-2`        |
+| `musicAutumnFog`    | `loop-musicForestDeep-2`     |
+| `musicAutumnFrost`  | `loop-musicPicnicDusk-1`     |
+| `musicBossDrill`    | `loop-musicBossCaddis-2`     |
+| `musicBossCrow`     | `loop-musicBossDragonfly-1`  |
+| `musicBossThorn`    | `loop-musicBossWoodlouse-2`  |
+
 ## The sounds of the gifts (2026-12-23)
 
 Two takes each, all in the game.

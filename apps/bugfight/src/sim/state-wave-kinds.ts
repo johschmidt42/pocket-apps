@@ -741,6 +741,8 @@ export type Spiderling = EnemyBase & {
    * - "crawling": it crawls at Seven.
    */
   state: "spreading" | "crawling";
+  /** Optional. It came out of a cocoon of the cave: it hunts Seven for some seconds, then it flees (`hanging-cocoons.ts`). */
+  loose?: true;
   /** Its speed, in field units per second. */
   speedX: number;
   speedY: number;

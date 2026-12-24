@@ -106,6 +106,25 @@ const POWER: Pick<Look, "halo" | "trail"> = {
   trail: { color: new Color("#ffd860").multiplyScalar(1.4), length: 11, width: 1.8, opacity: 1 },
 };
 
+/** The big stone of the drawn shot (`SeedTrigger` "drawn"): a wide soft ivory glow and a broad short tail. A power shot is gold. */
+const DRAWN: Pick<Look, "halo" | "trail"> = {
+  halo: { color: new Color("#ffeec2"), size: 4.2, opacity: 0.8 },
+  trail: { color: new Color("#fff0c8"), length: 6, width: 2.1, opacity: 0.85 },
+};
+
+/** The stones of the rapid fire get a thin amber tail while the gun is warm: longer with the warmth, with a weak halo. */
+function warmOf(heat: number): Pick<Look, "halo" | "trail"> {
+  return {
+    halo: { color: new Color("#ff9a3c"), size: 2.8, opacity: 0.15 + 0.25 * heat },
+    trail: {
+      color: new Color("#ffa040"),
+      length: 2.5 + 4 * heat,
+      width: 1.1,
+      opacity: 0.25 + 0.45 * heat,
+    },
+  };
+}
+
 /**
  * A stone that the rubber ring (a talisman) sent back: smaller, with a light blue glow and no flame. A red stone that comes down
  * looks as a danger.
@@ -145,14 +164,20 @@ function emberOf(heat: number): Pick<Look, "halo" | "trail"> {
  * The look of a stone: the color of its kind or of its coating, and what the drum adds to it. The flame of the chili stays,
  * but not behind a stone that came back.
  */
-function lookOf({ kind, coat, finale, glow, back }: Seed): Look {
+function lookOf({ kind, coat, finale, glow, back, drawn }: Seed): Look {
   const plain = { body: SHAPES[kind].body, halo: null, trail: null, core: null, shine: false };
   const look: Look = coat === undefined ? plain : COATS[coat];
   if (back === true) return { ...look, ...BACK };
   if (finale) return { ...look, ...FINALE, trail: look.trail ?? FINALE.trail };
+  if (drawn === true) return { ...look, ...DRAWN, trail: look.trail ?? DRAWN.trail };
   if (glow === undefined) return look;
   if (glow.kind === "friend") return FRIEND;
   if (glow.kind === "power") return { ...look, ...POWER };
+  if (glow.kind === "warm") {
+    // The coating keeps its own light: the warmth is only for a plain stone.
+    const { halo, trail } = warmOf(glow.heat);
+    return { ...look, halo: look.halo ?? halo, trail: look.trail ?? trail };
+  }
   const { halo, trail } = glow.kind === "fresh" ? FRESH : emberOf(glow.heat);
   return { ...look, halo, trail: look.trail ?? trail };
 }

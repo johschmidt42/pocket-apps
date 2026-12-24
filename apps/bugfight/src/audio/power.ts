@@ -22,6 +22,14 @@ export function powered(sound: Sound, power: number): Sound {
   return atPitch({ ...sound, volume: sound.volume * 10 ** ((LOUDER * power) / 20) }, factor);
 }
 
+/** How much higher a shot sounds with a fully warm gun: two half tones. */
+const WARMER = 2 ** (2 / 12) - 1;
+
+/** A shot of the rapid fire: the warmer the gun (`pull` from 0 to 1), the higher it sounds. */
+export function warmed(sound: Sound, pull: number): Sound {
+  return pull <= 0 ? sound : atPitch(sound, 1 + WARMER * pull);
+}
+
 /** A sound that is `factor` times as high. */
 function atPitch(sound: Sound, factor: number): Sound {
   return {

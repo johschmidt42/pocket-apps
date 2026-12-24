@@ -23,7 +23,14 @@ describe("the gear in a game", () => {
       state,
       gearWith({
         ways: { pierce: 3, split: 2, long: 1, finale: 3 },
-        forks: { core: "split", coat: "none", barrel: "long", drum: "finale", top: "none" },
+        forks: {
+          core: "split",
+          coat: "none",
+          barrel: "long",
+          drum: "finale",
+          top: "none",
+          trigger: "plain",
+        },
       }),
     );
     expect(state.player).toMatchObject({ coreStep: 2, barrelStep: 1, drumStep: 3 });
@@ -41,7 +48,14 @@ describe("the gear in a game", () => {
         state,
         gearWith({
           ways,
-          forks: { core: "pierce", coat, barrel: "double", drum: "plain", top: "none" },
+          forks: {
+            core: "pierce",
+            coat,
+            barrel: "double",
+            drum: "plain",
+            top: "none",
+            trigger: "plain",
+          },
         }),
       );
       expect(state.player).toMatchObject({ coreStep: 3, coatStep, barrelStep: 2, drumStep: 1 });

@@ -198,6 +198,8 @@ function createStand(kind: MechanicStand): Stand {
     case "barrel":
     case "pot":
     case "flower":
+    case "geode":
+    case "pumpkin":
     case "brood": {
       const moundKind = kind === "mound" ? "tunnels" : kind;
       const mound = createMoundView(moundKind);
@@ -225,6 +227,8 @@ const MECHANICS = {
   barrel: spider,
   pot: spider,
   flower: spider,
+  geode: spider,
+  pumpkin: spider,
 };
 
 /** Who waits at a shop: the figure, what it does until Seven lands, and what it does then. */

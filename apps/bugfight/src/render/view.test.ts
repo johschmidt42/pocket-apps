@@ -756,6 +756,47 @@ describe("the picture of the game", () => {
     view.dispose();
   });
 
+  it.each([
+    ["geode", "cave"],
+    ["pumpkin", "autumn"],
+  ] as const)(
+    "shows the stand %s in its scene (%s), with the bench of the jumping spider, and its light breathes",
+    (stand, place) => {
+      const { view, scene } = createView(place);
+      const shop = scene.getObjectByName("shop")!;
+      const state = createState();
+      startLesson(state, [{ kind: "visit", x: 480, y: 110, stand }]);
+      state.tick = 12;
+      const show = () => {
+        view.update(state, { seconds: 0.4, alpha: 1, events: [], hitAreas: false });
+      };
+      show();
+      const mound = shop.getObjectByName("workshop-mound")!;
+      for (const part of ["mound-foot", "mound-slope", "mound-top", "mound-sign"]) {
+        expect(mound.getObjectByName(part)).toBeDefined();
+      }
+      expect(shop.getObjectByName("mechanic")).toBeDefined();
+      // It stands still: it does not rock as the raft does.
+      expect(mound.getObjectByName("mound-deck")).toBeUndefined();
+      // The shards and the lid lie over the plants: three.js draws the shapes by the depth of this middle.
+      const foot = mound.getObjectByName("mound-foot") as Three.Mesh;
+      const slope = mound.getObjectByName("mound-slope") as Three.Mesh;
+      expect(foot.geometry.boundingSphere?.center.z).toBe(0);
+      expect(foot.position.z).toBe(slope.position.z);
+      const light = mound.getObjectByName("lantern-light") as Three.Mesh<
+        Three.BufferGeometry,
+        Three.MeshBasicMaterial
+      >;
+      const strengths = Array.from({ length: 20 }, () => {
+        show();
+        return light.material.opacity;
+      });
+      expect(Math.max(...strengths) - Math.min(...strengths)).toBeGreaterThan(0.02);
+      expect(Math.max(...strengths)).toBeLessThan(0.25);
+      view.dispose();
+    },
+  );
+
   it("shows a raft on the pond that rocks a little, and the mechanic rocks with it", () => {
     const { view, scene } = createView("pond");
     const shop = scene.getObjectByName("shop")!;
@@ -1150,7 +1191,7 @@ describe("the picture of the game", () => {
     view.update(createState(), { seconds: 2, alpha: 1, events: [], hitAreas: false });
     const [floor, things, near, blur] = layers.map(movedDown);
     // The floor is deep below the roof: slower than the lawn of the garden.
-    expect(floor).toBeCloseTo(48, 6);
+    expect(floor).toBeCloseTo(52, 6);
     expect(things).toBeCloseTo(floor!, 6);
     expect(near).toBeCloseTo(170, 6);
     expect(blur).toBeCloseTo(380, 6);

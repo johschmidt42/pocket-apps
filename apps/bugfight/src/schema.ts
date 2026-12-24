@@ -42,6 +42,7 @@ import { toV20 } from "./migrations/to-v20.ts";
 import { toV21 } from "./migrations/to-v21.ts";
 import { toV22 } from "./migrations/to-v22.ts";
 import { toV23 } from "./migrations/to-v23.ts";
+import { toV24 } from "./migrations/to-v24.ts";
 import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
 import { giftsSchema } from "./content/gifts.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
@@ -62,7 +63,7 @@ import { BARREL_AIMS, DEFAULT_BARREL_AIM } from "./content/barrel-aims.ts";
  *   `content/campaign.ts`), and the pollen that Seven has. An unknown id does no harm: the game asks only for the ids
  *   of its levels, and the steps of the upgrades of the workshop that the player bought (`content/upgrades.ts`), and the
  *   spots of Seven: they stay from level to level, and the player buys more in the workshop, and the ways of the forks
- *   of the "Kernspucker" that he uses (`forks`, with the coating of his stones and the attachment on his barrel), all ways that he owns with their steps (`ways`, `content/forks.ts`), his
+ *   of the "Kernspucker" that he uses (`forks`, with the coating of his stones, the attachment on his barrel and, since schema version 24, his trigger), all ways that he owns with their steps (`ways`, `content/forks.ts`), his
  *   special weapons and his talismans (`content/slots.ts`: what he owns, what he carries, and the places), `powers`: the steps of
  *   each special weapon, `gifts`: the gifts of the mentor (since schema version 23, `content/gifts.ts`), and `shelf`: the
  *   talismans that the game dealt for the workshop that he visits now (null: none open, `dealTalismans()`),
@@ -188,6 +189,7 @@ export const schema = defineDataSchema<BugfightData>({
     toV21,
     toV22,
     toV23,
+    toV24,
   ],
 });
 

@@ -18,9 +18,9 @@ import { BASE_ICONS, WAY_ICONS } from "./way-icons.tsx";
 /** The steps of a way, as the names of the choices. */
 const STEPS = ["1", "2", "3", "4"] as const;
 
-/** The tips of the first three rows show under the row, the tips of the last two over it: they stay in the panel. */
+/** The tips of the first three rows show under the row, the tips of the last three over it: they stay in the panel. */
 const placeOf = (part: SeedPart): TipPlace =>
-  part === "drum" || part === "top"
+  part === "drum" || part === "top" || part === "trigger"
     ? { side: "above", align: "item" }
     : { side: "below", align: "item" };
 
@@ -46,7 +46,7 @@ function choiceParts(texts: Texts, part: SeedPart) {
 
 /**
  * The parts of the "Kernspucker" in the free play, from the setup (the user, 2026-12-21: "I want to be able to test
- * things"): for each part with a fork (the stones, the coating, the barrel, the drum, the attachment), its way and its
+ * things"): for each part with a fork (the stones, the coating, the barrel, the drum, the attachment, the trigger), its way and its
  * step. Before its fork, a part has its plain way ("Plain", "None", "Single"). Each choice has an icon and a tip, as
  * the talismans; the tip of a step tells its values. The next games of the free play use them.
  */

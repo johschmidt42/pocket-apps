@@ -15,6 +15,7 @@ import {
   BLOCK_KINDS,
   type EnemyKindName,
 } from "../content/enemies.ts";
+import { IVY_BEE } from "../content/ivy-guests.ts";
 import {
   addGuards,
   firstGuardAttack,
@@ -430,7 +431,86 @@ import {
   pushClickBeetle,
   startClickBeetleAttacks,
 } from "./clickbeetles.ts";
+import {
+  addWhipSpiders,
+  firstWhipSpiderAttack,
+  moveWhipSpider,
+  startWhipSpiderAttacks,
+  whipSpiderDamage,
+} from "./whipspiders.ts";
+import { addSpitters, firstSpitterAttack, moveSpitter, startSpitterAttacks } from "./spitters.ts";
 import { addLocusts, firstLocustAttack, moveLocust, moveLocustFlocks } from "./locusts.ts";
+import {
+  addSpringtails,
+  firstSpringtailAttack,
+  hurtSpringtail,
+  isSpringtailHigh,
+  moveSpringtail,
+  startSpringtailAttacks,
+} from "./springtails.ts";
+import {
+  addCaveCrickets,
+  caveCricketDamage,
+  firstCaveCricketAttack,
+  moveCaveCricket,
+  startCaveCricketAttacks,
+} from "./cavecrickets.ts";
+import {
+  addTrapdoors,
+  firstTrapdoorAttack,
+  isInBurrow,
+  lineOfTrapdoor,
+  moveTrapdoor,
+  startTrapdoorAttacks,
+  trapdoorDamage,
+} from "./trapdoors.ts";
+import {
+  addIvyBees,
+  firstIvyBeeAttack,
+  hurtIvyBee,
+  moveIvyBee,
+  pushIvyBall,
+  startIvyBeeAttacks,
+} from "./ivybees.ts";
+import {
+  addCraneFlies,
+  firstCraneFlyAttack,
+  hurtCraneFly,
+  legTargets,
+  moveCraneFly,
+  startCraneFlyAttacks,
+  strikeCraneFly,
+  throwOffLeg,
+} from "./craneflies.ts";
+import {
+  addAdmirals,
+  admiralDamage,
+  firstAdmiralAttack,
+  moveAdmiral,
+  popAdmiral,
+  startAdmiralAttacks,
+} from "./admirals.ts";
+import {
+  acornTargets,
+  acornWeevilDamage,
+  addAcornWeevils,
+  firstAcornWeevilAttack,
+  heightOfWeevil,
+  hitAcorn,
+  isOnAcorn,
+  lineOfAcorn,
+  moveAcornWeevil,
+  pushAcorn,
+  startAcornWeevilAttacks,
+} from "./acornweevils.ts";
+import {
+  addWinterMothFemales,
+  addWinterMoths,
+  firstWinterMothAttack,
+  moveWinterMoth,
+  moveWinterMothFemale,
+  startCalls,
+} from "./wintermoths.ts";
 import {
   addSilverfish,
   backOfSilverfish,
@@ -505,6 +585,9 @@ import { firstTrapFloor, trapsPlay } from "./mousetraps.ts";
 import { candlesPlay, firstChandelier, hawkmothDied, moveHawkmoth } from "./candles.ts";
 import { firstPestControl } from "./poison.ts";
 import { firstHarvester } from "./harvester.ts";
+import { firstOrgan } from "./organ.ts";
+import { firstGlowCurtains } from "./glow-curtain.ts";
+import { firstEchoLake } from "./echo-lake.ts";
 import { firstMiddayHeat } from "./heat.ts";
 import { firstBaleStorm } from "./bales.ts";
 import { addRafts, firstFloodAttack, floodFlows, moveRaft, raftDied } from "./flood.ts";
@@ -631,6 +714,49 @@ import {
 import { addDiva, botIgnoresDiva, divaDied, divaKeep, hurtDiva, moveDiva } from "./diva.ts";
 import { divaDamage, divaMarkHit, divaParts, divaTargets, isDivaUntouchable } from "./diva-body.ts";
 import { addDivaChoir, moveDivaChoir } from "./diva-choir.ts";
+import { addCount, botIgnoresCount, countDied, countKeep, hurtCount, moveCount } from "./count.ts";
+import {
+  countDamage,
+  countMarkHit,
+  countParts,
+  countTargets,
+  isCountAway,
+  isCountHarmless,
+  isCountUntouchable,
+  isCountWrapped,
+} from "./count-body.ts";
+import {
+  addNoCountGuests,
+  countBatsLeave,
+  countMothDied,
+  countMothsLeave,
+  moveCountBat,
+  moveCountMoth,
+} from "./count-guests.ts";
+import {
+  addDrillmaster,
+  botIgnoresDrillmaster,
+  drillmasterDied,
+  drillmasterKeep,
+  hurtDrillmaster,
+  moveDrillmaster,
+} from "./drillmaster.ts";
+import {
+  drillCircles,
+  drillDamage,
+  drillReach,
+  isDrillHarmless,
+  isDrillHidden,
+  isDrillUntouchable,
+} from "./drillmaster-body.ts";
+import {
+  addNoDrillThings,
+  drillThingsLeave,
+  logCircles,
+  logRadius,
+  moveDrillGrub,
+  moveDrillLog,
+} from "./drillmaster-things.ts";
 import {
   addBlackBiker,
   blackBikerDied,
@@ -649,8 +775,49 @@ import {
   isBikerUntouchable,
   markBikerHit,
 } from "./blackbiker-body.ts";
+import {
+  addWatchman,
+  botIgnoresWatchman,
+  hurtWatchman,
+  moveWatchman,
+  watchmanDied,
+  watchmanKeep,
+} from "./watchman.ts";
+import {
+  isWatchmanHarmless,
+  isWatchmanUntouchable,
+  watchmanDamage,
+  watchmanParts,
+  watchmanSparks,
+  watchmanTargets,
+} from "./watchman-body.ts";
+import {
+  addWatchCrystals,
+  chimeCrystal,
+  isCrystalGone,
+  moveWatchCrystal,
+} from "./watch-crystals.ts";
 import { addNoBikerBees, bikerBeeLine, bikerBeesLeave, moveBikerBee } from "./blackbiker-gang.ts";
 import { addBikerPosts, moveBikerPost, postCircles } from "./blackbiker-post.ts";
+import { addFogCrow, botIgnoresFogCrow, fogCrowDied, hurtFogCrow, moveFogCrow } from "./fogcrow.ts";
+import {
+  crowBodies,
+  crowBodyRadius,
+  crowDamage,
+  crowPartAt,
+  crowTargets,
+  isCrowAway,
+  isCrowHarmless,
+  isCrowUntouchable,
+} from "./fogcrow-body.ts";
+import {
+  addCrowThings,
+  crowThingsLeave,
+  isThingAway,
+  isThingCalm,
+  moveCrowThing,
+  shoveThing,
+} from "./fogcrow-things.ts";
 import {
   addRoachKing,
   botIgnoresRoachKing,
@@ -797,7 +964,50 @@ import {
   moveShield,
   moveSquire,
 } from "./greenknight-court.ts";
+import {
+  addGreatWeaver,
+  greatWeaverDied,
+  hurtGreatWeaver,
+  moveGreatWeaver,
+} from "./greatweaver.ts";
+import {
+  greatWeaverBodies,
+  greatWeaverDamage,
+  greatWeaverLine,
+  isWeaverAloft,
+  isWeaverHarmless,
+  isWeaverUntouchable,
+  weaverBody,
+} from "./greatweaver-body.ts";
+import {
+  addNoWeaverPrey,
+  cocoonsBurst,
+  isNetHarmless,
+  isYoungHarmless,
+  moveCocoon,
+  moveNet,
+  moveWeaverling,
+  netsGo,
+  youngLeave,
+} from "./greatweaver-prey.ts";
 import { addNoMantisBrood, moveNymph, moveOotheca, nymphsLeave } from "./mantis-brood.ts";
+import {
+  addThornKing,
+  hitThornKing,
+  hurtThornKing,
+  moveThornKing,
+  thornKingDamage,
+  thornKingDied,
+  thornKingSparks,
+} from "./thornking.ts";
+import {
+  isThornHarmless,
+  isThornUntouchable,
+  thornKingBodies,
+  thornKingLine,
+  thornKingRadius,
+  thornKingTargets,
+} from "./thornking-body.ts";
 import {
   addStagBranches,
   branchEnds,
@@ -1803,7 +2013,10 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
   spiderling: {
     ...PLAIN,
     add: () => undefined,
-    move: moveSpiderling,
+    // A spiderling out of a cocoon of the cave has no group in the wave: `hanging-cocoons.ts` moves it.
+    move: (state, spiderling) => {
+      if (spiderling.loose !== true) moveSpiderling(state, spiderling);
+    },
     lootless: true,
     // A swarm of weak spiderlings: the bot keeps away from each one and shoots it.
     botKeep: (spiderling) => (spiderling.state === "crawling" ? SPIDERLING_DISTANCE : null),
@@ -2112,6 +2325,33 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
       if (shield.hitPoints <= 0) shieldBroke(state, shield, events);
     },
     lootless: true,
+    botWeapon: () => "own",
+  },
+  // The end boss of chapter 9 (see `thornking.ts` and `thornking-body.ts`). Nothing hurts him in his entrance and his cries.
+  // Raised spines throw the stones back, and a hit on his nose tickles him.
+  thornking: {
+    ...PLAIN,
+    add: addThornKing,
+    move: moveThornKing,
+    push: (boss, from, damage, events) => {
+      hitThornKing(boss, from, damage, events);
+    },
+    damage: (boss, _by, damage) => thornKingDamage(boss, damage),
+    sparks: thornKingSparks,
+    gasProof: isThornUntouchable,
+    silkProof: isThornUntouchable,
+    harmless: isThornHarmless,
+    bodyRadius: () => 0,
+    targetRadius: thornKingRadius,
+    moreBodies: thornKingBodies,
+    moreTargets: thornKingTargets,
+    inLine: thornKingLine,
+    onHurt: (state, boss, before, events) => {
+      hurtThornKing(state, boss, before, events);
+    },
+    onDeath: thornKingDied,
+    lootless: true,
+    botIgnores: isThornUntouchable,
     botWeapon: () => "own",
   },
   // The boss of chapter 3 (see `waspqueen.ts`). Nothing hurts her in her entrance and her cries. In her parry, each hit
@@ -2476,6 +2716,59 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botKeep: atlasMothKeep,
     botWeapon: () => "own",
   },
+  // The second mini boss of chapter 8 (see `count.ts`). In his closed cape, stones bounce off. Out of the field and at the
+  // roof, nothing reaches him.
+  count: {
+    ...PLAIN,
+    add: addCount,
+    move: moveCount,
+    hidden: isCountAway,
+    push: (boss, from) => {
+      countMarkHit(boss, from);
+    },
+    damage: (boss, _by, damage) => countDamage(boss, damage),
+    sparks: isCountWrapped,
+    gasProof: isCountUntouchable,
+    silkProof: isCountUntouchable,
+    harmless: isCountHarmless,
+    moreBodies: countParts,
+    moreTargets: countTargets,
+    onHurt: hurtCount,
+    onDeath: countDied,
+    lootless: true,
+    botIgnores: botIgnoresCount,
+    botKeep: countKeep,
+    botWeapon: () => "own",
+  },
+  // The herald moth does no harm. Its death leaves a cloud of dust that the Count hears (see `count-sound.ts`).
+  countmoth: {
+    ...PLAIN,
+    add: addNoCountGuests,
+    move: (_state, moth) => {
+      moveCountMoth(moth);
+    },
+    startAttacks: (state) => {
+      countMothsLeave(state);
+    },
+    harmless: () => true,
+    onDeath: countMothDied,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  countbat: {
+    ...PLAIN,
+    add: addNoCountGuests,
+    move: (_state, bat) => {
+      moveCountBat(bat);
+    },
+    startAttacks: (state) => {
+      countBatsLeave(state);
+    },
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
   // The second mini boss of chapter 7 (see `blackbiker.ts`). While it races, its forehead takes most of a hit (sparks), and
   // a hit on its side in a curve makes it slip. In the wood of its post, nothing reaches it.
   blackbiker: {
@@ -2529,6 +2822,47 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     },
     inLine: bikerBeeLine,
     lootless: true,
+    botWeapon: () => "own",
+  },
+  // The first mini boss of chapter 8 (see `watchman.ts`). While he runs, his hard head takes a part of a hit (sparks).
+  watchman: {
+    ...PLAIN,
+    add: addWatchman,
+    move: (state, boss, _group, events) => {
+      moveWatchman(state, boss, events);
+    },
+    sparks: watchmanSparks,
+    damage: (boss, _by, damage) => watchmanDamage(boss, damage),
+    gasProof: isWatchmanUntouchable,
+    silkProof: isWatchmanUntouchable,
+    harmless: isWatchmanHarmless,
+    moreBodies: watchmanParts,
+    moreTargets: watchmanTargets,
+    onHurt: hurtWatchman,
+    onDeath: watchmanDied,
+    lootless: true,
+    botIgnores: botIgnoresWatchman,
+    botKeep: watchmanKeep,
+    botWeapon: () => "own",
+  },
+  // A crystal of his hall (see `watch-crystals.ts`): it stops each stone and rings. No weapon breaks it, and it hurts nobody.
+  watchcrystal: {
+    ...PLAIN,
+    rooted: true,
+    add: addWatchCrystals,
+    move: (state, crystal, _group, events) => {
+      moveWatchCrystal(state, crystal, events);
+    },
+    push: (crystal, _from, damage) => {
+      chimeCrystal(crystal, damage);
+    },
+    damage: () => 0,
+    solid: () => true,
+    hidden: isCrystalGone,
+    harmless: () => true,
+    lootless: true,
+    silkProof: () => true,
+    botIgnores: () => true,
     botWeapon: () => "own",
   },
   // The first mini boss of chapter 7 (see `diva.ts`). Her drums glow on each beat of her song: then they take the most damage.
@@ -3246,6 +3580,26 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     onDeath: cicadaDied,
     botWeapon: () => "own",
   },
+  // The whip spider on its slab (see `whipspiders.ts`). Its whip is no body: `playerHits()` asks for it. The bot gets out
+  // of its arc (`bot-spinners.ts`).
+  whipspider: {
+    ...PLAIN,
+    rooted: true,
+    add: addWhipSpiders,
+    move: moveWhipSpider,
+    startAttacks: startWhipSpiderAttacks,
+    damage: (spider, _by, damage) => whipSpiderDamage(spider, damage),
+    botWeapon: () => "own",
+  },
+  // The spitting spider on its rope (see `spitters.ts`). Its ribbons stop the stones (`catchInGlue()` in `hits.ts`).
+  spitter: {
+    ...PLAIN,
+    rooted: true,
+    add: addSpitters,
+    move: moveSpitter,
+    startAttacks: startSpitterAttacks,
+    botWeapon: () => "own",
+  },
   // The locusts fly in a river over the whole field (see `locusts.ts`). The flock moves as one body: its move is in its attacks.
   locust: {
     ...PLAIN,
@@ -3275,6 +3629,285 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     gasProof: isShielded,
     harmless: isClickBeetleHigh,
     inLine: lineOfClickBeetle,
+    botWeapon: () => "own",
+  },
+  // The first mini boss of chapter 9 (see `drillmaster.ts`). Under the bark, only a stone in an open hole stops him
+  // (`catchInDrillHole()` in `hits.ts`).
+  drillmaster: {
+    ...PLAIN,
+    add: addDrillmaster,
+    move: moveDrillmaster,
+    damage: (boss, _by, damage) => drillDamage(boss, damage),
+    hidden: isDrillHidden,
+    gasProof: isDrillUntouchable,
+    silkProof: isDrillUntouchable,
+    harmless: isDrillHarmless,
+    bodyRadius: drillReach,
+    moreBodies: drillCircles,
+    moreTargets: drillCircles,
+    onHurt: hurtDrillmaster,
+    onDeath: drillmasterDied,
+    lootless: true,
+    botIgnores: botIgnoresDrillmaster,
+    botKeep: drillmasterKeep,
+    botWeapon: () => "own",
+  },
+  // A grub in one of his holes (see `drillmaster-things.ts`).
+  drillgrub: {
+    ...PLAIN,
+    rooted: true,
+    add: addNoDrillThings,
+    move: (state, grub, _group, events) => {
+      moveDrillGrub(state, grub, events);
+    },
+    startAttacks: drillThingsLeave,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // A log that rolls: a core of fresh wood or a piece of a trunk. Each one stops a stone.
+  drilllog: {
+    ...PLAIN,
+    rooted: true,
+    add: addNoDrillThings,
+    move: (_state, log, _group, events) => {
+      moveDrillLog(log, events);
+    },
+    startAttacks: drillThingsLeave,
+    solid: () => true,
+    harmless: (log) => log.state === "rocking",
+    bodyRadius: logRadius,
+    targetRadius: logRadius,
+    moreBodies: logCircles,
+    moreTargets: logCircles,
+    lootless: true,
+    silkProof: () => true,
+    botIgnores: (log) => log.piece !== "core",
+    botWeapon: () => "own",
+  },
+  // The springtail in its crowd (see `springtails.ts`): a hit starts a chain of flips. Their bumps are in
+  // `springtail-bumps.ts`.
+  springtail: {
+    ...PLAIN,
+    add: addSpringtails,
+    move: moveSpringtail,
+    startAttacks: startSpringtailAttacks,
+    onHurt: hurtSpringtail,
+    harmless: isSpringtailHigh,
+    botWeapon: () => "own",
+  },
+  // The cave cricket on its wall (see `cavecrickets.ts`). It clings to the rock: the vortex does not pull it off.
+  cavecricket: {
+    ...PLAIN,
+    rooted: true,
+    add: addCaveCrickets,
+    move: moveCaveCricket,
+    startAttacks: startCaveCricketAttacks,
+    damage: (cricket, _by, damage) => caveCricketDamage(cricket, damage),
+    botWeapon: () => "own",
+  },
+  // The trapdoor spider in its burrow (see `trapdoors.ts`): closed, nothing reaches it. Dazed, it does not hurt.
+  trapdoor: {
+    ...PLAIN,
+    rooted: true,
+    add: addTrapdoors,
+    move: moveTrapdoor,
+    startAttacks: startTrapdoorAttacks,
+    hidden: isInBurrow,
+    damage: (spider, _by, damage) => trapdoorDamage(spider, damage),
+    harmless: (spider) => isInBurrow(spider) || spider.state === "dazed",
+    inLine: lineOfTrapdoor,
+    botWeapon: () => "own",
+  },
+  // The boss of chapter 8 (see `greatweaver.ts`). Nothing hurts her in her entrance, in her cries and near the camera. In a
+  // hole of her web, each hit counts more than two times.
+  greatweaver: {
+    ...PLAIN,
+    add: addGreatWeaver,
+    move: moveGreatWeaver,
+    hidden: isWeaverAloft,
+    damage: (boss, _by, damage) => greatWeaverDamage(boss, damage),
+    sparks: isWeaverUntouchable,
+    gasProof: isWeaverUntouchable,
+    silkProof: isWeaverUntouchable,
+    harmless: isWeaverHarmless,
+    moreBodies: greatWeaverBodies,
+    moreTargets: weaverBody,
+    inLine: greatWeaverLine,
+    onHurt: (state, boss, before, events) => {
+      hurtGreatWeaver(state, boss, before, events);
+    },
+    onDeath: greatWeaverDied,
+    lootless: true,
+    botIgnores: isWeaverUntouchable,
+    botWeapon: () => "own",
+  },
+  // Her nets (see `greatweaver-prey.ts`): they hang on the web, hurt, and stop the stones.
+  weavernet: {
+    ...PLAIN,
+    rooted: true,
+    add: addNoWeaverPrey,
+    move: (_state, net, _group, events) => {
+      moveNet(net, events);
+    },
+    startAttacks: (state) => {
+      netsGo(state);
+    },
+    hidden: isNetHarmless,
+    silkProof: () => true,
+    harmless: isNetHarmless,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // Her cocoons: they tremble more and more, then her young come out.
+  weavercocoon: {
+    ...PLAIN,
+    rooted: true,
+    add: addNoWeaverPrey,
+    move: (_state, cocoon) => {
+      moveCocoon(cocoon);
+    },
+    startAttacks: (state, _free, _group, events) => {
+      cocoonsBurst(state, events);
+    },
+    hidden: (cocoon) => cocoon.state === "flying",
+    silkProof: () => true,
+    harmless: (cocoon) => cocoon.state === "flying",
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // Her young: they run over the web in patterns, or they hunt Seven for a while.
+  weaverling: {
+    ...PLAIN,
+    add: addNoWeaverPrey,
+    move: (state, young) => {
+      moveWeaverling(state, young);
+    },
+    startAttacks: (state) => {
+      youngLeave(state);
+    },
+    hidden: isYoungHarmless,
+    harmless: isYoungHarmless,
+    lootless: true,
+    botWeapon: () => "own",
+  },
+  // The second mini boss of chapter 9 (see `fogcrow.ts`). High over the field, only her shade shows, and no weapon reaches her.
+  fogcrow: {
+    ...PLAIN,
+    add: addFogCrow,
+    move: moveFogCrow,
+    push: (boss, from) => {
+      boss.struck = crowPartAt(boss, from);
+    },
+    sparks: isCrowUntouchable,
+    damage: (boss, _by, damage) => crowDamage(boss, damage),
+    hidden: isCrowAway,
+    gasProof: isCrowUntouchable,
+    silkProof: isCrowUntouchable,
+    harmless: isCrowHarmless,
+    bodyRadius: crowBodyRadius,
+    moreBodies: crowBodies,
+    moreTargets: crowTargets,
+    onHurt: hurtFogCrow,
+    onDeath: fogCrowDied,
+    lootless: true,
+    botIgnores: botIgnoresFogCrow,
+    botWeapon: () => "own",
+  },
+  // A shiny thing of the Fog Crow (see `fogcrow-things.ts`): it stops each stone, and a stone shoves it.
+  crowthing: {
+    ...PLAIN,
+    add: addCrowThings,
+    move: (state, thing, _group, events) => {
+      moveCrowThing(state, thing, events);
+    },
+    startAttacks: (state) => {
+      crowThingsLeave(state);
+    },
+    push: shoveThing,
+    solid: () => true,
+    hidden: isThingAway,
+    damage: () => 0,
+    silkProof: () => true,
+    harmless: isThingCalm,
+    lootless: true,
+    botIgnores: () => true,
+    botWeapon: () => "own",
+  },
+  // The ivy bees (see `ivybees.ts`): the female in the middle of the ball takes the hits for the whole ball.
+  ivybee: {
+    ...PLAIN,
+    add: addIvyBees,
+    move: moveIvyBee,
+    startAttacks: startIvyBeeAttacks,
+    hidden: (bee) => bee.state === "clinging",
+    push: pushIvyBall,
+    onHurt: hurtIvyBee,
+    harmless: (bee) => bee.state === "clinging",
+    bodyRadius: (bee) => (bee.core ? bee.size : IVY_BEE.radius),
+    targetRadius: (bee) => (bee.core ? bee.size : IVY_BEE.radius),
+    silkProof: (bee) => bee.core,
+    botWeapon: () => "own",
+  },
+  // The crane fly (see `craneflies.ts`): a stone takes a leg, or it finds the body and kills at once.
+  cranefly: {
+    ...PLAIN,
+    add: addCraneFlies,
+    move: moveCraneFly,
+    startAttacks: startCraneFlyAttacks,
+    push: strikeCraneFly,
+    shell: (fly, _damage, events, state) => throwOffLeg(state, fly, events),
+    onHurt: (_state, fly) => {
+      hurtCraneFly(fly);
+    },
+    moreTargets: legTargets,
+    botWeapon: () => "own",
+  },
+  // The red admiral reels (see `admirals.ts`): a stone lets the air out of one that is blown up. Their bumps are in
+  // `autumn-bumps.ts`.
+  admiral: {
+    ...PLAIN,
+    add: addAdmirals,
+    move: moveAdmiral,
+    startAttacks: startAdmiralAttacks,
+    push: (admiral, from, _damage, events) => {
+      popAdmiral(admiral, from, events);
+    },
+    damage: (admiral, _by, damage) => admiralDamage(admiral, damage),
+    botWeapon: () => "own",
+  },
+  // The acorn weevil (see `acornweevils.ts`): a top around its snout. The acorn under some of them takes the hits and rolls.
+  // High in its flight, it is over Seven.
+  acornweevil: {
+    ...PLAIN,
+    add: addAcornWeevils,
+    move: moveAcornWeevil,
+    startAttacks: startAcornWeevilAttacks,
+    push: pushAcorn,
+    shell: hitAcorn,
+    solid: isOnAcorn,
+    moreTargets: acornTargets,
+    moreBodies: acornTargets,
+    sparks: (weevil) => weevil.state === "spinning",
+    damage: (weevil, _by, damage) => acornWeevilDamage(weevil, damage),
+    harmless: (weevil) => weevil.state === "fallen" || heightOfWeevil(weevil) > 0.6,
+    inLine: lineOfAcorn,
+    botWeapon: () => "own",
+  },
+  // The winter moth (see `wintermoths.ts`). Its stars of ice are in `ice-stars.ts`.
+  wintermoth: {
+    ...PLAIN,
+    add: addWinterMoths,
+    move: moveWinterMoth,
+    botWeapon: () => "own",
+  },
+  // The female walks. She calls, and a male carries her.
+  wintermothfemale: {
+    ...PLAIN,
+    add: addWinterMothFemales,
+    move: (state, female) => {
+      moveWinterMothFemale(state, female);
+    },
+    startAttacks: startCalls,
     botWeapon: () => "own",
   },
 };
@@ -3399,12 +4032,25 @@ export function firstAttacks(): Attacks {
     sun: firstMiddayHeat(),
     harvester: firstHarvester(),
     bales: firstBaleStorm(),
+    organ: firstOrgan(),
+    glowCurtain: firstGlowCurtains(),
+    echoLake: firstEchoLake(),
     mealybug: firstHoneydew(),
     owlbutterfly: firstOwlAttack(),
     crabspider: firstCrabSpiderAttack(),
     robberfly: firstRobberFlyAttack(),
     cicada: firstCicadaAttack(),
+    whipspider: firstWhipSpiderAttack(),
+    spitter: firstSpitterAttack(),
     locust: firstLocustAttack(),
     clickbeetle: firstClickBeetleAttack(),
+    springtail: firstSpringtailAttack(),
+    cavecricket: firstCaveCricketAttack(),
+    trapdoor: firstTrapdoorAttack(),
+    ivybee: firstIvyBeeAttack(),
+    cranefly: firstCraneFlyAttack(),
+    admiral: firstAdmiralAttack(),
+    acornweevil: firstAcornWeevilAttack(),
+    wintermoth: firstWinterMothAttack(),
   };
 }

@@ -87,7 +87,7 @@ export type Workbench = {
   /** True while he wears the acorn cap (a talisman): it shows on his head. */
   cap: boolean;
   /** His "Kernspucker": it shows on him as in a level. The spray with its gas tank is not in the campaign. */
-  weapon: Pick<FigureInput, "barrel" | "top" | "level">;
+  weapon: Pick<FigureInput, "barrel" | "top" | "trigger" | "level">;
   /** The companion that flies with him, or null: it hovers beside him. */
   companion: CompanionKind | null;
   /** The talismans that he wears: they hang on him as pendants (`pendants-view.ts`). */

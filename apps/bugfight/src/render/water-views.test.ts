@@ -90,6 +90,18 @@ describe("the small moving things of the water", () => {
     expect(dispose).toHaveBeenCalledOnce();
   });
 
+  it("are the shades of bats over the things on the ground: their wings beat", () => {
+    const look = { paint: vi.fn(), length: 200, slim: 1, schools: 2, each: 3, speed: 190 };
+    const bats = createFishView(cosmeticRandom(3), { ...look, opacity: 0.5, wings: true });
+    const shader = (view: typeof bats) => (view.object.material as ShaderMaterial).vertexShader;
+    expect(bats.object.position.z).toBeGreaterThan(LAYER.plants);
+    expect(shader(bats)).toContain("beat");
+    const fish = createFishView(cosmeticRandom(3), { ...look, opacity: 0.5 });
+    expect(shader(fish)).not.toContain("beat");
+    bats.dispose();
+    fish.dispose();
+  });
+
   it("are fish under the things on the water, and all leaves in one mesh over them", () => {
     const paint = vi.fn();
     const fish = createFishView(cosmeticRandom(3), {

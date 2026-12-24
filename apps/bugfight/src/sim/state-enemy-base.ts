@@ -26,6 +26,11 @@ export type EnemyBase = {
    * because the hazard pays it.
    */
   guest?: true;
+  /**
+   * A member of a block that eats on the ground in the level "Chestnut Rain" (`sim/chestnut-feasts.ts`): its place now, in
+   * place of its place in the formation.
+   */
+  feastAt?: { x: number; y: number };
 };
 
 /** A point of the way of the head of a chain: its place and its way from the start of the chain. */

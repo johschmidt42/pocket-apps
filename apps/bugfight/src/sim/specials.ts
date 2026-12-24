@@ -1,6 +1,7 @@
 import { blastEnemies, blastThings, clearShots } from "./blast-circle.ts";
 import { baleAt } from "./bales.ts";
 import { touchesHarvester } from "./harvester-hits.ts";
+import { touchesCaveThing } from "./cave-hazards.ts";
 import { isWebSpider } from "./weavers.ts";
 import { MUZZLE_Y } from "../content/tuning.ts";
 import {
@@ -153,10 +154,14 @@ function isAtEnd(shot: SpecialShot): boolean {
   return shot.small === undefined ? SPECIAL_SIMS[shot.kind].isAtEnd(shot) : shot.age >= SMALL_TICKS;
 }
 
-/** True if the shot touches a thing of a hazard: a bale of straw of the storm, or a part of the harvester. */
+/** True if the shot touches a thing of a hazard: a bale of straw of the storm, a part of the harvester, or a thing of the cave. */
 function touchesThing(state: GameState, shot: SpecialShot): boolean {
   const { radius } = SPECIAL_SIMS[shot.kind];
-  return baleAt(state, shot, radius) !== undefined || touchesHarvester(state, shot, radius);
+  return (
+    baleAt(state, shot, radius) !== undefined ||
+    touchesHarvester(state, shot, radius) ||
+    touchesCaveThing(state, shot, radius)
+  );
 }
 
 /** True if the shot touches an enemy or a thing of a hazard. A small chestnut flies over the enemies at first. */

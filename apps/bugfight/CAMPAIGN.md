@@ -4,9 +4,9 @@ This document describes the campaign of Bugfight: its parts and levels, the work
 
 The rest of the game (figures, weapons, enemies, scenes, bosses) is in [DESIGN.md](DESIGN.md). Its section "Terms" and its topic 8 explain the words of the game, for example spot, gas, "Kernspucker" and drum. This document does not repeat the details of DESIGN.md: it gives the name of the section. The style of the painted pictures is in [prototypes/bugfight/art/STYLE.md](../../prototypes/bugfight/art/STYLE.md).
 
-## Status (version 100.0, 2026-12-23)
+## Status (version 101.0, 2026-12-23)
 
-The tutorial and chapters 1 to 7 are built: 123 levels in `src/content/campaign.ts`. Chapters 8 to 10 are a plan.
+The tutorial and chapters 1 to 9 are built: 157 levels in `src/content/campaign.ts`. Chapter 10 is a plan.
 
 | Part       | Place (scene)                  | Levels | Mini bosses                               | End boss                                | Status                                                  |
 | ---------- | ------------------------------ | ------ | ----------------------------------------- | --------------------------------------- | ------------------------------------------------------- |
@@ -18,15 +18,15 @@ The tutorial and chapters 1 to 7 are built: 123 levels in `src/content/campaign.
 | Chapter 5  | Vaulted cellar (`cellar`)      | 17     | The Deathwatch, the Cockroach King        | The Iron Woodlouse                      | Built, 69.0 (2026-12-14); the user played it 2026-12-14 |
 | Chapter 6  | Greenhouse (`greenhouse`)      | 17     | The Walking Leaf, the Atlas Moth          | The praying mantis                      | Built, 91.0 (2026-12-21/22), with the gift since 100.0  |
 | Chapter 7  | Sunflower field (`sunflowers`) | 17     | The Diva, the Black Biker                 | The Green Knight                        | Built, 99.0 (2026-12-22), with its fork since 100.0     |
-| Chapter 8  | Cave (`cave`)                  | -      | -                                         | A giant spider (decided)                | Plan                                                    |
-| Chapter 9  | Garden in autumn (`autumn`)    | -      | -                                         | Open                                    | Plan                                                    |
+| Chapter 8  | Cave (`cave`)                  | 17     | The Blind Watchman, the Count             | The Great Weaver                        | Built, 101.0 (2026-12-23), with its fork                |
+| Chapter 9  | Garden in autumn (`autumn`)    | 17     | The Drillmaster, the Fog Crow             | The Thorn King                          | Built, 101.0 (2026-12-23), without a gift               |
 | Chapter 10 | Garden at night (`night`)      | -      | -                                         | A death's-head hawkmoth (proposal)      | Plan                                                    |
 
-The scenes of chapters 8 to 10 are in the game already: the free play has them. All bosses of the built parts are also in the free play (tab "Bosses").
+The scene of chapter 10 is in the game already: the free play has it. All bosses of the built parts are also in the free play (tab "Bosses").
 
 Not built yet:
 
-- Chapters 8 to 10: only their order and the ideas for their bosses (see "The order of the chapters"). The fork of chapter 8 and the gift of chapter 9 are open too.
+- Chapter 10: only its place in the order and the idea for its boss (see "The order of the chapters"). The gift of chapter 9 is open too.
 - The encounter (see "Terms"). The mentor brings the gifts (see "The mentor"), but the campaign has no story yet.
 - The painted pictures of each chapter (see "Pictures"). Only the maps of the tutorial (72.0) and of chapter 1 (74.0) are painted.
 - Upgrades that show on Seven and on the "Kernspucker". Today the barrels, the attachment and all talismans show.
@@ -105,11 +105,11 @@ The campaign goes from the earth up, and it ends at night in the garden, where i
 | Chapter 5  | The Iron Woodlouse                      | Claude, 2026-12-14                                    |
 | Chapter 6  | A praying mantis                        | Claude, 2026-12-21                                    |
 | Chapter 7  | The Green Knight, a giant bush-cricket  | Claude, 2026-12-22                                    |
-| Chapter 8  | A giant spider                          | The user                                              |
-| Chapter 9  | Open                                    | -                                                     |
+| Chapter 8  | The Great Weaver, a giant spider        | The user (a giant spider)                             |
+| Chapter 9  | The Thorn King, a giant hedgehog        | Claude, 2026-12-23                                    |
 | Chapter 10 | The final boss: a death's-head hawkmoth | The user decided a final boss; the moth is a proposal |
 
-Each boss fits its location and brings a mechanic of its own. The built bosses are in DESIGN.md, section "10. Bosses and 11. Progression", each in its own subsection. The ideas for the bosses of chapters 6 to 10 (chapters 6 and 7 are built):
+Each boss fits its location and brings a mechanic of its own. The built bosses are in DESIGN.md, section "10. Bosses and 11. Progression", each in its own subsection. The ideas for the bosses of chapters 6, 7, 8 and 10 (only the boss of chapter 10 is not built):
 
 - **A praying mantis** (chapter 6, proposal): it lives in the warm greenhouse. It hides as a stem among the plants and strikes fast. It never holds Seven: the user does not want a loss of control.
 - **A grasshopper** (chapter 7, proposal): it jumps from flower to flower of the sunflower field and kicks.
@@ -496,6 +496,77 @@ Rules and numbers:
 - **The workshops** stand on a giant sunflower (the stand "flower"). They sell two new special weapons: the whirl spring from the first workshop on (140), and the air vortex after the Diva (200), the strongest one. With eight special weapons, their page of the workshop has two rows of four, and so has the gear. The drum has all its steps here, from the fork on. No other way and no upgrade has a new step.
 - **The music** reuses pieces of the library (the user, 2026-12-22: "musik erstellen erstmal nicht, nimm bestehende"): the sunflower piece until the first workshop, its second take after it, an autumn piece after the second workshop, titles in the style of the 80s and of rock for the Diva and the Black Biker, and an old take of the stag beetle for the Green Knight. The sounds are new: see `sound-library/README.md`.
 
+## Chapter 8 (built in 101.0, 2026-12-23)
+
+The cave (`cave`). The user on 2026-12-23: "mache Kapitel 8 und 9 komplett fertig", with new enemies, bosses and "viel Kreativität". No new music. The giant spider is the user's choice, and so are the cocoons that release spiderlings. Everything else here is Claude's choice.
+
+**The idea: listen in the dark.** The way goes from the daylight at the mouth down into the dark. The cave is full of silk, sound and hidden things. Each part of the chapter uses one of them: a boss that is blind and hears the shots, a bat that sees with its cry, a web that trembles before the spider comes.
+
+**The cocoons are the tool of the player:** cocoons of silk hang at the edges of the levels with waves. Each one moves and shows in its own way what is in it. A cocoon with a warm light holds a caught firefly: stones free it, and as thanks it flies into the crowd and bursts in sparks of light that hurt only the enemies. A cocoon with dark legs in it releases spiderlings. Thus the player looks first, then shoots.
+
+0. "The Fork" ("Die Gabelung"), a workshop in the form `mouth`, with the fork of the trigger: "Rapid Fire" ("Dauerfeuer"), the longer he fires the faster it gets, or "Drawn Shot" ("Spannschuss"), after a short rest the first stone is a big one.
+1. "The Mouth of the Cave" ("Der Höhleneingang"), waves in `mouth`: the springtails.
+2. "The Dripstones" ("Die Tropfsteine"), waves in `dripstones`: the cave crickets.
+3. The first hazard level: "The Dripstone Organ" ("Die Tropfsteinorgel"), in `dripstones`: the player plays the pipes of an organ of stone with his shots, and each tone blows the enemies out of its column.
+4. "The Crystal Hall" ("Die Kristallhalle"), waves in `crystals`: the whip spiders.
+5. The first mini boss: "The Blind Watchman" ("Der blinde Wächter"), in `crystals`: a giant blind cave beetle. He sees nothing. He hears the shots, and he hears the crystals ring.
+6. Workshop 1.
+7. "The Silk Gallery" ("Die Seidengalerie"), waves in `silk`: the spitting spiders.
+8. The second hazard level: "The Glowing Curtain" ("Der leuchtende Vorhang"), in `glowthreads`: threads with drops of glue hang as curtains across the way. The larvae that hold them glow.
+9. "The Trapdoors" ("Die Falltüren"), waves in `burrows`: the trapdoor spiders.
+10. The second mini boss: "The Count" ("Der Graf"), in `roost`: a bat, wrapped in its wings as in a cape. It sees with rings of sound.
+11. Workshop 2.
+12. "The Black Lake" ("Der schwarze See"), waves in `lake`.
+13. The third hazard level: "The Echo" ("Das Echo"), in `lake`: it is dark. Each stone that hits something makes a ring of light, and only the rings show what is there.
+14. "The Larder" ("Die Speisekammer"), waves in `larder`, with nearly all guests of the chapter: the longest level.
+15. Workshop 3, in `lair`.
+16. "The Great Weaver" ("Die Große Weberin"): the boss fight with 5 phases, in `lair`: a giant spider in the middle of her great web.
+
+Rules and numbers:
+
+- **New enemies:** the springtail (it flips through the air in crowds), the cave cricket, the whip spider, the spitting spider (it throws glue) and the trapdoor spider (it waits under a lid). See their sections in [DESIGN.md](DESIGN.md).
+- **The map** has no painted picture yet: the path is the snake of the chapters before.
+- **Tougher enemies:** `CHAPTER_8_TOUGHER`, for the known kinds. The part has no `toughness`: its numbers are for the fire power of today (since 100.2). The new kinds and the bosses have their own hit points for this chapter. Two bosses have a factor on top: the Count 1.35 and the Great Weaver 1.2.
+- **The companion on the map** (the user, 2026-12-23): the little firefly or butterfly flies beside the mini Seven on the map, in each chapter after its gift.
+- **The workshops** stand at an open geode (the stand "geode"). They sell all that the workshops of chapter 7 sell, and the steps of the trigger (280 and 400 pollen). There is no new special weapon.
+- **The music** is old: takes of the library that no place played until now (see `sound-library/README.md`). The sounds are new.
+- **Measured with the bot** (2026-12-23, 6 games of each level with waves and 5 of each boss, with the gear of the end of chapter 7 and the trigger): it won 4 to 6 of 6 games in each level. The Larder was too hard: with 0.55 times the enemies it won 5 of 10 games, with 0.4 times (now) 10 of 10. It won all fights with the bosses: the Watchman in 87 to 92 seconds, the Count in about 80 to 110 and the Great Weaver in 113 to 164 seconds, with 2 to 7 spots left. The user has not played the chapter yet.
+
+## Chapter 9 (built in 101.0, 2026-12-23)
+
+The autumn garden (`autumn`). The user on 2026-12-23: "mache Kapitel 8 und 9 komplett fertig", with new enemies, bosses and "viel Kreativität". No new music. The gift of the chapter is still open (the user), so the first level is a plain workshop. Everything else here is Claude's choice.
+
+**The idea: the last feast before the frost.** All animals eat and collect as if there were no tomorrow. The way goes from a golden day in October through the fog and the storm to the first night with frost. The bosses are no longer only insects: the large animals of the garden are hungry too.
+
+**The chestnut husks are the tool of the player:** green, spiny husks hang on twigs at the edges of the levels with waves. Stones crack a husk. Then a shiny chestnut shoots out and bounces through the crowd as in a pinball machine. It hurts only the enemies. A stone on a rolling chestnut gives it a new push. New husks come with the ground.
+
+0. A plain workshop in `orchard`. (Later the gift of the chapter.)
+1. "Windfall" ("Fallobst"), waves in `orchard`: the red admirals, drunk from the old fruit. They reel, and so do their shots.
+2. "Under the Oak" ("Unter der Eiche"), waves in `oak`: the acorn weevils. They stick their long snout into the ground and spin around it.
+3. The first hazard level: "Chestnut Rain" ("Kastanienregen"), in `chestnuts`: the wind shakes the tree. Shades grow, husks and acorns fall. The player shoots them away in the air, into the enemies.
+4. "The Ivy Wall" ("Die Efeumauer"), waves in `ivy`: the ivy bees. They hold on to each other in a rolling ball.
+5. The first mini boss: "The Drillmaster" ("Der Bohrmeister"), in `woodpile`: a giant wood wasp. It drills into the logs and comes out in another place.
+6. Workshop 1.
+7. "The Pumpkin Patch" ("Das Kürbisbeet"), waves in `pumpkins`: the crane flies. They throw off their legs, and the legs twitch on.
+8. The second hazard level: "The Kite" ("Der Drachen"), in `meadow`: a kite dances over the meadow in the storm. The player steers it with his stones, and its long tail sweeps the enemies out of the field.
+9. "Morning Fog" ("Morgennebel"), waves in `fog`, with a mix of the guests.
+10. The second mini boss: "The Fog Crow" ("Die Nebelkrähe"), in `fog`: a hooded crow. Her shade comes first, then her beak. She collects shiny things and throws them.
+11. Workshop 2.
+12. "A Cold Night" ("Eine kalte Nacht"), waves in `frost`: the winter moths. Their dust freezes to stars of ice.
+13. The third hazard level: "The First Frost" ("Der erste Frost"), in `frost`: ice grows from the edges into the field. Stones break it. Enemies in the ice burst into shards that hit the others.
+14. "The Last Feast" ("Das letzte Festmahl"), waves in `feast`, with nearly all guests of the chapter: the longest level.
+15. Workshop 3, in `leafpile`.
+16. "The Thorn King" ("Der Stachelkönig"): the boss fight with 5 phases, in `leafpile`: a giant hedgehog. He sleeps under the leaves, and he wakes up in a bad mood.
+
+Rules and numbers:
+
+- **New enemies:** the red admiral, the acorn weevil, the ivy bee, the crane fly and the winter moth. See their sections in [DESIGN.md](DESIGN.md).
+- **The map** has no painted picture yet: the path is the snake of the chapters before.
+- **Tougher enemies:** `CHAPTER_9_TOUGHER`, for the known kinds. The part has no `toughness`, as chapter 8.
+- **The workshops** stand in a pumpkin (the stand "pumpkin"). They sell the same as in chapter 8 (`STOCK_OF_CHAPTER_9`): a player who has all things finds nothing new. The gift of the chapter is open.
+- **The music** is old, as in chapter 8. The sounds are new.
+- **Measured with the bot** (2026-12-23, as in chapter 8): it won 4 to 6 of 6 games in each level. The hardest one is the Last Feast (4 of 6). It won all fights with the bosses: the Drillmaster in 81 to 102 seconds, the Fog Crow in 82 to 100 and the Thorn King in 141 to 157 seconds, with 3 to 7 spots left. The user has not played the chapter yet.
+
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
 The user's idea (2026-12-07): a part of the campaign is one flight, not a list of levels that the player starts on the
@@ -542,18 +613,19 @@ A lesson is a level of the tutorial that teaches the controls step by step (`kin
 
 A hazard level makes the game less uniform. Seven dodges things, and sometimes he shoots at them or uses them. Each chapter gets hazards that fit its location: three in each built chapter. Chapter 1 also has the crumbling roof: a level with waves and falls (see "The crumbling roof"). The hazards are in `HAZARDS` in `src/content/campaign.ts`. `?hazard=<name>` plays each of them (but the rain) in the free play.
 
-| Location        | Hazards                                          | Status                                     |
-| --------------- | ------------------------------------------------ | ------------------------------------------ |
-| Garden          | A shower of rain (`rain`)                        | Built in 42.0. Idea for later: a sprinkler |
-| Ant nest        | The nuptial flight, the honey chamber, the flood | Built in 57.0, 58.0 and on 2026-12-13      |
-| Forest floor    | The puffballs, the egg thieves, the ball rollers | Built on 2026-12-13                        |
-| Picnic          | The fly swatter, the popcorn, the bottle run     | Built on 2026-12-14                        |
-| Pond            | The frog, the thunderstorm, the water pearl      | Built on 2026-12-14, see DESIGN.md         |
-| Vaulted cellar  | The mousetraps, the coal chute, the candles      | Built on 2026-12-14, see DESIGN.md         |
-| Greenhouse      | The poison of the gardener, the midday heat      | Built on 2026-12-21, see DESIGN.md         |
-| Sunflower field | The pinwheel. Idea for later: a bird that pecks  | Built on 2026-12-22, see DESIGN.md         |
-| Garden at night | Moths around a lamp, a bat                       | Idea                                       |
-| Autumn garden   | Falling chestnuts and acorns                     | Idea for chapter 9                         |
+| Location        | Hazards                                            | Status                                     |
+| --------------- | -------------------------------------------------- | ------------------------------------------ |
+| Garden          | A shower of rain (`rain`)                          | Built in 42.0. Idea for later: a sprinkler |
+| Ant nest        | The nuptial flight, the honey chamber, the flood   | Built in 57.0, 58.0 and on 2026-12-13      |
+| Forest floor    | The puffballs, the egg thieves, the ball rollers   | Built on 2026-12-13                        |
+| Picnic          | The fly swatter, the popcorn, the bottle run       | Built on 2026-12-14                        |
+| Pond            | The frog, the thunderstorm, the water pearl        | Built on 2026-12-14, see DESIGN.md         |
+| Vaulted cellar  | The mousetraps, the coal chute, the candles        | Built on 2026-12-14, see DESIGN.md         |
+| Greenhouse      | The poison of the gardener, the midday heat        | Built on 2026-12-21, see DESIGN.md         |
+| Sunflower field | The pinwheel. Idea for later: a bird that pecks    | Built on 2026-12-22, see DESIGN.md         |
+| Cave            | The dripstone organ, the glowing curtain, the echo | Built on 2026-12-23, see DESIGN.md         |
+| Garden at night | Moths around a lamp, a bat                         | Idea                                       |
+| Autumn garden   | The chestnut rain, the kite, the first frost       | Built on 2026-12-23, see DESIGN.md         |
 
 The first plan had only one kind of hazard level: dodge things that fall, with another look in each location. It grew into many kinds. The nuptial flight (57.0) is a challenge stage, as in the classic shooters. The honey chamber (58.0) has few big, slow enemies that lay slow drops. Many hazards since chapter 2 are tributes to classic arcade games (Asteroids, Defender, Donkey Kong, Missile Command, Breakout).
 
@@ -845,15 +917,16 @@ The special weapons (the user's decisions of 2026-12-07, 2026-12-13 and 2026-12-
 
 - The mechanic (the jumping spider in the gallery) has **many sisters**. Thus a sister can run a workshop at each location. Spiders hatch from one egg sac in large numbers, so this fits.
 - **Lives for sale** (the user's decision of 2026-12-10, it replaces "no extra lives for sale"): the spots of Seven do not come back from level to level, only after the end boss of a part (see below). The player buys spots in the workshop, up to 7: "this makes the game pleasantly hard". Seven has at most 7 spots: the name of the hero depends on it. Built in 60.0: the save game keeps the spots (`spots` in the progress, schema version 9: an old save game starts with 7). A level starts with them, but always with at least 3 (`LEAST_SPOTS` in `src/content/upgrades.ts`; the user, 2026-12-10: else a death gave more spots than a win with 1 spot), and a won level keeps the spots that are left. Each workshop sells spots, each next one 5 pollen dearer: from 3 to 4 spots 15 pollen, then 20, 25 and 30 (`spotPrice()`), up to 7. In German, the spots are "Lebenspunkte" (the user, 2026-12-10: "Punkte" alone can also mean the score, and "Tupfen" was a poor word); its row shows the spots as black dots on a red strip, as on the wing covers of Seven. See "When Seven dies".
-- **Upgrades with a choice** (the user agreed on 2026-12-10): each upgrade changes the feel, not only a number, and at some places the player takes one of two ways (a choice with consequences: each player has their own "Kernspucker"). The forks of the campaign (`FORKS` in `src/content/forks.ts`). The fork of chapter 8 is open:
+- **Upgrades with a choice** (the user agreed on 2026-12-10): each upgrade changes the feel, not only a number, and at some places the player takes one of two ways (a choice with consequences: each player has their own "Kernspucker"). The forks of the campaign (`FORKS` in `src/content/forks.ts`):
 
-  | Chapter | Fork (part)            | The two ways                                                                                                                           | Built in                                    |
-  | ------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-  | 1       | The stones (`core`)    | Piercing (columns, chains) or splitting (blocks, swarms)                                                                               | 65.0                                        |
-  | 2       | The barrel (`barrel`)  | A double barrel (swarms) or a long barrel (tough enemies, bosses)                                                                      | 65.0                                        |
-  | 4       | The coating (`coat`)   | Chili (the stones burn) or resin (they stick), on top of the stones                                                                    | 68.0                                        |
-  | 5       | The attachment (`top`) | A fan (two side stones) or a sight (each hit on the same enemy makes the next ones stronger; until 92.0 a crank), on top of the barrel | 69.0                                        |
-  | 7       | The drum (`drum`)      | A refill drum (stones back from a kill) or a finale drum (a blast stone at last)                                                       | 67.0 in chapter 3; in chapter 7 since 100.0 |
+  | Chapter | Fork (part)             | The two ways                                                                                                                           | Built in                                    |
+  | ------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+  | 1       | The stones (`core`)     | Piercing (columns, chains) or splitting (blocks, swarms)                                                                               | 65.0                                        |
+  | 2       | The barrel (`barrel`)   | A double barrel (swarms) or a long barrel (tough enemies, bosses)                                                                      | 65.0                                        |
+  | 4       | The coating (`coat`)    | Chili (the stones burn) or resin (they stick), on top of the stones                                                                    | 68.0                                        |
+  | 5       | The attachment (`top`)  | A fan (two side stones) or a sight (each hit on the same enemy makes the next ones stronger; until 92.0 a crank), on top of the barrel | 69.0                                        |
+  | 7       | The drum (`drum`)       | A refill drum (stones back from a kill) or a finale drum (a blast stone at last)                                                       | 67.0 in chapter 3; in chapter 7 since 100.0 |
+  | 8       | The trigger (`trigger`) | Rapid fire (the longer he fires, the faster) or a drawn shot (after a short rest, the first stone is a big one)                        | 101.0                                       |
   - **Two forks, then a gift** (the user's idea, 2026-12-23; built in 100.0, `src/content/gifts.ts`): chapters 1 and 2 have a fork, chapter 3 a gift, chapters 4 and 5 a fork, chapter 6 a gift, chapters 7 and 8 a fork, chapter 9 a gift. Chapter 10 is the finale. The gifts:
 
   | Chapter | Gift                                                                | What it does                                                                   |
@@ -1049,7 +1122,7 @@ When Seven loses all his spots:
 
 ## Saving
 
-The campaign keeps its progress in the data file of Bugfight (`campaign` in `src/schema.ts`; a stateful app since 28.0, the campaign since 31.0). Today the schema version is 23. The data file is optional: without a data folder, the progress lasts until the page closes.
+The campaign keeps its progress in the data file of Bugfight (`campaign` in `src/schema.ts`; a stateful app since 28.0, the campaign since 31.0). Today the schema version is 24. The data file is optional: without a data folder, the progress lasts until the page closes.
 
 The game saves at the end of each won level (also of a hazard level and of the boss fight) and after each purchase in the workshop. When the player stops in the middle of a level, that level starts again at the next start. The next level is the first level of the list that the player has not won. An id that the list does not have does no harm: thus a removed level (for example the cave-in) breaks no file. A new level gets a new id (`LEVEL_IDS` in `src/content/campaign.ts`). The data file keeps:
 
@@ -1067,6 +1140,7 @@ The game saves at the end of each won level (also of a hazard level and of the b
 | The look of Seven (`sevenLook`, a setting)                                                               | 76.0, schema 15  |
 | The aim of the barrels (`barrelAim`, a setting)                                                          | 90.0, schema 19  |
 | The gifts of the mentor (`gifts`)                                                                        | 100.0, schema 23 |
+| The trigger (`forks.trigger`)                                                                            | 101.0, schema 24 |
 
 The best score of a level is not saved (later, maybe). The migrations are in `src/migrations/`.
 
@@ -1077,7 +1151,7 @@ The best score of a level is not saved (later, maybe). The migrations are in `sr
 - `?campaign=mini-boss` (or another id of a level, `LEVEL_IDS`) starts the campaign at that level: all levels before it count as won. Seven has all upgrades of the parts before, and the first way of each fork that he passed. `?campaign=all`: all levels are won (for tests of the whole map).
 - `?owned=all` (98.0) with `?campaign=`: Seven owns all that the workshops sell, on its last step. For example `?campaign=mantis-workshop&owned=all`: a workshop with nothing left to buy.
 - `?pollen=60` gives Seven that many pollen, for tests of the workshop (`?campaign=workshop&pollen=60`).
-- With `?campaign=`: `?core=`, `?coat=`, `?barrel=`, `?drum=` and `?top=` give Seven this way of a fork, `?steps=2` its step (1 to 3), `?special=` a special weapon (`?steps=` is also its step) and `?talisman=` a talisman. For example `?campaign=fork-workshop&pollen=400`, `?campaign=leafcutter-workshop&core=pierce&steps=2&barrel=double&special=silk&talisman=amber&pollen=900`, `?campaign=dragonfly-workshop&coat=resin&pollen=900`, and `&top=fan` or `&top=crank` for the attachment.
+- With `?campaign=`: `?core=`, `?coat=`, `?barrel=`, `?drum=`, `?top=` and `?trigger=` give Seven this way of a fork, `?steps=2` its step (1 to 3), `?special=` a special weapon (`?steps=` is also its step) and `?talisman=` a talisman. For example `?campaign=fork-workshop&pollen=400`, `?campaign=leafcutter-workshop&core=pierce&steps=2&barrel=double&special=silk&talisman=amber&pollen=900`, `?campaign=dragonfly-workshop&coat=resin&pollen=900`, and `&top=fan` or `&top=sight` for the attachment, and `&trigger=rapid` or `&trigger=drawn` for the trigger.
 - `?flow=journey` makes the campaign a journey (see "The journey").
 - `?hazard=bottles` (or another name in `HAZARDS`, but not the rain) puts this hazard into the free play, for example `?hazard=bottles&scene=picnic`. `?form=hollow` gives the free play a form of its scene.
 - `?fps` (or `?fps=true`, the user's wish, 2026-12-17, 84.2) shows the pictures per second at the top right of the field: green from 55, yellow from 30, red below (`src/ui/fps-counter.tsx`). During the game it stands in the corner, in the menus under the button of the full screen.
@@ -1099,9 +1173,9 @@ That is about 5 pictures for each chapter, and about 50 for the 10 chapters of t
 
 - What the mentor says, and his name ("Scarab" and "Skarabäus" for now).
 - The story of the campaign.
-- The boss of chapter 9, and if the death's-head hawkmoth is the final boss (see "The order of the chapters").
-- The fork of chapter 8 and the gift of chapter 9.
-- The levels, the hazards, the prices and the steps of the upgrades in chapters 8 to 10.
+- If the death's-head hawkmoth is the final boss (see "The order of the chapters").
+- The gift of chapter 9.
+- The levels, the hazards, the prices and the steps of the upgrades in chapter 10.
 - How the sisters of the mechanic differ from each other. (Only the sister of the ant nest has her own figure: the ant-mimic spider.)
 - If the gas comes back into the campaign (it is off for now, see "Weapons").
 - If the strength 2 to 3 is still enough for the queen of the ants for a player (see "Chapter 1").

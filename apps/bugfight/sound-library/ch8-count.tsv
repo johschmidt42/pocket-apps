@@ -1,0 +1,8 @@
+countRoar	1	2	boss	0	A huge vain old bat nobleman gives his battle cry: a deep hissing breath, then a raspy arrogant cartoon screech with a rolling growl under it, cave echo, dry leather wings snap open
+countRage	1	1.9	boss	0	The furious old bat nobleman loses his manners: a cracked raging cartoon shriek with spit and growl, big leather wings beat hard, cave echo
+countDeath	1	2.8	boss	0	A villain bat dies with drama: a long theatrical falling wail, a last gasp, then he bursts into a cloud of tiny fluttering leather wings that fly away
+countPing	1	0.6	play	0	A bat sends out a sonar call: one very short soft dry tongue click with a puff of air through the nose, faint cave echo, quiet, no tone, no beep
+countEcho	1	0.5	play	0	The echo comes back: a soft double click from far away, then a short sharp sniff, as an animal that found its prey
+countSweep	1	0.7	play	0	A heavy silk and leather cape is thrown open in one swing: a big soft whoosh with a crisp cloth snap at the end
+countColony	1	1.8	play	0	A stream of many small bats rushes past: dry fluttering of tiny leather wings and light squeaky chatter, from left to right
+countSneeze	1	1	play	0	A very large proud bat gets moth dust into its nose: two short panicked sniffs and one huge wet cartoon sneeze, ears flap

@@ -123,21 +123,30 @@ function pictureRow(
   return texture;
 }
 
-/** The shader of a painted thing. A fish bends: a wave runs along its body, larger to its tail. */
-const thingVertex = (swims: boolean) => `
+/** How a painted thing moves in itself: not at all, as a fish, or with wings that beat. */
+type ThingMotion = "still" | "swims" | "flaps";
+
+const MOTIONS: Record<ThingMotion, string> = {
+  still: "",
+  // A wave runs along the body of a fish, larger to its tail.
+  swims: `float back = 0.5 - position.x;
+    at.y += sin(back * 5.2 - time * 5.0 + cell) * 0.2 * back * back;`,
+  // From above, a wing that goes up or down is shorter. It goes back a little at the end of a beat.
+  flaps: `float beat = 0.5 + 0.5 * sin(time * 11.0 + cell);
+    at.y *= 0.5 + 0.5 * beat;
+    at.x -= (1.0 - beat) * 0.3 * abs(position.y);`,
+};
+
+/** The shader of a painted thing. */
+const thingVertex = (motion: ThingMotion) => `
   attribute float cell;
   uniform float cells;
-  ${swims ? "uniform float time;" : ""}
+  ${motion === "still" ? "" : "uniform float time;"}
   varying vec2 vUv;
   void main() {
-    vUv = vec2((uv.x + ${swims ? "0.0" : "cell"}) / cells, uv.y);
+    vUv = vec2((uv.x + ${motion === "still" ? "cell" : "0.0"}) / cells, uv.y);
     vec3 at = position;
-    ${
-      swims
-        ? `float back = 0.5 - position.x;
-    at.y += sin(back * 5.2 - time * 5.0 + cell) * 0.2 * back * back;`
-        : ""
-    }
+    ${MOTIONS[motion]}
     gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(at, 1.0);
   }
 `;
@@ -160,12 +169,12 @@ type Painted = { object: InstancedMesh; time: { value: number }; dispose: () => 
 function paintedThings(
   texture: CanvasTexture,
   geometry: PlaneGeometry,
-  look: { cells: number[]; kinds: number; swims: boolean; opacity: number; z: number },
+  look: { cells: number[]; kinds: number; motion: ThingMotion; opacity: number; z: number },
 ): Painted {
   geometry.setAttribute("cell", new InstancedBufferAttribute(new Float32Array(look.cells), 1));
   const time = { value: 0 };
   const material = new ShaderMaterial({
-    vertexShader: thingVertex(look.swims),
+    vertexShader: thingVertex(look.motion),
     fragmentShader: THING_FRAGMENT,
     transparent: true,
     premultipliedAlpha: true,
@@ -198,10 +207,12 @@ export function createFishView(random: () => number, look: Fish): ThingsView {
   const schools = makeSchools(random, look);
   const size = 192;
   const texture = pictureRow(size, Math.round(size * look.slim), [look.paint]);
-  const geometry = new PlaneGeometry(1, look.slim, 14, 1);
+  const wings = look.wings ?? false;
+  const geometry = new PlaneGeometry(1, look.slim, 14, wings ? 8 : 1);
   const painted = paintedThings(texture, geometry, {
     cells: schools.flatMap(({ fish }) => fish.map(({ beat }) => beat)),
-    ...{ kinds: 1, swims: true, opacity: look.opacity, z: LAYER.background + 6 },
+    ...{ kinds: 1, motion: wings ? "flaps" : "swims", opacity: look.opacity },
+    z: wings ? LAYER.plants + 12 : LAYER.background + 6,
   });
   const { object } = painted;
   object.name = "water-fish";
@@ -237,7 +248,7 @@ export function createDriftersView(random: () => number, look: Drifters): Things
   );
   const painted = paintedThings(texture, new PlaneGeometry(1, 1), {
     cells: drifters.map((_, index) => index % look.paints.length),
-    ...{ kinds: look.paints.length, swims: false, opacity: 1, z: LAYER.plants + 16 },
+    ...{ kinds: look.paints.length, motion: "still", opacity: 1, z: LAYER.plants + 16 },
   });
   const { object } = painted;
   object.name = "water-drifters";

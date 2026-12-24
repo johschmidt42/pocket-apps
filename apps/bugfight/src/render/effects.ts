@@ -39,12 +39,17 @@ import { GREENBOTTLE_POP_SECONDS } from "../models/greenbottle.ts";
 import { armHitPlace, dragonflyChips, fallIntoWater } from "./dragonfly-effects.ts";
 import { ATLAS_MOTH_CHIPS } from "./atlasmoth-effects.ts";
 import { BIKER_CHIPS, BIKER_WOOD } from "./blackbiker-effects.ts";
+import { CRYSTAL_CHIPS, WATCHMAN_CHIPS } from "./watchman-effects.ts";
+import { CROW_DOWN } from "./fogcrow-effects.ts";
 import { DIVA_CHIPS } from "./diva-effects.ts";
+import { COUNT_CHIPS } from "./count-effects.ts";
+import { DRILL_CHIPS, DRILL_WOOD } from "./drillmaster-effects.ts";
 import { creamRain, flylordSkin } from "./flylord-effects.ts";
 import { ironFallsApart, ironStroke } from "./iron-effects.ts";
 import { roachKingSkin } from "./roachking-effects.ts";
 import { PAPER_COLORS } from "./waspqueen-effects.ts";
 import { mosquitoDeath } from "./giantmosquito-effects.ts";
+import { weaverDeath } from "./greatweaver-effects.ts";
 import { groupEffects, isGroupEvent } from "./group-effects.ts";
 import { GLOW } from "./stage.ts";
 
@@ -452,6 +457,16 @@ const POWER_FLASH: Burst = {
   seconds: 0.18,
 };
 
+/** The big stone of the drawn shot leaves the muzzle: a wide ring of soft ivory light. */
+const DRAWN_FLASH: Burst = {
+  count: 14,
+  colors: [glow("#ffe9b0"), new Color("#fff6dc"), glow("#e0b060")],
+  slowest: 90,
+  fastest: 330,
+  size: 8,
+  seconds: 0.24,
+};
+
 /** The steam of an angry beetle: small white puffs that rise and fade. */
 const STEAM: Burst = {
   count: 3,
@@ -768,7 +783,22 @@ const BOSS_CHIPS: Partial<Record<EnemyKindName, Burst>> = {
   mosquitodouble: MOSQUITO_CHIPS,
   atlasmoth: ATLAS_MOTH_CHIPS,
   blackbiker: BIKER_CHIPS,
+  watchman: WATCHMAN_CHIPS,
+  fogcrow: CROW_DOWN,
   diva: DIVA_CHIPS,
+  count: COUNT_CHIPS,
+  // Dark hide, pale hair and rust.
+  greatweaver: {
+    ...BOSS_SKIN,
+    colors: [new Color("#6b4f3d"), new Color("#b9a68a"), new Color("#8f3a22")],
+  },
+  // Broken spines, fur and dry leaves.
+  thornking: {
+    ...BOSS_SKIN,
+    colors: [new Color("#4a3627"), new Color("#a5885f"), new Color("#7a3a20")],
+  },
+  drillmaster: DRILL_CHIPS,
+  drilllog: { ...DRILL_WOOD, count: 4, size: 6 },
   // Old green iron, dull gold and his soft green.
   greenknight: {
     ...BOSS_SKIN,
@@ -934,6 +964,10 @@ function deathTrauma(kind: EnemyKindName): number {
   if (kind === "fruitfly") return TRAUMA.enemyDied * 0.2;
   // So do the locusts of a river.
   if (kind === "locust") return TRAUMA.enemyDied * 0.4;
+  // And the springtails of a chain.
+  if (kind === "springtail") return TRAUMA.enemyDied * 0.3;
+  // And the bees of a ball.
+  if (kind === "ivybee") return TRAUMA.enemyDied * 0.35;
   return kind === "nest" ? TRAUMA.nestBroke : TRAUMA.enemyDied;
 }
 /** The longest move of the camera, in field units. */
@@ -1088,6 +1122,14 @@ export function createEffects(seed: number): Effects {
       const before = boss.seconds - seconds;
       const end = BOSS_DEATH.blastSeconds;
       trauma = Math.max(trauma, mosquitoDeath(boss, before, boss.seconds, end, particles));
+      return part < 1;
+    }
+    // The Great Weaver has no blast: her web tears, and she falls into the shaft.
+    if (boss.kind === "greatweaver") {
+      const before = boss.seconds - seconds;
+      const end = BOSS_DEATH.blastSeconds;
+      trauma = Math.max(trauma, weaverDeath(boss, before, boss.seconds, end, particles));
+      if (part >= 1) particles.burst(boss.x, boss.y, BOSS_POLLEN);
       return part < 1;
     }
     // The Iron Woodlouse loses one plate at each stroke. Then its armor falls apart.
@@ -1356,6 +1398,7 @@ export function createEffects(seed: number): Effects {
             }
             if (enemy?.kind === "nest") particles.burst(enemy.x, enemy.y, PAPER_SCRAPS);
             if (enemy?.kind === "bikerpost") particles.burst(player.x, enemy.y, BIKER_WOOD);
+            if (enemy?.kind === "watchcrystal") particles.burst(enemy.x, enemy.y, CRYSTAL_CHIPS);
             if (enemy?.kind === "paperwall") particles.burst(enemy.x, enemy.y, WALL_SCRAPS);
             if (enemy !== undefined && isBoss(enemy)) {
               // A place on its body: the hits do not all spark at the same point.
@@ -1433,6 +1476,19 @@ export function createEffects(seed: number): Effects {
             break;
           // The greenhouse: these have only a sound, or their own view draws them (`flytraps-view.ts`,
           // `poison-view.ts`, `heat-view.ts`, `mantis-marks-view.ts`), and the field (`seedheads-view.ts`, `pinwheel-view.ts`). Also the silk between cocoons (`silk-links-view.ts`).
+          // The cocoons of the cave draw all of it themselves (`hanging-cocoons-view.ts`), and so do the
+          // chestnut husks (`husks-view.ts`).
+          case "cocoon-hit":
+          case "cocoon-tear":
+          case "cocoon-open":
+          case "firefly-burst":
+          case "husk-hit":
+          case "husk-crack":
+          case "husk-open":
+          case "chestnut-knock":
+          case "chestnut-bounce":
+          case "chestnut-push":
+          case "chestnut-out":
           case "silk-shared":
           case "feeding-goal":
           case "feeding-swarm":
@@ -1534,6 +1590,12 @@ export function createEffects(seed: number): Effects {
             break;
           case "power-shot":
             particles.burst(player.x, player.y + MUZZLE_Y, POWER_FLASH);
+            break;
+          case "drawn-shot":
+            particles.burst(player.x, player.y + MUZZLE_Y, DRAWN_FLASH);
+            break;
+          // The star at the muzzle shows that the drawn shot is ready (`trigger-view.ts`).
+          case "trigger-drawn":
             break;
           case "fluff-hit":
             particles.burst(event.x, event.y, FLUFF_PUFF);

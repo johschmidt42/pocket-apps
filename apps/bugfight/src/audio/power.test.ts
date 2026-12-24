@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_LEVEL } from "../content/tuning.ts";
-import { powered, powerOf, thumpOf } from "./power.ts";
+import { powered, powerOf, thumpOf, warmed } from "./power.ts";
 import type { Sound } from "./sound.ts";
 
 const SHOT: Sound = {
@@ -43,4 +43,13 @@ describe("the fire power in the sound of a shot", () => {
   it("gives the bass the volume of the power", () => {
     expect(thumpOf(SHOT, 0.5).volume).toBe(1);
   });
+});
+
+it("a warm gun of the rapid fire sounds two half tones higher, and a cold one as it is", () => {
+  expect(warmed(SHOT, 0)).toBe(SHOT);
+  const [tone, clip] = warmed(SHOT, 1).layers;
+  const factor = 2 ** (2 / 12);
+  expect(tone).toMatchObject({ from: 300 * factor, to: 500 * factor });
+  expect(clip).toMatchObject({ rate: factor });
+  expect(warmed(SHOT, 1).volume).toBe(SHOT.volume);
 });

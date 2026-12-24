@@ -250,7 +250,7 @@ describe("the self-test (?selftest)", () => {
     game.back();
     expect(game.info()).toMatchObject({ selfTest: null, screen: "title" });
     // About 6 s here, and 31 s on the CI.
-  }, 90_000);
+  }, 180_000);
 });
 
 describe("the self-test from the settings", () => {
@@ -523,6 +523,8 @@ describe("the options in the address", () => {
     expect(readOptions("?top=fan").top).toBe("fan");
     expect(readOptions("?top=sight").top).toBe("sight");
     expect(readOptions("?top=hat").top).toBeUndefined();
+    expect(readOptions("?trigger=drawn").trigger).toBe("drawn");
+    expect(readOptions("?trigger=glue").trigger).toBeUndefined();
     // The old addresses: plain stones with the coating.
     expect(readOptions("?core=chili")).toMatchObject({ core: "plain", coat: "chili" });
     expect(readOptions("?core=resin")).toMatchObject({ core: "plain", coat: "resin" });
@@ -2051,7 +2053,14 @@ describe("the campaign", () => {
       ...progressBefore("stag-beetle"),
       upgrades: { strength: 4, magazine: 3, charges: 2 },
       powers: { berries: 3 },
-      forks: { core: "pierce", coat: "none", barrel: "long", drum: "refill", top: "none" },
+      forks: {
+        core: "pierce",
+        coat: "none",
+        barrel: "long",
+        drum: "refill",
+        top: "none",
+        trigger: "plain",
+      },
       ways: { pierce: 1, long: 1, refill: 1, finale: 2 },
       specials: { owned: ["rocket", "berries"], worn: ["rocket"], places: 2 },
       talismans: { owned: ["maple", "nettle", "horn"], worn: ["horn"], places: 3 },
@@ -2089,7 +2098,14 @@ describe("the campaign", () => {
       {
         ...progressBefore("drum-workshop"),
         pollen: 0,
-        forks: { core: "pierce", coat: "none", barrel: "double", drum: "refill", top: "none" },
+        forks: {
+          core: "pierce",
+          coat: "none",
+          barrel: "double",
+          drum: "refill",
+          top: "none",
+          trigger: "plain",
+        },
         ways: { pierce: 3, double: 2, refill: 1 },
       },
     );
@@ -2097,7 +2113,14 @@ describe("the campaign", () => {
     game.buy("chili");
     const chosen = {
       pollen: 0,
-      forks: { core: "pierce", coat: "chili", barrel: "double", drum: "refill", top: "none" },
+      forks: {
+        core: "pierce",
+        coat: "chili",
+        barrel: "double",
+        drum: "refill",
+        top: "none",
+        trigger: "plain",
+      },
       ways: { pierce: 3, chili: 1, double: 2, refill: 1 },
     };
     expect(game.info().progress).toMatchObject(chosen);

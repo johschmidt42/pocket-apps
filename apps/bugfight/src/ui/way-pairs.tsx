@@ -39,6 +39,7 @@ const PAIRS: Record<ZoneLayout, Partial<Record<ForkId, PairPlace>>> = {
     drum: pair("top-[37.78%] left-[69.31%]", TAB_TRAY, BIG_COIN),
     coating: pair("top-[66.22%] left-[15.69%]", PAGE_TRAY, BIG_COIN),
     top: pair("top-[66.22%] left-[42.50%]", PAGE_TRAY, BIG_COIN),
+    trigger: pair("top-[66.22%] left-[69.31%]", PAGE_TRAY, BIG_COIN),
   },
   basics: {},
   specials: {},
@@ -50,6 +51,7 @@ const PAIRS: Record<ZoneLayout, Partial<Record<ForkId, PairPlace>>> = {
     barrel: pair("top-[61.67%] left-[10.12%]", GEAR_TRAY, SMALL_COIN),
     drum: pair("top-[61.67%] left-[29.50%]", GEAR_TRAY, SMALL_COIN),
     top: pair("top-[83.22%] left-[10.12%]", GEAR_TRAY, SMALL_COIN),
+    trigger: pair("top-[83.22%] left-[29.50%]", GEAR_TRAY, SMALL_COIN),
   },
 };
 
@@ -71,7 +73,7 @@ function pairsOf(
 }
 
 /**
- * The tray under the two ways of a fork, with the name of the part: "Stones", "Coating", "Barrel", "Drum", "Attachment". The half with the
+ * The tray under the two ways of a fork, with the name of the part: "Stones", "Coating", "Barrel", "Drum", "Attachment", "Trigger". The half with the
  * way that Seven uses now is lit with a golden frame, and the other half is dark, as at the choice of a fork (the user,
  * 2026-12-14: he did not see at a look what he had chosen, and a "+" between only two of the parts made him wonder about the
  * others). It lies under the tags.

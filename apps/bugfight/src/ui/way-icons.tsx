@@ -71,6 +71,60 @@ function drum(stones: readonly string[]): ReactNode {
 
 const SIX_STONES = [STONE, STONE, STONE, STONE, STONE, STONE];
 
+/** The guard of the trigger: a ring of brass on a dark grip, with the iron hook in it. `lean` turns the hook. */
+function triggerGuard(lean: number): ReactNode {
+  return (
+    <g>
+      <circle cx="20" cy="25" r="10" fill="none" stroke={OUTLINE} strokeWidth="6.4" />
+      <circle cx="20" cy="25" r="10" fill="none" stroke={BRASS} strokeWidth="3.4" />
+      <rect
+        x="5"
+        y="11"
+        width="30"
+        height="7"
+        rx="3.5"
+        fill="#7a4a22"
+        stroke={OUTLINE}
+        strokeWidth="2"
+      />
+      <path
+        d="M20 17 Q22 23 18 28"
+        transform={`rotate(${String(lean)} 20 17)`}
+        fill="none"
+        stroke={IRON}
+        strokeWidth="3.6"
+        strokeLinecap="round"
+      />
+    </g>
+  );
+}
+
+/** Dauerfeuer: the trigger and a row of stones close behind each other, with an amber light on the grip. */
+const RAPID_ICON = (
+  <>
+    {triggerGuard(-10)}
+    <rect x="13" y="12.6" width="14" height="3.8" rx="1.9" fill="#ff8a2a" />
+    {stone(8, 5.5, 3)}
+    {stone(16, 5.5, 3)}
+    {stone(24, 5.5, 3)}
+    {stone(32, 5.5, 3)}
+  </>
+);
+
+/** Spannschuss: the trigger pulled back, one big stone, and the star of light. */
+const DRAWN_ICON = (
+  <>
+    {triggerGuard(38)}
+    {stone(17, 8, 6)}
+    <path
+      d="M31 1 L32.4 5.6 L37 7 L32.4 8.4 L31 13 L29.6 8.4 L25 7 L29.6 5.6 Z"
+      fill="#fff6dc"
+      stroke={OUTLINE}
+      strokeWidth="1"
+    />
+  </>
+);
+
 /** The icon of the way of each part before its fork. */
 export const BASE_ICONS: Record<SeedPart, ReactNode> = {
   core: stone(20, 20, 9),
@@ -96,6 +150,7 @@ export const BASE_ICONS: Record<SeedPart, ReactNode> = {
       <path d="M11 6 L29 6" stroke={GRAY} strokeWidth="2" strokeDasharray="3 3" />
     </>
   ),
+  trigger: triggerGuard(0),
 };
 
 /** The icon of each way of a fork. */
@@ -232,4 +287,6 @@ export const WAY_ICONS: Record<ForkWay, ReactNode> = {
       <circle cx="20" cy="12" r="3.2" fill="#d3261c" stroke={OUTLINE} strokeWidth="1.2" />
     </>
   ),
+  rapid: RAPID_ICON,
+  drawn: DRAWN_ICON,
 };

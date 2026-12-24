@@ -70,6 +70,8 @@ export type InBlock = {
   row: number;
   side: Side;
   stateTicks: number;
+  /** Its place at a feast on the ground (`sim/chestnut-feasts.ts`), in place of its place in the block. */
+  feastAt?: Point;
 };
 
 /**
@@ -826,6 +828,7 @@ export function extentOf(block: AntGroup, kind: BlockKind): Extent {
  * motion of the block (`placeInMotion()` in `motions.ts`).
  */
 export function placeOf(block: AntGroup, member: InBlock, tick: number): Point {
+  if (member.feastAt !== undefined) return member.feastAt;
   return placeInMotion(
     block,
     extentOf(block, member.kind),

@@ -9,6 +9,7 @@ import type {
   SeedCore,
   SeedDrum,
   SeedTop,
+  SeedTrigger,
   SpecialWeapon,
   WeaponName,
 } from "../content/weapons.ts";
@@ -111,6 +112,13 @@ export type Player = {
    */
   top: SeedTop;
   topStep: number;
+  /**
+   * The trigger (`SEED_TRIGGERS`) and the step of its way (`sim/trigger.ts`). `triggerPull` goes from 0 to 1: with the rapid
+   * fire, it is how warm the gun is; with the drawn shot, how far the trigger is drawn (1: the next stone is a big one).
+   */
+  trigger: SeedTrigger;
+  triggerStep: number;
+  triggerPull: number;
   /**
    * The swivel barrels of the "Kernspucker" (a setting, `content/barrel-aims.ts`). `swivelLimit` is their largest angle
    * in radians (0: straight barrels), `swivel` their angle now (more: to the right). They turn with the flight of Seven
@@ -301,6 +309,8 @@ export type Cocoon = {
   wrapTicks: number;
   settleTicks: number;
   held?: boolean;
+  /** Optional. True: the cocoon is ice (the level "The First Frost"). `frost.ts` ends it. */
+  ice?: true;
   /** Only with the last step of the silk bomb: the number of the net. It links all its cocoons (`sim/silk-links.ts`). */
   net?: number;
 };
@@ -441,15 +451,24 @@ export type Seed = {
   /**
    * Optional. A glow that tells what the drum does: "ember" for the last stones of the finale drum before its blast
    * stones (`heat` from 0 to 1), "fresh" for a stone that came back to the refill drum and hits harder.
-   * "friend" for a shot of the little firefly. "power" for a power shot of the long barrel.
+   * "friend" for a shot of the little firefly. "power" for a power shot of the long barrel. "warm" for a stone of the rapid
+   * fire (`heat` from 0 to 1).
    */
   glow?:
-    { kind: "ember"; heat: number } | { kind: "fresh" } | { kind: "friend" } | { kind: "power" };
+    | { kind: "ember"; heat: number }
+    | { kind: "fresh" }
+    | { kind: "friend" }
+    | { kind: "power" }
+    | { kind: "warm"; heat: number };
   /**
    * Optional. True for a small stone of the fan, for its splinters, and for a shot of the little firefly: it cost no round, thus the refill drum gets none back,
    * and its kind works as at the first step.
    */
   side?: boolean;
+  /**
+   * Optional. True for the big stone of the drawn shot (`SeedTrigger` "drawn"): it flies on through each enemy that it kills.
+   */
+  drawn?: true;
   /** Optional. True after the rubber ring (a talisman) sent it back from the edge of the field. */
   back?: boolean;
   /** Optional. True for a stone of the whirl spring: the picture shows it larger. It hits as a plain stone. */

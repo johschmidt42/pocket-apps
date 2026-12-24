@@ -31,6 +31,7 @@ import {
 } from "./workers.ts";
 import { TO_LINEAR } from "./glsl.ts";
 import { paintWaspWalker } from "./wasp-walker.ts";
+import { paintBeetleWalker, paintShrimpWalker } from "./cave-walkers.ts";
 
 /**
  * The small walkers on the floor of a scene, all in one mesh (one draw call): the worker ants that walk in thin lines
@@ -58,12 +59,18 @@ export const STRIDER_SIZE = 46;
 /** The side of the square of one small wasp on its nest, in field units: its body is most of it. */
 export const WASP_SIZE = 38;
 
+/** The side of the square of one beetle of the guano, and of one shrimp of the black lake, in field units. */
+export const BEETLE_SIZE = 26;
+export const SHRIMP_SIZE = 30;
+
 /** The side of the square of each kind of walker, in field units. */
 const WALKER_SIZE: Record<Walker, number> = {
   ant: WORKER_SIZE,
   spider: SPIDER_SIZE,
   strider: STRIDER_SIZE,
   wasp: WASP_SIZE,
+  beetle: BEETLE_SIZE,
+  shrimp: SHRIMP_SIZE,
 };
 
 /** The number of pixels of one picture of a worker: square. */
@@ -71,15 +78,19 @@ const CELL = 64;
 /**
  * The pictures of the walkers: two steps of the legs of a worker, each with no load, a grain and brood, then two steps
  * of the legs of a small spider, then a water strider that stands and one that rows, then two steps of a leafcutter ant
- * with its piece of a leaf, then two steps of a small wasp. The sheet is a power of two wide: 16 pictures (2 are empty).
+ * with its piece of a leaf, then two steps of a small wasp, of a beetle and of a shrimp. The sheet is a power of two wide:
+ * 32 pictures (14 are empty).
  */
-const SHEET_CELLS = 16;
+const SHEET_CELLS = 32;
 /** The first picture of the water strider in the sheet. */
 const STRIDER_CELL = 8;
 /** The first picture of the spider in the sheet. */
 const SPIDER_CELL = 6;
 /** The first picture of the small wasp in the sheet. */
 const WASP_CELL = 12;
+/** The first pictures of the beetle of the guano and of the shrimp in the sheet. */
+const BEETLE_CELL = 14;
+const SHRIMP_CELL = 16;
 
 /** The first picture of a worker with each load in the sheet, and of a worker with no load (`NO_LOAD_CELL`). */
 const LOAD_CELLS: Record<Load, number> = { grain: 2, brood: 4, leaf: 10 };
@@ -478,6 +489,10 @@ function workerSheet(): HTMLCanvasElement {
   for (const step of [0, 1]) paintSpider(context, (SPIDER_CELL + step) * CELL, step);
   for (const step of [0, 1]) paintStrider(context, (STRIDER_CELL + step) * CELL, step);
   for (const step of [0, 1]) paintWaspWalker(context, (WASP_CELL + step) * CELL, step);
+  for (const step of [0, 1]) {
+    paintBeetleWalker(context, (BEETLE_CELL + step) * CELL, step);
+    paintShrimpWalker(context, (SHRIMP_CELL + step) * CELL, step);
+  }
   return canvas;
 }
 
@@ -492,6 +507,10 @@ function cellOf(pose: WorkerPose): number {
       return STRIDER_CELL + pose.step;
     case "wasp":
       return WASP_CELL + pose.step;
+    case "beetle":
+      return BEETLE_CELL + pose.step;
+    case "shrimp":
+      return SHRIMP_CELL + pose.step;
   }
 }
 

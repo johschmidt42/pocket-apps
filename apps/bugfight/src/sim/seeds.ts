@@ -9,6 +9,7 @@ import { sideStones } from "./attachment.ts";
 import { cycleMagazine } from "./magazine.ts";
 import { bounceBack, canBounce } from "./rubber.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
+import { isDrawn, pullTrigger, withRapidFire } from "./trigger.ts";
 import type { Enemy, GameState, Player, Seed } from "./state.ts";
 import { magazineOfPlayer } from "./upgrades.ts";
 
@@ -22,14 +23,23 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
   // In the rush of sugar, it fires faster and does not empty.
   const { seeds: magazine } = player.gauges;
   const bought = magazineOfPlayer("seeds", player);
-  const spec = isRushing(player) ? rushed(bought, player) : bought;
+  const filled = magazine.locked && magazine.rounds >= bought.rounds;
+  const fires = wanted && magazine.rounds > 0 && (!magazine.locked || filled);
+  pullTrigger(player, { fires, filled }, events);
+  const spec = withRapidFire(player, bought, isRushing(player) ? rushed(bought, player) : bought);
   const result = cycleMagazine(magazine, spec, wanted, (left) => {
     const plain = seedsOf(player.level);
     const { count, damage, radius, speed, gap } = barrelOf(player.barrel, plain, player.barrelStep);
     const used = roundsUsed(player, 1);
     const drum = drumShot(player, used, left);
-    const power = isPowerShot(player);
+    // The big stone is never a power shot too, and the count of the power shots waits for it.
+    const drawn = isDrawn(player) && !drum.finale;
+    const power = !drawn && isPowerShot(player);
     if (power) events.push({ type: "power-shot" });
+    if (drawn) events.push({ type: "drawn-shot" });
+    if (player.trigger === "drawn") player.triggerPull = 0;
+    const big = weapon.triggers.drawn;
+    const glow = power ? ({ kind: "power" } as const) : (drum.glow ?? warmGlow(player));
     const { damage: harder, size: larger } = weapon.barrels.long.power;
     for (let index = 0; index < count; index++) {
       const x = player.x + (index - (count - 1) / 2) * gap;
@@ -43,13 +53,19 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
         speedY: Math.cos(player.swivel) * speed,
         radius: drum.finale
           ? radius * SEED_SHOOTER.drums.finale.size
-          : radius * (power ? larger : 1),
-        damage: damage * hornFactor(player) * drum.damage * (power ? harder : 1),
+          : radius * (power ? larger : 1) * (drawn ? big.size : 1),
+        damage:
+          damage *
+          hornFactor(player) *
+          drum.damage *
+          (power ? harder : 1) *
+          (drawn ? ofStep(big.damage, player.triggerStep) : 1),
         kind: KIND_OF_CORE[player.core],
         ...(player.coat === "none" ? {} : { coat: player.coat }),
         pierce: player.core === "pierce" ? ofStep(weapon.pierceThrough, player.coreStep) : 0,
         finale: drum.finale,
-        ...(power ? { glow: { kind: "power" } } : drum.glow === null ? {} : { glow: drum.glow }),
+        ...(glow === null ? {} : { glow }),
+        ...(drawn ? { drawn } : {}),
         hit: [],
       });
     }
@@ -77,6 +93,15 @@ export function shoot(state: GameState, wanted: boolean, events: SimEvent[]): vo
   }
   if (result === "emptied") events.push({ type: "drum-empty" });
 }
+
+/** The glow of a stone of the rapid fire: the warmer the gun, the more it glows. Null while the gun is cold. */
+function warmGlow({ trigger, triggerPull }: Player): NonNullable<Seed["glow"]> | null {
+  return trigger === "rapid" && triggerPull > WARM_GLOW_FROM
+    ? { kind: "warm", heat: (triggerPull - WARM_GLOW_FROM) / (1 - WARM_GLOW_FROM) }
+    : null;
+}
+/** The stones of the rapid fire glow from this pull of the trigger on. */
+const WARM_GLOW_FROM = 0.4;
 
 /** Counts a shot of the long barrel with its last step. True for each sixth one: the power shot. */
 function isPowerShot(player: Player): boolean {

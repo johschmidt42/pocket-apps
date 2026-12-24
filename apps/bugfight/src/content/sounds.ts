@@ -43,6 +43,8 @@ export const SOUND_NAMES = [
   "fluffHit",
   "empty",
   "weaponReady",
+  "triggerDrawn",
+  "drawnShot",
   "finaleTick1",
   "finaleTick2",
   "finaleTick3",
@@ -398,6 +400,33 @@ export const SOUND_NAMES = [
   "baleBurst",
   "baleFlat",
   "balesCalm",
+  "organTone1",
+  "organTone2",
+  "organTone3",
+  "organTone4",
+  "organTone5",
+  "organTone6",
+  "organTone7",
+  "organCannon",
+  "organChord",
+  "organCrystal",
+  "organEnds",
+  "curtainFall",
+  "curtainFreed",
+  "curtainBurst",
+  "curtainSpin",
+  "curtainMother",
+  "echoRock",
+  "echoRipples",
+  "echoOlm",
+  "echoEats",
+  "chestnutHusk",
+  "chestnutGiantCrack",
+  "kitePush",
+  "kiteWhip",
+  "iceBreak",
+  "iceShatter",
+  "lanternBurst",
   "roachKingWake",
   "roachKingRoar",
   "roachKingRage",
@@ -511,6 +540,35 @@ export const SOUND_NAMES = [
   "knightShield",
   "knightCrack",
   "knightPlate",
+  "greatWeaverRoar",
+  "greatWeaverRage",
+  "greatWeaverDeath",
+  "greatWeaverTear",
+  "greatWeaverKnot",
+  "greatWeaverPluck",
+  "greatWeaverString",
+  "greatWeaverRing",
+  "greatWeaverStar",
+  "greatWeaverAnswer",
+  "greatWeaverThrow",
+  "greatWeaverNet",
+  "greatWeaverHatch",
+  "greatWeaverTremble",
+  "greatWeaverRise",
+  "greatWeaverNotice",
+  "greatWeaverBrace",
+  "greatWeaverLock",
+  "greatWeaverRush",
+  "greatWeaverCrouch",
+  "greatWeaverClimb",
+  "greatWeaverStop",
+  "greatWeaverLand",
+  "greatWeaverShake",
+  "greatWeaverPour",
+  "greatWeaverSpin",
+  "greatWeaverMend",
+  "greatWeaverBreak",
+  "greatWeaverPant",
   "corkShot",
   "corkBounce",
   "corkFoam",
@@ -566,6 +624,117 @@ export const SOUND_NAMES = [
   "clickTick",
   "clickSnap",
   "deathClickbeetle",
+  // The guests of the cave (chapter 8): the springtails, the cave crickets and the trapdoor spiders.
+  "springtailCrouch",
+  "springtailFlip",
+  "springtailLand",
+  "springtailBump",
+  "deathSpringtail",
+  "cavecricketFound",
+  "cavecricketCrouch",
+  "cavecricketLeap",
+  "cavecricketLand",
+  "deathCavecricket",
+  "trapdoorDig",
+  "trapdoorTrip",
+  "trapdoorTremble",
+  "trapdoorOpen",
+  "trapdoorSnap",
+  "trapdoorShoot",
+  "trapdoorClose",
+  "deathTrapdoor",
+  // The whip spiders, the spitting spiders and the hanging cocoons of the cave (chapter 8).
+  "whipTouch",
+  "whipCoil",
+  "whipCrack",
+  "glueSwell",
+  "glueSpit",
+  "glueCut",
+  "glueDry",
+  "cocoonHit",
+  "cocoonTear",
+  "cocoonThanks",
+  "cocoonBrood",
+  "cocoonLarva",
+  "fireflyBurst",
+  "deathWhipspider",
+  "deathSpitter",
+  "thornRoar",
+  "thornRage",
+  "thornDeath",
+  "thornSnore",
+  "thornLift",
+  "thornCrawl",
+  "thornSniff",
+  "thornTickled",
+  "thornSneeze",
+  "thornThrow",
+  "thornHusk",
+  "thornPop",
+  "thornShiver",
+  "thornWave",
+  "thornSpines",
+  "thornCurl",
+  "thornLock",
+  "thornRoll",
+  "thornBounce",
+  "thornRake",
+  "thornWhack",
+  "thornFlip",
+  "thornUncurl",
+  "thornSink",
+  "thornHunt",
+  "thornWake",
+  "thornTremble",
+  "thornBurst",
+  "thornFling",
+  "thornPant",
+  "thornGust",
+  // The guests of the autumn garden (chapter 9): the ivy bees and the crane flies. The chestnut husks.
+  "ivyballBounce",
+  "ivyballPeel",
+  "ivyballBurst",
+  "ivybeeShoot",
+  "deathIvybee",
+  "craneflyLeg",
+  "craneflySpread",
+  "craneflyShake",
+  "craneflyDart",
+  "craneflyKick",
+  "deathCranefly",
+  "huskHit",
+  "huskCrack",
+  "huskOpen",
+  "chestnutMan",
+  "chestnutKnock",
+  "chestnutBounce",
+  "chestnutPush",
+  "chestnutOut",
+  // The guests of the autumn garden (chapter 9): the red admirals, the acorn weevils and the winter moths.
+  "admiralPuff",
+  "admiralHiccup",
+  "admiralWhizz",
+  "admiralBump",
+  "deathAdmiral",
+  "weevilLand",
+  "weevilBore",
+  "weevilSpin",
+  "weevilStuck",
+  "weevilFree",
+  "weevilacornAim",
+  "weevilacornRoll",
+  "weevilacornBounce",
+  "weevilacornHit",
+  "weevilacornBowl",
+  "weevilacornBreak",
+  "deathAcornweevil",
+  "icestarNew",
+  "icestarWarn",
+  "icestarBurst",
+  "icestarBreak",
+  "wintermothCall",
+  "wintermothPair",
+  "deathWintermoth",
   "silverScales",
   "deathSilverfish",
   // The pests of the greenhouse (chapter 6).
@@ -755,6 +924,14 @@ export const SOUND_NAMES = [
   "dragonflyLock",
   "dragonflyStrike",
   "dragonflyWind",
+  "countRoar",
+  "countRage",
+  "countDeath",
+  "countPing",
+  "countEcho",
+  "countSweep",
+  "countColony",
+  "countSneeze",
   "atlasRoar",
   "atlasRage",
   "atlasDeath",
@@ -774,15 +951,46 @@ export const SOUND_NAMES = [
   "bikerDrift",
   "bikerCrash",
   "bikerWhistle",
+  "watchmanRoar",
+  "watchmanRage",
+  "watchmanDeath",
+  "watchmanRing",
+  "watchmanShatter",
+  "watchmanStomp",
+  "watchmanListen",
+  "watchmanCharge",
   "divaRoar",
   "divaRage",
   "divaDeath",
   "divaBeat",
   "divaFalse",
   "divaBreath",
+  // The Fog Crow: her own takes (`sound-library/ch9-crow.tsv`), and takes of other sounds.
+  "crowRoar",
+  "crowRage",
+  "crowDeath",
+  "crowPeck",
+  "crowWings",
+  "crowCall",
+  "crowCrave",
+  "crowThud",
   "divaNote",
   "divaMoult",
   "divaLift",
+  // The Drillmaster (chapter 9)
+  "drillRoar",
+  "drillRage",
+  "drillDeath",
+  "drillBore",
+  "drillSpurt",
+  "drillBurst",
+  "drillClonk",
+  "drillJam",
+  "drillStuck",
+  "drillSplit",
+  "drillTrunks",
+  "deathDrillgrub",
+  "deathDrilllog",
   "whirligigSpin",
   "whirligigThrow",
   "whirligigDive",
@@ -963,6 +1171,12 @@ export const SOUND_NAMES = [
   "musicForestDeep",
   "musicForestBreeze",
   "musicCave",
+  "musicCaveSilk",
+  "musicCaveLake",
+  "musicMapCave",
+  "musicMapAutumn",
+  "musicAutumnFog",
+  "musicAutumnFrost",
   "musicNight",
   "musicBoss",
   "musicBossBullet",
@@ -983,9 +1197,15 @@ export const SOUND_NAMES = [
   "musicBossMosquito",
   "musicBossDragonfly",
   "musicBossLeaf",
+  "musicBossWeaver",
   "musicBossAtlas",
+  "musicBossCount",
   "musicBossBiker",
+  "musicBossWatchman",
   "musicBossDiva",
+  "musicBossThorn",
+  "musicBossCrow",
+  "musicBossDrill",
   "musicRain",
   // The places
   "ambGarden",
@@ -1250,6 +1470,21 @@ function rowToneAt(halfTones: number, volume: number): Candidates {
     variation: { ...RECORDED, pitch: 0 },
   });
   return { a: at(ROW_TAKES[0]), b: at(ROW_TAKES[1]) };
+}
+
+/** The clean tone of the stone pipe: its pitch in hertz, and the middle tone of the organ, a G one octave under the row. */
+const PIPE_TAKE = { file: "organTone-1", pitch: 235 } as const;
+const PIPE_PITCH = ROW_PITCH / 2;
+
+/** The tone of a pipe of the dripstone organ, this many half tones over its middle tone. Its pitch does not vary. */
+function pipeToneAt(halfTones: number, volume: number): Candidates {
+  const pitch = PIPE_PITCH * 2 ** (halfTones / 12);
+  return {
+    a: {
+      ...slower(recording(PIPE_TAKE.file, volume, 0.04), pitch / PIPE_TAKE.pitch),
+      variation: { ...RECORDED, pitch: 0 },
+    },
+  };
 }
 
 /** One take of a prompt as the only candidate. The other takes stay in the library. */
@@ -1539,6 +1774,9 @@ const CATALOG = {
   // library.
   reloadTick: oneTake("reloadTick-3", 0.16, 0.6), // -44
   weaponReady: oneTake("weaponReady-3", 0.22, 0.8), // -38
+  // For now, takes of other sounds: the wishes are in `sound-library/ch8-trigger.tsv`.
+  triggerDrawn: oneTake("triggerDrawn-1", 0.22, 0.6), // -42
+  drawnShot: oneTake("drawnShot-1", 0.16, 0.2), // -34
   finaleTick1: tickAt(0, 0.2), // -39
   finaleTick2: tickAt(1, 0.25), // -38.5
   finaleTick3: tickAt(2, 0.29), // -38
@@ -1720,6 +1958,10 @@ const CATALOG = {
   musicGreenhousePalm: music("loop-musicPond-1", 48.082, 0.186), // -34 integrated
   musicMapGreenhouse: music("loop-musicTitleCalm-1", 48.082, 0.16), // -34 integrated
   musicBossLeaf: music("loop-musicBossCentipede-1", 48.082, 0.257), // -34 integrated
+  musicBossWatchman: music("loop-musicBossDeathwatch-1", 48.082, 0.23), // -32 integrated
+  musicBossCount: music("loop-musicBossMosquito-2", 48.082, 0.173), // -32 integrated
+  musicBossWeaver: music("loop-musicBossHarvestman-2", 48.082, 0.22), // -32 integrated
+  musicBossThorn: music("loop-musicBossWoodlouse-2", 48.082, 0.193), // -32 integrated
   musicBossAtlas: music("loop-musicAntnestAlarm-2", 48.082, 0.216), // -34 integrated
   musicBossMantis: music("loop-musicTitleWestern-1", 48.029, 0.143), // -34 integrated
   // Chapter 7 takes pieces of the library that no place played until now (no credits for new music, the user, 2026-12-22).
@@ -1729,7 +1971,18 @@ const CATALOG = {
   // The three bosses of chapter 7: two title pieces of the library that no screen used, and an unused take of the stag beetle.
   musicBossBiker: music("loop-musicTitleRock-1", 48.029, 0.151), // -34 integrated
   musicBossDiva: music("loop-musicTitle80s-1", 48.029, 0.148), // -34 integrated
+  // The Fog Crow: an old take of the Emperor Dragonfly.
+  musicBossCrow: music("loop-musicBossDragonfly-1", 48.082, 0.23), // -32 integrated
+  // The first mini boss of chapter 9. An old take of the Master Builder: his own piece is a wish.
+  musicBossDrill: music("loop-musicBossCaddis-2", 48.082, 0.265), // -32 integrated
   musicBossKnight: music("loop-musicBossStag-4", 48.082, 0.168), // -34 integrated
+  // Chapters 8 and 9 take takes of the library that no place played until now (no new music, the user, 2026-12-23).
+  musicMapCave: music("loop-musicMapCellar-1", 48.029, 0.3), // -34 integrated
+  musicCaveSilk: music("loop-musicCellarVault-1", 48.082, 0.2), // -34 integrated
+  musicCaveLake: music("loop-musicPondNight-1", 48.082, 0.165), // -34 integrated
+  musicMapAutumn: music("loop-musicMapPond-2", 48.029, 0.2), // -34 integrated
+  musicAutumnFog: music("loop-musicForestDeep-2", 48.082, 0.195), // -34 integrated
+  musicAutumnFrost: music("loop-musicPicnicDusk-1", 48.082, 0.19), // -34 integrated
   musicCellar: music("loop-musicCellarDark-1", 48.029, 0.24), // -34 integrated (darker: it should sound a little threatening)
   musicCellarCoal: music("loop-musicCellarCoal-2", 48.082, 0.21), // -34 integrated
   musicCellarVault: music("loop-musicCellarVault-2", 48.082, 0.14), // -34 integrated
@@ -2015,6 +2268,29 @@ const CATALOG = {
   baleBurst: oneTake("baleBurst-1", 1, 0.08), // -32
   baleFlat: oneTake("baleFlat-1", 0.49, 0.08), // -32
   balesCalm: oneTake("balesCalm-1", 0.45, 1), // -32
+  // The dripstone organ (chapter 8): one scale of five tones, all from one take of a pipe of stone.
+  organTone1: pipeToneAt(-7, 0.61), // -34
+  organTone2: pipeToneAt(-5, 0.63), // -34
+  organTone3: pipeToneAt(-3, 0.64), // -34
+  organTone4: pipeToneAt(0, 0.66), // -34
+  organTone5: pipeToneAt(2, 0.68), // -34
+  organTone6: pipeToneAt(5, 0.7), // -34
+  organTone7: pipeToneAt(7, 0.72), // -34
+  organCannon: oneTake("organCannon-1", 0.49, 0.2), // -30
+  organChord: oneTake("organChord-1", 0.51, 0.4), // -30
+  organCrystal: takes("candleChime", [0.41, 0.38], 0.2), // -32
+  organEnds: oneTake("feedingGoal-1", 0.63, 0.5), // -28
+  // The glowing curtain (chapter 8), with takes of other levels until it has its own.
+  curtainFall: oneTake("curtainFall-1", 0.57, 0.08), // -33
+  curtainFreed: takes("midgeCaught", [0.38, 0.57, 0.38], 0.05), // -36
+  curtainBurst: oneTake("silkBurst-3", 0.62, 0.1), // -29
+  curtainSpin: oneTake("curtainSpin-1", 0.31, 0.5), // -36
+  curtainMother: oneTake("silkBurst-3", 0.7, 0.4), // -28
+  // The echo on the dark lake (chapter 8), with takes of other levels until it has its own.
+  echoRock: oneTake("echoRock-1", 0.66, 0.09), // -35
+  echoRipples: oneTake("pondCurrent-1", 0.4, 0.4), // -32
+  echoOlm: oneTake("echoOlm-1", 0.53, 0.5), // -29
+  echoEats: oneTake("echoEats-1", 0.57, 0.12), // -33
   roachKingWake: takes("roachKingWake", [0.37, 0.37], 0.5), // -32
   roachKingRoar: takes("roachKingRoar", [0.59, 0.58], 0.5), // -28
   roachKingRage: takes("roachKingRage", [0.59, 0.59], 0.5), // -28
@@ -2130,6 +2406,36 @@ const CATALOG = {
   knightShield: oneTake("plateBreak-1", 0.75, 0.3),
   knightCrack: oneTake("ironCrack-1", 0.43, 0.1),
   knightPlate: oneTake("knightPlate-1", 0.91, 0.2), // -30
+  // The Great Weaver (chapter 8): her own takes (`sound-library/ch8-weaver.tsv`), and takes of other sounds.
+  greatWeaverRoar: oneTake("greatWeaverRoar-1", 1.07, 2.1),
+  greatWeaverRage: oneTake("greatWeaverRage-1", 1.05, 1.7),
+  greatWeaverDeath: oneTake("greatWeaverDeath-1", 1.37, 2.2),
+  greatWeaverTear: oneTake("greatWeaverTear-1", 0.36, 0.2),
+  greatWeaverKnot: oneTake("webHit-1", 0.26, 0.12),
+  greatWeaverPluck: oneTake("greatWeaverPluck-1", 0.25, 0.15),
+  greatWeaverString: oneTake("greatWeaverString-1", 0.38, 0.12),
+  greatWeaverRing: oneTake("caddisThread-1", 0.2, 0.3),
+  greatWeaverStar: oneTake("ringBurst-3", 0.4, 0.3),
+  greatWeaverAnswer: oneTake("pearlNet-1", 0.45, 0.15),
+  greatWeaverThrow: oneTake("silkTorn-2", 0.25, 0.12),
+  greatWeaverNet: oneTake("silkBurst-3", 0.4, 0.2),
+  greatWeaverHatch: oneTake("eggsacBurst-1", 0.55, 0.4),
+  greatWeaverTremble: oneTake("atlasShiver-1", 0.4, 1),
+  greatWeaverRise: oneTake("harvestmanWake-1", 0.6, 1),
+  greatWeaverNotice: oneTake("spiderThreat-2", 0.35, 0.8),
+  greatWeaverBrace: oneTake("mantisRattle-1", 0.34, 0.3),
+  greatWeaverLock: oneTake("dragonflyLock-1", 0.38, 0.2),
+  greatWeaverRush: oneTake("greatWeaverRush-1", 0.49, 0.3),
+  greatWeaverCrouch: oneTake("hopperCrouch-1", 0.36, 0.2),
+  greatWeaverClimb: oneTake("spiderClimb-2", 0.34, 0.6),
+  greatWeaverStop: oneTake("beetleWarn-1", 0.27, 0.3),
+  greatWeaverLand: oneTake("stagStamp-1", 1.1, 0.3),
+  greatWeaverShake: oneTake("harvestmanTwitch-1", 0.36, 0.3),
+  greatWeaverPour: oneTake("feedingSwarm-1", 0.34, 0.5),
+  greatWeaverSpin: oneTake("webSpin-2", 0.22, 1),
+  greatWeaverMend: oneTake("webMended-2", 0.18, 0.6),
+  greatWeaverBreak: oneTake("greatWeaverBreak-1", 0.59, 0.3),
+  greatWeaverPant: oneTake("bulletPant-1", 0.32, 1.2),
   corkShot: takes("corkShot", [0.44, 1.01], 0.2), // -31
   corkBounce: takes("corkBounce", [0.24, 0.27, 0.4], 0.05), // -37
   corkFoam: takes("corkFoam", [0.32, 0.32], 0.2), // -35
@@ -2347,6 +2653,15 @@ const CATALOG = {
   dragonflyLock: takes("dragonflyLock", [0.51, 0.65], 0.3), // -30
   dragonflyStrike: takes("dragonflyStrike", [0.59, 0.77], 0.3), // -29
   dragonflyWind: takes("dragonflyWind", [0.67, 0.54], 0.8), // -30
+  // The Count (chapter 8): his own takes (`sound-library/ch8-count.tsv`), and takes of other bosses.
+  countRoar: oneTake("countRoar-1", 0.91, 1.9),
+  countRage: oneTake("countRage-1", 0.95, 1.6),
+  countDeath: oneTake("countDeath-1", 1.38, 2.2),
+  countPing: oneTake("countPing-1", 0.33, 0.2),
+  countEcho: oneTake("countEcho-1", 0.65, 0.2),
+  countSweep: oneTake("countSweep-1", 0.64, 0.2),
+  countColony: oneTake("countColony-1", 0.47, 0.5),
+  countSneeze: oneTake("countSneeze-1", 0.53, 0.5),
   // The Atlas Moth (chapter 6), from `sound-library/ch6-atlas.tsv`.
   atlasRoar: takes("atlasRoar", [0.92], 2.1), // -24
   atlasRage: takes("atlasRage", [0.94], 1.6), // -24
@@ -2368,6 +2683,47 @@ const CATALOG = {
   bikerDrift: oneTake("bikerDrift-1", 0.39, 0.3), // -34
   bikerCrash: takes("roachCrash", [0.8], 0.6),
   bikerWhistle: oneTake("bikerWhistle-1", 0.42, 0.6), // -32
+  // The Blind Watchman (chapter 8): his own takes (`sound-library/ch8-watchman.tsv`), and takes of other sounds.
+  watchmanRoar: oneTake("watchmanRoar-1", 1.31, 1),
+  watchmanRage: oneTake("watchmanRage-1", 1.13, 1),
+  watchmanDeath: oneTake("watchmanDeath-1", 0.51, 0.5),
+  watchmanRing: oneTake("watchmanRing-1", 0.34, 0.5),
+  watchmanShatter: oneTake("watchmanShatter-1", 0.59, 0.1),
+  watchmanStomp: oneTake("watchmanStomp-1", 0.82, 0.08),
+  watchmanListen: oneTake("watchmanListen-1", 0.33, 0.5),
+  watchmanCharge: oneTake("watchmanCharge-1", 0.36, 0.2),
+  // The Thorn King (chapter 9): his own takes (`sound-library/ch9-thorn.tsv`), and takes of other sounds.
+  thornRoar: oneTake("thornRoar-1", 1.27, 2.1),
+  thornRage: oneTake("thornRage-1", 1.24, 1.6),
+  thornDeath: oneTake("thornDeath-1", 0.86, 2.2),
+  thornSnore: oneTake("thornSnore-1", 0.56, 1.2),
+  thornLift: oneTake("centipedeHeap-1", 0.6, 1),
+  thornCrawl: oneTake("leafGust-1", 0.22, 0.5),
+  thornSniff: oneTake("pawSniff-1", 0.5, 0.5),
+  thornTickled: oneTake("roachUpended-1", 0.36, 0.5),
+  thornSneeze: oneTake("thornSneeze-1", 0.42, 0.15),
+  thornThrow: oneTake("seedToss-1", 0.3, 0.1),
+  thornHusk: oneTake("kernelPop-1", 1, 0.06),
+  thornPop: oneTake("seedCrack-1", 0.4, 0.05),
+  thornShiver: oneTake("thornShiver-1", 0.37, 0.4),
+  thornWave: oneTake("caddisSweep-1", 0.36, 0.2),
+  thornSpines: oneTake("leafThrow-1", 0.16, 0.1),
+  thornCurl: oneTake("ironCurl-1", 0.42, 0.4),
+  thornLock: oneTake("dragonflyLock-1", 0.42, 0.2),
+  thornRoll: oneTake("roachRush-1", 0.4, 0.2),
+  thornBounce: oneTake("thornBounce-1", 0.55, 0.15),
+  thornRake: oneTake("roachWhip-1", 0.5, 0.3),
+  thornWhack: oneTake("thornWhack-1", 0.65, 0.3),
+  thornFlip: oneTake("flylordFlop-1", 1.3, 0.3),
+  thornUncurl: oneTake("louseOpen-1", 0.3, 0.3),
+  thornSink: oneTake("burrowBurst-1", 0.5, 0.5),
+  thornHunt: oneTake("bearerRush-1", 0.3, 0.4),
+  thornWake: oneTake("leafGust-1", 0.16, 0.12),
+  thornTremble: oneTake("ironRattle-1", 0.45, 0.4),
+  thornBurst: oneTake("centipedeBurst-1", 0.8, 0.3),
+  thornFling: oneTake("mapleStrike-1", 0.3, 0.12),
+  thornPant: oneTake("bulletPant-1", 0.4, 1.2),
+  thornGust: oneTake("windGust-1", 0.35, 1),
   // The Diva (chapter 7), from `sound-library/ch7-diva.tsv`, and one take of another sound.
   divaRoar: oneTake("divaRoar-1", 1.15, 2.1), // -22
   divaRage: { a: slower(recording("harvestmanRoar-1", 1.17, 1.6), 0.92) },
@@ -2375,9 +2731,32 @@ const CATALOG = {
   divaBeat: oneTake("divaBeat-1", 0.33, 0.2), // -36
   divaFalse: oneTake("divaFalse-1", 0.65, 0.5), // -29
   divaBreath: oneTake("divaBreath-1", 0.33, 0.4), // -33
+  // The Fog Crow: her own takes, and takes of other bosses.
+  crowRoar: oneTake("crowRoar-1", 0.99, 2.1),
+  crowRage: oneTake("crowRage-1", 1.01, 1.6),
+  crowDeath: oneTake("crowDeath-1", 0.79, 2.2),
+  crowPeck: oneTake("crowPeck-1", 1.01, 0.12),
+  crowWings: oneTake("crowWings-1", 0.64, 0.4),
+  crowCall: oneTake("crowCall-1", 0.48, 0.6),
+  crowCrave: oneTake("crowCrave-1", 0.39, 0.15),
+  crowThud: oneTake("crowThud-1", 1.6, 1),
   divaNote: oneTake("divaNote-1", 0.97, 0.8), // -26
   divaMoult: oneTake("divaMoult-1", 0.38, 0.5), // -32
   divaLift: oneTake("divaLift-1", 0.3, 0.3), // -34
+  // The Drillmaster (chapter 9): takes of other sounds. His own ones are wishes in `sound-library/ch9-drill.tsv`.
+  drillRoar: oneTake("drillRoar-1", 1.01, 2.1), // -23, for now
+  drillRage: { a: slower(recording("knightRoar-1", 1.08, 1.6), 0.88) }, // -23, for now
+  drillDeath: oneTake("drillDeath-1", 0.67, 2.2), // -26, for now
+  drillBore: oneTake("drillBore-1", 0.39, 0.4), // -31, for now
+  drillSpurt: oneTake("gnatCrumbs-1", 0.18, 0.3), // -40
+  drillBurst: oneTake("drillBurst-1", 0.59, 0.3), // -29, for now
+  drillClonk: oneTake("drillClonk-1", 0.41, 0.08), // -36, for now
+  drillJam: oneTake("drillJam-1", 0.63, 0.5), // -27, for now
+  drillStuck: oneTake("stagStuck-1", 0.52, 0.5), // -29
+  drillSplit: oneTake("drillSplit-1", 0.39, 0.09), // -34, for now
+  drillTrunks: oneTake("drillTrunks-1", 0.53, 0.8), // -28, for now
+  deathDrillgrub: oneTake("deathMealybug-1", 0.36, 0.1), // -34
+  deathDrilllog: oneTake("branchBreak-1", 0.55, 0.08), // -31
   whirligigSpin: takes("whirligigSpin", [0.25, 0.24], 0.2), // -36
   whirligigThrow: takes("whirligigThrow", [0.47, 0.34], 0.1), // -34
   whirligigDive: takes("whirligigDive", [0.28, 0.26], 0.15), // -38
@@ -2560,6 +2939,97 @@ const CATALOG = {
   // The loudest sound of the kind: the player hears it without a look at the beetle.
   clickSnap: oneTake("clickSnap-1", 1.06, 0.12), // -26
   deathClickbeetle: oneTake("deathClickbeetle-1", 0.44, 0.2), // -33
+  // The guests of the cave (chapter 8): takes of other sounds, until the ones of `sound-library/ch8-crawlers.tsv` are there.
+  springtailCrouch: oneTake("hopperCrouch-1", 0.16, 0.3),
+  springtailFlip: oneTake("springtailFlip-1", 0.17, 0.07),
+  springtailLand: oneTake("kernelOut-1", 0.13, 0.09),
+  springtailBump: oneTake("kernelJump-1", 0.1, 0.1),
+  deathSpringtail: oneTake("deathSpringtail-1", 0.23, 0.07),
+  cavecricketFound: oneTake("cavecricketFound-1", 0.24, 0.3),
+  cavecricketCrouch: oneTake("hopperCrouch-1", 0.24, 0.3),
+  cavecricketLeap: oneTake("cavecricketLeap-1", 0.53, 0.15),
+  cavecricketLand: oneTake("leapLand-1", 0.34, 0.15),
+  deathCavecricket: oneTake("deathCavecricket-1", 0.35, 0.2),
+  trapdoorDig: oneTake("gnatCrumbs-1", 0.18, 0.4),
+  trapdoorTrip: oneTake("spiderThreat-2", 0.3, 0.3),
+  trapdoorTremble: oneTake("trapdoorTremble-1", 0.4, 0.25),
+  trapdoorOpen: oneTake("trapdoorOpen-1", 0.34, 0.2),
+  trapdoorSnap: oneTake("earwigSnap-2", 0.35, 0.2),
+  trapdoorShoot: oneTake("locustSpit-1", 0.24, 0.1),
+  trapdoorClose: oneTake("louseTick-1", 0.4, 0.2),
+  deathTrapdoor: oneTake("deathTrapdoor-1", 0.29, 0.2),
+  // The two spiders and the hanging cocoons of the cave (chapter 8): takes of other sounds, until the takes of
+  // `sound-library/ch8-spinners.tsv` are there.
+  whipTouch: oneTake("spiderScuttle-3", 0.13, 0.5),
+  whipCoil: oneTake("whipCoil-1", 0.4, 0.3),
+  whipCrack: oneTake("whipCrack-1", 0.52, 0.2),
+  glueSwell: oneTake("glueSwell-1", 0.24, 0.4),
+  glueSpit: oneTake("glueSpit-1", 0.3, 0.2),
+  glueCut: oneTake("webHit-1", 0.22, 0.08),
+  glueDry: oneTake("leafTorn-3", 0.16, 0.3),
+  cocoonHit: oneTake("webBounce-1", 0.22, 0.09),
+  cocoonTear: oneTake("cocoonTear-1", 0.28, 0.2),
+  cocoonThanks: oneTake("cocoonThanks-1", 0.13, 0.2),
+  cocoonBrood: oneTake("spiderScuttle-3", 0.28, 0.3),
+  cocoonLarva: oneTake("leafHatch-1", 0.3, 0.3),
+  fireflyBurst: oneTake("fireflyBurst-1", 0.41, 0.15),
+  deathWhipspider: oneTake("deathWhipspider-1", 0.29, 0.2),
+  deathSpitter: oneTake("cellarSpiderDeath-1", 0.28, 0.15),
+  // The autumn garden (chapter 9): takes of other sounds, until the ones of `sound-library/ch9-husks.tsv` are there.
+  ivyballBounce: oneTake("ivyballBounce-1", 0.26, 0.15),
+  ivyballPeel: oneTake("midgeCaught-1", 0.13, 0.14),
+  ivyballBurst: oneTake("ivyballBurst-1", 0.3, 0.4),
+  ivybeeShoot: oneTake("locustSpit-1", 0.13, 0.1),
+  deathIvybee: oneTake("deathIvybee-1", 0.19, 0.07),
+  craneflyLeg: oneTake("craneflyLeg-1", 0.22, 0.08),
+  craneflySpread: oneTake("hoverWarn-1", 0.2, 0.3),
+  craneflyShake: oneTake("locustSpit-1", 0.2, 0.15),
+  craneflyDart: oneTake("mosquitoDive-1", 0.19, 0.3),
+  craneflyKick: oneTake("gnatCrumbs-1", 0.12, 0.2),
+  deathCranefly: oneTake("deathCranefly-1", 0.23, 0.12),
+  huskHit: oneTake("leafHit-1", 0.17, 0.08),
+  huskCrack: oneTake("ironCrack-1", 0.26, 0.1),
+  huskOpen: oneTake("huskOpen-1", 0.61, 0.15),
+  chestnutMan: oneTake("chestnutMan-1", 0.41, 0.5),
+  chestnutKnock: oneTake("chestnutKnock-1", 0.42, 0.06),
+  chestnutBounce: oneTake("louseTick-1", 0.24, 0.09),
+  chestnutPush: oneTake("pinwheelPush-1", 0.24, 0.08),
+  chestnutOut: oneTake("baleRoll-1", 0.16, 0.3),
+  // The guests of the autumn garden play existing takes. The wishes for new ones: `sound-library/ch9-fliers.tsv`.
+  admiralPuff: oneTake("flylordSlurp-1", 0.13, 0.2),
+  admiralHiccup: oneTake("admiralHiccup-1", 0.22, 0.12),
+  admiralWhizz: oneTake("admiralWhizz-1", 0.3, 0.15),
+  admiralBump: oneTake("rollerBowled-1", 0.2, 0.2),
+  deathAdmiral: oneTake("deathAdmiral-1", 0.26, 0.2),
+  weevilLand: oneTake("kernelOut-1", 0.14, 0.12),
+  weevilBore: oneTake("gnatCrumbs-1", 0.24, 0.2),
+  weevilSpin: oneTake("weevilSpin-1", 0.2, 0.25),
+  weevilStuck: oneTake("bootSqueak-1", 0.22, 0.25),
+  weevilFree: oneTake("weevilFree-1", 0.25, 0.15),
+  weevilacornAim: oneTake("nutClink-1", 0.24, 0.25),
+  weevilacornRoll: oneTake("weevilacornRoll-1", 0.25, 0.2),
+  weevilacornBounce: oneTake("ballKnock-1", 0.24, 0.12),
+  weevilacornHit: oneTake("nutClink-1", 0.12, 0.07),
+  weevilacornBowl: oneTake("rollerBowled-1", 0.36, 0.15),
+  weevilacornBreak: oneTake("acornBreak-1", 0.42, 0.2),
+  deathAcornweevil: oneTake("deathShell-1", 0.3, 0.2),
+  icestarNew: oneTake("silverGlint-1", 0.08, 0.15),
+  icestarWarn: oneTake("jetCrack-1", 0.1, 0.2),
+  icestarBurst: oneTake("icestarBurst-1", 0.22, 0.1),
+  icestarBreak: oneTake("capsule-1", 0.22, 0.06),
+  wintermothCall: oneTake("glowwormCall-2", 0.18, 0.4),
+  wintermothPair: oneTake("wintermothPair-1", 0.2, 0.3),
+  deathWintermoth: oneTake("deathMoth-1", 0.26, 0.2),
+  // The chestnut rain (chapter 9): old takes for now. The new ones are in `sound-library/ch9-hazards.tsv`.
+  chestnutHusk: oneTake("chestnutHusk-1", 0.49, 0.12),
+  chestnutGiantCrack: oneTake("chestnutGiantCrack-1", 0.52, 0.8),
+  // The kite (chapter 9): old takes for now. The new ones are in `sound-library/ch9-hazards.tsv`.
+  kitePush: oneTake("kitePush-1", 0.53, 0.06),
+  kiteWhip: oneTake("kiteWhip-1", 0.46, 0.2),
+  // The first frost (chapter 9): old takes for now. The new ones are in `sound-library/ch9-hazards.tsv`.
+  iceBreak: oneTake("iceBreak-1", 0.46, 0.16),
+  iceShatter: oneTake("iceShatter-1", 0.58, 0.07),
+  lanternBurst: oneTake("lanternBurst-1", 0.54, 0.3),
 } satisfies Record<SoundName, Candidates>;
 
 /**

@@ -8,7 +8,7 @@ import {
   PlaneGeometry,
   SphereGeometry,
 } from "three";
-import type { Drop } from "../sim/state.ts";
+import type { Drop, DropLook } from "../sim/state.ts";
 import { createGlowTexture } from "./glow-texture.ts";
 import { GLOW, LAYER } from "./stage.ts";
 import { between } from "./between.ts";
@@ -142,6 +142,21 @@ type DropPicture = {
   scale: Group;
   plug: Group;
 };
+
+/**
+ * The shots with a view of their own, in one draw call: the many seeds and fences of the Green Knight
+ * (`greenknight-marks-view.ts`), the pearls of the Great Weaver, the spines, leaves and apples of the Thorn King, and the feathers of the Fog Crow (`fogcrow-marks-view.ts`).
+ */
+const OWN_VIEW: ReadonlySet<DropLook | undefined> = new Set<DropLook | undefined>([
+  "weaverpearl",
+  "thornspine",
+  "thornleaf",
+  "thornapple",
+  "knightseed",
+  "knightsound",
+  "crowfeather",
+  "crowblade",
+]);
 
 export function createDropsView(): DropsView {
   const object = new Group();
@@ -709,8 +724,8 @@ export function createDropsView(): DropsView {
   return {
     object,
     update(all, alpha) {
-      // The many seeds and fences of the Green Knight have a view of their own, in one draw call (`greenknight-marks-view.ts`).
-      const drops = all.filter(({ look }) => look !== "knightseed" && look !== "knightsound");
+      // Some bosses have a view of their own for their many shots, in one draw call: for example `greenknight-marks-view.ts`.
+      const drops = all.filter(({ look }) => !OWN_VIEW.has(look));
       while (pictures.length < drops.length) pictures.push(create());
       pictures.forEach((picture, index) => {
         const drop = drops[index];

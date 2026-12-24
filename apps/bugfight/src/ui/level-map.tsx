@@ -9,6 +9,7 @@ import {
   type CampaignLevel,
   type CampaignPart,
 } from "../content/campaign.ts";
+import { companionOf } from "../content/gifts.ts";
 import type { SevenColor } from "../content/seven-colors.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { ACTION_FONT } from "./action-font.ts";
@@ -18,6 +19,7 @@ import { BOSS_ICONS, LEVEL_ICONS } from "./enemy-icons.tsx";
 import { LevelMarks } from "./level-marks.tsx";
 import { fogOf, MAP_PLACES, MAP_SIZES, pathStep, shownSteps } from "./map-places.ts";
 import { MAP_PICTURES } from "./map-pictures.ts";
+import { FRIEND_ICONS } from "./friend-icons.tsx";
 import { SEVEN_COLOR_ICONS } from "./seven-color-icons.tsx";
 import { useTexts } from "./texts.ts";
 import { useUiSound } from "./ui-sound.ts";
@@ -96,6 +98,7 @@ export function LevelMap({
   const painted = MAP_PICTURES[part.id];
   const trailId = useId();
   const maskId = useId();
+  const friend = companionOf(progress.gifts);
   return (
     <>
       <svg
@@ -237,6 +240,17 @@ export function LevelMap({
                     >
                       {SEVEN_COLOR_ICONS[sevenColor]}
                     </svg>
+                    {friend !== null && (
+                      // His companion flies behind him on the same circle (the user's wish, 2026-12-23).
+                      <div data-testid="friend-around" className="absolute inset-0 -rotate-50">
+                        <svg
+                          viewBox="0 0 40 40"
+                          className="absolute -top-[1.2cqw] left-1/2 size-[2.4cqw] -translate-x-1/2 rotate-90 drop-shadow-[0_0.4cqw_0.3cqw_rgb(0_0_0/0.6)]"
+                        >
+                          {FRIEND_ICONS[friend]}
+                        </svg>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

@@ -17,21 +17,33 @@ import { dodgeRope, loopZones } from "./bot-longlegs.ts";
 import { fightPests, pestZones } from "./bot-pests.ts";
 import { isSinging, throughSongs } from "./bot-hunters.ts";
 import { fightHoppers } from "./bot-hoppers.ts";
+import { fightCaveJumpers } from "./bot-cave-jumpers.ts";
+import { fightIvyGuests, huskToShoot } from "./bot-ivy-guests.ts";
+import { fightAutumnFliers } from "./bot-autumn-fliers.ts";
 import { fightHarvestman } from "./bot-harvestman.ts";
 import { fightDragonfly } from "./bot-dragonfly.ts";
+import { createTriggerRest } from "./bot-trigger.ts";
 import { fightWalkingLeaf } from "./bot-walkingleaf.ts";
 import { fightAtlasMoth } from "./bot-atlasmoth.ts";
+import { fightCount } from "./bot-count.ts";
 import { fightBlackBiker } from "./bot-blackbiker.ts";
+import { fightWatchman } from "./bot-watchman.ts";
+import { fightFogCrow } from "./bot-fogcrow.ts";
 import { fightDiva } from "./bot-diva.ts";
+import { fightDrillmaster } from "./bot-drillmaster.ts";
 import { fightFlylord } from "./bot-flylord.ts";
 import { fightRoachKing } from "./bot-roachking.ts";
 import { fightStag } from "./bot-stag.ts";
 import { createBottlePilot } from "./bot-bottles.ts";
 import { fightCellar } from "./bot-cellar.ts";
 import { isUnderHead, outOfBites, trapToShoot, trapToWait } from "./bot-flytraps.ts";
+import { fightAutumn } from "./bot-autumn.ts";
 import { fightBales } from "./bot-bales.ts";
+import { fightCave } from "./bot-cave.ts";
 import { fightGreenhouse } from "./bot-greenhouse.ts";
 import { headToShoot } from "./bot-seedheads.ts";
+import { cocoonToShoot, isUnderCocoon } from "./bot-hanging-cocoons.ts";
+import { dodgeSpinners } from "./bot-spinners.ts";
 import { pinwheelDrive, underSails } from "./bot-pinwheel.ts";
 import { fightHarvester } from "./bot-harvester.ts";
 import { fightWeather } from "./bot-weather.ts";
@@ -42,7 +54,9 @@ import { fightWaspQueen } from "./bot-waspqueen.ts";
 import { BOT_SPEED, cheapest, placesAround } from "./bot-places.ts";
 import { createIronPilot } from "./bot-ironwoodlouse.ts";
 import { createGreenKnightPilot } from "./bot-greenknight.ts";
+import { createGreatWeaverPilot } from "./bot-greatweaver.ts";
 import { createMantisPilot } from "./bot-mantis.ts";
+import { createThornKingPilot } from "./bot-thornking.ts";
 import { createMosquitoPilot } from "./bot-giantmosquito.ts";
 import type { Drop, Enemy, GameState } from "./state.ts";
 import { groupOf } from "../content/waves.ts";
@@ -53,7 +67,7 @@ import { EGG_THIEVES } from "../content/egg-thieves.ts";
 import { eggsOf } from "./egg-thieves.ts";
 import { floodJets } from "./flood.ts";
 import { harmDistanceOf } from "./stink.ts";
-import { blastOf } from "./upgrades.ts";
+import { blastOf, magazineOfPlayer } from "./upgrades.ts";
 import { isBiting, isWebSpider } from "./weavers.ts";
 
 /** The bot flies at this height with the "Kernspucker". Its stones reach each row from here. */
@@ -95,6 +109,8 @@ const ROCKET_GROUP = 5;
 const ROCKET_PAUSE_SECONDS = 6;
 /** The bot shoots a ripe sunflower head when its fan would hit this many enemies. */
 const FAN_CATCH = 4;
+/** The bot opens a cocoon with a firefly when at least this many enemies are in the field. */
+const COCOON_CROWD = 4;
 /** The bot shoots a flytrap with this many enemies in its jaws, and in "Feeding Time" with this many. */
 const TRAP_PREY = 2;
 const FEED_PREY = 3;
@@ -138,11 +154,14 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
   let own: WeaponName | null = null;
   /** The ticks until the bot can fire the next rocket. */
   let rocketTicks = 0;
+  const restsForDrawn = createTriggerRest();
   const throughBottles = createBottlePilot();
   const aroundMosquito = createMosquitoPilot();
   const aroundIron = createIronPilot();
   const aroundMantis = createMantisPilot();
   const aroundKnight = createGreenKnightPilot();
+  const aroundWeaver = createGreatWeaverPilot();
+  const aroundThorns = createThornKingPilot();
   return (state) => {
     const { player } = state;
     own ??= player.weapon;
@@ -207,6 +226,12 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // A ripe sunflower head whose fan of seeds would hit several enemies: under it, and fire (`bot-seedheads.ts`).
     const head = trap === null ? headToShoot(state, FAN_CATCH) : null;
     if (head !== null) wantX = head.x;
+    // A cocoon of the cave with a firefly, when a crowd is in the field: under it, and fire (`bot-hanging-cocoons.ts`).
+    const cocoon = trap === null && head === null ? cocoonToShoot(state, COCOON_CROWD) : null;
+    if (cocoon !== null) wantX = cocoon.x;
+    // A chestnut husk near a crowd: under it, and fire until it opens (`bot-ivy-guests.ts`).
+    const husk = huskToShoot(state);
+    if (husk !== null) wantX = husk.x;
     // The pinwheel: under the side of the sails that makes it faster (`bot-pinwheel.ts`).
     const drive = pinwheelDrive(state);
     if (drive !== null) ({ x: wantX, y: wantY } = drive);
@@ -216,6 +241,8 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
       state.wave.bottles !== undefined ||
       drive !== null ||
       (head !== null && isUnderHead(state, head)) ||
+      (cocoon !== null && isUnderCocoon(state, cocoon)) ||
+      (husk !== null && isUnderHead(state, husk)) ||
       (trap !== null && isUnderHead(state, trap));
     const targetX = wantX;
     if (weapon === "spray" && wantY === height) {
@@ -336,6 +363,13 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const fromKnight = aroundKnight(state);
     if (fromKnight !== undefined) ({ x: wantX, y: wantY } = fromKnight);
 
+    // The Great Weaver: off the threads that she plucked, out of her lane and her shadow, under her when she hangs in a hole.
+    const fromWeaver = aroundWeaver(state);
+    if (fromWeaver !== undefined) ({ x: wantX, y: wantY } = fromWeaver);
+    // The Thorn King: under his nose, off the lane of his ball and his marks, behind the rake.
+    const fromThorns = aroundThorns(state);
+    if (fromThorns !== undefined) ({ x: wantX, y: wantY } = fromThorns);
+
     // The giant centipede: out of its ring, off its way and its body, under its head.
     const fromCentipede = fightCentipede(state);
     if (fromCentipede !== undefined) ({ x: wantX, y: wantY } = fromCentipede);
@@ -379,6 +413,18 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The Diva: it looks ahead, and flies through the gaps of her rings.
     const fromDiva = fightDiva(state, { x: wantX, y: wantY });
     if (fromDiva !== undefined) ({ x: wantX, y: wantY } = fromDiva);
+    // The Blind Watchman: it makes a crystal ring while he listens, and keeps off his lane and his feelers.
+    const fromWatchman = fightWatchman(state, { x: targetX, y: height });
+    if (fromWatchman !== undefined) ({ x: wantX, y: wantY } = fromWatchman);
+    // The Count: off the place of the echo, his curve, his lunges and the lanes of his family, and under a moth.
+    const fromCount = fightCount(state, { x: wantX, y: wantY });
+    if (fromCount !== undefined) ({ x: wantX, y: wantY } = fromCount);
+    // The Fog Crow: off the marks of her beak and her shade, through her feathers, under her head or a shiny thing.
+    const fromCrow = fightFogCrow(state, { x: wantX, y: height });
+    if (fromCrow !== undefined) ({ x: wantX, y: wantY } = fromCrow);
+    // The Drillmaster: it looks ahead, shoots into his open holes, and flies through the gaps of his trunks.
+    const fromDrill = fightDrillmaster(state);
+    if (fromDrill !== undefined) ({ x: wantX, y: wantY } = fromDrill);
 
     // An earwig that crawls along its edge to the bot: go away from the edge, to the field.
     // An earwig that snaps or sweeps: get out of its line, down if there is room. When it passes over the bot,
@@ -432,6 +478,13 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The rolling bales: out of their lanes, and at the end of the next one.
     const fromBales = fightBales(state, { x: wantX, y: wantY }, BOT_SPEED);
     if (fromBales !== undefined) ({ x: wantX, y: wantY } = fromBales);
+    // The hazards of the cave: under the pipe of the organ that sweeps the most enemies, and off the falling dripstones.
+    const fromCave = fightCave(state, { x: wantX, y: wantY }, BOT_SPEED);
+    if (fromCave !== undefined) ({ x: wantX, y: wantY } = fromCave);
+
+    // The chestnuts, the kite and the frost of the autumn: off all that falls, whips and freezes, under the best target.
+    const fromAutumn = fightAutumn(state, { x: targetX, y: height }, BOT_SPEED);
+    if (fromAutumn !== undefined) ({ x: wantX, y: wantY } = fromAutumn);
 
     // The bottle run: along the best way between the things.
     const pilot = throughBottles(state);
@@ -443,9 +496,21 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The cicadas: through the gaps of their rings.
     const fromSongs = throughSongs(state, { x: wantX, y: wantY }, BOT_SPEED);
     if (fromSongs !== undefined) ({ x: wantX, y: wantY } = fromSongs);
+    // The whip spiders and the spitting spiders: out of the arcs, off the sticky ribbons.
+    const fromSpinners = dodgeSpinners(state, { x: wantX, y: wantY });
+    if (fromSpinners !== undefined) ({ x: wantX, y: wantY } = fromSpinners);
     // The locusts and the click beetles: through the lanes of the river, off the lines of the dives and the bodies.
     const fromHoppers = fightHoppers(state, { x: targetX, y: height }, BOT_SPEED);
     if (fromHoppers !== undefined) ({ x: wantX, y: wantY } = fromHoppers);
+    // The guests of the cave: out of the arcs and the drops, under a spider that is out of its lid.
+    const fromJumpers = fightCaveJumpers(state, { x: targetX, y: height }, BOT_SPEED);
+    if (fromJumpers !== undefined) ({ x: wantX, y: wantY } = fromJumpers);
+    // The ivy bees and the crane flies: off the way of the ball, the bees and the legs on the floor.
+    const fromIvyGuests = fightIvyGuests(state, { x: targetX, y: height }, BOT_SPEED);
+    if (fromIvyGuests !== undefined) ({ x: wantX, y: wantY } = fromIvyGuests);
+    // The guests of the autumn garden: between the reeling drops, in the gap of a top, away from a star that bursts.
+    const fromFliers = fightAutumnFliers(state, { x: targetX, y: height }, BOT_SPEED);
+    if (fromFliers !== undefined) ({ x: wantX, y: wantY } = fromFliers);
     // A flytrap that warns: out of its bite.
     if (state.flytraps.length > 0)
       ({ x: wantX, y: wantY } = outOfBites(state, { x: wantX, y: wantY }));
@@ -462,14 +527,21 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     const dy = wantY - player.y;
     const distance = Math.hypot(dx, dy);
     const part = distance > most ? most / distance : 1;
+    // The drawn shot: it lets go until the next big stone is ready (`bot-trigger.ts`).
+    const noFire = restsForDrawn(state, magazineOfPlayer("seeds", player).rounds)
+      ? false
+      : undefined;
     return {
       moveX: dx * part,
       moveY: dy * part,
       fire:
+        noFire ??
         fromCellar?.fire ??
         fromGreenhouse?.fire ??
         fromHarvester?.fire ??
         fromBales?.fire ??
+        fromCave?.fire ??
+        fromAutumn?.fire ??
         fromPearl?.fire ??
         fromCoal?.fire ??
         fromRoach?.fire ??
@@ -479,8 +551,16 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
         fromIron?.fire ??
         fromMantis?.fire ??
         fromHoppers?.fire ??
+        fromJumpers?.fire ??
+        fromIvyGuests?.fire ??
+        fromFliers?.fire ??
         fromDiva?.fire ??
+        fromWatchman?.fire ??
+        fromDrill?.fire ??
         fromKnight?.fire ??
+        fromWeaver?.fire ??
+        fromThorns?.fire ??
+        fromCrow?.fire ??
         ((aimed && !resting) || emptying),
       weapon: weapon === player.weapon ? null : weapon === "spray" ? "spray" : "primary",
       // In a lesson, the bot fires its special shot when the group floats at its places.

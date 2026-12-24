@@ -17,6 +17,7 @@ import {
   MeshLambertMaterial,
   PlaneGeometry,
   RepeatWrapping,
+  Sphere,
   SphereGeometry,
   SRGBColorSpace,
   Vector2,
@@ -84,6 +85,8 @@ const FOOT_CUT: Record<MoundKind, number> = {
   barrel: 0,
   pot: 0.5,
   flower: 0.02,
+  geode: 0.5,
+  pumpkin: 0.5,
 };
 
 /** The light of the lantern: its radius, how bright it is, and how much and how fast it flickers. */
@@ -91,6 +94,25 @@ const LIGHT = { radius: 80, strength: 0.2, flicker: 0.05, speed: [7.3, 11.9] as 
 
 /** The light of the sun on the clay pot: larger and calmer than a lantern. It changes only slowly, as thin clouds go by. */
 const SUN = { radius: 130, strength: 0.14, flicker: 0.02, speed: [0.31, 0.53] as const };
+
+/** The light of the fungi on the geode: it breathes slowly. And the light from inside the pumpkin: a calm fire. */
+const FUNGI = { radius: 120, strength: 0.15, flicker: 0.035, speed: [0.9, 1.4] as const };
+const EMBER = { radius: 150, strength: 0.17, flicker: 0.035, speed: [3.1, 5.3] as const };
+
+/** The light of the top of each kind: a lantern, or its own light. */
+function lightOf(
+  kind: MoundKind,
+): Omit<typeof LIGHT, "speed"> & { speed: readonly [number, number] } {
+  if (kind === "pot" || kind === "flower") return SUN;
+  if (kind === "geode") return FUNGI;
+  return kind === "pumpkin" ? EMBER : LIGHT;
+}
+
+/** The pictures of the ground around these two are larger: broken shards and the lid of the pumpkin lie farther out. */
+const WIDE_FEET: Partial<Record<MoundKind, number>> = { geode: 900, pumpkin: 960 };
+
+/** The parts around the edge of the shape: more for the pumpkin, as each of its ribs needs the same number of them. */
+const SHAPE_PARTS = { slope: 64, top: 72, pumpkin: 144 };
 
 /**
  * The way from the foot to the top of each kind: the radius at each part of the height. The mound of the tunnels is
@@ -165,6 +187,31 @@ const PROFILES: Record<Exclude<MoundKind, "raft" | "flower">, [number, number][]
     [0.7, 0.7],
     [0.712, 0.79],
     [0.712, 0.92],
+    [MOUND.radius / MOUND.foot, 1],
+  ],
+  // A round stone: its belly is wider than its open top.
+  geode: [
+    [0.72, 0],
+    [0.84, 0.1],
+    [0.91, 0.24],
+    [0.935, 0.4],
+    [0.915, 0.57],
+    [0.86, 0.74],
+    [0.79, 0.88],
+    [0.735, 0.97],
+    [MOUND.radius / MOUND.foot, 1],
+  ],
+  // A pumpkin: a broad round belly, and round shoulders to the cut at its top.
+  pumpkin: [
+    [0.66, 0],
+    [0.84, 0.07],
+    [0.96, 0.19],
+    [1.02, 0.34],
+    [1.03, 0.5],
+    [0.99, 0.66],
+    [0.91, 0.81],
+    [0.82, 0.92],
+    [0.745, 0.985],
     [MOUND.radius / MOUND.foot, 1],
   ],
 };
@@ -262,7 +309,10 @@ function slopeGeometry(kind: MoundKind): BufferGeometry {
   const points = PROFILES[kind].map(
     ([radius, height]) => new Vector2(radius * MOUND.foot, height * MOUND.lift),
   );
-  const geometry = new LatheGeometry(points, 64);
+  const geometry = new LatheGeometry(
+    points,
+    kind === "pumpkin" ? SHAPE_PARTS.pumpkin : SHAPE_PARTS.slope,
+  );
   // The lathe turns around its y axis: the height goes to z, to the camera.
   geometry.rotateX(Math.PI / 2);
   uneven(geometry, kind);
@@ -275,7 +325,10 @@ function topGeometry(kind: MoundKind): BufferGeometry {
     // The whole square: the picture itself ends at the uneven ends of the sticks.
     return new PlaneGeometry(2 * TOP_REACH, 2 * TOP_REACH).translate(0, 0, MOUND.lift);
   }
-  const geometry = new CircleGeometry(MOUND.radius, 72);
+  const geometry = new CircleGeometry(
+    MOUND.radius,
+    kind === "pumpkin" ? SHAPE_PARTS.pumpkin : SHAPE_PARTS.top,
+  );
   // At its height first: the edge is uneven by its height too (a stump is wider at its foot).
   geometry.translate(0, 0, MOUND.lift);
   uneven(geometry, kind);
@@ -323,7 +376,10 @@ function createStuckSign(haze: Color, kind: MoundKind): { object: Group; dispose
     .rotateX(Math.PI / 2)
     .scale(STUCK.heap.wide, STUCK.heap.deep, STUCK.heap.high)
     .translate(ground.x, ground.y, ground.z);
-  const heapMaterial = withPerspective(new MeshLambertMaterial({ color: STUCK.heap.color }), haze);
+  const heapMaterial = withPerspective(
+    new MeshLambertMaterial({ color: STUCK.heap.colors[kind] ?? STUCK.heap.color }),
+    haze,
+  );
   const heap = new Mesh(heapGeometry, heapMaterial);
   heap.name = "mound-sign-heap";
   // The board: its face looks to the bottom of the view and up, to the camera.
@@ -400,6 +456,9 @@ function createStuckSign(haze: Color, kind: MoundKind): { object: Group; dispose
   };
 }
 
+/** The heaps that are not of earth: broken crystals, and straw with seeds. */
+const HEAP_COLORS: Partial<Record<MoundKind, string>> = { geode: "#3b3545", pumpkin: "#6b4a2c" };
+
 /**
  * The sign in its heap: how far the board leans back from upright (radians: it is turned to the camera), the part of
  * its height in the heap, and the size and the color of the heap.
@@ -408,7 +467,7 @@ const STUCK = {
   lean: 0.95,
   buried: 0.2,
   /** The heap under the lumps: low, in a dark color of the earth, so that no gap shows between them. */
-  heap: { wide: 36, deep: 26, high: 12, color: "#4f3d2c" },
+  heap: { wide: 36, deep: 26, high: 12, color: "#4f3d2c", colors: HEAP_COLORS },
   /**
    * The lumps of the heap, for each color: how many lie in the heap and how many loose past its edge, how far out the
    * loose ones lie (a part of the size of the heap), and their sizes.
@@ -433,6 +492,10 @@ const STUCK = {
       pot: ["#3e2c20", "#2e2119", "#a8a296", "#84503a"],
       // Loose seeds and husks.
       flower: ["#3a2a1c", "#2c2018", "#b09a72", "#6b5030"],
+      // Broken crystals and chips of the shell.
+      geode: ["#6d6580", "#4c4658", "#5e564c", "#8a8696"],
+      // Seeds, straw and bits of the dry skin.
+      pumpkin: ["#6e4424", "#8c7a58", "#4e3220", "#9a5a30"],
     },
     seed: 4417,
   },
@@ -585,7 +648,11 @@ export function createMoundView(kind: MoundKind): MoundView {
   const flower = kind === "flower";
   // The raft floats and the flower sways: they have no slopes, and their pictures end at an uneven, see-through edge.
   const loose = raft || flower;
-  const footSize = raft ? RAFT.padsSize : flower ? FLOWER.leavesSize : MOUND.foot * 3;
+  const footSize = raft
+    ? RAFT.padsSize
+    : flower
+      ? FLOWER.leavesSize
+      : (WIDE_FEET[kind] ?? MOUND.foot * 3);
   const footPicture = painted(
     footSize,
     footSize,
@@ -602,12 +669,18 @@ export function createMoundView(kind: MoundKind): MoundView {
   const footGeometry = new PlaneGeometry(footSize, footSize);
   // The foot lies flat on the floor. The pads of the raft lie on the water, just under its top, and the leaves of the
   // flower are on its stem.
-  if (loose) {
-    footGeometry.translate(0, 0, MOUND.lift - (raft ? RAFT.pads : FLOWER.leaves));
+  // The lid of the pumpkin and the shards of the geode are large: they lie over the plants of the ground.
+  const inFront = loose || WIDE_FEET[kind] !== undefined;
+  if (inFront) {
+    const high = raft ? MOUND.lift - RAFT.pads : flower ? MOUND.lift - FLOWER.leaves : 1;
+    footGeometry.translate(0, 0, high);
     withPerspective(footMaterial, haze);
   }
   const foot = new Mesh(footGeometry, footMaterial);
-  if (loose) drawnInFront(foot);
+  if (inFront) drawnInFront(foot);
+  // three.js sorts the clear shapes by the middle of their sphere, and `drawnInFront` moved the shape far under its mesh.
+  // With this sphere, the lid and the shards are drawn after the plants that they cover.
+  if (WIDE_FEET[kind] !== undefined) footGeometry.boundingSphere = new Sphere(undefined, footSize);
   foot.name = "mound-foot";
   mound.add(foot);
 
@@ -662,8 +735,8 @@ export function createMoundView(kind: MoundKind): MoundView {
   const pupa = kind === "brood" ? createPupa(haze) : null;
   if (pupa !== null) object.add(pupa.object);
 
-  // The light of the top: the lantern, or the sun on the pot and on the flower.
-  const glowing = kind === "pot" || flower ? SUN : LIGHT;
+  // The light of the top: the lantern, the sun on the pot and on the flower, the fungi, or the fire in the pumpkin.
+  const glowing = lightOf(kind);
   const lightPicture = softLight();
   const lightMaterial = withPerspective(
     new MeshBasicMaterial({

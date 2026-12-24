@@ -52,6 +52,9 @@ import { giantMosquito } from "./giantmosquito.ts";
 import { greenKnight } from "./greenknight.ts";
 import { knightShield } from "./knightshield.ts";
 import { knightSquire } from "./knightsquire.ts";
+import { greatWeaver } from "./greatweaver.ts";
+import { weaverCocoon, weaverling, weaverNet } from "./weaverprey.ts";
+import { thornKing } from "./thornking.ts";
 import { mantis } from "./mantis.ts";
 import { mantisNymph } from "./mantisnymph.ts";
 import { ootheca } from "./ootheca.ts";
@@ -62,8 +65,18 @@ import { atlasMoth } from "./atlasmoth.ts";
 import { bikerBee } from "./bikerbee.ts";
 import { bikerPost } from "./bikerpost.ts";
 import { blackBiker } from "./blackbiker.ts";
+import { watchCrystal } from "./watchcrystal.ts";
+import { watchman } from "./watchman.ts";
+import { crowThing } from "./crowthing.ts";
+import { fogCrow } from "./fogcrow.ts";
 import { diva } from "./diva.ts";
 import { divaChoir } from "./divachoir.ts";
+import { count } from "./count.ts";
+import { countBat } from "./countbat.ts";
+import { countMoth } from "./countmoth.ts";
+import { drillmaster } from "./drillmaster.ts";
+import { drillGrub } from "./drillgrub.ts";
+import { drillLog } from "./drilllog.ts";
 import { princess } from "./princess.ts";
 import { anopheles } from "./anopheles.ts";
 import { argiope } from "./argiope.ts";
@@ -119,6 +132,16 @@ import { robberfly } from "./robberfly.ts";
 import { cicada } from "./cicada.ts";
 import { locust } from "./locust.ts";
 import { clickbeetle } from "./clickbeetle.ts";
+import { springtail } from "./springtail.ts";
+import { cavecricket } from "./cavecricket.ts";
+import { trapdoor } from "./trapdoor.ts";
+import { spitter } from "./spitter.ts";
+import { whipspider } from "./whipspider.ts";
+import { ivybee } from "./ivybee.ts";
+import { cranefly } from "./cranefly.ts";
+import { admiral } from "./admiral.ts";
+import { acornweevil } from "./acornweevil.ts";
+import { wintermoth, wintermothfemale } from "./wintermoth.ts";
 import { whirligig } from "./whirligig.ts";
 import { strider } from "./strider.ts";
 import { damselfly } from "./damselfly.ts";
@@ -227,6 +250,17 @@ export const FIGURES: Figure[] = [
   cicada,
   locust,
   clickbeetle,
+  springtail,
+  cavecricket,
+  trapdoor,
+  whipspider,
+  spitter,
+  ivybee,
+  cranefly,
+  admiral,
+  acornweevil,
+  wintermoth,
+  wintermothfemale,
   strider,
   damselfly,
   mayfly,
@@ -285,10 +319,26 @@ export const FIGURES: Figure[] = [
   greenKnight,
   knightSquire,
   knightShield,
+  greatWeaver,
+  weaverNet,
+  weaverCocoon,
+  weaverling,
+  thornKing,
   atlasMoth,
   blackBiker,
+  watchman,
+  watchCrystal,
   bikerPost,
   bikerBee,
   diva,
   divaChoir,
+  count,
+  countMoth,
+  countBat,
+  // Chapter 9: the Fog Crow and her shiny things.
+  fogCrow,
+  crowThing,
+  drillmaster,
+  drillGrub,
+  drillLog,
 ];

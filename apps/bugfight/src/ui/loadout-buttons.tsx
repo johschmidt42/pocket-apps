@@ -12,14 +12,14 @@ import { BASE_ICONS, WAY_ICONS } from "./way-icons.tsx";
 import { SPECIAL_ICONS } from "./weapon-icons.tsx";
 
 /** A small icon in a button of the gear. */
-function icon(shapes: ReactNode, key: string): ReactNode {
+function icon(shapes: ReactNode, key: string, size = "size-[2.3cqw]"): ReactNode {
   return (
     <svg
       key={key}
       viewBox="0 0 40 40"
       role="presentation"
       aria-hidden="true"
-      className="size-[2.3cqw] shrink-0"
+      className={cn(size, "shrink-0")}
     >
       {shapes}
     </svg>
@@ -66,7 +66,7 @@ export function LoadoutButtons({
     >
       {/* Letters closer together: without the font Impact (Linux, Android), the label is wider than the button. */}
       <span className={cn(MENU_LABEL, "tracking-[0.1em]")}>{label}</span>
-      {/* Five icons of the parts fit into one third of the panel. */}
+      {/* Six icons of the parts fit into one third of the panel. */}
       <span className="flex min-w-0 items-center gap-[0.3cqw] text-[1.2cqw] italic">{content}</span>
     </Button>
   );
@@ -99,7 +99,7 @@ export function LoadoutButtons({
       {button(
         texts.freeParts,
         SEED_PARTS.map((part) => partName(gear, part)).join(", "),
-        SEED_PARTS.map((part) => icon(partIcon(gear, part), part)),
+        SEED_PARTS.map((part) => icon(partIcon(gear, part), part, "size-[1.9cqw]")),
         onParts,
       )}
     </div>

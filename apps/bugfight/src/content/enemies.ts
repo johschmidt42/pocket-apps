@@ -20,6 +20,8 @@ import { DANCE_MIDGE, PEARL_BODY, POND_TILE } from "./pearl.ts";
 import { BULLET_ANT, GIANT_CUTTER, LEAF_BLADE } from "./minibosses.ts";
 import { IRON_PART, IRON_WOODLOUSE } from "./ironwoodlouse.ts";
 import { GREEN_KNIGHT, KNIGHT_SHIELD, KNIGHT_SQUIRE } from "./greenknight.ts";
+import { GREAT_WEAVER, WEAVER_COCOON, WEAVER_NET, WEAVERLING } from "./greatweaver.ts";
+import { THORN_KING } from "./thornking.ts";
 import { MANTIS, MANTIS_NYMPH, OOTHECA } from "./mantis.ts";
 import { STAG_BEETLE, STAG_BRANCH } from "./stagbeetle.ts";
 import { PAPER_WALL, WASP_GUARD, WASP_QUEEN } from "./waspqueen.ts";
@@ -34,10 +36,14 @@ import { CELLAR_SPIDER, MILLIPEDE } from "./longlegs.ts";
 import { MEAL_MOTH, SILVERFISH } from "./lightfolk.ts";
 import { FROGHOPPER, FUNGUS_GNAT, WHITEFLY } from "./pests.ts";
 import { CICADA, CRAB_SPIDER, ROBBER_FLY } from "./hunters.ts";
+import { SPITTER, WHIP_SPIDER } from "./spinners.ts";
 import { DRAGONFLY } from "./dragonfly.ts";
 import { ATLAS_MOTH } from "./atlasmoth.ts";
 import { BIKER_BEE, BIKER_POST, BLACK_BIKER } from "./blackbiker.ts";
+import { CROW_THING, FOG_CROW } from "./fogcrow.ts";
+import { DRILL_GRUB, DRILL_LOG, DRILLMASTER } from "./drillmaster.ts";
 import { DIVA, DIVA_CHOIR } from "./diva.ts";
+import { COUNT_BAT, COUNT_MOTH, THE_COUNT } from "./count.ts";
 import { COURTIER, FLYLORD, PUPA } from "./flylord.ts";
 import { ROACH_KING, ROACH_KING_HEAD } from "./roachking.ts";
 import { CADDIS, CADDIS_NET, CADDIS_PART, CADDIS_THING } from "./caddis.ts";
@@ -45,6 +51,10 @@ import { DEATHWATCH, DEATHWATCH_PART } from "./deathwatch.ts";
 import { HERDER, MEALYBUG } from "./mealybugs.ts";
 import { OWL_BUTTERFLY } from "./owlbutterflies.ts";
 import { CLICK_BEETLE, LOCUST } from "./hoppers.ts";
+import { CAVE_CRICKET, SPRINGTAIL, TRAPDOOR } from "./cave-jumpers.ts";
+import { WATCH_CRYSTAL, WATCHMAN } from "./watchman.ts";
+import { CRANE_FLY, IVY_BEE } from "./ivy-guests.ts";
+import { ACORN_WEEVIL, ADMIRAL, WINTER_MOTH } from "./autumn-fliers.ts";
 
 /**
  * The kinds of enemies, in the order in which a wave creates them. The ids of the enemies follow this order: the nests
@@ -184,6 +194,18 @@ export const ENEMY_KINDS = [
   // Chapter 7: the locust and the click beetle.
   "locust",
   "clickbeetle",
+  // Chapter 8: the springtail, the cave cricket and the trapdoor spider.
+  "springtail",
+  "cavecricket",
+  "trapdoor",
+  // Chapter 9: the ivy bee and the crane fly.
+  "ivybee",
+  "cranefly",
+  // Chapter 9: the red admiral, the acorn weevil and the winter moth.
+  "admiral",
+  "acornweevil",
+  "wintermoth",
+  "wintermothfemale",
   // The Black Biker comes before its post and its gang: its post knows its state of the same tick.
   "blackbiker",
   "bikerpost",
@@ -195,6 +217,30 @@ export const ENEMY_KINDS = [
   "greenknight",
   "knightsquire",
   "knightshield",
+  // Chapter 8: the Blind Watchman before the crystals of his hall.
+  "watchman",
+  "watchcrystal",
+  // Chapter 8: the whip spider and the spitting spider.
+  "whipspider",
+  "spitter",
+  // The second mini boss of chapter 8, the herald moths and the small bats of his fight.
+  "count",
+  "countmoth",
+  "countbat",
+  // The end boss of chapter 8, her nets, her cocoons and her young.
+  "greatweaver",
+  "weavernet",
+  "weavercocoon",
+  "weaverling",
+  // The end boss of chapter 9.
+  "thornking",
+  // Chapter 9: the Fog Crow comes before her shiny things: she throws them.
+  "fogcrow",
+  "crowthing",
+  // Chapter 9: the Drillmaster, the grubs in his holes and the logs that roll.
+  "drillmaster",
+  "drillgrub",
+  "drilllog",
 ] as const;
 
 /** The name of a kind of enemy. */
@@ -2940,6 +2986,21 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   greenknight: GREEN_KNIGHT,
   knightsquire: KNIGHT_SQUIRE,
   knightshield: KNIGHT_SHIELD,
+  watchman: WATCHMAN,
+  watchcrystal: WATCH_CRYSTAL,
+  count: THE_COUNT,
+  countmoth: COUNT_MOTH,
+  countbat: COUNT_BAT,
+  greatweaver: GREAT_WEAVER,
+  weavernet: WEAVER_NET,
+  weavercocoon: WEAVER_COCOON,
+  weaverling: WEAVERLING,
+  thornking: THORN_KING,
+  fogcrow: FOG_CROW,
+  crowthing: CROW_THING,
+  drillmaster: DRILLMASTER,
+  drillgrub: DRILL_GRUB,
+  drilllog: DRILL_LOG,
   aphid: APHID,
   raindrop: RAINDROP,
   clod: CLOD,
@@ -2973,6 +3034,17 @@ const BODIES: Record<EnemyKindName, EnemyBody> = {
   cicada: CICADA,
   locust: LOCUST,
   clickbeetle: CLICK_BEETLE,
+  springtail: SPRINGTAIL,
+  cavecricket: CAVE_CRICKET,
+  trapdoor: TRAPDOOR,
+  whipspider: WHIP_SPIDER,
+  spitter: SPITTER,
+  ivybee: IVY_BEE,
+  cranefly: CRANE_FLY,
+  admiral: ADMIRAL,
+  acornweevil: ACORN_WEEVIL,
+  wintermoth: WINTER_MOTH,
+  wintermothfemale: WINTER_MOTH.female,
 };
 
 /** The size and the hit points of a kind of enemy. */

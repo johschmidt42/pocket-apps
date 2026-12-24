@@ -6,6 +6,16 @@ import { HeatSign } from "./heat-sign.tsx";
 import { JungleSign } from "./jungle-sign.tsx";
 import { HarvesterSign } from "./harvester-sign.tsx";
 import { PinwheelSign } from "./pinwheel-sign.tsx";
+import { OrganSign } from "./organ-sign.tsx";
+import { CurtainSign } from "./curtain-sign.tsx";
+import { EchoSign } from "./echo-sign.tsx";
+import { LakeSign } from "./lake-sign.tsx";
+import { LarderSign } from "./larder-sign.tsx";
+import { ChestnutsSign } from "./chestnuts-sign.tsx";
+import { KiteSign } from "./kite-sign.tsx";
+import { FrostSign } from "./frost-sign.tsx";
+import { FogSign } from "./fog-sign.tsx";
+import { FeastSign } from "./feast-sign.tsx";
 import { BalesSign } from "./bales-sign.tsx";
 import { ScarecrowSign } from "./scarecrow-sign.tsx";
 import { CrosswindSign } from "./crosswind-sign.tsx";
@@ -2033,6 +2043,127 @@ const crabspider = (
   </>
 );
 
+/** The whip spider from above: flat and wide, its legs spread as a crab, and two very long thin whips in big bows. */
+const whipspider = (
+  <>
+    {both(
+      <>
+        <path
+          d="M17 14 C11 9 4 4 2.4 12 C1.2 19 4.4 28 2 38"
+          fill="none"
+          stroke={OUTLINE}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M17 14 C11 9 4 4 2.4 12 C1.2 19 4.4 28 2 38"
+          fill="none"
+          stroke="#c79f7c"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+        />
+        <path
+          d="M15 18 L8.6 14.6 L6.4 20.6 M14.6 21 L7.6 22 L7.4 29 M16 24 L10 29 L11 36"
+          fill="none"
+          stroke={OUTLINE}
+          strokeWidth="3.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M15 18 L8.6 14.6 L6.4 20.6 M14.6 21 L7.6 22 L7.4 29 M16 24 L10 29 L11 36"
+          fill="none"
+          stroke="#a07057"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M16 15 L10.6 9.4 L17.4 6.6 M12.6 8.4 L12 5 M15 7.4 L15 4"
+          fill="none"
+          stroke={OUTLINE}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>,
+    )}
+    <ellipse cx="20" cy="28" rx="5.4" ry="7.4" fill="#8a5c49" stroke={OUTLINE} strokeWidth="1.6" />
+    <path
+      d="M15.4 26 H24.6 M15 29 H25 M16 32 H24"
+      stroke="#c39a74"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M20 12.4 C27.6 12.4 30 16 28 19.4 C26 22.6 22.6 21.6 20 21.6 C17.4 21.6 14 22.6 12 19.4 C10 16 12.4 12.4 20 12.4 Z"
+      fill="#a97e62"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    {both(<circle cx="18.4" cy="14.8" r="1.1" fill="#c8372e" />)}
+  </>
+);
+
+/** The spitting spider from above: a high dome with spots, thin banded legs, and a zigzag of pink glue. */
+const spittingspider = (
+  <>
+    <path
+      d="M20 24 L14.6 27.4 L25.6 30.6 L14.4 34 L25 37.6"
+      fill="none"
+      stroke="#b9486b"
+      strokeWidth="3.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M20 24 L14.6 27.4 L25.6 30.6 L14.4 34 L25 37.6"
+      fill="none"
+      stroke="#f29ab3"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {both(
+      <>
+        <path
+          d="M13 11 L6 5 L3.6 10 M12 14 L4 13.4 L2.4 20 M12.6 18 L6 21 L6.4 28 M15 21 L10.4 25.6 L11 31"
+          fill="none"
+          stroke={OUTLINE}
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M13 11 L6 5 L3.6 10 M12 14 L4 13.4 L2.4 20 M12.6 18 L6 21 L6.4 28 M15 21 L10.4 25.6 L11 31"
+          fill="none"
+          stroke="#d3a970"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>,
+    )}
+    <ellipse cx="20" cy="7.6" rx="6" ry="5.4" fill="#b98652" stroke={OUTLINE} strokeWidth="1.6" />
+    <ellipse cx="20" cy="16" rx="8.4" ry="8.2" fill="#d3a066" stroke={OUTLINE} strokeWidth="1.6" />
+    <path
+      d="M14.6 13 C15.4 10.6 17.4 9.6 19.4 9.8"
+      stroke="#efcfa0"
+      strokeWidth="1.8"
+      fill="none"
+      strokeLinecap="round"
+    />
+    <path d="M20 11.6 V19" stroke="#5d3527" strokeWidth="1.8" strokeLinecap="round" />
+    {both(
+      <>
+        <circle cx="16" cy="15.6" r="1.6" fill="#5d3527" />
+        <circle cx="14.6" cy="19" r="1.1" fill="#5d3527" />
+        {eye(17.4, 22, 1.7)}
+      </>,
+    )}
+  </>
+);
+
 /** The robber fly from above: a high brown chest, a long banded tail, narrow wings, big red brown eyes and a cream beard. */
 const robberfly = (
   <>
@@ -2241,6 +2372,319 @@ const clickbeetle = (
   </>
 );
 
+/** The springtail from above: a round amber ball with light spots, two dark eyes, and its fork behind it. */
+const springtail = (
+  <>
+    {limb("M18.4 32 L16.6 38.6", "#e0b26a", 1.6)}
+    {limb("M21.6 32 L23.4 38.6", "#e0b26a", 1.6)}
+    {both(
+      <>
+        {limb("M17 6.6 L12.6 3.4 L8.4 5", "#8a5422", 1.5)}
+        {limb("M10.6 17 L5.6 14.6", "#8a5422", 1.7)}
+        {limb("M9.6 22.6 L4 23.4", "#8a5422", 1.7)}
+        {limb("M11.4 28 L6.6 31.6", "#8a5422", 1.7)}
+      </>,
+    )}
+    <circle cx="20" cy="23" r="10.8" fill="#e6a02e" stroke={OUTLINE} strokeWidth="1.7" />
+    <ellipse cx="20" cy="29.6" rx="4" ry="2.4" fill="#8a5422" />
+    {both(
+      <>
+        <ellipse cx="15.4" cy="17.4" rx="1.6" ry="2" fill="#f3d79a" />
+        <ellipse cx="13" cy="23.4" rx="1.5" ry="1.9" fill="#f3d79a" />
+        <ellipse cx="17.6" cy="22.4" rx="1.2" ry="1.5" fill="#f3d79a" />
+      </>,
+    )}
+    <ellipse cx="20" cy="10" rx="6" ry="4.8" fill="#c98534" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(<ellipse cx="16.8" cy="8.8" rx="2" ry="2.3" fill="#2a1514" />)}
+    {both(<circle cx="17.4" cy="8" r="0.7" fill="#fff1dc" />)}
+  </>
+);
+
+/** The cave cricket from above: a pale hump with brown bands, thick thighs, and feelers out of the picture. */
+const cavecricket = (
+  <>
+    {both(
+      <>
+        {limb("M18 5.4 C14 1.6 8 1.4 2 6", "#c08e68", 1.3)}
+        {limb("M15 12 L9.6 9.4 L6 11.6", "#b98258", 1.5)}
+        {limb("M14.6 16.6 L8.6 16.2 L4.8 19.4", "#b98258", 1.5)}
+        {limb("M5.4 23 L10.6 37.6", "#b98258", 1.7)}
+        <ellipse
+          cx="10.6"
+          cy="22.4"
+          rx="2.7"
+          ry="6.6"
+          transform="rotate(-86 10.6 22.4)"
+          fill="#d3a57c"
+          stroke={OUTLINE}
+          strokeWidth="1.4"
+        />
+        {limb("M9.4 20.4 L8.8 24.4 M12.2 20.4 L11.8 24.4", "#97613f", 1.2)}
+      </>,
+    )}
+    <ellipse cx="20" cy="28" rx="5.6" ry="9.4" fill="#c39a7c" stroke={OUTLINE} strokeWidth="1.5" />
+    <path d="M16 31 L24 31 M17 34 L23 34" stroke="#8f5a3c" strokeWidth="1.3" />
+    <ellipse
+      cx="20"
+      cy="17.8"
+      rx="7.6"
+      ry="8.6"
+      fill="#e6c8a4"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    <path
+      d="M14 15.4 C17 13.6 23 13.6 26 15.4 M13.6 20.4 C17 18.8 23 18.8 26.4 20.4"
+      fill="none"
+      stroke="#8f5a3c"
+      strokeWidth="1.9"
+    />
+    <ellipse cx="20" cy="7.4" rx="4.6" ry="3.8" fill="#d1a581" stroke={OUTLINE} strokeWidth="1.5" />
+    {both(<circle cx="17.4" cy="6.4" r="1.1" fill="#3a1716" />)}
+  </>
+);
+
+/** The trapdoor spider from above: stout and shining, under it its open hole and the lid. */
+const trapdoor = (
+  <>
+    <circle cx="20" cy="26" r="12.6" fill="#241d1c" stroke="#7a6a58" strokeWidth="2.4" />
+    <path
+      d="M9 35 C12 40 28 40 31 35 C27 33 13 33 9 35 Z"
+      fill="#8f8570"
+      stroke={OUTLINE}
+      strokeWidth="1.3"
+    />
+    {both(
+      <>
+        {limb("M15 13 L10.4 7.6 L12 2.6", "#94503a", 2.6)}
+        {limb("M14 16.4 L7 13.4 L5 8", "#94503a", 2.6)}
+        {limb("M14 19 L6.6 20.4 L3.6 25", "#94503a", 2.4)}
+        {limb("M15 22 L9.4 27 L9.4 32", "#94503a", 2.4)}
+        <ellipse
+          cx="17.4"
+          cy="7.6"
+          rx="2.3"
+          ry="3.8"
+          fill="#5e2c22"
+          stroke={OUTLINE}
+          strokeWidth="1.3"
+        />
+        {limb("M17.2 4.6 L18.8 0.8", "#e9b98a", 1.6)}
+      </>,
+    )}
+    <ellipse
+      cx="20"
+      cy="26.6"
+      rx="7.4"
+      ry="7.8"
+      fill="#7d5a4a"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+    />
+    <path
+      d="M16.4 25.4 L20 22.8 L23.6 25.4 M17 29.4 L20 27.2 L23 29.4"
+      fill="none"
+      stroke="#c49a78"
+      strokeWidth="1.4"
+    />
+    <ellipse cx="20" cy="15" rx="6.8" ry="6.4" fill="#8a4630" stroke={OUTLINE} strokeWidth="1.6" />
+    {both(<circle cx="18.2" cy="11.8" r="1.3" fill="#ff5236" />)}
+    {limb("M15.4 10.2 L19.2 12", "#33140f", 1.3)}
+    {limb("M24.6 10.2 L20.8 12", "#33140f", 1.3)}
+  </>
+);
+
+/** The ivy bees from above: one furry bee, and the ball of the others behind it. */
+const ivybee = (
+  <>
+    <circle cx="27.4" cy="12.4" r="9.6" fill="#4b3427" stroke={OUTLINE} strokeWidth="1.5" />
+    <circle cx="22.8" cy="7.8" r="2.7" fill="#a5794a" />
+    <circle cx="29.4" cy="6.8" r="2.7" fill="#a5794a" />
+    <circle cx="33.4" cy="12" r="2.7" fill="#8d5f38" />
+    <circle cx="30.6" cy="17.8" r="2.7" fill="#8d5f38" />
+    <g transform="rotate(-32 17 23)">
+      {limb(
+        "M10.6 20 L5.8 17.4 M10.4 24 L5.4 25 M23.4 20 L28.2 17.4 M23.6 24 L28.6 25",
+        "#2c201c",
+        1.7,
+      )}
+      {limb("M15 11 L12.6 6.6 M19 11 L21.4 6.6", "#2c201c", 1.5)}
+      <ellipse
+        cx="17"
+        cy="30.6"
+        rx="6.2"
+        ry="8.2"
+        fill="#33251f"
+        stroke={OUTLINE}
+        strokeWidth="1.5"
+      />
+      <path
+        d="M11.6 28 C15 29.8 19 29.8 22.4 28 M11.4 31.8 C15 33.6 19 33.6 22.6 31.8 M12.8 35.2 C15.4 36.6 18.6 36.6 21.2 35.2"
+        fill="none"
+        stroke="#c2a068"
+        strokeWidth="1.9"
+      />
+      <ellipse
+        cx="17"
+        cy="14.2"
+        rx="5.4"
+        ry="4"
+        fill="#3c2b25"
+        stroke={OUTLINE}
+        strokeWidth="1.4"
+      />
+      <ellipse
+        cx="17"
+        cy="21.6"
+        rx="6.8"
+        ry="6"
+        fill="#8d5f38"
+        stroke={OUTLINE}
+        strokeWidth="1.5"
+      />
+      <ellipse cx="15.8" cy="20.4" rx="4" ry="3.2" fill="#b98a58" />
+      <circle cx="13.4" cy="13" r="1.4" fill="#ff5236" />
+      <circle cx="20.6" cy="13" r="1.4" fill="#ff5236" />
+    </g>
+  </>
+);
+
+/** The crane fly from above: a thin body, two narrow wings, and six very long legs with knees. */
+const cranefly = (
+  <>
+    {both(
+      <>
+        {limb("M19 13 L12.6 9 L9 1.6", "#a28a66", 1.2)}
+        {limb("M18.6 16 L9 14.4 L1.8 18.6", "#a28a66", 1.2)}
+        {limb("M19 19 L10.4 25.6 L7.4 37", "#a28a66", 1.2)}
+        <circle cx="12.6" cy="9" r="1.1" fill="#4e3d30" />
+        <circle cx="9" cy="14.4" r="1.1" fill="#4e3d30" />
+        <circle cx="10.4" cy="25.6" r="1.1" fill="#4e3d30" />
+        <ellipse
+          cx="12.2"
+          cy="21"
+          rx="2.7"
+          ry="9.4"
+          transform="rotate(56 12.2 21)"
+          fill="#d6dccf"
+          fillOpacity="0.8"
+          stroke={OUTLINE}
+          strokeWidth="1"
+        />
+      </>,
+    )}
+    <path
+      d="M18.4 18 L21.6 18 L21.8 34 L20 37.6 L18.2 34 Z"
+      fill="#a79e84"
+      stroke={OUTLINE}
+      strokeWidth="1.3"
+    />
+    {limb("M18.6 23 L21.4 23 M18.6 27 L21.4 27 M18.6 31 L21.4 31", "#5f5748", 1.2)}
+    <ellipse cx="20" cy="15" rx="3.6" ry="4.4" fill="#8f8a76" stroke={OUTLINE} strokeWidth="1.4" />
+    <circle cx="20" cy="8.8" r="2.7" fill="#7b7463" stroke={OUTLINE} strokeWidth="1.3" />
+    {limb("M20 6 L20 3", "#5a5044", 1.5)}
+    {both(<circle cx="18.2" cy="8.4" r="1" fill="#ff5236" />)}
+  </>
+);
+/** The red admiral from above: nearly black wings with a band of fire red, and drunk eyes. */
+const admiralIcon = (
+  <>
+    {both(
+      <>
+        <path
+          d="M18.6 21 C13 20 5.6 22 5 28 C4.6 33 10.4 37 14.6 35 C17.6 33 18.8 27 18.6 21 Z"
+          fill="#33262a"
+          stroke={OUTLINE}
+          strokeWidth="1.5"
+        />
+        <path d="M6.4 29 C7.4 33 11 35 14.4 33.4" fill="none" stroke="#d64a22" strokeWidth="2.6" />
+        <path
+          d="M18.6 20 C16 13 9 7 2.6 7 C0.8 9 2.6 12 3.6 15 C3.6 19 8 22.6 18.6 21.6 Z"
+          fill="#33262a"
+          stroke={OUTLINE}
+          strokeWidth="1.5"
+        />
+        <path d="M13.6 11.6 L4.8 19.4" stroke="#d64a22" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="6" cy="10.6" r="1.2" fill="#aca79e" />
+        {limb("M18.4 9.6 C16 6 13.4 6.4 12.4 8.4", "#7a5a44", 1.2)}
+        <circle cx="12.4" cy="8.8" r="1.1" fill="#d9934a" />
+      </>,
+    )}
+    <ellipse cx="20" cy="25.6" rx="3.4" ry="8" fill="#5b4030" stroke={OUTLINE} strokeWidth="1.4" />
+    <circle cx="20" cy="13.4" r="4.2" fill="#6a4a36" stroke={OUTLINE} strokeWidth="1.4" />
+    {both(<circle cx="17.2" cy="12" r="2.6" fill="#c9a66a" stroke={OUTLINE} strokeWidth="1" />)}
+    <circle cx="16.4" cy="11.4" r="1" fill="#1b1215" />
+    <circle cx="23.8" cy="12.8" r="1" fill="#1b1215" />
+    <circle cx="20" cy="9.4" r="1.5" fill="#c8432f" />
+  </>
+);
+
+/** The acorn weevil from above: a round mottled beetle, its very long snout, and its acorn under it. */
+const acornweevilIcon = (
+  <>
+    <ellipse cx="17" cy="29.6" rx="13" ry="7.6" fill="#8f9140" stroke={OUTLINE} strokeWidth="1.5" />
+    <path
+      d="M25 22 C34 22 36.4 27 36.4 29.6 C36.4 33 33 37.4 25 37.2 C27.6 33 27.6 26 25 22 Z"
+      fill="#7a6a4e"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    {limb("M20 13 C20 8 19 4 15.4 1.6", "#7e3f20", 1.9)}
+    {both(
+      <>
+        {limb("M19.4 7.8 L14.6 8.4 L12.6 5.6", "#7d5530", 1)}
+        {limb("M13 19 L7.4 15.4", "#7d5530", 1.9)}
+        {limb("M12 24 L5.6 24.6", "#7d5530", 1.9)}
+        {limb("M13.4 28 L8.6 33", "#7d5530", 1.9)}
+      </>,
+    )}
+    <ellipse cx="20" cy="24" rx="8.4" ry="8.8" fill="#b98a4e" stroke={OUTLINE} strokeWidth="1.6" />
+    <path d="M20 17.6 L20 32.4" stroke={OUTLINE} strokeWidth="1" />
+    {both(<path d="M14 22.6 L17.6 21 M14.4 27.4 L17.4 28.6" stroke="#6f4724" strokeWidth="1.6" />)}
+    <ellipse cx="20" cy="15" rx="4.6" ry="3.6" fill="#8f6234" stroke={OUTLINE} strokeWidth="1.4" />
+    {both(<circle cx="17.2" cy="13.6" r="1.5" fill="#2a1613" />)}
+  </>
+);
+
+/** The winter moth from above: pale gray wings with fine wavy lines, and a small star of ice. */
+const wintermothIcon = (
+  <>
+    {both(
+      <>
+        <path
+          d="M18.8 21 C13 20 7 23 7 28 C7.4 32 12 34 15 32 C17.6 30 18.8 25 18.8 21 Z"
+          fill="#9c9284"
+          stroke={OUTLINE}
+          strokeWidth="1.4"
+        />
+        <path
+          d="M18.8 16.4 C14 12.4 7 10 2.6 11.6 C1.6 16 3.6 21.6 9 23.6 C13 24.4 17.4 23 18.8 21 Z"
+          fill="#b5aa98"
+          stroke={OUTLINE}
+          strokeWidth="1.4"
+        />
+        <path
+          d="M7.4 11.6 C6.4 15 9 17 8 22.6 M11.6 13 C11 16 13 18 12 23"
+          fill="none"
+          stroke="#5c5044"
+          strokeWidth="1"
+        />
+        {limb("M19 11 C17 7 14.6 5 12 4.6", "#6f655a", 1.2)}
+        {limb("M15.6 7.6 L17.4 5.6 M13.8 6.4 L15.2 4.2", "#6f655a", 0.8)}
+      </>,
+    )}
+    <ellipse cx="20" cy="22" rx="2.7" ry="8.6" fill="#857a6d" stroke={OUTLINE} strokeWidth="1.3" />
+    <circle cx="20" cy="12.4" r="2.9" fill="#a89d8e" stroke={OUTLINE} strokeWidth="1.3" />
+    {both(<circle cx="18.2" cy="11.6" r="1" fill="#a84a2c" />)}
+    <path
+      d="M32 28.6 L32 38.4 M27.8 31 L36.2 36 M36.2 31 L27.8 36"
+      stroke="#8fa09f"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+    />
+  </>
+);
+
 /** The icon of each choice of the enemies, next to its name. */
 export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   ants: ant,
@@ -2298,6 +2742,16 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   cicadas: cicada,
   locusts: locust,
   clickbeetles: clickbeetle,
+  springtails: springtail,
+  cavecrickets: cavecricket,
+  trapdoors: trapdoor,
+  whipspiders: whipspider,
+  spitters: spittingspider,
+  ivybees: ivybee,
+  craneflies: cranefly,
+  admirals: admiralIcon,
+  acornweevils: acornweevilIcon,
+  wintermoths: wintermothIcon,
   all,
 };
 
@@ -2581,6 +3035,26 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   "stubble-field": cicada,
   "rolling-bales": <BalesSign />,
   scarecrow: <ScarecrowSign />,
+  "cave-mouth": springtail,
+  dripstones: cavecricket,
+  "dripstone-organ": <OrganSign />,
+  "crystal-hall": whipspider,
+  "silk-gallery": spittingspider,
+  "glowing-curtain": <CurtainSign />,
+  trapdoors: trapdoor,
+  "black-lake": <LakeSign />,
+  "the-echo": <EchoSign />,
+  "the-larder": <LarderSign />,
+  windfall: admiralIcon,
+  "under-the-oak": acornweevilIcon,
+  "chestnut-rain": <ChestnutsSign />,
+  "ivy-wall": ivybee,
+  "pumpkin-patch": cranefly,
+  "the-kite": <KiteSign />,
+  "morning-fog": <FogSign />,
+  "cold-night": wintermothIcon,
+  "first-frost": <FrostSign />,
+  "last-feast": <FeastSign />,
 };
 
 /**
@@ -3502,6 +3976,54 @@ const atlasMoth = (
   </>
 );
 
+/** The Fog Crow: a gray back, black wings, a black head with a thick beak, and one red eye under a heavy lid. */
+const fogCrowIcon = (
+  <>
+    <path
+      d="M15 27 L13 38.6 L20 36.6 L27 38.6 L25 27 Z"
+      fill="#25212c"
+      stroke={OUTLINE}
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+    />
+    {both(
+      <path
+        d="M16 13 Q8 11 1.4 17 L5 18.6 L2 22 L6.6 22.4 L5 26.6 L10 25.8 L10.4 29.6 Q16 28 17.6 22 Z"
+        fill="#2b2633"
+        stroke={OUTLINE}
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />,
+    )}
+    <ellipse
+      cx="20"
+      cy="22.6"
+      rx="6.4"
+      ry="8.4"
+      fill="#8a837e"
+      stroke={OUTLINE}
+      strokeWidth="1.3"
+    />
+    <path
+      d="M16.4 21 Q20 23.4 23.6 21 M16.2 25 Q20 27.4 23.8 25"
+      fill="none"
+      stroke="#6b6561"
+      strokeWidth="1"
+    />
+    <path
+      d="M21.6 9.6 Q30 6.6 36.4 11.4 Q30 12 22.6 14.4 Z"
+      fill="#4a4552"
+      stroke={OUTLINE}
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+    />
+    <circle cx="19" cy="11" r="7" fill="#221e29" stroke={OUTLINE} strokeWidth="1.3" />
+    <circle cx="20.6" cy="10.4" r="2.8" fill="#b0431f" />
+    <circle cx="21" cy="10.6" r="1.4" fill="#0b0709" />
+    <path d="M16.6 7.4 L24.2 9.8" stroke="#0f0c13" strokeWidth="2.4" strokeLinecap="round" />
+  </>
+);
+
 const blackBiker = (
   <>
     {both(
@@ -3552,6 +4074,44 @@ const blackBiker = (
       </>,
     )}
     <path d="M24.2 6.8 L22.6 13" stroke="#e09a9a" strokeWidth="0.7" />
+  </>
+);
+
+/** The Blind Watchman: a swollen body of amber glass, a slim neck, long thin legs and feelers, and no eyes. */
+const blindWatchman = (
+  <>
+    {both(
+      <>
+        {limb("M22.4 22 L31 15.4 L34.6 8", "#8a4a22", 1.3)}
+        {limb("M24 25 L35 23 L38 29", "#8a4a22", 1.3)}
+        {limb("M24 30 L33.6 33 L36 38.4", "#8a4a22", 1.3)}
+        {limb("M21.6 9.6 Q25 3 33 2", "#c47a3c", 1.2)}
+        <path
+          d="M21.4 6.4 Q24.4 3.6 21.6 1.6"
+          fill="none"
+          stroke="#5c2d17"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </>,
+    )}
+    <ellipse cx="20" cy="28" rx="7.6" ry="9.4" fill="#a85c28" stroke={OUTLINE} strokeWidth="1.4" />
+    <ellipse cx="17" cy="25.4" rx="2.4" ry="4.4" fill="#e6b884" />
+    <path d="M20 19 V37" stroke="#4a2212" strokeWidth="0.9" />
+    <path
+      d="M17 18.8 Q16 15 17.6 12.4 H22.4 Q24 15 23 18.8 Z"
+      fill="#8a4a22"
+      stroke={OUTLINE}
+      strokeWidth="1.2"
+    />
+    <ellipse cx="20" cy="9.6" rx="4.6" ry="4.6" fill="#a85c28" stroke={OUTLINE} strokeWidth="1.3" />
+    {both(
+      <>
+        <ellipse cx="22" cy="8.4" rx="1.6" ry="1.1" fill="#1a0a08" />
+        <circle cx="21.8" cy="8.4" r="0.6" fill="#ff4a2c" />
+        <path d="M20.6 8.4 L24 10.6" stroke="#4a2212" strokeWidth="1.3" strokeLinecap="round" />
+      </>,
+    )}
   </>
 );
 
@@ -3684,6 +4244,269 @@ const greenKnight = (
   </>
 );
 
+/**
+ * The Count: a horseshoe bat as an old nobleman. His wings are his cape, wine red inside, with a high collar. He has big ears,
+ * silver brows, a gold monocle, the horseshoe on his nose and two fangs.
+ */
+const countIcon = (
+  <>
+    {both(
+      <path
+        d="M17 17 Q10 11 2 13 Q3.4 18 1.6 23 Q6 21.4 7.4 26 Q11 24 12.4 30 Q15.6 29 18 37 L20 37 L20 17 Z"
+        fill="#7d1f30"
+        stroke={OUTLINE}
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />,
+    )}
+    {both(
+      <path
+        d="M16.6 18 Q10 15.4 2.4 13.4 M12 16.4 Q9.6 20.6 7.6 25.4 M15.4 18.6 Q13 23 12.6 29.4"
+        fill="none"
+        stroke="#c4707a"
+        strokeWidth="0.9"
+        strokeLinecap="round"
+      />,
+    )}
+    <ellipse cx="20" cy="27" rx="4.4" ry="8" fill="#6a5750" stroke={OUTLINE} strokeWidth="1.2" />
+    <path
+      d="M11.6 24 Q13 19 20 19 Q27 19 28.4 24 Q20 28.6 11.6 24 Z"
+      fill="#cfc8c0"
+      stroke={OUTLINE}
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+    />
+    {both(
+      <path
+        d="M15.4 10 Q9.4 6.6 9.8 0.8 Q15.4 1.4 18.6 7.4 Z"
+        fill="#b06a72"
+        stroke={OUTLINE}
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />,
+    )}
+    <ellipse cx="20" cy="14" rx="8" ry="7.8" fill="#77635a" stroke={OUTLINE} strokeWidth="1.4" />
+    <path
+      d="M17.2 19 Q15.8 15.4 20 15.2 Q24.2 15.4 22.8 19"
+      fill="none"
+      stroke="#d9959c"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    />
+    <path d="M20 8.6 L18.8 14.6 L21.2 14.6 Z" fill="#d9959c" />
+    {both(
+      <>
+        {eye(16.2, 12.6, 2.1)}
+        {brow("M12.8 9.2 L18.2 11")}
+        <path
+          d="M17.4 20 L18 23.2 L18.9 20.4 Z"
+          fill="#fbf3dc"
+          stroke={OUTLINE}
+          strokeWidth="0.6"
+        />
+      </>,
+    )}
+    <circle cx="16.2" cy="12.6" r="3.2" fill="none" stroke="#d8a94c" strokeWidth="1" />
+    <path d="M13.4 14.4 Q11.4 18 13.4 21" fill="none" stroke="#d8a94c" strokeWidth="0.7" />
+  </>
+);
+
+/**
+ * The Great Weaver: a dark, heavy orb weaver on the threads of her web, with a pale pattern on her back, eight long banded
+ * legs, two large red eyes and small ones around them.
+ */
+const greatWeaverIcon = (
+  <>
+    <path
+      d="M20 1 L20 39 M1 20 L39 20 M5 5 L35 35 M35 5 L5 35"
+      stroke="#93a39b"
+      strokeWidth="0.6"
+      opacity="0.7"
+    />
+    <path
+      d="M20 7 L30 10.4 L33.6 20 L30 29.6 L20 33 L10 29.6 L6.4 20 L10 10.4 Z"
+      fill="none"
+      stroke="#93a39b"
+      strokeWidth="0.6"
+      opacity="0.7"
+    />
+    {both(
+      <>
+        {limb("M16.6 28 L8.4 29.4 L7.4 38.4", "#5a4032", 2)}
+        {limb("M15.6 26 L6 24 L2 32", "#5a4032", 2)}
+        {limb("M15.6 23.6 L6.4 18.4 L2 11.6", "#5a4032", 1.9)}
+        {limb("M16.4 22 L10.4 12.4 L8.6 2.6", "#5a4032", 1.9)}
+      </>,
+    )}
+    <path
+      d="M20 2.4 Q27.4 3 28.4 11.4 Q28.4 18.8 20 21.4 Q11.6 18.8 11.6 11.4 Q12.6 3 20 2.4 Z"
+      fill="#4a3428"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <path
+      d="M20 4.4 L22 7.6 L24.6 8 L23 11 L23.6 14 L20 18.6 L16.4 14 L17 11 L15.4 8 L18 7.6 Z"
+      fill="#8d5a3a"
+      stroke="#cbb793"
+      strokeWidth="0.9"
+      strokeLinejoin="round"
+    />
+    <ellipse
+      cx="20"
+      cy="26.4"
+      rx="6.2"
+      ry="6.8"
+      fill="#5d4333"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <path
+      d="M18.2 33 Q17 36 18.6 38 M21.8 33 Q23 36 21.4 38"
+      fill="none"
+      stroke="#8a3a24"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    {both(
+      <>
+        {eye(17.2, 29.4, 2)}
+        <circle cx="14.8" cy="26.4" r="0.8" fill="#b23a26" />
+        <circle cx="17.6" cy="25.6" r="0.7" fill="#b23a26" />
+        {brow("M14.6 26.8 L19 28.6")}
+      </>,
+    )}
+  </>
+);
+
+/**
+ * The Thorn King: a giant hedgehog from above. A crown of large spines around his forehead, red eyes under heavy brows, a
+ * long snout with a black nose, and a yellow tooth at each side.
+ */
+const thornKing = (
+  <>
+    <path
+      d="M20 1.6 L23 6.4 L27.6 3 L28.6 8.6 L34 7.4 L33 13 L38.2 14.2 L35 19 L38.6 23 L33.6 25.4 L34.4 31 L28 30.6 L20 34 L12 30.6 L5.6 31 L6.4 25.4 L1.4 23 L5 19 L1.8 14.2 L7 13 L6 7.4 L11.4 8.6 L12.4 3 L17 6.4 Z"
+      fill="#5a4330"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    {both(
+      <>
+        {limb("M17.6 9 L16.4 5.4", "#a5885f", 1.1)}
+        {limb("M13 11.6 L10.2 7.6", "#a5885f", 1.1)}
+        {limb("M9.6 16 L5.6 14.8", "#a5885f", 1.1)}
+        {limb("M8.8 21.4 L4.8 22.4", "#a5885f", 1.1)}
+        {limb("M10.6 26.4 L7.8 29", "#a5885f", 1.1)}
+      </>,
+    )}
+    <path
+      d="M11 17.6 Q11.6 12.6 20 12.6 Q28.4 12.6 29 17.6 Q28.6 24.6 23.4 29 Q22.6 35 20 36.6 Q17.4 35 16.6 29 Q11.4 24.6 11 17.6 Z"
+      fill="#7a5c43"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <path d="M14.4 15 L17.4 24.6" stroke="#b98f7c" strokeWidth="1" strokeLinecap="round" />
+    {both(
+      <>
+        <path
+          d="M16.8 29.6 L14.6 33.4 L18 32 Z"
+          fill="#c2a45c"
+          stroke={OUTLINE}
+          strokeWidth="0.7"
+        />
+        <ellipse
+          cx="15.4"
+          cy="21"
+          rx="2.3"
+          ry="1.7"
+          fill="#d23420"
+          stroke={OUTLINE}
+          strokeWidth="0.8"
+        />
+        <circle cx="15.8" cy="21.2" r="0.8" fill={OUTLINE} />
+        {brow("M12 17 L18 20.2")}
+      </>,
+    )}
+    <ellipse
+      cx="20"
+      cy="35.6"
+      rx="2.7"
+      ry="2.1"
+      fill="#17110f"
+      stroke={OUTLINE}
+      strokeWidth="0.8"
+    />
+    <circle cx="19.2" cy="35" r="0.6" fill="#a9adb5" />
+  </>
+);
+
+/**
+ * The Drillmaster: a long tube in black and ochre with a drill of steel at its end, narrow amber wings, a helmet of nutshell
+ * with a red pencil, and heavy gray brows over angry eyes.
+ */
+const drillmasterIcon = (
+  <>
+    {both(
+      <>
+        <path
+          d="M23 15.6 Q32 11.6 38.4 15.2 Q38.8 18.4 32.6 19.8 Q26 20.4 22.6 18.6 Z"
+          fill="#8a6a40"
+          fillOpacity="0.85"
+          stroke={OUTLINE}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        {limb("M23.4 12.6 L28.6 9.4 L29.6 5.4", "#9a7b3e", 1.5)}
+        {limb("M23.6 19.6 L29 23.4 L30 28.4", "#9a7b3e", 1.5)}
+      </>,
+    )}
+    <path
+      d="M17.4 31 L22.6 31 L20 39.4 Z"
+      fill="#8d8c90"
+      stroke={OUTLINE}
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+    />
+    <path d="M17.6 33.6 L22.2 32 M18.4 36 L21.4 34.8" stroke="#43434b" strokeWidth="1.1" />
+    <rect
+      x="15.4"
+      y="17"
+      width="9.2"
+      height="15"
+      rx="4"
+      fill="#25201e"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+    />
+    <path d="M15.8 22.4 L24.2 22.4 M15.8 27.4 L24.2 27.4" stroke="#a98a47" strokeWidth="2.3" />
+    <circle cx="20" cy="16.4" r="5.8" fill="#322b28" stroke={OUTLINE} strokeWidth="1.4" />
+    <path
+      d="M16 17.6 h0.1 M17.6 19.4 h0.1 M23.8 17.6 h0.1 M22.4 19.4 h0.1"
+      stroke="#b9a58a"
+      strokeWidth="1.1"
+      strokeLinecap="round"
+    />
+    <ellipse cx="20" cy="9.6" rx="5.6" ry="4.4" fill="#322b28" stroke={OUTLINE} strokeWidth="1.3" />
+    <path
+      d="M14.2 7.8 Q14.6 3 20 3 Q25.4 3 25.8 7.8 Q20 5.8 14.2 7.8 Z"
+      fill="#8a6238"
+      stroke={OUTLINE}
+      strokeWidth="1.1"
+      strokeLinejoin="round"
+    />
+    <path d="M17.6 4 L17 6.4 M20 3.6 L20 6 M22.4 4 L23 6.4" stroke="#5e3f20" strokeWidth="0.7" />
+    {limb("M26.6 11.6 L27.4 4.4", "#8c3a30", 1.5)}
+    {both(
+      <>
+        {eye(17.7, 10.6, 1.6)}
+        {brow("M14.9 8.6 L19 10")}
+        <path d="M18.4 13.4 L19.4 15" stroke="#8f7551" strokeWidth="1.3" strokeLinecap="round" />
+      </>,
+    )}
+  </>
+);
+
 /** The icon of each boss, in the grid of the bosses on the setup screen. */
 export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   bigcaterpillar: bigCaterpillar,
@@ -3706,6 +4529,12 @@ export const BOSS_ICONS: Record<BossChoice, ReactNode> = {
   mantis,
   atlasmoth: atlasMoth,
   blackbiker: blackBiker,
+  watchman: blindWatchman,
   diva: divaIcon,
+  count: countIcon,
+  drillmaster: drillmasterIcon,
   greenknight: greenKnight,
+  greatweaver: greatWeaverIcon,
+  thornking: thornKing,
+  fogcrow: fogCrowIcon,
 };

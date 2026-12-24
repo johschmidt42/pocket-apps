@@ -41,6 +41,10 @@ export const FIGHTS: readonly Fight[] = [
   { level: "morning-dew", seconds: 3 },
   { level: "the-harvester", seconds: 45 },
   { level: "green-knight", seconds: 40 },
+  // Chapters 8 and 9 (not measured yet): the largest boss of each, and a level with many small figures.
+  { level: "great-weaver", seconds: 40 },
+  { level: "ivy-wall", seconds: 3 },
+  { level: "thorn-king", seconds: 40 },
 ];
 
 /** The levels of all fights, in their order. */

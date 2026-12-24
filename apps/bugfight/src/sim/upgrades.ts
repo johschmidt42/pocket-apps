@@ -6,6 +6,7 @@ import {
   STONE_FORK,
   stepOf,
   TOP_FORK,
+  TRIGGER_FORK,
 } from "../content/forks.ts";
 import { FIRST_SPECIAL, type Gear } from "../content/gear.ts";
 import { TALISMAN, type Talisman } from "../content/talismans.ts";
@@ -92,6 +93,7 @@ export function equip(state: GameState, gear: Gear): void {
   player.barrelStep = stepOf(forks, ways, BARREL_FORK);
   player.drumStep = stepOf(forks, ways, DRUM_FORK);
   player.topStep = stepOf(forks, ways, TOP_FORK);
+  player.triggerStep = stepOf(forks, ways, TRIGGER_FORK);
   wearTalismans(player, talismans.worn);
   const friend = companionOf(gifts);
   player.companion = friend === null ? null : createCompanion(player, friend);

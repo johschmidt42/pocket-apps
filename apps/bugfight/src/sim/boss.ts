@@ -78,10 +78,14 @@ export function isCoatProof(kind: Enemy["kind"]): boolean {
     kind === "caddispart" ||
     kind === "deathwatchpart" ||
     kind === "bikerpost" ||
+    kind === "watchcrystal" ||
+    kind === "drilllog" ||
     kind === "pondtile" ||
     kind === "mosquitodouble" ||
     kind === "roachkinghead" ||
-    kind === "knightshield"
+    kind === "knightshield" ||
+    kind === "weavernet" ||
+    kind === "crowthing"
   );
 }
 

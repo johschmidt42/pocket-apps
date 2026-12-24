@@ -26,6 +26,7 @@ import { leafGeometry } from "./leaf-geometry.ts";
 import { pictureTexture } from "./pictures.ts";
 import { fadingOutlineMaterial, outlineMaterial } from "./outline.ts";
 import { shineOf, toonMaterial } from "./toon.ts";
+import { createThornsLook, thornsGeometry, type ThornsLook } from "./thorn-cover.ts";
 import { ONE_PASS } from "./stage.ts";
 
 /** What the game knows about a figure at each picture. The view adds the times. */
@@ -40,6 +41,9 @@ export type LiveInput = Pick<
   | "barrel"
   | "barrelStep"
   | "top"
+  | "trigger"
+  | "triggerPull"
+  | "triggerTurn"
   | "swivel"
   | "level"
   | "pressure"
@@ -171,6 +175,9 @@ function geometryOf(shape: Shape): BufferGeometry {
       case "globe":
         geometry = new SphereGeometry(shape.radius, 40, 26);
         break;
+      case "thorns":
+        geometry = thornsGeometry(shape.part);
+        break;
     }
     geometries.set(key, geometry);
   }
@@ -192,10 +199,17 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
   /** The outline of this figure while it fades, or `null`: then it has the shared outline. */
   let fadingOutline: ShaderMaterial | null = null;
   const outlineOpacity = { value: 1 };
+  /** Only the Thorn King: his spines and the leaves over him. */
+  const thorns: ThornsLook[] = [];
   /** The parts that the figure lost (`lose`). */
   const lost = new Set<Group>();
 
   const materialOf = (part: Part): Material => {
+    if (part.shape?.kind === "thorns") {
+      const look = createThornsLook(part.shape.part);
+      thorns.push(look);
+      return look.material;
+    }
     const surface = part.surface ?? "toon";
     const color = part.color ?? "#ff00ff";
     // A leaf has the colors of its veins on its points.
@@ -285,7 +299,9 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
       place(mesh);
       // A painted picture has no outline: the painted scenes have none.
       const outlined =
-        shape.kind !== "picture" && (part.outline ?? (part.surface ?? "toon") !== "wing");
+        shape.kind !== "picture" &&
+        shape.kind !== "thorns" &&
+        (part.outline ?? (part.surface ?? "toon") !== "wing");
       if (outlined) {
         const outline = new Mesh(geometryOf(shape), outlineMaterial());
         outlines.push(outline);
@@ -340,6 +356,7 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
           !lost.has(group) && group.scale.x !== 0 && group.scale.y !== 0 && group.scale.z !== 0;
     }
     for (const toon of toons) toon.emissive.setScalar(pose.flash);
+    if (pose.thorns !== undefined) for (const look of thorns) look.show(pose.thorns, pose.flash);
   };
 
   /** The opacity and the see-through of each material as built: a fade starts from them. */
@@ -411,6 +428,7 @@ export function createFigureView(figure: Figure, startTime = 0): FigureView {
       apply({
         parts: mixPoses(old.parts, now.parts, ease(blend / BLEND_SECONDS)),
         flash: now.flash,
+        ...(now.thorns === undefined ? {} : { thorns: now.thorns }),
       });
     },
     show(input) {

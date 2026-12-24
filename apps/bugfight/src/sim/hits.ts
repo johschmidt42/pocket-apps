@@ -6,10 +6,15 @@ import { floodHurts } from "./flood.ts";
 import { hazardOf } from "./hazards.ts";
 import { tongueHurts } from "./frog.ts";
 import { stormHurts } from "./storm.ts";
+import { shedLegsHurt } from "./craneflies.ts";
 import { candlesHurt } from "./candles.ts";
 import { greenhouseHurts } from "./greenhouse-hazards.ts";
 import { harvesterHurts, isFleeingReel } from "./harvester.ts";
+import { chestnutsHurt } from "./chestnuts.ts";
+import { kiteHurts } from "./kite.ts";
+import { frostHurts } from "./frost.ts";
 import { balesHurt } from "./bales.ts";
+import { caveHurts } from "./cave-hazards.ts";
 import { trapsHurt } from "./trap-hits.ts";
 import { flytrapsHurt } from "./flytraps.ts";
 import { pinwheelHurts } from "./pinwheel.ts";
@@ -43,9 +48,13 @@ import { finaleBlast, ignite, jumpFire, splash, stickyFactor } from "./core-effe
 import { dustHurts } from "./moth-dust.ts";
 import { striderWaterHurts } from "./strider-rings.ts";
 import { whirlOff } from "./cellarspiders.ts";
+import { catchInDrillHole } from "./drillmaster-wood.ts";
 import { catchInFoam } from "./froghoppers.ts";
 import { catchInPetal } from "./crabspiders.ts";
 import { cicadaSongHurts } from "./cicadas.ts";
+import { isCocoonSpiderling } from "./mothers.ts";
+import { catchInGlue, glueHurts } from "./spitters.ts";
+import { whipHurts } from "./whipspiders.ts";
 import { silkHurts } from "./silk-loops.ts";
 import { noteLinkedHit } from "./silk-links.ts";
 import { stinkHurts } from "./stink.ts";
@@ -60,6 +69,8 @@ import { catchInDrift } from "./drift-leaves.ts";
 import { burnSkins, catchInSkin } from "./mayflies.ts";
 import { mosquitoStrikes, needleStole } from "./giantmosquito.ts";
 import { ironStrikes } from "./iron-things.ts";
+import { greatWeaverStrikes } from "./greatweaver-strings.ts";
+import { cutWeaverWeb } from "./greatweaver-web.ts";
 import { burnLeaf, catchInLeaf, leafInBeam } from "./leafcutters.ts";
 import { catchSeed, tearCell, webInBeam } from "./webs.ts";
 import { onThing } from "./thing-damage.ts";
@@ -261,7 +272,10 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         catchInSkin(state, seed, events) ||
         catchInDrift(state, seed, events) ||
         catchInFoam(state, seed, events) ||
-        catchInPetal(state, seed, events),
+        catchInPetal(state, seed, events) ||
+        catchInGlue(state, seed, events) ||
+        cutWeaverWeb(state, seed, events) ||
+        catchInDrillHole(state, seed, events),
       passes: (seed, enemy) =>
         seed.hit.includes(enemy.id) || (isFriendShot(seed) && isSpared(enemy)),
       flyOn: (seed, enemy) => flyOn(state, seed, enemy, events),
@@ -298,6 +312,12 @@ function flyOn(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): 
   // A solid thing stops each stone.
   if (simOf(enemy.kind).solid?.(enemy) === true) return [];
   coat(state, seed, enemy, events);
+  // The big stone of the drawn shot flies on through each enemy that it kills. Its kind works at the first one that stands.
+  if (seed.drawn === true && enemy.hitPoints <= 0 && !hurtsBoss(enemy.kind)) {
+    seed.hit.push(enemy.id);
+    events.push({ type: "seed-pierce", x: seed.x, y: seed.y });
+    return [seed];
+  }
   // The kind of a small stone of the fan works as at the first step.
   const step = seed.side === true ? 1 : state.player.coreStep;
   switch (seed.kind) {
@@ -338,7 +358,10 @@ export function fluffHits(state: GameState, events: SimEvent[]): void {
         catchInSkin(state, { ...fluff, radius: DANDELION.radius }, events) ||
         catchInDrift(state, { ...fluff, radius: DANDELION.radius }, events) ||
         catchInFoam(state, { ...fluff, radius: DANDELION.radius }, events) ||
-        catchInPetal(state, { ...fluff, radius: DANDELION.radius }, events),
+        catchInPetal(state, { ...fluff, radius: DANDELION.radius }, events) ||
+        catchInGlue(state, { ...fluff, radius: DANDELION.radius }, events) ||
+        cutWeaverWeb(state, { ...fluff, radius: DANDELION.radius }, events) ||
+        catchInDrillHole(state, fluff, events),
     },
     events,
   );
@@ -480,6 +503,9 @@ function dropRest(state: GameState): void {
   dropClumps(state, 0, FIELD.height * 0.15, openGrains(state));
 }
 
+/** True for an enemy that does not hold the end of a wave: a cockroach without its head, or a spiderling out of a cocoon. */
+const isBeaten = (enemy: Enemy): boolean => isHeadless(enemy) || isCocoonSpiderling(enemy);
+
 /**
  * The last enemy of a wave is dead: the next wave of the round comes after a pause (see `nextWave()` in `round.ts`).
  * Enemies of the kinds that stay (`round.staying`) do not hold the next wave. After the last wave, the game is won.
@@ -490,10 +516,11 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
     round.next.length > 0
       ? state.enemies.filter((enemy) => !round.staying.includes(enemy.kind))
       : state.enemies;
+  // The spiderlings out of a cocoon of the cave flee when they are alone.
   // A ball without its beetles rolls out by itself: it does not hold the end of the level of the ball rollers. The
   // bottles on the table are no enemies. A cockroach without its head is beaten: it falls over soon.
   const fighting = holding.filter(
-    (enemy) => enemy.kind !== "rollball" && enemy.kind !== "bottle" && !isHeadless(enemy),
+    (enemy) => enemy.kind !== "rollball" && enemy.kind !== "bottle" && !isBeaten(enemy),
   );
   if (fighting.length > 0 || state.over !== null || round.breakTicks > 0) return;
   // A lesson waits for its steps: its waves come after them.
@@ -502,9 +529,7 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
   if (hazardOf(state)?.running(state) === true) return;
   if (round.next.length > 0) {
     round.breakTicks = ticksOf(
-      state.enemies.some((enemy) => !isHeadless(enemy))
-        ? STAYING_BREAK_SECONDS
-        : WAVE_BREAK_SECONDS,
+      state.enemies.some((enemy) => !isBeaten(enemy)) ? STAYING_BREAK_SECONDS : WAVE_BREAK_SECONDS,
     );
     events.push({ type: "wave-done", number: round.number });
     return;
@@ -593,7 +618,10 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const whip = roachKingStrikes(state);
   // The Diva: a ring of her aria or her high note, or a ring of her chorus.
   const aria = divaStrikes(state) || divaChoirStrikes(state);
-  const bosses = antlers || claws || belly || cells || needle || strikes || iron || whip || aria;
+  // The Great Weaver: a thread of her web that strikes, or a pulse of a ring.
+  const harp = greatWeaverStrikes(state);
+  const bosses =
+    antlers || claws || belly || cells || needle || strikes || iron || whip || aria || harp;
   // The hazard levels: the fly swatter, the tongue of the frog, the lightning between the cattails, and the last
   // water pearl that burst.
   const hazard =
@@ -608,11 +636,29 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const greenhouse = greenhouseHurts(state) || plants || wheel || balesHurt(state);
   // The song of the cicadas: the line of a ring touches him.
   const cicadaSong = cicadaSongHurts(state);
+  // The spiders of the cave: the whip of a whip spider, or a sticky ribbon of a spitting spider.
+  const spinners = whipHurts(state) || glueHurts(state);
   // The reel, a thrown head, the wiper or the hot smoke of the harvester.
   const harvester = harvesterHurts(state);
+  // The hazard levels of the cave: a dripstone that falls.
+  const cave = caveHurts(state);
+  // A leg that a crane fly threw off.
+  const shedLeg = shedLegsHurt(state, PLAYER_HIT_RADIUS);
+  // A nut that falls or rolls on him, or the giant husk.
+  const chestnuts = chestnutsHurt(state);
+  // The fast tail of the kite.
+  const kite = kiteHurts(state);
+  // The cold: Seven was over the ice for too long.
+  const frost = frostHurts(state);
   const others =
     cicadaSong ||
+    spinners ||
+    shedLeg ||
+    frost ||
+    kite ||
+    chestnuts ||
     harvester ||
+    cave ||
     blast ||
     stink ||
     jet ||

@@ -10,17 +10,27 @@ import { lampHits, moveLamps } from "./lamps.ts";
 import { flytrapHits, moveFlytraps } from "./flytraps.ts";
 import { feedingTime } from "./feeding.ts";
 import { moveSeedheads, seedheadHits } from "./seedheads.ts";
+import { cocoonHits, moveHangingCocoons } from "./hanging-cocoons.ts";
+import { cutGlue } from "./spitters.ts";
+import { huskHits, moveHusks } from "./husks.ts";
+import { moveShedLegs } from "./craneflies.ts";
 import { movePinwheel, pinwheelHits } from "./pinwheel.ts";
 import { candleHits } from "./candles.ts";
 import { greenhousePlay } from "./greenhouse-hazards.ts";
 import { harvesterPlay } from "./harvester.ts";
 import { balesPlay } from "./bales.ts";
+import { caveHits, cavePlay } from "./cave-hazards.ts";
+import { chestnutHits, chestnutsPlay } from "./chestnuts.ts";
+import { kiteHits, kitePlay } from "./kite.ts";
+import { frostHits, frostPlay } from "./frost.ts";
 import { trapHits } from "./trap-hits.ts";
 import { moveLeaves } from "./leafcutters.ts";
 import { moveShells } from "./mortars.ts";
 import type { SimEvent } from "./events.ts";
 import { eggBurstHits } from "./egg-bursts.ts";
 import { stonesInRiver } from "./locusts.ts";
+import { springtailBumps } from "./springtail-bumps.ts";
+import { autumnBumps } from "./autumn-bumps.ts";
 import { blastHits, checkWon, playerHits } from "./hits.ts";
 import type { Input } from "./input.ts";
 import { moveLoot, moveShowers } from "./loot.ts";
@@ -84,6 +94,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   feedingTime(state, events);
   moveFlytraps(state, events);
   moveSeedheads(state, events);
+  moveHusks(state, events);
   moveShots(state, events);
   // The weapon that Seven does not use fills again in this time.
   fireWeapons(state, alive && input.fire, events);
@@ -99,9 +110,12 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   drySticky(state);
   fadeSights(state);
   moveEnemies(state, events);
+  // The cocoons of the cave, and what came out of them: the spiderlings move here, after all other enemies.
+  moveHangingCocoons(state, events);
   cuckooBalls(state, events);
   woodlouseClashes(state, events);
   moveDrops(state);
+  moveShedLegs(state, events);
   moveLeaves(state);
   moveSkins(state, events);
   moveShells(state, events);
@@ -110,18 +124,36 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   flytrapHits(state, events);
   // A stone on a ripe sunflower head shakes it, and the seeds of the heads hit the enemies.
   seedheadHits(state, events);
+  // A stone on a cocoon of the cave swings it, and some stones open it.
+  cocoonHits(state, events);
+  // The chestnuts knock the enemies. A stone on a husk cracks it, and a stone on a chestnut pushes it.
+  huskHits(state, events);
   // A stone on a sail of the pinwheel pushes it, and a fast sail mows the enemies.
   pinwheelHits(state, events);
+  // A stone on a thing of the hazard levels of the cave, for example on the mouth of a pipe of the organ.
+  caveHits(state, events);
+  // A stone knocks a nut aside in the air, and it pushes a chestnut on the ground.
+  chestnutHits(state, events);
+  // A stone on a half of the kite tilts it, and its tail whips the enemies.
+  kiteHits(state, events);
+  // A stone cracks the ice, and a frozen enemy bursts into shards.
+  frostHits(state, events);
   weaponHits(state, events);
   burnEnemies(state, events);
   // A rocket can kill a caterpillar: its burst comes in the same tick.
   specialHits(state, events);
+  // The bursts of the special weapons cut the ribbons of the spitting spiders.
+  cutGlue(state, events);
   lampHits(state, events);
   trapHits(state, events);
   candleHits(state, events);
   podHits(state, events);
   blastHits(state, events);
   stonesInRiver(state);
+  // The springtails in the air bump into each other and into the other enemies.
+  springtailBumps(state, events);
+  // The red admirals bump, the acorns bowl, and the stars of ice grow, burst and break.
+  autumnBumps(state, events);
   // The egg clusters that Seven shot in the air burst among the flies.
   eggBurstHits(state, events);
   circleMaple(state, events);
@@ -135,6 +167,10 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   movePinwheel(state, events);
   harvesterPlay(state, events);
   balesPlay(state, events);
+  cavePlay(state, events);
+  chestnutsPlay(state, events);
+  kitePlay(state, events);
+  frostPlay(state, events);
   checkWon(state, events);
   nextWave(state);
   moveShowers(state);

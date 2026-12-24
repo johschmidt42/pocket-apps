@@ -1109,7 +1109,7 @@ export const CAVE_LIGHTS: SceneLights = {
 };
 
 /** The speed of the floor and of the things on it, in field units per second: deep below the roof of the cave. */
-const FLOOR_SPEED = 24;
+const FLOOR_SPEED = 26;
 
 /**
  * The cave: the floor with the pools of daylight, the stones, leaves, webs and skins on it, the edges of the rock and

@@ -44,7 +44,32 @@ import {
   paintLooseSeed,
   paintSeedSack,
 } from "./flower-stand-painter.ts";
+import {
+  geodeEdge,
+  geodeLump,
+  paintFungusLamp,
+  paintGeodeFoot,
+  paintGeodeSide,
+  paintGeodeTop,
+  paintLooseCrystals,
+  paintPick,
+  paintStoneTray,
+  paintWildFungi,
+} from "./geode-stand-painter.ts";
 import { at } from "./picnic-form-kit.ts";
+import {
+  paintNutShell,
+  paintOakLeaf,
+  paintPumpkinFoot,
+  paintPumpkinLight,
+  paintPumpkinSaw,
+  paintPumpkinSide,
+  paintPumpkinTop,
+  paintSeedHeap,
+  PUMPKIN_LEAVES,
+  pumpkinEdge,
+  pumpkinLump,
+} from "./pumpkin-stand-painter.ts";
 import {
   paintMusselBowl,
   paintPaddle,
@@ -124,9 +149,24 @@ export const CAP = {
  * - "flower": in the sunflower field (chapter 7), the disc of a giant sunflower (`flower-stand-painter.ts`) with two rings
  *   of petals around it and its leaves far under it. It has no slopes, and it sways a little on its stem. The bench of the
  *   mechanic stands open on the ripe seeds. A small sack of seeds, a drop of honey, a feather and loose seeds are on it.
+ * - "geode": in the cave (chapter 8), a round stone, broken open (`geode-stand-painter.ts`): a crown of dull crystals around a
+ *   floor of polished agate. The bench stands open on it, in the pale green light of a glass with glowing fungi. A tray of
+ *   sorted stones, a small pick and loose crystals are on it. Shards of the shell lie at its foot.
+ * - "pumpkin": in the autumn garden (chapter 9), a giant pumpkin, open at its top (`pumpkin-stand-painter.ts`). The bench
+ *   stands on a floor of boards, and the warm light from inside shines through the gaps. A heap of seeds, a small saw, half a
+ *   hazelnut with nails and red-brown leaves are on it. The lid with its stem lies on the ground.
  */
 export type MoundKind =
-  "tunnels" | "brood" | "stump" | "basket" | "raft" | "barrel" | "pot" | "flower";
+  | "tunnels"
+  | "brood"
+  | "stump"
+  | "basket"
+  | "raft"
+  | "barrel"
+  | "pot"
+  | "flower"
+  | "geode"
+  | "pumpkin";
 
 /** The color over the pictures of each kind: the brood chambers have a warm, red light. */
 const TINT: Record<MoundKind, string | null> = {
@@ -138,6 +178,8 @@ const TINT: Record<MoundKind, string | null> = {
   barrel: null,
   pot: null,
   flower: null,
+  geode: null,
+  pumpkin: null,
 };
 
 /** The entrance of her workshop into the mound, behind her: a dark hole with a warm light in it. */
@@ -189,6 +231,17 @@ export const WARMTHS: Record<MoundKind, typeof WARMTH> = {
     strength: 3,
     reach: 620,
   },
+  // The glass with the glowing fungi: pale green, soft and low.
+  geode: {
+    x: 100 * MOUND_SCALE,
+    y: 72 * MOUND_SCALE,
+    height: 90,
+    color: "#d2f0cc",
+    strength: 5,
+    reach: 400,
+  },
+  // From inside the pumpkin: warm, under the bench.
+  pumpkin: { ...WARMTH, color: "#ffa860", strength: 6, reach: 380 },
 };
 
 /** The lantern of the tunnels: a glass bead with a glowworm in it. */
@@ -204,6 +257,11 @@ const HANGING_LAMP = { x: 104, y: 70, radius: 27 };
 
 /** The brightest place of the sun on the pot: on the soil at the top left, next to the sister. */
 const SUN_SPOT = { x: -62, y: 66 };
+
+/** The glass with the glowing fungi on the geode, behind the bench. */
+const FUNGUS_LAMP = { x: 100, y: 73, radius: 17 };
+/** The brightest place of the light from inside the pumpkin: at the bench. */
+const PUMPKIN_GLOW = { x: 58, y: 4 };
 
 /** The glowing mushrooms of the brood chambers: small caps that glow pale green. */
 const MUSHROOMS = { x: -48, y: 96 };
@@ -221,6 +279,8 @@ export const GLOWS: Record<MoundKind, { x: number; y: number; color: string }> =
   barrel: { x: HANGING_LAMP.x, y: HANGING_LAMP.y, color: "#ffd27a" },
   pot: { x: SUN_SPOT.x, y: SUN_SPOT.y, color: "#fff0d8" },
   flower: { x: SUN_SPOT.x, y: SUN_SPOT.y, color: "#ffe2b4" },
+  geode: { x: FUNGUS_LAMP.x, y: FUNGUS_LAMP.y, color: "#b4e8b0" },
+  pumpkin: { x: PUMPKIN_GLOW.x, y: PUMPKIN_GLOW.y, color: "#ffa050" },
 };
 
 /** The sign of the workshop: a 3D model (`mound-view.ts`), stuck in a heap of earth at this place on each kind. */
@@ -233,6 +293,8 @@ export const MOUND_SIGNS: Record<MoundKind, { x: number; y: number }> = {
   barrel: { x: -44, y: 102 },
   pot: { x: -40, y: 92 },
   flower: { x: -40, y: 96 },
+  geode: { x: -34, y: 86 },
+  pumpkin: { x: -40, y: 92 },
 };
 const THIMBLE = { x: 96, y: -92 };
 const PINS = [
@@ -279,6 +341,21 @@ const LOOSE_SEEDS = [
   { x: 92, y: -78, turn: 0.6 },
   { x: 76, y: -104, turn: 2.4 },
   { x: 104, y: -102, turn: -0.4 },
+];
+/** The things on the geode: the bench stands as on the pot. */
+const STONE_TRAY = { x: 110, y: -54, turn: 0.42 };
+const PICK = { x: 42, y: -100, turn: 0.22 };
+const LOOSE_CRYSTALS = { x: -26, y: -108 };
+/** The wild fungi grow between the crystals. */
+const WILD_FUNGI = { x: -106, y: 60 };
+/** The things on the pumpkin. */
+const SEED_HEAP = { x: 118, y: -56 };
+const PUMPKIN_SAW = { x: 52, y: -102, turn: 0.25 };
+const NUT_SHELL = { x: -94, y: 40 };
+const OAK_LEAVES = [
+  { x: -24, y: -116, size: 22, turn: 0.6, kind: 0 },
+  { x: 2, y: -132, size: 15, turn: -0.5, kind: 1 },
+  { x: 118, y: 92, size: 19, turn: -0.7, kind: 2 },
 ];
 const MATCH = { from: { x: -6, y: -128 }, to: { x: 62, y: -110 } };
 
@@ -371,6 +448,31 @@ export const THINGS_ON_TOP: Record<MoundKind, { x: number; y: number; radius: nu
     ...LOOSE_SEEDS.map(({ x, y }) => ({ x, y, radius: 9 })),
     { ...MOUND_SIGNS.flower, radius: 36 },
   ],
+  geode: [
+    ...[-1, 1].map((side) => ({
+      x: POT_BENCH.x + side * Math.cos(POT_BENCH.turn) * (BENCH.long - BENCH.high),
+      y: POT_BENCH.y + side * Math.sin(POT_BENCH.turn) * (BENCH.long - BENCH.high),
+      radius: BENCH.high * 1.1,
+    })),
+    FUNGUS_LAMP,
+    { ...STONE_TRAY, radius: 29 },
+    { ...PICK, radius: 39 },
+    { ...LOOSE_CRYSTALS, radius: 25 },
+    { ...WILD_FUNGI, radius: 14 },
+    { ...MOUND_SIGNS.geode, radius: 36 },
+  ],
+  pumpkin: [
+    ...[-1, 1].map((side) => ({
+      x: POT_BENCH.x + side * Math.cos(POT_BENCH.turn) * (BENCH.long - BENCH.high),
+      y: POT_BENCH.y + side * Math.sin(POT_BENCH.turn) * (BENCH.long - BENCH.high),
+      radius: BENCH.high * 1.1,
+    })),
+    { ...SEED_HEAP, radius: 28 },
+    { ...PUMPKIN_SAW, radius: 41 },
+    { ...NUT_SHELL, radius: 15 },
+    ...OAK_LEAVES.map(({ x, y, size }) => ({ x, y, radius: size * 1.2 })),
+    { ...MOUND_SIGNS.pumpkin, radius: 36 },
+  ],
 };
 
 const FULL = 2 * Math.PI;
@@ -407,6 +509,10 @@ export function edgeOf(angle: number, kind: MoundKind): number {
       return potEdge(-angle);
     case "flower":
       return flowerEdge(-angle);
+    case "geode":
+      return geodeEdge(-angle);
+    case "pumpkin":
+      return pumpkinEdge(-angle);
   }
 }
 
@@ -431,6 +537,10 @@ export function lumpOf(angle: number, height: number, kind: MoundKind): number {
       );
     case "stump":
       return flareAt(-angle, height);
+    case "geode":
+      return geodeLump(-angle, height);
+    case "pumpkin":
+      return pumpkinLump(-angle, height);
   }
 }
 
@@ -470,6 +580,14 @@ export function paintTop(context: CanvasRenderingContext2D, kind: MoundKind): vo
   }
   if (kind === "flower") {
     paintFlowerTop(context);
+    return;
+  }
+  if (kind === "geode") {
+    paintOpenGeodeTop(context);
+    return;
+  }
+  if (kind === "pumpkin") {
+    paintOpenPumpkinTop(context);
     return;
   }
   const random = cosmeticRandom(9157);
@@ -644,6 +762,58 @@ function paintFlowerTop(context: CanvasRenderingContext2D): void {
   paintCap(context, onTop(CAP));
 }
 
+/** Paints the top of the geode: its crystals and its floor, the bench of the mechanic, and the things around it. */
+function paintOpenGeodeTop(context: CanvasRenderingContext2D): void {
+  const random = cosmeticRandom(9400);
+  paintGeodeTop(context, random, MOUND.radius, TOP_REACH, onTop(FUNGUS_LAMP));
+  at(context, onTop(WILD_FUNGI), 0, () => {
+    paintWildFungi(context);
+  });
+  at(context, onTop(LOOSE_CRYSTALS), 0, () => {
+    paintLooseCrystals(context, random);
+  });
+  at(context, onTop(PICK), -PICK.turn, () => {
+    paintPick(context);
+  });
+  at(context, onTop(STONE_TRAY), -STONE_TRAY.turn, () => {
+    paintStoneTray(context, random);
+  });
+  at(context, onTop(POT_BENCH), -POT_BENCH.turn, () => {
+    paintBench(context, random);
+  });
+  at(context, onTop(FUNGUS_LAMP), 0, () => {
+    paintFungusLamp(context, FUNGUS_LAMP.radius);
+  });
+  paintCap(context, onTop(CAP));
+}
+
+/** Paints the top of the pumpkin: its cut edge, the floor of boards, the bench of the mechanic, and the things around it. */
+function paintOpenPumpkinTop(context: CanvasRenderingContext2D): void {
+  const random = cosmeticRandom(9500);
+  paintPumpkinTop(context, random, MOUND.radius, TOP_REACH);
+  at(context, onTop(NUT_SHELL), 0, () => {
+    paintNutShell(context, random);
+  });
+  at(context, onTop(SEED_HEAP), 0, () => {
+    paintSeedHeap(context, random);
+  });
+  at(context, onTop(PUMPKIN_SAW), -PUMPKIN_SAW.turn, () => {
+    paintPumpkinSaw(context, random);
+  });
+  at(context, onTop(POT_BENCH), -POT_BENCH.turn, () => {
+    paintBench(context, random);
+  });
+  PUMPKIN_LEAVES.forEach((tone, kind) => {
+    for (const leaf of OAK_LEAVES.filter((one) => one.kind === kind)) {
+      at(context, onTop(leaf), -leaf.turn, () => {
+        paintOakLeaf(context, random, leaf.size, tone);
+      });
+    }
+  });
+  paintPumpkinLight(context, MOUND.radius, onTop(PUMPKIN_GLOW));
+  paintCap(context, onTop(CAP));
+}
+
 /** Paints the earth of the slopes, for the whole way around the mound (x) from its foot (bottom) to its top (top). */
 export function paintSlope(
   context: CanvasRenderingContext2D,
@@ -665,6 +835,14 @@ export function paintSlope(
   }
   if (kind === "pot") {
     paintPotSide(context, width, height);
+    return;
+  }
+  if (kind === "geode") {
+    paintGeodeSide(context, width, height);
+    return;
+  }
+  if (kind === "pumpkin") {
+    paintPumpkinSide(context, width, height);
     return;
   }
   const random = cosmeticRandom(9158);
@@ -745,6 +923,14 @@ export function paintFoot(context: CanvasRenderingContext2D, kind: MoundKind): v
   }
   if (kind === "pot") {
     paintPotFoot(context, MOUND.foot);
+    return;
+  }
+  if (kind === "geode") {
+    paintGeodeFoot(context, MOUND.foot);
+    return;
+  }
+  if (kind === "pumpkin") {
+    paintPumpkinFoot(context, MOUND.foot);
     return;
   }
   if (kind === "stump") paintStumpRoots(context, MOUND.foot);

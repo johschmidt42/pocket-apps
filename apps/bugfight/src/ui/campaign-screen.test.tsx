@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import {
@@ -87,6 +87,26 @@ it("shows how much pollen of the chosen level Seven has, of all that it gives wi
     />,
   );
   expect(screen.getByText(/Pollen from this level: 16 of 20/)).toBeVisible();
+  // He has no companion yet.
+  expect(screen.queryByTestId("friend-around")).not.toBeInTheDocument();
+});
+
+it("shows the companion of Seven behind him on the map", () => {
+  render(
+    <CampaignScreen
+      progress={{ ...progressBefore("toolbox"), gifts: ["butterfly"] }}
+      level={levelOf("first-wings")}
+      sevenColor="red"
+      onLevel={vi.fn()}
+      onGear={vi.fn()}
+      onSkipTutorial={vi.fn()}
+      onStart={vi.fn()}
+      replayAsked={false}
+      onCancelReplay={vi.fn()}
+      onBack={vi.fn()}
+    />,
+  );
+  expect(within(screen.getByTestId("seven-around")).getByTestId("friend-around")).toBeVisible();
 });
 
 it("shows an old save game with gaps: the levels keep their numbers, and the fog covers no open level", () => {
@@ -156,10 +176,10 @@ it("says that the part is complete after its last level, and has no button that 
       onBack={vi.fn()}
     />,
   );
-  expect(screen.getByText("Chapter 7 complete! Chapter 8 comes soon.")).toBeVisible();
+  expect(screen.getByText("Chapter 9 complete! Chapter 10 comes soon.")).toBeVisible();
   // The map shows the last part: chapter 7, with its levels from 1.
-  expect(screen.getByText("Chapter 7 · The Sunflower Field")).toBeVisible();
-  expect(screen.getByRole("radio", { name: "Level 2: Morning Dew (cleared)" })).toBeVisible();
+  expect(screen.getByText("Chapter 9 · The Autumn Garden")).toBeVisible();
+  expect(screen.getByRole("radio", { name: "Level 2: Windfall (cleared)" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Start" })).not.toBeInTheDocument();
 });
 

@@ -1,4 +1,5 @@
 import type { SeedheadLook } from "../content/seedheads.ts";
+import type { CocoonGuest } from "../content/hanging-cocoons.ts";
 import type { BaleSize } from "../content/bales.ts";
 import type { TrapKind } from "../content/mousetraps.ts";
 import type { BottleThing } from "../content/bottles.ts";
@@ -12,6 +13,9 @@ import type { CoalStuff, FossilName, LumpSize } from "../content/coal.ts";
 import type { PearlGiftName, Plant } from "../content/pearl.ts";
 import type { Talisman } from "../content/talismans.ts";
 import type { SwatTool } from "../content/swatter.ts";
+import type { ChestnutEvent } from "./state-chestnuts.ts";
+import type { KiteEvent } from "./state-kite.ts";
+import type { FrostEvent } from "./state-frost.ts";
 import type { SprayPattern } from "../content/poison.ts";
 import type { KnightPlateName } from "../content/greenknight.ts";
 import type { Point } from "./enemy-helpers.ts";
@@ -36,6 +40,10 @@ export type SimEvent =
   | { type: "seed-shot" }
   /** This shot of the long barrel is a power shot: twice the damage. A "seed-shot" comes with it. */
   | { type: "power-shot" }
+  /** The drawn shot is ready: the next stone is a big one. */
+  | { type: "trigger-drawn" }
+  /** This shot is the big stone of the drawn shot. A "seed-shot" comes with it. */
+  | { type: "drawn-shot" }
   /** The drum of the "Kernspucker" is empty. The weapon is locked now. */
   | { type: "drum-empty" }
   /** The lens of the "Brennglas" is full of heat. The weapon is locked now. */
@@ -274,6 +282,68 @@ export type SimEvent =
   | { type: "greenknight-ride"; x: number; y: number; aimX: number; aimY: number }
   /** A plate of his armor breaks off here. `angle` is the direction of his body in radians. */
   | { type: "greenknight-plate"; x: number; y: number; plate: KnightPlateName; angle: number }
+  /** The heap of the Thorn King snores in his entrance. */
+  | { type: "thornking-snore"; x: number; y: number }
+  /** The heap of the Thorn King lifts in his entrance: he wakes up. */
+  | { type: "thornking-lift"; x: number; y: number }
+  /** One eye of the Thorn King opens between the leaves: he saw Seven. */
+  | { type: "thornking-notice"; x: number; y: number }
+  /** The Thorn King goes to another place. */
+  | { type: "thornking-crawl"; x: number; y: number }
+  /** The snout of the Thorn King comes out and sniffs: his nose is ticklish now. */
+  | { type: "thornking-sniff"; x: number; y: number }
+  /** Stones tickled the nose of the Thorn King: he sneezes into his own leaves, and he is dazed. */
+  | { type: "thornking-tickled"; x: number; y: number }
+  /** The Thorn King sneezes a fan of leaves at Seven. */
+  | { type: "thornking-sneeze"; x: number; y: number }
+  /** The Thorn King crouches: he throws husks up soon. */
+  | { type: "thornking-heave"; x: number; y: number }
+  /** The Thorn King throws one chestnut husk up. */
+  | { type: "thornking-throw"; x: number; y: number }
+  /** A chestnut husk of the Thorn King bursts on its mark. */
+  | { type: "thornking-husk"; x: number; y: number }
+  /** A stone opened a chestnut husk of the Thorn King in the air. */
+  | { type: "thornking-pop"; x: number; y: number }
+  /** The spines of the Thorn King tremble: a wave comes. */
+  | { type: "thornking-shiver"; x: number; y: number }
+  /** A wave of spines starts over the back of the Thorn King. */
+  | { type: "thornking-wave"; x: number; y: number }
+  /** The crest of a wave throws spines: some times in each wave. */
+  | { type: "thornking-spines"; x: number; y: number }
+  /** The Thorn King rolls up: the lane of his ball shows. */
+  | { type: "thornking-curl"; x: number; y: number }
+  /** The lane of the ball is fixed now. */
+  | { type: "thornking-lock"; x: number; y: number }
+  /** The ball of the Thorn King hits an edge of the field: apples and leaves fly off. */
+  | { type: "thornking-bounce"; x: number; y: number }
+  /** The Thorn King rolls over the teeth of the rake, here. */
+  | { type: "thornking-rake"; x: number; y: number }
+  /** The handle of the rake hits the Thorn King. */
+  | { type: "thornking-whack"; x: number; y: number }
+  /** The Thorn King lands on his back: a weak moment. */
+  | { type: "thornking-flip"; x: number; y: number }
+  /** The Thorn King opens again after his ball. */
+  | { type: "thornking-uncurl"; x: number; y: number }
+  /** The Thorn King digs into the heap. */
+  | { type: "thornking-sink"; x: number; y: number }
+  /** Only the crown of the Thorn King sticks out of the leaves now: it hunts Seven. */
+  | { type: "thornking-hunt"; x: number; y: number }
+  /** Leaves fly out of the furrow of the Thorn King. */
+  | { type: "thornking-wake"; x: number; y: number }
+  /** Stones on his crown stopped the Thorn King: he comes up dazed. */
+  | { type: "thornking-stop"; x: number; y: number }
+  /** The heap over the Thorn King trembles: he breaks out soon. */
+  | { type: "thornking-tremble"; x: number; y: number }
+  /** The Thorn King breaks out of the leaves: they fly away. */
+  | { type: "thornking-burst"; x: number; y: number }
+  /** A paw of the Thorn King throws a bow of leaves. */
+  | { type: "thornking-fling"; x: number; y: number }
+  /** The Thorn King is out of breath: a weak moment. */
+  | { type: "thornking-pant"; x: number; y: number }
+  /** The storm of the last phase blows from the other side now. */
+  | { type: "thornking-gust"; x: number; y: number }
+  /** The ball of the Thorn King rolls along its lane. */
+  | { type: "thornking-roll"; x: number; y: number; aimX: number; aimY: number }
   /** The giant centipede uncurls and runs out of its heap of leaves, here. */
   | { type: "centipede-uncurl"; x: number; y: number }
   /** The giant centipede starts to run: across the field, or around Seven. */
@@ -598,6 +668,54 @@ export type SimEvent =
   | { type: "atlasmoth-lured"; x: number; y: number }
   /** It bumps against the hot glass of the lamp and falls. */
   | { type: "atlasmoth-bump"; x: number; y: number }
+  /** The Count (`count.ts`) wakes up under his bridge of stone: an ear turns, an eye opens. */
+  | { type: "count-wake"; x: number; y: number }
+  /** He throws his cape open and takes his place in the air. */
+  | { type: "count-unfurl"; x: number; y: number }
+  /** He cries: a ring of sound starts at this place. */
+  | { type: "count-ping"; x: number; y: number }
+  /** A living moth swallowed its part of the ring. */
+  | { type: "count-hush"; x: number; y: number }
+  /** The ring met Seven: an echo comes back from this place. */
+  | { type: "count-echo"; x: number; y: number }
+  /** The ring met the dust of a moth: it is louder than Seven. */
+  | { type: "count-fooled"; x: number; y: number }
+  /** No echo came back. */
+  | { type: "count-puzzled"; x: number; y: number }
+  /** He dives at the place that he heard. */
+  | { type: "count-dive"; x: number; y: number }
+  /** At the end of his strike, his claws tear the floor: drops fly off. */
+  | { type: "count-claw"; x: number; y: number }
+  /** In a pause, he throws a fan of drops. */
+  | { type: "count-spit"; x: number; y: number }
+  /** He wraps himself in his cape. */
+  | { type: "count-wrap"; x: number; y: number }
+  /** He throws his cape open: the drops fly. */
+  | { type: "count-sweep"; x: number; y: number }
+  /** He flies out over the top edge, or up to the roof. */
+  | { type: "count-leave"; x: number; y: number }
+  /** Only his shadow is in the field: it glides through this place. */
+  | { type: "count-shadow"; x: number; y: number }
+  /** He swoops along the way of his shadow. */
+  | { type: "count-swoop"; x: number; y: number }
+  /** In his hunt, he aims at Seven. */
+  | { type: "count-track"; x: number; y: number }
+  /** He darts through the place of Seven. */
+  | { type: "count-lunge"; x: number; y: number }
+  /** He calls his family. */
+  | { type: "count-call"; x: number; y: number }
+  /** The small bats stream into the field. */
+  | { type: "count-colony"; x: number; y: number }
+  /** He lets go of the roof and falls on this place. */
+  | { type: "count-fall"; x: number; y: number }
+  /** He lands with his whole weight. */
+  | { type: "count-slam"; x: number; y: number }
+  /** He flew into the dust of a moth, and loses his way. */
+  | { type: "count-sneeze"; x: number; y: number }
+  /** He crashes into a pillar. */
+  | { type: "count-crash"; x: number; y: number }
+  /** He ate a herald moth in his flight. */
+  | { type: "count-snack"; x: number; y: number }
   /** The shadow of the Black Biker (`blackbiker.ts`) races over the ground in its entrance. */
   | { type: "blackbiker-pass"; x: number; y: number }
   /** It brakes: in its entrance, at the end of a road or of a ram. */
@@ -644,6 +762,92 @@ export type SimEvent =
   | { type: "blackbiker-bee-shot"; x: number; y: number }
   /** A bee of the gang darts through the wheel. */
   | { type: "blackbiker-dart"; x: number; y: number }
+  /** The Blind Watchman (`watchman.ts`) hears the wings of Seven: his feelers shoot out. */
+  | { type: "watchman-wake"; x: number; y: number }
+  /** He taps on a crystal with his feeler in his entrance. */
+  | { type: "watchman-tap"; x: number; y: number }
+  /** A crystal of his hall begins to ring. */
+  | { type: "watchman-ring"; x: number; y: number }
+  /** His feelers turn to the noise. */
+  | { type: "watchman-listen"; x: number; y: number }
+  /** The aim of his attack is fixed. */
+  | { type: "watchman-lock"; x: number; y: number }
+  /** He runs at the noise. */
+  | { type: "watchman-charge"; x: number; y: number }
+  /** He brakes with all six feet. */
+  | { type: "watchman-brake"; x: number; y: number }
+  /** A silent crystal stops his hard head. */
+  | { type: "watchman-bump"; x: number; y: number }
+  /** A crystal breaks into splinters. */
+  | { type: "watchman-shatter"; x: number; y: number }
+  /** The stump of a broken crystal throws one more ring of splinters. */
+  | { type: "watchman-pulse"; x: number; y: number }
+  /** A ring of his echo hits a crystal: it answers with splinters. */
+  | { type: "watchman-answer"; x: number; y: number }
+  /** He only started: he stops after a few steps and aims again. */
+  | { type: "watchman-feint"; x: number; y: number }
+  /** He lies on his back, and his legs kick small stones to all sides. */
+  | { type: "watchman-kick"; x: number; y: number }
+  /** He falls on his back. */
+  | { type: "watchman-stunned"; x: number; y: number }
+  /** He stomps, and stones fly at the noise. */
+  | { type: "watchman-stomp"; x: number; y: number }
+  /** He begins to search with his feelers. */
+  | { type: "watchman-grope"; x: number; y: number }
+  /** His feelers turn to the other side. */
+  | { type: "watchman-sweep"; x: number; y: number }
+  /** He rears up for his echo. */
+  | { type: "watchman-rear"; x: number; y: number }
+  /** A ring of his echo runs over the floor. */
+  | { type: "watchman-echo"; x: number; y: number }
+  /** A ring found Seven here. */
+  | { type: "watchman-found"; x: number; y: number }
+  /** Crystals burst out of the floor. */
+  | { type: "watchman-burst"; x: number; y: number }
+  /** He screams until all crystals ring. */
+  | { type: "watchman-rampage"; x: number; y: number }
+  /** A new crystal begins to grow. */
+  | { type: "watchman-sprout"; x: number; y: number }
+  /** A new crystal stands. */
+  | { type: "watchman-grown"; x: number; y: number }
+  /** Only the shade of the Fog Crow (`fogcrow.ts`) glides into the field. */
+  | { type: "fogcrow-glide"; x: number; y: number }
+  /** She flies up into the fog. */
+  | { type: "fogcrow-takeoff"; x: number; y: number }
+  /** She falls out of the fog on Seven. */
+  | { type: "fogcrow-fall"; x: number; y: number }
+  /** She lands with her whole weight. */
+  | { type: "fogcrow-thud"; x: number; y: number }
+  /** She hops off. */
+  | { type: "fogcrow-hop"; x: number; y: number }
+  /** She lands after a hop. */
+  | { type: "fogcrow-land"; x: number; y: number }
+  /** The mark of her beak follows Seven. */
+  | { type: "fogcrow-aim"; x: number; y: number }
+  /** Her beak hammers into the ground. */
+  | { type: "fogcrow-peck"; x: number; y: number }
+  /** She picks up a shiny thing. */
+  | { type: "fogcrow-pick"; x: number; y: number }
+  /** She throws a shiny thing. */
+  | { type: "fogcrow-toss"; x: number; y: number }
+  /** A shiny thing bounces off the edge of the field. */
+  | { type: "fogcrow-bounce"; x: number; y: number }
+  /** A stone of Seven shoves a shiny thing. */
+  | { type: "fogcrow-clink"; x: number; y: number }
+  /** A shiny thing that Seven shot hits her head. */
+  | { type: "fogcrow-clonk"; x: number; y: number }
+  /** She must have a shiny thing: her neck is bare. */
+  | { type: "fogcrow-crave"; x: number; y: number }
+  /** She opens her wings. */
+  | { type: "fogcrow-spread"; x: number; y: number }
+  /** One beat of her wings: a row of feathers goes off. */
+  | { type: "fogcrow-beat"; x: number; y: number }
+  /** She calls her flock. */
+  | { type: "fogcrow-call"; x: number; y: number }
+  /** A lane of her flock shows. */
+  | { type: "fogcrow-lane"; x: number; y: number }
+  /** A crow of her flock races through its lane. */
+  | { type: "fogcrow-bird"; x: number; y: number }
   /** The bud of the Diva (`diva.ts`) cracks and opens. */
   | { type: "diva-bud"; x: number; y: number }
   /** She starts an aria. */
@@ -676,6 +880,41 @@ export type SimEvent =
   | { type: "diva-dizzy"; x: number; y: number }
   /** She rips off her shell: her body is pale green and soft. */
   | { type: "diva-moult"; x: number; y: number }
+  /** The tip of the drill of the Drillmaster (`drillmaster.ts`) cuts a lid. He climbs out, and he shakes off the dust. */
+  | { type: "drillmaster-lid"; x: number; y: number }
+  | { type: "drillmaster-climb"; x: number; y: number }
+  | { type: "drillmaster-dust"; x: number; y: number }
+  /** He sets his drill on the wood, he is under the bark, splinters fly at the tip, an old hole squirts resin. */
+  | { type: "drillmaster-drill"; x: number; y: number }
+  | { type: "drillmaster-under"; x: number; y: number }
+  | { type: "drillmaster-spurt"; x: number; y: number }
+  | { type: "drillmaster-sap"; x: number; y: number }
+  /** The bark bulges, and he bursts out. */
+  | { type: "drillmaster-bulge"; x: number; y: number }
+  | { type: "drillmaster-burst"; x: number; y: number }
+  /** A stone falls into a hole. Enough of them jam his drill: he sticks. His drill gets free. */
+  | { type: "drillmaster-clonk"; x: number; y: number }
+  | { type: "drillmaster-jam"; x: number; y: number }
+  | { type: "drillmaster-stuck"; x: number; y: number }
+  | { type: "drillmaster-free"; x: number; y: number }
+  /** The line of a seam shows, he cuts it, and it opens. */
+  | { type: "drillmaster-seam"; x: number; y: number }
+  | { type: "drillmaster-cut"; x: number; y: number }
+  | { type: "drillmaster-split"; x: number; y: number }
+  /** He saws from side to side, throws a core, knocks on the wood, a grub looks out and spits. */
+  | { type: "drillmaster-saw"; x: number; y: number }
+  | { type: "drillmaster-core"; x: number; y: number }
+  | { type: "drillmaster-knock"; x: number; y: number }
+  | { type: "drillmaster-grub"; x: number; y: number }
+  | { type: "drillmaster-spit"; x: number; y: number }
+  /** He breaks the pile, a row of trunks comes loose, and a log rolls. */
+  | { type: "drillmaster-break"; x: number; y: number }
+  | { type: "drillmaster-trunks"; x: number; y: number }
+  | { type: "drillmaster-roll"; x: number; y: number }
+  /** His dive: he goes up, his mark is fixed, and he hits the deck. */
+  | { type: "drillmaster-rise"; x: number; y: number }
+  | { type: "drillmaster-lock"; x: number; y: number }
+  | { type: "drillmaster-slam"; x: number; y: number }
   /** A piercing stone of the "Kernspucker" flies on through an enemy. */
   | { type: "seed-pierce"; x: number; y: number }
   /** A splitting stone of the "Kernspucker" bursts into splinters. */
@@ -1221,6 +1460,14 @@ export type SimEvent =
   | { type: "seedhead-ripe"; look: SeedheadLook; x: number; y: number }
   | { type: "seedhead-hit"; look: SeedheadLook; x: number; y: number }
   /**
+   * A cocoon of the cave (`hanging-cocoons.ts`): a stone hits it, its silk tears, and its guest comes out. A freed firefly
+   * bursts in the crowd.
+   */
+  | { type: "cocoon-hit"; guest: CocoonGuest; x: number; y: number }
+  | { type: "cocoon-tear"; guest: CocoonGuest; x: number; y: number }
+  | { type: "cocoon-open"; guest: CocoonGuest; x: number; y: number }
+  | { type: "firefly-burst"; x: number; y: number }
+  /**
    * The toy pinwheel (`pinwheel.ts`): a stone pushes a sail here (`side`: -1 to the right, 1 to the left, seen from above).
    * Its peg clacks as it turns past its stick (`part`: how fast it is, from 0 to 1). Its sail mows an enemy.
    */
@@ -1304,6 +1551,63 @@ export type SimEvent =
   | { type: "harvester-clod-hit"; id: number; x: number; y: number }
   | { type: "harvester-fuse-hit" | "harvester-fuse-blows"; index: number; x: number; y: number }
   /**
+   * The dripstone organ (`organ.ts`): a pipe sounds (`cannon`: it shoots a plug out), three neighbors are a chord, a crystal
+   * starts to shine, all of them shine, the air hits an enemy, a drop lands, a thin dripstone warns and lands (`plugs`: in a
+   * pipe), a stone hits a plug, and the last piece ends.
+   */
+  | { type: "organ-tone"; pipe: number; cannon: boolean; x: number; y: number }
+  | { type: "organ-crystal"; index: number; x: number; y: number }
+  | { type: "organ-sweep"; killed: boolean; x: number; y: number }
+  | { type: "organ-spike-lands"; plugs: boolean; x: number; y: number }
+  | {
+      type:
+        | "organ-chord"
+        | "organ-full"
+        | "organ-drop"
+        | "organ-spike-warns"
+        | "organ-plug-hit"
+        | "organ-ends";
+      x: number;
+      y: number;
+    }
+  /**
+   * The glowing curtain (`glow-curtain.ts`): a curtain comes (`big`: with the big larva), a stone hits a larva or the glue,
+   * the threads of a larva fall, they hit an enemy, a midge is free, a firefly bursts, the big larva spins and falls, a larva
+   * flings a drop, enough midges are free, and the level ends.
+   */
+  | { type: "curtain-comes"; big: boolean; x: number; y: number }
+  | { type: "curtain-falls"; wide: number; x: number; y: number }
+  | { type: "curtain-catches"; killed: boolean; x: number; y: number }
+  | {
+      type:
+        | "curtain-hit"
+        | "curtain-freed"
+        | "curtain-burst"
+        | "curtain-spins"
+        | "curtain-mother-falls"
+        | "curtain-flings"
+        | "curtain-goal"
+        | "curtain-ends";
+      x: number;
+      y: number;
+    }
+  /**
+   * The dark lake (`echo-lake.ts`): a stone rings on a rock, a crystal starts to shine (`count`: the number of the crystals
+   * so far), the olm makes waves, comes, and eats an enemy, enough crystals shone, and the light comes back.
+   */
+  | { type: "darklake-crystal"; count: number; x: number; y: number }
+  | {
+      type:
+        | "darklake-rock"
+        | "darklake-ripples"
+        | "darklake-olm"
+        | "darklake-eats"
+        | "darklake-goal"
+        | "darklake-ends";
+      x: number;
+      y: number;
+    }
+  /**
    * A hit takes wax off a mealybug: flakes fly. `left`: the part of the wax that it has left, from 0 (bare) to 1.
    * `burnt`: true when a fire burnt all of it at once.
    */
@@ -1338,6 +1642,15 @@ export type SimEvent =
   | { type: "cicada-sing"; x: number; y: number }
   | { type: "cicada-hush"; x: number; y: number }
   | { type: "cicada-flee"; x: number; y: number }
+  /** A leg of a whip spider touches Seven, it draws a leg back (the warning), and the whip cracks. */
+  | { type: "whip-touch"; x: number; y: number }
+  | { type: "whip-coil"; x: number; y: number }
+  | { type: "whip-crack"; x: number; y: number }
+  /** A spitting spider swells (the warning) and spits. A shot cuts a piece of its ribbon, or the ribbon dries. */
+  | { type: "glue-swell"; x: number; y: number }
+  | { type: "glue-spit"; x: number; y: number }
+  | { type: "glue-cut"; x: number; y: number }
+  | { type: "glue-dry"; x: number; y: number }
   /** The shade of a flock of locusts runs along its course (the warning), and the flock comes in. */
   | { type: "locusts-warn"; x: number; y: number }
   | { type: "locusts-come"; x: number; y: number }
@@ -1354,7 +1667,132 @@ export type SimEvent =
   | { type: "click-back"; x: number; y: number }
   /** It bends (two small ticks), then it clicks: a ring of shots, and it flips through the air. */
   | { type: "click-tick"; x: number; y: number }
-  | { type: "click-snap"; x: number; y: number };
+  | { type: "click-snap"; x: number; y: number }
+  /** A springtail puts its fork under tension (the warning), flips, lands, or bumps into something in the air. */
+  | { type: "springtail-crouch"; x: number; y: number }
+  /** `wild`: in a chain that a hit of the player started. */
+  | { type: "springtail-flip"; x: number; y: number; wild: boolean }
+  | { type: "springtail-land"; x: number; y: number }
+  | { type: "springtail-bump"; x: number; y: number }
+  /** A feeler of a cave cricket finds Seven, or the cricket loses its patience (the warnings). It leaps, and it lands. */
+  | { type: "cavecricket-found"; x: number; y: number }
+  | { type: "cavecricket-crouch"; x: number; y: number }
+  | { type: "cavecricket-leap"; x: number; y: number }
+  | { type: "cavecricket-land"; x: number; y: number }
+  /** A trapdoor spider digs a burrow. Seven touches a thread, or its own time comes: the lid trembles. Then it opens. */
+  | { type: "trapdoor-dig"; x: number; y: number }
+  | { type: "trapdoor-trip"; x: number; y: number }
+  | { type: "trapdoor-tremble"; x: number; y: number }
+  | { type: "trapdoor-open"; x: number; y: number }
+  /** It snaps at the place of Seven (it leaped at him), shoots a fan, or its lid falls shut. */
+  | { type: "trapdoor-snap"; x: number; y: number }
+  | { type: "trapdoor-shoot"; x: number; y: number }
+  | { type: "trapdoor-close"; x: number; y: number }
+  /** A panel of the web of the Great Weaver tears: a hole. */
+  | { type: "greatweaver-tear"; x: number; y: number; panel: number }
+  /** A stone hits the knot of a panel. */
+  | { type: "greatweaver-knot"; x: number; y: number }
+  /** She plucks threads of her web: waves run along them. */
+  | { type: "greatweaver-pluck"; x: number; y: number }
+  /** A thread strikes. */
+  | { type: "greatweaver-string"; x: number; y: number }
+  /** She plucks a ring of her web: two pulses run around it. */
+  | { type: "greatweaver-ring"; x: number; y: number }
+  /** The pulses of a ring meet: a star of pearls bursts. */
+  | { type: "greatweaver-star"; x: number; y: number }
+  /** The knots of her web answer her landing: they throw pearls. */
+  | { type: "greatweaver-answer"; x: number; y: number }
+  /** She throws a net or a cocoon. */
+  | { type: "greatweaver-throw"; x: number; y: number }
+  /** A net opens on the web. */
+  | { type: "greatweaver-net"; x: number; y: number }
+  /** A cocoon bursts: her young come out. */
+  | { type: "greatweaver-hatch"; x: number; y: number }
+  /** The empty web starts to tremble. */
+  | { type: "greatweaver-tremble"; x: number; y: number }
+  /** She climbs up out of the shaft. */
+  | { type: "greatweaver-rise"; x: number; y: number }
+  /** She sees Seven. */
+  | { type: "greatweaver-notice"; x: number; y: number }
+  /** The lane of her rush shows. */
+  | { type: "greatweaver-brace"; x: number; y: number }
+  /** The lane of her rush is fixed now. */
+  | { type: "greatweaver-lock"; x: number; y: number }
+  /** She runs. */
+  | { type: "greatweaver-rush"; x: number; y: number }
+  /** She gathers for her climb. */
+  | { type: "greatweaver-crouch"; x: number; y: number }
+  /** She climbs up to the camera. */
+  | { type: "greatweaver-climb"; x: number; y: number }
+  /** Her shadow stops: she lands here. */
+  | { type: "greatweaver-stop"; x: number; y: number }
+  /** She lands: her web rings, and it answers. */
+  | { type: "greatweaver-land"; x: number; y: number }
+  /** She shakes the young on her back. */
+  | { type: "greatweaver-shake"; x: number; y: number }
+  /** Her young pour over the web. */
+  | { type: "greatweaver-pour"; x: number; y: number }
+  /** She spins a new panel. */
+  | { type: "greatweaver-spin"; x: number; y: number }
+  /** A hole has its threads again. */
+  | { type: "greatweaver-mend"; x: number; y: number }
+  /** The web gives way under her: she hangs in a hole. */
+  | { type: "greatweaver-break"; x: number; y: number }
+  /** She has no breath left after her hunt. */
+  | { type: "greatweaver-pant"; x: number; y: number }
+  /** A ball of ivy bees: it bounces off an edge, `bees` of them come off, it bursts. A bee shoots. */
+  | { type: "ivyball-bounce"; x: number; y: number }
+  | { type: "ivyball-peel"; x: number; y: number; bees: number }
+  | { type: "ivyball-burst"; x: number; y: number }
+  | { type: "ivybee-shoot"; x: number; y: number }
+  /** A crane fly loses a leg, spreads its legs (the warning), shakes drops off its feet, or darts at Seven without legs. */
+  | { type: "cranefly-leg"; x: number; y: number }
+  | { type: "cranefly-spread"; x: number; y: number }
+  | { type: "cranefly-shake"; x: number; y: number }
+  | { type: "cranefly-dart"; x: number; y: number }
+  /** A leg on the floor kicks: drops fly from its foot. */
+  | { type: "cranefly-kick"; x: number; y: number }
+  /** A stone hits a chestnut husk, it cracks (`step` 1 to 3), and a chestnut shoots out of it (`husks.ts`). */
+  | { type: "husk-hit"; x: number; y: number }
+  | { type: "husk-crack"; x: number; y: number; step: number }
+  | { type: "husk-open"; x: number; y: number; aim: number; man: boolean }
+  /** A chestnut knocks an enemy (its `hits` so far), bounces off an edge, gets a push of a stone, or rolls out. */
+  | { type: "chestnut-knock"; x: number; y: number; hits: number; man: boolean }
+  | { type: "chestnut-bounce"; x: number; y: number }
+  | { type: "chestnut-push"; x: number; y: number }
+  | { type: "chestnut-out"; x: number; y: number; man: boolean }
+  /** A red admiral blows itself up (the warning), hiccups, loses its air (a stone hit it), or two of them bump. */
+  | { type: "admiral-puff"; x: number; y: number }
+  | { type: "admiral-hiccup"; x: number; y: number }
+  | { type: "admiral-whizz"; x: number; y: number }
+  | { type: "admiral-bump"; x: number; y: number }
+  /** An acorn weevil lands, bores (the warning), spins, and its snout is stuck. Then it comes out. */
+  | { type: "weevil-land"; x: number; y: number }
+  | { type: "weevil-bore"; x: number; y: number }
+  | { type: "weevil-spin"; x: number; y: number }
+  | { type: "weevil-stuck"; x: number; y: number }
+  | { type: "weevil-free"; x: number; y: number }
+  /** An acorn trembles (the warning), rolls, bounces off an edge, takes a hit, bowls over an enemy, or breaks. */
+  | { type: "weevilacorn-aim"; x: number; y: number }
+  | { type: "weevilacorn-roll"; x: number; y: number }
+  | { type: "weevilacorn-bounce"; x: number; y: number }
+  | { type: "weevilacorn-hit"; x: number; y: number }
+  | { type: "weevilacorn-bowl"; x: number; y: number }
+  | { type: "weevilacorn-break"; x: number; y: number }
+  /** A star of ice comes, glows pink (the warning), bursts, or breaks by a stone: its splinters fly `reach` far. */
+  | { type: "icestar-new"; x: number; y: number }
+  | { type: "icestar-warn"; x: number; y: number }
+  | { type: "icestar-burst"; x: number; y: number; big: boolean }
+  | { type: "icestar-break"; x: number; y: number; reach: number }
+  /** A female of the winter moth calls, and a male takes her up. */
+  | { type: "wintermoth-call"; x: number; y: number }
+  | { type: "wintermoth-pair"; x: number; y: number }
+  /** "Chestnut Rain" (`chestnuts.ts`). */
+  | ChestnutEvent
+  /** "The Kite" (`kite.ts`). */
+  | KiteEvent
+  /** "The First Frost" (`frost.ts`). */
+  | FrostEvent;
 
 /**
  * The event of the burst of a special shot. Its type is the name of the special weapon and "-burst". Each special

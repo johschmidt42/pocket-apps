@@ -21,6 +21,7 @@ import {
   type SoundSettings,
 } from "./game-sounds.ts";
 import type { SoundPlayer } from "./player.ts";
+import { warmed } from "./power.ts";
 
 function setup(settings: SoundSettings = DEFAULT_SOUND_SETTINGS) {
   const play = vi.fn<SoundPlayer["play"]>();
@@ -362,6 +363,9 @@ describe("the sounds of the game", () => {
       "pearl",
       "divingbeetle",
       "waterscorpion",
+      "springtail",
+      "trapdoor",
+      "crowthing",
     ] as const)
       expect(hasWings(kind)).toBe(false);
   });
@@ -383,6 +387,17 @@ describe("the sounds of the game", () => {
     const [shot, bass] = played(play);
     expect(shot!.volume).toBeGreaterThan(SOUNDS.fluff.a.volume);
     expect(bass!.volume).toBeCloseTo(SOUNDS.powerThump.a.volume);
+  });
+
+  it("plays the shots of a warm gun higher, and the click and the big stone of the drawn shot", () => {
+    const { play, sounds, state } = setup({ candidates: {}, varied: false });
+    Object.assign(state.player, { trigger: "rapid", triggerPull: 1 });
+    sounds([{ type: "seed-shot" }]);
+    expect(played(play)).toEqual([warmed(SOUNDS.spit.a, 1)]);
+    play.mockClear();
+    Object.assign(state.player, { trigger: "drawn" });
+    sounds([{ type: "trigger-drawn" }, { type: "drawn-shot" }]);
+    expect(played(play)).toEqual([SOUNDS.triggerDrawn.a, SOUNDS.drawnShot.a]);
   });
 
   it("plays the piece of the music page", () => {

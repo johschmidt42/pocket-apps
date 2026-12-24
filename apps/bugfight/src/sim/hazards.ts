@@ -19,10 +19,16 @@ import { isPoisonRunning, poisonHint, poisonPart } from "./poison.ts";
 import { harvesterHint, harvesterPart, isHarvesterOn } from "./harvester.ts";
 import { heatHint, heatPartOfLevel, isHeatOn } from "./heat.ts";
 import { areBalesRolling, balesHint, balesPart } from "./bales.ts";
+import { chestnutsHint, chestnutsPart, areChestnutsFalling } from "./chestnuts.ts";
+import { kiteHint, kitePart, isKiteFlying } from "./kite.ts";
+import { frostHint, frostPart, isFrostOn } from "./frost.ts";
 import { trapPart } from "./trap-chain.ts";
 import { isStormOn, showsStormHint, stormPart } from "./storm.ts";
 import { feedingHint, feedingPart, isFeedingOn } from "./feeding.ts";
 import { isPinwheelOn, pinwheelHint, pinwheelPart } from "./pinwheel.ts";
+import { isOrganOn, organHint, organPart } from "./organ.ts";
+import { areCurtainsOn, curtainHint, curtainPart } from "./glow-curtain.ts";
+import { echoLakeHint, echoLakePart, isEchoLakeOn } from "./echo-lake.ts";
 import { isSwatterComing, showsSwatterHint, swatterPart } from "./swatter.ts";
 
 /**
@@ -64,6 +70,12 @@ export const HAZARD_GROUPS = [
   "pinwheel",
   "harvester",
   "bales",
+  "organ",
+  "glowCurtain",
+  "echoLake",
+  "chestnuts",
+  "kite",
+  "frost",
 ] as const satisfies readonly (keyof Wave)[];
 type HazardGroup = (typeof HAZARD_GROUPS)[number];
 
@@ -179,6 +191,23 @@ const HAZARD_SIMS: Record<HazardGroup, HazardSim> = {
   harvester: { running: isHarvesterOn, part: harvesterPart, hint: harvesterHint, stands: true },
   // Won when the last bale and the last guest are gone, and the storm is over. Seven flies on over the field.
   bales: { running: areBalesRolling, part: balesPart, hint: balesHint, stands: false },
+  // Won when the last crowd is gone and the organ played its last piece. The pipes lie on the floor of the cave.
+  organ: { running: isOrganOn, part: organPart, hint: organHint, stands: true },
+  // Won when the last curtain and the last guest are gone. The level moves its ground itself.
+  glowCurtain: { running: areCurtainsOn, part: curtainPart, hint: curtainHint, stands: true },
+  // Won when the last rock, the last olm and the last guest are gone. The level moves its ground itself.
+  echoLake: { running: isEchoLakeOn, part: echoLakePart, hint: echoLakeHint, stands: true },
+  // Won when the giant husk is cracked and the last pest is gone. The feasts lie under the tree.
+  chestnuts: {
+    running: areChestnutsFalling,
+    part: chestnutsPart,
+    hint: chestnutsHint,
+    stands: true,
+  },
+  // Won when the last crowd is gone and the kite flew away. The kite hangs from the top edge.
+  kite: { running: isKiteFlying, part: kitePart, hint: kiteHint, stands: false },
+  // Won when the sun is up and all ice is broken. The ice lies on the ground.
+  frost: { running: isFrostOn, part: frostPart, hint: frostHint, stands: true },
 };
 
 /** The hazard of the wave now, or null in a level with waves, a lesson or a boss fight. */

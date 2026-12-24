@@ -28,8 +28,13 @@ import { createMillipedesView } from "./millipedes-view.ts";
 import { createMealmothsView } from "./mealmoths-view.ts";
 import { createSilverfishView } from "./silverfish-view.ts";
 import { createPestsView } from "./pests-view.ts";
+import { createHangingCocoonsView } from "./hanging-cocoons-view.ts";
 import { createHuntersView } from "./hunters-view.ts";
 import { createHoppersView } from "./hoppers-view.ts";
+import { createCaveJumpersView } from "./cave-jumpers-view.ts";
+import { createIvyGuestsView } from "./ivy-guests-view.ts";
+import { createHusksView } from "./husks-view.ts";
+import { createAutumnFliersView } from "./autumn-fliers-view.ts";
 import { createBurnsView } from "./burns-view.ts";
 import { createSightView } from "./sight-view.ts";
 import { createCocoonsView } from "./cocoons-view.ts";
@@ -57,6 +62,7 @@ import { weatherOf } from "../sim/weather.ts";
 import { createPlayerView } from "./player-view.ts";
 import { createLootView } from "./loot-view.ts";
 import { createFinaleView } from "./finale-view.ts";
+import { createTriggerView } from "./trigger-view.ts";
 import { createRefillsView } from "./refills-view.ts";
 import { createPodsView } from "./pods-view.ts";
 import { createCorkFoamView } from "./cork-foam-view.ts";
@@ -83,12 +89,19 @@ import { createHarvestmanMarksView } from "./harvestman-marks-view.ts";
 import { createStagMarksView } from "./stag-marks-view.ts";
 import { createIronMarksView } from "./iron-marks-view.ts";
 import { createGreenKnightMarksView } from "./greenknight-marks-view.ts";
+import { createGreatWeaverMarksView } from "./greatweaver-marks-view.ts";
+import { createGreatWeaverWebView } from "./greatweaver-web-view.ts";
+import { createThornKingMarksView } from "./thornking-marks-view.ts";
 import { createMantisMarksView } from "./mantis-marks-view.ts";
 import { createCreamCakeView } from "./cream-cake-view.ts";
 import { createDragonflyMarksView } from "./dragonfly-marks-view.ts";
 import { createAtlasMothMarksView } from "./atlasmoth-marks-view.ts";
 import { createBikerMarksView } from "./blackbiker-marks-view.ts";
+import { createWatchmanMarksView } from "./watchman-marks-view.ts";
+import { createFogCrowMarksView } from "./fogcrow-marks-view.ts";
 import { createDivaMarksView } from "./diva-marks-view.ts";
+import { createCountMarksView } from "./count-marks-view.ts";
+import { createDrillMarksView } from "./drillmaster-marks-view.ts";
 import { createFlylordMarksView } from "./flylord-marks-view.ts";
 import { createRoachKingFeelersView } from "./roachking-feelers-view.ts";
 import { createRoachKingHallView } from "./roachking-hall-view.ts";
@@ -128,10 +141,16 @@ import { trapFloorOf } from "../sim/trap-chain.ts";
 import { createCandlesView } from "./candles-view.ts";
 import { createFlytrapsView } from "./flytraps-view.ts";
 import { createSeedheadsView } from "./seedheads-view.ts";
+import { createSpinnersView } from "./spinners-view.ts";
 import { createPinwheelView } from "./pinwheel-view.ts";
 import { createGreenhouseHazardsView } from "./greenhouse-hazards-view.ts";
+import { createChestnutsView } from "./chestnuts-view.ts";
+import { createKiteView } from "./kite-view.ts";
+import { createFrostView } from "./frost-view.ts";
 import { createHarvesterView } from "./harvester-view.ts";
 import { createBalesView } from "./bales-view.ts";
+import { createCaveHazardsView } from "./cave-hazards-view.ts";
+import { caveGroundOf } from "../sim/cave-hazards.ts";
 import { createSwatterView } from "./swatter-view.ts";
 import { createWindView } from "./wind-view.ts";
 import { createSeedPileView } from "./seed-pile-view.ts";
@@ -303,12 +322,18 @@ const SCENE_ORDER = [
   "candles",
   "flytraps",
   "seedheads",
+  "hangingCocoons",
+  "husks",
   "pinwheel",
   "popcorn",
   "coal",
   "greenhouse",
   "harvester",
+  "frost",
+  "kite",
+  "chestnuts",
   "bales",
+  "caveHazards",
   "pearl",
   "water",
   "driftLeaves",
@@ -323,7 +348,11 @@ const SCENE_ORDER = [
   "silverfishFloor",
   "pests",
   "hunters",
+  "spinners",
   "hoppers",
+  "caveJumpers",
+  "ivyGuests",
+  "autumnFliers",
   "resin",
   "leapMark",
   "bossMarks",
@@ -331,6 +360,9 @@ const SCENE_ORDER = [
   "ironMarks",
   "mantisMarks",
   "greenKnightMarks",
+  "greatWeaverWeb",
+  "greatWeaverMarks",
+  "thornKingMarks",
   "waspQueenMarks",
   "mosquitoMirror",
   "mosquitoMarks",
@@ -343,7 +375,11 @@ const SCENE_ORDER = [
   "walkingLeafMarks",
   "atlasMothMarks",
   "bikerMarks",
+  "watchmanMarks",
+  "fogCrowMarks",
   "divaMarks",
+  "countMarks",
+  "drillMarks",
   "millipedes",
   "enemies",
   "fruitflies",
@@ -374,11 +410,17 @@ const SCENE_ORDER = [
   "candlesOver",
   "flytrapsOver",
   "seedheadsOver",
+  "hangingCocoonsOver",
+  "husksOver",
   "pinwheelOver",
   "popcornOver",
   "coalOver",
   "greenhouseOver",
+  "caveHazardsOver",
   "harvesterOver",
+  "frostOver",
+  "kiteOver",
+  "chestnutsOver",
   "pearlOver",
   "striderSpouts",
   "mayflies",
@@ -396,6 +438,7 @@ const SCENE_ORDER = [
   "seeds",
   "refills",
   "finale",
+  "trigger",
   "talismans",
   "specials",
   "loot",
@@ -462,12 +505,18 @@ const UPDATE_ORDER = allLayers([
   "candles",
   "flytraps",
   "seedheads",
+  "hangingCocoons",
+  "husks",
   "pinwheel",
   "popcorn",
   "coal",
   "greenhouse",
   "harvester",
+  "frost",
+  "kite",
+  "chestnuts",
   "bales",
+  "caveHazards",
   "pearl",
   "water",
   "driftLeaves",
@@ -481,7 +530,11 @@ const UPDATE_ORDER = allLayers([
   "silverfishFloor",
   "pests",
   "hunters",
+  "spinners",
   "hoppers",
+  "caveJumpers",
+  "ivyGuests",
+  "autumnFliers",
   "resin",
   "leapMark",
   "bossMarks",
@@ -489,6 +542,9 @@ const UPDATE_ORDER = allLayers([
   "ironMarks",
   "mantisMarks",
   "greenKnightMarks",
+  "greatWeaverWeb",
+  "greatWeaverMarks",
+  "thornKingMarks",
   "waspQueenMarks",
   "mosquitoMirror",
   "mosquitoMarks",
@@ -501,7 +557,11 @@ const UPDATE_ORDER = allLayers([
   "walkingLeafMarks",
   "atlasMothMarks",
   "bikerMarks",
+  "watchmanMarks",
+  "fogCrowMarks",
   "divaMarks",
+  "countMarks",
+  "drillMarks",
   "millipedes",
   "enemies",
   "remains",
@@ -532,11 +592,17 @@ const UPDATE_ORDER = allLayers([
   "candlesOver",
   "flytrapsOver",
   "seedheadsOver",
+  "hangingCocoonsOver",
+  "husksOver",
   "pinwheelOver",
   "popcornOver",
   "coalOver",
   "greenhouseOver",
+  "caveHazardsOver",
   "harvesterOver",
+  "frostOver",
+  "kiteOver",
+  "chestnutsOver",
   "pearlOver",
   "striderSpouts",
   "mayflies",
@@ -554,6 +620,7 @@ const UPDATE_ORDER = allLayers([
   "seeds",
   "refills",
   "finale",
+  "trigger",
   "talismans",
   "beam",
   "fluffs",
@@ -616,7 +683,12 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const silverfish = createSilverfishView();
   const pests = createPestsView();
   const hunters = createHuntersView();
+  const spinners = createSpinnersView();
   const hoppers = createHoppersView();
+  const caveJumpers = createCaveJumpersView();
+  const ivyGuests = createIvyGuestsView();
+  const husks = createHusksView();
+  const autumnFliers = createAutumnFliersView();
   const stink = createStinkView();
   const webs = createWebView();
   const threads = createThreadsView();
@@ -635,6 +707,9 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const ironMarks = createIronMarksView();
   const mantisMarks = createMantisMarksView();
   const greenKnightMarks = createGreenKnightMarksView();
+  const greatWeaverWeb = createGreatWeaverWebView();
+  const greatWeaverMarks = createGreatWeaverMarksView();
+  const thornKingMarks = createThornKingMarksView();
   const waspQueenMarks = createWaspQueenMarksView();
   const mosquitoMirror = createMosquitoMirrorView();
   const mosquitoMarks = createMosquitoMarksView();
@@ -654,7 +729,11 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const walkingLeafMarks = createWalkingLeafMarksView();
   const atlasMothMarks = createAtlasMothMarksView();
   const bikerMarks = createBikerMarksView();
+  const watchmanMarks = createWatchmanMarksView();
+  const fogCrowMarks = createFogCrowMarksView();
   const divaMarks = createDivaMarksView();
+  const countMarks = createCountMarksView();
+  const drillMarks = createDrillMarksView();
   const combFloor = createCombFloorView();
   const burrow = createBurrowView();
   const seedPile = createSeedPileView();
@@ -670,12 +749,17 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const candles = createCandlesView();
   const flytraps = createFlytrapsView();
   const seedheads = createSeedheadsView();
+  const hangingCocoons = createHangingCocoonsView();
   const pinwheel = createPinwheelView();
   const popcorn = createPopcornView();
   const coal = createCoalView();
   const greenhouse = createGreenhouseHazardsView();
   const harvester = createHarvesterView();
+  const frost = createFrostView();
+  const kite = createKiteView();
+  const chestnuts = createChestnutsView();
   const bales = createBalesView();
+  const caveHazards = createCaveHazardsView();
   const pearl = createPearlView();
   const dark = createDarkView();
   const water = createWaterView();
@@ -685,6 +769,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const seeds = createSeedsView();
   const refills = createRefillsView();
   const finale = createFinaleView();
+  const trigger = createTriggerView();
   const talismans = createTalismansView();
   const loot = createLootView();
   const player = createPlayerView();
@@ -777,7 +862,11 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
         arrived = arriving ? ahead : null;
         left = here ? 0 : left + pace * background.groundSpeed * moment.seconds;
         // The floor of the mousetraps runs too, as far as the traps on it. The harvester drives over its ground.
-        const run = trapFloorOf(state) ?? harvesterGroundOf(state) ?? state.attacks.bottle;
+        const run =
+          trapFloorOf(state) ??
+          harvesterGroundOf(state) ??
+          caveGroundOf(state) ??
+          state.attacks.bottle;
         const way = run.travelled + run.speed * TICK_SECONDS * (moment.alpha - 1);
         const table = run === state.attacks.bottle ? TABLE : 1;
         background.update(moment.seconds, pace, { way: way * table, speed: run.speed * table });
@@ -1013,6 +1102,15 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       reset: null,
       dispose: hunters.dispose,
     },
+    // The slabs, the long legs and the whips of the whip spiders, the ropes and the sticky ribbons of the spitting spiders.
+    spinners: {
+      object: spinners.object,
+      update: (state, moment) => {
+        spinners.update(state, moment.alpha, moment.seconds);
+      },
+      reset: spinners.reset,
+      dispose: spinners.dispose,
+    },
     // The shades of the locusts and the click beetles, the shade before a river, the lanes of the dives and the rings of the clicks.
     hoppers: {
       object: hoppers.object,
@@ -1021,6 +1119,33 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: null,
       dispose: hoppers.dispose,
+    },
+    // The lids and the threads of the trapdoor spiders, the feelers and the arcs of the cave crickets, the shades of all three.
+    caveJumpers: {
+      object: caveJumpers.object,
+      update: (state, moment) => {
+        caveJumpers.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: caveJumpers.dispose,
+    },
+    // The dark middle of the balls of ivy bees, the legs of the crane flies on the floor, the shades of both kinds.
+    ivyGuests: {
+      object: ivyGuests.object,
+      update: (state, moment) => {
+        ivyGuests.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: ivyGuests.dispose,
+    },
+    // The stars of ice of the winter moths, the rings of the acorn weevils, and the shades of the guests of the autumn garden.
+    autumnFliers: {
+      object: autumnFliers.object,
+      update: (state, moment) => {
+        autumnFliers.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: autumnFliers.dispose,
     },
     silverfishFloor: {
       object: silverfish.floor,
@@ -1244,6 +1369,22 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       reset: bikerMarks.reset,
       dispose: bikerMarks.dispose,
     },
+    // The sounds that the Blind Watchman hears, his lanes and the rings of his echo.
+    watchmanMarks: {
+      object: watchmanMarks.object,
+      update: watchmanMarks.update,
+      reset: null,
+      dispose: watchmanMarks.dispose,
+    },
+    // The shades, the marks, the flock and the loose feathers of the Fog Crow.
+    fogCrowMarks: {
+      object: fogCrowMarks.object,
+      update: (state, moment) => {
+        fogCrowMarks.update(state, moment.alpha, moment.seconds);
+      },
+      reset: fogCrowMarks.reset,
+      dispose: fogCrowMarks.dispose,
+    },
     // The blossoms of the Diva, her rings and her high note.
     divaMarks: {
       object: divaMarks.object,
@@ -1252,6 +1393,24 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: divaMarks.reset,
       dispose: divaMarks.dispose,
+    },
+    // The bridge of stone and the pillars of the Count, his rings of sound, his shadow and the marks of his attacks.
+    countMarks: {
+      object: countMarks.object,
+      update: (state, moment) => {
+        countMarks.update(state, arrivalOf(state) - left, moment.seconds);
+      },
+      reset: countMarks.reset,
+      dispose: countMarks.dispose,
+    },
+    // The deck of logs of the Drillmaster, his holes, his seams and the lanes of his trunks.
+    drillMarks: {
+      object: drillMarks.object,
+      update: (state, moment) => {
+        drillMarks.update(state, arrivalOf(state) - left, moment.seconds);
+      },
+      reset: drillMarks.reset,
+      dispose: drillMarks.dispose,
     },
     // The floor of the hall of combs: the arena of the wasp queen.
     combFloor: {
@@ -1402,6 +1561,25 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
         // Nothing: see the flytraps.
       },
     },
+    // The cocoons that hang in the cave, and the fireflies that fly out of them.
+    hangingCocoons: {
+      object: hangingCocoons.floor,
+      update: (state, moment) => {
+        hangingCocoons.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: hangingCocoons.reset,
+      dispose: hangingCocoons.dispose,
+    },
+    hangingCocoonsOver: {
+      object: hangingCocoons.over,
+      update: () => {
+        // Nothing: see the entry before.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the entry before.
+      },
+    },
     // The ripe heads of the sunflower field, and their seeds in the air.
     seedheads: {
       object: seedheads.floor,
@@ -1413,6 +1591,25 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
     },
     seedheadsOver: {
       object: seedheads.over,
+      update: () => {
+        // Nothing: see the entry before.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the entry before.
+      },
+    },
+    // The chestnut husks of the autumn garden, and their chestnuts.
+    husks: {
+      object: husks.floor,
+      update: (state, moment) => {
+        husks.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: husks.reset,
+      dispose: husks.dispose,
+    },
+    husksOver: {
+      object: husks.over,
       update: () => {
         // Nothing: see the entry before.
       },
@@ -1558,6 +1755,25 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       reset: bales.reset,
       dispose: bales.dispose,
     },
+    // The dripstone organ, the glowing curtain and the echo of the cave.
+    caveHazards: {
+      object: caveHazards.floor,
+      update: (state, moment) => {
+        caveHazards.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: caveHazards.reset,
+      dispose: caveHazards.dispose,
+    },
+    caveHazardsOver: {
+      object: caveHazards.over,
+      update: () => {
+        // Nothing: see the hazards of the cave.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the hazards of the cave.
+      },
+    },
     greenhouseOver: {
       object: greenhouse.over,
       update: () => {
@@ -1585,6 +1801,63 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       reset: null,
       dispose: () => {
         // Nothing: see the harvester.
+      },
+    },
+    // The nuts in the air and on the ground, their shades, the leaves of the gust and the sign.
+    chestnuts: {
+      object: chestnuts.floor,
+      update: (state, moment) => {
+        chestnuts.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: chestnuts.reset,
+      dispose: chestnuts.dispose,
+    },
+    chestnutsOver: {
+      object: chestnuts.over,
+      update: () => {
+        // Nothing: see the entry before.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the entry before.
+      },
+    },
+    // The paper kite, its string, its tail with the bows, and the moths that eat them.
+    kite: {
+      object: kite.floor,
+      update: (state, moment) => {
+        kite.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: kite.reset,
+      dispose: kite.dispose,
+    },
+    kiteOver: {
+      object: kite.over,
+      update: () => {
+        // Nothing: see the entry before.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the entry before.
+      },
+    },
+    // The ice, the frozen enemies, the shards and the warm things.
+    frost: {
+      object: frost.floor,
+      update: (state, moment) => {
+        frost.update(state, moment.alpha, moment.seconds, moment.events);
+      },
+      reset: frost.reset,
+      dispose: frost.dispose,
+    },
+    frostOver: {
+      object: frost.over,
+      update: () => {
+        // Nothing: see the entry before.
+      },
+      reset: null,
+      dispose: () => {
+        // Nothing: see the entry before.
       },
     },
     coalOver: {
@@ -1710,6 +1983,35 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: greenKnightMarks.reset,
       dispose: greenKnightMarks.dispose,
+    },
+    // The web of the Great Weaver: it comes with the ground. After her death it tears.
+    greatWeaverWeb: {
+      object: greatWeaverWeb.object,
+      update: (state, { events, seconds }) => {
+        greatWeaverWeb.object.position.y = arrivalOf(state) - left;
+        greatWeaverWeb.update(state, events, seconds);
+      },
+      reset: greatWeaverWeb.reset,
+      dispose: greatWeaverWeb.dispose,
+    },
+    // The knots, the holes, the lane, the shadow and the pearls of the Great Weaver.
+    greatWeaverMarks: {
+      object: greatWeaverMarks.object,
+      update: (state, { seconds, alpha }) => {
+        greatWeaverMarks.object.position.y = arrivalOf(state) - left;
+        greatWeaverMarks.update(state, seconds, alpha);
+      },
+      reset: null,
+      dispose: greatWeaverMarks.dispose,
+    },
+    // The shadow, the lane, the husks, the rake and the shots of the Thorn King, and his sleep at the end.
+    thornKingMarks: {
+      object: thornKingMarks.object,
+      update: (state, { events, seconds, alpha }) => {
+        thornKingMarks.update(state, events, seconds, alpha);
+      },
+      reset: thornKingMarks.reset,
+      dispose: thornKingMarks.dispose,
     },
     // The caps of the cells, the lane and the other marks of the attacks of the wasp queen.
     waspQueenMarks: {
@@ -1888,6 +2190,14 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       },
       reset: null,
       dispose: finale.dispose,
+    },
+    trigger: {
+      object: trigger.object,
+      update: (state, moment) => {
+        trigger.update(state, moment.seconds);
+      },
+      reset: null,
+      dispose: trigger.dispose,
     },
     talismans: {
       object: talismans.object,

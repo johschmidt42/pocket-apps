@@ -3,6 +3,7 @@ import { SHELL_COLORS, type SevenColor, type ShellColors } from "../content/seve
 import { FEW_SPOTS } from "../content/tuning.ts";
 import { barrelOf, DANDELION, SEED_SHOOTER, seedsOf, type WeaponName } from "../content/weapons.ts";
 import { SEVEN_TOPS, TOP_PART_NAMES } from "./attachments.ts";
+import { triggerPart, triggerPose } from "./triggers.ts";
 import { acornCap } from "./talismans.ts";
 import {
   gainGrow,
@@ -163,6 +164,9 @@ const FEED: Part = {
     },
   ],
 };
+
+/** The place of the trigger (`triggers.ts`): on his shield, between the drum and the head. */
+const TRIGGER_AT: Vec3 = [0, 8, 15];
 
 /** The number of white tufts on the rim of the dandelion clock. More seeds show more tufts. */
 const TUFTS = 16;
@@ -449,6 +453,7 @@ const root: Part = {
     CLOCK_PART,
     DRUM,
     FEED,
+    triggerPart(TRIGGER_AT),
     {
       // The barrels of the "Kernspucker". Seven has one barrel for each stone of a shot: one, or
       // two with the double barrel. A barrel is longer and thicker than the spray nozzle.
@@ -693,6 +698,7 @@ function gear(input: FigureInput): Pose {
       drum: { grow: 0 },
       feed: { grow: 0 },
       barrel: { grow: 0 },
+      trigger: { grow: 0 },
       lens: { grow: 0 },
       "clock-ball": { grow: share > 0 ? 0.45 + 0.55 * share : 0 },
     };
@@ -710,6 +716,7 @@ function gear(input: FigureInput): Pose {
       drum: { grow: 0 },
       feed: { grow: 0 },
       barrel: { grow: 0 },
+      trigger: { grow: 0 },
       "lens-ring": { grow: 1 + 0.04 * (level - 1) },
     };
   }
@@ -721,6 +728,7 @@ function gear(input: FigureInput): Pose {
       drum: { grow: 0 },
       feed: { grow: 0 },
       barrel: { grow: 0 },
+      trigger: { grow: 0 },
       "nozzle-tip": { grow: [1 + 0.12 * (level - 1), 1, 1] },
     };
   }
@@ -756,6 +764,7 @@ function gear(input: FigureInput): Pose {
   for (const each of ["fan", "sight"] as const) {
     pose[TOP_PART_NAMES[each]] = top === each ? { move: along } : { grow: 0 };
   }
+  Object.assign(pose, triggerPose(input));
   for (let stone = 1; stone <= STONES; stone++) {
     // The stones with the low numbers are in the outer ring. They go first.
     if (stone <= STONES - shown) pose[`seed-${String(stone)}`] = { grow: 0 };
@@ -808,7 +817,7 @@ function heartbeat(input: FigureInput): Pose {
 
 /** The parts of each weapon that pop when Seven takes it. */
 const WEAPON_PARTS: Record<WeaponName, string[]> = {
-  seeds: ["drum", "barrel"],
+  seeds: ["drum", "barrel", "trigger"],
   spray: ["tank", "nozzle"],
   lens: ["lens"],
   dandelion: ["clock"],

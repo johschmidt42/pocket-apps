@@ -162,6 +162,30 @@ export type LessonHint =
   | "baleStrike"
   | "baleRiders"
   | "balesCalm"
+  | "organ"
+  | "organChord"
+  | "organFull"
+  | "organEnds"
+  | "curtain"
+  | "curtainPrey"
+  | "curtainMother"
+  | "curtainGoal"
+  | "curtainEnds"
+  | "echoLake"
+  | "echoCrystals"
+  | "echoOlm"
+  | "echoGoal"
+  | "echoEnds"
+  | "chestnuts"
+  | "chestnutGoal"
+  | "chestnutGiant"
+  | "chestnutsOver"
+  | "kite"
+  | "kiteMoths"
+  | "kiteFlies"
+  | "frost"
+  | "frostWarm"
+  | "frostSun"
   | "heart";
 
 /** Starts a lesson with its first step. The game calls it for a new game of a lesson. */
@@ -340,6 +364,8 @@ export const SPOTS: Record<ShopStand, { x: number; y: number }> = {
   barrel: { x: -100, y: -52 },
   pot: { x: -100, y: -52 },
   flower: { x: -100, y: -52 },
+  geode: { x: -100, y: -52 },
+  pumpkin: { x: -100, y: -52 },
   mark: { x: 0, y: 0 },
 };
 
@@ -373,6 +399,8 @@ export const FLIGHTS: Record<ShopStand, { seconds: number; swing: number }> = {
   barrel: { seconds: 4, swing: 110 },
   pot: { seconds: 4, swing: 110 },
   flower: { seconds: 4, swing: 110 },
+  geode: { seconds: 4, swing: 110 },
+  pumpkin: { seconds: 4, swing: 110 },
 };
 
 /**

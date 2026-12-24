@@ -21,6 +21,8 @@ describe("the overview of all that the mechanic sells", () => {
       "chapter5",
       "chapter6",
       "chapter7",
+      "chapter8",
+      "chapter9",
     ]);
     expect(partsOf(stepsOfUpgrade("strength"))).toEqual([
       "chapter1",

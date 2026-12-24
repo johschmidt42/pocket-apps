@@ -64,7 +64,15 @@ export type WaveItem = z.infer<typeof waveItemSchema>;
 export const WAVE_ITEMS: readonly WaveItem[] = [...WAVE_CHOICES, RANDOM];
 
 /** The families of the enemies on the setup screen: it shows one family at a time. */
-export const FAMILIES = ["ants", "wings", "beetles", "crawlers", "field"] as const;
+export const FAMILIES = [
+  "ants",
+  "wings",
+  "beetles",
+  "crawlers",
+  "field",
+  "cave",
+  "autumn",
+] as const;
 export type Family = (typeof FAMILIES)[number];
 
 /** The choices of each family. Each choice of a wave is in one family. */
@@ -131,6 +139,10 @@ export const FAMILY_CHOICES: Record<Family, readonly (typeof WAVE_CHOICES)[numbe
   ],
   // The guests of the sunflower field (chapter 7): the wings and the beetles are full.
   field: ["locusts", "clickbeetles", "crabspiders", "robberflies", "cicadas"],
+  // The guests of the cave (chapter 8).
+  cave: ["springtails", "cavecrickets", "trapdoors", "whipspiders", "spitters"],
+  // The guests of the autumn garden (chapter 9).
+  autumn: ["admirals", "acornweevils", "ivybees", "craneflies", "wintermoths"],
 };
 
 /** The family of an item of a wave, or `null`: the dice has none. */
@@ -294,6 +306,16 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
   cicadas: ["cicadas"],
   locusts: ["locusts"],
   clickbeetles: ["clickbeetles"],
+  springtails: ["springtails"],
+  cavecrickets: ["cavecrickets"],
+  trapdoors: ["trapdoors"],
+  whipspiders: ["whipspiders"],
+  spitters: ["spitters"],
+  ivybees: ["ivybees"],
+  craneflies: ["craneflies"],
+  admirals: ["admirals"],
+  acornweevils: ["acornweevils"],
+  wintermoths: ["wintermoths"],
   all: ["ants", "mosquitoes", "caterpillars", "earwigs", "beetles", "bombardiers"],
 };
 
@@ -387,6 +409,8 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     lamps: wave.lamps,
     flytraps: wave.flytraps,
     seedheads: wave.seedheads,
+    cocoons: wave.cocoons,
+    husks: wave.husks,
     ants: block(wave.ants),
     carpenters: block(wave.carpenters),
     fireants: block(wave.fireants),
@@ -452,6 +476,16 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     cicadas: withCount(wave.cicadas),
     locusts: withCount(wave.locusts),
     clickbeetles: withCount(wave.clickbeetles),
+    springtails: withCount(wave.springtails),
+    cavecrickets: withCount(wave.cavecrickets),
+    trapdoors: withCount(wave.trapdoors),
+    whipspiders: withCount(wave.whipspiders),
+    spitters: withCount(wave.spitters),
+    ivybees: withCount(wave.ivybees),
+    craneflies: withCount(wave.craneflies),
+    admirals: withCount(wave.admirals),
+    acornweevils: withCount(wave.acornweevils),
+    wintermoths: withCount(wave.wintermoths),
     weavers: withCount(wave.weavers),
     argiopes: withCount(wave.argiopes),
     mothers: withCount(wave.mothers),
@@ -475,6 +509,11 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     greenKnight: wave.greenKnight,
     knightSquires: wave.knightSquires,
     knightShields: wave.knightShields,
+    greatWeaver: wave.greatWeaver,
+    weaverNets: wave.weaverNets,
+    weaverCocoons: wave.weaverCocoons,
+    weaverlings: wave.weaverlings,
+    thornKing: wave.thornKing,
     centipede: wave.centipede,
     centipedeSegments: wave.centipedeSegments,
     harvestman: wave.harvestman,
@@ -506,8 +545,18 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     blackBiker: wave.blackBiker,
     bikerPosts: wave.bikerPosts,
     bikerBees: wave.bikerBees,
+    watchman: wave.watchman,
+    watchCrystals: wave.watchCrystals,
     diva: wave.diva,
     divaChoir: wave.divaChoir,
+    theCount: wave.theCount,
+    countMoths: wave.countMoths,
+    countBats: wave.countBats,
+    fogCrow: wave.fogCrow,
+    crowThings: wave.crowThings,
+    drillmaster: wave.drillmaster,
+    drillGrubs: wave.drillGrubs,
+    drillLogs: wave.drillLogs,
     // The aphids come only in a lesson: the amount does not change them.
     aphids: wave.aphids,
     // The rain comes only in its level: the amount does not change it.
@@ -536,6 +585,12 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     pinwheel: wave.pinwheel,
     harvester: wave.harvester,
     bales: wave.bales,
+    organ: wave.organ,
+    glowCurtain: wave.glowCurtain,
+    echoLake: wave.echoLake,
+    chestnuts: wave.chestnuts,
+    kite: wave.kite,
+    frost: wave.frost,
   };
   return withoutEmpty(scaledWave);
 }

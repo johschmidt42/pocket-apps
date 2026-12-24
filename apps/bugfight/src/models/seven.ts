@@ -3,6 +3,7 @@ import { SHELL_COLORS, type SevenColor, type ShellColors } from "../content/seve
 import { FEW_SPOTS } from "../content/tuning.ts";
 import { barrelOf, DANDELION, SEED_SHOOTER, seedsOf, type WeaponName } from "../content/weapons.ts";
 import { SEVEN_TOPS, TOP_PART_NAMES } from "./attachments.ts";
+import { triggerPart, triggerPose } from "./triggers.ts";
 import { acornCap } from "./talismans.ts";
 import {
   gainGrow,
@@ -290,6 +291,9 @@ function tubeChain(
  * The barrel and the nozzle come out of the front of his head. The barrel ends where the shots start (`MUZZLE_Y`).
  */
 const WEAPON_AT: Vec3 = [0, 26, HEAD_AT[2] - 5];
+
+/** The place of the trigger (`triggers.ts`): on his shield, between the drum and the head. */
+const TRIGGER_AT: Vec3 = [0, 23, 24];
 
 /** The number of white tufts on the rim of the dandelion clock. More seeds show more tufts. */
 const TUFTS = 16;
@@ -1250,6 +1254,7 @@ const root: Part = {
     CLOCK_PART,
     DRUM,
     BARREL,
+    triggerPart(TRIGGER_AT),
     ...pair(wingPart("wing-right", true)),
     // A second picture of the wing at another moment of the beat. It makes the beat look fast.
     ...pair({ ...wingPart("wing-ghost-right", false), at: [13, 8, -10.5] }),
@@ -1439,7 +1444,7 @@ function spots({ spots: left, spotGain }: FigureInput, popTime: number | null): 
 
 /** The parts of each weapon: they pop when Seven takes it, and they hide while he carries another weapon. */
 export const WEAPON_PARTS: Record<WeaponName, string[]> = {
-  seeds: ["drum", "barrel"],
+  seeds: ["drum", "barrel", "trigger"],
   spray: ["tank", "nozzle"],
   lens: ["lens"],
   dandelion: ["clock"],
@@ -1501,6 +1506,7 @@ function seedsGear(input: FigureInput, level: number): Pose {
   for (const each of ["fan", "sight"] as const) {
     pose[TOP_PART_NAMES[each]] = top === each ? { move: along } : { grow: 0 };
   }
+  Object.assign(pose, triggerPose(input));
   for (let stone = 1; stone <= STONES; stone++) {
     // The stones with the low numbers are in the outer ring. They go first.
     if (stone <= STONES - shown) pose[`seed-${String(stone)}`] = { grow: 0 };

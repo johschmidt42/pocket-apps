@@ -64,6 +64,7 @@ function shapeOf(shape: Shape, detail: 1 | 2): BufferGeometry {
     case "leaf":
     case "picture":
     case "globe":
+    case "thorns":
       throw new Error(`A part batch has no shape "${shape.kind}".`);
   }
 }

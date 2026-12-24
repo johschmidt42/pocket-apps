@@ -34,7 +34,7 @@ const whole = (text: string) => (_: string, element: Element | null) =>
 
 const STOCK: Stock = {
   upgrades: { strength: 2, magazine: 1, charges: 0 },
-  waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0 },
+  waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0, trigger: 0 },
   specials: ["rocket", "silk"],
   powerSteps: 1,
   talismans: ["pouch", "acorn"],
@@ -345,7 +345,12 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
       ways: { pierce: 1 },
       forks: { ...NO_FORKS, core: "pierce" },
     },
-    shop: { stock: { ...STOCK, waySteps: { stones: 4, barrel: 1, drum: 0, coating: 0, top: 0 } } },
+    shop: {
+      stock: {
+        ...STOCK,
+        waySteps: { stones: 4, barrel: 1, drum: 0, coating: 0, top: 0, trigger: 0 },
+      },
+    },
   });
   expect(
     screen.getByRole("button", {
@@ -368,7 +373,12 @@ it("sells the other way of a fork and the next steps of a way later, and says wh
 it("shows all steps of a way in the bubble, also the ones of a later chapter", async () => {
   workshop({
     progress: { ways: { split: 2 }, forks: { ...NO_FORKS, core: "split" } },
-    shop: { stock: { ...STOCK, waySteps: { stones: 2, barrel: 0, drum: 0, coating: 0, top: 0 } } },
+    shop: {
+      stock: {
+        ...STOCK,
+        waySteps: { stones: 2, barrel: 0, drum: 0, coating: 0, top: 0, trigger: 0 },
+      },
+    },
   });
   await userEvent
     .setup()
@@ -398,7 +408,14 @@ it("has room for the three forks in chapter 7: the drums, the snowberries, and t
     progress: {
       pollen: 400,
       ways: { refill: 1 },
-      forks: { core: "pierce", coat: "none", barrel: "long", drum: "refill", top: "none" },
+      forks: {
+        core: "pierce",
+        coat: "none",
+        barrel: "long",
+        drum: "refill",
+        top: "none",
+        trigger: "plain",
+      },
     },
     shop: { stock: { ...STOCKS_OF_CHAPTER_7.first, talismans: ["maple", "nettle"] } },
   });
@@ -486,7 +503,14 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
     progress: {
       pollen: 600,
       ways: { pierce: 1, resin: 1, double: 2 },
-      forks: { core: "pierce", coat: "resin", barrel: "double", drum: "refill", top: "none" },
+      forks: {
+        core: "pierce",
+        coat: "resin",
+        barrel: "double",
+        drum: "refill",
+        top: "none",
+        trigger: "plain",
+      },
       upgrades: { strength: 4, magazine: 3, charges: 0 },
     },
     shop: { stock: { ...STOCK_OF_CHAPTER_4, talismans: ["airbell", "pearl"] } },
@@ -522,7 +546,14 @@ it("sells the attachment in chapter 5: four trays with two ways, and the strengt
     progress: {
       pollen: 900,
       ways: { pierce: 3, chili: 2, long: 3, sight: 1 },
-      forks: { core: "pierce", coat: "chili", barrel: "long", drum: "plain", top: "sight" },
+      forks: {
+        core: "pierce",
+        coat: "chili",
+        barrel: "long",
+        drum: "plain",
+        top: "sight",
+        trigger: "plain",
+      },
     },
     shop: { stock: { ...STOCKS_OF_CHAPTER_5.second, talismans: ["rubber", "pearl"] } },
   });

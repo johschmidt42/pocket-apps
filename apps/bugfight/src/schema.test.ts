@@ -4,8 +4,8 @@ import { DEFAULT_ROUND } from "./content/rounds.ts";
 import { schema } from "./schema.ts";
 
 describe("the data file of Bugfight", () => {
-  it("is at schema version 22: the old key is gone", () => {
-    expect(currentVersion(schema)).toBe(23);
+  it("is at schema version 24: the weapon has a trigger", () => {
+    expect(currentVersion(schema)).toBe(24);
   });
 
   it("starts with the default setup and no records", () => {
@@ -20,7 +20,14 @@ describe("the data file of Bugfight", () => {
       pollen: 0,
       upgrades: { strength: 0, magazine: 0, charges: 0 },
       spots: 7,
-      forks: { core: "plain", coat: "none", barrel: "single", drum: "plain", top: "none" },
+      forks: {
+        core: "plain",
+        coat: "none",
+        barrel: "single",
+        drum: "plain",
+        top: "none",
+        trigger: "plain",
+      },
       ways: {},
       specials: { owned: ["silk"], worn: ["silk"], places: 1 },
       powers: {},
@@ -36,8 +43,15 @@ describe("the data file of Bugfight", () => {
   it("keeps the things of the later chapters: the coating, the drums, the snowberries, the talismans and the third place", () => {
     const campaign = {
       ...schema.initial().campaign,
-      forks: { core: "pierce", coat: "resin", barrel: "long", drum: "finale", top: "sight" },
-      ways: { pierce: 3, resin: 2, long: 2, refill: 1, finale: 2 },
+      forks: {
+        core: "pierce",
+        coat: "resin",
+        barrel: "long",
+        drum: "finale",
+        top: "sight",
+        trigger: "drawn",
+      },
+      ways: { pierce: 3, resin: 2, long: 2, refill: 1, finale: 2, drawn: 3 },
       upgrades: { strength: 4, magazine: 3, charges: 2 },
       specials: { owned: ["rocket", "berries"], worn: ["berries"], places: 2 },
       powers: { rocket: 3, berries: 1 },

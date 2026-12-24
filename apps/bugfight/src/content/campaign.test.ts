@@ -100,6 +100,8 @@ describe("the campaign", () => {
       "chapter5",
       "chapter6",
       "chapter7",
+      "chapter8",
+      "chapter9",
     ]);
     expect(CAMPAIGN[0]?.scene).toBe("garden");
     expect(CAMPAIGN_LEVELS.map(({ level }) => level.id)).toEqual(LEVEL_IDS);
@@ -144,20 +146,22 @@ describe("the campaign", () => {
       ({ level }) => level.kind === "workshop" && level.fork !== undefined,
     );
     expect(forks.map(({ level }) => level)).toEqual(
-      [1, 2, 4, 5, 7].map((chapterOf) => CAMPAIGN[chapterOf]?.levels[0]),
+      [1, 2, 4, 5, 7, 8].map((chapterOf) => CAMPAIGN[chapterOf]?.levels[0]),
     );
     const gifts = CAMPAIGN.map(({ levels: [first] }) =>
       first?.kind === "workshop" ? (first.gifts ?? null) : null,
     );
     expect(gifts).toEqual([
       ...[null, null, null, ["firefly", "butterfly"]],
-      ...[null, null, ["holster"], null],
+      ...[null, null, ["holster"], null, null, null],
     ]);
     expect(levelOf("potting-workshop")).toMatchObject({ kind: "workshop", greeting: "sun" });
     expect(levelOf("field-workshop")).toMatchObject({ kind: "workshop", greeting: "harvest" });
-    expect(CAMPAIGN.slice(-2).map((part) => part.levels[0]?.id)).toEqual([
+    expect(CAMPAIGN.slice(-4).map((part) => part.levels[0]?.id)).toEqual([
       "potting-workshop",
       "field-workshop",
+      "cave-workshop",
+      "autumn-workshop",
     ]);
     // The two mini bosses: the bullet ant first, at least 3 levels before the seed cracker (the user, 2026-12-10).
     const ids = chapter?.levels.map((level) => level.id) ?? [];
@@ -250,6 +254,8 @@ describe("the campaign", () => {
       chapter5: [...first, "berries", "balsam", "cork"],
       chapter6: [...first, "berries", "balsam", "cork", "doll"],
       chapter7: [...first, "berries", "balsam", "cork", "doll", "spring", "vortex"],
+      chapter8: [...first, "berries", "balsam", "cork", "doll", "spring", "vortex"],
+      chapter9: [...first, "berries", "balsam", "cork", "doll", "spring", "vortex"],
     };
     for (const { id, part, stock } of shops) {
       // The corks come after the fork of chapter 5, and the air vortex after the Diva.
@@ -454,6 +460,12 @@ describe("the campaign", () => {
       ["diva", "little-heart"],
       ["black-biker", "little-heart"],
       ["green-knight", "heart"],
+      ["blind-watchman", "little-heart"],
+      ["the-count", "little-heart"],
+      ["great-weaver", "heart"],
+      ["drillmaster", "little-heart"],
+      ["fog-crow", "little-heart"],
+      ["thorn-king", "heart"],
     ]);
   });
 
@@ -606,6 +618,26 @@ describe("the campaign", () => {
       "stubble-field": 2,
       "rolling-bales": 2,
       scarecrow: 2,
+      "cave-mouth": 0,
+      dripstones: 0,
+      "dripstone-organ": 0,
+      "crystal-hall": 0,
+      "silk-gallery": 1,
+      "glowing-curtain": 1,
+      trapdoors: 1,
+      "black-lake": 2,
+      "the-echo": 2,
+      "the-larder": 2,
+      windfall: 0,
+      "under-the-oak": 0,
+      "chestnut-rain": 0,
+      "ivy-wall": 0,
+      "pumpkin-patch": 1,
+      "the-kite": 1,
+      "morning-fog": 1,
+      "cold-night": 2,
+      "first-frost": 2,
+      "last-feast": 2,
     });
   });
 

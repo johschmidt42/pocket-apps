@@ -1,7 +1,13 @@
 import type { LampPlan } from "./lamps.ts";
 import type { FlytrapPlan } from "./flytraps.ts";
 import type { SeedheadPlan } from "./seedheads.ts";
+import type { CocoonPlan } from "./hanging-cocoons.ts";
+import type { SpitterGroup, WhipSpiderGroup } from "./spinners.ts";
+import type { HuskPlan } from "./husks.ts";
 import type { PinwheelGroup } from "./pinwheel.ts";
+import type { OrganGroup } from "./dripstone-organ.ts";
+import type { CurtainGroup } from "./glow-curtain.ts";
+import type { EchoGroup } from "./echo-lake.ts";
 import type { FeedingGroup } from "./feeding.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import {
@@ -36,6 +42,9 @@ import type { FroghopperGroup, FungusGnatGroup, WhiteflyGroup } from "./pests.ts
 import type { OwlButterflyGroup } from "./owlbutterflies.ts";
 import type { CicadaGroup, CrabSpiderGroup, RobberFlyGroup } from "./hunters.ts";
 import type { ClickBeetleGroup, LocustGroup } from "./hoppers.ts";
+import type { CaveCricketGroup, SpringtailGroup, TrapdoorGroup } from "./cave-jumpers.ts";
+import type { CraneFlyGroup, IvyBeeGroup } from "./ivy-guests.ts";
+import type { AcornWeevilGroup, AdmiralGroup, WinterMothGroup } from "./autumn-fliers.ts";
 import type { SceneName } from "./scenes.ts";
 import type { PuffballGroup } from "./puffballs.ts";
 import type { RollerGroup } from "./rollers.ts";
@@ -45,6 +54,9 @@ import type { CoalGroup } from "./coal.ts";
 import type { PearlGroup } from "./pearl.ts";
 import type { FrogGroup } from "./frog.ts";
 import type { StormGroup } from "./storm.ts";
+import type { ChestnutGroup } from "./chestnuts.ts";
+import type { KiteGroup } from "./kite.ts";
+import type { FrostGroup } from "./frost.ts";
 import type { CandleGroup } from "./candles.ts";
 import type { PoisonGroup } from "./poison.ts";
 import type { HarvesterGroup } from "./harvester.ts";
@@ -78,8 +90,19 @@ import {
   type BlackBikerGroup,
 } from "./blackbiker.ts";
 import { DIVA, type DivaChoirGroup, type DivaGroup } from "./diva.ts";
+import { WATCHMAN, type WatchCrystalGroup, type WatchmanGroup } from "./watchman.ts";
+import { THE_COUNT, type CountGroup, type CountGuestGroup } from "./count.ts";
+import { FOG_CROW, type CrowThingGroup, type FogCrowGroup } from "./fogcrow.ts";
+import {
+  DRILLMASTER,
+  type DrillGrubGroup,
+  type DrillLogGroup,
+  type DrillmasterGroup,
+} from "./drillmaster.ts";
 import { IRON_WOODLOUSE, type IronPartGroup, type IronWoodlouseGroup } from "./ironwoodlouse.ts";
 import { GREEN_KNIGHT, type GreenKnightGroup, type KnightCourtGroup } from "./greenknight.ts";
+import { GREAT_WEAVER, type GreatWeaverGroup, type WeaverPreyGroup } from "./greatweaver.ts";
+import { THORN_KING, type ThornKingGroup } from "./thornking.ts";
 import { MANTIS, type MantisBroodGroup, type MantisGroup } from "./mantis.ts";
 import { STAG_BEETLE, type StagBeetleGroup, type StagBranchGroup } from "./stagbeetle.ts";
 import {
@@ -153,6 +176,10 @@ export type Wave = {
   flytraps?: FlytrapPlan;
   /** The ripe heads of the sunflower field (chapter 7). */
   seedheads?: SeedheadPlan;
+  /** The cocoons of the cave (chapter 8). */
+  cocoons?: CocoonPlan;
+  /** The chestnut husks of the autumn garden (chapter 9). */
+  husks?: HuskPlan;
   ants?: AntGroup;
   /** The block of carpenter ants: a block as the one of the flying ants. */
   carpenters?: AntGroup;
@@ -274,9 +301,23 @@ export type Wave = {
   blackBiker?: BlackBikerGroup;
   bikerPosts?: BikerPostGroup;
   bikerBees?: BikerBeeGroup;
+  /** The Blind Watchman: a mini boss of chapter 8 (see `content/watchman.ts`), and the crystals of his hall. */
+  watchman?: WatchmanGroup;
+  watchCrystals?: WatchCrystalGroup;
   /** The Diva: a mini boss of chapter 7, and the old shells of her chorus (see `content/diva.ts`). */
   diva?: DivaGroup;
   divaChoir?: DivaChoirGroup;
+  /** The Count: a mini boss of chapter 8 (see `content/count.ts`), the herald moths and the small bats of his fight. */
+  theCount?: CountGroup;
+  countMoths?: CountGuestGroup;
+  countBats?: CountGuestGroup;
+  /** The Fog Crow: a mini boss of chapter 9, and her shiny things (see `content/fogcrow.ts`). */
+  fogCrow?: FogCrowGroup;
+  crowThings?: CrowThingGroup;
+  /** The Drillmaster: a mini boss of chapter 9 (see `content/drillmaster.ts`), his grubs and his logs. */
+  drillmaster?: DrillmasterGroup;
+  drillGrubs?: DrillGrubGroup;
+  drillLogs?: DrillLogGroup;
   /** The wasp queen: the boss of chapter 3 (see `content/waspqueen.ts`), her walls of paper and her guard. */
   waspQueen?: WaspQueenGroup;
   paperWalls?: PaperWallGroup;
@@ -302,6 +343,13 @@ export type Wave = {
   greenKnight?: GreenKnightGroup;
   knightSquires?: KnightCourtGroup;
   knightShields?: KnightCourtGroup;
+  /** The Great Weaver: the boss of chapter 8 (see `content/greatweaver.ts`), her nets, her cocoons and her young. */
+  greatWeaver?: GreatWeaverGroup;
+  weaverNets?: WeaverPreyGroup;
+  weaverCocoons?: WeaverPreyGroup;
+  weaverlings?: WeaverPreyGroup;
+  /** The Thorn King: the boss of chapter 9 (see `content/thornking.ts`). */
+  thornKing?: ThornKingGroup;
   /** The aphids: only in a lesson of the tutorial (see `content/campaign.ts`). */
   aphids?: AphidGroup;
   /** A shower of rain: only in the hazard level of the tutorial (see `content/campaign.ts`). */
@@ -350,6 +398,18 @@ export type Wave = {
   harvester?: HarvesterGroup;
   /** The bales of straw in the storm: only in their hazard level of chapter 7 (`content/bales.ts`). */
   bales?: BaleGroup;
+  /** The dripstone organ: only in its hazard level of chapter 8 (see `content/dripstone-organ.ts`). */
+  organ?: OrganGroup;
+  /** The curtains of glue: only in their hazard level of chapter 8 (see `content/glow-curtain.ts`). */
+  glowCurtain?: CurtainGroup;
+  /** The dark lake with its rings of light: only in its hazard level of chapter 8 (see `content/echo-lake.ts`). */
+  echoLake?: EchoGroup;
+  /** The horse chestnut in the wind: only in its hazard level of chapter 9 (see `content/chestnuts.ts`). */
+  chestnuts?: ChestnutGroup;
+  /** The paper kite in the storm: only in its hazard level of chapter 9 (see `content/kite.ts`). */
+  kite?: KiteGroup;
+  /** The ice that grows into the field: only in its hazard level of chapter 9 (see `content/frost.ts`). */
+  frost?: FrostGroup;
   /** The block of mealybugs, each one with the ant that carries it (see `content/mealybugs.ts`). */
   mealybugs?: AntGroup;
   /** The owl butterflies on their loops (see `content/owlbutterflies.ts`). */
@@ -362,6 +422,20 @@ export type Wave = {
   locusts?: LocustGroup;
   /** The click beetles (see `content/hoppers.ts`). */
   clickbeetles?: ClickBeetleGroup;
+  /** Three guests of the cave (see `content/cave-jumpers.ts`): the springtails, the cave crickets and the trapdoor spiders. */
+  springtails?: SpringtailGroup;
+  cavecrickets?: CaveCricketGroup;
+  trapdoors?: TrapdoorGroup;
+  /** Two spiders of the cave (see `content/spinners.ts`): the whip spiders on their slabs, the spitting spiders on ropes. */
+  whipspiders?: WhipSpiderGroup;
+  spitters?: SpitterGroup;
+  /** Two guests of the autumn garden (see `content/ivy-guests.ts`): the ivy bees in their balls, and the crane flies. */
+  ivybees?: IvyBeeGroup;
+  craneflies?: CraneFlyGroup;
+  /** Three guests of the autumn garden (see `content/autumn-fliers.ts`): the red admirals, the acorn weevils, the winter moths. */
+  admirals?: AdmiralGroup;
+  acornweevils?: AcornWeevilGroup;
+  wintermoths?: WinterMothGroup;
 };
 
 /** The group of a wave that each kind of enemy reads. The nests and the wasps share one group. */
@@ -496,14 +570,40 @@ export const GROUP_OF = {
   atlasmoth: "atlasMoth",
   locust: "locusts",
   clickbeetle: "clickbeetles",
+  springtail: "springtails",
+  cavecricket: "cavecrickets",
+  trapdoor: "trapdoors",
+  whipspider: "whipspiders",
+  spitter: "spitters",
+  ivybee: "ivybees",
+  cranefly: "craneflies",
+  admiral: "admirals",
+  acornweevil: "acornweevils",
+  wintermoth: "wintermoths",
+  wintermothfemale: "wintermoths",
   blackbiker: "blackBiker",
   bikerpost: "bikerPosts",
   bikerbee: "bikerBees",
+  watchman: "watchman",
+  watchcrystal: "watchCrystals",
   diva: "diva",
   divachoir: "divaChoir",
+  fogcrow: "fogCrow",
+  crowthing: "crowThings",
   greenknight: "greenKnight",
   knightsquire: "knightSquires",
   knightshield: "knightShields",
+  count: "theCount",
+  countmoth: "countMoths",
+  countbat: "countBats",
+  greatweaver: "greatWeaver",
+  weavernet: "weaverNets",
+  weavercocoon: "weaverCocoons",
+  weaverling: "weaverlings",
+  thornking: "thornKing",
+  drillmaster: "drillmaster",
+  drillgrub: "drillGrubs",
+  drilllog: "drillLogs",
 } as const satisfies Record<EnemyKindName, keyof Wave>;
 
 /** The type of the group of a kind of enemy. */
@@ -825,6 +925,16 @@ export const ENEMY_CHOICES = [
   "cicadas",
   "locusts",
   "clickbeetles",
+  "springtails",
+  "cavecrickets",
+  "trapdoors",
+  "whipspiders",
+  "spitters",
+  "ivybees",
+  "craneflies",
+  "admirals",
+  "acornweevils",
+  "wintermoths",
   "all",
 ] as const;
 
@@ -887,6 +997,16 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   cicadas: ["cicada"],
   locusts: ["locust"],
   clickbeetles: ["clickbeetle"],
+  springtails: ["springtail"],
+  cavecrickets: ["cavecricket"],
+  trapdoors: ["trapdoor"],
+  whipspiders: ["whipspider"],
+  spitters: ["spitter"],
+  ivybees: ["ivybee"],
+  craneflies: ["cranefly"],
+  admirals: ["admiral"],
+  acornweevils: ["acornweevil"],
+  wintermoths: ["wintermoth", "wintermothfemale"],
   all: ["ant", "mosquito", "caterpillar", "earwig", "beetle", "bombardier"],
 };
 
@@ -1064,6 +1184,26 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   locusts: { locusts: { count: 40 } },
   // 5 click beetles. Two of them dive at the same time: the others lie on their backs, or wait at the top.
   clickbeetles: { clickbeetles: { count: 5, top: 320 } },
+  // 48 springtails in 2 crowds. One flip scares the next ones: a crowd is a bowl of popcorn.
+  springtails: { springtails: { count: 48 } },
+  // 5 cave crickets on the side walls. Their feelers sweep the field: where a tip finds Seven, one leaps.
+  cavecrickets: { cavecrickets: { count: 5, top: 345 } },
+  // 6 trapdoor spiders under their lids. Trip threads lie around each lid.
+  trapdoors: { trapdoors: { count: 6, top: 350 } },
+  // 5 whip spiders on slabs. Their legs feel for Seven, and their whips sweep wide arcs.
+  whipspiders: { whipspiders: { count: 5, top: 385 } },
+  // 6 spitting spiders on 3 ropes. Their sticky ribbons stay in the air.
+  spitters: { spitters: { count: 6, top: 415 } },
+  // 2 balls of 19 ivy bees. Hits peel the bees off: they shoot and come back.
+  ivybees: { ivybees: { count: 38 } },
+  // 12 crane flies. A hit takes a leg, not a life, and the legs twitch on the floor.
+  craneflies: { craneflies: { count: 12, top: 300 } },
+  // 12 red admirals. They reel in loops, hiccup and bump into each other.
+  admirals: { admirals: { count: 12 } },
+  // 12 acorn weevils. Each third one comes on an acorn: a stone makes it roll.
+  acornweevils: { acornweevils: { count: 12 } },
+  // 13 winter moths with wings and 5 females without wings. The males leave stars of ice in the air.
+  wintermoths: { wintermoths: { count: 13, females: 5 } },
   // 30 ants, 2 squads of mosquitoes over the block, 8 caterpillars, 2 earwigs under the block, one beetle
   // under the block (it catches the stones for the ants, as a shield), and 2 bombardiers high over the squads.
   // One bombardier alone would float in the middle, right over Seven at the start: he shot it before its
@@ -1105,6 +1245,12 @@ export const BOSS_CHOICES = [
   "blackbiker",
   "diva",
   "greenknight",
+  "watchman",
+  "count",
+  "greatweaver",
+  "thornking",
+  "fogcrow",
+  "drillmaster",
 ] as const;
 
 export type BossChoice = (typeof BOSS_CHOICES)[number];
@@ -1121,6 +1267,8 @@ export const CHAPTER_BOSSES = [
   "ironwoodlouse",
   "mantis",
   "greenknight",
+  "greatweaver",
+  "thornking",
 ] as const satisfies BossChoice[];
 export type ChapterBoss = (typeof CHAPTER_BOSSES)[number];
 
@@ -1148,6 +1296,12 @@ export const BOSS_KINDS: Record<BossChoice, EnemyKindName[]> = {
   blackbiker: ["blackbiker"],
   diva: ["diva", "divachoir"],
   greenknight: ["greenknight"],
+  watchman: ["watchman"],
+  count: ["count", "countmoth", "countbat"],
+  greatweaver: ["greatweaver"],
+  thornking: ["thornking"],
+  fogcrow: ["fogcrow"],
+  drillmaster: ["drillmaster"],
 };
 
 /** The wave of each boss fight. */
@@ -1237,6 +1391,27 @@ export const BOSS_WAVES: Record<BossChoice, Wave> = {
     knightSquires: { count: 0 },
     knightShields: { count: 0 },
   },
+  // The crystals of his hall come with the ground.
+  watchman: { watchman: { top: 225 }, watchCrystals: { count: 3 } },
+  // His cries wake the moths, and he calls the small bats.
+  count: { theCount: { top: 195 }, countMoths: { count: 0 }, countBats: { count: 0 } },
+  // Her nets, her cocoons and her young come only in the fight.
+  greatweaver: {
+    greatWeaver: { hub: 90 },
+    weaverNets: { count: 0 },
+    weaverCocoons: { count: 0 },
+    weaverlings: { count: 0 },
+  },
+  // He sleeps under his heap of leaves.
+  thornking: { thornKing: { top: 215 } },
+  // The bottle cap of her entrance comes with the ground.
+  fogcrow: { fogCrow: { top: 430 }, crowThings: { count: 1 } },
+  // His grubs come only when he wakes them, and his logs only when he throws them.
+  drillmaster: {
+    drillmaster: { top: 215 },
+    drillGrubs: { count: 0 },
+    drillLogs: { count: 0 },
+  },
 };
 
 /** What the shared parts of a boss know of each boss (see `BossInfo`). A boss of a chapter has all 5 phases. */
@@ -1265,4 +1440,10 @@ export const BOSS_INFO: {
   blackbiker: BLACK_BIKER,
   diva: DIVA,
   greenknight: GREEN_KNIGHT,
+  watchman: WATCHMAN,
+  count: THE_COUNT,
+  greatweaver: GREAT_WEAVER,
+  thornking: THORN_KING,
+  fogcrow: FOG_CROW,
+  drillmaster: DRILLMASTER,
 };

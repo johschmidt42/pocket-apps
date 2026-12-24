@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { SEED_BARRELS, SEED_COATS, SEED_CORES, SEED_DRUMS, SEED_TOPS } from "./weapons.ts";
+import {
+  SEED_BARRELS,
+  SEED_COATS,
+  SEED_CORES,
+  SEED_DRUMS,
+  SEED_TOPS,
+  SEED_TRIGGERS,
+} from "./weapons.ts";
 
 /**
  * The forks of the "Kernspucker" (CAMPAIGN.md "Upgrades with a choice"). At a fork, the player takes one of two ways
@@ -15,13 +22,14 @@ import { SEED_BARRELS, SEED_COATS, SEED_CORES, SEED_DRUMS, SEED_TOPS } from "./w
  *   before, each chapter sold one more step).
  */
 
-/** The ways of the "Kernspucker" that the data file keeps: "plain", "none", "single", "plain" and "none" before a fork. */
+/** The ways of the "Kernspucker" that the data file keeps: "plain", "none", "single", "plain", "none" and "plain" before a fork. */
 export const forksSchema = z.object({
   core: z.enum(SEED_CORES),
   coat: z.enum(SEED_COATS),
   barrel: z.enum(SEED_BARRELS),
   drum: z.enum(SEED_DRUMS),
   top: z.enum(SEED_TOPS),
+  trigger: z.enum(SEED_TRIGGERS),
 });
 export type Forks = z.infer<typeof forksSchema>;
 
@@ -32,6 +40,7 @@ export const NO_FORKS: Forks = {
   barrel: "single",
   drum: "plain",
   top: "none",
+  trigger: "plain",
 };
 
 /**
@@ -64,8 +73,19 @@ export const COATING_FORK = { id: "coating", part: "coat", ways: ["chili", "resi
  */
 export const TOP_FORK = { id: "top", part: "top", ways: ["fan", "sight"] } as const;
 
+/**
+ * The fork of the trigger, the sixth fork (chapter 8): how Seven fires. Rapid fire (the longer he fires without a pause, the
+ * faster it gets) or a drawn shot (after a short rest, the first stone is a big one).
+ */
+export const TRIGGER_FORK = { id: "trigger", part: "trigger", ways: ["rapid", "drawn"] } as const;
+
 export type Fork =
-  typeof STONE_FORK | typeof BARREL_FORK | typeof DRUM_FORK | typeof COATING_FORK | typeof TOP_FORK;
+  | typeof STONE_FORK
+  | typeof BARREL_FORK
+  | typeof DRUM_FORK
+  | typeof COATING_FORK
+  | typeof TOP_FORK
+  | typeof TRIGGER_FORK;
 /** The name of a fork. */
 export type ForkId = Fork["id"];
 
@@ -76,6 +96,7 @@ export const FORK_WAYS = [
   ...DRUM_FORK.ways,
   ...COATING_FORK.ways,
   ...TOP_FORK.ways,
+  ...TRIGGER_FORK.ways,
 ] as const;
 export type ForkWay = (typeof FORK_WAYS)[number];
 
@@ -88,7 +109,7 @@ export type Ways = z.infer<typeof waysSchema>;
 
 /**
  * The pollen for the steps of a way of each fork after the first one. The first one comes with the way. The attachment of chapter 5 is
- * dearer: its steps make all shots better, against all enemies.
+ * dearer: its steps make all shots better, against all enemies. The trigger of chapter 8 costs the same.
  */
 export const WAY_STEP_PRICES: Record<ForkId, readonly number[]> = {
   stones: [150, 250, 500],
@@ -96,6 +117,7 @@ export const WAY_STEP_PRICES: Record<ForkId, readonly number[]> = {
   drum: [200, 300],
   coating: [200, 300],
   top: [280, 400],
+  trigger: [280, 400],
 };
 
 /** The steps of a way of this fork: the way itself, and one for each price. */
@@ -115,7 +137,14 @@ export const WAY_STEPS = Math.max(
 export type WaySteps = Record<ForkId, number>;
 
 /** The forks of the campaign. The bench and the table of all upgrades show them in this order. */
-export const FORKS: readonly Fork[] = [STONE_FORK, BARREL_FORK, DRUM_FORK, COATING_FORK, TOP_FORK];
+export const FORKS: readonly Fork[] = [
+  STONE_FORK,
+  BARREL_FORK,
+  DRUM_FORK,
+  COATING_FORK,
+  TOP_FORK,
+  TRIGGER_FORK,
+];
 
 /**
  * The pollen for the second way of a fork: very much, more than the pollen of all levels of chapter 1 before the second
@@ -147,6 +176,8 @@ const FORK_OF: Record<ForkWay, Fork> = {
   resin: COATING_FORK,
   fan: TOP_FORK,
   sight: TOP_FORK,
+  rapid: TRIGGER_FORK,
+  drawn: TRIGGER_FORK,
 };
 
 /** The fork of a way. */
@@ -178,8 +209,8 @@ export function stepOf(forks: Forks, ways: Ways, fork: Fork): number {
   return way === null ? 1 : (ways[way] ?? 1);
 }
 
-/** The parts of the "Kernspucker" with a way, in the order of the forks on the weapon: stones, coating, barrel, drum, top. */
-export const SEED_PARTS = ["core", "coat", "barrel", "drum", "top"] as const;
+/** The parts of the "Kernspucker" with a way, in the order of the forks on the weapon: stones, coating, barrel, drum, top, trigger. */
+export const SEED_PARTS = ["core", "coat", "barrel", "drum", "top", "trigger"] as const;
 export type SeedPart = (typeof SEED_PARTS)[number];
 
 /** The fork of each part. */
@@ -189,6 +220,7 @@ export const FORK_OF_PART: Record<SeedPart, Fork> = {
   barrel: BARREL_FORK,
   drum: DRUM_FORK,
   top: TOP_FORK,
+  trigger: TRIGGER_FORK,
 };
 
 /** The choices of a part in the free play: its way before the fork ("plain", "none", "single"), then the ways of its fork. */
@@ -204,14 +236,21 @@ const wayStep = z.number().int().min(1).max(WAY_STEPS);
  */
 export const freeGearSchema = z.object({
   forks: forksSchema,
-  steps: z.object({ core: wayStep, coat: wayStep, barrel: wayStep, drum: wayStep, top: wayStep }),
+  steps: z.object({
+    core: wayStep,
+    coat: wayStep,
+    barrel: wayStep,
+    drum: wayStep,
+    top: wayStep,
+    trigger: wayStep,
+  }),
 });
 export type FreeGear = z.infer<typeof freeGearSchema>;
 
 /** The free play before a choice: no way on any part, as at the start of the campaign. */
 export const NO_FREE_GEAR: FreeGear = {
   forks: NO_FORKS,
-  steps: { core: 1, coat: 1, barrel: 1, drum: 1, top: 1 },
+  steps: { core: 1, coat: 1, barrel: 1, drum: 1, top: 1, trigger: 1 },
 };
 
 /** The parts with this way of a part, or the same parts: the way is not one of the part. */

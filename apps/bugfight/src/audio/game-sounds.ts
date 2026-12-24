@@ -24,7 +24,7 @@ import { isDeathwatchFlying } from "../sim/deathwatch.ts";
 import { weatherOf } from "../sim/weather.ts";
 import { rumbleOf } from "../sim/cavein.ts";
 import { HIDES, soundFor } from "./event-sounds.ts";
-import { powered, powerOf, thumpOf } from "./power.ts";
+import { powered, powerOf, thumpOf, warmed } from "./power.ts";
 import type { SoundPlayer } from "./player.ts";
 import type { Sound } from "./sound.ts";
 import { createWatcher } from "./watch.ts";
@@ -117,10 +117,20 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "mantisnymph",
   // The old shells of the chorus of the Diva hang on their stalks.
   "divachoir",
+  // The grubs and the logs of the Drillmaster.
+  "drillgrub",
+  "drilllog",
   // The Green Knight rubs his wings only for his song. His squires have none yet.
   "greenknight",
   "knightsquire",
   "knightshield",
+  // The Great Weaver and her young run on threads.
+  "greatweaver",
+  "weavernet",
+  "weavercocoon",
+  "weaverling",
+  // The Thorn King walks and rolls.
+  "thornking",
   // Their king flies only in phase 3, and his wings rattle.
   "roachking",
   "roachkinghead",
@@ -161,6 +171,18 @@ const WINGLESS: ReadonlySet<EnemyKindName> = new Set([
   "deathwatchpart",
   // The post of the fence of the Black Biker.
   "bikerpost",
+  // The Blind Watchman walks, and his crystals stand.
+  "watchman",
+  "watchcrystal",
+  // The jumpers and the spiders of the cave, and the shiny things of the Fog Crow.
+  "springtail",
+  "cavecricket",
+  "trapdoor",
+  "whipspider",
+  "spitter",
+  "crowthing",
+  // The female of the winter moth walks: she has only stumps of wings.
+  "wintermothfemale",
   // The stag beetle walks. In his flight, he drones (`isDroning()`).
   "stagbeetle",
   "stagbranch",
@@ -253,7 +275,13 @@ function xOf(event: SimEvent, state: GameState): number | null {
     const enemy = state.enemies.find(({ id }) => id === event.id);
     return enemy === undefined ? null : toScreen(field, enemy).x;
   }
-  if (event.type === "seed-shot" || event.type === "power-shot" || event.type === "fluff-blown")
+  if (
+    event.type === "seed-shot" ||
+    event.type === "power-shot" ||
+    event.type === "trigger-drawn" ||
+    event.type === "drawn-shot" ||
+    event.type === "fluff-blown"
+  )
     return toScreen(field, state.player).x;
   return null;
 }
@@ -261,17 +289,18 @@ function xOf(event: SimEvent, state: GameState): number | null {
 /** The shots that sound deeper and louder at a higher fire power, with a bass under them (see `power.ts`). */
 const POWERED: ReadonlySet<SoundName> = new Set(["spit", "fluff"]);
 
-/** Plays a shot at the fire power of the level: the shot itself, and the bass under it. */
+/** Plays a shot at the fire power of the level: the shot itself, and the bass under it. A warm gun sounds higher. */
 function playShot(
   player: SoundPlayer,
   settings: SoundSettings,
   name: SoundName,
-  { level }: Pick<Player, "level">,
+  { level, trigger, triggerPull }: Pick<Player, "level" | "trigger" | "triggerPull">,
   pan?: number,
 ): void {
   const power = powerOf(level);
   const options = { times: 1, varied: settings.varied, ...(pan !== undefined && { pan }) };
-  player.play(powered(soundOf(name, candidateIn(settings, name)), power), options);
+  const shot = powered(soundOf(name, candidateIn(settings, name)), power);
+  player.play(warmed(shot, trigger === "rapid" ? triggerPull : 0), options);
   if (power > 0) {
     player.play(
       thumpOf(soundOf("powerThump", candidateIn(settings, "powerThump")), power),
@@ -314,6 +343,12 @@ const DUCKS: Partial<Record<SoundName, number>> = {
   dragonflyRoar: 1.8,
   caddisRoar: 1.8,
   giantMosquitoRoar: 1.8,
+  watchmanRoar: 1.8,
+  countRoar: 1.8,
+  greatWeaverRoar: 1.8,
+  drillRoar: 1.8,
+  crowRoar: 1.8,
+  thornRoar: 1.8,
   caterpillarRage: 1.5,
   crackerRage: 1.5,
   queenRage: 1.5,
@@ -324,6 +359,12 @@ const DUCKS: Partial<Record<SoundName, number>> = {
   dragonflyRage: 1.5,
   caddisRage: 1.5,
   giantMosquitoRage: 1.5,
+  watchmanRage: 1.5,
+  countRage: 1.5,
+  greatWeaverRage: 1.5,
+  drillRage: 1.5,
+  crowRage: 1.5,
+  thornRage: 1.5,
   cutterDeath: 2,
   bulletDeath: 2,
   stagDeath: 2,
@@ -370,6 +411,8 @@ const LASTING = [
   "musicMapCellar",
   "musicMapGreenhouse",
   "musicMapSunflowers",
+  "musicMapCave",
+  "musicMapAutumn",
   "musicFight",
   "musicPond",
   "musicPondStorm",
@@ -394,6 +437,10 @@ const LASTING = [
   "musicForestDeep",
   "musicForestBreeze",
   "musicCave",
+  "musicCaveSilk",
+  "musicCaveLake",
+  "musicAutumnFog",
+  "musicAutumnFrost",
   "musicNight",
   "musicBoss",
   "musicBossBullet",
@@ -414,9 +461,15 @@ const LASTING = [
   "musicBossMosquito",
   "musicBossDragonfly",
   "musicBossLeaf",
+  "musicBossWeaver",
+  "musicBossThorn",
   "musicBossBiker",
+  "musicBossWatchman",
   "musicBossAtlas",
+  "musicBossCount",
   "musicBossDiva",
+  "musicBossCrow",
+  "musicBossDrill",
   "musicRain",
   "ambGarden",
   "ambPond",

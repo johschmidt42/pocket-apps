@@ -1,7 +1,6 @@
+import { withPlaceThings } from "./place-things.ts";
 import type { FieldView } from "./field-view.ts";
-import { withLamps } from "./lamps.ts";
-import { withFlytraps } from "./flytraps.ts";
-import { NO_SEEDHEADS, withSeedheads } from "./seedheads.ts";
+import { NO_SEEDHEADS } from "./seedheads.ts";
 import { PINWHEEL, PINWHEEL_POLLEN } from "./pinwheel.ts";
 import { PEARL_POLLEN } from "./pearl.ts";
 import { STORM_POLLEN } from "./storm.ts";
@@ -23,6 +22,7 @@ import {
   COATING_FORK,
   TOP_FORK,
   DRUM_FORK,
+  TRIGGER_FORK,
   STONE_FORK,
   withWay,
   type Fork,
@@ -54,10 +54,16 @@ import { COAL, COAL_LAMPS, COAL_POLLEN } from "./coal.ts";
 import { PEARL } from "./pearl.ts";
 import { FROG } from "./frog.ts";
 import { STORM } from "./storm.ts";
+import { CHESTNUTS, CHESTNUTS_POLLEN } from "./chestnuts.ts";
+import { KITE, KITE_POLLEN } from "./kite.ts";
+import { FROST, FROST_POLLEN } from "./frost.ts";
 import { CANDLES, CANDLES_POLLEN } from "./candles.ts";
 import { FEEDING, FEEDING_POLLEN } from "./feeding.ts";
 import { POISON, POISON_POLLEN } from "./poison.ts";
 import { HARVESTER_GUESTS, HARVESTER_POLLEN } from "./harvester.ts";
+import { ORGAN, ORGAN_POLLEN } from "./dripstone-organ.ts";
+import { CURTAIN_CROWDS, CURTAIN_POLLEN, GLOW_CURTAINS } from "./glow-curtain.ts";
+import { ECHO_CROWDS, ECHO_OLMS, ECHO_POLLEN, ECHO_ROWS } from "./echo-lake.ts";
 import { HEAT, HEAT_POLLEN } from "./heat.ts";
 import { BALES, BALES_POLLEN } from "./bales.ts";
 import { MOUSETRAPS, MOUSETRAPS_POLLEN } from "./mousetraps.ts";
@@ -215,6 +221,40 @@ export const LEVEL_IDS = [
   "scarecrow",
   "knight-workshop",
   "green-knight",
+  "cave-workshop",
+  "cave-mouth",
+  "dripstones",
+  "dripstone-organ",
+  "crystal-hall",
+  "blind-watchman",
+  "watchman-workshop",
+  "silk-gallery",
+  "glowing-curtain",
+  "trapdoors",
+  "the-count",
+  "count-workshop",
+  "black-lake",
+  "the-echo",
+  "the-larder",
+  "weaver-workshop",
+  "great-weaver",
+  "autumn-workshop",
+  "windfall",
+  "under-the-oak",
+  "chestnut-rain",
+  "ivy-wall",
+  "drillmaster",
+  "drill-workshop",
+  "pumpkin-patch",
+  "the-kite",
+  "morning-fog",
+  "fog-crow",
+  "crow-workshop",
+  "cold-night",
+  "first-frost",
+  "last-feast",
+  "thorn-workshop",
+  "thorn-king",
 ] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
@@ -237,8 +277,15 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * last drop on the roof and the last guest are gone (`HEAT` in `content/heat.ts`), "Feeding Time", which lasts until
  * the flytraps are fed or its last swarm is gone (`FEEDING` in `content/feeding.ts`), the pinwheel, which lasts until its
  * last crowd is gone and the wheel took off (`PINWHEEL` in `content/pinwheel.ts`), the harvester, which lasts until its
- * last fuse blew and its tank gave its seeds (`HARVESTER` in `content/harvester.ts`), and the rolling bales of straw,
- * which play from the side and last until the last bale and the last guest are gone (`BALES` in `content/bales.ts`).
+ * last fuse blew and its tank gave its seeds (`HARVESTER` in `content/harvester.ts`), the rolling bales of straw,
+ * which play from the side and last until the last bale and the last guest are gone (`BALES` in `content/bales.ts`), the dripstone organ, which
+ * lasts until its last crowd is gone and it played its last piece (`ORGAN` in `content/dripstone-organ.ts`), the glowing
+ * curtain, which lasts until the last curtain of glue and the last guest are gone (`GLOW_CURTAIN` in
+ * `content/glow-curtain.ts`), the echo, which lasts until the way over the dark lake is over (`ECHO_LAKE` in
+ * `content/echo-lake.ts`), the chestnut rain, which lasts until the giant husk is cracked (`CHESTNUTS` in
+ * `content/chestnuts.ts`), the kite, which lasts until its last crowd is gone and its string breaks (`KITE` in
+ * `content/kite.ts`), and the first frost, which lasts until the sun comes up and breaks all ice (`FROST` in
+ * `content/frost.ts`).
  */
 export const HAZARDS = [
   "rain",
@@ -263,6 +310,12 @@ export const HAZARDS = [
   "pinwheel",
   "harvester",
   "bales",
+  "organ",
+  "curtain",
+  "echo",
+  "chestnuts",
+  "kite",
+  "frost",
 ] as const;
 export type Hazard = (typeof HAZARDS)[number];
 
@@ -285,6 +338,8 @@ const SIDE_HAZARDS: readonly Hazard[] = ["bales"];
  * - "barrel": the head of a large wine barrel in the vaulted cellar, with the bench of the mechanic under a hanging lamp.
  * - "pot": a large clay pot full of potting soil in the greenhouse, with the bench of the mechanic on the soil in the sun.
  * - "flower": the disc of a giant sunflower in the sunflower field, with its petals around the bench of the mechanic.
+ * - "geode": a round stone in the cave, broken open, with crystals around a floor of agate, in the light of glowing fungi.
+ * - "pumpkin": a giant pumpkin in the autumn garden, open at its top, with a warm light under its floor of boards.
  */
 export const SHOP_STANDS = [
   "tree",
@@ -297,6 +352,8 @@ export const SHOP_STANDS = [
   "barrel",
   "pot",
   "flower",
+  "geode",
+  "pumpkin",
 ] as const;
 export type ShopStand = (typeof SHOP_STANDS)[number];
 
@@ -343,7 +400,10 @@ export type ShopPlace = {
  * "iron" (just before the Iron Woodlouse). In the greenhouse: "sun" (the first workshop, on the potting bench), "veins" (after
  * the Walking Leaf), "dust" (after the Atlas Moth) and "prayer" (just before the praying mantis). In the sunflower field:
  * "harvest" (the fork of the drum, at the edge of the field), "encore" (after the Diva), "road" (after the Black Biker) and
- * "lances" (just before the Green Knight).
+ * "lances" (just before the Green Knight). In the cave: "dark" (the fork of the trigger, at the mouth), "watch" (after the Blind
+ * Watchman), "cape" (after the Count) and "thread" (just before the Great Weaver). In the autumn garden: "cider" (the first
+ * workshop, under the apple trees), "sawdust" (after the Drillmaster), "feathers" (after the Fog Crow) and "thorns" (just
+ * before the Thorn King).
  */
 export const WORKSHOP_GREETINGS = [
   "promise",
@@ -375,6 +435,14 @@ export const WORKSHOP_GREETINGS = [
   "encore",
   "road",
   "lances",
+  "dark",
+  "watch",
+  "cape",
+  "thread",
+  "cider",
+  "sawdust",
+  "feathers",
+  "thorns",
 ] as const;
 export type WorkshopGreeting = (typeof WORKSHOP_GREETINGS)[number];
 
@@ -388,6 +456,8 @@ export const PART_IDS = [
   "chapter5",
   "chapter6",
   "chapter7",
+  "chapter8",
+  "chapter9",
 ] as const;
 export type PartId = (typeof PART_IDS)[number];
 
@@ -395,7 +465,12 @@ export type PartId = (typeof PART_IDS)[number];
  * The parts whose map has no painted picture yet (`MAP_PICTURES`; a test checks that both agree). Their map shows the scene of the
  * game behind a dark veil, thus the game draws it.
  */
-export const PARTS_WITHOUT_PICTURE: readonly PartId[] = ["chapter6", "chapter7"];
+export const PARTS_WITHOUT_PICTURE: readonly PartId[] = [
+  "chapter6",
+  "chapter7",
+  "chapter8",
+  "chapter9",
+];
 
 /**
  * One step of a lesson (`sim/lesson.ts`). It shows a hint and waits until Seven does what it asks:
@@ -575,6 +650,7 @@ function allSteps(...forks: ForkId[]): WaySteps {
     drum: steps("drum"),
     coating: steps("coating"),
     top: steps("top"),
+    trigger: steps("trigger"),
   };
 }
 const ALL_POWERS = POWER_PRICES.length;
@@ -721,6 +797,21 @@ export const STOCKS_OF_CHAPTER_7 = {
 } satisfies Record<string, PlannedStock>;
 
 /**
+ * The stock of all workshops of chapter 8 (Claude's plan, 2026-12-23). New is the fork of the trigger, with all its steps. All
+ * other upgrades have their last steps in chapter 7: the player who has them saves his pollen for the trigger.
+ */
+export const STOCK_OF_CHAPTER_8: PlannedStock = {
+  ...CHAPTER_7_THIRD,
+  waySteps: allSteps("stones", "barrel", "coating", "top", "drum", "trigger"),
+};
+
+/**
+ * The stock of all workshops of chapter 9 (Claude's plan, 2026-12-23): the same as in chapter 8. The gift of this chapter is
+ * open (the user decides): until then, its first level is a plain workshop.
+ */
+export const STOCK_OF_CHAPTER_9: PlannedStock = STOCK_OF_CHAPTER_8;
+
+/**
  * The tougher enemies of chapter 2 (the user, 2026-12-13: the ants, the rhinoceros beetles and the spiders died too fast
  * with the fire power and the barrel that he had there). All ants, the rhinoceros beetles and the rose chafers
  * have 1.5 times their life (before 2026-12-23, up to 2 times: too much for the weaker strength of 100.2).
@@ -858,6 +949,51 @@ const CHAPTER_7_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   wasp: 5,
   hornet: 5,
   damselfly: 3,
+};
+
+/**
+ * The tougher enemies of chapter 8: the known kinds are a little tougher than in chapter 7. This chapter has no factor
+ * `toughness`: the new guests of the cave and its bosses have their hit points for the strength of 100.2. Thus the values
+ * here are the real factors (an ant of chapter 7 has 6.4 * 0.43 = 2.75).
+ */
+const CHAPTER_8_TOUGHER: Partial<Record<EnemyKindName, number>> = {
+  ant: 3,
+  fireant: 3,
+  leafcutter: 3,
+  kamikaze: 3,
+  carpenter: 2.8,
+  woodant: 2.8,
+  mosquito: 2.7,
+  anopheles: 2.3,
+  hoverfly: 1.7,
+  fungusgnat: 0.7,
+  mealmoth: 1.1,
+  silverfish: 1.1,
+  cellarspider: 1.1,
+  firefly: 2.3,
+  whirligig: 1.2,
+  divingbeetle: 1.1,
+  mother: 2.5,
+  // Seven comes with more strength than in the first tests of these two bosses.
+  count: 1.35,
+  greatweaver: 1.2,
+};
+
+/** The tougher enemies of chapter 9: a little tougher than in chapter 8, with real factors as there (no `toughness`). */
+const CHAPTER_9_TOUGHER: Partial<Record<EnemyKindName, number>> = {
+  ant: 3.2,
+  fireant: 3.2,
+  leafcutter: 3.2,
+  kamikaze: 3.2,
+  carpenter: 3,
+  woodant: 3,
+  mosquito: 2.9,
+  hoverfly: 1.8,
+  harlequin: 1.1,
+  hornet: 2.4,
+  firefly: 2.4,
+  stinkbug: 2.4,
+  beetle: 2.4,
 };
 
 export const CAMPAIGN: CampaignPart[] = [
@@ -2607,6 +2743,456 @@ export const CAMPAIGN: CampaignPart[] = [
       { id: "green-knight", pollen: 150, kind: "boss", boss: "greenknight", form: "sunset" },
     ],
   },
+  {
+    // Chapter 8: the cave (Claude's plan, 2026-12-23). The cocoons at the edges are a tool of the player, and a danger. The way
+    // goes from the daylight at the mouth down to the web of the Great Weaver. See "Chapter 8" in CAMPAIGN.md.
+    id: "chapter8",
+    scene: "cave",
+    tougher: CHAPTER_8_TOUGHER,
+    levels: [
+      // The first level of the chapter: the fork of the trigger, in the last daylight.
+      {
+        id: "cave-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "geode" },
+        stock: STOCK_OF_CHAPTER_8,
+        form: "mouth",
+        greeting: "dark",
+        fork: TRIGGER_FORK,
+      },
+      // The mouth of the cave: crowds of springtails flip through the air.
+      {
+        id: "cave-mouth",
+        pollen: 80,
+        kind: "waves",
+        form: "mouth",
+        waves: [
+          ["springtails"],
+          ["mosquitoes"],
+          ["springtails", "ants"],
+          ["fungusgnats", "hoverflies"],
+          ["springtails", "kamikazes"],
+        ],
+        moves: [
+          null,
+          null,
+          { entry: "corners", motion: "march" },
+          { entry: "fountain", motion: "breathe" },
+          { entry: "swoop", motion: "dive" },
+        ],
+        amount: 1.3,
+        onlyPrimary: false,
+      },
+      // The dripstones: the cave crickets feel their way with long antennas, and leap when they find Seven.
+      {
+        id: "dripstones",
+        pollen: 80,
+        kind: "waves",
+        form: "dripstones",
+        waves: [
+          ["cavecrickets"],
+          ["carpenters"],
+          ["cavecrickets", "springtails"],
+          ["mealmoths", "mosquitoes"],
+          ["cavecrickets", "ants"],
+        ],
+        moves: [
+          null,
+          { formation: "pillars", motion: "lanes" },
+          null,
+          null,
+          { formation: "wedge", entry: "sides", motion: "pendulum" },
+        ],
+        amount: 1.1,
+        onlyPrimary: false,
+      },
+      // The first hazard level: Seven plays an organ of stone.
+      {
+        id: "dripstone-organ",
+        pollen: ORGAN_POLLEN,
+        kind: "hazard",
+        hazard: "organ",
+        form: "dripstones",
+      },
+      // The crystal hall: the whip spiders strike from far away.
+      {
+        id: "crystal-hall",
+        pollen: 80,
+        kind: "waves",
+        form: "crystals",
+        waves: [
+          ["whipspiders"],
+          ["hoverflies"],
+          ["whipspiders", "springtails"],
+          ["woodants", "cavecrickets"],
+          ["whipspiders", "kamikazes"],
+        ],
+        moves: [
+          null,
+          { formation: "daisy", entry: "carousel", motion: "swap" },
+          null,
+          { entry: "cascade", motion: "ripple" },
+          { entry: "burst", motion: "scatter" },
+        ],
+        amount: 0.6,
+        onlyPrimary: false,
+      },
+      // The first mini boss: the Blind Watchman. He hears the shots.
+      { id: "blind-watchman", pollen: 90, kind: "boss", boss: "watchman", form: "crystals" },
+      {
+        id: "watchman-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "geode", trick: "flip" },
+        stock: STOCK_OF_CHAPTER_8,
+        form: "crystals",
+        greeting: "watch",
+      },
+      // The silk gallery: the spitting spiders throw their glue.
+      {
+        id: "silk-gallery",
+        pollen: 80,
+        kind: "waves",
+        form: "silk",
+        waves: [
+          ["spitters"],
+          ["mealmoths", "hoverflies"],
+          ["spitters", "springtails"],
+          ["cellarspiders", "mosquitoes"],
+          ["spitters", "fireants"],
+        ],
+        moves: [
+          null,
+          { entry: "braid", motion: "sweep" },
+          null,
+          null,
+          { formation: "squads", entry: "pincer", motion: "split" },
+        ],
+        amount: 0.9,
+        onlyPrimary: false,
+      },
+      // The second hazard level: curtains of glowing threads sink down.
+      {
+        id: "glowing-curtain",
+        pollen: CURTAIN_POLLEN,
+        kind: "hazard",
+        hazard: "curtain",
+        form: "glowthreads",
+      },
+      // The trapdoors: the ground is full of lids, and a spider waits under each one.
+      {
+        id: "trapdoors",
+        pollen: 80,
+        kind: "waves",
+        form: "burrows",
+        waves: [
+          ["trapdoors"],
+          ["ants"],
+          ["trapdoors", "silverfish"],
+          ["cavecrickets", "whipspiders"],
+          ["trapdoors", "leafcutters"],
+        ],
+        moves: [
+          null,
+          { formation: "windmill", entry: "curls", motion: "tide" },
+          null,
+          null,
+          { formation: "wedge", entry: "snake", motion: "figure8" },
+        ],
+        amount: 0.65,
+        onlyPrimary: false,
+      },
+      // The second mini boss: the Count, a bat in its cape.
+      { id: "the-count", pollen: 90, kind: "boss", boss: "count", form: "roost" },
+      {
+        id: "count-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "geode", trick: "twist" },
+        stock: STOCK_OF_CHAPTER_8,
+        form: "roost",
+        greeting: "cape",
+      },
+      // The black lake: guests of the water that never saw the sun.
+      {
+        id: "black-lake",
+        pollen: 80,
+        kind: "waves",
+        form: "lake",
+        waves: [
+          ["whirligigs"],
+          ["anopheles"],
+          ["divingbeetles", "springtails"],
+          ["fireflies"],
+          ["whirligigs", "kamikazes"],
+        ],
+        moves: [null, null, null, null, { entry: "zigzag", motion: "swap" }],
+        amount: 1.2,
+        onlyPrimary: false,
+      },
+      // The third hazard level: only the echo of the stones shows what is there.
+      { id: "the-echo", pollen: ECHO_POLLEN, kind: "hazard", hazard: "echo", form: "lake" },
+      // The larder of the Great Weaver: the longest level, with nearly all guests of the chapter.
+      {
+        id: "the-larder",
+        pollen: 110,
+        kind: "waves",
+        form: "larder",
+        waves: [
+          ["spitters", "springtails"],
+          ["carpenters"],
+          ["whipspiders", "springtails"],
+          ["mothers", "mosquitoes"],
+          ["trapdoors", "fungusgnats"],
+          ["spitters", "cavecrickets", "springtails"],
+        ],
+        moves: [null, { formation: "hourglass", motion: "flyby" }, null, null, null, null],
+        amount: 0.4,
+        onlyPrimary: false,
+      },
+      // The last workshop, at the edge of her shaft.
+      {
+        id: "weaver-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 80, stand: "geode", trick: "loops" },
+        stock: STOCK_OF_CHAPTER_8,
+        form: "lair",
+        greeting: "thread",
+      },
+      // The end boss of the chapter: the Great Weaver in the middle of her web.
+      { id: "great-weaver", pollen: 150, kind: "boss", boss: "greatweaver", form: "lair" },
+    ],
+  },
+  {
+    // Chapter 9: the autumn garden (Claude's plan, 2026-12-23). The chestnut husks at the edges are a tool of the player. The
+    // way goes from a golden day in October to the first night with frost. See "Chapter 9" in CAMPAIGN.md.
+    id: "chapter9",
+    scene: "autumn",
+    tougher: CHAPTER_9_TOUGHER,
+    levels: [
+      // The first level of the chapter: a plain workshop under the apple trees, until the gift of the chapter is clear.
+      {
+        id: "autumn-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "pumpkin" },
+        stock: STOCK_OF_CHAPTER_9,
+        form: "orchard",
+        greeting: "cider",
+      },
+      // Windfall: the red admirals drank from the old fruit. They reel, and so do their shots.
+      {
+        id: "windfall",
+        pollen: 80,
+        kind: "waves",
+        form: "orchard",
+        waves: [
+          ["admirals"],
+          ["hoverflies"],
+          ["admirals", "ants"],
+          ["harlequins"],
+          ["admirals", "leafcutters"],
+        ],
+        moves: [
+          null,
+          { formation: "daisy", entry: "carousel", motion: "breathe" },
+          { entry: "fountain", motion: "sway" },
+          null,
+          { formation: "wedge", entry: "swoop", motion: "dive" },
+        ],
+        amount: 1.2,
+        onlyPrimary: false,
+      },
+      // Under the oak: the acorn weevils bore their snout into the ground and spin.
+      {
+        id: "under-the-oak",
+        pollen: 80,
+        kind: "waves",
+        form: "oak",
+        waves: [
+          ["acornweevils"],
+          ["woodants"],
+          ["acornweevils", "hoverflies"],
+          ["stinkbugs", "mosquitoes"],
+          ["acornweevils", "fireants"],
+        ],
+        moves: [
+          null,
+          { formation: "chevrons", motion: "flyby" },
+          { entry: "heart", motion: "orbit" },
+          null,
+          { formation: "squads", entry: "pincer", motion: "scatter" },
+        ],
+        amount: 1.1,
+        onlyPrimary: false,
+      },
+      // The first hazard level: the wind shakes the chestnut tree.
+      {
+        id: "chestnut-rain",
+        pollen: CHESTNUTS_POLLEN,
+        kind: "hazard",
+        hazard: "chestnuts",
+        form: "chestnuts",
+      },
+      // The ivy wall: the ivy bees hold on to each other in a rolling ball.
+      {
+        id: "ivy-wall",
+        pollen: 80,
+        kind: "waves",
+        form: "ivy",
+        waves: [
+          ["ivybees"],
+          ["carpenters"],
+          ["ivybees", "admirals"],
+          ["hornets", "mosquitoes"],
+          ["ivybees", "kamikazes"],
+        ],
+        moves: [
+          null,
+          { formation: "wings", entry: "braid", motion: "tide" },
+          null,
+          null,
+          { entry: "corners", motion: "split" },
+        ],
+        amount: 1.0,
+        onlyPrimary: false,
+      },
+      // The first mini boss: the Drillmaster, a giant wood wasp, on his pile of logs.
+      { id: "drillmaster", pollen: 90, kind: "boss", boss: "drillmaster", form: "woodpile" },
+      {
+        id: "drill-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "pumpkin", trick: "flip" },
+        stock: STOCK_OF_CHAPTER_9,
+        form: "woodpile",
+        greeting: "sawdust",
+      },
+      // The pumpkin patch: the crane flies throw off their legs.
+      {
+        id: "pumpkin-patch",
+        pollen: 80,
+        kind: "waves",
+        form: "pumpkins",
+        waves: [
+          ["craneflies"],
+          ["ants"],
+          ["craneflies", "acornweevils"],
+          ["ivybees", "leafcutters"],
+          ["craneflies", "carpenters"],
+        ],
+        moves: [
+          null,
+          { formation: "windmill", entry: "curls", motion: "swap" },
+          null,
+          { entry: "cascade", motion: "march" },
+          { formation: "pillars", entry: "zigzag", motion: "pendulum" },
+        ],
+        amount: 1.1,
+        onlyPrimary: false,
+      },
+      // The second hazard level: Seven steers a kite with his stones.
+      { id: "the-kite", pollen: KITE_POLLEN, kind: "hazard", hazard: "kite", form: "meadow" },
+      // The morning fog: a mix of the guests.
+      {
+        id: "morning-fog",
+        pollen: 80,
+        kind: "waves",
+        form: "fog",
+        waves: [
+          ["admirals", "craneflies"],
+          ["kamikazes"],
+          ["fireflies"],
+          ["ivybees", "hoverflies"],
+          ["acornweevils", "mosquitoes"],
+        ],
+        moves: [
+          null,
+          { formation: "hourglass", entry: "helix", motion: "ripple" },
+          null,
+          { entry: "loop", motion: "bounce" },
+          null,
+        ],
+        amount: 1.0,
+        onlyPrimary: false,
+      },
+      // The second mini boss: the Fog Crow. Her shade comes first.
+      { id: "fog-crow", pollen: 90, kind: "boss", boss: "fogcrow", form: "fog" },
+      {
+        id: "crow-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 110, stand: "pumpkin", trick: "twist" },
+        stock: STOCK_OF_CHAPTER_9,
+        form: "fog",
+        greeting: "feathers",
+      },
+      // A cold night: the dust of the winter moths freezes to stars of ice.
+      {
+        id: "cold-night",
+        pollen: 80,
+        kind: "waves",
+        form: "frost",
+        waves: [
+          ["wintermoths"],
+          ["carpenters"],
+          ["wintermoths", "craneflies"],
+          ["fireflies", "hoverflies"],
+          ["wintermoths", "woodants"],
+        ],
+        moves: [
+          null,
+          { formation: "coil", entry: "spiral", motion: "sweep" },
+          null,
+          { entry: "rise", motion: "figure8" },
+          { formation: "wedge", motion: "lanes" },
+        ],
+        amount: 0.75,
+        onlyPrimary: false,
+      },
+      // The third hazard level: ice grows into the field.
+      { id: "first-frost", pollen: FROST_POLLEN, kind: "hazard", hazard: "frost", form: "frost" },
+      // The last feast: the longest level, with nearly all guests of the chapter.
+      {
+        id: "last-feast",
+        pollen: 110,
+        kind: "waves",
+        form: "feast",
+        waves: [
+          ["admirals", "acornweevils"],
+          ["fireants"],
+          ["ivybees", "craneflies"],
+          ["wintermoths", "hornets"],
+          ["harlequins", "hoverflies"],
+          ["admirals", "ivybees", "wintermoths"],
+        ],
+        moves: [
+          null,
+          { formation: "wheels", entry: "whirlpool", motion: "breathe" },
+          null,
+          null,
+          { entry: "burst", motion: "dart" },
+          null,
+        ],
+        amount: 0.8,
+        onlyPrimary: false,
+      },
+      // The last workshop, at the edge of the great heap of leaves.
+      {
+        id: "thorn-workshop",
+        pollen: 0,
+        kind: "workshop",
+        shop: { x: 480, y: 80, stand: "pumpkin", trick: "loops" },
+        stock: STOCK_OF_CHAPTER_9,
+        form: "leafpile",
+        greeting: "thorns",
+      },
+      // The end boss of the chapter: the Thorn King, a giant hedgehog. He sleeps under the leaves.
+      { id: "thorn-king", pollen: 150, kind: "boss", boss: "thornking", form: "leafpile" },
+    ],
+  },
 ];
 
 /** All levels of the campaign in their order, with their part. */
@@ -3137,7 +3723,8 @@ const BROOK_FLOW = 135;
 
 /**
  * The waves of a level, in their order: the waves of its choices of the enemies, or its boss. In the cellar, they have the
- * lamps of its form, in the greenhouse its flytraps, and in the sunflower field (and at two places of the forest) its ripe heads.
+ * lamps of its form, in the greenhouse its flytraps, and in the sunflower field (and at two places of the forest) its ripe heads. In
+ * the cave, they have its cocoons. In the autumn garden, they have its chestnut husks.
  */
 export function wavesOfLevel(level: CampaignLevel): Wave[] {
   const boss = level.kind === "boss";
@@ -3145,12 +3732,7 @@ export function wavesOfLevel(level: CampaignLevel): Wave[] {
     CAMPAIGN_LEVELS.find((one) => one.level.id === level.id)?.level ?? level,
   );
   return plainWavesOf(level).map((wave) =>
-    withSeedheads(
-      withFlytraps(withLamps(wave, formOf(level), boss), formOf(level), boss),
-      scene,
-      formOf(level),
-      level.kind === "waves",
-    ),
+    withPlaceThings(wave, scene, formOf(level), { boss, plain: level.kind === "waves" }),
   );
 }
 
@@ -3244,6 +3826,19 @@ const HAZARD_WAVES: Record<Exclude<Hazard, "rain">, Wave> = {
     bales: { bales: BALES.bales, guests: BALES.guests },
     wasps: { nests: 0, wasps: 0, top: 300 },
   },
+  organ: { organ: { crowds: ORGAN.crowds, drops: ORGAN.drops, spikes: ORGAN.spikes } },
+  curtain: { glowCurtain: { curtains: GLOW_CURTAINS, crowds: CURTAIN_CROWDS } },
+  echo: { echoLake: { rows: ECHO_ROWS, olms: ECHO_OLMS, crowds: ECHO_CROWDS } },
+  chestnuts: {
+    chestnuts: {
+      gusts: CHESTNUTS.gusts,
+      feasts: CHESTNUTS.feasts,
+      guests: CHESTNUTS.guests,
+      goal: CHESTNUTS.goal,
+    },
+  },
+  kite: { kite: { crowds: KITE.crowds, gusts: KITE.gusts, moths: KITE.moths } },
+  frost: { frost: { guests: FROST.guests, waves: FROST.waves, warm: FROST.warm } },
 };
 
 /** The wave of a hazard. The free play takes it for `?hazard=` (`game.ts`). */

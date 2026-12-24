@@ -127,6 +127,8 @@ export type Fish = {
   /** Field units per second. */
   speed: number;
   opacity: number;
+  /** Optional. It is no fish but the shade of something with wings: they beat, and it falls on the things too. */
+  wings?: true;
 };
 
 /** Leaves and sticks that the water carries along: pictures in a row, each in a square from -0.5 to 0.5. */

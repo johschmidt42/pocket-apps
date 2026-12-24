@@ -149,6 +149,14 @@ export function hatch(state: GameState, sac: Eggsac): void {
   }
 }
 
+/**
+ * True for a spiderling out of a cocoon of the cave (`hanging-cocoons.ts`): it does not hold the end of a wave, and it does
+ * not stay. That file moves it.
+ */
+export function isCocoonSpiderling(enemy: Enemy): enemy is Spiderling {
+  return enemy.kind === "spiderling" && enemy.loose === true;
+}
+
 /** The spiderlings spread out for this time. Then they crawl at Seven. */
 const SPREAD_TICKS = ticksOf(0.5);
 

@@ -157,8 +157,57 @@ export const SUNFLOWER_FORMS = [
 export type SunflowerForm = (typeof SUNFLOWER_FORMS)[number];
 
 /**
+ * The forms of the cave: the places of chapter 8. The way goes from the mouth of the cave with its daylight down into the
+ * dark: the dripstones, the hall of crystals, the galleries full of silk, the threads of the glowworms, the sand of the
+ * trapdoor spiders, the roost of the bats, the black lake, the larder of the giant spider. She fights in her own arena
+ * (`lair`), the middle of her great web. The free play shows the cave with no form. See `CAVE_ARTS` in
+ * `render/cave-forms.ts`.
+ */
+export const CAVE_FORMS = [
+  "mouth",
+  "dripstones",
+  "crystals",
+  "silk",
+  "glowthreads",
+  "burrows",
+  "roost",
+  "lake",
+  "larder",
+  "lair",
+] as const;
+export type CaveForm = (typeof CAVE_FORMS)[number];
+
+/**
+ * The forms of the autumn garden: the places of chapter 9. The way goes from a golden day in October through the fog and the
+ * storm to the first night with frost: the orchard with its fallen fruit, the oak, the chestnut tree, the wall with ivy,
+ * the pile of logs, the pumpkins, the meadow of the kites, the fog, the frost, the compost with the last feast. The Thorn
+ * King fights in his own arena (`leafpile`), a great heap of leaves. The free play shows the garden with no form. See
+ * `AUTUMN_ARTS` in `render/autumn-forms.ts`.
+ */
+export const AUTUMN_FORMS = [
+  "orchard",
+  "oak",
+  "chestnuts",
+  "ivy",
+  "woodpile",
+  "pumpkins",
+  "meadow",
+  "fog",
+  "frost",
+  "feast",
+  "leafpile",
+] as const;
+export type AutumnForm = (typeof AUTUMN_FORMS)[number];
+
+/**
+ * The dark shaft in the form `lair`, the arena of the giant spider, when the flight to the arena ended: its middle in the
+ * field and its radius, in field units. The painter puts the rock around it, and her web hangs over it.
+ */
+export const CAVE_SHAFT = { x: 0, y: 0, radius: 640 };
+
+/**
  * A form of a scene: the place changes from level to level. The ant nest, the forest, the picnic, the pond, the cellar,
- * the greenhouse and the sunflower field have forms.
+ * the greenhouse, the sunflower field, the cave and the autumn garden have forms.
  */
 export const SCENE_FORMS = [
   ...NEST_FORMS,
@@ -168,6 +217,8 @@ export const SCENE_FORMS = [
   ...CELLAR_FORMS,
   ...GREENHOUSE_FORMS,
   ...SUNFLOWER_FORMS,
+  ...CAVE_FORMS,
+  ...AUTUMN_FORMS,
 ] as const;
 export type SceneForm = (typeof SCENE_FORMS)[number];
 

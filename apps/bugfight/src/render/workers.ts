@@ -18,10 +18,11 @@ export type Load = "grain" | "brood" | "leaf";
 
 /**
  * Who walks on a trail: a worker ant (the ant nest, the picnic and more), a small spider (the cave, the night, the
- * autumn garden, the cellar), a water strider (the pond), or a small wasp on its nest of paper (the picnic). All but the
- * ants walk alone: their trail has one walker.
+ * autumn garden, the cellar), a water strider (the pond), a small wasp on its nest of paper (the picnic), a beetle in the
+ * guano of the bats, or a blind shrimp of the black lake (both in the cave). All but the ants walk alone: their trail has
+ * one walker.
  */
-export type Walker = "ant" | "spider" | "strider" | "wasp";
+export type Walker = "ant" | "spider" | "strider" | "wasp" | "beetle" | "shrimp";
 
 /**
  * How a walker moves. `null`: at a steady speed, as the ants. Else in dashes, as a spider: it runs for `run` seconds,
@@ -280,6 +281,24 @@ export const WASP_LOOK: LoneLook = {
   speed: { least: 34, most: 52 },
   run: { least: 0.8, most: 2.2 },
   pause: { least: 1, most: 3.5 },
+};
+
+/** A beetle in the guano of the bats: it walks slowly for a while, digs, and walks on. */
+export const BEETLE_LOOK: LoneLook = {
+  walker: "beetle",
+  reach: { least: 50, most: 120 },
+  speed: { least: 20, most: 34 },
+  run: { least: 1, most: 3 },
+  pause: { least: 0.6, most: 3 },
+};
+
+/** A blind shrimp of the black lake: it stands in the water and darts away, a short way each time. */
+export const SHRIMP_LOOK: LoneLook = {
+  walker: "shrimp",
+  reach: { least: 50, most: 130 },
+  speed: { least: 90, most: 150 },
+  run: { least: 0.12, most: 0.3 },
+  pause: { least: 1.2, most: 4.5 },
 };
 
 /** A random value of the span. */

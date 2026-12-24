@@ -736,7 +736,7 @@ describe("the save game", () => {
     expect(await screen.findByRole("button", { name: "The Queen", pressed: true })).toBeVisible();
     expect(screen.getByRole("button", { name: "The Flood", pressed: false })).toBeVisible();
     await user.click(screen.getByRole("button", { name: "All" }));
-    expect(screen.getByText("About 3 minutes")).toBeVisible();
+    expect(screen.getByText("About 4 minutes")).toBeVisible();
     // Back in the settings, the tab of the picture is still open.
     await user.keyboard("{Escape}");
     expect(await screen.findByRole("tab", { name: "Graphics" })).toHaveAttribute(

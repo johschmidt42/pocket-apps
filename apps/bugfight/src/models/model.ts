@@ -1,8 +1,12 @@
-import type { SeedBarrel, SeedTop, WeaponName } from "../content/weapons.ts";
+import type { SeedBarrel, SeedTop, SeedTrigger, WeaponName } from "../content/weapons.ts";
 import type { IronLook } from "../content/ironwoodlouse.ts";
 import type { DivaLook } from "../content/diva.ts";
 import type { KnightLook, KnightPlateName } from "../content/greenknight.ts";
+import type { WatchmanLook } from "../content/watchman.ts";
+import type { WeaverLook } from "../content/greatweaver.ts";
 import type { MantisLook } from "../content/mantis.ts";
+import type { ThornLook } from "../content/thornking.ts";
+import type { CrowThingName } from "../content/fogcrow.ts";
 import type { Pose, Vec3 } from "./pose.ts";
 
 /**
@@ -24,11 +28,16 @@ export type Shape =
   | { kind: "torus"; radius: number; tube: number }
   | LeafShape
   | PictureShape
-  | GlobeShape;
+  | GlobeShape
+  | ThornsShape;
 
 /** The names of the painted pictures that a figure can show (`render/pictures.ts` paints them). */
 export type PictureName =
   | "caterpillar-perch"
+  | "admiral-wing-right"
+  | "admiral-wing-left"
+  | "frost-wing-right"
+  | "frost-wing-left"
   | "earth-clod"
   | "clay-clod"
   | "humus-clod"
@@ -79,6 +88,14 @@ export type PictureName =
   | "biker-back"
   | "biker-tank"
   | "biker-forehead"
+  | "watchman-shell"
+  | "watchman-belly"
+  | "watchman-neck"
+  | "watchman-head"
+  | "watchman-brow-right"
+  | "watchman-brow-left"
+  | "watchcrystal"
+  | "watchcrystal-stump"
   | "diva-fore-right"
   | "diva-fore-left"
   | "diva-fore-pale-right"
@@ -87,12 +104,51 @@ export type PictureName =
   | "diva-hind-left"
   | "diva-hind-pale-right"
   | "diva-hind-pale-left"
+  | "drill-fore-right"
+  | "drill-fore-left"
+  | "drill-hind-right"
+  | "drill-hind-left"
+  | "drill-back"
+  | "drill-tube"
+  | "drill-helmet"
+  | "drill-log-shade"
   | `knight-${KnightPlateName}-${0 | 1 | 2}`
   | "knight-wing-right"
   | "knight-wing-left"
   | "knight-sword"
   | "knight-crest"
-  | `knight-shield-${0 | 1 | 2}`;
+  | `knight-shield-${0 | 1 | 2}`
+  | `count-${"arm" | "hand"}-${"back" | "cape"}-${"whole" | "torn"}-${"right" | "left"}`
+  | `count-${"wrap" | "ear"}-${"right" | "left"}`
+  | "count-back"
+  | "count-face"
+  | `countbat-wing-${"right" | "left"}`
+  | `countmoth-wing-${"right" | "left"}`
+  | "weaver-back"
+  | "weaver-chest"
+  | "weaver-femur"
+  | "weaver-tibia"
+  | "weaver-tarsus"
+  | "weaver-riders-0"
+  | "weaver-riders-1"
+  | "weaver-net"
+  | "weaver-cocoon"
+  | "weaverling"
+  | "weaverling-legs-0"
+  | "weaverling-legs-1"
+  | "thorn-skirt"
+  | "thorn-face"
+  | "thorn-belly"
+  | "thorn-apple"
+  | "thorn-leaf-red"
+  | "thorn-leaf-brown"
+  | "crow-tail"
+  | "crow-back"
+  | "crow-bare"
+  | "crow-head"
+  | "crow-iris"
+  | `crow-${"wing" | "arm" | "hand" | "side" | "upper" | "lower" | "lid"}-${"right" | "left"}`
+  | `crow-thing-${CrowThingName}`;
 
 /**
  * A flat painted picture in the plane of x and y, `width` wide and `height` high, with its center at the joint. It
@@ -106,6 +162,26 @@ export type PictureShape = { kind: "picture"; picture: PictureName; width: numbe
  * of the ball rollers have it. The light of the figures falls on it, and it has an outline.
  */
 export type GlobeShape = { kind: "globe"; picture: PictureName; radius: number };
+
+/**
+ * Only the Thorn King: his spines, or the heap of leaves over him. Each one is one draw call (`render/thorn-cover.ts`), and
+ * `FigurePose.thorns` moves it.
+ */
+export type ThornsShape = { kind: "thorns"; part: "spines" | "heap" };
+
+/** The spines and the leaves of the Thorn King at one moment (`ThornLook` in `content/thornking.ts` explains the values). */
+export type ThornsPose = {
+  time: number;
+  quills: number;
+  waves: { at: number; turn: number }[];
+  curl: number;
+  roll: number;
+  /** How much the spines and the leaves tremble, from 0 to 1. */
+  shiver: number;
+  glow: number;
+  cover: number;
+  dug: number;
+};
 
 /** A bite out of the edge of a leaf: at `at` along the leaf (0 to 1), on one side, round, and `depth` of a circle deep. */
 export type LeafBite = { at: number; side: 1 | -1; radius: number; depth: number };
@@ -225,6 +301,12 @@ export type FigureInput = {
   barrelStep?: number;
   /** Only Seven: the attachment on the barrel. Without it, none. */
   top?: SeedTop;
+  /** Only Seven: the trigger. Without it, the plain one: no part shows. */
+  trigger?: SeedTrigger;
+  /** Only Seven: how warm the gun is or how far the trigger is drawn, from 0 to 1 (`Player.triggerPull`). */
+  triggerPull?: number;
+  /** Only Seven: the turn of the wheel of the rapid fire, in radians. */
+  triggerTurn?: number;
   /** The angle of the swivel barrels now, in radians (more: to the right). 0: straight up. */
   swivel?: number;
   /** Only Seven: the level of the fire power. It shows on his weapon. Without it, the level is 1. */
@@ -312,14 +394,22 @@ export type FigureInput = {
   mantis?: MantisLook;
   /** Only the Diva: her drums, her skin and her swollen belly. Without it, at rest. */
   diva?: DivaLook;
+  /** Only the Blind Watchman: his feelers and his front feet. Without it, the motion decides. */
+  watchman?: WatchmanLook;
   /** Only the Green Knight: the turn of his head, his height and his plates. Without it, at rest with all plates. */
   knight?: KnightLook;
+  /** Only the Great Weaver: the places of her feet, her height and her young. Without it, her feet are at rest. */
+  weaver?: WeaverLook;
+  /** Only the Thorn King: his spines, his snout, his ball and the leaves over him. Without it, the motion decides. */
+  thorns?: ThornLook;
   /** Only a big clod of the roof: the part of its fall that is over, from 0 (at the roof) to 1 (on the floor). */
   fall?: number;
   /** Only the click beetle: the part of its toss that is over, from 0 to 1. Without it, the time of the motion decides. */
   toss?: number;
   /** Only the click beetle: how near the hits on its shield are to its fall, from 0 to 1. Without it, 0. */
   shaken?: number;
+  /** Only the crane fly: which legs it still has (front, middle, hind, first the right side). Without it, all six. */
+  legs?: readonly boolean[];
 };
 
 /** The pose of a figure at one moment. */
@@ -327,6 +417,8 @@ export type FigurePose = {
   parts: Pose;
   /** A white flash on the figure, from 0 (none) to 1. It shows a hit. */
   flash: number;
+  /** Only the Thorn King: his spines and the leaves over him. */
+  thorns?: ThornsPose;
 };
 
 /** A figure with its motions. */

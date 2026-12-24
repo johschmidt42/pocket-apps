@@ -7,6 +7,7 @@ import {
 } from "../content/enemies.ts";
 import { groupOf, type Wave } from "../content/waves.ts";
 import { isWrapped, settleShare } from "./cocoons.ts";
+import { reelDrop } from "./admirals.ts";
 import { movesNow } from "./core-effects.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
@@ -156,6 +157,7 @@ export function moveDrops(state: GameState): void {
     // In the still water of the river pearl, a shot is slower.
     const part = speedIn(state, drop);
     if (drop.bend !== undefined && drop.bend.ticks > 0) bendDrop(drop, drop.bend, part);
+    if (drop.reel !== undefined) reelDrop(drop, drop.reel, part);
     drop.x += drop.speedX * TICK_SECONDS * part;
     drop.y += drop.speedY * TICK_SECONDS * part;
     if (isOutside(state.field, drop, out)) continue;

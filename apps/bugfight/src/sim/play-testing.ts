@@ -42,6 +42,8 @@ export type Gun = Partial<
     | "drumStep"
     | "top"
     | "topStep"
+    | "trigger"
+    | "triggerStep"
     | "talismans"
     | "upgrades"
   >
@@ -124,5 +126,9 @@ export function playLevel(chapter: PartId, level: CampaignLevel, seed: number, g
   giveGun(state, gun);
   const bot = createBot();
   while (state.over === null && state.tick < 400 * TICKS_PER_SECOND) step(state, bot(state));
-  return { won: state.over === "won", seconds: state.tick / TICKS_PER_SECOND };
+  return {
+    won: state.over === "won",
+    seconds: state.tick / TICKS_PER_SECOND,
+    spots: state.player.spots,
+  };
 }

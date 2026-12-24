@@ -173,13 +173,22 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
   mantis: { entering: "bossIntro" },
   // The Green Knight: all his other moments are events.
   greenknight: { entering: "bossIntro" },
+  // The Thorn King snores in his entrance. All his moments are events.
+  // The Fog Crow: all her other moments are events.
+  fogcrow: { entering: "bossIntro" },
   // The Atlas Moth: its weak moments on the floor. Its attacks are events.
   atlasmoth: { entering: "bossIntro", grounded: "cutterDizzy", dazed: "cutterDizzy" },
+  // The Count: all his other moments are events.
+  count: { entering: "bossIntro", stunned: "cutterDizzy", panting: "bulletPant" },
   // The Black Biker: all its other moments are events.
   blackbiker: { entering: "bossIntro", crashed: "cutterDizzy" },
   bikerbee: { aiming: "mosquitoWarn" },
+  // The Blind Watchman: all his other moments are events.
+  watchman: { entering: "bossIntro", stunned: "cutterDizzy" },
   // The Diva: all her other moments are events.
   diva: { entering: "bossIntro" },
+  // The Drillmaster: all his other moments are events.
+  drillmaster: { entering: "bossIntro" },
   hatchling: { aiming: "mosquitoWarn" },
   giantmosquito: { entering: "bossIntro" },
   waspguard: { hatching: "waspGuardHatch", aiming: "mosquitoWarn" },
@@ -267,7 +276,12 @@ function see(state: GameState, screen: Screen): Seen {
         enemy.kind === "fireant" && enemy.alarmTicks > 0 ? [enemy.id] : [],
       ),
     ),
-    cocoons: new Set(state.cocoons.filter((cocoon) => cocoon.wrapTicks > 0).map(({ id }) => id)),
+    // Ice has its own sound (`frost-freeze`).
+    cocoons: new Set(
+      state.cocoons
+        .filter((cocoon) => cocoon.wrapTicks > 0 && cocoon.ice !== true)
+        .map(({ id }) => id),
+    ),
     rounds: { seeds: gauges.seeds.rounds, dandelion: gauges.dandelion.rounds },
     locked: new Set(
       Object.entries(gauges).flatMap(([weapon, gauge]) => (gauge.locked ? [weapon] : [])),

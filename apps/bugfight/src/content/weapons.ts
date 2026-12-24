@@ -274,6 +274,21 @@ export const SEED_SHOOTER = {
    * sight (`UNSIGHTED` in `sim/sight.ts`).
    */
   sight: { more: [0.02, 0.03, 0.04], most: 10, seconds: 1 },
+  /**
+   * The triggers (`SeedTrigger`, the fork of chapter 8). A trigger decides how Seven fires. It works with each other part.
+   *
+   * The rapid fire: while he fires without a pause, the gun gets warm. After `warmSeconds`, it fires `faster` more shots per
+   * second. Without a shot (a pause, or an empty drum), it is cold again after `coldSeconds`. The rush of sugar and the warm
+   * gun do not multiply: the faster one counts (as with the old crank, the user, 2026-12-14).
+   *
+   * The drawn shot: after `restSeconds` without a shot, the trigger is drawn. An empty drum that is full again has it drawn
+   * too, also when it fills faster. The next shot then does `damage` times the damage, is `size` times as large, and flies on
+   * through each enemy that it kills. A boss stops it.
+   */
+  triggers: {
+    rapid: { faster: [0.18, 0.26, 0.34], warmSeconds: 2, coldSeconds: 0.6 },
+    drawn: { damage: [4, 6, 8], restSeconds: 1.1, size: 1.9 },
+  },
 };
 
 /**
@@ -315,6 +330,14 @@ export type SeedDrum = (typeof SEED_DRUMS)[number];
  */
 export const SEED_TOPS = ["none", "fan", "sight"] as const;
 export type SeedTop = (typeof SEED_TOPS)[number];
+
+/**
+ * The trigger (the fork of chapter 8): "plain", "rapid" (the longer Seven fires without a pause, the faster it gets: strong for
+ * a player who stays on his target) or "drawn" (after a short rest, the first stone is a big one: strong for a player who
+ * dodges and picks his shots).
+ */
+export const SEED_TRIGGERS = ["plain", "rapid", "drawn"] as const;
+export type SeedTrigger = (typeof SEED_TRIGGERS)[number];
 
 /** The magazine of the "Kernspucker" with its drum: more stones, or a faster fill. */
 export function withDrum(spec: MagazineSpec, drum: SeedDrum): MagazineSpec {

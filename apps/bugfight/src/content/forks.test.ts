@@ -13,6 +13,7 @@ import {
   WAY_STEPS,
   wayStepsOf,
   TOP_FORK,
+  TRIGGER_FORK,
   underOf,
   wayAt,
   withWay,
@@ -21,12 +22,20 @@ import { SEED_SHOOTER } from "./weapons.ts";
 
 describe("the forks of the Kernspucker", () => {
   it("has the fork of the stones first: piercing or splitting stones", () => {
-    expect(FORKS).toEqual([STONE_FORK, BARREL_FORK, DRUM_FORK, COATING_FORK, TOP_FORK]);
+    expect(FORKS).toEqual([
+      STONE_FORK,
+      BARREL_FORK,
+      DRUM_FORK,
+      COATING_FORK,
+      TOP_FORK,
+      TRIGGER_FORK,
+    ]);
     expect(STONE_FORK).toEqual({ id: "stones", part: "core", ways: ["pierce", "split"] });
     expect(forkOf("split")).toBe(STONE_FORK);
     expect(forkOf("long")).toBe(BARREL_FORK);
     expect(forkOf("refill")).toBe(DRUM_FORK);
     expect(forkOf("chili")).toBe(COATING_FORK);
+    expect(forkOf("drawn")).toBe(TRIGGER_FORK);
     // Each fork has its own field: the coating does not replace the kind of the stones. It lies on top of it.
     expect(new Set(FORKS.map(({ part }) => part)).size).toBe(FORKS.length);
   });
@@ -62,6 +71,7 @@ describe("the forks of the Kernspucker", () => {
       null,
       { fork: "coating", way: "split" },
       { fork: "top", way: "long" },
+      null,
     ]);
     // A test start without the earlier forks: nothing lies under it.
     expect(underOf(TOP_FORK, NO_FORKS)).toBeNull();
@@ -80,8 +90,18 @@ describe("the forks of the Kernspucker", () => {
   });
 
   it("has a value for each step of each way, and a price for each step after the first one", () => {
-    const { pierceThrough, pierceDamage, split, barrels, drums, chili, resin, fan, sight } =
-      SEED_SHOOTER;
+    const {
+      pierceThrough,
+      pierceDamage,
+      split,
+      barrels,
+      drums,
+      chili,
+      resin,
+      fan,
+      sight,
+      triggers,
+    } = SEED_SHOOTER;
     for (const values of [
       ...[pierceThrough, pierceDamage, split.count, split.damage],
       ...[barrels.double.damage, barrels.double.count, barrels.long.damage],
@@ -98,11 +118,13 @@ describe("the forks of the Kernspucker", () => {
       resin.more,
       fan.damage,
       sight.more,
+      triggers.rapid.faster,
+      triggers.drawn.damage,
     ]) {
       expect(values).toHaveLength(3);
       expect([...values].sort((a, b) => a - b)).toEqual(values);
     }
-    expect(FORKS.map(({ id }) => wayStepsOf(id))).toEqual([4, 4, 3, 3, 3]);
+    expect(FORKS.map(({ id }) => wayStepsOf(id))).toEqual([4, 4, 3, 3, 3, 3]);
     expect(WAY_STEPS).toBe(4);
     expect(WAY_STEP_PRICES.stones).toEqual([150, 250, 500]);
     expect(WAY_STEP_PRICES.barrel).toEqual([200, 300, 500]);

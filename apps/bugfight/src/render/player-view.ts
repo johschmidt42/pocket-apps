@@ -61,6 +61,14 @@ const PERCH_SHADE = {
   depth: 40,
 };
 
+/**
+ * The recoil of the big stone of the drawn shot (`SeedTrigger` "drawn"): the picture of Seven moves back and returns softly. His
+ * place in the sim, and so his heart that a shot can hit, does not move.
+ */
+const DRAWN_RECOIL = { back: 13, seconds: 0.26 };
+/** The wheel of the rapid fire (`models/triggers.ts`) turns this fast when the gun is warm, in radians per second. */
+const TRIGGER_TURN_SPEED = 15;
+
 /** These motions run to their end. The flight does not replace them. */
 const ONCE = [
   "empty",
@@ -121,6 +129,9 @@ export function createPlayerView(): PlayerView {
   let switchedAt = Number.NEGATIVE_INFINITY;
   /** The time at which a spot came back (a drop or a heart): it pops on his back. */
   let gainedAt = Number.NEGATIVE_INFINITY;
+  /** The part of the recoil of a drawn shot that is left, from 1 to 0, and the turn of the wheel of the rapid fire. */
+  let recoil = 0;
+  let triggerTurn = 0;
   /** The talismans that worked all the time in the last picture. */
   let lastOn: readonly Talisman[] = [];
 
@@ -142,6 +153,7 @@ export function createPlayerView(): PlayerView {
         if (event.type === "tank-empty") figure.play("empty");
         // The kick of a shot does not stop the motion of a hit.
         if (event.type === "seed-shot" && figure.motion() !== "hit") figure.play("shoot");
+        if (event.type === "drawn-shot") recoil = 1;
         if (event.type === "drum-empty") figure.play("reload");
         if (event.type === "player-hit") figure.play("hit");
         // Seven cheers after each wave of a round, and after the last one.
@@ -167,6 +179,10 @@ export function createPlayerView(): PlayerView {
       lastWeapon = player.weapon;
       const carried = player.gauges[player.weapon];
       const { spray } = player.gauges;
+      if (player.trigger === "rapid") {
+        triggerTurn =
+          (triggerTurn + player.triggerPull * TRIGGER_TURN_SPEED * seconds) % (2 * Math.PI);
+      }
       const cos = Math.cos(player.heading);
       const sin = Math.sin(player.heading);
       const side = speedX * cos + speedY * sin;
@@ -184,6 +200,9 @@ export function createPlayerView(): PlayerView {
         barrel: player.barrel,
         barrelStep: player.barrelStep,
         top: player.top,
+        trigger: player.trigger,
+        triggerPull: player.triggerPull,
+        triggerTurn,
         swivel: player.swivel,
         level: player.level,
         cap: player.acorn,
@@ -195,7 +214,9 @@ export function createPlayerView(): PlayerView {
       });
       // The pose can move the figure a little. The turner carries it to the place of the sim.
       figure.object.position.z = LAYER.player;
-      turner.position.set(x, y, 0);
+      const back = DRAWN_RECOIL.back * recoil ** 2;
+      recoil = Math.max(recoil - seconds / DRAWN_RECOIL.seconds, 0);
+      turner.position.set(x + sin * back, y - cos * back, 0);
       turner.rotation.z = player.heading + spin;
       // His shade comes when he sits, and goes when he takes off.
       const step = seconds / PERCH_SHADE.seconds;
@@ -246,6 +267,8 @@ export function createPlayerView(): PlayerView {
       lastX = undefined;
       speedX = 0;
       speedY = 0;
+      recoil = 0;
+      triggerTurn = 0;
       lastOn = [];
       pendants.reset();
       figure.object.visible = true;

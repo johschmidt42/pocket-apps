@@ -26,7 +26,7 @@ export type ZoneLayout = ShopLayout | "gear";
  * - The pages of the workshop from chapter 1 on (`SHOP_PAGES`). All things on one bench were too close to each other
  *   (the user, 2026-12-22). Tabs over the bench change the page, and only the things of the open page lie there:
  *   - "spitter": three pairs in the first row: the stones, the barrel and the drum. Under the stones lies what comes on top of
- *     them, the coating, and under the barrel its attachment. The place under the drum is free for the fork of chapter 8.
+ *     them, the coating, and under the barrel its attachment. Under the drum lies the trigger (chapter 8).
  *   - "basics": the general upgrades in one row, over the board with the values of Seven.
  *   - "specials": the special weapons, in two rows of three, and from the seventh one on in two rows of four.
  *   - "talismans": the talismans and the next place for one, in one row.
@@ -34,7 +34,7 @@ export type ZoneLayout = ShopLayout | "gear";
  *     (`ui/paint-pots.tsx`).
  * - "gear": the gear of Seven, from the map. Nobody sells there: Seven stands in the top right corner. It has room for all that he
  *   can own: the two layers of the stones in one row, the pairs of the barrel and the drum under them, the pair of the
- *   attachment, eight special weapons, and the talismans in three rows. The button "Gear" of a workshop opens it too.
+ *   attachment with the pair of the trigger beside it, eight special weapons, and the talismans in three rows. The button "Gear" of a workshop opens it too.
  * - "choice": two things to choose from, before the workshop sells anything (the user, 2026-12-13: it has to be clear that he chooses one of two
  *   things). Only the two things lie on the bench, big, each on its own mat.
  * - "gift": the gift of the mentor (`ui/gift-screen.tsx`). It lies alone on the bench, very big.
@@ -62,7 +62,7 @@ export const BENCH_PLACES = {
   m1: { x: -450, y: -118, fill: 92 },
   m2: { x: -285, y: -118, fill: 92 },
   m3: { x: -120, y: -118, fill: 92 },
-  // The page of the "Kernspucker": three pairs (p), and two pairs under them (q).
+  // The page of the "Kernspucker": three pairs (p), and three pairs under them (q).
   p1: { x: -645, y: 110, fill: 100 },
   p2: { x: -453, y: 110, fill: 100 },
   p3: { x: -216, y: 110, fill: 100 },
@@ -73,6 +73,8 @@ export const BENCH_PLACES = {
   q2: { x: -453, y: -146, fill: 100 },
   q3: { x: -216, y: -146, fill: 100 },
   q4: { x: -24, y: -146, fill: 100 },
+  q5: { x: 213, y: -146, fill: 100 },
+  q6: { x: 405, y: -146, fill: 100 },
   // The page of the special weapons.
   k1: { x: -565, y: 96, fill: 115 },
   k2: { x: -120, y: 96, fill: 115 },
@@ -96,7 +98,7 @@ export const BENCH_PLACES = {
   // The pot of paint is next to Seven on each page.
   pot: { x: 628, y: -112, fill: 88 },
   // The gear: the ways of the stones in one row (g), the pairs of the barrel and the drum under them (h), the pair of the
-  // attachment (i), the special weapons (s; more than six get a second row over it, r), and the talismans in three rows with
+  // attachment and of the trigger (i), the special weapons (s; more than six get a second row over it, r), and the talismans in three rows with
   // six places (t, u, o).
   g1: { x: -706, y: 89, fill: 84 },
   g2: { x: -570, y: 89, fill: 84 },
@@ -108,6 +110,8 @@ export const BENCH_PLACES = {
   h4: { x: -260, y: -105, fill: 84 },
   i1: { x: -706, y: -299, fill: 84 },
   i2: { x: -570, y: -299, fill: 84 },
+  i3: { x: -396, y: -299, fill: 84 },
+  i4: { x: -260, y: -299, fill: 84 },
   r1: { x: -64, y: 361, fill: 84 },
   r2: { x: 78, y: 361, fill: 84 },
   r3: { x: 220, y: 361, fill: 84 },
@@ -236,6 +240,8 @@ const FIXED_PLACES: Record<ZoneLayout, Partial<Record<WorkbenchItem, BenchPlace>
     resin: "q2",
     fan: "q3",
     sight: "q4",
+    rapid: "q5",
+    drawn: "q6",
     spot: "pot",
   },
   basics: { spot: "pot" },
@@ -253,6 +259,8 @@ const FIXED_PLACES: Record<ZoneLayout, Partial<Record<WorkbenchItem, BenchPlace>
     finale: "h4",
     fan: "i1",
     sight: "i2",
+    rapid: "i3",
+    drawn: "i4",
   },
 };
 

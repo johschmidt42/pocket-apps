@@ -1,0 +1,9 @@
+# Sounds of the Drillmaster, the first mini boss of chapter 9 (2026-12-23). One take each.
+drillRoar	1	2	boss	0	A stubborn old foreman, a giant wood wasp, roars at a building site: a deep grumbling mouth-made bellow that turns into a rattling wing buzz, grumpy and funny, no words, no melody
+drillDeath	1	2.4	boss	0	A giant wood wasp is beaten: his drill sputters and winds down like a tired old machine, a long grumpy sigh, then a heavy fall on hollow logs, funny, not gross
+drillBore	1	1.4	play	0	A thick hand drill eats into a fresh log: a woody grinding purr with crunching chips, low and warm, organic foley, no metal whine
+drillBurst	1	1	play	0	Something big bursts up through the bark of a log: a short creak, then a crunchy crack with a shower of light wood chips, playful
+drillClonk	1	0.5	play	0	A small stone drops into a hollow log: a very short soft wooden clonk with a tiny roll, dry, quiet, no melody
+drillJam	1	1.2	play	0	A big wooden drill jams on pebbles: a stuttering crunch, a hiccup, a comic wooden squeak and a sudden stop, mouth-made, cartoon foley
+drillSplit	1	0.7	play	0	A seam in a log splits open quickly: a fast dry ripping crackle of wood from left to right, light, no boom
+drillTrunks	1	2	play	0	A pile of great logs gives way and the trunks roll down: hollow wooden thumps and a deep rolling rumble, heavy but soft, no music

@@ -16,8 +16,16 @@ import type { Course } from "./bottle-course.ts";
 import type { Chandelier, TrapFloor } from "./cellar-hazards-state.ts";
 import type { Feeding, Flytrap } from "./state-flytraps.ts";
 import type { HeadSeed, Seedhead } from "./state-seedheads.ts";
+import type { FreedFirefly, FreedLarva, HangingCocoon } from "./state-hanging-cocoons.ts";
+import type { Spitter, SpitterAttack, WhipSpider, WhipSpiderAttack } from "./state-spinners.ts";
+import type { Chestnut, Husk } from "./state-husks.ts";
+import type { CraneFly, IvyBee, IvyBeeAttack, ShedLeg } from "./state-ivy-guests.ts";
 import type { Pinwheel } from "./state-pinwheel.ts";
+import type { Chestnuts } from "./state-chestnuts.ts";
+import type { Kite } from "./state-kite.ts";
+import type { Frost } from "./state-frost.ts";
 import type { Harvester } from "./state-harvester.ts";
+import type { EchoLake, GlowCurtains, Organ } from "./state-cave-hazards.ts";
 import type { BaleStorm } from "./bales-state.ts";
 import type { MiddayHeat, PestControl } from "./greenhouse-hazards-state.ts";
 import { createEnemies } from "./enemies.ts";
@@ -34,7 +42,11 @@ import type { Deathwatch, DeathwatchPart } from "./state-boss-deathwatch.ts";
 import type { Dragonfly } from "./state-boss-dragonfly.ts";
 import type { AtlasMoth } from "./state-boss-atlasmoth.ts";
 import type { BikerBee, BikerPost, BlackBiker } from "./state-boss-blackbiker.ts";
+import type { WatchCrystal, Watchman } from "./state-boss-watchman.ts";
+import type { CrowThing, FogCrow } from "./state-boss-fogcrow.ts";
 import type { Diva, DivaChoir } from "./state-boss-diva.ts";
+import type { Count, CountBat, CountMoth } from "./state-boss-count.ts";
+import type { DrillGrub, DrillLog, Drillmaster } from "./state-boss-drillmaster.ts";
 import type { Courtier, Flylord, Pupa } from "./state-boss-flylord.ts";
 import type { GiantCutter, LeafBlade } from "./state-boss-giantcutter.ts";
 import type {
@@ -47,7 +59,9 @@ import type {
 import type { Harvestman, HarvestmanFoot } from "./state-boss-harvestman.ts";
 import type { IronPart, IronWoodlouse } from "./state-boss-ironwoodlouse.ts";
 import type { GreenKnight, KnightShield, KnightSquire } from "./state-boss-greenknight.ts";
+import type { GreatWeaver, WeaverCocoon, Weaverling, WeaverNet } from "./state-boss-greatweaver.ts";
 import type { Mantis, MantisNymph, Ootheca } from "./state-boss-mantis.ts";
+import type { ThornKing } from "./state-boss-thornking.ts";
 import type { RoachKing, RoachKingHead } from "./state-boss-roachking.ts";
 import type { BigSeed, SeedCracker } from "./state-boss-seedcracker.ts";
 import type { StagBeetle, StagBranch } from "./state-boss-stagbeetle.ts";
@@ -92,6 +106,21 @@ import type {
   RobberFlyAttack,
 } from "./state-hunters.ts";
 import type { ClickBeetle, Locust, LocustAttack } from "./state-hoppers.ts";
+import type {
+  CaveCricket,
+  CaveCricketAttack,
+  Springtail,
+  SpringtailAttack,
+  TrapdoorSpider,
+} from "./state-cave-jumpers.ts";
+import type {
+  AcornWeevil,
+  Admiral,
+  DropReel,
+  WinterMoth,
+  WinterMothAttack,
+  WinterMothFemale,
+} from "./state-autumn-fliers.ts";
 import type { Egg, Puffball, RollBall, Roller, Thief } from "./state-forest.ts";
 import type { LessonState } from "./state-lesson.ts";
 import type { Aphid, Clod, Drone, Honeypot, Princess, Raft, Raindrop } from "./state-nest.ts";
@@ -211,10 +240,20 @@ export type * from "./state-pond.ts";
 export type * from "./state-cellar.ts";
 export type * from "./state-flytraps.ts";
 export type * from "./state-seedheads.ts";
+export type * from "./state-hanging-cocoons.ts";
+export type * from "./state-spinners.ts";
+export type * from "./state-husks.ts";
+export type * from "./state-ivy-guests.ts";
 export type * from "./state-pinwheel.ts";
+export type * from "./state-cave-hazards.ts";
+export type * from "./state-chestnuts.ts";
+export type * from "./state-kite.ts";
+export type * from "./state-frost.ts";
 export type * from "./state-pests.ts";
 export type * from "./state-hunters.ts";
 export type * from "./state-hoppers.ts";
+export type * from "./state-cave-jumpers.ts";
+export type * from "./state-autumn-fliers.ts";
 export type * from "./state-harvester.ts";
 export type * from "./state-boss-seedcracker.ts";
 export type * from "./state-boss-giantcutter.ts";
@@ -225,13 +264,19 @@ export type * from "./state-boss-stagbeetle.ts";
 export type * from "./state-boss-ironwoodlouse.ts";
 export type * from "./state-boss-mantis.ts";
 export type * from "./state-boss-greenknight.ts";
+export type * from "./state-boss-greatweaver.ts";
+export type * from "./state-boss-thornking.ts";
 export type * from "./state-boss-centipede.ts";
 export type * from "./state-boss-flylord.ts";
 export type * from "./state-boss-roachking.ts";
 export type * from "./state-boss-dragonfly.ts";
 export type * from "./state-boss-atlasmoth.ts";
+export type * from "./state-boss-count.ts";
 export type * from "./state-boss-blackbiker.ts";
+export type * from "./state-boss-watchman.ts";
+export type * from "./state-boss-fogcrow.ts";
 export type * from "./state-boss-diva.ts";
+export type * from "./state-boss-drillmaster.ts";
 export type * from "./state-boss-caddis.ts";
 export type * from "./state-boss-deathwatch.ts";
 export type * from "./state-boss-harvestman.ts";
@@ -344,6 +389,11 @@ export type Enemy =
   | GreenKnight
   | KnightSquire
   | KnightShield
+  | GreatWeaver
+  | WeaverNet
+  | WeaverCocoon
+  | Weaverling
+  | ThornKing
   | Centipede
   | CentipedeSegment
   | Harvestman
@@ -356,8 +406,18 @@ export type Enemy =
   | BlackBiker
   | BikerPost
   | BikerBee
+  | Watchman
+  | WatchCrystal
+  | FogCrow
+  | CrowThing
   | Diva
   | DivaChoir
+  | Count
+  | CountMoth
+  | CountBat
+  | Drillmaster
+  | DrillGrub
+  | DrillLog
   | Courtier
   | Pupa
   | Caddis
@@ -381,10 +441,21 @@ export type Enemy =
   | Herder
   | OwlButterfly
   | CrabSpider
+  | WhipSpider
+  | Spitter
   | RobberFly
   | Cicada
   | Locust
-  | ClickBeetle;
+  | ClickBeetle
+  | Springtail
+  | CaveCricket
+  | TrapdoorSpider
+  | IvyBee
+  | CraneFly
+  | Admiral
+  | AcornWeevil
+  | WinterMoth
+  | WinterMothFemale;
 
 /**
  * The next attack of each kind of enemy that attacks in turns. Each one counts down `ticks` to the next attack. The file
@@ -652,6 +723,12 @@ export type Attacks = {
   harvester: Harvester;
   /** The bales of straw of the hazard level of chapter 7: no kind of their own too. */
   bales: BaleStorm;
+  /** The dripstone organ of the cave, a hazard level of chapter 8 with no kind of its own. */
+  organ: Organ;
+  /** The curtains of glue of the cave: no kind of their own too. */
+  glowCurtain: GlowCurtains;
+  /** The dark lake of the cave: no kind of its own too. */
+  echoLake: EchoLake;
   /** After `ticks`, the next mealybug flicks a drop of honeydew. */
   mealybug: Countdown;
   /** After `ticks`, the next owl butterfly flutters and opens its wings. */
@@ -660,10 +737,24 @@ export type Attacks = {
   crabspider: CrabSpiderAttack;
   robberfly: RobberFlyAttack;
   cicada: CicadaAttack;
+  /** Two spiders of the cave: the next strike of the whips, and the ropes and the sticky ribbons of the spitters. */
+  whipspider: WhipSpiderAttack;
+  spitter: SpitterAttack;
   /** The flocks of the locusts, the stones in their rivers, and the next landing. */
   locust: LocustAttack;
   /** After `ticks`, the next click beetle turns to Seven and dives. */
   clickbeetle: Countdown;
+  /** Three guests of the cave: the crowds of the springtails, the next leap of a cave cricket, the next lid that opens. */
+  springtail: SpringtailAttack;
+  cavecricket: CaveCricketAttack;
+  trapdoor: Countdown;
+  /** Two guests of the autumn garden: the next ivy bees that leave a ball, the next crane fly that shakes its feet. */
+  ivybee: IvyBeeAttack;
+  cranefly: Countdown;
+  /** Three guests of the autumn garden: the next hiccup, the next hole of a weevil, the stars of the winter moths. */
+  admiral: Countdown;
+  acornweevil: Countdown;
+  wintermoth: WinterMothAttack;
 };
 
 /** A burst of a caterpillar in this tick. */
@@ -693,7 +784,13 @@ export type DropLook =
   | "scale"
   | "plug"
   | "knightseed"
-  | "knightsound";
+  | "knightsound"
+  | "weaverpearl"
+  | "thornspine"
+  | "thornleaf"
+  | "thornapple"
+  | "crowfeather"
+  | "crowblade";
 
 /**
  * One drop that an enemy spat. It flies in a straight line: a drop of an ant falls straight down, a drop of a
@@ -720,7 +817,8 @@ export type Drop = {
    * Woodlouse (`sim/ironwoodlouse.ts`), "splinter" for a splinter of oak and "wine" for a drop of wine of the Deathwatch
    * (`sim/deathwatch.ts`), "dryleaf" for a sharp dry leaf of the Walking Leaf (`sim/walkingleaf.ts`), "scale" for a cloud
    * of wing scales of the Atlas Moth (`sim/atlasmoth-attacks.ts`), "plug" for a plug of wood out of a hole of the Black
-   * Biker (`sim/blackbiker-attacks.ts`). Without it, the view draws the pink shot of an enemy.
+   * Biker (`sim/blackbiker-attacks.ts`), "crowfeather" and "crowblade" for a small and a large feather of the Fog Crow
+   * (`sim/fogcrow-attacks.ts`). Without it, the view draws the pink shot of an enemy.
    */
   look?: DropLook;
   /**
@@ -728,6 +826,10 @@ export type Drop = {
    * left) for `ticks` more ticks. Then it flies straight on.
    */
   bend?: { rate: number; ticks: number };
+  /** Optional. A drop of a red admiral: it reels, its way swings from side to side (`reelDrop()` in `sim/admirals.ts`). */
+  reel?: DropReel;
+  /** Optional. A drop at the tip of a star of ice: after so many ticks, two side branches grow out of it (`sim/ice-stars.ts`). */
+  branch?: number;
   /** Optional. A bait that a mousetrap threw ("cheese" or "nut"; `mousetraps-view.ts` draws it). So often a jar throws it back. */
   bounces?: number;
 };
@@ -825,8 +927,24 @@ export type GameState = {
   /** The ripe heads of the sunflower field, and the seeds that they threw. Empty in all other places (`seedheads.ts`). */
   seedheads: Seedhead[];
   headSeeds: HeadSeed[];
+  /** The cocoons of the cave, and what came out of them. Empty in all other places (`hanging-cocoons.ts`). */
+  hangingCocoons: HangingCocoon[];
+  freedFireflies: FreedFirefly[];
+  freedLarvae: FreedLarva[];
+  /** The chestnut husks of the autumn garden, their chestnuts in the field, and how many of them flew so far (`husks.ts`). */
+  husks: Husk[];
+  huskNuts: Chestnut[];
+  nutsThrown: number;
+  /** The legs that the crane flies threw off (`craneflies.ts`). */
+  shedLegs: ShedLeg[];
   /** The level "The Pinwheel", or null in all other levels (`pinwheel.ts`). */
   pinwheel: Pinwheel | null;
+  /** The level "Chestnut Rain", or null in all other levels (`chestnuts.ts`). */
+  chestnuts: Chestnuts | null;
+  /** The level "The Kite", or null in all other levels (`kite.ts`). */
+  kite: Kite | null;
+  /** The level "The First Frost", or null in all other levels (`frost.ts`). */
+  frost: Frost | null;
   player: Player;
   puffs: Puff[];
   seeds: Seed[];
@@ -995,7 +1113,17 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     feeding: null,
     seedheads: [],
     headSeeds: [],
+    hangingCocoons: [],
+    freedFireflies: [],
+    freedLarvae: [],
+    husks: [],
+    huskNuts: [],
+    nutsThrown: 0,
+    shedLegs: [],
     pinwheel: null,
+    chestnuts: null,
+    kite: null,
+    frost: null,
     player: {
       x: 0,
       y: field.view === "side" ? field.bottom - SIDE_ENTRY.out : field.bottom + 150,
@@ -1023,6 +1151,9 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       drumStep: 1,
       top: "none",
       topStep: 1,
+      trigger: "plain",
+      triggerStep: 1,
+      triggerPull: 0,
       swivelLimit: 0,
       swivel: 0,
       powerCount: 0,

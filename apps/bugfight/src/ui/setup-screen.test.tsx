@@ -160,6 +160,8 @@ const ENEMIES = {
     "Mealybugs",
   ],
   Field: ["Locusts", "Click Beetles", "Crab Spiders", "Robber Flies", "Cicadas"],
+  Cave: ["Springtails", "Cave Crickets", "Trapdoor Spiders", "Whip Spiders", "Spitting Spiders"],
+  Autumn: ["Red Admirals", "Acorn Weevils", "Ivy Bees", "Crane Flies", "Winter Moths"],
 };
 
 /** The button of a family of enemies. */
@@ -470,7 +472,7 @@ it("shows the gear of the free play as three buttons that open their screens, an
   );
   await user.click(
     screen.getByRole("button", {
-      name: "Seed Spitter parts: Piercing, None, Single, Plain, Fan",
+      name: "Seed Spitter parts: Piercing, None, Single, Plain, Fan, Plain",
     }),
   );
   expect(opened).toEqual(["specials", "talismans", "parts"]);

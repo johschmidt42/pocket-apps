@@ -1,5 +1,6 @@
 import type { WorkbenchItem } from "../content/workshop.ts";
 import { FAN_ITEM, SIGHT_ITEM } from "./attachments.ts";
+import { DRAWN_ITEM, RAPID_ITEM } from "./triggers.ts";
 import {
   BALSAM_TWIG,
   BARK_DOLL_PART,
@@ -18,8 +19,8 @@ import { wave } from "./pose.ts";
 // The things on the workbench of the workshop (`render/workbench-view.ts`): each offer of the mechanic is a thing that
 // the player buys. A glowing cherry stone for the strength, a drum full of stones for a larger magazine, and a pot of
 // black paint with a brush for a spot of Seven. At a fork, its two ways: the piercing and the splitting
-// stone, the double and the long barrel, the refill and the finale drum, the chili and the resin stone, or the fan and the sight
-// (`attachments.ts`). For the special weapons: a small keg of powder (a stronger burst), a belt with
+// stone, the double and the long barrel, the refill and the finale drum, the chili and the resin stone, the fan and the sight
+// (`attachments.ts`), or the two triggers (`triggers.ts`). For the special weapons: a small keg of powder (a stronger burst), a belt with
 // loops for one more charge, the special weapons themselves, and the gifts of the mentor: the little firefly, the little butterfly, and a double holster for a second special weapon. The talismans are in
 // `talismans.ts`.
 
@@ -715,6 +716,8 @@ export const WORKSHOP_ITEMS = {
   resin: item("item-resin", "Harzkern", resinStone),
   fan: item("item-fan", "Fächer", FAN_ITEM),
   sight: item("item-sight", "Visier", SIGHT_ITEM),
+  rapid: item("item-rapid", "Dauerfeuer", RAPID_ITEM),
+  drawn: item("item-drawn", "Spannschuss", DRAWN_ITEM),
   charges: item("item-charges", "Patronengurt", chargeBelt),
   rocket: item("item-rocket", "Kastanien-Rakete", SPECIAL_FIGURES.rocket.spec.root),
   silk: item("item-silk", "Seidenbombe", SPECIAL_FIGURES.silk.spec.root),

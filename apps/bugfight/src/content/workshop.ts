@@ -103,7 +103,7 @@ export function shopOf(
 /** A workshop that sells only spots: the one of the tutorial (the user, 2026-12-12). */
 export const ONLY_SPOTS: PlannedStock = {
   upgrades: NO_UPGRADES,
-  waySteps: { stones: 0, barrel: 0, drum: 0, coating: 0, top: 0 },
+  waySteps: { stones: 0, barrel: 0, drum: 0, coating: 0, top: 0, trigger: 0 },
   specials: [],
   powerSteps: 0,
   talismans: 0,

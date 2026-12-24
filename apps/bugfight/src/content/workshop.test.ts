@@ -46,7 +46,7 @@ import { NO_SPECIALS } from "./gear.ts";
 const EARLY: Shop = {
   stock: {
     upgrades: { strength: 2, magazine: 1, charges: 0 },
-    waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0 },
+    waySteps: { stones: 1, barrel: 0, drum: 0, coating: 0, top: 0, trigger: 0 },
     specials: ["rocket", "silk"],
     powerSteps: 1,
     talismans: ["pouch", "acorn"],
@@ -61,7 +61,7 @@ const FORK: Shop = { ...EARLY, fork: STONE_FORK };
 const LATE: Shop = {
   stock: {
     upgrades: { strength: 3, magazine: 2, charges: 1 },
-    waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0, top: 0 },
+    waySteps: { stones: 2, barrel: 1, drum: 0, coating: 0, top: 0, trigger: 0 },
     specials: ["rocket", "silk"],
     powerSteps: 2,
     talismans: ["amber"],
@@ -308,7 +308,14 @@ describe("the workshops with the fork of the drum", () => {
     progressWith({
       pollen,
       shelf: ["maple", "nettle"],
-      forks: { core: "pierce", coat: "none", barrel: "long", drum: "plain", top: "none" },
+      forks: {
+        core: "pierce",
+        coat: "none",
+        barrel: "long",
+        drum: "plain",
+        top: "none",
+        trigger: "plain",
+      },
       ways: { pierce: 2, long: 1 },
     });
   const buy = (progress: CampaignProgress, ...items: WorkbenchItem[]) =>
@@ -353,7 +360,14 @@ describe("the workshops of chapter 4", () => {
   const PIERCER = progressWith({
     pollen: 0,
     shelf: ["pearl", "airbell"],
-    forks: { core: "pierce", coat: "none", barrel: "double", drum: "refill", top: "none" },
+    forks: {
+      core: "pierce",
+      coat: "none",
+      barrel: "double",
+      drum: "refill",
+      top: "none",
+      trigger: "plain",
+    },
     ways: { pierce: 3, double: 2, refill: 1 },
     upgrades: { strength: 4, magazine: 3, charges: 1 },
   });
@@ -363,7 +377,14 @@ describe("the workshops of chapter 4", () => {
     expect(openForkIn(shop, PIERCER)).toBe(COATING_FORK);
     const chosen = progressAfterBuy(shop, PIERCER, "chili");
     expect(chosen).toMatchObject({
-      forks: { core: "pierce", coat: "chili", barrel: "double", drum: "refill", top: "none" },
+      forks: {
+        core: "pierce",
+        coat: "chili",
+        barrel: "double",
+        drum: "refill",
+        top: "none",
+        trigger: "plain",
+      },
       ways: { pierce: 3, chili: 1, double: 2, refill: 1 },
       pollen: 0,
     });
@@ -426,7 +447,14 @@ describe("the workshops of chapter 5", () => {
   const owner = progressWith({
     pollen: 2000,
     ways: { pierce: 3, double: 3, refill: 2, chili: 1 },
-    forks: { core: "pierce", barrel: "double", drum: "refill", coat: "chili", top: "none" },
+    forks: {
+      core: "pierce",
+      barrel: "double",
+      drum: "refill",
+      coat: "chili",
+      top: "none",
+      trigger: "plain",
+    },
   });
 
   it("have the fork of the attachment first: the way goes on top of all other parts", () => {

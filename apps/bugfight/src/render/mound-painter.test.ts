@@ -22,6 +22,27 @@ import {
   PETALS_REACH,
 } from "./flower-stand-painter.ts";
 import {
+  GEODE_AGATE,
+  GEODE_GRAY,
+  GEODE_LIGHT,
+  GEODE_PARTS,
+  GEODE_SHELL,
+  GEODE_SMOKE,
+  GEODE_VIOLET,
+} from "./geode-stand-painter.ts";
+import {
+  PUMPKIN_BOARD,
+  PUMPKIN_FLESH,
+  PUMPKIN_LEAVES,
+  PUMPKIN_PARTS,
+  PUMPKIN_RIBS,
+  PUMPKIN_SEED,
+  PUMPKIN_SKIN,
+  PUMPKIN_STEM,
+  PUMPKIN_STRAW,
+  ribAt,
+} from "./pumpkin-stand-painter.ts";
+import {
   PACKET_PAPER,
   PACKET_TOMATO,
   POT_CLAY,
@@ -37,15 +58,15 @@ function room(place: { x: number; y: number }, kind: MoundKind) {
   return { distance: Math.hypot(x, y), edge: MOUND.radius * edgeOf(Math.atan2(y, x), kind) };
 }
 
-test.each(["tunnels", "brood", "stump", "basket", "raft", "barrel", "pot", "flower"] as const)(
-  "each thing on the top of the mound (%s) lies inside its edge",
-  (kind) => {
-    for (const thing of [...THINGS_ON_TOP[kind], { ...CAP, radius: CAP.radius * 1.1 }]) {
-      const { distance, edge } = room(thing, kind);
-      expect(distance + thing.radius).toBeLessThan(edge);
-    }
-  },
-);
+test.each([
+  ...(["tunnels", "brood", "stump", "basket", "raft", "barrel", "pot", "flower"] as const),
+  ...(["geode", "pumpkin"] as const),
+])("each thing on the top of the mound (%s) lies inside its edge", (kind) => {
+  for (const thing of [...THINGS_ON_TOP[kind], { ...CAP, radius: CAP.radius * 1.1 }]) {
+    const { distance, edge } = room(thing, kind);
+    expect(distance + thing.radius).toBeLessThan(edge);
+  }
+});
 
 test("the mound of the brood chambers is long: the pupa case fits on it, and the round mound is shorter", () => {
   const closed = {
@@ -146,6 +167,63 @@ test("the giant sunflower is round with small bumps of seeds, and its colors are
     expect(looksPink(tone)).toBe(false);
     expect(looksGolden(tone)).toBe(false);
   }
+});
+
+test("the geode has a broken edge and lumpy sides, but no lumps at its foot and at its top", () => {
+  const steps = Array.from({ length: 360 }, (_, step) => (step / 180) * Math.PI);
+  const edges = steps.map((angle) => edgeOf(angle, "geode"));
+  expect(Math.min(...edges)).toBeGreaterThan(0.94);
+  expect(MOUND.radius * Math.max(...edges)).toBeLessThan(TOP_REACH);
+  expect(Math.max(...edges) - Math.min(...edges)).toBeGreaterThan(0.04);
+  const lumps = steps.map((angle) => Math.abs(lumpOf(angle, 0.5, "geode")));
+  expect(Math.max(...lumps)).toBeGreaterThan(0.03);
+  for (const height of [0, 1]) expect(Math.abs(lumpOf(1.2, height, "geode"))).toBeLessThan(1e-9);
+});
+
+test("the pumpkin has deep ribs at its belly, and they fit to the picture of its sides", () => {
+  // The picture shows a third of the way around.
+  expect(PUMPKIN_RIBS % 3).toBe(0);
+  const groove = (2 * Math.PI) / PUMPKIN_RIBS;
+  expect(ribAt(groove)).toBeLessThan(0.001);
+  expect(ribAt(groove / 2)).toBeCloseTo(1, 6);
+  const depth = (height: number) =>
+    lumpOf(groove / 2, height, "pumpkin") - lumpOf(groove, height, "pumpkin");
+  expect(depth(0.5)).toBeGreaterThan(0.07);
+  for (const height of [0, 1]) expect(depth(height)).toBeLessThan(1e-6);
+  // Rounding can put a point a little over the top.
+  expect(lumpOf(1, 1.0000001, "pumpkin")).toBeCloseTo(0, 6);
+  const edges = Array.from({ length: 720 }, (_, step) => edgeOf((step / 360) * Math.PI, "pumpkin"));
+  expect(MOUND.radius * Math.max(...edges)).toBeLessThan(TOP_REACH);
+});
+
+test.each([
+  ["geode", GEODE_PARTS.floor],
+  ["pumpkin", PUMPKIN_PARTS.floor],
+] as const)("the bench and the tools on the %s stand on its floor", (kind, floor) => {
+  // The sign leans over the edge, and small things (fungi, a leaf) can lie at the edge.
+  const tools = THINGS_ON_TOP[kind].filter(({ radius }) => radius >= 25 && radius !== 36);
+  expect(tools.length).toBeGreaterThanOrEqual(4);
+  for (const tool of tools) {
+    expect(room(tool, kind).distance + tool.radius * 0.7).toBeLessThan(MOUND.radius * floor);
+  }
+});
+
+test("the colors of the geode and of the pumpkin are dull: nothing looks like a shot or like pollen", () => {
+  const tones = [
+    ...[GEODE_AGATE, GEODE_GRAY, GEODE_LIGHT, GEODE_SHELL, GEODE_SMOKE, GEODE_VIOLET],
+    ...[PUMPKIN_BOARD, PUMPKIN_FLESH, PUMPKIN_SEED, PUMPKIN_SKIN, PUMPKIN_STEM, PUMPKIN_STRAW],
+    ...PUMPKIN_LEAVES,
+  ];
+  for (const tone of tones) {
+    expect(looksPink(tone)).toBe(false);
+    expect(looksGolden(tone)).toBe(false);
+  }
+});
+
+test("the light of the fungi is weaker than the hanging lamp of the cellar and falls behind the bench", () => {
+  expect(WARMTHS.geode.strength).toBeLessThan(WARMTHS.barrel.strength);
+  expect(GLOWS.geode.y).toBeGreaterThan(0);
+  expect(WARMTHS.pumpkin.color).not.toBe(WARMTHS.geode.color);
 });
 
 test("the sun on the pot comes from the top left, high over the figures", () => {
