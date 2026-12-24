@@ -1,7 +1,8 @@
-// The orders of the data: filter, sums by security, and changes.
+// The orders of the data: filter, sums by security, and changes. Without browser code: `automation.ts`
+// uses it in Node.js.
 
-import { slugWords } from "@pocket-apps/core/receipt-file";
-import type { Order, OrderData } from "./schema.ts";
+import { slugWords } from "@pocket-apps/core/receipt-file/names";
+import type { Order, OrderData } from "./data-shape.ts";
 
 /** What the main page shows. `null`: all. */
 export type Period = {
@@ -136,6 +137,7 @@ export function duplicateOf(
       (other) =>
         other.id !== id &&
         other.kind === order.kind &&
+        isSameSecurity(other, order) &&
         other.date === order.date &&
         other.shares === order.shares &&
         other.totalCents === order.totalCents &&
