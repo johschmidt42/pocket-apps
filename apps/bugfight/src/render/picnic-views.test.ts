@@ -1,5 +1,6 @@
+import { fakeCanvas } from "./canvas-testing.ts";
 import { Mesh, type Group, type MeshBasicMaterial, type Object3D } from "three";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { POPCORN, type KernelStart } from "../content/popcorn.ts";
 import type { Swat } from "../content/swatter.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -10,22 +11,6 @@ import { step } from "../sim/step.ts";
 import { createChainNumbers } from "./chain-numbers.ts";
 import { createPopcornView } from "./popcorn-view.ts";
 import { createSwatterView } from "./swatter-view.ts";
-
-/** jsdom has no canvas: a fake one that takes each call and each property. */
-function fakeCanvas() {
-  const gradient = { addColorStop: () => undefined };
-  const context = new Proxy<Record<string, unknown>>(
-    {},
-    {
-      get: (_target, name) =>
-        String(name).startsWith("create") ? () => gradient : () => undefined,
-      set: () => true,
-    },
-  );
-  return vi
-    .spyOn(HTMLCanvasElement.prototype, "getContext")
-    .mockImplementation((() => context) as never);
-}
 
 type View = { floor: Group; over: Group; update: ReturnType<typeof createSwatterView>["update"] };
 

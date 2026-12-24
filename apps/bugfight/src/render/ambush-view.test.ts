@@ -1,3 +1,4 @@
+import { fakeContext } from "./canvas-testing.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Matrix4, Vector3, type InstancedMesh, type Mesh, type MeshBasicMaterial } from "three";
 import { DIVING_BEETLE, DRIFT_LEAF, WATER_SCORPION } from "../content/ambush.ts";
@@ -5,22 +6,6 @@ import { ticksOf } from "../sim/enemy-helpers.ts";
 import { createState, type DriftLeaf, type GameState } from "../sim/state.ts";
 import { createAmbushView, edgeShape, fanShape, sickleShape } from "./ambush-view.ts";
 import { createDriftLeavesView, leafPlace } from "./drift-leaves-view.ts";
-
-/** A fake 2D canvas: jsdom has none. Each method does nothing; a gradient takes its stops. */
-function fakeContext(): CanvasRenderingContext2D {
-  const fields: Record<string | symbol, unknown> = {};
-  const context = new Proxy(fields, {
-    get(target, name) {
-      if (name in target) return target[name];
-      return () => ({ addColorStop: vi.fn() });
-    },
-    set(target, name, value) {
-      target[name] = value;
-      return true;
-    },
-  });
-  return context as never;
-}
 
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeContext());

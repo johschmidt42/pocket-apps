@@ -2,13 +2,6 @@ import { CHANCE_DROPS } from "./drops.ts";
 import { STONE_FORK } from "./forks.ts";
 import { FLOOD } from "./flood.ts";
 import { describe, expect, it } from "vitest";
-import {
-  ANT_QUEEN,
-  BAND_MOTIONS,
-  BLOCK_ENTRIES,
-  BLOCK_MOTIONS,
-  type BlockEntry,
-} from "./enemies.ts";
 import { LEAST_SPOTS, spotPrice, UPGRADES } from "./upgrades.ts";
 import { TALISMANS } from "./talismans.ts";
 import { offersIn, shopOf, ONLY_SPOTS } from "./workshop.ts";
@@ -53,7 +46,16 @@ import {
   viewOfLevel,
   type CampaignLevel,
 } from "./campaign.ts";
-import { HONEY, NUPTIAL, ROOF } from "./enemies.ts";
+import {
+  ANT_QUEEN,
+  BAND_MOTIONS,
+  BLOCK_ENTRIES,
+  BLOCK_MOTIONS,
+  type BlockEntry,
+  HONEY,
+  NUPTIAL,
+  ROOF,
+} from "./enemies.ts";
 import { canPlaySide } from "../sim/side-view.ts";
 import { blocksIn, BOSS_WAVES, type Wave } from "./waves.ts";
 

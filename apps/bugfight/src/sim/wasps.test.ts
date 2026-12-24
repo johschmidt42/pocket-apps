@@ -1,26 +1,17 @@
 import { describe, expect, test } from "vitest";
 import { NEST, WASP } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
-import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, type GameState, type Nest, type Wasp } from "./state.ts";
 import { step } from "./step.ts";
 import { isHunting, nestPlaceOf, startWaspAttacks, swarmPlaceOf } from "./wasps.ts";
-import { runUntil } from "./testing.ts";
+import { runFor, runUntil } from "./testing.ts";
 
 const waspsOf = (state: GameState): Wasp[] =>
   state.enemies.filter((enemy): enemy is Wasp => enemy.kind === "wasp");
 const nestOf = (state: GameState): Nest | undefined =>
   state.enemies.find((enemy): enemy is Nest => enemy.kind === "nest");
-
-function run(state: GameState, seconds: number): SimEvent[] {
-  const events: SimEvent[] = [];
-  for (let tick = 0; tick < Math.round(seconds * TICKS_PER_SECOND); tick++) {
-    events.push(...step(state, NO_INPUT));
-  }
-  return events;
-}
 
 /** A game with the wave of wasps. Nothing can hurt Seven. */
 function waspGame(): GameState {
@@ -41,7 +32,7 @@ describe("the wasp nest", () => {
     const state = waspGame();
     const nest = nestOf(state)!;
     expect(nest.y).toBeGreaterThan(450);
-    run(state, NEST.entrySeconds + 0.05);
+    runFor(state, NEST.entrySeconds + 0.05);
     expect(nest.state).toBe("hanging");
     expect({ x: nest.x, y: nest.y }).toEqual(nestPlaceOf(state.wave.wasps!, 0));
   });
@@ -67,7 +58,7 @@ describe("the wasp nest", () => {
       y: nest.y - NEST.holeDepth,
     });
     // It crawls down out of the hole, then flies to the swarm.
-    run(state, WASP.emergeSeconds / 2);
+    runFor(state, WASP.emergeSeconds / 2);
     expect(hatched.y).toBeLessThan(nest.y - NEST.holeDepth);
     runUntil(state, () => hatched.state !== "emerging", 1);
     expect(hatched.state).toBe("hovering");
@@ -80,13 +71,13 @@ describe("the wasp nest", () => {
   test("waits while many of its wasps live", () => {
     const state = waspGame();
     const nest = nestOf(state)!;
-    run(state, NEST.entrySeconds + 0.1);
+    runFor(state, NEST.entrySeconds + 0.1);
     // The wasps of the start belong to the nest too. Two more make the most.
     const extra = NEST.mostWasps - waspsOf(state).length;
     for (let index = 0; index < extra; index++) {
       state.enemies.push({ ...waspsOf(state)[0]!, id: 1000 + index });
     }
-    run(state, NEST.hatchEverySeconds + 1);
+    runFor(state, NEST.hatchEverySeconds + 1);
     expect(nest.state).toBe("hanging");
     expect(nest.hatched).toBe(0);
   });
@@ -94,7 +85,7 @@ describe("the wasp nest", () => {
   test("lets no wasp out after the end of the game", () => {
     const state = waspGame();
     state.over = "lost";
-    run(state, NEST.entrySeconds + NEST.hatchEverySeconds + 1);
+    runFor(state, NEST.entrySeconds + NEST.hatchEverySeconds + 1);
     expect(nestOf(state)!.state).toBe("hanging");
   });
 });
@@ -102,7 +93,7 @@ describe("the wasp nest", () => {
 describe("the wasps", () => {
   test("fly in from the top edge and swarm around the place of their nest", () => {
     const state = waspGame();
-    run(state, 2.4);
+    runFor(state, 2.4);
     const nest = nestOf(state)!;
     for (const wasp of waspsOf(state)) {
       expect(wasp.state).toBe("hovering");
@@ -172,7 +163,7 @@ describe("the wasps", () => {
 
   test("end a hunt after its time, also when Seven is still in front of them", () => {
     const state = waspGame();
-    run(state, 2.4);
+    runFor(state, 2.4);
     const hunter = waspsOf(state)[0]!;
     state.enemies = [hunter];
     Object.assign(hunter, { state: "hunting", stateTicks: 0, x: -700, y: 0, aimX: 1, aimY: 0 });
@@ -216,7 +207,7 @@ describe("the wasps", () => {
     );
     expect(lowest).toBeGreaterThanOrEqual(bottom - WASP.edgeOut);
     // It is back in the picture soon.
-    run(state, 0.4);
+    runFor(state, 0.4);
     expect(wasp.y).toBeGreaterThan(bottom);
 
     // A hunt that goes over the edge ends: the loop brings it back.
@@ -226,7 +217,7 @@ describe("the wasps", () => {
     wasp.y = 0;
     wasp.aimX = 1;
     wasp.aimY = 0;
-    run(state, TICK_SECONDS);
+    runFor(state, TICK_SECONDS);
     expect(wasp.state).toBe("looping");
     expect(wasp.x).toBeLessThanOrEqual(FIELD.width / 2 + WASP.edgeOut);
   });
@@ -244,7 +235,7 @@ describe("the wasps", () => {
 
   test("get angry when their nest breaks: they fly faster, and three of them can hunt at the same time", () => {
     const state = waspGame();
-    run(state, 2.5);
+    runFor(state, 2.5);
     const nest = nestOf(state)!;
     nest.hitPoints = 1;
     state.seeds.push({
@@ -261,7 +252,7 @@ describe("the wasps", () => {
       radius: 7,
       damage: 8,
     });
-    const events = run(state, TICK_SECONDS);
+    const events = runFor(state, TICK_SECONDS);
     expect(events).toContainEqual({
       type: "enemy-died",
       id: nest.id,
@@ -283,7 +274,7 @@ describe("the wasps", () => {
     // Three angry wasps can hunt at the same time. Calm wasps only two.
     const third = (angry: boolean) => {
       const test = waspGame();
-      run(test, 3);
+      runFor(test, 3);
       const wasps = waspsOf(test);
       for (const wasp of wasps) Object.assign(wasp, { state: "hovering", stateTicks: 500, angry });
       Object.assign(wasps[0]!, { state: "hunting", stateTicks: 0 });
@@ -301,7 +292,7 @@ describe("the wasps", () => {
     runUntil(state, () => waspsOf(state).some((wasp) => wasp.state === "buzzing"));
     const buzzer = waspsOf(state).find((wasp) => wasp.state === "buzzing")!;
     state.over = "lost";
-    run(state, 3);
+    runFor(state, 3);
     expect(buzzer.state).toBe("hovering");
     expect(waspsOf(state).some((wasp) => wasp.state === "buzzing")).toBe(false);
   });
@@ -314,23 +305,23 @@ describe("the wasps", () => {
       expect(wasp.nestId).toBe(0);
       expect([wasp.homeX, wasp.homeY]).toEqual([0, state.wave.wasps!.top]);
     }
-    run(state, 10);
+    runFor(state, 10);
     expect(waspsOf(state).some((wasp) => wasp.angry)).toBe(false);
   });
 
   test("hurt Seven with their body", () => {
     const state = createState(1, WAVES.wasps);
-    run(state, 2.5);
+    runFor(state, 2.5);
     const wasp = waspsOf(state)[0]!;
     state.player.x = wasp.x;
     state.player.y = wasp.y;
-    const events = run(state, TICK_SECONDS);
+    const events = runFor(state, TICK_SECONDS);
     expect(events).toContainEqual({ type: "player-hit" });
   });
 });
 
 test("a player that does nothing loses against the wasps", () => {
   const state = createState(1, WAVES.wasps);
-  run(state, 60);
+  runFor(state, 60);
   expect(state.over).toBe("lost");
 });

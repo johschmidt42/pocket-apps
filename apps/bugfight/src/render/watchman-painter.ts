@@ -1,3 +1,4 @@
+import { within } from "./pen.ts";
 import {
   WATCH_CRYSTAL_PICTURE,
   WATCHMAN_BELLY,
@@ -21,16 +22,6 @@ const CRYSTAL_SCALE = 1.7;
 
 const p = (x: number, y: number): Point => ({ x, y });
 
-/** Paints in the inside of a shape only. */
-function inside(context: CanvasRenderingContext2D, trace: () => void, paint: () => void): void {
-  context.save();
-  context.beginPath();
-  trace();
-  context.clip();
-  paint();
-  context.restore();
-}
-
 /**
  * A body of amber glass: dark at its rim, warm in its depth. The light falls in at the top left (a broad soft shine) and
  * collects at the bottom right (a warm glow), as in a glass ball.
@@ -52,7 +43,7 @@ function paintGlass(
     ]),
     trace,
   );
-  inside(context, trace, () => {
+  within(context, trace, () => {
     const low = p(middle.x + size.x * 0.4, middle.y - size.y * 0.4);
     fill(
       context,
@@ -118,7 +109,7 @@ export function paintWatchmanShell(): HTMLCanvasElement {
       traceShell(context, 0.97);
     };
     paintGlass(context, body, p(18, 23), p(0, 2));
-    inside(context, body, () => {
+    within(context, body, () => {
       // His insides, deep in the glass: a dark coil, and old wings that he never opens.
       for (const [x, y, wide, high, turn] of [
         [-4.6, 7, 4.6, 9.5, 0.2],
@@ -223,7 +214,7 @@ export function paintWatchmanBelly(): HTMLCanvasElement {
       ]),
       soft,
     );
-    inside(context, soft, () => {
+    within(context, soft, () => {
       for (const y of [-7, -1, 5, 11, 16.5]) {
         const bend = 3.4 + (y + 7) * 0.12;
         for (const [shift, color, wide] of [
@@ -293,7 +284,7 @@ export function paintWatchmanNeck(): HTMLCanvasElement {
       );
     };
     paintGlass(context, body, p(7, 13), p(0, -1));
-    inside(context, body, () => {
+    within(context, body, () => {
       stroke(context, hsl(10, 60, 8, 0.45), 0.6, () => {
         context.moveTo(0, -12);
         context.lineTo(0, 12);
@@ -344,7 +335,7 @@ export function paintWatchmanHead(): HTMLCanvasElement {
       );
     };
     paintGlass(context, skull, p(9, 11), p(0, 0));
-    inside(context, skull, () => {
+    within(context, skull, () => {
       for (const side of [-1, 1])
         fill(
           context,

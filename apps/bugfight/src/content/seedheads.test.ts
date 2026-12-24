@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { FOREST_FORMS, SUNFLOWER_FORMS } from "./scenes.ts";
 import { NO_SEEDHEADS, SEEDHEAD, seedheadsOf, withSeedheads } from "./seedheads.ts";
-import { WAVES } from "./waves.ts";
 import { PINWHEEL, PINWHEEL_KINDS, PINWHEEL_POLLEN } from "./pinwheel.ts";
 import { ENEMY_KINDS, type EnemyKindName } from "./enemies.ts";
-import { GROUP_OF } from "./waves.ts";
+import { WAVES, GROUP_OF } from "./waves.ts";
 
 describe("the ripe heads of the sunflower field", () => {
   it("has heads in each form with plain waves, and none in the gale and in the arena of the boss", () => {

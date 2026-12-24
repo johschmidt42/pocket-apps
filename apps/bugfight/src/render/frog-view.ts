@@ -1,3 +1,4 @@
+import { roundSeconds } from "../sim/enemy-helpers.ts";
 import {
   Color,
   Group,
@@ -16,7 +17,6 @@ import { FIELD, TICKS_PER_SECOND } from "../sim/field.ts";
 import {
   frogHeight,
   frogLids,
-  frogSeconds,
   frogsOf,
   isWatching,
   mouthOf,
@@ -435,7 +435,7 @@ export function createFrogView(): FrogView {
       scene ??= build();
       const { pads, veil, tongues, ring, slots } = scene;
       time += seconds;
-      const now = frogSeconds(state) + (alpha - 1) / TICKS_PER_SECOND;
+      const now = roundSeconds(state) + (alpha - 1) / TICKS_PER_SECOND;
       const frogs = frogsOf(state);
       for (const { pad, x, y } of pads) {
         // The pad goes down a little under the weight of the frog.

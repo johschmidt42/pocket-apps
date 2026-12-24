@@ -1,3 +1,4 @@
+import { clamp } from "./curves.ts";
 import {
   WALKING_LEAF as BOSS,
   type WalkingLeafAttack,
@@ -161,11 +162,6 @@ export function walkingLeafCry(boss: WalkingLeaf): number | null {
   }
 }
 
-/** A number between `low` and `high`. */
-function within(value: number, low: number, high: number): number {
-  return Math.min(Math.max(value, low), high);
-}
-
 /** True when the time of the state is over: `seconds` after its start. */
 function after(boss: WalkingLeaf, seconds: number): boolean {
   return boss.stateTicks >= ticksOf(seconds);
@@ -180,7 +176,7 @@ function faceTo(boss: WalkingLeaf, place: Point): void {
   let gap = Math.atan2(dy, dx) - now;
   gap = Math.atan2(Math.sin(gap), Math.cos(gap));
   const step = walk.turnSpeed * TICK_SECONDS;
-  const angle = now + within(gap, -step, step);
+  const angle = now + clamp(gap, -step, step);
   boss.aimX = Math.cos(angle);
   boss.aimY = Math.sin(angle);
 }
@@ -197,9 +193,9 @@ function along(boss: WalkingLeaf, length: number): Point {
 
 /** She walks on her line: she follows Seven to the side, and she faces him. */
 function walkOnLine(state: GameState, boss: WalkingLeaf, group: WalkingLeafGroup): void {
-  const want = within(state.player.x, -SIDE, SIDE);
+  const want = clamp(state.player.x, -SIDE, SIDE);
   const step = walk.speed * TICK_SECONDS;
-  boss.x += within(want - boss.x, -step, step);
+  boss.x += clamp(want - boss.x, -step, step);
   boss.y = group.top;
   faceTo(boss, seven(state));
 }
@@ -217,7 +213,7 @@ function toLine(boss: WalkingLeaf, group: WalkingLeafGroup): void {
   }
   boss.fromX = boss.x;
   boss.fromY = boss.y;
-  boss.toX = within(boss.x, -SIDE, SIDE);
+  boss.toX = clamp(boss.x, -SIDE, SIDE);
   boss.toY = group.top;
   setState(boss, "returning");
 }
@@ -332,12 +328,12 @@ function eggPlace(state: GameState, boss: WalkingLeaf): Point {
   const far = eggs.near + random(state) * (eggs.far - eggs.near);
   const edge = MARK_EDGE;
   return {
-    x: within(
+    x: clamp(
       state.player.x + Math.cos(angle) * far,
       -FIELD.width / 2 + edge,
       FIELD.width / 2 - edge,
     ),
-    y: within(
+    y: clamp(
       state.player.y + Math.sin(angle) * far,
       -FIELD.height / 2 + edge,
       FIELD.height / 2 - edge,
@@ -375,8 +371,8 @@ function followMark(state: GameState, boss: WalkingLeaf): void {
 
 /** She spreads her lobes and rises: the mark of her glide shows at the place of Seven. */
 function startLift(state: GameState, boss: WalkingLeaf, events: SimEvent[]): void {
-  boss.markX = within(state.player.x, -FIELD.width / 2 + MARK_EDGE, FIELD.width / 2 - MARK_EDGE);
-  boss.markY = within(state.player.y, -FIELD.height / 2 + MARK_EDGE, FIELD.height / 2 - MARK_EDGE);
+  boss.markX = clamp(state.player.x, -FIELD.width / 2 + MARK_EDGE, FIELD.width / 2 - MARK_EDGE);
+  boss.markY = clamp(state.player.y, -FIELD.height / 2 + MARK_EDGE, FIELD.height / 2 - MARK_EDGE);
   boss.fromX = boss.x;
   boss.fromY = boss.y;
   setState(boss, "lifting");

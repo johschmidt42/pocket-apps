@@ -1,4 +1,3 @@
-import { fill, FULL, glow, stroke, traceBlob, traceLine, traceOval } from "./paint-canvas.ts";
 import {
   away,
   between,
@@ -10,7 +9,16 @@ import {
   type Point,
   type Tone,
 } from "./paint-shapes.ts";
-import { traceLeaf } from "./paint-canvas.ts";
+import {
+  fill,
+  FULL,
+  glow,
+  stroke,
+  traceBlob,
+  traceLine,
+  traceOval,
+  traceLeaf,
+} from "./paint-canvas.ts";
 import {
   at,
   outlineShade,

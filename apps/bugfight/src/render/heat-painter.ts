@@ -1,3 +1,4 @@
+import { oval } from "./pen.ts";
 import { canvasOf } from "./canvas-of.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { FULL } from "./paint-canvas.ts";
@@ -27,11 +28,6 @@ export const HEAT_FRAME_COUNT = 10;
 /** Half the side of a picture on the sheet, in field units. */
 export const HEAT_HALF = 64;
 const SIDE = HEAT_HALF * 2;
-
-function oval(context: Context, x: number, y: number, wide: number, high = wide, turn = 0): void {
-  context.beginPath();
-  context.ellipse(x, y, wide, high, turn, 0, FULL);
-}
 
 /** A disc that fades from its middle to its edge. */
 function softDisc(

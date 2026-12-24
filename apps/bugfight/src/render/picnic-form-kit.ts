@@ -1,3 +1,4 @@
+import { within } from "./pen.ts";
 import { waveAt } from "./forest-form-shapes.ts";
 import {
   createSheet,
@@ -63,25 +64,6 @@ const ORIGIN: Point = { x: 0, y: 0 };
 
 /** A rectangle of the floor. */
 export type Area = { left: number; top: number; wide: number; high: number };
-
-/** Draws a thing with its middle at `at`, turned by `angle`: its painter works in the units of the thing. */
-export function at(context: Context, center: Point, angle: number, draw: () => void): void {
-  context.save();
-  context.translate(center.x, center.y);
-  context.rotate(angle);
-  draw();
-  context.restore();
-}
-
-/** Clips all that `draw` paints to the outline that `trace` adds to the path. */
-export function within(context: Context, trace: () => void, draw: () => void): void {
-  context.save();
-  context.beginPath();
-  trace();
-  context.clip();
-  draw();
-  context.restore();
-}
 
 /**
  * The soft shade of a large thing on the floor: some ovals of the same faint color, each a little smaller. No blur: a
@@ -721,3 +703,5 @@ export function paintLeafShade(
   sheet.context.globalAlpha = 1;
   sheet.context.globalCompositeOperation = "source-over";
 }
+
+export { at, within } from "./pen.ts";

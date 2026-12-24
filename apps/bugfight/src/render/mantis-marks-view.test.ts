@@ -1,3 +1,4 @@
+import { fakeContext } from "./canvas-testing.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Mesh } from "three";
 import { MANTIS as BOSS } from "../content/mantis.ts";
@@ -6,22 +7,6 @@ import { mantisOf } from "../sim/mantis-lanes.ts";
 import { createState } from "../sim/state.ts";
 import type { Mantis } from "../sim/state.ts";
 import { createMantisMarksView, paintStem } from "./mantis-marks-view.ts";
-
-/** A fake 2D canvas: jsdom has none. Each method does nothing; a gradient takes its stops. */
-function fakeContext(): CanvasRenderingContext2D {
-  const fields: Record<string | symbol, unknown> = {};
-  const context = new Proxy(fields, {
-    get(target, name) {
-      if (name in target) return target[name];
-      return () => ({ addColorStop: vi.fn() });
-    },
-    set(target, name, value) {
-      target[name] = value;
-      return true;
-    },
-  });
-  return context as never;
-}
 
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeContext());

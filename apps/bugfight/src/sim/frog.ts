@@ -10,9 +10,9 @@ import {
   type MidgeSwarm,
 } from "../content/frog.ts";
 import { clamp, smooth } from "./curves.ts";
-import { ticksOf, type Point } from "./enemy-helpers.ts";
+import { roundSeconds, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropPollen, layPollen, sendPollen } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
@@ -29,11 +29,6 @@ import {
 // The frog ("Nicht bewegen!"): a hazard level of the pond. While its eyes are open, the frog sees what moves: Seven and the
 // midges. Its tongue shoots along a marked line to the place where it saw a motion, and it takes all midges on its way.
 // While the tongue is out, the frog sees nothing. While its eyes are closed, Seven flies. See `FROG` in `content/frog.ts`.
-
-/** The seconds since the level started. */
-export function frogSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
 
 /** A wave of the frog has no enemies at its start: the midges and the caltrops come on time. */
 export function addMidges(): void {
@@ -68,18 +63,18 @@ export function frogLength({ visits }: FrogGroup): number {
 /** True until the last frog is gone and the water is calm: the level is not won before. */
 export function isFrogThere(state: GameState): boolean {
   const { frog } = state.wave;
-  return frog !== undefined && frogSeconds(state) < frogLength(frog);
+  return frog !== undefined && roundSeconds(state) < frogLength(frog);
 }
 
 /** The part of the level that is over, from 0 to 1, by its time. 0 without a frog. */
 export function frogPart(state: GameState): number {
   const { frog } = state.wave;
-  return frog === undefined ? 0 : Math.min(frogSeconds(state) / frogLength(frog), 1);
+  return frog === undefined ? 0 : Math.min(roundSeconds(state) / frogLength(frog), 1);
 }
 
 /** True in the first seconds of the level: its hint shows. */
 export function showsFrogHint(state: GameState): boolean {
-  return state.wave.frog !== undefined && frogSeconds(state) < FROG.hintSeconds;
+  return state.wave.frog !== undefined && roundSeconds(state) < FROG.hintSeconds;
 }
 
 /** The direction in which a frog looks. */
@@ -143,7 +138,7 @@ export function isWatching(frog: Frog, now: number): boolean {
 
 /** The next time at which a frog opens its eyes, in seconds from now. Infinity without one. 0 while it looks. */
 export function secondsToLook(state: GameState): number {
-  const now = frogSeconds(state);
+  const now = roundSeconds(state);
   const { visits = [] } = state.wave.frog ?? {};
   return Math.min(
     Infinity,
@@ -210,7 +205,7 @@ export function frogLooks(
   events: SimEvent[],
 ): void {
   const director = state.attacks.midge;
-  const now = frogSeconds(state);
+  const now = roundSeconds(state);
   watchSeven(state);
   for (const frog of director.frogs) moveFrog(state, frog, now, events);
   director.frogs = director.frogs.filter(

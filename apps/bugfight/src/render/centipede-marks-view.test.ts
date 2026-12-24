@@ -1,3 +1,4 @@
+import { fakeContext } from "./canvas-testing.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Mesh, MeshBasicMaterial, ShaderMaterial } from "three";
 import { CENTIPEDE } from "../content/centipede.ts";
@@ -5,22 +6,6 @@ import { BOSS_WAVES, FIRST_WAVE } from "../content/waves.ts";
 import { trackOf } from "../sim/centipede-ways.ts";
 import { createState, type Centipede } from "../sim/state.ts";
 import { createCentipedeMarksView } from "./centipede-marks-view.ts";
-
-/** A fake 2D canvas: jsdom has none. Each method does nothing; a gradient takes its stops. */
-function fakeContext(): CanvasRenderingContext2D {
-  const fields: Record<string | symbol, unknown> = {};
-  const context = new Proxy(fields, {
-    get(target, name) {
-      if (name in target) return target[name];
-      return () => ({ addColorStop: vi.fn() });
-    },
-    set(target, name, value) {
-      target[name] = value;
-      return true;
-    },
-  });
-  return context as never;
-}
 
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeContext());

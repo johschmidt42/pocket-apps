@@ -79,13 +79,6 @@ export function steepened(speed: Point): Point {
   return { x: Math.sign(speed.x) * Math.sqrt(all * all - least * least), y: up * least };
 }
 
-/** The speed turned by `angle` (radians). */
-export function turned({ x, y }: Point, angle: number): Point {
-  const cos = Math.cos(angle);
-  const sin = Math.sin(angle);
-  return { x: x * cos - y * sin, y: x * sin + y * cos };
-}
-
 /**
  * The speed after a touch of the back of Seven: the farther out, the flatter it flies (the rule of the old games).
  * `offset`: the place of the touch, from -1 (his left edge) over 0 to 1. A little of the old way stays: thus a touch right

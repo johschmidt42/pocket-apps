@@ -1,3 +1,4 @@
+import { pointBetween } from "./curves.ts";
 import { ARGIOPE, WEAVER } from "../content/enemies.ts";
 import type { Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
@@ -166,11 +167,6 @@ export function spiralPoints(web: Web): Point[] {
   });
 }
 
-/** A point between two points. */
-function between(from: Point, to: Point, part: number): Point {
-  return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
-}
-
 /** A point on a list of points: `part` from 0 (the first point) to 1 (the last point). */
 function along(points: Point[], part: number): Point {
   const last = points.length - 1;
@@ -178,7 +174,7 @@ function along(points: Point[], part: number): Point {
   const index = Math.min(Math.floor(place), last - 1);
   const from = points[index] ?? { x: 0, y: 0 };
   const to = points[index + 1] ?? from;
-  return between(from, to, place - index);
+  return pointBetween(from, to, place - index);
 }
 
 /**
@@ -207,11 +203,11 @@ export function spinPlaceOf(web: Web, built: number): Point {
   if (built < SPIN.bridge) {
     // The bridge: along the long side to the other end.
     const other = webPoint(web, radialAngle(first + RADIALS / 2), 1);
-    return between(start, other, built / SPIN.bridge);
+    return pointBetween(start, other, built / SPIN.bridge);
   }
   if (built < SPIN.toHub) {
     const other = webPoint(web, radialAngle(first + RADIALS / 2), 1);
-    return between(other, hub, (built - SPIN.bridge) / (SPIN.toHub - SPIN.bridge));
+    return pointBetween(other, hub, (built - SPIN.bridge) / (SPIN.toHub - SPIN.bridge));
   }
   const spiral = spiralPoints(web);
   if (built < SPIN.radials) {
@@ -225,13 +221,13 @@ export function spinPlaceOf(web: Web, built: number): Point {
   }
   const outer = spiral[0] ?? hub;
   if (built < SPIN.toSpiral) {
-    return between(hub, outer, (built - SPIN.radials) / (SPIN.toSpiral - SPIN.radials));
+    return pointBetween(hub, outer, (built - SPIN.radials) / (SPIN.toSpiral - SPIN.radials));
   }
   if (built < SPIN.spiral) {
     return along(spiral, (built - SPIN.toSpiral) / (SPIN.spiral - SPIN.toSpiral));
   }
   const inner = spiral.at(-1) ?? hub;
-  return between(inner, hub, Math.min((built - SPIN.spiral) / (1 - SPIN.spiral), 1));
+  return pointBetween(inner, hub, Math.min((built - SPIN.spiral) / (1 - SPIN.spiral), 1));
 }
 
 /** Tears a cell of a web by this damage. At 0, the cell is open: a hole. */

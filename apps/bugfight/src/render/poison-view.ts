@@ -1,3 +1,4 @@
+import { turned } from "../sim/curves.ts";
 import { Group } from "three";
 import { POISON, type Rail } from "../content/poison.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -11,7 +12,6 @@ import {
   pestControlOf,
   sprayOf,
   tipOf,
-  turned,
 } from "../sim/poison.ts";
 import type { GameState } from "../sim/state.ts";
 import { textureOf } from "./canvas-of.ts";

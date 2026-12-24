@@ -364,6 +364,9 @@ describe("the sounds of the game", () => {
       "divingbeetle",
       "waterscorpion",
       "springtail",
+      "clod",
+      "eggcluster",
+      "crabspider",
       "trapdoor",
       "crowthing",
     ] as const)

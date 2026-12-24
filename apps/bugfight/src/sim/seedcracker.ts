@@ -1,3 +1,4 @@
+import { clamp } from "./curves.ts";
 import {
   SEED_CRACKER as BOSS,
   type SeedCrackerAttack,
@@ -136,11 +137,6 @@ export function leapLine(boss: SeedCracker): Heading | null {
   return { x: boss.x, y: boss.y, aimX: dx / length, aimY: dy / length };
 }
 
-/** A number between `low` and `high`. */
-function within(value: number, low: number, high: number): number {
-  return Math.min(Math.max(value, low), high);
-}
-
 /** The farthest that it goes to the side. */
 const SIDE = FIELD.width / 2 - BOSS.edge;
 
@@ -158,10 +154,10 @@ function startHover(boss: SeedCracker): void {
 function hover(state: GameState, boss: SeedCracker, group: SeedCrackerGroup): boolean {
   const { bob, bobPerSecond, climb, near } = BOSS.hover;
   const step = phaseOf(boss).follow * TICK_SECONDS;
-  boss.x = within(boss.x + within(state.player.x - boss.x, -step, step), -SIDE, SIDE);
+  boss.x = clamp(boss.x + clamp(state.player.x - boss.x, -step, step), -SIDE, SIDE);
   const line = group.top + Math.sin(state.tick * TICK_SECONDS * 2 * Math.PI * bobPerSecond) * bob;
   const up = climb * TICK_SECONDS;
-  boss.y += within(line - boss.y, -up, up);
+  boss.y += clamp(line - boss.y, -up, up);
   return Math.abs(boss.y - group.top) <= near;
 }
 
@@ -217,7 +213,7 @@ function toss(state: GameState, boss: SeedCracker, events: SimEvent[]): void {
 function rainRow(state: GameState, boss: SeedCracker): void {
   const { spacing, gap, gapReach, grainRadius } = BOSS.rain;
   const half = FIELD.width / 2;
-  const gapX = within(state.player.x + (random(state) * 2 - 1) * gapReach, -half + gap, half - gap);
+  const gapX = clamp(state.player.x + (random(state) * 2 - 1) * gapReach, -half + gap, half - gap);
   const top = FIELD.height / 2 + grainRadius;
   for (let x = -half + spacing / 2; x < half; x += spacing) {
     if (Math.abs(x - gapX) < gap / 2) continue;
@@ -251,7 +247,7 @@ function landRing(state: GameState, boss: SeedCracker, events: SimEvent[]): void
 function aimLeap(state: GameState, boss: SeedCracker): void {
   boss.fromX = boss.x;
   boss.fromY = boss.y;
-  boss.toX = within(state.player.x, -FIELD.width / 2 + BOSS.radius, FIELD.width / 2 - BOSS.radius);
+  boss.toX = clamp(state.player.x, -FIELD.width / 2 + BOSS.radius, FIELD.width / 2 - BOSS.radius);
   boss.toY = Math.max(state.player.y, BOSS.leap.lowest);
 }
 
@@ -295,7 +291,7 @@ function leap(state: GameState, boss: SeedCracker, events: SimEvent[]): void {
 function startReturn(boss: SeedCracker, group: SeedCrackerGroup): void {
   boss.fromX = boss.x;
   boss.fromY = boss.y;
-  boss.toX = within(boss.x, -SIDE, SIDE);
+  boss.toX = clamp(boss.x, -SIDE, SIDE);
   boss.toY = group.top;
   setState(boss, "returning");
 }

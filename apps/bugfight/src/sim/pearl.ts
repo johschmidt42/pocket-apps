@@ -1,5 +1,5 @@
 import { PEARL, type PearlGroup, type PearlPicture, type PearlGiftName } from "../content/pearl.ts";
-import { clamp, smooth } from "./curves.ts";
+import { turned, clamp, smooth } from "./curves.ts";
 import { ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
@@ -13,7 +13,6 @@ import {
   steepened,
   touchOf,
   touchOnWay,
-  turned,
   type RoundBox,
 } from "./pearl-physics.ts";
 import {

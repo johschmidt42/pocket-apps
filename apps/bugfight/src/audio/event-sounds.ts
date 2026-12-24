@@ -1438,7 +1438,7 @@ const BOSS_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
 };
 
 /** The cry of each boss at the end of its entrance (the user's wish, 2026-12-10: each boss has its own cry). */
-const BOSS_ROARS: Record<BossChoice, SoundName> = {
+export const BOSS_ROARS: Record<BossChoice, SoundName> = {
   bigcaterpillar: "caterpillarRoar",
   seedcracker: "crackerRoar",
   giantcutter: "cutterRoar",
@@ -1470,7 +1470,7 @@ const BOSS_ROARS: Record<BossChoice, SoundName> = {
 };
 
 /** The cry of rage of each boss at a new phase: a variation of its own roar. */
-const BOSS_RAGES: Record<BossChoice, SoundName> = {
+export const BOSS_RAGES: Record<BossChoice, SoundName> = {
   bigcaterpillar: "caterpillarRage",
   seedcracker: "crackerRage",
   giantcutter: "cutterRage",

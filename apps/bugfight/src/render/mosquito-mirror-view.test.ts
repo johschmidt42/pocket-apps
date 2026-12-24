@@ -1,3 +1,4 @@
+import { fakeContext } from "./canvas-testing.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Group, Mesh, Object3D, ShaderMaterial } from "three";
 import type { PhaseNumber } from "../content/enemies.ts";
@@ -7,22 +8,6 @@ import { ticksOf } from "../sim/enemy-helpers.ts";
 import { inPhase } from "../sim/giantmosquito-testing.ts";
 import { createState } from "../sim/state.ts";
 import { createMosquitoMirrorView, mistOf } from "./mosquito-mirror-view.ts";
-
-/** A fake 2D canvas: jsdom has none. Each method does nothing; a gradient takes its stops. The painter sets some fields. */
-function fakeContext(): CanvasRenderingContext2D {
-  const fields: Record<string | symbol, unknown> = {};
-  const context = new Proxy(fields, {
-    get(target, name) {
-      if (name in target) return target[name];
-      return () => ({ addColorStop: vi.fn() });
-    },
-    set(target, name, value) {
-      target[name] = value;
-      return true;
-    },
-  });
-  return context as never;
-}
 
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeContext());

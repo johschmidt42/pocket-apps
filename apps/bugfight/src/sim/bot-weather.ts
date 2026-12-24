@@ -1,9 +1,10 @@
+import { roundSeconds } from "./enemy-helpers.ts";
 import { distanceOf, distanceToLine } from "./geometry.ts";
 import { FROG } from "../content/frog.ts";
 import { STORM } from "../content/storm.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
-import { frogSeconds, frogsOf, isWatching, mouthOf, onTongue, secondsToLook } from "./frog.ts";
+import { frogsOf, isWatching, mouthOf, onTongue, secondsToLook } from "./frog.ts";
 import type { Cleg, FrogTongue, GameState, Midge } from "./state.ts";
 import { boltsOf } from "./storm.ts";
 
@@ -79,7 +80,7 @@ function isNew({ phase, ticks }: FrogTongue): boolean {
 function underFrog(state: GameState): Point | undefined {
   if (state.wave.frog === undefined) return undefined;
   const { player } = state;
-  const now = frogSeconds(state);
+  const now = roundSeconds(state);
   const frogs = frogsOf(state);
   const tongues = frogs.flatMap((frog) =>
     frog.tongue === null || frog.tongue.phase === "back" || isNew(frog.tongue)

@@ -1,3 +1,4 @@
+import { fakeContext } from "./canvas-testing.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { InstancedBufferGeometry, Mesh } from "three";
 import { BOSS_DEATH } from "../content/boss-death.ts";
@@ -6,23 +7,6 @@ import { BOSS_WAVES, FIRST_WAVE } from "../content/waves.ts";
 import { countOf } from "../sim/count-body.ts";
 import { createState, type Count } from "../sim/state.ts";
 import { createCountMarksView } from "./count-marks-view.ts";
-
-/** A fake 2D canvas that counts the painted shapes: jsdom has none. A gradient takes its stops. */
-function fakeContext(painted: () => void): CanvasRenderingContext2D {
-  const fields: Record<string | symbol, unknown> = {
-    ...{ fill: painted, fillRect: painted, stroke: painted, drawImage: painted },
-  };
-  return new Proxy(fields, {
-    get(target, name) {
-      if (name in target) return target[name];
-      return () => ({ addColorStop: vi.fn() });
-    },
-    set(target, name, value) {
-      target[name] = value;
-      return true;
-    },
-  }) as never;
-}
 
 const painted = vi.fn();
 

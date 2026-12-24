@@ -1,3 +1,4 @@
+import { pointBetween } from "../sim/curves.ts";
 import { FIELD } from "../sim/field.ts";
 import {
   away,
@@ -46,11 +47,6 @@ export function moonAt(x: number, y: number, tile: number): number {
   return part * part * (3 - 2 * part);
 }
 
-/** A place between two places: `part` is 0 at `from` and 1 at `to`. */
-function mix(from: Point, to: Point, part: number): Point {
-  return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
-}
-
 /**
  * How much the left side of a shape faces the moon, from -1 to 1. The shape grows from `base` to `tip`.
  * Its left side is the side of `left` and `outer` of a blade, and of `outerNear` and `outerFar` of a leaf.
@@ -68,7 +64,7 @@ function leftToMoon(base: Point, tip: Point): number {
  * The result is a blade whose two base corners are the same point.
  */
 export function bladeRim(shape: Blade, part: number): Blade {
-  const facing = leftToMoon(mix(shape.left, shape.right, 0.5), shape.tip);
+  const facing = leftToMoon(pointBetween(shape.left, shape.right, 0.5), shape.tip);
   const width = part * Math.abs(facing);
   const [corner, edge, other] =
     facing >= 0 ? [shape.left, shape.outer, shape.inner] : [shape.right, shape.inner, shape.outer];
@@ -76,7 +72,7 @@ export function bladeRim(shape: Blade, part: number): Blade {
     left: corner,
     outer: edge,
     tip: shape.tip,
-    inner: mix(edge, other, width),
+    inner: pointBetween(edge, other, width),
     right: corner,
   };
 }
@@ -94,8 +90,8 @@ export function leafRim(shape: Leaf, part: number): Leaf {
     outerNear: near,
     outerFar: far,
     tip: shape.tip,
-    innerFar: mix(far, otherFar, width),
-    innerNear: mix(near, otherNear, width),
+    innerFar: pointBetween(far, otherFar, width),
+    innerNear: pointBetween(near, otherNear, width),
   };
 }
 
@@ -261,7 +257,7 @@ export function nightStones(random: () => number, tile: number): Spot[] {
 }
 
 /**
- * Places for drops of dew on a leaf that grows from `base` in the direction `angle`: `count` places between
+ * Places for drops of dew on a leaf that grows from `base` in the direction `angle`: `count` places pointBetween
  * the first quarter and the last quarter of its length, not farther from its middle line than a quarter of `width`.
  */
 export function dewOn(

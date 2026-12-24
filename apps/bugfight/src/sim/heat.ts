@@ -4,9 +4,9 @@ import { isBoss } from "./boss.ts";
 import { ignite } from "./core-effects.ts";
 import { clamp, smooth } from "./curves.ts";
 import { isReachable } from "./enemy-kinds.ts";
-import { ticksOf, type Point } from "./enemy-helpers.ts";
+import { roundSeconds, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { distanceOf } from "./geometry.ts";
 import type { MiddayHeat, RoofDrop } from "./greenhouse-hazards-state.ts";
 import { areGuestsGone, bringGuests, firstBook, payGuest, sendGrains } from "./guests.ts";
@@ -35,15 +35,10 @@ export function middayHeatOf(state: GameState): MiddayHeat | null {
   return state.wave.heat === undefined ? null : state.attacks.sun;
 }
 
-/** The seconds since the level started. */
-export function heatSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
-
 /** True from the noon on: the spots get hot faster. */
 export function isNoon(state: GameState): boolean {
   const group = state.wave.heat;
-  return group !== undefined && heatSeconds(state) >= group.noon;
+  return group !== undefined && roundSeconds(state) >= group.noon;
 }
 
 /** The spot of a drop: the light of the sun under it. */
@@ -94,7 +89,7 @@ export function heatPlay(state: GameState, events: SimEvent[]): void {
   const group = state.wave.heat;
   if (heat === null || group === undefined) return;
   payBurnt(state, heat, events);
-  const seconds = heatSeconds(state);
+  const seconds = roundSeconds(state);
   bringGuests(state, group.guests, heat.book, seconds);
   for (;;) {
     const next = group.drops[heat.nextDrop];
@@ -261,7 +256,7 @@ export function heatPartOfLevel(state: GameState): number {
   const group = state.wave.heat;
   if (heat === null || group === undefined) return 0;
   if (heat.endTicks !== null) return 1;
-  return Math.min(heatSeconds(state) / heatLength(group), 0.97);
+  return Math.min(roundSeconds(state) / heatLength(group), 0.97);
 }
 
 /** The hint of the level now: at the start, at noon, and when a cloud covers the sun. */
@@ -270,7 +265,7 @@ export function heatHint(state: GameState): LessonHint | null {
   const group = state.wave.heat;
   if (heat === null || group === undefined) return null;
   if (heat.endTicks !== null) return "sunCovered";
-  const seconds = heatSeconds(state);
+  const seconds = roundSeconds(state);
   if (seconds < HEAT.hintSeconds) return "heat";
   return seconds >= group.noon && seconds < group.noon + HEAT.noonHint ? "noon" : null;
 }

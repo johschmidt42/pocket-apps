@@ -1,11 +1,11 @@
+import { mostLight } from "./forms-testing.ts";
 import type { Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
-import { Color } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PICNIC_FORMS } from "../content/scenes.ts";
 import { paintCombFloor, paintOpenCell, paintQueenCap } from "./comb-floor-painter.ts";
 import { createCombFloorView } from "./comb-floor-view.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { DAY_LIGHTS, type SceneLights } from "./lights.ts";
+import { DAY_LIGHTS } from "./lights.ts";
 import { looksGolden, looksPink, type Tone } from "./paint-shapes.ts";
 import { paintPaperHex } from "./paper-hex-painter.ts";
 import { PICNIC_ARTS } from "./picnic-forms.ts";
@@ -85,15 +85,6 @@ beforeEach(() => {
     return fakeContext(this);
   } as never);
 });
-
-/** The most light that a surface can get, as red, green and blue. */
-function mostLight(lights: SceneLights): number[] {
-  const sum = new Color(0, 0, 0);
-  for (const light of [...lights.beams, lights.around]) {
-    sum.add(new Color(light.color).multiplyScalar(light.strength));
-  }
-  return sum.toArray();
-}
 
 const pinkOrGolden = () => clearColors().filter((tone) => looksPink(tone) || looksGolden(tone));
 

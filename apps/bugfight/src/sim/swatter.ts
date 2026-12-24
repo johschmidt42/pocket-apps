@@ -7,9 +7,9 @@ import {
   type SwatTool,
 } from "../content/swatter.ts";
 import { clamp } from "./curves.ts";
-import { ticksOf, type Point } from "./enemy-helpers.ts";
+import { roundSeconds, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropPollen } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
@@ -19,11 +19,6 @@ import { PLAYER_HIT_RADIUS, type GameState, type LazyFly, type SwatNow } from ".
 // gets dark, then the swatter slams down. It squashes the lazy flies under it, and it costs Seven a spot. He is safe out
 // of it and in its round hole. The level ends after the last stroke: it breaks the swatter. See `SWATTER` in
 // `content/swatter.ts`.
-
-/** The seconds since the level started. */
-function swatterSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
 
 /** A wave of the fly swatter has no enemies at its start: the flies come on time. */
 export function addFlies(): void {
@@ -59,12 +54,12 @@ export function isSwatterComing(state: GameState): boolean {
 /** The part of the level that is over, from 0 to 1, by its time. 0 without a fly swatter. */
 export function swatterPart(state: GameState): number {
   const { swatter } = state.wave;
-  return swatter === undefined ? 0 : Math.min(swatterSeconds(state) / swatterLength(swatter), 1);
+  return swatter === undefined ? 0 : Math.min(roundSeconds(state) / swatterLength(swatter), 1);
 }
 
 /** True in the first seconds of the level: its hint shows. */
 export function showsSwatterHint(state: GameState): boolean {
-  return state.wave.swatter !== undefined && swatterSeconds(state) < SWATTER.hintSeconds;
+  return state.wave.swatter !== undefined && roundSeconds(state) < SWATTER.hintSeconds;
 }
 
 /** The direction from the head of a swatter to the hand. */
@@ -149,7 +144,7 @@ function aimOf(state: GameState, now: SwatNow): Point {
   const { swat, aim } = now;
   if (swat.aim === "flies") return aim;
   const { x, y, perSecond } = SWATTER.sway;
-  const turn = swatterSeconds(state) * perSecond * 2 * Math.PI;
+  const turn = roundSeconds(state) * perSecond * 2 * Math.PI;
   // The hand is not steady, but the last stroke is.
   const steady = swat.move === "last" ? 0 : 1;
   return {
@@ -307,7 +302,7 @@ export function swatterSwings(
   if (state.over !== null) return;
   // The hit of this stroke on Seven counted in the tick before (`playerHits()`).
   if (state.player.safeTicks > 0 && swatterHurts(state)) director.spare = true;
-  const now = swatterSeconds(state);
+  const now = roundSeconds(state);
   for (;;) {
     const next = group.swats[director.nextSwat];
     if (next === undefined || next.at > now) break;

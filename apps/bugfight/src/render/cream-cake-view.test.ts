@@ -1,3 +1,4 @@
+import { fakeContext } from "./canvas-testing.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FLYLORD } from "../content/flylord.ts";
 import { BOSS_WAVES, FIRST_WAVE } from "../content/waves.ts";
@@ -5,25 +6,6 @@ import { ticksOf } from "../sim/enemy-helpers.ts";
 import { flylordOf } from "../sim/flylord.ts";
 import { createState } from "../sim/state.ts";
 import { createCreamCakeView } from "./cream-cake-view.ts";
-
-/**
- * A fake 2D canvas: jsdom has none. Each method does nothing; a gradient takes its stops. The painter sets some fields
- * (`fillStyle`): the fake keeps them.
- */
-function fakeContext(): CanvasRenderingContext2D {
-  const fields: Record<string | symbol, unknown> = {};
-  const context = new Proxy(fields, {
-    get(target, name) {
-      if (name in target) return target[name];
-      return () => ({ addColorStop: vi.fn() });
-    },
-    set(target, name, value) {
-      target[name] = value;
-      return true;
-    },
-  });
-  return context as never;
-}
 
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeContext());

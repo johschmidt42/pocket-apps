@@ -1,3 +1,4 @@
+import { fakeContext } from "./canvas-testing.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { KNIGHT_PLATES } from "../content/greenknight.ts";
 import {
@@ -8,24 +9,6 @@ import {
   paintKnightSword,
   paintKnightWing,
 } from "./greenknight-painter.ts";
-
-/** A fake 2D canvas that counts the painted shapes: jsdom has none. A gradient takes its stops. */
-function fakeContext(painted: () => void): CanvasRenderingContext2D {
-  const fields: Record<string | symbol, unknown> = {
-    ...{ fill: painted, fillRect: painted, stroke: painted, drawImage: painted },
-  };
-  const context = new Proxy(fields, {
-    get(target, name) {
-      if (name in target) return target[name];
-      return () => ({ addColorStop: vi.fn() });
-    },
-    set(target, name, value) {
-      target[name] = value;
-      return true;
-    },
-  });
-  return context as never;
-}
 
 const painted = vi.fn();
 

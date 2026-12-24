@@ -3,23 +3,13 @@ import { EARWIG } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
 import { isArmored, stemPlaceOf } from "./earwigs.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD } from "./field.ts";
 import { gasHits, seedHits } from "./hits.ts";
-import { NO_INPUT } from "./input.ts";
 import { createState, type Earwig, type GameState } from "./state.ts";
-import { step } from "./step.ts";
-import { runUntil } from "./testing.ts";
+import { runFor, runUntil } from "./testing.ts";
 
 const earwigsOf = (state: GameState): Earwig[] =>
   state.enemies.filter((enemy): enemy is Earwig => enemy.kind === "earwig");
-
-function run(state: GameState, seconds: number): SimEvent[] {
-  const events: SimEvent[] = [];
-  for (let tick = 0; tick < Math.round(seconds * TICKS_PER_SECOND); tick++) {
-    events.push(...step(state, NO_INPUT));
-  }
-  return events;
-}
 
 /** A game with the wave of earwigs. Nothing can hurt Seven. */
 function earwigGame(): GameState {
@@ -51,7 +41,7 @@ describe("the earwigs", () => {
     const state = earwigGame();
     const [first] = earwigsOf(state);
     expect(Math.abs(first!.x)).toBeGreaterThan(FIELD.width / 2);
-    run(state, EARWIG.firstAttackSeconds - 0.1);
+    runFor(state, EARWIG.firstAttackSeconds - 0.1);
     const earwigs = earwigsOf(state);
     expect(earwigs.every((earwig) => earwig.state === "clinging")).toBe(true);
     expect(earwigs.filter((earwig) => earwig.x < 0)).toHaveLength(3);
@@ -120,23 +110,23 @@ describe("the earwigs", () => {
 
   test("let the other edge attack when no earwig sits at one edge", () => {
     const state = earwigGame();
-    run(state, EARWIG.firstAttackSeconds - 0.1);
+    runFor(state, EARWIG.firstAttackSeconds - 0.1);
     // Only the earwigs at the right edge are left.
     state.enemies = earwigsOf(state).filter((earwig) => earwig.side === 1);
-    run(state, 0.2);
+    runFor(state, 0.2);
     expect(earwigsOf(state).filter((earwig) => earwig.state === "crawling")).toHaveLength(1);
   });
 
   test("do not attack after the end of the game", () => {
     const state = earwigGame();
     state.over = "lost";
-    run(state, EARWIG.firstAttackSeconds + 1);
+    runFor(state, EARWIG.firstAttackSeconds + 1);
     expect(earwigsOf(state).some((earwig) => earwig.state === "crawling")).toBe(false);
   });
 
   test("take only a part of the force of a stone on their wing covers, and the full gas", () => {
     const state = earwigGame();
-    run(state, EARWIG.firstAttackSeconds - 0.1);
+    runFor(state, EARWIG.firstAttackSeconds - 0.1);
     const earwig = earwigsOf(state)[0]!;
     stoneAt(state, earwig.x, earwig.y - 10);
     const events: SimEvent[] = [];
@@ -172,7 +162,7 @@ describe("the earwigs", () => {
 
   test("die from one stone while their fans are open, and the open fans are a larger target", () => {
     const state = earwigGame();
-    run(state, EARWIG.firstAttackSeconds - 0.1);
+    runFor(state, EARWIG.firstAttackSeconds - 0.1);
     const earwig = earwigsOf(state)[0]!;
     earwig.state = "snapping";
     // Out of the body, but in the open fans.

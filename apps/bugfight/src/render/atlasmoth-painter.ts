@@ -1,3 +1,4 @@
+import { traceSmooth } from "./pen.ts";
 import {
   COBRA_PICTURE,
   FORE_FRAME,
@@ -124,16 +125,6 @@ const HIND: WingPlan = {
   ],
   seed: 6131,
 };
-
-/** Joins the points with soft curves, from the first to the last. */
-function traceCurve(context: CanvasRenderingContext2D, points: Point[]): void {
-  points.forEach((point, index) => {
-    const next = points[index + 1];
-    if (index === 0) context.moveTo(point.x, point.y);
-    else if (next === undefined) context.lineTo(point.x, point.y);
-    else context.quadraticCurveTo(point.x, point.y, (point.x + next.x) / 2, (point.y + next.y) / 2);
-  });
-}
 
 /** The area beyond a line: from the line out to far beyond the tip. */
 function beyond(line: Point[], far: number): Point[] {
@@ -284,13 +275,13 @@ export function paintWing(kind: "fore" | "hind", side: 1 | -1, torn: boolean): H
       traceLine(context, beyond(plan.band, frame.to + 20), 0, true);
     });
     stroke(context, hsl(28, 30, 40, 0.9), 6, () => {
-      traceCurve(context, plan.margin);
+      traceSmooth(context, plan.margin);
     });
     stroke(context, MARGIN, 2.4, () => {
-      traceCurve(context, plan.margin);
+      traceSmooth(context, plan.margin);
     });
     stroke(context, hsl(14, 45, 24, 0.75), 1.1, () => {
-      traceCurve(context, plan.wavy);
+      traceSmooth(context, plan.wavy);
     });
     for (const dot of plan.dots) {
       fill(context, OCHRE, () => {
@@ -302,29 +293,29 @@ export function paintWing(kind: "fore" | "hind", side: 1 | -1, torn: boolean): H
     }
     // The band: a pink fringe outside, a cream line, a dark edge inside.
     stroke(context, hsl(338, 30, 64, 0.7), 5.2, () => {
-      traceCurve(
+      traceSmooth(
         context,
         plan.band.map((point) => p(point.x + 2.2, point.y)),
       );
     });
     stroke(context, FRINGE, 2.8, () => {
-      traceCurve(
+      traceSmooth(
         context,
         plan.band.map((point) => p(point.x + 1.4, point.y)),
       );
     });
     stroke(context, BAND_EDGE, 2.4, () => {
-      traceCurve(
+      traceSmooth(
         context,
         plan.band.map((point) => p(point.x - 1.6, point.y)),
       );
     });
     stroke(context, CREAM, 2.2, () => {
-      traceCurve(context, plan.band);
+      traceSmooth(context, plan.band);
     });
     // The furry root of the wing: dark, and a soft pale line around it.
     stroke(context, hsl(42, 40, 80, 0.32), 2.4, () => {
-      traceCurve(context, plan.inner);
+      traceSmooth(context, plan.inner);
     });
     fill(context, glow(context, p(0, 4), 0, 30, [hsl(6, 50, 18, 0.7), hsl(6, 50, 18, 0)]), shape);
     paintScales(context, random, plan);

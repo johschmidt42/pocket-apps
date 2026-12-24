@@ -2,23 +2,12 @@ import { describe, expect, test } from "vitest";
 import { BOMBARDIER } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
 import { bombardierPlaceOf } from "./bombardiers.ts";
-import type { SimEvent } from "./events.ts";
-import { FIELD, TICKS_PER_SECOND } from "./field.ts";
-import { NO_INPUT } from "./input.ts";
+import { FIELD } from "./field.ts";
 import { createState, type Bombardier, type GameState } from "./state.ts";
-import { step } from "./step.ts";
-import { runUntil } from "./testing.ts";
+import { runFor, runUntil } from "./testing.ts";
 
 const bombardiersOf = (state: GameState): Bombardier[] =>
   state.enemies.filter((enemy): enemy is Bombardier => enemy.kind === "bombardier");
-
-function run(state: GameState, seconds: number): SimEvent[] {
-  const events: SimEvent[] = [];
-  for (let tick = 0; tick < Math.round(seconds * TICKS_PER_SECOND); tick++) {
-    events.push(...step(state, NO_INPUT));
-  }
-  return events;
-}
 
 /** A game with the wave of bombardiers. Nothing can hurt Seven. */
 function bombardierGame(): GameState {
@@ -33,7 +22,7 @@ const angleOf = (drop: { speedX: number; speedY: number }) => Math.atan2(drop.sp
 describe("the bombardier beetles", () => {
   test("fly in from the top edge to their places in a row, head down", () => {
     const state = bombardierGame();
-    run(state, BOMBARDIER.entrySeconds + 3 * BOMBARDIER.entryGapSeconds + 0.05);
+    runFor(state, BOMBARDIER.entrySeconds + 3 * BOMBARDIER.entryGapSeconds + 0.05);
     const bombardiers = bombardiersOf(state);
     expect(bombardiers).toHaveLength(4);
     const hovering = bombardiers.filter((one) => one.state === "hovering");
@@ -105,7 +94,7 @@ describe("the bombardier beetles", () => {
       speedY: 0,
       radius: 11,
     });
-    run(state, 0.2);
+    runFor(state, 0.2);
     expect(state.drops).toHaveLength(0);
   });
 
@@ -113,7 +102,7 @@ describe("the bombardier beetles", () => {
     const state = bombardierGame();
     runUntil(state, () => bombardiersOf(state).some((one) => one.state === "aiming"));
     state.over = "lost";
-    const events = run(state, 1);
+    const events = runFor(state, 1);
     expect(events.some((event) => event.type === "bombard")).toBe(false);
     expect(state.drops).toHaveLength(0);
   });

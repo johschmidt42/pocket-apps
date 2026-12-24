@@ -1,3 +1,4 @@
+import { pointBetween } from "../sim/curves.ts";
 import { root, type Root } from "./antnest-shapes.ts";
 import {
   createSheet,
@@ -46,11 +47,6 @@ const TRUNK_RADIUS = 170;
 /** The light from the top left, as a unit vector in the canvas (y goes down). */
 export const LIGHT = { x: -Math.SQRT1_2, y: -Math.SQRT1_2 };
 
-/** The point at `part` of the way between two points. */
-export function mix(from: Point, to: Point, part: number): Point {
-  return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
-}
-
 /** Strokes each piece of a root with its own width: thick at the trunk, thin at its tip. */
 export function strokeRoot(
   context: CanvasRenderingContext2D,
@@ -75,7 +71,7 @@ export function besideRoot(one: Root, index: number, part: number): Point {
   const from = one.points[index] ?? { x: 0, y: 0 };
   const to = one.points[index + 1] ?? from;
   const angle = Math.atan2(to.y - from.y, to.x - from.x);
-  const middle = mix(from, to, 0.5);
+  const middle = pointBetween(from, to, 0.5);
   return away(middle, angle + Math.PI / 2, ((one.widths[index] ?? 1) / 2) * part);
 }
 
@@ -112,7 +108,7 @@ function paintRootBark(context: CanvasRenderingContext2D, random: () => number, 
         if (random() < 0.3) return;
         const from = besideRoot(one, index, across);
         const to = besideRoot(one, index + 1, across + between(random, -0.08, 0.08));
-        const end = mix(from, to, between(random, 0.6, 1));
+        const end = pointBetween(from, to, between(random, 0.6, 1));
         context.moveTo(from.x, from.y);
         context.lineTo(end.x, end.y);
       });
@@ -278,7 +274,7 @@ export function paintBoughLeaf(
   });
   context.restore();
   stroke(context, hsl(hue - 20, 30, light + 16, 0.55), 1.5, () => {
-    traceLine(context, [base, mix(base, shape.tip, 0.5), shape.tip], 0);
+    traceLine(context, [base, pointBetween(base, shape.tip, 0.5), shape.tip], 0);
   });
 }
 

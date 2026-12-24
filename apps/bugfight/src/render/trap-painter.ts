@@ -1,3 +1,4 @@
+import { stroke, oval } from "./pen.ts";
 import type { TrapKind } from "../content/mousetraps.ts";
 import { canvasOf } from "./canvas-of.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
@@ -48,21 +49,10 @@ function shape(context: Context, corners: readonly Corner[]): void {
   context.closePath();
 }
 
-function oval(context: Context, x: number, y: number, wide: number, high = wide, turn = 0): void {
-  context.beginPath();
-  context.ellipse(x, y, wide, high, turn, 0, FULL);
-}
-
 function inked(context: Context, color: string | CanvasGradient, width: number): void {
   context.fillStyle = color;
   context.fill();
   context.strokeStyle = LINE;
-  context.lineWidth = width;
-  context.stroke();
-}
-
-function stroke(context: Context, color: string, width: number): void {
-  context.strokeStyle = color;
   context.lineWidth = width;
   context.stroke();
 }

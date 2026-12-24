@@ -6,9 +6,9 @@ import {
   type PuffSize,
 } from "../content/puffballs.ts";
 import { clamp } from "./curves.ts";
-import { ABOVE_FIELD } from "./enemy-helpers.ts";
+import { roundSeconds, ABOVE_FIELD } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropPollen } from "./loot.ts";
 import type { GameState, Puffball } from "./state.ts";
 
@@ -16,11 +16,6 @@ import type { GameState, Puffball } from "./state.ts";
 // shot one bursts into two smaller ones, down to the small ones. The gusts are a plain function of the time: the sim and
 // the picture ask for them (`windNow()`). The level is won when no puffball is left. See `PUFFBALLS` in
 // `content/puffballs.ts`.
-
-/** The seconds since the level started. */
-function puffSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
 
 /** The numbers of a puffball of its size. */
 export function puffBodyOf(size: PuffSize): PuffBody {
@@ -53,12 +48,12 @@ export function arePuffballsComing(state: GameState): boolean {
 /** The part of the level that is over, from 0 to 1, by its time. 0 without puffballs. */
 export function puffPart(state: GameState): number {
   const { puffballs } = state.wave;
-  return puffballs === undefined ? 0 : Math.min(puffSeconds(state) / puffLength(puffballs), 1);
+  return puffballs === undefined ? 0 : Math.min(roundSeconds(state) / puffLength(puffballs), 1);
 }
 
 /** True in the first seconds of the level: its hint shows. */
 export function showsPuffHint(state: GameState): boolean {
-  return state.wave.puffballs !== undefined && puffSeconds(state) < PUFFBALLS.hintSeconds;
+  return state.wave.puffballs !== undefined && roundSeconds(state) < PUFFBALLS.hintSeconds;
 }
 
 /** The wind now: its side, how much of its warning is over, and its force, each from 0 to 1. */
@@ -67,7 +62,7 @@ export type WindNow = { side: Gust["side"]; warning: number; force: number };
 /** The gust that comes or blows now, or null while the air is calm. */
 export function windNow(state: GameState): WindNow | null {
   const { warnSeconds, blowSeconds, softSeconds } = PUFFBALLS.gust;
-  const now = puffSeconds(state);
+  const now = roundSeconds(state);
   for (const { at, side } of state.wave.puffballs?.gusts ?? []) {
     const blown = now - at;
     if (blown < -warnSeconds || blown >= blowSeconds) continue;
@@ -160,7 +155,7 @@ export function puffballsFly(
   }
   director.bursts = [];
   if (state.over !== null) return;
-  const now = puffSeconds(state);
+  const now = roundSeconds(state);
   for (const { at, side } of group.gusts) {
     const start = at - PUFFBALLS.gust.warnSeconds;
     if (start > now - TICK_SECONDS && start <= now) events.push({ type: "gust", side });

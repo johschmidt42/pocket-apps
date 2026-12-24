@@ -1,3 +1,4 @@
+import { clamp } from "./curves.ts";
 import {
   GIANT_CUTTER as BOSS,
   type GiantCutterAttack,
@@ -126,11 +127,6 @@ export function cutterCry(boss: GiantCutter): number | null {
   }
 }
 
-/** A number between `low` and `high`. */
-function within(value: number, low: number, high: number): number {
-  return Math.min(Math.max(value, low), high);
-}
-
 /** The farthest that she goes to the side. */
 const SIDE = FIELD.width / 2 - BOSS.edge;
 
@@ -185,7 +181,7 @@ function startGlide(state: GameState, boss: GiantCutter, group: GiantCutterGroup
   if (Math.abs(toX - boss.x) < least) toX = boss.x > 0 ? boss.x - least : boss.x + least;
   boss.fromX = boss.x;
   boss.fromY = boss.y;
-  boss.toX = within(toX, -SIDE, SIDE);
+  boss.toX = clamp(toX, -SIDE, SIDE);
   boss.toY = group.top;
   setState(boss, "gliding");
 }
@@ -274,7 +270,7 @@ function turnRing(boss: GiantCutter): void {
 function startSweep(state: GameState, boss: GiantCutter): void {
   const { sweepX, above, lowest, highest } = BOSS.whirl;
   const side = boss.x === 0 ? (state.player.x > 0 ? -1 : 1) : Math.sign(boss.x);
-  const y = within(state.player.y + above, lowest, highest);
+  const y = clamp(state.player.y + above, lowest, highest);
   boss.fromX = boss.x;
   boss.fromY = boss.y;
   boss.toX = side * sweepX;
@@ -304,7 +300,7 @@ function sweep(boss: GiantCutter): boolean {
 function startReturn(boss: GiantCutter, group: GiantCutterGroup): void {
   boss.fromX = boss.x;
   boss.fromY = boss.y;
-  boss.toX = within(boss.x, -SIDE, SIDE);
+  boss.toX = clamp(boss.x, -SIDE, SIDE);
   boss.toY = group.top;
   setState(boss, "returning");
 }

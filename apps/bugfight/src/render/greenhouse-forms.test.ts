@@ -1,3 +1,4 @@
+import { mostLight } from "./forms-testing.ts";
 import { Color } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GREENHOUSE_FORMS } from "../content/scenes.ts";
@@ -7,7 +8,7 @@ import { GREENHOUSE_ARTS } from "./greenhouse-forms.ts";
 import { GREENHOUSE_ART } from "./greenhouse-painter.ts";
 import { PALM_OPEN_BAND } from "./greenhouse-palmhouse-painter.ts";
 import { OPEN_BAND } from "./greenhouse-shapes.ts";
-import { DAY_LIGHTS, type SceneLights } from "./lights.ts";
+import { DAY_LIGHTS } from "./lights.ts";
 import { WIDTH } from "./paint-canvas.ts";
 import { looksGolden, looksPink, type Tone } from "./paint-shapes.ts";
 import { PLANTS_SPEED } from "./scene-art.ts";
@@ -42,15 +43,6 @@ function clearColors(): Tone[] {
     .map((color) => (color.match(/-?[\d.]+/g) ?? []).map(Number))
     .filter(([, , , alpha = 1]) => alpha >= 0.5)
     .map(([hue = 0, saturation = 0, lightness = 0]) => ({ hue, saturation, lightness }));
-}
-
-/** The most light that a surface can get, as red, green and blue. */
-function mostLight(lights: SceneLights): number[] {
-  const sum = new Color(0, 0, 0);
-  for (const light of [...lights.beams, lights.around]) {
-    sum.add(new Color(light.color).multiplyScalar(light.strength));
-  }
-  return sum.toArray();
 }
 
 /** The places of all ants of a form on their loops. */

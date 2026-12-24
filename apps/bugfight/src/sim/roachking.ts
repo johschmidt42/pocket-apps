@@ -1,11 +1,11 @@
+import { SWITCHED } from "../content/lamps.ts";
 import {
   ROACH_KING as BOSS,
   type RoachKingAttack,
   type RoachKingGroup,
   type RoachKingPhase,
+  ROACH_SERVANT,
 } from "../content/roachking.ts";
-import { SWITCHED } from "../content/lamps.ts";
-import { ROACH_SERVANT } from "../content/roachking.ts";
 import { arrivalLeft } from "./arrival.ts";
 import {
   entryStart,

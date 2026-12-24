@@ -1,3 +1,4 @@
+import { oval } from "./pen.ts";
 import { canvasOf } from "./canvas-of.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { FULL } from "./paint-canvas.ts";
@@ -26,11 +27,6 @@ const SIDE = POISON_HALF * 2;
 
 /** The colors of the mist: dull yellow green, with a light and a dark tone. */
 export const MIST = { light: "#d4d49a", body: "#a2a65e", dark: "#6b7440" };
-
-function oval(context: Context, x: number, y: number, wide: number, high = wide, turn = 0): void {
-  context.beginPath();
-  context.ellipse(x, y, wide, high, turn, 0, FULL);
-}
 
 /** A soft shadow under a thing: dark, with no hard edge. */
 function softShadow(context: Context, x: number, y: number, wide: number, high: number): void {

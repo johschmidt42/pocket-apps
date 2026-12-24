@@ -8,11 +8,11 @@ import {
   type Rail,
   type SprayPattern,
 } from "../content/poison.ts";
-import { clamp } from "./curves.ts";
+import { turned, clamp } from "./curves.ts";
 import { isReachable } from "./enemy-kinds.ts";
-import { ticksOf, type Point } from "./enemy-helpers.ts";
+import { roundSeconds, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { distanceOf } from "./geometry.ts";
 import type { Nozzle, PestControl, PoisonCloud } from "./greenhouse-hazards-state.ts";
 import {
@@ -62,11 +62,6 @@ export function pestControlOf(state: GameState): PestControl | null {
   return state.wave.poison === undefined ? null : state.attacks.sprayer;
 }
 
-/** The seconds since the level started. */
-export function poisonSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
-
 /** The sprays of one hand, in their order. */
 function puffsOf({ puffs }: PoisonGroup, hand: 0 | 1): Puff[] {
   return puffs.filter((puff) => puff.hand === hand);
@@ -111,13 +106,6 @@ export function anglesOf(pattern: SprayPattern): readonly number[] {
   }
 }
 
-/** A direction turned by an angle (to the left). */
-export function turned({ x, y }: Point, angle: number): Point {
-  const cos = Math.cos(angle);
-  const sin = Math.sin(angle);
-  return { x: x * cos - y * sin, y: x * sin + y * cos };
-}
-
 /** How long a nozzle sprays with a pattern. */
 function sprayTicks(pattern: SprayPattern): number {
   if (pattern === "sweep") return ticksOf(POISON.sweep.seconds);
@@ -139,7 +127,7 @@ export function poisonPlay(state: GameState, events: SimEvent[]): void {
   const group = state.wave.poison;
   if (control === null || group === undefined) return;
   payDeadGuests(state, control.book, events);
-  const seconds = poisonSeconds(state);
+  const seconds = roundSeconds(state);
   bringGuests(state, group.guests, control.book, seconds);
   for (const nozzle of control.nozzles) moveNozzle(state, control, group, nozzle, seconds, events);
   moveClouds(control);
@@ -350,7 +338,7 @@ export function poisonPart(state: GameState): number {
   const group = state.wave.poison;
   if (control === null || group === undefined) return 0;
   if (control.endTicks !== null) return 1;
-  return Math.min(poisonSeconds(state) / poisonLength(group), 0.97);
+  return Math.min(roundSeconds(state) / poisonLength(group), 0.97);
 }
 
 /** The hint of the level now: at the start, when the second sprayer comes, and when the last pest is gone. */
@@ -359,7 +347,7 @@ export function poisonHint(state: GameState): LessonHint | null {
   const group = state.wave.poison;
   if (control === null || group === undefined) return null;
   if (control.endTicks !== null) return "pestsGone";
-  const seconds = poisonSeconds(state);
+  const seconds = roundSeconds(state);
   if (seconds < POISON.hintSeconds) return "poison";
   const second = puffsOf(group, 1)[0]?.at ?? Infinity;
   const from = second - LEAD_SECONDS;

@@ -8,9 +8,9 @@ import {
 } from "../content/candles.ts";
 import type { Candle, Chandelier, Draft, VaultDrop } from "./cellar-hazards-state.ts";
 import { clamp } from "./curves.ts";
-import { ticksOf, type Point } from "./enemy-helpers.ts";
+import { roundSeconds, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { distanceOf } from "./geometry.ts";
 import { dropPollen, sendPollen, isPollenFlying } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
@@ -21,11 +21,6 @@ import { onThing } from "./thing-damage.ts";
 // The candlelight ("Kerzenlicht"): a hazard level in the old vault. Six candles burn on a wheel that turns slowly. Moths,
 // drafts and drops of water put them out. A stone that flies through a flame lights the next wick behind it. With no flame
 // at all, the dark bites. See `CANDLES` in `content/candles.ts`.
-
-/** The seconds since the level started. */
-export function candleSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
 
 /** Where a candle of the wheel is at this turn. */
 export function wheelPlace(id: number, angle: number): Point {
@@ -74,14 +69,14 @@ export function candlePart(state: GameState): number {
   const { candles } = state.wave;
   if (candles === undefined) return 0;
   if (state.attacks.hawkmoth.finale?.phase === "blaze") return 1;
-  return Math.min(candleSeconds(state) / candleLength(candles), 0.97);
+  return Math.min(roundSeconds(state) / candleLength(candles), 0.97);
 }
 
 /** The hint of the level now. */
 export function candleHint(state: GameState): "candles" | "draft" | "relight" | "blaze" | null {
   const { candles } = state.wave;
   if (candles === undefined) return null;
-  const now = candleSeconds(state);
+  const now = roundSeconds(state);
   const { finale } = state.attacks.hawkmoth;
   if (finale !== null) {
     if (finale.phase === "blaze")
@@ -157,7 +152,7 @@ export function candlesPlay(
   events: SimEvent[],
 ): void {
   const wheel = state.attacks.hawkmoth;
-  const now = candleSeconds(state);
+  const now = roundSeconds(state);
   turnWheel(wheel);
   startFlames(wheel, now, events);
   moveDrafts(wheel, events);
@@ -311,7 +306,7 @@ function endLevel(
   const { great, again, pollen } = CANDLES;
   const { finale } = wheel;
   if (finale === null) {
-    if (candleSeconds(state) < gust) return;
+    if (roundSeconds(state) < gust) return;
     wheel.finale = { phase: "gust", ticks: 0 };
     events.push({ type: "great-gust" });
     return;
@@ -374,7 +369,7 @@ function burnMoths(state: GameState, events: SimEvent[]): void {
 
 /** With no flame, the dark comes nearer and bites. Then one candle burns again: never a hard end. */
 function waitForDark(state: GameState, wheel: Chandelier, events: SimEvent[]): void {
-  const started = candleSeconds(state) > CANDLES.start.at + 0.1;
+  const started = roundSeconds(state) > CANDLES.start.at + 0.1;
   if (!started || wheel.candles.some(isLit) || wheel.finale?.phase === "blaze") {
     wheel.darkTicks = 0;
     return;

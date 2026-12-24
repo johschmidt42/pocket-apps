@@ -7,7 +7,6 @@ import { isBare as isWithoutPetal } from "../sim/crabspiders.ts";
 import { aphid } from "../models/aphid.ts";
 import { raindrop } from "../models/raindrop.ts";
 import { Color } from "three";
-import { NEST, type EnemyKindName } from "../content/enemies.ts";
 import { ant } from "../models/ant.ts";
 import { fireant } from "../models/fireant.ts";
 import { leafcutter } from "../models/leafcutter.ts";
@@ -216,7 +215,14 @@ import { princess } from "../models/princess.ts";
 import { bearer } from "../models/bearer.ts";
 import { guard } from "../models/guard.ts";
 import { slotOf } from "../sim/bearers.ts";
-import { ANT_QUEEN, BOSS_RULES, EGGSAC, SEED_CRACKER } from "../content/enemies.ts";
+import {
+  NEST,
+  type EnemyKindName,
+  ANT_QUEEN,
+  BOSS_RULES,
+  EGGSAC,
+  SEED_CRACKER,
+} from "../content/enemies.ts";
 import { ticksOf } from "../sim/enemy-helpers.ts";
 import { isDesperate, type Boss } from "../sim/boss.ts";
 import type { Figure, FigureInput } from "../models/model.ts";

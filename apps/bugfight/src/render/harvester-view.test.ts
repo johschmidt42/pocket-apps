@@ -1,3 +1,4 @@
+import { fakeCanvas } from "./canvas-testing.ts";
 import { Mesh, type Object3D } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { waveOfHazard } from "../content/campaign.ts";
@@ -10,22 +11,6 @@ import { createHarvesterView } from "./harvester-view.ts";
 
 // One test plays the whole level.
 vi.setConfig({ testTimeout: 60_000 });
-
-/** jsdom has no canvas: a fake one that takes each call and each property. */
-function fakeCanvas() {
-  const gradient = { addColorStop: () => undefined };
-  const context = new Proxy<Record<string, unknown>>(
-    {},
-    {
-      get: (_target, name) =>
-        String(name).startsWith("create") ? () => gradient : () => undefined,
-      set: () => true,
-    },
-  );
-  return vi
-    .spyOn(HTMLCanvasElement.prototype, "getContext")
-    .mockImplementation((() => context) as never);
-}
 const isMesh = (object: Object3D): object is Mesh => object instanceof Mesh;
 /** The number of the sprites that show: a batch has one mesh for many of them. */
 function seen(object: Object3D): number {

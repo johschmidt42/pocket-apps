@@ -11,9 +11,9 @@ import type { Bale, BaleLane, BaleStorm } from "./bales-state.ts";
 import { isBoss } from "./boss.ts";
 import { clamp } from "./curves.ts";
 import { isReachable } from "./enemy-kinds.ts";
-import { ticksOf, type Point } from "./enemy-helpers.ts";
+import { roundSeconds, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { SIDE_FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { SIDE_FIELD, TICK_SECONDS } from "./field.ts";
 import { areGuestsGone, bringGuests, firstBook, payGuest, sendGrains } from "./guests.ts";
 import { hurt } from "./hits.ts";
 import type { LessonHint } from "./lesson.ts";
@@ -56,11 +56,6 @@ export function baleBody(size: BaleSize): BaleBody {
   return BALES.sizes[size];
 }
 
-/** The seconds since the level started. */
-export function baleSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
-
 /** How far the warning of a lane is, from 0 to 1: at 1, its bale comes. */
 export function lanePart({ ticks }: Pick<BaleLane, "ticks">): number {
   return clamp((ticks * TICK_SECONDS) / BALES.warn, 0, 1);
@@ -74,7 +69,7 @@ export function balesPlay(state: GameState, events: SimEvent[]): void {
   storm.strikeTicks = Math.max(storm.strikeTicks - 1, 0);
   for (const event of events)
     if (event.type === "enemy-died") payGuest(state, storm.book, event.id, event, false);
-  bringGuests(state, group.guests, storm.book, baleSeconds(state));
+  bringGuests(state, group.guests, storm.book, roundSeconds(state));
   warnOnTime(state, storm, group, events);
   storm.lanes = storm.lanes.filter((lane) => {
     lane.ticks += 1;
@@ -101,7 +96,7 @@ function warnOnTime(
   group: BaleGroup,
   events: SimEvent[],
 ): void {
-  const seconds = baleSeconds(state);
+  const seconds = roundSeconds(state);
   for (;;) {
     const start = group.bales[storm.next];
     if (start === undefined || start.at > seconds) return;
@@ -359,7 +354,7 @@ export function balesPart(state: GameState): number {
   const group = state.wave.bales;
   if (storm === null || group === undefined) return 0;
   if (storm.endTicks !== null) return 1;
-  return Math.min(baleSeconds(state) / balesLength(group), 0.97);
+  return Math.min(roundSeconds(state) / balesLength(group), 0.97);
 }
 
 /** The hint of the level now: at the start, at a strike, when the first wasps ride in, and at the end. */
@@ -369,7 +364,7 @@ export function balesHint(state: GameState): LessonHint | null {
   if (storm === null || group === undefined) return null;
   if (storm.endTicks !== null) return "balesCalm";
   if (storm.strikeTicks > 0) return "baleStrike";
-  const seconds = baleSeconds(state);
+  const seconds = roundSeconds(state);
   if (seconds < BALES.hintSeconds) return "bales";
   const ridden = group.bales.find(({ riders }) => riders !== undefined)?.at ?? Infinity;
   return seconds >= ridden && seconds < ridden + BALES.riderHint ? "baleRiders" : null;

@@ -1,3 +1,4 @@
+import { mostLight } from "./forms-testing.ts";
 import { Color } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AUTUMN_FORMS } from "../content/scenes.ts";
@@ -5,7 +6,7 @@ import { AUTUMN_ARTS } from "./autumn-forms.ts";
 import { AUTUMN_ART } from "./autumn-painter.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { FORM_TILE } from "./forest-kit.ts";
-import { DAY_LIGHTS, type SceneLights } from "./lights.ts";
+import { DAY_LIGHTS } from "./lights.ts";
 import { WIDTH } from "./paint-canvas.ts";
 import { looksGolden, looksPink, type Tone } from "./paint-shapes.ts";
 import { artOf } from "./scenes.ts";
@@ -44,15 +45,6 @@ function clearColors(): Tone[] {
 /** A bright blue is the color of ice as an enemy or a shield shows it. */
 const looksBlue = ({ hue, saturation, lightness }: Tone) =>
   hue > 175 && hue < 260 && saturation > 25 && lightness > 25;
-
-/** The most light that a surface can get, as red, green and blue. */
-function mostLight(lights: SceneLights): number[] {
-  const sum = new Color(0, 0, 0);
-  for (const light of [...lights.beams, lights.around]) {
-    sum.add(new Color(light.color).multiplyScalar(light.strength));
-  }
-  return sum.toArray();
-}
 
 const ARENAS = ["woodpile", "fog", "leafpile"] as const;
 

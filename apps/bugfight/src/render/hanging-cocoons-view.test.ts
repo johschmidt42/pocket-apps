@@ -1,5 +1,6 @@
+import { fakeCanvas } from "./canvas-testing.ts";
 import { Mesh, type Object3D } from "three";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { HANGING_COCOON, type CocoonGuest } from "../content/hanging-cocoons.ts";
 import { WAVES } from "../content/waves.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -14,22 +15,6 @@ import {
   poseOf,
   type HangingCocoonsView,
 } from "./hanging-cocoons-view.ts";
-
-/** jsdom has no canvas: a fake one that takes each call and each property. */
-function fakeCanvas() {
-  const gradient = { addColorStop: () => undefined };
-  const context = new Proxy<Record<string, unknown>>(
-    {},
-    {
-      get: (_target, name) =>
-        String(name).startsWith("create") ? () => gradient : () => undefined,
-      set: () => true,
-    },
-  );
-  return vi
-    .spyOn(HTMLCanvasElement.prototype, "getContext")
-    .mockImplementation((() => context) as never);
-}
 
 /** Runs the game and shows it in 30 pictures per second. */
 function play(view: HangingCocoonsView, state: GameState, seconds: number, extra: SimEvent[] = []) {

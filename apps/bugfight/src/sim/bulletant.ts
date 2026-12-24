@@ -1,3 +1,4 @@
+import { clamp } from "./curves.ts";
 import {
   BULLET_ANT as BOSS,
   type BulletAntAttack,
@@ -130,11 +131,6 @@ export function bulletAntParts(boss: BulletAnt): Circle[] {
   ];
 }
 
-/** A number between `low` and `high`. */
-function within(value: number, low: number, high: number): number {
-  return Math.min(Math.max(value, low), high);
-}
-
 /**
  * The line of her sprint while she aims and sprints: from her place in its fixed direction. The bot gets out of it.
  * Null at other times.
@@ -207,7 +203,7 @@ function stalkPlace(state: GameState, boss: BulletAnt): Point {
   let x = state.player.x + sideOf(boss) * side;
   // Near an edge of the field, she takes the other side.
   if (Math.abs(x) > reach) x = state.player.x - sideOf(boss) * side;
-  return { x: within(x, -reach, reach), y: within(state.player.y + height, lowest, highest) };
+  return { x: clamp(x, -reach, reach), y: clamp(state.player.y + height, lowest, highest) };
 }
 
 /** She stalks Seven for one tick: she flies to her place over him, faster in her rage, and looks at him. */
@@ -279,8 +275,8 @@ function startTurn(state: GameState, boss: BulletAnt): void {
   const { inset } = BOSS.sprint;
   boss.fromX = boss.x;
   boss.fromY = boss.y;
-  boss.toX = within(boss.x, -FIELD.width / 2 + inset, FIELD.width / 2 - inset);
-  boss.toY = within(boss.y, -FIELD.height / 2 + inset, FIELD.height / 2 - inset);
+  boss.toX = clamp(boss.x, -FIELD.width / 2 + inset, FIELD.width / 2 - inset);
+  boss.toY = clamp(boss.y, -FIELD.height / 2 + inset, FIELD.height / 2 - inset);
   face(boss, state.player);
   setState(boss, "turning");
 }

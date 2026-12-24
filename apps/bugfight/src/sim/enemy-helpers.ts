@@ -121,3 +121,15 @@ export function restartOverPlace(
   enemy.prevX = enemy.x;
   enemy.prevY = enemy.y;
 }
+
+/** The time since the start of the round, in seconds: the clock of a level. */
+export function roundSeconds(state: GameState): number {
+  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
+}
+
+/** The next free ID of a thing in the field. */
+export function newId(state: GameState): number {
+  const id = state.nextId;
+  state.nextId += 1;
+  return id;
+}

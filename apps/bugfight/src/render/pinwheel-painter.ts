@@ -2,9 +2,8 @@ import { PINWHEEL } from "../content/pinwheel.ts";
 import { sailAngle, sailHalf } from "../sim/pinwheel.ts";
 import { canvasOf } from "./canvas-of.ts";
 import { fill, FULL, glow, stroke, traceBlob, traceLine, traceOval } from "./paint-canvas.ts";
-import { hsl, type Point } from "./paint-shapes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { blob } from "./paint-shapes.ts";
+import { hsl, type Point, blob } from "./paint-shapes.ts";
 
 /**
  * The painted pictures of the toy pinwheel (`pinwheel-view.ts`), from above, on two sheets. The sails: one of brick red

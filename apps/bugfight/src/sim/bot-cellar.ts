@@ -1,7 +1,8 @@
+import { roundSeconds } from "./enemy-helpers.ts";
 import { CANDLES } from "../content/candles.ts";
 import { MOUSETRAPS } from "../content/mousetraps.ts";
 import { bestPlace, nearestGrain } from "./bot-weather.ts";
-import { burning, candleSeconds, chandelierOf, crackOf, draftHalf, wheelTurn } from "./candles.ts";
+import { burning, chandelierOf, crackOf, draftHalf, wheelTurn } from "./candles.ts";
 import type { TrapFloor } from "./cellar-hazards-state.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
@@ -136,7 +137,7 @@ function playCandles(state: GameState): Plan | undefined {
   if (drop !== undefined && drop.y > player.y + 60) return { x: drop.x, y: LOW, fire };
   const grain = nearestGrain(state);
   if (grain !== undefined && costOf(grain) === 0) return { ...grain, fire };
-  return { x: Math.sin(candleSeconds(state)) * 60, y: LOW, fire };
+  return { x: Math.sin(roundSeconds(state)) * 60, y: LOW, fire };
 }
 
 /** A moth over a flame is more urgent than one that still flies. */

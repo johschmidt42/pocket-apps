@@ -1,6 +1,6 @@
 import { HEAT } from "../content/heat.ts";
 import { POISON } from "../content/poison.ts";
-import { clamp } from "./curves.ts";
+import { turned, clamp } from "./curves.ts";
 import type { Circle, Point } from "./enemy-helpers.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { distanceOf } from "./geometry.ts";
@@ -14,7 +14,6 @@ import {
   pestControlOf,
   sprayOf,
   tipOf,
-  turned,
 } from "./poison.ts";
 import { PLAYER_HIT_RADIUS, type GameState } from "./state.ts";
 

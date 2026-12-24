@@ -1,3 +1,4 @@
+import { within } from "./pen.ts";
 import { paintPictures } from "./picture-sheet.ts";
 import type { CaddisLook } from "../content/caddis.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
@@ -69,16 +70,6 @@ function stone(seed: number, wide: number, high: number, rough: number, corners 
   });
 }
 
-/** Paints inside a shape only. */
-function inside(context: CanvasRenderingContext2D, trace: () => void, paint: () => void): void {
-  context.save();
-  context.beginPath();
-  trace();
-  context.clip();
-  paint();
-  context.restore();
-}
-
 /** A round stone with a thick line, a lit side, a dark foot and grains. */
 function paintStone(
   seed: number,
@@ -92,7 +83,7 @@ function paintStone(
     };
     stroke(context, LINE, 0.17, trace);
     fill(context, colors.base, trace);
-    inside(context, trace, () => {
+    within(context, trace, () => {
       fill(
         context,
         glow(context, { x: -0.28, y: -0.32 }, 0.45, 1.35, ["rgba(0,0,0,0)", colors.dark]),
@@ -138,7 +129,7 @@ const paintSlate: Paint = (context) => {
   };
   stroke(context, LINE, 0.19, trace);
   fill(context, "#5d7186", trace);
-  inside(context, trace, () => {
+  within(context, trace, () => {
     fill(context, "#3f5064", () => {
       context.moveTo(1, 0);
       context.lineTo(0.5, 0.36);
@@ -197,7 +188,7 @@ function paintRam(base: string, light: string, dark: string, turns: number): Pai
     stroke(context, LINE, 0.17, lip);
     fill(context, dark, lip);
     fill(context, base, trace);
-    inside(context, trace, () => {
+    within(context, trace, () => {
       fill(
         context,
         glow(context, { x: 0.16, y: 0.2 }, 0.3, 1, ["rgba(0,0,0,0)", "rgba(30,10,4,0.62)"]),
@@ -237,7 +228,7 @@ const paintPond: Paint = (context) => {
   };
   stroke(context, LINE, 0.17, trace);
   fill(context, "#c08a4c", trace);
-  inside(context, trace, () => {
+  within(context, trace, () => {
     fill(context, "#8a5a2c", () => {
       traceOval(context, { x: 0, y: 0.62 }, 1, 0.42, -0.06, 0);
     });
@@ -321,7 +312,7 @@ const paintSand: Paint = (context) => {
   };
   stroke(context, LINE, 0.14, trace);
   fill(context, "#a08a66", trace);
-  inside(context, trace, () => {
+  within(context, trace, () => {
     for (let grain = 0; grain < 60; grain++) {
       const at = { x: random() * 1.7 - 0.85, y: random() * 1.7 - 0.85 };
       const size = 0.06 + random() * 0.07;
@@ -429,7 +420,7 @@ const paintMarble: Paint = (context) => {
     glow(context, { x: 0.22, y: 0.26 }, 0, 1.1, ["#c9f2ea", "#7cc4c4", "#2c6a78"]),
     round,
   );
-  inside(context, round, () => {
+  within(context, round, () => {
     context.rotate(-0.55);
     for (const [color, shift, wide] of [
       ["#f07f2c", -0.16, 0.2],
@@ -476,7 +467,7 @@ const paintGlass: Paint = (context) => {
     glow(context, { x: -0.1, y: 0.1 }, 0.1, 1.1, ["#8fd4ff", "#3f93e0", "#1d4ea6"]),
     trace,
   );
-  inside(context, trace, () => {
+  within(context, trace, () => {
     fill(context, "rgba(220,244,255,0.5)", () => {
       context.moveTo(-0.6, 0.3);
       context.lineTo(0, -0.8);
@@ -566,7 +557,7 @@ const paintLead: Paint = (context) => {
     glow(context, { x: -0.26, y: 0.1 }, 0.05, 1.05, ["#c3ccd2", "#7d8a94", "#39434e"]),
     body,
   );
-  inside(context, body, () => {
+  within(context, body, () => {
     // A ridge of the mold, dents and scratches of many stones.
     stroke(context, "rgba(24,30,38,0.4)", 0.045, () => {
       context.moveTo(0.1, -0.6);
@@ -609,7 +600,7 @@ const paintHole: Paint = (context) => {
   };
   stroke(context, "#d8ccae", 0.16, rim);
   fill(context, "#150c0a", rim);
-  inside(context, rim, () => {
+  within(context, rim, () => {
     const body = () => {
       traceOval(context, { x: 0, y: 0.06 }, 1.3, 0.56, 0, 0);
     };
@@ -641,7 +632,7 @@ const paintMortar: Paint = (context) => {
   };
   stroke(context, LINE, 0.08, trace);
   fill(context, "#6d5b45", trace);
-  inside(context, trace, () => {
+  within(context, trace, () => {
     for (let grain = 0; grain < 95; grain++) {
       const at = { x: random() * 2 - 1, y: random() * 2 - 1 };
       const size = 0.05 + random() * 0.1;
@@ -694,7 +685,7 @@ const paintSegment: Paint = (context) => {
     glow(context, { x: -0.06, y: -0.2 }, 0.1, 0.85, [FLESH.light, FLESH.base, FLESH.dark]),
     trace,
   );
-  inside(context, trace, () => {
+  within(context, trace, () => {
     stroke(context, "rgba(160,108,76,0.7)", 0.06, () => {
       context.moveTo(-0.34, -0.62);
       context.quadraticCurveTo(-0.16, 0, -0.34, 0.62);
@@ -853,7 +844,7 @@ const paintCocoon: Paint = (context) => {
     glow(context, { x: -0.14, y: -0.18 }, 0.1, 1, ["#fffdf4", "#ece2cb", "#a8967a"]),
     trace,
   );
-  inside(context, trace, () => {
+  within(context, trace, () => {
     const random = cosmeticRandom(3);
     for (let line = 0; line < 44; line++) {
       const light = line % 3 === 0;
@@ -884,7 +875,7 @@ function paintWing(context: CanvasRenderingContext2D, long: number, wide: number
   };
   stroke(context, LINE, 0.07, trace);
   fill(context, WING.base, trace);
-  inside(context, trace, () => {
+  within(context, trace, () => {
     fill(context, WING.light, () => {
       traceOval(context, { x: wide * 0.36, y: long * 0.4 }, wide * 0.28, long * 0.36, -0.12, 0);
     });

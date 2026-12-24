@@ -3,7 +3,8 @@ import { PERCH } from "../models/bigcaterpillar.ts";
 import { context2d, fill, FULL, stroke, traceLeaf, traceOval } from "./paint-canvas.ts";
 import { away, between, hsl, leaf, type Point } from "./paint-shapes.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { LIGHT, mix, paintBoughLeaf, paintBranchBark, type LeafLook } from "./tree-painter.ts";
+import { pointBetween } from "../sim/curves.ts";
+import { LIGHT, paintBoughLeaf, paintBranchBark, type LeafLook } from "./tree-painter.ts";
 
 /**
  * The perch of the big caterpillar, painted as the tree over its arena (`tree-painter.ts`), so that it does not look
@@ -97,14 +98,14 @@ function paintLeaf(
   // Side veins: from the middle vein to the edge, bent to the tip.
   for (let index = 1; index <= 8; index++) {
     const part = index / 9.5;
-    const from = mix(base, tip, part);
+    const from = pointBetween(base, tip, part);
     for (const way of [1, -1]) {
       const reach = PERCH.leafWidth * 1.1 * Math.sin(Math.PI * Math.min(part + 0.1, 1));
       const to = {
         x: from.x + along.x * reach * 0.7 + side.x * way * reach,
         y: from.y + along.y * reach * 0.7 + side.y * way * reach,
       };
-      const bend = mix(from, to, 0.5);
+      const bend = pointBetween(from, to, 0.5);
       stroke(context, hsl(105, 28, way === toLight ? 38 : 31, 0.5), 2.2, () => {
         context.moveTo(from.x, from.y);
         context.quadraticCurveTo(bend.x - along.x * 6, bend.y - along.y * 6, to.x, to.y);
@@ -116,7 +117,7 @@ function paintLeaf(
   // Some drops of rain on the leaf.
   for (let drop = 0; drop < 7; drop++) {
     const at = away(
-      mix(base, tip, between(random, 0.15, 0.85)),
+      pointBetween(base, tip, between(random, 0.15, 0.85)),
       random() * FULL,
       between(random, 6, 34),
     );
@@ -131,16 +132,16 @@ function paintLeaf(
   // The middle vein over all, light and thin to the tip.
   stroke(context, hsl(95, 30, 42, 0.85), 5, () => {
     context.moveTo(base.x, base.y);
-    context.lineTo(mix(base, tip, 0.5).x, mix(base, tip, 0.5).y);
+    context.lineTo(pointBetween(base, tip, 0.5).x, pointBetween(base, tip, 0.5).y);
   });
   stroke(context, hsl(95, 30, 42, 0.7), 2.5, () => {
-    const middle = mix(base, tip, 0.5);
+    const middle = pointBetween(base, tip, 0.5);
     context.moveTo(middle.x, middle.y);
-    context.lineTo(mix(base, tip, 0.95).x, mix(base, tip, 0.95).y);
+    context.lineTo(pointBetween(base, tip, 0.95).x, pointBetween(base, tip, 0.95).y);
   });
   // The bites of the caterpillar: cut out, with a thin brown edge.
   for (const bite of PERCH.bites) {
-    const on = mix(base, tip, bite.at);
+    const on = pointBetween(base, tip, bite.at);
     const out = toLight * bite.side;
     const edge = away(on, Math.atan2(side.y * out, side.x * out), PERCH.leafWidth * 0.9);
     context.save();

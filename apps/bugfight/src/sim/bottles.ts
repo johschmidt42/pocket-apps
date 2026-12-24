@@ -1,9 +1,9 @@
 import { BOTTLE, BOTTLES, CHASER, type BottlesGroup } from "../content/bottles.ts";
 import { courseOf, sideOf, type CourseThing } from "./bottle-course.ts";
 import { clamp, smooth } from "./curves.ts";
-import { setState, ticksOf, type Circle, type Point } from "./enemy-helpers.ts";
+import { roundSeconds, setState, ticksOf, type Circle, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropHelp, dropPollen, layPollen, sendPollen } from "./loot.ts";
 import { random } from "./random.ts";
 import { PLAYER_HIT_RADIUS, type Bottle, type Chaser, type GameState } from "./state.ts";
@@ -45,10 +45,6 @@ export function firstBottleRun(): GameState["attacks"]["bottle"] {
   };
 }
 
-function runSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
-
 /** True until the run stands at its finish: the level is not won before. */
 export function isBottleRunOn(state: GameState): boolean {
   return (
@@ -64,7 +60,7 @@ export function bottlePart(state: GameState): number {
 
 /** True in the first seconds of the run: its hint shows. */
 export function showsBottleHint(state: GameState): boolean {
-  return state.wave.bottles !== undefined && runSeconds(state) < BOTTLES.hintSeconds;
+  return state.wave.bottles !== undefined && roundSeconds(state) < BOTTLES.hintSeconds;
 }
 
 /** The speed of the ground now, in field units per second. 0 without a run. */
@@ -110,7 +106,8 @@ function speedNow(state: GameState, length: number): number {
   if (state.over === "lost") return speed * Math.exp(-1.6 * TICK_SECONDS);
   const left = length - travelled;
   if (left <= 0.5) return 0;
-  const started = BOTTLES.speed * smooth((runSeconds(state) + TICK_SECONDS) / BOTTLES.startSeconds);
+  const started =
+    BOTTLES.speed * smooth((roundSeconds(state) + TICK_SECONDS) / BOTTLES.startSeconds);
   return left < BRAKE_WAY ? Math.max(started * Math.sqrt(left / BRAKE_WAY), 10) : started;
 }
 

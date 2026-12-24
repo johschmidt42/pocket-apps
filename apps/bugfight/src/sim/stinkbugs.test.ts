@@ -2,24 +2,15 @@ import { describe, expect, test } from "vitest";
 import { STINK, STINKBUG } from "../content/enemies.ts";
 import { WAVES } from "../content/waves.ts";
 import { ticksOf } from "./enemy-helpers.ts";
-import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, PLAYER_HIT_RADIUS, type GameState, type Stinkbug } from "./state.ts";
 import { step } from "./step.ts";
 import { stinkbugPlaceOf } from "./stinkbugs.ts";
-import { runUntil } from "./testing.ts";
+import { runFor, runUntil } from "./testing.ts";
 
 const stinkbugsOf = (state: GameState): Stinkbug[] =>
   state.enemies.filter((enemy): enemy is Stinkbug => enemy.kind === "stinkbug");
-
-function run(state: GameState, seconds: number): SimEvent[] {
-  const events: SimEvent[] = [];
-  for (let tick = 0; tick < Math.round(seconds * TICKS_PER_SECOND); tick++) {
-    events.push(...step(state, NO_INPUT));
-  }
-  return events;
-}
 
 /** A game with the wave of stink bugs. Nothing can hurt Seven. */
 function stinkGame(): GameState {
@@ -47,7 +38,7 @@ describe("the stink bugs", () => {
   test("fly in from the top edge, one after the other, and cruise slowly after their places", () => {
     const state = stinkGame();
     expect(stinkbugsOf(state)).toHaveLength(4);
-    run(state, STINKBUG.entrySeconds + 3 * STINKBUG.entryGapSeconds + 0.05);
+    runFor(state, STINKBUG.entrySeconds + 3 * STINKBUG.entryGapSeconds + 0.05);
     const bugs = stinkbugsOf(state);
     for (const bug of bugs) expect(["cruising", "charging", "releasing"]).toContain(bug.state);
     const xs = bugs.map((bug) => bug.x);
@@ -120,7 +111,7 @@ describe("the stink bugs", () => {
     });
     state.player.x = 0;
     state.player.y = 0;
-    run(state, 0.2);
+    runFor(state, 0.2);
     expect(state.stinkBombs).toHaveLength(0);
     expect(state.clouds).toHaveLength(1);
     expect(state.clouds[0]!.y).toBeGreaterThan(-STINKBUG.bombRadius - PLAYER_HIT_RADIUS);
@@ -138,7 +129,7 @@ describe("the stink bugs", () => {
 
   test("drop in turn, about one bomb in 1.5 seconds, and a stink bug rests after its bomb", () => {
     const state = stinkGame();
-    const events = run(state, 20);
+    const events = runFor(state, 20);
     const bombs = events.filter((event) => event.type === "stink-bomb").length;
     // The first bomb comes after 2.5 seconds, then one each 1.5 seconds: about 11 in 20 seconds.
     expect(bombs).toBeGreaterThanOrEqual(9);
@@ -148,7 +139,7 @@ describe("the stink bugs", () => {
   test("try again soon when no stink bug is ready", () => {
     const state = stinkGame();
     for (const bug of stinkbugsOf(state)) bug.restTicks = 10_000;
-    run(state, 5);
+    runFor(state, 5);
     expect(stinkbugsOf(state).every((bug) => bug.state === "cruising")).toBe(true);
     expect(state.attacks.stinkbug.ticks).toBeLessThanOrEqual(ticksOf(0.25));
   });
@@ -157,7 +148,7 @@ describe("the stink bugs", () => {
     const state = stinkGame();
     runUntil(state, () => stinkbugsOf(state).some((bug) => bug.state === "charging"));
     state.over = "won";
-    const events = run(state, 3);
+    const events = runFor(state, 3);
     expect(events.some((event) => event.type === "stink-bomb")).toBe(false);
   });
 
@@ -225,20 +216,20 @@ describe("the stink clouds", () => {
   test("grow fast, swell slowly, sink, and shrink to nothing at the end of their life", () => {
     const state = cloudGame(0, 200);
     const cloud = state.clouds[0]!;
-    run(state, STINK.growSeconds);
+    runFor(state, STINK.growSeconds);
     expect(cloud.radius).toBeGreaterThan(STINK.bomb.radius * 0.99);
-    run(state, 3);
+    runFor(state, 3);
     expect(cloud.radius).toBeGreaterThan(STINK.bomb.radius * 1.05);
     expect(cloud.y).toBeLessThan(200 - 3 * STINK.sinkSpeed * 0.9);
-    run(state, STINK.bomb.seconds - 3 - STINK.growSeconds - 0.3);
+    runFor(state, STINK.bomb.seconds - 3 - STINK.growSeconds - 0.3);
     expect(cloud.radius).toBeLessThan(STINK.bomb.radius * 0.6);
-    run(state, 0.4);
+    runFor(state, 0.4);
     expect(state.clouds).toHaveLength(0);
   });
 
   test("go away when they sink out of the field", () => {
     const state = cloudGame(0, -FIELD.height / 2 - 60);
-    run(state, 0.1);
+    runFor(state, 0.1);
     expect(state.clouds).toHaveLength(0);
   });
 
@@ -246,17 +237,17 @@ describe("the stink clouds", () => {
     const state = cloudGame(0, -200);
     state.player.x = 0;
     state.player.y = -200;
-    const events = run(state, STINK.hurtSeconds - 0.05);
+    const events = runFor(state, STINK.hurtSeconds - 0.05);
     expect(events.some((event) => event.type === "player-hit")).toBe(false);
     expect(state.player.stink).toBeGreaterThan(0.3);
     // Seven leaves the cloud: the time in the stink goes back slowly.
     state.player.x = 500;
-    run(state, 0.2);
+    runFor(state, 0.2);
     expect(state.player.stink).toBeGreaterThan(0.2);
     expect(state.player.stink).toBeLessThan(STINK.hurtSeconds - 0.1);
     // Back in the cloud, he soon loses a spot. Then nothing can hurt him for a moment.
     state.player.x = 0;
-    const hit = run(state, 0.3);
+    const hit = runFor(state, 0.3);
     expect(hit.filter((event) => event.type === "player-hit")).toHaveLength(1);
     expect(state.player.spots).toBe(6);
     expect(state.player.stink).toBe(0);

@@ -1,8 +1,8 @@
 import type { FlightPath } from "../content/enemies.ts";
 import { setState, type Point } from "./enemy-helpers.ts";
-import { TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { TICK_SECONDS } from "./field.ts";
 import { alongPath, pathLength, samplePath, type SampledPath } from "./paths.ts";
-import type { Enemy, GameState, PathFlier } from "./state.ts";
+import type { Enemy, PathFlier } from "./state.ts";
 
 // The paths of the flights through the field (`FLIGHT_PATHS`): the swarms of the nuptial flight (`nuptial.ts`) and the
 // honeypot ants (`honey.ts`) fly them at one speed each, from out of the field through it and out again.
@@ -145,11 +145,6 @@ export function chainSeconds(
   gapSeconds: number,
 ): number {
   return (count - 1) * gapSeconds + flightLength(path) / speed;
-}
-
-/** The seconds since the wave of the flights started: the swarms and the passes start on time. */
-export function flightTime(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
 }
 
 /** Moves a flier for one tick: after its start, it flies along its path. */

@@ -7,18 +7,10 @@ import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
 import { createState, type Caterpillar, type Enemy, type GameState } from "./state.ts";
 import { step } from "./step.ts";
-import { runUntil } from "./testing.ts";
+import { runFor, runUntil } from "./testing.ts";
 
 const caterpillarsOf = (state: GameState): Caterpillar[] =>
   state.enemies.filter((enemy): enemy is Caterpillar => enemy.kind === "caterpillar");
-
-function run(state: GameState, seconds: number): SimEvent[] {
-  const events: SimEvent[] = [];
-  for (let tick = 0; tick < Math.round(seconds * TICKS_PER_SECOND); tick++) {
-    events.push(...step(state, NO_INPUT));
-  }
-  return events;
-}
 
 /** A game with the wave of caterpillars. Seven waits at the far left, out of the way. Nothing hurts him. */
 function caterpillarGame(): GameState {
@@ -58,10 +50,10 @@ function otherAt(state: GameState, kind: "ant" | "mosquito", x: number, y: numbe
 describe("the caterpillars", () => {
   test("come one after the other from the top edge, at places far apart, and swing while they drift down", () => {
     const state = caterpillarGame();
-    run(state, CATERPILLAR.firstSeconds + 0.1);
+    runFor(state, CATERPILLAR.firstSeconds + 0.1);
     const falling = caterpillarsOf(state).filter((one) => one.state === "falling");
     expect(falling).toHaveLength(1);
-    run(state, CATERPILLAR.everySeconds);
+    runFor(state, CATERPILLAR.everySeconds);
     const two = caterpillarsOf(state).filter((one) => one.state === "falling");
     expect(two).toHaveLength(2);
     expect(Math.abs(two[0]!.startX - two[1]!.startX)).toBeGreaterThan(200);
@@ -89,14 +81,14 @@ describe("the caterpillars", () => {
     expect(caterpillar.state).toBe("fusing");
     const place = { x: caterpillar.x, y: caterpillar.y };
 
-    run(state, CATERPILLAR.fuseSeconds / 2);
+    runFor(state, CATERPILLAR.fuseSeconds / 2);
     expect(caterpillar.x).toBe(place.x);
     expect(caterpillar.y).toBe(place.y);
     expect(state.enemies).toContain(caterpillar);
 
     // Seven goes away: the fuse burns on.
     state.player.x = -FIELD.width / 2 + 40;
-    const events = run(state, CATERPILLAR.fuseSeconds / 2 + 0.05);
+    const events = runFor(state, CATERPILLAR.fuseSeconds / 2 + 0.05);
     expect(state.enemies).not.toContain(caterpillar);
     expect(events).toContainEqual({ type: "blast", x: place.x, y: place.y });
     expect(events).toContainEqual({
@@ -138,7 +130,7 @@ describe("the caterpillars", () => {
       radius: 7,
       damage: 8,
     });
-    const events = run(state, TICK_SECONDS);
+    const events = runFor(state, TICK_SECONDS);
     expect(state.enemies).not.toContain(caterpillar);
     expect(events.filter((event) => event.type === "blast")).toHaveLength(1);
     expect(events.some((event) => event.type === "enemy-died")).toBe(true);
@@ -215,7 +207,7 @@ describe("the caterpillars", () => {
     state.over = "lost";
     state.player.x = 0;
     state.player.y = 0;
-    run(state, 0.2);
+    runFor(state, 0.2);
     expect(caterpillar.state).toBe("falling");
   });
 

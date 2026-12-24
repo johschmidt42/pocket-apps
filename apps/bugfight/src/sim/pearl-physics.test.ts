@@ -1,3 +1,4 @@
+import { turned } from "./curves.ts";
 import { describe, expect, test } from "vitest";
 import { PEARL } from "../content/pearl.ts";
 import {
@@ -8,7 +9,6 @@ import {
   steepened,
   touchOf,
   touchOnWay,
-  turned,
   type RoundBox,
 } from "./pearl-physics.ts";
 

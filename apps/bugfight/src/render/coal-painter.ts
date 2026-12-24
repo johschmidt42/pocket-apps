@@ -1,3 +1,4 @@
+import { oval } from "./pen.ts";
 import type { FossilName } from "../content/coal.ts";
 import { canvasOf } from "./canvas-of.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
@@ -33,11 +34,6 @@ type Skin = { line: string; width: number; body: string | null; light: string };
 const PRINT: Skin = { line: "#efe6cf", width: 2.6, body: null, light: "#efe6cf" };
 const FERN: Skin = { line: "#17606b", width: 3, body: "#86e8dc", light: "#e6fff8" };
 const AWAKE: Skin = { line: "#1d5f8e", width: 4, body: "#7fd6f5", light: "#e9fbff" };
-
-function oval(context: Context, x: number, y: number, wide: number, high = wide, turn = 0): void {
-  context.beginPath();
-  context.ellipse(x, y, wide, high, turn, 0, FULL);
-}
 
 function line(
   context: Context,

@@ -1,12 +1,5 @@
-import {
-  AdditiveBlending,
-  CanvasTexture,
-  Group,
-  Mesh,
-  MeshBasicMaterial,
-  PlaneGeometry,
-  SRGBColorSpace,
-} from "three";
+import { textureOf } from "./canvas-of.ts";
+import { AdditiveBlending, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import { EGG_THIEVES } from "../content/egg-thieves.ts";
 import { eggsOf } from "../sim/egg-thieves.ts";
 import type { Egg, GameState } from "../sim/state.ts";
@@ -36,12 +29,6 @@ const GLOW = 150;
 
 /** Each egg of a clutch leans a little to its own side. */
 const leanOf = (id: number) => ((id * 5) % 7) / 10 - 0.3;
-
-function textureOf(canvas: HTMLCanvasElement): CanvasTexture {
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  return texture;
-}
 
 /** The meshes of one egg. */
 type EggPicture = { egg: Mesh; glow: Mesh; glowMaterial: MeshBasicMaterial; turn: number };

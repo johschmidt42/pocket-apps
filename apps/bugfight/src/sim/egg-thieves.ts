@@ -1,8 +1,8 @@
 import { EGG_THIEVES, THIEF, type EggThiefGroup } from "../content/egg-thieves.ts";
 import { clamp } from "./curves.ts";
-import { ABOVE_FIELD, ticksOf, type Point } from "./enemy-helpers.ts";
+import { roundSeconds, ABOVE_FIELD, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropPollen, sendPollen, isPollenFlying } from "./loot.ts";
 import type { Egg, GameState, Thief } from "./state.ts";
 import { aimPointOf } from "./target.ts";
@@ -11,11 +11,6 @@ import { aimPointOf } from "./target.ts";
 // ladybug eggs at the bottom, each takes one egg and carries it up. A shot thief loses its egg: Seven picks it up and
 // brings it back. After the last thief, each saved egg opens and gives its pollen. See `EGG_THIEVES` in
 // `content/egg-thieves.ts`.
-
-/** The seconds since the level started. */
-function thiefSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
 
 /** A wave of the egg thieves has no enemies at its start: they come on time. */
 export function addThieves(): void {
@@ -59,12 +54,12 @@ export function thiefPart(state: GameState): number {
   const { eggThieves } = state.wave;
   if (eggThieves === undefined) return 0;
   const last = Math.max(0, ...eggThieves.thieves.map(({ at }) => at));
-  return Math.min(thiefSeconds(state) / (last + EGG_THIEVES.lastSeconds), 1);
+  return Math.min(roundSeconds(state) / (last + EGG_THIEVES.lastSeconds), 1);
 }
 
 /** True in the first seconds of the level: its hint shows. */
 export function showsEggHint(state: GameState): boolean {
-  return state.wave.eggThieves !== undefined && thiefSeconds(state) < EGG_THIEVES.hintSeconds;
+  return state.wave.eggThieves !== undefined && roundSeconds(state) < EGG_THIEVES.hintSeconds;
 }
 
 /** A new thief over the top edge. It looks down. */
@@ -102,7 +97,7 @@ export function thievesCome(
   moveEggs(state, events);
   if (state.over !== null) return;
   const director = state.attacks.thief;
-  const now = thiefSeconds(state);
+  const now = roundSeconds(state);
   for (;;) {
     const thief = group.thieves[director.next];
     if (thief === undefined) break;

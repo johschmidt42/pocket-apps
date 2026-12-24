@@ -5,11 +5,11 @@ import {
   type NuptialSwarm,
   type NuptialGroup,
 } from "../content/enemies.ts";
-import { ticksOf } from "./enemy-helpers.ts";
+import { roundSeconds, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
 import { dropPollen } from "./loot.ts";
-import { chainSeconds, flewOut, flightPoint, flightTime, flyAlong } from "./flight-paths.ts";
+import { chainSeconds, flewOut, flightPoint, flyAlong } from "./flight-paths.ts";
 import type { Drone, Enemy, GameState, Swarmer } from "./state.ts";
 
 // The nuptial flight ("Hochzeitsflug"): a hazard level of the ant nest. No enemy attacks. The winged males and the
@@ -72,12 +72,12 @@ export function isNuptialRunning(state: GameState): boolean {
 export function nuptialPart(state: GameState): number {
   const group = state.wave.nuptial;
   if (group === undefined) return 0;
-  return Math.min(flightTime(state) / nuptialSeconds(group), 1);
+  return Math.min(roundSeconds(state) / nuptialSeconds(group), 1);
 }
 
 /** True in the first seconds of the nuptial flight: its hint shows. */
 export function showsNuptialHint(state: GameState): boolean {
-  return state.wave.nuptial !== undefined && flightTime(state) < NUPTIAL.hintSeconds;
+  return state.wave.nuptial !== undefined && roundSeconds(state) < NUPTIAL.hintSeconds;
 }
 
 /** True for a short time after a perfect swarm: its hint shows. */
@@ -183,7 +183,7 @@ export function nuptialFlies(
     director.perfect = null;
   }
   if (state.over !== null) return;
-  const seconds = flightTime(state);
+  const seconds = roundSeconds(state);
   for (;;) {
     const swarm = group.swarms[director.next];
     if (swarm === undefined || swarm.at > seconds) return;

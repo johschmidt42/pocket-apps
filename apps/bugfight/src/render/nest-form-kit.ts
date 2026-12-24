@@ -1,3 +1,4 @@
+import { within } from "./pen.ts";
 import { waveAt, type Wave } from "./forest-form-shapes.ts";
 import { FORM_TILE, floorSheet, paintStrokes, type Clouds } from "./forest-kit.ts";
 import {
@@ -130,25 +131,6 @@ export const NEST_ANTS: TrailLook = {
   walker: "ant",
   gait: null,
 };
-
-/** Draws a thing with its middle at `center`, turned by `angle`: its painter works in the units of the thing. */
-export function at(context: Context, center: Point, angle: number, draw: () => void): void {
-  context.save();
-  context.translate(center.x, center.y);
-  context.rotate(angle);
-  draw();
-  context.restore();
-}
-
-/** Clips all that `draw` paints to the outline that `trace` adds to the path. */
-export function within(context: Context, trace: () => void, draw: () => void): void {
-  context.save();
-  context.beginPath();
-  trace();
-  context.clip();
-  draw();
-  context.restore();
-}
 
 /**
  * The sheet of a sandy floor: the color `base`, soft clouds of color, what `more` adds under the blur, and then many
@@ -753,3 +735,5 @@ export function around(random: Random, center: Point, count: number, reach: numb
     away(center, random() * FULL, reach * random() ** 1.5),
   );
 }
+
+export { at, within } from "./pen.ts";

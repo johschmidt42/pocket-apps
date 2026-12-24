@@ -1,3 +1,4 @@
+import { roundSeconds } from "./enemy-helpers.ts";
 import { describe, expect, test } from "vitest";
 import { waveOfHazard } from "../content/campaign.ts";
 import { baitGrains, FROG, FROG_POLLEN, type FrogGroup, type FrogVisit } from "../content/frog.ts";
@@ -9,7 +10,6 @@ import {
   frogLength,
   frogLids,
   frogPart,
-  frogSeconds,
   frogsOf,
   isFrogThere,
   isWatching,
@@ -147,7 +147,7 @@ describe("the eyes of the frog", () => {
     const state = frogGame();
     expect(secondsToLook(state)).toBe(2);
     run(state, 2);
-    expect(isWatching(frogOf(state), frogSeconds(state))).toBe(true);
+    expect(isWatching(frogOf(state), roundSeconds(state))).toBe(true);
     const types = typesOf(run(state, 2.1, fly(60)));
     expect(types).not.toContain("frog-spot");
   });
@@ -248,7 +248,7 @@ describe("the tongue", () => {
     const types = typesOf(run(state, 1.4, fly(500)));
     expect(types).toContain("frog-ouch");
     expect(types).toContain("frog-dazed");
-    expect(isWatching(frogOf(state), frogSeconds(state))).toBe(false);
+    expect(isWatching(frogOf(state), roundSeconds(state))).toBe(false);
     expect(state.enemies).toHaveLength(0);
   });
 

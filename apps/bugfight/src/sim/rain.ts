@@ -1,8 +1,8 @@
 import { RAIN, RAINDROP, type RainGroup } from "../content/enemies.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropPollen } from "./loot.ts";
 import { random } from "./random.ts";
-import { ticksOf, type Countdown } from "./enemy-helpers.ts";
+import { roundSeconds, ticksOf, type Countdown } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import type { Enemy, GameState, Raindrop } from "./state.ts";
 
@@ -18,28 +18,23 @@ export function addRaindrops(): void {
   // Nothing to add.
 }
 
-/** The seconds of rain since the wave started. */
-function rainSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
-
 /** True while the drops of the rain fall (after the calm start, the drops start to fall). */
 export function isRaining(state: GameState): boolean {
   const { rain } = state.wave;
-  return rain !== undefined && rainSeconds(state) < rain.seconds;
+  return rain !== undefined && roundSeconds(state) < rain.seconds;
 }
 
 /** True until the sun is out again after the rain: the level is not won before. */
 export function isShowerRunning(state: GameState): boolean {
   const { rain } = state.wave;
-  return rain !== undefined && rainSeconds(state) < rain.seconds + RAIN.clearSeconds;
+  return rain !== undefined && roundSeconds(state) < rain.seconds + RAIN.clearSeconds;
 }
 
 /** The part of the shower that is over, from 0 to 1, until the sun is out again. 0 without rain. */
 export function rainPart(state: GameState): number {
   const { rain } = state.wave;
   if (rain === undefined) return 0;
-  return Math.min(rainSeconds(state) / (rain.seconds + RAIN.clearSeconds), 1);
+  return Math.min(roundSeconds(state) / (rain.seconds + RAIN.clearSeconds), 1);
 }
 
 /** A part from 0 to 1 that grows from `from` to `to` seconds. */
@@ -54,7 +49,7 @@ function rise(seconds: number, from: number, to: number): number {
 export function cloudsOf(state: GameState): number {
   const { rain } = state.wave;
   if (rain === undefined) return 0;
-  const seconds = rainSeconds(state);
+  const seconds = roundSeconds(state);
   return (
     rise(seconds, 0, RAIN.darkSeconds) *
     (1 - rise(seconds, rain.seconds, rain.seconds + RAIN.clearSeconds))
@@ -65,7 +60,7 @@ export function cloudsOf(state: GameState): number {
 export function rainSoundOf(state: GameState): number {
   const { rain } = state.wave;
   if (rain === undefined) return 0;
-  const seconds = rainSeconds(state);
+  const seconds = roundSeconds(state);
   return (
     rise(seconds, RAIN.soundFrom, RAIN.calmSeconds) *
     (1 - rise(seconds, rain.seconds, rain.seconds + RAIN.clearSeconds))
@@ -84,12 +79,12 @@ function flashLightning(state: GameState, group: RainGroup, events: SimEvent[]):
   if (countdown.ticks > 0) return;
   const { min, max, lastSeconds } = RAIN.lightning;
   countdown.ticks = ticksOf(min + (max - min) * random(state));
-  if (rainSeconds(state) < group.seconds - lastSeconds) events.push({ type: "lightning" });
+  if (roundSeconds(state) < group.seconds - lastSeconds) events.push({ type: "lightning" });
 }
 
 /** True in the first seconds of the rain: the hint shows. */
 export function showsRainHint(state: GameState): boolean {
-  return state.wave.rain !== undefined && rainSeconds(state) < RAIN.hintSeconds;
+  return state.wave.rain !== undefined && roundSeconds(state) < RAIN.hintSeconds;
 }
 
 /** The time between two drops at the start of the rain and at its end. */
@@ -98,7 +93,7 @@ export type Gap = { start: number; end: number };
 /** The time between two drops now: from `start` after the calm start to `end` when the rain stops. */
 function gapSeconds(state: GameState, group: RainGroup, gap: Gap): number {
   const falling = group.seconds - RAIN.calmSeconds;
-  const part = Math.min(Math.max((rainSeconds(state) - RAIN.calmSeconds) / falling, 0), 1);
+  const part = Math.min(Math.max((roundSeconds(state) - RAIN.calmSeconds) / falling, 0), 1);
   return gap.start + (gap.end - gap.start) * part;
 }
 
@@ -107,7 +102,7 @@ function gapSeconds(state: GameState, group: RainGroup, gap: Gap): number {
  * more drops fall.
  */
 export function dropChance(state: GameState, group: RainGroup, gap: Gap): number {
-  const more = rainSeconds(state) >= group.seconds / 2 ? RAIN.secondHalf : 1;
+  const more = roundSeconds(state) >= group.seconds / 2 ? RAIN.secondHalf : 1;
   return (TICK_SECONDS * more) / gapSeconds(state, group, gap);
 }
 
@@ -160,7 +155,7 @@ export function rainFalls(
   events: SimEvent[],
 ): void {
   removeFallenDrops(state);
-  const seconds = rainSeconds(state);
+  const seconds = roundSeconds(state);
   if (!isRaining(state) || state.over !== null) return;
   flashLightning(state, group, events);
   if (seconds < RAIN.calmSeconds) return;

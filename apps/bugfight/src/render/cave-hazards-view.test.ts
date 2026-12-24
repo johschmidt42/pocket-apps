@@ -1,3 +1,4 @@
+import { fakeCanvas } from "./canvas-testing.ts";
 import { Mesh, type Object3D } from "three";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { waveOfHazard, type Hazard } from "../content/campaign.ts";
@@ -14,22 +15,6 @@ import { createCaveHazardsView } from "./cave-hazards-view.ts";
 
 // The bot plays a part of each level: slow on the computers of the CI.
 vi.setConfig({ testTimeout: 60_000 });
-
-/** jsdom has no canvas: a fake one that takes each call and each property. */
-function fakeCanvas() {
-  const gradient = { addColorStop: () => undefined };
-  const context = new Proxy<Record<string, unknown>>(
-    {},
-    {
-      get: (_target, name) =>
-        String(name).startsWith("create") ? () => gradient : () => undefined,
-      set: () => true,
-    },
-  );
-  return vi
-    .spyOn(HTMLCanvasElement.prototype, "getContext")
-    .mockImplementation((() => context) as never);
-}
 
 const isMesh = (object: Object3D): object is Mesh => object instanceof Mesh;
 function countOf(root: Object3D, name: string): number {

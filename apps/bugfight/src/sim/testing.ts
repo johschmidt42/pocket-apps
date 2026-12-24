@@ -1,3 +1,4 @@
+import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT } from "./input.ts";
@@ -20,7 +21,6 @@ export function runUntil(state: GameState, done: () => boolean, mostSeconds = 30
 /** Runs the sim with no input for this time. Returns the events of the ticks that ran. */
 export function runFor(state: GameState, seconds: number): SimEvent[] {
   const events: SimEvent[] = [];
-  for (let tick = 0; tick < seconds * TICKS_PER_SECOND; tick++)
-    events.push(...step(state, NO_INPUT));
+  for (let tick = 0; tick < ticksOf(seconds); tick++) events.push(...step(state, NO_INPUT));
   return events;
 }

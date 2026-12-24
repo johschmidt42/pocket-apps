@@ -10,9 +10,9 @@ import {
 } from "../content/rollers.ts";
 import { isWrapped } from "./cocoons.ts";
 import { clamp } from "./curves.ts";
-import { aimAt, ticksOf, type Point } from "./enemy-helpers.ts";
+import { newId, roundSeconds, aimAt, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropPollen } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import { NO_TURN, rolled } from "./roll-turn.ts";
@@ -30,11 +30,6 @@ import { aimPointOf } from "./target.ts";
 const TOP = FIELD.height / 2;
 const BOTTOM = -FIELD.height / 2;
 const SIDE = FIELD.width / 2;
-
-/** The seconds since the level started. */
-function rollSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
 
 /** The numbers of a ball of its size. */
 export function rollBodyOf(size: RollSize): RollBody {
@@ -68,12 +63,12 @@ export function areRollersComing(state: GameState): boolean {
 export function rollPart(state: GameState): number {
   const { rollers } = state.wave;
   if (rollers === undefined) return 0;
-  return Math.min(rollSeconds(state) / (lastStart(rollers) + ROLLERS.lastSeconds), 1);
+  return Math.min(roundSeconds(state) / (lastStart(rollers) + ROLLERS.lastSeconds), 1);
 }
 
 /** True in the first seconds of the level: its hint shows. */
 export function showsRollHint(state: GameState): boolean {
-  return state.wave.rollers !== undefined && rollSeconds(state) < ROLLERS.hintSeconds;
+  return state.wave.rollers !== undefined && roundSeconds(state) < ROLLERS.hintSeconds;
 }
 
 /** True for a moment after a strike: its words show. */
@@ -84,12 +79,6 @@ export function showsStrikeHint(state: GameState): boolean {
 const isBall = (enemy: GameState["enemies"][number]): enemy is RollBall =>
   enemy.kind === "rollball";
 const isRoller = (enemy: GameState["enemies"][number]): enemy is Roller => enemy.kind === "roller";
-
-function newId(state: GameState): number {
-  const id = state.nextId;
-  state.nextId += 1;
-  return id;
-}
 
 /** Where a ball starts, where it rolls to, and how fast its beetles roll it. */
 type BallStart = {
@@ -221,7 +210,7 @@ export function rollersRoll(
 /** The balls whose time it is come, and at the end the finale. */
 function comeOnTime(state: GameState, group: RollerGroup): void {
   const director = state.attacks.roller;
-  const now = rollSeconds(state);
+  const now = roundSeconds(state);
   for (;;) {
     const start = group.balls[director.next];
     if (start === undefined || start.at > now) break;

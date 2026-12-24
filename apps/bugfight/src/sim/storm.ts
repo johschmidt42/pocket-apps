@@ -11,9 +11,9 @@ import {
   type StormStrike,
 } from "../content/storm.ts";
 import { clamp, smooth } from "./curves.ts";
-import { ticksOf, type Point } from "./enemy-helpers.ts";
+import { roundSeconds, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropPollen } from "./loot.ts";
 import { openGrains } from "./pollen-budget.ts";
 import { random } from "./random.ts";
@@ -29,11 +29,6 @@ import {
 // `STORM.reach` units far. First the cattails of its way glow one after the other, then it hits everything on its lines:
 // Seven, and the clegs that hunt him. A shot cattail changes its way. The last lightning hits the middle of the field, runs
 // out over all cattails and burns them. See `STORM` in `content/storm.ts`.
-
-/** The seconds since the level started. */
-export function stormSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
 
 /** The waves of some hazards have no enemies at their start: the cattails and the clegs, for example, come on time. */
 export function addNothing(): void {
@@ -70,12 +65,12 @@ export function isStormOn(state: GameState): boolean {
 /** The part of the level that is over, from 0 to 1, by its time. 0 without a thunderstorm. */
 export function stormPart(state: GameState): number {
   const { storm } = state.wave;
-  return storm === undefined ? 0 : Math.min(stormSeconds(state) / stormLength(storm), 1);
+  return storm === undefined ? 0 : Math.min(roundSeconds(state) / stormLength(storm), 1);
 }
 
 /** True in the first seconds of the level: its hint shows. */
 export function showsStormHint(state: GameState): boolean {
-  return state.wave.storm !== undefined && stormSeconds(state) < STORM.hintSeconds;
+  return state.wave.storm !== undefined && roundSeconds(state) < STORM.hintSeconds;
 }
 
 /** The clouds and the rain of the level, from 0 to 1. After the finale, they go. */
@@ -83,7 +78,7 @@ export function stormClouds(state: GameState): number {
   if (state.wave.storm === undefined) return 0;
   const { start, most, comeSeconds, goSeconds } = STORM.clouds;
   const { finaleTicks } = state.attacks.cattail;
-  const come = start + (most - start) * smooth(stormSeconds(state) / comeSeconds);
+  const come = start + (most - start) * smooth(roundSeconds(state) / comeSeconds);
   const gone = finaleTicks === null ? 0 : smooth((finaleTicks * TICK_SECONDS) / goSeconds);
   return come * (1 - gone);
 }
@@ -91,7 +86,7 @@ export function stormClouds(state: GameState): number {
 /** The wind of the gust now: from -1 (to the left) to 1 (to the right). */
 export function stormWind(state: GameState): number {
   const { gusts = [] } = state.wave.storm ?? {};
-  const now = stormSeconds(state);
+  const now = roundSeconds(state);
   return gusts.reduce((wind, { at, side }) => {
     const part = (now - at) / STORM.gust.seconds;
     return part <= 0 || part >= 1 ? wind : wind + side * Math.sin(part * Math.PI);
@@ -257,7 +252,7 @@ export function stormRages(
   events: SimEvent[],
 ): void {
   const director = state.attacks.cattail;
-  const now = stormSeconds(state);
+  const now = roundSeconds(state);
   if (director.finaleTicks !== null) director.finaleTicks += 1;
   for (const bolt of director.bolts) moveBolt(state, bolt, events);
   director.bolts = director.bolts.filter(
@@ -395,7 +390,7 @@ function isFinaleOver(state: GameState): boolean {
 
 /** What is over: the old cattails go down, and the clegs fly away after the finale. */
 function leaveStorm(state: GameState, { plants }: StormGroup): void {
-  const now = stormSeconds(state);
+  const now = roundSeconds(state);
   for (const enemy of state.enemies) {
     if (!isCattail(enemy) || enemy.state !== "standing") continue;
     if (now < (plants[enemy.group]?.until ?? Infinity) && !isFinaleOver(state)) continue;

@@ -1,8 +1,8 @@
 import { HONEY, HONEYPOT, type HoneyGroup, type HoneyPass } from "../content/enemies.ts";
-import { ticksOf } from "./enemy-helpers.ts";
+import { roundSeconds, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD } from "./field.ts";
-import { chainSeconds, flewOut, flightPoint, flightTime, flyAlong } from "./flight-paths.ts";
+import { chainSeconds, flewOut, flightPoint, flyAlong } from "./flight-paths.ts";
 import { dropPollen } from "./loot.ts";
 import type { Enemy, GameState, Honeypot } from "./state.ts";
 
@@ -41,12 +41,12 @@ export function isHoneyRunning(state: GameState): boolean {
 export function honeyPart(state: GameState): number {
   const group = state.wave.honey;
   if (group === undefined) return 0;
-  return Math.min(flightTime(state) / honeySeconds(group), 1);
+  return Math.min(roundSeconds(state) / honeySeconds(group), 1);
 }
 
 /** True in the first seconds of the honey chamber: its hint shows. */
 export function showsHoneyHint(state: GameState): boolean {
-  return state.wave.honey !== undefined && flightTime(state) < HONEY.hintSeconds;
+  return state.wave.honey !== undefined && roundSeconds(state) < HONEY.hintSeconds;
 }
 
 /** The ants of a pass, in a chain. They wait for their start. */
@@ -88,7 +88,7 @@ export function honeyFlies(state: GameState, _free: Honeypot[], group: HoneyGrou
   state.enemies = state.enemies.filter((enemy) => !escaped(enemy));
   if (state.over !== null) return;
   const director = state.attacks.honeypot;
-  const seconds = flightTime(state);
+  const seconds = roundSeconds(state);
   for (;;) {
     const pass = group.passes[director.next];
     if (pass === undefined || pass.at > seconds) return;

@@ -1,27 +1,12 @@
+import { fakeCanvas } from "./canvas-testing.ts";
 import { InstancedMesh, type Mesh } from "three";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { WAVES, type Wave } from "../content/waves.ts";
 import { TICKS_PER_SECOND } from "../sim/field.ts";
 import { NO_INPUT } from "../sim/input.ts";
 import { createState, type GameState } from "../sim/state.ts";
 import { step } from "../sim/step.ts";
 import { createSpinnersView, type SpinnersView } from "./spinners-view.ts";
-
-/** jsdom has no canvas: a fake one that takes each call and each property. */
-function fakeCanvas() {
-  const gradient = { addColorStop: () => undefined };
-  const context = new Proxy<Record<string, unknown>>(
-    {},
-    {
-      get: (_target, name) =>
-        String(name).startsWith("create") ? () => gradient : () => undefined,
-      set: () => true,
-    },
-  );
-  return vi
-    .spyOn(HTMLCanvasElement.prototype, "getContext")
-    .mockImplementation((() => context) as never);
-}
 
 /** Runs the game in 30 pictures per second until `done`. */
 function playUntil(view: SpinnersView, state: GameState, done: () => boolean, most = 20) {

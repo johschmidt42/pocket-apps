@@ -1,3 +1,4 @@
+import { oval } from "./pen.ts";
 import { canvasOf } from "./canvas-of.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { FULL } from "./paint-canvas.ts";
@@ -24,11 +25,6 @@ export const FROG_PICTURE = {
   gaze: 256,
   star: 64,
 };
-
-function oval(context: Context, x: number, y: number, wide: number, high = wide, turn = 0): void {
-  context.beginPath();
-  context.ellipse(x, y, wide, high, turn, 0, FULL);
-}
 
 function inked(context: Context, color: string | CanvasGradient, width: number): void {
   context.fillStyle = color;

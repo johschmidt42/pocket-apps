@@ -2,7 +2,7 @@ import { ORGAN, ORGAN_PIPES, type OrganGroup, type OrganPipe } from "../content/
 import { bodyOf } from "../content/enemies.ts";
 import { shotsOnCaveThings, touchesCaveTarget, type CaveTarget } from "./cave-shots.ts";
 import { clamp } from "./curves.ts";
-import { ticksOf, type Point } from "./enemy-helpers.ts";
+import { newId, ticksOf, type Point } from "./enemy-helpers.ts";
 import { isReachable } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FRONT_FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
@@ -212,14 +212,14 @@ function fallFromRoof(state: GameState, organ: Organ, group: OrganGroup, events:
     if (drop !== undefined && drop.at <= seconds) {
       organ.nextDrop += 1;
       const { x, y } = pipeAt(drop.pipe);
-      organ.falls.push({ id: newFallId(state), what: "drop", x, y, pipe: drop.pipe, ticks: 0 });
+      organ.falls.push({ id: newId(state), what: "drop", x, y, pipe: drop.pipe, ticks: 0 });
     }
     const spike = group.spikes[organ.nextSpike];
     if (spike !== undefined && spike.at <= seconds) {
       organ.nextSpike += 1;
       const pipe = spike.onto === "seven" ? null : spike.onto;
       const { x, y } = pipe === null ? state.player : pipeAt(pipe);
-      organ.falls.push({ id: newFallId(state), what: "spike", x, y, pipe, ticks: 0 });
+      organ.falls.push({ id: newId(state), what: "spike", x, y, pipe, ticks: 0 });
       events.push({ type: "organ-spike-warns", x, y });
     }
   }
@@ -229,12 +229,6 @@ function fallFromRoof(state: GameState, organ: Organ, group: OrganGroup, events:
     land(state, organ, fall, events);
     return false;
   });
-}
-
-function newFallId(state: GameState): number {
-  const id = state.nextId;
-  state.nextId += 1;
-  return id;
 }
 
 function land(state: GameState, organ: Organ, fall: OrganFall, events: SimEvent[]): void {

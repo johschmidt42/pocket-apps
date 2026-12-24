@@ -6,7 +6,7 @@ import {
   type PopcornGroup,
 } from "../content/popcorn.ts";
 import { clamp } from "./curves.ts";
-import { ticksOf, type Point } from "./enemy-helpers.ts";
+import { roundSeconds, ticksOf, type Point } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { dropPollen, sendPollen, isPollenFlying } from "./loot.ts";
@@ -17,11 +17,6 @@ import type { GameState, Kernel, Muffin, PopBurst } from "./state.ts";
 // The popcorn ("Popcorn!"): a hazard level at the grill of the picnic. Hot kernels of corn fly out of a pan and fall to
 // five muffins. A shot kernel pops, and its burst pops the kernels near to it: a chain. A kernel that lands on a muffin
 // burns it. At the end, each fresh muffin gives its pollen. See `POPCORN` in `content/popcorn.ts`.
-
-/** The seconds since the level started. */
-function popcornSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
 
 /** The numbers of a kernel of its size. */
 export function kernelBodyOf(size: KernelSize): KernelBody {
@@ -75,12 +70,12 @@ export function isPopcornPopping(state: GameState): boolean {
 /** The part of the level that is over, from 0 to 1, by its time. 0 without popcorn. */
 export function popcornPart(state: GameState): number {
   const { popcorn } = state.wave;
-  return popcorn === undefined ? 0 : Math.min(popcornSeconds(state) / popcornLength(popcorn), 1);
+  return popcorn === undefined ? 0 : Math.min(roundSeconds(state) / popcornLength(popcorn), 1);
 }
 
 /** True in the first seconds of the level: its hint shows. */
 export function showsPopcornHint(state: GameState): boolean {
-  return state.wave.popcorn !== undefined && popcornSeconds(state) < POPCORN.hintSeconds;
+  return state.wave.popcorn !== undefined && roundSeconds(state) < POPCORN.hintSeconds;
 }
 
 /** True for a moment after a big chain: its words show. */
@@ -92,7 +87,7 @@ export function showsChainHint(state: GameState): boolean {
 export function panShake(state: GameState): number {
   const { popcorn } = state.wave;
   if (popcorn === undefined) return 0;
-  const now = popcornSeconds(state);
+  const now = roundSeconds(state);
   const rattle = Math.max(
     0,
     ...popcorn.rattles.map((at) => (now < at || now > at + 1.1 ? 0 : 1 - Math.abs(now - at - 0.5))),
@@ -202,7 +197,7 @@ export function kernelsFly(
   spreadBursts(state, events);
   arrive(state, events);
   if (state.over !== null) return;
-  const now = popcornSeconds(state);
+  const now = roundSeconds(state);
   for (const at of group.rattles) {
     if (at > now - 1 / TICKS_PER_SECOND && at <= now)
       events.push({ type: "pan-rattle", ...POPCORN.pan });

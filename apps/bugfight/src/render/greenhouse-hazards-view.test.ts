@@ -1,5 +1,6 @@
+import { fakeCanvas } from "./canvas-testing.ts";
 import { Mesh, type Object3D } from "three";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { waveOfHazard } from "../content/campaign.ts";
 import { HEAT } from "../content/heat.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -11,22 +12,6 @@ import {
   createGreenhouseHazardsView,
   type GreenhouseHazardsView,
 } from "./greenhouse-hazards-view.ts";
-
-/** jsdom has no canvas: a fake one that takes each call and each property. */
-function fakeCanvas() {
-  const gradient = { addColorStop: () => undefined };
-  const context = new Proxy<Record<string, unknown>>(
-    {},
-    {
-      get: (_target, name) =>
-        String(name).startsWith("create") ? () => gradient : () => undefined,
-      set: () => true,
-    },
-  );
-  return vi
-    .spyOn(HTMLCanvasElement.prototype, "getContext")
-    .mockImplementation((() => context) as never);
-}
 
 /** Runs the game and shows it in 15 pictures per second. `more`: events that come in each picture too. */
 function play(

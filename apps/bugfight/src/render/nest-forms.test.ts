@@ -1,9 +1,9 @@
-import { Color } from "three";
+import { mostLight } from "./forms-testing.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NEST_FORMS } from "../content/scenes.ts";
 import { ANTNEST_ART } from "./antnest-painter.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
-import { DAY_LIGHTS, type SceneLights } from "./lights.ts";
+import { DAY_LIGHTS } from "./lights.ts";
 import { NEST_ARTS } from "./nest-forms.ts";
 import { looksGolden, looksPink, type Tone } from "./paint-shapes.ts";
 
@@ -37,15 +37,6 @@ function clearColors(): Tone[] {
     .map((color) => (color.match(/-?[\d.]+/g) ?? []).map(Number))
     .filter(([, , , alpha = 1]) => alpha >= 0.5)
     .map(([hue = 0, saturation = 0, lightness = 0]) => ({ hue, saturation, lightness }));
-}
-
-/** The most light that a surface can get, as red, green and blue. */
-function mostLight(lights: SceneLights): number[] {
-  const sum = new Color(0, 0, 0);
-  for (const light of [...lights.beams, lights.around]) {
-    sum.add(new Color(light.color).multiplyScalar(light.strength));
-  }
-  return sum.toArray();
 }
 
 describe("the forms of the ant nest", () => {

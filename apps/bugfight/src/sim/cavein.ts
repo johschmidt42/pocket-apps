@@ -1,8 +1,8 @@
 import { bodyOf, CLOD, ROOF, type CaveinGroup, type Range } from "../content/enemies.ts";
-import { type Circle } from "./enemy-helpers.ts";
+import { roundSeconds, type Circle } from "./enemy-helpers.ts";
 import { isReachable } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { hurt } from "./hits.ts";
 import { dropPollen } from "./loot.ts";
 import { random } from "./random.ts";
@@ -18,11 +18,6 @@ export function addClods(): void {
   // Nothing to add.
 }
 
-/** The seconds since the wave started. */
-function waveSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
-
 /** True while an enemy lives that is not a rock: only then the roof crumbles. */
 function othersLive(state: GameState): boolean {
   return state.enemies.some((enemy) => enemy.kind !== "clod");
@@ -36,7 +31,7 @@ export function rumbleOf(state: GameState): number {
 
 /** True in the first wave of a level with a crumbling roof, when the first rocks fall: the hint shows. */
 export function showsRoofHint(state: GameState): boolean {
-  const seconds = waveSeconds(state);
+  const seconds = roundSeconds(state);
   return (
     state.wave.cavein !== undefined &&
     state.round.number === 1 &&
@@ -127,7 +122,7 @@ export function caveinFalls(
 ): void {
   strikeOthers(state, clods, events);
   state.enemies = state.enemies.filter((enemy) => enemy.kind !== "clod" || !hasLeft(enemy));
-  if (state.over !== null || !othersLive(state) || waveSeconds(state) < ROOF.calmSeconds) return;
+  if (state.over !== null || !othersLive(state) || roundSeconds(state) < ROOF.calmSeconds) return;
   if (random(state) < TICK_SECONDS / group.every) dropClod(state, events);
 }
 

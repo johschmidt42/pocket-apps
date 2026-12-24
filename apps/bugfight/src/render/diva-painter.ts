@@ -1,3 +1,4 @@
+import { traceSmooth } from "./pen.ts";
 import { DIVA } from "../content/diva.ts";
 import { DIVA_WINGS, divaWingPicture } from "../models/diva-wings.ts";
 import { canvasOf } from "./canvas-of.ts";
@@ -102,16 +103,6 @@ const WING_COLORS = {
     sheen: hsl(80, 40, 94, 0.28),
   },
 };
-
-/** A smooth line through points. */
-function traceSmooth(context: CanvasRenderingContext2D, points: Point[]): void {
-  points.forEach((point, index) => {
-    const next = points[index + 1];
-    if (index === 0) context.moveTo(point.x, point.y);
-    else if (next === undefined) context.lineTo(point.x, point.y);
-    else context.quadraticCurveTo(point.x, point.y, (point.x + next.x) / 2, (point.y + next.y) / 2);
-  });
-}
 
 /** Paints a wing of the Diva. `side` -1 is the left wing: the mirror picture. `pale`: after her moult. */
 export function paintDivaWing(

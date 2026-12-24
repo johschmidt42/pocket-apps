@@ -1,3 +1,4 @@
+import { fakeContext } from "./canvas-testing.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { InstancedBufferGeometry, Mesh, Object3D } from "three";
 import { BOSS_DEATH } from "../content/boss-death.ts";
@@ -7,22 +8,6 @@ import type { SimEvent } from "../sim/events.ts";
 import { createState, type DropLook, type ThornKing } from "../sim/state.ts";
 import { thornKingOf } from "../sim/thornking-body.ts";
 import { createThornKingMarksView } from "./thornking-marks-view.ts";
-
-/** A fake 2D canvas: jsdom has none. Each method does nothing; a gradient takes its stops. */
-function fakeContext(): CanvasRenderingContext2D {
-  const fields: Record<string | symbol, unknown> = {};
-  const context = new Proxy(fields, {
-    get(target, name) {
-      if (name in target) return target[name];
-      return () => ({ addColorStop: vi.fn() });
-    },
-    set(target, name, value) {
-      target[name] = value;
-      return true;
-    },
-  });
-  return context as never;
-}
 
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeContext());

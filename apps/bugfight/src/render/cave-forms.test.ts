@@ -1,4 +1,4 @@
-import { Color } from "three";
+import { mostLight } from "./forms-testing.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CAVE_FORMS, CAVE_SHAFT } from "../content/scenes.ts";
 
@@ -11,7 +11,7 @@ import { heapHeight, paintBatShade } from "./cave-roost-painter.ts";
 import { paintBeetleWalker, paintShrimpWalker } from "./cave-walkers.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { FORM_TILE } from "./forest-kit.ts";
-import { DAY_LIGHTS, type SceneLights } from "./lights.ts";
+import { DAY_LIGHTS } from "./lights.ts";
 import { WIDTH } from "./paint-canvas.ts";
 import { looksGolden, looksPink, type Tone } from "./paint-shapes.ts";
 import { SCENE_SCALE } from "./scene-art.ts";
@@ -68,15 +68,6 @@ function wrongColors(): Tone[] {
     .filter(([, , , alpha = 1]) => alpha >= 0.5)
     .map(([hue = 0, saturation = 0, lightness = 0]) => ({ hue, saturation, lightness }))
     .filter((tone) => looksPink(tone) || looksGolden(tone));
-}
-
-/** The most light that a surface can get, as red, green and blue. */
-function mostLight(lights: SceneLights): number[] {
-  const sum = new Color(0, 0, 0);
-  for (const light of [...lights.beams, lights.around]) {
-    sum.add(new Color(light.color).multiplyScalar(light.strength));
-  }
-  return sum.toArray();
 }
 
 function testContext(): CanvasRenderingContext2D {

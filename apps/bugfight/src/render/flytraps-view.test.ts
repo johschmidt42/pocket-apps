@@ -1,5 +1,6 @@
+import { fakeCanvas } from "./canvas-testing.ts";
 import { Mesh, type Object3D } from "three";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { waveOfHazard } from "../content/campaign.ts";
 import { FLYTRAP, GREENHOUSE_FLYTRAPS } from "../content/flytraps.ts";
 import { WAVES } from "../content/waves.ts";
@@ -11,22 +12,6 @@ import { createState, type GameState } from "../sim/state.ts";
 import { step } from "../sim/step.ts";
 import { paintFlytraps } from "./flytrap-painter.ts";
 import { createFlytrapsView, opennessOf, snapSquash, type FlytrapsView } from "./flytraps-view.ts";
-
-/** jsdom has no canvas: a fake one that takes each call and each property. */
-function fakeCanvas() {
-  const gradient = { addColorStop: () => undefined };
-  const context = new Proxy<Record<string, unknown>>(
-    {},
-    {
-      get: (_target, name) =>
-        String(name).startsWith("create") ? () => gradient : () => undefined,
-      set: () => true,
-    },
-  );
-  return vi
-    .spyOn(HTMLCanvasElement.prototype, "getContext")
-    .mockImplementation((() => context) as never);
-}
 
 /** Runs the game and shows it in 15 pictures per second. */
 function play(view: FlytrapsView, state: GameState, seconds: number, extra: SimEvent[] = []) {

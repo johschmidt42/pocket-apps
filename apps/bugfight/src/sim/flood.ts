@@ -1,8 +1,8 @@
 import { FLOOD, RAFT, type FloodGroup, type FloodJet } from "../content/flood.ts";
 import { clamp } from "./curves.ts";
-import { ABOVE_FIELD, ticksOf } from "./enemy-helpers.ts";
+import { roundSeconds, ABOVE_FIELD, ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { FIELD, TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropPollen } from "./loot.ts";
 import { PLAYER_HIT_RADIUS, type GameState, type Raft } from "./state.ts";
 
@@ -10,11 +10,6 @@ import { PLAYER_HIT_RADIUS, type GameState, type Raft } from "./state.ts";
 // and jets of water shoot out of the walls. The jets are a plain function of the time: the sim, the picture and the bot
 // ask for them (`floodJets()`). The level is won when the last raft and the last jet are gone. See `FLOOD` in
 // `content/flood.ts`.
-
-/** The seconds since the flood started. */
-function floodSeconds(state: GameState): number {
-  return (state.tick - state.round.startTick) / TICKS_PER_SECOND;
-}
 
 const JET_SECONDS = FLOOD.jet.warnSeconds + FLOOD.jet.shootSeconds;
 
@@ -45,18 +40,18 @@ export function isFloodRunning(state: GameState): boolean {
   const { flood } = state.wave;
   if (flood === undefined) return false;
   const last = Math.max(0, ...flood.jets.map(({ at }) => at + JET_SECONDS));
-  return state.attacks.raft.next < flood.rafts.length || floodSeconds(state) < last;
+  return state.attacks.raft.next < flood.rafts.length || roundSeconds(state) < last;
 }
 
 /** The part of the flood that is over, from 0 to 1, by its time. 0 without a flood. */
 export function floodPart(state: GameState): number {
   const { flood } = state.wave;
-  return flood === undefined ? 0 : Math.min(floodSeconds(state) / floodLength(flood), 1);
+  return flood === undefined ? 0 : Math.min(roundSeconds(state) / floodLength(flood), 1);
 }
 
 /** True in the first seconds of the flood: its hint shows. */
 export function showsFloodHint(state: GameState): boolean {
-  return state.wave.flood !== undefined && floodSeconds(state) < FLOOD.hintSeconds;
+  return state.wave.flood !== undefined && roundSeconds(state) < FLOOD.hintSeconds;
 }
 
 /** A jet of water now. */
@@ -78,7 +73,7 @@ export function floodJets(state: GameState): JetNow[] {
   const { flood } = state.wave;
   if (flood === undefined) return [];
   const { warnSeconds, shootSeconds, speed, reach, fadeSeconds } = FLOOD.jet;
-  const now = floodSeconds(state);
+  const now = roundSeconds(state);
   return flood.jets.flatMap(({ at, side, y }, index) => {
     const since = now - at;
     if (since < 0 || since >= JET_SECONDS) return [];
@@ -143,7 +138,7 @@ export function floodFlows(
   const gone = -FIELD.height / 2 - RAFT.radius;
   state.enemies = state.enemies.filter((enemy) => enemy.kind !== "raft" || enemy.y > gone);
   if (state.over !== null) return;
-  const now = floodSeconds(state);
+  const now = roundSeconds(state);
   const starts = (at: number) => at > now - TICK_SECONDS && at <= now;
   for (const { at, side, y } of group.jets) {
     const x = (-side * FIELD.width) / 2;
@@ -177,7 +172,7 @@ function spitFromRaft(state: GameState, raft: Raft, events: SimEvent[]): void {
   if (raft.spitTicks > 0) return;
   raft.spitTicks = ticksOf(everySeconds);
   const at = Math.atan2(state.player.y - raft.y, state.player.x - raft.x);
-  for (const turn of floodSeconds(state) < fanFrom ? [0] : [-spread, 0, spread]) {
+  for (const turn of roundSeconds(state) < fanFrom ? [0] : [-spread, 0, spread]) {
     state.drops.push({
       x: raft.x,
       y: raft.y,

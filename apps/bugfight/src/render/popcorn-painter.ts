@@ -1,3 +1,4 @@
+import { oval } from "./pen.ts";
 import { POPCORN } from "../content/popcorn.ts";
 import type { Muffin } from "../sim/state.ts";
 import { canvasOf } from "./canvas-of.ts";
@@ -21,11 +22,6 @@ export const POPCORN_PICTURE = {
   muffin: 180,
   piece: 100,
 };
-
-function oval(context: Context, x: number, y: number, wide: number, high = wide, turn = 0): void {
-  context.beginPath();
-  context.ellipse(x, y, wide, high, turn, 0, FULL);
-}
 
 function inked(
   context: Context,
