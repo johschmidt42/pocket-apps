@@ -143,7 +143,7 @@ describe("the house of the Master Builder takes the shots", () => {
     expect(caddisDamage(boss, 10)).toBeCloseTo(10 * BOSS.damage.head);
     boss.phase = 3;
     expect(caddisDamage(boss, 10)).toBeCloseTo(10 * BOSS.damage.naked);
-    boss.state = "dazed";
+    boss.state = "dizzy";
     expect(caddisDamage(boss, 10)).toBeCloseTo(10 * BOSS.damage.open);
   });
 
@@ -346,24 +346,40 @@ describe("the attacks without a house", () => {
     expect(countOf(events, "caddis-kick")).toBe(BOSS.gravel.fans);
   });
 
-  test("it hides in a bottle cap: enough fire knocks it off, and it is dazed", () => {
-    const now = attacking(3, "cap");
-    const { state, boss } = now;
-    runUntil(state, isIn(now, "hiding"));
-    expect(caddisRadius(boss)).toBeGreaterThan(BOSS.radius);
-    const { hitPoints } = boss;
-    hurt(state, boss, 10, []);
-    const events: SimEvent[] = [];
-    hurt(state, boss, BOSS.cap.hitPoints, events);
-    expect(boss.hitPoints).toBe(hitPoints);
-    expect(countOf(events, "caddis-plonk")).toBe(1);
-    expect(boss.state).toBe("dazed");
-    hurt(state, boss, 10, []);
-    expect(boss.hitPoints).toBeLessThan(hitPoints);
-    runUntil(state, isIn(now, "swimming"));
-  });
+  test.each([
+    ["cap", "capping", "hiding"],
+    ["top", "shelling", "whirling"],
+  ] as const)(
+    "in its hat (%s), nothing hurts it, and the shots come back",
+    (attack, puts, holds) => {
+      const now = attacking(3, attack);
+      const { state, boss } = now;
+      runUntil(state, isIn(now, puts));
+      // While it puts the hat on, shots still hurt it.
+      expect(caddisDamage(boss, 10)).toBeGreaterThan(0);
+      runUntil(state, isIn(now, holds));
+      expect(caddisRadius(boss)).toBeGreaterThan(BOSS.radius);
+      expect(caddisDamage(boss, 10)).toBe(0);
+      const { hitPoints } = boss;
+      const drops = state.drops.length;
+      const events: SimEvent[] = [];
+      const shoot = () => hurt(state, boss, caddisDamage(boss, 10), events);
+      shoot();
+      shoot();
+      // Two hits at the same time: only one comes back. It flies at Seven.
+      expect(countOf(events, "caddis-mirror")).toBe(1);
+      expect(state.drops).toHaveLength(drops + 1);
+      const { x, y, speedX, speedY } = state.drops.at(-1)!;
+      const angle = Math.atan2(state.player.y - y, state.player.x - x);
+      expect(Math.atan2(speedY, speedX)).toBeCloseTo(angle);
+      runUntil(state, () => boss.mirrorTicks === 0);
+      shoot();
+      expect(countOf(events, "caddis-mirror")).toBe(2);
+      expect(boss.hitPoints).toBe(hitPoints);
+    },
+  );
 
-  test("without fire, it throws the cap too", () => {
+  test("at the end of its hiding, it throws the cap too", () => {
     const now = attacking(3, "cap");
     runUntil(now.state, isIn(now, "hiding"));
     runUntil(now.state, () => now.things().some(({ look }) => look === "cap"));

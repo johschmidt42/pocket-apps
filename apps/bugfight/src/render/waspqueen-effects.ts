@@ -46,7 +46,7 @@ const DUST: Burst = {
 };
 
 /** The white sparks of steel. */
-const STEEL: Burst = {
+export const STEEL: Burst = {
   look: "spark",
   count: 16,
   colors: [glow("#ffffff"), glow("#cfe4ff")],

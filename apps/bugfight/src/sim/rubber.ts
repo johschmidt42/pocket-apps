@@ -6,8 +6,8 @@ import { random } from "./random.ts";
 import type { GameState, Seed } from "./state.ts";
 
 /**
- * The rubber ring (the talisman "rubber"): a stone that hit nothing and reaches the top or a side of the field bounces back one
- * time, with a part of its damage. Its way back is random: straight back as from a mirror, or a little to the left or to
+ * The rubber ring (the talisman "rubber"): every third stone that hit nothing and reaches the top or a side of the field bounces
+ * back one time, with a part of its damage. Its way back is random: straight back as from a mirror, or a little to the left or to
  * the right of it (the user, 2026-12-21). Straight back, a stone that flew straight up flies on its own way, where it
  * just met nobody. Thus it also turns a little to the nearest enemy.
  */
@@ -41,12 +41,12 @@ export function bounceWayOf(roll: number): (typeof BOUNCE_WAYS)[number] {
   return BOUNCE_WAYS[Math.min(Math.floor(roll * BOUNCE_WAYS.length), BOUNCE_WAYS.length - 1)] ?? 0;
 }
 
-/** True if the stone is at the edge of the field and the ring can send it back: it bounced not yet and hit nothing. */
-export function canBounce(state: GameState, seed: Seed): boolean {
+/** True if the stone is at the edge of the field and the ring can send it back: it was not there yet and hit nothing. */
+function canBounce(state: GameState, seed: Seed): boolean {
   if (!state.player.talismans.includes("rubber") || isFriendShot(seed)) return false;
   const { top, right } = state.field;
   if (seed.y <= top && Math.abs(seed.x) <= right) return false;
-  return seed.back !== true && seed.kind !== "splinter" && seed.hit.length === 0;
+  return seed.back === undefined && seed.kind !== "splinter" && seed.hit.length === 0;
 }
 
 /**
@@ -61,8 +61,16 @@ function awayFromEdges(direction: number, side: number, top: boolean): number {
   return away;
 }
 
+/** The ring counts a stone that missed at the edge of the field: every third one bounces back, the others fly on out of it. */
+export function atEdge(state: GameState, seed: Seed, events: SimEvent[]): void {
+  if (!canBounce(state, seed)) return;
+  state.player.ringMisses += 1;
+  seed.back = state.player.ringMisses % TALISMAN.rubber.every === 0;
+  if (seed.back) bounceBack(state, seed, events);
+}
+
 /** The stone bounces off the edge of the field. */
-export function bounceBack(state: GameState, seed: Seed, events: SimEvent[]): void {
+function bounceBack(state: GameState, seed: Seed, events: SimEvent[]): void {
   const { right: wide, top: high } = state.field;
   /** The side that the stone hit: 1 for the right one, -1 for the left one, 0 for none. */
   const side = Math.abs(seed.x) > wide ? Math.sign(seed.x) : 0;
@@ -84,6 +92,5 @@ export function bounceBack(state: GameState, seed: Seed, events: SimEvent[]): vo
   seed.speedX = Math.sin(direction) * speed;
   seed.speedY = Math.cos(direction) * speed;
   seed.damage *= TALISMAN.rubber.damage;
-  seed.back = true;
   events.push({ type: "rubber-bounce", x: seed.x, y: seed.y });
 }

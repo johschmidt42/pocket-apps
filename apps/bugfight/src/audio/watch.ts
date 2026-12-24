@@ -126,7 +126,6 @@ const STATE_SOUNDS: Partial<Record<EnemyKindName, Partial<Record<Enemy["state"],
     coiling: "caddisCoil",
     backing: "caddisTuck",
     dizzy: "caddisDizzy",
-    dazed: "caddisDizzy",
     panting: "caddisPant",
   },
   // The Deathwatch: its knocks and the ticks of its clock are events.

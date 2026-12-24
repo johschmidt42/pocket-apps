@@ -2,7 +2,7 @@ import { distanceToLine } from "./geometry.ts";
 import { CADDIS as BOSS } from "../content/caddis.ts";
 import { SEED_SHOOTER } from "../content/weapons.ts";
 import { BOT_SPEED, placesAround } from "./bot-places.ts";
-import { isCaddisHarmless, isCaddisOpen, isCaddisUntouchable } from "./caddis.ts";
+import { isCaddisHarmless, isCaddisMirror, isCaddisOpen, isCaddisUntouchable } from "./caddis.ts";
 import { caddisOf, frontPiece, houseOf, isNaked } from "./caddis-house.ts";
 import { loopPlace, thingRadius } from "./caddis-things.ts";
 import { handOf } from "./caddis-ways.ts";
@@ -239,5 +239,6 @@ export function fightCaddis(state: GameState): (Point & { fire: boolean }) | und
       enemy.kind.startsWith("caddis") &&
       Math.abs(enemy.x - player.x) < (enemy.kind === "caddisnet" ? 48 : 42),
   );
-  return { ...best, fire: over };
+  // A shot at its cap or its spinning shell comes back.
+  return { ...best, fire: over && !isCaddisMirror(boss) };
 }

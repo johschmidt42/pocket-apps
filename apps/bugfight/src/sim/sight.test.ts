@@ -14,20 +14,20 @@ function stateWithEnemy() {
   return { state, enemy: state.enemies[0]! };
 }
 
-it("each hit on the same enemy gives 1.5 % more, up to 15 %, and the marks fade", () => {
+it("each hit on the same enemy gives 1 % more, up to 10 %, and the marks fade", () => {
   const { state, enemy } = stateWithEnemy();
   const events: SimEvent[] = [];
   expect(sightFactor(state, enemy)).toBe(1);
   markSight(state, enemy, events);
-  expect(sightFactor(state, enemy)).toBeCloseTo(1.015, 4);
+  expect(sightFactor(state, enemy)).toBeCloseTo(1.01, 4);
   for (let hit = 0; hit < 20; hit++) markSight(state, enemy, events);
-  expect(sightFactor(state, enemy)).toBeCloseTo(1.15);
+  expect(sightFactor(state, enemy)).toBeCloseTo(1.1);
   expect(events.filter((event) => event.type === "sight-full")).toHaveLength(1);
   // The steps 2 and 3 of the way: up to 20 and 25 %.
   state.player.topStep = 2;
-  expect(sightFactor(state, enemy)).toBeCloseTo(1.2);
+  expect(sightFactor(state, enemy)).toBeCloseTo(1.15);
   state.player.topStep = 3;
-  expect(sightFactor(state, enemy)).toBeCloseTo(1.25);
+  expect(sightFactor(state, enemy)).toBeCloseTo(1.2);
   for (let tick = 0; tick < 120; tick++) fadeSights(state);
   expect(sightFactor(state, enemy)).toBe(1);
 });
@@ -42,7 +42,7 @@ it("a silverfish slips out of the sight, and a boss gets marks too", () => {
   expect(events.filter((event) => event.type === "sight-slip")).toHaveLength(1);
   const boss = { ...enemy, id: 901, kind: "antqueen" } as Enemy;
   markSight(state, boss, events);
-  expect(sightFactor(state, boss)).toBeCloseTo(1.015, 4);
+  expect(sightFactor(state, boss)).toBeCloseTo(1.01, 4);
 });
 
 it("beats a tough enemy with fewer stones, and the most with step 3", () => {

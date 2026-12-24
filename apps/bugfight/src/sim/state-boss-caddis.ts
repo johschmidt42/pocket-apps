@@ -41,7 +41,6 @@ export type Caddis = EnemyBase &
      * - "kicking": it kicks up gravel.
      * - "capping": it crawls under a bottle cap.
      * - "hiding": it sits in the cap and throws pebbles.
-     * - "dazed": the fire knocked the cap off: its weak moment.
      * - "shelling": it puts a snail shell on.
      * - "whirling": it spins across the field as a top.
      */
@@ -72,7 +71,6 @@ export type Caddis = EnemyBase &
       | "kicking"
       | "capping"
       | "hiding"
-      | "dazed"
       | "shelling"
       | "whirling";
     /** The direction from the end of its house to its head (a unit vector). `x` and `y` are the place of its head. */
@@ -108,9 +106,10 @@ export type Caddis = EnemyBase &
     leg: number;
     /** The direction of its head at the start of a turn, in radians. */
     turnFrom: number;
-    /** Without its house: what it wears, and the hit points of it. */
+    /** Without its house: what it wears. */
     hat: "cap" | "shell" | null;
-    hatLife: number;
+    /** So many ticks until the next shot can come back from its hat. */
+    mirrorTicks: number;
     /** Its speed while it whirls, and its turn as a top (radians). */
     speedX: number;
     speedY: number;

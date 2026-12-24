@@ -548,6 +548,8 @@ export type SimEvent =
   | { type: "caddis-plonk"; x: number; y: number }
   /** It spins off as a top. */
   | { type: "caddis-whirl"; x: number; y: number }
+  /** A shot comes back from the bottle cap or the snail shell of the Master Builder. */
+  | { type: "caddis-mirror"; x: number; y: number }
   /** The Deathwatch knocks from the inside of its barrel, or on the floor: `power` is 1 to 3. */
   | { type: "deathwatch-knock"; x: number; y: number; power: number }
   /** It heard Seven knock, and answers. */

@@ -645,6 +645,7 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "caddis-hat": "caddisHat",
   "caddis-plonk": "caddisPlonk",
   "caddis-whirl": "caddisWhirl",
+  "caddis-mirror": "waspQueenRiposte",
   // The Cockroach King and the lamp with the switch in his hall.
   "lamp-switch": "roachLightOn",
   "roachking-wake": "roachKingWake",

@@ -8,7 +8,7 @@ import { TALISMANS, type Talisman } from "./talismans.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "./weapons.ts";
 
 /**
- * The gear of Seven: what he owns and what he uses in the next level. The player changes it on the map and in each workshop, for free (the
+ * The gear of Seven: what he owns and what he uses in the next level. The player changes it on the gear screen (from the map or a workshop), for free (the
  * user's wish, 2026-12-13: with both ways of a fork, he can change between them there whenever he wants).
  */
 

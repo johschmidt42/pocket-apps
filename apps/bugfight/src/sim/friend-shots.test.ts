@@ -30,6 +30,7 @@ function against(state: GameState, kind: string, changes: object): GameState {
 describe("the shots of the little firefly", () => {
   it.each([
     ["the wasp queen in her parry", BOSS_WAVES.waspqueen, "waspqueen", { state: "parrying" }],
+    ["the Master Builder in its cap", BOSS_WAVES.caddis, "caddis", { state: "hiding", phase: 3 }],
     [
       "a sleeping water scorpion",
       { waterscorpions: { count: 1, flow: 85, leafEvery: 0.5 } },
@@ -80,7 +81,8 @@ describe("the shots of the little firefly", () => {
 
   it("do not bounce back with the rubber ring", () => {
     const state = createState();
-    state.player.talismans = ["rubber"];
+    // The next stone that misses is a third one.
+    Object.assign(state.player, { talismans: ["rubber"], ringMisses: 2 });
     const { top } = state.field;
     state.seeds = [shotAt(0, top, true), shotAt(0, top, false)];
     moveSeeds(state);

@@ -1,3 +1,4 @@
+import { isCaddisMirror } from "./caddis.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
 import type { Enemy, GameState, Seed } from "./state.ts";
 import { isAsleep } from "./waterscorpions.ts";
@@ -19,10 +20,12 @@ export function ownStones({ seeds }: Pick<GameState, "seeds">): Seed[] {
 
 /**
  * True if a friend leaves this enemy alone now: the sleeping water scorpion (the first hit is a surprise for Seven to use), and
- * the wasp queen in her parry (each hit comes back as a sting, and the player has to hold his fire).
+ * the wasp queen in her parry and the Master Builder in its cap or its spinning shell (each hit comes back, and the player has to
+ * hold his fire).
  */
 export function isSpared(enemy: Enemy): boolean {
   if (enemy.kind === "waterscorpion") return isAsleep(enemy);
+  if (enemy.kind === "caddis") return isCaddisMirror(enemy);
   return enemy.kind === "waspqueen" && isParrying(enemy);
 }
 

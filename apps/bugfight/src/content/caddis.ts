@@ -50,7 +50,7 @@ export type CaddisLook = (typeof CADDIS_LOOKS)[number];
  * Without its house:
  * - "dart": it darts through the field in waves, as a snake swims. The wave shows before.
  * - "gravel": it turns its back to Seven and kicks up gravel, in fans with gaps.
- * - "cap": it hides in a bottle cap and throws pebbles. The fire knocks the cap off. Else it throws the cap too.
+ * - "cap": it hides in a bottle cap and throws pebbles. Each shot at it comes back. Then it throws the cap too.
  * - "top": it puts on a snail shell and spins across the field as a top.
  */
 export type CaddisAttack =
@@ -123,7 +123,7 @@ export const CADDIS = {
    * weaker (`mended`), and one that lies in the water has `loose` of them. When a piece breaks off, the glue of the pieces
    * beside it tears: they lose `tear` of their full life, but never the last of it.
    */
-  piece: { hitPoints: 88, mended: 0.75, loose: 1.2, tear: 0.35 },
+  piece: { hitPoints: 88, mended: 0.75, loose: 2, tear: 0.35 },
   /**
    * The damage on its soft body through a hole, in its weak moments (`open`), without its house (`naked`), on its hard head
    * while it has a house, and of a blast (it finds more than one hole at a time).
@@ -255,10 +255,15 @@ export const CADDIS = {
     radius: 12,
   },
   /**
-   * Its bottle cap: it crawls under it in `putSeconds` and hides for `hideSeconds`. It throws pebbles out of it. So many hit
-   * points knock the cap off: then it is dazed. Else it throws the cap as it throws its buttons.
+   * Its bottle cap: it crawls under it in `putSeconds` and hides for `hideSeconds`. It throws pebbles out of it. Then it
+   * throws the cap as it throws its buttons.
    */
-  cap: { putSeconds: 0.7, hideSeconds: 3.4, hitPoints: 230, dazedSeconds: 2 },
+  cap: { putSeconds: 0.7, hideSeconds: 3.4 },
+  /**
+   * In its cap and in its spinning shell, nothing hurts it, and each hit comes back as a pebble at `speed`, but at most one in each
+   * `everySeconds` (the user, 2026-12-24: as the parry of the wasp queen). While it puts them on, shots still hurt it.
+   */
+  mirror: { everySeconds: 0.2, speed: 430, radius: 11, from: 70 },
   /**
    * Its snail shell: it puts it on in `putSeconds`, and spins for `whirlSeconds`. It comes after Seven, at most at `speed`,
    * and speeds up by `pull` units per second in each second. Drops fly off it in `arms` arms, one each `dropSeconds`. Then it
@@ -314,17 +319,18 @@ export const PIECE_LIFE: Record<CaddisLook, number> = {
  */
 export const CADDIS_THING = {
   radius: 27,
-  hitPoints: 75,
+  hitPoints: 125,
   drift: 52,
   offSeconds: 0.55,
   splash: { least: 60, most: 170, down: 85 },
   reelSeconds: 1.05,
-  /** The sizes and the hit points of the things that it throws (3 times as many since 102.1: they broke too easily). */
-  stone: { radius: 24, hitPoints: 78 },
-  button: { radius: 46, hitPoints: 450 },
-  cap: { radius: 62, hitPoints: 780 },
-  marble: { radius: 36, hitPoints: 510 },
-  lead: { radius: 48, hitPoints: 1260 },
+  /** The sizes and the hit points of the things that it throws (5 times as many as at first since 102.2, 3 times in 102.1: they broke
+   * too easily, the user, 2026-12-24). */
+  stone: { radius: 24, hitPoints: 130 },
+  button: { radius: 46, hitPoints: 750 },
+  cap: { radius: 62, hitPoints: 1300 },
+  marble: { radius: 36, hitPoints: 850 },
+  lead: { radius: 48, hitPoints: 2100 },
 };
 
 /**

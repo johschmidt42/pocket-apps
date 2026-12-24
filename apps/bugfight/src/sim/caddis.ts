@@ -114,7 +114,7 @@ export function addCaddis(_group: CaddisGroup, enemies: Enemy[]): void {
     leg: 0,
     turnFrom: 0,
     hat: null,
-    hatLife: 0,
+    mirrorTicks: 0,
     speedX: 0,
     speedY: 0,
     spin: 0,
@@ -133,14 +133,18 @@ export function isCaddisUntouchable(boss: Caddis): boolean {
 }
 
 /** The states of its weak moments. */
-const OPEN: ReadonlySet<Caddis["state"]> = new Set(["dizzy", "panting", "dazed"]);
+const OPEN: ReadonlySet<Caddis["state"]> = new Set(["dizzy", "panting"]);
 
-/** True in its weak moments: dizzy after its roll and its whirl, out of breath after its darts, without its cap. */
+/** True in its weak moments: dizzy after its roll and its whirl, out of breath after its darts. */
 export const isCaddisOpen = (boss: Caddis): boolean => OPEN.has(boss.state);
+
+/** True while its hat throws the shots back: it hides in the bottle cap, or it spins in the snail shell. */
+export const isCaddisMirror = (boss: Caddis): boolean =>
+  boss.state === "hiding" || boss.state === "whirling";
 
 /** The part of the damage of a hit on its head that it takes: with a house, only its hard head shows. */
 export function caddisDamage(boss: Caddis, damage: number): number {
-  if (isCaddisUntouchable(boss)) return 0;
+  if (isCaddisUntouchable(boss) || isCaddisMirror(boss)) return 0;
   const { naked, head, open } = BOSS.damage;
   if (!isNaked(boss)) return damage * head;
   return damage * (isCaddisOpen(boss) ? open : naked);
@@ -375,7 +379,6 @@ function attack(state: GameState, boss: Caddis, group: CaddisGroup, events: SimE
       return;
     case "cap":
       boss.hat = "cap";
-      boss.hatLife = BOSS.cap.hitPoints;
       boss.turnFrom = Math.atan2(boss.aimY, boss.aimX);
       setState(boss, "capping");
       events.push({ type: "caddis-hat", x: boss.x, y: boss.y });
@@ -659,7 +662,7 @@ function hide(state: GameState, boss: Caddis, group: CaddisGroup, events: SimEve
   if (boss.fired < stones && after(boss, 0.35 + (boss.fired * (hideSeconds - 0.6)) / stones))
     throwSkip(state, boss, events);
   if (!after(boss, hideSeconds)) return;
-  // Nobody knocked it off: it throws the cap too.
+  // It throws the cap too.
   boss.markX = state.player.x;
   boss.markY = state.player.y;
   boss.holds = "cap";
@@ -768,6 +771,7 @@ export function moveCaddis(
   events: SimEvent[],
 ): void {
   followHit(boss);
+  boss.mirrorTicks = Math.max(boss.mirrorTicks - 1, 0);
   dropFallen(state, boss);
   tendHouse(boss, events);
   switch (boss.state) {
@@ -885,9 +889,6 @@ export function moveCaddis(
     case "hiding":
       hide(state, boss, group, events);
       return;
-    case "dazed":
-      if (after(boss, BOSS.cap.dazedSeconds)) getUp(boss);
-      return;
     case "shelling":
       if (!after(boss, BOSS.top.putSeconds)) return;
       boss.speedX = 0;
@@ -902,15 +903,19 @@ export function moveCaddis(
   }
 }
 
-/** The bottle cap takes the hits. When it is off, the larva is dazed. Returns true if the cap took the hit. */
-export function capCatches(boss: Caddis, damage: number, events: SimEvent[]): boolean {
-  if (boss.hat !== "cap" || (boss.state !== "hiding" && boss.state !== "capping")) return false;
-  boss.hatLife -= damage;
-  if (boss.hatLife > 0) return true;
-  boss.hat = null;
-  setState(boss, "dazed");
-  events.push({ type: "caddis-plonk", x: boss.x, y: boss.y });
-  return true;
+/** A hit on its cap or its shell comes back to Seven as a pebble. */
+function throwBack(state: GameState, boss: Caddis, events: SimEvent[]): void {
+  if (boss.mirrorTicks > 0) return;
+  const { everySeconds, speed, radius, from } = BOSS.mirror;
+  boss.mirrorTicks = ticksOf(everySeconds);
+  const angle = Math.atan2(state.player.y - boss.y, state.player.x - boss.x);
+  const x = boss.x + Math.cos(angle) * from;
+  const y = boss.y + Math.sin(angle) * from;
+  state.drops.push({
+    ...{ x, y, prevX: x, prevY: y, radius, look: "gravel" },
+    ...{ speedX: Math.cos(angle) * speed, speedY: Math.sin(angle) * speed },
+  });
+  events.push({ type: "caddis-mirror", x, y });
 }
 
 /** A hit on a piece of the row in front: it breaks off when its life is over. */
@@ -944,6 +949,7 @@ export function hurtCaddis(
   before: number,
   events: SimEvent[],
 ): void {
+  if (isCaddisMirror(boss)) throwBack(state, boss, events);
   // Only its weak moments flash bright: without a house, each hit counts, and it would be white all the time.
   flinch(boss, before, isCaddisOpen(boss));
   const house = houseOf(boss);

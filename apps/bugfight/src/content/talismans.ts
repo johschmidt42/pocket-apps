@@ -21,7 +21,7 @@ import type { Slots } from "./slots.ts";
  * - "pearl": a river pearl. Still water lies around Seven: the enemy shots in it fly slower (`sim/pearl-ring.ts`).
  * - "airbell": the diving bell of a water spider. After a hit, a bubble of air protects Seven longer, and bursts
  *   (`sim/airbell.ts`).
- * - "rubber": the rubber ring of a preserving jar. A stone that hits nothing and leaves the field at the top or at a side
+ * - "rubber": the rubber ring of a preserving jar. Every third stone that hits nothing and leaves the field at the top or at a side
  *   bounces back one time (`sim/rubber.ts`).
  * - "thistle": the head of a thistle, full of spines. The enemies are tougher, but each won level gives more pollen
  *   (`thistleToughness()`, and `thistlePollen()` in `content/campaign.ts`).
@@ -123,7 +123,8 @@ export const TALISMAN_CHAPTERS: Record<Talisman, number> = {
  *   top.
  * - `tooth`: Seven does `boss` times his damage to a boss, and `others` times his damage to all other enemies (the user,
  *   2026-12-21: first 0.9).
- * - `rubber`: a stone that comes back has `damage` of its damage. It turns to the nearest enemy that is at most `turn`
+ * - `rubber`: each stone number `every` of the stones that miss comes back (the user, 2026-12-24: with all of them, the ring was too
+ *   strong; for the bot, a level of chapter 4 took 15 % less time, now 6 %). A stone that comes back has `damage` of its damage. It turns to the nearest enemy that is at most `turn`
  *   (radians) away from its way back, and at most `reach` field units far. Its way back is random (the user, 2026-12-21): straight
  *   back as from a mirror, or `side` radians to the left or to the right of it.
  */
@@ -139,7 +140,7 @@ export const TALISMAN = {
   nettle: { clear: 420, radius: 270, damage: 8 },
   pearl: { radius: 108, slow: 0.5 },
   airbell: { safe: 2.5, radius: 143, damage: 12 },
-  rubber: { damage: 0.5, turn: 0.45, reach: 900, side: 0.6 },
+  rubber: { every: 3, damage: 0.5, turn: 0.45, reach: 900, side: 0.6 },
   thistle: { toughness: 1.2, pollen: 0.3 },
   tooth: { boss: 1.15, others: 0.8 },
 };

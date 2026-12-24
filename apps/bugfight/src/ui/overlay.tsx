@@ -409,7 +409,6 @@ export function Overlay({
           onPage={game.openBenchPage}
           sevenColor={info.sevenColor}
           onBuy={game.buy}
-          onWear={game.wear}
           onPaint={game.paint}
           onGear={game.openGear}
           onHover={game.hoverWorkbench}

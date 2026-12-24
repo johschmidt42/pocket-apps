@@ -7,7 +7,7 @@ import type { SimEvent } from "./events.ts";
 import { isOutside, TICK_SECONDS } from "./field.ts";
 import { bounceOffEdge, sideStones } from "./attachment.ts";
 import { cycleMagazine } from "./magazine.ts";
-import { bounceBack, canBounce } from "./rubber.ts";
+import { atEdge } from "./rubber.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
 import { steerToMarks } from "./sight.ts";
 import { isDrawn, pullTrigger, withRapidFire } from "./trigger.ts";
@@ -291,8 +291,8 @@ export function splintersOf(
 }
 
 /**
- * Moves each stone for one tick. A stone out of the field goes away. With the rubber ring (a talisman), one that hit nothing
- * bounces back from the edge (`rubber.ts`).
+ * Moves each stone for one tick. A stone out of the field goes away. With the rubber ring (a talisman), every third one that
+ * hit nothing bounces back from the edge (`rubber.ts`).
  */
 export function moveSeeds(state: GameState, events: SimEvent[] = []): void {
   steerToMarks(state);
@@ -303,7 +303,7 @@ export function moveSeeds(state: GameState, events: SimEvent[] = []): void {
     seed.x += seed.speedX * TICK_SECONDS;
     seed.y += seed.speedY * TICK_SECONDS;
     bounceOffEdge(state, seed);
-    if (canBounce(state, seed)) bounceBack(state, seed, events);
+    atEdge(state, seed, events);
     if (isOutside(state.field, seed, 40)) continue;
     state.seeds[kept] = seed;
     kept += 1;

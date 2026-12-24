@@ -27,7 +27,6 @@ import { SPECIAL_WEAPONS } from "../content/weapons.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { PaintPots } from "./paint-pots.tsx";
 import { GearButton } from "./gear-button.tsx";
-import { canTakeOff, isGearItem, type GearItem } from "../content/gear.ts";
 import { PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
 import { ACTION_FONT } from "./action-font.ts";
 import { ActionButton } from "./action-button.tsx";
@@ -44,11 +43,9 @@ import { LadderLine } from "./ladder-line.tsx";
 import { TALISMANS } from "../content/talismans.ts";
 import { useTexts } from "./texts.ts";
 import { briefOf, stepChange, stepValues } from "./step-values.ts";
-import { TakeOffMark } from "./take-off-mark.tsx";
 import { useUiSound } from "./ui-sound.ts";
 import { WayCoins, WayTrays } from "./way-pairs.tsx";
 import { wayText } from "./way-text.ts";
-import { UseTag } from "./use-tag.tsx";
 
 /**
  * "Continue" works only after this time: it comes nearly at the place of the button that takes the way
@@ -88,20 +85,9 @@ function allText({ item, steps }: Offer, texts: ReturnType<typeof useTexts>): st
   return steps === null ? texts.owned : texts.fullyUpgraded;
 }
 
-/** A thing that Seven owns and does not use: a click uses it. */
-function UseMark() {
-  const texts = useTexts();
-  return (
-    <>
-      <DoneMark>{texts.owned}</DoneMark>
-      <UseTag />
-    </>
-  );
-}
-
 /** The line about the state of an offer on its tag: its price, what Seven lacks, or why there is nothing to buy. */
 function StateLine({ offer }: { offer: Offer }) {
-  const { item, state } = offer;
+  const { state } = offer;
   const texts = useTexts();
   switch (state.kind) {
     case "price":
@@ -125,9 +111,8 @@ function StateLine({ offer }: { offer: Offer }) {
         </span>
       );
     case "owned":
-      // The ribbon over the tag says that he uses it. A click takes a talisman off.
-      if (!state.worn) return <UseMark />;
-      return isGearItem(item) && canTakeOff(item) ? <TakeOffMark /> : null;
+      // The ribbon over the tag says that he uses it.
+      return state.worn ? null : <DoneMark>{texts.owned}</DoneMark>;
     case "all":
       return <DoneMark>{allText(offer, texts)}</DoneMark>;
   }
@@ -140,6 +125,9 @@ function StateLine({ offer }: { offer: Offer }) {
  * what this chapter does not sell. A thing that the workshops before did not sell, or a new step of a thing, has a mark and
  * a ring of light (`newsOf()`). The thing under the pointer grows and glows in the picture, and the mechanic says what
  * it does. The jar at the top left shows the pollen of Seven. A choice comes before it (`choice-screen.tsx`).
+ *
+ * The workshop only sells (the user, 2026-12-24): what Seven buys, he uses at once. To use another thing that he owns, or to
+ * take one off, he opens his gear (`gear-screen.tsx`).
  */
 export function WorkshopScreen({
   greeting,
@@ -153,7 +141,6 @@ export function WorkshopScreen({
   sevenColor,
   onPage,
   onBuy,
-  onWear,
   onPaint,
   onGear,
   onHover,
@@ -179,8 +166,6 @@ export function WorkshopScreen({
   onPage: (page: ShopPage) => void;
   /** Seven buys this thing. */
   onBuy: (item: WorkbenchItem) => void;
-  /** Seven uses a thing that he owns. */
-  onWear: (item: GearItem) => void;
   /** The mechanic paints Seven in another color. */
   onPaint: (color: SevenColor) => void;
   /** Opens the gear of Seven: all that he owns. */
@@ -236,7 +221,8 @@ export function WorkshopScreen({
     }
     if (isOneOf(TALISMANS, item)) {
       const { worn, places: most } = progress.talismans;
-      if (worn.includes(item)) return texts.itemTexts[item];
+      // No word about the places for a talisman that is his already: he does not buy it.
+      if (offer.state.kind === "owned") return texts.itemTexts[item];
       // With all places taken, the oldest talisman comes off (`wear()`).
       const [oldest] = worn;
       const rule =
@@ -279,16 +265,11 @@ export function WorkshopScreen({
           ? texts.buyOffer(name, text, state.price)
           : `${name}: ${text} ${texts.pollenPrice(state.price)}. ${texts.pollenMissing(state.missing)}`;
       case "most":
-        if (loose(offer)) return texts.takeItemOff(texts.itemNames[item]);
-        return idle(offer) ? texts.wearItem(name, text) : `${name}: ${texts.moreLater}`;
+        return `${name}: ${texts.moreLater}`;
       case "owned":
-        if (!state.worn) return texts.wearItem(name, text);
-        return isGearItem(item) && canTakeOff(item)
-          ? texts.takeItemOff(name)
-          : `${name}: ${texts.worn}`;
+        return `${name}: ${state.worn ? texts.worn : texts.owned}`;
       case "all":
-        if (loose(offer)) return texts.takeItemOff(texts.itemNames[item]);
-        return idle(offer) ? texts.wearItem(name, text) : `${name}: ${allText(offer, texts)}`;
+        return `${name}: ${allText(offer, texts)}`;
     }
   };
 
@@ -296,21 +277,6 @@ export function WorkshopScreen({
   const used = ({ item }: Offer) =>
     FORKS.some((fork) => wayAt(progress.forks, fork) === item) ||
     progress.specials.worn.some((special) => special === item);
-  /** True for such a thing that he owns and does not use. */
-  const aside = (offer: Offer) =>
-    (isOneOf(FORK_WAYS, offer.item) || isOneOf(SPECIAL_WEAPONS, offer.item)) &&
-    (offer.steps?.has ?? 0) > 0 &&
-    !used(offer);
-  /** True for one of these without a step for sale: a click uses it. */
-  const idle = (offer: Offer) => aside(offer) && offer.state.kind !== "price";
-  /** True for a special weapon that he uses, without a step for sale: a click takes it off. */
-  const loose = (offer: Offer) =>
-    isOneOf(SPECIAL_WEAPONS, offer.item) && used(offer) && offer.state.kind !== "price";
-  /** A click uses a thing that he owns, or takes it off. */
-  const use = (item: GearItem) => () => {
-    play("talismanWorn");
-    onWear(item);
-  };
 
   /** The prices of all things that are still for sale. The jar is full when Seven can buy the dearest one. */
   const prices = offers.flatMap(({ state }) => (state.kind === "price" ? [state.price] : []));
@@ -361,8 +327,7 @@ export function WorkshopScreen({
           if (place === undefined) return null;
           const mark = news.get(item) ?? null;
           // A finished thing on a page needs only its name and a check mark.
-          const finished =
-            layout !== "shop" && state.kind === "all" && !idle(offer) && !loose(offer);
+          const finished = layout !== "shop" && state.kind === "all";
           return (
             <BenchThing
               key={item}
@@ -384,23 +349,6 @@ export function WorkshopScreen({
                       setBought((old) => new Set(old).add(item));
                       onBuy(item);
                     }
-                  : isGearItem(item) &&
-                      ((state.kind === "owned" && (!state.worn || canTakeOff(item))) ||
-                        idle(offer) ||
-                        loose(offer))
-                    ? use(item)
-                    : null
-              }
-              // A click on a special weapon buys its next step: the button over the tag uses it. The ways have their coin.
-              onUse={
-                isOneOf(SPECIAL_WEAPONS, item) && aside(offer) && !idle(offer)
-                  ? { label: texts.wearNamed(texts.itemNames[item]), pick: use(item) }
-                  : null
-              }
-              // For the same reason, its ribbon "In use" takes it off.
-              onTakeOff={
-                isOneOf(SPECIAL_WEAPONS, item) && used(offer) && !loose(offer)
-                  ? { label: texts.takeNamedOff(texts.itemNames[item]), pick: use(item) }
                   : null
               }
               onPoint={(on) => {
@@ -410,7 +358,7 @@ export function WorkshopScreen({
               }}
             >
               {finished ? null : isOneOf(FORK_WAYS, item) || isOneOf(SPECIAL_WEAPONS, item) ? (
-                <LadderLine offer={offer} idle={idle(offer)} loose={loose(offer)} />
+                <LadderLine offer={offer} />
               ) : (
                 <StateLine offer={offer} />
               )}
@@ -418,7 +366,7 @@ export function WorkshopScreen({
           );
         })}
       </ul>
-      <WayCoins items={items} layout={layout} progress={progress} onWear={onWear} />
+      <WayCoins items={items} layout={layout} progress={progress} onWear={null} />
     </>
   );
   return (

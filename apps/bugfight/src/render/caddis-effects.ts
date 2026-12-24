@@ -2,6 +2,7 @@ import { Color } from "three";
 import type { SimEvent } from "../sim/events.ts";
 import type { Burst, Particles } from "./particles.ts";
 import { GLOW } from "./stage.ts";
+import { STEEL } from "./waspqueen-effects.ts";
 
 /**
  * The effects of the Master Builder (`sim/caddis.ts`): water of its stones, mud of its rolls, chips of its house, silk,
@@ -129,6 +130,7 @@ const EFFECTS: Record<CaddisEvent["type"], { bursts: readonly Burst[]; trauma: n
   "caddis-kick": { bursts: [{ ...MUD, count: 14, fastest: 340 }, SPLASH], trauma: 0.16 },
   "caddis-hat": { bursts: [CLINK, { ...SPLASH, count: 8 }], trauma: 0.12 },
   "caddis-plonk": { bursts: [{ ...CLINK, count: 22, fastest: 720 }], trauma: 0.4 },
+  "caddis-mirror": { bursts: [STEEL], trauma: 0.15 },
   "caddis-whirl": { bursts: [{ ...SPLASH, count: 26, fastest: 520 }, MUD], trauma: 0.24 },
 };
 

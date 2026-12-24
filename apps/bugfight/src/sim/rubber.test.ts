@@ -36,8 +36,9 @@ function game(talismans: GameState["player"]["talismans"] = ["rubber"]): GameSta
   return state;
 }
 
-/** Moves one stone for one tick. */
+/** Moves one stone for one tick. It is a third miss, so the ring sends it back. */
 function moved(changes: Partial<Seed>, state = game()) {
+  state.player.ringMisses = TALISMAN.rubber.every - 1;
   const events: SimEvent[] = [];
   state.seeds = [stone(changes)];
   moveSeeds(state, events);
@@ -56,6 +57,19 @@ describe("the rubber ring", () => {
     for (let tick = 0; tick < 90; tick++) events.push(...step(state, NO_INPUT));
     expect(events.some(({ type }) => type === "rubber-bounce")).toBe(false);
     expect(state.seeds).toEqual([]);
+  });
+
+  it("sends only every third stone back; the others fly out of the field", () => {
+    const state = game();
+    const bounced = Array.from({ length: 6 }, () => {
+      const events: SimEvent[] = [];
+      state.seeds = [stone({})];
+      // A few ticks: a stone is still there for a moment behind the edge, and counts only once.
+      for (let tick = 0; tick < 6; tick++) moveSeeds(state, events);
+      return events.length;
+    });
+    expect(bounced).toEqual([0, 0, 1, 0, 0, 1]);
+    expect(state.player.ringMisses).toBe(6);
   });
 
   it("sends it back from the sides too", () => {

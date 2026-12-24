@@ -89,7 +89,6 @@ const openPage = (user: ReturnType<typeof userEvent.setup>, name: RegExp) =>
 function workshop(first: Partial<View> = {}, firstPage: ShopPage = "spitter") {
   const calls = {
     onBuy: vi.fn(),
-    onWear: vi.fn(),
     onPaint: vi.fn(),
     onGear: vi.fn(),
     onHover: vi.fn(),
@@ -240,10 +239,11 @@ it("sells a spot of Seven at its rising price", async () => {
 });
 
 it("says how many talismans Seven can wear at a time, and what a new one replaces", async () => {
+  const shop = {
+    stock: { ...STOCK, talismans: ["pouch", "acorn"] },
+  } satisfies Partial<View>["shop"];
   const { rerender } = workshop(
-    {
-      progress: { talismans: { owned: ["pouch", "acorn"], worn: ["acorn"], places: 1 } },
-    },
+    { shop, progress: { talismans: { owned: ["acorn"], worn: ["acorn"], places: 1 } } },
     "talismans",
   );
   expect(screen.getByRole("heading", { name: /^Talismans.*only 1 at a time$/ })).toBeVisible();
@@ -254,17 +254,21 @@ it("says how many talismans Seven can wear at a time, and what a new one replace
     screen.getByText(/You can wear only 1 talisman at a time: it replaces Acorn cap\./),
   ).toBeVisible();
   await user.unhover(pouch());
-  rerender({ progress: { talismans: { owned: ["pouch", "acorn"], worn: [], places: 1 } } });
+  rerender({ progress: { talismans: { owned: ["acorn"], worn: [], places: 1 } } });
   await user.hover(pouch());
   expect(screen.getByText(/You can wear only 1 talisman at a time\./)).toBeVisible();
   await user.unhover(pouch());
-  rerender({ progress: { talismans: { owned: ["pouch", "acorn"], worn: ["acorn"], places: 2 } } });
+  rerender({ progress: { talismans: { owned: ["acorn"], worn: ["acorn"], places: 2 } } });
   expect(screen.getByRole("heading", { name: /^Talismans.*2 at a time$/ })).toBeVisible();
   await user.hover(pouch());
   expect(screen.getByText(/You can wear 2 talismans at a time\./)).toBeVisible();
+  // For a talisman that is his already, it says only what it does.
+  await user.unhover(pouch());
+  await user.hover(screen.getByRole("button", { name: "Acorn cap: In use" }));
+  expect(screen.queryByText(/at a time\./)).not.toBeInTheDocument();
 });
 
-it("puts another one on with a click, and opens his gear", async () => {
+it("does not change what he wears: a click on his talismans does nothing, and he opens his gear for that", async () => {
   const { calls } = workshop(
     {
       progress: { talismans: { owned: ["pouch", "acorn"], worn: ["acorn"], places: 1 } },
@@ -272,11 +276,11 @@ it("puts another one on with a click, and opens his gear", async () => {
     "talismans",
   );
   const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: /^Pollen pouch: .* Use it$/ }));
-  expect(calls.onWear).toHaveBeenCalledExactlyOnceWith("pouch");
-  // A click on the talisman that he wears takes it off.
-  await user.click(screen.getByRole("button", { name: "Acorn cap: In use. Take it off" }));
-  expect(calls.onWear).toHaveBeenLastCalledWith("acorn");
+  for (const name of ["Pollen pouch: Yours", "Acorn cap: In use"]) {
+    const thing = screen.getByRole("button", { name });
+    expect(thing).toHaveAttribute("aria-disabled", "true");
+    await user.click(thing);
+  }
   expect(calls.onBuy).not.toHaveBeenCalled();
   await user.click(screen.getByRole("button", { name: "Gear" }));
   expect(calls.onGear).toHaveBeenCalledOnce();
@@ -289,17 +293,13 @@ it("shows no button for the gear before he owns a special weapon", () => {
   expect(screen.queryByRole("button", { name: "Gear" })).not.toBeInTheDocument();
 });
 
-it("changes between the two ways of a fork with the coin between them, once Seven owns both", async () => {
+it("has no button to change between the two ways of a fork, also when Seven owns both", async () => {
   const core = { ...NO_FORKS, core: "pierce" } as const;
-  const { calls, rerender } = workshop({ progress: { ways: { pierce: 1 }, forks: core } });
+  const { calls } = workshop({ progress: { ways: { pierce: 1, split: 1 }, forks: core } });
   expect(screen.queryByRole("button", { name: /^Change to/ })).not.toBeInTheDocument();
-  rerender({ progress: { ways: { pierce: 1, split: 1 }, forks: core } });
-  const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: "Change to: Splitting stones" }));
-  expect(calls.onWear).toHaveBeenCalledExactlyOnceWith("split");
-  // With no step for sale, a click on the way itself uses it too.
-  await user.click(screen.getByRole("button", { name: /^Splitting stones: .* Use it$/ }));
-  expect(calls.onWear).toHaveBeenCalledTimes(2);
+  const split = screen.getByRole("button", { name: /^Splitting stones: / });
+  expect(split).toHaveAttribute("aria-disabled", "true");
+  await userEvent.setup().click(split);
   expect(calls.onBuy).not.toHaveBeenCalled();
 });
 
@@ -438,7 +438,7 @@ it("has room for the three forks in chapter 7: the drums, the snowberries, and t
   expect(screen.queryByText("Yours")).not.toBeInTheDocument();
 });
 
-it("sells the power of each special weapon as its next steps, and changes to one that he owns", async () => {
+it("sells the power of each special weapon as its next steps, and has no button to use one or to take it off", async () => {
   const late = { ...STOCK, powerSteps: 3 };
   const { calls, rerender } = workshop(
     {
@@ -456,33 +456,23 @@ it("sells the power of each special weapon as its next steps, and changes to one
   expect(calls.onBuy).toHaveBeenLastCalledWith("rocket");
   // All steps stand in the bubble.
   expect(screen.getByText(whole("Three chestnuts fly on (50 % damage)"))).toBeVisible();
-  // He uses the rocket: a click on it buys, and the ribbon over it takes it off.
-  await user.click(screen.getByRole("button", { name: "Take off Chestnut Rocket" }));
-  expect(calls.onWear).toHaveBeenCalledExactlyOnceWith("rocket");
-  calls.onWear.mockClear();
   // The silk bomb is not his own yet: the bubble says what it does.
   await user.hover(screen.getByRole("button", { name: /^Silk Bomb: Step 0 of 4\./ }));
   expect(screen.queryByText("plain strength")).not.toBeInTheDocument();
-  // He owns both and uses the silk bomb: a click on the rocket buys its next step, and the button over it uses it.
+  // He owns both and uses the silk bomb: a click on the rocket only buys its next step.
   const specials: CampaignProgress["specials"] = {
     owned: ["rocket", "silk"],
     worn: ["silk"],
     places: 1,
   };
   rerender({ progress: { pollen: 900, specials, powers: { rocket: 1 } } });
-  await user.click(screen.getByRole("button", { name: "Use Chestnut Rocket" }));
-  expect(calls.onWear).toHaveBeenCalledExactlyOnceWith("rocket");
-  // With all steps, a click on the weapon itself uses it.
+  expect(screen.queryByRole("button", { name: /^(Use|Take off) / })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: /^Chestnut Rocket: Step 2 of 4\./ }));
+  expect(calls.onBuy).toHaveBeenCalledTimes(2);
+  // With all steps, a click on it does nothing.
   rerender({ progress: { pollen: 900, specials, powers: { rocket: 3 } } });
-  expect(screen.queryByRole("button", { name: "Use Chestnut Rocket" })).not.toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: /^Chestnut Rocket: .* Use it$/ }));
-  expect(calls.onWear).toHaveBeenCalledTimes(2);
-  // With all steps and in use, a click on the weapon itself takes it off.
-  rerender({ progress: { pollen: 900, specials: ROCKET, powers: { rocket: 3 } } });
-  expect(screen.queryByRole("button", { name: "Take off Chestnut Rocket" })).toBeNull();
-  await user.click(screen.getByRole("button", { name: "Chestnut Rocket: In use. Take it off" }));
-  expect(calls.onWear).toHaveBeenCalledTimes(3);
-  expect(calls.onBuy).toHaveBeenCalledOnce();
+  await user.click(screen.getByRole("button", { name: /^Chestnut Rocket: / }));
+  expect(calls.onBuy).toHaveBeenCalledTimes(2);
 });
 
 it("shows the charges of the special weapons on the board, and what one more gives", async () => {
@@ -524,7 +514,7 @@ it("sells the attachment in chapter 4: beside the stones, which keep their steps
       name: /^Sight attachment: Step 0 of 4\. .* it replaces Fan attachment\./,
     }),
   );
-  expect(screen.getByText(whole("up to 25 % more damage"))).toBeVisible();
+  expect(screen.getByText(whole("up to 20 % more damage"))).toBeVisible();
   await user.click(
     screen.getByRole("button", {
       name: /^Piercing stones \(In use\): Step 1 of 4\. .* 150 pollen$/,

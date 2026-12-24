@@ -1,4 +1,4 @@
-import { InstancedMesh } from "three";
+import { InstancedMesh, type Mesh, type PlaneGeometry } from "three";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { BOSS_DEATH } from "../content/boss-death.ts";
 import { CADDIS as BOSS, type CaddisAttack } from "../content/caddis.ts";
@@ -11,6 +11,7 @@ import { runUntil } from "../sim/testing.ts";
 import { caddisMarks } from "./caddis-marks.ts";
 import { BIG, bigFrameOf, frameOf, paintSheet, SMALL } from "./caddis-painter.ts";
 import { caddisHeadTurn, caddisSize } from "./caddis-pose.ts";
+import type { createParryMark } from "./parry-mark.ts";
 import { bandOfRow, createCaddisView, upright, type CaddisView } from "./caddis-view.ts";
 
 beforeEach(() => {
@@ -62,7 +63,7 @@ describe("the pictures of the Master Builder", () => {
     expect(view.object.children).toHaveLength(0);
     const { state } = attacking(1, "skip");
     picture(view, state);
-    expect(view.object.children).toHaveLength(5);
+    expect(view.object.children).toHaveLength(6);
     expect(paintSheet(SMALL, 10).width).toBe(10 * SMALL.length);
     expect(frameOf("glass")).toBe(SMALL.indexOf("glass"));
     expect(bigFrameOf("cocoon")).toBe(BIG.indexOf("cocoon"));
@@ -133,6 +134,34 @@ describe("the pictures of the Master Builder", () => {
       const counts = picture(view, now.state);
       expect(counts.low + counts.high + counts.top + counts.net).toBeGreaterThan(3);
     }
+    view.dispose();
+  });
+
+  test("its cap and its spinning shell show the mark that throws the shots back, brighter at a hit", () => {
+    const view = createCaddisView();
+    const mark = () => {
+      const mesh = view.object.getObjectByName("caddis-mirror") as Mesh<
+        PlaneGeometry,
+        ReturnType<typeof createParryMark>["material"]
+      >;
+      const { set, flash } = mesh.material.uniforms;
+      return { shows: mesh.visible, x: mesh.position.x, set, flash };
+    };
+    const now = attacking(3, "top");
+    picture(view, now.state);
+    // The first picture draws it far away, for the graphics card.
+    expect(mark()).toMatchObject({ shows: true, x: 9000 });
+    picture(view, now.state);
+    expect(mark().shows).toBe(false);
+    until(now, "whirling");
+    picture(view, now.state);
+    expect(mark()).toMatchObject({ shows: true, set: { value: 1 }, flash: { value: 0 } });
+    hurt(now.state, now.boss, 0, []);
+    picture(view, now.state);
+    expect(mark().flash).toEqual({ value: 1 });
+    until(now, "dizzy");
+    picture(view, now.state);
+    expect(mark().shows).toBe(false);
     view.dispose();
   });
 

@@ -1,4 +1,4 @@
-import { Group } from "three";
+import { Group, PlaneGeometry } from "three";
 import { BOSS_DEATH } from "../content/boss-death.ts";
 import {
   CADDIS,
@@ -20,7 +20,7 @@ import {
 } from "../sim/caddis-house.ts";
 import { isWeapon, thingRadius } from "../sim/caddis-things.ts";
 import { handOf } from "../sim/caddis-ways.ts";
-import { windPart } from "../sim/caddis.ts";
+import { isCaddisMirror, windPart } from "../sim/caddis.ts";
 import { smooth } from "../sim/curves.ts";
 import { ticksOf, type Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -32,6 +32,7 @@ import { BIG, bigFrameOf, FILLS, frameOf, paintSheet, SMALL } from "./caddis-pai
 import { textureOf } from "./canvas-of.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
 import { createSpriteBatch, type SpriteBatch } from "./sprite-batch.ts";
+import { createParryMark } from "./parry-mark.ts";
 import { LAYER } from "./stage.ts";
 
 /**
@@ -53,6 +54,7 @@ export type CaddisView = {
 /** The pixels of a picture on the two sheets. */
 const SMALL_PIXELS = 160;
 const BIG_PIXELS = 320;
+const FAR_AWAY = 9000;
 /** Under the figures, and over the head of the boss: it crawls into its house. */
 const UNDER = -40;
 const OVER = 130;
@@ -79,6 +81,7 @@ type Batches = {
   net: SpriteBatch;
   high: SpriteBatch;
   top: SpriteBatch;
+  mirror: ReturnType<typeof createParryMark>;
 };
 
 /** A turn for a picture whose light comes from the upper left: it never stands on its head. */
@@ -117,6 +120,19 @@ export function createCaddisView(): CaddisView {
   let last: { house: Point; aimX: number; aimY: number; roll: number } | null = null;
   const random = cosmeticRandom(61);
 
+  /** The mark of its hats that throw the shots back: over them, as large as the parry of the wasp queen. */
+  const makeMirror = () => {
+    const plane = new PlaneGeometry(1, 1);
+    const mirror = createParryMark(plane);
+    mirror.mesh.name = "caddis-mirror";
+    mirror.mesh.position.set(FAR_AWAY, 0, OVER + 20);
+    // The first picture draws it far away: then the graphics card has its shader before the fight.
+    mirror.mesh.frustumCulled = false;
+    object.add(mirror.mesh);
+    trash.push(plane, mirror.material);
+    return mirror;
+  };
+
   const make = (): Batches => {
     const small = textureOf(paintSheet(SMALL, SMALL_PIXELS));
     const big = textureOf(paintSheet(BIG, BIG_PIXELS));
@@ -134,6 +150,7 @@ export function createCaddisView(): CaddisView {
       net: batch("caddis-net", big, BIG.length, 40, OVER - 2),
       high: batch("caddis-high", small, SMALL.length, 140, OVER),
       top: batch("caddis-top", big, BIG.length, 16, OVER + 8),
+      mirror: makeMirror(),
     };
   };
 
@@ -447,6 +464,29 @@ export function createCaddisView(): CaddisView {
     });
   };
 
+  /** Two crossed strokes of cold light over its hat: do not shoot now. They come while it puts the hat on, and go at the end. */
+  const showMirror = (
+    { mirror: { mesh, look } }: Batches,
+    boss: Caddis,
+    head: Point,
+    time: number,
+  ) => {
+    const { cap, top, mirror } = CADDIS;
+    const inCap = boss.hat === "cap";
+    const { putSeconds } = inCap ? cap : top;
+    const holdSeconds = inCap ? cap.hideSeconds : top.whirlSeconds;
+    const seconds = boss.stateTicks * TICK_SECONDS;
+    const throws = isCaddisMirror(boss);
+    mesh.visible = throws || boss.state === "capping" || boss.state === "shelling";
+    mesh.position.x = head.x;
+    mesh.position.y = head.y + (inCap ? 30 : 0);
+    look.set.value = throws
+      ? Math.min(1, Math.max(holdSeconds - seconds, 0) / 0.15 + 0.2)
+      : 0.65 * Math.min(seconds / putSeconds, 1);
+    look.flash.value = (boss.mirrorTicks * TICK_SECONDS) / mirror.everySeconds;
+    look.time.value = time;
+  };
+
   const showDebris = (sheets: Batches, seconds: number) => {
     for (const piece of debris) piece.seconds += seconds;
     debris = debris.filter((piece) => piece.seconds < DEBRIS_SECONDS);
@@ -560,11 +600,13 @@ export function createCaddisView(): CaddisView {
     update(state, { alpha, seconds, events }) {
       const boss = caddisOf(state);
       if (boss === undefined && batches === null) return;
+      const fresh = batches === null;
       batches ??= make();
       note(events, boss);
       const sheets = batches;
       const all = [sheets.marks, sheets.low, sheets.net, sheets.high, sheets.top];
       for (const batch of all) batch.begin();
+      if (!fresh) sheets.mirror.mesh.visible = false;
       const time = state.tick * TICK_SECONDS;
       if (boss !== undefined && boss.state !== "waiting") {
         const head = between(boss, alpha);
@@ -576,6 +618,7 @@ export function createCaddisView(): CaddisView {
         else showHouse(sheets, boss, head, seconds, time);
         showHeld(sheets, boss, head, time);
         showHat(sheets, boss, head, time);
+        if (!fresh) showMirror(sheets, boss, head, time);
       }
       showDebris(sheets, seconds);
       showEnd(sheets, state, seconds, time);

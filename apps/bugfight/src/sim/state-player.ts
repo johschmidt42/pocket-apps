@@ -155,6 +155,8 @@ export type Player = {
   rushTicks: number;
   /** The talismans that he wears (`content/talismans.ts`). None in the free play. */
   talismans: readonly Talisman[];
+  /** How many stones missed all enemies while he wears the rubber ring: every third one comes back (`rubber.ts`). */
+  ringMisses: number;
   /** True while he wears the acorn cap (the talisman): it takes the next hit. */
   acorn: boolean;
   /** The winged seed that flies around Seven (the talisman "maple", `sim/maple.ts`), or null without it. */
@@ -469,7 +471,7 @@ export type Seed = {
    * Optional. True for the big stone of the drawn shot (`SeedTrigger` "drawn"): it flies on through each enemy that it kills.
    */
   drawn?: true;
-  /** Optional. True after the rubber ring (a talisman) sent it back from the edge of the field. */
+  /** Optional. After it missed, at the edge of the field: true if the rubber ring (a talisman) sent it back, false if not. */
   back?: boolean;
   /** Optional. True for a small stone of the fan at its last step: it can still bounce off the edge (`attachment.ts`). */
   bank?: true;

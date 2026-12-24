@@ -21,6 +21,7 @@ import { waspLane } from "../sim/waspqueen.ts";
 import { createCombCellsMesh } from "./comb-cells-mesh.ts";
 import { paintOpenCell, paintQueenCap, QUEEN_CAP_PICTURE } from "./comb-floor-painter.ts";
 import { cosmeticRandom } from "./cosmetic-random.ts";
+import { createParryMark } from "./parry-mark.ts";
 import { LAYER } from "./stage.ts";
 import { canvasTexture } from "./tree-perspective.ts";
 
@@ -100,33 +101,6 @@ const LANE_FRAGMENT = /* glsl */ `
   }
 `;
 
-/** Her parry: two crossed strokes and a thin ring of cold light. `flash` is the time since the last hit that came back. */
-const PARRY_FRAGMENT = /* glsl */ `
-  uniform float set;
-  uniform float flash;
-  uniform float time;
-  varying vec2 vUv;
-  float line(vec2 p, vec2 way, float length_, float thick) {
-    float along = dot(p, way);
-    float across = abs(dot(p, vec2(-way.y, way.x)));
-    float width = thick * max(1.0 - abs(along) / length_, 0.0);
-    return 1.0 - smoothstep(width * 0.4, width + 0.012, across);
-  }
-  void main() {
-    vec2 p = (vUv - 0.5) * 2.0;
-    float far = length(p);
-    float cross_ = max(line(p, normalize(vec2(0.8, 0.6)), 0.95 * set, 0.07), line(p, normalize(vec2(-0.8, 0.6)), 0.95 * set, 0.07));
-    float ring = (1.0 - smoothstep(0.0, 0.03, abs(far - 0.82))) * (0.55 + 0.45 * sin(atan(p.y, p.x) * 6.0 + time * 7.0));
-    float disc = (1.0 - smoothstep(0.2, 0.85, far)) * 0.08;
-    float halo = (1.0 - smoothstep(0.0, 0.25, abs(far - 0.82))) * 0.28;
-    float shine = cross_ + ring * 0.8 + disc + halo + flash * (0.5 * cross_ + 0.7 * ring + (1.0 - smoothstep(0.0, 0.5, far)) * 0.15);
-    vec3 cold = mix(vec3(0.5, 0.75, 1.0), vec3(1.0), clamp(cross_ + flash, 0.0, 1.0));
-    // She stays visible behind it: the hits that come back must not become a white ball.
-    gl_FragColor = vec4(cold * min(shine, 1.3) * set * 0.85, 1.0);
-    #include <colorspace_fragment>
-  }
-`;
-
 /** The cut around her cap: it runs round once, with a bright head. */
 const CUT_FRAGMENT = /* glsl */ `
   uniform float part;
@@ -161,7 +135,6 @@ const DAY_FRAGMENT = /* glsl */ `
   }
 `;
 
-const PARRY_SIZE = 250;
 /** Her parry is this far in front of her middle. */
 const PARRY_AHEAD = 62;
 /** The scraps of paper that blow through the open hall. */
@@ -241,12 +214,7 @@ function create(object: Group) {
     return one;
   });
 
-  const parryLook = { set: { value: 0 }, flash: { value: 0 }, time: { value: 0 } };
-  const parryMaterial = shaderMaterial(PARRY_FRAGMENT, parryLook, true);
-  const parry = new Mesh(plane, parryMaterial);
-  parry.scale.setScalar(PARRY_SIZE);
-  // Over her: the player must see it at once.
-  parry.position.z = 120;
+  const { mesh: parry, look: parryLook, material: parryMaterial } = createParryMark(plane);
 
   const open = picture(paintOpenCell);
   const cap = picture(paintQueenCap);

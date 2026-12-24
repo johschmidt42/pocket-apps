@@ -116,7 +116,7 @@ const COIN =
 
 /**
  * The coin between the two ways of a fork (the user, 2026-12-13: it was not clear that Seven cannot use both at the same
- * time): "or". As soon as he owns both, the coin is a button that changes to the other one.
+ * time): "or". In the gear, as soon as he owns both, the coin is a button that changes to the other one.
  */
 export function WayCoins({
   items,
@@ -127,7 +127,7 @@ export function WayCoins({
   items: readonly WorkbenchItem[];
   layout: ZoneLayout;
   progress: CampaignProgress;
-  /** Null in a game: the coin only says "or". */
+  /** Null in a workshop and in a game: the coin only says "or". */
   onWear: ((way: ForkWay) => void) | null;
 }) {
   const texts = useTexts();

@@ -1170,6 +1170,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       shieldTicks: 0,
       rushTicks: 0,
       talismans: [],
+      ringMisses: 0,
       acorn: false,
       maple: null,
       companion: null,

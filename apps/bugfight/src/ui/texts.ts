@@ -1390,7 +1390,7 @@ const ENGLISH = {
     caddisPant: "Larva pants",
     caddisKick: "Gravel kicked up",
     caddisHat: "Hat on",
-    caddisPlonk: "Cap shot off",
+    caddisPlonk: "Lead shot off",
     caddisWhirl: "Snail shell spins",
     giantMosquitoRoar: "Giant mosquito cries",
     giantMosquitoRage: "Giant mosquito rages",
@@ -2309,7 +2309,7 @@ const ENGLISH = {
     corkShot: "Seven fires the champagne cork.",
     corkBounce: "The champagne cork bounces off an enemy or the edge of the field.",
     corkFoam: "The champagne cork bursts into foam at its end.",
-    rubberBounce: "The rubber ring sends a stone that missed back into the field.",
+    rubberBounce: "The rubber ring sends every third stone that missed back into the field.",
     cellarSpiderLower: "A cellar spider lets itself down from the vault on its thread.",
     cellarSpiderStride: "A cellar spider walks to its next place on its long legs.",
     cellarSpiderWhirl: "A stone hit a cellar spider: it whirls, and stones fly off it.",
@@ -2614,7 +2614,7 @@ const ENGLISH = {
     caddisPant: "The larva is out of breath: its weak moment.",
     caddisKick: "The larva kicks a fan of gravel at Seven.",
     caddisHat: "The larva hides in a bottle cap or in a snail shell.",
-    caddisPlonk: "The fire knocks the bottle cap off: the larva is dazed.",
+    caddisPlonk: "The fire tears the thread of the lead: the larva falls back and is dizzy.",
     caddisWhirl: "The larva spins across the field in a snail shell.",
     giantMosquitoRoar: "The cry of the giant mosquito at the end of her entrance.",
     giantMosquitoRage: "The giant mosquito flies into a rage at a new phase.",
@@ -2750,7 +2750,8 @@ const ENGLISH = {
     waspQueenFeint: "The wasp queen only pretends to lunge.",
     waspQueenVolley: "The wasp queen shoots a fan of needles.",
     waspQueenParry: "The wasp queen holds her wings before her: do not shoot now.",
-    waspQueenRiposte: "A stone bounces off the parry of the wasp queen.",
+    waspQueenRiposte:
+      "A stone bounces off the parry of the wasp queen, or off the cap or the shell of the Master Builder.",
     waspQueenCall: "The wasp queen calls her guard.",
     waspQueenBuild: "A hexagon of a paper wall unfolds.",
     waspQueenCell: "Marked cells of the floor burst.",
@@ -3303,7 +3304,7 @@ const ENGLISH = {
     leafnymph:
       "An egg of the Walking Leaf: it looks like a seed with a pale cap. Shoot it before it hatches. The red-brown nymph runs at you as an ant.",
     caddis:
-      "A giant caddisfly larva that builds its house out of all that the brook brings. Shoot pieces off the house: only in a hole you can hurt it. It pulls the pieces out of the water and puts them on again. Thus shoot the loose pieces too. After its roll it is dizzy.",
+      "A giant caddisfly larva that builds its house out of all that the brook brings. Shoot pieces off the house: only in a hole you can hurt it. It pulls the pieces out of the water and puts them on again. Thus shoot the loose pieces too. After its roll it is dizzy. In a bottle cap or a spinning shell, it throws your shots back: hold your fire.",
     caddispart:
       "A part of the house of the master builder: a piece that catches your shots, or a hole with the soft body in it. When too much hits one hole, it turns a whole side to you.",
     caddisthing:
@@ -4087,7 +4088,7 @@ const ENGLISH = {
       "Each stone splashes: the enemies near the hit stick, get slower, and take 30 % more damage. A boss does not stick. Strong against crowds and divers.",
     fan: "Each shot also throws two small plain stones to the sides, with 15 % damage each. They cost no rounds. Strong against wide waves and swarms.",
     sight:
-      "Each hit on the same enemy makes the next ones 1.5 % stronger, up to 15 %, until you miss for 1 second. Strong against tough enemies and bosses.",
+      "Each hit on the same enemy makes the next ones 1 % stronger, up to 10 %, until you miss for 1 second. Strong against tough enemies and bosses.",
     rapid:
       "Stay on the trigger: your gun gets warm and fires up to 18 % faster after 2 seconds. A pause or an empty drum cools it. Strong when you do not let go.",
     drawn:
@@ -4128,7 +4129,7 @@ const ENGLISH = {
     airbell:
       "A bubble of air, as the water spider makes one. After a hit, it protects you 2.5 times as long. Then it bursts: a wave of water hits the enemies near you hard and washes their shots away.",
     rubber:
-      "The seal of a jam jar. A stone that misses everything bounces back once from the top or from a side, with half of its damage: straight back, or by chance to the left or to the right.",
+      "The seal of a jam jar. Every third stone that misses everything bounces back once from the top or from a side, with half of its damage: straight back, or by chance to the left or to the right.",
     cherries:
       "Two cherries on one stalk. When a bubble gives you a charge or a spot, you get two of it with a chance of 40 %.",
     thistle:
@@ -4211,8 +4212,8 @@ const ENGLISH = {
       "The two small stones bounce once off the edge of the field and fly back.",
     ],
     sight: [
+      "Each hit makes the next ones 1.5 % stronger, up to 15 %.",
       "Each hit makes the next ones 2 % stronger, up to 20 %.",
-      "Each hit makes the next ones 2.5 % stronger, up to 25 %.",
       "After three hits on an enemy, your stones bend a little to it.",
     ],
     rapid: [
@@ -4261,9 +4262,9 @@ const ENGLISH = {
       "25 % each, bounce off the edge",
     ],
     sight: [
+      "up to 10 % more damage",
       "up to 15 % more damage",
       "up to 20 % more damage",
-      "up to 25 % more damage",
       "stones bend to the enemy",
     ],
     rapid: ["up to 18 % more shots", "up to 26 % more shots", "up to 34 % more shots"],
@@ -4429,8 +4430,6 @@ const ENGLISH = {
   takeItemOff: (name: string) => `${name}: In use. Take it off`,
   wear: "Use",
   /** The button over a special weapon that Seven owns and does not use, for a screen reader. */
-  wearNamed: (name: string) => `Use ${name}`,
-  takeNamedOff: (name: string) => `Take off ${name}`,
   wearItem: (name: string, text: string) => `${name}: ${text} Use it`,
   /** After a lost level of the campaign: the spots of the next try. */
   nextTrySpots: (spots: number) => `Your next try starts with ${String(spots)} spots.`,
@@ -6053,7 +6052,7 @@ const GERMAN: Texts = {
     caddisPant: "Larve schnauft",
     caddisKick: "Kies fliegt",
     caddisHat: "Hut auf",
-    caddisPlonk: "Kronkorken fliegt weg",
+    caddisPlonk: "Blei reißt ab",
     caddisWhirl: "Schneckenhaus kreiselt",
     giantMosquitoRoar: "Riesenmücke schreit",
     giantMosquitoRage: "Riesenmücke tobt",
@@ -6991,7 +6990,7 @@ const GERMAN: Texts = {
     corkShot: "Seven schießt den Sektkorken ab.",
     corkBounce: "Der Sektkorken prallt von einem Gegner oder vom Rand des Feldes ab.",
     corkFoam: "Der Sektkorken platzt am Ende in Schaum.",
-    rubberBounce: "Der Gummiring schickt einen Kern zurück, der nichts getroffen hat.",
+    rubberBounce: "Der Gummiring schickt jeden dritten Kern zurück, der nichts getroffen hat.",
     cellarSpiderLower: "Eine Zitterspinne lässt sich an ihrem Faden vom Gewölbe herab.",
     cellarSpiderStride: "Eine Zitterspinne stelzt auf ihren langen Beinen an einen anderen Platz.",
     cellarSpiderWhirl: "Ein Stein trifft eine Zitterspinne: Sie wirbelt, und Steine prallen ab.",
@@ -7297,7 +7296,7 @@ const GERMAN: Texts = {
     caddisPant: "Die Larve ist außer Atem: ihr schwacher Moment.",
     caddisKick: "Die Larve schleudert einen Fächer aus Kies auf Seven.",
     caddisHat: "Die Larve versteckt sich in einem Kronkorken oder in einem Schneckenhaus.",
-    caddisPlonk: "Die Schüsse schlagen den Kronkorken weg: Die Larve ist benommen.",
+    caddisPlonk: "Die Schüsse zerreißen den Faden am Blei: Die Larve kippt um, ihr ist schwindlig.",
     caddisWhirl: "Die Larve kreiselt in einem Schneckenhaus über das Feld.",
     giantMosquitoRoar: "Der Schrei der Riesenmücke am Ende ihres Auftritts.",
     giantMosquitoRage: "Die Riesenmücke wird in einer neuen Phase wütend.",
@@ -7434,7 +7433,8 @@ const GERMAN: Texts = {
     waspQueenFeint: "Die Wespenkönigin täuscht einen Ausfall nur an.",
     waspQueenVolley: "Die Wespenkönigin schießt einen Fächer aus Nadeln.",
     waspQueenParry: "Die Wespenkönigin hält die Flügel vor sich: Jetzt nicht schießen.",
-    waspQueenRiposte: "Ein Kern prallt an der Parade der Wespenkönigin ab.",
+    waspQueenRiposte:
+      "Ein Kern prallt an der Parade der Wespenkönigin ab, oder am Kronkorken oder Schneckenhaus des Baumeisters.",
     waspQueenCall: "Die Wespenkönigin ruft ihre Garde.",
     waspQueenBuild: "Ein Sechseck einer Papierwand entfaltet sich.",
     waspQueenCell: "Markierte Waben im Boden platzen auf.",
@@ -7983,7 +7983,7 @@ const GERMAN: Texts = {
     leafnymph:
       "Ein Ei des Wandelnden Blatts: Es sieht aus wie ein Samen mit heller Kappe. Schieß es ab, bevor es schlüpft. Die rotbraune Nymphe rennt wie eine Ameise auf dich zu.",
     caddis:
-      "Eine riesige Köcherfliegenlarve, die ihr Haus aus allem baut, was der Bach bringt. Schieß Teile aus dem Haus heraus: Nur in einem Loch kannst du sie verletzen. Sie zieht die Teile aus dem Wasser und setzt sie wieder ein. Schieß also auch auf die losen Teile. Nach ihrem Rollen ist sie schwindelig.",
+      "Eine riesige Köcherfliegenlarve, die ihr Haus aus allem baut, was der Bach bringt. Schieß Teile aus dem Haus heraus: Nur in einem Loch kannst du sie verletzen. Sie zieht die Teile aus dem Wasser und setzt sie wieder ein. Schieß also auch auf die losen Teile. Nach ihrem Rollen ist sie schwindelig. Im Kronkorken und im Schneckenhaus wirft sie deine Schüsse zurück: Dann nicht schießen.",
     caddispart:
       "Ein Teil vom Haus des Baumeisters: ein Stein, der deine Schüsse abfängt, oder ein Loch mit dem weichen Körper darin. Trifft zu viel das gleiche Loch, dreht er dir eine ganze Seite zu.",
     caddisthing:
@@ -8740,7 +8740,7 @@ const GERMAN: Texts = {
       "Jeder Kern spritzt: Die Gegner um den Treffer kleben, werden langsam und nehmen 30 % mehr Schaden. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
     fan: "Jeder Schuss wirft auch zwei kleine einfache Kerne zur Seite, mit je 15 % Schaden. Sie kosten keinen Schuss. Stark gegen breite Wellen und Schwärme.",
     sight:
-      "Jeder Treffer auf denselben Gegner macht die nächsten 1,5 % stärker, bis zu 15 %. 1 Sekunde Pause beendet es. Stark gegen zähe Gegner und Bosse.",
+      "Jeder Treffer auf denselben Gegner macht die nächsten 1 % stärker, bis zu 10 %. 1 Sekunde Pause beendet es. Stark gegen zähe Gegner und Bosse.",
     rapid:
       "Bleib auf dem Abzug: Deine Waffe wird warm und schießt nach 2 Sekunden bis zu 18 % schneller. Eine Pause oder eine leere Trommel kühlt sie ab. Stark, wenn du nicht loslässt.",
     drawn:
@@ -8781,7 +8781,7 @@ const GERMAN: Texts = {
     airbell:
       "Eine Luftblase, wie die Wasserspinne sie baut. Nach einem Treffer schützt sie dich 2,5-mal so lange. Dann platzt sie: Eine Welle trifft die Gegner um dich hart und spült ihre Schüsse weg.",
     rubber:
-      "Der Gummi vom Einmachglas. Ein Kern, der alles verfehlt, prallt einmal vom oberen Rand oder von der Seite zurück, mit halbem Schaden: gerade zurück oder zufällig nach links oder rechts.",
+      "Der Gummi vom Einmachglas. Jeder dritte Kern, der alles verfehlt, prallt einmal vom oberen Rand oder von der Seite zurück, mit halbem Schaden: gerade zurück oder zufällig nach links oder rechts.",
     cherries:
       "Zwei Kirschen an einem Stiel. Wenn dir eine Blase eine Ladung oder einen Lebenspunkt gibt, bekommst du mit 40 % Chance zwei davon.",
     thistle:
@@ -8860,8 +8860,8 @@ const GERMAN: Texts = {
       "Die zwei kleinen Kerne prallen einmal vom Rand des Feldes ab und fliegen zurück.",
     ],
     sight: [
+      "Jeder Treffer macht die nächsten 1,5 % stärker, bis zu 15 %.",
       "Jeder Treffer macht die nächsten 2 % stärker, bis zu 20 %.",
-      "Jeder Treffer macht die nächsten 2,5 % stärker, bis zu 25 %.",
       "Nach drei Treffern auf einen Gegner biegen deine Kerne leicht zu ihm ab.",
     ],
     rapid: [
@@ -8906,9 +8906,9 @@ const GERMAN: Texts = {
       "je 25 %, prallen vom Rand ab",
     ],
     sight: [
+      "bis zu 10 % mehr Schaden",
       "bis zu 15 % mehr Schaden",
       "bis zu 20 % mehr Schaden",
-      "bis zu 25 % mehr Schaden",
       "Kerne biegen zum Gegner ab",
     ],
     rapid: ["bis zu 18 % mehr Schüsse", "bis zu 26 % mehr Schüsse", "bis zu 34 % mehr Schüsse"],
@@ -9036,8 +9036,6 @@ const GERMAN: Texts = {
   takeOff: "Ablegen",
   takeItemOff: (name) => `${name}: Im Einsatz. Ablegen`,
   wear: "Benutzen",
-  wearNamed: (name) => `${name} benutzen`,
-  takeNamedOff: (name) => `${name} ablegen`,
   wearItem: (name, text) => `${name}: ${text} Benutzen`,
   nextTrySpots: (spots) => `Dein nächster Versuch beginnt mit ${String(spots)} Lebenspunkten.`,
   levelProgress: "Weg zum Ziel",
