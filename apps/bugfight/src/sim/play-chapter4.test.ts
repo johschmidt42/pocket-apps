@@ -7,15 +7,19 @@ vi.setConfig({ testTimeout: 120_000 });
 const GUN = {
   level: 5,
   barrel: "double",
+  barrelStep: 2,
   core: "pierce",
   coreStep: 3,
-  coat: "chili",
-  coatStep: 1,
+  top: "fan",
+  topStep: 1,
+  firefly: true,
+  upgrades: { strength: 4, magazine: 3, charges: 1 },
 } as const;
 
 /**
  * The levels with waves of chapter 4, with what a player has there: the fire power 5, the third step of the piercing
- * stone with chili on it, and the double barrel. In the balance test of 2026-12-14, the bot won about 9 of 10 games, in
+ * stone, and the double barrel with the fan, the third step of the magazine and the little firefly (until 102.0, chili on the stones, no fan and no
+ * firefly). In the balance test of 2026-12-14, the bot won about 9 of 10 games, in
  * 85 to 170 seconds, with 1 to 6 spots lost. Since 2026-12-21, the levels have 20 to 25 % more enemies, and the water lilies a
  * sixth wave (see "The difficulty rises like a saw" in CAMPAIGN.md).
  */

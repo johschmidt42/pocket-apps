@@ -1537,7 +1537,7 @@ export const BOMBARDIER = {
    * 6 stones at level 1, or about 8 seconds in the gas. The first tries with 14 and 32 were too weak: the bot shot
    * all 4 bombardiers in 4 and 5 seconds, after one shot at most.
    */
-  hitPoints: 48,
+  hitPoints: 50,
   /** The row of the bombardiers uses this part of the width of the field. */
   rowWidth: 0.7,
   /** It flies in from the top edge to its place in this time. The bombardiers come one after the other. */
@@ -1612,7 +1612,7 @@ export const STINKBUG = {
    * 12 stones at level 1, or about 15 seconds in the gas. With 64 (8 stones), the bot shot all 4 stink bugs in
    * 9 to 27 seconds: they were not tough.
    */
-  hitPoints: 96,
+  hitPoints: 100,
   /** The places of the stink bugs use this part of the width of the field. */
   rowWidth: 0.75,
   /** It flies in from the top edge to its place in this time. The stink bugs come one after the other. */

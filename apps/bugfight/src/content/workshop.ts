@@ -167,9 +167,17 @@ export type Shop = { stock: Stock; fork?: Fork; gifts?: readonly Gift[]; drawing
  * The fork at which the player has to choose one of two ways for free, before the workshop sells anything, or null: the
  * workshop has no fork, or he owns one of its ways already (he need not use it: on the map, he can change back to the
  * stones of an earlier fork). The choice counts at once: from then on, the other way costs `WAY_PRICE`.
+ *
+ * If he passed this fork, but not an earlier one, the workshop opens the earlier one. This happens to a save from before
+ * 102.0, in the middle of chapter 4: he took the coating there, and the attachment is behind him.
  */
-export function openForkIn({ fork }: { fork?: Fork }, { ways }: CampaignProgress): Fork | null {
-  return fork !== undefined && !passed(ways, fork) ? fork : null;
+export function openForkIn(
+  { fork, stock }: { fork?: Fork; stock?: { waySteps: WaySteps } },
+  { ways }: CampaignProgress,
+): Fork | null {
+  if (fork === undefined) return null;
+  if (!passed(ways, fork)) return fork;
+  return FORKS.find((one) => (stock?.waySteps[one.id] ?? 0) > 0 && !passed(ways, one)) ?? null;
 }
 
 /** A thing of a choice: a way of a fork. */

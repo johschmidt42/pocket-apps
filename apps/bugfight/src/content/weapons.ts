@@ -223,7 +223,7 @@ export const SEED_SHOOTER = {
     finale: { blasts: [1, 2, 3], radius: 120, damage: 4, size: 1.8 },
   },
   /**
-   * The coatings of the stones (`SeedCoat`, the fork of chapter 4). They come on top of each kind of stone (the user,
+   * The coatings of the stones (`SeedCoat`, the fork of chapter 5). They come on top of each kind of stone (the user,
    * 2026-12-14: an addition to the choice that he made, not a new one). Each hit of a stone coats an enemy: a piercing
    * stone each enemy in its row, and each splinter too. A boss does not burn and does not stick (the user's wish,
    * 2026-12-10): a coating does nothing to it.
@@ -256,24 +256,34 @@ export const SEED_SHOOTER = {
     more: [1.3, 1.9, 2.8],
   },
   /**
-   * The attachments on the barrel (`SeedTop`, the fork of chapter 5). They go on top of the barrel, the stones, the coating
+   * The attachments on the barrel (`SeedTop`, the fork of chapter 4). They go on top of the barrel, the stones, the coating
    * and the drum, and replace none of them.
    *
    * The fan: each shot also throws a small stone to each side, `angle` (radians, 17 degrees) from straight up, with `damage` of the
    * damage of a plain stone and `size` of its radius. A double barrel throws them one time for each shot, not for each
    * stone. They are plain stones, without the coating and the kind of the stones (the user, 2026-12-16). They cost no round, thus the refill drum gets none of them back. They are never a blast stone
-   * of the finale drum and never a pearl. (Until 89.1: 30, 40 and 50 % of the damage; the user, 2026-12-21: much too
+   * of the finale drum and never a pearl. From the step `bank.step` on, they bounce once off the top or a side of the field, as from a mirror (the
+   * user, 2026-12-24). (Until 89.1: 30, 40 and 50 % of the damage; the user, 2026-12-21: much too
    * strong.)
    */
-  fan: { angle: 0.3, damage: [0.15, 0.2, 0.25], size: 0.72 },
+  fan: { angle: 0.3, damage: [0.15, 0.2, 0.25, 0.25], size: 0.72, bank: { step: 4 } },
   /**
    * The sight ("Visier", the user, 2026-12-21: it takes the place of the crank, and the fire rate comes only from the rush of
    * sugar). Each stone that hits the same enemy makes the next stones stronger on it: `more` damage for each hit, up to
-   * `most` hits (20, 30 or 40 %). After `seconds` with no hit on it, the marks are gone. It works on bosses
+   * `most` hits (15, 20 or 25 %; until 101.1, 20, 30 or 40 %). After `seconds` with no hit on it, the marks are gone. It works on bosses
    * too (the user, 2026-12-22): they fall in 93, 91 and 89 % of the time (the bot, 10 bosses). Some kinds slip out of the
    * sight (`UNSIGHTED` in `sim/sight.ts`).
    */
-  sight: { more: [0.02, 0.03, 0.04], most: 10, seconds: 1 },
+  sight: {
+    more: [0.015, 0.02, 0.025, 0.025],
+    most: 10,
+    seconds: 1,
+    /**
+     * From the step `step` on, the stones of Seven bend a little to an enemy with this many `marks` (the user, 2026-12-24: "not
+     * too strong"): `turn` radians per second, only for an enemy at most `cone` radians beside their way. Seven still has to aim.
+     */
+    home: { step: 4, marks: 3, turn: 0.35, cone: 0.35 },
+  },
   /**
    * The triggers (`SeedTrigger`, the fork of chapter 8). A trigger decides how Seven fires. It works with each other part.
    *
@@ -300,7 +310,7 @@ export const SEED_CORES = ["plain", "pierce", "split"] as const;
 export type SeedCore = (typeof SEED_CORES)[number];
 
 /**
- * The coating of the stones (the fork of chapter 4), on top of their kind: "none", "chili" (the enemy burns on: strong
+ * The coating of the stones (the fork of chapter 5), on top of their kind: "none", "chili" (the enemy burns on: strong
  * against tough and armored enemies) or "resin" (the enemies stick and are slower for a short time: strong against divers
  * and crowds).
  */
@@ -325,7 +335,7 @@ export const SEED_DRUMS = ["plain", "big", "fast", "refill", "finale"] as const;
 export type SeedDrum = (typeof SEED_DRUMS)[number];
 
 /**
- * The attachment on the barrel (the fork of chapter 5): "none", "fan" (two small stones more to the sides: strong against
+ * The attachment on the barrel (the fork of chapter 4): "none", "fan" (two small stones more to the sides: strong against
  * enemies that stand far apart) or "sight" (each hit on the same enemy makes the next ones stronger: strong against tough enemies and bosses).
  */
 export const SEED_TOPS = ["none", "fan", "sight"] as const;

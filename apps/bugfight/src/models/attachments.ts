@@ -1,6 +1,6 @@
 import type { Part } from "./model.ts";
 
-// The two attachments for the barrel of the "Kernspucker" (the fork of chapter 5): the fan and the sight. Each one is a thing on
+// The two attachments for the barrel of the "Kernspucker" (the fork of chapter 4): the fan and the sight. Each one is a thing on
 // the workbench (`workshop-items.ts`) and a small part on the gun of Seven (`seven.ts`). Brass and dark iron, as the barrels.
 
 const BRASS = "#d9a441";

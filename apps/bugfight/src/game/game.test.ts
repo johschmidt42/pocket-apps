@@ -11,7 +11,7 @@ import {
   LEVEL_IDS,
   NEW_PROGRESS,
   progressBefore,
-  STOCK_OF_CHAPTER_4,
+  STOCKS_OF_CHAPTER_5,
   withAllOwned,
 } from "../content/campaign.ts";
 import { NO_DAMAGE_BONUS } from "../content/tuning.ts";
@@ -2088,10 +2088,10 @@ describe("the campaign", () => {
   });
 
   it("takes a coating at its fork: it goes on top of his stones, stays over a reload, and changes on the map", async () => {
-    // The workshop of chapter 3 gets the stock of chapter 4 for this test.
+    // The workshop of chapter 3 gets the stock of chapter 5 for this test.
     const { level } = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "drum-workshop")!;
     const before = { ...level, fork: undefined };
-    Object.assign(level, { stock: STOCK_OF_CHAPTER_4, fork: COATING_FORK, gifts: undefined });
+    Object.assign(level, { stock: STOCKS_OF_CHAPTER_5.fork, fork: COATING_FORK, gifts: undefined });
     onTestFinished(() => void Object.assign(level, before));
     const { game, state } = setup(
       {},
@@ -2103,10 +2103,10 @@ describe("the campaign", () => {
           coat: "none",
           barrel: "double",
           drum: "refill",
-          top: "none",
+          top: "fan",
           trigger: "plain",
         },
-        ways: { pierce: 3, double: 2, refill: 1 },
+        ways: { pierce: 3, double: 2, refill: 1, fan: 1 },
       },
     );
     await openWorkshop(game);
@@ -2118,10 +2118,10 @@ describe("the campaign", () => {
         coat: "chili",
         barrel: "double",
         drum: "refill",
-        top: "none",
+        top: "fan",
         trigger: "plain",
       },
-      ways: { pierce: 3, chili: 1, double: 2, refill: 1 },
+      ways: { pierce: 3, chili: 1, double: 2, refill: 1, fan: 1 },
     };
     expect(game.info().progress).toMatchObject(chosen);
     // A reload before "Continue": the choice counts, and the fork does not open again.
@@ -2322,7 +2322,7 @@ describe("the campaign", () => {
       {},
       {
         ...withAllOwned(progressBefore("field-workshop")),
-        ways: { pierce: 4, split: 4, double: 4, long: 4, chili: 3, resin: 3, fan: 3, sight: 3 },
+        ways: { pierce: 4, split: 4, double: 4, long: 4, chili: 3, resin: 3, fan: 4, sight: 4 },
         forks: { ...NO_FORKS, core: "pierce" },
         pollen: 900,
       },

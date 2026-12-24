@@ -65,7 +65,7 @@ export const FRUIT_FLY = {
   /** The body that hurts Seven is tiny. A weapon hits a fly in a larger circle (`targetRadius`). */
   radius: 9,
   targetRadius: 14,
-  hitPoints: 3,
+  hitPoints: 4,
   /** A stone goes on through a fly: it takes at most this many flies. */
   stoneFlies: 4,
   /** Each third fly carries pollen. */

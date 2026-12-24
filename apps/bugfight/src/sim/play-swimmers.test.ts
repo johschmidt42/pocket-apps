@@ -3,13 +3,13 @@ import { waveOfChoices } from "../content/rounds.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "./bot.ts";
 import { NO_INPUT } from "./input.ts";
-import { play, winsEnough } from "./play-testing.ts";
+import { play, toughnessOf, winsEnough } from "./play-testing.ts";
 
 // Whole games against the two swimmers of the pond, with the strength of Seven in chapter 4.
 
 vi.setConfig({ testTimeout: 60_000 });
 
-const CHAPTER_4 = { level: 5, barrel: "double", coat: "chili" } as const;
+const CHAPTER_4 = { level: 5, barrel: "double", top: "fan" } as const;
 
 describe("the swimmers of the pond", () => {
   test.each([
@@ -21,7 +21,8 @@ describe("the swimmers of the pond", () => {
     },
   ])("the bot beats $name in 45 seconds", ({ wave }) => {
     const won = (seed: number) =>
-      play(seed, createBot(), 45, "seeds", wave, CHAPTER_4).state.over === "won";
+      play(seed, createBot(), 45, "seeds", wave, CHAPTER_4, toughnessOf("chapter4")).state.over ===
+      "won";
     expect(winsEnough([1, 2, 3], 2, won)).toBe(true);
   });
 

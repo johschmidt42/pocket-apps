@@ -5,10 +5,11 @@ import { barrelOf, ofStep, seedsOf, SEED_SHOOTER, type SeedCore } from "../conte
 import { isBossKind } from "./boss.ts";
 import type { SimEvent } from "./events.ts";
 import { isOutside, TICK_SECONDS } from "./field.ts";
-import { sideStones } from "./attachment.ts";
+import { bounceOffEdge, sideStones } from "./attachment.ts";
 import { cycleMagazine } from "./magazine.ts";
 import { bounceBack, canBounce } from "./rubber.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
+import { steerToMarks } from "./sight.ts";
 import { isDrawn, pullTrigger, withRapidFire } from "./trigger.ts";
 import type { Enemy, GameState, Player, Seed } from "./state.ts";
 import { magazineOfPlayer } from "./upgrades.ts";
@@ -294,12 +295,14 @@ export function splintersOf(
  * bounces back from the edge (`rubber.ts`).
  */
 export function moveSeeds(state: GameState, events: SimEvent[] = []): void {
+  steerToMarks(state);
   let kept = 0;
   for (const seed of state.seeds) {
     seed.prevX = seed.x;
     seed.prevY = seed.y;
     seed.x += seed.speedX * TICK_SECONDS;
     seed.y += seed.speedY * TICK_SECONDS;
+    bounceOffEdge(state, seed);
     if (canBounce(state, seed)) bounceBack(state, seed, events);
     if (isOutside(state.field, seed, 40)) continue;
     state.seeds[kept] = seed;

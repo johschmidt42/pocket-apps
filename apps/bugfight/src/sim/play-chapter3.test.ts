@@ -4,8 +4,15 @@ import { DOUBLE, playLevel, waveLevelsOf, winsEnough } from "./play-testing.ts";
 // The bot plays whole levels: on the computers of the CI, one level can need a minute.
 vi.setConfig({ testTimeout: 120_000 });
 
-/** The second steps of both ways, and the little firefly from the start of the chapter. */
-const GUN = { ...DOUBLE, barrelStep: 2, core: "pierce", coreStep: 2, firefly: true } as const;
+/** The second steps of both ways and of the magazine, and the little firefly from the start of the chapter. */
+const GUN = {
+  ...DOUBLE,
+  barrelStep: 2,
+  core: "pierce",
+  coreStep: 2,
+  firefly: true,
+  upgrades: { strength: 3, magazine: 2, charges: 1 },
+} as const;
 
 /**
  * The levels with waves of chapter 3, with what a player brings from chapter 2: the fire power 4, a piercing stone and the

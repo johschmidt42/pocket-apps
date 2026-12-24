@@ -13,11 +13,11 @@ import {
  * for one part of the weapon. The user's decisions of 2026-12-12:
  * - The weapon has 3 parts with a way: the core of the stones, the barrel and the drum. Each part has one way at a time.
  * - A later fork can add a second layer to a part (the user, 2026-12-14: an addition to the choice that he made). The
- *   coating of chapter 4 is the second layer of the stones: it comes on top of the core and does not replace it. A layer
- *   has its own fork and its own field in `forksSchema`. The attachment of chapter 5 is the second layer of the barrel.
+ *   coating of chapter 5 is the second layer of the stones: it comes on top of the core and does not replace it. A layer
+ *   has its own fork and its own field in `forksSchema`. The attachment of chapter 4 is the second layer of the barrel.
  * - The first choice at a fork is free. In each later workshop, the player can buy the other way of the fork too, for
  *   many pollen (`WAY_PRICE`). He keeps both then, and changes between them on the map for free (2026-12-13).
- * - Each way has 3 steps, and a way of the stones and of the barrel has 4 (`wayStepsOf()`). The step 4 is a star, as the feature of a
+ * - Each way has 3 steps, and a way of the stones, of the barrel and of the attachment has 4 (`wayStepsOf()`). The step 4 is a star, as the feature of a
  *   special weapon. Each workshop after the fork sells all of them: only the pollen set the limit (the user, 2026-12-23;
  *   before, each chapter sold one more step).
  */
@@ -62,13 +62,13 @@ export const BARREL_FORK = { id: "barrel", part: "barrel", ways: ["double", "lon
 export const DRUM_FORK = { id: "drum", part: "drum", ways: ["refill", "finale"] } as const;
 
 /**
- * The fork of the coating, the fourth fork (chapter 4): the second layer of the stones. Chili (it sets the enemy on fire:
+ * The fork of the coating, the fifth fork (chapter 5, until 102.0 chapter 4): the second layer of the stones. Chili (it sets the enemy on fire:
  * tough and armored ones) or resin (it sticks: divers, rammers and crowds).
  */
 export const COATING_FORK = { id: "coating", part: "coat", ways: ["chili", "resin"] } as const;
 
 /**
- * The fork of the attachment, the fifth fork (chapter 5): it goes on top of the barrel. A fan (two small stones more to the
+ * The fork of the attachment, the fourth fork (chapter 4, until 102.0 chapter 5): it goes on top of the barrel. A fan (two small stones more to the
  * sides: enemies that stand far apart) or a sight (each hit on the same enemy makes the next ones stronger: tough enemies and bosses). Until 92.0, a crank was in its place.
  */
 export const TOP_FORK = { id: "top", part: "top", ways: ["fan", "sight"] } as const;
@@ -108,15 +108,15 @@ export const waysSchema = z.partialRecord(z.enum(FORK_WAYS), z.number().int().mi
 export type Ways = z.infer<typeof waysSchema>;
 
 /**
- * The pollen for the steps of a way of each fork after the first one. The first one comes with the way. The attachment of chapter 5 is
- * dearer: its steps make all shots better, against all enemies. The trigger of chapter 8 costs the same.
+ * The pollen for the steps of a way of each fork after the first one. The first one comes with the way. The coating of chapter 5 is
+ * dearer: its steps are the strongest ones against waves. The trigger of chapter 8 costs the same.
  */
 export const WAY_STEP_PRICES: Record<ForkId, readonly number[]> = {
   stones: [150, 250, 500],
   barrel: [200, 300, 500],
   drum: [200, 300],
-  coating: [200, 300],
-  top: [280, 400],
+  coating: [280, 400],
+  top: [200, 300, 500],
   trigger: [280, 400],
 };
 

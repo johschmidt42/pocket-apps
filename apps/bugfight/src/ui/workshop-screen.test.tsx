@@ -430,10 +430,10 @@ it("has room for the three forks in chapter 7: the drums, the snowberries, and t
   await openPage(user, /^Special weapons/);
   await user.click(screen.getByRole("button", { name: /^Snowberries: .* Buy for 120 pollen$/ }));
   await openPage(user, /^Talismans/);
-  await user.click(screen.getByRole("button", { name: /^Third loop: .* Buy for 250 pollen$/ }));
+  await user.click(screen.getByRole("button", { name: /^Extra loop: .* Buy for 250 pollen$/ }));
   expect(calls.onBuy.mock.calls).toEqual([["berries"], ["talisman-place"]]);
   rerender({ progress: { talismans: { owned: ["maple"], worn: ["maple"], places: 3 } } });
-  expect(screen.getByRole("button", { name: "Third loop: Yours" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Extra loop: Yours" })).toBeVisible();
   // A check mark at the name is enough.
   expect(screen.queryByText("Yours")).not.toBeInTheDocument();
 });
@@ -498,17 +498,17 @@ it("shows the charges of the special weapons on the board, and what one more giv
   expect(screen.getByText("→ 4")).toBeVisible();
 });
 
-it("sells the coating in chapter 4: beside the stones, which keep their steps", async () => {
+it("sells the attachment in chapter 4: beside the stones, which keep their steps", async () => {
   const { calls } = workshop({
     progress: {
       pollen: 600,
-      ways: { pierce: 1, resin: 1, double: 2 },
+      ways: { pierce: 1, fan: 1, double: 2 },
       forks: {
         core: "pierce",
-        coat: "resin",
+        coat: "none",
         barrel: "double",
         drum: "refill",
-        top: "none",
+        top: "fan",
         trigger: "plain",
       },
       upgrades: { strength: 4, magazine: 3, charges: 0 },
@@ -516,14 +516,15 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
     shop: { stock: { ...STOCK_OF_CHAPTER_4, talismans: ["airbell", "pearl"] } },
   });
   // Each part has its own tray with its name.
-  for (const part of ["Stones", "Coating", "Barrel"]) expect(screen.getByText(part)).toBeVisible();
+  for (const part of ["Stones", "Barrel", "Attachment"])
+    expect(screen.getByText(part)).toBeVisible();
   const user = userEvent.setup();
   await user.hover(
     screen.getByRole("button", {
-      name: /^Chili coating: Step 0 of 3\. .* it replaces Resin coating\./,
+      name: /^Sight attachment: Step 0 of 4\. .* it replaces Fan attachment\./,
     }),
   );
-  expect(screen.getByText(whole("+190 %, jumps to 2 enemies"))).toBeVisible();
+  expect(screen.getByText(whole("up to 25 % more damage"))).toBeVisible();
   await user.click(
     screen.getByRole("button", {
       name: /^Piercing stones \(In use\): Step 1 of 4\. .* 150 pollen$/,
@@ -540,12 +541,12 @@ it("sells the coating in chapter 4: beside the stones, which keep their steps", 
   expect(calls.onBuy.mock.calls).toEqual([["pierce"], ["strength"], ["balsam"], ["pearl"]]);
 });
 
-it("sells the attachment in chapter 5: four trays with two ways, and the strength and the magazine as single goods", async () => {
+it("sells the coating in chapter 5: four trays with two ways, and the strength and the magazine as single goods", async () => {
   const { calls } = workshop({
     greeting: "head",
     progress: {
       pollen: 900,
-      ways: { pierce: 3, chili: 2, long: 3, sight: 1 },
+      ways: { pierce: 3, chili: 1, long: 3, sight: 1 },
       forks: {
         core: "pierce",
         coat: "chili",
@@ -565,14 +566,14 @@ it("sells the attachment in chapter 5: four trays with two ways, and the strengt
   const user = userEvent.setup();
   await user.click(
     screen.getByRole("button", {
-      name: /^Sight attachment \(In use\): Step 1 of 3\. .* Buy for 280 pollen$/,
+      name: /^Chili coating \(In use\): Step 1 of 3\. .* Buy for 280 pollen$/,
     }),
   );
   await openPage(user, /^Special weapons/);
   await user.click(screen.getByRole("button", { name: /^Champagne Cork: .* Buy for 130 pollen$/ }));
   await openPage(user, /^Talismans/);
   await user.click(screen.getByRole("button", { name: /^Rubber ring: .* Buy for 160 pollen$/ }));
-  expect(calls.onBuy.mock.calls).toEqual([["sight"], ["cork"], ["rubber"]]);
+  expect(calls.onBuy.mock.calls).toEqual([["chili"], ["cork"], ["rubber"]]);
 });
 
 it("has its own page for the colors of Seven in a large workshop", async () => {
@@ -718,6 +719,6 @@ it("does not offer one more loop for the belt when Seven has all of this worksho
   });
   const user = userEvent.setup();
   await openPage(user, /^Talismans/);
-  await user.hover(screen.getByRole("button", { name: "Third loop: Yours" }));
+  await user.hover(screen.getByRole("button", { name: "Extra loop: Yours" }));
   expect(screen.getByText(TEXTS.en.loopsHeld(2))).toBeVisible();
 });

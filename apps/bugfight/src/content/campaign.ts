@@ -391,9 +391,9 @@ export type ShopPlace = {
  * queen: she ran ahead). In the forest, the mechanic herself: "barrel" (the fork of the barrel), "leaves" (after the giant
  * leafcutter), "legs" (after the giant centipede) and "pincers" (just before the stag beetle). At the picnic: "cake" (the
  * first workshop, on the lawn), "flies" (after the Lord of the Flies), "stilts" (after the harvestman) and "sting" (just
- * before the queen of the wasps). At the pond: "coating" (the fork of the coating, on a raft of bark), "wings" (after
+ * before the queen of the wasps). At the pond: "top" (the fork of the attachment, on a raft of bark), "wings" (after
  * the Emperor Dragonfly), "pebbles" (after the Master Builder) and "whine" (just before the giant mosquito). In the cellar:
- * "top" (the fork of the attachment, on the stairs), "clock" (after the Deathwatch), "head" (after the Cockroach King) and
+ * "coating" (the fork of the coating, on the stairs), "clock" (after the Deathwatch), "head" (after the Cockroach King) and
  * "iron" (just before the Iron Woodlouse). In the greenhouse: "sun" (the first workshop, on the potting bench), "veins" (after
  * the Walking Leaf), "dust" (after the Atlas Moth) and "prayer" (just before the praying mantis). In the sunflower field:
  * "harvest" (the fork of the drum, at the edge of the field), "encore" (after the Diva), "road" (after the Black Biker) and
@@ -695,13 +695,13 @@ export const STOCK_OF_CHAPTER_3: PlannedStock = {
 };
 
 /**
- * The stock of a workshop of chapter 4: one more step of the strength, the magazine and the barrel, the coating
- * of the stones (their second layer), and the touch-me-not. The kinds of stones stay on the bench: a player with only one
+ * The stock of a workshop of chapter 4: one more step of the strength, the magazine and the barrel, the attachment
+ * on the barrel, and the touch-me-not. The kinds of stones stay on the bench: a player with only one
  * step of them can still buy the others.
  */
 export const STOCK_OF_CHAPTER_4: PlannedStock = {
   upgrades: CHAPTER_4_UPGRADES,
-  waySteps: allSteps("stones", "barrel", "coating"),
+  waySteps: allSteps("stones", "barrel", "top"),
   specials: ["rocket", "silk", "berries", "balsam"],
   powerSteps: ALL_POWERS,
   talismans: 2,
@@ -709,9 +709,10 @@ export const STOCK_OF_CHAPTER_4: PlannedStock = {
 };
 
 /**
- * The stocks of the four workshops of chapter 5 (2026-12-14). New: the attachment on the barrel and the champagne cork.
+ * The stocks of the four workshops of chapter 5 (2026-12-14). New: the coating of the stones (their second layer; until 102.0
+ * in chapter 4) and the champagne cork.
  * The strength and the magazine have no new step: the fire power 6 is the one of the whole chapter.
- * - `fork`: the first level of the chapter, with the fork of the attachment (`TOP_FORK`).
+ * - `fork`: the first level of the chapter, with the fork of the coating (`COATING_FORK`).
  * - `first`: after the first mini boss. The cork is new.
  * - `second`: after the second mini boss.
  * - `third`: before the end boss.
@@ -823,19 +824,21 @@ const CHAPTER_2_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   carpenter: 1.5,
   trapjaw: 1.5,
   beetle: 1.5,
-  chafer: 1.5,
+  chafer: 1.47,
   weaver: 1.5,
   argiope: 1.5,
   mother: 1.5,
   processionary: 1.5,
-  firefly: 1.2,
+  firefly: 1,
   glowworm: 1.5,
 };
 
 /**
  * The tougher enemies of chapter 3, as in chapter 2: Seven brings the fire power 4, two forks and the special weapons. The
  * new guests of the picnic (hover flies, flies, harlequins, cuckoo wasps) are not in the list: their own life is for this
- * chapter. All have 1.8 times their life (1.6 was too weak), the fireflies 1.3 times (the user, 2026-12-23; before, 1.6 to 2.5 times).
+ * chapter. All have 1.8 times their life (1.6 was too weak), the fireflies 1.2 times
+ * (the user, 2026-12-24; before, 1.3 times).
+ * The hornets have 1.5 times their life (120), the bombardier beetles and the stink bugs 1.2 times, the caterpillars 2 times, and 4 times in chapter 4 (the user, 2026-12-24).
  */
 const CHAPTER_3_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   ant: 1.8,
@@ -847,151 +850,116 @@ const CHAPTER_3_TOUGHER: Partial<Record<EnemyKindName, number>> = {
   carpenter: 1.8,
   trapjaw: 1.8,
   beetle: 1.8,
-  bombardier: 1.8,
-  stinkbug: 1.8,
-  chafer: 1.8,
-  caterpillar: 1.8,
+  bombardier: 1.2,
+  stinkbug: 1.2,
+  chafer: 1.765,
+  caterpillar: 2,
   peacock: 1.8,
-  firefly: 1.3,
-  hornet: 1.8,
+  firefly: 1.2,
+  hornet: 1.5,
   wasp: 1.8,
 };
 
 /**
- * The tougher enemies of chapter 4: Seven brings the fire power 5, the third step of his stones and a coating on them. The
- * new guests of the pond (from the whirligig beetles to the mayflies) are not in the list: their own life is for this
- * chapter.
+ * The tougher enemies of chapter 4: Seven brings the fire power 5, the third step of his stones and an attachment. In
+ * 102.0, the coating moved to chapter 5. The chili and the resin helped most against the tough guests of the pond (from the
+ * whirligig beetles to the mayflies): they have 0.7 times their life now. The bosses stay as they are: they never burned.
+ * The known kinds have 1.1 times their life of the chapter before where they came (the user, 2026-12-24: no enemy may have less life than in an
+ * earlier chapter; the test is `sim/enemy-growth.test.ts`).
  */
 const CHAPTER_4_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ant: 2.9,
-  fireant: 2.9,
-  leafcutter: 2.9,
-  kamikaze: 2.9,
-  woodant: 2.6,
-  carpenter: 2.6,
-  bombardier: 2,
-  peacock: 2.5,
-  firefly: 2.1,
-  hornet: 2.7,
-  mosquito: 2.5,
-  anopheles: 2,
-  hoverfly: 1.3,
-  fruitfly: 1.3,
-  harlequin: 1.25,
-  cuckoowasp: 1.25,
+  ant: 2.357,
+  fireant: 2.83,
+  leafcutter: 2.83,
+  kamikaze: 2.83,
+  woodant: 2.83,
+  carpenter: 2.83,
+  bombardier: 1.89,
+  peacock: 2.83,
+  firefly: 1.886,
+  hornet: 2.36,
+  mosquito: 2.2,
+  anopheles: 1.8,
+  hoverfly: 1.571,
+  fruitfly: 1.571,
+  harlequin: 1.571,
+  cuckoowasp: 1.571,
+  whirligig: 0.7,
+  strider: 0.7,
+  damselfly: 0.7,
+  divingbeetle: 0.7,
+  waterscorpion: 0.7,
+  mayfly: 0.7,
+  caterpillar: 5.72,
+  harlequinlead: 1.571,
 };
 
 /**
- * The tougher enemies of chapter 5: Seven brings the fire power 6, the third step of two forks, his coating and a new
- * attachment. All enemies of the chapter are 1.5 times as tough as at first, also the new guests of the cellar. In 77.1,
- * they got 1.6 times (the user, 2026-12-16: the chapter was still too easy, and 1.3 times was not enough). In 89.2, the
- * fan and the crank got weaker (the user, 2026-12-21: "deutlich zu stark"), and 1.5 times keeps the chapter as hard as
- * before for the bot. The values at first: ant 3.4, carpenter 3.1, mosquito 3, anopheles 2.4, hover fly 1.8, house fly
- * 1.4, firefly 2.5, the cellar guests 1. The bosses and the egg clusters stay as they are.
+ * The life of the known kinds from chapter 5 on, as a part of their plain life. The user, 2026-12-24: no growth from chapter 5
+ * on for now, because the user did not play these chapters yet. Thus each kind keeps the life of the last chapter up to
+ * chapter 4 where it came (`toughness * tougher`), and a kind that comes later the life of its first chapter. A kind that is not in the
+ * list has the `toughness` of its chapter. (Until 101.1, each chapter had its own list, and an ant had 2.8 times its life in
+ * chapter 5 and 3.2 times in chapter 9.)
  */
-const CHAPTER_5_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ant: 5.1,
-  fireant: 5.1,
-  leafcutter: 5.1,
-  carpenter: 4.7,
-  mosquito: 4.5,
-  anopheles: 3.6,
-  hoverfly: 2.7,
-  fruitfly: 2.7,
-  housefly: 2.1,
-  greenbottle: 2.1,
-  firefly: 3.8,
-  woodlouse: 1.5,
-  cockroach: 1.5,
-  mealmoth: 1.5,
-  silverfish: 1.5,
-  cellarspider: 1.5,
-  millipede: 1.5,
-};
-
-/**
- * The tougher enemies of chapter 6: Seven brings the end gear of chapter 5. The guests of chapter 5 are 1.1 times as tough
- * as there. The wood ants, the kamikaze ants and the caterpillars were not in chapter 5: they get the values of their
- * kin (the carpenter ants, the flying ants). The new guests of the greenhouse (from the fungus gnats to the owl
- * butterflies) are not in the list: their hit points are for this chapter. The chapter is harder through more danger: the poison, the heat, the swarms.
- */
-const CHAPTER_6_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ant: 5.6,
-  fireant: 5.6,
-  leafcutter: 5.6,
-  carpenter: 5.2,
-  woodant: 5.2,
-  kamikaze: 5.6,
-  mosquito: 5,
-  hoverfly: 3,
+const KNOWN_LIFE: Partial<Record<EnemyKindName, number>> = {
+  ant: 1.65,
+  fireant: 1.98,
+  leafcutter: 1.98,
+  kamikaze: 1.98,
+  woodant: 1.98,
+  carpenter: 1.98,
+  beetle: 1.5,
+  stinkbug: 1.2,
   caterpillar: 4,
+  firefly: 1.32,
+  hornet: 1.65,
+  wasp: 1.8,
+  mother: 1.5,
+  eggcluster: 1,
+  housefly: 1,
+  greenbottle: 1,
+  hoverfly: 1.1,
+  fruitfly: 1.1,
+  harlequin: 1.1,
+  harlequinlead: 1.1,
+  mosquito: 1.54,
+  anopheles: 1.26,
+  whirligig: 0.49,
+  damselfly: 0.49,
+  divingbeetle: 0.49,
+  // The guests of the cellar and of the greenhouse that come again in the cave.
+  mealmoth: 0.77,
+  silverfish: 0.77,
+  cellarspider: 0.77,
+  fungusgnat: 0.5,
 };
 
-/**
- * The tougher enemies of chapter 7: Seven brings the end gear of chapter 6. The known kinds are about 1.15 times as tough as
- * there. The new guests of the field (from the locusts to the cicadas) are not in the list: their hit points are for this
- * chapter. The chapter is harder through more danger: the rivers of locusts, the clicks, the ambushes, the songs.
- */
-const CHAPTER_7_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ant: 6.4,
-  fireant: 6.4,
-  leafcutter: 6.4,
-  kamikaze: 6.4,
-  carpenter: 6,
-  woodant: 6,
-  mosquito: 5.7,
-  hoverfly: 3.5,
-  housefly: 2.6,
-  caterpillar: 4.6,
-  wasp: 5,
-  hornet: 5,
-  damselfly: 3,
-};
+/** The factors of the known kinds in a chapter with this toughness: together, they give `KNOWN_LIFE`. */
+function knownIn(toughness: number): Partial<Record<EnemyKindName, number>> {
+  return Object.fromEntries(
+    Object.entries(KNOWN_LIFE).map(([kind, life]) => [kind, life / toughness]),
+  );
+}
 
-/**
- * The tougher enemies of chapter 8: the known kinds are a little tougher than in chapter 7. This chapter has no factor
- * `toughness`: the new guests of the cave and its bosses have their hit points for the strength of 100.2. Thus the values
- * here are the real factors (an ant of chapter 7 has 6.4 * 0.43 = 2.75).
- */
+/** The toughness of the chapters 5 to 7: their new guests and their bosses. The chapters 8 and 9 have 1. */
+const LATER_TOUGHNESS = { chapter5: 0.55, chapter6: 0.5, chapter7: 0.43 };
+
+/** The other guests of the cellar are 1.4 times as tough as at first (1.5 times until 102.0). */
+const CHAPTER_5_TOUGHER: Partial<Record<EnemyKindName, number>> = {
+  ...knownIn(LATER_TOUGHNESS.chapter5),
+  woodlouse: 1.4,
+  cockroach: 1.4,
+  millipede: 1.4,
+};
+const CHAPTER_6_TOUGHER = knownIn(LATER_TOUGHNESS.chapter6);
+const CHAPTER_7_TOUGHER = knownIn(LATER_TOUGHNESS.chapter7);
 const CHAPTER_8_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ant: 3,
-  fireant: 3,
-  leafcutter: 3,
-  kamikaze: 3,
-  carpenter: 2.8,
-  woodant: 2.8,
-  mosquito: 2.7,
-  anopheles: 2.3,
-  hoverfly: 1.7,
-  fungusgnat: 0.7,
-  mealmoth: 1.1,
-  silverfish: 1.1,
-  cellarspider: 1.1,
-  firefly: 2.3,
-  whirligig: 1.2,
-  divingbeetle: 1.1,
-  mother: 2.5,
+  ...KNOWN_LIFE,
   // Seven comes with more strength than in the first tests of these two bosses.
   count: 1.35,
   greatweaver: 1.2,
 };
-
-/** The tougher enemies of chapter 9: a little tougher than in chapter 8, with real factors as there (no `toughness`). */
-const CHAPTER_9_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ant: 3.2,
-  fireant: 3.2,
-  leafcutter: 3.2,
-  kamikaze: 3.2,
-  carpenter: 3,
-  woodant: 3,
-  mosquito: 2.9,
-  hoverfly: 1.8,
-  harlequin: 1.1,
-  hornet: 2.4,
-  firefly: 2.4,
-  stinkbug: 2.4,
-  beetle: 2.4,
-};
+const CHAPTER_9_TOUGHER = KNOWN_LIFE;
 
 export const CAMPAIGN: CampaignPart[] = [
   {
@@ -1798,7 +1766,8 @@ export const CAMPAIGN: CampaignPart[] = [
     tougher: CHAPTER_4_TOUGHER,
     toughness: 0.7,
     levels: [
-      // The second fork of the stones, the first level of the chapter: a coating on top of them.
+      // The fourth fork, the first level of the chapter: an attachment on top of the barrel. (The id is older than 102.0: the
+      // coating was here before. The ids stay, because the saves have them.)
       {
         id: "coating-workshop",
         pollen: 0,
@@ -1806,8 +1775,8 @@ export const CAMPAIGN: CampaignPart[] = [
         shop: { x: 480, y: 110, stand: "raft" },
         stock: STOCK_OF_CHAPTER_4,
         form: "mist",
-        greeting: "coating",
-        fork: COATING_FORK,
+        greeting: "top",
+        fork: TOP_FORK,
       },
       // The misty shore: the things on the surface, the whirligig beetles and the water striders.
       {
@@ -1913,7 +1882,7 @@ export const CAMPAIGN: CampaignPart[] = [
           null,
           { entry: "helix", motion: "dive" },
         ],
-        amount: 1.9,
+        amount: 1.6,
         onlyPrimary: false,
       },
       // The second hazard level: the lightning jumps from cattail to cattail.
@@ -1938,7 +1907,7 @@ export const CAMPAIGN: CampaignPart[] = [
           { entry: "snake", motion: "orbit" },
           null,
         ],
-        amount: 1.9,
+        amount: 1.8,
         onlyPrimary: false,
       },
       // The second mini boss: the Master Builder in its house of stones and lost things.
@@ -2017,9 +1986,9 @@ export const CAMPAIGN: CampaignPart[] = [
     id: "chapter5",
     scene: "cellar",
     tougher: CHAPTER_5_TOUGHER,
-    toughness: 0.55,
+    toughness: LATER_TOUGHNESS.chapter5,
     levels: [
-      // The fifth fork, the first level of the chapter: an attachment on top of the barrel.
+      // The fifth fork, the first level of the chapter: a coating on top of the stones. (Until 102.0, the attachment.)
       {
         id: "attachment-workshop",
         pollen: 0,
@@ -2027,8 +1996,8 @@ export const CAMPAIGN: CampaignPart[] = [
         shop: { x: 480, y: 110, stand: "barrel" },
         stock: STOCKS_OF_CHAPTER_5.fork,
         form: "stairs",
-        greeting: "top",
-        fork: TOP_FORK,
+        greeting: "coating",
+        fork: COATING_FORK,
       },
       // The cellar stairs: the first lamps, and the woodlice, balls for a game of billiards.
       {
@@ -2265,7 +2234,7 @@ export const CAMPAIGN: CampaignPart[] = [
     id: "chapter6",
     scene: "greenhouse",
     tougher: CHAPTER_6_TOUGHER,
-    toughness: 0.5,
+    toughness: LATER_TOUGHNESS.chapter6,
     levels: [
       // The first level of the chapter: the workshop on the potting bench. The mentor brings the double holster.
       {
@@ -2501,7 +2470,7 @@ export const CAMPAIGN: CampaignPart[] = [
     id: "chapter7",
     scene: "sunflowers",
     tougher: CHAPTER_7_TOUGHER,
-    toughness: 0.43,
+    toughness: LATER_TOUGHNESS.chapter7,
     levels: [
       // The first level of the chapter: the fork of the drum, at the edge of the field.
       {

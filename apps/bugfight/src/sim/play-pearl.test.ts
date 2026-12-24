@@ -20,7 +20,7 @@ function playPearl(seed: number, input: (state: GameState) => Input, fires = tru
     barrel: "double",
     core: "pierce",
     coreStep: 3,
-    coat: "chili",
+    top: "fan",
   });
   while (state.over === null && state.tick < 160 * TICKS_PER_SECOND) {
     const wish = input(state);

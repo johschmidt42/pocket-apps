@@ -3946,14 +3946,14 @@ const ENGLISH = {
     sting:
       "Do you hear the humming behind the walls? That is the queen of the wasps. Take all that you need, and come back!",
     coating:
-      "Careful, my raft is only bark! Here at the pond, I dip your stones: in chili or in resin. One of them is a gift.",
+      "I can see nothing down here, but I can smell it: a jar of chili and a jar of resin! I dip your stones in one of them, as a gift.",
     wings:
       "Forwards, backwards, sideways: the Emperor Dragonfly could do it all. Now he knows down, too. Pollen for better weapons?",
     pebbles:
       "A whole house of pebbles, and you tore it down! Without a permit. I kept the best stones. Pollen for better weapons?",
     whine:
       "Shh! Do you hear the thin whine in the dark? Next to her, nobody can sleep. Take all that you need, and bring us some quiet!",
-    top: "Wait here, my eyes must get used to the dark! I found two attachments for your barrel in the toolbox. One of them is a gift.",
+    top: "Careful, my raft is only bark! I fished two attachments for your barrel out of the pond. One of them is a gift.",
     clock:
       "Tick, tock, quiet! The old clock stopped, and you won. Somebody left a bottle of sparkling wine here. Pollen for better weapons?",
     head: "He had a crown, and then he had no head! I looked for it under the shelf. Now I wish I had not. Pollen?",
@@ -4062,7 +4062,7 @@ const ENGLISH = {
     cherries: "Twin cherries",
     thistle: "Thistle head",
     tooth: "Stag beetle tooth",
-    "talisman-place": "Third loop",
+    "talisman-place": "Extra loop",
     spot: "A spot",
   } satisfies Record<WorkbenchItem, string>,
   itemTexts: {
@@ -4085,9 +4085,9 @@ const ENGLISH = {
       "Each stone sets the enemy on fire: it burns on, also through its shell. A boss does not burn. Strong against shells and tough enemies.",
     resin:
       "Each stone splashes: the enemies near the hit stick, get slower, and take 30 % more damage. A boss does not stick. Strong against crowds and divers.",
-    fan: "Each shot also throws two small stones to the sides, with 15 % of the damage each. They cost no rounds, and they are plain stones: they do not pierce, split or burn. Strong against wide waves and swarms.",
+    fan: "Each shot also throws two small plain stones to the sides, with 15 % damage each. They cost no rounds. Strong against wide waves and swarms.",
     sight:
-      "Stay on one enemy: each hit makes the next ones on it 2 % stronger, up to 20 %. After 1 second without a hit, it starts again. Strong against tough enemies and bosses.",
+      "Each hit on the same enemy makes the next ones 1.5 % stronger, up to 15 %, until you miss for 1 second. Strong against tough enemies and bosses.",
     rapid:
       "Stay on the trigger: your gun gets warm and fires up to 18 % faster after 2 seconds. A pause or an empty drum cools it. Strong when you do not let go.",
     drawn:
@@ -4208,10 +4208,12 @@ const ENGLISH = {
     fan: [
       "The two small stones hit with 20 % of the damage each.",
       "The two small stones hit with 25 % of the damage each.",
+      "The two small stones bounce once off the edge of the field and fly back.",
     ],
     sight: [
-      "Each hit makes the next ones 3 % stronger, up to 30 %.",
-      "Each hit makes the next ones 4 % stronger, up to 40 %.",
+      "Each hit makes the next ones 2 % stronger, up to 20 %.",
+      "Each hit makes the next ones 2.5 % stronger, up to 25 %.",
+      "After three hits on an enemy, your stones bend a little to it.",
     ],
     rapid: [
       "The warm gun fires up to 26 % more shots per second.",
@@ -4252,8 +4254,18 @@ const ENGLISH = {
     finale: ["1 stone, 4 times the damage", "the last 2 stones", "the last 3 stones"],
     chili: ["+120 % damage", "+155 %, jumps to 1 enemy", "+190 %, jumps to 2 enemies"],
     resin: ["30 % more damage", "90 % more, wider splash", "180 % more, wider splash"],
-    fan: ["2 stones, 15 % damage each", "2 stones, 20 % damage each", "2 stones, 25 % damage each"],
-    sight: ["up to 20 % more damage", "up to 30 % more damage", "up to 40 % more damage"],
+    fan: [
+      "2 stones, 15 % damage each",
+      "2 stones, 20 % damage each",
+      "2 stones, 25 % damage each",
+      "25 % each, bounce off the edge",
+    ],
+    sight: [
+      "up to 15 % more damage",
+      "up to 20 % more damage",
+      "up to 25 % more damage",
+      "stones bend to the enemy",
+    ],
     rapid: ["up to 18 % more shots", "up to 26 % more shots", "up to 34 % more shots"],
     drawn: ["1 stone, 4 times the damage", "1 stone, 6 times", "1 stone, 8 times"],
   } satisfies Record<ForkWay, readonly string[]>,
@@ -8595,14 +8607,14 @@ const GERMAN: Texts = {
     sting:
       "Hörst du das Summen hinter den Wänden? Das ist die Königin der Wespen. Nimm, was du brauchst, und komm heil zurück!",
     coating:
-      "Vorsicht, mein Floß ist nur Rinde! Hier am Teich tauche ich deine Kerne ein: in Chili oder in Harz. Eins schenke ich dir.",
+      "Ich sehe hier unten nichts, aber ich rieche es: ein Glas Chili und ein Glas Harz! In eins davon tauche ich deine Kerne. Geschenkt!",
     wings:
       "Vorwärts, rückwärts, seitwärts: Die Königslibelle konnte alles. Jetzt kann sie auch abwärts. Pollen gegen bessere Waffen?",
     pebbles:
       "Ein ganzes Haus aus Kieseln, und du hast es abgerissen! Ohne Genehmigung. Die besten Steine habe ich aufgehoben. Pollen?",
     whine:
       "Pst! Hörst du das feine Sirren im Dunkeln? Neben der kann keiner schlafen. Nimm, was du brauchst, und sorg für Ruhe!",
-    top: "Warte, meine Augen müssen sich erst an das Dunkel gewöhnen! Im Werkzeugkasten lagen zwei Aufsätze für deinen Lauf. Einen schenke ich dir.",
+    top: "Vorsicht, mein Floß ist nur Rinde! Ich habe zwei Aufsätze für deinen Lauf aus dem Teich gefischt. Einen schenke ich dir.",
     clock:
       "Tick, tack, Ruhe! Die alte Uhr steht still, und du hast gewonnen. Hier hat jemand eine Flasche Sekt vergessen. Pollen gegen bessere Waffen?",
     head: "Erst hatte er eine Krone, dann keinen Kopf mehr! Ich habe ihn unter dem Regal gesucht. Hätte ich das bloß gelassen. Pollen?",
@@ -8703,7 +8715,7 @@ const GERMAN: Texts = {
     cherries: "Doppelkirsche",
     thistle: "Distelkopf",
     tooth: "Hirschkäferzahn",
-    "talisman-place": "Dritte Schlaufe",
+    "talisman-place": "Extra-Schlaufe",
     spot: "Ein Lebenspunkt",
   },
   itemTexts: {
@@ -8726,9 +8738,9 @@ const GERMAN: Texts = {
       "Jeder Kern setzt den Gegner in Brand: Er brennt weiter, auch durch seinen Panzer. Ein Boss brennt nicht. Stark gegen Panzer und zähe Gegner.",
     resin:
       "Jeder Kern spritzt: Die Gegner um den Treffer kleben, werden langsam und nehmen 30 % mehr Schaden. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
-    fan: "Jeder Schuss wirft auch zwei kleine Kerne zur Seite, mit je 15 % des Schadens. Sie kosten keinen Schuss und sind einfache Kerne: Sie durchschlagen, splittern und brennen nicht. Stark gegen breite Wellen und Schwärme.",
+    fan: "Jeder Schuss wirft auch zwei kleine einfache Kerne zur Seite, mit je 15 % Schaden. Sie kosten keinen Schuss. Stark gegen breite Wellen und Schwärme.",
     sight:
-      "Bleib auf einem Gegner: Jeder Treffer macht die nächsten auf ihn 2 % stärker, bis zu 20 %. Nach 1 Sekunde ohne Treffer beginnt es von vorn. Stark gegen zähe Gegner und Bosse.",
+      "Jeder Treffer auf denselben Gegner macht die nächsten 1,5 % stärker, bis zu 15 %. 1 Sekunde Pause beendet es. Stark gegen zähe Gegner und Bosse.",
     rapid:
       "Bleib auf dem Abzug: Deine Waffe wird warm und schießt nach 2 Sekunden bis zu 18 % schneller. Eine Pause oder eine leere Trommel kühlt sie ab. Stark, wenn du nicht loslässt.",
     drawn:
@@ -8845,10 +8857,12 @@ const GERMAN: Texts = {
     fan: [
       "Die zwei kleinen Kerne treffen mit je 20 % des Schadens.",
       "Die zwei kleinen Kerne treffen mit je 25 % des Schadens.",
+      "Die zwei kleinen Kerne prallen einmal vom Rand des Feldes ab und fliegen zurück.",
     ],
     sight: [
-      "Jeder Treffer macht die nächsten 3 % stärker, bis zu 30 %.",
-      "Jeder Treffer macht die nächsten 4 % stärker, bis zu 40 %.",
+      "Jeder Treffer macht die nächsten 2 % stärker, bis zu 20 %.",
+      "Jeder Treffer macht die nächsten 2,5 % stärker, bis zu 25 %.",
+      "Nach drei Treffern auf einen Gegner biegen deine Kerne leicht zu ihm ab.",
     ],
     rapid: [
       "Die warme Waffe schießt bis zu 26 % öfter pro Sekunde.",
@@ -8889,8 +8903,14 @@ const GERMAN: Texts = {
       "2 Kerne mit je 15 % Schaden",
       "2 Kerne mit je 20 % Schaden",
       "2 Kerne mit je 25 % Schaden",
+      "je 25 %, prallen vom Rand ab",
     ],
-    sight: ["bis zu 20 % mehr Schaden", "bis zu 30 % mehr Schaden", "bis zu 40 % mehr Schaden"],
+    sight: [
+      "bis zu 15 % mehr Schaden",
+      "bis zu 20 % mehr Schaden",
+      "bis zu 25 % mehr Schaden",
+      "Kerne biegen zum Gegner ab",
+    ],
     rapid: ["bis zu 18 % mehr Schüsse", "bis zu 26 % mehr Schüsse", "bis zu 34 % mehr Schüsse"],
     drawn: ["1 Kern, 4-facher Schaden", "1 Kern, 6-fach", "1 Kern, 8-fach"],
   },

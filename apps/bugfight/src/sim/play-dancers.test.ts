@@ -11,14 +11,14 @@ vi.setConfig({ testTimeout: 60_000 });
 describe("the dancers of the pond", () => {
   // A damselfly steps aside from single stones: no barrel and no core may make it tedious.
   test.each([
-    { choice: "damselflies", barrel: "double", core: "plain", coat: "chili" },
-    { choice: "damselflies", barrel: "long", core: "plain", coat: "chili" },
-    { choice: "damselflies", barrel: "double", core: "plain", coat: "resin" },
-    { choice: "damselflies", barrel: "double", core: "split", coat: "chili" },
-    { choice: "mayflies", barrel: "double", core: "plain", coat: "chili" },
-    { choice: "mayflies", barrel: "long", core: "plain", coat: "resin" },
-  ] as const)("the bot beats the $choice in 50 seconds ($barrel, $core, $coat)", (one) => {
-    const gun = { level: 5, barrel: one.barrel, core: one.core, coat: one.coat } as const;
+    { choice: "damselflies", barrel: "double", core: "plain", top: "fan" },
+    { choice: "damselflies", barrel: "long", core: "plain", top: "fan" },
+    { choice: "damselflies", barrel: "double", core: "plain", top: "sight" },
+    { choice: "damselflies", barrel: "double", core: "split", top: "fan" },
+    { choice: "mayflies", barrel: "double", core: "plain", top: "fan" },
+    { choice: "mayflies", barrel: "long", core: "plain", top: "sight" },
+  ] as const)("the bot beats the $choice in 50 seconds ($barrel, $core, $top)", (one) => {
+    const gun = { level: 5, barrel: one.barrel, core: one.core, top: one.top } as const;
     const won = (seed: number) =>
       play(seed, createBot(), 50, "seeds", WAVES[one.choice], gun).state.over === "won";
     expect(winsEnough([1, 2], 1, won)).toBe(true);

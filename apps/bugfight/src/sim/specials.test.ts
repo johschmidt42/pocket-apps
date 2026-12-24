@@ -239,7 +239,7 @@ test("the net wraps each enemy in its circle, catches the enemy shots and hurts 
   expect(events).toEqual([{ type: "silk-burst", x: 0, y: 0, size: 1 }]);
   expect(state.cocoons.map((cocoon) => cocoon.id)).toEqual([near.id]);
   expect(state.cocoons.some((cocoon) => cocoon.id === far.id)).toBe(false);
-  expect(near.hitPoints).toBe(48);
+  expect(near.hitPoints).toBe(50);
   expect(state.drops).toHaveLength(0);
 });
 

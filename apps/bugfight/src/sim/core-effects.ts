@@ -10,7 +10,7 @@ import { hurt } from "./hits.ts";
 import type { Enemy, GameState, Seed } from "./state.ts";
 
 /**
- * What the coating of the stones leaves on an enemy (the fork of chapter 4, `SeedCoat`). It comes on top of each kind of
+ * What the coating of the stones leaves on an enemy (the fork of chapter 5, `SeedCoat`). It comes on top of each kind of
  * stone. Chili sets the enemy on fire: each hit adds to the fire, and the fire burns its damage in pulses until it is out.
  * With more steps, it burns stronger, and it jumps from a dead enemy to the next ones. Resin sticks the enemy and splashes
  * on the enemies near it: they move and attack slower for a short time, and stones hurt them more. `moveEnemies()` asks

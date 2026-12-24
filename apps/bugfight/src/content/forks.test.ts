@@ -105,6 +105,7 @@ describe("the forks of the Kernspucker", () => {
     for (const values of [
       ...[pierceThrough, pierceDamage, split.count, split.damage],
       ...[barrels.double.damage, barrels.double.count, barrels.long.damage],
+      ...[fan.damage, sight.more],
     ]) {
       expect(values).toHaveLength(wayStepsOf("stones"));
       expect([...values].sort((a, b) => a - b)).toEqual(values);
@@ -116,15 +117,13 @@ describe("the forks of the Kernspucker", () => {
       chili.jumps,
       resin.splash,
       resin.more,
-      fan.damage,
-      sight.more,
       triggers.rapid.faster,
       triggers.drawn.damage,
     ]) {
       expect(values).toHaveLength(3);
       expect([...values].sort((a, b) => a - b)).toEqual(values);
     }
-    expect(FORKS.map(({ id }) => wayStepsOf(id))).toEqual([4, 4, 3, 3, 3, 3]);
+    expect(FORKS.map(({ id }) => wayStepsOf(id))).toEqual([4, 4, 3, 3, 4, 3]);
     expect(WAY_STEPS).toBe(4);
     expect(WAY_STEP_PRICES.stones).toEqual([150, 250, 500]);
     expect(WAY_STEP_PRICES.barrel).toEqual([200, 300, 500]);

@@ -12,38 +12,33 @@ vi.setConfig({ testTimeout: 60_000 });
 
 /** What a player has at the start of chapter 5. */
 const GUN = {
-  ...{ level: 6, core: "pierce", coreStep: 3, coat: "chili", coatStep: 2 },
-  ...{ barrel: "long", barrelStep: 3, drum: "finale", drumStep: 2 },
+  ...{ level: 6, core: "pierce", coreStep: 3 },
+  ...{ barrel: "long", barrelStep: 3, firefly: true, top: "fan" },
 } as const satisfies Gun;
 
 /** A level of chapter 4 with enemies all over the field. */
 const { level } = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "wild-brook")!;
 
-/**
- * A level of chapter 4 with enemies that stand far apart: the damselflies. Since the wild brook has more enemies
- * (2026-12-21), the fan makes it only about 2 % faster there.
- */
-const reeds = CAMPAIGN_LEVELS.find((entry) => entry.level.id === "reeds")!.level;
-
 describe("the things of the workshops of chapter 5 in a whole game", () => {
-  // The table in `DESIGN.md` has all levels and bosses. Each way is here at the place where it is the better one.
-  it("the fan makes a level of chapter 4 faster", () => {
-    // One game says little: the time of a level changes by 20 % from seed to seed. (Six games of each: the
-    // fan needs 90 % of the time, 2026-12-23. Four games are enough, and faster on the CI.)
-    const seconds = (gun: Gun) =>
-      [3, 4, 5, 6].reduce((sum, seed) => {
-        const game = playLevel("chapter4", reeds, seed, gun);
+  // Each coating on one kind of stones: all pairs take too long here (the table in `DESIGN.md` has them).
+  it.each([
+    { core: "pierce", coat: "chili" },
+    { core: "split", coat: "resin" },
+  ] as const)("the coating $coat on $core stones makes a level faster", ({ core, coat }) => {
+    const play = (gun: Gun) =>
+      [1, 2, 3].reduce((sum, seed) => {
+        const game = playLevel("chapter4", level, seed, { ...GUN, core, ...gun });
         expect(game.won).toBe(true);
         return sum + game.seconds;
       }, 0);
-    expect(seconds({ ...GUN, top: "fan", topStep: 2 })).toBeLessThan(seconds(GUN) * 0.97);
+    expect(play({ coat, coatStep: 2 })).toBeLessThan(play({}) * 0.95);
   });
 
   it("the bot wins with the champagne cork: it hits one enemy after the other", () => {
     const [first = {}, ...next] = wavesOfLevel(level);
     const state = createState(1, first, { next, drops: 1 });
     Object.assign(state.player, {
-      ...{ ...GUN, hasGas: false, special: "cork" },
+      ...{ ...GUN, coat: "chili", hasGas: false, special: "cork" },
       ...({ primary: "seeds", weapon: "seeds" } as const),
     });
     const bot = createBot({ rockets: true });

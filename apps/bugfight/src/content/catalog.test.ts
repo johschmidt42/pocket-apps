@@ -49,7 +49,13 @@ describe("the overview of all that the mechanic sells", () => {
     ]);
     expect(stepsOfWay("split", { pierce: 2 })[0]).toMatchObject({ price: 250 });
     expect(stepsOfWay("pierce", { pierce: 2 })[0]).toMatchObject({ price: 0 });
-    expect(partsOf(stepsOfWay("chili", {}))).toEqual(["chapter4", "chapter4", "chapter4"]);
+    expect(partsOf(stepsOfWay("fan", {}))).toEqual([
+      "chapter4",
+      "chapter4",
+      "chapter4",
+      "chapter4",
+    ]);
+    expect(partsOf(stepsOfWay("chili", {}))).toEqual(["chapter5", "chapter5", "chapter5"]);
   });
 
   test("one of the first two special weapons is free; the others come later, and each one has its own steps", () => {

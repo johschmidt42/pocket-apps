@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SEED_SHOOTER, type SeedBarrel } from "../content/weapons.ts";
 import { FIRST_ANTS } from "../content/waves.ts";
-import { sideStones } from "./attachment.ts";
+import { bounceOffEdge, sideStones } from "./attachment.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
@@ -44,17 +44,20 @@ describe("the fan on the barrel", () => {
     };
   };
 
-  it.each([1, 2, 3])("throws two small stones to the sides with each shot (step %i)", (topStep) => {
-    const { main, side } = shot({ topStep });
-    expect(main).toHaveLength(1);
-    expect(side).toHaveLength(2);
-    for (const stone of side) {
-      expect(stone.damage).toBeCloseTo(main[0]!.damage * fan.damage[topStep - 1]!);
-      expect(stone.radius).toBeCloseTo(main[0]!.radius * fan.size);
-      expect(Math.abs(Math.atan2(stone.speedX, stone.speedY))).toBeCloseTo(fan.angle);
-    }
-    expect(side[0]!.speedX).toBeCloseTo(-side[1]!.speedX);
-  });
+  it.each([1, 2, 3, 4])(
+    "throws two small stones to the sides with each shot (step %i)",
+    (topStep) => {
+      const { main, side } = shot({ topStep });
+      expect(main).toHaveLength(1);
+      expect(side).toHaveLength(2);
+      for (const stone of side) {
+        expect(stone.damage).toBeCloseTo(main[0]!.damage * fan.damage[topStep - 1]!);
+        expect(stone.radius).toBeCloseTo(main[0]!.radius * fan.size);
+        expect(Math.abs(Math.atan2(stone.speedX, stone.speedY))).toBeCloseTo(fan.angle);
+      }
+      expect(side[0]!.speedX).toBeCloseTo(-side[1]!.speedX);
+    },
+  );
 
   it("gives the same two stones to each barrel, also to the two stones of a double one", () => {
     const damage = (barrel: SeedBarrel) => {
@@ -117,4 +120,33 @@ describe("the fan on the barrel", () => {
     const stone = { kind: "stone", damage: 1, radius: 1, y: 0, speed: 1 } as const;
     expect(sideStones({ top: "sight", topStep: 3, x: 0 }, stone)).toEqual([]);
   });
+});
+
+it("lets the small stones bounce once off a side or the top at step 4", () => {
+  const { field } = createState(1, {});
+  const [first] = sideStones(
+    { top: "fan", topStep: 4, x: 0 },
+    { damage: 8, radius: 8, y: 0, speed: 1700 },
+  );
+  const stone = first!;
+  const { speedX, speedY, damage } = stone;
+  bounceOffEdge({ field }, stone);
+  expect(stone.speedX).toBe(speedX);
+  stone.x = field.left - 5;
+  bounceOffEdge({ field }, stone);
+  expect(stone).toMatchObject({ x: field.left, speedX: -speedX, speedY, damage, back: true });
+  // One time only.
+  stone.y = field.top + 5;
+  bounceOffEdge({ field }, stone);
+  expect(stone.speedY).toBe(speedY);
+
+  const over = { ...stone, bank: true as const, y: field.top + 5 };
+  bounceOffEdge({ field }, over);
+  expect(over).toMatchObject({ y: field.top, speedY: -speedY });
+
+  const [plain] = sideStones(
+    { top: "fan", topStep: 3, x: 0 },
+    { damage: 8, radius: 8, y: 0, speed: 1700 },
+  );
+  expect(plain!.bank).toBeUndefined();
 });

@@ -6,11 +6,11 @@ import { NO_INPUT } from "./input.ts";
 import { play, winsEnough } from "./play-testing.ts";
 
 // The hunters from under the water (chapter 4), with the guns of a player there: the fire power 5, the double barrel and the
-// chili core (2026-12-14). The bot won all games with the diving beetles in 23 to 27 seconds (0 to 2 hits) and with the
+// fan (until 102.0, the chili stones: the numbers are from then, 2026-12-14). The bot won all games with the diving beetles in 23 to 27 seconds (0 to 2 hits) and with the
 // water scorpions in 14 to 22 seconds (0 hits). In the mixes with known enemies, it needed 10 to 30 seconds.
 vi.setConfig({ testTimeout: 60_000 });
 
-const GUN = { level: 5, barrel: "double", coat: "chili" } as const;
+const GUN = { level: 5, barrel: "double", top: "fan" } as const;
 const MIXES = [
   ["divingbeetles"],
   ["waterscorpions"],

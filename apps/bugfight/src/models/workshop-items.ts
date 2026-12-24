@@ -574,8 +574,8 @@ const finaleDrum: Part = {
   ],
 };
 
-/** The third place for a talisman: three loops of red thread on a belt. The third one shines. */
-const thirdLoop: Part = {
+/** One more place for a talisman (the second or the third one): loops of red thread on a belt. The new one shines. */
+const extraLoop: Part = {
   name: "body",
   parts: [
     {
@@ -585,11 +585,11 @@ const thirdLoop: Part = {
       color: "#8a5430",
       shine: 0.3,
     },
-    ...[-10, 0, 10].map((x): Part => ({
+    ...[-5, 5].map((x): Part => ({
       name: `loop-${String(x)}`,
       at: [x, -2, 2],
       shape: { kind: "torus", radius: 4.4, tube: 1.4 },
-      color: x === 10 ? "#ffd83a" : "#c8323a",
+      color: x === 5 ? "#ffd83a" : "#c8323a",
       shine: 0.6,
     })),
     ...[0, Math.PI / 2].map((lean): Part => ({
@@ -745,5 +745,5 @@ export const WORKSHOP_ITEMS = {
   cherries: item("item-cherries", "Doppelkirsche", TALISMAN_PARTS.cherries),
   thistle: item("item-thistle", "Distelkopf", TALISMAN_PARTS.thistle),
   tooth: item("item-tooth", "Hirschkäferzahn", TALISMAN_PARTS.tooth),
-  "talisman-place": item("item-talisman-place", "Dritte Schlaufe", thirdLoop),
+  "talisman-place": item("item-talisman-place", "Extra-Schlaufe", extraLoop),
 } satisfies Record<WorkbenchItem, Figure>;

@@ -310,13 +310,13 @@ describe("the workshops with the fork of the drum", () => {
       shelf: ["maple", "nettle"],
       forks: {
         core: "pierce",
-        coat: "none",
+        coat: "chili",
         barrel: "long",
         drum: "plain",
-        top: "none",
+        top: "fan",
         trigger: "plain",
       },
-      ways: { pierce: 2, long: 1 },
+      ways: { pierce: 2, long: 1, chili: 1, fan: 1 },
     });
   const buy = (progress: CampaignProgress, ...items: WorkbenchItem[]) =>
     items.reduce((now, item) => progressAfterBuy(shopOf(plan, now), now, item), progress);
@@ -356,7 +356,7 @@ describe("the workshops with the fork of the drum", () => {
 });
 
 describe("the workshops of chapter 4", () => {
-  const plan = { stock: STOCK_OF_CHAPTER_4, fork: COATING_FORK };
+  const plan = { stock: STOCK_OF_CHAPTER_4, fork: TOP_FORK };
   const PIERCER = progressWith({
     pollen: 0,
     shelf: ["pearl", "airbell"],
@@ -372,52 +372,52 @@ describe("the workshops of chapter 4", () => {
     upgrades: { strength: 4, magazine: 3, charges: 1 },
   });
 
-  it("have the fork of the coating: the way goes on top of his stones", () => {
+  it("have the fork of the attachment: the way goes on top of his barrel", () => {
     const shop = shopOf(plan, PIERCER);
-    expect(openForkIn(shop, PIERCER)).toBe(COATING_FORK);
-    const chosen = progressAfterBuy(shop, PIERCER, "chili");
+    expect(openForkIn(shop, PIERCER)).toBe(TOP_FORK);
+    const chosen = progressAfterBuy(shop, PIERCER, "fan");
     expect(chosen).toMatchObject({
       forks: {
         core: "pierce",
-        coat: "chili",
+        coat: "none",
         barrel: "double",
         drum: "refill",
-        top: "none",
+        top: "fan",
         trigger: "plain",
       },
-      ways: { pierce: 3, chili: 1, double: 2, refill: 1 },
+      ways: { pierce: 3, fan: 1, double: 2, refill: 1 },
       pollen: 0,
     });
     expect(openForkIn(shop, chosen)).toBeNull();
   });
 
-  it("sell the other coating for many pollen, and all steps of the stones under it", () => {
+  it("sell the other attachment for many pollen, and all steps of the stones", () => {
     const one = progressWith({
       ...PIERCER,
       pollen: 1000,
-      ways: { ...PIERCER.ways, pierce: 1, chili: 1 },
-      forks: { ...PIERCER.forks, coat: "chili" },
+      ways: { ...PIERCER.ways, pierce: 1, fan: 1 },
+      forks: { ...PIERCER.forks, top: "fan" },
     });
     const shop = shopOf(plan, one);
     expect(openForkIn(shop, one)).toBeNull();
-    expect(stateOf(shop, one, "chili")).toMatchObject({ price: WAY_STEP_PRICES.coating[0] });
-    expect(stateOf(shop, one, "resin")).toMatchObject({ price: WAY_PRICE });
+    expect(stateOf(shop, one, "fan")).toMatchObject({ price: WAY_STEP_PRICES.top[0] });
+    expect(stateOf(shop, one, "sight")).toMatchObject({ price: WAY_PRICE });
     expect(stateOf(shop, one, "split")).toMatchObject({ price: WAY_PRICE });
-    // He uses the new coating at once, on the same stones, and owns both.
-    expect(progressAfterBuy(shop, one, "resin")).toMatchObject({
+    // He uses the new attachment at once, on the same barrel, and owns both.
+    expect(progressAfterBuy(shop, one, "sight")).toMatchObject({
       pollen: 1000 - WAY_PRICE,
-      forks: { core: "pierce", coat: "resin" },
-      ways: { pierce: 1, chili: 1, resin: 1 },
+      forks: { core: "pierce", top: "sight" },
+      ways: { pierce: 1, fan: 1, sight: 1 },
     });
     const second = progressAfterBuy(shop, one, "pierce");
-    expect(second).toMatchObject({ ways: { pierce: 2 }, forks: { core: "pierce", coat: "chili" } });
+    expect(second).toMatchObject({ ways: { pierce: 2 }, forks: { core: "pierce", top: "fan" } });
     const third = progressAfterBuy(shop, second, "pierce");
     expect(third.ways.pierce).toBe(3);
     expect(stateOf(shop, third, "pierce")).toMatchObject({ price: WAY_STEP_PRICES.stones[2] });
   });
 
   it("sell one more step of the strength, the magazine and the barrel, and the touch-me-not, but no drum", () => {
-    const rich = progressWith({ ...PIERCER, pollen: 2000, ways: { ...PIERCER.ways, resin: 1 } });
+    const rich = progressWith({ ...PIERCER, pollen: 2000, ways: { ...PIERCER.ways, sight: 1 } });
     const shop = shopOf(plan, rich);
     expect(stateOf(shop, rich, "strength")).toMatchObject({ price: 500 });
     expect(stateOf(shop, rich, "magazine")).toMatchObject({ price: 450 });
@@ -432,11 +432,11 @@ describe("the workshops of chapter 4", () => {
     expect(stateOf(shop, strong, "strength")).toEqual({ kind: "most" });
   });
 
-  it("have no coating before its fork", () => {
+  it("have no attachment before its fork", () => {
     const early = shopOf({ stock: STOCK_OF_CHAPTER_3 }, PIERCER);
     const items = offersIn(early, PIERCER).map(({ item }) => item);
     expect(items).toContain("split");
-    expect(items).not.toContain("chili");
+    expect(items).not.toContain("fan");
   });
 });
 
@@ -446,35 +446,48 @@ describe("the workshops of chapter 5", () => {
   });
   const owner = progressWith({
     pollen: 2000,
-    ways: { pierce: 3, double: 3, refill: 2, chili: 1 },
+    ways: { pierce: 3, double: 3, refill: 2, fan: 1 },
     forks: {
       core: "pierce",
       barrel: "double",
       drum: "refill",
-      coat: "chili",
-      top: "none",
+      coat: "none",
+      top: "fan",
       trigger: "plain",
     },
   });
 
-  it("have the fork of the attachment first: the way goes on top of all other parts", () => {
-    const fork: Shop = { ...shopWith("fork"), fork: TOP_FORK };
-    expect(openForkIn(fork, owner)).toBe(TOP_FORK);
-    const sight = progressAfterBuy(fork, owner, "sight");
-    expect(sight.pollen).toBe(2000);
-    expect(sight.forks).toEqual({ ...owner.forks, top: "sight" });
-    expect(stateOf(fork, sight, "fan")).toMatchObject({ kind: "price", price: WAY_PRICE });
+  it("have the fork of the coating first: the way goes on top of all other parts", () => {
+    const fork: Shop = { ...shopWith("fork"), fork: COATING_FORK };
+    expect(openForkIn(fork, owner)).toBe(COATING_FORK);
+    const resin = progressAfterBuy(fork, owner, "resin");
+    expect(resin.pollen).toBe(2000);
+    expect(resin.forks).toEqual({ ...owner.forks, coat: "resin" });
+    expect(stateOf(fork, resin, "chili")).toMatchObject({ kind: "price", price: WAY_PRICE });
   });
 
-  it("sell all steps of the attachment in each workshop, and the cork after the fork", () => {
-    let progress = progressAfterBuy({ ...shopWith("fork"), fork: TOP_FORK }, owner, "fan");
+  it("sell all steps of the coating in each workshop, and the cork after the fork", () => {
+    let progress = progressAfterBuy({ ...shopWith("fork"), fork: COATING_FORK }, owner, "chili");
     expect(stateOf(shopWith("fork"), progress, "cork")).toBeUndefined();
     expect(stateOf(shopWith("first"), progress, "cork")).toMatchObject({ kind: "price" });
-    progress = progressAfterBuy(shopWith("first"), progress, "fan");
-    progress = progressAfterBuy(shopWith("first"), progress, "fan");
-    expect(progress.ways.fan).toBe(3);
-    expect(progress.pollen).toBe(2000 - WAY_STEP_PRICES.top[0]! - WAY_STEP_PRICES.top[1]!);
-    expect(stateOf(shopWith("third"), progress, "fan")).toEqual({ kind: "all" });
+    progress = progressAfterBuy(shopWith("first"), progress, "chili");
+    progress = progressAfterBuy(shopWith("first"), progress, "chili");
+    expect(progress.ways.chili).toBe(3);
+    expect(progress.pollen).toBe(2000 - WAY_STEP_PRICES.coating[0]! - WAY_STEP_PRICES.coating[1]!);
+    expect(stateOf(shopWith("third"), progress, "chili")).toEqual({ kind: "all" });
+  });
+
+  it("give the attachment to a save from before 102.0 that took the coating in chapter 4", () => {
+    const fork: Shop = { ...shopWith("fork"), fork: COATING_FORK };
+    const old = progressWith({
+      ...owner,
+      ways: { pierce: 3, double: 3, chili: 1 },
+      forks: { ...owner.forks, coat: "chili", top: "none" },
+    });
+    expect(openForkIn(fork, old)).toBe(TOP_FORK);
+    const chosen = progressAfterBuy(fork, old, "sight");
+    expect(chosen.forks).toMatchObject({ coat: "chili", top: "sight" });
+    expect(openForkIn(fork, chosen)).toBeNull();
   });
 });
 

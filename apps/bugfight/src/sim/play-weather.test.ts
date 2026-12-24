@@ -20,7 +20,7 @@ function playHazard(
   input: (state: GameState) => Input,
 ): GameState {
   const state = createState(seed, waveOfHazard(hazard), { budget: POLLEN[hazard] });
-  const gun = { level: 5, barrel: "double", core: "pierce", coreStep: 3, coat: "chili" };
+  const gun = { level: 5, barrel: "double", core: "pierce", coreStep: 3, top: "fan" };
   Object.assign(state.player, { weapon: "seeds", primary: "seeds", hasGas: false, ...gun });
   while (state.over === null && state.tick < 100 * TICKS_PER_SECOND) step(state, input(state));
   return state;

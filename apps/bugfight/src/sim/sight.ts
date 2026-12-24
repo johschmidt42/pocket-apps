@@ -1,9 +1,11 @@
 import { ofStep, SEED_SHOOTER } from "../content/weapons.ts";
 import type { SimEvent } from "./events.ts";
-import { TICKS_PER_SECOND } from "./field.ts";
-import type { Enemy, GameState } from "./state.ts";
+import { TICK_SECONDS, TICKS_PER_SECOND } from "./field.ts";
+import { isReachable, simOf } from "./enemy-kinds.ts";
+import { isFriendShot, isSpared } from "./friend-shots.ts";
+import type { Enemy, GameState, Seed } from "./state.ts";
 
-// The sight ("Visier", an attachment, the other way of the fork of chapter 5) on the barrel of the "Kernspucker". Each
+// The sight ("Visier", an attachment, the other way of the fork of chapter 4) on the barrel of the "Kernspucker". Each
 // stone that hits the same enemy makes the next stones a little stronger on it. It works on a boss too (the user, 2026-12-22).
 
 /**
@@ -62,4 +64,43 @@ export function fadeSights(state: GameState): void {
     kept += 1;
   }
   state.sighted.length = kept;
+}
+
+/** The turn from the way of a stone to an enemy, from -π to π. Positive: to the right. */
+function turnTo({ x, y, speedX, speedY }: Seed, enemy: Enemy): number {
+  const turn = Math.atan2(enemy.x - x, enemy.y - y) - Math.atan2(speedX, speedY);
+  return Math.atan2(Math.sin(turn), Math.cos(turn));
+}
+
+/**
+ * The step 4 of the sight: for one tick, each stone of Seven bends a little to the marked enemy that is nearest to its way. A
+ * splinter has its own goal. An enemy that punishes a hit (`isSpared()`) does not pull the stones: only the player decides that.
+ */
+export function steerToMarks(state: GameState): void {
+  const { step, marks, turn: most, cone } = SEED_SHOOTER.sight.home;
+  if (state.player.top !== "sight" || state.player.topStep < step) return;
+  const goals = state.enemies.filter(
+    (enemy) =>
+      state.sighted.some(({ id, hits }) => id === enemy.id && hits >= marks) &&
+      isReachable(enemy) &&
+      simOf(enemy.kind).solid?.(enemy) !== true &&
+      !isSpared(enemy),
+  );
+  if (goals.length === 0) return;
+  for (const seed of state.seeds) {
+    if (isFriendShot(seed) || seed.kind === "splinter") continue;
+    let best: number | null = null;
+    for (const goal of goals) {
+      if (seed.hit.includes(goal.id)) continue;
+      const turn = turnTo(seed, goal);
+      if (Math.abs(turn) <= Math.abs(best ?? cone)) best = turn;
+    }
+    if (best === null) continue;
+    const limit = most * TICK_SECONDS;
+    const direction =
+      Math.atan2(seed.speedX, seed.speedY) + Math.min(Math.max(best, -limit), limit);
+    const speed = Math.hypot(seed.speedX, seed.speedY);
+    seed.speedX = Math.sin(direction) * speed;
+    seed.speedY = Math.cos(direction) * speed;
+  }
 }
