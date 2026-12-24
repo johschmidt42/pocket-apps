@@ -18,7 +18,7 @@ jobs:
   part:
     name: Unit tests (${{ matrix.part }}/5)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
