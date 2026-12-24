@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { CADDIS as BOSS, CADDIS_NET as NET, CADDIS_THING as THING } from "../content/caddis.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
-import { caddisOf, fitPiece, lookOfPlace, PIECES, setHouse } from "./caddis-house.ts";
+import { caddisOf, fitPiece, lifeOf, lookOfPlace, PIECES, setHouse } from "./caddis-house.ts";
 import { netsOf, spinNet, stopAtNets } from "./caddis-nets.ts";
 import {
   bringThing,
@@ -132,6 +132,14 @@ describe("the things of the Master Builder", () => {
     const { state, boss, things } = fight();
     bringThing(state, boss, "glass", 0);
     expect(hurt(state, things()[0]!, 1000, [])).toBe(true);
+  });
+
+  test("the things are tough: a loose piece has more life than in the house, and a stone takes a few hits", () => {
+    const { state, boss, things } = fight();
+    bringThing(state, boss, "glass", 0);
+    expect(things()[0]!.hitPoints).toBeGreaterThan(lifeOf("glass"));
+    throwStone(state, { x: 0, y: 200 }, skipWay({ x: 0, y: 200 }, { x: 0, y: -100 }));
+    expect(hurt(state, things()[1]!, 50, [])).toBe(false);
   });
 });
 

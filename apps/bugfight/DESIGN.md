@@ -3391,6 +3391,8 @@ In its weak moments, a touch of it does not hurt. So the player can go near and 
 
 This was with 4800 hit points. In the campaign, the player also has the third step of his stones: the fight took only 49 s. Now the larva has 6600 hit points and each piece of its case 88 (before: 72). With the weapons of chapter 4, the bot won 24 of 24 games in 51 to 94 s, mostly in about 65 s.
 
+**Tougher things (102.1, the user, 2026-12-24).** All things that lie in the water or fly have 3 times as many hit points: stone 78, button 450, bottle cap 780, marble 510, lead 1260, and a loose piece 1.2 times the life of the same piece in the house (before: 0.4). The pieces of the house and the nets did not change. The bot with the weapons of chapter 4 won 24 of 24 games. With the double barrel and the fan, a fight takes 73 s (before: 66) and it keeps 3.5 spots (before: 4.3). With the long barrel and the sight, 60 s (before: 56) and 5.1 spots (before: 5.6).
+
 The wrecking ball took the place of a row of sticks with one gap (the user, 2026-12-14: "kann weg und mit was anderem ersetzt werden (andere gefährliche attacke)"). With it, the second step of the piercing stones and the double barrel, the bot won 8 of 8 games in 58 to 76 s and kept 3 to 5 spots.
 
 A player who does nothing dies after 38 to 45 s. A player who only fires and does not move dies after 58 to 97 s, in phase 2. Most hits on the bot come from the darts and the snail shell, and in phase 1 from the stones.

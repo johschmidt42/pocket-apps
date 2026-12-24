@@ -120,10 +120,10 @@ export const CADDIS = {
   naked: { apart: 34, neck: 92, wave: 0.3, wavesPerSecond: 1.9, bend: 0.95, stiff: 7 },
   /**
    * A piece of the house: its hit points. Each look takes a part of them (`PIECE_LIFE`). A piece that it glued on again is
-   * weaker (`mended`), and one that lies in the water has only `loose` of them. When a piece breaks off, the glue of the pieces
+   * weaker (`mended`), and one that lies in the water has `loose` of them. When a piece breaks off, the glue of the pieces
    * beside it tears: they lose `tear` of their full life, but never the last of it.
    */
-  piece: { hitPoints: 88, mended: 0.75, loose: 0.4, tear: 0.35 },
+  piece: { hitPoints: 88, mended: 0.75, loose: 1.2, tear: 0.35 },
   /**
    * The damage on its soft body through a hole, in its weak moments (`open`), without its house (`naked`), on its hard head
    * while it has a house, and of a blast (it finds more than one hole at a time).
@@ -314,17 +314,17 @@ export const PIECE_LIFE: Record<CaddisLook, number> = {
  */
 export const CADDIS_THING = {
   radius: 27,
-  hitPoints: 25,
+  hitPoints: 75,
   drift: 52,
   offSeconds: 0.55,
   splash: { least: 60, most: 170, down: 85 },
   reelSeconds: 1.05,
-  /** The sizes and the hit points of the things that it throws. */
-  stone: { radius: 24, hitPoints: 26 },
-  button: { radius: 46, hitPoints: 150 },
-  cap: { radius: 62, hitPoints: 260 },
-  marble: { radius: 36, hitPoints: 170 },
-  lead: { radius: 48, hitPoints: 420 },
+  /** The sizes and the hit points of the things that it throws (3 times as many since 102.1: they broke too easily). */
+  stone: { radius: 24, hitPoints: 78 },
+  button: { radius: 46, hitPoints: 450 },
+  cap: { radius: 62, hitPoints: 780 },
+  marble: { radius: 36, hitPoints: 510 },
+  lead: { radius: 48, hitPoints: 1260 },
 };
 
 /**
