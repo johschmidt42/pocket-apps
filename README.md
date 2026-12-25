@@ -123,6 +123,7 @@ brew install pnpm
 pnpm install
 pnpm e2e:install                  # test browsers, once
 pnpm --filter app-ideen dev       # dev server for one app
+pnpm check:app <app>              # all checks for one app
 pnpm check                        # typecheck, lint, format, unit tests
 pnpm e2e                          # build, then browser tests
 pnpm build                        # builds release/index.html and release/<app>.html

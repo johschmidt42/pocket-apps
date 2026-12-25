@@ -1,5 +1,6 @@
 // Collects the built app files and the launcher in release/.
 // Run `pnpm build`. It builds all apps and the launcher, then it calls this file.
+// With the name of an app, it takes only this app and the launcher (see check-app.mjs).
 // Each dist/ holds index.html and the files of the PWA (manifest, icons). They keep their paths.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -35,7 +36,8 @@ function copyBuild(dir, page) {
 rmSync(releaseDir, { recursive: true, force: true });
 mkdirSync(releaseDir);
 
-const apps = listApps();
+const only = process.argv[2];
+const apps = listApps().filter(({ name }) => only === undefined || name === only);
 for (const app of apps) copyBuild(join(ROOT_DIR, "apps", app.name), `${app.name}.html`);
 copyBuild(join(ROOT_DIR, "launcher"), "index.html");
 copyFileSync(
