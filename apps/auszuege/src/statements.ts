@@ -137,7 +137,7 @@ export type FoundBooking = { statement: Statement; booking: Booking };
 function matches(booking: Booking, words: readonly string[]): boolean {
   const amount = (Math.abs(booking.amountCents) / 100).toFixed(2).replace(".", ",");
   const text =
-    `${booking.party} ${booking.purpose} ${booking.type} ${amount} ${booking.date.split("-").toReversed().join(".")}`.toLowerCase();
+    `${booking.party} ${booking.purpose} ${booking.type} ${booking.note} ${amount} ${booking.date.split("-").toReversed().join(".")}`.toLowerCase();
   return words.every((word) => text.includes(word));
 }
 
@@ -185,6 +185,25 @@ export function saveStatements(
       ...statements.filter(({ id }) => !known.has(id)),
     ],
   });
+}
+
+/** Changes the note of a statement, or of one of its bookings. */
+export function setNote(
+  data: StatementData,
+  target: { statementId: string; bookingId: string | null },
+  note: string,
+): StatementData {
+  return {
+    ...data,
+    statements: data.statements.map((statement) => {
+      if (statement.id !== target.statementId) return statement;
+      if (target.bookingId === null) return { ...statement, note };
+      const bookings = statement.bookings.map((booking) =>
+        booking.id === target.bookingId ? { ...booking, note } : booking,
+      );
+      return { ...statement, bookings };
+    }),
+  };
 }
 
 export function removeStatement(data: StatementData, id: string): StatementData {

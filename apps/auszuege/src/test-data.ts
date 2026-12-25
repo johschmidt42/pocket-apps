@@ -26,6 +26,7 @@ export const RENT: Booking = {
   party: "Hausverwaltung Muster",
   purpose: "Miete Januar",
   type: "Dauerauftrag",
+  note: "",
   page: 1,
 };
 
@@ -36,6 +37,7 @@ export const SALARY: Booking = {
   party: "Beispiel GmbH",
   purpose: "Gehalt 01/2024",
   type: "",
+  note: "",
   page: null,
 };
 
@@ -49,6 +51,7 @@ export const JANUARY: Statement = {
   closingCents: 270_000,
   bookings: [RENT, SALARY],
   holdings: [],
+  note: "",
   file: {
     name: "2024-01-31-dkb-tagesgeld-2051.pdf",
     originalName: "2024-01-31-dkb-tagesgeld-2051.pdf",
@@ -112,6 +115,7 @@ export const DEPOT_2023: Statement = {
       valueCents: 20_000,
     },
   ],
+  note: "",
   file: JANUARY.file,
 };
 
@@ -123,7 +127,7 @@ export function testData(): StatementData {
 export function fileText(data: StatementData): string {
   return JSON.stringify({
     app: "auszuege",
-    schemaVersion: 1,
+    schemaVersion: 2,
     savedWith: "1.0",
     savedAt: "2026-12-24T12:00:00.000Z",
     data,

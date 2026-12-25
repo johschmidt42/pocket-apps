@@ -4,6 +4,7 @@ import { Button } from "@pocket-apps/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@pocket-apps/ui/components/card";
 import { Input } from "@pocket-apps/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@pocket-apps/ui/components/native-select";
+import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { X } from "lucide-react";
 import { isDepot, shortNumber } from "./accounts.ts";
 import { BookingRows } from "./booking-rows.tsx";
@@ -30,7 +31,8 @@ export type StatementFieldsProps = {
   onRemove: (() => void) | null;
 };
 
-type TextField = "bank" | "name" | "number" | "label" | "from" | "to" | "opening" | "closing";
+type TextField =
+  "bank" | "name" | "number" | "label" | "from" | "to" | "opening" | "closing" | "note";
 
 /** The inputs of one statement: its account, its balances, and its bookings or securities. */
 export function StatementFields({
@@ -156,6 +158,9 @@ export function StatementFields({
             <Input {...inputProps("label")} placeholder="z. B. 2/2024" />
           </FormField>
         </FieldPair>
+        <FormField id={id("note")} label="Notiz (optional)">
+          <Textarea {...inputProps("note")} />
+        </FormField>
         <SumCheck difference={draftDifference(draft)} depot={depot} />
         {duplicate && (
           <p role="status" className="rounded-xl bg-muted px-3 py-2 text-sm">

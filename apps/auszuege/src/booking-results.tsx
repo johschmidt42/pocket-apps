@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { FlowAmount } from "./flow-amount.tsx";
 import { FlowTotals } from "./flow-totals.tsx";
 import { countText, formatDay } from "./format.ts";
+import { NoteLine } from "./note-line.tsx";
 import type { Statement } from "./schema.ts";
 import { flowOf, searchBookings } from "./statements.ts";
 
@@ -58,6 +59,7 @@ export function BookingResults({ statements, query, onOpen }: BookingResultsProp
                     {formatDay(booking.date)}
                     {booking.purpose !== "" && ` · ${booking.purpose}`}
                   </span>
+                  {booking.note !== "" && <NoteLine note={booking.note} />}
                 </span>
                 <FlowAmount cents={booking.amountCents} className="font-semibold" />
                 <ChevronRight

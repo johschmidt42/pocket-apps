@@ -39,6 +39,12 @@ describe("the same account", () => {
     expect(isSameAccount(SAVINGS, { ...SAVINGS, ...change })).toBe(same);
   });
 
+  it("can have hidden digits, written in two ways", () => {
+    const card = { ...SAVINGS, kind: "card" as const, number: "499898XXXXXX1234" };
+    expect(isSameAccount(card, { ...card, number: "499898******1234" })).toBe(true);
+    expect(isSameAccount(card, { ...card, number: "499898******1235" })).toBe(false);
+  });
+
   it("is found in the data, and gets a new name", () => {
     const data = testData();
     expect(findAccount(data.accounts, { ...DEPOT, number: "" })?.id).toBe("a2");

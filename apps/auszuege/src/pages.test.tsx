@@ -166,6 +166,35 @@ describe("a statement", () => {
     expect(screen.getByText(/ergeben den Depotwert/)).toBeInTheDocument();
   });
 
+  it("gets notes: for itself and for a booking", async () => {
+    fakeObjectUrls();
+    const { user, folder } = await openApp();
+    await user.click(savingsButton());
+    await user.click(screen.getByRole("button", { name: /01\.01\..*31\.01\.|Januar 2024/ }));
+    await user.click(screen.getByRole("button", { name: "Notiz hinzufügen" }));
+    await user.type(screen.getByLabelText("Deine Notiz"), " Umzug ");
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    await user.click(
+      screen.getByRole("button", { name: "Notiz hinzufügen: Hausverwaltung Muster, 15.01.2024" }),
+    );
+    await user.type(screen.getByLabelText("Deine Notiz"), "zu viel");
+    await user.click(screen.getByRole("button", { name: "Speichern" }));
+    await waitForSaved(folder, ({ statements: [first] }) => {
+      expect([first?.note, first?.bookings[0]?.note]).toEqual(["Umzug", "zu viel"]);
+    });
+    // The lists show the notes.
+    await user.click(screen.getByRole("button", { name: "Zurück zum Konto" }));
+    expect(screen.getByRole("list", { name: "Auszüge 2024" })).toHaveTextContent("Notiz: Umzug");
+    await user.type(screen.getByLabelText("Buchungen suchen"), "zu viel");
+    const found = screen.getByRole("list", { name: "Gefundene Buchungen" });
+    expect(found).toHaveTextContent("Notiz: zu viel");
+    await user.click(within(found).getByRole("button"));
+    await user.click(screen.getByRole("button", { name: "Notiz ändern: zu viel" }));
+    await user.click(screen.getByRole("button", { name: "Notiz löschen" }));
+    expect(screen.queryByText("zu viel")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Notiz ändern: Umzug" })).toBeInTheDocument();
+  });
+
   it("without content says so", async () => {
     const { accountId, id } = JANUARY;
     const empty = { ...JANUARY, bookings: [], openingCents: null, file: null };

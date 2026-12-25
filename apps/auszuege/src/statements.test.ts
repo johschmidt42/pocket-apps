@@ -10,6 +10,7 @@ import {
   removeStatement,
   saveStatements,
   searchBookings,
+  setNote,
   takenNames,
 } from "./statements.ts";
 import type { Statement } from "./schema.ts";
@@ -128,6 +129,15 @@ describe("searchBookings", () => {
 });
 
 describe("changes", () => {
+  it("changes the note of a statement or of a booking, and finds it", () => {
+    const own = setNote(testData(), { statementId: "s1", bookingId: null }, "Umzug");
+    expect(own.statements.map(({ note }) => note)).toEqual(["Umzug", "", ""]);
+    const { statements } = setNote(own, { statementId: "s1", bookingId: "b1" }, "zu viel");
+    expect(statements[0]?.bookings.map(({ note }) => note)).toEqual(["zu viel", ""]);
+    expect(statements.slice(1)).toEqual(testData().statements.slice(1));
+    expect(searchBookings(statements, "miete VIEL")).toHaveLength(1);
+  });
+
   it("finds a duplicate, but not the statement itself", () => {
     const same = { accountId: "a1", to: "2024-01-31" };
     expect(duplicateOf(testData(), same, null)?.id).toBe("s1");

@@ -1,5 +1,6 @@
 import { EuroInput, parseEuro } from "@pocket-apps/core/euro";
 import { Input } from "@pocket-apps/ui/components/input";
+import { Textarea } from "@pocket-apps/ui/components/textarea";
 import { emptyBooking, fieldId, type BookingDraft, type DraftProblem } from "./draft.ts";
 import { EditRows } from "./edit-rows.tsx";
 import { FieldPair } from "./field-pair.tsx";
@@ -64,6 +65,9 @@ export function BookingRows({ rows, disabled, problem, onRows }: BookingRowsProp
             </FieldPair>
             <FormField id={fieldId(row.key, "purpose")} label="Verwendungszweck">
               <Input {...inputProps("purpose")} />
+            </FormField>
+            <FormField id={fieldId(row.key, "note")} label="Notiz (optional)">
+              <Textarea {...inputProps("note")} />
             </FormField>
           </>
         );
