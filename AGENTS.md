@@ -43,6 +43,7 @@ Install the test browsers once: `pnpm e2e:install`.
 | ------------------------------------------ | ----------------------------------------------------------------- |
 | `pnpm install`                             | Install all dependencies.                                         |
 | `pnpm --filter <app> dev`                  | Start the dev server for one app, e.g. `app-ideen` or `launcher`. |
+| `pnpm check:app <app>`                     | All checks for one app: also its build and its browser tests.     |
 | `pnpm check`                               | Typecheck, lint, format check, unit tests with coverage.          |
 | `pnpm build`                               | Build all apps and the launcher into `release/`.                  |
 | `pnpm serve`                               | Serve `release/` at `http://localhost:4173/pocket-apps/`.         |
@@ -106,6 +107,7 @@ packages/vite-config/      Shared Vite config. Reads app info and pocket-apps.co
   pwa.js                   The PWA files of an app: manifest, icons from the emoji, theme color.
   service-worker.js        The one service worker of the site (release/sw.js). Apps start from the copy.
 pocket-apps.config.json    Settings for all apps, for example the back link.
+scripts/check-app.mjs      Checks one app (`pnpm check:app <app>`).
 scripts/build-release.mjs  Copies the built files and the service worker to release/.
 scripts/serve-release.mjs  Serves release/ at http://localhost:4173/pocket-apps/ (`pnpm serve`).
 e2e/                       Browser tests (Playwright) for the files in release/.
@@ -343,7 +345,7 @@ Browser tests:
 4. For a stateful app, set `app` in `schema.ts` to the package name. Start at schema version 1 with no migrations.
 5. Run `pnpm install`.
 6. Write the app, its unit tests and, for a stateful app, `e2e/<name>.spec.ts`.
-7. Run `pnpm check:all`. The launcher shows the new app automatically.
+7. Run `pnpm check:app <name>`. The launcher shows the new app automatically.
 8. Add the app to the table in `README.md`.
 
 A new app needs no decision entry.
@@ -408,13 +410,23 @@ To check: `gh run list --workflow "CD - Release" --limit 3`. To publish again, r
 
 ## Definition of done
 
-The checks depend on the size of the change:
+First, find the command for the check:
 
-| Change        | Example                                   | Checks                                                       |
-| ------------- | ----------------------------------------- | ------------------------------------------------------------ |
-| Small (x.1)   | A text, a bug fix, one button             | A test for the fix. `pnpm check` passes. CI runs `pnpm e2e`. |
-| Feature (x.0) | A new dialog, a new AI feature, a new app | `pnpm check:all` passes. Look at the UI in Chrome.           |
-| New pattern   | A new library, new behavior in `core`     | As a feature. Also a decision entry in `docs/decisions.md`.  |
+- **The change is only in one app** (`apps/<app>/`, `e2e/<app>.spec.ts` and its text in the docs): run `pnpm check:app <app>`. Do not run `pnpm check` or `pnpm check:all`: they also test all other apps, and `bugfight` alone has most of the tests. If the change is in two or three apps, run the command once for each app.
+- **The change is in shared code** (`packages/`, `launcher/`, `scripts/`, the dependencies or a config file of the repository): run `pnpm check:all`. Such a change can break each app.
+- While you work, run only the tests that you need, for example `pnpm vitest run apps/<app>`.
+
+The CI always checks all apps before a release.
+
+`pnpm check:app` shows the coverage of the app, but it does not stop below 95 % lines or 90 % branches: these limits are for all apps together, and the CI checks them. Test your new code, so that the numbers of the app do not go down. The 100 % for `schema.ts`, `data-shape.ts` and the migrations still stops the check.
+
+The other checks depend on the size of the change:
+
+| Change        | Example                                   | Checks                                                      |
+| ------------- | ----------------------------------------- | ----------------------------------------------------------- |
+| Small (x.1)   | A text, a bug fix, one button             | A test for the fix. The command above passes.               |
+| Feature (x.0) | A new dialog, a new AI feature, a new app | The command above passes. Look at the UI in Chrome.         |
+| New pattern   | A new library, new behavior in `core`     | As a feature. Also a decision entry in `docs/decisions.md`. |
 
 - A small change to the layout or the styles also needs a look at the UI in Chrome.
 - `CD - Release` publishes only after all CI pipelines pass. Thus a small change cannot reach GitHub Pages without the browser tests.
