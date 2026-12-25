@@ -2,10 +2,26 @@ import { Badge } from "@pocket-apps/ui/components/badge";
 import { FlowAmount } from "./flow-amount.tsx";
 import { FlowIcon } from "./flow-icon.tsx";
 import { formatDay } from "./format.ts";
+import { NoteButton } from "./note-button.tsx";
 import type { Booking } from "./schema.ts";
 
-/** Bookings below each other: the day, who, for what, and the amount. */
-export function BookingList({ bookings }: { bookings: readonly Booking[] }) {
+export type BookingListProps = {
+  bookings: readonly Booking[];
+  onNote: (bookingId: string, note: string) => void;
+};
+
+/** Bookings below each other: the day, who, for what, the note, and the amount. */
+export function BookingList({ bookings, onNote }: BookingListProps) {
+  const noteButton = (booking: Booking) => (
+    <NoteButton
+      note={booking.note}
+      about={`${booking.party || booking.type || "Buchung"}, ${formatDay(booking.date)}`}
+      compact
+      onSave={(note) => {
+        onNote(booking.id, note);
+      }}
+    />
+  );
   return (
     <ul aria-label="Buchungen" className="flex flex-col divide-y">
       {bookings.map((booking) => (
@@ -25,8 +41,12 @@ export function BookingList({ bookings }: { bookings: readonly Booking[] }) {
                 <Badge variant="secondary">{booking.type}</Badge>
               )}
             </span>
+            {booking.note !== "" && <div className="pt-1">{noteButton(booking)}</div>}
           </div>
-          <FlowAmount cents={booking.amountCents} className="font-semibold" />
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <FlowAmount cents={booking.amountCents} className="font-semibold" />
+            {booking.note === "" && noteButton(booking)}
+          </div>
         </li>
       ))}
     </ul>

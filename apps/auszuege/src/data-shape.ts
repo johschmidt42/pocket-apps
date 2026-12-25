@@ -3,6 +3,7 @@
 import { defineDataSchema } from "@pocket-apps/core/data-file/shape";
 import { MAX_CENTS } from "@pocket-apps/core/euro/cents";
 import { z } from "zod";
+import { toV2 } from "./migrations/to-v2.ts";
 
 /** The kinds of an account. A "depot" has securities, all others have bookings. */
 export const ACCOUNT_KINDS = ["giro", "savings", "fixed", "card", "other", "depot"] as const;
@@ -34,6 +35,8 @@ const bookingSchema = z.object({
   purpose: z.string(),
   /** For example "Überweisung" or "Lastschrift". */
   type: z.string(),
+  /** A note of the user. Empty: no note. */
+  note: z.string(),
   /** The page of the file. `null`: not known. */
   page: pageSchema,
 });
@@ -75,6 +78,8 @@ const statementSchema = z.object({
   closingCents: centsSchema,
   bookings: z.array(bookingSchema),
   holdings: z.array(holdingSchema),
+  /** A note of the user. Empty: no note. */
+  note: z.string(),
   file: statementFileSchema.nullable(),
 });
 
@@ -96,6 +101,6 @@ export const schema = defineDataSchema<StatementData>({
   app: "auszuege",
   validate: statementDataSchema,
   initial: () => ({ accounts: [], statements: [] }),
-  // Version 1 has no migrations. Append new ones at the end. Never change old ones.
-  migrations: [],
+  // Append new ones at the end. Never change old ones.
+  migrations: [toV2],
 });

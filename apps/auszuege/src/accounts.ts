@@ -34,9 +34,13 @@ export function formatNumber(number: string): string {
   return looksLikeIban(number) ? number.replace(/(.{4})(?=.)/g, "$1 ") : number;
 }
 
-/** The number of a German account in its IBAN: the last 10 digits, without the zeros at the start. */
+/**
+ * The number of a German account in its IBAN: the last 10 digits, without the zeros at the start.
+ * A bank hides digits of a card with "X" or "*": "4998XXXX1234" and "4998****1234" are the same.
+ */
 function accountPart(number: string): string {
-  return (looksLikeIban(number) ? number.slice(-10) : number).replace(/^0+/, "");
+  const part = looksLikeIban(number) ? number.slice(-10) : number.replace(/[X*]{2,}/g, "*");
+  return part.replace(/^0+/, "");
 }
 
 /** What tells accounts apart. */

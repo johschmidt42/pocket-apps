@@ -3,51 +3,19 @@
 import { centsToInput } from "@pocket-apps/core/euro";
 import { newId } from "@pocket-apps/core/new-id";
 import { z } from "zod";
+import { statementAnswerSchema, type StatementAnswer } from "./answer-shape.ts";
 import { cleanNumber, findAccount } from "./accounts.ts";
 import { numberToInput, type Draft, type StatementDraft } from "./draft.ts";
-import { KIND_LABELS } from "./format.ts";
+import { formatDay, KIND_LABELS } from "./format.ts";
 import { READ_INSTRUCTIONS } from "./read-instructions.ts";
-import { ACCOUNT_KINDS, type Statement, type StatementData } from "./schema.ts";
+import type { Statement, StatementData } from "./schema.ts";
 
-/** The answer of the AI. All amounts are in euros. Empty fields are `null`: OpenAI needs every field. */
+/** The answer of the AI. See `answer-shape.ts` for one statement. */
 export const aiAnswerSchema = z.object({
   status: z.enum(["statement", "no_statement"]),
   /** Only for "no_statement": what the AI saw, in German. */
   message: z.string().nullable(),
-  statements: z.array(
-    z.object({
-      bank: z.string(),
-      kind: z.enum(ACCOUNT_KINDS),
-      name: z.string(),
-      number: z.string().nullable(),
-      label: z.string().nullable(),
-      from: z.string().nullable(),
-      to: z.string().nullable(),
-      opening: z.number().nullable(),
-      closing: z.number().nullable(),
-      bookings: z.array(
-        z.object({
-          date: z.string(),
-          amount: z.number(),
-          party: z.string().nullable(),
-          purpose: z.string().nullable(),
-          type: z.string().nullable(),
-          page: z.number().nullable(),
-        }),
-      ),
-      holdings: z.array(
-        z.object({
-          name: z.string(),
-          isin: z.string().nullable(),
-          wkn: z.string().nullable(),
-          shares: z.number(),
-          price: z.number().nullable(),
-          value: z.number(),
-          page: z.number().nullable(),
-        }),
-      ),
-    }),
-  ),
+  statements: z.array(statementAnswerSchema),
 });
 
 export type AiAnswer = z.infer<typeof aiAnswerSchema>;
@@ -55,7 +23,6 @@ export type AiAnswer = z.infer<typeof aiAnswerSchema>;
 /** The instructions for the answer above. */
 export const INSTRUCTIONS = [
   READ_INSTRUCTIONS,
-  "Set a field to null if the file does not show it. Set price to null if it is only in another currency.",
   'If the file is not such a statement, set status to "no_statement", say in message in one short German sentence what it is, and give an empty list of statements.',
 ].join("\n");
 
@@ -68,10 +35,7 @@ const euros = (value: number | null) =>
   value === null ? "" : centsToInput(Math.round(value * 100));
 const textOf = (text: string | null) => text?.trim() ?? "";
 
-function statementFrom(
-  answer: AiAnswer["statements"][number],
-  data: StatementData,
-): StatementDraft {
+function statementFrom(answer: StatementAnswer, data: StatementData): StatementDraft {
   const facts = {
     bank: answer.bank.trim(),
     kind: answer.kind,
@@ -99,6 +63,7 @@ function statementFrom(
       party: textOf(row.party),
       purpose: textOf(row.purpose),
       type: textOf(row.type),
+      note: "",
       page: page(row.page),
     })),
     holdings: answer.holdings.map((row) => ({
@@ -111,7 +76,31 @@ function statementFrom(
       value: euros(row.value),
       page: page(row.page),
     })),
+    note: "",
   };
+}
+
+/**
+ * The AI does not know the notes of the user. A booking with the same day, amount and party keeps
+ * its note. The party can have a new spelling: then the only booking of the day with the amount gets it.
+ * The note of a booking that is gone goes to the statement: no note gets lost.
+ */
+function withNotes(read: StatementDraft, old: StatementDraft | undefined): StatementDraft {
+  const bookings = [...read.bookings];
+  const notes = old?.note ? [old.note] : [];
+  for (const { date, amount, party, note } of old?.bookings ?? []) {
+    if (note === "") continue;
+    const same = bookings.filter((row) => row.date === date && row.amount === amount);
+    const booking =
+      same.find((row) => row.party === party && row.note === "") ??
+      (same.length === 1 && same[0]?.note === "" ? same[0] : undefined);
+    if (booking) bookings[bookings.indexOf(booking)] = { ...booking, note };
+    else
+      notes.push(
+        `${[party, date && formatDay(date), `${amount} €`].filter(Boolean).join(", ")}: ${note}`,
+      );
+  }
+  return { ...read, bookings, note: notes.join("\n") };
 }
 
 /**
@@ -128,9 +117,16 @@ export function draftFromAnswer(
   const statements = answer.statements.map((statement) => statementFrom(statement, data));
   const [first] = statements;
   if (!first) return draft;
-  if (!saved) return { ...draft, statements };
+  if (!saved) {
+    // The user can have typed notes already, and then the AI reads the file again.
+    return {
+      ...draft,
+      statements: statements.map((item, i) => withNotes(item, draft.statements[i])),
+    };
+  }
   const own = statements.find(({ accountId }) => accountId === saved.accountId);
   // One statement of another account: the user corrects a wrong account.
   if (!own && statements.length > 1) return null;
-  return { ...draft, statements: [{ ...(own ?? first), id: saved.id }] };
+  const [old] = draft.statements;
+  return { ...draft, statements: [{ ...withNotes(own ?? first, old), id: saved.id }] };
 }

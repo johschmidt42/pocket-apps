@@ -4,6 +4,7 @@ import { ChevronRight, FileText, FileX, TriangleAlert } from "lucide-react";
 import { FlowAmount } from "./flow-amount.tsx";
 import { FlowTotals } from "./flow-totals.tsx";
 import { countText, formatDay, formatPeriod } from "./format.ts";
+import { NoteLine } from "./note-line.tsx";
 import type { AccountKind, Statement } from "./schema.ts";
 import { differenceOf, flowOf, type Gap } from "./statements.ts";
 
@@ -67,6 +68,7 @@ export function StatementList({ statements, gaps, kind, onOpen }: StatementListP
                             </span>
                           )}
                         </span>
+                        {statement.note !== "" && <NoteLine note={statement.note} />}
                       </span>
                       {kind === "depot" ? (
                         <span className="shrink-0 font-semibold tabular-nums">

@@ -4,8 +4,8 @@ import { schema } from "./schema.ts";
 import { JANUARY, SAVINGS, testData } from "./test-data.ts";
 
 describe("schema", () => {
-  it("is version 1 and starts empty", () => {
-    expect(currentVersion(schema)).toBe(1);
+  it("is version 2 and starts empty", () => {
+    expect(currentVersion(schema)).toBe(2);
     expect(schema.validate.parse(schema.initial())).toEqual({ accounts: [], statements: [] });
   });
 

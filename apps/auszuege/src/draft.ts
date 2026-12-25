@@ -17,6 +17,7 @@ export const bookingDraftSchema = z.object({
   party: z.string(),
   purpose: z.string(),
   type: z.string(),
+  note: z.string(),
   page: z.number().nullable(),
 });
 
@@ -48,6 +49,7 @@ export const statementDraftSchema = z.object({
   closing: z.string(),
   bookings: z.array(bookingDraftSchema),
   holdings: z.array(holdingDraftSchema),
+  note: z.string(),
 });
 
 export const draftSchema = z.object({
@@ -78,6 +80,7 @@ export function emptyStatement(): StatementDraft {
     closing: "",
     bookings: [],
     holdings: [],
+    note: "",
   };
 }
 
@@ -92,7 +95,16 @@ export function emptyDraft(account: Account | null = null): Draft {
 }
 
 export function emptyBooking(): BookingDraft {
-  return { key: newId(), date: "", amount: "", party: "", purpose: "", type: "", page: null };
+  return {
+    key: newId(),
+    date: "",
+    amount: "",
+    party: "",
+    purpose: "",
+    type: "",
+    note: "",
+    page: null,
+  };
 }
 
 export function emptyHolding(): HoldingDraft {
@@ -114,14 +126,14 @@ export function numberToInput(value: number): string {
 }
 
 export function draftOfStatement(statement: Statement, account: Account): Draft {
-  const { id, accountId, label, from, to, openingCents, closingCents } = statement;
+  const { id, accountId, label, from, to, note, openingCents, closingCents } = statement;
   const { bank, kind, name, number } = account;
   return {
     fileName: statement.file?.originalName ?? null,
     returnTo: accountId,
     statements: [
       {
-        ...{ id, accountId, bank, kind, name, number, label, to },
+        ...{ id, accountId, bank, kind, name, number, label, to, note },
         from: from ?? "",
         opening: openingCents === null ? "" : centsToInput(openingCents),
         closing: centsToInput(closingCents),
@@ -184,6 +196,7 @@ function checkBooking(draft: BookingDraft): Checked<Statement["bookings"][number
       party: draft.party.trim(),
       purpose: draft.purpose.trim(),
       type: draft.type.trim(),
+      note: draft.note.trim(),
       page: draft.page,
     },
   };
@@ -268,6 +281,7 @@ export function checkStatement(
       label: draft.label.trim(),
       from: draft.from === "" ? null : draft.from,
       to: draft.to,
+      note: draft.note.trim(),
       ...{ openingCents, closingCents, bookings, holdings },
     },
   };

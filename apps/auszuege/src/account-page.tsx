@@ -48,7 +48,7 @@ export function AccountPage({ account, onBack, onAdd, onOpen }: AccountPageProps
         <AccountBadge kind={account.kind} index={index} />
         <div className="flex min-w-0 flex-1 basis-40 flex-col">
           <div className="flex min-w-0 items-center gap-1">
-            <h2 className="min-w-0 truncate text-xl font-semibold tracking-tight">
+            <h2 className="min-w-0 text-xl leading-tight font-semibold tracking-tight wrap-break-word hyphens-auto">
               {account.bank} {account.name}
             </h2>
             <Button

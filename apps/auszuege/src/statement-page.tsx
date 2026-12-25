@@ -11,8 +11,9 @@ import { BookingList } from "./booking-list.tsx";
 import { countText, formatPeriod } from "./format.ts";
 import { FlowSummary } from "./flow-summary.tsx";
 import { HoldingList } from "./holding-list.tsx";
+import { NoteButton } from "./note-button.tsx";
 import { useDataFile, type Account, type Statement } from "./schema.ts";
-import { differenceOf, flowOf, removeStatement } from "./statements.ts";
+import { differenceOf, flowOf, removeStatement, setNote } from "./statements.ts";
 import { SumCheck } from "./sum-check.tsx";
 
 export type StatementPageProps = {
@@ -113,6 +114,15 @@ export function StatementPage({
                 />
               )}
               <SumCheck difference={differenceOf(account.kind, statement)} depot={depot} />
+              <NoteButton
+                note={statement.note}
+                about={title}
+                onSave={(note) => {
+                  update((current) =>
+                    setNote(current, { statementId: statement.id, bookingId: null }, note),
+                  );
+                }}
+              />
             </CardContent>
           </Card>
           <Card>
@@ -151,7 +161,14 @@ export function StatementPage({
               ) : depot ? (
                 <HoldingList holdings={holdings} />
               ) : (
-                <BookingList bookings={shown} />
+                <BookingList
+                  bookings={shown}
+                  onNote={(bookingId, note) => {
+                    update((current) =>
+                      setNote(current, { statementId: statement.id, bookingId }, note),
+                    );
+                  }}
+                />
               )}
             </CardContent>
           </Card>

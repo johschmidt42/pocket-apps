@@ -88,6 +88,14 @@ test.describe("auszuege in Chrome and Edge", () => {
     await page.getByLabel("Buchungen suchen").fill("miete 800,00");
     await page.getByRole("button", { name: /Hausverwaltung Muster/ }).click();
     await expect(page.getByText("Seite 1")).toBeVisible();
+
+    // A note for the booking.
+    await page.getByRole("button", { name: /^Notiz hinzufügen: Hausverwaltung Muster/ }).click();
+    await page.getByLabel("Deine Notiz").fill("Mit Heizung");
+    await page.getByRole("button", { name: "Speichern" }).click();
+    await expect(page.getByRole("button", { name: "Notiz ändern: Mit Heizung" })).toBeVisible();
+    await expect.poll(() => readDataFile(page, FILE)).toContain("Mit Heizung");
+
     await page.goBack();
     await expect(page.getByRole("heading", { name: "Übersicht" })).toBeVisible();
     await expect(page.getByRole("list", { name: "Konten" })).toContainText("200,00");
