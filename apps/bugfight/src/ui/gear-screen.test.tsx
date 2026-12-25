@@ -123,7 +123,7 @@ it("shows the coating beside the stones: he uses one of each, and changes each p
   await user.click(screen.getByRole("button", { name: "Change to: Splitting stones" }));
   expect(onWear).toHaveBeenLastCalledWith("split");
   await user.hover(screen.getByRole("button", { name: "Chili coating: In use" }));
-  expect(screen.getByText(whole("+155 %, jumps to 1 enemy"))).toBeVisible();
+  expect(screen.getByText(whole("6 times 20 % damage in 3 s"))).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Touch-me-not: In use. Take it off" }));
   expect(onWear).toHaveBeenLastCalledWith("balsam");
   // The bubble shows all steps of a special weapon too.

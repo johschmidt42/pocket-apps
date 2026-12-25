@@ -3,11 +3,12 @@ import { bodyOf } from "../content/enemies.ts";
 import type { SimEvent } from "../sim/events.ts";
 import type { GameState } from "../sim/state.ts";
 import { between } from "./between.ts";
-import { paintResin } from "./pod-painter.ts";
+import { paintAmber, paintResin } from "./pod-painter.ts";
+import { LAYER } from "./stage.ts";
 
 /**
  * The resin of the resin stones: a splash of gold that spreads over the circle in which the enemies stick, and a thick
- * golden spot under each enemy that sticks. The drops that fall from it are particles (`effects.ts`).
+ * golden spot under each enemy that sticks. Hard resin (the last step) closes over the enemy. The drops that fall from it are particles (`effects.ts`).
  */
 export type ResinView = {
   object: Group;
@@ -32,6 +33,8 @@ const MOST_SPLASHES = 10;
 /** The spot under a sticky enemy, in radii of the enemy. It gets small in its last ticks. */
 const SPOT_SIZE = 3.5;
 const DRY_TICKS = 24;
+/** The hard resin over a stiff enemy, in radii of the enemy, and its place in front of the enemies. */
+const HARD = { size: 3.7, z: LAYER.shots + 30 };
 
 type Splash = { x: number; y: number; radius: number; seconds: number; turn: number };
 
@@ -55,7 +58,10 @@ export function createResinView(): ResinView {
     object.add(mesh);
     return { mesh, material };
   });
+  const amber = paintAmber();
+  const hardMaterial = new MeshBasicMaterial({ map: amber, transparent: true, depthWrite: false });
   const spots: Mesh[] = [];
+  const shells: Mesh[] = [];
   let live: Splash[] = [];
 
   return {
@@ -102,6 +108,23 @@ export function createResinView(): ResinView {
         );
       }
       for (const spot of spots.slice(used)) spot.visible = false;
+
+      let closed = 0;
+      for (const { id, ticks } of state.stiff) {
+        const enemy = state.enemies.find((candidate) => candidate.id === id);
+        if (enemy === undefined || ticks <= 0) continue;
+        const shell = shells[closed] ?? new Mesh(plane, hardMaterial);
+        if (closed === shells.length) {
+          shells.push(shell);
+          object.add(shell);
+        }
+        closed += 1;
+        const at = between(enemy, alpha);
+        shell.visible = true;
+        shell.position.set(at.x, at.y, HARD.z);
+        shell.scale.setScalar(bodyOf(enemy.kind).radius * HARD.size);
+      }
+      for (const shell of shells.slice(closed)) shell.visible = false;
     },
     reset() {
       live = [];
@@ -110,6 +133,8 @@ export function createResinView(): ResinView {
       plane.dispose();
       texture.dispose();
       spotMaterial.dispose();
+      amber.dispose();
+      hardMaterial.dispose();
       for (const { material } of splashes) material.dispose();
     },
   };

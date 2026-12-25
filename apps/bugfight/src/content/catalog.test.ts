@@ -55,7 +55,7 @@ describe("the overview of all that the mechanic sells", () => {
       "chapter4",
       "chapter4",
     ]);
-    expect(partsOf(stepsOfWay("chili", {}))).toEqual(["chapter5", "chapter5", "chapter5"]);
+    expect(partsOf(stepsOfWay("chili", {}))).toEqual(Array(4).fill("chapter5"));
   });
 
   test("one of the first two special weapons is free; the others come later, and each one has its own steps", () => {

@@ -220,7 +220,7 @@ describe("the linked cocoons of the silk bomb", () => {
   });
 });
 
-test("an enemy that a snowberry hits burns, and its fire does not jump", () => {
+test("an enemy that a snowberry hits burns, and its fire stays on it", () => {
   const state = game("berries", [
     [0, -100],
     [80, 300],
@@ -241,8 +241,8 @@ test("an enemy that a snowberry hits burns, and its fire does not jump", () => {
     [0, -100],
     [60, 0],
   ]);
-  Object.assign(again.player, { coat: "chili", coatStep: 3 });
-  again.burns.push({ id: again.enemies[0]!.id, damage: 5, stone: 0, ticks: 60, pulseTicks: 9 });
+  Object.assign(again.player, { coat: "chili", coatStep: 4 });
+  again.burns.push({ id: again.enemies[0]!.id, damage: 5, last: 5, left: 3, pulseTicks: 9 });
   hurt(again, again.enemies[0]!, 20_000, []);
   expect(again.burns).toHaveLength(1);
 });

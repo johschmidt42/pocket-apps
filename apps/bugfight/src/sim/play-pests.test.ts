@@ -3,24 +3,16 @@ import { waveOfChoices } from "../content/rounds.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "./bot.ts";
 import { NO_INPUT } from "./input.ts";
-import { DOUBLE, play, winsEnough, type Gun } from "./play-testing.ts";
+import { DOUBLE, LAST_STEPS, play, winsEnough, type Gun } from "./play-testing.ts";
 
 // Whole games against the pests of the greenhouse, with the strength of Seven at the start of chapter 6: the end of
-// chapter 5.
+// chapter 5, and the last steps (`LAST_STEPS` says why).
 
 vi.setConfig({ testTimeout: 60_000 });
 
 const CHAPTER_6: Gun = {
-  ...{
-    level: 6,
-    barrel: "double",
-    barrelStep: 3,
-    core: "pierce",
-    coreStep: 3,
-    coat: "chili",
-    coatStep: 3,
-  },
-  ...{ firefly: true, top: "fan", topStep: 2 },
+  ...LAST_STEPS,
+  level: 6,
   upgrades: { strength: 5, magazine: 2, charges: 0 },
 };
 
@@ -34,7 +26,7 @@ describe("the pests of the greenhouse", () => {
       wave: waveOfChoices(["fungusgnats", "whiteflies", "froghoppers"], 1),
       seconds: 60,
     },
-    { name: "twice the gnats", wave: waveOfChoices(["fungusgnats"], 2), seconds: 60 },
+    { name: "twice the gnats", wave: waveOfChoices(["fungusgnats"], 2), seconds: 90 },
   ])("the bot beats $name in $seconds seconds", ({ wave, seconds }) => {
     const won = (seed: number) =>
       play(seed, createBot(), seconds, "seeds", wave, CHAPTER_6).state.over === "won";

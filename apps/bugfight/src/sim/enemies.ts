@@ -8,7 +8,7 @@ import {
 import { groupOf, type Wave } from "../content/waves.ts";
 import { isWrapped, settleShare } from "./cocoons.ts";
 import { reelDrop } from "./admirals.ts";
-import { movesNow } from "./core-effects.ts";
+import { isStiff, movesNow } from "./core-effects.ts";
 import { simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FRONT_FIELD, isOutside, TICK_SECONDS, type Field } from "./field.ts";
@@ -101,7 +101,7 @@ export function moveEnemies(state: GameState, events: SimEvent[]): void {
 
 /**
  * A kind starts its next attack when it is time. A kind with no group in the wave does not attack. A wrapped enemy does
- * not attack.
+ * not attack, and an enemy in hard resin neither.
  */
 function startAttacks(state: GameState, kind: EnemyKindName, events: SimEvent[]): void {
   const start = simOf(kind).startAttacks;
@@ -109,7 +109,9 @@ function startAttacks(state: GameState, kind: EnemyKindName, events: SimEvent[])
   if (start === null || group === undefined) return;
   start(
     state,
-    state.enemies.filter((enemy) => enemy.kind === kind && !isWrapped(state, enemy)),
+    state.enemies.filter(
+      (enemy) => enemy.kind === kind && !isWrapped(state, enemy) && !isStiff(state, enemy),
+    ),
     group,
     events,
   );
@@ -128,7 +130,7 @@ function jumped(enemy: Enemy): boolean {
   return step > JUMP && !inView({ x: enemy.prevX, y: enemy.prevY });
 }
 
-/** After its cocoon tore, an enemy glides back into its path: it makes only a part of its move. */
+/** After its cocoon tore or its hard resin broke, an enemy glides back into its path: it makes only a part of its move. */
 function glideBack(state: GameState, enemy: Enemy): void {
   const share = settleShare(state, enemy);
   if (share >= 1) return;

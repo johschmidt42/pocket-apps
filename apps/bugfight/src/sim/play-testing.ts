@@ -52,6 +52,16 @@ export type Gun = Partial<
   firefly?: boolean;
 };
 
+/**
+ * The last steps of the ways, with the firefly. Since 103.0, the chili and the resin are much weaker, and the chapters 6 to 9
+ * are not balanced for it yet: the user plays them first. Until then, the bot plays the hard levels there with these
+ * steps. They are more than a player has at the start of these chapters.
+ */
+export const LAST_STEPS = {
+  ...{ core: "split", coreStep: 4, barrel: "double", barrelStep: 4 },
+  ...{ coat: "chili", coatStep: 4, top: "fan", topStep: 4, firefly: true },
+} as const satisfies Gun;
+
 /** Seven gets these parts, and the firefly. */
 export function giveGun({ player }: GameState, { firefly = false, ...parts }: Gun): void {
   Object.assign(player, parts);

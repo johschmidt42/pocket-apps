@@ -1890,12 +1890,12 @@ describe("the picture of the game", () => {
     ant!.state = "formation";
     show(view, state, 0.6);
     expect(instanced(scene, "fade").count).toBe(0);
-    state.burns = [{ id: ant!.id, damage: 10, stone: 5, ticks: 200, pulseTicks: 30 }];
+    state.burns = [{ id: ant!.id, damage: 3, last: 9, left: 5, pulseTicks: 30 }];
     show(view, state, 0.3);
     const embers = instanced(scene, "fade").count;
     expect(embers).toBeGreaterThan(0);
     state.burns = [];
-    state.sticky = [{ id: ant!.id, ticks: 100, carry: 0 }];
+    state.sticky = [{ id: ant!.id, ticks: 100, carry: 0, hits: 0 }];
     show(view, state, 0.6);
     expect(instanced(scene, "fade").count).toBeGreaterThan(0);
     // The stones: a chili stone is red, a resin stone golden.
@@ -1989,7 +1989,7 @@ describe("the picture of the game", () => {
     expect(hot.color.r).toBeGreaterThan(hot.color.b);
     expect(hot.size).toBeGreaterThan(cold.size);
     // A burning ant has a fire of flames.
-    state.burns = [{ id: ant!.id, damage: 10, stone: 5, ticks: 200, pulseTicks: 30 }];
+    state.burns = [{ id: ant!.id, damage: 3, last: 9, left: 5, pulseTicks: 30 }];
     show(view, state, 0.05);
     expect(scene.getObjectByName("burns")!.children).toHaveLength(1);
     state.burns = [];

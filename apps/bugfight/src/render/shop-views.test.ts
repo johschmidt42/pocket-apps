@@ -122,16 +122,28 @@ describe("the resin in the picture", () => {
     view.update(state, [], 1, 0.5);
     expect(shown()).toHaveLength(0);
     state.sticky = [
-      { id: ant!.id, ticks: 100, carry: 0 },
-      { id: -1, ticks: 100, carry: 0 },
+      { id: ant!.id, ticks: 100, carry: 0, hits: 0 },
+      { id: -1, ticks: 100, carry: 0, hits: 0 },
     ];
     view.update(state, [], 1, 0.1);
     expect(shown()).toHaveLength(1);
     const wet = shown()[0]!.scale.x;
-    state.sticky = [{ id: ant!.id, ticks: 2, carry: 0 }];
+    state.sticky = [{ id: ant!.id, ticks: 2, carry: 0, hits: 0 }];
     view.update(state, [], 1, 0.1);
     expect(shown()[0]!.scale.x).toBeLessThan(wet);
+    // The hard resin closes over the enemy, until it moves again.
+    const under = shown()[0]!.position.z;
     state.sticky = [];
+    state.stiff = [
+      { id: ant!.id, ticks: 9, settleTicks: 9 },
+      { id: -1, ticks: 9, settleTicks: 9 },
+    ];
+    view.update(state, [], 1, 0.1);
+    expect(shown()).toHaveLength(1);
+    expect(shown()[0]!.position.z).toBeGreaterThan(under);
+    state.stiff = [{ id: ant!.id, ticks: 0, settleTicks: 9 }];
+    view.update(state, [], 1, 0.1);
+    expect(shown()).toHaveLength(0);
     view.update(state, [{ type: "seed-stick", x: 10, y: 20, radius: 100 }], 1, 0.1);
     view.reset();
     view.update(state, [], 1, 0.1);
@@ -215,7 +227,8 @@ describe("the effects of the things of the chapters 4 and 5", () => {
   it("know their events, and each one has particles", () => {
     expect(isShopEvent({ type: "player-hit" })).toBe(false);
     const events: ShopEvent[] = [
-      { type: "fire-jump", fromX: 0, fromY: 0, x: 90, y: 0 },
+      { type: "fire-flare", x: 1, y: 2 },
+      { type: "resin-hard", x: 1, y: 2 },
       { type: "airbell-burst", x: 1, y: 2 },
       { type: "pod-burst", x: 1, y: 2, size: 1 },
       { type: "cork-bounce", x: 1, y: 2, hit: true },
@@ -229,9 +242,5 @@ describe("the effects of the things of the chapters 4 and 5", () => {
       expect(burst).toHaveBeenCalled();
       expect(shake).toBeLessThan(0.25);
     }
-    // The fire jumps in a bow of many flames.
-    const burst = vi.fn();
-    shopEffects({ type: "fire-jump", fromX: 0, fromY: 0, x: 90, y: 0 }, { burst } as never);
-    expect(burst.mock.calls.length).toBeGreaterThan(5);
   });
 });

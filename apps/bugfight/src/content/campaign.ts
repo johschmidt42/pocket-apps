@@ -898,32 +898,33 @@ const CHAPTER_4_TOUGHER: Partial<Record<EnemyKindName, number>> = {
  * The life of the known kinds from chapter 5 on, as a part of their plain life. The user, 2026-12-24: no growth from chapter 5
  * on for now, because the user did not play these chapters yet. Thus each kind keeps the life of the last chapter up to
  * chapter 4 where it came (`toughness * tougher`), and a kind that comes later the life of its first chapter. A kind that is not in the
- * list has the `toughness` of its chapter. (Until 101.1, each chapter had its own list, and an ant had 2.8 times its life in
+ * list has the `toughness` of its chapter. Since 103.0, the eleven known kinds that come in chapter 5 have 10 % more there (the user,
+ * 2026-12-24), and keep that life in the later chapters. (Until 101.1, each chapter had its own list, and an ant had 2.8 times its life in
  * chapter 5 and 3.2 times in chapter 9.)
  */
 const KNOWN_LIFE: Partial<Record<EnemyKindName, number>> = {
-  ant: 1.65,
-  fireant: 1.98,
-  leafcutter: 1.98,
+  ant: 1.815,
+  fireant: 2.178,
+  leafcutter: 2.178,
   kamikaze: 1.98,
   woodant: 1.98,
-  carpenter: 1.98,
+  carpenter: 2.178,
   beetle: 1.5,
   stinkbug: 1.2,
   caterpillar: 4,
-  firefly: 1.32,
+  firefly: 1.452,
   hornet: 1.65,
   wasp: 1.8,
   mother: 1.5,
   eggcluster: 1,
-  housefly: 1,
-  greenbottle: 1,
-  hoverfly: 1.1,
-  fruitfly: 1.1,
+  housefly: 1.1,
+  greenbottle: 1.1,
+  hoverfly: 1.21,
+  fruitfly: 1.21,
   harlequin: 1.1,
   harlequinlead: 1.1,
-  mosquito: 1.54,
-  anopheles: 1.26,
+  mosquito: 1.694,
+  anopheles: 1.386,
   whirligig: 0.49,
   damselfly: 0.49,
   divingbeetle: 0.49,

@@ -1,131 +1,109 @@
 import { blastEnemies } from "./blast-circle.ts";
-import { isReachable, isUnderWater, simOf } from "./enemy-kinds.ts";
+import { isReachable, isUnderWater } from "./enemy-kinds.ts";
 import { bodyOf } from "../content/enemies.ts";
-import { ofStep, SEED_SHOOTER } from "../content/weapons.ts";
+import { ofStep, SEED_SHOOTER, seedsOf } from "../content/weapons.ts";
 import { isCoatProof } from "./boss.ts";
+import { SETTLE_TICKS } from "./cocoons.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import type { SimEvent } from "./events.ts";
-import { TICKS_PER_SECOND } from "./field.ts";
 import { hurt } from "./hits.ts";
 import type { Enemy, GameState, Seed } from "./state.ts";
 
 /**
  * What the coating of the stones leaves on an enemy (the fork of chapter 5, `SeedCoat`). It comes on top of each kind of
- * stone. Chili sets the enemy on fire: each hit adds to the fire, and the fire burns its damage in pulses until it is out.
- * With more steps, it burns stronger, and it jumps from a dead enemy to the next ones. Resin sticks the enemy and splashes
- * on the enemies near it: they move and attack slower for a short time, and stones hurt them more. `moveEnemies()` asks
- * `movesNow()`.
+ * stone. Chili sets the enemy on fire: the fire burns in pulses until it is out, and a new hit only starts its time again.
+ * Resin sticks the enemy and splashes on the enemies near it: they move and attack slower for a short time.
+ * `moveEnemies()` asks `movesNow()`.
  */
 
-const BURN_TICKS = ticksOf(SEED_SHOOTER.chili.seconds);
-const PULSE_TICKS = Math.round(TICKS_PER_SECOND / SEED_SHOOTER.chili.pulsesPerSecond);
-const STICKY_TICKS = ticksOf(SEED_SHOOTER.resin.seconds);
-const SPLASH_TICKS = ticksOf(SEED_SHOOTER.resin.splashSeconds);
+const { chili: CHILI, resin: RESIN } = SEED_SHOOTER;
+const PULSE_TICKS = ticksOf(CHILI.pulseSeconds);
 
 /**
- * A stone with chili and this damage hit the enemy: its fire gets more, and burns again for its full time. A boss does not
- * burn (the user's wish, 2026-12-10). Returns true if the enemy burns.
+ * A stone with chili hit the enemy: it burns, or it burns again for the full time. A boss does not burn (the user's wish,
+ * 2026-12-10). Returns true if the enemy burns.
  */
-export function ignite(state: GameState, enemy: Enemy, damage: number): boolean {
-  const added = damage * ofStep(SEED_SHOOTER.chili.burn, state.player.coatStep);
-  return setFire(state, enemy, added, damage);
+export function ignite(state: GameState, enemy: Enemy): boolean {
+  const { level, coatStep } = state.player;
+  // Only the strength counts: the double barrel lights the same fire as the long one.
+  const stone = seedsOf(level).damage;
+  const damage = stone * ofStep(CHILI.burn, coatStep);
+  return setFire(
+    state,
+    enemy,
+    damage,
+    coatStep >= CHILI.flare.step ? stone * CHILI.flare.damage : damage,
+  );
 }
 
 /**
- * Sets the enemy on fire: the fire burns this damage. `stone` is the damage of its chili stone; a fire with 0 (of a
- * snowberry) does not jump. Returns true if the enemy burns.
+ * Sets the enemy on fire: each pulse does this damage, and the last one does `last`. An enemy burns only once: a second
+ * fire starts the time again, and the stronger one of the two burns on. Returns true if the enemy burns.
  */
-export function setFire(state: GameState, enemy: Enemy, added: number, stone: number): boolean {
+export function setFire(state: GameState, enemy: Enemy, damage: number, last = damage): boolean {
   if (isCoatProof(enemy.kind)) return false;
   const burn = state.burns.find((candidate) => candidate.id === enemy.id);
   if (burn === undefined) {
-    state.burns.push({
-      id: enemy.id,
-      damage: added,
-      stone,
-      ticks: BURN_TICKS,
-      pulseTicks: PULSE_TICKS,
-    });
+    state.burns.push({ id: enemy.id, damage, last, left: CHILI.pulses, pulseTicks: PULSE_TICKS });
     return true;
   }
-  burn.damage += added;
-  burn.stone = Math.max(burn.stone, stone);
-  burn.ticks = BURN_TICKS;
+  burn.damage = Math.max(burn.damage, damage);
+  burn.last = Math.max(burn.last, last);
+  // The next pulse comes at its time: hits in a quick row do not hold the fire back.
+  burn.left = CHILI.pulses;
   return true;
 }
 
 /**
- * An enemy died in the fire: from the step 2 of the chili on, the fire jumps to the nearest enemies that do not burn
- * yet. `hurt()` calls it for each dead enemy.
- */
-export function jumpFire(state: GameState, dead: Enemy, events: SimEvent[]): void {
-  const burn = state.burns.find((candidate) => candidate.id === dead.id);
-  if (burn === undefined || burn.stone <= 0) return;
-  const { jumps, jumpReach, jumpBurn } = SEED_SHOOTER.chili;
-  const near = state.enemies
-    .filter(
-      (enemy, index, all) =>
-        enemy.id !== dead.id &&
-        enemy.hitPoints > 0 &&
-        isReachable(enemy) &&
-        simOf(enemy.kind).solid?.(enemy) !== true &&
-        !state.burns.some(({ id }) => id === enemy.id) &&
-        // While a weapon goes through the list of the enemies, one of them can stand in it two times.
-        all.findIndex(({ id }) => id === enemy.id) === index,
-    )
-    .map((enemy) => ({ enemy, distance: Math.hypot(enemy.x - dead.x, enemy.y - dead.y) }))
-    .filter(({ distance }) => distance < jumpReach)
-    .sort((one, other) => one.distance - other.distance)
-    .slice(0, ofStep(jumps, state.player.coatStep));
-  for (const { enemy } of near) {
-    if (!ignite(state, enemy, burn.stone * jumpBurn)) continue;
-    events.push({ type: "fire-jump", fromX: dead.x, fromY: dead.y, x: enemy.x, y: enemy.y });
-  }
-}
-
-/**
- * Resin hit the enemy: it sticks for this number of ticks, or longer if it stuck longer already. A boss does not stick
+ * Resin hit the enemy: it sticks for the time of the step, or longer if it stuck longer already. A boss does not stick
  * (the user's wish, 2026-12-10). Returns true if the enemy sticks.
  */
-export function stick(state: GameState, enemy: Enemy, ticks = STICKY_TICKS): boolean {
+export function stick(state: GameState, enemy: Enemy): boolean {
   if (isCoatProof(enemy.kind)) return false;
+  const ticks = ticksOf(ofStep(RESIN.seconds, state.player.coatStep));
   const sticky = state.sticky.find((candidate) => candidate.id === enemy.id);
-  if (sticky === undefined) state.sticky.push({ id: enemy.id, ticks, carry: 0 });
+  if (sticky === undefined) state.sticky.push({ id: enemy.id, ticks, carry: 0, hits: 0 });
   else sticky.ticks = Math.max(sticky.ticks, ticks);
   return true;
 }
 
-/** The radius of the splash of the resin: more with each step of the way. */
-export function splashRadius({ player }: GameState): number {
-  return ofStep(SEED_SHOOTER.resin.splash, player.coatStep);
+/** Counts a stone with resin on an enemy that sticks. With the last step, the resin gets hard at the hit `stiff.hits`. */
+function stiffen(state: GameState, enemy: Enemy, events: SimEvent[]): void {
+  const sticky = state.sticky.find(({ id }) => id === enemy.id);
+  if (sticky === undefined || state.player.coatStep < RESIN.stiff.step) return;
+  sticky.hits += 1;
+  if (sticky.hits < RESIN.stiff.hits || state.stiff.some(({ id }) => id === enemy.id)) return;
+  state.stiff.push({
+    id: enemy.id,
+    ticks: ticksOf(RESIN.stiff.seconds),
+    settleTicks: SETTLE_TICKS,
+  });
+  events.push({ type: "resin-hard", x: enemy.x, y: enemy.y });
+}
+
+/** True while the enemy stands still in hard resin. */
+export function isStiff(state: GameState, enemy: Enemy): boolean {
+  return state.stiff.some(({ id, ticks }) => id === enemy.id && ticks > 0);
 }
 
 /**
  * A stone with resin hit the enemy (also a boss, or an enemy that died of it): the resin splashes, and the enemies near it stick
- * a little.
+ * as long as the hit one.
  */
 export function splash(state: GameState, seed: Seed, hit: Enemy, events: SimEvent[]): void {
-  const radius = splashRadius(state);
-  if (hit.hitPoints > 0) stick(state, hit);
+  const radius = RESIN.splash;
+  if (hit.hitPoints > 0 && stick(state, hit)) stiffen(state, hit, events);
   for (const enemy of state.enemies) {
     if (enemy.id === hit.id || enemy.hitPoints <= 0 || !isReachable(enemy)) continue;
     const near = Math.hypot(enemy.x - seed.x, enemy.y - seed.y);
-    if (near < radius + bodyOf(enemy.kind).radius) stick(state, enemy, SPLASH_TICKS);
+    if (near < radius + bodyOf(enemy.kind).radius) stick(state, enemy);
   }
   events.push({ type: "seed-stick", x: seed.x, y: seed.y, radius });
 }
 
-/** This many times the damage of a stone hurts the enemy: more while it sticks. */
-export function stickyFactor(state: GameState, enemy: Enemy): number {
-  return state.sticky.some(({ id }) => id === enemy.id)
-    ? ofStep(SEED_SHOOTER.resin.more, state.player.coatStep)
-    : 1;
-}
-
 /**
- * Each fire burns for one tick. At each pulse, it does a part of its damage: the damage that is left, shared over the
- * pulses that are left. A fire on a dead enemy is gone; an enemy that the fire kills is gone too. An enemy that dives into
- * the pond puts its fire out.
+ * Each fire burns for one tick. A fire on a dead enemy is gone; an enemy that the fire kills is gone too. An enemy that
+ * dives into the pond puts its fire out.
  */
 export function burnEnemies(state: GameState, events: SimEvent[]): void {
   let kept = 0;
@@ -135,19 +113,18 @@ export function burnEnemies(state: GameState, events: SimEvent[]): void {
     if (enemy === undefined) continue;
     // Water puts out a fire: an enemy that dives burns no more.
     if (isUnderWater(enemy)) continue;
-    burn.ticks -= 1;
     burn.pulseTicks -= 1;
-    if (burn.pulseTicks <= 0 || burn.ticks <= 0) {
+    if (burn.pulseTicks <= 0 && burn.left > 0) {
       burn.pulseTicks = PULSE_TICKS;
-      const pulses = Math.max(Math.ceil(burn.ticks / PULSE_TICKS), 1);
-      const damage = burn.ticks <= 0 ? burn.damage : burn.damage / pulses;
-      burn.damage -= damage;
+      burn.left -= 1;
+      const damage = burn.left === 0 ? burn.last : burn.damage;
+      if (damage > burn.damage) events.push({ type: "fire-flare", x: enemy.x, y: enemy.y });
       if (hurt(state, enemy, damage, events)) {
         state.enemies.splice(index, 1);
         continue;
       }
     }
-    if (burn.ticks <= 0) continue;
+    if (burn.left <= 0) continue;
     state.burns[kept] = burn;
     kept += 1;
   }
@@ -165,11 +142,18 @@ export function drySticky(state: GameState): void {
     kept += 1;
   }
   state.sticky.length = kept;
+  // The list keeps an enemy after its time: the resin gets hard on it only once.
+  state.stiff = state.stiff.filter(({ id }) => state.enemies.some((enemy) => enemy.id === id));
+  for (const stiff of state.stiff) {
+    if (stiff.ticks > 0) stiff.ticks -= 1;
+    else stiff.settleTicks = Math.max(stiff.settleTicks - 1, 0);
+  }
 }
 
-/** The share of its speed that an enemy has: less while it sticks. */
+/** The share of its speed that an enemy has: less while it sticks, and none in hard resin. */
 export function speedShare(state: GameState, enemy: Enemy): number {
-  return state.sticky.some((sticky) => sticky.id === enemy.id) ? SEED_SHOOTER.resin.slow : 1;
+  if (isStiff(state, enemy)) return 0;
+  return state.sticky.some((sticky) => sticky.id === enemy.id) ? RESIN.slow : 1;
 }
 
 /**

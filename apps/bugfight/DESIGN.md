@@ -1390,13 +1390,35 @@ The workshops of chapter 4 sold a coating for the stones, one more step of the s
 **The coating of the stones** (`COATING_FORK`). Seven dips his stones into something: chili oil or the resin of a pine. The coating goes on top of the stones that he uses (the user, 2026-12-14: an addition to the choice that he made, not a new one). At first, the new way replaced the piercing or the splitting stones. Then a player gave up a way with three steps for a way with one step.
 
 - **Two layers.** `forks.core` is the kind of the stones ("plain", "pierce" or "split"), and `forks.coat` is their coating ("none", "chili" or "resin"). For the player, the weapon still has three parts: stones, barrel and drum. The coating is the second layer of the stones. A later chapter can add a second layer to the barrel or the drum in the same way: a fork with its own field, and `underOf()` in `src/content/forks.ts` says what is under it. The attachment does this for the barrel.
-- **The steps.** Each coating has its own three steps. The second coating costs 250 pollen, as each second way. The player keeps both, and changes on the map for free. The fork counts as passed when he owns one of the coatings.
-- **The chili** sets each enemy on fire that a stone hits. The fire does 120 %, 155 % or 190 % of the damage of the stone in 1.5 seconds (step 1, 2 or 3), also through armor. From the step 2 on, the fire of a dead enemy jumps to the nearest enemies in 210 units: to one enemy, with the step 3 to two. A fire that jumped can jump again.
-- **The resin** sticks each enemy that a stone hits for 2 seconds: it moves and attacks with 50 % of its speed. The resin splashes on the enemies in 80, 120 or 170 units, and they stick for 2 seconds too. A sticky enemy takes 130 %, 190 % or 280 % of the damage of a stone.
+- **The steps.** Each coating has its own four steps (280, 400 and 500 pollen). The second coating costs 250 pollen, as each second way. The player keeps both, and changes on the map for free. The fork counts as passed when he owns one of the coatings.
+- **Two answers (103.0, the user, 2026-12-24).** The chili only hurts, the resin only slows ("harz sollte gar keinen schaden machen, sondern nur verlangsamen"). Until 102.2, both did too much damage: the chili 120, 155 or 190 % of the damage of the stone for each hit, with a fire that jumped to other enemies, and the resin made the stones 30, 90 or 180 % stronger.
+- **The chili** sets each enemy on fire that a stone hits. The fire burns for 3 seconds: 6 pulses, one each half second, also through armor. Each pulse does 15, 20 or 25 % of the damage of a plain stone at the strength of Seven. The barrel does not count: else the double barrel would light a weaker fire than the long one.
+  - An enemy burns only once. A new hit starts the 3 seconds again, but the fire gets no stronger. The next pulse still comes at its time.
+  - A fire never goes over to another enemy (the user). Thus a burning woodlouse gives no fire to the next one either.
+  - Step 4, the flare ("Stichflamme"): a fire that burns out with no new hit does 100 % in its last pulse. So the player lights an enemy and shoots at the next one.
+- **The fires of others** follow the same rule: the snowberries with their last step share their damage over the 6 pulses, and a burning spot of the midday heat gives a fire with 24 damage in each pulse. Of two fires on one enemy, the stronger one burns on.
+- **The resin** sticks each enemy that a stone hits, and the enemies in 80 units, for 2, 3 or 4 seconds. They move and attack with 50 % of their speed. A stone hurts them no more than others.
+  - Step 4, the hard resin ("Erstarrt"): at the fourth stone on an enemy that sticks, it stands still for 1 second. It works once on each enemy: else a strong one would stand still all the time. The splash does not count as a hit.
 - **The four pairs.** Piercing stones with chili set a whole row on fire. Piercing stones with resin stick a row. With splitting stones, only the stone carries the coating: the splinters have none (the user, 2026-12-16: until 77.0, they spread the fire or the resin, and splitting stones were much too strong). A coating works on plain stones too (the options of the address).
 - **A boss** does not burn and does not stick (the user's wish). Thus a coating gives no gain against a boss, only against its helpers.
 - **The look.** The shape shows the kind of the stone, and the color shows the coating (`src/render/seeds-view.ts`). A plain stone is an egg, a piercing stone a long spike, a splitting stone two halves with a gap, a splinter one slim half. The chili makes it red-hot, with a trail of flame: a splitting stone pulls two trails. The resin makes it a golden drop with a bright shine and a short tail.
-- **The balance.** The bot played the seven levels with waves of chapter 3 with the toughness 1.4 and the fire power 5 (4 games of each level). The stones under the coating have all three steps. The table has the sum of the seconds, the sum of the lost spots, and how much faster the bot is than with the same stones without a coating:
+- **The balance (103.0).** The bot played the seven levels with waves of chapter 5, 6 games each, with the two guns that the user had at the start of chapter 5: gun A with splitting stones 3, the double barrel 3 and the fan 1, gun B with splitting stones 2, the long barrel 4 and the sight 2 (the fire power 5). The table has the mean seconds and the mean spots at the end of a level:
+
+| Coating       | Gun A       | Gun B       | Until 102.2: A | Until 102.2: B |
+| ------------- | ----------- | ----------- | -------------- | -------------- |
+| None          | 131.8 / 3.1 | 129.0 / 2.9 |                |                |
+| Chili, step 1 | 120.5 / 3.9 | 121.5 / 3.8 | 107.6 / 4.4    | 107.8 / 4.2    |
+| Chili, step 2 | 120.6 / 3.8 | 117.3 / 3.8 |                |                |
+| Chili, step 3 | 120.8 / 4.0 | 119.4 / 4.0 | 90.0 / 4.8     | 85.9 / 4.8     |
+| Chili, step 4 | 118.0 / 4.4 | 118.4 / 4.3 |                |                |
+| Resin, step 1 | 125.3 / 3.9 | 122.2 / 4.1 | 110.4 / 3.8    | 112.3 / 4.5    |
+| Resin, step 2 | 122.8 / 4.1 | 118.6 / 3.7 |                |                |
+| Resin, step 3 | 124.4 / 3.4 | 120.6 / 3.9 | 75.8 / 5.9     | 83.1 / 5.5     |
+| Resin, step 4 | 125.6 / 3.2 | 123.6 / 4.1 |                |                |
+
+The chili makes the bot about 8 % faster and the resin about 6 %, and each saves nearly one spot. The steps differ by less than the noise: the bot stays on one enemy and does not light one after the other.
+
+- **The balance until 102.2 (history).** The bot played the seven levels with waves of chapter 3 with the toughness 1.4 and the fire power 5 (4 games of each level). The stones under the coating have all three steps. The table has the sum of the seconds, the sum of the lost spots, and how much faster the bot is than with the same stones without a coating:
 
 | Stones                    | Double barrel      | Long barrel        |
 | ------------------------- | ------------------ | ------------------ |
@@ -1528,7 +1550,7 @@ With the first values, both were equal in all. The fan is better against waves, 
 
 ### The trigger, the fork of chapter 8 (Claude's choice, 2026-12-23)
 
-The trigger ("Abzug", `TRIGGER_FORK`, the field `forks.trigger`) decides how Seven fires. It replaces no other part and works with all of them. It has three steps, as the coating, the attachment and the drum. The steps 2 and 3 cost 280 and 400 pollen.
+The trigger ("Abzug", `TRIGGER_FORK`, the field `forks.trigger`) decides how Seven fires. It replaces no other part and works with all of them. It has three steps, as the drum. The steps 2 and 3 cost 280 and 400 pollen.
 
 - **The rapid fire** ("Dauerfeuer", `rapid`). While Seven fires without a pause, the gun gets warm. After 2 seconds, it fires 18 %, 26 % or 34 % more shots per second. Without a shot, it is cold after 0.6 seconds. A reload is a pause too.
   - The rush of sugar and the warm gun do not multiply: the faster one counts.
@@ -2356,8 +2378,8 @@ The base enemy of the cellar ("Woodlice", "Asseln"; the choice `woodlice`, 26 of
 
 - **The real animal:** a pill woodlouse (Armadillidium vulgare) is no insect but a crustacean. It breathes with gills at its legs: thus it loves a damp cellar. In danger, it closes to a ball.
 - **The ball:** a stone rolls it up and pushes it away from the place of the hit. A stone beside its middle pushes it to the other side: the player can aim. It bounces off the sides and the top, and gets slower. After 1.9 seconds at rest, it unrolls. A ball can always be hurt: its shell does not protect it.
-- **The clash:** a rolling ball knocks the next woodlouse away. This one rolls up and rolls too, and both lose up to 24 of their 78 hit points. A ball also hurts other enemies (up to 46). A burning ball gives a part of its fire on.
-- **The chain:** clashes within 1.1 seconds count as one chain. Its number shows in the field, and each clack is one tone higher. At 6, 12, 20 and 30 clashes, 2 to 5 grains of pollen jump out. They are part of the fixed pollen of the level, not more.
+- **The clash:** a rolling ball knocks the next woodlouse away. This one rolls up and rolls too, and both lose up to 24 of their 78 hit points. A ball also hurts other enemies (up to 46).
+- **The chain:** clashes within 1.1 seconds count as one chain. Each clack is one tone higher. No number shows in the field (the user, 2026-12-24). At 6, 12, 20 and 30 clashes, 2 to 5 grains of pollen jump out. They are part of the fixed pollen of the level, not more.
 - **The attack:** each 2 seconds, one woodlouse above Seven (and one more for each 13) stops, rolls up and shakes for 0.75 second. Then it rolls at Seven. A stone sends it back into the others.
 - **The end of a wave:** with 5 or fewer enemies in the field, they attack each 1.2 seconds. A ball that rolled out at the bottom walks in at the top again. No woodlouse stays lower than Seven can shoot.
 - **The light:** the lines walk around a lamp, and in a wider curve while it flares. Without lamps, they walk straight lanes.
@@ -3607,7 +3629,7 @@ Chili and resin wear a plate 1.35 times as fast (heat makes the iron soft, and t
 
 | Attack | Warning                                                                                      | Danger                                                                                                                      | The way out, and what it gives                                                                                                                      |
 | ------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Roll   | It rolls up, spins on the spot, scrapes sparks and draws back as a slingshot. No line shows. | The ball rolls at Seven and bounces off the walls as a billiard ball, 2 to 4 times. At each bounce, some bricks come loose. | Leave its way. Then it lies dizzy for 2.3 s with open gaps.                                                                                         |
+| Roll   | It rolls up, spins on the spot, scrapes sparks and draws back as a slingshot. No line shows. | The ball rolls at Seven and bounces off the walls as a billiard ball, 2 to 4 times. At each bounce, some bricks come loose. | Leave its way. Then it lies dizzy for 1.6 s with open gaps.                                                                                         |
 | Bank   | The same, but it looks at a wall.                                                            | It hits Seven after the bounce.                                                                                             | The same.                                                                                                                                           |
 | Slam   | It rears up. Its belly is bare.                                                              | 9 to 12 bricks fall out of the vault. Their shadows grow on the floor. One always falls on Seven.                           | Fly between two shadows: they are never nearer than 122 units.                                                                                      |
 | Discs  | It braces, and its plates lift.                                                              | 3 or 4 plates fly to Seven as discs and come back in a loop.                                                                | It is bare where a plate is away. A disc that Seven shoots down is lost for good.                                                                   |
@@ -3619,9 +3641,9 @@ Chili and resin wear a plate 1.35 times as fast (heat makes the iron soft, and t
 
 **Its phases** (at 80, 60, 40 and 20 % of its hit points, each with its cry of rage and one new idea):
 
-1. The ball. Roll, bank and slam.
-2. The plates. Discs, rust and the wall. From now on, the plates wear and break. The vault crumbles: one brick falls on Seven each 3 s, and faster in each later phase.
-3. The moult. It strains, and the old shell of the back half slips off. This half is pale and soft. It gets dark and hard again in 12 s: this is the countdown that one sees. It holds its iron half over Seven, so he must fly out to the side. Then the front half moults. The old shells lie in the arena. They stop stones and needles, and the ball breaks them.
+1. The ball. Roll, bank and slam. The vault crumbles: one brick falls on Seven each 3.5 s, and faster in each later phase.
+2. The plates. Discs, rust and the wall. From now on, the plates wear and break.
+3. The moult. It strains, and the old shell of the back half slips off. This half is pale and soft. It gets dark and hard again in 12 s: this is the countdown that one sees. It holds its iron half over Seven, so he must fly out to the side. Then the front half moults. From this phase on, a ring of rust flies between its discs. The old shells lie in the arena. They stop stones and needles, and the ball breaks them.
 4. The well. It leaps up and breaks through the cover. Cold mist rises. It walks behind the water now. This is the idea of the first level of the chapter again: the small woodlice are billiard balls, and they are the best weapon.
 5. Red hot. The wheel, and all earlier ideas in short form and faster.
 
@@ -3647,6 +3669,8 @@ At the start of the phases 3 and 5, one drop falls for Seven. A new phase calls 
 | long   | 8 of 8 | 150 to 164 s | 157 s | 5 to 6     |
 
 With the fire power 6, the single barrel won 8 of 8 in 175 to 186 s. A player who does nothing dies after about 56 s, and a player who only fires after about 55 s. Most hits on the bot come while it throws its discs. The bot (`sim/bot-ironwoodlouse.ts`) looks 0.48 s ahead and thinks again each 0.32 s.
+
+**Harder in 103.0** (the user, 2026-12-24: "ein wenig zu einfach"). It has 24,000 hit points, before 20,000. It lies dizzy for 1.6 s (before 2.3 s) and walks for a shorter time between two attacks. Bricks fall on Seven from phase 1 on (before from phase 2), and about 20 % more often. The ring of rust between the discs comes from phase 3 on, before only in phase 5. All warnings are as long as before. The bot with two guns of level 5 won 32 of 32 games in 111 to 137 s, with 5.9 to 6.7 of 7 spots left. The table above is from before.
 
 **The work for the computer.** All plates, the ball and the discs are painted one time. The pictures of the floor are painted when the boss comes. In a run of 40 s and in the starts of the phases 2 to 5, no frame was longer than 31 ms (the only ones over 28 ms came at the click on "Fight!" and one time at the break of the well).
 
@@ -3712,7 +3736,7 @@ switches the light off. He jerks awake, sees Seven, gets up and cries out. In a 
 **His death.** The light goes on and stays on. He bursts, and his crown falls down, rolls in a curve and lies still. Only the
 boss gives pollen: his court gives none.
 
-**Numbers** (`content/roachking.ts`): 6650 hit points. At other times he takes 80 % of the damage, in a weak moment 150 %.
+**Numbers** (`content/roachking.ts`): 8650 hit points, and 0.55 times that in chapter 5 (4757). Until 102.2, he had 6650: the user found him very weak (2026-12-24) and wanted 30 % more. The bot with the two guns of the user and chili 1: 73 s with the double barrel and the fan (before: 64), 60 s with the long barrel and the sight (before: 52), 20 of 20 games won, about 6 spots left. At other times he takes 80 % of the damage, in a weak moment 150 %.
 
 **Balance** (the bot, 8 games each, 2026-12-14, fire power 6, 7 spots, "pierce" and "chili" with 3 steps; about 11 s of the time are the entrance):
 
@@ -3838,7 +3862,7 @@ after 8 s. The bot does not use the lamps: the fight is fair without them.
 
 **Its death** uses the shared death motion of the bosses (`models/boss-death.ts`), and 14 clumps of pollen fly.
 
-**Numbers** (`content/atlasmoth.ts`): 12500 hit points (until 99.0: 14000, for a gun with the refill drum; the Cockroach King has 6650, but the gear of chapter 6 is
+**Numbers** (`content/atlasmoth.ts`): 12500 hit points (until 99.0: 14000, for a gun with the refill drum; the Cockroach King has 8650, but the gear of chapter 6 is
 stronger). A hit on the head, the thorax or the abdomen counts 100 %, a hit on a wing 35 %. In a weak moment: 180 % on the
 body, 60 % on a wing. In its entrance and its cries, nothing hurts it.
 
@@ -3888,17 +3912,17 @@ A giant old cicada (`diva`, `src/content/diva.ts`, `src/sim/diva.ts`). A periodi
 **The Mousetraps** (new form on 2026-12-14). The first form was a puzzle: seven still pictures with traps, one right trap in each, one shot, and then Seven looked on. The user played it: "mouse traps war irgendwie langweilig tbh". The player fired about one time in 8 seconds and waited for the rest. Now the floor runs under Seven, each trap is a weapon, and the chain never has to end. The model is still the old film with a hundred mousetraps and ping-pong balls.
 
 - **The rule:** a trap that a stone hits snaps, flings its bait in the direction of its board, and flies off itself, away from the stone. The bait and the trap bowl the crickets over and set off the next traps. A further stone pushes a trap in the air on. There is no wrong shot: each shot does something, and a good one does much more.
-- **The chain** counts each snap and each cricket that a trap or a bait knocks out. It ends when nothing happens for 1.5 seconds. Each third link gives a grain. Each 25th link gives 4 grains and a shower of crumbs. The tones climb with the chain. The pollen opens evenly with the way of the level, so that the start does not take all of it.
+- **The chain** counts each snap and each cricket that a trap or a bait knocks out. It ends when nothing happens for 1.5 seconds. Each second link gives a grain. Each 15th link gives 4 grains and a shower of crumbs. The tones climb with the chain. The pollen opens evenly with the way of the level, so that the start does not take all of it.
 - **The kinds:** the single trap throws one wedge of cheese. The twin throws two nuts to its slants. The rat trap throws three and is heavy. The trap on the lid of a jam jar spins as a firework wheel and throws 14 wedges all around. The jars throw the baits back.
 - **The way** has five stretches and a finale. They are tables in text (`tableOf()` in `content/mousetraps.ts`):
 
   | Seconds  | What is new                                                                                                  |
   | -------- | ------------------------------------------------------------------------------------------------------------ |
   | 0 to 8   | The lesson: a line of crickets comes down behind a trap. One stone bowls the line over.                      |
-  | 8 to 17  | The dominoes: whole rows go off, and the twins and the rat traps spray nuts.                                 |
+  | 8 to 17  | The dominoes: rows with gaps go off, and the twins and the rat traps spray nuts.                             |
   | 17 to 28 | The paw of the mouse: first it slams on the most traps, then its shadow follows Seven. He leads it to traps. |
   | 28 to 38 | Awake traps hunt Seven, and the lids spin. The jars throw the baits back.                                    |
-  | 38 to 47 | The carpet: the floor runs twice as fast, and it is full of traps.                                           |
+  | 38 to 47 | The carpet: the floor runs twice as fast, with traps in loose groups.                                        |
   | 47 to 60 | The finale: the floor stands still. The paw slams two times, and then the giant trap falls.                  |
 
 - **The finale:** only the mouse is heavy enough for the giant trap. The shadow of the paw follows Seven, so he leads it onto the trap. Then the trap shuts, the mouse squeaks, shakes its paw and pulls the trap away, and a wave sets off all that is left. This gives 20 grains. If Seven does not do it, the mouse cannot resist the cheese at its sixth stroke: 8 grains.
@@ -3930,6 +3954,8 @@ A giant old cicada (`diva`, `src/content/diva.ts`, `src/sim/diva.ts`). A periodi
 | Fire power 6, long barrel, resin split    | 71     | 6.2        |
 | Fire power 4, double barrel, pierce 1     | 54     | 4.3        |
 | Fire power 6, no other parts              | 37     | 2.3        |
+
+**Fewer traps in 103.0** (the user, 2026-12-24: "da sind viel zu viele"). The level has 122 traps, before 287. The carpet has 34, before 100. The links give more pollen now, so the pollen stays the same. The bot won 20 of 20 games with two guns of level 5: 72 to 74 grains, a longest chain of 51 to 58, 5.5 of 7 spots left. The table above is from before.
 
 A player who does nothing loses after 13 to 15 seconds (traps) and 39 seconds (candles). With only the fire key, he loses after 22 to 24 seconds (traps) and about 48 seconds (candles), with about 10 grains. The mousetraps take 60 seconds. With fire power 3 and no parts, the bot loses the candles: the moths live too long.
 

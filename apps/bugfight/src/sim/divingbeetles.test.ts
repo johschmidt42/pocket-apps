@@ -170,7 +170,7 @@ describe("the diving beetles", () => {
 
   test("the water puts out the fire on a beetle that dives", () => {
     const { state, beetle } = one({ state: "swimming" });
-    ignite(state, beetle, 10);
+    ignite(state, beetle);
     burnEnemies(state, []);
     expect(state.burns).toHaveLength(1);
     beetle.depth = 1;

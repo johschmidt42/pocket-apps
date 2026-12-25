@@ -1,7 +1,7 @@
 import { bodyOf } from "../content/enemies.ts";
 import { HEAT, type HeatGroup, type RoofDropStart } from "../content/heat.ts";
 import { isBoss } from "./boss.ts";
-import { ignite } from "./core-effects.ts";
+import { setFire } from "./core-effects.ts";
 import { clamp, smooth } from "./curves.ts";
 import { isReachable } from "./enemy-kinds.ts";
 import { roundSeconds, ticksOf, type Point } from "./enemy-helpers.ts";
@@ -183,7 +183,7 @@ function burnInSpots(state: GameState, heat: MiddayHeat, events: SimEvent[]): vo
     if (enemy.hitPoints <= 0 || !isReachable(enemy) || isBoss(enemy)) continue;
     const reach = bodyOf(enemy.kind).radius * 0.5;
     if (!burning.some((drop) => inBurning(drop, enemy, 1, reach))) continue;
-    if (!ignite(state, enemy, HEAT.burnDamage)) continue;
+    if (!setFire(state, enemy, HEAT.burnDamage)) continue;
     events.push({ type: "sun-burns", x: enemy.x, y: enemy.y });
     const old = heat.sunBurnt.find(({ id }) => id === enemy.id);
     if (old === undefined) heat.sunBurnt.push({ id: enemy.id, ticks: 0 });

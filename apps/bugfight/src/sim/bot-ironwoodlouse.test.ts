@@ -75,6 +75,9 @@ describe("the pilot of the bot against the Iron Woodlouse", () => {
     boss.y = 250;
     Object.assign(young, { x: 60, y: 0, speedX: 0, speedY: 0 });
     state.enemies = [boss, young];
+    // Only the aim counts here: nothing falls or flies at Seven.
+    boss.bricks = [];
+    state.drops = [];
     state.player.x = 90;
     const pilot = createIronPilot();
     const plan = pilot(state)!;

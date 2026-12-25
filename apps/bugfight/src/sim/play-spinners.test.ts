@@ -4,16 +4,16 @@ import { waveOfChoices } from "../content/rounds.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "./bot.ts";
 import { NO_INPUT } from "./input.ts";
-import { play, winsEnough, DOUBLE, type Gun } from "./play-testing.ts";
+import { play, winsEnough, DOUBLE, LAST_STEPS, type Gun } from "./play-testing.ts";
 
 // Whole games against the two spiders of the cave, with the strength of Seven at the start of chapter 8: the end of
-// chapter 7.
+// chapter 7, and the last steps (`LAST_STEPS` says why).
 
 vi.setConfig({ testTimeout: 400_000 });
 
 const CHAPTER_8: Gun = {
-  ...{ level: 7, barrel: "double", barrelStep: 3, core: "pierce", coreStep: 3 },
-  ...{ coat: "chili", coatStep: 3, drum: "refill", drumStep: 3, top: "fan", topStep: 3 },
+  ...LAST_STEPS,
+  ...{ level: 7, drum: "refill", drumStep: 3 },
   upgrades: { strength: 6, magazine: 5, charges: 0 },
 };
 const SPINNERS = ["whipspiders", "spitters"] as const;

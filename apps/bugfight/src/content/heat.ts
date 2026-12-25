@@ -104,7 +104,7 @@ export const HEAT = {
   noonPart: 0.6,
   /** The radius of the light of a spot in each step. */
   spot: { warm: 86, hot: 70, burning: 56 },
-  /** A burning spot sets each enemy in it on fire, each `burnEach` seconds, with this damage. */
+  /** A burning spot sets each enemy in it on fire, each `burnEach` seconds: each pulse of the fire does this damage. */
   burnEach: 0.4,
   burnDamage: 24,
   /** A guest that dies this soon after the sun set it on fire is a kill of the sun: two times its pollen. */

@@ -459,12 +459,14 @@ describe("the coating of the stones", () => {
     const { chili } = SEED_SHOOTER;
     expect(state.burns).toEqual([expect.objectContaining({ id: ant!.id })]);
     // The fire burns all of its damage in its time, in pulses.
-    run(state, chili.seconds + 0.5, NO_INPUT);
+    run(state, chili.pulses * chili.pulseSeconds, NO_INPUT);
     expect(state.burns).toHaveLength(0);
-    expect(1000 - ant!.hitPoints).toBeCloseTo(SEED_SHOOTER.damage * (1 + chili.burn[0]!));
+    expect(1000 - ant!.hitPoints).toBeCloseTo(
+      SEED_SHOOTER.damage * (1 + chili.pulses * chili.burn[0]!),
+    );
   });
 
-  test("resin: the stone sticks the ant and the one behind it, until the resin dries", () => {
+  test("resin: the stone hits as before and sticks the ant, until the resin dries", () => {
     const state = twoInLine("plain", "resin");
     state.player.coatStep = 3;
     step(state, FIRE);
@@ -473,8 +475,8 @@ describe("the coating of the stones", () => {
     expect(count(events, "seed-stick")).toBe(1);
     const [ant] = hurtAnts(state);
     expect(1000 - ant!.hitPoints).toBeCloseTo(SEED_SHOOTER.damage);
-    expect(state.sticky).toHaveLength(2);
-    run(state, SEED_SHOOTER.resin.seconds, NO_INPUT);
+    expect(state.sticky).toEqual([expect.objectContaining({ id: ant!.id })]);
+    run(state, SEED_SHOOTER.resin.seconds[2]!, NO_INPUT);
     expect(state.sticky).toHaveLength(0);
   });
 

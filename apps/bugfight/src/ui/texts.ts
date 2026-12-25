@@ -1338,7 +1338,7 @@ const ENGLISH = {
     pondCurrent: "Current comes",
     lilyOpens: "Water lily opens",
     deathDancemidge: "Dancing midge dies",
-    fireJump: "Fire jumps",
+    fireJump: "Flare",
     airbellBurst: "Diving bell bursts",
     balsamThrow: "Touch-me-not thrown",
     balsamOpen: "Big pod opens",
@@ -2561,7 +2561,7 @@ const ENGLISH = {
     pondCurrent: "The current brings new plants or takes the old ones away.",
     lilyOpens: "The last petal is gone: the great water lily opens, full of pollen.",
     deathDancemidge: "A dancing midge is hit: it spins away like the seed of a maple.",
-    fireJump: "The fire of the chili jumps from a dead enemy to the next one.",
+    fireJump: "The fire of the chili ends in a flare.",
     airbellBurst:
       "The bubble around Seven bursts: the wave hits the enemies near him and washes their shots away.",
     balsamThrow: "Seven throws a pod of touch-me-not.",
@@ -4083,9 +4083,9 @@ const ENGLISH = {
     finale:
       "The last stone of your drum is a blast stone: it bursts and hits all enemies near it with 4 times the damage. Strong against tough enemies and bosses.",
     chili:
-      "Each stone sets the enemy on fire: it burns on, also through its shell. A boss does not burn. Strong against shells and tough enemies.",
+      "Each stone sets the enemy on fire: it burns for 3 seconds, with 15 % damage each half second, also through its shell. A new hit starts the time again. A boss does not burn. Light one enemy, then shoot at the next.",
     resin:
-      "Each stone splashes: the enemies near the hit stick, get slower, and take 30 % more damage. A boss does not stick. Strong against crowds and divers.",
+      "Each stone splashes: the enemies near the hit stick for 2 seconds. They move and attack at half their speed. A boss does not stick. Strong against crowds and divers.",
     fan: "Each shot also throws two small plain stones to the sides, with 15 % damage each. They cost no rounds. Strong against wide waves and swarms.",
     sight:
       "Each hit on the same enemy makes the next ones 1 % stronger, up to 10 %, until you miss for 1 second. Strong against tough enemies and bosses.",
@@ -4199,12 +4199,14 @@ const ENGLISH = {
       "The last three stones of your drum are blast stones.",
     ],
     chili: [
-      "The fire burns stronger, and it jumps from a burnt enemy to the next one.",
-      "The fire burns even stronger, and it jumps from a burnt enemy to the next two.",
+      "The fire does 20 % damage each half second.",
+      "The fire does 25 % damage each half second.",
+      "A fire that burns out with no new hit ends in a flare with 100 % damage.",
     ],
     resin: [
-      "The splash gets wider, and sticky enemies take 90 % more damage.",
-      "The splash gets even wider, and sticky enemies take 180 % more damage.",
+      "The enemies stick for 3 seconds.",
+      "The enemies stick for 4 seconds.",
+      "At the fourth hit, the resin gets hard: the enemy stands still for 1 second. It works once on each enemy.",
     ],
     fan: [
       "The two small stones hit with 20 % of the damage each.",
@@ -4253,8 +4255,18 @@ const ENGLISH = {
     long: ["+25 % damage", "+40 % damage", "+50 % damage", "+50 %, each 6th shot twice"],
     refill: ["up to 3 stones back per enemy", "… and hit 30 % harder", "… and hit 60 % harder"],
     finale: ["1 stone, 4 times the damage", "the last 2 stones", "the last 3 stones"],
-    chili: ["+120 % damage", "+155 %, jumps to 1 enemy", "+190 %, jumps to 2 enemies"],
-    resin: ["30 % more damage", "90 % more, wider splash", "180 % more, wider splash"],
+    chili: [
+      "6 times 15 % damage in 3 s",
+      "6 times 20 % damage in 3 s",
+      "6 times 25 % damage in 3 s",
+      "the last one does 100 %",
+    ],
+    resin: [
+      "slow for 2 seconds",
+      "slow for 3 seconds",
+      "slow for 4 seconds",
+      "4th hit: still for 1 second",
+    ],
     fan: [
       "2 stones, 15 % damage each",
       "2 stones, 20 % damage each",
@@ -6000,7 +6012,7 @@ const GERMAN: Texts = {
     pondCurrent: "Strömung kommt",
     lilyOpens: "Seerose öffnet sich",
     deathDancemidge: "Zuckmücke stirbt",
-    fireJump: "Feuer springt über",
+    fireJump: "Stichflamme",
     airbellBurst: "Taucherglocke platzt",
     balsamThrow: "Springkraut geworfen",
     balsamOpen: "Große Schote springt auf",
@@ -7243,7 +7255,7 @@ const GERMAN: Texts = {
     pondCurrent: "Die Strömung bringt neue Pflanzen oder nimmt die alten mit.",
     lilyOpens: "Das letzte Blatt ist weg: Die große Seerose öffnet sich, voller Pollen.",
     deathDancemidge: "Eine Zuckmücke ist getroffen: Sie trudelt weg wie ein Ahornsamen.",
-    fireJump: "Das Chili-Feuer springt von einem toten Gegner zum nächsten.",
+    fireJump: "Das Chili-Feuer endet in einer Stichflamme.",
     airbellBurst:
       "Die Luftblase um Seven platzt: Die Welle trifft die Gegner in der Nähe und spült ihre Schüsse weg.",
     balsamThrow: "Seven wirft eine Schote Springkraut.",
@@ -8735,9 +8747,9 @@ const GERMAN: Texts = {
     finale:
       "Der letzte Kern deiner Trommel ist ein Sprengkern: Er platzt und trifft alle Gegner in der Nähe mit 4-fachem Schaden. Stark gegen zähe Gegner und Bosse.",
     chili:
-      "Jeder Kern setzt den Gegner in Brand: Er brennt weiter, auch durch seinen Panzer. Ein Boss brennt nicht. Stark gegen Panzer und zähe Gegner.",
+      "Jeder Kern setzt den Gegner in Brand: Er brennt 3 Sekunden lang mit 15 % Schaden je halbe Sekunde, auch durch seinen Panzer. Ein neuer Treffer startet die Zeit neu. Ein Boss brennt nicht. Zünde einen Gegner an und schieß dann auf den nächsten.",
     resin:
-      "Jeder Kern spritzt: Die Gegner um den Treffer kleben, werden langsam und nehmen 30 % mehr Schaden. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
+      "Jeder Kern spritzt: Die Gegner um den Treffer kleben 2 Sekunden lang. Sie bewegen sich und greifen nur halb so schnell an. Ein Boss klebt nicht. Stark gegen Gedränge und Sturzflieger.",
     fan: "Jeder Schuss wirft auch zwei kleine einfache Kerne zur Seite, mit je 15 % Schaden. Sie kosten keinen Schuss. Stark gegen breite Wellen und Schwärme.",
     sight:
       "Jeder Treffer auf denselben Gegner macht die nächsten 1 % stärker, bis zu 10 %. 1 Sekunde Pause beendet es. Stark gegen zähe Gegner und Bosse.",
@@ -8847,12 +8859,14 @@ const GERMAN: Texts = {
       "Die letzten drei Kerne deiner Trommel sind Sprengkerne.",
     ],
     chili: [
-      "Das Feuer brennt stärker und springt von einem verbrannten Gegner auf den nächsten.",
-      "Das Feuer brennt noch stärker und springt von einem verbrannten Gegner auf die nächsten zwei.",
+      "Das Feuer macht 20 % Schaden je halbe Sekunde.",
+      "Das Feuer macht 25 % Schaden je halbe Sekunde.",
+      "Brennt ein Feuer ohne neuen Treffer aus, endet es in einer Stichflamme mit 100 % Schaden.",
     ],
     resin: [
-      "Das Harz spritzt weiter, und klebrige Gegner nehmen 90 % mehr Schaden.",
-      "Das Harz spritzt noch weiter, und klebrige Gegner nehmen 180 % mehr Schaden.",
+      "Die Gegner kleben 3 Sekunden lang.",
+      "Die Gegner kleben 4 Sekunden lang.",
+      "Beim vierten Treffer wird das Harz hart: Der Gegner steht 1 Sekunde still. Das geht einmal je Gegner.",
     ],
     fan: [
       "Die zwei kleinen Kerne treffen mit je 20 % des Schadens.",
@@ -8897,8 +8911,18 @@ const GERMAN: Texts = {
     long: ["+25 % Schaden", "+40 % Schaden", "+50 % Schaden", "+50 %, jeder 6. Schuss doppelt"],
     refill: ["bis zu 3 Kerne je Gegner", "… und treffen 30 % härter", "… und treffen 60 % härter"],
     finale: ["1 Kern, 4-facher Schaden", "die letzten 2 Kerne", "die letzten 3 Kerne"],
-    chili: ["+120 % Schaden", "+155 %, springt auf 1 Gegner", "+190 %, springt auf 2 Gegner"],
-    resin: ["30 % mehr Schaden", "90 % mehr, spritzt weiter", "180 % mehr, spritzt weiter"],
+    chili: [
+      "6-mal 15 % Schaden in 3 s",
+      "6-mal 20 % Schaden in 3 s",
+      "6-mal 25 % Schaden in 3 s",
+      "der letzte macht 100 %",
+    ],
+    resin: [
+      "2 Sekunden langsam",
+      "3 Sekunden langsam",
+      "4 Sekunden langsam",
+      "4. Treffer: 1 Sekunde still",
+    ],
     fan: [
       "2 Kerne mit je 15 % Schaden",
       "2 Kerne mit je 20 % Schaden",

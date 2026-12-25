@@ -234,10 +234,10 @@ describe("the body without a head", () => {
     const state = quiet(waveOf(2));
     const [roach, other] = roachesOf(state);
     for (const each of [roach!, other!]) Object.assign(each, { x: 0, y: 100, state: "stopping" });
-    ignite(state, roach!, 20);
-    ignite(state, other!, 20);
+    ignite(state, roach!);
+    ignite(state, other!);
     behead(state, roach!);
-    expect(state.burns.map(({ ticks }) => ticks > 0)).toEqual([false, true]);
+    expect(state.burns.map(({ left }) => left > 0)).toEqual([false, true]);
   });
 
   test("it does not hold up the end of the wave, and the progress is full", () => {

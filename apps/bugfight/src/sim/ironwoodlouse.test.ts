@@ -124,9 +124,9 @@ describe("its bricks", () => {
   it("fall on Seven and around him, and hurt only where they land", () => {
     const { state, boss } = ironAttack(1, "slam");
     expect(isIronOpen(boss)).toBe(true);
-    const events = runUntil(state, () => boss.bricks.length > 0);
+    const events = runUntil(state, () => boss.bricks.length >= BOSS.phases[1].bricks);
     expect(countOf(events, "iron-slam")).toBe(1);
-    const [brick] = boss.bricks;
+    const brick = boss.bricks.at(-BOSS.phases[1].bricks);
     expect(brick).toMatchObject({ x: state.player.x, y: state.player.y });
     expect(ironStrikes(state)).toBe(false);
     brick!.ticks = brick!.fallTicks;
@@ -135,10 +135,13 @@ describe("its bricks", () => {
     expect(ironStrikes(state)).toBe(false);
   });
 
-  it("from phase 2 on the vault crumbles over Seven", () => {
-    const { state, boss } = ironPhase(2);
+  it("the vault crumbles over Seven from the first phase on, but not before its cry", () => {
+    const { state, boss } = ironFight();
+    runUntil(state, () => boss.state === "roaring");
+    expect(boss.bricks).toHaveLength(0);
+    runUntil(state, () => boss.state === "walking");
     boss.attackTicks = 100_000;
-    runUntil(state, () => boss.bricks.length > 0, BOSS.phases[2].crumbleSeconds + 0.1);
+    runUntil(state, () => boss.bricks.length > 0, BOSS.phases[1].crumbleSeconds + 0.1);
     expect(boss.bricks[0]).toMatchObject({ x: state.player.x });
   });
 });
@@ -332,8 +335,8 @@ describe("its wheel", () => {
     expect(boss.heat).toBeLessThan(0.1);
   });
 
-  it("in its last phase, a ring of rust flies between its discs", () => {
-    const { state, boss } = ironAttack(5, "discs");
+  it("from the moult on, a ring of rust flies between its discs", () => {
+    const { state, boss } = ironAttack(3, "discs");
     state.drops = [];
     runUntil(state, () => state.drops.some(({ look }) => look === "rust"));
     expect(boss.state).toBe("throwing");

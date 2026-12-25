@@ -681,10 +681,18 @@ function moveParts(boss: IronWoodlouse, events: SimEvent[]): void {
   if (!glows && boss.state !== "leaping") boss.heat = approach(boss.heat, 0, 1.6);
 }
 
-/** From phase 2 on the vault does not hold any more: a brick falls on Seven again and again. He cannot stay in one place. */
+/** The states before its first cry. */
+const BEFORE_FIGHT: ReadonlySet<IronWoodlouse["state"]> = new Set([
+  "waiting",
+  "entering",
+  "noticing",
+  "rising",
+]);
+
+/** In the whole fight, a brick falls on Seven again and again. He cannot stay in one place. */
 function crumble(state: GameState, boss: IronWoodlouse): void {
   const { crumbleSeconds } = phaseOf(boss);
-  if (crumbleSeconds === null || ironCry(boss) !== null) return;
+  if (BEFORE_FIGHT.has(boss.state) || ironCry(boss) !== null) return;
   if (state.tick % ticksOf(crumbleSeconds) === 0) dropBricks(state, boss, 1);
 }
 
@@ -807,8 +815,8 @@ export function moveIronWoodlouse(
       const { discs } = phaseOf(boss);
       if (boss.fired < discs && boss.stateTicks >= boss.fired * ticksOf(DISCS.everySeconds))
         throwNext(state, boss, events);
-      // In its last phase, it does two things at once.
-      if (boss.phase === 5 && boss.stateTicks === ticksOf(DISCS.ringSeconds)) {
+      // From the moult on, it does two things at once.
+      if (boss.phase >= DISCS.ringPhase && boss.stateTicks === ticksOf(DISCS.ringSeconds)) {
         shootRing(state, boss);
         events.push({ type: "iron-rust", x: boss.x, y: boss.y });
       }

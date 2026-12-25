@@ -321,12 +321,12 @@ export type Cocoon = {
 export type Burn = {
   /** The id of the enemy. */
   id: number;
-  /** The damage that the fire still does. */
+  /** The damage of each pulse. */
   damage: number;
-  /** The damage of its strongest stone: a fire that jumps to another enemy starts with it. */
-  stone: number;
-  /** The ticks until the fire is out: it burns all of its damage in this time. */
-  ticks: number;
+  /** The damage of its last pulse: the same, or more with a flare (the last step of the chili). */
+  last: number;
+  /** The pulses until the fire is out. */
+  left: number;
   /** The ticks until its next pulse. */
   pulseTicks: number;
 };
@@ -358,6 +358,18 @@ export type Sticky = {
   ticks: number;
   /** The part of a move that the enemy saved: at 1 or more, it moves in this tick. */
   carry: number;
+  /** The stones that hit it while it sticks: the last step of the resin counts them. */
+  hits: number;
+};
+
+/** The hard resin on an enemy (the last step of the resin): it stands still. */
+export type Stiff = {
+  /** The id of the enemy. */
+  id: number;
+  /** The ticks until it moves again. 0: it was stiff once, and never is again. */
+  ticks: number;
+  /** After that, the ticks of its glide back into its path. */
+  settleTicks: number;
 };
 
 /**
@@ -442,7 +454,7 @@ export type Seed = {
    * - "splinter": a piece of a splitter. It is gone at its first hit.
    */
   kind: "stone" | "piercer" | "splitter" | "splinter";
-  /** Optional. The coating of the stone: chili sets an enemy on fire, resin sticks it (`SeedCoat`). A splinter keeps it. */
+  /** Optional. The coating of the stone: chili sets an enemy on fire, resin sticks it (`SeedCoat`). A splinter has none. */
   coat?: Exclude<SeedCoat, "none">;
   /** The enemies that it can still fly through (a piercer). */
   pierce: number;

@@ -887,11 +887,14 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   // A hiss when a chili stone sets an enemy on fire, a sticky splat when a resin stone hits.
   "seed-burn": "lensHot",
   "seed-stick": "hitHoney",
+  // The recording of the Master Builder: a dry clack fits hard resin too.
+  "resin-hard": "caddisClack",
   // A click when the sight has the most marks, a soft tick when an enemy slips out of it.
   "sight-full": "finaleTick1",
   "sight-slip": "fluffHit",
-  // The fire of the chili stones jumps to the next enemy.
-  "fire-jump": "fireJump",
+  // The fire of the chili stones ends in a flare.
+  // The recording of the fire that jumped to the next enemy (until 102.2).
+  "fire-flare": "fireJump",
   // The blast stone of the finale drum bursts; a kill gives the refill drum stones back.
   // Each tick of the finale drum is higher (`FINALE_TICKS` in `soundFor()`): this entry is only for the list.
   "finale-tick": "finaleTick1",

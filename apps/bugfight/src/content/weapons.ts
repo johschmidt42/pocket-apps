@@ -225,35 +225,35 @@ export const SEED_SHOOTER = {
   /**
    * The coatings of the stones (`SeedCoat`, the fork of chapter 5). They come on top of each kind of stone (the user,
    * 2026-12-14: an addition to the choice that he made, not a new one). Each hit of a stone coats an enemy: a piercing
-   * stone each enemy in its row, and each splinter too. A boss does not burn and does not stick (the user's wish,
+   * stone each enemy in its row. The splinters have no coating. A boss does not burn and does not stick (the user's wish,
    * 2026-12-10): a coating does nothing to it.
    *
-   * A coating is a small layer on top of a stone with all its steps. Measured with the bot (2026-12-14, the seven levels
-   * with waves of chapter 3, toughness 1.4, fire power 5): the first step clears them about 16 % faster than the same stone
-   * without a coating, the second 25 %, the third 30 %. The two coatings differ by at most 6 points on each stone.
+   * The two coatings are two answers (the user, 2026-12-24): the chili only hurts, the resin only slows. Until 102.2, the
+   * chili did 120 to 190 % more damage for each hit and jumped to other enemies, and the resin made the stones up to 180 %
+   * stronger: much too strong.
    *
-   * The chili: each hit adds `burn` times its damage to the fire on the enemy. The fire burns all of it in the `seconds`
-   * after the last hit, in `pulsesPerSecond` pulses, also through armor and plates. From the step 2 on, it jumps from an
-   * enemy that dies in it to the nearest `jumps` enemies in `jumpReach`, with `jumpBurn` times the damage of the stone.
+   * The chili: a stone sets the enemy on fire. The fire burns `pulses` times, one time each `pulseSeconds`, also through
+   * armor and plates. Each pulse does `burn` of the damage of a plain stone at this strength (the barrel does not count).
+   * An enemy burns only once: a new hit starts the time again, but makes the fire no stronger. A fire never goes over to another
+   * enemy. From the step `flare.step` on, a fire that burns out with no new hit ends in a flare: its last pulse does
+   * `flare.damage` of the damage. So the player lights an enemy and shoots at the next one.
    */
   chili: {
-    burn: [1.2, 1.55, 1.9],
-    seconds: 1.5,
-    pulsesPerSecond: 4,
-    jumps: [0, 1, 2],
-    jumpReach: 210,
-    jumpBurn: 1,
+    burn: [0.15, 0.2, 0.25, 0.25],
+    pulses: 6,
+    pulseSeconds: 0.5,
+    flare: { step: 4, damage: 1 },
   },
   /**
-   * The resin: each hit sticks the enemy for `seconds`. It moves and attacks with `slow` of its speed. The resin splashes:
-   * each enemy in `splash` sticks too, but only for `splashSeconds`. A sticky enemy takes `more` times the damage.
+   * The resin: each hit sticks the enemy for `seconds`, and the enemies in `splash` too. A sticky enemy moves and attacks
+   * with `slow` of its speed. The stones hurt it no more than others. From the step `stiff.step` on, the resin gets hard at the
+   * hit number `stiff.hits` on an enemy that sticks: it stands still for `stiff.seconds`, one time in its life.
    */
   resin: {
-    seconds: 2,
+    seconds: [2, 3, 4, 4],
     slow: 0.5,
-    splash: [80, 120, 170],
-    splashSeconds: 2,
-    more: [1.3, 1.9, 2.8],
+    splash: 80,
+    stiff: { step: 4, hits: 4, seconds: 1 },
   },
   /**
    * The attachments on the barrel (`SeedTop`, the fork of chapter 4). They go on top of the barrel, the stones, the coating
@@ -310,9 +310,9 @@ export const SEED_CORES = ["plain", "pierce", "split"] as const;
 export type SeedCore = (typeof SEED_CORES)[number];
 
 /**
- * The coating of the stones (the fork of chapter 5), on top of their kind: "none", "chili" (the enemy burns on: strong
- * against tough and armored enemies) or "resin" (the enemies stick and are slower for a short time: strong against divers
- * and crowds).
+ * The coating of the stones (the fork of chapter 5), on top of their kind: "none", "chili" (the enemy burns: strong when
+ * the player lights one after the other) or "resin" (the enemies stick and are slower for a short time: strong against
+ * divers and crowds).
  */
 export const SEED_COATS = ["none", "chili", "resin"] as const;
 export type SeedCoat = (typeof SEED_COATS)[number];

@@ -1,7 +1,7 @@
 import { WOODLOUSE } from "../content/crawlers.ts";
 import { IRON_WOODLOUSE } from "../content/ironwoodlouse.ts";
 import { isWrapped } from "./cocoons.ts";
-import { ignite, stick } from "./core-effects.ts";
+import { stick } from "./core-effects.ts";
 import { ticksOf } from "./enemy-helpers.ts";
 import { isReachable, simOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
@@ -30,29 +30,17 @@ export function clashDamage(speed: number): number {
   return CLASH.damage * Math.min(speed / CLASH.fullSpeed, 1);
 }
 
-/** The next clash: its chain, its number in it, and the pollen that jumps out of it, if the level has some left. */
-function countClash(
-  state: GameState,
-  x: number,
-  y: number,
-): { chain: number; count: number; grains: number } {
+/** The next clash: its number in its chain, and the pollen that jumps out of it, if the level has some left. */
+function countClash(state: GameState, x: number, y: number): { count: number; grains: number } {
   const attack = state.attacks.woodlouse;
-  if (attack.chain === 0) attack.chains += 1;
   attack.chain += 1;
   attack.chainTicks = ticksOf(CHAIN.seconds);
   const wanted = CHAIN.pollen.find(({ at }) => at === attack.chain)?.grains ?? 0;
-  if (wanted === 0) return { count: attack.chain, chain: attack.chains, grains: 0 };
+  if (wanted === 0) return { count: attack.chain, grains: 0 };
   // Each enemy that still lives keeps about one grain of the pollen of the wave.
   const grains = Math.max(Math.min(wanted, openGrains(state) - lootersLeft(state)), 0);
   if (grains > 0) dropPollen(state, x, y, grains);
-  return { count: attack.chain, chain: attack.chains, grains };
-}
-
-/** The fire of one ball jumps over to the other one. */
-function shareFire(state: GameState, from: Enemy, to: Enemy): void {
-  const burn = state.burns.find(({ id }) => id === from.id);
-  if (burn === undefined || state.burns.some(({ id }) => id === to.id)) return;
-  ignite(state, to, burn.stone * CLASH.fire);
+  return { count: attack.chain, grains };
 }
 
 /**
@@ -117,8 +105,6 @@ function clash(state: GameState, one: Woodlouse, other: Woodlouse, events: SimEv
     speed: nearer,
     ...clash,
   });
-  shareFire(state, one, other);
-  shareFire(state, other, one);
   for (const louse of [one, other]) {
     if (hurt(state, louse, damage, events)) state.enemies.splice(state.enemies.indexOf(louse), 1);
   }

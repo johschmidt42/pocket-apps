@@ -12,7 +12,7 @@ import type { Cocoon, Enemy, GameState } from "./state.ts";
 
 /** An enemy stays in its cocoon for this number of ticks. */
 export const WRAP_TICKS = ticksOf(SILK_BOMB.wrapSeconds);
-const SETTLE_TICKS = ticksOf(SILK_BOMB.settleSeconds);
+export const SETTLE_TICKS = ticksOf(SILK_BOMB.settleSeconds);
 
 /** The cocoon of an enemy, also while the enemy glides back. `undefined` if it has none. */
 export function cocoonOf(state: GameState, id: number): Cocoon | undefined {
@@ -70,13 +70,17 @@ export function moveCocoons(state: GameState, events: SimEvent[]): void {
 }
 
 /**
- * The part of its move that a free enemy makes in this tick: 1 for an enemy with no cocoon. After the silk tore, the
- * part grows from nearly 0 to 1. Thus an enemy whose place moved on during the wrap (an ant in the block) glides back
+ * The part of its move that a free enemy makes in this tick: 1 for an enemy with no cocoon and no hard resin. After the
+ * silk tore or the resin broke, the part grows from nearly 0 to 1. Thus an enemy whose place moved on during the wrap (an ant in the block) glides back
  * to it and does not jump.
  */
 export function settleShare(state: GameState, enemy: Enemy): number {
   const cocoon = cocoonOf(state, enemy.id);
-  if (cocoon === undefined || cocoon.wrapTicks > 0) return 1;
-  const part = 1 - cocoon.settleTicks / SETTLE_TICKS;
+  const stiff = state.stiff.find(({ id }) => id === enemy.id);
+  const afterSilk = cocoon === undefined || cocoon.wrapTicks > 0 ? 0 : cocoon.settleTicks;
+  const afterResin = stiff === undefined || stiff.ticks > 0 ? 0 : stiff.settleTicks;
+  const left = Math.max(afterSilk, afterResin);
+  if (left === 0) return 1;
+  const part = 1 - left / SETTLE_TICKS;
   return 0.04 + 0.96 * part * part;
 }

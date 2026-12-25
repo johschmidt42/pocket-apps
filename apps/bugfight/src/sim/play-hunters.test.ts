@@ -3,16 +3,16 @@ import { waveOfChoices } from "../content/rounds.ts";
 import { WAVES } from "../content/waves.ts";
 import { createBot } from "./bot.ts";
 import { NO_INPUT } from "./input.ts";
-import { DOUBLE, play, winsEnough, type Gun, toughnessOf } from "./play-testing.ts";
+import { DOUBLE, LAST_STEPS, play, winsEnough, type Gun, toughnessOf } from "./play-testing.ts";
 
 // Whole games against the hunters of the sunflower field, with the strength of Seven at the start of chapter 7: the end of
-// chapter 6.
+// chapter 6, and the last steps (`LAST_STEPS` says why).
 
 vi.setConfig({ testTimeout: 60_000 });
 
 const CHAPTER_7: Gun = {
-  ...{ level: 7, barrel: "double", barrelStep: 3, core: "pierce", coreStep: 3 },
-  ...{ coat: "chili", coatStep: 3, drum: "refill", drumStep: 3, top: "fan", topStep: 3 },
+  ...LAST_STEPS,
+  ...{ level: 7, drum: "refill", drumStep: 3 },
   upgrades: { strength: 6, magazine: 5, charges: 0 },
 };
 const HUNTERS = ["crabspiders", "robberflies", "cicadas"] as const;

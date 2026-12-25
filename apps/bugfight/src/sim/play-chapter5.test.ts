@@ -1,27 +1,20 @@
 import { expect, test, vi } from "vitest";
-import { playLevel, waveLevelsOf, winsEnough } from "./play-testing.ts";
+import { playLevel, waveLevelsOf, winsEnough, type Gun } from "./play-testing.ts";
 
 // The bot plays whole levels: on the computers of the CI, one level can need a minute.
 vi.setConfig({ testTimeout: 120_000 });
 
-const GUN = {
-  level: 6,
-  barrel: "double",
-  barrelStep: 3,
-  core: "pierce",
-  coreStep: 3,
-  coat: "chili",
-  coatStep: 1,
-  firefly: true,
-  top: "fan",
-  topStep: 2,
-  upgrades: { strength: 5, magazine: 2, charges: 0 },
-} as const;
+const GUN: Gun = {
+  level: 5,
+  ...{ core: "split", coreStep: 3, barrel: "long", barrelStep: 4 },
+  ...{ coat: "chili", coatStep: 1, top: "sight", topStep: 2, firefly: true },
+  upgrades: { strength: 4, magazine: 3, charges: 0 },
+};
 
 /**
- * The levels with waves of chapter 5, with what a player has there: the fire power 6, the third steps of the piercing
- * stone and of the double barrel, the first step of the chili, the second steps of the magazine and of the fan (since 102.0, the fan comes
- * in chapter 4 and the chili here), and the little firefly (100.0; before, he had the refill drum). In the balance test of 2026-12-14, the bot won all games, in 60 to 110 seconds.
+ * The levels with waves of chapter 5, with the gear that the user had at its start in the play test of 2026-12-24 ("der
+ * Schwierigkeitsgrad fühlt sich sehr gut an"), and the first step of the chili. With it, the bot won 42 of 42 games, in 100
+ * to 163 seconds, and kept 2.3 to 5.7 of the 7 spots (103.0).
  */
 test.each(waveLevelsOf("chapter5"))(
   "the bot wins the level $id of chapter 5 with the weapons of the chapter, in at least two of three games",

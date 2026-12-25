@@ -186,7 +186,7 @@ describe("the billiards of the woodlice", () => {
     const before = lice[0]!.hitPoints;
     const events = runUntil(state, () => lice[1]!.state === "rolling", 1);
     const clack = events.find((event) => event.type === "woodlouse-clack");
-    expect(clack).toMatchObject({ count: 1, chain: 1, grains: 0 });
+    expect(clack).toMatchObject({ count: 1, grains: 0 });
     expect(lice[0]!.hitPoints).toBeLessThan(before);
     expect(lice[1]!.hitPoints).toBeLessThan(WOODLOUSE.hitPoints);
     expect(lice[1]!.speedY).toBeGreaterThan(lice[0]!.speedY);
@@ -215,7 +215,6 @@ describe("the billiards of the woodlice", () => {
     const events = runUntil(state, () => state.attacks.woodlouse.chain >= 7, 2);
     const clacks = events.filter((event) => event.type === "woodlouse-clack");
     expect(clacks.map(({ count }) => count).slice(0, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(new Set(clacks.map(({ chain }) => chain)).size).toBe(1);
     expect(clacks[5]!.grains).toBe(WOODLOUSE.chain.pollen[0]!.grains);
     runUntil(state, still(state), 9);
     runUntil(state, () => state.attacks.woodlouse.chain === 0, 2);
@@ -228,7 +227,7 @@ describe("the billiards of the woodlice", () => {
       [0, 40],
     ]);
     Object.assign(state.round, { budget: 1 });
-    Object.assign(state.attacks.woodlouse, { chain: 5, chainTicks: 60, chains: 1 });
+    Object.assign(state.attacks.woodlouse, { chain: 5, chainTicks: 60 });
     Object.assign(lice[0]!, { struck: true });
     setRolling(lice[0]!, { x: 0, y: 500 });
     const events: SimEvent[] = [];
@@ -251,16 +250,16 @@ describe("the billiards of the woodlice", () => {
     expect(state.sticky.map(({ id }) => id)).toContain(lice[1]!.id);
   });
 
-  test("a burning ball sets the next one on fire", () => {
+  test("a burning ball gives no fire to the next one", () => {
     const { state, lice } = table([
       [0, 0],
       [41, 0],
     ]);
-    ignite(state, lice[0]!, 20);
+    ignite(state, lice[0]!);
     Object.assign(lice[0]!, { struck: true });
     setRolling(lice[0]!, { x: 500, y: 0 });
     woodlouseClashes(state, []);
-    expect(state.burns.map(({ id }) => id)).toContain(lice[1]!.id);
+    expect(state.burns.map(({ id }) => id)).toEqual([lice[0]!.id]);
   });
 
   test("a clash can kill, and a dead ball is gone", () => {

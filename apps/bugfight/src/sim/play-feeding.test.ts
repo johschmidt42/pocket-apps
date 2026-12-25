@@ -6,22 +6,14 @@ import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
 import { step } from "./step.ts";
-import { giveGun, winsEnough } from "./play-testing.ts";
+import { giveGun, LAST_STEPS, winsEnough } from "./play-testing.ts";
 
 vi.setConfig({ testTimeout: 90_000 });
 
-/** The gun after the second workshop of chapter 6, just before this level: the fire power 7, the last steps, the firefly. */
+/** The gun after the second workshop of chapter 6, just before this level: the fire power 7 and the last steps (`LAST_STEPS` says why). */
 const GUN = {
+  ...LAST_STEPS,
   level: 7,
-  barrel: "double",
-  barrelStep: 3,
-  core: "pierce",
-  coreStep: 3,
-  coat: "chili",
-  coatStep: 3,
-  firefly: true,
-  top: "fan",
-  topStep: 3,
   upgrades: { strength: 6, magazine: 5, charges: 0 },
 } as const;
 

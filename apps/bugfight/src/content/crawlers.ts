@@ -78,8 +78,6 @@ export const WOODLOUSE = {
     /** The damage for another enemy that a ball hits, and the time until the same ball can hit it again. */
     others: 46,
     againSeconds: 0.4,
-    /** A burning ball gives this part of its fire on to the ball that it hits. */
-    fire: 0.7,
   },
   /** The clashes one after the other are a chain, while the next one comes in this time. */
   chain: {

@@ -1,5 +1,6 @@
 import { AdditiveBlending, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import { bodyOf } from "../content/enemies.ts";
+import { SEED_SHOOTER } from "../content/weapons.ts";
 import type { GameState } from "../sim/state.ts";
 import { between } from "./between.ts";
 import { createFlameTexture } from "./flame-texture.ts";
@@ -8,7 +9,7 @@ import { LAYER } from "./stage.ts";
 
 /**
  * The fire of the chili stones on the burning enemies (`state.burns`): a warm glow under the enemy and tongues of flame
- * that flicker and lean to the top of the field. The fire is larger while it has more damage left in it. The embers
+ * that flicker and lean to the top of the field. The fire gets smaller with each pulse. One that will end in a flare (the last step) grows again before it. The embers
  * that rise from it are particles (`effects.ts`).
  */
 export type BurnsView = {
@@ -34,8 +35,13 @@ const FLAME_COLORS = {
   core: new Color("#ffc24a").multiplyScalar(1.5),
 };
 
-/** At this damage left in it, a fire has its full size. */
-const FULL_FIRE = 24;
+/** The size of a fire: `least` at its end, `more` on top of it at its start. Before its flare, it has the size `flare`. */
+const SIZE = { least: 0.9, more: 0.6, flare: 1.9 };
+
+function sizeOf({ left, damage, last }: GameState["burns"][number]): number {
+  if (left === 1 && last > damage) return SIZE.flare;
+  return SIZE.least + (SIZE.more * left) / SEED_SHOOTER.chili.pulses;
+}
 
 type Fire = { group: Group; glow: Mesh; tongues: Mesh[] };
 
@@ -95,7 +101,7 @@ export function createBurnsView(): BurnsView {
         }
         const at = between(enemy, alpha);
         const radius = bodyOf(enemy.kind).radius;
-        const strength = 0.9 + 0.9 * Math.min(burn.damage / FULL_FIRE, 1);
+        const strength = sizeOf(burn);
         fire.group.position.set(at.x, at.y, 0);
         fire.glow.scale.setScalar(radius * 3.2 * strength * (1 + 0.08 * Math.sin(time * 17)));
         TONGUES.forEach((spec, index) => {

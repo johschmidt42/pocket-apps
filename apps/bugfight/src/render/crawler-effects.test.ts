@@ -37,10 +37,7 @@ describe("the effects of the runners on the floor", () => {
     expect(crawlerEffects({ type: "woodlouse-tick", ...AT, speed: 50 }, particles)).toBe(0);
     expect(burst).not.toHaveBeenCalled();
     const clack = (count: number, grains: number) =>
-      crawlerEffects(
-        { type: "woodlouse-clack", ...AT, speed: 300, count, chain: 1, grains },
-        particles,
-      );
+      crawlerEffects({ type: "woodlouse-clack", ...AT, speed: 300, count, grains }, particles);
     const short = clack(1, 0);
     expect(burst).toHaveBeenCalledTimes(1);
     expect(clack(6, 2)).toBeGreaterThan(short);

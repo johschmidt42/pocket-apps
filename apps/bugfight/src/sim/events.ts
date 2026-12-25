@@ -923,10 +923,12 @@ export type SimEvent =
   | { type: "seed-split"; x: number; y: number }
   /** A chili stone sets an enemy on fire. */
   | { type: "seed-burn"; x: number; y: number }
-  /** The fire of a chili stone jumps from a dead enemy to another one. */
-  | { type: "fire-jump"; fromX: number; fromY: number; x: number; y: number }
+  /** The fire of a chili stone burns out in a flare (its last step). */
+  | { type: "fire-flare"; x: number; y: number }
   /** A resin stone splashes on an enemy: the enemies in this radius stick too. */
   | { type: "seed-stick"; x: number; y: number; radius: number }
+  /** The resin on an enemy gets hard (its last step): it stands still. */
+  | { type: "resin-hard"; x: number; y: number }
   /** The sight has the most marks on an enemy. */
   | { type: "sight-full"; x: number; y: number }
   /** An enemy slips out of the sight (`UNSIGHTED` in `sim/sight.ts`). */
@@ -1221,7 +1223,6 @@ export type SimEvent =
       y: number;
       speed: number;
       count: number;
-      chain: number;
       grains: number;
     }
   /** Two balls touch that Seven did not set off, or a ball bounces off an edge of the field: no harm. */

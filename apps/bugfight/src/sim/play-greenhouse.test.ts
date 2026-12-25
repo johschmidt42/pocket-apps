@@ -7,20 +7,18 @@ import { createBot } from "./bot.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
 import { NO_INPUT, type Input } from "./input.ts";
 import { createState, type GameState } from "./state.ts";
-import { giveGun, type Gun } from "./play-testing.ts";
+import { giveGun, LAST_STEPS, type Gun } from "./play-testing.ts";
 import { step } from "./step.ts";
 
 // Each test plays whole games of more than a minute of game time.
 vi.setConfig({ testTimeout: 60_000 });
 
 /**
- * The gear at the start of chapter 6: the gear at the end of chapter 5 (the fire power 6, the third steps of the stones,
- * the barrel and the coating, the second step of the attachment) and the little firefly.
+ * The gear of chapter 6: the fire power 6 and the last steps (`LAST_STEPS` says why).
  */
 const CHAPTER_6_GEAR: Gun = {
   level: 6,
-  ...{ barrel: "double", barrelStep: 3, core: "pierce", coreStep: 3, coat: "chili", coatStep: 3 },
-  ...{ firefly: true, top: "fan", topStep: 2 },
+  ...LAST_STEPS,
   upgrades: { strength: 5, magazine: 2, charges: 0 },
 };
 
@@ -46,7 +44,9 @@ function run(hazard: "poison" | "heat", pollen: number, control: (state: GameSta
 // With the gear of the start of chapter 6, the bot won both levels in 72 to 80 seconds with the seeds 1 to 3. In the
 // poison, it lost at most 1 spot, and the poison killed 83 to 99 pests. In the heat, it lost at most 2 spots, it burst
 // all drops but one, and the sun killed 5 to 8 guests. It collected 60 to 71 of the about 100 grains. A player who does
-// nothing loses all 7 spots: after 50 seconds in the poison, after 59 seconds in the heat (2026-12-21).
+// nothing loses all 7 spots: after 50 seconds in the poison, after 59 seconds in the heat (2026-12-21). With the weaker
+// chili of 103.0, it takes up to 91 seconds and loses up to 4 spots. The fire of the sun goes over to no other guest any more:
+// a player who does nothing loses the heat after 28 seconds.
 test.each([
   ["poison", POISON_POLLEN],
   ["heat", HEAT_POLLEN],
@@ -55,12 +55,12 @@ test.each([
   (hazard, pollen) => {
     const bot = run(hazard, pollen, createBot());
     expect(bot.state.over).toBe("won");
-    expect(bot.hits).toBeLessThanOrEqual(3);
-    expect(bot.seconds).toBeLessThan(85);
+    expect(bot.hits).toBeLessThanOrEqual(5);
+    expect(bot.seconds).toBeLessThan(100);
     expect(bot.state.score).toBeGreaterThan(pollen * 0.45);
     expect(bot.state.dropped).toBeLessThanOrEqual(pollen);
     const idle = run(hazard, pollen, () => NO_INPUT);
     expect(idle.state.over).toBe("lost");
-    expect(idle.seconds).toBeGreaterThan(40);
+    expect(idle.seconds).toBeGreaterThan(25);
   },
 );

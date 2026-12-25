@@ -44,7 +44,7 @@ import { TALISMAN } from "../content/talismans.ts";
 import { hurtsBoss } from "./boss.ts";
 import { PLAYER_HIT_RADIUS, type Enemy, type GameState, type Player, type Seed } from "./state.ts";
 import { countStone, refundStones, splintersOf } from "./seeds.ts";
-import { finaleBlast, ignite, jumpFire, splash, stickyFactor } from "./core-effects.ts";
+import { finaleBlast, ignite, splash } from "./core-effects.ts";
 import { dustHurts } from "./moth-dust.ts";
 import { striderWaterHurts } from "./strider-rings.ts";
 import { whirlOff } from "./cellarspiders.ts";
@@ -120,7 +120,6 @@ export function hurt(state: GameState, enemy: Enemy, damage: number, events: Sim
     events.push({ type: "enemy-died", id: enemy.id, kind: enemy.kind, x: enemy.x, y: enemy.y });
     if (!isLootless(enemy)) dropLoot(state, enemy.x, enemy.y, events);
     sim.onDeath?.(state, enemy);
-    jumpFire(state, enemy, events);
     return true;
   }
   events.push({ type: "enemy-hit", id: enemy.id, kind: enemy.kind });
@@ -257,9 +256,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         const damage = damageOf(
           enemy,
           "stone",
-          seed.damage *
-            stickyFactor(state, enemy) *
-            (isFriendShot(seed) ? 1 : sightFactor(state, enemy)),
+          seed.damage * (isFriendShot(seed) ? 1 : sightFactor(state, enemy)),
         );
         // A stone that does no damage (on a shield, or on a boss that nothing hurts now) gives no mark. The sight is on the barrel of
         // Seven: the shots of the firefly know nothing of it.
@@ -291,7 +288,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
 function coat(state: GameState, seed: Seed, enemy: Enemy, events: SimEvent[]): void {
   if (seed.coat === "resin") splash(state, seed, enemy, events);
   if (seed.coat !== "chili" || enemy.hitPoints <= 0) return;
-  if (ignite(state, enemy, seed.damage)) events.push({ type: "seed-burn", x: seed.x, y: seed.y });
+  if (ignite(state, enemy)) events.push({ type: "seed-burn", x: seed.x, y: seed.y });
 }
 
 /**

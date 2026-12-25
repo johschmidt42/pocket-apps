@@ -63,7 +63,7 @@ export const ROACH_KING = {
   radius: 66,
   /** His head and his back part reach out of the circle of his body: this far from his middle. */
   ends: { reach: 62, radius: 40 },
-  hitPoints: 6650,
+  hitPoints: 8650,
   entrySeconds: ARRIVAL.seconds,
   /**
    * He sleeps on the warm floor before his boiler, under his cloak, and the light is on. A servant comes and switches it off

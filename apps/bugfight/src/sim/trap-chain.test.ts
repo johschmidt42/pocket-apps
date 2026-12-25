@@ -37,7 +37,7 @@ describe("the chain of the mousetraps", () => {
     expect(floor.longest).toBe(3);
   });
 
-  test("each third link gives a grain, and a great chain gives more, with its words once", () => {
+  test("each second link gives a grain, and a great chain gives more, with its words once", () => {
     const state = laidTraps([".."]);
     state.attacks.cricket.phase = "end";
     const { cricket: floor } = state.attacks;

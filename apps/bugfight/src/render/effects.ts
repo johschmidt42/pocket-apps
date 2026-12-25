@@ -1045,7 +1045,7 @@ type DyingBoss = {
 
 /**
  * The marks of the coating of the stones: sparks fly from each stone with chili on its way (not from its many
- * splinters), embers rise from each burning enemy, and each pulse of a fire (its damage got less: `burned` keeps the damage of the last picture) throws
+ * splinters), embers rise from each burning enemy, and each pulse of a fire (fewer pulses are left: `burned` keeps the number of the last picture) throws
  * a burst of flame, so that the player sees the fire hurt. Resin drips from each sticky enemy.
  */
 function emitCoreMarks(
@@ -1066,9 +1066,9 @@ function emitCoreMarks(
   for (const burn of state.burns) {
     burning.add(burn.id);
     const before = burned.get(burn.id);
-    burned.set(burn.id, burn.damage);
+    burned.set(burn.id, burn.left);
     const enemy = state.enemies.find((candidate) => candidate.id === burn.id);
-    if (enemy === undefined || before === undefined || burn.damage >= before) continue;
+    if (enemy === undefined || before === undefined || burn.left >= before) continue;
     particles.burst(enemy.x, enemy.y, FIRE_PULSE);
     particles.burst(enemy.x, enemy.y, FIRE_PUFF);
   }
@@ -1106,7 +1106,7 @@ export function createEffects(seed: number): Effects {
   let pops: { x: number; y: number; seconds: number }[] = [];
   /** The parts of a dead boss that still burst, one after the other: the segments of the giant centipede, the feet of the harvestman. */
   let waiting: { kind: EnemyKindName; x: number; y: number; seconds: number }[] = [];
-  /** The damage of each fire in the last picture: a pulse makes it less. */
+  /** The pulses that each fire had left in the last picture. */
   const burned = new Map<number, number>();
 
   /**

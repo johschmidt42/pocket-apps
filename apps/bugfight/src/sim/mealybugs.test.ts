@@ -93,7 +93,7 @@ describe("the mealybugs", () => {
   test("the chili burns all the wax off at once", () => {
     const state = inPlace();
     const [bug, other] = bugsOf(state);
-    state.burns.push({ id: bug!.id, damage: 30, stone: 10, ticks: 120, pulseTicks: 30 });
+    state.burns.push({ id: bug!.id, damage: 5, last: 5, left: 6, pulseTicks: 30 });
     const events: Parameters<typeof hurt>[3] = [];
     hurt(state, bug!, 20, events);
     expect(bug!.wax).toBe(0);
@@ -106,8 +106,8 @@ describe("the mealybugs", () => {
     });
     expect(bug!.hitPoints).toBeCloseTo(MEALYBUG.hitPoints - 20, 5);
 
-    // A fire that jumped to a bug burns its wax at its next move, also without a hit.
-    state.burns.push({ id: other!.id, damage: 30, stone: 10, ticks: 120, pulseTicks: 30 });
+    // A fire on a bug burns its wax at its next move, also without a hit.
+    state.burns.push({ id: other!.id, damage: 5, last: 5, left: 6, pulseTicks: 30 });
     const later = runFor(state, 1 / TICKS_PER_SECOND);
     expect(other!.wax).toBe(0);
     expect(later.filter((event) => event.type === "mealybug-wax" && event.burnt)).not.toHaveLength(

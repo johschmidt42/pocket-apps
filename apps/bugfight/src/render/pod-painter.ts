@@ -123,6 +123,37 @@ export function paintSeed(): CanvasTexture {
   );
 }
 
+/** Hard resin around an enemy: a round piece of clear amber with a dark rim, two shines and some small bubbles. */
+export function paintAmber(): CanvasTexture {
+  return textureOf(
+    canvasOf(120, 120, 2, (context) => {
+      const round = (x: number, y: number, radius: number) => () => {
+        context.moveTo(x + radius, y);
+        context.arc(x, y, radius, 0, Math.PI * 2);
+      };
+      const amber = context.createRadialGradient(-12, -14, 6, 0, 0, 52);
+      amber.addColorStop(0, "rgba(255, 224, 140, 0.45)");
+      amber.addColorStop(0.6, "rgba(242, 165, 42, 0.62)");
+      amber.addColorStop(1, "rgba(190, 104, 14, 0.92)");
+      fill(context, amber, round(0, 0, 50));
+      stroke(context, "rgba(96, 52, 8, 0.95)", 4, round(0, 0, 50));
+      stroke(context, "rgba(255, 250, 220, 0.95)", 5, () => {
+        context.arc(0, 0, 39, Math.PI * 1.08, Math.PI * 1.42);
+      });
+      stroke(context, "rgba(255, 236, 170, 0.6)", 3, () => {
+        context.arc(0, 0, 41, Math.PI * 0.15, Math.PI * 0.35);
+      });
+      for (const [x, y, radius] of [
+        [18, 20, 3.4],
+        [26, 9, 2],
+        [-20, 25, 2.6],
+      ] as const) {
+        fill(context, "rgba(255, 244, 205, 0.7)", round(x, y, radius));
+      }
+    }),
+  );
+}
+
 /** A splash of resin: a thick golden spot with an uneven edge and drops around it. The circle of the splash is 50. */
 export function paintResin(): CanvasTexture {
   return textureOf(

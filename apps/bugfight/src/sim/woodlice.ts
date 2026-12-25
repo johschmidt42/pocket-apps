@@ -477,7 +477,7 @@ export function woodlouseLine(louse: Woodlouse): Heading | null {
 
 /** The woodlice at the start of a wave: the first attack comes after a time. */
 export function firstWoodlouseAttack(): GameState["attacks"]["woodlouse"] {
-  return { ticks: ticksOf(ATTACK.firstSeconds), chain: 0, chainTicks: 0, chains: 0 };
+  return { ticks: ticksOf(ATTACK.firstSeconds), chain: 0, chainTicks: 0 };
 }
 
 /** Some of the woodlice that walk over Seven roll at him. And the time of the chain runs. */

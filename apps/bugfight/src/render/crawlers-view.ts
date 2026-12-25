@@ -5,14 +5,13 @@ import type { SimEvent } from "../sim/events.ts";
 import { FIELD } from "../sim/field.ts";
 import type { Enemy, GameState } from "../sim/state.ts";
 import { between } from "./between.ts";
-import { createChainNumbers } from "./chain-numbers.ts";
 import { createFigureView, type FigureView } from "./figure-view.ts";
 import { createInstances, MARK_VERTEX } from "./mark-instances.ts";
 import { LAYER } from "./stage.ts";
 
 /**
  * What the woodlice and the cockroaches have besides their figures: the soft shade of each one on the floor and the streak
- * behind a fast one (all in one draw call), the numbers of the chain of the clashes, and the heads that popped off.
+ * behind a fast one (all in one draw call), and the heads that popped off.
  */
 export type CrawlersView = {
   /** Under the enemies. */
@@ -84,8 +83,6 @@ export function createCrawlersView(): CrawlersView {
   const plane = new PlaneGeometry(1, 1);
   const marks = createInstances(plane, MOST, MARK_VERTEX, FLOOR_FRAGMENT, { value: 0 });
   floor.add(marks.mesh);
-  const numbers = createChainNumbers();
-  over.add(numbers.object);
   const flying = new Group();
   // Over the enemies that still live, under the shots.
   flying.position.z = LAYER.shots - 40;
@@ -142,11 +139,7 @@ export function createCrawlersView(): CrawlersView {
     update(state, alpha, seconds, events) {
       for (const event of events) {
         if (event.type === "cockroach-headless") popHead(event);
-        // One clash alone is no chain.
-        if (event.type === "woodlouse-clack" && event.count > 1)
-          numbers.show(event.chain, event.count, event.x, event.y);
       }
-      numbers.update(seconds);
       for (const head of heads) moveHead(head, seconds);
       for (const head of heads) if (head.age >= HEAD_SECONDS) removeHead(head);
       heads = heads.filter(({ age }) => age < HEAD_SECONDS);
@@ -176,11 +169,9 @@ export function createCrawlersView(): CrawlersView {
     reset() {
       for (const head of heads) removeHead(head);
       heads = [];
-      numbers.reset();
     },
     dispose() {
       for (const head of heads) head.figure.dispose();
-      numbers.dispose();
       marks.dispose();
       plane.dispose();
     },

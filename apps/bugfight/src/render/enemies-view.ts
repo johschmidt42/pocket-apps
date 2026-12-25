@@ -4,7 +4,7 @@ import { BOSS_DEATH_MOTION_SECONDS } from "../models/boss-death.ts";
 import { clamp } from "../models/pose.ts";
 import { isBossKind } from "../sim/boss.ts";
 import { isWrapped } from "../sim/cocoons.ts";
-import { speedShare } from "../sim/core-effects.ts";
+import { isStiff, speedShare } from "../sim/core-effects.ts";
 import { underOf } from "../sim/enemy-kinds.ts";
 import type { Point } from "../sim/enemy-helpers.ts";
 import type { SimEvent } from "../sim/events.ts";
@@ -213,7 +213,9 @@ export function createEnemiesView(
         const speedX = (enemy.x - enemy.prevX) * TICKS_PER_SECOND;
         const slow = isWrapped(state, enemy) && figure.motion() !== "hit";
         // A sticky enemy moves slower: its legs and wings too.
-        const share = speedShare(state, enemy);
+        // In hard resin, it stands still. Only the flash of a hit goes on: else the enemy stays white.
+        const still = isStiff(state, enemy) && figure.motion() === "hit";
+        const share = still ? 1 : speedShare(state, enemy);
         figure.update((slow ? seconds * WRAPPED_SPEED : seconds) * share, {
           lean: [clamp(speedX / FULL_LEAN_SPEED, -1, 1), 0],
           look: [

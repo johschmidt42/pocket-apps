@@ -556,7 +556,7 @@ it("sells the coating in chapter 5: four trays with two ways, and the strength a
   const user = userEvent.setup();
   await user.click(
     screen.getByRole("button", {
-      name: /^Chili coating \(In use\): Step 1 of 3\. .* Buy for 280 pollen$/,
+      name: /^Chili coating \(In use\): Step 1 of 4\. .* Buy for 280 pollen$/,
     }),
   );
   await openPage(user, /^Special weapons/);

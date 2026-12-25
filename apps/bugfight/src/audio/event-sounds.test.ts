@@ -110,7 +110,7 @@ describe("the sound of an event", () => {
 
   it("gives each clash in a chain of the woodlice a higher tone, after a first clack", () => {
     const tones = [1, 2, 3, 30].map((count) =>
-      soundFor({ type: "woodlouse-clack", x: 0, y: 0, speed: 300, count, chain: 1, grains: 0 }),
+      soundFor({ type: "woodlouse-clack", x: 0, y: 0, speed: 300, count, grains: 0 }),
     );
     expect(tones).toEqual(["louseClack", "pearlTone1", "pearlTone2", "pearlTone8"]);
   });

@@ -158,6 +158,7 @@ import type {
   SpecialBurst,
   SpecialShot,
   Sticky,
+  Stiff,
   StoneHits,
 } from "./state-player.ts";
 import type {
@@ -530,10 +531,10 @@ export type Attacks = {
    */
   mayfly: { ticks: number; skins: MayflySkin[]; ball: Point | null; turned: number };
   /**
-   * The woodlice: after `ticks`, the next ones roll at Seven. The clashes of the chain that runs now, the ticks until it
-   * ends, and the number of the chains so far.
+   * The woodlice: after `ticks`, the next ones roll at Seven. The clashes of the chain that runs now, and the ticks
+   * until it ends.
    */
-  woodlouse: { ticks: number; chain: number; chainTicks: number; chains: number };
+  woodlouse: { ticks: number; chain: number; chainTicks: number };
   /** After `ticks`, the next cockroaches rush at Seven. */
   cockroach: Countdown;
   /**
@@ -1015,6 +1016,8 @@ export type GameState = {
   burns: Burn[];
   /** The sticky enemies (resin stones). */
   sticky: Sticky[];
+  /** The enemies whose resin got hard (the last step of the resin). One stays in the list until it dies: it is stiff only once. */
+  stiff: Stiff[];
   /** The enemies with the marks of the sight. */
   sighted: Sighted[];
   /** The stones in each enemy, only with the refill drum. */
@@ -1213,6 +1216,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
     cocoons: [],
     burns: [],
     sticky: [],
+    stiff: [],
     sighted: [],
     stoneHits: [],
     round: {

@@ -472,8 +472,11 @@ describe("the workshops of chapter 5", () => {
     expect(stateOf(shopWith("first"), progress, "cork")).toMatchObject({ kind: "price" });
     progress = progressAfterBuy(shopWith("first"), progress, "chili");
     progress = progressAfterBuy(shopWith("first"), progress, "chili");
-    expect(progress.ways.chili).toBe(3);
-    expect(progress.pollen).toBe(2000 - WAY_STEP_PRICES.coating[0]! - WAY_STEP_PRICES.coating[1]!);
+    progress = progressAfterBuy(shopWith("first"), progress, "chili");
+    expect(progress.ways.chili).toBe(4);
+    expect(progress.pollen).toBe(
+      2000 - WAY_STEP_PRICES.coating.reduce((sum, price) => sum + price, 0),
+    );
     expect(stateOf(shopWith("third"), progress, "chili")).toEqual({ kind: "all" });
   });
 

@@ -60,14 +60,14 @@ export type IronPhase = {
   /** The speed of its needles of rust in a ring, and the time that a brick falls. */
   rustSpeed: number;
   brickSeconds: number;
-  /** The vault crumbles: one brick falls on Seven each time after this. Null: it holds. */
-  crumbleSeconds: number | null;
+  /** The vault crumbles: one brick falls on Seven each time after this. */
+  crumbleSeconds: number;
 };
 
 export const IRON_WOODLOUSE = {
   /** The circle of its middle plate, and of its ball. The whole animal is about 380 units long. */
   radius: 100,
-  hitPoints: 20000,
+  hitPoints: 24000,
   /** It rolls in from far over the top edge. */
   entryReach: 120,
   entrySeconds: ARRIVAL.seconds,
@@ -118,7 +118,7 @@ export const IRON_WOODLOUSE = {
     1: {
       from: 1,
       attacks: ["roll", "slam", "bank", "slam"],
-      walkSeconds: 0.9,
+      walkSeconds: 0.7,
       rollSpeed: 780,
       bounces: 2,
       bricks: 9,
@@ -127,12 +127,12 @@ export const IRON_WOODLOUSE = {
       rings: 0,
       rustSpeed: 255,
       brickSeconds: 1.15,
-      crumbleSeconds: null,
+      crumbleSeconds: 3.5,
     },
     2: {
       from: 0.8,
       attacks: ["discs", "rust", "wall", "bank"],
-      walkSeconds: 0.8,
+      walkSeconds: 0.6,
       rollSpeed: 820,
       bounces: 2,
       bricks: 9,
@@ -141,12 +141,12 @@ export const IRON_WOODLOUSE = {
       rings: 3,
       rustSpeed: 265,
       brickSeconds: 1.12,
-      crumbleSeconds: 3,
+      crumbleSeconds: 2.5,
     },
     3: {
       from: 0.6,
       attacks: ["roll", "rust", "slam", "discs"],
-      walkSeconds: 0.9,
+      walkSeconds: 0.7,
       rollSpeed: 850,
       bounces: 3,
       bricks: 10,
@@ -155,12 +155,12 @@ export const IRON_WOODLOUSE = {
       rings: 3,
       rustSpeed: 280,
       brickSeconds: 1.08,
-      crumbleSeconds: 2.4,
+      crumbleSeconds: 2,
     },
     4: {
       from: 0.4,
       attacks: ["call", "drink", "rust", "bank"],
-      walkSeconds: 0.7,
+      walkSeconds: 0.5,
       rollSpeed: 870,
       bounces: 3,
       bricks: 10,
@@ -169,12 +169,12 @@ export const IRON_WOODLOUSE = {
       rings: 3,
       rustSpeed: 300,
       brickSeconds: 1,
-      crumbleSeconds: 1.8,
+      crumbleSeconds: 1.5,
     },
     5: {
       from: 0.2,
       attacks: ["wheel", "discs", "slam", "wheel", "rust", "roll"],
-      walkSeconds: 0.4,
+      walkSeconds: 0.3,
       rollSpeed: 960,
       bounces: 4,
       bricks: 12,
@@ -183,7 +183,7 @@ export const IRON_WOODLOUSE = {
       rings: 4,
       rustSpeed: 325,
       brickSeconds: 0.92,
-      crumbleSeconds: 1.4,
+      crumbleSeconds: 1.15,
     },
   } satisfies Record<PhaseNumber, IronPhase>,
   /**
@@ -199,7 +199,7 @@ export const IRON_WOODLOUSE = {
     back: 46,
     bounceOpenSeconds: 0.4,
     homeSeconds: 1.1,
-    dizzySeconds: 2.3,
+    dizzySeconds: 1.6,
     unrollSeconds: 0.45,
   },
   /** Its slam: it rears up for `rearSeconds` (its belly is bare), falls, and stands for `afterSeconds`. */
@@ -211,8 +211,8 @@ export const IRON_WOODLOUSE = {
   brick: { radius: 46, rubbleSeconds: 1.6, apart: 122, spread: 370 },
   /**
    * Its discs: it braces for `braceSeconds`, then a plate flies each `everySeconds`: in a loop of `flySeconds` to the place
-   * of Seven and back. The loop is `wide` to the side. A disc keeps the wear of its plate: shot down, the plate is lost. In its last
-   * phase a ring of rust flies too, after `ringSeconds`.
+   * of Seven and back. The loop is `wide` to the side. A disc keeps the wear of its plate: shot down, the plate is lost. From
+   * phase `ringPhase` on, a ring of rust flies too, after `ringSeconds`.
    */
   discs: {
     braceSeconds: 0.75,
@@ -221,6 +221,7 @@ export const IRON_WOODLOUSE = {
     wide: 170,
     over: 70,
     ringSeconds: 1.1,
+    ringPhase: 3,
     radius: 36,
     spin: 2.4,
   },

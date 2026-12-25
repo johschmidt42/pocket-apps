@@ -15,6 +15,7 @@ import {
   TOUCH_ME_NOT,
   WHIRL_SPRING,
   type SpecialWeapon,
+  SEED_SHOOTER,
 } from "../content/weapons.ts";
 import { placeDoll } from "./bark-doll.ts";
 import { openVortex } from "./air-vortex.ts";
@@ -267,8 +268,9 @@ function berryBurst(state: GameState, burst: SpecialBurst, events: SimEvent[]): 
   if (hasFeature(state.player, "berries")) {
     // `blastEnemies()` adds each enemy that it hurts to the list.
     const newlyHurt = struck.slice(before);
+    const pulse = (damage * SNOWBERRIES.fire) / SEED_SHOOTER.chili.pulses;
     for (const enemy of state.enemies) {
-      if (newlyHurt.includes(enemy.id)) setFire(state, enemy, damage * SNOWBERRIES.fire, 0);
+      if (newlyHurt.includes(enemy.id)) setFire(state, enemy, pulse);
     }
   }
   blastThings(state, circle, events);

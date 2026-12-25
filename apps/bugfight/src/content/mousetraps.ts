@@ -122,16 +122,16 @@ const STRETCHES: TrapStretch[] = [
     speed: 105,
     falls: tableOf(
       ".. .. .. .. .. .. .. .. ..",
-      ".. .. s9 .. s8 .. s7 .. ..",
+      ".. .. s9 .. .. .. s7 .. ..",
       ".. .. .. .. .. .. .. .. ..",
     ),
     rows: tableOf(
-      "s6 c4 c4 c4 .. s8 .. t8 ..",
-      ".. .. .. .. s9 .. .. .. s7",
-      ".. t8 .. s8 .. c6 c6 c6 s4",
-      "s9 .. .. .. .. .. s8 .. ..",
-      "s6 c4 c4 c4 .. s8 .. .. s7",
-      ".. .. s8 .. .. .. .. .. ..",
+      "s6 c4 c4 c4 .. .. .. t8 ..",
+      ".. .. .. .. .. .. .. .. ..",
+      ".. t8 .. .. .. c6 c6 c6 s4",
+      ".. .. .. .. .. .. .. .. ..",
+      "s6 c4 c4 c4 .. s8 .. .. ..",
+      ".. .. .. .. .. .. .. .. ..",
     ),
     crickets: [
       { at: 0.1, from: "top", place: 0, count: 6, march: 2.2 },
@@ -140,21 +140,21 @@ const STRETCHES: TrapStretch[] = [
     ],
     paws: [],
   },
-  // The dominoes: whole rows go off one after the other. The twins and the rat traps spray nuts.
+  // The dominoes: rows with gaps go off one after the other. The twins and the rat traps spray nuts.
   {
     speed: 135,
     falls: NOTHING,
     rows: tableOf(
-      "s8 c2 .. s9 r8 s7 .. c2 s8",
-      ".. s9 .. .. .. .. .. s7 ..",
-      "s8 .. t8 .. c2 .. t8 .. s8",
-      ".. c2 .. .. c2 .. .. c2 ..",
-      "s8 s4 s4 s4 s4 s4 s4 s4 ..",
+      "s8 c2 .. .. r8 .. .. c2 s8",
+      ".. .. .. .. .. .. .. .. ..",
+      ".. .. t8 .. c2 .. t8 .. ..",
+      ".. c2 .. .. .. .. .. c2 ..",
+      "s8 s4 .. s4 .. s4 .. s4 ..",
       ".. .. c2 .. .. .. c2 .. ..",
-      "s9 .. .. .. r8 .. .. .. s7",
-      ".. t8 .. s8 .. s8 .. t8 ..",
+      ".. .. .. .. r8 .. .. .. ..",
+      ".. t8 .. .. .. .. .. t8 ..",
       ".. .. c2 .. c2 .. c2 .. ..",
-      ".. s6 s6 s6 s6 s6 s6 s6 s8",
+      ".. s6 .. s6 .. s6 .. s6 s8",
     ),
     crickets: [
       { at: 1.8, from: "right", place: 60, count: 5, march: 2.2 },
@@ -167,15 +167,15 @@ const STRETCHES: TrapStretch[] = [
     speed: 110,
     falls: NOTHING,
     rows: tableOf(
-      "s9 .. t8 .. s8 .. s8 .. s7",
-      ".. s8 .. s9 .. s7 .. t8 ..",
-      "s8 .. s9 .. r8 .. s7 .. s8",
-      ".. t8 s8 s9 .. s7 s8 t8 ..",
-      "s8 s9 .. .. s8 .. .. s7 s8",
-      "s8 .. t8 s9 .. s7 t8 .. s8",
-      ".. s9 s8 .. t8 .. s8 s7 ..",
-      ".. s8 s9 s7 .. s8 .. .. s7",
-      ".. s9 r8 s8 .. .. s8 t8 ..",
+      "s9 .. .. .. t8 .. .. .. s7",
+      ".. .. s9 .. .. .. s7 .. ..",
+      ".. .. .. .. r8 .. .. .. ..",
+      ".. t8 .. .. .. .. .. t8 ..",
+      ".. .. .. s9 .. s7 .. .. ..",
+      "s8 .. .. .. .. .. .. .. s8",
+      ".. .. s8 .. t8 .. s8 .. ..",
+      ".. .. .. .. .. .. .. .. ..",
+      ".. s9 .. r8 .. .. .. s7 ..",
     ),
     crickets: [
       { at: 1.2, from: "left", place: 300, count: 5, march: 1.2 },
@@ -193,16 +193,16 @@ const STRETCHES: TrapStretch[] = [
     speed: 130,
     falls: NOTHING,
     rows: tableOf(
-      "s9 .. .. S2 .. S2 .. .. s7",
-      ".. s8 c2 .. t8 .. c2 s8 ..",
+      ".. .. .. S2 .. .. .. .. ..",
+      ".. s8 c2 .. .. .. c2 s8 ..",
       ".. jj .. .. l8 .. .. jj ..",
-      "S2 .. s9 c2 .. c2 s7 .. S2",
-      ".. s8 .. .. .. .. .. s8 ..",
-      "s8 .. l8 .. t8 .. l8 .. s8",
+      ".. .. .. c2 .. c2 .. .. ..",
+      "S2 .. .. .. .. .. .. .. S2",
+      ".. .. l8 .. .. .. t8 .. ..",
       ".. c2 .. .. jj .. .. c2 ..",
-      "s9 .. .. S2 .. S2 .. .. s7",
+      ".. .. .. .. .. S2 .. .. ..",
       ".. s8 .. .. .. .. .. s8 ..",
-      ".. S2 .. s9 l8 s7 .. S2 ..",
+      ".. .. .. s9 l8 s7 .. .. ..",
     ),
     crickets: [
       { at: 3, from: "right", place: 280, count: 5, march: 1.6 },
@@ -210,27 +210,27 @@ const STRETCHES: TrapStretch[] = [
     ],
     paws: [{ at: 6.6, aim: "seven", follow: 1.4, lock: 0.8, turn: FROM_LEFT - 0.25 }],
   },
-  // The carpet: the floor runs twice as fast, and it is full of traps. Through the middle of it!
+  // The carpet: the floor runs twice as fast, with traps in loose groups. There is always a free way through them.
   {
     speed: 255,
     falls: NOTHING,
     rows: tableOf(
       ".. .. .. .. .. .. .. .. ..",
       ".. .. .. .. .. .. .. .. ..",
-      "s8 s9 s8 t8 r8 t8 s8 s7 s8",
-      "s9 s8 s8 s9 s8 s7 s8 s8 s7",
-      "s8 s9 t8 s8 c2 s8 t8 s7 s8",
-      "s8 s8 s9 .. s8 .. s7 s8 s8",
-      "s9 t8 s8 s8 c2 s8 s8 t8 s7",
-      "s8 s9 .. s9 s8 s7 .. s7 s8",
-      "s8 s8 s8 c2 r8 c2 s8 s8 s8",
-      "s9 .. s9 s8 .. s8 s7 .. s7",
-      "s8 s8 c2 t8 s8 t8 c2 s8 s8",
-      "s8 s9 s8 .. s9 .. s8 s7 s8",
-      "s9 s8 s8 s8 .. s8 s8 s8 s7",
-      ".. s9 t8 .. s8 .. t8 s7 ..",
-      "s8 .. s8 s9 .. s7 s8 .. s8",
-      ".. s8 .. s8 .. s8 .. s8 ..",
+      ".. s9 .. .. r8 .. .. s7 ..",
+      ".. .. .. s8 .. s8 .. .. ..",
+      "s8 .. t8 .. c2 .. t8 .. s8",
+      ".. .. .. .. .. .. .. .. ..",
+      ".. s9 .. s8 .. s8 .. s7 ..",
+      ".. .. .. .. c2 .. .. .. ..",
+      "s8 .. s8 .. r8 .. s8 .. s8",
+      ".. .. .. .. .. .. .. .. ..",
+      ".. s8 c2 .. t8 .. c2 s8 ..",
+      ".. .. .. s9 .. s7 .. .. ..",
+      "s9 .. s8 .. .. .. s8 .. s7",
+      ".. .. .. .. t8 .. .. .. ..",
+      ".. s8 .. s9 .. s7 .. s8 ..",
+      ".. .. .. .. .. .. .. .. ..",
       "s9 .. .. .. .. .. .. .. s7",
     ),
     crickets: [],
@@ -241,29 +241,29 @@ const STRETCHES: TrapStretch[] = [
 const FINALE: TrapFinale = {
   falls: [
     tableOf(
-      "s9 .. s3 .. t8 .. s1 .. s7",
-      ".. s8 .. s9 .. s7 .. s8 ..",
-      "s8 .. s9 .. .. .. s7 .. s8",
+      "s9 .. .. .. t8 .. .. .. s7",
+      ".. .. s9 .. .. .. s7 .. ..",
+      "s8 .. .. .. .. .. .. .. s8",
     ),
     tableOf(
-      ".. s9 .. r8 .. r8 .. s7 ..",
-      "s9 .. s8 .. .. .. s8 .. s7",
-      ".. s8 .. .. s8 .. .. s8 ..",
-    ),
-    tableOf(
-      ".. l8 .. t8 .. t8 .. l8 ..",
+      ".. .. .. r8 .. r8 .. .. ..",
       "s9 .. .. .. .. .. .. .. s7",
-      ".. .. r8 .. .. .. r8 .. ..",
+      ".. .. s8 .. .. .. s8 .. ..",
     ),
     tableOf(
-      "s8 s9 .. s9 .. s7 .. s7 s8",
+      ".. l8 .. .. t8 .. .. l8 ..",
+      "s9 .. .. .. .. .. .. .. s7",
+      ".. .. .. .. .. .. .. .. ..",
+    ),
+    tableOf(
+      "s8 .. .. s9 .. s7 .. .. s8",
       ".. .. S2 .. .. .. S2 .. ..",
-      "s9 .. .. t8 .. t8 .. .. s7",
+      ".. .. .. .. .. .. .. .. ..",
     ),
     tableOf(
-      "s9 t8 s8 s9 .. s7 s8 t8 s7",
-      "s8 .. s9 .. .. .. s7 .. s8",
-      ".. r8 .. s8 .. s8 .. r8 ..",
+      "s9 .. s8 .. .. .. s8 .. s7",
+      ".. .. .. .. .. .. .. .. ..",
+      ".. r8 .. .. .. .. .. r8 ..",
     ),
   ],
   crickets: [
@@ -390,13 +390,13 @@ export const MOUSETRAPS = {
    * The chain: each snap and each cricket that a trap or a bait knocks out counts. It ends when nothing happens for
    * `seconds`. Each `great` links, words and a shower of crumbs come.
    */
-  chain: { seconds: 1.5, great: 25 },
+  chain: { seconds: 1.5, great: 15 },
   /**
    * The grains: one for each `every`th link of the chain, and `great` for each great chain. `lured`: the paw in the giant
    * trap, if Seven led it there. `cheese`: if the mouse went there alone. No other thing takes the grains of `lured`. The others
    * come evenly: at each time, only the part of the level that is over is open, and `early` more.
    */
-  pollen: { every: 3, great: 4, lured: 20, cheese: 8, early: 0.1 },
+  pollen: { every: 2, great: 4, lured: 20, cheese: 8, early: 0.1 },
   /** The words of a great chain show for this time. */
   wordSeconds: 1.6,
   hintSeconds: 4.5,

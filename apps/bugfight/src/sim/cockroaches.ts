@@ -353,8 +353,7 @@ export function popHead(
   // The fire goes out: it killed the head already.
   for (const burn of state.burns) {
     if (burn.id !== roach.id) continue;
-    burn.damage = 0;
-    burn.ticks = 0;
+    burn.left = 0;
   }
   return true;
 }
