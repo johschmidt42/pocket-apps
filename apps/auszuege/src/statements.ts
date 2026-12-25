@@ -50,8 +50,11 @@ function median(values: readonly number[]): number {
  * The gaps between the statements of an account. The end of one statement must be the start of the
  * next one: the same balance, and no days between them. A statement of a depot shows only one day:
  * there, a gap is a pause that is much longer than the usual one of this depot.
+ *
+ * A bank makes no statement of a card for a month without purchases. After such a month, the card is
+ * paid: the next statement starts at 0. After a month with purchases, it starts with their sum.
  */
-export function gapsOf(statements: readonly Statement[]): Gap[] {
+export function gapsOf(kind: AccountKind, statements: readonly Statement[]): Gap[] {
   const sorted = statements.toSorted((a, b) => a.to.localeCompare(b.to));
   const pairs = sorted.flatMap((next, index) => {
     const last = sorted[index - 1];
@@ -63,9 +66,9 @@ export function gapsOf(statements: readonly Statement[]): Gap[] {
       if (next.from === null || next.openingCents === null) {
         return pairs.length > 1 && daysBetween(last.to, next.to) > usual * 1.5;
       }
-      return (
-        next.openingCents !== last.closingCents || daysBetween(last.to, next.from) > MAX_PAUSE_DAYS
-      );
+      const paused = daysBetween(last.to, next.from) > MAX_PAUSE_DAYS;
+      if (kind === "card" && paused && next.openingCents === 0) return false;
+      return paused || next.openingCents !== last.closingCents;
     })
     .map(({ last, next }) => ({ after: last.to, before: next.from ?? next.to }));
 }
@@ -80,7 +83,12 @@ export type AccountState = {
 
 export function accountState(data: StatementData, account: Account): AccountState {
   const statements = statementsOf(data, account.id);
-  return { account, statements, latest: statements[0] ?? null, gaps: gapsOf(statements) };
+  return {
+    account,
+    statements,
+    latest: statements[0] ?? null,
+    gaps: gapsOf(account.kind, statements),
+  };
 }
 
 /** The balances of an account by day, the oldest first: for the chart. */

@@ -5,11 +5,9 @@ import { Card, CardContent } from "@pocket-apps/ui/components/card";
 import { FileStack, Plus, TriangleAlert } from "lucide-react";
 import { AccountBadge } from "./account-badge.tsx";
 import { isDepot, shortNumber } from "./accounts.ts";
-import { accountColor } from "./colors.ts";
 import { countText, formatDay } from "./format.ts";
 import { useDataFile } from "./schema.ts";
-import { Sparkline } from "./sparkline.tsx";
-import { accountState, balancePoints, type AccountState } from "./statements.ts";
+import { accountState, type AccountState } from "./statements.ts";
 
 export type HomePageProps = { onAdd: () => void; onOpen: (accountId: string) => void };
 
@@ -113,12 +111,12 @@ function AccountGroup({
               <span className="flex min-w-0 items-center gap-3">
                 <AccountBadge kind={account.kind} index={index} />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-semibold">{account.bank}</span>
-                  <span className="truncate text-sm text-muted-foreground">
-                    {account.name} {shortNumber(account.number)}
+                  <span className="font-semibold wrap-anywhere">{account.bank}</span>
+                  <span className="text-sm wrap-anywhere text-muted-foreground">
+                    {account.name}{" "}
+                    <span className="whitespace-nowrap">{shortNumber(account.number)}</span>
                   </span>
                 </span>
-                <Sparkline points={balancePoints(statements)} color={accountColor(index).stroke} />
               </span>
               <span className="flex flex-col gap-1">
                 <span className="text-2xl font-semibold tracking-tight tabular-nums">
