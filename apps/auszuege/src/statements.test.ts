@@ -36,26 +36,40 @@ describe("differenceOf", () => {
 
 describe("gapsOf", () => {
   it("finds a missing month, in any order of the statements", () => {
-    expect(gapsOf([MARCH, JANUARY])).toEqual([{ after: "2024-01-31", before: "2024-03-01" }]);
-    expect(gapsOf([MARCH, JANUARY, FEBRUARY])).toEqual([]);
+    expect(gapsOf("savings", [MARCH, JANUARY])).toEqual([
+      { after: "2024-01-31", before: "2024-03-01" },
+    ]);
+    expect(gapsOf("savings", [MARCH, JANUARY, FEBRUARY])).toEqual([]);
   });
 
   it("finds a gap also without a pause, if the balances differ", () => {
-    expect(gapsOf([JANUARY, { ...FEBRUARY, openingCents: 1 }])).toHaveLength(1);
+    expect(gapsOf("savings", [JANUARY, { ...FEBRUARY, openingCents: 1 }])).toHaveLength(1);
   });
 
   it("finds a missing quarter of a depot", () => {
     const depot = (to: string) => ({ ...DEPOT_2023, id: to, to });
     const days = ["2023-03-31", "2023-06-30", "2023-09-30", "2024-03-31"];
-    expect(gapsOf(days.map(depot))).toEqual([{ after: "2023-09-30", before: "2024-03-31" }]);
+    expect(gapsOf("depot", days.map(depot))).toEqual([
+      { after: "2023-09-30", before: "2024-03-31" },
+    ]);
     // Of two pauses, the shorter one is the usual one.
-    expect(gapsOf(["2021-12-31", "2022-12-31", "2024-12-31"].map(depot))).toHaveLength(1);
+    expect(gapsOf("depot", ["2021-12-31", "2022-12-31", "2024-12-31"].map(depot))).toHaveLength(1);
     // Two statements do not say how often the bank sends one.
-    expect(gapsOf([depot("2023-03-31"), depot("2024-03-31")])).toEqual([]);
+    expect(gapsOf("depot", [depot("2023-03-31"), depot("2024-03-31")])).toEqual([]);
+  });
+
+  it("knows that a card has no statement for a month without purchases", () => {
+    const paid = { ...MARCH, openingCents: 0 };
+    expect(gapsOf("card", [JANUARY, paid])).toEqual([]);
+    expect(gapsOf("savings", [JANUARY, paid])).toHaveLength(1);
+    // The card was not paid: there were purchases in the month between.
+    expect(gapsOf("card", [JANUARY, { ...paid, openingCents: -500 }])).toHaveLength(1);
+    // No month between: the payment is missing.
+    expect(gapsOf("card", [JANUARY, { ...FEBRUARY, openingCents: 0 }])).toHaveLength(1);
   });
 
   it("ignores two statements with the same end", () => {
-    expect(gapsOf([JANUARY, { ...JANUARY, id: "copy" }])).toEqual([]);
+    expect(gapsOf("savings", [JANUARY, { ...JANUARY, id: "copy" }])).toEqual([]);
   });
 });
 

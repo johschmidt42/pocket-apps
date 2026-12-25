@@ -1,6 +1,6 @@
 {
   "name": "auszuege",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Kontoauszüge und Depotauszüge nach Konto: Die KI liest sie, und die App prüft sie.",
