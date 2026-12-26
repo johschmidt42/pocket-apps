@@ -7,6 +7,8 @@ import { simOf } from "./enemy-kinds.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { damageOf, hurt } from "./hits.ts";
 import { createState, type AntQueen, type Bearer, type GameState } from "./state.ts";
+import { NO_INPUT } from "./input.ts";
+import { step } from "./step.ts";
 import { runUntil } from "./testing.ts";
 
 const queenOf = (state: GameState): AntQueen | undefined =>
@@ -177,6 +179,45 @@ describe("the carriers of the ant queen", () => {
     runUntil(state, () => queen.state === "idle");
     expect(queen.y).toBeGreaterThan(QUEEN.placeLow - 1);
     expect(simOf("antqueen").harmless?.(queen)).toBe(false);
+  });
+
+  test("her fall takes a tenth of the hit points of her phase, once", () => {
+    const { state, queen } = atFirstPlace();
+    const before = queen.hitPoints;
+    killCarriers(state, 3);
+    step(state, NO_INPUT);
+    expect(queen.hitPoints).toBe(before);
+    killCarriers(state, 1);
+    runUntil(state, () => queen.state === "falling");
+    const phase = QUEEN.hitPoints * (1 - QUEEN.phases[2].from);
+    expect(before - queen.hitPoints).toBeCloseTo(phase * 0.1);
+    // She flinches: the player sees that it hurt her.
+    expect(queen.hitTicks).toBeGreaterThan(0);
+    const after = queen.hitPoints;
+    runUntil(state, () => queen.state === "idle");
+    expect(queen.hitPoints).toBe(after);
+  });
+
+  test("her fall can start her next phase: she cries out, falls on, and loses nothing more", () => {
+    const { state, queen } = atFirstPlace();
+    queen.hitPoints = QUEEN.hitPoints * QUEEN.phases[2].from + 1;
+    killCarriers(state, 4);
+    const events = runUntil(state, () => queen.state === "raging");
+    expect(events.some((event) => event.type === "boss-rage")).toBe(true);
+    expect(queen.phase).toBe(2);
+    const after = queen.hitPoints;
+    runUntil(state, () => queen.state === "falling");
+    runUntil(state, () => queen.state === "away");
+    expect(queen.hitPoints).toBe(after);
+  });
+
+  test("her fall never kills her", () => {
+    const { state, queen } = atFirstPlace();
+    queen.phase = 5;
+    queen.hitPoints = 3;
+    killCarriers(state, 4);
+    runUntil(state, () => queen.state === "falling");
+    expect(queen.hitPoints).toBe(1);
   });
 
   test("after a cry of rage in her fall, she falls on", () => {

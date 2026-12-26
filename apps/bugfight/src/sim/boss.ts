@@ -171,6 +171,13 @@ function phaseStart(boss: Boss, phase: number): number | null {
   return BOSS_INFO[boss.kind].phases[number]?.from ?? null;
 }
 
+/** The hit points of its phase now: from the start of the phase to the start of the next one, or to its death. */
+export function phaseHitPoints(boss: Boss): number {
+  const from = phaseStart(boss, boss.phase) ?? 1;
+  const to = phaseStart(boss, boss.phase + 1) ?? 0;
+  return BOSS_INFO[boss.kind].hitPoints * (from - to);
+}
+
 /**
  * The boss gets its phase `phase`. A boss of a chapter has the phases 1 to 5, a mini boss the phases 1 to 3.
  * `nextPhase()` gives a mini boss no phase 4 or 5: its info has no start for them. Only the type of its phase needs

@@ -15,6 +15,7 @@ import {
   isShielded,
   newBossParts,
   nextPhase,
+  phaseHitPoints,
   roar,
 } from "./boss.ts";
 import {
@@ -30,7 +31,7 @@ import { smooth } from "./curves.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICK_SECONDS } from "./field.ts";
 import { dropShower } from "./loot.ts";
-import { newSoldier } from "./soldiers.ts";
+import { freeTurn, newSoldier } from "./soldiers.ts";
 import { callSquad, squadSize } from "./squads.ts";
 import type { AntQueen, Enemy, GameState } from "./state.ts";
 
@@ -355,6 +356,17 @@ function startFall(queen: AntQueen): void {
   setState(queen, "falling");
 }
 
+/**
+ * Her fall costs her a part of the hit points of her phase, once per fall. It can start her next phase: then she cries
+ * out, and falls on. It never kills her: her last hit is a hit of Seven.
+ */
+function loseByFall(queen: AntQueen, events: SimEvent[]): void {
+  const before = queen.hitPoints;
+  const left = before - phaseHitPoints(queen) * QUEEN.fallLoss;
+  queen.hitPoints = Math.max(left, Math.min(before, 1));
+  hurtAntQueen(queen, before, events);
+}
+
 /** Her fall in one tick: faster and faster, straight down. Out of the field at the bottom, she is away. */
 function fall(queen: AntQueen): void {
   const seconds = queen.stateTicks * TICK_SECONDS;
@@ -616,15 +628,15 @@ function whirl(state: GameState, queen: AntQueen): void {
 
 /**
  * She commands her soldiers: they fly out of her one after the other, to places spread over the field. Each soldier
- * that she sent counts: the next soldier gets the next place.
+ * that she sent counts: the next soldier gets the next free place.
  */
 function command(state: GameState, queen: AntQueen, count: number): void {
   for (let index = 0; index < count; index++) {
-    const turn = queen.sent + index;
+    const turn = freeTurn(state, queen.sent);
     state.enemies.push(newSoldier(state.nextId, { x: queen.x, y: queen.y }, turn, index * 0.35));
     state.nextId += 1;
+    queen.sent = turn + 1;
   }
-  queen.sent += count;
 }
 
 /**
@@ -722,10 +734,10 @@ function callAnts(state: GameState, queen: AntQueen, events: SimEvent[]): void {
     queen.squadTicks = ticksOf(QUEEN.squadPauseSeconds);
   }
   const kind = nextSquadKind(state, queen);
-  if (kind === undefined) return;
+  // Without a free row, she waits until one is free.
+  if (kind === undefined || !callSquad(state, kind, squadColumns)) return;
   queen.squadAge = 0;
   queen.squads = phaseOf(queen).squadKinds.indexOf(kind) + 1;
-  callSquad(state, kind, squadColumns, living > 0);
   events.push({ type: "queen-command", x: queen.x, y: queen.y });
 }
 
@@ -831,6 +843,7 @@ function moveQueen(state: GameState, queen: AntQueen, events: SimEvent[]): void 
   if (isCarried(queen) && bearersOf(state).length === 0) {
     events.push({ type: "carriers-down", x: queen.x, y: queen.y });
     startFall(queen);
+    loseByFall(queen, events);
   }
   if (isCarried(queen)) replaceCarriers(state, queen);
   switch (queen.state) {

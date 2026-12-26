@@ -2279,8 +2279,8 @@ export type AntQueenGroup = {
 export type QueenAttack = "fan" | "ring" | "ram" | "command" | "smash" | "whirl";
 
 /**
- * The kinds of ants that the queen calls: all ants of the waves but the guard ant (the user's wish, 2026-12-08: each
- * kind of ant comes in her fight).
+ * The kinds of ants that the queen calls: the plain ants of the waves. The guard ant, the trap-jaw ant and the kamikaze
+ * ant do not come (the user's wish, 2026-12-26).
  */
 export const SQUAD_KINDS = [
   "ant",
@@ -2289,8 +2289,6 @@ export const SQUAD_KINDS = [
   "carpenter",
   "woodant",
   "armyant",
-  "kamikaze",
-  "trapjaw",
 ] as const;
 export type SquadKind = (typeof SQUAD_KINDS)[number];
 
@@ -2325,8 +2323,8 @@ export type QueenPhase = {
    */
   squadKinds: readonly SquadKind[];
   /**
-   * A block of ants that she calls has this many ants, in one row. A column of army ants has 2 more, and the row of
-   * trap-jaw ants 2 fewer (`squads.ts`).
+   * A block of ants that she calls has this many ants, in one row. A column of army ants has 1 more
+   * (`squads.ts`).
    */
   squadColumns: number;
 };
@@ -2453,6 +2451,8 @@ export const ANT_QUEEN = {
    * her next place: she peeks in, as after a ram, and they fly her up in `riseSeconds`.
    */
   fallAcceleration: 1400,
+  /** Each fall takes this part of the hit points of her phase: a reward for the player (the user's wish). */
+  fallLoss: 0.1,
   /**
    * When a carrier dies, a new one comes for it after `replaceSeconds` (the user's wish): it flies in from the top to
    * its place in `arriveSeconds`. Thus the player must kill all four fast to make her fall.
@@ -2477,9 +2477,9 @@ export const ANT_QUEEN = {
       flySpeed: 340,
       ramSpeed: 760,
       dripEverySeconds: 0.7,
-      soldiers: 2,
+      soldiers: 1,
       squadKinds: ["ant", "leafcutter"],
-      squadColumns: 8,
+      squadColumns: 4,
     },
     2: {
       from: 4 / 5,
@@ -2492,9 +2492,9 @@ export const ANT_QUEEN = {
       flySpeed: 420,
       ramSpeed: 900,
       dripEverySeconds: 0.4,
-      soldiers: 2,
+      soldiers: 1,
       squadKinds: ["fireant", "carpenter"],
-      squadColumns: 8,
+      squadColumns: 4,
     },
     3: {
       from: 3 / 5,
@@ -2507,9 +2507,9 @@ export const ANT_QUEEN = {
       flySpeed: 460,
       ramSpeed: 960,
       dripEverySeconds: 0.38,
-      soldiers: 2,
+      soldiers: 1,
       squadKinds: ["woodant", "armyant"],
-      squadColumns: 9,
+      squadColumns: 4,
     },
     4: {
       from: 2 / 5,
@@ -2522,9 +2522,9 @@ export const ANT_QUEEN = {
       flySpeed: 500,
       ramSpeed: 1050,
       dripEverySeconds: 0.36,
-      soldiers: 2,
-      squadKinds: ["armyant", "trapjaw"],
-      squadColumns: 9,
+      soldiers: 1,
+      squadKinds: ["armyant", "carpenter"],
+      squadColumns: 4,
     },
     5: {
       from: 1 / 5,
@@ -2537,16 +2537,17 @@ export const ANT_QUEEN = {
       flySpeed: 540,
       ramSpeed: 1100,
       dripEverySeconds: 0.34,
-      soldiers: 3,
-      squadKinds: ["trapjaw", "kamikaze"],
-      squadColumns: 9,
+      soldiers: 2,
+      squadKinds: ["woodant", "fireant"],
+      squadColumns: 4,
     },
   } satisfies Record<PhaseNumber, QueenPhase>,
   /**
    * The ants that she calls (`squadKinds` of her phase). A block is one row over her places, with `squadColumns` of her
    * phase. She calls new ants when the last ones are dead (`squadPauseSeconds`), or else after `squadLatestSeconds`. (First, she called only the flying ants, the fire ants,
    * the leafcutter ants and the carpenter ants, 5 to 7 in a row, and some big clods fell in her last phase. The user
-   * wanted all kinds of ants and more of them, and no clods, 2026-12-08.)
+   * wanted all kinds of ants and more of them, and no clods, 2026-12-08. Then 8 or 9 in a row were too many for the
+   * user: half of them come, and no trap-jaw and kamikaze ants, 2026-12-26.)
    */
   /** When none of her ants lives, she calls the next ones after this time. */
   squadPauseSeconds: 2.5,
@@ -2558,7 +2559,9 @@ export const ANT_QUEEN = {
    */
   squadLatestSeconds: 20,
   squadPhaseSeconds: 10,
-  squadLeftMost: 9,
+  squadLeftMost: 4,
+  /** Her ants stand in at most this many rows, one under the other. While no row is free, she calls no new row. */
+  squadRows: 3,
   /**
    * In her hall, she comes after her court: all of her workers stand at their places first (the user's wish,
    * 2026-12-08). The court needs this time (`render/court.ts`).

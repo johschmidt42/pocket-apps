@@ -5,30 +5,55 @@ import { addAnts } from "./ants.ts";
 import { addArmyAnts } from "./armyants.ts";
 import { addCarpenters } from "./carpenters.ts";
 import { addFireAnts } from "./fireants.ts";
-import { addKamikazes } from "./kamikazes.ts";
 import { addLeafcutters } from "./leafcutters.ts";
-import { addTrapjaws } from "./trapjaws.ts";
 import { addWoodAnts } from "./woodants.ts";
 import { joinFight } from "./enemy-helpers.ts";
 import type { Enemy, GameState } from "./state.ts";
 
 /**
- * The ants that the queen of the ants calls in her fight: each kind of ant of the waves but the guard ant. They fly
- * in as in a wave and keep all their moves and attacks. See `squadKinds` in `ANT_QUEEN`.
+ * The ants that the queen of the ants calls in her fight: the plain ants of the waves. They fly in as in a wave and keep all their moves and attacks. See `squadKinds` in `ANT_QUEEN`.
  */
+
+/** The height of the row number `row` of her ants: the first one is at the top, the next ones are under it. */
+function rowTop(row: number): number {
+  return ANT_QUEEN.squad.top - row * ANT_QUEEN.squad.spacingY;
+}
+
+/** The height of the row of each kind in the wave. The army ants have no row: they march through the field. */
+const TOP_OF: Record<SquadKind, (wave: Wave) => number | undefined> = {
+  ant: (wave) => wave.ants?.top,
+  fireant: (wave) => wave.fireants?.top,
+  leafcutter: (wave) => wave.leafcutters?.top,
+  carpenter: (wave) => wave.carpenters?.top,
+  woodant: (wave) => wave.woodants?.top,
+  armyant: () => undefined,
+};
+
+/**
+ * The first row in which none of her ants lives, or `undefined` while there is none. Thus two rows are never at the same
+ * place, one ant on the other (the user's report, 2026-12-26).
+ */
+function freeRow(state: GameState): number | undefined {
+  const taken = SQUAD_KINDS.filter((kind) => squadSize(state, kind) > 0).map((kind) =>
+    TOP_OF[kind](state.wave),
+  );
+  for (let row = 0; row < ANT_QUEEN.squadRows; row++) {
+    if (!taken.includes(rowTop(row))) return row;
+  }
+  return undefined;
+}
 
 /**
  * The wave with the group of the ants of a kind that she calls, and their members, with ids from 1. A block is one row
- * of `columns`. The army ants come in two columns of `columns + 2`, the trap-jaw ants in a row of `columns - 2`: they
- * are not blocks.
+ * of `columns`. The army ants are no block: they come in two columns of `columns + 1`.
  */
 function squadOf(
   kind: SquadKind,
   columns: number,
-  below: boolean,
+  row: number,
 ): { wave: Partial<Wave>; members: Enemy[] } {
   const { squad } = ANT_QUEEN;
-  const top = below ? squad.top - squad.spacingY : squad.top;
+  const top = rowTop(row);
   const block = { ...squad, top, columns };
   const members: Enemy[] = [];
   switch (kind) {
@@ -47,30 +72,26 @@ function squadOf(
     case "woodant":
       addWoodAnts(block, members);
       return { wave: { woodants: block }, members };
-    case "kamikaze":
-      addKamikazes(block, members);
-      return { wave: { kamikazes: block }, members };
     case "armyant": {
-      const army = { columns: 2, length: columns + 2 };
+      const army = { columns: 2, length: columns + 1 };
       addArmyAnts(army, members);
       return { wave: { armyants: army }, members };
-    }
-    case "trapjaw": {
-      const row = { count: columns - 2, top };
-      addTrapjaws(row, members);
-      return { wave: { trapjaws: row }, members };
     }
   }
 }
 
 /**
  * The ants of a kind come: the wave gets their group, and they fly in. Call it only while none of this kind lives
- * (`squadSize()`): they move with the group of the wave. `below`: their row is one row lower, under the ants that live.
+ * (`squadSize()`): they move with the group of the wave. They get the first free row. Returns false if no row is free:
+ * then they do not come.
  */
-export function callSquad(state: GameState, kind: SquadKind, columns: number, below = false): void {
-  const { wave, members } = squadOf(kind, columns, below);
+export function callSquad(state: GameState, kind: SquadKind, columns: number): boolean {
+  const row = kind === "armyant" ? 0 : freeRow(state);
+  if (row === undefined) return false;
+  const { wave, members } = squadOf(kind, columns, row);
   state.wave = { ...state.wave, ...wave };
   joinFight(state, members);
+  return true;
 }
 
 /** The number of the living ants that she called: of one kind, or of all kinds. */

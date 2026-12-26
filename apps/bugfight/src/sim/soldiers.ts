@@ -29,6 +29,24 @@ export function soldierPlace(index: number): { x: number; y: number } {
   return { x: (part - 0.5) * (FIELD.width - 300), y: SOLDIER.placeY };
 }
 
+/**
+ * The first turn from `turn` on with a place where no other soldier is or flies to: two soldiers never wait one on the
+ * other. The places of the next turns are spread: one of them is free.
+ */
+export function freeTurn(state: GameState, turn: number, self?: Soldier): number {
+  const isTaken = (x: number) =>
+    state.enemies.some(
+      (enemy) =>
+        enemy.kind === "soldier" &&
+        enemy !== self &&
+        enemy.state !== "diving" &&
+        Math.abs(enemy.toX - x) < SOLDIER.radius * 3,
+    );
+  let free = turn;
+  while (isTaken(soldierPlace(free).x)) free += 1;
+  return free;
+}
+
 /** A new soldier: it waits for `delaySeconds` at `from` (in the queen), then flies out to its place for turn `index`. */
 export function newSoldier(
   id: number,
@@ -110,7 +128,7 @@ export function moveSoldier(state: GameState, soldier: Soldier, events: SimEvent
       soldier.y += soldier.aimY * step;
       if (!isOut(soldier)) return;
       // It comes back from the top to a new place.
-      soldier.dives += 1;
+      soldier.dives = freeTurn(state, soldier.dives + 1, soldier);
       const place = soldierPlace(soldier.dives);
       soldier.fromX = place.x;
       soldier.fromY = ABOVE_FIELD;

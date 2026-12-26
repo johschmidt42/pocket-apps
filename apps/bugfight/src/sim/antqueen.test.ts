@@ -7,6 +7,7 @@ import {
   SQUAD_KINDS,
   type PhaseNumber,
   type QueenAttack,
+  type SquadKind,
 } from "../content/enemies.ts";
 import { BOSS_WAVES } from "../content/waves.ts";
 import {
@@ -28,6 +29,7 @@ import { lineOf } from "./enemy-kinds.ts";
 import type { SimEvent } from "./events.ts";
 import { FIELD, TICKS_PER_SECOND } from "./field.ts";
 import { damageOf, hurt, playerHits } from "./hits.ts";
+import { freeTurn, newSoldier } from "./soldiers.ts";
 import { specialHits } from "./specials.ts";
 import { createState, type AntQueen, type GameState, type Soldier } from "./state.ts";
 import { NO_INPUT } from "./input.ts";
@@ -284,6 +286,41 @@ describe("the ant queen", () => {
     hurtToPhase(state, queen, 4);
     runUntil(state, () => alive(second).length > 0, QUEEN.squadPhaseSeconds + 1);
     expect(alive(first)).toEqual([one]);
+  });
+
+  test("her rows never stand one on the other: a new row takes the first free place, and she waits without one", () => {
+    const { state, queen } = fight();
+    const rowsOf = () =>
+      state.enemies.filter((enemy) => isOneOf(SQUAD_KINDS, enemy.kind)).map((enemy) => enemy.kind);
+    /** The next row comes, and one ant of it stays. Returns its height. */
+    const nextRow = (kind: SquadKind) => {
+      queen.squadAge = QUEEN.squadLatestSeconds * TICKS_PER_SECOND;
+      runUntil(state, () => rowsOf().includes(kind), 12);
+      const [one] = state.enemies.filter((enemy) => enemy.kind === kind);
+      state.enemies = state.enemies.filter((enemy) => enemy.kind !== kind || enemy === one);
+      return state.wave[`${kind as "ant" | "leafcutter" | "fireant" | "carpenter"}s`]?.top;
+    };
+    const { top, spacingY } = QUEEN.squad;
+    expect(nextRow("ant")).toBe(top);
+    expect(nextRow("leafcutter")).toBe(top - spacingY);
+    // The first row is dead: the next ants come there, not on the leafcutter ants.
+    state.enemies = state.enemies.filter((enemy) => enemy.kind !== "ant");
+    hurtToPhase(state, queen, 2);
+    expect(nextRow("fireant")).toBe(top);
+    expect(nextRow("carpenter")).toBe(top - 2 * spacingY);
+    // No row is free: no new ants come.
+    hurtToPhase(state, queen, 3);
+    queen.squadAge = QUEEN.squadLatestSeconds * TICKS_PER_SECOND;
+    for (let tick = 0; tick < TICKS_PER_SECOND; tick++) step(state, NO_INPUT);
+    expect(rowsOf().sort()).toEqual(["carpenter", "fireant", "leafcutter"]);
+  });
+
+  test("two soldiers never wait at the same place", () => {
+    const { state } = atFirstPlace();
+    // One flies to the place of turn 2: the next soldier skips it.
+    state.enemies.push(newSoldier(900, { x: 0, y: 0 }, 2, 0));
+    expect(freeTurn(state, 2)).toBe(3);
+    expect(freeTurn(state, 1)).toBe(1);
   });
 
   test("waits with her next ants while many of the last ones live", () => {
