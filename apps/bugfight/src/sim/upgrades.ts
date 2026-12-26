@@ -68,19 +68,20 @@ export function blastOf(
 }
 
 /**
- * Puts these talismans on Seven at the start of a game: in the campaign (`equip()`) and in the free play. The acorn cap
- * and the maple seed are ready.
+ * Puts these talismans on Seven at the start of a game: in the campaign (`equip()`) and in the free play. The acorn cap,
+ * the maple seed and the scarab amulet are ready.
  */
 export function wearTalismans(player: Player, worn: readonly Talisman[]): void {
   player.talismans = [...worn];
   player.acorn = worn.includes("acorn");
+  player.scarab = worn.includes("scarab");
   player.maple = worn.includes("maple") ? { angle: 0, restTicks: 0 } : null;
 }
 
 /**
  * Gives Seven his gear at the start of a level of the campaign: the upgrades (his fire power starts higher, his
  * magazines hold more rounds and start full), the steps of the ways that he uses, his special weapons with all their
- * charges (or none, if the player took all of them off), his talismans, and his companion if he has one. The acorn cap and the maple seed are ready in each level.
+ * charges (or none, if the player took all of them off), his talismans, and his companion if he has one. The acorn cap, the maple seed and the scarab amulet are ready in each level.
  */
 export function equip(state: GameState, gear: Gear): void {
   const { player } = state;

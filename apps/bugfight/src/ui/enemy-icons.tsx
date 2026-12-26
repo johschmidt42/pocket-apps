@@ -1688,50 +1688,70 @@ const fungusgnat = (
         />
       </>,
     )}
-    <ellipse cx="20" cy="26" rx="2.8" ry="9" fill="#2f2a2c" stroke={OUTLINE} strokeWidth="1.5" />
-    <path d="M17.6 24 H22.4 M17.8 28 H22.2" stroke="#5d5350" strokeWidth="1.1" />
-    <ellipse cx="20" cy="14.5" rx="4.4" ry="5" fill="#3d3537" stroke={OUTLINE} strokeWidth="1.5" />
-    <circle cx="20" cy="8" r="3" fill="#272224" stroke={OUTLINE} strokeWidth="1.4" />
+    <ellipse cx="20" cy="26" rx="2.8" ry="9" fill="#c9612c" stroke={OUTLINE} strokeWidth="1.5" />
+    <path d="M17.6 24 H22.4 M17.8 28 H22.2" stroke="#f0c08a" strokeWidth="1.1" />
+    <ellipse cx="20" cy="14.5" rx="4.4" ry="5" fill="#8d3f24" stroke={OUTLINE} strokeWidth="1.5" />
+    <circle cx="20" cy="8" r="3" fill="#5c2a1e" stroke={OUTLINE} strokeWidth="1.4" />
     {both(<>{eye(18.4, 7.4, 1.5)}</>)}
   </>
 );
 
-/** The whitefly from above: four powdery white wings in a roof, a pale yellow body and small red eyes. */
-const whitefly = (
+/** The potato beetle from above: its striped covers stand open, an orange shield, a white sweatband, and a tomato in its hands. */
+const potatobeetle = (
   <>
     {both(
       <>
         <path
-          d="M18.4 9 C16 5 13 3.4 10 3.6"
-          fill="none"
-          stroke="#8c8678"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M18.4 18 C13 19 6 24 5.2 30.4 C6 35 12.4 35.6 16 31.6 C18.4 28.6 19.4 23.6 19.6 19 Z"
-          fill="#cfcbc0"
+          d="M18 22 C12 22 6 27 5 33 C8 36.6 15 34 18.6 27 Z"
+          fill="#d9a36a"
           stroke={OUTLINE}
-          strokeWidth="1.4"
+          strokeWidth="1.2"
         />
         <path
-          d="M18.6 13 C12 11.4 4.4 14 3 20.4 C2.6 26.6 9 28 13.6 25.4 C17 23.4 19 19 19.6 15 Z"
-          fill="#ece9e0"
+          d="M17.6 18.6 C13 13.6 5 14.4 2.4 19 C1.6 24.4 8 27.4 17.4 23.4 Z"
+          fill="#ead9a4"
           stroke={OUTLINE}
           strokeWidth="1.5"
         />
         <path
-          d="M6.6 16.6 C8.4 15.4 11 15 13.4 15.4"
+          d="M15.6 18.4 C11.6 16 7.4 16.2 4.6 18.2 M16 20.4 C11.6 19 7 19.4 3.6 21 M16 22.4 C12 22 8 22.8 5 23.8"
           fill="none"
-          stroke="#ffffff"
-          strokeWidth="1.6"
+          stroke="#2b2320"
+          strokeWidth="1.3"
           strokeLinecap="round"
+        />
+        <path
+          d="M15.4 14.4 L11.4 10.4 L14.6 6.4"
+          fill="none"
+          stroke="#8e4a24"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
       </>,
     )}
-    <ellipse cx="20" cy="22" rx="2.8" ry="7" fill="#e9d77a" stroke={OUTLINE} strokeWidth="1.4" />
-    <ellipse cx="20" cy="11" rx="4.2" ry="3.6" fill="#e6e3da" stroke={OUTLINE} strokeWidth="1.4" />
-    {both(<circle cx="17.4" cy="10.4" r="1.7" fill="#a8322a" />)}
+    <ellipse cx="20" cy="26" rx="4.6" ry="8.4" fill="#b8622f" stroke={OUTLINE} strokeWidth="1.5" />
+    <path d="M16.6 26 H23.4 M17 29.6 H23" stroke="#7c3b1e" strokeWidth="1.3" />
+    <ellipse
+      cx="20"
+      cy="17.6"
+      rx="5.6"
+      ry="3.8"
+      fill="#d9803a"
+      stroke={OUTLINE}
+      strokeWidth="1.5"
+    />
+    {both(<circle cx="17" cy="17.4" r="0.9" fill="#2b2320" />)}
+    <ellipse cx="20" cy="12.6" rx="4" ry="3.2" fill="#cf7434" stroke={OUTLINE} strokeWidth="1.4" />
+    <path d="M16.2 12.8 C18.6 13.8 21.4 13.8 23.8 12.8" stroke="#ece7da" strokeWidth="1.9" />
+    <circle cx="20" cy="13.4" r="0.9" fill="#c4392f" />
+    <circle cx="20" cy="5.6" r="4.4" fill="#cc3322" stroke={OUTLINE} strokeWidth="1.4" />
+    <path
+      d="M20 5.4 L17.6 4 M20 5.4 L22.4 4 M20 5.4 V8 M20 5.4 L18 7.2 M20 5.4 L22 7.2"
+      stroke="#4f7a2c"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+    />
   </>
 );
 
@@ -2733,7 +2753,7 @@ export const ENEMY_ICONS: Record<EnemyChoice, ReactNode> = {
   mealmoths: mealmoth,
   silverfish,
   fungusgnats: fungusgnat,
-  whiteflies: whitefly,
+  potatobeetles: potatobeetle,
   froghoppers: froghopper,
   mealybugs: mealybug,
   owlbutterflies: owlbutterfly,
@@ -3016,7 +3036,7 @@ export const LEVEL_ICONS: Partial<Record<LevelId, ReactNode>> = {
   candlelight: <CandleSign />,
   "old-vault": <VaultSign />,
   "seed-trays": fungusgnat,
-  "tomato-house": whitefly,
+  "tomato-house": potatobeetle,
   "pest-control": <PoisonSign />,
   "orchid-house": froghopper,
   "cactus-house": mealybug,

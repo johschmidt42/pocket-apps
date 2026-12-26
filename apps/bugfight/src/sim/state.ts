@@ -93,8 +93,10 @@ import type {
   Froghopper,
   Fungusgnat,
   GnatColumn,
-  Whitefly,
-  WhiteflyCloud,
+  JuiceStain,
+  PotatoBeetle,
+  PotatoTeam,
+  Tomato,
 } from "./state-pests.ts";
 import type { Herder, Mealybug, OwlButterfly } from "./state-greenhouse-swarms.ts";
 import type {
@@ -339,7 +341,7 @@ export type Enemy =
   | Mealmoth
   | Silverfish
   | Fungusgnat
-  | Whitefly
+  | PotatoBeetle
   | Froghopper
   | Weaver
   | Argiope
@@ -563,8 +565,14 @@ export type Attacks = {
     columns: GnatColumn[];
     nextColumn: number;
   };
-  /** The clouds of the whiteflies, the next id of a cloud, and the ticks to the next sink. */
-  whitefly: { clouds: WhiteflyCloud[]; nextCloud: number; sinkTicks: number };
+  /** The teams of the potato beetles, their tomatoes, the ticks to the next smash, and the stains of the juice. */
+  potatobeetle: {
+    teams: PotatoTeam[];
+    tomatoes: Tomato[];
+    stains: JuiceStain[];
+    nextTomato: number;
+    smashTicks: number;
+  };
   /** The balls of foam of the froghoppers, the next id of one, and the ticks to the next pounce. */
   froghopper: { foams: Foam[]; nextFoam: number; pounceTicks: number };
   /** After `ticks`, the next weaver can bite. */
@@ -717,7 +725,7 @@ export type Attacks = {
   /** The mousetraps on the floor, and the candles on their wheel. */
   cricket: TrapFloor;
   hawkmoth: Chandelier;
-  /** Two hazard levels of the greenhouse with no kind of their own: the poison of the gardener, and the midday heat. */
+  /** Two hazard levels of the greenhouse with no kind of their own: the pest control, and the midday heat. */
   sprayer: PestControl;
   sun: MiddayHeat;
   /** The combine harvester of the sunflower field, a hazard level with no kind of its own. */
@@ -1175,6 +1183,7 @@ export function createState(seed = 1, wave: Wave = FIRST_WAVE, rules: RoundRules
       talismans: [],
       ringMisses: 0,
       acorn: false,
+      scarab: false,
       maple: null,
       companion: null,
       nettleStings: false,

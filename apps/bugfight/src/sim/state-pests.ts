@@ -1,4 +1,4 @@
-import type { EnemyBase, Side } from "./state-enemy-base.ts";
+import type { EnemyBase } from "./state-enemy-base.ts";
 
 // The state of the game (`sim/state.ts`): three pests of the greenhouse (chapter 6). See `content/pests.ts`.
 
@@ -30,50 +30,54 @@ export type Fungusgnat = EnemyBase & {
 /** A column of fungus gnats that comes out of the soil: the place of its warning, and the ticks since it started. */
 export type GnatColumn = { id: number; x: number; ticks: number };
 
-/** A whitefly: one of the flies of a cloud (`WhiteflyCloud`). See `WHITEFLY` in `content/pests.ts`. */
-export type Whitefly = EnemyBase & {
-  kind: "whitefly";
-  /** "waiting": over the top edge, before its cloud comes. "flying": with its cloud. */
-  state: "waiting" | "flying";
-  /** The id of its cloud, and its place in the order of the cloud (from the middle out). */
-  cloud: number;
+/** A potato beetle: a player of a team of three (`PotatoTeam`). See `POTATO_BEETLE` in `content/pests.ts`. */
+export type PotatoBeetle = EnemyBase & {
+  kind: "potatobeetle";
+  /**
+   * - "waiting": over the top edge. - "entering": on its way to its place. - "playing": at its place, its eyes on the ball.
+   * - "holding": it holds a new tomato. - "touching": it passes the tomato on. - "winding": it rises for the smash (the
+   * warning). - "smashing": it hits the tomato. - "dazed": full of tomato juice, it does not play.
+   */
+  state:
+    "waiting" | "entering" | "playing" | "holding" | "touching" | "winding" | "smashing" | "dazed";
+  /** The number of its team, and its place in it. */
+  team: number;
   place: number;
-  /** A number from 0 to 1 that never changes: its own flutter. */
-  phase: number;
-  /** True while its cloud gathers for a sink or sinks: the bot gets out from under it. */
-  sinking: boolean;
   aimX: number;
   aimY: number;
 };
 
-/** A cloud of whiteflies: the middle of the flies, and what it does now. */
-export type WhiteflyCloud = {
+/** A team of potato beetles: the ticks to its next tomato. */
+export type PotatoTeam = { id: number; pauseTicks: number };
+
+/** A tomato in the game of a team. */
+export type Tomato = {
   id: number;
+  team: number;
   x: number;
   y: number;
+  prevX: number;
+  prevY: number;
   /**
-   * - "drifting": slowly to its goal. - "fleeing": after a split, fast to its side. - "joining": to another cloud.
-   * - "gathering": tight, the warning of its sink. - "sinking": down onto the place of Seven. - "rising": back up.
+   * - "held": a beetle holds it. - "passed": in the air to the next beetle. - "set": high in the air to the spiker.
+   * - "smashed": on its way to Seven. - "returned": Seven threw it back.
    */
-  state: "drifting" | "fleeing" | "joining" | "gathering" | "sinking" | "rising";
+  state: "held" | "passed" | "set" | "smashed" | "returned";
   ticks: number;
+  /** The place where its flight started, and the beetle that it flies to (or the one that holds it). */
+  fromX: number;
+  fromY: number;
+  to: number;
+  /** The place of its smash: it follows Seven until it is fixed. */
   goalX: number;
   goalY: number;
-  /** Its height before a sink: there it rises back. */
-  homeY: number;
-  /** The way of a flight to the side after a split. */
-  side: Side;
-  /** It joins no other cloud for this many ticks. */
-  calmTicks: number;
-  /** The id of the cloud that it flies to, in "joining". */
-  partner: number | null;
-  /** How tight the flies are, from 0 (as usual) to 1 (`WHITEFLY.sink.tight`). */
-  tight: number;
-  /** Its flies now (the sim counts them in each tick), the ticks to its next drop, and to its start over the top edge. */
-  size: number;
-  dropTicks: number;
-  waitTicks: number;
+  touches: number;
+  /** The damage that it still takes: then it bursts, or it flies back. */
+  hitPoints: number;
 };
+
+/** A stain of tomato juice on the floor: only a picture. */
+export type JuiceStain = { id: number; x: number; y: number; ticks: number };
 
 /** A froghopper. See `FROGHOPPER` in `content/pests.ts` and `sim/froghoppers.ts`. */
 export type Froghopper = EnemyBase & {

@@ -10,6 +10,7 @@ const AT = { x: 0, y: 0 };
 test("knows the talisman that worked in an event", () => {
   expect(talismanOf({ type: "talisman-worked", talisman: "cherries", ...AT })).toBe("cherries");
   expect(talismanOf({ type: "acorn-broken", ...AT })).toBe("acorn");
+  expect(talismanOf({ type: "scarab-saved", ...AT })).toBe("scarab");
   expect(talismanOf({ type: "maple-strike", ...AT })).toBe("maple");
   expect(talismanOf({ type: "nettle-burst", ...AT })).toBe("nettle");
   expect(talismanOf({ type: "airbell-burst", ...AT })).toBe("airbell");

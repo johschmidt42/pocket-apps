@@ -28,6 +28,7 @@ import { createMillipedesView } from "./millipedes-view.ts";
 import { createMealmothsView } from "./mealmoths-view.ts";
 import { createSilverfishView } from "./silverfish-view.ts";
 import { createPestsView } from "./pests-view.ts";
+import { createTomatoesView } from "./tomatoes-view.ts";
 import { createHangingCocoonsView } from "./hanging-cocoons-view.ts";
 import { createHuntersView } from "./hunters-view.ts";
 import { createHoppersView } from "./hoppers-view.ts";
@@ -416,6 +417,7 @@ const SCENE_ORDER = [
   "popcornOver",
   "coalOver",
   "greenhouseOver",
+  "tomatoes",
   "caveHazardsOver",
   "harvesterOver",
   "frostOver",
@@ -598,6 +600,7 @@ const UPDATE_ORDER = allLayers([
   "popcornOver",
   "coalOver",
   "greenhouseOver",
+  "tomatoes",
   "caveHazardsOver",
   "harvesterOver",
   "frostOver",
@@ -682,6 +685,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
   const mealmoths = createMealmothsView();
   const silverfish = createSilverfishView();
   const pests = createPestsView();
+  const tomatoes = createTomatoesView();
   const hunters = createHuntersView();
   const spinners = createSpinnersView();
   const hoppers = createHoppersView();
@@ -1084,7 +1088,16 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
       reset: silverfish.reset,
       dispose: silverfish.dispose,
     },
-    // The shades, the soil, the pounces and the foam of the pests of the greenhouse.
+    // The tomatoes of the potato beetles, over the enemies.
+    tomatoes: {
+      object: tomatoes.object,
+      update: (state, moment) => {
+        tomatoes.update(state, moment.alpha, moment.seconds);
+      },
+      reset: null,
+      dispose: tomatoes.dispose,
+    },
+    // The shades, the soil, the pounces and the foam of the pests of the greenhouse, and the marks of the tomatoes.
     pests: {
       object: pests.object,
       update: (state, moment) => {
@@ -1737,7 +1750,7 @@ function createView(container: HTMLElement, scene: SceneName, picture?: PictureO
         // Nothing: see the popcorn.
       },
     },
-    // The poison of the gardener and the midday heat. It moves the clouds, the nozzles and the drops on the roof too.
+    // The pest control and the midday heat. It moves the clouds, the cans and the drops on the roof too.
     greenhouse: {
       object: greenhouse.floor,
       update: (state, moment) => {

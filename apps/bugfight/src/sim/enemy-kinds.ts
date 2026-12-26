@@ -354,14 +354,11 @@ import {
   startGnatAttacks,
 } from "./fungusgnats.ts";
 import {
-  addWhiteflies,
-  firstWhiteflyAttack,
-  lineOfWhitefly,
-  moveClouds,
-  moveWhitefly,
-  splitCloud,
-  whiteflyDamage,
-} from "./whiteflies.ts";
+  addPotatoBeetles,
+  firstPotatoAttack,
+  movePotatoBeetle,
+  playVolleyball,
+} from "./potatobeetles.ts";
 import {
   addFroghoppers,
   firstFroghopperAttack,
@@ -1844,19 +1841,14 @@ const ENEMY_SIMS: { [K in EnemyKindName]: EnemyKindSim<K> } = {
     botIgnores: (gnat) => isInSoil(gnat) || gnat.state === "rising" || gnat.state === "diving",
     botWeapon: () => "own",
   },
-  // The whiteflies in their clouds (see `whiteflies.ts`). The clouds move in `startAttacks`. A dead fly breaks its cloud.
-  whitefly: {
+  // The potato beetles (see `potatobeetles.ts`): teams that play volleyball with a tomato. The tomatoes move in `startAttacks`.
+  potatobeetle: {
     ...PLAIN,
-    add: addWhiteflies,
-    move: (state, fly) => {
-      moveWhitefly(state, fly);
-    },
-    startAttacks: moveClouds,
-    damage: whiteflyDamage,
-    onHurt: (state, fly, _before, events) => {
-      splitCloud(state, fly, events);
-    },
-    inLine: lineOfWhitefly,
+    add: addPotatoBeetles,
+    move: movePotatoBeetle,
+    startAttacks: playVolleyball,
+    // Full of juice, it hurts nobody.
+    harmless: (beetle) => beetle.state === "dazed",
     botWeapon: () => "own",
   },
   // The froghoppers (see `froghoppers.ts`): each leap leaves a ball of foam that stops the stones.
@@ -4007,7 +3999,7 @@ export function firstAttacks(): Attacks {
     mealmoth: firstMothAttack(),
     silverfish: firstShoals(),
     fungusgnat: firstGnatAttack(),
-    whitefly: firstWhiteflyAttack(),
+    potatobeetle: firstPotatoAttack(),
     froghopper: firstFroghopperAttack(),
     weaver: firstWeaverAttack(),
     argiope: firstArgiopeAttack(),

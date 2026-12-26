@@ -144,6 +144,7 @@ describe("the campaign", () => {
       form: "trails",
     });
     // Two chapters with a fork, then one with a gift of the mentor (the user, 2026-12-23): always in the first level.
+    // The gifts of the chapters 6 and 9 are open (the user, 2026-12-26).
     const forks = CAMPAIGN_LEVELS.filter(
       ({ level }) => level.kind === "workshop" && level.fork !== undefined,
     );
@@ -155,7 +156,7 @@ describe("the campaign", () => {
     );
     expect(gifts).toEqual([
       ...[null, null, null, ["firefly", "butterfly"]],
-      ...[null, null, ["holster"], null, null, null],
+      ...[null, null, null, null, null, null],
     ]);
     expect(levelOf("potting-workshop")).toMatchObject({ kind: "workshop", greeting: "sun" });
     expect(levelOf("field-workshop")).toMatchObject({ kind: "workshop", greeting: "harvest" });

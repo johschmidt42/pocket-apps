@@ -745,5 +745,6 @@ export const WORKSHOP_ITEMS = {
   cherries: item("item-cherries", "Doppelkirsche", TALISMAN_PARTS.cherries),
   thistle: item("item-thistle", "Distelkopf", TALISMAN_PARTS.thistle),
   tooth: item("item-tooth", "Hirschkäferzahn", TALISMAN_PARTS.tooth),
+  scarab: item("item-scarab", "Skarabäus-Amulett", TALISMAN_PARTS.scarab),
   "talisman-place": item("item-talisman-place", "Extra-Schlaufe", extraLoop),
 } satisfies Record<WorkbenchItem, Figure>;

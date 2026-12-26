@@ -142,7 +142,7 @@ const ENEMIES = {
     "Whirligigs",
     "Water Striders",
     "Froghoppers",
-    "Whiteflies",
+    "Potato Beetles",
   ],
   Crawlers: [
     "Caterpillars",

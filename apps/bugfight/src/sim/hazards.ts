@@ -181,7 +181,7 @@ const HAZARD_SIMS: Record<HazardGroup, HazardSim> = {
   coal: { running: isCoalComing, part: coalPart, hint: coalHint, stands: true },
   // Won when the goal is reached or the last swarm came, and no enemy is left. The pots stand on the bog bench.
   feeding: { running: isFeedingOn, part: feedingPart, hint: feedingHint, stands: true },
-  // Won when the sprays are over and the last pest is gone. The ground of the tomato house stands still.
+  // Won when the last pest is gone. The ground of the tomato house stands still.
   poison: { running: isPoisonRunning, part: poisonPart, hint: poisonHint, stands: true },
   // Won when the last drop and the last guest are gone, and a cloud covers the sun.
   heat: { running: isHeatOn, part: heatPartOfLevel, hint: heatHint, stands: true },

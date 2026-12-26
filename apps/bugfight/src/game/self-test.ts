@@ -34,8 +34,8 @@ export const FIGHTS: readonly Fight[] = [
   { level: "boiler-room", seconds: 8 },
   { level: "candlelight", seconds: 26 },
   { level: "roach-king", seconds: 42 },
-  // Chapter 6 (not measured yet): the clouds of whiteflies, and the end boss.
-  { level: "tomato-house", seconds: 3 },
+  // Chapter 6 (not measured yet): the columns of the fungus gnats, and the end boss.
+  { level: "seed-trays", seconds: 3 },
   { level: "praying-mantis", seconds: 40 },
   // Chapter 7 (not measured yet): a river of locusts, the large machine, and the end boss.
   { level: "morning-dew", seconds: 3 },

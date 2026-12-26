@@ -19,11 +19,11 @@ const CHAPTER_6: Gun = {
 describe("the pests of the greenhouse", () => {
   test.each([
     { name: "the fungus gnats", wave: WAVES.fungusgnats, seconds: 40 },
-    { name: "the whiteflies", wave: WAVES.whiteflies, seconds: 30 },
+    { name: "the potato beetles", wave: WAVES.potatobeetles, seconds: 30 },
     { name: "the froghoppers", wave: WAVES.froghoppers, seconds: 30 },
     {
       name: "all three",
-      wave: waveOfChoices(["fungusgnats", "whiteflies", "froghoppers"], 1),
+      wave: waveOfChoices(["fungusgnats", "potatobeetles", "froghoppers"], 1),
       seconds: 60,
     },
     { name: "twice the gnats", wave: waveOfChoices(["fungusgnats"], 2), seconds: 90 },
@@ -33,14 +33,14 @@ describe("the pests of the greenhouse", () => {
     expect(winsEnough([1, 2, 3], 2, won)).toBe(true);
   });
 
-  test.each(["fungusgnats", "whiteflies", "froghoppers"] as const)(
+  test.each(["fungusgnats", "potatobeetles", "froghoppers"] as const)(
     "a player who does nothing loses: %s",
     (choice) => {
       expect(play(1, () => NO_INPUT, 60, "seeds", WAVES[choice]).state.over).toBe("lost");
     },
   );
 
-  test.each(["fungusgnats", "whiteflies", "froghoppers"] as const)(
+  test.each(["fungusgnats", "potatobeetles", "froghoppers"] as const)(
     "no wave stays open: with a weak gun, the game still ends: %s",
     (choice) => {
       expect(

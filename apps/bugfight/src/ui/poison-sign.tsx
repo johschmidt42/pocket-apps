@@ -1,7 +1,7 @@
 const OUTLINE = "#2a1608";
 
 /**
- * The sign of the poison of the gardener on the map: a hand sprayer of the garden with its brass nozzle, and a dull
+ * The sign of the pest control on the map: a hand sprayer of the garden with its brass nozzle, and a dull
  * yellow-green cloud of poison in front of it. For `LEVEL_ICONS`.
  */
 export function PoisonSign() {

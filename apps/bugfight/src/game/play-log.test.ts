@@ -39,6 +39,7 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   log.ended(state, null, after);
 
   log.happened([{ type: "acorn-broken", x: 0, y: 0 }], state);
+  log.happened([{ type: "scarab-saved", x: 0, y: 0 }], state);
   log.wore("split", {
     ...after,
     ways: { pierce: 1, split: 2, sight: 1 },
@@ -72,7 +73,8 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   expect(lines[0]).toMatch(
     /charges \+0, core plain, .*top none, trigger plain, special silk \+0, talisman none$/,
   );
-  expect(lines[11]).toMatch(
+  expect(lines[11]).toBe("  10.0s the scarab amulet saved Seven, 6 spots now");
+  expect(lines[12]).toMatch(
     /^USES split \| .*core split 2, coat chili, barrel single, drum plain, top sight 1, trigger plain, special silk \+0 and rocket \+0, talisman horn$/,
   );
 });

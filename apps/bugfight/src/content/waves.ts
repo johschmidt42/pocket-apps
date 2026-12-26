@@ -38,7 +38,7 @@ import type { DamselflyGroup, MayflyGroup } from "./dancers.ts";
 import type { CellarSpiderGroup, MillipedeGroup } from "./longlegs.ts";
 import type { StriderGroup, WhirligigGroup } from "./swimmers.ts";
 import type { MealmothGroup, SilverfishGroup } from "./lightfolk.ts";
-import type { FroghopperGroup, FungusGnatGroup, WhiteflyGroup } from "./pests.ts";
+import type { FroghopperGroup, FungusGnatGroup, PotatoBeetleGroup } from "./pests.ts";
 import type { OwlButterflyGroup } from "./owlbutterflies.ts";
 import type { CicadaGroup, CrabSpiderGroup, RobberFlyGroup } from "./hunters.ts";
 import type { ClickBeetleGroup, LocustGroup } from "./hoppers.ts";
@@ -244,9 +244,9 @@ export type Wave = {
   /** Two kinds of the cellar (see `content/lightfolk.ts`): the meal moths love the light, the silverfish hate it. */
   mealmoths?: MealmothGroup;
   silverfish?: SilverfishGroup;
-  /** Three pests of the greenhouse (see `content/pests.ts`): the fungus gnats, the whiteflies and the froghoppers. */
+  /** Three pests of the greenhouse (see `content/pests.ts`): the fungus gnats, the potato beetles and the froghoppers. */
   fungusgnats?: FungusGnatGroup;
-  whiteflies?: WhiteflyGroup;
+  potatobeetles?: PotatoBeetleGroup;
   froghoppers?: FroghopperGroup;
   weavers?: WeaverGroup;
   /** The wasp spiders: webs as the ones of the orb weavers. */
@@ -388,7 +388,7 @@ export type Wave = {
   candles?: CandleGroup;
   /** The hungry flytraps and their swarms: only in the hazard level "Feeding Time" of chapter 6 (see `content/feeding.ts`). */
   feeding?: FeedingGroup;
-  /** The poison of the gardener: only in its hazard level of chapter 6 (see `content/poison.ts`). */
+  /** The crowds of the pest control: only in its hazard level of chapter 6 (see `content/poison.ts`). */
   poison?: PoisonGroup;
   /** The drops on the glass of the roof: only in the hazard level of the midday heat of chapter 6 (`content/heat.ts`). */
   heat?: HeatGroup;
@@ -486,7 +486,7 @@ export const GROUP_OF = {
   mealmoth: "mealmoths",
   silverfish: "silverfish",
   fungusgnat: "fungusgnats",
-  whitefly: "whiteflies",
+  potatobeetle: "potatobeetles",
   froghopper: "froghoppers",
   weaver: "weavers",
   argiope: "argiopes",
@@ -916,7 +916,7 @@ export const ENEMY_CHOICES = [
   "mealmoths",
   "silverfish",
   "fungusgnats",
-  "whiteflies",
+  "potatobeetles",
   "froghoppers",
   "mealybugs",
   "owlbutterflies",
@@ -988,7 +988,7 @@ export const KINDS_OF: Record<EnemyChoice, EnemyKindName[]> = {
   mealmoths: ["mealmoth"],
   silverfish: ["silverfish"],
   fungusgnats: ["fungusgnat"],
-  whiteflies: ["whitefly"],
+  potatobeetles: ["potatobeetle"],
   froghoppers: ["froghopper"],
   mealybugs: ["mealybug", "herder"],
   owlbutterflies: ["owlbutterfly"],
@@ -1152,8 +1152,8 @@ export const WAVES: Record<EnemyChoice, Wave> = {
   silverfish: { silverfish: { count: 10 } },
   // 16 fungus gnats. They rise in columns out of the soil at the bottom edge, and dive from their places at the top.
   fungusgnats: { fungusgnats: { count: 16, top: 330 } },
-  // 24 whiteflies in 2 clouds. A stone kills one, and its cloud breaks into two.
-  whiteflies: { whiteflies: { count: 24, top: 330 } },
+  // 9 potato beetles: three teams that play volleyball with a tomato.
+  potatobeetles: { potatobeetles: { count: 9, top: 350 } },
   // 6 froghoppers. Each leap leaves a ball of foam that stops the stones.
   froghoppers: { froghoppers: { count: 6, top: 320 } },
   // 8 mealybugs in 2 rows of 4, each one with the ant that carries it. The wax takes the first hits.

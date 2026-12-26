@@ -1,5 +1,5 @@
 /**
- * Three pests of the greenhouse (chapter 6): the fungus gnat, the whitefly and the froghopper. All lengths are in field
+ * Three pests of the greenhouse (chapter 6): the fungus gnat, the potato beetle and the froghopper. All lengths are in field
  * units, all times in seconds, all speeds in field units per second. The hit points are for the gear of Seven at the start
  * of chapter 6 (the end gear of chapter 5): the chapter needs no more factor for them.
  */
@@ -7,8 +7,8 @@
 /** The fungus gnats of a wave: how many, and the height of the highest row of their places at the top of the field. */
 export type FungusGnatGroup = { count: number; top: number };
 
-/** The whiteflies of a wave: how many (in clouds of `WHITEFLY.cloud.most`), and the highest place of a cloud. */
-export type WhiteflyGroup = { count: number; top: number };
+/** The potato beetles of a wave: how many (in teams of `POTATO_BEETLE.team.size`), and the highest place of a team. */
+export type PotatoBeetleGroup = { count: number; top: number };
 
 /** The froghoppers of a wave: how many, and the highest place where they sit. */
 export type FroghopperGroup = { count: number; top: number };
@@ -20,6 +20,7 @@ export type FroghopperGroup = { count: number; top: number };
  * dive at Seven and go back into the soil. Each one that dives comes up again in a later column.
  */
 export const FUNGUS_GNAT = {
+  /** The figure is larger than this (`enemy-looks.ts`). A larger radius touches Seven too often: with 18, the bot lost. */
   radius: 15,
   /** Two stones of one shot at the fire power 6 kill it. */
   hitPoints: 46,
@@ -68,46 +69,64 @@ export const FUNGUS_GNAT = {
 };
 
 /**
- * The whitefly ("Weiße Fliege", Trialeurodes vaporariorum): a tiny moth-like bug, 1.5 mm long, with four white wings that are
- * covered with a powder of wax. It sucks the sap of the leaves and drops sticky honeydew. When something touches the plant, the
- * whole cloud flies up at once and settles again. In the game, a stone that goes into the cloud kills one, and the cloud breaks
- * into two smaller clouds that flee to the sides. Later they join again. Each cloud drops honeydew: more clouds, more drops.
+ * The potato beetle ("Kartoffelkäfer", Leptinotarsa decemlineata): cream with ten black stripes. It eats the leaves of the
+ * tomato plants too. In the game, three of them are a volleyball team, and their ball is a tomato (Claude's idea, 2026-12-26;
+ * the user: "irgendwas Neuem. Was Kreativem. Ganz neues Angriffsmuster"). They play as in the real game: one pulls a green
+ * tomato out, they pass it on, and it ripens with each touch. Then one sets it high, and the spiker smashes the red tomato at
+ * Seven. It bursts where he was. Seven can play too: enough stones burst a tomato in a rally over its own team, and a smash
+ * that enough stones hit flies back to the spiker.
  */
-export const WHITEFLY = {
-  radius: 12,
-  /** A stone kills it always (`kills` of the damage). A burst and a fire hurt it with these hit points. */
-  hitPoints: 24,
+export const POTATO_BEETLE = {
+  radius: 28,
+  hitPoints: 150,
   /**
-   * A cloud: at most `most` flies. The flies sit in a disc of `spread` units times the root of their number around its
-   * middle, and they turn slowly around it. A fly follows its place with `follow` (part of the way in a second).
+   * A team: its places around its middle, which sways `sway` to each side. Two teams are `rowGap` apart in height. A team
+   * flies in from over the top edge in `entrySeconds`, `entryGapSeconds` after the last one.
    */
-  cloud: { most: 12, spread: 21, turnsPerSecond: 0.07, follow: 5, flutter: 9 },
-  /** The way in: the clouds drift down from the top edge, this far apart in time. */
-  entryGapSeconds: 1.1,
-  /** It drifts to a new goal each `goalSeconds` with this speed. The goals are `area.x` to the sides and `area.down` under the top. */
-  drift: { speed: 120, goalSeconds: 2.6, area: { x: 620, down: 240 } },
-  /**
-   * The split: a cloud with at least `least` flies after a hit breaks into two clouds. They flee to the sides with
-   * `speed` for `seconds`. After `rejoinSeconds`, two clouds with at most `most` flies together fly to each other and
-   * join (with `joinSpeed`).
-   */
-  split: { least: 3, speed: 520, seconds: 0.85, rejoinSeconds: 4.2, joinSpeed: 240 },
-  /** The honeydew: each cloud drops one drop each `everySeconds`, straight down with `speed`. Pink: it is an enemy shot. */
-  honeydew: { firstSeconds: 1.5, everySeconds: 1.45, speed: 175, radius: 9 },
-  /**
-   * The sink: each `everySeconds`, the largest cloud over Seven gathers tight for `gatherSeconds` (the warning), then it sinks
-   * onto his place in `sinkSeconds`, stays there for `holdSeconds`, and rises back in `riseSeconds`. Its flies hurt.
-   */
-  sink: {
-    firstSeconds: 4.5,
-    everySeconds: 5.5,
-    gatherSeconds: 0.6,
-    sinkSeconds: 1.1,
-    holdSeconds: 0.45,
-    riseSeconds: 1.1,
-    tight: 0.55,
-    lowest: -360,
+  team: {
+    size: 3,
+    places: [
+      { x: -98, y: 18 },
+      { x: 98, y: 18 },
+      { x: 0, y: -62 },
+    ],
+    sway: { x: 46, y: 12, seconds: 5.2 },
+    rowGap: 120,
+    entrySeconds: 1.1,
+    entryGapSeconds: 0.7,
   },
+  tomato: {
+    radius: 21,
+    /** One beetle holds the new tomato for `serveSeconds`. After a point, the team waits for `pauseSeconds`. */
+    serveSeconds: 0.55,
+    pauseSeconds: 0.9,
+    /** A pass flies this long, the high set before the smash too. */
+    passSeconds: 0.62,
+    setSeconds: 0.85,
+    /** After this many touches, the tomato is red: the next one is the smash, when it is its turn. */
+    touches: 2,
+    /** The damage that bursts it in a rally, and the damage that throws a smash back. */
+    rallyHitPoints: 100,
+    smashHitPoints: 55,
+  },
+  /**
+   * The smash: one team after the other, `everySeconds` apart. The mark on the floor follows Seven, and it stands still from
+   * the part `lockAt` of the set on. The tomato flies there with `speed` and bursts into a ring of drops.
+   */
+  smash: {
+    firstSeconds: 2.4,
+    everySeconds: 1.25,
+    lockAt: 0.62,
+    speed: 760,
+    splash: { drops: 7, speed: 215, radius: 8 },
+  },
+  /**
+   * The burst of a tomato over its team: it hurts all enemies in `radius` and dazes the potato beetles for `dazeSeconds`. A
+   * smash that comes back (with `returnSpeed`) hurts more.
+   */
+  juice: { radius: 135, damage: 130, returnDamage: 320, returnSpeed: 980, dazeSeconds: 1.7 },
+  /** The red stain on the floor fades in this time. */
+  stainSeconds: 1.6,
 };
 
 /**

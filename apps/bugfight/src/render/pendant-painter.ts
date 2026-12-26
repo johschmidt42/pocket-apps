@@ -230,6 +230,20 @@ const PAINTERS: Record<Pendant, (context: Paint) => void> = {
       context.quadraticCurveTo(-7, 2, -1, 9);
     });
   },
+  scarab(context) {
+    solid(context, "#f2b430", oval(0, 0, 15, 18));
+    fill(context, "#22b5a8", () => {
+      oval(0, 5, 11, 11)(context);
+    });
+    fill(context, "#15837a", () => {
+      oval(0, -6, 8, 4.6)(context);
+    });
+    stroke(context, "#ffe08a", 2.6, () => {
+      context.moveTo(0, -4);
+      context.lineTo(0, 15);
+    });
+    shine(context, -5, 1);
+  },
 };
 
 /** True for a talisman (or a thing of the workshop) that hangs on Seven as a pendant. */

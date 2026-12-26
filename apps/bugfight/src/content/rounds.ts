@@ -104,8 +104,7 @@ export const FAMILY_CHOICES: Record<Family, readonly (typeof WAVE_CHOICES)[numbe
     "fungusgnats",
     "owlbutterflies",
   ],
-  // The bugs are here too: to the player, they look like beetles. The whiteflies are bugs too (as the froghoppers), and the
-  // wings have no more room.
+  // The bugs are here too: to the player, they look like beetles.
   beetles: [
     "beetles",
     "chafers",
@@ -120,7 +119,7 @@ export const FAMILY_CHOICES: Record<Family, readonly (typeof WAVE_CHOICES)[numbe
     "whirligigs",
     "striders",
     "froghoppers",
-    "whiteflies",
+    "potatobeetles",
   ],
   crawlers: [
     "caterpillars",
@@ -297,7 +296,7 @@ const GROUPS_OF: Record<EnemyChoice, GroupKey[]> = {
   mealmoths: ["mealmoths"],
   silverfish: ["silverfish"],
   fungusgnats: ["fungusgnats"],
-  whiteflies: ["whiteflies"],
+  potatobeetles: ["potatobeetles"],
   froghoppers: ["froghoppers"],
   mealybugs: ["mealybugs"],
   owlbutterflies: ["owlbutterflies"],
@@ -355,8 +354,8 @@ const BANDED: GroupKey[] = [
   "mosquitoes",
   "anopheles",
   "mealmoths",
-  // A cloud of whiteflies, and the places of the fungus gnats: they dive from there.
-  "whiteflies",
+  // The teams of the potato beetles, and the places of the fungus gnats: they dive from there.
+  "potatobeetles",
   "fungusgnats",
   // They swim on the water, under all that flies.
   "striders",
@@ -468,7 +467,7 @@ function scaleWave(wave: Wave, factor: number, banded: Set<GroupKey>): Wave {
     mealmoths: withCount(wave.mealmoths),
     silverfish: withCount(wave.silverfish),
     fungusgnats: withCount(wave.fungusgnats),
-    whiteflies: withCount(wave.whiteflies),
+    potatobeetles: withCount(wave.potatobeetles),
     froghoppers: withCount(wave.froghoppers),
     owlbutterflies: withCount(wave.owlbutterflies),
     crabspiders: withCount(wave.crabspiders),

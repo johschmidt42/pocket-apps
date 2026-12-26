@@ -36,7 +36,7 @@ function playFeeding(seed: number, input: (state: GameState) => Input) {
   return { state, bites };
 }
 
-// "Feeding Time" of chapter 6 (2026-12-21). With the whiteflies and the fungus gnats and the gun of the end of chapter 5,
+// "Feeding Time" of chapter 6 (2026-12-21). With the fruit flies and the fungus gnats and the gun of the end of chapter 5,
 // the bot won 7 of 8 games in 45 to 94 seconds (with the gun of its place, 16 of 16; 27 of 32 since the traps
 // also snap at a touch, 2026-12-23): it fed 70 to 85 enemies to the traps and lost 2.9 spots in the mean.
 // It waits under a ready trap until the swarm comes to it, and it keeps out of the marks of the hungry traps. A player

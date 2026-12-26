@@ -269,8 +269,8 @@ export type LevelId = (typeof LEVEL_IDS)[number];
  * water pearl, which lasts until its last picture is gone (`PEARL` in `content/pearl.ts`), the mousetraps, which last
  * until the giant trap has the paw of the mouse (`MOUSETRAPS` in `content/mousetraps.ts`), the candles, which last until all
  * flames stand high after the great gust (`CANDLES` in `content/candles.ts`), the coal chute, which lasts until the
- * last lump of its last load is gone (`COAL` in `content/coal.ts`), the poison of the gardener, which lasts until its
- * sprays are over and the last pest is gone (`POISON` in `content/poison.ts`), the midday heat, which lasts until the
+ * last lump of its last load is gone (`COAL` in `content/coal.ts`), the pest control, which lasts until the last
+ * pest is gone (`POISON` in `content/poison.ts`), the midday heat, which lasts until the
  * last drop on the roof and the last guest are gone (`HEAT` in `content/heat.ts`), "Feeding Time", which lasts until
  * the flytraps are fed or its last swarm is gone (`FEEDING` in `content/feeding.ts`), the pinwheel, which lasts until its
  * last crowd is gone and the wheel took off (`PINWHEEL` in `content/pinwheel.ts`), the harvester, which lasts until its
@@ -740,7 +740,7 @@ export const STOCKS_OF_CHAPTER_5 = {
  * The stocks of the four workshops of chapter 6 (Claude's plan, 2026-12-21). All ways up to here have their last steps. The chapter
  * sells its new things one workshop after the other:
  * - `first`: the first level of the chapter, on the potting bench. The bark doll and the third place for a talisman are
- *   new. It has no fork: the mentor brings the double holster (`content/gifts.ts`).
+ *   new. It has no fork and no gift: the user tests without one first (2026-12-26).
  * - `second`: after the Walking Leaf. The fifth step of the magazine is new.
  * - `third`: after the Atlas Moth. The fire power 7 is new.
  * - `fourth`: before the praying mantis.
@@ -935,11 +935,29 @@ const KNOWN_LIFE: Partial<Record<EnemyKindName, number>> = {
   fungusgnat: 0.5,
 };
 
-/** The factors of the known kinds in a chapter with this toughness: together, they give `KNOWN_LIFE`. */
-function knownIn(toughness: number): Partial<Record<EnemyKindName, number>> {
-  return Object.fromEntries(
-    Object.entries(KNOWN_LIFE).map(([kind, life]) => [kind, life / toughness]),
-  );
+/** The nine known kinds in the waves of chapter 6. */
+const KNOWN_IN_CHAPTER_6 = [
+  ...["ant", "leafcutter", "fireant", "carpenter", "woodant", "kamikaze"],
+  ...["caterpillar", "hoverfly", "mosquito"],
+];
+
+/**
+ * The life of the known kinds from chapter 6 on: the nine kinds in its waves have 10 % more there (the user, 2026-12-26), and
+ * keep it in the later chapters.
+ */
+const KNOWN_LIFE_FROM_6: Partial<Record<EnemyKindName, number>> = Object.fromEntries(
+  Object.entries(KNOWN_LIFE).map(([kind, life]) => [
+    kind,
+    KNOWN_IN_CHAPTER_6.includes(kind) ? life * 1.1 : life,
+  ]),
+);
+
+/** The factors of the known kinds in a chapter with this toughness: together, they give the life of the list. */
+function knownIn(
+  toughness: number,
+  known = KNOWN_LIFE_FROM_6,
+): Partial<Record<EnemyKindName, number>> {
+  return Object.fromEntries(Object.entries(known).map(([kind, life]) => [kind, life / toughness]));
 }
 
 /** The toughness of the chapters 5 to 7: their new guests and their bosses. The chapters 8 and 9 have 1. */
@@ -947,7 +965,7 @@ const LATER_TOUGHNESS = { chapter5: 0.55, chapter6: 0.5, chapter7: 0.43 };
 
 /** The other guests of the cellar are 1.4 times as tough as at first (1.5 times until 102.0). */
 const CHAPTER_5_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ...knownIn(LATER_TOUGHNESS.chapter5),
+  ...knownIn(LATER_TOUGHNESS.chapter5, KNOWN_LIFE),
   woodlouse: 1.4,
   cockroach: 1.4,
   millipede: 1.4,
@@ -955,12 +973,12 @@ const CHAPTER_5_TOUGHER: Partial<Record<EnemyKindName, number>> = {
 const CHAPTER_6_TOUGHER = knownIn(LATER_TOUGHNESS.chapter6);
 const CHAPTER_7_TOUGHER = knownIn(LATER_TOUGHNESS.chapter7);
 const CHAPTER_8_TOUGHER: Partial<Record<EnemyKindName, number>> = {
-  ...KNOWN_LIFE,
+  ...KNOWN_LIFE_FROM_6,
   // Seven comes with more strength than in the first tests of these two bosses.
   count: 1.35,
   greatweaver: 1.2,
 };
-const CHAPTER_9_TOUGHER = KNOWN_LIFE;
+const CHAPTER_9_TOUGHER = KNOWN_LIFE_FROM_6;
 
 export const CAMPAIGN: CampaignPart[] = [
   {
@@ -2237,7 +2255,8 @@ export const CAMPAIGN: CampaignPart[] = [
     tougher: CHAPTER_6_TOUGHER,
     toughness: LATER_TOUGHNESS.chapter6,
     levels: [
-      // The first level of the chapter: the workshop on the potting bench. The mentor brings the double holster.
+      // The first level of the chapter: the workshop on the potting bench. The double holster was its gift from 100.0 to
+      // 103.0. The user wants to choose another gift later (2026-12-26).
       {
         id: "potting-workshop",
         pollen: 0,
@@ -2246,7 +2265,6 @@ export const CAMPAIGN: CampaignPart[] = [
         stock: STOCKS_OF_CHAPTER_6.first,
         form: "potting",
         greeting: "sun",
-        gifts: ["holster"],
       },
       // The seed trays: the fungus gnats rise out of the soil.
       {
@@ -2257,32 +2275,32 @@ export const CAMPAIGN: CampaignPart[] = [
         waves: [
           ["fungusgnats"],
           ["ants"],
-          ["fungusgnats", "caterpillars"],
+          ["fungusgnats", "fireants"],
           ["leafcutters", "fungusgnats"],
           ["fungusgnats", "hoverflies"],
         ],
         moves: [
           null,
           { formation: "wheels", entry: "spiral", motion: "orbit" },
-          null,
+          { entry: "fountain", motion: "pendulum" },
           { entry: "swoop", motion: "sweep" },
           { entry: "loop", motion: "bounce" },
         ],
         amount: 1.4,
         onlyPrimary: false,
       },
-      // The tomato house: the whiteflies in their clouds.
+      // The tomato house: the potato beetles play volleyball with a tomato.
       {
         id: "tomato-house",
         pollen: 80,
         kind: "waves",
         form: "tomatoes",
         waves: [
-          ["whiteflies"],
+          ["potatobeetles"],
           ["fireants"],
-          ["whiteflies", "fungusgnats"],
-          ["whiteflies", "carpenters"],
-          ["mosquitoes", "whiteflies"],
+          ["potatobeetles", "fungusgnats"],
+          ["potatobeetles", "carpenters"],
+          ["mosquitoes", "potatobeetles"],
         ],
         moves: [
           null,
@@ -2294,7 +2312,7 @@ export const CAMPAIGN: CampaignPart[] = [
         amount: 1.7,
         onlyPrimary: false,
       },
-      // The first hazard level: the gardener sprays poison against the pests.
+      // The first hazard level: Seven takes the sprayer of the gardener, and one sick pest makes the next one sick.
       {
         id: "pest-control",
         pollen: POISON_POLLEN,
@@ -2311,7 +2329,7 @@ export const CAMPAIGN: CampaignPart[] = [
         waves: [
           ["froghoppers"],
           ["hoverflies"],
-          ["froghoppers", "whiteflies"],
+          ["froghoppers", "potatobeetles"],
           ["woodants", "froghoppers"],
           ["froghoppers", "fungusgnats"],
         ],
@@ -2346,7 +2364,7 @@ export const CAMPAIGN: CampaignPart[] = [
           ["mealybugs"],
           ["froghoppers"],
           ["mealybugs", "fungusgnats"],
-          ["fireants", "whiteflies"],
+          ["fireants", "potatobeetles"],
           ["mealybugs", "froghoppers"],
         ],
         moves: [
@@ -2370,7 +2388,7 @@ export const CAMPAIGN: CampaignPart[] = [
         waves: [
           ["owlbutterflies"],
           ["leafcutters"],
-          ["owlbutterflies", "whiteflies"],
+          ["owlbutterflies", "potatobeetles"],
           ["mealybugs", "owlbutterflies"],
           ["owlbutterflies", "froghoppers"],
         ],
@@ -2402,7 +2420,7 @@ export const CAMPAIGN: CampaignPart[] = [
         kind: "waves",
         form: "carnivores",
         waves: [
-          ["fungusgnats", "whiteflies"],
+          ["fungusgnats", "potatobeetles"],
           ["kamikazes"],
           ["froghoppers", "mealybugs"],
           ["owlbutterflies"],
@@ -2435,7 +2453,7 @@ export const CAMPAIGN: CampaignPart[] = [
         waves: [
           ["owlbutterflies", "fungusgnats"],
           ["ants"],
-          ["froghoppers", "whiteflies"],
+          ["froghoppers", "potatobeetles"],
           ["mealybugs", "hoverflies"],
           ["owlbutterflies", "froghoppers"],
           ["mealybugs", "owlbutterflies", "fungusgnats"],
@@ -3780,7 +3798,7 @@ const HAZARD_WAVES: Record<Exclude<Hazard, "rain">, Wave> = {
     feeding: { swarms: FEEDING.swarms, goal: FEEDING.goal },
     flytraps: FEEDING.traps,
   },
-  poison: { poison: { puffs: POISON.puffs, guests: POISON.guests } },
+  poison: { poison: { guests: POISON.guests, cans: POISON.cans } },
   heat: { heat: { drops: HEAT.drops, guests: HEAT.guests, noon: HEAT.noon } },
   // The wheel is the toy of the level: no ripe heads.
   pinwheel: {

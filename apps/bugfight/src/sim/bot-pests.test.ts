@@ -52,15 +52,16 @@ describe("the zones of the pests", () => {
     expect(Math.hypot(zone!.x - state.player.x, zone!.y - state.player.y)).toBeLessThan(5);
   });
 
-  test("under a cloud of whiteflies that gathers, and where it sinks", () => {
-    const state = game(WAVES.whiteflies);
-    const sinking = () =>
-      state.attacks.whitefly.clouds.find((cloud) => cloud.state === "gathering");
-    runUntil(state, () => sinking() !== undefined, 10);
-    const [zone] = pestZones(state);
-    expect(zone).toMatchObject({ x: sinking()!.x, y: state.player.y });
-    const cloud = sinking()!;
-    runUntil(state, () => cloud.state === "sinking", 2);
-    expect(pestZones(state)[0]).toMatchObject({ x: cloud.goalX, y: cloud.goalY });
+  test("the mark of a smash, and the way of the tomato to it", () => {
+    const state = game(WAVES.potatobeetles);
+    const tomatoIn = (now: string) =>
+      state.attacks.potatobeetle.tomatoes.find((tomato) => tomato.state === now);
+    runUntil(state, () => tomatoIn("set") !== undefined, 10);
+    const set = tomatoIn("set")!;
+    expect(pestZones(state)).toContainEqual(
+      expect.objectContaining({ x: set.goalX, y: set.goalY }),
+    );
+    runUntil(state, () => set.state === "smashed", 2);
+    expect(pestZones(state).length).toBeGreaterThan(2);
   });
 });

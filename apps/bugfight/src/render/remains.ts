@@ -146,7 +146,7 @@ const STAIN_COLORS: Partial<Record<EnemyKindName, string>> = {
   mealmoth: "#c9b7a1",
   silverfish: "#cfd9e6",
   fungusgnat: "#8f8a86",
-  whitefly: "#e6e2d8",
+  potatobeetle: "#d9803a",
   froghopper: "#c8a874",
   weaver: "#a85a2e",
   argiope: "#f2c623",

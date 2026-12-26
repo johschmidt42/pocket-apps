@@ -9,7 +9,8 @@ import type { CampaignProgress } from "../schema.ts";
  * - "firefly" or "butterfly" (chapter 3): a companion. It flies beside Seven and shoots at the nearest enemy
  *   (`sim/companion.ts`). The player chooses one of the two (the user, 2026-12-23). Both shoot in the same way: it is a
  *   choice of the heart. The other one stays with the mentor.
- * - "holster" (chapter 6): a second place for a special weapon.
+ * - "holster": a second place for a special weapon. Chapter 6 gave it from 100.0 to 103.0. No level gives it now (the user,
+ *   2026-12-26: chapter 6 gets another gift later). Who has it keeps it.
  */
 export const COMPANIONS = ["firefly", "butterfly"] as const;
 export type CompanionKind = (typeof COMPANIONS)[number];

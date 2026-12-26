@@ -159,6 +159,8 @@ export type Player = {
   ringMisses: number;
   /** True while he wears the acorn cap (the talisman): it takes the next hit. */
   acorn: boolean;
+  /** True while the scarab amulet (a talisman) can still save him in this level (`sim/scarab.ts`). */
+  scarab: boolean;
   /** The winged seed that flies around Seven (the talisman "maple", `sim/maple.ts`), or null without it. */
   maple: Maple | null;
   /** The companion that flies with him (a gift, `sim/companion.ts`), or null without it. */

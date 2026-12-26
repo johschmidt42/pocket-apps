@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { HEAT } from "../content/heat.ts";
 import { POISON } from "../content/poison.ts";
+import { FIRST_ANTS } from "../content/waves.ts";
 import { fightGreenhouse } from "./bot-greenhouse.ts";
-import { TICKS_PER_SECOND } from "./field.ts";
 import type { RoofDrop } from "./greenhouse-hazards-state.ts";
 import { createState, type GameState } from "./state.ts";
 
@@ -14,7 +14,11 @@ function game(wave: GameState["wave"]): GameState {
   state.player.y = -270;
   return state;
 }
-const poisonGame = () => game({ poison: { puffs: POISON.puffs, guests: [] } });
+const poisonGame = () =>
+  game({
+    poison: { guests: POISON.guests, cans: [] },
+    ants: { ...FIRST_ANTS, columns: 2, rows: 1 },
+  });
 const heatGame = () => game({ heat: { drops: HEAT.drops, guests: [], noon: HEAT.noon } });
 const dropAt = (x: number, y: number, heat: RoofDrop["heat"]): RoofDrop => ({
   ...{
@@ -32,27 +36,30 @@ const dropAt = (x: number, y: number, heat: RoofDrop["heat"]): RoofDrop => ({
 });
 
 describe("the bot in the greenhouse", () => {
-  test("gets out of a cloud of poison", () => {
+  test("flies under the nearest pest that is not sick, and sprays it from there", () => {
     const state = poisonGame();
-    state.attacks.sprayer.clouds.push({
-      ...{ id: 9, x: 10, y: -270, prevX: 10, prevY: -270, speedX: 0, speedY: 0 },
-      ...{ ticks: 2 * TICKS_PER_SECOND, phase: 0 },
-    });
+    const [near, far] = state.enemies;
+    Object.assign(near!, { x: 300, y: 150, state: "formation" });
+    Object.assign(far!, { x: -500, y: 150, state: "formation" });
+    state.enemies = [near!, far!];
     const wish = fightGreenhouse(state, { x: 0, y: -270 }, SPEED);
-    expect(Math.hypot((wish?.x ?? 0) - 10, (wish?.y ?? 0) + 270)).toBeGreaterThan(40);
-    expect(wish?.fire).toBeUndefined();
+    expect(wish?.x).toBeGreaterThan(20);
+    expect(wish?.fire).toBe(false);
+    Object.assign(state.player, { x: 300, y: -60 });
+    expect(fightGreenhouse(state, { x: 0, y: -270 }, SPEED)?.fire).toBe(true);
+    // The near one is sick: it goes to the far one, and does not waste its gas.
+    state.attacks.sprayer.sick.push({ id: near!.id, ticks: 0, burstTicks: 50 });
+    const next = fightGreenhouse(state, { x: 0, y: -270 }, SPEED);
+    expect(next?.x).toBeLessThan(290);
+    expect(next?.fire).toBe(false);
   });
 
-  test("gets out of the way of a spray that a nozzle warns about", () => {
+  test("dodges a shot in the pest control", () => {
     const state = poisonGame();
-    const [nozzle] = state.attacks.sprayer.nozzles;
-    if (nozzle === undefined) throw new Error("No nozzle.");
-    // The first spray of the level: a puff from the top rail at x -320, straight down.
-    Object.assign(nozzle, { phase: "warning", ticks: POISON.warn * TICKS_PER_SECOND - 10, out: 1 });
-    state.player.x = -320;
-    state.player.y = 250;
-    const wish = fightGreenhouse(state, { x: -320, y: 250 }, SPEED);
-    expect(Math.abs((wish?.x ?? 0) + 320)).toBeGreaterThan(20);
+    state.enemies = [];
+    state.drops = [{ x: 0, y: -170, prevX: 0, prevY: -170, speedX: 0, speedY: -260, radius: 8 }];
+    const wish = fightGreenhouse(state, { x: 0, y: -270 }, SPEED);
+    expect(Math.hypot(wish?.x ?? 0, (wish?.y ?? 0) + 270)).toBeGreaterThan(15);
   });
 
   test("stands under a drop whose spot comes down to it, and fires at it", () => {

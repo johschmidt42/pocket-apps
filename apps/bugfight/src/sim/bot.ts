@@ -469,7 +469,7 @@ export function createBot({ rockets = false }: { rockets?: boolean } = {}): (
     // The mousetraps and the candles of the cellar: under the right trap, and under the flames.
     const fromCellar = fightCellar(state);
     if (fromCellar !== undefined) ({ x: wantX, y: wantY } = fromCellar);
-    // The poison and the heat of the greenhouse: out of the clouds and the burning spots, under the drops that come down.
+    // The pest control and the heat of the greenhouse: under the pests, out of the burning spots, under the drops that come down.
     const fromGreenhouse = fightGreenhouse(state, { x: wantX, y: wantY }, BOT_SPEED);
     if (fromGreenhouse !== undefined) ({ x: wantX, y: wantY } = fromGreenhouse);
     // The harvester: over its reel, off its thrown heads and its parts, under the clods and the fuses.
@@ -681,7 +681,7 @@ function stinkZones(state: GameState): Zone[] {
     ...dancerZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
     // The loops of the cellar spiders.
     ...loopZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
-    // Under a cloud of whiteflies that sinks.
+    // The pounce of a froghopper, and the smash of the potato beetles.
     ...pestZones(state).map(({ x, y, radius }) => ({ x, y, keep: radius })),
     // A young cloud still grows: the bot keeps away from its full size.
     ...state.clouds.map((cloud) => ({

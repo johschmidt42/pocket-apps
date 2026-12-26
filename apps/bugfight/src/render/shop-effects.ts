@@ -12,6 +12,7 @@ const SHOP_EVENTS = [
   "fire-flare",
   "resin-hard",
   "airbell-burst",
+  "scarab-saved",
   "pod-burst",
   "cork-bounce",
   "rubber-bounce",
@@ -98,6 +99,26 @@ const CORK_DROPS: Burst = {
   seconds: 0.4,
   fall: 380,
 };
+/** The scarab amulet saves Seven: warm gold light around him, and sparks of gold and turquoise that fly far. */
+const SCARAB_LIGHT: Burst = {
+  look: "puff",
+  count: 22,
+  colors: [glow("#ffd23a"), glow("#ffb020")],
+  slowest: 60,
+  fastest: 260,
+  size: 26,
+  seconds: 0.7,
+};
+const SCARAB_SPARKS: Burst = {
+  look: "dot",
+  count: 46,
+  colors: [glow("#ffe27a"), glow("#3fe0cf")],
+  slowest: 180,
+  fastest: 620,
+  size: 6,
+  seconds: 0.9,
+};
+
 /** A small shine where the rubber ring sends a stone back. */
 const RUBBER_SHINE: Burst = {
   look: "dot",
@@ -122,6 +143,10 @@ export function shopEffects(event: ShopEvent, particles: Particles): number {
     case "airbell-burst":
       particles.burst(event.x, event.y, BUBBLE_BITS);
       return 0.15;
+    case "scarab-saved":
+      particles.burst(event.x, event.y, SCARAB_LIGHT);
+      particles.burst(event.x, event.y, SCARAB_SPARKS);
+      return 0.2;
     case "pod-burst":
       particles.burst(event.x, event.y, POD_BITS);
       return 0.09;

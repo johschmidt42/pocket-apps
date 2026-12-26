@@ -2465,19 +2465,21 @@ The pest from the pots ("Fungus Gnats", "Trauermücken"; the choice `fungusgnats
 - **The picture:** a pale shade on the floor under each gnat, and a patch of loose soil with jumping crumbs where a column comes up. It fades in and out.
 - **The bot** stays 330 units under the lowest row, and gets out of the lane of a column (`src/sim/bot-pests.ts`). In the first version, it dodged each dive to the side and up, and so flew into the rows of the gnats: it lost.
 - **The balance:** 46 hit points (two stones of the fire power 6). With the gear at the start of chapter 6, the bot wins in 9 to 15 seconds with no hit. With 32 gnats, it wins in 17 to 29 seconds with 5 to 7 spots left, with 64 gnats in 46 to 63 seconds with 2 to 5 spots left. A player who does nothing loses in 16 to 18 seconds.
+- **Easier to see (104.0):** the user could hardly see the small dark gnats on the dark floor. Now they are 1.35 times as large, rust orange with pale wings. Their radius stays 15: with 18, they touched Seven too often, and the bot lost.
 
-### The whitefly (built on 2026-12-21 for chapter 6; Claude's choice)
+### The potato beetle (built on 2026-12-26 for chapter 6; in the place of the whitefly)
 
-The cloud of the greenhouse ("Whiteflies", "Weiße Fliegen"; the choice `whiteflies`, 24 of them). Its one idea: **a cloud that splits when a stone hits it, as the rocks of an old game in space.** The numbers are in `WHITEFLY` in `src/content/pests.ts`, the logic in `src/sim/whiteflies.ts`, the figure in `src/models/whitefly.ts`.
+The volleyball team of the greenhouse ("Potato Beetles", "Kartoffelkäfer"; the choice `potatobeetles`, 9 of them). Its one idea: **three beetles play volleyball with a tomato, and they smash it at Seven.** The numbers are in `POTATO_BEETLE` in `src/content/pests.ts`, the logic in `src/sim/potatobeetles.ts`, the figure in `src/models/potatobeetle.ts`, the tomatoes in `src/render/tomatoes-view.ts`.
 
-- **The real animal:** a whitefly (Trialeurodes vaporariorum) is no fly but a tiny plant bug. Its four wings are dusted with white wax. It sucks the sap of the leaves and drops sticky honeydew. When something touches the leaf, the whole cloud flies up and settles again.
-- **The clouds:** at most 12 flies in one cloud. The clouds come in from the top, 1.1 seconds apart, and drift to random places in the upper part of the field. In a cloud, the flies sit in a slow turning spiral and flutter.
-- **The split:** a stone kills one fly always (24 hit points; a burst and a fire do their usual damage). Then the cloud breaks into two halves that flee to the left and the right for 0.85 seconds. A cloud with fewer than 3 flies left does not break. After 4.2 seconds of calm, two small clouds join again, up to 12 flies.
-- **The honeydew:** each cloud drops a sticky, slow, pink drop each 1.45 seconds. It falls straight down.
-- **The sink:** each 5.5 seconds, the largest cloud packs itself tight (0.6 seconds), then sinks onto the place of Seven (1.1 seconds, not lower than 360 under the middle) and stays there for 0.45 seconds. Then it rises back.
-- **The look:** a soft gray white, not the bright white of the pollen, with a faint shade on the floor. The first look was too bright: in the dark greenhouse, it glowed.
-- **The bot** keeps out from under a cloud that gathers or sinks (`pestZones()` in `src/sim/bot-pests.ts`).
-- **The balance:** with the gear at the start of chapter 6, the bot wins in 8 to 10 seconds with 6 or 7 spots left, with 96 flies in 18 to 21 seconds with 5 to 7 spots left. A player who does nothing loses in 27 to 29 seconds.
+The user, 2026-12-26: the whiteflies do not fit the game at all. "Replace them with something new. Something creative, with a completely new way to attack." The whitefly is gone from the game. A save with whiteflies in the free play gets the potato beetles (schema version 25).
+
+- **The real animal:** the potato beetle (Leptinotarsa decemlineata) has ten black stripes on cream wing covers, and an orange neck shield with black dots. It eats the leaves of potatoes and of tomatoes: the tomato is its plant too.
+- **The team:** three beetles at the corners of a triangle, which sways as one. The teams come in from the top, 0.7 seconds apart.
+- **The rally:** one beetle pulls out a small green tomato (0.55 seconds), then they pass it on (0.62 seconds each). With each touch, it gets riper: green, orange, red. All eyes are on the ball.
+- **The smash:** when the tomato is red and it is the turn of the team (one smash in 1.25 seconds for all teams), one beetle sets it high (0.85 seconds), and the next one rises for the smash. A pink ring on the floor follows Seven, and stands still for the last third. The tomato flies there and bursts into 7 pink drops.
+- **The answer of the player:** a tomato in the air is a target. In the rally, it bursts over its own team (100 hit points): 130 damage to all enemies in a circle, and the beetles are dazed for 1.7 seconds. A smash that a shot meets (55 hit points) flies back and does 320 damage.
+- **The look:** a white sweatband with a red dot and two loose ends, and wristbands. The open striped covers stand out like two sleeves. The dazed beetle has tomato juice on its face.
+- **The bot** keeps out of the ring and off the way of the smash (`smashZones()`).
 
 ### The froghopper (built on 2026-12-21 for chapter 6; Claude's choice)
 
@@ -2493,7 +2495,7 @@ The jumper of the greenhouse ("Froghoppers", "Schaumzikaden"; the choice `frogho
 
 ### The pests together (built on 2026-12-21 for chapter 6)
 
-- **In the waves:** each kind has its group in `Wave` (`fungusgnats`, `whiteflies`, `froghoppers`, each with `count` and `top`), its choice in the free play (the gnats and the whiteflies are "Flyers", the froghopper is a "Beetle"), and its numbers in `scaleWave()`. `?enemies=fungusgnats&scene=greenhouse` starts them in the free play.
+- **In the waves:** each kind has its group in `Wave` (`fungusgnats`, `potatobeetles`, `froghoppers`, each with `count` and `top`), its choice in the free play (the gnats and the potato beetles are "Flyers", the froghopper is a "Beetle"), and its numbers in `scaleWave()`. `?enemies=fungusgnats&scene=greenhouse` starts them in the free play.
 - **The danger of chapter 6:** the three together are harder than the kinds of chapter 5. With the gear at the start of chapter 6, the bot wins the mixed wave of the free play in 11 to 16 seconds. With the amount 2 of the free play (`waveOfChoices()`), it won 3 of 4 games (16 to 41 seconds, 3 to 6 spots left), with the amount 4 also 3 of 4 (25 to 48 seconds, 2 to 5 spots left). The same test with four pairs of the kinds of chapter 5 gave 3 losses in 32 games, all with the millipedes and the woodlice. Gnats with froghoppers are the hardest pair.
 - **The hit points are for chapter 6:** the campaign must not make them tougher (a factor of 1 in the `tougher` of chapter 6).
 - **The pollen:** the usual drop of each dead enemy. The levels of the campaign have their fixed pollen.
@@ -4007,13 +4009,14 @@ Both levels have no enemy of their own. Their state is in `state.attacks` (`spra
 
 #### Pest Control
 
-The gardener sprays poison against the pests of the tomato house.
+Seven is the pest control ("Du bist der Kammerjäger"). The first version (2026-12-21) had the gardener as the one who sprayed: his clouds hurt Seven too, and Seven led the pests into them. The user, 2026-12-26: "no fun at all. We can use gas, but rework the whole level." Now the gas is the joy, not the danger.
 
-- **The sprayer:** a brass nozzle on a lance, in a green glove. It slides along a rail at the top, the left or the right edge. Before it sprays, it shakes and drips for 0.9 seconds, and a row of pink dots on the floor shows the way of each cloud. The dots come one after the other from the nozzle.
-- **The patterns:** a puff (one cloud), a fan (3), a wide fan (5), a burst (3 clouds in a line) and a sweep (the nozzle moves along its rail while it sprays: a curtain). 32 sprays come in five parts: single puffs, fans and bursts from the sides, curtains, long curtains from all rails, and a finale with a second sprayer.
-- **The clouds:** dull yellow green. They fly out, slow down, grow from a radius of 34 to 108, drift a little down and fade after 6.6 seconds. A thick cloud hurts Seven (one spot).
-- **The pests:** a cloud kills each pest in it when it rests (slower than 160 units per second). A cloud in flight kills nothing: else the clouds killed the pests without the player. The pests are in one list, `POISON_PESTS` (aphids, fruit flies, mosquitoes, house flies, whiteflies, fungus gnats). The guests are rows of aphids, squads of mosquitoes, a swarm of fruit flies, the clouds of the whiteflies and the fungus gnats (2026-12-22: they took the places of a swarm of fruit flies and of the house flies).
-- **The play:** Seven leads the pests into the clouds. A pest that the poison kills gives two times its share. When the last pest is gone after the last spray, the mist clears, and the end gives 10 grains.
+- **The sprayer:** in this level, Seven has only the gas (`takeSprayer()`). His special weapon stays. His "Kernspucker" does not matter here: the level is the same for all ways.
+- **The chain:** the gas makes a pest sick: it turns green, and bubbles rise out of it. After about 0.34 seconds, it bursts, and each pest in 86 units gets sick too. Thus one puff can take a whole crowd, if the crowd is close together: wait until a formation is dense. A counter ("×60") follows the chain. From the 6th pest of a chain on, each one gives two times its share. From 25 pests on, the chain gets its words, from 60 on greater ones ("Epidemie!").
+- **The cans:** 10 cans of gas float down, with a green shine. The gas, a burst or another can sets one off: all pests in 270 units get sick, and the enemy shots there are gone.
+- **The crowds:** ten crowds with 516 pests: aphids, ants, fruit flies, leafcutter ants, mosquitoes, fire ants, and a last block of 84 ants. The clock of the level runs 3 times as fast while no pest lives: there is no waiting.
+- **The danger:** the shots and the dives of the pests, and an empty tank in the middle of a crowd.
+- **The balance:** the bot wins in 64 to 68 seconds with 0 to 3 hits and 88 to 94 of 100 grains. Its longest chains have 140 to 330 pests. A player who does nothing loses after 28 seconds.
 
 #### Midday Heat
 
@@ -4025,7 +4028,7 @@ Drops of water on the glass roof of the cactus house focus the sun into spots on
 - **The answer:** Seven shoots the drop on the roof. A drop has 100 hit points: a few stones burst it. A drop that bursts gives a grain, and its spot goes out at once. The special weapons and the beam burst drops too.
 - **The guests:** the enemies of the cactus house come in waves (`HEAT_GUESTS`: ants, fire ants, hover flies, and the mealybugs with the ants that carry them; 2026-12-22: the mealybugs took the place of the carpenter ants). When the last drop and the last guest are gone, a cloud covers the sun, and the end gives 6 grains.
 
-**Balance** (2026-12-21). The gear of the start of chapter 6: fire power 6, double barrel, chili pierce stones, the refill drum (all third steps), the fan (second step). The enemies are 1.1 times as tough as in chapter 5 (chapter 6 has no own values yet).
+**Balance** (2026-12-21; the column of Pest Control is about its first version). The gear of the start of chapter 6: fire power 6, double barrel, chili pierce stones, the refill drum (all third steps), the fan (second step). The enemies are 1.1 times as tough as in chapter 5 (chapter 6 has no own values yet).
 
 | Player, seeds 1 to 3 | Pest Control                                      | Midday Heat                                  |
 | -------------------- | ------------------------------------------------- | -------------------------------------------- |
@@ -4037,12 +4040,12 @@ The bot burst 37 or 38 of the 38 drops. The poison killed 83 to 99 pests. The bo
 
 **First tries that failed:**
 
-- The clouds killed the pests while they flew. A player who did nothing got most of the pollen. Now only a cloud that rests kills, and most sprays come from the sides, low through the field.
+- (The first version of Pest Control) The clouds killed the pests while they flew. A player who did nothing got most of the pollen. Now only a cloud that rests kills, and most sprays come from the sides, low through the field.
 - The heat was too safe: the spots were small and slow. Now they are larger, they slide faster and farther, and they burn Seven sooner.
-- A long stripe on the floor showed the way of a spray. It looked like a wooden stick. Now a row of soft dots shows it.
+- (The first version of Pest Control) A long stripe on the floor showed the way of a spray. It looked like a wooden stick. Now a row of soft dots shows it.
 - The burning core was white and too bright. Now it is pale amber, and the warning ring has soft edges.
 
-**The work for the computer:** each level paints its pictures one time, when it first shows. The poison has three batches of sprites, the heat four (one of them adds light).
+**The work for the computer:** each level paints its pictures one time, when it first shows. The pest control has three batches of sprites, the heat four (one of them adds light).
 
 **Files.** `content/guests.ts`, `content/poison.ts`, `content/heat.ts`, `sim/guests.ts`, `sim/poison.ts`, `sim/heat.ts`, `sim/greenhouse-hazards.ts`, `sim/greenhouse-hazards-state.ts`, `sim/bot-greenhouse.ts`, `render/greenhouse-hazards-view.ts`, `render/poison-view.ts`, `render/poison-painter.ts`, `render/heat-view.ts`, `render/heat-painter.ts`, and the map signs `ui/poison-sign.tsx` and `ui/heat-sign.tsx`. The events play takes of other sounds at the moment. The wished new sounds are in `sound-library/ch6-hazards.tsv`.
 

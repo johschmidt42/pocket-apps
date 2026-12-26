@@ -1,9 +1,10 @@
 import { Group, PlaneGeometry } from "three";
-import { FROGHOPPER } from "../content/pests.ts";
+import { FROGHOPPER, POTATO_BEETLE } from "../content/pests.ts";
 import { clamp, ease } from "../models/pose.ts";
 import { FIELD, TICKS_PER_SECOND } from "../sim/field.ts";
 import { foamRadius, heightOfHopper, pounceGoal } from "../sim/froghoppers.ts";
 import { COLUMN_TICKS, columnsOf, isInSoil } from "../sim/fungusgnats.ts";
+import { heightOfTomato, markOfTomato, sizeOfTomato } from "../sim/potatobeetles.ts";
 import type { Froghopper, GameState } from "../sim/state.ts";
 import { between } from "./between.ts";
 import { createInstances, MARK_VERTEX } from "./mark-instances.ts";
@@ -11,8 +12,8 @@ import { LAYER } from "./stage.ts";
 
 /**
  * What the pests of the greenhouse have besides their figures, all in one draw call on the floor: the soft shade of each
- * one, the loose soil where a column of fungus gnats comes up, the pink mark of a pounce of a froghopper, and the balls of
- * foam that the froghoppers leave.
+ * one, the loose soil where a column of fungus gnats comes up, the pink mark of a pounce of a froghopper, the balls of foam that
+ * the froghoppers leave, and the marks, the shades and the red stains of the tomatoes of the potato beetles.
  */
 export type PestsView = {
   /** On the floor, under the enemies. */
@@ -29,9 +30,10 @@ const SHADE = 0;
 const SOIL = 1;
 const POUNCE = 2;
 const FOAM = 3;
+const STAIN = 4;
 
 /**
- * `look`: its kind; a number from 0 to 1 that is different for each mark; its age from 0 to 1 (the soil and the foam);
+ * `look`: its kind; a number from 0 to 1 that is different for each mark; its age from 0 to 1 (the soil, the foam and a stain);
  * its strength. The light comes from the top left. The picture goes through the color space of the screen: `paint()` gives
  * the color of the screen.
  */
@@ -77,6 +79,31 @@ const FRAGMENT = /* glsl */ `
       gl_FragColor = vec4(paint(vec3(1.0, 0.42, 0.62)), strength * (ring * 0.8 + inside));
       return;
     }
+    if (kind > 3.5) {
+      // A stain of tomato juice: a red splash with fingers and drops around it. It dries and fades.
+      float angle = atan(at.y, at.x);
+      float edge = length(at);
+      float rim = 0.5 + 0.13 * sin(angle * 5.0 + seed * 6.3) + 0.1 * sin(angle * 9.0 + seed * 17.0);
+      float body = smoothstep(rim, rim - 0.06, edge);
+      float drops = 0.0;
+      for (int i = 0; i < 7; i++) {
+        float fi = float(i);
+        float turn = fi * 0.9 + hash(vec2(seed, fi)) * 0.7;
+        vec2 place = vec2(cos(turn), sin(turn)) * (0.68 + 0.22 * hash(vec2(fi, seed)));
+        float size = 0.05 + 0.06 * hash(vec2(fi + 3.0, seed));
+        drops = max(drops, smoothstep(size, size - 0.03, length(at - place)));
+      }
+      float wet = max(body, drops);
+      vec3 color = mix(vec3(0.76, 0.17, 0.11), vec3(0.5, 0.09, 0.07), smoothstep(0.1, rim, edge));
+      // The pale seeds in the middle, and a wet glint at the top left.
+      vec2 cell = floor(at * 6.0 + seed * 9.0);
+      vec2 inCell = fract(at * 6.0 + seed * 9.0) - 0.5;
+      float kernel = step(0.66, hash(cell)) * smoothstep(0.24, 0.14, length(inCell * vec2(1.0, 1.6)));
+      color = mix(color, vec3(0.93, 0.76, 0.46), kernel * step(edge, rim - 0.12) * 0.85);
+      color = mix(color, vec3(0.98, 0.72, 0.62), smoothstep(0.2, 0.05, length(at - vec2(-0.2, 0.22))) * 0.4);
+      gl_FragColor = vec4(paint(color), wet * strength * 0.92);
+      return;
+    }
     // A ball of foam: a heap of bubbles. Each bubble has its light at the top left and its shade at the bottom right,
     // and so has the whole heap. The bubble that is nearest (in its own size) covers the others.
     vec2 heap = at * 1.15;
@@ -115,6 +142,9 @@ const SOIL_SIZE = { wide: 150, high: 84 };
 const SOIL_Y = -FIELD.height / 2 + 16;
 /** A patch of soil fades out in this part of its time. */
 const SOIL_FADE = 0.25;
+/** The size of a stain of tomato juice, and of the mark of a smash. */
+const STAIN_SIZE = 130;
+const MARK_SIZE = (POTATO_BEETLE.tomato.radius + 26) * 2;
 
 const hash = (value: number) => {
   const wild = Math.sin(value * 91.7 + 3.1) * 43758.5453;
@@ -150,6 +180,32 @@ export function createPestsView(): PestsView {
     marks.add([goal.x, goal.y, ring, ring], 0, [POUNCE, 0, coming, 0.4 + 0.5 * coming]);
   };
 
+  /** The stains of the tomatoes, the mark of a smash, and the shade of each tomato: far away while it is high. */
+  const addTomatoes = (state: GameState, alpha: number) => {
+    const { stains, tomatoes } = state.attacks.potatobeetle;
+    for (const stain of stains) {
+      const age = stain.ticks / (POTATO_BEETLE.stainSeconds * TICKS_PER_SECOND);
+      const size = STAIN_SIZE * (0.7 + 0.3 * ease(stain.ticks / 8));
+      marks.add([stain.x, stain.y, size, size], hash(stain.id) * 6.3, [
+        ...([STAIN, hash(stain.id), age] as const),
+        clamp((1 - age) * 2.5, 0, 1),
+      ]);
+    }
+    for (const tomato of tomatoes) {
+      const { x, y } = between(tomato, alpha);
+      const high = heightOfTomato(tomato);
+      const shade = POTATO_BEETLE.tomato.radius * 2.3 * sizeOfTomato(tomato) * (1 - 0.25 * high);
+      marks.add([x + 10 + 40 * high, y - 14 - 60 * high, shade, shade * 0.9], 0, [
+        ...([SHADE, 0, 0] as const),
+        0.8 - 0.35 * high,
+      ]);
+      const mark = markOfTomato(tomato);
+      if (mark === null) continue;
+      const ring = MARK_SIZE * (1.35 - 0.35 * mark.part);
+      marks.add([mark.x, mark.y, ring, ring], 0, [POUNCE, 0, mark.part, 0.35 + 0.6 * mark.part]);
+    }
+  };
+
   return {
     object,
     update(state, alpha, seconds) {
@@ -171,10 +227,11 @@ export function createPestsView(): PestsView {
         const { x, y } = between(enemy, alpha);
         if (enemy.kind === "fungusgnat" && !isInSoil(enemy))
           marks.add([x + HIGH_SHADE.x, y + HIGH_SHADE.y, 26, 22], 0, [SHADE, 0, 0, 0.55]);
-        if (enemy.kind === "whitefly")
-          marks.add([x + HIGH_SHADE.x, y + HIGH_SHADE.y, 20, 18], 0, [SHADE, 0, 0, 0.3]);
+        if (enemy.kind === "potatobeetle")
+          marks.add([x + HIGH_SHADE.x, y + HIGH_SHADE.y, 74, 50], 0, [SHADE, 0, 0, 0.6]);
         if (enemy.kind === "froghopper") addHopper(enemy, x, y);
       }
+      addTomatoes(state, alpha);
       for (const foam of state.attacks.froghopper.foams) {
         const radius = foamRadius(foam.ticks) * 1.12;
         const age = foam.ticks / (FROGHOPPER.foam.seconds * TICKS_PER_SECOND);

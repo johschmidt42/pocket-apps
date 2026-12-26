@@ -11,10 +11,10 @@ import type { Wave } from "./waves.ts";
 // units, all times in seconds.
 
 /**
- * The kinds of the swarms: the whiteflies in their clouds, and the fungus gnats that rise out of the pots. Change only
+ * The kinds of the swarms: the fruit flies in their clouds, and the fungus gnats that rise out of the pots. Change only
  * this record and `swarmWave()`.
  */
-export const FEEDING_KINDS = { cloud: "whitefly", gnats: "fungusgnat" } as const;
+export const FEEDING_KINDS = { cloud: "fruitfly", gnats: "fungusgnat" } as const;
 export type FeedingSlot = keyof typeof FEEDING_KINDS;
 
 /** A swarm that comes at `at` seconds at the earliest: it waits until no enemy of its kind is left in the field. */
@@ -27,7 +27,7 @@ export type FeedingGroup = { swarms: readonly FeedingSwarm[]; goal: number };
 export function swarmWave({ slot, count }: Pick<FeedingSwarm, "slot" | "count">): Wave {
   switch (slot) {
     case "cloud":
-      return { whiteflies: { count, top: 300 } };
+      return { fruitflies: { count, top: 300 } };
     case "gnats":
       return { fungusgnats: { count, top: 280 } };
   }

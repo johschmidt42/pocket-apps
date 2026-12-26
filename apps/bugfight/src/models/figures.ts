@@ -122,7 +122,7 @@ import { eggcluster } from "./eggcluster.ts";
 import { mealmoth } from "./mealmoth.ts";
 import { silverfish } from "./silverfish.ts";
 import { fungusgnat } from "./fungusgnat.ts";
-import { whitefly } from "./whitefly.ts";
+import { potatobeetle } from "./potatobeetle.ts";
 import { froghopper } from "./froghopper.ts";
 import { mealybug } from "./mealybug.ts";
 import { herder } from "./herder.ts";
@@ -240,7 +240,7 @@ export const FIGURES: Figure[] = [
   mealmoth,
   silverfish,
   fungusgnat,
-  whitefly,
+  potatobeetle,
   froghopper,
   mealybug,
   herder,

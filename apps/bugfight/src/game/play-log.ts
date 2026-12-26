@@ -90,6 +90,8 @@ export function createPlayLog(write: (line: string) => void): PlayLog {
           add(`  ${timeOf(state)} hit: ${spots} spots left (wave ${String(state.round.number)})`);
         } else if (event.type === "acorn-broken") {
           add(`  ${timeOf(state)} hit: the acorn cap flew off, ${spots} spots left`);
+        } else if (event.type === "scarab-saved") {
+          add(`  ${timeOf(state)} the scarab amulet saved Seven, ${spots} spots now`);
         } else if (event.type === "wave-done") {
           add(
             `  ${timeOf(state)} wave ${String(event.number)} of ${String(state.round.count)} done: ${pollenOf(state)}, ${spots} spots`,

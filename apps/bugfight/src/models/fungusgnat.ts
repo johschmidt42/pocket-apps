@@ -1,20 +1,21 @@
 import { pair, type Figure, type FigureInput, type FigurePose, type Part } from "./model.ts";
 import { addPoses, bothSides, clamp, ease, keys, wave, type Pose, type Vec3 } from "./pose.ts";
 
-// The fungus gnat ("Trauermücke", Bradysia) from above: +y is its head. Its marks: a small, thin, dark body with a high,
-// humped back, long thin legs that hang down in the flight, long antennae of beads, and two smoky wings with a dark fork of
-// veins. It is the only enemy that rises out of the soil: in its rise, its legs hang straight down and its wings beat hard.
+// The fungus gnat ("Trauermücke", Bradysia) from above: +y is its head. Its marks: a small, thin body with a high,
+// humped back, long thin legs that hang down in the flight, long antennae of beads, and two pale wings with a dark fork of
+// veins. The real one is dark and smoky. Here, it is rust orange with bright wings: the user could not see the dark one on
+// the dark floor of the pots (104.0). It is the only enemy that rises out of the soil: in its rise, its legs hang straight down and its wings beat hard.
 
 export const FUNGUS_GNAT_COLORS = {
-  body: "#2f2a2c",
-  back: "#3d3537",
-  band: "#5d5350",
-  head: "#272224",
+  body: "#c9612c",
+  back: "#8d3f24",
+  band: "#f0c08a",
+  head: "#5c2a1e",
   eye: "#140e11",
-  leg: "#75685d",
-  antenna: "#4b4240",
-  wing: "#6e6971",
-  vein: "#4a4548",
+  leg: "#d8b48c",
+  antenna: "#c79a72",
+  wing: "#dfe6ea",
+  vein: "#7b6f74",
   soil: "#5a3f2a",
 };
 const C = FUNGUS_GNAT_COLORS;

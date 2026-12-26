@@ -59,6 +59,8 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "drop-caught": "dropRush",
   "boost-ended": "boostEnd",
   "acorn-broken": "acornBreak",
+  // The scarab amulet saves Seven: the glow of a flower that opens. (A sound that was there already.)
+  "scarab-saved": "flowerGlow",
   // The talismans of chapter 3: the winged seed strikes, and the nettle stings back.
   "maple-strike": "mapleStrike",
   "companion-shot": "fireflyShot",
@@ -218,16 +220,19 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "mayfly-gather": "mayflyGather",
   "mayfly-ring": "mayflyRing",
   // The meal moths: a flare draws many, a flock winds up, its line flies off.
-  // The pests of the greenhouse: the columns and the dives of the fungus gnats, the clouds of the whiteflies, the leaps and
-  // the foam of the froghoppers.
+  // The pests of the greenhouse: the columns and the dives of the fungus gnats, the volleyball of the potato beetles, the
+  // leaps and the foam of the froghoppers.
   "gnat-column": "gnatColumn",
   "gnat-crumbs": "gnatCrumbs",
   "gnat-rise": "gnatRise",
   "gnat-dive": "gnatDive",
-  "whitefly-split": "whiteflySplit",
-  "whitefly-join": "whiteflyJoin",
-  "whitefly-sink": "whiteflySink",
-  "honeydew-drop": "honeydewDrop",
+  "tomato-touch": "tomatoTouch",
+  "tomato-new": "tomatoNew",
+  "tomato-windup": "tomatoWindup",
+  "tomato-smash": "tomatoSmash",
+  "tomato-hit": "tomatoHit",
+  "tomato-return": "tomatoReturn",
+  "tomato-burst": "tomatoBurst",
   "hopper-crouch": "hopperCrouch",
   "hopper-leap": "hopperLeap",
   "hopper-land": "hopperLand",
@@ -356,10 +361,11 @@ const EVENT_SOUNDS: Record<SimEvent["type"], SoundName> = {
   "flytrap-warn": "flytrapWarn",
   "feeding-swarm": "feedingSwarm",
   "feeding-goal": "feedingGoal",
-  // The poison of the gardener: the nozzle warns and sprays, a pest dies in the poison, and the last one is gone.
-  "sprayer-warn": "sprayerWarn",
-  "sprayer-puff": "sprayerPuff",
+  // The pest control: a pest gets sick, it bursts, a long chain is over, a can of gas bursts, and the last pest is gone.
+  "pest-infected": "pestInfected",
   "pest-poisoned": "pestPoisoned",
+  "pest-chain": "pestChain",
+  "gas-can": "gasCan",
   "pests-gone": "pestsGone",
   // The midday heat: the drops on the roof, their spots of light, and Seven or an enemy in a burning spot.
   "roof-drop-forms": "roofDropForm",
@@ -1215,7 +1221,7 @@ const BODIES: Partial<Record<EnemyKindName, Body>> = {
   mayfly: "mosquito",
   mealmoth: "soft",
   fungusgnat: "mosquito",
-  whitefly: "soft",
+  potatobeetle: "shell",
   froghopper: "shell",
   silverfish: "shell",
   bottle: "shell",
@@ -1339,7 +1345,7 @@ const ANT_DEATHS: Partial<Record<EnemyKindName, SoundName>> = {
   silverfish: "deathSilverfish",
   // Takes of other deaths until their own takes come (ch6-pests.tsv).
   fungusgnat: "deathMidge",
-  whitefly: "deathMoth",
+  potatobeetle: "deathCricket",
   froghopper: "deathCricket",
   // The guests of the picnic.
   hoverfly: "deathHoverfly",

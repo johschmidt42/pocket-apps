@@ -730,6 +730,67 @@ const tooth: Part = {
   ],
 };
 
+/** The scarab amulet: a beetle of turquoise stone in a frame of gold, with a small golden sun over its head. */
+const scarab: Part = {
+  name: "body",
+  parts: [
+    loop(13),
+    {
+      name: "frame",
+      at: [0, -3.4, -2],
+      shape: { kind: "sphere", size: [10.4, 12.4, 3] },
+      color: "#d79a22",
+      shine: 0.8,
+    },
+    {
+      name: "shell",
+      at: [0, -5.6, 1],
+      shape: { kind: "sphere", size: [7.8, 8.6, 5.4] },
+      color: "#1fa79b",
+      shine: 0.8,
+      parts: [
+        {
+          name: "seam",
+          at: [0, -0.4, 5.2],
+          shape: { kind: "capsule", radius: 0.6, length: 11 },
+          color: "#f2c14a",
+          outline: false,
+        },
+        {
+          name: "shell-light",
+          at: [-3.4, 3, 4.4],
+          turn: [0, 0, 0.6],
+          shape: { kind: "sphere", size: [1.2, 2.8, 0.6] },
+          color: "#a8f5ea",
+          surface: "flat",
+          outline: false,
+        },
+      ],
+    },
+    {
+      name: "collar",
+      at: [0, 2.6, 1.6],
+      shape: { kind: "sphere", size: [6.6, 2.8, 4.4] },
+      color: "#15837a",
+      shine: 0.7,
+    },
+    {
+      name: "head",
+      at: [0, 5.6, 1.6],
+      shape: { kind: "sphere", size: [4, 2.8, 3.4] },
+      color: "#1fa79b",
+      shine: 0.7,
+    },
+    {
+      name: "sun",
+      at: [0, 9.2, 1.8],
+      shape: { kind: "sphere", size: [2.6, 2.6, 2.2] },
+      color: "#ffd23a",
+      shine: 0.9,
+    },
+  ],
+};
+
 /** The top part of the figure of each talisman. */
 export const TALISMAN_PARTS: Record<Talisman, Part> = {
   pouch,
@@ -747,4 +808,5 @@ export const TALISMAN_PARTS: Record<Talisman, Part> = {
   cherries,
   thistle,
   tooth,
+  scarab,
 };

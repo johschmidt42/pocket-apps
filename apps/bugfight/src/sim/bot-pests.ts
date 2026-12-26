@@ -1,14 +1,15 @@
-import { FROGHOPPER, FUNGUS_GNAT, WHITEFLY } from "../content/pests.ts";
+import { FROGHOPPER, FUNGUS_GNAT } from "../content/pests.ts";
 import { groupOf } from "../content/waves.ts";
 import type { Circle, Point } from "./enemy-helpers.ts";
 import { FIELD } from "./field.ts";
 import { pounceGoal } from "./froghoppers.ts";
 import { columnsOf, isInSoil } from "./fungusgnats.ts";
+import { smashZones } from "./potatobeetles.ts";
 import type { Enemy, Fungusgnat, GameState } from "./state.ts";
 
 /**
  * How the bot (`bot.ts`) gets along with the pests of the greenhouse: it stays under the rows of the fungus gnats, out of
- * the lanes of their columns, and out from under a cloud of whiteflies that sinks.
+ * the lanes of their columns, and off the mark of a tomato that the potato beetles smash.
  */
 
 /** The bot stays this far under the lowest row of the gnats: there, it has time to get out of a dive. */
@@ -17,8 +18,6 @@ const UNDER_ROWS = 330;
 const LANE_KEEP = FUNGUS_GNAT.rise.sway + FUNGUS_GNAT.radius + 50;
 /** A gnat that rose this far past the bot is no danger. */
 const PASSED = 40;
-/** It keeps this far from the edge of a cloud that sinks. */
-const CLOUD_MARGIN = 70;
 /** It keeps this far from the side edges of the field. */
 const EDGE_KEEP = 70;
 
@@ -54,25 +53,11 @@ export function fightPests(state: GameState, want: Point): Point | undefined {
   return { x, y: Math.min(want.y, ceiling) };
 }
 
-/** The circles that the bot keeps out of: the goal of each pounce, and under each cloud of whiteflies that sinks. */
+/** The circles that the bot keeps out of: the goal of each pounce, and the way of each tomato that is smashed. */
 export function pestZones(state: GameState): Circle[] {
   const pounces = state.enemies.flatMap((enemy) => {
     const goal = enemy.kind === "froghopper" ? pounceGoal(enemy) : null;
     return goal === null ? [] : [{ ...goal, radius: POUNCE_KEEP }];
   });
-  return [...pounces, ...sinkZones(state)];
-}
-
-/** Under each cloud of whiteflies that gathers or sinks. */
-function sinkZones(state: GameState): Circle[] {
-  return state.attacks.whitefly.clouds
-    .filter((cloud) => cloud.state === "gathering" || cloud.state === "sinking")
-    .map((cloud) => {
-      const radius = WHITEFLY.cloud.spread * Math.sqrt(cloud.size) * WHITEFLY.sink.tight;
-      const goal =
-        cloud.state === "sinking"
-          ? { x: cloud.goalX, y: cloud.goalY }
-          : { x: cloud.x, y: state.player.y };
-      return { ...goal, radius: radius + WHITEFLY.radius + CLOUD_MARGIN };
-    });
+  return [...pounces, ...smashZones(state)];
 }

@@ -423,6 +423,35 @@ const tooth = (
   </>
 );
 
+const scarab = (
+  <>
+    <ellipse cx="20" cy="22" rx="14" ry="16" fill="#e0a52c" stroke={OUTLINE} strokeWidth="2" />
+    <circle cx="20" cy="9.8" r="2.6" fill="#fff0b0" />
+    <path
+      d="M12.6 20 Q12.6 13.6 20 13.6 Q27.4 13.6 27.4 20 Z"
+      fill="#15837a"
+      stroke={OUTLINE}
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M10.4 20.4 H29.6 Q31 34.6 20 35 Q9 34.6 10.4 20.4 Z"
+      fill="#22b5a8"
+      stroke={OUTLINE}
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    <path d="M20 20.6 V34.6" fill="none" stroke="#ffe08a" strokeWidth="1.6" />
+    <path
+      d="M13.4 24 Q13.2 28.4 15.4 31"
+      fill="none"
+      stroke="#b6fbf2"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+  </>
+);
+
 export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   pouch,
   acorn,
@@ -439,4 +468,5 @@ export const TALISMAN_ICONS: Record<Talisman, ReactNode> = {
   cherries,
   thistle,
   tooth,
+  scarab,
 };

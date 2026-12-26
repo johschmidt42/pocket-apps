@@ -13,6 +13,7 @@ import type { GameState } from "./state.ts";
 /** The events of the talismans that have their own events. */
 const OWN_EVENTS: Partial<Record<SimEvent["type"], Talisman>> = {
   "acorn-broken": "acorn",
+  "scarab-saved": "scarab",
   "maple-strike": "maple",
   "nettle-burst": "nettle",
   "airbell-burst": "airbell",
@@ -28,7 +29,7 @@ export function talismanOf(event: SimEvent): Talisman | null {
 /**
  * True while a talisman works all the time: the horn with few spots, the pearl that slows an enemy shot, the wing while
  * the empty magazine fills again, the amber that pulls a piece from far away, the bubble of the diving bell around Seven,
- * the thistle head always, and the tooth of the stag beetle while a boss lives.
+ * the thistle head always, the scarab amulet until it saved Seven, and the tooth of the stag beetle while a boss lives.
  */
 export function isTalismanOn(state: GameState, talisman: Talisman): boolean {
   const { player } = state;
@@ -46,6 +47,8 @@ export function isTalismanOn(state: GameState, talisman: Talisman): boolean {
       return player.inAirbell && player.safeTicks > 0;
     case "thistle":
       return true;
+    case "scarab":
+      return player.scarab;
     case "tooth":
       return state.enemies.some((enemy) => isBoss(enemy) && enemy.hitPoints > 0);
     case "pouch":

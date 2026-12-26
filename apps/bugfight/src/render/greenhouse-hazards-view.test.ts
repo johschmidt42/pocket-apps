@@ -49,22 +49,34 @@ describe("the picture of the hazards of the greenhouse", () => {
     view.dispose();
   });
 
-  it("shows the nozzle, the dots of its warning, the clouds and the coughs of the pests", () => {
+  it("shows the sick pests, the clouds, a can and the counter of the chain", () => {
     const view = createGreenhouseHazardsView();
     const state = createState(1, waveOfHazard("poison"));
-    // The first nozzle warns at second 2.
-    play(view, state, 2.4);
-    expect(seen(view.floor)).toBeGreaterThan(3);
-    expect(seen(view.over)).toBeGreaterThan(0);
-    const [nozzle] = state.attacks.sprayer.nozzles;
-    const cough: SimEvent = { type: "pest-poisoned", x: 0, y: 0 };
-    const puff: SimEvent = { type: "sprayer-puff", x: nozzle?.place ?? 0, y: 380, pattern: "puff" };
-    play(view, state, 2, [cough, puff]);
-    expect(state.attacks.sprayer.clouds.length).toBeGreaterThan(0);
-    expect(seen(view.over)).toBeGreaterThan(4);
-    // The other rails and patterns.
-    play(view, state, 30);
-    expect(seen(view.over)).toBeGreaterThan(4);
+    state.player.immortal = true;
+    play(view, state, 1);
+    const nothing = seen(view.over);
+    // A pest gets sick: a green breath and two bubbles.
+    const control = state.attacks.sprayer;
+    const [pest] = state.enemies;
+    control.sick.push({ id: pest!.id, ticks: 0, burstTicks: 40 });
+    play(view, state, 0.1);
+    expect(seen(view.over)).toBeGreaterThan(nothing);
+    // It bursts, and the chain goes on: the counter has a sign and a digit from 3 pests on.
+    play(view, state, 0.6);
+    expect(control.clouds.length).toBeGreaterThan(0);
+    const quiet = seen(view.over);
+    const burst: SimEvent = { type: "pest-poisoned", x: 0, y: 0, number: 12 };
+    view.update(state, 0.5, 1 / 60, [burst]);
+    expect(seen(view.over)).toBeGreaterThan(quiet);
+    // A can, and a can with a fuse.
+    const can = { id: 7, homeX: 0, x: 0, y: 0, prevX: 0, prevY: 0, ticks: 0, fuse: null };
+    control.cans.push(can);
+    view.update(state, 0.5, 1 / 60, []);
+    expect(seen(view.floor)).toBe(1);
+    control.cans[0]!.fuse = 4;
+    play(view, state, 0.2);
+    expect(control.clouds.some(({ large }) => large)).toBe(true);
+    expect(seen(view.over)).toBeGreaterThan(14);
     view.reset();
     view.dispose();
   });

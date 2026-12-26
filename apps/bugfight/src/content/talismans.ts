@@ -26,7 +26,10 @@ import type { Slots } from "./slots.ts";
  * - "thistle": the head of a thistle, full of spines. The enemies are tougher, but each won level gives more pollen
  *   (`thistleToughness()`, and `thistlePollen()` in `content/campaign.ts`).
  * - "tooth": the tooth of a stag beetle. Seven hurts the bosses more and all other enemies less (`sim/hits.ts`).
- * The last two are for the late chapters (the user, 2026-12-17: more talismans for 250 pollen or more; the user chose
+ * - "scarab": an amulet in the shape of a scarab, from the mentor of Seven. In the old Egypt, it stood for a new life. When
+ *   Seven loses his last spot, it saves him one time in each level (`sim/scarab.ts`; the user, 2026-12-26: "Zweite Chance
+ *   sollte ein Talisman werden"). In December 2026, the user had found a silk cocoon that took the deadly hit too strong.
+ * "thistle" and "tooth" are for the late chapters (the user, 2026-12-17: more talismans for 250 pollen or more; the user chose
  * these two from a list of ideas).
  * Until 97.2, there was an old key too: everything in the workshops cost 10 % less. The user took it out (2026-12-22): one
  * wears it in each workshop and never else, thus it was no choice.
@@ -47,6 +50,7 @@ export const TALISMANS = [
   "cherries",
   "thistle",
   "tooth",
+  "scarab",
 ] as const;
 export type Talisman = (typeof TALISMANS)[number];
 
@@ -70,6 +74,7 @@ export const TALISMAN_PRICES: Record<Talisman, number> = {
   cherries: 200,
   thistle: 250,
   tooth: 280,
+  scarab: 280,
 };
 
 /**
@@ -92,6 +97,7 @@ export const TALISMAN_CHAPTERS: Record<Talisman, number> = {
   pearl: 6,
   thistle: 6,
   tooth: 6,
+  scarab: 6,
 };
 
 /**
@@ -123,6 +129,8 @@ export const TALISMAN_CHAPTERS: Record<Talisman, number> = {
  *   top.
  * - `tooth`: Seven does `boss` times his damage to a boss, and `others` times his damage to all other enemies (the user,
  *   2026-12-21: first 0.9).
+ * - `scarab`: Seven comes back with `spots` spots. For `safeSeconds`, the shield of dew is around him, and the enemy shots in
+ *   `clear` field units are gone.
  * - `rubber`: each stone number `every` of the stones that miss comes back (the user, 2026-12-24: with all of them, the ring was too
  *   strong; for the bot, a level of chapter 4 took 15 % less time, now 6 %). A stone that comes back has `damage` of its damage. It turns to the nearest enemy that is at most `turn`
  *   (radians) away from its way back, and at most `reach` field units far. Its way back is random (the user, 2026-12-21): straight
@@ -143,6 +151,7 @@ export const TALISMAN = {
   rubber: { every: 3, damage: 0.5, turn: 0.45, reach: 900, side: 0.6 },
   thistle: { toughness: 1.2, pollen: 0.3 },
   tooth: { boss: 1.15, others: 0.8 },
+  scarab: { spots: 2, safeSeconds: 3, clear: 420 },
 };
 
 /** The toughness of the enemies with these talismans on: the thistle head makes them tougher. */

@@ -23,14 +23,18 @@ describe("the effects of the pests of the greenhouse", () => {
       expect(effectOf({ type, ...AT }).particles).toBeGreaterThan(0);
   });
 
-  it("puffs white wax when a cloud of whiteflies splits, joins or sinks", () => {
-    const split = effectOf({ type: "whitefly-split", ...AT });
-    const join = effectOf({ type: "whitefly-join", ...AT });
-    expect(split.particles).toBeGreaterThan(join.particles);
-    expect(effectOf({ type: "whitefly-sink", ...AT }).particles).toBeGreaterThan(0);
+  it("splashes tomato juice: most of it when a tomato bursts over its own team", () => {
+    const floor = effectOf({ type: "tomato-burst", ...AT, team: false });
+    const team = effectOf({ type: "tomato-burst", ...AT, team: true });
+    expect(team.particles).toBeGreaterThan(floor.particles);
+    expect(team.shake).toBeGreaterThan(floor.shake);
+    for (const type of ["tomato-touch", "tomato-smash", "tomato-hit", "tomato-return"] as const)
+      expect(effectOf({ type, ...AT }).particles).toBeGreaterThan(0);
+    for (const type of ["tomato-new", "tomato-windup"] as const)
+      expect(effectOf({ type, ...AT })).toEqual({ particles: 0, shake: 0 });
   });
 
-  it("shakes the picture only when a pounce lands", () => {
+  it("shakes the picture harder when a pounce lands", () => {
     const land = effectOf({ type: "hopper-land", ...AT, pounce: false });
     const pounce = effectOf({ type: "hopper-land", ...AT, pounce: true });
     expect(pounce.particles).toBeGreaterThan(land.particles);

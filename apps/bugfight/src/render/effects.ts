@@ -1510,8 +1510,9 @@ export function createEffects(seed: number): Effects {
           case "flytrap-warn":
           case "pest-poisoned":
           case "pests-gone":
-          case "sprayer-puff":
-          case "sprayer-warn":
+          case "pest-infected":
+          case "pest-chain":
+          case "gas-can":
           case "roof-drop-burst":
           case "roof-drop-forms":
           case "roof-drop-hit":

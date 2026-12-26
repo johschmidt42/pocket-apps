@@ -230,6 +230,7 @@ describe("the effects of the things of the chapters 4 and 5", () => {
       { type: "fire-flare", x: 1, y: 2 },
       { type: "resin-hard", x: 1, y: 2 },
       { type: "airbell-burst", x: 1, y: 2 },
+      { type: "scarab-saved", x: 1, y: 2 },
       { type: "pod-burst", x: 1, y: 2, size: 1 },
       { type: "cork-bounce", x: 1, y: 2, hit: true },
       { type: "cork-bounce", x: 1, y: 2, hit: false },

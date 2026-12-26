@@ -50,6 +50,7 @@ import { moveCocoons } from "./cocoons.ts";
 import { clamp } from "./curves.ts";
 import { burnEnemies, drySticky } from "./core-effects.ts";
 import { fadeSights } from "./sight.ts";
+import { takeSprayer } from "./poison.ts";
 import { fireSpecial, moveSpecials, specialHits, switchSpecial } from "./specials.ts";
 import { PLAYER_MARGIN, type GameState } from "./state.ts";
 import { sideEntryFloor } from "./side-entry.ts";
@@ -89,6 +90,7 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
       switchSpecial(player);
     }
     if (input.weapon === "primary") player.weapon = player.primary;
+    takeSprayer(state);
   }
   moveLamps(state);
   feedingTime(state, events);

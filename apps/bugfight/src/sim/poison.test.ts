@@ -1,30 +1,31 @@
 import { describe, expect, test } from "vitest";
-import { POISON, type PoisonGroup, type Puff } from "../content/poison.ts";
+import { POISON, type PoisonGroup } from "../content/poison.ts";
+import { FIRST_ANTS } from "../content/waves.ts";
 import type { SimEvent } from "./events.ts";
 import { TICKS_PER_SECOND } from "./field.ts";
-import type { PoisonCloud } from "./greenhouse-hazards-state.ts";
+import type { GasCan } from "./greenhouse-hazards-state.ts";
 import { hurt } from "./hits.ts";
 import { NO_INPUT } from "./input.ts";
 import { lessonHint } from "./lesson.ts";
 import {
-  cloudRadius,
-  cloudThickness,
   isPoisonRunning,
+  isSick,
   pestControlOf,
   poisonHint,
-  poisonHurts,
   poisonPart,
   poisonPlay,
-  tipOf,
 } from "./poison.ts";
 import { createState, type GameState } from "./state.ts";
 import { step } from "./step.ts";
 
-const EMPTY: PoisonGroup = { puffs: [], guests: [] };
+const EMPTY: PoisonGroup = { guests: [], cans: [] };
+/** A crowd that comes too late for the test: the level goes on. */
+const LATER = { at: 500, wave: { aphids: { count: 1, top: 100 } }, grains: 1 };
 
 function poisonGame(group: Partial<PoisonGroup> = {}): GameState {
   const state = createState(1, { poison: { ...EMPTY, ...group } });
   state.round.budget = 100;
+  state.player.immortal = true;
   return state;
 }
 function run(state: GameState, seconds: number): SimEvent[] {
@@ -39,157 +40,176 @@ function controlOf(state: GameState) {
   if (control === null) throw new Error("No pest control.");
   return control;
 }
-const puff = (
-  at: number,
-  rail: Puff["rail"],
-  place: number,
-  pattern: Puff["pattern"],
-  to?: number,
-): Puff => ({
-  ...{ at, hand: 0, rail, place, pattern },
-  ...(to !== undefined && { to }),
-});
-/** A cloud that rests at this place, thick and wide. */
-const restingCloud = (x: number, y: number, speed = 0): PoisonCloud => ({
-  ...{ id: 900, x, y, prevX: x, prevY: y, speedX: speed, speedY: 0 },
-  ...{ ticks: TICKS_PER_SECOND * 2, phase: 0 },
-});
-/** A row of one aphid at this height, as a guest that shares these grains. */
-const oneAphid = (grains: number) => [{ at: 0, wave: { aphids: { count: 1, top: 100 } }, grains }];
-
-describe("the nozzle of the gardener", () => {
-  test("slides in, warns, and sprays a fan of three clouds out of its rail", () => {
-    const state = poisonGame({ puffs: [puff(1.5, "left", 0, "fan")] });
-    const warned = run(state, 1.6);
-    expect(typesOf(warned)).toContain("sprayer-warn");
-    expect(controlOf(state).clouds).toHaveLength(0);
-    const sprayed = run(state, POISON.warn);
-    const spray = sprayed.find((event) => event.type === "sprayer-puff");
-    expect(spray).toMatchObject({ pattern: "fan", ...tipOf("left", 0, 1) });
-    const { clouds } = controlOf(state);
-    expect(clouds).toHaveLength(3);
-    expect(clouds.every((cloud) => cloud.speedX > 0)).toBe(true);
-  });
-
-  test("a burst sprays three clouds one after the other, and a sweep moves the nozzle along its rail", () => {
-    const burst = poisonGame({ puffs: [puff(1.5, "top", 200, "burst")] });
-    run(burst, 1.6 + POISON.warn + 0.05);
-    expect(controlOf(burst).clouds).toHaveLength(1);
-    run(burst, POISON.burstGap * 2);
-    expect(controlOf(burst).clouds).toHaveLength(3);
-    const sweep = poisonGame({ puffs: [puff(1.5, "right", -200, "sweep", 200)] });
-    run(sweep, 1.6 + POISON.warn + POISON.sweep.seconds + 0.1);
-    const [nozzle] = controlOf(sweep).nozzles;
-    expect(nozzle?.place).toBeCloseTo(200);
-    expect(controlOf(sweep).clouds.length).toBeGreaterThan(5);
-  });
-
-  test("changes its rail: it leaves the field first, and then it comes in on the other rail", () => {
-    const state = poisonGame({ puffs: [puff(2, "right", 100, "puff")] });
-    const [nozzle] = controlOf(state).nozzles;
-    if (nozzle === undefined) throw new Error("No nozzle.");
-    Object.assign(nozzle, { rail: "top", out: 1 });
-    run(state, 0.1);
-    expect(nozzle.rail).toBe("top");
-    expect(nozzle.out).toBeLessThan(1);
-    run(state, 2.2);
-    expect(nozzle.rail).toBe("right");
-    expect(nozzle.phase).toBe("warning");
-  });
-
-  test("slides out of the field after its last spray", () => {
-    const state = poisonGame({ puffs: [puff(0.5, "top", 0, "puff")] });
-    run(state, 0.6 + POISON.warn + 1);
-    const [nozzle] = controlOf(state).nozzles;
-    expect(nozzle?.phase).toBe("done");
-    expect(nozzle?.out).toBe(0);
-  });
+/** Rows of ants at their places, as one crowd with these grains. */
+function crowd(columns: number, rows: number, grains: number): GameState {
+  const wave = { ants: { ...FIRST_ANTS, columns, rows, spacingX: 70, spacingY: 70 } };
+  const state = poisonGame({ guests: [{ at: 0, wave, grains }, LATER] });
+  run(state, 5);
+  return state;
+}
+/** A puff of the gas of Seven at a place, for one tick. */
+function sprayAt(state: GameState, { x, y }: { x: number; y: number }): SimEvent[] {
+  const { player } = state;
+  Object.assign(player, { x, y: y - 120 });
+  const events: SimEvent[] = [];
+  for (let tick = 0; tick < TICKS_PER_SECOND / 2; tick++) {
+    const more = step(state, { ...NO_INPUT, fire: true });
+    events.push(...more);
+    if (more.some(({ type }) => type === "pest-infected")) break;
+  }
+  return events;
+}
+const can = (x: number, y: number, more: Partial<GasCan> = {}): GasCan => ({
+  ...{ id: 900, homeX: x, x, y, prevX: x, prevY: y, ticks: 0, fuse: null },
+  ...more,
 });
 
-describe("the clouds of poison", () => {
-  test("spread, and fade at the end of their life", () => {
-    const control = { endTicks: null };
-    const young = restingCloud(0, 0);
-    young.ticks = 1;
-    const old = restingCloud(0, 0);
-    old.ticks = Math.round((POISON.cloud.life - 0.2) * TICKS_PER_SECOND);
-    expect(cloudRadius(young)).toBeLessThan(cloudRadius(restingCloud(0, 0)));
-    expect(cloudThickness(control, young)).toBeLessThan(0.1);
-    expect(cloudThickness(control, restingCloud(0, 0))).toBe(1);
-    expect(cloudThickness(control, old)).toBeLessThan(0.2);
-    expect(cloudThickness({ endTicks: POISON.clear * TICKS_PER_SECOND }, restingCloud(0, 0))).toBe(
-      0,
-    );
-  });
-
-  test("a cloud hurts Seven", () => {
-    const state = poisonGame({ puffs: [puff(60, "top", 0, "puff")] });
-    controlOf(state).clouds.push(restingCloud(state.player.x, state.player.y));
-    const events = step(state, NO_INPUT);
-    expect(poisonHurts(state)).toBe(true);
-    expect(typesOf(events)).toContain("player-hit");
-  });
-
-  test("a cloud that rests kills a pest in it, and its pollen flies to Seven: two times its share", () => {
-    const state = poisonGame({ puffs: [puff(60, "top", 0, "puff")], guests: oneAphid(3) });
+describe("the sprayer of Seven", () => {
+  test("is his only weapon in this level", () => {
+    const state = poisonGame({ guests: [LATER] });
+    Object.assign(state.player, { weapon: "seeds", primary: "seeds", hasGas: true });
     step(state, NO_INPUT);
-    const [aphid] = state.enemies;
-    if (aphid === undefined) throw new Error("No aphid.");
-    expect(aphid.guest).toBe(true);
-    controlOf(state).clouds.push(restingCloud(aphid.x, aphid.y));
-    const events = step(state, NO_INPUT);
-    expect(typesOf(events)).toContain("pest-poisoned");
-    expect(state.enemies).toHaveLength(0);
-    expect(controlOf(state).poisoned).toBe(1);
-    expect(state.dropped).toBe(6);
+    expect(state.player).toMatchObject({ weapon: "spray", hasGas: false });
+    step(state, { ...NO_INPUT, weapon: "primary" });
+    expect(state.player.weapon).toBe("spray");
   });
 
-  test("a cloud that still flies fast does not kill a pest", () => {
-    const state = poisonGame({ puffs: [puff(60, "top", 0, "puff")], guests: oneAphid(3) });
-    step(state, NO_INPUT);
-    const [aphid] = state.enemies;
-    if (aphid === undefined) throw new Error("No aphid.");
-    controlOf(state).clouds.push(restingCloud(aphid.x, aphid.y, 400));
-    expect(typesOf(step(state, NO_INPUT))).not.toContain("pest-poisoned");
-  });
-
-  test("a pest that a stone kills pays only its share", () => {
-    const state = poisonGame({ puffs: [puff(60, "top", 0, "puff")], guests: oneAphid(3) });
-    step(state, NO_INPUT);
-    const [aphid] = state.enemies;
-    if (aphid === undefined) throw new Error("No aphid.");
-    const events: SimEvent[] = [];
-    hurt(state, aphid, 1e9, events);
-    poisonPlay(state, events);
-    expect(typesOf(events)).toContain("enemy-died");
+  test("makes a pest sick: it bursts a moment later", () => {
+    const state = crowd(1, 1, 3);
+    const [ant] = state.enemies;
+    const events = sprayAt(state, ant!);
+    expect(typesOf(events)).toContain("pest-infected");
+    expect(isSick(controlOf(state), ant!.id)).toBe(true);
+    expect(state.enemies).toContain(ant);
+    const more = run(state, POISON.sick.seconds + POISON.sick.spread + 0.05);
+    expect(more).toContainEqual(expect.objectContaining({ type: "pest-poisoned", number: 1 }));
+    expect(state.enemies).not.toContain(ant);
+    // Alone, it pays its share one time.
     expect(state.dropped).toBe(3);
+    expect(controlOf(state).clouds).toHaveLength(1);
+    run(state, POISON.sick.cloudSeconds + 0.1);
+    expect(controlOf(state).clouds).toHaveLength(0);
+  });
+});
+
+describe("the chain", () => {
+  test("goes through a whole crowd, and pays double from its 6th pest on", () => {
+    const state = crowd(9, 3, 27);
+    const events = [...sprayAt(state, state.enemies[0]!), ...run(state, 6)];
+    const numbers = events.flatMap((event) =>
+      event.type === "pest-poisoned" ? [event.number] : [],
+    );
+    expect(numbers.length).toBe(27);
+    expect(Math.max(...numbers)).toBe(27);
+    expect(controlOf(state).poisoned).toBe(27);
+    expect(state.dropped).toBe(27 * 2 - (POISON.chain.double - 1));
+    expect(events).toContainEqual(expect.objectContaining({ type: "pest-chain", number: 27 }));
+    expect(controlOf(state).chain).toBe(0);
+  });
+
+  test("a pest far away stays healthy", () => {
+    const wave = {
+      ants: { ...FIRST_ANTS, columns: 2, rows: 1, spacingX: POISON.sick.reach + 120 },
+    };
+    const state = poisonGame({ guests: [{ at: 0, wave, grains: 2 }, LATER] });
+    run(state, 5);
+    const [near, far] = state.enemies;
+    sprayAt(state, near!);
+    run(state, 1.2);
+    expect(state.enemies).not.toContain(near);
+    expect(state.enemies).toContain(far);
+  });
+
+  test("a sick pest that dies by other means pays its share, and it bursts no more", () => {
+    const state = crowd(1, 1, 3);
+    const [ant] = state.enemies;
+    sprayAt(state, ant!);
+    const events: SimEvent[] = [];
+    hurt(state, ant!, 1e9, events);
+    state.enemies = [];
+    poisonPlay(state, events);
+    expect(state.dropped).toBe(3);
+    expect(controlOf(state).sick).toHaveLength(0);
+    expect(typesOf(run(state, 1))).not.toContain("pest-poisoned");
+  });
+
+  test("a long chain gets its words, a great one gets greater words", () => {
+    const state = poisonGame({ guests: [LATER] });
+    const control = controlOf(state);
+    run(state, 2.2);
+    for (const [chain, hint] of [
+      [POISON.chain.good, "plague"],
+      [POISON.chain.great, "greatPlague"],
+    ] as const) {
+      control.chain = chain;
+      const events = run(state, POISON.chain.pauseSeconds + 0.1);
+      expect(typesOf(events)).toContain("pest-chain");
+      expect(poisonHint(state)).toBe(hint);
+      run(state, POISON.chain.wordSeconds + 0.1);
+    }
+    control.chain = 2;
+    expect(typesOf(run(state, POISON.chain.pauseSeconds + 0.1))).not.toContain("pest-chain");
+    run(state, POISON.hintSeconds);
+    expect(poisonHint(state)).toBeNull();
+  });
+});
+
+describe("the cans of gas", () => {
+  test("float down through the field, swing, and leave it at the bottom", () => {
+    const state = poisonGame({ guests: [LATER], cans: [{ at: 0, x: 100 }] });
+    run(state, 1);
+    const [first] = controlOf(state).cans;
+    expect(first!.y).toBeGreaterThan(300);
+    run(state, 2);
+    expect(first!.x).not.toBe(100);
+    expect(Math.abs(first!.x - 100)).toBeLessThanOrEqual(POISON.can.sway);
+    run(state, 14);
+    expect(controlOf(state).cans).toHaveLength(0);
+  });
+
+  test("the gas sets a can off: all pests around it get sick, and the shots there are gone", () => {
+    const state = crowd(3, 1, 3);
+    const [, middle] = state.enemies;
+    controlOf(state).cans.push(can(middle!.x, middle!.y - 60));
+    state.drops = [
+      { x: middle!.x, y: middle!.y - 90, prevX: 0, prevY: 0, speedX: 0, speedY: 0, radius: 6 },
+    ];
+    const events = [...sprayAt(state, { x: middle!.x, y: middle!.y - 80 }), ...run(state, 1)];
+    expect(typesOf(events)).toContain("gas-can");
+    expect(controlOf(state).poisoned).toBe(3);
+    expect(state.drops).toHaveLength(0);
+  });
+
+  test("a can sets off the next one", () => {
+    const state = poisonGame({ guests: [LATER] });
+    const { cans } = controlOf(state);
+    cans.push(can(0, 0, { fuse: 1 }), can(200, 0, { id: 901 }), can(-700, 0, { id: 902 }));
+    const events = run(state, 0.5);
+    expect(typesOf(events).filter((type) => type === "gas-can")).toHaveLength(2);
+    expect(controlOf(state).cans).toHaveLength(1);
+    expect(controlOf(state).clouds.every(({ large }) => large)).toBe(true);
   });
 });
 
 describe("the level of the pest control", () => {
-  test("ends when the sprays are over and the pests are gone: the clouds clear, and the end gives its pollen", () => {
-    const state = poisonGame({ puffs: [puff(0.5, "top", 600, "puff")] });
+  test("runs faster while no pest lives, and ends when the last pest is gone", () => {
+    const wave = { ants: { ...FIRST_ANTS, columns: 1, rows: 1 } };
+    const state = poisonGame({ guests: [{ at: 6, wave, grains: 2 }] });
     expect(poisonHint(state)).toBe("poison");
     expect(lessonHint(state)).toBe("poison");
     expect(poisonPart(state)).toBe(0);
-    const events = run(state, 3);
+    run(state, 6 / POISON.rush + 0.1);
+    expect(state.enemies).toHaveLength(1);
+    expect(poisonPart(state)).toBeGreaterThan(0.3);
+    expect(isPoisonRunning(state)).toBe(true);
+    run(state, 3);
+    const events = [...sprayAt(state, state.enemies[0]!), ...run(state, 1)];
     expect(typesOf(events)).toContain("pests-gone");
-    expect(state.dropped).toBe(POISON.pollen.end);
+    expect(state.dropped).toBe(2 + POISON.pollen.end);
     expect(poisonPart(state)).toBe(1);
     expect(poisonHint(state)).toBe("pestsGone");
-    expect(isPoisonRunning(state)).toBe(true);
     run(state, POISON.endSeconds + 4);
     expect(isPoisonRunning(state)).toBe(false);
-  });
-
-  test("shows the hint of the second sprayer a moment before it comes", () => {
-    const second: Puff = { ...puff(10, "right", 0, "puff"), hand: 1 };
-    const state = poisonGame({ puffs: [puff(9, "top", 0, "puff"), second] });
-    run(state, 7);
-    expect(poisonHint(state)).toBeNull();
-    expect(poisonPart(state)).toBeGreaterThan(0.3);
-    run(state, 2);
-    expect(poisonHint(state)).toBe("sprayers");
   });
 
   test("does nothing in other levels", () => {
@@ -198,7 +218,6 @@ describe("the level of the pest control", () => {
     expect(pestControlOf(state)).toBeNull();
     expect(poisonPart(state)).toBe(0);
     expect(poisonHint(state)).toBeNull();
-    expect(poisonHurts(state)).toBe(false);
     expect(isPoisonRunning(state)).toBe(false);
   });
 });

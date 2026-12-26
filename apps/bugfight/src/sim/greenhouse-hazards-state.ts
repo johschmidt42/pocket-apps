@@ -1,6 +1,4 @@
-import type { Rail, SprayPattern } from "../content/poison.ts";
-
-// The state of two hazard levels of the greenhouse: the poison of the gardener (`poison.ts`) and the midday heat
+// The state of two hazard levels of the greenhouse: the pest control (`poison.ts`) and the midday heat
 // (`heat.ts`). Their things are no enemies. `Attacks` in `state.ts` holds them, at the names "sprayer" and "sun".
 
 /** The guests that came into the level (`guests.ts`): their ids and their shares of the pollen. */
@@ -12,52 +10,43 @@ export type GuestBook = {
   carry: number;
 };
 
-/** A cloud of poison. */
-export type PoisonCloud = {
+/** A small cloud of gas at the place of a pest that burst, or the large one of a can. Only a picture after its burst. */
+export type PoisonCloud = { id: number; x: number; y: number; ticks: number; large: boolean };
+
+/** A sick pest: it bursts after `burstTicks`. */
+export type SickPest = { id: number; ticks: number; burstTicks: number };
+
+/** A can of gas that floats down and swings around `homeX`. */
+export type GasCan = {
   id: number;
+  homeX: number;
   x: number;
   y: number;
   prevX: number;
   prevY: number;
-  speedX: number;
-  speedY: number;
   ticks: number;
-  /** Its own turn and rhythm in the picture, from 0 to 1. */
-  phase: number;
-};
-
-/** The sprayer in one hand of the gardener: its brass nozzle on a rail at an edge of the field. */
-export type Nozzle = {
-  hand: 0 | 1;
-  rail: Rail;
-  /** The place on its rail: the x on the top rail, the y on a side rail. */
-  place: number;
-  prevPlace: number;
-  /** How far it is in the field, from 0 (out of it) to 1. */
-  out: number;
-  prevOut: number;
-  /** The number of its next spray in the list of the level. */
-  next: number;
-  /**
-   * - "moving": it goes to the place of its next spray. - "warning": it shakes and drips. - "spraying": the clouds come.
-   * - "done": it has no spray left, and it goes out of the field.
-   */
-  phase: "moving" | "warning" | "spraying" | "done";
-  ticks: number;
-  /** The pattern of the spray now. */
-  pattern: SprayPattern;
+  /** The ticks to its burst, or null while nothing set it off. */
+  fuse: number | null;
 };
 
 /** The level of the poison. */
 export type PestControl = {
-  nozzles: Nozzle[];
-  clouds: PoisonCloud[];
+  /** The clock of the level in seconds: it runs faster while no pest lives. */
+  clock: number;
   book: GuestBook;
-  /** True in a tick in which a cloud hurts Seven. */
-  bitten: boolean;
-  /** The pests that the poison killed. */
+  nextCan: number;
+  cans: GasCan[];
+  sick: SickPest[];
+  clouds: PoisonCloud[];
+  /** The pests of the chain now, and the ticks since its last sick pest. */
+  chain: number;
+  chainPause: number;
+  /** The last long chain, and the ticks that its words still show. */
+  lastChain: number;
+  wordTicks: number;
+  /** The pests that burst. */
   poisoned: number;
-  /** The ticks since the last pest is gone and all sprays are over, or null before. */
+  /** The ticks since the last pest is gone, or null before. */
   endTicks: number | null;
 };
 

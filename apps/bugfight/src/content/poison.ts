@@ -1,171 +1,130 @@
 import type { EnemyKindName } from "./enemies.ts";
 import { mostGuestGrains, type GuestWave } from "./guests.ts";
-import { WAVES } from "./waves.ts";
+import { FIRST_ANTS, type Wave } from "./waves.ts";
 
-// The numbers of "Pest Control" ("Schädlingsbekämpfung"): the first hazard level of chapter 6, in the tomato house
-// (2026-12-21, an idea of the user from the first plan: "The gardener sprays poison: clouds to dodge"). The hand of the
-// gardener holds a sprayer with a brass nozzle. The nozzle slides along a rail at the top or at a side edge of the field,
-// warns, and sprays clouds of poison into the field. The clouds drift slowly and fade. A cloud hurts Seven, and it kills
-// the pests in it. Seven leads the pests into the clouds: a pest that the poison kills gives two times its pollen. See
-// `sim/poison.ts`. All lengths are in field units, all times in seconds.
+// The numbers of "Pest Control" ("Schädlingsbekämpfung"): the first hazard level of chapter 6, in the tomato house. Since
+// 104.0, Seven himself is the pest control (the user, 2026-12-26: "macht gar keinen Spaß. Gas können wir gerne einsetzen aber
+// vielleicht das ganze Level überarbeiten"). He carries the sprayer of the gardener. A pest that his gas touches gets sick,
+// and after a moment it bursts into a small cloud, which makes the pests near it sick: one puff can take a whole swarm.
+// The pests come in crowds. Cans of gas float down: one that bursts takes all pests in a large circle. See `sim/poison.ts`.
+// All lengths are in field units, all times in seconds.
 
-/**
- * The kinds that the poison kills: the pests of the tomato house, with the whiteflies and the fungus gnats of chapter 6.
- * Only these kinds come as guests in the level.
- */
+/** The kinds that get sick. Only these kinds come as guests in the level. */
 export const POISON_PESTS = [
+  "ant",
+  "leafcutter",
+  "fireant",
   "aphid",
   "fruitfly",
   "mosquito",
-  "housefly",
-  "whitefly",
-  "fungusgnat",
 ] as const satisfies readonly EnemyKindName[];
 
-/** The rail of a nozzle: along the top edge (it sprays down), or along the left or the right edge (it sprays across). */
-export type Rail = "top" | "left" | "right";
+/** A can of gas: it floats down from over the top edge at `x`. */
+export type CanStart = { at: number; x: number };
 
-/**
- * How a nozzle sprays:
- * - "puff": one cloud, straight out.
- * - "fan": three clouds in a fan.
- * - "wide": five clouds in a wide fan.
- * - "burst": three clouds straight out, one after the other: a long line.
- * - "sweep": the nozzle moves along its rail to `to` while it sprays: a curtain of clouds.
- */
-export type SprayPattern = "puff" | "fan" | "wide" | "burst" | "sweep";
-
-/**
- * One spray of a nozzle. At `at`, the warning starts at `place` on `rail` (the x on the top rail, the y on a side rail).
- * `hand`: the first or the second sprayer (the second one comes only in the finale).
- */
-export type Puff = {
-  at: number;
-  hand: 0 | 1;
-  rail: Rail;
-  place: number;
-  pattern: SprayPattern;
-  /** Only for "sweep": the place where the sweep ends. */
-  to?: number;
-};
-
-export type PoisonGroup = { puffs: readonly Puff[]; guests: readonly GuestWave[] };
-
-/** A spray of the first or the second sprayer. */
-const spray = (
-  hand: 0 | 1,
-  at: number,
-  rail: Rail,
-  place: number,
-  pattern: SprayPattern,
-  to?: number,
-): Puff =>
-  to === undefined ? { at, hand, rail, place, pattern } : { at, hand, rail, place, pattern, to };
-
-const first = (at: number, rail: Rail, place: number, pattern: SprayPattern, to?: number) =>
-  spray(0, at, rail, place, pattern, to);
-const second = (at: number, rail: Rail, place: number, pattern: SprayPattern, to?: number) =>
-  spray(1, at, rail, place, pattern, to);
+export type PoisonGroup = { guests: readonly GuestWave[]; cans: readonly CanStart[] };
 
 /** A row of aphids at this height. */
-const aphids = (count: number, top: number) => ({ aphids: { count, top, width: 0.8 } });
+const aphids = (count: number, top: number): Wave => ({ aphids: { count, top, width: 0.86 } });
 
 export const POISON = {
   /**
-   * Five parts, each denser than the one before: the lesson with single puffs onto a row of aphids; the fans and the
-   * bursts from the sides against the mosquitoes; the curtains against the fruit flies; long curtains from all rails;
-   * and the finale with two sprayers. Most sprays go low through the field: there the pests attack Seven.
+   * The crowds, each with its share of the pollen. The clock of the level runs `rush` times as fast while no pest is left: a
+   * player who is quick waits for nothing.
    */
-  puffs: [
-    first(2, "top", -320, "puff"),
-    first(4.6, "top", 320, "puff"),
-    first(7.2, "left", -200, "fan"),
-    first(9.6, "right", -120, "fan"),
-    first(12.2, "left", -300, "burst"),
-    first(14.6, "right", -60, "fan"),
-    first(17, "top", -300, "fan"),
-    first(19.4, "left", 20, "wide"),
-    first(21.8, "right", -280, "burst"),
-    first(24.2, "top", 300, "sweep", -300),
-    first(27.4, "right", -200, "wide"),
-    first(29.8, "left", -340, "sweep", 0),
-    first(32.4, "top", 450, "fan"),
-    first(34.8, "right", 0, "sweep", -340),
-    first(37.2, "left", -150, "wide"),
-    first(39.6, "top", -400, "burst"),
-    first(42.2, "left", 40, "sweep", -320),
-    first(44.6, "right", -260, "fan"),
-    first(46.8, "top", 0, "wide"),
-    first(49, "right", 60, "sweep", -320),
-    first(51.4, "left", -220, "wide"),
-    first(53.4, "top", -600, "sweep", 600),
-    // The finale: the gardener takes a second sprayer.
-    first(55.6, "left", -120, "wide"),
-    second(56.8, "right", -240, "fan"),
-    first(58.2, "left", -320, "burst"),
-    second(59.4, "right", 20, "wide"),
-    first(60.8, "top", -350, "fan"),
-    second(62, "top", 350, "fan"),
-    first(63.2, "left", 0, "sweep", -320),
-    second(64.4, "right", -320, "sweep", 0),
-    first(65.8, "left", -200, "wide"),
-    second(67, "right", -150, "wide"),
-  ] satisfies Puff[],
-  /** The pests come in small waves, each with its share of the pollen. */
   guests: [
-    { at: 0.4, wave: aphids(10, 130), grains: 5 },
-    { at: 10.5, wave: { mosquitoes: { squads: 3, top: 300 } }, grains: 6 },
-    { at: 25.5, wave: WAVES.whiteflies, grains: 6 },
-    { at: 33.5, wave: aphids(8, 150), grains: 3 },
-    { at: 41.5, wave: WAVES.fungusgnats, grains: 5 },
-    { at: 47.5, wave: { mosquitoes: { squads: 4, top: 300 } }, grains: 6 },
-    { at: 54.5, wave: { fruitflies: { count: 30, top: 190 } }, grains: 5 },
-    { at: 60, wave: aphids(12, 140), grains: 4 },
-    { at: 62, wave: { mosquitoes: { squads: 3, top: 320 } }, grains: 5 },
+    // The lesson: a simple row.
+    { at: 0.4, wave: aphids(14, 90), grains: 4 },
+    {
+      at: 6,
+      wave: { ants: { ...FIRST_ANTS, formation: "daisy", entry: "heart", motion: "breathe" } },
+      grains: 4,
+    },
+    { at: 13, wave: { fruitflies: { count: 60, top: 190 } }, grains: 4 },
+    {
+      at: 18,
+      wave: {
+        leafcutters: {
+          ...{ ...FIRST_ANTS, columns: 10, rows: 5, top: 350 },
+          ...{ formation: "coil", entry: "whirlpool", motion: "orbit" },
+        },
+      },
+      grains: 5,
+    },
+    { at: 24, wave: { ...aphids(16, 60), mosquitoes: { squads: 6, top: 330 } }, grains: 5 },
+    {
+      at: 31,
+      wave: {
+        fireants: {
+          ...{ ...FIRST_ANTS, columns: 12, rows: 5, spacingX: 110, top: 360 },
+          ...{ formation: "windmill", entry: "spiral", motion: "orbit" },
+        },
+      },
+      grains: 6,
+    },
+    { at: 37, wave: { fruitflies: { count: 80, top: 190 } }, grains: 4 },
+    {
+      at: 42,
+      wave: {
+        leafcutters: {
+          ...{ ...FIRST_ANTS, columns: 12, rows: 4, top: 350 },
+          ...{ formation: "wheels", entry: "corners", motion: "breathe" },
+        },
+        ...aphids(16, 60),
+      },
+      grains: 6,
+    },
+    { at: 49, wave: { mosquitoes: { squads: 6, top: 330 } }, grains: 2 },
+    // The finale: the largest crowd of the game, wall to wall.
+    {
+      at: 53,
+      wave: {
+        ants: {
+          ...{ ...FIRST_ANTS, columns: 14, rows: 6, spacingX: 104, spacingY: 82, top: 370 },
+          ...{ formation: "checker", entry: "cascade", motion: "tide", swayDistance: 60 },
+        },
+      },
+      grains: 5,
+    },
   ] satisfies GuestWave[],
+  cans: [
+    { at: 14, x: -260 },
+    { at: 20, x: 180 },
+    { at: 26, x: -420 },
+    { at: 33, x: 340 },
+    { at: 34.5, x: -340 },
+    { at: 39, x: 60 },
+    { at: 44, x: 300 },
+    { at: 55, x: -480 },
+    { at: 56.5, x: 480 },
+    { at: 58, x: 0 },
+  ] satisfies CanStart[],
+  /** The clock runs this much faster while no pest lives. */
+  rush: 3,
 
-  /** The nozzle shakes and drips for this time before it sprays. A pale mark on the floor shows the way of each cloud. */
-  warn: 0.9,
-  /** The nozzle slides along its rail at this speed. To change its rail, it goes out of the field and comes back in. */
-  rail: { speed: 950, outSeconds: 0.35 },
-  /** A sweep lasts this time, with a cloud each `gap`. A burst has its clouds `gap` apart. */
-  sweep: { seconds: 1.2, gap: 0.2 },
-  burstGap: 0.32,
-  /** The angles of the clouds of a fan and of a wide fan, in radians from straight out. */
-  fan: [-0.45, 0, 0.45],
-  wide: [-0.8, -0.4, 0, 0.4, 0.8],
-  cloud: {
-    /** The speed of a new cloud out of the nozzle, for each pattern. The air of the greenhouse slows it. */
-    speed: { puff: 560, fan: 500, wide: 450, burst: 600, sweep: 380 },
-    drag: 1.5,
-    /** Then it drifts slowly in the air of the greenhouse. */
-    drift: { x: 6, y: -15 },
-    /** Its radius at the start and at the end: it spreads. */
-    radius: { start: 34, end: 108, seconds: 1.4 },
-    /** It lives this long. It thickens at its start, and it fades in its last seconds. */
-    life: 6.6,
-    thicken: 0.25,
-    fade: 2.2,
-    /** It hurts Seven while it is thicker than this, in this part of its radius. */
-    harm: 0.35,
-    harmPart: 0.7,
-    /**
-     * It kills a pest while it is thicker than this, in this part of its radius, and only when it is slower than
-     * `settled`: the jet out of the nozzle blows past the pests, and the mist kills them.
-     */
-    kill: 0.2,
-    killPart: 0.9,
-    settled: 160,
-  },
-  /** At the end, all clouds fade in this time. The last picture lasts this long. */
-  clear: 1.4,
+  /**
+   * A sick pest bursts after `seconds` (each one a little earlier or later, by `spread`). Its cloud makes each pest in `reach`
+   * sick. The cloud is only a picture after that: it is gone in `cloudSeconds`.
+   */
+  sick: { seconds: 0.34, spread: 0.1, reach: 86, cloudSeconds: 0.95 },
+  /**
+   * The chain: all pests that make each other sick, without a pause of `pauseSeconds`. From the pest number `double` on, each
+   * one gives two times its share. A chain of `good` or `great` pests gets its words for `wordSeconds`.
+   */
+  chain: { pauseSeconds: 0.45, double: 6, good: 25, great: 60, wordSeconds: 1.8 },
+  /**
+   * The can: it floats down with `fall` and swings `sway` to each side. The gas, a burst or another can sets it off after
+   * `fuseSeconds`: all pests in `reach` get sick, and the enemy shots there are gone.
+   */
+  can: { radius: 27, fall: 74, sway: 46, swaySeconds: 3.4, fuseSeconds: 0.12, reach: 270 },
+
+  /** The last picture lasts this long. */
   endSeconds: 2.4,
   /** The grains when the last pest is gone. */
   pollen: { end: 10 },
-  /** The hints: at the start, and when the second sprayer comes. */
+  /** The hint at the start. */
   hintSeconds: 6,
-  secondHint: 4,
 };
 
-/** All pollen of the level: two times the share of each guest (a pest that the poison kills), and the end. */
+/** All pollen of the level: two times the share of each guest (a pest late in a chain), and the end. */
 export const POISON_POLLEN = mostGuestGrains(POISON.guests) + POISON.pollen.end;

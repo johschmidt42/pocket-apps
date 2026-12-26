@@ -368,8 +368,10 @@ export const SOUND_NAMES = [
   "fossilWake",
   "cleanFloor",
   "sprayerWarn",
-  "sprayerPuff",
+  "pestInfected",
   "pestPoisoned",
+  "pestChain",
+  "gasCan",
   "pestsGone",
   "roofDropForm",
   "roofDropBurst",
@@ -742,10 +744,13 @@ export const SOUND_NAMES = [
   "gnatCrumbs",
   "gnatRise",
   "gnatDive",
-  "whiteflySplit",
-  "whiteflyJoin",
-  "whiteflySink",
-  "honeydewDrop",
+  "tomatoTouch",
+  "tomatoNew",
+  "tomatoWindup",
+  "tomatoSmash",
+  "tomatoHit",
+  "tomatoReturn",
+  "tomatoBurst",
   "hopperCrouch",
   "hopperLeap",
   "hopperLand",
@@ -2233,8 +2238,10 @@ const CATALOG = {
   cleanFloor: takes("cleanFloor", [0.38, 0.39], 0.5), // -32
   // The two hazards of the greenhouse (2026-12-21), from `sound-library/ch6-hazards.tsv`.
   sprayerWarn: takes("sprayerWarn", [0.3], 0.4), // -35
-  sprayerPuff: takes("sprayerPuff", [0.36], 0.3), // -33
+  pestInfected: oneTake("foamPuff-1", 0.2, 0.16),
   pestPoisoned: takes("pestPoisoned", [0.33], 0.06), // -36
+  pestChain: oneTake("bigChain-1", 0.45, 0.5),
+  gasCan: oneTake("sprayerPuff-1", 0.6, 0.12),
   pestsGone: takes("pestsGone", [0.43], 0.5), // -32
   roofDropForm: takes("roofDropForm", [0.3], 0.2), // -38
   roofDropBurst: takes("roofDropBurst", [0.23], 0.08), // -37
@@ -2470,10 +2477,13 @@ const CATALOG = {
   gnatCrumbs: oneTake("gnatCrumbs-1", 0.22, 0.45), // -38
   gnatRise: oneTake("gnatRise-1", 0.23, 0.3), // -36
   gnatDive: oneTake("gnatDive-1", 0.31, 0.2), // -35
-  whiteflySplit: oneTake("whiteflySplit-1", 0.28, 0.12), // -36
-  whiteflyJoin: oneTake("mothGather-1", 0.25, 0.4), // -37
-  whiteflySink: oneTake("whiteflySink-1", 0.18, 0.5), // -38
-  honeydewDrop: oneTake("honeydewDrop-1", 0.5, 0.25), // -38
+  tomatoTouch: oneTake("ivyballBounce-1", 0.26, 0.1),
+  tomatoNew: oneTake("foamPuff-1", 0.2, 0.3),
+  tomatoWindup: oneTake("hopperCrouch-1", 0.26, 0.3),
+  tomatoSmash: oneTake("giantMosquitoSlap-1", 0.75, 0.15),
+  tomatoHit: oneTake("hitHoney-1", 0.5, 0.08),
+  tomatoReturn: oneTake("flytrapBounce-1", 0.38, 0.1),
+  tomatoBurst: takes("roachPotatoSplat", [0.65, 0.52], 0.12),
   hopperCrouch: oneTake("hopperCrouch-1", 0.2, 0.2), // -38
   hopperLeap: oneTake("hopperLeap-1", 0.36, 0.12), // -36
   hopperLand: oneTake("leapLand-1", 0.29, 0.12), // -37

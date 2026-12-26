@@ -41,12 +41,11 @@ function run(hazard: "poison" | "heat", pollen: number, control: (state: GameSta
   return { state, hits, seconds: state.tick / TICKS_PER_SECOND };
 }
 
-// With the gear of the start of chapter 6, the bot won both levels in 72 to 80 seconds with the seeds 1 to 3. In the
-// poison, it lost at most 1 spot, and the poison killed 83 to 99 pests. In the heat, it lost at most 2 spots, it burst
-// all drops but one, and the sun killed 5 to 8 guests. It collected 60 to 71 of the about 100 grains. A player who does
-// nothing loses all 7 spots: after 50 seconds in the poison, after 59 seconds in the heat (2026-12-21). With the weaker
-// chili of 103.0, it takes up to 91 seconds and loses up to 4 spots. The fire of the sun goes over to no other guest any more:
-// a player who does nothing loses the heat after 28 seconds.
+// The pest control (new in 104.0): the bot wins in 64 to 68 seconds with 0 to 3 hits, and it gets 88 to 94 of 100 grains. A
+// player who does nothing loses after 28 seconds. The heat (2026-12-21): the bot won in 72 to 80 seconds with the seeds 1 to 3
+// and lost at most 2 spots, it burst all drops but one, and the sun killed 5 to 8 guests. It collected 60 to 71 of the about
+// 100 grains. With the weaker chili of 103.0, it takes up to 91 seconds and loses up to 4 spots. The fire of the sun goes over
+// to no other guest any more: a player who does nothing loses the heat after 28 seconds.
 test.each([
   ["poison", POISON_POLLEN],
   ["heat", HEAT_POLLEN],

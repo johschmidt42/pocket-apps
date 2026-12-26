@@ -4,153 +4,28 @@ import { cosmeticRandom } from "./cosmetic-random.ts";
 import { FULL } from "./paint-canvas.ts";
 
 /**
- * The painted pictures of the poison of the gardener (`sim/poison.ts`), from above, on one sheet: the brass nozzle with its
- * lance and the gloved hand, the rail, three clouds of mist, the jet of a fresh spray, a drop of poison and a small
- * puff (also the dots of the way of a spray that comes). The look of the figures: soft volume with the light from the
- * top left and the shade at the bottom right, no outlines, dull colors. `poison-view.ts` draws them.
+ * The painted pictures of the pest control (`sim/poison.ts`), from above, on one sheet: three clouds of gas, a bubble that
+ * rises out of a sick pest, a small puff, the can of gas, and the digits of the chain. The look of the figures: soft volume with
+ * the light from the top left and the shade at the bottom right. `poison-view.ts` draws them.
  */
 
 type Context = CanvasRenderingContext2D;
 
 export const POISON_FRAMES = {
-  nozzle: 0,
-  rail: 1,
-  cloud: [2, 3, 4],
-  jet: 5,
-  drip: 6,
-  puff: 7,
+  cloud: [0, 1, 2],
+  bubble: 3,
+  puff: 4,
+  can: 5,
+  /** The sign "×" of the chain. The digits 0 to 9 come after it. */
+  times: 6,
+  digits: 7,
 } as const;
-export const POISON_FRAME_COUNT = 8;
+export const POISON_FRAME_COUNT = 17;
 /** Half the side of a picture on the sheet, in field units. */
 export const POISON_HALF = 64;
 const SIDE = POISON_HALF * 2;
 
-/** The colors of the mist: dull yellow green, with a light and a dark tone. */
-export const MIST = { light: "#d4d49a", body: "#a2a65e", dark: "#6b7440" };
-
-/** A soft shadow under a thing: dark, with no hard edge. */
-function softShadow(context: Context, x: number, y: number, wide: number, high: number): void {
-  context.save();
-  context.translate(x, y);
-  context.scale(1, high / wide);
-  const shade = context.createRadialGradient(0, 0, wide * 0.2, 0, 0, wide);
-  shade.addColorStop(0, "rgba(28,34,16,0.42)");
-  shade.addColorStop(1, "rgba(28,34,16,0)");
-  context.fillStyle = shade;
-  oval(context, 0, 0, wide);
-  context.fill();
-  context.restore();
-}
-
-/** A round tube from `top` to `bottom` (canvas y), with its light at the left and its shade at the right. */
-function tube(
-  context: Context,
-  top: number,
-  bottom: number,
-  half: number,
-  colors: readonly [string, string, string],
-): void {
-  const metal = context.createLinearGradient(-half, 0, half, 0);
-  metal.addColorStop(0, colors[1]);
-  metal.addColorStop(0.3, colors[0]);
-  metal.addColorStop(0.62, colors[1]);
-  metal.addColorStop(1, colors[2]);
-  context.fillStyle = metal;
-  context.beginPath();
-  context.roundRect(-half, top, half * 2, bottom - top, half);
-  context.fill();
-}
-
-/**
- * The sprayer, pointing up: the brass nozzle with its dark mouth, its ring, the lance, and the green glove of the gardener
- * at the lower edge. The view turns it to its rail.
- */
-function nozzle(context: Context): void {
-  context.save();
-  context.translate(9, 9);
-  context.globalAlpha = 0.9;
-  context.beginPath();
-  context.moveTo(-6, -46);
-  context.lineTo(6, -46);
-  context.lineTo(13, -6);
-  context.lineTo(6, 64);
-  context.lineTo(-6, 64);
-  context.lineTo(-13, -6);
-  context.closePath();
-  context.fillStyle = "rgba(28,34,16,0.28)";
-  context.fill();
-  context.restore();
-  softShadow(context, 12, 54, 34, 20);
-  // The lance: a thin tube of old steel.
-  tube(context, -4, 64, 5, ["#e2e6e0", "#9aa39c", "#525a56"]);
-  // The cone of the nozzle: brass.
-  const brass = context.createLinearGradient(-14, -30, 14, -10);
-  brass.addColorStop(0, "#fff0b0");
-  brass.addColorStop(0.35, "#d8a948");
-  brass.addColorStop(1, "#7a5522");
-  context.fillStyle = brass;
-  context.beginPath();
-  context.moveTo(-5, -46);
-  context.quadraticCurveTo(0, -49, 5, -46);
-  context.lineTo(12, -8);
-  context.quadraticCurveTo(0, -3, -12, -8);
-  context.closePath();
-  context.fill();
-  // The ring with its grip.
-  tube(context, -10, 2, 13, ["#f6e2a0", "#bf8d3a", "#6e4a1c"]);
-  for (let groove = -10; groove <= 10; groove += 4) {
-    context.fillStyle = "rgba(80,50,18,0.28)";
-    context.fillRect(groove - 0.6, -9, 1.2, 10);
-  }
-  // The mouth.
-  oval(context, 0, -46, 4.4, 2.4);
-  context.fillStyle = "#2c2414";
-  context.fill();
-  oval(context, -5, -30, 1.6, 9, -0.08);
-  context.fillStyle = "rgba(255,250,220,0.75)";
-  context.fill();
-  glove(context);
-}
-
-/** The glove of the gardener around the lance, seen from above: the back of the hand with four fingers and the thumb. */
-function glove(context: Context): void {
-  const cloth = context.createRadialGradient(-10, 34, 4, 2, 46, 34);
-  cloth.addColorStop(0, "#9cba6e");
-  cloth.addColorStop(0.55, "#6d8a46");
-  cloth.addColorStop(1, "#3f5428");
-  context.fillStyle = cloth;
-  // The fingers wrap around the lance from the right.
-  for (const [y, wide] of [
-    [30, 10],
-    [39, 10.5],
-    [48, 10.5],
-    [57, 10],
-  ] as const) {
-    oval(context, 10, y, wide + 5, 5.4, -0.08);
-    context.fill();
-  }
-  // The back of the hand, and the thumb at the left.
-  oval(context, 22, 48, 16, 22, 0.1);
-  context.fill();
-  oval(context, -9, 40, 6, 11, 0.35);
-  context.fill();
-  // The light on the knuckles.
-  for (const y of [30, 39, 48, 57]) {
-    oval(context, 7, y - 1.6, 6, 1.8, -0.08);
-    context.fillStyle = "rgba(220,240,180,0.35)";
-    context.fill();
-  }
-}
-
-/** A part of the rail: a round tube that lies across the picture. The view stretches it along the edge. */
-function rail(context: Context): void {
-  context.save();
-  context.rotate(Math.PI / 2);
-  tube(context, -64, 64, 8, ["#c3cbbf", "#7f8a7d", "#3c443d"]);
-  context.restore();
-}
-
-/** A cloud of mist: soft round bumps, lighter at the top left and darker at the bottom right. */
+/** A cloud of gas: soft round bumps, lighter at the top left and darker at the bottom right. */
 function cloud(context: Context, seed: number): void {
   const random = cosmeticRandom(seed);
   const bumps = Array.from({ length: 9 }, (_, index) => {
@@ -169,51 +44,26 @@ function cloud(context: Context, seed: number): void {
       context.fill();
     }
   };
-  paint(6, 6, (alpha) => `rgba(84,94,48,${String(alpha)})`, 1.05);
-  paint(0, 0, (alpha) => `rgba(162,166,94,${String(alpha)})`, 1);
-  paint(-7, -8, (alpha) => `rgba(214,214,156,${String(alpha * 0.75)})`, 0.62);
+  paint(6, 6, (alpha) => `rgba(74,102,38,${String(alpha)})`, 1.05);
+  paint(0, 0, (alpha) => `rgba(154,184,72,${String(alpha)})`, 1);
+  paint(-7, -8, (alpha) => `rgba(222,236,150,${String(alpha * 0.75)})`, 0.62);
 }
 
-/** The jet of a fresh spray, pointing up: thick and fast at its front, thin and faint at its back. */
-function jet(context: Context): void {
-  for (const [half, color] of [
-    [22, "rgba(110,122,64,0.3)"],
-    [15, "rgba(170,174,104,0.55)"],
-    [8, "rgba(222,222,170,0.6)"],
-  ] as const) {
-    const fade = context.createLinearGradient(0, -56, 0, 60);
-    fade.addColorStop(0, color);
-    fade.addColorStop(1, "rgba(170,174,104,0)");
-    context.fillStyle = fade;
-    context.beginPath();
-    context.moveTo(0, 62);
-    context.quadraticCurveTo(half, 10, half * 0.9, -36);
-    context.quadraticCurveTo(0, -62, -half * 0.9, -36);
-    context.quadraticCurveTo(-half, 10, 0, 62);
-    context.fill();
-  }
-}
-
-/** A drop of poison: glossy and dull green. */
-function drip(context: Context): void {
-  const drop = context.createRadialGradient(-8, -10, 2, 0, 0, 30);
-  drop.addColorStop(0, "#e6e8b0");
-  drop.addColorStop(0.4, "#9ea85a");
-  drop.addColorStop(1, "#4f5a2c");
-  context.fillStyle = drop;
-  context.beginPath();
-  context.moveTo(0, -34);
-  context.bezierCurveTo(12, -18, 26, -2, 26, 12);
-  context.bezierCurveTo(26, 28, 14, 34, 0, 34);
-  context.bezierCurveTo(-14, 34, -26, 28, -26, 12);
-  context.bezierCurveTo(-26, -2, -12, -18, 0, -34);
+/** A bubble of gas: thin and clear, with its glint at the top left. */
+function bubble(context: Context): void {
+  const skin = context.createRadialGradient(-6, -8, 6, 0, 0, 38);
+  skin.addColorStop(0, "rgba(226,240,150,0.25)");
+  skin.addColorStop(0.7, "rgba(168,200,76,0.55)");
+  skin.addColorStop(1, "rgba(92,126,40,0.95)");
+  context.fillStyle = skin;
+  oval(context, 0, 0, 38);
   context.fill();
-  oval(context, -9, 2, 4, 8, 0.4);
-  context.fillStyle = "rgba(255,255,235,0.85)";
+  oval(context, -14, -15, 9, 5, -0.7);
+  context.fillStyle = "rgba(255,255,235,0.9)";
   context.fill();
 }
 
-/** A small gray-green puff: a pest coughs and falls. */
+/** A small gray-green puff: the last cough of a pest. */
 function puff(context: Context): void {
   for (const [x, y, size, color] of [
     [8, 6, 30, "rgba(70,78,52,0.35)"],
@@ -230,17 +80,104 @@ function puff(context: Context): void {
   }
 }
 
+/**
+ * The can of gas, from above, on its side: green tin with cream bands, a label with a crossed bug, and a brass valve at its
+ * top.
+ */
+function can(context: Context): void {
+  const shade = context.createRadialGradient(9, 10, 8, 9, 10, 56);
+  shade.addColorStop(0, "rgba(20,26,12,0.5)");
+  shade.addColorStop(1, "rgba(20,26,12,0)");
+  context.fillStyle = shade;
+  oval(context, 9, 10, 40, 56);
+  context.fill();
+  const tin = (light: string, body: string, dark: string) => {
+    const metal = context.createLinearGradient(-28, 0, 28, 0);
+    metal.addColorStop(0, body);
+    metal.addColorStop(0.28, light);
+    metal.addColorStop(0.55, body);
+    metal.addColorStop(1, dark);
+    return metal;
+  };
+  // The valve: a brass pipe with its button.
+  context.fillStyle = tin("#fff0b0", "#cf9c3f", "#6e4a1c");
+  context.beginPath();
+  context.roundRect(-8, -56, 16, 18, 4);
+  context.fill();
+  context.fillStyle = tin("#f2795c", "#c4392f", "#74190f");
+  context.beginPath();
+  context.roundRect(-11, -61, 22, 9, 4);
+  context.fill();
+  // The body with round shoulders.
+  context.fillStyle = tin("#a9cf6a", "#5f8f35", "#2f4d1b");
+  context.beginPath();
+  context.roundRect(-28, -42, 56, 96, 16);
+  context.fill();
+  context.fillStyle = tin("#fff8e0", "#e2d6b0", "#9a8a62");
+  context.fillRect(-28, -27, 56, 6);
+  context.fillRect(-28, 36, 56, 6);
+  // The label: a bug in a crossed ring.
+  oval(context, 0, 7, 20);
+  context.fillStyle = "#f3ead0";
+  context.fill();
+  context.fillStyle = "#33271f";
+  oval(context, 0, 10, 6.5, 9);
+  context.fill();
+  oval(context, 0, -2, 4.6, 4);
+  context.fill();
+  context.strokeStyle = "#33271f";
+  context.lineWidth = 2;
+  context.lineCap = "round";
+  for (const side of [-1, 1])
+    for (const y of [4, 10, 16]) {
+      context.beginPath();
+      context.moveTo(side * 5, y);
+      context.lineTo(side * 12, y + (y - 10) * 0.5);
+      context.stroke();
+    }
+  context.strokeStyle = "#c4392f";
+  context.lineWidth = 4.5;
+  oval(context, 0, 7, 18);
+  context.stroke();
+  context.beginPath();
+  context.moveTo(-12.5, -5.5);
+  context.lineTo(12.5, 19.5);
+  context.stroke();
+  // The long glint on the tin.
+  context.fillStyle = "rgba(255,255,240,0.55)";
+  context.beginPath();
+  context.roundRect(-20, -34, 5, 78, 2.5);
+  context.fill();
+}
+
+/** A sign of the counter of the chain: fat and round, cream on dark green. */
+function sign(context: Context, text: string): void {
+  context.font = "900 104px 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.lineJoin = "round";
+  context.strokeStyle = "#26380f";
+  context.lineWidth = 18;
+  context.strokeText(text, 0, 6);
+  const fill = context.createLinearGradient(0, -40, 0, 44);
+  fill.addColorStop(0, "#fbffd8");
+  fill.addColorStop(1, "#b8dc58");
+  context.fillStyle = fill;
+  context.fillText(text, 0, 6);
+}
+
 /** All pictures side by side. */
 export function paintPoison(): HTMLCanvasElement {
   const paints: ((context: Context) => void)[] = [
-    nozzle,
-    rail,
     ...[3, 8, 13].map((seed) => (context: Context) => {
       cloud(context, seed);
     }),
-    jet,
-    drip,
+    bubble,
     puff,
+    can,
+    ...["×", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((text) => (context: Context) => {
+      sign(context, String(text));
+    }),
   ];
   return canvasOf(SIDE * POISON_FRAME_COUNT, SIDE, 2, (context) => {
     paints.forEach((paint, index) => {

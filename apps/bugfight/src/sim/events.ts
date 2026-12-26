@@ -16,7 +16,6 @@ import type { SwatTool } from "../content/swatter.ts";
 import type { ChestnutEvent } from "./state-chestnuts.ts";
 import type { KiteEvent } from "./state-kite.ts";
 import type { FrostEvent } from "./state-frost.ts";
-import type { SprayPattern } from "../content/poison.ts";
 import type { KnightPlateName } from "../content/greenknight.ts";
 import type { Point } from "./enemy-helpers.ts";
 import { SPECIAL_WEAPONS, type SpecialWeapon } from "../content/weapons.ts";
@@ -1029,6 +1028,8 @@ export type SimEvent =
   | { type: "boost-ended"; kind: BoostKind }
   /** The acorn cap of Seven (a talisman) took a hit and flew off. He lost nothing. */
   | { type: "acorn-broken"; x: number; y: number }
+  /** The scarab amulet (a talisman) saved Seven at his last spot: he fights on. */
+  | { type: "scarab-saved"; x: number; y: number }
   /** The little firefly shot. `angle`: the direction of the shot, from straight up. */
   | { type: "companion-shot"; x: number; y: number; angle: number }
   /** The maple seed around Seven (a talisman) caught an enemy shot or hit an enemy here. It spins away for a moment. */
@@ -1249,11 +1250,15 @@ export type SimEvent =
   | { type: "gnat-crumbs"; x: number; y: number }
   | { type: "gnat-rise"; x: number; y: number }
   | { type: "gnat-dive"; x: number; y: number }
-  /** A cloud of whiteflies breaks into two, two clouds join, a cloud sinks onto Seven, a fly drops honeydew. */
-  | { type: "whitefly-split"; x: number; y: number }
-  | { type: "whitefly-join"; x: number; y: number }
-  | { type: "whitefly-sink"; x: number; y: number }
-  | { type: "honeydew-drop"; x: number; y: number }
+  /** The volleyball of the potato beetles: a new tomato, a pass, the set (the warning), and the smash at Seven. */
+  | { type: "tomato-new"; x: number; y: number }
+  | { type: "tomato-touch"; x: number; y: number }
+  | { type: "tomato-windup"; x: number; y: number }
+  | { type: "tomato-smash"; x: number; y: number }
+  /** A stone hits a tomato, a smash flies back, or a tomato bursts (`team`: over its own team, else on the floor or on Seven). */
+  | { type: "tomato-hit"; x: number; y: number }
+  | { type: "tomato-return"; x: number; y: number }
+  | { type: "tomato-burst"; x: number; y: number; team: boolean }
   /** A froghopper crouches (`pounce`: at Seven), leaps, lands or spits. */
   | { type: "hopper-crouch"; x: number; y: number; pounce: boolean }
   | { type: "hopper-leap"; x: number; y: number }
@@ -1485,12 +1490,13 @@ export type SimEvent =
   /** The wheel mowed the enemies of the goal. At the end, it takes off. */
   | { type: "pinwheel-goal"; x: number; y: number }
   | { type: "pinwheel-lifts"; x: number; y: number }
-  /** A nozzle of the gardener shakes and drips: it sprays in a moment. Then it sprays clouds of poison. */
-  | { type: "sprayer-warn"; x: number; y: number }
-  | { type: "sprayer-puff"; x: number; y: number; pattern: SprayPattern }
-  /** The poison kills a pest. */
-  | { type: "pest-poisoned"; x: number; y: number }
-  /** The sprays are over, and the last pest is gone. */
+  /** The gas of Seven makes a pest sick. A sick pest bursts: it is the pest `number` of its chain. A long chain is over. */
+  | { type: "pest-infected"; x: number; y: number }
+  | { type: "pest-poisoned"; x: number; y: number; number: number }
+  | { type: "pest-chain"; x: number; y: number; number: number }
+  /** A can of gas bursts. */
+  | { type: "gas-can"; x: number; y: number }
+  /** The last pest is gone. */
   | { type: "pests-gone"; x: number; y: number }
   /** A drop forms on the glass of the roof. A stone hits it, or it bursts (`heat`: the step of its spot). */
   | { type: "roof-drop-forms"; x: number; y: number }

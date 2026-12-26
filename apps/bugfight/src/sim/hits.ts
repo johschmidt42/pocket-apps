@@ -1,4 +1,6 @@
 import { isFriendShot, isSpared } from "./friend-shots.ts";
+import { hitTomato, tomatoHurts } from "./potatobeetles.ts";
+import { savedByScarab } from "./scarab.ts";
 import { markSight, sightFactor } from "./sight.ts";
 import { divaChoirStrikes } from "./diva-choir.ts";
 import { divaStrikes } from "./diva-song.ts";
@@ -269,6 +271,7 @@ export function seedHits(state: GameState, events: SimEvent[]): void {
         catchInSkin(state, seed, events) ||
         catchInDrift(state, seed, events) ||
         catchInFoam(state, seed, events) ||
+        hitTomato(state, seed, events) ||
         catchInPetal(state, seed, events) ||
         catchInGlue(state, seed, events) ||
         cutWeaverWeb(state, seed, events) ||
@@ -355,6 +358,7 @@ export function fluffHits(state: GameState, events: SimEvent[]): void {
         catchInSkin(state, { ...fluff, radius: DANDELION.radius }, events) ||
         catchInDrift(state, { ...fluff, radius: DANDELION.radius }, events) ||
         catchInFoam(state, { ...fluff, radius: DANDELION.radius }, events) ||
+        hitTomato(state, { ...fluff, radius: DANDELION.radius }, events) ||
         catchInPetal(state, { ...fluff, radius: DANDELION.radius }, events) ||
         catchInGlue(state, { ...fluff, radius: DANDELION.radius }, events) ||
         cutWeaverWeb(state, { ...fluff, radius: DANDELION.radius }, events) ||
@@ -603,6 +607,8 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const spout = striderWaterHurts(state);
   // The cellar spiders: a loop of silk that closes around him, or the rope near the floor.
   const silk = silkHurts(state);
+  // The volleyball of the potato beetles: a smashed tomato.
+  const tomato = tomatoHurts(state);
   // The dust behind a line of meal moths.
   const dust = dustHurts(state);
   // The giant mosquito: a stab of her needle, a ring of her whine or one of her legs.
@@ -629,7 +635,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const plants = flytrapsHurt(state);
   // A fast sail of the pinwheel.
   const wheel = pinwheelHurts(state);
-  // A cloud of poison of the gardener, a burning spot of the sun, or a bale of straw.
+  // A burning spot of the sun, or a bale of straw.
   const greenhouse = greenhouseHurts(state) || plants || wheel || balesHurt(state);
   // The song of the cicadas: the line of a ring touches him.
   const cicadaSong = cicadaSongHurts(state);
@@ -661,6 +667,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     jet ||
     spout ||
     silk ||
+    tomato ||
     dust ||
     bosses ||
     hazard ||
@@ -690,7 +697,7 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
   const sting = Math.max(1, ...bodies.map((body) => simOf(body.kind).stingSpots ?? 1));
   player.spots = Math.max(player.spots - (blast ? CATERPILLAR.blastSpots : sting), 0);
   events.push(taught ? { type: "player-hit", taught } : { type: "player-hit" });
-  if (player.spots <= 0) {
+  if (player.spots <= 0 && !savedByScarab(state, events)) {
     state.over = "lost";
     player.gauges.spray.active = false;
     events.push({ type: "player-died" });

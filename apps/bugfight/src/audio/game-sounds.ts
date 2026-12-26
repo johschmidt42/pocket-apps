@@ -149,7 +149,7 @@ const WINGS: Record<EnemyKindName, boolean> = {
   mealmoth: true,
   silverfish: false,
   fungusgnat: true,
-  whitefly: true,
+  potatobeetle: true,
   froghopper: true,
   weaver: false,
   argiope: false,

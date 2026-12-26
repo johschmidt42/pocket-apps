@@ -54,12 +54,23 @@ describe("the picture of the pests on the floor", () => {
     view.dispose();
   });
 
-  test("a faint shade under each whitefly", () => {
+  test("the shades of the potato beetles and their tomatoes, the mark of a smash, and the red stain", () => {
     const view = createPestsView();
-    const state = game({ whiteflies: { count: 8, top: 330 } });
-    runUntil(state, () => state.enemies.every((enemy) => enemy.state === "flying"), 3);
+    const state = game({ potatobeetles: { count: 3, top: 330 } });
+    const { tomatoes, stains } = state.attacks.potatobeetle;
+    expect(tomatoes).toHaveLength(0);
+    expect(stains).toHaveLength(0);
+    const tomato = () => state.attacks.potatobeetle.tomatoes[0];
+    runUntil(state, () => tomato() !== undefined, 4);
     view.update(state, 0.5, 0.016);
-    expect(kinds(view, 0)).toHaveLength(8);
+    expect(kinds(view, 0)).toHaveLength(4);
+    expect(kinds(view, 2)).toHaveLength(0);
+    runUntil(state, () => tomato()?.state === "set", 12);
+    view.update(state, 0.5, 0.016);
+    expect(kinds(view, 2)).toHaveLength(1);
+    runUntil(state, () => state.attacks.potatobeetle.stains.length > 0, 4);
+    view.update(state, 0.5, 0.016);
+    expect(kinds(view, 4)).toHaveLength(1);
     view.dispose();
   });
 

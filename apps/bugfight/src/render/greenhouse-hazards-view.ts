@@ -5,7 +5,7 @@ import { createHeatView } from "./heat-view.ts";
 import { createPoisonView } from "./poison-view.ts";
 
 /**
- * The two hazards of the greenhouse with no kind of their own: the poison of the gardener (`poison-view.ts`) and the
+ * The two hazards of the greenhouse with no kind of their own: the pest control (`poison-view.ts`) and the
  * midday heat (`heat-view.ts`). `floor` lies on the floor, under the enemies; `over` is over the enemies.
  */
 export type GreenhouseHazardsView = {

@@ -250,7 +250,7 @@ import { mayfly, MAYFLY_COLORS, MAYFLY_DEATH_SECONDS } from "../models/mayfly.ts
 import { MEAL_MOTH_COLORS, MEAL_MOTH_DEATH_SECONDS, mealmoth } from "../models/mealmoth.ts";
 import { silverfish, SILVERFISH_COLORS, SILVERFISH_DEATH_SECONDS } from "../models/silverfish.ts";
 import { fungusgnat, FUNGUS_GNAT_COLORS } from "../models/fungusgnat.ts";
-import { whitefly, WHITEFLY_COLORS } from "../models/whitefly.ts";
+import { potatobeetle, POTATO_BEETLE_COLORS } from "../models/potatobeetle.ts";
 import { froghopper, FROGHOPPER_COLORS } from "../models/froghopper.ts";
 import { SOIL_Y } from "../sim/fungusgnats.ts";
 import { heightOfHopper } from "../sim/froghoppers.ts";
@@ -1788,6 +1788,8 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
     }),
     carrier: null,
     lantern: null,
+    // Larger than life: the user found the gnats hard to see (104.0).
+    size: () => 1.35,
     // In the soil, it has no picture. Out of the soil, it fades in.
     opacity: (enemy) =>
       enemy.state === "warning" ? 0 : Math.min(1, Math.max(0, (enemy.y - SOIL_Y - 30) / 70)),
@@ -1800,22 +1802,35 @@ const ENEMY_LOOKS: { [K in EnemyKindName]: EnemyLook<K> } = {
       fall: 300,
     },
   },
-  whitefly: {
-    figure: whitefly,
-    motion: (enemy) => (enemy.sinking ? "sink" : "hover"),
-    attackMotions: ["sink"],
+  potatobeetle: {
+    figure: potatobeetle,
+    motion: byState({
+      waiting: "hover",
+      entering: "hover",
+      playing: "hover",
+      holding: "hold",
+      touching: "touch",
+      winding: "windup",
+      smashing: "smash",
+      dazed: "dazed",
+    }),
+    attackMotions: ["hold", "touch", "windup", "smash", "dazed"],
     input: null,
-    seenFromAbove: (enemy) => ({ front: enemy, atOnce: enemy.sinking }),
+    seenFromAbove: (enemy) => ({ front: enemy, atOnce: false }),
     carrier: null,
     lantern: null,
-    // The wax of its wings: it sails down as white dust.
+    // It plays a part in each picture of its game: its stripes and its sweatband must be easy to see.
+    size: () => 1.3,
+    deathSeconds: 0.7,
+    // Bits of its striped covers and its orange shield.
     splinters: {
       ...SPLINTERS,
-      count: 6,
-      colors: [new Color(WHITEFLY_COLORS.wax), new Color(WHITEFLY_COLORS.waxShade)],
-      fastest: 200,
-      size: 4,
-      fall: 80,
+      count: 11,
+      colors: [
+        new Color(POTATO_BEETLE_COLORS.cover),
+        new Color(POTATO_BEETLE_COLORS.stripe),
+        new Color(POTATO_BEETLE_COLORS.shield),
+      ],
     },
   },
   froghopper: {
